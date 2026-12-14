@@ -334,6 +334,38 @@ Why this file exists: the owner asked that "all our discussions and the current 
 
 **Done:** The price is no longer typed: the print quality sets it, Bronze 0.50 EUR, Silver 5 EUR, Gold 50 EUR, ten times more at each level. *Signed* cannot be chosen on the page: 99 signed books, numbered, at 5,000,000 USD each, made only on his server with his own key (`scripts/sign-tags.mjs`), which also writes what an NFT is minted from. A ledger on the server signs each number once, ever. The page checks a signed book's signature and warns when it is forged. Level names and "5 million each" were readings, flagged for him.
 
+## 55. 14 Dec, afternoon
+
+> Mail.io is a crossroad for the projects … make it so like Pip is back in his planet of Mars … choose path: adult, youngster, teenager, senior … Make sure that the server and the backend checks everything … strict TypeScript set up for all our needs
+
+**Done:** The crossroads page (`crossroads/`): Pip on Mars, four dotted flight paths to Earth; the adults' path flies to gameoflife.digital, the others say *coming soon*. Strict TypeScript over all the JavaScript with no build step (`tsconfig.json`, `npm run typecheck`): 0 errors. A security review listed what the server must still check; the first fixes (a stray *null*, invisible characters in tags, a signed book that cannot be proven shows no price) are in.
+
+## 56. 14 Dec, afternoon
+
+> I have one VPS server, so it should host everything together … update all branches and PR formatting it for one VPS several domains
+
+**Done:** No access to his hosting account was asked for. One server, several names: `CROSSROADS` serves malign.io from the same server as plain files, `REDIRECTS` forwards malign.me, malign.shop and malign.tech to it (`deploy/vps-setup.sh`, tested). The repository has one branch and no open pull requests. A hand-over prompt for the hosting provider's assistant gave the DNS records and the one setup command.
+
+## 57. 14 Dec, afternoon
+
+> Add option support server and home of PiP by using our referral links to Hostinger
+
+**Done:** A *Pip's home* card on the Donate page, for adults only, saying plainly that the link is a referral that may reward the game at no extra cost (`HOSTING_REFERRAL`).
+
+## 58. 14 Dec, afternoon
+
+> the private keys for the public key on the server side, the VPS, it can't be stored there ever … one-to-one with parity with Cosmos SDK … like a parachain
+
+**Done:** A plan: an app-chain on the Cosmos SDK as a dependency, not a fork, with our own modules; validators on separate machines; the server holding no key that owns anything. He chose to sign the 99 books himself: `scripts/sign-tags.mjs` now works in three steps, *prepare* and *record* on the server with the public key only, *sign* on his own machine.
+
+## 59. 14 Dec, evening
+
+> Every game played is essentially an NFT … that metadata is also decided by the DAO community … And the longer you play one NFT, the better
+
+> 1. Agree 2. All dao 3. DAO's … Create senate consisting of all all major human fields … only one representative for each Senate … valid for 3 years, and then there's a revote … Senate doesn't have any veto power, does not the Emperor, me … Try to build it around the principle of European Union democracy
+
+**Done:** [The Charter](../docs/CHARTER.md) and its rules as code (`public/governance.js`, 18 tests): the Assembly votes on everything; a Senate of 27 seats, one per field of human life, elected every three years, proposes and explains but cannot block; the Founder steers the first three years, then hands the control seat to the DAO's contract and keeps an honorary chair; entrenched promises no vote can change; members' initiative; juries drawn by lot for facts about worlds and for reviewing proposals; worlds as NFTs that grow by revisions, with a rank that is an honour, never money. Only shared worlds become NFTs, so games kept on the device stay private.
+
 ## How Claude answered, in short
 
 - Built what was clear at once; asked only where a wrong guess was costly or touched the rules (the four account questions).

@@ -213,7 +213,7 @@ I hope they will all play together one day: draw a world, make a prophecy, and s
 | **α** | **Alpha** · today | The seed. The game is here and we are building the community. |
 | **β** | **Beta** | The playground. Everyone tests together, with pretend coins on a practice blockchain. |
 | **γ** | **Gamma** | The bridge. The game steps onto a real public chain, carefully. |
-| **Ω** | **Omega** | The world. The community runs the game and votes on what comes next. |
+| **Ω** | **Omega** | The world. The community runs the game and votes on what comes next, under [the Charter](docs/CHARTER.md). |
 
 The game will live at **gameoflife.digital**. It speaks 35 languages and works on phones. Some sentences still wait for a translator. Maybe you?
 
@@ -313,7 +313,7 @@ The game is plain web files and one small server. No build step, no outside libr
 - 🎯 **One main game.** The Game of Life against Beep is the main game: every player can play it and it stays on the device. Playing against boards from the whole world, drawn by other people or by AI players, is for players who signed in and agreed to share their games. Boards made on the same device stay open to everyone on it. The other small games are extras.
 - 🔲 **Codes.** The page [`/codes.html`](public/codes.html) makes a QR code that carries its own identifier, place, quality and price (5 USD unless you say otherwise), and reads one back. Nothing is sent anywhere and no database is asked; the place is whatever you type, never where the device is. For many at once: `node scripts/tags.mjs --count 10 --name "…"`. A code can be copied, so it says what a thing is, not who owns it. It is a tool for grown-ups and nothing can be bought with it.
 - 🧒 **Age.** The game is for 16 and over. Crypto features are for adults only: *your crypto wallet, your funds, your fun. Don't use crypto if you are a newbie or a kid.*
-- 🤝 **Taking part.** [Contributing](CONTRIBUTING.md) · [How we decide](GOVERNANCE.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [Security](SECURITY.md) · [Licence](LICENSING.md)
+- 🤝 **Taking part.** [Contributing](CONTRIBUTING.md) · [How we decide](GOVERNANCE.md) · [The DAO's Charter](docs/CHARTER.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [Security](SECURITY.md) · [Licence](LICENSING.md)
 - 🖥️ **Running your own server.** [A Hostinger VPS, step by step](deploy/HOSTINGER.md).
 - 🤖 **For AI helpers.** Start with [README-AI.md](README-AI.md) and the [`ai/`](ai/) folder.
 

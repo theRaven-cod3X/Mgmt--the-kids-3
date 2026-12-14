@@ -581,6 +581,18 @@ To link a testnet (the Cosmos Hub's is chain ID `provider`):
 3. If the DAO's members should live on the chain, deploy a cw4-group contract with the operator as its admin, and set `DAO_CW4_CONTRACT`.
 4. Set the `CHAIN_` settings in `/etc/game/game.env` (see [Settings](#settings)) and restart. `GET /api/chain` shows the network, the operator, the last anchor and any error.
 
+### The Charter: the Assembly, the Senate and the Founder
+
+[The Charter](CHARTER.md) is the DAO's constitution, and `public/governance.js` is the same text as code, so the chain, the server and the browser count the same way. In short:
+
+- **The Assembly** is every member (adults only), one member one vote, the Founder and senators included. It votes on everything. Members can put a question on the ballot themselves with the signatures of 1% of members (at least 10).
+- **The Senate** has 27 seats, one for each field of human life, one person each. It proposes, deliberates for up to 21 days and publishes its reasons, then the vote opens whether or not it agrees. It is elected by the whole Assembly every three years (approval voting, a runoff when nobody has more than half), and nobody serves more than two terms in a row.
+- **The Founder** steers in the Senate's place during the first three years and holds the contracts' admin key only to carry out what the Assembly decides. Then the key passes to the DAO's own contract and he keeps an honorary chair and one vote. Nobody has a veto, ever.
+- **Majorities:** ordinary decisions need 10% turnout and more than half; a change to the Charter needs 20% turnout and two thirds, twice, 30 days apart; a recall or censure needs 20% and two thirds. Part I of the Charter cannot be changed at all, and the code refuses rule changes outside their bounds.
+- **Worlds as NFTs:** a shared world is one NFT that gains a revision each time it grows; the Assembly approves the kinds of facts it can carry, and juries of 25 members drawn by lot decide each fact as true, false or contested. A world's rank grows with its generations and its true facts; it is an honour, never money.
+
+None of this runs on a chain yet: it is the model the chain contracts will follow, tested in `test/governance.test.js`.
+
 ### The mosaic format
 
 A mosaic is a string of digits, one per cell, row by row: 1,024 for a 32 by 32 board, 4,096 for 64 by 64 and 16,384 for 128 by 128.
