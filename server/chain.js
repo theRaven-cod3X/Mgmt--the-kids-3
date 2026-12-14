@@ -32,6 +32,7 @@ import { privateKeyFromSecret } from './cosmos/keys.js';
  * @property {number} [anchorDays]
  * @property {number} [syncSeconds]
  * @property {boolean} [anchor]
+ * @property {number} [maxJoinsPerDay] the most new members written to the chain in a UTC day; the rest wait for tomorrow
  */
 /**
  * @typedef {object} ChainWorkerOptions
@@ -51,7 +52,7 @@ const BATCH = 50; // member changes per transaction
 
 /** @param {ChainWorkerOptions} options */
 export function createChainWorker({ store, client, signer, config, now = () => new Date(), log = () => {} }) {
-  const { chainId, prefix = 'cosmos', denom, contract = null, founder = null, network = 'testnet', explorerTx = null, anchorDays = 7, syncSeconds = 300, anchor = true } = config;
+  const { chainId, prefix = 'cosmos', denom, contract = null, founder = null, network = 'testnet', explorerTx = null, anchorDays = 7, syncSeconds = 300, anchor = true, maxJoinsPerDay = 200 } = config;
   /**
    * @type {{ lastAnchor: Anchor | null, lastSync: string | null, members: number | null, admin: string | null, error: string | null, busy: boolean }}
    */
@@ -60,6 +61,11 @@ export function createChainWorker({ store, client, signer, config, now = () => n
   let timer = null, soon = /** @type {NodeJS.Timeout | null} */ (null);
   /** @type {(hash: string | null | undefined) => string | null} */
   const explorer = (hash) => (explorerTx && hash ? explorerTx.replace('{hash}', hash) : null);
+  // Every member written costs the operator a fee, so only so many are added in one day.
+  const joins = { day: '', count: 0 };
+  // What /api/chain shows of an error: the chain's own words, without any address of a machine in them.
+  /** @param {string} text */
+  const shownError = (text) => text.replace(/https?:\/\/\S+/g, '[address]').replace(/\b\d{1,3}(?:\.\d{1,3}){3}(?::\d+)?\b/g, '[address]').slice(0, 300);
 
   async function anchorClosedDays() {
     const today = now().toISOString().slice(0, 10);
@@ -101,7 +107,11 @@ export function createChainWorker({ store, client, signer, config, now = () => n
     const onChain = await membersOnChain();
     const wanted = new Set((await store.listProfiles()).map((p) => withPrefix(p.address, prefix)).filter(Boolean));
     const leavers = await store.listLeavers();
-    const add = [...wanted].filter((a) => !onChain.has(/** @type {string} */ (a))); // filter(Boolean) above left no null
+    const today = now().toISOString().slice(0, 10);
+    if (joins.day !== today) { joins.day = today; joins.count = 0; }
+    const waiting = [...wanted].filter((a) => !onChain.has(/** @type {string} */ (a))); // filter(Boolean) above left no null
+    const add = waiting.slice(0, Math.max(0, maxJoinsPerDay - joins.count));
+    joins.count += add.length;
     const remove = leavers.map((l) => withPrefix(l.address, prefix)).filter((a) => a && onChain.has(a) && !wanted.has(a));
     for (let i = 0; i < Math.max(add.length, remove.length); i += BATCH) {
       const msg = { update_members: { remove: remove.slice(i, i + BATCH), add: add.slice(i, i + BATCH).map((addr) => ({ addr, weight: 1 })) } };
@@ -121,7 +131,7 @@ export function createChainWorker({ store, client, signer, config, now = () => n
       state.error = null;
       if (anchor) await anchorClosedDays();
       await syncMembers();
-    } catch (error) { state.error = /** @type {Error} */ (error).message; log(`chain: ${/** @type {Error} */ (error).message}`); }
+    } catch (error) { state.error = shownError(/** @type {Error} */ (error).message); log(`chain: ${/** @type {Error} */ (error).message}`); }
     finally { state.busy = false; }
   }
 
@@ -160,6 +170,6 @@ export function createChainFromEnv(env, { store, fetch = globalThis.fetch, log =
   }
   return createChainWorker({ store, client, signer, log, config: {
     chainId: /** @type {string} */ (env.CHAIN_ID), prefix, denom: /** @type {string} */ (env.CHAIN_DENOM), contract: env.DAO_CW4_CONTRACT || null, founder: env.DAO_FOUNDER_ADDRESS || null, network: env.CHAIN_NETWORK || 'testnet',
-    explorerTx: env.CHAIN_EXPLORER_TX || null, anchor: env.CHAIN_ANCHOR !== '0', syncSeconds: Number(env.CHAIN_SYNC_SECONDS || 300),
+    explorerTx: env.CHAIN_EXPLORER_TX || null, anchor: env.CHAIN_ANCHOR !== '0', syncSeconds: Number(env.CHAIN_SYNC_SECONDS || 300), maxJoinsPerDay: Number(env.DAO_MAX_JOINS_PER_DAY || 200),
   } });
 }

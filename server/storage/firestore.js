@@ -244,14 +244,14 @@ export function createFirestoreStore({ client }) {
     async clearLeaver(address) { await client.commit([{ path: `dao_leavers/${address}`, delete: true }]); },
     // ---------- registered players and their sessions ----------
     async saveAccount(a) {
-      const doc = { id: a.id, sub_hash: a.subHash, tag: a.tag, user_id: a.userId ?? null, human: a.human, human_at: a.humanAt ?? null, mfa: a.mfa, created_at: a.createdAt, last_at: a.lastAt };
+      const doc = { id: a.id, sub_hash: a.subHash, tag: a.tag, user_id: a.userId ?? null, human: a.human, human_at: a.humanAt ?? null, mfa: a.mfa, created_at: a.createdAt, last_at: a.lastAt, team: a.team ?? null, wallet: a.wallet ?? null };
       if (await client.get(`accounts/${a.id}`)) return client.commit([{ path: `accounts/${a.id}`, set: doc }]);
       await client.commit([{ path: `account_subs/${a.subHash}`, set: { account_id: a.id }, exists: false }, { path: `accounts/${a.id}`, set: doc, exists: false }]);
     },
     async accountBySub(subHash) { const link = await client.get(`account_subs/${subHash}`); return link ? this.getAccount(link.data.account_id) : null; },
     async getAccount(id) {
       const d = await client.get(`accounts/${id}`);
-      return d ? { id: d.data.id, subHash: d.data.sub_hash, tag: d.data.tag, userId: d.data.user_id ?? null, human: d.data.human, humanAt: d.data.human_at ?? null, mfa: d.data.mfa, createdAt: d.data.created_at, lastAt: d.data.last_at } : null;
+      return d ? { id: d.data.id, subHash: d.data.sub_hash, tag: d.data.tag, userId: d.data.user_id ?? null, human: d.data.human, humanAt: d.data.human_at ?? null, mfa: d.data.mfa, createdAt: d.data.created_at, lastAt: d.data.last_at, team: d.data.team ?? null, wallet: d.data.wallet ?? null } : null;
     },
     async deleteAccount(id) {
       const a = await this.getAccount(id);

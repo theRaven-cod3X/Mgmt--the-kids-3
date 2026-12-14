@@ -1,6 +1,8 @@
 import { API_URL } from './config.js';
 
-// What the server sends back, as server/server.js writes it. The browser trusts its own server's shapes.
+// What the server sends back, as server/server.js writes it. The checking goes both ways: the server checks
+// everything the browser sends, and the browser checks every answer here before the game uses it. An answer that
+// is not in the shape below is refused like a failed request, so a wrong or tampered answer never reaches a screen.
 /**
  * @typedef {Error & { status?: number }} ApiError An error from call(): status is the server's answer, when there was one.
  * @typedef {{ chainId: string, txHash: string, height: number, url: string | null }} Anchor
@@ -57,6 +59,51 @@ async function call(path, options = {}) {
   return /** @type {Promise<T>} */ (/** @type {unknown} */ (response.status === 204 ? null : response.json()));
 }
 
+// ---------- the browser's own checks of what the server answers ----------
+const GAME_ID = /^L-[A-Z2-9]{6}$/, HEX64 = /^[0-9a-f]{64}$/, LEVELS = /^[0-4]+$/, TOKEN = /^[0-9a-f]{32}$/, SESSION = /^[A-Za-z0-9_-]{40,60}$/, PLAYER_TAG = /^[0-9a-f]{16}$/, PLAYER_NUMBER = /^\d{1,6}_\d{6}$/;
+/** @param {unknown} v @returns {v is Record<string, unknown>} */
+const isObject = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
+/** @param {unknown} v @param {number} [max] */
+const text = (v, max = 400) => typeof v === 'string' && v.length <= max;
+/** @param {unknown} v @param {number} [max] */
+const textOrNull = (v, max = 400) => v === null || v === undefined || text(v, max);
+/** @param {unknown} v */
+const count = (v) => Number.isInteger(v) && /** @type {number} */ (v) >= 0;
+/** One game as anyone may see it. @param {unknown} m */
+const isMosaic = (m) => isObject(m) && text(m.id) && GAME_ID.test(/** @type {string} */ (m.id)) && (m.guess === 'lives' || m.guess === 'dies') && typeof m.alive === 'boolean'
+  && m.right === ((m.guess === 'lives') === m.alive) && count(m.generations) && text(m.levels, 20_000) && LEVELS.test(/** @type {string} */ (m.levels))
+  && text(m.proof) && HEX64.test(/** @type {string} */ (m.proof)) && typeof m.crypto === 'boolean' && textOrNull(m.name, 40) && textOrNull(m.userId, 20) && textOrNull(m.team, 10) && textOrNull(m.parent, 20);
+/** @type {Record<string, (answer: unknown) => boolean>} */
+export const SHAPES = {
+  mosaic: isMosaic,
+  saved: (a) => isMosaic(a) && isObject(a) && text(a.deleteToken) && TOKEN.test(/** @type {string} */ (a.deleteToken)) && textOrNull(a.pip, 400),
+  page: (a) => isObject(a) && Array.isArray(a.mosaics) && a.mosaics.length <= 50 && a.mosaics.every(isMosaic) && textOrNull(a.next, 40),
+  config: (a) => isObject(a) && textOrNull(a.turnstileSiteKey, 200) && textOrNull(a.googleClientId, 200) && typeof a.accountsRequired === 'boolean',
+  verdict: (a) => isObject(a) && ['possibly-human', 'unverified', 'ai', 'unchecked'].includes(/** @type {string} */ (a.verdict)) && textOrNull(a.proof, 200),
+  signIn: (a) => isObject(a) && text(a.session) && SESSION.test(/** @type {string} */ (a.session)) && text(a.expiresAt, 40) && text(a.tag) && PLAYER_TAG.test(/** @type {string} */ (a.tag))
+    && text(a.userId) && PLAYER_NUMBER.test(/** @type {string} */ (a.userId)) && text(a.human, 20) && typeof a.created === 'boolean',
+  erased: (a) => isObject(a) && count(a.erased),
+  chat: (a) => isObject(a) && (a.moderated === undefined || a.moderated === 'care' || a.moderated === 'unkind') && textOrNull(a.reply, 600),
+  nickname: (a) => isObject(a) && typeof a.ok === 'boolean' && textOrNull(a.name, 40) && textOrNull(a.token, 100) && textOrNull(a.suggestion, 40),
+  challenge: (a) => isObject(a) && text(a.nonce, 64) && text(a.message, 600) && text(a.expiresAt, 40),
+  profile: (a) => isObject(a) && text(a.address, 100) && text(a.handle, 40) && textOrNull(a.name, 40) && text(a.joinedAt, 40),
+  leaderboard: (a) => isObject(a) && Array.isArray(a.players) && a.players.length <= 100 && a.players.every((r) => isObject(r) && text(r.handle, 60) && count(r.wins) && count(r.games) && /** @type {number} */ (r.wins) <= /** @type {number} */ (r.games)),
+  playerId: (a) => isObject(a) && text(a.id) && PLAYER_NUMBER.test(/** @type {string} */ (a.id)),
+  world: (a) => isObject(a) && count(a.games) && count(a.worldWins) && count(a.pipWins) && isObject(a.pip) && Array.isArray(a.values) && isObject(a.teams),
+  ledgerProof: (a) => isObject(a) && text(a.id) && GAME_ID.test(/** @type {string} */ (a.id)) && text(a.proof) && HEX64.test(/** @type {string} */ (a.proof)) && (a.root === null || (text(a.root) && HEX64.test(/** @type {string} */ (a.root))))
+    && Array.isArray(a.path) && a.path.length <= 64 && a.path.every((p) => isObject(p) && (p.side === 'left' || p.side === 'right') && text(p.hash) && HEX64.test(/** @type {string} */ (p.hash))),
+  chain: (a) => isObject(a) && text(a.milestone, 20) && typeof a.enabled === 'boolean',
+};
+/**
+ * The answer, once it has the shape it must have. Otherwise an error, as if the server had not answered.
+ * @template T @param {Promise<T>} answer @param {keyof typeof SHAPES} shape @returns {Promise<T>}
+ */
+async function checked(answer, shape) {
+  const a = await answer;
+  if (!SHAPES[shape](a)) { const error = /** @type {ApiError} */ (new Error('The server answered with something this game does not understand.')); error.status = 502; throw error; }
+  return a;
+}
+
 /** @param {string | null | undefined} session @returns {Record<string, string>} */
 const bearer = (session) => (session ? { authorization: `Bearer ${session}` } : {});
 
@@ -64,53 +111,56 @@ const bearer = (session) => (session ? { authorization: `Bearer ${session}` } : 
 export const api = {
   // Pip the Bot's chat: the last messages, the language and Pip's name; nothing is kept on the server.
   /** @type {(messages: { from: string, text: string }[], language: string, pipName: string) => Promise<PipReply>} */
-  pipChat: (messages, language, pipName) => call('/pip/chat', { method: 'POST', body: JSON.stringify({ messages, language, pipName }) }),
+  pipChat: (messages, language, pipName) => checked(call('/pip/chat', { method: 'POST', body: JSON.stringify({ messages, language, pipName }) }), 'chat'),
   /** @type {(game: Record<string, unknown>, session?: string | null) => Promise<SavedMosaic>} */
-  saveGame: (game, session) => call('/mosaics', { method: 'POST', headers: bearer(session), body: JSON.stringify(game) }),
+  saveGame: (game, session) => checked(call('/mosaics', { method: 'POST', headers: bearer(session), body: JSON.stringify(game) }), 'saved'),
   // Registration: the public keys for the bot check and Google sign-in, the bot check itself, and the account.
   /** @type {() => Promise<ServerConfig>} */
-  config: () => call('/config'),
+  config: () => checked(call('/config'), 'config'),
   /** @type {(body: Record<string, unknown>) => Promise<HumanVerdict>} */
-  humanCheck: (body) => call('/human/check', { method: 'POST', body: JSON.stringify(body) }),
-  /** @type {(credential: string, human: string | null | undefined, tag: string) => Promise<SignIn>} */
-  signInWithGoogle: (credential, human, tag) => call('/account/google', { method: 'POST', body: JSON.stringify({ credential, human, tag }) }),
+  humanCheck: (body) => checked(call('/human/check', { method: 'POST', body: JSON.stringify(body) }), 'verdict'),
+  // The player's tag is made by the server and comes back in the answer: the browser does not choose it.
+  /** @type {(credential: string, human: string | null | undefined) => Promise<SignIn>} */
+  signInWithGoogle: (credential, human) => checked(call('/account/google', { method: 'POST', body: JSON.stringify({ credential, human }) }), 'signIn'),
   /** @type {(session: string) => Promise<Account>} */
   account: (session) => call('/account', { headers: bearer(session) }),
   /** @type {(session: string) => Promise<Erased>} */
-  deleteAccount: (session) => call('/account', { method: 'DELETE', headers: bearer(session) }),
+  deleteAccount: (session) => checked(call('/account', { method: 'DELETE', headers: bearer(session) }), 'erased'),
   /** @type {(session: string) => Promise<null>} */
   signOut: (session) => call('/session', { method: 'DELETE', headers: bearer(session) }),
   // kinds: 'crypto' and/or 'public' to see only games from wallet players or public profiles.
   /** @type {(before?: string | null, kinds?: string[]) => Promise<MosaicPage>} */
   listMosaics: (before, kinds = []) => {
     const query = new URLSearchParams({ ...(before ? { before } : {}), ...(kinds.length ? { kinds: kinds.join(',') } : {}) }).toString();
-    return call('/mosaics' + (query ? '?' + query : ''));
+    return checked(call('/mosaics' + (query ? '?' + query : '')), 'page');
   },
   /** @type {(id: string) => Promise<LedgerProof>} */
-  ledgerProof: (id) => call('/ledger/proof/' + encodeURIComponent(id)),
+  ledgerProof: (id) => checked(call('/ledger/proof/' + encodeURIComponent(id)), 'ledgerProof'),
   // The DAO: ask for the words to sign, then send the wallet's signature to join (PUT) or leave (DELETE).
   /** @type {(address: string, action: 'join' | 'leave', name?: string, nameToken?: string) => Promise<DaoChallenge>} */
-  daoChallenge: (address, action, name = '', nameToken = '') => call('/dao/challenge?' + new URLSearchParams({ address, action, ...(name ? { name, nameToken } : {}) })),
+  daoChallenge: (address, action, name = '', nameToken = '') => checked(call('/dao/challenge?' + new URLSearchParams({ address, action, ...(name ? { name, nameToken } : {}) })), 'challenge'),
   /** @type {(address: string, signed: DaoSigned, session?: string | null) => Promise<DaoProfile>} */
-  daoJoin: (address, signed, session) => call('/dao/profiles/' + encodeURIComponent(address), { method: 'PUT', headers: bearer(session), body: JSON.stringify(signed) }),
-  /** @type {(address: string, signed: DaoSigned) => Promise<null>} */
-  daoLeave: (address, signed) => call('/dao/profiles/' + encodeURIComponent(address), { method: 'DELETE', body: JSON.stringify(signed) }),
+  daoJoin: (address, signed, session) => checked(call('/dao/profiles/' + encodeURIComponent(address), { method: 'PUT', headers: bearer(session), body: JSON.stringify(signed) }), 'profile'),
+  /** @type {(address: string, signed: DaoSigned, session?: string | null) => Promise<null>} */
+  daoLeave: (address, signed, session) => call('/dao/profiles/' + encodeURIComponent(address), { method: 'DELETE', headers: bearer(session), body: JSON.stringify(signed) }),
   /** @type {(address: string) => Promise<DaoProfile>} */
-  daoProfile: (address) => call('/dao/profiles/' + encodeURIComponent(address)),
+  daoProfile: (address) => checked(call('/dao/profiles/' + encodeURIComponent(address)), 'profile'),
   /** @type {() => Promise<{ players: LeaderboardRow[] }>} */
-  leaderboard: () => call('/leaderboard'),
+  leaderboard: () => checked(call('/leaderboard'), 'leaderboard'),
   /** @type {() => Promise<{ id: string }>} */
-  reservePlayerId: () => call('/player-ids', { method: 'POST' }), // a player number, 0_123456, before the player is made
+  reservePlayerId: () => checked(call('/player-ids', { method: 'POST' }), 'playerId'), // a player number, 0_123456, before the player is made
   /** @type {(name: string) => Promise<NicknameCheck>} */
-  checkNickname: (name) => call('/nickname/check', { method: 'POST', body: JSON.stringify({ name }) }),
+  checkNickname: (name) => checked(call('/nickname/check', { method: 'POST', body: JSON.stringify({ name }) }), 'nickname'),
   /** @type {() => Promise<ChainStatus>} */
-  chainStatus: () => call('/chain'),
+  chainStatus: () => checked(call('/chain'), 'chain'),
   /** @type {() => Promise<World>} */
-  world: () => call('/world'),
+  world: () => checked(call('/world'), 'world'),
   /** @type {(id: string) => Promise<Mosaic>} */
-  getMosaic: (id) => call('/mosaics/' + encodeURIComponent(id)),
-  /** @type {(tag: string) => Promise<Erased>} */
-  erasePlayer: (tag) => call('/players', { method: 'DELETE', headers: { 'x-player-tag': tag } }), // in a header, so it stays out of address logs
+  getMosaic: (id) => checked(call('/mosaics/' + encodeURIComponent(id)), 'mosaic'),
+  // A registered player's shared games are erased with their session. The tag (in a header, so it stays out of address
+  // logs) only counts on a server that still keeps games without an account.
+  /** @type {(tag: string, session?: string | null) => Promise<Erased>} */
+  erasePlayer: (tag, session) => checked(call('/players', { method: 'DELETE', headers: { 'x-player-tag': tag, ...bearer(session) } }), 'erased'),
   /** @type {(id: string, token: string) => Promise<null>} */
   deleteGame: (id, token) => call('/mosaics/' + encodeURIComponent(id), { method: 'DELETE', headers: { 'x-delete-token': token } }),
 };

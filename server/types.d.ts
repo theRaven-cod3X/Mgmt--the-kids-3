@@ -46,6 +46,8 @@ export interface Leaver { address: string; leftAt: string }
 export interface Account {
   id: string; subHash: string; tag: string; userId: string | null;
   human: string; humanAt: string | null; mfa: string; createdAt: string; lastAt: string;
+  team?: string | null; // fixed by the account's first shared game, so nobody plays for every team
+  wallet?: string | null; // the wallet this account proved with a signature when it joined the DAO: one per account
 }
 export interface Session { hash: string; accountId: string; expiresAt: string }
 
@@ -130,6 +132,7 @@ export type ProfileDoc = { address: string; handle: string; name?: string | null
 export type LeaverDoc = { address: string; left_at: string };
 export type AccountDoc = {
   id: string; sub_hash: string; tag: string; user_id?: string | null; human: string; human_at?: string | null; mfa: string; created_at: string; last_at: string;
+  team?: string | null; wallet?: string | null;
 };
 export type AccountSubDoc = { account_id: string };
 export type SessionDoc = { account_id: string; expires_at: string };
