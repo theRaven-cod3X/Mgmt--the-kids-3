@@ -34,6 +34,9 @@ export const MUSIC_TRACK_URL = null;
 //   crypto      for the crypto community: the book as a PDF, and the NFT. The codes page (codes.html) belongs there.
 // Nothing reads these yet. The game is still served from SITE_URL above, and nothing links to these addresses until
 // the owner says each one is his and live. To move the game: node scripts/site.mjs https://the.new.address
+// Where Pip's server lives. A referral link: whoever signs up through it pays the same price, and the game
+// may get a reward. Only shown to adults, and always with that said out loud.
+export const HOSTING_REFERRAL = 'https://www.hostinger.com?REFERRALCODE=DLHRUDOLF8WM';
 export const SITES = { crossroads: 'https://malign.io', crypto: 'https://gameoflife.digital' };
 // The maker's public key, for checking the signed books (Ed25519, base64url). Only its private half can sign, and
 // that half lives on the server alone (SIGN_KEY_FILE in /etc/game/game.env). Empty until the owner makes the key on
