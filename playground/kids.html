@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pip's garden</title>
+<meta name="description" content="Pip has landed on Earth. Plant seeds in his garden and watch them grow by the rules of the Game of Life. Nothing is kept and nothing is sent.">
+<meta name="author" content="RTPP">
+<meta name="theme-color" content="#F4F1E6">
+<link rel="stylesheet" href="playground.css">
+</head>
+<body class="kids">
+<main class="page">
+  <header class="top">
+    <div class="pip" id="pip"></div>
+    <h1>Pip's garden</h1>
+  </header>
+  <p class="says" id="says" role="status">Tap the squares to plant seeds. Then press Play.</p>
+  <noscript><p class="says">Pip's garden needs JavaScript to grow. Ask a grown-up to switch it on.</p></noscript>
+  <div id="board"></div>
+  <div class="controls">
+    <button class="btn go" id="play" type="button">Play</button>
+    <button class="btn" id="step" type="button">One step</button>
+    <button class="btn" id="surprise" type="button">Surprise me</button>
+    <button class="btn cancel" id="clear" type="button">Start again</button>
+  </div>
+  <h2>Shapes to try</h2>
+  <div class="shapes" id="shapes"></div>
+  <h2>How the garden grows</h2>
+  <ul class="rules">
+    <li>A seed with 2 or 3 neighbours stays.</li>
+    <li>An empty square with exactly 3 neighbours grows a new seed.</li>
+    <li>All the other seeds go to sleep.</li>
+  </ul>
+  <p class="grown">For grown-ups: this page keeps nothing and sends nothing. There is nothing to sign up for and nothing to buy.</p>
+  <footer class="foot">
+    <a href="https://malign.io">Back to Mars</a>
+    <span>RTPP 🙏❤️</span>
+  </footer>
+</main>
+<script type="module" src="kids.js"></script>
+</body>
+</html>
