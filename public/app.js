@@ -1741,6 +1741,17 @@ const pages = {
       { seconds: 1, node: () => line(t('Dedicated to'), PIP_FRIENDS.map((f) => `${f.icon} ${plain(f.who)} ${plain(f.title)}`)) },
       { seconds: 1, node: () => line(t('A note for Netflix'), t('Dear Netflix: we watched the pilot of The Ghost. Great. Now the ghost haunts our Tuesdays. Please renew it, and please keep the ghost. Five stars, minus one for not being the next episode yet.')) },
       { seconds: 1, node: () => line(t('The Mentalist'), CREDITS.endName) },
+      // The outro is the owner's dedication to his 2+1 family: two grown-ups and a dog, the family of the first
+      // screen's picture. No names but the dog's, which is on her bowl. Then everyone's own family, and best friends.
+      { seconds: 7, node: () => el('div', { class: 'credit-block family' }, [
+        el('p', { class: 'role', text: t('Our 2+1 family') }),
+        el('div', { class: 'credit-family', html: homeScene(t('A family at home in the evening: Dad, Mom and their dog Bonnie, each with a heart above them, and Pip the little ghost with them.')) }),
+        el('p', { class: 'name', text: t('For my one and only, my most beautiful wife-to-be') }),
+        el('p', { class: 'name', text: t('For our dog Bonnie') }),
+        el('p', { class: 'name', text: t('For my dad') }),
+        el('p', { class: 'after', text: t('We have made a beautiful family. The rest is not as important.') }),
+      ]) },
+      { seconds: 4, node: () => line(t('And dedicated to'), [t('Moms, dads, sisters and brothers'), t('But mostly, best friends')]) },
       { seconds: 1, node: () => el('p', { class: 'display roll-title', text: t('The end') }) },
     ];
     let index = 0, timer = null;
