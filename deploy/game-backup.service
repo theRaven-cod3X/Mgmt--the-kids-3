@@ -1,0 +1,12 @@
+# Runs game-backup once: save a copy of the database to /var/backups/game.
+# game-backup.timer starts it every night. deploy/vps-setup.sh copies both to /etc/systemd/system/.
+#   Now, by hand:   game-backup
+#   What it did:    journalctl -u game-backup -n 20
+[Unit]
+Description=Violent Night: save a copy of the database
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/game-backup
+# Let the live game go first.
+Nice=10

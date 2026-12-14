@@ -1,0 +1,28 @@
+name: Translation fix
+description: A sentence in your language is wrong, odd or missing.
+labels: [translation, good first issue]
+body:
+  - type: input
+    id: language
+    attributes:
+      label: Language
+      placeholder: "Slovak"
+    validations:
+      required: true
+  - type: textarea
+    id: now
+    attributes:
+      label: What the game says now (or the English sentence, if it is missing)
+    validations:
+      required: true
+  - type: textarea
+    id: better
+    attributes:
+      label: Your better version
+    validations:
+      required: true
+  - type: dropdown
+    id: native
+    attributes:
+      label: Is this your first language?
+      options: ["Yes", "No, but I speak it well", "I am learning it"]

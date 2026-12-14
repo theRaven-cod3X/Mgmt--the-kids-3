@@ -1,0 +1,33 @@
+# Security
+
+## In place
+- **Headers on every response:** CSP `default-src 'self'` (no inline scripts, `style-src-attr 'unsafe-inline'` only), `frame-ancestors 'none'`, nosniff, `no-referrer`, X-Frame-Options DENY, COOP and CORP `same-origin`, strict Permissions-Policy. HSTS at Caddy. Caddy keeps no access log.
+- **Server** listens on 127.0.0.1 only; `TRUST_PROXY=1` takes the last `X-Forwarded-For` hop.
+- **Limits per visitor** (IPv4, or IPv6 /64): 300 API calls and 30 changes a minute; tracking memory capped at 50,000 visitors. Big worlds cost 4 (64×64) or 16 (128×128) changes, plus a whole-server budget of 240 units a minute (a 128×128 game is ~0.5 s of CPU).
+- **Requests:** body ≤ 64 KB (413), headers 15 s, request 30 s, keep-alive 5 s. Path traversal guarded in static serving.
+- **Games:** the server replays every game; the browser cannot fake results. Delete tokens stored as hashes.
+- **Admin:** `/api/stats` only with `ADMIN_TOKEN` ≥ 24 chars, compared in constant time; never allowed by CORS.
+- **CORS:** only `tauri://localhost`, `http(s)://tauri.localhost`; methods GET/POST/PUT/DELETE; headers content-type, x-player-tag, x-delete-token.
+- **DAO:** fresh single-use nonce (5 min), ADR-036 signature checked against the address' public key; only public facts stored.
+- **AI costs and abuse:** daily caps for Pip replies (`PIP_DAILY_CAP`), chat (`PIP_CHAT_DAILY_CAP`) and nickname checks (`NICKNAME_DAILY_CAP`); chat history cut to 12 messages × 500 chars; Pip's name accepted only as `Pip #XXXX`; unkind or distress messages never reach the model.
+- **Storage:** Firestore rules deny every client; only the server talks to Firestore with a service account; non-EU locations refused at start.
+- **App:** Tauri capabilities = `core:default` + opening http(s) links only; strict CSP in `tauri.conf.json`.
+- **Repo:** history scanned, no secrets; keys, keystores, `.env`, databases ignored.
+
+- **Accounts (13 Dec 2026):** Google ID tokens verified on the server (RS256 against Google's keys, audience, issuer, expiry); a keyed HMAC of Google's `sub` is stored, never email/name; sessions are 32 random bytes, only the SHA-256 hash stored, 30 days, deleted with the account. Bot-check verdicts are HMAC-signed (24 h) so nothing is stored before registration. `ACCOUNT_SECRET` (≥ 32 chars) required with `GOOGLE_CLIENT_ID`. Games, DAO joins and player numbers need a session in production.
+- **PIN:** 4 digits per player, PBKDF2-SHA-256 210,000 iterations with a random salt, kept on the device; trivial PINs refused; 5 wrong tries lock for 1 minute, doubling. It separates family members, not a defence against someone who can read the device storage (documented).
+
+## Open, in priority order
+0. **Accounts:** Google's token does not prove two-step verification was used; the Android web view cannot do Google sign-in (needs a native plugin); there is no account recovery other than signing in with Google again.
+1. **Gallery moderation (DSA):** user drawings and public names need a report button and an admin removal endpoint.
+2. **OpenAI as processor:** sign OpenAI's DPA, name it in the privacy notice; consider an EU-hosted model for chat.
+3. **Untested for real:** Cosmos chain, Firebase project, Keplr/Leap, OpenAI (moderation + model), the Tauri/Android build. The first `android.yml` run is the first build.
+4. **Erase key:** the player tag is both the leaderboard key and the erase key, stored in plain text; store a hash and keep the raw tag on the device only.
+5. **Wallet claims:** shared games carry a wallet address without proof (not shown publicly); require a signature or drop it.
+6. **Leaderboard farming:** scripts can still play (slowly); no proof of human play.
+7. **Per-visitor daily chat limit** on top of the per-minute one.
+8. `style-src-attr 'unsafe-inline'` remains (own code sets style attributes).
+9. Dependency-free means no automatic CVE updates: keep Node current (≥ 22.13 LTS line) on the server.
+
+## How to check after changes
+`npm test`; then `curl -sI http://localhost:8080/` for headers; for API changes add a case to `test/security.test.js`.

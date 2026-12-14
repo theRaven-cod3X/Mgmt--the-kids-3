@@ -1,0 +1,14 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Ask a question
+    url: https://github.com/theRaven-cod3X/mgmt--the-kids-3/discussions/categories/q-a
+    about: Anything about the game, from anyone. No question is silly.
+  - name: Share an idea
+    url: https://github.com/theRaven-cod3X/mgmt--the-kids-3/discussions/categories/ideas
+    about: Ideas start here. Popular ones become a poll, then an issue.
+  - name: Vote in a poll
+    url: https://github.com/theRaven-cod3X/mgmt--the-kids-3/discussions/categories/polls
+    about: Help decide what comes next. One person, one vote.
+  - name: Report a security problem (privately)
+    url: https://github.com/theRaven-cod3X/mgmt--the-kids-3/security/advisories/new
+    about: Never in a public issue. This includes anything that puts a child at risk.

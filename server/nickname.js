@@ -1,0 +1,75 @@
+// The nickname check on the server: the shared rules first, then ChatGPT when OPENAI_API_KEY and OPENAI_MODEL are set.
+// Only nicknames that will be shown to others (a public profile, a DAO name) are sent here. Nothing is stored:
+// a passing name gets a signed approval that the browser sends back with the games it shares.
+import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
+import { checkNickname, cleanNickname, suggestNickname } from '../public/nickname.js';
+
+export function nicknamePrompt(name) {
+  return [
+    { role: 'system', content: [
+      'You check player nicknames for Violent Night, a friendly online game for players aged 16 and over.',
+      'A nickname is not OK if, in any language or spelling, even disguised with numbers, symbols, spaces or accents, it is rude, insulting,',
+      'sexual, hateful, a slur, violent, about drugs or self-harm, or pretends to be the game, its characters or its staff (Beep, Pip, admin, moderator, support).',
+      'Made-up words, random letters and numbers, and ordinary names are OK.',
+      'Reply with JSON only: {"ok": true}, or {"ok": false, "suggestion": "<one friendly nickname of at most 20 characters, in the same language and spirit>"}.',
+    ].join(' ') },
+    { role: 'user', content: JSON.stringify({ nickname: name }) },
+  ];
+}
+
+export function createNicknameAi({ apiKey = process.env.OPENAI_API_KEY, model = process.env.OPENAI_MODEL, fetchImpl = fetch } = {}) {
+  if (!apiKey || !model) return null;
+  return async function judge(name) {
+    const response = await fetchImpl('https://api.openai.com/v1/chat/completions', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', authorization: `Bearer ${apiKey}` },
+      body: JSON.stringify({ model, messages: nicknamePrompt(name), response_format: { type: 'json_object' } }),
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!response.ok) throw new Error(`OpenAI answered ${response.status}`);
+    const data = await response.json();
+    const verdict = JSON.parse(String(data.choices?.[0]?.message?.content || '{}'));
+    if (typeof verdict.ok !== 'boolean') throw new Error('No verdict');
+    return { ok: verdict.ok, suggestion: typeof verdict.suggestion === 'string' ? verdict.suggestion : null };
+  };
+}
+
+// secret signs approvals. Set NICKNAME_SECRET so approvals survive a restart; without it a new one is made at each start
+// and players are simply checked again.
+// ChatGPT is asked at most dailyCap times in one UTC day (NICKNAME_DAILY_CAP); past that the rules decide alone until midnight.
+export function createNicknameGate({ ai = null, secret = process.env.NICKNAME_SECRET || randomBytes(32).toString('hex'),
+  dailyCap = Number.parseInt(process.env.NICKNAME_DAILY_CAP || '2000', 10), now = () => new Date() } = {}) {
+  const verdicts = new Map(); // ChatGPT's answers, so the same name is not asked about twice; memory only
+  const calls = { day: '', count: 0 };
+  const aiAllowed = () => {
+    const day = now().toISOString().slice(0, 10);
+    if (calls.day !== day) { calls.day = day; calls.count = 0; }
+    if (!(calls.count < dailyCap)) return false;
+    calls.count++;
+    return true;
+  };
+  const sign = (name) => createHmac('sha256', secret).update(`nickname:v1:${name}`).digest('base64url');
+  const friendly = (suggestion) => { const s = checkNickname(suggestion); return s.ok && s.name ? s.name : suggestNickname(); };
+  return {
+    usesAi: !!ai,
+    async check(text) {
+      const local = checkNickname(text);
+      if (!local.name) return { ok: false, reason: 'empty', suggestion: suggestNickname() };
+      if (!local.ok) return { ok: false, reason: local.reason, suggestion: suggestNickname() };
+      const name = local.name, key = name.toLowerCase();
+      let verdict = verdicts.get(key) || null;
+      if (!verdict && ai && aiAllowed()) {
+        try { verdict = await ai(name); verdicts.set(key, verdict); if (verdicts.size > 5000) verdicts.delete(verdicts.keys().next().value); } catch { verdict = null; }
+      }
+      if (verdict && !verdict.ok) return { ok: false, reason: 'rude', suggestion: friendly(verdict.suggestion), checkedBy: 'ai' };
+      return { ok: true, name, token: sign(name), checkedBy: verdict ? 'ai' : 'rules' };
+    },
+    // The approved name, or null.
+    approved(text, token) {
+      const name = cleanNickname(text);
+      if (!name || typeof token !== 'string' || !checkNickname(name).ok) return null;
+      const expected = Buffer.from(sign(name)), given = Buffer.from(token);
+      return given.length === expected.length && timingSafeEqual(given, expected) ? name : null;
+    },
+  };
+}

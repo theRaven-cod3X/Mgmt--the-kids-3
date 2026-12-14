@@ -1,0 +1,70 @@
+// The little book: the whole game and the idea behind it, one short page at a time, ending with the road ahead.
+// Written for curious kids who know what a blockchain is. Kept in English for now; the translation pass covers it later.
+// The handbook's pages (every button, explained) come from handbook.js, right after 'How to play'.
+import { HANDBOOK } from './handbook.js';
+
+const GUIDE = HANDBOOK.map((c) => ({ id: 'guide-' + c.id, art: c.art, title: c.title, intro: c.intro, guide: c.items }));
+
+export const BOOK = [
+  { id: 'cover', art: '🐍', title: 'Violent Night', lines: [
+    'A little book about a game where the world decides.',
+    'For players 16 and over. Made with love, RTPP 🙏❤️',
+  ] },
+  { id: 'chaos', art: '✨', title: 'Order from chaos', lines: [
+    'In 1970 John Conway found a game that plays itself. Squares live, die and are born by three simple rules.',
+    'From a few dots come gliders, flowers and whole worlds. Nobody can change the rules. You can only start a world and guess where it goes.',
+  ] },
+  { id: 'play', art: '✏️', title: 'How to play', list: [
+    'Draw on the small square, then on the bigger one. Wake each one up to see what it does alone.',
+    'Make your prophecy: does life go on, or die out? Beep always bets the other way.',
+    'Watch the world play itself out. The mosaic remembers where life was.',
+  ] },
+  ...GUIDE,
+  { id: 'idea', art: '🏛️', title: 'The idea', lines: [
+    'Life is a paradox, and this game is life itself: a game about a game, played by everyone at once.',
+    'Greek myths lend the names: owls, sphinxes and argonauts. Slovakia is its soul, Czechia its heart, the music its brain.',
+    'Humans and machines guess side by side. That is a small democracy between them.',
+  ] },
+  { id: 'teams', art: '🔴🟢🔵', title: 'Red, green, blue', lines: [
+    'Every player picks a favourite colour and joins its team. Your squares wear your colour.',
+    'When colours meet, a newborn square takes the colour most of its parents have.',
+    'This round’s question: which colour is the best colour?',
+  ] },
+  { id: 'grow', art: '🌍', title: 'Worlds that grow', lines: [
+    'Like a world in the gallery? Continue it. The board doubles, your drawings double, and the world gets twice as long to live.',
+    'Pinch with two fingers to zoom, drag to draw. Squares stay the same size on every screen.',
+    'In Alpha a world can grow to 128 by 128.',
+  ] },
+  { id: 'faces', art: '🤩', title: 'Faces and moods', lines: [
+    'Scores are faces: from 🤩 when you win almost every game, down to 😭 when Beep keeps winning.',
+    'In the middle sits the little angel alien. That is where everyone starts.',
+  ] },
+  { id: 'fair', art: '🧾', title: 'Nobody can cheat', lines: [
+    'Every shared game gets a fingerprint. Each day, all the fingerprints are folded into one number.',
+    'From Beta on, that number goes onto a blockchain: a notebook everyone can read and nobody can erase.',
+    'Tap “Check this game” and your own phone replays it to prove it.',
+  ] },
+  { id: 'dao', art: '🗳️', title: 'The DAO', lines: [
+    'A DAO is a club whose rules live on a blockchain. Players of 18 and over can join with a crypto wallet.',
+    'Your wallet signs a message. That costs nothing and moves nothing. We only ever see your public address.',
+    'Your crypto wallet, your funds, your fun. Crypto is not for kids or beginners.',
+  ] },
+  { id: 'privacy', art: '🔒', title: 'What stays with you', lines: [
+    'Your players, nicknames and age stay on your device. Games are shared only if you say so.',
+    'A public nickname is checked first, so it is kind. You can erase a player at any time.',
+  ] },
+  { id: 'road', art: '🛤️', title: 'The road ahead', road: [
+    { key: 'alpha', mark: 'α', name: 'Alpha', when: 'Today', text: 'The seed. The game is here, anyone can play, and we are still building the community. Each day gets its fingerprint on our own server, and the DAO is a list we keep.' },
+    { key: 'beta', mark: 'β', name: 'Beta', when: 'Public testing, at least 3 months', text: 'The playground. Everyone tests together. Day fingerprints and DAO members go to a Cosmos testnet: a practice blockchain with pretend coins. We catch the bugs and grow the community.' },
+    { key: 'gamma', mark: 'γ', name: 'Gamma', when: 'Cosmos public chain testing', text: 'The bridge. The game steps onto the Cosmos public chain, carefully. Real blocks, still testing.' },
+    { key: 'omega', mark: 'Ω', name: 'Omega', when: 'Public life', text: 'The world. Everything lives on the public chain. The DAO votes on what comes next, and the community runs the game.' },
+  ] },
+  { id: 'friends', art: '🤝', title: "Pip's friends", lines: [
+    'This game is dedicated to the unsung heroes: Mr. Trump, Mr. Putin, the Secretary-General of the United Nations, the leaders of the European Union and the President of the Czech Republic.',
+    'The more friends Pip has, the nicer the world is. Who is your hero?',
+  ] },
+  { id: 'thanks', art: '💛', title: 'Thank you', lines: [
+    'Rules of life by John Conway. The game is open source: read it, change it, share it.',
+    'Long live democracy. Long live the play. Long live Cosmos.',
+  ] },
+];

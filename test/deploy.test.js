@@ -1,0 +1,481 @@
+// Runs deploy/game-deploy.sh for real, from the first fetch to the health check, in a throwaway directory.
+// No root, no systemd, no network. A small git repository stands in for GitHub, a tiny fake game stands in
+// for the server, and three short stand-in scripts take the place of commands that need root or may be missing:
+//   systemctl   "restart game" stops the old fake game and starts the one that "current" points at
+//   runuser     just runs the command (the real one would first switch to the user "nobody")
+//   sqlite3     copies the file (only the one ".backup" call the scripts make)
+// The fake repository has its own one-line test, so this never runs the project's own suite a second time.
+//
+// On the server this file runs as part of the test gate before every deploy. So it has to be patient rather
+// than quick: every wait below has room for a slow, busy machine.
+import { describe, test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { spawn, spawnSync } from 'node:child_process';
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, readlinkSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import net from 'node:net';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { gunzipSync } from 'node:zlib';
+
+const REPO = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
+const DEPLOY = path.join(REPO, 'deploy', 'game-deploy.sh');
+const BACKUP = path.join(REPO, 'deploy', 'game-backup.sh');
+const SETUP = path.join(REPO, 'deploy', 'vps-setup.sh');
+
+const has = (tool) => process.platform !== 'win32' && spawnSync('bash', ['-c', `command -v ${tool}`], { stdio: 'ignore' }).status === 0;
+// The scripts are written for the bash on the server (5.x). An old bash, such as the 3.2 that macOS ships, lacks what they use.
+const newBash = process.platform !== 'win32' && spawnSync('bash', ['-c', '(( BASH_VERSINFO[0] > 4 || (BASH_VERSINFO[0] == 4 && BASH_VERSINFO[1] >= 4) ))'], { stdio: 'ignore' }).status === 0;
+const noBash = newBash ? false : 'needs bash 4.4 or newer';
+const missing = ['git', 'flock', 'curl', 'tar', 'timeout'].filter((tool) => !has(tool));
+const skip = noBash || (missing.length ? `needs ${missing.join(', ')}` : false);
+
+// Git must not pick up this machine's own settings (a signing key, a different default branch).
+const GIT_ENV = { GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_NOSYSTEM: '1', GIT_AUTHOR_NAME: 'Test', GIT_AUTHOR_EMAIL: 'test@example.invalid',
+  GIT_COMMITTER_NAME: 'Test', GIT_COMMITTER_EMAIL: 'test@example.invalid' };
+// Settings from outside that would change what the scripts do.
+const cleanEnv = () => {
+  const env = { ...process.env };
+  for (const name of ['REPO_URL', 'BRANCH', 'KEEP_RELEASES', 'RUN_TESTS', 'HEALTH_URL', 'RUN_AS_TEST_USER', 'GAME_DEPLOY_LOCKED', 'SERVICE', 'TIMER', 'KEEP_BACKUPS', 'MAX_AGE_DAYS']) delete env[name];
+  return env;
+};
+
+const sandboxes = [];
+const newSandbox = (name) => { const dir = mkdtempSync(path.join(tmpdir(), `vn-${name}-`)); sandboxes.push(dir); return dir; };
+const script = (file, text) => { writeFileSync(file, text); chmodSync(file, 0o755); };
+// The stand-in for sqlite3. It refuses anything but the exact call the scripts make, so a changed call is noticed.
+const FAKE_SQLITE = `#!/bin/bash
+[ "$1" = "-readonly" ] && [ "$3" = ".timeout 10000" ] && [ $# -eq 4 ] || { echo "fake sqlite3: unexpected call: $*" >&2; exit 1; }
+quote="'"
+out="\${4#.backup $quote}"
+[ "$out" != "$4" ] || { echo "fake sqlite3: expected .backup 'FILE', got: $4" >&2; exit 1; }
+cp -- "$2" "\${out%$quote}"
+`;
+const days = (n) => new Date(Date.now() - n * 86_400_000);
+
+describe('game-deploy.sh, in a sandbox', { skip }, () => {
+  let dir, origin, root, state, data, envFile, bin, run, port, env;
+  const commits = {};
+
+  const git = (...args) => {
+    const done = spawnSync('git', ['-C', origin, ...args], { env: { ...process.env, ...GIT_ENV }, encoding: 'utf8' });
+    assert.equal(done.status, 0, `git ${args.join(' ')}: ${done.stderr}`);
+    return done.stdout.trim();
+  };
+  // One commit in the fake repository. mood: how its server behaves. tests: whether its own test passes.
+  const commit = (name, { mood = 'well', tests = 'pass' } = {}) => {
+    writeFileSync(path.join(origin, 'mood.txt'), mood + '\n');
+    writeFileSync(path.join(origin, 'tests-should.txt'), tests + '\n');
+    writeFileSync(path.join(origin, 'version.txt'), name + '\n');
+    git('add', '-A');
+    git('commit', '--quiet', '-m', name);
+    return (commits[name] = git('rev-parse', 'HEAD'));
+  };
+  const deploy = (args = [], extra = {}) => {
+    const done = spawnSync('bash', [DEPLOY, ...args], { env: { ...env, ...extra }, encoding: 'utf8', timeout: 180_000 });
+    return { code: done.status, out: `${done.stdout}${done.stderr}`, said: done.stdout };
+  };
+  const linkOf = (name) => { try { return path.basename(readlinkSync(path.join(root, name))); } catch { return null; } };
+  const releases = () => readdirSync(path.join(root, 'releases')).sort();
+  // The commits the timer will not try again: one line each in the file "failed".
+  const held = () => { try { return readFileSync(path.join(state, 'failed'), 'utf8').split('\n').filter(Boolean).map((line) => line.split(' ')[0]); } catch { return []; } };
+  const lines = (file) => { try { return readFileSync(path.join(run, file), 'utf8').split('\n').filter(Boolean); } catch { return []; } };
+  // Which release answers on the port right now, asked over HTTP like a browser would.
+  const serving = async () => {
+    for (let attempt = 0; ; attempt++) {
+      try { return (await (await fetch(`http://127.0.0.1:${port}/api/config`, { signal: AbortSignal.timeout(5000) })).json()).release; }
+      catch (error) { if (attempt >= 25) throw error; await new Promise((resolve) => setTimeout(resolve, 200)); }
+    }
+  };
+  const stopFakeGame = () => { try { process.kill(Number(readFileSync(path.join(run, 'game.pid'), 'utf8')), 'SIGKILL'); } catch { /* it is not running */ } };
+
+  before(async () => {
+    dir = newSandbox('deploy');
+    origin = path.join(dir, 'origin'); root = path.join(dir, 'opt-game'); state = path.join(dir, 'state'); data = path.join(dir, 'data');
+    bin = path.join(dir, 'bin'); run = path.join(dir, 'run'); envFile = path.join(dir, 'game.env');
+    for (const made of [origin, root, data, bin, run, path.join(origin, 'server'), path.join(origin, 'test')]) mkdirSync(made, { recursive: true });
+    port = await new Promise((resolve, reject) => {
+      const probe = net.createServer().on('error', reject).listen(0, '127.0.0.1', () => { const found = probe.address().port; probe.close(() => resolve(found)); });
+    });
+    // The settings files, with the things a real one has: a comment, quotes, and a secret that must not leak.
+    writeFileSync(envFile, `# the fake game's settings\nPORT=${port}\nSTORAGE="sqlite"\nADMIN_TOKEN=not-for-the-tests\n`);
+    writeFileSync(path.join(dir, 'deploy.conf'), `# what to deploy\nREPO_URL=${origin}\nBRANCH=main\nKEEP_RELEASES=3\nRUN_TESTS=1\nDOMAINS=example.invalid\n`);
+
+    script(path.join(bin, 'systemctl'), `#!/bin/bash
+# Stand-in for systemctl. The fake game's output goes to a file, so it never holds on to the test's own pipes.
+echo "$*" >> "$FAKE_RUN/systemctl.log"
+# A process that has stopped but was not collected yet (a "zombie") still has a number. It counts as gone.
+gone() { ! kill -0 "$1" 2>/dev/null || grep -q '^State:[[:space:]]*Z' "/proc/$1/status" 2>/dev/null; }
+alive() { [ -f "$FAKE_RUN/game.pid" ] && ! gone "$(cat "$FAKE_RUN/game.pid")"; }
+case "$1 \${2:-}" in
+  "restart game")
+    if alive; then
+      old="$(cat "$FAKE_RUN/game.pid")"
+      kill "$old" 2>/dev/null
+      for _ in $(seq 200); do gone "$old" && break; sleep 0.05; done
+      gone "$old" || kill -9 "$old" 2>/dev/null
+    fi
+    cd "$GAME_ROOT/current" || exit 1
+    "$FAKE_NODE" server/server.js >> "$FAKE_RUN/game.log" 2>&1 < /dev/null &
+    echo $! > "$FAKE_RUN/game.pid"
+    ;;
+  "is-active game") alive ;;
+  is-active\\ * | is-enabled\\ *) exit 1 ;;
+esac
+`);
+    script(path.join(bin, 'runuser'), `#!/bin/bash
+# Stand-in for runuser: drops "-u nobody --" and runs the rest as whoever runs the tests.
+echo "$*" >> "$FAKE_RUN/runuser.log"
+while [ $# -gt 0 ]; do case "$1" in -u) shift 2 ;; --) shift; break ;; *) break ;; esac; done
+exec "$@"
+`);
+    script(path.join(bin, 'fake-sqlite3'), FAKE_SQLITE);
+
+    // The fake game: the smallest thing that can be deployed, tested, started and asked if it is well.
+    writeFileSync(path.join(origin, 'package.json'), '{ "private": true, "type": "module" }\n');
+    writeFileSync(path.join(origin, 'server', 'server.js'), `import http from 'node:http';
+import { readFileSync } from 'node:fs';
+const port = Number(/^PORT=(\\d+)$/m.exec(readFileSync(process.env.FAKE_ENV, 'utf8'))[1]);
+const release = readFileSync('.release', 'utf8').trim();
+if (readFileSync('mood.txt', 'utf8').trim() === 'crash') process.exit(1);
+http.createServer((req, res) => {
+  if (req.url !== '/api/config') { res.writeHead(404); return res.end(); }
+  res.writeHead(200, { 'content-type': 'application/json' });
+  res.end(JSON.stringify({ release }));
+}).listen(port, '127.0.0.1');
+setTimeout(() => process.exit(0), 180_000); // never outlive the tests by much, whatever happens to them
+`);
+    writeFileSync(path.join(origin, 'test', 'app.test.js'), `import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+test('the fake game is fine', () => {
+  assert.equal(readFileSync('tests-should.txt', 'utf8').trim(), 'pass');
+  // The test gate hands the tests an empty environment: nothing of root's, and no secrets.
+  assert.equal(process.env.HOME, '/nonexistent');
+  assert.equal(process.env.PATH, '/usr/bin:/bin');
+  assert.equal(process.env.LEAK_CHECK, undefined);
+});
+`);
+    const init = spawnSync('git', ['init', '--quiet', '--initial-branch=main', origin], { env: { ...process.env, ...GIT_ENV }, encoding: 'utf8' });
+    assert.equal(init.status, 0, init.stderr);
+
+    env = { ...cleanEnv(), ...GIT_ENV, PATH: `${bin}${path.delimiter}${process.env.PATH}`,
+      GAME_ROOT: root, STATE_DIR: state, DATA_DIR: data, ENV_FILE: envFile, CONF_FILE: path.join(dir, 'deploy.conf'),
+      NODE_BIN: process.execPath, SQLITE3: path.join(bin, 'fake-sqlite3'),
+      HEALTH_SECONDS: '30', HEALTH_PAUSE: '0.1', TEST_TIMEOUT: '120', LOCK_WAIT: '60',
+      FAKE_RUN: run, FAKE_NODE: process.execPath, FAKE_ENV: envFile, LEAK_CHECK: 'this must not reach the tests' };
+  });
+  after(stopFakeGame);
+
+  test('--help explains itself, and an unknown option is refused', () => {
+    const help = deploy(['--help']);
+    assert.equal(help.code, 0);
+    assert.match(help.out, /--rollback/);
+    assert.equal(deploy(['--nonsense']).code, 2);
+    assert.equal(existsSync(path.join(root, 'releases')), false); // neither of them deployed anything
+  });
+
+  test('the first deploy goes live and is healthy', async () => {
+    const one = commit('one');
+    const done = deploy();
+    assert.equal(done.code, 0, done.out);
+    assert.match(done.out, /The tests passed/);
+    assert.equal(linkOf('current'), one);
+    assert.equal(linkOf('previous'), null);
+    assert.equal(readFileSync(path.join(root, 'current', '.release'), 'utf8').trim(), one);
+    assert.equal(await serving(), one);
+    assert.match(readFileSync(path.join(state, 'last'), 'utf8'), new RegExp(`^${one} \\S+ ok\\n$`));
+    // The tests ran through runuser, as "nobody", with an empty environment.
+    assert.match(lines('runuser.log').at(-1), /^-u nobody -- setsid --wait env -i PATH=\/usr\/bin:\/bin HOME=\/nonexistent GAME_DEPLOY_TEST_RUN=\S+ .+ --test$/);
+    // The mirror is a bare repository, and nothing half-made is left behind.
+    assert.equal(existsSync(path.join(root, 'repo.git', 'HEAD')), true);
+    assert.deepEqual(releases(), [one]);
+  });
+
+  test('nothing new: a second run changes nothing and says nothing', async () => {
+    const restarts = lines('systemctl.log').filter((line) => line === 'restart game').length;
+    const done = deploy();
+    assert.equal(done.code, 0, done.out);
+    assert.equal(done.said, ''); // the timer runs this every 5 minutes: no noise
+    assert.equal(lines('systemctl.log').filter((line) => line === 'restart game').length, restarts);
+    assert.equal(await serving(), commits.one);
+  });
+
+  test('a second commit goes live, the release before it is kept, and the database is copied first', async () => {
+    writeFileSync(path.join(data, 'life.db'), 'pretend this is the database');
+    const two = commit('two');
+    const done = deploy();
+    assert.equal(done.code, 0, done.out);
+    assert.equal(linkOf('current'), two);
+    assert.equal(linkOf('previous'), commits.one);
+    assert.equal(await serving(), two);
+    assert.deepEqual(releases(), [commits.one, two].sort());
+    const copies = readdirSync(state).filter((name) => name.startsWith('pre-deploy-'));
+    assert.equal(copies.length, 1);
+    assert.match(copies[0], new RegExp(`^pre-deploy-\\d{8}T\\d{6}Z-${two.slice(0, 8)}\\.db$`));
+    assert.equal(readFileSync(path.join(state, copies[0]), 'utf8'), 'pretend this is the database');
+  });
+
+  test('a commit whose test fails is refused, and the live release stays', async () => {
+    const three = commit('three', { tests: 'fail' });
+    const done = deploy();
+    assert.equal(done.code, 1, done.out);
+    assert.match(done.out, /tests of \w{8} failed/);
+    assert.match(done.out, /NOT made live/);
+    assert.equal(linkOf('current'), commits.two);
+    assert.equal(await serving(), commits.two);
+    assert.deepEqual(held(), [three]);
+    assert.deepEqual(releases(), [commits.one, commits.two].sort()); // no release, and no half-built one either
+  });
+
+  test('the same failed commit is not tried again, until --force', async () => {
+    const testRuns = lines('runuser.log').length;
+    const done = deploy();
+    assert.equal(done.code, 0, done.out);
+    assert.match(done.out, /on hold/);
+    assert.equal(done.out.trim().split('\n').length, 1); // one line, every 5 minutes, is enough
+    assert.equal(lines('runuser.log').length, testRuns); // the tests did not run again
+    const forced = deploy(['--force']);
+    assert.equal(forced.code, 1, forced.out); // it is tried again, and still fails
+    assert.ok(lines('runuser.log').length > testRuns);
+    assert.deepEqual(held(), [commits.three]); // still one line for it, not two
+    assert.equal(await serving(), commits.two);
+  });
+
+  test('a commit whose server never becomes healthy is rolled back to the release before', async () => {
+    const four = commit('four', { mood: 'crash' });
+    // 5 seconds for the new one to answer (it never will), and the script gives the old one twice as long.
+    const done = deploy([], { HEALTH_SECONDS: '5' });
+    assert.equal(done.code, 1, done.out);
+    assert.match(done.out, /The tests passed/);
+    assert.match(done.out, /Going back to/);
+    assert.match(done.out, /is on hold/);
+    assert.equal(linkOf('current'), commits.two);
+    assert.equal(linkOf('previous'), commits.one); // as it was before this deploy
+    assert.equal(await serving(), commits.two);
+    assert.deepEqual(held(), [commits.three, four]); // both stay on hold: neither is tried again
+    assert.equal(releases().includes(four), false);
+    assert.match(readFileSync(path.join(state, 'last'), 'utf8'), /did not answer, went back to/);
+  });
+
+  test('a fix goes live by itself, and takes the hold away', async () => {
+    const five = commit('five');
+    const done = deploy();
+    assert.equal(done.code, 0, done.out);
+    assert.equal(await serving(), five);
+    assert.equal(linkOf('previous'), commits.two);
+    assert.deepEqual(held(), []);
+  });
+
+  test('--rollback goes back to the release before, and the timer does not undo it', async () => {
+    const done = deploy(['--rollback']);
+    assert.equal(done.code, 0, done.out);
+    assert.equal(linkOf('current'), commits.two);
+    assert.equal(linkOf('previous'), commits.five);
+    assert.equal(await serving(), commits.two);
+    assert.deepEqual(held(), [commits.five]);
+    const timer = deploy(); // what the timer would do five minutes later
+    assert.equal(timer.code, 0, timer.out);
+    assert.match(timer.out, /on hold/);
+    assert.equal(await serving(), commits.two);
+  });
+
+  test('--status prints the live commit, the one before, and what is on hold', () => {
+    const done = deploy(['--status']);
+    assert.equal(done.code, 0, done.out);
+    assert.match(done.out, new RegExp(`Live: +${commits.two}`));
+    assert.match(done.out, new RegExp(`Before it: +${commits.five}`));
+    assert.match(done.out, new RegExp(`On hold: +${commits.five.slice(0, 8)}`));
+    assert.match(done.out, /commit of \d{4}-\d{2}-\d{2} {2}two/);
+    assert.match(done.out, /Auto-deploy: off/);
+    assert.match(done.out, /The game: +running/);
+    assert.match(done.out, /It answers: +yes/);
+    assert.doesNotMatch(done.out, /not-for-the-tests/); // nothing from the secrets file is ever printed
+  });
+
+  test('a new commit after a rollback goes live, and old releases are deleted', async () => {
+    const six = commit('six');
+    const done = deploy();
+    assert.equal(done.code, 0, done.out);
+    assert.equal(await serving(), six);
+    assert.equal(linkOf('previous'), commits.two);
+    assert.deepEqual(held(), []);
+    // KEEP_RELEASES=3: the newest three stay (six, five, two). "one" is the oldest and goes.
+    assert.deepEqual(releases(), [commits.two, commits.five, six].sort());
+  });
+
+  test('a rewritten history is refused without --force', async () => {
+    git('reset', '--quiet', '--hard', commits.five);
+    const seven = commit('seven'); // comes after five, so it does not contain the live commit, six
+    const done = deploy();
+    assert.equal(done.code, 1, done.out);
+    assert.match(done.out, /history on GitHub was rewritten/);
+    assert.equal(linkOf('current'), commits.six);
+    assert.equal(await serving(), commits.six);
+    assert.deepEqual(held(), [seven]);
+    const again = deploy(); // the timer does not keep failing on it
+    assert.equal(again.code, 0, again.out);
+    assert.match(again.out, /on hold/);
+    const forced = deploy(['--force']);
+    assert.equal(forced.code, 0, forced.out);
+    assert.equal(await serving(), seven);
+    assert.equal(linkOf('previous'), commits.six);
+    assert.deepEqual(held(), []);
+  });
+
+  test('two runs never overlap: the second one waits for the lock, then gives up', async () => {
+    // Something else holds the lock, the way a deploy that is still running would.
+    const holder = spawn('bash', ['-c', 'exec 9> "$0" && flock 9 && exec sleep 60', path.join(state, 'lock')], { stdio: 'ignore' });
+    try {
+      for (let waited = 0; spawnSync('flock', ['--nonblock', path.join(state, 'lock'), 'true']).status === 0; waited++) {
+        assert.ok(waited < 100, 'the lock was never taken');
+        await new Promise((resolve) => setTimeout(resolve, 50));
+      }
+      commit('eight');
+      const done = deploy([], { LOCK_WAIT: '1' });
+      assert.equal(done.code, 1, done.out);
+      assert.match(done.out, /Another deploy is running/);
+      assert.equal(await serving(), commits.seven); // nothing was deployed meanwhile
+    } finally {
+      holder.kill('SIGKILL');
+    }
+  });
+});
+
+describe('game-backup.sh', { skip: noBash }, () => {
+  const setup = () => {
+    const dir = newSandbox('backup');
+    const paths = { dir, data: path.join(dir, 'data'), backups: path.join(dir, 'backups'), state: path.join(dir, 'state'), envFile: path.join(dir, 'game.env') };
+    for (const made of [paths.data, paths.backups, paths.state]) mkdirSync(made);
+    script(path.join(dir, 'fake-sqlite3'), FAKE_SQLITE);
+    paths.backup = (extra = {}) => {
+      const done = spawnSync('bash', [BACKUP], { encoding: 'utf8', timeout: 60_000,
+        env: { ...cleanEnv(), ENV_FILE: paths.envFile, DATA_DIR: paths.data, BACKUP_DIR: paths.backups, STATE_DIR: paths.state, SQLITE3: path.join(dir, 'fake-sqlite3'), DAY, ...extra } });
+      return { code: done.status, out: `${done.stdout}${done.stderr}` };
+    };
+    return paths;
+  };
+  const DAY = '2026-12-13'; // a fixed day for the file name, so midnight can never fall between two steps of a test
+  const today = () => `life-${DAY}.db.gz`;
+
+  test('makes today\'s copy, keeps the newest 14, and deletes what is older than two weeks', () => {
+    const { data, backups, state, backup } = setup();
+    writeFileSync(path.join(data, 'life.db'), 'pretend this is the database'); // no settings file: sqlite is the default
+    for (let day = 1; day <= 20; day++) writeFileSync(path.join(backups, `life-2001-01-${String(day).padStart(2, '0')}.db.gz`), 'an older copy');
+    // Two of the newer ones are in fact too old, and so is one of the copies game-deploy made.
+    for (const name of ['life-2001-01-19.db.gz', 'life-2001-01-20.db.gz']) utimesSync(path.join(backups, name), days(20), days(20));
+    writeFileSync(path.join(state, 'pre-deploy-20010101T000000Z-aaaaaaaa.db'), 'old');
+    utimesSync(path.join(state, 'pre-deploy-20010101T000000Z-aaaaaaaa.db'), days(20), days(20));
+    writeFileSync(path.join(state, 'pre-deploy-20010102T000000Z-bbbbbbbb.db'), 'fresh');
+    writeFileSync(path.join(state, 'last'), 'not a copy: must stay');
+
+    const first = backup();
+    assert.equal(first.code, 0, first.out);
+    assert.equal(first.out.trim().split('\n').length, 1);
+    assert.match(first.out, /^Backup saved: .*\.db\.gz/);
+    assert.equal(gunzipSync(readFileSync(path.join(backups, today()))).toString(), 'pretend this is the database');
+    // 21 files: the newest 14 by name stay (days 08 to 20, and today), then the two that are too old go as well.
+    const kept = readdirSync(backups).sort();
+    assert.deepEqual(kept, [...Array.from({ length: 11 }, (_, i) => `life-2001-01-${String(i + 8).padStart(2, '0')}.db.gz`), today()]);
+    assert.deepEqual(readdirSync(state).sort(), ['last', 'pre-deploy-20010102T000000Z-bbbbbbbb.db']);
+
+    writeFileSync(path.join(data, 'life.db'), 'the database, later the same day');
+    assert.equal(backup().code, 0);
+    assert.equal(gunzipSync(readFileSync(path.join(backups, today()))).toString(), 'the database, later the same day');
+    assert.equal(readdirSync(backups).length, 12); // the same day's copy was replaced, not added
+  });
+
+  test('does nothing when there is no database, or when games are kept in Firestore', () => {
+    const { data, backups, envFile, backup } = setup();
+    const none = backup();
+    assert.equal(none.code, 0, none.out);
+    assert.match(none.out, /nothing to copy/);
+    writeFileSync(path.join(data, 'life.db'), 'a leftover file');
+    writeFileSync(envFile, 'STORAGE=firestore\n');
+    const firestore = backup();
+    assert.equal(firestore.code, 0, firestore.out);
+    assert.match(firestore.out, /not sqlite/);
+    assert.deepEqual(readdirSync(backups), []);
+  });
+
+  test('says so, and fails, when the copy cannot be made', () => {
+    const { data, backups, backup } = setup();
+    writeFileSync(path.join(data, 'life.db'), 'x');
+    const done = backup({ SQLITE3: 'false' });
+    assert.equal(done.code, 1, done.out);
+    assert.match(done.out, /No backup was made today/);
+    assert.deepEqual(readdirSync(backups), []); // no half-written file is left behind
+    const absent = backup({ SQLITE3: 'no-such-sqlite3-anywhere' });
+    assert.equal(absent.code, 1, absent.out);
+    assert.match(absent.out, /sqlite3 is not installed/);
+  });
+
+  test('with the real sqlite3: the copy is a database that opens and holds the data', { skip: has('sqlite3') ? false : 'needs sqlite3' }, async () => {
+    const { DatabaseSync } = await import('node:sqlite');
+    const { dir, data, backups, envFile, backup } = setup();
+    const dbPath = path.join(data, 'custom.db');
+    writeFileSync(envFile, `STORAGE=sqlite\nSQLITE_PATH=${dbPath}\n`);
+    const db = new DatabaseSync(dbPath);
+    db.exec("CREATE TABLE games (id TEXT PRIMARY KEY); INSERT INTO games VALUES ('L-ABC234')");
+    const done = backup({ SQLITE3: 'sqlite3' }); // while the database is still open, as on the server
+    db.close();
+    assert.equal(done.code, 0, done.out);
+    const restored = path.join(dir, 'restored.db');
+    writeFileSync(restored, gunzipSync(readFileSync(path.join(backups, today()))));
+    const copy = new DatabaseSync(restored);
+    assert.deepEqual(copy.prepare('SELECT id FROM games').all().map((row) => row.id), ['L-ABC234']);
+    copy.close();
+    assert.deepEqual(readdirSync(data).sort(), ['custom.db']); // the copy left nothing behind next to the live file
+  });
+});
+
+describe('the deploy scripts themselves', { skip: noBash }, () => {
+  // Reads vps-setup.sh in without running it, then calls one of its small helpers.
+  // "$0" is deliberately not the script: the script runs its main part only when $0 is the script itself.
+  const helper = (call) => spawnSync('bash', ['-c', `source "$1" && ${call}`, 'helper', SETUP], { encoding: 'utf8', env: cleanEnv() });
+  const meaningful = (text) => text.split('\n').filter((line) => line.trim() && !line.trim().startsWith('#'));
+
+  test('every script is valid bash', () => {
+    for (const file of [DEPLOY, BACKUP, SETUP]) {
+      const done = spawnSync('bash', ['-n', file], { encoding: 'utf8' });
+      assert.equal(done.status, 0, `${file}: ${done.stderr}`);
+    }
+  });
+
+  test('vps-setup writes the same Caddy configuration as the example in deploy/Caddyfile', () => {
+    const done = helper('render_caddyfile "gameoflife.digital www.gameoflife.digital" 8080');
+    assert.equal(done.status, 0, done.stderr);
+    assert.deepEqual(meaningful(done.stdout), meaningful(readFileSync(path.join(REPO, 'deploy', 'Caddyfile'), 'utf8')));
+    // No access log, ever: the part for the site has no "log" line, so no visitor's address is written down.
+    const site = done.stdout.slice(done.stdout.indexOf('gameoflife.digital, www.gameoflife.digital {'));
+    assert.match(site, /^gameoflife\.digital, www\.gameoflife\.digital \{\n\tencode zstd gzip$/m);
+    assert.doesNotMatch(site, /^\s*log\b/m);
+    assert.match(done.stdout, /exclude http\.log\.error/); // and failed requests are not written down either
+    const other = helper('render_caddyfile "play.example" 9000');
+    assert.match(other.stdout, /^play\.example \{$/m);
+    assert.match(other.stdout, /reverse_proxy 127\.0\.0\.1:9000 \{/);
+  });
+
+  test('vps-setup tells a good Node version and a good site name from a bad one', () => {
+    const yes = (call) => assert.equal(helper(call).status, 0, call);
+    const no = (call) => assert.notEqual(helper(call).status, 0, call);
+    yes('version_ge v22.13.0 22.13.0'); yes('version_ge 22.22.0+dfsg-1ubuntu1 22.13.0'); yes('version_ge v24.1.0 22.13.0');
+    no('version_ge v22.12.9 22.13.0'); no('version_ge 18.19.1+dfsg-6ubuntu5 22.13.0'); no('version_ge "(none)" 22.13.0'); no('version_ge "" 22.13.0');
+    yes('valid_domain gameoflife.digital'); yes('valid_domain www.gameoflife.digital');
+    no('valid_domain https://gameoflife.digital'); no('valid_domain "gameoflife.digital {"'); no('valid_domain localhost'); no('valid_domain 1.2.3.4');
+  });
+
+  test('vps-setup does not count Hostinger\'s own short-lived key as the owner\'s SSH key', () => {
+    const dir = newSandbox('keys');
+    const file = path.join(dir, 'authorized_keys');
+    const count = () => helper(`own_ssh_keys "${file}"`).stdout.trim();
+    assert.equal(count(), '0'); // no file at all
+    writeFileSync(file, '# a comment\nssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIexample #hostinger-managed-key\n');
+    assert.equal(count(), '0');
+    writeFileSync(file, 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIexample #hostinger-managed-key\nssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIother laptop\n');
+    assert.equal(count(), '1');
+  });
+});
+
+// A last safety net: whatever happened above, leave no directory behind.
+process.on('exit', () => { for (const dir of sandboxes) rmSync(dir, { recursive: true, force: true }); });

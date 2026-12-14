@@ -1,0 +1,183 @@
+// A board for big worlds, drawn on a canvas. Squares keep the same size on every screen (CELL pixels at 100%),
+// so they stay easy to tap; a board bigger than the screen is moved and zoomed instead of shrunk:
+//   one finger or the mouse: tap a square to switch it, drag to paint (on a board you can draw on), or drag to move it
+//   two fingers: pinch to zoom, move together to pan
+//   mouse wheel: move; with Ctrl or ⌘: zoom.  Keys: arrows move the cursor, Space or Enter switches, + and − zoom, 0 fits.
+export const CELL = 22;
+
+export function zoomBoard({ size, cells = null, editable = false, colors, label, onChange = () => {}, start = editable ? 'actual' : 'fit', focus = null }) {
+  let grid = cells || new Uint8Array(size * size); // the board shown: 0 empty, 1..3 team colours
+  let levels = null, levelColors = null;           // a mosaic instead of a board, when set
+  const view = { zoom: 1, x: 0, y: 0 };            // x, y: the board point (in 100% pixels) at the top-left corner
+  const cursor = { x: Math.floor(size / 2), y: Math.floor(size / 2), shown: false };
+  const canvas = document.createElement('canvas');
+  canvas.className = 'zoom-canvas';
+  canvas.tabIndex = 0;
+  canvas.setAttribute('role', editable ? 'application' : 'img');
+  canvas.setAttribute('aria-label', label + (editable ? '. Arrow keys move, Space switches a square, plus and minus zoom.' : ''));
+  const box = document.createElement('div');
+  box.className = 'zoombox' + (editable ? ' editable' : '');
+  const tools = document.createElement('div');
+  tools.className = 'zoom-tools';
+  const tool = (text, title, onclick) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'zoom-tool'; b.textContent = text; b.title = title; b.setAttribute('aria-label', title); b.onclick = onclick; return b; };
+  tools.append(tool('−', 'Zoom out', () => zoomAt(1 / 1.5)), tool('▢', 'Fit the whole board', () => fit()), tool('+', 'Zoom in', () => zoomAt(1.5)));
+  box.append(canvas, tools);
+
+  const ctx = canvas.getContext('2d');
+  let width = 0, height = 0, dpr = 1, frame = 0;
+  const minZoom = () => Math.min(1, Math.min(width, height) / (size * CELL));
+  const clampView = () => {
+    const span = size * CELL * view.zoom;
+    const maxX = Math.max(0, (span - width) / view.zoom), maxY = Math.max(0, (span - height) / view.zoom);
+    view.x = span <= width ? -(width - span) / 2 / view.zoom : Math.min(Math.max(view.x, 0), maxX);
+    view.y = span <= height ? -(height - span) / 2 / view.zoom : Math.min(Math.max(view.y, 0), maxY);
+  };
+  function fit() { view.zoom = Math.max(minZoom(), Math.min(4, Math.min(width, height) / (size * CELL))); clampView(); draw(); }
+  function zoomAt(factor, px = width / 2, py = height / 2) {
+    const bx = view.x + px / view.zoom, by = view.y + py / view.zoom;
+    view.zoom = Math.max(minZoom(), Math.min(4, view.zoom * factor));
+    view.x = bx - px / view.zoom; view.y = by - py / view.zoom;
+    clampView(); draw();
+  }
+  const cellAt = (px, py) => {
+    const x = Math.floor((view.x + px / view.zoom) / CELL), y = Math.floor((view.y + py / view.zoom) / CELL);
+    return x >= 0 && y >= 0 && x < size && y < size ? { x, y } : null;
+  };
+
+  function paint() {
+    frame = 0;
+    if (!width) return;
+    const style = getComputedStyle(box);
+    const empty = style.getPropertyValue('--cell-empty').trim() || '#EFE6D2', line = style.getPropertyValue('--cell-line').trim() || 'rgba(30,42,68,0.10)';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = style.getPropertyValue('--zoom-bg').trim() || '#FBF6EA';
+    ctx.fillRect(0, 0, width, height);
+    const s = CELL * view.zoom, gap = s >= 8 ? Math.max(1, s * 0.08) : 0;
+    const x0 = Math.max(0, Math.floor(view.x / CELL)), y0 = Math.max(0, Math.floor(view.y / CELL));
+    const x1 = Math.min(size - 1, Math.floor((view.x + width / view.zoom) / CELL)), y1 = Math.min(size - 1, Math.floor((view.y + height / view.zoom) / CELL));
+    for (let y = y0; y <= y1; y++) {
+      for (let x = x0; x <= x1; x++) {
+        const i = y * size + x;
+        ctx.fillStyle = levels ? levelColors[+levels[i]] : grid[i] ? colors[grid[i]] : empty;
+        ctx.fillRect((x * CELL - view.x) * view.zoom, (y * CELL - view.y) * view.zoom, s - gap, s - gap);
+      }
+    }
+    if (gap === 0 && s >= 3) { // a faint grid when squares are small
+      ctx.strokeStyle = line; ctx.lineWidth = 1; ctx.beginPath();
+      for (let x = x0; x <= x1 + 1; x++) { const px = Math.round((x * CELL - view.x) * view.zoom) + 0.5; ctx.moveTo(px, 0); ctx.lineTo(px, height); }
+      for (let y = y0; y <= y1 + 1; y++) { const py = Math.round((y * CELL - view.y) * view.zoom) + 0.5; ctx.moveTo(0, py); ctx.lineTo(width, py); }
+      ctx.stroke();
+    }
+    if (cursor.shown && editable) {
+      ctx.strokeStyle = style.getPropertyValue('--cursor').trim() || '#E39B1C'; ctx.lineWidth = 3;
+      ctx.strokeRect((cursor.x * CELL - view.x) * view.zoom + 1.5, (cursor.y * CELL - view.y) * view.zoom + 1.5, s - 3, s - 3);
+    }
+  }
+  const draw = () => { if (!frame) frame = requestAnimationFrame(paint); };
+
+  const resize = () => {
+    const rect = canvas.getBoundingClientRect();
+    if (!rect.width) return;
+    const first = !width;
+    width = rect.width; height = rect.height; dpr = window.devicePixelRatio || 1;
+    canvas.width = Math.round(width * dpr); canvas.height = Math.round(height * dpr);
+    if (first) {
+      if (start === 'fit') fit();
+      else { // 100%, showing the area to draw first (or the middle)
+        const at = focus || { x: size / 2, y: size / 2 };
+        view.zoom = 1; view.x = at.x * CELL - width / 2; view.y = at.y * CELL - height / 2; clampView();
+      }
+    } else clampView();
+    paint();
+  };
+  const observer = new ResizeObserver(resize);
+  observer.observe(canvas);
+
+  // ---------- touch, pen and mouse ----------
+  const pointers = new Map();
+  let gesture = null; // { kind: 'pending' | 'paint' | 'pan' | 'pinch', ... }
+  const local = (e) => { const r = canvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+  const setCell = (c, value) => {
+    const i = c.y * size + c.x;
+    if (!!grid[i] === !!value) return;
+    grid[i] = value ? 1 : 0;
+    onChange(i, grid[i]); draw();
+  };
+  const paintLine = (from, to, value) => { // every square between two points, so a fast stroke leaves no gaps
+    const steps = Math.max(Math.abs(to.x - from.x), Math.abs(to.y - from.y), 1);
+    for (let k = 0; k <= steps; k++) setCell({ x: Math.round(from.x + ((to.x - from.x) * k) / steps), y: Math.round(from.y + ((to.y - from.y) * k) / steps) }, value);
+  };
+  canvas.addEventListener('pointerdown', (e) => {
+    canvas.setPointerCapture(e.pointerId);
+    pointers.set(e.pointerId, local(e));
+    if (pointers.size === 2) { const [a, b] = [...pointers.values()]; gesture = { kind: 'pinch', d: Math.hypot(a.x - b.x, a.y - b.y), mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 }; return; }
+    if (pointers.size > 2) return;
+    const p = local(e);
+    // Drawing boards: the main button or a finger draws (a tap switches one square). Otherwise, or with another mouse button, it moves.
+    gesture = editable && e.button === 0 ? { kind: 'pending', start: p, cell: cellAt(p.x, p.y) } : { kind: 'pan', last: p };
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    if (!pointers.has(e.pointerId)) return;
+    const p = local(e);
+    pointers.set(e.pointerId, p);
+    if (!gesture) return;
+    if (gesture.kind === 'pinch' && pointers.size >= 2) {
+      const [a, b] = [...pointers.values()];
+      const d = Math.hypot(a.x - b.x, a.y - b.y), mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+      view.x -= (mx - gesture.mx) / view.zoom; view.y -= (my - gesture.my) / view.zoom;
+      if (gesture.d > 0) zoomAt(d / gesture.d, mx, my); else { clampView(); draw(); }
+      Object.assign(gesture, { d, mx, my });
+      return;
+    }
+    if (gesture.kind === 'pan') { view.x -= (p.x - gesture.last.x) / view.zoom; view.y -= (p.y - gesture.last.y) / view.zoom; gesture.last = p; clampView(); draw(); return; }
+    if (gesture.kind === 'pending' && gesture.cell && Math.hypot(p.x - gesture.start.x, p.y - gesture.start.y) > 6) {
+      const value = grid[gesture.cell.y * size + gesture.cell.x] ? 0 : 1; // the first square decides: draw or erase
+      gesture = { kind: 'paint', value, last: gesture.cell };
+      setCell(gesture.last, value);
+    }
+    if (gesture.kind === 'paint') { const c = cellAt(p.x, p.y); if (c) { paintLine(gesture.last, c, gesture.value); gesture.last = c; } }
+  });
+  const end = (e) => {
+    if (!pointers.has(e.pointerId)) return;
+    pointers.delete(e.pointerId);
+    if (gesture && gesture.kind === 'pending' && e.type === 'pointerup' && gesture.cell) { // a tap
+      const i = gesture.cell.y * size + gesture.cell.x;
+      cursor.x = gesture.cell.x; cursor.y = gesture.cell.y;
+      setCell(gesture.cell, grid[i] ? 0 : 1);
+    }
+    if (pointers.size === 0) gesture = null;
+    else if (gesture && gesture.kind === 'pinch') { const [p] = [...pointers.values()]; gesture = { kind: 'pan', last: p }; }
+  };
+  canvas.addEventListener('pointerup', end);
+  canvas.addEventListener('pointercancel', end);
+  canvas.addEventListener('wheel', (e) => {
+    if (e.ctrlKey || e.metaKey) { e.preventDefault(); const p = local(e); zoomAt(Math.exp(-e.deltaY / 300), p.x, p.y); return; }
+    const span = size * CELL * view.zoom;
+    if (span <= width && span <= height) return; // nothing to move: let the page scroll
+    e.preventDefault();
+    view.x += e.deltaX / view.zoom; view.y += e.deltaY / view.zoom; clampView(); draw();
+  }, { passive: false });
+  canvas.addEventListener('keydown', (e) => {
+    const moves = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+    if (moves[e.key] && editable) {
+      e.preventDefault(); cursor.shown = true;
+      cursor.x = Math.min(size - 1, Math.max(0, cursor.x + moves[e.key][0])); cursor.y = Math.min(size - 1, Math.max(0, cursor.y + moves[e.key][1]));
+      const s = CELL * view.zoom, cx = (cursor.x * CELL - view.x) * view.zoom, cy = (cursor.y * CELL - view.y) * view.zoom; // keep the cursor in sight
+      if (cx < 0) view.x = cursor.x * CELL; if (cy < 0) view.y = cursor.y * CELL;
+      if (cx + s > width) view.x = (cursor.x + 1) * CELL - width / view.zoom; if (cy + s > height) view.y = (cursor.y + 1) * CELL - height / view.zoom;
+      clampView(); draw();
+    } else if ((e.key === ' ' || e.key === 'Enter') && editable) { e.preventDefault(); cursor.shown = true; setCell(cursor, grid[cursor.y * size + cursor.x] ? 0 : 1); }
+    else if (e.key === '+' || e.key === '=') { e.preventDefault(); zoomAt(1.5); }
+    else if (e.key === '-') { e.preventDefault(); zoomAt(1 / 1.5); }
+    else if (e.key === '0') { e.preventDefault(); fit(); }
+  });
+  canvas.addEventListener('blur', () => { cursor.shown = false; draw(); });
+
+  return {
+    el: box,
+    show(board) { grid = board; levels = null; draw(); },              // a board (live or still)
+    showLevels(text, palette) { levels = text; levelColors = palette; draw(); }, // a mosaic
+    fit,
+    destroy() { observer.disconnect(); },
+  };
+}

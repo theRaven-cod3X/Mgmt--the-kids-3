@@ -1,0 +1,17 @@
+{
+  "indexes": [
+    { "collectionGroup": "mosaics", "queryScope": "COLLECTION", "fields": [ { "fieldPath": "is_crypto", "order": "ASCENDING" }, { "fieldPath": "created_at", "order": "DESCENDING" } ] },
+    { "collectionGroup": "mosaics", "queryScope": "COLLECTION", "fields": [ { "fieldPath": "is_public", "order": "ASCENDING" }, { "fieldPath": "created_at", "order": "DESCENDING" } ] },
+    { "collectionGroup": "mosaics", "queryScope": "COLLECTION", "fields": [ { "fieldPath": "player_tag", "order": "ASCENDING" }, { "fieldPath": "created_at", "order": "DESCENDING" } ] },
+    { "collectionGroup": "players", "queryScope": "COLLECTION", "fields": [ { "fieldPath": "wins", "order": "DESCENDING" }, { "fieldPath": "games", "order": "ASCENDING" } ] }
+  ],
+  "fieldOverrides": [
+    { "collectionGroup": "mosaics", "fieldPath": "small", "indexes": [] },
+    { "collectionGroup": "mosaics", "fieldPath": "big", "indexes": [] },
+    { "collectionGroup": "mosaics", "fieldPath": "levels", "indexes": [] },
+    { "collectionGroup": "mosaics", "fieldPath": "delete_hash", "indexes": [] },
+    { "collectionGroup": "mosaics", "fieldPath": "wallet", "indexes": [] },
+    { "collectionGroup": "mosaics", "fieldPath": "proof", "indexes": [] },
+    { "collectionGroup": "mosaics", "fieldPath": "end_state", "indexes": [] }
+  ]
+}
