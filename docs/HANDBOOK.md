@@ -15,10 +15,12 @@ New here? Start with the [README](../README.md). Grown-ups and builders: the [ma
 <img src="images/screen-home.png" width="230" alt="The first screen of the game on a phone: the menu along the top, the two-snake logo, and the list of players">
 <img src="images/screen-start.png" width="230" alt="Who do you play against? Three choices: Beep the AI, a human, or a bigger world">
 
-The bar at the top stays with you on every page. The words on the left take you places. The round corner on the right is yours.
+Two buttons stay in the top corner of every page. The gear opens the whole menu: every page of the game, and under them the language, the music, day and night, the help and the settings. Beep’s face opens your own menu.
 
 | | Button | What it does |
 |:-:|---|---|
+| ⚙️ | **The gear** | Opens the menu: it slides down from the top with every page of the game, and closes by itself when you choose. |
+| 🤖 | **Beep’s face** | Opens your own menu, right under it: your player, your inbox, and Log out. The little light on Beep’s antenna wears your colour. |
 | ▶️ | **Play** | Start a game, or go back to the one you are playing. |
 | 📬 | **Inbox** | Notes from Pip the Bot, and everything you wrote to him. |
 | 🖼️ | **Gallery** | Mosaics of finished games. Press play on one to watch its world move. |
@@ -30,8 +32,8 @@ The bar at the top stays with you on every page. The words on the left take you 
 | 🔈 | **Music** | Turn the music on or off. |
 | 🌙 | **Day and night** | Switch between the light page and the dark one. |
 | 🟢 | **Your player** | Your nickname, your team, your PIN and your games. |
-| ❓ | **Help** | A short tour of the page you are on: one thing lights up at a time, and a card explains it. |
-| ⚙️ | **Settings** | The music and its volume, and how to put the game on your home screen. |
+| ❓ | **Help** | In the menu: a short tour of the page you are on. One thing lights up at a time, and a card explains it. |
+| 🎚️ | **Settings** | The music and its volume, and how to put the game on your home screen. |
 
 ## 🎛️ The bottom bar
 
