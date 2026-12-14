@@ -276,6 +276,58 @@ Why this file exists: the owner asked that "all our discussions and the current 
 
 **Done:** Two cards at the end of the credits, before *The end*: the family picture of the first screen under *Our 2+1 family* with the dedication, and *And dedicated to: moms, dads, sisters and brothers. But mostly, best friends.* No names but the dog's.
 
+## 46. 14 Dec, afternoon
+
+> Give me the artifact for [another project of his]. I haven't seen it in a while. As far as I remember, there was a story about me moving into [a city] and playing simple game. And then have some balance score sheet, right? Or is it a different project?
+
+**Done:** Answered in the chat with the links to his private pages of that project. They are his own pages, kept outside this repository, and nothing in the repository changed. (The city is left out here on purpose.)
+
+## 47. 14 Dec, afternoon
+
+> Amazing. Both projects will play the main game, which is the game of life, and that only depends if the user agrees to play online and share the details. I have prepared repository with the code for the game of life. I will provide the sketches later and the repository itself also later. But now prepare the site for it, that this product that I'm giving to kids and selling to kids is a game. And the primary game is the game of life, and that one they can play against Pip, and the other games that Pip has created is just to spark the creativity or test adults and vice versa. There's no need for profit or anything, just make sure that we have one main game and only the ones that register along the way will have the access to play that game against other people or AI bots. But now we have already established, so to speak, also some details about the game itself. So you prepare your side and I'll prepare the GitHub page so you can read through it and implement it accordingly. I like the design and I like the design of this, so please make it fit in and you will know really quick what belongs to where, because it's the same project.
+
+> All sites are build around the game of life... :)
+
+**Done:** One main game. The Game of Life against the game's own AI is marked *The main game* (in the game that opponent is called Beep; Pip is the ghost who tells the story). Playing against boards from the whole world, drawn by other people or by AI players, is now for players who registered and agreed to share their games; everyone else sees a card that says so and leads to *Keep your player*. A new page, *Pip's games*, says what the product is: the main game, the same game online, and a shelf for Pip's other games, which do not exist yet. Three readings were Claude's own and are flagged in the handover: boards from the same device stay open, growing a world from the gallery stays open, and "registered" means signed in with Google and sharing. His GitHub page and sketches were not there yet; nothing of theirs was built.
+
+## 48. 14 Dec, mid-task
+
+> Also, the navigation in between screens is clunky. Some screens should be on their own page with their own scrollable height level, and some should be just, one screen presentations or even transitions between different screens animated. So, for example, the dedication to the heroes, Nikola Tesla, Elon Musk, Mr. President Zelensky, the UN Secretary General, those should be kind of the goal, who we want to reach out to. So those needs to be polished the most, and replace Putin with Mr. Donald Trump. Thanks.
+
+**Done:** (1) The frame: the page as a whole no longer scrolls. Two bars stay and the screen between them scrolls by itself, so every screen has its own height; long pages remember where their reader was. Screens turn with a short slide in the direction of travel, or a fade for a jump; nothing moves in calm mode. (2) The heroes page is now *Pip's heroes: the goal*: Nikola Tesla (in memory), Mr. Elon Musk, Mr. Volodymyr Zelenskyy, Mr. Donald Trump, the Secretary-General of the United Nations, the leaders of the European Union and the President of the Czech Republic. Mr. Putin's line is gone; Mr. Trump was on the list already, so he has one line. It is one screen with one presentation that shows the heroes one at a time and then gives the list back; a heart on its way is orange, and the count (*Reached: 0 of 6*) is the owner's to raise. The page says in plain words that it is a dedication and that nobody named takes part in the game or stands behind it; it carries no photographs. The EU and Czech lines were kept because he did not ask for them to go.
+
+## 49. 14 Dec, mid-task
+
+> For each site that we have established, provide me with a GitHub repo link or the name so I can figure it out which repo is for what and whether we need another site. But I don't think so. I think we have enough sites.
+
+**Done:** Answered in the chat with a table: this repository for the game; an older private archive; and his other pages, which live as pages in Claude and have no repository. Said plainly which repositories could only be seen by name. Agreed that no new site is needed.
+
+## 50. 14 Dec, mid-task
+
+> Malign.io will be a crossroad be hosting g for just the game of life with kids in mind.. whereas game of life.digital will be (kniha pdf) focused priamo na crypto community kniha pdf and nft.
+
+(*kniha pdf*: the book as a PDF; *priamo na*: directly at.)
+
+**Done:** The roles are written down (`SITES` in `public/config.js`, the handover, the manual): a crossroads that is also to be the home of the Game of Life, made with kids in mind; and gameoflife.digital for the crypto community, with the book as a PDF and the NFT. Nothing links to the crossroads until he says the address is his and live (he wrote *malign.io* here; his earlier pages and notes say *malign.me*: to confirm). `node scripts/site.mjs https://…` now moves the game's address in every file that carries it. The book as a PDF and the NFT were not built: they wait for his word on what the book is.
+
+## 51. 14 Dec, mid-task
+
+> I tried the fix on my side check again..
+
+**Done:** For a while this session had lost its access to the repository and pushes were refused; after his fix they went through. GitHub now spells the repository `Mgmt--the-kids-3`; the old address still opens it.
+
+## 52. 14 Dec, mid-task
+
+> Qr code generator is needed! And unique identifier for not db inside it with Metadata that tag it's location quality and price of 5$.
+
+**Done:** A QR code maker with no outside library (`public/qr.js`), and a tag that carries its own unique identifier, a place, a quality and a price, 5 USD unless said otherwise (`public/tags.js`). No database is asked and nothing is sent: the tag rides inside the code. A page for grown-ups makes and reads them (`/codes.html`), a script makes them in a batch, and the same facts come out in the shape an NFT reads. "Not db" was read as "no database" (it may also have been "NFT": both are served). *Location* is typed, never the device's position. Said plainly: a code can be copied, so a tag says what a thing is, not who owns it; signing it is the next step. The invite page also shows its link as a QR code now.
+
+## 53. 14 Dec, mid-task
+
+> Continue is bold green whereas cancelation is always dark red border white font background wine color...
+
+**Done:** Every button that goes on is now solid bold green with white words; every button that cancels, ends or leaves (*Cancel*, *End game*, *Log out*, *Sign out*, *Exit*, *Disconnect*) is wine-coloured with a dark red border and white words, the same by day and by night.
+
 ## How Claude answered, in short
 
 - Built what was clear at once; asked only where a wrong guess was costly or touched the rules (the four account questions).

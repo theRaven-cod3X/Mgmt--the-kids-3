@@ -16,6 +16,7 @@ import { availableWallets, connectWallet, shortAddress, signMessage, WALLETS } f
 import { isCosmosAddress } from './bech32.js';
 import { pipLine } from './pip-lines.js';
 import { christmasScene, pipFace, planetScene, spaceship, homeScene, sketch, paintBlob } from './scenes.js';
+import { qrSvg } from './qr.js';
 import { inbox, pipName } from './inbox.js';
 import { makePin, checkPin, isPin, turnstile, googleButton } from './security.js';
 import { pipAnswer, PIP_UNKIND, PIP_CARE } from './pip-chat.js';
@@ -62,7 +63,7 @@ const hasLongWord = (label) => !/[\u0E00-\u0E7F\u3040-\u30FF\u4E00-\u9FFF]/.test
 const arrow = (dir, label, onclick, { where = '', disabled = false, icon = dir, locked = '', ready = false } = {}) => el('button', {
   class: `btn arrow ${dir}` + (locked ? ' locked' : '') + (ready ? ' ready' : '') + (hasLongWord(label) ? ' long' : ''), type: 'button', disabled, 'aria-disabled': locked ? 'true' : null,
   'aria-label': locked ? `${label}: ${locked}` : where ? `${label}: ${where}` : label, 'data-tip': locked || where || label,
-  onclick: locked ? () => { buzz([30, 40, 30]); say(locked); nudgePad(); } : onclick,
+  onclick: locked ? () => { buzz([30, 40, 30]); say(locked); nudgePad(); } : () => { head(dir === 'prev' ? 'back' : 'forward'); onclick(); },
 }, [el('span', { class: 'arrow-icon', html: ARROW_ICON[locked ? 'lock' : icon] }), el('span', { class: 'arrow-label', text: label })]);
 // The round button in the middle of the bar. kind: 'go' (green: this is the thing to do now), 'busy' (orange: it is
 // running, press to stop or pause) or 'quiet' (plain: you may, but the green arrow is the way on).
@@ -101,11 +102,11 @@ const setHud = (buttons) => { hudActions = [].concat(buttons).filter(Boolean); }
 // One question a screen, the same frame every time: where you are at the top, a drawing, the question, the answer,
 // and the game's own bar at the bottom: orange back on the left, green forward on the right.
 // A choice the player can see: a drawing, a name and, when it helps, one short line of words.
-function pickCard({ value, art, picture, emoji, title, text = '', note = '', disabled = false }) {
+function pickCard({ value, art, picture, emoji, title, text = '', note = '', tag = '', disabled = false }) {
   const drawing = picture || (art ? sketch(art) : '');
   return el('button', { class: 'pick', type: 'button', 'data-value': value, disabled }, [
     drawing ? el('span', { class: 'pick-art', html: drawing }) : emoji ? el('span', { class: 'pick-art emoji', 'aria-hidden': 'true', text: emoji }) : null,
-    el('span', { class: 'pick-words' }, [el('span', { class: 'pick-title', text: title }), text ? el('span', { class: 'pick-text', text }) : null, note ? el('span', { class: 'pick-note', text: note }) : null]),
+    el('span', { class: 'pick-words' }, [tag ? el('span', { class: 'pick-tag', text: tag }) : null, el('span', { class: 'pick-title', text: title }), text ? el('span', { class: 'pick-text', text }) : null, note ? el('span', { class: 'pick-note', text: note }) : null]),
     el('span', { class: 'pick-mark', 'aria-hidden': 'true' }),
   ]);
 }
@@ -169,7 +170,7 @@ function stepHead(key, leave) {
   const n = SIGNUP.indexOf(key) + 1;
   return el('div', { class: 'step-head' }, [
     el('div', { class: 'round-head' }, [el('p', { class: 'kicker', text: t('Step {n} of {m}', { n, m: SIGNUP.length }) }),
-      el('button', { class: 'quit', type: 'button', 'data-tip': t(handbookText('step.cancel')), onclick: leave }, [el('span', { 'aria-hidden': 'true', text: '✕' }), el('span', { text: t('Cancel') })])]),
+      el('button', { class: 'quit', type: 'button', 'data-tip': t(handbookText('step.cancel')), onclick: () => { head('jump'); leave(); } }, [el('span', { 'aria-hidden': 'true', text: '✕' }), el('span', { text: t('Cancel') })])]),
     el('div', { class: 'step-track', 'aria-hidden': 'true' }, SIGNUP.map((_, i) => el('span', { class: i + 1 < n ? 'done' : i + 1 === n ? 'now' : '' }))),
   ]);
 }
@@ -311,6 +312,13 @@ const remoteConfig = () => serverConfig || (serverConfig = api.config().then((c)
 // the PIN, what matters most, and how the player is kept. `onward` is the first of them still to do.
 const signingUp = (p) => !!p && p.gate === 'ok' && !(p.humanCheck && p.pin && p.valueAsked && (p.wallet || p.walletSkipped));
 const onward = (p) => (!p.humanCheck ? 'human' : !p.pin ? 'pin' : !p.valueAsked ? 'matters' : !(p.wallet || p.walletSkipped) ? 'wallet' : 'play');
+// One main game, the Game of Life against Beep, is for every player and stays on the device. Playing online, against
+// boards from the whole world drawn by other people or by AI players, is for players who registered along the way
+// (signed in) and agreed to share their games. Boards drawn on this same device are not online: the family plays them.
+const playsOnline = (p) => !!p && !!p.session && !!p.share;
+// Pip's heart (the one from the first screen's picture) and the star of a hero who is remembered.
+const HERO_HEART = '<svg viewBox="-15 -15 30 24" aria-hidden="true"><path d="M0 7C-13-3-6-13 0-6C6-13 13-3 0 7Z" stroke-width="1.8" stroke-linejoin="round"/></svg>';
+const HERO_STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.6 2.8 6 6.5.8-4.8 4.5 1.3 6.5L12 17.2l-5.800 3.200 1.300-6.500L2.700 9.400l6.500-.8Z" stroke-width="1.6" stroke-linejoin="round"/></svg>';
 // The drawing that stands for a player: what they said they are, or a robot for a player who is an AI.
 const faceOf = (p) => (p.declaredAi ? 'ai' : PLAYER_KINDS.includes(p.kind) ? p.kind : 'human');
 // Before anyone plays as a player who has a PIN, the PIN is asked: four squares, checked at the fourth digit, the way
@@ -485,7 +493,7 @@ const game = { screen: 'opponent', versus: null, lead: null, small: new Uint8Arr
   hint: { draw8: null, draw16: null }, preview: null, played: 0, replaying: false, paused: false,
   level: 0, parent: null, rival: 'beep' }; // level: 0 for a new world, 1 and up for a continued one; parent: the world it grows from; rival: the opponent last chosen
 // versus: the other player's finished game when playing against a human, otherwise null (playing Pip) // hint: what each drawing did on its own; preview: the one running now
-let redirectTimer = null;
+let redirectTimer = null, showTimer = null; // leaving for the children's site; the heroes' presentation
 let boardTab = 'teams'; // which of the four leaderboards is showing
 let galleryKinds = []; // the gallery's filters: 'crypto', 'public', 'device'; none means everyone
 let firstRun = false; // true while a first-time visitor is choosing a language
@@ -498,7 +506,7 @@ let shown = 'home'; // the page on the screen. Not always the address: a new pla
 let draft = null;
 let answer = null; // "what matters to you most" while it is being answered: the picks, and whether they are shared
 let keepOpen = null; // which way of keeping a player is unfolded on the last question
-const stopTimers = () => { clearTimeout(redirectTimer); clearInterval(galleryTimer); clearInterval(tileTimer); tileStop = null; };
+const stopTimers = () => { clearTimeout(redirectTimer); clearTimeout(showTimer); clearInterval(galleryTimer); clearInterval(tileTimer); tileStop = null; };
 
 // ---------- mosaics ----------
 function paintLevels(canvas, levels, right) {
@@ -548,7 +556,7 @@ function chrome(route) {
   ringFraction = null; // the language may have changed
   status(route);
 
-  const items = [['play', t('Play')], ['inbox', t('Inbox')], ['gallery', t('Gallery')], ['leaderboard', t('Leaderboard')], ['invite', t('Invite')], ['donate', t('Donate')], ['about', t('About')]];
+  const items = [['play', t('Play')], ['games', t('Pip’s games')], ['inbox', t('Inbox')], ['gallery', t('Gallery')], ['leaderboard', t('Leaderboard')], ['invite', t('Invite')], ['donate', t('Donate')], ['about', t('About')]];
   $('nav').replaceChildren(...items.map(([r, label]) => el('a', { href: '#' + r, 'aria-current': r === route ? 'page' : null, 'data-tip': t(handbookText('nav.' + r)) }, r === 'inbox'
     ? [label, el('span', { class: 'inbox-badge', hidden: true, 'aria-label': t('new messages') })] : label)));
   drawPipBot();
@@ -881,8 +889,9 @@ const pages = {
       el('button', { class: 'btn go big', type: 'button', 'data-tip': t(handbookText('start.new')), onclick: newGame }, [el('span', { 'aria-hidden': 'true', html: ARROW_ICON.play }), el('span', { text: t('New game') })]),
       el('div', { class: 'guides' }, [
         el('a', { class: 'how', href: '#manual', text: t('How to play') }),
+        el('a', { class: 'how', href: '#games', text: t('Pip’s games') + ' 🎮' }),
         el('a', { class: 'how', href: '#handbook', text: plain('Every button, explained 📖') }),
-        el('a', { class: 'how', href: '#friends', text: plain("Pip's friends 🤝") }),
+        el('a', { class: 'how', href: '#friends', text: t('Pip’s heroes') + ' 🤝' }),
         installKind() === 'prompt' ? el('button', { class: 'how install', type: 'button', text: t('Install the game'), onclick: async () => { await install(); render(); } }) : null,
       ]),
       el('small', { text: t('Players are kept on this device only.') }),
@@ -898,6 +907,25 @@ const pages = {
       el('p', { class: 'tagline rise', text: t('Draw two patterns. Make your prophecy. {ai} always bets against you.', { ai: AI_NAME }) }),
       start,
     ]);
+  },
+
+  // What all of this is: a game. One main game, the Game of Life, that every player plays against Beep; the same
+  // game online against other people and AI players, for players who register along the way; and a shelf for the
+  // small games Pip makes on the side. Other sites of the same family can be listed here as doors, later.
+  games() {
+    const me = store.current();
+    const card = (art, tag, title, text, more) => el('div', { class: 'option with-art' + (tag ? ' main-game' : '') }, [el('span', { class: 'pick-art', html: sketch(art) }),
+      el('div', {}, [tag ? el('span', { class: 'pick-tag', text: tag }) : null, el('h2', { text: title }), el('p', { class: 'soft', text }), more])]);
+    stepBar({ back: () => go(me ? 'play' : 'home'), next: newGame, nextLabel: t('New game'), nextIcon: 'play' });
+    return question({ kicker: t('Pip’s games'), title: t('One main game'), help: t('Everything here is built around one game: the Game of Life.'), body: [
+      el('div', { class: 'options games' }, [
+        card('beep', t('The main game'), t('The Game of Life'), t('Draw two patterns, make your prophecy, and play against {ai}, the game’s own AI. Every player can play it, and it stays on this device.', { ai: AI_NAME })),
+        card('versus', '', t('Other people and AI bots'), t('The same game, online: boards from the whole world, drawn by other people or by AI players. For players who register along the way and agree to share their games.'),
+          me && me.gate === 'ok' && !playsOnline(me) ? el('div', { class: 'actions' }, link(t('Keep your player'), '#wallet')) : null),
+        card('dice', '', t('Pip’s other games'), t('Small games that Pip makes on the side: to spark ideas, and for kids and grown-ups to test each other. They are extras, and they are on their way.'),
+          el('p', { class: 'progress', text: t('Coming soon') })),
+      ]),
+    ] });
   },
 
   // Who is playing? Every player kept on this device, drawn as what they are: a person, a family animal, or a robot
@@ -1109,7 +1137,7 @@ const pages = {
 
   manual() {
     bookPage = Math.min(Math.max(0, bookPage), BOOK.length - 1);
-    const page = BOOK[bookPage], turn = (to) => { bookPage = to; if (location.hash !== '#manual') history.replaceState(null, '', '#manual'); render(); };
+    const page = BOOK[bookPage], turn = (to) => { if (!heading) head(to < bookPage ? 'back' : 'forward'); bookPage = to; if (location.hash !== '#manual') { try { history.replaceState(history.state, '', '#manual'); } catch { /* a frame that may not write its history */ } } turnPage(); };
     const body = page.road
       ? el('ol', { class: 'road' }, page.road.map((m) => el('li', { class: 'road-step road-' + m.key + (m.key === MILESTONE ? ' now' : '') }, [
         el('span', { class: 'road-mark', 'aria-hidden': 'true', text: m.mark }),
@@ -1365,7 +1393,7 @@ const pages = {
       const bar = () => setHud([arrow('prev', t('Back'), () => {}, { disabled: true }),
         arrow('next', t('Next'), () => ways[game.rival](), { ready: true, where: game.rival === 'beep' ? t('Draw on the small square') : t('Choose a board') })]);
       const rivals = pickGroup({ label: t('Who do you play against?'), value: game.rival, options: [
-        { value: 'beep', art: 'beep', title: t('{ai}, the AI', { ai: AI_NAME }), text: t('{ai} always takes the other side.', { ai: AI_NAME }) },
+        { value: 'beep', art: 'beep', tag: t('The main game'), title: t('{ai}, the AI', { ai: AI_NAME }), text: t('{ai} always takes the other side.', { ai: AI_NAME }) },
         { value: 'human', art: 'versus', title: t('A human'), text: t('Take on a board another player drew. They made a prophecy; now you make yours.') },
         { value: 'world', art: 'grow', title: t('A bigger world'), text: t('Continue a finished world. The board becomes twice as wide.') },
       ], onChange: (v) => { game.rival = v; bar(); chrome(shown); } });
@@ -1546,6 +1574,8 @@ const pages = {
       mine ? el('p', { class: 'hint', text: words }) : null,
       el('label', { for: 'invite-link', text: t('Invite link') }), field,
       el('div', { class: 'actions' }, [button(t('Copy link'), copy, 'primary'), share]), done,
+      // The same link as a code a friend can scan from this screen. Made on the device; nothing is sent to draw it.
+      el('div', { class: 'invite-qr', html: qrSvg(url, { label: t('Invite link') + ' (QR)' }) }),
     ], lastGame ? el('figure', {}, [mosaicCanvas(lastGame.levels, lastGame.right, t('Your latest mosaic'), 'large'), el('figcaption', { text: t('Your latest mosaic') })]) : el('div', { class: 'ring big', html: snakeRing(1) }));
   },
 
@@ -1738,7 +1768,7 @@ const pages = {
       { seconds: 1, node: () => line(null, [t('Long live democracy.'), t('Long live the play.'), t('Long live Cosmos.')]) },
       { seconds: 1, node: () => line(null, t('Made with love,') + ' ' + CREDITS.signature) },
       { seconds: 1, node: () => line(t('Dedicated to'), t('The Ghost, on Netflix, for its first pilot episode')) },
-      { seconds: 1, node: () => line(t('Dedicated to'), PIP_FRIENDS.map((f) => `${f.icon} ${plain(f.who)} ${plain(f.title)}`)) },
+      { seconds: 6, node: () => line(t('Dedicated to'), PIP_FRIENDS.map((f) => `${f.icon} ${f.office ? t(f.who) : plain(f.who)}, ${t(f.title)}`)) },
       { seconds: 1, node: () => line(t('A note for Netflix'), t('Dear Netflix: we watched the pilot of The Ghost. Great. Now the ghost haunts our Tuesdays. Please renew it, and please keep the ghost. Five stars, minus one for not being the next episode yet.')) },
       { seconds: 1, node: () => line(t('The Mentalist'), CREDITS.endName) },
       // The outro is the owner's dedication to his 2+1 family: two grown-ups and a dog, the family of the first
@@ -1761,10 +1791,8 @@ const pages = {
       const show = (i) => {
       clearTimeout(timer);
       index = Math.max(0, Math.min(last, i));
-      stage.replaceChildren(screens[index].node());
+      turn(() => { stage.replaceChildren(screens[index].node()); setHud(footerFor()); if (view.isConnected) chrome(shown); }); // one card turns into the next
       if (index < last) timer = setTimeout(() => { if (view.isConnected) show(index + 1); }, screens[index].seconds * 1000); // stop once the player has left
-      setHud(footerFor());
-      if (view.isConnected) chrome(shown);
     };
     const footerFor = () => [
       arrow('prev', t('Back'), () => show(index - 1), { disabled: index === 0 }),
@@ -1781,7 +1809,7 @@ const pages = {
     const exit = button(t('Exit'), () => {
       scene.classList.add('flying');
       exit.disabled = true;
-      setTimeout(() => go('home'), calm ? 0 : 1800);
+      setTimeout(() => { head('jump'); go('home'); }, calm ? 0 : 1800);
     }, 'clay');
     exit.classList.add('exit');
     scene.replaceChildren(
@@ -1798,22 +1826,71 @@ const pages = {
     return scene;
   },
 
-  // Asked after the credits. The answer is for the player alone: it stays on the device.
-  // Pip's friends: the hero corner. The owner's dedication, and room for everyone's own hero (the hero page, kept on the device).
+  // Pip's heroes: the owner's dedication, and the goal of the whole game: the people it is made to reach.
+  // One screen. The list is the page; over it runs one small presentation that shows the heroes one at a time, each
+  // with the heart Pip keeps for them, and then gives the list back. The round button pauses it or plays it again.
+  // A heart that is on its way is orange (in progress); it turns green the day `reached` is set in config.js.
   friends() {
     const me = store.current();
+    const stateOf = (f) => (f.memory ? 'memory' : f.reached ? 'reached' : 'way');
+    const STATE = { memory: t('In memory'), way: t('On the way'), reached: t('Reached') };
+    const who = (f) => (f.office ? t(f.who) : plain(f.who));
+    const living = PIP_FRIENDS.filter((f) => !f.memory), reached = living.filter((f) => f.reached).length;
+    const mark = (f) => el('span', { class: 'hero-mark', 'aria-hidden': 'true', html: stateOf(f) === 'memory' ? HERO_STAR : HERO_HEART });
+    const badge = (f, big = false) => el('span', { class: `hero-badge ${stateOf(f)}` + (big ? ' big' : ''), 'aria-hidden': 'true' },
+      [el('span', { class: 'hero-emblem', text: f.icon }), big ? el('span', { class: 'hero-orbit' }, el('span', { class: 'hero-orbit-mark', html: stateOf(f) === 'memory' ? HERO_STAR : HERO_HEART })) : null]);
+    const poster = el('div', { class: 'hero-poster', 'aria-hidden': 'true', hidden: true });
+    let at = -1, playing = false;
+    const rows = PIP_FRIENDS.map((f, i) => el('button', { class: `hero-row ${stateOf(f)}`, type: 'button', 'data-tip': t(handbookText('hero.row')), onclick: () => { pause(); spot(at === i ? -1 : i); } }, [
+      badge(f), el('span', { class: 'hero-words' }, [el('span', { class: 'hero-who', text: who(f) }), el('span', { class: 'hero-title', text: t(f.title) })]),
+      mark(f), el('span', { class: 'sr-only', text: STATE[stateOf(f)] })]));
+    const list = el('ol', { class: 'hero-list' }, rows.map((r) => el('li', {}, r)));
+    // The spotlight: one hero, large, in front of the list.
+    const spot = (i) => {
+      at = i;
+      rows.forEach((r, k) => r.setAttribute('aria-pressed', String(k === i)));
+      list.classList.toggle('dim', i >= 0);
+      if (i < 0) { poster.hidden = true; return; }
+      const f = PIP_FRIENDS[i];
+      poster.className = `hero-poster ${stateOf(f)}`;
+      poster.replaceChildren(badge(f, true), el('p', { class: 'hero-poster-who', text: who(f) }), el('p', { class: 'hero-poster-title', text: t(f.title) }),
+        el('p', { class: 'hero-chip' }, [el('span', { html: stateOf(f) === 'memory' ? HERO_STAR : HERO_HEART }), el('span', { text: STATE[stateOf(f)] })]));
+      poster.hidden = false;
+      poster.style.animation = 'none'; void poster.offsetWidth; poster.style.animation = ''; // the next hero arrives the way the first did
+    };
+    poster.addEventListener('click', () => { pause(); spot(-1); });
+    // The round button pauses the presentation or shows it again. Only its face changes; the bar is never rebuilt
+    // for it, so an open menu stays open and the keyboard keeps its place.
+    const pad = playPad({ icon: 'pause', label: t('Pause'), kind: 'busy', onclick: () => (playing ? pause() : play()) });
+    const bar = () => { pad.set(playing ? { icon: 'pause', label: t('Pause'), kind: 'busy' } : { icon: 'play', label: t('Show them again'), kind: 'quiet' }); pad.setAttribute('data-tip', t(handbookText('hero.pad'))); };
+    setHud([
+      arrow('prev', t('Back'), () => go(me ? 'play' : 'home')),
+      pad,
+      me ? arrow('next', t('My hero'), () => go('hero'), { ready: true, where: t('Who is your hero, and why?') }) : arrow('next', t('New game'), newGame, { ready: true }),
+    ]);
+    const step = () => {
+      if (!view.contains(list)) return; // the player has left
+      if (at + 1 >= PIP_FRIENDS.length) { playing = false; spot(-1); bar(); return; }
+      spot(at + 1);
+      showTimer = setTimeout(step, 2600);
+    };
+    const play = () => { clearTimeout(showTimer); playing = true; at = -1; bar(); step(); };
+    const pause = () => { clearTimeout(showTimer); if (playing) { playing = false; bar(); } };
+    playing = !calm; // without motion the list simply stands; the round button still plays the show on request
+    bar();
+    if (playing) showTimer = setTimeout(step, 900);
     return column([
-      kicker(plain('Hero corner')),
-      el('div', { class: 'friends-pip pip-ring look-rainbow' }, el('span', { class: 'pipbot-face', html: pipFace(plain('Pip with his friends'), '#FFFFFF') })),
-      el('h1', { text: plain("Pip's friends") }),
-      el('p', { class: 'hint', text: plain('The more friends Pip has, the nicer the world is.') }),
-      el('p', { text: plain('This game is dedicated to the unsung heroes:') }),
-      el('ul', { class: 'friends-list' }, PIP_FRIENDS.map((f) => el('li', {}, [el('span', { class: 'flag', 'aria-hidden': 'true', text: f.icon }), el('div', {}, [el('strong', { text: plain(f.who) }), el('small', { text: plain(f.title) })])]))),
-      el('p', { text: plain('Pip hopes you will all play together one day: draw a world, make a prophecy, and see that life goes on.') }),
-      el('p', { class: 'signature', text: 'RTPP 🙏❤️' }),
-      el('div', { class: 'actions' }, [link(plain('Who is your hero?'), '#hero', 'primary'), link(t('Play'), '#play')]),
-      me ? null : el('small', { class: 'soft', text: plain('Your own hero stays on your device. Nobody else sees it.') }),
-    ], 'narrow');
+      el('div', { class: 'heroes-head' }, [
+        el('div', { class: 'heroes-pip pip-ring look-rainbow' }, el('span', { class: 'pipbot-face', html: pipFace(t('Pip, a little ghost with antennae'), '#FFFFFF') })),
+        el('div', {}, [kicker(t('The goal')), el('h1', { text: t('Pip’s heroes') })]),
+      ]),
+      el('p', { class: 'soft heroes-lead', text: t('This game is made to reach them. Pip keeps a heart for each one.') }),
+      el('div', { class: 'heroes-stage' }, [list, poster]),
+      el('div', { class: 'heroes-count' }, [el('strong', { text: t('Reached: {n} of {m}', { n: reached, m: living.length }) }),
+        el('span', { class: 'hero-track', 'aria-hidden': 'true' }, living.map((f) => el('span', { class: f.reached ? 'done' : '' })))]),
+      el('p', { class: 'hint heroes-line', text: t('The more friends Pip has, the nicer the world is.') }),
+      el('small', { class: 'soft heroes-note', text: t('A dedication from the maker of the game. Nobody named here takes part in it or stands behind it.') + ' RTPP 🙏❤️' }),
+    ], 'narrow heroes');
   },
 
   hero() {
@@ -2145,6 +2222,10 @@ function pickBoard() {
   const note = el('p', { class: 'progress', role: 'status', text: t('Loading the gallery…') });
   const grid = el('div', { class: 'gallery' });
   let world = null; // the world's boards, once the gallery has answered
+  const online = playsOnline(me);
+  // For everyone else the world's boards are shown as a closed door, with the way to open it.
+  const door = online ? null : el('div', { class: 'tile world-door' }, [el('span', { class: 'pick-art', html: sketch('earth') }),
+    el('div', {}, [el('strong', { text: t('Boards from the whole world') }), el('span', { text: t('For players who register and agree to share their games.') })]), link(t('Keep your player'), '#wallet')]);
   const draw = () => {
     const human = [
       ...PRESET_WORLD.flatMap((p) => tiles(p.games, p.name, faceOf(p))), // the family first: anybody can play it
@@ -2153,11 +2234,12 @@ function pickBoard() {
       ...(world || []),
     ];
     const list = mixBoards(human, tiles(AI_BOARDS, AI_NAME, 'beep'));
-    grid.replaceChildren(...list);
+    grid.replaceChildren(...list, ...(door ? [door] : []));
     note.textContent = world === null ? t('Loading the gallery…') : list.length ? '' : t('No boards here yet.');
   };
+  if (!online) world = [];
   draw();
-  api.listMosaics().then(({ mosaics }) => { world = tiles(mosaics, t('The world'), 'earth'); draw(); })
+  if (online) api.listMosaics().then(({ mosaics }) => { world = tiles(mosaics, t('The world'), 'earth'); draw(); })
     .catch(() => { world = []; draw(); });
   setHud(arrow('prev', t('Back'), () => screen('opponent'), { where: t('Who do you play against?') }));
   return column([roundHead(stepper(0, t('A human'))), el('h1', { text: t('Choose a board') }), note, grid]);
@@ -2260,7 +2342,7 @@ const paintMosaic = (board, levels, right) => { const p = right ? WIN : LOSE; [.
 const randomize = (cells, density) => { for (let i = 0; i < cells.length; i++) cells[i] = Math.random() < density ? 1 : 0; render(); };
 const pipBody = (bet) => (bet === 'lives' ? '#F2A33A' : '#FFE27A'); // orange when Pip bets life continues, yellow when it bets it dies out
 const pipBet = () => (game.guess === 'lives' ? 'dies' : 'lives');
-const screen = (name) => { clearInterval(game.timer); game.preview = null; game.paused = false; game.screen = name; render(); };
+const screen = (name) => { clearInterval(game.timer); game.preview = null; game.paused = false; game.screen = name; turnPage(); };
 const WORLD_COLORS = () => ({ 1: TEAM_COLORS.red, 2: TEAM_COLORS.green, 3: TEAM_COLORS.blue });
 const teamOf = (me) => (me && me.team) || null;
 // A board to watch: the classic 32 x 32 one as squares, bigger worlds on the zoomable canvas.
@@ -2374,16 +2456,69 @@ function newGame() {
   showIntro(() => go('play'));
 }
 function resetGame() { clearInterval(game.timer); freshWorld(); game.hint = { draw8: null, draw16: null }; game.preview = null; game.run = null; game.last = null; game.guess = null; game.versus = null; game.rival = 'beep'; game.screen = 'opponent'; }
-function endGame() { settleRun(); game.screen = 'opponent'; game.versus = null; game.run = null; game.last = null; go('home'); }
+function endGame() { settleRun(); game.screen = 'opponent'; game.versus = null; game.run = null; game.last = null; head('jump'); go('home'); }
 
 // ---------- routing ----------
 const OLD_ROUTES = { privacy: 'about', licence: 'about', roadmap: 'manual', handbook: 'manual' }; // addresses that used to exist, or open the little book at a page
 const BOOK_AT = { roadmap: 'road', handbook: 'guide-top' };
 const currentRoute = () => { const r = location.hash.slice(1); if (BOOK_AT[r]) bookPage = BOOK.findIndex((p) => p.id === BOOK_AT[r]); return r in pages ? r : OLD_ROUTES[r] || 'home'; };
-function go(route) { if (currentRoute() === route) render(); else location.hash = route; }
-// A new page, or the next question on the same page: draw it, start at its top, and give the keyboard to its first
-// field when it has one (the four squares, the nickname), otherwise to the page itself so it is read from the start.
-function turnPage() { render(); (view.querySelector('[data-first]') || view).focus({ preventScroll: true }); scrollTo(0, 0); }
+function go(route) { if (currentRoute() === route) turnPage(); else location.hash = route; }
+
+// ---------- turning the page ----------
+// Every screen is one of two kinds. A scene is one screen: a question, a round of the game, the heroes. A long page
+// (the gallery, About, the lists) scrolls inside its own frame and remembers how far its reader was.
+const SCENES = new Set(['home', 'games', 'who', 'new', 'you', 'manual', 'profiles', 'human', 'pin', 'matters', 'pip', 'wallet', 'play', 'credits', 'finale', 'friends', 'hero']);
+// Which way the next screen lies. The bar's arrows say so (orange: back, green: forward), the menus jump, and the
+// browser's own back button goes back. A page that is simply opened lies forward.
+let heading = null;
+const head = (dir) => { heading = { dir, at: performance.now() }; };
+document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('#nav a, #usermenu a, #usermenu button, a.brand')) head('jump'); }, true);
+// Draw the next screen. Where the browser can, the old screen slides or fades into the new one (see "Turning the
+// page" in styles.css); the two bars stay. Without motion (calm mode), under a full-screen scene, or in a browser
+// that cannot do it, the new screen is simply there.
+let turns = 0, drawing = false;
+function turn(draw) {
+  const dir = heading && performance.now() - heading.at < 800 ? heading.dir : 'forward';
+  heading = null;
+  // A turn asked for while a screen is being drawn is part of that drawing, never a second movement.
+  const now = () => { const was = drawing; drawing = true; try { draw(); } finally { drawing = was; } };
+  if (drawing || calm || !shown || !document.startViewTransition || document.visibilityState !== 'visible' || !$('intro').hidden || !$('splash').hidden) return now();
+  const mine = ++turns;
+  document.documentElement.dataset.turn = dir;
+  // A mistake while drawing must still be heard: it is thrown again once the picture has settled.
+  const moving = document.startViewTransition(() => { try { now(); } catch (error) { setTimeout(() => { throw error; }); } });
+  moving.ready.catch(() => {}); // a turn overtaken by the next one is not an error
+  moving.finished.catch(() => {}).then(() => { if (mine === turns) delete document.documentElement.dataset.turn; });
+}
+// A new page, the next question on the same page, or the next round: draw it, start at its top (or where its reader
+// left it, `at`), and give the keyboard to its first field when it has one (the four squares, the nickname),
+// otherwise to the page itself so it is read from the start.
+function turnPage(at = 0) {
+  turn(() => {
+    render();
+    (view.querySelector('[data-first]') || view).focus({ preventScroll: true });
+    view.scrollTop = 0;
+    if (at) settleAt(at);
+  });
+}
+// Back on a long page: return to where its reader was, also when the page is still filling in (the gallery).
+function settleAt(at) {
+  const there = () => { view.scrollTop = at; return view.scrollTop >= at - 2; };
+  if (there() || !window.ResizeObserver || !view.firstElementChild) return;
+  const watch = new ResizeObserver(() => { if (there()) watch.disconnect(); });
+  watch.observe(view.firstElementChild);
+  const stop = () => watch.disconnect();
+  setTimeout(stop, 4000); view.addEventListener('pointerdown', stop, { once: true }); view.addEventListener('wheel', stop, { once: true, passive: true });
+}
+// Every entry in the browser's history gets a number, so a step back can be told from a step forward, and the
+// place where a page was left can be found again.
+// (A page shown inside another site's frame may not be allowed to read or mark its history. Then every new page
+// simply lies forward, and the game goes on.)
+const places = new Map();
+const entryNumber = () => { try { const s = history.state; return s && typeof s.i === 'number' ? s.i : null; } catch { return null; } };
+const markEntry = (i) => { try { history.replaceState({ i }, ''); } catch { /* not allowed here */ } };
+let here = entryNumber() ?? 0;
+if (entryNumber() === null) markEntry(here);
 function render() {
   stopTimers();
   hudActions = []; player = null;
@@ -2405,7 +2540,7 @@ function render() {
   shown = route;
   chrome(route);
   view.replaceChildren(page);
-  view.className = 'view-' + route;
+  view.className = 'view-' + route + (SCENES.has(route) ? ' scene' : ' long');
 }
 addEventListener('hashchange', () => {
   // Leaving in the middle of a run: the game is settled quietly so it still counts. A replay is only dropped.
@@ -2413,7 +2548,13 @@ addEventListener('hashchange', () => {
   else if (game.run && !game.run.done && store.current()) { game.run.finish(); finish(); }
   if (game.preview) { clearInterval(game.timer); game.preview = null; }
   closeSettings(false); shutPin();
-  turnPage(); });
+  // Where the page being left was scrolled to, then: is this a step through the browser's history, or a new page?
+  places.set(here, view.scrollTop);
+  const entry = entryNumber();
+  let at = 0;
+  if (entry !== null) { head(entry < here ? 'back' : 'forward'); here = entry; at = places.get(here) || 0; }
+  else { here += 1; markEntry(here); for (const k of [...places.keys()]) if (k >= here) places.delete(k); }
+  turnPage(SCENES.has(currentRoute()) ? 0 : at); });
 // A click anywhere else closes the settings card.
 document.addEventListener('pointerdown', (e) => { if (settings && !settings.hidden && !settings.contains(e.target) && !e.target.closest('.tune')) closeSettings(false); });
 

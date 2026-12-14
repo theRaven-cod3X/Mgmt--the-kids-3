@@ -10,6 +10,7 @@ export const HANDBOOK = [
       { key: 'corner.gear', icon: '⚙️', name: 'The gear', text: 'Opens the menu: it slides down from the top with every page of the game, and closes by itself when you choose.' },
       { key: 'corner.beep', icon: '🤖', name: 'Beep’s face', text: 'Opens your own menu, right under it: your player, your inbox, and Log out. The little light on Beep’s antenna wears your colour.' },
       { key: 'nav.play', icon: '▶️', name: 'Play', text: 'Start a game, or go back to the one you are playing.' },
+      { key: 'nav.games', icon: '🎮', name: 'Pip’s games', text: 'One main game, the Game of Life, and a shelf for the small games Pip makes on the side.' },
       { key: 'nav.inbox', icon: '📬', name: 'Inbox', text: 'Notes from Pip the Bot, and everything you wrote to him.' },
       { key: 'nav.gallery', icon: '🖼️', name: 'Gallery', text: 'Mosaics of finished games. Press play on one to watch its world move.' },
       { key: 'nav.leaderboard', icon: '🏆', name: 'Leaderboard', text: 'How the three teams, the players and Beep are doing.' },
@@ -65,6 +66,15 @@ export const HANDBOOK = [
       { key: 'world.grow', icon: '🌱', name: 'Continue this world', text: 'Grow it: the board becomes twice as wide, the old world sits in one corner, and you add two new drawings.' },
       { key: 'world.start', icon: '🗺️', name: 'A bigger world', text: 'Starting a game? Choose “A bigger world” and pick any finished world to grow, even as a brand-new player.' },
       { key: 'world.check', icon: '✅', name: 'Check this game', text: 'Your own device plays the game again to prove that nobody cheated.' },
+      { key: 'world.door', icon: '🚪', name: 'Boards from the whole world', text: 'Playing against boards drawn by other people or by AI players is for players who register and agree to share their games. “Keep your player” is where that is done. Boards made on this device are open to everyone on it.' },
+    ] },
+  { id: 'heroes', art: '🤝', title: 'Pip’s heroes', pictures: ['screen-friends.png', 'screen-hero.png'],
+    intro: 'The people this game is made to reach. Pip keeps a heart for each one. When the page opens, a short presentation shows them one at a time and then gives the list back.',
+    items: [
+      { key: 'hero.row', icon: '👆', name: 'A hero’s row', text: 'Tap a name to see that hero large. Tap again to close.' },
+      { key: 'hero.pad', icon: '⏯️', name: 'The round button', text: 'Pauses the presentation, or shows the heroes again.' },
+      { key: 'hero.heart', icon: '🧡', name: 'The hearts', text: 'An orange heart is on its way. It becomes whole on the day that hero has seen the game. A gold star is for a hero we remember.' },
+      { key: 'hero.mine', icon: '💛', name: 'My hero', text: 'The green arrow asks who your own hero is. Your answer stays on your device.' },
     ] },
 ];
 

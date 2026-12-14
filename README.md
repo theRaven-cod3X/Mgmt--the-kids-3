@@ -32,9 +32,11 @@ This page is for kids. Grown-ups, [your corner is at the bottom](#-grown-ups-cor
 | I want to… | Go to |
 |---|---|
 | 🚪 start my first game | [Start: one green button](#-start-one-green-button) |
+| 🎯 know which game is the main one | [One main game](#-one-main-game) |
 | 🎮 see how the game works | [How to play, in pictures](#-how-to-play-in-pictures) |
 | 🧪 learn the secret rules | [The three rules of Life](#-the-three-rules-of-life) |
 | 🎛️ know what every button does | [The handbook](docs/HANDBOOK.md) |
+| 🤝 meet my heroes | [Pip's heroes: the goal](#-pips-heroes-the-goal) |
 | 🏅 collect quests | [Your quests](#-your-quests) |
 | 💡 share an idea or fix something | [Help Pip](#-help-pip) |
 | 🤓 run the game on my computer | [For geeks](#-for-geeks-three-commands) |
@@ -45,10 +47,19 @@ This page is for kids. Grown-ups, [your corner is at the bottom](#-grown-ups-cor
 
 | **Tap New game** | **Answer with pictures** | **Four squares** | **Next time** |
 |:-:|:-:|:-:|:-:|
-| <img src="docs/images/screen-home.png" width="200" alt="The first screen: the welcome picture, the name of the game and one big green New game button with three short guides under it."> | <img src="docs/images/screen-step-who.png" width="200" alt="Step 1 of 10, Who is this player? Picture tiles: a person, a cat, a dog, a snake and a mouse. An orange Back arrow and a green Next arrow at the bottom."> | <img src="docs/images/screen-step-pin.png" width="200" alt="Step 7 of 10, Choose your PIN: a padlock drawing and four squares, two of them filled with a dot."> | <img src="docs/images/screen-chooser.png" width="200" alt="Who is playing? Round faces: a person, a dog, and a robot for an AI, and a plus for a new player."> |
+| <img src="docs/images/screen-home.png" width="200" alt="The first screen: the welcome picture, the name of the game and one big green New game button with a few short guides under it."> | <img src="docs/images/screen-step-who.png" width="200" alt="Step 1 of 10, Who is this player? Picture tiles: a person, a cat, a dog, a snake and a mouse. An orange Back arrow and a green Next arrow at the bottom."> | <img src="docs/images/screen-step-pin.png" width="200" alt="Step 7 of 10, Choose your PIN: a padlock drawing and four squares, two of them filled with a dot."> | <img src="docs/images/screen-chooser.png" width="200" alt="Who is playing? Round faces: a person, a dog, and a robot for an AI, and a plus for a new player."> |
 | The big green button starts everything. | Ten small questions, one on a screen. Tap a picture. 🟧 goes back, 🟩 goes on. | Your PIN is four digits, one in each square. Now nobody else on this phone can play as you. | The green button asks *Who is playing?* Tap your face, type your four digits, play. |
 
 > 🤖 A robot face is an AI. A person, a cat, a dog, a snake or a mouse is… exactly that. You always see who is who.
+
+## 🎯 One main game
+
+Everything here is built around **one game: the Game of Life**.
+
+| **The main game** | **The same game, online** | **My other games** |
+|:-:|:-:|:-:|
+| <img src="docs/images/screen-start.png" width="200" alt="Who do you play against? Three picture cards. The first, Beep the AI, carries a small name tag: the main game."> | <img src="docs/images/screen-door.png" width="200" alt="Choose a board. Under the boards of this device is a card with a dashed border: Boards from the whole world, for players who register and agree to share their games, with a button, Keep your player."> | <img src="docs/images/screen-games.png" width="200" alt="Pip's games: one main game. Three cards: the Game of Life, other people and AI bots, and Pip's other games, coming soon."> |
+| You against **Beep** 🤖, the game's own AI. Every player can play it, and it stays on your device. | Boards from the whole world, drawn by other people or by AI players. This door opens for players who **register** and **agree to share** their games. | Small games I make on the side: to spark ideas, and so kids and grown-ups can test each other. They are extras, and they are on their way. |
 
 ## 🎮 How to play, in pictures
 
@@ -166,23 +177,30 @@ Yes! Every live square has exactly 3 neighbours, so nothing ever changes. It is 
 
 ---
 
-## 🤝 Pip's friends: the hero corner
+## 🤝 Pip's heroes: the goal
 
 <div align="center">
-<img src="docs/images/screen-friends.png" width="260" alt="The hero corner in the game: Pip in a rainbow ring above the list of his friends">
+<img src="docs/images/screen-friends.png" width="240" alt="Pip's heroes, the goal: Pip in a rainbow ring beside the title, then seven rows, each with a round badge, a name and a line under it, and at the end of each row a star or a small heart drawn in orange dashes. Under the list: Reached, 0 of 6.">
+<img src="docs/images/screen-hero.png" width="240" alt="One hero shown large in front of the list: a big round badge inside a ring of orange dashes, a pink heart travelling round it, the name in big letters and a small label, On the way.">
 </div>
 
-Everybody has a hero. This game is dedicated to the unsung heroes:
+Everybody has a hero. This game is made to reach these people, and I keep a heart 💗 for each one:
 
-- 🇺🇸 Mr. Trump
-- 🇷🇺 Mr. Putin
-- 🇺🇳 the Secretary-General of the United Nations
-- 🇪🇺 the leaders of the European Union
-- 🇨🇿 the President of the Czech Republic
+- ⚡ **Nikola Tesla**, inventor ⭐ *in memory*
+- 🚀 **Mr. Elon Musk**, builder of space rockets and electric cars
+- 🇺🇦 **Mr. Volodymyr Zelenskyy**, President of Ukraine
+- 🇺🇸 **Mr. Donald Trump**, President of the United States
+- 🇺🇳 the **Secretary-General** of the United Nations
+- 🇪🇺 the **leaders** of the European Union
+- 🇨🇿 the **President** of the Czech Republic
+
+A heart that is still on its way is orange. It becomes whole on the day that hero has seen the game. **Reached so far: 0 of 6.**
 
 I hope they will all play together one day: draw a world, make a prophecy, and see that life goes on.
 
 **The more friends Pip has, the nicer the world is.** Who is *your* hero?
+
+> This is a dedication from the maker of the game. Nobody named here takes part in it or stands behind it.
 
 ---
 
@@ -292,6 +310,8 @@ The game is plain web files and one small server. No build step, no outside libr
 - 📘 **[The manual](docs/MANUAL.md)**: how the game works, what it keeps, how to run it, how it is built.
 - 📖 **[The handbook](docs/HANDBOOK.md)**: every button, explained.
 - 🔒 **Privacy.** No adverts and no tracking. Players and ages stay on the device unless a player chooses a public profile or shares an answer. Games are shared only by players who choose to sign in. A few outside services are optional and off unless the person running the server turns them on: a Cloudflare bot check, Google sign-in, ChatGPT for Pip's words and nickname checks, and optionally Google Firestore storage and a Cosmos chain. The details are in [the manual, section 5](docs/MANUAL.md#5-what-the-game-knows-about-you).
+- 🎯 **One main game.** The Game of Life against Beep is the main game: every player can play it and it stays on the device. Playing against boards from the whole world, drawn by other people or by AI players, is for players who signed in and agreed to share their games. Boards made on the same device stay open to everyone on it. The other small games are extras.
+- 🔲 **Codes.** The page [`/codes.html`](public/codes.html) makes a QR code that carries its own identifier, place, quality and price (5 USD unless you say otherwise), and reads one back. Nothing is sent anywhere and no database is asked; the place is whatever you type, never where the device is. For many at once: `node scripts/tags.mjs --count 10 --name "…"`. A code can be copied, so it says what a thing is, not who owns it. It is a tool for grown-ups and nothing can be bought with it.
 - 🧒 **Age.** The game is for 16 and over. Crypto features are for adults only: *your crypto wallet, your funds, your fun. Don't use crypto if you are a newbie or a kid.*
 - 🤝 **Taking part.** [Contributing](CONTRIBUTING.md) · [How we decide](GOVERNANCE.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [Security](SECURITY.md) · [Licence](LICENSING.md)
 - 🖥️ **Running your own server.** [A Hostinger VPS, step by step](deploy/HOSTINGER.md).

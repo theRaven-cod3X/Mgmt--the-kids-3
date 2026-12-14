@@ -22,3 +22,5 @@ src-tauri/gen/
 *.jks
 *.keystore
 keystore.properties
+# Tags made by scripts/tags.mjs: labels for real things, not source
+tags/

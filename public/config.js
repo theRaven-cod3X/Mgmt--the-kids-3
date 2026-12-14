@@ -22,10 +22,13 @@ export const AI_BOARDS = [];
 // The owner's own music. When this is a file address, it plays on a loop at the chosen volume instead of the synth tune.
 // Leave it null until the file exists: no request is made for a missing file.
 export const MUSIC_TRACK_URL = null;
-// The two domains. Which one is for 16+ and which for 18+ only is still to be confirmed by the owner (see "Open decisions" in README.md).
-// Nothing reads these two yet: the game is the same on both for now, and there is no routing by domain.
-export const SITE_16 = 'https://malign.me';
-export const SITE_18 = 'https://gameoflife.digital';
+// The family of sites, with the roles the owner gave them on 14 Dec 2026:
+//   crossroads  the signpost between the sites, and the home of the Game of Life, made with kids in mind. He wrote
+//               malign.io; earlier notes said malign.me. Which of the two it is, is his to confirm.
+//   crypto      for the crypto community: the book as a PDF, and the NFT. The codes page (codes.html) belongs there.
+// Nothing reads these yet. The game is still served from SITE_URL above, and nothing links to these addresses until
+// the owner says each one is his and live. To move the game: node scripts/site.mjs https://the.new.address
+export const SITES = { crossroads: 'https://malign.io', crypto: 'https://gameoflife.digital' };
 // Where players under MIN_AGE are sent: the children's site. Not decided yet, so null: no link and no redirect until an address is given.
 export const CHILD_SITE_URL = null;
 export const CHILD_REDIRECT_SECONDS = 12;
@@ -99,12 +102,17 @@ export const MILESTONE = 'alpha';
 // The three teams and their colours. This round's question: which colour is the best colour?
 export const TEAM_COLORS = { red: '#D64545', green: '#2E9D5B', blue: '#1F5FA8' };
 
-// Pip's friends: the owner's dedication to world leaders, his "unsung heroes". By title where the person may change,
-// so the corner stays true. The more friends Pip has, the nicer the world is.
+// Pip's heroes: the owner's dedication, and the goal of the whole game: the people he wants it to reach.
+// An office is named by its title (`office: true`, and then `who` is translated), so the page stays true when the
+// person changes; a person is named because the owner asked for that name, and a name is never translated.
+// `memory` marks a hero who is no longer alive. `reached` is set by hand, on the day a hero has really seen the game.
+// The more friends Pip has, the nicer the world is.
 export const PIP_FRIENDS = [
-  { icon: '🇺🇸', who: 'Mr. Trump', title: 'President of the United States' },
-  { icon: '🇷🇺', who: 'Mr. Putin', title: 'President of Russia' },
-  { icon: '🇺🇳', who: 'The Secretary-General', title: 'of the United Nations' },
-  { icon: '🇪🇺', who: 'The leaders', title: 'of the European Union' },
-  { icon: '🇨🇿', who: 'The President', title: 'of the Czech Republic' },
+  { icon: '⚡', who: 'Nikola Tesla', title: 'Inventor', memory: true },
+  { icon: '🚀', who: 'Mr. Elon Musk', title: 'Builder of space rockets and electric cars' },
+  { icon: '🇺🇦', who: 'Mr. Volodymyr Zelenskyy', title: 'President of Ukraine' },
+  { icon: '🇺🇸', who: 'Mr. Donald Trump', title: 'President of the United States' },
+  { icon: '🇺🇳', who: 'The Secretary-General', title: 'United Nations', office: true },
+  { icon: '🇪🇺', who: 'The leaders', title: 'European Union', office: true },
+  { icon: '🇨🇿', who: 'The President', title: 'Czech Republic', office: true },
 ];
