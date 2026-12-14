@@ -378,6 +378,12 @@ He sent back Claude's two corrections (the SDK's group module is licensed, so th
 
 **Done:** The admin key is off the server. The member contract's admin is his own address; he grants the server one permission, to call `update_members` on that contract only, and can take it back at any time. The server writes through that grant (`MsgExec`) and refuses to write if it is the admin itself. The test chain now checks grants as a real chain would; not yet tried on a real testnet.
 
+## 62. 14 Dec, late evening
+
+> review the DAO and come up with more features … Can we run our own validator nodes for Ducati, and can that be done as a proof of game, proof of stake, proof of NFT concept mixed all together?
+
+**Done:** Yes to its own validators, and yes to the mix, with each proof doing its own job: stake is what a cheat loses, a licence NFT granted by vote says who may validate, and the game is what every validator replays (`public/consensus.js`, [the chain design](../docs/CHAIN.md), Part X of the Charter). Advised against letting games played raise a validator's weight: games can be faked by a machine, and the Charter forbids pay for play. The review of the DAO found its weak point, fake members, and added guards: a first vote only after 30 days and 7 days of play, a wait before decisions are carried out, a yearly ceiling on spending, sleeping members left out of turnout; and petitions, a citizens' panel drawn by lot, and every language. Checked on the web first: which SDK modules now need a paid licence, and a Cosmos Hub vote to end open contract uploads.
+
 ## How Claude answered, in short
 
 - Built what was clear at once; asked only where a wrong guess was costly or touched the rules (the four account questions).

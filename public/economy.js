@@ -78,16 +78,18 @@ export function founderVested(genesis, at, handover, share = genesisPools().foun
  * @property {number} inflation new dukáty a year, as a share of the supply, paid to those who stake (security)
  * @property {number} bigSpendShare a spend above this share of the treasury needs two thirds, twice (like the Charter)
  * @property {bigint} worldMintFee what minting a world's NFT costs on the chain (the DAO can sponsor it)
+ * @property {number} yearlySpendShare all spends in one year together stay under this share of the treasury
+ * @property {number} spendDelayDays days between a spend being adopted and the dukáty moving
  */
 /** @type {Readonly<MoneyRules>} */
-export const MONEY = Object.freeze({ inflation: 0.02, bigSpendShare: 0.05, worldMintFee: ONE / 100n });
-export const MONEY_BOUNDS = Object.freeze({ inflation: [0, 0.05], bigSpendShare: [0.01, 0.1], worldMintFee: [0n, 10n * ONE] });
+export const MONEY = Object.freeze({ inflation: 0.02, bigSpendShare: 0.05, worldMintFee: ONE / 100n, yearlySpendShare: 0.2, spendDelayDays: 7 });
+export const MONEY_BOUNDS = Object.freeze({ inflation: [0, 0.05], bigSpendShare: [0.01, 0.1], worldMintFee: [0n, 10n * ONE], yearlySpendShare: [0.05, 0.25], spendDelayDays: [3, 30] });
 
 /** @param {Readonly<MoneyRules>} rules @param {Record<string, unknown>} changes @returns {Readonly<MoneyRules>} */
 export function changeMoney(rules, changes) {
   const next = { ...rules };
   for (const [key, value] of Object.entries(changes)) {
-    if (key === 'inflation' || key === 'bigSpendShare') {
+    if (key === 'inflation' || key === 'bigSpendShare' || key === 'yearlySpendShare' || key === 'spendDelayDays') {
       const [lo, hi] = MONEY_BOUNDS[key];
       if (typeof value !== 'number' || !Number.isFinite(value) || value < lo || value > hi) throw new Error(`${key} must be between ${lo} and ${hi}.`);
       next[key] = value;
@@ -118,6 +120,20 @@ export function spendKind(amount, treasury, rules = MONEY) {
 }
 
 /**
+ * The yearly ceiling: everything spent in one year stays under a fifth of what the treasury held when the year
+ * began. Even a captured vote cannot empty the treasury: it would take years, and the members would see it coming.
+ * @param {bigint} amount @param {bigint} spentThisYear @param {bigint} treasuryAtYearStart @param {Readonly<MoneyRules>} [rules]
+ */
+export function spendAllowed(amount, spentThisYear, treasuryAtYearStart, rules = MONEY) {
+  if (amount <= 0n || spentThisYear < 0n) return false;
+  const ceiling = treasuryAtYearStart * BigInt(Math.round(rules.yearlySpendShare * 1_000_000)) / 1_000_000n;
+  return spentThisYear + amount <= ceiling;
+}
+
+/** When an adopted spend moves: a week later, so a review jury can still be called. @param {number} adoptedAt @param {Readonly<MoneyRules>} [rules] */
+export const spendMovesAt = (adoptedAt, rules = MONEY) => adoptedAt + rules.spendDelayDays * DAY;
+
+/**
  * Democracy is free: these never cost a member a single dukát. Their fees are paid by the treasury (a fee grant).
  * @param {string} action
  */
@@ -126,7 +142,8 @@ export const isFree = (action) => ['vote', 'stand', 'endorse', 'sign-initiative'
 /**
  * May this person receive dukáty from the game or the DAO? Adults with a wallet only. The game never sells
  * dukáty and never turns a rank, a win or a world into dukáty.
- * @param {{ adult: boolean, wallet: boolean }} who @param {'grant' | 'jury-pay' | 'reward-for-playing' | 'sale'} why
+ * Validators are paid for keeping the chain running, which is work, not play.
+ * @param {{ adult: boolean, wallet: boolean }} who @param {'grant' | 'jury-pay' | 'validator-pay' | 'reward-for-playing' | 'sale'} why
  */
 export function mayReceive(who, why) {
   if (why === 'reward-for-playing' || why === 'sale') return false;
