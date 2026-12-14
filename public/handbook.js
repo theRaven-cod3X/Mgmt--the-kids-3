@@ -5,8 +5,10 @@
 // Kept in English for now, like the rest of the little book.
 export const HANDBOOK = [
   { id: 'top', art: '🧭', title: 'The top of the screen', pictures: ['screen-home.png', 'screen-start.png'],
-    intro: 'The bar at the top stays with you on every page. The words on the left take you places. The round corner on the right is yours.',
+    intro: 'Two buttons stay in the top corner of every page. The gear opens the whole menu: every page of the game, and under them the language, the music, day and night, the help and the settings. Beep’s face opens your own menu.',
     items: [
+      { key: 'corner.gear', icon: '⚙️', name: 'The gear', text: 'Opens the menu: it slides down from the top with every page of the game, and closes by itself when you choose.' },
+      { key: 'corner.beep', icon: '🤖', name: 'Beep’s face', text: 'Opens your own menu, right under it: your player, your inbox, and Log out. The little light on Beep’s antenna wears your colour.' },
       { key: 'nav.play', icon: '▶️', name: 'Play', text: 'Start a game, or go back to the one you are playing.' },
       { key: 'nav.inbox', icon: '📬', name: 'Inbox', text: 'Notes from Pip the Bot, and everything you wrote to him.' },
       { key: 'nav.gallery', icon: '🖼️', name: 'Gallery', text: 'Mosaics of finished games. Press play on one to watch its world move.' },
@@ -18,8 +20,8 @@ export const HANDBOOK = [
       { key: 'corner.music', icon: '🔈', name: 'Music', text: 'Turn the music on or off.' },
       { key: 'corner.theme', icon: '🌙', name: 'Day and night', text: 'Switch between the light page and the dark one.' },
       { key: 'corner.player', icon: '🟢', name: 'Your player', text: 'Your nickname, your team, your PIN and your games.' },
-      { key: 'corner.help', icon: '❓', name: 'Help', text: 'A short tour of the page you are on: one thing lights up at a time, and a card explains it.' },
-      { key: 'corner.settings', icon: '⚙️', name: 'Settings', text: 'The music and its volume, and how to put the game on your home screen.' },
+      { key: 'corner.help', icon: '❓', name: 'Help', text: 'In the menu: a short tour of the page you are on. One thing lights up at a time, and a card explains it.' },
+      { key: 'corner.settings', icon: '🎚️', name: 'Settings', text: 'The music and its volume, and how to put the game on your home screen.' },
     ] },
   { id: 'bar', art: '🎛️', title: 'The bottom bar', pictures: ['screen-draw.png', 'screen-ready.png', 'screen-result.png'],
     intro: 'In a game, the bar at the bottom works like a music player: back, play, forward. Only one thing is green at a time. Green is the thing to do next.',

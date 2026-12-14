@@ -15,7 +15,7 @@ import { api } from './api.js';
 import { availableWallets, connectWallet, shortAddress, signMessage, WALLETS } from './wallet.js';
 import { isCosmosAddress } from './bech32.js';
 import { pipLine } from './pip-lines.js';
-import { christmasScene, pipFace, planetScene, spaceship } from './scenes.js';
+import { christmasScene, pipFace, planetScene, spaceship, homeScene } from './scenes.js';
 import { inbox, pipName } from './inbox.js';
 import { makePin, checkPin, isPin, turnstile, googleButton } from './security.js';
 import { pipAnswer, PIP_UNKIND, PIP_CARE } from './pip-chat.js';
@@ -305,8 +305,8 @@ function runTour(route, { brief = false } = {}) {
   }[route] || [];
   const pip = guide('#pipbot', t('Pip the Bot'), 'pip.talk');
   const steps = brief ? [drawing[0], drawing[2], drawing[3], pip] : [
-    step('#nav', t('The top bar'), t('Play, the gallery, the leaderboard, invites, gifts and what we keep. It stays at the top while you scroll.')),
-    step('#user', t('Your corner'), t('Language, music, day and night, your player, the help and the settings.')),
+    step('.theme.gear', t('Menu'), t(handbookText('corner.gear'))),
+    step('.theme.beep', t('Your player'), t(handbookText('corner.beep'))),
     ...page,
     ...(player ? [step('#fab', t('The play button'), t('Watch a board come alive, and pause it at any time.'))] : []),
     pip,
@@ -429,9 +429,6 @@ function chrome(route) {
   status(route);
 
   const items = [['play', t('Play')], ['inbox', t('Inbox')], ['gallery', t('Gallery')], ['leaderboard', t('Leaderboard')], ['invite', t('Invite')], ['donate', t('Donate')], ['about', t('About')]];
-  const avatar = me
-    ? el('a', { class: 'avatar', href: '#players', 'aria-current': route === 'players' ? 'page' : null }, [el('span', { class: 'dot', style: `background:${me.color};color:${['#3E9B5F', '#E39B1C'].includes(me.color) ? '#1E2A44' : '#fff'}`, text: (me.name || t('Player')).slice(0, 1).toUpperCase() }), el('span', { text: me.name || t('Player') })])
-    : el('a', { class: 'avatar', href: '#home', text: t('Sign in') });
   $('nav').replaceChildren(...items.map(([r, label]) => el('a', { href: '#' + r, 'aria-current': r === route ? 'page' : null, 'data-tip': t(handbookText('nav.' + r)) }, r === 'inbox'
     ? [label, el('span', { class: 'inbox-badge', hidden: true, 'aria-label': t('new messages') })] : label)));
   drawPipBot();
@@ -453,19 +450,31 @@ function chrome(route) {
       el('a', { href: '#language', text: t('All languages'), onclick: () => { languageMenu.open = false; } }),
     ]),
   ]);
-  const gear = el('button', { class: 'theme gear', type: 'button', 'aria-label': t('Settings'), title: t('Settings'), 'aria-expanded': String(!!settings && !settings.hidden), html: GEAR_ICON,
-    onclick: () => (settings && !settings.hidden ? closeSettings(true) : openSettings()) });
-  const help = el('button', { class: 'theme help', type: 'button', 'aria-label': t('Help: a short tour of this page'), 'data-tip': t(handbookText('corner.help')), text: '?', onclick: () => runTour(route) });
-  avatar.setAttribute('data-tip', me ? t(handbookText('corner.player')) : t('Pick or make a player'));
-  for (const [node, key] of [[gear, 'settings'], [themeButton, 'theme'], [soundButton, 'music'], [languageMenu.querySelector('summary'), 'language']]) { node.removeAttribute('title'); node.setAttribute('data-tip', t(handbookText('corner.' + key))); }
-  // On phones the menu is a drawer: this button slides it down from the top, and it fades away after a choice.
+  const help = el('button', { class: 'theme help', type: 'button', 'aria-label': t('Help: a short tour of this page'), 'data-tip': t(handbookText('corner.help')), text: '?', onclick: () => { shutMenus(); runTour(route); } });
+  const tune = el('button', { class: 'theme tune', type: 'button', 'aria-label': t('Settings'), 'data-tip': t(handbookText('corner.settings')), html: TUNE_ICON, onclick: () => { shutMenus(); openSettings(); } });
+  for (const [node, key] of [[themeButton, 'theme'], [soundButton, 'music'], [languageMenu.querySelector('summary'), 'language']]) { node.removeAttribute('title'); node.setAttribute('data-tip', t(handbookText('corner.' + key))); }
+  // Two buttons sit in the corner. The gear opens the whole navigation: every page, then language, music, day
+  // and night, help and settings. Beep's face opens the player's own menu, right under it.
   const nav = $('nav');
   nav.classList.remove('open');
-  const menu = el('button', { class: 'theme menu', type: 'button', 'aria-label': t('Menu'), 'aria-expanded': 'false', 'aria-controls': 'nav',
-    html: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
-    onclick: (e) => { e.stopPropagation(); const open = nav.classList.toggle('open'); menu.setAttribute('aria-expanded', String(open)); if (open) nav.querySelector('a').focus({ preventScroll: true }); } });
-  nav.onclick = (e) => { if (e.target.closest('a')) { nav.classList.remove('open'); menu.setAttribute('aria-expanded', 'false'); } };
-  $('user').replaceChildren(languageMenu, soundButton, themeButton, avatar, help, gear, menu);
+  nav.append(el('div', { class: 'nav-tools' }, [languageMenu, soundButton, themeButton, help, tune]));
+  const gear = el('button', { class: 'theme gear', type: 'button', 'data-tip': t(handbookText('corner.gear')), 'aria-label': t('Menu'), 'aria-expanded': 'false', 'aria-controls': 'nav', html: GEAR_ICON,
+    onclick: (e) => { e.stopPropagation(); const open = !nav.classList.contains('open'); shutMenus(); nav.classList.toggle('open', open); gear.setAttribute('aria-expanded', String(open)); if (open) nav.querySelector('a').focus({ preventScroll: true }); } });
+  nav.onclick = (e) => { if (e.target.closest('a') && !e.target.closest('.lang-list')) shutMenus(); };
+  let userMenu = $('usermenu');
+  if (!userMenu) { userMenu = el('div', { id: 'usermenu', class: 'usermenu' }); document.querySelector('.page > .top').append(userMenu); }
+  userMenu.classList.remove('open');
+  const link = (href, label, extra = {}) => el('a', { href, text: label, onclick: shutMenus, ...extra });
+  userMenu.replaceChildren(...(me ? [
+    el('p', { class: 'usermenu-name' }, [el('span', { class: 'dot', style: `background:${me.color}`, 'aria-hidden': 'true' }), el('span', { text: me.name || t('Player') })]),
+    link('#players', t('Your player'), { 'aria-current': route === 'players' ? 'page' : null }),
+    link('#inbox', t('Inbox')),
+    el('button', { type: 'button', class: 'usermenu-out', text: t('Log out'), onclick: () => { shutMenus(); endGame(); } }),
+  ] : [link('#home', t('Sign in')), link('#new', t('New player'))]));
+  const avatar = el('button', { class: 'theme beep', type: 'button', 'aria-label': me ? `${t('Your player')}: ${me.name || t('Player')}` : t('Sign in'), 'aria-expanded': 'false', 'aria-controls': 'usermenu',
+    'data-tip': me ? t(handbookText('corner.player')) : t('Pick or make a player'), html: beepFace(me ? me.color : ''),
+    onclick: (e) => { e.stopPropagation(); const open = !userMenu.classList.contains('open'); shutMenus(); userMenu.classList.toggle('open', open); avatar.setAttribute('aria-expanded', String(open)); if (open) userMenu.querySelector('a, button').focus({ preventScroll: true }); } });
+  $('user').replaceChildren(avatar, gear);
 
   // The bar at the bottom is the game's own: new game on the left, this step's buttons in the middle, the way out on the right.
   const has = (node, cls) => node.classList && node.classList.contains(cls);
@@ -557,7 +566,14 @@ function installOffer(kind) {
   if (kind === 'ios') return [el('small', { text: t('Install the game: tap Share, then Add to Home Screen.') })];
   return [];
 }
-const gearButton = () => document.querySelector('.gear');
+const gearButton = () => document.querySelector('.tune');
+// Closes the two corner menus: the navigation under the gear and the player's menu under Beep.
+function shutMenus() {
+  for (const [id, sel] of [['nav', '.theme.gear'], ['usermenu', '.theme.beep']]) { const m = $(id), b = document.querySelector(sel); if (m) m.classList.remove('open'); if (b) b.setAttribute('aria-expanded', 'false'); }
+}
+// Beep, the game's AI: a small square robot face. The antenna light wears the player's colour.
+const beepFace = (light) => `<svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><path d="M16 3v5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="16" cy="3.5" r="2.6" fill="${light || 'currentColor'}"/><rect x="5" y="8" width="22" height="19" rx="5" fill="none" stroke="currentColor" stroke-width="2.4"/><rect x="10" y="14" width="4" height="5" rx="1.2" fill="currentColor"/><rect x="18" y="14" width="4" height="5" rx="1.2" fill="currentColor"/><path d="M11.5 22.5h9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M2.5 15v6M29.5 15v6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`;
+const TUNE_ICON = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg>';
 function openSettings() {
   const card = settingsCard();
   paintSettings();
@@ -740,6 +756,8 @@ const pages = {
     const players = store.list();
     const chooser = el('div', { class: 'card rise', style: '--d: 2.7s' }, [
       invite ? el('p', { class: 'invited', text: t('A friend invited you to beat {ai}.', { ai: AI_NAME }) }) : null,
+      el('div', { class: 'home-scene-wrap', html: homeScene(plain('An evening flat with a window on a city of spires. Two people and their dog Bonnie hug Pip, who has just floated in, and hearts rise.')) }),
+      el('p', { class: 'soft home-scene-line', text: plain('Pip landed looking for love. He found a family, a dog called Bonnie, and a lot of hugs. Come in: there is room for you too.') }),
       el('h2', { text: players.length ? t('Who is playing?') : t('Start here') }),
       el('div', { class: 'people' }, [
         ...players.map((p) => el('button', { class: 'person', type: 'button', onclick: () => unlock(p, () => { store.signIn(p.id); const enter = () => go(p.gate === 'ok' ? 'play' : 'pip'); if (p.gate === 'ok' && game.played) showIntro(enter); else enter(); }) }, [
@@ -2128,16 +2146,15 @@ addEventListener('hashchange', () => {
   closeSettings(false);
   render(); view.focus({ preventScroll: true }); scrollTo(0, 0); });
 // A click anywhere else closes the settings card.
-document.addEventListener('pointerdown', (e) => { if (settings && !settings.hidden && !settings.contains(e.target) && !e.target.closest('.gear')) closeSettings(false); });
+document.addEventListener('pointerdown', (e) => { if (settings && !settings.hidden && !settings.contains(e.target) && !e.target.closest('.tune')) closeSettings(false); });
 
 startPlatform();
 inbox.onChange(drawPipBot);
 onInstallChange(() => { paintSettings(); if (currentRoute() === 'home') render(); });
 // Opening order: the credits (first visit only), Pip in the spaceship, then (first visit only) the language choice, then the mantra, then the game.
 installTips();
-const shutMenu = () => { const nav = $('nav'), b = document.querySelector('.theme.menu'); if (nav.classList.contains('open')) { nav.classList.remove('open'); if (b) b.setAttribute('aria-expanded', 'false'); } };
-document.addEventListener('click', (e) => { if (!e.target.closest('#nav')) shutMenu(); });
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape') shutMenu(); });
+document.addEventListener('click', (e) => { if (!e.target.closest('#nav, #usermenu')) shutMenus(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') shutMenus(); });
 // The play button floats just above the bottom bar, whatever its height.
 new ResizeObserver(() => document.documentElement.style.setProperty('--hud-h', `${$('hud').offsetHeight}px`)).observe($('hud'));
 setLanguage(store.language() || (navigator.language || 'en').slice(0, 2));
