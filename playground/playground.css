@@ -49,3 +49,26 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
   .teens .split { display: grid; grid-template-columns: minmax(0, 520px) minmax(0, 1fr); gap: 34px; align-items: start; }
   .teens .split h2:first-child { margin-top: 16px; }
 }
+
+/* Pip's shop */
+.door .shelf { flex: 1 1 180px; font-size: 20px; min-height: 64px; }
+.idea-kinds { border: 0; padding: 0; margin: 14px 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.idea-kinds legend { font-weight: 800; margin-bottom: 8px; }
+.idea-kind { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 8px 12px; border: 3px solid var(--line); border-radius: 14px; background: var(--card); font-weight: 700; cursor: pointer; }
+.idea-kind input { flex: none; margin: 0; width: 22px; height: 22px; accent-color: var(--go); }
+.idea-kind:has(input:checked) { background: #E3F1E8; }
+.idea-kind:has(input:focus-visible) { outline: 3px solid var(--sea); outline-offset: 2px; }
+.idea-words { display: block; margin-top: 16px; font-weight: 800; }
+textarea { width: 100%; margin-top: 6px; padding: 10px 12px; border: 3px solid var(--line); border-radius: 14px; font: inherit; background: var(--card); color: var(--ink); resize: vertical; }
+textarea:focus-visible { outline: 3px solid var(--sea); outline-offset: 2px; }
+.hint { font-weight: 700; margin-top: 16px; }
+.shop .board { max-width: 300px; }
+.postcard-place { margin-top: 18px; }
+.postcard-place canvas { width: 100%; height: auto; border-radius: 12px; display: block; }
+.book-list, .level-list { margin: 10px 0 0; padding-inline-start: 1.3em; }
+.book-list li, .level-list li { margin-top: 6px; }
+/* Pip's places: the same five links at the bottom of every page */
+.map { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 28px; }
+.map a { min-height: 44px; display: inline-flex; align-items: center; padding: 6px 14px; border: 2px solid var(--line); border-radius: 999px; background: var(--card); color: var(--ink); font-weight: 700; text-decoration: none; }
+.map a[aria-current="page"] { background: var(--ink); color: #fff; }
+.map a:focus-visible { outline: 3px solid var(--sea); outline-offset: 2px; }

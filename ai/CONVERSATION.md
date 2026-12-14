@@ -414,6 +414,12 @@ He sent back Claude's two corrections (the SDK's group module is licensed, so th
 
 **Done in part:** This session can reach only the game's repositories, and GitHub has no way for a program to change a profile picture. So the picture and a profile page are ready in `brand/raven/` for him to put up himself (`PROFILE.md` says how).
 
+## 68. 14 Dec, late evening
+
+> Anything else you can think of we could add to tie all those domains together, making sure that kids can go also to the store but they are not asked for money, just the ideas. Thanks. Also the minting of the book, that's somehow wrong. We shouldn't choose our own title, we just choose which book we want to print and as an NFT token.
+
+**Done:** Nobody types a title any more: a printed copy and its NFT name a book from the catalogue (*Gaia's book*, *Tayo's book*), on the codes page, in both scripts and in the signature. malign.shop is *Pip's shop*: kids bring an idea as a postcard and are never asked for money; grown-ups see the books and prices. The garden, the workshop and the shop share one small map of Pip's places, and Mars links to the shop.
+
 ## How Claude answered, in short
 
 - Built what was clear at once; asked only where a wrong guess was costly or touched the rules (the four account questions).

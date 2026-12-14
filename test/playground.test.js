@@ -51,7 +51,7 @@ test('an empty board is empty, one seed dies, and a board at the cap is still al
 });
 
 const files = (dir) => readdirSync(path.join(ROOT, dir)).map((f) => [`${dir}/${f}`, readFileSync(path.join(ROOT, dir, f), 'utf8')]);
-const ALLOWED = ['https://malign.io', 'https://malign.me', 'https://malign.tech', 'https://gameoflife.digital', 'https://github.com/theRaven-cod3X/mgmt--the-kids-3'];
+const ALLOWED = ['https://malign.io', 'https://malign.me', 'https://malign.tech', 'https://malign.shop', 'https://gameoflife.digital', 'https://github.com/theRaven-cod3X/mgmt--the-kids-3/discussions/categories/ideas', 'https://github.com/theRaven-cod3X/mgmt--the-kids-3'];
 
 test('these pages keep nothing and send nothing', () => {
   for (const [name, text] of [...files('playground'), ...files('crossroads')]) {
@@ -86,7 +86,29 @@ test('the kids’ page is small and plain: few words, big buttons, nothing to bu
   const page = readFileSync(path.join(ROOT, 'playground', 'kids.html'), 'utf8');
   const words = page.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
   for (const never of ['wallet', 'crypto', 'coin', 'dukát', 'DAO', 'sign in', 'price', 'pay ', 'gameoflife.digital', 'github']) assert.equal(words.toLowerCase().includes(never.toLowerCase()), false, never);
-  assert.equal((page.match(/<a /g) || []).length, 1, 'one link only: back to Mars');
-  assert.ok(page.includes('href="https://malign.io"'));
+  // links only to Pip's own places: Mars, the garden, the workshop and the shop. Never straight to the adults' game.
+  const links = [...page.matchAll(/<a [^>]*href="([^"]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(links, ['https://malign.io', 'https://malign.me', 'https://malign.tech', 'https://malign.shop']);
   assert.match(page, /keeps nothing and sends nothing/);
+});
+
+test('Pip’s shop: kids are never asked for money, and its catalogue is the game’s', async () => {
+  const shop = await import('../playground/shop.js').catch(() => null); // needs a page; read the numbers from the source instead
+  assert.equal(shop, null);
+  const source = readFileSync(path.join(ROOT, 'playground', 'shop.js'), 'utf8');
+  const { BOOKS } = await import('../public/config.js');
+  const { PRINT_LEVELS, SIGNED_EDITION, priceText } = await import('../public/tags.js');
+  const books = JSON.parse(source.match(/export const BOOKS = (\[.*\]);/)[1].replace(/(\w+):/g, '"$1":').replace(/'/g, '"'));
+  assert.deepEqual(books, BOOKS.map((b) => ({ key: b.key, title: b.title })), 'the same books as the game');
+  const levels = JSON.parse(source.match(/export const LEVELS = (\[.*\]);/)[1].replace(/(\w+):/g, '"$1":').replace(/'/g, '"'));
+  assert.deepEqual(levels, PRINT_LEVELS.map((l) => ({ name: l.name, price: priceText(l) })), 'the same prices as the game');
+  assert.match(source, new RegExp(`size: ${SIGNED_EDITION.size}, price: '${priceText(SIGNED_EDITION).replace(/[.]/g, '\\.')}'`));
+  // the kids' shelf: no price, no money word, nothing to buy
+  const page = readFileSync(path.join(ROOT, 'playground', 'shop.html'), 'utf8');
+  const kidsShelf = page.slice(page.indexOf('<section id="kids-shelf"'), page.indexOf('</section>', page.indexOf('<section id="kids-shelf"')));
+  for (const never of ['EUR', 'USD', 'price', 'cost', 'buy', 'pay ', 'wallet', 'coin', 'dukát']) assert.equal(kidsShelf.toLowerCase().includes(never.toLowerCase()), false, never);
+  assert.match(kidsShelf, /kids never pay/);
+  assert.match(kidsShelf, /don't write your name/);
+  // the postcard is made and saved on the device only
+  assert.match(source, /toBlob/);
 });

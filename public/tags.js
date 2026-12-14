@@ -1,5 +1,6 @@
-// A tag: one unique identifier and the facts about the thing it is stuck on (what it is, where it is, its print
-// quality and its price), small enough to ride inside a QR code. No database is asked: the tag carries everything
+// A tag: one unique identifier and the facts about the printed copy it is stuck on (which book it is, where it is,
+// its print quality and its price), small enough to ride inside a QR code. The book is chosen from the catalogue
+// (BOOKS in config.js): nobody types a title. No database is asked: the tag carries everything
 // itself, and the page that reads it never sends it anywhere.
 //
 // The price is never typed: the print quality decides it. The cheapest level costs 0.50 euro and each next level
@@ -8,7 +9,7 @@
 // There are 99 signed books (SIGNED_EDITION). A tag that says "signed" without a signature that checks out against
 // the maker's public key (SIGN_PUBLIC_KEY in config.js) is shown as not signed.
 //
-//   newTag({ name, location, level })  → a tag with a fresh identifier and the price of its level
+//   newTag({ book, location, level })  → a tag with a fresh identifier and the price of its level
 //   tagLink(tag, site)   → the address a QR code holds; the tag sits after the # and so never reaches a server
 //   readTag(text)        → the tag in a link (or in the bare code after the #), or null when it is not one
 //   checkSignature(tag, publicKey) → 'signed' | 'forged' | 'unchecked' (no key yet) | 'unsigned'
@@ -21,7 +22,7 @@
  * A clean tag. A signed book also carries its number in the edition and the maker's signature.
  * @typedef {object} Tag
  * @property {string} id
- * @property {string} name
+ * @property {string} book the book's key in BOOKS
  * @property {string} location
  * @property {string} level
  * @property {number} price
@@ -31,11 +32,17 @@
  * @property {string} [signature]
  */
 /** @typedef {{ key: string, name: string, price: number, currency: string, size?: number }} PrintLevel */
-/** What a tag may be made from, before it is checked. @typedef {{ id?: unknown, name?: unknown, location?: unknown, level?: unknown, made?: unknown, number?: unknown, signature?: unknown }} TagFacts */
+/** What a tag may be made from, before it is checked. @typedef {{ id?: unknown, book?: unknown, location?: unknown, level?: unknown, made?: unknown, number?: unknown, signature?: unknown }} TagFacts */
 /** @typedef {'signed' | 'forged' | 'unchecked' | 'unsigned'} Seal */
+import { BOOKS } from './config.js';
+
 const LETTERS = '0123456789ABCDEFGHJKMNPQRSTVWXYZ'; // 32 signs with no I, L, O or U, so nothing is misread
-export const TAG_VERSION = 2;
-export const TAG_LIMITS = { name: 60, location: 80 };
+export const TAG_VERSION = 3; // 3: a tag names a book from the catalogue instead of carrying a typed title
+export const TAG_LIMITS = { location: 80 };
+/** The book a key names, or null. @param {unknown} key */
+export const bookOf = (key) => BOOKS.find((b) => b.key === key) || null;
+/** The title to show for a tag. @param {{ book: string }} tag */
+export const titleOf = (tag) => (bookOf(tag.book) || { title: tag.book }).title;
 
 // The print levels, cheapest first. The first costs 0.50 euro, and every level after it ten times the one before.
 // To add a level, add a name: its price follows by itself.
@@ -66,13 +73,14 @@ const tidy = (text, max) => String(text ?? '').replace(/[\u0000-\u001F\u007F]/g,
 // Check and clean what a tag may hold. The price and currency always come from the level, whatever was given.
 // Returns the tag, or throws with a plain reason.
 /** @param {TagFacts} facts @returns {Tag} */
-export function cleanTag({ id, name = '', location = '', level = PRINT_LEVELS[0].key, made = '', number = null, signature = null }) {
+export function cleanTag({ id, book, location = '', level = PRINT_LEVELS[0].key, made = '', number = null, signature = null }) {
   if (!ID_SHAPE.test(String(id))) throw new Error('The identifier is not in the right shape.');
   const l = levelOf(String(level));
   if (!l) throw new Error('The print quality must be one of: ' + PRINT_LEVELS.map((x) => x.name).join(', ') + '.');
+  if (!bookOf(book)) throw new Error('Choose one of the books: ' + BOOKS.map((b) => b.title).join(', ') + '.');
   const day = /^\d{4}-\d{2}-\d{2}$/.test(String(made)) ? String(made) : '';
   /** @type {Tag} */
-  const tag = { id: String(id), name: tidy(name, TAG_LIMITS.name), location: tidy(location, TAG_LIMITS.location), level: l.key, price: l.price, currency: l.currency, made: day };
+  const tag = { id: String(id), book: String(book), location: tidy(location, TAG_LIMITS.location), level: l.key, price: l.price, currency: l.currency, made: day };
   if (l.key !== SIGNED_EDITION.key) return tag;
   // a signed book: its number in the edition, and the maker's signature (checked separately, with his public key)
   const n = Number(number);
@@ -82,19 +90,19 @@ export function cleanTag({ id, name = '', location = '', level = PRINT_LEVELS[0]
 }
 // Anyone can make a tag of a print level. A signed one is never made here: only the owner signs, offline.
 /**
- * @param {{ name?: string, location?: string, level?: string }} [facts]
+ * @param {{ book?: string, location?: string, level?: string }} [facts]
  * @param {{ today?: Date, random?: (n: number) => Uint8Array }} [options]
  * @returns {Tag}
  */
 export function newTag(facts = {}, { today = new Date(), random } = {}) {
   if (facts.level === SIGNED_EDITION.key) throw new Error('Only the maker can sign. Signed books are made on his server.');
-  return cleanTag({ name: facts.name, location: facts.location, level: facts.level || PRINT_LEVELS[0].key, id: newId(random), made: today.toISOString().slice(0, 10) });
+  return cleanTag({ book: facts.book, location: facts.location, level: facts.level || PRINT_LEVELS[0].key, id: newId(random), made: today.toISOString().slice(0, 10) });
 }
 
 // ---------- the signature ----------
 // What the maker signs: every fact of the tag, in a fixed order, so changing any one of them breaks the signature.
 /** @param {Tag} t @returns {string} */
-export const signedText = (t) => ['violent-night-tag', TAG_VERSION, t.id, t.name, t.location, t.level, t.price, t.currency, t.made, `${t.number}/${SIGNED_EDITION.size}`].join('\n');
+export const signedText = (t) => ['violent-night-tag', TAG_VERSION, t.id, t.book, t.location, t.level, t.price, t.currency, t.made, `${t.number}/${SIGNED_EDITION.size}`].join('\n');
 /** @param {Uint8Array} bytes */
 const toBase64Url = (bytes) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 /** @param {string} text */
@@ -116,7 +124,7 @@ export async function checkSignature(tag, publicKey) {
 /** @param {TagFacts} tag @returns {string} */
 export function packTag(tag) {
   const t = cleanTag(tag);
-  const short = { v: TAG_VERSION, i: t.id, ...(t.name ? { n: t.name } : {}), ...(t.location ? { l: t.location } : {}), q: t.level, ...(t.made ? { d: t.made } : {}), ...(t.number ? { e: t.number, s: t.signature } : {}) };
+  const short = { v: TAG_VERSION, i: t.id, b: t.book, ...(t.location ? { l: t.location } : {}), q: t.level, ...(t.made ? { d: t.made } : {}), ...(t.number ? { e: t.number, s: t.signature } : {}) };
   return toBase64Url(new TextEncoder().encode(JSON.stringify(short)));
 }
 /** @type {(tag: TagFacts, site?: string) => string} */
@@ -130,7 +138,7 @@ export function readTag(text) {
     if (!/^[A-Za-z0-9_-]{20,2000}$/.test(code)) return null;
     const short = /** @type {Record<string, unknown> | null} */ (JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(fromBase64Url(code))));
     if (!short || typeof short !== 'object' || short.v !== TAG_VERSION) return null;
-    return cleanTag({ id: short.i, name: short.n, location: short.l, level: short.q, made: short.d, number: short.e ?? null, signature: short.s ?? null });
+    return cleanTag({ id: short.i, book: short.b, location: short.l, level: short.q, made: short.d, number: short.e ?? null, signature: short.s ?? null });
   } catch { return null; }
 }
 
@@ -139,10 +147,12 @@ export function readTag(text) {
 export function nftMetadata(tag, { site = '' } = {}) {
   const t = cleanTag(tag), l = /** @type {PrintLevel} */ (levelOf(t.level)); // a clean tag's level always exists
   return {
-    name: t.name ? `${t.name}${t.number ? ` · ${t.number}/${SIGNED_EDITION.size}` : ''}` : `Tag ${t.id}`,
+    name: `${titleOf(t)}${t.number ? ` · ${t.number}/${SIGNED_EDITION.size}` : ''}`,
     description: t.number ? `One of ${SIGNED_EDITION.size} books signed by the maker of the Game of Life.` : 'A book of the Game of Life, printed at the quality named here.',
     ...(site ? { external_url: tagLink(t, site) } : {}),
     attributes: [
+      { trait_type: 'Book', value: titleOf(t) },
+      { trait_type: 'Book key', value: t.book },
       { trait_type: 'Identifier', value: t.id },
       { trait_type: 'Print quality', value: l.name },
       ...(t.number ? [{ trait_type: 'Signed copy', value: t.number, max_value: SIGNED_EDITION.size, display_type: 'number' }] : []),

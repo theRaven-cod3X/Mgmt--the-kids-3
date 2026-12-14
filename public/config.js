@@ -37,6 +37,14 @@ export const MUSIC_TRACK_URL = null;
 // Where Pip's server lives. A referral link: whoever signs up through it pays the same price, and the game
 // may get a reward. Only shown to adults, and always with that said out loud.
 export const HOSTING_REFERRAL = 'https://www.hostinger.com?REFERRALCODE=DLHRUDOLF8WM';
+// The books that can be printed, and minted as NFTs. Nobody types a title: a printed copy names one of these.
+// A tag carries the key; the title shown comes from here. The signature of a signed book covers the key, not
+// the title, so a title can be corrected without breaking any signature. Add a book by adding a line.
+/** @type {readonly { key: string, title: string }[]} */
+export const BOOKS = Object.freeze([
+  Object.freeze({ key: 'gaia', title: 'Gaia’s book' }),
+  Object.freeze({ key: 'tayo', title: 'Tayo’s book' }),
+]);
 export const SITES = { crossroads: 'https://malign.io', crypto: 'https://gameoflife.digital' };
 // The owner's public key, for checking the signed books (Ed25519, base64url). Its private half is never on the
 // server or in the repository: the owner keeps it on his own machine (or a hardware device). Empty until he makes

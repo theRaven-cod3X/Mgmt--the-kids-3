@@ -1,7 +1,7 @@
 // The signed books, in three steps. The private key never touches the server: the owner signs on his own machine.
 //
 //   1. PREPARE (on the VPS, no key needed):
-//      node scripts/sign-tags.mjs prepare --numbers 1-10 --name "The Little Book of Pip" --location "…" --out /root/batch
+//      node scripts/sign-tags.mjs prepare --numbers 1-10 --book gaia --location "…" --out /root/batch
 //      → /root/batch/to-sign.json: the books to sign, unsigned. Numbers already signed are refused here.
 //
 //   2. SIGN (on the owner's own machine, from a clone of this repository, with his own key):
@@ -21,8 +21,8 @@ import { generateKeyPairSync, createPrivateKey, createPublicKey, sign } from 'no
 import { existsSync, mkdirSync, readFileSync, writeFileSync, renameSync } from 'node:fs';
 import path from 'node:path';
 import { qrSvg } from '../public/qr.js';
-import { cleanTag, newId, signedText, tagLink, nftMetadata, checkSignature, priceText, SIGNED_EDITION } from '../public/tags.js';
-import { SIGN_PUBLIC_KEY, SITES } from '../public/config.js';
+import { bookOf, cleanTag, newId, signedText, tagLink, nftMetadata, checkSignature, priceText, SIGNED_EDITION } from '../public/tags.js';
+import { SIGN_PUBLIC_KEY, SITES, BOOKS } from '../public/config.js';
 
 /** @type {(text: string) => never} */
 const die = (text) => { console.error(text); process.exit(1); };
@@ -46,17 +46,18 @@ export function parseNumbers(text) {
 }
 
 /** @typedef {import('../public/tags.js').Tag & { number: number, signature: string }} SignedBook */
-/** @typedef {{ number: number, id: string, name: string, location: string, level: string, made: string }} Draft */
+/** @typedef {{ number: number, id: string, book: string, location: string, level: string, made: string }} Draft */
 
 /** Step 1 (server, no key): the unsigned drafts, with ids and dates fixed so the owner signs exactly these. */
 /**
- * @param {{ numbers: number[], name: string, location: string, ledger: { signed: Record<string, unknown> }, today?: Date, random?: (n: number) => Uint8Array }} o
+ * @param {{ numbers: number[], book: string, location: string, ledger: { signed: Record<string, unknown> }, today?: Date, random?: (n: number) => Uint8Array }} o
  * @returns {Draft[]}
  */
-export function prepareBatch({ numbers, name, location, ledger, today = new Date(), random }) {
+export function prepareBatch({ numbers, book, location, ledger, today = new Date(), random }) {
+  if (!bookOf(book)) throw new Error('Which book? --book ' + BOOKS.map((b) => b.key).join(' or ') + '. Nothing was prepared.');
   const taken = numbers.filter((n) => ledger.signed[n]);
   if (taken.length) throw new Error(`Already signed, and never signed twice: ${taken.join(', ')}. Nothing was prepared.`);
-  return numbers.map((number) => ({ number, id: newId(random), name, location, level: SIGNED_EDITION.key, made: today.toISOString().slice(0, 10) }));
+  return numbers.map((number) => ({ number, id: newId(random), book, location, level: SIGNED_EDITION.key, made: today.toISOString().slice(0, 10) }));
 }
 
 /** The text the owner's key signs for one draft: the same facts, number and price the page will show. */
@@ -66,7 +67,7 @@ const textOf = (d) => signedText(cleanTag({ ...d, signature: 'A'.repeat(86) }));
 /** Step 2 (owner's machine): sign each draft with the owner's private key. */
 /**
  * @param {Draft[]} drafts @param {import('node:crypto').KeyObject} privateKey
- * @returns {{ number: number, id: string, name: string, location: string, level: string, made: string, signature: string }[]}
+ * @returns {{ number: number, id: string, book: string, location: string, level: string, made: string, signature: string }[]}
  */
 export function signBatch(drafts, privateKey) {
   return drafts.map((d) => ({ ...d, signature: sign(null, Buffer.from(textOf(d)), privateKey).toString('base64url') }));
@@ -75,7 +76,7 @@ export function signBatch(drafts, privateKey) {
 /** Step 3 (server, public key only): verify every signature, then record the numbers in the ledger. */
 /**
  * @param {{ signed: Record<string, unknown> }} ledger
- * @param {{ number: number, id: string, name: string, location: string, level: string, made: string, signature: string }[]} signed
+ * @param {{ number: number, id: string, book: string, location: string, level: string, made: string, signature: string }[]} signed
  * @param {string} publicKey
  * @returns {Promise<SignedBook[]>}
  */
@@ -104,7 +105,7 @@ const isMain = process.argv[1] && path.resolve(process.argv[1]) === new URL(impo
 if (isMain) {
   const [command, ...rest] = process.argv.slice(2);
   const { values: o, positionals } = parseArgs({ args: rest, allowPositionals: true, options: {
-    key: { type: 'string' }, numbers: { type: 'string' }, name: { type: 'string', default: '' }, location: { type: 'string', default: '' },
+    key: { type: 'string' }, numbers: { type: 'string' }, book: { type: 'string', default: '' }, location: { type: 'string', default: '' },
     site: { type: 'string', default: SITES.crypto }, out: { type: 'string', default: 'signed' }, help: { type: 'boolean', default: false },
   } });
   if (o.help || !command) { console.log(readFileSync(new URL(import.meta.url), 'utf8').split('\n').filter((l) => l.startsWith('//')).map((l) => l.slice(3)).join('\n')); process.exit(0); }
@@ -122,7 +123,7 @@ if (isMain) {
       const ledgerFile = process.env.SIGN_LEDGER || '/var/lib/game/signed-books.json';
       /** @type {{ signed: Record<string, unknown> }} */
       const ledger = existsSync(ledgerFile) ? JSON.parse(readFileSync(ledgerFile, 'utf8')) : { signed: {} };
-      const drafts = prepareBatch({ numbers, name: o.name, location: o.location, ledger });
+      const drafts = prepareBatch({ numbers, book: o.book, location: o.location, ledger });
       mkdirSync(o.out, { recursive: true });
       writeAtomic(path.join(o.out, 'to-sign.json'), drafts);
       console.log(`Prepared ${drafts.length} books (${numbers.join(', ')}) in ${path.resolve(o.out, 'to-sign.json')}. Nothing is signed yet: copy that file to your own machine to sign.`);
