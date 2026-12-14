@@ -8,8 +8,8 @@ import { qrCode, qrSvg, capacity, errorCorrection, formatBits, versionBits } fro
 import { newId, newTag, cleanTag, packTag, tagLink, readTag, nftMetadata, priceText, checkSignature, signedText, PRINT_LEVELS, SIGNED_EDITION, TAG_LIMITS } from '../public/tags.js';
 import { parseNumbers, prepareBatch, signBatch, recordBatch } from '../scripts/sign-tags.mjs';
 // One signed book, the three steps in one go: the owner signs (his key), the server records (public key only).
-const signBook = ({ number, name, location, privateKey, today }) => {
-  const [draft] = prepareBatch({ numbers: [number], name, location, ledger: { signed: {} }, today });
+const signBook = ({ number, book = 'gaia', location, privateKey, today }) => {
+  const [draft] = prepareBatch({ numbers: [number], book, location, ledger: { signed: {} }, today });
   return cleanTag(signBatch([draft], privateKey)[0]);
 };
 import { generateKeyPairSync } from 'node:crypto';
@@ -183,26 +183,26 @@ test('the print quality sets the price: 0.50 euro, then ten times more at every 
   assert.deepEqual(PRINT_LEVELS.map((l) => [l.key, l.price, l.currency]), [['bronze', 0.5, 'EUR'], ['silver', 5, 'EUR'], ['gold', 50, 'EUR']]);
   for (let i = 1; i < PRINT_LEVELS.length; i++) assert.equal(PRINT_LEVELS[i].price, PRINT_LEVELS[i - 1].price * 10);
   assert.deepEqual([SIGNED_EDITION.size, SIGNED_EDITION.price, SIGNED_EDITION.currency], [99, 5000000, 'USD']);
-  assert.equal(newTag().level, 'bronze'); assert.equal(newTag().price, 0.5);
-  assert.equal(newTag({ level: 'gold' }).price, 50);
+  assert.equal(newTag({ book: 'gaia' }).level, 'bronze'); assert.equal(newTag({ book: 'gaia' }).price, 0.5);
+  assert.equal(newTag({ book: 'gaia', level: 'gold' }).price, 50);
   // a price given by hand is ignored: the level decides
-  assert.equal(cleanTag({ id: newId(), level: 'silver', price: 1, currency: 'JPY' }).price, 5);
-  assert.equal(cleanTag({ id: newId(), level: 'silver', price: 1, currency: 'JPY' }).currency, 'EUR');
-  assert.throws(() => newTag({ level: 'platinum' }), /print quality/);
-  assert.equal(priceText(newTag()), '0.50 EUR'); assert.equal(priceText(newTag({ level: 'silver' })), '5 EUR');
+  assert.equal(cleanTag({ id: newId(), book: 'gaia', level: 'silver', price: 1, currency: 'JPY' }).price, 5);
+  assert.equal(cleanTag({ id: newId(), book: 'gaia', level: 'silver', price: 1, currency: 'JPY' }).currency, 'EUR');
+  assert.throws(() => newTag({ book: 'gaia', level: 'platinum' }), /print quality/);
+  assert.equal(priceText(newTag({ book: 'gaia' })), '0.50 EUR'); assert.equal(priceText(newTag({ book: 'gaia', level: 'silver' })), '5 EUR');
   assert.equal(priceText({ price: 5000000, currency: 'USD' }), '5,000,000 USD');
 });
 
 test('nobody but the maker makes a signed tag', () => {
-  assert.throws(() => newTag({ level: 'signed' }), /Only the maker/);
-  assert.throws(() => cleanTag({ id: newId(), level: 'signed' }), /number from 1 to 99/);
-  assert.throws(() => cleanTag({ id: newId(), level: 'signed', number: 100, signature: 'A'.repeat(86) }), /number from 1 to 99/);
-  assert.throws(() => cleanTag({ id: newId(), level: 'signed', number: 7 }), /signature/);
+  assert.throws(() => newTag({ book: 'gaia', level: 'signed' }), /Only the maker/);
+  assert.throws(() => cleanTag({ id: newId(), book: 'gaia', level: 'signed' }), /number from 1 to 99/);
+  assert.throws(() => cleanTag({ id: newId(), book: 'gaia', level: 'signed', number: 100, signature: 'A'.repeat(86) }), /number from 1 to 99/);
+  assert.throws(() => cleanTag({ id: newId(), book: 'gaia', level: 'signed', number: 7 }), /signature/);
 });
 
 test('a tag goes into a link and comes back the same, also through a QR code', () => {
-  const tag = newTag({ name: 'The Little Book of Pip', location: 'Bookshop on the square', level: 'silver' }, { today: new Date('2026-12-14T10:00:00Z') });
-  assert.deepEqual({ ...tag, id: 'x' }, { id: 'x', name: 'The Little Book of Pip', location: 'Bookshop on the square', level: 'silver', price: 5, currency: 'EUR', made: '2026-12-14' });
+  const tag = newTag({ book: 'tayo', location: 'Bookshop on the square', level: 'silver' }, { today: new Date('2026-12-14T10:00:00Z') });
+  assert.deepEqual({ ...tag, id: 'x' }, { id: 'x', book: 'tayo', location: 'Bookshop on the square', level: 'silver', price: 5, currency: 'EUR', made: '2026-12-14' });
   const link = tagLink(tag, 'https://gameoflife.digital/');
   assert.match(link, /^https:\/\/gameoflife\.digital\/codes\.html#t=[A-Za-z0-9_-]+$/);
   assert.deepEqual(readTag(link), tag);
@@ -210,20 +210,20 @@ test('a tag goes into a link and comes back the same, also through a QR code', (
 });
 
 test('a signed book checks out with the maker’s key, and any change breaks it', async () => {
-  const book = signBook({ number: 7, name: 'The Little Book of Pip', location: 'Prague shelf', privateKey: KEY, today: new Date('2026-12-14T10:00:00Z') });
+  const book = signBook({ number: 7, book: 'gaia', location: 'Prague shelf', privateKey: KEY, today: new Date('2026-12-14T10:00:00Z') });
   assert.equal(book.price, 5000000); assert.equal(book.number, 7);
   assert.equal(await checkSignature(book, PUBLIC), 'signed');
   const back = readTag(read(qrCode(tagLink(book, 'https://gameoflife.digital'))).text);
   assert.deepEqual(back, book);
   assert.equal(await checkSignature(back, PUBLIC), 'signed');
   // change any fact, the number, or use another key: forged
-  for (const changed of [{ ...book, name: 'Another book' }, { ...book, number: 8 }, { ...book, location: 'x' }, { ...book, made: '2027-01-01' }]) assert.equal(await checkSignature(cleanTag(changed), PUBLIC), 'forged');
+  for (const changed of [{ ...book, book: 'tayo' }, { ...book, number: 8 }, { ...book, location: 'x' }, { ...book, made: '2027-01-01' }]) assert.equal(await checkSignature(cleanTag(changed), PUBLIC), 'forged');
   const other = generateKeyPairSync('ed25519').publicKey.export({ format: 'jwk' }).x;
   assert.equal(await checkSignature(book, other), 'forged');
   assert.equal(await checkSignature({ ...book, signature: 'A'.repeat(86) }, PUBLIC), 'forged');
   // no key published yet: it cannot be checked, and is never called signed
   assert.equal(await checkSignature(book, null), 'unchecked');
-  assert.equal(await checkSignature(newTag(), PUBLIC), 'unsigned');
+  assert.equal(await checkSignature(newTag({ book: 'gaia' }), PUBLIC), 'unsigned');
   assert.ok(signedText(book).includes('7/99'));
 });
 
@@ -232,9 +232,9 @@ test('the signing tool: the server prepares and records, the owner alone signs, 
   for (const bad of ['', '0', '100', '5-2', 'a', '1-100']) assert.throws(() => parseNumbers(bad));
   const today = new Date('2026-12-14T10:00:00Z');
   // the server side: prepare needs no key at all, and refuses a number already in the ledger
-  const drafts = prepareBatch({ numbers: [1, 2], name: 'The Little Book of Pip', location: 'Shelf', ledger: { signed: {} }, today });
+  const drafts = prepareBatch({ numbers: [1, 2], book: 'gaia', location: 'Shelf', ledger: { signed: {} }, today });
   assert.equal(drafts.length, 2);
-  assert.throws(() => prepareBatch({ numbers: [2], name: 'x', location: 'y', ledger: { signed: { 2: {} } }, today }), /never signed twice/);
+  assert.throws(() => prepareBatch({ numbers: [2], book: 'gaia', location: 'y', ledger: { signed: { 2: {} } }, today }), /never signed twice/);
   // the owner side: signs with his own key; the draft is not changed by signing
   const signed = signBatch(drafts, KEY);
   // the server side: records only when every signature checks with the public key; a forged one is refused
@@ -242,7 +242,7 @@ test('the signing tool: the server prepares and records, the owner alone signs, 
   const books = await recordBatch(ledger, signed, PUBLIC);
   assert.deepEqual(books.map((b) => b.number), [1, 2]);
   assert.deepEqual(Object.keys(ledger.signed), ['1', '2']);
-  await assert.rejects(recordBatch({ signed: {} }, [{ ...signed[0], name: 'Changed' }], PUBLIC), /does not check out/);
+  await assert.rejects(recordBatch({ signed: {} }, [{ ...signed[0], book: 'tayo' }], PUBLIC), /does not check out/);
   await assert.rejects(recordBatch({ signed: { 1: {} } }, [signed[0]], PUBLIC), /never signed twice/);
   // another key cannot pass as the owner's
   const other = generateKeyPairSync('ed25519').publicKey.export({ format: 'jwk' }).x;
@@ -251,7 +251,10 @@ test('the signing tool: the server prepares and records, the owner alone signs, 
   const dir = mkdtempSync(path.join(tmpdir(), 'signed-'));
   const script = new URL('../scripts/sign-tags.mjs', import.meta.url).pathname;
   const env = { ...process.env, SIGN_LEDGER: path.join(dir, 'ledger.json') };
-  execFileSync('node', [script, 'prepare', '--numbers', '1-2', '--out', dir], { env, stdio: 'pipe' });
+  // no book chosen, or a title of one's own: refused, nothing prepared
+  assert.throws(() => execFileSync('node', [script, 'prepare', '--numbers', '1-2', '--out', dir], { env, stdio: 'pipe' }), /Which book/);
+  assert.throws(() => execFileSync('node', [script, 'prepare', '--numbers', '1-2', '--book', 'My own title', '--out', dir], { env, stdio: 'pipe' }), /Which book/);
+  execFileSync('node', [script, 'prepare', '--numbers', '1-2', '--book', 'gaia', '--out', dir], { env, stdio: 'pipe' });
   assert.equal(readdirSync(dir).includes('to-sign.json'), true);
   assert.equal(readdirSync(dir).includes('ledger.json'), false); // preparing records nothing
   const keyFile = path.join(dir, 'owner.pem');
@@ -263,16 +266,21 @@ test('the signing tool: the server prepares and records, the owner alone signs, 
 
 test('a code made by a stranger is only ever text: anything that is not a tag reads as nothing', () => {
   for (const bad of ['', 'hello', 'https://example.com/', '#t=', '#t=%%%', '#t=' + 'A'.repeat(40), '#t=' + btoa(JSON.stringify({ v: 1, i: '00000-00000-00000-00000-00000' })), '#t=' + btoa('[1,2,3]'), '#t=' + btoa(JSON.stringify({ v: 2, i: '<script>alert(1)</script>', q: 'bronze' })), '#t=' + btoa(JSON.stringify({ v: 2, i: '00000-00000-00000-00000-00000', q: 'diamond' })), '#t=' + btoa(JSON.stringify({ v: 2, i: '00000-00000-00000-00000-00000', q: 'signed' })), '#t=' + 'A'.repeat(3000)]) assert.equal(readTag(bad), null, bad.slice(0, 30));
-  const odd = readTag('#t=' + packTag({ id: '00000-00000-00000-00000-00000', location: '<img src=x onerror=alert(1)>', name: 'a\u0000b' }));
-  assert.equal(odd.location, '<img src=x onerror=alert(1)>'); assert.equal(odd.name, 'a b');
-  assert.equal(newTag({ location: 'x'.repeat(500), name: 'n'.repeat(500) }).location.length, TAG_LIMITS.location);
+  const odd = readTag('#t=' + packTag({ id: '00000-00000-00000-00000-00000', book: 'gaia', location: '<img src=x onerror=alert(1)>' }));
+  assert.equal(odd.location, '<img src=x onerror=alert(1)>'); assert.equal(odd.book, 'gaia');
+  // a code naming a book that is not in the catalogue, or carrying a typed title instead, is not one of ours
+  assert.equal(readTag('#t=' + btoa(JSON.stringify({ v: 3, i: '00000-00000-00000-00000-00000', b: 'my-own-title', q: 'bronze' }))), null);
+  assert.equal(readTag('#t=' + btoa(JSON.stringify({ v: 2, i: '00000-00000-00000-00000-00000', n: 'Any title', q: 'bronze' }))), null);
+  assert.throws(() => newTag({ location: 'x' }), /Choose one of the books/);
+  assert.throws(() => newTag({ book: 'The Little Book of Pip' }), /Choose one of the books/);
+  assert.equal(newTag({ book: 'gaia', location: 'x'.repeat(500) }).location.length, TAG_LIMITS.location);
 });
 
 test('the same facts in the shape an NFT reads, for the maker’s server to mint', () => {
-  const book = signBook({ number: 12, name: 'Mosaic', location: 'Gallery wall', privateKey: KEY, today: new Date('2026-12-14T10:00:00Z') });
+  const book = signBook({ number: 12, book: 'tayo', location: 'Gallery wall', privateKey: KEY, today: new Date('2026-12-14T10:00:00Z') });
   const meta = nftMetadata(book, { site: 'https://gameoflife.digital' });
-  assert.equal(meta.name, 'Mosaic · 12/99');
+  assert.equal(meta.name, 'Tayo’s book · 12/99');
   assert.equal(meta.external_url, tagLink(book, 'https://gameoflife.digital'));
-  assert.deepEqual(meta.attributes.map((a) => [a.trait_type, a.value]), [['Identifier', book.id], ['Print quality', 'Signed'], ['Signed copy', 12], ['Location', 'Gallery wall'], ['Price', 5000000], ['Currency', 'USD'], ['Made', '2026-12-14']]);
-  assert.equal(nftMetadata(cleanTag({ id: book.id, level: 'gold' })).attributes.find((a) => a.trait_type === 'Price').value, 50);
+  assert.deepEqual(meta.attributes.map((a) => [a.trait_type, a.value]), [['Book', 'Tayo’s book'], ['Book key', 'tayo'], ['Identifier', book.id], ['Print quality', 'Signed'], ['Signed copy', 12], ['Location', 'Gallery wall'], ['Price', 5000000], ['Currency', 'USD'], ['Made', '2026-12-14']]);
+  assert.equal(nftMetadata(cleanTag({ id: book.id, book: 'gaia', level: 'gold' })).attributes.find((a) => a.trait_type === 'Price').value, 50);
 });

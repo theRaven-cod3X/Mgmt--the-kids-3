@@ -16,6 +16,7 @@
 #                 crossroads/ folder of the live release, plain files, no backend. Remembered after that.
 #   KIDS          Optional. Names of the kids' page (malign.me): Pip's garden, plain files from playground/.
 #   TEENS         Optional. Names of the teenagers' page (malign.tech): Pip's workshop, plain files from playground/.
+#   SHOP          Optional. Names of Pip's shop (malign.shop): kids bring ideas, never money. Plain files from playground/.
 #                 Both pages keep nothing and send nothing, and the server tells the browser to allow no sending.
 #   REDIRECTS     Optional. Extra names that send every visitor on to the first CROSSROADS name (malign.io).
 #   REPO_URL      Where the game's code is. Default: the public repository on GitHub.
@@ -178,13 +179,13 @@ EOF
   fi
   # Pip's garden (kids) and Pip's workshop (teenagers): the same folder of plain files, each name opening its own page.
   local page names site
-  for page in kids teens; do
-    names="${5:-}"; [ "$page" = teens ] && names="${6:-}"
+  for page in kids teens shop; do
+    case "$page" in kids) names="${5:-}" ;; teens) names="${6:-}" ;; shop) names="${7:-}" ;; esac
     [ -n "$names" ] || continue
     site="$(printf '%s' "$names" | tr -s ' ' | sed 's/^ //; s/ $//; s/ /, /g')"
     cat << EOF
 
-# The $page' page: plain files only. Nothing is kept, and the browser is told to allow no sending at all (connect-src 'none').
+# The $page page: plain files only. Nothing is kept, and the browser is told to allow no sending at all (connect-src 'none').
 $site {
 	encode zstd gzip
 	header Strict-Transport-Security "max-age=31536000"
@@ -292,13 +293,15 @@ preflight() {
   KIDS="$(printf '%s' "$KIDS" | tr 'A-Z,' 'a-z ' | tr -s ' ' | sed 's/^ //; s/ $//')"
   TEENS="${TEENS:-$(read_setting "$CONF" TEENS)}"
   TEENS="$(printf '%s' "$TEENS" | tr 'A-Z,' 'a-z ' | tr -s ' ' | sed 's/^ //; s/ $//')"
-  for name in $CROSSROADS $REDIRECTS $KIDS $TEENS; do
-    valid_domain "$name" || die "\"$name\" in CROSSROADS, REDIRECTS, KIDS or TEENS is not a site name. Use plain names with spaces between them, no https:// and no slashes."
+  SHOP="${SHOP:-$(read_setting "$CONF" SHOP)}"
+  SHOP="$(printf '%s' "$SHOP" | tr 'A-Z,' 'a-z ' | tr -s ' ' | sed 's/^ //; s/ $//')"
+  for name in $CROSSROADS $REDIRECTS $KIDS $TEENS $SHOP; do
+    valid_domain "$name" || die "\"$name\" in CROSSROADS, REDIRECTS, KIDS, TEENS or SHOP is not a site name. Use plain names with spaces between them, no https:// and no slashes."
   done
   # One name, one job: a name cannot both forward and serve a page.
   local seen_names=" "
-  for name in $DOMAINS $CROSSROADS $REDIRECTS $KIDS $TEENS; do
-    case "$seen_names" in *" $name "*) die "\"$name\" is listed twice. Each site name goes in one setting only (DOMAINS, CROSSROADS, KIDS, TEENS or REDIRECTS).";; esac
+  for name in $DOMAINS $CROSSROADS $REDIRECTS $KIDS $TEENS $SHOP; do
+    case "$seen_names" in *" $name "*) die "\"$name\" is listed twice. Each site name goes in one setting only (DOMAINS, CROSSROADS, KIDS, TEENS, SHOP or REDIRECTS).";; esac
     seen_names="$seen_names$name "
   done
   [ -n "$DOMAINS" ] || die 'DOMAINS is not set. Give the names of your site, like this:
@@ -556,6 +559,8 @@ REDIRECTS=$REDIRECTS
 # The kids' page (malign.me) and the teenagers' page (malign.tech). Empty: not served from this server.
 KIDS=$KIDS
 TEENS=$TEENS
+# Pip's shop (malign.shop). Empty: not served from this server.
+SHOP=$SHOP
 EOF
   chmod 644 "$CONF.new"
   mv "$CONF.new" "$CONF"
@@ -585,7 +590,7 @@ configure_caddy() {
   install -d -m 755 /etc/caddy
   new="$(mktemp /etc/caddy/Caddyfile.new.XXXXXX)"
   log="$(mktemp)"
-  render_caddyfile "$DOMAINS" "$port" "$CROSSROADS" "$REDIRECTS" "$KIDS" "$TEENS" > "$new"
+  render_caddyfile "$DOMAINS" "$port" "$CROSSROADS" "$REDIRECTS" "$KIDS" "$TEENS" "$SHOP" > "$new"
   chmod 644 "$new"
   # Caddy checks the new file before it replaces the old one. A mistake never reaches the live site.
   if ! caddy validate --config "$new" --adapter caddyfile > "$log" 2>&1; then
@@ -770,7 +775,7 @@ first_deploy() {
 dns_hints() {
   local name theirs mine address hit
   mine=" $(ip -o addr show scope global 2> /dev/null | awk '{print $4}' | cut -d/ -f1 | tr '\n' ' ' || true)"
-  for name in $DOMAINS $CROSSROADS $KIDS $TEENS $REDIRECTS; do
+  for name in $DOMAINS $CROSSROADS $KIDS $TEENS $SHOP $REDIRECTS; do
     theirs="$(getent ahosts "$name" 2> /dev/null | awk '{print $1}' | sort -u | tr '\n' ' ' || true)"
     if [ -z "$theirs" ]; then
       say "  - $name has no DNS record yet (or it has not spread yet)."
@@ -797,7 +802,7 @@ summary() {
   fi
   printf '============================================================\n\n'
   say "Your site:"
-  for name in $DOMAINS $CROSSROADS $KIDS $TEENS $REDIRECTS; do say "  https://$name"; done
+  for name in $DOMAINS $CROSSROADS $KIDS $TEENS $SHOP $REDIRECTS; do say "  https://$name"; done
   say ""
   say "The HTTPS certificate arrives by itself, but only once the names above point at this server (DNS)."
   hints="$(dns_hints)"

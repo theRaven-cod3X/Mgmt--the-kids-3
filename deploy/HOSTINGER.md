@@ -211,12 +211,12 @@ One VPS carries everything: the game with its backend, the crossroads page, and 
 | malign.io (and www) | The crossroads: Pip on Mars chooses a flight path to Earth. Plain files only, no backend | `CROSSROADS` |
 | malign.me (and www) | Pip's garden: the Game of Life for kids. Plain files, nothing kept or sent | `KIDS` |
 | malign.tech (and www) | Pip's workshop: the Game of Life for teenagers. Plain files, nothing kept or sent | `TEENS` |
-| malign.shop (and www) | Forwards to malign.io | `REDIRECTS` |
+| malign.shop (and www) | Pip's shop: kids bring ideas, never money; grown-ups see the books and prices. Nothing kept or sent | `SHOP` |
 
 In the DNS of each domain (at Hostinger or wherever the domain is kept) add an `A` record for the name and for `www`, both pointing at the server's address. Then run, once:
 
 ```
-DOMAINS="gameoflife.digital www.gameoflife.digital" CROSSROADS="malign.io www.malign.io" KIDS="malign.me www.malign.me" TEENS="malign.tech www.malign.tech" REDIRECTS="malign.shop www.malign.shop" bash /root/game-setup/deploy/vps-setup.sh
+DOMAINS="gameoflife.digital www.gameoflife.digital" CROSSROADS="malign.io www.malign.io" KIDS="malign.me www.malign.me" TEENS="malign.tech www.malign.tech" SHOP="malign.shop www.malign.shop" bash /root/game-setup/deploy/vps-setup.sh
 ```
 
 Both settings are remembered, so a later run needs neither. Each name gets its own HTTPS certificate by itself, as soon as its DNS points here. Add a name to `CROSSROADS` or `DOMAINS` and run the script again to put another domain on the same server.

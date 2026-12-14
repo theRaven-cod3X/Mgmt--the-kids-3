@@ -1,0 +1,96 @@
+// Pip's shop (malign.shop). Two shelves: kids bring ideas, never money; grown-ups see the books and the print
+// qualities. A kid's idea becomes a postcard on this device, to show a grown-up. Nothing is kept and nothing is sent.
+import { createBoard, PIP } from './life-toy.js';
+
+// The same catalogue and prices as the game (BOOKS in public/config.js, PRINT_LEVELS and SIGNED_EDITION in
+// public/tags.js). This page cannot reach those files on its own site, so they are repeated here; a test keeps
+// both the same.
+export const BOOKS = [{ key: 'gaia', title: 'Gaia’s book' }, { key: 'tayo', title: 'Tayo’s book' }];
+export const LEVELS = [{ name: 'Bronze', price: '0.50 EUR' }, { name: 'Silver', price: '5 EUR' }, { name: 'Gold', price: '50 EUR' }];
+export const SIGNED = { size: 99, price: '5,000,000 USD' };
+export const IDEA_KINDS = [
+  { key: 'game', label: 'A new game' },
+  { key: 'pip', label: 'Something for Pip' },
+  { key: 'world', label: 'Making the world kinder' },
+  { key: 'book', label: 'A story for a book' },
+];
+
+const $ = (/** @type {string} */ id) => /** @type {HTMLElement} */ (document.getElementById(id));
+$('pip').innerHTML = PIP;
+const says = $('says'), kids = $('kids-shelf'), grown = $('grown-shelf');
+const forKids = $('for-kids'), forGrown = $('for-grown-ups');
+
+/** @param {'kids' | 'grown'} who */
+function open(who) {
+  kids.hidden = who !== 'kids'; grown.hidden = who !== 'grown';
+  forKids.setAttribute('aria-pressed', String(who === 'kids')); forGrown.setAttribute('aria-pressed', String(who === 'grown'));
+  says.textContent = who === 'kids' ? 'Welcome! Here you never pay. You bring me an idea instead.' : 'Welcome! Here are the books, and what each print costs.';
+  (who === 'kids' ? kids : grown).querySelector('h2')?.setAttribute('tabindex', '-1');
+  /** @type {HTMLElement} */ ((who === 'kids' ? kids : grown).querySelector('h2')).focus();
+}
+forKids.addEventListener('click', () => open('kids'));
+forGrown.addEventListener('click', () => open('grown'));
+
+// ---------- the grown-ups' shelf ----------
+for (const b of BOOKS) $('book-list').append(Object.assign(document.createElement('li'), { textContent: b.title }));
+for (const l of LEVELS) {
+  const li = document.createElement('li');
+  li.append(Object.assign(document.createElement('b'), { textContent: l.name }), ` ${l.price}`);
+  $('level-list').append(li);
+}
+$('signed-line').textContent = `Each quality costs ten times the one before. There are also ${SIGNED.size} signed books, numbered and signed by the maker, at ${SIGNED.price} each.`;
+
+// ---------- the kids' shelf: the idea box ----------
+const kinds = $('idea-kinds');
+IDEA_KINDS.forEach((k, i) => {
+  const label = document.createElement('label');
+  label.className = 'idea-kind';
+  const input = Object.assign(document.createElement('input'), { type: 'radio', name: 'idea-kind', value: k.key, checked: i === 0 });
+  label.append(input, Object.assign(document.createElement('span'), { textContent: k.label }));
+  kinds.append(label);
+});
+const SIZE = 8;
+const sketch = createBoard({ mount: $('sketch'), size: SIZE, label: 'Draw your idea: eight rows of eight squares' });
+const words = /** @type {HTMLTextAreaElement} */ ($('idea-words'));
+const place = $('postcard-place'), canvas = /** @type {HTMLCanvasElement} */ ($('postcard')), save = /** @type {HTMLAnchorElement} */ ($('save-card'));
+
+/** Long words wrapped into lines that fit. @param {CanvasRenderingContext2D} g @param {string} text @param {number} width */
+function lines(g, text, width) {
+  /** @type {string[]} */
+  const out = [];
+  let line = '';
+  for (const word of text.split(/\s+/).filter(Boolean)) {
+    const next = line ? `${line} ${word}` : word;
+    if (g.measureText(next).width > width && line) { out.push(line); line = word; } else line = next;
+  }
+  if (line) out.push(line);
+  return out.slice(0, 4);
+}
+
+function makeCard() {
+  const g = /** @type {CanvasRenderingContext2D} */ (canvas.getContext('2d'));
+  const kind = IDEA_KINDS.find((k) => k.key === /** @type {HTMLInputElement | null} */ (document.querySelector('input[name="idea-kind"]:checked'))?.value) || IDEA_KINDS[0];
+  g.fillStyle = '#F4F1E6'; g.fillRect(0, 0, canvas.width, canvas.height);
+  g.strokeStyle = '#1E2A44'; g.lineWidth = 10; g.strokeRect(5, 5, canvas.width - 10, canvas.height - 10);
+  // the drawing, on the left
+  const cells = sketch.cells, box = 340, cell = box / SIZE, x0 = 50, y0 = 150;
+  g.fillStyle = '#1E2A44'; g.fillRect(x0 - 6, y0 - 6, box + 12, box + 12);
+  cells.forEach((on, i) => {
+    g.fillStyle = on ? '#1F7A45' : '#FFFFFF';
+    g.fillRect(x0 + (i % SIZE) * cell + 2, y0 + Math.floor(i / SIZE) * cell + 2, cell - 4, cell - 4);
+  });
+  // the words, on the right
+  g.fillStyle = '#0F1B3D'; g.font = '600 54px Fredoka, ui-rounded, sans-serif'; g.fillText('An idea for Pip', 50, 100);
+  g.font = '800 38px Nunito, ui-rounded, sans-serif'; g.fillStyle = '#1F7A45'; g.fillText(kind.label, 430, 195);
+  g.font = '700 36px Nunito, ui-rounded, sans-serif'; g.fillStyle = '#0F1B3D';
+  const said = words.value.replace(/\s+/g, ' ').trim() || 'My drawing says it all.';
+  lines(g, said, 430).forEach((l, i) => g.fillText(l, 430, 262 + i * 50));
+  g.font = '600 26px Nunito, ui-rounded, sans-serif'; g.fillStyle = '#44507A'; g.fillText('Made in Pip’s shop · malign.shop', 430, 515);
+  place.hidden = false;
+  canvas.toBlob((blob) => { if (blob) { if (save.href.startsWith('blob:')) URL.revokeObjectURL(save.href); save.href = URL.createObjectURL(blob); } });
+  says.textContent = 'What a great idea! Save your postcard and show it to a grown-up.';
+  place.scrollIntoView({ block: 'nearest' });
+}
+$('make-card').addEventListener('click', makeCard);
+$('new-idea').addEventListener('click', () => { sketch.clear(); words.value = ''; place.hidden = true; says.textContent = 'A new idea! Pick what it is about and draw it.'; });
+save.addEventListener('click', (event) => { if (!save.href.startsWith('blob:')) event.preventDefault(); });

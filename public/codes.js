@@ -1,8 +1,8 @@
 // The codes page: make a tag and its QR code, or read the tag in the address this page was opened with.
 // Everything happens on this device. There is no network call in this file, and nothing is stored.
 import { qrCode, qrSvg } from './qr.js';
-import { newTag, tagLink, readTag, priceText, checkSignature, PRINT_LEVELS, SIGNED_EDITION, levelOf } from './tags.js';
-import { SITES, SIGN_PUBLIC_KEY } from './config.js';
+import { newTag, tagLink, readTag, priceText, checkSignature, PRINT_LEVELS, SIGNED_EDITION, levelOf , titleOf } from './tags.js';
+import { SITES, SIGN_PUBLIC_KEY, BOOKS } from './config.js';
 
 /** @typedef {import('./tags.js').Tag} Tag */
 /** @typedef {string | number | boolean | null | undefined | ((event: Event) => unknown)} Attr text, an attribute, or an on… listener */
@@ -57,19 +57,25 @@ const facts = (tag, proven = true) => !proven ? el('dl', { class: 'codes-facts' 
   el('dt', { text: 'Print quality' }), el('dd', { text: 'Says it is signed: not proven' }),
   el('dt', { text: 'Price' }), el('dd', { text: 'None until the signature is proven' }),
 ]) : el('dl', { class: 'codes-facts' }, [
-  ...(tag.name ? [el('dt', { text: 'Name' }), el('dd', { text: tag.name })] : []),
+  el('dt', { text: 'Book' }), el('dd', { text: titleOf(tag) }),
   el('dt', { text: 'Place' }), el('dd', { text: tag.location || 'not said' }),
   el('dt', { text: 'Print quality' }), el('dd', { text: /** @type {import('./tags.js').PrintLevel} */ (levelOf(tag.level)).name + (tag.number ? `, number ${tag.number} of ${SIGNED_EDITION.size}` : '') }),
   el('dt', { text: 'Price' }), el('dd', { text: priceText(tag) }),
   ...(tag.made ? [el('dt', { text: 'Made' }), el('dd', { text: tag.made })] : []),
 ]);
+// The books, as cards to choose from: a printed copy is always a copy of one of them.
+const books = $('tag-books');
+BOOKS.forEach((b, i) => books.append(el('label', { class: 'codes-level' }, [
+  el('input', { type: 'radio', name: 'book', value: b.key, checked: i === 0 }),
+  el('span', { class: 'codes-level-name', text: b.title }),
+])));
 // The print levels as picture-less cards: a name and the price it sets. "Signed" is not offered: only the maker signs.
 const levels = $('tag-levels');
 PRINT_LEVELS.forEach((l, i) => levels.append(el('label', { class: 'codes-level' }, [
   el('input', { type: 'radio', name: 'level', value: l.key, checked: i === 0 }),
   el('span', { class: 'codes-level-name', text: l.name }), el('span', { class: 'codes-level-price', text: priceText(l) }),
 ])));
-$('signed-note').textContent = `Each level costs ten times the one before. Signed books are not made here: there are ${SIGNED_EDITION.size} of them, signed by the maker on his own server, at ${priceText(SIGNED_EDITION)} each.`;
+$('signed-note').textContent = `Each level costs ten times the one before. Signed books are not made here: there are ${SIGNED_EDITION.size} of them, signed by the maker with his own key, at ${priceText(SIGNED_EDITION)} each.`;
 /** @param {Blob} blob @param {string} name */
 const save = (blob, name) => { const a = el('a', { href: URL.createObjectURL(blob), download: name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); };
 // The same picture as a file.
@@ -87,7 +93,7 @@ function showMade(tag) {
   const made = $('made');
   made.replaceChildren(
     el('h2', { text: 'Your code' }),
-    picture(link, `QR code for ${tag.name || 'tag'} ${tag.id}`),
+    picture(link, `QR code for a copy of ${titleOf(tag)}, ${tag.id}`),
     el('p', { class: 'codes-id', text: tag.id }),
     facts(tag),
     el('div', { class: 'actions' }, [
@@ -110,7 +116,8 @@ $('make').addEventListener('submit', (event) => {
   try {
     problem.hidden = true;
     const level = /** @type {HTMLInputElement | { value?: undefined }} */ (document.querySelector('input[name="level"]:checked') || {}).value;
-    showMade(newTag({ name: /** @type {HTMLInputElement} */ ($('tag-name')).value, location: /** @type {HTMLInputElement} */ ($('tag-location')).value, level }));
+    const book = /** @type {HTMLInputElement | { value?: undefined }} */ (document.querySelector('input[name="book"]:checked') || {}).value;
+    showMade(newTag({ book, location: /** @type {HTMLInputElement} */ ($('tag-location')).value, level }));
   } catch (error) { problem.textContent = /** @type {Error} */ (error).message; problem.hidden = false; }
 });
 
