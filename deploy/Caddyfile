@@ -1,0 +1,28 @@
+# Caddy in front of the game: it gets the HTTPS certificate by itself and passes every request to the Node server.
+#
+# This file is the example, for gameoflife.digital. On the server, deploy/vps-setup.sh writes the real
+# /etc/caddy/Caddyfile from the names you give it in DOMAINS, checks it and reloads Caddy.
+# By hand: copy to /etc/caddy/Caddyfile, then:
+#   sudo caddy validate --config /etc/caddy/Caddyfile && sudo systemctl reload caddy
+{
+	# Caddy keeps no access log (see below). But when a request fails, Caddy would still write that one request
+	# down as an error, with the visitor's address in it. This turns those lines off as well.
+	log {
+		exclude http.log.error
+	}
+}
+
+# There is no "log" line on purpose: Caddy then keeps no access log, so no visitor's address is written down.
+gameoflife.digital, www.gameoflife.digital {
+	encode zstd gzip
+	# Browsers remember for a year to come here over HTTPS only.
+	header Strict-Transport-Security "max-age=31536000"
+	# Do not tell the world which web server this is.
+	header -Server
+	# The game listens on this machine only. While it restarts after a deploy (about a second), Caddy holds
+	# the request and tries again for up to 5 seconds, instead of showing the visitor an error.
+	reverse_proxy 127.0.0.1:8080 {
+		lb_try_duration 5s
+		lb_try_interval 250ms
+	}
+}

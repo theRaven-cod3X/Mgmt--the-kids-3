@@ -1,0 +1,23 @@
+title: "[Idea] "
+labels: [idea]
+body:
+  - type: markdown
+    attributes:
+      value: "Ideas that many people like become a poll, then an issue. Some things never change: privacy, children's safety, crypto only for adults (see GOVERNANCE.md)."
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea, in a few sentences
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why would it make the game better, and for whom?
+    validations:
+      required: true
+  - type: dropdown
+    id: size
+    attributes:
+      label: How big is it?
+      options: ["Small (a word, a colour, a button)", "Medium (a new screen or rule)", "Big (a new way to play)"]

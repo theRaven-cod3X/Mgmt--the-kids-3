@@ -1,0 +1,63 @@
+# systemd unit for the game. deploy/vps-setup.sh copies it to /etc/systemd/system/game.service and switches it on.
+# By hand:  sudo systemctl daemon-reload && sudo systemctl enable --now game
+#
+# The game runs as the user "game", who owns one thing only: the database directory /var/lib/game.
+# The code is in /opt/game/current, a link that game-deploy points at the live release. The code belongs to
+# root, so the game can read its own code but can never change it.
+[Unit]
+Description=Violent Night, the game server
+After=network.target
+# Nothing deployed yet? Then wait quietly instead of failing every two seconds.
+ConditionPathExists=/opt/game/current/server/server.js
+# Keep trying for ever when the game falls over. Without this line systemd gives up after 5 quick failures.
+StartLimitIntervalSec=0
+
+[Service]
+User=game
+Group=game
+# Start from inside the release and name the script by its short path. Node compares that path with the real
+# place of the file. Started as /opt/game/current/server/server.js (through the link) the two would differ,
+# and the server would stop at once without a word.
+WorkingDirectory=/opt/game/current
+ExecStart=/usr/bin/node server/server.js
+# Safe values for when the file below does not set them. SQLITE_PATH matters most: without it the game would
+# try to keep its database inside the release, which it is not allowed to write to.
+Environment=PORT=8080 TRUST_PROXY=1 SQLITE_PATH=/var/lib/game/life.db
+# Secrets and the storage choice live in a separate file that only root can read, never in this repository.
+# vps-setup.sh makes it with fresh secrets. By hand, start from deploy/game.env.example: ADMIN_TOKEN, the optional
+# OPENAI_API_KEY, and STORAGE=sqlite or firestore (with FIREBASE_PROJECT_ID and FIREBASE_CREDENTIALS_FILE pointing
+# at a key file in /etc/game), NICKNAME_SECRET, ACCOUNT_SECRET, and for Beta the CHAIN_ settings, with
+# CHAIN_OPERATOR_KEY_FILE pointing at a key file in /etc/game too. What this file sets wins over the line above.
+EnvironmentFile=-/etc/game/game.env
+Restart=always
+RestartSec=2
+# /var/lib/game: systemd makes it if it is missing, gives it to "game", and closes it to everyone else.
+StateDirectory=game
+StateDirectoryMode=0750
+# New files, such as the database, can be read by the game user only.
+UMask=0077
+
+# ---------- The cage ----------
+# If someone finds a hole in the game, these lines limit what they can do with it. The game may not gain new
+# rights, sees its own empty /tmp, cannot write anywhere but /var/lib/game, cannot see /home or /root, cannot
+# touch devices or the kernel, and may only use the network.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=true
+LockPersonality=true
+RestrictRealtime=true
+RestrictSUIDSGID=true
+CapabilityBoundingSet=
+AmbientCapabilities=
+SystemCallArchitectures=native
+# MemoryDenyWriteExecute is left out on purpose: Node builds machine code while it runs, and that setting forbids it.
+
+[Install]
+WantedBy=multi-user.target

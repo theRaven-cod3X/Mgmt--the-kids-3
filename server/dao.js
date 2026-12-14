@@ -1,0 +1,104 @@
+// What the game hands to the DAO, and how anyone can check it. No private key ever reaches this server:
+// a wallet proves it owns an address by signing a plain message, and games are published only as fingerprints.
+import { createHash, createPublicKey, verify } from 'node:crypto';
+import { encode, convertBits, addressBytes } from '../public/bech32.js';
+
+const sha256 = (...parts) => createHash('sha256').update(Buffer.concat(parts.map((p) => (typeof p === 'string' ? Buffer.from(p) : p)))).digest();
+
+// ---------- wallet addresses ----------
+// A Cosmos address is the bech32 form of RIPEMD-160(SHA-256(compressed public key)).
+export function addressFromPublicKey(publicKey, prefix = 'cosmos') {
+  const hash = createHash('ripemd160').update(sha256(publicKey)).digest();
+  return encode(prefix, convertBits([...hash], 8, 5, true));
+}
+
+// The DER wrapping Node needs around a 33-byte compressed secp256k1 key.
+const SPKI_SECP256K1 = Buffer.from('3036301006072a8648ce3d020106052b8104000a032200', 'hex');
+
+// The document a wallet signs for ADR-036 "sign arbitrary data" (Keplr and Leap: signArbitrary).
+// Keys are in sorted order and nothing in them needs escaping, so this is the exact byte string the wallet signs.
+export function adr036SignDoc(signer, message) {
+  return Buffer.from(JSON.stringify({
+    account_number: '0', chain_id: '', fee: { amount: [], gas: '0' }, memo: '',
+    msgs: [{ type: 'sign/MsgSignData', value: { data: Buffer.from(message, 'utf8').toString('base64'), signer } }],
+    sequence: '0',
+  }));
+}
+
+// True only when the public key belongs to the address and the signature over the message is valid.
+export function verifyWalletSignature({ address, message, publicKey, signature }) {
+  try {
+    const key = Buffer.from(String(publicKey), 'base64'), sig = Buffer.from(String(signature), 'base64');
+    if (key.length !== 33 || (key[0] !== 2 && key[0] !== 3) || sig.length !== 64) return false;
+    const account = addressBytes(address);
+    if (!account || addressFromPublicKey(key, account.prefix) !== address) return false; // the key must belong to the address, on whatever chain
+    const spki = createPublicKey({ key: Buffer.concat([SPKI_SECP256K1, key]), format: 'der', type: 'spki' });
+    return verify('sha256', adr036SignDoc(address, message), { key: spki, dsaEncoding: 'ieee-p1363' }, sig);
+  } catch { return false; }
+}
+
+// The exact words a wallet is asked to sign. They say what happens, and that nothing is paid.
+export function daoMessage({ action, address, nonce, name }) {
+  return [
+    'Violent Night DAO',
+    action === 'leave' ? 'I want to leave the Violent Night DAO and erase my profile.' : 'I want to join the Violent Night DAO with this wallet.',
+    `Address: ${address}`,
+    ...(action === 'join' && name ? [`Name: ${name}`] : []),
+    `Nonce: ${nonce}`,
+    'Signing this costs nothing and moves no funds.',
+  ].join('\n');
+}
+
+// ---------- game fingerprints and the daily ledger ----------
+// A game's fingerprint covers everything public about it. Anyone can recompute it from the gallery and replay the game.
+// A continued world (level 1 and up) also names the world it grew from, which has its own fingerprint.
+export function gameProof(game) {
+  const lines = game.level
+    ? ['violent-night/game/v2', game.id, game.parentId, game.level, game.small, game.big, game.guess, game.alive ? 1 : 0, game.generations, game.createdAt]
+    : ['violent-night/game/v1', game.id, game.small, game.big, game.guess, game.alive ? 1 : 0, game.generations, game.createdAt];
+  return sha256(lines.join('\n')).toString('hex');
+}
+
+// A Merkle tree over one day's fingerprints, sorted by game ID. Leaves and inner nodes are hashed with different
+// prefixes (as in RFC 6962), and an odd node moves up unchanged, so no two different days can share a root.
+const leafHash = (proof) => sha256(Buffer.from([0]), Buffer.from(proof, 'hex'));
+const nodeHash = (left, right) => sha256(Buffer.from([1]), left, right);
+
+function levels(proofs) {
+  const out = [proofs.map(leafHash)];
+  while (out.at(-1).length > 1) {
+    const below = out.at(-1), up = [];
+    for (let i = 0; i < below.length; i += 2) up.push(i + 1 < below.length ? nodeHash(below[i], below[i + 1]) : below[i]);
+    out.push(up);
+  }
+  return out;
+}
+
+export function merkleRoot(proofs) {
+  return proofs.length ? levels(proofs).at(-1)[0].toString('hex') : null;
+}
+
+// The hashes needed to climb from one game to the day's root, bottom first.
+export function merklePath(proofs, index) {
+  const path = [];
+  for (const level of levels(proofs).slice(0, -1)) {
+    const sibling = index ^ 1;
+    if (sibling < level.length) path.push({ side: index & 1 ? 'left' : 'right', hash: level[sibling].toString('hex') });
+    index >>= 1;
+  }
+  return path;
+}
+
+export function verifyMerklePath(proof, path, root) {
+  let hash = leafHash(proof);
+  for (const step of path) hash = step.side === 'left' ? nodeHash(Buffer.from(step.hash, 'hex'), hash) : nodeHash(hash, Buffer.from(step.hash, 'hex'));
+  return hash.toString('hex') === root;
+}
+
+// One day's ledger: its entries in game-ID order and their root.
+export function dayLedger(entries) {
+  const sorted = [...entries].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  return { entries: sorted, root: merkleRoot(sorted.map((e) => e.proof)) };
+}
+// What the game writes on a chain for a closed day: readable by anyone on a block explorer.
+export const anchorMemo = (day, root, games) => `violent-night/ledger/v1 ${day} ${root} ${games}`;

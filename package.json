@@ -1,0 +1,15 @@
+{
+  "name": "violent-night",
+  "private": true,
+  "license": "SEE LICENSE IN LICENSING.md",
+  "type": "module",
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "start": "node server/server.js",
+    "test": "node --test",
+    "tauri": "npx --yes @tauri-apps/cli@2",
+    "android:init": "npx --yes @tauri-apps/cli@2 android init",
+    "android:dev": "npx --yes @tauri-apps/cli@2 android dev",
+    "android:build": "npx --yes @tauri-apps/cli@2 android build --aab --apk"
+  }
+}

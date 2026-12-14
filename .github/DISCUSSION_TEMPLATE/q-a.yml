@@ -1,0 +1,11 @@
+labels: [question]
+body:
+  - type: markdown
+    attributes:
+      value: "Ask anything. There are no silly questions here. Please keep personal details out. 🙂"
+  - type: textarea
+    id: question
+    attributes:
+      label: Your question
+    validations:
+      required: true

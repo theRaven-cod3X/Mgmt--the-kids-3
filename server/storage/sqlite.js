@@ -1,0 +1,192 @@
+// Storage in one SQLite file on the server (the Hostinger VPS). Built into Node 22.13 and newer: no dependencies.
+// Every method is async, so this store and the Firestore store can be swapped without touching the server.
+import { mkdirSync } from 'node:fs';
+import path from 'node:path';
+import { randomInt } from 'node:crypto';
+import { DatabaseSync } from 'node:sqlite';
+import { gameProof } from '../dao.js';
+
+export const SERIES_SIZE = 500_000; // player numbers per series: 0_000000 to 0_999999 holds at most this many, then 1_…
+
+const toGame = (r) => (!r ? null : {
+  id: r.id, small: r.small, big: r.big, guess: r.guess, alive: !!r.alive, right: !!r.right, generations: r.generations, levels: r.levels,
+  ageGroup: r.age_group, wallet: r.wallet, deleteHash: r.delete_hash, createdAt: r.created_at, tag: r.player_tag, value: r.value,
+  crypto: !!r.is_crypto, isPublic: !!r.is_public, publicName: r.public_name, proof: r.proof,
+  parentId: r.parent_id ?? null, level: r.level ?? 0, size: r.size ?? 32, team: r.team ?? null, userId: r.user_id ?? null, end: r.end_state ?? null,
+});
+const toProfile = (r) => (r ? { address: r.address, handle: r.handle, name: r.name, publicKey: r.public_key, joinedAt: r.joined_at } : null);
+const toAccount = (r) => (r ? { id: r.id, subHash: r.sub_hash, tag: r.tag, userId: r.user_id, human: r.human, humanAt: r.human_at, mfa: r.mfa, createdAt: r.created_at, lastAt: r.last_at } : null);
+const toAnchor = (r) => (r ? { day: r.day, root: r.root, games: r.games, chainId: r.chain_id, txHash: r.tx_hash, height: r.height, at: r.at } : null);
+
+export function createSqliteStore({ dbPath }) {
+  if (dbPath !== ':memory:') mkdirSync(path.dirname(dbPath), { recursive: true });
+  const db = new DatabaseSync(dbPath);
+  db.exec(`CREATE TABLE IF NOT EXISTS mosaics (
+    id TEXT PRIMARY KEY,
+    small TEXT NOT NULL, big TEXT NOT NULL,          -- the two drawings
+    guess TEXT NOT NULL, alive INTEGER NOT NULL, right INTEGER NOT NULL,
+    generations INTEGER NOT NULL, levels TEXT NOT NULL, -- the mosaic
+    age_group TEXT, gender TEXT, country TEXT,        -- optional answers, 16+ only, never shown publicly (gender and country are no longer asked)
+    wallet TEXT,                                      -- optional, never shown publicly
+    delete_hash TEXT NOT NULL,                        -- lets the player who made it erase it
+    created_at TEXT NOT NULL
+  )`);
+  // Columns added after the first version. Older databases get them on start.
+  const columns = () => db.prepare('PRAGMA table_info(mosaics)').all().map((c) => c.name);
+  for (const [name, type] of [['player_tag', 'TEXT'], ['value', 'TEXT'], ['is_crypto', 'INTEGER NOT NULL DEFAULT 0'], ['is_public', 'INTEGER NOT NULL DEFAULT 0'], ['public_name', 'TEXT'], ['proof', 'TEXT'],
+    ['parent_id', 'TEXT'], ['level', 'INTEGER NOT NULL DEFAULT 0'], ['size', 'INTEGER NOT NULL DEFAULT 32'], ['team', 'TEXT'], ['user_id', 'TEXT'], ['end_state', 'TEXT']]) {
+    if (!columns().includes(name)) db.exec(`ALTER TABLE mosaics ADD COLUMN ${name} ${type}`);
+  }
+  db.exec(`CREATE INDEX IF NOT EXISTS mosaics_created ON mosaics (created_at DESC);
+    CREATE INDEX IF NOT EXISTS mosaics_tag ON mosaics (player_tag, created_at DESC);
+    -- One fingerprint per game, kept even when the game is erased, so a published day never changes.
+    CREATE TABLE IF NOT EXISTS ledger (id TEXT PRIMARY KEY, day TEXT NOT NULL, proof TEXT NOT NULL);
+    CREATE INDEX IF NOT EXISTS ledger_day ON ledger (day);
+    -- Where each closed day's ledger root was written on a chain.
+    CREATE TABLE IF NOT EXISTS ledger_anchors (day TEXT PRIMARY KEY, root TEXT NOT NULL, games INTEGER NOT NULL, chain_id TEXT NOT NULL, tx_hash TEXT NOT NULL, height INTEGER, at TEXT NOT NULL);
+    -- Players who chose to join the DAO with a wallet signature. Only public facts.
+    CREATE TABLE IF NOT EXISTS dao_profiles (address TEXT PRIMARY KEY, handle TEXT NOT NULL, name TEXT, public_key TEXT NOT NULL, joined_at TEXT NOT NULL);
+    -- Members who left while the DAO is kept on a chain: held only until the chain's list no longer has them.
+    CREATE TABLE IF NOT EXISTS dao_leavers (address TEXT PRIMARY KEY, left_at TEXT NOT NULL);
+    -- Player numbers (0_123456): handed out before a player is created, tied to their random tag with their first shared game.
+    CREATE TABLE IF NOT EXISTS player_ids (id TEXT PRIMARY KEY, series INTEGER NOT NULL, created_at TEXT NOT NULL, tag TEXT);
+    CREATE UNIQUE INDEX IF NOT EXISTS player_ids_tag ON player_ids (tag) WHERE tag IS NOT NULL;
+    -- Registered players: the only people whose games are kept. Signed in with Google (two-step verification is Google's).
+    -- sub_hash is a keyed hash of Google's account number; no email, name or photo is ever kept.
+    CREATE TABLE IF NOT EXISTS accounts (id TEXT PRIMARY KEY, sub_hash TEXT NOT NULL UNIQUE, tag TEXT NOT NULL UNIQUE, user_id TEXT,
+      human TEXT NOT NULL, human_at TEXT, mfa TEXT NOT NULL, created_at TEXT NOT NULL, last_at TEXT NOT NULL);
+    -- Sign-in sessions: only a hash of each session token, with its expiry.
+    CREATE TABLE IF NOT EXISTS sessions (hash TEXT PRIMARY KEY, account_id TEXT NOT NULL, expires_at TEXT NOT NULL);
+    CREATE INDEX IF NOT EXISTS sessions_account ON sessions (account_id);`);
+  // Games saved before fingerprints existed get theirs now, once.
+  for (const r of db.prepare('SELECT * FROM mosaics WHERE proof IS NULL').all()) {
+    const proof = gameProof(toGame(r));
+    db.prepare('UPDATE mosaics SET proof = ? WHERE id = ?').run(proof, r.id);
+    db.prepare('INSERT OR IGNORE INTO ledger (id, day, proof) VALUES (?, ?, ?)').run(r.id, r.created_at.slice(0, 10), proof);
+  }
+
+  const insert = db.prepare(`INSERT INTO mosaics (id, small, big, guess, alive, right, generations, levels, age_group, gender, country, wallet, delete_hash, created_at,
+    player_tag, value, is_crypto, is_public, public_name, proof, parent_id, level, size, team, user_id, end_state)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, NULL, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`);
+  const kindFilter = (kinds = []) => {
+    const parts = [kinds.includes('crypto') ? 'is_crypto = 1' : null, kinds.includes('public') ? 'is_public = 1' : null].filter(Boolean);
+    return parts.length ? ` AND (${parts.join(' OR ')})` : '';
+  };
+  const tx = (work) => { db.exec('BEGIN'); try { const out = work(); db.exec('COMMIT'); return out; } catch (error) { db.exec('ROLLBACK'); throw error; } };
+
+  return {
+    kind: 'sqlite',
+    async saveGame(g) {
+      tx(() => {
+        insert.run(g.id, g.small, g.big, g.guess, g.alive ? 1 : 0, g.right ? 1 : 0, g.generations, g.levels, g.ageGroup, g.wallet, g.deleteHash, g.createdAt,
+          g.tag, g.value, g.crypto ? 1 : 0, g.isPublic ? 1 : 0, g.publicName, g.proof, g.parentId ?? null, g.level ?? 0, g.size ?? 32, g.team ?? null, g.userId ?? null, g.end ?? null);
+        db.prepare('INSERT INTO ledger (id, day, proof) VALUES (?, ?, ?)').run(g.id, g.createdAt.slice(0, 10), g.proof);
+      });
+    },
+    async getGame(id) { return toGame(db.prepare('SELECT * FROM mosaics WHERE id = ?').get(id)); },
+    async listGames({ before = '9999', limit = 24, kinds = [] } = {}) {
+      return db.prepare(`SELECT * FROM mosaics WHERE created_at < ?${kindFilter(kinds)} ORDER BY created_at DESC, id DESC LIMIT ?`).all(before, limit).map(toGame);
+    },
+    async deleteGame(id) { return Number(db.prepare('DELETE FROM mosaics WHERE id = ?').run(id).changes) > 0; },
+    // A player's games, their place on the board, and their player number all go.
+    async erasePlayer(tag) {
+      return tx(() => {
+        const erased = Number(db.prepare('DELETE FROM mosaics WHERE player_tag = ?').run(tag).changes);
+        db.prepare('DELETE FROM player_ids WHERE tag = ?').run(tag);
+        return erased;
+      });
+    },
+
+    // Player numbers: random within the current series, never the same twice (the table's key guarantees it).
+    async reserveUserId(at) {
+      let series = Math.floor(db.prepare('SELECT COUNT(*) AS n FROM player_ids').get().n / SERIES_SIZE);
+      for (let tries = 0; ; tries++) {
+        const id = `${series}_${String(randomInt(0, 1_000_000)).padStart(6, '0')}`;
+        if (Number(db.prepare('INSERT OR IGNORE INTO player_ids (id, series, created_at) VALUES (?, ?, ?)').run(id, series, at).changes)) return id;
+        if (tries % 32 === 31) series++; // a crowded series: move on
+      }
+    },
+    // A number belongs to the first player tag that uses it; a tag keeps one number.
+    async bindUserId(id, tag) {
+      return tx(() => {
+        const row = db.prepare('SELECT tag FROM player_ids WHERE id = ?').get(id);
+        if (!row) return false;
+        if (row.tag) return row.tag === tag;
+        if (db.prepare('SELECT 1 FROM player_ids WHERE tag = ?').get(tag)) return false;
+        db.prepare('UPDATE player_ids SET tag = ? WHERE id = ?').run(tag, id);
+        return true;
+      });
+    },
+
+    // Most wins first, then fewest games. A player's public name is the one on their latest game, if that game was public.
+    async leaderboard(limit = 20) {
+      return db.prepare(`SELECT player_tag AS tag, SUM(right) AS wins, COUNT(*) AS games,
+          (SELECT public_name FROM mosaics x WHERE x.player_tag = m.player_tag ORDER BY created_at DESC, rowid DESC LIMIT 1) AS publicName,
+          (SELECT id FROM player_ids p WHERE p.tag = m.player_tag) AS userId
+        FROM mosaics m WHERE player_tag IS NOT NULL GROUP BY player_tag ORDER BY wins DESC, games ASC, player_tag ASC LIMIT ?`).all(limit)
+        .map((r) => ({ tag: r.tag, wins: r.wins, games: r.games, publicName: r.publicName || null, userId: r.userId || null }));
+    },
+    // Only games that carry a player tag count, the same games as the leaderboard. Each player's answer counts once, by their latest game.
+    async world() {
+      const total = db.prepare('SELECT COUNT(*) AS games, COALESCE(SUM(right), 0) AS wins FROM mosaics WHERE player_tag IS NOT NULL').get();
+      const sides = { lives: { games: 0, lost: 0 }, dies: { games: 0, lost: 0 } };
+      for (const s of db.prepare('SELECT guess, COUNT(*) AS games, COALESCE(SUM(right), 0) AS lost FROM mosaics WHERE player_tag IS NOT NULL GROUP BY guess').all()) sides[s.guess] = { games: s.games, lost: s.lost };
+      const values = db.prepare(`SELECT value, COUNT(*) AS players FROM mosaics m
+        WHERE player_tag IS NOT NULL AND value IS NOT NULL
+          AND m.rowid = (SELECT rowid FROM mosaics WHERE player_tag = m.player_tag ORDER BY created_at DESC, rowid DESC LIMIT 1)
+        GROUP BY value`).all().map((r) => ({ value: r.value, players: r.players }));
+      const teams = { red: { games: 0, wins: 0 }, green: { games: 0, wins: 0 }, blue: { games: 0, wins: 0 } };
+      for (const t of db.prepare('SELECT team, COUNT(*) AS games, COALESCE(SUM(right), 0) AS wins FROM mosaics WHERE player_tag IS NOT NULL AND team IS NOT NULL GROUP BY team').all()) teams[t.team] = { games: t.games, wins: t.wins };
+      return { games: total.games, wins: total.wins, sides, values, teams };
+    },
+    async stats() {
+      const group = (column) => db.prepare(`SELECT ${column} AS value, COUNT(*) AS games FROM mosaics GROUP BY ${column}`).all().map((r) => ({ value: r.value, games: r.games }));
+      return { games: db.prepare('SELECT COUNT(*) AS n FROM mosaics').get().n, ageGroup: group('age_group'), value: group('value') };
+    },
+
+    async ledgerDay(day) { return db.prepare('SELECT id, proof FROM ledger WHERE day = ?').all(day).map((r) => ({ id: r.id, proof: r.proof })); },
+    async ledgerEntry(id) { const r = db.prepare('SELECT * FROM ledger WHERE id = ?').get(id); return r ? { id: r.id, day: r.day, proof: r.proof } : null; },
+    async saveAnchor(a) {
+      db.prepare(`INSERT INTO ledger_anchors (day, root, games, chain_id, tx_hash, height, at) VALUES (?, ?, ?, ?, ?, ?, ?)
+        ON CONFLICT (day) DO UPDATE SET root = excluded.root, games = excluded.games, chain_id = excluded.chain_id, tx_hash = excluded.tx_hash, height = excluded.height, at = excluded.at`)
+        .run(a.day, a.root, a.games, a.chainId, a.txHash, a.height ?? null, a.at);
+    },
+    async getAnchor(day) { return toAnchor(db.prepare('SELECT * FROM ledger_anchors WHERE day = ?').get(day)); },
+    async listAnchors(limit = 30) { return db.prepare('SELECT * FROM ledger_anchors ORDER BY day DESC LIMIT ?').all(limit).map(toAnchor); },
+
+    async saveProfile(p) {
+      tx(() => {
+        db.prepare(`INSERT INTO dao_profiles (address, handle, name, public_key, joined_at) VALUES (?, ?, ?, ?, ?)
+          ON CONFLICT (address) DO UPDATE SET handle = excluded.handle, name = excluded.name, public_key = excluded.public_key`).run(p.address, p.handle, p.name, p.publicKey, p.joinedAt);
+        db.prepare('DELETE FROM dao_leavers WHERE address = ?').run(p.address);
+      });
+    },
+    async getProfile(address) { return toProfile(db.prepare('SELECT * FROM dao_profiles WHERE address = ?').get(address)); },
+    // remember: keep the address as a leaver until the chain's member list no longer has it (only when the DAO is kept on a chain).
+    async deleteProfile(address, { at = new Date().toISOString(), remember = false } = {}) {
+      return tx(() => {
+        const gone = Number(db.prepare('DELETE FROM dao_profiles WHERE address = ?').run(address).changes) > 0;
+        if (gone && remember) db.prepare('INSERT OR REPLACE INTO dao_leavers (address, left_at) VALUES (?, ?)').run(address, at);
+        return gone;
+      });
+    },
+    async listProfiles() { return db.prepare('SELECT * FROM dao_profiles ORDER BY joined_at ASC, address ASC').all().map(toProfile); },
+    async listLeavers() { return db.prepare('SELECT address, left_at FROM dao_leavers ORDER BY left_at ASC').all().map((r) => ({ address: r.address, leftAt: r.left_at })); },
+    async clearLeaver(address) { db.prepare('DELETE FROM dao_leavers WHERE address = ?').run(address); },
+    // ---------- registered players and their sessions ----------
+    async saveAccount(a) {
+      db.prepare(`INSERT INTO accounts (id, sub_hash, tag, user_id, human, human_at, mfa, created_at, last_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ON CONFLICT(id) DO UPDATE SET user_id = excluded.user_id, human = excluded.human, human_at = excluded.human_at, last_at = excluded.last_at`)
+        .run(a.id, a.subHash, a.tag, a.userId ?? null, a.human, a.humanAt ?? null, a.mfa, a.createdAt, a.lastAt);
+    },
+    async accountBySub(subHash) { return toAccount(db.prepare('SELECT * FROM accounts WHERE sub_hash = ?').get(subHash)); },
+    async getAccount(id) { return toAccount(db.prepare('SELECT * FROM accounts WHERE id = ?').get(id)); },
+    async deleteAccount(id) {
+      return tx(() => { db.prepare('DELETE FROM sessions WHERE account_id = ?').run(id); return Number(db.prepare('DELETE FROM accounts WHERE id = ?').run(id).changes) > 0; });
+    },
+    async saveSession(s) { db.prepare('INSERT INTO sessions (hash, account_id, expires_at) VALUES (?, ?, ?)').run(s.hash, s.accountId, s.expiresAt); },
+    async getSession(hash) { const r = db.prepare('SELECT * FROM sessions WHERE hash = ?').get(hash); return r ? { hash: r.hash, accountId: r.account_id, expiresAt: r.expires_at } : null; },
+    async deleteSession(hash) { db.prepare('DELETE FROM sessions WHERE hash = ?').run(hash); },
+    async close() { db.close(); },
+  };
+}

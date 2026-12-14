@@ -1,0 +1,196 @@
+// One scenario, three stores: SQLite, Firestore over an in-memory double, and Firestore over HTTP through the real REST client.
+// All three must give the same answers, so the game behaves the same whichever storage the server runs on.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { generateKeyPairSync } from 'node:crypto';
+import { writeFileSync, mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { createSqliteStore } from '../server/storage/sqlite.js';
+import { createFirestoreStore } from '../server/storage/firestore.js';
+import { createFirestoreClient } from '../server/firestore-rest.js';
+import { openStore } from '../server/storage/index.js';
+import { createServer } from '../server/server.js';
+import { gameProof } from '../server/dao.js';
+import { memoryFirestore, startFakeFirestore } from './support/fake-firestore.js';
+
+const A = 'a'.repeat(16), B = 'b'.repeat(16), C = 'c'.repeat(16);
+const WALLET = 'cosmos1h806c7khnvmjlywdrkdgk2vrayy2mmvf9rxk2r';
+let serial = 0;
+function game({ tag = null, guess, right, value = null, ageGroup = null, at, wallet = null, publicName = null, team = null, userId = null, parentId = null, level = 0 }) {
+  const size = 32 << level;
+  const g = {
+    id: `L-T${String(++serial).padStart(5, '0')}`, small: '1'.repeat(4) + '0'.repeat(60), big: '0'.repeat(256), guess, alive: (guess === 'lives') === right, right,
+    generations: 7, levels: '0'.repeat(size * size), ageGroup, wallet, deleteHash: 'h'.repeat(64), createdAt: at, tag, value,
+    crypto: !!wallet, isPublic: !!publicName, publicName, parentId, level, size, team, userId, end: '0'.repeat(size * size),
+  };
+  g.proof = gameProof(g);
+  return g;
+}
+const byValue = (list) => list.filter((x) => (x.players ?? x.games) > 0).sort((a, b) => String(a.value).localeCompare(String(b.value)));
+
+async function scenario(store) {
+  // Player numbers: unique, shaped 0_123456, tied to one tag each, and a tag keeps one number.
+  const [n1, n2, n3] = [await store.reserveUserId('2026-12-12T09:00:00.000Z'), await store.reserveUserId('2026-12-12T09:00:00.000Z'), await store.reserveUserId('2026-12-12T09:00:00.000Z')];
+  assert.equal(new Set([n1, n2, n3]).size, 3);
+  for (const n of [n1, n2, n3]) assert.match(n, /^0_\d{6}$/);
+  assert.equal(await store.bindUserId(n1, A), true);
+  assert.equal(await store.bindUserId(n1, A), true, 'binding again is fine');
+  assert.equal(await store.bindUserId(n1, B), false, 'a number belongs to one player');
+  assert.equal(await store.bindUserId(n2, A), false, 'a player keeps one number');
+  assert.equal(await store.bindUserId('9_999999', B), false, 'only numbers that were handed out');
+
+  const g1 = game({ tag: A, guess: 'lives', right: true, value: 'peace', ageGroup: '25-44', at: '2026-12-12T10:00:00.000Z', team: 'red', userId: n1 });
+  const g2 = game({ tag: A, guess: 'dies', right: false, value: 'love', at: '2026-12-12T10:01:00.000Z', wallet: WALLET, team: 'red', userId: n1 });
+  const g3 = game({ tag: B, guess: 'lives', right: true, value: 'peace', at: '2026-12-12T10:02:00.000Z', wallet: WALLET, publicName: 'Bea', team: 'green' });
+  const g4 = game({ guess: 'dies', right: true, at: '2026-12-12T10:03:00.000Z' });
+  const g5 = game({ tag: C, guess: 'dies', right: false, value: 'peace', at: '2026-12-13T09:00:00.000Z', team: 'blue' });
+  const g6 = game({ tag: B, guess: 'lives', right: false, at: '2026-12-13T09:01:00.000Z', team: 'green' }); // B stopped sharing and went private
+  const g7 = game({ guess: 'lives', right: true, at: '2026-12-13T09:02:00.000Z', parentId: g3.id, level: 1, team: 'blue' }); // a continued world, 64 x 64
+  for (const g of [g1, g2, g3, g4, g5, g6, g7]) await store.saveGame(g);
+  await assert.rejects(store.saveGame(g1), 'a game ID is never overwritten');
+
+  assert.deepEqual(await store.getGame(g3.id), g3);
+  assert.deepEqual(await store.getGame(g7.id), g7, 'a continued world keeps its parent, level, size and end');
+  assert.equal(await store.getGame('L-NOPE22'), null);
+
+  assert.deepEqual(await store.leaderboard(20), [
+    { tag: A, wins: 1, games: 2, publicName: null, userId: n1 }, { tag: B, wins: 1, games: 2, publicName: null, userId: null }, { tag: C, wins: 0, games: 1, publicName: null, userId: null }]);
+  let world = await store.world();
+  assert.deepEqual([world.games, world.wins, world.sides], [5, 2, { lives: { games: 3, lost: 2 }, dies: { games: 2, lost: 0 } }]);
+  assert.deepEqual(byValue(world.values), [{ value: 'love', players: 1 }, { value: 'peace', players: 1 }]);
+  assert.deepEqual(world.teams, { red: { games: 2, wins: 1 }, green: { games: 2, wins: 1 }, blue: { games: 1, wins: 0 } });
+  const stats = await store.stats();
+  assert.equal(stats.games, 7);
+  assert.deepEqual(byValue(stats.ageGroup), [{ value: '25-44', games: 1 }, { value: null, games: 6 }]);
+  assert.deepEqual(byValue(stats.value), [{ value: 'love', games: 1 }, { value: null, games: 3 }, { value: 'peace', games: 3 }]);
+
+  const ids = (list) => list.map((g) => g.id);
+  assert.deepEqual(ids(await store.listGames({})), [g7, g6, g5, g4, g3, g2, g1].map((g) => g.id));
+  assert.deepEqual(ids(await store.listGames({ limit: 2 })), [g7.id, g6.id]);
+  assert.deepEqual(ids(await store.listGames({ before: g5.createdAt, limit: 2 })), [g4.id, g3.id]);
+  assert.deepEqual(ids(await store.listGames({ kinds: ['crypto'] })), [g3.id, g2.id]);
+  assert.deepEqual(ids(await store.listGames({ kinds: ['public'] })), [g3.id]);
+  assert.deepEqual(ids(await store.listGames({ kinds: ['crypto', 'public'] })), [g3.id, g2.id]);
+
+  // Erasing B's latest game brings back B's previous answer and public name. B now has 1 win in 1 game, ahead of A's 1 in 2.
+  assert.equal(await store.deleteGame(g6.id), true);
+  assert.equal(await store.deleteGame(g6.id), false);
+  assert.deepEqual(await store.leaderboard(20), [
+    { tag: B, wins: 1, games: 1, publicName: 'Bea', userId: null }, { tag: A, wins: 1, games: 2, publicName: null, userId: n1 }, { tag: C, wins: 0, games: 1, publicName: null, userId: null }]);
+  world = await store.world();
+  assert.deepEqual([world.games, world.wins, world.sides.lives], [4, 2, { games: 2, lost: 2 }]);
+  assert.deepEqual(byValue(world.values), [{ value: 'love', players: 1 }, { value: 'peace', players: 2 }]);
+  assert.deepEqual(world.teams.green, { games: 1, wins: 1 });
+
+  // Erasing a player removes their games, their place on the board, their answer and their player number.
+  assert.equal(await store.erasePlayer(A), 2);
+  assert.equal(await store.erasePlayer(A), 0);
+  assert.equal(await store.bindUserId(n1, A), false, 'the number went with the player');
+  assert.deepEqual(await store.leaderboard(20), [{ tag: B, wins: 1, games: 1, publicName: 'Bea', userId: null }, { tag: C, wins: 0, games: 1, publicName: null, userId: null }]);
+  world = await store.world();
+  assert.deepEqual([world.games, world.wins, byValue(world.values), world.teams.red], [2, 1, [{ value: 'peace', players: 2 }], { games: 0, wins: 0 }]);
+  assert.equal((await store.stats()).games, 4);
+
+  // The ledger keeps every fingerprint, erased games included, so a published day never changes.
+  const day = (await store.ledgerDay('2026-12-12')).sort((a, b) => (a.id < b.id ? -1 : 1));
+  assert.deepEqual(day, [g1, g2, g3, g4].map((g) => ({ id: g.id, proof: g.proof })));
+  assert.equal((await store.ledgerDay('2026-12-13')).length, 3);
+  assert.deepEqual(await store.ledgerEntry(g2.id), { id: g2.id, day: '2026-12-12', proof: g2.proof });
+  assert.equal(await store.ledgerEntry('L-NOPE22'), null);
+
+  // Where days were written on a chain.
+  const anchor = (d) => ({ day: d, root: 'ab'.repeat(32), games: 4, chainId: 'provider', txHash: 'F'.repeat(64), height: 1234, at: `${d}T00:05:00.000Z` });
+  await store.saveAnchor(anchor('2026-12-11')); await store.saveAnchor(anchor('2026-12-12'));
+  assert.deepEqual(await store.getAnchor('2026-12-12'), anchor('2026-12-12'));
+  assert.equal(await store.getAnchor('2026-12-13'), null);
+  assert.deepEqual((await store.listAnchors(5)).map((a) => a.day), ['2026-12-12', '2026-12-11']);
+
+  // DAO profiles, and leavers kept only while the chain still lists them.
+  const p1 = { address: WALLET, handle: 'Brave Owl 01', name: null, publicKey: 'AtQaCqFnshaZQp6rIkvAPyzThvCvXSDO+9AzbxVErqJP', joinedAt: '2026-12-12T10:00:00.000Z' };
+  const p2 = { address: 'cosmos19rl4cm2hmr8afy4kldpxz3fka4jguq0auqdal4', handle: 'Tiny Titan 02', name: 'Zed', publicKey: 'x', joinedAt: '2026-12-12T09:00:00.000Z' };
+  await store.saveProfile(p1); await store.saveProfile(p2);
+  assert.deepEqual((await store.listProfiles()).map((p) => p.address), [p2.address, p1.address]);
+  await store.saveProfile({ ...p1, name: 'Ada' });
+  assert.deepEqual(await store.getProfile(p1.address), { ...p1, name: 'Ada' });
+  assert.equal(await store.deleteProfile(p1.address, { at: '2026-12-13T10:00:00.000Z', remember: true }), true);
+  assert.deepEqual(await store.listLeavers(), [{ address: p1.address, leftAt: '2026-12-13T10:00:00.000Z' }]);
+  await store.saveProfile(p1);
+  assert.deepEqual(await store.listLeavers(), [], 'joining again cancels leaving');
+  assert.equal(await store.deleteProfile(p1.address, { remember: false }), true);
+  assert.deepEqual(await store.listLeavers(), [], 'without a chain, nobody is remembered');
+  assert.equal(await store.deleteProfile(p1.address), false);
+  await store.deleteProfile(p2.address, { at: '2026-12-13T11:00:00.000Z', remember: true });
+  await store.clearLeaver(p2.address);
+  assert.deepEqual(await store.listLeavers(), []);
+  assert.equal(await store.getProfile(p1.address), null);
+  assert.deepEqual(await store.listProfiles(), []);
+}
+
+test('SQLite store', async () => {
+  const store = createSqliteStore({ dbPath: ':memory:' });
+  await scenario(store);
+  await store.close();
+});
+
+test('Firestore store, in memory', async () => {
+  await scenario(createFirestoreStore({ client: memoryFirestore() }));
+});
+
+function serviceAccount(fake) {
+  const { publicKey, privateKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });
+  return { publicKey: publicKey.export({ type: 'spki', format: 'pem' }),
+    credentials: { client_email: 'game@demo.iam.gserviceaccount.com', private_key: privateKey.export({ type: 'pkcs8', format: 'pem' }), token_uri: `${fake ? fake.url : ''}/token`, project_id: 'demo' } };
+}
+
+test('Firestore store over the REST API: signs in with a service account and retries an aborted transaction', async () => {
+  const keys = serviceAccount();
+  const memory = memoryFirestore();
+  const fake = await startFakeFirestore(memory, { projectId: 'demo', publicKey: keys.publicKey, abortCommits: 1 });
+  const client = createFirestoreClient({ projectId: 'demo', credentials: { ...keys.credentials, token_uri: `${fake.url}/token` }, baseUrl: `${fake.url}/v1` });
+  try {
+    await scenario(createFirestoreStore({ client }));
+    assert.equal(fake.seen.tokens, 1, 'the access token is reused');
+    assert.equal(fake.seen.aborted, 1, 'one transaction was aborted and tried again');
+    assert.equal(memory.docs.has('players/' + A), false, 'an erased player leaves no document behind');
+    // The browser-facing secrets never reach Firestore: no request carries the delete token, only its hash.
+    assert.equal(fake.seen.requests.some((r) => r.body.includes('deleteToken')), false);
+  } finally { await fake.close(); }
+});
+
+test('the game will not start on a Firestore database outside the EU', async () => {
+  const keys = serviceAccount();
+  const dir = mkdtempSync(path.join(tmpdir(), 'vn-'));
+  const file = path.join(dir, 'service-account.json');
+  for (const [locationId, allowed, starts] of [['eur3', '', true], ['europe-west3', '', true], ['nam5', '', false], ['europe-west2', '', false], ['nam5', 'nam5', true]]) {
+    const fake = await startFakeFirestore(memoryFirestore(), { projectId: 'demo', publicKey: keys.publicKey, locationId });
+    writeFileSync(file, JSON.stringify({ ...keys.credentials, token_uri: `${fake.url}/token` }));
+    const env = { STORAGE: 'firestore', FIREBASE_CREDENTIALS_FILE: file, FIRESTORE_BASE_URL: `${fake.url}/v1`, ...(allowed ? { FIRESTORE_ALLOW_LOCATION: allowed } : {}) };
+    try {
+      if (starts) assert.equal((await openStore(env, { dbPath: ':memory:' })).kind, 'firestore', locationId);
+      else await assert.rejects(openStore(env, { dbPath: ':memory:' }), /not an EU location/, locationId);
+    } finally { await fake.close(); }
+  }
+  rmSync(dir, { recursive: true, force: true });
+});
+
+test('the whole server runs on the Firestore store', async () => {
+  const server = createServer({ store: createFirestoreStore({ client: memoryFirestore() }), pipWriter: null, minGroup: 1 });
+  await new Promise((resolve) => server.listen(0, resolve));
+  const base = `http://localhost:${server.address().port}/api`;
+  try {
+    const block = '11000000' + '11000000' + '0'.repeat(48);
+    const approval = await (await fetch(base + '/nickname/check', { method: 'POST', body: JSON.stringify({ name: ' Ada  Lovelace ' }) })).json();
+    assert.deepEqual([approval.ok, approval.name], [true, 'Ada Lovelace']);
+    const { id: number } = await (await fetch(base + '/player-ids', { method: 'POST' })).json();
+    const saved = await (await fetch(base + '/mosaics', { method: 'POST', body: JSON.stringify({ small: block, big: '0'.repeat(256), guess: 'lives', tag: A, team: 'green',
+      answers: { value: 'peace' }, public: true, name: 'Ada Lovelace', nameToken: approval.token, userId: number }) })).json();
+    assert.deepEqual([saved.right, saved.name, saved.team, saved.userId], [true, 'Ada Lovelace', 'green', number]);
+    const board = await (await fetch(base + '/leaderboard')).json();
+    assert.deepEqual(board.players, [{ handle: `AdaLovelace_${number}`, named: true, wins: 1, games: 1 }]);
+    const world = await (await fetch(base + '/world')).json();
+    assert.deepEqual([world.games, world.worldWins, world.values, world.teams.green], [1, 1, [{ value: 'peace', players: 1 }], { games: 1, wins: 1 }]);
+    assert.equal((await fetch(`${base}/mosaics/${saved.id}`, { method: 'DELETE', headers: { 'x-delete-token': saved.deleteToken } })).status, 204);
+    assert.deepEqual((await (await fetch(base + '/leaderboard')).json()).players, []);
+  } finally { server.close(); }
+});

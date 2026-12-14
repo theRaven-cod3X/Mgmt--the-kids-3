@@ -1,0 +1,38 @@
+# Runs the game's tests on GitHub: for every push to main and for every pull request.
+# A green tick here means the commit is safe to go live. The server does not wait for this run: it runs the
+# same tests itself before it makes a commit live (deploy/game-deploy.sh), so a commit that is red here is
+# refused there too.
+name: Tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    # Node 22 is what the server runs. This job has to pass.
+    name: Tests (Node 22)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Test the game
+        run: npm test
+  preview:
+    # Node 22 gets security fixes until April 2027; Node 24 comes after it. This job shows early whether the
+    # game is ready for it. It is allowed to fail: a red mark here does not block anything.
+    name: Tests (Node 24, preview only)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Test the game on the next Node
+        run: npm test

@@ -1,0 +1,787 @@
+#!/bin/bash
+# vps-setup: turns a fresh Hostinger VPS into the home of the game. Run it once, as root:
+#
+#   DOMAINS="gameoflife.digital www.gameoflife.digital" bash /root/game-setup/deploy/vps-setup.sh
+#
+# The guide that goes with it, step by step, is deploy/HOSTINGER.md. Read this script before you run it.
+# It, and the two tools it installs (game-deploy and game-backup), are the only things from the repository
+# that ever run as root, and only in the version you started by hand: a push to GitHub never updates them.
+#
+# It is safe to run again: every step first looks at what is already there. Run it again after the files in
+# deploy/ changed, to bring the new versions onto the server.
+#
+# Settings go in front of the command, like DOMAINS above:
+#   DOMAINS       The site's names, with spaces between them. Needed the first time; remembered after that.
+#   REPO_URL      Where the game's code is. Default: the public repository on GitHub.
+#   BRANCH        The branch that goes live. Default: main.
+#   AUTO_DEPLOY   1 (default): look at GitHub every 5 minutes and make new commits live.
+#                 0: only when you run "game-deploy" yourself. Not given on a later run: it stays as it is.
+#   HARDEN_SSH    0 (default): leave SSH login as it is.
+#                 1: allow login with an SSH key only, no passwords. Do this after key login works for you.
+#
+# Written for Ubuntu 22.04, 24.04, 26.04 and Debian 12, 13.
+
+if [ -z "${BASH_VERSION:-}" ]; then
+  echo "Please run this with bash:  bash deploy/vps-setup.sh" >&2
+  exit 1
+fi
+set -Eeuo pipefail
+# New files can be read by everyone unless a line below says otherwise. Some servers make root's files
+# private by default, and then apt could not read the keys this script saves for it.
+umask 022
+
+DEFAULT_REPO_URL="https://github.com/theRaven-cod3X/mgmt--the-kids-3"
+# The game needs Node 22.13 or newer for the built-in SQLite. Node 22 is the "maintenance LTS" line:
+# it gets security fixes until the end of April 2027. Before then the game has to move to Node 24.
+NODE_MIN="22.13.0"
+NODE_MAJOR=22
+STEPS=12
+STEP=0
+WARNINGS=()
+SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)" # the deploy/ directory this script is in
+CONF=/etc/game/deploy.conf
+ENV_FILE=/etc/game/game.env
+
+say() { printf '%s\n' "$*"; }
+note() { printf '    %s\n' "$*"; }
+# A warning is shown at once and again in the summary at the end, where it is not lost in the scroll.
+warn() {
+  printf '    WARNING: %s\n' "$*"
+  WARNINGS+=("$*")
+}
+die() {
+  printf '\nSTOPPED: %s\n' "$*" >&2
+  exit 1
+}
+step() {
+  STEP=$((STEP + 1))
+  printf '\n==> Step %s of %s: %s\n' "$STEP" "$STEPS" "$1"
+}
+# Says where the script stopped. The command is shown as it is written in this file, so a value such as a
+# secret is never printed, only its name.
+on_error() {
+  printf '\nSTOPPED in step %s of %s. This command failed (line %s of vps-setup.sh):\n    %s\n' "$STEP" "$STEPS" "$2" "$1" >&2
+  printf 'Nothing is lost. Fix what it complains about, then run this script again: it is safe to run twice.\n' >&2
+}
+
+# version_ge A B: true when version A is the same as B, or newer. Only the first three numbers count, so
+# "v22.13.1" and Debian's "22.22.0+dfsg-1" both work. Anything that is not a version counts as too old.
+version_ge() {
+  local a b i
+  local -a x=() y=()
+  a="$(printf '%s' "$1" | sed -E 's/^v//; s/[^0-9.].*$//')"
+  b="$(printf '%s' "$2" | sed -E 's/^v//; s/[^0-9.].*$//')"
+  [[ "$a" =~ ^[0-9]+(\.[0-9]+){0,2}$ ]] || return 1
+  IFS=. read -r -a x <<< "$a"
+  IFS=. read -r -a y <<< "$b"
+  for i in 0 1 2; do
+    if [ "$((10#${x[i]:-0}))" -gt "$((10#${y[i]:-0}))" ]; then return 0; fi
+    if [ "$((10#${x[i]:-0}))" -lt "$((10#${y[i]:-0}))" ]; then return 1; fi
+  done
+  return 0
+}
+
+# A plain host name such as gameoflife.digital. Nothing else may reach the Caddy configuration.
+valid_domain() {
+  [[ "$1" =~ ^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+([a-z]{2,63}|xn--[a-z0-9-]{2,59})$ ]]
+}
+
+# Reads one setting from a file of KEY=VALUE lines, without running the file as a script.
+# (The same small reader as in game-deploy.sh: each script is one file that stands alone.)
+read_setting() {
+  local file="$1" key="$2" line value=""
+  [ -r "$file" ] || return 0
+  while IFS= read -r line || [ -n "$line" ]; do
+    line="${line#"${line%%[![:space:]]*}"}"
+    case "$line" in "$key="*) value="${line#*=}" ;; esac
+  done < "$file"
+  value="${value%$'\r'}"
+  value="${value#"${value%%[![:space:]]*}"}"
+  value="${value%"${value##*[![:space:]]}"}"
+  case "$value" in
+    \"*\") value="${value#\"}"; value="${value%\"}" ;;
+    \'*\') value="${value#\'}"; value="${value%\'}" ;;
+  esac
+  printf '%s' "$value"
+}
+
+# Prints the Caddy configuration for the given names ("a.example www.a.example") and the game's port.
+# Keep it the same as the example in deploy/Caddyfile: test/deploy.test.js compares the two.
+render_caddyfile() {
+  local names
+  names="$(printf '%s' "$1" | tr -s ' ' | sed 's/^ //; s/ $//; s/ /, /g')"
+  cat << EOF
+# Caddy in front of the game: it gets the HTTPS certificate by itself and passes every request to the Node server.
+#
+# Written by deploy/vps-setup.sh from DOMAINS. Running that script again writes this file again
+# (it keeps a copy of a file it did not write). After a change by hand:
+#   caddy validate --config /etc/caddy/Caddyfile && systemctl reload caddy
+{
+	# Caddy keeps no access log (see below). But when a request fails, Caddy would still write that one request
+	# down as an error, with the visitor's address in it. This turns those lines off as well.
+	log {
+		exclude http.log.error
+	}
+}
+
+# There is no "log" line on purpose: Caddy then keeps no access log, so no visitor's address is written down.
+$names {
+	encode zstd gzip
+	# Browsers remember for a year to come here over HTTPS only.
+	header Strict-Transport-Security "max-age=31536000"
+	# Do not tell the world which web server this is.
+	header -Server
+	# The game listens on this machine only. While it restarts after a deploy (about a second), Caddy holds
+	# the request and tries again for up to 5 seconds, instead of showing the visitor an error.
+	reverse_proxy 127.0.0.1:$2 {
+		lb_try_duration 5s
+		lb_try_interval 250ms
+	}
+}
+EOF
+}
+
+# Copies a file into place. "Yes" (0) only when a file was already there and was different, so the caller
+# knows that something already running has to be started again to notice.
+install_updated() {
+  local was_there=0
+  if [ -f "$3" ]; then
+    if cmp -s "$2" "$3"; then return 1; fi
+    was_there=1
+  fi
+  install -m "$1" -o root -g root "$2" "$3"
+  [ "$was_there" = 1 ]
+}
+
+# apt, without questions: keep existing configuration files, and wait if another apt is busy
+# (a fresh server often installs its own updates in its first minutes).
+apt_get() {
+  apt-get -y -o DPkg::Lock::Timeout=300 -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold "$@"
+}
+
+# Downloads a file over HTTPS, or stops. Used for the two signing keys and one package list.
+download() {
+  curl -fsSL --proto '=https' --tlsv1.2 --retry 3 --retry-delay 2 -o "$2" "$1" \
+    || die "Could not download $1. Check that the server has internet access, then run this script again."
+}
+
+# How many SSH keys of your own root has. Not counted: the short-lived keys Hostinger's browser terminal adds
+# (marked "hostinger-managed-key"), and keys tied to one fixed command. Neither lets you log in from your computer.
+own_ssh_keys() {
+  local file="${1:-/root/.ssh/authorized_keys}"
+  if [ ! -r "$file" ]; then
+    echo 0
+    return 0
+  fi
+  grep -Ev '^[[:space:]]*(#|$)' "$file" | grep -v 'hostinger-managed-key' | grep -v 'command=' \
+    | grep -Ec '(ssh-ed25519|ssh-rsa|ecdsa-sha2-nistp(256|384|521)|sk-ssh-ed25519@openssh\.com|sk-ecdsa-sha2-nistp256@openssh\.com)[[:space:]]+AAAA' || true
+}
+
+usage() {
+  cat << 'EOF'
+vps-setup: turns a fresh Ubuntu or Debian server into the home of the game. Run it as root:
+
+  DOMAINS="gameoflife.digital www.gameoflife.digital" bash deploy/vps-setup.sh
+
+Settings, written in front of the command:
+  DOMAINS       The site's names, with spaces between them. Needed the first time; remembered after that.
+  REPO_URL      Where the game's code is. Default: the public repository on GitHub.
+  BRANCH        The branch that goes live. Default: main.
+  AUTO_DEPLOY   1 (default): make new commits live by themselves. 0: only when you run game-deploy.
+  HARDEN_SSH    1: allow SSH login with a key only, no passwords. Default 0: leave SSH as it is.
+
+It is safe to run again. The guide: deploy/HOSTINGER.md
+EOF
+}
+
+# ---------- Step 1 ----------
+preflight() {
+  step "Checks, before anything is changed"
+  [ "$(id -u)" -eq 0 ] || die "This must run as root. Log in as root (the Terminal button in the Hostinger dashboard does) and run it again."
+  command -v apt-get > /dev/null 2>&1 || die "This script is for Ubuntu and Debian servers (it uses apt). This server has no apt, so it did nothing."
+  [ -r /etc/os-release ] || die "Cannot tell which system this is (/etc/os-release is missing). It did nothing."
+  local os_id os_version os_name
+  os_id="$(. /etc/os-release && printf '%s' "${ID:-}")"
+  os_version="$(. /etc/os-release && printf '%s' "${VERSION_ID:-}")"
+  os_name="$(. /etc/os-release && printf '%s' "${PRETTY_NAME:-$os_id $os_version}")"
+  case "$os_id" in
+    ubuntu | debian) ;;
+    *) die "This script is for Ubuntu and Debian. This server runs $os_name, so it did nothing. In the Hostinger dashboard, choose a plain Ubuntu 24.04 template." ;;
+  esac
+  [ -d /run/systemd/system ] || die "systemd is not running here, and the game needs it to stay up. Use a normal VPS, not a container."
+  note "System: $os_name"
+  case "$os_id $os_version" in
+    "ubuntu 22.04" | "ubuntu 24.04" | "ubuntu 26.04" | "debian 12" | "debian 13") ;;
+    *) warn "This script was written for Ubuntu 22.04, 24.04, 26.04 and Debian 12, 13. $os_name may work, but nobody has tried." ;;
+  esac
+  local file
+  for file in game-deploy.sh game-backup.sh game.service game-deploy.service game-deploy.timer game-backup.service game-backup.timer; do
+    [ -f "$SRC/$file" ] || die "$SRC/$file is missing. Run this script from a full copy of the repository: git clone $DEFAULT_REPO_URL /root/game-setup"
+  done
+
+  # Settings: what was given now wins, then what an earlier run wrote down, then the default.
+  DOMAINS="${DOMAINS:-$(read_setting "$CONF" DOMAINS)}"
+  DOMAINS="$(printf '%s' "$DOMAINS" | tr 'A-Z,' 'a-z ' | tr -s ' ' | sed 's/^ //; s/ $//')"
+  [ -n "$DOMAINS" ] || die 'DOMAINS is not set. Give the names of your site, like this:
+  DOMAINS="gameoflife.digital www.gameoflife.digital" bash '"$SRC"'/vps-setup.sh'
+  local name
+  for name in $DOMAINS; do
+    valid_domain "$name" || die "\"$name\" in DOMAINS is not a site name. Use plain names with spaces between them, no https:// and no slashes: DOMAINS=\"gameoflife.digital www.gameoflife.digital\""
+  done
+  REPO_URL="${REPO_URL:-$(read_setting "$CONF" REPO_URL)}"
+  REPO_URL="${REPO_URL:-$DEFAULT_REPO_URL}"
+  # A web address without a name or password in it: this file is not a place for secrets.
+  [[ "$REPO_URL" =~ ^https://[A-Za-z0-9.-]+(:[0-9]+)?/[A-Za-z0-9._~/-]+$ ]] \
+    || die "REPO_URL must be a plain https:// address of a public repository, like $DEFAULT_REPO_URL"
+  BRANCH="${BRANCH:-$(read_setting "$CONF" BRANCH)}"
+  BRANCH="${BRANCH:-main}"
+  [[ "$BRANCH" =~ ^[A-Za-z0-9][A-Za-z0-9._/-]*$ ]] || die "BRANCH \"$BRANCH\" is not a branch name."
+  # Not said this time? Then auto-deploy stays as it is: off if you switched its timer off, otherwise on.
+  if [ -z "${AUTO_DEPLOY:-}" ]; then
+    if [ -f /etc/systemd/system/game-deploy.timer ] && ! systemctl --quiet is-enabled game-deploy.timer 2> /dev/null; then
+      AUTO_DEPLOY=0
+    else
+      AUTO_DEPLOY=1
+    fi
+  fi
+  HARDEN_SSH="${HARDEN_SSH:-0}"
+  case "$AUTO_DEPLOY" in 0 | 1) ;; *) die "AUTO_DEPLOY must be 0 or 1." ;; esac
+  case "$HARDEN_SSH" in 0 | 1) ;; *) die "HARDEN_SSH must be 0 or 1." ;; esac
+  note "Site names:  $DOMAINS"
+  note "Code from:   $REPO_URL (branch $BRANCH)"
+  note "Auto-deploy: $([ "$AUTO_DEPLOY" = 1 ] && echo "on, every 5 minutes" || echo "off, only when you run game-deploy")"
+  note "SSH keys only: $([ "$HARDEN_SSH" = 1 ] && echo "yes, if you have a key" || echo "not changed")"
+}
+
+# ---------- Step 2 ----------
+update_system() {
+  step "Update the system and install the basic tools (this can take a few minutes)"
+  export DEBIAN_FRONTEND=noninteractive
+  # Ubuntu's "which services should be restarted?" screen: restart them without asking.
+  export NEEDRESTART_MODE=a
+  apt_get update
+  # --with-new-pkgs lets a new kernel in, and still never removes anything.
+  apt_get --with-new-pkgs upgrade
+  # git fetches the code, curl asks the game if it is well, sqlite3 copies the database, ufw is the firewall,
+  # gnupg and ca-certificates check downloads, openssl makes the secrets, nano is the editor the guide uses.
+  apt_get install ca-certificates curl gnupg git ufw unattended-upgrades sqlite3 openssl nano
+}
+
+# ---------- Step 3 ----------
+node_version() { /usr/bin/node --version 2> /dev/null | sed 's/^v//' || true; }
+
+install_node() {
+  step "Node.js $NODE_MIN or newer"
+  local have candidate key
+  have="$(node_version)"
+  # It has to be /usr/bin/node, because that is the path the game's service starts.
+  if [ -n "$have" ] && version_ge "$have" "$NODE_MIN"; then
+    note "Node.js $have is already installed. Keeping it."
+  else
+    candidate="$(LC_ALL=C apt-cache policy nodejs 2> /dev/null | awk '/Candidate:/ && !seen {print $2; seen = 1}' || true)"
+    if version_ge "$candidate" "$NODE_MIN"; then
+      note "This system's own packages have Node.js $candidate. Installing that."
+      apt_get install nodejs
+    else
+      note "This system's own Node.js (${candidate:-none}) is too old. Adding the NodeSource package site for Node $NODE_MAJOR."
+      # No script is piped into a shell here. Only a signing key and one line that names the package site;
+      # apt then checks every package against that key.
+      install -d -m 755 /etc/apt/keyrings
+      key="$(mktemp)"
+      download https://deb.nodesource.com/gpgkey/nodesource-repo.gpg.key "$key"
+      gpg --batch --yes --dearmor -o /etc/apt/keyrings/nodesource.gpg "$key"
+      rm -f "$key"
+      chmod 644 /etc/apt/keyrings/nodesource.gpg
+      printf '%s\n' "deb [signed-by=/etc/apt/keyrings/nodesource.gpg] https://deb.nodesource.com/node_${NODE_MAJOR}.x nodistro main" > /etc/apt/sources.list.d/nodesource.list
+      chmod 644 /etc/apt/sources.list.d/nodesource.list
+      apt_get update
+      apt_get install nodejs
+    fi
+  fi
+  have="$(node_version)"
+  [ -n "$have" ] || die "Node.js did not install: /usr/bin/node is missing. Read the messages above."
+  version_ge "$have" "$NODE_MIN" || die "Node.js is $have, but the game needs $NODE_MIN or newer. Read the messages above."
+  /usr/bin/node -e "require('node:sqlite')" 2> /dev/null \
+    || die "Node.js $have is installed, but its built-in SQLite does not load. The game cannot store anything without it."
+  note "Node.js $have is ready, and its built-in SQLite loads."
+}
+
+# ---------- Step 4 ----------
+# Is the downloaded package list what it should be? Every line must be a comment, empty, or a "deb" line that
+# names Caddy's package site, and there must be at least one. An error page saved as a package list would
+# break apt for the whole system.
+caddy_list_ok() {
+  awk '
+    /^[ \t]*(#|$)/ { next }
+    /^deb(-src)? / && index($0, "https://dl.cloudsmith.io/public/caddy/stable/") { if ($1 == "deb") good = 1; next }
+    { bad = 1 }
+    END { exit (good && !bad) ? 0 : 1 }
+  ' "$1"
+}
+
+install_caddy() {
+  step "Caddy, the web server that provides HTTPS"
+  if command -v caddy > /dev/null 2>&1; then
+    note "Caddy is already installed. Keeping it."
+    return 0
+  fi
+  # The steps from caddyserver.com/docs/install, for Debian and Ubuntu.
+  local package key list
+  for package in debian-keyring debian-archive-keyring apt-transport-https; do
+    # Helpers the Caddy guide lists. Newer systems no longer have all of them, and Caddy installs without them.
+    apt_get install "$package" > /dev/null 2>&1 || true
+  done
+  key="$(mktemp)"
+  list="$(mktemp)"
+  download https://dl.cloudsmith.io/public/caddy/stable/gpg.key "$key"
+  download https://dl.cloudsmith.io/public/caddy/stable/debian.deb.txt "$list"
+  if ! caddy_list_ok "$list"; then
+    rm -f "$key" "$list"
+    die "The Caddy package list from dl.cloudsmith.io does not look as expected. Nothing was installed. See caddyserver.com/docs/install"
+  fi
+  gpg --batch --yes --dearmor -o /usr/share/keyrings/caddy-stable-archive-keyring.gpg "$key"
+  install -m 644 -o root -g root "$list" /etc/apt/sources.list.d/caddy-stable.list
+  rm -f "$key" "$list"
+  # Readable by everyone: apt reads these as its own unprivileged user. (The Caddy guide says "chmod o+r".)
+  chmod 644 /usr/share/keyrings/caddy-stable-archive-keyring.gpg /etc/apt/sources.list.d/caddy-stable.list
+  apt_get update
+  apt_get install caddy
+  command -v caddy > /dev/null 2>&1 || die "Caddy did not install. Read the messages above."
+  note "Caddy is installed."
+}
+
+# ---------- Step 5 ----------
+make_user_and_dirs() {
+  step "The user \"game\" and its directories"
+  if id game > /dev/null 2>&1; then
+    note "The user \"game\" is already there."
+  elif getent group game > /dev/null 2>&1; then
+    useradd --system --gid game --home-dir /var/lib/game --no-create-home --shell /usr/sbin/nologin game
+    note "Made the user \"game\". Nobody can log in as it."
+  else
+    useradd --system --user-group --home-dir /var/lib/game --no-create-home --shell /usr/sbin/nologin game
+    note "Made the user \"game\". Nobody can log in as it."
+  fi
+  # The code: root's, readable by all. The game can read its code and never change it.
+  install -d -m 755 -o root -g root /opt/game /opt/game/releases
+  # The database: the game's, closed to other users.
+  install -d -m 750 -o game -g game /var/lib/game
+  # Settings: root's. The group "game" may enter, so the game can read a key file put here for it
+  # (mode 640, owner root, group game). The secrets file itself stays root-only.
+  install -d -m 750 -o root -g game /etc/game
+  # What the deploys did, and copies of the database: root only, because the copies hold players' games.
+  install -d -m 700 -o root -g root /var/lib/game-deploy /var/backups/game
+  note "/opt/game (code), /var/lib/game (database), /etc/game (settings), /var/backups/game (backups)"
+}
+
+# ---------- Step 6 ----------
+make_secrets_file() {
+  step "The secrets file $ENV_FILE"
+  if [ -e "$ENV_FILE" ]; then
+    chown root:root "$ENV_FILE"
+    chmod 600 "$ENV_FILE"
+    note "It is already there. Left exactly as it is: this script never overwrites it."
+    if [ -z "$(read_setting "$ENV_FILE" ACCOUNT_SECRET)" ]; then
+      warn "$ENV_FILE has no ACCOUNT_SECRET. Add one before you switch on Google sign-in, and never change it afterwards. Make one with: openssl rand -hex 32"
+    fi
+    return 0
+  fi
+  local admin nickname account secret tmp
+  admin="$(openssl rand -hex 32)"
+  nickname="$(openssl rand -hex 32)"
+  account="$(openssl rand -hex 32)"
+  for secret in "$admin" "$nickname" "$account"; do
+    [[ "$secret" =~ ^[0-9a-f]{64}$ ]] || die "openssl did not return a random value, so no secrets file was made."
+  done
+  tmp="$(umask 077 && mktemp /etc/game/.game.env.XXXXXX)"
+  cat > "$tmp" << EOF
+# Settings and secrets for the game server. Only root can read this file. It never goes into the repository.
+# Made by deploy/vps-setup.sh on $(date -u +%Y-%m-%d). After a change:  systemctl restart game
+# Every setting is explained in deploy/game.env.example in the repository.
+
+PORT=8080
+TRUST_PROXY=1
+
+# Where games are kept: one SQLite file on this server.
+STORAGE=sqlite
+SQLITE_PATH=/var/lib/game/life.db
+
+# The three secrets below were made for this server by the setup script. Nobody else has seen them.
+# Opens the owner's totals at /api/stats.
+ADMIN_TOKEN=$admin
+# Signs nickname approvals so they survive a restart.
+NICKNAME_SECRET=$nickname
+# Keys the hash of Google account numbers. NEVER change it: registered players could no longer be recognised.
+# Keep a copy of it somewhere safe outside this server (see deploy/HOSTINGER.md, Backups).
+ACCOUNT_SECRET=$account
+
+# ---------- Optional: remove the "# " in front of a line and fill it in ----------
+# Pip's AI replies and Pip the Bot. Without a key Pip uses his built-in lines.
+# OPENAI_API_KEY=
+# OPENAI_MODEL=
+
+# Google sign-in. Client ID from Google Cloud console > Credentials.
+# GOOGLE_CLIENT_ID=
+
+# Cloudflare Turnstile, the bot check for new players (Cloudflare dashboard > Turnstile).
+# TURNSTILE_SITE_KEY=
+# TURNSTILE_SECRET_KEY=
+EOF
+  chown root:root "$tmp"
+  chmod 600 "$tmp"
+  mv "$tmp" "$ENV_FILE"
+  note "Made it, with three fresh secrets. They are not shown here; only root can read the file."
+}
+
+# ---------- Step 7 ----------
+GAME_UNIT_CHANGED=0
+CHANGED_TIMERS=()
+
+install_tools() {
+  step "The deploy tools and the services"
+  install -m 755 -o root -g root "$SRC/game-deploy.sh" /usr/local/sbin/game-deploy
+  install -m 755 -o root -g root "$SRC/game-backup.sh" /usr/local/sbin/game-backup
+  note "Installed: game-deploy and game-backup (in /usr/local/sbin)"
+  local unit
+  for unit in game.service game-deploy.service game-deploy.timer game-backup.service game-backup.timer; do
+    if install_updated 644 "$SRC/$unit" "/etc/systemd/system/$unit"; then
+      case "$unit" in
+        game.service) GAME_UNIT_CHANGED=1 ;;
+        *.timer) CHANGED_TIMERS+=("$unit") ;;
+      esac
+    fi
+  done
+  note "Installed: game.service, game-deploy (service and timer), game-backup (service and timer)"
+
+  # What to deploy. Numbers you changed by hand in this file are kept.
+  local keep tests
+  keep="$(read_setting "$CONF" KEEP_RELEASES)"
+  tests="$(read_setting "$CONF" RUN_TESTS)"
+  [[ "$keep" =~ ^[0-9]+$ ]] || keep=5
+  [[ "$tests" =~ ^[01]$ ]] || tests=1
+  cat > "$CONF.new" << EOF
+# Settings for game-deploy. Written by deploy/vps-setup.sh; you may change the values.
+# Where the game's code is, and which branch goes live.
+REPO_URL=$REPO_URL
+BRANCH=$BRANCH
+# How many old releases to keep in /opt/game/releases. The live one and the one before it always stay.
+KEEP_RELEASES=$keep
+# 1: a commit goes live only if its tests pass on this server. 0: no tests (not recommended).
+RUN_TESTS=$tests
+# The site's names. Only vps-setup.sh reads this line, to remember them when it is run again.
+DOMAINS=$DOMAINS
+EOF
+  chmod 644 "$CONF.new"
+  mv "$CONF.new" "$CONF"
+  note "Wrote $CONF"
+
+  systemctl daemon-reload
+  if [ "$GAME_UNIT_CHANGED" = 1 ] && systemctl is-active --quiet game; then
+    note "The game's service file changed. Restarting the game so the new settings apply."
+    systemctl restart game
+  fi
+}
+
+# ---------- Step 8 ----------
+# True when /etc/caddy/Caddyfile is still the one that came with the Caddy package.
+caddyfile_is_package_default() {
+  local want have
+  want="$(dpkg-query -W -f='${Conffiles}\n' caddy 2> /dev/null | awk '$1 == "/etc/caddy/Caddyfile" {print $2}' || true)"
+  have="$(md5sum /etc/caddy/Caddyfile 2> /dev/null | cut -d' ' -f1 || true)"
+  [ -n "$want" ] && [ "$want" = "$have" ]
+}
+
+configure_caddy() {
+  step "The Caddy configuration for: $DOMAINS"
+  local port new log copy
+  port="$(read_setting "$ENV_FILE" PORT)"
+  [[ "$port" =~ ^[0-9]+$ ]] || port=8080
+  install -d -m 755 /etc/caddy
+  new="$(mktemp /etc/caddy/Caddyfile.new.XXXXXX)"
+  log="$(mktemp)"
+  render_caddyfile "$DOMAINS" "$port" > "$new"
+  chmod 644 "$new"
+  # Caddy checks the new file before it replaces the old one. A mistake never reaches the live site.
+  if ! caddy validate --config "$new" --adapter caddyfile > "$log" 2>&1; then
+    cat "$log" >&2
+    rm -f "$new" "$log"
+    die "Caddy does not accept the new configuration (its own words are above). The old one was left in place."
+  fi
+  if [ -f /etc/caddy/Caddyfile ] && cmp -s "$new" /etc/caddy/Caddyfile; then
+    rm -f "$new"
+    note "/etc/caddy/Caddyfile is already right."
+  else
+    if [ -f /etc/caddy/Caddyfile ] && ! caddyfile_is_package_default; then
+      copy="/etc/caddy/Caddyfile.before-$(date -u +%Y%m%d-%H%M%S)"
+      cp -p /etc/caddy/Caddyfile "$copy"
+      note "There was a configuration this script did not write. Kept a copy: $copy"
+    fi
+    mv "$new" /etc/caddy/Caddyfile
+    note "Wrote /etc/caddy/Caddyfile"
+  fi
+  if ! caddy validate --config /etc/caddy/Caddyfile > "$log" 2>&1; then
+    cat "$log" >&2
+    rm -f "$log"
+    die "Caddy does not accept /etc/caddy/Caddyfile (its own words are above)."
+  fi
+  rm -f "$log"
+  systemctl enable caddy > /dev/null 2>&1 || true
+  # "reload" keeps open connections. If Caddy is not running yet, start it.
+  systemctl reload caddy 2> /dev/null || systemctl restart caddy \
+    || die "Caddy did not start. Often another web server (Apache or nginx) already uses ports 80 and 443. Look with:  ss -ltnp | grep -E ':(80|443) '   and:  journalctl -u caddy -n 30"
+  note "Caddy checked the configuration and is using it."
+}
+
+# ---------- Step 9 ----------
+configure_firewall() {
+  step "The firewall: only SSH and the web get in"
+  # SSH is opened first, and only then is the firewall switched on. Otherwise this very session, and you
+  # with it, would be locked out. Port 22 always, plus any other port SSH turns out to use here.
+  local port ports
+  ports="$({
+    echo 22
+    sshd -T 2> /dev/null | awk '$1 == "port" {print $2}' || true
+    printf '%s\n' "${SSH_CONNECTION:-}" | awk 'NF >= 4 {print $4}'
+  } | grep -E '^[0-9]+$' | sort -un | tr '\n' ' ')"
+  for port in $ports; do
+    # "limit" lets SSH in, but shuts out an address that tries more than 6 times in 30 seconds: password guessers.
+    if [ "$port" = 22 ] && ufw app info OpenSSH > /dev/null 2>&1; then
+      ufw limit OpenSSH > /dev/null
+    else
+      ufw limit "$port/tcp" > /dev/null
+    fi
+  done
+  ufw allow 80/tcp > /dev/null  # HTTP: Caddy uses it to get the certificate and to send visitors on to HTTPS
+  ufw allow 443/tcp > /dev/null # HTTPS
+  ufw allow 443/udp > /dev/null # HTTP/3, the faster HTTPS that newer browsers use
+  ufw default deny incoming > /dev/null
+  ufw default allow outgoing > /dev/null
+  ufw --force enable > /dev/null
+  note "On. Open: SSH (port ${ports% }), 80 and 443. Everything else is closed."
+}
+
+# ---------- Step 10 ----------
+configure_updates() {
+  step "Automatic security updates"
+  cat > /etc/apt/apt.conf.d/20auto-upgrades << 'EOF'
+APT::Periodic::Update-Package-Lists "1";
+APT::Periodic::Unattended-Upgrade "1";
+EOF
+  # The system's own list of what may update by itself covers Ubuntu or Debian packages only.
+  # Node.js from NodeSource and Caddy come from their makers' own package sites, so they are named here.
+  cat > /etc/apt/apt.conf.d/52game-unattended-upgrades << 'EOF'
+// Written by deploy/vps-setup.sh for the game.
+// Also install updates for Node.js (from NodeSource) and Caddy by themselves.
+Unattended-Upgrade::Origins-Pattern {
+        "site=deb.nodesource.com";
+        "site=dl.cloudsmith.io";
+};
+EOF
+  chmod 644 /etc/apt/apt.conf.d/20auto-upgrades /etc/apt/apt.conf.d/52game-unattended-upgrades
+  systemctl enable --now apt-daily.timer apt-daily-upgrade.timer > /dev/null 2>&1 || true
+  # Ask apt what it ends up with, all its settings files taken together: another file can still say "off".
+  local effective
+  effective="$(apt-config dump 2> /dev/null || true)"
+  if grep -q '^APT::Periodic::Enable "0";' <<< "$effective" || ! grep -q '^APT::Periodic::Unattended-Upgrade "1";' <<< "$effective"; then
+    warn "Automatic updates were switched on, but another file in /etc/apt/apt.conf.d switches them off again. Look with: grep -r Periodic /etc/apt/apt.conf.d/"
+  else
+    note "On: the system, Node.js and Caddy install their security updates by themselves, once a day."
+  fi
+  note "Some updates only take effect after a restart of the server. \"game-deploy --status\" tells you when one is due."
+}
+
+# ---------- Step 11 ----------
+SSH_RESULT="not changed (passwords still work)"
+
+harden_ssh() {
+  step "SSH login"
+  local file=/etc/ssh/sshd_config.d/00-game-hardening.conf keys effective
+  keys="$(own_ssh_keys)"
+  [[ "$keys" =~ ^[0-9]+$ ]] || keys=0
+  if [ "$HARDEN_SSH" != 1 ]; then
+    if [ -f "$file" ]; then
+      SSH_RESULT="keys only, no passwords (set by an earlier run)"
+      note "Keys only, no passwords: an earlier run set this, and it stays."
+    else
+      note "Not changed. Passwords still work."
+      note "Safer: add an SSH key (deploy/HOSTINGER.md, \"Make the login safer\"), then run this again with HARDEN_SSH=1."
+    fi
+    return 0
+  fi
+  if [ "$keys" -lt 1 ]; then
+    SSH_RESULT="not changed: root has no SSH key of yours yet"
+    warn "HARDEN_SSH=1 was asked for, but root has no SSH key of yours yet. Switching passwords off now would lock you out, so nothing was changed. Add a key in the Hostinger dashboard (VPS > Manage > Settings > SSH keys > Add SSH key), check that \"ssh root@your-server\" logs in without asking for the password, then run this again with HARDEN_SSH=1."
+    return 0
+  fi
+  if ! grep -Eiq '^[[:space:]]*Include[[:space:]]+/etc/ssh/sshd_config\.d/\*\.conf' /etc/ssh/sshd_config 2> /dev/null; then
+    SSH_RESULT="not changed: this server's sshd_config does not read /etc/ssh/sshd_config.d"
+    warn "This server's /etc/ssh/sshd_config does not include /etc/ssh/sshd_config.d/*.conf, so the SSH settings were not changed."
+    return 0
+  fi
+  install -d -m 755 /etc/ssh/sshd_config.d
+  # sshd keeps the FIRST value it reads for each setting. The name starts with 00 so this file is read
+  # before 50-cloud-init.conf, which on many servers says "passwords: yes".
+  cat > "$file" << 'EOF'
+# Written by deploy/vps-setup.sh (HARDEN_SSH=1): log in with an SSH key only, never with a password.
+# To undo:  rm /etc/ssh/sshd_config.d/00-game-hardening.conf && systemctl reload ssh
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+PermitRootLogin prohibit-password
+EOF
+  chmod 644 "$file"
+  mkdir -p /run/sshd # sshd's self-check wants this directory, and it is missing until sshd has run once
+  if ! sshd -t; then
+    rm -f "$file"
+    SSH_RESULT="not changed: sshd did not accept the new settings"
+    warn "sshd did not accept the new settings (its own words are above), so they were taken out again. SSH login is unchanged."
+    return 0
+  fi
+  if ! { systemctl reload ssh || systemctl restart ssh || systemctl restart sshd; } 2> /dev/null; then
+    warn "Could not tell sshd to read its new settings. They apply after: systemctl restart ssh"
+  fi
+  # What sshd really uses now, all files taken together.
+  effective="$(sshd -T 2> /dev/null || true)"
+  if grep -qi '^passwordauthentication no$' <<< "$effective"; then
+    SSH_RESULT="keys only, no passwords"
+    note "Done: login with an SSH key only ($keys key(s) of yours found). Passwords no longer work."
+    note "Keep this window open and try a new login from your computer now, to be sure."
+  else
+    SSH_RESULT="asked for keys only, but another settings file still allows passwords"
+    warn "The new SSH settings are in place, but passwords still seem to be allowed: another file sets it first. Look with: grep -ri passwordauthentication /etc/ssh/sshd_config /etc/ssh/sshd_config.d/"
+  fi
+}
+
+# ---------- Step 12 ----------
+DEPLOY_OK=1
+
+first_deploy() {
+  step "Make the game live, and switch everything on"
+  systemctl --quiet enable game.service
+  note "Running game-deploy. The first time it downloads the code and runs all the tests: about a minute or two."
+  # Its own lines are shown as they come. A failure here does not stop the setup: the rest is still switched on,
+  # and the summary says what to do.
+  if /usr/local/sbin/game-deploy; then
+    note "game-deploy finished without a problem."
+  else
+    DEPLOY_OK=0
+    warn "The first deploy did not succeed (its own words are above). See \"If something is wrong\" in deploy/HOSTINGER.md."
+  fi
+  systemctl --quiet enable --now game-backup.timer
+  local timer
+  if [ "$AUTO_DEPLOY" = 1 ]; then
+    systemctl --quiet enable --now game-deploy.timer
+  else
+    systemctl disable --now game-deploy.timer > /dev/null 2>&1 || true
+  fi
+  # A timer whose file changed keeps its old times until it is started again.
+  for timer in "${CHANGED_TIMERS[@]}"; do
+    if systemctl is-active --quiet "$timer"; then systemctl restart "$timer"; fi
+  done
+  note "Nightly backup: on. Auto-deploy: $([ "$AUTO_DEPLOY" = 1 ] && echo on || echo off)."
+}
+
+# Which of the names do not lead to this server yet. Only a hint for the summary: it changes nothing.
+dns_hints() {
+  local name theirs mine address hit
+  mine=" $(ip -o addr show scope global 2> /dev/null | awk '{print $4}' | cut -d/ -f1 | tr '\n' ' ' || true)"
+  for name in $DOMAINS; do
+    theirs="$(getent ahosts "$name" 2> /dev/null | awk '{print $1}' | sort -u | tr '\n' ' ' || true)"
+    if [ -z "$theirs" ]; then
+      say "  - $name has no DNS record yet (or it has not spread yet)."
+      continue
+    fi
+    hit=0
+    for address in $theirs; do
+      case "$mine" in *" $address "*) hit=1 ;; esac
+    done
+    if [ "$hit" = 0 ]; then say "  - $name points at ${theirs% }, which does not look like this server (${mine# })."; fi
+  done
+}
+
+summary() {
+  local name hints warning
+  printf '\n============================================================\n'
+  if [ "$DEPLOY_OK" = 1 ]; then
+    say "The setup is done and the game is running on this server."
+  else
+    say "The setup is done, but the game is NOT live yet: the first deploy failed."
+    say "Why: read what game-deploy said in step 12 above, and:  game-deploy --status"
+    say "If the game started and fell over:  journalctl -u game -n 50"
+    say "Then push a fix to GitHub (it is picked up by itself), or try the same commit again:  game-deploy --force"
+  fi
+  printf '============================================================\n\n'
+  say "Your site:"
+  for name in $DOMAINS; do say "  https://$name"; done
+  say ""
+  say "The HTTPS certificate arrives by itself, but only once the names above point at this server (DNS)."
+  hints="$(dns_hints)"
+  if [ -n "$hints" ]; then
+    say "Right now:"
+    say "$hints"
+    say "Fix the DNS records where you manage the domain, wait a few minutes, then run: systemctl restart caddy"
+  fi
+  say ""
+  say "Day to day:"
+  say "  game-deploy --status          what is live, and is it well"
+  say "  game-deploy                   make the newest commit live now"
+  say "  game-deploy --rollback        go back to the release before"
+  say "  journalctl -u game -n 50      what the game said"
+  say "  journalctl -u game-deploy -n 50   what the deploys did"
+  say ""
+  if [ "$AUTO_DEPLOY" = 1 ]; then
+    say "Auto-deploy is ON: a push to '$BRANCH' on GitHub is tested here and goes live within about 5 minutes."
+    say "  Turn it off:  systemctl disable --now game-deploy.timer"
+  else
+    say "Auto-deploy is OFF: after a push, run game-deploy yourself."
+    say "  Turn it on:   systemctl enable --now game-deploy.timer"
+  fi
+  say ""
+  say "Secrets: $ENV_FILE (only root can read it; it is not shown here)."
+  say "  Add the OpenAI, Google and Turnstile keys there:  nano $ENV_FILE   then:  systemctl restart game"
+  say "  Save a copy of that file somewhere safe outside this server. Without its ACCOUNT_SECRET, a restored"
+  say "  database could no longer recognise its registered players."
+  say "Backups: /var/backups/game, one each night, two weeks kept. Make one now with: game-backup"
+  say "SSH login: $SSH_RESULT"
+  if [ -e /var/run/reboot-required ]; then
+    say ""
+    say "The updates want a restart of the server to finish. When you are ready, run: reboot"
+  fi
+  if [ "${#WARNINGS[@]}" -gt 0 ]; then
+    say ""
+    say "Warnings from this run (please read):"
+    for warning in "${WARNINGS[@]}"; do say "  - $warning"; done
+  fi
+  say ""
+  say "The full guide: deploy/HOSTINGER.md"
+}
+
+main() {
+  case "${1:-}" in
+    "") ;;
+    --help | -h)
+      usage
+      exit 0
+      ;;
+    *) die "This script takes no options, only settings in front of it. Example: DOMAINS=\"gameoflife.digital www.gameoflife.digital\" bash $SRC/vps-setup.sh" ;;
+  esac
+  trap 'on_error "$BASH_COMMAND" "$LINENO"' ERR
+  preflight
+  update_system
+  install_node
+  install_caddy
+  make_user_and_dirs
+  make_secrets_file
+  install_tools
+  configure_caddy
+  configure_firewall
+  configure_updates
+  harden_ssh
+  first_deploy
+  trap - ERR
+  summary
+  if [ "$DEPLOY_OK" = 1 ]; then exit 0; else exit 1; fi
+}
+
+# Run only when this file is started, not when it is read in by another script
+# (test/deploy.test.js reads it in to check the small helpers above).
+if [ "${BASH_SOURCE[0]}" = "$0" ]; then main "$@"; fi

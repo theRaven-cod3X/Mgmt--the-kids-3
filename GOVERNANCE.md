@@ -1,0 +1,24 @@
+# How the game is shaped
+
+The community shapes the game in three ways: **questions**, **polls** and **issues**. As the project grows up, more of the deciding moves to the community and, at Omega, to the DAO.
+
+## 1. Questions (Discussions → Q&A)
+Anyone can ask anything about the game: how it works, why something is the way it is, how to help. A good answer is marked as *the answer*, so the next person finds it.
+
+## 2. Ideas and polls (Discussions → Ideas, Polls)
+1. **An idea** starts in Discussions → Ideas, with the *Idea* form.
+2. When an idea gets interest (👍 reactions and comments), a maintainer turns it into **a poll** in Discussions → Polls.
+3. **A poll stays open for at least 7 days.** One person, one vote. The question and every choice are written in plain words a 10-year-old can follow.
+4. The result is posted in Announcements, with what happens next. Ideas that win become issues labelled `decided`.
+5. Things that are never put to a vote: the rules in `ai/RULES.md` (privacy, children's safety, crypto for adults only, no fingerprinting without consent) and anything against the law. Polls can make the game better, never less safe.
+
+## 3. Issues (flags)
+Issues are for things that should be done or fixed: bugs, translation fixes, accessibility problems, decided ideas. Anyone can flag one with the forms. Maintainers label them (`good first issue`, `help wanted`, `needs poll`, `decided`) so helpers know where to start. Security problems are never public issues: see `SECURITY.md`.
+
+## Who decides
+- **Alpha and Beta (now):** the maintainers decide, guided by the polls, and explain every decision in Announcements.
+- **Gamma:** more maintainers from the community, chosen by poll.
+- **Omega:** the DAO votes on what comes next, and the community runs the game. See the road ahead in `docs/MANUAL.md`.
+
+## Fair play
+Like the game itself, deciding is open: every poll, result and decision stays public. Long live democracy. Long live the play.

@@ -1,0 +1,59 @@
+// The handbook: every button of the game and what it does, written once and used in three places:
+// the pages of the little book (book.js), the tips that pop up next to the buttons (app.js, through popups.js),
+// and docs/HANDBOOK.md, which scripts/handbook.mjs writes from this file.
+// An item's `key` is how a button asks for its tip; `pictures` are screenshots in docs/images/ for the page on GitHub.
+// Kept in English for now, like the rest of the little book.
+export const HANDBOOK = [
+  { id: 'top', art: '🧭', title: 'The top of the screen', pictures: ['screen-home.png', 'screen-start.png'],
+    intro: 'The bar at the top stays with you on every page. The words on the left take you places. The round corner on the right is yours.',
+    items: [
+      { key: 'nav.play', icon: '▶️', name: 'Play', text: 'Start a game, or go back to the one you are playing.' },
+      { key: 'nav.inbox', icon: '📬', name: 'Inbox', text: 'Notes from Pip the Bot, and everything you wrote to him.' },
+      { key: 'nav.gallery', icon: '🖼️', name: 'Gallery', text: 'Mosaics of finished games. Press play on one to watch its world move.' },
+      { key: 'nav.leaderboard', icon: '🏆', name: 'Leaderboard', text: 'How the three teams, the players and Beep are doing.' },
+      { key: 'nav.invite', icon: '💌', name: 'Invite', text: 'A link to send to a friend, so they can play too.' },
+      { key: 'nav.donate', icon: '🎁', name: 'Donate', text: 'For grown-ups: ways to help the game grow.' },
+      { key: 'nav.about', icon: 'ℹ️', name: 'About', text: 'What the game keeps about you (very little) and the rules it follows.' },
+      { key: 'corner.language', icon: '🌐', name: 'Language', text: 'Choose the language the game speaks.' },
+      { key: 'corner.music', icon: '🔈', name: 'Music', text: 'Turn the music on or off.' },
+      { key: 'corner.theme', icon: '🌙', name: 'Day and night', text: 'Switch between the light page and the dark one.' },
+      { key: 'corner.player', icon: '🟢', name: 'Your player', text: 'Your nickname, your team, your PIN and your games.' },
+      { key: 'corner.help', icon: '❓', name: 'Help', text: 'A short tour of the page you are on: one thing lights up at a time, and a card explains it.' },
+      { key: 'corner.settings', icon: '⚙️', name: 'Settings', text: 'The music and its volume, and how to put the game on your home screen.' },
+    ] },
+  { id: 'bar', art: '🎛️', title: 'The bottom bar', pictures: ['screen-draw.png', 'screen-ready.png', 'screen-result.png'],
+    intro: 'In a game, the bar at the bottom works like a music player: back, play, forward. Only one thing is green at a time. Green is the thing to do next.',
+    items: [
+      { key: 'bar.prev', icon: '🟧', name: 'Previous level', text: 'The orange arrow on the left goes back one level. A game has three levels: two drawings and a prophecy.' },
+      { key: 'bar.pad', icon: '⏯️', name: 'The round button', text: 'Play, pause or stop. On a drawing it says “Wake it up”: your drawing runs on its own, so you see what it does.' },
+      { key: 'bar.next', icon: '🟩', name: 'Next level', text: 'The green arrow on the right goes on. A padlock means “not yet”: tap it and it tells you what to do first.' },
+      { key: 'bar.prophecy', icon: '🔮', name: 'Life continues, or Life dies out', text: 'On level 3 the two big buttons are your prophecy. Choose once. Beep takes the other side.' },
+      { key: 'bar.skip', icon: '⏭️', name: 'Skip to the end', text: 'While the world runs: jump straight to how it ends.' },
+      { key: 'bar.after', icon: '🏁', name: 'After the game', text: 'Gallery shows everyone’s mosaics, the round button plays your game again, and the green arrow starts a new game.' },
+      { key: 'bar.end', icon: '✖️', name: 'End game', text: 'The small red button at the top of a level leaves the game and goes home.' },
+      { key: 'bar.tools', icon: '🎲', name: 'Random and Erase', text: 'Under the board: Random fills the square by chance, Erase clears it.' },
+    ] },
+  { id: 'pip', art: '👻', title: 'Pip the Bot and the pop-ups', pictures: ['screen-pip-chat.png', 'screen-tip.png', 'screen-tour.png'],
+    intro: 'Pip floats in the corner of every page. Pip himself is always white. The ring around him tells you how the game is going.',
+    items: [
+      { key: 'pip.talk', icon: '👻', name: 'Tap Pip', text: 'Tap Pip to talk with him. ChatGPT can answer for Pip and keeps the talk kind. Never tell him your real name, school or address.' },
+      { key: 'pip.silver', icon: '⚪', name: 'Silver ring', text: 'Pip is waiting for a player, or Beep keeps winning.' },
+      { key: 'pip.team', icon: '🟢', name: 'Team ring', text: 'While you play, the ring wears your team’s colour: red, green or blue.' },
+      { key: 'pip.rainbow', icon: '🌈', name: 'Rainbow ring', text: 'You just won, or you win nearly every game.' },
+      { key: 'pop.hold', icon: '👆', name: 'Hold a button', text: 'Hold your finger on a button, or rest the mouse on it, and a little note says what it does. Holding never presses the button.' },
+      { key: 'pop.tour', icon: '🔦', name: 'The tour', text: 'The ? at the top walks you round the page. Your very first drawing gets a short tour by itself.' },
+    ] },
+  { id: 'worlds', art: '🌍', title: 'The gallery and growing worlds', pictures: ['screen-gallery.png', 'screen-worlds.png'],
+    intro: 'Every finished game leaves a mosaic in the gallery. A world does not have to end there: anyone can make it grow.',
+    items: [
+      { key: 'tile.play', icon: '▶️', name: 'Play on a picture', text: 'Press the round button on a picture to watch that world move. Press it again to pause.' },
+      { key: 'tile.open', icon: '🔍', name: 'Tap a picture', text: 'Open the game: where it started, its mosaic and its numbers.' },
+      { key: 'world.grow', icon: '🌱', name: 'Continue this world', text: 'Grow it: the board becomes twice as wide, the old world sits in one corner, and you add two new drawings.' },
+      { key: 'world.start', icon: '🗺️', name: 'A bigger world', text: 'Starting a game? Choose “A bigger world” and pick any finished world to grow, even as a brand-new player.' },
+      { key: 'world.check', icon: '✅', name: 'Check this game', text: 'Your own device plays the game again to prove that nobody cheated.' },
+    ] },
+];
+
+// The text of one item, by its key: for a button's tip.
+const TEXTS = Object.fromEntries(HANDBOOK.flatMap((c) => c.items).map((i) => [i.key, i.text]));
+export const handbookText = (key) => TEXTS[key] || '';
