@@ -328,6 +328,12 @@ Why this file exists: the owner asked that "all our discussions and the current 
 
 **Done:** Every button that goes on is now solid bold green with white words; every button that cancels, ends or leaves (*Cancel*, *End game*, *Log out*, *Sign out*, *Exit*, *Disconnect*) is wine-coloured with a dark red border and white words, the same by day and by night.
 
+## 54. 14 Dec, afternoon
+
+> The print quality decides the price of nft signed doesn't exist only the rest and the cheapest option is 0.50 euro but each next level raises the price x10 on nft chain for the book a user printed out... Basically, make sure the NFT is handled by me and only the VPS server. Anything that is signed is sacred because it's signed by me, and we print 99 signed books, and their cost will be basically $5 million.
+
+**Done:** The price is no longer typed: the print quality sets it, Bronze 0.50 EUR, Silver 5 EUR, Gold 50 EUR, ten times more at each level. *Signed* cannot be chosen on the page: 99 signed books, numbered, at 5,000,000 USD each, made only on his server with his own key (`scripts/sign-tags.mjs`), which also writes what an NFT is minted from. A ledger on the server signs each number once, ever. The page checks a signed book's signature and warns when it is forged. Level names and "5 million each" were readings, flagged for him.
+
 ## How Claude answered, in short
 
 - Built what was clear at once; asked only where a wrong guess was costly or touched the rules (the four account questions).

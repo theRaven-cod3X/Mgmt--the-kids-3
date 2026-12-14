@@ -1,8 +1,8 @@
 // The codes page: make a tag and its QR code, or read the tag in the address this page was opened with.
 // Everything happens on this device. There is no network call in this file, and nothing is stored.
 import { qrCode, qrSvg } from './qr.js';
-import { newTag, tagLink, readTag, nftMetadata, priceText } from './tags.js';
-import { SITES } from './config.js';
+import { newTag, tagLink, readTag, priceText, checkSignature, PRINT_LEVELS, SIGNED_EDITION, levelOf } from './tags.js';
+import { SITES, SIGN_PUBLIC_KEY } from './config.js';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, attrs = {}, children = []) => {
@@ -39,17 +39,23 @@ function picture(link, label) {
 const facts = (tag) => el('dl', { class: 'codes-facts' }, [
   ...(tag.name ? [el('dt', { text: 'Name' }), el('dd', { text: tag.name })] : []),
   el('dt', { text: 'Place' }), el('dd', { text: tag.location || 'not said' }),
-  el('dt', { text: 'Quality' }), el('dd', { text: tag.quality || 'not said' }),
+  el('dt', { text: 'Print quality' }), el('dd', { text: levelOf(tag.level).name + (tag.number ? `, number ${tag.number} of ${SIGNED_EDITION.size}` : '') }),
   el('dt', { text: 'Price' }), el('dd', { text: priceText(tag) }),
   ...(tag.made ? [el('dt', { text: 'Made' }), el('dd', { text: tag.made })] : []),
 ]);
+// The print levels as picture-less cards: a name and the price it sets. "Signed" is not offered: only the maker signs.
+const levels = $('tag-levels');
+PRINT_LEVELS.forEach((l, i) => levels.append(el('label', { class: 'codes-level' }, [
+  el('input', { type: 'radio', name: 'level', value: l.key, checked: i === 0 }),
+  el('span', { class: 'codes-level-name', text: l.name }), el('span', { class: 'codes-level-price', text: priceText(l) }),
+])));
+$('signed-note').textContent = `Each level costs ten times the one before. Signed books are not made here: there are ${SIGNED_EDITION.size} of them, signed by the maker on his own server, at ${priceText(SIGNED_EDITION)} each.`;
 const save = (blob, name) => { const a = el('a', { href: URL.createObjectURL(blob), download: name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); };
 // The same picture as a file.
 const png = (link) => new Promise((done) => drawn(link).toBlob(done, 'image/png'));
 async function copy(text, note, said) {
   try { await navigator.clipboard.writeText(text); note.textContent = said; } catch { note.textContent = 'Copying did not work here. Select the text and copy it by hand.'; }
 }
-const metadataBox = (tag) => el('details', {}, [el('summary', { text: 'The same facts, the way an NFT reads them' }), el('pre', { text: JSON.stringify(nftMetadata(tag, { site: SITE }), null, 2) })]);
 
 // A code that was just made.
 function showMade(tag) {
@@ -64,12 +70,10 @@ function showMade(tag) {
       el('button', { class: 'btn primary', type: 'button', text: 'Save as a picture', onclick: async () => save(await png(link), `code-${tag.id}.png`) }),
       el('button', { class: 'btn', type: 'button', text: 'Save as SVG', onclick: () => save(new Blob([qrSvg(link, { level: 'M' })], { type: 'image/svg+xml' }), `code-${tag.id}.svg`) }),
       el('button', { class: 'btn', type: 'button', text: 'Copy the link', onclick: () => copy(link, note, 'The link is copied.') }),
-      el('button', { class: 'btn', type: 'button', text: 'Copy the NFT facts', onclick: () => copy(JSON.stringify(nftMetadata(tag, { site: SITE }), null, 2), note, 'The NFT facts are copied.') }),
     ]),
     note,
     el('p', { class: 'soft', text: 'If a button does nothing where you are, press and hold the picture to save it.' }),
     el('p', { class: 'codes-link', text: link }),
-    metadataBox(tag),
     el('p', { class: 'soft', text: 'The same form makes another code with a new identifier. Every identifier is made by chance on this device and is not kept anywhere: save the picture before you leave.' }),
   );
   made.hidden = false;
@@ -81,20 +85,29 @@ $('make').addEventListener('submit', (event) => {
   const problem = $('make-error');
   try {
     problem.hidden = true;
-    showMade(newTag({ name: $('tag-name').value, location: $('tag-location').value, quality: $('tag-quality').value, price: $('tag-price').value === '' ? NaN : $('tag-price').value, currency: $('tag-currency').value }));
+    const level = (document.querySelector('input[name="level"]:checked') || {}).value;
+    showMade(newTag({ name: $('tag-name').value, location: $('tag-location').value, level }));
   } catch (error) { problem.textContent = error.message; problem.hidden = false; }
 });
 
 // A code that was scanned: the camera opened this page with the tag after the #.
-function showRead() {
+// What a signed book's signature says, in words. Only a signature that checks out against the maker's key is "signed".
+const SEAL = {
+  signed: ['seal ok', 'Signed by the maker. The signature checks out.'],
+  forged: ['seal bad', 'This code says it is signed, but the signature does not check out. It is not one of the signed books.'],
+  unchecked: ['seal wait', 'This code says it is signed. The maker’s key is not published yet, so the signature cannot be checked here.'],
+};
+async function showRead() {
   const box = $('read');
   if (!location.hash || location.hash === '#') { box.hidden = true; return; }
-  const tag = readTag(location.hash);
+  const tag = readTag(location.hash), asked = location.hash;
+  const seal = tag ? await checkSignature(tag, SIGN_PUBLIC_KEY) : null;
+  if (location.hash !== asked) return; // another code was opened meanwhile
   box.replaceChildren(...(tag ? [
     el('h2', { text: 'This code says' }),
+    SEAL[seal] ? el('p', { class: SEAL[seal][0], text: SEAL[seal][1] }) : null,
     el('p', { class: 'codes-id', text: tag.id }),
     facts(tag),
-    metadataBox(tag),
     el('p', { class: 'soft', text: 'Read on this device from the code itself. Nothing was looked up, and this page cannot tell whether the code was copied.' }),
   ] : [el('h2', { text: 'Not one of our codes' }), el('p', { class: 'soft', text: 'This address does not hold a tag this page can read.' })]));
   box.hidden = false;
