@@ -1,5 +1,6 @@
 // Pip's own words in the chat, for when ChatGPT is off, busy or out of reach. A few topics, matched by keywords.
 // Keys are English sentences, translated like the rest of the game.
+/** @type {[RegExp, string][]} */
 const TOPICS = [
   [/\b(hi|hello|hey|ahoj|čau|cau|hallo|hola|salut|ciao|cześć|привет)\b/i, 'Hi! I am Pip the Bot. Ask me about the game, the teams or the rules of Life.'],
   [/rule|how.*play|pravidl|hrát|hrat|regel|regla|règle/i, 'Draw on the small square, then on the bigger one, and wake each up. Then make your prophecy: does life go on, or die out? Beep always bets the other way.'],
@@ -10,6 +11,7 @@ const TOPICS = [
   [/privacy|data|soukrom|daten|datos/i, 'Our messages stay on this device. When ChatGPT answers for me, your message goes to OpenAI and nothing is kept by the game. Please never share personal details.'],
   [/grow|continue|bigger|world/i, 'Open a world in the gallery and press Continue this world. The board doubles, and so do the drawings and the time it may live.'],
 ];
+/** @param {string} text @returns {string} */
 export function pipAnswer(text) {
   for (const [pattern, answer] of TOPICS) if (pattern.test(text)) return answer;
   return 'My big brain is resting right now, so I only know a little. Ask me about the rules, the teams, Beep or growing worlds.';

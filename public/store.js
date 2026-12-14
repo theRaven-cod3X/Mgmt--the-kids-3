@@ -9,25 +9,105 @@ const MUSIC_KEY = 'gol.musicVolume';
 const MUSIC_DEFAULT = 50; // percent
 const COLORS = ['#1F5FA8', '#B5462F', '#3E9B5F', '#E39B1C', '#7A4FA3', '#12305C'];
 
-function read(key, fallback) { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } }
+/**
+ * A game as this device keeps it, newest first in the player's list.
+ * @typedef {object} GameRecord
+ * @property {string} id
+ * @property {string} small the drawings, one digit per cell
+ * @property {string} big
+ * @property {'lives' | 'dies'} guess
+ * @property {boolean} right
+ * @property {number} generations
+ * @property {string} levels the mosaic, one digit per cell
+ * @property {string} at when it was played
+ * @property {boolean} shared
+ * @property {string | null} deleteToken
+ * @property {number} level
+ * @property {number} size
+ * @property {string | null} parent
+ * @property {string | null} team
+ * @property {boolean} [versus] against a human: never sent
+ */
+/** @typedef {{ salt: string, hash: string, iterations: number }} PinHash */
+/** @typedef {{ fails: number, until: number }} PinLock */
+/**
+ * One player on this device. The fields after `games` are added later, by the screens that need them.
+ * @typedef {object} Player
+ * @property {string} id
+ * @property {string} tag
+ * @property {string | null} name
+ * @property {string} color
+ * @property {string} kind 'human', 'cat', 'dog', 'snake' or 'mouse'
+ * @property {string} gate 'ok' or 'young'
+ * @property {string | null} wallet
+ * @property {boolean} walletSkipped
+ * @property {boolean} share
+ * @property {string | null} ageGroup
+ * @property {string | null} value
+ * @property {boolean} valueAsked
+ * @property {boolean} shareValue
+ * @property {GameRecord[]} games
+ * @property {string | null} [walletApp]
+ * @property {boolean} [walletCustom]
+ * @property {string | null} [session]
+ * @property {import('./api.js').DaoProfile | null} [dao]
+ * @property {{ verdict: string, proof: string | null, at: string }} [humanCheck]
+ * @property {boolean} [declaredAi]
+ * @property {PinHash} [pin]
+ * @property {PinLock} [pinLock]
+ * @property {string | null} [nameToken]
+ * @property {string | null} [nameRejected]
+ * @property {string | null} [userId]
+ * @property {string | null} [team]
+ * @property {string[]} [values]
+ * @property {string | null} [profileType]
+ * @property {string[]} [profileTypes]
+ * @property {{ step: number, stopped: boolean }} [cryptoQuiz]
+ * @property {boolean} [cryptoReady]
+ * @property {{ name: string, why: string }} [hero]
+ * @property {unknown} [dreams]
+ * @property {{ value?: string, ageGroup?: string | null }} [answers] from older versions
+ */
+
+/**
+ * What localStorage holds under `key`, or `fallback`. The stored shape is the one this file wrote.
+ * @template T
+ * @param {string} key
+ * @param {T} fallback
+ * @returns {T}
+ */
+function read(key, fallback) { try { return JSON.parse(/** @type {string} */ (localStorage.getItem(key))) ?? fallback; } catch { return fallback; } }
+/** @param {string} key @param {unknown} value */
 function write(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch { return false; } }
 
 const randomId = () => Array.from(crypto.getRandomValues(new Uint8Array(8)), (b) => b.toString(16).padStart(2, '0')).join('');
-let profiles = read(KEY, []);
+let profiles = read(KEY, /** @type {Player[]} */ ([]));
 // Older players get a leaderboard tag the first time the page loads with this version.
 if (profiles.some((p) => !p.tag || p.ageGroup === undefined)) {
   profiles.forEach((p) => { p.tag = p.tag || randomId(); if (p.ageGroup === undefined) p.ageGroup = (p.answers && p.answers.ageGroup) || null; });
   write(KEY, profiles);
 }
+/** @type {Player | null} */
 let current = null; // kept in memory only, so every visit starts signed out
 
 
 export const store = {
+  /** @returns {Player[]} */
   list: () => profiles,
+  /** @returns {Player | null} */
   current: () => current,
+  /** @param {string} id */
   signIn(id) { current = profiles.find((p) => p.id === id) || null; return current; },
   signOut() { current = null; },
+  /**
+   * @param {string} name
+   * @param {string} gate
+   * @param {string} [kind]
+   * @param {string | null} [ageGroup]
+   * @returns {Player}
+   */
   create(name, gate, kind = 'human', ageGroup = null) {
+    /** @type {Player} */
     const profile = {
       id: randomId(), // random, not derived from the device: this is not a fingerprint
       tag: randomId(), // random too; sent with shared games so the leaderboard can count wins
@@ -46,15 +126,24 @@ export const store = {
     return profile;
   },
   save() { write(KEY, profiles); },
+  /** @param {string} id */
   remove(id) { profiles = profiles.filter((p) => p.id !== id); if (current && current.id === id) current = null; write(KEY, profiles); },
+  /** @returns {boolean} */
   wantsSound: () => read(SOUND_KEY, false),
+  /** @param {boolean} on */
   setSound(on) { write(SOUND_KEY, on); },
   musicVolume() { const v = Number(read(MUSIC_KEY, MUSIC_DEFAULT)); return Number.isFinite(v) ? Math.min(100, Math.max(0, Math.round(v))) : MUSIC_DEFAULT; },
+  /** @param {number | string} percent */
   setMusicVolume(percent) { write(MUSIC_KEY, Math.min(100, Math.max(0, Math.round(Number(percent)) || 0))); },
-  theme: () => read(THEME_KEY, null),
+  /** @returns {string | null} */
+  theme: () => read(THEME_KEY, /** @type {string | null} */ (null)),
+  /** @param {string | null} name */
   setTheme(name) { write(THEME_KEY, name); },
+  /** @returns {boolean} */
   creditsSeen: () => read(SEEN_KEY, false),
   markCreditsSeen() { write(SEEN_KEY, true); },
-  language: () => read(LANG_KEY, null),
+  /** @returns {string | null} */
+  language: () => read(LANG_KEY, /** @type {string | null} */ (null)),
+  /** @param {string} code */
   setLanguage(code) { write(LANG_KEY, code); },
 };

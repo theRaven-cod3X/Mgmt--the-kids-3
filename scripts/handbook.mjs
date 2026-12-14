@@ -5,6 +5,7 @@ import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { HANDBOOK } from '../public/handbook.js';
 
+/** @type {Record<string, string>} */
 const ALT = {
   'screen-home.png': 'The first screen of the game on a phone: the welcome picture, the name of the game, one big green New game button and a few short guides under it. Two buttons sit in the top corner.',
   'screen-step-who.png': 'Step 1 of 10, Who is this player? Six picture tiles: a person, a cat, a dog, a snake, a mouse, and Planet Earth marked coming soon. An orange Back arrow and a green Next arrow at the bottom.',

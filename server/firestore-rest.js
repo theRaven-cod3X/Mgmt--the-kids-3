@@ -10,10 +10,36 @@
 //   begin() → tx   rollback(tx)
 import { createSign } from 'node:crypto';
 
+/** @typedef {import('./types.js').FirestoreValue} FirestoreValue */
+/** @typedef {import('./types.js').DocData} DocData */
+/** @typedef {import('./types.js').Condition} Condition */
+/** @typedef {import('./types.js').FirestoreQuery} FirestoreQuery */
+/** @typedef {import('./types.js').FirestoreWrite} FirestoreWrite */
+/** @typedef {import('./types.js').ServiceAccount} ServiceAccount */
+/** @template [T=DocData] @typedef {import('./types.js').FirestoreDoc<T>} FirestoreDoc */
+// A value as Firestore's REST API writes it: one key that names its type.
+/**
+ * @typedef {{ nullValue: null } | { booleanValue: boolean } | { integerValue: string } | { doubleValue: number | string }
+ *   | { stringValue: string } | { timestampValue: string } | { referenceValue: string }
+ *   | { arrayValue: { values?: RestValue[] } } | { mapValue: { fields?: RestFields } }} RestValue
+ */
+/** @typedef {Record<string, RestValue>} RestFields */
+/** @typedef {{ name: string, fields?: RestFields }} RestDoc */
+/** @typedef {{ fieldFilter: { field: { fieldPath: string }, op: string, value: RestValue } } | { compositeFilter: { op: string, filters: RestFilter[] } }} RestFilter */
+/**
+ * @typedef {{ from: { collectionId: string }[], where?: RestFilter,
+ *   orderBy?: { field: { fieldPath: string }, direction: string }[], limit?: number }} RestQuery
+ */
+/**
+ * @typedef {{ delete?: string, update?: { name: string, fields: RestFields }, currentDocument?: { exists: boolean },
+ *   updateMask?: { fieldPaths: string[] }, updateTransforms?: { fieldPath: string, increment: { integerValue: string } | { doubleValue: number } }[] }} RestWrite
+ */
+
 const TOKEN_URI = 'https://oauth2.googleapis.com/token';
 const SCOPE = 'https://www.googleapis.com/auth/datastore';
 
 // ---------- values ----------
+/** @param {unknown} v @returns {RestValue} */
 export function encodeValue(v) {
   if (v === null || v === undefined) return { nullValue: null };
   if (typeof v === 'boolean') return { booleanValue: v };
@@ -23,6 +49,7 @@ export function encodeValue(v) {
   if (typeof v === 'object') return { mapValue: { fields: encodeFields(v) } };
   throw new TypeError(`Firestore cannot store a ${typeof v}`);
 }
+/** @param {RestValue | undefined} v @returns {FirestoreValue} */
 export function decodeValue(v) {
   if (!v || 'nullValue' in v) return null;
   if ('booleanValue' in v) return v.booleanValue;
@@ -35,18 +62,24 @@ export function decodeValue(v) {
   if ('mapValue' in v) return decodeFields(v.mapValue.fields);
   return null;
 }
+/** @type {(data?: object) => RestFields} */
 export const encodeFields = (data = {}) => Object.fromEntries(Object.entries(data).filter(([, v]) => v !== undefined).map(([k, v]) => [k, encodeValue(v)]));
+/** @type {(fields?: RestFields) => DocData} */
 export const decodeFields = (fields = {}) => Object.fromEntries(Object.entries(fields).map(([k, v]) => [k, decodeValue(v)]));
 
 // ---------- queries and writes ----------
+/** @type {Record<string, string>} */
 const OPS = { '==': 'EQUAL', '!=': 'NOT_EQUAL', '<': 'LESS_THAN', '<=': 'LESS_THAN_OR_EQUAL', '>': 'GREATER_THAN', '>=': 'GREATER_THAN_OR_EQUAL' };
+/** @param {Condition} condition @returns {RestFilter} */
 export function toRestFilter(condition) {
   if (condition.or) return { compositeFilter: { op: 'OR', filters: condition.or.map(toRestFilter) } };
   const [field, op, value] = condition;
   if (!OPS[op]) throw new Error(`Unknown operator ${op}`);
   return { fieldFilter: { field: { fieldPath: field }, op: OPS[op], value: encodeValue(value) } };
 }
+/** @param {FirestoreQuery} query @returns {RestQuery} */
 export function toStructuredQuery({ collection, where = [], orderBy = [], limit }) {
+  /** @type {RestQuery} */
   const query = { from: [{ collectionId: collection }] };
   const filters = where.map(toRestFilter);
   if (filters.length === 1) query.where = filters[0];
@@ -57,10 +90,12 @@ export function toStructuredQuery({ collection, where = [], orderBy = [], limit 
 }
 // set without merge replaces the whole document; with merge only the named fields change. increment adds to numbers
 // atomically (a missing field counts as 0), and works with or without set. exists: false means "create, never overwrite".
+/** @param {FirestoreWrite} write @param {string} root @returns {RestWrite} */
 export function toRestWrite(write, root) {
   const name = `${root}/${write.path}`;
   const precondition = write.exists === undefined ? {} : { currentDocument: { exists: write.exists } };
   if (write.delete) return { delete: name, ...precondition };
+  /** @type {RestWrite} */
   const out = { update: { name, fields: encodeFields(write.set || {}) }, ...precondition };
   if (write.merge) out.updateMask = { fieldPaths: Object.keys(write.set || {}) };
   if (write.increment) {
@@ -72,39 +107,47 @@ export function toRestWrite(write, root) {
 // ---------- signing in with a service account ----------
 // A short JSON Web Token signed with the service account's private key is traded for an access token, which is reused
 // until five minutes before it runs out. The key is read from a file outside the repository (FIREBASE_CREDENTIALS_FILE).
+/** @param {{ credentials: ServiceAccount, fetch?: typeof globalThis.fetch, now?: () => number }} options */
 export function serviceAccountTokens({ credentials, fetch = globalThis.fetch, now = Date.now }) {
+  /** @type {{ token: string, expires: number } | null} */
   let cached = null;
   return async function token() {
     if (cached && cached.expires - 300_000 > now()) return cached.token;
     const iat = Math.floor(now() / 1000), uri = credentials.token_uri || TOKEN_URI;
-    const part = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
+    const part = (/** @type {object} */ o) => Buffer.from(JSON.stringify(o)).toString('base64url');
     const header = { alg: 'RS256', typ: 'JWT', ...(credentials.private_key_id ? { kid: credentials.private_key_id } : {}) };
     const unsigned = `${part(header)}.${part({ iss: credentials.client_email, scope: SCOPE, aud: uri, iat, exp: iat + 3600 })}`;
     const signature = createSign('RSA-SHA256').update(unsigned).sign(credentials.private_key).toString('base64url');
     const res = await fetch(uri, { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' },
       body: new URLSearchParams({ grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer', assertion: `${unsigned}.${signature}` }).toString(), signal: AbortSignal.timeout(10_000) });
     if (!res.ok) throw Object.assign(new Error(`Firebase sign-in failed with ${res.status}`), { status: res.status });
-    const json = await res.json();
+    const json = /** @type {{ access_token: string, expires_in?: number | string }} */ (await res.json());
     cached = { token: json.access_token, expires: now() + (Number(json.expires_in) || 3600) * 1000 };
     return cached.token;
   };
 }
 
 // ---------- the client ----------
+/**
+ * @param {{ projectId: string, database?: string, credentials?: ServiceAccount | null, emulatorHost?: string | null, baseUrl?: string | null,
+ *   fetch?: typeof globalThis.fetch, now?: () => number, timeoutMs?: number }} options
+ */
 export function createFirestoreClient({ projectId, database = '(default)', credentials = null, emulatorHost = null, baseUrl = null, fetch = globalThis.fetch, now = Date.now, timeoutMs = 10_000 }) {
   const root = `projects/${projectId}/databases/${database}/documents`;
   const api = baseUrl || (emulatorHost ? `http://${emulatorHost}/v1` : 'https://firestore.googleapis.com/v1');
   const token = credentials ? serviceAccountTokens({ credentials, fetch, now }) : async () => 'owner'; // the local emulator accepts any token
-  const encodePath = (p) => p.split('/').map(encodeURIComponent).join('/');
-  const idOf = (name) => decodeURIComponent(name.slice(name.lastIndexOf('/') + 1));
+  const encodePath = (/** @type {string} */ p) => p.split('/').map(encodeURIComponent).join('/');
+  const idOf = (/** @type {string} */ name) => decodeURIComponent(name.slice(name.lastIndexOf('/') + 1));
 
+  // Firestore's answer, as parsed JSON: each caller says what shape it expects.
+  /** @param {string} method @param {string} suffix @param {unknown} [body] @returns {Promise<unknown>} */
   async function call(method, suffix, body) {
     const res = await fetch(`${api}/${encodePath(root)}${suffix}`, {
       method, headers: { authorization: `Bearer ${await token()}`, 'content-type': 'application/json' },
       body: body === undefined ? undefined : JSON.stringify(body), signal: AbortSignal.timeout(timeoutMs),
     });
     if (res.status === 404 && method === 'GET') return null;
-    const json = await res.json().catch(() => ({}));
+    const json = /** @type {{ error?: { status?: string, message?: string } } | null} */ (await res.json().catch(() => ({})));
     if (!res.ok) {
       const detail = (json && json.error) || {};
       throw Object.assign(new Error(`Firestore answered ${res.status} ${detail.status || ''}: ${detail.message || ''}`.trim()), { status: res.status, code: detail.status || '' });
@@ -113,24 +156,29 @@ export function createFirestoreClient({ projectId, database = '(default)', crede
   }
 
   return {
+    /** @template [T=DocData] @param {string} path @param {{ tx?: string }} [options] @returns {Promise<FirestoreDoc<T> | null>} */
     async get(path, { tx } = {}) {
-      const json = await call('GET', `/${encodePath(path)}${tx ? `?transaction=${encodeURIComponent(tx)}` : ''}`);
-      return json ? { id: idOf(json.name), data: decodeFields(json.fields) } : null;
+      const json = /** @type {RestDoc | null} */ (await call('GET', `/${encodePath(path)}${tx ? `?transaction=${encodeURIComponent(tx)}` : ''}`));
+      return json ? { id: idOf(json.name), data: /** @type {T} */ (decodeFields(json.fields)) } : null;
     },
+    /** @template [T=DocData] @param {FirestoreQuery & { tx?: string }} q @returns {Promise<FirestoreDoc<T>[]>} */
     async query({ tx, ...query }) {
-      const rows = await call('POST', ':runQuery', { structuredQuery: toStructuredQuery(query), ...(tx ? { transaction: tx } : {}) });
-      return (Array.isArray(rows) ? rows : []).filter((r) => r.document).map((r) => ({ id: idOf(r.document.name), data: decodeFields(r.document.fields) }));
+      const rows = /** @type {{ document?: RestDoc }[] | null} */ (await call('POST', ':runQuery', { structuredQuery: toStructuredQuery(query), ...(tx ? { transaction: tx } : {}) }));
+      return (Array.isArray(rows) ? rows : []).filter((r) => r.document).map((r) => ({ id: idOf(/** @type {RestDoc} */ (r.document).name), data: /** @type {T} */ (decodeFields(/** @type {RestDoc} */ (r.document).fields)) }));
     },
+    /** @param {FirestoreWrite[]} writes @param {{ tx?: string }} [options] @returns {Promise<void>} */
     async commit(writes, { tx } = {}) {
       if (!writes.length) return;
       await call('POST', ':commit', { writes: writes.map((w) => toRestWrite(w, root)), ...(tx ? { transaction: tx } : {}) });
     },
-    async begin() { return (await call('POST', ':beginTransaction', { options: { readWrite: {} } })).transaction; },
+    /** @returns {Promise<string>} */
+    async begin() { return /** @type {{ transaction: string }} */ (await call('POST', ':beginTransaction', { options: { readWrite: {} } })).transaction; },
+    /** @param {string} tx */
     async rollback(tx) { await call('POST', ':rollback', { transaction: tx }); },
     // The database itself, including where it lives (locationId, e.g. eur3).
     async database() {
       const res = await fetch(`${api}/projects/${encodeURIComponent(projectId)}/databases/${encodeURIComponent(database)}`, { headers: { authorization: `Bearer ${await token()}` }, signal: AbortSignal.timeout(timeoutMs) });
-      const json = await res.json().catch(() => ({}));
+      const json = /** @type {{ locationId?: string }} */ (await res.json().catch(() => ({})));
       if (!res.ok) throw Object.assign(new Error(`Firestore answered ${res.status}`), { status: res.status });
       return json;
     },

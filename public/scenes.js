@@ -5,12 +5,15 @@ const PIP = `<path d="M368 300 V262 A32 32 0 0 1 432 262 V300 L421.3 292 L410.7 
     <path d="M391 279 Q400 286 409 279" fill="none" stroke-linecap="round"/>`;
 
 // The body is white (#EAF7F0) unless a colour is given: orange for a bet that life continues, yellow for a bet that it dies out.
+/** @param {string} label @param {string} [body] @returns {string} the <svg> */
 export function pipFace(label, body = '#EAF7F0') {
   return `<svg viewBox="352 204 96 102" role="img" aria-label="${label}"><g stroke="#1E2A44" stroke-width="4" stroke-linejoin="round">${PIP.replaceAll('#EAF7F0', body)}</g></svg>`;
 }
 
 // Santa brings Pip: the picture shown to players under 16.
+/** @param {string} label @returns {string} */
 export function christmasScene(label) {
+  /** @param {number} a @param {number} b */
   const rand = (a, b) => a + Math.random() * (b - a);
   let stars = '', snow = '';
   for (let i = 0; i < 26; i++) stars += `<circle class="star" style="--d:${rand(0, 2.4).toFixed(2)}s" cx="${rand(10, 790).toFixed(0)}" cy="${rand(10, 230).toFixed(0)}" r="${rand(1.2, 2.8).toFixed(1)}" fill="#FDF3C8"/>`;
@@ -60,7 +63,9 @@ ${snow}
 }
 
 // The opening: a little planet carrying presents round and round.
+/** @param {string} label @returns {string} */
 export function planetScene(label) {
+  /** @param {number} a @param {number} b */
   const rand = (a, b) => a + Math.random() * (b - a);
   let stars = '', gifts = '';
   for (let i = 0; i < 22; i++) stars += `<circle class="star" style="--d:${rand(0, 2.4).toFixed(2)}s" cx="${rand(8, 392).toFixed(0)}" cy="${rand(8, 292).toFixed(0)}" r="${rand(1, 2.4).toFixed(1)}" fill="#FDF3C8"/>`;
@@ -82,7 +87,9 @@ ${stars}
 }
 
 // Pip's spaceship. With `pilot` Pip sits in the window; without, the ship carries Pip's face as its badge.
+/** @param {string} label @param {boolean} [pilot] @returns {string} */
 export function spaceship(label, pilot = true) {
+  /** @param {number} x @param {number} y @param {number} k */
   const face = (x, y, k) => `<g transform="translate(${x} ${y}) scale(${k}) translate(-400 -258)" stroke="#1E2A44" stroke-width="${4 / k > 9 ? 9 : 4}" stroke-linejoin="round">${PIP}</g>`;
   return `<svg viewBox="0 0 300 160" role="img" aria-label="${label}">
 <g class="flame"><path d="M72 80 L22 62 L44 80 L22 98 Z" fill="#E39B1C"/><path d="M72 80 L40 71 L52 80 L40 89 Z" fill="#FDF3C8"/></g>
@@ -100,7 +107,9 @@ ${pilot ? `<clipPath id="ship-window"><circle cx="150" cy="80" r="25"/></clipPat
 // on a city of spires, Dad and Mom on the sofa, their dog Bonnie on the rug. Pip flies in through the open window
 // and gives Dad three hearts; Dad passes one to Mom and one to Bonnie; then everyone has a heart of their own and
 // is happy. The motion is in styles.css (.home-scene) and stands still, at its happy end, in calm mode.
+/** @param {string} label @returns {string} */
 export function homeScene(label) {
+  /** @param {number} x1 @param {number} y1 @param {number} dx @param {string} cls @param {string} colour */
   const arm = (x1, y1, dx, cls, colour) => `<path class="hs-arm ${cls}" d="M${x1} ${y1}l${dx} 15" stroke="${colour}" stroke-width="7" stroke-linecap="round" fill="none"/>`;
   const face = `<circle cx="-5" cy="100" r="1.7" fill="#1E2A44"/><circle cx="5" cy="100" r="1.7" fill="#1E2A44"/><circle cx="-9" cy="105" r="2.6" fill="#F4A9A0" opacity=".7"/><circle cx="9" cy="105" r="2.6" fill="#F4A9A0" opacity=".7"/><path d="M-5 105q5 5 10 0" fill="none" stroke="#1E2A44" stroke-width="1.7" stroke-linecap="round"/>`;
   const dad = `<g class="hs-person hs-dad" transform="translate(206 0)">${arm(-12, 122, -8, 'l', '#1F5FA8')}${arm(12, 122, 8, 'r', '#1F5FA8')}
@@ -121,6 +130,7 @@ export function homeScene(label) {
       <path class="hs-tongue" d="M126 136q0 7 3.5 7t3.5-7Z" fill="#F08AA0"/>
       <path d="M109 118q-9 2-8 16q1 5 5 4q5-6 6-16Z" fill="#8A5527"/></g>
     <path d="M104 135q5 7 13 6" fill="none" stroke="#D64545" stroke-width="3.5" stroke-linecap="round"/><circle cx="110" cy="141.5" r="2.2" fill="#F8D34C"/></g>`;
+  /** @param {number} n */
   const heart = (n) => `<g class="hs-heart hs-h${n}"><g class="hs-beat"><path d="M0 7C-13-3-6-13 0-6C6-13 13-3 0 7Z" fill="#FF5D7A" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/><ellipse cx="-4" cy="-5.5" rx="2.2" ry="1.4" fill="#fff" opacity=".75" transform="rotate(-30 -4 -5.5)"/></g></g>`;
   return `<svg class="home-scene" viewBox="0 0 320 180" role="img" aria-label="${label}">
     <defs><clipPath id="hs-room"><rect width="320" height="180" rx="18"/></clipPath><radialGradient id="hs-lamp"><stop offset="0" stop-color="#F8D34C" stop-opacity=".5"/><stop offset="1" stop-color="#F8D34C" stop-opacity="0"/></radialGradient></defs>
@@ -148,12 +158,14 @@ export function homeScene(label) {
 // player's board, a world that grows) and how a player is kept. Drawn like the home scene, each on its own pastel
 // tile, so it reads the same by day and by night. A sketch never carries the meaning alone: its card says it in words.
 const INK = '#1E2A44';
+/** @param {string} shirt @param {string} hair */
 const person = (shirt, hair) => `<path d="M10 64v-5a22 17 0 0 1 44 0v5Z" fill="${shirt}"/><circle cx="32" cy="29" r="16" fill="#F6D7B8"/>
   <path d="M16 27a16 16 0 0 1 32 0c-4-7-10-9-16-9s-12 2-16 9Z" fill="${hair}"/>
   <circle cx="26" cy="31" r="2" fill="${INK}"/><circle cx="38" cy="31" r="2" fill="${INK}"/>
   <circle cx="21.500" cy="36.500" r="3" fill="#F4A9A0" opacity=".7"/><circle cx="42.500" cy="36.500" r="3" fill="#F4A9A0" opacity=".7"/>
   <path d="M26 37q6 6 12 0" fill="none" stroke="${INK}" stroke-width="2.200" stroke-linecap="round"/>`;
 // A robot. Beep, the game's own AI, has square eyes and a straight mouth; a player who is an AI has round eyes and a smile.
+/** @param {string} body @param {string} dark @param {string} light @param {boolean} friendly */
 const robot = (body, dark, light, friendly) => `<path d="M32 7v9" stroke="${INK}" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="7" r="4.500" fill="${light}" stroke="${INK}" stroke-width="2"/>
   <rect x="5" y="27" width="8" height="14" rx="4" fill="${dark}"/><rect x="51" y="27" width="8" height="14" rx="4" fill="${dark}"/>
   <path d="M22 64v-3a10 8 0 0 1 20 0v3Z" fill="${dark}"/>
@@ -162,13 +174,16 @@ const robot = (body, dark, light, friendly) => `<path d="M32 7v9" stroke="${INK}
   <path d="M24 41q8 7 16 0" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>`
     : `<rect x="19" y="24" width="9" height="11" rx="3" fill="${INK}"/><rect x="36" y="24" width="9" height="11" rx="3" fill="${INK}"/><rect x="21" y="26" width="3" height="3" rx="1" fill="#fff"/><rect x="38" y="26" width="3" height="3" rx="1" fill="#fff"/>
   <path d="M23 43h18" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>`}`;
+/** @param {number} x @param {number} y @param {number} [k] */
 const heartAt = (x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})"><path d="M0 7C-13-3-6-13 0-6C6-13 13-3 0 7Z" fill="#FF5D7A" stroke="#fff" stroke-width="1.600" stroke-linejoin="round"/></g>`;
 const shackle = `<path d="M21 31v-10a11 11 0 0 1 22 0v10" fill="none" stroke="${INK}" stroke-width="4.500" stroke-linecap="round"/>`;
+/** @param {number} x @param {number} y @param {number} size @param {number} gap @param {number} n @param {number[]} live */
 const cells = (x, y, size, gap, n, live) => { // a little board: n by n squares, the live ones in blue
   let out = '';
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) out += `<rect x="${x + i * (size + gap)}" y="${y + j * (size + gap)}" width="${size}" height="${size}" rx="1" fill="${live.includes(j * n + i) ? '#1F5FA8' : '#E9E2D0'}"/>`;
   return out;
 };
+/** @type {Record<string, [string, string]>} paper colour and drawing, by name */
 const SKETCHES = {
   human: ['#FFE9C9', person('#1F5FA8', '#5B3A1E')],
   cat: ['#FFE3D3', `<path d="M13 31 15 9l15 11Z" fill="#F0A04B"/><path d="M51 31 49 9 34 20Z" fill="#F0A04B"/><path d="M17 24l1-9 7 5Z" fill="#F7C6B0"/><path d="M47 24l-1-9-7 5Z" fill="#F7C6B0"/>
@@ -235,10 +250,12 @@ const SKETCHES = {
 };
 export const SKETCH_NAMES = Object.keys(SKETCHES);
 // A splash of paint in a team's colour, for the favourite-colour question.
+/** @param {string} colour @returns {string} */
 export const paintBlob = (colour) => `<svg class="sketch" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#FFF8EA"/>
   <path d="M33 9c7-1 9 6 15 8s9 7 7 14 3 11-3 17-11 2-17 6-14 1-18-6-7-9-3-17-1-11 4-16 8-5 15-6Z" fill="${colour}"/><circle cx="12" cy="14" r="3.500" fill="${colour}"/><circle cx="55" cy="52" r="2.600" fill="${colour}"/>
   <path d="M22 22q5-6 12-6" fill="none" stroke="#fff" stroke-width="3.200" stroke-linecap="round" opacity=".55"/></svg>`;
 // With a label the drawing is read out; without one it is decoration next to words that already say it.
+/** @param {string} name @param {string} [label] @returns {string} */
 export function sketch(name, label = '') {
   const [paper, drawing] = SKETCHES[name] || SKETCHES.human;
   return `<svg class="sketch" viewBox="0 0 64 64" ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'}><rect width="64" height="64" rx="16" fill="${paper}"/>${drawing}</svg>`;

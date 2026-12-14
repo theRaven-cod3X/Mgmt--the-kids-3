@@ -4,15 +4,28 @@ import { qrCode, qrSvg } from './qr.js';
 import { newTag, tagLink, readTag, priceText, checkSignature, PRINT_LEVELS, SIGNED_EDITION, levelOf } from './tags.js';
 import { SITES, SIGN_PUBLIC_KEY } from './config.js';
 
-const $ = (id) => document.getElementById(id);
+/** @typedef {import('./tags.js').Tag} Tag */
+/** @typedef {string | number | boolean | null | undefined | ((event: Event) => unknown)} Attr text, an attribute, or an on… listener */
+/** @typedef {Node | string | null | undefined | false} Child */
+
+// Every element this page asks for by id is in codes.html.
+/** @param {string} id @returns {HTMLElement} */
+const $ = (id) => /** @type {HTMLElement} */ (document.getElementById(id));
+/**
+ * @template {keyof HTMLElementTagNameMap} K
+ * @param {K} tag
+ * @param {Record<string, Attr>} [attrs]
+ * @param {Child | Child[]} [children]
+ * @returns {HTMLElementTagNameMap[K]}
+ */
 const el = (tag, attrs = {}, children = []) => {
   const node = document.createElement(tag);
   for (const [k, v] of Object.entries(attrs)) {
-    if (k === 'text') node.textContent = v; // words from a code are only ever text, never markup
-    else if (k.startsWith('on')) node.addEventListener(k.slice(2), v);
-    else if (v !== false && v != null) node.setAttribute(k, v === true ? '' : v);
+    if (k === 'text') node.textContent = /** @type {string} */ (v); // words from a code are only ever text, never markup
+    else if (k.startsWith('on')) node.addEventListener(k.slice(2), /** @type {EventListener} */ (v));
+    else if (v !== false && v != null) node.setAttribute(k, /** @type {string} */ (v === true ? '' : v));
   }
-  node.append(...[].concat(children).filter(Boolean));
+  node.append(.../** @type {(Node | string)[]} */ (/** @type {Child[]} */ ([]).concat(children).filter(Boolean)));
   return node;
 };
 // The game's day or night, when this device has chosen one there.
@@ -25,21 +38,28 @@ const SITE = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? location.ori
 // The picture of a code: a real image, so that pressing and holding it (or a right click) can save it anywhere,
 // also where a page is not allowed to start a download by itself.
 // Eight dots to a module, with the quiet border a camera needs.
+/** @param {string} link */
 function drawn(link) {
   const code = qrCode(link, { level: 'M' }), quiet = 4, scale = 8, side = (code.size + quiet * 2) * scale;
-  const canvas = el('canvas', { width: side, height: side }), ctx = canvas.getContext('2d');
+  const canvas = el('canvas', { width: side, height: side }), ctx = /** @type {CanvasRenderingContext2D} */ (canvas.getContext('2d'));
   ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, side, side); ctx.fillStyle = '#000';
   for (let y = 0; y < code.size; y++) for (let x = 0; x < code.size; x++) if (code.dark(x, y)) ctx.fillRect((x + quiet) * scale, (y + quiet) * scale, scale, scale);
   return canvas;
 }
+/** @param {string} link @param {string} label */
 function picture(link, label) {
   const canvas = drawn(link);
   return el('img', { class: 'codes-qr', src: canvas.toDataURL('image/png'), width: canvas.width, height: canvas.height, alt: label });
 }
-const facts = (tag) => el('dl', { class: 'codes-facts' }, [
+// A tag that claims to be signed shows its number and price only when the maker's signature checks out.
+/** @param {Tag} tag @param {boolean} [proven] */
+const facts = (tag, proven = true) => !proven ? el('dl', { class: 'codes-facts' }, [
+  el('dt', { text: 'Print quality' }), el('dd', { text: 'Says it is signed: not proven' }),
+  el('dt', { text: 'Price' }), el('dd', { text: 'None until the signature is proven' }),
+]) : el('dl', { class: 'codes-facts' }, [
   ...(tag.name ? [el('dt', { text: 'Name' }), el('dd', { text: tag.name })] : []),
   el('dt', { text: 'Place' }), el('dd', { text: tag.location || 'not said' }),
-  el('dt', { text: 'Print quality' }), el('dd', { text: levelOf(tag.level).name + (tag.number ? `, number ${tag.number} of ${SIGNED_EDITION.size}` : '') }),
+  el('dt', { text: 'Print quality' }), el('dd', { text: /** @type {import('./tags.js').PrintLevel} */ (levelOf(tag.level)).name + (tag.number ? `, number ${tag.number} of ${SIGNED_EDITION.size}` : '') }),
   el('dt', { text: 'Price' }), el('dd', { text: priceText(tag) }),
   ...(tag.made ? [el('dt', { text: 'Made' }), el('dd', { text: tag.made })] : []),
 ]);
@@ -50,14 +70,18 @@ PRINT_LEVELS.forEach((l, i) => levels.append(el('label', { class: 'codes-level' 
   el('span', { class: 'codes-level-name', text: l.name }), el('span', { class: 'codes-level-price', text: priceText(l) }),
 ])));
 $('signed-note').textContent = `Each level costs ten times the one before. Signed books are not made here: there are ${SIGNED_EDITION.size} of them, signed by the maker on his own server, at ${priceText(SIGNED_EDITION)} each.`;
+/** @param {Blob} blob @param {string} name */
 const save = (blob, name) => { const a = el('a', { href: URL.createObjectURL(blob), download: name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); };
 // The same picture as a file.
+/** @param {string} link @returns {Promise<Blob | null>} */
 const png = (link) => new Promise((done) => drawn(link).toBlob(done, 'image/png'));
+/** @param {string} text @param {HTMLElement} note @param {string} said */
 async function copy(text, note, said) {
   try { await navigator.clipboard.writeText(text); note.textContent = said; } catch { note.textContent = 'Copying did not work here. Select the text and copy it by hand.'; }
 }
 
 // A code that was just made.
+/** @param {Tag} tag */
 function showMade(tag) {
   const link = tagLink(tag, SITE), note = el('p', { class: 'codes-note', role: 'status' });
   const made = $('made');
@@ -67,7 +91,7 @@ function showMade(tag) {
     el('p', { class: 'codes-id', text: tag.id }),
     facts(tag),
     el('div', { class: 'actions' }, [
-      el('button', { class: 'btn primary', type: 'button', text: 'Save as a picture', onclick: async () => save(await png(link), `code-${tag.id}.png`) }),
+      el('button', { class: 'btn primary', type: 'button', text: 'Save as a picture', onclick: async () => save(/** @type {Blob} */ (await png(link)), `code-${tag.id}.png`) }),
       el('button', { class: 'btn', type: 'button', text: 'Save as SVG', onclick: () => save(new Blob([qrSvg(link, { level: 'M' })], { type: 'image/svg+xml' }), `code-${tag.id}.svg`) }),
       el('button', { class: 'btn', type: 'button', text: 'Copy the link', onclick: () => copy(link, note, 'The link is copied.') }),
     ]),
@@ -85,17 +109,18 @@ $('make').addEventListener('submit', (event) => {
   const problem = $('make-error');
   try {
     problem.hidden = true;
-    const level = (document.querySelector('input[name="level"]:checked') || {}).value;
-    showMade(newTag({ name: $('tag-name').value, location: $('tag-location').value, level }));
-  } catch (error) { problem.textContent = error.message; problem.hidden = false; }
+    const level = /** @type {HTMLInputElement | { value?: undefined }} */ (document.querySelector('input[name="level"]:checked') || {}).value;
+    showMade(newTag({ name: /** @type {HTMLInputElement} */ ($('tag-name')).value, location: /** @type {HTMLInputElement} */ ($('tag-location')).value, level }));
+  } catch (error) { problem.textContent = /** @type {Error} */ (error).message; problem.hidden = false; }
 });
 
 // A code that was scanned: the camera opened this page with the tag after the #.
 // What a signed book's signature says, in words. Only a signature that checks out against the maker's key is "signed".
+/** @type {Record<string, [string, string]>} */
 const SEAL = {
   signed: ['seal ok', 'Signed by the maker. The signature checks out.'],
   forged: ['seal bad', 'This code says it is signed, but the signature does not check out. It is not one of the signed books.'],
-  unchecked: ['seal wait', 'This code says it is signed. The maker’s key is not published yet, so the signature cannot be checked here.'],
+  unchecked: ['seal bad', 'This code says it is signed, but its signature cannot be checked here (the maker’s key is not published yet, or this browser cannot check it). Treat it as not signed.'],
 };
 async function showRead() {
   const box = $('read');
@@ -105,9 +130,9 @@ async function showRead() {
   if (location.hash !== asked) return; // another code was opened meanwhile
   box.replaceChildren(...(tag ? [
     el('h2', { text: 'This code says' }),
-    SEAL[seal] ? el('p', { class: SEAL[seal][0], text: SEAL[seal][1] }) : null,
+    ...(SEAL[/** @type {string} */ (seal)] ? [el('p', { class: SEAL[/** @type {string} */ (seal)][0], text: SEAL[/** @type {string} */ (seal)][1] })] : []), // seal is set whenever tag is
     el('p', { class: 'codes-id', text: tag.id }),
-    facts(tag),
+    facts(tag, seal !== 'forged' && seal !== 'unchecked'),
     el('p', { class: 'soft', text: 'Read on this device from the code itself. Nothing was looked up, and this page cannot tell whether the code was copied.' }),
   ] : [el('h2', { text: 'Not one of our codes' }), el('p', { class: 'soft', text: 'This address does not hold a tag this page can read.' })]));
   box.hidden = false;

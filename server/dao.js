@@ -3,13 +3,15 @@
 import { createHash, createPublicKey, verify } from 'node:crypto';
 import { encode, convertBits, addressBytes } from '../public/bech32.js';
 
+/** @type {(...parts: (string | Uint8Array)[]) => Buffer} */
 const sha256 = (...parts) => createHash('sha256').update(Buffer.concat(parts.map((p) => (typeof p === 'string' ? Buffer.from(p) : p)))).digest();
 
 // ---------- wallet addresses ----------
 // A Cosmos address is the bech32 form of RIPEMD-160(SHA-256(compressed public key)).
+/** @param {Uint8Array} publicKey @param {string} [prefix] @returns {string} */
 export function addressFromPublicKey(publicKey, prefix = 'cosmos') {
   const hash = createHash('ripemd160').update(sha256(publicKey)).digest();
-  return encode(prefix, convertBits([...hash], 8, 5, true));
+  return encode(prefix, /** @type {number[]} */ (convertBits([...hash], 8, 5, true))); // bytes always regroup, so never null
 }
 
 // The DER wrapping Node needs around a 33-byte compressed secp256k1 key.
@@ -17,6 +19,7 @@ const SPKI_SECP256K1 = Buffer.from('3036301006072a8648ce3d020106052b8104000a0322
 
 // The document a wallet signs for ADR-036 "sign arbitrary data" (Keplr and Leap: signArbitrary).
 // Keys are in sorted order and nothing in them needs escaping, so this is the exact byte string the wallet signs.
+/** @param {string} signer @param {string} message @returns {Buffer} */
 export function adr036SignDoc(signer, message) {
   return Buffer.from(JSON.stringify({
     account_number: '0', chain_id: '', fee: { amount: [], gas: '0' }, memo: '',
@@ -26,6 +29,7 @@ export function adr036SignDoc(signer, message) {
 }
 
 // True only when the public key belongs to the address and the signature over the message is valid.
+/** @param {{ address: string, message: string, publicKey: unknown, signature: unknown }} signed publicKey and signature as the browser sent them (base64) */
 export function verifyWalletSignature({ address, message, publicKey, signature }) {
   try {
     const key = Buffer.from(String(publicKey), 'base64'), sig = Buffer.from(String(signature), 'base64');
@@ -38,6 +42,7 @@ export function verifyWalletSignature({ address, message, publicKey, signature }
 }
 
 // The exact words a wallet is asked to sign. They say what happens, and that nothing is paid.
+/** @param {{ action: string, address: string, nonce: string, name?: string | null }} challenge @returns {string} */
 export function daoMessage({ action, address, nonce, name }) {
   return [
     'Violent Night DAO',
@@ -52,6 +57,8 @@ export function daoMessage({ action, address, nonce, name }) {
 // ---------- game fingerprints and the daily ledger ----------
 // A game's fingerprint covers everything public about it. Anyone can recompute it from the gallery and replay the game.
 // A continued world (level 1 and up) also names the world it grew from, which has its own fingerprint.
+/** @typedef {Pick<import('./types.js').Game, 'id' | 'parentId' | 'level' | 'small' | 'big' | 'guess' | 'alive' | 'generations' | 'createdAt'>} ProvenGame */
+/** @param {ProvenGame} game @returns {string} */
 export function gameProof(game) {
   const lines = game.level
     ? ['violent-night/game/v2', game.id, game.parentId, game.level, game.small, game.big, game.guess, game.alive ? 1 : 0, game.generations, game.createdAt]
@@ -61,25 +68,32 @@ export function gameProof(game) {
 
 // A Merkle tree over one day's fingerprints, sorted by game ID. Leaves and inner nodes are hashed with different
 // prefixes (as in RFC 6962), and an odd node moves up unchanged, so no two different days can share a root.
+/** @type {(proof: string) => Buffer} */
 const leafHash = (proof) => sha256(Buffer.from([0]), Buffer.from(proof, 'hex'));
+/** @type {(left: Buffer, right: Buffer) => Buffer} */
 const nodeHash = (left, right) => sha256(Buffer.from([1]), left, right);
 
+/** @param {string[]} proofs @returns {Buffer[][]} */
 function levels(proofs) {
   const out = [proofs.map(leafHash)];
-  while (out.at(-1).length > 1) {
-    const below = out.at(-1), up = [];
+  while (/** @type {Buffer[]} */ (out.at(-1)).length > 1) {
+    const below = /** @type {Buffer[]} */ (out.at(-1)), up = [];
     for (let i = 0; i < below.length; i += 2) up.push(i + 1 < below.length ? nodeHash(below[i], below[i + 1]) : below[i]);
     out.push(up);
   }
   return out;
 }
 
+/** @param {string[]} proofs @returns {string | null} */
 export function merkleRoot(proofs) {
-  return proofs.length ? levels(proofs).at(-1)[0].toString('hex') : null;
+  return proofs.length ? /** @type {Buffer[]} */ (levels(proofs).at(-1))[0].toString('hex') : null;
 }
 
 // The hashes needed to climb from one game to the day's root, bottom first.
+/** @typedef {{ side: 'left' | 'right', hash: string }} PathStep */
+/** @param {string[]} proofs @param {number} index @returns {PathStep[]} */
 export function merklePath(proofs, index) {
+  /** @type {PathStep[]} */
   const path = [];
   for (const level of levels(proofs).slice(0, -1)) {
     const sibling = index ^ 1;
@@ -89,6 +103,7 @@ export function merklePath(proofs, index) {
   return path;
 }
 
+/** @param {string} proof @param {PathStep[]} path @param {string | null} root */
 export function verifyMerklePath(proof, path, root) {
   let hash = leafHash(proof);
   for (const step of path) hash = step.side === 'left' ? nodeHash(Buffer.from(step.hash, 'hex'), hash) : nodeHash(hash, Buffer.from(step.hash, 'hex'));
@@ -96,9 +111,15 @@ export function verifyMerklePath(proof, path, root) {
 }
 
 // One day's ledger: its entries in game-ID order and their root.
+/**
+ * @template {import('./types.js').LedgerEntry} E
+ * @param {E[]} entries
+ * @returns {{ entries: E[], root: string | null }}
+ */
 export function dayLedger(entries) {
   const sorted = [...entries].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
   return { entries: sorted, root: merkleRoot(sorted.map((e) => e.proof)) };
 }
 // What the game writes on a chain for a closed day: readable by anyone on a block explorer.
+/** @type {(day: string, root: string | null, games: number) => string} */
 export const anchorMemo = (day, root, games) => `violent-night/ledger/v1 ${day} ${root} ${games}`;

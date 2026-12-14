@@ -4,6 +4,7 @@ export const FIRST = ['Brave', 'Sleepy', 'Golden', 'Curious', 'Lucky', 'Mighty',
 export const SECOND = ['Owl', 'Dolphin', 'Sphinx', 'Cyclops', 'Pegasus', 'Satyr', 'Titan', 'Nymph', 'Centaur', 'Phoenix', 'Tortoise', 'Hydra', 'Griffin', 'Minotaur', 'Siren', 'Argonaut'];
 export const TAG = /^[0-9a-f]{16}$/;
 
+/** @param {string} tag @returns {string} */
 export function handleFor(tag) {
   if (!TAG.test(tag)) return 'Mystery Guest';
   // Mix the whole tag so the name gives nothing of the tag away.
