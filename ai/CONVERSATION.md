@@ -384,6 +384,12 @@ He sent back Claude's two corrections (the SDK's group module is licensed, so th
 
 **Done:** Yes to its own validators, and yes to the mix, with each proof doing its own job: stake is what a cheat loses, a licence NFT granted by vote says who may validate, and the game is what every validator replays (`public/consensus.js`, [the chain design](../docs/CHAIN.md), Part X of the Charter). Advised against letting games played raise a validator's weight: games can be faked by a machine, and the Charter forbids pay for play. The review of the DAO found its weak point, fake members, and added guards: a first vote only after 30 days and 7 days of play, a wait before decisions are carried out, a yearly ceiling on spending, sleeping members left out of turnout; and petitions, a citizens' panel drawn by lot, and every language. Checked on the web first: which SDK modules now need a paid licence, and a Cosmos Hub vote to end open contract uploads.
 
+## 63. 14 Dec, late evening
+
+> Build those ideas, the honor badges, field grants, Olympiad.
+
+**Done:** `public/civic.js`, Part XI of [the Charter](../docs/CHARTER.md), 12 tests. Honours: nine badges for service that cannot be sold or passed on and add nothing to a vote. Field grants: an equal yearly budget for each of the 27 fields, spent by programmes the Assembly votes on, for work published for everyone. The Games of Life: once a term, three events decided from games the chain replays, an olive wreath and no dukáty. Named *the Games of Life*, not an Olympiad: those words are protected by law in the Czech Republic.
+
 ## How Claude answered, in short
 
 - Built what was clear at once; asked only where a wrong guess was costly or touched the rules (the four account questions).

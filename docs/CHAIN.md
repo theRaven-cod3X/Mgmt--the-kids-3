@@ -27,7 +27,7 @@ The chain is its own blockchain built **on** the Cosmos SDK, used as an ordinary
 | Contracts | CosmWasm. New code is stored **only by a vote of the Assembly** |
 | DAO members | A `cw4-group` contract, as today |
 | Votes, juries, the Senate | Our contracts, following `public/governance.js` |
-| Worlds and licences (NFTs) | Our `cw721`-style contracts; a licence cannot be transferred |
+| Worlds, licences and honours (NFTs) | Our `cw721`-style contracts; a licence or an honour cannot be transferred |
 | Replaying games (proof of game) | Our module, following `proveGame()` in `public/consensus.js` |
 | Two small checks | Becoming a validator needs a valid licence; a delegation must not break the cap |
 
