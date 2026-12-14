@@ -456,6 +456,19 @@ describe('the deploy scripts themselves', { skip: noBash }, () => {
     assert.match(other.stdout, /reverse_proxy 127\.0\.0\.1:9000 \{/);
   });
 
+  test('vps-setup can serve the crossroads (malign.io) from the same server, files only', () => {
+    const both = helper('render_caddyfile "gameoflife.digital www.gameoflife.digital" 8080 "malign.io www.malign.io"');
+    assert.equal(both.status, 0, both.stderr);
+    assert.match(both.stdout, /^malign\.io, www\.malign\.io \{$/m);
+    assert.match(both.stdout, /root \* \/opt\/game\/current\/crossroads/);
+    assert.match(both.stdout, /frame-ancestors 'none'/);
+    // the crossroads block has no proxy to the game and no log
+    const block = both.stdout.slice(both.stdout.indexOf('malign.io, www.malign.io {'));
+    assert.doesNotMatch(block, /reverse_proxy|^\s*log\b/m);
+    // without CROSSROADS nothing changes
+    assert.doesNotMatch(helper('render_caddyfile "play.example" 9000').stdout, /file_server/);
+  });
+
   test('vps-setup tells a good Node version and a good site name from a bad one', () => {
     const yes = (call) => assert.equal(helper(call).status, 0, call);
     const no = (call) => assert.notEqual(helper(call).status, 0, call);
