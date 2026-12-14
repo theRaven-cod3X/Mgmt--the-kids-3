@@ -1,0 +1,101 @@
+# 📖 The handbook: every button, explained
+
+<!-- Written by scripts/handbook.mjs from public/handbook.js. Do not edit this page by hand: change the words there and run the script. -->
+
+Violent Night has few buttons, and every one of them can explain itself:
+
+- 👆 **Hold** your finger on a button (or rest the mouse on it) and a little note pops up. Holding never presses the button.
+- ❓ Tap the **?** at the top of any page for a short tour: one thing lights up at a time and a card explains it.
+- 📖 This same handbook lives inside the game: on the first screen, tap **Every button, explained**.
+
+New here? Start with the [README](../README.md). Grown-ups and builders: the [manual](MANUAL.md) has the rest.
+
+## 🧭 The top of the screen
+
+<img src="images/screen-home.png" width="230" alt="The first screen of the game on a phone: the menu along the top, the two-snake logo, and the list of players">
+<img src="images/screen-start.png" width="230" alt="Who do you play against? Three choices: Beep the AI, a human, or a bigger world">
+
+The bar at the top stays with you on every page. The words on the left take you places. The round corner on the right is yours.
+
+| | Button | What it does |
+|:-:|---|---|
+| ▶️ | **Play** | Start a game, or go back to the one you are playing. |
+| 📬 | **Inbox** | Notes from Pip the Bot, and everything you wrote to him. |
+| 🖼️ | **Gallery** | Mosaics of finished games. Press play on one to watch its world move. |
+| 🏆 | **Leaderboard** | How the three teams, the players and Beep are doing. |
+| 💌 | **Invite** | A link to send to a friend, so they can play too. |
+| 🎁 | **Donate** | For grown-ups: ways to help the game grow. |
+| ℹ️ | **About** | What the game keeps about you (very little) and the rules it follows. |
+| 🌐 | **Language** | Choose the language the game speaks. |
+| 🔈 | **Music** | Turn the music on or off. |
+| 🌙 | **Day and night** | Switch between the light page and the dark one. |
+| 🟢 | **Your player** | Your nickname, your team, your PIN and your games. |
+| ❓ | **Help** | A short tour of the page you are on: one thing lights up at a time, and a card explains it. |
+| ⚙️ | **Settings** | The music and its volume, and how to put the game on your home screen. |
+
+## 🎛️ The bottom bar
+
+<img src="images/screen-draw.png" width="230" alt="A drawing level: the board, and under it the orange arrow, the round green play button and a green arrow with a padlock">
+<img src="images/screen-ready.png" width="230" alt="The same level after the drawing was watched: the green arrow is open">
+<img src="images/screen-result.png" width="230" alt="After the game: a mosaic, and the bar offers the gallery, watch it again, and a new game">
+
+In a game, the bar at the bottom works like a music player: back, play, forward. Only one thing is green at a time. Green is the thing to do next.
+
+| | Button | What it does |
+|:-:|---|---|
+| 🟧 | **Previous level** | The orange arrow on the left goes back one level. A game has three levels: two drawings and a prophecy. |
+| ⏯️ | **The round button** | Play, pause or stop. On a drawing it says “Wake it up”: your drawing runs on its own, so you see what it does. |
+| 🟩 | **Next level** | The green arrow on the right goes on. A padlock means “not yet”: tap it and it tells you what to do first. |
+| 🔮 | **Life continues, or Life dies out** | On level 3 the two big buttons are your prophecy. Choose once. Beep takes the other side. |
+| ⏭️ | **Skip to the end** | While the world runs: jump straight to how it ends. |
+| 🏁 | **After the game** | Gallery shows everyone’s mosaics, the round button plays your game again, and the green arrow starts a new game. |
+| ✖️ | **End game** | The small red button at the top of a level leaves the game and goes home. |
+| 🎲 | **Random and Erase** | Under the board: Random fills the square by chance, Erase clears it. |
+
+## 👻 Pip the Bot and the pop-ups
+
+<img src="images/screen-pip-chat.png" width="230" alt="The chat with Pip the Bot, open above the bottom bar">
+<img src="images/screen-tip.png" width="230" alt="A finger holds the round button, and a dark note above it says what the button does">
+<img src="images/screen-tour.png" width="230" alt="The tour: the page is dimmed, the round button is lit, and a card explains it">
+
+Pip floats in the corner of every page. Pip himself is always white. The ring around him tells you how the game is going.
+
+| | Button | What it does |
+|:-:|---|---|
+| 👻 | **Tap Pip** | Tap Pip to talk with him. ChatGPT can answer for Pip and keeps the talk kind. Never tell him your real name, school or address. |
+| ⚪ | **Silver ring** | Pip is waiting for a player, or Beep keeps winning. |
+| 🟢 | **Team ring** | While you play, the ring wears your team’s colour: red, green or blue. |
+| 🌈 | **Rainbow ring** | You just won, or you win nearly every game. |
+| 👆 | **Hold a button** | Hold your finger on a button, or rest the mouse on it, and a little note says what it does. Holding never presses the button. |
+| 🔦 | **The tour** | The ? at the top walks you round the page. Your very first drawing gets a short tour by itself. |
+
+## 🌍 The gallery and growing worlds
+
+<img src="images/screen-gallery.png" width="230" alt="The gallery: a grid of mosaics, each with a small round play button; one of them is playing">
+<img src="images/screen-worlds.png" width="230" alt="Choose a board: finished worlds, each marked 32 to 64, ready to grow">
+
+Every finished game leaves a mosaic in the gallery. A world does not have to end there: anyone can make it grow.
+
+| | Button | What it does |
+|:-:|---|---|
+| ▶️ | **Play on a picture** | Press the round button on a picture to watch that world move. Press it again to pause. |
+| 🔍 | **Tap a picture** | Open the game: where it started, its mosaic and its numbers. |
+| 🌱 | **Continue this world** | Grow it: the board becomes twice as wide, the old world sits in one corner, and you add two new drawings. |
+| 🗺️ | **A bigger world** | Starting a game? Choose “A bigger world” and pick any finished world to grow, even as a brand-new player. |
+| ✅ | **Check this game** | Your own device plays the game again to prove that nobody cheated. |
+
+## 🧰 For builders: how the pop-ups are made
+
+Every pop-up comes from one small file with no outside library, [`public/popups.js`](../public/popups.js):
+
+| Call | What it does |
+|---|---|
+| `installTips()` | Any element with a `data-tip` attribute shows its tip on hover, on keyboard focus, and when a finger holds a button down. |
+| `startTour(steps, labels)` | Dims the page, lights up one element per step and explains it on a card with an arrow. A step is `{ element, popover: { title, description, link? } }`. |
+| `say(text)` | A short message above the bottom bar that leaves by itself. |
+| `setAside(...keep)` | Puts the rest of the page out of reach (no clicks, no Tab key, not read aloud) while something covers it; returns the function that brings it back. |
+| `placeNear(anchor, size, screen)` | Plain arithmetic that decides where a pop-up goes and where its arrow points. Tested in `test/popups.test.js`. |
+
+The words of this handbook live in [`public/handbook.js`](../public/handbook.js). The game’s little book, the button tips and this page all read them from there.
+
+RTPP 🙏❤️

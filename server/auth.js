@@ -1,0 +1,107 @@
+// Registration and sign-in for players who want their games kept: a bot check, then Google sign-in.
+//
+// 1. The bot check is Cloudflare Turnstile. Its verdict is one of: 'possibly-human' (passed), 'unverified' (failed or
+//    could not run: still allowed to play), 'ai' (the player pressed "See me as an AI instead"), 'unchecked' (Turnstile
+//    is not set up). The server signs the verdict so it can be trusted later, at registration, without storing anything.
+// 2. Sign-in is Google's: the browser gets an ID token from Google and the server checks its signature against Google's
+//    published keys, its audience (our client ID), issuer and expiry. Two-step verification is handled by Google for the
+//    Google account; the token does not say whether it was used, so the game cannot check it.
+//    Kept: a keyed hash of Google's account number (sub), never the email, name or photo.
+// 3. A session is a random token held by the device; the server keeps only its SHA-256 hash, for 30 days.
+import { createHash, createHmac, createPublicKey, randomBytes, timingSafeEqual, verify } from 'node:crypto';
+
+export const SESSION_DAYS = 30;
+export const VERDICTS = ['possibly-human', 'unverified', 'ai', 'unchecked'];
+const VERDICT_MS = 24 * 60 * 60_000; // a signed verdict is good for a day: long enough to finish registering
+const sha = (text) => createHash('sha256').update(text).digest('hex');
+const sameText = (a, b) => { const x = Buffer.from(String(a)), y = Buffer.from(String(b)); return x.length === y.length && timingSafeEqual(x, y); };
+
+// ---------- Cloudflare Turnstile ----------
+export function createTurnstile({ secret = process.env.TURNSTILE_SECRET_KEY, siteKey = process.env.TURNSTILE_SITE_KEY, fetchImpl = fetch } = {}) {
+  if (!secret || !siteKey) return null;
+  return {
+    siteKey,
+    // true when Cloudflare says the token is valid. Never throws: a failure is simply not a pass.
+    async passes(token) {
+      if (typeof token !== 'string' || !token || token.length > 2048) return false;
+      try {
+        const response = await fetchImpl('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+          method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ secret, response: token }), signal: AbortSignal.timeout(8000),
+        });
+        const data = await response.json();
+        return data.success === true;
+      } catch { return false; }
+    },
+  };
+}
+
+// A verdict the server signed, so the browser can hand it back at registration: "verdict.time.signature".
+export function verdictSigner(secret) {
+  const sign = (verdict, at) => createHmac('sha256', secret).update(`human:v1:${verdict}:${at}`).digest('base64url');
+  return {
+    seal(verdict, at = Date.now()) { return `${verdict}.${at}.${sign(verdict, at)}`; },
+    open(proof, now = Date.now()) {
+      const [verdict, at, mac] = String(proof || '').split('.');
+      if (!VERDICTS.includes(verdict) || !/^\d{10,15}$/.test(at || '') || !mac) return null;
+      if (!sameText(mac, sign(verdict, Number(at))) || now - Number(at) > VERDICT_MS || Number(at) > now + 60_000) return null;
+      return { verdict, at: new Date(Number(at)).toISOString() };
+    },
+  };
+}
+
+// ---------- Google sign-in ----------
+const GOOGLE_ISSUERS = ['accounts.google.com', 'https://accounts.google.com'];
+export function createGoogleVerifier({ clientId = process.env.GOOGLE_CLIENT_ID, fetchImpl = fetch, now = () => Date.now() } = {}) {
+  if (!clientId) return null;
+  let keys = null, keysUntil = 0;
+  const loadKeys = async () => {
+    if (keys && now() < keysUntil) return keys;
+    const response = await fetchImpl('https://www.googleapis.com/oauth2/v3/certs', { signal: AbortSignal.timeout(8000) });
+    if (!response.ok) throw new Error('Google keys unavailable');
+    keys = (await response.json()).keys || [];
+    keysUntil = now() + 60 * 60_000;
+    return keys;
+  };
+  return {
+    clientId,
+    // The token's claims when it is genuine and meant for us, else null.
+    async verify(token) {
+      const parts = String(token || '').split('.');
+      if (parts.length !== 3 || token.length > 4096) return null;
+      let header, claims;
+      try { header = JSON.parse(Buffer.from(parts[0], 'base64url')); claims = JSON.parse(Buffer.from(parts[1], 'base64url')); } catch { return null; }
+      if (header.alg !== 'RS256' || typeof header.kid !== 'string') return null;
+      let jwk;
+      try { jwk = (await loadKeys()).find((k) => k.kid === header.kid); } catch { return null; }
+      if (!jwk) return null;
+      const ok = verify('RSA-SHA256', Buffer.from(`${parts[0]}.${parts[1]}`), createPublicKey({ key: jwk, format: 'jwk' }), Buffer.from(parts[2], 'base64url'));
+      const seconds = Math.floor(now() / 1000);
+      if (!ok || claims.aud !== clientId || !GOOGLE_ISSUERS.includes(claims.iss) || typeof claims.sub !== 'string' || !(claims.exp > seconds - 60) || claims.iat > seconds + 300) return null;
+      return claims;
+    },
+  };
+}
+
+// ---------- accounts and sessions ----------
+export function createAccounts({ store, secret, now = () => new Date() }) {
+  const subHash = (sub) => createHmac('sha256', secret).update(`google-sub:v1:${sub}`).digest('hex');
+  return {
+    subHash,
+    async startSession(accountId) {
+      const token = randomBytes(32).toString('base64url');
+      const expiresAt = new Date(now().getTime() + SESSION_DAYS * 86_400_000).toISOString();
+      await store.saveSession({ hash: sha(token), accountId, expiresAt });
+      return { token, expiresAt };
+    },
+    // The account behind "Authorization: Bearer <token>", or null.
+    async fromRequest(req) {
+      const m = /^Bearer ([A-Za-z0-9_-]{40,60})$/.exec(String(req.headers.authorization || ''));
+      if (!m) return null;
+      const session = await store.getSession(sha(m[1]));
+      if (!session) return null;
+      if (session.expiresAt < now().toISOString()) { await store.deleteSession(session.hash); return null; }
+      const account = await store.getAccount(session.accountId);
+      return account ? { account, sessionHash: session.hash } : null;
+    },
+  };
+}

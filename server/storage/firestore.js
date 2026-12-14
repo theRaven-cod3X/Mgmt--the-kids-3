@@ -1,0 +1,243 @@
+// Storage in Firebase Firestore. Same methods and same answers as the SQLite store (test/storage.test.js checks both).
+//
+// Collections (all written only by this server):
+//   mosaics/{gameId}         one game: drawings, prophecy, outcome, mosaic, end state, and the private fields the API never returns
+//   ledger/{gameId}          the game's fingerprint and day; kept when a game is erased, so a published day never changes
+//   ledger_anchors/{day}     where a closed day's root was written on a chain
+//   players/{tag}            one player's running totals, latest shared answer and player number, for the leaderboard
+//   player_ids/{0_123456}    player numbers, created once (never overwritten) and tied to one tag
+//   world/totals, world/values, world/stats, world/ids   counters
+//   dao_profiles/{address}   wallet players who joined the DAO with a signature
+//   dao_leavers/{address}    members who left, held only until the chain's member list no longer has them
+//   accounts/{id}            registered players (Google sign-in): keyed hash of Google's account number, tag, number, human check
+//   account_subs/{subHash}   one account per Google account, created once
+//   sessions/{hash}          sign-in sessions, by the hash of the token
+// Counters change with atomic increments inside the same commit as the game, so totals never need a full scan.
+import { setTimeout as sleep } from 'node:timers/promises';
+import { randomInt } from 'node:crypto';
+import { AGE_GROUPS, VALUES } from '../../public/config.js';
+import { SERIES_SIZE } from './sqlite.js';
+
+// Counter names are plain field names: age_25_44, value_peace, value_none, team_red_wins.
+const key = (prefix, v) => `${prefix}_${v == null ? 'none' : String(v).replace(/[^a-zA-Z0-9]/g, '_')}`;
+const TEAMS = ['red', 'green', 'blue'];
+const toDoc = (g) => ({
+  id: g.id, small: g.small, big: g.big, guess: g.guess, alive: g.alive, right: g.right, generations: g.generations, levels: g.levels,
+  age_group: g.ageGroup, wallet: g.wallet, delete_hash: g.deleteHash, created_at: g.createdAt, day: g.createdAt.slice(0, 10),
+  player_tag: g.tag, value: g.value, is_crypto: g.crypto, is_public: g.isPublic, public_name: g.publicName, proof: g.proof,
+  parent_id: g.parentId ?? null, level: g.level ?? 0, size: g.size ?? 32, team: g.team ?? null, user_id: g.userId ?? null, end_state: g.end ?? null,
+});
+const toGame = (d) => d && ({
+  id: d.id, small: d.small, big: d.big, guess: d.guess, alive: !!d.alive, right: !!d.right, generations: d.generations, levels: d.levels,
+  ageGroup: d.age_group ?? null, wallet: d.wallet ?? null, deleteHash: d.delete_hash, createdAt: d.created_at, tag: d.player_tag ?? null, value: d.value ?? null,
+  crypto: !!d.is_crypto, isPublic: !!d.is_public, publicName: d.public_name ?? null, proof: d.proof,
+  parentId: d.parent_id ?? null, level: d.level ?? 0, size: d.size ?? 32, team: d.team ?? null, userId: d.user_id ?? null, end: d.end_state ?? null,
+});
+const toProfile = (d) => d && ({ address: d.address, handle: d.handle, name: d.name ?? null, publicKey: d.public_key, joinedAt: d.joined_at });
+const toAnchor = (d) => d && ({ day: d.day, root: d.root, games: d.games, chainId: d.chain_id, txHash: d.tx_hash, height: d.height ?? null, at: d.at });
+
+// How the per-value player counts move when a player's latest answer changes from one value to another.
+function valueShift(from, to) {
+  if (from === to) return null;
+  const shift = {};
+  if (from) shift[key('value', from)] = -1;
+  if (to) shift[key('value', to)] = (shift[key('value', to)] || 0) + 1;
+  return shift;
+}
+const counters = (path, increment) => ({ path, set: {}, merge: true, increment });
+const gameCounters = (g, sign) => ({
+  stats: { games: sign, [key('age', g.ageGroup)]: sign, [key('value', g.value)]: sign },
+  totals: { games: sign, wins: g.right ? sign : 0, [`${g.guess}_games`]: sign, [`${g.guess}_lost`]: g.right ? sign : 0,
+    ...(g.team ? { [`team_${g.team}_games`]: sign, [`team_${g.team}_wins`]: g.right ? sign : 0 } : {}) },
+});
+
+export function createFirestoreStore({ client }) {
+  // Read, then write in one commit. Firestore aborts a transaction when another one touched the same documents; it is tried again.
+  async function transaction(work) {
+    for (let attempt = 1; ; attempt++) {
+      const tx = await client.begin();
+      const writes = [];
+      try {
+        const result = await work(tx, writes);
+        if (writes.length) await client.commit(writes, { tx }); else await client.rollback(tx);
+        return result;
+      } catch (error) {
+        await client.rollback(tx).catch(() => {});
+        if (error.code === 'ABORTED' && attempt < 5) { await sleep(attempt * 40); continue; }
+        throw error;
+      }
+    }
+  }
+
+  return {
+    kind: 'firestore',
+    async saveGame(g) {
+      const { stats, totals } = gameCounters(g, 1);
+      const writes = [
+        { path: `mosaics/${g.id}`, set: toDoc(g), exists: false },
+        { path: `ledger/${g.id}`, set: { day: g.createdAt.slice(0, 10), proof: g.proof }, exists: false },
+        counters('world/stats', stats),
+      ];
+      if (!g.tag) return client.commit(writes);
+      await transaction(async (tx, out) => {
+        const player = await client.get(`players/${g.tag}`, { tx });
+        out.push(...writes, counters('world/totals', totals),
+          { path: `players/${g.tag}`, set: { value: g.value, public_name: g.publicName, last_at: g.createdAt, ...(g.userId ? { user_id: g.userId } : {}) }, merge: true, increment: { games: 1, wins: g.right ? 1 : 0 } });
+        const shift = valueShift(player ? player.data.value ?? null : null, g.value);
+        if (shift) out.push(counters('world/values', shift));
+      });
+    },
+
+    async getGame(id) { const d = await client.get(`mosaics/${id}`); return d ? toGame(d.data) : null; },
+
+    async listGames({ before = '9999', limit = 24, kinds = [] } = {}) {
+      const where = [['created_at', '<', before]];
+      if (kinds.length === 1) where.push([kinds[0] === 'crypto' ? 'is_crypto' : 'is_public', '==', true]);
+      if (kinds.length === 2) where.push({ or: [['is_crypto', '==', true], ['is_public', '==', true]] });
+      const docs = await client.query({ collection: 'mosaics', where, orderBy: [['created_at', 'desc'], ['__name__', 'desc']], limit });
+      return docs.map((d) => toGame(d.data));
+    },
+
+    async deleteGame(id) {
+      return transaction(async (tx, out) => {
+        const found = await client.get(`mosaics/${id}`, { tx });
+        if (!found) return false;
+        const g = toGame(found.data), { stats, totals } = gameCounters(g, -1);
+        out.push({ path: `mosaics/${id}`, delete: true }, counters('world/stats', stats));
+        if (!g.tag) return true;
+        // The player's latest answer and name come from their latest game that is left.
+        const player = await client.get(`players/${g.tag}`, { tx });
+        const recent = await client.query({ collection: 'mosaics', where: [['player_tag', '==', g.tag]], orderBy: [['created_at', 'desc'], ['__name__', 'desc']], limit: 2, tx });
+        const latest = recent.map((d) => toGame(d.data)).find((x) => x.id !== id) || null;
+        const was = player ? player.data.value ?? null : null;
+        out.push(counters('world/totals', totals));
+        if (!latest) out.push({ path: `players/${g.tag}`, delete: true });
+        else out.push({ path: `players/${g.tag}`, set: { value: latest.value, public_name: latest.publicName, last_at: latest.createdAt }, merge: true, increment: { games: -1, wins: g.right ? -1 : 0 } });
+        const shift = valueShift(was, latest ? latest.value : null);
+        if (shift) out.push(counters('world/values', shift));
+        return true;
+      });
+    },
+
+    // In batches of 200 games, each batch with its counters in one commit (Firestore allows 500 writes per commit).
+    async erasePlayer(tag) {
+      let erased = 0;
+      for (;;) {
+        const docs = await client.query({ collection: 'mosaics', where: [['player_tag', '==', tag]], limit: 200 });
+        if (!docs.length) break;
+        const stats = {}, totals = {};
+        const add = (into, from) => { for (const [k, n] of Object.entries(from)) into[k] = (into[k] || 0) + n; };
+        for (const d of docs) { const c = gameCounters(toGame(d.data), -1); add(stats, c.stats); add(totals, c.totals); }
+        await client.commit([...docs.map((d) => ({ path: `mosaics/${d.id}`, delete: true })), counters('world/stats', stats), counters('world/totals', totals)]);
+        erased += docs.length;
+      }
+      const player = await client.get(`players/${tag}`);
+      const numbers = await client.query({ collection: 'player_ids', where: [['tag', '==', tag]] });
+      const shift = player ? valueShift(player.data.value ?? null, null) : null;
+      await client.commit([...(player ? [{ path: `players/${tag}`, delete: true }] : []), ...(shift ? [counters('world/values', shift)] : []),
+        ...numbers.map((d) => ({ path: `player_ids/${d.id}`, delete: true }))]);
+      return erased;
+    },
+
+    // Player numbers: random within the current series; a number is created only if nobody has it (exists: false).
+    async reserveUserId(at) {
+      const ids = await client.get('world/ids');
+      let series = Math.floor(((ids && ids.data.count) || 0) / SERIES_SIZE);
+      for (let tries = 0; ; tries++) {
+        const id = `${series}_${String(randomInt(0, 1_000_000)).padStart(6, '0')}`;
+        try {
+          await client.commit([{ path: `player_ids/${id}`, set: { series, created_at: at, tag: null }, exists: false }, counters('world/ids', { count: 1 })]);
+          return id;
+        } catch (error) {
+          if (error.code !== 'ALREADY_EXISTS') throw error;
+          if (tries % 32 === 31) series++;
+        }
+      }
+    },
+    async bindUserId(id, tag) {
+      return transaction(async (tx, out) => {
+        const number = await client.get(`player_ids/${id}`, { tx });
+        if (!number) return false;
+        if (number.data.tag) return number.data.tag === tag;
+        if ((await client.query({ collection: 'player_ids', where: [['tag', '==', tag]], limit: 1, tx })).length) return false;
+        out.push({ path: `player_ids/${id}`, set: { tag }, merge: true });
+        return true;
+      });
+    },
+
+    async leaderboard(limit = 20) {
+      const docs = await client.query({ collection: 'players', orderBy: [['wins', 'desc'], ['games', 'asc'], ['__name__', 'asc']], limit });
+      return docs.map((d) => ({ tag: d.id, wins: d.data.wins || 0, games: d.data.games || 0, publicName: d.data.public_name || null, userId: d.data.user_id || null }));
+    },
+
+    async world() {
+      const [totals, values] = await Promise.all([client.get('world/totals'), client.get('world/values')]);
+      const t = (totals && totals.data) || {}, v = (values && values.data) || {};
+      return {
+        games: t.games || 0, wins: t.wins || 0,
+        sides: { lives: { games: t.lives_games || 0, lost: t.lives_lost || 0 }, dies: { games: t.dies_games || 0, lost: t.dies_lost || 0 } },
+        values: VALUES.map((value) => ({ value, players: v[key('value', value)] || 0 })).filter((x) => x.players > 0),
+        teams: Object.fromEntries(TEAMS.map((team) => [team, { games: t[`team_${team}_games`] || 0, wins: t[`team_${team}_wins`] || 0 }])),
+      };
+    },
+
+    async stats() {
+      const s = ((await client.get('world/stats')) || { data: {} }).data;
+      return {
+        games: s.games || 0,
+        ageGroup: [...AGE_GROUPS, null].map((value) => ({ value, games: s[key('age', value)] || 0 })),
+        value: [...VALUES, null].map((value) => ({ value, games: s[key('value', value)] || 0 })),
+      };
+    },
+
+    async ledgerDay(day) { return (await client.query({ collection: 'ledger', where: [['day', '==', day]] })).map((d) => ({ id: d.id, proof: d.data.proof })); },
+    async ledgerEntry(id) { const d = await client.get(`ledger/${id}`); return d ? { id, day: d.data.day, proof: d.data.proof } : null; },
+    async saveAnchor(a) {
+      await client.commit([{ path: `ledger_anchors/${a.day}`, set: { day: a.day, root: a.root, games: a.games, chain_id: a.chainId, tx_hash: a.txHash, height: a.height ?? null, at: a.at } }]);
+    },
+    async getAnchor(day) { const d = await client.get(`ledger_anchors/${day}`); return d ? toAnchor(d.data) : null; },
+    async listAnchors(limit = 30) { return (await client.query({ collection: 'ledger_anchors', orderBy: [['day', 'desc']], limit })).map((d) => toAnchor(d.data)); },
+
+    async saveProfile(p) {
+      await client.commit([
+        { path: `dao_profiles/${p.address}`, set: { address: p.address, handle: p.handle, name: p.name, public_key: p.publicKey, joined_at: p.joinedAt } },
+        { path: `dao_leavers/${p.address}`, delete: true },
+      ]);
+    },
+    async getProfile(address) { const d = await client.get(`dao_profiles/${address}`); return d ? toProfile(d.data) : null; },
+    async deleteProfile(address, { at = new Date().toISOString(), remember = false } = {}) {
+      if (!(await client.get(`dao_profiles/${address}`))) return false;
+      await client.commit([{ path: `dao_profiles/${address}`, delete: true }, ...(remember ? [{ path: `dao_leavers/${address}`, set: { address, left_at: at } }] : [])]);
+      return true;
+    },
+    async listProfiles() {
+      return (await client.query({ collection: 'dao_profiles', orderBy: [['joined_at', 'asc'], ['__name__', 'asc']], limit: 10_000 })).map((d) => toProfile(d.data));
+    },
+    async listLeavers() {
+      return (await client.query({ collection: 'dao_leavers', orderBy: [['left_at', 'asc']], limit: 10_000 })).map((d) => ({ address: d.data.address, leftAt: d.data.left_at }));
+    },
+    async clearLeaver(address) { await client.commit([{ path: `dao_leavers/${address}`, delete: true }]); },
+    // ---------- registered players and their sessions ----------
+    async saveAccount(a) {
+      const doc = { id: a.id, sub_hash: a.subHash, tag: a.tag, user_id: a.userId ?? null, human: a.human, human_at: a.humanAt ?? null, mfa: a.mfa, created_at: a.createdAt, last_at: a.lastAt };
+      if (await client.get(`accounts/${a.id}`)) return client.commit([{ path: `accounts/${a.id}`, set: doc }]);
+      await client.commit([{ path: `account_subs/${a.subHash}`, set: { account_id: a.id }, exists: false }, { path: `accounts/${a.id}`, set: doc, exists: false }]);
+    },
+    async accountBySub(subHash) { const link = await client.get(`account_subs/${subHash}`); return link ? this.getAccount(link.data.account_id) : null; },
+    async getAccount(id) {
+      const d = await client.get(`accounts/${id}`);
+      return d ? { id: d.data.id, subHash: d.data.sub_hash, tag: d.data.tag, userId: d.data.user_id ?? null, human: d.data.human, humanAt: d.data.human_at ?? null, mfa: d.data.mfa, createdAt: d.data.created_at, lastAt: d.data.last_at } : null;
+    },
+    async deleteAccount(id) {
+      const a = await this.getAccount(id);
+      if (!a) return false;
+      const sessions = await client.query({ collection: 'sessions', where: [['account_id', '==', id]], limit: 500 });
+      await client.commit([...sessions.map((d) => ({ path: `sessions/${d.id}`, delete: true })), { path: `account_subs/${a.subHash}`, delete: true }, { path: `accounts/${id}`, delete: true }]);
+      return true;
+    },
+    async saveSession(x) { await client.commit([{ path: `sessions/${x.hash}`, set: { account_id: x.accountId, expires_at: x.expiresAt }, exists: false }]); },
+    async getSession(hash) { const d = await client.get(`sessions/${hash}`); return d ? { hash, accountId: d.data.account_id, expiresAt: d.data.expires_at } : null; },
+    async deleteSession(hash) { await client.commit([{ path: `sessions/${hash}`, delete: true }]); },
+    async close() {},
+  };
+}

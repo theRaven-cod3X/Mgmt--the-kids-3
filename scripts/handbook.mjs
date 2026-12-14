@@ -1,0 +1,67 @@
+// Writes docs/HANDBOOK.md from public/handbook.js, so the handbook in the game and the one on GitHub never drift apart.
+// Change the words in public/handbook.js, then run:  node scripts/handbook.mjs
+// (test/popups.test.js fails when the page on GitHub is older than the words in the game.)
+import { writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { HANDBOOK } from '../public/handbook.js';
+
+const ALT = {
+  'screen-home.png': 'The first screen of the game on a phone: the menu along the top, the two-snake logo, and the list of players',
+  'screen-start.png': 'Who do you play against? Three choices: Beep the AI, a human, or a bigger world',
+  'screen-draw.png': 'A drawing level: the board, and under it the orange arrow, the round green play button and a green arrow with a padlock',
+  'screen-ready.png': 'The same level after the drawing was watched: the green arrow is open',
+  'screen-result.png': 'After the game: a mosaic, and the bar offers the gallery, watch it again, and a new game',
+  'screen-pip-chat.png': 'The chat with Pip the Bot, open above the bottom bar',
+  'screen-tip.png': 'A finger holds the round button, and a dark note above it says what the button does',
+  'screen-tour.png': 'The tour: the page is dimmed, the round button is lit, and a card explains it',
+  'screen-gallery.png': 'The gallery: a grid of mosaics, each with a small round play button; one of them is playing',
+  'screen-worlds.png': 'Choose a board: finished worlds, each marked 32 to 64, ready to grow',
+};
+
+export function render() {
+  const out = [
+    '# 📖 The handbook: every button, explained',
+    '',
+    '<!-- Written by scripts/handbook.mjs from public/handbook.js. Do not edit this page by hand: change the words there and run the script. -->',
+    '',
+    'Violent Night has few buttons, and every one of them can explain itself:',
+    '',
+    '- 👆 **Hold** your finger on a button (or rest the mouse on it) and a little note pops up. Holding never presses the button.',
+    '- ❓ Tap the **?** at the top of any page for a short tour: one thing lights up at a time and a card explains it.',
+    '- 📖 This same handbook lives inside the game: on the first screen, tap **Every button, explained**.',
+    '',
+    'New here? Start with the [README](../README.md). Grown-ups and builders: the [manual](MANUAL.md) has the rest.',
+    '',
+  ];
+  for (const chapter of HANDBOOK) {
+    out.push(`## ${chapter.art} ${chapter.title}`, '');
+    if (chapter.pictures) out.push(chapter.pictures.map((file) => `<img src="images/${file}" width="230" alt="${ALT[file] || chapter.title}">`).join('\n'), '');
+    out.push(chapter.intro, '', '| | Button | What it does |', '|:-:|---|---|');
+    for (const item of chapter.items) out.push(`| ${item.icon} | **${item.name}** | ${item.text} |`);
+    out.push('');
+  }
+  out.push(
+    '## 🧰 For builders: how the pop-ups are made',
+    '',
+    'Every pop-up comes from one small file with no outside library, [`public/popups.js`](../public/popups.js):',
+    '',
+    '| Call | What it does |',
+    '|---|---|',
+    '| `installTips()` | Any element with a `data-tip` attribute shows its tip on hover, on keyboard focus, and when a finger holds a button down. |',
+    '| `startTour(steps, labels)` | Dims the page, lights up one element per step and explains it on a card with an arrow. A step is `{ element, popover: { title, description, link? } }`. |',
+    '| `say(text)` | A short message above the bottom bar that leaves by itself. |',
+    '| `setAside(...keep)` | Puts the rest of the page out of reach (no clicks, no Tab key, not read aloud) while something covers it; returns the function that brings it back. |',
+    '| `placeNear(anchor, size, screen)` | Plain arithmetic that decides where a pop-up goes and where its arrow points. Tested in `test/popups.test.js`. |',
+    '',
+    'The words of this handbook live in [`public/handbook.js`](../public/handbook.js). The game’s little book, the button tips and this page all read them from there.',
+    '',
+    'RTPP 🙏❤️',
+    '',
+  );
+  return out.join('\n');
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  writeFileSync(new URL('../docs/HANDBOOK.md', import.meta.url), render());
+  console.log('docs/HANDBOOK.md written.');
+}

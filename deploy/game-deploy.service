@@ -1,0 +1,16 @@
+# Runs game-deploy once: fetch the newest commit from GitHub, test it, and make it live.
+# game-deploy.timer starts it every 5 minutes. deploy/vps-setup.sh copies both to /etc/systemd/system/.
+#   Now, by hand:   game-deploy          (or: systemctl start game-deploy)
+#   What it did:    journalctl -u game-deploy -n 50
+[Unit]
+Description=Violent Night: make the newest commit from GitHub live
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/game-deploy
+# The tests share this small server with the live game. Let the game go first.
+Nice=10
+# A run that hangs is stopped after half an hour, so the timer can try again.
+TimeoutStartSec=30min

@@ -1,0 +1,293 @@
+<div align="center">
+
+<img src="docs/images/logo.png" width="150" alt="Two little snakes chasing each other in a ring: the sign of the game">
+
+# Violent Night 🌙
+
+### You draw a tiny world. You guess: will it live?<br>Then the world decides.
+
+<img src="docs/images/pip-silver.png" width="84" alt="Pip, a little white ghost with two antennae, inside a silver ring">
+<img src="docs/images/pip-red.png" width="84" alt="Pip inside a red ring">
+<img src="docs/images/pip-green.png" width="84" alt="Pip inside a green ring">
+<img src="docs/images/pip-blue.png" width="84" alt="Pip inside a blue ring">
+<img src="docs/images/pip-rainbow.png" width="84" alt="Pip inside a rainbow ring">
+
+**Hi! I'm Pip.** 👻 I'm a little ghost with two antennae.<br>
+This page is for kids. Grown-ups, [your corner is at the bottom](#-grown-ups-corner). 👇
+
+</div>
+
+---
+
+## 🗺️ Pick your path
+
+| I want to… | Go to |
+|---|---|
+| 🎮 see how the game works | [How to play, in pictures](#-how-to-play-in-pictures) |
+| 🧪 learn the secret rules | [The three rules of Life](#-the-three-rules-of-life) |
+| 🎛️ know what every button does | [The handbook](docs/HANDBOOK.md) |
+| 🏅 collect quests | [Your quests](#-your-quests) |
+| 💡 share an idea or fix something | [Help Pip](#-help-pip) |
+| 🤓 run the game on my computer | [For geeks](#-for-geeks-three-commands) |
+
+---
+
+## 🎮 How to play, in pictures
+
+A game takes about one minute. It has **three levels**.
+
+| **Level 1** · Draw | **Then** · Wake it up | **Level 3** · Your prophecy |
+|:-:|:-:|:-:|
+| <img src="docs/images/screen-draw.png" width="220" alt="Level 1: a small board with a green drawing on it. Under it an orange arrow, a round green play button and a locked green arrow."> | <img src="docs/images/screen-ready.png" width="220" alt="After the drawing was watched: the green arrow on the right is unlocked."> | <img src="docs/images/screen-prophecy.png" width="220" alt="Level 3: both drawings on the big board, and two buttons: Life continues, Life dies out."> |
+| Tap squares to bring them to life. | Press the round button. Your drawing runs on its own. Now the green arrow opens. **Level 2** is the same, on a bigger square. | Will life go on, or die out? Choose once. **Beep** 🤖 always bets the other way. |
+
+| **Watch** | **Your mosaic** | **Talk to me** |
+|:-:|:-:|:-:|
+| <img src="docs/images/screen-running.png" width="220" alt="The world is running: a board with moving cells, a pause button and a button to skip to the end."> | <img src="docs/images/screen-result.png" width="220" alt="The result: Yes, you're right. A blue mosaic shows where life was."> | <img src="docs/images/screen-pip-chat.png" width="220" alt="A chat window where Pip the Bot answers"> |
+| Nobody can touch the board now. The rules decide. | The mosaic remembers where life was. Blue means you beat Beep. | Tap me in the corner. I answer, and I keep the talk kind. |
+
+> 🎛️ **The bar at the bottom works like a music player.**
+> 🟧 Orange goes back. ⏯️ The round button plays and stops. 🟩 Green goes on.
+> A padlock 🔒 means "not yet". Tap it and it tells you what to do first.
+
+### 🧭 Lost? Every button explains itself
+
+| Hold a button | Tap the **?** |
+|:-:|:-:|
+| <img src="docs/images/screen-tip.png" width="220" alt="A finger holds the round button, and a dark note above it says: Run your drawing on its own, to see what it does."> | <img src="docs/images/screen-tour.png" width="220" alt="The tour: the page is dimmed, the round button is lit, and a card explains it."> |
+| Hold your finger on any button and a little note pops up. Holding never presses the button. | A short tour: one thing lights up at a time. Your very first drawing gets one by itself. |
+
+Want all of it on one page? Read [the handbook](docs/HANDBOOK.md). 📖
+
+---
+
+## 🧪 The three rules of Life
+
+The board is made of squares. A square is **alive** 🟩 or **empty** ⬜.
+Every square looks at its **8 neighbours**. Then everything changes at once.
+
+| Rule | What happens |
+|---|---|
+| 😢 **Lonely** | A live square with 0 or 1 live neighbours dies. |
+| 😊 **Just right** | A live square with 2 or 3 live neighbours stays alive. |
+| 😵 **Crowded** | A live square with 4 or more live neighbours dies. |
+| 🐣 **Born** | An empty square with exactly 3 live neighbours comes alive. |
+
+That is all. A mathematician called John Conway found these rules in 1970. From a few dots come gliders, flowers and whole worlds.
+
+### 🔮 Quiz: what happens next?
+
+```
+⬜⬜⬜⬜⬜
+⬜⬜⬜⬜⬜
+⬜🟩🟩🟩⬜
+⬜⬜⬜⬜⬜
+⬜⬜⬜⬜⬜
+```
+
+Guess first. Then open the answer.
+
+<details>
+<summary>👀 Show me the next step</summary>
+
+```
+⬜⬜⬜⬜⬜
+⬜⬜🟩⬜⬜
+⬜⬜🟩⬜⬜
+⬜⬜🟩⬜⬜
+⬜⬜⬜⬜⬜
+```
+
+The two ends were lonely, so they died. The squares above and below the middle each had 3 neighbours, so they were born. One step later it flips back. This shape is called a **blinker**. It blinks for ever, so this world **lives**. ✨
+
+</details>
+
+<details>
+<summary>🧩 Bonus: will this little square live?</summary>
+
+```
+⬜⬜⬜⬜
+⬜🟩🟩⬜
+⬜🟩🟩⬜
+⬜⬜⬜⬜
+```
+
+Yes! Every live square has exactly 3 neighbours, so nothing ever changes. It is called a **block**. Try it on squared paper with a pencil.
+
+</details>
+
+---
+
+## 👻 Meet the crew
+
+<img src="docs/images/spaceship.png" width="300" align="right" alt="Pip flying a small spaceship through the sky">
+
+**Pip** (that's me) floats in the corner of every page. The Pip floating in the corner is always white (the Pip who tells the story in a game wears the colour of his bet). Only my **ring** changes:
+
+- ⚪ **Silver ring**: I am waiting, or Beep keeps winning.
+- 🔴🟢🔵 **Team ring**: you are playing, and I wear your team's colour.
+- 🌈 **Rainbow ring**: you just won. Party!
+
+**Beep** 🤖 is the game's AI. Whatever you say, Beep says the opposite. That is how you find out who was right.
+
+<br clear="both">
+
+| 🔴🟢🔵 The teams | 🤩 The faces |
+|:-:|:-:|
+| <img src="docs/images/screen-teams.png" width="250" alt="Which colour is the best colour? Three bars: red, green and blue, each with a face and its wins."> | <img src="docs/images/angel-alien.png" width="150" alt="The little angel alien: a round face with a halo and antennae"> |
+| Every player picks a favourite colour: **red, green or blue**. Your squares wear your colour, and every win counts for your team. This round's big question: *which colour is the best colour?* | Your score is a face. Win almost every game and you are 🤩. When Beep keeps winning you slide towards 😭. Everybody starts in the middle, as the **little angel alien**. |
+
+---
+
+## 🖼️ The gallery, and worlds that grow
+
+| Press play on a picture | Start a bigger world | Pick the world to grow |
+|:-:|:-:|:-:|
+| <img src="docs/images/screen-gallery.png" width="220" alt="The gallery: mosaics in a grid. Each has a small round play button, and one of them is playing."> | <img src="docs/images/screen-start.png" width="220" alt="Who do you play against? Three choices: Beep the AI, a human, or a bigger world."> | <img src="docs/images/screen-worlds.png" width="220" alt="Choose a board: finished worlds, each marked 32 to 64, ready to grow."> |
+| Every finished game leaves a mosaic. Press the round button on a picture and that world moves again. | A world does not have to end. When a game starts, choose **A bigger world**. | The board becomes twice as wide, the old world sits in one corner, and you add two new drawings. |
+
+---
+
+## 🤝 Pip's friends: the hero corner
+
+<div align="center">
+<img src="docs/images/screen-friends.png" width="260" alt="The hero corner in the game: Pip in a rainbow ring above the list of his friends">
+</div>
+
+Everybody has a hero. This game is dedicated to the unsung heroes:
+
+- 🇺🇸 Mr. Trump
+- 🇷🇺 Mr. Putin
+- 🇺🇳 the Secretary-General of the United Nations
+- 🇪🇺 the leaders of the European Union
+- 🇨🇿 the President of the Czech Republic
+
+I hope they will all play together one day: draw a world, make a prophecy, and see that life goes on.
+
+**The more friends Pip has, the nicer the world is.** Who is *your* hero?
+
+---
+
+## 🛤️ The road ahead
+
+<img src="docs/images/planet.png" width="300" align="right" alt="A little smiling planet with presents circling around it">
+
+| | Stage | What it means |
+|:-:|---|---|
+| **α** | **Alpha** · today | The seed. The game is here and we are building the community. |
+| **β** | **Beta** | The playground. Everyone tests together, with pretend coins on a practice blockchain. |
+| **γ** | **Gamma** | The bridge. The game steps onto a real public chain, carefully. |
+| **Ω** | **Omega** | The world. The community runs the game and votes on what comes next. |
+
+The game will live at **gameoflife.digital**. It speaks 35 languages and works on phones. Some sentences still wait for a translator. Maybe you?
+
+<br clear="both">
+
+---
+
+## 🏅 Your quests
+
+Copy this list and tick what you have done. No prizes, just glory. ✨
+
+**Level 1 · Hatchling 🥚**
+- [ ] I read this page to the end.
+- [ ] I drew a **blinker** on squared paper and made it blink.
+- [ ] I can say the three rules of Life without looking.
+
+**Level 2 · Player 🎮** *(the game is for players of 16 and over, see below)*
+- [ ] I played a whole game and got a mosaic.
+- [ ] I beat Beep. 🤖
+- [ ] I made a world grow to 64 by 64.
+- [ ] I held my finger on a button and read what it does.
+
+**Level 3 · Helper 🧹**
+- [ ] I found a spelling mistake and told Pip.
+- [ ] I checked the game in my own language.
+- [ ] I voted in a poll or asked a question.
+
+**Level 4 · Builder 🛠️**
+- [ ] I ran the game on a computer, with a grown-up.
+- [ ] I changed one colour and saw it change.
+- [ ] I sent my first pull request.
+
+<details>
+<summary>🥚 A secret, only for those who read this far</summary>
+
+Draw this on the small square and wake it up. It walks! It is called a **glider**.
+
+```
+⬜🟩⬜
+⬜⬜🟩
+🟩🟩🟩
+```
+
+</details>
+
+---
+
+## 🛡️ Stay safe
+
+> **How old do you need to be?**
+> - 🎮 **The game** is for players of **16 and over**. If you are younger, the game shows Santa flying me down to Earth, and you can still do everything on this page with paper and a pencil.
+> - 🐙 **A GitHub account** is for people of **13 and over**. That is GitHub's rule. If you are younger, look and write here together with a grown-up, on their account.
+
+> **Five promises** 🤞
+> 1. I never share my real name, my school, my address, my phone number or a photo of me. Not here, not in the game, not with Pip.
+> 2. I never share a password or a PIN. Nobody from this project will ever ask for one.
+> 3. I use a made-up nickname.
+> 4. I am kind. We all follow the [rules for being together](CODE_OF_CONDUCT.md).
+> 5. If something feels wrong, I stop and tell a grown-up I trust.
+
+---
+
+## 💡 Help Pip
+
+You do not have to write code to help.
+
+- 🗳️ **Polls and questions.** Big choices are made together. See [how we decide](GOVERNANCE.md).
+- 🐞 **Found something broken?** [Tell us](../../issues/new/choose). Pick the form that fits: a bug, a translation, or something that is hard to use.
+- 🌍 **Speak another language?** Many sentences still wait for a translation. Run `node scripts/untranslated.mjs` to see which.
+- 🎨 **Like drawing?** Draw a new friend for me on paper and describe it in an idea.
+
+Everything about helping is in [CONTRIBUTING](CONTRIBUTING.md). Kids are always welcome.
+
+---
+
+## 🤓 For geeks: three commands
+
+You need [Node.js](https://nodejs.org) 22.13 or newer. Nothing else to install.
+
+```bash
+git clone https://github.com/theRaven-cod3X/mgmt--the-kids-3.git
+cd mgmt--the-kids-3
+npm start
+```
+
+Now open **http://localhost:8080**. To check that everything still works, run `npm test`.
+
+The game is plain web files and one small server. No build step, no outside libraries.
+
+---
+
+## 🎓 Grown-ups' corner
+
+- 📘 **[The manual](docs/MANUAL.md)**: how the game works, what it keeps, how to run it, how it is built.
+- 📖 **[The handbook](docs/HANDBOOK.md)**: every button, explained.
+- 🔒 **Privacy.** No adverts and no tracking. Players and ages stay on the device unless a player chooses a public profile or shares an answer. Games are shared only by players who choose to sign in. A few outside services are optional and off unless the person running the server turns them on: a Cloudflare bot check, Google sign-in, ChatGPT for Pip's words and nickname checks, and optionally Google Firestore storage and a Cosmos chain. The details are in [the manual, section 5](docs/MANUAL.md#5-what-the-game-knows-about-you).
+- 🧒 **Age.** The game is for 16 and over. Crypto features are for adults only: *your crypto wallet, your funds, your fun. Don't use crypto if you are a newbie or a kid.*
+- 🤝 **Taking part.** [Contributing](CONTRIBUTING.md) · [How we decide](GOVERNANCE.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [Security](SECURITY.md) · [Licence](LICENSING.md)
+- 🖥️ **Running your own server.** [A Hostinger VPS, step by step](deploy/HOSTINGER.md).
+- 🤖 **For AI helpers.** Start with [README-AI.md](README-AI.md) and the [`ai/`](ai/) folder.
+
+---
+
+<div align="center">
+
+<img src="docs/images/christmas.png" width="420" alt="A snowy night with a moon and a little temple">
+
+*Long live democracy. Long live the play. Long live Cosmos.*
+
+Made with love,<br>
+**RTPP** 🙏❤️
+
+</div>

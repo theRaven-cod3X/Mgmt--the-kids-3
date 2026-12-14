@@ -1,0 +1,533 @@
+# Putting the game on a Hostinger VPS
+
+This guide takes you from "I have a Hostinger account" to "I push to GitHub and the game is live a few minutes later".
+
+> **Read this first.** Nothing in this guide has been run on a real Hostinger VPS yet. The scripts were tested
+> on a computer that stands in for the server: the deploy script from start to finish, and the setup script
+> with stand-ins for the parts that need a real server (installing packages, the firewall, Caddy, systemd).
+> So the first run on your server is the real test. Go step by step, compare with "What you should see",
+> and stop when something looks different. The list of what is not covered is at the end.
+
+## What you get
+
+```
+you push to GitHub (branch main)
+        |
+        v   within about 5 minutes
+the server fetches the new commit
+        |
+        v
+it runs the game's tests, as a user with no rights     -- tests fail: nothing changes, the game stays as it is
+        |
+        v
+it saves a copy of the database
+        |
+        v
+it switches to the new version and restarts the game
+        |
+        v
+it asks the game three times: are you well?            -- no answer: it goes back to the version before
+```
+
+Also: an HTTPS certificate that renews itself, a firewall, security updates that install themselves, and a
+copy of the database every night.
+
+One rule holds everywhere: **nothing that arrives by a push ever runs as root.** The game runs as the user
+`game`, its tests run as the user `nobody`, and neither can change the code or read the secrets file.
+
+Be clear about what that rule does not cover: a commit that passes its own tests **is** the game a few minutes
+later, and the running game holds the secrets and the database. So whoever can push to `main` can reach the
+players' data. Protect the GitHub account as carefully as the Hostinger account: two-factor sign-in, a branch
+rule on `main`, and nobody else with write access.
+
+## Before you start
+
+- A Hostinger account. Switch on **two-factor sign-in** in the account's security settings before anything
+  else: whoever gets into that account owns the server.
+- The domain (gameoflife.digital) and the place where you manage its DNS records.
+- About 30 minutes.
+
+---
+
+## Part 1: Set up the server (once)
+
+### Step 1. Get the VPS
+
+In Hostinger, buy or open a VPS and answer its questions like this:
+
+- **Plan:** the smallest KVM plan is enough.
+- **Data centre:** choose one **in the European Union**. The game promises its players that their data stays in the EU.
+- **Operating system:** plain **Ubuntu 24.04** or **Ubuntu 26.04**. Not a template with a control panel in it.
+- **Root password:** choose a long one and keep it in your password manager.
+
+*What you should see:* the VPS dashboard, with the server "Running" and its **IP address** (four numbers with
+dots, like `203.0.113.10`). The dashboard also shows the root password. Write the IP address down: this
+guide calls it `YOUR_SERVER_IP`.
+
+### Step 2. Point the domain at the server
+
+Where you manage the DNS records of your domain, make these records:
+
+| Type | Name | Points to |
+| --- | --- | --- |
+| A | `@` (the bare domain) | `YOUR_SERVER_IP` |
+| A | `www` | `YOUR_SERVER_IP` |
+
+If the dashboard also shows an **IPv6 address** for the server (a long one with colons), add two more
+records of type **AAAA**, for `@` and for `www`, pointing to that address.
+
+Delete older A or AAAA records for `@` and `www` that point somewhere else.
+
+*What you should see:* nothing yet. DNS changes need from a few minutes to an hour to spread. Carry on meanwhile.
+
+### Step 3. Open a terminal on the server
+
+The easy way: on the VPS overview in the dashboard, press **Terminal**. A terminal opens in your browser,
+logged in as root.
+
+The other way, from your own computer (Terminal on a Mac, PowerShell on Windows):
+
+```
+ssh root@YOUR_SERVER_IP
+```
+
+It asks whether you trust the server (type `yes`) and then for the root password.
+
+*What you should see:* a line that ends in `#`, such as `root@srv123456:~#`. Everything below is typed there.
+
+### Step 4. Get the setup files, and read the script
+
+```
+apt-get update && apt-get install -y git
+git clone https://github.com/theRaven-cod3X/mgmt--the-kids-3 /root/game-setup
+```
+
+*What you should see:* `Cloning into '/root/game-setup'...` and no error.
+
+Now read the script you are about to run as root. It is long, but it is written to be read:
+
+```
+less /root/game-setup/deploy/vps-setup.sh
+```
+
+(Space goes down a page, `q` leaves.) It should do what this guide says and nothing else.
+
+### Step 5. Run the setup
+
+```
+DOMAINS="gameoflife.digital www.gameoflife.digital" bash /root/game-setup/deploy/vps-setup.sh
+```
+
+It takes a few minutes and tells you what it is doing in 12 steps:
+
+1. checks (root, Ubuntu or Debian, your settings)
+2. updates the system and installs the basic tools
+3. Node.js 22
+4. Caddy, the web server that provides HTTPS
+5. the user `game` and its directories
+6. the secrets file, with three fresh secrets in it (they are not shown)
+7. the deploy tools and the services
+8. the Caddy configuration for your names
+9. the firewall: only SSH and the web get in
+10. automatic security updates
+11. SSH login (left alone, see Part 5)
+12. the first deploy, and everything switched on
+
+*What you should see at the end:*
+
+```
+============================================================
+The setup is done and the game is running on this server.
+============================================================
+```
+
+followed by your site's addresses and a short list of commands.
+
+If it stops with `STOPPED`, read the lines just above it: it says which step and which command failed. Nothing
+is lost. Fix the cause and run the same command again. **The script is safe to run twice**: it never
+overwrites the secrets file, and it remembers your `DOMAINS`.
+
+### Step 6. Check that it works
+
+On the server:
+
+```
+game-deploy --status
+```
+
+*What you should see:*
+
+```
+Live:        1a2b3c4d...           (a long row of letters and digits: the commit that is live)
+Auto-deploy: on. A push to 'main' goes live by itself within about 5 minutes.
+The game:    running
+It answers:  yes (http://127.0.0.1:8080/api/config)
+```
+
+Then, in your browser: **https://gameoflife.digital**
+
+*What you should see:* the game, with a padlock in the address bar.
+
+No padlock, or the page does not open? The certificate can only arrive once the DNS records from step 2 have
+spread. Check on the server:
+
+```
+getent hosts gameoflife.digital
+```
+
+It must print `YOUR_SERVER_IP`. When it does, tell Caddy to try again right away:
+
+```
+systemctl restart caddy
+```
+
+and reload the page after a minute.
+
+### Step 7. Hostinger's own firewall (only if you use it)
+
+The setup script switched on the firewall **inside** the server. Hostinger has a second one **in front of**
+the server, in the VPS dashboard under **Security → Firewall**. You do not need it. If you do switch it on,
+traffic has to pass both, so add these rules there and press **Apply changes**:
+
+| Action | Protocol | Port | Why |
+| --- | --- | --- | --- |
+| accept | TCP | 22 | SSH: you |
+| accept | TCP | 80 | HTTP: the certificate, and visitors sent on to HTTPS |
+| accept | TCP | 443 | HTTPS: the game |
+| accept | UDP | 443 | optional: the faster HTTPS that newer browsers use |
+
+Add the rules **before** you switch that firewall on. A Hostinger firewall with no rules lets nothing in,
+not even you.
+
+---
+
+## Part 2: Add your keys (OpenAI, Google, Cloudflare Turnstile)
+
+All settings and secrets are in one file that only root can read:
+
+```
+nano /etc/game/game.env
+```
+
+For each key you have: remove the `# ` in front of its line and put the key right after the `=`, with no
+spaces and no quotes.
+
+```
+OPENAI_API_KEY=sk-...
+OPENAI_MODEL=...
+GOOGLE_CLIENT_ID=...
+TURNSTILE_SITE_KEY=...
+TURNSTILE_SECRET_KEY=...
+```
+
+Save with `Ctrl+O`, `Enter`, leave with `Ctrl+X`. Then:
+
+```
+systemctl restart game
+game-deploy --status
+```
+
+*What you should see:* `The game:    running` and `It answers:  yes`.
+
+Three lines in that file were made by the setup script: `ADMIN_TOKEN`, `NICKNAME_SECRET` and `ACCOUNT_SECRET`.
+**Never change `ACCOUNT_SECRET`.** The game uses it to recognise registered players; with a different value
+it would not know any of them any more.
+
+Every other setting is explained in `deploy/game.env.example`. Type keys into this file yourself. Never paste
+them into a chat, an AI, an e-mail or the repository.
+
+To see the owner's totals, on the server. The token is read straight from the file, so it never shows on the
+screen:
+
+```
+curl -s -H @<(printf 'x-admin-token: %s' "$(grep '^ADMIN_TOKEN=' /etc/game/game.env | cut -d= -f2)") http://127.0.0.1:8080/api/stats
+```
+
+---
+
+## Part 3: Day to day
+
+**Push to GitHub, branch `main`. That is all.** Within about 5 minutes the server has fetched the commit,
+run the tests, and made it live. The GitHub page of the repository shows a green tick or a red cross next to
+the commit: the same tests, run by GitHub.
+
+| What you want | Type this on the server |
+| --- | --- |
+| What is live, and is it well? | `game-deploy --status` |
+| Make the newest commit live now, without waiting | `game-deploy` |
+| Go back to the version before | `game-deploy --rollback` |
+| What did the game say? | `journalctl -u game -n 50` |
+| What did the deploys do? | `journalctl -u game-deploy -n 50` |
+| Restart the game | `systemctl restart game` |
+| Switch auto-deploy off | `systemctl disable --now game-deploy.timer` |
+| Switch auto-deploy on | `systemctl enable --now game-deploy.timer` |
+
+### When a commit does not go live
+
+The server refuses a commit in three cases. In each of them the game keeps running as it was.
+
+- **Its tests fail.** `journalctl -u game-deploy -n 60` shows the end of the test output; all of it is in
+  `/var/lib/game-deploy/last-test.log`.
+- **The game does not answer after the restart.** The server goes back to the version before by itself.
+  `journalctl -u game -n 80` shows why the new one fell over.
+- **The history on GitHub was rewritten** (a force-push, or `main` set back to an older commit). The server
+  wants a person to say yes to that.
+
+The refused commit is put **on hold**: the server does not try it again every 5 minutes. `game-deploy --status`
+shows it. Then either:
+
+- push a new commit with the fix, and it goes live by itself, or
+- run `game-deploy --force` to try the very same commit again (also the way to say yes to a rewritten history).
+
+### Going back
+
+```
+game-deploy --rollback
+```
+
+*What you should see:* `Live now: 9f8e7d6c. The game answers.`
+
+The server stays on that older version until you push a new commit. Typing the same command again takes you
+forward again. The server keeps the last 5 versions; `--rollback` always goes to the one that was live before.
+
+A rollback changes the code, not the data. Games played in the meantime stay.
+
+---
+
+## Part 4: Backups
+
+### What happens by itself
+
+- **Every night** at about half past three (the server's clock), a copy of the database is saved to
+  `/var/backups/game/life-YEAR-MONTH-DAY.db.gz`. Only root can read these files.
+- **Before every deploy and every rollback**, one more copy is saved to `/var/lib/game-deploy/`.
+- **Copies older than 14 days are deleted, on purpose.** A player who erased their games must be gone from
+  the copies too.
+
+Make a copy right now, and see what is there:
+
+```
+game-backup
+ls -lh /var/backups/game
+```
+
+### Keep copies somewhere else too
+
+A backup on the same server does not help when the server itself is lost. Two things to do:
+
+1. **Hostinger's own snapshot.** The VPS dashboard can save the whole server (look for Snapshots or Backups).
+   Take one now that everything works, and again before big changes.
+2. **A copy on your computer.** Type this on **your computer**, not on the server, with the right date:
+
+   ```
+   scp root@YOUR_SERVER_IP:/var/backups/game/life-2026-12-13.db.gz .
+   ```
+
+   Keep these files as carefully as the server keeps them: they hold players' games. Delete the ones older
+   than two weeks.
+
+### Save the secrets file. This matters more than it looks.
+
+A copy of the database is worth little without `ACCOUNT_SECRET` from `/etc/game/game.env`: a new server with
+a new secret could not recognise the registered players in the old data.
+
+So, once, right after the setup: show the file on the server and save its text in your **password manager**.
+
+```
+cat /etc/game/game.env
+```
+
+Not in a chat, not in an e-mail, not in the repository.
+
+### Putting a backup back
+
+Only when the data is damaged or lost. Everything played since that backup is gone afterwards.
+
+```
+systemctl stop game
+cd /var/lib/game
+mv life.db life.db.set-aside
+rm -f life.db-journal life.db-wal life.db-shm
+gunzip -c /var/backups/game/life-2026-12-13.db.gz > life.db
+chown game:game life.db && chmod 600 life.db
+systemctl start game
+game-deploy --status
+```
+
+*What you should see:* `The game:    running` and `It answers:  yes`. When you are sure all is well, delete
+`life.db.set-aside`.
+
+(A copy from `/var/lib/game-deploy/` is not zipped: use `cp` in place of the `gunzip` line.)
+
+---
+
+## Part 5: Make it safer
+
+### Log in with a key, not a password
+
+Robots try passwords on every server on the internet, all day. A key cannot be guessed.
+
+1. On **your computer**, make a key. Hostinger accepts only the Ed25519 and ECDSA kinds, so:
+
+   ```
+   ssh-keygen -t ed25519
+   ```
+
+   Press Enter to accept the place it offers. Give it a passphrase when it asks.
+
+2. Show the public half of the key and copy the whole line:
+
+   ```
+   cat ~/.ssh/id_ed25519.pub
+   ```
+
+   On Windows PowerShell: `type $env:USERPROFILE\.ssh\id_ed25519.pub`
+
+3. In Hostinger: **VPS → Manage → Settings → SSH keys → Add SSH key**. Paste the line and save.
+
+4. **Test it.** Open a new terminal window on your computer:
+
+   ```
+   ssh root@YOUR_SERVER_IP
+   ```
+
+   *What you should see:* you are logged in **without being asked for the server's root password**. (It may
+   ask for the passphrase of your key. That is fine.)
+
+   Still asked for the root password? Then the key did not reach the server. Add it by hand, on the server:
+
+   ```
+   mkdir -p /root/.ssh && chmod 700 /root/.ssh
+   nano /root/.ssh/authorized_keys
+   ```
+
+   Paste the line from point 2 on a line of its own, save, then `chmod 600 /root/.ssh/authorized_keys` and
+   test again.
+
+5. Only when the test works, switch passwords off. On the server:
+
+   ```
+   HARDEN_SSH=1 bash /root/game-setup/deploy/vps-setup.sh
+   ```
+
+   *What you should see* near the end: `SSH login: keys only, no passwords`. If you have no key of your own on
+   the server, the script changes nothing and says so. Keep the window open and try one more new login
+   from your computer.
+
+Locked out anyway? The **Terminal** button in the Hostinger dashboard should still get you in. Undo it there:
+
+```
+rm /etc/ssh/sshd_config.d/00-game-hardening.conf && systemctl reload ssh
+```
+
+### Updates and restarts
+
+- The system, Node.js and Caddy install their security updates by themselves, once a day.
+- Some updates only take effect after a restart of the whole server. `game-deploy --status` tells you when
+  one is due. At a quiet moment type `reboot`. The game, the firewall and the timers come back by themselves
+  in about a minute.
+- Node.js 22 gets security fixes until **April 2027**. Before then the game has to move to Node 24. The
+  second test job on GitHub ("Node 24, preview only") already shows whether it is ready.
+
+### The Hostinger account
+
+The Hostinger account can reset the root password, open a terminal, and delete the server. Protect it at
+least as well as the server: a long password that you use nowhere else, and two-factor sign-in.
+
+---
+
+## Updating the server tools themselves
+
+A push to GitHub updates **the game**. It never updates the tools that run as root: `game-deploy`,
+`game-backup`, the service files, the Caddy configuration. That is on purpose: otherwise anyone who could
+change the repository could run commands as root on the server.
+
+When files in `deploy/` have changed and you want them on the server: look at the changes on GitHub first,
+then, on the server:
+
+```
+cd /root/game-setup && git pull
+bash /root/game-setup/deploy/vps-setup.sh
+```
+
+It remembers your domain names and leaves the secrets file and auto-deploy as they are. It also installs
+every waiting update, so running it every few months is a good habit.
+
+---
+
+## If something is wrong
+
+**The setup script stopped with `STOPPED`.** Read the lines above it: they name the step and the command.
+Fix the cause and run the same command again.
+
+**The page does not open, or the browser warns about the certificate.**
+1. `getent hosts gameoflife.digital` must print `YOUR_SERVER_IP`. If not: the DNS records (Part 1, step 2).
+2. `systemctl status caddy` must say `active (running)`. Its own words: `journalctl -u caddy -n 30`.
+3. If you use Hostinger's firewall: are ports 80 and 443 open there (Part 1, step 7)?
+4. Then `systemctl restart caddy` and wait a minute.
+
+**The page says 502, or stays empty.** Caddy is fine but the game is not answering.
+`game-deploy --status`, then `journalctl -u game -n 50`, then `systemctl restart game`.
+
+**I pushed, and nothing changed.** `game-deploy --status`. Is the commit on hold? Is auto-deploy on? Run
+`game-deploy` by hand to see what it says. See "When a commit does not go live" in Part 3.
+
+**The tests pass on GitHub but fail on the server.** The whole output is in
+`/var/lib/game-deploy/last-test.log`. If it was a one-time hiccup: `game-deploy --force`.
+
+**The game does not start after I changed `game.env`.** `journalctl -u game -n 30` usually names the line.
+A common slip is a space around the `=`, or a missing `# ` in front of a line that should stay off.
+
+**The new version is bad.** `game-deploy --rollback`.
+
+**The disk is full.** `df -h /` shows how full. Old versions and old backups are deleted by themselves.
+Old logs can go with `journalctl --vacuum-time=30d`.
+
+**I cannot log in with SSH any more.** Use the Terminal button in the Hostinger dashboard, and see the end
+of "Log in with a key" in Part 5.
+
+---
+
+## Where things are on the server
+
+| Path | What |
+| --- | --- |
+| `/opt/game/current` | a link to the version that is live |
+| `/opt/game/previous` | a link to the version before it |
+| `/opt/game/releases/` | the last few versions, one directory per commit. They belong to root; the game cannot change them |
+| `/opt/game/repo.git` | the server's own copy of the repository |
+| `/var/lib/game/life.db` | the database. It belongs to the user `game` |
+| `/etc/game/game.env` | settings and secrets. Only root can read it |
+| `/etc/game/deploy.conf` | which repository and branch go live |
+| `/var/lib/game-deploy/` | what the last deploy did, the test output, copies of the database from before deploys |
+| `/var/backups/game/` | the nightly copies of the database |
+| `/etc/caddy/Caddyfile` | the web server's configuration |
+| `/usr/local/sbin/game-deploy`, `game-backup` | the two tools |
+| `/root/game-setup/` | the copy of the repository that the setup script runs from |
+
+## What the server writes down
+
+- **The game** writes nothing personal to its log.
+- **Caddy** keeps no access log, and the lines it would write for failed requests are switched off. No
+  visitor's address is written down.
+- **SSH and the firewall** do write down the addresses of machines that try to log in or that knock on a
+  closed port. Those are not players, and the system needs these lines to protect itself.
+- **Backups** hold what the database holds, for at most 14 days.
+
+## What is not covered
+
+- **A real run.** Nothing here has been run on a real Hostinger VPS yet (see the note at the top). In
+  particular, nobody has yet seen, on a real server: the package installs, Caddy fetching a certificate, the
+  firewall, the systemd services and timers, the game's "cage" in `game.service`, and the nightly backup with
+  the real `sqlite3` program.
+- **Nobody is told when something breaks.** There are no alerts. If the site is down or a deploy fails, you
+  find out by looking. A free uptime checker that mails you is a good next step.
+- **Backups stay on the server** unless you copy them away (Part 4).
+- **Firestore.** If you ever switch the storage to Firebase, the nightly backup has nothing to copy: the data
+  is with Google then, and so are its backups.
+- **A private repository.** The server reads the public repository without a password. If you make it
+  private, the deploys stop.
+- **One server only.** No second server, no load spreading, no protection against a flood of traffic beyond
+  what the game and Caddy do by themselves.
+- **The privacy notice.** It should say that erased data can stay in the server's backups for up to 14
+  days. That text is in `docs/MANUAL.md`, not here.

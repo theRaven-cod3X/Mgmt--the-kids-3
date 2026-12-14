@@ -1,0 +1,73 @@
+// Nicknames: the shared rules, the server's check (with ChatGPT when switched on), and approvals for public names.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { checkNickname, suggestNickname } from '../public/nickname.js';
+import { createNicknameAi, createNicknameGate, nicknamePrompt } from '../server/nickname.js';
+import { createServer } from '../server/server.js';
+
+test('the rules block rude, disguised and pretend names, and let friendly or made-up ones through', () => {
+  for (const name of ['fuck', 'F u c k', 'fuuuuck', 'f.u.c.k', 'Fvck', 'sh1t', 'B1tch', 'kurva', 'kokot', 'píča', 'hovno', 'Arschloch', 'hijo de puta', 'Сука', 'хуй', 'putain', 'cazzo', 'ass', 'nazi', '1488', 'kys', '傻逼', '씨발', 'madarchod', 'S E X', 'N1gg3r']) {
+    assert.equal(checkNickname(name).reason, 'rude', name);
+  }
+  for (const name of ['Beep', 'Pip', 'admin', 'Beep Official', 'Violent Night']) assert.equal(checkNickname(name).reason, 'reserved', name);
+  for (const name of ['Robin', 'Ada Lovelace', 'Cassandra', 'Sussex Fan', 'Peacock', 'Scunthorpe', 'Therapist Tom', 'Grasshopper', 'Arsenal', 'Matsushita', 'Picasso', 'Merdeka', 'Suka Kucing', 'Nazir', 'xQ7vTz9', 'Kočka Míša', 'Пётр', '王小明', 'さくら', '김민준', 'राहुल']) {
+    assert.equal(checkNickname(name).ok, true, name);
+  }
+  assert.equal(checkNickname('x').reason, 'short');
+  assert.deepEqual(checkNickname('  '), { ok: true, name: '', reason: null }, 'no nickname is fine: it stays private');
+  assert.equal(checkNickname('Ada‮\u0000 ').name, 'Ada', 'hidden and direction-changing characters are dropped');
+  for (let i = 0; i < 50; i++) assert.equal(checkNickname(suggestNickname()).ok, true);
+});
+
+test('the gate signs approvals, and asks ChatGPT once per name when it is switched on', async () => {
+  const plain = createNicknameGate({ secret: 's' });
+  const ok = await plain.check(' Ada  Lovelace ');
+  assert.deepEqual([ok.ok, ok.name, ok.checkedBy], [true, 'Ada Lovelace', 'rules']);
+  assert.equal(plain.approved('Ada Lovelace', ok.token), 'Ada Lovelace');
+  assert.equal(plain.approved('Ada Lovelaces', ok.token), null, 'an approval is for one name');
+  assert.equal(plain.approved('Ada Lovelace', ok.token.slice(1) + 'x'), null);
+  assert.equal(createNicknameGate({ secret: 'other' }).approved('Ada Lovelace', ok.token), null, 'and from this server only');
+  const rude = await plain.check('kurva');
+  assert.equal(rude.ok, false);
+  assert.equal(checkNickname(rude.suggestion).ok, true, 'a friendly suggestion comes with the refusal');
+  assert.equal((await plain.check('')).reason, 'empty');
+
+  const asked = [];
+  const ai = async (name) => { asked.push(name); if (name === 'Sneaky Word') return { ok: false, suggestion: 'Sunny Star' }; if (name === 'Odd One') return { ok: false, suggestion: 'kurva' }; if (name === 'Boom') throw new Error('down'); return { ok: true }; };
+  const gate = createNicknameGate({ ai, secret: 's' });
+  assert.deepEqual(await gate.check('Sneaky Word'), { ok: false, reason: 'rude', suggestion: 'Sunny Star', checkedBy: 'ai' });
+  await gate.check('Sneaky Word');
+  assert.equal(asked.filter((n) => n === 'Sneaky Word').length, 1, 'ChatGPT is asked once per name');
+  const odd = await gate.check('Odd One');
+  assert.notEqual(odd.suggestion, 'kurva', "a suggestion that fails the rules is replaced");
+  assert.equal((await gate.check('Boom')).checkedBy, 'rules', 'when ChatGPT fails, the rules decide');
+  assert.equal((await gate.check('kokot')).reason, 'rude');
+  assert.equal(asked.includes('kokot'), false, 'the rules answer first, without asking ChatGPT');
+});
+
+test('the ChatGPT call sends only the nickname and asks for JSON', async () => {
+  assert.equal(createNicknameAi({ apiKey: '', model: '' }), null);
+  let sent;
+  const judge = createNicknameAi({ apiKey: 'k', model: 'm', fetchImpl: async (url, options) => { sent = { url, body: JSON.parse(options.body) }; return { ok: true, json: async () => ({ choices: [{ message: { content: '{"ok": false, "suggestion": "Kind Owl"}' } }] }) }; } });
+  assert.deepEqual(await judge('Whatever'), { ok: false, suggestion: 'Kind Owl' });
+  assert.equal(sent.url, 'https://api.openai.com/v1/chat/completions');
+  assert.deepEqual(sent.body.response_format, { type: 'json_object' });
+  assert.equal(sent.body.messages[1].content, '{"nickname":"Whatever"}');
+  assert.match(nicknamePrompt('x')[0].content, /16 and over/);
+});
+
+test('a public name is kept only with its approval', async () => {
+  const server = createServer({ dbPath: ':memory:', pipWriter: null });
+  await new Promise((resolve) => server.listen(0, resolve));
+  const base = `http://localhost:${server.address().port}/api`;
+  const block = '11000000' + '11000000' + '0'.repeat(48);
+  const play = (extra) => fetch(`${base}/mosaics`, { method: 'POST', body: JSON.stringify({ small: block, big: '0'.repeat(256), guess: 'lives', public: true, ...extra }) }).then((r) => r.json());
+  try {
+    assert.equal((await play({ name: 'Ada' })).name, null, 'no approval, no name');
+    const approval = await (await fetch(`${base}/nickname/check`, { method: 'POST', body: JSON.stringify({ name: 'Ada' }) })).json();
+    assert.equal((await play({ name: 'Ada', nameToken: approval.token })).name, 'Ada');
+    assert.equal((await play({ name: 'Bea', nameToken: approval.token })).name, null);
+    const refused = await (await fetch(`${base}/nickname/check`, { method: 'POST', body: JSON.stringify({ name: 'Admin' }) })).json();
+    assert.deepEqual([refused.ok, refused.reason, typeof refused.suggestion], [false, 'reserved', 'string']);
+  } finally { server.close(); }
+});

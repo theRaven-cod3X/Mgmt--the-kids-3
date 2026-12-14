@@ -1,0 +1,2157 @@
+import { N, step, place, population, createRun, createWorld, createPreview, mosaic, newGameId, placeContinued, sizes, MAX_LEVEL, colorOf, fromDigits, endState, shrinkLevels } from './life.js';
+import { zoomBoard } from './zoomboard.js';
+import { MOODS, MIDDLE, moodOf, faceEl } from './faces.js';
+import { startTour, installTips, say, unsay, setAside, touring } from './popups.js';
+import { handbookText } from './handbook.js';
+import { BOOK } from './book.js';
+import { startPlatform, installKind, install, onInstallChange } from './platform.js';
+import { checkNickname, cleanNickname, suggestNickname, rudeText, needsCare } from './nickname.js';
+import { snakeRing } from './snakes.js';
+import { checkYear, ageGroupFor } from './gate.js';
+import { store } from './store.js';
+import { sound } from './sound.js';
+import { handleFor } from './handle.js';
+import { api } from './api.js';
+import { availableWallets, connectWallet, shortAddress, signMessage, WALLETS } from './wallet.js';
+import { isCosmosAddress } from './bech32.js';
+import { pipLine } from './pip-lines.js';
+import { christmasScene, pipFace, planetScene, spaceship } from './scenes.js';
+import { inbox, pipName } from './inbox.js';
+import { makePin, checkPin, isPin, turnstile, googleButton } from './security.js';
+import { pipAnswer, PIP_UNKIND, PIP_CARE } from './pip-chat.js';
+import { t, plain, setLanguage, language, baseLanguage, isAnimal, inEveryLanguage } from './i18n.js';
+import { SITE_URL, REPO_URL, STORE_URL, FUNDING, GAME_STARS, CREDITS, CHILD_SITE_URL, CHILD_REDIRECT_SECONDS, LANGUAGES, LANGUAGE_GROUPS, LANGUAGES_WANTED, RTL_LANGUAGES, PLAYER_KINDS, VALUES, PRESET_WORLD, AI_NAME, AI_BOARDS, TEAM_COLORS, MILESTONE, PIP_FRIENDS } from './config.js';
+
+const WIN = ['#EFE6D2', '#BFD6EE', '#7FAEDD', '#1F5FA8', '#12305C'];
+const LOSE = ['#EFE6D2', '#F1C9B8', '#E08E6F', '#C8553D', '#6E2415'];
+const SPEED = 20; // generations per second while the result plays out
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const invite = new URLSearchParams(location.search).get('invite');
+
+const $ = (id) => document.getElementById(id);
+const view = $('view');
+const el = (tag, attrs = {}, children = []) => {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === 'text') node.textContent = v;
+    else if (k === 'html') node.innerHTML = v;
+    else if (k.startsWith('on')) node.addEventListener(k.slice(2), v);
+    else if (v !== false && v != null) node.setAttribute(k, v === true ? '' : v);
+  }
+  node.append(...[].concat(children).filter(Boolean));
+  return node;
+};
+const button = (label, onclick, kind = '') => el('button', { class: `btn ${kind}`, type: 'button', text: label, onclick });
+const link = (label, href, kind = '') => el('a', { class: `btn ${kind}`, href, text: label });
+// The bottom bar of a game works like a music player, the same in every round: back on the left (orange), play or
+// stop in the middle (the round button), forward on the right (green). `where` names the step an arrow leads to; it is
+// read out and shown when a finger or the mouse rests on it. A forward arrow that is not ready yet (`locked`) shows a
+// padlock and stays tappable: tapping it says what to do first, and the play button wiggles.
+const ARROW_ICON = {
+  prev: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  next: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 4 8 8-8 8" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  skip: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5.5v13l9.5-6.5z" fill="currentColor"/><rect x="16" y="5.5" width="3.2" height="13" rx="1.4" fill="currentColor"/></svg>',
+  grid: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.6" fill="currentColor"/><rect x="13" y="4" width="7" height="7" rx="1.6" fill="currentColor"/><rect x="4" y="13" width="7" height="7" rx="1.6" fill="currentColor"/><rect x="13" y="13" width="7" height="7" rx="1.6" fill="currentColor"/></svg>',
+  lock: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.6" fill="currentColor"/><path d="M8.2 10.5V8a3.8 3.8 0 0 1 7.6 0v2.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>',
+};
+// A word of ten letters or more gets slightly smaller letters, so it stays in one piece on a narrow button.
+// (Scripts written without spaces break between any two letters anyway.)
+const hasLongWord = (label) => !/[\u0E00-\u0E7F\u3040-\u30FF\u4E00-\u9FFF]/.test(label) && label.split(/\s+/).some((w) => w.length >= 10);
+const arrow = (dir, label, onclick, { where = '', disabled = false, icon = dir, locked = '', ready = false } = {}) => el('button', {
+  class: `btn arrow ${dir}` + (locked ? ' locked' : '') + (ready ? ' ready' : '') + (hasLongWord(label) ? ' long' : ''), type: 'button', disabled, 'aria-disabled': locked ? 'true' : null,
+  'aria-label': locked ? `${label}: ${locked}` : where ? `${label}: ${where}` : label, 'data-tip': locked || where || label,
+  onclick: locked ? () => { buzz([30, 40, 30]); say(locked); nudgePad(); } : onclick,
+}, [el('span', { class: 'arrow-icon', html: ARROW_ICON[locked ? 'lock' : icon] }), el('span', { class: 'arrow-label', text: label })]);
+// The round button in the middle of the bar. kind: 'go' (green: this is the thing to do now), 'busy' (orange: it is
+// running, press to stop or pause) or 'quiet' (plain: you may, but the green arrow is the way on).
+const PAD_ICON = {
+  play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6L19 12z" fill="currentColor"/></svg>',
+  pause: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4.2" height="14" rx="1.6" fill="currentColor"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.6" fill="currentColor"/></svg>',
+  stop: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2.4" fill="currentColor"/></svg>',
+};
+function playPad({ icon, label, kind = 'go', onclick }) {
+  const pad = el('button', { class: 'btn main playpad', type: 'button', onclick: () => { buzz(10); onclick(pad); } });
+  pad.set = (now) => {
+    pad.className = `btn main playpad ${now.kind || 'go'}`;
+    pad.replaceChildren(el('span', { class: 'pad-icon', html: PAD_ICON[now.icon] }), el('span', { class: 'pad-label', text: now.label }));
+    pad.setAttribute('aria-label', now.label);
+    const tip = HUD_TIPS()[now.label]; if (tip) pad.setAttribute('data-tip', tip); else pad.removeAttribute('data-tip');
+  };
+  pad.set({ icon, label, kind });
+  return pad;
+}
+const nudgePad = () => { const pad = document.querySelector('.playpad'); if (!pad) return; pad.classList.remove('nudge'); void pad.offsetWidth; pad.classList.add('nudge'); };
+// Leaving a game is one small red button at the top of every round, away from the thumbs.
+const quitButton = () => el('button', { class: 'quit', type: 'button', 'data-tip': HUD_TIPS()[t('End game')], onclick: endGame }, [el('span', { 'aria-hidden': 'true', text: '✕' }), el('span', { text: t('End game') })]);
+const roundHead = (first) => el('div', { class: 'round-head' }, [first, quitButton()]);
+// The drawing tools sit right under the board they change.
+const toolButton = (icon, label, onclick) => el('button', { class: 'btn tool', type: 'button', 'data-tip': HUD_TIPS()[label] || label, onclick }, [el('span', { 'aria-hidden': 'true', text: icon }), el('span', { text: label })]);
+const kicker = (text) => el('p', { class: 'kicker', text });
+// Where the player is in a game: three rounds, the current one highlighted.
+const stepper = (n, label) => el('p', { class: 'kicker stepper' }, [
+  el('span', { class: 'dots', 'aria-hidden': 'true' }, [1, 2, 3].map((i) => el('span', { class: i < n ? 'done' : i === n ? 'now' : '' }))), el('span', { text: label })]);
+// A short buzz on phones that can, for the feel of the board. Never in calm mode.
+const buzz = (pattern) => { if (!calm && navigator.vibrate) try { navigator.vibrate(pattern); } catch {} };
+let hudActions = []; // the game's own buttons for the current step; render() puts them in the bar at the bottom
+const setHud = (buttons) => { hudActions = [].concat(buttons).filter(Boolean); };
+// The play button: one round button floating above the bottom bar whenever a board can play, to watch it come alive and pause it.
+// Not on the prophecy screen, where it would give the answer away.
+let player = null; // { playing(), play(), pause() }
+let galleryTimer = null; // a gallery game playing in its detail view
+const setPlayer = (p) => { player = p; drawFab(); };
+
+// ---------- Pip the Bot ----------
+// Pip floats on every page and opens the chat. Pip himself stays white; only the ring around him changes with the game:
+// a quiet silver ring while nobody plays (or when Beep keeps winning), a ring in the player's team colour most of the
+// time, and a turning rainbow ring when the player has just won or wins nearly always.
+const TEAM_TINTS = { red: '#F4C4C4', green: '#B4E2C6', blue: '#B5CFEE' };
+const owner = () => { const me = store.current(); return me ? me.id : 'device'; };
+function pipLook() {
+  const me = store.current();
+  if (!me || me.gate !== 'ok' || !me.team) return { look: 'white', why: t('Pip is waiting for a player with a team.') };
+  const { wins, games } = score(me), mood = moodOf(wins, games);
+  const won = location.hash === '#play' && game.screen === 'result' && game.last && !game.last.versus && game.last.right;
+  if (won || mood >= 5) return { look: 'rainbow', why: won ? t('Pip is celebrating your win.') : t('Pip is thrilled with how you play.') };
+  if (mood <= 1) return { look: 'white', why: t('Pip has gone pale: Beep keeps winning.') };
+  return { look: 'colour', why: t('Pip wears your team’s colour.') };
+}
+function drawPipBot() {
+  let bot = $('pipbot');
+  if (!bot) { bot = el('button', { id: 'pipbot', class: 'pipbot', type: 'button', onclick: () => (chat ? closeChat() : openChat()) }); document.body.append(bot); }
+  const me = store.current(), { look, why } = pipLook(), unread = inbox.unread(owner());
+  bot.hidden = !!(me && me.gate === 'young') || location.hash === '#pip';
+  bot.className = `pipbot pip-ring look-${look}`;
+  const team = look === 'colour' && me && TEAM_COLORS[me.team] ? me.team : null; // only this look wears the team's colours
+  bot.style.setProperty('--ring-a', team ? TEAM_COLORS[team] : '');
+  bot.style.setProperty('--ring-b', team ? TEAM_TINTS[team] : '');
+  const label = `${t('Pip the Bot')} (${pipName()}). ${why}` + (unread ? ' ' + t('{n} new messages', { n: unread }) : '');
+  bot.setAttribute('aria-label', label); bot.setAttribute('data-tip', why);
+  bot.replaceChildren(el('span', { class: 'pipbot-face', html: pipFace(label, '#FFFFFF') }), unread ? el('span', { class: 'badge', 'aria-hidden': 'true', text: String(Math.min(unread, 9)) }) : '');
+  const badge = document.querySelector('#nav .inbox-badge');
+  if (badge) { badge.textContent = unread ? String(Math.min(unread, 99)) : ''; badge.hidden = !unread; }
+}
+
+// The conversation, as a chat window or as the inbox page. Messages live on this device (inbox.js).
+// A message goes through two checks before anything leaves the device: unkind words are answered by Pip right here,
+// and so is anything that sounds like someone needs help. The rest goes to ChatGPT through our server.
+function chatBox(who, page = false) {
+  inbox.once(who, 'welcome', t('Hi, I am {name}, your Pip the Bot on this device. Tap me any time to talk. Our messages stay on this device.', { name: pipName() }));
+  let thinking = false;
+  const list = el('ol', { class: 'chat-list' + (page ? ' page' : ''), 'aria-live': 'polite', 'aria-label': t('Messages') });
+  const paint = () => {
+    list.replaceChildren(...inbox.thread(who).map((m) => el('li', { class: 'msg from-' + m.from }, [el('span', { class: 'who', text: m.from === 'pip' ? pipName() : t('You') }), el('p', { text: m.text })])),
+      thinking ? el('li', { class: 'msg from-pip thinking' }, el('p', { text: t('Pip is thinking…') })) : '');
+    list.scrollTop = list.scrollHeight;
+    inbox.markRead(who);
+  };
+  // Repaint on every change while the list is on screen; stop listening once it has been shown and then removed.
+  let shown = false;
+  const stop = inbox.onChange(() => { if (list.isConnected) { shown = true; paint(); } else if (shown) stop(); });
+  const input = el('input', { type: 'text', maxlength: 500, autocomplete: 'off', enterkeyhint: 'send', placeholder: t('Write to Pip…'), 'aria-label': t('Your message to Pip') });
+  const talk = async (raw) => {
+    const text = raw.replace(/\s+/g, ' ').trim().slice(0, 500);
+    if (!text) return;
+    inbox.add(who, 'you', text);
+    if (needsCare(text)) return inbox.add(who, 'pip', t(PIP_CARE));
+    if (rudeText(text)) return inbox.add(who, 'pip', t(PIP_UNKIND));
+    thinking = true; sendButton.disabled = true; paint();
+    let answer = null;
+    try {
+      const r = await api.pipChat(inbox.thread(who).slice(-12).map(({ from, text: m }) => ({ from, text: m })), language(), pipName());
+      answer = r.moderated === 'care' ? t(PIP_CARE) : r.moderated === 'unkind' ? t(PIP_UNKIND) : r.reply;
+    } catch { /* offline: Pip answers from his own words */ }
+    thinking = false; sendButton.disabled = false;
+    inbox.add(who, 'pip', answer || t(pipAnswer(text)));
+  };
+  // While Pip is answering, Send waits; what you type stays in the box.
+  const sendButton = el('button', { class: 'btn primary', type: 'submit', text: t('Send') });
+  const form = el('form', { class: 'chat-form', onsubmit: (e) => { e.preventDefault(); if (thinking) return; const v = input.value; input.value = ''; talk(v); } }, [input, sendButton]);
+  paint();
+  return { el: [list, el('p', { class: 'chat-note', text: t('When ChatGPT answers for Pip, your message goes to OpenAI and the game keeps nothing. Never share personal details.') }), form], focus: () => input.focus() };
+}
+let chat = null;
+function openChat() {
+  closeChat();
+  const { look } = pipLook(), me = store.current(), box = chatBox(owner());
+  const sheet = el('section', { class: 'card pipchat', role: 'dialog', 'aria-label': t('Chat with Pip the Bot'), onkeydown: (e) => { if (e.key === 'Escape') closeChat(); } }, [
+    el('header', { class: 'chat-head' }, [
+      el('span', { class: `chat-face pip-ring look-${look}`, style: look === 'colour' && me && TEAM_COLORS[me.team] ? `--ring-a:${TEAM_COLORS[me.team]};--ring-b:${TEAM_TINTS[me.team]}` : null }, el('span', { class: 'pipbot-face', html: pipFace(pipName(), '#FFFFFF') })),
+      el('div', { class: 'chat-title' }, [el('strong', { text: pipName() }), el('small', { text: t('Pip the Bot. ChatGPT answers and keeps the talk kind.') })]),
+      el('button', { class: 'theme', type: 'button', 'aria-label': t('Close'), text: '×', onclick: () => closeChat(true) }),
+    ]),
+    ...box.el,
+    el('a', { class: 'chat-all', href: '#inbox', text: t('All messages'), onclick: () => closeChat() }),
+  ]);
+  document.body.append(sheet);
+  chat = sheet;
+  $('pipbot')?.setAttribute('aria-expanded', 'true');
+  box.focus();
+}
+function closeChat(returnFocus = false) {
+  if (!chat) return;
+  chat.remove(); chat = null;
+  const bot = $('pipbot');
+  bot?.setAttribute('aria-expanded', 'false');
+  if (returnFocus) bot?.focus();
+}
+// Pip leaves a note in the inbox at moments that matter: the first game, a change of face, the first world grown.
+function pipNotes(me, before, record) {
+  const after = score(me), was = moodOf(before.wins, before.games), now = moodOf(after.wins, after.games);
+  if (after.games === 1) inbox.add(me.id, 'pip', record.right ? t('Your first game, and you beat Beep! Team {team} is proud.', { team: t(TEAM_LABEL[me.team] || 'Blue') }) : t('Your first game is done. Beep won this time, but every prophecy teaches something.'));
+  else if (now !== was) inbox.add(me.id, 'pip', now > was ? t('Your face just got happier: {face}. Keep going!', { face: MOODS[now].face || '😇' }) : t('Your face got a little sadder: {face}. Want a tip? Ask me.', { face: MOODS[now].face || '😇' }));
+  if (record.level === 1 && !me.games.slice(1).some((g) => g.level)) inbox.add(me.id, 'pip', t('You grew your first world. It is twice as big now. Try growing it once more.'));
+}
+const TEAM_LABEL = { red: 'Red', green: 'Green', blue: 'Blue' };
+
+// ---------- the player's PIN, the bot check and the account ----------
+// What the server offers (the bot check's and Google sign-in's public keys). Asked once per visit.
+let serverConfig = null;
+let pinFromPlayers = false; // the PIN page was opened from the player's own page, so it returns there
+const remoteConfig = () => serverConfig || (serverConfig = api.config().catch(() => { serverConfig = null; return {}; }));
+// Before anyone plays as a player who has a PIN, the PIN is asked. Wrong tries lock the player for a while.
+function unlock(player, then) {
+  if (!player.pin) return then();
+  const input = el('input', { type: 'password', inputmode: 'numeric', autocomplete: 'off', maxlength: 4, pattern: '[0-9]*', 'aria-label': t('PIN'), class: 'pin-input' });
+  const note = el('p', { class: 'error', role: 'alert', hidden: true });
+  const close = () => { veil.remove(); };
+  const tryIt = async (e) => {
+    e.preventDefault();
+    const r = await checkPin(player, input.value.trim());
+    store.save();
+    if (r.ok) { close(); return then(); }
+    input.value = '';
+    note.textContent = r.lockedFor ? t('Too many wrong tries. Try again in {s} seconds.', { s: Math.ceil(r.lockedFor / 1000) }) : t('That is not the PIN. Try again.');
+    note.hidden = false; buzz([60, 40, 60]); input.focus();
+  };
+  const veil = el('div', { class: 'pin-veil', role: 'dialog', 'aria-modal': 'true', 'aria-label': t('Enter your PIN'), onkeydown: (e) => { if (e.key === 'Escape') close(); } }, el('form', { class: 'card pin-card', onsubmit: tryIt }, [
+    el('h2', { text: t('Hi {name}, enter your PIN', { name: player.name || t('Player') }) }), input, note,
+    el('div', { class: 'actions' }, [el('button', { class: 'btn primary', type: 'submit', text: t('Unlock') }), button(t('Cancel'), close, 'clay')]),
+    el('small', { class: 'soft', text: t('Forgot it? Only this player knows it. If it is lost, erase the player and make a new one; a player signed in with Google gets their shared games back by signing in again.') }),
+  ]));
+  document.body.append(veil);
+  input.focus();
+}
+// Registering with Google: Google checks the password and its two-step verification; we keep a keyed hash of the
+// Google account number, the player's tag and number, and the bot-check verdict. Never the email, name or photo.
+function googleOption(me) {
+  if (me.session) {
+    return [el('p', { class: 'hint', text: t('Signed in with Google. Your shared games are kept as player {id}.', { id: me.userId || '…' }) }),
+      el('p', { class: 'soft', text: t('Bot check: {v}.', { v: VERDICT_TEXT()[(me.humanCheck && me.humanCheck.verdict) || 'unchecked'] }) }),
+      el('div', { class: 'actions' }, button(t('Sign out of Google'), async () => { try { await api.signOut(me.session); } catch {} me.session = null; me.share = false; store.save(); render(); }, 'clay'))];
+  }
+  const box = el('div', { class: 'google-box' }), note = el('p', { class: 'soft', role: 'status' });
+  remoteConfig().then((c) => {
+    if (!c.googleClientId) { note.textContent = t('Coming soon'); return; }
+    googleButton(box, c.googleClientId, async (credential) => {
+      note.textContent = t('Signing in…');
+      try {
+        const r = await api.signInWithGoogle(credential, me.humanCheck && me.humanCheck.proof, me.tag);
+        Object.assign(me, { session: r.session, sessionUntil: r.expiresAt, tag: r.tag, userId: r.userId, share: true });
+        store.save(); render();
+      } catch { note.textContent = t('Google sign-in did not work. Try again later.'); }
+    }, { language: baseLanguage() }).catch(() => { note.textContent = t('Google sign-in could not load here.'); });
+  });
+  return [el('p', { class: 'soft', text: t('Sign in with Google to keep your games in the gallery and on the leaderboard. Turn on two-step verification in your Google account: Google then asks for a second step every time.') }), box, note];
+}
+const VERDICT_TEXT = () => ({ 'possibly-human': t('Possibly human'), unverified: t('Not verified'), ai: t('An AI, by its own word'), unchecked: t('Not checked') });
+function drawFab() {
+  let fab = $('fab');
+  if (!fab) {
+    fab = el('button', { id: 'fab', class: 'fab', type: 'button', onclick: () => { if (!player) return; buzz(10); if (player.playing()) player.pause(); else player.play(); drawFab(); } });
+    document.body.append(fab);
+  }
+  fab.hidden = !player;
+  if (!player) return;
+  const playing = player.playing();
+  fab.innerHTML = playing ? '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg>'
+    : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>';
+  fab.setAttribute('aria-label', playing ? t('Pause') : t('Play'));
+  fab.setAttribute('data-tip', playing ? t('Pause') : t('Play: watch the board come alive'));
+  fab.classList.toggle('playing', playing);
+}
+// What each button in the bottom bar does, shown when the pointer rests on it or it has the keyboard focus.
+const HUD_TIPS = () => ({
+  [t('New game')]: t('Start a new game from the beginning.'), [t('End game')]: t('Leave this game and go back home.'), [t('Log out')]: t('Leave this player, so someone else can play.'),
+  [t('Wake it up')]: t('Run your drawing on its own, to see what it does.'), [t('Next square')]: t('Go on to the bigger square.'), [t('Done drawing')]: t('Put both drawings on the big board.'),
+  [t('Back')]: t('Go back one step.'), [t('Random')]: t('Fill the square with random cells.'), [t('Erase')]: t('Clear every cell in this square.'), [t('Cancel')]: t('Stop this game and go home.'),
+  [t('Stop')]: t('Stop the run and go back to drawing.'), [t('Life continues')]: t('Your prophecy: life on the board goes on.'), [t('Life dies out')]: t('Your prophecy: every cell will be gone.'),
+  [t('Skip to the end')]: t('Jump straight to how the world ends.'), [t('Watch it again')]: t('Play the whole game again from the start.'), [t('Gallery')]: t('See everyone’s mosaics.'),
+});
+const tipHud = () => { const tips = HUD_TIPS(); $('hud').querySelectorAll('.btn').forEach((b) => { const tip = tips[b.textContent]; if (tip) b.setAttribute('data-tip', tip); }); };
+// The guided tour for the page in view: the top bar first, then what matters on the page, then Pip and the bottom
+// bar. `brief` is the short tour a first drawing gets by itself: the board, the round button, the green arrow and Pip.
+const beenToured = () => { try { return !!localStorage.getItem('gol.toured'); } catch { return true; } };
+function runTour(route, { brief = false } = {}) {
+  const step = (element, title, description) => ({ element, popover: { title, description } });
+  const guide = (element, title, key) => step(element, title, t(handbookText(key)));
+  const drawing = [
+    step('.boardwrap', t('The board'), t('Tap squares to bring them to life. On big boards, drag to draw and pinch with two fingers to zoom.')),
+    step('.board-tools', t('Round tools'), t('Random fills the square for you. Erase clears it.')),
+    step('.playpad', t('Wake it up'), t('Run your drawing on its own, to see what it does before you go on.')),
+    guide('.btn.arrow.next', t('Next level'), 'bar.next'),
+    guide('.btn.arrow.prev', t('Previous level'), 'bar.prev'),
+    guide('.quit', t('End game'), 'bar.end'),
+  ];
+  const round = route === 'play' && !['opponent', 'pick', 'worlds'].includes(game.screen); // a round explains its own bar, button by button
+  const page = {
+    home: [step('.hero .card', t('Who is playing?'), t('Pick your player, or make a new one. Several people can share one device.'))],
+    play: game.screen === 'opponent' ? [step('.options', t('Who do you play against?'), t('Beep, the AI, always bets against you. Or take on a board another player drew.'))]
+      : game.screen === 'predict' ? [step('.hud-main', t('Your prophecy'), t('Will life go on, or die out? Choose once. Beep takes the other side.')), guide('.btn.arrow.prev', t('Previous level'), 'bar.prev'), guide('.quit', t('End game'), 'bar.end')]
+        : game.screen === 'result' && game.run && !game.run.done ? [step('.playpad', t('Pause'), t('Stop the world for a moment, and let it run again.')), guide('.btn.arrow.next', t('Skip to the end'), 'bar.skip'), guide('.quit', t('End game'), 'bar.end')]
+          : game.screen === 'result' ? [step('.scoreline, .stats', t('The score'), t('Your wins against Beep, and a face for how it is going.')), guide('#hud', t('After the game'), 'bar.after')]
+            : round ? drawing : [],
+    leaderboard: [step('.tabs', t('Four boards'), t('Teams, humans, the AI and the game itself. Tap a heading in the table to sort it.'))],
+    gallery: [step('.filters', t('Filters'), t('Show games from wallet players, public profiles or this device.')), guide('.tile-play', t('Play'), 'tile.play'), guide('.tile-open', t('Mosaics'), 'tile.open')],
+  }[route] || [];
+  const pip = guide('#pipbot', t('Pip the Bot'), 'pip.talk');
+  const steps = brief ? [drawing[0], drawing[2], drawing[3], pip] : [
+    step('#nav', t('The top bar'), t('Play, the gallery, the leaderboard, invites, gifts and what we keep. It stays at the top while you scroll.')),
+    step('#user', t('Your corner'), t('Language, music, day and night, your player, the help and the settings.')),
+    ...page,
+    ...(player ? [step('#fab', t('The play button'), t('Watch a board come alive, and pause it at any time.'))] : []),
+    pip,
+    round ? guide('#pipbot', t('Pop-ups'), 'pop.hold')
+      : step('#hud', t('The bottom bar'), t('The main step is the big button. Hold a button, or rest the mouse on it, to see what it does.')),
+  ];
+  steps[steps.length - 1].popover.link = { label: plain('Every button, explained 📖'), href: '#handbook' };
+  startTour(steps, { done: t('Done'), next: t('Next'), back: t('Back'), close: t('Close'), onEnd: () => { try { localStorage.setItem('gol.toured', '1'); } catch {} } });
+}
+// A player's very first drawing gets the short tour by itself, once per device.
+let tourQueued = false;
+function firstTour() {
+  if (tourQueued || beenToured()) return;
+  tourQueued = true;
+  setTimeout(() => {
+    tourQueued = false;
+    if (beenToured() || touring() || currentRoute() !== 'play' || game.screen !== 'draw8' || game.preview || !$('intro').hidden || !$('splash').hidden) return;
+    runTour('play', { brief: true });
+  }, 700);
+}
+const againstPip = (p) => p.games.filter((g) => !g.versus); // games against humans stay off the score
+const score = (p) => ({ wins: againstPip(p).filter((g) => g.right).length, games: againstPip(p).length });
+const twoColumns = (words, side) => el('div', { class: 'stage' }, [el('div', { class: 'words' }, words), el('div', { class: 'boardwrap' }, side)]);
+const column = (children, cls = '') => el('div', { class: `column ${cls}` }, children);
+// How a player is remembered: any of three kinds, picked in order like every question (first green, second orange,
+// third red and green). Crypto is for adults only.
+const PROFILE_KINDS = [['anonymous', 'Anonymous profile'], ['crypto', 'Crypto profile'], ['public', 'Public profile']];
+const isAdult = (p) => !!p && !!p.ageGroup && p.ageGroup !== '16-17';
+const kindsOf = (p) => (p && (p.profileTypes || (p.profileType ? [p.profileType] : []))) || [];
+function kindPicker(initial, onChange, { allowCrypto = true } = {}) {
+  let picks = initial.filter((k) => allowCrypto || k !== 'crypto');
+  const group = el('div', { class: 'people', role: 'group', 'aria-label': t('How should this player be remembered?') });
+  const paint = () => group.querySelectorAll('[data-kind]').forEach((b) => {
+    const at = picks.indexOf(b.dataset.kind);
+    b.className = 'person' + (at >= 0 ? ` pick-${at + 1}` : '');
+    b.setAttribute('aria-pressed', String(at !== -1));
+  });
+  for (const [k, label] of PROFILE_KINDS) {
+    group.append(el('button', { class: 'person', type: 'button', 'data-kind': k, 'aria-pressed': 'false', text: t(label), disabled: !allowCrypto && k === 'crypto',
+      title: !allowCrypto && k === 'crypto' ? t('Crypto is for players of 18 and over.') : null,
+      onclick: () => { picks = picks.includes(k) ? picks.filter((x) => x !== k) : [...picks, k]; paint(); onChange(picks); } }));
+  }
+  paint();
+  return group;
+}
+
+// The favourite colour: red, green or blue. It is the player's team this round.
+function teamPicker(initial, onChange) {
+  const names = { red: t('Red'), green: t('Green'), blue: t('Blue') };
+  const group = el('div', { class: 'teams-pick', role: 'radiogroup', 'aria-label': t('What is your favourite colour?') });
+  for (const k of ['red', 'green', 'blue']) {
+    group.append(el('button', { class: 'team-pick', type: 'button', role: 'radio', 'aria-checked': String(k === initial), 'data-team': k, style: `--team:${TEAM_COLORS[k]}`, text: names[k],
+      onclick: (e) => { group.querySelectorAll('[data-team]').forEach((b) => b.setAttribute('aria-checked', String(b === e.currentTarget))); onChange(k); } }));
+  }
+  return group;
+}
+// How a player appears on the leaderboard: their public nickname or made-up name, then their player number.
+const boardName = (me) => { const base = (kindsOf(me).includes('public') && me.name) || handleFor(me.tag); return me.userId ? `${base.replace(/\s+\d+$/, '').replace(/\s+/g, '')}_${me.userId}` : base; };
+// ---------- state ----------
+const game = { screen: 'opponent', versus: null, lead: null, small: new Uint8Array(64), big: new Uint8Array(256), guess: null, run: null, timer: null, live: null, last: null,
+  hint: { draw8: null, draw16: null }, preview: null, played: 0, replaying: false, paused: false,
+  level: 0, parent: null }; // level: 0 for a new world, 1 and up for a continued one; parent: the world it grows from
+// versus: the other player's finished game when playing against a human, otherwise null (playing Pip) // hint: what each drawing did on its own; preview: the one running now
+let redirectTimer = null;
+let boardTab = 'teams'; // which of the four leaderboards is showing
+let galleryKinds = []; // the gallery's filters: 'crypto', 'public', 'device'; none means everyone
+let changingAnswer = false; // true when the question was opened from the player's own page
+let firstRun = false; // true while a first-time visitor is choosing a language
+let langGroup = null; // the language group the visitor has opened on the language page
+let homeSeen = false; // the home screen's opening animation plays once per visit
+let bookPage = 0; // the page open in the little book
+const stopTimers = () => { clearTimeout(redirectTimer); clearInterval(galleryTimer); clearInterval(tileTimer); tileStop = null; };
+
+// ---------- mosaics ----------
+function paintLevels(canvas, levels, right) {
+  if (!levels) levels = '0'.repeat(N * N); // a game kept without its mosaic shows an empty one
+  const size = Math.round(Math.sqrt(levels.length)), palette = right ? WIN : LOSE;
+  canvas.width = canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  for (let i = 0; i < size * size; i++) { ctx.fillStyle = palette[+levels[i]]; ctx.fillRect(i % size, Math.floor(i / size), 1, 1); }
+}
+function mosaicCanvas(levels, right, label, cls = '') {
+  const canvas = el('canvas', { role: 'img', 'aria-label': label, class: cls });
+  paintLevels(canvas, levels, right);
+  return canvas;
+}
+const outcomeLabel = (m) => (m.right ? t('The player won') : t('{ai} won', { ai: AI_NAME }));
+
+// ---------- header ----------
+// The game's status: the snakes and the line under the name. Cheap, and safe to refresh many times a second.
+let ringFraction = null;
+function status(route) {
+  const me = store.current();
+  const playing = route === 'play' && me && me.gate === 'ok';
+  const fraction = playing ? { opponent: 0.15, pick: 0.25, worlds: 0.25, draw8: 1 / 3, draw16: 2 / 3, predict: 1, result: 1 }[game.screen] : 1;
+  const mini = $('mini');
+  if (fraction !== ringFraction) { mini.innerHTML = snakeRing(fraction, { label: t('Two snakes in a ring, each biting the other’s tail') }); ringFraction = fraction; }
+  let text = me ? (me.name || t('Player')) : '';
+  let ahead = null, spinning = false;
+  if (playing) {
+    text = { opponent: t('Opponent'), pick: t('Choose a board'), worlds: t('Choose a board'), draw8: t('Level 1 of 3'), draw16: t('Level 2 of 3'), predict: t('Ready for your prophecy') }[game.screen];
+    if (game.screen === 'result') {
+      const run = game.run;
+      ahead = run.done ? game.last.right : (game.guess === 'lives') === population(run.board) > 0;
+      text = run.done ? (game.versus ? duel(game.last).text : ahead ? t('You won') : t('{ai} won', { ai: AI_NAME })) : ahead ? t('Your prophecy is holding so far') : game.versus ? '' : t('{ai} is ahead so far', { ai: AI_NAME });
+      if (!run.done && ahead !== game.lead) { if (game.lead !== null) sound.lead(ahead); game.lead = ahead; } // a beep when the lead changes hands
+      spinning = !run.done;
+    }
+  }
+  mini.classList.toggle('spinning', spinning);
+  mini.querySelector('.snake-smooth').classList.toggle('faded', ahead === false);
+  mini.querySelector('.snake-square').classList.toggle('faded', ahead === true);
+  if ($('status').textContent !== text) $('status').textContent = text;
+}
+
+// The two bars. Rebuilt when the page changes, never while a board is running, so a press is never lost.
+function chrome(route) {
+  const me = store.current();
+  ringFraction = null; // the language may have changed
+  status(route);
+
+  const items = [['play', t('Play')], ['inbox', t('Inbox')], ['gallery', t('Gallery')], ['leaderboard', t('Leaderboard')], ['invite', t('Invite')], ['donate', t('Donate')], ['about', t('About')]];
+  const avatar = me
+    ? el('a', { class: 'avatar', href: '#players', 'aria-current': route === 'players' ? 'page' : null }, [el('span', { class: 'dot', style: `background:${me.color};color:${['#3E9B5F', '#E39B1C'].includes(me.color) ? '#1E2A44' : '#fff'}`, text: (me.name || t('Player')).slice(0, 1).toUpperCase() }), el('span', { text: me.name || t('Player') })])
+    : el('a', { class: 'avatar', href: '#home', text: t('Sign in') });
+  $('nav').replaceChildren(...items.map(([r, label]) => el('a', { href: '#' + r, 'aria-current': r === route ? 'page' : null, 'data-tip': t(handbookText('nav.' + r)) }, r === 'inbox'
+    ? [label, el('span', { class: 'inbox-badge', hidden: true, 'aria-label': t('new messages') })] : label)));
+  drawPipBot();
+  const night = document.documentElement.dataset.theme === 'night';
+  const themeButton = el('button', { class: 'theme', type: 'button', 'aria-label': night ? t('Switch to day') : t('Switch to night'), title: night ? t('Switch to day') : t('Switch to night'),
+    html: night ? '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z" fill="currentColor"/></svg>',
+    onclick: () => { setTheme(night ? 'day' : 'night', true); chrome(currentRoute()); } });
+  const playing_ = sound.isOn();
+  const soundButton = el('button', { class: 'theme', type: 'button', 'aria-label': playing_ ? t('Turn music off') : t('Turn music on'), title: playing_ ? t('Turn music off') : t('Turn music on'),
+    html: playing_ ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'
+      : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z" fill="currentColor"/><path d="M17 9.5l5 5M22 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+    onclick: toggleMusic });
+  // The language switch: shows the language in use and opens a short menu to change it, from any page, at any time.
+  const pickLanguage = (code) => { setLanguage(code); store.setLanguage(code); if (firstRun) { firstRun = false; showSplash(); go('home'); } else render(); };
+  const languageMenu = el('details', { class: 'lang-menu' }, [
+    el('summary', { 'aria-label': t('Language') + ': ' + LANGUAGES[language()], title: t('Language') }, [el('span', { class: 'full', text: LANGUAGES[language()] }), el('span', { class: 'short', 'aria-hidden': 'true', text: (isAnimal(language()) ? LANGUAGES[language()] : language()).slice(0, 3).toUpperCase() })]),
+    el('div', { class: 'lang-list' }, [
+      ...Object.entries(LANGUAGES).map(([code, name]) => el('button', { type: 'button', lang: isAnimal(code) ? 'en' : code, 'aria-pressed': String(code === language()), text: name, onclick: () => pickLanguage(code) })),
+      el('a', { href: '#language', text: t('All languages'), onclick: () => { languageMenu.open = false; } }),
+    ]),
+  ]);
+  const gear = el('button', { class: 'theme gear', type: 'button', 'aria-label': t('Settings'), title: t('Settings'), 'aria-expanded': String(!!settings && !settings.hidden), html: GEAR_ICON,
+    onclick: () => (settings && !settings.hidden ? closeSettings(true) : openSettings()) });
+  const help = el('button', { class: 'theme help', type: 'button', 'aria-label': t('Help: a short tour of this page'), 'data-tip': t(handbookText('corner.help')), text: '?', onclick: () => runTour(route) });
+  avatar.setAttribute('data-tip', me ? t(handbookText('corner.player')) : t('Pick or make a player'));
+  for (const [node, key] of [[gear, 'settings'], [themeButton, 'theme'], [soundButton, 'music'], [languageMenu.querySelector('summary'), 'language']]) { node.removeAttribute('title'); node.setAttribute('data-tip', t(handbookText('corner.' + key))); }
+  // On phones the menu is a drawer: this button slides it down from the top, and it fades away after a choice.
+  const nav = $('nav');
+  nav.classList.remove('open');
+  const menu = el('button', { class: 'theme menu', type: 'button', 'aria-label': t('Menu'), 'aria-expanded': 'false', 'aria-controls': 'nav',
+    html: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
+    onclick: (e) => { e.stopPropagation(); const open = nav.classList.toggle('open'); menu.setAttribute('aria-expanded', String(open)); if (open) nav.querySelector('a').focus({ preventScroll: true }); } });
+  nav.onclick = (e) => { if (e.target.closest('a')) { nav.classList.remove('open'); menu.setAttribute('aria-expanded', 'false'); } };
+  $('user').replaceChildren(languageMenu, soundButton, themeButton, avatar, help, gear, menu);
+
+  // The bar at the bottom is the game's own: new game on the left, this step's buttons in the middle, the way out on the right.
+  const has = (node, cls) => node.classList && node.classList.contains(cls);
+  const isMain = (n) => has(n, 'primary') || has(n, 'main');
+  const isArrow = (n) => has(n, 'arrow');
+  if ((route === 'play' || route === 'manual') && hudActions.some((n) => isMain(n) || isArrow(n))) { // rounds and the book: one big step, small tools
+    const prev = hudActions.find((n) => has(n, 'prev')), next = hudActions.find((n) => isArrow(n) && has(n, 'next'));
+    const main = hudActions.filter((n) => isMain(n) && !isArrow(n)), tools = hudActions.filter((n) => !isMain(n) && !isArrow(n));
+    const centre = [main.length ? el('div', { class: 'hud-main' }, main) : null, tools.length ? el('div', { class: 'hud-tools' }, tools) : null].filter(Boolean);
+    const slot = (a) => a || el('span', { class: 'arrow-slot', 'aria-hidden': 'true' });
+    $('hud').className = 'hud round' + (prev || next ? ' arrows' : '');
+    // The prophecy has no next arrow: the prophecy itself is the way on, so its two buttons get the room.
+    $('hud').replaceChildren(...(prev || next ? [slot(prev), el('div', { class: 'hud-centre' }, centre), next || (prev && route === 'play' ? null : slot(next))].filter(Boolean) : centre));
+    $('hud').hidden = false;
+    tipHud(); drawFab();
+    document.documentElement.lang = baseLanguage();
+    document.documentElement.dir = RTL_LANGUAGES.includes(baseLanguage()) ? 'rtl' : 'ltr';
+    document.body.classList.toggle('night', false);
+    repaintSoup();
+    return;
+  }
+  const left = [button(t('New game'), newGame, 'primary'), ...hudActions.filter((n) => has(n, 'primary'))];
+  const middle = hudActions.filter((n) => !has(n, 'primary') && !has(n, 'clay'));
+  const right = [...hudActions.filter((n) => has(n, 'clay')), me ? button(route === 'play' ? t('End game') : t('Log out'), endGame, 'clay') : null].filter(Boolean);
+  const solo = left.length === 1 && !middle.length && !right.length;
+  $('hud').className = 'hud' + (solo ? ' solo' : '');
+  $('hud').replaceChildren(el('div', { class: 'hud-left' }, left), el('div', { class: 'hud-actions' }, middle), el('div', { class: 'hud-right' }, right));
+  $('hud').hidden = route === 'pip';
+  tipHud(); drawFab();
+  document.documentElement.lang = baseLanguage();
+  document.documentElement.dir = RTL_LANGUAGES.includes(baseLanguage()) ? 'rtl' : 'ltr';
+  document.body.classList.toggle('night', route === 'pip');
+  repaintSoup(); // the colours follow day and night
+}
+
+// ---------- music and settings ----------
+const GEAR_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M19.4 13.5a7.6 7.6 0 0 0 0-3l2-1.6-2-3.4-2.4 1a7.4 7.4 0 0 0-2.6-1.5L14 2.9h-4l-.4 2.5A7.4 7.4 0 0 0 7 6.9l-2.4-1-2 3.4 2 1.6a7.6 7.6 0 0 0 0 3l-2 1.6 2 3.4 2.4-1a7.4 7.4 0 0 0 2.6 1.5l.4 2.5h4l.4-2.5a7.4 7.4 0 0 0 2.6-1.5l2.4 1 2-3.4-2-1.6Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
+// The music on and off, from the bar or from the settings card. Both show the same state.
+async function toggleMusic() {
+  if (sound.isOn()) { sound.turnOff(); store.setSound(false); }
+  else if (await sound.turnOn()) store.setSound(true);
+  chrome(currentRoute());
+  paintSettings();
+}
+// The settings card is built once and sits outside the bar, so redrawing the bar never closes it.
+let settings = null;
+function settingsCard() {
+  if (settings) return settings;
+  const card = el('section', { class: 'card settings', id: 'settings-card', role: 'dialog', 'aria-labelledby': 'settings-title', hidden: true,
+    onkeydown: (e) => { if (e.key === 'Escape') closeSettings(true); } }, [
+    el('h2', { id: 'settings-title', text: t('Settings') }),
+    el('div', { class: 'setting' }, [el('span', { class: 'label', text: t('Music') }), el('button', { class: 'btn', type: 'button', id: 'music-toggle', 'aria-pressed': 'false', onclick: toggleMusic })]),
+    el('div', { class: 'setting' }, [
+      el('label', { for: 'music-volume', text: t('Music volume') }),
+      el('div', { class: 'volume-row' }, [
+        el('input', { id: 'music-volume', type: 'range', min: '0', max: '100', step: '1', value: String(store.musicVolume()),
+          oninput: (e) => { const v = Number(e.target.value); sound.setVolume(v); store.setMusicVolume(v); paintSettings(); } }),
+        el('output', { id: 'music-volume-value', for: 'music-volume' }),
+      ]),
+    ]),
+    el('div', { class: 'setting install-row', id: 'install-row', hidden: true }),
+    el('p', { class: 'setting-links' }, [
+      el('a', { href: '#language', text: t('Language'), onclick: () => closeSettings(false) }),
+      el('a', { href: '#credits', text: t('Credits'), onclick: () => closeSettings(false) }),
+      el('a', { href: '#manual', text: t('The little book'), onclick: () => closeSettings(false) }),
+      el('a', { href: '#roadmap', text: t('Roadmap'), onclick: () => closeSettings(false) }),
+    ]),
+    el('div', { class: 'actions' }, button(t('Close'), () => closeSettings(true))),
+  ]);
+  document.querySelector('header.top').append(card);
+  settings = card;
+  return card;
+}
+function paintSettings() {
+  if (!settings) return;
+  const on = sound.isOn(), toggle = settings.querySelector('#music-toggle');
+  toggle.textContent = on ? t('Turn music off') : t('Turn music on');
+  toggle.setAttribute('aria-pressed', String(on));
+  settings.querySelector('#music-volume').value = String(sound.volume());
+  settings.querySelector('#music-volume-value').textContent = `${sound.volume()}%`;
+  const row = settings.querySelector('#install-row'), kind = installKind();
+  row.hidden = !kind;
+  row.replaceChildren(...installOffer(kind));
+}
+// Installing the game: a button where the browser offers it, a one-line how-to on iPhone and iPad.
+function installOffer(kind) {
+  if (kind === 'prompt') return [button(t('Install the game'), async () => { await install(); paintSettings(); if (currentRoute() === 'home') render(); }, 'primary'),
+    el('small', { text: t('Full screen, and it works offline once opened.') })];
+  if (kind === 'ios') return [el('small', { text: t('Install the game: tap Share, then Add to Home Screen.') })];
+  return [];
+}
+const gearButton = () => document.querySelector('.gear');
+function openSettings() {
+  const card = settingsCard();
+  paintSettings();
+  card.hidden = false;
+  gearButton()?.setAttribute('aria-expanded', 'true');
+  card.querySelector('#music-toggle').focus();
+}
+function closeSettings(returnFocus) {
+  if (!settings || settings.hidden) return;
+  settings.hidden = true;
+  const gear = gearButton();
+  gear?.setAttribute('aria-expanded', 'false');
+  if (returnFocus) gear?.focus();
+}
+
+// ---------- day and night ----------
+function setTheme(name, remember = false) {
+  document.documentElement.dataset.theme = name;
+  if (remember) store.setTheme(name);
+}
+
+// ---------- the living background: a game of Life running quietly behind every page ----------
+let repaintSoup = () => {};
+function startSoup() {
+  const canvas = $('soup'), ctx = canvas.getContext('2d'), size = 22;
+  let cols, rows, grid, age = 0;
+  const seed = () => {
+    cols = Math.ceil(canvas.clientWidth / size); rows = Math.ceil(canvas.clientHeight / size);
+    const n = Math.max(cols, rows, 1);
+    canvas.width = cols * size; canvas.height = rows * size;
+    grid = { n, cells: Uint8Array.from({ length: n * n }, () => (Math.random() < 0.28 ? 1 : 0)) };
+  };
+  const draw = () => {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--line').trim() || '#E3D8BF';
+    for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) if (grid.cells[y * grid.n + x]) ctx.fillRect(x * size + 2, y * size + 2, size - 4, size - 4);
+  };
+  seed(); draw();
+  repaintSoup = draw;
+  addEventListener('resize', () => { if (Math.ceil(canvas.clientWidth / size) !== cols || Math.ceil(canvas.clientHeight / size) !== rows) { seed(); draw(); } });
+  if (calm) return;
+  setInterval(() => {
+    if (document.hidden) return; // no work while the tab is in the background
+    grid.cells = step(grid.cells, grid.n);
+    if (++age > 240) { seed(); age = 0; }
+    draw();
+  }, 220);
+}
+
+// A full-screen scene (the credits, the spaceship, the intro, the mantra) covers everything. While one is up, the page
+// under it cannot be clicked, tabbed to or read aloud, so nothing behind the curtain can start or change a game.
+let sceneRelease = null;
+function scene(node, open) {
+  node.hidden = !open;
+  const up = !$('intro').hidden || !$('splash').hidden;
+  if (up && !sceneRelease) { closeChat(); document.querySelectorAll('.toast').forEach((n) => n.remove()); sceneRelease = setAside($('intro'), $('splash')); }
+  if (!up && sceneRelease) {
+    sceneRelease(); sceneRelease = null;
+    if (document.activeElement === document.body) view.focus({ preventScroll: true }); // the curtain is gone: start reading at the page
+  }
+}
+
+// ---------- the opening: Pip flies past in a spaceship and asks, in the visitor's own language, to play ----------
+function showShip(then) {
+  const intro = $('intro');
+  const question = 'Do you want to play with me?';
+  const others = Object.entries(inEveryLanguage(question)).filter(([code]) => code !== baseLanguage());
+  const close = () => { scene(intro, false); intro.classList.remove('space'); intro.replaceChildren(); then(); };
+  const next = button(t('Next'), () => showDreams(close), 'primary');
+  intro.classList.add('space');
+  intro.replaceChildren(
+    el('div', { class: 'starfield', 'aria-hidden': 'true' }),
+    // The same question drifts past in every other language the game speaks.
+    el('div', { class: 'flyby', 'aria-hidden': 'true' }, others.map(([code, text], i) => el('span', { lang: code, text,
+      style: `top:${6 + ((i * 37) % 80)}%;animation-delay:${(-i * 1.9).toFixed(1)}s;animation-duration:${14 + (i % 5) * 3}s;font-size:${15 + (i % 3) * 4}px` }))),
+    el('div', { class: 'ship', html: spaceship(t('Pip, a little ghost with antennae')) }),
+    el('p', { class: 'display intro-line', text: t(question) }),
+    next,
+  );
+  scene(intro, true);
+  next.focus();
+}
+
+// ---------- the dreams: Pip shares his dream first, then the human shares theirs. Two human dreams and one for the world, in parity. ----------
+function showDreams(then) {
+  const intro = $('intro');
+  const dreams = [['family', 'Family'], ['health', 'A healthy life'], ['peace', 'Peace on Earth']];
+  let picks = []; // up to three, in order: green, orange, then red and green
+  const paint = () => [...choices.children].forEach((b, i) => {
+    const at = picks.indexOf(dreams[i][0]);
+    b.className = 'person' + (at === 0 ? ' pick-1' : at === 1 ? ' pick-2' : at === 2 ? ' pick-3' : '');
+    b.setAttribute('aria-pressed', String(at !== -1));
+  });
+  const choices = el('div', { class: 'people', role: 'group', 'aria-label': t('What do you dream of? Pick up to three.') }, dreams.map(([k, label]) => el('button', { class: 'person', type: 'button', 'aria-pressed': 'false', text: t(label), onclick: () => {
+    if (picks.includes(k)) picks = picks.filter((x) => x !== k); else if (picks.length < 3) picks.push(k); paint();
+  } })));
+  const finish = (keep) => { try { if (keep) sessionStorage.setItem('gol.dreamDraft', JSON.stringify(picks)); } catch {} scene(intro, false); intro.classList.remove('space'); intro.replaceChildren(); then(); };
+  const keep = button(t('Continue'), () => finish(picks.length > 0), 'primary');
+  const skipDream = button(t('Keep it to myself'), () => finish(false));
+  intro.classList.add('space');
+  intro.replaceChildren(
+    el('div', { class: 'starfield', 'aria-hidden': 'true' }),
+    el('div', { class: 'ship small', html: spaceship(t('Pip, a little ghost with antennae')) }),
+    el('p', { class: 'display intro-line', text: t('Pip shares his dream first: a world at peace, families together, and a healthy life for everyone.') }),
+    el('p', { class: 'intro-rule', text: t('And you? What do you dream of?') }),
+    choices,
+    el('div', { class: 'actions' }, [keep, skipDream]),
+  );
+  scene(intro, true);
+  choices.querySelector('button').focus();
+}
+
+// ---------- the intro: shown before every new game, always skippable ----------
+let introTimer = null;
+function showIntro(then = () => {}) {
+  const intro = $('intro');
+  const close = () => { clearTimeout(introTimer); scene(intro, false); intro.replaceChildren(); then(); };
+  const skip = button(t('Skip'), close);
+  intro.replaceChildren(
+    el('div', { class: 'planet-scene', html: planetScene(t('A little planet with a smiling face, with presents circling around it')) }),
+    el('p', { class: 'display intro-line', text: t('The world is bringing gifts to children.') }),
+    el('p', { class: 'intro-rule', text: t('This game is for the young at heart. 16 and over.') }),
+    skip,
+  );
+  scene(intro, true);
+  skip.focus();
+  clearTimeout(introTimer);
+  introTimer = setTimeout(close, 7000);
+}
+
+// ---------- the opening credits: once, for a first-time visitor ----------
+function showCredits(then) {
+  const intro = $('intro');
+  const cards = [
+    () => [el('p', { class: 'display credit', text: t('{name} presents', { name: CREDITS.presenter }) })],
+    () => [el('p', { class: 'display credit', text: t('Created by {makers}', { makers: CREDITS.makers }) })],
+    () => [el('div', { class: 'pip-face big', html: pipFace(t('Pip, a little ghost with antennae')) }), el('p', { class: 'display credit roar', text: CREDITS.lastWord })],
+    () => [el('p', { class: 'signature', text: CREDITS.signature })],
+  ];
+  let index = 0, timer = null;
+  const close = () => { clearTimeout(timer); store.markCreditsSeen(); scene(intro, false); intro.replaceChildren(); then(); };
+  const skip = button(t('Skip'), close);
+  const stage = el('div', { class: 'credit-stage', 'aria-live': 'polite' });
+  const next = () => {
+    if (index >= cards.length) return close();
+    stage.replaceChildren(...cards[index++]());
+    timer = setTimeout(next, calm ? 1200 : 1900);
+  };
+  intro.replaceChildren(stage, skip);
+  scene(intro, true);
+  skip.focus();
+  next();
+}
+
+// ---------- the mantra ----------
+function showSplash() {
+  const splash = $('splash');
+  splash.replaceChildren(el('div', { class: 'starfield fast', 'aria-hidden': 'true' }),
+    el('div', { class: 'loader' }, [el('div', { class: 'ring', html: snakeRing(1) }), el('div', { class: 'ship small', 'aria-hidden': 'true', html: spaceship('', false) })]), el('p', { class: 'mantra display', text: t('Long live democracy.') }), el('p', { class: 'mantra display second', text: t('Long live the play.') }), el('p', { class: 'mantra display third', text: t('Long live Cosmos.') }),
+    el('p', { class: 'made-by', text: t('Made with love,') + ' ' + CREDITS.signature }));
+  scene(splash, true);
+  const close = () => { splash.classList.add('leaving'); setTimeout(() => { scene(splash, false); splash.classList.remove('leaving'); }, calm ? 0 : 500); };
+  splash.onclick = close;
+  setTimeout(close, 2800);
+}
+
+const valueLabel = (v) => ({ parents: t('Parents'), family: t('Family'), friends: t('Friends'), love: t('Love'), animals: t('Animals'), earth: t('Planet Earth'), peace: t('Peace'), health: t('Health'), freedom: t('Freedom'), knowledge: t('Knowledge'), fun: t('Fun'), money: t('Money') })[v];
+// Something that is on its way: a dashed orange chip with a big question mark.
+const soonChip = (label) => el('span', { class: 'person soon', title: t('Coming soon') }, [el('span', { class: 'qmark', 'aria-hidden': 'true', text: '?' }), el('span', { text: label }), el('span', { class: 'progress', text: t('Coming soon') })]);
+const kindLabel = (kind) => ({ human: t('Human'), cat: t('Cat'), dog: t('Dog'), snake: t('Snake'), mouse: t('Mouse') })[kind];
+
+// ---------- pages ----------
+const pages = {
+  // Who is playing? Nobody is signed in when the page opens, so friends can share one device.
+  home() {
+    if (store.current()) { settleRun(); resetGame(); } // a half-played game never passes to the next player
+    store.signOut();
+    const title = el('h1', { class: 'title', 'aria-label': t('Violent Night') });
+    title.innerHTML = [...t('Violent Night')].map((ch, i) => (ch === ' ' ? ' ' : `<span aria-hidden="true" style="--i:${i}">${ch}</span>`)).join('');
+    const players = store.list();
+    const chooser = el('div', { class: 'card rise', style: '--d: 2.7s' }, [
+      invite ? el('p', { class: 'invited', text: t('A friend invited you to beat {ai}.', { ai: AI_NAME }) }) : null,
+      el('h2', { text: players.length ? t('Who is playing?') : t('Start here') }),
+      el('div', { class: 'people' }, [
+        ...players.map((p) => el('button', { class: 'person', type: 'button', onclick: () => unlock(p, () => { store.signIn(p.id); const enter = () => go(p.gate === 'ok' ? 'play' : 'pip'); if (p.gate === 'ok' && game.played) showIntro(enter); else enter(); }) }, [
+          el('span', { class: 'dot', style: `background:${p.color}` }), el('span', { text: (p.name || t('Player')) + (p.kind && p.kind !== 'human' ? ` (${kindLabel(p.kind)})` : '') }),
+        ])),
+        link(t('New player'), '#new', 'primary'),
+      ]),
+      el('a', { class: 'how', href: '#manual', text: t('How to play') }),
+      el('a', { class: 'how', href: '#handbook', text: plain('Every button, explained 📖') }),
+      el('a', { class: 'how', href: '#friends', text: plain("Pip's friends 🤝") }),
+      installKind() === 'prompt' ? el('button', { class: 'how install', type: 'button', text: t('Install the game'), onclick: async () => { await install(); render(); } }) : null,
+      el('small', { text: t('Players are kept on this device only.') }),
+    ]);
+    const again = homeSeen; homeSeen = true;
+    return el('div', { class: 'hero' + (again ? ' again' : '') }, [
+      el('div', { class: 'ring', html: snakeRing(1) }), title,
+      el('p', { class: 'tagline rise', text: t('Draw two patterns. Make your prophecy. {ai} always bets against you.', { ai: AI_NAME }) }),
+      chooser,
+    ]);
+  },
+
+  // Creating a player takes three screens. 1: who you are and the age question.
+  new() {
+    const name = el('input', { id: 'name', type: 'text', maxlength: 20, autocomplete: 'off', placeholder: t('Nickname') });
+    const year = el('input', { id: 'year', type: 'text', inputmode: 'numeric', maxlength: 4, autocomplete: 'off', placeholder: t('Year') });
+    const error = el('p', { class: 'error', role: 'alert', hidden: true, text: t('Please type a year, like 1998.') });
+    let kind = 'human', band = null, profileTypes = [], team = null, pendingId = null, nameToken = null;
+    const kinds = el('div', { class: 'people', role: 'group', 'aria-label': t('Who is this player?') }, PLAYER_KINDS.map((k) => el('button', { class: 'person', type: 'button', 'aria-pressed': String(k === kind), text: kindLabel(k),
+      onclick: (e) => { kind = k; [...kinds.children].forEach((b) => b.setAttribute('aria-pressed', String(b === e.currentTarget))); } })));
+    kinds.append(soonChip(t('Planet Earth')));
+    // A player under 16 is created with nothing but a nickname and the fact that they cannot play here.
+    const finish = (gate) => { settleRun(); resetGame(); const me = store.create(name.value, gate, kind, gate === 'ok' ? band : null); me.profileTypes = profileTypes.filter((k) => k !== 'crypto' || (band && band !== '16-17')); me.profileType = me.profileTypes[0] || null; if (team) { me.team = team; me.color = TEAM_COLORS[team]; } me.userId = pendingId; me.nameToken = nameToken; if (me.profileTypes.includes('public')) me.share = true; if (gate === 'ok') { try { me.dreams = JSON.parse(sessionStorage.getItem('gol.dreamDraft') || 'null') || undefined; } catch {} } try { sessionStorage.removeItem('gol.dreamDraft'); } catch {} store.save(); go(gate === 'ok' ? 'human' : 'pip'); };
+    // How this player is remembered. "Not sure" opens a page that explains the three ways, then returns here.
+    const profileError = el('p', { class: 'error', role: 'alert', hidden: true, text: t('Choose one. Not sure? Read what each one means first.') });
+    const private_ = t('It stays on this device. Leave it empty if you like.'), shown = t('Public profile: this nickname is shown with the games you share.');
+    const nameHelp = el('small', { text: private_ });
+    const profileButtons = kindPicker([], (picks) => { profileTypes = picks; profileError.hidden = true; nameHelp.textContent = picks.includes('public') ? shown : private_; });
+    profileButtons.append(el('button', { class: 'person', type: 'button', 'aria-label': t('Not sure: read the guide'), text: '?*!', onclick: () => go('profiles') }));
+    const profileChoice = el('fieldset', {}, [el('legend', { class: 'label', text: t('How should this player be remembered?') }), el('small', { text: t('You can pick more than one.') }), profileButtons, profileError]);
+    const teamError = el('p', { class: 'error', role: 'alert', hidden: true, text: t('Pick your favourite colour first.') });
+    const teamChoice = el('fieldset', {}, [el('legend', { class: 'label', text: t('What is your favourite colour?') }), teamPicker(null, (k) => { team = k; teamError.hidden = true; }),
+      el('small', { text: t('Red, green or blue: your team this round. Which colour is the best colour?') }), teamError]);
+    const nameError = el('p', { class: 'error', role: 'alert', hidden: true }), nameOffer = el('div', { class: 'actions' });
+    const nameProblem = (suggestion, text = t('Please choose a kinder nickname.')) => {
+      nameError.textContent = text; nameError.hidden = false;
+      nameOffer.replaceChildren(button(t('Use “{s}”', { s: suggestion }), () => { name.value = suggestion; nameError.hidden = true; nameOffer.replaceChildren(); name.focus(); }));
+      name.focus();
+    };
+    const birthday = el('fieldset', { hidden: true }, [
+      el('legend', { text: t('Have you already had your birthday this year?') }),
+      el('div', { class: 'row' }, [button(t('Yes'), () => finish('ok'), 'primary'), button(t('Not yet'), () => finish('young'))]),
+    ]);
+    const ask = el('div', { class: 'ask' }, [
+      profileChoice, teamChoice,
+      el('fieldset', {}, [el('legend', { class: 'label', text: t('Who is this player?') }), kinds,
+        el('small', { text: t('Family animals are welcome. Their human answers the age question for them.') })]),
+      el('small', { class: 'progress', text: t('For players who cannot see the screen: coming soon.') }),
+      el('label', { for: 'name', text: t('Pick a nickname') }), name,
+      nameHelp, nameError, nameOffer,
+      el('label', { for: 'year', text: t('What year were you born?') }),
+      el('div', { class: 'row' }, [year, el('button', { class: 'btn primary', type: 'submit', text: t('Continue') })]),
+    ]);
+    const form = el('form', { class: 'card gate', novalidate: true, onsubmit: async (event) => {
+      event.preventDefault();
+      const y = Number(year.value.trim()), now = new Date().getFullYear();
+      if (!Number.isInteger(y) || y < now - 120 || y > now) { error.hidden = false; year.focus(); return; }
+      error.hidden = true;
+      if (!profileTypes.length) { profileError.hidden = false; profileButtons.querySelector('button').focus(); return; }
+      if (!team) { teamError.hidden = false; teamChoice.querySelector('button').focus(); return; }
+      // A kind nickname, or a made-up one nobody can read anything rude into. A public one is also checked by the server.
+      const local = checkNickname(name.value);
+      if (!local.ok) return nameProblem(suggestNickname());
+      name.value = local.name;
+      if (profileTypes.includes('public')) {
+        if (!local.name) return nameProblem(suggestNickname(), t('A public profile needs a nickname.'));
+        try { const r = await api.checkNickname(local.name); if (!r.ok) return nameProblem(r.suggestion); nameToken = r.token; }
+        catch { nameToken = null; } // offline: checked again before a game is shared
+      }
+      band = ageGroupFor(y);
+      const result = checkYear(y);
+      if (result === 'ask-birthday') { ask.hidden = true; birthday.hidden = false; birthday.querySelector('button').focus(); }
+      else finish(result);
+    } }, [ask, birthday, error, el('small', { text: t("We don't keep your birth year. This device only remembers your age group and whether you can play.") })]);
+    return column([kicker(t('Your player, {n} of 3', { n: 1 })), el('h1', { text: t('Who are you?') }), form], 'narrow');
+  },
+
+  // Your nickname and colour: needed before playing, so names stay kind. Also opened from the player's own page.
+  you() {
+    const me = store.current();
+    let team = me.team || null;
+    const name = el('input', { id: 'nick', type: 'text', maxlength: 20, autocomplete: 'off', value: me.nameRejected ? '' : me.name || '' });
+    const note = el('p', { class: 'error', role: 'alert', hidden: true }), offer = el('div', { class: 'actions' });
+    const problem = (suggestion, text = t('Please choose a kinder nickname.')) => {
+      note.textContent = text; note.hidden = false;
+      offer.replaceChildren(...(suggestion ? [button(t('Use “{s}”', { s: suggestion }), () => { name.value = suggestion; note.hidden = true; offer.replaceChildren(); })] : []));
+    };
+    if (me.nameRejected) problem(me.nameRejected, t('Your nickname was not accepted. Here is a friendlier one, or type your own.'));
+    else if (me.name && !checkNickname(me.name).ok) problem(suggestNickname(), t('Your nickname was not accepted. Here is a friendlier one, or type your own.'));
+    const isPublic = kindsOf(me).includes('public');
+    const save = async () => {
+      if (!team) return problem(null, t('Pick your favourite colour first.'));
+      const local = checkNickname(name.value);
+      if (!local.ok) return problem(suggestNickname());
+      let token = null;
+      if (isPublic && local.name) { try { const r = await api.checkNickname(local.name); if (!r.ok) return problem(r.suggestion); token = r.token; } catch { token = null; } }
+      Object.assign(me, { name: local.name || null, nameToken: token, nameRejected: null, team, color: TEAM_COLORS[team] });
+      store.save(); go('play');
+    };
+    setHud(button(t('Save'), save, 'primary'));
+    return column([
+      kicker(t('You')), el('h1', { text: t('Your nickname and colour') }),
+      el('fieldset', {}, [el('legend', { class: 'label', text: t('What is your favourite colour?') }), teamPicker(team, (k) => { team = k; }),
+        el('small', { text: t('Red, green or blue: your team this round. Which colour is the best colour?') })]),
+      el('div', { class: 'card form' }, [el('label', { for: 'nick', text: t('Pick a nickname') }), name,
+        el('small', { text: isPublic ? t('Public profile: this nickname is shown with the games you share.') : t('It stays on this device. Leave it empty if you like.') }),
+        note, offer]),
+    ], 'narrow');
+  },
+
+  // The little book: one short page at a time, ending with the road ahead. In English for now.
+  // The inbox: everything Pip and the player said to each other, on this device only.
+  inbox() {
+    const who = owner(), box = chatBox(who, true);
+    return column([
+      kicker(t('Inbox')), el('h1', { text: t('Messages with {name}', { name: pipName() }) }),
+      el('p', { class: 'soft', text: t('Pip leaves you notes here after your games, and you can write back. Everything stays on this device.') }),
+      el('div', { class: 'card chat-page' }, box.el),
+      el('p', {}, el('button', { class: 'linklike quiet', type: 'button', text: t('Delete these messages'), onclick: () => { inbox.clear(who); render(); } })),
+    ], 'narrow');
+  },
+
+  manual() {
+    bookPage = Math.min(Math.max(0, bookPage), BOOK.length - 1);
+    const page = BOOK[bookPage], turn = (to) => { bookPage = to; if (location.hash !== '#manual') history.replaceState(null, '', '#manual'); render(); };
+    const body = page.road
+      ? el('ol', { class: 'road' }, page.road.map((m) => el('li', { class: 'road-step road-' + m.key + (m.key === MILESTONE ? ' now' : '') }, [
+        el('span', { class: 'road-mark', 'aria-hidden': 'true', text: m.mark }),
+        el('div', {}, [el('h2', { text: plain(m.name) }), el('p', { class: 'when', text: plain(m.when) }), el('p', { text: plain(m.text) }), m.key === MILESTONE ? el('span', { class: 'here', text: plain('You are here') }) : null]),
+      ])))
+      : page.guide ? el('div', { class: 'book-guide' }, [el('p', { class: 'book-intro', text: plain(page.intro) }),
+        el('dl', {}, page.guide.map((x) => el('div', { class: 'guide-item' }, [el('dt', {}, [el('span', { class: 'guide-icon', 'aria-hidden': 'true', text: x.icon }), el('span', { text: plain(x.name) })]), el('dd', { text: plain(x.text) })])))])
+      : page.list ? el('ol', { class: 'book-list' }, page.list.map((x) => el('li', { text: plain(x) })))
+        : el('div', { class: 'book-lines' }, page.lines.map((x) => el('p', { text: plain(x) })));
+    setHud([arrow('prev', t('Previous page'), () => turn(bookPage - 1), { disabled: bookPage === 0, where: bookPage > 0 ? plain(BOOK[bookPage - 1].title) : '' }),
+      bookPage === BOOK.length - 1 ? link(t('Play'), '#play', 'primary') : null,
+      arrow('next', t('Next page'), () => turn(bookPage + 1), { disabled: bookPage === BOOK.length - 1, where: bookPage < BOOK.length - 1 ? plain(BOOK[bookPage + 1].title) : '' })]);
+    return column([
+      kicker(t('The little book')),
+      el('article', { class: 'book-page', 'aria-live': 'polite' }, [el('div', { class: 'book-art', 'aria-hidden': 'true', text: page.art }), el('h1', { text: plain(page.title) }), body]),
+      el('div', { class: 'book-dots', role: 'group', 'aria-label': t('Pages') }, BOOK.map((p, i) => el('button', { type: 'button', class: 'book-dot', 'aria-current': i === bookPage ? 'page' : null, 'aria-label': plain(p.title), title: plain(p.title), onclick: () => turn(i) }))),
+    ], 'narrow');
+  },
+
+  // The three ways a player can be remembered, in plain words, for anyone who is not sure.
+  profiles() {
+    const option = (title, body) => el('div', { class: 'option' }, [el('h2', { text: t(title) }), el('p', { class: 'soft', text: t(body) })]);
+    return column([
+      kicker(t('Help')), el('h1', { text: t('Three ways to be remembered') }),
+      el('p', { class: 'soft', text: t('Four buttons, three profiles, and one guide: the ?*! button.') }),
+      el('p', { class: 'soft', text: t('You choose this for each player. You can change it later.') + ' ' + t('You can pick more than one.') }),
+      el('div', { class: 'options' }, [
+        option('Crypto profile', 'Connect a Cosmos wallet. Your wallet address is public, so your games can be linked to it. We never ask for your secret words.'),
+        option('Anonymous profile', 'Only a random number on this device. No name, no wallet, no account. If you share your games, they carry no name.'),
+        option('Public profile', 'Your nickname is shown with your shared games. You choose it, and you can change it.'),
+      ]),
+      el('div', { class: 'actions' }, [link(t('Back to choosing'), '#new')]),
+    ]);
+  },
+
+  // 2: the only question the game asks. Sharing the answer is the player's own choice.
+  // The bot check, once for each new player: Cloudflare Turnstile decides "possibly human". Failing is fine: the player
+  // still plays. "See me as an AI instead" marks the player as an AI. Nothing about the check is stored unless the
+  // player later registers; then its verdict and time are kept with the account.
+  human() {
+    const me = store.current();
+    const status = el('p', { class: 'soft', role: 'status' }), box = el('div', { class: 'turnstile-box' });
+    const done = async (body, fallback) => {
+      let r = null;
+      try { r = await api.humanCheck(body); } catch { r = { verdict: fallback, proof: null }; }
+      me.humanCheck = { verdict: r.verdict, proof: r.proof, at: new Date().toISOString() };
+      if (r.verdict === 'ai') me.declaredAi = true;
+      store.save(); go('pin');
+    };
+    remoteConfig().then((c) => {
+      if (!c.turnstileSiteKey) { status.textContent = t('The check is not switched on here, so you can go straight on.'); box.replaceChildren(button(t('Continue'), () => done({}, 'unchecked'), 'primary')); return; }
+      status.textContent = t('Checking that a person is here…');
+      turnstile(box, c.turnstileSiteKey, (token) => done({ token: token || '' }, 'unverified'), { dark: document.documentElement.dataset.theme === 'night', language: baseLanguage() })
+        .catch(() => { status.textContent = t('The check could not load. You can still go on.'); box.replaceChildren(button(t('Continue'), () => done({ token: '' }, 'unverified'), 'primary')); });
+    });
+    return column([
+      kicker(t('Your player, {n} of 3', { n: 1 })), el('h1', { text: t('Are you a person?') }),
+      el('p', { text: t('A quick check from Cloudflare keeps bots out of the world. If it fails, you can still play.') }),
+      box, status,
+      el('div', { class: 'card ai-door' }, [
+        el('p', { text: t('Are you an AI? You are welcome too. Say so, and you play as an AI.') }),
+        button(t('See me as an AI instead'), () => done({ ai: true }, 'ai')),
+      ]),
+    ], 'narrow');
+  },
+
+  // Each player's own 4-digit PIN, so a family can share one device without playing as each other.
+  pin() {
+    const me = store.current();
+    const first = el('input', { id: 'pin1', type: 'password', inputmode: 'numeric', autocomplete: 'new-password', maxlength: 4, pattern: '[0-9]*', class: 'pin-input' });
+    const second = el('input', { id: 'pin2', type: 'password', inputmode: 'numeric', autocomplete: 'new-password', maxlength: 4, pattern: '[0-9]*', class: 'pin-input' });
+    const note = el('p', { class: 'error', role: 'alert', hidden: true });
+    const weak = (p) => /^(\d)\1{3}$/.test(p) || '0123456789'.includes(p) || '9876543210'.includes(p);
+    const save = async (e) => {
+      e.preventDefault();
+      const a = first.value.trim(), b = second.value.trim();
+      const problem = !isPin(a) ? t('The PIN is 4 digits.') : weak(a) ? t('Pick a PIN that is harder to guess than 1111 or 1234.') : a !== b ? t('The two PINs are not the same.') : null;
+      if (problem) { note.textContent = problem; note.hidden = false; first.focus(); return; }
+      me.pin = await makePin(a); me.pinLock = { fails: 0, until: 0 }; store.save();
+      const back = pinFromPlayers; pinFromPlayers = false;
+      go(back ? 'players' : me.valueAsked ? 'play' : 'matters');
+    };
+    return column([
+      kicker(t('Your player, {n} of 3', { n: 1 })), el('h1', { text: me.pin ? t('Change your PIN') : t('Choose your PIN') }),
+      el('p', { text: t('Four digits that only you know. The game asks for them before anyone plays as you on this device.') }),
+      el('form', { class: 'card form', onsubmit: save }, [
+        el('label', { for: 'pin1', text: t('Your PIN') }), first, el('label', { for: 'pin2', text: t('The same PIN again') }), second, note,
+        el('div', { class: 'actions' }, el('button', { class: 'btn primary', type: 'submit', text: t('Save my PIN') })),
+        el('small', { class: 'soft', text: t('It stays on this device as a scrambled code, never the digits.') }),
+      ]),
+    ], 'narrow');
+  },
+
+  matters() {
+    const me = store.current();
+    // Up to three picks, in order: the first is green, the second orange, the third red and green.
+    let picks = me.values ? [...me.values] : me.value ? [me.value] : [];
+    const paint = () => [...options.children].forEach((b, i) => {
+      const at = picks.indexOf(VALUES[i]);
+      b.className = 'person' + (at === 0 ? ' pick-1' : at === 1 ? ' pick-2' : at === 2 ? ' pick-3' : '');
+      b.setAttribute('aria-pressed', String(at !== -1));
+    });
+    const options = el('div', { class: 'people', role: 'group', 'aria-label': t('What matters to you most? Pick up to three.') }, VALUES.map((v) => el('button', { class: 'person', type: 'button', 'aria-pressed': 'false', text: valueLabel(v),
+      onclick: () => { if (picks.includes(v)) picks = picks.filter((x) => x !== v); else if (picks.length < 3) picks.push(v); paint(); } })));
+    paint();
+    const done = (share) => { me.values = picks.slice(0, 3); me.value = picks[0] || null; const chosen = picks[0] || null; me.shareValue = share && !!chosen; me.valueAsked = true; store.save(); const back = changingAnswer; changingAnswer = false; go(back ? 'players' : me.wallet || me.walletSkipped ? 'play' : 'wallet'); };
+    return column([
+      kicker(t('Your player, {n} of 3', { n: 2 })), el('h1', { text: t('What matters to you most?') }),
+      el('p', { class: 'soft', text: t('It is the only question this game will ever ask you.') }),
+      options,
+      el('p', { class: 'soft', text: t('If you share, your answer and your age group join the world’s results. No name, ever.') }),
+      el('div', { class: 'actions' }, [button(t('Share my answer'), () => done(true), 'primary'), button(t('Keep it to myself'), () => done(false))]),
+    ]);
+  },
+
+  // Under 16: Santa brings Pip. Nothing about them leaves the device. Once a children's site is chosen (CHILD_SITE_URL),
+  // the page links to it and sends the player there; until then there is no link, no countdown and no redirect.
+  pip() {
+    // The visible countdown is not a live region, so screen readers do not hear every second.
+    // One visually hidden status line announces the first message once, after the page is in place.
+    const countdown = CHILD_SITE_URL ? el('p', { class: 'countdown' }) : null;
+    const announce = CHILD_SITE_URL ? el('p', { class: 'sr-only', role: 'status' }) : null;
+    let announced = false;
+    let left = CHILD_REDIRECT_SECONDS;
+    const tick = () => {
+      const message = t('Taking you there in {n} seconds.', { n: left });
+      countdown.textContent = message;
+      if (!announced && countdown.isConnected) { announce.textContent = message; announced = true; }
+      if (left-- <= 0) location.href = CHILD_SITE_URL; else redirectTimer = setTimeout(tick, 1000);
+    };
+    if (CHILD_SITE_URL) tick();
+    return el('div', { class: 'xmas' }, [
+      el('div', { class: 'words' }, [
+        kicker(t('A gift is on its way')),
+        el('h1', { text: t('Pip is coming for Christmas') }),
+        el('p', { text: CHILD_SITE_URL ? t("Violent Night is for players 16 and over. But Santa is flying Pip down to Earth right now, and Pip's place was made for you.")
+          : t("Violent Night is for players 16 and over. But Santa is flying Pip down to Earth right now. Pip's own place for you is not ready yet.") }),
+        CHILD_SITE_URL ? link(t('Go and meet Pip'), CHILD_SITE_URL) : null, countdown, announce,
+        el('p', {}, el('a', { href: '#home', class: 'quiet', text: t('Someone else wants to play') })),
+        el('p', {}, el('button', { class: 'linklike quiet', type: 'button', text: t('Erase this player and their games'), onclick: () => { const me = store.current(); if (me) (inbox.clear(me.id), store.remove(me.id)); go('home'); } })),
+      ]),
+      el('div', { class: 'scene', html: christmasScene(t('Santa drops a present by a little temple. Pip, a little ghost with antennae and a red hat, pops out and waves.')) }),
+    ]);
+  },
+
+  // 3: how the player is remembered. The device is the default; a wallet is optional; accounts are not built.
+  wallet() {
+    const me = store.current();
+    const found = availableWallets();
+    const message = el('p', { class: 'error', role: 'alert', hidden: true });
+    const connect = async (id) => {
+      try { me.wallet = await connectWallet(id); me.walletApp = id; me.walletCustom = false; store.save(); render(); }
+      catch { message.textContent = t('The wallet did not connect. You can try again or skip.'); message.hidden = false; }
+    };
+    const option = (title, body, extra = '') => el('div', { class: 'option ' + extra }, [el('h2', { text: title }), ...[].concat(body)]);
+    const soon = () => el('p', { class: 'progress', text: t('Coming soon') });
+    const customInput = el('input', { id: 'wallet-custom', type: 'text', autocomplete: 'off', spellcheck: 'false', placeholder: 'cosmos1…', 'aria-describedby': 'wallet-custom-help' });
+    const customError = el('p', { class: 'error', role: 'alert', hidden: true, text: t('That does not look like a Cosmos address. It starts with cosmos1.') });
+    const useCustom = () => {
+      const address = customInput.value.trim();
+      if (!isCosmosAddress(address)) { customError.hidden = false; return; }
+      me.wallet = address; me.walletCustom = true; me.walletApp = null; store.save(); render();
+    };
+    // Crypto is for adults, and only after a short set of questions: one answer per screen, so it is a slower, careful path.
+    const QUIZ = [
+      'Do you understand that crypto can lose value, and that you can lose all of it?',
+      'Will you write your secret words down, keep them offline, and never type them into a website?',
+      'Do you know that nobody, not even us, can recover a lost wallet?',
+      'Are you playing for fun, with money you can afford to lose?',
+    ];
+    const cryptoQuiz = () => {
+      const quiz = me.cryptoQuiz || { step: 0, stopped: false };
+      if (quiz.stopped) return [el('p', { class: 'soft', text: t('Crypto is not for you right now. You can still play, and your player is safe. You can come back to this later.') }),
+        el('div', { class: 'actions' }, button(t('Start over later'), () => { me.cryptoQuiz = { step: 0, stopped: false }; store.save(); render(); }))];
+      const answer = (colour) => {
+        if (colour === 'red') me.cryptoQuiz = { step: 0, stopped: true };
+        else { me.cryptoQuiz = { step: quiz.step + 1, stopped: false }; if (quiz.step + 1 >= QUIZ.length) me.cryptoReady = true; }
+        store.save(); render();
+      };
+      return [el('p', { class: 'progress', text: t('Question {n} of {m}', { n: quiz.step + 1, m: QUIZ.length }) }), el('p', { class: 'display', text: t(QUIZ[quiz.step]) }),
+        el('div', { class: 'people', role: 'group', 'aria-label': t('Your answer') }, [
+          button(t('Yes'), () => answer('green'), 'primary'),
+          button(t('Not sure'), () => answer('orange')),
+          button(t('No'), () => answer('red'), 'clay'),
+        ])];
+    };
+    // Crypto is for adults only. We never hold keys: we read the public address, and new wallets are made in a wallet app.
+    const adult = !!me.ageGroup && me.ageGroup !== '16-17';
+    const createBody = el('div', {}, [
+      el('p', { class: 'soft', text: t('Create a new wallet in a wallet app, not here. The app makes your keys on your device. Write down the secret words yourself and keep them offline. We never see them, and we can never recover them for you.') }),
+      el('div', { class: 'actions' }, WALLETS.map((w) => el('a', { class: 'btn', href: w.site, target: '_blank', rel: 'noopener', text: t('Create with {name}', { name: w.name }) }))),
+    ]);
+    const walletBody = !adult ? [el('p', { class: 'soft', text: t('Crypto is for players of 18 and over.') })]
+      : !me.cryptoReady && !me.wallet ? cryptoQuiz()
+      : me.wallet
+      ? [el('p', { class: 'address', text: shortAddress(me.wallet) + (me.walletCustom ? ' · ' + t('custom') : '') }), el('div', { class: 'actions' }, button(t('Disconnect'), () => { me.wallet = null; me.walletCustom = false; me.walletApp = null; me.dao = null; store.save(); render(); }, 'clay')), daoPanel(me)]
+      : [el('p', { class: 'hint', text: t('Your crypto wallet, your funds, your fun.') }),
+        el('p', { class: 'soft', text: t('New to crypto? You do not need it to play. Skip this step.') }),
+        el('p', { class: 'soft', text: t('We only ever read your public address. Never share your secret words with anyone, this site included.') }),
+        createBody,
+        found.length ? el('div', { class: 'actions' }, found.map((w) => button(t('Connect {name}', { name: w.name }), () => connect(w.id), 'primary')))
+          : el('p', { class: 'soft' }, [t('No Cosmos wallet was found in this browser. You can create one with') + ' ', ...WALLETS.flatMap((w, k) => [k ? ' ' + t('or') + ' ' : '', el('a', { href: w.site, target: '_blank', rel: 'noopener', text: w.name })]), '.']),
+        el('label', { for: 'wallet-custom', text: t('Or type your own wallet address') }), customInput,
+        el('small', { id: 'wallet-custom-help', text: t('Use an address you already have. We only read the public address.') }),
+        el('div', { class: 'actions' }, button(t('Use this address'), useCustom)), customError,
+        message];
+    return column([
+      kicker(t('Your player, {n} of 3', { n: 3 })), el('h1', { text: t('Keep your player') }),
+      el('p', { class: 'soft', text: t('Connect an account, or an adult crypto wallet. You can change this later.') }),
+      el('div', { class: 'options' }, [
+        option(t('This device'), el('p', { class: 'soft', text: t('Your player lives only here, under a random number: {id}.', { id: me.id.slice(0, 8) }) }), 'chosen'),
+        option(t('Cosmos wallet'), walletBody, me.wallet ? 'chosen' : ''),
+        option(t('Google account'), googleOption(me), me.session ? 'chosen' : ''),
+      ]),
+      // Sharing is opt-in: the box starts unticked for a new player, and an unticked player's games are never sent.
+      el('label', { class: 'check' }, [el('input', { id: 'share', type: 'checkbox', checked: !!me.share && !!me.session, disabled: !me.session, onchange: (e) => { me.share = e.target.checked; store.save(); } }), el('span', { text: t('Add my mosaics to the public gallery') })]),
+      me.session ? null : el('small', { class: 'soft', text: t('Only players signed in with Google can share games. Without it, everything stays on this device.') }),
+      el('div', { class: 'actions' }, button(t('Start playing'), () => { me.walletSkipped = true; store.save(); go('play'); }, 'primary')),
+    ]);
+  },
+
+  play() {
+    const s = game.screen, me = store.current();
+    if (s === 'opponent') {
+      const choice = (title, text, onclick) => el('button', { class: 'option choice', type: 'button', onclick }, [el('span', { class: 'display', text: title }), el('span', { class: 'soft', text })]);
+      return column([
+        kicker(t('Opponent')), el('h1', { text: t('Who do you play against?') }),
+        el('div', { class: 'options' }, [
+          choice(t('{ai}, the AI', { ai: AI_NAME }), t('{ai} always takes the other side.', { ai: AI_NAME }), () => { game.versus = null; screen('draw8'); }),
+          choice(t('A human'), t('Take on a board another player drew. They made a prophecy; now you make yours.'), () => screen('pick')),
+          choice(t('A bigger world'), t('Continue a finished world. The board becomes twice as wide.'), () => screen('worlds')),
+        ]),
+        el('div', { class: 'fineprint', role: 'note' }, [
+          el('p', { text: me && me.share ? t('When a game ends, its two drawings, your prophecy and its mosaic are saved in our database under a random player tag. Your nickname is never sent.') : t('Your games stay on this device. Nothing is saved in our database unless you add your mosaics to the public gallery.') }),
+          el('p', { class: 'soft', text: t('Young players: ask a grown-up before you share anything. You can change this at any time under Players.') }),
+        ]),
+      ]);
+    }
+    if (s === 'pick') return pickBoard();
+    if (s === 'worlds') return pickWorld();
+    const { small: sSize, big: bSize, board: worldSize } = sizes(game.level), growing = !!game.parent;
+    if (s === 'draw8') return drawScreen({ cells: game.small, size: sSize, step: t('Level 1 of 3'), title: growing ? t('Draw on the {n} by {n} square', { n: sSize }) : t('Draw on the small square'),
+      text: growing ? t('You are growing {name}’s world. Tap or drag to bring squares to life; pinch with two fingers to zoom.', { name: game.parent.name || t('a player') }) : t('Click cells to bring them to life. 8 by 8, anything you like.'),
+      next: [t('Next square'), 'draw16'], density: 0.35, back: growing ? null : undefined });
+    if (s === 'draw16') return drawScreen({ cells: game.big, size: bSize, step: t('Level 2 of 3'), title: growing ? t('Draw on the {n} by {n} square', { n: bSize }) : t('Now the bigger square'),
+      text: growing ? t('Your two drawings join the world where it ended, on a board of {n} by {n}.', { n: worldSize }) : t('16 by 16 this time. Your first drawing will sit right next to it on the final board.'),
+      next: [t('Done drawing'), 'predict'], density: 0.3, back: 'draw8' });
+    if (s === 'predict') {
+      const view = worldView(worldSize, t('The {n} by {n} board with both drawings placed', { n: worldSize })), board = view.el;
+      setHud([game.versus ? arrow('prev', t('Previous level'), () => screen('pick'), { where: t('Choose another board') }) : arrow('prev', t('Previous level'), () => screen('draw16'), { where: t('Now the bigger square') }),
+        button(t('Life continues'), () => { buzz(20); prophesy('lives'); }, 'primary'), button(t('Life dies out'), () => { buzz(20); prophesy('dies'); }, 'clay main')]);
+      view.show(startBoard());
+      if (game.versus) return twoColumns([
+        roundHead(kicker(game.versus.from)), el('h1', { text: t('Make your prophecy') }),
+        el('p', { text: t('This is their board. They have already made their prophecy. Now make yours.') }),
+        el('small', { class: 'soft', text: t('Games against humans stay on this device and do not count on the leaderboard.') }),
+      ], board);
+      return twoColumns([
+        roundHead(stepper(3, t('Level 3 of 3'))), el('h1', { text: t('Make your prophecy') }),
+        el('p', { text: growing ? t('Your drawings have joined {name}’s world: {n} by {n} squares and up to {c} generations. Does life continue, or die out? {ai} takes the other side.', { name: game.parent.name || t('a player'), n: worldSize, c: sizes(game.level).cap, ai: AI_NAME })
+          : t('Your two drawings are on the 32 by 32 board. Does life continue, or die out? Whatever you choose, {ai} takes the other side. Decide before anything moves.', { ai: AI_NAME }) }),
+        me.share ? el('small', { class: 'soft', text: t('Your mosaic will join the public gallery, without your name.') }) : null,
+      ], board);
+    }
+    // result
+    const run = game.run, said = (lives) => (lives ? t('Continues') : t('Dies out'));
+    const stat = (label, value) => el('div', {}, [el('span', { text: label }), el('span', { text: value })]);
+    const view = worldView(run.size, run.done ? t('Your mosaic') : t('The board while it runs')), board = view.el;
+    if (!run.done) {
+      board.classList.add('running', 'wild'); view.show(run.board);
+      const pausing = { icon: 'pause', label: t('Pause'), kind: 'busy' }, resuming = { icon: 'play', label: t('Play'), kind: 'go' };
+      setHud([playPad({ ...(game.paused ? resuming : pausing), onclick: (pad) => {
+        if (game.paused) { game.paused = false; runWorld(); pad.set(pausing); } else { game.paused = true; clearInterval(game.timer); pad.set(resuming); }
+      } }), arrow('next', t('Skip to the end'), () => { run.finish(); if (game.replaying) { game.replaying = false; clearInterval(game.timer); render(); } else finish(); }, { icon: 'skip' })]);
+      game.live = { view, gen: stat(t('Generation'), String(run.gen)) };
+      return twoColumns([
+        roundHead(el('p', { class: 'kicker progress', text: t('The board is running') })), el('h1', { text: t('Watching it play out') }),
+        el('div', { class: 'pip-face', html: pipFace(t('Pip, a little ghost with antennae'), pipBody(pipBet())) }),
+        el('p', { text: t('No more input from anyone. The rules decide.') }),
+        el('div', { class: 'stats' }, [stat(t('You said'), said(game.guess === 'lives')), game.versus ? stat(t('They said'), '…') : stat(t('{ai} said', { ai: AI_NAME }), said(game.guess !== 'lives')), game.live.gen]),
+      ], board);
+    }
+    if (game.versus) { // against a human: the two prophecies are compared, and Pip says a word about how it went
+      const d = duel(game.last);
+      view.mosaic(game.last.fullLevels || game.last.levels, game.last.right);
+      setHud(resultBar());
+      return twoColumns([
+        roundHead(kicker(t('Mosaic saved on this device'))), el('h1', { text: d.text }),
+        el('div', { class: 'pip-says' }, [el('div', { class: 'pip-face', html: pipFace(t('Pip, a little ghost with antennae'), pipBody(pipBet())) }), el('p', { text: t(pipLine(d.won === null ? 'neutral' : d.won ? 'win' : 'lose', run.alive, store.current() && store.current().ageGroup)) })]),
+        el('p', { class: 'soft small', text: t('Games against humans stay on this device and do not count on the leaderboard.') }),
+        el('div', { class: 'stats' }, [stat(t('You said'), said(game.guess === 'lives')), stat(t('They said'), said(game.versus.guess === 'lives')), stat(t('Generations'), String(run.gen))]),
+      ], board);
+    }
+    const last = game.last;
+    view.mosaic(last.fullLevels || last.levels, last.right);
+    setHud(resultBar());
+    const me_ = store.current(), tally = score(me_);
+    let streak = 0; for (const g of againstPip(me_)) { if (g.right !== last.right) break; streak++; }
+    // Pip's built-in line for this outcome and age group, used when no AI reply came back.
+    const builtIn = t(pipLine(last.right ? 'win' : 'lose', run.alive, store.current() && store.current().ageGroup));
+    const pipSays = last.waiting ? t('Pip is thinking…') : last.pip || builtIn;
+    return twoColumns([
+      roundHead(kicker(last.shared ? t('Mosaic saved to the gallery') : t('Mosaic saved on this device'))),
+      el('h1', { text: last.right ? t('Yes, you’re right.') : t('No, you lose.') }),
+      el('div', { class: 'scoreline ' + (last.right ? 'won' : 'lost'), role: 'img', 'aria-label': t('Wins against {ai}: {w} of {n} games.', { ai: AI_NAME, w: tally.wins, n: tally.games }) }, [
+        faceEl(moodOf(tally.wins, tally.games), (name) => t('Mood: {m}', { m: t(name) })), el('span', { text: `${t('You')} ${tally.wins}` }), el('span', { class: 'dash', text: '–' }), el('span', { text: `${tally.games - tally.wins} ${AI_NAME}` }),
+        streak >= 2 ? el('span', { class: 'streak', text: '×' + streak }) : null]),
+      el('div', { class: 'pip-says' }, [el('div', { class: 'pip-face', html: pipFace(t('Pip, a little ghost with antennae'), pipBody(pipBet())) }), el('p', { role: 'status', class: last.waiting ? 'progress' : null, text: pipSays })]),
+      el('p', { class: 'soft small', text: t('The mosaic shows where cells lived, darkest where they are still alive.') + ' ' + (last.right ? t('Blue means you beat {ai}.', { ai: AI_NAME }) : t('Terracotta means {ai} beat you.', { ai: AI_NAME })) }),
+      el('div', { class: 'stats' }, [stat(t('You said'), said(game.guess === 'lives')), stat(t('{ai} said', { ai: AI_NAME }), said(game.guess !== 'lives')), stat(t('Generations'), String(run.gen)), stat(t('Game ID'), last.id)]),
+    ], board);
+  },
+
+  // Everyone's past games, newest first. Filters: wallet players, public profiles, this device; any mix, or none for everyone.
+  // Falls back to this device when the server cannot be reached.
+  gallery() {
+    const grid = el('div', { class: 'gallery' }), detail = el('div', { class: 'detail', hidden: true });
+    const note = el('p', { class: 'soft', role: 'status', text: t('Loading the gallery…') });
+    const more = button(t('Show more'), () => load(more.dataset.next)); more.hidden = true;
+    const serverKinds = galleryKinds.filter((k) => k !== 'device'), deviceToo = galleryKinds.includes('device');
+    const localGames = () => store.list().filter((p) => p.gate === 'ok').flatMap((p) => againstPip(p)).sort((x, y) => (x.at < y.at ? -1 : 1)).reverse();
+    const open = async (m) => {
+      let full = m;
+      const fromServer = !m.at; // games kept on this device carry 'at'; the gallery's carry 'createdAt'
+      if (fromServer) { try { full = await api.getMosaic(m.id); } catch { full = m; } }
+      const size = full.size || N, level = full.level || 0;
+      const startView = worldView(size, t('The two drawings at the start')), start = startView.el;
+      let startGrid = null;
+      try { startGrid = await startOf(full); } catch { startGrid = null; }
+      if (startGrid) startView.show(startGrid);
+      const endView = worldView(size, t('Mosaic'));
+      endView.mosaic(full.levels || m.levels, m.right);
+      galleryPlayer(startView, startGrid, size, level);
+      const verdict = el('p', { class: 'soft', role: 'status' });
+      // Any finished world can grow, shared or kept on this device, as long as it is not at its biggest yet.
+      const grow = full.small && level < MAX_LEVEL ? button(t('Continue this world'), async () => {
+        grow.disabled = true;
+        if (!(await growWorld(full))) { grow.disabled = false; verdict.className = 'soft'; verdict.textContent = t('The check could not run right now. Try again later.'); }
+      }, 'primary') : null;
+      if (grow) grow.setAttribute('data-tip', t(handbookText('world.grow')));
+      const check = full.proof ? button(t('Check this game'), async () => {
+        check.disabled = true; verdict.textContent = t('Checking…');
+        try {
+          const ok = await checkGame(full);
+          verdict.className = ok ? 'hint alive' : 'error';
+          verdict.textContent = ok ? t('Fair: replayed on this device with the same outcome, and found in the ledger for {day}.', { day: ok.day }) : t('This game did not check out.');
+          if (ok && ok.anchor) verdict.append(' ' + t('That day is written on {chain}.', { chain: ok.anchor.chainId }) + ' ', ok.anchor.url ? el('a', { href: ok.anchor.url, target: '_blank', rel: 'noopener', text: t('See it on the chain') }) : '');
+        } catch { verdict.className = 'soft'; verdict.textContent = t('The check could not run right now. Try again later.'); }
+        check.disabled = false;
+      }) : null;
+      detail.replaceChildren(
+        el('div', { class: 'pair' }, [startGrid ? el('figure', {}, [start, el('figcaption', { text: t('Start') })]) : null,
+          el('figure', {}, [endView.el, el('figcaption', { text: t('Mosaic') })])]),
+        el('div', { class: 'stats' }, [
+          el('div', {}, [el('span', { text: t('Game ID') }), el('span', { text: m.id })]),
+          m.name ? el('div', {}, [el('span', { text: t('Player') }), el('span', { text: m.name })]) : null,
+          el('div', {}, [el('span', { text: t('Prophecy') }), el('span', { text: m.guess === 'lives' ? t('Continues') : t('Dies out') })]),
+          el('div', {}, [el('span', { text: t('Winner') }), el('span', { text: outcomeLabel(m) })]),
+          el('div', {}, [el('span', { text: t('Generations') }), el('span', { text: String(m.generations) })]),
+          size > N ? el('div', {}, [el('span', { text: t('World') }), el('span', { text: `${size} × ${size}` })]) : null,
+        ]),
+        el('div', { class: 'actions' }, [grow, check, button(t('Close'), () => { detail.hidden = true; setPlayer(null); })]), verdict,
+      );
+      detail.hidden = false; detail.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'nearest' });
+    };
+    const seen = new Set();
+    const add = (list) => list.filter((m) => m.levels && !seen.has(m.id) && seen.add(m.id)).forEach((m) => grid.append(galleryTile(m, open))); // a game without its mosaic has no picture to show
+    const load = async (before) => {
+      if (deviceToo && !before) add(localGames());
+      if (deviceToo && !serverKinds.length) { note.textContent = grid.children.length ? t('Games played on this device.') : t('No games on this device yet.'); return; }
+      try {
+        const page = await api.listMosaics(before, serverKinds);
+        add(page.mosaics);
+        note.textContent = !grid.children.length ? t('No games yet. Be the first.') : galleryKinds.length ? t('The games you picked, newest first.') : t('Games from all players, newest first.');
+        more.hidden = !page.next; more.dataset.next = page.next || '';
+      } catch {
+        if (!deviceToo) add(localGames());
+        note.textContent = grid.children.length ? t('The gallery server cannot be reached, so these are the games played on this device.') : t('The gallery server cannot be reached, and no games have been played on this device yet.');
+      }
+    };
+    load();
+    const chip = (k, label) => el('button', { class: 'person', type: 'button', 'aria-pressed': String(galleryKinds.includes(k)), text: label,
+      onclick: () => { galleryKinds = galleryKinds.includes(k) ? galleryKinds.filter((x) => x !== k) : [...galleryKinds, k]; render(); } });
+    const filters = el('div', { class: 'people tabs filters', role: 'group', 'aria-label': t('Show games from') }, [
+      chip('crypto', t('Crypto profile')), chip('public', t('Public profile')), chip('device', t('This device'))]);
+    return column([kicker(t('Gallery')), el('h1', { text: t('Every mosaic tells how a game went') }), filters, note, detail, grid, more]);
+  },
+
+  invite() {
+    const me = store.current();
+    const lastGame = me && me.games[0];
+    const url = SITE_URL + '/' + (lastGame && lastGame.shared ? '?invite=' + lastGame.id : '');
+    const field = el('input', { id: 'invite-link', type: 'text', readonly: true, value: url, onfocus: (e) => e.target.select() });
+    const done = el('p', { class: 'soft', role: 'status' });
+    const copy = async () => { try { await navigator.clipboard.writeText(mine ? words + ' ' + url : url); done.textContent = t('Link copied.'); } catch { field.focus(); done.textContent = t('Select the link and copy it.'); } };
+    const mine = me && me.games.length ? score(me) : null;
+    const words = mine ? t('My score against {ai} in Violent Night: {w} wins in {n} games. Can you beat it?', { ai: AI_NAME, w: mine.wins, n: mine.games }) : t('Can you beat {ai}?', { ai: AI_NAME });
+    const share = navigator.share ? button(t('Share…'), () => navigator.share({ title: t('Violent Night'), text: words, url }).catch(() => {})) : null;
+    return twoColumns([
+      kicker(t('Invite')), el('h1', { text: t('Bring a friend to play {ai}', { ai: AI_NAME }) }),
+      el('p', { text: t('Send this link. Your friend gets their own player on their own device.') }),
+      mine ? el('p', { class: 'hint', text: words }) : null,
+      el('label', { for: 'invite-link', text: t('Invite link') }), field,
+      el('div', { class: 'actions' }, [button(t('Copy link'), copy, 'primary'), share]), done,
+    ], lastGame ? el('figure', {}, [mosaicCanvas(lastGame.levels, lastGame.right, t('Your latest mosaic'), 'large'), el('figcaption', { text: t('Your latest mosaic') })]) : el('div', { class: 'ring big', html: snakeRing(1) }));
+  },
+
+  // Behind the avatar: friends, the community board and (one day) messages. Leaving is in the bar at the bottom.
+  players() {
+    const me = store.current();
+    const status = el('p', { class: 'soft', role: 'status' });
+    const erase = async () => {
+      status.textContent = t('Erasing…');
+      const gone = (job) => job.then(() => true, (error) => error.status === 404);
+      const results = await Promise.all([gone(api.erasePlayer(me.tag)), ...(me.session ? [gone(api.deleteAccount(me.session))] : []), ...me.games.filter((g) => g.deleteToken).map((g) => gone(api.deleteGame(g.id, g.deleteToken)))]);
+      const failed = results.filter((ok) => !ok).length;
+      if (failed) { status.textContent = t('{n} games could not be erased from the gallery. Try again when you are online.', { n: failed }); return; }
+      (inbox.clear(me.id), store.remove(me.id)); go('home');
+    };
+    const shareBox = el('input', { id: 'share', type: 'checkbox', checked: me.share, onchange: (e) => { me.share = e.target.checked; store.save(); } });
+    const mine = score(me);
+    const friends = store.list().filter((p) => p.id !== me.id);
+    return twoColumns([
+      kicker(t('Players')), el('h1', { text: me.name || t('Player') }),
+      el('p', { text: t('Wins against {ai}: {w} of {n} games.', { ai: AI_NAME, w: mine.wins, n: mine.games }) + ' ' + t('On the board you appear as {handle}.', { handle: boardName(me) }) }),
+      el('p', { class: 'alignment align-' + alignment(mine.wins, mine.games) }, [faceEl(moodOf(mine.wins, mine.games), (n) => t('Mood: {m}', { m: t(n) })), ' ' + t('Your alignment against {ai}: {a}.', { ai: AI_NAME, a: { good: t('good'), neutral: t('neutral'), evil: t('evil') }[alignment(mine.wins, mine.games)] }) + ' ' + t('Beep is the opposite of you: {ai} is {b}.', { ai: AI_NAME, b: { good: t('evil'), neutral: t('neutral'), evil: t('good') }[alignment(mine.wins, mine.games)] })]),
+      el('div', { class: 'actions' }, [link(t('Nickname and colour'), '#you'), el('a', { class: 'btn', href: '#pin', text: me.pin ? t('Change PIN') : t('Choose your PIN'), onclick: () => { pinFromPlayers = true; } }), link(t('Add a friend'), '#new', 'primary'), link(t('Community board'), '#leaderboard'), link(t('Share the game'), '#invite')]),
+      el('p', { class: 'soft' }, [t('What matters to you most?') + ' ' + (me.value ? valueLabel(me.value) : '…') + '. ', el('a', { href: '#matters', onclick: () => { changingAnswer = true; }, text: t('Change my answer') })]),
+      el('h2', { class: 'section small', text: t('How you are remembered') }),
+      kindPicker(kindsOf(me), (picks) => { me.profileTypes = picks; me.profileType = picks[0] || null; if (picks.includes('public')) { me.share = true; shareBox.checked = true; } store.save(); }, { allowCrypto: isAdult(me) }),
+      el('h2', { class: 'section small', text: t('Friends') }),
+      friends.length ? el('div', { class: 'people' }, friends.map((p) => el('button', { class: 'person', type: 'button', onclick: () => unlock(p, () => { settleRun(); resetGame(); store.signIn(p.id); go(p.gate === 'ok' ? 'play' : 'pip'); }) },
+        [el('span', { class: 'dot', style: `background:${p.color}` }), el('span', { text: p.name || t('Player') })]))) : el('p', { class: 'soft', text: t('Your friends on this device') + ': 0' }),
+      el('h2', { class: 'section small', text: t('Messages') }),
+      el('p', { class: 'progress', text: t('Messages are coming soon.') }),
+      el('h2', { class: 'section small', text: t('My data') }),
+      el('label', { class: 'check' }, [shareBox, el('span', { text: t('Add my mosaics to the public gallery') })]),
+      el('div', { class: 'actions' }, [link(me.wallet ? t('Wallet') + ': ' + shortAddress(me.wallet) : t('Connect a wallet'), '#wallet'), button(t('Erase this player and their games'), erase, 'clay')]), status,
+    ], el('div', { class: 'saved' }, me.games.slice(0, 12).map((g) => mosaicCanvas(g.levels, g.right, `${t('Game')} ${g.id}`))));
+  },
+
+  // The world's best random guessers. Falls back to the players on this device when the server cannot be reached.
+  leaderboard() {
+    const me = store.current(), myHandle = me ? boardName(me) : null;
+    const note = el('p', { class: 'soft', role: 'status', text: t('Loading the gallery…') });
+    const table = el('table', { class: 'board-table' });
+    // Click a heading to sort. The rank column is the default order, the order the server gives.
+    const cols = [['rank', t('Rank')], ['handle', t('Player')], ['wins', t('Wins')], ['losses', t('Losses')], ['games', t('Games')]];
+    let shown = [], sortKey = 'rank', sortDir = 1;
+    const valueOf = (r, key) => (key === 'handle' ? r.handle : key === 'losses' ? r.games - r.wins : key === 'games' ? r.games : r.wins);
+    const draw = () => {
+      const order = shown.map((r, i) => ({ r, i }));
+      if (sortKey !== 'rank') order.sort((a, b) => { const x = valueOf(a.r, sortKey), y = valueOf(b.r, sortKey); const c = typeof x === 'string' ? x.localeCompare(y) : x - y; return c * sortDir || a.i - b.i; });
+      table.replaceChildren(
+        el('thead', {}, el('tr', {}, cols.map(([key, label]) => el('th', { scope: 'col', 'aria-sort': sortKey === key ? (sortDir === 1 ? 'ascending' : 'descending') : 'none' },
+          el('button', { class: 'linklike quiet', type: 'button', text: label + (sortKey === key ? (sortDir === 1 ? ' ▲' : ' ▼') : ''), onclick: () => { if (sortKey === key) sortDir = -sortDir; else { sortKey = key; sortDir = key === 'handle' ? 1 : -1; } draw(); } }))))),
+        el('tbody', {}, order.map(({ r }, i) => el('tr', { class: (r.handle === myHandle ? 'me ' : '') + 'align-' + alignment(r.wins, r.games) }, [
+          el('td', { text: String(i + 1) }), el('td', {}, [faceEl(moodOf(r.wins, r.games), (n) => t('Mood: {m}', { m: t(n) })), ' ' + r.handle + (r.handle === myHandle ? ` (${t('You')})` : '')]), el('td', { text: String(r.wins) }), el('td', { text: String(r.games - r.wins) }), el('td', { text: String(r.games) })]))),
+      );
+    };
+    const fill = (rows) => { shown = rows; draw(); };
+    const locals = store.list().filter((p) => p.gate === 'ok');
+    api.leaderboard().then(({ players }) => {
+      fill(players);
+      note.textContent = players.length ? t('Players appear on the board under a made-up name, unless they chose a public profile.') : t('Nobody is on the board yet. Be the first.');
+    }).catch(() => {
+      fill(locals.filter((p) => p.games.length).map((p) => ({ handle: handleFor(p.tag), ...score(p) })).sort((a, b) => b.wins - a.wins || a.games - b.games));
+      note.textContent = t('The leaderboard server cannot be reached, so these are the players on this device.');
+    });
+
+    // The game's own scoreboard: everyone on one side, Pip on the other.
+    const tally = el('div', { class: 'tally' }), values = el('div', { class: 'values' });
+    const showWorld = ({ worldWins, pipWins, values: counts }) => {
+      const total = worldWins + pipWins, share = total ? Math.round((worldWins / total) * 100) : 50;
+      tally.replaceChildren(
+        el('div', { class: 'sides' }, [el('span', { text: `${t('The world')} ${worldWins}` }), el('span', { text: `${AI_NAME} ${pipWins}` })]),
+        el('div', { class: 'sides small' }, [el('span', { text: t('Won {w}, lost {l}', { w: worldWins, l: pipWins }) }), el('span', { text: t('Won {w}, lost {l}', { w: pipWins, l: worldWins }) })]),
+        el('div', { class: 'balance', role: 'img', 'aria-label': `${t('The world')} ${worldWins}, ${AI_NAME} ${pipWins}` }, el('div', { style: `width:${share}%` })),
+      );
+      const most = Math.max(1, ...counts.map((c) => c.players));
+      values.replaceChildren(...(counts.length ? counts.map((c) => el('div', { class: 'value-row' }, [el('span', { text: valueLabel(c.value) }), el('div', { class: 'bar' }, el('div', { style: `width:${(c.players / most) * 100}%` })), el('span', { text: String(c.players) })]))
+        : [el('p', { class: 'soft', text: t('No answers yet.') })]));
+    };
+    const world = api.world().catch(() => { // offline: the same numbers from the players on this device
+      const games = locals.flatMap((p) => againstPip(p)), counts = {};
+      locals.forEach((p) => { if (p.value) counts[p.value] = (counts[p.value] || 0) + 1; });
+      const side = (g) => { const mine = games.filter((x) => x.guess === g); return { games: mine.length, wins: mine.filter((x) => !x.right).length }; };
+      const teams = { red: { games: 0, wins: 0 }, green: { games: 0, wins: 0 }, blue: { games: 0, wins: 0 } };
+      locals.forEach((p) => { if (p.team) for (const g of againstPip(p)) { teams[p.team].games++; if (g.right) teams[p.team].wins++; } });
+      return ({ teams, pip: { betContinues: side('dies'), betDiesOut: side('lives') }, worldWins: games.filter((g) => g.right).length, pipWins: games.filter((g) => !g.right).length, values: Object.entries(counts).map(([value, players]) => ({ value, players })).sort((a, b) => b.players - a.players) });
+    });
+
+    // Pip's own record and the game's own standing come from the same totals.
+    const pipRecord = el('div', { class: 'values' }), standing = el('p', { class: 'display standing' });
+    const showRest = ({ worldWins, pipWins, pip }) => {
+      const total = worldWins + pipWins;
+      const row = (label, r) => el('div', { class: 'value-row' }, [el('span', { text: label }), el('div', { class: 'bar' }, el('div', { style: `width:${r.games ? (r.wins / r.games) * 100 : 0}%` })), el('span', { text: t('Won {w}, lost {l}', { w: r.wins, l: r.games - r.wins }) })]);
+      pipRecord.replaceChildren(
+        el('p', { class: 'hint', text: t('{ai} has won {w} of {n} games.', { ai: AI_NAME, w: pipWins, n: total }) }),
+        ...(pip ? [row(t('When {ai} bet that life continues', { ai: AI_NAME }), pip.betContinues), row(t('When {ai} bet that life dies out', { ai: AI_NAME }), pip.betDiesOut)] : []),
+      );
+      const gap = total ? (worldWins - pipWins) / total : 0;
+      standing.textContent = Math.abs(gap) < 0.1 ? t('In balance') : gap > 0 ? t('The world is ahead') : t('{ai} is ahead', { ai: AI_NAME });
+    };
+    // This round's question: which colour is the best colour? Wins against Beep, by team.
+    const teamsBox = el('div', { class: 'team-race' });
+    const showTeams = (w) => {
+      const teams = w.teams || { red: { games: 0, wins: 0 }, green: { games: 0, wins: 0 }, blue: { games: 0, wins: 0 } };
+      const most = Math.max(1, ...Object.values(teams).map((x) => x.wins)), top = Math.max(...Object.values(teams).map((x) => x.wins));
+      const names = { red: t('Red'), green: t('Green'), blue: t('Blue') };
+      teamsBox.replaceChildren(...['red', 'green', 'blue'].map((k) => el('div', { class: 'team-row' + (me && me.team === k ? ' mine' : '') + (top > 0 && teams[k].wins === top ? ' leading' : '') }, [
+        faceEl(moodOf(teams[k].wins, teams[k].games), (n) => t('Mood: {m}', { m: t(n) })),
+        el('span', { class: 'team-name', text: names[k] + (me && me.team === k ? ` (${t('You')})` : '') }),
+        el('div', { class: 'bar' }, el('div', { style: `width:${(teams[k].wins / most) * 100}%;background:${TEAM_COLORS[k]}` })),
+        el('span', { class: 'team-score', text: t('Won {w}, lost {l}', { w: teams[k].wins, l: teams[k].games - teams[k].wins }) })])));
+    };
+    world.then((w) => { showWorld(w); showRest(w); showTeams(w); });
+
+    const stars = el('div', { class: 'stars', role: 'img', 'aria-label': t('{n} of 5 stars', { n: GAME_STARS }) },
+      [1, 2, 3, 4, 5].map((i) => el('span', { class: i <= GAME_STARS ? 'star-on' : 'star-off', html: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.2 6.6.8-4.9 4.6 1.3 6.6L12 17.4l-5.9 3.3 1.3-6.6L2.5 9.5l6.6-.8Z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>' })));
+    const tabs = [['teams', t('Teams')], ['humans', t('Humans')], ['ai', t('The AI')], ['game', t('The game')]];
+    const panels = {
+      teams: [
+        el('h2', { class: 'section', text: t('Which colour is the best colour?') }),
+        el('p', { class: 'soft', text: t('Every win against {ai} counts for the winner’s team. Red, green or blue: which one wins this round?', { ai: AI_NAME }) }), teamsBox,
+        me && !me.team ? link(t('Pick your colour'), '#you', 'primary') : null,
+      ],
+      humans: [
+        el('h2', { class: 'section', text: t('The best random guessers in the world') }), note, el('div', { class: 'table-scroll' }, table),
+        el('h2', { class: 'section', text: t('What matters most to players') }), values,
+      ],
+      ai: [
+        el('h2', { class: 'section', text: t('The world against {ai}', { ai: AI_NAME }) }),
+        el('p', { class: 'soft', text: t('Every game anyone plays counts. The world and {ai} have to stay in balance.', { ai: AI_NAME }) }), tally,
+        el('h2', { class: 'section', text: t('{ai}’s record', { ai: AI_NAME }) }), pipRecord,
+      ],
+      game: [
+        el('h2', { class: 'section', text: t('The game’s own rating') }), stars,
+        el('p', { class: 'soft', text: t('Our own rating so far: {n} of 5 stars.', { n: GAME_STARS }) }),
+        el('h2', { class: 'section', text: t('Standing') }), standing,
+        el('h2', { class: 'section', text: t('The prize') }),
+        el('div', { class: 'medals' }, [el('span', { class: 'medal bronze', text: t('Bronze') }), el('span', { class: 'medal silver progress', text: t('Silver') }), el('span', { class: 'medal gold progress', text: t('Gold') })]),
+        el('p', { class: 'progress', text: t('Coming soon') }),
+        el('p', { class: 'soft', text: t('The medal starts as bronze. When enough of the world has played, it turns gold and we announce the winners of the Game of Life.') }),
+      ],
+    };
+    return column([
+      kicker(t('Leaderboard')),
+      el('div', { class: 'people tabs', role: 'group', 'aria-label': t('Leaderboard') }, tabs.map(([id, label]) => el('button', { class: 'person', type: 'button', 'aria-pressed': String(id === boardTab), text: label, onclick: () => { boardTab = id; render(); } }))),
+      ...panels[boardTab],
+    ]);
+  },
+
+  language() {
+    const choose = (code) => {
+      setLanguage(code); store.setLanguage(code);
+      if (firstRun) { firstRun = false; showSplash(); go('home'); } else render();
+    };
+    // Two levels: the group first (Germanic, Slavic, … Animal), then the languages inside the one group that is open.
+    const current = language();
+    const open = langGroup || (LANGUAGE_GROUPS.find(([, codes]) => codes.includes(current)) || LANGUAGE_GROUPS[0])[0];
+    const pickGroup = (name) => { langGroup = name; render(); const again = document.querySelector(`[data-group="${name}"]`); if (again) again.focus(); };
+    const tabs = el('div', { class: 'people tabs', role: 'group', 'aria-label': t('Language groups') }, LANGUAGE_GROUPS.map(([name]) => el('button', { class: 'person', type: 'button', 'data-group': name, 'aria-pressed': String(name === open), text: t(name), onclick: () => pickGroup(name) })));
+    const [, codes] = LANGUAGE_GROUPS.find(([name]) => name === open);
+    const sub = el('section', { class: 'lang-group' }, [
+      el('h2', { text: t(open) }),
+      el('div', { class: 'people' }, codes.map((code) => el('button', { class: 'person', type: 'button', lang: isAnimal(code) ? 'en' : code, 'aria-pressed': String(code === current), onclick: () => choose(code) }, LANGUAGES[code])).concat(open === 'Animal' ? [soonChip(t('Planet Earth'))] : [])),
+    ]);
+    return column([kicker(t('Language')), el('h1', { text: t('Choose your language') }), tabs, sub,
+      el('h2', { class: 'section small', text: t('Not translated yet') }),
+      el('p', { class: 'soft' }, [t('These languages are waiting for a translator.') + ' ', el('a', { href: REPO_URL, target: '_blank', rel: 'noopener', text: t('Help translate') })]),
+      ...LANGUAGES_WANTED.map(([family, names]) => el('details', { class: 'waiting' }, [el('summary', { text: `${t(family)} (${names.length})` }), el('ul', {}, names.map((n) => el('li', { text: n })))])),
+      el('div', { class: 'notice', role: 'note' }, [
+        el('p', { class: 'display', text: t('For players who cannot see the screen: coming soon.') }),
+        el('p', { text: t('This game is not ready for you yet. We are working on it.') }),
+      ]),
+    ], 'narrow');
+  },
+
+  // The end credits: one screen at a time. The first one flies past for five seconds, the next stays for three,
+  // and each after that for one. The footer moves between screens, so the player can always go on.
+  credits() {
+    const line = (role, names) => el('div', { class: 'credit-block' }, [role ? el('p', { class: 'role', text: role }) : null, ...[].concat(names).map((n) => el('p', { class: 'name', text: n }))]);
+    const dedication = t('Daddy, I\'m not afraid of ghosts anymore. You helped me through that. Thanks a lot.');
+    const screens = [
+      { seconds: 5, node: () => el('div', { class: 'flyby credit-fly', }, [...Array(9)].map((_, i) => el('span', { text: dedication, style: `top:${4 + i * 11}%;animation-delay:${(-i * 1.1).toFixed(1)}s;animation-duration:${9 + (i % 3) * 2}s;font-size:${15 + (i % 3) * 4}px` }))) },
+      { seconds: 3, node: () => el('div', { class: 'credit-block big' }, [el('p', { class: 'display roll-title', text: t('Violent Night') })]) },
+      { seconds: 1, node: () => line(t('Presented by'), CREDITS.presenter) },
+      { seconds: 1, node: () => line(t('Created by'), CREDITS.makers) },
+      { seconds: 1, node: () => line(t('Starring'), ['Pip', t('The smooth snake'), t('The square snake'), t('The little planet')]) },
+      { seconds: 1, node: () => line(t('Rules of life'), 'John Conway, 1970') },
+      { seconds: 1, node: () => line(t('Translations, still waiting for native speakers'), Object.values(LANGUAGES).join(' · ')) },
+      { seconds: 1, node: () => line(t('Thanks to'), t('Every player, human or otherwise')) },
+      { seconds: 1, node: () => line(null, [t('Long live democracy.'), t('Long live the play.'), t('Long live Cosmos.')]) },
+      { seconds: 1, node: () => line(null, t('Made with love,') + ' ' + CREDITS.signature) },
+      { seconds: 1, node: () => line(t('Dedicated to'), t('The Ghost, on Netflix, for its first pilot episode')) },
+      { seconds: 1, node: () => line(t('Dedicated to'), PIP_FRIENDS.map((f) => `${f.icon} ${plain(f.who)} ${plain(f.title)}`)) },
+      { seconds: 1, node: () => line(t('A note for Netflix'), t('Dear Netflix: we watched the pilot of The Ghost. Great. Now the ghost haunts our Tuesdays. Please renew it, and please keep the ghost. Five stars, minus one for not being the next episode yet.')) },
+      { seconds: 1, node: () => line(t('The Mentalist'), CREDITS.endName) },
+      { seconds: 1, node: () => el('p', { class: 'display roll-title', text: t('The end') }) },
+    ];
+    let index = 0, timer = null;
+    const stage = el('div', { class: 'credit-stage', 'aria-live': 'polite' });
+    const view = el('div', { class: 'credits-view' }, [kicker(t('Credits')), el('div', { class: 'roll-window credit-screen', tabindex: 0, 'aria-label': t('Credits') }, stage)]);
+    const last = screens.length - 1;
+      const show = (i) => {
+      clearTimeout(timer);
+      index = Math.max(0, Math.min(last, i));
+      stage.replaceChildren(screens[index].node());
+      if (index < last) timer = setTimeout(() => { if (view.isConnected) show(index + 1); }, screens[index].seconds * 1000); // stop once the player has left
+      setHud(footerFor());
+      if (view.isConnected) chrome(currentRoute());
+    };
+    const footerFor = () => [
+      button(t('Back'), () => show(index - 1), 'clay'),
+      index < last ? button(t('Next'), () => show(index + 1), 'primary') : link(t('Continue'), '#finale', 'primary'),
+    ];
+    show(0);
+    return view;
+  },
+
+  // The very end: the logo stops, a third snake comes forward out of the ring, the snakes swap sides,
+  // and Pip flies off to the next universe when the player exits. Calm mode skips the motion.
+  finale() {
+    const scene = el('div', { class: 'finale' + (calm ? ' calm' : ''), role: 'region', 'aria-label': t('The end') });
+    const exit = button(t('Exit'), () => {
+      scene.classList.add('flying');
+      exit.disabled = true;
+      setTimeout(() => go('home'), calm ? 0 : 1800);
+    }, 'clay');
+    exit.classList.add('exit');
+    scene.replaceChildren(
+      el('div', { class: 'finale-logo' }, [
+        el('div', { class: 'loop', html: snakeRing(1, { label: 'Violent Night logo: two snakes in a ring' }) }),
+        el('div', { class: 'third', html: snakeRing(0.4, { label: 'A third snake, coming forward' }), 'aria-hidden': 'true' }),
+      ]),
+      el('p', { class: 'display finale-words', text: t('Thank you, you won the game.') }),
+      exit,
+      el('div', { class: 'flight', 'aria-hidden': 'true', html: spaceship(t('Pip, a little ghost with antennae')) }),
+    );
+    // The logo spins, then stops and the snakes swap sides.
+    setTimeout(() => scene.classList.add('still'), calm ? 0 : 2200);
+    return scene;
+  },
+
+  // Asked after the credits. The answer is for the player alone: it stays on the device.
+  // Pip's friends: the hero corner. The owner's dedication, and room for everyone's own hero (the hero page, kept on the device).
+  friends() {
+    const me = store.current();
+    return column([
+      kicker(plain('Hero corner')),
+      el('div', { class: 'friends-pip pip-ring look-rainbow' }, el('span', { class: 'pipbot-face', html: pipFace(plain('Pip with his friends'), '#FFFFFF') })),
+      el('h1', { text: plain("Pip's friends") }),
+      el('p', { class: 'hint', text: plain('The more friends Pip has, the nicer the world is.') }),
+      el('p', { text: plain('This game is dedicated to the unsung heroes:') }),
+      el('ul', { class: 'friends-list' }, PIP_FRIENDS.map((f) => el('li', {}, [el('span', { class: 'flag', 'aria-hidden': 'true', text: f.icon }), el('div', {}, [el('strong', { text: plain(f.who) }), el('small', { text: plain(f.title) })])]))),
+      el('p', { text: plain('Pip hopes you will all play together one day: draw a world, make a prophecy, and see that life goes on.') }),
+      el('p', { class: 'signature', text: 'RTPP 🙏❤️' }),
+      el('div', { class: 'actions' }, [link(plain('Who is your hero?'), '#hero', 'primary'), link(t('Play'), '#play')]),
+      me ? null : el('small', { class: 'soft', text: plain('Your own hero stays on your device. Nobody else sees it.') }),
+    ], 'narrow');
+  },
+
+  hero() {
+    const me = store.current();
+    const saved = me.hero || { name: '', why: '' };
+    const name = el('input', { id: 'hero-name', type: 'text', maxlength: 60, value: saved.name, autocomplete: 'off' });
+    const why = el('textarea', { id: 'hero-why', rows: 4, maxlength: 400 }); why.value = saved.why;
+    const status = el('p', { class: 'soft', role: 'status' });
+    const save = () => { me.hero = { name: name.value.trim(), why: why.value.trim() }; store.save(); status.textContent = t('Saved on this device. It is never sent anywhere.'); };
+    setHud(button(t('Save'), save, 'primary'));
+    return column([
+      kicker(t('Show me your heroes')), el('h1', { text: t('Who is your hero, and why?') }),
+      el('p', { class: 'soft', text: me.ageGroup === '16-17' ? t('Who do you look up to right now?') : t('Who is your hero today, and who was it when you were a child?') }),
+      el('div', { class: 'card form' }, [el('label', { for: 'hero-name', text: t('My hero') }), name, el('label', { for: 'hero-why', text: t('Why') }), why]),
+      status,
+    ], 'narrow');
+  },
+
+  // Giving something back. Money is only ever asked of adults; younger players are asked for an idea.
+  donate() {
+    const me = store.current();
+    const adult = !!me && !!me.ageGroup && me.ageGroup !== '16-17';
+    const store_ = (gift) => `${STORE_URL}?gift=${gift}&group=${adult ? 'adult' : 'young'}`;
+    const soon = () => el('p', { class: 'progress', text: t('Coming soon') });
+    const adultsOnly = () => el('p', { class: 'soft', text: t('Only for players of 18 and over.') });
+    const give = (href, outside) => el('a', { class: 'btn primary', href, target: outside ? '_blank' : null, rel: outside ? 'noopener' : null, text: t('Give') });
+    const card = (title, ask, text, action) => el('div', { class: 'option' }, [el('p', { class: 'kicker', text: ask }), el('h2', { text: title }), el('p', { class: 'soft', text }), action]);
+    return column([
+      kicker(t('Donate')), el('h1', { text: t('Pip gave you a game. Would you give something back?') }),
+      el('div', { class: 'options' }, [
+        card(t('Ideas'), t('A coffee bean'), t('Tell us one idea for the game.'), STORE_URL ? give(store_('ideas'), true) : give(REPO_URL + '/issues/new', true)),
+        card(t('Kindness'), t('A coffee bean'), t('Play a game with someone today.'), STORE_URL ? give(store_('kindness'), true) : give('#new')),
+        card(t('Love'), t('A coffee bean'), t('Send the game to someone you love.'), STORE_URL ? give(store_('love'), true) : give('#invite')),
+        card('Cosmos', t('A coffee'), t('Give a coffee in crypto, or mint your own picture on Cosmos.'), adult ? soon() : adultsOnly()),
+        card(t('Money'), t('A latte'), t('Buy the game a latte, so it can keep going.'), !adult ? adultsOnly() : STORE_URL ? give(store_('money'), true) : soon()),
+      ]),
+      el('div', { class: 'tree-note' }, [
+        el('div', { class: 'tree', html: '<svg viewBox="0 0 80 100" aria-hidden="true"><path d="M40 96 V58" stroke="#A8703F" stroke-width="8" stroke-linecap="round"/><circle cx="40" cy="38" r="26" fill="#3E9B5F" stroke="#1E2A44" stroke-width="3"/><circle cx="26" cy="52" r="14" fill="#3E9B5F" stroke="#1E2A44" stroke-width="3"/><circle cx="54" cy="52" r="14" fill="#3E9B5F" stroke="#1E2A44" stroke-width="3"/><circle cx="40" cy="40" r="20" fill="#3E9B5F"/></svg>' }),
+        el('div', {}, [el('p', { class: 'hint', text: t('So a tree can grow.') }), el('p', { class: 'soft', text: t('Of everything given, {trees}% plants trees and {founder}% goes to the founder.', FUNDING) })]),
+      ]),
+    ]);
+  },
+
+  // Everything that is not the game itself lives on this one page, so the top bar is the only navigation.
+  about() {
+    const privacy = [
+      plain('Players, nicknames and the age answer stay on this device. They are never sent to us.'),
+      plain('We do not fingerprint devices or people, and we set no tracking cookies.'),
+      plain('Players under 16 cannot play here, and nothing about them leaves the device.'),
+      plain('Your games stay on this device unless you sign in with Google and choose to add your mosaics to the public gallery. Only then do we save the two drawings, the prophecy and the mosaic. You can change this under Players.'),
+      plain('Each player sets a 4-digit PIN. It stays on this device as a scrambled code, never the digits.'),
+      plain('New players take a quick bot check from Cloudflare (Turnstile). Its answer (possibly human, not verified, or an AI by its own word) is kept only if you sign in with Google.'),
+      plain('Signing in with Google: Google checks your password and two-step verification. We keep a scrambled form of your Google account number, your random player tag and number, and the bot-check answer with its date. Never your email, name or photo.'),
+      plain('If you connect a wallet, or choose to share what matters to you most and your age group, those are saved with your games. The gallery never shows them.'),
+      plain('If you choose a public profile, your nickname is sent with the games you share and shown with them in the gallery and on the leaderboard. Change your profile under Players to stop.'),
+      plain('Wallet players of 18 and over can join the DAO. Joining lists your public wallet address and a made-up name (your nickname, if your profile is public) until you leave. Joining and leaving each take a signature from your wallet: no funds move, and we never see your keys or secret words.'),
+      plain('Every shared game gets a fingerprint: a hash of its drawings, prophecy and outcome. A day\'s fingerprints are combined into one published number, so anyone can check that a game was played fairly. When you erase a game, its fingerprint stays in that day\'s record, but it no longer leads to anything.'),
+      plain('Shared games are kept by our own server, in its own database or in Google Firebase (Firestore) in an EU location. Your browser only ever talks to our server, never to Google.'),
+      plain('A public nickname is checked before it is shown: by our rules and, when it is switched on, by OpenAI’s ChatGPT. Only the nickname is sent, and the check keeps nothing.'),
+      plain('From Beta on, each day’s fingerprint number and the DAO members list are also written on a Cosmos blockchain. A blockchain never forgets: after you leave the DAO, its history still shows that your address was a member.'),
+      plain('Your messages with Pip the Bot stay on this device. When you write to Pip, the last few messages go through our server to OpenAI, which checks them and writes Pip’s answer. Our server keeps none of it.'),
+      plain("Pip's reply is written by an AI service. It is given only the facts of the game: your prophecy, how the board ended, your language and, if you gave it, your age group."),
+      plain('To count wins for the leaderboard, your games carry a random player tag. It is not your nickname, and the board shows only a made-up name.'),
+      plain('You can erase a player and all of their games at any time under Players.'),
+    ];
+    const licence = [
+      plain('The whole game is open source. Anyone can read how it works.'),
+      plain('You may play it, copy it, change it and share it.'),
+      plain('You may do all of that under any open-source licence you choose, as long as the Open Source Initiative has approved it.'),
+      plain('If you choose none, the GNU Affero General Public License, version 3, applies.'),
+    ];
+    const list = (points) => el('ul', { class: 'plain' }, points.map((p) => el('li', { text: p })));
+    return column([
+      kicker(t('About')), el('h1', { text: plain('What we keep, and what we never see') }),
+      el('div', { class: 'actions' }, [link(t('The little book'), '#manual', 'primary'), link(t('Roadmap'), '#roadmap')]),
+      list(privacy.slice(0, 3)),
+      el('details', { class: 'more' }, [el('summary', { text: plain('Everything we keep, in full') }), list(privacy.slice(3))]),
+      el('h2', { id: 'licence', class: 'section', text: plain('Open source, as open as it gets') }),
+      kicker(plain('Licence · first draft')), list(licence),
+      el('p', { class: 'soft', text: plain('We call this the AI GPL. It is a first draft and has not been checked by a lawyer.') }),
+      el('div', { class: 'actions' }, [
+        el('a', { class: 'btn primary', href: REPO_URL, target: '_blank', rel: 'noopener', text: plain('See the code') }),
+        el('a', { class: 'btn', href: REPO_URL + '/blob/main/LICENSING.md', target: '_blank', rel: 'noopener', text: plain('Read the full licence') }),
+        link(t('Credits'), '#credits'),
+      ]),
+    ], 'narrow');
+  },
+};
+
+// ---------- the DAO ----------
+// A public list of wallet players who chose to join. The wallet signs a plain message: no funds move, no key leaves the wallet.
+function daoPanel(me) {
+  const status = el('p', { class: 'soft', role: 'status' });
+  const box = el('div', { class: 'dao' }, [el('h3', { text: t('The Violent Night DAO') }), status]);
+  const canSign = !!me.walletApp && availableWallets().some((w) => w.id === me.walletApp);
+  const act = async (action) => {
+    status.textContent = t('Waiting for your wallet…');
+    try {
+      const name = action === 'join' && kindsOf(me).includes('public') && me.nameToken ? me.name || '' : '';
+      const challenge = await api.daoChallenge(me.wallet, action, name, me.nameToken || '');
+      const body = { nonce: challenge.nonce, ...(await signMessage(me.walletApp, me.wallet, challenge.message)) };
+      if (action === 'join') me.dao = await api.daoJoin(me.wallet, body, me.session);
+      else { await api.daoLeave(me.wallet, body); me.dao = null; }
+      store.save(); show();
+    } catch { status.textContent = t('The wallet did not sign. Nothing changed.'); }
+  };
+  const show = () => {
+    box.querySelectorAll('.actions, .dao-member').forEach((n) => n.remove());
+    if (me.dao) {
+      status.textContent = '';
+      box.append(el('p', { class: 'dao-member', text: t('You are a member as {name}, since {date}.', { name: me.dao.name || me.dao.handle, date: me.dao.joinedAt.slice(0, 10) }) }),
+        canSign ? el('div', { class: 'actions' }, button(t('Leave the DAO'), () => act('leave'), 'clay')) : null);
+      return;
+    }
+    status.textContent = canSign ? t('Join to appear on the DAO members list with your public address and a made-up name. Your wallet signs a message: it costs nothing and moves no funds. You can leave at any time.')
+      : t('To join the DAO, connect the wallet app that holds this address.');
+    if (canSign) box.append(el('div', { class: 'actions' }, button(t('Join the DAO'), () => act('join'), 'primary')));
+  };
+  show();
+  // Where the members list lives: on our server in Alpha; on a Cosmos chain from Beta on, where history is kept for ever.
+  const where = el('p', { class: 'soft small chain-note' });
+  box.append(where);
+  api.chainStatus().then((c) => {
+    if (c.enabled && c.contract) where.textContent = t('Members are also written to {chain}, a Cosmos blockchain. A blockchain never forgets: after you leave, its history still shows that you were a member.', { chain: c.chainId });
+    else where.replaceChildren(t('We are in {m}: the members list lives on our server. In Beta it moves to a Cosmos testnet.', { m: c.milestone === 'alpha' ? 'Alpha' : c.milestone }) + ' ', el('a', { href: '#roadmap', text: t('See the road') }));
+  }).catch(() => {});
+  // The server knows best: the profile may have been removed from another device.
+  if (me.dao) api.daoProfile(me.wallet).then((p) => { me.dao = p; store.save(); show(); }).catch((e) => { if (e.status === 404) { me.dao = null; store.save(); show(); } });
+  return box;
+}
+
+// ---------- fair play ----------
+// Anyone can check a game: its fingerprint is recomputed here, the game is replayed here, and the fingerprint is followed
+// up the day's Merkle tree to the root the server publishes (and the DAO chain can anchor). Returns the ledger entry, or false.
+const hex = (bytes) => [...bytes].map((x) => x.toString(16).padStart(2, '0')).join('');
+const fromHex = (h) => Uint8Array.from(h.match(/../g), (x) => parseInt(x, 16));
+const sha256 = async (bytes) => new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
+// Replays a game exactly as it was played, following a continued world back to the first one.
+// Returns the finished run when the fingerprint and the outcome match, otherwise null.
+async function replayChecked(m, depth = 0) {
+  if (depth > MAX_LEVEL) return null;
+  const lines = m.level ? ['violent-night/game/v2', m.id, m.parent, m.level, m.small, m.big, m.guess, m.alive ? 1 : 0, m.generations, m.createdAt]
+    : ['violent-night/game/v1', m.id, m.small, m.big, m.guess, m.alive ? 1 : 0, m.generations, m.createdAt];
+  if (hex(await sha256(new TextEncoder().encode(lines.join('\n')))) !== m.proof) return null;
+  let start;
+  if (m.level) {
+    const parent = await api.getMosaic(m.parent), parentRun = await replayChecked(parent, depth + 1);
+    if (!parentRun || endState(parentRun) !== parent.end) return null;
+    start = placeContinued(parentRun.board, fromDigits(m.small), fromDigits(m.big), m.level, colorOf(m.team));
+  } else start = place(fromDigits(m.small), fromDigits(m.big), colorOf(m.team));
+  const { board: size, cap } = sizes(m.level || 0);
+  const run = createWorld(start, size, cap).finish();
+  return run.alive === m.alive && run.gen === m.generations && ((m.guess === 'lives') === run.alive) === m.right ? run : null;
+}
+async function checkGame(m) {
+  if (!(await replayChecked(m))) return false;
+  const entry = await api.ledgerProof(m.id);
+  let node = await sha256(Uint8Array.from([0, ...fromHex(m.proof)]));
+  for (const step_ of entry.path) node = await sha256(Uint8Array.from([1, ...(step_.side === 'left' ? [...fromHex(step_.hash), ...node] : [...node, ...fromHex(step_.hash)])]));
+  return hex(node) === entry.root ? entry : false;
+}
+// The play button in a gallery game: runs the game from its start on the detail board, and pauses it.
+function galleryPlayer(view, grid, size, level) {
+  clearInterval(galleryTimer);
+  if (!grid) return setPlayer(null);
+  let run = null, playing = false;
+  const { cap } = sizes(level);
+  setPlayer({
+    playing: () => playing,
+    play: () => {
+      if (!run || run.done) run = createWorld(Uint8Array.from(grid), size, cap);
+      playing = true;
+      clearInterval(galleryTimer);
+      galleryTimer = setInterval(() => { run.tick(); view.show(run.board); if (run.done) { clearInterval(galleryTimer); playing = false; drawFab(); } }, 1000 / (SPEED << level));
+    },
+    pause: () => { playing = false; clearInterval(galleryTimer); },
+  });
+}
+// ---------- worlds, wherever they are kept ----------
+// A game's level, kept inside what the game knows (0 to MAX_LEVEL) whatever a server or a damaged save says.
+const levelOf = (g) => Math.min(MAX_LEVEL, Math.max(0, Number(g.level) | 0));
+// A game is on this device, in the gallery on the server, or both. Everything that plays or grows a world asks here.
+const deviceGame = (id) => store.list().flatMap((p) => p.games).find((g) => g.id === id) || null;
+const anyGame = async (id) => deviceGame(id) || api.getMosaic(id);
+// Where a game started: its drawings, and for a continued world, the world it grew from as it ended.
+async function startOf(g, depth = 0) {
+  if (!g.small) return null;
+  if (!g.level) return place(fromDigits(g.small), fromDigits(g.big), colorOf(g.team));
+  const parent = await anyGame(g.parent), end = parent ? await endOf(parent, depth + 1) : null;
+  return end ? placeContinued(fromDigits(end), fromDigits(g.small), fromDigits(g.big), g.level, colorOf(g.team)) : null;
+}
+// How a world ended, cell by cell. The server keeps that for shared games; a game kept on this device is played again here.
+async function endOf(g, depth = 0) {
+  if (g.end) return g.end;
+  if (depth > MAX_LEVEL) return null;
+  const start = await startOf(g, depth);
+  if (!start) return null;
+  const { board: size, cap } = sizes(levelOf(g));
+  return endState(createWorld(start, size, cap).finish());
+}
+// Start growing a world: how it ended is looked up (or played again here), then a game begins on a board twice as wide.
+async function growWorld(g) {
+  if ((g.level || 0) >= MAX_LEVEL) return false;
+  let full = g, end = null;
+  try { if (!g.end && !deviceGame(g.id)) full = await api.getMosaic(g.id); } catch { full = g; }
+  try { end = await endOf(full); } catch { end = null; }
+  if (!end) return false;
+  const owner = store.list().find((p) => p.games.some((x) => x.id === g.id));
+  continueWorld({ id: full.id, end, level: full.level || 0, size: full.size || N, team: full.team, name: full.name || (owner && owner.name) || null });
+  return true;
+}
+
+// ---------- the gallery's pictures can play ----------
+// A round button sits in front of every picture. Press it and that world plays from its start, right in the picture;
+// press again to pause. One world plays at a time, and when it ends the mosaic comes back. Tapping the picture
+// itself opens the game, as before.
+let tileTimer = null, tileStop = null;
+const TILE_ICON = {
+  play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>',
+  pause: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg>',
+};
+function paintWorld(canvas, board, size) {
+  if (canvas.width !== size) canvas.width = canvas.height = size;
+  const ctx = canvas.getContext('2d'), colors = WORLD_COLORS();
+  ctx.fillStyle = WIN[0]; ctx.fillRect(0, 0, size, size);
+  for (let i = 0; i < board.length; i++) if (board[i]) { ctx.fillStyle = colors[board[i]] || colors[3]; ctx.fillRect(i % size, Math.floor(i / size), 1, 1); }
+}
+function galleryTile(m, open) {
+  const canvas = mosaicCanvas(m.levels, m.right, ''), level = levelOf(m), { board: size, cap } = sizes(level);
+  let run = null, playing = false;
+  const toggle = el('button', { class: 'tile-play', type: 'button', 'data-tip': t(handbookText('tile.play')) });
+  const paint = () => { toggle.innerHTML = TILE_ICON[playing ? 'pause' : 'play']; toggle.setAttribute('aria-label', `${playing ? t('Pause') : t('Play')}: ${m.id}`); toggle.classList.toggle('playing', playing); };
+  const pause = () => { playing = false; clearInterval(tileTimer); if (tileStop === pause) tileStop = null; paint(); };
+  const play = async () => {
+    if (tileStop) tileStop(); // one world at a time
+    playing = true; tileStop = pause; paint();
+    if (!run || run.done) {
+      let start = null;
+      try { start = await startOf(m); } catch { start = null; }
+      if (!start) { pause(); toggle.disabled = true; return; } // nothing to play from: the picture stays a picture
+      if (!playing) return; // paused while the start was being fetched
+      run = createWorld(start, size, cap);
+    }
+    paintWorld(canvas, run.board, size);
+    clearInterval(tileTimer);
+    tileTimer = setInterval(() => { run.tick(); if (run.done) { pause(); paintLevels(canvas, m.levels, m.right); } else paintWorld(canvas, run.board, size); }, 1000 / (SPEED << level));
+  };
+  toggle.onclick = () => { buzz(10); if (playing) pause(); else play(); };
+  paint();
+  if (!m.small) toggle.hidden = true; // very old games kept no drawings
+  return el('div', { class: 'tile tile-wrap' + (m.crypto ? ' crypto' : '') }, [
+    el('button', { class: 'tile-open', type: 'button', onclick: () => open(m), 'aria-label': `${t('Game')} ${m.id}, ${outcomeLabel(m)}${m.name ? ', ' + m.name : ''}` },
+      [canvas, el('span', { text: m.name ? `${m.name} · ${m.id}` : m.id })]),
+    toggle]);
+}
+// Worlds to grow, in one list: the games on this device first, then the world's gallery. The picture is the mosaic of
+// how a world went; choosing it starts a game on a board twice as wide, with that world in one corner.
+function pickWorld() {
+  const growable = (g) => g.small && g.big && g.levels && !g.versus && (g.level || 0) < MAX_LEVEL;
+  const note = el('p', { class: 'progress', role: 'status', text: t('Loading the gallery…') });
+  const grid = el('div', { class: 'gallery' }), seen = new Set();
+  const tile = (g, from) => {
+    const size = sizes(g.level || 0).board, growth = `${size} → ${size * 2}`;
+    return el('button', { class: 'tile', type: 'button', 'aria-label': `${from} ${g.id}, ${growth}`, onclick: async (e) => {
+      const pressed = e.currentTarget; pressed.disabled = true;
+      if (!(await growWorld(g))) { pressed.disabled = false; note.className = 'soft'; note.textContent = t('The check could not run right now. Try again later.'); }
+    } }, [mosaicCanvas(g.levels, g.right, ''), el('span', { text: `${from} · ${growth}` })]);
+  };
+  const add = (games, from) => games.filter((g) => growable(g) && !seen.has(g.id) && seen.add(g.id)).slice(0, 24).forEach((g) => grid.append(tile(g, from(g))));
+  for (const p of store.list().filter((x) => x.gate === 'ok')) add(p.games, () => p.name || t('Player'));
+  const settle = () => { note.className = 'soft'; note.textContent = grid.children.length ? '' : t('No boards here yet.'); };
+  api.listMosaics().then(({ mosaics }) => { add(mosaics, (g) => g.name || t('The world')); settle(); }).catch(settle);
+  setHud(button(t('Back'), () => screen('opponent')));
+  return column([kicker(t('A bigger world')), el('h1', { text: t('Choose a board') }), el('p', { class: 'soft', text: t('Continue a finished world. The board becomes twice as wide.') }), note, grid]);
+}
+
+// ---------- playing against a human ----------
+// The other player's prophecy is already on record; the board decides between the two.
+function duel(last) {
+  const theirs = game.versus.guess === (game.run.alive ? 'lives' : 'dies');
+  if (last.right && !theirs) return { won: true, text: t('You beat them.') };
+  if (!last.right && theirs) return { won: false, text: t('They beat you.') };
+  return { won: null, text: last.right ? t('A draw: you were both right.') : t('A draw: you were both wrong.') };
+}
+function startCanvas(small, big, label) {
+  const canvas = el('canvas', { width: N, height: N, role: 'img', 'aria-label': label });
+  const ctx = canvas.getContext('2d'), grid = place(Uint8Array.from(small, Number), Uint8Array.from(big, Number));
+  for (let i = 0; i < N * N; i++) { ctx.fillStyle = grid[i] ? '#1F5FA8' : '#EFE6D2'; ctx.fillRect(i % N, Math.floor(i / N), 1, 1); }
+  return canvas;
+}
+// Alternates two lists, so the chooser never shows one side on its own first: a human board, then a Beep board, and so on.
+function mixBoards(human, ai) {
+  const out = [];
+  for (let i = 0; i < Math.max(human.length, ai.length); i++) {
+    if (i < human.length) out.push(human[i]);
+    if (i < ai.length) out.push(ai[i]);
+  }
+  return out;
+}
+// The alignment of a record: good (green) when most games are won, evil (red) when most are lost, and neutral (orange, the smiley)
+// in between or before there are enough games to tell.
+function alignment(wins, games) {
+  if (!games || games < 3) return 'neutral';
+  const share = wins / games;
+  return share >= 0.55 ? 'good' : share <= 0.45 ? 'evil' : 'neutral';
+}
+// Lawful, neutral or chaotic from how far apart the shares are across the boards (human, Beep, the game itself).
+// Little spread means lawful; a lot means chaotic. Returns e.g. 'chaotic good', or null until two boards exist.
+function alignmentOf(shares) {
+  const known = shares.filter((x) => x !== null);
+  if (known.length < 2) return null;
+  const spread = Math.max(...known) - Math.min(...known);
+  const mood = spread >= 0.3 ? 'chaotic' : spread <= 0.1 ? 'lawful' : 'neutral';
+  const mean = known.reduce((a, b) => a + b, 0) / known.length;
+  return `${mood} ${mean >= 0.55 ? 'good' : mean <= 0.45 ? 'evil' : 'neutral'}`;
+}
+// Boards to take on, in one mixed list: the family's own world, friends on this device, the player's own games,
+// the world's gallery, and the boards Beep drew. Only the starting drawings are shown, never how the game ended.
+function pickBoard() {
+  const me = store.current();
+  const usable = (g) => g.small && g.big && !g.versus && !g.level;
+  const tile = (g, from) => el('button', { class: 'tile', type: 'button', 'aria-label': `${from} ${g.id}`,
+    onclick: () => { game.versus = { guess: g.guess, from }; game.small.set(Uint8Array.from(g.small, Number)); game.big.set(Uint8Array.from(g.big, Number)); screen('predict'); } },
+    [startCanvas(g.small, g.big, ''), el('span', { text: g.id })]);
+  const tiles = (games, from) => games.filter(usable).slice(0, 12).map((g) => tile(g, from));
+  const note = el('p', { class: 'progress', role: 'status', text: t('Loading the gallery…') });
+  const grid = el('div', { class: 'gallery' });
+  let world = null; // the world's boards, once the gallery has answered
+  const draw = () => {
+    const human = [
+      ...PRESET_WORLD.flatMap((p) => tiles(p.games, p.name)), // the family first: anybody can play it
+      ...store.list().filter((p) => p.id !== me.id && p.gate === 'ok').flatMap((p) => tiles(p.games, p.name || t('Player'))),
+      ...tiles(me.games, t('My own games')),
+      ...(world || []),
+    ];
+    const list = mixBoards(human, tiles(AI_BOARDS, AI_NAME));
+    grid.replaceChildren(...list);
+    note.textContent = world === null ? t('Loading the gallery…') : list.length ? '' : t('No boards here yet.');
+  };
+  draw();
+  api.listMosaics().then(({ mosaics }) => { world = tiles(mosaics, t('The world')); draw(); })
+    .catch(() => { world = []; draw(); });
+  setHud(button(t('Back'), () => screen('opponent')));
+  return column([kicker(t('A human')), el('h1', { text: t('Choose a board') }), note, grid]);
+}
+
+// ---------- game helpers ----------
+// A drawing round. Before moving on, the player wakes the drawing up and watches it run on its own:
+// a hint of what it might do on the big board. The second round is faster and livelier than the first.
+function drawScreen({ cells, size, step: stepLabel, title, text, next, density, back }) {
+  const key = game.screen, running = game.preview && !game.preview.done;
+  const hint = game.hint[key];
+  const view = running ? previewBoard(size) : null;
+  const board = running ? view.el : drawingBoard(cells, size, () => { if (game.hint[key]) { game.hint[key] = null; render(); } });
+  const status = running ? el('p', { class: 'progress', role: 'status', text: t('Generation') + ' ' + game.preview.gen + '. ' + t('Your drawing runs alone. Press Stop to go back and add or change cells before the next round.') })
+    : hint ? el('p', { class: 'hint ' + (hint.alive ? 'alive' : 'dead'), role: 'status', text: hint.alive ? t('Alone, this drawing stayed alive. Cells left: {c}.', { c: hint.population }) : t('Alone, this drawing died out. Generations: {n}.', { n: hint.gen }) })
+    : el('p', { class: 'soft', text: t('Wake your drawing up and watch it to the end before you go on.') });
+  if (running) game.live = { view, status };
+  const previous = back || (key === 'draw8' ? (game.parent ? 'worlds' : 'opponent') : null);
+  // The bar is the same in every round. One thing is green at a time: the play button until the drawing has been
+  // watched to the end, then the arrow to the next level. While the drawing runs, the play button is an orange Stop.
+  const wake = () => { startPreview(cells, size); };
+  const mustWake = t('Wake your drawing up and watch it to the end before you go on.');
+  // Going back from a world that is being grown lets go of that world, so the next choice starts clean.
+  const goBack = () => { if (previous === 'worlds') { freshWorld(); game.hint = { draw8: null, draw16: null }; } screen(previous); };
+  const prevArrow = arrow('prev', t('Previous level'), goBack, { disabled: running || !previous, where: previous === 'opponent' ? t('Opponent') : previous === 'worlds' ? t('Choose a board') : previous ? t('Draw on the small square') : '' });
+  const nextArrow = arrow('next', t('Next level'), () => screen(next[1]), { disabled: running, locked: !running && !hint ? mustWake : '', ready: !!hint && !running, where: next[0] });
+  const pad = running ? playPad({ icon: 'stop', label: t('Stop'), kind: 'busy', onclick: stopPreview })
+    : playPad({ icon: 'play', label: t('Wake it up'), kind: hint ? 'quiet' : 'go', onclick: wake });
+  setHud([prevArrow, pad, nextArrow]);
+  if (key === 'draw8' && !running && !hint) firstTour();
+  const tools = running ? null : el('div', { class: 'board-tools' }, [
+    toolButton('🎲', t('Random'), () => { game.hint[key] = null; randomize(cells, density); }),
+    toolButton('🧽', t('Erase'), () => { cells.fill(0); game.hint[key] = null; render(); }),
+  ]);
+  return twoColumns([roundHead(stepper(key === 'draw8' ? 1 : 2, stepLabel)), el('h1', { text: title }), status, el('p', { class: 'small', text: hint ? t('It will meet your other drawing on the big board, so this is only a hint.') : text })],
+    el('div', { class: 'board-col' }, [board, tools]));
+}
+// The bar under a finished game: the gallery on the left, watching it again in the middle, a new game on the right.
+const resultBar = () => [arrow('prev', t('Gallery'), () => go('gallery'), { icon: 'grid', where: t('See everyone’s mosaics.') }),
+  playPad({ icon: 'play', label: t('Watch it again'), kind: 'quiet', onclick: replay }),
+  arrow('next', t('New game'), newGame, { ready: true, where: t('Start a new game from the beginning.') })];
+// The drawing running on its own. Big drawings run on the zoomable canvas.
+function previewBoard(size) {
+  if (size > 16) {
+    const z = zoomBoard({ size, colors: { 1: TEAM_COLORS[teamOf(store.current()) || 'blue'] }, label: t('The board while it runs') });
+    z.show(game.preview.board);
+    return { el: z.el, show: (g) => z.show(g) };
+  }
+  const board = el('div', { class: `board s${size} running` + (size === 16 ? ' lively' : ''), role: 'img', 'aria-label': t('The board while it runs'), style: `--on:${TEAM_COLORS[teamOf(store.current()) || 'blue']}` });
+  for (let i = 0; i < size * size; i++) board.append(el('div', { class: 'cell' + (game.preview.board[i] ? ' on' : '') }));
+  const own = colorOf(teamOf(store.current())); // a drawing running alone wears the player's team colour
+  return { el: board, show: (g) => paintLive(board, g.map((v) => (v ? own : 0))) };
+}
+// How fast a drawing runs alone: the small one slowly, the big one lively; bigger worlds a little faster.
+const previewPace = (size) => (size === sizes(game.level).small ? 260 : 110);
+function startPreview(cells, size) {
+  const [small, big] = sizes(game.level).hints;
+  game.preview = createPreview(cells, size, size === sizes(game.level).small ? small : big);
+  game.paused = false;
+  render();
+  runPreview(size);
+}
+function runPreview(size) {
+  clearInterval(game.timer);
+  game.timer = setInterval(() => {
+    game.preview.tick();
+    if (game.preview.done) return stopPreview();
+    game.live.view.show(game.preview.board);
+    game.live.status.textContent = t('Generation') + ' ' + game.preview.gen;
+  }, previewPace(size));
+}
+function stopPreview() {
+  clearInterval(game.timer);
+  const p = game.preview;
+  if (p && p.done) game.hint[game.screen] = { alive: p.alive, population: p.population, gen: p.gen }; // stopped early: no hint, wake it again
+  game.preview = null;
+  render();
+}
+function drawingBoard(cells, size, onChange = () => {}) {
+  const color = TEAM_COLORS[teamOf(store.current()) || 'blue'];
+  if (size > 16) { // big drawings: fixed-size squares on a canvas you can pinch, move and drag across
+    return zoomBoard({ size, cells, editable: true, colors: { 1: color }, label: t('{n} by {n} drawing board', { n: size }), onChange: () => { buzz(4); onChange(); } }).el;
+  }
+  const board = el('div', { class: `board s${size}`, role: 'group', 'aria-label': t('{n} by {n} drawing board', { n: size }), style: `--on:${color}` });
+  cells.forEach((on, i) => {
+    const cell = el('button', { class: 'cell' + (on ? ' on' : ''), type: 'button', 'aria-pressed': String(!!on), 'aria-label': t('Row {r}, column {c}', { r: Math.floor(i / size) + 1, c: (i % size) + 1 }),
+      onclick: (e) => { cells[i] ^= 1; buzz(6); sound.tap(Math.floor(i / size), size); e.currentTarget.classList.toggle('on', !!cells[i]); e.currentTarget.setAttribute('aria-pressed', String(!!cells[i])); onChange(); } });
+    board.append(cell);
+  });
+  return board;
+}
+function bigBoard(label) {
+  const board = el('div', { class: 'board s32', role: 'img', 'aria-label': label });
+  for (let i = 0; i < N * N; i++) board.append(el('div', { class: 'cell' }));
+  return board;
+}
+// Squares show their team colour (c1 red, c2 green, c3 blue); a square that just died leaves a ghost for a moment.
+const paintLive = (board, grid) => [...board.children].forEach((c, i) => { const v = grid[i] || 0, was = c.dataset.v > 0; c.className = 'cell' + (v ? ` on c${v}` : was ? ' ghost' : ''); c.dataset.v = v; });
+const paintMosaic = (board, levels, right) => { const p = right ? WIN : LOSE; [...board.children].forEach((c, i) => { c.classList.remove('on'); c.style.background = p[+levels[i]]; }); };
+const randomize = (cells, density) => { for (let i = 0; i < cells.length; i++) cells[i] = Math.random() < density ? 1 : 0; render(); };
+const pipBody = (bet) => (bet === 'lives' ? '#F2A33A' : '#FFE27A'); // orange when Pip bets life continues, yellow when it bets it dies out
+const pipBet = () => (game.guess === 'lives' ? 'dies' : 'lives');
+const screen = (name) => { clearInterval(game.timer); game.preview = null; game.paused = false; game.screen = name; render(); };
+const WORLD_COLORS = () => ({ 1: TEAM_COLORS.red, 2: TEAM_COLORS.green, 3: TEAM_COLORS.blue });
+const teamOf = (me) => (me && me.team) || null;
+// A board to watch: the classic 32 x 32 one as squares, bigger worlds on the zoomable canvas.
+function worldView(size, label) {
+  if (size > N) { const z = zoomBoard({ size, colors: WORLD_COLORS(), label }); return { el: z.el, show: (g) => z.show(g), mosaic: (levels, right) => z.showLevels(levels, right ? WIN : LOSE) }; }
+  const board = bigBoard(label);
+  return { el: board, show: (g) => paintLive(board, g), mosaic: (levels, right) => paintMosaic(board, levels, right) };
+}
+// The world at its start: the player's two drawings in their colour, and for a continued world, the earlier world as it ended.
+const startBoard = () => (game.parent ? placeContinued(fromDigits(game.parent.end), game.small, game.big, game.level, colorOf(teamOf(store.current())))
+  : place(game.small, game.big, colorOf(teamOf(store.current()))));
+const pace = () => 1000 / (SPEED << game.level); // bigger worlds run faster, so watching them takes about as long
+// Continue someone's world: it becomes a quarter of a board twice as wide, with twice the generations to live.
+function continueWorld(parent) {
+  const me = store.current();
+  if (!me) return go('new');
+  settleRun();
+  const level = parent.level + 1, { small, big } = sizes(level);
+  Object.assign(game, { level, parent: { id: parent.id, end: parent.end, level: parent.level, size: parent.size, team: parent.team, name: parent.name || null },
+    small: new Uint8Array(small * small), big: new Uint8Array(big * big), hint: { draw8: null, draw16: null }, run: null, last: null, versus: null, guess: null, screen: 'draw8' });
+  go('play');
+}
+// Back to a fresh 32 x 32 world.
+const freshWorld = () => Object.assign(game, { level: 0, parent: null, small: new Uint8Array(64), big: new Uint8Array(256) });
+
+// Watch the finished game again from its two starting drawings. It never saves or counts again.
+function replay() {
+  if (!game.last) return; // nothing finished to watch again
+  clearInterval(game.timer);
+  const { board: size, cap } = sizes(game.level);
+  game.run = createWorld(startBoard(), size, cap); game.replaying = true; game.paused = false; game.screen = 'result';
+  render();
+  runWorld();
+}
+// The loop that plays a world one generation at a time; pausing stops it, playing starts it again where it was.
+function runWorld() {
+  clearInterval(game.timer);
+  game.timer = setInterval(() => {
+    if (game.replaying === false && game.run.done) return clearInterval(game.timer);
+    game.run.tick();
+    if (game.run.done) {
+      clearInterval(game.timer);
+      if (game.replaying) { game.replaying = false; return render(); }
+      return finish();
+    }
+    game.live.view.show(game.run.board);
+    game.live.gen.lastChild.textContent = String(game.run.gen);
+    status('play');
+  }, pace());
+}
+
+function prophesy(guess) {
+  game.played++;
+  const { board: size, cap } = sizes(game.level);
+  game.guess = guess; game.run = createWorld(startBoard(), size, cap); game.last = null; game.lead = null; game.paused = false; game.screen = 'result';
+  render();
+  runWorld();
+}
+
+async function finish() {
+  clearInterval(game.timer);
+  const me = store.current(), run = game.run;
+  const small = game.small.join(''), big = game.big.join('');
+  const levels = mosaic(run);
+  // Big worlds are kept on the device shrunk to 32 x 32, so the device's storage does not fill up.
+  const record = { id: newGameId(), small, big, guess: game.guess, right: (game.guess === 'lives') === run.alive, generations: run.gen, levels: run.size > N ? shrinkLevels(levels, run.size) : levels,
+    at: new Date().toISOString(), shared: false, deleteToken: null, level: game.level, size: run.size, parent: game.parent ? game.parent.id : null, team: teamOf(me) };
+  if (game.versus) record.versus = true; // against a human: kept on the device, never sent
+  const reply = { pip: null, waiting: me.share && !!me.session && !game.versus }; // Pip's words are shown, not stored
+  game.last = Object.assign(Object.create(record), reply, { fullLevels: levels });
+  const shown = game.last;
+  const before = score(me);
+  me.games.unshift(record); me.games = me.games.slice(0, 50); store.save();
+  if (!game.versus) pipNotes(me, before, record);
+  sound.verdict(game.versus ? duel(shown).won !== false : record.right);
+  buzz((game.versus ? duel(shown).won !== false : record.right) ? [30, 60, 30] : [120]);
+  render();
+  if (!me.share || !me.session || game.versus) return; // only registered players' games leave the device
+  try { // the server replays the game itself and hands back the official game ID
+    await ensureNameApproval(me);
+    const saved = await api.saveGame({ small, big, guess: game.guess, tag: me.tag, language: language(), answers: me.shareValue && me.value ? { value: me.value, ageGroup: me.ageGroup || undefined } : undefined, wallet: me.wallet || undefined,
+      team: teamOf(me) || undefined, userId: me.userId || undefined, parent: game.parent ? game.parent.id : undefined,
+      ...(kindsOf(me).includes('public') && me.name && me.nameToken ? { public: true, name: me.name, nameToken: me.nameToken } : {}) }, me.session);
+    if (kindsOf(me).includes('public') && me.name && !saved.name) { me.nameToken = null; store.save(); } // the approval ran out: checked again next time
+    Object.assign(record, { id: saved.id, shared: true, deleteToken: saved.deleteToken });
+    store.save();
+    shown.pip = saved.pip;
+  } catch (error) { if (error.status === 401) { me.session = null; store.save(); } /* offline or signed out: the game stays on this device and Pip uses a built-in line */ }
+  shown.waiting = false;
+  if (game.last === shown && currentRoute() === 'play' && game.screen === 'result') render();
+}
+
+// A public nickname is shown only with the server's approval; a refused one sends the player to choose another.
+async function ensureNameApproval(me) {
+  if (!kindsOf(me).includes('public') || !me.name || me.nameToken) return;
+  try { const r = await api.checkNickname(me.name); if (r.ok) { me.name = r.name; me.nameToken = r.token; me.nameRejected = null; } else me.nameRejected = r.suggestion; store.save(); } catch { /* next time */ }
+}
+
+// ---------- the two fixed buttons of the bottom bar ----------
+function settleRun() { // a game left half-way is finished quietly so it still counts; a replay is only watched, never saved
+  if (game.replaying) { game.replaying = false; clearInterval(game.timer); game.preview = null; return; }
+  if (game.run && !game.run.done && store.current()) { game.run.finish(); finish(); }
+  clearInterval(game.timer); game.preview = null;
+}
+function newGame() {
+  const me = store.current();
+  if (!me) return go('new');
+  if (me.gate !== 'ok') return go('pip');
+  settleRun();
+  freshWorld(); game.hint = { draw8: null, draw16: null }; game.run = null; game.last = null; game.versus = null; game.screen = 'opponent';
+  showIntro(() => go('play'));
+}
+function resetGame() { clearInterval(game.timer); freshWorld(); game.hint = { draw8: null, draw16: null }; game.preview = null; game.run = null; game.last = null; game.guess = null; game.versus = null; game.screen = 'opponent'; }
+function endGame() { settleRun(); game.screen = 'opponent'; game.versus = null; game.run = null; game.last = null; go('home'); }
+
+// ---------- routing ----------
+const OLD_ROUTES = { privacy: 'about', licence: 'about', roadmap: 'manual', handbook: 'manual' }; // addresses that used to exist, or open the little book at a page
+const BOOK_AT = { roadmap: 'road', handbook: 'guide-top' };
+const currentRoute = () => { const r = location.hash.slice(1); if (BOOK_AT[r]) bookPage = BOOK.findIndex((p) => p.id === BOOK_AT[r]); return r in pages ? r : OLD_ROUTES[r] || 'home'; };
+function go(route) { if (currentRoute() === route) render(); else location.hash = route; }
+function render() {
+  stopTimers();
+  hudActions = []; player = null;
+  unsay();
+  let route = currentRoute();
+  const me = store.current();
+  const needsPlayer = ['play', 'wallet', 'matters', 'players', 'pip', 'hero', 'you', 'human', 'pin'].includes(route);
+  if (needsPlayer && !me) route = 'home';
+  else if (me && me.gate === 'young' && !['home', 'new', 'pip', 'language', 'about'].includes(route)) route = 'pip';
+  else if (['play', 'wallet', 'matters', 'you'].includes(route) && me.gate === 'ok' && !me.humanCheck) route = 'human'; // the bot check, once per player
+  else if (['play', 'wallet', 'matters', 'you'].includes(route) && me.gate === 'ok' && !me.pin) route = 'pin'; // then their own PIN
+  else if ((route === 'play' || route === 'wallet') && !me.valueAsked) route = 'matters'; // the three registration screens come before the first game
+  else if (route === 'play' && !me.wallet && !me.walletSkipped) route = 'wallet';
+  else if (route === 'play' && (!me.team || !checkNickname(me.name || '').ok || me.nameRejected)) route = 'you'; // a team and a kind nickname before playing
+  // The result screen needs a world, and a finished world needs its result. Anything else starts a game afresh.
+  if (route === 'play' && game.screen === 'result' && (!game.run || (game.run.done && !game.last))) { clearInterval(game.timer); game.run = null; game.replaying = false; game.screen = 'opponent'; }
+  const page = pages[route](); // builds the page and, for game screens, sets this step's buttons
+  chrome(route);
+  view.replaceChildren(page);
+  view.className = 'view-' + route;
+}
+addEventListener('hashchange', () => {
+  // Leaving in the middle of a run: the game is settled quietly so it still counts. A replay is only dropped.
+  if (game.replaying) { game.replaying = false; clearInterval(game.timer); }
+  else if (game.run && !game.run.done && store.current()) { game.run.finish(); finish(); }
+  if (game.preview) { clearInterval(game.timer); game.preview = null; }
+  closeSettings(false);
+  render(); view.focus({ preventScroll: true }); scrollTo(0, 0); });
+// A click anywhere else closes the settings card.
+document.addEventListener('pointerdown', (e) => { if (settings && !settings.hidden && !settings.contains(e.target) && !e.target.closest('.gear')) closeSettings(false); });
+
+startPlatform();
+inbox.onChange(drawPipBot);
+onInstallChange(() => { paintSettings(); if (currentRoute() === 'home') render(); });
+// Opening order: the credits (first visit only), Pip in the spaceship, then (first visit only) the language choice, then the mantra, then the game.
+installTips();
+const shutMenu = () => { const nav = $('nav'), b = document.querySelector('.theme.menu'); if (nav.classList.contains('open')) { nav.classList.remove('open'); if (b) b.setAttribute('aria-expanded', 'false'); } };
+document.addEventListener('click', (e) => { if (!e.target.closest('#nav')) shutMenu(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') shutMenu(); });
+// The play button floats just above the bottom bar, whatever its height.
+new ResizeObserver(() => document.documentElement.style.setProperty('--hud-h', `${$('hud').offsetHeight}px`)).observe($('hud'));
+setLanguage(store.language() || (navigator.language || 'en').slice(0, 2));
+setTheme(store.theme() || (matchMedia('(prefers-color-scheme: dark)').matches ? 'night' : 'day'));
+sound.setVolume(store.musicVolume());
+startSoup();
+render();
+const opening = () => showShip(() => {
+  if (store.language()) return showSplash();
+  firstRun = true;
+  go('language');
+});
+if (store.creditsSeen()) opening(); else showCredits(opening);
+if (store.wantsSound()) {
+  const start = async () => { removeEventListener('pointerdown', start); removeEventListener('keydown', start); if (!sound.isOn() && await sound.turnOn()) chrome(currentRoute()); };
+  addEventListener('pointerdown', start); addEventListener('keydown', start);
+}

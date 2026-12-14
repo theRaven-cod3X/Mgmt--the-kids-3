@@ -1,0 +1,24 @@
+node_modules/
+.DS_Store
+data/
+.env
+.env.*
+*.db
+*.db-*
+*.sqlite
+*.pem
+*.key
+.secrets/
+.claude/settings.local.json
+# Firebase service-account keys and local Firebase state
+*service-account*.json
+*-firebase-adminsdk-*.json
+firebase/.firebaserc
+firebase/.firebase/
+firebase-debug.log
+# Tauri: build output, files the CLI generates, and Android signing secrets
+src-tauri/target/
+src-tauri/gen/
+*.jks
+*.keystore
+keystore.properties

@@ -1,0 +1,10 @@
+rules_version = '2';
+// Violent Night keeps Firestore behind its own server. The server signs in with a service account, which these rules
+// do not apply to. Every browser and app is refused, so nothing can ever be read or written straight from a device.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

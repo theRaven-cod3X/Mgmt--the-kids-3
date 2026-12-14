@@ -1,0 +1,17 @@
+# Starts game-deploy every 5 minutes, so a push to GitHub goes live by itself.
+#   Turn off:    systemctl disable --now game-deploy.timer     (then deploy by hand with: game-deploy)
+#   Turn on:     systemctl enable --now game-deploy.timer
+#   Next run:    systemctl list-timers game-deploy.timer
+[Unit]
+Description=Violent Night: look at GitHub for a new commit every 5 minutes
+
+[Timer]
+# First two minutes after the server starts, then 5 minutes after each run began.
+# (Switched on while the server is already up, the first run starts right away.)
+OnBootSec=2min
+OnUnitActiveSec=5min
+# Not on the exact second: a little spread is kinder to GitHub.
+RandomizedDelaySec=30s
+
+[Install]
+WantedBy=timers.target
