@@ -922,3 +922,44 @@ main#view { padding-bottom: 104px; }
 @media (max-width: 480px) { .theme.menu { width: 36px; height: 36px; } .user { gap: 3px; } }
 @media (max-width: 480px) { .lang-menu summary { box-sizing: border-box; height: 36px; line-height: 32px; } }
 .linklike { color: var(--sea); } .linklike.quiet { color: var(--soft); } /* always a readable colour, day and night */
+/* ---------- The corner: Beep's face (the player's menu) and the gear (the whole navigation) ---------- */
+.top { flex-wrap: nowrap; flex-direction: row; align-items: center; }
+.top .brand { flex: 1 1 auto; min-width: 0; }
+.user { flex: none; gap: 8px; margin-inline-start: auto; }
+.theme.gear, .theme.beep { width: 46px; height: 46px; display: inline-grid; place-items: center; }
+.theme.beep[aria-expanded="true"], .theme.gear[aria-expanded="true"] { background: var(--ink); color: var(--marble); }
+#nav, .usermenu { position: absolute; top: 100%; z-index: 7; margin: 0; display: flex; flex: none; flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 2px; overflow: visible;
+  background: var(--marble); box-shadow: 0 10px 18px rgba(15, 27, 61, 0.22); border-radius: 0 0 18px 18px;
+  opacity: 0; visibility: hidden; transform: translateY(-14px); transition: opacity .12s ease, transform .12s ease, visibility 0s linear .12s; }
+#nav.open, .usermenu.open { opacity: 1; visibility: visible; transform: none; transition: opacity .2s ease, transform .28s cubic-bezier(.2, .9, .3, 1); }
+#nav { left: 0; right: 0; padding: 8px clamp(20px, 5vw, 56px) 14px; order: 0; }
+#nav a, .usermenu a, .usermenu-out { min-height: 48px; display: flex; align-items: center; padding: 0 14px; border-radius: 12px; font: inherit; font-size: 18px; font-weight: 800; color: var(--ink); text-decoration: none; background: none; border: 0; cursor: pointer; text-align: start; }
+#nav a:first-child { margin-inline-start: 0; }
+#nav a:hover, .usermenu a:hover, .usermenu-out:hover { background: var(--sand); }
+.usermenu a[aria-current] { background: var(--ink); color: var(--marble); }
+.usermenu-out { color: var(--stop); }
+.nav-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; padding-top: 12px; border-top: 2px solid var(--line); }
+.nav-tools .lang-menu summary { max-width: none; }
+.nav-tools .lang-list { top: auto; bottom: calc(100% + 6px); }
+.usermenu { inset-inline-end: clamp(12px, 4vw, 48px); min-width: 220px; padding: 10px; border-radius: 0 0 18px 18px; }
+.usermenu-name { margin: 0; padding: 6px 14px 8px; display: flex; align-items: center; gap: 10px; font-weight: 800; color: var(--soft); }
+.usermenu-name .dot { width: 14px; height: 14px; border-radius: 50%; }
+.inbox-badge { position: static; margin-inline-start: 8px; min-width: 20px; width: auto; height: 20px; padding: 0 5px; font-size: 12px; line-height: 20px; }
+@media (min-width: 761px) { #nav { left: auto; inset-inline-end: clamp(12px, 4vw, 48px); min-width: 320px; padding: 10px; } }
+@media (prefers-reduced-motion: reduce) { #nav, #nav.open, .usermenu, .usermenu.open { transition: none; transform: none; } }
+/* ---------- The home scene: Pip lands in the flat and the family is whole ---------- */
+.home-scene { width: min(100%, 420px); height: auto; display: block; margin: 0 auto; border-radius: 18px; box-shadow: 0 8px 20px rgba(15, 27, 61, 0.18); }
+.hs-pip { transform: translate(223px, 124px); }
+.hs-heart { opacity: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .hs-pip { animation: hs-land 9s ease-in-out infinite; }
+  .hs-person { animation: hs-sway 9s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+  .hs-tail { animation: hs-wag .5s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 100% 100%; }
+  .hs-heart { opacity: 0; animation: hs-heart 9s ease-out infinite; animation-delay: calc(var(--i) * .35s); }
+}
+@keyframes hs-land { 0% { transform: translate(60px, -30px) rotate(-12deg); } 30% { transform: translate(150px, 60px) rotate(8deg); } 45%, 100% { transform: translate(223px, 124px) rotate(0); } 62% { transform: translate(223px, 119px); } 78% { transform: translate(223px, 124px); } }
+@keyframes hs-sway { 0%, 40%, 100% { rotate: 0deg; } 55%, 85% { rotate: 5deg; } }
+.hs-person + .hs-person { animation-direction: normal; }
+@keyframes hs-wag { from { rotate: -14deg; } to { rotate: 16deg; } }
+@keyframes hs-heart { 0%, 44% { opacity: 0; translate: 0 0; scale: .4; } 52% { opacity: 1; scale: 1; } 90% { opacity: 1; translate: 0 -70px; } 100% { opacity: 0; translate: 0 -84px; } }
+.hs-person ~ .hs-person { animation-name: hs-sway-back; } @keyframes hs-sway-back { 0%, 40%, 100% { rotate: 0deg; } 55%, 85% { rotate: -5deg; } }

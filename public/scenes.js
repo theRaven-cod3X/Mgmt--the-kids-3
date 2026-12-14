@@ -95,3 +95,25 @@ export function spaceship(label, pilot = true) {
 ${pilot ? `<clipPath id="ship-window"><circle cx="150" cy="80" r="25"/></clipPath><g clip-path="url(#ship-window)">${face(150, 86, 0.5)}</g><circle cx="150" cy="80" r="27" fill="none" stroke="#1E2A44" stroke-width="4"/>` : face(150, 82, 0.42)}
 </svg>`;
 }
+
+// The home scene, for a visitor who has not signed in yet: an evening flat with a window on a city of spires,
+// two people and their dog Bonnie. Pip floats down looking for love, gets a hug, and hearts rise: the family
+// is whole. Drawn like a child's picture. The motion is in styles.css (.home-scene) and stops in calm mode.
+export function homeScene(label) {
+  const person = (x, shirt, hair) => `<g class="hs-person" transform="translate(${x} 0)"><rect x="-13" y="118" width="26" height="40" rx="11" fill="${shirt}"/><circle cy="104" r="14" fill="#F6D7B8"/><path d="M-14 102a14 14 0 0 1 28 0c-6-7-22-7-28 0Z" fill="${hair}"/><circle cx="-5" cy="105" r="1.6" fill="#1E2A44"/><circle cx="5" cy="105" r="1.6" fill="#1E2A44"/><path d="M-5 110q5 4 10 0" fill="none" stroke="#1E2A44" stroke-width="1.6" stroke-linecap="round"/></g>`;
+  const heart = (x, i) => `<path class="hs-heart" style="--i:${i}" transform="translate(${x} 96)" d="M0 6C-9-2-4-9 0-4C4-9 9-2 0 6Z" fill="#E5566D"/>`;
+  return `<svg class="home-scene" viewBox="0 0 320 180" role="img" aria-label="${label}">
+    <rect width="320" height="180" rx="18" fill="#2A3566"/>
+    <rect x="24" y="22" width="96" height="70" rx="6" fill="#0F1B3D" stroke="#F4E7C5" stroke-width="4"/>
+    <circle cx="100" cy="40" r="8" fill="#F8E7A1"/>
+    <path d="M28 90V70l8-6v-12l3-8l3 8v12l8 6v-8l6-10l6 10v8l10-4v-16l3-9l3 9v16l12 6v-10l7-8l7 8v18Z" fill="#3D4A85"/>
+    <path d="M72 22v70M24 58h96" stroke="#F4E7C5" stroke-width="3"/>
+    <rect y="150" width="320" height="30" fill="#C98F5A"/>
+    <rect x="150" y="112" width="150" height="42" rx="14" fill="#E39B1C"/><rect x="140" y="124" width="22" height="32" rx="9" fill="#C9820F"/><rect x="288" y="124" width="22" height="32" rx="9" fill="#C9820F"/>
+    ${person(196, '#1F5FA8', '#5B3A1E')}${person(250, '#D64545', '#2B1B10')}
+    <g class="hs-dog"><ellipse cx="96" cy="146" rx="20" ry="11" fill="#F2F2F2"/><circle cx="116" cy="134" r="10" fill="#F2F2F2"/><path d="M110 126l-4-9l8 5ZM121 126l5-8l1 9Z" fill="#B9B9B9"/><circle cx="119" cy="133" r="1.5" fill="#1E2A44"/><circle cx="125" cy="137" r="2" fill="#1E2A44"/><path class="hs-tail" d="M77 142q-10-8-6-16" fill="none" stroke="#F2F2F2" stroke-width="5" stroke-linecap="round"/><path d="M84 154v6M92 156v5M102 156v5M110 154v6" stroke="#F2F2F2" stroke-width="4" stroke-linecap="round"/></g>
+    <g><rect x="52" y="156" width="34" height="12" rx="5" fill="#8DB9E6"/><text x="69" y="165" text-anchor="middle" font-size="7" font-weight="700" fill="#0F1B3D">Bonnie</text></g>
+    <g class="hs-pip"><path d="M-13 14V0a13 13 0 0 1 26 0v14l-6.5-5l-6.5 5l-6.5-5Z" fill="#fff"/><path d="M-6-11l-3-9M6-11l3-9" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle cx="-9.5" cy="-21" r="2.4" fill="#6FD49A"/><circle cx="9.5" cy="-21" r="2.4" fill="#6FD49A"/><circle cx="-4.5" cy="-1" r="2" fill="#1E2A44"/><circle cx="4.5" cy="-1" r="2" fill="#1E2A44"/><path d="M-4 5q4 3 8 0" fill="none" stroke="#1E2A44" stroke-width="1.6" stroke-linecap="round"/></g>
+    ${[170, 196, 223, 250, 276].map(heart).join('')}
+  </svg>`;
+}
