@@ -27,3 +27,15 @@ body.codes-body { height: auto; min-height: 100%; overflow: visible; }
 .codes-note { color: var(--go); font-weight: 800; min-height: 1.4em; }
 .codes-foot { display: flex; flex-direction: column; gap: 8px; font-size: 14px; }
 .codes-sign { font-family: 'Fredoka', ui-rounded, sans-serif; font-style: italic; font-size: 22px; }
+.codes-levels { margin: 4px 0 0; padding: 0; border: 0; display: grid; gap: 8px; }
+.codes-levels legend { font-weight: 800; margin-bottom: 6px; padding: 0; }
+.codes-level { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 14px; border: 2px solid var(--line); border-radius: 14px; background: var(--paper); cursor: pointer; font-weight: 800; }
+.codes-level:has(input:checked) { border: 3px solid var(--go); }
+.codes-level input { width: 20px; height: 20px; accent-color: var(--go); margin: 0; }
+.codes-level-name { flex: 1; }
+.codes-level-price { font-variant-numeric: tabular-nums; color: var(--soft); }
+.codes-signed-note { font-size: 14px; }
+.seal { font-weight: 800; padding: 10px 14px; border-radius: 12px; border: 2px solid; }
+.seal.ok { color: var(--go); border-color: var(--go); }
+.seal.bad { color: #fff; background: var(--wine, #7A1F3D); border-color: var(--wine-edge, #4A0E22); }
+.seal.wait { color: var(--busy); border-color: var(--busy-line); font-style: italic; }

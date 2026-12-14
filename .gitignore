@@ -24,3 +24,6 @@ src-tauri/gen/
 keystore.properties
 # Tags made by scripts/tags.mjs: labels for real things, not source
 tags/
+# Signed books made by scripts/sign-tags.mjs: they belong on the server, never in the repository
+signed/
+sign-key.pem

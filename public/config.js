@@ -29,6 +29,10 @@ export const MUSIC_TRACK_URL = null;
 // Nothing reads these yet. The game is still served from SITE_URL above, and nothing links to these addresses until
 // the owner says each one is his and live. To move the game: node scripts/site.mjs https://the.new.address
 export const SITES = { crossroads: 'https://malign.io', crypto: 'https://gameoflife.digital' };
+// The maker's public key, for checking the signed books (Ed25519, base64url). Only its private half can sign, and
+// that half lives on the server alone (SIGN_KEY_FILE in /etc/game/game.env). Empty until the owner makes the key on
+// the VPS with  node scripts/sign-tags.mjs --new-key /etc/game/sign-key.pem  and pastes the printed line here.
+export const SIGN_PUBLIC_KEY = null;
 // Where players under MIN_AGE are sent: the children's site. Not decided yet, so null: no link and no redirect until an address is given.
 export const CHILD_SITE_URL = null;
 export const CHILD_REDIRECT_SECONDS = 12;
