@@ -38,9 +38,11 @@ export const MUSIC_TRACK_URL = null;
 // may get a reward. Only shown to adults, and always with that said out loud.
 export const HOSTING_REFERRAL = 'https://www.hostinger.com?REFERRALCODE=DLHRUDOLF8WM';
 // The books that can be printed, and minted as NFTs. Nobody types a title: a printed copy names one of these.
+// Their home is on the adults' site: SITES.crypto + '/books.html#' + key. `read` is where the book can be read,
+// once there is one.
 // A tag carries the key; the title shown comes from here. The signature of a signed book covers the key, not
 // the title, so a title can be corrected without breaking any signature. Add a book by adding a line.
-/** @type {readonly { key: string, title: string }[]} */
+/** @type {readonly { key: string, title: string, read?: string }[]} */
 export const BOOKS = Object.freeze([
   Object.freeze({ key: 'gaia', title: 'Gaia’s book' }),
   Object.freeze({ key: 'tayo', title: 'Tayo’s book' }),

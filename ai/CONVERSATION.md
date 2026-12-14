@@ -420,6 +420,12 @@ He sent back Claude's two corrections (the SDK's group module is licensed, so th
 
 **Done:** Nobody types a title any more: a printed copy and its NFT name a book from the catalogue (*Gaia's book*, *Tayo's book*), on the codes page, in both scripts and in the signature. malign.shop is *Pip's shop*: kids bring an idea as a postcard and are never asked for money; grown-ups see the books and prices. The garden, the workshop and the shop share one small map of Pip's places, and Mars links to the shop.
 
+## 69. 14 Dec, late evening
+
+> The gaias and mayo books atmre accessible through digital domain..
+
+**Done:** Read as "Gaia's and Tayo's books are reached on gameoflife.digital". They now have their home there: `books.html`, one card and address per book, with the print qualities. The codes page, each NFT and the grown-ups' shelf of Pip's shop link to it; the kids' shelf does not. The books' own text is not in the repository yet, so their cards say it comes soon.
+
 ## How Claude answered, in short
 
 - Built what was clear at once; asked only where a wrong guess was costly or touched the rules (the four account questions).

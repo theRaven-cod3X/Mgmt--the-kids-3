@@ -51,7 +51,7 @@ test('an empty board is empty, one seed dies, and a board at the cap is still al
 });
 
 const files = (dir) => readdirSync(path.join(ROOT, dir)).map((f) => [`${dir}/${f}`, readFileSync(path.join(ROOT, dir, f), 'utf8')]);
-const ALLOWED = ['https://malign.io', 'https://malign.me', 'https://malign.tech', 'https://malign.shop', 'https://gameoflife.digital', 'https://github.com/theRaven-cod3X/mgmt--the-kids-3/discussions/categories/ideas', 'https://github.com/theRaven-cod3X/mgmt--the-kids-3'];
+const ALLOWED = ['https://malign.io', 'https://malign.me', 'https://malign.tech', 'https://malign.shop', 'https://gameoflife.digital', 'https://github.com/theRaven-cod3X/mgmt--the-kids-3/discussions/categories/ideas', 'https://gameoflife.digital/books.html', 'https://github.com/theRaven-cod3X/mgmt--the-kids-3'];
 
 test('these pages keep nothing and send nothing', () => {
   for (const [name, text] of [...files('playground'), ...files('crossroads')]) {
@@ -111,4 +111,20 @@ test('Pip’s shop: kids are never asked for money, and its catalogue is the gam
   assert.match(kidsShelf, /don't write your name/);
   // the postcard is made and saved on the device only
   assert.match(source, /toBlob/);
+});
+
+test('the books live on gameoflife.digital: one page each, and the shop’s grown-up shelf points there', async () => {
+  const { BOOKS } = await import('../public/config.js');
+  const page = readFileSync(path.join(ROOT, 'public', 'books.html'), 'utf8'), script = readFileSync(path.join(ROOT, 'public', 'books.js'), 'utf8');
+  assert.match(script, /id: b\.key/, 'each book has its own address, books.html#key');
+  assert.match(page, /<script type="module" src="books\.js">/);
+  const shop = readFileSync(path.join(ROOT, 'playground', 'shop.js'), 'utf8');
+  assert.match(shop, /https:\/\/gameoflife\.digital\/books\.html#\$\{b\.key\}/);
+  // the kids' shelf does not link to the books: they live on the adults' site
+  const html = readFileSync(path.join(ROOT, 'playground', 'shop.html'), 'utf8');
+  const kidsShelf = html.slice(html.indexOf('<section id="kids-shelf"'), html.indexOf('</section>', html.indexOf('<section id="kids-shelf"')));
+  assert.equal(kidsShelf.includes('gameoflife.digital'), false);
+  assert.ok(BOOKS.length >= 2);
+  const sw = readFileSync(path.join(ROOT, 'public', 'sw.js'), 'utf8');
+  assert.match(sw, /'books\.html', 'books\.js'/, 'the books page works offline too');
 });

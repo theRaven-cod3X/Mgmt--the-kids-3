@@ -153,6 +153,7 @@ export function nftMetadata(tag, { site = '' } = {}) {
     attributes: [
       { trait_type: 'Book', value: titleOf(t) },
       { trait_type: 'Book key', value: t.book },
+      ...(site ? [{ trait_type: 'Book page', value: `${String(site).replace(/\/+$/, '')}/books.html#${t.book}` }] : []),
       { trait_type: 'Identifier', value: t.id },
       { trait_type: 'Print quality', value: l.name },
       ...(t.number ? [{ trait_type: 'Signed copy', value: t.number, max_value: SIGNED_EDITION.size, display_type: 'number' }] : []),
