@@ -1176,3 +1176,11 @@ main#view { padding-bottom: 104px; }
 .pick-art.emoji { color: #1E2A44; } /* a picture that falls back to a plain glyph stays dark on its pale tile, by night too */
 /* The four squares are one field: when it has the keyboard, the whole row says so, also when every square is full. */
 .digits:focus-within .digit-row { outline: 3px solid var(--gold); outline-offset: 6px; border-radius: 20px; }
+/* ---------- The outro: the family of the first screen, now with the dedication. Everyone already has a heart;
+   only the hearts beat and the tail wags, so the picture can be read in the few seconds it stays. ---------- */
+.credit-block.family { align-items: center; text-align: center; gap: 8px; padding: 10px 12px; }
+.credit-family { width: min(300px, 86%); }
+.credit-family .home-scene { width: 100%; margin: 0; border-color: #F4F1E6; box-shadow: none; }
+.credit-family .hs-pip, .credit-family .hs-h1, .credit-family .hs-h2, .credit-family .hs-h3, .credit-family .hs-dad, .credit-family .hs-mom, .credit-family .hs-dog, .credit-family .hs-arm, .credit-family .hs-doghead { animation: none !important; }
+.credit-block.family .name { font-size: clamp(19px, 3.4vw, 28px); line-height: 1.2; }
+.credit-block .after { font-size: 15px; color: #AEB8D6; max-width: 24em; margin-top: 4px; }
