@@ -14,13 +14,46 @@ import { createChainClient, createSigner } from './cosmos/client.js';
 import { msgExecuteContract, msgSend } from './cosmos/tx.js';
 import { privateKeyFromSecret } from './cosmos/keys.js';
 
+/** @typedef {import('./types.js').Store} Store */
+/** @typedef {import('./types.js').Anchor} Anchor */
+/**
+ * @typedef {object} ChainConfig
+ * @property {string} chainId
+ * @property {string} [prefix]
+ * @property {string} denom
+ * @property {string | null} [contract] the cw4-group contract that keeps DAO members, if any
+ * @property {string} [network]
+ * @property {string | null} [explorerTx] a block explorer link with {hash} in it
+ * @property {number} [anchorDays]
+ * @property {number} [syncSeconds]
+ * @property {boolean} [anchor]
+ */
+/**
+ * @typedef {object} ChainWorkerOptions
+ * @property {Store} store
+ * @property {Pick<import('./cosmos/client.js').ChainClient, 'smart'>} client
+ * @property {Pick<import('./cosmos/client.js').Signer, 'address' | 'send'>} signer
+ * @property {ChainConfig} config
+ * @property {() => Date} [now]
+ * @property {(message: string) => void} [log]
+ */
+// A page of a cw4-group contract's member list, and its admin.
+/** @typedef {{ members: { addr: string, weight: number }[] }} MemberPage */
+/** @typedef {{ admin: string | null }} AdminAnswer */
+
 const DAY_MS = 86_400_000;
 const BATCH = 50; // member changes per transaction
 
+/** @param {ChainWorkerOptions} options */
 export function createChainWorker({ store, client, signer, config, now = () => new Date(), log = () => {} }) {
   const { chainId, prefix = 'cosmos', denom, contract = null, network = 'testnet', explorerTx = null, anchorDays = 7, syncSeconds = 300, anchor = true } = config;
+  /**
+   * @type {{ lastAnchor: Anchor | null, lastSync: string | null, members: number | null, admin: string | null, error: string | null, busy: boolean }}
+   */
   const state = { lastAnchor: null, lastSync: null, members: null, admin: null, error: null, busy: false };
-  let timer = null, soon = null;
+  /** @type {NodeJS.Timeout | null} */
+  let timer = null, soon = /** @type {NodeJS.Timeout | null} */ (null);
+  /** @type {(hash: string | null | undefined) => string | null} */
   const explorer = (hash) => (explorerTx && hash ? explorerTx.replace('{hash}', hash) : null);
 
   async function anchorClosedDays() {
@@ -31,32 +64,35 @@ export function createChainWorker({ store, client, signer, config, now = () => n
       const { entries, root } = dayLedger(await store.ledgerDay(day));
       if (!entries.length) continue;
       const sent = await signer.send([msgSend({ from: signer.address, to: signer.address, amount: [{ denom, amount: '1' }] })], anchorMemo(day, root, entries.length));
-      const record = { day, root, games: entries.length, chainId, txHash: sent.txHash, height: sent.height, at: now().toISOString() };
+      /** @type {Anchor} */
+      const record = { day, root: /** @type {string} */ (root), games: entries.length, chainId, txHash: sent.txHash, height: sent.height, at: now().toISOString() };
       await store.saveAnchor(record);
       state.lastAnchor = record;
       log(`anchored ${day} in ${sent.txHash}`);
     }
   }
 
+  // Called only once syncMembers has found a contract.
   async function membersOnChain() {
+    /** @type {Map<string, number>} */
     const members = new Map();
-    for (let after; ;) {
-      const page = await client.smart(contract, { list_members: { start_after: after ?? null, limit: 30 } });
+    for (let /** @type {string | undefined} */ after; ;) {
+      const page = /** @type {MemberPage} */ (await client.smart(/** @type {string} */ (contract), { list_members: { start_after: after ?? null, limit: 30 } }));
       for (const m of page.members) members.set(m.addr, m.weight);
       if (page.members.length < 30) return members;
-      after = page.members.at(-1).addr;
+      after = /** @type {{ addr: string }} */ (page.members.at(-1)).addr;
     }
   }
 
   async function syncMembers() {
     if (!contract) return;
-    const { admin } = await client.smart(contract, { admin: {} });
+    const { admin } = /** @type {AdminAnswer} */ (await client.smart(contract, { admin: {} }));
     state.admin = admin;
     if (admin !== signer.address) { state.error = `The operator is not the admin of ${contract}, so members are not written.`; return; }
     const onChain = await membersOnChain();
     const wanted = new Set((await store.listProfiles()).map((p) => withPrefix(p.address, prefix)).filter(Boolean));
     const leavers = await store.listLeavers();
-    const add = [...wanted].filter((a) => !onChain.has(a));
+    const add = [...wanted].filter((a) => !onChain.has(/** @type {string} */ (a))); // filter(Boolean) above left no null
     const remove = leavers.map((l) => withPrefix(l.address, prefix)).filter((a) => a && onChain.has(a) && !wanted.has(a));
     for (let i = 0; i < Math.max(add.length, remove.length); i += BATCH) {
       const msg = { update_members: { remove: remove.slice(i, i + BATCH), add: add.slice(i, i + BATCH).map((addr) => ({ addr, weight: 1 })) } };
@@ -75,7 +111,7 @@ export function createChainWorker({ store, client, signer, config, now = () => n
       state.error = null;
       if (anchor) await anchorClosedDays();
       await syncMembers();
-    } catch (error) { state.error = error.message; log(`chain: ${error.message}`); }
+    } catch (error) { state.error = /** @type {Error} */ (error).message; log(`chain: ${/** @type {Error} */ (error).message}`); }
     finally { state.busy = false; }
   }
 
@@ -83,9 +119,9 @@ export function createChainWorker({ store, client, signer, config, now = () => n
     syncsMembers: !!contract,
     tick,
     start() { timer = setInterval(tick, syncSeconds * 1000); timer.unref(); soon = setTimeout(tick, 5000); soon.unref(); },
-    stop() { clearInterval(timer); clearTimeout(soon); },
+    stop() { clearInterval(/** @type {NodeJS.Timeout | undefined} */ (timer)); clearTimeout(/** @type {NodeJS.Timeout | undefined} */ (soon)); },
     // After a join or leave: write the change soon, not at the next round.
-    nudge() { clearTimeout(soon); soon = setTimeout(tick, 10_000); soon.unref(); },
+    nudge() { clearTimeout(/** @type {NodeJS.Timeout | undefined} */ (soon)); soon = setTimeout(tick, 10_000); soon.unref(); },
     explorer,
     status() {
       return { enabled: true, network, chainId, prefix, operator: signer.address, contract, admin: state.admin, members: state.members,
@@ -94,18 +130,26 @@ export function createChainWorker({ store, client, signer, config, now = () => n
   };
 }
 
+/** @typedef {ReturnType<typeof createChainWorker>} ChainWorker */
+
 // Builds the worker from the environment (see deploy/game.env.example), or returns null when the chain is off.
+/**
+ * @param {Record<string, string | undefined>} env
+ * @param {{ store: Store, fetch?: typeof globalThis.fetch, log?: (message: string) => void }} options
+ * @returns {ChainWorker | null}
+ */
 export function createChainFromEnv(env, { store, fetch = globalThis.fetch, log = (m) => console.log(m) }) {
   if (env.CHAIN_ENABLED !== '1') return null;
   for (const name of ['CHAIN_ID', 'CHAIN_REST_URL', 'CHAIN_DENOM', 'CHAIN_OPERATOR_KEY_FILE']) if (!env[name]) throw new Error(`CHAIN_ENABLED=1 needs ${name}.`);
   const prefix = env.CHAIN_PREFIX || 'cosmos';
-  const client = createChainClient({ restUrl: env.CHAIN_REST_URL, chainId: env.CHAIN_ID, fetch });
-  const signer = createSigner({ client, privateKey: privateKeyFromSecret(readFileSync(env.CHAIN_OPERATOR_KEY_FILE, 'utf8')), prefix, denom: env.CHAIN_DENOM, gasPrice: Number(env.CHAIN_GAS_PRICE || '0.005') });
+  // The four settings were checked just above, so they are strings here.
+  const client = createChainClient({ restUrl: /** @type {string} */ (env.CHAIN_REST_URL), chainId: /** @type {string} */ (env.CHAIN_ID), fetch });
+  const signer = createSigner({ client, privateKey: privateKeyFromSecret(readFileSync(/** @type {string} */ (env.CHAIN_OPERATOR_KEY_FILE), 'utf8')), prefix, denom: /** @type {string} */ (env.CHAIN_DENOM), gasPrice: Number(env.CHAIN_GAS_PRICE || '0.005') });
   if (env.CHAIN_OPERATOR_ADDRESS && env.CHAIN_OPERATOR_ADDRESS !== signer.address) {
     throw new Error(`The operator key gives ${signer.address}, not CHAIN_OPERATOR_ADDRESS ${env.CHAIN_OPERATOR_ADDRESS}. Check the key file.`);
   }
   return createChainWorker({ store, client, signer, log, config: {
-    chainId: env.CHAIN_ID, prefix, denom: env.CHAIN_DENOM, contract: env.DAO_CW4_CONTRACT || null, network: env.CHAIN_NETWORK || 'testnet',
+    chainId: /** @type {string} */ (env.CHAIN_ID), prefix, denom: /** @type {string} */ (env.CHAIN_DENOM), contract: env.DAO_CW4_CONTRACT || null, network: env.CHAIN_NETWORK || 'testnet',
     explorerTx: env.CHAIN_EXPLORER_TX || null, anchor: env.CHAIN_ANCHOR !== '0', syncSeconds: Number(env.CHAIN_SYNC_SECONDS || 300),
   } });
 }

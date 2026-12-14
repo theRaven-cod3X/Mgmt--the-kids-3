@@ -3,8 +3,18 @@
 // The handbook's pages (every button, explained) come from handbook.js, right after 'How to play'.
 import { HANDBOOK } from './handbook.js';
 
+/** @typedef {{ key: string, mark: string, name: string, when: string, text: string }} RoadStep */
+/**
+ * One page of the little book: a few lines, a list, a handbook chapter (intro and guide) or the road ahead.
+ * @typedef {{ id: string, art: string, title: string } & (
+ *   { lines: string[], list?: undefined, intro?: undefined, guide?: undefined, road?: undefined }
+ *   | { list: string[], lines?: undefined, intro?: undefined, guide?: undefined, road?: undefined }
+ *   | { intro: string, guide: import('./handbook.js').HandbookItem[], lines?: undefined, list?: undefined, road?: undefined }
+ *   | { road: RoadStep[], lines?: undefined, list?: undefined, intro?: undefined, guide?: undefined })} BookPage
+ */
 const GUIDE = HANDBOOK.map((c) => ({ id: 'guide-' + c.id, art: c.art, title: c.title, intro: c.intro, guide: c.items }));
 
+/** @type {BookPage[]} */
 export const BOOK = [
   { id: 'cover', art: '🐍', title: 'Violent Night', lines: [
     'A little book about a game where the world decides.',

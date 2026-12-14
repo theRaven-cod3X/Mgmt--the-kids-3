@@ -1,11 +1,11 @@
-import { N, step, place, population, createRun, createWorld, createPreview, mosaic, newGameId, placeContinued, sizes, MAX_LEVEL, colorOf, fromDigits, endState, shrinkLevels } from './life.js';
+import { N, step, place, population, createWorld, createPreview, mosaic, newGameId, placeContinued, sizes, MAX_LEVEL, colorOf, fromDigits, endState, shrinkLevels } from './life.js';
 import { zoomBoard } from './zoomboard.js';
-import { MOODS, MIDDLE, moodOf, faceEl } from './faces.js';
+import { MOODS, moodOf, faceEl } from './faces.js';
 import { startTour, installTips, say, unsay, setAside, touring } from './popups.js';
 import { handbookText } from './handbook.js';
 import { BOOK } from './book.js';
 import { startPlatform, installKind, install, onInstallChange } from './platform.js';
-import { checkNickname, cleanNickname, suggestNickname, rudeText, needsCare } from './nickname.js';
+import { checkNickname, suggestNickname, rudeText, needsCare } from './nickname.js';
 import { snakeRing } from './snakes.js';
 import { checkYear, ageGroupFor } from './gate.js';
 import { store } from './store.js';
@@ -18,10 +18,54 @@ import { pipLine } from './pip-lines.js';
 import { christmasScene, pipFace, planetScene, spaceship, homeScene, sketch, paintBlob } from './scenes.js';
 import { qrSvg } from './qr.js';
 import { inbox, pipName } from './inbox.js';
-import { makePin, checkPin, isPin, turnstile, googleButton } from './security.js';
+import { makePin, checkPin, turnstile, googleButton } from './security.js';
 import { pipAnswer, PIP_UNKIND, PIP_CARE } from './pip-chat.js';
 import { t, plain, setLanguage, language, baseLanguage, isAnimal, inEveryLanguage } from './i18n.js';
 import { SITE_URL, REPO_URL, STORE_URL, FUNDING, GAME_STARS, CREDITS, CHILD_SITE_URL, CHILD_REDIRECT_SECONDS, LANGUAGES, LANGUAGE_GROUPS, LANGUAGES_WANTED, RTL_LANGUAGES, PLAYER_KINDS, VALUES, PRESET_WORLD, AI_NAME, AI_BOARDS, TEAM_COLORS, MILESTONE, PIP_FRIENDS } from './config.js';
+
+// The shapes this file works with. A player and the games they played are kept by store.js on this device; a game
+// from the server's gallery comes as api.js describes it. Every field below is one the code here already relies on.
+/**
+ * @typedef {import('./store.js').Player} Player
+ * @typedef {import('./store.js').GameRecord} GameRecord a finished game as a player keeps it on this device
+ * @typedef {'lives' | 'dies'} Guess
+ * @typedef {ReturnType<typeof createWorld>} World a world that runs one generation at a time (life.js)
+ * @typedef {ReturnType<typeof createPreview>} Preview a drawing running on its own (life.js)
+ * @typedef {ReturnType<typeof setTimeout>} Timer
+ */
+/**
+ * The game just finished, as the result screen shows it: the record, plus what is only shown and never stored.
+ * @typedef {GameRecord & { pip: string | null, waiting: boolean, fullLevels: string }} LastGame
+ */
+/**
+ * Any game a picture can be made of: one from this device or one from the gallery. Only `id` is always there.
+ * @typedef {object} Mosaic
+ * @property {string} id
+ * @property {string} [levels]
+ * @property {boolean} right
+ * @property {Guess | null} [guess]
+ * @property {number} [generations]
+ * @property {string | null} [name]
+ * @property {string} [at] games kept on this device carry 'at'
+ * @property {string} [createdAt] the gallery's carry 'createdAt'
+ * @property {string} [small]
+ * @property {string} [big]
+ * @property {number} [level]
+ * @property {number} [size]
+ * @property {string | null} [team]
+ * @property {string | null} [parent]
+ * @property {string | null} [end]
+ * @property {string} [proof]
+ * @property {boolean} [alive]
+ * @property {boolean} [crypto]
+ * @property {boolean} [versus]
+ */
+/**
+ * What el() takes. Attributes: `text` and `html` fill the element, `on…` are listeners, false and null are left out.
+ * @typedef {Node | string | null | undefined | false} Child
+ * @typedef {(event: Event) => unknown} Listener
+ * @typedef {string | number | boolean | null | undefined | Listener} AttrValue
+ */
 
 const WIN = ['#EFE6D2', '#BFD6EE', '#7FAEDD', '#1F5FA8', '#12305C'];
 const LOSE = ['#EFE6D2', '#F1C9B8', '#E08E6F', '#C8553D', '#6E2415'];
@@ -29,20 +73,31 @@ const SPEED = 20; // generations per second while the result plays out
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const invite = new URLSearchParams(location.search).get('invite');
 
-const $ = (id) => document.getElementById(id);
+// The page's own elements (index.html) are always there. The few made later (Pip, the play button, the player's menu)
+// are checked where they are looked up.
+/** @param {string} id @returns {HTMLElement} */
+const $ = (id) => /** @type {HTMLElement} */ (document.getElementById(id));
 const view = $('view');
+/**
+ * @param {string} tag
+ * @param {Record<string, AttrValue>} [attrs]
+ * @param {Child | Child[]} [children]
+ * @returns {HTMLElement}
+ */
 const el = (tag, attrs = {}, children = []) => {
   const node = document.createElement(tag);
   for (const [k, v] of Object.entries(attrs)) {
-    if (k === 'text') node.textContent = v;
-    else if (k === 'html') node.innerHTML = v;
-    else if (k.startsWith('on')) node.addEventListener(k.slice(2), v);
-    else if (v !== false && v != null) node.setAttribute(k, v === true ? '' : v);
+    if (k === 'text') node.textContent = /** @type {string} */ (v);
+    else if (k === 'html') node.innerHTML = /** @type {string} */ (v);
+    else if (k.startsWith('on')) node.addEventListener(k.slice(2), /** @type {Listener} */ (v));
+    else if (v !== false && v != null) node.setAttribute(k, v === true ? '' : /** @type {string} */ (v)); // numbers are written as text
   }
-  node.append(...[].concat(children).filter(Boolean));
+  node.append(.../** @type {(Node | string)[]} */ (/** @type {Child[]} */ ([]).concat(children).filter(Boolean)));
   return node;
 };
+/** @param {string} label @param {Listener} onclick @param {string} [kind] */
 const button = (label, onclick, kind = '') => el('button', { class: `btn ${kind}`, type: 'button', text: label, onclick });
+/** @param {string} label @param {string} href @param {string} [kind] */
 const link = (label, href, kind = '') => el('a', { class: `btn ${kind}`, href, text: label });
 // The bottom bar of a game works like a music player, the same in every round: back on the left (orange), play or
 // stop in the middle (the round button), forward on the right (green). `where` names the step an arrow leads to; it is
@@ -59,7 +114,14 @@ const ARROW_ICON = {
 };
 // A word of ten letters or more gets slightly smaller letters, so it stays in one piece on a narrow button.
 // (Scripts written without spaces break between any two letters anyway.)
+/** @param {string} label */
 const hasLongWord = (label) => !/[\u0E00-\u0E7F\u3040-\u30FF\u4E00-\u9FFF]/.test(label) && label.split(/\s+/).some((w) => w.length >= 10);
+/**
+ * @param {'prev' | 'next'} dir
+ * @param {string} label
+ * @param {() => unknown} onclick
+ * @param {{ where?: string, disabled?: boolean | null, icon?: keyof typeof ARROW_ICON, locked?: string, ready?: boolean }} [options]
+ */
 const arrow = (dir, label, onclick, { where = '', disabled = false, icon = dir, locked = '', ready = false } = {}) => el('button', {
   class: `btn arrow ${dir}` + (locked ? ' locked' : '') + (ready ? ' ready' : '') + (hasLongWord(label) ? ' long' : ''), type: 'button', disabled, 'aria-disabled': locked ? 'true' : null,
   'aria-label': locked ? `${label}: ${locked}` : where ? `${label}: ${where}` : label, 'data-tip': locked || where || label,
@@ -72,8 +134,14 @@ const PAD_ICON = {
   pause: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4.2" height="14" rx="1.6" fill="currentColor"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.6" fill="currentColor"/></svg>',
   stop: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2.4" fill="currentColor"/></svg>',
 };
+/**
+ * What the round button shows: its icon, its name and its colour.
+ * @typedef {{ icon: keyof typeof PAD_ICON, label: string, kind?: 'go' | 'busy' | 'quiet' }} PadFace
+ * @typedef {HTMLElement & { set: (now: PadFace) => void }} PlayPad
+ */
+/** @param {PadFace & { onclick: (pad: PlayPad) => unknown }} face @returns {PlayPad} */
 function playPad({ icon, label, kind = 'go', onclick }) {
-  const pad = el('button', { class: 'btn main playpad', type: 'button', onclick: () => { buzz(10); onclick(pad); } });
+  const pad = /** @type {PlayPad} */ (el('button', { class: 'btn main playpad', type: 'button', onclick: () => { buzz(10); onclick(pad); } }));
   pad.set = (now) => {
     pad.className = `btn main playpad ${now.kind || 'go'}`;
     pad.replaceChildren(el('span', { class: 'pad-icon', html: PAD_ICON[now.icon] }), el('span', { class: 'pad-label', text: now.label }));
@@ -83,25 +151,45 @@ function playPad({ icon, label, kind = 'go', onclick }) {
   pad.set({ icon, label, kind });
   return pad;
 }
-const nudgePad = () => { const pad = document.querySelector('.playpad'); if (!pad) return; pad.classList.remove('nudge'); void pad.offsetWidth; pad.classList.add('nudge'); };
+const nudgePad = () => { const pad = /** @type {HTMLElement | null} */ (document.querySelector('.playpad')); if (!pad) return; pad.classList.remove('nudge'); void pad.offsetWidth; pad.classList.add('nudge'); };
 // Leaving a game is one small red button at the top of every round, away from the thumbs.
 const quitButton = () => el('button', { class: 'quit', type: 'button', 'data-tip': HUD_TIPS()[t('End game')], onclick: endGame }, [el('span', { 'aria-hidden': 'true', text: '✕' }), el('span', { text: t('End game') })]);
+/** @param {Node} first */
 const roundHead = (first) => el('div', { class: 'round-head' }, [first, quitButton()]);
 // The drawing tools sit right under the board they change.
+/** @param {string} icon @param {string} label @param {Listener} onclick */
 const toolButton = (icon, label, onclick) => el('button', { class: 'btn tool', type: 'button', 'data-tip': HUD_TIPS()[label] || label, onclick }, [el('span', { 'aria-hidden': 'true', text: icon }), el('span', { text: label })]);
+/** @param {string} text */
 const kicker = (text) => el('p', { class: 'kicker', text });
 // Where the player is in a game: three rounds, the current one highlighted.
+/** @param {number} n @param {string} label */
 const stepper = (n, label) => el('p', { class: 'kicker stepper' }, [
   el('span', { class: 'dots', 'aria-hidden': 'true' }, [1, 2, 3].map((i) => el('span', { class: i < n ? 'done' : i === n ? 'now' : '' }))), el('span', { text: label })]);
 // A short buzz on phones that can, for the feel of the board. Never in calm mode.
+/** @param {number | number[]} pattern */
 const buzz = (pattern) => { if (!calm && navigator.vibrate) try { navigator.vibrate(pattern); } catch {} };
+/** @type {HTMLElement[]} */
 let hudActions = []; // the game's own buttons for the current step; render() puts them in the bar at the bottom
-const setHud = (buttons) => { hudActions = [].concat(buttons).filter(Boolean); };
+/** @param {HTMLElement | null | (HTMLElement | null)[]} buttons */
+const setHud = (buttons) => { hudActions = /** @type {HTMLElement[]} */ (/** @type {(HTMLElement | null)[]} */ ([]).concat(buttons).filter(Boolean)); };
 
 // ---------- questions: the pieces every question on the way into a game is made of ----------
 // One question a screen, the same frame every time: where you are at the top, a drawing, the question, the answer,
 // and the game's own bar at the bottom: orange back on the left, green forward on the right.
 // A choice the player can see: a drawing, a name and, when it helps, one short line of words.
+/**
+ * @typedef {object} PickOption
+ * @property {string} value
+ * @property {string} [art] the name of a drawing in scenes.js
+ * @property {string} [picture] a drawing ready to show
+ * @property {string} [emoji]
+ * @property {string} title
+ * @property {string} [text]
+ * @property {string} [note]
+ * @property {string} [tag]
+ * @property {boolean} [disabled]
+ */
+/** @param {PickOption} option */
 function pickCard({ value, art, picture, emoji, title, text = '', note = '', tag = '', disabled = false }) {
   const drawing = picture || (art ? sketch(art) : '');
   return el('button', { class: 'pick', type: 'button', 'data-value': value, disabled }, [
@@ -113,24 +201,47 @@ function pickCard({ value, art, picture, emoji, title, text = '', note = '', tag
 // A set of such choices. One answer by default: it gets a tick. With `max` above one, up to that many, numbered in the
 // order they were picked, like every several-answer question in the game: the first green, the second orange, the
 // third red. `tiles` lays them out as a grid of pictures instead of a list.
+/**
+ * @typedef {{ label: string, options: PickOption[], tiles?: boolean }} PickSettings
+ * @typedef {HTMLElement & { pick: (v: string | null) => void }} PickGroup
+ */
+/**
+ * One answer: `onChange` gets the value picked.
+ * @template {string} V
+ * @overload
+ * @param {PickSettings & { value?: V | null, max?: 1, onChange?: (picked: V) => void }} settings
+ * @returns {PickGroup}
+ */
+/**
+ * Up to `max` answers: `onChange` gets them all, in the order they were picked.
+ * @overload
+ * @param {PickSettings & { values: string[], max: number, onChange?: (picked: string[]) => void }} settings
+ * @returns {PickGroup}
+ */
+/**
+ * @param {PickSettings & { value?: string | null, values?: string[], max?: number, onChange?: (picked: string | string[] | null) => void }} settings
+ * @returns {PickGroup}
+ */
 function pickGroup({ label, options, value = null, values = [], max = 1, tiles = false, onChange = () => {} }) {
   const many = max > 1;
+  // A list of values when several may be picked, otherwise one value (or null before the first pick).
+  /** @type {string | string[] | null} */
   let picked = many ? values.filter((v) => options.some((o) => o.value === v && !o.disabled)) : value;
-  const group = el('div', { class: 'picks' + (tiles ? ' tiles' : '') + (many ? ' many' : ''), role: 'group', 'aria-label': label });
-  const paint = () => group.querySelectorAll('.pick').forEach((b) => {
-    const at = many ? picked.indexOf(b.dataset.value) : picked === b.dataset.value ? 0 : -1;
+  const group = /** @type {PickGroup} */ (el('div', { class: 'picks' + (tiles ? ' tiles' : '') + (many ? ' many' : ''), role: 'group', 'aria-label': label }));
+  const paint = () => /** @type {NodeListOf<HTMLElement>} */ (group.querySelectorAll('.pick')).forEach((b) => {
+    const at = many ? /** @type {string[]} */ (picked).indexOf(/** @type {string} */ (b.dataset.value)) : picked === b.dataset.value ? 0 : -1;
     b.classList.remove('pick-1', 'pick-2', 'pick-3');
     b.classList.toggle('picked', at >= 0);
     if (many && at >= 0) b.classList.add(`pick-${at + 1}`);
     b.setAttribute('aria-pressed', String(at >= 0));
-    b.querySelector('.pick-mark').textContent = at < 0 ? '' : many ? String(at + 1) : '✓';
+    /** @type {HTMLElement} */ (b.querySelector('.pick-mark')).textContent = at < 0 ? '' : many ? String(at + 1) : '✓';
   });
   for (const o of options) {
     const card = pickCard(o);
     card.addEventListener('click', () => {
       if (!many) picked = o.value;
-      else if (picked.includes(o.value)) picked = picked.filter((v) => v !== o.value);
-      else if (picked.length < max) picked = [...picked, o.value];
+      else if (/** @type {string[]} */ (picked).includes(o.value)) picked = /** @type {string[]} */ (picked).filter((v) => v !== o.value);
+      else if (/** @type {string[]} */ (picked).length < max) picked = [.../** @type {string[]} */ (picked), o.value];
       else { buzz([30, 40, 30]); return; } // full: let one go first
       buzz(10); paint(); onChange(picked);
     });
@@ -142,9 +253,13 @@ function pickGroup({ label, options, value = null, values = [], max = 1, tiles =
 }
 // Four squares for four digits: a PIN or a year. One ordinary field lies over the squares, unseen, so the phone's
 // number keys, pasting and screen readers all work as they do anywhere; the eye sees one square for each digit.
+/**
+ * @param {{ id: string, label: string, masked?: boolean, fresh?: boolean, first?: boolean, value?: string,
+ *   onChange?: (digits: string) => void, onFull?: (digits: string) => unknown, onEnter?: (() => void) | null }} settings
+ */
 function digitBoxes({ id, label, masked = false, fresh = true, first = false, value = '', onChange = () => {}, onFull = () => {}, onEnter = null }) {
-  const input = el('input', { id, class: 'digits-input' + (masked ? ' pin-input' : ''), type: masked ? 'password' : 'text', inputmode: 'numeric', pattern: '[0-9]*', maxlength: 4,
-    autocomplete: masked && fresh ? 'new-password' : 'off', 'aria-label': label, value, 'data-first': first ? '' : null });
+  const input = /** @type {HTMLInputElement} */ (el('input', { id, class: 'digits-input' + (masked ? ' pin-input' : ''), type: masked ? 'password' : 'text', inputmode: 'numeric', pattern: '[0-9]*', maxlength: 4,
+    autocomplete: masked && fresh ? 'new-password' : 'off', 'aria-label': label, value, 'data-first': first ? '' : null }));
   const squares = [0, 1, 2, 3].map(() => el('span', { class: 'digit-box' }));
   const wrap = el('div', { class: 'digits' + (masked ? ' masked' : ''), dir: 'ltr' }, [el('div', { class: 'digit-row', 'aria-hidden': 'true' }, squares), input]);
   const paint = () => squares.forEach((b, i) => {
@@ -166,6 +281,7 @@ function digitBoxes({ id, label, masked = false, fresh = true, first = false, va
 // Every question a new player answers, in order. The numbers at the top of a question come from here.
 const SIGNUP = ['who', 'born', 'colour', 'remember', 'name', 'person', 'pin', 'matters', 'share', 'keep'];
 // The top of a question: "Step 3 of 10", a way out, and a row of segments: green behind you, orange where you are.
+/** @param {string} key @param {() => void} leave */
 function stepHead(key, leave) {
   const n = SIGNUP.indexOf(key) + 1;
   return el('div', { class: 'step-head' }, [
@@ -176,17 +292,22 @@ function stepHead(key, leave) {
 }
 // A whole question. `step` names it in SIGNUP while a player is being made; without it the page stands alone
 // (a player changing one answer later) and `kicker` says where it belongs.
+/** @param {{ step?: string | null, leave?: () => void, kicker?: string, art?: string, title: string | Node, help?: string, body?: Child | Child[] }} settings */
 function question({ step = null, leave = () => go('home'), kicker: over = '', art = '', title, help = '', body = [] }) {
   return column([
     step ? stepHead(step, leave) : over ? kicker(over) : null,
     art ? el('div', { class: 'step-art', html: sketch(art) }) : null,
     title instanceof Node ? title : el('h1', { text: title }),
     help ? el('p', { class: 'soft step-help', text: help }) : null,
-    ...[].concat(body),
+    .../** @type {Child[]} */ ([]).concat(body),
   ], 'narrow step');
 }
 // The bar under a question. The way forward stays locked, with a padlock that says why when it is tapped, until the
 // question is answered; then it turns green. `skip` adds a small way past a question that may be left unanswered.
+/**
+ * @param {{ back?: (() => unknown) | null, backWhere?: string, next?: (() => unknown) | null, nextLabel?: string, nextWhere?: string,
+ *   nextIcon?: keyof typeof ARROW_ICON, locked?: string, skip?: (() => unknown) | null }} settings
+ */
 function stepBar({ back = null, backWhere = '', next = null, nextLabel = t('Next'), nextWhere = '', nextIcon = 'next', locked = '', skip = null }) {
   const forward = next ? arrow('next', nextLabel, next, { locked, ready: !locked, icon: nextIcon, where: nextWhere }) : null;
   if (forward && !locked && !nextWhere && nextLabel === t('Next')) forward.setAttribute('data-tip', t(handbookText('step.next'))); // a tip, not read out with the name
@@ -196,14 +317,19 @@ function stepBar({ back = null, backWhere = '', next = null, nextLabel = t('Next
 }
 // The play button: one round button floating above the bottom bar whenever a board can play, to watch it come alive and pause it.
 // Not on the prophecy screen, where it would give the answer away.
+/** @typedef {{ playing: () => boolean, play: () => void, pause: () => void }} Playback */
+/** @type {Playback | null} */
 let player = null; // { playing(), play(), pause() }
-let galleryTimer = null; // a gallery game playing in its detail view
+/** @type {Timer | undefined} */
+let galleryTimer; // a gallery game playing in its detail view
+/** @param {Playback | null} p */
 const setPlayer = (p) => { player = p; drawFab(); };
 
 // ---------- Pip the Bot ----------
 // Pip floats on every page and opens the chat. Pip himself stays white; only the ring around him changes with the game:
 // a quiet silver ring while nobody plays (or when Beep keeps winning), a ring in the player's team colour most of the
 // time, and a turning rainbow ring when the player has just won or wins nearly always.
+/** @type {Record<string, string>} */
 const TEAM_TINTS = { red: '#F4C4C4', green: '#B4E2C6', blue: '#B5CFEE' };
 const owner = () => { const me = store.current(); return me ? me.id : 'device'; };
 function pipLook() {
@@ -221,19 +347,20 @@ function drawPipBot() {
   const me = store.current(), { look, why } = pipLook(), unread = inbox.unread(owner());
   bot.hidden = !!(me && me.gate === 'young') || location.hash === '#pip';
   bot.className = `pipbot pip-ring look-${look}`;
-  const team = look === 'colour' && me && TEAM_COLORS[me.team] ? me.team : null; // only this look wears the team's colours
+  const team = look === 'colour' && me && TEAM_COLORS[/** @type {string} */ (me.team)] ? me.team : null; // only this look wears the team's colours
   bot.style.setProperty('--ring-a', team ? TEAM_COLORS[team] : '');
   bot.style.setProperty('--ring-b', team ? TEAM_TINTS[team] : '');
   const label = `${t('Pip the Bot')} (${pipName()}). ${why}` + (unread ? ' ' + t('{n} new messages', { n: unread }) : '');
   bot.setAttribute('aria-label', label); bot.setAttribute('data-tip', why);
   bot.replaceChildren(el('span', { class: 'pipbot-face', html: pipFace(label, '#FFFFFF') }), unread ? el('span', { class: 'badge', 'aria-hidden': 'true', text: String(Math.min(unread, 9)) }) : '');
-  const badge = document.querySelector('#nav .inbox-badge');
+  const badge = /** @type {HTMLElement | null} */ (document.querySelector('#nav .inbox-badge'));
   if (badge) { badge.textContent = unread ? String(Math.min(unread, 99)) : ''; badge.hidden = !unread; }
 }
 
 // The conversation, as a chat window or as the inbox page. Messages live on this device (inbox.js).
 // A message goes through two checks before anything leaves the device: unkind words are answered by Pip right here,
 // and so is anything that sounds like someone needs help. The rest goes to ChatGPT through our server.
+/** @param {string} who @param {boolean} [page] */
 function chatBox(who, page = false) {
   inbox.once(who, 'welcome', t('Hi, I am {name}, your Pip the Bot on this device. Tap me any time to talk. Our messages stay on this device.', { name: pipName() }));
   let thinking = false;
@@ -247,7 +374,8 @@ function chatBox(who, page = false) {
   // Repaint on every change while the list is on screen; stop listening once it has been shown and then removed.
   let shown = false;
   const stop = inbox.onChange(() => { if (list.isConnected) { shown = true; paint(); } else if (shown) stop(); });
-  const input = el('input', { type: 'text', maxlength: 500, autocomplete: 'off', enterkeyhint: 'send', placeholder: t('Write to Pip…'), 'aria-label': t('Your message to Pip') });
+  const input = /** @type {HTMLInputElement} */ (el('input', { type: 'text', maxlength: 500, autocomplete: 'off', enterkeyhint: 'send', placeholder: t('Write to Pip…'), 'aria-label': t('Your message to Pip') }));
+  /** @param {string} raw */
   const talk = async (raw) => {
     const text = raw.replace(/\s+/g, ' ').trim().slice(0, 500);
     if (!text) return;
@@ -264,18 +392,19 @@ function chatBox(who, page = false) {
     inbox.add(who, 'pip', answer || t(pipAnswer(text)));
   };
   // While Pip is answering, Send waits; what you type stays in the box.
-  const sendButton = el('button', { class: 'btn primary', type: 'submit', text: t('Send') });
+  const sendButton = /** @type {HTMLButtonElement} */ (el('button', { class: 'btn primary', type: 'submit', text: t('Send') }));
   const form = el('form', { class: 'chat-form', onsubmit: (e) => { e.preventDefault(); if (thinking) return; const v = input.value; input.value = ''; talk(v); } }, [input, sendButton]);
   paint();
   return { el: [list, el('p', { class: 'chat-note', text: t('When ChatGPT answers for Pip, your message goes to OpenAI and the game keeps nothing. Never share personal details.') }), form], focus: () => input.focus() };
 }
+/** @type {HTMLElement | null} */
 let chat = null;
 function openChat() {
   closeChat();
   const { look } = pipLook(), me = store.current(), box = chatBox(owner());
-  const sheet = el('section', { class: 'card pipchat', role: 'dialog', 'aria-label': t('Chat with Pip the Bot'), onkeydown: (e) => { if (e.key === 'Escape') closeChat(); } }, [
+  const sheet = el('section', { class: 'card pipchat', role: 'dialog', 'aria-label': t('Chat with Pip the Bot'), onkeydown: (e) => { if (/** @type {KeyboardEvent} */ (e).key === 'Escape') closeChat(); } }, [
     el('header', { class: 'chat-head' }, [
-      el('span', { class: `chat-face pip-ring look-${look}`, style: look === 'colour' && me && TEAM_COLORS[me.team] ? `--ring-a:${TEAM_COLORS[me.team]};--ring-b:${TEAM_TINTS[me.team]}` : null }, el('span', { class: 'pipbot-face', html: pipFace(pipName(), '#FFFFFF') })),
+      el('span', { class: `chat-face pip-ring look-${look}`, style: look === 'colour' && me && TEAM_COLORS[/** @type {string} */ (me.team)] ? `--ring-a:${TEAM_COLORS[/** @type {string} */ (me.team)]};--ring-b:${TEAM_TINTS[/** @type {string} */ (me.team)]}` : null }, el('span', { class: 'pipbot-face', html: pipFace(pipName(), '#FFFFFF') })),
       el('div', { class: 'chat-title' }, [el('strong', { text: pipName() }), el('small', { text: t('Pip the Bot. ChatGPT answers and keeps the talk kind.') })]),
       el('button', { class: 'theme', type: 'button', 'aria-label': t('Close'), text: '×', onclick: () => closeChat(true) }),
     ]),
@@ -295,41 +424,53 @@ function closeChat(returnFocus = false) {
   if (returnFocus) bot?.focus();
 }
 // Pip leaves a note in the inbox at moments that matter: the first game, a change of face, the first world grown.
+/** @param {Player} me @param {{ wins: number, games: number }} before @param {GameRecord} record */
 function pipNotes(me, before, record) {
   const after = score(me), was = moodOf(before.wins, before.games), now = moodOf(after.wins, after.games);
-  if (after.games === 1) inbox.add(me.id, 'pip', record.right ? t('Your first game, and you beat Beep! Team {team} is proud.', { team: t(TEAM_LABEL[me.team] || 'Blue') }) : t('Your first game is done. Beep won this time, but every prophecy teaches something.'));
+  if (after.games === 1) inbox.add(me.id, 'pip', record.right ? t('Your first game, and you beat Beep! Team {team} is proud.', { team: t(TEAM_LABEL[/** @type {string} */ (me.team)] || 'Blue') }) : t('Your first game is done. Beep won this time, but every prophecy teaches something.'));
   else if (now !== was) inbox.add(me.id, 'pip', now > was ? t('Your face just got happier: {face}. Keep going!', { face: MOODS[now].face || '😇' }) : t('Your face got a little sadder: {face}. Want a tip? Ask me.', { face: MOODS[now].face || '😇' }));
   if (record.level === 1 && !me.games.slice(1).some((g) => g.level)) inbox.add(me.id, 'pip', t('You grew your first world. It is twice as big now. Try growing it once more.'));
 }
+/** @type {Record<string, string>} */
 const TEAM_LABEL = { red: 'Red', green: 'Green', blue: 'Blue' };
 
 // ---------- the player's PIN, the bot check and the account ----------
 // What the server offers (the bot check's and Google sign-in's public keys). Asked once per visit.
+/** @typedef {import('./api.js').ServerConfig} ServerConfig */
+/** @type {Promise<Partial<ServerConfig>> | null} */
 let serverConfig = null;
+/** @type {ServerConfig | null} */
 let serverFacts = null; // the answer itself, once it has come
+/** @returns {Promise<Partial<ServerConfig>>} */
 const remoteConfig = () => serverConfig || (serverConfig = api.config().then((c) => (serverFacts = c), () => { serverConfig = null; return {}; }));
 // A player is still being made until the four things asked after the nickname are done: the person-or-AI check,
 // the PIN, what matters most, and how the player is kept. `onward` is the first of them still to do.
+/** @param {Player | null} p */
 const signingUp = (p) => !!p && p.gate === 'ok' && !(p.humanCheck && p.pin && p.valueAsked && (p.wallet || p.walletSkipped));
+/** @param {Player} p */
 const onward = (p) => (!p.humanCheck ? 'human' : !p.pin ? 'pin' : !p.valueAsked ? 'matters' : !(p.wallet || p.walletSkipped) ? 'wallet' : 'play');
 // One main game, the Game of Life against Beep, is for every player and stays on the device. Playing online, against
 // boards from the whole world drawn by other people or by AI players, is for players who registered along the way
 // (signed in) and agreed to share their games. Boards drawn on this same device are not online: the family plays them.
+/** @param {Player | null} p */
 const playsOnline = (p) => !!p && !!p.session && !!p.share;
 // Pip's heart (the one from the first screen's picture) and the star of a hero who is remembered.
 const HERO_HEART = '<svg viewBox="-15 -15 30 24" aria-hidden="true"><path d="M0 7C-13-3-6-13 0-6C6-13 13-3 0 7Z" stroke-width="1.8" stroke-linejoin="round"/></svg>';
 const HERO_STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.6 2.8 6 6.5.8-4.8 4.5 1.3 6.5L12 17.2l-5.800 3.200 1.300-6.500L2.700 9.400l6.500-.8Z" stroke-width="1.6" stroke-linejoin="round"/></svg>';
 // The drawing that stands for a player: what they said they are, or a robot for a player who is an AI.
+/** @param {{ declaredAi?: boolean, kind: string }} p */
 const faceOf = (p) => (p.declaredAi ? 'ai' : PLAYER_KINDS.includes(p.kind) ? p.kind : 'human');
 // Before anyone plays as a player who has a PIN, the PIN is asked: four squares, checked at the fourth digit, the way
 // a phone's lock is. Wrong tries lock the player for a while.
 let shutPin = () => {}; // closes the PIN dialog that is open, if one is: a page that changes under it takes it away
+/** @param {Player} player @param {() => unknown} then */
 function unlock(player, then) {
   if (!player.pin) return then();
   shutPin();
   const note = el('p', { class: 'error', role: 'alert', hidden: true });
   let busy = false, release = () => {};
   const close = () => { veil.remove(); release(); shutPin = () => {}; };
+  /** @param {string} digits */
   const tryIt = async (digits) => {
     if (busy) return;
     busy = true;
@@ -340,7 +481,7 @@ function unlock(player, then) {
     note.hidden = false; boxes.wrong(); boxes.clear(); boxes.focus();
   };
   const boxes = digitBoxes({ id: 'unlock-pin', label: t('PIN'), masked: true, fresh: false, onChange: (v) => { if (v) note.hidden = true; }, onFull: tryIt });
-  const veil = el('div', { class: 'pin-veil', role: 'dialog', 'aria-modal': 'true', 'aria-label': t('Enter your PIN'), onkeydown: (e) => { if (e.key === 'Escape') close(); } },
+  const veil = el('div', { class: 'pin-veil', role: 'dialog', 'aria-modal': 'true', 'aria-label': t('Enter your PIN'), onkeydown: (e) => { if (/** @type {KeyboardEvent} */ (e).key === 'Escape') close(); } },
     el('form', { class: 'card pin-card', onsubmit: (e) => { e.preventDefault(); if (boxes.value().length === 4) tryIt(boxes.value()); } }, [
       el('span', { class: 'pin-face', style: `--team:${player.color}`, html: sketch(faceOf(player)) }),
       el('h2', { text: t('Hi {name}, enter your PIN', { name: player.name || t('Player') }) }),
@@ -355,19 +496,21 @@ function unlock(player, then) {
   boxes.focus();
 }
 // Playing as a player kept on this device: their PIN first, then the game (or Pip's page, for the youngest).
+/** @param {Player} p */
 const enterAs = (p) => unlock(p, () => {
-  if (store.current() && store.current().id !== p.id) { settleRun(); resetGame(); }
+  if (store.current() && /** @type {Player} */ (store.current()).id !== p.id) { settleRun(); resetGame(); }
   store.signIn(p.id);
   const enter = () => go(p.gate === 'ok' ? 'play' : 'pip');
   if (p.gate === 'ok' && game.played) showIntro(enter); else enter();
 });
 // Registering with Google: Google checks the password and its two-step verification; we keep a keyed hash of the
 // Google account number, the player's tag and number, and the bot-check verdict. Never the email, name or photo.
+/** @param {Player} me */
 function googleOption(me) {
   if (me.session) {
     return [el('p', { class: 'hint', text: t('Signed in with Google. Your shared games are kept as player {id}.', { id: me.userId || '…' }) }),
       el('p', { class: 'soft', text: t('Bot check: {v}.', { v: VERDICT_TEXT()[(me.humanCheck && me.humanCheck.verdict) || 'unchecked'] }) }),
-      el('div', { class: 'actions' }, button(t('Sign out of Google'), async () => { try { await api.signOut(me.session); } catch {} me.session = null; me.share = false; store.save(); render(); }, 'clay'))];
+      el('div', { class: 'actions' }, button(t('Sign out of Google'), async () => { try { await api.signOut(/** @type {string} */ (me.session)); } catch {} me.session = null; me.share = false; store.save(); render(); }, 'clay'))];
   }
   const box = el('div', { class: 'google-box' }), note = el('p', { class: 'soft', role: 'status' });
   remoteConfig().then((c) => {
@@ -383,6 +526,7 @@ function googleOption(me) {
   });
   return [el('p', { class: 'soft', text: t('Sign in with Google to keep your games in the gallery and on the leaderboard. Turn on two-step verification in your Google account: Google then asks for a second step every time.') }), box, note];
 }
+/** @returns {Record<string, string>} */
 const VERDICT_TEXT = () => ({ 'possibly-human': t('Possibly human'), unverified: t('Not verified'), ai: t('An AI, by its own word'), unchecked: t('Not checked') });
 function drawFab() {
   let fab = $('fab');
@@ -400,6 +544,7 @@ function drawFab() {
   fab.classList.toggle('playing', playing);
 }
 // What each button in the bottom bar does, shown when the pointer rests on it or it has the keyboard focus.
+/** @returns {Record<string, string>} */
 const HUD_TIPS = () => ({
   [t('New game')]: t('Start a new game from the beginning.'), [t('End game')]: t('Leave this game and go back home.'), [t('Log out')]: t('Leave this player, so someone else can play.'),
   [t('Wake it up')]: t('Run your drawing on its own, to see what it does.'), [t('Next square')]: t('Go on to the bigger square.'), [t('Done drawing')]: t('Put both drawings on the big board.'),
@@ -407,12 +552,16 @@ const HUD_TIPS = () => ({
   [t('Stop')]: t('Stop the run and go back to drawing.'), [t('Life continues')]: t('Your prophecy: life on the board goes on.'), [t('Life dies out')]: t('Your prophecy: every cell will be gone.'),
   [t('Skip to the end')]: t('Jump straight to how the world ends.'), [t('Watch it again')]: t('Play the whole game again from the start.'), [t('Gallery')]: t('See everyone’s mosaics.'),
 });
-const tipHud = () => { const tips = HUD_TIPS(); $('hud').querySelectorAll('.btn').forEach((b) => { const tip = tips[b.textContent]; if (tip) b.setAttribute('data-tip', tip); }); };
+const tipHud = () => { const tips = HUD_TIPS(); $('hud').querySelectorAll('.btn').forEach((b) => { const tip = tips[/** @type {string} */ (b.textContent)]; if (tip) b.setAttribute('data-tip', tip); }); };
 // The guided tour for the page in view: the top bar first, then what matters on the page, then Pip and the bottom
 // bar. `brief` is the short tour a first drawing gets by itself: the board, the round button, the green arrow and Pip.
 const beenToured = () => { try { return !!localStorage.getItem('gol.toured'); } catch { return true; } };
+/** @typedef {{ element: string, popover: { title: string, description: string, link?: { label: string, href: string } } }} TourStep */
+/** @param {string} route @param {{ brief?: boolean }} [options] */
 function runTour(route, { brief = false } = {}) {
+  /** @param {string} element @param {string} title @param {string} description @returns {TourStep} */
   const step = (element, title, description) => ({ element, popover: { title, description } });
+  /** @param {string} element @param {string} title @param {string} key */
   const guide = (element, title, key) => step(element, title, t(handbookText(key)));
   const drawing = [
     step('.boardwrap', t('The board'), t('Tap squares to bring them to life. On big boards, drag to draw and pinch with two fingers to zoom.')),
@@ -423,7 +572,7 @@ function runTour(route, { brief = false } = {}) {
     guide('.quit', t('End game'), 'bar.end'),
   ];
   const round = route === 'play' && !['opponent', 'pick', 'worlds'].includes(game.screen); // a round explains its own bar, button by button
-  const page = {
+  const page = /** @type {Record<string, TourStep[]>} */ ({
     home: [step('.btn.go', t('New game'), t('Start here. The game asks who is playing, or helps you make a player.')), step('.guides', t('How to play'), t('Short guides: the rules, every button explained, and Pip’s friends.'))],
     who: [step('.picks', t('Who is playing?'), t('Pick your player, or make a new one. Several people can share one device.'))],
     play: game.screen === 'opponent' ? [step('.picks', t('Who do you play against?'), t('Beep, the AI, always bets against you. Or take on a board another player drew.'))]
@@ -433,9 +582,9 @@ function runTour(route, { brief = false } = {}) {
             : round ? drawing : [],
     leaderboard: [step('.tabs', t('Four boards'), t('Teams, humans, the AI and the game itself. Tap a heading in the table to sort it.'))],
     gallery: [step('.filters', t('Filters'), t('Show games from wallet players, public profiles or this device.')), guide('.tile-play', t('Play'), 'tile.play'), guide('.tile-open', t('Mosaics'), 'tile.open')],
-  }[route] || [];
+  })[route] || [];
   const pip = guide('#pipbot', t('Pip the Bot'), 'pip.talk');
-  const steps = brief ? [drawing[0], drawing[2], drawing[3], pip] : [
+  const steps = /** @type {TourStep[]} */ (brief ? [drawing[0], drawing[2], drawing[3], pip] : [
     step('.theme.gear', t('Menu'), t(handbookText('corner.gear'))),
     step('.theme.beep', t('Your player'), t(handbookText('corner.beep'))),
     ...page,
@@ -445,7 +594,7 @@ function runTour(route, { brief = false } = {}) {
       : $('hud').hidden ? null // the first screen has no bar
         : $('hud').classList.contains('arrows') ? step('#hud', t('The bottom bar'), t('The orange arrow goes back and the green arrow goes on. A padlock means “not yet”: tap it and it tells you what to do first.'))
           : step('#hud', t('The bottom bar'), t('The main step is the big button. Hold a button, or rest the mouse on it, to see what it does.')),
-  ].filter(Boolean);
+  ].filter(Boolean));
   steps[steps.length - 1].popover.link = { label: plain('Every button, explained 📖'), href: '#handbook' };
   startTour(steps, { done: t('Done'), next: t('Next'), back: t('Back'), close: t('Close'), onEnd: () => { try { localStorage.setItem('gol.toured', '1'); } catch {} } });
 }
@@ -460,20 +609,27 @@ function firstTour() {
     runTour('play', { brief: true });
   }, 700);
 }
+/** @param {Player} p */
 const againstPip = (p) => p.games.filter((g) => !g.versus); // games against humans stay off the score
+/** @param {Player} p */
 const score = (p) => ({ wins: againstPip(p).filter((g) => g.right).length, games: againstPip(p).length });
+/** @param {Child[]} words @param {Child | Child[]} side */
 const twoColumns = (words, side) => el('div', { class: 'stage' }, [el('div', { class: 'words' }, words), el('div', { class: 'boardwrap' }, side)]);
+/** @param {Child[]} children @param {string} [cls] */
 const column = (children, cls = '') => el('div', { class: `column ${cls}` }, children);
 // How a player is remembered: any of three kinds, picked in order like every question (first green, second orange,
 // third red and green). Crypto is for adults only.
 const PROFILE_KINDS = [['anonymous', 'Anonymous profile'], ['crypto', 'Crypto profile'], ['public', 'Public profile']];
+/** @param {Player | null} p */
 const isAdult = (p) => !!p && !!p.ageGroup && p.ageGroup !== '16-17';
+/** @param {Player | null} p @returns {string[]} */
 const kindsOf = (p) => (p && (p.profileTypes || (p.profileType ? [p.profileType] : []))) || [];
+/** @param {string[]} initial @param {(picks: string[]) => void} onChange @param {{ allowCrypto?: boolean }} [options] */
 function kindPicker(initial, onChange, { allowCrypto = true } = {}) {
   let picks = initial.filter((k) => allowCrypto || k !== 'crypto');
   const group = el('div', { class: 'people', role: 'group', 'aria-label': t('How should this player be remembered?') });
-  const paint = () => group.querySelectorAll('[data-kind]').forEach((b) => {
-    const at = picks.indexOf(b.dataset.kind);
+  const paint = () => /** @type {NodeListOf<HTMLElement>} */ (group.querySelectorAll('[data-kind]')).forEach((b) => {
+    const at = picks.indexOf(/** @type {string} */ (b.dataset.kind));
     b.className = 'person' + (at >= 0 ? ` pick-${at + 1}` : '');
     b.setAttribute('aria-pressed', String(at !== -1));
   });
@@ -487,70 +643,129 @@ function kindPicker(initial, onChange, { allowCrypto = true } = {}) {
 }
 
 // How a player appears on the leaderboard: their public nickname or made-up name, then their player number.
+/** @param {Player} me */
 const boardName = (me) => { const base = (kindsOf(me).includes('public') && me.name) || handleFor(me.tag); return me.userId ? `${base.replace(/\s+\d+$/, '').replace(/\s+/g, '')}_${me.userId}` : base; };
 // ---------- state ----------
-const game = { screen: 'opponent', versus: null, lead: null, small: new Uint8Array(64), big: new Uint8Array(256), guess: null, run: null, timer: null, live: null, last: null,
+/**
+ * A board on the screen that a running world or drawing is shown on.
+ * @typedef {{ el: HTMLElement, show: (g: Uint8Array) => void }} BoardView
+ * @typedef {BoardView & { mosaic: (levels: string, right: boolean) => void }} WorldView
+ * @typedef {{ view: BoardView, gen?: HTMLElement, status?: HTMLElement }} LiveBoard what the timers repaint while a board runs
+ * @typedef {{ alive: Preview['alive'], population: number, gen: number }} Hint what a drawing did on its own
+ * @typedef {{ id: string, end: string, level: number, size: number, team: string | null | undefined, name: string | null }} ParentWorld
+ * @typedef {{ guess?: Guess | null, from: string }} Versus
+ */
+/**
+ * The game in progress: one at a time on this device.
+ * @typedef {object} GameState
+ * @property {string} screen 'opponent', 'pick', 'worlds', 'draw8', 'draw16', 'predict' or 'result'
+ * @property {Versus | null} versus the other player's board and prophecy, when playing against a human
+ * @property {boolean | null} lead who was ahead at the last look, while the world runs
+ * @property {Uint8Array} small
+ * @property {Uint8Array} big
+ * @property {Guess | null} guess
+ * @property {World | null} run
+ * @property {Timer | undefined} timer
+ * @property {LiveBoard | null} live
+ * @property {LastGame | null} last
+ * @property {Record<string, Hint | null>} hint
+ * @property {Preview | null} preview
+ * @property {number} played
+ * @property {boolean} replaying
+ * @property {boolean} paused
+ * @property {number} level
+ * @property {ParentWorld | null} parent
+ * @property {string} rival
+ */
+/** @type {GameState} */
+const game = { screen: 'opponent', versus: null, lead: null, small: new Uint8Array(64), big: new Uint8Array(256), guess: null, run: null, timer: undefined, live: null, last: null,
   hint: { draw8: null, draw16: null }, preview: null, played: 0, replaying: false, paused: false,
   level: 0, parent: null, rival: 'beep' }; // level: 0 for a new world, 1 and up for a continued one; parent: the world it grows from; rival: the opponent last chosen
 // versus: the other player's finished game when playing against a human, otherwise null (playing Pip) // hint: what each drawing did on its own; preview: the one running now
-let redirectTimer = null, showTimer = null; // leaving for the children's site; the heroes' presentation
+let redirectTimer = /** @type {Timer | undefined} */ (undefined), showTimer = /** @type {Timer | undefined} */ (undefined); // leaving for the children's site; the heroes' presentation
 let boardTab = 'teams'; // which of the four leaderboards is showing
+/** @type {string[]} */
 let galleryKinds = []; // the gallery's filters: 'crypto', 'public', 'device'; none means everyone
 let firstRun = false; // true while a first-time visitor is choosing a language
+/** @type {string | null} */
 let langGroup = null; // the language group the visitor has opened on the language page
 let homeSeen = false; // the home screen's opening animation plays once per visit
 let bookPage = 0; // the page open in the little book
 let shown = 'home'; // the page on the screen. Not always the address: a new player is led to the questions first
 // A player who is being made: the answers to the first five questions, kept until the device goes back to the first
 // screen. The birth year lives only here; it is used to work out the age group and is never saved.
+/**
+ * @typedef {object} Draft
+ * @property {string} at the question on the screen: 'who', 'born', 'colour', 'remember' or 'name'
+ * @property {string} kind
+ * @property {string} year the digits typed so far
+ * @property {string | null} birthday 'yes' or 'no', asked only when the year alone cannot tell
+ * @property {string | null} team
+ * @property {string[]} kinds the ways the player is remembered
+ * @property {string} name
+ * @property {string | null | undefined} nameToken the server's approval of a public nickname
+ * @property {string | null} id the player, once made
+ * @property {string} [gate] 'ok' or 'young', once the year is known
+ * @property {string} [band] the age group, once the year is known
+ */
+/** @type {Draft | null} */
 let draft = null;
+/** @type {{ id: string, at: string, picks: string[], share: boolean } | null} */
 let answer = null; // "what matters to you most" while it is being answered: the picks, and whether they are shared
+/** @type {string | null} */
 let keepOpen = null; // which way of keeping a player is unfolded on the last question
 const stopTimers = () => { clearTimeout(redirectTimer); clearTimeout(showTimer); clearInterval(galleryTimer); clearInterval(tileTimer); tileStop = null; };
 
 // ---------- mosaics ----------
+/** @param {HTMLCanvasElement} canvas @param {string | null | undefined} levels @param {boolean} right */
 function paintLevels(canvas, levels, right) {
   if (!levels) levels = '0'.repeat(N * N); // a game kept without its mosaic shows an empty one
   const size = Math.round(Math.sqrt(levels.length)), palette = right ? WIN : LOSE;
   canvas.width = canvas.height = size;
-  const ctx = canvas.getContext('2d');
+  const ctx = /** @type {CanvasRenderingContext2D} */ (canvas.getContext('2d'));
   for (let i = 0; i < size * size; i++) { ctx.fillStyle = palette[+levels[i]]; ctx.fillRect(i % size, Math.floor(i / size), 1, 1); }
 }
+/** @param {string | null | undefined} levels @param {boolean} right @param {string} label @param {string} [cls] */
 function mosaicCanvas(levels, right, label, cls = '') {
-  const canvas = el('canvas', { role: 'img', 'aria-label': label, class: cls });
+  const canvas = /** @type {HTMLCanvasElement} */ (el('canvas', { role: 'img', 'aria-label': label, class: cls }));
   paintLevels(canvas, levels, right);
   return canvas;
 }
+/** @param {{ right: boolean }} m */
 const outcomeLabel = (m) => (m.right ? t('The player won') : t('{ai} won', { ai: AI_NAME }));
 
 // ---------- header ----------
 // The game's status: the snakes and the line under the name. Cheap, and safe to refresh many times a second.
+/** @type {number | null} */
 let ringFraction = null;
+/** @param {string} route */
 function status(route) {
   const me = store.current();
   const playing = route === 'play' && me && me.gate === 'ok';
-  const fraction = playing ? { opponent: 0.15, pick: 0.25, worlds: 0.25, draw8: 1 / 3, draw16: 2 / 3, predict: 1, result: 1 }[game.screen] : 1;
+  const fraction = playing ? /** @type {Record<string, number>} */ ({ opponent: 0.15, pick: 0.25, worlds: 0.25, draw8: 1 / 3, draw16: 2 / 3, predict: 1, result: 1 })[game.screen] : 1;
   const mini = $('mini');
   if (fraction !== ringFraction) { mini.innerHTML = snakeRing(fraction, { label: t('Two snakes in a ring, each biting the other’s tail') }); ringFraction = fraction; }
   let text = me ? (me.name || t('Player')) : '';
+  /** @type {boolean | null} */
   let ahead = null, spinning = false;
   if (playing) {
-    text = { opponent: t('Opponent'), pick: t('Choose a board'), worlds: t('Choose a board'), draw8: t('Level 1 of 3'), draw16: t('Level 2 of 3'), predict: t('Ready for your prophecy') }[game.screen];
+    text = /** @type {Record<string, string>} */ ({ opponent: t('Opponent'), pick: t('Choose a board'), worlds: t('Choose a board'), draw8: t('Level 1 of 3'), draw16: t('Level 2 of 3'), predict: t('Ready for your prophecy') })[game.screen];
     if (game.screen === 'result') {
-      const run = game.run;
-      ahead = run.done ? game.last.right : (game.guess === 'lives') === population(run.board) > 0;
-      text = run.done ? (game.versus ? duel(game.last).text : ahead ? t('You won') : t('{ai} won', { ai: AI_NAME })) : ahead ? t('Your prophecy is holding so far') : game.versus ? '' : t('{ai} is ahead so far', { ai: AI_NAME });
+      const run = /** @type {World} */ (game.run);
+      ahead = run.done ? /** @type {LastGame} */ (game.last).right : (game.guess === 'lives') === population(run.board) > 0;
+      text = run.done ? (game.versus ? duel(/** @type {LastGame} */ (game.last)).text : ahead ? t('You won') : t('{ai} won', { ai: AI_NAME })) : ahead ? t('Your prophecy is holding so far') : game.versus ? '' : t('{ai} is ahead so far', { ai: AI_NAME });
       if (!run.done && ahead !== game.lead) { if (game.lead !== null) sound.lead(ahead); game.lead = ahead; } // a beep when the lead changes hands
       spinning = !run.done;
     }
   }
   mini.classList.toggle('spinning', spinning);
-  mini.querySelector('.snake-smooth').classList.toggle('faded', ahead === false);
-  mini.querySelector('.snake-square').classList.toggle('faded', ahead === true);
+  /** @type {Element} */ (mini.querySelector('.snake-smooth')).classList.toggle('faded', ahead === false);
+  /** @type {Element} */ (mini.querySelector('.snake-square')).classList.toggle('faded', ahead === true);
   if ($('status').textContent !== text) $('status').textContent = text;
 }
 
 // The two bars. Rebuilt when the page changes, never while a board is running, so a press is never lost.
+/** @param {string} route */
 function chrome(route) {
   const me = store.current();
   ringFraction = null; // the language may have changed
@@ -570,28 +785,30 @@ function chrome(route) {
       : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z" fill="currentColor"/><path d="M17 9.5l5 5M22 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
     onclick: toggleMusic });
   // The language switch: shows the language in use and opens a short menu to change it, from any page, at any time.
+  /** @param {string} code */
   const pickLanguage = (code) => { setLanguage(code); store.setLanguage(code); if (firstRun) { firstRun = false; showSplash(); go('home'); } else render(); };
-  const languageMenu = el('details', { class: 'lang-menu' }, [
+  const languageMenu = /** @type {HTMLDetailsElement} */ (el('details', { class: 'lang-menu' }, [
     el('summary', { 'aria-label': t('Language') + ': ' + LANGUAGES[language()], title: t('Language') }, [el('span', { class: 'full', text: LANGUAGES[language()] }), el('span', { class: 'short', 'aria-hidden': 'true', text: (isAnimal(language()) ? LANGUAGES[language()] : language()).slice(0, 3).toUpperCase() })]),
     el('div', { class: 'lang-list' }, [
       ...Object.entries(LANGUAGES).map(([code, name]) => el('button', { type: 'button', lang: isAnimal(code) ? 'en' : code, 'aria-pressed': String(code === language()), text: name, onclick: () => pickLanguage(code) })),
       el('a', { href: '#language', text: t('All languages'), onclick: () => { languageMenu.open = false; } }),
     ]),
-  ]);
+  ]));
   const help = el('button', { class: 'theme help', type: 'button', 'aria-label': t('Help: a short tour of this page'), 'data-tip': t(handbookText('corner.help')), text: '?', onclick: () => { shutMenus(); runTour(route); } });
   const tune = el('button', { class: 'theme tune', type: 'button', 'aria-label': t('Settings'), 'data-tip': t(handbookText('corner.settings')), html: TUNE_ICON, onclick: () => { shutMenus(); openSettings(); } });
-  for (const [node, key] of [[themeButton, 'theme'], [soundButton, 'music'], [languageMenu.querySelector('summary'), 'language']]) { node.removeAttribute('title'); node.setAttribute('data-tip', t(handbookText('corner.' + key))); }
+  for (const [node, key] of /** @type {[HTMLElement, string][]} */ ([[themeButton, 'theme'], [soundButton, 'music'], [languageMenu.querySelector('summary'), 'language']])) { node.removeAttribute('title'); node.setAttribute('data-tip', t(handbookText('corner.' + key))); }
   // Two buttons sit in the corner. The gear opens the whole navigation: every page, then language, music, day
   // and night, help and settings. Beep's face opens the player's own menu, right under it.
   const nav = $('nav');
   nav.classList.remove('open');
   nav.append(el('div', { class: 'nav-tools' }, [languageMenu, soundButton, themeButton, help, tune]));
   const gear = el('button', { class: 'theme gear', type: 'button', 'data-tip': t(handbookText('corner.gear')), 'aria-label': t('Menu'), 'aria-expanded': 'false', 'aria-controls': 'nav', html: GEAR_ICON,
-    onclick: (e) => { e.stopPropagation(); const open = !nav.classList.contains('open'); shutMenus(); nav.classList.toggle('open', open); gear.setAttribute('aria-expanded', String(open)); if (open) nav.querySelector('a').focus({ preventScroll: true }); } });
-  nav.onclick = (e) => { if (e.target.closest('a') && !e.target.closest('.lang-list')) shutMenus(); };
+    onclick: (e) => { e.stopPropagation(); const open = !nav.classList.contains('open'); shutMenus(); nav.classList.toggle('open', open); gear.setAttribute('aria-expanded', String(open)); if (open) /** @type {HTMLElement} */ (nav.querySelector('a')).focus({ preventScroll: true }); } });
+  nav.onclick = (e) => { if (/** @type {Element} */ (e.target).closest('a') && !/** @type {Element} */ (e.target).closest('.lang-list')) shutMenus(); };
   let userMenu = $('usermenu');
-  if (!userMenu) { userMenu = el('div', { id: 'usermenu', class: 'usermenu' }); document.querySelector('.page > .top').append(userMenu); }
+  if (!userMenu) { userMenu = el('div', { id: 'usermenu', class: 'usermenu' }); /** @type {Element} */ (document.querySelector('.page > .top')).append(userMenu); }
   userMenu.classList.remove('open');
+  /** @param {string} href @param {string} label @param {Record<string, AttrValue>} [extra] */
   const link = (href, label, extra = {}) => el('a', { href, text: label, onclick: shutMenus, ...extra });
   userMenu.replaceChildren(...(me ? [
     el('p', { class: 'usermenu-name' }, [el('span', { class: 'dot', style: `background:${me.color}`, 'aria-hidden': 'true' }), el('span', { text: me.name || t('Player') })]),
@@ -601,22 +818,26 @@ function chrome(route) {
   ] : [...(store.list().length ? [link('#who', t('Sign in'))] : []), link('#new', t('New player'))]));
   const avatar = el('button', { class: 'theme beep', type: 'button', 'aria-label': me ? `${t('Your player')}: ${me.name || t('Player')}` : t('Sign in'), 'aria-expanded': 'false', 'aria-controls': 'usermenu',
     'data-tip': me ? t(handbookText('corner.player')) : t('Pick or make a player'), html: beepFace(me ? me.color : ''),
-    onclick: (e) => { e.stopPropagation(); const open = !userMenu.classList.contains('open'); shutMenus(); userMenu.classList.toggle('open', open); avatar.setAttribute('aria-expanded', String(open)); if (open) userMenu.querySelector('a, button').focus({ preventScroll: true }); } });
+    onclick: (e) => { e.stopPropagation(); const open = !userMenu.classList.contains('open'); shutMenus(); userMenu.classList.toggle('open', open); avatar.setAttribute('aria-expanded', String(open)); if (open) /** @type {HTMLElement} */ (userMenu.querySelector('a, button')).focus({ preventScroll: true }); } });
   $('user').replaceChildren(avatar, gear);
 
   // The bar at the bottom is the game's own: new game on the left, this step's buttons in the middle, the way out on the right.
+  /** @param {HTMLElement} node @param {string} cls */
   const has = (node, cls) => node.classList && node.classList.contains(cls);
+  /** @param {HTMLElement} n */
   const isMain = (n) => has(n, 'primary') || has(n, 'main');
+  /** @param {HTMLElement} n */
   const isArrow = (n) => has(n, 'arrow');
   // Rounds, the book and every question: arrows at the two ends, one big step and small tools between them.
   if (hudActions.some(isArrow) || ((route === 'play' || route === 'manual') && hudActions.some(isMain))) {
     const prev = hudActions.find((n) => has(n, 'prev')), next = hudActions.find((n) => isArrow(n) && has(n, 'next'));
     const main = hudActions.filter((n) => isMain(n) && !isArrow(n)), tools = hudActions.filter((n) => !isMain(n) && !isArrow(n));
-    const centre = [main.length ? el('div', { class: 'hud-main' }, main) : null, tools.length ? el('div', { class: 'hud-tools' }, tools) : null].filter(Boolean);
+    const centre = /** @type {HTMLElement[]} */ ([main.length ? el('div', { class: 'hud-main' }, main) : null, tools.length ? el('div', { class: 'hud-tools' }, tools) : null].filter(Boolean));
+    /** @param {HTMLElement | undefined} a */
     const slot = (a) => a || el('span', { class: 'arrow-slot', 'aria-hidden': 'true' });
     $('hud').className = 'hud round' + (prev || next ? ' arrows' : '');
     // The prophecy has no next arrow: the prophecy itself is the way on, so its two buttons get the room.
-    $('hud').replaceChildren(...(prev || next ? [slot(prev), el('div', { class: 'hud-centre' }, centre), next || (prev && route === 'play' && main.length ? null : slot(next))].filter(Boolean) : centre));
+    $('hud').replaceChildren(...(prev || next ? /** @type {HTMLElement[]} */ ([slot(prev), el('div', { class: 'hud-centre' }, centre), next || (prev && route === 'play' && main.length ? null : slot(next))].filter(Boolean)) : centre));
     $('hud').hidden = false;
     tipHud(); drawFab();
     document.documentElement.lang = baseLanguage();
@@ -649,18 +870,19 @@ async function toggleMusic() {
   paintSettings();
 }
 // The settings card is built once and sits outside the bar, so redrawing the bar never closes it.
+/** @type {HTMLElement | null} */
 let settings = null;
 function settingsCard() {
   if (settings) return settings;
   const card = el('section', { class: 'card settings', id: 'settings-card', role: 'dialog', 'aria-labelledby': 'settings-title', hidden: true,
-    onkeydown: (e) => { if (e.key === 'Escape') closeSettings(true); } }, [
+    onkeydown: (e) => { if (/** @type {KeyboardEvent} */ (e).key === 'Escape') closeSettings(true); } }, [
     el('h2', { id: 'settings-title', text: t('Settings') }),
     el('div', { class: 'setting' }, [el('span', { class: 'label', text: t('Music') }), el('button', { class: 'btn', type: 'button', id: 'music-toggle', 'aria-pressed': 'false', onclick: toggleMusic })]),
     el('div', { class: 'setting' }, [
       el('label', { for: 'music-volume', text: t('Music volume') }),
       el('div', { class: 'volume-row' }, [
         el('input', { id: 'music-volume', type: 'range', min: '0', max: '100', step: '1', value: String(store.musicVolume()),
-          oninput: (e) => { const v = Number(e.target.value); sound.setVolume(v); store.setMusicVolume(v); paintSettings(); } }),
+          oninput: (e) => { const v = Number(/** @type {HTMLInputElement} */ (e.target).value); sound.setVolume(v); store.setMusicVolume(v); paintSettings(); } }),
         el('output', { id: 'music-volume-value', for: 'music-volume' }),
       ]),
     ]),
@@ -673,34 +895,36 @@ function settingsCard() {
     ]),
     el('div', { class: 'actions' }, button(t('Close'), () => closeSettings(true))),
   ]);
-  document.querySelector('header.top').append(card);
+  /** @type {Element} */ (document.querySelector('header.top')).append(card);
   settings = card;
   return card;
 }
 function paintSettings() {
   if (!settings) return;
-  const on = sound.isOn(), toggle = settings.querySelector('#music-toggle');
+  const on = sound.isOn(), toggle = /** @type {HTMLElement} */ (settings.querySelector('#music-toggle'));
   toggle.textContent = on ? t('Turn music off') : t('Turn music on');
   toggle.setAttribute('aria-pressed', String(on));
-  settings.querySelector('#music-volume').value = String(sound.volume());
-  settings.querySelector('#music-volume-value').textContent = `${sound.volume()}%`;
-  const row = settings.querySelector('#install-row'), kind = installKind();
+  /** @type {HTMLInputElement} */ (settings.querySelector('#music-volume')).value = String(sound.volume());
+  /** @type {HTMLElement} */ (settings.querySelector('#music-volume-value')).textContent = `${sound.volume()}%`;
+  const row = /** @type {HTMLElement} */ (settings.querySelector('#install-row')), kind = installKind();
   row.hidden = !kind;
   row.replaceChildren(...installOffer(kind));
 }
 // Installing the game: a button where the browser offers it, a one-line how-to on iPhone and iPad.
+/** @param {string | null} kind @returns {HTMLElement[]} */
 function installOffer(kind) {
   if (kind === 'prompt') return [button(t('Install the game'), async () => { await install(); paintSettings(); if (currentRoute() === 'home') render(); }, 'primary'),
     el('small', { text: t('Full screen, and it works offline once opened.') })];
   if (kind === 'ios') return [el('small', { text: t('Install the game: tap Share, then Add to Home Screen.') })];
   return [];
 }
-const gearButton = () => document.querySelector('.tune');
+const gearButton = () => /** @type {HTMLElement | null} */ (document.querySelector('.tune'));
 // Closes the two corner menus: the navigation under the gear and the player's menu under Beep.
 function shutMenus() {
   for (const [id, sel] of [['nav', '.theme.gear'], ['usermenu', '.theme.beep']]) { const m = $(id), b = document.querySelector(sel); if (m) m.classList.remove('open'); if (b) b.setAttribute('aria-expanded', 'false'); }
 }
 // Beep, the game's AI: a small square robot face. The antenna light wears the player's colour.
+/** @param {string} light */
 const beepFace = (light) => `<svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><path d="M16 3v5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="16" cy="3.5" r="2.6" fill="${light || 'currentColor'}"/><rect x="5" y="8" width="22" height="19" rx="5" fill="none" stroke="currentColor" stroke-width="2.4"/><rect x="10" y="14" width="4" height="5" rx="1.2" fill="currentColor"/><rect x="18" y="14" width="4" height="5" rx="1.2" fill="currentColor"/><path d="M11.5 22.5h9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M2.5 15v6M29.5 15v6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`;
 const TUNE_ICON = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg>';
 function openSettings() {
@@ -708,8 +932,9 @@ function openSettings() {
   paintSettings();
   card.hidden = false;
   gearButton()?.setAttribute('aria-expanded', 'true');
-  card.querySelector('#music-toggle').focus();
+  /** @type {HTMLElement} */ (card.querySelector('#music-toggle')).focus();
 }
+/** @param {boolean} returnFocus */
 function closeSettings(returnFocus) {
   if (!settings || settings.hidden) return;
   settings.hidden = true;
@@ -719,6 +944,7 @@ function closeSettings(returnFocus) {
 }
 
 // ---------- day and night ----------
+/** @param {string} name @param {boolean} [remember] */
 function setTheme(name, remember = false) {
   document.documentElement.dataset.theme = name;
   if (remember) store.setTheme(name);
@@ -727,8 +953,11 @@ function setTheme(name, remember = false) {
 // ---------- the living background: a game of Life running quietly behind every page ----------
 let repaintSoup = () => {};
 function startSoup() {
-  const canvas = $('soup'), ctx = canvas.getContext('2d'), size = 22;
-  let cols, rows, grid, age = 0;
+  const canvas = /** @type {HTMLCanvasElement} */ ($('soup')), ctx = /** @type {CanvasRenderingContext2D} */ (canvas.getContext('2d')), size = 22;
+  /** @type {number} */ let cols;
+  /** @type {number} */ let rows;
+  /** @type {{ n: number, cells: Uint8Array }} */ let grid;
+  let age = 0;
   const seed = () => {
     cols = Math.ceil(canvas.clientWidth / size); rows = Math.ceil(canvas.clientHeight / size);
     const n = Math.max(cols, rows, 1);
@@ -754,7 +983,9 @@ function startSoup() {
 
 // A full-screen scene (the credits, the spaceship, the intro, the mantra) covers everything. While one is up, the page
 // under it cannot be clicked, tabbed to or read aloud, so nothing behind the curtain can start or change a game.
+/** @type {(() => void) | null} */
 let sceneRelease = null;
+/** @param {HTMLElement} node @param {boolean} open */
 function scene(node, open) {
   node.hidden = !open;
   const up = !$('intro').hidden || !$('splash').hidden;
@@ -766,6 +997,7 @@ function scene(node, open) {
 }
 
 // ---------- the opening: Pip flies past in a spaceship and asks, in the visitor's own language, to play ----------
+/** @param {() => void} then */
 function showShip(then) {
   const intro = $('intro');
   const question = 'Do you want to play with me?';
@@ -787,9 +1019,11 @@ function showShip(then) {
 }
 
 // ---------- the dreams: Pip shares his dream first, then the human shares theirs. Two human dreams and one for the world, in parity. ----------
+/** @param {() => void} then */
 function showDreams(then) {
   const intro = $('intro');
   const dreams = [['family', 'Family'], ['health', 'A healthy life'], ['peace', 'Peace on Earth']];
+  /** @type {string[]} */
   let picks = []; // up to three, in order: green, orange, then red and green
   const paint = () => [...choices.children].forEach((b, i) => {
     const at = picks.indexOf(dreams[i][0]);
@@ -799,6 +1033,7 @@ function showDreams(then) {
   const choices = el('div', { class: 'people', role: 'group', 'aria-label': t('What do you dream of? Pick up to three.') }, dreams.map(([k, label]) => el('button', { class: 'person', type: 'button', 'aria-pressed': 'false', text: t(label), onclick: () => {
     if (picks.includes(k)) picks = picks.filter((x) => x !== k); else if (picks.length < 3) picks.push(k); paint();
   } })));
+  /** @param {boolean} keep */
   const finish = (keep) => { try { if (keep) sessionStorage.setItem('gol.dreamDraft', JSON.stringify(picks)); } catch {} scene(intro, false); intro.classList.remove('space'); intro.replaceChildren(); then(); };
   const skipDream = button(t('Skip'), () => finish(false));
   const keep = button(t('Next'), () => finish(picks.length > 0), 'primary');
@@ -812,11 +1047,13 @@ function showDreams(then) {
     el('div', { class: 'intro-actions' }, [skipDream, keep]),
   );
   scene(intro, true);
-  choices.querySelector('button').focus();
+  /** @type {HTMLElement} */ (choices.querySelector('button')).focus();
 }
 
 // ---------- the intro: shown before every new game, always skippable ----------
-let introTimer = null;
+/** @type {Timer | undefined} */
+let introTimer;
+/** @param {() => void} [then] */
 function showIntro(then = () => {}) {
   const intro = $('intro');
   const close = () => { clearTimeout(introTimer); scene(intro, false); intro.replaceChildren(); then(); };
@@ -834,6 +1071,7 @@ function showIntro(then = () => {}) {
 }
 
 // ---------- the opening credits: once, for a first-time visitor ----------
+/** @param {() => void} then */
 function showCredits(then) {
   const intro = $('intro');
   const cards = [
@@ -842,7 +1080,7 @@ function showCredits(then) {
     () => [el('div', { class: 'pip-face big', html: pipFace(t('Pip, a little ghost with antennae')) }), el('p', { class: 'display credit roar', text: CREDITS.lastWord })],
     () => [el('p', { class: 'signature', text: CREDITS.signature })],
   ];
-  let index = 0, timer = null;
+  let index = 0, timer = /** @type {Timer | undefined} */ (undefined);
   const close = () => { clearTimeout(timer); store.markCreditsSeen(); scene(intro, false); intro.replaceChildren(); then(); };
   const skip = button(t('Skip'), close);
   const stage = el('div', { class: 'credit-stage', 'aria-live': 'polite' });
@@ -869,10 +1107,13 @@ function showSplash() {
   setTimeout(close, 2800);
 }
 
-const valueLabel = (v) => ({ parents: t('Parents'), family: t('Family'), friends: t('Friends'), love: t('Love'), animals: t('Animals'), earth: t('Planet Earth'), peace: t('Peace'), health: t('Health'), freedom: t('Freedom'), knowledge: t('Knowledge'), fun: t('Fun'), money: t('Money') })[v];
+/** @param {string} v */
+const valueLabel = (v) => /** @type {Record<string, string>} */ ({ parents: t('Parents'), family: t('Family'), friends: t('Friends'), love: t('Love'), animals: t('Animals'), earth: t('Planet Earth'), peace: t('Peace'), health: t('Health'), freedom: t('Freedom'), knowledge: t('Knowledge'), fun: t('Fun'), money: t('Money') })[v];
 // Something that is on its way: a dashed orange chip with a big question mark.
+/** @param {string} label */
 const soonChip = (label) => el('span', { class: 'person soon', title: t('Coming soon') }, [el('span', { class: 'qmark', 'aria-hidden': 'true', text: '?' }), el('span', { text: label }), el('span', { class: 'progress', text: t('Coming soon') })]);
-const kindLabel = (kind) => ({ human: t('Human'), cat: t('Cat'), dog: t('Dog'), snake: t('Snake'), mouse: t('Mouse') })[kind];
+/** @param {string} kind */
+const kindLabel = (kind) => /** @type {Record<string, string>} */ ({ human: t('Human'), cat: t('Cat'), dog: t('Dog'), snake: t('Snake'), mouse: t('Mouse') })[kind];
 
 // ---------- pages ----------
 const pages = {
@@ -914,6 +1155,7 @@ const pages = {
   // small games Pip makes on the side. Other sites of the same family can be listed here as doors, later.
   games() {
     const me = store.current();
+    /** @param {string} art @param {string} tag @param {string} title @param {string} text @param {Child} [more] */
     const card = (art, tag, title, text, more) => el('div', { class: 'option with-art' + (tag ? ' main-game' : '') }, [el('span', { class: 'pick-art', html: sketch(art) }),
       el('div', {}, [tag ? el('span', { class: 'pick-tag', text: tag }) : null, el('h2', { text: title }), el('p', { class: 'soft', text }), more])]);
     stepBar({ back: () => go(me ? 'play' : 'home'), next: newGame, nextLabel: t('New game'), nextIcon: 'play' });
@@ -931,6 +1173,7 @@ const pages = {
   // Who is playing? Every player kept on this device, drawn as what they are: a person, a family animal, or a robot
   // for an AI. Shown when a game is started and the device already has players.
   who() {
+    /** @param {Player} p */
     const tile = (p) => {
       const card = pickCard({ value: p.id, art: faceOf(p), title: p.name || t('Player'), text: p.declaredAi ? 'AI' : p.kind && p.kind !== 'human' ? kindLabel(p.kind) : '' });
       card.style.setProperty('--team', p.color);
@@ -954,6 +1197,7 @@ const pages = {
     if (!draft) draft = { at: 'who', kind: 'human', year: '', birthday: null, team: null, kinds: ['anonymous'], name: '', nameToken: null, id: null };
     remoteConfig(); // asked now, so the sixth question knows at once whether the bot check is switched on
     const d = draft, leave = () => go('home');
+    /** @param {string} at */
     const turn = (at) => { d.at = at; turnPage(); };
     let bar = () => {}; // sets this question's bar; called again when an answer locks or opens the way on
     const live = () => { bar(); chrome(shown); };
@@ -1004,10 +1248,10 @@ const pages = {
           const v = verdict();
           if (v === 'wrong') return boxes.wrong();
           if (!matchMedia('(pointer: coarse)').matches) return;
-          const on = v === 'ask-birthday' ? had.querySelector('.pick') : $('hud').querySelector('.btn.arrow.next');
+          const on = /** @type {HTMLElement | null} */ (v === 'ask-birthday' ? had.querySelector('.pick') : $('hud').querySelector('.btn.arrow.next'));
           if (on) on.focus({ preventScroll: true }); else boxes.input.blur();
         },
-        onEnter: () => { const lock = $('hud').querySelector('.btn.arrow.next'); if (lock) lock.click(); } });
+        onEnter: () => { const lock = /** @type {HTMLElement | null} */ ($('hud').querySelector('.btn.arrow.next')); if (lock) lock.click(); } });
       bar = () => { const v = verdict(); stepBar({ back: () => turn('who'), next,
         locked: v === 'short' || v === 'wrong' ? t('Please type a year, like 1998.') : v === 'ask-birthday' && !d.birthday ? t('Have you already had your birthday this year?') : '' }); };
       paint(); bar();
@@ -1016,6 +1260,7 @@ const pages = {
     }
 
     if (d.at === 'colour') {
+      /** @type {Record<string, string>} */
       const names = { red: t('Red'), green: t('Green'), blue: t('Blue') };
       const teams = pickGroup({ label: t('What is your favourite colour?'), tiles: true, value: d.team,
         options: ['red', 'green', 'blue'].map((k) => ({ value: k, picture: paintBlob(TEAM_COLORS[k]), title: names[k] })), onChange: (k) => { d.team = k; live(); } });
@@ -1044,11 +1289,12 @@ const pages = {
     // The fifth question: a nickname. A kind one, or a made-up one nobody can read anything rude into. A public one
     // is also checked by the server. Then the player is made.
     const isPublic = d.kinds.includes('public');
-    const name = el('input', { id: 'name', type: 'text', maxlength: 20, autocomplete: 'off', enterkeyhint: 'next', placeholder: t('Nickname'), 'aria-label': t('Pick a nickname'), value: d.name, 'data-first': '' });
+    const name = /** @type {HTMLInputElement} */ (el('input', { id: 'name', type: 'text', maxlength: 20, autocomplete: 'off', enterkeyhint: 'next', placeholder: t('Nickname'), 'aria-label': t('Pick a nickname'), value: d.name, 'data-first': '' }));
     const note = el('p', { class: 'error', role: 'alert', hidden: true }), offer = el('div', { class: 'actions' });
     const lock = () => (isPublic && !name.value.trim() ? t('A public profile needs a nickname.') : '');
     let locked = lock(), busy = false;
     const fresh = () => { d.name = name.value; note.hidden = true; offer.replaceChildren(); if (lock() !== locked) { locked = lock(); live(); } };
+    /** @param {string | null | undefined} suggestion @param {string} [text] */
     const problem = (suggestion, text = t('Please choose a kinder nickname.')) => {
       note.textContent = text; note.hidden = false;
       offer.replaceChildren(...(suggestion ? [button(t('Use “{s}”', { s: suggestion }), () => { name.value = suggestion; fresh(); name.focus(); })] : []));
@@ -1063,7 +1309,7 @@ const pages = {
         try { me.dreams = JSON.parse(sessionStorage.getItem('gol.dreamDraft') || 'null') || undefined; } catch {}
         try { sessionStorage.removeItem('gol.dreamDraft'); } catch {}
       }
-      Object.assign(me, { profileTypes: kinds, profileType: kinds[0] || null, team: d.team, color: TEAM_COLORS[d.team], nameToken: d.nameToken, nameRejected: null });
+      Object.assign(me, { profileTypes: kinds, profileType: kinds[0] || null, team: d.team, color: TEAM_COLORS[/** @type {string} */ (d.team)], nameToken: d.nameToken, nameRejected: null });
       if (kinds.includes('public')) me.share = true;
       store.save();
       return me;
@@ -1091,10 +1337,11 @@ const pages = {
 
   // Your nickname and colour, opened from the player's own page, or before playing when a name was not kind.
   you() {
-    const me = store.current();
+    const me = /** @type {Player} */ (store.current()); // render() opens this page only for a player
     let team = me.team || null;
-    const name = el('input', { id: 'nick', type: 'text', maxlength: 20, autocomplete: 'off', value: me.nameRejected ? '' : me.name || '' });
+    const name = /** @type {HTMLInputElement} */ (el('input', { id: 'nick', type: 'text', maxlength: 20, autocomplete: 'off', value: me.nameRejected ? '' : me.name || '' }));
     const note = el('p', { class: 'error', role: 'alert', hidden: true }), offer = el('div', { class: 'actions' });
+    /** @param {string | null | undefined} suggestion @param {string} [text] */
     const problem = (suggestion, text = t('Please choose a kinder nickname.')) => {
       note.textContent = text; note.hidden = false;
       offer.replaceChildren(...(suggestion ? [button(t('Use “{s}”', { s: suggestion }), () => { name.value = suggestion; note.hidden = true; offer.replaceChildren(); })] : []));
@@ -1111,6 +1358,7 @@ const pages = {
       Object.assign(me, { name: local.name || null, nameToken: token, nameRejected: null, team, color: TEAM_COLORS[team] });
       store.save(); go('play');
     };
+    /** @type {Record<string, string>} */
     const names = { red: t('Red'), green: t('Green'), blue: t('Blue') };
     const teams = pickGroup({ label: t('What is your favourite colour?'), tiles: true, value: team, options: ['red', 'green', 'blue'].map((k) => ({ value: k, picture: paintBlob(TEAM_COLORS[k]), title: names[k] })), onChange: (k) => { team = k; } });
     teams.classList.add('three');
@@ -1135,18 +1383,23 @@ const pages = {
     ], 'narrow');
   },
 
+  /**
+   * One page of the little book: lines, a list, a guide to the buttons, or the road ahead.
+   * @typedef {{ id: string, art: string, title: string, lines?: string[], list?: string[], intro?: string,
+   *   guide?: { icon: string, name: string, text: string }[], road?: { key: string, mark: string, name: string, when: string, text: string }[] }} BookPage
+   */
   manual() {
     bookPage = Math.min(Math.max(0, bookPage), BOOK.length - 1);
-    const page = BOOK[bookPage], turn = (to) => { if (!heading) head(to < bookPage ? 'back' : 'forward'); bookPage = to; if (location.hash !== '#manual') { try { history.replaceState(history.state, '', '#manual'); } catch { /* a frame that may not write its history */ } } turnPage(); };
+    const page = /** @type {BookPage} */ (BOOK[bookPage]), turn = (/** @type {number} */ to) => { if (!heading) head(to < bookPage ? 'back' : 'forward'); bookPage = to; if (location.hash !== '#manual') { try { history.replaceState(history.state, '', '#manual'); } catch { /* a frame that may not write its history */ } } turnPage(); };
     const body = page.road
       ? el('ol', { class: 'road' }, page.road.map((m) => el('li', { class: 'road-step road-' + m.key + (m.key === MILESTONE ? ' now' : '') }, [
         el('span', { class: 'road-mark', 'aria-hidden': 'true', text: m.mark }),
         el('div', {}, [el('h2', { text: plain(m.name) }), el('p', { class: 'when', text: plain(m.when) }), el('p', { text: plain(m.text) }), m.key === MILESTONE ? el('span', { class: 'here', text: plain('You are here') }) : null]),
       ])))
-      : page.guide ? el('div', { class: 'book-guide' }, [el('p', { class: 'book-intro', text: plain(page.intro) }),
+      : page.guide ? el('div', { class: 'book-guide' }, [el('p', { class: 'book-intro', text: plain(/** @type {string} */ (page.intro)) }),
         el('dl', {}, page.guide.map((x) => el('div', { class: 'guide-item' }, [el('dt', {}, [el('span', { class: 'guide-icon', 'aria-hidden': 'true', text: x.icon }), el('span', { text: plain(x.name) })]), el('dd', { text: plain(x.text) })])))])
       : page.list ? el('ol', { class: 'book-list' }, page.list.map((x) => el('li', { text: plain(x) })))
-        : el('div', { class: 'book-lines' }, page.lines.map((x) => el('p', { text: plain(x) })));
+        : el('div', { class: 'book-lines' }, /** @type {string[]} */ (page.lines).map((x) => el('p', { text: plain(x) })));
     setHud([arrow('prev', t('Previous page'), () => turn(bookPage - 1), { disabled: bookPage === 0, where: bookPage > 0 ? plain(BOOK[bookPage - 1].title) : '' }),
       bookPage === BOOK.length - 1 ? link(t('Play'), '#play', 'primary') : null,
       arrow('next', t('Next page'), () => turn(bookPage + 1), { disabled: bookPage === BOOK.length - 1, where: bookPage < BOOK.length - 1 ? plain(BOOK[bookPage + 1].title) : '' })]);
@@ -1159,6 +1412,7 @@ const pages = {
 
   // The three ways a player can be remembered, in plain words, for anyone who is not sure. Opened by the ?*! button.
   profiles() {
+    /** @param {string} art @param {string} title @param {string} body */
     const option = (art, title, body) => el('div', { class: 'option with-art' }, [el('span', { class: 'pick-art', html: sketch(art) }), el('div', {}, [el('h2', { text: t(title) }), el('p', { class: 'soft', text: t(body) })])]);
     stepBar({ back: () => go(draft ? 'new' : store.current() ? 'players' : 'home') });
     return question({ kicker: t('Help'), title: t('Three ways to be remembered'), help: t('You choose this for each player. You can change it later.') + ' ' + t('You can pick more than one.'), body: [
@@ -1175,10 +1429,11 @@ const pages = {
   // failing is fine, and the player still plays. An AI is welcome and says so itself. Nothing about the check is
   // stored unless the player later registers; then its verdict and time are kept with the account.
   human() {
-    const me = store.current(), making = signingUp(me);
+    const me = /** @type {Player} */ (store.current()), making = signingUp(me);
     const before = me.humanCheck ? (me.declaredAi ? 'ai' : 'person') : null;
     let who = before || 'person', token = '', checking = !before && !(serverFacts && !serverFacts.turnstileSiteKey), checkOn = false, busy = false;
     const status = el('p', { class: 'soft', role: 'status' }), box = el('div', { class: 'turnstile-box', hidden: true });
+    /** @param {Record<string, unknown>} body @param {string} fallback */
     const done = async (body, fallback) => {
       if (busy) return;
       busy = true;
@@ -1189,7 +1444,7 @@ const pages = {
       store.save(); go(making ? onward(me) : 'players');
     };
     const next = () => (who === before ? go(making ? onward(me) : 'players') : who === 'ai' ? done({ ai: true }, 'ai') : done(checkOn ? { token } : {}, checkOn ? 'unverified' : 'unchecked'));
-    const bar = () => stepBar({ back: !making ? () => go('players') : draft && draft.id === me.id ? () => { draft.at = 'name'; go('new'); } : null, next,
+    const bar = () => stepBar({ back: !making ? () => go('players') : draft && draft.id === me.id ? () => { /** @type {Draft} */ (draft).at = 'name'; go('new'); } : null, next,
       locked: who === 'person' && checking ? t('Checking that a person is here…') : '' });
     const live = () => { if (!cards.isConnected) return; bar(); chrome(shown); };
     const cards = pickGroup({ label: t('Are you a person?'), value: who, options: [
@@ -1200,6 +1455,7 @@ const pages = {
       if (!c.turnstileSiteKey) { checking = false; return live(); }
       checkOn = true; box.hidden = who !== 'person';
       status.textContent = t('A quick check from Cloudflare keeps bots out of the world. If it fails, you can still play.');
+      /** @param {string | null} tk */
       const settle = (tk) => { token = tk || ''; checking = false; if (!tk) status.textContent = t('The check could not load. You can still go on.'); live(); };
       turnstile(box, c.turnstileSiteKey, settle, { dark: document.documentElement.dataset.theme === 'night', language: baseLanguage() }).catch(() => settle(''));
     });
@@ -1210,15 +1466,18 @@ const pages = {
   // The seventh question: a PIN of four digits, typed twice, one square for each digit. It moves on by itself at the
   // fourth digit, the way a phone's lock does. With it a family can share one device without playing as each other.
   pin() {
-    const me = store.current(), making = signingUp(me);
+    const me = /** @type {Player} */ (store.current()), making = signingUp(me);
+    /** @type {string | null} */
     let first = null; // the digits typed the first time, while they are being typed again
     const title = el('h1', { 'aria-live': 'polite' }), note = el('p', { class: 'error', role: 'alert', hidden: true });
     const twice = el('div', { class: 'twice', 'aria-hidden': 'true' }, [el('span'), el('span')]);
+    /** @param {string} p */
     const weak = (p) => /^(\d)\1{3}$/.test(p) || '0123456789'.includes(p) || '9876543210'.includes(p);
+    /** @param {string} text */
     const fail = (text) => { note.textContent = text; note.hidden = false; boxes.wrong(); boxes.clear(); };
     const paint = () => {
       title.textContent = first !== null ? t('The same PIN again') : me.pin ? t('Change your PIN') : t('Choose your PIN');
-      twice.firstChild.className = first !== null ? 'done' : 'now'; twice.lastChild.className = first !== null ? 'now' : '';
+      /** @type {HTMLElement} */ (twice.firstChild).className = first !== null ? 'done' : 'now'; /** @type {HTMLElement} */ (twice.lastChild).className = first !== null ? 'now' : '';
     };
     const bar = () => stepBar({
       back: first !== null ? () => { first = null; boxes.clear(); note.hidden = true; paint(); live(); boxes.focus(); } : making ? () => go('human') : () => go('players'),
@@ -1245,16 +1504,19 @@ const pages = {
   // The eighth and ninth questions: what matters most (up to three, in order: the first green, the second orange,
   // the third red), and then, on a screen of its own, whether that answer is shared. Keeping it is the default.
   matters() {
-    const me = store.current(), making = signingUp(me);
+    const me = /** @type {Player} */ (store.current()), making = signingUp(me);
     if (!answer || answer.id !== me.id) answer = { id: me.id, at: 'pick', picks: me.values ? [...me.values] : me.value ? [me.value] : [], share: !!me.shareValue };
     const a = answer;
+    /** @param {string} at */
     const turn = (at) => { a.at = at; turnPage(); };
+    /** @param {boolean} share */
     const done = (share) => {
       Object.assign(me, { values: a.picks.slice(0, 3), value: a.picks[0] || null, shareValue: share && a.picks.length > 0, valueAsked: true });
       store.save(); answer = null;
       go(making ? onward(me) : 'players');
     };
     if (a.at === 'pick' || !a.picks.length) {
+      /** @type {Record<string, string>} */
       const PICTURE = { parents: '👪', family: '🏡', friends: '🤝', love: '❤️', animals: '🐾', earth: '🌍', peace: '🕊️', health: '🍎', freedom: '🦋', knowledge: '📚', fun: '🎈', money: '💰' };
       const bar = () => stepBar({ back: making ? () => go('pin') : () => go('players'), next: () => turn('share'), locked: a.picks.length ? '' : t('Choose one first.'), skip: () => { a.picks = []; done(false); } });
       const values = pickGroup({ label: t('What matters to you most? Pick up to three.'), tiles: true, max: 3, values: a.picks, options: VALUES.map((v) => ({ value: v, emoji: PICTURE[v], title: valueLabel(v) })),
@@ -1282,9 +1544,10 @@ const pages = {
     let left = CHILD_REDIRECT_SECONDS;
     const tick = () => {
       const message = t('Taking you there in {n} seconds.', { n: left });
-      countdown.textContent = message;
-      if (!announced && countdown.isConnected) { announce.textContent = message; announced = true; }
-      if (left-- <= 0) location.href = CHILD_SITE_URL; else redirectTimer = setTimeout(tick, 1000);
+      // tick() runs only when there is a children's site, and then both lines are on the page.
+      /** @type {HTMLElement} */ (countdown).textContent = message;
+      if (!announced && /** @type {HTMLElement} */ (countdown).isConnected) { /** @type {HTMLElement} */ (announce).textContent = message; announced = true; }
+      if (left-- <= 0) location.href = /** @type {string} */ (CHILD_SITE_URL); else redirectTimer = setTimeout(tick, 1000);
     };
     if (CHILD_SITE_URL) tick();
     return el('div', { class: 'xmas' }, [
@@ -1304,14 +1567,15 @@ const pages = {
   // The tenth question: how the player is kept. The device is the default and is already ticked; a Google account
   // and, for adults, a Cosmos wallet each unfold when tapped. Nothing has to be chosen: the green arrow starts playing.
   wallet() {
-    const me = store.current(), making = signingUp(me);
+    const me = /** @type {Player} */ (store.current()), making = signingUp(me);
     const found = availableWallets();
     const message = el('p', { class: 'error', role: 'alert', hidden: true });
+    /** @param {string} id */
     const connect = async (id) => {
       try { me.wallet = await connectWallet(id); me.walletApp = id; me.walletCustom = false; store.save(); render(); }
       catch { message.textContent = t('The wallet did not connect. You can try again or skip.'); message.hidden = false; }
     };
-    const customInput = el('input', { id: 'wallet-custom', type: 'text', autocomplete: 'off', spellcheck: 'false', placeholder: 'cosmos1…', 'aria-describedby': 'wallet-custom-help' });
+    const customInput = /** @type {HTMLInputElement} */ (el('input', { id: 'wallet-custom', type: 'text', autocomplete: 'off', spellcheck: 'false', placeholder: 'cosmos1…', 'aria-describedby': 'wallet-custom-help' }));
     const customError = el('p', { class: 'error', role: 'alert', hidden: true, text: t('That does not look like a Cosmos address. It starts with cosmos1.') });
     const useCustom = () => {
       const address = customInput.value.trim();
@@ -1329,6 +1593,7 @@ const pages = {
       const quiz = me.cryptoQuiz || { step: 0, stopped: false };
       if (quiz.stopped) return [el('p', { class: 'soft', text: t('Crypto is not for you right now. You can still play, and your player is safe. You can come back to this later.') }),
         el('div', { class: 'actions' }, button(t('Start over later'), () => { me.cryptoQuiz = { step: 0, stopped: false }; store.save(); render(); }))];
+      /** @param {string} colour */
       const reply = (colour) => {
         if (colour === 'red') me.cryptoQuiz = { step: 0, stopped: true };
         else { me.cryptoQuiz = { step: quiz.step + 1, stopped: false }; if (quiz.step + 1 >= QUIZ.length) me.cryptoReady = true; }
@@ -1349,7 +1614,7 @@ const pages = {
     ]);
     const walletBody = !me.cryptoReady && !me.wallet ? cryptoQuiz()
       : me.wallet
-      ? [el('p', { class: 'address', text: shortAddress(me.wallet) + (me.walletCustom ? ' · ' + t('custom') : '') }), el('div', { class: 'actions' }, button(t('Disconnect'), () => { me.wallet = null; me.walletCustom = false; me.walletApp = null; me.dao = null; store.save(); render(); }, 'clay')), daoPanel(me)]
+      ? [el('p', { class: 'address', text: shortAddress(me.wallet) + (me.walletCustom ? ' · ' + t('custom') : '') }), el('div', { class: 'actions' }, button(t('Disconnect'), () => { me.wallet = null; me.walletCustom = false; me.walletApp = null; me.dao = null; store.save(); render(); }, 'clay')), daoPanel(/** @type {Player & { wallet: string }} */ (me))]
       : [el('p', { class: 'hint', text: t('Your crypto wallet, your funds, your fun.') }),
         el('p', { class: 'soft', text: t('New to crypto? You do not need it to play. Skip this step.') }),
         el('p', { class: 'soft', text: t('We only ever read your public address. Never share your secret words with anyone, this site included.') }),
@@ -1362,13 +1627,14 @@ const pages = {
         message];
     // Sharing is opt-in: the box starts unticked for a new player, and an unticked player's games are never sent.
     const googleBody = [...googleOption(me),
-      el('label', { class: 'check' }, [el('input', { id: 'share', type: 'checkbox', checked: !!me.share && !!me.session, disabled: !me.session, onchange: (e) => { me.share = e.target.checked; store.save(); } }), el('span', { text: t('Add my mosaics to the public gallery') })]),
+      el('label', { class: 'check' }, [el('input', { id: 'share', type: 'checkbox', checked: !!me.share && !!me.session, disabled: !me.session, onchange: (e) => { me.share = /** @type {HTMLInputElement} */ (e.target).checked; store.save(); } }), el('span', { text: t('Add my mosaics to the public gallery') })]),
       me.session ? null : el('small', { class: 'soft', text: t('Only players signed in with Google can share games. Without it, everything stays on this device.') })];
     // One way of keeping a player: a drawing, a name, one line. With a `body` it unfolds when tapped.
+    /** @param {string} key @param {string} art @param {string} title @param {string} line @param {Child[] | null} body @param {boolean} chosen */
     const way = (key, art, title, line, body, chosen) => {
       const head = [el('span', { class: 'pick-art', html: sketch(art) }), el('span', { class: 'pick-words' }, [el('span', { class: 'pick-title', text: title }), line ? el('span', { class: 'pick-text', text: line }) : null]), el('span', { class: 'keep-mark', 'aria-hidden': 'true' })];
       if (!body) return el('div', { class: 'keep' + (chosen ? ' chosen' : '') + (key === 'wallet' ? ' shut' : '') }, el('div', { class: 'keep-head' }, head));
-      const box = el('details', { class: 'keep' + (chosen ? ' chosen' : ''), name: 'keep', open: keepOpen === key }, [el('summary', {}, head), el('div', { class: 'keep-body' }, body)]);
+      const box = /** @type {HTMLDetailsElement} */ (el('details', { class: 'keep' + (chosen ? ' chosen' : ''), name: 'keep', open: keepOpen === key }, [el('summary', {}, head), el('div', { class: 'keep-body' }, body)]));
       box.addEventListener('toggle', () => { if (box.open) keepOpen = key; else if (keepOpen === key) keepOpen = null; });
       return box;
     };
@@ -1384,10 +1650,11 @@ const pages = {
   },
 
   play() {
-    const s = game.screen, me = store.current();
+    const s = game.screen, me = /** @type {Player} */ (store.current());
     if (s === 'opponent') {
       // Who to play against: three cards with a drawing each. The last choice is remembered, so the green arrow is
       // ready at once; the cards only choose, the arrow goes on, like everywhere else in a game.
+      /** @type {Record<string, () => void>} */
       const ways = { beep: () => { game.versus = null; screen('draw8'); }, human: () => screen('pick'), world: () => screen('worlds') };
       if (!ways[game.rival]) game.rival = 'beep';
       const bar = () => setHud([arrow('prev', t('Back'), () => {}, { disabled: true }),
@@ -1412,7 +1679,7 @@ const pages = {
     if (s === 'worlds') return pickWorld();
     const { small: sSize, big: bSize, board: worldSize } = sizes(game.level), growing = !!game.parent;
     if (s === 'draw8') return drawScreen({ cells: game.small, size: sSize, step: t('Level 1 of 3'), title: growing ? t('Draw on the {n} by {n} square', { n: sSize }) : t('Draw on the small square'),
-      text: growing ? t('You are growing {name}’s world. Tap or drag to bring squares to life; pinch with two fingers to zoom.', { name: game.parent.name || t('a player') }) : t('Click cells to bring them to life. 8 by 8, anything you like.'),
+      text: growing ? t('You are growing {name}’s world. Tap or drag to bring squares to life; pinch with two fingers to zoom.', { name: /** @type {ParentWorld} */ (game.parent).name || t('a player') }) : t('Click cells to bring them to life. 8 by 8, anything you like.'),
       next: [t('Next square'), 'draw16'], density: 0.35, back: growing ? null : undefined });
     if (s === 'draw16') return drawScreen({ cells: game.big, size: bSize, step: t('Level 2 of 3'), title: growing ? t('Draw on the {n} by {n} square', { n: bSize }) : t('Now the bigger square'),
       text: growing ? t('Your two drawings join the world where it ended, on a board of {n} by {n}.', { n: worldSize }) : t('16 by 16 this time. Your first drawing will sit right next to it on the final board.'),
@@ -1429,18 +1696,19 @@ const pages = {
       ], board);
       return twoColumns([
         roundHead(stepper(3, t('Level 3 of 3'))), el('h1', { text: t('Make your prophecy') }),
-        el('p', { text: growing ? t('Your drawings have joined {name}’s world: {n} by {n} squares and up to {c} generations. Does life continue, or die out? {ai} takes the other side.', { name: game.parent.name || t('a player'), n: worldSize, c: sizes(game.level).cap, ai: AI_NAME })
+        el('p', { text: growing ? t('Your drawings have joined {name}’s world: {n} by {n} squares and up to {c} generations. Does life continue, or die out? {ai} takes the other side.', { name: /** @type {ParentWorld} */ (game.parent).name || t('a player'), n: worldSize, c: sizes(game.level).cap, ai: AI_NAME })
           : t('Your two drawings are on the 32 by 32 board. Does life continue, or die out? Whatever you choose, {ai} takes the other side. Decide before anything moves.', { ai: AI_NAME }) }),
         me.share ? el('small', { class: 'soft', text: t('Your mosaic will join the public gallery, without your name.') }) : null,
       ], board);
     }
     // result
-    const run = game.run, said = (lives) => (lives ? t('Continues') : t('Dies out'));
+    const run = /** @type {World} */ (game.run), said = (/** @type {boolean} */ lives) => (lives ? t('Continues') : t('Dies out'));
+    /** @param {string} label @param {string} value */
     const stat = (label, value) => el('div', {}, [el('span', { text: label }), el('span', { text: value })]);
     const view = worldView(run.size, run.done ? t('Your mosaic') : t('The board while it runs')), board = view.el;
     if (!run.done) {
       board.classList.add('running', 'wild'); view.show(run.board);
-      const pausing = { icon: 'pause', label: t('Pause'), kind: 'busy' }, resuming = { icon: 'play', label: t('Play'), kind: 'go' };
+      const pausing = /** @type {PadFace} */ ({ icon: 'pause', label: t('Pause'), kind: 'busy' }), resuming = /** @type {PadFace} */ ({ icon: 'play', label: t('Play'), kind: 'go' });
       setHud([playPad({ ...(game.paused ? resuming : pausing), onclick: (pad) => {
         if (game.paused) { game.paused = false; runWorld(); pad.set(pausing); } else { game.paused = true; clearInterval(game.timer); pad.set(resuming); }
       } }), arrow('next', t('Skip to the end'), () => { run.finish(); if (game.replaying) { game.replaying = false; clearInterval(game.timer); render(); } else finish(); }, { icon: 'skip' })]);
@@ -1453,23 +1721,23 @@ const pages = {
       ], board);
     }
     if (game.versus) { // against a human: the two prophecies are compared, and Pip says a word about how it went
-      const d = duel(game.last);
-      view.mosaic(game.last.fullLevels || game.last.levels, game.last.right);
+      const d = duel(/** @type {LastGame} */ (game.last));
+      view.mosaic(/** @type {LastGame} */ (game.last).fullLevels || /** @type {LastGame} */ (game.last).levels, /** @type {LastGame} */ (game.last).right);
       setHud(resultBar());
       return twoColumns([
         roundHead(kicker(t('Mosaic saved on this device'))), el('h1', { text: d.text }),
-        el('div', { class: 'pip-says' }, [el('div', { class: 'pip-face', html: pipFace(t('Pip, a little ghost with antennae'), pipBody(pipBet())) }), el('p', { text: t(pipLine(d.won === null ? 'neutral' : d.won ? 'win' : 'lose', run.alive, store.current() && store.current().ageGroup)) })]),
+        el('div', { class: 'pip-says' }, [el('div', { class: 'pip-face', html: pipFace(t('Pip, a little ghost with antennae'), pipBody(pipBet())) }), el('p', { text: t(pipLine(d.won === null ? 'neutral' : d.won ? 'win' : 'lose', run.alive, store.current() && /** @type {Player} */ (store.current()).ageGroup)) })]),
         el('p', { class: 'soft small', text: t('Games against humans stay on this device and do not count on the leaderboard.') }),
         el('div', { class: 'stats' }, [stat(t('You said'), said(game.guess === 'lives')), stat(t('They said'), said(game.versus.guess === 'lives')), stat(t('Generations'), String(run.gen))]),
       ], board);
     }
-    const last = game.last;
+    const last = /** @type {LastGame} */ (game.last);
     view.mosaic(last.fullLevels || last.levels, last.right);
     setHud(resultBar());
-    const me_ = store.current(), tally = score(me_);
+    const me_ = /** @type {Player} */ (store.current()), tally = score(me_);
     let streak = 0; for (const g of againstPip(me_)) { if (g.right !== last.right) break; streak++; }
     // Pip's built-in line for this outcome and age group, used when no AI reply came back.
-    const builtIn = t(pipLine(last.right ? 'win' : 'lose', run.alive, store.current() && store.current().ageGroup));
+    const builtIn = t(pipLine(last.right ? 'win' : 'lose', run.alive, store.current() && /** @type {Player} */ (store.current()).ageGroup));
     const pipSays = last.waiting ? t('Pip is thinking…') : last.pip || builtIn;
     return twoColumns([
       roundHead(kicker(last.shared ? t('Mosaic saved to the gallery') : t('Mosaic saved on this device'))),
@@ -1491,6 +1759,7 @@ const pages = {
     const more = button(t('Show more'), () => load(more.dataset.next)); more.hidden = true;
     const serverKinds = galleryKinds.filter((k) => k !== 'device'), deviceToo = galleryKinds.includes('device');
     const localGames = () => store.list().filter((p) => p.gate === 'ok').flatMap((p) => againstPip(p)).sort((x, y) => (x.at < y.at ? -1 : 1)).reverse();
+    /** @param {Mosaic} m */
     const open = async (m) => {
       let full = m;
       const fromServer = !m.at; // games kept on this device carry 'at'; the gallery's carry 'createdAt'
@@ -1501,24 +1770,24 @@ const pages = {
       try { startGrid = await startOf(full); } catch { startGrid = null; }
       if (startGrid) startView.show(startGrid);
       const endView = worldView(size, t('Mosaic'));
-      endView.mosaic(full.levels || m.levels, m.right);
+      endView.mosaic(/** @type {string} */ (full.levels || m.levels), m.right); // only games with a mosaic are in the gallery
       galleryPlayer(startView, startGrid, size, level);
       const verdict = el('p', { class: 'soft', role: 'status' });
       // Any finished world can grow, shared or kept on this device, as long as it is not at its biggest yet.
       const grow = full.small && level < MAX_LEVEL ? button(t('Continue this world'), async () => {
-        grow.disabled = true;
-        if (!(await growWorld(full))) { grow.disabled = false; verdict.className = 'soft'; verdict.textContent = t('The check could not run right now. Try again later.'); }
+        /** @type {HTMLButtonElement} */ (grow).disabled = true;
+        if (!(await growWorld(full))) { /** @type {HTMLButtonElement} */ (grow).disabled = false; verdict.className = 'soft'; verdict.textContent = t('The check could not run right now. Try again later.'); }
       }, 'primary') : null;
       if (grow) grow.setAttribute('data-tip', t(handbookText('world.grow')));
       const check = full.proof ? button(t('Check this game'), async () => {
-        check.disabled = true; verdict.textContent = t('Checking…');
+        /** @type {HTMLButtonElement} */ (check).disabled = true; verdict.textContent = t('Checking…');
         try {
           const ok = await checkGame(full);
           verdict.className = ok ? 'hint alive' : 'error';
           verdict.textContent = ok ? t('Fair: replayed on this device with the same outcome, and found in the ledger for {day}.', { day: ok.day }) : t('This game did not check out.');
           if (ok && ok.anchor) verdict.append(' ' + t('That day is written on {chain}.', { chain: ok.anchor.chainId }) + ' ', ok.anchor.url ? el('a', { href: ok.anchor.url, target: '_blank', rel: 'noopener', text: t('See it on the chain') }) : '');
         } catch { verdict.className = 'soft'; verdict.textContent = t('The check could not run right now. Try again later.'); }
-        check.disabled = false;
+        /** @type {HTMLButtonElement} */ (check).disabled = false;
       }) : null;
       detail.replaceChildren(
         el('div', { class: 'pair' }, [startGrid ? el('figure', {}, [start, el('figcaption', { text: t('Start') })]) : null,
@@ -1535,8 +1804,11 @@ const pages = {
       );
       detail.hidden = false; detail.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'nearest' });
     };
+    /** @type {Set<string>} */
     const seen = new Set();
+    /** @param {Mosaic[]} list */
     const add = (list) => list.filter((m) => m.levels && !seen.has(m.id) && seen.add(m.id)).forEach((m) => grid.append(galleryTile(m, open))); // a game without its mosaic has no picture to show
+    /** @param {string} [before] */
     const load = async (before) => {
       if (deviceToo && !before) add(localGames());
       if (deviceToo && !serverKinds.length) { note.textContent = grid.children.length ? t('Games played on this device.') : t('No games on this device yet.'); return; }
@@ -1551,6 +1823,7 @@ const pages = {
       }
     };
     load();
+    /** @param {string} k @param {string} label */
     const chip = (k, label) => el('button', { class: 'person', type: 'button', 'aria-pressed': String(galleryKinds.includes(k)), text: label,
       onclick: () => { galleryKinds = galleryKinds.includes(k) ? galleryKinds.filter((x) => x !== k) : [...galleryKinds, k]; render(); } });
     const filters = el('div', { class: 'people tabs filters', role: 'group', 'aria-label': t('Show games from') }, [
@@ -1562,7 +1835,7 @@ const pages = {
     const me = store.current();
     const lastGame = me && me.games[0];
     const url = SITE_URL + '/' + (lastGame && lastGame.shared ? '?invite=' + lastGame.id : '');
-    const field = el('input', { id: 'invite-link', type: 'text', readonly: true, value: url, onfocus: (e) => e.target.select() });
+    const field = el('input', { id: 'invite-link', type: 'text', readonly: true, value: url, onfocus: (e) => /** @type {HTMLInputElement} */ (e.target).select() });
     const done = el('p', { class: 'soft', role: 'status' });
     const copy = async () => { try { await navigator.clipboard.writeText(mine ? words + ' ' + url : url); done.textContent = t('Link copied.'); } catch { field.focus(); done.textContent = t('Select the link and copy it.'); } };
     const mine = me && me.games.length ? score(me) : null;
@@ -1581,17 +1854,18 @@ const pages = {
 
   // Behind the avatar: friends, the community board and (one day) messages. Leaving is in the bar at the bottom.
   players() {
-    const me = store.current();
+    const me = /** @type {Player} */ (store.current());
     const status = el('p', { class: 'soft', role: 'status' });
     const erase = async () => {
       status.textContent = t('Erasing…');
-      const gone = (job) => job.then(() => true, (error) => error.status === 404);
-      const results = await Promise.all([gone(api.erasePlayer(me.tag)), ...(me.session ? [gone(api.deleteAccount(me.session))] : []), ...me.games.filter((g) => g.deleteToken).map((g) => gone(api.deleteGame(g.id, g.deleteToken)))]);
+      /** @param {Promise<unknown>} job */
+      const gone = (job) => job.then(() => true, (/** @type {import('./api.js').ApiError} */ error) => error.status === 404);
+      const results = await Promise.all([gone(api.erasePlayer(me.tag)), ...(me.session ? [gone(api.deleteAccount(me.session))] : []), ...me.games.filter((g) => g.deleteToken).map((g) => gone(api.deleteGame(g.id, /** @type {string} */ (g.deleteToken))))]);
       const failed = results.filter((ok) => !ok).length;
       if (failed) { status.textContent = t('{n} games could not be erased from the gallery. Try again when you are online.', { n: failed }); return; }
       (inbox.clear(me.id), store.remove(me.id)); go('home');
     };
-    const shareBox = el('input', { id: 'share', type: 'checkbox', checked: me.share, onchange: (e) => { me.share = e.target.checked; store.save(); } });
+    const shareBox = /** @type {HTMLInputElement} */ (el('input', { id: 'share', type: 'checkbox', checked: me.share, onchange: (e) => { me.share = /** @type {HTMLInputElement} */ (e.target).checked; store.save(); } }));
     const mine = score(me);
     const friends = store.list().filter((p) => p.id !== me.id);
     return twoColumns([
@@ -1620,11 +1894,14 @@ const pages = {
     const table = el('table', { class: 'board-table' });
     // Click a heading to sort. The rank column is the default order, the order the server gives.
     const cols = [['rank', t('Rank')], ['handle', t('Player')], ['wins', t('Wins')], ['losses', t('Losses')], ['games', t('Games')]];
+    /** @typedef {{ handle: string, wins: number, games: number }} BoardRow */
+    /** @type {BoardRow[]} */
     let shown = [], sortKey = 'rank', sortDir = 1;
+    /** @param {BoardRow} r @param {string} key */
     const valueOf = (r, key) => (key === 'handle' ? r.handle : key === 'losses' ? r.games - r.wins : key === 'games' ? r.games : r.wins);
     const draw = () => {
       const order = shown.map((r, i) => ({ r, i }));
-      if (sortKey !== 'rank') order.sort((a, b) => { const x = valueOf(a.r, sortKey), y = valueOf(b.r, sortKey); const c = typeof x === 'string' ? x.localeCompare(y) : x - y; return c * sortDir || a.i - b.i; });
+      if (sortKey !== 'rank') order.sort((a, b) => { const x = valueOf(a.r, sortKey), y = valueOf(b.r, sortKey); const c = typeof x === 'string' ? x.localeCompare(/** @type {string} */ (y)) : x - /** @type {number} */ (y); return c * sortDir || a.i - b.i; });
       table.replaceChildren(
         el('thead', {}, el('tr', {}, cols.map(([key, label]) => el('th', { scope: 'col', 'aria-sort': sortKey === key ? (sortDir === 1 ? 'ascending' : 'descending') : 'none' },
           el('button', { class: 'linklike quiet', type: 'button', text: label + (sortKey === key ? (sortDir === 1 ? ' ▲' : ' ▼') : ''), onclick: () => { if (sortKey === key) sortDir = -sortDir; else { sortKey = key; sortDir = key === 'handle' ? 1 : -1; } draw(); } }))))),
@@ -1632,6 +1909,7 @@ const pages = {
           el('td', { text: String(i + 1) }), el('td', {}, [faceEl(moodOf(r.wins, r.games), (n) => t('Mood: {m}', { m: t(n) })), ' ' + r.handle + (r.handle === myHandle ? ` (${t('You')})` : '')]), el('td', { text: String(r.wins) }), el('td', { text: String(r.games - r.wins) }), el('td', { text: String(r.games) })]))),
       );
     };
+    /** @param {BoardRow[]} rows */
     const fill = (rows) => { shown = rows; draw(); };
     const locals = store.list().filter((p) => p.gate === 'ok');
     api.leaderboard().then(({ players }) => {
@@ -1644,6 +1922,8 @@ const pages = {
 
     // The game's own scoreboard: everyone on one side, Pip on the other.
     const tally = el('div', { class: 'tally' }), values = el('div', { class: 'values' });
+    /** @typedef {Omit<import('./api.js').World, 'games'>} WorldTotals the world's totals; the offline ones have no game count, and none is needed */
+    /** @param {WorldTotals} totals */
     const showWorld = ({ worldWins, pipWins, values: counts }) => {
       const total = worldWins + pipWins, share = total ? Math.round((worldWins / total) * 100) : 50;
       tally.replaceChildren(
@@ -1656,9 +1936,11 @@ const pages = {
         : [el('p', { class: 'soft', text: t('No answers yet.') })]));
     };
     const world = api.world().catch(() => { // offline: the same numbers from the players on this device
-      const games = locals.flatMap((p) => againstPip(p)), counts = {};
+      const games = locals.flatMap((p) => againstPip(p)), counts = /** @type {Record<string, number>} */ ({});
       locals.forEach((p) => { if (p.value) counts[p.value] = (counts[p.value] || 0) + 1; });
+      /** @param {string} g */
       const side = (g) => { const mine = games.filter((x) => x.guess === g); return { games: mine.length, wins: mine.filter((x) => !x.right).length }; };
+      /** @type {Record<string, { games: number, wins: number }>} */
       const teams = { red: { games: 0, wins: 0 }, green: { games: 0, wins: 0 }, blue: { games: 0, wins: 0 } };
       locals.forEach((p) => { if (p.team) for (const g of againstPip(p)) { teams[p.team].games++; if (g.right) teams[p.team].wins++; } });
       return ({ teams, pip: { betContinues: side('dies'), betDiesOut: side('lives') }, worldWins: games.filter((g) => g.right).length, pipWins: games.filter((g) => !g.right).length, values: Object.entries(counts).map(([value, players]) => ({ value, players })).sort((a, b) => b.players - a.players) });
@@ -1666,8 +1948,10 @@ const pages = {
 
     // Pip's own record and the game's own standing come from the same totals.
     const pipRecord = el('div', { class: 'values' }), standing = el('p', { class: 'display standing' });
+    /** @param {WorldTotals} totals */
     const showRest = ({ worldWins, pipWins, pip }) => {
       const total = worldWins + pipWins;
+      /** @param {string} label @param {{ games: number, wins: number }} r */
       const row = (label, r) => el('div', { class: 'value-row' }, [el('span', { text: label }), el('div', { class: 'bar' }, el('div', { style: `width:${r.games ? (r.wins / r.games) * 100 : 0}%` })), el('span', { text: t('Won {w}, lost {l}', { w: r.wins, l: r.games - r.wins }) })]);
       pipRecord.replaceChildren(
         el('p', { class: 'hint', text: t('{ai} has won {w} of {n} games.', { ai: AI_NAME, w: pipWins, n: total }) }),
@@ -1678,9 +1962,11 @@ const pages = {
     };
     // This round's question: which colour is the best colour? Wins against Beep, by team.
     const teamsBox = el('div', { class: 'team-race' });
+    /** @param {WorldTotals} w */
     const showTeams = (w) => {
       const teams = w.teams || { red: { games: 0, wins: 0 }, green: { games: 0, wins: 0 }, blue: { games: 0, wins: 0 } };
       const most = Math.max(1, ...Object.values(teams).map((x) => x.wins)), top = Math.max(...Object.values(teams).map((x) => x.wins));
+      /** @type {Record<string, string>} */
       const names = { red: t('Red'), green: t('Green'), blue: t('Blue') };
       teamsBox.replaceChildren(...['red', 'green', 'blue'].map((k) => el('div', { class: 'team-row' + (me && me.team === k ? ' mine' : '') + (top > 0 && teams[k].wins === top ? ' leading' : '') }, [
         faceEl(moodOf(teams[k].wins, teams[k].games), (n) => t('Mood: {m}', { m: t(n) })),
@@ -1693,7 +1979,7 @@ const pages = {
     const stars = el('div', { class: 'stars', role: 'img', 'aria-label': t('{n} of 5 stars', { n: GAME_STARS }) },
       [1, 2, 3, 4, 5].map((i) => el('span', { class: i <= GAME_STARS ? 'star-on' : 'star-off', html: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.2 6.6.8-4.9 4.6 1.3 6.6L12 17.4l-5.9 3.3 1.3-6.6L2.5 9.5l6.6-.8Z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>' })));
     const tabs = [['teams', t('Teams')], ['humans', t('Humans')], ['ai', t('The AI')], ['game', t('The game')]];
-    const panels = {
+    const panels = /** @type {Record<string, Child[]>} */ ({
       teams: [
         el('h2', { class: 'section', text: t('Which colour is the best colour?') }),
         el('p', { class: 'soft', text: t('Every win against {ai} counts for the winner’s team. Red, green or blue: which one wins this round?', { ai: AI_NAME }) }), teamsBox,
@@ -1717,7 +2003,7 @@ const pages = {
         el('p', { class: 'progress', text: t('Coming soon') }),
         el('p', { class: 'soft', text: t('The medal starts as bronze. When enough of the world has played, it turns gold and we announce the winners of the Game of Life.') }),
       ],
-    };
+    });
     return column([
       kicker(t('Leaderboard')),
       el('div', { class: 'people tabs', role: 'group', 'aria-label': t('Leaderboard') }, tabs.map(([id, label]) => el('button', { class: 'person', type: 'button', 'aria-pressed': String(id === boardTab), text: label, onclick: () => { boardTab = id; render(); } }))),
@@ -1726,6 +2012,7 @@ const pages = {
   },
 
   language() {
+    /** @param {string} code */
     const choose = (code) => {
       setLanguage(code); store.setLanguage(code);
       if (firstRun) { firstRun = false; showSplash(); go('home'); } else render();
@@ -1733,9 +2020,10 @@ const pages = {
     // Two levels: the group first (Germanic, Slavic, … Animal), then the languages inside the one group that is open.
     const current = language();
     const open = langGroup || (LANGUAGE_GROUPS.find(([, codes]) => codes.includes(current)) || LANGUAGE_GROUPS[0])[0];
-    const pickGroup = (name) => { langGroup = name; render(); const again = document.querySelector(`[data-group="${name}"]`); if (again) again.focus(); };
+    /** @param {string} name */
+    const pickGroup = (name) => { langGroup = name; render(); const again = /** @type {HTMLElement | null} */ (document.querySelector(`[data-group="${name}"]`)); if (again) again.focus(); };
     const tabs = el('div', { class: 'people tabs', role: 'group', 'aria-label': t('Language groups') }, LANGUAGE_GROUPS.map(([name]) => el('button', { class: 'person', type: 'button', 'data-group': name, 'aria-pressed': String(name === open), text: t(name), onclick: () => pickGroup(name) })));
-    const [, codes] = LANGUAGE_GROUPS.find(([name]) => name === open);
+    const [, codes] = /** @type {[string, string[]]} */ (LANGUAGE_GROUPS.find(([name]) => name === open));
     const sub = el('section', { class: 'lang-group' }, [
       el('h2', { text: t(open) }),
       el('div', { class: 'people' }, codes.map((code) => el('button', { class: 'person', type: 'button', lang: isAnimal(code) ? 'en' : code, 'aria-pressed': String(code === current), onclick: () => choose(code) }, LANGUAGES[code])).concat(open === 'Animal' ? [soonChip(t('Planet Earth'))] : [])),
@@ -1754,7 +2042,8 @@ const pages = {
   // The end credits: one screen at a time. The first one flies past for five seconds, the next stays for three,
   // and each after that for one. The footer moves between screens, so the player can always go on.
   credits() {
-    const line = (role, names) => el('div', { class: 'credit-block' }, [role ? el('p', { class: 'role', text: role }) : null, ...[].concat(names).map((n) => el('p', { class: 'name', text: n }))]);
+    /** @param {string | null} role @param {string | string[]} names */
+    const line = (role, names) => el('div', { class: 'credit-block' }, [role ? el('p', { class: 'role', text: role }) : null, .../** @type {string[]} */ ([]).concat(names).map((n) => el('p', { class: 'name', text: n }))]);
     const dedication = t('Daddy, I\'m not afraid of ghosts anymore. You helped me through that. Thanks a lot.');
     const screens = [
       { seconds: 5, node: () => el('div', { class: 'flyby credit-fly', }, [...Array(9)].map((_, i) => el('span', { text: dedication, style: `top:${4 + i * 11}%;animation-delay:${(-i * 1.1).toFixed(1)}s;animation-duration:${9 + (i % 3) * 2}s;font-size:${15 + (i % 3) * 4}px` }))) },
@@ -1784,10 +2073,11 @@ const pages = {
       { seconds: 4, node: () => line(t('And dedicated to'), [t('Moms, dads, sisters and brothers'), t('But mostly, best friends')]) },
       { seconds: 1, node: () => el('p', { class: 'display roll-title', text: t('The end') }) },
     ];
-    let index = 0, timer = null;
+    let index = 0, timer = /** @type {Timer | undefined} */ (undefined);
     const stage = el('div', { class: 'credit-stage', 'aria-live': 'polite' });
     const view = el('div', { class: 'credits-view' }, [kicker(t('Credits')), el('div', { class: 'roll-window credit-screen', tabindex: 0, 'aria-label': t('Credits') }, stage)]);
     const last = screens.length - 1;
+      /** @param {number} i */
       const show = (i) => {
       clearTimeout(timer);
       index = Math.max(0, Math.min(last, i));
@@ -1806,11 +2096,11 @@ const pages = {
   // and Pip flies off to the next universe when the player exits. Calm mode skips the motion.
   finale() {
     const scene = el('div', { class: 'finale' + (calm ? ' calm' : ''), role: 'region', 'aria-label': t('The end') });
-    const exit = button(t('Exit'), () => {
+    const exit = /** @type {HTMLButtonElement} */ (button(t('Exit'), () => {
       scene.classList.add('flying');
       exit.disabled = true;
       setTimeout(() => { head('jump'); go('home'); }, calm ? 0 : 1800);
-    }, 'clay');
+    }, 'clay'));
     exit.classList.add('exit');
     scene.replaceChildren(
       el('div', { class: 'finale-logo' }, [
@@ -1832,11 +2122,17 @@ const pages = {
   // A heart that is on its way is orange (in progress); it turns green the day `reached` is set in config.js.
   friends() {
     const me = store.current();
+    /** @typedef {(typeof PIP_FRIENDS)[number]} Hero */
+    /** @param {Hero} f */
     const stateOf = (f) => (f.memory ? 'memory' : f.reached ? 'reached' : 'way');
+    /** @type {Record<string, string>} */
     const STATE = { memory: t('In memory'), way: t('On the way'), reached: t('Reached') };
+    /** @param {Hero} f */
     const who = (f) => (f.office ? t(f.who) : plain(f.who));
     const living = PIP_FRIENDS.filter((f) => !f.memory), reached = living.filter((f) => f.reached).length;
+    /** @param {Hero} f */
     const mark = (f) => el('span', { class: 'hero-mark', 'aria-hidden': 'true', html: stateOf(f) === 'memory' ? HERO_STAR : HERO_HEART });
+    /** @param {Hero} f @param {boolean} [big] */
     const badge = (f, big = false) => el('span', { class: `hero-badge ${stateOf(f)}` + (big ? ' big' : ''), 'aria-hidden': 'true' },
       [el('span', { class: 'hero-emblem', text: f.icon }), big ? el('span', { class: 'hero-orbit' }, el('span', { class: 'hero-orbit-mark', html: stateOf(f) === 'memory' ? HERO_STAR : HERO_HEART })) : null]);
     const poster = el('div', { class: 'hero-poster', 'aria-hidden': 'true', hidden: true });
@@ -1846,6 +2142,7 @@ const pages = {
       mark(f), el('span', { class: 'sr-only', text: STATE[stateOf(f)] })]));
     const list = el('ol', { class: 'hero-list' }, rows.map((r) => el('li', {}, r)));
     // The spotlight: one hero, large, in front of the list.
+    /** @param {number} i */
     const spot = (i) => {
       at = i;
       rows.forEach((r, k) => r.setAttribute('aria-pressed', String(k === i)));
@@ -1894,10 +2191,10 @@ const pages = {
   },
 
   hero() {
-    const me = store.current();
+    const me = /** @type {Player} */ (store.current());
     const saved = me.hero || { name: '', why: '' };
-    const name = el('input', { id: 'hero-name', type: 'text', maxlength: 60, value: saved.name, autocomplete: 'off' });
-    const why = el('textarea', { id: 'hero-why', rows: 4, maxlength: 400 }); why.value = saved.why;
+    const name = /** @type {HTMLInputElement} */ (el('input', { id: 'hero-name', type: 'text', maxlength: 60, value: saved.name, autocomplete: 'off' }));
+    const why = /** @type {HTMLTextAreaElement} */ (el('textarea', { id: 'hero-why', rows: 4, maxlength: 400 })); why.value = saved.why;
     const status = el('p', { class: 'soft', role: 'status' });
     const save = () => { me.hero = { name: name.value.trim(), why: why.value.trim() }; store.save(); status.textContent = t('Saved on this device. It is never sent anywhere.'); };
     stepBar({ back: () => go('friends'), next: save, nextLabel: t('Save'), nextIcon: 'check' });
@@ -1913,10 +2210,13 @@ const pages = {
   donate() {
     const me = store.current();
     const adult = !!me && !!me.ageGroup && me.ageGroup !== '16-17';
+    /** @param {string} gift */
     const store_ = (gift) => `${STORE_URL}?gift=${gift}&group=${adult ? 'adult' : 'young'}`;
     const soon = () => el('p', { class: 'progress', text: t('Coming soon') });
     const adultsOnly = () => el('p', { class: 'soft', text: t('Only for players of 18 and over.') });
+    /** @param {string} href @param {boolean} [outside] */
     const give = (href, outside) => el('a', { class: 'btn primary', href, target: outside ? '_blank' : null, rel: outside ? 'noopener' : null, text: t('Give') });
+    /** @param {string} title @param {string} ask @param {string} text @param {Child} action */
     const card = (title, ask, text, action) => el('div', { class: 'option' }, [el('p', { class: 'kicker', text: ask }), el('h2', { text: title }), el('p', { class: 'soft', text }), action]);
     return column([
       kicker(t('Donate')), el('h1', { text: t('Pip gave you a game. Would you give something back?') }),
@@ -1962,6 +2262,7 @@ const pages = {
       plain('You may do all of that under any open-source licence you choose, as long as the Open Source Initiative has approved it.'),
       plain('If you choose none, the GNU Affero General Public License, version 3, applies.'),
     ];
+    /** @param {string[]} points */
     const list = (points) => el('ul', { class: 'plain' }, points.map((p) => el('li', { text: p })));
     return column([
       kicker(t('About')), el('h1', { text: plain('What we keep, and what we never see') }),
@@ -1982,10 +2283,13 @@ const pages = {
 
 // ---------- the DAO ----------
 // A public list of wallet players who chose to join. The wallet signs a plain message: no funds move, no key leaves the wallet.
+// Shown only for a player with a wallet.
+/** @param {Player & { wallet: string }} me */
 function daoPanel(me) {
   const status = el('p', { class: 'soft', role: 'status' });
   const box = el('div', { class: 'dao' }, [el('h3', { text: t('The Violent Night DAO') }), status]);
   const canSign = !!me.walletApp && availableWallets().some((w) => w.id === me.walletApp);
+  /** @param {'join' | 'leave'} action */
   const act = async (action) => {
     status.textContent = t('Waiting for your wallet…');
     try {
@@ -2002,7 +2306,7 @@ function daoPanel(me) {
     if (me.dao) {
       status.textContent = '';
       box.append(el('p', { class: 'dao-member', text: t('You are a member as {name}, since {date}.', { name: me.dao.name || me.dao.handle, date: me.dao.joinedAt.slice(0, 10) }) }),
-        canSign ? el('div', { class: 'actions' }, button(t('Leave the DAO'), () => act('leave'), 'clay')) : null);
+        ...(canSign ? [el('div', { class: 'actions' }, button(t('Leave the DAO'), () => act('leave'), 'clay'))] : []));
       return;
     }
     status.textContent = canSign ? t('Join to appear on the DAO members list with your public address and a made-up name. Your wallet signs a message: it costs nothing and moves no funds. You can leave at any time.')
@@ -2014,7 +2318,7 @@ function daoPanel(me) {
   const where = el('p', { class: 'soft small chain-note' });
   box.append(where);
   api.chainStatus().then((c) => {
-    if (c.enabled && c.contract) where.textContent = t('Members are also written to {chain}, a Cosmos blockchain. A blockchain never forgets: after you leave, its history still shows that you were a member.', { chain: c.chainId });
+    if (c.enabled && c.contract) where.textContent = t('Members are also written to {chain}, a Cosmos blockchain. A blockchain never forgets: after you leave, its history still shows that you were a member.', { chain: /** @type {string} */ (c.chainId) });
     else where.replaceChildren(t('We are in {m}: the members list lives on our server. In Beta it moves to a Cosmos testnet.', { m: c.milestone === 'alpha' ? 'Alpha' : c.milestone }) + ' ', el('a', { href: '#roadmap', text: t('See the road') }));
   }).catch(() => {});
   // The server knows best: the profile may have been removed from another device.
@@ -2025,11 +2329,15 @@ function daoPanel(me) {
 // ---------- fair play ----------
 // Anyone can check a game: its fingerprint is recomputed here, the game is replayed here, and the fingerprint is followed
 // up the day's Merkle tree to the root the server publishes (and the DAO chain can anchor). Returns the ledger entry, or false.
+/** @param {Uint8Array} bytes */
 const hex = (bytes) => [...bytes].map((x) => x.toString(16).padStart(2, '0')).join('');
-const fromHex = (h) => Uint8Array.from(h.match(/../g), (x) => parseInt(x, 16));
+/** @param {string} h */
+const fromHex = (h) => Uint8Array.from(/** @type {RegExpMatchArray} */ (h.match(/../g)), (x) => parseInt(x, 16));
+/** @param {Uint8Array<ArrayBuffer>} bytes */
 const sha256 = async (bytes) => new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
 // Replays a game exactly as it was played, following a continued world back to the first one.
 // Returns the finished run when the fingerprint and the outcome match, otherwise null.
+/** @param {Mosaic} m @param {number} [depth] @returns {Promise<World | null>} */
 async function replayChecked(m, depth = 0) {
   if (depth > MAX_LEVEL) return null;
   const lines = m.level ? ['violent-night/game/v2', m.id, m.parent, m.level, m.small, m.big, m.guess, m.alive ? 1 : 0, m.generations, m.createdAt]
@@ -2037,25 +2345,28 @@ async function replayChecked(m, depth = 0) {
   if (hex(await sha256(new TextEncoder().encode(lines.join('\n')))) !== m.proof) return null;
   let start;
   if (m.level) {
-    const parent = await api.getMosaic(m.parent), parentRun = await replayChecked(parent, depth + 1);
+    const parent = await api.getMosaic(/** @type {string} */ (m.parent)), parentRun = await replayChecked(parent, depth + 1);
     if (!parentRun || endState(parentRun) !== parent.end) return null;
-    start = placeContinued(parentRun.board, fromDigits(m.small), fromDigits(m.big), m.level, colorOf(m.team));
-  } else start = place(fromDigits(m.small), fromDigits(m.big), colorOf(m.team));
+    start = placeContinued(parentRun.board, fromDigits(/** @type {string} */ (m.small)), fromDigits(/** @type {string} */ (m.big)), m.level, colorOf(m.team));
+  } else start = place(fromDigits(/** @type {string} */ (m.small)), fromDigits(/** @type {string} */ (m.big)), colorOf(m.team));
   const { board: size, cap } = sizes(m.level || 0);
   const run = createWorld(start, size, cap).finish();
   return run.alive === m.alive && run.gen === m.generations && ((m.guess === 'lives') === run.alive) === m.right ? run : null;
 }
+/** @param {Mosaic} m @returns {Promise<import('./api.js').LedgerProof | false>} */
 async function checkGame(m) {
   if (!(await replayChecked(m))) return false;
   const entry = await api.ledgerProof(m.id);
-  let node = await sha256(Uint8Array.from([0, ...fromHex(m.proof)]));
+  let node = await sha256(Uint8Array.from([0, ...fromHex(/** @type {string} */ (m.proof))]));
   for (const step_ of entry.path) node = await sha256(Uint8Array.from([1, ...(step_.side === 'left' ? [...fromHex(step_.hash), ...node] : [...node, ...fromHex(step_.hash)])]));
   return hex(node) === entry.root ? entry : false;
 }
 // The play button in a gallery game: runs the game from its start on the detail board, and pauses it.
+/** @param {BoardView} view @param {Uint8Array | null} grid @param {number} size @param {number} level */
 function galleryPlayer(view, grid, size, level) {
   clearInterval(galleryTimer);
   if (!grid) return setPlayer(null);
+  /** @type {World | null} */
   let run = null, playing = false;
   const { cap } = sizes(level);
   setPlayer({
@@ -2064,25 +2375,30 @@ function galleryPlayer(view, grid, size, level) {
       if (!run || run.done) run = createWorld(Uint8Array.from(grid), size, cap);
       playing = true;
       clearInterval(galleryTimer);
-      galleryTimer = setInterval(() => { run.tick(); view.show(run.board); if (run.done) { clearInterval(galleryTimer); playing = false; drawFab(); } }, 1000 / (SPEED << level));
+      galleryTimer = setInterval(() => { /** @type {World} */ (run).tick(); view.show(/** @type {World} */ (run).board); if (/** @type {World} */ (run).done) { clearInterval(galleryTimer); playing = false; drawFab(); } }, 1000 / (SPEED << level));
     },
     pause: () => { playing = false; clearInterval(galleryTimer); },
   });
 }
 // ---------- worlds, wherever they are kept ----------
 // A game's level, kept inside what the game knows (0 to MAX_LEVEL) whatever a server or a damaged save says.
+/** @param {{ level?: unknown }} g */
 const levelOf = (g) => Math.min(MAX_LEVEL, Math.max(0, Number(g.level) | 0));
 // A game is on this device, in the gallery on the server, or both. Everything that plays or grows a world asks here.
+/** @param {string} id @returns {GameRecord | null} */
 const deviceGame = (id) => store.list().flatMap((p) => p.games).find((g) => g.id === id) || null;
+/** @param {string} id @returns {Promise<Mosaic>} */
 const anyGame = async (id) => deviceGame(id) || api.getMosaic(id);
 // Where a game started: its drawings, and for a continued world, the world it grew from as it ended.
+/** @param {Mosaic} g @param {number} [depth] @returns {Promise<Uint8Array | null>} */
 async function startOf(g, depth = 0) {
   if (!g.small) return null;
-  if (!g.level) return place(fromDigits(g.small), fromDigits(g.big), colorOf(g.team));
-  const parent = await anyGame(g.parent), end = parent ? await endOf(parent, depth + 1) : null;
-  return end ? placeContinued(fromDigits(end), fromDigits(g.small), fromDigits(g.big), g.level, colorOf(g.team)) : null;
+  if (!g.level) return place(fromDigits(g.small), fromDigits(/** @type {string} */ (g.big)), colorOf(g.team));
+  const parent = await anyGame(/** @type {string} */ (g.parent)), end = parent ? await endOf(parent, depth + 1) : null;
+  return end ? placeContinued(fromDigits(end), fromDigits(g.small), fromDigits(/** @type {string} */ (g.big)), g.level, colorOf(g.team)) : null;
 }
 // How a world ended, cell by cell. The server keeps that for shared games; a game kept on this device is played again here.
+/** @param {Mosaic} g @param {number} [depth] @returns {Promise<string | null>} */
 async function endOf(g, depth = 0) {
   if (g.end) return g.end;
   if (depth > MAX_LEVEL) return null;
@@ -2092,9 +2408,10 @@ async function endOf(g, depth = 0) {
   return endState(createWorld(start, size, cap).finish());
 }
 // Start growing a world: how it ended is looked up (or played again here), then a game begins on a board twice as wide.
+/** @param {Mosaic} g */
 async function growWorld(g) {
   if ((g.level || 0) >= MAX_LEVEL) return false;
-  let full = g, end = null;
+  let full = g, end = /** @type {string | null} */ (null);
   try { if (!g.end && !deviceGame(g.id)) full = await api.getMosaic(g.id); } catch { full = g; }
   try { end = await endOf(full); } catch { end = null; }
   if (!end) return false;
@@ -2107,21 +2424,24 @@ async function growWorld(g) {
 // A round button sits in front of every picture. Press it and that world plays from its start, right in the picture;
 // press again to pause. One world plays at a time, and when it ends the mosaic comes back. Tapping the picture
 // itself opens the game, as before.
-let tileTimer = null, tileStop = null;
+let tileTimer = /** @type {Timer | undefined} */ (undefined), tileStop = /** @type {(() => void) | null} */ (null);
 const TILE_ICON = {
   play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>',
   pause: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg>',
 };
+/** @param {HTMLCanvasElement} canvas @param {Uint8Array} board @param {number} size */
 function paintWorld(canvas, board, size) {
   if (canvas.width !== size) canvas.width = canvas.height = size;
-  const ctx = canvas.getContext('2d'), colors = WORLD_COLORS();
+  const ctx = /** @type {CanvasRenderingContext2D} */ (canvas.getContext('2d')), colors = WORLD_COLORS();
   ctx.fillStyle = WIN[0]; ctx.fillRect(0, 0, size, size);
   for (let i = 0; i < board.length; i++) if (board[i]) { ctx.fillStyle = colors[board[i]] || colors[3]; ctx.fillRect(i % size, Math.floor(i / size), 1, 1); }
 }
+/** @param {Mosaic} m @param {(m: Mosaic) => unknown} open */
 function galleryTile(m, open) {
   const canvas = mosaicCanvas(m.levels, m.right, ''), level = levelOf(m), { board: size, cap } = sizes(level);
+  /** @type {World | null} */
   let run = null, playing = false;
-  const toggle = el('button', { class: 'tile-play', type: 'button', 'data-tip': t(handbookText('tile.play')) });
+  const toggle = /** @type {HTMLButtonElement} */ (el('button', { class: 'tile-play', type: 'button', 'data-tip': t(handbookText('tile.play')) }));
   const paint = () => { toggle.innerHTML = TILE_ICON[playing ? 'pause' : 'play']; toggle.setAttribute('aria-label', `${playing ? t('Pause') : t('Play')}: ${m.id}`); toggle.classList.toggle('playing', playing); };
   const pause = () => { playing = false; clearInterval(tileTimer); if (tileStop === pause) tileStop = null; paint(); };
   const play = async () => {
@@ -2136,7 +2456,7 @@ function galleryTile(m, open) {
     }
     paintWorld(canvas, run.board, size);
     clearInterval(tileTimer);
-    tileTimer = setInterval(() => { run.tick(); if (run.done) { pause(); paintLevels(canvas, m.levels, m.right); } else paintWorld(canvas, run.board, size); }, 1000 / (SPEED << level));
+    tileTimer = setInterval(() => { /** @type {World} */ (run).tick(); if (/** @type {World} */ (run).done) { pause(); paintLevels(canvas, m.levels, m.right); } else paintWorld(canvas, /** @type {World} */ (run).board, size); }, 1000 / (SPEED << level));
   };
   toggle.onclick = () => { buzz(10); if (playing) pause(); else play(); };
   paint();
@@ -2149,16 +2469,19 @@ function galleryTile(m, open) {
 // Worlds to grow, in one list: the games on this device first, then the world's gallery. The picture is the mosaic of
 // how a world went; choosing it starts a game on a board twice as wide, with that world in one corner.
 function pickWorld() {
+  /** @param {Mosaic} g */
   const growable = (g) => g.small && g.big && g.levels && !g.versus && (g.level || 0) < MAX_LEVEL;
   const note = el('p', { class: 'progress', role: 'status', text: t('Loading the gallery…') });
   const grid = el('div', { class: 'gallery' }), seen = new Set();
+  /** @param {Mosaic} g @param {string} from @param {string} face */
   const tile = (g, from, face) => {
     const size = sizes(g.level || 0).board, growth = `${size} → ${size * 2}`;
     return el('button', { class: 'tile', type: 'button', 'aria-label': `${from} ${g.id}, ${growth}`, onclick: async (e) => {
-      const pressed = e.currentTarget; pressed.disabled = true;
+      const pressed = /** @type {HTMLButtonElement} */ (e.currentTarget); pressed.disabled = true;
       if (!(await growWorld(g))) { pressed.disabled = false; note.className = 'soft'; note.textContent = t('The check could not run right now. Try again later.'); }
     } }, [mosaicCanvas(g.levels, g.right, ''), whose(from, face), el('span', { class: 'tile-id', text: growth })]);
   };
+  /** @param {Mosaic[]} games @param {(g: Mosaic) => string} from @param {string} face */
   const add = (games, from, face) => games.filter((g) => growable(g) && !seen.has(g.id) && seen.add(g.id)).slice(0, 24).forEach((g) => grid.append(tile(g, from(g), face)));
   for (const p of store.list().filter((x) => x.gate === 'ok')) add(p.games, () => p.name || t('Player'), faceOf(p));
   const settle = () => { note.className = 'soft'; note.textContent = grid.children.length ? '' : t('No boards here yet.'); };
@@ -2168,24 +2491,29 @@ function pickWorld() {
 }
 
 // Whose board it is: a small face (a robot for Beep, the planet for the world's gallery) and a name.
+/** @param {string} from @param {string} [face] */
 const whose = (from, face = 'human') => el('span', { class: 'tile-who' }, [el('span', { html: sketch(face) }), el('span', { text: from })]);
 
 // ---------- playing against a human ----------
 // The other player's prophecy is already on record; the board decides between the two.
+/** @param {LastGame} last */
 function duel(last) {
-  const theirs = game.versus.guess === (game.run.alive ? 'lives' : 'dies');
+  const theirs = /** @type {Versus} */ (game.versus).guess === (/** @type {World} */ (game.run).alive ? 'lives' : 'dies');
   if (last.right && !theirs) return { won: true, text: t('You beat them.') };
   if (!last.right && theirs) return { won: false, text: t('They beat you.') };
   return { won: null, text: last.right ? t('A draw: you were both right.') : t('A draw: you were both wrong.') };
 }
+/** @param {string} small @param {string} big @param {string} label */
 function startCanvas(small, big, label) {
-  const canvas = el('canvas', { width: N, height: N, role: 'img', 'aria-label': label });
-  const ctx = canvas.getContext('2d'), grid = place(Uint8Array.from(small, Number), Uint8Array.from(big, Number));
+  const canvas = /** @type {HTMLCanvasElement} */ (el('canvas', { width: N, height: N, role: 'img', 'aria-label': label }));
+  const ctx = /** @type {CanvasRenderingContext2D} */ (canvas.getContext('2d')), grid = place(Uint8Array.from(small, Number), Uint8Array.from(big, Number));
   for (let i = 0; i < N * N; i++) { ctx.fillStyle = grid[i] ? '#1F5FA8' : '#EFE6D2'; ctx.fillRect(i % N, Math.floor(i / N), 1, 1); }
   return canvas;
 }
 // Alternates two lists, so the chooser never shows one side on its own first: a human board, then a Beep board, and so on.
+/** @param {HTMLElement[]} human @param {HTMLElement[]} ai */
 function mixBoards(human, ai) {
+  /** @type {HTMLElement[]} */
   const out = [];
   for (let i = 0; i < Math.max(human.length, ai.length); i++) {
     if (i < human.length) out.push(human[i]);
@@ -2195,32 +2523,28 @@ function mixBoards(human, ai) {
 }
 // The alignment of a record: good (green) when most games are won, evil (red) when most are lost, and neutral (orange, the smiley)
 // in between or before there are enough games to tell.
+/** @param {number} wins @param {number} games */
 function alignment(wins, games) {
   if (!games || games < 3) return 'neutral';
   const share = wins / games;
   return share >= 0.55 ? 'good' : share <= 0.45 ? 'evil' : 'neutral';
 }
-// Lawful, neutral or chaotic from how far apart the shares are across the boards (human, Beep, the game itself).
-// Little spread means lawful; a lot means chaotic. Returns e.g. 'chaotic good', or null until two boards exist.
-function alignmentOf(shares) {
-  const known = shares.filter((x) => x !== null);
-  if (known.length < 2) return null;
-  const spread = Math.max(...known) - Math.min(...known);
-  const mood = spread >= 0.3 ? 'chaotic' : spread <= 0.1 ? 'lawful' : 'neutral';
-  const mean = known.reduce((a, b) => a + b, 0) / known.length;
-  return `${mood} ${mean >= 0.55 ? 'good' : mean <= 0.45 ? 'evil' : 'neutral'}`;
-}
 // Boards to take on, in one mixed list: the family's own world, friends on this device, the player's own games,
 // the world's gallery, and the boards Beep drew. Only the starting drawings are shown, never how the game ended.
+/** @typedef {{ id: string, small?: string, big?: string, guess?: Guess | null, versus?: boolean, level?: number }} BoardGame a game whose drawings can be played again */
 function pickBoard() {
-  const me = store.current();
+  const me = /** @type {Player} */ (store.current()); // a round is played only by a player
+  /** @param {BoardGame} g */
   const usable = (g) => g.small && g.big && !g.versus && !g.level;
+  /** @param {BoardGame} g @param {string} from @param {string} face */
   const tile = (g, from, face) => el('button', { class: 'tile', type: 'button', 'aria-label': `${from} ${g.id}`,
-    onclick: () => { game.versus = { guess: g.guess, from }; game.small.set(Uint8Array.from(g.small, Number)); game.big.set(Uint8Array.from(g.big, Number)); screen('predict'); } },
-    [startCanvas(g.small, g.big, ''), whose(from, face), el('span', { class: 'tile-id', text: g.id })]);
+    onclick: () => { game.versus = { guess: g.guess, from }; game.small.set(Uint8Array.from(/** @type {string} */ (g.small), Number)); game.big.set(Uint8Array.from(/** @type {string} */ (g.big), Number)); screen('predict'); } },
+    [startCanvas(/** @type {string} */ (g.small), /** @type {string} */ (g.big), ''), whose(from, face), el('span', { class: 'tile-id', text: g.id })]);
+  /** @param {BoardGame[]} games @param {string} from @param {string} [face] */
   const tiles = (games, from, face = 'human') => games.filter(usable).slice(0, 12).map((g) => tile(g, from, face));
   const note = el('p', { class: 'progress', role: 'status', text: t('Loading the gallery…') });
   const grid = el('div', { class: 'gallery' });
+  /** @type {HTMLElement[] | null} */
   let world = null; // the world's boards, once the gallery has answered
   const online = playsOnline(me);
   // For everyone else the world's boards are shown as a closed door, with the way to open it.
@@ -2248,22 +2572,26 @@ function pickBoard() {
 // ---------- game helpers ----------
 // A drawing round. Before moving on, the player wakes the drawing up and watches it run on its own:
 // a hint of what it might do on the big board. The second round is faster and livelier than the first.
+/**
+ * @param {{ cells: Uint8Array, size: number, step: string, title: string, text: string, next: [string, string], density: number, back?: string | null }} round
+ *   next: the arrow's name and the screen it leads to; back: the screen before, when it is not the usual one
+ */
 function drawScreen({ cells, size, step: stepLabel, title, text, next, density, back }) {
   const key = game.screen, running = game.preview && !game.preview.done;
   const hint = game.hint[key];
   const view = running ? previewBoard(size) : null;
-  const board = running ? view.el : drawingBoard(cells, size, () => { if (game.hint[key]) { game.hint[key] = null; render(); } });
-  const status = running ? el('p', { class: 'progress', role: 'status', text: t('Generation') + ' ' + game.preview.gen + '. ' + t('Your drawing runs alone. Press Stop to go back and add or change cells before the next round.') })
+  const board = running ? /** @type {BoardView} */ (view).el : drawingBoard(cells, size, () => { if (game.hint[key]) { game.hint[key] = null; render(); } });
+  const status = running ? el('p', { class: 'progress', role: 'status', text: t('Generation') + ' ' + /** @type {Preview} */ (game.preview).gen + '. ' + t('Your drawing runs alone. Press Stop to go back and add or change cells before the next round.') })
     : hint ? el('p', { class: 'hint ' + (hint.alive ? 'alive' : 'dead'), role: 'status', text: hint.alive ? t('Alone, this drawing stayed alive. Cells left: {c}.', { c: hint.population }) : t('Alone, this drawing died out. Generations: {n}.', { n: hint.gen }) })
     : el('p', { class: 'soft', text: t('Wake your drawing up and watch it to the end before you go on.') });
-  if (running) game.live = { view, status };
+  if (running) game.live = { view: /** @type {BoardView} */ (view), status };
   const previous = back || (key === 'draw8' ? (game.parent ? 'worlds' : 'opponent') : null);
   // The bar is the same in every round. One thing is green at a time: the play button until the drawing has been
   // watched to the end, then the arrow to the next level. While the drawing runs, the play button is an orange Stop.
   const wake = () => { startPreview(cells, size); };
   const mustWake = t('Wake your drawing up and watch it to the end before you go on.');
   // Going back from a world that is being grown lets go of that world, so the next choice starts clean.
-  const goBack = () => { if (previous === 'worlds') { freshWorld(); game.hint = { draw8: null, draw16: null }; } screen(previous); };
+  const goBack = () => { if (previous === 'worlds') { freshWorld(); game.hint = { draw8: null, draw16: null }; } screen(/** @type {string} */ (previous)); }; // only while the arrow is enabled, so there is a screen before
   const prevArrow = arrow('prev', t('Previous level'), goBack, { disabled: running || !previous, where: previous === 'opponent' ? t('Opponent') : previous === 'worlds' ? t('Choose a board') : previous ? t('Draw on the small square') : '' });
   const nextArrow = arrow('next', t('Next level'), () => screen(next[1]), { disabled: running, locked: !running && !hint ? mustWake : '', ready: !!hint && !running, where: next[0] });
   const pad = running ? playPad({ icon: 'stop', label: t('Stop'), kind: 'busy', onclick: stopPreview })
@@ -2282,19 +2610,22 @@ const resultBar = () => [arrow('prev', t('Gallery'), () => go('gallery'), { icon
   playPad({ icon: 'play', label: t('Watch it again'), kind: 'quiet', onclick: replay }),
   arrow('next', t('New game'), newGame, { ready: true, where: t('Start a new game from the beginning.') })];
 // The drawing running on its own. Big drawings run on the zoomable canvas.
+/** @param {number} size @returns {BoardView} */
 function previewBoard(size) {
   if (size > 16) {
     const z = zoomBoard({ size, colors: { 1: TEAM_COLORS[teamOf(store.current()) || 'blue'] }, label: t('The board while it runs') });
-    z.show(game.preview.board);
+    z.show(/** @type {Preview} */ (game.preview).board);
     return { el: z.el, show: (g) => z.show(g) };
   }
   const board = el('div', { class: `board s${size} running` + (size === 16 ? ' lively' : ''), role: 'img', 'aria-label': t('The board while it runs'), style: `--on:${TEAM_COLORS[teamOf(store.current()) || 'blue']}` });
-  for (let i = 0; i < size * size; i++) board.append(el('div', { class: 'cell' + (game.preview.board[i] ? ' on' : '') }));
+  for (let i = 0; i < size * size; i++) board.append(el('div', { class: 'cell' + (/** @type {Preview} */ (game.preview).board[i] ? ' on' : '') }));
   const own = colorOf(teamOf(store.current())); // a drawing running alone wears the player's team colour
   return { el: board, show: (g) => paintLive(board, g.map((v) => (v ? own : 0))) };
 }
 // How fast a drawing runs alone: the small one slowly, the big one lively; bigger worlds a little faster.
+/** @param {number} size */
 const previewPace = (size) => (size === sizes(game.level).small ? 260 : 110);
+/** @param {Uint8Array} cells @param {number} size */
 function startPreview(cells, size) {
   const [small, big] = sizes(game.level).hints;
   game.preview = createPreview(cells, size, size === sizes(game.level).small ? small : big);
@@ -2302,13 +2633,14 @@ function startPreview(cells, size) {
   render();
   runPreview(size);
 }
+/** @param {number} size */
 function runPreview(size) {
   clearInterval(game.timer);
   game.timer = setInterval(() => {
-    game.preview.tick();
-    if (game.preview.done) return stopPreview();
-    game.live.view.show(game.preview.board);
-    game.live.status.textContent = t('Generation') + ' ' + game.preview.gen;
+    /** @type {Preview} */ (game.preview).tick();
+    if (/** @type {Preview} */ (game.preview).done) return stopPreview();
+    /** @type {LiveBoard} */ (game.live).view.show(/** @type {Preview} */ (game.preview).board);
+    /** @type {HTMLElement} */ (/** @type {LiveBoard} */ (game.live).status).textContent = t('Generation') + ' ' + /** @type {Preview} */ (game.preview).gen;
   }, previewPace(size));
 }
 function stopPreview() {
@@ -2318,6 +2650,7 @@ function stopPreview() {
   game.preview = null;
   render();
 }
+/** @param {Uint8Array} cells @param {number} size @param {() => void} [onChange] */
 function drawingBoard(cells, size, onChange = () => {}) {
   const color = TEAM_COLORS[teamOf(store.current()) || 'blue'];
   if (size > 16) { // big drawings: fixed-size squares on a canvas you can pinch, move and drag across
@@ -2326,26 +2659,35 @@ function drawingBoard(cells, size, onChange = () => {}) {
   const board = el('div', { class: `board s${size}`, role: 'group', 'aria-label': t('{n} by {n} drawing board', { n: size }), style: `--on:${color}` });
   cells.forEach((on, i) => {
     const cell = el('button', { class: 'cell' + (on ? ' on' : ''), type: 'button', 'aria-pressed': String(!!on), 'aria-label': t('Row {r}, column {c}', { r: Math.floor(i / size) + 1, c: (i % size) + 1 }),
-      onclick: (e) => { cells[i] ^= 1; buzz(6); sound.tap(Math.floor(i / size), size); e.currentTarget.classList.toggle('on', !!cells[i]); e.currentTarget.setAttribute('aria-pressed', String(!!cells[i])); onChange(); } });
+      onclick: (e) => { cells[i] ^= 1; buzz(6); sound.tap(Math.floor(i / size), size); /** @type {HTMLElement} */ (e.currentTarget).classList.toggle('on', !!cells[i]); /** @type {HTMLElement} */ (e.currentTarget).setAttribute('aria-pressed', String(!!cells[i])); onChange(); } });
     board.append(cell);
   });
   return board;
 }
+/** @param {string} label */
 function bigBoard(label) {
   const board = el('div', { class: 'board s32', role: 'img', 'aria-label': label });
   for (let i = 0; i < N * N; i++) board.append(el('div', { class: 'cell' }));
   return board;
 }
 // Squares show their team colour (c1 red, c2 green, c3 blue); a square that just died leaves a ghost for a moment.
-const paintLive = (board, grid) => [...board.children].forEach((c, i) => { const v = grid[i] || 0, was = c.dataset.v > 0; c.className = 'cell' + (v ? ` on c${v}` : was ? ' ghost' : ''); c.dataset.v = v; });
-const paintMosaic = (board, levels, right) => { const p = right ? WIN : LOSE; [...board.children].forEach((c, i) => { c.classList.remove('on'); c.style.background = p[+levels[i]]; }); };
+/** @param {HTMLElement} board @param {ArrayLike<number>} grid */
+const paintLive = (board, grid) => /** @type {HTMLElement[]} */ ([...board.children]).forEach((c, i) => { const v = grid[i] || 0, was = Number(c.dataset.v) > 0; c.className = 'cell' + (v ? ` on c${v}` : was ? ' ghost' : ''); c.dataset.v = String(v); });
+/** @param {HTMLElement} board @param {string} levels @param {boolean} right */
+const paintMosaic = (board, levels, right) => { const p = right ? WIN : LOSE; /** @type {HTMLElement[]} */ ([...board.children]).forEach((c, i) => { c.classList.remove('on'); c.style.background = p[+levels[i]]; }); };
+/** @param {Uint8Array} cells @param {number} density */
 const randomize = (cells, density) => { for (let i = 0; i < cells.length; i++) cells[i] = Math.random() < density ? 1 : 0; render(); };
+/** @param {string} bet */
 const pipBody = (bet) => (bet === 'lives' ? '#F2A33A' : '#FFE27A'); // orange when Pip bets life continues, yellow when it bets it dies out
 const pipBet = () => (game.guess === 'lives' ? 'dies' : 'lives');
+/** @param {string} name */
 const screen = (name) => { clearInterval(game.timer); game.preview = null; game.paused = false; game.screen = name; turnPage(); };
+/** @returns {Record<number, string>} */
 const WORLD_COLORS = () => ({ 1: TEAM_COLORS.red, 2: TEAM_COLORS.green, 3: TEAM_COLORS.blue });
+/** @param {Player | null} me @returns {string | null} */
 const teamOf = (me) => (me && me.team) || null;
 // A board to watch: the classic 32 x 32 one as squares, bigger worlds on the zoomable canvas.
+/** @param {number} size @param {string} label @returns {WorldView} */
 function worldView(size, label) {
   if (size > N) { const z = zoomBoard({ size, colors: WORLD_COLORS(), label }); return { el: z.el, show: (g) => z.show(g), mosaic: (levels, right) => z.showLevels(levels, right ? WIN : LOSE) }; }
   const board = bigBoard(label);
@@ -2356,6 +2698,7 @@ const startBoard = () => (game.parent ? placeContinued(fromDigits(game.parent.en
   : place(game.small, game.big, colorOf(teamOf(store.current()))));
 const pace = () => 1000 / (SPEED << game.level); // bigger worlds run faster, so watching them takes about as long
 // Continue someone's world: it becomes a quarter of a board twice as wide, with twice the generations to live.
+/** @param {ParentWorld} parent */
 function continueWorld(parent) {
   const me = store.current();
   if (!me) return go('new');
@@ -2381,19 +2724,20 @@ function replay() {
 function runWorld() {
   clearInterval(game.timer);
   game.timer = setInterval(() => {
-    if (game.replaying === false && game.run.done) return clearInterval(game.timer);
-    game.run.tick();
-    if (game.run.done) {
+    if (game.replaying === false && /** @type {World} */ (game.run).done) return clearInterval(game.timer);
+    /** @type {World} */ (game.run).tick();
+    if (/** @type {World} */ (game.run).done) {
       clearInterval(game.timer);
       if (game.replaying) { game.replaying = false; return render(); }
       return finish();
     }
-    game.live.view.show(game.run.board);
-    game.live.gen.lastChild.textContent = String(game.run.gen);
+    /** @type {LiveBoard} */ (game.live).view.show(/** @type {World} */ (game.run).board);
+    /** @type {ChildNode} */ (/** @type {HTMLElement} */ (/** @type {LiveBoard} */ (game.live).gen).lastChild).textContent = String(/** @type {World} */ (game.run).gen);
     status('play');
   }, pace());
 }
 
+/** @param {Guess} guess */
 function prophesy(guess) {
   game.played++;
   const { board: size, cap } = sizes(game.level);
@@ -2404,16 +2748,17 @@ function prophesy(guess) {
 
 async function finish() {
   clearInterval(game.timer);
-  const me = store.current(), run = game.run;
+  const me = /** @type {Player} */ (store.current()), run = /** @type {World} */ (game.run); // a world finishes only for a player
   const small = game.small.join(''), big = game.big.join('');
   const levels = mosaic(run);
   // Big worlds are kept on the device shrunk to 32 x 32, so the device's storage does not fill up.
-  const record = { id: newGameId(), small, big, guess: game.guess, right: (game.guess === 'lives') === run.alive, generations: run.gen, levels: run.size > N ? shrinkLevels(levels, run.size) : levels,
+  /** @type {GameRecord} */
+  const record = { id: newGameId(), small, big, guess: /** @type {Guess} */ (game.guess), right: (game.guess === 'lives') === run.alive, generations: run.gen, levels: run.size > N ? shrinkLevels(levels, run.size) : levels,
     at: new Date().toISOString(), shared: false, deleteToken: null, level: game.level, size: run.size, parent: game.parent ? game.parent.id : null, team: teamOf(me) };
   if (game.versus) record.versus = true; // against a human: kept on the device, never sent
   const reply = { pip: null, waiting: me.share && !!me.session && !game.versus }; // Pip's words are shown, not stored
   game.last = Object.assign(Object.create(record), reply, { fullLevels: levels });
-  const shown = game.last;
+  const shown = /** @type {LastGame} */ (game.last);
   const before = score(me);
   me.games.unshift(record); me.games = me.games.slice(0, 50); store.save();
   if (!game.versus) pipNotes(me, before, record);
@@ -2430,15 +2775,16 @@ async function finish() {
     Object.assign(record, { id: saved.id, shared: true, deleteToken: saved.deleteToken });
     store.save();
     shown.pip = saved.pip;
-  } catch (error) { if (error.status === 401) { me.session = null; store.save(); } /* offline or signed out: the game stays on this device and Pip uses a built-in line */ }
+  } catch (error) { if (/** @type {import('./api.js').ApiError} */ (error).status === 401) { me.session = null; store.save(); } /* offline or signed out: the game stays on this device and Pip uses a built-in line */ }
   shown.waiting = false;
   if (game.last === shown && currentRoute() === 'play' && game.screen === 'result') render();
 }
 
 // A public nickname is shown only with the server's approval; a refused one sends the player to choose another.
+/** @param {Player} me */
 async function ensureNameApproval(me) {
   if (!kindsOf(me).includes('public') || !me.name || me.nameToken) return;
-  try { const r = await api.checkNickname(me.name); if (r.ok) { me.name = r.name; me.nameToken = r.token; me.nameRejected = null; } else me.nameRejected = r.suggestion; store.save(); } catch { /* next time */ }
+  try { const r = await api.checkNickname(me.name); if (r.ok) { me.name = /** @type {string} */ (r.name); me.nameToken = r.token; me.nameRejected = null; } else me.nameRejected = r.suggestion; store.save(); } catch { /* next time */ }
 }
 
 // ---------- the two fixed buttons of the bottom bar ----------
@@ -2459,9 +2805,12 @@ function resetGame() { clearInterval(game.timer); freshWorld(); game.hint = { dr
 function endGame() { settleRun(); game.screen = 'opponent'; game.versus = null; game.run = null; game.last = null; head('jump'); go('home'); }
 
 // ---------- routing ----------
+/** @type {Record<string, string>} */
 const OLD_ROUTES = { privacy: 'about', licence: 'about', roadmap: 'manual', handbook: 'manual' }; // addresses that used to exist, or open the little book at a page
+/** @type {Record<string, string>} */
 const BOOK_AT = { roadmap: 'road', handbook: 'guide-top' };
 const currentRoute = () => { const r = location.hash.slice(1); if (BOOK_AT[r]) bookPage = BOOK.findIndex((p) => p.id === BOOK_AT[r]); return r in pages ? r : OLD_ROUTES[r] || 'home'; };
+/** @param {string} route */
 function go(route) { if (currentRoute() === route) turnPage(); else location.hash = route; }
 
 // ---------- turning the page ----------
@@ -2470,13 +2819,16 @@ function go(route) { if (currentRoute() === route) turnPage(); else location.has
 const SCENES = new Set(['home', 'games', 'who', 'new', 'you', 'manual', 'profiles', 'human', 'pin', 'matters', 'pip', 'wallet', 'play', 'credits', 'finale', 'friends', 'hero']);
 // Which way the next screen lies. The bar's arrows say so (orange: back, green: forward), the menus jump, and the
 // browser's own back button goes back. A page that is simply opened lies forward.
+/** @type {{ dir: string, at: number } | null} */
 let heading = null;
+/** @param {string} dir 'back', 'forward' or 'jump' */
 const head = (dir) => { heading = { dir, at: performance.now() }; };
-document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('#nav a, #usermenu a, #usermenu button, a.brand')) head('jump'); }, true);
+document.addEventListener('click', (e) => { if (/** @type {Element} */ (e.target).closest && /** @type {Element} */ (e.target).closest('#nav a, #usermenu a, #usermenu button, a.brand')) head('jump'); }, true);
 // Draw the next screen. Where the browser can, the old screen slides or fades into the new one (see "Turning the
 // page" in styles.css); the two bars stay. Without motion (calm mode), under a full-screen scene, or in a browser
 // that cannot do it, the new screen is simply there.
 let turns = 0, drawing = false;
+/** @param {() => void} draw */
 function turn(draw) {
   const dir = heading && performance.now() - heading.at < 800 ? heading.dir : 'forward';
   heading = null;
@@ -2493,15 +2845,17 @@ function turn(draw) {
 // A new page, the next question on the same page, or the next round: draw it, start at its top (or where its reader
 // left it, `at`), and give the keyboard to its first field when it has one (the four squares, the nickname),
 // otherwise to the page itself so it is read from the start.
+/** @param {number} [at] */
 function turnPage(at = 0) {
   turn(() => {
     render();
-    (view.querySelector('[data-first]') || view).focus({ preventScroll: true });
+    /** @type {HTMLElement} */ (view.querySelector('[data-first]') || view).focus({ preventScroll: true });
     view.scrollTop = 0;
     if (at) settleAt(at);
   });
 }
 // Back on a long page: return to where its reader was, also when the page is still filling in (the gallery).
+/** @param {number} at */
 function settleAt(at) {
   const there = () => { view.scrollTop = at; return view.scrollTop >= at - 2; };
   if (there() || !window.ResizeObserver || !view.firstElementChild) return;
@@ -2516,6 +2870,7 @@ function settleAt(at) {
 // simply lies forward, and the game goes on.)
 const places = new Map();
 const entryNumber = () => { try { const s = history.state; return s && typeof s.i === 'number' ? s.i : null; } catch { return null; } };
+/** @param {number} i */
 const markEntry = (i) => { try { history.replaceState({ i }, ''); } catch { /* not allowed here */ } };
 let here = entryNumber() ?? 0;
 if (entryNumber() === null) markEntry(here);
@@ -2529,14 +2884,14 @@ function render() {
   if (needsPlayer && !me) route = 'home';
   else if (route === 'who' && !store.list().length) route = 'new'; // nobody to choose from yet
   else if (me && me.gate === 'young' && !['home', 'who', 'new', 'pip', 'language', 'about'].includes(route)) route = 'pip';
-  else if (['play', 'wallet', 'matters', 'you'].includes(route) && me.gate === 'ok' && !me.humanCheck) route = 'human'; // the bot check, once per player
-  else if (['play', 'wallet', 'matters', 'you'].includes(route) && me.gate === 'ok' && !me.pin) route = 'pin'; // then their own PIN
-  else if ((route === 'play' || route === 'wallet') && !me.valueAsked) route = 'matters'; // the three registration screens come before the first game
-  else if (route === 'play' && !me.wallet && !me.walletSkipped) route = 'wallet';
-  else if (route === 'play' && (!me.team || !checkNickname(me.name || '').ok || me.nameRejected)) route = 'you'; // a team and a kind nickname before playing
+  else if (['play', 'wallet', 'matters', 'you'].includes(route) && /** @type {Player} */ (me).gate === 'ok' && !/** @type {Player} */ (me).humanCheck) route = 'human'; // the bot check, once per player
+  else if (['play', 'wallet', 'matters', 'you'].includes(route) && /** @type {Player} */ (me).gate === 'ok' && !/** @type {Player} */ (me).pin) route = 'pin'; // then their own PIN
+  else if ((route === 'play' || route === 'wallet') && !/** @type {Player} */ (me).valueAsked) route = 'matters'; // the three registration screens come before the first game
+  else if (route === 'play' && !/** @type {Player} */ (me).wallet && !/** @type {Player} */ (me).walletSkipped) route = 'wallet';
+  else if (route === 'play' && (!/** @type {Player} */ (me).team || !checkNickname(/** @type {Player} */ (me).name || '').ok || /** @type {Player} */ (me).nameRejected)) route = 'you'; // a team and a kind nickname before playing
   // The result screen needs a world, and a finished world needs its result. Anything else starts a game afresh.
   if (route === 'play' && game.screen === 'result' && (!game.run || (game.run.done && !game.last))) { clearInterval(game.timer); game.run = null; game.replaying = false; game.screen = 'opponent'; }
-  const page = pages[route](); // builds the page and, for game screens, sets this step's buttons
+  const page = /** @type {Record<string, () => HTMLElement>} */ (pages)[route](); // builds the page and, for game screens, sets this step's buttons
   shown = route;
   chrome(route);
   view.replaceChildren(page);
@@ -2556,14 +2911,14 @@ addEventListener('hashchange', () => {
   else { here += 1; markEntry(here); for (const k of [...places.keys()]) if (k >= here) places.delete(k); }
   turnPage(SCENES.has(currentRoute()) ? 0 : at); });
 // A click anywhere else closes the settings card.
-document.addEventListener('pointerdown', (e) => { if (settings && !settings.hidden && !settings.contains(e.target) && !e.target.closest('.tune')) closeSettings(false); });
+document.addEventListener('pointerdown', (e) => { if (settings && !settings.hidden && !settings.contains(/** @type {Node} */ (e.target)) && !/** @type {Element} */ (e.target).closest('.tune')) closeSettings(false); });
 
 startPlatform();
 inbox.onChange(drawPipBot);
 onInstallChange(() => { paintSettings(); if (currentRoute() === 'home') render(); });
 // Opening order: the credits (first visit only), Pip in the spaceship, then (first visit only) the language choice, then the mantra, then the game.
 installTips();
-document.addEventListener('click', (e) => { if (!e.target.closest('#nav, #usermenu')) shutMenus(); });
+document.addEventListener('click', (e) => { if (!/** @type {Element} */ (e.target).closest('#nav, #usermenu')) shutMenus(); });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') shutMenus(); });
 // The play button floats just above the bottom bar, whatever its height.
 new ResizeObserver(() => document.documentElement.style.setProperty('--hud-h', `${$('hud').offsetHeight}px`)).observe($('hud'));

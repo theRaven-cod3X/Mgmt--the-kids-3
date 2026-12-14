@@ -10,6 +10,7 @@ const ANGEL_ALIEN = `<svg viewBox="0 0 32 32" aria-hidden="true" class="angel-al
   <path d="M13.5 25.2q2.5 1.6 5 0" fill="none" stroke="#1E2A44" stroke-width="1.3" stroke-linecap="round"/>
 </svg>`;
 
+/** @type {{ face: string | null, name: string }[]} */
 export const MOODS = [
   { face: '😭', name: 'really, really sad' },
   { face: '😢', name: 'sad' },
@@ -22,6 +23,7 @@ export const MOODS = [
 export const MIDDLE = 3;
 
 // 0 (really, really sad) to 6 (thrilled), from wins out of games. Fewer than three games: the middle.
+/** @param {number} wins @param {number} games @returns {number} */
 export function moodOf(wins, games) {
   if (!games || games < 3) return MIDDLE;
   const share = wins / games;
@@ -29,6 +31,7 @@ export function moodOf(wins, games) {
 }
 
 // The face as an element, with its name for screen readers.
+/** @param {number} mood @param {(name: string) => string} [describe] @returns {HTMLSpanElement} */
 export function faceEl(mood, describe = (name) => name) {
   const span = document.createElement('span');
   span.className = 'mood mood-' + mood;

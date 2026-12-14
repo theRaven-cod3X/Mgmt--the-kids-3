@@ -17,6 +17,22 @@
 // What a tag cannot do: prove that it is the only one. A QR code can be photographed and printed again. Who owns
 // a book, and whether it was sold twice, is for the chain (the NFT, made by the maker's server) to say.
 
+/**
+ * A clean tag. A signed book also carries its number in the edition and the maker's signature.
+ * @typedef {object} Tag
+ * @property {string} id
+ * @property {string} name
+ * @property {string} location
+ * @property {string} level
+ * @property {number} price
+ * @property {string} currency
+ * @property {string} made a day, YYYY-MM-DD, or ''
+ * @property {number} [number]
+ * @property {string} [signature]
+ */
+/** @typedef {{ key: string, name: string, price: number, currency: string, size?: number }} PrintLevel */
+/** What a tag may be made from, before it is checked. @typedef {{ id?: unknown, name?: unknown, location?: unknown, level?: unknown, made?: unknown, number?: unknown, signature?: unknown }} TagFacts */
+/** @typedef {'signed' | 'forged' | 'unchecked' | 'unsigned'} Seal */
 const LETTERS = '0123456789ABCDEFGHJKMNPQRSTVWXYZ'; // 32 signs with no I, L, O or U, so nothing is misread
 export const TAG_VERSION = 2;
 export const TAG_LIMITS = { name: 60, location: 80 };
@@ -27,10 +43,12 @@ export const BASE_PRICE = 0.5, LEVEL_FACTOR = 10, LEVEL_CURRENCY = 'EUR';
 export const PRINT_LEVELS = ['Bronze', 'Silver', 'Gold'].map((name, i) => ({ key: name.toLowerCase(), name, price: BASE_PRICE * LEVEL_FACTOR ** i, currency: LEVEL_CURRENCY }));
 // The signed books: 99 of them, numbered 1 to 99, each signed by the maker. Their price is the owner's figure.
 export const SIGNED_EDITION = { key: 'signed', name: 'Signed', size: 99, price: 5000000, currency: 'USD' };
+/** @param {string} key @returns {PrintLevel | null} */
 export const levelOf = (key) => PRINT_LEVELS.find((l) => l.key === key) || (key === SIGNED_EDITION.key ? SIGNED_EDITION : null);
 
 // 125 random bits from the device, written as five groups of five signs. Make a billion tags, and the chance that
 // any two of them are the same is about one in a hundred billion billion.
+/** @param {(n: number) => Uint8Array} [random] @returns {string} */
 export function newId(random = (n) => crypto.getRandomValues(new Uint8Array(n))) {
   const bytes = random(16);
   let bits = '';
@@ -41,15 +59,19 @@ export function newId(random = (n) => crypto.getRandomValues(new Uint8Array(n)))
 }
 const ID_SHAPE = /^[0-9A-HJKMNP-TV-Z]{5}(-[0-9A-HJKMNP-TV-Z]{5}){4}$/;
 const SIG_SHAPE = /^[A-Za-z0-9_-]{86}$/; // an Ed25519 signature: 64 bytes, base64url
-const tidy = (text, max) => String(text ?? '').replace(/[\u0000-\u001F\u007F]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
+/** @param {unknown} text @param {number} max */
+// Control characters become spaces; invisible format characters (such as the one that reverses text) are dropped.
+const tidy = (text, max) => String(text ?? '').replace(/[\u0000-\u001F\u007F]/g, ' ').replace(/\p{Cf}/gu, '').replace(/\s+/g, ' ').trim().slice(0, max);
 
 // Check and clean what a tag may hold. The price and currency always come from the level, whatever was given.
 // Returns the tag, or throws with a plain reason.
+/** @param {TagFacts} facts @returns {Tag} */
 export function cleanTag({ id, name = '', location = '', level = PRINT_LEVELS[0].key, made = '', number = null, signature = null }) {
   if (!ID_SHAPE.test(String(id))) throw new Error('The identifier is not in the right shape.');
   const l = levelOf(String(level));
   if (!l) throw new Error('The print quality must be one of: ' + PRINT_LEVELS.map((x) => x.name).join(', ') + '.');
   const day = /^\d{4}-\d{2}-\d{2}$/.test(String(made)) ? String(made) : '';
+  /** @type {Tag} */
   const tag = { id: String(id), name: tidy(name, TAG_LIMITS.name), location: tidy(location, TAG_LIMITS.location), level: l.key, price: l.price, currency: l.currency, made: day };
   if (l.key !== SIGNED_EDITION.key) return tag;
   // a signed book: its number in the edition, and the maker's signature (checked separately, with his public key)
@@ -59,6 +81,11 @@ export function cleanTag({ id, name = '', location = '', level = PRINT_LEVELS[0]
   return { ...tag, number: n, signature: String(signature) };
 }
 // Anyone can make a tag of a print level. A signed one is never made here: only the maker's server signs.
+/**
+ * @param {{ name?: string, location?: string, level?: string }} [facts]
+ * @param {{ today?: Date, random?: (n: number) => Uint8Array }} [options]
+ * @returns {Tag}
+ */
 export function newTag(facts = {}, { today = new Date(), random } = {}) {
   if (facts.level === SIGNED_EDITION.key) throw new Error('Only the maker can sign. Signed books are made on his server.');
   return cleanTag({ name: facts.name, location: facts.location, level: facts.level || PRINT_LEVELS[0].key, id: newId(random), made: today.toISOString().slice(0, 10) });
@@ -66,43 +93,51 @@ export function newTag(facts = {}, { today = new Date(), random } = {}) {
 
 // ---------- the signature ----------
 // What the maker signs: every fact of the tag, in a fixed order, so changing any one of them breaks the signature.
+/** @param {Tag} t @returns {string} */
 export const signedText = (t) => ['violent-night-tag', TAG_VERSION, t.id, t.name, t.location, t.level, t.price, t.currency, t.made, `${t.number}/${SIGNED_EDITION.size}`].join('\n');
+/** @param {Uint8Array} bytes */
 const toBase64Url = (bytes) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+/** @param {string} text */
 const fromBase64Url = (text) => Uint8Array.from(atob(text.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
 // 'signed': the maker's signature checks out. 'forged': it says signed, and it is not. 'unchecked': there is no
 // public key to check with yet (or this browser cannot check Ed25519). 'unsigned': a tag of a print level.
+/** @param {Tag} tag @param {string | null | undefined} publicKey @returns {Promise<Seal>} */
 export async function checkSignature(tag, publicKey) {
   if (tag.level !== SIGNED_EDITION.key) return 'unsigned';
   if (!publicKey || !globalThis.crypto || !crypto.subtle) return 'unchecked';
   let key;
   try { key = await crypto.subtle.importKey('raw', fromBase64Url(publicKey), { name: 'Ed25519' }, false, ['verify']); } catch { return 'unchecked'; }
-  try { return (await crypto.subtle.verify({ name: 'Ed25519' }, key, fromBase64Url(tag.signature), new TextEncoder().encode(signedText(tag)))) ? 'signed' : 'forged'; } catch { return 'forged'; }
+  try { return (await crypto.subtle.verify({ name: 'Ed25519' }, key, fromBase64Url(/** @type {string} */ (tag.signature)), new TextEncoder().encode(signedText(tag)))) ? 'signed' : 'forged'; } catch { return 'forged'; }
 }
 
 // ---------- in and out of a QR code ----------
 // Short names inside the code keep it small, and a small code is easier to scan. Empty facts are left out; the
 // price is not carried at all, because the level decides it.
+/** @param {TagFacts} tag @returns {string} */
 export function packTag(tag) {
   const t = cleanTag(tag);
   const short = { v: TAG_VERSION, i: t.id, ...(t.name ? { n: t.name } : {}), ...(t.location ? { l: t.location } : {}), q: t.level, ...(t.made ? { d: t.made } : {}), ...(t.number ? { e: t.number, s: t.signature } : {}) };
   return toBase64Url(new TextEncoder().encode(JSON.stringify(short)));
 }
+/** @type {(tag: TagFacts, site?: string) => string} */
 export const tagLink = (tag, site = '') => `${String(site).replace(/\/+$/, '')}/codes.html#t=${packTag(tag)}`;
 // Read a tag back from a link, from what follows the #, or from the bare code. Anything else gives null: a code
 // made by a stranger is only ever text to this page, never something to run.
+/** @param {unknown} text @returns {Tag | null} */
 export function readTag(text) {
   try {
     const code = String(text).trim().replace(/^.*#/, '').replace(/^t=/, '');
     if (!/^[A-Za-z0-9_-]{20,2000}$/.test(code)) return null;
-    const short = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(fromBase64Url(code)));
+    const short = /** @type {Record<string, unknown> | null} */ (JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(fromBase64Url(code))));
     if (!short || typeof short !== 'object' || short.v !== TAG_VERSION) return null;
     return cleanTag({ id: short.i, name: short.n, location: short.l, level: short.q, made: short.d, number: short.e ?? null, signature: short.s ?? null });
   } catch { return null; }
 }
 
 // The same facts in the shape NFT marketplaces and CosmWasm cw721 contracts read. Only the maker's server mints.
+/** @param {TagFacts} tag @param {{ site?: string }} [options] */
 export function nftMetadata(tag, { site = '' } = {}) {
-  const t = cleanTag(tag), l = levelOf(t.level);
+  const t = cleanTag(tag), l = /** @type {PrintLevel} */ (levelOf(t.level)); // a clean tag's level always exists
   return {
     name: t.name ? `${t.name}${t.number ? ` · ${t.number}/${SIGNED_EDITION.size}` : ''}` : `Tag ${t.id}`,
     description: t.number ? `One of ${SIGNED_EDITION.size} books signed by the maker of the Game of Life.` : 'A book of the Game of Life, printed at the quality named here.',
@@ -119,4 +154,5 @@ export function nftMetadata(tag, { site = '' } = {}) {
   };
 }
 // The price the way a person reads it: 0.50 EUR, 5 EUR, 5,000,000 USD.
+/** @param {{ price: number, currency: string }} tag @returns {string} */
 export const priceText = (tag) => `${tag.price.toLocaleString('en-US', { minimumFractionDigits: Number.isInteger(tag.price) ? 0 : 2, maximumFractionDigits: 2 })} ${tag.currency}`;

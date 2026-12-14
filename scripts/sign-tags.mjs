@@ -21,10 +21,14 @@ import { qrSvg } from '../public/qr.js';
 import { cleanTag, newId, signedText, tagLink, nftMetadata, checkSignature, priceText, SIGNED_EDITION } from '../public/tags.js';
 import { SIGN_PUBLIC_KEY, SITES } from '../public/config.js';
 
+/** @type {(text: string) => never} */
 const die = (text) => { console.error(text); process.exit(1); };
+/** @type {(key: import('node:crypto').KeyObject) => string | undefined} */
 const publicOf = (key) => createPublicKey(key).export({ format: 'jwk' }).x; // the raw 32 bytes, base64url
 // "1-10,15,99" → [1..10, 15, 99]
+/** @param {unknown} text @returns {number[]} */
 export function parseNumbers(text) {
+  /** @type {Set<number>} */
   const out = new Set();
   for (const part of String(text).split(',').map((s) => s.trim()).filter(Boolean)) {
     const m = part.match(/^(\d+)(?:-(\d+))?$/);
@@ -36,12 +40,18 @@ export function parseNumbers(text) {
   if (!out.size) throw new Error('Which numbers? For example --numbers 1-10');
   return [...out].sort((x, y) => x - y);
 }
+/** @typedef {import('../public/tags.js').Tag & { number: number, signature: string }} SignedBook */
 // One signed book: its tag, signed with the maker's private key.
+/**
+ * @param {{ number: number, name: string, location: string, privateKey: import('node:crypto').KeyObject,
+ *   today?: Date, random?: (n: number) => Uint8Array }} book
+ * @returns {SignedBook}
+ */
 export function signBook({ number, name, location, privateKey, today = new Date(), random }) {
   const draft = { id: newId(random), name, location, level: SIGNED_EDITION.key, made: today.toISOString().slice(0, 10), number, signature: 'A'.repeat(86) };
   const base = cleanTag(draft);
   const signature = sign(null, Buffer.from(signedText(base)), privateKey).toString('base64url');
-  return cleanTag({ ...base, signature });
+  return /** @type {SignedBook} */ (cleanTag({ ...base, signature })); // a signed book keeps its number and signature
 }
 
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === new URL(import.meta.url).pathname;
@@ -70,6 +80,7 @@ if (isMain) {
     if (publicOf(privateKey) !== SIGN_PUBLIC_KEY) die('This key is not the one whose public half is in public/config.js. Nothing was signed.');
     const numbers = parseNumbers(o.numbers || '');
     const ledgerFile = process.env.SIGN_LEDGER || '/var/lib/game/signed-books.json';
+    /** @type {{ signed: Record<string, { id: string, made: string }> }} */
     const ledger = existsSync(ledgerFile) ? JSON.parse(readFileSync(ledgerFile, 'utf8')) : { signed: {} };
     const taken = numbers.filter((n) => ledger.signed[n]);
     if (taken.length) die(`Already signed, and never signed twice: ${taken.join(', ')}. Nothing was signed.`);
@@ -84,5 +95,5 @@ if (isMain) {
     writeFileSync(path.join(o.out, 'signed.json'), JSON.stringify(books.map((b) => ({ ...b, link: tagLink(b, o.site), nft: nftMetadata(b, { site: o.site }) })), null, 2) + '\n');
     const left = SIGNED_EDITION.size - Object.keys(ledger.signed).length;
     console.log(`Signed ${books.length} ${books.length === 1 ? 'book' : 'books'} (${numbers.join(', ')}), ${priceText(books[0])} each, in ${path.resolve(o.out)}. ${left} of ${SIGNED_EDITION.size} left to sign.`);
-  } catch (error) { die(error.message); }
+  } catch (error) { die(/** @type {Error} */ (error).message); }
 }

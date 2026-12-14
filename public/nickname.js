@@ -5,13 +5,19 @@ import { FIRST, SECOND } from './handle.js';
 
 export const NICKNAME_MAX = 20;
 // Printable text only (no control or direction-changing characters), single spaces, at most 20 characters.
+/** @param {unknown} text @returns {string} */
 export const cleanNickname = (text) => (typeof text === 'string' ? text.normalize('NFC').replace(/\p{C}/gu, '').replace(/\s+/g, ' ').trim().slice(0, NICKNAME_MAX) : '');
 
 // Tricks people use to hide a word: accents, look-alike digits and symbols, repeated letters, spaces and dots between letters.
+/** @type {Record<string, string>} */
 const LOOKALIKE = { 0: 'o', 1: 'i', 3: 'e', 4: 'a', 5: 's', 7: 't', 8: 'b', '@': 'a', $: 's', '!': 'i', '|': 'i', '+': 't', '€': 'e' };
+/** @param {string} text */
 const fold = (text) => [...text.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase()].map((c) => LOOKALIKE[c] ?? c).join('');
+/** @param {string} s @param {1 | 2} n */
 const runsOf = (s, n) => s.replace(n === 1 ? /(.)\1+/gu : /(.)\1{2,}/gu, n === 1 ? '$1' : '$1$1');
+/** @param {string} s */
 const lettersOnly = (s) => s.replace(/[^\p{L}]/gu, '');
+/** @param {string} s */
 const wordsOf = (s) => s.split(/[^\p{L}]+/u).filter(Boolean);
 
 // Matched anywhere in the name: they almost never hide inside an innocent word.
@@ -49,9 +55,11 @@ const RESERVED = ['beep', 'pip', 'admin', 'administrator', 'moderator', 'mod', '
 // Real words and places that happen to contain a root.
 const ALLOW = ['scunthorpe', 'penistone', 'matsushita', 'shitake', 'shiitake', 'pussycat', 'pussywillow'];
 const ROOTS = ANYWHERE.map(fold), WORDS = WHOLE.map(fold), KEEP = RESERVED.map(fold);
+/** @param {string} root */
 const plain = (root) => root === runsOf(root, 1); // no double letters: safe to compare with every repeat squeezed out
 
 // { ok, name, reason }: reason is 'short' (under 2 letters or digits), 'reserved' or 'rude'. An empty name is fine: it stays private.
+/** @param {unknown} text @returns {{ ok: boolean, name: string, reason: 'short' | 'reserved' | 'rude' | null }} */
 export function checkNickname(text) {
   const name = cleanNickname(text);
   if (!name) return { ok: true, name: '', reason: null };
@@ -68,6 +76,7 @@ export function checkNickname(text) {
 }
 
 // A friendly made-up nickname, like the names on the leaderboard: "Brave Owl 42".
+/** @returns {string} */
 export function suggestNickname() {
   const r = new Uint32Array(3);
   crypto.getRandomValues(r);
@@ -78,9 +87,10 @@ export function suggestNickname() {
 // ("class hit"), and letters spaced apart ("f u c k") count as one word. "Suicide" is not treated as rude here:
 // someone who writes it may need care, and gets it (see the chat).
 const TEXT_ROOTS = ROOTS.filter((r) => r !== 'suicide');
+/** @param {unknown} text @returns {boolean} */
 export function rudeText(text) {
   const folded = ALLOW.reduce((t, word) => t.split(word).join(' '), fold(String(text || '').slice(0, 2000)));
-  const words = wordsOf(folded), spaced = [];
+  const words = wordsOf(folded), spaced = /** @type {string[]} */ ([]);
   let run = '';
   for (const w of [...words, '..']) { if (w.length === 1) run += w; else { if (run.length > 2) spaced.push(run); run = ''; } }
   return /1488|14\W?88/.test(String(text)) || [...words, ...spaced].some((w) => {
@@ -92,4 +102,5 @@ export function rudeText(text) {
 
 // Words that may mean someone is in danger or thinking of hurting themselves. The chat answers them with care, never a telling-off.
 const CARE = /suicid|kill (my ?self|me)|end (my|it all)|self[- ]?harm|hurt (my ?self)|want to die|don'?t want to live|sebevra[žz]|zab[ií]t se|zabi[tť] sa|samovra[žz]|nechci [zž][ií]t|selbstmord|suicidio|suicídio|самоуб|убить себя|samob[oó]j/i;
+/** @param {unknown} text @returns {boolean} */
 export const needsCare = (text) => CARE.test(String(text || ''));

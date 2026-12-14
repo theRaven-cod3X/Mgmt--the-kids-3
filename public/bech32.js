@@ -3,6 +3,7 @@
 const CHARSET = 'qpzry9x8gf2tvdw0s3jn54khce6mua7l';
 const GENERATOR = [0x3b6a57b2, 0x26508e6d, 0x1ea119fa, 0x3d4233dd, 0x2a1462b3];
 
+/** @param {Iterable<number>} values */
 function polymod(values) {
   let chk = 1;
   for (const v of values) {
@@ -12,8 +13,10 @@ function polymod(values) {
   }
   return chk >>> 0;
 }
+/** @param {string} hrp @returns {number[]} */
 const hrpExpand = (hrp) => [...[...hrp].map((c) => c.charCodeAt(0) >> 5), 0, ...[...hrp].map((c) => c.charCodeAt(0) & 31)];
 
+/** @param {string} hrp @param {number[]} words @returns {string} */
 export function encode(hrp, words) {
   const mod = polymod([...hrpExpand(hrp), ...words, 0, 0, 0, 0, 0, 0]) ^ 1;
   const checksum = [0, 1, 2, 3, 4, 5].map((i) => (mod >>> (5 * (5 - i))) & 31);
@@ -21,6 +24,7 @@ export function encode(hrp, words) {
 }
 
 // Returns { hrp, words } or null when the string is not valid bech32.
+/** @param {unknown} text @returns {{ hrp: string, words: number[] } | null} */
 export function decode(text) {
   if (typeof text !== 'string' || text.length < 8 || text.length > 90) return null;
   if (text !== text.toLowerCase() && text !== text.toUpperCase()) return null; // mixed case is never valid
@@ -36,6 +40,13 @@ export function decode(text) {
 }
 
 // Regroups bits, e.g. 8-bit bytes into 5-bit words and back. Returns null when the input cannot be regrouped exactly.
+/**
+ * @param {Iterable<number>} data
+ * @param {number} from
+ * @param {number} to
+ * @param {boolean} pad
+ * @returns {number[] | null}
+ */
 export function convertBits(data, from, to, pad) {
   let acc = 0, bits = 0;
   const out = [], max = (1 << to) - 1;
@@ -50,6 +61,7 @@ export function convertBits(data, from, to, pad) {
 }
 
 // A Cosmos Hub account address: the prefix cosmos and 20 bytes, with a valid checksum.
+/** @param {string} text @returns {boolean} */
 export function isCosmosAddress(text) {
   const parsed = decode(text);
   if (!parsed || parsed.hrp !== 'cosmos' || text !== text.toLowerCase()) return false;
@@ -58,15 +70,18 @@ export function isCosmosAddress(text) {
 }
 
 // The 20 account bytes behind an address, and its prefix; null when it is not a lower-case account address.
+/** @param {unknown} text @returns {{ prefix: string, bytes: number[] } | null} */
 export function addressBytes(text) {
   const parsed = typeof text === 'string' && text === text.toLowerCase() ? decode(text) : null;
   const bytes = parsed && convertBits(parsed.words, 5, 8, false);
   return bytes && bytes.length === 20 ? { prefix: parsed.hrp, bytes } : null;
 }
 // The same account on another Cosmos chain: same key, same bytes, another prefix (cosmos1… → yourchain1…).
+/** @param {unknown} address @param {string} prefix @returns {string | null} */
 export function withPrefix(address, prefix) {
   const account = addressBytes(address);
-  return account ? encode(prefix, convertBits(account.bytes, 8, 5, true)) : null;
+  return account ? encode(prefix, /** @type {number[]} */ (convertBits(account.bytes, 8, 5, true))) : null; // padded bytes always regroup
 }
 // An account address on one of the given chains' prefixes.
+/** @type {(text: unknown, prefixes?: string[]) => boolean} */
 export const isAccountAddress = (text, prefixes = ['cosmos']) => { const a = addressBytes(text); return !!a && prefixes.includes(a.prefix); };

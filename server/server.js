@@ -18,16 +18,59 @@ import { createNicknameAi, createNicknameGate } from './nickname.js';
 import { createAccounts, createGoogleVerifier, createTurnstile, verdictSigner } from './auth.js';
 import { daoMessage, dayLedger, gameProof, merklePath, verifyWalletSignature } from './dao.js';
 
+/** @typedef {import('node:http').IncomingMessage} ServerRequest */
+/** @typedef {import('node:http').ServerResponse} ServerReply */
+/** @typedef {import('./types.js').Game} Game */
+/** @typedef {import('./types.js').Store} Store */
+/** @typedef {import('./types.js').LedgerEntry} LedgerEntry */
+/** @typedef {import('./pip.js').ChatMessage} ChatMessage */
+// A request body: a JSON object, nothing in it checked yet.
+/** @typedef {Record<string, unknown>} Body */
+// A DAO sign-in challenge, kept in memory until it is used or runs out.
+/** @typedef {{ address: string, action: string, name: string | null, nonce: string, expires: number }} Challenge */
+/** @typedef {{ day: string, games: number, root: string | null, closed: boolean, entries: LedgerEntry[] }} DayLedger */
+// A world run to its end by finish(): by then it knows whether life goes on, and how it ended.
+/** @typedef {import('../public/life.js').World & { alive: boolean, ending: 'empty' | 'still' | 'loop' | 'restless' }} FinishedWorld */
+/**
+ * @typedef {object} ServerOptions
+ * @property {Store} [store]
+ * @property {string} [dbPath]
+ * @property {string} [adminToken]
+ * @property {ReturnType<typeof createPipWriter>} [pipWriter]
+ * @property {boolean} [trustProxy]
+ * @property {number} [minGroup] an answer is shown only once this many players chose it
+ * @property {number} [pipDailyCap]
+ * @property {() => Date} [now]
+ * @property {import('./nickname.js').NicknameGate} [nicknames]
+ * @property {import('./chain.js').ChainWorker | null} [chain]
+ * @property {ReturnType<typeof createTurnstile>} [turnstile]
+ * @property {ReturnType<typeof createGoogleVerifier>} [google]
+ * @property {string} [accountSecret]
+ * @property {boolean} [requireAccount]
+ * @property {ReturnType<typeof createPipChat>} [pipChat]
+ * @property {number} [chatDailyCap]
+ * @property {string[]} [prefixes] the wallet address prefixes accepted for the DAO
+ */
+
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const PUBLIC = path.join(ROOT, 'public');
+/** @type {Record<string, string>} */
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.svg': 'image/svg+xml', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml; charset=utf-8', '.png': 'image/png', '.ico': 'image/x-icon', '.webmanifest': 'application/manifest+json' };
 // The Android app (Tauri) serves the game's files itself and calls this API from its own origin.
 const APP_ORIGINS = new Set(['tauri://localhost', 'http://tauri.localhost', 'https://tauri.localhost']);
 const NO_CACHE = new Set(['.html', '.webmanifest']);
 
+/** @type {(length: number) => RegExp} */
 const bits = (length) => new RegExp(`^[01]{${length}}$`);
+/** @type {(text: string) => string} */
 const sha = (text) => createHash('sha256').update(text).digest('hex');
-const oneOf = (list, value) => (list.includes(value) ? value : null);
+/**
+ * @template T
+ * @param {readonly T[]} list
+ * @param {unknown} value
+ * @returns {T | null}
+ */
+const oneOf = (list, value) => (list.includes(/** @type {T} */ (value)) ? /** @type {T} */ (value) : null);
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const USER_ID = /^\d{1,6}_\d{6}$/; // a player number: series, underscore, six digits
 
@@ -52,6 +95,7 @@ const HEAVY_PER_MINUTE = 240; // for the whole server: units of work for continu
 const TRACKED_ADDRESSES = 50_000; // past this many addresses in one minute, new ones wait: memory stays bounded
 
 // The same visitor, for request limits: an IPv4 address, or an IPv6 address's /64 network (one home or phone usually has a whole /64).
+/** @type {(address: unknown) => string} */
 export const visitorKey = (address) => {
   const a = String(address || '').replace(/^::ffff:(?=\d+\.)/, '');
   if (!a.includes(':')) return a;
@@ -60,16 +104,20 @@ export const visitorKey = (address) => {
   const groups = a.includes('::') ? [...left, ...Array(Math.max(0, 8 - left.length - right.length)).fill('0'), ...right] : left;
   return groups.slice(0, 4).map((g) => g.toLowerCase().replace(/^0+(?=.)/, '')).join(':') + '::/64';
 };
+/** @type {(given: unknown, expected: unknown) => boolean} */
 const sameSecret = (given, expected) => {
   const a = createHash('sha256').update(String(given)).digest(), b = createHash('sha256').update(String(expected)).digest();
   return timingSafeEqual(a, b);
 };
 
+/** @type {(text: string | undefined) => number} */
 const capFrom = (text) => { const n = Number(text); return text !== undefined && text !== '' && Number.isInteger(n) && n >= 0 ? n : 500; };
 
 // The board a game ended on: stored for every game since worlds could grow; worked out again for older ones.
+/** @type {(g: Game) => string | null} */
 export const endOf = (g) => g.end || (g.level ? null : endState(createRun(fromDigits(g.small), fromDigits(g.big), colorOf(g.team)).finish()));
 
+/** @param {ServerOptions} [options] */
 export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'), adminToken = process.env.ADMIN_TOKEN || '', pipWriter = createPipWriter(),
   trustProxy = process.env.TRUST_PROXY === '1', minGroup = 5, pipDailyCap = capFrom(process.env.PIP_DAILY_CAP), now = () => new Date(),
   nicknames = createNicknameGate({ ai: createNicknameAi() }), chain = null,
@@ -78,22 +126,27 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
   store = store || createSqliteStore({ dbPath });
   // A wallet address from any accepted chain is kept in its cosmos1… form: the same account everywhere.
   const accepted = new Set([...prefixes, ...(chain ? [chain.status().prefix] : [])]);
+  /** @type {(text: unknown) => string | null} */
   const account = (text) => { const a = addressBytes(text); return a && accepted.has(a.prefix) ? withPrefix(text, 'cosmos') : null; };
 
   // Registered players: a signed bot-check verdict, Google sign-in, sessions. With requireAccount (production), only their games are kept.
   const verdicts = verdictSigner(accountSecret);
   const accounts = createAccounts({ store, secret: accountSecret, now });
   // Request limiting keeps addresses in memory for a minute. They are never written to storage or a log.
+  /** @type {(req: ServerRequest) => string} */
   const visitor = (req) => {
     // Behind nginx or Caddy every request comes from 127.0.0.1, so with TRUST_PROXY=1 the forwarded address is used instead.
     // The proxy appends the address it saw, so the last entry is the trustworthy one; earlier ones are whatever the client claimed.
-    const forwarded = trustProxy && String(req.headers['x-forwarded-for'] || '').split(',').pop().trim();
+    const forwarded = trustProxy && /** @type {string} */ (String(req.headers['x-forwarded-for'] || '').split(',').pop()).trim(); // split always gives at least one part
     return visitorKey(forwarded || req.socket.remoteAddress);
   };
+  /** @param {number} limit */
   const limiter = (limit) => {
+    /** @type {Map<string, { count: number, reset: number }>} */
     const counts = new Map();
     return {
       counts,
+      /** @param {ServerRequest} req @param {number} [units] */
       over(req, units = 1) {
         const who = visitor(req), at = Date.now();
         const entry = counts.get(who);
@@ -108,9 +161,11 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
     };
   };
   const writes = limiter(WRITES_PER_MINUTE), reads = limiter(READS_PER_MINUTE);
+  /** @type {(req: ServerRequest, units?: number) => boolean} */
   const tooMany = (req, units = 1) => writes.over(req, units);
   // Continued worlds take real work to decide (a 128 x 128 world about half a second), so the whole server takes only so many a minute.
   const heavy = { reset: 0, used: 0 };
+  /** @type {(units: number) => boolean} */
   const heavyAllowed = (units) => {
     const at = Date.now();
     if (heavy.reset < at) { heavy.reset = at + 60_000; heavy.used = 0; }
@@ -119,6 +174,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
     return true;
   };
   // DAO sign-in challenges: one random nonce per request, usable once, for five minutes. Memory only.
+  /** @type {Map<string, Challenge>} */
   const challenges = new Map();
   const sweep = setInterval(() => {
     const at = Date.now();
@@ -127,6 +183,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
   }, 60_000);
   sweep.unref();
 
+  /** @type {(res: ServerReply, status: number, body?: unknown) => void} */
   const send = (res, status, body) => {
     res.writeHead(status, { 'content-type': 'application/json', 'cache-control': 'no-store' });
     res.end(body === undefined ? '' : JSON.stringify(body));
@@ -134,10 +191,12 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
   // A body over the limit is refused with 413. What was sent is read and thrown away, up to a point, so the refusal
   // reaches the sender; a body that keeps coming is cut off.
   const tooLarge = () => Object.assign(new Error('too large'), { status: 413 });
+  /** @type {(req: ServerRequest) => Promise<unknown>} */
   const readBody = (req) => new Promise((resolve, reject) => {
+    /** @type {Buffer[]} */
     const chunks = [];
     let size = 0;
-    req.on('data', (chunk) => {
+    req.on('data', (/** @type {Buffer} */ chunk) => {
       size += chunk.length;
       if (size <= MAX_BODY) chunks.push(chunk);
       else if (size > 20 * MAX_BODY) { reject(tooLarge()); req.destroy(); }
@@ -148,9 +207,10 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
     });
     req.on('error', reject);
   });
+  /** @type {(req: ServerRequest, res: ServerReply) => Promise<Body | null>} */
   const bodyOf = async (req, res) => {
-    try { const body = await readBody(req); if (body && typeof body === 'object' && !Array.isArray(body)) return body; } catch (error) {
-      if (error.status === 413) { send(res, 413, { error: 'That is too much for one request.' }); return null; }
+    try { const body = await readBody(req); if (body && typeof body === 'object' && !Array.isArray(body)) return /** @type {Body} */ (body); } catch (error) {
+      if (/** @type {{ status?: number }} */ (error).status === 413) { send(res, 413, { error: 'That is too much for one request.' }); return null; }
     }
     send(res, 400, { error: 'Could not read the request.' });
     return null;
@@ -176,30 +236,39 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
   };
   // What anyone may see about a game. The wallet, the age group, the answer and the player tag never leave the server;
   // the player number only for a public profile.
+  /** @param {Game} g */
   const publicRow = (g) => ({ id: g.id, guess: g.guess, alive: g.alive, right: g.right, generations: g.generations, levels: g.levels, createdAt: g.createdAt,
     proof: g.proof, crypto: g.crypto, name: g.isPublic ? g.publicName : null, userId: g.isPublic ? g.userId : null,
     level: g.level, size: g.size, parent: g.parentId, team: g.team });
   // The gallery: big worlds come shrunk to 32 x 32 and without their drawings; one game in full comes with both, and how it ended.
+  /** @param {Game} g */
   const listed = (g) => (g.size > 32 ? { ...publicRow(g), levels: shrinkLevels(g.levels, g.size), preview: true } : { ...publicRow(g), small: g.small, big: g.big });
+  /** @param {Game} g */
   const full = (g) => ({ ...publicRow(g), small: g.small, big: g.big, end: endOf(g) });
+  /** @type {<K extends string>(key: K) => (a: Record<K, number> & { value?: unknown }, b: Record<K, number> & { value?: unknown }) => number} */
   const byCount = (key) => (a, b) => b[key] - a[key] || String(a.value ?? '').localeCompare(String(b.value ?? ''));
 
   // A day's ledger: the Merkle root over that day's game fingerprints. A day is closed once it is over in UTC;
   // closed days never change, so they are kept in memory after the first ask.
+  /** @type {Map<string, DayLedger>} */
   const closedDays = new Map();
+  /** @type {(day: string) => Promise<DayLedger>} */
   const ledgerFor = async (day) => {
-    if (closedDays.has(day)) return closedDays.get(day);
+    if (closedDays.has(day)) return /** @type {DayLedger} */ (closedDays.get(day));
     const { entries, root } = dayLedger(await store.ledgerDay(day));
     const result = { day, games: entries.length, root, closed: day < now().toISOString().slice(0, 10), entries };
-    if (result.closed) { closedDays.set(day, result); if (closedDays.size > 400) closedDays.delete(closedDays.keys().next().value); }
+    if (result.closed) { closedDays.set(day, result); if (closedDays.size > 400) closedDays.delete(/** @type {string} */ (closedDays.keys().next().value)); }
     return result;
   };
+  /** @param {string} day */
   const anchorOf = async (day) => {
     const a = await store.getAnchor(day);
     return a && { chainId: a.chainId, txHash: a.txHash, height: a.height, url: chain ? chain.explorer(a.txHash) : null };
   };
 
-  async function api(req, res, url) {
+  // A function expression, not a declaration, so the store chosen above is known to be set inside it.
+  /** @param {ServerRequest} req @param {ServerReply} res @param {URL} url */
+  const api = async function api(req, res, url) {
     const parts = url.pathname.split('/').filter(Boolean); // ['api', 'mosaics', id?]
     // Only the app's own origins may call the API from elsewhere. No cookies are used, so none are allowed.
     const origin = String(req.headers.origin || '');
@@ -218,6 +287,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
       const body = await bodyOf(req, res);
       if (!body) return;
       // A continued world grows from a shared game: twice as wide, with drawings twice as big and twice the generations.
+      /** @type {Game | null} */
       let parent = null;
       if (body.parent !== undefined) {
         parent = typeof body.parent === 'string' ? await store.getGame(body.parent) : null;
@@ -228,15 +298,16 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
         if (!heavyAllowed(units)) return send(res, 503, { error: 'Many big worlds are growing right now. Try again in a minute.' });
       }
       const level = parent ? parent.level + 1 : 0, { small: s, big: b, board: size, cap } = sizes(level);
-      if (typeof body.small !== 'string' || typeof body.big !== 'string' || !bits(s * s).test(body.small) || !bits(b * b).test(body.big) || !['lives', 'dies'].includes(body.guess)) {
+      if (typeof body.small !== 'string' || typeof body.big !== 'string' || !bits(s * s).test(body.small) || !bits(b * b).test(body.big) || !['lives', 'dies'].includes(/** @type {string} */ (body.guess))) {
         return send(res, 400, { error: 'A game needs two drawings and a prophecy.' });
       }
       // The outcome is decided here, on the server, from the drawings alone (and, for a continued world, how the earlier one ended).
       const team = oneOf(TEAMS, body.team), color = colorOf(team);
-      const start = parent ? placeContinued(fromDigits(endOf(parent)), fromDigits(body.small), fromDigits(body.big), level, color)
+      // A continued world (level 1 and up) always has its end stored, so endOf gives a board here.
+      const start = parent ? placeContinued(fromDigits(/** @type {string} */ (endOf(parent))), fromDigits(body.small), fromDigits(body.big), level, color)
         : place(fromDigits(body.small), fromDigits(body.big), color);
-      const run = createWorld(start, size, cap).finish();
-      const answers = body.answers && typeof body.answers === 'object' ? body.answers : {};
+      const run = /** @type {FinishedWorld} */ (createWorld(start, size, cap).finish());
+      const answers = /** @type {Body} */ (body.answers && typeof body.answers === 'object' ? body.answers : {});
       const wallet = account(body.wallet);
       // Only registered players' games are kept (requireAccount). Their tag and number come from the account, not the browser.
       const signedIn = await accounts.fromRequest(req);
@@ -246,14 +317,15 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
       const publicName = body.public === true ? nicknames.approved(body.name, body.nameToken) : null;
       const userId = signedIn ? signedIn.account.userId : tag && typeof body.userId === 'string' && USER_ID.test(body.userId) && await store.bindUserId(body.userId, tag) ? body.userId : null;
       const token = randomBytes(16).toString('hex');
+      /** @type {Omit<Game, 'proof'> & { proof?: string }} */
       const game = {
-        id: newGameId(), small: body.small, big: body.big, guess: body.guess, alive: run.alive, right: (body.guess === 'lives') === run.alive,
+        id: newGameId(), small: body.small, big: body.big, guess: /** @type {string} */ (body.guess), alive: run.alive, right: (body.guess === 'lives') === run.alive,
         generations: run.gen, levels: mosaic(run), ageGroup: oneOf(AGE_GROUPS, answers.ageGroup), wallet, deleteHash: sha(token), createdAt: now().toISOString(),
         tag, value: oneOf(VALUES, answers.value), crypto: !!wallet, isPublic: !!publicName, publicName,
         parentId: parent ? parent.id : null, level, size, team, userId, end: endState(run),
       };
       game.proof = gameProof(game);
-      try { await store.saveGame(game); } catch { return send(res, 503, { error: 'The game could not be saved right now. It is kept on your device.' }); }
+      try { await store.saveGame(/** @type {Game} */ (game)); } catch { return send(res, 503, { error: 'The game could not be saved right now. It is kept on your device.' }); }
       // Pip's words are optional: if the AI service is off, slow or failing, the browser uses Pip's built-in lines.
       let pip = null;
       if (pipWriter && pipAllowed()) {
@@ -265,7 +337,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
           });
         } catch { pip = null; }
       }
-      return send(res, 201, { ...publicRow(game), deleteToken: token, pip });
+      return send(res, 201, { ...publicRow(/** @type {Game} */ (game)), deleteToken: token, pip });
     }
 
     // The gallery, newest first. ?kinds=crypto,public shows only games from wallet players, public profiles, or either.
@@ -310,8 +382,10 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
       if (tooMany(req)) return send(res, 429, { error: 'Too many messages at once. Try again in a minute.' });
       const body = await bodyOf(req, res);
       if (!body) return;
+      /** @type {({ from?: unknown, text?: unknown } | null)[]} */
       const raw = Array.isArray(body.messages) ? body.messages.slice(-CHAT_TURNS) : [];
-      const messages = raw.filter((m) => m && (m.from === 'pip' || m.from === 'you') && typeof m.text === 'string' && m.text.trim())
+      // Only messages from Pip or the player, with some text, are kept.
+      const messages = /** @type {ChatMessage[]} */ (raw.filter((m) => m && (m.from === 'pip' || m.from === 'you') && typeof m.text === 'string' && m.text.trim()))
         .map((m) => ({ from: m.from, text: m.text.replace(/\p{C}/gu, ' ').trim().slice(0, CHAT_TEXT_MAX) }));
       const last = messages.at(-1);
       if (!last || last.from !== 'you') return send(res, 400, { error: 'A chat needs a message from you.' });
@@ -401,6 +475,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
     // players chose it, so nobody can be picked out.
     if (parts[1] === 'world' && req.method === 'GET') {
       const w = await store.world();
+      /** @param {string} playerGuess */
       const side = (playerGuess) => ({ games: w.sides[playerGuess].games, wins: w.sides[playerGuess].games - w.sides[playerGuess].lost });
       const values = w.values.filter((v) => v.players >= minGroup).sort(byCount('players'));
       return send(res, 200, { games: w.games, worldWins: w.wins, pipWins: w.games - w.wins, pip: { betContinues: side('dies'), betDiesOut: side('lives') }, values, teams: w.teams });
@@ -443,15 +518,17 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
       // 1. The browser asks for the exact words its wallet will sign. A name is included only with its nickname approval.
       if (parts[2] === 'challenge' && parts.length === 3 && req.method === 'GET') {
         const address = url.searchParams.get('address'), action = url.searchParams.get('action');
-        if (!account(address) || !['join', 'leave'].includes(action)) return send(res, 400, { error: 'A challenge needs a wallet address and join or leave.' });
-        if (challenges.size >= 5000) challenges.delete(challenges.keys().next().value);
+        if (!account(address) || !['join', 'leave'].includes(/** @type {string} */ (action))) return send(res, 400, { error: 'A challenge needs a wallet address and join or leave.' });
+        if (challenges.size >= 5000) challenges.delete(/** @type {string} */ (challenges.keys().next().value));
         const nonce = randomBytes(16).toString('hex');
         const name = action === 'join' ? nicknames.approved(url.searchParams.get('name') || '', url.searchParams.get('nameToken') || '') : null;
-        const challenge = { address, action, name, nonce, expires: now().getTime() + CHALLENGE_MS };
+        // The address and the action were both checked just above.
+        const challenge = /** @type {Challenge} */ ({ address, action, name, nonce, expires: now().getTime() + CHALLENGE_MS });
         challenges.set(nonce, challenge);
         return send(res, 200, { nonce, message: daoMessage(challenge), expiresAt: new Date(challenge.expires).toISOString() });
       }
       // 2. The browser sends back the wallet's signature. The challenge is used up either way.
+      /** @type {(address: string, action: string) => Promise<{ challenge: Challenge, publicKey: string } | null>} */
       const signed = async (address, action) => {
         const body = await bodyOf(req, res);
         if (!body) return null;
@@ -462,8 +539,9 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
           send(res, 403, { error: 'The wallet signature did not match. Ask for a new challenge and sign again.' });
           return null;
         }
-        return { challenge, publicKey: body.publicKey };
+        return { challenge, publicKey: /** @type {string} */ (body.publicKey) };
       };
+      /** @param {import('./types.js').Profile} p */
       const shown = (p) => ({ address: p.address, handle: p.handle, name: p.name, joinedAt: p.joinedAt });
       // Join (PUT) or leave (DELETE). The address in the path must be the one the signed challenge was made for.
       if (parts[2] === 'profiles' && parts.length === 4) {
@@ -504,8 +582,9 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
     }
 
     return send(res, 404, { error: 'Not found.' });
-  }
+  };
 
+  /** @param {ServerRequest} req @param {ServerReply} res @param {URL} url */
   async function files(req, res, url) {
     let file;
     try { file = path.normalize(decodeURIComponent(url.pathname)); } catch { res.writeHead(400, { 'content-type': 'text/plain' }); return res.end('Bad request'); }
@@ -526,7 +605,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
   const server = http.createServer((req, res) => {
     for (const [name, value] of Object.entries(SECURITY_HEADERS)) res.setHeader(name, value);
     let url;
-    try { url = new URL(req.url, 'http://localhost'); } catch { res.writeHead(400, { 'content-type': 'text/plain' }); return res.end('Bad request'); }
+    try { url = new URL(/** @type {string} */ (req.url), 'http://localhost'); } catch { res.writeHead(400, { 'content-type': 'text/plain' }); return res.end('Bad request'); }
     const handler = url.pathname.startsWith('/api/') ? api : files;
     handler(req, res, url).catch(() => { if (!res.headersSent) send(res, 500, { error: 'Something went wrong.' }); });
   });

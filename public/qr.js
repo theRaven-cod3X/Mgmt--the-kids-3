@@ -9,6 +9,12 @@
 // A code can lose part of itself and still be read. `level` says how much: 'L' about 7%, 'M' 15% (the default),
 // 'Q' 25%, 'H' 30%. More protection means more modules for the same text.
 
+/** @typedef {'L' | 'M' | 'Q' | 'H'} Level */
+/**
+ * A finished code: `dark(x, y)` says whether a module is dark (outside the square it is light).
+ * @typedef {{ size: number, version: number, level: Level, mask: number, cells: Uint8Array, dark: (x: number, y: number) => boolean }} QrCode
+ */
+/** @type {Record<Level, { row: number, bits: number }>} */
 const LEVELS = { L: { row: 0, bits: 1 }, M: { row: 1, bits: 0 }, Q: { row: 2, bits: 3 }, H: { row: 3, bits: 2 } };
 // From the standard, by version (index 0 is unused): error-correction codewords in each block, and how many blocks.
 const ECC_PER_BLOCK = [
@@ -25,8 +31,10 @@ const BLOCKS = [
 ];
 
 // ---------- arithmetic in the field of 256 elements (x^8 + x^4 + x^3 + x^2 + 1) ----------
+/** @param {number} x @param {number} y @returns {number} */
 const mul = (x, y) => { let z = 0; for (let i = 7; i >= 0; i--) { z = (z << 1) ^ ((z >>> 7) * 0x11D); z ^= ((y >>> i) & 1) * x; } return z; };
 // The polynomial a block is divided by, and the remainder of that division: the block's error-correction codewords.
+/** @param {number} degree @returns {number[]} */
 function divisor(degree) {
   const d = new Array(degree).fill(0); d[degree - 1] = 1;
   let root = 1;
@@ -36,24 +44,30 @@ function divisor(degree) {
   }
   return d;
 }
+/** @param {Iterable<number>} data @param {number} degree @returns {number[]} */
 export function errorCorrection(data, degree) {
   const d = divisor(degree), rest = new Array(degree).fill(0);
-  for (const byte of data) { const factor = byte ^ rest.shift(); rest.push(0); for (let i = 0; i < degree; i++) rest[i] ^= mul(d[i], factor); }
+  for (const byte of data) { const factor = byte ^ /** @type {number} */ (rest.shift()); rest.push(0); for (let i = 0; i < degree; i++) rest[i] ^= mul(d[i], factor); }
   return rest;
 }
 
 // ---------- how much fits ----------
+/** @param {number} version */
 const sizeOf = (version) => 17 + 4 * version;
 // Modules left for data and error correction once the fixed patterns are drawn.
+/** @param {number} version @returns {number} */
 function rawModules(version) {
   let n = (16 * version + 128) * version + 64;
   if (version >= 2) { const a = Math.floor(version / 7) + 2; n -= (25 * a - 10) * a - 55; if (version >= 7) n -= 36; }
   return n;
 }
+/** @param {number} version @param {Level} level @returns {number} */
 const dataCodewords = (version, level) => Math.floor(rawModules(version) / 8) - ECC_PER_BLOCK[LEVELS[level].row][version] * BLOCKS[LEVELS[level].row][version];
 // The most bytes of text a code of this version and level can carry.
+/** @type {(version: number, level?: Level) => number} */
 export const capacity = (version, level = 'M') => dataCodewords(version, level) - (version < 10 ? 2 : 3);
 // Where the small alignment squares sit, along one side.
+/** @param {number} version @returns {number[]} */
 function alignmentPlaces(version) {
   if (version === 1) return [];
   const count = Math.floor(version / 7) + 2, size = sizeOf(version);
@@ -64,29 +78,35 @@ function alignmentPlaces(version) {
 }
 
 // ---------- text to codewords ----------
+/** @param {number[]} bytes @param {number} version @param {Level} level @returns {number[]} */
 function codewordsFor(bytes, version, level) {
-  const room = dataCodewords(version, level), bits = [];
+  const room = dataCodewords(version, level), bits = /** @type {number[]} */ ([]);
+  /** @param {number} value @param {number} length */
   const push = (value, length) => { for (let i = length - 1; i >= 0; i--) bits.push((value >>> i) & 1); };
   push(4, 4); // byte mode
   push(bytes.length, version < 10 ? 8 : 16);
   for (const b of bytes) push(b, 8);
   push(0, Math.min(4, room * 8 - bits.length)); // the end mark, as much of it as fits
   while (bits.length % 8) bits.push(0);
+  /** @type {number[]} */
   const out = [];
   for (let i = 0; i < bits.length; i += 8) out.push(bits.slice(i, i + 8).reduce((v, b) => (v << 1) | b, 0));
   for (let pad = 0xEC; out.length < room; pad ^= 0xEC ^ 0x11) out.push(pad); // the standard's two filler bytes, in turn
   return out;
 }
 // Split the data into blocks, give every block its error correction, and deal the blocks out like cards.
+/** @param {number[]} data @param {number} version @param {Level} level @returns {number[]} */
 function interleave(data, version, level) {
   const row = LEVELS[level].row, blocks = BLOCKS[row][version], ecc = ECC_PER_BLOCK[row][version];
   const total = Math.floor(rawModules(version) / 8), short = blocks - (total % blocks), shortLength = Math.floor(total / blocks) - ecc;
+  /** @type {{ data: number[], ecc: number[] }[]} */
   const parts = [];
   for (let i = 0, at = 0; i < blocks; i++) {
     const length = shortLength + (i < short ? 0 : 1), block = data.slice(at, at + length);
     at += length;
     parts.push({ data: block, ecc: errorCorrection(block, ecc) });
   }
+  /** @type {number[]} */
   const out = [];
   for (let i = 0; i <= shortLength; i++) for (const p of parts) if (i < p.data.length) out.push(p.data[i]);
   for (let i = 0; i < ecc; i++) for (const p of parts) out.push(p.ecc[i]);
@@ -95,25 +115,30 @@ function interleave(data, version, level) {
 
 // ---------- the square ----------
 // The eight masks of the standard: which modules are flipped, by column x and row y.
+/** @type {((x: number, y: number) => boolean)[]} */
 const MASKS = [
-  (x, y) => (x + y) % 2 === 0, (x, y) => y % 2 === 0, (x) => x % 3 === 0, (x, y) => (x + y) % 3 === 0,
+  (x, y) => (x + y) % 2 === 0, (_x, y) => y % 2 === 0, (x) => x % 3 === 0, (x, y) => (x + y) % 3 === 0,
   (x, y) => (Math.floor(x / 3) + Math.floor(y / 2)) % 2 === 0, (x, y) => ((x * y) % 2) + ((x * y) % 3) === 0,
   (x, y) => (((x * y) % 2) + ((x * y) % 3)) % 2 === 0, (x, y) => (((x + y) % 2) + ((x * y) % 3)) % 2 === 0,
 ];
 // The 15 bits that say which level and mask a code uses, and the 18 bits that name a big code's version.
+/** @param {Level} level @param {number} mask @returns {number} */
 export function formatBits(level, mask) {
   const data = (LEVELS[level].bits << 3) | mask;
   let rest = data;
   for (let i = 0; i < 10; i++) rest = (rest << 1) ^ ((rest >>> 9) * 0x537);
   return ((data << 10) | rest) ^ 0x5412;
 }
+/** @param {number} version @returns {number} */
 export function versionBits(version) {
   let rest = version;
   for (let i = 0; i < 12; i++) rest = (rest << 1) ^ ((rest >>> 11) * 0x1F25);
   return (version << 12) | rest;
 }
+/** @param {number[]} codewords @param {number} version @param {Level} level @param {number} mask */
 function build(codewords, version, level, mask) {
   const size = sizeOf(version), cells = new Uint8Array(size * size), fixed = new Uint8Array(size * size);
+  /** @param {number} x @param {number} y @param {boolean} dark */
   const set = (x, y, dark) => { cells[y * size + x] = dark ? 1 : 0; fixed[y * size + x] = 1; };
   // the two timing lines
   for (let i = 0; i < size; i++) { set(6, i, i % 2 === 0); set(i, 6, i % 2 === 0); }
@@ -131,7 +156,7 @@ function build(codewords, version, level, mask) {
     for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) set(cx + dx, cy + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1);
   }));
   // level and mask, written twice
-  const format = formatBits(level, mask), bit = (value, i) => ((value >>> i) & 1) === 1;
+  const format = formatBits(level, mask), bit = (/** @type {number} */ value, /** @type {number} */ i) => ((value >>> i) & 1) === 1;
   for (let i = 0; i <= 5; i++) set(8, i, bit(format, i));
   set(8, 7, bit(format, 6)); set(8, 8, bit(format, 7)); set(7, 8, bit(format, 8));
   for (let i = 9; i < 15; i++) set(14 - i, 8, bit(format, i));
@@ -160,8 +185,10 @@ function build(codewords, version, level, mask) {
   return { size, cells };
 }
 // How hard a finished square is to read: the lower, the better (the four rules of the standard).
+/** @param {{ size: number, cells: Uint8Array }} square @returns {number} */
 function penalty({ size, cells }) {
   let points = 0, dark = 0;
+  /** @param {number} x @param {number} y */
   const at = (x, y) => cells[y * size + x];
   for (let k = 0; k < 2; k++) { // rows, then columns
     for (let a = 0; a < size; a++) {
@@ -181,8 +208,14 @@ function penalty({ size, cells }) {
 }
 
 // ---------- the two things to call ----------
+/** @param {string | Iterable<number>} text @returns {number[]} */
 const bytesOf = (text) => (typeof text === 'string' ? [...new TextEncoder().encode(text)] : [...text]);
 // The smallest code that holds `text` at `level`. Throws when the text is too long for any code.
+/**
+ * @param {string | Iterable<number>} text
+ * @param {{ level?: Level, minVersion?: number, mask?: number | null }} [options]
+ * @returns {QrCode}
+ */
 export function qrCode(text, { level = 'M', minVersion = 1, mask = null } = {}) {
   if (!LEVELS[level]) throw new Error('level must be L, M, Q or H');
   const bytes = bytesOf(text);
@@ -190,16 +223,23 @@ export function qrCode(text, { level = 'M', minVersion = 1, mask = null } = {}) 
   while (version <= 40 && capacity(version, level) < bytes.length) version++;
   if (version > 40) throw new Error('too long for a QR code');
   const words = interleave(codewordsFor(bytes, version, level), version, level);
+  /** @type {{ size: number, cells: Uint8Array, mask: number, points: number } | null} */
   let best = null;
   for (let m = 0; m < 8; m++) {
     if (mask !== null && m !== mask) continue;
     const square = build(words, version, level, m), points = penalty(square);
     if (!best || points < best.points) best = { ...square, mask: m, points };
   }
-  const { size, cells } = best;
-  return { size, version, level, mask: best.mask, cells, dark: (x, y) => x >= 0 && y >= 0 && x < size && y < size && cells[y * size + x] === 1 };
+  const found = /** @type {NonNullable<typeof best>} */ (best); // one of the eight masks always wins
+  const { size, cells } = found;
+  return { size, version, level, mask: found.mask, cells, dark: (x, y) => x >= 0 && y >= 0 && x < size && y < size && cells[y * size + x] === 1 };
 }
 // The code as a picture. `quiet` is the light border every reader needs (4 modules by the standard).
+/**
+ * @param {string | Iterable<number>} text
+ * @param {{ level?: Level, quiet?: number, dark?: string, light?: string, label?: string }} [options]
+ * @returns {string}
+ */
 export function qrSvg(text, { level = 'M', quiet = 4, dark = '#000', light = '#fff', label = '' } = {}) {
   const code = qrCode(text, { level }), side = code.size + quiet * 2;
   let path = '';
@@ -211,6 +251,6 @@ export function qrSvg(text, { level = 'M', quiet = 4, dark = '#000', light = '#f
       x += run - 1;
     }
   }
-  const name = label ? ` role="img" aria-label="${String(label).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))}"` : ' aria-hidden="true"';
+  const name = label ? ` role="img" aria-label="${String(label).replace(/[&<>"]/g, (c) => /** @type {Record<string, string>} */ ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])}"` : ' aria-hidden="true"';
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${side} ${side}" shape-rendering="crispEdges"${name}><rect width="${side}" height="${side}" fill="${light}"/><path d="${path}" fill="${dark}"/></svg>`;
 }

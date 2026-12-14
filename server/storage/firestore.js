@@ -18,44 +18,65 @@ import { randomInt } from 'node:crypto';
 import { AGE_GROUPS, VALUES } from '../../public/config.js';
 import { SERIES_SIZE } from './sqlite.js';
 
+/** @typedef {import('../types.js').Game} Game */
+/** @typedef {import('../types.js').GameDoc} GameDoc */
+/** @typedef {import('../types.js').ProfileDoc} ProfileDoc */
+/** @typedef {import('../types.js').AnchorDoc} AnchorDoc */
+/** @typedef {import('../types.js').Condition} Condition */
+/** @typedef {import('../types.js').FirestoreWrite} FirestoreWrite */
+/** @typedef {import('../types.js').StoreClient} StoreClient */
+/** @typedef {import('../types.js').Store} Store */
+
 // Counter names are plain field names: age_25_44, value_peace, value_none, team_red_wins.
+/** @type {(prefix: string, v: unknown) => string} */
 const key = (prefix, v) => `${prefix}_${v == null ? 'none' : String(v).replace(/[^a-zA-Z0-9]/g, '_')}`;
 const TEAMS = ['red', 'green', 'blue'];
+/** @type {(g: Game) => GameDoc} */
 const toDoc = (g) => ({
   id: g.id, small: g.small, big: g.big, guess: g.guess, alive: g.alive, right: g.right, generations: g.generations, levels: g.levels,
   age_group: g.ageGroup, wallet: g.wallet, delete_hash: g.deleteHash, created_at: g.createdAt, day: g.createdAt.slice(0, 10),
   player_tag: g.tag, value: g.value, is_crypto: g.crypto, is_public: g.isPublic, public_name: g.publicName, proof: g.proof,
   parent_id: g.parentId ?? null, level: g.level ?? 0, size: g.size ?? 32, team: g.team ?? null, user_id: g.userId ?? null, end_state: g.end ?? null,
 });
+/** @type {(d: GameDoc) => Game} */
 const toGame = (d) => d && ({
   id: d.id, small: d.small, big: d.big, guess: d.guess, alive: !!d.alive, right: !!d.right, generations: d.generations, levels: d.levels,
   ageGroup: d.age_group ?? null, wallet: d.wallet ?? null, deleteHash: d.delete_hash, createdAt: d.created_at, tag: d.player_tag ?? null, value: d.value ?? null,
   crypto: !!d.is_crypto, isPublic: !!d.is_public, publicName: d.public_name ?? null, proof: d.proof,
   parentId: d.parent_id ?? null, level: d.level ?? 0, size: d.size ?? 32, team: d.team ?? null, userId: d.user_id ?? null, end: d.end_state ?? null,
 });
+/** @type {(d: ProfileDoc) => import('../types.js').Profile} */
 const toProfile = (d) => d && ({ address: d.address, handle: d.handle, name: d.name ?? null, publicKey: d.public_key, joinedAt: d.joined_at });
+/** @type {(d: AnchorDoc) => import('../types.js').Anchor} */
 const toAnchor = (d) => d && ({ day: d.day, root: d.root, games: d.games, chainId: d.chain_id, txHash: d.tx_hash, height: d.height ?? null, at: d.at });
 
 // How the per-value player counts move when a player's latest answer changes from one value to another.
+/** @param {string | null} from @param {string | null} to @returns {Record<string, number> | null} */
 function valueShift(from, to) {
   if (from === to) return null;
+  /** @type {Record<string, number>} */
   const shift = {};
   if (from) shift[key('value', from)] = -1;
   if (to) shift[key('value', to)] = (shift[key('value', to)] || 0) + 1;
   return shift;
 }
+/** @type {(path: string, increment: Record<string, number>) => FirestoreWrite} */
 const counters = (path, increment) => ({ path, set: {}, merge: true, increment });
+/** @type {(g: Game, sign: number) => { stats: Record<string, number>, totals: Record<string, number> }} */
 const gameCounters = (g, sign) => ({
   stats: { games: sign, [key('age', g.ageGroup)]: sign, [key('value', g.value)]: sign },
   totals: { games: sign, wins: g.right ? sign : 0, [`${g.guess}_games`]: sign, [`${g.guess}_lost`]: g.right ? sign : 0,
     ...(g.team ? { [`team_${g.team}_games`]: sign, [`team_${g.team}_wins`]: g.right ? sign : 0 } : {}) },
 });
 
+/** @param {{ client: StoreClient }} options @returns {Store} */
 export function createFirestoreStore({ client }) {
   // Read, then write in one commit. Firestore aborts a transaction when another one touched the same documents; it is tried again.
+  /** @template T @param {(tx: string, writes: FirestoreWrite[]) => Promise<T>} work @returns {Promise<T>} */
   async function transaction(work) {
     for (let attempt = 1; ; attempt++) {
       const tx = await client.begin();
+      /** @type {FirestoreWrite[]} */
       const writes = [];
       try {
         const result = await work(tx, writes);
@@ -63,7 +84,7 @@ export function createFirestoreStore({ client }) {
         return result;
       } catch (error) {
         await client.rollback(tx).catch(() => {});
-        if (error.code === 'ABORTED' && attempt < 5) { await sleep(attempt * 40); continue; }
+        if (/** @type {{ code?: string }} */ (error).code === 'ABORTED' && attempt < 5) { await sleep(attempt * 40); continue; }
         throw error;
       }
     }
@@ -73,6 +94,7 @@ export function createFirestoreStore({ client }) {
     kind: 'firestore',
     async saveGame(g) {
       const { stats, totals } = gameCounters(g, 1);
+      /** @type {FirestoreWrite[]} */
       const writes = [
         { path: `mosaics/${g.id}`, set: toDoc(g), exists: false },
         { path: `ledger/${g.id}`, set: { day: g.createdAt.slice(0, 10), proof: g.proof }, exists: false },
@@ -91,6 +113,7 @@ export function createFirestoreStore({ client }) {
     async getGame(id) { const d = await client.get(`mosaics/${id}`); return d ? toGame(d.data) : null; },
 
     async listGames({ before = '9999', limit = 24, kinds = [] } = {}) {
+      /** @type {Condition[]} */
       const where = [['created_at', '<', before]];
       if (kinds.length === 1) where.push([kinds[0] === 'crypto' ? 'is_crypto' : 'is_public', '==', true]);
       if (kinds.length === 2) where.push({ or: [['is_crypto', '==', true], ['is_public', '==', true]] });
@@ -125,7 +148,9 @@ export function createFirestoreStore({ client }) {
       for (;;) {
         const docs = await client.query({ collection: 'mosaics', where: [['player_tag', '==', tag]], limit: 200 });
         if (!docs.length) break;
-        const stats = {}, totals = {};
+        /** @type {Record<string, number>} */
+        const stats = {}, totals = /** @type {Record<string, number>} */ ({});
+        /** @type {(into: Record<string, number>, from: Record<string, number>) => void} */
         const add = (into, from) => { for (const [k, n] of Object.entries(from)) into[k] = (into[k] || 0) + n; };
         for (const d of docs) { const c = gameCounters(toGame(d.data), -1); add(stats, c.stats); add(totals, c.totals); }
         await client.commit([...docs.map((d) => ({ path: `mosaics/${d.id}`, delete: true })), counters('world/stats', stats), counters('world/totals', totals)]);
@@ -149,7 +174,7 @@ export function createFirestoreStore({ client }) {
           await client.commit([{ path: `player_ids/${id}`, set: { series, created_at: at, tag: null }, exists: false }, counters('world/ids', { count: 1 })]);
           return id;
         } catch (error) {
-          if (error.code !== 'ALREADY_EXISTS') throw error;
+          if (/** @type {{ code?: string }} */ (error).code !== 'ALREADY_EXISTS') throw error;
           if (tries % 32 === 31) series++;
         }
       }
@@ -182,7 +207,7 @@ export function createFirestoreStore({ client }) {
     },
 
     async stats() {
-      const s = ((await client.get('world/stats')) || { data: {} }).data;
+      const s = ((await client.get('world/stats')) || { data: /** @type {Record<string, number>} */ ({}) }).data;
       return {
         games: s.games || 0,
         ageGroup: [...AGE_GROUPS, null].map((value) => ({ value, games: s[key('age', value)] || 0 })),

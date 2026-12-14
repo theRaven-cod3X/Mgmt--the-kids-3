@@ -1,4 +1,5 @@
 // Translations. English text is the key; a missing entry falls back to English.
+/** @type {Record<string, Record<string, string>>} each language's sentences, keyed by the English sentence */
 const WORDS = {
  "cs": {
   "The player won": "Vyhrál hráč",
@@ -16052,6 +16053,8 @@ const WORDS = {
 
 // Cat and Dog are English with a wag in it: a few swapped words, a sound now and then,
 // and some hand-written lines. Everything stays readable to the human holding the phone.
+/** @typedef {{ sounds: string[], words: [RegExp, string][], lines: Record<string, string> }} Animal */
+/** @type {Record<string, Animal>} */
 const ANIMALS = {
   cat: {
     sounds: ['Meow.', 'Purr.', 'Mrrp.', 'Prrt.'],
@@ -16110,6 +16113,7 @@ const ANIMALS = {
     },
   },
 };
+/** @param {string} text @param {Animal} animal @returns {string} */
 function animalise(text, animal) {
   if (animal.lines[text]) return animal.lines[text];
   let out = text;
@@ -16121,23 +16125,33 @@ function animalise(text, animal) {
 }
 
 let current = 'en';
+/** @returns {string} */
 export const language = () => current;
 // The real language behind the current choice: Cat and Dog are spoken in English.
+/** @returns {string} */
 export const baseLanguage = () => (current in ANIMALS ? 'en' : current);
+/** @param {string} code @returns {boolean} */
 export const isAnimal = (code) => code in ANIMALS;
+/** @param {string} code */
 export function setLanguage(code) { current = code in WORDS || code in ANIMALS || code === 'en' ? code : 'en'; }
+/** @typedef {Record<string, unknown>} Values what fills the {name} gaps, each written as text */
+/** @param {string} text @param {Values} values */
 const fill = (text, values) => text.replace(/\{(\w+)\}/g, (_, name) => String(values[name]));
+/** @param {string} text @param {Values} [values] @returns {string} */
 export function t(text, values = {}) {
   if (current in ANIMALS) return fill(animalise(text, ANIMALS[current]), values);
   return fill((WORDS[current] && WORDS[current][text]) || text, values);
 }
 // One sentence in every translated language (English included), keyed by language code.
+/** @param {string} text @returns {Record<string, string>} */
 export function inEveryLanguage(text) {
+  /** @type {Record<string, string>} */
   const out = { en: text };
   for (const code of Object.keys(WORDS)) if (WORDS[code][text]) out[code] = WORDS[code][text];
   return out;
 }
 // For text that must stay exact, such as the privacy and licence pages: translated, but never animalised.
+/** @param {string} text @param {Values} [values] @returns {string} */
 export function plain(text, values = {}) {
   return fill((WORDS[current] && WORDS[current][text]) || text, values);
 }
