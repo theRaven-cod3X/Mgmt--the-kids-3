@@ -426,6 +426,12 @@ He sent back Claude's two corrections (the SDK's group module is licensed, so th
 
 **Done:** Read as "Gaia's and Tayo's books are reached on gameoflife.digital". They now have their home there: `books.html`, one card and address per book, with the print qualities. The codes page, each NFT and the grown-ups' shelf of Pip's shop link to it; the kids' shelf does not. The books' own text is not in the repository yet, so their cards say it comes soon.
 
+## 70. 14 Dec, near midnight
+
+> Handover prompt for next coding agent and where to find what files..
+
+**Done:** `ai/NEXT-PROMPT.md` (the prompt to paste), `ai/README.md` rewritten as the map of the whole project, and the handover's timeline and next steps brought up to date.
+
 ## How Claude answered, in short
 
 - Built what was clear at once; asked only where a wrong guess was costly or touched the rules (the four account questions).
