@@ -21,7 +21,7 @@ import { gameProof } from '../dao.js';
 /** @typedef {{ address: string, handle: string, name: string | null, public_key: string, joined_at: string }} ProfileRow */
 /**
  * @typedef {{ id: string, sub_hash: string, tag: string, user_id: string | null, human: string, human_at: string | null, mfa: string,
- *   created_at: string, last_at: string }} AccountRow
+ *   created_at: string, last_at: string, team?: string | null, wallet?: string | null }} AccountRow
  */
 /** @typedef {{ day: string, root: string, games: number, chain_id: string, tx_hash: string, height: number | null, at: string }} AnchorRow */
 /** @typedef {{ n: number }} CountRow */
@@ -38,7 +38,7 @@ const toGame = (r) => (!r ? null : {
 /** @type {(r: ProfileRow | undefined) => Profile | null} */
 const toProfile = (r) => (r ? { address: r.address, handle: r.handle, name: r.name, publicKey: r.public_key, joinedAt: r.joined_at } : null);
 /** @type {(r: AccountRow | undefined) => Account | null} */
-const toAccount = (r) => (r ? { id: r.id, subHash: r.sub_hash, tag: r.tag, userId: r.user_id, human: r.human, humanAt: r.human_at, mfa: r.mfa, createdAt: r.created_at, lastAt: r.last_at } : null);
+const toAccount = (r) => (r ? { id: r.id, subHash: r.sub_hash, tag: r.tag, userId: r.user_id, human: r.human, humanAt: r.human_at, mfa: r.mfa, createdAt: r.created_at, lastAt: r.last_at, team: r.team ?? null, wallet: r.wallet ?? null } : null);
 /** @type {(r: AnchorRow | undefined) => Anchor | null} */
 const toAnchor = (r) => (r ? { day: r.day, root: r.root, games: r.games, chainId: r.chain_id, txHash: r.tx_hash, height: r.height, at: r.at } : null);
 
@@ -83,6 +83,9 @@ export function createSqliteStore({ dbPath }) {
     -- Sign-in sessions: only a hash of each session token, with its expiry.
     CREATE TABLE IF NOT EXISTS sessions (hash TEXT PRIMARY KEY, account_id TEXT NOT NULL, expires_at TEXT NOT NULL);
     CREATE INDEX IF NOT EXISTS sessions_account ON sessions (account_id);`);
+  // An account's team and proven wallet came later too.
+  const accountColumns = db.prepare('PRAGMA table_info(accounts)').all().map((c) => c.name);
+  for (const name of ['team', 'wallet']) if (!accountColumns.includes(name)) db.exec(`ALTER TABLE accounts ADD COLUMN ${name} TEXT`);
   // Games saved before fingerprints existed get theirs now, once.
   for (const r of /** @type {GameRow[]} */ (db.prepare('SELECT * FROM mosaics WHERE proof IS NULL').all())) {
     const proof = gameProof(/** @type {Game} */ (toGame(r)));
@@ -206,9 +209,9 @@ export function createSqliteStore({ dbPath }) {
     async clearLeaver(address) { db.prepare('DELETE FROM dao_leavers WHERE address = ?').run(address); },
     // ---------- registered players and their sessions ----------
     async saveAccount(a) {
-      db.prepare(`INSERT INTO accounts (id, sub_hash, tag, user_id, human, human_at, mfa, created_at, last_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-        ON CONFLICT(id) DO UPDATE SET user_id = excluded.user_id, human = excluded.human, human_at = excluded.human_at, last_at = excluded.last_at`)
-        .run(a.id, a.subHash, a.tag, a.userId ?? null, a.human, a.humanAt ?? null, a.mfa, a.createdAt, a.lastAt);
+      db.prepare(`INSERT INTO accounts (id, sub_hash, tag, user_id, human, human_at, mfa, created_at, last_at, team, wallet) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ON CONFLICT(id) DO UPDATE SET user_id = excluded.user_id, human = excluded.human, human_at = excluded.human_at, last_at = excluded.last_at, team = excluded.team, wallet = excluded.wallet`)
+        .run(a.id, a.subHash, a.tag, a.userId ?? null, a.human, a.humanAt ?? null, a.mfa, a.createdAt, a.lastAt, a.team ?? null, a.wallet ?? null);
     },
     async accountBySub(subHash) { return toAccount(/** @type {AccountRow | undefined} */ (db.prepare('SELECT * FROM accounts WHERE sub_hash = ?').get(subHash))); },
     async getAccount(id) { return toAccount(/** @type {AccountRow | undefined} */ (db.prepare('SELECT * FROM accounts WHERE id = ?').get(id))); },

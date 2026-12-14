@@ -68,10 +68,10 @@ const GOOGLE_ISSUERS = ['accounts.google.com', 'https://accounts.google.com'];
 export function createGoogleVerifier({ clientId = process.env.GOOGLE_CLIENT_ID, fetchImpl = fetch, now = () => Date.now() } = {}) {
   if (!clientId) return null;
   /** @type {GoogleKey[] | null} */
-  let keys = null, keysUntil = 0;
-  /** @type {() => Promise<GoogleKey[]>} */
-  const loadKeys = async () => {
-    if (keys && now() < keysUntil) return keys;
+  let keys = null, keysUntil = 0, refetched = 0;
+  /** @type {(fresh?: boolean) => Promise<GoogleKey[]>} */
+  const loadKeys = async (fresh = false) => {
+    if (keys && now() < keysUntil && !fresh) return keys;
     const response = await fetchImpl('https://www.googleapis.com/oauth2/v3/certs', { signal: AbortSignal.timeout(8000) });
     if (!response.ok) throw new Error('Google keys unavailable');
     keys = /** @type {{ keys?: GoogleKey[] }} */ (await response.json()).keys || [];
@@ -92,7 +92,11 @@ export function createGoogleVerifier({ clientId = process.env.GOOGLE_CLIENT_ID, 
       try { header = JSON.parse(String(Buffer.from(parts[0], 'base64url'))); claims = JSON.parse(String(Buffer.from(parts[1], 'base64url'))); } catch { return null; }
       if (header.alg !== 'RS256' || typeof header.kid !== 'string') return null;
       let jwk;
-      try { jwk = (await loadKeys()).find((k) => k.kid === header.kid); } catch { return null; }
+      try {
+        jwk = (await loadKeys()).find((k) => k.kid === header.kid);
+        // Google replaces its keys now and then. A key we have not seen is looked up once more, at most once a minute.
+        if (!jwk && now() - refetched > 60_000) { refetched = now(); jwk = (await loadKeys(true)).find((k) => k.kid === header.kid); }
+      } catch { return null; }
       if (!jwk) return null;
       const ok = verify('RSA-SHA256', Buffer.from(`${parts[0]}.${parts[1]}`), createPublicKey({ key: jwk, format: 'jwk' }), Buffer.from(parts[2], 'base64url'));
       const seconds = Math.floor(now() / 1000);

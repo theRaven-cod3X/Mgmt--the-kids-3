@@ -50,6 +50,9 @@ import { daoMessage, dayLedger, gameProof, merklePath, verifyWalletSignature } f
  * @property {ReturnType<typeof createPipChat>} [pipChat]
  * @property {number} [chatDailyCap]
  * @property {string[]} [prefixes] the wallet address prefixes accepted for the DAO
+ * @property {number} [trackedAddresses] how many visitors' request counts are kept at once
+ * @property {number} [gamesDailyCap] shared games one account may add in a UTC day
+ * @property {number} [chatVisitorCap] chat messages one visitor may send to the AI in a UTC day
  */
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
@@ -73,6 +76,8 @@ const sha = (text) => createHash('sha256').update(text).digest('hex');
 const oneOf = (list, value) => (list.includes(/** @type {T} */ (value)) ? /** @type {T} */ (value) : null);
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const USER_ID = /^\d{1,6}_\d{6}$/; // a player number: series, underscore, six digits
+const GAME_ID = /^L-[A-Z2-9]{6}$/; // a game's ID as newGameId() makes it. Anything else never reaches the storage.
+const MIN_CELLS = 3; // a shared game needs this many living squares: an empty board "dies" every time, which is no prophecy
 
 // Sent with every response. The game loads only its own files: scripts and stylesheets from this server,
 // style attributes set by its own code, and data: addresses for the icon. Nothing may frame it.
@@ -92,7 +97,9 @@ const CHALLENGE_MS = 5 * 60_000; // how long a wallet has to sign a DAO message
 const WRITES_PER_MINUTE = 30; // per address: games, player numbers, nickname checks, DAO and erasing
 const READS_PER_MINUTE = 300; // per address: every API call, reads included
 const HEAVY_PER_MINUTE = 240; // for the whole server: units of work for continued worlds (a 64 x 64 world costs 4, 128 x 128 costs 16)
-const TRACKED_ADDRESSES = 50_000; // past this many addresses in one minute, new ones wait: memory stays bounded
+const TRACKED_ADDRESSES = 50_000; // request counts kept at once, so memory stays bounded
+const OVERFLOW = '*'; // when the table is full, newcomers share this one count instead of being shut out
+const OVERFLOW_SHARE = 1000; // ...which allows as much as a thousand visitors would get
 
 // The same visitor, for request limits: an IPv4 address, or an IPv6 address's /64 network (one home or phone usually has a whole /64).
 /** @type {(address: unknown) => string} */
@@ -122,7 +129,8 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
   trustProxy = process.env.TRUST_PROXY === '1', minGroup = 5, pipDailyCap = capFrom(process.env.PIP_DAILY_CAP), now = () => new Date(),
   nicknames = createNicknameGate({ ai: createNicknameAi() }), chain = null,
   turnstile = createTurnstile(), google = createGoogleVerifier(), accountSecret = process.env.ACCOUNT_SECRET || randomBytes(32).toString('hex'), requireAccount = false, pipChat = createPipChat(), chatDailyCap = capFrom(process.env.PIP_CHAT_DAILY_CAP ?? '1000'),
-  prefixes = (process.env.DAO_PREFIXES || 'cosmos').split(',').map((p) => p.trim()).filter(Boolean) } = {}) {
+  prefixes = (process.env.DAO_PREFIXES || 'cosmos').split(',').map((p) => p.trim()).filter(Boolean),
+  trackedAddresses = TRACKED_ADDRESSES, gamesDailyCap = capFrom(process.env.GAMES_DAILY_CAP ?? '200'), chatVisitorCap = capFrom(process.env.PIP_CHAT_VISITOR_CAP ?? '100') } = {}) {
   store = store || createSqliteStore({ dbPath });
   // A wallet address from any accepted chain is kept in its cosmos1… form: the same account everywhere.
   const accepted = new Set([...prefixes, ...(chain ? [chain.status().prefix] : [])]);
@@ -144,19 +152,27 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
   const limiter = (limit) => {
     /** @type {Map<string, { count: number, reset: number }>} */
     const counts = new Map();
+    let swept = 0;
     return {
       counts,
       /** @param {ServerRequest} req @param {number} [units] */
       over(req, units = 1) {
-        const who = visitor(req), at = Date.now();
+        let who = visitor(req);
+        const at = Date.now();
+        // A full table (someone sending from very many addresses) must not shut real newcomers out. First make room
+        // from visitors whose minute is over, at most once a second; if it is still full, newcomers share one count.
+        if (!counts.has(who) && counts.size >= trackedAddresses) {
+          if (at - swept >= 1000) { swept = at; for (const [k, v] of counts) if (v.reset < at) counts.delete(k); }
+          if (counts.size >= trackedAddresses) who = OVERFLOW;
+        }
+        const cap = who === OVERFLOW ? limit * OVERFLOW_SHARE : limit;
         const entry = counts.get(who);
         if (!entry || entry.reset < at) {
-          if (!entry && counts.size >= TRACKED_ADDRESSES) return true;
           counts.set(who, { count: units, reset: at + 60_000 });
-          return units > limit;
+          return units > cap;
         }
         entry.count += units;
-        return entry.count > limit;
+        return entry.count > cap;
       },
     };
   };
@@ -180,6 +196,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
     const at = Date.now();
     for (const map of [writes.counts, reads.counts]) for (const [k, v] of map) if (v.reset < at) map.delete(k);
     for (const [k, v] of challenges) if (v.expires < now().getTime()) challenges.delete(k);
+    for (const [k, until] of usedVerdicts) if (until < now().getTime()) usedVerdicts.delete(k);
   }, 60_000);
   sweep.unref();
 
@@ -215,6 +232,29 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
     send(res, 400, { error: 'Could not read the request.' });
     return null;
   };
+  // One count per key for the current UTC day, forgotten at midnight. Memory only.
+  /** @param {number} cap @param {number} most how many keys are kept: past that, new keys are refused until midnight */
+  const daily = (cap, most = 200_000) => {
+    /** @type {Map<string, number>} */
+    const used = new Map();
+    let day = '';
+    /** @param {string} key */
+    return (key) => {
+      const today = now().toISOString().slice(0, 10);
+      if (day !== today) { day = today; used.clear(); }
+      const n = used.get(key) || 0;
+      if (n >= cap || (!used.has(key) && used.size >= most)) return false;
+      used.set(key, n + 1);
+      return true;
+    };
+  };
+  // A registered player may share only so many games a day, so one account cannot flood the gallery or the leaderboard.
+  const gamesAllowed = daily(gamesDailyCap);
+  // One visitor may ask the chat AI only so often a day, so one visitor cannot use up everybody's allowance.
+  const chatVisitorAllowed = daily(chatVisitorCap);
+  // A bot-check verdict is used for one registration only. Remembered (as a hash) until it would have run out anyway.
+  /** @type {Map<string, number>} */
+  const usedVerdicts = new Map();
   // Pip's chat costs money too, with its own daily allowance (PIP_CHAT_DAILY_CAP).
   const chatCalls = { day: '', count: 0 };
   const chatAllowed = () => {
@@ -286,32 +326,47 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
       if (tooMany(req)) return send(res, 429, { error: 'Too many games at once. Try again in a minute.' });
       const body = await bodyOf(req, res);
       if (!body) return;
+      // Who is asking comes first, and what they sent second. Only then is any work done.
+      // Only registered players' games are kept (requireAccount). Their tag, number and team come from the account, not the browser.
+      const signedIn = await accounts.fromRequest(req);
+      if (requireAccount && !signedIn) return send(res, 401, { error: 'Sign in to share your games. Without an account they stay on your device.' });
+      if (!['lives', 'dies'].includes(/** @type {string} */ (body.guess))) return send(res, 400, { error: 'A game needs two drawings and a prophecy.' });
       // A continued world grows from a shared game: twice as wide, with drawings twice as big and twice the generations.
       /** @type {Game | null} */
       let parent = null;
       if (body.parent !== undefined) {
-        parent = typeof body.parent === 'string' ? await store.getGame(body.parent) : null;
+        parent = typeof body.parent === 'string' && GAME_ID.test(body.parent) ? await store.getGame(body.parent) : null;
         if (!parent) return send(res, 404, { error: 'The world to continue was not found.' });
         if (parent.level + 1 > MAX_LEVEL) return send(res, 400, { error: 'This world cannot grow any bigger yet.' });
+      }
+      const level = parent ? parent.level + 1 : 0, { small: s, big: b, board: size, cap } = sizes(level);
+      if (typeof body.small !== 'string' || typeof body.big !== 'string' || !bits(s * s).test(body.small) || !bits(b * b).test(body.big)) {
+        return send(res, 400, { error: 'A game needs two drawings and a prophecy.' });
+      }
+      if ((body.small + body.big).split('1').length - 1 < MIN_CELLS) return send(res, 400, { error: `A shared game needs at least ${MIN_CELLS} living squares. This one stays on your device.` });
+      if (signedIn && !gamesAllowed(signedIn.account.id)) return send(res, 429, { error: 'You have shared a great many games today. New ones stay on your device until tomorrow.' });
+      if (parent) { // big worlds take real work: counted only now that the request is known to be a proper one
         const units = 4 ** (parent.level + 1);
         if (tooMany(req, units - 1)) return send(res, 429, { error: 'Too many games at once. Try again in a minute.' });
         if (!heavyAllowed(units)) return send(res, 503, { error: 'Many big worlds are growing right now. Try again in a minute.' });
       }
-      const level = parent ? parent.level + 1 : 0, { small: s, big: b, board: size, cap } = sizes(level);
-      if (typeof body.small !== 'string' || typeof body.big !== 'string' || !bits(s * s).test(body.small) || !bits(b * b).test(body.big) || !['lives', 'dies'].includes(/** @type {string} */ (body.guess))) {
-        return send(res, 400, { error: 'A game needs two drawings and a prophecy.' });
+      // A registered player has one team: the one of their first shared game. Nobody can add wins to every team.
+      let team = oneOf(TEAMS, body.team);
+      if (signedIn) {
+        if (signedIn.account.team) team = oneOf(TEAMS, signedIn.account.team);
+        else if (team) { signedIn.account.team = team; await store.saveAccount(signedIn.account); }
       }
       // The outcome is decided here, on the server, from the drawings alone (and, for a continued world, how the earlier one ended).
-      const team = oneOf(TEAMS, body.team), color = colorOf(team);
+      const color = colorOf(team);
       // A continued world (level 1 and up) always has its end stored, so endOf gives a board here.
       const start = parent ? placeContinued(fromDigits(/** @type {string} */ (endOf(parent))), fromDigits(body.small), fromDigits(body.big), level, color)
         : place(fromDigits(body.small), fromDigits(body.big), color);
       const run = /** @type {FinishedWorld} */ (createWorld(start, size, cap).finish());
       const answers = /** @type {Body} */ (body.answers && typeof body.answers === 'object' ? body.answers : {});
-      const wallet = account(body.wallet);
-      // Only registered players' games are kept (requireAccount). Their tag and number come from the account, not the browser.
-      const signedIn = await accounts.fromRequest(req);
-      if (requireAccount && !signedIn) return send(res, 401, { error: 'Sign in to share your games. Without an account they stay on your device.' });
+      // A wallet is kept with a registered player's game only when the account proved it with a signature (by joining
+      // the DAO). Typing someone else's address proves nothing.
+      const claimed = account(body.wallet);
+      const wallet = requireAccount ? (signedIn && signedIn.account.wallet && signedIn.account.wallet === claimed ? claimed : null) : claimed;
       const tag = signedIn ? signedIn.account.tag : typeof body.tag === 'string' && TAG.test(body.tag) ? body.tag : null;
       // A nickname is kept only for a public profile, and only with the approval the nickname check gave it.
       const publicName = body.public === true ? nicknames.approved(body.name, body.nameToken) : null;
@@ -349,7 +404,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
     }
 
     if (parts[1] === 'mosaics' && parts.length === 3) {
-      const game = await store.getGame(parts[2]);
+      const game = GAME_ID.test(parts[2]) ? await store.getGame(parts[2]) : null;
       if (!game) return send(res, 404, { error: 'No such game.' });
       if (req.method === 'GET') return send(res, 200, full(game));
       if (req.method === 'DELETE') {
@@ -363,6 +418,12 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
     // The tag comes in a header, so it does not end up in address logs.
     if (parts[1] === 'players' && parts.length === 2 && req.method === 'DELETE') {
       if (tooMany(req)) return send(res, 429, { error: 'Too many requests. Try again in a minute.' });
+      // Where only registered players' games are kept, only the signed-in player erases them: a tag alone opens nothing.
+      if (requireAccount) {
+        const signedIn = await accounts.fromRequest(req);
+        if (!signedIn) return send(res, 401, { error: 'Sign in to erase the games you shared.' });
+        return send(res, 200, { erased: await store.erasePlayer(signedIn.account.tag) });
+      }
       const tag = String(req.headers['x-player-tag'] || '');
       if (!TAG.test(tag)) return send(res, 400, { error: 'Not a player tag.' });
       return send(res, 200, { erased: await store.erasePlayer(tag) });
@@ -391,7 +452,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
       if (!last || last.from !== 'you') return send(res, 400, { error: 'A chat needs a message from you.' });
       if (needsCare(last.text)) return send(res, 200, { moderated: 'care' });
       if (rudeText(last.text)) return send(res, 200, { moderated: 'unkind' });
-      if (!pipChat || !chatAllowed()) return send(res, 200, { reply: null });
+      if (!pipChat || !chatVisitorAllowed(visitor(req)) || !chatAllowed()) return send(res, 200, { reply: null });
       const language = typeof body.language === 'string' && Object.hasOwn(LANGUAGES, body.language) ? body.language : 'en';
       const pipName = typeof body.pipName === 'string' && /^Pip #[0-9A-Z]{4}$/.test(body.pipName) ? body.pipName : 'Pip';
       try { return send(res, 200, await pipChat({ messages, language, pipName })); } catch { return send(res, 200, { reply: null }); }
@@ -420,14 +481,20 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
       if (!body) return;
       const claims = await google.verify(body.credential);
       if (!claims) return send(res, 401, { error: 'Google could not confirm this sign-in. Try again.' });
-      const human = verdicts.open(body.human, now().getTime());
+      // A bot-check verdict counts for one registration: handed in again, it counts for nothing.
+      let human = verdicts.open(body.human, now().getTime());
+      if (human) {
+        const key = sha(String(body.human));
+        if (usedVerdicts.has(key) || usedVerdicts.size >= 500_000) human = null;
+        else usedVerdicts.set(key, now().getTime() + 25 * 60 * 60_000);
+      }
       const at = now().toISOString(), subHash = accounts.subHash(claims.sub);
       let account = await store.accountBySub(subHash), created = false;
       if (account) {
         account = { ...account, lastAt: at, ...(human ? { human: human.verdict, humanAt: human.at } : {}) };
       } else {
-        const wanted = typeof body.tag === 'string' && TAG.test(body.tag) ? body.tag : null;
-        const tag = wanted || randomBytes(8).toString('hex');
+        // The tag is made here, never taken from the browser: nobody can register with a tag that belongs to someone else.
+        const tag = randomBytes(8).toString('hex');
         const userId = await store.reserveUserId(at);
         await store.bindUserId(userId, tag);
         account = { id: randomBytes(12).toString('hex'), subHash, tag, userId, human: human ? human.verdict : 'unverified', humanAt: human ? human.at : null, mfa: 'google', createdAt: at, lastAt: at };
@@ -497,7 +564,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
         return send(res, 200, { ...day, algorithm: 'violent-night/merkle/v1', anchor: await anchorOf(parts[2]) });
       }
       if (parts.length === 4 && parts[2] === 'proof') {
-        const entry = await store.ledgerEntry(parts[3]);
+        const entry = GAME_ID.test(parts[3]) ? await store.ledgerEntry(parts[3]) : null;
         if (!entry) return send(res, 404, { error: 'No such game in the ledger.' });
         const day = await ledgerFor(entry.day);
         const index = day.entries.findIndex((e) => e.id === entry.id);
@@ -535,6 +602,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
         const challenge = challenges.get(String(body.nonce || ''));
         challenges.delete(String(body.nonce || ''));
         if (!challenge || challenge.expires < now().getTime() || challenge.address !== address || challenge.action !== action
+          || typeof body.publicKey !== 'string' || typeof body.signature !== 'string' || body.publicKey.length > 200 || body.signature.length > 200
           || !verifyWalletSignature({ address, message: daoMessage(challenge), publicKey: body.publicKey, signature: body.signature })) {
           send(res, 403, { error: 'The wallet signature did not match. Ask for a new challenge and sign again.' });
           return null;
@@ -549,12 +617,18 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
         if (!canonical) return send(res, 400, { error: 'Not a wallet address this game accepts.' });
         if (req.method === 'GET') { const p = await store.getProfile(canonical); return p ? send(res, 200, shown(p)) : send(res, 404, { error: 'This wallet is not in the DAO.' }); }
         if (req.method === 'PUT') {
-          if (requireAccount && !(await accounts.fromRequest(req))) return send(res, 401, { error: 'Sign in before joining the DAO.' });
+          const member = await accounts.fromRequest(req);
+          if (requireAccount && !member) return send(res, 401, { error: 'Sign in before joining the DAO.' });
+          // One wallet per registered player, so one person cannot fill the DAO (and the chain's member list) with wallets.
+          if (member && member.account.wallet && member.account.wallet !== canonical && await store.getProfile(member.account.wallet)) {
+            return send(res, 409, { error: 'One wallet per player. Leave the DAO with your other wallet first.' });
+          }
           const ok = await signed(address, 'join');
           if (!ok) return;
           const before = await store.getProfile(canonical);
           const profile = { address: canonical, handle: handleFor(sha(canonical).slice(0, 16)), name: ok.challenge.name, publicKey: ok.publicKey, joinedAt: before ? before.joinedAt : now().toISOString() };
           await store.saveProfile(profile);
+          if (member) { member.account.wallet = canonical; await store.saveAccount(member.account); } // proven by the signature just checked
           if (chain) chain.nudge();
           return send(res, before ? 200 : 201, shown(profile));
         }
@@ -562,6 +636,8 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
           const ok = await signed(address, 'leave');
           if (!ok) return;
           await store.deleteProfile(canonical, { at: now().toISOString(), remember: !!(chain && chain.syncsMembers) });
+          const leaver = await accounts.fromRequest(req);
+          if (leaver && leaver.account.wallet === canonical) { leaver.account.wallet = null; await store.saveAccount(leaver.account); }
           if (chain) chain.nudge();
           return send(res, 204);
         }

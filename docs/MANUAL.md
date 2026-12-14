@@ -341,6 +341,9 @@ npm test
 | `OPENAI_MODEL` | Which OpenAI model writes Pip's replies and checks nicknames. Pick a current small one from OpenAI's model list | off |
 | `PIP_DAILY_CAP` | How many AI replies Pip may ask for in one UTC day | `500` |
 | `PIP_CHAT_DAILY_CAP` | How many chat answers ChatGPT may give as Pip the Bot in one UTC day; past that Pip answers with his own words | `1000` |
+| `PIP_CHAT_VISITOR_CAP` | How many of those one visitor may use in a day, so one visitor cannot use up everybody's | `100` |
+| `GAMES_DAILY_CAP` | How many games one registered player may share in one UTC day; more stay on their device | `200` |
+| `DAO_MAX_JOINS_PER_DAY` | The most new DAO members written to the chain in a day (each costs the operator a fee); the rest wait for the next day | `200` |
 | `GOOGLE_CLIENT_ID` | Switches on Google sign-in (registration). Without it nobody can register, so no games are kept | off |
 | `ACCOUNT_SECRET` | Keys the hash of Google account numbers and signs bot-check verdicts. At least 32 characters; required with `GOOGLE_CLIENT_ID`. Never change it once accounts exist | none |
 | `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | Cloudflare Turnstile, the bot check for new players. Without them the check is skipped and marked *not checked* | off |

@@ -67,7 +67,8 @@ for (const [name, makeStore] of [['SQLite', () => createSqliteStore({ dbPath: ':
       assert.equal(signUp.status, 201);
       const account = await signUp.json();
       assert.match(account.userId, /^\d+_\d{6}$/);
-      assert.equal(account.tag, 'aaaabbbbccccdddd');
+      assert.match(account.tag, /^[0-9a-f]{16}$/);
+      assert.notEqual(account.tag, 'aaaabbbbccccdddd', 'the tag is made by the server, never taken from the browser');
       assert.equal(account.human, 'possibly-human');
 
       const saved = await post('/mosaics', { ...game, tag: 'ffffeeeeddddcccc', userId: '9_999999' }, account.session);
