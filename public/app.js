@@ -1002,20 +1002,67 @@ function showShip(then) {
   const intro = $('intro');
   const question = 'Do you want to play with me?';
   const others = Object.entries(inEveryLanguage(question)).filter(([code]) => code !== baseLanguage());
-  const close = () => { scene(intro, false); intro.classList.remove('space'); intro.replaceChildren(); then(); };
-  const next = button(t('Yes'), () => showDreams(close), 'primary');
+  // The same question drifts past in every other language the game speaks: see-through, and only in the free space.
+  const flyby = el('div', { class: 'flyby lanes', 'aria-hidden': 'true' });
+  const lay = () => layFlyby(intro, flyby, others);
+  const leave = () => removeEventListener('resize', lay);
+  const close = () => { leave(); scene(intro, false); intro.classList.remove('space'); intro.replaceChildren(); then(); };
+  const next = button(t('Yes'), () => { leave(); showDreams(close); }, 'primary');
   intro.classList.add('space');
   intro.replaceChildren(
     el('div', { class: 'starfield', 'aria-hidden': 'true' }),
-    // The same question drifts past in every other language the game speaks.
-    el('div', { class: 'flyby', 'aria-hidden': 'true' }, others.map(([code, text], i) => el('span', { lang: code, text,
-      style: `top:${6 + ((i * 37) % 80)}%;animation-delay:${(-i * 1.9).toFixed(1)}s;animation-duration:${14 + (i % 5) * 3}s;font-size:${15 + (i % 3) * 4}px` }))),
+    flyby,
     el('div', { class: 'ship', html: spaceship(t('Pip, a little ghost with antennae')) }),
     el('p', { class: 'display intro-line', text: t(question) }),
     next,
   );
   scene(intro, true);
+  lay();
+  addEventListener('resize', lay);
+  // the question's own lettering may arrive a moment later and change its height: lay the lanes again then
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (flyby.isConnected) lay(); });
   next.focus();
+}
+
+// The drifting sentences of the opening keep to lanes, one train of sentences to a lane, so they never run over
+// each other. What the visitor has to see and press (Pip's ship, the question, the button) is never crossed:
+// above and below it the lanes run free; beside it, on a screen wide enough, a sentence fades out before it
+// reaches the middle and comes back on the other side, as if it passed behind. Without motion the sentences stand.
+/** @param {HTMLElement} intro @param {HTMLElement} flyby @param {[string, string][]} sentences */
+function layFlyby(intro, flyby, sentences) {
+  const width = intro.clientWidth, height = intro.clientHeight;
+  const MARGIN = 18, SIDE = 28, FADE = 36, GUTTER = 60, WIDE = 640;
+  const kept = /** @type {HTMLElement[]} */ ([...intro.children]).filter((n) => n !== flyby && !n.classList.contains('starfield'))
+    .map((n) => ({ top: n.offsetTop - MARGIN, bottom: n.offsetTop + n.offsetHeight + MARGIN, left: n.offsetLeft - SIDE, right: n.offsetLeft + n.offsetWidth + SIDE }));
+  const picture = 'linear-gradient(#000, #000)';
+  const masks = width >= WIDE && typeof CSS !== 'undefined' && (CSS.supports('mask-image', picture) || CSS.supports('-webkit-mask-image', picture));
+  /** @type {{ top: number, size: number, tall: number, hole: [number, number] | null }[]} */
+  const lanes = [];
+  for (let y = 10; ;) {
+    const size = 15 + (lanes.length % 3) * 4, tall = Math.round(size * 1.7);
+    if (y + tall > height - 10) break;
+    const over = kept.filter((k) => y < k.bottom && y + tall > k.top);
+    const left = Math.min(...over.map((k) => k.left)), right = Math.max(...over.map((k) => k.right));
+    if (!over.length) lanes.push({ top: y, size, tall, hole: null });
+    else if (masks && left - FADE >= GUTTER && width - right - FADE >= GUTTER) lanes.push({ top: y, size, tall, hole: [left, right] });
+    else { y = Math.max(...over.map((k) => k.bottom)); continue; } // no room beside it: on to the free space below
+    y += tall;
+  }
+  // more lanes than sentences: spread the sentences over the whole height
+  const used = lanes.length > sentences.length ? sentences.map((_, i) => lanes[Math.floor(i * lanes.length / sentences.length)]) : lanes;
+  const tracks = used.map((lane, i) => el('div', { class: 'fly-lane', style: `font-size:${lane.size}px;opacity:${(0.34 + (i % 3) * 0.09).toFixed(2)}` }));
+  if (tracks.length) sentences.forEach(([code, text], i) => tracks[i % tracks.length].append(el('span', { lang: code, text })));
+  flyby.replaceChildren(...used.map((lane, i) => {
+    const [from, to] = lane.hole || [0, 0];
+    const hole = `linear-gradient(90deg,#000 0,#000 ${from - FADE}px,transparent ${from}px,transparent ${to}px,#000 ${to + FADE}px,#000 100%)`;
+    return el('div', { class: 'fly-row', style: `top:${lane.top}px;height:${lane.tall}px` + (lane.hole ? `;-webkit-mask-image:${hole};mask-image:${hole}` : '') }, [tracks[i]]);
+  }));
+  tracks.forEach((track, i) => {
+    if (calm) { track.style.animation = 'none'; track.style.transform = `translateX(${-((i * 83) % 140)}px)`; return; }
+    const seconds = (width + track.offsetWidth) / (28 + (i % 4) * 7); // 28 to 49 pixels a second
+    track.style.animationDuration = `${seconds.toFixed(1)}s`;
+    track.style.animationDelay = `${(-seconds * ((i * 0.618) % 1)).toFixed(1)}s`; // already on their way when the screen opens
+  });
 }
 
 // ---------- the dreams: Pip shares his dream first, then the human shares theirs. Two human dreams and one for the world, in parity. ----------
