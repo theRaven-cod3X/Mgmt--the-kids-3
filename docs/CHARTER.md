@@ -1,0 +1,169 @@
+# The Charter of the Game of Life DAO
+
+*Draft for the beta. It takes effect at the genesis of the chain, when the Assembly's first vote confirms it.*
+
+Every rule below is also written as code in [`public/governance.js`](../public/governance.js) and checked by [`test/governance.test.js`](../test/governance.test.js). The chain, the server and the browser count with the same rules. If this text and the code ever disagree, that is a bug, and the Assembly decides which one is right.
+
+## Preamble
+
+We play a game in which life depends on its neighbours. We want to decide together the same way: nobody above the others, everybody heard, every decision explained and open to everyone.
+
+We take our ideas from Athens, where citizens decided together and juries were drawn by lot. We also take them from the European Union, where power is shared between institutions, rights come first and every decision must give its reasons. We look for what is true, what is false, and what is honestly in between, and we say which is which.
+
+Long live Greece. Long live democracy. Long live the European Union. Long live the human race.
+
+---
+
+## Part I. Promises that no vote can change
+
+These promises are **entrenched**. No vote, majority, Senate or Founder can change them.
+
+1. **One member, one vote.** Every ballot weighs the same, however many coins, NFTs or years a member has. The Founder and the senators have one vote each, like everyone else.
+2. **No veto.** Nobody can stop the Assembly from deciding: not the Senate, not the Founder, not anyone.
+3. **One representative per seat.** Each field of human life has one seat in the Senate, held by one person. One person holds at most one seat.
+4. **Three years.** Every Senate sits for exactly three years. Then the Assembly votes again.
+5. **The right to leave.** Any member may leave at any time, with no reason given. A member who leaves keeps their NFTs.
+6. **No personal data on the chain.** The chain holds proofs, numbers, pseudonymous addresses and votes. It never holds names, e-mails, faces or anything else that points to a person. Nothing about children is ever collected. These rules follow the GDPR and go further.
+7. **Members are adults.** Only people of 18 and over can join. Children's voices are represented by the seat for Children and future generations.
+
+Some rules may change by vote, but only within fixed limits. A law can never pass with less than half of the votes. The Charter can never change with less than two thirds. An emergency pause can never last more than seven days without a vote. The code refuses anything outside these limits.
+
+## Part II. The Assembly
+
+The **Assembly** is every member of the DAO. It holds the vote: everything the DAO decides, it decides.
+
+- **Membership.** A member is an adult with one account and one wallet. A person may hold only one membership. If a person is found holding more than one, a jury decides it, and the extra memberships end.
+- **Members' initiative.** Members can put any question on the ballot themselves, without the Senate. They need the signatures of 1% of members, and at least 10. The Senate must then deliberate on it, and it goes to the vote like any other proposal.
+- **Pseudonyms.** Members vote under their wallet address and may use a made-up name.
+
+## Part III. The Senate
+
+The **Senate** holds the deciding work. It proposes, deliberates, amends, explains and prepares the questions. **The Assembly votes on them.** The Senate cannot vote a proposal through and cannot stop one either.
+
+### The seats
+
+There is one seat for each field of human life, 27 in all. The European Commission likewise has one member for each of the 27 member states. Where a figure from Greek myth truly fits a field, it gives the seat a patron. The seat of Faiths and beliefs has none on purpose, because it stands for every faith and for none.
+
+| | Seat | Patron |
+|---:|---|---|
+| 1 | Mathematics | |
+| 2 | Physics and astronomy | Urania |
+| 3 | Chemistry and materials | |
+| 4 | Life sciences | |
+| 5 | Earth, climate and environment | Gaia |
+| 6 | Medicine and health | Asclepius |
+| 7 | Computing and artificial intelligence | Talos |
+| 8 | Engineering and technology | Hephaestus |
+| 9 | Economics and work | Plutus |
+| 10 | Law and justice | Themis |
+| 11 | Politics and public service | Eunomia |
+| 12 | Psychology and the mind | Psyche |
+| 13 | Society and anthropology | |
+| 14 | Education and teaching | |
+| 15 | Philosophy and ethics | Athena |
+| 16 | History and heritage | Clio |
+| 17 | Languages and translation | Hermes |
+| 18 | Faiths and beliefs | |
+| 19 | Literature and poetry | Calliope |
+| 20 | Visual arts | |
+| 21 | Music | Euterpe |
+| 22 | Stage, film and dance | Terpsichore |
+| 23 | Architecture and design | |
+| 24 | Games and sport | Nike |
+| 25 | Food, farming and crafts | Demeter |
+| 26 | Journalism and media | |
+| 27 | Children and future generations | |
+
+The seat for Children and future generations is held by an adult who speaks for those who cannot vote yet.
+
+### Duties
+
+- **Every senator has one vote in the Assembly**, like every member.
+- **Deliberation.** Every proposal goes to the Senate first, for up to **21 days**. The Senate publishes an **opinion with its reasons** (for, against, or amended with the proposer's consent). The opinion is shown next to the ballot.
+- **No pocket veto.** When the 21 days are over, the vote opens, whether or not the Senate has published an opinion.
+- **State of the DAO.** In the last year of every term, the Senate puts the **continuation** of the DAO to the vote: how it goes on, and what changes for the next three years.
+- **Report.** At the end of the term, the Senate publishes a report. The Assembly votes on it (**discharge**), as the European Parliament does for the Commission's budget. A refused discharge is a public judgement, and voters remember it at the next election.
+- **Conflicts of interest.** A senator declares any interest in a proposal and stays out of the Senate's deliberation on it.
+
+## Part IV. The Founder
+
+The Founder started the game. In this Charter he wears no crown: **no veto, and one vote**.
+
+- **The founding term (the first three years).** The Founder steers in the Senate's place. He proposes, deliberates and publishes the opinions. He holds the admin key of the DAO's contracts, and he may use it only to carry out what the Assembly decided, or for an emergency pause (Part IX). Members' initiatives work from the first day.
+- **The handover.** At the end of the founding term, the first elected Senate takes its seats. On the same day the admin key passes to the DAO's own contract, governed by this Charter, and never back to a person. The Founder keeps an **honorary chair**: a voice in the Senate, and one vote in the Assembly like everyone. After the founding term he may also stand for a seat in an election, like any member.
+- **The 99 signed books.** The 99 signed books are the Founder's personal work, signed with his own key on his own machine. They are outside governance. The DAO cannot sign in his name, and his signature gives him no power in the DAO.
+
+## Part V. How the DAO decides
+
+| What is decided | Who must take part | Needed to pass |
+|---|---|---|
+| Ordinary decisions, rules within their limits, new kinds of facts about worlds, continuation, discharge | 10% of members | More than half of yes against no |
+| A change to the Charter, or ending the DAO | 20% of members, **in two votes at least 30 days apart** | Two thirds of yes against no, in both votes |
+| Recall of a senator, or censure of the whole Senate | 20% of members | Two thirds of yes against no |
+
+- **The steps.** A proposal is submitted, the Senate deliberates for up to 21 days, and then the vote is open for 14 days.
+- **Counting.** Abstaining counts towards the members who took part, not towards the majority. A tie is not a majority.
+- **Review by lot.** Any member may claim that a proposal would break a promise of Part I. A **jury of 25 members drawn by lot** decides; not the Senate, and not the Founder. True means the proposal does not go to the vote. Contested means it may go to the vote, but only as a change to the Charter. False means it goes to the vote as proposed.
+- **Secret ballots, open results.** Elections, recalls and censures use secret ballots. Each vote is sealed while the vote is open and revealed when it closes, so nobody can follow the crowd or be pressured to show their vote early. All other votes, every proposal, every opinion and every result are public, for good.
+- **Reasons.** Every proposal and every Senate opinion states its reasons, in plain words.
+
+## Part VI. Elections
+
+- **When.** The election for the next Senate happens within the old term. Nominations open **120 days** before the term ends and close 60 days before. Voting lasts 21 days, then any runoffs 7 days. The new Senate takes its seats the day the old term ends. The first election falls within the Founder's founding term.
+- **Who may stand.** Any adult member may stand, for one seat, with the endorsement of **10 members**. A candidate may stand under a pseudonym and is judged by what they say and do. Nobody may serve more than **two terms in a row**.
+- **How the Assembly votes.** Every member may vote in every seat's election. A ballot approves any number of candidates for that seat (approval voting). A candidate approved on **more than half** of the ballots, and ahead of everyone, wins. Otherwise the two with most approvals meet in a **runoff**.
+- **Ties** are drawn by lot. The lot uses public randomness that nobody knew in advance, so anyone can redo the draw and check it.
+- **Empty seats.** A seat nobody stands for stays empty. A seat that falls empty with more than 180 days of the term left gets a by-election; otherwise it waits for the next Senate.
+
+## Part VII. Holding the Senate to account
+
+- **Recall.** The Assembly can recall a single senator by a two-thirds vote. The seat then follows the rule for empty seats.
+- **Censure.** The Assembly can censure the whole Senate by a two-thirds vote, as the European Parliament can censure the Commission. A new Senate is then elected within 60 days and serves the rest of the term. The three-year rhythm never shifts.
+- **Openness.** Senators deliberate in public. The Senate publishes its agenda, its opinions and each senator's position on them.
+
+## Part VIII. Worlds and their facts
+
+- **Every shared world is one NFT.** A board is minted once, when its first game is shared. A game that is never shared stays on the player's device and is never minted: privacy comes first.
+- **A world grows.** Each time a world is played on, its NFT gains a revision. It never becomes a new token. Every revision points to the one before it, so the world's whole life can be checked and nobody can reorder it. A world only grows: more generations than before.
+- **The kinds of facts.** The Assembly decides which kinds of facts a world can carry. The Founder proposes the first kinds at genesis (*Pattern*, *Myth* and *Epoch*), and the Assembly's first vote confirms or changes them. Each new kind is a proposal like any other.
+- **The facts themselves.** Any member may propose a fact about a world, for example the myth it recalls. A **jury of 25 members drawn by lot** decides it within 7 days: **true** with at least 60% of the jury, **false** with at least 60%, and otherwise **contested**. Contested is an honest answer, not a failure. Any member may take a verdict to the whole Assembly with a members' initiative. The new verdict is added on top, and the old one stays in the record. Facts are never erased.
+- **Rank.** The longer a world lives and the more of its facts are found true, the higher its rank. **A rank is an honour, not money.** It pays nothing and promises nothing.
+- **What a fact may never contain:** anything personal, anything about a real private person, anything against the law.
+
+## Part IX. Emergencies
+
+- **Who may pause, and for how long.** Two thirds of the seated senators (in the founding term, the Founder) may pause the game's writes to the chain, to stop an attack or a serious bug. The pause ends by itself after **7 days**.
+- **Longer pauses.** Only the Assembly can ratify a pause, for at most 30 days at a time, and then it must vote again.
+- **What a pause never covers:** voting, counting, elections, lifting the pause, and a member's right to leave.
+
+## Part X. Changing the Charter, going on, and ending
+
+- **Changing the Charter.** Two thirds of the Assembly, in two votes at least 30 days apart. Part I cannot be changed at all.
+- **Going on.** Every three years the Senate puts the DAO's continuation to the vote (Part III).
+- **Ending.** Ending the DAO takes the same majority as changing the Charter. If it ends, every NFT stays with its holder, the code stays open for everyone, and anything the DAO holds goes where the last vote decides, for the common good.
+
+## Part XI. The road there
+
+- **Beta: a Cosmos testnet.** Membership as it already works today, with the founding term's rules tried out using pretend coins.
+- **Testnet worlds.** Shared worlds are minted on the testnet, and the Assembly votes on kinds of facts and on facts.
+- **The new epoch.** A fresh chain starts from a genesis file. Every testnet world and its whole history carry over one to one. The first rules of this Charter are written into the genesis file, and the founding term's three years start counting from that day.
+
+## Where these ideas come from
+
+| Here | Where it comes from |
+|---|---|
+| The Assembly votes on everything | The Athenian assembly; the European Parliament, elected by citizens |
+| One seat for each field | The European Commission, one member for each member state |
+| The Senate proposes and explains; the Assembly decides | The Commission proposes; Parliament and Council decide |
+| Members' initiative | The European Citizens' Initiative |
+| Juries drawn by lot | The courts of Athens; the Court of Justice keeps everyone to the treaties |
+| Entrenched promises | The Charter of Fundamental Rights |
+| Reasons for every decision | The EU's duty to state reasons |
+| Recall, censure, discharge | Parliament's motion of censure and discharge of the Commission |
+| The right to leave | Article 50 of the Treaty on European Union |
+| Two votes for a change to the Charter | Treaty changes, which every member state must ratify |
+| Juries, not the whole Assembly, decide facts | Subsidiarity: deciding at the smallest level that works |
+
+---
+
+*Signed for the founding: RTPP 🙏❤️*

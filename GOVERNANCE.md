@@ -20,5 +20,7 @@ Issues are for things that should be done or fixed: bugs, translation fixes, acc
 - **Gamma:** more maintainers from the community, chosen by poll.
 - **Omega:** the DAO votes on what comes next, and the community runs the game. See the road ahead in `docs/MANUAL.md`.
 
+The DAO's own constitution is [the Charter](docs/CHARTER.md): an Assembly of all members that votes on everything, a Senate of 27 seats (one for each field of human life) elected every three years that proposes and explains, and a Founder who steers only the first three years. Nobody has a veto. Its rules are written as code in `public/governance.js`.
+
 ## Fair play
 Like the game itself, deciding is open: every poll, result and decision stays public. Long live democracy. Long live the play.
