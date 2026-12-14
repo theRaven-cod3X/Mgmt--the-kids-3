@@ -201,6 +201,25 @@ not even you.
 
 ---
 
+## One server, several domains
+
+One VPS carries everything: the game with its backend, the crossroads page, and later the chain tools. Each domain is only a name that points at the same server; Caddy sorts the visitors by name.
+
+| Name | What it shows | Setting |
+| --- | --- | --- |
+| gameoflife.digital (and www) | The game, adults only, with the backend, the codes page, the DAO and the signed books | `DOMAINS` |
+| malign.io (and www) | The crossroads: Pip on Mars chooses a flight path to Earth. Plain files only, no backend | `CROSSROADS` |
+
+In the DNS of each domain (at Hostinger or wherever the domain is kept) add an `A` record for the name and for `www`, both pointing at the server's address. Then run, once:
+
+```
+DOMAINS="gameoflife.digital www.gameoflife.digital" CROSSROADS="malign.io www.malign.io" bash /root/game-setup/deploy/vps-setup.sh
+```
+
+Both settings are remembered, so a later run needs neither. Each name gets its own HTTPS certificate by itself, as soon as its DNS points here. Add a name to `CROSSROADS` or `DOMAINS` and run the script again to put another domain on the same server.
+
+Three things stay on the server and nowhere else: the signing key for the 99 signed books, the secrets in `/etc/game/game.env`, and the ledger of signed numbers. Only the server signs and only the server mints. The first chain is a Cosmos testnet; the move to the new epoch (new NFTs, the DAO community) is a deliberate step later, not a side effect of a deploy. This is a beta.
+
 ## Part 2: Add your keys (OpenAI, Google, Cloudflare Turnstile)
 
 All settings and secrets are in one file that only root can read:
