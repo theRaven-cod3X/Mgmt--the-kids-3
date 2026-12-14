@@ -756,8 +756,6 @@ const pages = {
     const players = store.list();
     const chooser = el('div', { class: 'card rise', style: '--d: 2.7s' }, [
       invite ? el('p', { class: 'invited', text: t('A friend invited you to beat {ai}.', { ai: AI_NAME }) }) : null,
-      el('div', { class: 'home-scene-wrap', html: homeScene(plain('An evening flat with a window on a city of spires. Two people and their dog Bonnie hug Pip, who has just floated in, and hearts rise.')) }),
-      el('p', { class: 'soft home-scene-line', text: plain('Pip landed looking for love. He found a family, a dog called Bonnie, and a lot of hugs. Come in: there is room for you too.') }),
       el('h2', { text: players.length ? t('Who is playing?') : t('Start here') }),
       el('div', { class: 'people' }, [
         ...players.map((p) => el('button', { class: 'person', type: 'button', onclick: () => unlock(p, () => { store.signIn(p.id); const enter = () => go(p.gate === 'ok' ? 'play' : 'pip'); if (p.gate === 'ok' && game.played) showIntro(enter); else enter(); }) }, [
@@ -773,7 +771,12 @@ const pages = {
     ]);
     const again = homeSeen; homeSeen = true;
     return el('div', { class: 'hero' + (again ? ' again' : '') }, [
-      el('div', { class: 'ring', html: snakeRing(1) }), title,
+      // Nobody is signed in on this screen, so it opens with the welcome picture: Pip flies in and finds a family.
+      el('figure', { class: 'home-figure rise' }, [
+        el('div', { html: homeScene(plain('An evening flat with a window on a city of spires. Pip flies in through the open window and gives Dad three hearts. Dad passes one to Mom and one to Bonnie the dog. Everyone has a heart and is happy.')) }),
+        el('figcaption', { class: 'soft', text: plain('Pip flew in looking for love, and found a family. There is room for you too.') }),
+      ]),
+      title,
       el('p', { class: 'tagline rise', text: t('Draw two patterns. Make your prophecy. {ai} always bets against you.', { ai: AI_NAME }) }),
       chooser,
     ]);
