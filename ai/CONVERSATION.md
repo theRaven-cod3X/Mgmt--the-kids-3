@@ -390,6 +390,12 @@ He sent back Claude's two corrections (the SDK's group module is licensed, so th
 
 **Done:** `public/civic.js`, Part XI of [the Charter](../docs/CHARTER.md), 12 tests. Honours: nine badges for service that cannot be sold or passed on and add nothing to a vote. Field grants: an equal yearly budget for each of the 27 fields, spent by programmes the Assembly votes on, for work published for everyone. The Games of Life: once a term, three events decided from games the chain replays, an olive wreath and no dukáty. Named *the Games of Life*, not an Olympiad: those words are protected by law in the Czech Republic.
 
+## 64. 14 Dec, late evening
+
+> I the background the languages are bit translucent and all over the place but not crossing the pip shop and the button navigation...
+
+**Done:** On the opening screen the question in every other language used to run across Pip's ship, the question and the *Yes* button, and the sentences ran over each other (18 crossings at worst when measured). Now each sentence is see-through and keeps to a lane of its own in the free space; beside the ship, on wide screens, it fades out before the middle and comes back after it. Measured at six screen sizes, by day and night, without motion and after turning the phone: no crossing and no overlap.
+
 ## How Claude answered, in short
 
 - Built what was clear at once; asked only where a wrong guess was costly or touched the rules (the four account questions).

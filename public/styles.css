@@ -455,6 +455,13 @@ body.night .lang-menu summary { background: transparent; border-color: #F4F1E6; 
 .flyby { position: absolute; inset: 0; overflow: hidden; z-index: 1; direction: ltr; }
 .flyby span { position: absolute; left: 100%; white-space: nowrap; color: var(--space-fly); font-family: 'Fredoka', ui-rounded, sans-serif; animation: fly-past linear infinite; }
 @keyframes fly-past { to { transform: translateX(calc(-100vw - 100%)); } }
+/* The opening: each drifting sentence keeps to a lane of its own and is see-through, so it stays in the background.
+   app.js lays the lanes: free above the ship and below the button; beside them, on a wide screen, a row is masked
+   so the sentence fades out before the middle and comes back after it. */
+.flyby.lanes .fly-row { position: absolute; left: 0; right: 0; overflow: hidden; }
+.flyby.lanes .fly-lane { position: absolute; left: 0; top: 0; display: flex; gap: 3.2em; width: max-content; white-space: nowrap; line-height: 1.2; color: var(--space-fly); font-family: 'Fredoka', ui-rounded, sans-serif; transform: translateX(100vw); animation: fly-lane linear infinite; }
+.flyby.lanes .fly-lane span { position: static; left: auto; animation: none; }
+@keyframes fly-lane { from { transform: translateX(100vw); } to { transform: translateX(-100%); } }
 .ship { width: min(360px, 70vw); animation: ship-bob 2.4s ease-in-out infinite; }
 .ship svg { width: 100%; height: auto; display: block; overflow: visible; }
 .ship .flame { transform-origin: 72px 80px; animation: flame 0.14s linear infinite alternate; }

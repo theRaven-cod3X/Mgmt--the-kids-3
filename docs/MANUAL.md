@@ -34,7 +34,7 @@ Also: [The road ahead](#the-road-ahead) · [The meta concept](#the-meta-concept)
 
 A game takes about a minute.
 
-The very first visit opens with short credits, a word from Pip (*Rrrr!!*), and a signature. After that, every visit opens in space: Pip flies a spaceship across a black sky full of white stars and asks, in your device's language, *Do you want to play with me?*, while the same question drifts past in every other language the game speaks. Press *Next* and a first-time visitor chooses a language. The loading screen that follows shows the two snakes with Pip's spaceship racing inside the ring.
+The very first visit opens with short credits, a word from Pip (*Rrrr!!*), and a signature. After that, every visit opens in space: Pip flies a spaceship across a black sky full of white stars and asks, in your device's language, *Do you want to play with me?*, while the same question drifts past in every other language the game speaks. Those sentences are see-through and keep to lanes of their own: they never run over each other, and never over Pip's ship, the question or the button. On a wide screen a sentence beside the ship fades out before the middle and comes back on the other side; without motion the sentences stand still. Press *Next* and a first-time visitor chooses a language. The loading screen that follows shows the two snakes with Pip's spaceship racing inside the ring.
 
 Every new game opens with a short scene: a little planet circling with presents, bringing gifts to children. It announces that the game is *for kids, and kids only. 18+. Restricted.* That is a joke; the real rule is in section 4. You can always skip the scene.
 
