@@ -23,6 +23,18 @@ export const HANDBOOK = [
       { key: 'corner.help', icon: '❓', name: 'Help', text: 'In the menu: a short tour of the page you are on. One thing lights up at a time, and a card explains it.' },
       { key: 'corner.settings', icon: '🎚️', name: 'Settings', text: 'The music and its volume, and how to put the game on your home screen.' },
     ] },
+  { id: 'start', art: '🚪', title: 'Starting: your player', pictures: ['screen-step-who.png', 'screen-step-pin.png', 'screen-chooser.png'],
+    intro: 'One green button starts everything. A new player answers ten small questions, one on a screen, each with pictures to tap. The orange arrow goes back, the green arrow goes on, and the row of little bars at the top shows how far you are.',
+    items: [
+      { key: 'start.new', icon: '🟢', name: 'New game', text: 'The big green button on the first screen. It asks who is playing, or helps you make a player.' },
+      { key: 'start.who', icon: '🙂', name: 'Who is playing?', text: 'Every player on this device has a face: a person, a family animal, or a robot for an AI. Tap yours.' },
+      { key: 'start.pin', icon: '🔢', name: 'Four squares', text: 'A PIN is four digits, one in each square. At the fourth digit the game checks it by itself.' },
+      { key: 'step.cards', icon: '🖼️', name: 'Picture cards', text: 'Tap a card to choose it; a tick shows your choice. Where you may pick several, they are numbered 1, 2, 3.' },
+      { key: 'step.next', icon: '🟩', name: 'Next', text: 'The green arrow goes to the next question. A padlock means this question still wants an answer: tap it and it says which.' },
+      { key: 'step.back', icon: '🟧', name: 'Back', text: 'The orange arrow goes back one question. Your answers are kept.' },
+      { key: 'step.skip', icon: '⏭️', name: 'Skip', text: 'Between the arrows, on a question you may leave unanswered.' },
+      { key: 'step.cancel', icon: '✖️', name: 'Cancel', text: 'The small red button at the top stops making the player and goes home.' },
+    ] },
   { id: 'bar', art: '🎛️', title: 'The bottom bar', pictures: ['screen-draw.png', 'screen-ready.png', 'screen-result.png'],
     intro: 'In a game, the bar at the bottom works like a music player: back, play, forward. Only one thing is green at a time. Green is the thing to do next.',
     items: [

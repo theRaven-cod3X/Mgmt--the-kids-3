@@ -6,7 +6,10 @@ import { fileURLToPath } from 'node:url';
 import { HANDBOOK } from '../public/handbook.js';
 
 const ALT = {
-  'screen-home.png': 'The first screen of the game on a phone: the welcome picture, the name of the game and the list of players. Two buttons sit in the top corner.',
+  'screen-home.png': 'The first screen of the game on a phone: the welcome picture, the name of the game, one big green New game button and three short guides under it. Two buttons sit in the top corner.',
+  'screen-step-who.png': 'Step 1 of 10, Who is this player? Six picture tiles: a person, a cat, a dog, a snake, a mouse, and Planet Earth marked coming soon. An orange Back arrow and a green Next arrow at the bottom.',
+  'screen-step-pin.png': 'Step 7 of 10, Choose your PIN: a padlock drawing and four empty squares, one for each digit. The green arrow shows a padlock until the PIN is typed.',
+  'screen-chooser.png': 'Who is playing? Round faces of the players on this device: a person, a dog and a robot for an AI, and a tile with a plus for a new player.',
   'screen-menu.png': 'The menu open under the gear: Play, Inbox, Gallery, Leaderboard, Invite, Donate, About, and a row of small buttons for language, music, day and night, help and settings',
   'screen-draw.png': 'A drawing level: the board, and under it the orange arrow, the round green play button and a green arrow with a padlock',
   'screen-ready.png': 'The same level after the drawing was watched: the green arrow is open',

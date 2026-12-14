@@ -31,6 +31,7 @@ This page is for kids. Grown-ups, [your corner is at the bottom](#-grown-ups-cor
 
 | I want to… | Go to |
 |---|---|
+| 🚪 start my first game | [Start: one green button](#-start-one-green-button) |
 | 🎮 see how the game works | [How to play, in pictures](#-how-to-play-in-pictures) |
 | 🧪 learn the secret rules | [The three rules of Life](#-the-three-rules-of-life) |
 | 🎛️ know what every button does | [The handbook](docs/HANDBOOK.md) |
@@ -39,6 +40,15 @@ This page is for kids. Grown-ups, [your corner is at the bottom](#-grown-ups-cor
 | 🤓 run the game on my computer | [For geeks](#-for-geeks-three-commands) |
 
 ---
+
+## 🚪 Start: one green button
+
+| **Tap New game** | **Answer with pictures** | **Four squares** | **Next time** |
+|:-:|:-:|:-:|:-:|
+| <img src="docs/images/screen-home.png" width="200" alt="The first screen: the welcome picture, the name of the game and one big green New game button with three short guides under it."> | <img src="docs/images/screen-step-who.png" width="200" alt="Step 1 of 10, Who is this player? Picture tiles: a person, a cat, a dog, a snake and a mouse. An orange Back arrow and a green Next arrow at the bottom."> | <img src="docs/images/screen-step-pin.png" width="200" alt="Step 7 of 10, Choose your PIN: a padlock drawing and four squares, two of them filled with a dot."> | <img src="docs/images/screen-chooser.png" width="200" alt="Who is playing? Round faces: a person, a dog, and a robot for an AI, and a plus for a new player."> |
+| The big green button starts everything. | Ten small questions, one on a screen. Tap a picture. 🟧 goes back, 🟩 goes on. | Your PIN is four digits, one in each square. Now nobody else on this phone can play as you. | The green button asks *Who is playing?* Tap your face, type your four digits, play. |
+
+> 🤖 A robot face is an AI. A person, a cat, a dog, a snake or a mouse is… exactly that. You always see who is who.
 
 ## 🎮 How to play, in pictures
 
@@ -151,8 +161,8 @@ Yes! Every live square has exactly 3 neighbours, so nothing ever changes. It is 
 
 | Press play on a picture | Start a bigger world | Pick the world to grow |
 |:-:|:-:|:-:|
-| <img src="docs/images/screen-gallery.png" width="220" alt="The gallery: mosaics in a grid. Each has a small round play button, and one of them is playing."> | <img src="docs/images/screen-start.png" width="220" alt="Who do you play against? Three choices: Beep the AI, a human, or a bigger world."> | <img src="docs/images/screen-worlds.png" width="220" alt="Choose a board: finished worlds, each marked 32 to 64, ready to grow."> |
-| Every finished game leaves a mosaic. Press the round button on a picture and that world moves again. | A world does not have to end. When a game starts, choose **A bigger world**. | The board becomes twice as wide, the old world sits in one corner, and you add two new drawings. |
+| <img src="docs/images/screen-gallery.png" width="220" alt="The gallery: mosaics in a grid. Each has a small round play button, and one of them is playing."> | <img src="docs/images/screen-start.png" width="220" alt="Who do you play against? Three cards, each with a drawing: Beep the robot, a person holding a board, and a small square growing into a big one. Beep is ticked."> | <img src="docs/images/screen-worlds.png" width="220" alt="Choose a board: finished worlds, each marked 32 to 64, ready to grow."> |
+| Every finished game leaves a mosaic. Press the round button on a picture and that world moves again. | A world does not have to end. When a game starts, tap **A bigger world**, then the green arrow. | The board becomes twice as wide, the old world sits in one corner, and you add two new drawings. |
 
 ---
 

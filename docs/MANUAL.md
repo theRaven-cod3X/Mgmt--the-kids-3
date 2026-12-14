@@ -66,25 +66,37 @@ Scores are faces. A player who wins nearly every game against Beep gets 🤩, an
 ### The screen
 
 - **Behind everything**, on every page, a game of Life runs quietly in the background.
-- **The first screen** is for whoever has not signed in yet. It opens with a small animated picture drawn like a child's: Pip flies in through the open window of an evening flat and gives Dad three hearts, Dad passes one to Mom and one to Bonnie the dog, and everyone is happy. Under it are the name of the game, the players kept on this device, and *New player*. The picture stands still, at its happy end, for people whose device asks for less motion.
+- **The first screen** is for whoever has not signed in yet. It opens with a small animated picture drawn like a child's: Pip flies in through the open window of an evening flat and gives Dad three hearts, Dad passes one to Mom and one to Bonnie the dog, and everyone is happy. Under it are the name of the game, one solid green button, *New game*, and the short guides (*How to play*, *Every button, explained*, *Pip's friends*). No player's name is shown on this screen, and it has no bottom bar: the green button is the one thing to do. *New game* starts the questions that make a player when the device has none, and otherwise asks *Who is playing?* The picture stands still, at its happy end, for people whose device asks for less motion.
+- **Who is playing?** Every player kept on the device has a face in a ring of their team colour: a person, a cat, a dog, a snake or a mouse, or a robot for a player who said they are an AI. A tile with a plus makes a new player. Tapping a face asks for that player's PIN in **four squares**, one for each digit; the fourth digit checks it, the way a phone's lock does.
 - **Two buttons in the top corner** are the only navigation, on every page and every screen size. The **gear** opens the menu, which slides down from the top and fades away after a choice: Play, Inbox, Gallery, Leaderboard, Invite, Donate, About, and under them the language switch, the music switch, the day and night switch, the help (**?**) and the settings.
-- **Beep's face** next to the gear opens the player's own menu, right under it: *Your player*, *Inbox* and *Log out*, or *Sign in* and *New player* when nobody is playing. The light on Beep's antenna wears the player's colour.
+- **Beep's face** next to the gear opens the player's own menu, right under it: *Your player*, *Inbox* and *Log out*; when nobody is playing, *New player* and, if the device has players, *Sign in*. The light on Beep's antenna wears the player's colour.
 - **The help button** (**?**) starts a short tour of the page you are on: the page dims, one thing lights up at a time, and a card with a little arrow explains it. A player's very first drawing gets a four-card tour by itself, once per device.
 - **Every button explains itself.** Hold a finger on a button, rest the mouse on it, or reach it with the keyboard, and a small note pops up next to it. Holding never presses the button. Every button of the game is also listed in [the handbook](HANDBOOK.md), which is in the game too (*Every button, explained* on the first screen, or `#handbook`).
 - **Pip the Bot** floats in the bottom corner of every page (on the right in English, on the left in right-to-left languages). Pip himself is always white; only the **ring** around him changes with the game: a **silver** ring while nobody is playing, before a team is chosen, or when Beep keeps winning; a ring in the player's **team colour** most of the time; a turning **rainbow** ring when the player has just won or wins nearly every game. Tap him to chat. On each device he has his own made-up name, such as *Pip #7K3Q*: four random characters made there once, not a fingerprint of the device.
 - **The inbox** (*Inbox* in the top menu) holds everything Pip and the player said to each other. Pip leaves notes there at moments that matter (the first game, a change of face, the first world grown), and a red number shows unread ones. It is kept on the device, one thread per player, and goes when the player is erased.
 - **The bottom bar in a game works like a music player**, the same on every level: a wide orange arrow on the left goes back (*Previous level*), a round button in the middle plays, pauses or stops, and a wide green arrow on the right goes on (*Next level*). Only one thing is green at a time, and that is the thing to do next: first the round button (*Wake it up*), then, once the drawing has been watched to the end, the arrow. Until then the green arrow shows a padlock; tapping it says what to do first. A game has three levels, shown at the top as *Level 1 of 3*: two drawings and the prophecy. *End game* is a small red button at the top of each level, away from the thumbs, and *Random* and *Erase* sit right under the board they change. While the world runs, the round button pauses it and the arrow skips to the end; after the game the bar offers the gallery, *Watch it again* and *New game*. The little book turns its pages with the same arrows.
 - **In the gallery every picture can play.** A round button sits in front of each mosaic: press it and that world runs from its start, right in the picture; press again to pause. One world plays at a time, and when it ends the mosaic comes back. Tapping the picture itself opens the game, where a play button floats above the bottom bar for the bigger board.
-- **Colours mean something.** A bold green outline continues, a bold red outline cancels or ends, and orange italics mean something is in progress or not ready yet.
+- **Every question has the same frame.** On the way into a game the player answers one small question on a screen: *Step 3 of 10* and a row of little bars at the top (green behind, orange now), a small red *Cancel* beside them, a drawing, the question, and the answer as **picture cards** to tap (a tick marks the choice; where several may be picked they are numbered 1, 2, 3) or as **four squares** for four digits. Going back and going on are never buttons in the page: they are the bar's own arrows, orange *Back* on the left and green *Next* on the right, in the same place on every screen. *Next* shows a padlock until the question is answered, and tapping the padlock says what is missing. A question that may be left unanswered has a small *Skip* between the arrows. The same arrows serve the choice of opponent, the lists of boards, the player's own pages and the credits.
+- **Who is a robot and who is not is drawn, not only written.** Beep, the game's own AI, is a square-eyed robot; a player who is an AI is a round-eyed one; people and family animals have their own faces. Every board in *Choose a board* carries the small face and name of whoever drew it, and the planet marks boards from the world's gallery.
+- **Colours mean something.** A bold green outline continues, a bold red outline cancels or ends, and orange italics mean something is in progress or not ready yet. A solid green button or arrow is the one way on.
 - **Behind your avatar** are your friends on this device, the community board, your data controls, and a place for messages, which are not built yet.
 
 ### Creating a player
 
-It takes three screens.
+It takes ten small questions, one on a screen, each answered with a tap or four digits. The first five are about the player; the player is made at the fifth. *Back* returns to any earlier question with its answer kept.
 
-1. **Who are you?** A nickname, whether the player is a human or a family animal, the year of birth, and a favourite colour: red, green or blue. The colour is the player's team. The nickname has to be kind: rude, disguised or pretend names are refused, and the game offers a friendly made-up one instead, such as *Brave Owl 42*.
-2. **What matters to you most?** Parents, family, friends, love, animals, planet Earth, peace, health, freedom, knowledge, fun or money. It is the only question the game ever asks. You choose whether to share your answer with the world's results or keep it to yourself.
-3. **Keep your player.** By default the player lives on this device under a random number. You can connect a Cosmos wallet instead, or sign in with a Google account, which is optional and is what lets a player share games (section 5). Where the person running the server has not switched Google sign-in on, it is marked as coming soon. There is no sign-in with an e-mail address, and the game keeps no e-mail and no password.
+1. **Who is this player?** A human, or a family animal: cat, dog, snake or mouse (their human answers for them).
+2. **What year were you born?** Four squares. The year decides who can play (section 4) and the age group; it is never kept. A player who turns 16 this year is also asked whether the birthday has passed.
+3. **What is your favourite colour?** Red, green or blue: the player's team.
+4. **How should this player be remembered?** Anonymous (picked to begin with), public, or, for adults, crypto; more than one may be picked. The `?*!` button explains the three.
+5. **Pick a nickname.** It has to be kind: rude, disguised or pretend names are refused, and the game offers a friendly made-up one instead, such as *Brave Owl 42*. It may be left empty unless the profile is public.
+6. **Are you a person?** *I am a person* or *I am an AI*. Where the server has Cloudflare Turnstile switched on, the check runs under the first card.
+7. **Choose your PIN.** Four squares, typed twice. Easy ones such as 1111 and 1234 are refused. The page moves on by itself at the last digit.
+8. **What matters to you most?** Parents, family, friends, love, animals, planet Earth, peace, health, freedom, knowledge, fun or money: up to three, in order. It is the only question the game asks about the player's mind, and it can be skipped.
+9. **Share your answer?** *Keep it to myself* is picked to begin with. Sharing sends the answer and the age group, never a name.
+10. **Keep your player.** By default the player lives on this device under a random number. A Google account and, for adults, a Cosmos wallet each unfold when tapped; signing in with Google is optional and is what lets a player share games (section 5). Where the person running the server has not switched Google sign-in on, it is marked as coming soon. There is no sign-in with an e-mail address, and the game keeps no e-mail and no password. The green arrow here says *Start playing*.
+
+A player who stopped half-way is asked only for what is still missing the next time they are chosen. The same pages, without the step counter, are how a player later changes their PIN, their answer or how they are kept, from *Your player*.
 
 Players made before teams existed are asked for a colour, and if need be a kinder nickname, on the *Your nickname and colour* page before their next game.
 
@@ -169,7 +181,7 @@ Three details are particular to this game:
 
 ## 3. Players, friends and the gallery
 
-**Several players, one device.** Nobody is signed in when the game opens. It asks "Who is playing?", so brothers, sisters and friends can each have their own player on the same phone or computer and switch whenever they like. A player is a nickname, a colour, a kind (human or animal), an age group, and whatever they answered to the game's one question.
+**Several players, one device.** Nobody is signed in when the game opens, and the first screen names nobody. *New game* asks "Who is playing?" and shows a face for every player on the device, so brothers, sisters and friends can each have their own player on the same phone or computer and switch whenever they like. A player is a nickname, a colour, a kind (human or animal), an age group, and whatever they answered to the game's one question.
 
 **The gallery.** Finished games that a signed-in player chose to share join a public gallery. Open any mosaic to see the two drawings it started from, the prophecy, and who won. A nickname appears there only if the player chose a public profile.
 
@@ -195,11 +207,11 @@ Players appear on the boards as *name_number*: a made-up name such as *GoldenHyd
 
 The game is for players aged **16 and over**.
 
-A new player is asked for their year of birth. Younger players are not let in. Instead they get a Christmas scene in which Santa delivers Pip, and they are sent on to the children's site.
+A new player is asked for their year of birth (the second question, four squares). Younger players are not let in. Instead they get a Christmas scene in which Santa delivers Pip, and they are sent on to the children's site.
 
 The year is used once to decide, and then forgotten. This is an honesty check; the game has no way of verifying anyone's age. The age gate is self-declared: anyone can pass it by choosing another year.
 
-A player under 16 is kept on the device only, with their nickname, the fact that they cannot play here, and the same plain defaults every player record has (a colour, a kind, and random numbers). Nothing about them is sent to the server, and their birth year is not kept.
+A player under 16 is kept on the device only, with the fact that they cannot play here and the same plain defaults every player record has (a colour, a kind, and random numbers). They are not asked for a nickname or anything else: the questions stop at the year. Nothing about them is sent to the server, and their birth year is not kept.
 
 ---
 
@@ -213,7 +225,7 @@ A player under 16 is kept on the device only, with their nickname, the fact that
 - Your messages with Pip the Bot (the inbox), and Pip's made-up name for this device
 - Your answer to "who is your hero, and why?"
 
-**Only registered players' games are kept.** A player who has not signed in with Google plays on the device only: nothing about their games reaches the server (set `ALLOW_ANONYMOUS_GAMES=1` to bring back anonymous sharing). Each player on a shared device has their own 4-digit **PIN**, kept on the device as a PBKDF2 hash with a random salt. New players take a **Cloudflare Turnstile** bot check; its verdict (*possibly human*, *not verified*, *an AI by its own word* after *See me as an AI instead*, or *not checked*) is kept only if the player registers. **Registering is Google sign-in**: Google checks the password and two-step verification; we keep a keyed hash of the Google account number, the player's random tag and number, the bot-check verdict with its time, and the dates of creation and last sign-in. Never the email, name or photo. Sessions last 30 days and only their hash is stored. Nobody is fingerprinted.
+**Only registered players' games are kept.** A player who has not signed in with Google plays on the device only: nothing about their games reaches the server (set `ALLOW_ANONYMOUS_GAMES=1` to bring back anonymous sharing). Each player on a shared device has their own 4-digit **PIN**, kept on the device as a PBKDF2 hash with a random salt. New players take a **Cloudflare Turnstile** bot check; its verdict (*possibly human*, *not verified*, *an AI by its own word* after *I am an AI*, or *not checked*) is kept only if the player registers. **Registering is Google sign-in**: Google checks the password and two-step verification; we keep a keyed hash of the Google account number, the player's random tag and number, the bot-check verdict with its time, and the dates of creation and last sign-in. Never the email, name or photo. Sessions last 30 days and only their hash is stored. Nobody is fingerprinted.
 
 **Sent to the server when a game ends** (registered players who chose to share)
 
@@ -224,7 +236,7 @@ A player under 16 is kept on the device only, with their nickname, the fact that
 
 **Sent only if you choose to give it**
 
-- What matters to you most, together with your age group (16-17, 18-24 and so on), if you pressed *Share my answer*
+- What matters to you most, together with your age group (16-17, 18-24 and so on), if you chose *Share my answer* (keeping it to yourself is what is picked to begin with)
 - Your wallet address, if you connected one (players of 18 and over)
 - Your nickname, if you chose a public profile. It is then shown with your games in the gallery and on the leaderboard. First the server checks that it is kind. The check keeps nothing: a kind nickname gets a signed approval, and your device sends it back with your games. A nickname that stays private is checked on your device only
 
@@ -404,11 +416,15 @@ The site is one page. The part of the address after `#` chooses the view. The ba
 
 | Address | View |
 | --- | --- |
-| `#home` | Animated intro and "Who is playing?" |
+| `#home` | The welcome picture, the green *New game* button and the short guides |
+| `#who` | Who is playing? A face for every player on this device, and *New player* |
 | `#you` | Your nickname and colour, asked before play when either is missing |
-| `#new` | Player, 1 of 3: nickname, kind and year of birth |
-| `#matters` | Player, 2 of 3: what matters to you most? |
-| `#wallet` | Player, 3 of 3: this device, a Cosmos wallet, or a Google account (optional) |
+| `#new` | Making a player, questions 1 to 5: who, year of birth, colour, how to be remembered, nickname |
+| `#profiles` | The three ways to be remembered, explained (the `?*!` button) |
+| `#human` | Question 6: a person or an AI (the bot check, where it is switched on) |
+| `#pin` | Question 7: the PIN, typed twice in four squares. Also how a PIN is changed |
+| `#matters` | Questions 8 and 9: what matters to you most, and whether to share it |
+| `#wallet` | Question 10, keep your player: this device, a Google account, or a Cosmos wallet (optional) |
 | `#play` | The game |
 | `#gallery` | Everyone's past games |
 | `#invite` | The invite link |
@@ -600,9 +616,11 @@ The game's licence is the **AI GPL**, a first draft written for this project and
 - The age check is self-declared.
 - The prediction is too easy to game: a random drawing almost always survives, and an empty board always dies. Drawings need a minimum size, and the leaderboard needs to reward hard calls.
 - The hint runs each drawing on a small board of its own, which behaves differently from the big one, so it misleads for crowded drawings.
-- Keyboard and screen-reader play is poor: focus is lost after each action, and only the big boards can be drawn on with the arrow keys.
-- On small phones the board starts below the fold and the top menu scrolls sideways. The bottom bar's labels were measured in all 35 languages at 390, 360 and 320 pixels: they fit, but on a 320-pixel phone the two drawing tools take two rows in most languages.
-- The button tips, the tour, the handbook, the PIN and sign-in screens, the chat and several newer messages are English in every language until the translation pass. `node scripts/untranslated.mjs` lists them (about 200 sentences), or what one language lacks: `node scripts/untranslated.mjs cs`.
+- Keyboard and screen-reader play of the rounds is poor: focus is lost after each action, and only the big boards can be drawn on with the arrow keys. The questions that make a player were walked with the keyboard alone (a player was made without a mouse or a touch), but nobody has tried them with a real screen reader.
+- On small phones the board starts below the fold and the top menu scrolls sideways. The bottom bar's labels were measured in all 35 languages at 390, 360 and 320 pixels: they fit, but on a 320-pixel phone the two drawing tools take two rows in most languages. The words of the questions that make a player, the chooser and the PIN dialog were measured the same way at 360 and 320 pixels.
+- The questions that make a player, the PIN dialog and their messages are translated in all 34 languages (written by an AI: every translation needs a native speaker's review). The button tips, the tour, the handbook, the guide to the three profiles, the bot-check and wallet details, the chat and several newer messages are English in every language until the translation pass. `node scripts/untranslated.mjs` lists them (about 185 sentences), or what one language lacks: `node scripts/untranslated.mjs cs`.
+- A player who forgets their PIN cannot be opened or erased from inside the game: the *Erase* button is on the player's own page, behind the PIN. Until that is built, the only way out is clearing the site's data in the browser, which removes every player on the device.
+- The questions put the phone's keyboard up for the year, the nickname and the PIN. On an iPhone the keyboard can cover the bottom bar; the year and the PIN move on or hand over by themselves at the fourth digit, and the nickname goes on with the keyboard's own *next* key. This was reasoned about and checked in Chromium only, not on a real iPhone.
 - Floating Pip covers a corner of the page above the bottom bar. The page scrolls far enough to bring anything out from under him, and the drawing tools keep to the other side.
 - The Android app has not been built yet: there was no Android SDK or crate registry where it was written. The first run of the GitHub workflow is its first build.
 - The names of the language families still waiting for a translator are shown in English in every language.
