@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Codes · Violent Night</title>
-<meta name="description" content="Make a QR code for a printed book: its own identifier, its place, its print quality and the price that quality sets. Nothing is sent anywhere.">
+<meta name="description" content="Make a QR code for a printed copy of one of the books: its own identifier, its place, its print quality and the price that quality sets. Nothing is sent anywhere.">
 <meta name="robots" content="noindex">
 <meta name="author" content="RTPP">
 <meta name="theme-color" content="#1F5FA8">
@@ -26,8 +26,10 @@
 
   <form class="card form codes-form" id="make" novalidate>
     <h2>Make a code</h2>
-    <label for="tag-name">Name <span class="soft">(if it has one)</span></label>
-    <input id="tag-name" type="text" maxlength="60" autocomplete="off" placeholder="The Little Book of Pip">
+    <fieldset class="codes-levels" id="tag-books">
+      <legend>Which book</legend>
+      <!-- filled from BOOKS in config.js: a copy names one of the books, nobody types a title -->
+    </fieldset>
     <label for="tag-location">Place</label>
     <input id="tag-location" type="text" maxlength="80" autocomplete="off" aria-describedby="tag-location-help">
     <small id="tag-location-help">Where the thing is: a shop, a shelf, a web address. You type it; this page never asks your device where it is.</small>
