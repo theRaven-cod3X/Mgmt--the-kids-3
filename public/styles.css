@@ -12,9 +12,8 @@ p { margin: 0; }
 a { color: var(--sea); } a:hover { color: var(--sea-deep); }
 [hidden] { display: none !important; }
 
-.page { position: relative; min-height: 100vh; display: flex; flex-direction: column; gap: 28px; padding: 32px clamp(20px, 5vw, 56px); overflow: hidden; }
-.wave { height: 14px; flex: none; background: radial-gradient(circle at 12px 14px, var(--sea) 9px, transparent 10px) 0 0 / 24px 14px repeat-x; animation: wave-slide 2.4s linear infinite; }
-.wave.bottom { margin-top: auto; }
+.page { position: relative; height: 100vh; height: 100dvh; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto auto; overflow: clip; }
+.wave { height: 14px; margin: 0 clamp(20px, 5vw, 56px); background: radial-gradient(circle at 12px 14px, var(--sea) 9px, transparent 10px) 0 0 / 24px 14px repeat-x; animation: wave-slide 2.4s linear infinite; }
 @keyframes wave-slide { to { background-position: 24px 0; } }
 
 .btn { font: inherit; font-weight: 800; cursor: pointer; min-height: 52px; padding: 0 28px; border-radius: 14px; border: 2px solid var(--ink); background: transparent; color: var(--ink); display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
@@ -101,7 +100,7 @@ body.night .wave { background-image: radial-gradient(circle at 12px 14px, #F4F1E
 }
 
 /* ---------- app shell ---------- */
-#view { flex: 1; display: flex; flex-direction: column; outline: none; }
+#view { display: flex; flex-direction: column; outline: none; }
 #view > * { flex: 1; }
 a.brand { color: inherit; text-decoration: none; }
 #nav { display: flex; flex-wrap: wrap; gap: 4px; }
@@ -204,7 +203,6 @@ canvas.large { width: 100%; aspect-ratio: 1; image-rendering: pixelated; border-
   .top .mini { width: 44px; height: 44px; }
   .top .brand { font-size: 22px; }
   #nav { margin: 0 -8px; }
-  .page { gap: 18px; padding-top: 16px; }
 }
 
 /* ---------- the avatar in the top bar ---------- */
@@ -213,7 +211,7 @@ canvas.large { width: 100%; aspect-ratio: 1; image-rendering: pixelated; border-
 
 
 /* ---------- the bar at the bottom: the game's own buttons ---------- */
-.hud { position: sticky; bottom: 0; z-index: 5; display: flex; align-items: center; gap: 12px; margin: 0 calc(-1 * clamp(20px, 5vw, 56px)) -32px; padding: 12px clamp(20px, 5vw, 56px); background: var(--marble); border-top: 2px solid var(--ink); }
+.hud { position: relative; z-index: 5; display: flex; align-items: center; gap: 12px; padding: 12px clamp(20px, 5vw, 56px); background: var(--marble); border-top: 2px solid var(--ink); }
 .hud > .btn, .hud > span { flex: none; }
 .hud-actions { flex: 1; min-width: 0; display: flex; justify-content: center; gap: 10px; overflow-x: auto; scrollbar-width: none; }
 .hud-actions::-webkit-scrollbar { display: none; }
@@ -257,7 +255,6 @@ canvas.large { width: 100%; aspect-ratio: 1; image-rendering: pixelated; border-
 :root[data-theme="night"] .splash .mantra.third { color: #FFD98A; }
 .splash .made-by { font-size: 20px; margin-top: 14px; animation: rise 0.6s ease-out 1.6s both; } /* colour comes from .splash: var(--space-ink) in both themes */
 .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
-.page { overflow: clip; } /* clip, not hidden, so the bottom bar can stick to the screen */
 
 /* ---------- day and night ---------- */
 :root { --paper: #FFFFFF; --go: #1F7A45; --busy: #A35400; --busy-line: #E39B1C; --stop: #B5462F; }
@@ -381,7 +378,7 @@ body.night .user .avatar, body.night .theme { background: transparent; border-co
 .hud-right { margin-inline-start: auto; justify-content: flex-end; }
 
 /* The living background sits behind every page and stays put while the page scrolls. */
-#soup { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 0; }
+#soup { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; z-index: 0; }
 body.night #soup { opacity: 0.12; }
 .board { background: var(--marble); box-shadow: 0 0 0 6px var(--marble); border-radius: 4px; }
 
@@ -603,8 +600,8 @@ body.night .lang-menu summary { background: transparent; border-color: #F4F1E6; 
 @media (max-width: 420px) { #nav a { padding: 0 5px; font-size: 14px; } }
 .hint.alive::before { content: '🌱 '; } .hint.dead::before { content: '💀 '; }
 
-/* The top bar stays on screen while the page scrolls, with its own background so nothing shows through. */
-.page > .top { position: sticky; top: 0; z-index: 6; margin: -32px calc(-1 * clamp(20px, 5vw, 56px)) -14px; padding: calc(10px + env(safe-area-inset-top)) clamp(20px, 5vw, 56px) 10px; background: var(--marble); box-shadow: 0 1px 0 rgba(30, 42, 68, 0.12); }
+/* The top bar keeps its place above the screen, with its own background so nothing shows through. */
+.page > .top { position: relative; z-index: 6; padding: calc(10px + env(safe-area-inset-top)) clamp(20px, 5vw, 56px) 10px; background: var(--marble); box-shadow: 0 1px 0 rgba(30, 42, 68, 0.12); }
 body.night .page > .top { background: var(--night); }
 #view .detail { scroll-margin-top: 140px; }
 /* Phones: the logo alone; the name stays for screen readers. */
@@ -734,7 +731,6 @@ button[data-tip] { -webkit-touch-callout: none; -webkit-user-select: none; user-
 .hud { padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
 .btn, button, .cell, .person, a { touch-action: manipulation; }
 html.standalone, html.standalone body { overscroll-behavior: none; -webkit-tap-highlight-color: transparent; }
-html.standalone .page { min-height: 100dvh; }
 .hero .how.install { background: none; border: 0; font: inherit; font-weight: 800; color: var(--sea); cursor: pointer; text-decoration: underline; padding: 6px 0; }
 .install-row { flex-direction: column; align-items: flex-start; gap: 6px; }
 .install-row[hidden] { display: none; }
@@ -775,7 +771,7 @@ html.standalone .page { min-height: 100dvh; }
 /* Pip himself stays white. The ring around him is the only thing that changes colour:
    silver while he waits, the player's team colour while they play, a turning rainbow when they win. */
 .pip-ring { isolation: isolate; border-radius: 50%; --ring-a: #AEB6C9; --ring-b: #F4F6FA; }
-.chat-face.pip-ring, .friends-pip.pip-ring { position: relative; } /* the floating Pip is already fixed in place */
+.chat-face.pip-ring, .heroes-pip.pip-ring { position: relative; } /* the floating Pip is already fixed in place */
 .pip-ring::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: 50%;
   background: conic-gradient(var(--ring-a), var(--ring-b), var(--ring-a), var(--ring-b), var(--ring-a)); }
 .pip-ring.look-rainbow::before { background: conic-gradient(#E5484D, #F2A33A, #F5D547, #3E9B5F, #1F5FA8, #7A4FA3, #E5484D); }
@@ -817,7 +813,7 @@ html.standalone .page { min-height: 100dvh; }
 .hud.round.arrows .hud-main { min-width: 0; }
 .hud.round.arrows .hud-main .btn { min-width: 0; white-space: normal; line-height: 1.15; text-align: center; padding: 4px 8px; }
 /* Room under the page for the floating buttons (Pip at the end of the line, the gallery's play button at the start), so nothing hides behind them. */
-main#view { padding-bottom: 104px; }
+main#view::after { content: ''; flex: none; height: 104px; }
 
 /* ---------- PIN, bot check and sign-in ---------- */
 .pin-veil { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; padding: 16px; background: rgba(15, 27, 61, 0.55); }
@@ -825,20 +821,16 @@ main#view { padding-bottom: 104px; }
 .pin-input { font: inherit; font-size: 32px; letter-spacing: 0.6em; text-align: center; min-height: 60px; width: 100%; border-radius: 14px; border: 2px solid var(--ink); background: var(--paper); color: var(--ink); }
 .turnstile-box, .google-box { min-height: 70px; display: flex; align-items: center; }
 
-/* ---------- Pip's friends: the hero corner ---------- */
-.friends-pip { width: 132px; height: 132px; margin: 0 auto; padding: 8px; }
-.friends-pip .pipbot-face { padding: 12px; }
-.friends-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
-.friends-list li { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; background: var(--paper); border: 2px solid var(--line); }
-.friends-list .flag { font-size: 28px; flex: none; }
-.friends-list li div { display: flex; flex-direction: column; min-width: 0; }
-.friends-list small { color: var(--muted); font-size: 14px; }
 
 /* ---------- The bottom bar of a game, as a player: back, play, forward ---------- */
 /* Orange on the left goes back, the round button in the middle plays or stops, green on the right goes on.
    One thing is green at a time, so the next step is never a guess. */
 .round-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .round-head > :first-child { margin: 0; min-width: 0; }
+/* When a step's name and the red button do not fit side by side, the button moves to the line below, at the end:
+   a word is never cut, and nothing runs under the button. */
+.round-head { flex-wrap: wrap; row-gap: 6px; }
+.round-head > .quit { margin-inline-start: auto; }
 .quit { flex: none; font: inherit; font-size: 14px; font-weight: 800; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border-radius: 20px; border: 2px solid var(--stop); background: var(--paper); color: var(--stop); cursor: pointer; }
 .quit:hover { box-shadow: 0 0 0 3px var(--line); }
 .quit:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
@@ -1184,3 +1176,137 @@ main#view { padding-bottom: 104px; }
 .credit-family .hs-pip, .credit-family .hs-h1, .credit-family .hs-h2, .credit-family .hs-h3, .credit-family .hs-dad, .credit-family .hs-mom, .credit-family .hs-dog, .credit-family .hs-arm, .credit-family .hs-doghead { animation: none !important; }
 .credit-block.family .name { font-size: clamp(19px, 3.4vw, 28px); line-height: 1.2; }
 .credit-block .after { font-size: 15px; color: #AEB8D6; max-width: 24em; margin-top: 4px; }
+/* ---------- One main game: its tag on Beep's card, and the closed door to the world's boards ---------- */
+.pick-tag { align-self: flex-start; font-size: 12.5px; line-height: 1.3; font-weight: 800; color: var(--marble); background: var(--ink); border-radius: 10px; padding: 2px 9px; } /* a name tag, not a button: ink, never green; written as it is said, not in capitals */
+.options.games { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.options.games .option { padding: 14px; }
+.options.games .option.main-game { border: 3px solid var(--ink); }
+.options.games .pick-tag { display: inline-block; margin-bottom: 4px; }
+.options.games h2 { font-size: 21px; }
+.options.games p { font-size: 15.5px; }
+.tile.world-door { grid-column: 1 / -1; cursor: default; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px; border: 2px dashed var(--busy-line); font-size: 15px; }
+.tile.world-door .pick-art { width: 52px; height: 52px; }
+.tile.world-door > div { flex: 1 1 180px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.tile.world-door strong { font-family: 'Fredoka', ui-rounded, sans-serif; font-weight: 600; font-size: 19px; color: var(--ink); }
+.tile.world-door .btn { min-height: 44px; padding: 0 16px; }
+.tile.world-door:hover { border-color: var(--busy-line); }
+
+/* ---------- The frame: two bars that stay, and one screen between them ----------
+   The page as a whole never scrolls. The top bar and the game's bar keep their place, and the screen between them
+   scrolls by itself when it is longer than the room it has. So every screen has its own height and its own place:
+   a long page (the book, the gallery, About) remembers how far its reader was, and a short one is simply one screen. */
+html, body { height: 100%; }
+body { overflow: hidden; }
+main#view { min-height: 0; overflow: hidden auto; overscroll-behavior: contain; scrollbar-gutter: stable; padding: 22px clamp(20px, 5vw, 56px) 0; }
+/* Under the top bar only the feet of the wave show, as a dotted line; the rest of it rests behind the bar. */
+.page > .wave:not(.bottom) { margin-top: -11px; }
+.page > .wave.bottom { display: none; }
+@media (min-width: 761px) and (min-height: 700px) { .page > .wave.bottom { display: block; } }
+@media (max-width: 760px) { main#view { padding-top: 16px; } }
+/* A one-screen page with room to spare sits in the middle of its screen instead of hanging from the top. */
+#view.scene > .column.centred { justify-content: safe center; }
+
+/* ---------- Turning the page ----------
+   Only the screen moves; the two bars keep their place. The next step comes in from the end of the line, the step
+   before from its start, and a jump to another part of the game fades. People who asked their device for less
+   motion get the new screen at once (and so do browsers that cannot do this yet). */
+@media (prefers-reduced-motion: no-preference) {
+  .page > .top { view-transition-name: top; }
+  #view { view-transition-name: screen; }
+  #hud { view-transition-name: bar; }
+  /* What floats above the screen keeps floating above it while the screen turns. */
+  .pipbot { view-transition-name: pip; }
+  .fab { view-transition-name: fab; }
+  .pipchat { view-transition-name: chat; }
+  /* Short on purpose: taps wait while a screen turns (which also keeps a double tap from skipping a question). */
+  ::view-transition-group(screen) { animation-duration: 0.24s; animation-timing-function: cubic-bezier(.3, .7, .2, 1); }
+  ::view-transition-group(top), ::view-transition-group(bar), ::view-transition-group(pip), ::view-transition-group(fab), ::view-transition-group(chat) { animation-duration: 0.2s; }
+  ::view-transition-old(screen) { animation-name: turn-out; }
+  ::view-transition-new(screen) { animation-name: turn-in; }
+  html[data-turn="forward"]::view-transition-old(screen), html[dir="rtl"][data-turn="back"]::view-transition-old(screen) { animation-name: turn-out-left; }
+  html[data-turn="forward"]::view-transition-new(screen), html[dir="rtl"][data-turn="back"]::view-transition-new(screen) { animation-name: turn-in-right; }
+  html[data-turn="back"]::view-transition-old(screen), html[dir="rtl"][data-turn="forward"]::view-transition-old(screen) { animation-name: turn-out-right; }
+  html[data-turn="back"]::view-transition-new(screen), html[dir="rtl"][data-turn="forward"]::view-transition-new(screen) { animation-name: turn-in-left; }
+}
+/* The old screen is gone a third of the way in, so the two are never read on top of each other. */
+@keyframes turn-out { 0% { opacity: 1; } 35%, 100% { opacity: 0; } }
+@keyframes turn-in { 0%, 30% { opacity: 0; transform: scale(0.985); } 100% { opacity: 1; transform: none; } }
+@keyframes turn-out-left { 0% { opacity: 1; transform: none; } 35% { opacity: 0; } 100% { opacity: 0; transform: translateX(-34px); } }
+@keyframes turn-out-right { 0% { opacity: 1; transform: none; } 35% { opacity: 0; } 100% { opacity: 0; transform: translateX(34px); } }
+@keyframes turn-in-right { 0% { opacity: 0; transform: translateX(34px); } 30% { opacity: 0; } 100% { opacity: 1; transform: none; } }
+@keyframes turn-in-left { 0% { opacity: 0; transform: translateX(-34px); } 30% { opacity: 0; } 100% { opacity: 1; transform: none; } }
+
+/* ---------- Pip's heroes: the goal ----------
+   The list is the page. A hero whose heart is still on its way wears orange (in progress); green waits for the day
+   the heart arrives; gold is for a hero who is remembered. One presentation runs over the list and gives it back. */
+.column.heroes { gap: 12px; }
+.heroes-head { display: flex; align-items: center; gap: 14px; }
+.heroes-head h1 { font-size: clamp(30px, 8vw, 44px); line-height: 1.05; }
+.heroes-head .kicker { margin-bottom: 2px; }
+.heroes-pip { flex: none; width: 68px; height: 68px; padding: 5px; }
+.heroes-pip .pipbot-face { padding: 7px; }
+.heroes-lead { font-size: 17px; max-width: 30em; }
+.heroes-stage { position: relative; }
+.hero-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; transition: opacity .3s ease; }
+.hero-list.dim { opacity: 0.07; }
+.hero-row { width: 100%; min-height: 46px; display: flex; align-items: center; gap: 12px; padding: 3px 12px 3px 4px; border: 2px solid var(--line); border-radius: 26px; background: var(--paper); color: var(--ink); font: inherit; text-align: start; cursor: pointer; }
+[dir="rtl"] .hero-row { padding: 3px 4px 3px 12px; }
+.hero-row:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+:root:not([data-theme="night"]) .hero-row:focus-visible { outline-color: var(--sea-deep); }
+.hero-row.reached { border-color: var(--go); }
+.hero-words { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.18; }
+.hero-who { font-family: 'Fredoka', ui-rounded, sans-serif; font-weight: 600; font-size: 17px; }
+.hero-title { font-size: 13px; color: var(--soft); }
+.hero-badge { position: relative; flex: none; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; background: var(--marble); border: 2px dashed var(--busy-line); }
+.hero-badge.memory { border: 2px solid var(--gold); }
+.hero-badge.reached { border: 2px solid var(--go); }
+.hero-emblem { font-size: 19px; line-height: 1; font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif; font-weight: 800; }
+.hero-mark { flex: none; width: 24px; height: 24px; display: grid; place-items: center; }
+.hero-mark svg, .hero-chip svg, .hero-orbit-mark svg { width: 100%; height: 100%; display: block; overflow: visible; }
+/* A heart on its way is an outline in orange dashes; one that has arrived is whole; a star is gold. */
+.way .hero-mark path, .way .hero-chip path { fill: none; stroke: var(--busy); stroke-dasharray: 3.4 2.6; }
+.reached .hero-mark path, .reached .hero-chip path, .hero-orbit-mark path { fill: #FF5D7A; stroke: #fff; }
+.memory .hero-mark path, .memory .hero-chip path, .memory .hero-orbit-mark path { fill: var(--gold); stroke: var(--ink); stroke-width: 1.2; }
+/* The spotlight: one hero, large, in front of the list. */
+.hero-poster { position: absolute; inset: 0; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 12px; text-align: center; cursor: pointer; }
+.hero-poster[hidden] { display: none; }
+.hero-badge.big { width: 124px; height: 124px; margin-bottom: 18px; background: var(--paper); border-width: 4px; box-shadow: 0 10px 26px rgba(15, 27, 61, 0.2); }
+.hero-badge.big .hero-emblem { font-size: 62px; }
+.hero-orbit { position: absolute; inset: -22px; border-radius: 50%; }
+.hero-orbit-mark { position: absolute; top: -4px; left: 50%; width: 34px; height: 34px; margin-left: -17px; filter: drop-shadow(0 2px 3px rgba(15, 27, 61, 0.3)); }
+.reached .hero-orbit-mark { top: auto; bottom: -4px; }
+.hero-poster-who { font-family: 'Fredoka', ui-rounded, sans-serif; font-weight: 600; font-size: clamp(27px, 8.4vw, 40px); line-height: 1.08; color: var(--ink); text-wrap: balance; }
+.hero-poster-title { font-size: 17px; color: var(--soft); max-width: 22em; text-wrap: balance; }
+.hero-chip { display: inline-flex; align-items: center; gap: 7px; margin-top: 6px; padding: 3px 12px 3px 8px; border-radius: 999px; border: 2px solid var(--busy-line); color: var(--busy); background: var(--paper); font-weight: 800; font-size: 14px; }
+.hero-chip > span:first-child { width: 18px; height: 18px; }
+.memory .hero-chip { border-color: var(--gold); color: var(--ink); }
+.reached .hero-chip { border-color: var(--go); color: var(--go); }
+@media (prefers-reduced-motion: no-preference) {
+  .hero-poster { animation: hero-in 0.5s cubic-bezier(.2, .9, .3, 1) both; }
+  /* The heart is on its way: it travels round its hero and stays upright while it does. */
+  .way .hero-orbit { animation: spin 5s linear infinite; }
+  .way .hero-orbit-mark { animation: spin 5s linear infinite reverse; }
+}
+@keyframes hero-in { from { opacity: 0; transform: scale(0.9) translateY(10px); } to { opacity: 1; transform: none; } }
+.heroes-count { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 16px; }
+.hero-track { flex: 0 1 132px; display: flex; gap: 5px; } /* short, so it never runs under Pip in the corner */
+.hero-track span { flex: 1; height: 8px; border-radius: 4px; background: var(--busy-line); }
+.hero-track span.done { background: var(--go); }
+.heroes-line { font-size: 16px; }
+.column .heroes-note { font-size: 13px; }
+
+/* ---------- The invite link as a code to scan: always dark on white, the way cameras read best ---------- */
+.invite-qr { width: 176px; max-width: 100%; border: 2px solid var(--ink); border-radius: 12px; overflow: hidden; background: #fff; line-height: 0; }
+.invite-qr svg { width: 100%; height: auto; display: block; }
+
+/* ---------- The owner's colours for the two kinds of button (14 Dec): ----------
+   continuing is bold green; cancelling, ending and leaving are a wine-coloured button with a dark red border and
+   white words. The same in day and night, so a choice never changes colour with the theme. */
+:root { --go-fill: #1F7A45; --go-edge: #145A32; --wine: #7A1F3D; --wine-edge: #4A0E22; }
+.btn.primary, .intro.space .btn.primary { background: var(--go-fill); border: 3px solid var(--go-edge); color: #fff; font-weight: 800; }
+.btn.primary:hover, .intro.space .btn.primary:hover { color: #fff; }
+.btn.clay, .quit, .usermenu-out { background: var(--wine); border: 3px solid var(--wine-edge); color: #fff; font-weight: 800; }
+.quit { border-width: 2px; }
+.btn.clay:hover, .quit:hover, .usermenu-out:hover { background: var(--wine); color: #fff; filter: brightness(1.12); }
+:root[data-theme="night"] .btn.primary, :root[data-theme="night"] .btn.clay, :root[data-theme="night"] .quit, :root[data-theme="night"] .usermenu-out { box-shadow: 0 0 0 1px rgba(244, 241, 230, 0.35); } /* a faint light edge on the dark page */
+.usermenu-out { margin-top: 6px; justify-content: center; }

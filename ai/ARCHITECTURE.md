@@ -22,6 +22,9 @@ public/            the game as the browser loads it (also bundled into the Andro
   scenes.js        Pip, planet, spaceship, Christmas scene, the home scene, and sketch(name): sticker drawings for choices     snakes.js  the logo
   wallet.js        Keplr/Leap public address + ADR-036 signing     bech32.js  Cosmos addresses
   sound.js         beeps and music from a tiny Game of Life     gate.js  age check
+  qr.js            QR code maker, zero dependencies: qrCode(text) → modules, qrSvg(text) → picture (byte mode, versions 1–40, levels L/M/Q/H)
+  tags.js          a tag = unique id + place + quality + price, packed after the # of an address; readTag(), nftMetadata()
+  codes.html       the grown-ups' page that makes and reads tags (codes.js, codes.css); outside the game: no menu, no bar, not linked
 server/
   server.js        site + API on 127.0.0.1 (Caddy in front), limits, headers, CORS for the app
   pip.js           OpenAI: Pip's game reply, and Pip the Bot chat (moderation first)
@@ -35,12 +38,18 @@ server/
 firebase/          deny-all rules, indexes          deploy/  Caddyfile, systemd unit, game.env.example
 src-tauri/         Tauri 2 Android/desktop shell (Rust lib + mobile entry point, opener plugin only)
 scripts/           android-signing.mjs · handbook.mjs (writes docs/HANDBOOK.md) · untranslated.mjs (sentences waiting for a translation)
+                   tags.mjs (QR tags in a batch) · site.mjs (moves SITE_URL and the three files that repeat it)
 .github/workflows/ android.yml (APK/AAB build) · test.yml (npm test on every push and pull request)
 docs/              MANUAL.md (grown-ups) · HANDBOOK.md (every button; generated) · images/ (drawings and screenshots for the README)
-test/              node --test suites (rules, API, storage, DAO, chain, pop-ups and handbook, deploy scripts)   ai/  this handover
+test/              node --test suites (rules, API, storage, DAO, chain, pop-ups and handbook, deploy scripts, QR and tags, the site's address)   ai/  this handover
 ```
 
 ## Main flows
+- **The frame:** the page never scrolls. `.page` is a grid of rows: top bar, wave, `#view`, wave, `#hud`. `#view` is the only thing that scrolls. Every route is a scene (one screen; in `SCENES`) or a long page; `render()` writes `scene` or `long` on `#view`.
+- **Turning the page:** `render()` redraws the screen that is there; `turnPage(at)` is for a new screen and wraps the drawing in `turn()`, which uses `document.startViewTransition` where it exists (not in calm mode, not under a full-screen scene). Direction: `head('back' | 'forward' | 'jump')`, set by `arrow()` (orange/green), by clicks in the menus (jump), and by the `hashchange` handler from the number kept in `history.state.i` (so the browser's back button goes back). The same handler keeps `places` (where each history entry was scrolled to) and `settleAt()` returns a long page to its place. CSS: `view-transition-name` on `.top`, `#view` (`screen`), `#hud`, floating Pip; keyframes `turn-*`; `html[data-turn]` picks the pair, mirrored for `dir="rtl"`. Never call `turn()` from inside a drawing: it then just draws (`drawing` flag).
+- **One main game:** `playsOnline(p)` = signed in and sharing. `pickBoard()` shows the world's boards only then; otherwise a `.world-door` card that leads to `#wallet`. `#games` (`pages.games()`) states the structure; Beep's card carries `tag: t('The main game')` (`pickCard`'s `tag`).
+- **The heroes:** `PIP_FRIENDS` in `config.js` (`icon`, `who`, `title`, `office`, `memory`, `reached`). `pages.friends()` builds the list (`.hero-row`), the count and one spotlight (`.hero-poster`) that `step()` walks through on a timer (`showTimer`, cleared by `stopTimers()`); the bar's round pad plays or pauses. The credits' *Dedicated to* card reads the same list.
+- **Codes:** `qr.js` → `tags.js` → `codes.html`. A tag travels as `…/codes.html#t=<base64url of a small JSON>`; `readTag()` returns a clean tag or `null`. The invite page draws its link with `qrSvg()`.
 - **Starting:** `#home` shows one solid green *New game* and no player names (`newGame()`): no players on the device → `#new`; otherwise `#who`, the chooser (`pages.who()`, a face per player from `faceOf()`), then the PIN dialog (`unlock()`, four squares, checks itself at the fourth digit) and `enterAs()`.
 - **New player: ten questions, one a screen** (`SIGNUP` in `app.js`). `#new` holds the first five as sub-steps of one `draft` object (who → born → colour → remember → name); the player is made at the fifth (`makePlayer()`), or as a nameless under-16 at the second (`tooYoung()`). Then `#human` (person or AI; Turnstile where on) → `#pin` (typed twice, auto-advance) → `#matters` (pick up to three, then a share-or-keep sub-step, `answer`) → `#wallet` (keep your player: three unfolding cards) → play. `signingUp(p)` says a player is still being made and `onward(p)` names the first step still missing, so a half-made or older player is asked only for that. The same pages without the step counter are the edit pages opened from `#players`.
 - **The pieces of a question** (top of `app.js`): `question()` (frame: `stepHead()` with *Step n of m*, segments and Cancel; drawing; h1; body), `pickGroup()`/`pickCard()` (picture cards; one answer gets a tick, `max > 1` numbers them 1, 2, 3), `digitBoxes()` (one real input laid unseen over four squares), `stepBar()` (the bar's arrows: orange Back, green Next, `locked` reason, optional Skip). A page that changes its answer calls `stepBar()` again and `chrome(shown)`; `shown` is the page on screen, which a guard may make different from the address. `turnPage()` draws a page, scrolls to its top and focuses its `[data-first]` field.
@@ -63,4 +72,5 @@ All in `../docs/MANUAL.md` → Settings and `deploy/game.env.example`: storage (
 
 ## Testing
 - `npm test`: rules, server API, storage on SQLite / in-memory Firestore / Firestore over HTTP, DAO, chain client (BIP32 vectors, protobuf bytes), nicknames, worlds, security limits, chat.
-- UI: check in a phone-sized Chromium (Playwright is available in cloud sessions): day and night, an RTL language (ar), Czech. Earlier sessions used scripts that seeded `localStorage` (`gol.profiles`, `gol.credits`, `gol.lang`, `gol.toured`) and hid the `#intro` overlay before clicking.
+- `test/qr.test.js` reads every QR version and level back with its own strict reader; `test/site.test.js` holds the four files that carry the game's address together.
+- UI: check in a phone-sized Chromium (Playwright is available in cloud sessions): day and night, an RTL language (ar), Czech. A page turn can be photographed by slowing animations through the DevTools protocol (`Animation.setPlaybackRate`); scripts that tap quickly must wait about 0.4 s after a tap that changes the screen, because taps wait for the turn. Earlier sessions used scripts that seeded `localStorage` (`gol.profiles`, `gol.credits`, `gol.lang`, `gol.toured`) and hid the `#intro` overlay before clicking.

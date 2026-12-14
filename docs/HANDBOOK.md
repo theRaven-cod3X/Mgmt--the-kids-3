@@ -12,8 +12,8 @@ New here? Start with the [README](../README.md). Grown-ups and builders: the [ma
 
 ## 🧭 The top of the screen
 
-<img src="images/screen-home.png" width="230" alt="The first screen of the game on a phone: the welcome picture, the name of the game, one big green New game button and three short guides under it. Two buttons sit in the top corner.">
-<img src="images/screen-menu.png" width="230" alt="The menu open under the gear: Play, Inbox, Gallery, Leaderboard, Invite, Donate, About, and a row of small buttons for language, music, day and night, help and settings">
+<img src="images/screen-home.png" width="230" alt="The first screen of the game on a phone: the welcome picture, the name of the game, one big green New game button and a few short guides under it. Two buttons sit in the top corner.">
+<img src="images/screen-menu.png" width="230" alt="The menu open under the gear: Play, Pip’s games, Inbox, Gallery, Leaderboard, Invite, Donate, About, and a row of small buttons for language, music, day and night, help and settings">
 
 Two buttons stay in the top corner of every page. The gear opens the whole menu: every page of the game, and under them the language, the music, day and night, the help and the settings. Beep’s face opens your own menu.
 
@@ -22,6 +22,7 @@ Two buttons stay in the top corner of every page. The gear opens the whole menu:
 | ⚙️ | **The gear** | Opens the menu: it slides down from the top with every page of the game, and closes by itself when you choose. |
 | 🤖 | **Beep’s face** | Opens your own menu, right under it: your player, your inbox, and Log out. The little light on Beep’s antenna wears your colour. |
 | ▶️ | **Play** | Start a game, or go back to the one you are playing. |
+| 🎮 | **Pip’s games** | One main game, the Game of Life, and a shelf for the small games Pip makes on the side. |
 | 📬 | **Inbox** | Notes from Pip the Bot, and everything you wrote to him. |
 | 🖼️ | **Gallery** | Mosaics of finished games. Press play on one to watch its world move. |
 | 🏆 | **Leaderboard** | How the three teams, the players and Beep are doing. |
@@ -104,6 +105,21 @@ Every finished game leaves a mosaic in the gallery. A world does not have to end
 | 🌱 | **Continue this world** | Grow it: the board becomes twice as wide, the old world sits in one corner, and you add two new drawings. |
 | 🗺️ | **A bigger world** | Starting a game? Choose “A bigger world” and pick any finished world to grow, even as a brand-new player. |
 | ✅ | **Check this game** | Your own device plays the game again to prove that nobody cheated. |
+| 🚪 | **Boards from the whole world** | Playing against boards drawn by other people or by AI players is for players who register and agree to share their games. “Keep your player” is where that is done. Boards made on this device are open to everyone on it. |
+
+## 🤝 Pip’s heroes
+
+<img src="images/screen-friends.png" width="230" alt="Pip’s heroes, the goal: seven rows, each with a round badge, a name and a line under it, and at the end of each row a gold star or a small heart drawn in orange dashes. Under the list: Reached, 0 of 6">
+<img src="images/screen-hero.png" width="230" alt="One hero shown large in front of the list: a big round badge inside a ring of orange dashes, a pink heart travelling round it, the name in big letters and a small label, On the way">
+
+The people this game is made to reach. Pip keeps a heart for each one. When the page opens, a short presentation shows them one at a time and then gives the list back.
+
+| | Button | What it does |
+|:-:|---|---|
+| 👆 | **A hero’s row** | Tap a name to see that hero large. Tap again to close. |
+| ⏯️ | **The round button** | Pauses the presentation, or shows the heroes again. |
+| 🧡 | **The hearts** | An orange heart is on its way. It becomes whole on the day that hero has seen the game. A gold star is for a hero we remember. |
+| 💛 | **My hero** | The green arrow asks who your own hero is. Your answer stays on your device. |
 
 ## 🧰 For builders: how the pop-ups are made
 
