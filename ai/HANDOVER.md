@@ -23,6 +23,8 @@ Commit hashes and branch names in this file refer to the earlier private archive
 - Pip the Bot is always white; his **ring** carries the look: silver (no player, no team, or Beep keeps winning), team colour (default), rainbow (just won, or mood ≥ "very happy"). He floats at the end corner (bottom right in English); the drawing tools and the gallery's play buttons keep to the start side so he never covers them.
 - The game bar is a music player (back, play, forward) and the words are the owner's: *Previous level*, *Next level*; a game has three levels.
 - The dedication (`PIP_FRIENDS` in `public/config.js`) names Mr. Trump and Mr. Putin as the owner asked, and the UN, EU and Czech offices by title. It is a dedication, not a political statement of the project: keep the wording neutral and do not add opinions about anyone.
+- The corner has two buttons only: the gear opens the whole navigation as a bordered drawer (pages, then language, music, day and night, help, settings); Beep's face opens the player's menu under it. Drawers and cards over the page always carry a 2px border in the ink colour (dark by day, light by night).
+- The first screen opens with the welcome scene (`homeScene()` in `public/scenes.js`, motion in `styles.css` under `.home-scene`): Pip flies in through the window, three hearts go to Dad, who passes one to Mom and one to the dog. The dog's bowl says Bonnie because the owner asked for it. The people are only ever "Dad" and "Mom", and the city is never named: keep it that way.
 - Deploys are pull-based: the server fetches `main` and never lets anything from a push run as root; the tools in `deploy/` are installed by hand.
 
 ## Scorecard: 7 / 10 overall (target 10 / 10, see [REVIEW.md](REVIEW.md))

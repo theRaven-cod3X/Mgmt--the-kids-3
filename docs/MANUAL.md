@@ -66,6 +66,7 @@ Scores are faces. A player who wins nearly every game against Beep gets 🤩, an
 ### The screen
 
 - **Behind everything**, on every page, a game of Life runs quietly in the background.
+- **The first screen** is for whoever has not signed in yet. It opens with a small animated picture drawn like a child's: Pip flies in through the open window of an evening flat and gives Dad three hearts, Dad passes one to Mom and one to Bonnie the dog, and everyone is happy. Under it are the name of the game, the players kept on this device, and *New player*. The picture stands still, at its happy end, for people whose device asks for less motion.
 - **Two buttons in the top corner** are the only navigation, on every page and every screen size. The **gear** opens the menu, which slides down from the top and fades away after a choice: Play, Inbox, Gallery, Leaderboard, Invite, Donate, About, and under them the language switch, the music switch, the day and night switch, the help (**?**) and the settings.
 - **Beep's face** next to the gear opens the player's own menu, right under it: *Your player*, *Inbox* and *Log out*, or *Sign in* and *New player* when nobody is playing. The light on Beep's antenna wears the player's colour.
 - **The help button** (**?**) starts a short tour of the page you are on: the page dims, one thing lights up at a time, and a card with a little arrow explains it. A player's very first drawing gets a four-card tour by itself, once per device.

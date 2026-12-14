@@ -96,24 +96,49 @@ ${pilot ? `<clipPath id="ship-window"><circle cx="150" cy="80" r="25"/></clipPat
 </svg>`;
 }
 
-// The home scene, for a visitor who has not signed in yet: an evening flat with a window on a city of spires,
-// two people and their dog Bonnie. Pip floats down looking for love, gets a hug, and hearts rise: the family
-// is whole. Drawn like a child's picture. The motion is in styles.css (.home-scene) and stops in calm mode.
+// The home scene, for a visitor who has not signed in yet, drawn like a child's picture. An evening flat: a window
+// on a city of spires, Dad and Mom on the sofa, their dog Bonnie on the rug. Pip flies in through the open window
+// and gives Dad three hearts; Dad passes one to Mom and one to Bonnie; then everyone has a heart of their own and
+// is happy. The motion is in styles.css (.home-scene) and stands still, at its happy end, in calm mode.
 export function homeScene(label) {
-  const person = (x, shirt, hair) => `<g class="hs-person" transform="translate(${x} 0)"><rect x="-13" y="118" width="26" height="40" rx="11" fill="${shirt}"/><circle cy="104" r="14" fill="#F6D7B8"/><path d="M-14 102a14 14 0 0 1 28 0c-6-7-22-7-28 0Z" fill="${hair}"/><circle cx="-5" cy="105" r="1.6" fill="#1E2A44"/><circle cx="5" cy="105" r="1.6" fill="#1E2A44"/><path d="M-5 110q5 4 10 0" fill="none" stroke="#1E2A44" stroke-width="1.6" stroke-linecap="round"/></g>`;
-  const heart = (x, i) => `<path class="hs-heart" style="--i:${i}" transform="translate(${x} 96)" d="M0 6C-9-2-4-9 0-4C4-9 9-2 0 6Z" fill="#E5566D"/>`;
+  const arm = (x1, y1, dx, cls, colour) => `<path class="hs-arm ${cls}" d="M${x1} ${y1}l${dx} 15" stroke="${colour}" stroke-width="7" stroke-linecap="round" fill="none"/>`;
+  const face = `<circle cx="-5" cy="100" r="1.7" fill="#1E2A44"/><circle cx="5" cy="100" r="1.7" fill="#1E2A44"/><circle cx="-9" cy="105" r="2.6" fill="#F4A9A0" opacity=".7"/><circle cx="9" cy="105" r="2.6" fill="#F4A9A0" opacity=".7"/><path d="M-5 105q5 5 10 0" fill="none" stroke="#1E2A44" stroke-width="1.7" stroke-linecap="round"/>`;
+  const dad = `<g class="hs-person hs-dad" transform="translate(206 0)">${arm(-12, 122, -8, 'l', '#1F5FA8')}${arm(12, 122, 8, 'r', '#1F5FA8')}
+    <rect x="-14" y="114" width="28" height="42" rx="12" fill="#1F5FA8"/><circle cy="99" r="15" fill="#F6D7B8"/>
+    <path d="M-15 97a15 15 0 0 1 30 0c-4-6-9-8-15-8s-11 2-15 8Z" fill="#5B3A1E"/>${face}</g>`;
+  const mom = `<g class="hs-person hs-mom" transform="translate(256 0)">
+    <path d="M-17 100a17 17 0 0 1 34 0v20a5 5 0 0 1-10 0v-14h-14v14a5 5 0 0 1-10 0Z" fill="#7A3E1D"/>${arm(-12, 122, -8, 'l', '#D64545')}${arm(12, 122, 8, 'r', '#D64545')}
+    <path d="M-13 126a13 12 0 0 1 26 0l5 30h-36Z" fill="#D64545"/><circle cy="99" r="14" fill="#F6D7B8"/>
+    <path d="M-14 98a14 14 0 0 1 28 0c-7-9-21-9-28 0Z" fill="#7A3E1D"/>${face}</g>`;
+  // Bonnie is a dog, and looks like one: a long snout, a black nose, floppy ears, a tongue, a collar and a wagging tail.
+  const dog = `<g class="hs-dog">
+    <path class="hs-tail" d="M72 139q-11-5-8-19" fill="none" stroke="#D9A066" stroke-width="6" stroke-linecap="round"/>
+    <path d="M80 150v10M89 152v9M102 152v9M111 150v10" stroke="#C48A4E" stroke-width="5.5" stroke-linecap="round"/>
+    <ellipse cx="94" cy="143" rx="23" ry="12" fill="#D9A066"/><ellipse cx="88" cy="140" rx="8" ry="5" fill="#C48A4E"/>
+    <g class="hs-doghead"><circle cx="116" cy="127" r="11" fill="#D9A066"/><ellipse cx="127" cy="131" rx="9" ry="6" fill="#F1D9B5"/>
+      <circle cx="134.5" cy="128.5" r="2.8" fill="#1E2A44"/><circle cx="118" cy="124" r="1.8" fill="#1E2A44"/>
+      <path d="M123 134q5 4 10 0" fill="none" stroke="#1E2A44" stroke-width="1.5" stroke-linecap="round"/>
+      <path class="hs-tongue" d="M126 136q0 7 3.5 7t3.5-7Z" fill="#F08AA0"/>
+      <path d="M109 118q-9 2-8 16q1 5 5 4q5-6 6-16Z" fill="#8A5527"/></g>
+    <path d="M104 135q5 7 13 6" fill="none" stroke="#D64545" stroke-width="3.5" stroke-linecap="round"/><circle cx="110" cy="141.5" r="2.2" fill="#F8D34C"/></g>`;
+  const heart = (n) => `<g class="hs-heart hs-h${n}"><g class="hs-beat"><path d="M0 7C-13-3-6-13 0-6C6-13 13-3 0 7Z" fill="#FF5D7A" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/><ellipse cx="-4" cy="-5.5" rx="2.2" ry="1.4" fill="#fff" opacity=".75" transform="rotate(-30 -4 -5.5)"/></g></g>`;
   return `<svg class="home-scene" viewBox="0 0 320 180" role="img" aria-label="${label}">
-    <rect width="320" height="180" rx="18" fill="#2A3566"/>
-    <rect x="24" y="22" width="96" height="70" rx="6" fill="#0F1B3D" stroke="#F4E7C5" stroke-width="4"/>
-    <circle cx="100" cy="40" r="8" fill="#F8E7A1"/>
-    <path d="M28 90V70l8-6v-12l3-8l3 8v12l8 6v-8l6-10l6 10v8l10-4v-16l3-9l3 9v16l12 6v-10l7-8l7 8v18Z" fill="#3D4A85"/>
-    <path d="M72 22v70M24 58h96" stroke="#F4E7C5" stroke-width="3"/>
-    <rect y="150" width="320" height="30" fill="#C98F5A"/>
-    <rect x="150" y="112" width="150" height="42" rx="14" fill="#E39B1C"/><rect x="140" y="124" width="22" height="32" rx="9" fill="#C9820F"/><rect x="288" y="124" width="22" height="32" rx="9" fill="#C9820F"/>
-    ${person(196, '#1F5FA8', '#5B3A1E')}${person(250, '#D64545', '#2B1B10')}
-    <g class="hs-dog"><ellipse cx="96" cy="146" rx="20" ry="11" fill="#F2F2F2"/><circle cx="116" cy="134" r="10" fill="#F2F2F2"/><path d="M110 126l-4-9l8 5ZM121 126l5-8l1 9Z" fill="#B9B9B9"/><circle cx="119" cy="133" r="1.5" fill="#1E2A44"/><circle cx="125" cy="137" r="2" fill="#1E2A44"/><path class="hs-tail" d="M77 142q-10-8-6-16" fill="none" stroke="#F2F2F2" stroke-width="5" stroke-linecap="round"/><path d="M84 154v6M92 156v5M102 156v5M110 154v6" stroke="#F2F2F2" stroke-width="4" stroke-linecap="round"/></g>
-    <g><rect x="52" y="156" width="34" height="12" rx="5" fill="#8DB9E6"/><text x="69" y="165" text-anchor="middle" font-size="7" font-weight="700" fill="#0F1B3D">Bonnie</text></g>
-    <g class="hs-pip"><path d="M-13 14V0a13 13 0 0 1 26 0v14l-6.5-5l-6.5 5l-6.5-5Z" fill="#fff"/><path d="M-6-11l-3-9M6-11l3-9" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle cx="-9.5" cy="-21" r="2.4" fill="#6FD49A"/><circle cx="9.5" cy="-21" r="2.4" fill="#6FD49A"/><circle cx="-4.5" cy="-1" r="2" fill="#1E2A44"/><circle cx="4.5" cy="-1" r="2" fill="#1E2A44"/><path d="M-4 5q4 3 8 0" fill="none" stroke="#1E2A44" stroke-width="1.6" stroke-linecap="round"/></g>
-    ${[170, 196, 223, 250, 276].map(heart).join('')}
+    <defs><clipPath id="hs-room"><rect width="320" height="180" rx="18"/></clipPath><radialGradient id="hs-lamp"><stop offset="0" stop-color="#F8D34C" stop-opacity=".5"/><stop offset="1" stop-color="#F8D34C" stop-opacity="0"/></radialGradient></defs>
+    <g clip-path="url(#hs-room)">
+    <rect width="320" height="180" fill="#2E3A70"/><rect y="150" width="320" height="30" fill="#C98F5A"/><rect y="146" width="320" height="5" fill="#F4E7C5"/>
+    <path d="M232 0v20" stroke="#F4E7C5" stroke-width="2"/><path d="M220 20h24l6 13h-36Z" fill="#F8D34C"/><circle class="hs-glow" cx="232" cy="40" r="70" fill="url(#hs-lamp)"/>
+    <rect x="22" y="20" width="100" height="76" rx="7" fill="#F4E7C5"/><rect x="28" y="26" width="88" height="64" rx="3" fill="#0F1B3D"/>
+    <circle cx="58" cy="42" r="8" fill="#F8E7A1"/><g fill="#F4F1E6"><circle cx="38" cy="36" r="1.1"/><circle cx="86" cy="34" r="1.3"/><circle cx="104" cy="46" r="1"/><circle cx="94" cy="58" r="1.1"/><circle cx="44" cy="56" r=".9"/></g>
+    <path d="M28 90V72l8-6v-10l3-8l3 8v10l8 6v-7l6-9l6 9v7l9-4v-14l3-9l3 9v14l11 6v-9l7-8l7 8v9l8-3v19Z" fill="#46549A"/>
+    <path d="M70 26v64M28 60h42" stroke="#F4E7C5" stroke-width="4"/>
+    <path d="M122 20l20 9v72l-20-5Z" fill="#8DB9E6" opacity=".35" stroke="#F4E7C5" stroke-width="3" stroke-linejoin="round"/>
+    <ellipse cx="96" cy="163" rx="54" ry="9" fill="#B5524A"/><ellipse cx="96" cy="163" rx="44" ry="6" fill="none" stroke="#F4E7C5" stroke-width="1.5" opacity=".6"/>
+    <rect x="164" y="104" width="134" height="52" rx="16" fill="#E39B1C"/><rect x="172" y="134" width="118" height="22" rx="9" fill="#F0B441"/>
+    <rect x="154" y="122" width="24" height="36" rx="10" fill="#C9820F"/><rect x="284" y="122" width="24" height="36" rx="10" fill="#C9820F"/>
+    ${dad}${mom}${dog}
+    <g><path d="M28 160h36l-4 11h-28Z" fill="#8DB9E6"/><text x="46" y="169" text-anchor="middle" font-size="7.5" font-weight="800" fill="#0F1B3D">Bonnie</text></g>
+    <g class="hs-pip"><path d="M-13 14V0a13 13 0 0 1 26 0v14l-6.5-5l-6.5 5l-6.5-5Z" fill="#fff"/><path d="M-6-11l-3-9M6-11l3-9" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle cx="-9.5" cy="-21" r="2.4" fill="#6FD49A"/><circle cx="9.5" cy="-21" r="2.4" fill="#6FD49A"/><circle cx="-4.5" cy="-1" r="2" fill="#1E2A44"/><circle cx="4.5" cy="-1" r="2" fill="#1E2A44"/><path d="M-4 5q4 3.5 8 0" fill="none" stroke="#1E2A44" stroke-width="1.6" stroke-linecap="round"/></g>
+    ${heart(1)}${heart(2)}${heart(3)}
+    </g>
   </svg>`;
 }

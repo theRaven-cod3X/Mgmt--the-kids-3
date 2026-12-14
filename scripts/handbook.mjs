@@ -6,8 +6,8 @@ import { fileURLToPath } from 'node:url';
 import { HANDBOOK } from '../public/handbook.js';
 
 const ALT = {
-  'screen-home.png': 'The first screen of the game on a phone: the menu along the top, the two-snake logo, and the list of players',
-  'screen-start.png': 'Who do you play against? Three choices: Beep the AI, a human, or a bigger world',
+  'screen-home.png': 'The first screen of the game on a phone: the welcome picture, the name of the game and the list of players. Two buttons sit in the top corner.',
+  'screen-menu.png': 'The menu open under the gear: Play, Inbox, Gallery, Leaderboard, Invite, Donate, About, and a row of small buttons for language, music, day and night, help and settings',
   'screen-draw.png': 'A drawing level: the board, and under it the orange arrow, the round green play button and a green arrow with a padlock',
   'screen-ready.png': 'The same level after the drawing was watched: the green arrow is open',
   'screen-result.png': 'After the game: a mosaic, and the bar offers the gallery, watch it again, and a new game',

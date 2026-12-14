@@ -12,8 +12,8 @@ New here? Start with the [README](../README.md). Grown-ups and builders: the [ma
 
 ## 🧭 The top of the screen
 
-<img src="images/screen-home.png" width="230" alt="The first screen of the game on a phone: the menu along the top, the two-snake logo, and the list of players">
-<img src="images/screen-start.png" width="230" alt="Who do you play against? Three choices: Beep the AI, a human, or a bigger world">
+<img src="images/screen-home.png" width="230" alt="The first screen of the game on a phone: the welcome picture, the name of the game and the list of players. Two buttons sit in the top corner.">
+<img src="images/screen-menu.png" width="230" alt="The menu open under the gear: Play, Inbox, Gallery, Leaderboard, Invite, Donate, About, and a row of small buttons for language, music, day and night, help and settings">
 
 Two buttons stay in the top corner of every page. The gear opens the whole menu: every page of the game, and under them the language, the music, day and night, the help and the settings. Beep’s face opens your own menu.
 
