@@ -230,7 +230,7 @@ Copy this list and tick what you have done. No prizes, just glory. ✨
 - [ ] I drew a **blinker** on squared paper and made it blink.
 - [ ] I can say the three rules of Life without looking.
 
-**Level 2 · Player 🎮** *(the game is for players of 16 and over, see below)*
+**Level 2 · Player 🎮** *(the game is for players of 18 and over, see below)*
 - [ ] I played a whole game and got a mosaic.
 - [ ] I beat Beep. 🤖
 - [ ] I made a world grow to 64 by 64.
@@ -264,7 +264,7 @@ Draw this on the small square and wake it up. It walks! It is called a **glider*
 ## 🛡️ Stay safe
 
 > **How old do you need to be?**
-> - 🎮 **The game** is for players of **16 and over**. If you are younger, the game shows Santa flying me down to Earth, and you can still do everything on this page with paper and a pencil.
+> - 🎮 **The game** is for players of **18 and over**. If you are younger, the game shows Santa flying me down to Earth, and you can still do everything on this page with paper and a pencil.
 > - 🐙 **A GitHub account** is for people of **13 and over**. That is GitHub's rule. If you are younger, look and write here together with a grown-up, on their account.
 
 > **Five promises** 🤞
@@ -312,7 +312,7 @@ The game is plain web files and one small server. No build step, no outside libr
 - 🔒 **Privacy.** No adverts and no tracking. Players and ages stay on the device unless a player chooses a public profile or shares an answer. Games are shared only by players who choose to sign in. A few outside services are optional and off unless the person running the server turns them on: a Cloudflare bot check, Google sign-in, ChatGPT for Pip's words and nickname checks, and optionally Google Firestore storage and a Cosmos chain. The details are in [the manual, section 5](docs/MANUAL.md#5-what-the-game-knows-about-you).
 - 🎯 **One main game.** The Game of Life against Beep is the main game: every player can play it and it stays on the device. Playing against boards from the whole world, drawn by other people or by AI players, is for players who signed in and agreed to share their games. Boards made on the same device stay open to everyone on it. The other small games are extras.
 - 🔲 **Codes.** The page [`/codes.html`](public/codes.html) makes a QR code that carries its own identifier, place, quality and price (5 USD unless you say otherwise), and reads one back. Nothing is sent anywhere and no database is asked; the place is whatever you type, never where the device is. For many at once: `node scripts/tags.mjs --count 10 --name "…"`. A code can be copied, so it says what a thing is, not who owns it. It is a tool for grown-ups and nothing can be bought with it.
-- 🧒 **Age.** The game is for 16 and over. Crypto features are for adults only: *your crypto wallet, your funds, your fun. Don't use crypto if you are a newbie or a kid.*
+- 🧒 **Age.** The game is for adults: 18 and over. So are its crypto features: *your crypto wallet, your funds, your fun. Don't use crypto if you are a newbie or a kid.*
 - 🤝 **Taking part.** [Contributing](CONTRIBUTING.md) · [How we decide](GOVERNANCE.md) · [The DAO's Charter](docs/CHARTER.md) · [The chain](docs/CHAIN.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [Security](SECURITY.md) · [Licence](LICENSING.md)
 - 🖥️ **Running your own server.** [A Hostinger VPS, step by step](deploy/HOSTINGER.md).
 - 🤖 **For AI helpers.** Start with [README-AI.md](README-AI.md) and the [`ai/`](ai/) folder.

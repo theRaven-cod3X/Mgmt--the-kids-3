@@ -23,7 +23,7 @@
 ## What he cares about
 - **Democracy.** The game's motto: *Long live democracy. Long live the play. Long live Cosmos.* The meta concept: life is a paradox, the game is life itself; humans and machines (Beep, Pip) play side by side, judged by the same board: "one small democracy between machines and people". Fair play is provable by anyone (game fingerprints, daily Merkle root, later anchored on a public chain). The DAO is where the community will decide what comes next (Omega). Never tilt the game, never manipulate players, stay politically neutral.
 - **European Union law and values.** GDPR-level privacy, anonymous players, data on the device, EU-only cloud storage, no tracking, no fingerprinting, clear plain-language notices. Details in [RULES.md](RULES.md).
-- **Children.** The game is 16+, but kids may be near it: no data about under-16s ever leaves the device; young players see Santa bringing Pip instead; crypto is never shown to them.
+- **Children.** The game is 18+ (adults only), but kids may be near it: no data about under-18s ever leaves the device; young players see Santa bringing Pip instead; crypto is never shown to them.
 - **Crypto honesty.** "Your crypto wallet, your funds, your fun. Don't use crypto if you are a newbie or a kid." Only public keys, adults only, a deliberately longer question flow before any crypto.
 - **Open source** (his own AI GPL draft, `LICENSING.md`). The project is public now, as a repository for kids; an earlier private archive exists and is not the place to work.
 - **Culture.** Slovakia is the soul, Czechia the heart, the music the brain. The end credits dedicate the game to *The Ghost* on Netflix.
