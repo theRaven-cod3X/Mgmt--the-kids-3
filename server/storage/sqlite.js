@@ -51,7 +51,7 @@ export function createSqliteStore({ dbPath }) {
     small TEXT NOT NULL, big TEXT NOT NULL,          -- the two drawings
     guess TEXT NOT NULL, alive INTEGER NOT NULL, right INTEGER NOT NULL,
     generations INTEGER NOT NULL, levels TEXT NOT NULL, -- the mosaic
-    age_group TEXT, gender TEXT, country TEXT,        -- optional answers, 16+ only, never shown publicly (gender and country are no longer asked)
+    age_group TEXT, gender TEXT, country TEXT,        -- optional answers, adults only, never shown publicly (gender and country are no longer asked)
     wallet TEXT,                                      -- optional, never shown publicly
     delete_hash TEXT NOT NULL,                        -- lets the player who made it erase it
     created_at TEXT NOT NULL

@@ -53,7 +53,7 @@ test('the ChatGPT call sends only the nickname and asks for JSON', async () => {
   assert.equal(sent.url, 'https://api.openai.com/v1/chat/completions');
   assert.deepEqual(sent.body.response_format, { type: 'json_object' });
   assert.equal(sent.body.messages[1].content, '{"nickname":"Whatever"}');
-  assert.match(nicknamePrompt('x')[0].content, /16 and over/);
+  assert.match(nicknamePrompt('x')[0].content, /18 and over/);
 });
 
 test('a public name is kept only with its approval', async () => {

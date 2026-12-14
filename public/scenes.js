@@ -10,7 +10,7 @@ export function pipFace(label, body = '#EAF7F0') {
   return `<svg viewBox="352 204 96 102" role="img" aria-label="${label}"><g stroke="#1E2A44" stroke-width="4" stroke-linejoin="round">${PIP.replaceAll('#EAF7F0', body)}</g></svg>`;
 }
 
-// Santa brings Pip: the picture shown to players under 16.
+// Santa brings Pip: the picture shown to players under 18.
 /** @param {string} label @returns {string} */
 export function christmasScene(label) {
   /** @param {number} a @param {number} b */

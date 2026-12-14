@@ -14,7 +14,7 @@ export const API_URL = IN_APP ? SITE_URL + '/api' : '/api'; // otherwise the sam
 export const CREDITS = { presenter: 'RTPP', makers: 'Life and RTPP', lastWord: 'Rrrr!!', signature: 'RTPP 🙏❤️', endName: 'Fangoria' }; // endName appears only in the end credits
 // The makers' own rating of the game so far, out of 5. Raise it as the game grows up.
 export const GAME_STARS = 3;
-export const MIN_AGE = 16;
+export const MIN_AGE = 18; // adults only: the game sits beside a wallet, a coin and a DAO
 // The AI opponent. Pip stays the narrating character; Beep is the one who takes the other side.
 export const AI_NAME = 'Beep';
 // Boards drawn by Beep, shaped like a finished game: { id, small, big, guess }. None yet: the owner decides what they are.

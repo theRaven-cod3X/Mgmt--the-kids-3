@@ -21,7 +21,7 @@ import { inbox, pipName } from './inbox.js';
 import { makePin, checkPin, turnstile, googleButton } from './security.js';
 import { pipAnswer, PIP_UNKIND, PIP_CARE } from './pip-chat.js';
 import { t, plain, setLanguage, language, baseLanguage, isAnimal, inEveryLanguage } from './i18n.js';
-import { SITE_URL, REPO_URL, STORE_URL, FUNDING, GAME_STARS, CREDITS, CHILD_SITE_URL, CHILD_REDIRECT_SECONDS, LANGUAGES, LANGUAGE_GROUPS, LANGUAGES_WANTED, RTL_LANGUAGES, PLAYER_KINDS, VALUES, PRESET_WORLD, AI_NAME, AI_BOARDS, TEAM_COLORS, MILESTONE, PIP_FRIENDS, HOSTING_REFERRAL } from './config.js';
+import { SITE_URL, REPO_URL, STORE_URL, FUNDING, GAME_STARS, CREDITS, CHILD_SITE_URL, CHILD_REDIRECT_SECONDS, LANGUAGES, LANGUAGE_GROUPS, LANGUAGES_WANTED, RTL_LANGUAGES, PLAYER_KINDS, VALUES, PRESET_WORLD, AI_NAME, AI_BOARDS, TEAM_COLORS, MILESTONE, PIP_FRIENDS, HOSTING_REFERRAL, MIN_AGE } from './config.js';
 
 // The shapes this file works with. A player and the games they played are kept by store.js on this device; a game
 // from the server's gallery comes as api.js describes it. Every field below is one the code here already relies on.
@@ -623,6 +623,14 @@ const column = (children, cls = '') => el('div', { class: `column ${cls}` }, chi
 const PROFILE_KINDS = [['anonymous', 'Anonymous profile'], ['crypto', 'Crypto profile'], ['public', 'Public profile']];
 /** @param {Player | null} p */
 const isAdult = (p) => !!p && !!p.ageGroup && p.ageGroup !== '16-17';
+// The translations were written when the game was for 16 and over. The age in a sentence follows MIN_AGE, in each
+// language's own digits, so the 35 translations stay true without being written again.
+/** @param {string} text */
+const withAge = (text) => {
+  /** @param {string} digits */
+  const inDigits = (digits) => [...String(MIN_AGE)].map((d) => digits[Number(d)]).join('');
+  return text.replace(/16/g, String(MIN_AGE)).replace(/১৬/g, inDigits('০১২৩৪৫৬৭৮৯')).replace(/۱۶/g, inDigits('۰۱۲۳۴۵۶۷۸۹')).replace(/١٦/g, inDigits('٠١٢٣٤٥٦٧٨٩'));
+};
 /** @param {Player | null} p @returns {string[]} */
 const kindsOf = (p) => (p && (p.profileTypes || (p.profileType ? [p.profileType] : []))) || [];
 /** @param {string[]} initial @param {(picks: string[]) => void} onChange @param {{ allowCrypto?: boolean }} [options] */
@@ -1109,7 +1117,7 @@ function showIntro(then = () => {}) {
   intro.replaceChildren(
     el('div', { class: 'planet-scene', html: planetScene(t('A little planet with a smiling face, with presents circling around it')) }),
     el('p', { class: 'display intro-line', text: t('The world is bringing gifts to children.') }),
-    el('p', { class: 'intro-rule', text: t('This game is for the young at heart. 16 and over.') }),
+    el('p', { class: 'intro-rule', text: withAge(t('This game is for the young at heart. 16 and over.')) }),
     skip,
   );
   scene(intro, true);
@@ -1274,7 +1282,7 @@ const pages = {
         error.hidden = v !== 'wrong'; birthday.hidden = v !== 'ask-birthday';
         if (!asked && !birthday.hidden && birthday.isConnected) birthday.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' }); // the new question comes into view
       };
-      // Under 16: the player is made with nothing but that fact, not even a nickname, and goes to Pip's Christmas page.
+      // Under 18: the player is made with nothing but that fact, not even a nickname, and goes to Pip's Christmas page.
       const tooYoung = () => {
         let me = d.id && store.list().find((p) => p.id === d.id);
         if (me) Object.assign(me, { gate: 'young', ageGroup: null });
@@ -1581,7 +1589,7 @@ const pages = {
     return question({ step: making ? 'share' : null, kicker: t('Your player'), title: t('Share your answer?'), help: a.picks.map(valueLabel).join(' · '), body: [cards] });
   },
 
-  // Under 16: Santa brings Pip. Nothing about them leaves the device. Once a children's site is chosen (CHILD_SITE_URL),
+  // Under 18: Santa brings Pip. Nothing about them leaves the device. Once a children's site is chosen (CHILD_SITE_URL),
   // the page links to it and sends the player there; until then there is no link, no countdown and no redirect.
   pip() {
     // The visible countdown is not a live region, so screen readers do not hear every second.
@@ -1602,8 +1610,8 @@ const pages = {
       el('div', { class: 'words' }, [
         kicker(t('A gift is on its way')),
         el('h1', { text: t('Pip is coming for Christmas') }),
-        el('p', { text: CHILD_SITE_URL ? t("Violent Night is for players 16 and over. But Santa is flying Pip down to Earth right now, and Pip's place was made for you.")
-          : t("Violent Night is for players 16 and over. But Santa is flying Pip down to Earth right now. Pip's own place for you is not ready yet.") }),
+        el('p', { text: withAge(CHILD_SITE_URL ? t("Violent Night is for players 16 and over. But Santa is flying Pip down to Earth right now, and Pip's place was made for you.")
+          : t("Violent Night is for players 16 and over. But Santa is flying Pip down to Earth right now. Pip's own place for you is not ready yet.")) }),
         CHILD_SITE_URL ? link(t('Go and meet Pip'), CHILD_SITE_URL) : null, countdown, announce,
         el('p', {}, el('a', { href: '#home', class: 'quiet', text: t('Someone else wants to play') })),
         el('p', {}, el('button', { class: 'linklike quiet', type: 'button', text: t('Erase this player and their games'), onclick: () => { const me = store.current(); if (me) (inbox.clear(me.id), store.remove(me.id)); go('home'); } })),
@@ -2292,7 +2300,7 @@ const pages = {
     const privacy = [
       plain('Players, nicknames and the age answer stay on this device. They are never sent to us.'),
       plain('We do not fingerprint devices or people, and we set no tracking cookies.'),
-      plain('Players under 16 cannot play here, and nothing about them leaves the device.'),
+      withAge(plain('Players under 16 cannot play here, and nothing about them leaves the device.')),
       plain('Your games stay on this device unless you sign in with Google and choose to add your mosaics to the public gallery. Only then do we save the two drawings, the prophecy and the mosaic. You can change this under Players.'),
       plain('Each player sets a 4-digit PIN. It stays on this device as a scrambled code, never the digits.'),
       plain('New players take a quick bot check from Cloudflare (Turnstile). Its answer (possibly human, not verified, or an AI by its own word) is kept only if you sign in with Google.'),

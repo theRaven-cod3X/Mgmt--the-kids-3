@@ -6,7 +6,9 @@ import { MIN_AGE } from './config.js';
 /** @param {number} year @param {Date} [today] @returns {string} */
 export function ageGroupFor(year, today = new Date()) {
   const age = today.getFullYear() - year - 1; // the youngest they can be, so nobody is placed in an older group by mistake
-  return age < 18 ? '16-17' : age < 25 ? '18-24' : age < 45 ? '25-44' : age < 65 ? '45-64' : '65+';
+  // Everyone the gate lets in is 18 or over, so the youngest group starts there. ('16-17' is only found in records
+  // from before the game became adults only.)
+  return age < 25 ? '18-24' : age < 45 ? '25-44' : age < 65 ? '45-64' : '65+';
 }
 
 /** @param {number} year @param {Date} [today] @returns {'ok' | 'young' | 'ask-birthday'} */
