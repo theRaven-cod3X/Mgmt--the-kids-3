@@ -597,7 +597,9 @@ To link a testnet (the Cosmos Hub's is chain ID `provider`):
 - **Guards against a captured vote:** a new member's vote starts after 30 days and 7 different days of shared games; members asleep for a year are not counted for turnout; decisions wait 3, 7 or 14 days before they are carried out; all spends in a year stay under a fifth of the treasury; any member can petition the Senate; a panel of 99 drawn by lot advises on every change to the Charter.
 - **Validators and the three proofs** (`public/consensus.js`, [the chain design](CHAIN.md)): proof of stake (bonded dukáty, slashing, no validator near a third of the stake), proof of NFT (a licence the Assembly grants by vote, never sold or passed on, never for a senator), proof of game (every validator replays every shared game with `proveGame()`, which uses `public/life.js`). At least 4 validators, at most 99.
 
-None of this runs on a chain yet: it is the model the chain's software and contracts will follow, tested in `test/governance.test.js`, `test/economy.test.js` and `test/consensus.test.js`.
+- **Honours, field grants and the Games of Life** (`public/civic.js`): nine honours for service that cannot be sold or passed on and add nothing to a vote; an equal yearly budget for each of the 27 fields (5% of the treasury together), spent through programmes the Assembly votes on, for work published for everyone; and the Games once a term, with three events decided from games the chain replays (`longLife`, `sharedWorld`, `mosaicWinner`), an olive wreath for the winners and no dukáty. They are not called Olympic on purpose: those words are protected by law.
+
+None of this runs on a chain yet: it is the model the chain's software and contracts will follow, tested in `test/governance.test.js`, `test/economy.test.js`, `test/consensus.test.js` and `test/civic.test.js`.
 
 ### The mosaic format
 
