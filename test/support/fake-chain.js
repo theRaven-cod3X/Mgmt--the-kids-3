@@ -1,6 +1,7 @@
 // A pretend Cosmos chain for tests: the REST calls the game uses, with the checks a real chain makes.
 // It decodes each transaction, checks the signature against SIGN_MODE_DIRECT's sign document (and that s is low),
-// the account's sequence, the fee, and that only a cw4-group contract's admin may change its members.
+// the account's sequence, the fee, and that only a cw4-group contract's admin may change its members, directly or
+// through an authz grant (MsgExec) that allows update_members on that one contract.
 import http from 'node:http';
 import { createPublicKey, verify } from 'node:crypto';
 import { decodeTx, signDoc, txHash } from '../../server/cosmos/tx.js';
@@ -10,10 +11,13 @@ import { isLowS } from '../../server/cosmos/keys.js';
 const SPKI = Buffer.from('3036301006072a8648ce3d020106052b8104000a032200', 'hex');
 
 export async function startFakeChain({ chainId = 'provider', prefix = 'cosmos', denom = 'uatom', minGasPrice = 0.005 } = {}) {
-  const accounts = new Map(), txs = new Map(), contracts = new Map();
+  const accounts = new Map(), txs = new Map(), contracts = new Map(), grants = new Map();
   let height = 100, nextNumber = 7;
   const chain = {
-    accounts, txs, contracts, broadcasts: 0,
+    accounts, txs, contracts, grants, broadcasts: 0,
+    // a ContractExecutionAuthorization: granter lets grantee call these message keys on this contract
+    grant(granter, grantee, contract, keys = ['update_members']) { grants.set(`${granter}|${grantee}|${contract}`, new Set(keys)); },
+    revoke(granter, grantee, contract) { grants.delete(`${granter}|${grantee}|${contract}`); },
     fund(address) { accounts.set(address, { number: nextNumber++, sequence: 0 }); },
     contract(address, admin, members = []) { contracts.set(address, { admin, members: new Map(members.map((m) => [m, 1])) }); },
   };
@@ -47,18 +51,32 @@ export async function startFakeChain({ chainId = 'provider', prefix = 'cosmos', 
       const paid = tx.fee.amount.find((c) => c.denom === denom);
       if (!paid || Number(paid.amount) < Math.ceil(Number(tx.fee.gasLimit) * minGasPrice)) return refuse(13, 'insufficient fees');
       if (tx.memo.length > 256) return refuse(12, 'memo too long');
+      const execute = (msg, sender) => {
+        const contract = contracts.get(msg.contract);
+        if (!contract) return 'no such contract';
+        if (!msg.msg.update_members) return 'unknown variant';
+        if (contract.admin !== sender) return 'Caller is not admin';
+        for (const add of msg.msg.update_members.add) contract.members.set(add.addr, add.weight);
+        for (const gone of msg.msg.update_members.remove) contract.members.delete(gone); // remove is applied after add, as in cw4-group
+        return null;
+      };
       for (const msg of tx.messages) {
-        if (msg.typeUrl === '/cosmos.bank.v1beta1.MsgSend') {
+        if (msg.typeUrl === '/cosmos.authz.v1beta1.MsgExec') {
+          if (msg.grantee !== signer) return refuse(4, 'pubKey does not match signer address');
+          for (const inner of msg.msgs) {
+            if (inner.typeUrl !== '/cosmwasm.wasm.v1.MsgExecuteContract') return refuse(4, 'authorization not found');
+            const allowed = grants.get(`${inner.sender}|${msg.grantee}|${inner.contract}`);
+            if (!allowed || !Object.keys(inner.msg || {}).every((k) => allowed.has(k))) return refuse(4, 'authorization not found');
+            const why = execute(inner, inner.sender);
+            if (why) return refuse(5, why);
+          }
+        } else if (msg.typeUrl === '/cosmos.bank.v1beta1.MsgSend') {
           if (msg.from !== signer) return refuse(4, 'pubKey does not match signer address');
           if (!msg.amount.length || msg.amount.some((c) => !(Number(c.amount) > 0))) return refuse(10, 'invalid coins');
         } else if (msg.typeUrl === '/cosmwasm.wasm.v1.MsgExecuteContract') {
-          const contract = contracts.get(msg.contract);
-          if (!contract) return refuse(5, 'no such contract');
           if (msg.sender !== signer) return refuse(4, 'pubKey does not match signer address');
-          if (!msg.msg.update_members) return refuse(5, 'unknown variant');
-          if (contract.admin !== msg.sender) return refuse(5, 'Caller is not admin');
-          for (const add of msg.msg.update_members.add) contract.members.set(add.addr, add.weight);
-          for (const gone of msg.msg.update_members.remove) contract.members.delete(gone); // remove is applied after add, as in cw4-group
+          const why = execute(msg, msg.sender);
+          if (why) return refuse(5, why);
         } else return refuse(6, 'unknown message');
       }
       account.sequence++;

@@ -42,12 +42,13 @@ async function setup({ contract = true } = {}) {
   const signer = createSigner({ client, privateKey: privateKeyFromSecret(WORDS), denom: 'uatom', gasPrice: 0.005, pollMs: 2, polls: 5 });
   fake.chain.fund(signer.address);
   const outsider = wallet().address; // added to the DAO on the chain, by the DAO itself
-  if (contract) fake.chain.contract(CONTRACT, signer.address, [outsider]);
-  const worker = createChainWorker({ store, client, signer, now: () => clock, config: { chainId: 'provider', denom: 'uatom', contract: contract ? CONTRACT : null, anchorDays: 3, explorerTx: 'https://explorer.example/provider/tx/{hash}' } });
+  const founder = wallet().address; // the contract's admin in the founding term: his key never touches the server
+  if (contract) { fake.chain.contract(CONTRACT, founder, [outsider]); fake.chain.grant(founder, signer.address, CONTRACT); }
+  const worker = createChainWorker({ store, client, signer, now: () => clock, config: { chainId: 'provider', denom: 'uatom', contract: contract ? CONTRACT : null, founder, anchorDays: 3, explorerTx: 'https://explorer.example/provider/tx/{hash}' } });
   const server = createServer({ store, chain: worker, pipWriter: null, now: () => clock, prefixes: ['cosmos', 'vn'] });
   await new Promise((resolve) => server.listen(0, resolve));
   const base = `http://localhost:${server.address().port}/api`;
-  return { fake, store, signer, worker, base, outsider, setClock: (iso) => { clock = new Date(iso); }, close: async () => { server.close(); await fake.close(); } };
+  return { fake, store, signer, worker, base, outsider, founder, setClock: (iso) => { clock = new Date(iso); }, close: async () => { server.close(); await fake.close(); } };
 }
 const block = '11000000' + '11000000' + '0'.repeat(48);
 
@@ -92,6 +93,11 @@ test('DAO members are written to the cw4-group contract; leavers are removed; me
     await t.worker.tick();
     const members = () => [...t.fake.chain.contracts.get(CONTRACT).members.keys()].sort();
     assert.deepEqual(members(), [ada.address, withPrefix(bo.address, 'cosmos'), t.outsider].sort());
+    // written on the Founder's behalf, through his grant; the server never signed as the admin
+    const [, written] = [...t.fake.chain.txs].at(-1);
+    assert.equal(written.messages[0].typeUrl, '/cosmos.authz.v1beta1.MsgExec');
+    assert.equal(written.messages[0].grantee, t.signer.address);
+    assert.equal(written.messages[0].msgs[0].sender, t.founder);
 
     assert.equal((await leave(ada)).status, 204);
     assert.deepEqual((await t.store.listLeavers()).map((l) => l.address), [ada.address], 'held only until the chain is told');
@@ -112,6 +118,37 @@ test('DAO members are written to the cw4-group contract; leavers are removed; me
     await t.worker.tick();
     assert.equal(t.fake.chain.broadcasts, before);
     assert.match((await (await fetch(`${t.base}/chain`)).json()).error, /not the admin/);
+  } finally { await t.close(); }
+});
+
+test('the admin key stays off the server: a server that is the admin refuses, and a taken-back grant stops it', async () => {
+  const t = await setup();
+  const join = async (w) => {
+    const c = await (await fetch(`${t.base}/dao/challenge?address=${w.address}&action=join`)).json();
+    return fetch(`${t.base}/dao/profiles/${w.address}`, { method: 'PUT', body: JSON.stringify({ nonce: c.nonce, publicKey: w.publicKey, signature: w.sign(c.message) }) });
+  };
+  try {
+    // the Founder takes his permission back: the chain refuses, the server says so and changes nothing
+    t.fake.chain.revoke(t.founder, t.signer.address, CONTRACT);
+    await join(wallet());
+    await t.worker.tick();
+    assert.equal(t.fake.chain.contracts.get(CONTRACT).members.size, 1);
+    assert.match((await (await fetch(`${t.base}/chain`)).json()).error, /authorization not found/);
+    // a grant for something else is not enough
+    t.fake.chain.grant(t.founder, t.signer.address, CONTRACT, ['update_admin']);
+    await t.worker.tick();
+    assert.equal(t.fake.chain.contracts.get(CONTRACT).members.size, 1);
+    // the server's own key as the admin goes against the Charter: it does not write, and says why
+    t.fake.chain.contracts.get(CONTRACT).admin = t.signer.address;
+    const before = t.fake.chain.broadcasts;
+    await t.worker.tick();
+    assert.equal(t.fake.chain.broadcasts, before);
+    assert.match((await (await fetch(`${t.base}/chain`)).json()).error, /Founder's own key/);
+    // the right grant again, with the Founder as admin: written
+    t.fake.chain.contracts.get(CONTRACT).admin = t.founder;
+    t.fake.chain.grant(t.founder, t.signer.address, CONTRACT);
+    await t.worker.tick();
+    assert.equal(t.fake.chain.contracts.get(CONTRACT).members.size, 2);
   } finally { await t.close(); }
 });
 

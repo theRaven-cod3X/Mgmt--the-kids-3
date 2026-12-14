@@ -6,12 +6,16 @@
 //    could not change a past day without everyone seeing.
 // 2. DAO members. When a cw4-group contract is set (DAO_CW4_CONTRACT), DAO members are kept in it: players who join
 //    are added, players who leave are removed. Members added by the DAO itself, on the chain, are never touched.
-//    The operator must be the contract's admin; when the DAO takes the admin role over, the game stops writing.
+//    The Charter keeps the admin key off this server: during the founding term the contract's admin is the
+//    Founder's own key (DAO_FOUNDER_ADDRESS), and he grants the operator one narrow, revocable permission (an
+//    authz grant) to call update_members on this contract only. The game writes through that grant (MsgExec).
+//    If the operator itself is the admin, it refuses to write. When the DAO takes the admin role over, the game
+//    stops writing.
 import { readFileSync } from 'node:fs';
 import { withPrefix } from '../public/bech32.js';
 import { anchorMemo, dayLedger } from './dao.js';
 import { createChainClient, createSigner } from './cosmos/client.js';
-import { msgExecuteContract, msgSend } from './cosmos/tx.js';
+import { msgExec, msgExecuteContract, msgSend } from './cosmos/tx.js';
 import { privateKeyFromSecret } from './cosmos/keys.js';
 
 /** @typedef {import('./types.js').Store} Store */
@@ -22,6 +26,7 @@ import { privateKeyFromSecret } from './cosmos/keys.js';
  * @property {string} [prefix]
  * @property {string} denom
  * @property {string | null} [contract] the cw4-group contract that keeps DAO members, if any
+ * @property {string | null} [founder] the Founder's address: the contract's admin during the founding term
  * @property {string} [network]
  * @property {string | null} [explorerTx] a block explorer link with {hash} in it
  * @property {number} [anchorDays]
@@ -46,7 +51,7 @@ const BATCH = 50; // member changes per transaction
 
 /** @param {ChainWorkerOptions} options */
 export function createChainWorker({ store, client, signer, config, now = () => new Date(), log = () => {} }) {
-  const { chainId, prefix = 'cosmos', denom, contract = null, network = 'testnet', explorerTx = null, anchorDays = 7, syncSeconds = 300, anchor = true } = config;
+  const { chainId, prefix = 'cosmos', denom, contract = null, founder = null, network = 'testnet', explorerTx = null, anchorDays = 7, syncSeconds = 300, anchor = true } = config;
   /**
    * @type {{ lastAnchor: Anchor | null, lastSync: string | null, members: number | null, admin: string | null, error: string | null, busy: boolean }}
    */
@@ -88,7 +93,11 @@ export function createChainWorker({ store, client, signer, config, now = () => n
     if (!contract) return;
     const { admin } = /** @type {AdminAnswer} */ (await client.smart(contract, { admin: {} }));
     state.admin = admin;
-    if (admin !== signer.address) { state.error = `The operator is not the admin of ${contract}, so members are not written.`; return; }
+    if (admin === signer.address) {
+      state.error = `This server's key is the admin of ${contract}. Under the Charter the admin is the Founder's own key: move the admin role to DAO_FOUNDER_ADDRESS and grant this server update_members only. Members are not written until then.`;
+      return;
+    }
+    if (!founder || admin !== founder) { state.error = `The operator is not the admin of ${contract} and holds no grant from it (the DAO holds the admin role), so members are not written.`; return; }
     const onChain = await membersOnChain();
     const wanted = new Set((await store.listProfiles()).map((p) => withPrefix(p.address, prefix)).filter(Boolean));
     const leavers = await store.listLeavers();
@@ -96,7 +105,8 @@ export function createChainWorker({ store, client, signer, config, now = () => n
     const remove = leavers.map((l) => withPrefix(l.address, prefix)).filter((a) => a && onChain.has(a) && !wanted.has(a));
     for (let i = 0; i < Math.max(add.length, remove.length); i += BATCH) {
       const msg = { update_members: { remove: remove.slice(i, i + BATCH), add: add.slice(i, i + BATCH).map((addr) => ({ addr, weight: 1 })) } };
-      await signer.send([msgExecuteContract({ sender: signer.address, contract, msg })], 'violent-night/dao/v1 members');
+      // on the Founder's behalf, through his grant: the chain checks it and refuses anything else
+      await signer.send([msgExec({ grantee: signer.address, msgs: [msgExecuteContract({ sender: founder, contract, msg })] })], 'violent-night/dao/v1 members');
     }
     // Leavers are forgotten once the chain no longer lists them.
     for (const l of leavers) if (!wanted.has(withPrefix(l.address, prefix))) await store.clearLeaver(l.address);
@@ -124,7 +134,7 @@ export function createChainWorker({ store, client, signer, config, now = () => n
     nudge() { clearTimeout(/** @type {NodeJS.Timeout | undefined} */ (soon)); soon = setTimeout(tick, 10_000); soon.unref(); },
     explorer,
     status() {
-      return { enabled: true, network, chainId, prefix, operator: signer.address, contract, admin: state.admin, members: state.members,
+      return { enabled: true, network, chainId, prefix, operator: signer.address, contract, founder, admin: state.admin, members: state.members,
         lastAnchor: state.lastAnchor && { ...state.lastAnchor, url: explorer(state.lastAnchor.txHash) }, lastSync: state.lastSync, error: state.error };
     },
   };
@@ -149,7 +159,7 @@ export function createChainFromEnv(env, { store, fetch = globalThis.fetch, log =
     throw new Error(`The operator key gives ${signer.address}, not CHAIN_OPERATOR_ADDRESS ${env.CHAIN_OPERATOR_ADDRESS}. Check the key file.`);
   }
   return createChainWorker({ store, client, signer, log, config: {
-    chainId: /** @type {string} */ (env.CHAIN_ID), prefix, denom: /** @type {string} */ (env.CHAIN_DENOM), contract: env.DAO_CW4_CONTRACT || null, network: env.CHAIN_NETWORK || 'testnet',
+    chainId: /** @type {string} */ (env.CHAIN_ID), prefix, denom: /** @type {string} */ (env.CHAIN_DENOM), contract: env.DAO_CW4_CONTRACT || null, founder: env.DAO_FOUNDER_ADDRESS || null, network: env.CHAIN_NETWORK || 'testnet',
     explorerTx: env.CHAIN_EXPLORER_TX || null, anchor: env.CHAIN_ANCHOR !== '0', syncSeconds: Number(env.CHAIN_SYNC_SECONDS || 300),
   } });
 }
