@@ -123,7 +123,8 @@ const VOTE_BOUNDS = {
 };
 // Entrenched: never changed by any vote. They are the Charter's promises.
 export const ENTRENCHED = Object.freeze(['termYears', 'one member one vote', 'no veto', 'one representative per seat',
-  'the right to leave', 'no personal data on the chain', 'members are adults']);
+  'the right to leave', 'no personal data on the chain', 'members are adults', 'democracy is free',
+  'no coins for children, no sale, no pay for play']);
 
 /**
  * A change to the rules, as an ordinary vote would make it. Refuses anything entrenched or out of bounds.

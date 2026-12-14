@@ -366,6 +366,12 @@ Why this file exists: the owner asked that "all our discussions and the current 
 
 **Done:** [The Charter](../docs/CHARTER.md) and its rules as code (`public/governance.js`, 18 tests): the Assembly votes on everything; a Senate of 27 seats, one per field of human life, elected every three years, proposes and explains but cannot block; the Founder steers the first three years, then hands the control seat to the DAO's contract and keeps an honorary chair; entrenched promises no vote can change; members' initiative; juries drawn by lot for facts about worlds and for reviewing proposals; worlds as NFTs that grow by revisions, with a rank that is an honour, never money. Only shared worlds become NFTs, so games kept on the device stay private.
 
+## 60. 14 Dec, evening
+
+> Also, we need to do our own economy, so we should create some kind of coin thing … Monthy python esque currency dukát or sinilair...
+
+**Done:** The dukát (`public/economy.js`, Part IX of [the Charter](../docs/CHARTER.md), 6 tests): the chain's fees, its security and a treasury only the Assembly spends; 99 million at genesis; inflation the Assembly sets, never above 5%; democracy free of charge; no sale, no pay for play, nothing for children; testnet only, and legal advice on MiCA before it could be worth anything.
+
 ## How Claude answered, in short
 
 - Built what was clear at once; asked only where a wrong guess was costly or touched the rules (the four account questions).

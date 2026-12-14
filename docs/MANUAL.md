@@ -591,7 +591,9 @@ To link a testnet (the Cosmos Hub's is chain ID `provider`):
 - **Majorities:** ordinary decisions need 10% turnout and more than half; a change to the Charter needs 20% turnout and two thirds, twice, 30 days apart; a recall or censure needs 20% and two thirds. Part I of the Charter cannot be changed at all, and the code refuses rule changes outside their bounds.
 - **Worlds as NFTs:** a shared world is one NFT that gains a revision each time it grows; the Assembly approves the kinds of facts it can carry, and juries of 25 members drawn by lot decide each fact as true, false or contested. A world's rank grows with its generations and its true facts; it is an honour, never money.
 
-None of this runs on a chain yet: it is the model the chain contracts will follow, tested in `test/governance.test.js`.
+- **The dukát** (`public/economy.js`): the DAO's coin, counted in whole micro-dukáty (`udukat`, BigInt, never floating point). 99 million at genesis: 70% treasury, 20% security (staking), 10% for the Founder, released day by day over the founding term. New dukáty go to those who stake, 2% a year to start, never above 5%. The treasury is spent only by vote, and a spend above 5% of it needs two thirds, twice. Voting and every other democratic act are free. The game never sells dukáty, never pays for play, and never gives any to a child. In the beta they live on a testnet and are worth nothing.
+
+None of this runs on a chain yet: it is the model the chain contracts will follow, tested in `test/governance.test.js` and `test/economy.test.js`.
 
 ### The mosaic format
 
