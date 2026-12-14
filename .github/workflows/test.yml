@@ -22,6 +22,22 @@ jobs:
           node-version: 22
       - name: Test the game
         run: npm test
+  types:
+    # Strict TypeScript over every JavaScript file of the game, the server and the scripts: types are written as
+    # comments (JSDoc), so nothing is compiled and players download the same files. Tooling only: no runtime
+    # dependency. Allowed to fail until the first pass is complete (see ai/HANDOVER.md); then it must pass.
+    name: Types (strict TypeScript, no build)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save --no-audit --no-fund typescript@6 @types/node@22
+      - name: Check the types
+        run: npm run typecheck
   preview:
     # Node 22 gets security fixes until April 2027; Node 24 comes after it. This job shows early whether the
     # game is ready for it. It is allowed to fail: a red mark here does not block anything.
