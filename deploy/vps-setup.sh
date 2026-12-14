@@ -12,6 +12,8 @@
 #
 # Settings go in front of the command, like DOMAINS above:
 #   DOMAINS       The site's names, with spaces between them. Needed the first time; remembered after that.
+#   CROSSROADS    Optional. Names of the crossroads site (malign.io), served from the same server: only the
+#                 crossroads/ folder of the live release, plain files, no backend. Remembered after that.
 #   REPO_URL      Where the game's code is. Default: the public repository on GitHub.
 #   BRANCH        The branch that goes live. Default: main.
 #   AUTO_DEPLOY   1 (default): look at GitHub every 5 minutes and make new commits live.
@@ -139,6 +141,23 @@ $names {
 	}
 }
 EOF
+  if [ -n "${3:-}" ]; then
+    local cross
+    cross="$(printf '%s' "$3" | tr -s ' ' | sed 's/^ //; s/ $//; s/ /, /g')"
+    cat << EOF
+
+# The crossroads: plain files only (Pip on Mars, four flight paths). No backend, no cookies, no storage.
+$cross {
+	encode zstd gzip
+	header Strict-Transport-Security "max-age=31536000"
+	header -Server
+	header X-Content-Type-Options nosniff
+	header Content-Security-Policy "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+	root * /opt/game/current/crossroads
+	file_server
+}
+EOF
+  fi
 }
 
 # Copies a file into place. "Yes" (0) only when a file was already there and was different, so the caller
@@ -222,6 +241,11 @@ preflight() {
   # Settings: what was given now wins, then what an earlier run wrote down, then the default.
   DOMAINS="${DOMAINS:-$(read_setting "$CONF" DOMAINS)}"
   DOMAINS="$(printf '%s' "$DOMAINS" | tr 'A-Z,' 'a-z ' | tr -s ' ' | sed 's/^ //; s/ $//')"
+  CROSSROADS="${CROSSROADS:-$(read_setting "$CONF" CROSSROADS)}"
+  CROSSROADS="$(printf '%s' "$CROSSROADS" | tr 'A-Z,' 'a-z ' | tr -s ' ' | sed 's/^ //; s/ $//')"
+  for name in $CROSSROADS; do
+    valid_domain "$name" || die "\"$name\" in CROSSROADS is not a site name. Use plain names with spaces between them, no https:// and no slashes."
+  done
   [ -n "$DOMAINS" ] || die 'DOMAINS is not set. Give the names of your site, like this:
   DOMAINS="gameoflife.digital www.gameoflife.digital" bash '"$SRC"'/vps-setup.sh'
   local name
@@ -470,6 +494,8 @@ KEEP_RELEASES=$keep
 RUN_TESTS=$tests
 # The site's names. Only vps-setup.sh reads this line, to remember them when it is run again.
 DOMAINS=$DOMAINS
+# The crossroads site's names (malign.io). Empty: no crossroads site on this server.
+CROSSROADS=$CROSSROADS
 EOF
   chmod 644 "$CONF.new"
   mv "$CONF.new" "$CONF"
@@ -499,7 +525,7 @@ configure_caddy() {
   install -d -m 755 /etc/caddy
   new="$(mktemp /etc/caddy/Caddyfile.new.XXXXXX)"
   log="$(mktemp)"
-  render_caddyfile "$DOMAINS" "$port" > "$new"
+  render_caddyfile "$DOMAINS" "$port" "$CROSSROADS" > "$new"
   chmod 644 "$new"
   # Caddy checks the new file before it replaces the old one. A mistake never reaches the live site.
   if ! caddy validate --config "$new" --adapter caddyfile > "$log" 2>&1; then
@@ -684,7 +710,7 @@ first_deploy() {
 dns_hints() {
   local name theirs mine address hit
   mine=" $(ip -o addr show scope global 2> /dev/null | awk '{print $4}' | cut -d/ -f1 | tr '\n' ' ' || true)"
-  for name in $DOMAINS; do
+  for name in $DOMAINS $CROSSROADS; do
     theirs="$(getent ahosts "$name" 2> /dev/null | awk '{print $1}' | sort -u | tr '\n' ' ' || true)"
     if [ -z "$theirs" ]; then
       say "  - $name has no DNS record yet (or it has not spread yet)."
@@ -711,7 +737,7 @@ summary() {
   fi
   printf '============================================================\n\n'
   say "Your site:"
-  for name in $DOMAINS; do say "  https://$name"; done
+  for name in $DOMAINS $CROSSROADS; do say "  https://$name"; done
   say ""
   say "The HTTPS certificate arrives by itself, but only once the names above point at this server (DNS)."
   hints="$(dns_hints)"
