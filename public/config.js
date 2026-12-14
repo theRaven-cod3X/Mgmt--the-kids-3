@@ -38,9 +38,9 @@ export const MUSIC_TRACK_URL = null;
 // may get a reward. Only shown to adults, and always with that said out loud.
 export const HOSTING_REFERRAL = 'https://www.hostinger.com?REFERRALCODE=REMOVED';
 export const SITES = { crossroads: 'https://malign.io', crypto: 'https://gameoflife.digital' };
-// The maker's public key, for checking the signed books (Ed25519, base64url). Only its private half can sign, and
-// that half lives on the server alone (SIGN_KEY_FILE in /etc/game/game.env). Empty until the owner makes the key on
-// the VPS with  node scripts/sign-tags.mjs --new-key /etc/game/sign-key.pem  and pastes the printed line here.
+// The owner's public key, for checking the signed books (Ed25519, base64url). Its private half is never on the
+// server or in the repository: the owner keeps it on his own machine (or a hardware device). Empty until he makes
+// the key with  node scripts/sign-tags.mjs new-key --key <file on his machine>  and pastes the printed line here.
 /** @type {string | null} */
 export const SIGN_PUBLIC_KEY = null;
 // Where players under MIN_AGE are sent: the children's site. Not decided yet, so null: no link and no redirect until an address is given.

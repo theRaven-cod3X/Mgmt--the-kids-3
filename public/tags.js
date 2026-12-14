@@ -4,7 +4,7 @@
 //
 // The price is never typed: the print quality decides it. The cheapest level costs 0.50 euro and each next level
 // costs ten times more (PRINT_LEVELS). "Signed" is not one of those levels: a signed book carries the maker's own
-// signature, which only his server can make (scripts/sign-tags.mjs, with a key kept outside the repository).
+// signature, which only the owner can make with his own key (scripts/sign-tags.mjs, offline; the server only records and checks).
 // There are 99 signed books (SIGNED_EDITION). A tag that says "signed" without a signature that checks out against
 // the maker's public key (SIGN_PUBLIC_KEY in config.js) is shown as not signed.
 //
@@ -15,7 +15,7 @@
 //   nftMetadata(tag)     → the same facts in the shape NFT marketplaces and cw721 contracts read (used by the server)
 //
 // What a tag cannot do: prove that it is the only one. A QR code can be photographed and printed again. Who owns
-// a book, and whether it was sold twice, is for the chain (the NFT, made by the maker's server) to say.
+// a book, and whether it was sold twice, is for the chain (the NFT, made by the owner's chain) to say.
 
 /**
  * A clean tag. A signed book also carries its number in the edition and the maker's signature.
@@ -80,7 +80,7 @@ export function cleanTag({ id, name = '', location = '', level = PRINT_LEVELS[0]
   if (!SIG_SHAPE.test(String(signature))) throw new Error('A signed book carries the maker’s signature.');
   return { ...tag, number: n, signature: String(signature) };
 }
-// Anyone can make a tag of a print level. A signed one is never made here: only the maker's server signs.
+// Anyone can make a tag of a print level. A signed one is never made here: only the owner signs, offline.
 /**
  * @param {{ name?: string, location?: string, level?: string }} [facts]
  * @param {{ today?: Date, random?: (n: number) => Uint8Array }} [options]
@@ -134,7 +134,7 @@ export function readTag(text) {
   } catch { return null; }
 }
 
-// The same facts in the shape NFT marketplaces and CosmWasm cw721 contracts read. Only the maker's server mints.
+// The same facts in the shape NFT marketplaces and CosmWasm cw721 contracts read. Only the owner's chain mints.
 /** @param {TagFacts} tag @param {{ site?: string }} [options] */
 export function nftMetadata(tag, { site = '' } = {}) {
   const t = cleanTag(tag), l = /** @type {PrintLevel} */ (levelOf(t.level)); // a clean tag's level always exists

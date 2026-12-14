@@ -4,7 +4,7 @@
 //
 // Options: --count (how many, default 1), --name, --location, --level (the print quality: bronze, silver, gold;
 // it sets the price), --site (where the codes point, default https://gameoflife.digital), --out (default tags).
-// Signed books are not made here: only the maker's server signs them (scripts/sign-tags.mjs). No NFT is made here.
+// Signed books are not made here: only the owner signs them, offline (scripts/sign-tags.mjs). No NFT is made here.
 // Every tag gets its own identifier, made by chance on this computer. Nothing is sent anywhere and no database is
 // written: the folder is the only record, so keep it. The folder is ignored by git on purpose.
 import { parseArgs } from 'node:util';
