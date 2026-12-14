@@ -218,7 +218,7 @@ DOMAINS="gameoflife.digital www.gameoflife.digital" CROSSROADS="malign.io www.ma
 
 Both settings are remembered, so a later run needs neither. Each name gets its own HTTPS certificate by itself, as soon as its DNS points here. Add a name to `CROSSROADS` or `DOMAINS` and run the script again to put another domain on the same server.
 
-Three things stay on the server and nowhere else: the signing key for the 99 signed books, the secrets in `/etc/game/game.env`, and the ledger of signed numbers. Only the server signs and only the server mints. The first chain is a Cosmos testnet; the move to the new epoch (new NFTs, the DAO community) is a deliberate step later, not a side effect of a deploy. This is a beta.
+Three things stay on the server: the secrets in `/etc/game/game.env`, the ledger of recorded signed numbers, and the public key. The owner's private signing key for the 99 signed books never goes to the server; he signs on his own machine. The server records and mints, and never signs. The first chain is a Cosmos testnet; the move to the new epoch (new NFTs, the DAO community) is a deliberate step later, not a side effect of a deploy. This is a beta.
 
 ## Part 2: Add your keys (OpenAI, Google, Cloudflare Turnstile)
 

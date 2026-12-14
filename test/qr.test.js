@@ -6,7 +6,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { qrCode, qrSvg, capacity, errorCorrection, formatBits, versionBits } from '../public/qr.js';
 import { newId, newTag, cleanTag, packTag, tagLink, readTag, nftMetadata, priceText, checkSignature, signedText, PRINT_LEVELS, SIGNED_EDITION, TAG_LIMITS } from '../public/tags.js';
-import { signBook, parseNumbers } from '../scripts/sign-tags.mjs';
+import { parseNumbers, prepareBatch, signBatch, recordBatch } from '../scripts/sign-tags.mjs';
+// One signed book, the three steps in one go: the owner signs (his key), the server records (public key only).
+const signBook = ({ number, name, location, privateKey, today }) => {
+  const [draft] = prepareBatch({ numbers: [number], name, location, ledger: { signed: {} }, today });
+  return cleanTag(signBatch([draft], privateKey)[0]);
+};
 import { generateKeyPairSync } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, writeFileSync, readdirSync } from 'node:fs';
@@ -222,18 +227,38 @@ test('a signed book checks out with the maker’s key, and any change breaks it'
   assert.ok(signedText(book).includes('7/99'));
 });
 
-test('the signing tool signs each of the 99 numbers once, ever', () => {
+test('the signing tool: the server prepares and records, the owner alone signs, each number once ever', async () => {
   assert.deepEqual(parseNumbers('1-3, 7,99'), [1, 2, 3, 7, 99]);
   for (const bad of ['', '0', '100', '5-2', 'a', '1-100']) assert.throws(() => parseNumbers(bad));
+  const today = new Date('2026-12-14T10:00:00Z');
+  // the server side: prepare needs no key at all, and refuses a number already in the ledger
+  const drafts = prepareBatch({ numbers: [1, 2], name: 'The Little Book of Pip', location: 'Shelf', ledger: { signed: {} }, today });
+  assert.equal(drafts.length, 2);
+  assert.throws(() => prepareBatch({ numbers: [2], name: 'x', location: 'y', ledger: { signed: { 2: {} } }, today }), /never signed twice/);
+  // the owner side: signs with his own key; the draft is not changed by signing
+  const signed = signBatch(drafts, KEY);
+  // the server side: records only when every signature checks with the public key; a forged one is refused
+  const ledger = { signed: {} };
+  const books = await recordBatch(ledger, signed, PUBLIC);
+  assert.deepEqual(books.map((b) => b.number), [1, 2]);
+  assert.deepEqual(Object.keys(ledger.signed), ['1', '2']);
+  await assert.rejects(recordBatch({ signed: {} }, [{ ...signed[0], name: 'Changed' }], PUBLIC), /does not check out/);
+  await assert.rejects(recordBatch({ signed: { 1: {} } }, [signed[0]], PUBLIC), /never signed twice/);
+  // another key cannot pass as the owner's
+  const other = generateKeyPairSync('ed25519').publicKey.export({ format: 'jwk' }).x;
+  await assert.rejects(recordBatch({ signed: {} }, signed, other), /does not check out/);
+  // the script itself: the server commands run without any private key file, and sign refuses with no published key
   const dir = mkdtempSync(path.join(tmpdir(), 'signed-'));
-  const keyFile = path.join(dir, 'key.pem'), script = new URL('../scripts/sign-tags.mjs', import.meta.url).pathname;
-  execFileSync('node', [script, '--new-key', keyFile]);
-  assert.equal((readFileSync(keyFile, 'utf8').match(/PRIVATE KEY/g) || []).length, 2);
-  assert.throws(() => execFileSync('node', [script, '--new-key', keyFile], { stdio: 'pipe' }), /already exists/);
-  // with no public key in config.js (as in the repository today), nothing is signed
-  const env = { ...process.env, SIGN_KEY_FILE: keyFile, SIGN_LEDGER: path.join(dir, 'ledger.json') };
-  assert.throws(() => execFileSync('node', [script, '--numbers', '1-2', '--out', path.join(dir, 'out')], { env, stdio: 'pipe' }), /SIGN_PUBLIC_KEY/);
-  assert.equal(readdirSync(dir).includes('ledger.json'), false);
+  const script = new URL('../scripts/sign-tags.mjs', import.meta.url).pathname;
+  const env = { ...process.env, SIGN_LEDGER: path.join(dir, 'ledger.json') };
+  execFileSync('node', [script, 'prepare', '--numbers', '1-2', '--out', dir], { env, stdio: 'pipe' });
+  assert.equal(readdirSync(dir).includes('to-sign.json'), true);
+  assert.equal(readdirSync(dir).includes('ledger.json'), false); // preparing records nothing
+  const keyFile = path.join(dir, 'owner.pem');
+  execFileSync('node', [script, 'new-key', '--key', keyFile], { stdio: 'pipe' });
+  assert.throws(() => execFileSync('node', [script, 'new-key', '--key', keyFile], { stdio: 'pipe' }), /already exists/);
+  assert.throws(() => execFileSync('node', [script, 'sign', path.join(dir, 'to-sign.json'), '--key', keyFile, '--out', path.join(dir, 's.json')], { env, stdio: 'pipe' }), /SIGN_PUBLIC_KEY/);
+  assert.equal(readdirSync(dir).includes('s.json'), false);
 });
 
 test('a code made by a stranger is only ever text: anything that is not a tag reads as nothing', () => {
