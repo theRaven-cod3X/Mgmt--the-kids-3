@@ -1,0 +1,121 @@
+// The crossroads (malign.io): Pip alone on Mars, and four flight paths to Earth. Each path is one kind of
+// visitor, and lands on that visitor's project. A path without a project yet lands on "coming soon".
+// No cookies, no storage, no network call of its own: choosing a path only follows a link.
+
+// Where each path lands. Fill in an address when that project is live; null means "Pip is still building it".
+export const PATHS = [
+  { key: 'kids', name: 'Kids', who: 'Under 13', colour: '#F2A33A', to: null },
+  { key: 'teens', name: 'Teenagers', who: '13 to 17', colour: '#3E9B5F', to: null },
+  { key: 'adults', name: 'Adults', who: '18 and over', colour: '#7FAEDD', to: 'https://gameoflife.digital' },
+  { key: 'seniors', name: 'Seniors', who: 'With time to play', colour: '#E9E3F7', to: 'https://gameoflife.digital' },
+];
+const W = 400, H = 640, MARS = { x: 92, y: 548, r: 118 }, EARTH = { x: 318, y: 104, r: 46 };
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const NS = 'http://www.w3.org/2000/svg';
+const $ = (id) => /** @type {HTMLElement} */ (document.getElementById(id));
+/** @param {string} tag @param {Record<string, string | number>} attrs */
+const svgEl = (tag, attrs = {}) => { const n = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, String(v)); return n; };
+
+// ---------- the sky ----------
+const space = /** @type {SVGSVGElement} */ (/** @type {unknown} */ ($('space')));
+// Stars: placed by a fixed recipe, so the sky is the same every visit.
+let seed = 7;
+const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+for (let i = 0; i < 70; i++) space.append(svgEl('circle', { class: 'star', cx: (rand() * W).toFixed(1), cy: (rand() * H * 0.8).toFixed(1), r: (0.6 + rand() * 1.4).toFixed(1), style: `--d:${(rand() * 3).toFixed(2)}s` }));
+// Earth, far away: blue, with two green lands.
+space.append(Object.assign(svgEl('g', { class: 'earth' }), { innerHTML: `<circle cx="${EARTH.x}" cy="${EARTH.y}" r="${EARTH.r}" fill="#2E73C9" stroke="#0E1A3A" stroke-width="3"/>
+  <path d="M${EARTH.x - 30} ${EARTH.y - 14} q14 -18 30 -6 q8 10 -6 18 q-14 6 -24 -12z" fill="#3E9B5F"/><path d="M${EARTH.x + 6} ${EARTH.y + 14} q18 -6 26 6 q-6 16 -22 14 q-10 -6 -4 -20z" fill="#3E9B5F"/>
+  <ellipse cx="${EARTH.x - 14}" cy="${EARTH.y - 22}" rx="10" ry="4" fill="#fff" opacity=".55"/>` }));
+// The flight paths: four dotted arcs from Mars to Earth, one for each kind of visitor.
+const START = { x: MARS.x + 46, y: MARS.y - MARS.r + 8 };
+/** @type {SVGPathElement[]} */
+const routes = PATHS.map((p, i) => {
+  const bend = -150 + i * 100; // from a wide curve on the left to a wide one on the right
+  const c1 = { x: START.x + bend, y: START.y - 170 }, c2 = { x: EARTH.x - bend * 0.6, y: EARTH.y + 190 };
+  const d = `M${START.x} ${START.y} C${c1.x} ${c1.y} ${c2.x} ${c2.y} ${EARTH.x} ${EARTH.y + EARTH.r - 4}`;
+  const path = /** @type {SVGPathElement} */ (svgEl('path', { d, class: 'route', stroke: p.colour, 'data-key': p.key }));
+  space.append(path);
+  return path;
+});
+// Mars, with Pip on top, playing alone: a tiny Game of Life that keeps changing beside him.
+space.append(Object.assign(svgEl('g', { class: 'mars' }), { innerHTML: `<circle cx="${MARS.x}" cy="${MARS.y}" r="${MARS.r}" fill="#C8553D" stroke="#0E1A3A" stroke-width="3"/>
+  <circle cx="${MARS.x - 40}" cy="${MARS.y + 10}" r="16" fill="#A8442F"/><circle cx="${MARS.x + 30}" cy="${MARS.y + 50}" r="10" fill="#A8442F"/><circle cx="${MARS.x + 10}" cy="${MARS.y - 50}" r="7" fill="#A8442F"/>` }));
+const board = svgEl('g', { class: 'board', transform: `translate(${START.x - 74} ${START.y - 24})` });
+space.append(board);
+// Pip: the same drawing as in the game, small, standing on Mars.
+const pip = svgEl('g', { class: 'pip' });
+pip.innerHTML = `<g transform="translate(${START.x - 22} ${START.y - 52}) scale(0.46) translate(-352 -204)" stroke="#1E2A44" stroke-width="5" stroke-linejoin="round">
+  <path d="M368 300 V262 A32 32 0 0 1 432 262 V300 L421.3 292 L410.7 300 L400 292 L389.3 300 L378.7 292 Z" fill="#F4F6FA"/>
+  <path d="M386 233 L380 217 M414 233 L420 217" fill="none" stroke-linecap="round"/><circle cx="380" cy="215" r="5" fill="#3E9B5F"/><circle cx="420" cy="215" r="5" fill="#3E9B5F"/>
+  <ellipse cx="388" cy="262" rx="5" ry="7" fill="#1E2A44" stroke="none"/><ellipse cx="412" cy="262" rx="5" ry="7" fill="#1E2A44" stroke="none"/>
+  <path d="M391 281 Q400 276 409 281" fill="none" stroke-linecap="round" class="mouth"/></g>`;
+space.append(pip);
+// The little board: 6 by 6 cells running the rules of Life, wrapping at the edges, restarting when it goes quiet.
+const N = 6, cell = 7;
+let cells = Array.from({ length: N * N }, () => (rand() < 0.4 ? 1 : 0)), quiet = 0;
+const rects = cells.map((_, i) => { const r = svgEl('rect', { x: (i % N) * cell, y: Math.floor(i / N) * cell, width: cell - 1, height: cell - 1, rx: 1.2 }); board.append(r); return r; });
+const paint = () => rects.forEach((r, i) => r.setAttribute('class', cells[i] ? 'on' : ''));
+const tick = () => {
+  const next = cells.map((alive, i) => {
+    const x = i % N, y = Math.floor(i / N);
+    let n = 0;
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (dx || dy) n += cells[((y + dy + N) % N) * N + ((x + dx + N) % N)];
+    return n === 3 || (alive && n === 2) ? 1 : 0;
+  });
+  quiet = next.join('') === cells.join('') ? quiet + 1 : 0;
+  cells = quiet > 2 || !next.some(Boolean) ? cells.map(() => (Math.random() < 0.4 ? 1 : 0)) : next;
+  paint();
+};
+paint();
+let lifeTimer = calm ? 0 : setInterval(tick, 700);
+
+// ---------- choosing a path ----------
+const paths = $('paths'), landing = $('landing');
+let flying = false;
+/** Light one route and dim the others while a finger or the mouse is on its button. @param {string | null} key */
+const light = (key) => routes.forEach((r) => r.classList.toggle('lit', r.dataset.key === key));
+/** Fly Pip along the chosen route, then go where it lands. @param {typeof PATHS[number]} p @param {number} i */
+function fly(p, i) {
+  if (flying) return;
+  flying = true;
+  clearInterval(lifeTimer);
+  light(p.key);
+  document.body.classList.add('flying');
+  const route = routes[i], length = route.getTotalLength(), took = calm ? 0 : 3200;
+  const pipNow = /** @type {SVGGElement} */ (pip.firstElementChild);
+  const base = pipNow.getAttribute('transform') || '';
+  const t0 = performance.now();
+  const land = () => {
+    landing.hidden = false;
+    if (p.to) {
+      landing.textContent = `Pip landed. Off to ${new URL(p.to).hostname}…`;
+      setTimeout(() => location.assign(/** @type {string} */ (p.to)), calm ? 0 : 600);
+    } else {
+      landing.textContent = `Pip landed, but the place for ${p.name.toLowerCase()} is still being built. Coming soon. Pick another path, or come back later.`;
+      setTimeout(() => { flying = false; landing.hidden = true; document.body.classList.remove('flying'); pipNow.setAttribute('transform', base); light(null); if (!calm) lifeTimer = setInterval(tick, 700); }, 2600);
+    }
+  };
+  if (!took) return land();
+  const step = (/** @type {number} */ now) => {
+    const k = Math.min(1, (now - t0) / took), ease = k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2;
+    const at = route.getPointAtLength(ease * length);
+    const shrink = 1 - ease * 0.55; // smaller as he nears Earth, far away
+    pipNow.setAttribute('transform', `translate(${at.x.toFixed(1)} ${at.y.toFixed(1)}) scale(${(0.46 * shrink).toFixed(3)}) translate(-400 -300)`); // his feet on the route
+    if (k < 1) requestAnimationFrame(step); else land();
+  };
+  requestAnimationFrame(step);
+}
+PATHS.forEach((p, i) => {
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'path'; b.style.setProperty('--c', p.colour);
+  b.innerHTML = '<span class="path-name"></span><span class="path-who"></span>';
+  /** @type {HTMLElement} */ (b.children[0]).textContent = p.name;
+  /** @type {HTMLElement} */ (b.children[1]).textContent = p.who + (p.to ? '' : ' · coming soon');
+  b.setAttribute('aria-label', `${p.name}, ${p.who}: ${p.to ? 'fly to ' + new URL(p.to).hostname : 'coming soon'}`);
+  b.addEventListener('pointerenter', () => !flying && light(p.key));
+  b.addEventListener('pointerleave', () => !flying && light(null));
+  b.addEventListener('focus', () => !flying && light(p.key));
+  b.addEventListener('blur', () => !flying && light(null));
+  b.addEventListener('click', () => fly(p, i));
+  paths.append(b);
+});
