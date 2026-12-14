@@ -1,7 +1,7 @@
 // The dukát (public/economy.js), one promise of docs/CHARTER.md Part IX at a time.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { COIN, parseDukat, formatDukat, GENESIS, genesisPools, founderVested, MONEY, changeMoney, yearlyIssue, spendKind, isFree, mayReceive } from '../public/economy.js';
+import { COIN, parseDukat, formatDukat, GENESIS, genesisPools, founderVested, MONEY, changeMoney, yearlyIssue, spendKind, spendAllowed, spendMovesAt, isFree, mayReceive } from '../public/economy.js';
 import { handoverAt, ENTRENCHED } from '../public/governance.js';
 
 const GEN = Date.UTC(2027, 0, 1);
@@ -76,4 +76,17 @@ test('democracy is free, the game never sells dukáty or pays for play, and chil
   assert.equal(mayReceive({ adult: true, wallet: false }, 'grant'), false);
   assert.ok(ENTRENCHED.includes('democracy is free'));
   assert.ok(ENTRENCHED.includes('no coins for children, no sale, no pay for play'));
+});
+
+test('the yearly ceiling: a fifth of the treasury a year at most, and a week before any spend moves', () => {
+  const start = 1_000n * DUK;
+  assert.equal(spendAllowed(200n * DUK, 0n, start), true);
+  assert.equal(spendAllowed(200n * DUK + 1n, 0n, start), false);
+  assert.equal(spendAllowed(50n * DUK, 150n * DUK, start), true);
+  assert.equal(spendAllowed(51n * DUK, 150n * DUK, start), false);
+  assert.equal(spendAllowed(0n, 0n, start), false);
+  assert.equal(spendMovesAt(GEN), GEN + 7 * 86_400_000);
+  assert.throws(() => changeMoney(MONEY, { yearlySpendShare: 0.5 }), /between/); // no vote can open the treasury wide
+  assert.throws(() => changeMoney(MONEY, { spendDelayDays: 0 }), /between/);
+  assert.equal(changeMoney(MONEY, { yearlySpendShare: 0.1 }).yearlySpendShare, 0.1);
 });

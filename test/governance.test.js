@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {
   SEATS, RULES, ENTRENCHED, changeRules, termOf, handoverAt, founderRole, electionCalendar, mayStand, initiativeThreshold,
   MAJORITY_OF, proposalStage, tally, charterAdopted, byLot, countSeat, countRunoff, byElectionNeeded, pauseInForce, pauseCovers,
-  reviewOutcome, STARTING_TRAITS, newBoard, growBoard, drawJury, verdictOf, addTrait, rankOf, boardMetadata,
+  reviewOutcome, mayVote, isAwake, electorate, petitionDue, executionAt, drawPanel, STARTING_TRAITS, newBoard, growBoard, drawJury, verdictOf, addTrait, rankOf, boardMetadata,
 } from '../public/governance.js';
 
 const DAY = 86_400_000;
@@ -205,4 +205,49 @@ test('a proposal that may break an entrenched promise is judged by a jury, never
   assert.deepEqual(reviewOutcome('contested', 'ordinary'), { ballot: true, kind: 'charter' }); // only by two thirds, twice
   assert.deepEqual(reviewOutcome('contested', 'censure'), { ballot: true, kind: 'censure' });
   assert.deepEqual(reviewOutcome('false', 'rules'), { ballot: true, kind: 'rules' });
+});
+
+test('proof of game for voters: a new member’s vote starts after 30 days and 7 days of play, and the wait is capped', () => {
+  const who = { member: true, adult: true, joinedAt: GENESIS, playDays: 7 };
+  assert.match(mayVote(who, GENESIS + 29 * DAY).why || '', /1 to go/);
+  assert.equal(mayVote(who, GENESIS + 30 * DAY).ok, true);
+  assert.match(mayVote({ ...who, playDays: 5 }, GENESIS + 60 * DAY).why || '', /2 to go/);
+  assert.equal(mayVote({ ...who, adult: false }, GENESIS + 60 * DAY).ok, false);
+  assert.equal(mayVote({ ...who, member: false }, GENESIS + 60 * DAY).ok, false);
+  // no vote can lock newcomers out: 90 days and 30 days of play at the very most
+  assert.throws(() => changeRules(RULES, { maturityDays: 365 }), /between/);
+  assert.throws(() => changeRules(RULES, { maturityPlayDays: 100 }), /between/);
+  assert.equal(changeRules(RULES, { maturityDays: 0, maturityPlayDays: 0 }).maturityDays, 0);
+});
+
+test('sleeping members keep every right but are not counted for the quorum', () => {
+  const now = GENESIS + 800 * DAY;
+  assert.equal(isAwake(now - 364 * DAY, now), true);
+  assert.equal(isAwake(now - 365 * DAY, now), false);
+  const m = (lastActiveAt, extra = {}) => ({ member: true, adult: true, joinedAt: GENESIS, playDays: 10, lastActiveAt, ...extra });
+  const members = [m(now - DAY), m(now - 30 * DAY), m(now - 500 * DAY), m(now - DAY, { joinedAt: now - 3 * DAY }), m(now - DAY, { playDays: 0 })];
+  assert.equal(electorate(members, now), 2); // one asleep, one too new, one has not played yet
+  // the sleeper's vote still counts the moment they cast it: mayVote never asks when they were last seen
+  assert.equal(mayVote(members[2], now).ok, true);
+  assert.throws(() => changeRules(RULES, { sleepDays: 30 }), /between/); // nobody is put to sleep after a month away
+});
+
+test('a decision waits before it is carried out, so a review can still be called; a recall acts at once', () => {
+  assert.equal(executionAt('ordinary', GENESIS), GENESIS + 3 * DAY);
+  assert.equal(executionAt('rules', GENESIS), GENESIS + 3 * DAY);
+  assert.equal(executionAt('charter', GENESIS), GENESIS + 14 * DAY);
+  assert.equal(executionAt('recall', GENESIS), GENESIS);
+  assert.throws(() => changeRules(RULES, { executionDelayDays: { ordinary: 0 } }), /between/);
+  assert.equal(changeRules(RULES, { executionDelayDays: { charter: 30 } }).executionDelayDays.charter, 30);
+  assert.throws(() => executionAt(/** @type {any} */ ('decree'), GENESIS), /Unknown/);
+});
+
+test('a petition is answered in public within 30 days; a citizens’ panel of 99 is drawn by lot', () => {
+  assert.equal(petitionDue(GENESIS), GENESIS + 30 * DAY);
+  const members = Array.from({ length: 500 }, (_, i) => `m${i}`);
+  const panel = drawPanel(members, 'beacon-7');
+  assert.equal(panel.length, 99);
+  assert.equal(new Set(panel).size, 99);
+  assert.deepEqual(panel, drawPanel([...members].reverse(), 'beacon-7'));
+  assert.notDeepEqual(panel.slice(0, 25), drawJury(members, 'beacon-7')); // a different draw from the jury's
 });

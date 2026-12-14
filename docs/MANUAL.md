@@ -571,7 +571,7 @@ The game is ready for a public Cosmos chain, and linking it needs settings, not 
 - **DAO members.** When `DAO_CW4_CONTRACT` names a [cw4-group](https://github.com/CosmWasm/cw-plus/tree/main/contracts/cw4-group) contract, players who join the DAO are added to it with weight 1, and players who leave are removed. Members the DAO adds itself, on the chain, are never touched. The admin key is never on the server: during the founding term the contract's admin is the Founder's own key (`DAO_FOUNDER_ADDRESS`), and he gives the operator one permission he can take back at any time, an authz grant to call `update_members` on this contract and nothing else. The game writes through it (`MsgExec`). If the operator itself is the admin, it refuses to write; once the DAO takes the admin role over, the game stops writing. Both are said at `/api/chain`.
 - **Moving to another chain.** `/api/dao/export?format=cw4&prefix=<prefix>&admin=<address>` gives every member as a cw4-group `InstantiateMsg`, with addresses for the new chain's prefix.
 
-Why a cw4-group contract and not the SDK's own group module: from Cosmos SDK v0.54, `x/group` is part of the licensed Cosmos Enterprise, while CosmWasm contracts can be deployed on the Cosmos Hub without permission since governance proposal 1007.
+Why a cw4-group contract and not the SDK's own group module: from Cosmos SDK v0.54, `x/group` is part of the licensed Cosmos Enterprise, while CosmWasm contracts could be deployed on the Cosmos Hub without permission since governance proposal 1007. That may be ending: a Hub vote to restrict uploads to an allowlist was planned for 14 to 21 December 2026. See [the chain design](CHAIN.md), which also explains why the project plans its own chain.
 
 The chain client is written for this game on Node's own crypto, like the rest of the server: BIP39 and BIP32 keys on the Cosmos path `m/44'/118'/0'/0/0`, low-S secp256k1 signatures, the protobuf `Tx` with `SIGN_MODE_DIRECT`, and the chain's REST endpoints for accounts, simulation, broadcast and CosmWasm queries. Its keys pass the BIP32 test vectors and give the same addresses as wallets, and its transactions encode byte for byte as the official protobuf library does. It has not yet sent anything to a real chain.
 
@@ -594,7 +594,10 @@ To link a testnet (the Cosmos Hub's is chain ID `provider`):
 
 - **The dukát** (`public/economy.js`): the DAO's coin, counted in whole micro-dukáty (`udukat`, BigInt, never floating point). 99 million at genesis: 70% treasury, 20% security (staking), 10% for the Founder, released day by day over the founding term. New dukáty go to those who stake, 2% a year to start, never above 5%. The treasury is spent only by vote, and a spend above 5% of it needs two thirds, twice. Voting and every other democratic act are free. The game never sells dukáty, never pays for play, and never gives any to a child. In the beta they live on a testnet and are worth nothing.
 
-None of this runs on a chain yet: it is the model the chain contracts will follow, tested in `test/governance.test.js` and `test/economy.test.js`.
+- **Guards against a captured vote:** a new member's vote starts after 30 days and 7 different days of shared games; members asleep for a year are not counted for turnout; decisions wait 3, 7 or 14 days before they are carried out; all spends in a year stay under a fifth of the treasury; any member can petition the Senate; a panel of 99 drawn by lot advises on every change to the Charter.
+- **Validators and the three proofs** (`public/consensus.js`, [the chain design](CHAIN.md)): proof of stake (bonded dukáty, slashing, no validator near a third of the stake), proof of NFT (a licence the Assembly grants by vote, never sold or passed on, never for a senator), proof of game (every validator replays every shared game with `proveGame()`, which uses `public/life.js`). At least 4 validators, at most 99.
+
+None of this runs on a chain yet: it is the model the chain's software and contracts will follow, tested in `test/governance.test.js`, `test/economy.test.js` and `test/consensus.test.js`.
 
 ### The mosaic format
 

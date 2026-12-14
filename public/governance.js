@@ -78,6 +78,12 @@ export const SEATS = Object.freeze([
  * @property {number} ratifiedPauseDays the longest a ratified pause lasts before the Assembly must vote again
  * @property {number} pauseShare share of seated senators needed for an emergency pause
  * @property {{ perGeneration: number, true: number, contested: number, false: number }} rank
+ * @property {number} maturityDays a new member's vote starts this many days after joining…
+ * @property {number} maturityPlayDays …and after sharing games on this many different days (proof of game)
+ * @property {number} sleepDays a member who neither voted nor played for this long sleeps: not counted for the quorum
+ * @property {Record<Majority, number>} executionDelayDays days between counting a vote and carrying it out
+ * @property {number} petitionAnswerDays the Senate answers a member's petition in public within this
+ * @property {number} panelSize members drawn by lot to advise on a change to the Charter between its two votes
  */
 /** @type {Readonly<Rules>} */
 export const RULES = Object.freeze({
@@ -104,6 +110,12 @@ export const RULES = Object.freeze({
   ratifiedPauseDays: 30,
   pauseShare: 2 / 3,
   rank: { perGeneration: 1, true: 10, contested: 5, false: 0 },
+  maturityDays: 30,
+  maturityPlayDays: 7,
+  sleepDays: 365,
+  executionDelayDays: { ordinary: 3, charter: 14, recall: 0 },
+  petitionAnswerDays: 30,
+  panelSize: 99,
 });
 
 // Rules the Assembly may change by an ordinary vote, within these bounds. The bounds themselves are entrenched:
@@ -114,17 +126,19 @@ const BOUNDS = {
   endorsementsToStand: [1, 1000], initiativeShare: [0.001, 0.05], initiativeMinimum: [1, 10000], opinionDays: [7, 42],
   votingPeriodDays: [7, 42], charterGapDays: [30, 365], byElectionDays: [30, 365], censureElectionDays: [30, 90],
   jurySize: [9, 501], juryDays: [3, 21], verdictShare: [0.55, 0.9], pauseDays: [1, 7], ratifiedPauseDays: [7, 60], pauseShare: [0.6, 1],
+  // newcomers can be asked to wait and play a little, never locked out: at most 90 days and 30 days of play
+  maturityDays: [0, 90], maturityPlayDays: [0, 30], sleepDays: [180, 1095], petitionAnswerDays: [7, 60], panelSize: [25, 999],
 };
-/** @type {Record<Majority, { quorum: [number, number], majority: [number, number] }>} */
+/** @type {Record<Majority, { quorum: [number, number], majority: [number, number], executionDelayDays: [number, number] }>} */
 const VOTE_BOUNDS = {
-  ordinary: { quorum: [0.05, 0.5], majority: [0.5, 0.6] },
-  charter: { quorum: [0.15, 0.6], majority: [2 / 3, 0.8] },
-  recall: { quorum: [0.15, 0.6], majority: [2 / 3, 0.8] },
+  ordinary: { quorum: [0.05, 0.5], majority: [0.5, 0.6], executionDelayDays: [1, 14] },
+  charter: { quorum: [0.15, 0.6], majority: [2 / 3, 0.8], executionDelayDays: [7, 60] },
+  recall: { quorum: [0.15, 0.6], majority: [2 / 3, 0.8], executionDelayDays: [0, 7] },
 };
 // Entrenched: never changed by any vote. They are the Charter's promises.
 export const ENTRENCHED = Object.freeze(['termYears', 'one member one vote', 'no veto', 'one representative per seat',
   'the right to leave', 'no personal data on the chain', 'members are adults', 'democracy is free',
-  'no coins for children, no sale, no pay for play']);
+  'no coins for children, no sale, no pay for play', 'no senator runs a validator', 'contracts are uploaded only by vote']);
 
 /**
  * A change to the rules, as an ordinary vote would make it. Refuses anything entrenched or out of bounds.
@@ -135,7 +149,7 @@ export function changeRules(rules, changes) {
   const next = structuredClone(/** @type {Rules} */ (rules));
   for (const [key, value] of Object.entries(changes)) {
     if (key === 'termYears') throw new Error('The Senate’s term is three years. The Charter does not let a vote change it.');
-    if (key === 'quorum' || key === 'majority') {
+    if (key === 'quorum' || key === 'majority' || key === 'executionDelayDays') {
       const kinds = /** @type {Record<string, unknown>} */ (value);
       for (const [kind, share] of Object.entries(kinds || {})) {
         const range = VOTE_BOUNDS[/** @type {Majority} */ (kind)]?.[key];
@@ -230,6 +244,40 @@ export function mayStand(who, rules = RULES) {
 /** How many signatures put a members' initiative on the ballot. @param {number} members @param {Readonly<Rules>} [rules] */
 export const initiativeThreshold = (members, rules = RULES) => Math.max(rules.initiativeMinimum, Math.ceil(members * rules.initiativeShare));
 
+/**
+ * May this member vote yet? Proof of game: a new member's vote starts once they have been a member for 30 days
+ * and have shared games on 7 different days. It makes a crowd of fake members slow and costly to build, and it
+ * can never lock anyone out for long: the Charter caps the wait.
+ * @param {{ member: boolean, adult: boolean, joinedAt: number, playDays: number }} who @param {number} now
+ * @param {Readonly<Rules>} [rules] @returns {{ ok: boolean, why?: string }}
+ */
+export function mayVote(who, now, rules = RULES) {
+  if (!who.member) return { ok: false, why: 'Only members of the DAO vote.' };
+  if (!who.adult) return { ok: false, why: 'Members are adults.' };
+  const waited = Math.floor((now - who.joinedAt) / DAY);
+  if (waited < rules.maturityDays) return { ok: false, why: `A new member's vote starts after ${rules.maturityDays} days: ${rules.maturityDays - waited} to go.` };
+  if (who.playDays < rules.maturityPlayDays) return { ok: false, why: `A new member's vote starts after playing on ${rules.maturityPlayDays} different days: ${rules.maturityPlayDays - who.playDays} to go.` };
+  return { ok: true };
+}
+
+/**
+ * Does a member count towards the quorum? A member who has neither voted nor played for a year is asleep: they
+ * keep every right and wake the moment they vote or play, but a vote does not fail because of those who left
+ * without saying so.
+ * @param {number} lastActiveAt @param {number} now @param {Readonly<Rules>} [rules]
+ */
+export const isAwake = (lastActiveAt, now, rules = RULES) => now - lastActiveAt < rules.sleepDays * DAY;
+
+/**
+ * The number a quorum is measured against: members who may vote and are awake.
+ * @param {{ member: boolean, adult: boolean, joinedAt: number, playDays: number, lastActiveAt: number }[]} members
+ * @param {number} now @param {Readonly<Rules>} [rules]
+ */
+export const electorate = (members, now, rules = RULES) => members.filter((m) => mayVote(m, now, rules).ok && isAwake(m.lastActiveAt, now, rules)).length;
+
+/** When the Senate's public answer to a member's petition is due. @param {number} submitted @param {Readonly<Rules>} [rules] */
+export const petitionDue = (submitted, rules = RULES) => submitted + rules.petitionAnswerDays * DAY;
+
 // What a proposal decides, and which majority it needs.
 /** @typedef {'ordinary' | 'rules' | 'trait-type' | 'continuation' | 'charter' | 'dissolution' | 'recall' | 'censure' | 'discharge'} ProposalKind */
 /** @type {Record<ProposalKind, Majority>} */
@@ -250,6 +298,17 @@ export function proposalStage(proposal, now, rules = RULES) {
   const votingOpens = proposal.submitted + rules.opinionDays * DAY;
   const votingCloses = votingOpens + rules.votingPeriodDays * DAY;
   return { stage: now < votingOpens ? 'deliberation' : now < votingCloses ? 'voting' : 'counted', votingOpens, votingCloses };
+}
+
+/**
+ * When an adopted decision is carried out. The wait is there so that a mistake, or a vote captured by fake
+ * members, can still be taken to a review jury before anything moves. Recalls take effect at once.
+ * @param {ProposalKind} kind @param {number} countedAt @param {Readonly<Rules>} [rules]
+ */
+export function executionAt(kind, countedAt, rules = RULES) {
+  const need = MAJORITY_OF[kind];
+  if (!need) throw new Error(`Unknown kind of proposal: ${kind}`);
+  return countedAt + rules.executionDelayDays[need] * DAY;
 }
 
 /**
@@ -413,6 +472,13 @@ export function growBoard(board, next) {
  * @param {string[]} members @param {string} seed @param {Readonly<Rules>} [rules]
  */
 export const drawJury = (members, seed, rules = RULES) => byLot(members, seed).slice(0, rules.jurySize);
+
+/**
+ * The citizens' panel: 99 members drawn by lot who study a change to the Charter between its two votes and
+ * publish what they recommend, as the European Union's citizens' panels do. They advise; the Assembly decides.
+ * @param {string[]} members @param {string} seed @param {Readonly<Rules>} [rules]
+ */
+export const drawPanel = (members, seed, rules = RULES) => byLot(members, `panel:${seed}`).slice(0, rules.panelSize);
 
 /**
  * True, false, or in between. A verdict needs a clear share either way; anything less stays contested, and
