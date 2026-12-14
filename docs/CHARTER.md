@@ -25,8 +25,10 @@ These promises are **entrenched**. No vote, majority, Senate or Founder can chan
 5. **The right to leave.** Any member may leave at any time, with no reason given. A member who leaves keeps their NFTs.
 6. **No personal data on the chain.** The chain holds proofs, numbers, pseudonymous addresses and votes. It never holds names, e-mails, faces or anything else that points to a person. Nothing about children is ever collected. These rules follow the GDPR and go further.
 7. **Members are adults.** Only people of 18 and over can join. Children's voices are represented by the seat for Children and future generations.
+8. **Democracy is free.** Voting, standing for election, endorsing, signing an initiative, sitting on a jury, appealing and leaving never cost a member anything. The treasury pays their fees.
+9. **No coins for children, no sale, no pay for play.** The game never sells dukáty. Playing, winning or a world's rank never turn into dukáty. Children never receive any.
 
-Some rules may change by vote, but only within fixed limits. A law can never pass with less than half of the votes. The Charter can never change with less than two thirds. An emergency pause can never last more than seven days without a vote. The code refuses anything outside these limits.
+Some rules may change by vote, but only within fixed limits. A law can never pass with less than half of the votes. The Charter can never change with less than two thirds. An emergency pause can never last more than seven days without a vote. No vote can print more than 5% new dukáty a year. The code refuses anything outside these limits.
 
 ## Part II. The Assembly
 
@@ -89,7 +91,7 @@ The seat for Children and future generations is held by an adult who speaks for 
 
 The Founder started the game. In this Charter he wears no crown: **no veto, and one vote**.
 
-- **The founding term (the first three years).** The Founder steers in the Senate's place. He proposes, deliberates and publishes the opinions. He holds the admin key of the DAO's contracts, and he may use it only to carry out what the Assembly decided, or for an emergency pause (Part IX). Members' initiatives work from the first day.
+- **The founding term (the first three years).** The Founder steers in the Senate's place. He proposes, deliberates and publishes the opinions. He holds the admin key of the DAO's contracts, and he may use it only to carry out what the Assembly decided, or for an emergency pause (Part X). Members' initiatives work from the first day.
 - **The handover.** At the end of the founding term, the first elected Senate takes its seats. On the same day the admin key passes to the DAO's own contract, governed by this Charter, and never back to a person. The Founder keeps an **honorary chair**: a voice in the Senate, and one vote in the Assembly like everyone. After the founding term he may also stand for a seat in an election, like any member.
 - **The 99 signed books.** The 99 signed books are the Founder's personal work, signed with his own key on his own machine. They are outside governance. The DAO cannot sign in his name, and his signature gives him no power in the DAO.
 
@@ -130,19 +132,40 @@ The Founder started the game. In this Charter he wears no crown: **no veto, and 
 - **Rank.** The longer a world lives and the more of its facts are found true, the higher its rank. **A rank is an honour, not money.** It pays nothing and promises nothing.
 - **What a fact may never contain:** anything personal, anything about a real private person, anything against the law.
 
-## Part IX. Emergencies
+## Part IX. The dukát
+
+The DAO has its own coin, the **dukát** (plural *dukáty*), named after the old gold coins of Central Europe. Its motto: *Counted twice, spent once.*
+
+- **What it is for.** It pays the chain's fees, it secures the chain (validators stake it), and it fills the **treasury**, which belongs to all members.
+- **What it is not.** It is not a reward for playing, and nobody promises it will be worth anything. The game never sells it. In the beta it lives on a testnet and is worth nothing at all.
+- **Units.** One dukát is a million micro-dukáty (`udukat`), the unit the chain counts in. Working symbol: DUK.
+- **The genesis.** 99,000,000 dukáty, one million for each of the 99 signed books:
+
+| Pool | Share | What happens to it |
+|---|---:|---|
+| Treasury | 70% | The community pool. Only the Assembly spends it, by vote. |
+| Security | 20% | Delegated to validators to secure the chain, and returned to the treasury when no longer needed. |
+| Founder | 10% | Released day by day over the founding term. Nothing is his before its day. |
+
+- **New dukáty.** Each year, new dukáty are paid to those who stake, to keep the chain secure: 2% to start. The Assembly may change the rate by an ordinary vote, between 0% and **5%**, never above.
+- **Spending the treasury.** Nobody spends it without a vote. A spend of up to 5% of the treasury is an ordinary decision. A bigger one is decided like a change to the Charter: two thirds, twice, at least 30 days apart.
+- **Minting a world's NFT** costs a small fee (0.01 dukát to start), which the Assembly sets between nothing and 10 dukáty. The treasury may pay it for players.
+- **Who may receive dukáty.** Only adults with a wallet, as grants voted by the Assembly or as pay for jury duty.
+- **The law.** Before dukáty are worth anything on a public chain, the DAO publishes what the EU's crypto-asset rules (MiCA) require and takes legal advice. Until then they stay on the testnet.
+
+## Part X. Emergencies
 
 - **Who may pause, and for how long.** Two thirds of the seated senators (in the founding term, the Founder) may pause the game's writes to the chain, to stop an attack or a serious bug. The pause ends by itself after **7 days**.
 - **Longer pauses.** Only the Assembly can ratify a pause, for at most 30 days at a time, and then it must vote again.
 - **What a pause never covers:** voting, counting, elections, lifting the pause, and a member's right to leave.
 
-## Part X. Changing the Charter, going on, and ending
+## Part XI. Changing the Charter, going on, and ending
 
 - **Changing the Charter.** Two thirds of the Assembly, in two votes at least 30 days apart. Part I cannot be changed at all.
 - **Going on.** Every three years the Senate puts the DAO's continuation to the vote (Part III).
 - **Ending.** Ending the DAO takes the same majority as changing the Charter. If it ends, every NFT stays with its holder, the code stays open for everyone, and anything the DAO holds goes where the last vote decides, for the common good.
 
-## Part XI. The road there
+## Part XII. The road there
 
 - **Beta: a Cosmos testnet.** Membership as it already works today, with the founding term's rules tried out using pretend coins.
 - **Testnet worlds.** Shared worlds are minted on the testnet, and the Assembly votes on kinds of facts and on facts.
@@ -162,6 +185,7 @@ The Founder started the game. In this Charter he wears no crown: **no veto, and 
 | Recall, censure, discharge | Parliament's motion of censure and discharge of the Commission |
 | The right to leave | Article 50 of the Treaty on European Union |
 | Two votes for a change to the Charter | Treaty changes, which every member state must ratify |
+| Big spends decided like the Charter | The EU's long-term budget, which every member state must agree to |
 | Juries, not the whole Assembly, decide facts | Subsidiarity: deciding at the smallest level that works |
 
 ---
