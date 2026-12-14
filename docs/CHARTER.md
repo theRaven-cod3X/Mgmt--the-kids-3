@@ -27,8 +27,10 @@ These promises are **entrenched**. No vote, majority, Senate or Founder can chan
 7. **Members are adults.** Only people of 18 and over can join. Children's voices are represented by the seat for Children and future generations.
 8. **Democracy is free.** Voting, standing for election, endorsing, signing an initiative, sitting on a jury, appealing and leaving never cost a member anything. The treasury pays their fees.
 9. **No coins for children, no sale, no pay for play.** The game never sells dukáty. Playing, winning or a world's rank never turn into dukáty. Children never receive any.
+10. **No senator runs a validator.** Those who propose the DAO's decisions do not also keep its chain.
+11. **Contracts by vote only.** New program code reaches the chain only by a vote of the Assembly, never by anyone who simply uploads it.
 
-Some rules may change by vote, but only within fixed limits. A law can never pass with less than half of the votes. The Charter can never change with less than two thirds. An emergency pause can never last more than seven days without a vote. No vote can print more than 5% new dukáty a year. The code refuses anything outside these limits.
+Some rules may change by vote, but only within fixed limits. A law can never pass with less than half of the votes. The Charter can never change with less than two thirds. An emergency pause can never last more than seven days without a vote. No vote can print more than 5% new dukáty a year, spend more than a quarter of the treasury in one year, make a new member wait more than 90 days to vote, or let the chain's validators fall below four. The code refuses anything outside these limits.
 
 ## Part II. The Assembly
 
@@ -37,6 +39,10 @@ The **Assembly** is every member of the DAO. It holds the vote: everything the D
 - **Membership.** A member is an adult with one account and one wallet. A person may hold only one membership. If a person is found holding more than one, a jury decides it, and the extra memberships end.
 - **Members' initiative.** Members can put any question on the ballot themselves, without the Senate. They need the signatures of 1% of members, and at least 10. The Senate must then deliberate on it, and it goes to the vote like any other proposal.
 - **Pseudonyms.** Members vote under their wallet address and may use a made-up name.
+- **When a new member's vote starts (proof of game).** A new member votes once they have been a member for **30 days** and have shared games on **7 different days**. This makes a crowd of fake members slow and costly to build. The Assembly may change these numbers, but never above 90 days and 30 days of play.
+- **Sleeping members.** A member who has neither voted nor played for a year is asleep. They keep every right and wake the moment they vote or play. While asleep they are not counted when a vote's turnout is measured, so a vote does not fail because of those who left without saying so.
+- **Petitions.** Any member may send the Senate a petition. The Senate answers it in public within 30 days.
+- **Languages.** Every proposal, opinion and result is published in every language the game speaks. A translation made by a machine is marked as one, and the original text decides.
 
 ## Part III. The Senate
 
@@ -91,7 +97,7 @@ The seat for Children and future generations is held by an adult who speaks for 
 
 The Founder started the game. In this Charter he wears no crown: **no veto, and one vote**.
 
-- **The founding term (the first three years).** The Founder steers in the Senate's place. He proposes, deliberates and publishes the opinions. He holds the admin key of the DAO's contracts, and he may use it only to carry out what the Assembly decided, or for an emergency pause (Part X). Members' initiatives work from the first day.
+- **The founding term (the first three years).** The Founder steers in the Senate's place. He proposes, deliberates and publishes the opinions. He holds the admin key of the DAO's contracts, and he may use it only to carry out what the Assembly decided, or for an emergency pause (Part XI). Members' initiatives work from the first day.
 - **The handover.** At the end of the founding term, the first elected Senate takes its seats. On the same day the admin key passes to the DAO's own contract, governed by this Charter, and never back to a person. The Founder keeps an **honorary chair**: a voice in the Senate, and one vote in the Assembly like everyone. After the founding term he may also stand for a seat in an election, like any member.
 - **The 99 signed books.** The 99 signed books are the Founder's personal work, signed with his own key on his own machine. They are outside governance. The DAO cannot sign in his name, and his signature gives him no power in the DAO.
 
@@ -103,11 +109,14 @@ The Founder started the game. In this Charter he wears no crown: **no veto, and 
 | A change to the Charter, or ending the DAO | 20% of members, **in two votes at least 30 days apart** | Two thirds of yes against no, in both votes |
 | Recall of a senator, or censure of the whole Senate | 20% of members | Two thirds of yes against no |
 
+- **Who is counted.** Turnout is measured against the members who may vote and are awake (Part II).
 - **The steps.** A proposal is submitted, the Senate deliberates for up to 21 days, and then the vote is open for 14 days.
 - **Counting.** Abstaining counts towards the members who took part, not towards the majority. A tie is not a majority.
 - **Review by lot.** Any member may claim that a proposal would break a promise of Part I. A **jury of 25 members drawn by lot** decides; not the Senate, and not the Founder. True means the proposal does not go to the vote. Contested means it may go to the vote, but only as a change to the Charter. False means it goes to the vote as proposed.
 - **Secret ballots, open results.** Elections, recalls and censures use secret ballots. Each vote is sealed while the vote is open and revealed when it closes, so nobody can follow the crowd or be pressured to show their vote early. All other votes, every proposal, every opinion and every result are public, for good.
 - **Reasons.** Every proposal and every Senate opinion states its reasons, in plain words.
+- **A wait before acting.** An adopted decision is carried out 3 days after the count, a change to the Charter 14 days after, and a spend from the treasury 7 days after. In that time a review by lot can still be called. A recall takes effect at once.
+- **The citizens' panel.** Between the two votes on a change to the Charter, **99 members drawn by lot** study it and publish what they recommend, as the European Union's citizens' panels do. They advise, and the Assembly decides.
 
 ## Part VI. Elections
 
@@ -149,25 +158,49 @@ The DAO has its own coin, the **dukát** (plural *dukáty*), named after the old
 
 - **New dukáty.** Each year, new dukáty are paid to those who stake, to keep the chain secure: 2% to start. The Assembly may change the rate by an ordinary vote, between 0% and **5%**, never above.
 - **Spending the treasury.** Nobody spends it without a vote. A spend of up to 5% of the treasury is an ordinary decision. A bigger one is decided like a change to the Charter: two thirds, twice, at least 30 days apart.
+- **The yearly ceiling.** Everything spent in one year stays under a **fifth** of what the treasury held when the year began. Even a captured vote could not empty the treasury: it would take years, and the members would see it coming.
 - **Minting a world's NFT** costs a small fee (0.01 dukát to start), which the Assembly sets between nothing and 10 dukáty. The treasury may pay it for players.
-- **Who may receive dukáty.** Only adults with a wallet, as grants voted by the Assembly or as pay for jury duty.
+- **Who may receive dukáty.** Only adults with a wallet: as grants voted by the Assembly, as pay for jury duty, or as pay for keeping the chain running as a validator (Part X).
 - **The law.** Before dukáty are worth anything on a public chain, the DAO publishes what the EU's crypto-asset rules (MiCA) require and takes legal advice. Until then they stay on the testnet.
 
-## Part X. Emergencies
+## Part X. The validators and the three proofs
+
+The chain is kept by **validators**: computers, run by members, that agree on every block. In Athens a small group of councillors stayed awake in turns, day and night, so the city was never unattended. The validators do the same for the chain.
+
+Three proofs keep them honest. Each answers a different question, and none can do another's job.
+
+| Proof | The question | The answer |
+|---|---|---|
+| **Proof of stake** | Who loses something if they cheat? | Validators bond dukáty. The chain takes some away from a validator who lies or stays away. |
+| **Proof of NFT** | Who may be a validator at all? | Only the holder of a **licence**: an NFT the Assembly grants by vote. It cannot be bought, sold or passed on. |
+| **Proof of game** | What does the chain check, and who is a real member? | Every validator replays every shared game by the rules of Life before the chain accepts it. And a validator's operator, like every voter, is a member who really plays. |
+
+- **Becoming a validator.** A member asks the Assembly for a licence, and the Assembly votes. The member must be an adult, must have played long enough to vote, must hold no seat in the Senate, and must bond 1,000 dukáty of their own. Coins alone never buy a place.
+- **How many.** At least **4**, the fewest that survive one failure, and at most 99. A licence lasts to the end of the Senate's term, and then the Assembly confirms it again.
+- **Equal weight.** The DAO's security pool is delegated to the validators in equal parts. Members may delegate their own dukáty too. No validator may hold a third of all stake or more, nor more than twice an equal share. A delegation that would break this is refused.
+- **Faults.** Signing two different blocks is lying: 5% of the validator's stake is taken and the licence is gone for good. Staying away costs 0.01% and a spell in jail. Three jails in one year put the validator's recall to the vote.
+- **Pay.** New dukáty and the chain's fees go to those who stake. A validator keeps at most 10% of its delegators' rewards. The rewards on the DAO's own delegation flow back to the treasury.
+- **What proof of game never does.** Playing never raises a validator's weight and never pays anyone. A machine can play a million games; weight must rest on what can be taken away and on what the Assembly gave.
+- **Big worlds.** Replaying a bigger world costs more work (8 times more for each level), so fewer of them fit in one block. The Assembly sets how much work a block may hold.
+- **The first node.** The Founder's server runs the first validator, because someone has to start the chain. One node alone is a workshop, not a network. The public testnet starts when four validators run on four separate machines.
+- **Keys.** Once the chain carries anything of value, a validator's signing key is kept on a separate signing device, never on a server that faces the internet.
+
+## Part XI. Emergencies
 
 - **Who may pause, and for how long.** Two thirds of the seated senators (in the founding term, the Founder) may pause the game's writes to the chain, to stop an attack or a serious bug. The pause ends by itself after **7 days**.
 - **Longer pauses.** Only the Assembly can ratify a pause, for at most 30 days at a time, and then it must vote again.
 - **What a pause never covers:** voting, counting, elections, lifting the pause, and a member's right to leave.
 
-## Part XI. Changing the Charter, going on, and ending
+## Part XII. Changing the Charter, going on, and ending
 
 - **Changing the Charter.** Two thirds of the Assembly, in two votes at least 30 days apart. Part I cannot be changed at all.
 - **Going on.** Every three years the Senate puts the DAO's continuation to the vote (Part III).
 - **Ending.** Ending the DAO takes the same majority as changing the Charter. If it ends, every NFT stays with its holder, the code stays open for everyone, and anything the DAO holds goes where the last vote decides, for the common good.
 
-## Part XII. The road there
+## Part XIII. The road there
 
-- **Beta: a Cosmos testnet.** Membership as it already works today, with the founding term's rules tried out using pretend coins.
+- **The workshop.** The Founder's server runs the first node alone, to build and try the chain.
+- **Beta: a testnet.** Four validators on separate machines, membership as it already works today, and the founding term's rules tried out using pretend coins.
 - **Testnet worlds.** Shared worlds are minted on the testnet, and the Assembly votes on kinds of facts and on facts.
 - **The new epoch.** A fresh chain starts from a genesis file. Every testnet world and its whole history carry over one to one. The first rules of this Charter are written into the genesis file, and the founding term's three years start counting from that day.
 
@@ -187,6 +220,12 @@ The DAO has its own coin, the **dukát** (plural *dukáty*), named after the old
 | Two votes for a change to the Charter | Treaty changes, which every member state must ratify |
 | Big spends decided like the Charter | The EU's long-term budget, which every member state must agree to |
 | Juries, not the whole Assembly, decide facts | Subsidiarity: deciding at the smallest level that works |
+| No senator runs a validator | The EU's rule that a member of the Commission holds no other office |
+| Petitions | The right to petition the European Parliament |
+| The citizens' panel | The European citizens' panels, drawn by lot |
+| Every language the game speaks | The EU's rule that its laws are published in all official languages |
+| The yearly spending ceiling | The ceilings of the EU's long-term budget |
+| Validators who keep watch in turns | The councillors on duty in Athens, day and night |
 
 ---
 
