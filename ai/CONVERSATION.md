@@ -2,7 +2,7 @@
 
 Commit hashes and branch names in this file refer to the earlier private archive, not to this repository.
 
-Everything the owner asked for in the Claude sessions of 12–13 Dec 2026, in his own words (dictated: read for intent), with what was done. Earlier work on 12 Dec is in `git log` (from the first commit: the game, languages, music, credits, licences, Beep, deploy files).
+Everything the owner asked for in the Claude sessions of 12–14 Dec 2026, in his own words (dictated: read for intent), with what was done. Earlier work on 12 Dec is in `git log` (from the first commit: the game, languages, music, credits, licences, Beep, deploy files).
 
 Why this file exists: the owner asked that "all our discussions and the current chat" stay with the project, so the next AI knows not only what was built but why and how he thinks.
 
@@ -209,6 +209,66 @@ Why this file exists: the owner asked that "all our discussions and the current 
 > Update the barefaced seems to be on old version..
 
 **Done:** Understood as "the artifact": the private preview page of the game was republished from the current files.
+
+## 35. 13 Dec, late
+
+> Inproce nav bar it has 3 rows want 2 at most.
+
+**Done:** The top of the page became one row on phones: the logo and name, and the corner buttons.
+
+## 36. 13 Dec, late
+
+> Actually I can see the artifacts changed when clicking player option like answers sometimes text is not visible properly as if it was translucent completely this i noticed in dark theme.. review the design and on mobile have drawer menu from the top to bottom [...] fade out...
+
+**Done:** Picked answers, the locked arrow and quiet links got readable colours by night and by day (checked with a contrast script in both). The menu became a drawer that slides down from the top and fades away after a choice.
+
+## 37. 13 Dec, late
+
+> commit and push everything that you can to the Raven repository. And also, as we talked about, establish the Raven's GitHub profile properly, and also the profile for the project itself, the pull requests.
+
+**Done:** Everything was committed and pushed to this repository once the owner had connected it. The templates for issues and pull requests were already in the repository; the labels were created. Repository settings (description, topics, Discussions) can only be changed by the owner; he was told which.
+
+## 38. 13 Dec, late
+
+> make it funny profile, readme file about my game of life that I'm trying to play. And also I'll have some miniature repository reference for main. So create also a repository called the main repo.
+
+**Done:** A profile page and a small signpost page were written and handed over as files, because new public repositories cannot be created from the session. Later rewritten in the owner's picture of himself: the repository is Valhalla, and he is Odin, the Raven.
+
+## 39. 13 Dec, late
+
+> So now everything should be on the GitHub [...] do one final review for me and score. Then run a parallel thread that will also polish anything that the review has found [...] For now, don't ask for personal details, only if there's any technical issues we need to implement fixes.
+
+**Done:** Two reviews (security of the server set-up, and what a stranger reading the repository would find) and a worker that fixed what they found. Score given: 8 of 10 overall, with translations and the untested server set-up as the weakest parts.
+
+## 40. 14 Dec, morning
+
+> Yes and also do a polish sll navigation under gear icon and user menu below an avatar image of beep
+
+**Done:** With his yes, the history of this repository was replaced by one clean first commit. The corner now has two buttons: the gear opens the whole navigation, and Beep's face opens the player's own menu.
+
+## 41. 14 Dec, morning
+
+> When user is not signed in then show on main screen sign up page [a family and their dog, in their flat] where PIP the bot lands looking for love and we are giving him hugs and hearts..making our family full... make it as kid animated it...
+
+**Done:** The welcome scene on the first screen, drawn like a child's picture. Personal details were left out on purpose: the people are only "Dad" and "Mom" and the city is not named; the dog's bowl carries her name because the owner asked for it.
+
+## 42. 14 Dec, morning
+
+> Improve the animation dog looks more like a cat and make Pip fly through windows... giving 3 hearts to dad then he gives heart to mom and dog all happy have each nice heart animated.. Do a round of polish making it look great. And focus also on ux the drawers need white or black borders...
+
+**Done:** The dog redrawn as a dog; Pip flies in through the open window and three hearts go round the family; drawers and cards over the page got a clear border, dark by day and light by night.
+
+## 43. 14 Dec
+
+> Between each screen step choosing opponents etc it needs to be more clear.. so.add stepper for thing like pin pin is always 4 digits so lets user fill in. Square.. Now focus only on user interaction. Also, there's sometimes buttons that don't make sense when it comes to next, or I understand, or I will share. It needs to be somewhere else. Please try to redesign the pages and the screens. If there's too much text, move it as a stepper to the next option. So for example, choosing a player, it's unclear who's bot or who's human. Add some infographics or some nice sketch drawings to it, so it's more in line with the rest of the product. Thanks.
+
+**Done:** The way into a game was rebuilt. Making a player is ten small questions, one on a screen, with a step counter; answers are picture cards or four squares; going back and on is only the bar's orange and green arrows, never a button in the page; sharing an answer is a question of its own with *Keep it to myself* picked to begin with. Twenty sticker drawings show who is who: a person, a cat, a dog, a snake, a mouse, Beep the robot, an AI player, another player's board, a growing world. The same cards and arrows serve the choice of opponent and the lists of boards.
+
+## 44. 14 Dec, mid-task
+
+> In the preview, when it says who is playing, if there's no registered or logged in user or without fingerprinted ID, it should only show the new game and the quick links to the quick guides as we have now. And the button needs to be full green, so it invites the user to click it.
+
+**Done:** The first screen shows one solid green *New game* and the three guides, and names no player. *New game* starts the questions when the device has no player, and otherwise asks *Who is playing?* on a screen of its own, with a face for each player. Nobody is fingerprinted, as before.
 
 ## How Claude answered, in short
 

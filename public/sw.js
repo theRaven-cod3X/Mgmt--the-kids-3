@@ -2,7 +2,7 @@
 // Every file is fetched fresh when the network is there (so an update is never stuck behind an old copy),
 // and the last copy is used when it is not. The API is never cached: games, the gallery and the boards come live,
 // and the game already falls back to this device when the server cannot be reached.
-const CACHE = 'violent-night-v4';
+const CACHE = 'violent-night-v5';
 const SHELL = ['./', 'index.html', 'styles.css', 'app.js', 'api.js', 'bech32.js', 'book.js', 'config.js', 'faces.js', 'gate.js', 'handle.js',
   'i18n.js', 'inbox.js', 'security.js', 'life.js', 'nickname.js', 'pip-chat.js', 'pip-lines.js', 'platform.js', 'scenes.js', 'snakes.js', 'sound.js', 'store.js', 'popups.js', 'handbook.js', 'wallet.js',
   'zoomboard.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/favicon-32.png'];

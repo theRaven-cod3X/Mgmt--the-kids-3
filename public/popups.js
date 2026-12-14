@@ -165,4 +165,6 @@ export function say(text, ms = 3800) {
   note.className = 'toast brief'; note.setAttribute('role', 'status'); note.textContent = text;
   document.body.append(note);
   sayTimer = setTimeout(() => note.remove(), ms);
+  // It is read and then in the way: the next touch anywhere takes it off, so it never covers what it asks for.
+  setTimeout(() => { if (note.isConnected) addEventListener('pointerdown', () => note.remove(), { once: true, capture: true }); }, 0);
 }
