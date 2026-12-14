@@ -21,7 +21,7 @@ import { inbox, pipName } from './inbox.js';
 import { makePin, checkPin, turnstile, googleButton } from './security.js';
 import { pipAnswer, PIP_UNKIND, PIP_CARE } from './pip-chat.js';
 import { t, plain, setLanguage, language, baseLanguage, isAnimal, inEveryLanguage } from './i18n.js';
-import { SITE_URL, REPO_URL, STORE_URL, FUNDING, GAME_STARS, CREDITS, CHILD_SITE_URL, CHILD_REDIRECT_SECONDS, LANGUAGES, LANGUAGE_GROUPS, LANGUAGES_WANTED, RTL_LANGUAGES, PLAYER_KINDS, VALUES, PRESET_WORLD, AI_NAME, AI_BOARDS, TEAM_COLORS, MILESTONE, PIP_FRIENDS } from './config.js';
+import { SITE_URL, REPO_URL, STORE_URL, FUNDING, GAME_STARS, CREDITS, CHILD_SITE_URL, CHILD_REDIRECT_SECONDS, LANGUAGES, LANGUAGE_GROUPS, LANGUAGES_WANTED, RTL_LANGUAGES, PLAYER_KINDS, VALUES, PRESET_WORLD, AI_NAME, AI_BOARDS, TEAM_COLORS, MILESTONE, PIP_FRIENDS, HOSTING_REFERRAL } from './config.js';
 
 // The shapes this file works with. A player and the games they played are kept by store.js on this device; a game
 // from the server's gallery comes as api.js describes it. Every field below is one the code here already relies on.
@@ -2225,6 +2225,8 @@ const pages = {
         card(t('Kindness'), t('A coffee bean'), t('Play a game with someone today.'), STORE_URL ? give(store_('kindness'), true) : give('#new')),
         card(t('Love'), t('A coffee bean'), t('Send the game to someone you love.'), STORE_URL ? give(store_('love'), true) : give('#invite')),
         card('Cosmos', t('A coffee'), t('Give a coffee in crypto, or mint your own picture on Cosmos.'), adult ? soon() : adultsOnly()),
+        card(t('Pip’s home'), t('A roof'), t('Pip lives on a small server at Hostinger. If you want a home like it, sign up through this link. It costs you the same, and the game may get a reward.'),
+          !adult ? adultsOnly() : el('a', { class: 'btn primary', href: HOSTING_REFERRAL, target: '_blank', rel: 'noopener sponsored', text: t('See Pip’s home') })),
         card(t('Money'), t('A latte'), t('Buy the game a latte, so it can keep going.'), !adult ? adultsOnly() : STORE_URL ? give(store_('money'), true) : soon()),
       ]),
       el('div', { class: 'tree-note' }, [
