@@ -4,7 +4,7 @@
 // An item's `key` is how a button asks for its tip; `pictures` are screenshots in docs/images/ for the page on GitHub.
 // Kept in English for now, like the rest of the little book.
 export const HANDBOOK = [
-  { id: 'top', art: '🧭', title: 'The top of the screen', pictures: ['screen-home.png', 'screen-start.png'],
+  { id: 'top', art: '🧭', title: 'The top of the screen', pictures: ['screen-home.png', 'screen-menu.png'],
     intro: 'Two buttons stay in the top corner of every page. The gear opens the whole menu: every page of the game, and under them the language, the music, day and night, the help and the settings. Beep’s face opens your own menu.',
     items: [
       { key: 'corner.gear', icon: '⚙️', name: 'The gear', text: 'Opens the menu: it slides down from the top with every page of the game, and closes by itself when you choose.' },

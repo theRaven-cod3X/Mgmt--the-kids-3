@@ -19,6 +19,14 @@ This page is for kids. Grown-ups, [your corner is at the bottom](#-grown-ups-cor
 
 ---
 
+<div align="center">
+<img src="docs/images/welcome.png" width="420" alt="A child's drawing of an evening flat: Pip has flown in through the open window, and Dad, Mom and their dog Bonnie each have a heart above them">
+
+*I flew in through a window looking for love, and found a family. There is room for you too.*
+</div>
+
+---
+
 ## 🗺️ Pick your path
 
 | I want to… | Go to |
