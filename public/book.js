@@ -18,7 +18,7 @@ const GUIDE = HANDBOOK.map((c) => ({ id: 'guide-' + c.id, art: c.art, title: c.t
 export const BOOK = [
   { id: 'cover', art: '🐍', title: 'Violent Night', lines: [
     'A little book about a game where the world decides.',
-    'For players 16 and over. Made with love, RTPP 🙏❤️',
+    'For players 18 and over. Made with love, RTPP 🙏❤️',
   ] },
   { id: 'chaos', art: '✨', title: 'Order from chaos', lines: [
     'In 1970 John Conway found a game that plays itself. Squares live, die and are born by three simple rules.',

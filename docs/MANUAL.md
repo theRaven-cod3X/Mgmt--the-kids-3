@@ -235,13 +235,13 @@ Players appear on the boards as *name_number*: a made-up name such as *GoldenHyd
 
 ## 4. Who can play
 
-The game is for players aged **16 and over**.
+The game is for adults: players aged **18 and over**.
 
 A new player is asked for their year of birth (the second question, four squares). Younger players are not let in. Instead they get a Christmas scene in which Santa delivers Pip, and they are sent on to the children's site.
 
 The year is used once to decide, and then forgotten. This is an honesty check; the game has no way of verifying anyone's age. The age gate is self-declared: anyone can pass it by choosing another year.
 
-A player under 16 is kept on the device only, with the fact that they cannot play here and the same plain defaults every player record has (a colour, a kind, and random numbers). They are not asked for a nickname or anything else: the questions stop at the year. Nothing about them is sent to the server, and their birth year is not kept.
+A player under 18 is kept on the device only, with the fact that they cannot play here and the same plain defaults every player record has (a colour, a kind, and random numbers). They are not asked for a nickname or anything else: the questions stop at the year. Nothing about them is sent to the server, and their birth year is not kept.
 
 ---
 
@@ -266,7 +266,7 @@ A player under 16 is kept on the device only, with the fact that they cannot pla
 
 **Sent only if you choose to give it**
 
-- What matters to you most, together with your age group (16-17, 18-24 and so on), if you chose *Share my answer* (keeping it to yourself is what is picked to begin with)
+- What matters to you most, together with your age group (18-24, 25-44 and so on), if you chose *Share my answer* (keeping it to yourself is what is picked to begin with)
 - Your wallet address, if you connected one (players of 18 and over)
 - Your nickname, if you chose a public profile. It is then shown with your games in the gallery and on the leaderboard. First the server checks that it is kind. The check keeps nothing: a kind nickname gets a signed approval, and your device sends it back with your games. A nickname that stays private is checked on your device only
 
@@ -304,7 +304,7 @@ Nothing else goes there: no nickname, no wallet address, no drawing, and nothing
 
 - Real names, email addresses, birth years, gender, country
 - IP addresses, device fingerprints, tracking cookies
-- Anything at all about a player under 16
+- Anything at all about a player under 18
 
 **Fonts.** The game loads no fonts or anything else from other companies' servers, except the Cloudflare bot check and the Google sign-in screen, when the person running the server has switched them on, so otherwise no third party learns that you visited.
 
@@ -492,7 +492,7 @@ The site is one page. The part of the address after `#` chooses the view. The ba
 | `#friends` | Pip's heroes, the goal: the dedication, as one screen with one presentation |
 | `#roadmap` | The road ahead, the last page of the little book |
 | `#handbook` | The handbook inside the little book: every button, explained |
-| `#pip` | The page for players under 16 |
+| `#pip` | The page for players under 18 |
 
 Every view is one of two kinds (`SCENES` in `public/app.js`). A **scene** is one screen and starts at its top; a **long page** scrolls inside the frame and remembers its place. One more page stands outside the game, with no menu and no bar: **`/codes.html`**, the tool for grown-ups that makes and reads QR tags (below).
 

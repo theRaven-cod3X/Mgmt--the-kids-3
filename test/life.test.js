@@ -39,11 +39,12 @@ test('a single cell dies out after one generation', () => {
 test('the age gate decides by birth year and asks only in the borderline year', () => {
   const today = new Date(2026, 11, 12);
   assert.equal(checkYear(1990, today), 'ok');
-  assert.equal(checkYear(2009, today), 'ok');
-  assert.equal(checkYear(2010, today), 'ask-birthday');
-  assert.equal(checkYear(2011, today), 'young');
-  assert.equal(ageGroupFor(2010, today), '16-17');
-  assert.equal(ageGroupFor(2008, today), '16-17'); // may still be 17
+  assert.equal(checkYear(2007, today), 'ok'); // turns 19 this year
+  assert.equal(checkYear(2008, today), 'ask-birthday'); // turns 18 this year: has the birthday been?
+  assert.equal(checkYear(2009, today), 'young'); // 17 at most: adults only
+  assert.equal(checkYear(2010, today), 'young');
+  assert.equal(ageGroupFor(2008, today), '18-24'); // the gate lets in adults only, so the youngest group starts at 18
+  assert.equal(ageGroupFor(2007, today), '18-24');
   assert.equal(ageGroupFor(1990, today), '25-44');
   assert.equal(ageGroupFor(1950, today), '65+');
 });
