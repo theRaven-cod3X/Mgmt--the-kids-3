@@ -1,0 +1,51 @@
+/* Pip's garden (kids) and Pip's workshop (teenagers): Pip has landed on Earth, so it is daytime. One file for both. */
+:root { --paper: #F4F1E6; --ink: #0F1B3D; --soft: #44507A; --line: #1E2A44; --go: #1F7A45; --go-edge: #14532F; --wine: #7A1F3D; --wine-edge: #4A0E22; --sea: #2E73C9; --card: #FFFFFF; --gold: #F5D547; color-scheme: light; }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: 'Nunito', ui-rounded, 'Segoe UI', system-ui, sans-serif; font-size: 18px; line-height: 1.45; }
+.page { max-width: 620px; margin: 0 auto; padding: calc(16px + env(safe-area-inset-top)) clamp(14px, 4vw, 28px) calc(24px + env(safe-area-inset-bottom)); }
+.teens .page { max-width: 980px; }
+h1, h2 { font-family: 'Fredoka', ui-rounded, sans-serif; font-weight: 600; line-height: 1.08; margin: 0; }
+h1 { font-size: clamp(32px, 8vw, 46px); }
+h2 { font-size: 24px; margin-top: 26px; }
+p { margin: 8px 0 0; }
+a { color: var(--ink); }
+.top { display: flex; align-items: center; gap: 14px; }
+.top .pip { flex: none; width: 66px; }
+.top .pip svg { display: block; width: 100%; height: auto; }
+.says { margin-top: 12px; padding: 12px 16px; background: var(--card); border: 3px solid var(--line); border-radius: 18px 18px 18px 4px; font-weight: 700; min-height: 3.2em; }
+.lead { color: var(--soft); max-width: 34em; }
+
+/* the board */
+.board { --n: 8; display: grid; gap: 3px; margin-top: 16px; padding: 6px; background: var(--line); border-radius: 14px; width: 100%; max-width: 520px; aspect-ratio: 1; touch-action: manipulation; }
+.board-row { display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 3px; }
+.square { appearance: none; border: 0; border-radius: 22%; background: var(--paper); padding: 0; min-width: 0; cursor: pointer; position: relative; }
+.square.on { background: var(--go); }
+.square.on::after { content: ""; position: absolute; inset: 30%; border-radius: 50%; background: var(--gold); } /* living squares are marked by shape too, not by colour alone */
+.square:focus-visible { outline: 3px solid var(--sea); outline-offset: 1px; z-index: 1; }
+.teens .board { gap: 2px; padding: 4px; }
+.teens .board-row { gap: 2px; }
+
+/* buttons: going on is bold green; starting again is wine with a dark red edge; the rest are plain */
+.controls, .shapes { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.btn { appearance: none; min-height: 52px; padding: 8px 18px; border-radius: 14px; border: 3px solid var(--line); background: var(--card); color: var(--ink); font: inherit; font-weight: 800; cursor: pointer; }
+a.btn { display: inline-flex; align-items: center; text-decoration: none; }
+.btn.go { background: var(--go); border-color: var(--go-edge); color: #fff; }
+.btn.cancel { background: var(--wine); border-color: var(--wine-edge); color: #fff; }
+.btn:focus-visible { outline: 3px solid var(--sea); outline-offset: 2px; }
+.btn[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.shape { text-align: start; min-width: 132px; flex: 1 1 132px; }
+.shape small { display: block; font-weight: 600; color: var(--soft); line-height: 1.25; }
+.rules { margin: 10px 0 0; padding-inline-start: 1.3em; }
+.rules li { margin-top: 6px; }
+.facts { display: flex; gap: 22px; margin-top: 12px; font-weight: 800; }
+.facts span { font-weight: 600; color: var(--soft); }
+.speed { display: flex; align-items: center; gap: 10px; margin-top: 12px; font-weight: 700; }
+.speed input { flex: 1; max-width: 260px; accent-color: var(--go); min-height: 32px; }
+.verdict { margin-top: 12px; padding: 12px 16px; background: var(--card); border: 3px solid var(--line); border-radius: 14px; font-weight: 700; }
+.foot { margin-top: 30px; padding-top: 14px; border-top: 2px solid var(--line); display: flex; flex-wrap: wrap; gap: 8px 18px; justify-content: space-between; font-size: 15px; color: var(--soft); }
+.grown { margin-top: 18px; font-size: 15px; color: var(--soft); }
+@media (min-width: 860px) {
+  .teens .split { display: grid; grid-template-columns: minmax(0, 520px) minmax(0, 1fr); gap: 34px; align-items: start; }
+  .teens .split h2:first-child { margin-top: 16px; }
+}

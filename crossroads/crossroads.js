@@ -2,17 +2,19 @@
 // visitor, and lands on that visitor's project. A path without a project yet lands on "coming soon".
 // No cookies, no storage, no network call of its own: choosing a path only follows a link.
 
-// Where each path lands. Fill in an address when that project is live; null means "Pip is still building it".
+// Where each path lands, and what Pip finds there. null would mean "Pip is still building it": the path then says
+// "coming soon" and brings him back to Mars.
+/** @type {{ key: string, name: string, who: string, colour: string, to: string | null, place: string }[]} */
 export const PATHS = [
-  { key: 'kids', name: 'Kids', who: 'Under 13', colour: '#F2A33A', to: null },
-  { key: 'teens', name: 'Teenagers', who: '13 to 17', colour: '#3E9B5F', to: null },
-  { key: 'adults', name: 'Adults', who: '18 and over', colour: '#7FAEDD', to: 'https://gameoflife.digital' },
-  { key: 'seniors', name: 'Seniors', who: 'With time to play', colour: '#E9E3F7', to: 'https://gameoflife.digital' },
+  { key: 'kids', name: 'Kids', who: 'Under 13', colour: '#F2A33A', to: 'https://malign.me', place: 'Pip’s garden' },
+  { key: 'teens', name: 'Teenagers', who: '13 to 17', colour: '#3E9B5F', to: 'https://malign.tech', place: 'Pip’s workshop' },
+  { key: 'adults', name: 'Adults', who: '18 and over', colour: '#7FAEDD', to: 'https://gameoflife.digital', place: 'the Game of Life' },
+  { key: 'seniors', name: 'Seniors', who: 'With time to play', colour: '#E9E3F7', to: 'https://gameoflife.digital', place: 'the Game of Life' },
 ];
 const W = 400, H = 640, MARS = { x: 92, y: 548, r: 118 }, EARTH = { x: 318, y: 104, r: 46 };
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const NS = 'http://www.w3.org/2000/svg';
-const $ = (id) => /** @type {HTMLElement} */ (document.getElementById(id));
+const $ = (/** @type {string} */ id) => /** @type {HTMLElement} */ (document.getElementById(id));
 /** @param {string} tag @param {Record<string, string | number>} attrs */
 const svgEl = (tag, attrs = {}) => { const n = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, String(v)); return n; };
 
@@ -74,6 +76,19 @@ const paths = $('paths'), landing = $('landing');
 let flying = false;
 /** Light one route and dim the others while a finger or the mouse is on its button. @param {string | null} key */
 const light = (key) => routes.forEach((r) => r.classList.toggle('lit', r.dataset.key === key));
+// Pip back on Mars, the board running, every path open again.
+const pipNow = /** @type {SVGGElement} */ (pip.firstElementChild);
+const HOME = pipNow.getAttribute('transform') || '';
+function backOnMars() {
+  flying = false;
+  landing.hidden = true;
+  landing.replaceChildren();
+  document.body.classList.remove('flying');
+  pipNow.setAttribute('transform', HOME);
+  light(null);
+  clearInterval(lifeTimer);
+  if (!calm) lifeTimer = setInterval(tick, 700);
+}
 /** Fly Pip along the chosen route, then go where it lands. @param {typeof PATHS[number]} p @param {number} i */
 function fly(p, i) {
   if (flying) return;
@@ -82,17 +97,19 @@ function fly(p, i) {
   light(p.key);
   document.body.classList.add('flying');
   const route = routes[i], length = route.getTotalLength(), took = calm ? 0 : 3200;
-  const pipNow = /** @type {SVGGElement} */ (pip.firstElementChild);
-  const base = pipNow.getAttribute('transform') || '';
   const t0 = performance.now();
   const land = () => {
+    const end = route.getPointAtLength(length);
+    pipNow.setAttribute('transform', `translate(${end.x.toFixed(1)} ${end.y.toFixed(1)}) scale(${(0.46 * 0.45).toFixed(3)}) translate(-400 -300)`); // on Earth, whatever the clock did
     landing.hidden = false;
     if (p.to) {
-      landing.textContent = `Pip landed. Off to ${new URL(p.to).hostname}…`;
-      setTimeout(() => location.assign(/** @type {string} */ (p.to)), calm ? 0 : 600);
+      // Said in words, with a link to follow by hand: if the next page is slow or cannot open, nobody is left waiting.
+      const go = Object.assign(document.createElement('a'), { href: p.to, textContent: `Open ${p.place}` });
+      landing.replaceChildren(`Pip has landed on Earth. `, go);
+      setTimeout(() => location.assign(/** @type {string} */ (p.to)), calm ? 0 : 700);
     } else {
       landing.textContent = `Pip landed, but the place for ${p.name.toLowerCase()} is still being built. Coming soon. Pick another path, or come back later.`;
-      setTimeout(() => { flying = false; landing.hidden = true; document.body.classList.remove('flying'); pipNow.setAttribute('transform', base); light(null); if (!calm) lifeTimer = setInterval(tick, 700); }, 2600);
+      setTimeout(backOnMars, 2600);
     }
   };
   if (!took) return land();
@@ -104,18 +121,31 @@ function fly(p, i) {
     if (k < 1) requestAnimationFrame(step); else land();
   };
   requestAnimationFrame(step);
+  // A page in the background gets no animation frames. Pip lands all the same, a little after the flight would have ended.
+  setTimeout(() => { if (flying && landing.hidden) land(); }, took + 1500);
 }
 PATHS.forEach((p, i) => {
-  const b = document.createElement('button');
-  b.type = 'button'; b.className = 'path'; b.style.setProperty('--c', p.colour);
+  // A path that lands somewhere is a real link: it works with the keyboard, in a new tab, and even if this script
+  // stops half way. The flight is the pleasant way there, not the only one.
+  const b = /** @type {HTMLAnchorElement | HTMLButtonElement} */ (document.createElement(p.to ? 'a' : 'button'));
+  if (p.to) /** @type {HTMLAnchorElement} */ (b).href = p.to; else /** @type {HTMLButtonElement} */ (b).type = 'button';
+  b.className = 'path'; b.style.setProperty('--c', p.colour);
   b.innerHTML = '<span class="path-name"></span><span class="path-who"></span>';
   /** @type {HTMLElement} */ (b.children[0]).textContent = p.name;
   /** @type {HTMLElement} */ (b.children[1]).textContent = p.who + (p.to ? '' : ' · coming soon');
-  b.setAttribute('aria-label', `${p.name}, ${p.who}: ${p.to ? 'fly to ' + new URL(p.to).hostname : 'coming soon'}`);
+  b.setAttribute('aria-label', `${p.name}, ${p.who}: ${p.to ? 'fly to ' + p.place : 'coming soon'}`);
   b.addEventListener('pointerenter', () => !flying && light(p.key));
   b.addEventListener('pointerleave', () => !flying && light(null));
   b.addEventListener('focus', () => !flying && light(p.key));
   b.addEventListener('blur', () => !flying && light(null));
-  b.addEventListener('click', () => fly(p, i));
+  b.addEventListener('click', (event) => {
+    const e = /** @type {MouseEvent} */ (event);
+    if (e.ctrlKey || e.metaKey || e.shiftKey || e.button === 1) return; // a new tab or window: let the link be a link
+    e.preventDefault();
+    fly(p, i);
+  });
   paths.append(b);
 });
+// Coming back with the browser's Back button brings the page back as it was left: Pip on Earth, the paths asleep.
+// Put him back on Mars so he can fly again.
+addEventListener('pageshow', (event) => { if (event.persisted || flying) backOnMars(); });

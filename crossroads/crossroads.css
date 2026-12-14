@@ -11,13 +11,14 @@ body { background: linear-gradient(180deg, var(--sky) 0%, #241A57 55%, var(--sky
 .words p { margin: 0; max-width: 20em; color: var(--soft); }
 .words .ask { margin-top: 10px; color: var(--ink); font-weight: 800; }
 .paths { grid-row: 3; grid-column: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
-.path { min-height: 64px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 2px; padding: 8px 14px; border-radius: 16px; border: 3px solid var(--c); background: rgba(27, 20, 70, 0.82); color: var(--ink); font: inherit; text-align: start; cursor: pointer; backdrop-filter: blur(3px); }
+.path { min-height: 64px; display: flex; text-decoration: none; flex-direction: column; justify-content: center; align-items: flex-start; gap: 2px; padding: 8px 14px; border-radius: 16px; border: 3px solid var(--c); background: rgba(27, 20, 70, 0.82); color: var(--ink); font: inherit; text-align: start; cursor: pointer; backdrop-filter: blur(3px); }
 .path-name { font-family: 'Fredoka', ui-rounded, sans-serif; font-weight: 600; font-size: 21px; }
 .path-who { font-size: 14px; color: var(--soft); }
 .path:hover, .path:focus-visible { background: var(--c); color: #1B1446; outline: none; }
 .path:hover .path-who, .path:focus-visible .path-who { color: #1B1446; }
 .path:focus-visible { box-shadow: 0 0 0 3px var(--ink); }
 .flying .path { opacity: 0.4; pointer-events: none; }
+.landing a { color: var(--ink); }
 .landing { grid-row: 3; grid-column: 1; z-index: 2; align-self: end; margin: 0 0 8px; padding: 12px 16px; border-radius: 14px; background: rgba(27, 20, 70, 0.92); border: 2px solid var(--ink); font-weight: 800; }
 .landing:not([hidden]) + .foot, .flying .landing:not([hidden]) { z-index: 2; }
 .foot { grid-row: 4; grid-column: 1; display: flex; justify-content: space-between; gap: 12px; margin-top: 10px; font-size: 13px; color: var(--soft); }

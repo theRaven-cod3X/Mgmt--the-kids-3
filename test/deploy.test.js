@@ -468,6 +468,20 @@ describe('the deploy scripts themselves', { skip: noBash }, () => {
     const fwd = helper('render_caddyfile "gameoflife.digital" 8080 "malign.io www.malign.io" "malign.me malign.shop malign.tech"');
     assert.match(fwd.stdout, /^malign\.me, malign\.shop, malign\.tech \{$/m);
     assert.match(fwd.stdout, /redir https:\/\/malign\.io\{uri\} 302/);
+    // the kids' page and the teenagers' page: the same folder of plain files, each name opening its own page
+    const all = helper('render_caddyfile "gameoflife.digital" 8080 "malign.io" "malign.shop" "malign.me www.malign.me" "malign.tech www.malign.tech"');
+    assert.equal(all.status, 0, all.stderr);
+    assert.match(all.stdout, /^malign\.me, www\.malign\.me \{$/m);
+    assert.match(all.stdout, /^malign\.tech, www\.malign\.tech \{$/m);
+    const kids = all.stdout.slice(all.stdout.indexOf('malign.me, www.malign.me {'), all.stdout.indexOf('malign.tech, www.malign.tech {'));
+    assert.match(kids, /root \* \/opt\/game\/current\/playground/);
+    assert.match(kids, /rewrite @home \/kids\.html/);
+    assert.match(kids, /connect-src 'none'/); // the browser is told to allow no sending at all
+    assert.match(kids, /style-src 'self';/);
+    assert.doesNotMatch(kids, /reverse_proxy|unsafe-inline|^\s*log\b/m);
+    assert.match(all.stdout.slice(all.stdout.indexOf('malign.tech, www.malign.tech {')), /rewrite @home \/teens\.html/);
+    assert.match(all.stdout, /^malign\.shop \{$/m);
+    assert.match(all.stdout.slice(all.stdout.indexOf('malign.io {')), /connect-src 'none'/);
     // without CROSSROADS nothing changes
     assert.doesNotMatch(helper('render_caddyfile "play.example" 9000').stdout, /file_server/);
   });

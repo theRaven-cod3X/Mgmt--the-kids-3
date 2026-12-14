@@ -396,6 +396,24 @@ He sent back Claude's two corrections (the SDK's group module is licensed, so th
 
 **Done:** On the opening screen the question in every other language used to run across Pip's ship, the question and the *Yes* button, and the sentences ran over each other (18 crossings at worst when measured). Now each sentence is see-through and keeps to a lane of its own in the free space; beside the ship, on wide screens, it fades out before the middle and comes back after it. Measured at six screen sizes, by day and night, without motion and after turning the phone: no crossing and no overlap.
 
+## 65. 14 Dec, late evening
+
+> Review and polish the projr t make sure pip lands.. everything is ready for public release so.make malign.me and tech accessible from io...
+
+**Done:** The security review's open findings fixed, each with a test, and the browser now checks every answer of the server (`ai/SECURITY.md`). The game is adults only (18+). Every path of the crossroads lands: kids on malign.me (*Pip's garden*), teenagers on malign.tech (*Pip's workshop*), adults on gameoflife.digital. Both new pages keep nothing and send nothing. The server setup serves them (`KIDS`, `TEENS`).
+
+## 66. 14 Dec, late evening
+
+> One thread called odin his role is to update and improve profile picture of raven..
+
+**Done:** A worker called Odin designed the Raven's profile picture (`brand/raven/`): a navy raven looking up at one gold square star, the cell of the game, with a glider on the moon. Original, no letters, checked in a circle down to 20 px on white, GitHub dark and black. `NOTES.md` there is Odin's log for the next round.
+
+## 67. 14 Dec, late evening
+
+> Update my githib profile accordingly
+
+**Done in part:** This session can reach only the game's repositories, and GitHub has no way for a program to change a profile picture. So the picture and a profile page are ready in `brand/raven/` for him to put up himself (`PROFILE.md` says how).
+
 ## How Claude answered, in short
 
 - Built what was clear at once; asked only where a wrong guess was costly or touched the rules (the four account questions).
