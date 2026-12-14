@@ -213,7 +213,7 @@ One VPS carries everything: the game with its backend, the crossroads page, and 
 In the DNS of each domain (at Hostinger or wherever the domain is kept) add an `A` record for the name and for `www`, both pointing at the server's address. Then run, once:
 
 ```
-DOMAINS="gameoflife.digital www.gameoflife.digital" CROSSROADS="malign.io www.malign.io" bash /root/game-setup/deploy/vps-setup.sh
+DOMAINS="gameoflife.digital www.gameoflife.digital" CROSSROADS="malign.io www.malign.io" REDIRECTS="malign.me www.malign.me malign.shop www.malign.shop malign.tech www.malign.tech" bash /root/game-setup/deploy/vps-setup.sh
 ```
 
 Both settings are remembered, so a later run needs neither. Each name gets its own HTTPS certificate by itself, as soon as its DNS points here. Add a name to `CROSSROADS` or `DOMAINS` and run the script again to put another domain on the same server.
