@@ -97,7 +97,7 @@ The seat for Children and future generations is held by an adult who speaks for 
 
 The Founder started the game. In this Charter he wears no crown: **no veto, and one vote**.
 
-- **The founding term (the first three years).** The Founder steers in the Senate's place. He proposes, deliberates and publishes the opinions. He holds the admin key of the DAO's contracts, and he may use it only to carry out what the Assembly decided, or for an emergency pause (Part XI). Members' initiatives work from the first day.
+- **The founding term (the first three years).** The Founder steers in the Senate's place. He proposes, deliberates and publishes the opinions. He holds the admin key of the DAO's contracts, and he may use it only to carry out what the Assembly decided, or for an emergency pause (Part XII). Members' initiatives work from the first day.
 - **The handover.** At the end of the founding term, the first elected Senate takes its seats. On the same day the admin key passes to the DAO's own contract, governed by this Charter, and never back to a person. The Founder keeps an **honorary chair**: a voice in the Senate, and one vote in the Assembly like everyone. After the founding term he may also stand for a seat in an election, like any member.
 - **The 99 signed books.** The 99 signed books are the Founder's personal work, signed with his own key on his own machine. They are outside governance. The DAO cannot sign in his name, and his signature gives him no power in the DAO.
 
@@ -185,19 +185,69 @@ Three proofs keep them honest. Each answers a different question, and none can d
 - **The first node.** The Founder's server runs the first validator, because someone has to start the chain. One node alone is a workshop, not a network. The public testnet starts when four validators run on four separate machines.
 - **Keys.** Once the chain carries anything of value, a validator's signing key is kept on a separate signing device, never on a server that faces the internet.
 
-## Part XI. Emergencies
+## Part XI. Honours, grants and the Games
+
+### Honours
+
+An honour is a badge for service. It rests on something the record shows really happened.
+
+| Honour | Given for |
+|---|---|
+| The pebble | Sitting on a jury that gave its verdict. Athenians voted with pebbles. |
+| The panel | Serving on a citizens' panel that published its advice. |
+| The seat | Serving a full term in the Senate. |
+| The watch | Keeping the chain as a validator for a full term without a lie. |
+| The bridge | A translation taken into the game. |
+| The work | A grant's work delivered and published for everyone. |
+| The starting line | Taking part in the Games of Life. |
+| The olive wreath | Winning an event of the Games of Life. |
+| The first stone | Founding the game. There is one. |
+
+- **What an honour is not.** It cannot be sold or passed on. It is worth no dukáty. It adds nothing to a member's vote or to a world's rank: one member, one vote, whatever a member has done.
+- **Saying no.** A member may always refuse an honour.
+- **Taking one back.** Only when a jury finds that what it was given for never happened.
+
+### Field grants
+
+- **An equal budget for every field.** Each year, every seat of the Senate has the same budget for work in its field. All 27 together are **5%** of the treasury as it stood when the year began, inside the treasury's yearly ceiling. The Assembly may change this share, between nothing and 10%.
+- **Who proposes.** The senator of the field proposes its programme: a list of grants. In the founding term the Founder does, and the members always can, by an initiative. The Assembly votes on each field's programme.
+- **What a grant pays for.** Work that serves everyone: a translation, a lesson, a study, a piece of music, a tool. The result is published for everyone to use. A grant never pays for playing.
+- **Who may not receive one.** No senator while in office, and not the Founder while he steers. Grants go to adults with a wallet.
+- **Limits.** One grant takes at most a quarter of its field's yearly budget, and a programme holds one grant per person.
+- **Two halves.** Half is paid when the vote is carried out, and half when the work is published. If a jury finds the work was not done, the second half is not paid.
+- **What is left.** What a field does not use stays in the treasury.
+
+### The Games of Life
+
+Once in every term the members meet to compete. The Games open at the **middle of the term** and last **30 days**, far from the elections.
+
+| Event | How it is decided |
+|---|---|
+| The long life | The classic game whose world takes the most generations to settle. Fewer starting cells win a tie. Tools are welcome: finding such a world is the art. |
+| The shared world | The world grown by the most different members during the Games. Everyone who grew it wins together. |
+| The mosaic | The mosaic most members approve of. Each member may enter one and approve any number of others. Approving your own counts for nothing. |
+
+- **Entering.** Members enter with games shared while the Games are on. One entry per member counts in each event: their best.
+- **Proof of game.** The chain replays every entry. A false result counts for nothing.
+- **The prize.** An olive wreath, as winners of the ancient Greek games were crowned: an honour, and nothing else. No dukáty, no rank, no extra vote. Everyone who takes part receives the starting line.
+- **The truce.** While the Games are on, the Senate opens no new proposal, so the Assembly can play. Nothing else waits: members' initiatives, votes under way, elections, recalls, emergencies and leaving go on.
+- **Fair entries.** A jury drawn by lot may strike a mosaic that breaks the rules of Part VIII.
+- **New events.** The Assembly may add an event by an ordinary vote.
+- **The name.** These are the Games of Life. They use none of the protected names or symbols of the Olympic movement.
+
+## Part XII. Emergencies
 
 - **Who may pause, and for how long.** Two thirds of the seated senators (in the founding term, the Founder) may pause the game's writes to the chain, to stop an attack or a serious bug. The pause ends by itself after **7 days**.
 - **Longer pauses.** Only the Assembly can ratify a pause, for at most 30 days at a time, and then it must vote again.
 - **What a pause never covers:** voting, counting, elections, lifting the pause, and a member's right to leave.
 
-## Part XII. Changing the Charter, going on, and ending
+## Part XIII. Changing the Charter, going on, and ending
 
 - **Changing the Charter.** Two thirds of the Assembly, in two votes at least 30 days apart. Part I cannot be changed at all.
 - **Going on.** Every three years the Senate puts the DAO's continuation to the vote (Part III).
 - **Ending.** Ending the DAO takes the same majority as changing the Charter. If it ends, every NFT stays with its holder, the code stays open for everyone, and anything the DAO holds goes where the last vote decides, for the common good.
 
-## Part XIII. The road there
+## Part XIV. The road there
 
 - **The workshop.** The Founder's server runs the first node alone, to build and try the chain.
 - **Beta: a testnet.** Four validators on separate machines, membership as it already works today, and the founding term's rules tried out using pretend coins.
@@ -226,6 +276,9 @@ Three proofs keep them honest. Each answers a different question, and none can d
 | Every language the game speaks | The EU's rule that its laws are published in all official languages |
 | The yearly spending ceiling | The ceilings of the EU's long-term budget |
 | Validators who keep watch in turns | The councillors on duty in Athens, day and night |
+| Honours that carry no power | The wreaths of the Greek games: glory, and no office |
+| An equal budget for every field | The EU's programmes for research, culture and education |
+| The truce | The truce the Greek cities kept during their games |
 
 ---
 
