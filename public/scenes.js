@@ -142,3 +142,102 @@ export function homeScene(label) {
     </g>
   </svg>`;
 }
+
+// ---------- sketches: small sticker drawings for the choices a player makes ----------
+// Who is playing (a person, a cat, a dog, a snake, a mouse, an AI), who they play against (Beep the robot, another
+// player's board, a world that grows) and how a player is kept. Drawn like the home scene, each on its own pastel
+// tile, so it reads the same by day and by night. A sketch never carries the meaning alone: its card says it in words.
+const INK = '#1E2A44';
+const person = (shirt, hair) => `<path d="M10 64v-5a22 17 0 0 1 44 0v5Z" fill="${shirt}"/><circle cx="32" cy="29" r="16" fill="#F6D7B8"/>
+  <path d="M16 27a16 16 0 0 1 32 0c-4-7-10-9-16-9s-12 2-16 9Z" fill="${hair}"/>
+  <circle cx="26" cy="31" r="2" fill="${INK}"/><circle cx="38" cy="31" r="2" fill="${INK}"/>
+  <circle cx="21.500" cy="36.500" r="3" fill="#F4A9A0" opacity=".7"/><circle cx="42.500" cy="36.500" r="3" fill="#F4A9A0" opacity=".7"/>
+  <path d="M26 37q6 6 12 0" fill="none" stroke="${INK}" stroke-width="2.200" stroke-linecap="round"/>`;
+// A robot. Beep, the game's own AI, has square eyes and a straight mouth; a player who is an AI has round eyes and a smile.
+const robot = (body, dark, light, friendly) => `<path d="M32 7v9" stroke="${INK}" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="7" r="4.500" fill="${light}" stroke="${INK}" stroke-width="2"/>
+  <rect x="5" y="27" width="8" height="14" rx="4" fill="${dark}"/><rect x="51" y="27" width="8" height="14" rx="4" fill="${dark}"/>
+  <path d="M22 64v-3a10 8 0 0 1 20 0v3Z" fill="${dark}"/>
+  <rect x="11" y="15" width="42" height="36" rx="10" fill="${body}" stroke="${INK}" stroke-width="3"/>
+  ${friendly ? `<circle cx="24" cy="30" r="5" fill="${INK}"/><circle cx="40" cy="30" r="5" fill="${INK}"/><circle cx="22.500" cy="28.500" r="1.700" fill="#fff"/><circle cx="38.500" cy="28.500" r="1.700" fill="#fff"/>
+  <path d="M24 41q8 7 16 0" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>`
+    : `<rect x="19" y="24" width="9" height="11" rx="3" fill="${INK}"/><rect x="36" y="24" width="9" height="11" rx="3" fill="${INK}"/><rect x="21" y="26" width="3" height="3" rx="1" fill="#fff"/><rect x="38" y="26" width="3" height="3" rx="1" fill="#fff"/>
+  <path d="M23 43h18" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>`}`;
+const heartAt = (x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})"><path d="M0 7C-13-3-6-13 0-6C6-13 13-3 0 7Z" fill="#FF5D7A" stroke="#fff" stroke-width="1.600" stroke-linejoin="round"/></g>`;
+const shackle = `<path d="M21 31v-10a11 11 0 0 1 22 0v10" fill="none" stroke="${INK}" stroke-width="4.500" stroke-linecap="round"/>`;
+const cells = (x, y, size, gap, n, live) => { // a little board: n by n squares, the live ones in blue
+  let out = '';
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) out += `<rect x="${x + i * (size + gap)}" y="${y + j * (size + gap)}" width="${size}" height="${size}" rx="1" fill="${live.includes(j * n + i) ? '#1F5FA8' : '#E9E2D0'}"/>`;
+  return out;
+};
+const SKETCHES = {
+  human: ['#FFE9C9', person('#1F5FA8', '#5B3A1E')],
+  cat: ['#FFE3D3', `<path d="M13 31 15 9l15 11Z" fill="#F0A04B"/><path d="M51 31 49 9 34 20Z" fill="#F0A04B"/><path d="M17 24l1-9 7 5Z" fill="#F7C6B0"/><path d="M47 24l-1-9-7 5Z" fill="#F7C6B0"/>
+    <ellipse cx="32" cy="37" rx="21" ry="18" fill="#F0A04B"/><path d="M32 20v6M26 21l1.500 5M38 21l-1.500 5" stroke="#C97A2B" stroke-width="2.400" stroke-linecap="round"/>
+    <ellipse cx="32" cy="44" rx="10" ry="7" fill="#FFE8CC"/>
+    <ellipse cx="23" cy="35" rx="3.600" ry="4.400" fill="#2E9D5B"/><ellipse cx="23" cy="35" rx="1.200" ry="3.400" fill="${INK}"/><ellipse cx="41" cy="35" rx="3.600" ry="4.400" fill="#2E9D5B"/><ellipse cx="41" cy="35" rx="1.200" ry="3.400" fill="${INK}"/>
+    <path d="M29.500 40.500h5l-2.500 3Z" fill="#F08AA0"/><path d="M32 43.500q-3 4-6.500 1.500M32 43.500q3 4 6.500 1.500" fill="none" stroke="${INK}" stroke-width="1.700" stroke-linecap="round"/>
+    <path d="M20 43 7 40M20 46 7 48M44 43l13-3M44 46l13 2" stroke="${INK}" stroke-width="1.300" stroke-linecap="round"/>`],
+  dog: ['#DCEBFA', `<path d="M14 20q-9 5-7 24 2 8 8 4 5-11 5-25Z" fill="#8A5527"/><path d="M50 20q9 5 7 24-2 8-8 4-5-11-5-25Z" fill="#8A5527"/>
+    <ellipse cx="32" cy="31" rx="18" ry="17" fill="#D9A066"/><ellipse cx="32" cy="40" rx="11.500" ry="9" fill="#F1D9B5"/>
+    <circle cx="25" cy="28" r="2.300" fill="${INK}"/><circle cx="39" cy="28" r="2.300" fill="${INK}"/><ellipse cx="32" cy="35.500" rx="4.400" ry="3.300" fill="${INK}"/>
+    <path d="M32 38.500v3.500M32 42q-4 4-7.500 1M32 42q4 4 7.500 1" fill="none" stroke="${INK}" stroke-width="1.700" stroke-linecap="round"/>
+    <path d="M29.300 45q0 7.500 2.700 7.500t2.700-7.500Z" fill="#F08AA0"/>
+    <path d="M19 53q13 7 26 0" fill="none" stroke="#D64545" stroke-width="4" stroke-linecap="round"/><circle cx="32" cy="58.500" r="2.800" fill="#F8D34C"/>`],
+  snake: ['#E3F4E6', `<path d="M48 49q9 1 10-7" fill="none" stroke="#2E9D5B" stroke-width="4.500" stroke-linecap="round"/>
+    <ellipse cx="29" cy="48" rx="21" ry="9" fill="#2E9D5B"/><path d="M12 47q17 8 34 0" fill="none" stroke="#9BD8AE" stroke-width="2.200" stroke-linecap="round"/>
+    <ellipse cx="29" cy="40" rx="15" ry="7" fill="#37B46A"/><path d="M17 39.500q12 6 24 0" fill="none" stroke="#9BD8AE" stroke-width="2.200" stroke-linecap="round"/>
+    <path d="M29 37q-9-11 1-19 8-5 14-1" fill="none" stroke="#2E9D5B" stroke-width="9" stroke-linecap="round"/>
+    <ellipse cx="45" cy="18" rx="9" ry="7.500" fill="#2E9D5B"/>
+    <circle cx="42" cy="15.500" r="2.600" fill="#fff"/><circle cx="42.600" cy="15.700" r="1.300" fill="${INK}"/><circle cx="49" cy="15.500" r="2.600" fill="#fff"/><circle cx="49.600" cy="15.700" r="1.300" fill="${INK}"/>
+    <path d="M41.500 21q4 2.500 8 0" fill="none" stroke="${INK}" stroke-width="1.500" stroke-linecap="round"/>
+    <path d="M46 23.500v4.500l-2.500 3M46 28l2.500 3" fill="none" stroke="#D64545" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round"/>`],
+  mouse: ['#EFE6F7', `<circle cx="15" cy="20" r="12" fill="#A9AEC0"/><circle cx="15" cy="20" r="7" fill="#F4B6C4"/><circle cx="49" cy="20" r="12" fill="#A9AEC0"/><circle cx="49" cy="20" r="7" fill="#F4B6C4"/>
+    <path d="M32 17c13 0 20 9 20 19 0 9-10 16-20 21-10-5-20-12-20-21 0-10 7-19 20-19Z" fill="#C3C7D6"/>
+    <circle cx="24" cy="34" r="2.400" fill="${INK}"/><circle cx="40" cy="34" r="2.400" fill="${INK}"/>
+    <path d="M27 48 14 44M27 51H13M37 48l13-4M37 51h14" stroke="${INK}" stroke-width="1.300" stroke-linecap="round"/>
+    <rect x="29.800" y="53" width="4.400" height="5.500" rx="1" fill="#fff" stroke="${INK}" stroke-width=".9"/><circle cx="32" cy="50" r="3.600" fill="#F08AA0"/>`],
+  beep: ['#E6ECFA', robot('#C9D6EE', '#8DA2CC', '#E39B1C', false)],
+  ai: ['#DDF3E4', robot('#BFE8D0', '#6FBF93', '#FF5D7A', true)],
+  versus: ['#FFE9C9', `<path d="M1 64v-4a17 14 0 0 1 34 0v4Z" fill="#D64545"/><path d="M4 30a14 14 0 0 1 28 0v17a4 4 0 0 1-8 0V35H12v12a4 4 0 0 1-8 0Z" fill="#7A3E1D"/>
+    <circle cx="18" cy="32" r="12" fill="#F6D7B8"/><path d="M6 31a12 12 0 0 1 24 0c-6-8-18-8-24 0Z" fill="#7A3E1D"/>
+    <circle cx="14" cy="34" r="1.600" fill="${INK}"/><circle cx="22" cy="34" r="1.600" fill="${INK}"/><path d="M14 38.500q4 4 8 0" fill="none" stroke="${INK}" stroke-width="1.700" stroke-linecap="round"/>
+    <g transform="rotate(6 48 40)"><rect x="34" y="26" width="28" height="28" rx="4" fill="#fff" stroke="${INK}" stroke-width="2.500"/>${cells(37.500, 29.500, 4.500, 1, 4, [1, 6, 8, 9, 10])}</g>`],
+  grow: ['#DCEBFA', `<rect x="9" y="9" width="46" height="46" rx="5" fill="#fff" stroke="${INK}" stroke-width="2.500" stroke-dasharray="5 4"/>
+    <rect x="9" y="9" width="23" height="23" rx="4" fill="#BFD6EE" stroke="${INK}" stroke-width="2.500"/>${cells(13, 13, 4.500, 1, 3, [1, 5, 6, 7])}
+    <path d="M37 37l11 11M48 39v9h-9" fill="none" stroke="#1F7A45" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`],
+  anonymous: ['#E6E9F2', `<path d="M10 64v-5a22 17 0 0 1 44 0v5Z" fill="#7D879F"/><circle cx="32" cy="29" r="16" fill="#A9B2C7"/>
+    <path d="M26.500 24.500a5.500 5.500 0 1 1 8.500 4.600c-2 1.400-3 2.400-3 4.900" fill="none" stroke="#fff" stroke-width="3.400" stroke-linecap="round"/><circle cx="32" cy="39.500" r="2.200" fill="#fff"/>`],
+  public: ['#FFF1C9', `<path d="M22 3l10 14L42 3" fill="none" stroke="#1F5FA8" stroke-width="3.500" stroke-linejoin="round" stroke-linecap="round"/>
+    <rect x="9" y="17" width="46" height="38" rx="7" fill="#fff" stroke="${INK}" stroke-width="2.500"/><path d="M9 29v-5a7 7 0 0 1 7-7h32a7 7 0 0 1 7 7v5Z" fill="#D64545" stroke="${INK}" stroke-width="2.500" stroke-linejoin="round"/>
+    <circle cx="32" cy="17" r="2.600" fill="${INK}"/><circle cx="21.500" cy="42" r="6.500" fill="#F6D7B8"/><circle cx="19.300" cy="41.300" r="1" fill="${INK}"/><circle cx="23.700" cy="41.300" r="1" fill="${INK}"/>
+    <path d="M19 44q2.500 2.500 5 0" fill="none" stroke="${INK}" stroke-width="1.200" stroke-linecap="round"/><path d="M33 39h15M33 46h10" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>`],
+  crypto: ['#EDE3FA', `<circle cx="25" cy="25" r="16" fill="#F8D34C" stroke="#C9820F" stroke-width="2.500"/>
+    <g fill="none" stroke="#8A5A00" stroke-width="1.700"><ellipse cx="25" cy="25" rx="11" ry="4.300"/><ellipse cx="25" cy="25" rx="11" ry="4.300" transform="rotate(60 25 25)"/><ellipse cx="25" cy="25" rx="11" ry="4.300" transform="rotate(120 25 25)"/></g><circle cx="25" cy="25" r="2.200" fill="#8A5A00"/>
+    <circle cx="39" cy="41" r="6" fill="#EDE3FA" stroke="${INK}" stroke-width="4"/><path d="M43.500 45.500 57 59M50 52l4-4M54.500 56.500l3.500-3.500" fill="none" stroke="${INK}" stroke-width="3.600" stroke-linecap="round"/>`],
+  device: ['#DDF3E4', `<rect x="19" y="6" width="26" height="52" rx="7" fill="${INK}"/><rect x="22.500" y="12" width="19" height="36" rx="3" fill="#BFD6EE"/>
+    <path d="M24.500 48v-4a7.500 6 0 0 1 15 0v4Z" fill="#1F5FA8"/><circle cx="32" cy="31" r="7" fill="#F6D7B8"/><path d="M25 30a7 7 0 0 1 14 0c-2-3-4.500-4-7-4s-5 1-7 4Z" fill="#5B3A1E"/>
+    <circle cx="29.500" cy="32" r="1" fill="${INK}"/><circle cx="34.500" cy="32" r="1" fill="${INK}"/><path d="M29.500 34.500q2.500 2.500 5 0" fill="none" stroke="${INK}" stroke-width="1.100" stroke-linecap="round"/><circle cx="32" cy="53" r="2.200" fill="#fff"/>`],
+  cloud: ['#E6ECFA', `<path d="M19 47a10.500 10.500 0 0 1 .5-21 14.500 14.500 0 0 1 27.500 3.500 9 9 0 0 1-1 17.500Z" fill="#fff" stroke="${INK}" stroke-width="2.800" stroke-linejoin="round"/>
+    <path d="M24 37l6 6 11-12" fill="none" stroke="#1F7A45" stroke-width="4.500" stroke-linecap="round" stroke-linejoin="round"/>`],
+  share: ['#DCEBFA', `<circle cx="40" cy="40" r="18" fill="#1F5FA8"/><path d="M29 32q4-7 12-6 2 5-3 8-3 6-9 3ZM45 42q7-3 10 3-1 7-7 8-5-3-3-11Z" fill="#3E9B5F"/>
+    <path d="M24 25l5 5" stroke="${INK}" stroke-width="2.600" stroke-linecap="round" stroke-dasharray=".1 5"/>${heartAt(16, 17, 1.150)}`],
+  keep: ['#FFE6DC', `${shackle}<rect x="13" y="29" width="38" height="27" rx="8" fill="#E39B1C"/>${heartAt(32, 43, 0.950)}`],
+  cake: ['#FFE3EC', `<path d="M9 54h46" stroke="${INK}" stroke-width="3" stroke-linecap="round"/><rect x="13" y="32" width="38" height="21" rx="5" fill="#F0B67A"/>
+    <path d="M13 37a5 5 0 0 1 5-5h28a5 5 0 0 1 5 5v3q-4.750 5-9.500 0-4.750 5-9.500 0-4.750 5-9.500 0-4.750 5-9.500 0Z" fill="#fff"/>
+    <circle cx="20" cy="48" r="1.500" fill="#D64545"/><circle cx="29" cy="49" r="1.500" fill="#2E9D5B"/><circle cx="38" cy="47.500" r="1.500" fill="#1F5FA8"/><circle cx="45" cy="49" r="1.500" fill="#D64545"/>
+    <rect x="30" y="18" width="4" height="14" rx="1.500" fill="#1F5FA8"/><path d="M32 7q5.500 6 0 11-5.500-5 0-11Z" fill="#E39B1C"/>`],
+  lock: ['#FFF1C9', `${shackle}<rect x="11" y="28" width="42" height="28" rx="8" fill="#1F5FA8"/><circle cx="20" cy="42" r="3" fill="#fff"/><circle cx="28" cy="42" r="3" fill="#fff"/><circle cx="36" cy="42" r="3" fill="#fff"/><circle cx="44" cy="42" r="3" fill="#fff"/>`],
+  plus: ['#DDF3E4', `<circle cx="32" cy="32" r="20" fill="#fff" stroke="#1F7A45" stroke-width="3" stroke-dasharray="6 5"/><path d="M32 22v20M22 32h20" stroke="#1F7A45" stroke-width="5.500" stroke-linecap="round"/>`],
+  earth: ['#E9E3F7', `<circle cx="32" cy="33" r="22" fill="#1F5FA8"/><path d="M17 24q5-9 15-8 3 6-3 10-4 7-11 4ZM38 36q9-4 13 4-1 8-9 10-6-3-4-14ZM20 43q6-2 8 4-2 6-7 4Z" fill="#3E9B5F"/>
+    <circle cx="26" cy="32" r="2.200" fill="#FDF3C8"/><circle cx="38" cy="30" r="2.200" fill="#FDF3C8"/><path d="M27 39q6 5 12-1" fill="none" stroke="#FDF3C8" stroke-width="2.200" stroke-linecap="round"/>`],
+};
+export const SKETCH_NAMES = Object.keys(SKETCHES);
+// A splash of paint in a team's colour, for the favourite-colour question.
+export const paintBlob = (colour) => `<svg class="sketch" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#FFF8EA"/>
+  <path d="M33 9c7-1 9 6 15 8s9 7 7 14 3 11-3 17-11 2-17 6-14 1-18-6-7-9-3-17-1-11 4-16 8-5 15-6Z" fill="${colour}"/><circle cx="12" cy="14" r="3.500" fill="${colour}"/><circle cx="55" cy="52" r="2.600" fill="${colour}"/>
+  <path d="M22 22q5-6 12-6" fill="none" stroke="#fff" stroke-width="3.200" stroke-linecap="round" opacity=".55"/></svg>`;
+// With a label the drawing is read out; without one it is decoration next to words that already say it.
+export function sketch(name, label = '') {
+  const [paper, drawing] = SKETCHES[name] || SKETCHES.human;
+  return `<svg class="sketch" viewBox="0 0 64 64" ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'}><rect width="64" height="64" rx="16" fill="${paper}"/>${drawing}</svg>`;
+}
