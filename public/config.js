@@ -18,9 +18,15 @@ export const MIN_AGE = 16;
 // The AI opponent. Pip stays the narrating character; Beep is the one who takes the other side.
 export const AI_NAME = 'Beep';
 // Boards drawn by Beep, shaped like a finished game: { id, small, big, guess }. None yet: the owner decides what they are.
+/**
+ * A finished game's start: small = 64 and big = 256 cells, one digit (0 or 1) per cell.
+ * @typedef {{ id: string, small: string, big: string, guess: 'lives' | 'dies' }} PresetGame
+ */
+/** @type {PresetGame[]} */
 export const AI_BOARDS = [];
 // The owner's own music. When this is a file address, it plays on a loop at the chosen volume instead of the synth tune.
 // Leave it null until the file exists: no request is made for a missing file.
+/** @type {string | null} */
 export const MUSIC_TRACK_URL = null;
 // The family of sites, with the roles the owner gave them on 14 Dec 2026:
 //   crossroads  the signpost between the sites, and the home of the Game of Life, made with kids in mind. He wrote
@@ -32,11 +38,14 @@ export const SITES = { crossroads: 'https://malign.io', crypto: 'https://gameofl
 // The maker's public key, for checking the signed books (Ed25519, base64url). Only its private half can sign, and
 // that half lives on the server alone (SIGN_KEY_FILE in /etc/game/game.env). Empty until the owner makes the key on
 // the VPS with  node scripts/sign-tags.mjs --new-key /etc/game/sign-key.pem  and pastes the printed line here.
+/** @type {string | null} */
 export const SIGN_PUBLIC_KEY = null;
 // Where players under MIN_AGE are sent: the children's site. Not decided yet, so null: no link and no redirect until an address is given.
+/** @type {string | null} */
 export const CHILD_SITE_URL = null;
 export const CHILD_REDIRECT_SECONDS = 12;
 export const COSMOS_CHAIN_ID = 'cosmoshub-4';
+/** @type {Record<string, string>} */
 export const LANGUAGES = {
   en: 'English', de: 'Deutsch', nl: 'Nederlands', da: 'Dansk', sv: 'Svenska',
   cs: 'Čeština', sk: 'Slovenčina', pl: 'Polski', uk: 'Українська', ru: 'Русский',
@@ -64,8 +73,10 @@ export const LANGUAGES = {
   cat: 'Meow', dog: 'Woof', snake: 'Hiss', mouse: 'Squeak',
 };
 // How the language page groups them. Only languages with a real translation can be chosen.
+/** @type {[string, string[]][]} */
 export const LANGUAGE_GROUPS = [['Germanic', ['en', 'de', 'nl', 'da', 'sv', 'no']], ['Slavic', ['cs', 'sk', 'pl', 'uk', 'ru']], ['Romance', ['es', 'fr', 'it', 'pt', 'ro']], ['East Asian', ['zh', 'ja', 'ko']], ['Semitic', ['ar', 'he']], ['Southeast Asian', ['vi', 'id', 'th']], ['Turkic', ['tr']], ['Hellenic', ['el']], ['Uralic', ['hu', 'fi']], ['Indo-Iranian', ['hi', 'bn', 'fa', 'ur']], ['Africa', ['sw']], ['Austronesian', ['tl', 'ms']], ['Animal', ['cat', 'dog', 'snake', 'mouse']]];
 // Languages nobody has translated yet, by family, each written in its own name.
+/** @type {[string, string[]][]} */
 export const LANGUAGES_WANTED = [
   ['Germanic', ['Íslenska', 'Afrikaans', 'ייִדיש']],
   ['Slavic', ['Български', 'Српски', 'Hrvatski', 'Slovenščina', 'Беларуская', 'Македонски']],
@@ -94,6 +105,7 @@ export const AGE_GROUPS = ['16-17', '18-24', '25-44', '45-64', '65+'];
 // Fill in one entry per player once their boards are recorded. Names and boards are never invented here.
 // Each game is { id, small, big, guess } with small = 64 and big = 256 cells of 0 or 1, and guess 'lives' or 'dies'.
 // Shown publicly, so only the family's own nicknames are used here, never their real names.
+/** @type {{ role: string, name: string, kind: string, games: PresetGame[] }[]} */
 export const PRESET_WORLD = [
   { role: 'player', name: 'Mom', kind: 'human', games: [] },
   { role: 'player', name: 'Dad', kind: 'human', games: [] },
@@ -104,6 +116,7 @@ export const PRESET_WORLD = [
 // at least three months), gamma (testing on a Cosmos public chain), omega (public life).
 export const MILESTONE = 'alpha';
 // The three teams and their colours. This round's question: which colour is the best colour?
+/** @type {Record<string, string>} */
 export const TEAM_COLORS = { red: '#D64545', green: '#2E9D5B', blue: '#1F5FA8' };
 
 // Pip's heroes: the owner's dedication, and the goal of the whole game: the people he wants it to reach.
@@ -111,6 +124,7 @@ export const TEAM_COLORS = { red: '#D64545', green: '#2E9D5B', blue: '#1F5FA8' }
 // person changes; a person is named because the owner asked for that name, and a name is never translated.
 // `memory` marks a hero who is no longer alive. `reached` is set by hand, on the day a hero has really seen the game.
 // The more friends Pip has, the nicer the world is.
+/** @type {{ icon: string, who: string, title: string, memory?: boolean, office?: boolean, reached?: boolean }[]} */
 export const PIP_FRIENDS = [
   { icon: '⚡', who: 'Nikola Tesla', title: 'Inventor', memory: true },
   { icon: '🚀', who: 'Mr. Elon Musk', title: 'Builder of space rockets and electric cars' },

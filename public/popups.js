@@ -15,10 +15,25 @@
 // It goes on the preferred side when it fits there, otherwise on the other side, otherwise where there is more
 // room. It never leaves the screen. `arrow` is how far from the pop-up's left edge its little arrow sits, so the
 // arrow points at the middle of the anchor.
+/** @typedef {{ left: number, top: number, width: number, height: number }} Box */
+/** @typedef {{ width: number, height: number }} Size */
+/** @typedef {{ gap?: number, margin?: number, prefer?: 'above' | 'below' }} PlaceOptions */
+/**
+ * A tour step, in the shape Driver.js uses. Without an element the card sits in the middle of the screen.
+ * @typedef {{ element?: string, popover: { title: string, description: string, link?: { label: string, href: string } } }} TourStep
+ */
+/**
+ * @param {{ left: number, top: number, width: number, height: number }} anchor
+ * @param {Size} size
+ * @param {Size} screen
+ * @param {PlaceOptions} [options]
+ * @returns {{ side: 'above' | 'below', left: number, top: number, arrow: number }}
+ */
 export function placeNear(anchor, size, screen, { gap = 10, margin = 8, prefer = 'above' } = {}) {
   const roomAbove = anchor.top - gap - margin, roomBelow = screen.height - (anchor.top + anchor.height) - gap - margin;
   const fits = { above: size.height <= roomAbove, below: size.height <= roomBelow };
   const other = prefer === 'above' ? 'below' : 'above';
+  /** @type {'above' | 'below'} */
   const side = fits[prefer] ? prefer : fits[other] ? other : roomAbove >= roomBelow ? 'above' : 'below';
   const wanted = side === 'above' ? anchor.top - gap - size.height : anchor.top + anchor.height + gap;
   const top = Math.max(margin, Math.min(wanted, screen.height - margin - size.height));
@@ -28,8 +43,10 @@ export function placeNear(anchor, size, screen, { gap = 10, margin = 8, prefer =
   return { side, left: Math.round(left), top: Math.round(top), arrow: Math.round(arrow) };
 }
 
+/** @returns {Size} */
 const screenBox = () => ({ width: document.documentElement.clientWidth, height: innerHeight });
 // Moves a pop-up next to a box on the page and aims its arrow (the .pop styles draw it from data-side and --arrow).
+/** @param {HTMLElement} node @param {Box} box @param {PlaceOptions} [options] */
 function put(node, box, options) {
   const at = placeNear(box, { width: node.offsetWidth, height: node.offsetHeight }, screenBox(), options);
   node.style.left = `${at.left}px`; node.style.top = `${at.top}px`;
@@ -39,21 +56,34 @@ function put(node, box, options) {
 
 // Everything on the page except `keep` goes out of reach: no clicks, no Tab key, not read aloud.
 // Returns the function that brings it back. Only what this call put aside is brought back.
+/** @param {...(Element | null | undefined)} keep @returns {() => void} */
 export function setAside(...keep) {
-  const hushed = [...document.body.children].filter((n) => !keep.includes(n) && n.tagName !== 'SCRIPT' && !n.inert);
+  const hushed = /** @type {HTMLElement[]} */ ([...document.body.children]).filter((n) => !keep.includes(n) && n.tagName !== 'SCRIPT' && !n.inert);
   for (const n of hushed) n.inert = true;
   return () => { for (const n of hushed) n.inert = false; };
 }
 
 // ---------- tips ----------
 let tipsInstalled = false;
+/** @param {{ holdMs?: number, lingerMs?: number }} [options] */
 export function installTips({ holdMs = 450, lingerMs = 2600 } = {}) {
   if (tipsInstalled) return;
   tipsInstalled = true;
   const tip = document.createElement('div');
   tip.className = 'tip pop'; tip.id = 'tip'; tip.setAttribute('role', 'tooltip'); tip.hidden = true;
   document.body.append(tip);
-  let owner = null, hideTimer = null, holdTimer = null, held = null, from = null, byHold = false;
+  /** @type {Element | null} */
+  let owner = null;
+  /** @type {ReturnType<typeof setTimeout> | undefined} */
+  let hideTimer;
+  /** @type {ReturnType<typeof setTimeout> | null} */
+  let holdTimer = null; // clearTimeout(null) does nothing, as it should
+  /** @type {Element | null} */
+  let held = null;
+  /** @type {number[]} */
+  let from = [];
+  let byHold = false;
+  /** @param {Element} target */
   const show = (target) => {
     const text = target.getAttribute('data-tip');
     if (!text) return;
@@ -65,18 +95,19 @@ export function installTips({ holdMs = 450, lingerMs = 2600 } = {}) {
     put(tip, target.getBoundingClientRect(), { gap: 12 });
   };
   const hide = () => { clearTimeout(hideTimer); if (owner) owner.removeAttribute('aria-describedby'); owner = null; byHold = false; tip.hidden = true; };
-  const tipped = (node, selector = '[data-tip]') => (node && node.closest ? node.closest(selector) : null);
+  /** @param {EventTarget | null} node @param {string} [selector] @returns {Element | null} */
+  const tipped = (node, selector = '[data-tip]') => (node && /** @type {Element} */ (node).closest ? /** @type {Element} */ (node).closest(selector) : null);
 
   // The mouse rests on it.
   document.addEventListener('pointerover', (e) => { if (e.pointerType !== 'mouse') return; const t = tipped(e.target); if (t && t !== owner) show(t); else if (!t) hide(); });
   // The keyboard reaches it. (A tap also gives focus, but then the button is being used, not asked about.)
-  document.addEventListener('focusin', (e) => { const t = tipped(e.target); if (t && e.target.matches(':focus-visible')) show(t); });
+  document.addEventListener('focusin', (e) => { const t = tipped(e.target); if (t && /** @type {Element} */ (e.target).matches(':focus-visible')) show(t); });
   document.addEventListener('focusout', () => { if (!byHold) hide(); }); // a held tip stays a moment after the finger lifts
   document.addEventListener('scroll', hide, true);
   // A finger holds it down. Links are left alone: holding a link belongs to the browser's own menu.
-  const letGo = () => { clearTimeout(holdTimer); holdTimer = null; if (held) { clearTimeout(hideTimer); hideTimer = setTimeout(hide, lingerMs); } };
+  const letGo = () => { clearTimeout(/** @type {ReturnType<typeof setTimeout>} */ (holdTimer)); holdTimer = null; if (held) { clearTimeout(hideTimer); hideTimer = setTimeout(hide, lingerMs); } };
   document.addEventListener('pointerdown', (e) => {
-    clearTimeout(holdTimer); held = null;
+    clearTimeout(/** @type {ReturnType<typeof setTimeout>} */ (holdTimer)); held = null;
     if (e.pointerType === 'mouse') return;
     hide();
     const target = tipped(e.target, 'button[data-tip]');
@@ -84,27 +115,34 @@ export function installTips({ holdMs = 450, lingerMs = 2600 } = {}) {
     from = [e.clientX, e.clientY];
     holdTimer = setTimeout(() => { holdTimer = null; held = target; show(target); byHold = true; }, holdMs);
   }, true);
-  document.addEventListener('pointermove', (e) => { if (holdTimer && Math.hypot(e.clientX - from[0], e.clientY - from[1]) > 10) { clearTimeout(holdTimer); holdTimer = null; } }, true);
+  document.addEventListener('pointermove', (e) => { if (holdTimer && Math.hypot(e.clientX - from[0], e.clientY - from[1]) > 10) { clearTimeout(/** @type {ReturnType<typeof setTimeout>} */ (holdTimer)); holdTimer = null; } }, true);
   document.addEventListener('pointerup', letGo, true);
   document.addEventListener('pointercancel', letGo, true);
   // The press that asked the question does not also press the button.
-  document.addEventListener('click', (e) => { if (held && held.contains(e.target)) { e.preventDefault(); e.stopPropagation(); } held = null; }, true);
+  document.addEventListener('click', (e) => { if (held && held.contains(/** @type {Node | null} */ (e.target))) { e.preventDefault(); e.stopPropagation(); } held = null; }, true);
   document.addEventListener('contextmenu', (e) => { if (held || (holdTimer && tipped(e.target, 'button[data-tip]'))) e.preventDefault(); });
 }
 
 // ---------- the tour ----------
+/** @type {{ remove: () => void } | null} */
 let active = null;
+/**
+ * @param {TourStep[]} steps
+ * @param {{ done?: string, next?: string, back?: string, close?: string, onEnd?: () => void }} [words]
+ */
 export function startTour(steps, { done = 'Done', next = 'Next', back = 'Back', close = 'Close', onEnd = () => {} } = {}) {
   endTour();
   const shown = steps.filter((s) => !s.element || document.querySelector(s.element));
   if (!shown.length) return;
+  /** @param {string} cls */
   const make = (cls) => { const n = document.createElement('div'); n.className = cls; return n; };
   const veil = make('tour-veil'), ring = make('tour-ring'), card = make('tour-card pop');
   card.setAttribute('role', 'dialog'); card.setAttribute('aria-modal', 'true'); card.setAttribute('aria-labelledby', 'tour-title');
-  const before = document.activeElement;
+  const before = /** @type {HTMLElement | null} */ (document.activeElement);
   document.body.append(veil, ring, card);
   const release = setAside(veil, ring, card);
   let index = 0;
+  /** @returns {Element | null} */
   const target = () => { const s = shown[index]; return s.element ? document.querySelector(s.element) : null; };
   // Where the ring and the card go. Cheap, so it also runs when the page scrolls or the window changes.
   const position = () => {
@@ -117,14 +155,20 @@ export function startTour(steps, { done = 'Done', next = 'Next', back = 'Back', 
       return;
     }
     const r = t.getBoundingClientRect(), pad = 6, s = screenBox();
-    const box = { left: Math.max(2, r.left - pad), top: Math.max(2, r.top - pad) };
+    const box = /** @type {Box} */ ({ left: Math.max(2, r.left - pad), top: Math.max(2, r.top - pad) }); // width and height follow
     box.width = Math.min(s.width - 2, r.right + pad) - box.left; box.height = Math.min(s.height - 2, r.bottom + pad) - box.top;
     Object.assign(ring.style, { display: 'block', left: `${box.left}px`, top: `${box.top}px`, width: `${box.width}px`, height: `${box.height}px` });
     put(card, box, { prefer: 'below', gap: 14 });
   };
   const draw = () => {
     const step = shown[index], last = index === shown.length - 1;
+    /**
+     * @template {keyof HTMLElementTagNameMap} K
+     * @param {K} tag @param {string} text @param {Partial<HTMLElementTagNameMap[K]> | Record<string, unknown>} [attrs]
+     * @returns {HTMLElementTagNameMap[K]}
+     */
     const node = (tag, text, attrs = {}) => { const n = document.createElement(tag); n.textContent = text; Object.assign(n, attrs); return n; };
+    /** @param {string} label @param {string} cls @param {() => void} fn */
     const button = (label, cls, fn) => node('button', label, { type: 'button', className: 'btn ' + cls, onclick: fn });
     const row = make('tour-row');
     row.append(button(close, 'quiet', endTour), ...(index ? [button(back, '', () => { index--; draw(); })] : []),
@@ -134,8 +178,9 @@ export function startTour(steps, { done = 'Done', next = 'Next', back = 'Back', 
     const t = target();
     if (t) t.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     position();
-    card.querySelector('.btn.primary').focus({ preventScroll: true });
+    /** @type {HTMLElement} */ (card.querySelector('.btn.primary')).focus({ preventScroll: true });
   };
+  /** @param {KeyboardEvent} e */
   const keys = (e) => {
     if (e.key === 'Escape') endTour();
     else if (e.key === 'ArrowRight' && index < shown.length - 1) { index++; draw(); }
@@ -157,8 +202,10 @@ export function endTour() { if (active) { const a = active; active = null; a.rem
 export const touring = () => !!active;
 
 // ---------- a short word ----------
-let sayTimer = null;
+/** @type {ReturnType<typeof setTimeout> | undefined} */
+let sayTimer;
 export function unsay() { clearTimeout(sayTimer); document.querySelectorAll('.toast.brief').forEach((n) => n.remove()); }
+/** @param {string} text @param {number} [ms] */
 export function say(text, ms = 3800) {
   unsay();
   const note = document.createElement('div');

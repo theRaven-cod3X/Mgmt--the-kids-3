@@ -4,6 +4,10 @@
 import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import { checkNickname, cleanNickname, suggestNickname } from '../public/nickname.js';
 
+/** @typedef {{ ok: boolean, suggestion: string | null }} AiVerdict */
+/** @typedef {(name: string) => Promise<AiVerdict>} NicknameAi */
+
+/** @param {string} name */
 export function nicknamePrompt(name) {
   return [
     { role: 'system', content: [
@@ -17,8 +21,10 @@ export function nicknamePrompt(name) {
   ];
 }
 
+/** @param {{ apiKey?: string, model?: string, fetchImpl?: typeof fetch }} [options] @returns {NicknameAi | null} */
 export function createNicknameAi({ apiKey = process.env.OPENAI_API_KEY, model = process.env.OPENAI_MODEL, fetchImpl = fetch } = {}) {
   if (!apiKey || !model) return null;
+  /** @param {string} name */
   return async function judge(name) {
     const response = await fetchImpl('https://api.openai.com/v1/chat/completions', {
       method: 'POST',
@@ -27,8 +33,8 @@ export function createNicknameAi({ apiKey = process.env.OPENAI_API_KEY, model = 
       signal: AbortSignal.timeout(8000),
     });
     if (!response.ok) throw new Error(`OpenAI answered ${response.status}`);
-    const data = await response.json();
-    const verdict = JSON.parse(String(data.choices?.[0]?.message?.content || '{}'));
+    const data = /** @type {{ choices?: { message?: { content?: unknown } }[] }} */ (await response.json());
+    const verdict = /** @type {{ ok?: unknown, suggestion?: unknown }} */ (JSON.parse(String(data.choices?.[0]?.message?.content || '{}')));
     if (typeof verdict.ok !== 'boolean') throw new Error('No verdict');
     return { ok: verdict.ok, suggestion: typeof verdict.suggestion === 'string' ? verdict.suggestion : null };
   };
@@ -37,8 +43,12 @@ export function createNicknameAi({ apiKey = process.env.OPENAI_API_KEY, model = 
 // secret signs approvals. Set NICKNAME_SECRET so approvals survive a restart; without it a new one is made at each start
 // and players are simply checked again.
 // ChatGPT is asked at most dailyCap times in one UTC day (NICKNAME_DAILY_CAP); past that the rules decide alone until midnight.
+/**
+ * @param {{ ai?: NicknameAi | null, secret?: string, dailyCap?: number, now?: () => Date }} [options]
+ */
 export function createNicknameGate({ ai = null, secret = process.env.NICKNAME_SECRET || randomBytes(32).toString('hex'),
   dailyCap = Number.parseInt(process.env.NICKNAME_DAILY_CAP || '2000', 10), now = () => new Date() } = {}) {
+  /** @type {Map<string, AiVerdict>} */
   const verdicts = new Map(); // ChatGPT's answers, so the same name is not asked about twice; memory only
   const calls = { day: '', count: 0 };
   const aiAllowed = () => {
@@ -48,10 +58,13 @@ export function createNicknameGate({ ai = null, secret = process.env.NICKNAME_SE
     calls.count++;
     return true;
   };
+  /** @type {(name: string) => string} */
   const sign = (name) => createHmac('sha256', secret).update(`nickname:v1:${name}`).digest('base64url');
+  /** @type {(suggestion: string | null) => string} */
   const friendly = (suggestion) => { const s = checkNickname(suggestion); return s.ok && s.name ? s.name : suggestNickname(); };
   return {
     usesAi: !!ai,
+    /** @param {unknown} text */
     async check(text) {
       const local = checkNickname(text);
       if (!local.name) return { ok: false, reason: 'empty', suggestion: suggestNickname() };
@@ -59,12 +72,13 @@ export function createNicknameGate({ ai = null, secret = process.env.NICKNAME_SE
       const name = local.name, key = name.toLowerCase();
       let verdict = verdicts.get(key) || null;
       if (!verdict && ai && aiAllowed()) {
-        try { verdict = await ai(name); verdicts.set(key, verdict); if (verdicts.size > 5000) verdicts.delete(verdicts.keys().next().value); } catch { verdict = null; }
+        try { verdict = await ai(name); verdicts.set(key, verdict); if (verdicts.size > 5000) verdicts.delete(/** @type {string} */ (verdicts.keys().next().value)); } catch { verdict = null; }
       }
       if (verdict && !verdict.ok) return { ok: false, reason: 'rude', suggestion: friendly(verdict.suggestion), checkedBy: 'ai' };
       return { ok: true, name, token: sign(name), checkedBy: verdict ? 'ai' : 'rules' };
     },
     // The approved name, or null.
+    /** @param {unknown} text @param {unknown} token @returns {string | null} */
     approved(text, token) {
       const name = cleanNickname(text);
       if (!name || typeof token !== 'string' || !checkNickname(name).ok) return null;
@@ -73,3 +87,4 @@ export function createNicknameGate({ ai = null, secret = process.env.NICKNAME_SE
     },
   };
 }
+/** @typedef {ReturnType<typeof createNicknameGate>} NicknameGate */

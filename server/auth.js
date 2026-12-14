@@ -10,25 +10,34 @@
 // 3. A session is a random token held by the device; the server keeps only its SHA-256 hash, for 30 days.
 import { createHash, createHmac, createPublicKey, randomBytes, timingSafeEqual, verify } from 'node:crypto';
 
+/** @typedef {import('./types.js').Store} Store */
+// The claims of a Google ID token that this server checks.
+/** @typedef {{ aud: string, iss: string, sub: string, exp: number, iat: number }} GoogleClaims */
+/** @typedef {{ kid: string, kty: string, n: string, e: string }} GoogleKey */
+
 export const SESSION_DAYS = 30;
 export const VERDICTS = ['possibly-human', 'unverified', 'ai', 'unchecked'];
 const VERDICT_MS = 24 * 60 * 60_000; // a signed verdict is good for a day: long enough to finish registering
+/** @type {(text: string) => string} */
 const sha = (text) => createHash('sha256').update(text).digest('hex');
+/** @type {(a: unknown, b: unknown) => boolean} */
 const sameText = (a, b) => { const x = Buffer.from(String(a)), y = Buffer.from(String(b)); return x.length === y.length && timingSafeEqual(x, y); };
 
 // ---------- Cloudflare Turnstile ----------
+/** @param {{ secret?: string, siteKey?: string, fetchImpl?: typeof fetch }} [options] */
 export function createTurnstile({ secret = process.env.TURNSTILE_SECRET_KEY, siteKey = process.env.TURNSTILE_SITE_KEY, fetchImpl = fetch } = {}) {
   if (!secret || !siteKey) return null;
   return {
     siteKey,
     // true when Cloudflare says the token is valid. Never throws: a failure is simply not a pass.
+    /** @param {unknown} token @returns {Promise<boolean>} */
     async passes(token) {
       if (typeof token !== 'string' || !token || token.length > 2048) return false;
       try {
         const response = await fetchImpl('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
           method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ secret, response: token }), signal: AbortSignal.timeout(8000),
         });
-        const data = await response.json();
+        const data = /** @type {{ success?: unknown }} */ (await response.json());
         return data.success === true;
       } catch { return false; }
     },
@@ -36,10 +45,14 @@ export function createTurnstile({ secret = process.env.TURNSTILE_SECRET_KEY, sit
 }
 
 // A verdict the server signed, so the browser can hand it back at registration: "verdict.time.signature".
+/** @param {string} secret */
 export function verdictSigner(secret) {
+  /** @type {(verdict: string, at: number) => string} */
   const sign = (verdict, at) => createHmac('sha256', secret).update(`human:v1:${verdict}:${at}`).digest('base64url');
   return {
+    /** @param {string} verdict @param {number} [at] */
     seal(verdict, at = Date.now()) { return `${verdict}.${at}.${sign(verdict, at)}`; },
+    /** @param {unknown} proof @param {number} [now] @returns {{ verdict: string, at: string } | null} */
     open(proof, now = Date.now()) {
       const [verdict, at, mac] = String(proof || '').split('.');
       if (!VERDICTS.includes(verdict) || !/^\d{10,15}$/.test(at || '') || !mac) return null;
@@ -51,25 +64,32 @@ export function verdictSigner(secret) {
 
 // ---------- Google sign-in ----------
 const GOOGLE_ISSUERS = ['accounts.google.com', 'https://accounts.google.com'];
+/** @param {{ clientId?: string, fetchImpl?: typeof fetch, now?: () => number }} [options] */
 export function createGoogleVerifier({ clientId = process.env.GOOGLE_CLIENT_ID, fetchImpl = fetch, now = () => Date.now() } = {}) {
   if (!clientId) return null;
+  /** @type {GoogleKey[] | null} */
   let keys = null, keysUntil = 0;
+  /** @type {() => Promise<GoogleKey[]>} */
   const loadKeys = async () => {
     if (keys && now() < keysUntil) return keys;
     const response = await fetchImpl('https://www.googleapis.com/oauth2/v3/certs', { signal: AbortSignal.timeout(8000) });
     if (!response.ok) throw new Error('Google keys unavailable');
-    keys = (await response.json()).keys || [];
+    keys = /** @type {{ keys?: GoogleKey[] }} */ (await response.json()).keys || [];
     keysUntil = now() + 60 * 60_000;
     return keys;
   };
   return {
     clientId,
     // The token's claims when it is genuine and meant for us, else null.
+    /** @param {unknown} token @returns {Promise<GoogleClaims | null>} */
     async verify(token) {
       const parts = String(token || '').split('.');
-      if (parts.length !== 3 || token.length > 4096) return null;
-      let header, claims;
-      try { header = JSON.parse(Buffer.from(parts[0], 'base64url')); claims = JSON.parse(Buffer.from(parts[1], 'base64url')); } catch { return null; }
+      if (parts.length !== 3 || /** @type {string | unknown[]} */ (token).length > 4096) return null; // with two dots, token is a string or an array
+      /** @type {{ alg?: unknown, kid?: unknown }} */
+      let header;
+      /** @type {GoogleClaims} */
+      let claims;
+      try { header = JSON.parse(String(Buffer.from(parts[0], 'base64url'))); claims = JSON.parse(String(Buffer.from(parts[1], 'base64url'))); } catch { return null; }
       if (header.alg !== 'RS256' || typeof header.kid !== 'string') return null;
       let jwk;
       try { jwk = (await loadKeys()).find((k) => k.kid === header.kid); } catch { return null; }
@@ -83,10 +103,13 @@ export function createGoogleVerifier({ clientId = process.env.GOOGLE_CLIENT_ID, 
 }
 
 // ---------- accounts and sessions ----------
+/** @param {{ store: Store, secret: string, now?: () => Date }} options */
 export function createAccounts({ store, secret, now = () => new Date() }) {
+  /** @type {(sub: string) => string} */
   const subHash = (sub) => createHmac('sha256', secret).update(`google-sub:v1:${sub}`).digest('hex');
   return {
     subHash,
+    /** @param {string} accountId */
     async startSession(accountId) {
       const token = randomBytes(32).toString('base64url');
       const expiresAt = new Date(now().getTime() + SESSION_DAYS * 86_400_000).toISOString();
@@ -94,6 +117,7 @@ export function createAccounts({ store, secret, now = () => new Date() }) {
       return { token, expiresAt };
     },
     // The account behind "Authorization: Bearer <token>", or null.
+    /** @param {import('node:http').IncomingMessage} req */
     async fromRequest(req) {
       const m = /^Bearer ([A-Za-z0-9_-]{40,60})$/.exec(String(req.headers.authorization || ''));
       if (!m) return null;

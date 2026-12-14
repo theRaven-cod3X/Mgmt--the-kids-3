@@ -6,6 +6,7 @@
 
 import { AI_NAME } from '../public/config.js';
 
+/** @type {Record<string, string>} */
 const LANGUAGE_NAMES = {
   en: 'English', cs: 'Czech', de: 'German', es: 'Spanish', sk: 'Slovak', uk: 'Ukrainian', ru: 'Russian', da: 'Danish', sv: 'Swedish',
   fr: 'French', it: 'Italian', pt: 'Portuguese', pl: 'Polish', nl: 'Dutch',
@@ -23,6 +24,7 @@ const LANGUAGE_NAMES = {
   snake: 'English, playfully addressed to a pet snake (a hiss is welcome), while staying fully understandable to a human',
   mouse: 'English, playfully addressed to a pet mouse (a squeak is welcome), while staying fully understandable to a human',
 };
+/** @type {Record<string, string>} */
 const ENDINGS = {
   empty: 'every cell died; the board is empty',
   still: 'the board froze into shapes that no longer change',
@@ -30,6 +32,23 @@ const ENDINGS = {
   restless: 'the board was still changing when the game stopped counting',
 };
 
+// The facts about one game that Pip is told. Nothing about the player but their age group and language.
+/**
+ * @typedef {object} PipFacts
+ * @property {string} guess 'lives' or 'dies'
+ * @property {boolean} right
+ * @property {number} generations
+ * @property {string} ending 'empty', 'still', 'loop' or 'restless'
+ * @property {number} startPopulation
+ * @property {number} population
+ * @property {string | null} [ageGroup]
+ * @property {string} language
+ */
+/** @typedef {{ from: 'pip' | 'you', text: string }} ChatMessage */
+/** @typedef {{ reply: string | null } | { moderated: 'care' | 'unkind' }} ChatAnswer */
+/** @typedef {{ apiKey?: string, model?: string, fetchImpl?: typeof fetch }} OpenAiOptions */
+
+/** @param {PipFacts} facts */
 export function pipPrompt(facts) {
   const audience = facts.ageGroup === '16-17'
     ? 'The player is 16 or 17. Write for a teenager: warm, plain, playful. Nothing dark, frightening or romantic, and no talk of death beyond cells "fading" or "going out".'
@@ -55,8 +74,10 @@ export function pipPrompt(facts) {
   ];
 }
 
+/** @param {OpenAiOptions} [options] @returns {((facts: PipFacts) => Promise<string | null>) | null} */
 export function createPipWriter({ apiKey = process.env.OPENAI_API_KEY, model = process.env.OPENAI_MODEL, fetchImpl = fetch } = {}) {
   if (!apiKey || !model) return null;
+  /** @param {PipFacts} facts */
   return async function writePip(facts) {
     const response = await fetchImpl('https://api.openai.com/v1/chat/completions', {
       method: 'POST',
@@ -65,7 +86,7 @@ export function createPipWriter({ apiKey = process.env.OPENAI_API_KEY, model = p
       signal: AbortSignal.timeout(8000),
     });
     if (!response.ok) throw new Error(`OpenAI answered ${response.status}`);
-    const data = await response.json();
+    const data = /** @type {OpenAiChat} */ (await response.json());
     const text = String(data.choices?.[0]?.message?.content || '').replace(/\s+/g, ' ').trim();
     return text ? text.slice(0, 400) : null;
   };
@@ -75,9 +96,12 @@ export function createPipWriter({ apiKey = process.env.OPENAI_API_KEY, model = p
 // The player talks with Pip; Pip is ChatGPT, and ChatGPT also keeps the talk kind (it moderates).
 // Sent: the last few messages of the chat (text only), the language, and Pip's made-up name. Nothing is stored here:
 // the conversation lives on the player's device. Each user message is checked first by OpenAI's moderation endpoint.
+// What OpenAI's chat completions answer, as far as Pip reads it.
+/** @typedef {{ choices?: { message?: { content?: unknown } }[] }} OpenAiChat */
 export const CHAT_TURNS = 12; // messages of history sent with each question
 export const CHAT_TEXT_MAX = 500; // characters per message
 
+/** @param {{ language?: string, pipName?: string }} [options] */
 export function pipChatPrompt({ language = 'en', pipName = 'Pip' } = {}) {
   return [
     `You are ${pipName}, called Pip the Bot: the friendly bot of Violent Night, a small game built on Conway's Game of Life, for players aged 16 and over.`,
@@ -91,8 +115,10 @@ export function pipChatPrompt({ language = 'en', pipName = 'Pip' } = {}) {
   ].join(' ');
 }
 
+/** @param {OpenAiOptions} [options] @returns {((chat: { messages: ChatMessage[], language: string, pipName: string }) => Promise<ChatAnswer>) | null} */
 export function createPipChat({ apiKey = process.env.OPENAI_API_KEY, model = process.env.OPENAI_MODEL, fetchImpl = fetch } = {}) {
   if (!apiKey || !model) return null;
+  /** @type {(path: string, body: unknown, ms: number) => Promise<unknown>} */
   const post = async (path, body, ms) => {
     const response = await fetchImpl(`https://api.openai.com/v1/${path}`, {
       method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${apiKey}` }, body: JSON.stringify(body), signal: AbortSignal.timeout(ms),
@@ -101,20 +127,21 @@ export function createPipChat({ apiKey = process.env.OPENAI_API_KEY, model = pro
     return response.json();
   };
   // { reply } or { moderated: 'care' | 'unkind' } when the moderation check stops the message.
+  /** @param {{ messages: ChatMessage[], language: string, pipName: string }} chat @returns {Promise<ChatAnswer>} */
   return async function chat({ messages, language, pipName }) {
     const last = messages.filter((m) => m.from === 'you').at(-1);
-    const check = await post('moderations', { model: 'omni-moderation-latest', input: last ? last.text : '' }, 6000);
+    const check = /** @type {{ results?: { flagged?: boolean, categories?: Record<string, boolean> }[] }} */ (await post('moderations', { model: 'omni-moderation-latest', input: last ? last.text : '' }, 6000));
     const result = check.results?.[0];
     if (result && result.flagged) {
       const care = Object.entries(result.categories || {}).some(([k, v]) => v && k.startsWith('self-harm'));
       return { moderated: care ? 'care' : 'unkind' };
     }
-    const data = await post('chat/completions', {
+    const data = /** @type {OpenAiChat} */ (await post('chat/completions', {
       model,
       messages: [{ role: 'system', content: pipChatPrompt({ language, pipName }) },
         ...messages.map((m) => ({ role: m.from === 'pip' ? 'assistant' : 'user', content: m.text }))],
       max_completion_tokens: 800, // room for models that think before they answer; the reply itself is kept short by the prompt
-    }, 12000);
+    }, 12000));
     const text = String(data.choices?.[0]?.message?.content || '').replace(/\s+/g, ' ').trim();
     return { reply: text ? text.slice(0, 600) : null };
   };

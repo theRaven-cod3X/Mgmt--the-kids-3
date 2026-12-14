@@ -6,18 +6,43 @@ import { randomInt } from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
 import { gameProof } from '../dao.js';
 
+/** @typedef {import('../types.js').Game} Game */
+/** @typedef {import('../types.js').Profile} Profile */
+/** @typedef {import('../types.js').Account} Account */
+/** @typedef {import('../types.js').Anchor} Anchor */
+/** @typedef {import('../types.js').Store} Store */
+// Rows as SQLite gives them back, table by table.
+/**
+ * @typedef {{ id: string, small: string, big: string, guess: string, alive: number, right: number, generations: number, levels: string,
+ *   age_group: string | null, wallet: string | null, delete_hash: string, created_at: string, player_tag: string | null, value: string | null,
+ *   is_crypto: number, is_public: number, public_name: string | null, proof: string, parent_id: string | null, level: number | null,
+ *   size: number | null, team: string | null, user_id: string | null, end_state: string | null }} GameRow
+ */
+/** @typedef {{ address: string, handle: string, name: string | null, public_key: string, joined_at: string }} ProfileRow */
+/**
+ * @typedef {{ id: string, sub_hash: string, tag: string, user_id: string | null, human: string, human_at: string | null, mfa: string,
+ *   created_at: string, last_at: string }} AccountRow
+ */
+/** @typedef {{ day: string, root: string, games: number, chain_id: string, tx_hash: string, height: number | null, at: string }} AnchorRow */
+/** @typedef {{ n: number }} CountRow */
+
 export const SERIES_SIZE = 500_000; // player numbers per series: 0_000000 to 0_999999 holds at most this many, then 1_…
 
+/** @type {(r: GameRow | undefined) => Game | null} */
 const toGame = (r) => (!r ? null : {
   id: r.id, small: r.small, big: r.big, guess: r.guess, alive: !!r.alive, right: !!r.right, generations: r.generations, levels: r.levels,
   ageGroup: r.age_group, wallet: r.wallet, deleteHash: r.delete_hash, createdAt: r.created_at, tag: r.player_tag, value: r.value,
   crypto: !!r.is_crypto, isPublic: !!r.is_public, publicName: r.public_name, proof: r.proof,
   parentId: r.parent_id ?? null, level: r.level ?? 0, size: r.size ?? 32, team: r.team ?? null, userId: r.user_id ?? null, end: r.end_state ?? null,
 });
+/** @type {(r: ProfileRow | undefined) => Profile | null} */
 const toProfile = (r) => (r ? { address: r.address, handle: r.handle, name: r.name, publicKey: r.public_key, joinedAt: r.joined_at } : null);
+/** @type {(r: AccountRow | undefined) => Account | null} */
 const toAccount = (r) => (r ? { id: r.id, subHash: r.sub_hash, tag: r.tag, userId: r.user_id, human: r.human, humanAt: r.human_at, mfa: r.mfa, createdAt: r.created_at, lastAt: r.last_at } : null);
+/** @type {(r: AnchorRow | undefined) => Anchor | null} */
 const toAnchor = (r) => (r ? { day: r.day, root: r.root, games: r.games, chainId: r.chain_id, txHash: r.tx_hash, height: r.height, at: r.at } : null);
 
+/** @param {{ dbPath: string }} options @returns {Store} */
 export function createSqliteStore({ dbPath }) {
   if (dbPath !== ':memory:') mkdirSync(path.dirname(dbPath), { recursive: true });
   const db = new DatabaseSync(dbPath);
@@ -59,8 +84,8 @@ export function createSqliteStore({ dbPath }) {
     CREATE TABLE IF NOT EXISTS sessions (hash TEXT PRIMARY KEY, account_id TEXT NOT NULL, expires_at TEXT NOT NULL);
     CREATE INDEX IF NOT EXISTS sessions_account ON sessions (account_id);`);
   // Games saved before fingerprints existed get theirs now, once.
-  for (const r of db.prepare('SELECT * FROM mosaics WHERE proof IS NULL').all()) {
-    const proof = gameProof(toGame(r));
+  for (const r of /** @type {GameRow[]} */ (db.prepare('SELECT * FROM mosaics WHERE proof IS NULL').all())) {
+    const proof = gameProof(/** @type {Game} */ (toGame(r)));
     db.prepare('UPDATE mosaics SET proof = ? WHERE id = ?').run(proof, r.id);
     db.prepare('INSERT OR IGNORE INTO ledger (id, day, proof) VALUES (?, ?, ?)').run(r.id, r.created_at.slice(0, 10), proof);
   }
@@ -68,10 +93,12 @@ export function createSqliteStore({ dbPath }) {
   const insert = db.prepare(`INSERT INTO mosaics (id, small, big, guess, alive, right, generations, levels, age_group, gender, country, wallet, delete_hash, created_at,
     player_tag, value, is_crypto, is_public, public_name, proof, parent_id, level, size, team, user_id, end_state)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, NULL, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`);
+  /** @type {(kinds?: string[]) => string} */
   const kindFilter = (kinds = []) => {
     const parts = [kinds.includes('crypto') ? 'is_crypto = 1' : null, kinds.includes('public') ? 'is_public = 1' : null].filter(Boolean);
     return parts.length ? ` AND (${parts.join(' OR ')})` : '';
   };
+  /** @type {<T>(work: () => T) => T} */
   const tx = (work) => { db.exec('BEGIN'); try { const out = work(); db.exec('COMMIT'); return out; } catch (error) { db.exec('ROLLBACK'); throw error; } };
 
   return {
@@ -83,9 +110,10 @@ export function createSqliteStore({ dbPath }) {
         db.prepare('INSERT INTO ledger (id, day, proof) VALUES (?, ?, ?)').run(g.id, g.createdAt.slice(0, 10), g.proof);
       });
     },
-    async getGame(id) { return toGame(db.prepare('SELECT * FROM mosaics WHERE id = ?').get(id)); },
+    async getGame(id) { return toGame(/** @type {GameRow | undefined} */ (db.prepare('SELECT * FROM mosaics WHERE id = ?').get(id))); },
     async listGames({ before = '9999', limit = 24, kinds = [] } = {}) {
-      return db.prepare(`SELECT * FROM mosaics WHERE created_at < ?${kindFilter(kinds)} ORDER BY created_at DESC, id DESC LIMIT ?`).all(before, limit).map(toGame);
+      const rows = /** @type {GameRow[]} */ (db.prepare(`SELECT * FROM mosaics WHERE created_at < ?${kindFilter(kinds)} ORDER BY created_at DESC, id DESC LIMIT ?`).all(before, limit));
+      return /** @type {Game[]} */ (rows.map(toGame));
     },
     async deleteGame(id) { return Number(db.prepare('DELETE FROM mosaics WHERE id = ?').run(id).changes) > 0; },
     // A player's games, their place on the board, and their player number all go.
@@ -99,7 +127,7 @@ export function createSqliteStore({ dbPath }) {
 
     // Player numbers: random within the current series, never the same twice (the table's key guarantees it).
     async reserveUserId(at) {
-      let series = Math.floor(db.prepare('SELECT COUNT(*) AS n FROM player_ids').get().n / SERIES_SIZE);
+      let series = Math.floor(/** @type {CountRow} */ (db.prepare('SELECT COUNT(*) AS n FROM player_ids').get()).n / SERIES_SIZE);
       for (let tries = 0; ; tries++) {
         const id = `${series}_${String(randomInt(0, 1_000_000)).padStart(6, '0')}`;
         if (Number(db.prepare('INSERT OR IGNORE INTO player_ids (id, series, created_at) VALUES (?, ?, ?)').run(id, series, at).changes)) return id;
@@ -109,7 +137,7 @@ export function createSqliteStore({ dbPath }) {
     // A number belongs to the first player tag that uses it; a tag keeps one number.
     async bindUserId(id, tag) {
       return tx(() => {
-        const row = db.prepare('SELECT tag FROM player_ids WHERE id = ?').get(id);
+        const row = /** @type {{ tag: string | null } | undefined} */ (db.prepare('SELECT tag FROM player_ids WHERE id = ?').get(id));
         if (!row) return false;
         if (row.tag) return row.tag === tag;
         if (db.prepare('SELECT 1 FROM player_ids WHERE tag = ?').get(tag)) return false;
@@ -120,39 +148,42 @@ export function createSqliteStore({ dbPath }) {
 
     // Most wins first, then fewest games. A player's public name is the one on their latest game, if that game was public.
     async leaderboard(limit = 20) {
-      return db.prepare(`SELECT player_tag AS tag, SUM(right) AS wins, COUNT(*) AS games,
+      const rows = /** @type {{ tag: string, wins: number, games: number, publicName: string | null, userId: string | null }[]} */ (db.prepare(`SELECT player_tag AS tag, SUM(right) AS wins, COUNT(*) AS games,
           (SELECT public_name FROM mosaics x WHERE x.player_tag = m.player_tag ORDER BY created_at DESC, rowid DESC LIMIT 1) AS publicName,
           (SELECT id FROM player_ids p WHERE p.tag = m.player_tag) AS userId
-        FROM mosaics m WHERE player_tag IS NOT NULL GROUP BY player_tag ORDER BY wins DESC, games ASC, player_tag ASC LIMIT ?`).all(limit)
-        .map((r) => ({ tag: r.tag, wins: r.wins, games: r.games, publicName: r.publicName || null, userId: r.userId || null }));
+        FROM mosaics m WHERE player_tag IS NOT NULL GROUP BY player_tag ORDER BY wins DESC, games ASC, player_tag ASC LIMIT ?`).all(limit));
+      return rows.map((r) => ({ tag: r.tag, wins: r.wins, games: r.games, publicName: r.publicName || null, userId: r.userId || null }));
     },
     // Only games that carry a player tag count, the same games as the leaderboard. Each player's answer counts once, by their latest game.
     async world() {
-      const total = db.prepare('SELECT COUNT(*) AS games, COALESCE(SUM(right), 0) AS wins FROM mosaics WHERE player_tag IS NOT NULL').get();
+      const total = /** @type {{ games: number, wins: number }} */ (db.prepare('SELECT COUNT(*) AS games, COALESCE(SUM(right), 0) AS wins FROM mosaics WHERE player_tag IS NOT NULL').get());
+      /** @type {Record<string, import('../types.js').Side>} */
       const sides = { lives: { games: 0, lost: 0 }, dies: { games: 0, lost: 0 } };
-      for (const s of db.prepare('SELECT guess, COUNT(*) AS games, COALESCE(SUM(right), 0) AS lost FROM mosaics WHERE player_tag IS NOT NULL GROUP BY guess').all()) sides[s.guess] = { games: s.games, lost: s.lost };
-      const values = db.prepare(`SELECT value, COUNT(*) AS players FROM mosaics m
+      for (const s of /** @type {{ guess: string, games: number, lost: number }[]} */ (db.prepare('SELECT guess, COUNT(*) AS games, COALESCE(SUM(right), 0) AS lost FROM mosaics WHERE player_tag IS NOT NULL GROUP BY guess').all())) sides[s.guess] = { games: s.games, lost: s.lost };
+      const values = /** @type {{ value: string, players: number }[]} */ (db.prepare(`SELECT value, COUNT(*) AS players FROM mosaics m
         WHERE player_tag IS NOT NULL AND value IS NOT NULL
           AND m.rowid = (SELECT rowid FROM mosaics WHERE player_tag = m.player_tag ORDER BY created_at DESC, rowid DESC LIMIT 1)
-        GROUP BY value`).all().map((r) => ({ value: r.value, players: r.players }));
+        GROUP BY value`).all()).map((r) => ({ value: r.value, players: r.players }));
+      /** @type {Record<string, import('../types.js').TeamTally>} */
       const teams = { red: { games: 0, wins: 0 }, green: { games: 0, wins: 0 }, blue: { games: 0, wins: 0 } };
-      for (const t of db.prepare('SELECT team, COUNT(*) AS games, COALESCE(SUM(right), 0) AS wins FROM mosaics WHERE player_tag IS NOT NULL AND team IS NOT NULL GROUP BY team').all()) teams[t.team] = { games: t.games, wins: t.wins };
+      for (const t of /** @type {{ team: string, games: number, wins: number }[]} */ (db.prepare('SELECT team, COUNT(*) AS games, COALESCE(SUM(right), 0) AS wins FROM mosaics WHERE player_tag IS NOT NULL AND team IS NOT NULL GROUP BY team').all())) teams[t.team] = { games: t.games, wins: t.wins };
       return { games: total.games, wins: total.wins, sides, values, teams };
     },
     async stats() {
-      const group = (column) => db.prepare(`SELECT ${column} AS value, COUNT(*) AS games FROM mosaics GROUP BY ${column}`).all().map((r) => ({ value: r.value, games: r.games }));
-      return { games: db.prepare('SELECT COUNT(*) AS n FROM mosaics').get().n, ageGroup: group('age_group'), value: group('value') };
+      /** @type {(column: string) => import('../types.js').Count[]} */
+      const group = (column) => /** @type {{ value: string | null, games: number }[]} */ (db.prepare(`SELECT ${column} AS value, COUNT(*) AS games FROM mosaics GROUP BY ${column}`).all()).map((r) => ({ value: r.value, games: r.games }));
+      return { games: /** @type {CountRow} */ (db.prepare('SELECT COUNT(*) AS n FROM mosaics').get()).n, ageGroup: group('age_group'), value: group('value') };
     },
 
-    async ledgerDay(day) { return db.prepare('SELECT id, proof FROM ledger WHERE day = ?').all(day).map((r) => ({ id: r.id, proof: r.proof })); },
-    async ledgerEntry(id) { const r = db.prepare('SELECT * FROM ledger WHERE id = ?').get(id); return r ? { id: r.id, day: r.day, proof: r.proof } : null; },
+    async ledgerDay(day) { return /** @type {{ id: string, proof: string }[]} */ (db.prepare('SELECT id, proof FROM ledger WHERE day = ?').all(day)).map((r) => ({ id: r.id, proof: r.proof })); },
+    async ledgerEntry(id) { const r = /** @type {{ id: string, day: string, proof: string } | undefined} */ (db.prepare('SELECT * FROM ledger WHERE id = ?').get(id)); return r ? { id: r.id, day: r.day, proof: r.proof } : null; },
     async saveAnchor(a) {
       db.prepare(`INSERT INTO ledger_anchors (day, root, games, chain_id, tx_hash, height, at) VALUES (?, ?, ?, ?, ?, ?, ?)
         ON CONFLICT (day) DO UPDATE SET root = excluded.root, games = excluded.games, chain_id = excluded.chain_id, tx_hash = excluded.tx_hash, height = excluded.height, at = excluded.at`)
         .run(a.day, a.root, a.games, a.chainId, a.txHash, a.height ?? null, a.at);
     },
-    async getAnchor(day) { return toAnchor(db.prepare('SELECT * FROM ledger_anchors WHERE day = ?').get(day)); },
-    async listAnchors(limit = 30) { return db.prepare('SELECT * FROM ledger_anchors ORDER BY day DESC LIMIT ?').all(limit).map(toAnchor); },
+    async getAnchor(day) { return toAnchor(/** @type {AnchorRow | undefined} */ (db.prepare('SELECT * FROM ledger_anchors WHERE day = ?').get(day))); },
+    async listAnchors(limit = 30) { return /** @type {Anchor[]} */ ((/** @type {AnchorRow[]} */ (db.prepare('SELECT * FROM ledger_anchors ORDER BY day DESC LIMIT ?').all(limit))).map(toAnchor)); },
 
     async saveProfile(p) {
       tx(() => {
@@ -161,7 +192,7 @@ export function createSqliteStore({ dbPath }) {
         db.prepare('DELETE FROM dao_leavers WHERE address = ?').run(p.address);
       });
     },
-    async getProfile(address) { return toProfile(db.prepare('SELECT * FROM dao_profiles WHERE address = ?').get(address)); },
+    async getProfile(address) { return toProfile(/** @type {ProfileRow | undefined} */ (db.prepare('SELECT * FROM dao_profiles WHERE address = ?').get(address))); },
     // remember: keep the address as a leaver until the chain's member list no longer has it (only when the DAO is kept on a chain).
     async deleteProfile(address, { at = new Date().toISOString(), remember = false } = {}) {
       return tx(() => {
@@ -170,8 +201,8 @@ export function createSqliteStore({ dbPath }) {
         return gone;
       });
     },
-    async listProfiles() { return db.prepare('SELECT * FROM dao_profiles ORDER BY joined_at ASC, address ASC').all().map(toProfile); },
-    async listLeavers() { return db.prepare('SELECT address, left_at FROM dao_leavers ORDER BY left_at ASC').all().map((r) => ({ address: r.address, leftAt: r.left_at })); },
+    async listProfiles() { return /** @type {Profile[]} */ ((/** @type {ProfileRow[]} */ (db.prepare('SELECT * FROM dao_profiles ORDER BY joined_at ASC, address ASC').all())).map(toProfile)); },
+    async listLeavers() { return /** @type {{ address: string, left_at: string }[]} */ (db.prepare('SELECT address, left_at FROM dao_leavers ORDER BY left_at ASC').all()).map((r) => ({ address: r.address, leftAt: r.left_at })); },
     async clearLeaver(address) { db.prepare('DELETE FROM dao_leavers WHERE address = ?').run(address); },
     // ---------- registered players and their sessions ----------
     async saveAccount(a) {
@@ -179,13 +210,13 @@ export function createSqliteStore({ dbPath }) {
         ON CONFLICT(id) DO UPDATE SET user_id = excluded.user_id, human = excluded.human, human_at = excluded.human_at, last_at = excluded.last_at`)
         .run(a.id, a.subHash, a.tag, a.userId ?? null, a.human, a.humanAt ?? null, a.mfa, a.createdAt, a.lastAt);
     },
-    async accountBySub(subHash) { return toAccount(db.prepare('SELECT * FROM accounts WHERE sub_hash = ?').get(subHash)); },
-    async getAccount(id) { return toAccount(db.prepare('SELECT * FROM accounts WHERE id = ?').get(id)); },
+    async accountBySub(subHash) { return toAccount(/** @type {AccountRow | undefined} */ (db.prepare('SELECT * FROM accounts WHERE sub_hash = ?').get(subHash))); },
+    async getAccount(id) { return toAccount(/** @type {AccountRow | undefined} */ (db.prepare('SELECT * FROM accounts WHERE id = ?').get(id))); },
     async deleteAccount(id) {
       return tx(() => { db.prepare('DELETE FROM sessions WHERE account_id = ?').run(id); return Number(db.prepare('DELETE FROM accounts WHERE id = ?').run(id).changes) > 0; });
     },
     async saveSession(s) { db.prepare('INSERT INTO sessions (hash, account_id, expires_at) VALUES (?, ?, ?)').run(s.hash, s.accountId, s.expiresAt); },
-    async getSession(hash) { const r = db.prepare('SELECT * FROM sessions WHERE hash = ?').get(hash); return r ? { hash: r.hash, accountId: r.account_id, expiresAt: r.expires_at } : null; },
+    async getSession(hash) { const r = /** @type {{ hash: string, account_id: string, expires_at: string } | undefined} */ (db.prepare('SELECT * FROM sessions WHERE hash = ?').get(hash)); return r ? { hash: r.hash, accountId: r.account_id, expiresAt: r.expires_at } : null; },
     async deleteSession(hash) { db.prepare('DELETE FROM sessions WHERE hash = ?').run(hash); },
     async close() { db.close(); },
   };

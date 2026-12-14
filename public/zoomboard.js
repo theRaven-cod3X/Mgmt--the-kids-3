@@ -5,9 +5,41 @@
 //   mouse wheel: move; with Ctrl or ⌘: zoom.  Keys: arrows move the cursor, Space or Enter switches, + and − zoom, 0 fits.
 export const CELL = 22;
 
+/** @typedef {{ x: number, y: number }} Point a place on the canvas, in CSS pixels */
+/** @typedef {{ x: number, y: number }} Square a square of the board, by column and row */
+/**
+ * What the pointers are doing now.
+ * @typedef {{ kind: 'pinch', d: number, mx: number, my: number }
+ *   | { kind: 'pan', last: Point }
+ *   | { kind: 'pending', start: Point, cell: Square | null }
+ *   | { kind: 'paint', value: number, last: Square }} Gesture
+ */
+/**
+ * @typedef {object} ZoomBoard
+ * @property {HTMLDivElement} el
+ * @property {(board: Uint8Array) => void} show a board (live or still)
+ * @property {(text: string, palette: string[]) => void} showLevels a mosaic: one digit per cell, coloured from palette
+ * @property {() => void} fit
+ * @property {() => void} destroy
+ */
+/**
+ * @param {object} options
+ * @param {number} options.size squares along one side
+ * @param {Uint8Array | null} [options.cells] the board to draw on (kept and changed in place); a new empty one when not given
+ * @param {boolean} [options.editable]
+ * @param {Record<number, string>} options.colors a colour for each team number
+ * @param {string} options.label
+ * @param {(index: number, value: number) => void} [options.onChange]
+ * @param {'actual' | 'fit'} [options.start]
+ * @param {Square | null} [options.focus] where to look first at 100%
+ * @returns {ZoomBoard}
+ */
 export function zoomBoard({ size, cells = null, editable = false, colors, label, onChange = () => {}, start = editable ? 'actual' : 'fit', focus = null }) {
   let grid = cells || new Uint8Array(size * size); // the board shown: 0 empty, 1..3 team colours
-  let levels = null, levelColors = null;           // a mosaic instead of a board, when set
+  /** @type {string | null} */
+  let levels = null;                               // a mosaic instead of a board, when set
+  /** @type {string[]} */
+  let levelColors = [];
   const view = { zoom: 1, x: 0, y: 0 };            // x, y: the board point (in 100% pixels) at the top-left corner
   const cursor = { x: Math.floor(size / 2), y: Math.floor(size / 2), shown: false };
   const canvas = document.createElement('canvas');
@@ -19,11 +51,12 @@ export function zoomBoard({ size, cells = null, editable = false, colors, label,
   box.className = 'zoombox' + (editable ? ' editable' : '');
   const tools = document.createElement('div');
   tools.className = 'zoom-tools';
+  /** @param {string} text @param {string} title @param {() => void} onclick */
   const tool = (text, title, onclick) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'zoom-tool'; b.textContent = text; b.title = title; b.setAttribute('aria-label', title); b.onclick = onclick; return b; };
   tools.append(tool('−', 'Zoom out', () => zoomAt(1 / 1.5)), tool('▢', 'Fit the whole board', () => fit()), tool('+', 'Zoom in', () => zoomAt(1.5)));
   box.append(canvas, tools);
 
-  const ctx = canvas.getContext('2d');
+  const ctx = /** @type {CanvasRenderingContext2D} */ (canvas.getContext('2d'));
   let width = 0, height = 0, dpr = 1, frame = 0;
   const minZoom = () => Math.min(1, Math.min(width, height) / (size * CELL));
   const clampView = () => {
@@ -33,12 +66,14 @@ export function zoomBoard({ size, cells = null, editable = false, colors, label,
     view.y = span <= height ? -(height - span) / 2 / view.zoom : Math.min(Math.max(view.y, 0), maxY);
   };
   function fit() { view.zoom = Math.max(minZoom(), Math.min(4, Math.min(width, height) / (size * CELL))); clampView(); draw(); }
+  /** @param {number} factor @param {number} [px] @param {number} [py] */
   function zoomAt(factor, px = width / 2, py = height / 2) {
     const bx = view.x + px / view.zoom, by = view.y + py / view.zoom;
     view.zoom = Math.max(minZoom(), Math.min(4, view.zoom * factor));
     view.x = bx - px / view.zoom; view.y = by - py / view.zoom;
     clampView(); draw();
   }
+  /** @param {number} px @param {number} py @returns {Square | null} */
   const cellAt = (px, py) => {
     const x = Math.floor((view.x + px / view.zoom) / CELL), y = Math.floor((view.y + py / view.zoom) / CELL);
     return x >= 0 && y >= 0 && x < size && y < size ? { x, y } : null;
@@ -94,15 +129,20 @@ export function zoomBoard({ size, cells = null, editable = false, colors, label,
   observer.observe(canvas);
 
   // ---------- touch, pen and mouse ----------
+  /** @type {Map<number, Point>} */
   const pointers = new Map();
+  /** @type {Gesture | null} */
   let gesture = null; // { kind: 'pending' | 'paint' | 'pan' | 'pinch', ... }
+  /** @param {MouseEvent} e @returns {Point} */
   const local = (e) => { const r = canvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+  /** @param {Square} c @param {number} value */
   const setCell = (c, value) => {
     const i = c.y * size + c.x;
     if (!!grid[i] === !!value) return;
     grid[i] = value ? 1 : 0;
     onChange(i, grid[i]); draw();
   };
+  /** @param {Square} from @param {Square} to @param {number} value */
   const paintLine = (from, to, value) => { // every square between two points, so a fast stroke leaves no gaps
     const steps = Math.max(Math.abs(to.x - from.x), Math.abs(to.y - from.y), 1);
     for (let k = 0; k <= steps; k++) setCell({ x: Math.round(from.x + ((to.x - from.x) * k) / steps), y: Math.round(from.y + ((to.y - from.y) * k) / steps) }, value);
@@ -137,6 +177,7 @@ export function zoomBoard({ size, cells = null, editable = false, colors, label,
     }
     if (gesture.kind === 'paint') { const c = cellAt(p.x, p.y); if (c) { paintLine(gesture.last, c, gesture.value); gesture.last = c; } }
   });
+  /** @param {PointerEvent} e */
   const end = (e) => {
     if (!pointers.has(e.pointerId)) return;
     pointers.delete(e.pointerId);
@@ -158,6 +199,7 @@ export function zoomBoard({ size, cells = null, editable = false, colors, label,
     view.x += e.deltaX / view.zoom; view.y += e.deltaY / view.zoom; clampView(); draw();
   }, { passive: false });
   canvas.addEventListener('keydown', (e) => {
+    /** @type {Record<string, [number, number]>} */
     const moves = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
     if (moves[e.key] && editable) {
       e.preventDefault(); cursor.shown = true;
@@ -175,7 +217,9 @@ export function zoomBoard({ size, cells = null, editable = false, colors, label,
 
   return {
     el: box,
+    /** @param {Uint8Array} board */
     show(board) { grid = board; levels = null; draw(); },              // a board (live or still)
+    /** @param {string} text @param {string[]} palette */
     showLevels(text, palette) { levels = text; levelColors = palette; draw(); }, // a mosaic
     fit,
     destroy() { observer.disconnect(); },

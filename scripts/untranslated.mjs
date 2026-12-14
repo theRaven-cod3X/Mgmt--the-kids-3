@@ -19,7 +19,7 @@ if (only && !languages.includes(only)) { console.error(`Unknown language "${only
 
 let waiting = 0;
 for (const sentence of sentences) {
-  const have = inEveryLanguage(sentence);
+  const have = /** @type {Record<string, string>} */ (inEveryLanguage(sentence));
   const lacking = languages.filter((code) => !have[code]);
   if (only ? !lacking.includes(only) : !lacking.length) continue;
   waiting++;

@@ -32,4 +32,4 @@ try {
   }
   writeFileSync(path.join(o.out, 'tags.json'), JSON.stringify(list, null, 2) + '\n');
   console.log(`${count} ${count === 1 ? 'tag' : 'tags'} in ${path.resolve(o.out)}: ${priceText(list[0])} each. The list is tags.json; the pictures are code-….svg.`);
-} catch (error) { console.error(error.message); process.exit(1); }
+} catch (error) { console.error(/** @type {Error} */ (error).message); process.exit(1); }

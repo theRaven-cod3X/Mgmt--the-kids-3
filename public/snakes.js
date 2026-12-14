@@ -1,8 +1,15 @@
 // The logo: a smooth green snake and a snake made of squares, each biting the other's tail.
 // `fraction` (0..1) is how much of the ring has grown; 1 is the closed ring.
+/**
+ * @param {number} [fraction]
+ * @param {{ green?: string, gold?: string, eye?: string, label?: string }} [colours]
+ * @returns {string} the <svg>
+ */
 export function snakeRing(fraction = 1, { green = '#3E9B5F', gold = '#E39B1C', eye = '#1E2A44', label = 'Two snakes in a ring, each biting the other’s tail' } = {}) {
   const R = 70, C = 100;
+  /** @param {number} n */
   const f = (n) => n.toFixed(1);
+  /** @param {number} r @param {number} deg @returns {[number, number]} */
   const pt = (r, deg) => { const a = (deg * Math.PI) / 180; return [C + r * Math.cos(a), C + r * Math.sin(a)]; };
 
   const end = 4 + 162 * fraction;
@@ -24,6 +31,7 @@ export function snakeRing(fraction = 1, { green = '#3E9B5F', gold = '#E39B1C', e
   for (let i = 1; i < sizes.length; i++) angles.push(angles[i - 1] + ((sizes[i - 1] / 2 + sizes[i] / 2 + 2.5) / R) * (180 / Math.PI));
   const scale = (163 * fraction) / angles[angles.length - 1];
   if (scale < 1) sizes = sizes.map((v) => v * scale);
+  /** @param {[number, number]} c @param {number} s @param {number} deg */
   const box = (c, s, deg) => {
     const a = (deg * Math.PI) / 180, cs = (Math.cos(a) * s) / 2, sn = (Math.sin(a) * s) / 2;
     return 'M' + [[-1, -1], [1, -1], [1, 1], [-1, 1]].map((v) => f(c[0] + v[0] * cs - v[1] * sn) + ' ' + f(c[1] + v[0] * sn + v[1] * cs)).join(' L') + ' Z ';

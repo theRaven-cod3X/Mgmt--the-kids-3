@@ -6,6 +6,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 const file = process.argv[2] || 'src-tauri/gen/android/app/build.gradle.kts';
 let gradle = readFileSync(file, 'utf8');
 if (gradle.includes('signingConfigs.getByName("release")')) { console.log('Signing is already set up.'); process.exit(0); }
+/** @type {(text: string, what: string) => void} */
 const need = (text, what) => { if (!gradle.includes(text)) { console.error(`Cannot find ${what} in ${file}.`); process.exit(1); } };
 need('buildTypes {', 'buildTypes');
 need('getByName("release") {', 'the release build type');

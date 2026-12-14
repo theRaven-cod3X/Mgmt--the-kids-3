@@ -5,20 +5,34 @@
 // defence against someone who can read the device's storage, which is why games are kept on our server only for
 // players who also sign in with Google (and Google's two-step verification protects that account).
 // After 5 wrong tries the player is locked for 1 minute, then twice as long after each further wrong try.
+/// <reference path="./types.d.ts" />
+/** @typedef {import('./store.js').Player} Player */
+/** @typedef {import('./store.js').PinHash} PinHash */
 const ITERATIONS = 210_000;
+/** @param {ArrayBuffer | Uint8Array} buf */
 const hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
-const unhex = (text) => new Uint8Array(text.match(/../g).map((h) => parseInt(h, 16)));
+/** @param {string} text */
+const unhex = (text) => new Uint8Array(/** @type {RegExpMatchArray} */ (text.match(/../g)).map((h) => parseInt(h, 16)));
+/** @param {unknown} text */
 export const isPin = (text) => /^\d{4}$/.test(String(text));
 
+/** @param {string} pin @param {Uint8Array<ArrayBuffer>} salt @param {number} iterations */
 async function derive(pin, salt, iterations) {
   const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(pin), 'PBKDF2', false, ['deriveBits']);
   return hex(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations }, key, 256));
 }
+/** @param {string} pin @returns {Promise<PinHash>} */
 export async function makePin(pin) {
   const salt = crypto.getRandomValues(new Uint8Array(16));
   return { salt: hex(salt), hash: await derive(pin, salt, ITERATIONS), iterations: ITERATIONS };
 }
 // { ok } or { ok: false, lockedFor: ms }. Updates the player's try counter; the caller saves the player.
+/**
+ * @param {Player} player
+ * @param {string} pin
+ * @param {number} [now]
+ * @returns {Promise<{ ok: boolean, lockedFor?: number }>}
+ */
 export async function checkPin(player, pin, now = Date.now()) {
   const lock = player.pinLock || { fails: 0, until: 0 };
   if (lock.until > now) return { ok: false, lockedFor: lock.until - now };
@@ -30,23 +44,37 @@ export async function checkPin(player, pin, now = Date.now()) {
 }
 
 // ---------- outside scripts, loaded only on the screens that need them ----------
+/** @type {Map<string, Promise<unknown>>} */
 const loaded = new Map();
+/** @param {string} src @returns {Promise<unknown>} */
 function script(src) {
   if (!loaded.has(src)) loaded.set(src, new Promise((resolve, reject) => {
     const s = document.createElement('script');
     s.src = src; s.async = true; s.onload = resolve; s.onerror = () => { loaded.delete(src); reject(new Error('blocked')); };
     document.head.append(s);
   }));
-  return loaded.get(src);
+  return /** @type {Promise<unknown>} */ (loaded.get(src));
 }
 // Cloudflare Turnstile: calls back with a token, or with null when the check fails or cannot run.
+/**
+ * @param {HTMLElement} box
+ * @param {string} siteKey
+ * @param {(token: string | null) => void} done
+ * @param {{ dark?: boolean, language?: string }} [options]
+ */
 export async function turnstile(box, siteKey, done, { dark = false, language = 'auto' } = {}) {
   await script('https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit');
-  window.turnstile.render(box, { sitekey: siteKey, theme: dark ? 'dark' : 'light', language, callback: (token) => done(token), 'error-callback': () => done(null), 'expired-callback': () => done(null) });
+  /** @type {TurnstileApi} */ (window.turnstile).render(box, { sitekey: siteKey, theme: dark ? 'dark' : 'light', language, callback: (token) => done(token), 'error-callback': () => done(null), 'expired-callback': () => done(null) });
 }
 // Google sign-in: renders Google's own button and calls back with the ID token Google issues.
+/**
+ * @param {HTMLElement} box
+ * @param {string} clientId
+ * @param {(credential: string) => void} done
+ * @param {{ language?: string }} [options]
+ */
 export async function googleButton(box, clientId, done, { language = 'en' } = {}) {
   await script('https://accounts.google.com/gsi/client');
-  window.google.accounts.id.initialize({ client_id: clientId, callback: (r) => done(r.credential), ux_mode: 'popup', use_fedcm_for_prompt: true });
-  window.google.accounts.id.renderButton(box, { theme: 'outline', size: 'large', text: 'continue_with', shape: 'pill', locale: language });
+  /** @type {GoogleAccountsApi} */ (window.google).accounts.id.initialize({ client_id: clientId, callback: (r) => done(r.credential), ux_mode: 'popup', use_fedcm_for_prompt: true });
+  /** @type {GoogleAccountsApi} */ (window.google).accounts.id.renderButton(box, { theme: 'outline', size: 'large', text: 'continue_with', shape: 'pill', locale: language });
 }

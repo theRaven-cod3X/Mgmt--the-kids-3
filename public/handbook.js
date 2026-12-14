@@ -3,6 +3,9 @@
 // and docs/HANDBOOK.md, which scripts/handbook.mjs writes from this file.
 // An item's `key` is how a button asks for its tip; `pictures` are screenshots in docs/images/ for the page on GitHub.
 // Kept in English for now, like the rest of the little book.
+/** @typedef {{ key: string, icon: string, name: string, text: string }} HandbookItem one button and what it does */
+/** @typedef {{ id: string, art: string, title: string, pictures: string[], intro: string, items: HandbookItem[] }} HandbookChapter */
+/** @type {HandbookChapter[]} */
 export const HANDBOOK = [
   { id: 'top', art: '🧭', title: 'The top of the screen', pictures: ['screen-home.png', 'screen-menu.png'],
     intro: 'Two buttons stay in the top corner of every page. The gear opens the whole menu: every page of the game, and under them the language, the music, day and night, the help and the settings. Beep’s face opens your own menu.',
@@ -80,4 +83,5 @@ export const HANDBOOK = [
 
 // The text of one item, by its key: for a button's tip.
 const TEXTS = Object.fromEntries(HANDBOOK.flatMap((c) => c.items).map((i) => [i.key, i.text]));
+/** @param {string} key @returns {string} */
 export const handbookText = (key) => TEXTS[key] || '';

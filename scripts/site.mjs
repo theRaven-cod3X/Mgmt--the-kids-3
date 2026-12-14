@@ -21,6 +21,7 @@ export function siteNow(root = ROOT) {
   return found[1];
 }
 // A plain https address with a host name and nothing after it.
+/** @param {unknown} text @returns {string} */
 export function cleanSite(text) {
   let url;
   try { url = new URL(String(text).trim()); } catch { throw new Error('Give the new address in full, like https://example.org'); }
@@ -28,6 +29,7 @@ export function cleanSite(text) {
   return 'https://' + url.hostname;
 }
 // Every file of SITE_FILES with the old address swapped for the new one: [{ file, before, after, changes }].
+/** @param {string} to @param {string} [root] */
 export function moveSite(to, root = ROOT) {
   const from = siteNow(root), next = cleanSite(to);
   return SITE_FILES.map((file) => {
@@ -51,5 +53,5 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     console.log(`${dry ? 'Nothing was written. The move would be' : 'Moved'}: ${from} → ${next}`);
     console.log('Still yours to do: DOMAINS="…" on the server (deploy/HOSTINGER.md), and the allowed addresses at Google sign-in and Cloudflare Turnstile.');
     console.log('The Android app keeps its identifier (digital.gameoflife.violentnight): that one cannot change once it is in the store.');
-  } catch (error) { console.error(error.message); process.exit(1); }
+  } catch (error) { console.error(/** @type {Error} */ (error).message); process.exit(1); }
 }

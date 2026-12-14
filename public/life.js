@@ -8,13 +8,45 @@
 // so a game's outcome is the same as in black and white. A surviving cell keeps its colour; a new cell takes
 // the colour most of its three parents have, or, when all three differ, the colour of the first parent
 // reading from the top left.
+/** @typedef {ArrayLike<number>} Cells a board or a drawing, one number per cell, row by row */
+/**
+ * A world that runs one generation at a time (tick) or to its end (finish).
+ * @typedef {object} World
+ * @property {Uint8Array} board the board now
+ * @property {number} size
+ * @property {number} cap
+ * @property {Uint16Array} counts how many generations each cell was alive
+ * @property {number} gen
+ * @property {boolean} done
+ * @property {boolean | null} alive does life continue? null until done
+ * @property {number} startPopulation
+ * @property {number} population
+ * @property {'empty' | 'still' | 'loop' | 'restless' | null} ending
+ * @property {Map<string, number>} seen
+ * @property {() => World} tick
+ * @property {() => World} finish
+ */
+/**
+ * A drawing running on its own small board.
+ * @typedef {object} Preview
+ * @property {Uint8Array} board
+ * @property {number} gen
+ * @property {boolean} done
+ * @property {boolean | null} alive
+ * @property {number} population
+ * @property {Set<string>} seen
+ * @property {() => Preview} tick
+ */
 export const N = 32;
 export const CAP = 600; // generations after which a still-changing board counts as "life continues"
 export const MAX_LEVEL = 2; // in Alpha a world can grow to 128 x 128
 export const TEAMS = ['red', 'green', 'blue'];
+/** @param {string | null | undefined} team @returns {1 | 2 | 3} */
 export const colorOf = (team) => (team === 'red' ? 1 : team === 'green' ? 2 : 3); // games from before teams were blue
+/** @param {number} [level] @returns {{ board: number, small: number, big: number, cap: number, hints: [number, number] }} */
 export const sizes = (level = 0) => ({ board: N << level, small: 8 << level, big: 16 << level, cap: CAP << level, hints: [40 << level, 90 << level] });
 
+/** @param {Cells} g @param {number} [n] @returns {Uint8Array} */
 export function step(g, n = N) {
   const out = new Uint8Array(n * n);
   for (let y = 0; y < n; y++) {
@@ -28,6 +60,7 @@ export function step(g, n = N) {
       if (here) { if (c === 2 || c === 3) out[row + x] = here; }
       else if (c === 3) {
         // A birth: the parents' colours, in reading order from the top left.
+        /** @type {number[]} */
         const p = [];
         for (const i of [up + left, up + x, up + right, row + left, row + right, down + left, down + x, down + right]) if (g[i]) p.push(g[i]);
         out[row + x] = p[0] === p[1] || p[0] === p[2] ? p[0] : p[1] === p[2] ? p[1] : p[0];
@@ -37,6 +70,7 @@ export function step(g, n = N) {
   return out;
 }
 
+/** @param {Cells} g @returns {number} */
 export function population(g) {
   let p = 0;
   for (let i = 0; i < g.length; i++) if (g[i]) p++;
@@ -44,6 +78,7 @@ export function population(g) {
 }
 
 // small: 64 cells (8 x 8), big: 256 cells (16 x 16). They sit next to each other so they interact.
+/** @param {Cells} small @param {Cells} big @param {number} [color] @returns {Uint8Array} */
 export function place(small, big, color = 1) {
   const g = new Uint8Array(N * N);
   for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) g[(y + 12) * N + x + 3] = small[y * 8 + x] ? color : 0;
@@ -54,6 +89,14 @@ export function place(small, big, color = 1) {
 // A continued world (level 1 and up). The earlier world, as it ended, fills the top-left quarter; the new big drawing
 // fills the bottom-right quarter; the new small drawing sits in the middle of the top-right quarter. The bottom-left
 // quarter starts empty, room for life to grow into. Everything wraps, so all of it can meet.
+/**
+ * @param {Cells} parentEnd
+ * @param {Cells} small
+ * @param {Cells} big
+ * @param {number} level
+ * @param {number} color
+ * @returns {Uint8Array}
+ */
 export function placeContinued(parentEnd, small, big, level, color) {
   const { board: n, small: s, big: b } = sizes(level), half = n / 2;
   const g = new Uint8Array(n * n);
@@ -66,6 +109,7 @@ export function placeContinued(parentEnd, small, big, level, color) {
 
 // What a board is, for spotting a repeat: the exact cells on the classic 32 x 32 board (as games have always
 // been decided), and a 64-bit fingerprint of the living cells on bigger boards, where whole copies would cost too much.
+/** @param {Cells} board @param {boolean} exact @returns {string} */
 function shapeKey(board, exact) {
   if (exact) { let key = ''; for (let i = 0; i < board.length; i++) key += board[i] ? 1 : 0; return key; }
   let a = 0x811c9dc5, b = 0x01000193, alive = 0;
@@ -79,8 +123,9 @@ function shapeKey(board, exact) {
 }
 
 // A run that can be advanced one generation at a time (for the animation) or all at once.
+/** @param {Uint8Array} board @param {number} [size] @param {number} [cap] @returns {World} */
 export function createWorld(board, size = N, cap = CAP) {
-  const run = {
+  const run = /** @type {World} */ ({ // tick and finish are added just below
     board, size, cap,
     counts: new Uint16Array(size * size), // how many generations each cell was alive
     gen: 0,
@@ -88,7 +133,7 @@ export function createWorld(board, size = N, cap = CAP) {
     alive: null, // does life continue?
     startPopulation: population(board), population: 0, ending: null,
     seen: new Map(),
-  };
+  });
   run.tick = () => {
     if (run.done) return run;
     const key = shapeKey(run.board, size === N);
@@ -97,7 +142,7 @@ export function createWorld(board, size = N, cap = CAP) {
       run.done = true;
       run.alive = pop > 0;
       run.population = pop;
-      const period = run.seen.has(key) ? run.gen - run.seen.get(key) : 0;
+      const period = run.seen.has(key) ? run.gen - /** @type {number} */ (run.seen.get(key)) : 0;
       // 'empty': nothing left. 'still': frozen. 'loop': repeating. 'restless': still changing at the cap.
       run.ending = pop === 0 ? 'empty' : period === 1 ? 'still' : period > 1 ? 'loop' : 'restless';
       return run;
@@ -114,9 +159,11 @@ export function createWorld(board, size = N, cap = CAP) {
   };
   return run;
 }
+/** @type {(small: Cells, big: Cells, color?: number) => World} */
 export const createRun = (small, big, color = 1) => createWorld(place(small, big, color), N, CAP);
 
 // The mosaic: one digit per cell, 0 (never alive) to 4 (alive at the end).
+/** @param {World} run @returns {string} */
 export function mosaic(run) {
   const g = Math.max(1, run.gen);
   let out = '';
@@ -127,10 +174,13 @@ export function mosaic(run) {
   return out;
 }
 // The board as it ended, one digit per cell (its colour, or 0): where a continued world starts.
+/** @param {World} run @returns {string} */
 export const endState = (run) => Array.from(run.board, (v) => v).join('');
+/** @param {string} text @returns {Uint8Array} */
 export const fromDigits = (text) => Uint8Array.from(text, Number);
 
 // A big mosaic shrunk to 32 x 32 for the gallery: each square of cells shows the liveliest cell in it.
+/** @param {string} levels @param {number} size @param {number} [to] @returns {string} */
 export function shrinkLevels(levels, size, to = N) {
   if (size <= to) return levels;
   const k = size / to;
@@ -143,6 +193,7 @@ export function shrinkLevels(levels, size, to = N) {
   return out;
 }
 
+/** @returns {string} */
 export function newGameId() {
   const bytes = new Uint8Array(6);
   crypto.getRandomValues(bytes);
@@ -150,8 +201,10 @@ export function newGameId() {
 }
 
 // A drawing run on its own small wrapping board: the hint shown between the rounds.
+/** @param {Cells} cells @param {number} size @param {number} cap @returns {Preview} */
 export function createPreview(cells, size, cap) {
-  const preview = { board: Uint8Array.from(cells), gen: 0, done: false, alive: null, population: population(cells), seen: new Set() };
+  // tick is added just below
+  const preview = /** @type {Preview} */ ({ board: Uint8Array.from(cells), gen: 0, done: false, alive: null, population: population(cells), seen: new Set() });
   preview.tick = () => {
     if (preview.done) return preview;
     const key = shapeKey(preview.board, false);
