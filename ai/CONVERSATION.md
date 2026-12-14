@@ -270,6 +270,12 @@ Why this file exists: the owner asked that "all our discussions and the current 
 
 **Done:** The first screen shows one solid green *New game* and the three guides, and names no player. *New game* starts the questions when the device has no player, and otherwise asks *Who is playing?* on a screen of its own, with a face for each player. Nobody is fingerprinted, as before.
 
+## 45. 14 Dec, mid-task
+
+> The 2+1 family should be outro credits dedicated to my only and most beautiful wife, soon-to-be wife, my dog, my dad, and the rest is not as important because we have created beautiful family. So dedicated also moms, dads, siblings, but mostly best friends.
+
+**Done:** Two cards at the end of the credits, before *The end*: the family picture of the first screen under *Our 2+1 family* with the dedication, and *And dedicated to: moms, dads, sisters and brothers. But mostly, best friends.* No names but the dog's.
+
 ## How Claude answered, in short
 
 - Built what was clear at once; asked only where a wrong guess was costly or touched the rules (the four account questions).

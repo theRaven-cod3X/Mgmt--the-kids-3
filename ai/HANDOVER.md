@@ -29,6 +29,7 @@ Commit hashes and branch names in this file refer to the earlier private archive
 - The first screen shows one solid green *New game* and the short guides, and no player list: the owner asked that a visitor who is not signed in sees only that. Players are chosen on `#who`.
 - A question's answer and its navigation are separate things: cards and squares answer, the bar's arrows move. The owner found *Next*, *I understand* and *I will share* buttons inside pages confusing.
 - Open for the owner: a player whose PIN is forgotten cannot be opened or erased from inside the game. Adding *Erase this player* behind *Forgot it?* would fix that but let anyone holding the device delete a player. Not built; ask first.
+- The outro of the end credits is the owner's dedication to his **2+1 family** (two grown-ups and a dog): for his wife-to-be, their dog and his dad, then for moms, dads, sisters and brothers, "but mostly, best friends". It uses the first screen's family picture, standing still with beating hearts. No names but the dog's, which is on her bowl. The private story page it comes from is not in this repository and names a city: keep that out of the game.
 - Deploys are pull-based: the server fetches `main` and never lets anything from a push run as root; the tools in `deploy/` are installed by hand.
 
 ## Scorecard: 7 / 10 overall (target 10 / 10, see [REVIEW.md](REVIEW.md))
