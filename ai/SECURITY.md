@@ -29,5 +29,37 @@
 8. `style-src-attr 'unsafe-inline'` remains (own code sets style attributes).
 9. Dependency-free means no automatic CVE updates: keep Node current (≥ 22.13 LTS line) on the server.
 
+## The review of 14 December 2026
+
+A reviewer who had not written the code read the server as an attacker would. What it found, and where each point stands. Every fix has a test in `test/release.test.js` or `test/api.test.js`.
+
+| # | What was found | Now |
+|---|---|---|
+| 1 | An empty board always "dies", so anyone could win every game; the team came from the browser | **Fixed.** A shared game needs 3 living squares. A registered player's team is fixed by their first shared game. See *Known limits* for what remains. |
+| 2 | One person could fill the DAO with wallets, and the operator paid the chain fee for each | **Fixed.** One proven wallet per account; at most `DAO_MAX_JOINS_PER_DAY` (200) members written a day. |
+| 3 | A flood of addresses filled the request table and shut every new visitor out for a minute | **Fixed.** Room is made from visitors whose minute is over; if it is still full, newcomers share one count. |
+| 4 | In production, a player's tag alone erased their shared games | **Fixed.** Only the signed-in player erases them. |
+| 5 | A player chose their own tag when registering | **Fixed.** The server makes the tag. |
+| 6 | A game was replayed before the server knew who asked, and the heavy-work budget was charged before the game was checked | **Fixed.** Who, then what, then the work. |
+| 7 | One account could flood the gallery and the leaderboard | **Fixed.** `GAMES_DAILY_CAP` (200) shared games per account a day. |
+| 8 | A look-alike letter (Cyrillic "е" in "Bеep") got past the nickname rules | **Fixed.** Look-alike letters are read as the Latin ones they imitate. *Kept as the owner decided:* if the AI check cannot be reached, the built-in rules decide. An approval has no expiry, but the rules are applied again every time a name is used. |
+| 9 | Pip's chat: the device could invent earlier lines "by Pip"; Pip's replies were not checked; one visitor could use up the day's allowance | **Fixed.** Earlier lines travel as the device's memory, never as Pip's words; replies are moderated; `PIP_CHAT_VISITOR_CAP` (100) per visitor a day. |
+| 10 | One bot-check verdict could label many accounts | **Fixed.** A verdict counts once. An account made without one is labelled *Not verified*, as before. |
+| 11 | A code that claimed to be signed showed a price before the signature was checked; push access to GitHub meant signing power | **Fixed.** Nothing is shown unproven; the signing key is the owner's own, never on the server or in the repository. |
+| 12 | The signed-books ledger sat where the game's user could write | **Open.** The server no longer signs, so a changed ledger cannot make a signature. Still: move it to a root-only folder and add it to the backups before the first real book. |
+| 13 | A game ID from the browser could walk to other documents in Firestore | **Fixed.** Only IDs in the game's own shape reach the storage. |
+| 14 | A game could claim any wallet | **Fixed.** A wallet is kept only once the account proved it with a signature. |
+| 15 | Smaller points | **Fixed:** Google's keys are looked up again when a new one appears; the DAO takes text only; `/api/chain` shows no machine's address; invisible characters are stripped from tags; signing in no longer switches sharing on. **Open:** expired sessions are removed only when used; there is no "sign out everywhere". |
+
+### The checking goes both ways
+
+The server checks everything the browser sends. The browser checks every answer of the server before the game uses it (`SHAPES` in `public/api.js`): an answer in the wrong shape is refused like a failed request. After sharing a game, the device compares the server's result with the game it ran itself; if they differ, it takes the server's copy back.
+
+### Known limits (by design, not bugs)
+
+- **Life can be worked out in advance.** The rules are fixed and public, so anyone with a computer can know how a game ends before they prophesy. The leaderboard is for fun. Nothing of value may ever depend on a prophecy being right, which is why the Charter forbids pay for play.
+- **One person, one account** rests on Google sign-in and the bot check. Someone with many Google accounts has many players. The Charter's guards (a first vote only after 30 days and 7 days of play, waits before decisions, the spending ceiling) are there because of this.
+- **Request limits are kept in memory** and start again when the server restarts.
+
 ## How to check after changes
 `npm test`; then `curl -sI http://localhost:8080/` for headers; for API changes add a case to `test/security.test.js`.

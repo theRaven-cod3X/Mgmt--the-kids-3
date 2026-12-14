@@ -518,8 +518,9 @@ function googleOption(me) {
     googleButton(box, c.googleClientId, async (credential) => {
       note.textContent = t('Signing in…');
       try {
-        const r = await api.signInWithGoogle(credential, me.humanCheck && me.humanCheck.proof, me.tag);
-        Object.assign(me, { session: r.session, sessionUntil: r.expiresAt, tag: r.tag, userId: r.userId, share: true });
+        const r = await api.signInWithGoogle(credential, me.humanCheck && me.humanCheck.proof);
+        // Signing in shares nothing by itself: the box below stays as the player left it, unticked for a new player.
+        Object.assign(me, { session: r.session, sessionUntil: r.expiresAt, tag: r.tag, userId: r.userId });
         store.save(); render();
       } catch { note.textContent = t('Google sign-in did not work. Try again later.'); }
     }, { language: baseLanguage() }).catch(() => { note.textContent = t('Google sign-in could not load here.'); });
@@ -1907,7 +1908,10 @@ const pages = {
       status.textContent = t('Erasing…');
       /** @param {Promise<unknown>} job */
       const gone = (job) => job.then(() => true, (/** @type {import('./api.js').ApiError} */ error) => error.status === 404);
-      const results = await Promise.all([gone(api.erasePlayer(me.tag)), ...(me.session ? [gone(api.deleteAccount(me.session))] : []), ...me.games.filter((g) => g.deleteToken).map((g) => gone(api.deleteGame(g.id, /** @type {string} */ (g.deleteToken))))]);
+      // Without a session there is nothing of this player on the server to erase by tag (401): only registered players' games are kept.
+      /** @param {Promise<unknown>} job */
+      const goneOrNoAccount = (job) => job.then(() => true, (/** @type {import('./api.js').ApiError} */ error) => error.status === 404 || (error.status === 401 && !me.session));
+      const results = await Promise.all([goneOrNoAccount(api.erasePlayer(me.tag, me.session)), ...(me.session ? [gone(api.deleteAccount(me.session))] : []), ...me.games.filter((g) => g.deleteToken).map((g) => gone(api.deleteGame(g.id, /** @type {string} */ (g.deleteToken))))]);
       const failed = results.filter((ok) => !ok).length;
       if (failed) { status.textContent = t('{n} games could not be erased from the gallery. Try again when you are online.', { n: failed }); return; }
       (inbox.clear(me.id), store.remove(me.id)); go('home');
@@ -2293,7 +2297,7 @@ const pages = {
       plain('Each player sets a 4-digit PIN. It stays on this device as a scrambled code, never the digits.'),
       plain('New players take a quick bot check from Cloudflare (Turnstile). Its answer (possibly human, not verified, or an AI by its own word) is kept only if you sign in with Google.'),
       plain('Signing in with Google: Google checks your password and two-step verification. We keep a scrambled form of your Google account number, your random player tag and number, and the bot-check answer with its date. Never your email, name or photo.'),
-      plain('If you connect a wallet, or choose to share what matters to you most and your age group, those are saved with your games. The gallery never shows them.'),
+      plain('A wallet is saved with your games only once you have proven it is yours with a signature, by joining the DAO. If you choose to share what matters to you most and your age group, those are saved with your games too. The gallery never shows any of them.'),
       plain('If you choose a public profile, your nickname is sent with the games you share and shown with them in the gallery and on the leaderboard. Change your profile under Players to stop.'),
       plain('Wallet players of 18 and over can join the DAO. Joining lists your public wallet address and a made-up name (your nickname, if your profile is public) until you leave. Joining and leaving each take a signature from your wallet: no funds move, and we never see your keys or secret words.'),
       plain('Every shared game gets a fingerprint: a hash of its drawings, prophecy and outcome. A day\'s fingerprints are combined into one published number, so anyone can check that a game was played fairly. When you erase a game, its fingerprint stays in that day\'s record, but it no longer leads to anything.'),
@@ -2346,7 +2350,7 @@ function daoPanel(me) {
       const challenge = await api.daoChallenge(me.wallet, action, name, me.nameToken || '');
       const body = { nonce: challenge.nonce, ...(await signMessage(me.walletApp, me.wallet, challenge.message)) };
       if (action === 'join') me.dao = await api.daoJoin(me.wallet, body, me.session);
-      else { await api.daoLeave(me.wallet, body); me.dao = null; }
+      else { await api.daoLeave(me.wallet, body, me.session); me.dao = null; }
       store.save(); show();
     } catch { status.textContent = t('The wallet did not sign. Nothing changed.'); }
   };
@@ -2820,6 +2824,12 @@ async function finish() {
     const saved = await api.saveGame({ small, big, guess: game.guess, tag: me.tag, language: language(), answers: me.shareValue && me.value ? { value: me.value, ageGroup: me.ageGroup || undefined } : undefined, wallet: me.wallet || undefined,
       team: teamOf(me) || undefined, userId: me.userId || undefined, parent: game.parent ? game.parent.id : undefined,
       ...(kindsOf(me).includes('public') && me.name && me.nameToken ? { public: true, name: me.name, nameToken: me.nameToken } : {}) }, me.session);
+    // The checking goes both ways: this device ran the game itself, and the server must have reached the same end.
+    // If it did not, the server's copy is taken back and the game stays on this device only.
+    if (saved.right !== record.right || saved.generations !== record.generations || saved.guess !== record.guess) {
+      api.deleteGame(saved.id, saved.deleteToken).catch(() => {});
+      throw new Error('The server and this device disagree about how the game ended.');
+    }
     if (kindsOf(me).includes('public') && me.name && !saved.name) { me.nameToken = null; store.save(); } // the approval ran out: checked again next time
     Object.assign(record, { id: saved.id, shared: true, deleteToken: saved.deleteToken });
     store.save();

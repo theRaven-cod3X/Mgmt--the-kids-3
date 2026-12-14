@@ -13,6 +13,12 @@ export const cleanNickname = (text) => (typeof text === 'string' ? text.normaliz
 const LOOKALIKE = { 0: 'o', 1: 'i', 3: 'e', 4: 'a', 5: 's', 7: 't', 8: 'b', '@': 'a', $: 's', '!': 'i', '|': 'i', '+': 't', '€': 'e' };
 /** @param {string} text */
 const fold = (text) => [...text.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase()].map((c) => LOOKALIKE[c] ?? c).join('');
+// Letters of other alphabets that look like Latin ones. "Bеep" with a Cyrillic е reads as Beep, so it is checked as Beep.
+/** @type {Record<string, string>} */
+const TWIN = { а: 'a', в: 'b', е: 'e', к: 'k', м: 'm', н: 'h', о: 'o', р: 'p', с: 'c', т: 't', у: 'y', х: 'x', і: 'i', ј: 'j', ѕ: 's', ԁ: 'd', һ: 'h', ӏ: 'l', ү: 'y',
+  α: 'a', β: 'b', ε: 'e', η: 'n', ι: 'i', κ: 'k', ν: 'v', ο: 'o', ρ: 'p', τ: 't', υ: 'u', χ: 'x', ϲ: 'c', ϳ: 'j' };
+/** @param {string} folded */
+const twins = (folded) => [...folded].map((c) => TWIN[c] ?? c).join('');
 /** @param {string} s @param {1 | 2} n */
 const runsOf = (s, n) => s.replace(n === 1 ? /(.)\1+/gu : /(.)\1{2,}/gu, n === 1 ? '$1' : '$1$1');
 /** @param {string} s */
@@ -64,15 +70,28 @@ export function checkNickname(text) {
   const name = cleanNickname(text);
   if (!name) return { ok: true, name: '', reason: null };
   if ((name.match(/[\p{L}\p{N}]/gu) || []).length < 2) return { ok: false, name, reason: 'short' };
-  const folded = ALLOW.reduce((text, word) => text.split(word).join(' '), fold(name));
+  // Checked twice: as written, and with look-alike letters of other alphabets read as the Latin ones they imitate.
+  const plainFold = fold(name), twinFold = twins(plainFold);
+  /** @type {'reserved' | 'rude' | null} */
+  let reason = null;
+  for (const version of twinFold === plainFold ? [plainFold] : [plainFold, twinFold]) {
+    const found = verdictOn(version, name);
+    if (found === 'reserved') { reason = 'reserved'; break; }
+    if (found) reason = found;
+  }
+  return reason ? { ok: false, name, reason } : { ok: true, name, reason: null };
+}
+/** @param {string} foldedName @param {string} name @returns {'reserved' | 'rude' | null} */
+function verdictOn(foldedName, name) {
+  const folded = ALLOW.reduce((text, word) => text.split(word).join(' '), foldedName);
   const joined = lettersOnly(folded), forms = [joined, runsOf(joined, 2), runsOf(joined, 1)];
   const words = wordsOf(folded), wordForms = words.flatMap((w) => [w, runsOf(w, 2), runsOf(w, 1)]);
   const squeezedName = lettersOnly(folded.replace(/\d+/g, ''));
-  if (KEEP.some((k) => words.join(' ') === k || words.join('') === k.replace(' ', '') || squeezedName === k.replace(' ', '') || words.includes(k))) return { ok: false, name, reason: 'reserved' };
+  if (KEEP.some((k) => words.join(' ') === k || words.join('') === k.replace(' ', '') || squeezedName === k.replace(' ', '') || words.includes(k))) return 'reserved';
   const rude = ROOTS.some((r) => forms[0].includes(r) || forms[1].includes(r) || (plain(r) && forms[2].includes(r)))
     || WORDS.some((w) => wordForms.slice(0).some((f, i) => (i % 3 === 2 ? plain(w) && f === w : f === w)) || forms[0] === w || forms[1] === w)
     || /1488|14\W?88/.test(name);
-  return rude ? { ok: false, name, reason: 'rude' } : { ok: true, name, reason: null };
+  return rude ? 'rude' : null;
 }
 
 // A friendly made-up nickname, like the names on the leaderboard: "Brave Owl 42".
