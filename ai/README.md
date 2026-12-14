@@ -1,7 +1,7 @@
 # For AIs: start here
 
 You are taking over **Violent Night** (Google Play title *Silent Night X*): a Conway's Game of Life prediction game.
-Repo `theRaven-cod3X/mgmt--the-kids-3` (**public**, made for kids), branch `main`. Site: gameoflife.digital, see `public/config.js`.
+Repo `theRaven-cod3X/mgmt--the-kids-3` (**public**, made for kids; GitHub now spells it `Mgmt--the-kids-3`, both open it), branch `main`. Site: gameoflife.digital today; the sites' planned roles are `SITES` in `public/config.js` and in [HANDOVER.md](HANDOVER.md).
 
 **Your task (ChatGPT review): bring the project from 7/10 to 10/10 within its current scope. Focus first on translations, then accessibility, then security, then the rest.** The plan and what "10" means per area: [REVIEW.md](REVIEW.md).
 

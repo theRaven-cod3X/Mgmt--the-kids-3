@@ -1,0 +1,211 @@
+// The QR code maker and the tags that ride in the codes.
+// The maker is checked three ways: against numbers printed in the standard and its well-known worked example,
+// by its own structure (the fixed patterns every reader looks for), and by reading its codes back with a small
+// strict reader written here, module by module, for every version and every level of error correction.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { qrCode, qrSvg, capacity, errorCorrection, formatBits, versionBits } from '../public/qr.js';
+import { newId, newTag, cleanTag, packTag, tagLink, readTag, nftMetadata, priceText, TAG_LIMITS } from '../public/tags.js';
+
+// ---------- a strict reader: the standard, read backwards ----------
+const LEVEL_OF = { 1: 'L', 0: 'M', 3: 'Q', 2: 'H' };
+const MASKS = [
+  (x, y) => (x + y) % 2 === 0, (x, y) => y % 2 === 0, (x) => x % 3 === 0, (x, y) => (x + y) % 3 === 0,
+  (x, y) => (Math.floor(x / 3) + Math.floor(y / 2)) % 2 === 0, (x, y) => ((x * y) % 2) + ((x * y) % 3) === 0,
+  (x, y) => (((x * y) % 2) + ((x * y) % 3)) % 2 === 0, (x, y) => (((x + y) % 2) + ((x * y) % 3)) % 2 === 0,
+];
+// Blocks of (all codewords, data codewords) for a version and level, straight from the tables of the standard for
+// the versions spelled out here; the others are derived from the maker's own capacity, which the tests pin down.
+function read(code) {
+  const { size, dark } = code, version = (size - 17) / 4;
+  // the format: 15 bits beside the top left finder
+  let format = 0;
+  const formatAt = [[8, 0], [8, 1], [8, 2], [8, 3], [8, 4], [8, 5], [8, 7], [8, 8], [7, 8], [5, 8], [4, 8], [3, 8], [2, 8], [1, 8], [0, 8]];
+  formatAt.forEach(([x, y], i) => { if (dark(x, y)) format |= 1 << i; });
+  // the second copy must say the same
+  let again = 0;
+  for (let i = 0; i < 8; i++) if (dark(size - 1 - i, 8)) again |= 1 << i;
+  for (let i = 8; i < 15; i++) if (dark(8, size - 15 + i)) again |= 1 << i;
+  assert.equal(format, again, 'the two copies of the format agree');
+  const plain = format ^ 0x5412, level = LEVEL_OF[plain >>> 13], mask = (plain >>> 10) & 7;
+  assert.equal(formatBits(level, mask), format, 'the format bits carry their own check');
+  // which modules are fixed patterns
+  const fixed = new Uint8Array(size * size), fix = (x, y) => { if (x >= 0 && y >= 0 && x < size && y < size) fixed[y * size + x] = 1; };
+  for (let i = 0; i < size; i++) { fix(6, i); fix(i, 6); }
+  for (let y = 0; y < 9; y++) for (let x = 0; x < 9; x++) { fix(x, y); fix(size - 1 - x + (x === 8 ? 9 : 0), y); fix(x, size - 1 - y + (y === 8 ? 9 : 0)); }
+  for (let i = 0; i < 8; i++) { fix(size - 1 - i, 8); fix(8, size - 1 - i); }
+  if (version >= 2) {
+    const count = Math.floor(version / 7) + 2, step = version === 32 ? 26 : Math.ceil((version * 4 + 4) / (count * 2 - 2)) * 2, places = [6];
+    for (let at = size - 7; places.length < count; at -= step) places.splice(1, 0, at);
+    places.forEach((cy, i) => places.forEach((cx, j) => {
+      if ((i === 0 && j === 0) || (i === 0 && j === count - 1) || (i === count - 1 && j === 0)) return;
+      for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) fix(cx + dx, cy + dy);
+    }));
+  }
+  if (version >= 7) for (let i = 0; i < 18; i++) { const a = size - 11 + (i % 3), b = Math.floor(i / 3); fix(a, b); fix(b, a); }
+  // the codewords, in the order they were laid
+  const bits = [];
+  for (let right = size - 1; right >= 1; right -= 2) {
+    if (right === 6) right = 5;
+    for (let step = 0; step < size; step++) for (let j = 0; j < 2; j++) {
+      const x = right - j, up = ((right + 1) & 2) === 0, y = up ? size - 1 - step : step;
+      if (!fixed[y * size + x]) bits.push((dark(x, y) ? 1 : 0) ^ (MASKS[mask](x, y) ? 1 : 0));
+    }
+  }
+  const words = [];
+  for (let i = 0; i + 8 <= bits.length; i += 8) words.push(bits.slice(i, i + 8).reduce((v, b) => (v << 1) | b, 0));
+  // deal the codewords back into their blocks
+  const total = words.length, dataTotal = capacity(version, level) + (version < 10 ? 2 : 3);
+  const table = BLOCK_COUNT[level][version], blocks = table, ecc = (total - dataTotal) / blocks;
+  assert.ok(Number.isInteger(ecc), 'error-correction codewords divide evenly among the blocks');
+  const short = blocks - (total % blocks), shortData = Math.floor(total / blocks) - ecc;
+  const parts = Array.from({ length: blocks }, (_, i) => ({ data: new Array(shortData + (i < short ? 0 : 1)), ecc: new Array(ecc) }));
+  let n = 0;
+  for (let i = 0; i <= shortData; i++) for (const p of parts) if (i < p.data.length) p.data[i] = words[n++];
+  for (let i = 0; i < ecc; i++) for (const p of parts) p.ecc[i] = words[n++];
+  // every block must be a whole codeword of the Reed-Solomon code: its error correction is what the data demands
+  for (const p of parts) assert.deepEqual(errorCorrection(p.data, ecc), p.ecc, 'a block and its error correction belong together');
+  // the text
+  const stream = parts.flatMap((p) => p.data).flatMap((w) => Array.from({ length: 8 }, (_, i) => (w >>> (7 - i)) & 1));
+  const take = (from, length) => stream.slice(from, from + length).reduce((v, b) => (v << 1) | b, 0);
+  assert.equal(take(0, 4), 4, 'byte mode');
+  const countBits = version < 10 ? 8 : 16, length = take(4, countBits);
+  const bytes = Uint8Array.from({ length }, (_, i) => take(4 + countBits + i * 8, 8));
+  return { version, level, mask, text: new TextDecoder().decode(bytes) };
+}
+// How many blocks each version has at each level (from the standard), kept here on its own so that the reader does
+// not simply trust the maker's table.
+const BLOCK_COUNT = {
+  L: [0, 1, 1, 1, 1, 1, 2, 2, 2, 2, 4, 4, 4, 4, 4, 6, 6, 6, 6, 7, 8, 8, 9, 9, 10, 12, 12, 12, 13, 14, 15, 16, 17, 18, 19, 19, 20, 21, 22, 24, 25],
+  M: [0, 1, 1, 1, 2, 2, 4, 4, 4, 5, 5, 5, 8, 9, 9, 10, 10, 11, 13, 14, 16, 17, 17, 18, 20, 21, 23, 25, 26, 28, 29, 31, 33, 35, 37, 38, 40, 43, 45, 47, 49],
+  Q: [0, 1, 1, 2, 2, 4, 4, 6, 6, 8, 8, 8, 10, 12, 16, 12, 17, 16, 18, 21, 20, 23, 23, 25, 27, 29, 34, 34, 35, 38, 40, 43, 45, 48, 51, 53, 56, 59, 62, 65, 68],
+  H: [0, 1, 1, 2, 4, 4, 4, 5, 6, 8, 8, 11, 11, 16, 16, 18, 16, 19, 21, 25, 25, 25, 34, 30, 32, 35, 37, 40, 42, 45, 48, 51, 54, 57, 60, 63, 66, 70, 74, 77, 81],
+};
+
+test('the error correction matches the worked example everyone learns from', () => {
+  // "HELLO WORLD" at version 1, level M: its sixteen data codewords and the ten that protect them
+  assert.deepEqual(errorCorrection([32, 91, 11, 120, 209, 114, 220, 77, 67, 64, 236, 17, 236, 17, 236, 17], 10), [196, 35, 39, 119, 235, 215, 231, 226, 93, 23]);
+});
+
+test('the format and version bits are the ones printed in the standard', () => {
+  assert.equal(formatBits('L', 0).toString(2).padStart(15, '0'), '111011111000100');
+  assert.equal(formatBits('M', 0).toString(2).padStart(15, '0'), '101010000010010');
+  assert.equal(formatBits('Q', 0).toString(2).padStart(15, '0'), '011010101011111');
+  assert.equal(formatBits('H', 0).toString(2).padStart(15, '0'), '001011010001001');
+  assert.equal(formatBits('M', 5).toString(2).padStart(15, '0'), '100000011001110');
+  assert.equal(versionBits(7).toString(2).padStart(18, '0'), '000111110010010100');
+  assert.equal(versionBits(40).toString(2).padStart(18, '0'), '101000110001101001');
+});
+
+test('how much fits is what the standard says', () => {
+  const bytes = { 1: [17, 14, 11, 7], 2: [32, 26, 20, 14], 5: [106, 84, 60, 44], 9: [230, 180, 130, 98], 10: [271, 213, 151, 119], 20: [858, 666, 482, 382], 27: [1465, 1125, 805, 625], 40: [2953, 2331, 1663, 1273] };
+  for (const [version, row] of Object.entries(bytes)) 'LMQH'.split('').forEach((level, i) => assert.equal(capacity(+version, level), row[i], `version ${version}, level ${level}`));
+});
+
+test('a code has the three finders, the timing lines and the one dark module', () => {
+  for (const text of ['A', 'https://gameoflife.digital/', 'x'.repeat(300)]) {
+    const c = qrCode(text), n = c.size;
+    assert.equal(n, 17 + 4 * c.version);
+    for (const [ox, oy] of [[0, 0], [n - 7, 0], [0, n - 7]]) {
+      for (let y = 0; y < 7; y++) for (let x = 0; x < 7; x++) {
+        const ring = Math.max(Math.abs(x - 3), Math.abs(y - 3));
+        assert.equal(c.dark(ox + x, oy + y), ring !== 2, `finder at ${ox},${oy}`);
+      }
+    }
+    for (let i = 8; i < n - 8; i++) { assert.equal(c.dark(i, 6), i % 2 === 0); assert.equal(c.dark(6, i), i % 2 === 0); }
+    assert.equal(c.dark(8, n - 8), true);
+    assert.equal(c.dark(-1, 0), false); assert.equal(c.dark(n, n), false);
+  }
+});
+
+test('every version at every level reads back to the text that went in', () => {
+  let seed = 4242; const random = () => (seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;
+  const signs = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_.~:/?#=&';
+  for (let version = 1; version <= 40; version++) for (const level of 'LMQH') {
+    const text = Array.from({ length: capacity(version, level) - (version % 3) }, () => signs[Math.floor(random() * signs.length)]).join('');
+    const code = qrCode(text, { level });
+    assert.equal(code.version, version, `the text fills version ${version} at level ${level}`);
+    const back = read(code);
+    assert.deepEqual([back.version, back.level, back.mask, back.text], [version, level, code.mask, text]);
+  }
+});
+
+test('all eight masks, any language, and the empty text', () => {
+  const text = 'život, жизнь, 生命, حياة 🙏❤️';
+  for (let mask = 0; mask < 8; mask++) { const code = qrCode(text, { level: 'Q', mask }); assert.equal(code.mask, mask); assert.equal(read(code).text, text); }
+  assert.equal(read(qrCode('')).text, '');
+  assert.equal(read(qrCode(new Uint8Array([72, 105]))).text, 'Hi');
+  assert.equal(qrCode('A', { minVersion: 5 }).version, 5);
+});
+
+test('too much text and a wrong level are refused in plain words', () => {
+  assert.throws(() => qrCode('x'.repeat(2954), { level: 'L' }), /too long/);
+  assert.throws(() => qrCode('x', { level: 'Z' }), /level/);
+});
+
+test('the picture is one path on a light square, with a quiet border and a safe label', () => {
+  const svg = qrSvg('hello', { label: 'A "code" <for> you & me' });
+  const side = qrCode('hello').size + 8;
+  assert.match(svg, new RegExp(`^<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${side} ${side}"`));
+  assert.match(svg, /aria-label="A &quot;code&quot; &lt;for&gt; you &amp; me"/);
+  assert.equal((svg.match(/<path /g) || []).length, 1);
+  assert.match(qrSvg('hello'), /aria-hidden="true"/);
+  // every dark module is in the path exactly once: the path's area is the number of dark modules
+  const code = qrCode('hello'); let darks = 0; for (let y = 0; y < code.size; y++) for (let x = 0; x < code.size; x++) darks += code.dark(x, y) ? 1 : 0;
+  const area = [...svg.matchAll(/h(\d+)v1h-\d+z/g)].reduce((sum, m) => sum + +m[1], 0);
+  assert.equal(area, darks);
+});
+
+// ---------- tags ----------
+test('an identifier is five groups of five signs, and never twice the same', () => {
+  const seen = new Set();
+  for (let i = 0; i < 2000; i++) { const id = newId(); assert.match(id, /^[0-9A-HJKMNP-TV-Z]{5}(-[0-9A-HJKMNP-TV-Z]{5}){4}$/); seen.add(id); }
+  assert.equal(seen.size, 2000);
+  assert.equal(newId(() => new Uint8Array(16)), '00000-00000-00000-00000-00000');
+  assert.equal(newId(() => new Uint8Array(16).fill(255)), 'ZZZZZ-ZZZZZ-ZZZZZ-ZZZZZ-ZZZZZ');
+});
+
+test('a tag goes into a link and comes back the same', () => {
+  const tag = newTag({ name: 'The Little Book of Pip', location: 'Bookshop on the square', quality: 'First print', price: 5 }, { today: new Date('2026-12-14T10:00:00Z') });
+  assert.deepEqual({ ...tag, id: 'x' }, { id: 'x', name: 'The Little Book of Pip', location: 'Bookshop on the square', quality: 'First print', price: 5, currency: 'USD', made: '2026-12-14' });
+  const link = tagLink(tag, 'https://gameoflife.digital/');
+  assert.match(link, /^https:\/\/gameoflife\.digital\/codes\.html#t=[A-Za-z0-9_-]+$/);
+  assert.deepEqual(readTag(link), tag);
+  assert.deepEqual(readTag(link.split('#')[1]), tag);
+  assert.deepEqual(readTag(packTag(tag)), tag);
+  // and through a QR code: what the camera would hand to the page
+  assert.deepEqual(readTag(read(qrCode(link)).text), tag);
+  assert.equal(priceText(tag), '5 USD');
+  assert.equal(priceText({ ...tag, price: 4.5, currency: 'EUR' }), '4.50 EUR');
+});
+
+test('the price is five dollars unless it is said otherwise, and words are kept short and clean', () => {
+  const plain = newTag();
+  assert.equal(plain.price, 5); assert.equal(plain.currency, 'USD'); assert.equal(plain.location, ''); assert.equal(plain.quality, '');
+  const long = newTag({ location: 'x'.repeat(500), quality: ' a\n\tb  c ', name: 'n'.repeat(500), price: '7.129', currency: 'eur' });
+  assert.equal(long.location.length, TAG_LIMITS.location); assert.equal(long.name.length, TAG_LIMITS.name);
+  assert.equal(long.quality, 'a b c'); assert.equal(long.price, 7.13); assert.equal(long.currency, 'EUR');
+  assert.throws(() => newTag({ price: -1 }), /price/);
+  assert.throws(() => newTag({ price: 'free' }), /price/);
+  assert.throws(() => newTag({ currency: 'dollars' }), /currency/);
+  assert.throws(() => cleanTag({ id: 'not-an-id' }), /identifier/);
+});
+
+test('a code made by a stranger is only ever text: anything that is not a tag reads as nothing', () => {
+  for (const bad of ['', 'hello', 'https://example.com/', '#t=', '#t=%%%', '#t=' + 'A'.repeat(40), '#t=' + btoa(JSON.stringify({ v: 2, i: 'x' })), '#t=' + btoa('[1,2,3]'), '#t=' + btoa(JSON.stringify({ v: 1, i: '<script>alert(1)</script>' })), '#t=' + btoa(JSON.stringify({ v: 1, i: '00000-00000-00000-00000-00000', p: 'NaN' })), '#t=' + 'A'.repeat(3000)]) assert.equal(readTag(bad), null, bad.slice(0, 30));
+  // words inside a real tag stay words: nothing is added, and control characters are dropped
+  const odd = readTag('#t=' + packTag({ id: '00000-00000-00000-00000-00000', location: '<img src=x onerror=alert(1)>', quality: 'a\u0000b' }));
+  assert.equal(odd.location, '<img src=x onerror=alert(1)>'); assert.equal(odd.quality, 'a b');
+});
+
+test('the same facts in the shape an NFT reads', () => {
+  const tag = cleanTag({ id: '7KQ2M-X4T9P-3HDWN-A6RJC-B8YZE', name: 'Mosaic', location: 'Gallery wall', quality: 'Gold', price: 5, currency: 'USD', made: '2026-12-14' });
+  const meta = nftMetadata(tag, { site: 'https://gameoflife.digital' });
+  assert.equal(meta.name, 'Mosaic');
+  assert.equal(meta.external_url, tagLink(tag, 'https://gameoflife.digital'));
+  assert.deepEqual(meta.attributes, [
+    { trait_type: 'Identifier', value: '7KQ2M-X4T9P-3HDWN-A6RJC-B8YZE' }, { trait_type: 'Location', value: 'Gallery wall' }, { trait_type: 'Quality', value: 'Gold' },
+    { trait_type: 'Price', value: 5, display_type: 'number' }, { trait_type: 'Currency', value: 'USD' }, { trait_type: 'Made', value: '2026-12-14' }]);
+  assert.equal(nftMetadata(cleanTag({ id: tag.id })).name, 'Tag ' + tag.id);
+  assert.equal('external_url' in nftMetadata(cleanTag({ id: tag.id })), false);
+});

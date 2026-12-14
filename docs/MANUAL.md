@@ -66,9 +66,11 @@ Scores are faces. A player who wins nearly every game against Beep gets 🤩, an
 ### The screen
 
 - **Behind everything**, on every page, a game of Life runs quietly in the background.
-- **The first screen** is for whoever has not signed in yet. It opens with a small animated picture drawn like a child's: Pip flies in through the open window of an evening flat and gives Dad three hearts, Dad passes one to Mom and one to Bonnie the dog, and everyone is happy. Under it are the name of the game, one solid green button, *New game*, and the short guides (*How to play*, *Every button, explained*, *Pip's friends*). No player's name is shown on this screen, and it has no bottom bar: the green button is the one thing to do. *New game* starts the questions that make a player when the device has none, and otherwise asks *Who is playing?* The picture stands still, at its happy end, for people whose device asks for less motion.
+- **Two bars stay, and one screen lies between them.** The page as a whole never scrolls. The top bar and the game's bar at the bottom keep their place, and the screen between them scrolls by itself when it is longer than the room it has. So every screen has its own height and its own place. A **long page** (the gallery, About, the lists) remembers how far its reader was: go somewhere else, come back with the browser's back button, and it is where you left it. A **scene** is one screen: a question, a round of the game, the heroes, a page of the little book. It always starts at its top.
+- **A new screen arrives from where it lies.** The next step slides in from the end of the line, the step before from its start (mirrored in right-to-left languages), and a jump to another part of the game fades. The bar's arrows say which way a step goes; the menus jump; the browser's own back button goes back. Only the screen moves: the two bars stay where they are. A turn takes a quarter of a second, and taps wait for it, which also keeps a double tap from skipping a question. Nothing moves for people who asked their device for less motion, or in a browser that cannot do it yet: the new screen is simply there.
+- **The first screen** is for whoever has not signed in yet. It opens with a small animated picture drawn like a child's: Pip flies in through the open window of an evening flat and gives Dad three hearts, Dad passes one to Mom and one to Bonnie the dog, and everyone is happy. Under it are the name of the game, one solid green button, *New game*, and the short guides (*How to play*, *Pip's games*, *Every button, explained*, *Pip's heroes*). No player's name is shown on this screen, and it has no bottom bar: the green button is the one thing to do. *New game* starts the questions that make a player when the device has none, and otherwise asks *Who is playing?* The picture stands still, at its happy end, for people whose device asks for less motion.
 - **Who is playing?** Every player kept on the device has a face in a ring of their team colour: a person, a cat, a dog, a snake or a mouse, or a robot for a player who said they are an AI. A tile with a plus makes a new player. Tapping a face asks for that player's PIN in **four squares**, one for each digit; the fourth digit checks it, the way a phone's lock does.
-- **Two buttons in the top corner** are the only navigation, on every page and every screen size. The **gear** opens the menu, which slides down from the top and fades away after a choice: Play, Inbox, Gallery, Leaderboard, Invite, Donate, About, and under them the language switch, the music switch, the day and night switch, the help (**?**) and the settings.
+- **Two buttons in the top corner** are the only navigation, on every page and every screen size. The **gear** opens the menu, which slides down from the top and fades away after a choice: Play, Pip's games, Inbox, Gallery, Leaderboard, Invite, Donate, About, and under them the language switch, the music switch, the day and night switch, the help (**?**) and the settings.
 - **Beep's face** next to the gear opens the player's own menu, right under it: *Your player*, *Inbox* and *Log out*; when nobody is playing, *New player* and, if the device has players, *Sign in*. The light on Beep's antenna wears the player's colour.
 - **The help button** (**?**) starts a short tour of the page you are on: the page dims, one thing lights up at a time, and a card with a little arrow explains it. A player's very first drawing gets a four-card tour by itself, once per device.
 - **Every button explains itself.** Hold a finger on a button, rest the mouse on it, or reach it with the keyboard, and a small note pops up next to it. Holding never presses the button. Every button of the game is also listed in [the handbook](HANDBOOK.md), which is in the game too (*Every button, explained* on the first screen, or `#handbook`).
@@ -78,7 +80,7 @@ Scores are faces. A player who wins nearly every game against Beep gets 🤩, an
 - **In the gallery every picture can play.** A round button sits in front of each mosaic: press it and that world runs from its start, right in the picture; press again to pause. One world plays at a time, and when it ends the mosaic comes back. Tapping the picture itself opens the game, where a play button floats above the bottom bar for the bigger board.
 - **Every question has the same frame.** On the way into a game the player answers one small question on a screen: *Step 3 of 10* and a row of little bars at the top (green behind, orange now), a small red *Cancel* beside them, a drawing, the question, and the answer as **picture cards** to tap (a tick marks the choice; where several may be picked they are numbered 1, 2, 3) or as **four squares** for four digits. Going back and going on are never buttons in the page: they are the bar's own arrows, orange *Back* on the left and green *Next* on the right, in the same place on every screen. *Next* shows a padlock until the question is answered, and tapping the padlock says what is missing. A question that may be left unanswered has a small *Skip* between the arrows. The same arrows serve the choice of opponent, the lists of boards, the player's own pages and the credits.
 - **Who is a robot and who is not is drawn, not only written.** Beep, the game's own AI, is a square-eyed robot; a player who is an AI is a round-eyed one; people and family animals have their own faces. Every board in *Choose a board* carries the small face and name of whoever drew it, and the planet marks boards from the world's gallery.
-- **Colours mean something.** A bold green outline continues, a bold red outline cancels or ends, and orange italics mean something is in progress or not ready yet. A solid green button or arrow is the one way on.
+- **Colours mean something.** Continuing is a bold, solid green button (or the green arrow). Cancelling, ending and leaving (*Cancel*, *End game*, *Log out*, *Sign out*, *Exit*) are always a wine-coloured button with a dark red border and white words, by day and by night. Orange italics mean something is in progress or not ready yet.
 - **Behind your avatar** are your friends on this device, the community board, your data controls, and a place for messages, which are not built yet.
 
 ### Creating a player
@@ -106,9 +108,29 @@ Players made before teams existed are asked for a colour, and if need be a kinde
 
 ### The end credits
 
-After a game, *Credits* rolls the names like the end of a film: who presents it, who made it, who stars in it (Pip, two snakes and a little planet), and a thank-you to every player, human or otherwise. One of the last credits gives the project's other name, **Fangoria**, which appears nowhere else in the game. The outro is a dedication: the family picture of the first screen, under the words *Our 2+1 family*, for the maker's wife-to-be, their dog and his dad, and then for moms, dads, sisters and brothers everywhere, "but mostly, best friends". It names nobody but the dog. The arrows of the bottom bar move between the credits: orange *Back*, green *Next*.
+After a game, *Credits* rolls the names like the end of a film: who presents it, who made it, who stars in it (Pip, two snakes and a little planet), and a thank-you to every player, human or otherwise. One of the last credits gives the project's other name, **Fangoria**, which appears nowhere else in the game. The outro is a dedication: the family picture of the first screen, under the words *Our 2+1 family*, for the maker's wife-to-be, their dog and his dad, and then for moms, dads, sisters and brothers everywhere, "but mostly, best friends". It names nobody but the dog. The arrows of the bottom bar move between the credits: orange *Back*, green *Next*. One card of the credits is *Dedicated to* Pip's heroes (below), each with their name and their line.
 
 When the credits finish, *Show me your heroes* asks one more thing: who is your hero, and why? The question is worded for your age group. Your answer stays on your device and is never sent anywhere.
+
+### Pip's heroes: the goal
+
+The game is dedicated to seven heroes, and they are also its goal: **the people it is made to reach**. The page (`#friends`; *Pip's heroes* on the first screen) lists them:
+
+| | Who | |
+|:-:|---|---|
+| ⚡ | **Nikola Tesla** | Inventor. In memory. |
+| 🚀 | **Mr. Elon Musk** | Builder of space rockets and electric cars |
+| 🇺🇦 | **Mr. Volodymyr Zelenskyy** | President of Ukraine |
+| 🇺🇸 | **Mr. Donald Trump** | President of the United States |
+| 🇺🇳 | **The Secretary-General** | United Nations |
+| 🇪🇺 | **The leaders** | European Union |
+| 🇨🇿 | **The President** | Czech Republic |
+
+Pip keeps a heart for each one. A heart that is **on its way** is drawn in orange dashes (orange means "in progress" everywhere in the game). It becomes whole on the day that hero has really seen the game: the owner then sets `reached: true` on that line of `PIP_FRIENDS` in `public/config.js`, and the count under the list (*Reached: 0 of 6*) and its little track move with it. A hero who is no longer alive has a gold star and *In memory*, and is not counted.
+
+The page is **one screen with one presentation**. When it opens, the heroes are shown one at a time, large, in front of the list: a big badge inside a ring, the name, the line under it, and for a hero who is on the way a heart travelling round the ring. After the last one the list is given back. The round button in the bar pauses the presentation or shows the heroes again; tapping a row shows that hero, and tapping again closes it. Without motion (calm mode) the list simply stands, and the round button still plays the show on request. The green arrow leads to *My hero* for a player, and to *New game* for a visitor.
+
+Three things about the wording are deliberate. **It is a dedication, not an endorsement**: the page says in plain words that nobody named on it takes part in the game or stands behind it, and it carries no photographs and no drawn likenesses, only a symbol or a flag. **A name is never translated**, and an office is named by its title, so the page stays true when the person changes (the Secretary-General changes at the start of 2027; in the eleven languages where that title has a masculine and a feminine form, the line may then want the other form). **Nothing is said about anyone** beyond a name and an office: the game takes no side.
 
 ### Giving something back
 
@@ -127,6 +149,14 @@ Your opponent is Beep, the game's AI. Beep's strategy is simple: whatever you sa
 Neither of you decides who wins. The board does, by fixed rules, from nothing but your two drawings.
 
 After each game Pip explains what happened to your world. Those words are written fresh for every game by an AI, in your language and in a tone suited to your age group.
+
+### One main game
+
+Everything here is built around one game: **the Game of Life, against Beep**. That is the main game. Every player can play it, it needs no account, and it stays on the device. On the screen *Who do you play against?* Beep's card carries a small name tag, *The main game*.
+
+The same game can be played **online**, against boards from the whole world, drawn by other people or by players who are AIs. That part is for players who **registered along the way and agreed to share their games**: today that means signed in with Google on *Keep your player*, with the box *Add my mosaics to the public gallery* ticked. For everyone else the list *Choose a board* ends with a card with a dashed border, *Boards from the whole world*, and a button that leads to *Keep your player*. Boards made on the same device (the family's, and your own earlier games) stay open to everyone on it, because nothing about them goes online. Looking at the public gallery, replaying its worlds and growing one of them on your own device also stay open: those only read what is already public.
+
+**Pip's other games** are small extras, to spark ideas and so kids and grown-ups can test each other. None exists yet; the page *Pip's games* (`#games`, in the menu and on the first screen) says so, and is where they will appear.
 
 ### Against a human
 
@@ -185,7 +215,7 @@ Three details are particular to this game:
 
 **The gallery.** Finished games that a signed-in player chose to share join a public gallery. Open any mosaic to see the two drawings it started from, the prophecy, and who won. A nickname appears there only if the player chose a public profile.
 
-**Inviting a friend.** The Invite page gives you a link to send, along with your score against Beep. Your friend gets their own player on their own device.
+**Inviting a friend.** The Invite page gives you a link to send, along with your score against Beep, and the same link as a QR code a friend can scan straight from your screen. The code is drawn on your device; nothing is sent to make it. Your friend gets their own player on their own device.
 
 **The leaderboards.** There are four, and you switch between them at the top of the page. *Teams* is this round's race: red, green and blue, each with its wins and losses against Beep and a face for how it is going. *Humans* ranks the world's best random guessers by wins, each with a face, and shows what matters most to players. *The AI* is Beep's record: the world against Beep, and how Beep fared when betting that life continues and when betting that it dies out. *The game* is the game's own standing: the makers' own rating in stars (three out of five for now), whether the world or Beep is ahead or the two are in balance, and the prize, a medal that starts as bronze; when enough of the world has played it turns gold and the winners are announced. That part is coming soon. Below it come the answers to what matters most.
 
@@ -345,6 +375,18 @@ Without the two OpenAI settings the game still works: Pip uses a small set of bu
 
 Other settings, such as the minimum age, the children's site address and the list of languages, are in `public/config.js`.
 
+### Moving the game to another address
+
+The game's address is written in four files: the setting itself (`SITE_URL` in `public/config.js`), the header of `public/index.html`, and `public/robots.txt` and `public/sitemap.xml`. One command moves all four together, and `test/site.test.js` fails if they ever disagree:
+
+```bash
+node scripts/site.mjs https://the.new.address        # add --dry to see what would change
+```
+
+Two things stay yours to do by hand: the names given to the server (`DOMAINS="…"`, below), and the allowed addresses at Google sign-in and Cloudflare Turnstile. The Android app keeps its identifier, which cannot change once it is in the store.
+
+The owner has given the family of sites their roles (`SITES` in `public/config.js`): a **crossroads**, which is also to be the home of this game, made with kids in mind; and **gameoflife.digital** for the crypto community, with the book as a PDF and the NFT. Nothing reads that setting yet, the game is still served from `SITE_URL`, and nothing links to those addresses until the owner says each one is his and live.
+
 ### Putting it on a server
 
 **The short way: [`deploy/HOSTINGER.md`](../deploy/HOSTINGER.md).** It takes a fresh Ubuntu or Debian VPS (written for Hostinger, but nothing in it is Hostinger-only) from an empty server to *push to GitHub and the game is live a few minutes later*. One script, `deploy/vps-setup.sh`, installs Node.js and Caddy, makes the user `game`, writes the root-only secrets file with fresh secrets, sets the firewall and automatic security updates, and switches on three things: the game (`game.service`), a timer that fetches `main` every few minutes (`game-deploy`), and a nightly copy of the database (`game-backup`). A new commit goes live only after the game's own tests pass on the server, run as a user with no rights; the server asks the game whether it is well afterwards and goes back to the version before if it is not. Nothing that arrives by a push ever runs as root: the tools in `deploy/` are installed by hand and are not updated by a push. None of this has been run on a real server yet; the guide says so at the top and lists what is not covered.
@@ -387,7 +429,10 @@ public/          the game, as the browser loads it
   snakes.js      draws the two-snake logo at any stage of growth
   handle.js      the made-up leaderboard names (also used by the server)
   sound.js       every beep, and the music played by a small game of Life
-  scenes.js      Pip, the little planet and the Christmas scene
+  scenes.js      Pip, the little planet, the Christmas scene, the welcome picture and the sticker drawings
+  qr.js          a QR code maker: text in, a square of modules or an SVG out
+  tags.js        a tag: a unique identifier with a place, a quality and a price, packed into an address
+  codes.html     the page for grown-ups that makes and reads tags (codes.js, codes.css); it stands outside the game
   styles.css     the look
 server/
   server.js      the site and the API
@@ -401,13 +446,15 @@ server/
 firebase/        Firestore rules (deny all) and indexes
 src-tauri/       the Android app (Tauri 2, Rust): the game's files inside a native shell
 scripts/         android-signing.mjs adds release signing to the generated Android project; handbook.mjs writes docs/HANDBOOK.md;
-                 untranslated.mjs lists the sentences that wait for a translation
+                 untranslated.mjs lists the sentences that wait for a translation; tags.mjs makes QR tags in a batch;
+                 site.mjs moves the game to another address in one go
 docs/            this manual, HANDBOOK.md (every button, explained) and the README's pictures
 .github/workflows/android.yml   builds the APK and the Google Play bundle on GitHub
 .github/workflows/test.yml      runs the tests on every push and pull request
 deploy/          a server from scratch: HOSTINGER.md (the guide), vps-setup.sh, game-deploy.sh, game-backup.sh,
                  the systemd units and timers, a Caddyfile and the settings file to copy
-test/            tests for the rules, the API, the storage, the DAO, the chain, the pop-ups and the deploy scripts
+test/            tests for the rules, the API, the storage, the DAO, the chain, the pop-ups, the deploy scripts,
+                 the QR codes and tags, and the game's address
 ```
 
 ### Views
@@ -417,6 +464,7 @@ The site is one page. The part of the address after `#` chooses the view. The ba
 | Address | View |
 | --- | --- |
 | `#home` | The welcome picture, the green *New game* button and the short guides |
+| `#games` | Pip's games: the one main game, the same game online, and the shelf for Pip's other games |
 | `#who` | Who is playing? A face for every player on this device, and *New player* |
 | `#you` | Your nickname and colour, asked before play when either is missing |
 | `#new` | Making a player, questions 1 to 5: who, year of birth, colour, how to be remembered, nickname |
@@ -427,7 +475,7 @@ The site is one page. The part of the address after `#` chooses the view. The ba
 | `#wallet` | Question 10, keep your player: this device, a Google account, or a Cosmos wallet (optional) |
 | `#play` | The game |
 | `#gallery` | Everyone's past games |
-| `#invite` | The invite link |
+| `#invite` | The invite link, and the same link as a QR code |
 | `#players` | Behind the avatar: friends, community board, messages (not built), your data |
 | `#leaderboard` | Four boards: teams, humans, the AI, and the game itself |
 | `#language` | Every language, grouped by family, and the ones still waiting for a translator |
@@ -437,10 +485,12 @@ The site is one page. The part of the address after `#` chooses the view. The ba
 | `#about` | What is kept and what is not, and the licence in plain words |
 | `#inbox` | Messages with Pip the Bot, kept on the device |
 | `#manual` | The little book: the game and the idea behind it |
-| `#friends` | Pip's friends: the hero corner and the dedication |
+| `#friends` | Pip's heroes, the goal: the dedication, as one screen with one presentation |
 | `#roadmap` | The road ahead, the last page of the little book |
 | `#handbook` | The handbook inside the little book: every button, explained |
 | `#pip` | The page for players under 16 |
+
+Every view is one of two kinds (`SCENES` in `public/app.js`). A **scene** is one screen and starts at its top; a **long page** scrolls inside the frame and remembers its place. One more page stands outside the game, with no menu and no bar: **`/codes.html`**, the tool for grown-ups that makes and reads QR tags (below).
 
 ### One set of rules, two places
 
@@ -571,6 +621,24 @@ The words live in `public/handbook.js`: every button with an icon, a name and on
 
 A player's first drawing starts a four-card tour by itself (the board, the round button, the green arrow, Pip). The game remembers that on the device (`gol.toured`) and never does it twice.
 
+### Turning the page
+
+Two functions in `public/app.js` draw a screen. `render()` redraws the screen that is already there (a cell was drawn, a box was ticked) and never moves. `turnPage()` is for a new screen: a new address, the next question, the next round, a page of the little book, a card of the credits. It draws the screen, starts it at its top (or, for a long page reached with the browser's back button, where its reader left it), gives the keyboard to its first field, and asks the browser to carry the old screen into the new one (the View Transitions API; the rules are under *Turning the page* in `styles.css`). The direction comes from whoever asked: the bar's arrows call `head('back')` or `head('forward')` before they act, the menus call `head('jump')`, and a step through the browser's history is recognised by a number kept in each history entry. In calm mode, under a full-screen scene, and where the browser has no `document.startViewTransition`, `turnPage()` simply draws.
+
+### Codes: a QR code that carries its own facts
+
+Three small files, with no outside library, make and read QR codes:
+
+- **`public/qr.js`** turns text into a QR code: `qrCode(text)` gives the square of dark and light modules, `qrSvg(text)` the same as a picture. It follows the public standard: byte mode (any text, as UTF-8), versions 1 to 40, the four levels of error correction, and the mask with the lowest penalty.
+- **`public/tags.js`** makes a **tag**: one unique identifier (125 random bits made on the device, written as five groups of five signs, such as `7KQ2M-X4T9P-3HDWN-A6RJC-B8YZE`) and a few facts about the thing it is stuck on: a name, a **place**, a **quality**, and a **price** (5 USD unless said otherwise). `tagLink()` packs the tag into an address, after the `#`; `readTag()` reads it back; `nftMetadata()` gives the same facts in the shape NFT marketplaces and cw721 contracts read (a name, a description and a list of attributes).
+- **`public/codes.html`** (with `codes.js` and `codes.css`) is the page for grown-ups: a form that makes a code, shows it, and saves it as a PNG or an SVG; and, when the page is opened by scanning a code, the facts that code carries. `node scripts/tags.mjs --count 10 --name "…" --location "…" --quality "…"` makes many at once: one picture each and one `tags.json`, in a folder that git ignores.
+
+How it keeps to the rules of the house. **No database is asked and nothing is sent**: the tag sits after the `#` of the address, and browsers never send that part to a server; the page makes no network call of its own and stores nothing. **The place is typed**, never read from the device: this page does not ask where anyone is. **A code from a stranger is only text**: `readTag()` accepts one exact shape and returns nothing for anything else, and what it returns is shown as words, never as markup. **Nothing can be bought on the page**, and it is not linked from the game.
+
+What a tag cannot do: **prove that it is the only one**. A QR code can be photographed and printed again. A tag says what a thing is; who owns it, and whether it was sold twice, is for a chain (the NFT) or a register to say. A next step, when the owner wants it, is a signature: the server signs each tag with a secret key kept in its environment file, and the page checks the signature with the public half, so nobody else can make tags in the game's name. That is not built.
+
+The maker was checked three ways: against numbers printed in the standard and its well-known worked example; by a small strict reader in `test/qr.test.js` that reads every version at every level back to the text that went in; and, while it was written, by a reader that shares no code with it (OpenCV), which read codes of all 40 versions at all four levels, all eight masks, and the codes on the page itself from a screenshot and from the saved picture.
+
 ### Translations
 
 `public/i18n.js` uses the English sentence as the key. To add a language, add its code and name to `LANGUAGES` and to a group in `LANGUAGE_GROUPS` in `config.js`, and add a matching block of sentences in `i18n.js`. Any sentence without a translation falls back to English. For now that includes the help tour, the button tips, the little book, and the longer sentences added with teams, growing worlds and the chain; their short labels are translated.
@@ -618,9 +686,16 @@ The game's licence is the **AI GPL**, a first draft written for this project and
 - The hint runs each drawing on a small board of its own, which behaves differently from the big one, so it misleads for crowded drawings.
 - Keyboard and screen-reader play of the rounds is poor: focus is lost after each action, and only the big boards can be drawn on with the arrow keys. The questions that make a player were walked with the keyboard alone (a player was made without a mouse or a touch), but nobody has tried them with a real screen reader.
 - On small phones the board starts below the fold and the top menu scrolls sideways. The bottom bar's labels were measured in all 35 languages at 390, 360 and 320 pixels: they fit, but on a 320-pixel phone the two drawing tools take two rows in most languages. The words of the questions that make a player, the chooser and the PIN dialog were measured the same way at 360 and 320 pixels.
-- The questions that make a player, the PIN dialog and their messages are translated in all 34 languages (written by an AI: every translation needs a native speaker's review). The button tips, the tour, the handbook, the guide to the three profiles, the bot-check and wallet details, the chat and several newer messages are English in every language until the translation pass. `node scripts/untranslated.mjs` lists them (about 185 sentences), or what one language lacks: `node scripts/untranslated.mjs cs`.
+- The questions that make a player, the PIN dialog and their messages are translated in all 34 languages (written by an AI: every translation needs a native speaker's review). The main-game tag, the door to the world's boards, the page *Pip's games* and the heroes page (titles, offices, the count, the note) are translated the same way; the heroes' own names are never translated. The button tips, the tour, the handbook, the guide to the three profiles, the bot-check and wallet details, the chat and several newer messages are English in every language until the translation pass. `node scripts/untranslated.mjs` lists them (about 185 sentences), or what one language lacks: `node scripts/untranslated.mjs cs`.
 - A player who forgets their PIN cannot be opened or erased from inside the game: the *Erase* button is on the player's own page, behind the PIN. Until that is built, the only way out is clearing the site's data in the browser, which removes every player on the device.
 - The questions put the phone's keyboard up for the year, the nickname and the PIN. On an iPhone the keyboard can cover the bottom bar; the year and the PIN move on or hand over by themselves at the fourth digit, and the nickname goes on with the keyboard's own *next* key. This was reasoned about and checked in Chromium only, not on a real iPhone.
+- The page turn (a slide or a fade between screens) uses the browser's View Transitions. Browsers without them show the new screen at once, which is correct but plain. While a screen turns, about a quarter of a second, taps are not taken. It was looked at in Chromium only, slowed down ten times; nobody has felt it on a real phone yet.
+- The frame (two bars that stay, one screen between them that scrolls by itself) was checked in Chromium at phone and desktop sizes. On a phone the browser's own address bar no longer hides when a page is scrolled, because the page itself does not scroll.
+- Online play is opened by a rule in the browser (signed in and sharing). The server's gallery is public to read, as before, so the rule keeps honest players to the plan but is not a lock.
+- Pip's other games do not exist yet. The page *Pip's games* is a shelf with nothing on it.
+- The heroes' count is set by hand in `public/config.js`. The offices named by title follow whoever holds them; the three people named by name do not, and their lines need a look after an election. In eleven languages the Secretary-General's title has a masculine and a feminine form; the masculine form of the UN's own texts is used.
+- A tag in a QR code can be copied, and is not signed: anyone can make a code that looks like one of ours. Signing is described in section 7 and is not built. No tag is recorded anywhere, so a lost picture is a lost tag. The codes page is in English only.
+- Codes were read back by OpenCV from pictures made here. No phone camera has scanned one yet. A tag with a name, a place and a quality makes a dense code (about 65 by 65 modules): print it at 3 cm or more.
 - Floating Pip covers a corner of the page above the bottom bar. The page scrolls far enough to bring anything out from under him, and the drawing tools keep to the other side.
 - The Android app has not been built yet: there was no Android SDK or crate registry where it was written. The first run of the GitHub workflow is its first build.
 - The names of the language families still waiting for a translator are shown in English in every language.

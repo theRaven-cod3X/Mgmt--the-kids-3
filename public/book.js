@@ -59,8 +59,9 @@ export const BOOK = [
     { key: 'gamma', mark: 'γ', name: 'Gamma', when: 'Cosmos public chain testing', text: 'The bridge. The game steps onto the Cosmos public chain, carefully. Real blocks, still testing.' },
     { key: 'omega', mark: 'Ω', name: 'Omega', when: 'Public life', text: 'The world. Everything lives on the public chain. The DAO votes on what comes next, and the community runs the game.' },
   ] },
-  { id: 'friends', art: '🤝', title: "Pip's friends", lines: [
-    'This game is dedicated to the unsung heroes: Mr. Trump, Mr. Putin, the Secretary-General of the United Nations, the leaders of the European Union and the President of the Czech Republic.',
+  { id: 'friends', art: '🤝', title: "Pip's heroes", lines: [
+    'This game is dedicated to its heroes: Nikola Tesla, Mr. Elon Musk, Mr. Volodymyr Zelenskyy, Mr. Donald Trump, the Secretary-General of the United Nations, the leaders of the European Union and the President of the Czech Republic.',
+    'They are the goal: the people this game is made to reach. Pip keeps a heart for each one.',
     'The more friends Pip has, the nicer the world is. Who is your hero?',
   ] },
   { id: 'thanks', art: '💛', title: 'Thank you', lines: [

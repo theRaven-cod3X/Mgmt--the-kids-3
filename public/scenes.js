@@ -228,6 +228,8 @@ const SKETCHES = {
     <rect x="30" y="18" width="4" height="14" rx="1.500" fill="#1F5FA8"/><path d="M32 7q5.500 6 0 11-5.500-5 0-11Z" fill="#E39B1C"/>`],
   lock: ['#FFF1C9', `${shackle}<rect x="11" y="28" width="42" height="28" rx="8" fill="#1F5FA8"/><circle cx="20" cy="42" r="3" fill="#fff"/><circle cx="28" cy="42" r="3" fill="#fff"/><circle cx="36" cy="42" r="3" fill="#fff"/><circle cx="44" cy="42" r="3" fill="#fff"/>`],
   plus: ['#DDF3E4', `<circle cx="32" cy="32" r="20" fill="#fff" stroke="#1F7A45" stroke-width="3" stroke-dasharray="6 5"/><path d="M32 22v20M22 32h20" stroke="#1F7A45" stroke-width="5.500" stroke-linecap="round"/>`],
+  dice: ['#FFF1C9', `<g transform="rotate(-10 30 34)"><rect x="12" y="18" width="34" height="34" rx="9" fill="#fff" stroke="${INK}" stroke-width="3"/><circle cx="21" cy="27" r="3" fill="#D64545"/><circle cx="37" cy="27" r="3" fill="#1F5FA8"/><circle cx="29" cy="35" r="3" fill="#2E9D5B"/><circle cx="21" cy="43" r="3" fill="#1F5FA8"/><circle cx="37" cy="43" r="3" fill="#D64545"/></g>
+    <path d="M50 8l2.600 6.400L59 17l-6.400 2.600L50 26l-2.600-6.400L41 17l6.400-2.600Z" fill="#E39B1C" stroke="${INK}" stroke-width="1.500" stroke-linejoin="round"/>`],
   earth: ['#E9E3F7', `<circle cx="32" cy="33" r="22" fill="#1F5FA8"/><path d="M17 24q5-9 15-8 3 6-3 10-4 7-11 4ZM38 36q9-4 13 4-1 8-9 10-6-3-4-14ZM20 43q6-2 8 4-2 6-7 4Z" fill="#3E9B5F"/>
     <circle cx="26" cy="32" r="2.200" fill="#FDF3C8"/><circle cx="38" cy="30" r="2.200" fill="#FDF3C8"/><path d="M27 39q6 5 12-1" fill="none" stroke="#FDF3C8" stroke-width="2.200" stroke-linecap="round"/>`],
 };
