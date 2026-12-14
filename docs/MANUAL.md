@@ -585,6 +585,13 @@ To link a testnet (the Cosmos Hub's is chain ID `provider`):
 3. If the DAO's members should live on the chain, the Founder deploys a cw4-group contract with **his own address** as its admin, from his own machine. Then, also from his machine, he grants the operator a `ContractExecutionAuthorization` for that contract that accepts only the message key `update_members` (wasmd's `AcceptedMessageKeysFilter`), with a call limit if he wants one. The exact command depends on the chain's software version; check it on the testnet first. Set `DAO_CW4_CONTRACT` and `DAO_FOUNDER_ADDRESS`. To stop the server writing at any moment, he revokes the grant.
 4. Set the `CHAIN_` settings in `/etc/game/game.env` (see [Settings](#settings)) and restart. `GET /api/chain` shows the network, the operator, the last anchor and any error.
 
+### The crossroads and Pip's two pages on Earth
+
+- **malign.io** (`crossroads/`): Pip alone on Mars. Four flight paths: kids land on **malign.me**, teenagers on **malign.tech**, adults and seniors on **gameoflife.digital**. Each path is a real link, so it also works with the keyboard, in a new tab and without scripts. Coming back with Back puts Pip on Mars again.
+- **malign.me** (`playground/kids.html`): *Pip's garden*. An 8 by 8 board, four big buttons, four shapes, the rules in three short lines, and Pip saying what he sees.
+- **malign.tech** (`playground/teens.html`): *Pip's workshop*. A 16 by 16 board, speed, seven patterns, the three rules, a little history, and the prophecy the adults' game is built on, judged on the device.
+- **Nothing kept, nothing sent.** No storage, no cookies, no network call, no form, nothing loaded from elsewhere (`test/playground.test.js` checks it). The server also tells the browser to allow no sending at all (`connect-src 'none'`). Both pages share `playground/life-toy.js`, which plays by the same rules as the game (tested square for square against `public/life.js`).
+
 ### The Charter: the Assembly, the Senate and the Founder
 
 [The Charter](CHARTER.md) is the DAO's constitution, and `public/governance.js` is the same text as code, so the chain, the server and the browser count the same way. In short:
