@@ -365,6 +365,7 @@ npm test
 | `CHAIN_OPERATOR_KEY_FILE` | Path to the operator's key: 12 to 24 secret words, or 64 hexadecimal characters. Keep it outside the repository, readable only by root and the game user | none |
 | `CHAIN_OPERATOR_ADDRESS` | The operator's address. The game refuses to start if the key gives another one | none |
 | `DAO_CW4_CONTRACT` | The cw4-group contract that holds the DAO's members. Without it, only day roots are anchored | none |
+| `DAO_FOUNDER_ADDRESS` | The Founder's address, the member contract's admin during the founding term. The server writes members only through his grant | none |
 | `CHAIN_EXPLORER_TX` | A block-explorer link with `{hash}` in it, so players can see an anchor | none |
 | `CHAIN_ANCHOR` | `0` stops anchoring day roots and only keeps members | on |
 | `CHAIN_SYNC_SECONDS` | How often the chain work runs | `300` |
@@ -567,7 +568,7 @@ Beep never sees a board before the player's prophecy, and the server decides eve
 The game is ready for a public Cosmos chain, and linking it needs settings, not code. In Alpha the link is off. In Beta it points at a Cosmos testnet, and in Gamma at the Cosmos public chain. Everything happens on the server, with one operator account, and only when `CHAIN_ENABLED=1`.
 
 - **Anchoring.** When a UTC day has closed, the server writes the day's ledger root into the memo of a tiny transaction: one micro-token from the operator to itself. The memo reads `violent-night/ledger/v1 <day> <root> <games>`. Anyone can find it on a block explorer, so not even we could change a past day without everyone seeing. The last seven days are caught up after a restart.
-- **DAO members.** When `DAO_CW4_CONTRACT` names a [cw4-group](https://github.com/CosmWasm/cw-plus/tree/main/contracts/cw4-group) contract, players who join the DAO are added to it with weight 1, and players who leave are removed. Members the DAO adds itself, on the chain, are never touched. The operator must be the contract's admin: once the DAO takes the admin role over, the game stops writing and says so at `/api/chain`.
+- **DAO members.** When `DAO_CW4_CONTRACT` names a [cw4-group](https://github.com/CosmWasm/cw-plus/tree/main/contracts/cw4-group) contract, players who join the DAO are added to it with weight 1, and players who leave are removed. Members the DAO adds itself, on the chain, are never touched. The admin key is never on the server: during the founding term the contract's admin is the Founder's own key (`DAO_FOUNDER_ADDRESS`), and he gives the operator one permission he can take back at any time, an authz grant to call `update_members` on this contract and nothing else. The game writes through it (`MsgExec`). If the operator itself is the admin, it refuses to write; once the DAO takes the admin role over, the game stops writing. Both are said at `/api/chain`.
 - **Moving to another chain.** `/api/dao/export?format=cw4&prefix=<prefix>&admin=<address>` gives every member as a cw4-group `InstantiateMsg`, with addresses for the new chain's prefix.
 
 Why a cw4-group contract and not the SDK's own group module: from Cosmos SDK v0.54, `x/group` is part of the licensed Cosmos Enterprise, while CosmWasm contracts can be deployed on the Cosmos Hub without permission since governance proposal 1007.
@@ -578,7 +579,7 @@ To link a testnet (the Cosmos Hub's is chain ID `provider`):
 
 1. Make an operator key in a wallet, and put its secret words, or its 64-character private key, in a file outside the repository, such as `/etc/game/chain-operator.key`, readable only by root and the game user. Never put it in `game.env` or in the repository.
 2. Send the operator a little of the chain's token for fees. Testnets have faucets.
-3. If the DAO's members should live on the chain, deploy a cw4-group contract with the operator as its admin, and set `DAO_CW4_CONTRACT`.
+3. If the DAO's members should live on the chain, the Founder deploys a cw4-group contract with **his own address** as its admin, from his own machine. Then, also from his machine, he grants the operator a `ContractExecutionAuthorization` for that contract that accepts only the message key `update_members` (wasmd's `AcceptedMessageKeysFilter`), with a call limit if he wants one. The exact command depends on the chain's software version; check it on the testnet first. Set `DAO_CW4_CONTRACT` and `DAO_FOUNDER_ADDRESS`. To stop the server writing at any moment, he revokes the grant.
 4. Set the `CHAIN_` settings in `/etc/game/game.env` (see [Settings](#settings)) and restart. `GET /api/chain` shows the network, the operator, the last anchor and any error.
 
 ### The Charter: the Assembly, the Senate and the Founder

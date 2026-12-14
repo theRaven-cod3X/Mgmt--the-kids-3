@@ -372,6 +372,12 @@ Why this file exists: the owner asked that "all our discussions and the current 
 
 **Done:** The dukát (`public/economy.js`, Part IX of [the Charter](../docs/CHARTER.md), 6 tests): the chain's fees, its security and a treasury only the Assembly spends; 99 million at genesis; inflation the Assembly sets, never above 5%; democracy free of charge; no sale, no pay for play, nothing for children; testnet only, and legal advice on MiCA before it could be worth anything.
 
+## 61. 14 Dec, evening
+
+He sent back Claude's two corrections (the SDK's group module is licensed, so the DAO stays on CosmWasm contracts; the member contract's admin was the server's key).
+
+**Done:** The admin key is off the server. The member contract's admin is his own address; he grants the server one permission, to call `update_members` on that contract only, and can take it back at any time. The server writes through that grant (`MsgExec`) and refuses to write if it is the admin itself. The test chain now checks grants as a real chain would; not yet tried on a real testnet.
+
 ## How Claude answered, in short
 
 - Built what was clear at once; asked only where a wrong guess was costly or touched the rules (the four account questions).
