@@ -14,6 +14,7 @@
 #   DOMAINS       The site's names, with spaces between them. Needed the first time; remembered after that.
 #   CROSSROADS    Optional. Names of the crossroads site (malign.io), served from the same server: only the
 #                 crossroads/ folder of the live release, plain files, no backend. Remembered after that.
+#   REDIRECTS     Optional. Extra names that send every visitor on to the first CROSSROADS name (malign.io).
 #   REPO_URL      Where the game's code is. Default: the public repository on GitHub.
 #   BRANCH        The branch that goes live. Default: main.
 #   AUTO_DEPLOY   1 (default): look at GitHub every 5 minutes and make new commits live.
@@ -157,6 +158,19 @@ $cross {
 	file_server
 }
 EOF
+    if [ -n "${4:-}" ]; then
+      local forward
+      forward="$(printf '%s' "$4" | tr -s ' ' | sed 's/^ //; s/ $//; s/ /, /g')"
+      cat << EOF
+
+# Spare names: forward to the crossroads, nothing else.
+$forward {
+	header -Server
+	header Strict-Transport-Security "max-age=31536000"
+	redir https://${3%% *}{uri} 302
+}
+EOF
+    fi
   fi
 }
 
@@ -243,7 +257,10 @@ preflight() {
   DOMAINS="$(printf '%s' "$DOMAINS" | tr 'A-Z,' 'a-z ' | tr -s ' ' | sed 's/^ //; s/ $//')"
   CROSSROADS="${CROSSROADS:-$(read_setting "$CONF" CROSSROADS)}"
   CROSSROADS="$(printf '%s' "$CROSSROADS" | tr 'A-Z,' 'a-z ' | tr -s ' ' | sed 's/^ //; s/ $//')"
-  for name in $CROSSROADS; do
+  REDIRECTS="${REDIRECTS:-$(read_setting "$CONF" REDIRECTS)}"
+  REDIRECTS="$(printf '%s' "$REDIRECTS" | tr 'A-Z,' 'a-z ' | tr -s ' ' | sed 's/^ //; s/ $//')"
+  [ -z "$REDIRECTS" ] || [ -n "$CROSSROADS" ] || die 'REDIRECTS needs CROSSROADS: they send visitors to the first crossroads name.'
+  for name in $CROSSROADS $REDIRECTS; do
     valid_domain "$name" || die "\"$name\" in CROSSROADS is not a site name. Use plain names with spaces between them, no https:// and no slashes."
   done
   [ -n "$DOMAINS" ] || die 'DOMAINS is not set. Give the names of your site, like this:
@@ -496,6 +513,8 @@ RUN_TESTS=$tests
 DOMAINS=$DOMAINS
 # The crossroads site's names (malign.io). Empty: no crossroads site on this server.
 CROSSROADS=$CROSSROADS
+# Extra names that forward to the crossroads (malign.me, malign.shop, malign.tech).
+REDIRECTS=$REDIRECTS
 EOF
   chmod 644 "$CONF.new"
   mv "$CONF.new" "$CONF"
@@ -525,7 +544,7 @@ configure_caddy() {
   install -d -m 755 /etc/caddy
   new="$(mktemp /etc/caddy/Caddyfile.new.XXXXXX)"
   log="$(mktemp)"
-  render_caddyfile "$DOMAINS" "$port" "$CROSSROADS" > "$new"
+  render_caddyfile "$DOMAINS" "$port" "$CROSSROADS" "$REDIRECTS" > "$new"
   chmod 644 "$new"
   # Caddy checks the new file before it replaces the old one. A mistake never reaches the live site.
   if ! caddy validate --config "$new" --adapter caddyfile > "$log" 2>&1; then
@@ -710,7 +729,7 @@ first_deploy() {
 dns_hints() {
   local name theirs mine address hit
   mine=" $(ip -o addr show scope global 2> /dev/null | awk '{print $4}' | cut -d/ -f1 | tr '\n' ' ' || true)"
-  for name in $DOMAINS $CROSSROADS; do
+  for name in $DOMAINS $CROSSROADS $REDIRECTS; do
     theirs="$(getent ahosts "$name" 2> /dev/null | awk '{print $1}' | sort -u | tr '\n' ' ' || true)"
     if [ -z "$theirs" ]; then
       say "  - $name has no DNS record yet (or it has not spread yet)."
@@ -737,7 +756,7 @@ summary() {
   fi
   printf '============================================================\n\n'
   say "Your site:"
-  for name in $DOMAINS $CROSSROADS; do say "  https://$name"; done
+  for name in $DOMAINS $CROSSROADS $REDIRECTS; do say "  https://$name"; done
   say ""
   say "The HTTPS certificate arrives by itself, but only once the names above point at this server (DNS)."
   hints="$(dns_hints)"

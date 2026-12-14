@@ -465,6 +465,9 @@ describe('the deploy scripts themselves', { skip: noBash }, () => {
     // the crossroads block has no proxy to the game and no log
     const block = both.stdout.slice(both.stdout.indexOf('malign.io, www.malign.io {'));
     assert.doesNotMatch(block, /reverse_proxy|^\s*log\b/m);
+    const fwd = helper('render_caddyfile "gameoflife.digital" 8080 "malign.io www.malign.io" "malign.me malign.shop malign.tech"');
+    assert.match(fwd.stdout, /^malign\.me, malign\.shop, malign\.tech \{$/m);
+    assert.match(fwd.stdout, /redir https:\/\/malign\.io\{uri\} 302/);
     // without CROSSROADS nothing changes
     assert.doesNotMatch(helper('render_caddyfile "play.example" 9000').stdout, /file_server/);
   });
