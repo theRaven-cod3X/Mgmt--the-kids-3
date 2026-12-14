@@ -57,7 +57,7 @@ const facts = (tag, proven = true) => !proven ? el('dl', { class: 'codes-facts' 
   el('dt', { text: 'Print quality' }), el('dd', { text: 'Says it is signed: not proven' }),
   el('dt', { text: 'Price' }), el('dd', { text: 'None until the signature is proven' }),
 ]) : el('dl', { class: 'codes-facts' }, [
-  el('dt', { text: 'Book' }), el('dd', { text: titleOf(tag) }),
+  el('dt', { text: 'Book' }), el('dd', {}, [el('a', { href: `${SITE}/books.html#${tag.book}`, text: titleOf(tag) })]),
   el('dt', { text: 'Place' }), el('dd', { text: tag.location || 'not said' }),
   el('dt', { text: 'Print quality' }), el('dd', { text: /** @type {import('./tags.js').PrintLevel} */ (levelOf(tag.level)).name + (tag.number ? `, number ${tag.number} of ${SIGNED_EDITION.size}` : '') }),
   el('dt', { text: 'Price' }), el('dd', { text: priceText(tag) }),

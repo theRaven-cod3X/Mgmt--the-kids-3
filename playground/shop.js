@@ -32,7 +32,12 @@ forKids.addEventListener('click', () => open('kids'));
 forGrown.addEventListener('click', () => open('grown'));
 
 // ---------- the grown-ups' shelf ----------
-for (const b of BOOKS) $('book-list').append(Object.assign(document.createElement('li'), { textContent: b.title }));
+// Each book's home is on gameoflife.digital, the adults' site: only the grown-ups' shelf links there.
+for (const b of BOOKS) {
+  const li = document.createElement('li');
+  li.append(Object.assign(document.createElement('a'), { href: `https://gameoflife.digital/books.html#${b.key}`, textContent: b.title }));
+  $('book-list').append(li);
+}
 for (const l of LEVELS) {
   const li = document.createElement('li');
   li.append(Object.assign(document.createElement('b'), { textContent: l.name }), ` ${l.price}`);
