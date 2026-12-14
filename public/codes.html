@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Codes · Violent Night</title>
-<meta name="description" content="Make a QR code that carries its own identifier, place, quality and price. Nothing is sent anywhere.">
+<meta name="description" content="Make a QR code for a printed book: its own identifier, its place, its print quality and the price that quality sets. Nothing is sent anywhere.">
 <meta name="robots" content="noindex">
 <meta name="author" content="RTPP">
 <meta name="theme-color" content="#1F5FA8">
@@ -19,7 +19,7 @@
     <a class="codes-home" href="./">← Violent Night</a>
     <p class="kicker">For grown-ups</p>
     <h1>Codes</h1>
-    <p class="soft">A QR code that carries its own identifier, its place, its quality and its price. Nothing here is sent anywhere, and no database is asked: the code holds everything itself.</p>
+    <p class="soft">A QR code for a book you printed. It carries its own identifier, its place and its print quality, and the quality sets the price. Nothing here is sent anywhere, and no database is asked: the code holds everything itself.</p>
   </header>
 
   <section class="card codes-read" id="read" hidden aria-live="polite"></section>
@@ -31,13 +31,11 @@
     <label for="tag-location">Place</label>
     <input id="tag-location" type="text" maxlength="80" autocomplete="off" aria-describedby="tag-location-help">
     <small id="tag-location-help">Where the thing is: a shop, a shelf, a web address. You type it; this page never asks your device where it is.</small>
-    <label for="tag-quality">Quality</label>
-    <input id="tag-quality" type="text" maxlength="40" autocomplete="off" list="tag-qualities" placeholder="First print">
-    <datalist id="tag-qualities"><option value="First print"><option value="Signed"><option value="Gold"><option value="Silver"><option value="Bronze"></datalist>
-    <div class="codes-row">
-      <div><label for="tag-price">Price</label><input id="tag-price" type="number" inputmode="decimal" min="0" step="0.01" value="5"></div>
-      <div><label for="tag-currency">Currency</label><input id="tag-currency" type="text" maxlength="3" value="USD" autocapitalize="characters" autocomplete="off"></div>
-    </div>
+    <fieldset class="codes-levels" id="tag-levels">
+      <legend>Print quality</legend>
+      <!-- filled from PRINT_LEVELS in tags.js: each level costs ten times the one before -->
+    </fieldset>
+    <p class="soft codes-signed-note" id="signed-note"></p>
     <p class="hint" id="make-error" role="alert" hidden></p>
     <div class="actions"><button class="btn primary" type="submit">Make the code</button></div>
   </form>
@@ -46,7 +44,7 @@
 
   <footer class="codes-foot">
     <p class="soft">A code can be photographed and printed again, so it can say what a thing is, but not that it is the only one. Who owns it is for a chain or a register to say.</p>
-    <p class="soft">Codes with a price are for grown-ups to make. Nothing can be bought on this page. QR Code is a registered trademark of DENSO WAVE INCORPORATED.</p>
+    <p class="soft">Codes with a price are for grown-ups to make. Nothing can be bought on this page, and no NFT is made here: only the maker's own server makes them. QR Code is a registered trademark of DENSO WAVE INCORPORATED.</p>
     <p class="codes-sign">RTPP 🙏❤️</p>
   </footer>
 </main>
