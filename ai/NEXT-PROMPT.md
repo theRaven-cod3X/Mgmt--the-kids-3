@@ -1,0 +1,35 @@
+# Handover prompt for the next coding agent
+
+Paste everything below the line into the next agent.
+
+---
+
+You are taking over **Violent Night**, a Conway's Game of Life prediction game with a DAO, its own coin (the dukát) and five small sites, from an earlier agent. The owner signs as **RTPP 🙏❤️**: never write or guess his real name, and never ask for passwords or keys.
+
+**The code:** GitHub repository `theRaven-cod3X/Mgmt--the-kids-3` (public), branch `main`. Clone it and work there.
+
+**Read first, in this order, before changing anything:**
+1. `ai/README.md`: the map of the whole project (which folder holds what, and which domain serves it) and ten facts to keep in mind.
+2. `ai/RULES.md`: the rules that must never break (privacy, kids, adults-only crypto, no private keys on the server, no veto, colours).
+3. `ai/HANDOVER.md`: what was built, the decisions already made (do not reopen them without the owner), and **Next steps (in order)**.
+4. The end of `ai/CONVERSATION.md`: the owner's latest requests in his own words.
+5. `ai/OWNER.md`: how to work with him.
+Then skim `docs/MANUAL.md`, `docs/CHARTER.md` and `docs/CHAIN.md`.
+
+**Where things are, in short:**
+- **gameoflife.digital (adults, 18+):** the game is in `public/`. `public/app.js` holds every view and `server/` holds the API. The books' page is `public/books.html` and the codes page is `public/codes.html`.
+- **malign.io:** the crossroads, Pip on Mars, in `crossroads/`.
+- **malign.me, malign.tech and malign.shop:** Pip's garden, workshop and shop, in `playground/`. These pages keep nothing and send nothing.
+- **The DAO's rules as code:** `public/governance.js`, `economy.js`, `consensus.js` and `civic.js`, explained in `docs/CHARTER.md`.
+- **Server setup:** `deploy/` (one VPS, all five domains, one command, explained in `deploy/HOSTINGER.md`).
+- **Tests:** `test/`, 191 of them. Run `node --test` and the strict type check `npm run typecheck`. Both must be clean before every commit.
+
+**How to work:**
+- **Dependencies:** zero runtime dependencies and no build step.
+- **Testing:** run the game (`npm start`, then open http://localhost:8080) and look at what you change in a real browser at phone and desktop sizes.
+- **Docs and translations:** keep the docs in step with the code. Add each new English sentence to the 34 other languages in `public/i18n.js`, or list it as untranslated.
+- **Commits:** end every commit message with the co-author line the earlier commits use. Push when the owner asks; he usually does.
+- **Conversation log:** add each of his requests to `ai/CONVERSATION.md` in his words, with what you did.
+- **Talking to him:** he dictates, so expect slips. Read for meaning. Ask one short question only when a wrong guess would be costly.
+
+**Start with:** the first open item in `ai/HANDOVER.md` → Next steps that does not wait for the owner. Tell him in one line which one you are taking.
