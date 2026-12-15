@@ -252,15 +252,15 @@ test('the signing tool: the server prepares and records, the owner alone signs, 
   const script = new URL('../scripts/sign-tags.mjs', import.meta.url).pathname;
   const env = { ...process.env, SIGN_LEDGER: path.join(dir, 'ledger.json') };
   // no book chosen, or a title of one's own: refused, nothing prepared
-  assert.throws(() => execFileSync('node', [script, 'prepare', '--numbers', '1-2', '--out', dir], { env, stdio: 'pipe' }), /Which book/);
-  assert.throws(() => execFileSync('node', [script, 'prepare', '--numbers', '1-2', '--book', 'My own title', '--out', dir], { env, stdio: 'pipe' }), /Which book/);
-  execFileSync('node', [script, 'prepare', '--numbers', '1-2', '--book', 'gaia', '--out', dir], { env, stdio: 'pipe' });
+  assert.throws(() => execFileSync(process.execPath, [script, 'prepare', '--numbers', '1-2', '--out', dir], { env, stdio: 'pipe' }), /Which book/);
+  assert.throws(() => execFileSync(process.execPath, [script, 'prepare', '--numbers', '1-2', '--book', 'My own title', '--out', dir], { env, stdio: 'pipe' }), /Which book/);
+  execFileSync(process.execPath, [script, 'prepare', '--numbers', '1-2', '--book', 'gaia', '--out', dir], { env, stdio: 'pipe' });
   assert.equal(readdirSync(dir).includes('to-sign.json'), true);
   assert.equal(readdirSync(dir).includes('ledger.json'), false); // preparing records nothing
   const keyFile = path.join(dir, 'owner.pem');
-  execFileSync('node', [script, 'new-key', '--key', keyFile], { stdio: 'pipe' });
-  assert.throws(() => execFileSync('node', [script, 'new-key', '--key', keyFile], { stdio: 'pipe' }), /already exists/);
-  assert.throws(() => execFileSync('node', [script, 'sign', path.join(dir, 'to-sign.json'), '--key', keyFile, '--out', path.join(dir, 's.json')], { env, stdio: 'pipe' }), /SIGN_PUBLIC_KEY/);
+  execFileSync(process.execPath, [script, 'new-key', '--key', keyFile], { stdio: 'pipe' });
+  assert.throws(() => execFileSync(process.execPath, [script, 'new-key', '--key', keyFile], { stdio: 'pipe' }), /already exists/);
+  assert.throws(() => execFileSync(process.execPath, [script, 'sign', path.join(dir, 'to-sign.json'), '--key', keyFile, '--out', path.join(dir, 's.json')], { env, stdio: 'pipe' }), /SIGN_PUBLIC_KEY/);
   assert.equal(readdirSync(dir).includes('s.json'), false);
 });
 
