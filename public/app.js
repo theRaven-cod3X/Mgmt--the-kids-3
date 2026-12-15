@@ -20,12 +20,19 @@ import { qrSvg } from './qr.js';
 import { worldFacts, BADGES } from './traits.js';
 import { inbox, pipName } from './inbox.js';
 import { makePin, checkPin, turnstile, googleButton } from './security.js';
-import { pipAnswer, PIP_UNKIND, PIP_CARE, PIP_RETHINK } from './pip-chat.js';
+import { pipAnswer, PIP_UNKIND, PIP_CARE, PIP_RETHINK, PIP_VOICELESS } from './pip-chat.js';
 import { t, plain, setLanguage, language, baseLanguage, isAnimal, inEveryLanguage } from './i18n.js';
 import { SITE_URL, REPO_URL, STORE_URL, FUNDING, GAME_STARS, CREDITS, CHILD_SITE_URL, CHILD_REDIRECT_SECONDS, LANGUAGES, LANGUAGE_GROUPS, LANGUAGES_WANTED, RTL_LANGUAGES, PLAYER_KINDS, VALUES, PRESET_WORLD, AI_NAME, AI_BOARDS, TEAM_COLORS, MILESTONE, PIP_FRIENDS, HOSTING_REFERRAL, MIN_AGE, SITES, COMMUNITY_OPEN, PRIVACY_CONTACT } from './config.js';
 import { REPORT_REASONS, REPORT_NOTE_MAX } from './reports.js';
 import { STATIONS, phaseOf, stationWords, stationsMet, addToBook, seasonWords } from './stations.js';
 import { STATION } from './season.js';
+// Pip's voice: when its money is spent, he says so once per pause (see PIP_VOICELESS) and names the day it comes back.
+const voiceless = { said: /** @type {string | null | undefined} */ (undefined), turn: 0 };
+/** The day Pip's voice comes back, in the player's language: "16 December". @param {string | null} day YYYY-MM-DD, or null (tomorrow) */
+function voiceDay(day) {
+  const at = day ? Date.parse(day) : Date.now() + 86_400_000;
+  try { return new Intl.DateTimeFormat(baseLanguage(), { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(at); } catch { return new Date(at).toISOString().slice(0, 10); }
+}
 
 // The shapes this file works with. A player and the games they played are kept by store.js on this device; a game
 // from the server's gallery comes as api.js describes it. Every field below is one the code here already relies on.
@@ -436,13 +443,19 @@ function chatBox(who, page = false) {
     if (needsCare(text)) return inbox.add(who, 'pip', t(PIP_CARE));
     if (rudeText(text)) return inbox.add(who, 'pip', t(PIP_UNKIND));
     thinking = true; sendButton.disabled = true; paint();
-    let answer = null;
+    let answer = null, resting = /** @type {string | null | undefined} */ (undefined);
     try {
       const r = await api.pipChat(inbox.thread(who).slice(-12).map(({ from, text: m }) => ({ from, text: m })), language(), pipName());
       // The server's fixed safe line (the second check said no) is shown in the player's language.
       answer = r.moderated === 'care' ? t(PIP_CARE) : r.moderated === 'unkind' ? t(PIP_UNKIND) : r.reply === PIP_RETHINK ? t(PIP_RETHINK) : r.reply;
+      if (r.voiceless) resting = r.voiceless.until;
     } catch { /* offline: Pip answers from his own words */ }
     thinking = false; sendButton.disabled = false;
+    // The month's money for Pip's voice is spent: he says so once, with the day it comes back, then uses his own words.
+    if (resting !== undefined && voiceless.said !== resting) {
+      voiceless.said = resting;
+      inbox.add(who, 'pip', t(PIP_VOICELESS[voiceless.turn++ % PIP_VOICELESS.length], { date: voiceDay(resting) }));
+    }
     inbox.add(who, 'pip', answer || t(pipAnswer(text), { season: seasonWords() }));
   };
   // While Pip is answering, Send waits; what you type stays in the box.

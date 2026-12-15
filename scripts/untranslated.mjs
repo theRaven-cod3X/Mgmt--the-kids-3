@@ -1,15 +1,16 @@
 // Lists the sentences of the game that still wait for a translation, so translators know where to start.
 //   node scripts/untranslated.mjs            every sentence with the number of languages that lack it
 //   node scripts/untranslated.mjs cs         only what Czech lacks (any language code works)
-// It reads every t('…') in public/*.js and the handbook's words (the button tips). The little book itself is kept
+// It reads every t('…') in public/*.js, the handbook's words (the button tips) and Pip's own chat lines (pip-chat.js). The little book itself is kept
 // in English on purpose for now (plain('…')), so it is not listed.
 import { readFileSync, readdirSync } from 'node:fs';
 import { inEveryLanguage } from '../public/i18n.js';
 import { HANDBOOK } from '../public/handbook.js';
+import { PIP_SENTENCES } from '../public/pip-chat.js';
 
 const dir = new URL('../public/', import.meta.url);
 const source = readdirSync(dir).filter((f) => f.endsWith('.js') && f !== 'i18n.js').map((f) => readFileSync(new URL(f, dir), 'utf8')).join('\n');
-const sentences = new Set(HANDBOOK.flatMap((c) => c.items.map((i) => i.text)));
+const sentences = new Set([...HANDBOOK.flatMap((c) => c.items.map((i) => i.text)), ...PIP_SENTENCES]);
 const call = /\bt\(\s*(?:'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)"|`((?:[^`\\$]|\\.)*)`)/g;
 for (let m; (m = call.exec(source));) sentences.add((m[1] ?? m[2] ?? m[3]).replace(/\\(['"`])/g, '$1').replace(/\\n/g, '\n'));
 
