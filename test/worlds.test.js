@@ -27,14 +27,14 @@ test('a continued world grows from where the other one ended, and anyone can che
   assert.deepEqual([first.level, first.size, first.team, first.end.length], [0, 32, 'red', 1024]);
   assert.match(first.end, /^[01]+$/, 'red cells are 1');
 
-  // Level 1: drawings of 16 x 16 and 32 x 32, a 64 x 64 board, 1,200 generations.
+  // Level 1: drawings of 16 x 16 and 32 x 32, a 64 x 64 board, 66 generations.
   const { small, big, board, cap } = sizes(1);
-  assert.deepEqual([small, big, board, cap], [16, 32, 64, 1200]);
+  assert.deepEqual([small, big, board, cap], [16, 32, 64, 66]);
   const s = square(16, [[5, 5], [6, 5], [7, 5]]), b = square(32, [[3, 3], [4, 3], [3, 4], [4, 4]]);
   const grown = await (await post({ parent: red.id, small: s, big: b, guess: 'dies', team: 'blue' })).json();
   assert.deepEqual([grown.level, grown.size, grown.parent, grown.team, grown.levels.length], [1, 64, red.id, 'blue', 4096]);
   // The same game, played here: the server decided it from the drawings and how the earlier world ended.
-  const run = createWorld(placeContinued(fromDigits(first.end), fromDigits(s), fromDigits(b), 1, 3), 64, 1200).finish();
+  const run = createWorld(placeContinued(fromDigits(first.end), fromDigits(s), fromDigits(b), 1, 3), 64, 66).finish();
   assert.deepEqual([grown.alive, grown.generations, grown.levels], [run.alive, run.gen, mosaic(run)]);
   const detail = await (await fetch(`${base}/mosaics/${grown.id}`)).json();
   assert.equal(gameProof({ ...detail, parentId: detail.parent }), grown.proof, 'the fingerprint covers the parent and level too');
