@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The muse and the music · malign.io</title>
+<meta name="description" content="The muse and the music of Violent Night: a playlist of tunes played live by a tiny Game of Life, every column a beat and every living cell a note. Nothing is kept and nothing is sent.">
+<meta name="author" content="RTPP">
+<meta name="theme-color" content="#0F1B3D">
+<link rel="icon" href="wolf.svg" type="image/svg+xml">
+<link rel="stylesheet" href="journey.css">
+<link rel="stylesheet" href="music.css">
+<link rel="stylesheet" href="shell.css">
+</head>
+<body class="journey music">
+<div class="j-page j-single">
+  <main class="j-main">
+    <header class="j-top">
+      <p class="m-kicker">Pip’s jukebox</p>
+      <h1>The muse and the music</h1>
+      <p class="season" id="season"></p>
+    </header>
+    <section class="m-muse" aria-labelledby="muse-title">
+      <svg class="m-heart" viewBox="0 0 90 80" role="img" aria-label="A heart drawn in square cells"><rect x="21" y="1" width="8" height="8" rx="1.5"/><rect x="31" y="1" width="8" height="8" rx="1.5"/><rect x="51" y="1" width="8" height="8" rx="1.5"/><rect x="61" y="1" width="8" height="8" rx="1.5"/><rect x="11" y="11" width="8" height="8" rx="1.5"/><rect x="21" y="11" width="8" height="8" rx="1.5"/><rect x="31" y="11" width="8" height="8" rx="1.5"/><rect x="41" y="11" width="8" height="8" rx="1.5"/><rect x="51" y="11" width="8" height="8" rx="1.5"/><rect x="61" y="11" width="8" height="8" rx="1.5"/><rect x="71" y="11" width="8" height="8" rx="1.5"/><rect x="1" y="21" width="8" height="8" rx="1.5"/><rect x="11" y="21" width="8" height="8" rx="1.5"/><rect x="21" y="21" width="8" height="8" rx="1.5"/><rect x="31" y="21" width="8" height="8" rx="1.5"/><rect x="41" y="21" width="8" height="8" rx="1.5"/><rect x="51" y="21" width="8" height="8" rx="1.5"/><rect x="61" y="21" width="8" height="8" rx="1.5"/><rect x="71" y="21" width="8" height="8" rx="1.5"/><rect x="81" y="21" width="8" height="8" rx="1.5"/><rect x="1" y="31" width="8" height="8" rx="1.5"/><rect x="11" y="31" width="8" height="8" rx="1.5"/><rect x="21" y="31" width="8" height="8" rx="1.5"/><rect x="31" y="31" width="8" height="8" rx="1.5"/><rect x="41" y="31" width="8" height="8" rx="1.5"/><rect x="51" y="31" width="8" height="8" rx="1.5"/><rect x="61" y="31" width="8" height="8" rx="1.5"/><rect x="71" y="31" width="8" height="8" rx="1.5"/><rect x="81" y="31" width="8" height="8" rx="1.5"/><rect x="11" y="41" width="8" height="8" rx="1.5"/><rect x="21" y="41" width="8" height="8" rx="1.5"/><rect x="31" y="41" width="8" height="8" rx="1.5"/><rect x="41" y="41" width="8" height="8" rx="1.5"/><rect x="51" y="41" width="8" height="8" rx="1.5"/><rect x="61" y="41" width="8" height="8" rx="1.5"/><rect x="71" y="41" width="8" height="8" rx="1.5"/><rect x="21" y="51" width="8" height="8" rx="1.5"/><rect x="31" y="51" width="8" height="8" rx="1.5"/><rect x="41" y="51" width="8" height="8" rx="1.5"/><rect x="51" y="51" width="8" height="8" rx="1.5"/><rect x="61" y="51" width="8" height="8" rx="1.5"/><rect x="31" y="61" width="8" height="8" rx="1.5"/><rect x="41" y="61" width="8" height="8" rx="1.5"/><rect x="51" y="61" width="8" height="8" rx="1.5"/><rect x="41" y="71" width="8" height="8" rx="1.5"/></svg>
+      <div>
+        <h2 id="muse-title">The muse</h2>
+        <p>Every tune here is for my one and only, my most beautiful wife-to-be.</p>
+        <p class="sign">RTPP 🙏❤️</p>
+      </div>
+    </section>
+    <section class="m-player" aria-labelledby="player-title">
+      <h2 id="player-title">The music</h2>
+      <p class="soft">Played live by a tiny Game of Life: every column of the board is a beat, every living cell a note. When the board has been played, the rules of Life make the next one, so no tune is ever quite the same twice.</p>
+      <div class="m-grid" id="grid" aria-hidden="true"></div>
+      <p class="m-now" id="now"></p>
+      <div class="m-bar">
+        <button class="m-prev" id="prev" type="button"><span aria-hidden="true">‹</span> Previous tune</button>
+        <button class="m-play" id="play" type="button" aria-pressed="false" aria-label="Play the music"></button>
+        <button class="m-next" id="next" type="button">Next tune <span aria-hidden="true">›</span></button>
+      </div>
+      <p class="sr" id="said" role="status"></p>
+      <h3 id="playlist-title">The playlist</h3>
+      <ol class="m-list" id="playlist" aria-labelledby="playlist-title"></ol>
+      <noscript><p>The music is made in the browser, so it needs JavaScript.</p></noscript>
+    </section>
+    <footer class="j-foot">
+      <img class="wolf" src="wolf.svg" width="56" height="56" alt="A wolf’s head drawn in square cells, RTPP’s mark">
+      <p class="soft">No sound files, nothing fetched, nothing kept. Nothing sounds until you press play.</p>
+    </footer>
+  </main>
+</div>
+<script type="module" src="shell.js"></script>
+<script type="module" src="music.js"></script>
+</body>
+</html>
