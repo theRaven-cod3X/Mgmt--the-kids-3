@@ -1,7 +1,7 @@
 // The dukát (public/economy.js), one promise of docs/CHARTER.md Part IX at a time.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { COIN, parseDukat, formatDukat, GENESIS, genesisPools, founderVested, founderShare, FOUNDER_POOLS, MONEY, changeMoney, yearlyIssue, spendKind, spendAllowed, spendMovesAt, isFree, mayReceive } from '../public/economy.js';
+import { COIN, parseDukat, formatDukat, GENESIS, genesisPools, founderVested, founderShare, FOUNDER_POOLS, MONEY, changeMoney, yearlyIssue, spendKind, spendAllowed, spendMovesAt, isFree, mayReceive, CHAIN_ROUTE, bridgeBalanced } from '../public/economy.js';
 import { handoverAt, ENTRENCHED } from '../public/governance.js';
 
 const GEN = Date.UTC(2027, 0, 1);
@@ -93,4 +93,16 @@ test('the yearly ceiling: a fifth of the treasury a year at most, and a week bef
   assert.throws(() => changeMoney(MONEY, { yearlySpendShare: 0.5 }), /between/); // no vote can open the treasury wide
   assert.throws(() => changeMoney(MONEY, { spendDelayDays: 0 }), /between/);
   assert.equal(changeMoney(MONEY, { yearlySpendShare: 0.1 }).yearlySpendShare, 0.1);
+});
+
+test('across chains: Cosmos first, then Ethereum, BNB Chain and Solana; every bridged dukát is locked at home', async () => {
+  assert.deepEqual([...CHAIN_ROUTE], ['cosmos', 'ethereum', 'bnb', 'solana']);
+  const D = (n) => BigInt(n) * 10n ** BigInt(COIN.decimals);
+  assert.deepEqual(bridgeBalanced(D(1000), { ethereum: D(600), bnb: D(400) }), { ok: true, outside: D(1000), missing: 0n });
+  assert.deepEqual(bridgeBalanced(D(1000), { ethereum: D(600), bnb: D(401) }), { ok: false, outside: D(1001), missing: D(1) });
+  assert.equal(bridgeBalanced(0n, {}).ok, true);
+  const { readFileSync } = await import('node:fs');
+  const plan = readFileSync(new URL('../docs/BRIDGE.md', import.meta.url), 'utf8');
+  for (const words of ['Ethereum', 'BNB Chain', 'Solana', 'PancakeSwap', 'flow limit', 'multisig', 'cw721', 'Nothing of it is built']) assert.ok(plan.includes(words), words);
+  assert.ok(plan.indexOf('**Ethereum**') < plan.indexOf('**BNB Chain**') && plan.indexOf('**BNB Chain**') < plan.indexOf('**Solana**'), 'the order the Founder chose');
 });

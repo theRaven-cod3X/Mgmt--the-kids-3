@@ -1,6 +1,19 @@
 {
-  "latest": "bfe6b699dbee",
+  "latest": "69d56eb700be",
   "editions": [
+    {
+      "edition": "69d56eb700be",
+      "date": "2026-12-15",
+      "file": "the-dao-book-69d56eb700be.pdf",
+      "sha256": "104a1c5c41f620f636a494122e359e9a87a7bbd6f35849383fa094b7f74c2ebc",
+      "pages": 24,
+      "sources": [
+        "docs/CHARTER.md",
+        "docs/TOKENOMICS.md",
+        "docs/CHAIN.md"
+      ],
+      "changes": "The dukát across chains: born on our Cosmos SDK chain and swapped first on Osmosis, then one bridge to Ethereum, BNB Chain (PancakeSwap) and Solana, in that order, every copy outside locked at home, with daily limits and the treasury multisig holding the bridge's keys. The DAO book's NFTs are minted on the Cosmos chain as cw721."
+    },
     {
       "edition": "bfe6b699dbee",
       "date": "2026-12-15",
