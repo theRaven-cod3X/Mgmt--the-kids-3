@@ -2698,7 +2698,8 @@ function daoPanel(me) {
 }
 
 // The Founder's fundraiser wallets, one for each major chain, for adults on the Donate page: public addresses only,
-// made offline (tools/wallets/wallets.py), each with a proof of control the server has checked (/api/dao/wallets).
+// made offline (tools/wallets/wallets.py), each with a proof of control the server has checked, and published only when
+// the file's SHA-256 is WALLETS_SHA256 in public/config.js, in the repository (/api/dao/wallets).
 const COPY_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.6" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M16 5.5V5a1.5 1.5 0 0 0-1.5-1.5H5A1.5 1.5 0 0 0 3.5 5v9.5A1.5 1.5 0 0 0 5 16h.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
 const CHAIN_NAMES = /** @type {Record<string, string>} */ ({ cosmos: 'Cosmos', ethereum: 'Ethereum', bnb: 'BNB Chain', solana: 'Solana', bitcoin: 'Bitcoin', tron: 'Tron' });
 /** @param {() => HTMLElement} otherwise shown until the wallets are published */
