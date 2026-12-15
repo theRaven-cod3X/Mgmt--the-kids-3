@@ -44,7 +44,9 @@ test('every challenge can be met by a real world, measured like any other', () =
     '07': board(['###']), // a blinker
     '08': merge(board(['##', '##'], [2, 2]), board(['.##.', '#..#', '.##.'], [12, 2]), board(['###'], [22, 20])), // block, beehive, blinker
     '09': board(['.##', '##.', '.#.'], [14, 14]),
-    '10': board(['.#.....', '...#...', '##..###'], [12, 14]), // the acorn
+    // a big, busy drawing touches a quarter of the board within the 33 generations
+    '10': board(['#.##.#..##.#.###', '##..#.##..#.#..#', '.#.##..#.##..##.', '#..#.##.#..##.#.', '.##..#.#.##..#.#', '#.#.##..#..#.##.', '..##.#.##.#..#.#', '#.#..##..#.##..#',
+      '.#.##.#.#..#.##.', '##..#..##.#.#..#', '.#.#.##..#.##.#.', '#..##.#.##..#.##', '.##.#..#..##.#..', '#.#..##.#.#..##.', '.#.##..#.##.#..#', '#..#.##.#..#.##.'], [8, 8]),
   };
   for (const [id, b] of Object.entries(worlds)) assert.ok(stationsMet(facts(b), { right: false }).includes(id), id);
   // the Dog is the prophecy, and only the prophecy

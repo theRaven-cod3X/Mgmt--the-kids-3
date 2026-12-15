@@ -65,7 +65,7 @@ So one node is a **workshop** (a devnet): fine for building, and it stops when t
 ## Proof of game, in detail
 
 - **What is replayed.** The two drawings, and for a continued world the end of the world before it. The result (does life go on, after how many generations) must match what was claimed. `proveGame()` does exactly this, with the same code the game uses (`public/life.js`).
-- **What it costs.** Work is counted in cell-steps: every cell of the board for every generation it may run. A classic game is 614,400; each level of a grown world costs 8 times more. A block holds 100,000,000 to start: 162 classic games, or two of the biggest worlds.
+- **What it costs.** Work is counted in cell-steps: every cell of the board for every generation it may run. A classic game is 33,792 (1,024 cells for 33 generations); each level of a grown world costs 8 times more. A block holds 100,000,000 to start: 2,959 classic games, or 46 of the biggest worlds.
 - **Proof of game for people.** A new member's vote starts after 30 days and 7 different days of shared games. That is what makes a crowd of fake members slow and costly.
 
 ## Keys
