@@ -2,6 +2,9 @@
 /** @type {Record<string, Record<string, string>>} each language's sentences, keyed by the English sentence */
 const WORDS = {
  "cs": {
+  "Pick a key": "Vyber si klíč",
+  "Unlocked!": "Odemčeno!",
+  "Level {n} of 3": "Úroveň {n} ze 3",
   "Hi! I am Pip the Bot. Ask me about the game, the teams or the rules of Life.": "Ahoj! Jsem Pip the Bot. Zeptej se mě na hru, na týmy nebo na pravidla života.",
   "Draw on the small square, then on the bigger one, and wake each up. Then make your prophecy: does life go on, or die out? Beep always bets the other way.": "Nakresli něco na malý čtverec, pak na ten větší, a oba probuď. Pak vyslov proroctví: půjde život dál, nebo vyhasne? Beep vždycky vsadí na opak.",
   "Every player is red, green or blue. Each win against Beep counts for your team. Which colour is the best colour? Let us find out!": "Každý hráč je červený, zelený, nebo modrý. Každá výhra nad Beepem se počítá tvému týmu. Která barva je nejlepší? Pojďme to zjistit!",
@@ -849,6 +852,9 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat s Pip Botem"
  },
  "sk": {
+  "Pick a key": "Vyber si kľúč",
+  "Unlocked!": "Odomknuté!",
+  "Level {n} of 3": "Úroveň {n} z 3",
   "Hi! I am Pip the Bot. Ask me about the game, the teams or the rules of Life.": "Ahoj! Som Pip the Bot. Opýtaj sa ma na hru, na tímy alebo na pravidlá života.",
   "Draw on the small square, then on the bigger one, and wake each up. Then make your prophecy: does life go on, or die out? Beep always bets the other way.": "Nakresli niečo na malý štvorec, potom na ten väčší, a oba prebuď. Potom vyslov proroctvo: pôjde život ďalej, alebo vyhasne? Beep vždy stavia na opak.",
   "Every player is red, green or blue. Each win against Beep counts for your team. Which colour is the best colour? Let us find out!": "Každý hráč je červený, zelený alebo modrý. Každá výhra nad Beepom sa počíta tvojmu tímu. Ktorá farba je najlepšia? Poďme to zistiť!",
@@ -1696,6 +1702,9 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat s Pip Botom"
  },
  "pl": {
+  "Pick a key": "Wybierz klucz",
+  "Unlocked!": "Odblokowane!",
+  "Level {n} of 3": "Poziom {n} z 3",
   "Hi! I am Pip the Bot. Ask me about the game, the teams or the rules of Life.": "Cześć! Jestem Pip the Bot. Zapytaj mnie o grę, drużyny albo zasady życia.",
   "Draw on the small square, then on the bigger one, and wake each up. Then make your prophecy: does life go on, or die out? Beep always bets the other way.": "Narysuj coś na małym kwadracie, potem na większym, i obudź oba. Potem wygłoś przepowiednię: czy życie trwa dalej, czy wygaśnie? Beep zawsze stawia na odwrót.",
   "Every player is red, green or blue. Each win against Beep counts for your team. Which colour is the best colour? Let us find out!": "Każdy gracz jest czerwony, zielony albo niebieski. Każda wygrana z Beepem liczy się dla twojej drużyny. Który kolor jest najlepszy? Sprawdźmy!",
@@ -2543,6 +2552,9 @@ const WORDS = {
   "Chat with Pip the Bot": "Czat z Pip Botem"
  },
  "uk": {
+  "Pick a key": "Обери ключ",
+  "Unlocked!": "Відчинено!",
+  "Level {n} of 3": "Рівень {n} з 3",
   "Hi! I am Pip the Bot. Ask me about the game, the teams or the rules of Life.": "Привіт! Я Pip the Bot. Питай мене про гру, команди чи правила життя.",
   "Draw on the small square, then on the bigger one, and wake each up. Then make your prophecy: does life go on, or die out? Beep always bets the other way.": "Намалюй щось на малому квадраті, потім на більшому, і розбуди кожен. Потім зроби пророцтво: життя триватиме чи згасне? Beep завжди ставить навпаки.",
   "Every player is red, green or blue. Each win against Beep counts for your team. Which colour is the best colour? Let us find out!": "Кожен гравець червоний, зелений або синій. Кожна перемога над Beep зараховується твоїй команді. Який колір найкращий? Дізнаймося!",
@@ -3390,6 +3402,9 @@ const WORDS = {
   "Chat with Pip the Bot": "Чат із Піп-ботом"
  },
  "ru": {
+  "Pick a key": "Выбери ключ",
+  "Unlocked!": "Открыто!",
+  "Level {n} of 3": "Уровень {n} из 3",
   "Hi! I am Pip the Bot. Ask me about the game, the teams or the rules of Life.": "Привет! Я Pip the Bot. Спрашивай меня об игре, командах или правилах жизни.",
   "Draw on the small square, then on the bigger one, and wake each up. Then make your prophecy: does life go on, or die out? Beep always bets the other way.": "Нарисуй что-нибудь на маленьком квадрате, потом на большем, и разбуди каждый. Потом сделай пророчество: жизнь продолжится или угаснет? Beep всегда ставит наоборот.",
   "Every player is red, green or blue. Each win against Beep counts for your team. Which colour is the best colour? Let us find out!": "Каждый игрок — красный, зелёный или синий. Каждая победа над Beep засчитывается твоей команде. Какой цвет лучший? Давай узнаем!",
@@ -4237,6 +4252,9 @@ const WORDS = {
   "Chat with Pip the Bot": "Чат с Пип-ботом"
  },
  "de": {
+  "Pick a key": "Wähle einen Schlüssel",
+  "Unlocked!": "Aufgeschlossen!",
+  "Level {n} of 3": "Stufe {n} von 3",
   "Hi! I am Pip the Bot. Ask me about the game, the teams or the rules of Life.": "Hallo! Ich bin Pip the Bot. Frag mich nach dem Spiel, den Teams oder den Regeln des Lebens.",
   "Draw on the small square, then on the bigger one, and wake each up. Then make your prophecy: does life go on, or die out? Beep always bets the other way.": "Mal auf das kleine Quadrat, dann auf das größere, und weck beide auf. Dann sprich deine Prophezeiung: Geht das Leben weiter oder stirbt es aus? Beep wettet immer dagegen.",
   "Every player is red, green or blue. Each win against Beep counts for your team. Which colour is the best colour? Let us find out!": "Jeder Spieler ist rot, grün oder blau. Jeder Sieg gegen Beep zählt für dein Team. Welche Farbe ist die beste? Finden wir’s heraus!",
@@ -5084,6 +5102,9 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat mit Pip dem Bot"
  },
  "nl": {
+  "Pick a key": "Kies een sleutel",
+  "Unlocked!": "Ontgrendeld!",
+  "Level {n} of 3": "Niveau {n} van 3",
   "Hi! I am Pip the Bot. Ask me about the game, the teams or the rules of Life.": "Hoi! Ik ben Pip the Bot. Vraag me over het spel, de teams of de regels van het leven.",
   "Draw on the small square, then on the bigger one, and wake each up. Then make your prophecy: does life go on, or die out? Beep always bets the other way.": "Teken op het kleine vierkant, dan op het grotere, en maak ze allebei wakker. Doe dan je voorspelling: gaat het leven door, of sterft het uit? Beep wedt altijd andersom.",
   "Every player is red, green or blue. Each win against Beep counts for your team. Which colour is the best colour? Let us find out!": "Elke speler is rood, groen of blauw. Elke overwinning op Beep telt voor jouw team. Welke kleur is de beste kleur? Laten we het uitzoeken!",
@@ -5931,6 +5952,9 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat met Pip de Bot"
  },
  "da": {
+  "Pick a key": "Vælg en nøgle",
+  "Unlocked!": "Låst op!",
+  "Level {n} of 3": "Niveau {n} af 3",
   "Hi! I am Pip the Bot. Ask me about the game, the teams or the rules of Life.": "Hej! Jeg er Pip the Bot. Spørg mig om spillet, holdene eller livets regler.",
   "Draw on the small square, then on the bigger one, and wake each up. Then make your prophecy: does life go on, or die out? Beep always bets the other way.": "Tegn på den lille firkant, så på den større, og væk dem begge. Afgiv så din spådom: fortsætter livet, eller dør det ud? Beep satser altid på det modsatte.",
   "Every player is red, green or blue. Each win against Beep counts for your team. Which colour is the best colour? Let us find out!": "Alle spillere er røde, grønne eller blå. Hver sejr over Beep tæller for dit hold. Hvilken farve er den bedste? Lad os finde ud af det!",
@@ -6778,6 +6802,9 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat med Pip Botten"
  },
  "sv": {
+  "Pick a key": "Välj en nyckel",
+  "Unlocked!": "Upplåst!",
+  "Level {n} of 3": "Nivå {n} av 3",
   "Hi! I am Pip the Bot. Ask me about the game, the teams or the rules of Life.": "Hej! Jag är Pip the Bot. Fråga mig om spelet, lagen eller livets regler.",
   "Draw on the small square, then on the bigger one, and wake each up. Then make your prophecy: does life go on, or die out? Beep always bets the other way.": "Rita på den lilla rutan, sedan på den större, och väck dem båda. Gör sedan din spådom: fortsätter livet, eller dör det ut? Beep satsar alltid tvärtom.",
   "Every player is red, green or blue. Each win against Beep counts for your team. Which colour is the best colour? Let us find out!": "Varje spelare är röd, grön eller blå. Varje vinst mot Beep räknas för ditt lag. Vilken färg är bäst? Nu tar vi reda på det!",
@@ -7625,6 +7652,9 @@ const WORDS = {
   "Chat with Pip the Bot": "Chatta med Pip Botten"
  },
  "es": {
+  "Pick a key": "Elige una llave",
+  "Unlocked!": "¡Desbloqueado!",
+  "Level {n} of 3": "Nivel {n} de 3",
   "Hi! I am Pip the Bot. Ask me about the game, the teams or the rules of Life.": "¡Hola! Soy Pip the Bot. Pregúntame por el juego, los equipos o las reglas de la vida.",
   "Draw on the small square, then on the bigger one, and wake each up. Then make your prophecy: does life go on, or die out? Beep always bets the other way.": "Dibuja en el cuadrado pequeño, luego en el más grande, y despierta a los dos. Después haz tu profecía: ¿la vida sigue o se extingue? Beep siempre apuesta lo contrario.",
   "Every player is red, green or blue. Each win against Beep counts for your team. Which colour is the best colour? Let us find out!": "Cada jugador es rojo, verde o azul. Cada victoria contra Beep cuenta para tu equipo. ¿Qué color es el mejor? ¡Vamos a descubrirlo!",
@@ -8472,6 +8502,9 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat con Pip el Bot"
  },
  "fr": {
+  "Pick a key": "Choisis une clé",
+  "Unlocked!": "Déverrouillé !",
+  "Level {n} of 3": "Niveau {n} sur 3",
   "Hi! I am Pip the Bot. Ask me about the game, the teams or the rules of Life.": "Salut ! Je suis Pip the Bot. Pose-moi des questions sur le jeu, les équipes ou les règles de la vie.",
   "Draw on the small square, then on the bigger one, and wake each up. Then make your prophecy: does life go on, or die out? Beep always bets the other way.": "Dessine sur le petit carré, puis sur le plus grand, et réveille-les tous les deux. Ensuite, fais ta prophétie : la vie continue-t-elle, ou s’éteint-elle ? Beep parie toujours l’inverse.",
   "Every player is red, green or blue. Each win against Beep counts for your team. Which colour is the best colour? Let us find out!": "Chaque joueur est rouge, vert ou bleu. Chaque victoire contre Beep compte pour ton équipe. Quelle couleur est la meilleure ? Découvrons-le !",
@@ -9319,6 +9352,9 @@ const WORDS = {
   "Chat with Pip the Bot": "Discuter avec Pip le Bot"
  },
  "it": {
+  "Pick a key": "Scegli una chiave",
+  "Unlocked!": "Sbloccato!",
+  "Level {n} of 3": "Livello {n} di 3",
   "Hi! I am Pip the Bot. Ask me about the game, the teams or the rules of Life.": "Ciao! Sono Pip the Bot. Chiedimi del gioco, delle squadre o delle regole della vita.",
   "Draw on the small square, then on the bigger one, and wake each up. Then make your prophecy: does life go on, or die out? Beep always bets the other way.": "Disegna sul quadrato piccolo, poi su quello più grande, e svegliali entrambi. Poi fai la tua profezia: la vita va avanti o si spegne? Beep scommette sempre il contrario.",
   "Every player is red, green or blue. Each win against Beep counts for your team. Which colour is the best colour? Let us find out!": "Ogni giocatore è rosso, verde o blu. Ogni vittoria contro Beep conta per la tua squadra. Qual è il colore migliore? Scopriamolo!",
@@ -10166,6 +10202,9 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat con Pip il Bot"
  },
  "pt": {
+  "Pick a key": "Escolhe uma chave",
+  "Unlocked!": "Desbloqueado!",
+  "Level {n} of 3": "Nível {n} de 3",
   "Hi! I am Pip the Bot. Ask me about the game, the teams or the rules of Life.": "Olá! Sou o Pip the Bot. Pergunta-me sobre o jogo, as equipas ou as regras da vida.",
   "Draw on the small square, then on the bigger one, and wake each up. Then make your prophecy: does life go on, or die out? Beep always bets the other way.": "Desenha no quadrado pequeno, depois no maior, e acorda os dois. Depois faz a tua profecia: a vida continua ou extingue-se? O Beep aposta sempre no contrário.",
   "Every player is red, green or blue. Each win against Beep counts for your team. Which colour is the best colour? Let us find out!": "Cada jogador é vermelho, verde ou azul. Cada vitória contra o Beep conta para a tua equipa. Qual é a melhor cor? Vamos descobrir!",
@@ -11013,6 +11052,9 @@ const WORDS = {
   "Chat with Pip the Bot": "Conversar com o Pip, o Bot"
  },
  "zh": {
+  "Pick a key": "选一把钥匙",
+  "Unlocked!": "已解锁！",
+  "Level {n} of 3": "第 {n} 级，共 3 级",
   "Hi! I am Pip the Bot. Ask me about the game, the teams or the rules of Life.": "你好！我是 Pip the Bot。来问我游戏、队伍或生命的规则吧。",
   "Draw on the small square, then on the bigger one, and wake each up. Then make your prophecy: does life go on, or die out? Beep always bets the other way.": "先在小方格上画画，再在大一点的方格上画，然后把它们一个个唤醒。接着说出你的预言：生命会延续，还是会灭绝？Beep 总是押相反的一边。",
   "Every player is red, green or blue. Each win against Beep counts for your team. Which colour is the best colour? Let us find out!": "每位玩家都是红、绿或蓝。每赢 Beep 一次，都算你队伍的分。哪种颜色最棒？我们来看看！",
@@ -11860,6 +11902,9 @@ const WORDS = {
   "Chat with Pip the Bot": "和机器人 Pip 聊天"
  },
  "ja": {
+  "Pick a key": "鍵をえらんでね",
+  "Unlocked!": "解錠！",
+  "Level {n} of 3": "レベル {n} / 3",
   "Hi! I am Pip the Bot. Ask me about the game, the teams or the rules of Life.": "こんにちは！Pip the Bot です。ゲームのこと、チームのこと、命のルールのこと、なんでも聞いてください。",
   "Draw on the small square, then on the bigger one, and wake each up. Then make your prophecy: does life go on, or die out? Beep always bets the other way.": "小さなマスに描いたら、次は大きいマスに描いて、それぞれを目覚めさせましょう。それから予言です。命は続く？それとも消える？Beep はいつも逆に賭けます。",
   "Every player is red, green or blue. Each win against Beep counts for your team. Which colour is the best colour? Let us find out!": "プレイヤーはみんな赤、緑、青のどれかです。Beep に勝つたびに、あなたのチームの得点になります。いちばんの色はどれ？確かめてみましょう！",
@@ -12707,6 +12752,9 @@ const WORDS = {
   "Chat with Pip the Bot": "ボットのピップとチャット"
  },
  "ar": {
+  "Pick a key": "اختر مفتاحًا",
+  "Unlocked!": "فُتح!",
+  "Level {n} of 3": "المستوى {n} من 3",
   "Hi! I am Pip the Bot. Ask me about the game, the teams or the rules of Life.": "مرحبًا! أنا Pip the Bot. اسألني عن اللعبة أو الفرق أو قواعد الحياة.",
   "Draw on the small square, then on the bigger one, and wake each up. Then make your prophecy: does life go on, or die out? Beep always bets the other way.": "ارسم على المربع الصغير، ثم على المربع الأكبر، وأيقظ كلًّا منهما. ثم قل نبوءتك: هل تستمر الحياة أم تنطفئ؟ Beep يراهن دائمًا على العكس.",
   "Every player is red, green or blue. Each win against Beep counts for your team. Which colour is the best colour? Let us find out!": "كل لاعب إما أحمر أو أخضر أو أزرق. كل فوز على Beep يُحسب لفريقك. أي لون هو الأفضل؟ هيا نكتشف!",
@@ -13554,6 +13602,9 @@ const WORDS = {
   "Chat with Pip the Bot": "الدردشة مع بيب الروبوت"
  },
  "he": {
+  "Pick a key": "בחרו מפתח",
+  "Unlocked!": "נפתח!",
+  "Level {n} of 3": "שלב {n} מתוך 3",
   "Hi! I am Pip the Bot. Ask me about the game, the teams or the rules of Life.": "היי! אני Pip the Bot. אפשר לשאול אותי על המשחק, על הקבוצות או על כללי החיים.",
   "Draw on the small square, then on the bigger one, and wake each up. Then make your prophecy: does life go on, or die out? Beep always bets the other way.": "מציירים על הריבוע הקטן, אחר כך על הגדול יותר, ומעירים כל אחד מהם. אחר כך אומרים את הנבואה: האם החיים ממשיכים, או כבים? Beep תמיד מהמר על ההפך.",
   "Every player is red, green or blue. Each win against Beep counts for your team. Which colour is the best colour? Let us find out!": "כל שחקן הוא אדום, ירוק או כחול. כל ניצחון על Beep נספר לקבוצה שלכם. איזה צבע הכי טוב? בואו נגלה!",
@@ -14401,6 +14452,9 @@ const WORDS = {
   "Chat with Pip the Bot": "צ׳אט עם פיפ הבוט"
  },
  "vi": {
+  "Pick a key": "Chọn một chiếc chìa khóa",
+  "Unlocked!": "Đã mở khóa!",
+  "Level {n} of 3": "Cấp {n} trên 3",
   "Hi! I am Pip the Bot. Ask me about the game, the teams or the rules of Life.": "Chào bạn! Mình là Pip the Bot. Hỏi mình về trò chơi, các đội hay luật của sự sống nhé.",
   "Draw on the small square, then on the bigger one, and wake each up. Then make your prophecy: does life go on, or die out? Beep always bets the other way.": "Vẽ lên ô vuông nhỏ, rồi lên ô vuông lớn hơn, và đánh thức từng ô. Sau đó đưa ra lời tiên tri: sự sống tiếp diễn hay tàn lụi? Beep luôn đặt cược ngược lại.",
   "Every player is red, green or blue. Each win against Beep counts for your team. Which colour is the best colour? Let us find out!": "Mỗi người chơi là đỏ, xanh lá hoặc xanh dương. Mỗi trận thắng Beep đều được tính cho đội của bạn. Màu nào là số một? Cùng tìm hiểu nào!",
@@ -15248,6 +15302,9 @@ const WORDS = {
   "Chat with Pip the Bot": "Trò chuyện với Pip Bot"
  },
  "id": {
+  "Pick a key": "Pilih kunci",
+  "Unlocked!": "Terbuka!",
+  "Level {n} of 3": "Level {n} dari 3",
   "Hi! I am Pip the Bot. Ask me about the game, the teams or the rules of Life.": "Hai! Aku Pip the Bot. Tanya aku soal gim, tim, atau aturan kehidupan.",
   "Draw on the small square, then on the bigger one, and wake each up. Then make your prophecy: does life go on, or die out? Beep always bets the other way.": "Gambar di kotak kecil, lalu di kotak yang lebih besar, dan bangunkan keduanya. Lalu ucapkan ramalanmu: apakah kehidupan berlanjut, atau padam? Beep selalu bertaruh sebaliknya.",
   "Every player is red, green or blue. Each win against Beep counts for your team. Which colour is the best colour? Let us find out!": "Setiap pemain itu merah, hijau, atau biru. Setiap kemenangan melawan Beep dihitung untuk timmu. Warna mana yang terbaik? Ayo kita cari tahu!",
@@ -16095,6 +16152,9 @@ const WORDS = {
   "Chat with Pip the Bot": "Ngobrol dengan Pip si Bot"
  },
  "tr": {
+  "Pick a key": "Bir anahtar seç",
+  "Unlocked!": "Kilit açıldı!",
+  "Level {n} of 3": "Seviye {n} / 3",
   "Hi! I am Pip the Bot. Ask me about the game, the teams or the rules of Life.": "Merhaba! Ben Pip the Bot. Bana oyunu, takımları ya da hayatın kurallarını sor.",
   "Draw on the small square, then on the bigger one, and wake each up. Then make your prophecy: does life go on, or die out? Beep always bets the other way.": "Önce küçük kareye, sonra büyüğüne çiz ve ikisini de uyandır. Sonra kehanetini söyle: hayat devam mı edecek, yoksa sönecek mi? Beep hep tersine bahse girer.",
   "Every player is red, green or blue. Each win against Beep counts for your team. Which colour is the best colour? Let us find out!": "Her oyuncu kırmızı, yeşil ya da mavidir. Beep'e karşı her galibiyet takımına sayılır. En iyi renk hangisi? Hadi öğrenelim!",
@@ -16942,6 +17002,9 @@ const WORDS = {
   "Chat with Pip the Bot": "Pip Bot ile sohbet"
  },
  "el": {
+  "Pick a key": "Διάλεξε ένα κλειδί",
+  "Unlocked!": "Ξεκλειδώθηκε!",
+  "Level {n} of 3": "Επίπεδο {n} από 3",
   "Hi! I am Pip the Bot. Ask me about the game, the teams or the rules of Life.": "Γεια! Είμαι ο Pip the Bot. Ρώτα με για το παιχνίδι, τις ομάδες ή τους κανόνες της ζωής.",
   "Draw on the small square, then on the bigger one, and wake each up. Then make your prophecy: does life go on, or die out? Beep always bets the other way.": "Ζωγράφισε στο μικρό τετράγωνο, μετά στο μεγαλύτερο, και ξύπνα τα και τα δύο. Μετά πες την προφητεία σου: η ζωή συνεχίζεται ή σβήνει; Ο Beep ποντάρει πάντα στο αντίθετο.",
   "Every player is red, green or blue. Each win against Beep counts for your team. Which colour is the best colour? Let us find out!": "Κάθε παίκτης είναι κόκκινος, πράσινος ή μπλε. Κάθε νίκη απέναντι στον Beep μετράει για την ομάδα σου. Ποιο χρώμα είναι το καλύτερο; Πάμε να το μάθουμε!",
@@ -17789,6 +17852,9 @@ const WORDS = {
   "Chat with Pip the Bot": "Συνομιλία με τον Pip το Bot"
  },
  "ro": {
+  "Pick a key": "Alege o cheie",
+  "Unlocked!": "Deblocat!",
+  "Level {n} of 3": "Nivelul {n} din 3",
   "Hi! I am Pip the Bot. Ask me about the game, the teams or the rules of Life.": "Salut! Sunt Pip the Bot. Întreabă-mă despre joc, echipe sau regulile vieții.",
   "Draw on the small square, then on the bigger one, and wake each up. Then make your prophecy: does life go on, or die out? Beep always bets the other way.": "Desenează în pătratul mic, apoi în cel mai mare, și trezește-le pe amândouă. Apoi rostește-ți profeția: viața merge mai departe sau se stinge? Beep pariază mereu pe dos.",
   "Every player is red, green or blue. Each win against Beep counts for your team. Which colour is the best colour? Let us find out!": "Fiecare jucător e roșu, verde sau albastru. Fiecare victorie împotriva lui Beep contează pentru echipa ta. Care culoare e cea mai bună? Hai să aflăm!",
@@ -18636,6 +18702,9 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat cu Pip Botul"
  },
  "hu": {
+  "Pick a key": "Válassz kulcsot",
+  "Unlocked!": "Kinyitva!",
+  "Level {n} of 3": "Szint: {n} / 3",
   "Hi! I am Pip the Bot. Ask me about the game, the teams or the rules of Life.": "Szia! Pip the Bot vagyok. Kérdezz a játékról, a csapatokról vagy az élet szabályairól.",
   "Draw on the small square, then on the bigger one, and wake each up. Then make your prophecy: does life go on, or die out? Beep always bets the other way.": "Rajzolj a kis négyzetbe, aztán a nagyobba, és ébreszd fel mindkettőt. Aztán mondd ki a jóslatodat: megy tovább az élet, vagy kihal? Beep mindig az ellenkezőjére fogad.",
   "Every player is red, green or blue. Each win against Beep counts for your team. Which colour is the best colour? Let us find out!": "Minden játékos piros, zöld vagy kék. Minden győzelem Beep ellen a csapatodnak számít. Melyik szín a legjobb? Derítsük ki!",
@@ -19483,6 +19552,9 @@ const WORDS = {
   "Chat with Pip the Bot": "Csevegés Pippel, a bottal"
  },
  "fi": {
+  "Pick a key": "Valitse avain",
+  "Unlocked!": "Lukko auki!",
+  "Level {n} of 3": "Taso {n}/3",
   "Hi! I am Pip the Bot. Ask me about the game, the teams or the rules of Life.": "Hei! Olen Pip the Bot. Kysy minulta pelistä, joukkueista tai elämän säännöistä.",
   "Draw on the small square, then on the bigger one, and wake each up. Then make your prophecy: does life go on, or die out? Beep always bets the other way.": "Piirrä pieneen ruutuun, sitten isompaan, ja herätä kumpikin. Lausu sitten ennustuksesi: jatkuuko elämä vai sammuuko se? Beep lyö aina vetoa päinvastoin.",
   "Every player is red, green or blue. Each win against Beep counts for your team. Which colour is the best colour? Let us find out!": "Jokainen pelaaja on punainen, vihreä tai sininen. Jokainen voitto Beepistä lasketaan joukkueellesi. Mikä väri on paras? Otetaan selvää!",
@@ -20330,6 +20402,9 @@ const WORDS = {
   "Chat with Pip the Bot": "Juttele Pip-botin kanssa"
  },
  "ko": {
+  "Pick a key": "열쇠를 골라요",
+  "Unlocked!": "열렸어요!",
+  "Level {n} of 3": "레벨 {n} / 3",
   "Hi! I am Pip the Bot. Ask me about the game, the teams or the rules of Life.": "안녕하세요! 저는 Pip the Bot이에요. 게임, 팀, 생명의 규칙에 대해 물어보세요.",
   "Draw on the small square, then on the bigger one, and wake each up. Then make your prophecy: does life go on, or die out? Beep always bets the other way.": "작은 정사각형에 그리고, 다음엔 더 큰 정사각형에 그린 뒤 하나씩 깨워 보세요. 그다음 예언하세요. 생명은 이어질까요, 사라질까요? Beep은 언제나 반대쪽에 걸어요.",
   "Every player is red, green or blue. Each win against Beep counts for your team. Which colour is the best colour? Let us find out!": "모든 플레이어는 빨강, 초록, 파랑 중 하나예요. Beep을 이길 때마다 내 팀의 점수가 돼요. 어떤 색이 최고일까요? 함께 알아봐요!",
@@ -21177,6 +21252,9 @@ const WORDS = {
   "Chat with Pip the Bot": "봇 핍과 채팅"
  },
  "hi": {
+  "Pick a key": "एक चाबी चुनो",
+  "Unlocked!": "खुल गया!",
+  "Level {n} of 3": "स्तर {n} / 3",
   "Hi! I am Pip the Bot. Ask me about the game, the teams or the rules of Life.": "नमस्ते! मैं Pip the Bot हूँ। मुझसे खेल, टीमों या जीवन के नियमों के बारे में पूछिए।",
   "Draw on the small square, then on the bigger one, and wake each up. Then make your prophecy: does life go on, or die out? Beep always bets the other way.": "पहले छोटे वर्ग पर बनाइए, फिर बड़े वाले पर, और दोनों को जगाइए। फिर अपनी भविष्यवाणी कीजिए: जीवन चलता रहेगा या मिट जाएगा? Beep हमेशा उल्टी तरफ़ दाँव लगाता है।",
   "Every player is red, green or blue. Each win against Beep counts for your team. Which colour is the best colour? Let us find out!": "हर खिलाड़ी लाल, हरा या नीला होता है। Beep पर हर जीत आपकी टीम के खाते में जाती है। सबसे बढ़िया रंग कौन-सा है? चलिए पता लगाते हैं!",
@@ -22024,6 +22102,9 @@ const WORDS = {
   "Chat with Pip the Bot": "पिप बॉट से चैट"
  },
  "bn": {
+  "Pick a key": "একটা চাবি বেছে নাও",
+  "Unlocked!": "খুলে গেছে!",
+  "Level {n} of 3": "স্তর {n} / ৩",
   "Hi! I am Pip the Bot. Ask me about the game, the teams or the rules of Life.": "হ্যালো! আমি Pip the Bot। আমাকে খেলা, দল বা জীবনের নিয়ম নিয়ে জিজ্ঞেস করুন।",
   "Draw on the small square, then on the bigger one, and wake each up. Then make your prophecy: does life go on, or die out? Beep always bets the other way.": "ছোট বর্গে আঁকুন, তারপর বড়টিতে, আর দুটিকেই জাগিয়ে তুলুন। তারপর আপনার ভবিষ্যদ্বাণী করুন: জীবন কি চলতে থাকবে, নাকি নিভে যাবে? Beep সবসময় উল্টো দিকে বাজি ধরে।",
   "Every player is red, green or blue. Each win against Beep counts for your team. Which colour is the best colour? Let us find out!": "প্রত্যেক খেলোয়াড় লাল, সবুজ বা নীল। Beep-এর বিরুদ্ধে প্রতিটি জয় আপনার দলের খাতায় যোগ হয়। কোন রংটা সেরা? চলুন জেনে নিই!",
@@ -22871,6 +22952,9 @@ const WORDS = {
   "Chat with Pip the Bot": "পিপ বটের সঙ্গে চ্যাট"
  },
  "sw": {
+  "Pick a key": "Chagua ufunguo",
+  "Unlocked!": "Imefunguliwa!",
+  "Level {n} of 3": "Kiwango {n} kati ya 3",
   "Hi! I am Pip the Bot. Ask me about the game, the teams or the rules of Life.": "Habari! Mimi ni Pip the Bot. Niulize kuhusu mchezo, timu au kanuni za maisha.",
   "Draw on the small square, then on the bigger one, and wake each up. Then make your prophecy: does life go on, or die out? Beep always bets the other way.": "Chora kwenye mraba mdogo, kisha kwenye ule mkubwa zaidi, na uamshe kila mmoja. Kisha toa unabii wako: je, maisha yataendelea, au yatazimika? Beep huweka dau kinyume kila mara.",
   "Every player is red, green or blue. Each win against Beep counts for your team. Which colour is the best colour? Let us find out!": "Kila mchezaji ni mwekundu, kijani au bluu. Kila ushindi dhidi ya Beep unahesabiwa kwa timu yako. Rangi ipi ndiyo bora zaidi? Hebu tujue!",
@@ -23718,6 +23802,9 @@ const WORDS = {
   "Chat with Pip the Bot": "Ongea na Pip Roboti"
  },
  "no": {
+  "Pick a key": "Velg en nøkkel",
+  "Unlocked!": "Låst opp!",
+  "Level {n} of 3": "Nivå {n} av 3",
   "Hi! I am Pip the Bot. Ask me about the game, the teams or the rules of Life.": "Hei! Jeg er Pip the Bot. Spør meg om spillet, lagene eller livets regler.",
   "Draw on the small square, then on the bigger one, and wake each up. Then make your prophecy: does life go on, or die out? Beep always bets the other way.": "Tegn på den lille ruten, så på den større, og vekk dem begge. Lag så profetien din: fortsetter livet, eller dør det ut? Beep satser alltid motsatt.",
   "Every player is red, green or blue. Each win against Beep counts for your team. Which colour is the best colour? Let us find out!": "Alle spillere er røde, grønne eller blå. Hver seier mot Beep teller for laget ditt. Hvilken farge er den beste? La oss finne det ut!",
@@ -24565,6 +24652,9 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat med Pip Boten"
  },
  "tl": {
+  "Pick a key": "Pumili ng susi",
+  "Unlocked!": "Bukas na!",
+  "Level {n} of 3": "Antas {n} sa 3",
   "Hi! I am Pip the Bot. Ask me about the game, the teams or the rules of Life.": "Hi! Ako si Pip the Bot. Tanungin mo ako tungkol sa laro, sa mga koponan, o sa mga tuntunin ng buhay.",
   "Draw on the small square, then on the bigger one, and wake each up. Then make your prophecy: does life go on, or die out? Beep always bets the other way.": "Gumuhit sa maliit na parisukat, tapos sa mas malaki, at gisingin ang bawat isa. Pagkatapos, gawin ang iyong propesiya: magpapatuloy ba ang buhay, o mamamatay? Laging pumupusta si Beep sa kabaligtaran.",
   "Every player is red, green or blue. Each win against Beep counts for your team. Which colour is the best colour? Let us find out!": "Bawat manlalaro ay pula, berde, o asul. Bawat panalo laban kay Beep ay bilang para sa koponan mo. Aling kulay ang pinakamagaling? Alamin natin!",
@@ -25412,6 +25502,9 @@ const WORDS = {
   "Chat with Pip the Bot": "Makipag-chat kay Pip na Bot"
  },
  "th": {
+  "Pick a key": "เลือกกุญแจหนึ่งดอก",
+  "Unlocked!": "ปลดล็อกแล้ว!",
+  "Level {n} of 3": "ระดับ {n} จาก 3",
   "Hi! I am Pip the Bot. Ask me about the game, the teams or the rules of Life.": "สวัสดี! ฉันคือ Pip the Bot ถามฉันได้เลยเรื่องเกม ทีม หรือกฎของชีวิต",
   "Draw on the small square, then on the bigger one, and wake each up. Then make your prophecy: does life go on, or die out? Beep always bets the other way.": "วาดบนตารางเล็ก แล้ววาดบนตารางที่ใหญ่กว่า จากนั้นปลุกทีละอัน แล้วก็ทำนาย: ชีวิตจะดำเนินต่อไป หรือดับสูญ? Beep จะเดิมพันฝั่งตรงข้ามเสมอ",
   "Every player is red, green or blue. Each win against Beep counts for your team. Which colour is the best colour? Let us find out!": "ผู้เล่นทุกคนเป็นสีแดง เขียว หรือน้ำเงิน ทุกครั้งที่ชนะ Beep จะนับให้ทีมของคุณ สีไหนเจ๋งที่สุด? มาดูกัน!",
@@ -26259,6 +26352,9 @@ const WORDS = {
   "Chat with Pip the Bot": "แชตกับ Pip บอท"
  },
  "fa": {
+  "Pick a key": "یک کلید انتخاب کن",
+  "Unlocked!": "باز شد!",
+  "Level {n} of 3": "مرحلهٔ {n} از ۳",
   "Hi! I am Pip the Bot. Ask me about the game, the teams or the rules of Life.": "سلام! من Pip the Bot هستم. از من دربارهٔ بازی، تیم‌ها یا قوانین زندگی بپرس.",
   "Draw on the small square, then on the bigger one, and wake each up. Then make your prophecy: does life go on, or die out? Beep always bets the other way.": "روی مربع کوچک نقاشی کن، بعد روی مربع بزرگ‌تر، و هر دو را بیدار کن. بعد پیشگویی‌ات را بگو: زندگی ادامه پیدا می‌کند یا خاموش می‌شود؟ Beep همیشه برعکس شرط می‌بندد.",
   "Every player is red, green or blue. Each win against Beep counts for your team. Which colour is the best colour? Let us find out!": "هر بازیکن قرمز، سبز یا آبی است. هر برد مقابل Beep به حساب تیم تو نوشته می‌شود. بهترین رنگ کدام است؟ بیا بفهمیم!",
@@ -27106,6 +27202,9 @@ const WORDS = {
   "Chat with Pip the Bot": "گفت‌وگو با پیپ ربات"
  },
  "ur": {
+  "Pick a key": "ایک چابی چنو",
+  "Unlocked!": "کھل گیا!",
+  "Level {n} of 3": "سطح {n} از 3",
   "Hi! I am Pip the Bot. Ask me about the game, the teams or the rules of Life.": "ہیلو! میں Pip the Bot ہوں۔ مجھ سے کھیل، ٹیموں یا زندگی کے قواعد کے بارے میں پوچھیں۔",
   "Draw on the small square, then on the bigger one, and wake each up. Then make your prophecy: does life go on, or die out? Beep always bets the other way.": "چھوٹے مربع پر بنائیں، پھر بڑے والے پر، اور ہر ایک کو جگائیں۔ پھر اپنی پیش گوئی کریں: زندگی جاری رہے گی یا مٹ جائے گی؟ Beep ہمیشہ الٹی طرف شرط لگاتا ہے۔",
   "Every player is red, green or blue. Each win against Beep counts for your team. Which colour is the best colour? Let us find out!": "ہر کھلاڑی سرخ، سبز یا نیلا ہوتا ہے۔ Beep کے خلاف ہر جیت آپ کی ٹیم کے کھاتے میں جاتی ہے۔ سب سے اچھا رنگ کون سا ہے؟ آئیے پتا لگاتے ہیں!",
@@ -27953,6 +28052,9 @@ const WORDS = {
   "Chat with Pip the Bot": "پِپ بوٹ سے چیٹ"
  },
  "ms": {
+  "Pick a key": "Pilih kunci",
+  "Unlocked!": "Terbuka!",
+  "Level {n} of 3": "Tahap {n} daripada 3",
   "Hi! I am Pip the Bot. Ask me about the game, the teams or the rules of Life.": "Hai! Saya Pip the Bot. Tanya saya tentang permainan, pasukan atau peraturan kehidupan.",
   "Draw on the small square, then on the bigger one, and wake each up. Then make your prophecy: does life go on, or die out? Beep always bets the other way.": "Lukis pada segi empat kecil, kemudian pada yang lebih besar, dan bangunkan kedua-duanya. Kemudian buat ramalan anda: adakah kehidupan berterusan, atau pupus? Beep sentiasa bertaruh sebaliknya.",
   "Every player is red, green or blue. Each win against Beep counts for your team. Which colour is the best colour? Let us find out!": "Setiap pemain sama ada merah, hijau atau biru. Setiap kemenangan menentang Beep dikira untuk pasukan anda. Warna mana yang terbaik? Jom kita ketahui!",

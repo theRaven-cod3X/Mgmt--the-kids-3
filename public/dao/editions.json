@@ -1,6 +1,19 @@
 {
-  "latest": "489d59be3f8c",
+  "latest": "bfe6b699dbee",
   "editions": [
+    {
+      "edition": "bfe6b699dbee",
+      "date": "2026-12-15",
+      "file": "the-dao-book-bfe6b699dbee.pdf",
+      "sha256": "44eb3b6d15fa7d24d95bccc98e89f164bb0e194cc41c13b57a90fb5373beae3c",
+      "pages": 23,
+      "sources": [
+        "docs/CHARTER.md",
+        "docs/TOKENOMICS.md",
+        "docs/CHAIN.md"
+      ],
+      "changes": "The dukát's coin and its wallets: the Slovácko-painted ducat, every pool's own address in two offline vaults, the fundraiser wallets on six chains, and how the server holds public addresses only."
+    },
     {
       "edition": "489d59be3f8c",
       "date": "2026-12-15",

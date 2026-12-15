@@ -51,9 +51,10 @@ export const officeMessage = (address, nonce) => ['Violent Night back office', '
  * @param {string} o.postcardDir where kept postcards live
  * @param {boolean} o.postcardsOpen KIDS_POSTCARDS=1: the garden may send postcards
  * @param {number} [o.postcardsDailyCap] postcards the whole server takes in a UTC day
+ * @param {ReturnType<typeof import('./wallets.js').loadWallets>} [o.wallets] the DAO's public wallets (WALLETS_FILE), or null
  */
 export function createOfficeApi({ office, store, guardian, send, bodyOf, tooMany, postcardsFromVisitor, visitor, owners, domain, minGroup, now, cosmosAccount,
-  postcardDir, postcardsOpen, postcardsDailyCap = 300 }) {
+  postcardDir, postcardsOpen, postcardsDailyCap = 300, wallets = null }) {
   /** @type {Map<string, OfficeChallenge>} */
   const challenges = new Map();
   /** A wallet address as kept here, or null. @param {unknown} text @returns {{ address: string, kind: 'eth' | 'cosmos' } | null} */
@@ -143,6 +144,13 @@ export function createOfficeApi({ office, store, guardian, send, bodyOf, tooMany
       const counts = await tagCounts();
       const purses = ['voice', 'guardian'].map((p) => { const s = office.purse.status(/** @type {'voice' | 'guardian'} */ (p)); return { purse: p, month: s.month, cap: s.cap, spent: s.spent + s.held }; });
       send(res, 200, { format: 'violent-night-meta/v1', tags: Object.fromEntries(Object.entries(counts).filter(([, n]) => n >= minGroup)), purses, nano: 1_000_000_000 });
+      return true;
+    }
+    // The DAO's public wallets: the community treasury, the Founder's locked pools and his fundraiser wallets, with
+    // each proof of control, so anyone can check them. Made offline; only public addresses are here.
+    if (parts[1] === 'dao' && parts[2] === 'wallets' && parts.length === 3 && req.method === 'GET') {
+      if (!wallets) send(res, 404, { error: 'The DAO’s wallets are not published yet.' });
+      else send(res, 200, { format: 'violent-night-wallets/v1', made: wallets.made, statement: wallets.statement, wallets: wallets.wallets });
       return true;
     }
     // A wallet's badges as NFT metadata, only when its holder chose to show them.
