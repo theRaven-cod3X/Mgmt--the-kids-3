@@ -58,9 +58,12 @@ export const officeMessage = (address, nonce, at = {}) => ['Violent Night back o
  * @param {ReturnType<typeof import('./wallets.js').loadWallets>} [o.wallets] the DAO's public wallets (WALLETS_FILE), or null
  * @param {{ latest: string, editions: BookEdition[] } | null} [o.bookEditions] the DAO book's editions (public/dao/editions.json)
  * @param {string} [o.site] the game's address, https://…, for the NFT's links
+ * @param {number} [o.mintsDailyCap] new NFT requests the whole server takes in a UTC day (MINTS_DAILY_CAP)
  */
 export function createOfficeApi({ office, store, guardian, send, bodyOf, tooMany, postcardsFromVisitor, visitor, owners, domain, minGroup, now, cosmosAccount,
-  postcardDir, postcardsOpen, postcardsDailyCap = 300, wallets = null, bookEditions = null, site = '' }) {
+  postcardDir, postcardsOpen, postcardsDailyCap = 300, wallets = null, bookEditions = null, site = '', mintsDailyCap = Number(process.env.MINTS_DAILY_CAP) || 500 }) {
+  // Keys cost nothing, so one script could ask for an NFT from a million fresh wallets, and the owner pays to mint each.
+  const mintsToday = { day: '', count: 0 };
   /** @type {Map<string, OfficeChallenge>} */
   const challenges = new Map();
   /** A wallet address as kept here, or null. @param {unknown} text @returns {{ address: string, kind: 'eth' | 'cosmos' } | null} */
@@ -187,6 +190,12 @@ export function createOfficeApi({ office, store, guardian, send, bodyOf, tooMany
         : typeof body.publicKey === 'string' && body.publicKey.length <= 200 && typeof body.signature === 'string' && body.signature.length <= 200
           && verifyWalletSignature({ address: c.address, message: c.message, publicKey: body.publicKey, signature: body.signature }));
       if (!c || !good) return send(res, 403, { error: 'The signature did not match. Ask for a new message and sign again.' });
+      const day = now().toISOString().slice(0, 10);
+      if (mintsToday.day !== day) { mintsToday.day = day; mintsToday.count = 0; }
+      if (!office.mints.get(c.edition, c.address)) {
+        if (mintsToday.count >= mintsDailyCap) return send(res, 429, { error: 'Many wallets asked for the book today. Ask again tomorrow.' });
+        mintsToday.count++;
+      }
       const { mint, created } = office.mints.ask(c.edition, c.address, c.kind);
       return send(res, created ? 201 : 200, { ...mint, metadata: `/api/dao/book/nft/${mint.edition}` });
     }
