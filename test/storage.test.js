@@ -125,6 +125,17 @@ async function scenario(store) {
   assert.deepEqual(await store.listLeavers(), []);
   assert.equal(await store.getProfile(p1.address), null);
   assert.deepEqual(await store.listProfiles(), []);
+
+  // Sessions: ending an account's others keeps the one named, and touches no other account.
+  const until = '2027-01-01T00:00:00.000Z';
+  for (const [hash, accountId] of [['s1', 'acc-1'], ['s2', 'acc-1'], ['s3', 'acc-1'], ['s4', 'acc-2']]) await store.saveSession({ hash, accountId, expiresAt: until });
+  await store.deleteSessionsOf('acc-1', 's2');
+  assert.deepEqual([await store.getSession('s1'), await store.getSession('s3')], [null, null]);
+  assert.equal((await store.getSession('s2'))?.accountId, 'acc-1');
+  assert.equal((await store.getSession('s4'))?.accountId, 'acc-2');
+  await store.deleteSessionsOf('acc-1', null);
+  assert.equal(await store.getSession('s2'), null);
+  assert.equal((await store.getSession('s4'))?.accountId, 'acc-2');
 }
 
 test('SQLite store', async () => {

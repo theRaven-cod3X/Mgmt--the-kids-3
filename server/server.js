@@ -401,7 +401,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
   const otherVoice = forumVoice ? createOtherVoice({ ...forumVoice, purse: office.purse, send, now }) : null;
   // MetaMask and name-and-password sign-in: server/sign-in.js.
   const signIns = createSignIn({ office, subHash: accounts.subHash, enter: enterAccount, startSession: accounts.startSession, fromRequest: accounts.fromRequest,
-    send, bodyOf, tooMany, domain: officeDomain, now });
+    endSessions: (accountId, keep) => theStore.deleteSessionsOf(accountId, keep), send, bodyOf, tooMany, domain: officeDomain, now });
   // The Android app's sign-in through the phone's browser, and the files that let its links open it: server/app-link.js.
   const appLink = createAppLink({ fromRequest: accounts.fromRequest, getAccount: (id) => theStore.getAccount(id), startSession: accounts.startSession, send, bodyOf, tooMany, now, host: officeDomain });
   /** What the reporter is told: the receipt number, when it came, and where it stands. @param {Report} r */
