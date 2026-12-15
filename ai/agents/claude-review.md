@@ -12,18 +12,18 @@ Baseline: `node --test` 357 tests, 355 pass, 2 skipped; `npx tsc -p .` 0 errors;
 |---|---|---|---|
 | C1 | Wallet manifest | **High**, fixed | The proofs are self-signed: a swapped address with the attacker's own valid proof passes every check |
 | C2 | Deploy | **High**, fixed (owner turns it on) | Any push to `main` is live in 5 minutes with the game's secrets in reach; commits are not verified |
-| C3 | DAO join | Medium | The DAO challenge is not tied to the signed-in account; a phished signature attaches a wallet to someone else's account |
-| C4 | Keplr messages | Medium | DAO, back-office and mint messages for Cosmos wallets name no site, URI or expiry (phishing of the owner's back office) |
-| C5 | Sign-in secret | Medium | Name-and-password and MetaMask sign-in work without `ACCOUNT_SECRET`; a restart then loses every such account |
-| C6 | Passwords | Medium | Changing a password needs no current password; recovery and changes leave old sessions alive |
+| C3 | DAO join | Medium, fixed | The DAO challenge is not tied to the signed-in account; a phished signature attaches a wallet to someone else's account |
+| C4 | Keplr messages | Medium, fixed | DAO, back-office and mint messages for Cosmos wallets name no site, URI or expiry (phishing of the owner's back office) |
+| C5 | Sign-in secret | Medium, fixed | Name-and-password and MetaMask sign-in work without `ACCOUNT_SECRET`; a restart then loses every such account |
+| C6 | Passwords | Medium, fixed | Changing a password needs no current password; recovery and changes leave old sessions alive |
 | C7 | Passwords | Low | Timing shows whether a sign-in name exists |
 | C8 | NFT mint list | Low | Anyone can fill the mint list with fresh wallets; no cap, no membership needed |
 | C9 | OIDC | Low | Pairwise subjects, but the same username on both sites; a malformed Basic header throws |
 | C10 | Wallet tool | Low | The offline check probes four DNS servers only; a network that blocks those passes as offline |
 | C11 | Signatures | Info | No low-s rule when verifying EIP-191; Shamir `combine` trusts a share's k; both harmless today |
-| P1 | Privacy notice | Medium | MANUAL section 5 says only Google signs in and no password is kept; the code (and the game's own About page) say otherwise |
-| P2 | Privacy notice | Medium | The back office's wallet records, the NFT mint list and the tag log are not in the notice and are never erased |
-| P3 | Network addresses | Medium | Daily limits (chat, reports, postcards, games) keep raw IP keys in memory up to a day; the notice says one minute |
+| P1 | Privacy notice | Medium, fixed | MANUAL section 5 says only Google signs in and no password is kept; the code (and the game's own About page) say otherwise |
+| P2 | Privacy notice | Medium, fixed | The back office's wallet records, the NFT mint list and the tag log are not in the notice and are never erased |
+| P3 | Network addresses | Medium, fixed | Daily limits (chat, reports, postcards, games) keep raw IP keys in memory up to a day; the notice says one minute |
 | P4 | Wallet linkage | Low | A wallet stays on the account and in games after leaving the DAO |
 | P5 | Kids' shop | Low | The grown-ups' shelf in Pip's shop links to the adults' site; one tap away for a child |
 | O1 | Docs | Low | Test counts in AGENTS.md and ai/README.md are out of date (356/1 vs 357/2) |
@@ -34,7 +34,12 @@ Baseline: `node --test` 357 tests, 355 pass, 2 skipped; `npx tsc -p .` 0 errors;
   on Cosmos, Ethereum, BNB and Solana. The owner pins the hash after his ceremony (docs/WALLETS.md, step 8).
 - **C2 fixed** (owner approved, 15 Dec): `game-deploy` requires a signature by a key in `/etc/game/allowed_signers`
   once that file exists. The owner makes the file and reinstalls the deploy tools (HANDOVER step 27).
-- The rest waits for the owner.
+- **C3, C4, C5, C6, P1, P2, P3 fixed** (owner: "Proceed next", 15 Dec), one commit each, with tests: the DAO join
+  challenge is tied to the asking account; Keplr messages carry URI, Issued At and Expiration Time; name and
+  MetaMask sign-in stay off without a lasting `ACCOUNT_SECRET`; a password change needs the current one and ends other
+  sessions; MANUAL section 5 names every sign-in and the back office's records; a leaving wallet is forgotten and
+  unminted NFT requests are erased after a year; daily allowances keep a day-keyed code, not an address.
+- Still open (low): C7, C8, C9, C10, P4, P5, O1.
 
 ## Cryptography
 
