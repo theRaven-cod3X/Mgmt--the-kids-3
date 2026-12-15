@@ -86,10 +86,16 @@ test('a name and a password: make it, sign in, wrong tries wait, the recovery co
       const r = await t2.call('POST', '/account/password/recover', { name: 'Brave.Fox', recoveryCode: m2.body.recoveryCode.toLowerCase(), password: 'second secret here' });
       assert.equal(r.status, 200);
       assert.notEqual(r.body.recoveryCode, m2.body.recoveryCode);
+      assert.equal((await t2.call('GET', '/account', undefined, m2.body.session)).status, 401, 'a recovery signs out whoever was signed in before');
       assert.equal((await t2.call('POST', '/account/password/recover', { name: 'Brave.Fox', recoveryCode: m2.body.recoveryCode, password: 'third secret here' })).status, 401, 'an old code is spent');
       assert.equal((await t2.call('POST', '/account/password', { name: 'Brave.Fox', password: 'second secret here' })).status, 200);
-      const changed = await t2.call('PUT', '/account/password', { password: 'fourth secret here' }, r.body.session);
+      assert.equal((await t2.call('PUT', '/account/password', { password: 'fourth secret here' }, r.body.session)).status, 403, 'a session alone cannot change the password');
+      assert.equal((await t2.call('PUT', '/account/password', { password: 'fourth secret here', current: 'not it at all' }, r.body.session)).status, 403);
+      const other = (await t2.call('POST', '/account/password', { name: 'Brave.Fox', password: 'second secret here' })).body.session;
+      const changed = await t2.call('PUT', '/account/password', { password: 'fourth secret here', current: 'second secret here' }, r.body.session);
       assert.match(changed.body.recoveryCode, /^[A-Z2-9-]{23}$/);
+      assert.equal((await t2.call('GET', '/account', undefined, other)).status, 401, 'a change signs out every other session');
+      assert.notEqual((await t2.call('GET', '/account', undefined, r.body.session)).status, 401, 'but not the one that changed it');
       assert.equal((await t2.call('POST', '/account/password', { name: 'Brave.Fox', password: 'fourth secret here' })).status, 200);
       // Erasing the account erases the name and password too: the name is free again.
       assert.equal((await t2.call('DELETE', '/account', undefined, r.body.session)).status, 200);

@@ -275,6 +275,14 @@ export function createFirestoreStore({ client }) {
     async saveSession(x) { await client.commit([{ path: `sessions/${x.hash}`, set: { account_id: x.accountId, expires_at: x.expiresAt }, exists: false }]); },
     async getSession(hash) { const d = await client.get(`sessions/${hash}`); return d ? { hash, accountId: d.data.account_id, expiresAt: d.data.expires_at } : null; },
     async deleteSession(hash) { await client.commit([{ path: `sessions/${hash}`, delete: true }]); },
+    async deleteSessionsOf(accountId, keep) {
+      for (;;) {
+        const found = await client.query({ collection: 'sessions', where: [['account_id', '==', accountId]], limit: 500 });
+        const gone = found.filter((d) => d.id !== keep);
+        if (gone.length) await client.commit(gone.map((d) => ({ path: `sessions/${d.id}`, delete: true })));
+        if (found.length < 500 || !gone.length) return;
+      }
+    },
     // ---------- reports and what was decided about them ----------
     async saveReport(r) {
       await client.commit([{ path: `reports/${r.id}`, exists: false, set: { id: r.id, kind: r.kind, target: r.target, reason: r.reason, note: r.note ?? null, reporter: r.reporter,

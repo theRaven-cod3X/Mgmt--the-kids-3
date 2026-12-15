@@ -120,6 +120,8 @@ export interface Store {
   saveSession(s: Session): Promise<void>;
   getSession(hash: string): Promise<Session | null>;
   deleteSession(hash: string): Promise<void>;
+  /** Ends every session of an account but the one whose hash is given (null: all of them). */
+  deleteSessionsOf(accountId: string, keep: string | null): Promise<void>;
   // reports and what was decided about them
   saveReport(r: Report): Promise<void>; // refuses a receipt number that is already taken
   getReport(id: string): Promise<Report | null>;
