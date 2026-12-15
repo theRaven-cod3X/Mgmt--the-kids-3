@@ -168,6 +168,36 @@ runuser -u wiki -- php /opt/wiki/current/maintenance/importDump.php /var/lib/wik
 runuser -u wiki -- php /opt/wiki/current/maintenance/rebuildrecentchanges.php
 ```
 
+## One account
+
+Players sign in to the game with Google, MetaMask, or a name and a password, and the forum and the wiki sign them in **through the game** (OpenID Connect). Nobody needs a second account, and neither site learns more than the player's public name and a number that means them to that site only (a different number on each, so the two cannot match their records). The address they get is not a real one (`…@users.gameoflife.digital`), because Discourse needs one.
+
+What the script does by itself (it needs the game set up on the same server, with `/etc/game/game.env`; `GAME=` names it, `gameoflife.digital` by default):
+
+1. Makes two secrets in `community.env` (`OIDC_FORUM_SECRET`, `OIDC_WIKI_SECRET`) and the game's signing key `/etc/game/oidc-key.pem` (readable by root and the game only).
+2. Writes `OIDC_KEY_FILE`, `OIDC_ISSUER` and `OIDC_CLIENTS` into the game's settings and restarts the game.
+3. **The forum:** switches on Discourse's own OpenID Connect (it comes with Discourse) with the game as the provider, PKCE included. The forum's login page then shows a button for it.
+4. **The wiki:** writes the settings for PluggableAuth and OpenID Connect into `LocalSettings.php`. They take effect only once both extensions are in the wiki's `extensions/` folder, which you add once, by hand, because the OpenID Connect extension needs Composer:
+
+```bash
+cd /opt/wiki/current/extensions          # the running release (see "Where things are")
+# Download the REL1_43 snapshots of PluggableAuth and OpenIDConnect from https://www.mediawiki.org/wiki/Special:ExtensionDistributor
+sudo tar -xzf ~/PluggableAuth-REL1_43-*.tar.gz && sudo tar -xzf ~/OpenIDConnect-REL1_43-*.tar.gz
+cd OpenIDConnect && sudo apt-get install -y composer && sudo composer install --no-dev
+sudo runuser -u wiki -- php ../../maintenance/run.php update --quick
+```
+
+Until then the wiki keeps its own accounts. The wiki's administrator keeps a way in with its own password either way; new accounts then come only through the game.
+
+## Pip's other voice
+
+In the forum, ChatGPT speaks for Pip to give each new topic, and anyone who writes **@pip**, the view or the reason the discussion has not heard yet (docs/PIP.md). It is paid from Pip's $20 a month and checked twice before it is posted. To switch it on, in the forum's admin pages:
+
+1. **Users:** make the user `pip` (a plain user; tick that it is a bot if Discourse offers it).
+2. **API keys:** a new key for the user `pip`, scope *write* on posts. Copy it once.
+3. **Webhooks:** a new webhook to `https://gameoflife.digital/api/community/hook`, content type JSON, for **post events**, with a secret of at least 32 characters (`openssl rand -hex 32`).
+4. In `/etc/game/game.env`: `COMMUNITY_HOOK_SECRET` (the same secret), `FORUM_URL=https://forum.gameoflife.digital`, `FORUM_API_KEY` (the key), and if Pip should speak only in some categories, `FORUM_OTHER_VOICE_CATEGORIES` (their numbers). Then `sudo systemctl restart game`.
+
 ## Updates
 
 - **The system, PHP and Docker** update by themselves every day (the automatic updates `vps-setup.sh` switched on).
