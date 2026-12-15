@@ -185,9 +185,10 @@ export const dedication = (h) => (h.memory
 /**
  * A hero's symbol as an SVG of square cells. Each cell carries its own delay, from the middle outwards with a little
  * chance in it (a fixed recipe, the same at every visit), so the picture comes alive the way a world does.
- * @param {Hero} h @param {string} className
+ * A decorative picture (beside a name that already says who) is hidden from screen readers instead of read twice.
+ * @param {Hero} h @param {string} className @param {boolean} decorative
  */
-export function artSvg(h, className = 'h-art') {
+export function artSvg(h, className = 'h-art', decorative = false) {
   const rows = h.art.trim().split('\n');
   let seed = h.key.length * 7919 + h.key.charCodeAt(0);
   const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -198,5 +199,6 @@ export function artSvg(h, className = 'h-art') {
     const delay = (Math.hypot(x - 7.5, y - 7.5) * 0.06 + rand() * 0.35).toFixed(2);
     cells.push(`<rect x="${x * 10 + 1}" y="${y * 10 + 1}" width="8" height="8" rx="1.5" fill="${ink}" style="--d:${delay}s;--x:${x}"/>`);
   }
-  return `<svg class="${className}${h.wave ? ' wave' : ''}" viewBox="0 0 160 160" role="img" aria-label="${h.drawn}, drawn in square cells">${cells.join('')}</svg>`;
+  const named = decorative ? 'aria-hidden="true"' : `role="img" aria-label="${h.drawn}, drawn in square cells"`;
+  return `<svg class="${className}${h.wave ? ' wave' : ''}" viewBox="0 0 160 160" ${named}>${cells.join('')}</svg>`;
 }

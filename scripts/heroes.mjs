@@ -54,10 +54,11 @@ PAGES['heroes.html'] = page({
       <p class="lead">${esc(LEAD)}</p>
     </header>
     <ol class="h-grid">
-${HEROES.map((h, i) => `      <li><a class="h-card ${stateOf(h)}" href="hero-${h.key}.html" style="--i:${i}">${artSvg(h, 'h-art small')}<b>${esc(h.who)}</b><small>${esc(h.title)}</small><span class="h-state">${STATE[stateOf(h)]}</span></a></li>`).join('\n')}
+${HEROES.map((h, i) => `      <li><a class="h-card ${stateOf(h)}" href="hero-${h.key}.html" style="--i:${i}">${artSvg(h, 'h-art small', true)}<b>${esc(h.who)}</b><small>${esc(h.title)}</small><span class="h-state">${STATE[stateOf(h)]}</span></a></li>`).join('\n')}
     </ol>
     <p class="h-count"><strong>Reached: ${reached} of ${living.length}</strong> <span class="h-track" aria-hidden="true">${living.map((h) => `<span${h.reached ? ' class="done"' : ''}></span>`).join('')}</span></p>
-    <p class="soft">The more friends Pip has, the nicer the world is.</p>`,
+    <p class="soft">The more friends Pip has, the nicer the world is.</p>
+    <nav class="h-also" aria-label="Also in Pip’s sky"><a href="muses.html">✨ The muses</a><a href="music.html">🎵 The muse and the music</a><a href="map.html">🗺️ Pip’s map</a></nav>`,
 });
 HEROES.forEach((h, i) => {
   const prev = HEROES[(i + HEROES.length - 1) % HEROES.length], next = HEROES[(i + 1) % HEROES.length];
@@ -100,7 +101,7 @@ PAGES['muses.html'] = page({
       <p class="lead">A game is made of rules, and of everything that gave someone the idea. These are the maker’s muses: a page each, and why.</p>
     </header>
     <ol class="h-grid">
-${MUSES.map((m, i) => `      <li><a class="h-card${m.mythic ? ' mythic' : ''}" href="${museHref(m)}" style="--i:${i}">${artSvg(m, 'h-art small')}<b>${esc(m.who)}</b><small>${esc(m.title)}</small><span class="h-state">${m.mythic ? '✨ A myth' : `${m.icon} A muse`}</span></a></li>`).join('\n')}
+${MUSES.map((m, i) => `      <li><a class="h-card${m.mythic ? ' mythic' : ''}" href="${museHref(m)}" style="--i:${i}">${artSvg(m, 'h-art small', true)}<b>${esc(m.who)}</b><small>${esc(m.title)}</small><span class="h-state">${m.mythic ? '✨ A myth' : `${m.icon} A muse`}</span></a></li>`).join('\n')}
     </ol>
     <p class="soft">Pip’s heroes are the game’s goal; the muses are where it comes from. <a href="heroes.html">Pip’s heroes</a></p>`,
 });
