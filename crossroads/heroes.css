@@ -43,3 +43,9 @@
 .h-letter p { font-family: 'Fredoka', ui-rounded, sans-serif; font-style: italic; }
 .h-from { text-align: end; color: var(--gold); }
 .h-card.mythic { border-color: rgba(245, 213, 71, 0.6); }
+/* the caption sits on its own night, so the stars behind it never land on a letter */
+.h-stage figcaption { display: inline-block; padding: 4px 10px; border-radius: 10px; background: rgba(10, 20, 48, 0.92); }
+/* the heroes' neighbours: the muses, the music and the map */
+.h-also { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.h-also a { min-height: 48px; display: inline-flex; align-items: center; padding: 6px 14px; border: 2px solid var(--line); border-radius: 14px; color: var(--ink); font-weight: 800; text-decoration: none; }
+.h-also a:hover { border-color: var(--orange); }
