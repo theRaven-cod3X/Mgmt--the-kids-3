@@ -67,6 +67,13 @@ export const PRIVACY_CONTACT = Object.freeze({ controller: 'RTPP', email: 'priva
 // the key with  node scripts/sign-tags.mjs new-key --key <file on his machine>  and pastes the printed line here.
 /** @type {string | null} */
 export const SIGN_PUBLIC_KEY = null;
+// The SHA-256 of the DAO's public wallet file (wallets-public.json, made offline by tools/wallets/wallets.py), as
+// sha256sum prints it. The server publishes the file only when its bytes have this fingerprint, so an address changed
+// on the server alone is never shown to donors: the proof inside each entry shows a key exists, this line shows the
+// project published it. Anyone can compare it with the file at /api/dao/wallets. Empty until the owner's ceremony;
+// then he pastes the line that  node scripts/check-wallets.mjs wallets-public.json  prints, and commits it.
+/** @type {string | null} */
+export const WALLETS_SHA256 = null;
 // Where players under MIN_AGE are sent: the children's site. Not decided yet, so null: no link and no redirect until an address is given.
 /** @type {string | null} */
 export const CHILD_SITE_URL = null;

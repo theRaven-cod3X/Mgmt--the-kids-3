@@ -30,6 +30,7 @@
 2. **OpenAI as processor:** named in the privacy notice since 15 Dec (a processor in the US, with the EU's standard contractual clauses). Open: the owner accepts OpenAI's DPA/SCCs before setting `OPENAI_API_KEY`; consider an EU-hosted model for chat.
 3. **Untested for real:** Cosmos chain, Firebase project, Keplr/Leap, OpenAI (moderation + model), the Android app on a real phone. `android.yml` builds it (first green run 15 Dec 2026, throwaway key, arm64); the signed AAB waits for the upload key.
 4. **Erase key:** the player tag is both the leaderboard key and the erase key, stored in plain text; store a hash and keep the raw tag on the device only.
+4a. **The DAO's public wallets (15 Dec 2026, Claude's review C1):** the proof in each entry is signed by the address's own key, so it cannot show who published the address. The file is published only when its SHA-256 is `WALLETS_SHA256` in `public/config.js` (the repository is the anchor); proofs are required on Cosmos, Ethereum, BNB and Solana. Test: `test/wallets-server.test.js`.
 5. **Wallet claims:** shared games carry a wallet address without proof (not shown publicly); require a signature or drop it.
 6. **Leaderboard farming:** scripts can still play (slowly); no proof of human play.
 7. ~~Per-visitor daily chat limit~~ Done: `PIP_CHAT_VISITOR_CAP` (100 a visitor a day), see item 9 below.

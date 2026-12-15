@@ -205,7 +205,7 @@ export function createOfficeApi({ office, store, guardian, send, bodyOf, tooMany
     // each proof of control, so anyone can check them. Made offline; only public addresses are here.
     if (parts[1] === 'dao' && parts[2] === 'wallets' && parts.length === 3 && req.method === 'GET') {
       if (!wallets) send(res, 404, { error: 'The DAO’s wallets are not published yet.' });
-      else send(res, 200, { format: 'violent-night-wallets/v1', made: wallets.made, statement: wallets.statement, wallets: wallets.wallets });
+      else send(res, 200, { format: 'violent-night-wallets/v1', made: wallets.made, statement: wallets.statement, sha256: wallets.sha256, wallets: wallets.wallets });
       return true;
     }
     // A wallet's badges as NFT metadata, only when its holder chose to show them.
