@@ -548,6 +548,10 @@ His answers on the cards: kids send things they made, no faces (films without so
 
 **Done (same draft PR):** malign.io/heroes.html and one page per hero (`hero-tesla.html` … `hero-cz.html`): name, office, the symbol drawn in cells that come alive, the dedication, the game's bar to the previous and next hero. malign.io/music.html: the muse (his words from the credits, nothing new) and a playlist of five tunes played by a Game of Life.
 
+> Dedication to my favorite slovak artist Saul - the music page is shrine dedicated to him such as unsung heroes have..
+
+**Done (same draft PR):** the music page is Saul's shrine: *The muse: Saul*, *Slovak artist*, a note of music in a little shrine drawn in cells (never a likeness), his dedication and the heroes' note that nobody named takes part. The first tune is *For Saul*. The owner will send his YouTube playlist; nothing is fetched until then.
+
 ## How Claude answered, in short
 
 - Built what was clear at once; asked only where a wrong guess was costly or touched the rules (the four account questions).
