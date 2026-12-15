@@ -16,17 +16,17 @@ Baseline: `node --test` 357 tests, 355 pass, 2 skipped; `npx tsc -p .` 0 errors;
 | C4 | Keplr messages | Medium, fixed | DAO, back-office and mint messages for Cosmos wallets name no site, URI or expiry (phishing of the owner's back office) |
 | C5 | Sign-in secret | Medium, fixed | Name-and-password and MetaMask sign-in work without `ACCOUNT_SECRET`; a restart then loses every such account |
 | C6 | Passwords | Medium, fixed | Changing a password needs no current password; recovery and changes leave old sessions alive |
-| C7 | Passwords | Low | Timing shows whether a sign-in name exists |
-| C8 | NFT mint list | Low | Anyone can fill the mint list with fresh wallets; no cap, no membership needed |
-| C9 | OIDC | Low | Pairwise subjects, but the same username on both sites; a malformed Basic header throws |
-| C10 | Wallet tool | Low | The offline check probes four DNS servers only; a network that blocks those passes as offline |
+| C7 | Passwords | Low, fixed | Timing shows whether a sign-in name exists |
+| C8 | NFT mint list | Low, fixed | Anyone can fill the mint list with fresh wallets; no cap, no membership needed |
+| C9 | OIDC | Low, fixed | Pairwise subjects, but the same username on both sites; a malformed Basic header throws |
+| C10 | Wallet tool | Low, fixed | The offline check probes four DNS servers only; a network that blocks those passes as offline |
 | C11 | Signatures | Info | No low-s rule when verifying EIP-191; Shamir `combine` trusts a share's k; both harmless today |
 | P1 | Privacy notice | Medium, fixed | MANUAL section 5 says only Google signs in and no password is kept; the code (and the game's own About page) say otherwise |
 | P2 | Privacy notice | Medium, fixed | The back office's wallet records, the NFT mint list and the tag log are not in the notice and are never erased |
 | P3 | Network addresses | Medium, fixed | Daily limits (chat, reports, postcards, games) keep raw IP keys in memory up to a day; the notice says one minute |
-| P4 | Wallet linkage | Low | A wallet stays on the account and in games after leaving the DAO |
-| P5 | Kids' shop | Low | The grown-ups' shelf in Pip's shop links to the adults' site; one tap away for a child |
-| O1 | Docs | Low | Test counts in AGENTS.md and ai/README.md are out of date (356/1 vs 357/2) |
+| P4 | Wallet linkage | Low, fixed | A wallet stays on the account and in games after leaving the DAO |
+| P5 | Kids' shop | Low, fixed | The grown-ups' shelf in Pip's shop links to the adults' site; one tap away for a child |
+| O1 | Docs | Low, fixed | Test counts in AGENTS.md and ai/README.md are out of date (356/1 vs 357/2) |
 
 ## Status
 
@@ -39,7 +39,12 @@ Baseline: `node --test` 357 tests, 355 pass, 2 skipped; `npx tsc -p .` 0 errors;
   MetaMask sign-in stay off without a lasting `ACCOUNT_SECRET`; a password change needs the current one and ends other
   sessions; MANUAL section 5 names every sign-in and the back office's records; a leaving wallet is forgotten and
   unminted NFT requests are erased after a year; daily allowances keep a day-keyed code, not an address.
-- Still open (low): C7, C8, C9, C10, P4, P5, O1.
+- **C7, C8, C9, C10, P4, P5, O1 fixed** (owner: "Yes proceed", 15 Dec), one commit each, with tests: a missing
+  name costs the same scrypt time as a wrong password; new NFT mint requests stop at `MINTS_DAILY_CAP` a day (500);
+  a bad OIDC Basic header gets 401 and `auth_time` is the real sign-in time; the wallet tool also refuses while a
+  network interface is up; leaving the DAO unlinks the wallet from accounts and shared games; the grown-ups' shelf
+  links out only on shop.gameoflife.digital; the docs give 366 tests, 2 skipped.
+- Still open: C11 (info only, no change proposed).
 
 ## Cryptography
 
