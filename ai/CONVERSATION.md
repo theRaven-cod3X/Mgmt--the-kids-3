@@ -536,6 +536,14 @@ His answers on the cards: kids send things they made, no faces (films without so
 | 20:46 | Which chain: Cosmos SDK, then Ethereum, BNB, Solana; bridge and PancakeSwap | `docs/BRIDGE.md`; DAO book edition 69d56eb700be |
 | 20:55 | A private repository with all the notes, and handover files on cryptography and privacy | This repository |
 
+## 83. 15 Dec, late evening: one way around every site
+
+> Proceed and improve the general navigation between domains and sub domains for example quick switch toggle for young teenager adult and senior. Would change the behavior or even domain or subdomain if needed.. Make it all look similair with proper introductions credit scenes etc.. gamify the domain navigation across the whole project/app domains...
+
+> Amazing proceed and also add new pages if needed to consolidate the content properly.. making it make more sense across..
+
+**Done (draft PR, not merged):** *Who's flying?* in the top bar of every Pip site (adults and seniors only through Mars, padlocked on kids' and teens' pages); the bottom bar as a flight map; the opening card and the landing card; the short flight between places; the credits roll; **Pip's map** (`malign.io/map.html`), one island per age; *Who is playing?* in the game's menu (Seniors = Bigger and slower), in all 34 languages. No domain changed.
+
 ## How Claude answered, in short
 
 - Built what was clear at once; asked only where a wrong guess was costly or touched the rules (the four account questions).
