@@ -51,7 +51,8 @@ test('an empty board is empty, one seed dies, and a board at the cap is still al
 });
 
 const files = (dir) => readdirSync(path.join(ROOT, dir)).map((f) => [`${dir}/${f}`, readFileSync(path.join(ROOT, dir, f), 'utf8')]);
-const ALLOWED = ['https://malign.io', 'https://malign.me', 'https://malign.tech', 'https://malign.shop', 'https://gameoflife.digital', 'https://github.com/theRaven-cod3X/mgmt--the-kids-3/discussions/categories/ideas', 'https://gameoflife.digital/books.html', 'https://github.com/theRaven-cod3X/mgmt--the-kids-3'];
+const ALLOWED = ['https://malign.io', 'https://malign.me', 'https://malign.tech', 'https://malign.shop', 'https://gameoflife.digital', 'https://github.com/theRaven-cod3X/mgmt--the-kids-3/discussions/categories/ideas', 'https://gameoflife.digital/books.html', 'https://github.com/theRaven-cod3X/mgmt--the-kids-3',
+  'https://github.com/theRaven-cod3X/mgmt--the-kids-3/blob/main/docs/roadmap/ROADMAP.md', 'https://github.com/theRaven-cod3X/mgmt--the-kids-3/blob/main/docs/roadmap/ZODIAC_PRESETS.md'];
 
 test('these pages keep nothing and send nothing', () => {
   for (const [name, text] of [...files('playground'), ...files('crossroads')]) {
@@ -88,7 +89,7 @@ test('the kids’ page is small and plain: few words, big buttons, nothing to bu
   for (const never of ['wallet', 'crypto', 'coin', 'dukát', 'DAO', 'sign in', 'price', 'pay ', 'gameoflife.digital', 'github']) assert.equal(words.toLowerCase().includes(never.toLowerCase()), false, never);
   // links only to Pip's own places: Mars, the garden, the workshop and the shop. Never straight to the adults' game.
   const links = [...page.matchAll(/<a [^>]*href="([^"]+)"/g)].map((m) => m[1]);
-  assert.deepEqual(links, ['https://malign.io', 'https://malign.me', 'https://malign.tech', 'https://malign.shop']);
+  assert.deepEqual(links, ['https://malign.io', 'https://malign.me', 'https://malign.tech', 'https://malign.shop', 'community.html']);
   assert.match(page, /keeps nothing and sends nothing/);
 });
 

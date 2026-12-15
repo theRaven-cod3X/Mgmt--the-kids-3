@@ -26,19 +26,26 @@ Then `../docs/MANUAL.md` (the human manual). Its section 5 is the privacy promis
 | `public/books.html`, `books.js` | The books' home: Gaia's book and Tayo's book (catalogue `BOOKS` in `public/config.js`) | gameoflife.digital/books.html |
 | `public/governance.js`, `economy.js`, `consensus.js`, `civic.js` | The DAO's rules as code: the Charter, the dukát, validators and the three proofs, honours, grants and the Games | (model only) |
 | `server/` | The zero-dependency Node server: `server.js` (API), `auth.js` (Google, Turnstile, sessions), `pip.js` (ChatGPT), `nickname.js`, `dao.js` (proofs, Merkle ledger), `chain.js` + `cosmos/` (Cosmos client), `storage/` (SQLite or Firestore) | behind Caddy |
-| `crossroads/` | Pip on Mars: four flight paths to Earth | malign.io |
+| `crossroads/` | Pip on Mars: four flight paths to Earth (`index.html`), and **Pip's journey**, the roadmap drawn (`roadmap.html`, `journey.js`), from the one roadmap file `roadmap.js` | malign.io, malign.io/roadmap.html |
+| `crossroads/roadmap.js` → `docs/roadmap/` | The roadmap: twelve stages named after the zodiac's animals, versions A0 → Alpha 0.1–0.3 → Beta 0.4–0.6 → Gamma 0.7–0.9 → Omega 1.0. Change it, then `node scripts/roadmap.mjs` | |
+| `pip-help.js`, `pip-help.css` (in `crossroads/`, `playground/`, `public/`) | *Pip needs help*: Pip in the corner, nearly on Earth, and the card of games for that page's people. Three identical copies | every site |
 | `playground/` | Pip's garden (`kids.html`), workshop (`teens.html`), shop (`shop.html`), sharing `life-toy.js`. Keep nothing, send nothing | malign.me, malign.tech, malign.shop |
 | `docs/CHARTER.md`, `docs/CHAIN.md` | The DAO's constitution; the app-chain and validator design | |
 | `docs/MANUAL.md`, `docs/HANDBOOK.md` | The grown-up manual; the in-game help (regenerate HANDBOOK with `node scripts/handbook.mjs`) | |
 | `deploy/` | The VPS: `vps-setup.sh` (one command for all five domains), `HOSTINGER.md` (the guide), deploy and backup tools, `game.env.example` | |
 | `scripts/` | `sign-tags.mjs` (signed books: prepare and record on the server, sign offline), `tags.mjs` (batch codes), `site.mjs` (move the site address), `handbook.mjs`, `untranslated.mjs` | |
 | `brand/raven/` | The Raven's profile picture, Odin's notes, a ready GitHub profile page | |
-| `test/` | 191 tests (`node --test`); `release.test.js` holds one test per security finding | |
+| `brand/wolf/`, `scripts/wolf.mjs` | RTPP's wolf, drawn in cells: the mark in every footer (the script writes all its copies) | |
+| `public/traits.js` | World facts: what a finished world did (generations, ending, peak, territory, patterns, badges). About worlds, never people | |
+| `meta/future-project-x/README.md` | **Worries and future promises**: every worry raised to the owner and every promise for later. Keep it current; the same file lives in every repository of the project | |
+| `*/community.html` | The Community page on every site: the forum and the guide (wiki). On Pip's places and the crossroads behind a guardian's question (`community.js`) | every site |
+| `deploy/community-setup.sh`, `deploy/COMMUNITY.md`, `deploy/forum-theme/`, `deploy/wiki/` | The forum (Discourse) and the wiki (MediaWiki, where the Charter lives), styled like Pip's pages | forum. and wiki.gameoflife.digital |
+| `test/` | 213 tests (`node --test`); `release.test.js` holds one test per security finding, `roadmap.test.js` the roadmap, the help card and the wolf | |
 | `README.md` | The front page, written for kids | |
 
 ## Ten facts to keep in your head
 1. **Zero runtime dependencies.** Node ≥ 22.13 built-ins only. No build step. Vanilla ES modules. Strict TypeScript checks the JavaScript (`npm run typecheck`, or `tsc -p tsconfig.json`): keep it at 0 errors, no `any`, no `@ts-ignore`.
-2. **Before every commit:** `node --test` (190 pass, 1 skipped needs the sqlite3 program) and the type check. Regenerate `docs/HANDBOOK.md` when `public/handbook.js` changes (a test fails otherwise).
+2. **Before every commit:** `node --test` (212 pass, 1 skipped needs the sqlite3 program) and the type check. Regenerate `docs/HANDBOOK.md` when `public/handbook.js` changes, and `docs/roadmap/` when `crossroads/roadmap.js` changes (tests fail otherwise).
 3. **The server decides every game**; the browser replays it and checks the server's answer. A shared game needs 3 living squares.
 4. **Adults only (18+)** on gameoflife.digital (`MIN_AGE`). Under-18s see Santa bringing Pip; nothing about them leaves the device. The kids' and teenagers' pages are separate sites that keep and send nothing.
 5. **Privacy:** players live on the device with a 4-digit PIN; only Google-signed-in players have anything on the server; nobody is fingerprinted; no personal data ever on a chain.

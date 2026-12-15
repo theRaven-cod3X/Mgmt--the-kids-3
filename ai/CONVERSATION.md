@@ -2,7 +2,7 @@
 
 Commit hashes and branch names in this file refer to the earlier private archive, not to this repository.
 
-Everything the owner asked for in the Claude sessions of 12–14 Dec 2026, in his own words (dictated: read for intent), with what was done. Earlier work on 12 Dec is in `git log` (from the first commit: the game, languages, music, credits, licences, Beep, deploy files).
+Everything the owner asked for in the Claude sessions of 12–15 Dec 2026, in his own words (dictated: read for intent), with what was done. Earlier work on 12 Dec is in `git log` (from the first commit: the game, languages, music, credits, licences, Beep, deploy files).
 
 Why this file exists: the owner asked that "all our discussions and the current chat" stay with the project, so the next AI knows not only what was built but why and how he thinks.
 
@@ -431,6 +431,28 @@ He sent back Claude's two corrections (the SDK's group module is licensed, so th
 > Handover prompt for next coding agent and where to find what files..
 
 **Done:** `ai/NEXT-PROMPT.md` (the prompt to paste), `ai/README.md` rewritten as the map of the whole project, and the handover's timeline and next steps brought up to date.
+
+## 71. 15 Dec, morning
+
+> Now Build funny roadmap around Chinese zodiac alpha versions 0.1-0.3 beta 0-6 etc. Make it look fun, like it would create a roadmap, but completely serious. We are going live with this project on Christmas. We are in preparation, the AO stage, and we are already starting alpha phase. The official alpha will be released on the main Cosmos chain after the Chinese calendar lunar year. make it fit the narrative of all pages that we have produced. Show Pip arriving to Earth but not yet getting there. He needs help. So when Pip flies to the Earth on any screen, he asks for help. The user can click it and choose whether he wants to play Pip's game or a game of life or whatever we already constructed, because we have several different games. The quizzes are games. The app itself is a game, so make sure that you are gamifying every element of it to the maximum, that you are capturing as much metadata as humanly possible within the European human rights law, and follow our Greco's mythology but align it with the Chinese calendar, because deep down I'm a wolf, so my logo in the footer will be wolf constructed from IPR. I will let you to construct that logo for me. Thanks a lot.
+
+He attached a brief for the roadmap: twelve stages with permanent IDs 01 to 12 and a role each (Rat: find the problem … Dog: trust and safety … Pig: close the cycle), the Chinese labels by default with the Vietnamese (Water Buffalo, Cat) and Japanese (Wild Boar) equivalents, labels that never move dates, owners or progress, no settings screen, the calendar as cultural reference only, `docs/roadmap/ROADMAP.md` and `docs/roadmap/ZODIAC_PRESETS.md` as the deliverables, and: "Don't commit, push, publish, schedule calendar events, send invites, or set reminders without approval."
+
+**Done:** the roadmap as one file, `crossroads/roadmap.js` (twelve stages, each with its Greek myth, goal, deliverable, owner, dependencies, window, test for done, status and evidence; versions A0 → Alpha 0.1–0.3 → Beta 0.4–0.6 → Gamma 0.7–0.9 → Omega 1.0; where we are, three next actions, blockers, his decisions, the calendar), the two documents written from it (`node scripts/roadmap.mjs`), and Pip's journey, the roadmap drawn, at malign.io/roadmap.html. *Pip needs help* on every page (`pip-help.js`): Pip stops short of Earth and lists the games for that page's people; the crossroads now stops him short too; the game's *Pip's games* page lists every game, the quiz included, with Pip asking. World facts after every game (`public/traits.js`): measured about the world, never the player. The wolf drawn in cells (`brand/wolf/`, `scripts/wolf.mjs`) in every footer. Read "beta 0-6" as Beta 0.4 to 0.6, "AO" as A0, "IPR" as the wolf made of the game's own cells and his own intellectual property; "as much metadata as humanly possible" as everything about worlds and the least about people, which is what EU law allows. Not committed or pushed: he asked to approve first.
+
+## 72. 15 Dec, late morning
+
+> The handover date is not yet set properly, but we hope 25th of April 2028. We are building the AO community. It will take maybe 3 years, so align it with that. To your second question, I'll agree with you what you do on the second point. And who owns the stages? Ao as DAO sorry.. 2. Agree with u 3. Me and coding agents 4. All stages from rodamap last until next lunar dog 5. Explain symbolism in the roadmap with quick wiki links [create/copy Wikipedia source code] better fork something open source akin to reddit.com which could help create community page on all subsites. This is where charter will lie so we need smth akin phpbb forum and Wikipedia source code...thanks.. Proceed implementing above in separate threads if possible..
+
+Asked because the Charter's founding term is exactly three years: he chose **handover on 25 April 2030** (founding term from 25 April 2027, Year of the Metal Dog), **Discourse + MediaWiki**, **adults only** (the kids' and teens' pages never link to it), at **forum.gameoflife.digital** and **wiki.gameoflife.digital**. The official Alpha: day fingerprints only. Owners of stages 08–11: the Founder and the coding agents.
+
+**Done:** in two threads, the roadmap (dates, owners, symbolism with Wikipedia links) and the community setup (see HANDOVER).
+
+## 73. 15 Dec, midday
+
+> commit all today's work and make sure that any open source library like Wikipedia and the forum itself is styled in like the rest of the pages, like a kid would draw it. You have the repository styles guidelines within the repo itself, so please follow them. And I'm expecting that every site will have one page called community with the forum and the guidance or guardian link, which will be basically the Wikipedia that changes in time. Thanks. Please implement all the changes that we discussed. And when you are ready, just push to GitHub and commit everything. We are ready for production, so don't worry about this being public. Every worry that you write back to me, mark down as a coordinator called worries and future promises README file, which will be in the folder future project X. Thanks. And it will be within the folder meta on all repositories that we have created so far. Thanks.
+
+**Done:** the forum's theme and the wiki's style in Pip's sticker look; a Community page on every site (behind a guardian's question on Pip's places and the crossroads, since the community is for adults); the Charter's opening line reworded; `meta/future-project-x/README.md` in every repository; committed and pushed.
 
 ## How Claude answered, in short
 

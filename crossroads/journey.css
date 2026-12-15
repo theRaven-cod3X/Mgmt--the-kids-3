@@ -1,0 +1,155 @@
+/* Pip's journey: the roadmap as a flight from Mars to Earth. The map is the one bold thing on the page; everything
+   under it is quiet, like the pages of a travel pass. Night sky, as on the crossroads. */
+:root {
+  --sky: #1B1446; --sky-mid: #241A57; --sky-low: #3A1F5C; --ink: #F4F1E6; --soft: #C9C3E6; --line: rgba(201, 195, 230, 0.28);
+  --gold: #F5D547; --orange: #F2A33A; --blocked: #FF8FA3; --mars: #C8553D; --earth: #2E73C9; --leaf: #3E9B5F; --lantern: #D7263D;
+  --go: #1F7A45; --go-edge: #14532F; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; min-height: 100vh; background: linear-gradient(180deg, var(--sky) 0%, var(--sky-mid) 55%, var(--sky-low) 100%) fixed; color: var(--ink);
+  font-family: 'Nunito', ui-rounded, 'Segoe UI', system-ui, sans-serif; font-size: 17px; line-height: 1.5; }
+a { color: var(--ink); }
+a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.skip { position: absolute; left: 12px; top: -60px; z-index: 40; padding: 8px 14px; border-radius: 10px; background: var(--ink); color: var(--sky); font-weight: 800; }
+.skip:focus { top: 12px; }
+.plain { padding: 24px; }
+h1, h2, h3 { font-family: 'Fredoka', ui-rounded, 'Segoe UI', system-ui, sans-serif; font-weight: 600; line-height: 1.1; margin: 0; }
+h1 { font-size: clamp(38px, 9vw, 56px); }
+h2 { font-size: 28px; margin-top: 40px; }
+h3 { font-size: 20px; margin-top: 22px; }
+p { margin: 10px 0 0; }
+.soft { color: var(--soft); }
+.lead { max-width: 36em; color: var(--soft); }
+.prov { display: inline-block; margin-inline-start: 8px; padding: 0 7px; border: 1px dashed var(--soft); border-radius: 6px; font-size: 13px; font-weight: 700; color: var(--soft); }
+
+/* the page: on a phone the map comes first; on a wide screen it stays beside the reading */
+.j-page { max-width: 1180px; margin: 0 auto; padding: calc(14px + env(safe-area-inset-top)) clamp(14px, 4vw, 32px) 24px; }
+.j-mapside { display: grid; justify-items: center; }
+.j-back { justify-self: start; font-weight: 800; }
+.j-map { display: block; width: 100%; max-width: 440px; height: auto; margin-top: 6px; }
+.j-ask { display: grid; justify-items: center; gap: 10px; margin-top: 4px; }
+.j-bubble { margin: 0; max-width: 22em; padding: 10px 16px; border: 2px solid #1E2A44; border-radius: 16px 16px 16px 4px; background: #FFFFFF; color: #0F1B3D; font-weight: 800; text-align: center; }
+.j-help { min-height: 54px; padding: 10px 26px; border: 3px solid var(--go-edge); border-radius: 16px; background: var(--go); color: #FFFFFF; font: inherit; font-size: 19px; font-weight: 800; cursor: pointer; }
+.j-help:hover { filter: brightness(1.08); }
+.j-main { max-width: 760px; }
+.j-top { margin-top: 26px; }
+@media (min-width: 960px) {
+  .j-page { display: grid; grid-template-columns: minmax(340px, 420px) minmax(0, 1fr); gap: 48px; align-items: start; }
+  .j-mapside { position: sticky; top: 0; height: 100vh; height: 100dvh; padding: 14px 0 18px; grid-template-rows: auto minmax(0, 1fr) auto; }
+  .j-map { height: 100%; width: auto; max-width: 100%; }
+  .j-top { margin-top: 44px; }
+}
+
+/* the map */
+.star { fill: #FFFFFF; opacity: 0.7; }
+.mars circle:first-child { fill: var(--mars); stroke: #0E1A3A; stroke-width: 3; }
+.mars .crater { fill: #A8442F; }
+.earth circle { fill: var(--earth); stroke: #0E1A3A; stroke-width: 3; }
+.earth .land { fill: var(--leaf); }
+.place { fill: var(--soft); font: 700 15px 'Nunito', ui-rounded, system-ui, sans-serif; }
+.way { fill: none; stroke-width: 3; stroke-linecap: round; }
+.way.ahead { stroke: var(--soft); opacity: 0.45; stroke-dasharray: 1 9; }
+.way.flown { stroke: var(--gold); stroke-dasharray: 1 7; }
+.station .ring { fill: var(--sky); stroke: var(--soft); stroke-width: 2; }
+.station.is-verified .ring { stroke: var(--gold); stroke-width: 3; fill: #2A2160; }
+.station.is-in-progress .ring { stroke: var(--orange); stroke-width: 4; fill: #3A2A6E; }
+.station.is-blocked .ring { stroke: var(--blocked); stroke-width: 3; stroke-dasharray: 5 4; }
+.station.is-proposed .ring { opacity: 0.6; }
+.station .halo { fill: none; stroke: var(--orange); stroke-width: 2; opacity: 0.6; }
+.station .emoji { font-size: 21px; text-anchor: middle; dominant-baseline: central; }
+.station.is-proposed .emoji { opacity: 0.75; }
+.station .name { fill: var(--soft); font: 700 13px 'Nunito', ui-rounded, system-ui, sans-serif; }
+.station.is-verified .name, .station.is-in-progress .name { fill: var(--ink); }
+.station:hover .ring, .station.is-read .ring { fill: #4A3A8E; }
+.station:focus-visible { outline: none; }
+.station:focus-visible .ring { stroke: var(--gold); stroke-width: 5; }
+.lantern .body { fill: var(--lantern); }
+.lantern .cap { fill: var(--gold); }
+.lantern .string, .lantern .tassel { stroke: var(--gold); stroke-width: 2; }
+.lantern-day { fill: var(--gold); font: 800 12px 'Nunito', ui-rounded, system-ui, sans-serif; }
+
+/* where we are */
+.j-facts { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 8px; }
+.j-facts li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+.cells { display: inline-grid; grid-template-columns: repeat(12, 14px); gap: 3px; }
+.cell { width: 14px; height: 14px; border-radius: 3px; border: 1px solid var(--line); }
+.cell.is-verified { background: var(--gold); border-color: var(--gold); }
+.cell.is-in-progress { background: var(--orange); border-color: var(--orange); }
+.cell.is-blocked { border: 2px dashed var(--blocked); }
+.j-actions, .j-decisions { margin: 10px 0 0; padding-inline-start: 1.4em; }
+.j-actions li, .j-decisions li { margin-top: 10px; }
+.j-blockers { margin: 10px 0 0; padding-inline-start: 1.2em; }
+.j-blockers li { margin-top: 8px; }
+
+/* the twelve stations: pages of a travel pass, one per animal */
+.j-stations { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 10px; }
+.station-card { border: 1px solid var(--line); border-radius: 14px; background: rgba(27, 20, 70, 0.55); }
+.station-card.is-in-progress { border: 2px solid var(--orange); }
+.station-card summary { list-style: none; display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 10px 14px; cursor: pointer; }
+.station-card summary::-webkit-details-marker { display: none; }
+.badge { width: 52px; height: 52px; display: grid; place-items: center; font-size: 30px; border-radius: 50%; border: 2px dashed var(--line); }
+.is-verified .badge { border: 2px solid var(--gold); }
+.is-in-progress .badge { border: 3px solid var(--orange); }
+.st-head { display: grid; }
+.st-id { font-family: 'Fredoka', ui-rounded, system-ui, sans-serif; font-weight: 600; font-size: 20px; }
+.st-role { color: var(--soft); font-size: 15px; line-height: 1.3; }
+.stamp { padding: 3px 9px; border: 2px solid currentColor; border-radius: 8px; font-size: 13px; font-weight: 800; transform: rotate(-4deg); white-space: nowrap; }
+.stamp.is-verified { color: var(--gold); }
+.stamp.is-in-progress { color: var(--orange); }
+.stamp.is-blocked { color: var(--blocked); border-style: dashed; }
+.stamp.is-proposed { color: var(--soft); border-width: 1px; transform: none; }
+.st-body { padding: 0 16px 16px; border-top: 1px dashed var(--line); }
+.myth { color: var(--soft); }
+.myth i { color: var(--ink); }
+.symbol { color: var(--soft); }
+.symbol b { color: var(--ink); }
+/* quick links to Wikipedia: they explain a symbol, so they look lighter than the evidence */
+a.wiki { text-decoration-style: dotted; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+a.wiki:hover { text-decoration-style: solid; }
+.st-body dl { display: grid; grid-template-columns: 9.5em minmax(0, 1fr); gap: 6px 14px; margin: 12px 0 0; }
+.st-body dt { color: var(--soft); font-weight: 800; }
+.st-body dd { margin: 0; }
+@media (max-width: 560px) {
+  .st-body dl { grid-template-columns: 1fr; gap: 0; }
+  .st-body dd { margin-bottom: 8px; }
+  .station-card summary { grid-template-columns: 44px minmax(0, 1fr); }
+  .badge { width: 44px; height: 44px; font-size: 25px; }
+  .stamp { grid-column: 2; justify-self: start; }
+}
+
+/* versions and the calendar */
+.j-versions { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 6px; }
+.v { display: grid; grid-template-columns: 3.2em minmax(0, 1fr); gap: 2px 12px; padding: 8px 12px; border-inline-start: 4px solid var(--soft); }
+.v.is-a0 { border-color: var(--gold); }
+.v.is-alpha { border-color: var(--orange); }
+.v.is-beta { border-color: var(--earth); }
+.v.is-gamma { border-color: var(--leaf); }
+.v.is-omega { border-color: var(--ink); }
+.v-num { font-family: 'Fredoka', ui-rounded, system-ui, sans-serif; font-size: 20px; grid-row: span 2; }
+.v-when { color: var(--soft); font-size: 15px; }
+.j-calendar { margin: 12px 0 0; padding-inline-start: 1.2em; }
+.j-calendar li { margin-top: 8px; }
+.j-calendar li.has-lantern::marker { content: '🏮 '; }
+.j-foot { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--line); display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; align-items: center; }
+.j-foot .wolf { grid-row: span 2; width: 56px; height: 56px; }
+.j-foot p { margin: 0; display: flex; flex-wrap: wrap; gap: 6px 18px; }
+.sign { font-weight: 800; }
+@media (prefers-reduced-motion: no-preference) {
+  .way.flown { animation: march 2.4s linear infinite; }
+  .station .halo { animation: breathe 2.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+  .pip { animation: hover 4s ease-in-out infinite; }
+}
+@keyframes march { to { stroke-dashoffset: -16; } }
+@keyframes breathe { 50% { transform: scale(1.18); opacity: 0.15; } }
+@keyframes hover { 50% { transform: translateY(-5px); } }
+@media (forced-colors: active) { .station .ring, .badge, .stamp { forced-color-adjust: auto; } }
+/* Pip's community on malign.io: one column, the guardian's question, then the two doors */
+.j-single { display: block; max-width: 760px; }
+.guardian { margin-top: 12px; padding: 14px 16px; border: 2px solid var(--line); border-radius: 16px; background: rgba(27, 20, 70, 0.55); }
+.guardian .controls { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+.guardian .btn { min-height: 52px; padding: 8px 18px; border: 3px solid var(--ink); border-radius: 14px; background: transparent; color: var(--ink); font: inherit; font-weight: 800; cursor: pointer; text-decoration: none; }
+.gate-ask { margin: 0; font-weight: 800; }
+.gate-said { min-height: 1.4em; font-weight: 700; color: var(--soft); }
+.community-door { display: grid; gap: 2px; margin-top: 10px; text-align: start; }
+.community-door small { font-weight: 600; color: var(--soft); }

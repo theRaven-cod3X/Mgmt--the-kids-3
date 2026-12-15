@@ -1,10 +1,12 @@
 // Pip's workshop: the Game of Life for teenagers. A 16 by 16 board, the three rules, patterns, and the prophecy
 // that the adults' game is built on. The score lives in this page only. Nothing is kept and nothing is sent.
 import { createBoard, living, settle, SHAPES, PIP } from './life-toy.js';
+import { mountHelp } from './pip-help.js';
 
 const $ = (/** @type {string} */ id) => /** @type {HTMLElement} */ (document.getElementById(id));
 const SIZE = 16, CAP = 400, PACE = [800, 500, 300, 160, 80];
 $('pip').innerHTML = PIP;
+mountHelp({ audience: 'teens', here: 'workshop' }); // Pip, nearly on Earth, asks for help
 const play = $('play'), verdict = $('verdict'), speed = /** @type {HTMLInputElement} */ ($('speed'));
 const board = createBoard({ mount: $('board'), size: SIZE, label: 'The board: sixteen rows of sixteen squares', speed: PACE[2], onChange: ({ cells, generation, playing }) => {
   play.textContent = playing ? 'Pause' : 'Play';

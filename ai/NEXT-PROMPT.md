@@ -18,11 +18,11 @@ Then skim `docs/MANUAL.md`, `docs/CHARTER.md` and `docs/CHAIN.md`.
 
 **Where things are, in short:**
 - **gameoflife.digital (adults, 18+):** the game is in `public/`. `public/app.js` holds every view and `server/` holds the API. The books' page is `public/books.html` and the codes page is `public/codes.html`.
-- **malign.io:** the crossroads, Pip on Mars, in `crossroads/`.
+- **malign.io:** the crossroads, Pip on Mars, in `crossroads/`, and Pip's journey, the roadmap (`crossroads/roadmap.html`, from `crossroads/roadmap.js`; the same roadmap as text in `docs/roadmap/`). Pip is nearly on Earth and asks for help on every page (`pip-help.js`).
 - **malign.me, malign.tech and malign.shop:** Pip's garden, workshop and shop, in `playground/`. These pages keep nothing and send nothing.
 - **The DAO's rules as code:** `public/governance.js`, `economy.js`, `consensus.js` and `civic.js`, explained in `docs/CHARTER.md`.
 - **Server setup:** `deploy/` (one VPS, all five domains, one command, explained in `deploy/HOSTINGER.md`).
-- **Tests:** `test/`, 191 of them. Run `node --test` and the strict type check `npm run typecheck`. Both must be clean before every commit.
+- **Tests:** `test/`, 213 of them. Run `node --test` and the strict type check `npm run typecheck`. Both must be clean before every commit.
 
 **How to work:**
 - **Dependencies:** zero runtime dependencies and no build step.
