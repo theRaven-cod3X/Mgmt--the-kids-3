@@ -2,6 +2,7 @@
 /** @type {Record<string, Record<string, string>>} each language's sentences, keyed by the English sentence */
 const WORDS = {
  "cs": {
+  "Copy address": "Kopírovat adresu",
   "Pick a key": "Vyber si klíč",
   "Unlocked!": "Odemčeno!",
   "Level {n} of 3": "Úroveň {n} ze 3",
@@ -852,6 +853,7 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat s Pip Botem"
  },
  "sk": {
+  "Copy address": "Kopírovať adresu",
   "Pick a key": "Vyber si kľúč",
   "Unlocked!": "Odomknuté!",
   "Level {n} of 3": "Úroveň {n} z 3",
@@ -1702,6 +1704,7 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat s Pip Botom"
  },
  "pl": {
+  "Copy address": "Kopiuj adres",
   "Pick a key": "Wybierz klucz",
   "Unlocked!": "Odblokowane!",
   "Level {n} of 3": "Poziom {n} z 3",
@@ -2552,6 +2555,7 @@ const WORDS = {
   "Chat with Pip the Bot": "Czat z Pip Botem"
  },
  "uk": {
+  "Copy address": "Копіювати адресу",
   "Pick a key": "Обери ключ",
   "Unlocked!": "Відчинено!",
   "Level {n} of 3": "Рівень {n} з 3",
@@ -3402,6 +3406,7 @@ const WORDS = {
   "Chat with Pip the Bot": "Чат із Піп-ботом"
  },
  "ru": {
+  "Copy address": "Копировать адрес",
   "Pick a key": "Выбери ключ",
   "Unlocked!": "Открыто!",
   "Level {n} of 3": "Уровень {n} из 3",
@@ -4252,6 +4257,7 @@ const WORDS = {
   "Chat with Pip the Bot": "Чат с Пип-ботом"
  },
  "de": {
+  "Copy address": "Adresse kopieren",
   "Pick a key": "Wähle einen Schlüssel",
   "Unlocked!": "Aufgeschlossen!",
   "Level {n} of 3": "Stufe {n} von 3",
@@ -5102,6 +5108,7 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat mit Pip dem Bot"
  },
  "nl": {
+  "Copy address": "Adres kopiëren",
   "Pick a key": "Kies een sleutel",
   "Unlocked!": "Ontgrendeld!",
   "Level {n} of 3": "Niveau {n} van 3",
@@ -5952,6 +5959,7 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat met Pip de Bot"
  },
  "da": {
+  "Copy address": "Kopiér adresse",
   "Pick a key": "Vælg en nøgle",
   "Unlocked!": "Låst op!",
   "Level {n} of 3": "Niveau {n} af 3",
@@ -6802,6 +6810,7 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat med Pip Botten"
  },
  "sv": {
+  "Copy address": "Kopiera adress",
   "Pick a key": "Välj en nyckel",
   "Unlocked!": "Upplåst!",
   "Level {n} of 3": "Nivå {n} av 3",
@@ -7652,6 +7661,7 @@ const WORDS = {
   "Chat with Pip the Bot": "Chatta med Pip Botten"
  },
  "es": {
+  "Copy address": "Copiar dirección",
   "Pick a key": "Elige una llave",
   "Unlocked!": "¡Desbloqueado!",
   "Level {n} of 3": "Nivel {n} de 3",
@@ -8502,6 +8512,7 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat con Pip el Bot"
  },
  "fr": {
+  "Copy address": "Copier l’adresse",
   "Pick a key": "Choisis une clé",
   "Unlocked!": "Déverrouillé !",
   "Level {n} of 3": "Niveau {n} sur 3",
@@ -9352,6 +9363,7 @@ const WORDS = {
   "Chat with Pip the Bot": "Discuter avec Pip le Bot"
  },
  "it": {
+  "Copy address": "Copia indirizzo",
   "Pick a key": "Scegli una chiave",
   "Unlocked!": "Sbloccato!",
   "Level {n} of 3": "Livello {n} di 3",
@@ -10202,6 +10214,7 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat con Pip il Bot"
  },
  "pt": {
+  "Copy address": "Copiar endereço",
   "Pick a key": "Escolhe uma chave",
   "Unlocked!": "Desbloqueado!",
   "Level {n} of 3": "Nível {n} de 3",
@@ -11052,6 +11065,7 @@ const WORDS = {
   "Chat with Pip the Bot": "Conversar com o Pip, o Bot"
  },
  "zh": {
+  "Copy address": "复制地址",
   "Pick a key": "选一把钥匙",
   "Unlocked!": "已解锁！",
   "Level {n} of 3": "第 {n} 级，共 3 级",
@@ -11902,6 +11916,7 @@ const WORDS = {
   "Chat with Pip the Bot": "和机器人 Pip 聊天"
  },
  "ja": {
+  "Copy address": "アドレスをコピー",
   "Pick a key": "鍵をえらんでね",
   "Unlocked!": "解錠！",
   "Level {n} of 3": "レベル {n} / 3",
@@ -12752,6 +12767,7 @@ const WORDS = {
   "Chat with Pip the Bot": "ボットのピップとチャット"
  },
  "ar": {
+  "Copy address": "نسخ العنوان",
   "Pick a key": "اختر مفتاحًا",
   "Unlocked!": "فُتح!",
   "Level {n} of 3": "المستوى {n} من 3",
@@ -13602,6 +13618,7 @@ const WORDS = {
   "Chat with Pip the Bot": "الدردشة مع بيب الروبوت"
  },
  "he": {
+  "Copy address": "העתקת הכתובת",
   "Pick a key": "בחרו מפתח",
   "Unlocked!": "נפתח!",
   "Level {n} of 3": "שלב {n} מתוך 3",
@@ -14452,6 +14469,7 @@ const WORDS = {
   "Chat with Pip the Bot": "צ׳אט עם פיפ הבוט"
  },
  "vi": {
+  "Copy address": "Sao chép địa chỉ",
   "Pick a key": "Chọn một chiếc chìa khóa",
   "Unlocked!": "Đã mở khóa!",
   "Level {n} of 3": "Cấp {n} trên 3",
@@ -15302,6 +15320,7 @@ const WORDS = {
   "Chat with Pip the Bot": "Trò chuyện với Pip Bot"
  },
  "id": {
+  "Copy address": "Salin alamat",
   "Pick a key": "Pilih kunci",
   "Unlocked!": "Terbuka!",
   "Level {n} of 3": "Level {n} dari 3",
@@ -16152,6 +16171,7 @@ const WORDS = {
   "Chat with Pip the Bot": "Ngobrol dengan Pip si Bot"
  },
  "tr": {
+  "Copy address": "Adresi kopyala",
   "Pick a key": "Bir anahtar seç",
   "Unlocked!": "Kilit açıldı!",
   "Level {n} of 3": "Seviye {n} / 3",
@@ -17002,6 +17022,7 @@ const WORDS = {
   "Chat with Pip the Bot": "Pip Bot ile sohbet"
  },
  "el": {
+  "Copy address": "Αντιγραφή διεύθυνσης",
   "Pick a key": "Διάλεξε ένα κλειδί",
   "Unlocked!": "Ξεκλειδώθηκε!",
   "Level {n} of 3": "Επίπεδο {n} από 3",
@@ -17852,6 +17873,7 @@ const WORDS = {
   "Chat with Pip the Bot": "Συνομιλία με τον Pip το Bot"
  },
  "ro": {
+  "Copy address": "Copiază adresa",
   "Pick a key": "Alege o cheie",
   "Unlocked!": "Deblocat!",
   "Level {n} of 3": "Nivelul {n} din 3",
@@ -18702,6 +18724,7 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat cu Pip Botul"
  },
  "hu": {
+  "Copy address": "Cím másolása",
   "Pick a key": "Válassz kulcsot",
   "Unlocked!": "Kinyitva!",
   "Level {n} of 3": "Szint: {n} / 3",
@@ -19552,6 +19575,7 @@ const WORDS = {
   "Chat with Pip the Bot": "Csevegés Pippel, a bottal"
  },
  "fi": {
+  "Copy address": "Kopioi osoite",
   "Pick a key": "Valitse avain",
   "Unlocked!": "Lukko auki!",
   "Level {n} of 3": "Taso {n}/3",
@@ -20402,6 +20426,7 @@ const WORDS = {
   "Chat with Pip the Bot": "Juttele Pip-botin kanssa"
  },
  "ko": {
+  "Copy address": "주소 복사",
   "Pick a key": "열쇠를 골라요",
   "Unlocked!": "열렸어요!",
   "Level {n} of 3": "레벨 {n} / 3",
@@ -21252,6 +21277,7 @@ const WORDS = {
   "Chat with Pip the Bot": "봇 핍과 채팅"
  },
  "hi": {
+  "Copy address": "पता कॉपी करें",
   "Pick a key": "एक चाबी चुनो",
   "Unlocked!": "खुल गया!",
   "Level {n} of 3": "स्तर {n} / 3",
@@ -22102,6 +22128,7 @@ const WORDS = {
   "Chat with Pip the Bot": "पिप बॉट से चैट"
  },
  "bn": {
+  "Copy address": "ঠিকানা কপি করুন",
   "Pick a key": "একটা চাবি বেছে নাও",
   "Unlocked!": "খুলে গেছে!",
   "Level {n} of 3": "স্তর {n} / ৩",
@@ -22952,6 +22979,7 @@ const WORDS = {
   "Chat with Pip the Bot": "পিপ বটের সঙ্গে চ্যাট"
  },
  "sw": {
+  "Copy address": "Nakili anwani",
   "Pick a key": "Chagua ufunguo",
   "Unlocked!": "Imefunguliwa!",
   "Level {n} of 3": "Kiwango {n} kati ya 3",
@@ -23802,6 +23830,7 @@ const WORDS = {
   "Chat with Pip the Bot": "Ongea na Pip Roboti"
  },
  "no": {
+  "Copy address": "Kopier adresse",
   "Pick a key": "Velg en nøkkel",
   "Unlocked!": "Låst opp!",
   "Level {n} of 3": "Nivå {n} av 3",
@@ -24652,6 +24681,7 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat med Pip Boten"
  },
  "tl": {
+  "Copy address": "Kopyahin ang address",
   "Pick a key": "Pumili ng susi",
   "Unlocked!": "Bukas na!",
   "Level {n} of 3": "Antas {n} sa 3",
@@ -25502,6 +25532,7 @@ const WORDS = {
   "Chat with Pip the Bot": "Makipag-chat kay Pip na Bot"
  },
  "th": {
+  "Copy address": "คัดลอกที่อยู่",
   "Pick a key": "เลือกกุญแจหนึ่งดอก",
   "Unlocked!": "ปลดล็อกแล้ว!",
   "Level {n} of 3": "ระดับ {n} จาก 3",
@@ -26352,6 +26383,7 @@ const WORDS = {
   "Chat with Pip the Bot": "แชตกับ Pip บอท"
  },
  "fa": {
+  "Copy address": "کپی نشانی",
   "Pick a key": "یک کلید انتخاب کن",
   "Unlocked!": "باز شد!",
   "Level {n} of 3": "مرحلهٔ {n} از ۳",
@@ -27202,6 +27234,7 @@ const WORDS = {
   "Chat with Pip the Bot": "گفت‌وگو با پیپ ربات"
  },
  "ur": {
+  "Copy address": "پتا کاپی کریں",
   "Pick a key": "ایک چابی چنو",
   "Unlocked!": "کھل گیا!",
   "Level {n} of 3": "سطح {n} از 3",
@@ -28052,6 +28085,7 @@ const WORDS = {
   "Chat with Pip the Bot": "پِپ بوٹ سے چیٹ"
  },
  "ms": {
+  "Copy address": "Salin alamat",
   "Pick a key": "Pilih kunci",
   "Unlocked!": "Terbuka!",
   "Level {n} of 3": "Tahap {n} daripada 3",

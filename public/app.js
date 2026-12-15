@@ -2686,6 +2686,7 @@ function daoPanel(me) {
 
 // The Founder's fundraiser wallets, one for each major chain, for adults on the Donate page: public addresses only,
 // made offline (tools/wallets/wallets.py), each with a proof of control the server has checked (/api/dao/wallets).
+const COPY_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.6" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M16 5.5V5a1.5 1.5 0 0 0-1.5-1.5H5A1.5 1.5 0 0 0 3.5 5v9.5A1.5 1.5 0 0 0 5 16h.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
 const CHAIN_NAMES = /** @type {Record<string, string>} */ ({ cosmos: 'Cosmos', ethereum: 'Ethereum', bnb: 'BNB Chain', solana: 'Solana', bitcoin: 'Bitcoin', tron: 'Tron' });
 /** @param {() => HTMLElement} otherwise shown until the wallets are published */
 function fundraiserWallets(otherwise) {
@@ -2697,9 +2698,10 @@ function fundraiserWallets(otherwise) {
     box.replaceChildren(el('p', { class: 'hint', text: t('Your crypto wallet, your funds, your fun.') }),
       el('ul', { class: 'wallet-list' }, mine.map((w) => {
         const address = /** @type {string} */ (w.address);
-        return el('li', {}, [el('strong', { text: CHAIN_NAMES[/** @type {string} */ (w.chain)] }), ' ', el('code', { class: 'wallet-address', text: address }), ' ',
-          el('button', { class: 'btn small', type: 'button', text: t('Copy link'), 'aria-label': `${CHAIN_NAMES[/** @type {string} */ (w.chain)]}: ${address}`,
-            onclick: (e) => { navigator.clipboard.writeText(address).then(() => { /** @type {HTMLElement} */ (e.target).textContent = '✓'; }, () => {}); } })]);
+        const chain = CHAIN_NAMES[/** @type {string} */ (w.chain)];
+        const copy = el('button', { class: 'wallet-copy', type: 'button', title: t('Copy address'), 'aria-label': `${t('Copy address')}: ${chain}`, html: COPY_ICON });
+        copy.onclick = () => { navigator.clipboard.writeText(address).then(() => { copy.innerHTML = ARROW_ICON.check; copy.classList.add('done'); }, () => {}); };
+        return el('li', {}, [el('strong', { text: chain }), copy, el('code', { class: 'wallet-address', text: address })]);
       })));
   }).catch(() => {});
   return box;

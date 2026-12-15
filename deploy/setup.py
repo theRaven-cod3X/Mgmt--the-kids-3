@@ -211,7 +211,7 @@ def main(argv=None):
             die('Run it as root: sudo python3 deploy/setup.py …  (or add --dry-run to look first).')
         if not os.path.exists('/etc/os-release') or not re.search(r'^ID(_LIKE)?=.*(debian|ubuntu)', open('/etc/os-release').read(), re.M):
             die('This is for Ubuntu and Debian servers.')
-    for needed in ('deploy/vps-setup.sh', 'deploy/community-setup.sh', 'scripts/check-wallets.mjs', 'server/server.js'):
+    for needed in ('deploy/vps-setup.sh', 'deploy/community-setup.sh', 'scripts/check-wallets.mjs', 'tools/wallets/wallets.py', 'server/server.js'):
         if not os.path.exists(os.path.join(REPO, needed)):
             die(f'{needed} is missing. Run this from a full copy of the repository.')
 
@@ -232,6 +232,8 @@ def main(argv=None):
 
     step(3, 'The DAO\'s wallets and your back office')
     if wallets:
+        # Two separate checks of every address and proof: the offline tool's own (Python) and the server's (Node).
+        run(['python3', '-I', 'tools/wallets/wallets.py', 'verify', a.wallets], {}, dry)
         run(['node', 'scripts/check-wallets.mjs', a.wallets], {}, dry)
         install_wallets(a.wallets, dry)
         set_setting(GAME_ENV, 'WALLETS_FILE', WALLETS_TARGET, dry)
