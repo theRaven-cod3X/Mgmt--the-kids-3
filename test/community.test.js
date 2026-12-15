@@ -213,6 +213,31 @@ describe('community-setup.sh', { skip: noBash }, () => {
   });
 });
 
+describe('one account: the forum and the wiki sign in through the game', { skip: noBash }, () => {
+  test('the list of sites, the forum\'s settings and the wiki\'s block are filled in, and odd values are refused', () => {
+    const clients = call('render_oidc_clients', 'forum.gameoflife.digital', 'wiki.gameoflife.digital', HEX64, 'cd'.repeat(32));
+    assert.equal(clients.status, 0, clients.stderr);
+    const list = JSON.parse(clients.stdout);
+    assert.deepEqual(list.map((c) => c.id), ['forum', 'wiki']);
+    assert.equal(list[0].redirects[0], 'https://forum.gameoflife.digital/auth/oidc/callback');
+    assert.equal(list[1].redirects[0], 'https://wiki.gameoflife.digital/wiki/Special:PluggableAuthLogin');
+    assert.deepEqual(JSON.parse(call('render_oidc_clients', '', 'wiki.gameoflife.digital', '', 'cd'.repeat(32)).stdout).map((c) => c.id), ['wiki']);
+    assert.notEqual(call('render_oidc_clients', 'forum.gameoflife.digital', '', 'short', '').status, 0);
+    assert.notEqual(call('render_oidc_clients', 'forum"; evil', '', HEX64, '').status, 0);
+    const ruby = call('render_forum_oidc', 'gameoflife.digital', HEX64);
+    assert.equal(ruby.status, 0);
+    for (const must of ['set(:openid_connect_enabled, true)', 'https://gameoflife.digital/.well-known/openid-configuration', 'set(:openid_connect_client_id, "forum")', 'set(:openid_connect_use_pkce, true)']) assert.ok(ruby.stdout.includes(must), must);
+    assert.notEqual(call('render_forum_oidc', 'gameoflife.digital', 'nope').status, 0);
+    const on = call('render_localsettings', TEMPLATE, 'wiki.gameoflife.digital', HEX64, '0123456789abcdef', '', 'https://gameoflife.digital', 'cd'.repeat(32)).stdout;
+    assert.match(on, /\$golGameIssuer = 'https:\/\/gameoflife\.digital';/);
+    assert.match(on, /'clientID' => 'wiki'/);
+    const off = call('render_localsettings', TEMPLATE, 'wiki.gameoflife.digital', HEX64, '0123456789abcdef', '').stdout;
+    assert.match(off, /\$golGameIssuer = '';/);
+    assert.doesNotMatch(off.replace(/^#.*$/gm, ''), /@@/);
+    assert.notEqual(call('render_localsettings', TEMPLATE, 'wiki.gameoflife.digital', HEX64, '0123456789abcdef', '', 'http://plain', '').status, 0);
+  });
+});
+
 describe('no secrets in the repository', () => {
   test('the examples and templates have every secret empty', () => {
     const example = readFileSync(path.join(REPO, 'deploy', 'community.env.example'), 'utf8');

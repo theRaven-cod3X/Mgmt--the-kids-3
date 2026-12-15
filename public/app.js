@@ -583,29 +583,89 @@ const enterAs = (p) => unlock(p, () => {
   const enter = () => go(p.gate === 'ok' ? 'play' : 'pip');
   if (p.gate === 'ok' && game.played) showIntro(enter); else enter();
 });
-// Registering with Google: Google checks the password and its two-step verification; we keep a keyed hash of the
-// Google account number, the player's tag and number, and the bot-check verdict. Never the email, name or photo.
+// Signing in, three ways, all to the same kind of account: Google (Google checks the password and its two-step
+// verification), MetaMask (the wallet signs a plain message), or a name and a password with no e-mail. The server
+// keeps a keyed hash of the Google number, the address or the name, the player's tag and number, and the bot-check
+// verdict. Never an e-mail, a real name or a photo. The same account opens the forum and the wiki (sso.html).
+/** @param {Player} me @param {import('./api.js').SignIn} r @param {'google' | 'metamask' | 'password'} how */
+function signedIn(me, r, how) {
+  // Signing in shares nothing by itself: the sharing box stays as the player left it, unticked for a new player.
+  Object.assign(me, { session: r.session, sessionUntil: r.expiresAt, tag: r.tag, userId: r.userId, signedInWith: how });
+  store.save();
+  // Sent here by the forum or the wiki to sign in first: back to where they asked.
+  const back = sessionStorage.getItem('sso.return');
+  if (back && back.startsWith(location.origin + '/sso.html')) { sessionStorage.removeItem('sso.return'); location.href = back; return; }
+  render();
+}
 /** @param {Player} me */
-function googleOption(me) {
+function accountOptions(me) {
   if (me.session) {
-    return [el('p', { class: 'hint', text: t('Signed in with Google. Your shared games are kept as player {id}.', { id: me.userId || '…' }) }),
+    const google = !me.signedInWith || me.signedInWith === 'google';
+    return [el('p', { class: 'hint', text: google ? t('Signed in with Google. Your shared games are kept as player {id}.', { id: me.userId || '…' }) : t('Signed in. Your shared games are kept as player {id}.', { id: me.userId || '…' }) }),
       el('p', { class: 'soft', text: t('Bot check: {v}.', { v: VERDICT_TEXT()[(me.humanCheck && me.humanCheck.verdict) || 'unchecked'] }) }),
-      el('div', { class: 'actions' }, button(t('Sign out of Google'), async () => { try { await api.signOut(/** @type {string} */ (me.session)); } catch {} me.session = null; me.share = false; store.save(); render(); }, 'clay'))];
+      el('div', { class: 'actions' }, button(google ? t('Sign out of Google') : t('Sign out'), async () => { try { await api.signOut(/** @type {string} */ (me.session)); } catch {} me.session = null; me.share = false; me.signedInWith = null; store.save(); render(); }, 'clay'))];
   }
+  const human = () => me.humanCheck && me.humanCheck.proof;
   const box = el('div', { class: 'google-box' }), note = el('p', { class: 'soft', role: 'status' });
   remoteConfig().then((c) => {
     if (!c.googleClientId) { note.textContent = t('Coming soon'); return; }
     googleButton(box, c.googleClientId, async (credential) => {
       note.textContent = t('Signing in…');
-      try {
-        const r = await api.signInWithGoogle(credential, me.humanCheck && me.humanCheck.proof);
-        // Signing in shares nothing by itself: the box below stays as the player left it, unticked for a new player.
-        Object.assign(me, { session: r.session, sessionUntil: r.expiresAt, tag: r.tag, userId: r.userId });
-        store.save(); render();
-      } catch { note.textContent = t('Google sign-in did not work. Try again later.'); }
+      try { signedIn(me, await api.signInWithGoogle(credential, human()), 'google'); } catch { note.textContent = t('Google sign-in did not work. Try again later.'); }
     }, { language: baseLanguage() }).catch(() => { note.textContent = t('Google sign-in could not load here.'); });
   });
-  return [el('p', { class: 'soft', text: t('Sign in with Google to keep your games in the gallery and on the leaderboard. Turn on two-step verification in your Google account: Google then asks for a second step every time.') }), box, note];
+  // MetaMask: Sign-In with Ethereum. Nothing is paid, nothing moves; the wallet shows the words before it signs.
+  const walletNote = el('p', { class: 'soft', role: 'status' });
+  const metamask = async () => {
+    const eth = /** @type {{ request: (a: { method: string, params?: unknown[] }) => Promise<unknown> } | undefined} */ (/** @type {Record<string, unknown>} */ (/** @type {unknown} */ (window)).ethereum);
+    if (!eth) { walletNote.textContent = t('MetaMask was not found in this browser.'); return; }
+    try {
+      walletNote.textContent = t('Signing in…');
+      const [address] = /** @type {string[]} */ (await eth.request({ method: 'eth_requestAccounts' }));
+      const c = await api.walletChallenge(address);
+      const hex = '0x' + [...new TextEncoder().encode(c.message)].map((b) => b.toString(16).padStart(2, '0')).join('');
+      const signature = /** @type {string} */ (await eth.request({ method: 'personal_sign', params: [hex, address] }));
+      signedIn(me, await api.signInWithWallet(c.nonce, signature, human()), 'metamask');
+    } catch { walletNote.textContent = t('That did not work. Try again.'); }
+  };
+  // A name and a password. The name is for signing in only: nobody else ever sees it.
+  const name = /** @type {HTMLInputElement} */ (el('input', { id: 'account-name', type: 'text', autocomplete: 'username', maxlength: 32, spellcheck: 'false' }));
+  const password = /** @type {HTMLInputElement} */ (el('input', { id: 'account-password', type: 'password', autocomplete: 'current-password', maxlength: 200 }));
+  const code = /** @type {HTMLInputElement} */ (el('input', { id: 'account-code', type: 'text', autocomplete: 'off', maxlength: 30, spellcheck: 'false' }));
+  const passNote = el('p', { class: 'soft', role: 'status' });
+  /** @param {unknown} error */
+  const why = (error) => { const s = /** @type {import('./api.js').ApiError} */ (error).status; return s === 409 ? t('That name is taken.') : s === 401 ? t('That name and password do not match.') : s === 429 ? t('Too many wrong tries. Try again in a quarter of an hour.') : t('That did not work. Try again.'); };
+  /** @returns {string | null} what is wrong with the name and password, before anything is sent */
+  const check = () => (!/^[\p{L}\p{N}][\p{L}\p{N}._-]{1,30}[\p{L}\p{N}]$/u.test(name.value.normalize('NFKC').trim()) ? t('A name of 3 to 32 letters or digits.') : password.value.length < 10 ? t('A password of at least 10 characters.') : null);
+  /** @param {import('./api.js').SignIn & { recoveryCode?: string }} r */
+  const withCode = (r) => {
+    if (!r.recoveryCode) return signedIn(me, r, 'password');
+    // The recovery code is shown once, before anything else: it is the only way back to a forgotten password.
+    Object.assign(me, { session: r.session, sessionUntil: r.expiresAt, tag: r.tag, userId: r.userId, signedInWith: 'password' });
+    store.save();
+    passNote.replaceChildren(el('strong', { text: t('Your recovery code: {code}. Write it down: it is the only way to set a new password, because we keep no e-mail.', { code: r.recoveryCode }) }), ' ',
+      button(t('Done'), () => signedIn(me, r, 'password'), 'primary'));
+  };
+  /** @param {boolean} create */
+  const usePassword = async (create) => {
+    const wrong = check();
+    if (wrong) { passNote.textContent = wrong; return; }
+    passNote.textContent = t('Signing in…');
+    try { withCode(await api.signInWithPassword(name.value.normalize('NFKC').trim(), password.value, create, human())); } catch (error) { passNote.textContent = why(error); }
+  };
+  const recover = async () => {
+    const wrong = check();
+    if (wrong) { passNote.textContent = wrong; return; }
+    try { withCode(await api.recoverPassword(name.value.normalize('NFKC').trim(), code.value, password.value, human())); } catch (error) { passNote.textContent = why(error); }
+  };
+  return [el('p', { class: 'soft', text: t('Sign in with Google to keep your games in the gallery and on the leaderboard. Turn on two-step verification in your Google account: Google then asks for a second step every time.') }), box, note,
+    el('div', { class: 'actions' }, button(t('Sign in with MetaMask'), metamask)), walletNote,
+    el('details', { class: 'account-password' }, [el('summary', { text: t('Or a name and a password, with no e-mail') }),
+      el('label', { for: 'account-name', text: t('Name') }), name, el('label', { for: 'account-password', text: t('Password') }), password,
+      el('div', { class: 'actions' }, [button(t('Sign in'), () => usePassword(false)), button(t('Make an account'), () => usePassword(true))]),
+      el('details', {}, [el('summary', { text: t('Forgot the password?') }), el('label', { for: 'account-code', text: t('Recovery code') }), code,
+        el('p', { class: 'soft', text: t('Type the new password in the box above.') }), el('div', { class: 'actions' }, button(t('Set the new password'), recover))]),
+      passNote])];
 }
 /** @returns {Record<string, string>} */
 const VERDICT_TEXT = () => ({ 'possibly-human': t('Possibly human'), unverified: t('Not verified'), ai: t('An AI, by its own word'), unchecked: t('Not checked') });
@@ -1844,9 +1904,9 @@ const pages = {
         el('div', { class: 'actions' }, button(t('Use this address'), useCustom)), customError,
         message];
     // Sharing is opt-in: the box starts unticked for a new player, and an unticked player's games are never sent.
-    const googleBody = [...googleOption(me),
+    const googleBody = [...accountOptions(me),
       el('label', { class: 'check' }, [el('input', { id: 'share', type: 'checkbox', checked: !!me.share && !!me.session, disabled: !me.session, onchange: (e) => { me.share = /** @type {HTMLInputElement} */ (e.target).checked; store.save(); } }), el('span', { text: t('Add my mosaics to the public gallery') })]),
-      me.session ? null : el('small', { class: 'soft', text: t('Only players signed in with Google can share games. Without it, everything stays on this device.') })];
+      me.session ? null : el('small', { class: 'soft', text: t('Only signed-in players can share games. Without it, everything stays on this device.') })];
     // One way of keeping a player: a drawing, a name, one line. With a `body` it unfolds when tapped.
     /** @param {string} key @param {string} art @param {string} title @param {string} line @param {Child[] | null} body @param {boolean} chosen */
     const way = (key, art, title, line, body, chosen) => {
@@ -1860,7 +1920,7 @@ const pages = {
     return question({ step: making ? 'keep' : null, kicker: t('Your player'), title: t('Keep your player'), body: [
       el('div', { class: 'keeps' }, [
         way('device', 'device', t('This device'), t('Your player lives only here, under a random number: {id}.', { id: me.id.slice(0, 8) }), null, true),
-        way('google', 'cloud', t('Google account'), '', googleBody, !!me.session),
+        way('google', 'cloud', t('An account'), COMMUNITY_OPEN ? t('Google, MetaMask, or a name and a password. The same account opens the forum and the wiki.') : t('Google, MetaMask, or a name and a password.'), googleBody, !!me.session),
         adult ? way('wallet', 'crypto', t('Cosmos wallet'), me.wallet ? shortAddress(me.wallet) : '', walletBody, !!me.wallet)
           : way('wallet', 'crypto', t('Cosmos wallet'), t('Crypto is for players of 18 and over.'), null, false),
       ]),

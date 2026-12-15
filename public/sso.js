@@ -1,0 +1,71 @@
+// The yes-or-no page of the game's sign-in for the forum and the wiki (server/oidc.js). The site sent the player here
+// with its request in the address. A player of this device who is signed in to the game picks themselves (with their
+// PIN, if they set one) and says yes; the game then sends them back with a code. Nothing is sent before the yes.
+import { store } from './store.js';
+import { checkPin } from './security.js';
+
+/** @param {string} id */
+const byId = (id) => /** @type {HTMLElement} */ (document.getElementById(id));
+/**
+ * @param {string} tag @param {Record<string, string | ((e: Event) => void)>} [attrs] @param {(Node | string)[]} [kids]
+ * @returns {HTMLElement}
+ */
+function h(tag, attrs = {}, kids = []) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) { if (typeof v === 'function') node.addEventListener(k.replace(/^on/, ''), v); else if (k === 'text') node.textContent = v; else node.setAttribute(k, v); }
+  node.append(...kids);
+  return node;
+}
+const ask = new URLSearchParams(location.search);
+const card = byId('sso-card');
+/** @param {string} text */
+const fail = (text) => { byId('sso-lead').textContent = text; card.replaceChildren(h('p', {}, [h('a', { class: 'btn', href: './', text: 'Go to the game' })])); };
+
+async function main() {
+  const client = await fetch(`/api/oidc/client?${new URLSearchParams({ client_id: ask.get('client_id') || '', redirect_uri: ask.get('redirect_uri') || '' })}`).then((r) => (r.ok ? r.json() : null), () => null);
+  if (!client) return fail('This sign-in request did not come from one of the game’s own sites, so nothing happens.');
+  byId('sso-lead').textContent = `${client.name} (${client.host}) asks to sign you in with your Violent Night account. It learns your public name and a number that means you to that site only. Nothing else: no e-mail, no wallet, no Google account.`;
+  const now = new Date().toISOString();
+  const players = store.list().filter((p) => p.session && (!p.sessionUntil || p.sessionUntil > now));
+  if (!players.length) {
+    sessionStorage.setItem('sso.return', location.href);
+    card.replaceChildren(h('h2', { text: 'Sign in to the game first' }),
+      h('p', { text: 'Open the game, choose your player and sign in with Google, MetaMask, or a name and a password. You come back here by yourself afterwards.' }),
+      h('p', { class: 'office-row' }, [h('a', { class: 'btn primary', href: './#players', text: 'Sign in to the game' }), cancel()]));
+    return;
+  }
+  card.replaceChildren(h('h2', { text: 'Who are you?' }), h('div', { class: 'office-row' }, players.map((p) => h('button', { class: 'btn', type: 'button', text: p.name || 'Player', onclick: () => choose(p) }))),
+    h('p', { class: 'office-row' }, [cancel()]));
+}
+/** The site hears that the player said no. */
+function cancel() {
+  const back = new URL(String(ask.get('redirect_uri')));
+  back.searchParams.set('error', 'access_denied');
+  if (ask.get('state')) back.searchParams.set('state', String(ask.get('state')));
+  return h('a', { class: 'btn clay', href: back.toString(), text: 'No, go back' });
+}
+/** @param {import('./store.js').Player} p */
+function choose(p) {
+  if (!p.pin) return yes(p);
+  const input = /** @type {HTMLInputElement} */ (h('input', { type: 'password', inputmode: 'numeric', maxlength: '4', autocomplete: 'off', 'aria-label': 'PIN' }));
+  const note = h('p', { class: 'office-note', role: 'status' });
+  card.replaceChildren(h('h2', { text: `Hi ${p.name || 'Player'}, your PIN` }), input, note,
+    h('p', { class: 'office-row' }, [h('button', { class: 'btn primary', type: 'button', text: 'Continue', onclick: async () => {
+      const r = await checkPin(p, input.value);
+      store.save();
+      if (r.ok) return yes(p);
+      note.textContent = r.lockedFor ? `Too many wrong tries. Try again in ${Math.ceil(r.lockedFor / 1000)} seconds.` : 'That is not the PIN.';
+      note.classList.add('bad');
+    } }), cancel()]));
+  input.focus();
+}
+/** @param {import('./store.js').Player} p */
+async function yes(p) {
+  card.replaceChildren(h('p', { text: 'Signing you in…' }));
+  const body = Object.fromEntries(['client_id', 'redirect_uri', 'response_type', 'scope', 'state', 'nonce', 'code_challenge', 'code_challenge_method'].filter((k) => ask.has(k)).map((k) => [k, ask.get(k)]));
+  const r = await fetch('/api/oidc/authorize', { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${p.session}` }, body: JSON.stringify(body) });
+  const data = await r.json().catch(() => ({}));
+  if (r.ok && typeof data.redirect === 'string') location.href = data.redirect;
+  else fail(r.status === 401 ? 'Your game sign-in has run out. Sign in to the game again, then come back.' : String(data.error || 'That did not work.'));
+}
+main();
