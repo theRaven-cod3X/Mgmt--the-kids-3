@@ -14,6 +14,8 @@ body.demo-body { height: auto; min-height: 100%; overflow: visible; }
 .demo-banner b { color: #A35400; }
 .demo h1 { font-size: clamp(30px, 7vw, 44px); line-height: 1.1; margin: 8px 0; }
 .demo a { color: var(--sea); }
+.demo .demo-tabs a, .demo .demo-brand { color: var(--ink); }
+.demo .demo-tabs a[aria-current="page"] { color: var(--marble); }
 .demo :focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 /* the forum */
 .f-cats { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; margin: 14px 0; padding: 0; list-style: none; }
