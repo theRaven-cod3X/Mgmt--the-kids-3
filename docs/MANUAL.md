@@ -96,7 +96,7 @@ It takes ten small questions, one on a screen, each answered with a tap or four 
 7. **Choose your PIN.** Four squares, typed twice. Easy ones such as 1111 and 1234 are refused. The page moves on by itself at the last digit.
 8. **What matters to you most?** Parents, family, friends, love, animals, planet Earth, peace, health, freedom, knowledge, fun or money: up to three, in order. It is the only question the game asks about the player's mind, and it can be skipped.
 9. **Share your answer?** *Keep it to myself* is picked to begin with. Sharing sends the answer and the age group, never a name.
-10. **Keep your player.** By default the player lives on this device under a random number. A Google account and, for adults, a Cosmos wallet each unfold when tapped; signing in with Google is optional and is what lets a player share games (section 5). Where the person running the server has not switched Google sign-in on, it is marked as coming soon. There is no sign-in with an e-mail address, and the game keeps no e-mail and no password. The green arrow here says *Start playing*.
+10. **Keep your player.** By default the player lives on this device under a random number. A Google account and, for adults, a Cosmos wallet each unfold when tapped; signing in with Google is optional and is what lets a player share games (section 5). Where the person running the server has not switched Google sign-in on, it is marked as coming soon. There is no sign-in with an e-mail address, and the game keeps no e-mail. A player can also sign in with MetaMask or with a name and a password (section 5). The green arrow here says *Start playing*.
 
 A player who stopped half-way is asked only for what is still missing the next time they are chosen. The same pages, without the step counter, are how a player later changes their PIN, their answer or how they are kept, from *Your player*.
 
@@ -268,7 +268,7 @@ Players appear on the boards as *name_number*: a made-up name such as *GoldenHyd
 
 **Family animals.** A player can be a human, a cat, a dog, a snake or a mouse. *Planet Earth* is listed too, with a big question mark: coming soon. Their human answers the age question for them.
 
-**A key or a Google sign-in, if you want one.** The game keeps no e-mail and no password. If you want, you can sign in with Google, which is optional and lets you share your games (section 5), or connect a Cosmos wallet (Keplr or Leap) so your games are tied to its address. You can also skip both and just play on your device.
+**A key or a sign-in, if you want one.** The game keeps no e-mail. If you want, you can sign in with Google, MetaMask, or a name and a password, which is optional and lets you share your games (section 5), or connect a Cosmos wallet (Keplr or Leap) so your games are tied to its address. You can also skip both and just play on your device.
 
 ---
 
@@ -297,7 +297,15 @@ A player under 18 is kept on the device only, with the fact that they cannot pla
 - Your answer to "who is your hero, and why?"
 - Your settings (language, music, day or night, *Bigger and slower*), your sticker book (which world earned which of Pip's twelve stations) and the numbers of the reports you sent
 
-**Only registered players' games are kept.** A player who has not signed in with Google plays on the device only: nothing about their games reaches the server (set `ALLOW_ANONYMOUS_GAMES=1` to bring back anonymous sharing). Each player on a shared device has their own 4-digit **PIN**, kept on the device as a PBKDF2 hash with a random salt. New players take a **Cloudflare Turnstile** bot check; its verdict (*possibly human*, *not verified*, *an AI by its own word* after *I am an AI*, or *not checked*) is kept only if the player registers. **Registering is Google sign-in**: Google checks the password and two-step verification; we keep a keyed hash of the Google account number, the player's random tag and number, the bot-check verdict with its time, and the dates of creation and last sign-in. Never the email, name or photo. Sessions last 30 days and only their hash is stored. Nobody is fingerprinted.
+**Only registered players' games are kept.** A player who has not signed in plays on the device only: nothing about their games reaches the server (set `ALLOW_ANONYMOUS_GAMES=1` to bring back anonymous sharing). Each player on a shared device has their own 4-digit **PIN**, kept on the device as a PBKDF2 hash with a random salt. New players take a **Cloudflare Turnstile** bot check; its verdict (*possibly human*, *not verified*, *an AI by its own word* after *I am an AI*, or *not checked*) is kept only if the player registers. **Registering** is signing in one of three ways. For every account we keep the player's random tag and number, the bot-check verdict with its time, how the player signs in, and the dates of creation and last sign-in. Besides that:
+
+- **Google:** Google checks the password and two-step verification; we keep a keyed hash of the Google account number. Never the email, name or photo.
+- **MetaMask:** the wallet signs a plain message (Sign-In with Ethereum); we keep a keyed hash of the address, never the address itself.
+- **A name and a password:** we keep a keyed hash of the name, and one-way (scrypt) hashes of the password and of a recovery code that is shown once. No e-mail is asked, so the recovery code is the only way back. Ten wrong passwords for one name make it wait a quarter of an hour; that count is kept in memory only.
+
+Sessions last 30 days and only their hash is stored. Changing the password, or using the recovery code, signs out every other session. Nobody is fingerprinted.
+
+**The forum and the wiki** can sign a player in with this account (OpenID Connect). When the player says yes, the site learns the player's public name as the leaderboard shows it, a number that means this player to that site only, and an e-mail address that is not real (Discourse needs one). The two sites see the same public name, so they could tell it is the same player.
 
 **Sent to the server when a game ends** (registered players who chose to share)
 
@@ -837,7 +845,7 @@ The game's licence is the **AI GPL**, a first draft written for this project and
 - Playing a human means playing against a board they finished earlier. Two people playing at the same time is not built, and boards cannot yet be picked by leaderboard name.
 - Nobody has listened to the music yet: it was checked only by measuring that it plays without silence or distortion.
 - The store does not exist yet, and giving crypto or minting a picture on Cosmos is not built. Taking money needs its own legal and tax review, and must stay closed to anyone under 18.
-- Signing in with an e-mail address is not built. Signing in with Google exists and is optional (section 5); the game keeps no e-mail and no password.
+- Signing in with an e-mail address is not built. Signing in with Google, MetaMask or a name and a password exists and is optional (section 5); the game keeps no e-mail, and a password only as a one-way hash.
 - The prize has no rules yet: nothing decides when the medal turns silver or gold.
 - Drawing and watching a game work with the keyboard and a screen reader (section 1), but nobody has played them with a real screen reader yet, and the questions that make a player, the gallery and the leaderboard were not walked with one either.
 - The layout mirrors for right-to-left languages, but the names of language families are still shown in English everywhere.
