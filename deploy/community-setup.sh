@@ -328,6 +328,8 @@ set(:enable_backups, true)
 set(:backup_frequency, 1)
 set(:maximum_backups, 7)
 set(:allow_user_locale, true)
+# Members sign in through the game with an address that is not real (server/oidc.js): the forum e-mails only its staff.
+set(:disable_emails, "non-staff")
 
 # Adults only: every member confirms it, once, with a tick box. Existing members are asked too.
 label = "I am 18 or older"
@@ -890,10 +892,12 @@ If something on this wiki is illegal, hurts someone, or breaks the rules (EU Dig
 
 We look at every report, act on it as quickly as we can, and tell you what we decided and why."
   wiki_page_once "Project:Privacy policy" "Privacy notice (draft)" \
-"'''Draft. The contact for privacy questions is still to be named.'''
+"'''Draft.''' Questions about privacy: '''privacy@gameoflife.digital''' (RTPP, who runs the game, the forum and this wiki).
 
 * Anyone may read without an account. We keep no record of readers: the web server writes no access log.
-* With an account we keep: your user name, a scrambled form of your password, your edits (public, for good, like every wiki), and your e-mail address only if you give one.
+* You write with your game account (Google, MetaMask, or a name and a password). The wiki learns your public name from the game and a number that means you to this wiki only; never your e-mail, wallet or Google account.
+* If you ticked ''Show that I am a DAO member'' when signing in, and your wallet is in the DAO, you are in the group ''DAO members'' here. Without the tick, or after you leave the DAO, you are not.
+* With an account we keep: your user name and your edits (public, for good, like every wiki). Erasing your game account does not remove your edits: they stay under your public name, which says nothing about who you are. To have that name changed, write to the address above.
 * The address your computer comes from is not shown next to your edits.
 * No cookies but the ones that keep you logged in. No analytics, no advertising, nothing loaded from other sites.
 * Copies of the wiki (backups) are kept for 14 days."
