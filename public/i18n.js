@@ -2,6 +2,8 @@
 /** @type {Record<string, Record<string, string>>} each language's sentences, keyed by the English sentence */
 const WORDS = {
  "cs": {
+  "Community": "Komunita",
+  "The forum and the guide, for adults: talk about the game, and read the Charter of the DAO. Until they open, a demo of both explains the project.": "Fórum a průvodce, pro dospělé: povídejte si o hře a čtěte Chartu DAO. Než se otevřou, ukázka obou vysvětluje projekt.",
   "Kids": "Děti",
   "Teens": "Teenageři",
   "Adults": "Dospělí",
@@ -861,6 +863,8 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat s Pip Botem"
  },
  "sk": {
+  "Community": "Komunita",
+  "The forum and the guide, for adults: talk about the game, and read the Charter of the DAO. Until they open, a demo of both explains the project.": "Fórum a sprievodca, pre dospelých: rozprávajte sa o hre a čítajte Chartu DAO. Kým sa otvoria, ukážka oboch vysvetľuje projekt.",
   "Kids": "Deti",
   "Teens": "Tínedžeri",
   "Adults": "Dospelí",
@@ -1720,6 +1724,8 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat s Pip Botom"
  },
  "pl": {
+  "Community": "Społeczność",
+  "The forum and the guide, for adults: talk about the game, and read the Charter of the DAO. Until they open, a demo of both explains the project.": "Forum i przewodnik, dla dorosłych: rozmawiaj o grze i czytaj Kartę DAO. Zanim się otworzą, ich wersja demo wyjaśnia projekt.",
   "Kids": "Dzieci",
   "Teens": "Nastolatki",
   "Adults": "Dorośli",
@@ -2579,6 +2585,8 @@ const WORDS = {
   "Chat with Pip the Bot": "Czat z Pip Botem"
  },
  "uk": {
+  "Community": "Спільнота",
+  "The forum and the guide, for adults: talk about the game, and read the Charter of the DAO. Until they open, a demo of both explains the project.": "Форум і путівник, для дорослих: говоріть про гру й читайте Хартію DAO. Поки вони не відкрилися, демо обох пояснює проєкт.",
   "Kids": "Діти",
   "Teens": "Підлітки",
   "Adults": "Дорослі",
@@ -3438,6 +3446,8 @@ const WORDS = {
   "Chat with Pip the Bot": "Чат із Піп-ботом"
  },
  "ru": {
+  "Community": "Сообщество",
+  "The forum and the guide, for adults: talk about the game, and read the Charter of the DAO. Until they open, a demo of both explains the project.": "Форум и путеводитель, для взрослых: говорите об игре и читайте Хартию DAO. Пока они не открылись, демо обоих объясняет проект.",
   "Kids": "Дети",
   "Teens": "Подростки",
   "Adults": "Взрослые",
@@ -4297,6 +4307,8 @@ const WORDS = {
   "Chat with Pip the Bot": "Чат с Пип-ботом"
  },
  "de": {
+  "Community": "Community",
+  "The forum and the guide, for adults: talk about the game, and read the Charter of the DAO. Until they open, a demo of both explains the project.": "Das Forum und der Leitfaden, für Erwachsene: über das Spiel reden und die Charta der DAO lesen. Bis sie öffnen, erklärt eine Demo von beiden das Projekt.",
   "Kids": "Kinder",
   "Teens": "Teens",
   "Adults": "Erwachsene",
@@ -5156,6 +5168,8 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat mit Pip dem Bot"
  },
  "nl": {
+  "Community": "Gemeenschap",
+  "The forum and the guide, for adults: talk about the game, and read the Charter of the DAO. Until they open, a demo of both explains the project.": "Het forum en de gids, voor volwassenen: praat over het spel en lees het Handvest van de DAO. Tot ze opengaan, legt een demo van beide het project uit.",
   "Kids": "Kinderen",
   "Teens": "Tieners",
   "Adults": "Volwassenen",
@@ -6015,6 +6029,8 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat met Pip de Bot"
  },
  "da": {
+  "Community": "Fællesskab",
+  "The forum and the guide, for adults: talk about the game, and read the Charter of the DAO. Until they open, a demo of both explains the project.": "Forummet og guiden, for voksne: tal om spillet, og læs DAO’ens charter. Indtil de åbner, forklarer en demo af begge projektet.",
   "Kids": "Børn",
   "Teens": "Teenagere",
   "Adults": "Voksne",
@@ -6874,6 +6890,8 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat med Pip Botten"
  },
  "sv": {
+  "Community": "Gemenskap",
+  "The forum and the guide, for adults: talk about the game, and read the Charter of the DAO. Until they open, a demo of both explains the project.": "Forumet och guiden, för vuxna: prata om spelet och läs DAO:ns stadga. Tills de öppnar förklarar en demo av båda projektet.",
   "Kids": "Barn",
   "Teens": "Tonåringar",
   "Adults": "Vuxna",
@@ -7733,6 +7751,8 @@ const WORDS = {
   "Chat with Pip the Bot": "Chatta med Pip Botten"
  },
  "es": {
+  "Community": "Comunidad",
+  "The forum and the guide, for adults: talk about the game, and read the Charter of the DAO. Until they open, a demo of both explains the project.": "El foro y la guía, para adultos: habla del juego y lee la Carta de la DAO. Hasta que abran, una demo de ambos explica el proyecto.",
   "Kids": "Niños",
   "Teens": "Adolescentes",
   "Adults": "Adultos",
@@ -8592,6 +8612,8 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat con Pip el Bot"
  },
  "fr": {
+  "Community": "Communauté",
+  "The forum and the guide, for adults: talk about the game, and read the Charter of the DAO. Until they open, a demo of both explains the project.": "Le forum et le guide, pour les adultes : parlez du jeu et lisez la Charte de la DAO. En attendant leur ouverture, une démo des deux explique le projet.",
   "Kids": "Enfants",
   "Teens": "Ados",
   "Adults": "Adultes",
@@ -9451,6 +9473,8 @@ const WORDS = {
   "Chat with Pip the Bot": "Discuter avec Pip le Bot"
  },
  "it": {
+  "Community": "Comunità",
+  "The forum and the guide, for adults: talk about the game, and read the Charter of the DAO. Until they open, a demo of both explains the project.": "Il forum e la guida, per adulti: parla del gioco e leggi la Carta della DAO. Finché non aprono, una demo di entrambi spiega il progetto.",
   "Kids": "Bambini",
   "Teens": "Ragazzi",
   "Adults": "Adulti",
@@ -10310,6 +10334,8 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat con Pip il Bot"
  },
  "pt": {
+  "Community": "Comunidade",
+  "The forum and the guide, for adults: talk about the game, and read the Charter of the DAO. Until they open, a demo of both explains the project.": "O fórum e o guia, para adultos: fale sobre o jogo e leia a Carta da DAO. Até abrirem, uma demonstração de ambos explica o projeto.",
   "Kids": "Crianças",
   "Teens": "Adolescentes",
   "Adults": "Adultos",
@@ -11169,6 +11195,8 @@ const WORDS = {
   "Chat with Pip the Bot": "Conversar com o Pip, o Bot"
  },
  "zh": {
+  "Community": "社区",
+  "The forum and the guide, for adults: talk about the game, and read the Charter of the DAO. Until they open, a demo of both explains the project.": "论坛和指南，供成年人使用：聊聊游戏，阅读 DAO 的宪章。在它们开放之前，两者的演示会介绍这个项目。",
   "Kids": "儿童",
   "Teens": "青少年",
   "Adults": "成人",
@@ -12028,6 +12056,8 @@ const WORDS = {
   "Chat with Pip the Bot": "和机器人 Pip 聊天"
  },
  "ja": {
+  "Community": "コミュニティ",
+  "The forum and the guide, for adults: talk about the game, and read the Charter of the DAO. Until they open, a demo of both explains the project.": "大人のためのフォーラムとガイド：ゲームについて話し、DAOの憲章を読めます。開くまでは、両方のデモがプロジェクトを説明します。",
   "Kids": "子ども",
   "Teens": "ティーン",
   "Adults": "大人",
@@ -12887,6 +12917,8 @@ const WORDS = {
   "Chat with Pip the Bot": "ボットのピップとチャット"
  },
  "ar": {
+  "Community": "المجتمع",
+  "The forum and the guide, for adults: talk about the game, and read the Charter of the DAO. Until they open, a demo of both explains the project.": "المنتدى والدليل، للبالغين: تحدّث عن اللعبة واقرأ ميثاق الـDAO. إلى أن يُفتحا، يشرح عرضٌ تجريبي لكليهما المشروع.",
   "Kids": "الأطفال",
   "Teens": "المراهقون",
   "Adults": "البالغون",
@@ -13746,6 +13778,8 @@ const WORDS = {
   "Chat with Pip the Bot": "الدردشة مع بيب الروبوت"
  },
  "he": {
+  "Community": "קהילה",
+  "The forum and the guide, for adults: talk about the game, and read the Charter of the DAO. Until they open, a demo of both explains the project.": "הפורום והמדריך, למבוגרים: דברו על המשחק וקראו את אמנת ה-DAO. עד שייפתחו, הדגמה של שניהם מסבירה את הפרויקט.",
   "Kids": "ילדים",
   "Teens": "בני נוער",
   "Adults": "מבוגרים",
@@ -14605,6 +14639,8 @@ const WORDS = {
   "Chat with Pip the Bot": "צ׳אט עם פיפ הבוט"
  },
  "vi": {
+  "Community": "Cộng đồng",
+  "The forum and the guide, for adults: talk about the game, and read the Charter of the DAO. Until they open, a demo of both explains the project.": "Diễn đàn và cẩm nang, dành cho người lớn: trò chuyện về trò chơi và đọc Hiến chương của DAO. Trong lúc chờ mở, bản demo của cả hai giới thiệu dự án.",
   "Kids": "Trẻ em",
   "Teens": "Thiếu niên",
   "Adults": "Người lớn",
@@ -15464,6 +15500,8 @@ const WORDS = {
   "Chat with Pip the Bot": "Trò chuyện với Pip Bot"
  },
  "id": {
+  "Community": "Komunitas",
+  "The forum and the guide, for adults: talk about the game, and read the Charter of the DAO. Until they open, a demo of both explains the project.": "Forum dan panduan, untuk orang dewasa: bicarakan gimnya dan baca Piagam DAO. Sampai keduanya dibuka, demo keduanya menjelaskan proyek ini.",
   "Kids": "Anak-anak",
   "Teens": "Remaja",
   "Adults": "Dewasa",
@@ -16323,6 +16361,8 @@ const WORDS = {
   "Chat with Pip the Bot": "Ngobrol dengan Pip si Bot"
  },
  "tr": {
+  "Community": "Topluluk",
+  "The forum and the guide, for adults: talk about the game, and read the Charter of the DAO. Until they open, a demo of both explains the project.": "Yetişkinler için forum ve rehber: oyun hakkında konuşun ve DAO’nun Şartı’nı okuyun. Açılana kadar ikisinin demosu projeyi anlatır.",
   "Kids": "Çocuklar",
   "Teens": "Gençler",
   "Adults": "Yetişkinler",
@@ -17182,6 +17222,8 @@ const WORDS = {
   "Chat with Pip the Bot": "Pip Bot ile sohbet"
  },
  "el": {
+  "Community": "Κοινότητα",
+  "The forum and the guide, for adults: talk about the game, and read the Charter of the DAO. Until they open, a demo of both explains the project.": "Το φόρουμ και ο οδηγός, για ενήλικες: μιλήστε για το παιχνίδι και διαβάστε τον Χάρτη του DAO. Μέχρι να ανοίξουν, μια επίδειξη και των δύο εξηγεί το έργο.",
   "Kids": "Παιδιά",
   "Teens": "Έφηβοι",
   "Adults": "Ενήλικες",
@@ -18041,6 +18083,8 @@ const WORDS = {
   "Chat with Pip the Bot": "Συνομιλία με τον Pip το Bot"
  },
  "ro": {
+  "Community": "Comunitate",
+  "The forum and the guide, for adults: talk about the game, and read the Charter of the DAO. Until they open, a demo of both explains the project.": "Forumul și ghidul, pentru adulți: vorbiți despre joc și citiți Carta DAO. Până se deschid, o demonstrație a amândurora explică proiectul.",
   "Kids": "Copii",
   "Teens": "Adolescenți",
   "Adults": "Adulți",
@@ -18900,6 +18944,8 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat cu Pip Botul"
  },
  "hu": {
+  "Community": "Közösség",
+  "The forum and the guide, for adults: talk about the game, and read the Charter of the DAO. Until they open, a demo of both explains the project.": "A fórum és az útmutató, felnőtteknek: beszélgess a játékról, és olvasd a DAO chartáját. Amíg meg nem nyílnak, mindkettő bemutatója elmagyarázza a projektet.",
   "Kids": "Gyerekek",
   "Teens": "Tinik",
   "Adults": "Felnőttek",
@@ -19759,6 +19805,8 @@ const WORDS = {
   "Chat with Pip the Bot": "Csevegés Pippel, a bottal"
  },
  "fi": {
+  "Community": "Yhteisö",
+  "The forum and the guide, for adults: talk about the game, and read the Charter of the DAO. Until they open, a demo of both explains the project.": "Foorumi ja opas aikuisille: puhu pelistä ja lue DAO:n peruskirja. Kunnes ne avautuvat, molempien esittely kertoo projektista.",
   "Kids": "Lapset",
   "Teens": "Nuoret",
   "Adults": "Aikuiset",
@@ -20618,6 +20666,8 @@ const WORDS = {
   "Chat with Pip the Bot": "Juttele Pip-botin kanssa"
  },
  "ko": {
+  "Community": "커뮤니티",
+  "The forum and the guide, for adults: talk about the game, and read the Charter of the DAO. Until they open, a demo of both explains the project.": "어른을 위한 포럼과 안내서: 게임 이야기를 나누고 DAO 헌장을 읽어요. 열리기 전까지는 둘의 데모가 프로젝트를 설명해요.",
   "Kids": "어린이",
   "Teens": "청소년",
   "Adults": "어른",
@@ -21477,6 +21527,8 @@ const WORDS = {
   "Chat with Pip the Bot": "봇 핍과 채팅"
  },
  "hi": {
+  "Community": "समुदाय",
+  "The forum and the guide, for adults: talk about the game, and read the Charter of the DAO. Until they open, a demo of both explains the project.": "वयस्कों के लिए फ़ोरम और गाइड: खेल के बारे में बात करें और DAO का चार्टर पढ़ें। जब तक वे खुलते नहीं, दोनों का डेमो प्रोजेक्ट समझाता है।",
   "Kids": "बच्चे",
   "Teens": "किशोर",
   "Adults": "वयस्क",
@@ -22336,6 +22388,8 @@ const WORDS = {
   "Chat with Pip the Bot": "पिप बॉट से चैट"
  },
  "bn": {
+  "Community": "সম্প্রদায়",
+  "The forum and the guide, for adults: talk about the game, and read the Charter of the DAO. Until they open, a demo of both explains the project.": "প্রাপ্তবয়স্কদের জন্য ফোরাম আর গাইড: খেলা নিয়ে কথা বলুন আর DAO-র সনদ পড়ুন। খোলার আগ পর্যন্ত দুটোরই ডেমো প্রকল্পটি বুঝিয়ে দেয়।",
   "Kids": "শিশু",
   "Teens": "কিশোর",
   "Adults": "প্রাপ্তবয়স্ক",
@@ -23195,6 +23249,8 @@ const WORDS = {
   "Chat with Pip the Bot": "পিপ বটের সঙ্গে চ্যাট"
  },
  "sw": {
+  "Community": "Jumuiya",
+  "The forum and the guide, for adults: talk about the game, and read the Charter of the DAO. Until they open, a demo of both explains the project.": "Jukwaa na mwongozo, kwa watu wazima: zungumza kuhusu mchezo na usome Mkataba wa DAO. Hadi vifunguliwe, onyesho la vyote viwili linaeleza mradi.",
   "Kids": "Watoto",
   "Teens": "Vijana",
   "Adults": "Watu wazima",
@@ -24054,6 +24110,8 @@ const WORDS = {
   "Chat with Pip the Bot": "Ongea na Pip Roboti"
  },
  "no": {
+  "Community": "Fellesskap",
+  "The forum and the guide, for adults: talk about the game, and read the Charter of the DAO. Until they open, a demo of both explains the project.": "Forumet og guiden, for voksne: snakk om spillet og les DAO-ens charter. Til de åpner, forklarer en demo av begge prosjektet.",
   "Kids": "Barn",
   "Teens": "Tenåringer",
   "Adults": "Voksne",
@@ -24913,6 +24971,8 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat med Pip Boten"
  },
  "tl": {
+  "Community": "Komunidad",
+  "The forum and the guide, for adults: talk about the game, and read the Charter of the DAO. Until they open, a demo of both explains the project.": "Ang forum at ang gabay, para sa matatanda: pag-usapan ang laro at basahin ang Karta ng DAO. Habang hindi pa bukas, ipinapaliwanag ng demo ng dalawa ang proyekto.",
   "Kids": "Mga bata",
   "Teens": "Mga tinedyer",
   "Adults": "Matatanda",
@@ -25772,6 +25832,8 @@ const WORDS = {
   "Chat with Pip the Bot": "Makipag-chat kay Pip na Bot"
  },
  "th": {
+  "Community": "ชุมชน",
+  "The forum and the guide, for adults: talk about the game, and read the Charter of the DAO. Until they open, a demo of both explains the project.": "ฟอรัมและคู่มือสำหรับผู้ใหญ่: พูดคุยเรื่องเกม และอ่านกฎบัตรของ DAO ระหว่างที่ยังไม่เปิด เดโมของทั้งสองจะอธิบายโครงการ",
   "Kids": "เด็ก",
   "Teens": "วัยรุ่น",
   "Adults": "ผู้ใหญ่",
@@ -26631,6 +26693,8 @@ const WORDS = {
   "Chat with Pip the Bot": "แชตกับ Pip บอท"
  },
  "fa": {
+  "Community": "انجمن",
+  "The forum and the guide, for adults: talk about the game, and read the Charter of the DAO. Until they open, a demo of both explains the project.": "انجمن گفت‌وگو و راهنما، برای بزرگسالان: درباره بازی گفت‌وگو کنید و منشور DAO را بخوانید. تا وقتی باز شوند، نسخهٔ نمایشی هر دو پروژه را توضیح می‌دهد.",
   "Kids": "کودکان",
   "Teens": "نوجوانان",
   "Adults": "بزرگسالان",
@@ -27490,6 +27554,8 @@ const WORDS = {
   "Chat with Pip the Bot": "گفت‌وگو با پیپ ربات"
  },
  "ur": {
+  "Community": "کمیونٹی",
+  "The forum and the guide, for adults: talk about the game, and read the Charter of the DAO. Until they open, a demo of both explains the project.": "بالغوں کے لیے فورم اور گائیڈ: کھیل کے بارے میں بات کریں اور DAO کا چارٹر پڑھیں۔ جب تک یہ کھلتے نہیں، دونوں کا ڈیمو منصوبہ سمجھاتا ہے۔",
   "Kids": "بچے",
   "Teens": "نوعمر",
   "Adults": "بالغ",
@@ -28349,6 +28415,8 @@ const WORDS = {
   "Chat with Pip the Bot": "پِپ بوٹ سے چیٹ"
  },
  "ms": {
+  "Community": "Komuniti",
+  "The forum and the guide, for adults: talk about the game, and read the Charter of the DAO. Until they open, a demo of both explains the project.": "Forum dan panduan, untuk orang dewasa: berbual tentang permainan dan baca Piagam DAO. Sehingga ia dibuka, demo kedua-duanya menerangkan projek ini.",
   "Kids": "Kanak-kanak",
   "Teens": "Remaja",
   "Adults": "Dewasa",

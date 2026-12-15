@@ -29,6 +29,7 @@ Two buttons stay in the top corner of every page. The gear opens the whole menu:
 | 💌 | **Invite** | A link to send to a friend, so they can play too. |
 | 🎁 | **Donate** | For grown-ups: ways to help the game grow. |
 | ℹ️ | **About** | What the game keeps about you (very little) and the rules it follows. |
+| 🏛️ | **Community** | The forum and the guide, for adults: talk about the game, and read the Charter of the DAO. Until they open, a demo of both explains the project. |
 | 🌐 | **Language** | Choose the language the game speaks. |
 | 🔈 | **Music** | Turn the music on or off. |
 | 🌙 | **Day and night** | Switch between the light page and the dark one. |
