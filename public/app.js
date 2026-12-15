@@ -2734,7 +2734,7 @@ function daoBook() {
     box.replaceChildren(el('h4', { text: t('The book of the Game of Life DAO') }),
       el('p', { class: 'soft', text: t('The Charter, the dukát and the chain in one book. It will change: once every seat of the Senate is filled, one for each field of work and art, the Assembly votes on each new edition, and it is announced here.') }),
       el('div', { class: 'actions' }, [el('a', { class: 'btn', href: `dao/${latest.file}`, target: '_blank', rel: 'noopener', onclick: () => { store.setBookEdition(edition); if (badge) badge.remove(); },
-        text: t('Read the book (PDF, edition {edition})', { edition }) }), badge]));
+        text: t('Read the book (PDF, edition {edition})', { edition }) }), el('a', { class: 'btn', href: 'books.html#dao', text: t('Get it as an NFT') }), badge]));
   }).catch(() => {});
   return box;
 }
