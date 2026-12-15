@@ -474,6 +474,36 @@ The first selection cards did not reach him ("Could not answer the cards give th
 
 **Done:** Pip's spaceship from Mars on the help card and the journey map; what he asks for by age (kids and teens never money); Pip's persona as character traits only (no health words in the public repository); every reply reviewed twice (moderation and a second ChatGPT check) with a safe fixed line on any doubt; the AI disclosure in the chat; Pip's own voice as the roadmap's final goal. All 34 languages translated (11,322 sentences merged). Committed and pushed.
 
+## 77. 15 Dec, afternoon (16:29): Pip's purse, the guardian, the back office
+
+> Now set up a monthly limit for ChatGPT because I can't afford much, so the monthly limit for the Pip GPT will be $20 per month. And he needs to also make sure that we never overreach this goal, and if we reach this goal, then Pip always says, please give me back my voice. I need money for ChatGPT to talk. Something in those lines, just make it funny and make it not like a plea for help or donation. Primarily if it's kids profiles, then Pip asks them just send me a picture or a video directly, upload to our server. Just make sure that the content is kid friendly, so we need a budget of 30 euros for ChatGPT to also do a 10 euro review of the content, so it's not sexual or inappropriate for kids. ChatGPT will be the guardian. Please make a database and meta database about the usage of ChatGPT and Pip, the bot. Now focus only on the back end, which will be accessible only by me, and also will be connected through DAO, so my account, my MetaMask wallet can connect to the back end, and so does anybody else who is part of the DAO and also has a fundraiser or funding privileges. This is a meta tag that we want to capture, whether the user paid for Pip the bot, or whether he's active, or whether he's founder body, or whether he's just a community member, etc. Think meta data are important about this project, so try to capture as much and put them in the NFTs and the DAO.
+
+His answers on the cards: kids send things they made, no faces (films without sound); funders see money and usage only; the DAO book on the DAO page for everyone.
+
+**Done:** $20 a month for Pip's voice and $10 for the guardian ($30 stays under €30), never over; the funny voiceless lines; the guardian for kids' postcards (off until the garden's page exists); the office database (usage per call, totals by day and month); the back office with MetaMask or Keplr; tags and opt-in NFT badges, public counts from five up. Captured as much as the Charter allows: no personal data on the chain (Part I, promise 6), badges only by the holder's choice.
+
+## 78. 15 Dec, afternoon (16:31): the DAO book
+
+> Make this booklet available to all DAO crypto members with notice of adjustments in the future via DAO. When seats will be full.. [each industry, art has its own seating in senate]
+
+**Done:** the book rebuilt from today's Charter with the notice, its editions listed with fingerprints, the attached first draft kept; shown on the DAO page with a "New edition" notice.
+
+## 79. 15 Dec, afternoon (16:36 and 16:40): the dukát, one account, the other voice, 33 generations
+
+> Prepare tokenomics (grab-take-give onomics) for dukát token 20% grab 60% take (project funding) 20% back to community... total supply is 11 666 667, the author locks 49% out of which 20% is used for coffe and living server expenses.. rest is marketing, promotions, gifts, social media, etc.
+
+> The 51% goes to project treasury (swaps pancakeswap etc..)
+
+> The ChatGPT will also have a major role in the DAO community, and that is it will always try to give different voice or reason to the topic discussed. The DAO community is closely tied to the Wikimedia and the forum that we are creating, so make sure that the user can log in with MetaMask as well as traditional registration, social media login across the whole app and its subsidiary applications like Wikipedia and the forum. Thanks. The game of life the decision (live/die) is decided/made after 33 generations die or survive..
+
+**Done:** docs/TOKENOMICS.md and Charter Part IX (with the clash with promise 9 and MiCA written down, not decided for him); MetaMask and name-and-password sign-in next to Google, and the game as the forum's and the wiki's sign-in; Pip as the forum's other voice; games decided after 33 generations.
+
+## 80. 15 Dec, afternoon (16:44): Going Public finally
+
+> Slightly improve the styling, add icons or nice drawings where it's needed, and then proceed polishing the pages one by one, making sure that the content is not repetitive and it's linked between different sites that we have established. Take care of making sure that we are not running in circles, because we have many intros and outros [...] So make it more gamified, make it more presentable. [...] Take screenshots if necessary of every screen and analyze them one by one in the new thread called Going Public finally.
+
+**Done:** a thread of that name screenshotted and polished every page in its own branch; merged afterwards.
+
 ## How Claude answered, in short
 
 - Built what was clear at once; asked only where a wrong guess was costly or touched the rules (the four account questions).

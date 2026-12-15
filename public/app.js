@@ -2533,10 +2533,12 @@ const pages = {
       plain('Players, nicknames and the age answer stay on this device. They are never sent to us.'),
       plain('We do not fingerprint devices or people, and we set no tracking cookies.'),
       withAge(plain('Players under 16 cannot play here, and nothing about them leaves the device.')),
-      plain('Your games stay on this device unless you sign in with Google and choose to add your mosaics to the public gallery. Only then do we save the two drawings, the prophecy and the mosaic. You can change this under Players.'),
+      plain('Your games stay on this device unless you sign in (with Google, MetaMask, or a name and a password) and choose to add your mosaics to the public gallery. Only then do we save the two drawings, the prophecy and the mosaic. You can change this under Players.'),
       plain('Each player sets a 4-digit PIN. It stays on this device as a scrambled code, never the digits.'),
       plain('New players take a quick bot check from Cloudflare (Turnstile). Its answer (possibly human, not verified, or an AI by its own word) is kept only if you sign in with Google.'),
       plain('Signing in with Google: Google checks your password and two-step verification. We keep a scrambled form of your Google account number, your random player tag and number, and the bot-check answer with its date. Never your email, name or photo.'),
+      plain('Signing in with MetaMask: your wallet signs a plain message. We keep a scrambled form of the address, never the address itself. Signing in with a name and a password: we keep a scrambled form of the name and a one-way hash of the password and of your recovery code. No e-mail is asked, so the recovery code is the only way back.'),
+      plain('The forum and the wiki can sign you in with this account. When you say yes, the site learns your public name and a number that means you to that site only, nothing else.'),
       plain('A wallet is saved with your games only once you have proven it is yours with a signature, by joining the DAO. If you choose to share what matters to you most and your age group, those are saved with your games too. The gallery never shows any of them.'),
       plain('If you choose a public profile, your nickname is sent with the games you share and shown with them in the gallery and on the leaderboard. Change your profile under Players to stop.'),
       plain('Wallet players of 18 and over can join the DAO. Joining lists your public wallet address and a made-up name (your nickname, if your profile is public) until you leave. Joining and leaving each take a signature from your wallet: no funds move, and we never see your keys or secret words.'),
@@ -2556,7 +2558,7 @@ const pages = {
       plain('Hostinger hosts our server in a data centre in the European Union. Everything the server keeps is stored there.'),
       plain('Google, only if you sign in with Google: its sign-in screen sees your network address and browser, and checks your password. If the server keeps its data in Google Firebase, that is in an EU location.'),
       plain('Cloudflare, for the Turnstile bot check a new player takes: it sees your network address and browser while it checks.'),
-      plain('OpenAI, when it is switched on: it writes Pip’s replies, checks nicknames that will be shown, and answers your chat with Pip the Bot. It receives only what is listed above. OpenAI is in the United States; the transfer rests on its data processing terms with the EU’s standard contractual clauses.'),
+      plain('OpenAI, when it is switched on: it writes Pip’s replies, checks nicknames that will be shown, and answers your chat with Pip the Bot. It receives only what is listed above. For each call we count what it cost, never what was said, so that the money for it never runs over. OpenAI is in the United States; the transfer rests on its data processing terms with the EU’s standard contractual clauses.'),
       plain('The forum’s e-mail provider, once the forum opens: it sends the forum’s e-mails, so it receives members’ e-mail addresses.'),
     ];
     const kept = [
