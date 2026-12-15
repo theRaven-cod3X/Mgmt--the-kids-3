@@ -1,7 +1,9 @@
 # Builds the Android app (Tauri) on GitHub: an APK to try on a phone and an AAB for Google Play.
-# Runs when started by hand (Actions > Android > Run workflow) or when a tag such as v0.1.0 is pushed.
-# Signed when the repository has these secrets (see docs/MANUAL.md, "The Android app"):
+# Runs when started by hand (Actions > Android > Run workflow, on any branch) or when a tag such as v0.1.0 is pushed.
+# Signed for Google Play when the repository has these secrets (see docs/MANUAL.md, "The Android app"):
 #   ANDROID_KEY_BASE64 (base64 of the upload keystore), ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD
+# Without them: one optimised APK for 64-bit ARM phones, signed with this run's throwaway key. It installs on a phone;
+# Google Play refuses it. The run's summary shows the signing certificate's SHA-256 (for ANDROID_CERT_SHA256).
 name: Android
 on:
   workflow_dispatch:
@@ -9,13 +11,17 @@ on:
     tags: ['v*']
 permissions:
   contents: read
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 120
     env:
-      NDK_HOME: /usr/local/lib/android/sdk/ndk/27.0.12077973
+      NDK_VERSION: 27.0.12077973
       SIGNED: ${{ secrets.ANDROID_KEY_BASE64 != '' }}
+      OUT: src-tauri/gen/android/app/build/outputs
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -27,18 +33,23 @@ jobs:
           java-version: '17'
       - uses: android-actions/setup-android@v3
       - name: Install the Android NDK
-        run: sdkmanager "ndk;27.0.12077973"
+        run: |
+          sdkmanager --install "ndk;$NDK_VERSION" > /dev/null
+          echo "NDK_HOME=$ANDROID_HOME/ndk/$NDK_VERSION" >> "$GITHUB_ENV"
       - uses: dtolnay/rust-toolchain@stable
         with:
-          targets: aarch64-linux-android,armv7-linux-androideabi,i686-linux-android,x86_64-linux-android
+          targets: aarch64-linux-android,armv7-linux-androideabi,x86_64-linux-android
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: src-tauri
       - name: Test the game
         run: npm test
       - name: Create the Android project
-        run: npx --yes @tauri-apps/cli@2 android init --ci
-      - name: Set up signing
+        run: |
+          npx --yes @tauri-apps/cli@2 android init --ci
+          npx --yes @tauri-apps/cli@2 icon src-tauri/app-icon.png
+          node scripts/android-app-links.mjs
+      - name: Set up signing (the upload key)
         env:
           ANDROID_KEY_BASE64: ${{ secrets.ANDROID_KEY_BASE64 }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
@@ -52,16 +63,47 @@ jobs:
             echo "storeFile=$RUNNER_TEMP/keystore.jks"
           } > src-tauri/gen/android/keystore.properties
           node scripts/android-signing.mjs
+      - name: Set up signing (a throwaway key, no upload key yet)
+        if: env.SIGNED != 'true'
+        run: node scripts/android-signing.mjs --throwaway
       - name: Build the APK and the AAB (signed for Google Play)
         if: env.SIGNED == 'true'
-        run: npx --yes @tauri-apps/cli@2 android build --apk --aab
-      - name: Build a debug APK to try on a phone (no signing key yet)
+        run: npx --yes @tauri-apps/cli@2 android build --apk --aab --target aarch64 armv7 x86_64
+      - name: Build an APK to try on a phone
         if: env.SIGNED != 'true'
-        run: npx --yes @tauri-apps/cli@2 android build --apk --debug
+        run: npx --yes @tauri-apps/cli@2 android build --apk --target aarch64
+      - name: Check the APK (App Link, signature) and write the summary
+        run: |
+          tools="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
+          apk="$(find "$OUT/apk" -name '*.apk' | head -1)"
+          test -n "$apk" || { echo "::error::No APK was built."; exit 1; }
+          "$tools/aapt2" dump xmltree --file AndroidManifest.xml "$apk" > "$RUNNER_TEMP/manifest.txt"
+          if ! grep -q 'autoVerify' "$RUNNER_TEMP/manifest.txt" || ! grep -q '/app/return' "$RUNNER_TEMP/manifest.txt"; then
+            cat "$RUNNER_TEMP/manifest.txt"; echo "::error::The App Link for /app/return is missing from the manifest."; exit 1
+          fi
+          "$tools/apksigner" verify --print-certs "$apk" > "$RUNNER_TEMP/certs.txt"
+          sha="$(sed -n 's/.*certificate SHA-256 digest: //p' "$RUNNER_TEMP/certs.txt" | head -1 | tr 'a-f' 'A-F' | sed 's/../&:/g; s/:$//')"
+          key="$([ "$SIGNED" = true ] && echo 'the upload key' || echo 'a throwaway key of this run (installs on a phone; Google Play refuses it)')"
+          {
+            echo "Silent Night X, $(sed -n 's/^ *"version": "\(.*\)",$/\1/p' src-tauri/tauri.conf.json | head -1), commit $GITHUB_SHA"
+            echo "Signed with: $key"
+            echo "Signing certificate SHA-256: $sha"
+            echo
+            find "$OUT" \( -name '*.apk' -o -name '*.aab' \) -printf '%s bytes  %p\n'
+          } | tee "$OUT/build-info.txt"
+          {
+            echo "### Silent Night X for Android"
+            echo
+            echo '```'
+            cat "$OUT/build-info.txt"
+            echo '```'
+            echo "The App Link https://gameoflife.digital/app/return is in the manifest (autoVerify)."
+          } >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:
           name: violent-night-android
           path: |
             src-tauri/gen/android/app/build/outputs/apk/**/*.apk
             src-tauri/gen/android/app/build/outputs/bundle/**/*.aab
+            src-tauri/gen/android/app/build/outputs/build-info.txt
           if-no-files-found: error

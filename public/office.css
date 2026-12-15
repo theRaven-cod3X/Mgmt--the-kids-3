@@ -47,3 +47,12 @@
 .office-section { margin-top: 18px; }
 .days i { max-width: 28px; }
 .office .card ul.tags, .office ul.tags { flex-direction: row; flex-wrap: wrap; padding: 0; gap: 6px; color: var(--ink); }
+/* The app's sign-in in the phone's browser (app-sign-in.html): two steps, the one now in green. */
+.app-steps { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; padding: 0; list-style: none; counter-reset: step; }
+.app-steps li { counter-increment: step; display: flex; align-items: center; gap: 8px; padding: 6px 16px 6px 6px; border: 2px solid var(--ink); border-radius: 999px; font-weight: 800; background: var(--paper, #fff); color: var(--soft); }
+.app-steps li::before { content: counter(step); display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--ink); background: var(--sand); color: var(--ink); }
+.app-steps li.now { color: var(--ink); }
+.app-steps li.now::before, .app-steps li.done::before { background: var(--go-fill, #1F7A45); border-color: var(--go-edge, #145A32); color: #fff; }
+.app-steps li.done::before { content: '✓'; }
+#app-sign-in .mono.big { font-size: 24px; letter-spacing: 0.06em; }
+#app-sign-in .account-password input { min-height: 48px; padding: 0 12px; font: inherit; border: 2px solid var(--ink); border-radius: 12px; background: var(--paper, #fff); color: var(--ink); }
