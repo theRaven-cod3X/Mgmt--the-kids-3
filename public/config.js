@@ -46,6 +46,8 @@ export const HOSTING_REFERRAL = 'https://www.hostinger.com?REFERRALCODE=DLHRUDOL
 export const BOOKS = Object.freeze([
   Object.freeze({ key: 'gaia', title: 'Gaia’s book' }),
   Object.freeze({ key: 'tayo', title: 'Tayo’s book' }),
+  // The DAO's own book (scripts/dao-book.mjs): a free PDF for everyone, and an NFT for a connected wallet (books.html#dao).
+  Object.freeze({ key: 'dao', title: 'The book of the Game of Life DAO' }),
 ]);
 // Pip's places, one site each, all on one server: the crossroads, the game (with crypto, for adults), the garden for
 // kids, the workshop for teenagers, and the shop where kids bring ideas.

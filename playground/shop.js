@@ -9,7 +9,7 @@ import { mountHelp } from './pip-help.js';
 // The same catalogue and prices as the game (BOOKS in public/config.js, PRINT_LEVELS and SIGNED_EDITION in
 // public/tags.js). This page cannot reach those files on its own site, so they are repeated here; a test keeps
 // both the same.
-export const BOOKS = [{ key: 'gaia', title: 'Gaia’s book' }, { key: 'tayo', title: 'Tayo’s book' }];
+export const BOOKS = [{ key: 'gaia', title: 'Gaia’s book' }, { key: 'tayo', title: 'Tayo’s book' }, { key: 'dao', title: 'The book of the Game of Life DAO' }];
 export const LEVELS = [{ name: 'Bronze', price: '0.50 EUR' }, { name: 'Silver', price: '5 EUR' }, { name: 'Gold', price: '50 EUR' }];
 export const SIGNED = { size: 99, price: '5,000,000 USD' };
 export const IDEA_KINDS = [
