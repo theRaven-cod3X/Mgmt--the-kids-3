@@ -3,10 +3,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 
 const REPO = new URL('..', import.meta.url).pathname;
-const files = execFileSync('git', ['ls-files', '-z'], { cwd: REPO, encoding: 'utf8' }).split('\0').filter(Boolean);
+// The tracked files; on the server a release is a plain copy of one commit (git archive), so every file is tracked.
+const SKIP = new Set(['.git', 'node_modules', 'data', 'target', 'gen']);
+/** @param {string} dir @returns {string[]} */
+const walk = (dir) => readdirSync(`${REPO}${dir}`, { withFileTypes: true }).flatMap((e) => SKIP.has(e.name) ? [] : e.isDirectory() ? walk(`${dir}${e.name}/`) : [`${dir}${e.name}`]);
+let files;
+try { files = execFileSync('git', ['ls-files', '-z'], { cwd: REPO, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).split('\0').filter(Boolean); }
+catch { files = walk(''); }
 const PATTERNS = [
   ['a PEM private key', /-----BEGIN [A-Z ]*PRIVATE KEY-----/],
   ['an OpenAI key', /\bsk-(?:proj-)?[A-Za-z0-9_-]{20,}/],
