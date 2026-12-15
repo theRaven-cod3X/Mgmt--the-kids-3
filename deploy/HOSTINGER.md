@@ -114,6 +114,27 @@ less /root/game-setup/deploy/vps-setup.sh
 
 ### Step 5. Run the setup
 
+**The one-step way** (everything at once: the game, Pip's sites, the forum and the wiki, the DAO's public wallets,
+your back office). Look first with `--dry-run`; it changes nothing and prints every step:
+
+```
+sudo python3 /root/game-setup/deploy/setup.py --dry-run \
+  --domains "gameoflife.digital www.gameoflife.digital" \
+  --crossroads "malign.io www.malign.io" --kids "malign.me www.malign.me" \
+  --teens "malign.tech www.malign.tech" --shop "malign.shop www.malign.shop" \
+  --forum forum.gameoflife.digital --wiki wiki.gameoflife.digital \
+  --wallets /root/wallets-public.json --owner-wallets 0xYourMetaMaskAddress
+```
+
+Then the same line without `--dry-run`. The same settings can live in a JSON file (`--config settings.json`, the
+names without the dashes). `--wallets` takes only the public file that `tools/wallets/wallets.py` made on your own
+offline computer (docs/WALLETS.md); the script refuses a file with anything that looks like a secret in it, checks
+every address and proof twice (Python and Node), and installs it as `/etc/game/wallets.json`. Leave out what you do
+not want yet and run it again later. It calls the two scripts below, so the rest of this guide still describes what
+happens.
+
+**Step by step** (only the game and, with the extra names, Pip's sites):
+
 ```
 DOMAINS="gameoflife.digital www.gameoflife.digital" bash /root/game-setup/deploy/vps-setup.sh
 ```

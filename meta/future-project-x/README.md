@@ -4,7 +4,7 @@ The coordinator's list: every worry raised to the owner, and every promise made 
 names who it waits for. When one is settled, move it to *Settled* with the date; never delete it.
 This file is in `meta/future-project-x/` in every repository of the project.
 
-Last updated: 15 December 2026, afternoon (after the ToPublish work).
+Last updated: 15 December 2026, evening (after the dukát's wallets and the screens).
 
 ## Worries
 
@@ -66,7 +66,18 @@ Last updated: 15 December 2026, afternoon (after the ToPublish work).
 - **33 generations:** games are now decided at generation 33 (66 and 132 for grown worlds, which still double). Games saved before were decided at 600 and replay differently; there are none in production yet. *Owner to confirm the doubling.*
 - **Pip's 13 built-in chat lines were never translated** before today (the translation check did not see that file); now they are, by machine. *Translators.*
 
+### Found in the dukát's wallets and the one-step setup (15 Dec, evening)
+- **The treasury is one key** until a multisig or the chain's own DAO module holds it: 51% of the supply behind one set of 24 words. The words on paper and the Shamir shares in three places lower the risk of losing it, not of someone taking it. meta/analysis/DAO-REVIEW.md, finding 2. *Owner.*
+- **The fundraiser takes coins on six chains,** so donations arrive where the DAO has no rules yet: what is received, from whom, and how it is taxed in the Czech Republic is for an accountant; anonymous gifts above the AML limits may have to be refused. *Owner, with an accountant.*
+- **No real chain has seen these wallets.** The addresses and proofs are checked against published test vectors and two separate implementations (Python, Node), but nothing has been sent or signed on a live network. Send a small amount first on each chain and spend it back. *Owner.*
+- **Bitcoin and Tron addresses carry no proof of control** (no message signing standard used here); they are listed, marked as such. *Owner to accept.*
+- **The wallet tool's offline check** tries to reach a few well-known addresses and refuses if one answers; a network that is up but blocks those (a firewall, a hotel login page) still passes. Pull the cable and switch the radio off by hand. *Owner.*
+- **`deploy/setup.py` has never run on a real server,** only as dry runs and stand-ins. Run `--dry-run` first. *Owner.*
+- **The DAO review's eleven findings** (meta/analysis/DAO-REVIEW.md) are open: promise 9 against swaps, MiCA, custody, the 49%, donations, privacy, the chain operator's hot key, bridges, the coin's names, children, one member one vote. *Owner.*
+
 ### Readings to confirm
+- **"Slovácko would make":** read as a folk painting of the Slovácko region on a gold ducat: a red tulip from a heart, blue rosettes, green tendrils, the motto *counted twice, spent once*. *Owner.*
+- **"Fundraiser wallet for each major chain":** read as the Founder's own vault, account 0, on Cosmos, Ethereum, BNB Chain, Solana, Bitcoin and Tron; grab, take and give are Cosmos only. *Owner.*
 - **The wolf:** "a wolf constructed from IPR" was read as a wolf drawn in the game's own cells, an original drawing that is his own IP. *Owner.*
 - **"As much metadata as humanly possible"** was read as everything measurable about worlds and as little as possible about people, as EU law asks. *Owner.*
 - **"beta 0-6"** was read as Beta 0.4 to 0.6, and "AO" as A0, the DAO's preparation. *Owner.*
