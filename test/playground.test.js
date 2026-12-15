@@ -126,6 +126,9 @@ test('the books live on gameoflife.digital: one page each, and the shop’s grow
   const html = readFileSync(path.join(ROOT, 'playground', 'shop.html'), 'utf8');
   const kidsShelf = html.slice(html.indexOf('<section id="kids-shelf"'), html.indexOf('</section>', html.indexOf('<section id="kids-shelf"')));
   assert.equal(kidsShelf.includes('gameoflife.digital'), false);
+  // and the grown-ups' shelf is a link only on the adults' own shop: elsewhere a child is one tap from it
+  assert.match(shop, /if \(!\/\(\^\|\\\.\)gameoflife\\\.digital\$\/\.test\(location\.hostname\)\)/);
+  assert.match(shop, /grown\.querySelectorAll\('a'\)\) a\.replaceWith/);
   assert.ok(BOOKS.length >= 2);
   const sw = readFileSync(path.join(ROOT, 'public', 'sw.js'), 'utf8');
   assert.match(sw, /'books\.html', 'books\.js'/, 'the books page works offline too');
