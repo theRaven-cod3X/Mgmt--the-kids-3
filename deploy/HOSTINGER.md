@@ -495,6 +495,36 @@ rm /etc/ssh/sshd_config.d/00-game-hardening.conf && systemctl reload ssh
 - Node.js 22 gets security fixes until **April 2027**. Before then the game has to move to Node 24. The
   second test job on GitHub ("Node 24, preview only") already shows whether it is ready.
 
+### Only signed commits go live
+
+By default, every commit pushed to `main` goes live within 5 minutes, by whoever pushed it. The game's user can
+read `/etc/game/game.env`, so a bad commit could read every secret in it. Several agents push to this repository,
+so it is worth closing: with a list of allowed signing keys, `game-deploy` makes a commit live only when it is
+signed by one of them. A push alone, by anyone, then changes nothing on the server.
+
+1. **On your own computer, once:** make a signing key (or use the SSH key you already log in with) and tell git
+   to sign with it:
+   ```
+   ssh-keygen -t ed25519 -C "signing" -f ~/.ssh/signing_key
+   git config --global gpg.format ssh
+   git config --global user.signingkey ~/.ssh/signing_key.pub
+   git config --global commit.gpgsign true
+   ```
+2. **On the server, as root:** put the **public** half in the list (one line, nothing secret):
+   ```
+   echo "owner namespaces=\"git\" $(cat signing_key.pub)" > /etc/game/allowed_signers
+   chmod 644 /etc/game/allowed_signers
+   ```
+   Copy `signing_key.pub` there by hand (never the file without `.pub`). `game-deploy --status` now says
+   *Signatures: required*.
+3. **From then on,** the last commit on `main` must be yours, signed. Agents' work arrives in pull requests;
+   you merge them on your own computer with a signed merge commit (`git merge --no-ff -S <branch>`, then
+   `git push`). A merge made with GitHub's button is signed by GitHub, not by you, so it waits: the server says
+   *not signed by a key in /etc/game/allowed_signers* and puts it on hold until a signed commit comes.
+
+`--force` does not skip the signature. To stop requiring it, delete `/etc/game/allowed_signers`. This check is
+in `game-deploy`, which a push never updates: run `vps-setup.sh` again by hand to install it (below).
+
 ### The Hostinger account
 
 The Hostinger account can reset the root password, open a terminal, and delete the server. Protect it at

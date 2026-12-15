@@ -6,6 +6,8 @@
 #   1. Fetch the branch from GitHub into a private copy on this server (the "mirror").
 #   2. Nothing new? Stop, and say nothing.
 #   3. Unpack the new commit into a directory of its own (a "release").
+#   3a. When /etc/game/allowed_signers exists: refuse the commit unless it is signed (SSH signature) by a key listed
+#      there. Then a push alone, by anyone, cannot make code live: only a commit the owner signed can.
 #   4. Run its tests as the powerless user "nobody". If they fail, stop: the live game is untouched.
 #   5. Save a copy of the database.
 #   6. Point "current" at the new release, restart the game, and ask it three times whether it is well.
@@ -34,6 +36,10 @@ STATE_DIR="${STATE_DIR:-/var/lib/game-deploy}"      # what happened last time, a
 DATA_DIR="${DATA_DIR:-/var/lib/game}"               # where the game keeps its database
 ENV_FILE="${ENV_FILE:-/etc/game/game.env}"          # the game's settings (read here only for PORT, STORAGE, SQLITE_PATH)
 CONF_FILE="${CONF_FILE:-/etc/game/deploy.conf}"     # REPO_URL, BRANCH, KEEP_RELEASES, RUN_TESTS
+# The public SSH keys whose signed commits may go live, one "name namespaces=\"git\" ssh-ed25519 AAAA..." line each
+# (the format of ssh-keygen's allowed signers). Root's file, public keys only. Missing: commits are not checked.
+SIGNERS_FILE="${SIGNERS_FILE:-/etc/game/allowed_signers}"
+SSH_KEYGEN="${SSH_KEYGEN:-ssh-keygen}"
 SERVICE="${SERVICE:-game}"                          # the systemd service to restart
 TIMER="${TIMER:-game-deploy.timer}"                 # the timer that runs this script
 SYSTEMCTL="${SYSTEMCTL:-systemctl}"
@@ -117,6 +123,16 @@ point_link() {
 }
 
 record_last() { printf '%s %s %s\n' "$1" "$(now)" "$2" > "$STATE_DIR/last"; }
+
+# Whether commits must be signed: allowed_signers exists and lists at least one key.
+signatures_required() { [ -r "$SIGNERS_FILE" ] && grep -q '[^[:space:]]' "$SIGNERS_FILE"; }
+# True when the commit carries a good SSH signature by a key in allowed_signers. Git asks ssh-keygen to check it:
+# nothing from the repository runs, and this machine's own git settings are not read.
+signed_by_allowed_key() {
+  GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 "$GIT" --git-dir="$REPO_DIR" \
+    -c gpg.format=ssh -c gpg.ssh.program="$SSH_KEYGEN" -c gpg.ssh.allowedSignersFile="$SIGNERS_FILE" \
+    verify-commit "$1" >/dev/null 2>&1
+}
 
 # A commit "on hold" is not tried again by the timer. Without this, a broken commit would be tested, or even
 # made live and taken back, every 5 minutes for ever. The file is called "failed". It has one line for each
@@ -288,6 +304,11 @@ show_status() {
   if [ -r "$STATE_DIR/checked" ] && read -r when result < "$STATE_DIR/checked"; then
     say "Last look at GitHub: $when ($result)"
   fi
+  if signatures_required; then
+    say "Signatures:  required. Only commits signed by a key in $SIGNERS_FILE go live."
+  else
+    say "Signatures:  NOT checked. Any commit pushed to '$BRANCH' can go live. To require signed commits, see deploy/HOSTINGER.md."
+  fi
   if "$SYSTEMCTL" is-enabled "$TIMER" >/dev/null 2>&1 && "$SYSTEMCTL" is-active "$TIMER" >/dev/null 2>&1; then
     say "Auto-deploy: on. A push to '$BRANCH' goes live by itself within about 5 minutes."
   else
@@ -386,6 +407,16 @@ deploy() {
     put_on_hold "$NEW" "refused: it does not continue from the live commit"
     record_last "$NEW" "refused: the history was rewritten"
     fail "Commit $(short "$NEW") does not continue from the live commit $(short "$live"): the history on GitHub was rewritten. Nothing was changed. If you meant to do that, run: game-deploy --force"
+  fi
+
+  # Signed by an allowed key, or not made live. --force does not change this: it is about holds and history only.
+  if signatures_required; then
+    if ! signed_by_allowed_key "$NEW"; then
+      put_on_hold "$NEW" "refused: not signed by a key in $SIGNERS_FILE"
+      record_last "$NEW" "refused: not signed by an allowed key"
+      fail "Commit $(short "$NEW") is not signed by a key in $SIGNERS_FILE, so it was NOT made live. The game is untouched. Sign it (git commit -S, or a signed merge commit) and push again."
+    fi
+    say "Commit $(short "$NEW") is signed by an allowed key."
   fi
 
   say "New commit $(short "$NEW") on '$BRANCH'. Unpacking it."
