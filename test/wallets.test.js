@@ -7,8 +7,8 @@ import { describe, test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
 import { createHash, createHmac, createPrivateKey, createPublicKey, verify as cryptoVerify } from 'node:crypto';
-import { cpSync, mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { cpSync, existsSync, mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { hostname, tmpdir } from 'node:os';
 import net from 'node:net';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -32,7 +32,17 @@ const pythonOk = (bin) => {
   return r.status === 0;
 };
 const PY = ['python3', 'python'].find(pythonOk);
-const skip = PY ? false : 'needs Python 3.9 or newer';
+// On the game server itself the tool refuses everything that touches secrets, by design (tools/wallets/wallets.py,
+// on_game_server): there the full tests are skipped and only that refusal is checked.
+const ON_SERVER = ['/etc/game/game.env', '/etc/game'].some((p) => existsSync(p)) || /^srv\d+|hstgr|gameoflife|violent-?night/i.test(hostname());
+const skip = !PY ? 'needs Python 3.9 or newer' : ON_SERVER ? 'this is the game server, where the tool refuses to touch secrets' : false;
+
+test('on the game server the tool refuses to make keys', { skip: !PY ? 'needs Python 3.9 or newer' : !ON_SERVER && 'not the game server' }, () => {
+  const r = spawnSync(/** @type {string} */ (PY), ['-I', TOOL, 'make', '--words-from-stdin', '--online-ok', '--allow-pipe', '--out', tmpdir()],
+    { input: `${ART}\n${VOTE}\n`, encoding: 'utf8', timeout: 60_000 });
+  assert.notEqual(r.status, 0);
+  assert.match(r.stderr + r.stdout, /game server/);
+});
 
 // Settings from outside that would change what the tool does.
 const cleanEnv = (extra = {}) => {
