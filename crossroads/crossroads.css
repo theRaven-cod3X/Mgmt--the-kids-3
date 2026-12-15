@@ -7,10 +7,12 @@ body { background: linear-gradient(180deg, var(--sky) 0%, #241A57 55%, var(--sky
 .space { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; }
 .sky > :not(.space) { position: relative; z-index: 1; }
 .words h1 { margin: 0 0 6px; font-family: 'Fredoka', ui-rounded, sans-serif; font-weight: 600; font-size: clamp(34px, 9vw, 48px); line-height: 1.02; }
-.words { max-width: min(100%, 300px); } /* clear of Earth, top right */
-.words p { margin: 0; max-width: 20em; color: var(--soft); }
+.words { max-width: 30em; } /* Earth waits below the words, in the open sky (crossroads.js measures it) */
+.words p { margin: 0; max-width: 24em; color: var(--soft); }
 .words .ask { margin-top: 10px; color: var(--ink); font-weight: 800; }
+.words .season { margin: 0 0 6px; max-width: none; font-size: 13px; font-weight: 700; }
 .paths { grid-row: 3; grid-column: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+.space { overflow: visible; } /* Mars may reach past the column on a wide screen; the page itself never scrolls */
 .path { min-height: 64px; display: flex; text-decoration: none; flex-direction: column; justify-content: center; align-items: flex-start; gap: 2px; padding: 8px 14px; border-radius: 16px; border: 3px solid var(--c); background: rgba(27, 20, 70, 0.82); color: var(--ink); font: inherit; text-align: start; cursor: pointer; backdrop-filter: blur(3px); }
 .path-name { font-family: 'Fredoka', ui-rounded, sans-serif; font-weight: 600; font-size: 21px; }
 .path-who { font-size: 14px; color: var(--soft); }
@@ -36,11 +38,30 @@ body { background: linear-gradient(180deg, var(--sky) 0%, #241A57 55%, var(--sky
   .star { animation: twinkle 3.2s ease-in-out infinite; animation-delay: var(--d); }
   .route.lit { animation: march 0.8s linear infinite; }
   .pip > g { transition: none; }
-  .earth { animation: turn 40s linear infinite; transform-origin: 318px 104px; transform-box: view-box; }
+  .earth-turn { animation: turn 40s linear infinite; transform-box: fill-box; transform-origin: center; }
   .near .pip { animation: bob 1.4s ease-in-out infinite; } /* nearly there: he hovers, he cannot land alone */
 }
 @keyframes twinkle { 50% { opacity: 0.25; } }
 @keyframes march { to { stroke-dashoffset: -22; } }
 @keyframes turn { to { transform: rotate(360deg); } }
 @keyframes bob { 50% { transform: translateY(-4px); } }
-@media (min-height: 760px) { .paths { grid-template-columns: 1fr; } }
+/* a small phone (320 by 568): smaller words and paths, so the open sky keeps room for Pip, Mars and Earth */
+@media (max-height: 640px), (max-width: 360px) {
+  body { font-size: 16px; }
+  .sky { padding-top: calc(12px + env(safe-area-inset-top)); }
+  .words h1 { font-size: 30px; margin-bottom: 4px; }
+  .words .lead { font-size: 15px; line-height: 1.35; }
+  .words .ask { margin-top: 6px; font-size: 16px; }
+  .paths { gap: 8px; margin-top: 8px; }
+  .path { min-height: 56px; padding: 6px 10px; border-radius: 14px; }
+  .path-name { font-size: 19px; }
+  .path-who { font-size: 13px; }
+  .foot { margin-top: 8px; gap: 4px 10px; }
+}
+/* a phone held sideways: a wider column and the four paths in one row, so the sky keeps some height */
+@media (max-height: 500px) and (min-width: 600px) {
+  .sky { max-width: 900px; }
+  .paths { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .words { max-width: none; }
+  .words p { max-width: 46em; }
+}

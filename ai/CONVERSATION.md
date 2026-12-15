@@ -460,6 +460,20 @@ Asked because the Charter's founding term is exactly three years: he chose **han
 
 **Done:** every four-digit entry (the PIN, the PIN check, the birth year) is now four digital-clock squares: tap the seven bars on (1) or off (0) to draw each digit; *Done* goes on once all four read as digits. The hidden field stays for keyboards and screen readers, and typed digits light the bars.
 
+## 75. 15 Dec, afternoon (13:55): ToPublish
+
+> Make sure to get to score 10 as much as possible. Spawn new thread called ToPublish. Implement following changes: Pasted content /txt file attached... Then commit and push everything, if you need my input offer selection cards.. Thanks! Gamify the app and each site further so it all is playfully and aligned with roadmap and its stages/phases. Thank you and EU laws :)
+
+The first selection cards did not reach him ("Could not answer the cards give them again and proceed.."). At 13:57 he answered them: the privacy notice names **RTPP** and **privacy@gameoflife.digital**; the community pages stay **hidden until the forum runs**; **GitHub Discussions: yes, turn it on** (the session could not: it is a repository setting only he can switch); **translations: yes, all 34 languages**. He also asked for a business and product analysis of the project and each site in a `meta/` folder.
+
+**Done:** DSA reports for gallery worlds and public nicknames with receipts, hiding after three different reporters and the owner's review through the API (the statement of reasons to the maker, Art. 17, is not built); keyboard and screen-reader play; *Bigger and slower* (`?slow=1`) and the seniors' path; the season line on every site; *Pip's twelve stations*, a sticker book for worlds, and the result screen's ×N streak badge removed (no streaks); the privacy notice with RTPP, privacy@gameoflife.digital, the processors, how long things are kept and the rights; community pages saying *opening soon*; under 13 sent to Pip's garden and 13 to 17 to the workshop; on Pip's places the garden's animal seeds and stickers, the workshop's twelve station puzzles, the shop's sticker picker, the crossroads' small-phone layout and *Which animal comes next?* on Pip's journey; the game's 332 waiting sentences being translated into all 34 languages by separate threads (in progress, merged before the commit); `meta/` with an overview, one file per site, PRODUCT, BUSINESS, GAP, SWOT and READINESS, copied to the-home. Left for him: the mailbox, Discussions, the server, DNS, phones and the legal checks (HANDOVER, Next steps).
+
+## 76. 15 Dec, afternoon
+
+> Additional thread and tasks: Make the Pips journey make sense when he is flying toward earth.. from his homeland Mars... he is asking for help to land his spaceship.. (donations, ideas, drawings, songs, money, etc..) depending which user age group pip is talking to.. Pip will be powered by Chat GPT, prepare PiPs memory based on my psychological profile [kept private here]. Keep the spirit of the author and before pip answers chat gpt will double check that pips responses are correct and wont harm children.. i will use chatgpt for communication on behalf of PiP as he is not LLM yet... we hope his node hosting DAO will provide resources for training PiP LLM. But that is last item on the roadmap and final goal of PiP the chatBOT! Thanks :)
+
+**Done:** Pip's spaceship from Mars on the help card and the journey map; what he asks for by age (kids and teens never money); Pip's persona as character traits only (no health words in the public repository); every reply reviewed twice (moderation and a second ChatGPT check) with a safe fixed line on any doubt; the AI disclosure in the chat; Pip's own voice as the roadmap's final goal. All 34 languages translated (11,322 sentences merged). Committed and pushed.
+
 ## How Claude answered, in short
 
 - Built what was clear at once; asked only where a wrong guess was costly or touched the rules (the four account questions).

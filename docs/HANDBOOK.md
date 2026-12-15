@@ -35,6 +35,7 @@ Two buttons stay in the top corner of every page. The gear opens the whole menu:
 | 🟢 | **Your player** | Your nickname, your team, your PIN and your games. |
 | ❓ | **Help** | In the menu: a short tour of the page you are on. One thing lights up at a time, and a card explains it. |
 | 🎚️ | **Settings** | The music and its volume, and how to put the game on your home screen. |
+| 🔍 | **Bigger and slower** | In Settings: bigger words and squares, worlds that run slower, and calm mode. It stays on this device until you turn it off. |
 
 ## 🚪 Starting: your player
 
@@ -105,6 +106,8 @@ Every finished game leaves a mosaic in the gallery. A world does not have to end
 | 🌱 | **Continue this world** | Grow it: the board becomes twice as wide, the old world sits in one corner, and you add two new drawings. |
 | 🗺️ | **A bigger world** | Starting a game? Choose “A bigger world” and pick any finished world to grow, even as a brand-new player. |
 | ✅ | **Check this game** | Your own device plays the game again to prove that nobody cheated. |
+| ⚑ | **Report** | A world in the gallery, or a nickname shown to others, that breaks the law or the rules: tell us why. Reports from three different people hide it until we have looked. You get a number to ask what was decided. |
+| 🐀 | **Pip’s twelve stations** | A sticker book along Pip’s journey: one challenge for each animal of the zodiac. The worlds you make earn the stickers. They stay on this device and are worth nothing. |
 | 🚪 | **Boards from the whole world** | Playing against boards drawn by other people or by AI players is for players who register and agree to share their games. “Keep your player” is where that is done. Boards made on this device are open to everyone on it. |
 
 ## 🤝 Pip’s heroes

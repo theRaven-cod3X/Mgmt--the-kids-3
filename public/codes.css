@@ -40,3 +40,5 @@ body.codes-body { height: auto; min-height: 100%; overflow: visible; }
 .seal.ok { color: var(--go); border-color: var(--go); }
 .seal.bad { color: #fff; background: var(--wine, #7A1F3D); border-color: var(--wine-edge, #4A0E22); }
 .seal.wait { color: var(--busy); border-color: var(--busy-line); font-style: italic; }
+/* The community page: the forum's and the guide's doors (community.js), or the card that says they open soon. */
+#doors { display: flex; flex-direction: column; gap: 18px; }

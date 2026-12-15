@@ -7,9 +7,12 @@ This guide puts the game's community on the same Hostinger VPS as the game:
 | `https://forum.gameoflife.digital` | The forum: talk, proposals, polls, flags | **Discourse** |
 | `https://wiki.gameoflife.digital` | The wiki: the Charter, and everything the community writes down | **MediaWiki**, the software Wikipedia runs on |
 
-**Both are for adults only (18+).** The kids' page (malign.me), the teenagers' page (malign.tech) and Pip's shop
-(malign.shop) never link here: a test (`test/community.test.js`) checks it. Only the adults' game links here, on
-the *Pip's games* page, and only for a player who said they are an adult.
+**Both are for adults only (18+).** Every site has a page called *Community* (the owner's wish, 15 Dec 2026). On the
+garden (malign.me), the workshop (malign.tech), the shop (malign.shop) and the crossroads (malign.io), its doors open
+only after a guardian's question, written in words (`community.js`); nothing else on those sites links here, and a test
+(`test/community.test.js`) checks it. The adults' game links here on its own Community page and on *Pip's games*, for a
+player who said they are an adult. Until the forum and wiki run, every Community page says *opening soon* (one switch
+each: `COMMUNITY_OPEN` in `public/config.js`, `OPEN` in `community.js`).
 
 Both programs are open source and are used **exactly as their makers ship them**: no fork, no change to their
 code. So every security update they publish applies here as it is. The script only installs and configures them.

@@ -53,8 +53,13 @@ export const BOOKS = Object.freeze([
 // only (deploy/COMMUNITY.md). Only the adults' game links to them: never the kids', the teenagers' or the shop's pages.
 export const SITES = { crossroads: 'https://malign.io', crypto: 'https://gameoflife.digital', kids: 'https://malign.me', teens: 'https://malign.tech', shop: 'https://malign.shop',
   forum: 'https://forum.gameoflife.digital', wiki: 'https://wiki.gameoflife.digital' };
-// Turn on once deploy/community-setup.sh has run and the forum and wiki answer: until then the game shows no links to them.
-export const COMMUNITY_OPEN = true;
+// Turn on once deploy/community-setup.sh has run and the forum and wiki answer: until then the game shows no links to them,
+// and community.html says it opens soon. The one switch for both.
+export const COMMUNITY_OPEN = false;
+// Who answers for the players' data (the GDPR's controller) and where to write: privacy questions, the rights of access
+// and erasure, and reports that need an answer by e-mail. The owner chose these on 15 Dec 2026. The mailbox must exist
+// before the game goes live. Shown on the About page and in the report card.
+export const PRIVACY_CONTACT = Object.freeze({ controller: 'RTPP', email: 'privacy@gameoflife.digital' });
 // The owner's public key, for checking the signed books (Ed25519, base64url). Its private half is never on the
 // server or in the repository: the owner keeps it on his own machine (or a hardware device). Empty until he makes
 // the key with  node scripts/sign-tags.mjs new-key --key <file on his machine>  and pastes the printed line here.

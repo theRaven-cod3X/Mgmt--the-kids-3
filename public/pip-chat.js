@@ -9,6 +9,8 @@ const TOPICS = [
   [/life|conway|glider|cell/i, 'In the Game of Life a square lives on with two or three neighbours, and a new one is born with exactly three. From that come gliders, flowers and whole worlds.'],
   [/dao|crypto|wallet|cosmos|blockchain|token/i, 'The DAO is a club for players of 18 and over, with a Cosmos wallet. I give no money advice. Your crypto wallet, your funds, your fun.'],
   [/privacy|data|soukrom|daten|datos/i, 'Our messages stay on this device. When ChatGPT answers for me, your message goes to OpenAI and nothing is kept by the game. Please never share personal details.'],
+  // The season and Pip's journey: {season} is filled in by the game with the zodiac year and Pip's station.
+  [/season|zodiac|lunar|station|sticker|journey|roadmap|horoscope|horoskop/i, '{season} Every world you make can earn one of my twelve stickers: look in Pip’s twelve stations.'],
   [/grow|continue|bigger|world/i, 'Open a world in the gallery and press Continue this world. The board doubles, and so do the drawings and the time it may live.'],
 ];
 /** @param {string} text @returns {string} */
@@ -18,3 +20,5 @@ export function pipAnswer(text) {
 }
 export const PIP_UNKIND = 'Let’s keep it kind here, please. Want to talk about the game instead?';
 export const PIP_CARE = 'I am only a game bot, but I care about you. Please talk to someone you trust right now. If you are in danger, call 112 or your local emergency number.';
+// The fixed safe line: sent by the server when the second check of Pip's reply does not say yes (server/pip.js).
+export const PIP_RETHINK = 'Oops, my words got tangled on the way down from Mars, so I kept them to myself. Ask me about the rules, the teams, Beep or growing worlds.';

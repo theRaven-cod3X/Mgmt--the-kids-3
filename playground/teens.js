@@ -1,15 +1,20 @@
-// Pip's workshop: the Game of Life for teenagers. A 16 by 16 board, the three rules, patterns, and the prophecy
-// that the adults' game is built on. The score lives in this page only. Nothing is kept and nothing is sent.
+// Pip's workshop: the Game of Life for teenagers. A 16 by 16 board, the three rules, patterns, the prophecy that
+// the adults' game is built on, and twelve stations with a puzzle each (stations.js), one for every stage of Pip's
+// journey. The score and the stamps live in this page only. Nothing is kept and nothing is sent.
 import { createBoard, living, settle, SHAPES, PIP } from './life-toy.js';
+import { STATIONS } from './stations.js';
+import { seasonLine, STATION } from './season.js';
 import { mountHelp } from './pip-help.js';
 
 const $ = (/** @type {string} */ id) => /** @type {HTMLElement} */ (document.getElementById(id));
 const SIZE = 16, CAP = 400, PACE = [800, 500, 300, 160, 80];
 $('pip').innerHTML = PIP;
+$('season').textContent = seasonLine();
 mountHelp({ audience: 'teens', here: 'workshop' }); // Pip, nearly on Earth, asks for help
 const play = $('play'), verdict = $('verdict'), speed = /** @type {HTMLInputElement} */ ($('speed'));
 const board = createBoard({ mount: $('board'), size: SIZE, label: 'The board: sixteen rows of sixteen squares', speed: PACE[2], onChange: ({ cells, generation, playing }) => {
   play.textContent = playing ? 'Pause' : 'Play';
+  play.classList.toggle('is-playing', playing);
   $('generation').textContent = String(generation);
   $('alive').textContent = String(living(cells));
 } });
@@ -42,3 +47,62 @@ function prophesy(saysAlive) {
 }
 $('lives').addEventListener('click', () => prophesy(true));
 $('dies').addEventListener('click', () => prophesy(false));
+
+// ---------- the twelve stations ----------
+// The first station's puzzle waits under the board; pick another station and its puzzle takes the place. Check the
+// board against it; a solved station gets a stamp that lasts until the page is closed. No timer, no streak, nothing
+// to lose.
+/** @type {Set<string>} */
+const solved = new Set();
+/** @type {Map<string, HTMLButtonElement>} */
+const buttons = new Map();
+let chosen = /** @type {(typeof STATIONS)[number] | null} */ (null);
+const goal = $('goal'), said = $('goal-said');
+
+/** The button's words for a screen reader: which station, and whether it is stamped. @param {(typeof STATIONS)[number]} s */
+const labelOf = (s) => `Station ${s.id}, the ${s.animal}${Number(s.id) === STATION.at ? ', where Pip is now' : ''}${solved.has(s.id) ? ', solved' : ''}`;
+for (const s of STATIONS) {
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'station'; b.dataset.id = s.id;
+  b.setAttribute('aria-pressed', 'false');
+  b.setAttribute('aria-label', labelOf(s));
+  b.append(Object.assign(document.createElement('span'), { className: 'station-emoji', textContent: s.emoji }),
+    Object.assign(document.createElement('span'), { className: 'station-name', textContent: `${s.id} ${s.animal}` }),
+    Object.assign(document.createElement('span'), { className: 'station-stamp', textContent: 'Solved' }));
+  if (Number(s.id) === STATION.at) b.append(Object.assign(document.createElement('span'), { className: 'station-pip', textContent: 'Pip is here' }));
+  b.addEventListener('click', () => choose(s));
+  buttons.set(s.id, b);
+  const li = document.createElement('li');
+  li.append(b);
+  $('stations').append(li);
+}
+
+/** @param {(typeof STATIONS)[number]} s @param {boolean} [focus] move the keyboard to the puzzle */
+function choose(s, focus = true) {
+  chosen = s;
+  for (const [id, b] of buttons) b.setAttribute('aria-pressed', String(id === s.id));
+  $('goal-title').textContent = `Station ${s.id}: the ${s.animal} ${s.emoji}`;
+  const myth = $('goal-myth');
+  myth.replaceChildren(Object.assign(document.createElement('i'), { textContent: `${s.myth.name}.` }), ` ${s.myth.line} `,
+    Object.assign(document.createElement('span'), { className: 'goal-phase', textContent: s.phase }));
+  $('goal-task').textContent = s.task;
+  $('goal-hint').textContent = s.hint;
+  /** @type {HTMLDetailsElement} */ (goal.querySelector('details')).open = false;
+  said.textContent = solved.has(s.id) ? 'Solved already. Try another way, or another station.' : 'Make it on the board above, then check it.';
+  if (focus) $('goal-title').focus();
+}
+choose(STATIONS[0], false);
+
+$('check').addEventListener('click', () => {
+  if (!chosen) return;
+  const { ok, said: words } = chosen.check(board.cells, SIZE);
+  if (ok) {
+    solved.add(chosen.id);
+    const b = /** @type {HTMLButtonElement} */ (buttons.get(chosen.id));
+    b.classList.add('is-solved');
+    b.setAttribute('aria-label', labelOf(chosen));
+  }
+  const all = solved.size === STATIONS.length;
+  said.textContent = ok ? `Solved! ${words}${all ? ' That is all twelve: the whole journey, from the Rat to the Pig.' : ''}` : `Not yet. ${words}`;
+  said.classList.toggle('is-solved', ok);
+});

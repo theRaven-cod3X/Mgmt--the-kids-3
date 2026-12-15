@@ -25,6 +25,13 @@ import { gameProof } from '../dao.js';
  */
 /** @typedef {{ day: string, root: string, games: number, chain_id: string, tx_hash: string, height: number | null, at: string }} AnchorRow */
 /** @typedef {{ n: number }} CountRow */
+/**
+ * @typedef {{ id: string, kind: string, target: string, reason: string, note: string | null, reporter: string, day: string, created_at: string,
+ *   status: string, decided_at: string | null }} ReportRow
+ */
+/** @typedef {{ kind: string, target: string, state: string, since: string, statement: string | null }} ModerationRow */
+/** @typedef {import('../types.js').Report} Report */
+/** @typedef {import('../types.js').Moderation} Moderation */
 
 export const SERIES_SIZE = 500_000; // player numbers per series: 0_000000 to 0_999999 holds at most this many, then 1_…
 
@@ -41,6 +48,11 @@ const toProfile = (r) => (r ? { address: r.address, handle: r.handle, name: r.na
 const toAccount = (r) => (r ? { id: r.id, subHash: r.sub_hash, tag: r.tag, userId: r.user_id, human: r.human, humanAt: r.human_at, mfa: r.mfa, createdAt: r.created_at, lastAt: r.last_at, team: r.team ?? null, wallet: r.wallet ?? null } : null);
 /** @type {(r: AnchorRow | undefined) => Anchor | null} */
 const toAnchor = (r) => (r ? { day: r.day, root: r.root, games: r.games, chainId: r.chain_id, txHash: r.tx_hash, height: r.height, at: r.at } : null);
+/** @type {(r: ReportRow) => Report} */
+const toReport = (r) => ({ id: r.id, kind: /** @type {Report['kind']} */ (r.kind), target: r.target, reason: r.reason, note: r.note ?? null, reporter: r.reporter, day: r.day,
+  createdAt: r.created_at, status: /** @type {Report['status']} */ (r.status), decidedAt: r.decided_at ?? null });
+/** @type {(r: ModerationRow) => Moderation} */
+const toModeration = (r) => ({ kind: /** @type {Moderation['kind']} */ (r.kind), target: r.target, state: /** @type {Moderation['state']} */ (r.state), since: r.since, statement: r.statement ?? null });
 
 /** @param {{ dbPath: string }} options @returns {Store} */
 export function createSqliteStore({ dbPath }) {
@@ -82,7 +94,16 @@ export function createSqliteStore({ dbPath }) {
       human TEXT NOT NULL, human_at TEXT, mfa TEXT NOT NULL, created_at TEXT NOT NULL, last_at TEXT NOT NULL);
     -- Sign-in sessions: only a hash of each session token, with its expiry.
     CREATE TABLE IF NOT EXISTS sessions (hash TEXT PRIMARY KEY, account_id TEXT NOT NULL, expires_at TEXT NOT NULL);
-    CREATE INDEX IF NOT EXISTS sessions_account ON sessions (account_id);`);
+    CREATE INDEX IF NOT EXISTS sessions_account ON sessions (account_id);
+    -- Reports (the DSA's notice and action), added on 15 Dec 2026; an older database gets the two tables on start.
+    -- No network address is ever written: reporter is a one-way code made with a key that is thrown away at midnight.
+    CREATE TABLE IF NOT EXISTS reports (id TEXT PRIMARY KEY, kind TEXT NOT NULL, target TEXT NOT NULL, reason TEXT NOT NULL, note TEXT,
+      reporter TEXT NOT NULL, day TEXT NOT NULL, created_at TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'open', decided_at TEXT);
+    CREATE INDEX IF NOT EXISTS reports_item ON reports (kind, target, status);
+    CREATE INDEX IF NOT EXISTS reports_status ON reports (status, created_at);
+    -- What happened to a reported world or nickname: hidden by reports, then kept or removed by the owner's decision.
+    CREATE TABLE IF NOT EXISTS moderation (kind TEXT NOT NULL, target TEXT NOT NULL, state TEXT NOT NULL, since TEXT NOT NULL, statement TEXT,
+      PRIMARY KEY (kind, target));`);
   // An account's team and proven wallet came later too.
   const accountColumns = db.prepare('PRAGMA table_info(accounts)').all().map((c) => c.name);
   for (const name of ['team', 'wallet']) if (!accountColumns.includes(name)) db.exec(`ALTER TABLE accounts ADD COLUMN ${name} TEXT`);
@@ -221,6 +242,27 @@ export function createSqliteStore({ dbPath }) {
     async saveSession(s) { db.prepare('INSERT INTO sessions (hash, account_id, expires_at) VALUES (?, ?, ?)').run(s.hash, s.accountId, s.expiresAt); },
     async getSession(hash) { const r = /** @type {{ hash: string, account_id: string, expires_at: string } | undefined} */ (db.prepare('SELECT * FROM sessions WHERE hash = ?').get(hash)); return r ? { hash: r.hash, accountId: r.account_id, expiresAt: r.expires_at } : null; },
     async deleteSession(hash) { db.prepare('DELETE FROM sessions WHERE hash = ?').run(hash); },
+    // ---------- reports and what was decided about them ----------
+    async saveReport(r) {
+      db.prepare(`INSERT INTO reports (id, kind, target, reason, note, reporter, day, created_at, status, decided_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+        .run(r.id, r.kind, r.target, r.reason, r.note ?? null, r.reporter, r.day, r.createdAt, r.status, r.decidedAt ?? null);
+    },
+    async getReport(id) { const r = /** @type {ReportRow | undefined} */ (db.prepare('SELECT * FROM reports WHERE id = ?').get(id)); return r ? toReport(r) : null; },
+    async itemReports(kind, target, status = 'open') {
+      return (/** @type {ReportRow[]} */ (db.prepare('SELECT * FROM reports WHERE kind = ? AND target = ? AND status = ? ORDER BY created_at ASC, id ASC').all(kind, target, status))).map(toReport);
+    },
+    async listReports({ status = 'open', limit = 500 } = {}) {
+      return (/** @type {ReportRow[]} */ (db.prepare('SELECT * FROM reports WHERE status = ? ORDER BY created_at DESC, id DESC LIMIT ?').all(status, limit))).map(toReport);
+    },
+    async decideReports(kind, target, status, at) {
+      return Number(db.prepare("UPDATE reports SET status = ?, decided_at = ? WHERE kind = ? AND target = ? AND status = 'open'").run(status, at, kind, target).changes);
+    },
+    async pruneReports(before) { return Number(db.prepare("DELETE FROM reports WHERE status != 'open' AND decided_at IS NOT NULL AND decided_at < ?").run(before).changes); },
+    async saveModeration(m) {
+      db.prepare(`INSERT INTO moderation (kind, target, state, since, statement) VALUES (?, ?, ?, ?, ?)
+        ON CONFLICT (kind, target) DO UPDATE SET state = excluded.state, since = excluded.since, statement = excluded.statement`).run(m.kind, m.target, m.state, m.since, m.statement ?? null);
+    },
+    async listModeration() { return (/** @type {ModerationRow[]} */ (db.prepare('SELECT * FROM moderation ORDER BY since ASC, kind ASC, target ASC').all())).map(toModeration); },
     async close() { db.close(); },
   };
 }

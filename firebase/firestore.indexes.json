@@ -3,7 +3,8 @@
     { "collectionGroup": "mosaics", "queryScope": "COLLECTION", "fields": [ { "fieldPath": "is_crypto", "order": "ASCENDING" }, { "fieldPath": "created_at", "order": "DESCENDING" } ] },
     { "collectionGroup": "mosaics", "queryScope": "COLLECTION", "fields": [ { "fieldPath": "is_public", "order": "ASCENDING" }, { "fieldPath": "created_at", "order": "DESCENDING" } ] },
     { "collectionGroup": "mosaics", "queryScope": "COLLECTION", "fields": [ { "fieldPath": "player_tag", "order": "ASCENDING" }, { "fieldPath": "created_at", "order": "DESCENDING" } ] },
-    { "collectionGroup": "players", "queryScope": "COLLECTION", "fields": [ { "fieldPath": "wins", "order": "DESCENDING" }, { "fieldPath": "games", "order": "ASCENDING" } ] }
+    { "collectionGroup": "players", "queryScope": "COLLECTION", "fields": [ { "fieldPath": "wins", "order": "DESCENDING" }, { "fieldPath": "games", "order": "ASCENDING" } ] },
+    { "collectionGroup": "reports", "queryScope": "COLLECTION", "fields": [ { "fieldPath": "status", "order": "ASCENDING" }, { "fieldPath": "created_at", "order": "DESCENDING" } ] }
   ],
   "fieldOverrides": [
     { "collectionGroup": "mosaics", "fieldPath": "small", "indexes": [] },

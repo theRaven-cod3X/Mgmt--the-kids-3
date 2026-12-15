@@ -76,7 +76,7 @@ const RAW = [
     window: { from: '2026-12-12', to: '2026-12-14', text: '12 to 14 December 2026', provisional: false },
     doneWhen: 'The whole game runs from a fresh copy of the code with one command, and every role (player, member, senator, Founder) is written down.',
     status: 'verified', evidence: ['package.json', 'server/server.js', 'deploy/vps-setup.sh', 'GOVERNANCE.md', 'LICENSING.md', 'docs/CHARTER.md'],
-    carried: [{ what: 'Name the contact for the privacy notice: a contact address or a legal entity.', to: '07', owner: 'The Founder' }],
+    carried: [{ what: 'Create the privacy@gameoflife.digital mailbox and read it: the privacy notice already names RTPP and that address.', to: '07', owner: 'The Founder' }],
   },
   {
     id: '03', role: 'Test the riskiest assumption.', phase: 'A0', versions: ['A0'],
@@ -131,7 +131,7 @@ const RAW = [
     goal: 'Go live on Christmas Day: the five sites open to everyone, and the first real players heard.',
     deliverable: 'Alpha 0.1 live on 25 December 2026. Alpha 0.2 in January 2027, with what the first players asked for.',
     owner: 'The Founder (domains, server, keys) and the coding agents (fixes)', ownerProvisional: false, dependsOn: ['06'],
-    needs: ['the registration of gameoflife.digital', 'the five domains pointing at the VPS', 'the VPS set up with its one command', 'the sign-in, bot-check and Pip the Bot keys on the server', 'a contact in the privacy notice', 'GitHub Discussions with an Ideas category'],
+    needs: ['the registration of gameoflife.digital', 'the five domains pointing at the VPS', 'the VPS set up with its one command', 'the sign-in, bot-check and Pip the Bot keys on the server', 'the privacy@gameoflife.digital mailbox that the privacy notice names', 'GitHub Discussions with an Ideas category'],
     window: { from: '2026-12-25', to: '2027-02-05', text: 'Alpha 0.1 on 25 December 2026; Alpha 0.2 in January 2027 (proposed); to the end of the Year of the Fire Horse, 5 February 2027', provisional: false },
     doneWhen: 'The five domains open over HTTPS, a game is played and shared from a phone on mobile data, and the first players’ feedback is written down and answered in 0.2.',
     status: 'blocked', evidence: ['deploy/HOSTINGER.md', 'ai/HANDOVER.md'], carried: [],
@@ -187,11 +187,12 @@ const RAW = [
     myth: { name: 'The Calydonian hunt', line: 'All the heroes together, and the honour shared.', wiki: wiki('Calydonian_boar') },
     symbol: 'The Pig, and the wild boar in Japan, close the twelve and stand for plenty and generosity, and the hunt for the Calydonian boar brought heroes from all over Greece together: close the cycle together, and share the honour.',
     goal: 'The Omega: the founding term ends, the control seat passes to the DAO, and everyone who helped is thanked.',
-    deliverable: 'The admin key handed to the DAO’s own contract, the elected Senate seated, honours for contributors, and the next cycle’s stage 01 written down with an owner.',
+    deliverable: 'The admin key handed to the DAO’s own contract, the elected Senate seated, honours for contributors, and the next cycle’s stage 01 written down with an owner. The final goal it hands on: Pip’s own voice. Pip the chatbot speaks through ChatGPT for now; the next cycle trains an open model of his own on the DAO’s hosting nodes, if the Assembly decides so.',
     owner: 'The Founder, then the Senate', ownerProvisional: false, dependsOn: ['11'], needs: [],
     window: { from: '2030-04-25', to: '2030-04-25', text: '25 April 2030, the end of the founding term, in the Year of the Metal Dog', provisional: false },
     doneWhen: 'The Founder holds no key that governs anything, every open item is carried into the next cycle with an owner and a next step, and the next cycle has its stage 01.',
-    status: 'proposed', evidence: ['docs/CHARTER.md', 'public/governance.js'], carried: [],
+    status: 'proposed', evidence: ['docs/CHARTER.md', 'public/governance.js'],
+    carried: [{ what: 'Pip’s own voice: an open language model of his own, trained on the DAO’s hosting nodes, decided by the Assembly. The final goal of Pip the chatbot.', to: '01', owner: 'The Founder, then the Senate' }],
   },
 ];
 
@@ -241,7 +242,7 @@ export const NOW = Object.freeze({
 const ACTIONS = [
   { who: 'The Founder', what: 'Finish the registration of gameoflife.digital, and point all five domains at the VPS: an A record for each name and its www.', by: '2026-12-20', provisional: true },
   { who: 'The Founder, with the coding agent', what: 'Run the one setup command on the VPS, put the sign-in, bot-check and Pip the Bot keys in /etc/game/game.env, and walk the release checklist on two real phones.', by: '2026-12-22', provisional: true },
-  { who: 'The Founder', what: 'Choose the contact for the privacy notice, and turn on GitHub Discussions with an Ideas category: Pip’s shop and the pilot’s feedback both point there.', by: '2026-12-22', provisional: true },
+  { who: 'The Founder', what: 'Create the privacy@gameoflife.digital mailbox that the privacy notice names, and turn on GitHub Discussions with an Ideas category (Settings, General, Features, Discussions): Pip’s shop and the pilot’s feedback both point there.', by: '2026-12-22', provisional: true },
 ];
 export const NEXT_ACTIONS = Object.freeze(ACTIONS.map((a) => Object.freeze(a)));
 
@@ -250,8 +251,8 @@ export const NEXT_ACTIONS = Object.freeze(ACTIONS.map((a) => Object.freeze(a)));
 const BLOCKING = [
   { what: 'The registration of gameoflife.digital is not finished.', blocks: '07', owner: 'The Founder' },
   { what: 'The VPS is not set up yet, so no site is live.', blocks: '07', owner: 'The Founder' },
-  { what: 'The privacy notice names no contact. The GDPR asks for one before personal data is processed (Article 13).', blocks: '07', owner: 'The Founder' },
-  { what: 'GitHub Discussions is off, so the ideas corner that Pip’s shop sends grown-ups to does not exist yet.', blocks: '07', owner: 'The Founder' },
+  { what: 'The privacy notice names RTPP and privacy@gameoflife.digital, as the GDPR asks (Article 13), but the mailbox does not exist yet. The owner must create it before launch.', blocks: '07', owner: 'The Founder' },
+  { what: 'GitHub Discussions is off, so the ideas corner that Pip’s shop sends grown-ups to does not exist yet. The owner must switch it on (Settings, General, Features, Discussions); the coding session could not.', blocks: '07', owner: 'The Founder' },
 ];
 export const BLOCKERS = Object.freeze(BLOCKING.map((b) => Object.freeze(b)));
 
@@ -259,7 +260,7 @@ export const BLOCKERS = Object.freeze(BLOCKING.map((b) => Object.freeze(b)));
  * Decisions only the Founder can make and has not made yet. On 15 December 2026 he settled the last four: the
  * founding term runs from 25 April 2027 to 25 April 2030, the official Alpha writes the day fingerprints only, the
  * Founder and the coding agents own stages 07 to 11, and every stage ends by the handover in the Year of the Metal
- * Dog. A missing contact or key is a blocker, not a decision: see BLOCKERS.
+ * Dog. A missing mailbox or key is a blocker, not a decision: see BLOCKERS.
  * @type {readonly string[]}
  */
 export const DECISIONS = Object.freeze([]);

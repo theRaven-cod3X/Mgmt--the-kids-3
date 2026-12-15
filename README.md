@@ -37,6 +37,7 @@ This page is for kids. Grown-ups, [your corner is at the bottom](#-grown-ups-cor
 | 🧪 learn the secret rules | [The three rules of Life](#-the-three-rules-of-life) |
 | 🎛️ know what every button does | [The handbook](docs/HANDBOOK.md) |
 | 🤝 meet my heroes | [Pip's heroes: the goal](#-pips-heroes-the-goal) |
+| 🌱 play in my garden or my workshop | [Pip's places on Earth](#-pips-places-on-earth) |
 | 🏅 collect quests | [Your quests](#-your-quests) |
 | 💡 share an idea or fix something | [Help Pip](#-help-pip) |
 | 🤓 run the game on my computer | [For geeks](#-for-geeks-three-commands) |
@@ -204,11 +205,28 @@ I hope they will all play together one day: draw a world, make a prophecy, and s
 
 ---
 
+## 🌱 Pip's places on Earth
+
+Grown-ups play the game. Kids and teenagers have places of their own. They open on Christmas Day, keep nothing and send nothing.
+
+| Place | For | What you do there |
+|---|---|---|
+| 🪐 **Mars** · malign.io | everyone | Pick your flight path to Earth. Then follow **Pip’s journey** and play *Which animal comes next?* |
+| 🌻 **Pip's garden** · malign.me | kids under 13 | Plant the twelve animals of the zodiac as seeds made of squares, press play, and collect their stickers on the garden's sheet. |
+| 🔧 **Pip's workshop** · malign.tech | 13 to 17 | Twelve stations, one puzzle each: make a shape that freezes, one that flips, one that flies. |
+| 🛍️ **Pip's shop** · malign.shop | everyone | Kids never pay. Draw an idea, stick an animal on it, and get a postcard to show a grown-up. |
+
+The stickers belong to the garden and last until you close the page. Nobody counts them, and nothing asks you to come back. The forum and the guide for grown-ups say *opening soon* until they really run.
+
+---
+
 ## 🛤️ The road ahead
 
 <img src="docs/images/planet.png" width="300" align="right" alt="A little smiling planet with presents circling around it">
 
-Pip is flying from Mars to Earth, and he is not there yet. Twelve stations on the way, one for each animal of the zodiac: [Pip’s journey](docs/roadmap/ROADMAP.md). He is at station 6, the 🐍 Snake.
+Pip is flying from Mars to Earth, and he is not there yet. Twelve stations on the way, one for each animal of the zodiac: [Pip’s journey](docs/roadmap/ROADMAP.md). He is at station 6, the 🐍 Snake. Every page says so in one small line, the season, and its zodiac year turns at the Lunar New Year.
+
+In the game, a world you make can earn a sticker for one of my twelve stations: a world that freezes earns the 🐂 Ox, a glider still flying earns the 🐅 Tiger. The sticker belongs to the world, stays on your device and is worth nothing but a smile. No streaks, no timers.
 
 | | Stage | What it means |
 |:-:|---|---|
@@ -266,7 +284,7 @@ Draw this on the small square and wake it up. It walks! It is called a **glider*
 ## 🛡️ Stay safe
 
 > **How old do you need to be?**
-> - 🎮 **The game** is for players of **18 and over**. If you are younger, the game shows Santa flying me down to Earth, and you can still do everything on this page with paper and a pencil.
+> - 🎮 **The game** is for players of **18 and over**. If you are younger, the game shows Santa flying me down to Earth and opens a door to my garden (under 13) or my workshop (13 to 17), and you can still do everything on this page with paper and a pencil.
 > - 🐙 **A GitHub account** is for people of **13 and over**. That is GitHub's rule. If you are younger, look and write here together with a grown-up, on their account.
 
 > **Five promises** 🤞
@@ -311,12 +329,17 @@ The game is plain web files and one small server. No build step, no outside libr
 
 - 📘 **[The manual](docs/MANUAL.md)**: how the game works, what it keeps, how to run it, how it is built.
 - 📖 **[The handbook](docs/HANDBOOK.md)**: every button, explained.
-- 🔒 **Privacy.** No adverts and no tracking. Players and ages stay on the device unless a player chooses a public profile or shares an answer. Games are shared only by players who choose to sign in. A few outside services are optional and off unless the person running the server turns them on: a Cloudflare bot check, Google sign-in, ChatGPT for Pip's words and nickname checks, and optionally Google Firestore storage and a Cosmos chain. The details are in [the manual, section 5](docs/MANUAL.md#5-what-the-game-knows-about-you).
+- 🔒 **Privacy.** **RTPP** makes the game and answers for its data; write to **privacy@gameoflife.digital** (the About page says the same, with every company involved and your rights). No adverts and no tracking. Players and ages stay on the device unless a player chooses a public profile or shares an answer. Games are shared only by players who choose to sign in. A few outside services are optional and off unless the person running the server turns them on: a Cloudflare bot check, Google sign-in, ChatGPT for Pip's words and nickname checks, and optionally Google Firestore storage and a Cosmos chain. The details are in [the manual, section 5](docs/MANUAL.md#5-what-the-game-knows-about-you).
+- ⚑ **Reports.** Any world in the public gallery and any nickname shown to others can be reported, as the EU's Digital Services Act asks (Art. 16). The reporter gets a receipt number (`R-` and eight letters), and three different reporters hide the item until the owner has looked. How it works: [the manual, section 7](docs/MANUAL.md#reports-notice-and-action).
+- ⌨️ **Keyboard, screen readers, seniors.** Every board and round can be played with the keyboard alone, and screen readers hear each square and how a running world is doing. **Bigger and slower** (in Settings, or [gameoflife.digital/?slow=1](https://gameoflife.digital/?slow=1)) makes everything larger and calmer.
+- 🐀 **Pip's twelve stations.** A sticker book in the game, one station for each stage of [the roadmap](docs/roadmap/ROADMAP.md). Stickers are earned by what a world did, never by anything about the player, and they stay on the device.
 - 🎯 **One main game.** The Game of Life against Beep is the main game: every player can play it and it stays on the device. Playing against boards from the whole world, drawn by other people or by AI players, is for players who signed in and agreed to share their games. Boards made on the same device stay open to everyone on it. The other small games are extras.
 - 🔲 **Codes.** The page [`/codes.html`](public/codes.html) makes a QR code that carries its own identifier, which book it is (chosen from the catalogue, never a typed title), place, quality and the price the quality sets, and reads one back. Nothing is sent anywhere and no database is asked; the place is whatever you type, never where the device is. For many at once: `node scripts/tags.mjs --count 10 --book gaia`. A code can be copied, so it says what a thing is, not who owns it. It is a tool for grown-ups and nothing can be bought with it.
 - 🧒 **Age.** The game is for adults: 18 and over. So are its crypto features: *your crypto wallet, your funds, your fun. Don't use crypto if you are a newbie or a kid.*
 - 🤝 **Taking part.** [Contributing](CONTRIBUTING.md) · [How we decide](GOVERNANCE.md) · [The DAO's Charter](docs/CHARTER.md) · [The chain](docs/CHAIN.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [Security](SECURITY.md) · [Licence](LICENSING.md)
 - 🖥️ **Running your own server.** [A Hostinger VPS, step by step](deploy/HOSTINGER.md).
+- 🗣️ **Community.** The forum and the guide (the wiki with the Charter) are for adults. Until they run, every Community page says *opening soon*.
+- 📊 **Business and product.** The analysis of each site, readiness scores, the gaps and a SWOT live in [`meta/`](meta/README.md).
 - 🤖 **For AI helpers.** Start with [README-AI.md](README-AI.md) and the [`ai/`](ai/) folder.
 
 ---

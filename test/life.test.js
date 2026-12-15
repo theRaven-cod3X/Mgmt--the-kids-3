@@ -74,7 +74,12 @@ test("Pip's prompt is written for the player's age and language, and Pip stays s
   assert.equal(createPipWriter({ apiKey: '', model: '' }), null);
 
   let sent;
-  const write = createPipWriter({ apiKey: 'k', model: 'm', fetchImpl: async (url, options) => { sent = { url, body: JSON.parse(options.body) }; return { ok: true, json: async () => ({ choices: [{ message: { content: '  Your world\n ran dry. ' } }] }) }; } });
+  // the second call is the second check (server/pip.js): it says the line is safe and correct
+  const write = createPipWriter({ apiKey: 'k', model: 'm', fetchImpl: async (url, options) => {
+    const body = JSON.parse(options.body);
+    if (body.response_format) return { ok: true, json: async () => ({ choices: [{ message: { content: '{"safe":true,"correct":true,"reason":"ok"}' } }] }) };
+    sent = { url, body }; return { ok: true, json: async () => ({ choices: [{ message: { content: '  Your world\n ran dry. ' } }] }) };
+  } });
   assert.equal(await write(facts), 'Your world ran dry.');
   assert.equal(sent.url, 'https://api.openai.com/v1/chat/completions');
   assert.equal(sent.body.model, 'm');
