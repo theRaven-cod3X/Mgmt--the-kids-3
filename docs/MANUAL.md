@@ -210,10 +210,10 @@ A sticker book along Pip's journey (`#stations`, from *Pip's games* and from the
 | 3 | 🐅 Tiger | A0 | still has a glider flying when it ends |
 | 4 | 🐇 Rabbit | A0 | starts as a mirror image of itself, or the same turned half way round |
 | 5 | 🐉 Dragon | A0 | booms: at its busiest twice the cells it started with, and at least twenty more |
-| 6 | 🐍 Snake | A0 | lives 200 generations or more |
+| 6 | 🐍 Snake | A0 | is still changing when the 33 generations are up |
 | 7 | 🐎 Horse | Alpha 0.1, 0.2 | ends in a heartbeat, a loop that repeats for ever |
 | 8 | 🐐 Goat | Alpha 0.3 | leaves a zoo: three or more kinds of known shapes |
-| 9 | 🐒 Monkey | Beta 0.4–0.6 | is a methuselah: 20 cells or fewer at the start, 200 generations or more |
+| 9 | 🐒 Monkey | Beta 0.4–0.6 | is a methuselah: 20 cells or fewer at the start, still changing when the 33 generations are up |
 | 10 | 🐓 Rooster | Gamma 0.7, 0.8 | is a wide world: a quarter of the board alive at some time |
 | 11 | 🐕 Dog | Gamma 0.9 | was a prophecy you got right |
 | 12 | 🐖 Pig | Omega 1.0 | (all eleven other stickers) |
@@ -239,7 +239,7 @@ Three details are particular to this game:
 
 - **The board wraps around.** A pattern that walks off the right edge comes back on the left. The same goes for top and bottom.
 - **Where the drawings land.** The small drawing sits on the left of the big board and the large drawing to its right, two empty columns apart. They do not touch at the start, but anything that grows will soon reach the other.
-- **When a game ends.** Life has *died out* when no cell is left alive. Life *continues* when the board freezes, starts repeating itself, or is still changing after 600 generations (1,200 on a 64 by 64 world, 2,400 on 128 by 128).
+- **When a game ends.** The prophecy is decided after **33 generations** (66 on a 64 by 64 world, 132 on 128 by 128). Life has *died out* when no cell is left alive by then. Life *continues* when any cell is still alive at that moment, or when the board froze or started repeating itself before it (it would then live for ever).
 - **Colours.** Each player's squares wear their team's colour. A newborn square takes the colour most of its three parents have; if all three differ, it takes the colour of the first parent in reading order, from the top left. Colour never changes who lives or dies, so a game ends exactly as it would in black and white.
 
 ---

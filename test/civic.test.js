@@ -125,23 +125,23 @@ const EMPTY16 = '0'.repeat(256);
 const truth = (small) => { const run = createRun(fromDigits(small), fromDigits(EMPTY16)).finish(); return { alive: run.alive === true, generations: run.gen, ending: run.ending }; };
 const BLOCK = drawing([[3, 3], [4, 3], [3, 4], [4, 4]]); // still at once
 const BLINKER = drawing([[2, 3], [3, 3], [4, 3]]); // repeats after two
-const GLIDER = drawing([[1, 0], [2, 1], [0, 2], [1, 2], [2, 2]]); // travels round the board before it repeats
+const TEE = drawing([[2, 2], [3, 2], [4, 2], [3, 3]]); // a T of four: it grows into a traffic light of four blinkers, and settles last within the 33 generations
 
 test('the long life: the chain replays every entry; the longest life that settles wins, and a lie counts for nothing', () => {
   const w = gamesWindow(GENESIS, 0), at = w.opens + DAY;
-  const block = truth(BLOCK), blinker = truth(BLINKER), glider = truth(GLIDER);
-  assert.ok(glider.generations > blinker.generations && blinker.generations > block.generations);
-  assert.notEqual(glider.ending, 'restless');
+  const block = truth(BLOCK), blinker = truth(BLINKER), tee = truth(TEE);
+  assert.ok(tee.generations > blinker.generations && blinker.generations > block.generations);
+  assert.notEqual(tee.ending, 'restless');
   const entries = [
     { by: 'ana', small: BLOCK, big: EMPTY16, at, claimed: block },
     { by: 'bo', small: BLINKER, big: EMPTY16, at, claimed: blinker },
-    { by: 'cy', small: GLIDER, big: EMPTY16, at: at + DAY, claimed: glider },
+    { by: 'cy', small: TEE, big: EMPTY16, at: at + DAY, claimed: tee },
     { by: 'dee', small: BLOCK, big: EMPTY16, at, claimed: { alive: true, generations: 599 } }, // a lie: refused by the replay
-    { by: 'eve', small: GLIDER, big: EMPTY16, at: w.opens - DAY, claimed: glider }, // before the Games
+    { by: 'eve', small: TEE, big: EMPTY16, at: w.opens - DAY, claimed: tee }, // before the Games
     { by: 'ana', small: BLINKER, big: EMPTY16, at: at + DAY, claimed: blinker }, // Ana's better entry counts
   ];
   const r = longLife(entries, w, 'beacon');
-  assert.deepEqual([r.winner, r.generations], ['cy', glider.generations]);
+  assert.deepEqual([r.winner, r.generations], ['cy', tee.generations]);
   assert.deepEqual(r.entrants, ['ana', 'bo', 'cy']);
   // a tie in generations: fewer starting cells first, then whoever was first
   const tie = longLife([{ by: 'late', small: BLINKER, big: EMPTY16, at: at + DAY, claimed: blinker }, { by: 'early', small: BLINKER, big: EMPTY16, at, claimed: blinker }], w, 'beacon');

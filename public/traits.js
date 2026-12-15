@@ -139,7 +139,7 @@ export function worldFacts(run, start) {
   };
   const b = facts.badges;
   b.push(run.ending === 'empty' ? 'empty-sky' : run.ending === 'still' ? 'still-life' : run.ending === 'loop' ? 'heartbeat' : 'still-going');
-  if (startCells > 0 && startCells <= 20 && run.gen >= 200) b.push('methuselah');
+  if (startCells > 0 && startCells <= 20 && run.ending === 'restless') b.push('methuselah'); // so little, still changing when the count ends
   if (patterns.glider) b.push('glider');
   if (peakCells >= startCells * 2 && peakCells - startCells >= 20) b.push('boom');
   if (facts.territoryShare >= 25) b.push('wide');

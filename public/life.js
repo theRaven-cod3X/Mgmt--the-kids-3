@@ -2,7 +2,7 @@
 // two drawings (8 x 8 and 16 x 16) are placed side by side on a 32 x 32 board and run to their end.
 //
 // Worlds can grow: a player may continue someone else's world. Each time, the board doubles in width,
-// the drawings double, and so does the number of generations the world may run (level 1: 64 x 64 and 1,200).
+// the drawings double, and so does the number of generations the world may run (level 1: 64 x 64 and 66).
 //
 // Cells carry a team colour: 0 is empty, 1 red, 2 green, 3 blue. Colour never changes who lives or dies,
 // so a game's outcome is the same as in black and white. A surviving cell keeps its colour; a new cell takes
@@ -41,13 +41,13 @@
  * @property {() => Preview} tick
  */
 export const N = 32;
-export const CAP = 600; // generations after which a still-changing board counts as "life continues"
+export const CAP = 33; // the generation at which the prophecy is decided: any cell still alive then means "life continues"
 export const MAX_LEVEL = 2; // in Alpha a world can grow to 128 x 128
 export const TEAMS = ['red', 'green', 'blue'];
 /** @param {string | null | undefined} team @returns {1 | 2 | 3} */
 export const colorOf = (team) => (team === 'red' ? 1 : team === 'green' ? 2 : 3); // games from before teams were blue
 /** @param {number} [level] @returns {{ board: number, small: number, big: number, cap: number, hints: [number, number] }} */
-export const sizes = (level = 0) => ({ board: N << level, small: 8 << level, big: 16 << level, cap: CAP << level, hints: [40 << level, 90 << level] });
+export const sizes = (level = 0) => ({ board: N << level, small: 8 << level, big: 16 << level, cap: CAP << level, hints: [CAP << level, CAP << level] }); // each drawing alone runs as long as the game itself
 
 /** @param {Cells} g @param {number} [n] @returns {Uint8Array} */
 export function step(g, n = N) {

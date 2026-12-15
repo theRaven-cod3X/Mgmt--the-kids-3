@@ -1,7 +1,7 @@
 // World facts: measured from a world's run, the same on the device and on the server, and only ever about the world.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createWorld, step, endState } from '../public/life.js';
+import { createWorld, step, endState, N as SIDE, CAP } from '../public/life.js';
 import { worldFacts, shapeKey, groups, symmetryOf, isFacts, BADGES } from '../public/traits.js';
 import { createServer } from '../server/server.js';
 
@@ -36,12 +36,16 @@ test('the patterns left at the end are named: blocks, blinkers in either phase, 
   assert.equal(shapeKey(groups(edge, N)[0]), shapeKey([[0, 0], [1, 0], [0, 1], [1, 1]]));
 });
 
-test('five cells, a long story: the R-pentomino is a Methuselah, a boom, and leaves a zoo', () => {
-  const f = measure(boardWith([[1, 0], [2, 0], [0, 1], [1, 1], [1, 2]], [14, 14]));
+test('five cells, a long story: the R-pentomino is a Methuselah and a boom, still changing when the 33 generations are up', () => {
+  const f = worldFacts(createWorld(boardWith([[1, 0], [2, 0], [0, 1], [1, 1], [1, 2]], [14, 14]), SIDE, CAP).finish(), boardWith([[1, 0], [2, 0], [0, 1], [1, 1], [1, 2]], [14, 14]));
   assert.equal(f.startCells, 5);
-  assert.ok(f.generations >= 200);
-  for (const badge of ['methuselah', 'boom', 'wide']) assert.ok(f.badges.includes(/** @type {any} */ (badge)), badge);
-  assert.ok(f.peakCells > 100 && f.peakAt > 0 && f.peakAt <= f.generations);
+  assert.equal(f.generations, 33);
+  assert.equal(f.ending, 'restless');
+  for (const badge of ['methuselah', 'boom']) assert.ok(f.badges.includes(/** @type {any} */ (badge)), badge);
+  // Run longer, it settles into a zoo: and then it is no Methuselah, because it is no longer changing.
+  const long = measure(boardWith([[1, 0], [2, 0], [0, 1], [1, 1], [1, 2]], [14, 14]));
+  assert.ok(long.generations >= 200 && long.badges.includes('wide') && !long.badges.includes('methuselah'));
+  assert.ok(f.peakCells > 20 && f.peakAt > 0 && f.peakAt <= f.generations);
   assert.ok(f.territory <= N * N && f.territoryShare === Math.round((f.territory / (N * N)) * 100));
   assert.ok(isFacts(f));
 });

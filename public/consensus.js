@@ -196,5 +196,5 @@ export function proveGame({ small, big, level = 0, parentEnd = null, claimed }) 
   return { ok: true, alive, generations, ending: run.ending };
 }
 
-// The classic board, for anyone reading the numbers: 32 x 32 cells for up to 600 generations.
+// The classic board, for anyone reading the numbers: 32 x 32 cells for up to 33 generations.
 export const CLASSIC_WORK = N * N * CAP;

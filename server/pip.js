@@ -102,6 +102,7 @@ export function gameFacts() {
     'Violent Night is a small game built on Conway\'s Game of Life, for players aged 18 and over.',
     `The player draws a small and a bigger pattern, they meet on a big board, and the player predicts whether life continues or dies out; ${AI_NAME}, the game's AI, always bets the opposite.`,
     'The rules of Life: a living square with two or three living neighbours lives on, an empty square with exactly three living neighbours comes alive, and every other square dies or stays empty.',
+    'The prophecy is decided after 33 generations (66 on a world grown once, 132 on one grown twice): if any square is still alive then, life continued; if every square died before, life died out.',
     `Players are in the red, green or blue team, and every win against ${AI_NAME} counts for their team. Any shared world can be continued on a board twice as big. Scores are faces from thrilled to really sad, with a little angel alien in the middle.`,
     'Adults may join the game\'s DAO with a Cosmos wallet; the game gives no financial advice.',
     `The season now: ${seasonLine()} Pip is on a journey of twelve stations from Mars to Earth, one for each animal of the zodiac, and every world a player makes can earn a sticker at a station. The zodiac is a story here, never a prediction.`,
