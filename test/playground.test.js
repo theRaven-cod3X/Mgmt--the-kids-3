@@ -51,7 +51,7 @@ test('an empty board is empty, one seed dies, and a board at the cap is still al
 });
 
 const files = (dir) => readdirSync(path.join(ROOT, dir)).map((f) => [`${dir}/${f}`, readFileSync(path.join(ROOT, dir, f), 'utf8')]);
-const ALLOWED = ['https://malign.io', 'https://malign.me', 'https://malign.tech', 'https://malign.shop', 'https://gameoflife.digital', 'https://github.com/theRaven-cod3X/mgmt--the-kids-3/discussions/categories/ideas', 'https://gameoflife.digital/books.html', 'https://github.com/theRaven-cod3X/mgmt--the-kids-3',
+const ALLOWED = ['https://malign.io', 'https://malign.me', 'https://malign.tech', 'https://malign.shop', 'https://gameoflife.digital', 'https://gameoflife.digital/?slow=1', 'https://github.com/theRaven-cod3X/mgmt--the-kids-3/discussions/categories/ideas', 'https://gameoflife.digital/books.html', 'https://github.com/theRaven-cod3X/mgmt--the-kids-3',
   'https://github.com/theRaven-cod3X/mgmt--the-kids-3/blob/main/docs/roadmap/ROADMAP.md', 'https://github.com/theRaven-cod3X/mgmt--the-kids-3/blob/main/docs/roadmap/ZODIAC_PRESETS.md'];
 
 test('these pages keep nothing and send nothing', () => {
@@ -71,14 +71,15 @@ test('these pages keep nothing and send nothing', () => {
   }
 });
 
-test('every path of the crossroads lands: kids on malign.me, teenagers on malign.tech, adults on gameoflife.digital', () => {
+test('every path of the crossroads lands: kids on malign.me, teenagers on malign.tech, adults on gameoflife.digital, seniors in its slow play', () => {
   const source = readFileSync(path.join(ROOT, 'crossroads', 'crossroads.js'), 'utf8');
   const paths = [...source.matchAll(/\{ key: '(\w+)', name: '[^']+', who: '[^']+', colour: '#[0-9A-F]{6}', to: (null|'[^']+'), place: '[^']+' \}/g)].map((m) => [m[1], m[2].replace(/'/g, '')]);
-  assert.deepEqual(paths, [['kids', 'https://malign.me'], ['teens', 'https://malign.tech'], ['adults', 'https://gameoflife.digital'], ['seniors', 'https://gameoflife.digital']]);
-  // and with scripts off, the same three places are plain links
+  assert.deepEqual(paths, [['kids', 'https://malign.me'], ['teens', 'https://malign.tech'], ['adults', 'https://gameoflife.digital'], ['seniors', 'https://gameoflife.digital/?slow=1']]);
+  assert.match(source, /to: 'https:\/\/gameoflife\.digital\/\?slow=1', place: 'the Game of Life, slow and big' \}/);
+  // and with scripts off, the same four places are plain links
   const page = readFileSync(path.join(ROOT, 'crossroads', 'index.html'), 'utf8');
   const plain = page.slice(page.indexOf('<noscript>'), page.indexOf('</noscript>'));
-  for (const address of ['https://malign.me', 'https://malign.tech', 'https://gameoflife.digital']) assert.ok(plain.includes(`href="${address}"`), address);
+  for (const address of ['https://malign.me', 'https://malign.tech', 'https://gameoflife.digital', 'https://gameoflife.digital/?slow=1']) assert.ok(plain.includes(`href="${address}"`), address);
   // a page that comes back from the browser's memory puts Pip back on Mars
   assert.match(source, /addEventListener\('pageshow'/);
 });

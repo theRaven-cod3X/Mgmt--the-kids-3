@@ -1,5 +1,6 @@
 import { API_URL } from './config.js';
 import { isFacts } from './traits.js';
+import { REPORT_REF, REPORT_STATUSES } from './reports.js';
 
 // What the server sends back, as server/server.js writes it. The checking goes both ways: the server checks
 // everything the browser sends, and the browser checks every answer here before the game uses it. An answer that
@@ -45,6 +46,8 @@ import { isFacts } from './traits.js';
  * @typedef {{ milestone: string } & ({ enabled: false } | { enabled: true, network: string, chainId: string, prefix: string, operator: string, contract: string | null, admin: string | null, members: unknown, lastAnchor: object | null, lastSync: string | null, error: string | null })} ChainStatus
  * @typedef {{ games: number, wins: number }} Tally
  * @typedef {{ games: number, worldWins: number, pipWins: number, pip: { betContinues: Tally, betDiesOut: Tally }, values: { value: string, players: number }[], teams: Record<string, Tally> }} World
+ * @typedef {{ ref: string, status: import('./reports.js').ReportStatus, receivedAt: string, decidedAt: string | null }} ReportReceipt
+ * @typedef {{ kind: import('./reports.js').ReportKind, id?: string, handle?: string, reason: string, note?: string, goodFaith: true }} ReportNotice
  */
 
 /**
@@ -94,6 +97,10 @@ export const SHAPES = {
   ledgerProof: (a) => isObject(a) && text(a.id) && GAME_ID.test(/** @type {string} */ (a.id)) && text(a.proof) && HEX64.test(/** @type {string} */ (a.proof)) && (a.root === null || (text(a.root) && HEX64.test(/** @type {string} */ (a.root))))
     && Array.isArray(a.path) && a.path.length <= 64 && a.path.every((p) => isObject(p) && (p.side === 'left' || p.side === 'right') && text(p.hash) && HEX64.test(/** @type {string} */ (p.hash))),
   chain: (a) => isObject(a) && text(a.milestone, 20) && typeof a.enabled === 'boolean',
+  // A report's receipt, when it is sent and whenever its sender asks where it stands.
+  report: (a) => isObject(a) && text(a.ref, 20) && REPORT_REF.test(/** @type {string} */ (a.ref)) && REPORT_STATUSES.includes(/** @type {import('./reports.js').ReportStatus} */ (a.status))
+    && text(a.receivedAt, 40) && !Number.isNaN(Date.parse(/** @type {string} */ (a.receivedAt))) && (a.decidedAt === null || (text(a.decidedAt, 40) && !Number.isNaN(Date.parse(/** @type {string} */ (a.decidedAt)))))
+    && (a.status === 'open') === (a.decidedAt === null),
 };
 /**
  * The answer, once it has the shape it must have. Otherwise an error, as if the server had not answered.
@@ -164,4 +171,9 @@ export const api = {
   erasePlayer: (tag, session) => checked(call('/players', { method: 'DELETE', headers: { 'x-player-tag': tag, ...bearer(session) } }), 'erased'),
   /** @type {(id: string, token: string) => Promise<null>} */
   deleteGame: (id, token) => call('/mosaics/' + encodeURIComponent(id), { method: 'DELETE', headers: { 'x-delete-token': token } }),
+  // Reports (notice and action): send one, and ask later where it stands by its receipt number.
+  /** @type {(notice: ReportNotice) => Promise<ReportReceipt>} */
+  report: (notice) => checked(call('/reports', { method: 'POST', body: JSON.stringify(notice) }), 'report'),
+  /** @type {(ref: string) => Promise<ReportReceipt>} */
+  reportStatus: (ref) => checked(call('/reports/' + encodeURIComponent(ref)), 'report'),
 };

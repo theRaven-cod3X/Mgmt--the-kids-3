@@ -494,7 +494,7 @@ STORAGE=sqlite
 SQLITE_PATH=/var/lib/game/life.db
 
 # The three secrets below were made for this server by the setup script. Nobody else has seen them.
-# Opens the owner's totals at /api/stats.
+# Opens the owner's totals at /api/stats and the review of reports at /api/reports.
 ADMIN_TOKEN=$admin
 # Signs nickname approvals so they survive a restart.
 NICKNAME_SECRET=$nickname

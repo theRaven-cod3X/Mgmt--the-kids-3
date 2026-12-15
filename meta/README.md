@@ -1,0 +1,36 @@
+# meta: the project seen from outside the code
+
+This folder holds the business and product analysis of Violent Night and its sites: what the project is, who each part is for, where it stands, and what is left. It holds no code and changes nothing in the game.
+
+*Last updated: 15 December 2026. Paths in backticks are paths in theRaven-cod3X/mgmt--the-kids-3.*
+
+## Index
+
+| File | What it holds |
+| --- | --- |
+| [project/OVERVIEW.md](project/OVERVIEW.md) | The project as a whole: purpose, story, the five domains, the DAO, the roadmap, principles, architecture. |
+| [sites/gameoflife-digital.md](sites/gameoflife-digital.md) | The adults' game and every page of it, with books.html and codes.html. |
+| [sites/malign-io.md](sites/malign-io.md) | The crossroads on Mars, Pip's journey (the roadmap) and its Community page. |
+| [sites/malign-me.md](sites/malign-me.md) | Pip's garden, for kids. |
+| [sites/malign-tech.md](sites/malign-tech.md) | Pip's workshop, for teenagers. |
+| [sites/malign-shop.md](sites/malign-shop.md) | Pip's shop: the kids' idea box and the grown-ups' shelf. |
+| [sites/community.md](sites/community.md) | The forum and the wiki, and the Community pages that lead to them. |
+| [sites/seniors.md](sites/seniors.md) | The Seniors audience, which has no site of its own yet. |
+| [analysis/SWOT.md](analysis/SWOT.md) | Strengths, weaknesses, opportunities and threats, for the whole and for each audience. |
+| [analysis/GAP.md](analysis/GAP.md) | Where we are against each milestone, by area, with owner and priority. |
+| [analysis/BUSINESS.md](analysis/BUSINESS.md) | Value, positioning, revenue and cost lines, launch plan, KPIs, risks, the legal map. |
+| [analysis/PRODUCT.md](analysis/PRODUCT.md) | Personas, jobs, journeys, feature inventory, gamification by stage, metrics, backlog. |
+| [analysis/READINESS.md](analysis/READINESS.md) | The scorecard per site, what 10 / 10 means, and what each step adds. |
+| [future-project-x/README.md](future-project-x/README.md) | The coordinator's list of worries and future promises. Kept by the coordinator; not part of this analysis. |
+
+## How to keep it current
+
+- **When a site changes**, update its file in `sites/` and, if a step on its ladder is done, its score in `analysis/READINESS.md`.
+- **Move a status or a score only with evidence**: a test, a file, or a live check. Use the roadmap's words: verified, in progress, proposed, blocked.
+- **After each release** (0.1, 0.2, 0.3 and on), re-score every site, refresh the SWOT's weaknesses, and move done items out of `analysis/GAP.md`.
+- **Worries and promises** go in `future-project-x/README.md`, which the coordinator keeps. Link to it; do not copy it here.
+- **Market and legal statements** stay marked as general knowledge or estimates until someone checks them. Never present a guess as a statistic.
+- **Never write the owner's real name, birth year, home city or any other personal detail.** Sign as RTPP 🙏❤️.
+- **The second repository** (the-home) keeps a copy of this folder. After changing a file here, copy it there and keep the one-line note at its top.
+
+RTPP 🙏❤️

@@ -7,6 +7,9 @@ const THEME_KEY = 'gol.theme';
 const SOUND_KEY = 'gol.sound';
 const MUSIC_KEY = 'gol.musicVolume';
 const MUSIC_DEFAULT = 50; // percent
+const SLOW_KEY = 'gol.slow'; // Bigger and slower
+const REPORTS_KEY = 'gol.reports'; // receipts of the reports sent from this device, so their senders can ask what was decided
+const REPORTS_KEPT = 30;
 const COLORS = ['#1F5FA8', '#B5462F', '#3E9B5F', '#E39B1C', '#7A4FA3', '#12305C'];
 
 /**
@@ -67,7 +70,9 @@ const COLORS = ['#1F5FA8', '#B5462F', '#3E9B5F', '#E39B1C', '#7A4FA3', '#12305C'
  * @property {{ name: string, why: string }} [hero]
  * @property {unknown} [dreams]
  * @property {{ value?: string, ageGroup?: string | null }} [answers] from older versions
+ * @property {Record<string, string>} [stickers] Pip's twelve stations: station ('01' to '12') → the world that earned it
  */
+/** @typedef {{ ref: string, at: string, kind: 'world' | 'name' }} ReportReceipt a report sent from this device: its number, when, and what it was about */
 
 /**
  * What localStorage holds under `key`, or `fallback`. The stored shape is the one this file wrote.
@@ -142,6 +147,14 @@ export const store = {
   /** @returns {boolean} */
   creditsSeen: () => read(SEEN_KEY, false),
   markCreditsSeen() { write(SEEN_KEY, true); },
+  /** @returns {boolean} */
+  slow: () => read(SLOW_KEY, /** @type {boolean} */ (false)) === true,
+  /** @param {boolean} on */
+  setSlow(on) { write(SLOW_KEY, !!on); },
+  /** @returns {ReportReceipt[]} newest first */
+  reports: () => { const list = read(REPORTS_KEY, /** @type {ReportReceipt[]} */ ([])); return Array.isArray(list) ? list.filter((r) => r && typeof r.ref === 'string') : []; },
+  /** @param {ReportReceipt} receipt */
+  addReport(receipt) { write(REPORTS_KEY, [receipt, ...store.reports().filter((r) => r.ref !== receipt.ref)].slice(0, REPORTS_KEPT)); },
   /** @returns {string | null} */
   language: () => read(LANG_KEY, /** @type {string | null} */ (null)),
   /** @param {string} code */

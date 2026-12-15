@@ -51,6 +51,31 @@ export interface Account {
 }
 export interface Session { hash: string; accountId: string; expiresAt: string }
 
+// ---------- reports (the DSA's notice and action) ----------
+// One report. `reporter` is a one-way code of the reporter's network address and the item, made with a key that is
+// kept in memory and thrown away at midnight UTC: it tells two reporters apart on the same day and nothing more.
+export interface Report {
+  id: string; // the receipt number, R-ABCD2345
+  kind: 'world' | 'name';
+  target: string; // a game's ID, or a nickname exactly as it was shown
+  reason: string;
+  note: string | null; // the reporter's own words, at most 300 characters
+  reporter: string;
+  day: string; // YYYY-MM-DD, UTC
+  createdAt: string;
+  status: 'open' | 'kept' | 'removed';
+  decidedAt: string | null;
+}
+// What happened to a reported item: hidden by reports until the owner looks, then kept or removed by his decision.
+export interface Moderation {
+  kind: 'world' | 'name';
+  target: string;
+  state: 'hidden' | 'kept' | 'removed';
+  since: string;
+  statement: string | null; // the owner's reasons, for a decision
+}
+export interface ReportQuery { status?: 'open' | 'kept' | 'removed'; limit?: number }
+
 // ---------- totals ----------
 export interface LeaderRow { tag: string; wins: number; games: number; publicName: string | null; userId: string | null }
 export interface Side { games: number; lost: number }
@@ -95,6 +120,15 @@ export interface Store {
   saveSession(s: Session): Promise<void>;
   getSession(hash: string): Promise<Session | null>;
   deleteSession(hash: string): Promise<void>;
+  // reports and what was decided about them
+  saveReport(r: Report): Promise<void>; // refuses a receipt number that is already taken
+  getReport(id: string): Promise<Report | null>;
+  itemReports(kind: string, target: string, status?: string): Promise<Report[]>; // one item's reports, oldest first ('open' by default)
+  listReports(query?: ReportQuery): Promise<Report[]>; // newest first
+  decideReports(kind: string, target: string, status: 'kept' | 'removed', at: string): Promise<number>; // closes the item's open reports
+  pruneReports(before: string): Promise<number>; // erases reports decided before that time
+  saveModeration(m: Moderation): Promise<void>;
+  listModeration(): Promise<Moderation[]>;
   close(): Promise<void>;
 }
 
@@ -137,10 +171,16 @@ export type AccountDoc = {
 export type AccountSubDoc = { account_id: string };
 export type SessionDoc = { account_id: string; expires_at: string };
 export type CounterDoc = Record<string, number>; // world/totals, world/values, world/stats, world/ids
+export type ReportDoc = {
+  id: string; kind: string; target: string; reason: string; note?: string | null; reporter: string; day: string; created_at: string;
+  status: string; decided_at?: string | null;
+};
+export type ModerationDoc = { kind: string; target: string; state: string; since: string; statement?: string | null };
 
 export interface Collections {
   mosaics: GameDoc; players: PlayerDoc; player_ids: PlayerIdDoc; ledger: LedgerDoc; ledger_anchors: AnchorDoc; world: CounterDoc;
   dao_profiles: ProfileDoc; dao_leavers: LeaverDoc; accounts: AccountDoc; account_subs: AccountSubDoc; sessions: SessionDoc;
+  reports: ReportDoc; moderation: ModerationDoc;
 }
 // The document type for a collection name, or for a path like 'mosaics/abc'.
 export type DocOfCollection<C extends string> = C extends keyof Collections ? Collections[C] : DocData;

@@ -12,9 +12,11 @@
 //   accounts/{id}            registered players (Google sign-in): keyed hash of Google's account number, tag, number, human check
 //   account_subs/{subHash}   one account per Google account, created once
 //   sessions/{hash}          sign-in sessions, by the hash of the token
+//   reports/{R-ABCD2345}     reports of a world or a nickname (the DSA's notice and action); no network address, ever
+//   moderation/{kind-hash}   what happened to a reported item: hidden by reports, or kept or removed by the owner
 // Counters change with atomic increments inside the same commit as the game, so totals never need a full scan.
 import { setTimeout as sleep } from 'node:timers/promises';
-import { randomInt } from 'node:crypto';
+import { createHash, randomInt } from 'node:crypto';
 import { AGE_GROUPS, VALUES } from '../../public/config.js';
 import { SERIES_SIZE } from './sqlite.js';
 
@@ -49,6 +51,16 @@ const toGame = (d) => d && ({
 const toProfile = (d) => d && ({ address: d.address, handle: d.handle, name: d.name ?? null, publicKey: d.public_key, joinedAt: d.joined_at });
 /** @type {(d: AnchorDoc) => import('../types.js').Anchor} */
 const toAnchor = (d) => d && ({ day: d.day, root: d.root, games: d.games, chainId: d.chain_id, txHash: d.tx_hash, height: d.height ?? null, at: d.at });
+/** @typedef {import('../types.js').Report} Report */
+/** @typedef {import('../types.js').Moderation} Moderation */
+/** @type {(d: import('../types.js').ReportDoc) => Report} */
+const toReport = (d) => ({ id: d.id, kind: /** @type {Report['kind']} */ (d.kind), target: d.target, reason: d.reason, note: d.note ?? null, reporter: d.reporter, day: d.day,
+  createdAt: d.created_at, status: /** @type {Report['status']} */ (d.status), decidedAt: d.decided_at ?? null });
+/** @type {(a: Report, b: Report) => number} oldest first */
+const byAge = (a, b) => (a.createdAt < b.createdAt ? -1 : a.createdAt > b.createdAt ? 1 : a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+// A nickname may hold any letter, so a moderation document is named by a hash of what it is about.
+/** @type {(kind: string, target: string) => string} */
+const moderationPath = (kind, target) => `moderation/${kind}-${createHash('sha256').update(target).digest('hex').slice(0, 40)}`;
 
 // How the per-value player counts move when a player's latest answer changes from one value to another.
 /** @param {string | null} from @param {string | null} to @returns {Record<string, number> | null} */
@@ -263,6 +275,47 @@ export function createFirestoreStore({ client }) {
     async saveSession(x) { await client.commit([{ path: `sessions/${x.hash}`, set: { account_id: x.accountId, expires_at: x.expiresAt }, exists: false }]); },
     async getSession(hash) { const d = await client.get(`sessions/${hash}`); return d ? { hash, accountId: d.data.account_id, expiresAt: d.data.expires_at } : null; },
     async deleteSession(hash) { await client.commit([{ path: `sessions/${hash}`, delete: true }]); },
+    // ---------- reports and what was decided about them ----------
+    async saveReport(r) {
+      await client.commit([{ path: `reports/${r.id}`, exists: false, set: { id: r.id, kind: r.kind, target: r.target, reason: r.reason, note: r.note ?? null, reporter: r.reporter,
+        day: r.day, created_at: r.createdAt, status: r.status, decided_at: r.decidedAt ?? null } }]);
+    },
+    async getReport(id) { const d = await client.get(`reports/${id}`); return d ? toReport(d.data) : null; },
+    async itemReports(kind, target, status = 'open') {
+      const docs = await client.query({ collection: 'reports', where: [['kind', '==', kind], ['target', '==', target], ['status', '==', status]], limit: 1000 });
+      return docs.map((d) => toReport(d.data)).sort(byAge);
+    },
+    async listReports({ status = 'open', limit = 500 } = {}) {
+      return (await client.query({ collection: 'reports', where: [['status', '==', status]], orderBy: [['created_at', 'desc'], ['__name__', 'desc']], limit })).map((d) => toReport(d.data));
+    },
+    // In batches, as Firestore allows 500 writes per commit.
+    async decideReports(kind, target, status, at) {
+      let decided = 0;
+      for (;;) {
+        const open = await client.query({ collection: 'reports', where: [['kind', '==', kind], ['target', '==', target], ['status', '==', 'open']], limit: 400 });
+        if (!open.length) return decided;
+        await client.commit(open.map((d) => ({ path: `reports/${d.id}`, set: { status, decided_at: at }, merge: true })));
+        decided += open.length;
+      }
+    },
+    // Only decided reports carry a decision time, so a range on it finds them without another index.
+    async pruneReports(before) {
+      let erased = 0;
+      for (;;) {
+        const old = (await client.query({ collection: 'reports', where: [['decided_at', '<', before]], limit: 400 })).filter((d) => d.data.status !== 'open');
+        if (!old.length) return erased;
+        await client.commit(old.map((d) => ({ path: `reports/${d.id}`, delete: true })));
+        erased += old.length;
+      }
+    },
+    async saveModeration(m) {
+      await client.commit([{ path: moderationPath(m.kind, m.target), set: { kind: m.kind, target: m.target, state: m.state, since: m.since, statement: m.statement ?? null } }]);
+    },
+    async listModeration() {
+      return (await client.query({ collection: 'moderation', limit: 10_000 })).map((d) => ({ kind: /** @type {Moderation['kind']} */ (d.data.kind), target: d.data.target,
+        state: /** @type {Moderation['state']} */ (d.data.state), since: d.data.since, statement: d.data.statement ?? null }))
+        .sort((a, b) => (a.since < b.since ? -1 : a.since > b.since ? 1 : a.kind < b.kind ? -1 : a.kind > b.kind ? 1 : a.target < b.target ? -1 : a.target > b.target ? 1 : 0));
+    },
     async close() {},
   };
 }

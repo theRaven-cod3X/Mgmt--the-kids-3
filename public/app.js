@@ -20,9 +20,12 @@ import { qrSvg } from './qr.js';
 import { worldFacts, BADGES } from './traits.js';
 import { inbox, pipName } from './inbox.js';
 import { makePin, checkPin, turnstile, googleButton } from './security.js';
-import { pipAnswer, PIP_UNKIND, PIP_CARE } from './pip-chat.js';
+import { pipAnswer, PIP_UNKIND, PIP_CARE, PIP_RETHINK } from './pip-chat.js';
 import { t, plain, setLanguage, language, baseLanguage, isAnimal, inEveryLanguage } from './i18n.js';
-import { SITE_URL, REPO_URL, STORE_URL, FUNDING, GAME_STARS, CREDITS, CHILD_SITE_URL, CHILD_REDIRECT_SECONDS, LANGUAGES, LANGUAGE_GROUPS, LANGUAGES_WANTED, RTL_LANGUAGES, PLAYER_KINDS, VALUES, PRESET_WORLD, AI_NAME, AI_BOARDS, TEAM_COLORS, MILESTONE, PIP_FRIENDS, HOSTING_REFERRAL, MIN_AGE, SITES, COMMUNITY_OPEN } from './config.js';
+import { SITE_URL, REPO_URL, STORE_URL, FUNDING, GAME_STARS, CREDITS, CHILD_SITE_URL, CHILD_REDIRECT_SECONDS, LANGUAGES, LANGUAGE_GROUPS, LANGUAGES_WANTED, RTL_LANGUAGES, PLAYER_KINDS, VALUES, PRESET_WORLD, AI_NAME, AI_BOARDS, TEAM_COLORS, MILESTONE, PIP_FRIENDS, HOSTING_REFERRAL, MIN_AGE, SITES, COMMUNITY_OPEN, PRIVACY_CONTACT } from './config.js';
+import { REPORT_REASONS, REPORT_NOTE_MAX } from './reports.js';
+import { STATIONS, phaseOf, stationWords, stationsMet, addToBook, seasonWords } from './stations.js';
+import { STATION } from './season.js';
 
 // The shapes this file works with. A player and the games they played are kept by store.js on this device; a game
 // from the server's gallery comes as api.js describes it. Every field below is one the code here already relies on.
@@ -36,7 +39,7 @@ import { SITE_URL, REPO_URL, STORE_URL, FUNDING, GAME_STARS, CREDITS, CHILD_SITE
  */
 /**
  * The game just finished, as the result screen shows it: the record, plus what is only shown and never stored.
- * @typedef {GameRecord & { pip: string | null, waiting: boolean, fullLevels: string, facts?: import('./traits.js').Facts | null }} LastGame
+ * @typedef {GameRecord & { pip: string | null, waiting: boolean, fullLevels: string, facts?: import('./traits.js').Facts | null, stickers?: string[] }} LastGame
  */
 /**
  * Any game a picture can be made of: one from this device or one from the gallery. Only `id` is always there.
@@ -71,7 +74,24 @@ import { SITE_URL, REPO_URL, STORE_URL, FUNDING, GAME_STARS, CREDITS, CHILD_SITE
 const WIN = ['#EFE6D2', '#BFD6EE', '#7FAEDD', '#1F5FA8', '#12305C'];
 const LOSE = ['#EFE6D2', '#F1C9B8', '#E08E6F', '#C8553D', '#6E2415'];
 const SPEED = 20; // generations per second while the result plays out
-const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Bigger and slower (for seniors, and anyone who likes it calm): bigger words and squares, worlds that run slower, and
+// calm mode on. A setting kept on this device; https://gameoflife.digital/?slow=1 switches it on (and ?slow=0 off).
+{
+  const asked = new URLSearchParams(location.search).get('slow');
+  if (asked === '1' || asked === '0') {
+    store.setSlow(asked === '1');
+    try { const u = new URL(location.href); u.searchParams.delete('slow'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } catch { /* not allowed here */ }
+  }
+}
+let calm = reducedMotion || store.slow(); // calm mode: no motion. The system's wish, or Bigger and slower.
+const slowFactor = () => (store.slow() ? 2.5 : 1); // how much slower worlds run in Bigger and slower
+const applySlow = () => {
+  calm = reducedMotion || store.slow();
+  document.documentElement.classList.toggle('slow', store.slow());
+  document.documentElement.classList.toggle('calm', calm);
+};
+applySlow();
 const invite = new URLSearchParams(location.search).get('invite');
 
 // The page's own elements (index.html) are always there. The few made later (Pip, the play button, the player's menu)
@@ -142,7 +162,7 @@ const PAD_ICON = {
  */
 /** @param {PadFace & { onclick: (pad: PlayPad) => unknown }} face @returns {PlayPad} */
 function playPad({ icon, label, kind = 'go', onclick }) {
-  const pad = /** @type {PlayPad} */ (el('button', { class: 'btn main playpad', type: 'button', onclick: () => { buzz(10); onclick(pad); } }));
+  const pad = /** @type {PlayPad} */ (el('button', { class: 'btn main playpad', type: 'button', 'data-focus': 'playpad', onclick: () => { buzz(10); onclick(pad); } }));
   pad.set = (now) => {
     pad.className = `btn main playpad ${now.kind || 'go'}`;
     pad.replaceChildren(el('span', { class: 'pad-icon', html: PAD_ICON[now.icon] }), el('span', { class: 'pad-label', text: now.label }));
@@ -158,8 +178,8 @@ const quitButton = () => el('button', { class: 'quit', type: 'button', 'data-tip
 /** @param {Node} first */
 const roundHead = (first) => el('div', { class: 'round-head' }, [first, quitButton()]);
 // The drawing tools sit right under the board they change.
-/** @param {string} icon @param {string} label @param {Listener} onclick */
-const toolButton = (icon, label, onclick) => el('button', { class: 'btn tool', type: 'button', 'data-tip': HUD_TIPS()[label] || label, onclick }, [el('span', { 'aria-hidden': 'true', text: icon }), el('span', { text: label })]);
+/** @param {string} icon @param {string} label @param {Listener} onclick @param {string} [focus] a name that keeps the keyboard on it when the page is drawn again */
+const toolButton = (icon, label, onclick, focus) => el('button', { class: 'btn tool', type: 'button', 'data-tip': HUD_TIPS()[label] || label, 'data-focus': focus, onclick }, [el('span', { 'aria-hidden': 'true', text: icon }), el('span', { text: label })]);
 /** @param {string} text */
 const kicker = (text) => el('p', { class: 'kicker', text });
 // Where the player is in a game: three rounds, the current one highlighted.
@@ -419,16 +439,19 @@ function chatBox(who, page = false) {
     let answer = null;
     try {
       const r = await api.pipChat(inbox.thread(who).slice(-12).map(({ from, text: m }) => ({ from, text: m })), language(), pipName());
-      answer = r.moderated === 'care' ? t(PIP_CARE) : r.moderated === 'unkind' ? t(PIP_UNKIND) : r.reply;
+      // The server's fixed safe line (the second check said no) is shown in the player's language.
+      answer = r.moderated === 'care' ? t(PIP_CARE) : r.moderated === 'unkind' ? t(PIP_UNKIND) : r.reply === PIP_RETHINK ? t(PIP_RETHINK) : r.reply;
     } catch { /* offline: Pip answers from his own words */ }
     thinking = false; sendButton.disabled = false;
-    inbox.add(who, 'pip', answer || t(pipAnswer(text)));
+    inbox.add(who, 'pip', answer || t(pipAnswer(text), { season: seasonWords() }));
   };
   // While Pip is answering, Send waits; what you type stays in the box.
   const sendButton = /** @type {HTMLButtonElement} */ (el('button', { class: 'btn primary', type: 'submit', text: t('Send') }));
   const form = el('form', { class: 'chat-form', onsubmit: (e) => { e.preventDefault(); if (thinking) return; const v = input.value; input.value = ''; talk(v); } }, [input, sendButton]);
   paint();
-  return { el: [list, el('p', { class: 'chat-note', text: t('When ChatGPT answers for Pip, your message goes to OpenAI and the game keeps nothing. Never share personal details.') }), form], focus: () => input.focus() };
+  // Pip says who speaks for him before anyone writes to him (the AI Act's transparency, Art. 50).
+  return { el: [el('p', { class: 'chat-note chat-ai', text: t('Pip speaks through ChatGPT for now; one day he hopes to have his own voice, trained on the DAO’s nodes.') }), list,
+    el('p', { class: 'chat-note', text: t('When ChatGPT answers for Pip, your message goes to OpenAI and the game keeps nothing. Never share personal details.') }), form], focus: () => input.focus() };
 }
 /** @type {HTMLElement | null} */
 let chat = null;
@@ -767,6 +790,8 @@ let draft = null;
 let answer = null; // "what matters to you most" while it is being answered: the picks, and whether they are shared
 /** @type {string | null} */
 let keepOpen = null; // which way of keeping a player is unfolded on the last question
+/** @type {'kids' | 'teens' | null} */
+let youngDoor = null; // Pip's place for a player just found too young: the garden under 13, the workshop from 13 to 17. Memory only
 const stopTimers = () => { clearTimeout(redirectTimer); clearTimeout(showTimer); clearInterval(galleryTimer); clearInterval(tileTimer); tileStop = null; };
 
 // ---------- mosaics ----------
@@ -922,6 +947,15 @@ async function toggleMusic() {
   chrome(shown);
   paintSettings();
 }
+// Bigger and slower on and off. The page is drawn again at once, bigger or back to its usual size; a world already
+// running keeps its pace until it is played again.
+function toggleSlow() {
+  store.setSlow(!store.slow());
+  applySlow();
+  render();
+  paintSettings();
+  announce(store.slow() ? t('Bigger and slower is on.') : t('Bigger and slower is off.'));
+}
 // The settings card is built once and sits outside the bar, so redrawing the bar never closes it.
 /** @type {HTMLElement | null} */
 let settings = null;
@@ -939,6 +973,10 @@ function settingsCard() {
         el('output', { id: 'music-volume-value', for: 'music-volume' }),
       ]),
     ]),
+    // Bigger and slower: one switch, kept on this device (also by opening the game with ?slow=1).
+    el('div', { class: 'setting' }, [el('span', { class: 'label', text: t('Bigger and slower') }),
+      el('button', { class: 'btn', type: 'button', id: 'slow-toggle', 'aria-pressed': 'false', 'aria-describedby': 'slow-note', 'data-tip': t(handbookText('corner.slow')), onclick: toggleSlow }),
+      el('small', { id: 'slow-note', text: t('Bigger words and squares, slower worlds, and calm mode. Kept on this device.') })]),
     el('div', { class: 'setting install-row', id: 'install-row', hidden: true }),
     el('p', { class: 'setting-links' }, [
       el('a', { href: '#language', text: t('Language'), onclick: () => closeSettings(false) }),
@@ -957,6 +995,9 @@ function paintSettings() {
   const on = sound.isOn(), toggle = /** @type {HTMLElement} */ (settings.querySelector('#music-toggle'));
   toggle.textContent = on ? t('Turn music off') : t('Turn music on');
   toggle.setAttribute('aria-pressed', String(on));
+  const slow = store.slow(), slowToggle = /** @type {HTMLElement} */ (settings.querySelector('#slow-toggle'));
+  slowToggle.textContent = slow ? t('Turn it off') : t('Turn it on');
+  slowToggle.setAttribute('aria-pressed', String(slow));
   /** @type {HTMLInputElement} */ (settings.querySelector('#music-volume')).value = String(sound.volume());
   /** @type {HTMLElement} */ (settings.querySelector('#music-volume-value')).textContent = `${sound.volume()}%`;
   const row = /** @type {HTMLElement} */ (settings.querySelector('#install-row')), kind = installKind();
@@ -1222,7 +1263,7 @@ const pages = {
   home() {
     if (store.current()) { settleRun(); resetGame(); } // a half-played game never passes to the next player
     store.signOut();
-    draft = null; answer = null; // a player half made is let go here
+    draft = null; answer = null; youngDoor = null; // a player half made is let go here
     const title = el('h1', { class: 'title', 'aria-label': t('Violent Night') });
     title.innerHTML = [...t('Violent Night')].map((ch, i) => (ch === ' ' ? ' ' : `<span aria-hidden="true" style="--i:${i}">${ch}</span>`)).join('');
     const start = el('div', { class: 'card start rise' }, [
@@ -1243,6 +1284,8 @@ const pages = {
       el('figure', { class: 'home-figure rise' }, [
         el('div', { html: homeScene(plain('An evening flat with a window on a city of spires. Pip flies in through the open window and gives Dad three hearts. Dad passes one to Mom and one to Bonnie the dog. Everyone has a heart and is happy.')) }),
         el('figcaption', { class: 'soft', text: plain('Pip flew in looking for love, and found a family. There is room for you too.') }),
+        // The season, small and quiet: the zodiac year, and where Pip is on his journey.
+        el('p', { class: 'season' }, seasonWords()),
       ]),
       title,
       el('p', { class: 'tagline rise', text: t('Draw two patterns. Make your prophecy. {ai} always bets against you.', { ai: AI_NAME }) }),
@@ -1268,8 +1311,11 @@ const pages = {
         el('p', {}, [t('Pip is nearly on Earth, but he can’t land on his own. Play with him: every game here helps him find the way.') + ' ',
           el('a', { href: SITES.crossroads + '/roadmap.html', text: t('See Pip’s journey') })]),
       ]),
+      el('p', { class: 'season' }, seasonWords()),
       el('div', { class: 'options games' }, [
-        card('beep', t('The main game'), t('The Game of Life'), t('Draw two patterns, make your prophecy, and play against {ai}, the game’s own AI. Every player can play it, and it stays on this device.', { ai: AI_NAME })),
+        card('beep', t('The main game'), t('The Game of Life'), t('Draw two patterns, make your prophecy, and play against {ai}, the game’s own AI. Every player can play it, and it stays on this device.', { ai: AI_NAME }),
+          // Pip's twelve stations: the sticker book along his journey, filled by the worlds a player makes.
+          el('div', { class: 'actions' }, el('a', { class: 'btn', href: '#stations', 'data-tip': t(handbookText('world.stations')), text: `🐀 ${t('Pip’s twelve stations')}` }))),
         card('versus', '', t('Other people and AI bots'), t('The same game, online: boards from the whole world, drawn by other people or by AI players. For players who register along the way and agree to share their games.'),
           me && me.gate === 'ok' && !playsOnline(me) ? el('div', { class: 'actions' }, link(t('Keep your player'), '#wallet')) : null),
         card('earth', '', t('Pip’s other games'), t('Small games Pip made on the side, each on its own site. They keep nothing and send nothing.'),
@@ -1281,6 +1327,44 @@ const pages = {
           me && isAdult(me) && !me.cryptoReady && !me.wallet ? el('div', { class: 'actions' }, link(t('Take the quiz'), '#wallet')) : null),
       ]),
     ] });
+  },
+
+  // Pip's twelve stations: a sticker book along Pip's journey, one station for each stage of the roadmap and its animal.
+  // Each has a challenge for a world, met by the world's own facts. The stickers are the signed-in player's, earned by
+  // worlds they made on this device, and stay here. Nothing to keep up, nothing to lose, nothing of value.
+  stations() {
+    const me = store.current(), mine = me && me.gate === 'ok' ? me : null;
+    const grid = el('div', { class: 'stations' });
+    const count = el('p', { class: 'stations-count', role: 'status' });
+    /** @param {import('./stations.js').Station} st @param {string | null} world */
+    const sticker = (st, world) => {
+      const w = stationWords(st.id), here = Number(st.id) === STATION.at;
+      return el('article', { class: 'station' + (world ? ' earned' : '') + (here ? ' station-now' : '') }, [
+        el('div', { class: 'station-top' }, [el('span', { class: 'station-emoji', 'aria-hidden': 'true', text: st.emoji }),
+          el('span', { class: 'station-no', text: t('Station {n}', { n: Number(st.id) }) }), el('span', { class: 'station-phase', text: phaseOf(st) })]),
+        el('h2', { text: w.animal }),
+        el('p', { class: 'station-challenge', text: w.challenge }),
+        el('p', { class: 'station-pip' }, [el('span', { class: 'sr-only', text: t('Pip says') + ': ' }), w.pip]),
+        el('p', { class: 'station-world' + (world ? '' : ' soft'), text: world ? `✓ ${t('Sticker earned by world {id}.', { id: world })}` : t('No sticker yet.') }),
+        here ? el('p', { class: 'station-here', text: t('Pip is here') }) : null,
+      ]);
+    };
+    const paint = () => {
+      const book = (mine && mine.stickers) || {};
+      count.textContent = t('{n} of 12 stickers', { n: STATIONS.filter((st) => book[st.id]).length });
+      grid.replaceChildren(...STATIONS.map((st) => sticker(st, book[st.id] || null)));
+    };
+    paint();
+    if (mine) fillBook(mine, () => { if (currentRoute() === 'stations' && grid.isConnected) paint(); });
+    return column([
+      kicker(t('Pip’s games')), el('h1', { text: t('Pip’s twelve stations') }),
+      el('p', { class: 'season' }, seasonWords()),
+      el('p', { text: t('Pip’s journey has twelve stations, one for each animal of the zodiac. Each station has a challenge for a world. The worlds you make earn the stickers.') }),
+      mine ? count : el('p', { class: 'soft' }, [t('Choose your player to see your stickers.') + ' ', el('a', { href: store.list().length ? '#who' : '#new', text: store.list().length ? t('Sign in') : t('New player') })]),
+      grid,
+      el('p', { class: 'soft small', text: t('Stickers belong to worlds you made on this device, and stay here. They are worth nothing, never run out, and nothing is sent.') }),
+      el('div', { class: 'actions' }, [button(t('New game'), newGame, 'primary'), link(t('Pip’s games'), '#games')]),
+    ]);
   },
 
   // Who is playing? Every player kept on this device, drawn as what they are: a person, a family animal, or a robot
@@ -1340,7 +1424,11 @@ const pages = {
         if (!asked && !birthday.hidden && birthday.isConnected) birthday.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' }); // the new question comes into view
       };
       // Under 18: the player is made with nothing but that fact, not even a nickname, and goes to Pip's Christmas page.
+      // Which of Pip's places fits is worked out once, here, from the year (the youngest the child can be) and kept in
+      // memory for that page only: the year and the age are never saved.
       const tooYoung = () => {
+        const turning = thisYear - Number(d.year);
+        youngDoor = (d.birthday === 'yes' ? turning : turning - 1) < 13 ? 'kids' : 'teens';
         let me = d.id && store.list().find((p) => p.id === d.id);
         if (me) Object.assign(me, { gate: 'young', ageGroup: null });
         else { settleRun(); resetGame(); me = store.create('', 'young', d.kind, null); }
@@ -1663,13 +1751,17 @@ const pages = {
       if (left-- <= 0) location.href = /** @type {string} */ (CHILD_SITE_URL); else redirectTimer = setTimeout(tick, 1000);
     };
     if (CHILD_SITE_URL) tick();
+    // Pip's own places: the garden for kids under 13, the workshop for 13 to 17. Right after the year question the game
+    // knows which one fits and shows that door; opened again later, it shows both, each saying who it is for.
+    const doors = CHILD_SITE_URL ? [] : youngDoor
+      ? [link(t('Go and meet Pip'), youngDoor === 'kids' ? SITES.kids : SITES.teens)]
+      : [link(t('Pip’s garden, for kids'), SITES.kids), link(t('Pip’s workshop, for teenagers'), SITES.teens)];
     return el('div', { class: 'xmas' }, [
       el('div', { class: 'words' }, [
         kicker(t('A gift is on its way')),
         el('h1', { text: t('Pip is coming for Christmas') }),
-        el('p', { text: withAge(CHILD_SITE_URL ? t("Violent Night is for players 16 and over. But Santa is flying Pip down to Earth right now, and Pip's place was made for you.")
-          : t("Violent Night is for players 16 and over. But Santa is flying Pip down to Earth right now. Pip's own place for you is not ready yet.")) }),
-        CHILD_SITE_URL ? link(t('Go and meet Pip'), CHILD_SITE_URL) : null, countdown, announce,
+        el('p', { text: withAge(t("Violent Night is for players 16 and over. But Santa is flying Pip down to Earth right now, and Pip's place was made for you.")) }),
+        CHILD_SITE_URL ? link(t('Go and meet Pip'), CHILD_SITE_URL) : null, doors.length ? el('div', { class: 'actions young-doors' }, doors) : null, countdown, announce,
         el('p', {}, el('a', { href: '#home', class: 'quiet', text: t('Someone else wants to play') })),
         el('p', {}, el('button', { class: 'linklike quiet', type: 'button', text: t('Erase this player and their games'), onclick: () => { const me = store.current(); if (me) (inbox.clear(me.id), store.remove(me.id)); go('home'); } })),
       ]),
@@ -1848,7 +1940,6 @@ const pages = {
     view.mosaic(last.fullLevels || last.levels, last.right);
     setHud(resultBar());
     const me_ = /** @type {Player} */ (store.current()), tally = score(me_);
-    let streak = 0; for (const g of againstPip(me_)) { if (g.right !== last.right) break; streak++; }
     // Pip's built-in line for this outcome and age group, used when no AI reply came back.
     const builtIn = t(pipLine(last.right ? 'win' : 'lose', run.alive, store.current() && /** @type {Player} */ (store.current()).ageGroup));
     const pipSays = last.waiting ? t('Pip is thinking…') : last.pip || builtIn;
@@ -1856,12 +1947,16 @@ const pages = {
       roundHead(kicker(last.shared ? t('Mosaic saved to the gallery') : t('Mosaic saved on this device'))),
       el('h1', { text: last.right ? t('Yes, you’re right.') : t('No, you lose.') }),
       el('div', { class: 'scoreline ' + (last.right ? 'won' : 'lost'), role: 'img', 'aria-label': t('Wins against {ai}: {w} of {n} games.', { ai: AI_NAME, w: tally.wins, n: tally.games }) }, [
-        faceEl(moodOf(tally.wins, tally.games), (name) => t('Mood: {m}', { m: t(name) })), el('span', { text: `${t('You')} ${tally.wins}` }), el('span', { class: 'dash', text: '–' }), el('span', { text: `${tally.games - tally.wins} ${AI_NAME}` }),
-        streak >= 2 ? el('span', { class: 'streak', text: '×' + streak }) : null]),
+        faceEl(moodOf(tally.wins, tally.games), (name) => t('Mood: {m}', { m: t(name) })), el('span', { text: `${t('You')} ${tally.wins}` }), el('span', { class: 'dash', text: '–' }), el('span', { text: `${tally.games - tally.wins} ${AI_NAME}` })]),
       el('div', { class: 'pip-says' }, [el('div', { class: 'pip-face', html: pipFace(t('Pip, a little ghost with antennae'), pipBody(pipBet())) }), el('p', { role: 'status', class: last.waiting ? 'progress' : null, text: pipSays })]),
       el('p', { class: 'soft small', text: t('The mosaic shows where cells lived, darkest where they are still alive.') + ' ' + (last.right ? t('Blue means you beat {ai}.', { ai: AI_NAME }) : t('Terracotta means {ai} beat you.', { ai: AI_NAME })) }),
       el('div', { class: 'stats' }, [stat(t('You said'), said(game.guess === 'lives')), stat(t('{ai} said', { ai: AI_NAME }), said(game.guess !== 'lives')), stat(t('Generations'), String(run.gen)), stat(t('Game ID'), last.id)]),
       last.facts ? factsView(last.facts) : null,
+      // New stickers as their animals' pictures (their names are read out), and the way to the book.
+      el('p', { class: 'stickers-line small' }, [...(last.stickers && last.stickers.length ? [
+        el('span', { 'aria-hidden': 'true', text: t('New stickers: {list}.', { list: last.stickers.map((id) => stationName(id).split(' ')[0]).join(' ') }) + ' ' }),
+        el('span', { class: 'sr-only', text: t('New stickers: {list}.', { list: last.stickers.map(stationName).join(', ') }) + ' ' })] : []),
+        el('a', { href: '#stations', 'data-tip': t(handbookText('world.stations')), text: t('Pip’s twelve stations') })]),
     ], board);
   },
 
@@ -1914,7 +2009,10 @@ const pages = {
           el('div', {}, [el('span', { text: t('Generations') }), el('span', { text: String(m.generations) })]),
           size > N ? el('div', {}, [el('span', { text: t('World') }), el('span', { text: `${size} × ${size}` })]) : null,
         ]),
-        el('div', { class: 'actions' }, [grow, check, button(t('Close'), () => { detail.hidden = true; setPlayer(null); })]), verdict,
+        el('div', { class: 'actions' }, [grow, check, button(t('Close'), () => { detail.hidden = true; setPlayer(null); }),
+          // Anything in the public gallery can be reported: the world, and the nickname shown with it.
+          fromServer ? el('button', { class: 'btn report', type: 'button', 'data-tip': t(handbookText('world.report')), onclick: () => openReport({ world: m.id, name: full.name || m.name || null }) },
+            [el('span', { 'aria-hidden': 'true', text: '⚑' }), el('span', { text: t('Report') })]) : null]), verdict,
       );
       detail.hidden = false; detail.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'nearest' });
     };
@@ -2011,7 +2109,7 @@ const pages = {
     const table = el('table', { class: 'board-table' });
     // Click a heading to sort. The rank column is the default order, the order the server gives.
     const cols = [['rank', t('Rank')], ['handle', t('Player')], ['wins', t('Wins')], ['losses', t('Losses')], ['games', t('Games')]];
-    /** @typedef {{ handle: string, wins: number, games: number }} BoardRow */
+    /** @typedef {{ handle: string, wins: number, games: number, named?: boolean }} BoardRow */
     /** @type {BoardRow[]} */
     let shown = [], sortKey = 'rank', sortDir = 1;
     /** @param {BoardRow} r @param {string} key */
@@ -2023,7 +2121,10 @@ const pages = {
         el('thead', {}, el('tr', {}, cols.map(([key, label]) => el('th', { scope: 'col', 'aria-sort': sortKey === key ? (sortDir === 1 ? 'ascending' : 'descending') : 'none' },
           el('button', { class: 'linklike quiet', type: 'button', text: label + (sortKey === key ? (sortDir === 1 ? ' ▲' : ' ▼') : ''), onclick: () => { if (sortKey === key) sortDir = -sortDir; else { sortKey = key; sortDir = key === 'handle' ? 1 : -1; } draw(); } }))))),
         el('tbody', {}, order.map(({ r }, i) => el('tr', { class: (r.handle === myHandle ? 'me ' : '') + 'align-' + alignment(r.wins, r.games) }, [
-          el('td', { text: String(i + 1) }), el('td', {}, [faceEl(moodOf(r.wins, r.games), (n) => t('Mood: {m}', { m: t(n) })), ' ' + r.handle + (r.handle === myHandle ? ` (${t('You')})` : '')]), el('td', { text: String(r.wins) }), el('td', { text: String(r.games - r.wins) }), el('td', { text: String(r.games) })]))),
+          el('td', { text: String(i + 1) }), el('td', {}, [faceEl(moodOf(r.wins, r.games), (n) => t('Mood: {m}', { m: t(n) })), ' ' + r.handle + (r.handle === myHandle ? ` (${t('You')})` : ''),
+            // A nickname a player chose to show can be reported; made-up names cannot (the game made them).
+            r.named && r.handle !== myHandle ? el('button', { class: 'report-flag', type: 'button', 'aria-label': t('Report the nickname {name}', { name: r.handle }), 'data-tip': t(handbookText('world.report')), text: '⚑',
+              onclick: () => openReport({ handle: r.handle }) }) : null]), el('td', { text: String(r.wins) }), el('td', { text: String(r.games - r.wins) }), el('td', { text: String(r.games) })]))),
       );
     };
     /** @param {BoardRow[]} rows */
@@ -2367,14 +2468,50 @@ const pages = {
       plain('If you choose a public profile, your nickname is sent with the games you share and shown with them in the gallery and on the leaderboard. Change your profile under Players to stop.'),
       plain('Wallet players of 18 and over can join the DAO. Joining lists your public wallet address and a made-up name (your nickname, if your profile is public) until you leave. Joining and leaving each take a signature from your wallet: no funds move, and we never see your keys or secret words.'),
       plain('Every shared game gets a fingerprint: a hash of its drawings, prophecy and outcome. A day\'s fingerprints are combined into one published number, so anyone can check that a game was played fairly. When you erase a game, its fingerprint stays in that day\'s record, but it no longer leads to anything.'),
-      plain('Shared games are kept by our own server, in its own database or in Google Firebase (Firestore) in an EU location. Your browser only ever talks to our server, never to Google.'),
+      plain('Shared games are kept by our own server, in its own database or in Google Firebase (Firestore) in an EU location. Apart from the sign-in screen and the bot check, your browser only ever talks to our server.'),
       plain('A public nickname is checked before it is shown: by our rules and, when it is switched on, by OpenAI’s ChatGPT. Only the nickname is sent, and the check keeps nothing.'),
       plain('From Beta on, each day’s fingerprint number and the DAO members list are also written on a Cosmos blockchain. A blockchain never forgets: after you leave the DAO, its history still shows that your address was a member.'),
       plain('Your messages with Pip the Bot stay on this device. When you write to Pip, the last few messages go through our server to OpenAI, which checks them and writes Pip’s answer. Our server keeps none of it.'),
       plain("Pip's reply is written by an AI service. It is given only the facts of the game: your prophecy, how the board ended, your language and, if you gave it, your age group."),
       plain('To count wins for the leaderboard, your games carry a random player tag. It is not your nickname, and the board shows only a made-up name.'),
+      plain('If you report a world or a nickname, we keep what you reported, your reason, your own words and the date. Never your name or your network address: only a code made from the address with a key that is thrown away at midnight, so that one person counts once. Decided reports are erased after six months; the decision itself is kept.'),
+      plain('The forum, once it opens, keeps its members’ e-mail addresses and network addresses (IP), as forum software does, to stop spam and abuse. It has its own privacy notice.'),
       plain('You can erase a player and all of their games at any time under Players.'),
     ];
+    // Who else handles data for the game (processors and other companies), and for how long anything is kept.
+    const others = [
+      plain('Hostinger hosts our server in a data centre in the European Union. Everything the server keeps is stored there.'),
+      plain('Google, only if you sign in with Google: its sign-in screen sees your network address and browser, and checks your password. If the server keeps its data in Google Firebase, that is in an EU location.'),
+      plain('Cloudflare, for the Turnstile bot check a new player takes: it sees your network address and browser while it checks.'),
+      plain('OpenAI, when it is switched on: it writes Pip’s replies, checks nicknames that will be shown, and answers your chat with Pip the Bot. It receives only what is listed above. OpenAI is in the United States; the transfer rests on its data processing terms with the EU’s standard contractual clauses.'),
+      plain('The forum’s e-mail provider, once the forum opens: it sends the forum’s e-mails, so it receives members’ e-mail addresses.'),
+    ];
+    const kept = [
+      plain('Shared games and your account: until you erase them. Sign-in sessions: 30 days. Copies of the database: 14 days.'),
+      plain('Reports: six months after the decision. Request counts and the key for reports: in memory only, for a minute or a day.'),
+      plain('Everything on your device stays until you erase it there.'),
+    ];
+    const rights = [
+      plain('You may ask what we keep about you, have it corrected or erased, take it with you, and object to how it is used. Erase a player under Players, or write to us.'),
+      plain('Why we keep it: to run the game you chose to play and share, and, for reports, because the law asks us to act on them.'),
+      plain('You may also complain to the Czech data protection authority, ÚOOÚ (Úřad pro ochranu osobních údajů, uoou.gov.cz).'),
+    ];
+    // Reports sent from this device: their numbers stay here, and the server says what was decided when asked.
+    const receipts = store.reports();
+    const verdicts = el('ul', { class: 'plain report-receipts' }, receipts.slice(0, 10).map((r) => el('li', { 'data-ref': r.ref, text: `${r.ref} · ${r.kind === 'world' ? t('a world') : t('a nickname')} · ${r.at.slice(0, 10)}` })));
+    /** @type {Record<string, () => string>} */
+    const said = { open: () => t('waiting to be looked at'), kept: () => t('looked at: it stays'), removed: () => t('looked at: it was removed') };
+    const ask = receipts.length ? button(t('What was decided?'), async () => {
+      /** @type {HTMLButtonElement} */ (ask).disabled = true;
+      for (const li of /** @type {HTMLElement[]} */ ([...verdicts.children])) {
+        const r = receipts.find((x) => x.ref === li.dataset.ref);
+        if (!r) continue;
+        let verdict = '';
+        try { verdict = said[(await api.reportStatus(r.ref)).status](); } catch (error) { verdict = /** @type {import('./api.js').ApiError} */ (error).status === 404 ? t('no longer on record') : t('cannot be asked right now'); }
+        li.textContent = `${r.ref} · ${r.kind === 'world' ? t('a world') : t('a nickname')} · ${r.at.slice(0, 10)}: ${verdict}`;
+      }
+      /** @type {HTMLButtonElement} */ (ask).disabled = false;
+    }) : null;
     const licence = [
       plain('The whole game is open source. Anyone can read how it works.'),
       plain('You may play it, copy it, change it and share it.'),
@@ -2387,7 +2524,16 @@ const pages = {
       kicker(t('About')), el('h1', { text: plain('What we keep, and what we never see') }),
       el('div', { class: 'actions' }, [link(t('The little book'), '#manual', 'primary'), link(t('Roadmap'), '#roadmap')]),
       list(privacy.slice(0, 3)),
-      el('details', { class: 'more' }, [el('summary', { text: plain('Everything we keep, in full') }), list(privacy.slice(3))]),
+      // Who answers for the data, and where to write (the GDPR's Art. 13): one setting, PRIVACY_CONTACT in config.js.
+      el('p', { class: 'privacy-contact' }, [plain('{controller} makes this game and answers for your data (the controller). Write to', { controller: PRIVACY_CONTACT.controller }) + ' ',
+        el('a', { href: `mailto:${PRIVACY_CONTACT.email}`, text: PRIVACY_CONTACT.email }), ' ' + plain('about your data, your rights, or a report.')]),
+      el('details', { class: 'more' }, [el('summary', { text: plain('Everything we keep, in full') }), list(privacy.slice(3)),
+        el('h3', { text: plain('Who else is involved') }), list(others),
+        el('h3', { text: plain('How long it is kept') }), list(kept),
+        el('h3', { text: plain('Your rights') }), list(rights)]),
+      receipts.length ? el('h2', { class: 'section small', text: t('Reports sent from this device') }) : null,
+      receipts.length ? verdicts : null,
+      ask ? el('div', { class: 'actions' }, ask) : null,
       el('h2', { id: 'licence', class: 'section', text: plain('Open source, as open as it gets') }),
       kicker(plain('Licence · first draft')), list(licence),
       el('p', { class: 'soft', text: plain('We call this the AI GPL. It is a first draft and has not been checked by a lawyer.') }),
@@ -2494,7 +2640,7 @@ function galleryPlayer(view, grid, size, level) {
       if (!run || run.done) run = createWorld(Uint8Array.from(grid), size, cap);
       playing = true;
       clearInterval(galleryTimer);
-      galleryTimer = setInterval(() => { /** @type {World} */ (run).tick(); view.show(/** @type {World} */ (run).board); if (/** @type {World} */ (run).done) { clearInterval(galleryTimer); playing = false; drawFab(); } }, 1000 / (SPEED << level));
+      galleryTimer = setInterval(() => { /** @type {World} */ (run).tick(); view.show(/** @type {World} */ (run).board); if (/** @type {World} */ (run).done) { clearInterval(galleryTimer); playing = false; drawFab(); } }, (1000 / (SPEED << level)) * slowFactor());
     },
     pause: () => { playing = false; clearInterval(galleryTimer); },
   });
@@ -2539,6 +2685,134 @@ async function growWorld(g) {
   return true;
 }
 
+// ---------- Pip's twelve stations: the sticker book ----------
+// The worlds measured for the book in this visit (player and world), so each world is played again at most once.
+/** @type {Set<string>} */
+const measured = new Set();
+// Measures the player's worlds on this device that the book has not seen yet, one at a time so the page stays quick,
+// and puts their stickers in. Games against a human are left out: someone else drew those boards.
+/** @param {Player} me @param {() => void} repaint */
+async function fillBook(me, repaint) {
+  for (const g of me.games.filter((x) => !x.versus && !measured.has(`${me.id}:${x.id}`))) {
+    measured.add(`${me.id}:${g.id}`);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    if (store.current() !== me) return;
+    /** @type {Uint8Array | null} */
+    let start = null;
+    try { start = await startOf(g); } catch { start = null; }
+    if (!start) continue;
+    const { board: size, cap } = sizes(levelOf(g));
+    let facts = null;
+    try { facts = worldFacts(createWorld(start, size, cap).finish(), start); } catch { facts = null; }
+    me.stickers = me.stickers || {};
+    if (facts && addToBook(me.stickers, g.id, stationsMet(facts, g)).length) { store.save(); repaint(); }
+  }
+}
+/** A station as a few words: its animal, with its picture. @param {string} id */
+const stationName = (id) => { const st = STATIONS.find((x) => x.id === id); return st ? `${st.emoji} ${stationWords(id).animal}` : id; };
+
+// ---------- reports: notice and action ----------
+// Anyone may report a world from the gallery or a nickname shown to others (the EU's Digital Services Act, Art. 16). A
+// card over the page asks what, why, and a few words if wanted, and for the sender's word that they report in good
+// faith. The server answers with a receipt number. Nothing about the sender is asked for or kept; the number stays on
+// this device, so its sender can ask on the About page what was decided.
+/** @type {HTMLElement | null} */
+let reportSheet = null;
+/** @type {HTMLElement | null} */
+let reportFrom = null; // the button that opened the card: the keyboard goes back there
+let reportRelease = () => {}; // brings the page back within reach when the card closes
+/** @returns {Record<string, [string, string]>} each reason's name and one line */
+const REPORT_WORDS = () => ({
+  illegal: [t('Illegal'), t('It breaks the law.')],
+  hateful: [t('Hateful'), t('It attacks people for who they are.')],
+  sexual: [t('Sexual'), t('It is sexual, or not fit for a game.')],
+  'personal-data': [t('Personal data'), t('It shows someone’s name, address, phone or face.')],
+  spam: [t('Spam'), t('Adverts, links, or the same thing again and again.')],
+  other: [t('Something else'), t('Say what in a few words.')],
+});
+/**
+ * @param {{ world?: string, name?: string | null, handle?: string }} what world: a gallery game's ID, and the nickname it
+ *   shows (name), if any; handle: a nickname as the leaderboard shows it
+ */
+function openReport(what) {
+  closeReport(false);
+  reportFrom = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  /** @type {('world' | 'name')[]} */
+  const kinds = [...(what.world ? /** @type {const} */ (['world']) : []), ...(what.name || what.handle ? /** @type {const} */ (['name']) : [])];
+  let kind = kinds[0], reason = '';
+  const email = PRIVACY_CONTACT.email;
+  const status = el('p', { class: 'error', role: 'alert' });
+  const nameShown = what.name || what.handle || '';
+  /** @param {string} group @param {string} value @param {Child | Child[]} label @param {boolean} checked @param {() => void} onchange */
+  const choice = (group, value, label, checked, onchange) => el('label', { class: 'report-choice' }, [el('input', { type: 'radio', name: group, value, checked, onchange }), el('span', {}, label)]);
+  const about = kinds.length > 1
+    ? el('fieldset', { class: 'report-group' }, [el('legend', { text: t('What do you report?') }),
+      choice('report-what', 'world', t('The world {id}', { id: /** @type {string} */ (what.world) }), true, () => { kind = 'world'; }),
+      choice('report-what', 'name', t('The nickname “{name}”', { name: nameShown }), false, () => { kind = 'name'; })])
+    : el('p', { class: 'report-about', text: kind === 'world' ? t('The world {id}', { id: /** @type {string} */ (what.world) }) : t('The nickname “{name}”', { name: nameShown }) });
+  const words = REPORT_WORDS();
+  const reasons = el('fieldset', { class: 'report-group' }, [el('legend', { text: t('Why?') }),
+    ...REPORT_REASONS.map((r) => choice('report-reason', r, [el('b', { text: words[r][0] }), el('small', { text: words[r][1] })], false, () => { reason = r; status.textContent = ''; }))]);
+  const note = /** @type {HTMLTextAreaElement} */ (el('textarea', { id: 'report-note', rows: 3, maxlength: REPORT_NOTE_MAX, 'aria-describedby': 'report-count' }));
+  const counter = el('small', { id: 'report-count', class: 'report-count', text: t('{n} of {max} characters', { n: 0, max: REPORT_NOTE_MAX }) });
+  note.addEventListener('input', () => { counter.textContent = t('{n} of {max} characters', { n: [...note.value].length, max: REPORT_NOTE_MAX }); });
+  const faith = /** @type {HTMLInputElement} */ (el('input', { type: 'checkbox', id: 'report-faith' }));
+  /** @param {import('./api.js').ReportReceipt} receipt */
+  const thanks = (receipt) => {
+    const done = button(t('Done'), () => closeReport(true), 'primary');
+    card.replaceChildren(
+      el('h2', { id: 'report-title', text: t('Thank you') }),
+      el('p', { role: 'status', text: t('Your report {ref} has arrived.', { ref: receipt.ref }) }),
+      el('p', { class: 'soft', text: t('We look at every report. When three different people report the same thing, it is hidden until we have looked. The About page shows what was decided.') }),
+      el('p', { class: 'soft small', text: t('For an answer by e-mail, write to {email} with your report number.', { email }) }),
+      el('div', { class: 'actions' }, done));
+    done.focus();
+  };
+  const send = /** @type {HTMLButtonElement} */ (button(t('Send the report'), async () => {
+    if (!reason) { status.className = 'error'; status.textContent = t('Choose a reason.'); /** @type {HTMLElement} */ (reasons.querySelector('input')).focus(); return; }
+    if (!faith.checked) { status.className = 'error'; status.textContent = t('Tick the box to say you report in good faith.'); faith.focus(); return; }
+    send.disabled = true; status.className = 'progress'; status.textContent = t('Sending…');
+    const words_ = note.value.trim();
+    try {
+      const receipt = await api.report({ kind, ...(kind === 'name' && what.handle && !what.world ? { handle: what.handle } : { id: what.world }), reason, ...(words_ ? { note: words_ } : {}), goodFaith: true });
+      store.addReport({ ref: receipt.ref, at: receipt.receivedAt, kind });
+      thanks(receipt);
+    } catch (error) {
+      const code = /** @type {import('./api.js').ApiError} */ (error).status;
+      send.disabled = false; status.className = 'error';
+      status.textContent = code === 429 ? t('Many reports came from here today. Try again tomorrow.') : code === 404 || code === 451 ? t('This is no longer shown, so there is nothing to report.')
+        : t('The report could not be sent. Try again later, or write to {email}.', { email });
+    }
+  }, 'primary'));
+  send.setAttribute('data-tip', t(handbookText('world.report')));
+  const card = el('section', { class: 'card report-card' }, [
+    el('h2', { id: 'report-title', text: t('Report') }),
+    el('p', { class: 'soft', text: t('Tell us when a world or a nickname breaks the law or the rules of the game.') }),
+    about, reasons,
+    el('label', { for: 'report-note', text: t('In your own words, if you like') }), note, counter,
+    el('label', { class: 'check' }, [faith, el('span', { text: t('I report this in good faith: as far as I know, what I say is true.') })]),
+    el('p', { class: 'soft small', text: t('We keep what you report, the reason and your words. Not your name, and not your address.') }),
+    status,
+    el('div', { class: 'actions' }, [send, button(t('Cancel'), () => closeReport(true), 'clay')]),
+  ]);
+  // Over the page, which goes out of reach meanwhile: a tap beside the card, Escape and Cancel all close it.
+  const veil = el('div', { class: 'report-veil', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'report-title',
+    onkeydown: (e) => { if (/** @type {KeyboardEvent} */ (e).key === 'Escape') closeReport(true); },
+    onclick: (e) => { if (e.target === veil) closeReport(true); } }, card);
+  reportSheet = veil;
+  document.body.append(veil);
+  reportRelease = setAside(veil, $('announce'));
+  /** @type {HTMLElement} */ (card.querySelector('input')).focus();
+}
+/** @param {boolean} returnFocus */
+function closeReport(returnFocus) {
+  if (!reportSheet) return;
+  reportSheet.remove(); reportSheet = null;
+  reportRelease(); reportRelease = () => {};
+  if (returnFocus && reportFrom && reportFrom.isConnected) reportFrom.focus();
+  reportFrom = null;
+}
+
 // ---------- the gallery's pictures can play ----------
 // A round button sits in front of every picture. Press it and that world plays from its start, right in the picture;
 // press again to pause. One world plays at a time, and when it ends the mosaic comes back. Tapping the picture
@@ -2575,7 +2849,7 @@ function galleryTile(m, open) {
     }
     paintWorld(canvas, run.board, size);
     clearInterval(tileTimer);
-    tileTimer = setInterval(() => { /** @type {World} */ (run).tick(); if (/** @type {World} */ (run).done) { pause(); paintLevels(canvas, m.levels, m.right); } else paintWorld(canvas, /** @type {World} */ (run).board, size); }, 1000 / (SPEED << level));
+    tileTimer = setInterval(() => { /** @type {World} */ (run).tick(); if (/** @type {World} */ (run).done) { pause(); paintLevels(canvas, m.levels, m.right); } else paintWorld(canvas, /** @type {World} */ (run).board, size); }, (1000 / (SPEED << level)) * slowFactor());
   };
   toggle.onclick = () => { buzz(10); if (playing) pause(); else play(); };
   paint();
@@ -2700,7 +2974,7 @@ function drawScreen({ cells, size, step: stepLabel, title, text, next, density, 
   const hint = game.hint[key];
   const view = running ? previewBoard(size) : null;
   const board = running ? /** @type {BoardView} */ (view).el : drawingBoard(cells, size, () => { if (game.hint[key]) { game.hint[key] = null; render(); } });
-  const status = running ? el('p', { class: 'progress', role: 'status', text: t('Generation') + ' ' + /** @type {Preview} */ (game.preview).gen + '. ' + t('Your drawing runs alone. Press Stop to go back and add or change cells before the next round.') })
+  const status = running ? el('p', { class: 'progress', text: t('Generation') + ' ' + /** @type {Preview} */ (game.preview).gen + '. ' + t('Your drawing runs alone. Press Stop to go back and add or change cells before the next round.') })
     : hint ? el('p', { class: 'hint ' + (hint.alive ? 'alive' : 'dead'), role: 'status', text: hint.alive ? t('Alone, this drawing stayed alive. Cells left: {c}.', { c: hint.population }) : t('Alone, this drawing died out. Generations: {n}.', { n: hint.gen }) })
     : el('p', { class: 'soft', text: t('Wake your drawing up and watch it to the end before you go on.') });
   if (running) game.live = { view: /** @type {BoardView} */ (view), status };
@@ -2718,8 +2992,8 @@ function drawScreen({ cells, size, step: stepLabel, title, text, next, density, 
   setHud([prevArrow, pad, nextArrow]);
   if (key === 'draw8' && !running && !hint) firstTour();
   const tools = running ? null : el('div', { class: 'board-tools' }, [
-    toolButton('🎲', t('Random'), () => { game.hint[key] = null; randomize(cells, density); }),
-    toolButton('🧽', t('Erase'), () => { cells.fill(0); game.hint[key] = null; render(); }),
+    toolButton('🎲', t('Random'), () => { game.hint[key] = null; randomize(cells, density); }, 'tool-random'),
+    toolButton('🧽', t('Erase'), () => { cells.fill(0); game.hint[key] = null; render(); }, 'tool-erase'),
   ]);
   return twoColumns([roundHead(stepper(key === 'draw8' ? 1 : 2, stepLabel)), el('h1', { text: title }), status, el('p', { class: 'small', text: hint ? t('It will meet your other drawing on the big board, so this is only a hint.') : text })],
     el('div', { class: 'board-col' }, [board, tools]));
@@ -2743,13 +3017,14 @@ function previewBoard(size) {
 }
 // How fast a drawing runs alone: the small one slowly, the big one lively; bigger worlds a little faster.
 /** @param {number} size */
-const previewPace = (size) => (size === sizes(game.level).small ? 260 : 110);
+const previewPace = (size) => (size === sizes(game.level).small ? 260 : 110) * slowFactor();
 /** @param {Uint8Array} cells @param {number} size */
 function startPreview(cells, size) {
   const [small, big] = sizes(game.level).hints;
   game.preview = createPreview(cells, size, size === sizes(game.level).small ? small : big);
   game.paused = false;
   render();
+  announce(t('Your drawing is awake.') + ' ' + t('Generation {g}: {n} cells alive.', { g: 0, n: population(cells) }));
   runPreview(size);
 }
 /** @param {number} size */
@@ -2760,6 +3035,7 @@ function runPreview(size) {
     if (/** @type {Preview} */ (game.preview).done) return stopPreview();
     /** @type {LiveBoard} */ (game.live).view.show(/** @type {Preview} */ (game.preview).board);
     /** @type {HTMLElement} */ (/** @type {LiveBoard} */ (game.live).status).textContent = t('Generation') + ' ' + /** @type {Preview} */ (game.preview).gen;
+    announceRun(/** @type {Preview} */ (game.preview).gen, () => /** @type {Preview} */ (game.preview).population);
   }, previewPace(size));
 }
 function stopPreview() {
@@ -2768,21 +3044,74 @@ function stopPreview() {
   if (p && p.done) game.hint[game.screen] = { alive: p.alive, population: p.population, gen: p.gen }; // stopped early: no hint, wake it again
   game.preview = null;
   render();
+  if (p) announce(p.done ? (p.alive ? t('Alone, this drawing stayed alive. Cells left: {c}.', { c: p.population }) : t('Alone, this drawing died out. Generations: {n}.', { n: p.gen }))
+    : t('Wake your drawing up and watch it to the end before you go on.'));
 }
+/** A square's name for a screen reader: where it is, and whether it is alive. @param {number} row @param {number} column @param {boolean} on */
+const cellName = (row, column, on) => `${t('Row {r}, column {c}', { r: row, c: column })}, ${on ? t('alive') : t('empty')}`;
+// Where the keyboard is on each size of drawing board, so it comes back to the same square when the board is drawn again.
+/** @type {Record<number, number>} */
+const boardCursor = {};
+// A drawing board. Touch and mouse: tap a square to switch it. Keyboard: the board is one stop for Tab; the arrows move
+// from square to square (Home and End: the start and end of the row), Space or Enter switches the square. Every
+// square says its row, its column and whether it is alive.
 /** @param {Uint8Array} cells @param {number} size @param {() => void} [onChange] */
 function drawingBoard(cells, size, onChange = () => {}) {
   const color = TEAM_COLORS[teamOf(store.current()) || 'blue'];
   if (size > 16) { // big drawings: fixed-size squares on a canvas you can pinch, move and drag across
-    return zoomBoard({ size, cells, editable: true, colors: { 1: color }, label: t('{n} by {n} drawing board', { n: size }), onChange: () => { buzz(4); onChange(); } }).el;
+    return zoomBoard({ size, cells, editable: true, colors: { 1: color }, label: t('{n} by {n} drawing board', { n: size }), scale: store.slow() ? 1.4 : 1,
+      keys: t('Arrow keys move, Space switches a square, plus and minus zoom.'), say: (x, y, on) => announce(cellName(y + 1, x + 1, on)),
+      onChange: () => { buzz(4); onChange(); } }).el;
   }
-  const board = el('div', { class: `board s${size}`, role: 'group', 'aria-label': t('{n} by {n} drawing board', { n: size }), style: `--on:${color}` });
+  let at = Math.min(boardCursor[size] ?? 0, size * size - 1);
+  const board = el('div', { class: `board s${size}`, role: 'group', 'aria-label': t('{n} by {n} drawing board', { n: size }) + '. ' + t('Arrow keys move, Space switches a square.'), style: `--on:${color}` });
+  /** @type {HTMLElement[]} */
+  const squares = [];
+  /** @param {number} i @param {boolean} [focus] */
+  const moveTo = (i, focus = true) => {
+    squares[at].tabIndex = -1; at = boardCursor[size] = i; squares[i].tabIndex = 0;
+    if (focus) squares[i].focus();
+  };
   cells.forEach((on, i) => {
-    const cell = el('button', { class: 'cell' + (on ? ' on' : ''), type: 'button', 'aria-pressed': String(!!on), 'aria-label': t('Row {r}, column {c}', { r: Math.floor(i / size) + 1, c: (i % size) + 1 }),
-      onclick: (e) => { cells[i] ^= 1; buzz(6); sound.tap(Math.floor(i / size), size); /** @type {HTMLElement} */ (e.currentTarget).classList.toggle('on', !!cells[i]); /** @type {HTMLElement} */ (e.currentTarget).setAttribute('aria-pressed', String(!!cells[i])); onChange(); } });
+    const row = Math.floor(i / size) + 1, column = (i % size) + 1;
+    const cell = el('button', { class: 'cell' + (on ? ' on' : ''), type: 'button', tabindex: i === at ? 0 : -1, 'data-focus': `cell-${size}-${i}`, 'aria-pressed': String(!!on), 'aria-label': cellName(row, column, !!on),
+      onfocus: () => { if (at !== i) moveTo(i, false); },
+      onclick: (e) => {
+        cells[i] ^= 1; buzz(6); sound.tap(row - 1, size);
+        const square = /** @type {HTMLElement} */ (e.currentTarget);
+        square.classList.toggle('on', !!cells[i]); square.setAttribute('aria-pressed', String(!!cells[i])); square.setAttribute('aria-label', cellName(row, column, !!cells[i]));
+        if (at !== i) moveTo(i, false);
+        onChange();
+      } });
+    squares.push(cell);
     board.append(cell);
+  });
+  board.addEventListener('keydown', (e) => {
+    const x = at % size, y = Math.floor(at / size);
+    /** @type {Record<string, number>} */
+    const to = { ArrowLeft: x > 0 ? at - 1 : at, ArrowRight: x < size - 1 ? at + 1 : at, ArrowUp: y > 0 ? at - size : at, ArrowDown: y < size - 1 ? at + size : at,
+      Home: e.ctrlKey ? 0 : at - x, End: e.ctrlKey ? size * size - 1 : at - x + size - 1 };
+    if (!(e.key in to)) return;
+    e.preventDefault();
+    // In a right-to-left language the page is mirrored but the board is not: the arrows still move the way they point.
+    moveTo(to[e.key]);
   });
   return board;
 }
+// ---------- read aloud: what a screen reader hears while a board runs ----------
+// One quiet line, hidden from the eye, that screen readers read when it changes: the generation and how many cells
+// are alive (at most every few seconds while a board runs), and how it ended.
+let announcedAt = 0;
+/** @param {string} text */
+function announce(text) {
+  const line = $('announce');
+  if (!line) return;
+  line.textContent = '';
+  announcedAt = performance.now();
+  setTimeout(() => { line.textContent = text; }, 60); // emptied first, so the same words are read again
+}
+/** While a board runs: its generation and living cells, now and then. @param {number} gen @param {() => number} alive counted only when it is read out */
+const announceRun = (gen, alive) => { if (performance.now() - announcedAt >= 3000 * slowFactor()) announce(t('Generation {g}: {n} cells alive.', { g: gen, n: alive() })); };
 /** @param {string} label */
 function bigBoard(label) {
   const board = el('div', { class: 'board s32', role: 'img', 'aria-label': label });
@@ -2815,7 +3144,7 @@ function worldView(size, label) {
 // The world at its start: the player's two drawings in their colour, and for a continued world, the earlier world as it ended.
 const startBoard = () => (game.parent ? placeContinued(fromDigits(game.parent.end), game.small, game.big, game.level, colorOf(teamOf(store.current())))
   : place(game.small, game.big, colorOf(teamOf(store.current()))));
-const pace = () => 1000 / (SPEED << game.level); // bigger worlds run faster, so watching them takes about as long
+const pace = () => (1000 / (SPEED << game.level)) * slowFactor(); // bigger worlds run faster, so watching them takes about as long
 // Continue someone's world: it becomes a quarter of a board twice as wide, with twice the generations to live.
 /** @param {ParentWorld} parent */
 function continueWorld(parent) {
@@ -2852,6 +3181,7 @@ function runWorld() {
     }
     /** @type {LiveBoard} */ (game.live).view.show(/** @type {World} */ (game.run).board);
     /** @type {ChildNode} */ (/** @type {HTMLElement} */ (/** @type {LiveBoard} */ (game.live).gen).lastChild).textContent = String(/** @type {World} */ (game.run).gen);
+    announceRun(/** @type {World} */ (game.run).gen, () => population(/** @type {World} */ (game.run).board));
     status('play');
   }, pace());
 }
@@ -2862,6 +3192,7 @@ function prophesy(guess) {
   const { board: size, cap } = sizes(game.level);
   game.guess = guess; game.run = createWorld(startBoard(), size, cap); game.last = null; game.lead = null; game.paused = false; game.screen = 'result';
   render();
+  announce(`${t('The board is running')}. ${t('You said')}: ${guess === 'lives' ? t('Continues') : t('Dies out')}.`);
   runWorld();
 }
 
@@ -2879,7 +3210,11 @@ async function finish() {
   // The world's facts, measured on this device: shown with the result, never stored, never about the player.
   let facts = null;
   try { facts = worldFacts(run, startBoard()); } catch { facts = null; }
-  game.last = Object.assign(Object.create(record), reply, { fullLevels: levels, facts });
+  // Pip's twelve stations: the stickers this world earned, kept with the player on this device.
+  /** @type {string[]} */
+  let stickers = [];
+  if (facts && !game.versus) { me.stickers = me.stickers || {}; stickers = addToBook(me.stickers, record.id, stationsMet(facts, record)); measured.add(`${me.id}:${record.id}`); }
+  game.last = Object.assign(Object.create(record), reply, { fullLevels: levels, facts, stickers });
   const shown = /** @type {LastGame} */ (game.last);
   const before = score(me);
   me.games.unshift(record); me.games = me.games.slice(0, 50); store.save();
@@ -2887,6 +3222,7 @@ async function finish() {
   sound.verdict(game.versus ? duel(shown).won !== false : record.right);
   buzz((game.versus ? duel(shown).won !== false : record.right) ? [30, 60, 30] : [120]);
   render();
+  announce(`${game.versus ? duel(shown).text : record.right ? t('Yes, you’re right.') : t('No, you lose.')} ${t('The world ended after {g} generations with {n} cells alive.', { g: run.gen, n: population(run.board) })}`);
   if (!me.share || !me.session || game.versus) return; // only registered players' games leave the device
   try { // the server replays the game itself and hands back the official game ID
     await ensureNameApproval(me);
@@ -2900,7 +3236,10 @@ async function finish() {
       throw new Error('The server and this device disagree about how the game ended.');
     }
     if (kindsOf(me).includes('public') && me.name && !saved.name) { me.nameToken = null; store.save(); } // the approval ran out: checked again next time
+    const localId = record.id;
     Object.assign(record, { id: saved.id, shared: true, deleteToken: saved.deleteToken });
+    if (me.stickers) for (const k of Object.keys(me.stickers)) if (me.stickers[k] === localId) me.stickers[k] = saved.id; // the world's official ID
+    measured.add(`${me.id}:${saved.id}`);
     store.save();
     shown.pip = saved.pip;
   } catch (error) { if (/** @type {import('./api.js').ApiError} */ (error).status === 401) { me.session = null; store.save(); } /* offline or signed out: the game stays on this device and Pip uses a built-in line */ }
@@ -3006,6 +3345,8 @@ function render() {
   stopTimers();
   hudActions = []; player = null;
   unsay();
+  // Drawn again under the keyboard (a square switched, a drawing woken up): the same control keeps the keyboard.
+  const active = document.activeElement, keep = active instanceof HTMLElement && active.dataset.focus ? active.dataset.focus : null;
   let route = currentRoute();
   const me = store.current();
   const needsPlayer = ['play', 'wallet', 'matters', 'players', 'pip', 'hero', 'you', 'human', 'pin'].includes(route);
@@ -3024,13 +3365,17 @@ function render() {
   chrome(route);
   view.replaceChildren(page);
   view.className = 'view-' + route + (SCENES.has(route) ? ' scene' : ' long');
+  if (keep && !(document.activeElement instanceof HTMLElement && document.activeElement.isConnected && document.activeElement !== document.body)) {
+    const again = document.querySelector(`[data-focus="${CSS.escape(keep)}"]`);
+    if (again instanceof HTMLElement) again.focus({ preventScroll: true });
+  }
 }
 addEventListener('hashchange', () => {
   // Leaving in the middle of a run: the game is settled quietly so it still counts. A replay is only dropped.
   if (game.replaying) { game.replaying = false; clearInterval(game.timer); }
   else if (game.run && !game.run.done && store.current()) { game.run.finish(); finish(); }
   if (game.preview) { clearInterval(game.timer); game.preview = null; }
-  closeSettings(false); shutPin();
+  closeSettings(false); shutPin(); closeReport(false);
   // Where the page being left was scrolled to, then: is this a step through the browser's history, or a new page?
   places.set(here, view.scrollTop);
   const entry = entryNumber();

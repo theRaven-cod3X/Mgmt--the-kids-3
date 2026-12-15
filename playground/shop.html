@@ -17,7 +17,8 @@
     <div class="pip" id="pip"></div>
     <h1>Pip's shop</h1>
   </header>
-  <p class="says" id="says">Hello! Who is visiting today?</p>
+  <p class="season" id="season"></p>
+  <p class="says" id="says" role="status">Hello! Who is visiting today?</p>
   <noscript><p class="says">Pip's shop needs JavaScript. Ask a grown-up to switch it on.</p></noscript>
   <div class="controls door" id="door">
     <button class="btn shelf" id="for-kids" type="button" aria-pressed="false">I'm a kid</button>
@@ -26,9 +27,12 @@
 
   <section id="kids-shelf" hidden aria-labelledby="kids-title">
     <h2 id="kids-title">Pip's idea box</h2>
-    <p>In Pip's shop, kids never pay. You bring an idea instead. Pick what your idea is about, draw it, and tell Pip in a few words.</p>
+    <p>In Pip's shop, kids never pay. You bring an idea instead. Pick what your idea is about, choose a sticker, draw your idea, and tell Pip in a few words.</p>
     <fieldset class="idea-kinds" id="idea-kinds">
       <legend>My idea is…</legend>
+    </fieldset>
+    <fieldset class="sticker-pick" id="sticker-pick">
+      <legend>My sticker: pick an animal</legend>
     </fieldset>
     <p class="hint">Draw your idea: tap the squares.</p>
     <div id="sketch"></div>

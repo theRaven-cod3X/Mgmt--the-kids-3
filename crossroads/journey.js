@@ -1,8 +1,12 @@
-// Pip's journey (malign.io/roadmap.html): the roadmap drawn as Pip's flight from Mars to Earth. The map shows the
-// twelve stations and where Pip is; under it, everything the roadmap says, read from crossroads/roadmap.js.
-// No cookies, no storage, no network call of its own.
-import { STAGES, STATUS_MEANS, VERSIONS, NOW, NEXT_ACTIONS, BLOCKERS, DECISIONS, NO_DECISIONS, CALENDAR, FOUNDING_TERM, WIKI, labelled, progress, dateWords, daysBetween } from './roadmap.js';
-import { STATION, openHelp, mountHelp } from './pip-help.js';
+// Pip's journey (malign.io/roadmap.html): the roadmap drawn as Pip's flight from Mars, his home, to Earth, in his
+// little spaceship. The map shows the twelve stations and where Pip's ship is. Under it, first a part for kids (Pip,
+// the twelve animals, a little game, and how kids can help him land: drawings, songs and ideas, with no word about
+// money or chains), then, for grown-ups, everything the roadmap says, read from crossroads/roadmap.js, and every way to
+// help, by age. No cookies, no storage, no network call of its own.
+import { STAGES, STATUS_MEANS, VERSIONS, NOW, NEXT_ACTIONS, BLOCKERS, DECISIONS, NO_DECISIONS, CALENDAR, FOUNDING_TERM, WIKI, labelled, progress, dateWords, daysBetween, closesCycle } from './roadmap.js';
+import { STATION, openHelp, mountHelp, saucer, waysList } from './pip-help.js';
+import { seasonLine } from './season.js';
+import { nextQuestion } from './next-animal.js';
 
 const REPO = 'https://github.com/theRaven-cod3X/mgmt--the-kids-3/blob/main/';
 const NS = 'http://www.w3.org/2000/svg';
@@ -49,7 +53,7 @@ for (let i = 0; i < 64; i++) map.append(svgEl('circle', { class: 'star', cx: (ra
 // Mars at the top, where Pip set off. Earth at the bottom, where he is going.
 map.append(Object.assign(svgEl('g', { class: 'mars' }), { innerHTML: `<circle cx="${MARS.x}" cy="${MARS.y}" r="${MARS.r}"/>
   <circle class="crater" cx="${MARS.x - 20}" cy="${MARS.y - 12}" r="11"/><circle class="crater" cx="${MARS.x + 22}" cy="${MARS.y + 18}" r="7"/><circle class="crater" cx="${MARS.x - 4}" cy="${MARS.y + 30}" r="5"/>
-  <text class="place" x="${MARS.x + MARS.r + 10}" y="${MARS.y - 6}">Mars</text>` }));
+  <text class="place" x="${MARS.x + MARS.r + 10}" y="${MARS.y - 6}">Mars, Pip’s home</text>` }));
 map.append(Object.assign(svgEl('g', { class: 'earth' }), { innerHTML: `<circle cx="${EARTH.x}" cy="${EARTH.y}" r="${EARTH.r}"/>
   <path class="land" d="M${EARTH.x - 44} ${EARTH.y - 22} q18 -26 40 -10 q10 14 -8 24 q-20 8 -32 -14z M${EARTH.x + 8} ${EARTH.y + 4} q24 -8 36 8 q-8 22 -30 18 q-14 -8 -6 -26z"/>
   <text class="place" x="${EARTH.x - EARTH.r - 10}" y="${EARTH.y - 20}" text-anchor="end">Earth</text>` }));
@@ -81,17 +85,78 @@ stations.forEach(({ stage, label }, i) => {
     map.append(Object.assign(svgEl('text', { class: 'lantern-day', x: right ? lx - 9 : lx + 9, y: y + 7, 'text-anchor': right ? 'end' : 'start' }), { textContent: day }));
   }
 });
-// Pip, beside the station he has reached, looking down at Earth.
+// Pip in his little spaceship, beside the station he has reached, on the side away from its name, tilted down
+// towards Earth.
 {
   const { x, y } = points[at - 1], right = x >= MID;
-  const px = right ? x - 72 : x + 32;
-  map.append(Object.assign(svgEl('g', { class: 'pip' }), { innerHTML: `<g transform="translate(${px} ${y - 30}) scale(0.44) translate(-356 -204)">${PIP}</g>` }));
+  const sx = right ? x - 68 : x + 68;
+  map.append(Object.assign(svgEl('g', { class: 'pip' }), { innerHTML: `<g transform="translate(${sx} ${y - 12}) scale(0.82) rotate(${right ? -8 : 8})">${saucer(PIP)}</g>` }));
 }
 
 // ---------- Pip asks ----------
-$('bubble').textContent = `I’m at station ${STATION.at} of ${STATION.of}. I can’t land on my own. Help me!`;
+$('bubble').textContent = `I flew from Mars, my home, in my little spaceship. I’m at station ${STATION.at} of ${STATION.of}, and I can’t land on my own. Help me land!`;
 $('help').addEventListener('click', () => openHelp('everyone'));
 mountHelp({ audience: 'everyone', hideWhileSeen: $('ask') });
+
+// ---------- the season ----------
+$('season').textContent = seasonLine();
+
+// ---------- for kids: Pip, the twelve animals, and which comes next ----------
+const here = stations[at - 1].label;
+$('kids-say').textContent = `Pip is a little ghost from Mars. He is flying his little spaceship to Earth to play with you. On the way he meets twelve animals, one at each station. Now he is with the ${here.name} ${here.emoji}.`;
+// How kids help him land: play in his garden, or make him a drawing, a song or an idea. Never money.
+$('kids-help').append(waysList('kids'));
+// And for grown-ups, every way to help, by age: money only under adults.
+$('grown-help').append(waysList('everyone', { heading: 'h4' }));
+/** @type {HTMLElement[]} */
+const parade = stations.map(({ stage, label }) => {
+  const li = el('li', { class: `parade-animal${stage.id === current.id ? ' is-here' : ''}` }, [
+    el('span', { class: 'parade-emoji', 'aria-hidden': 'true' }, [label.emoji]), el('span', { class: 'parade-name' }, [label.name])]);
+  if (stage.id === current.id) {
+    const pipThere = el('span', { class: 'parade-pip' });
+    pipThere.innerHTML = `<svg viewBox="356 204 88 104" aria-hidden="true" focusable="false">${PIP}</svg>`;
+    li.prepend(pipThere);
+    li.append(el('span', { class: 'sr' }, [': Pip is here']));
+  }
+  $('parade').append(li);
+  return li;
+});
+// The game: three animals in their order, a question mark, and three to choose from. A right answer lights the
+// animal in the parade for this visit; a wrong one just says try again. No score, no timer.
+const animals = stations.map((s) => s.label);
+const row = $('next-row'), choices = $('next-choices'), nextSaid = $('next-said'), again = /** @type {HTMLButtonElement} */ ($('next-again'));
+let asked = nextQuestion(animals);
+/** Put a question on the page. @param {boolean} focus move the keyboard to the first answer */
+function ask(focus) {
+  row.replaceChildren(...asked.shown.map((a) => el('span', { class: 'next-animal', role: 'img', 'aria-label': a.name }, [a.emoji])), el('span', { class: 'next-animal is-ask', role: 'img', 'aria-label': 'which one?' }, ['?']));
+  choices.replaceChildren(...asked.choices.map((a) => {
+    const b = el('button', { type: 'button', class: 'next-choice' }, [el('span', { class: 'next-choice-emoji', 'aria-hidden': 'true' }, [a.emoji]), a.name]);
+    b.addEventListener('click', () => answer(a, b));
+    return b;
+  }));
+  nextSaid.textContent = '';
+  again.hidden = true;
+  if (focus) /** @type {HTMLElement} */ (choices.firstElementChild).focus();
+}
+/** @param {(typeof animals)[number]} picked @param {HTMLElement} button */
+function answer(picked, button) {
+  const last = asked.shown[asked.shown.length - 1];
+  if (picked !== asked.answer) {
+    button.classList.add('is-no');
+    nextSaid.textContent = `Not the ${picked.name}. Look at the parade, and try again!`;
+    return;
+  }
+  button.classList.add('is-yes');
+  for (const b of choices.querySelectorAll('button')) /** @type {HTMLButtonElement} */ (b).disabled = true;
+  /** @type {HTMLElement} */ (row.lastElementChild).textContent = picked.emoji;
+  parade[animals.indexOf(picked)].classList.add('is-found');
+  const all = parade.every((li) => li.classList.contains('is-found'));
+  nextSaid.textContent = `Yes! After the ${last.name} comes the ${picked.name}.${all ? ' You know the whole parade!' : ''}`;
+  again.hidden = false;
+  again.focus();
+}
+again.addEventListener('click', () => { asked = nextQuestion(animals, { avoid: asked.start }); ask(true); });
+ask(false);
 
 // ---------- where we are ----------
 $('now').textContent = NOW.said;
@@ -140,7 +205,9 @@ for (const { stage, label } of stations) {
       ...row('Window', [stage.window.text, prov(stage.window.provisional)]),
       ...row('Done when', [stage.doneWhen]),
       ...row('Evidence', evidence),
-      ...(stage.carried.length ? row('Carried forward', stage.carried.flatMap((c, k) => [k ? el('br') : null, `To station ${nameOf(c.to)}, not done: ${c.what} ${c.owner}.`])) : []),
+      // The stage that closes the cycle hands its open work to the next cycle's first station, not back to this one's.
+      ...(stage.carried.length ? row('Carried forward', stage.carried.flatMap((c, k) => [k ? el('br') : null,
+        `${closesCycle(stage) ? `To the next cycle’s station ${c.to}` : `To station ${nameOf(c.to)}`}, not done: ${c.what} ${c.owner}.`])) : []),
     ]),
   ]);
   const summary = el('summary', {}, [

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Pip's garden</title>
-<meta name="description" content="Pip is nearly on Earth, and he can’t land on his own. Plant seeds in his garden and watch them grow by the rules of the Game of Life. Nothing is kept and nothing is sent.">
+<meta name="description" content="Pip flew from Mars in his little spaceship. He is nearly on Earth, and he can’t land on his own. Plant seeds in his garden and watch them grow by the rules of the Game of Life. Nothing is kept and nothing is sent.">
 <meta name="author" content="RTPP">
 <meta name="theme-color" content="#F4F1E6">
 <link rel="stylesheet" href="playground.css">
@@ -17,14 +17,25 @@
     <div class="pip" id="pip"></div>
     <h1>Pip's garden</h1>
   </header>
+  <p class="season" id="season"></p>
   <p class="says" id="says" role="status">Tap the squares to plant seeds. Then press Play.</p>
   <noscript><p class="says">Pip's garden needs JavaScript to grow. Ask a grown-up to switch it on.</p></noscript>
   <div id="board"></div>
   <div class="controls">
-    <button class="btn go" id="play" type="button">Play</button>
-    <button class="btn" id="step" type="button">One step</button>
-    <button class="btn" id="surprise" type="button">Surprise me</button>
-    <button class="btn cancel" id="clear" type="button">Start again</button>
+    <button class="btn go has-icon icon-play" id="play" type="button">Play</button>
+    <button class="btn has-icon" id="step" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 5 L15 12 L5 19 Z"/><rect x="16" y="5" width="3" height="14" rx="1"/></svg>One step</button>
+    <button class="btn has-icon" id="surprise" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2 L14.2 9.8 L22 12 L14.2 14.2 L12 22 L9.8 14.2 L2 12 L9.8 9.8 Z"/></svg>Surprise me</button>
+    <button class="btn cancel has-icon" id="clear" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4 A8 8 0 1 1 4.5 9.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M2 4 L9 5 L4 11 Z"/></svg>Start again</button>
+  </div>
+  <h2 id="seeds-title">Animal seeds</h2>
+  <p class="soft">Plant an animal. Then press Play and watch it grow.</p>
+  <div class="seeds" id="seeds" role="group" aria-labelledby="seeds-title"></div>
+  <h2 id="stickers-title">The garden’s stickers</h2>
+  <p class="soft">Every animal that grows here puts its sticker on the sheet.</p>
+  <ul class="stickers" id="stickers" aria-labelledby="stickers-title"></ul>
+  <p class="soft">The stickers stay until you close the page. Pip keeps nothing.</p>
+  <div class="controls">
+    <button class="btn has-icon" id="save-picture" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="2" y="6" width="20" height="15" rx="3"/><rect x="8" y="3" width="8" height="4" rx="1"/><circle cx="12" cy="13.5" r="4.5" fill="#FFFFFF"/><circle cx="12" cy="13.5" r="2.5"/></svg>Save a picture of my garden</button>
   </div>
   <h2>Shapes to try</h2>
   <div class="shapes" id="shapes"></div>
@@ -34,7 +45,7 @@
     <li>An empty square with exactly 3 neighbours grows a new seed.</li>
     <li>All the other seeds go to sleep.</li>
   </ul>
-  <p class="grown">For grown-ups: this page keeps nothing and sends nothing. There is nothing to sign up for and nothing to buy.</p>
+  <p class="grown">For grown-ups: this page keeps nothing and sends nothing. There is nothing to sign up for and nothing to buy. The picture is made on this device and saved only where your child saves it.</p>
   <nav class="map" aria-label="Pip's places">
     <a href="https://malign.io">Mars</a>
     <a href="https://malign.me" aria-current="page">Garden</a>

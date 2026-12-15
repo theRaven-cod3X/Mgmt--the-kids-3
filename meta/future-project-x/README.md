@@ -4,24 +4,25 @@ The coordinator's list: every worry raised to the owner, and every promise made 
 names who it waits for. When one is settled, move it to *Settled* with the date; never delete it.
 This file is in `meta/future-project-x/` in every repository of the project.
 
-Last updated: 15 December 2026.
+Last updated: 15 December 2026, afternoon (after the ToPublish work).
 
 ## Worries
 
 ### Launch (Alpha 0.1, 25 December 2026)
 - **gameoflife.digital registration and DNS.** Not finished; the five domains (and `forum.`, `wiki.`) must point at the VPS. *Owner.*
-- **The privacy notice names no contact.** The GDPR (Art. 13) asks for one before personal data is processed. It must also name the processors: Google (sign-in), Cloudflare (Turnstile), OpenAI (Pip's replies, with a data processing agreement and standard contractual clauses), the forum's e-mail provider; and say the forum keeps members' network addresses. *Owner.*
-- **GitHub Discussions is off.** Pip's shop sends grown-ups to its Ideas corner. *Owner.*
+- **Privacy mailbox:** the notice names RTPP and privacy@gameoflife.digital; create the mailbox at Hostinger before launch and read it. A lawyer should confirm a pseudonym (RTPP) is enough as the controller's name. *Owner.*
+- **GitHub Discussions is off.** Pip's shop sends grown-ups to its Ideas corner. The owner said yes on 15 Dec, but this session cannot change repository settings: Settings, General, Features, Discussions. *Owner.*
+- **`ADMIN_TOKEN`:** the owner's review of reports (`/api/reports`) and `/api/stats` stay off without an `ADMIN_TOKEN` of 24 characters or more in `/etc/game/game.env` (the setup script makes one; keep it). Without it, reports wait unseen and anything three people reported stays hidden. *Owner.*
+- **OpenAI's DPA and SCCs:** the privacy notice says the transfer to OpenAI (US) rests on its data processing terms with the EU's standard contractual clauses. Accept them before setting `OPENAI_API_KEY`. *Owner.*
+- **The Firestore index:** if the server uses Firestore (`STORAGE=firestore`), deploy `firebase/firestore.indexes.json`; the owner's list of reports needs the new index. SQLite needs nothing. *Owner.*
 - **Nothing has run on the real server yet.** The game's setup, and the forum and wiki setup, were tested only here, without Docker, Caddy or the internet. *Owner, with a coding agent, on the first run.*
 - **Never tested for real:** a real phone, a real screen reader, Google sign-in and Turnstile switched on, OpenAI with a real key. *Owner and coding agents.*
-- **The DSA report button** for public drawings and nicknames in the game's gallery is missing. *Coding agents.*
-- **Accessibility (EAA):** keyboard and screen-reader play is weak. *Coding agents.*
 
 ### The community (forum.gameoflife.digital, wiki.gameoflife.digital)
 - **Memory:** Discourse needs about 2 GB on top of the game; plan a VPS with at least 4 GB and a swap file. *Owner.*
 - **E-mail:** Discourse cannot work without an SMTP account; sign the provider's data processing agreement. *Owner.*
 - **First run risks:** the wiki's Content-Security-Policy may break its scripts; the forum's settings and theme step only warns if it fails. Check both on the first real run. *Coding agents.*
-- **Dead links until the forum exists:** the community pages and the game's Community card link to the forum and wiki from the next deploy on. Run `deploy/community-setup.sh` right after, or set `COMMUNITY_OPEN = false` until then. *Owner.*
+- **Opening the community:** every Community page says *opening soon* until the forum runs. After `deploy/community-setup.sh` has run and both answer, set `COMMUNITY_OPEN = true` in `public/config.js` and `OPEN = true` in `crossroads/community.js` and `playground/community.js`. *Owner, with a coding agent.*
 - **Kids' sites now have a Community page** (owner, 15 Dec). Its doors to the adults' forum and wiki sit behind a guardian's question. A question is not age verification: a determined child can pass it. The forum asks every member to confirm 18+, and anyone can read. *Owner to keep or change.*
 - **Legal settings of the forum:** company name, place for disputes, the licence for wiki text. *Owner.*
 - **The forum's and the wiki's hand-drawn look** was checked only on sample pages: the theme step has never run on a real Discourse, some class names may have changed, and the forum can show two green buttons at once. A wrong selector only means a plainer page. *Coding agents, on the first run.*
@@ -37,6 +38,20 @@ Last updated: 15 December 2026.
 - **The Charter's opening line** now says it takes effect on 25 April 2027 on the testnet and carries over to the new epoch. The Assembly's first vote must confirm it. *Owner, then the Assembly.*
 - **"Games of Life", not "Olympiad":** the Olympic words and symbols are protected by Czech law (Act 60/2000). A lawyer can say if more is possible. *Owner.*
 
+### Found in the business review (15 Dec)
+- **Names to check with a lawyer:** "Violent Night" is also a 2022 film, and "The Game of Life" is a well-known board game brand. A trademark search before marketing. *Owner.*
+- **Print prices:** 0.50 EUR cannot cover a printed book; say what each print level is (a code, a print, a book). The 5,000,000 "each" for a signed copy is still an unconfirmed reading. *Owner.*
+- **Drawn digits take time:** clicking out a PIN is about 20 taps, twice when choosing it; seniors may find it slow. Typing still works with a keyboard; a plain number pad in slow play is possible if wanted. *Owner to decide.*
+
+### Found in the ToPublish work (15 Dec)
+- **The DSA's statement of reasons (Art. 17) is not built.** When reports hide a world or a nickname, or the owner removes it, its maker is not told why: registered players have no contact the game keeps, so it needs a note in the game. *Coding agents, after asking the owner.*
+- **One person reporting on three different days counts as three.** The reporters' codes change at midnight so that nobody can be followed, which also means the same person on another day looks new. Three such reports hide an item until the owner looks. *Owner (reviews), watch.*
+- **Hiding a nickname hides it for any player using the same name.** Nicknames are compared however they are spaced or capitalised, so a hidden or removed name is hidden for everyone who uses it, and is not approved again while it stays so. *Coding agents to weigh; owner to decide.*
+- **The review of reports is API-only.** The owner lists and decides with two calls and his token (`docs/MANUAL.md`, Reports); there is no admin page. *Coding agents (proposed).*
+- **Pip's places are English only.** The crossroads, the garden, the workshop, the shop and their Community pages have no translation system. *Coding agents.*
+- **Translations are machine-quality.** The game's 332 waiting sentences are being translated into all 34 languages by AI (in progress, merged before the commit), like the ones before them; every language wants a native speaker's review. *Translators; the owner finds them.*
+- **Nobody has played with a real screen reader** or tried *Bigger and slower* as an older person. *Owner (people), coding agents.*
+
 ### Readings to confirm
 - **The wolf:** "a wolf constructed from IPR" was read as a wolf drawn in the game's own cells, an original drawing that is his own IP. *Owner.*
 - **"As much metadata as humanly possible"** was read as everything measurable about worlds and as little as possible about people, as EU law asks. *Owner.*
@@ -44,11 +59,13 @@ Last updated: 15 December 2026.
 - **The end dates of stages 09 and 10** (Beta to the end of 2028, Gamma in 2029) are proposals. *Owner.*
 
 ### Smaller
-- **Translations:** about 200 sentences are English only (heroes, shop, playground, books, roadmap, help card, world facts, community); `node scripts/untranslated.mjs` lists the game's. *Translators.*
+- **Pip's replies cost twice:** every reply is drafted and then reviewed by a second ChatGPT call, so the same daily caps give about half as many replies, and an answer can take up to 8 seconds longer. `OPENAI_MODEL` (or `PIP_REVIEW_MODEL`) must support Structured Outputs, or every answer becomes Pip's fixed safe line. *Owner, when choosing the model.*
+- **Translations:** the game's 332 waiting sentences are in progress (merged before the commit); afterwards `node scripts/untranslated.mjs` shows what still waits. Pip's places stay English (see above). *Translators.*
 - **The slow-site browser check** of the crossroads needs a look by hand (its test browser closes); it passes that way. *Coding agents.*
 - **The calendar** lists no Earth Monkey (2028) or Earth Rooster (2029) dates: no checked source yet. *Coding agents.*
 
 ## Future promises
+- **The final goal: Pip’s own voice.** Pip the chatbot speaks through ChatGPT for now, with every reply checked twice. The last item of the roadmap hands the next cycle an open model of Pip’s own, trained on the DAO’s hosting nodes, if the Assembly decides so.
 - **25 April 2027:** the founding term begins, on the testnet.
 - **26 December 2029 to 24 April 2030:** the readiness check of every promise of the Charter, and the first Senate election.
 - **25 April 2030, the Year of the Metal Dog:** the handover. The control seat passes to the DAO; the Founder holds no key that governs anything; contributors are thanked; the next cycle gets its stage 01.
@@ -59,5 +76,12 @@ Last updated: 15 December 2026.
 
 ## Settled
 - 15 Dec 2026: the handover date (25 April 2030), the official Alpha's scope (day fingerprints only), the owners of stages 08–11 (the Founder and the coding agents), the community software (Discourse and MediaWiki, at forum. and wiki.gameoflife.digital).
+- 15 Dec 2026: **the privacy contact is named.** The owner chose RTPP and privacy@gameoflife.digital; the notice names them (`PRIVACY_CONTACT`) with the processors, how long things are kept and the rights. The mailbox itself is still a worry above.
+- 15 Dec 2026: **the community is hidden until it runs** (the owner's choice): `COMMUNITY_OPEN` and `OPEN` are `false`, and every Community page says *opening soon*, so no link is dead.
+- 15 Dec 2026: **the seniors' path** leads to `gameoflife.digital/?slow=1`, which turns on *Bigger and slower* (large text and targets, slower worlds, calm mode), kept on the device.
+- 15 Dec 2026: **the streak badge is removed.** The ×N beside the score on the result screen broke the "no streaks" rule (`ai/RULES.md`); it is gone, with its style.
+- 15 Dec 2026: **the DSA report button is built** (Art. 16): worlds and nicknames, receipts, hiding after three different reporters, the owner's decision with reasons. What is left is a worry above.
+- 15 Dec 2026: **keyboard and screen-reader play is built** for the rounds and the questions (the EAA). A real screen-reader pass is still a worry above.
+- 15 Dec 2026: **under-18s get a door** to Pip's garden (under 13) or the workshop (13 to 17) from Santa's page.
 
 RTPP 🙏❤️

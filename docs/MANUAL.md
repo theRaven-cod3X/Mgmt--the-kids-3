@@ -88,7 +88,7 @@ Scores are faces. A player who wins nearly every game against Beep gets 🤩, an
 It takes ten small questions, one on a screen, each answered with a tap or four digits. The first five are about the player; the player is made at the fifth. *Back* returns to any earlier question with its answer kept.
 
 1. **Who is this player?** A human, or a family animal: cat, dog, snake or mouse (their human answers for them).
-2. **What year were you born?** Four squares. The year decides who can play (section 4) and the age group; it is never kept. A player who turns 16 this year is also asked whether the birthday has passed.
+2. **What year were you born?** Four squares. The year decides who can play (section 4) and the age group; it is never kept. A player who turns 18 this year (`MIN_AGE` in `public/config.js`) is also asked whether the birthday has passed: *Yes* lets them in, *Not yet* counts as under 18.
 3. **What is your favourite colour?** Red, green or blue: the player's team.
 4. **How should this player be remembered?** Anonymous (picked to begin with), public, or, for adults, crypto; more than one may be picked. The `?*!` button explains the three.
 5. **Pick a nickname.** It has to be kind: rude, disguised or pretend names are refused, and the game offers a friendly made-up one instead, such as *Brave Owl 42*. It may be left empty unless the profile is public.
@@ -185,6 +185,41 @@ Every cell of the mosaic remembers how much life it saw during the run. Pale cel
 
 Each game gets its own ID, such as `L-4JPMR3`.
 
+### Playing with the keyboard or a screen reader
+
+Every board can be drawn on without a mouse or a touch. The small drawing boards (8 by 8 and 16 by 16) are one stop for the Tab key: the arrows move from square to square, *Home* and *End* go to the start and end of the row (with Ctrl, the first and last square), and Space or Enter switches the square. The square the keyboard is on wears a thick ring that stands out of the board. Every square has a name a screen reader reads out, such as *Row 3, column 5, alive*. Bigger worlds are drawn on the zoomable board the same way (arrows, Space, + and −), and it says each square's row, column and state as the keyboard moves. When the page is drawn again after a press (a square switched, a drawing woken up, *Random* or *Erase*), the keyboard stays on the same control.
+
+While a board runs, one quiet line that only screen readers hear (`#announce`, a polite live region) says the generation and how many cells are alive, at most every three seconds; then the hint (*Alone, this drawing died out. Generations: 4.*), the prophecy as the world starts, and the result: who won, and after how many generations the world ended with how many cells alive. Touch and mouse work exactly as before. This was checked in Chromium, with the keyboard alone and by reading what a screen reader is given; nobody has played it with a real screen reader yet.
+
+### Bigger and slower
+
+For seniors, and for anyone who likes it calm: **Settings → Bigger and slower** makes the words, the squares and the buttons bigger, runs every world two and a half times slower, and turns calm mode on (nothing on the screen moves by itself, as when a device asks for less motion). It is kept on the device, like the music, until it is turned off. Opening the game as **https://gameoflife.digital/?slow=1** switches it on (the crossroads' path for seniors links there) and `?slow=0` switches it off; the address forgets the `?slow=` part once it is kept.
+
+### The season
+
+The first screen, *Pip's games* and the sticker book show one small line: the zodiac year and where Pip is on his journey, for example *🐎 The Year of the Fire Horse. Pip is at station 6 of 12, the Snake 🐍.* It comes from `public/season.js` (the same file on every site) and is translated like everything else (`seasonWords()` in `public/stations.js`, word for word `seasonLine()` in English; a test checks). Ask Pip the Bot about the season, the zodiac or his journey and he mentions it too, and ChatGPT, when it answers for him, is told the season and that the zodiac is a story here, never a prediction.
+
+### Pip's twelve stations
+
+A sticker book along Pip's journey (`#stations`, from *Pip's games* and from the result of every game). There is one station for each stage of the roadmap and its animal, with the stage's phase (A0, Alpha 0.1–0.3, Beta, Gamma, Omega), a challenge for a world, and a line from Pip. A world meets a challenge by its own measured facts (`public/traits.js`), never by anything about the player:
+
+| Station | Animal | Phase | A world that… |
+| --- | --- | --- | --- |
+| 1 | 🐀 Rat | A0 | ends with an empty sky: every cell goes out |
+| 2 | 🐂 Ox | A0 | freezes into a still life |
+| 3 | 🐅 Tiger | A0 | still has a glider flying when it ends |
+| 4 | 🐇 Rabbit | A0 | starts as a mirror image of itself, or the same turned half way round |
+| 5 | 🐉 Dragon | A0 | booms: at its busiest twice the cells it started with, and at least twenty more |
+| 6 | 🐍 Snake | A0 | lives 200 generations or more |
+| 7 | 🐎 Horse | Alpha 0.1, 0.2 | ends in a heartbeat, a loop that repeats for ever |
+| 8 | 🐐 Goat | Alpha 0.3 | leaves a zoo: three or more kinds of known shapes |
+| 9 | 🐒 Monkey | Beta 0.4–0.6 | is a methuselah: 20 cells or fewer at the start, 200 generations or more |
+| 10 | 🐓 Rooster | Gamma 0.7, 0.8 | is a wide world: a quarter of the board alive at some time |
+| 11 | 🐕 Dog | Gamma 0.9 | was a prophecy you got right |
+| 12 | 🐖 Pig | Omega 1.0 | (all eleven other stickers) |
+
+The station Pip is at now is marked *Pip is here*. A sticker belongs to a world the player made on this device (games against a human are left out, as someone else drew the board) and stays with the first world that earned it; the book is kept with the player on the device and nowhere else. The result screen names the stickers a game just earned. Stickers are worth nothing, never run out, and nothing asks anyone to come back for them: no streaks, no timers, no rewards. `test/stations.test.js` checks that the stations follow the roadmap and that every challenge can be met by a real world.
+
 ---
 
 ## 2. The rules behind the board
@@ -215,6 +250,8 @@ Three details are particular to this game:
 
 **The gallery.** Finished games that a signed-in player chose to share join a public gallery. Open any mosaic to see the two drawings it started from, the prophecy, and who won. A nickname appears there only if the player chose a public profile.
 
+**Reporting.** Anything in the public gallery can be reported: open a world and press *Report* (⚑), and choose whether you report the world or the nickname shown with it. On the leaderboard, a nickname that a player chose to show has a small ⚑ beside it. The card asks one reason (illegal, hateful, sexual, personal data, spam, something else), up to 300 characters of your own words if you like, and your word that you report in good faith. It asks for no name and no e-mail: you get a report number such as `R-ABCD2345`, which stays on your device, and the About page can ask later what was decided. Once three different people have reported the same world or nickname, it is hidden from everyone until the owner has looked; he then keeps it (it is shown again) or removes it, and the decision is written down. A hidden nickname is not shown anywhere (the leaderboard falls back to the made-up name) and is not approved again while it stays hidden. For an answer by e-mail, write to the contact in section 5 with the report number. This is the notice and action the EU's Digital Services Act asks of a service that keeps what people share (Art. 16).
+
 **Inviting a friend.** The Invite page gives you a link to send, along with your score against Beep, and the same link as a QR code a friend can scan straight from your screen. The code is drawn on your device; nothing is sent to make it. Your friend gets their own player on their own device.
 
 **The leaderboards.** There are four, and you switch between them at the top of the page. *Teams* is this round's race: red, green and blue, each with its wins and losses against Beep and a face for how it is going. *Humans* ranks the world's best random guessers by wins, each with a face, and shows what matters most to players. *The AI* is Beep's record: the world against Beep, and how Beep fared when betting that life continues and when betting that it dies out. *The game* is the game's own standing: the makers' own rating in stars (three out of five for now), whether the world or Beep is ahead or the two are in balance, and the prize, a medal that starts as bronze; when enough of the world has played it turns gold and the winners are announced. That part is coming soon. Below it come the answers to what matters most.
@@ -237,7 +274,7 @@ Players appear on the boards as *name_number*: a made-up name such as *GoldenHyd
 
 The game is for adults: players aged **18 and over**.
 
-A new player is asked for their year of birth (the second question, four squares). Younger players are not let in. Instead they get a Christmas scene in which Santa delivers Pip, and they are sent on to the children's site.
+A new player is asked for their year of birth (the second question, four squares). Younger players are not let in. Instead they get a Christmas scene in which Santa delivers Pip, with a door to Pip's own place for them: **Pip's garden** (malign.me) for a child under 13, **Pip's workshop** (malign.tech) for 13 to 17. Which one is worked out once, from the year just typed (taking the youngest the child can be), and kept in memory for that page only; the page opened again later shows both doors, each saying who it is for. Nothing sends them away by itself (`CHILD_SITE_URL` stays empty).
 
 The year is used once to decide, and then forgotten. This is an honesty check; the game has no way of verifying anyone's age. The age gate is self-declared: anyone can pass it by choosing another year.
 
@@ -247,6 +284,8 @@ A player under 18 is kept on the device only, with the fact that they cannot pla
 
 ## 5. What the game knows about you
 
+**Who answers for your data.** The controller is **RTPP**, who makes this game. Write to **privacy@gameoflife.digital** about your data, your rights or a report. Both are one setting, `PRIVACY_CONTACT` in `public/config.js`, which the About page shows.
+
 **Kept on your device only**
 
 - Your players: nickname, colour, age group, and whether they may play
@@ -254,6 +293,7 @@ A player under 18 is kept on the device only, with the fact that they cannot pla
 - Your own past games
 - Your messages with Pip the Bot (the inbox), and Pip's made-up name for this device
 - Your answer to "who is your hero, and why?"
+- Your settings (language, music, day or night, *Bigger and slower*), your sticker book (which world earned which of Pip's twelve stations) and the numbers of the reports you sent
 
 **Only registered players' games are kept.** A player who has not signed in with Google plays on the device only: nothing about their games reaches the server (set `ALLOW_ANONYMOUS_GAMES=1` to bring back anonymous sharing). Each player on a shared device has their own 4-digit **PIN**, kept on the device as a PBKDF2 hash with a random salt. New players take a **Cloudflare Turnstile** bot check; its verdict (*possibly human*, *not verified*, *an AI by its own word* after *I am an AI*, or *not checked*) is kept only if the player registers. **Registering is Google sign-in**: Google checks the password and two-step verification; we keep a keyed hash of the Google account number, the player's random tag and number, the bot-check verdict with its time, and the dates of creation and last sign-in. Never the email, name or photo. Sessions last 30 days and only their hash is stored. Nobody is fingerprinted.
 
@@ -292,13 +332,36 @@ Nothing else goes there: no nickname, no wallet address, no drawing, and nothing
 - Your wallet address, a made-up name (or your nickname, for a public profile), your wallet's public key and the date you joined. Joining and leaving each take a signature from your wallet; no funds move and no key ever leaves it
 - From Beta on, members are also written to a Cosmos blockchain. A blockchain never forgets: after you leave, the game no longer lists you, but the chain's history still shows that your address was a member
 
+**If you report a world or a nickname**
+
+- What you reported, the reason, your own words (if any) and the date. Never your name or your network address: to count three different people, the server keeps a one-way code made from your address and the item with a key that lives only in memory and is replaced at midnight (UTC), so the code cannot be turned back into your address and two of your reports cannot be linked. One person reporting on three different days does count three times; the owner's review is there for that
+- The owner's decision (kept or removed, with his reasons) is kept as long as the item is. Decided reports are erased six months after the decision
+
+**The forum, once it opens**
+
+- The forum (Discourse) keeps its members' e-mail addresses and their network addresses (IP), as forum software does, to stop spam and abuse. It is run on the same server and has its own privacy notice. Its e-mail provider sends its e-mails
+
 **Fingerprints**
 
 - Every shared game gets a fingerprint, a hash of its drawings, prophecy and outcome, and each day's fingerprints are combined into one published number so anyone can check the games were fair. When you erase a game, its fingerprint stays in that day's record, but it no longer leads to anything
 
-**Where it is kept**
+**Where it is kept, and who else is involved**
 
-- On our own server, in its own database or in Google Firebase (Firestore) in an EU location. Your browser only ever talks to our server, never to Google, except the Cloudflare bot check and the Google sign-in screen, when the person running the server has switched them on
+- On our own server, in its own database or in Google Firebase (Firestore) in an EU location. Your browser only ever talks to our server, except the Cloudflare bot check and the Google sign-in screen, when the person running the server has switched them on
+- **Hostinger** hosts the server, in a data centre in the EU
+- **Google**: the sign-in screen, only for players who sign in (it sees the network address and browser, and checks the password); and Firestore, when the server keeps its data there
+- **Cloudflare**: the Turnstile bot check for new players (it sees the network address and browser while it checks)
+- **OpenAI** (United States), when it is switched on: Pip's replies, the check of nicknames that will be shown, and the chat with Pip the Bot, with exactly what is listed above. The transfer rests on OpenAI's data processing terms with the EU's standard contractual clauses, which the owner accepts before he sets the key
+- **The forum's e-mail provider**, once the forum opens: it receives members' e-mail addresses
+
+**How long**
+
+- Shared games and accounts: until they are erased. Sign-in sessions: 30 days. Nightly copies of the database: 14 days. Decided reports: six months. Request counts and the key for reports: in memory only, for a minute or a day. What is on your device stays until you erase it there
+
+**Your rights**
+
+- To see what is kept about you, have it corrected or erased, take it with you, and object. Erasing a player is under *Players*; anything else, write to the contact above. You may also complain to the Czech data protection authority, **ÚOOÚ** (Úřad pro ochranu osobních údajů, uoou.gov.cz)
+- Why it is kept: to run the game you chose to play and share (your games, your account) and, for reports, because the law asks us to act on them
 
 **Never collected**
 
@@ -336,7 +399,7 @@ npm test
 | --- | --- | --- |
 | `PORT` | The port the server listens on | `8080` |
 | `TRUST_PROXY` | Set to `1` when the server sits behind nginx or Caddy, so the request limit counts real visitors rather than the proxy | off |
-| `ADMIN_TOKEN` | Switches on the totals endpoint (`/api/stats`) and is the password for it. At least 24 characters, or the endpoint stays off | off |
+| `ADMIN_TOKEN` | Switches on the totals endpoint (`/api/stats`) and the owner's review of reports (`/api/reports`), and is the password for both (header `x-admin-token`). At least 24 characters, or both stay off | off |
 | `OPENAI_API_KEY` | Your OpenAI API key. Together with `OPENAI_MODEL`, lets Pip's replies be written by AI and lets ChatGPT check public nicknames | off |
 | `OPENAI_MODEL` | Which OpenAI model writes Pip's replies and checks nicknames. Pick a current small one from OpenAI's model list | off |
 | `PIP_DAILY_CAP` | How many AI replies Pip may ask for in one UTC day | `500` |
@@ -457,8 +520,11 @@ scripts/         android-signing.mjs adds release signing to the generated Andro
                  site.mjs moves the game to another address in one go; roadmap.mjs writes docs/roadmap/ from crossroads/roadmap.js;
                  wolf.mjs draws the wolf and writes its copies
 crossroads/      malign.io: Pip on Mars (index.html, crossroads.js) and Pip's journey, the roadmap drawn (roadmap.html, journey.js,
-                 roadmap.js holds the roadmap itself)
-playground/      malign.me, malign.tech, malign.shop: Pip's garden, workshop and shop. They keep nothing and send nothing
+                 roadmap.js holds the roadmap itself, next-animal.js its little game for kids); community.html behind the
+                 guardian's gate (community.js); season.js, the zodiac year and Pip's station, the same file on every site
+playground/      malign.me, malign.tech, malign.shop: Pip's garden, workshop and shop, sharing life-toy.js (the rules),
+                 animals.js (the twelve animals drawn in cells) and stations.js (the workshop's puzzles). They keep nothing
+                 and send nothing
 brand/           the Raven's profile picture, and RTPP's wolf
 docs/            this manual, HANDBOOK.md (every button, explained), CHARTER.md, CHAIN.md, roadmap/ (the roadmap and the zodiac
                  presets) and the README's pictures
@@ -478,6 +544,7 @@ The site is one page. The part of the address after `#` chooses the view. The ba
 | --- | --- |
 | `#home` | The welcome picture, the green *New game* button and the short guides |
 | `#games` | Pip's games: the one main game, the same game online, and the shelf for Pip's other games |
+| `#stations` | Pip's twelve stations: the sticker book along Pip's journey |
 | `#who` | Who is playing? A face for every player on this device, and *New player* |
 | `#you` | Your nickname and colour, asked before play when either is missing |
 | `#new` | Making a player, questions 1 to 5: who, year of birth, colour, how to be remembered, nickname |
@@ -515,7 +582,7 @@ Every view is one of two kinds (`SCENES` in `public/app.js`). A **scene** is one
 | --- | --- |
 | `POST /api/mosaics` | Send `{ small, big, guess, team?, parent?, tag?, userId?, language?, answers?: { value, ageGroup }, wallet?, public?, name?, nameToken? }`. `small` is 64 characters of `0` and `1`, `big` is 256, `guess` is `lives` or `dies`, `team` is `red`, `green` or `blue`. With `parent`, the ID of a shared game, the game continues that world, and each drawing is twice as wide as on the world before (256 and 1,024 characters for a 64 by 64 world, 1,024 and 4,096 for 128 by 128). `name` is kept only with `public: true` and the `nameToken` the nickname check gave it. Returns the game ID, outcome, mosaic, its `proof` (fingerprint), a one-time `deleteToken`, and `pip`, Pip's reply (or `null`) |
 | `GET /api/mosaics?before=&kinds=` | 24 games, newest first, each with `proof`, `crypto` (true for a wallet player), `name` (only for public profiles), `userId` (only for public profiles), `team`, `level`, `size` and `parent`. Classic games carry their two drawings; bigger worlds carry a mosaic shrunk to 32 by 32 and `preview: true`. `before` pages backwards; `kinds=crypto`, `public` or `crypto,public` filters |
-| `GET /api/mosaics/:id` | One game, including its two drawings, its full mosaic and how it ended |
+| `GET /api/mosaics/:id` | One game, including its two drawings, its full mosaic and how it ended. A world hidden by reports answers 451 (except to the owner's token) and is left out of the list |
 | `DELETE /api/mosaics/:id` | Erases a game. Needs the `x-delete-token` header |
 | `DELETE /api/players` | Erases every game sent under the player tag given in the `x-player-tag` header. The tag is known only to that player's device |
 | `GET /api/world` | Every game counted for the world or for Beep, the red, green and blue teams' games and wins, and how many players chose each answer to what matters most (answers with fewer than five players are left out) |
@@ -530,6 +597,10 @@ Every view is one of two kinds (`SCENES` in `public/app.js`). A **scene** is one
 | `POST /api/nickname/check` | Send `{ name }`. Returns `{ ok, name, token }` for a kind nickname, or `{ ok: false, reason, suggestion }`. Nothing is stored |
 | `GET /api/chain` | The milestone (`alpha` for now) and, when the chain is on, the network, chain ID, operator address, cw4 contract, member count and last anchor |
 | `GET /api/stats` | Totals by age group and by what matters most. Needs the `x-admin-token` header |
+| `POST /api/reports` | Report something shown to others: `{ kind: 'world', id }`, or `{ kind: 'name', id }` (the nickname shown with that game) or `{ kind: 'name', handle }` (as the leaderboard shows it), with `reason` (`illegal`, `hateful`, `sexual`, `personal-data`, `spam` or `other`), `note` (optional, at most 300 characters) and `goodFaith: true`. Returns the receipt `{ ref, status, receivedAt, decidedAt }` (201, or 200 with the same receipt when the same person reports the same thing again that day). 20 a day per visitor, 5,000 for the whole server |
+| `GET /api/reports/:ref` | Where one report stands: the same receipt, with `status` `open`, `kept` or `removed` |
+| `GET /api/reports?status=open\|kept\|removed` | The owner's list (header `x-admin-token`): one entry per reported item with its `state` (`shown`, `hidden`, `kept`, `removed`), how many different people reported it, and each report's number, reason, words and dates. No reporter's code or address |
+| `POST /api/reports/decisions` | The owner's decision (header `x-admin-token`): `{ kind, target, decision: 'keep' \| 'remove', statement? }`. Closes the item's open reports with the decision and records it |
 | `GET /api/ledger/:day` | The day's ledger root, e.g. `/api/ledger/2026-12-13` → `{ day, games, root, closed, anchor }`. A day is closed once it is over in UTC. `anchor` says where the root was written on a chain (`chainId`, `txHash`, `height`, `url`), or is `null` |
 | `GET /api/ledger/proof/:id` | One game's path to its day's root: `{ id, day, proof, root, path, anchor }` |
 | `GET /api/dao/challenge?address=&action=join\|leave&name=&nameToken=` | The exact words a wallet must sign, with a one-time nonce valid for five minutes. A name is included only with its nickname approval |
@@ -550,9 +621,9 @@ Pip's explanation is written by AI. `server/pip.js` sends OpenAI's chat completi
 
 The server keeps games in one of two places, chosen with `STORAGE`. Both give exactly the same answers: `test/storage.test.js` runs one scenario against SQLite, against Firestore in memory, and against Firestore over HTTP through the real client.
 
-**SQLite** (`STORAGE=sqlite`, the default) is one file on the server. Table `mosaics` has one row per finished game: the two drawings, the prophecy, the outcome, the number of generations, the mosaic, the optional shared answer and age group, the optional wallet address, the optional player tag, whether the player was a wallet player or a public profile (with the public nickname), the fingerprint, the date, a hash of the delete token, the team and the player number, and for a continued world the game it continues, its level, its board size and how it ended. Two older columns, `gender` and `country`, remain but are always empty. Table `ledger` keeps each game's fingerprint and day, and `ledger_anchors` where each closed day was written on a chain. Table `player_ids` keeps every player number handed out and the player tag it belongs to. Table `dao_profiles` keeps the DAO members, and `dao_leavers` remembers who left, only while the chain keeps members and only until the chain no longer lists them.
+**SQLite** (`STORAGE=sqlite`, the default) is one file on the server. Table `mosaics` has one row per finished game: the two drawings, the prophecy, the outcome, the number of generations, the mosaic, the optional shared answer and age group, the optional wallet address, the optional player tag, whether the player was a wallet player or a public profile (with the public nickname), the fingerprint, the date, a hash of the delete token, the team and the player number, and for a continued world the game it continues, its level, its board size and how it ended. Two older columns, `gender` and `country`, remain but are always empty. Table `ledger` keeps each game's fingerprint and day, and `ledger_anchors` where each closed day was written on a chain. Table `player_ids` keeps every player number handed out and the player tag it belongs to. Table `dao_profiles` keeps the DAO members, and `dao_leavers` remembers who left, only while the chain keeps members and only until the chain no longer lists them. Table `reports` keeps reports (no address: see section 5) and `moderation` what happened to each reported item (hidden, kept or removed, since when, and the owner's reasons); an older database gets both tables when the server starts.
 
-**Firebase Firestore** (`STORAGE=firestore`) keeps the same data in collections: `mosaics`, `ledger`, `ledger_anchors`, `player_ids` (each number is created only if it does not exist yet, so none is handed out twice), `dao_profiles`, `dao_leavers`, `players` (each player's running totals for the leaderboard) and `world` (counters for the world scoreboard, the teams and the owner's totals). The counters change with atomic increments in the same commit as the game, so no page ever has to read every game. Only the server talks to Firestore, with a service account, through Firestore's REST API: no Google code is ever sent to a browser, and the security rules refuse every browser and app.
+**Firebase Firestore** (`STORAGE=firestore`) keeps the same data in collections: `mosaics`, `ledger`, `ledger_anchors`, `player_ids` (each number is created only if it does not exist yet, so none is handed out twice), `dao_profiles`, `dao_leavers`, `players` (each player's running totals for the leaderboard), `world` (counters for the world scoreboard, the teams and the owner's totals), `reports` and `moderation` (named by a hash of the item, since a nickname may hold any letter; `firebase/firestore.indexes.json` has the one index the owner's list needs). The counters change with atomic increments in the same commit as the game, so no page ever has to read every game. Only the server talks to Firestore, with a service account, through Firestore's REST API: no Google code is ever sent to a browser, and the security rules refuse every browser and app.
 
 To set it up:
 
@@ -564,6 +635,21 @@ To set it up:
 For development, the Firebase emulator works too: set `FIRESTORE_EMULATOR_HOST` and no key is needed.
 
 The delete token itself is only ever held by the player's device; storage keeps its hash. The server limits each visitor (an IPv4 address, or an IPv6 /64 network) to 300 API calls and 30 changes a minute: games, player numbers, nickname checks, DAO joins and erasing. A continued world counts as 4 changes at 64 by 64 and 16 at 128 by 128, and the whole server grows at most 240 units of big worlds a minute, so nobody can keep it busy. Addresses are kept in memory for that minute and never written down. Slow requests are cut off after 30 seconds.
+
+### Reports: notice and action
+
+What players see is in section 3 (*Reporting*); what is kept is in section 5. For the owner, the review takes two calls with `ADMIN_TOKEN` from `/etc/game/game.env`:
+
+```bash
+# what was reported, the most reported first
+curl -s -H "x-admin-token: $ADMIN_TOKEN" https://gameoflife.digital/api/reports
+# look at a hidden world (anyone else gets 451)
+curl -s -H "x-admin-token: $ADMIN_TOKEN" https://gameoflife.digital/api/mosaics/L-ABC234
+# decide: keep (shown again) or remove (hidden for good), with the reasons
+curl -s -H "x-admin-token: $ADMIN_TOKEN" -d '{"kind":"world","target":"L-ABC234","decision":"remove","statement":"Hateful words drawn in cells."}' https://gameoflife.digital/api/reports/decisions
+```
+
+A removed world stays in the database, hidden: its maker can still erase it, and its fingerprint stays in the day's ledger like every other. Reports after a *keep* count again from the decision on. The server erases decided reports after six months, once a day. `test/reports.test.js` checks the whole path on both stores.
 
 ### Fair play and the DAO
 
@@ -594,15 +680,18 @@ To link a testnet (the Cosmos Hub's is chain ID `provider`):
 3. If the DAO's members should live on the chain, the Founder deploys a cw4-group contract with **his own address** as its admin, from his own machine. Then, also from his machine, he grants the operator a `ContractExecutionAuthorization` for that contract that accepts only the message key `update_members` (wasmd's `AcceptedMessageKeysFilter`), with a call limit if he wants one. The exact command depends on the chain's software version; check it on the testnet first. Set `DAO_CW4_CONTRACT` and `DAO_FOUNDER_ADDRESS`. To stop the server writing at any moment, he revokes the grant.
 4. Set the `CHAIN_` settings in `/etc/game/game.env` (see [Settings](#settings)) and restart. `GET /api/chain` shows the network, the operator, the last anchor and any error.
 
-### The crossroads and Pip's two pages on Earth
+### The crossroads and Pip's places on Earth
 
-- **malign.io** (`crossroads/`): Pip alone on Mars. Four flight paths: kids land on **malign.me**, teenagers on **malign.tech**, adults and seniors on **gameoflife.digital**. Each path is a real link, so it also works with the keyboard, in a new tab and without scripts. Coming back with Back puts Pip on Mars again.
-- **malign.me** (`playground/kids.html`): *Pip's garden*. An 8 by 8 board, four big buttons, four shapes, the rules in three short lines, and Pip saying what he sees.
-- **malign.tech** (`playground/teens.html`): *Pip's workshop*. A 16 by 16 board, speed, seven patterns, the three rules, a little history, and the prophecy the adults' game is built on, judged on the device.
-- **Nothing kept, nothing sent.** No storage, no cookies, no network call, no form, nothing loaded from elsewhere (`test/playground.test.js` checks it). The server also tells the browser to allow no sending at all (`connect-src 'none'`). Both pages share `playground/life-toy.js`, which plays by the same rules as the game (tested square for square against `public/life.js`).
+Every page here shows **the season** quietly near its title: the zodiac year and where Pip is on his journey (*🐎 The Year of the Fire Horse. Pip is at station 6 of 12, the Snake 🐍.*), from `season.js`, one file copied to every site. The year changes at the Lunar New Year, not on 1 January.
 
-- **malign.shop** (`playground/shop.html`): *Pip's shop*. A visitor says who they are. **Kids never pay**: their shelf has no price, no money word and nothing to buy. They bring an idea instead: they choose what it is about, draw it on an 8 by 8 board, add a few words (and are asked not to write their name, school or where they live), and get a postcard saved on their device to show a grown-up, who can send it to the game's ideas corner. **Grown-ups** see the books and the print qualities with their prices, which a test keeps the same as the game's; buying is not open yet.
-- **Pip's places**: the garden, the workshop and the shop end with the same small map (Mars, Garden, Workshop, Shop). None of them links straight to the adults' game; grown-ups find it from Mars.
+- **malign.io** (`crossroads/`): Pip alone on Mars. Four flight paths: kids land on **malign.me**, teenagers on **malign.tech**, adults on **gameoflife.digital**, and seniors on **gameoflife.digital/?slow=1**, *the Game of Life, slow and big* (the game reads `slow=1`; nothing about the visitor is kept or sent). Each path is a real link, so it also works with the keyboard, in a new tab and without scripts. Coming back with Back puts Pip on Mars again. The sky is measured, not guessed: Earth sits at the top right of the open sky between the words and the paths, Mars at its bottom left, so Pip and his little board are never under a button, from a 320 by 568 phone to a phone held sideways and a wide screen.
+- **Pip's journey** (`crossroads/roadmap.html`): the map, then **For kids**: Pip, the parade of the twelve animals with Pip at his station, a link to the garden, and a little game, *Which animal comes next?* (three animals in the zodiac's order and three to choose from; a right answer lights the animal in the parade for this visit; no score, no timer; `next-animal.js`). Then **For grown-ups**: everything the roadmap says. The kids' part has no word about money, coins or chains (a test checks).
+- **malign.me** (`playground/kids.html`): *Pip's garden*. An 8 by 8 board, four big buttons with pictures, and Pip saying what he sees. **Animal seeds**: the twelve animals of the zodiac drawn in cells (`animals.js`), this year's animal first and marked with a star; plant one, press Play and watch what the rules make of it. **The garden's stickers**: every animal that grows puts its sticker on the sheet. The stickers belong to the garden and last only while the page is open, and the page says so. **Save a picture of my garden** draws the board and the sticker sheet on a canvas and hands it to the browser to save, like the shop's postcard. No reading is needed to play: the seeds, the stickers and the buttons are pictures, with names for screen readers.
+- **malign.tech** (`playground/teens.html`): *Pip's workshop*. A 16 by 16 board, speed, seven patterns, the three rules, a little history, and the prophecy the adults' game is built on, judged on the device. **Twelve stations**, one for each stage of the roadmap, each with its animal, its phase and the line of its Greek story, and a puzzle checked by the same rules (`stations.js`): a still life, a still life of six, a beat of three, a hopper, the dragon's teeth, a block that heals, a flyer, the horn of plenty, straight wings, a dawn that waits, a shape that comes home, and all the heroes together. A solved station gets a stamp that lasts until the page is closed. **When you turn 18** explains that the Game of Life against Beep opens then; the workshop does not link to it. The link to the open code stays.
+- **Nothing kept, nothing sent.** No storage, no cookies, no network call, no form, nothing loaded from elsewhere (`test/playground.test.js` checks it). The server also tells the browser to allow no sending at all (`connect-src 'none'`). The pages share `playground/life-toy.js`, which plays by the same rules as the game (tested square for square against `public/life.js`). The animals, the stations' stories and the journey's game follow `crossroads/roadmap.js` (`test/places.test.js` checks them against it).
+- **malign.shop** (`playground/shop.html`): *Pip's shop*. A visitor says who they are. **Kids never pay**: their shelf has no price, no money word and nothing to buy. They bring an idea instead: they choose what it is about, **pick an animal sticker** (this year's first), draw the idea on an 8 by 8 board, add a few words (and are asked not to write their name, school or where they live), and get a postcard with their sticker, saved on their device to show a grown-up, who can send it to the game's ideas corner on GitHub Discussions. Only one button is green at a time: *Make my postcard*, then *Save my postcard*; changing the idea puts the old postcard away. **Grown-ups** see the books and the print qualities with their prices, which a test keeps the same as the game's; buying is not open yet.
+- **Pip's places**: the garden, the workshop and the shop end with the same small map (Mars, Garden, Workshop, Shop, Community). None of them links straight to the adults' game; grown-ups find it from Mars.
+- **Community** (`community.html` on malign.io and on Pip's places): the forum and the guide (the wiki with the Charter) are for adults, behind a guardian's question in words (`community.js`, one file in both folders). Until the forum and the wiki run, `OPEN` in `community.js` is `false`: the question still works, and the right answer says *The forum and the guide are opening soon*, with no link. Set `OPEN = true` in both copies when they are live, and the right answer opens the two doors.
 
 ### The Charter: the Assembly, the Senate and the Founder
 
@@ -714,7 +803,7 @@ The game's licence is the **AI GPL**, a first draft written for this project and
 - Pip the Bot's own words (when ChatGPT is off), his notes in the inbox and his three looks' descriptions are English in most languages until the translation pass; the chat's safety lines are translated. Nobody has tested the chat against the real OpenAI service.
 - The team race counts wins against Beep. It does not yet weigh how hard a call was.
 - Wallets connect only through the Keplr or Leap browser extension. Phones need WalletConnect, which is not built.
-- Nothing moderates what people draw into the public gallery.
+- Reports hide a world or a nickname after three different people, and the owner decides with two API calls; there is no page for him yet. Three reports on three days from one person count as three people (the reporters' codes change at midnight so they cannot be linked). The player whose world or nickname was hidden is not told why (the DSA's statement of reasons, Art. 17): registered players have no contact the game keeps, so it needs a note in the game, which is not built.
 - The leaderboard trusts whatever is sent. Anyone can send games straight to the API, so it is a toy, not a competition.
 - Messages between players are not built.
 - Playing a human means playing against a board they finished earlier. Two people playing at the same time is not built, and boards cannot yet be picked by leaderboard name.
@@ -722,20 +811,21 @@ The game's licence is the **AI GPL**, a first draft written for this project and
 - The store does not exist yet, and giving crypto or minting a picture on Cosmos is not built. Taking money needs its own legal and tax review, and must stay closed to anyone under 18.
 - Signing in with an e-mail address is not built. Signing in with Google exists and is optional (section 5); the game keeps no e-mail and no password.
 - The prize has no rules yet: nothing decides when the medal turns silver or gold.
-- The game is not yet playable without sight.
+- Drawing and watching a game work with the keyboard and a screen reader (section 1), but nobody has played them with a real screen reader yet, and the questions that make a player, the gallery and the leaderboard were not walked with one either.
 - The layout mirrors for right-to-left languages, but the names of language families are still shown in English everywhere.
 - Every translation needs a native speaker's review. Czech, Slovak and Spanish address the player in the masculine.
 - The age check is self-declared.
 - The prediction is too easy to game: a random drawing almost always survives, and an empty board always dies. Drawings need a minimum size, and the leaderboard needs to reward hard calls.
 - The hint runs each drawing on a small board of its own, which behaves differently from the big one, so it misleads for crowded drawings.
-- Keyboard and screen-reader play of the rounds is poor: focus is lost after each action, and only the big boards can be drawn on with the arrow keys. The questions that make a player were walked with the keyboard alone (a player was made without a mouse or a touch), but nobody has tried them with a real screen reader.
+- The rounds can be played with the keyboard alone, and the keyboard stays where it was when the page is drawn again. The questions that make a player were walked with the keyboard alone too (a player was made without a mouse or a touch), but nobody has tried them with a real screen reader.
 - On small phones the board starts below the fold and the top menu scrolls sideways. The bottom bar's labels were measured in all 35 languages at 390, 360 and 320 pixels: they fit, but on a 320-pixel phone the two drawing tools take two rows in most languages. The words of the questions that make a player, the chooser and the PIN dialog were measured the same way at 360 and 320 pixels.
-- The questions that make a player, the PIN dialog and their messages are translated in all 34 languages (written by an AI: every translation needs a native speaker's review). The main-game tag, the door to the world's boards, the page *Pip's games* and the heroes page (titles, offices, the count, the note) are translated the same way; the heroes' own names are never translated. The button tips, the tour, the handbook, the guide to the three profiles, the bot-check and wallet details, the chat and several newer messages are English in every language until the translation pass. `node scripts/untranslated.mjs` lists them (about 185 sentences), or what one language lacks: `node scripts/untranslated.mjs cs`.
+- The questions that make a player, the PIN dialog and their messages are translated in all 34 languages (written by an AI: every translation needs a native speaker's review). The main-game tag, the door to the world's boards, the page *Pip's games* and the heroes page (titles, offices, the count, the note) are translated the same way; the heroes' own names are never translated. The button tips, the tour, the handbook, the guide to the three profiles, the bot-check and wallet details, the chat and several newer messages are English in every language until the translation pass, which is under way: on 15 December 2026 the 332 sentences still waiting are being translated into all 34 languages (by an AI again, so they want a native speaker's review too). `node scripts/untranslated.mjs` lists what still waits, or what one language lacks: `node scripts/untranslated.mjs cs`. Pip's places (the crossroads, the garden, the workshop and the shop) are in English only: they have no translation system.
 - A player who forgets their PIN cannot be opened or erased from inside the game: the *Erase* button is on the player's own page, behind the PIN. Until that is built, the only way out is clearing the site's data in the browser, which removes every player on the device.
 - The questions put the phone's keyboard up for the year, the nickname and the PIN. On an iPhone the keyboard can cover the bottom bar; the year and the PIN move on or hand over by themselves at the fourth digit, and the nickname goes on with the keyboard's own *next* key. This was reasoned about and checked in Chromium only, not on a real iPhone.
 - The page turn (a slide or a fade between screens) uses the browser's View Transitions. Browsers without them show the new screen at once, which is correct but plain. While a screen turns, about a quarter of a second, taps are not taken. It was looked at in Chromium only, slowed down ten times; nobody has felt it on a real phone yet.
 - The frame (two bars that stay, one screen between them that scrolls by itself) was checked in Chromium at phone and desktop sizes. On a phone the browser's own address bar no longer hides when a page is scrolled, because the page itself does not scroll.
 - Online play is opened by a rule in the browser (signed in and sharing). The server's gallery is public to read, as before, so the rule keeps honest players to the plan but is not a lock.
+- *Bigger and slower* was checked in Chromium on a phone and a desktop size; nobody older has tried it yet.
 - Pip's other games do not exist yet. The page *Pip's games* is a shelf with nothing on it.
 - The heroes' count is set by hand in `public/config.js`. The offices named by title follow whoever holds them; the three people named by name do not, and their lines need a look after an election. In eleven languages the Secretary-General's title has a masculine and a feminine form; the masculine form of the UN's own texts is used.
 - A tag in a QR code can be copied, and is not signed: anyone can make a code that looks like one of ours. Signing is described in section 7 and is not built. No tag is recorded anywhere, so a lost picture is a lost tag. The codes page is in English only.
@@ -746,6 +836,10 @@ The game's licence is the **AI GPL**, a first draft written for this project and
 - The player tag doubles as the key for erasing a player and is stored as plain text, so whoever can read the database can erase players.
 - Headings fall back to the device's own rounded font. To get the original lettering back, add the Nunito and Fredoka font files to `public/` rather than loading them from Google.
 - Pip's AI replies have been tested only against a stand-in for OpenAI, not the real service.
+
+## Pip's voice
+
+Pip the Bot speaks through ChatGPT for now, says so, and every reply is checked twice before anyone reads it. His persona, the checks and his limits are in [docs/PIP.md](PIP.md).
 
 ## The road ahead
 

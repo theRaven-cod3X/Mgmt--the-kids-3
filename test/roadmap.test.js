@@ -52,7 +52,7 @@ test('progress is honest: verified stages come first, one stage is in progress, 
   assert.deepEqual(progress(), { done: at, total: 12, at: at + 1, landed: false });
   // open work is carried forward, to a later stage and with an owner, never marked done
   for (const s of STAGES) for (const c of s.carried) {
-    assert.ok(c.to > s.id, `${s.id} carries “${c.what}” forward`);
+    assert.ok(c.to > s.id || (closesCycle(s) && c.to === '01'), `${s.id} carries “${c.what}” forward`);
     assert.ok(c.owner, `${s.id}: the carried item has an owner`);
   }
   // a stage that is blocked says what blocks it
