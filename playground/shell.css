@@ -1,0 +1,41 @@
+/* The shell: the top bar, the wave and the bottom bar of Violent Night, the same on every one of Pip's sites, so the
+   garden, the workshop, the shop, the crossroads and the journey look and work like the game they belong to.
+   One file, copied as it is into crossroads/ and playground/ (shell.js builds the bars). Colours are the game's
+   (public/styles.css): marble, sand, ink, sea, gold by day; the game's night by night. */
+:root { --vn-marble: #FBF6EA; --vn-sand: #EFE6D2; --vn-paper: #FFFFFF; --vn-ink: #1E2A44; --vn-soft: #46506A; --vn-sea: #1F5FA8; --vn-gold: #E39B1C; --vn-busy: #A35400; --vn-top: 92px; --vn-hud: 78px; }
+.vn-night { --vn-marble: #0F1B3D; --vn-sand: #22305C; --vn-paper: #17254D; --vn-ink: #F4F1E6; --vn-soft: #C9D2EA; --vn-sea: #8DB9E6; --vn-gold: #F3B552; --vn-busy: #F3B552; }
+.has-shell { padding-top: var(--vn-top); padding-bottom: var(--vn-hud); }
+.vn-top { position: fixed; z-index: 31; top: 0; inset-inline: 0; background: var(--vn-marble); color: var(--vn-ink); padding-top: env(safe-area-inset-top); }
+.vn-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px clamp(14px, 5vw, 56px) 8px; }
+.vn-brand { display: flex; align-items: center; gap: 12px; min-width: 0; color: inherit; text-decoration: none; font-family: 'Fredoka', ui-rounded, 'Arial Rounded MT Bold', 'Segoe UI', system-ui, sans-serif; font-weight: 600; font-size: 24px; line-height: 1.05; white-space: nowrap; }
+.vn-brand img { flex: none; width: 48px; height: 48px; display: block; }
+.vn-names { display: grid; min-width: 0; }
+.vn-status { font-family: 'Nunito', ui-rounded, 'Segoe UI', system-ui, sans-serif; font-size: 14.5px; font-weight: 700; color: var(--vn-soft); overflow: hidden; text-overflow: ellipsis; }
+.vn-square { flex: none; width: 48px; height: 48px; display: grid; place-items: center; border: 2px solid var(--vn-ink); border-radius: 12px; background: var(--vn-paper); color: var(--vn-ink); text-decoration: none; font-size: 22px; line-height: 1; }
+.vn-wave { height: 14px; margin: 0 clamp(14px, 5vw, 56px); background: radial-gradient(circle at 12px 14px, var(--vn-sea) 9px, transparent 10px) 0 0 / 24px 14px repeat-x; }
+.vn-hud { position: fixed; z-index: 31; bottom: 0; inset-inline: 0; display: flex; align-items: center; gap: 10px; padding: 10px clamp(14px, 5vw, 56px) calc(10px + env(safe-area-inset-bottom)); background: var(--vn-marble); border-top: 2px solid var(--vn-ink); }
+.vn-back { flex: none; min-width: 86px; min-height: 56px; display: grid; justify-items: center; align-content: center; gap: 1px; padding: 4px 12px; border-radius: 14px; border: 2px solid var(--vn-busy); background: var(--vn-gold); color: #1E2A44; font-weight: 800; font-size: 12.5px; text-decoration: none; }
+.vn-back svg { width: 24px; height: 24px; display: block; }
+.vn-places { flex: 1; min-width: 0; display: flex; flex-wrap: nowrap; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0; }
+.vn-places::-webkit-scrollbar { display: none; }
+.vn-places a { flex: none; min-height: 48px; display: inline-flex; align-items: center; padding: 6px 14px; border: 2px solid var(--vn-ink); border-radius: 14px; background: var(--vn-paper); color: var(--vn-ink); font-weight: 800; font-size: 15px; text-decoration: none; white-space: nowrap; }
+.vn-places a[aria-current="page"] { background: var(--vn-ink); color: var(--vn-marble); }
+.vn-square:focus-visible, .vn-back:focus-visible, .vn-places a:focus-visible, .vn-brand:focus-visible { outline: 3px solid var(--vn-gold); outline-offset: 2px; }
+/* Pip's help ship floats above the bottom bar */
+.has-shell .pip-help-ship { bottom: calc(var(--vn-hud) + 8px); }
+@media (prefers-reduced-motion: no-preference) { .vn-wave { animation: vn-wave 2.4s linear infinite; } }
+@keyframes vn-wave { to { background-position: 24px 0; } }
+@media (max-width: 420px) { .vn-brand { font-size: 21px; gap: 10px; } .vn-brand img { width: 42px; height: 42px; } .vn-back { min-width: 72px; } }
+/* a short screen (a small phone, or a phone held sideways): thinner bars, so the page keeps its room */
+@media (max-height: 640px) {
+  .vn-bar { padding-top: 6px; padding-bottom: 4px; }
+  .vn-brand { font-size: 19px; gap: 8px; } .vn-brand img { width: 34px; height: 34px; }
+  .vn-status { font-size: 13px; }
+  .vn-square { width: 40px; height: 40px; font-size: 18px; border-radius: 10px; }
+  .vn-wave { height: 8px; background-size: 14px 8px; background-image: radial-gradient(circle at 7px 8px, var(--vn-sea) 5px, transparent 6px); }
+  .vn-hud { padding-top: 6px; padding-bottom: calc(6px + env(safe-area-inset-bottom)); }
+  .vn-places a { min-height: 44px; padding: 4px 12px; font-size: 14px; }
+  .vn-back { min-height: 44px; min-width: 64px; font-size: 11.5px; } .vn-back svg { width: 18px; height: 18px; }
+}
+@media (forced-colors: active) { .vn-hud, .vn-square, .vn-places a, .vn-back { border-color: CanvasText; } }
+@media print { .vn-top, .vn-hud { display: none; } .has-shell { padding: 0; } }
