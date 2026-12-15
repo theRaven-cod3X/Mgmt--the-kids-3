@@ -22,7 +22,7 @@ Then skim `docs/MANUAL.md`, `docs/CHARTER.md` and `docs/CHAIN.md`.
 - **malign.me, malign.tech and malign.shop:** Pip's garden, workshop and shop, in `playground/`. These pages keep nothing and send nothing.
 - **The DAO's rules as code:** `public/governance.js`, `economy.js`, `consensus.js` and `civic.js`, explained in `docs/CHARTER.md`.
 - **Server setup:** `deploy/` (one VPS, all five domains, one command, explained in `deploy/HOSTINGER.md`).
-- **Tests:** `test/`, 213 of them. Run `node --test` and the strict type check `npm run typecheck`. Both must be clean before every commit.
+- **Tests:** `test/`, 356 of them (1 skipped). Run `node --test` and the strict type check `npm run typecheck`. Both must be clean before every commit, and must also pass on the server's release copy (no `.git`, empty PATH, `/etc/game` present).
 
 **How to work:**
 - **Dependencies:** zero runtime dependencies and no build step.
@@ -31,5 +31,7 @@ Then skim `docs/MANUAL.md`, `docs/CHARTER.md` and `docs/CHAIN.md`.
 - **Commits:** end every commit message with the co-author line the earlier commits use. Push when the owner asks; he usually does.
 - **Conversation log:** add each of his requests to `ai/CONVERSATION.md` in his words, with what you did.
 - **Talking to him:** he dictates, so expect slips. Read for meaning. Ask one short question only when a wrong guess would be costly.
+
+**Your own memory:** before you change anything, write what you learned into `ai/agents/<your-name>.md` (see `AGENTS.md`), and keep it current as you work.
 
 **Start with:** the first open item in `ai/HANDOVER.md` → Next steps that does not wait for the owner. Tell him in one line which one you are taking.
