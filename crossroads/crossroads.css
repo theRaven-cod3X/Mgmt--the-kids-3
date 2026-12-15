@@ -65,3 +65,13 @@ body { background: linear-gradient(180deg, var(--sky) 0%, #241A57 55%, var(--sky
   .words { max-width: none; }
   .words p { max-width: 46em; }
 }
+
+/* ---------- Going public (15 Dec 2026): a picture on every path, and a footer big enough to tap ---------- */
+.path .path-name::before { margin-inline-end: 8px; font-size: 22px; font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif; }
+.path[href="https://malign.me"] .path-name::before { content: "🌱" / ""; }
+.path[href="https://malign.tech"] .path-name::before { content: "🔧" / ""; }
+.path[href="https://gameoflife.digital"] .path-name::before { content: "🎲" / ""; }
+.path[href="https://gameoflife.digital/?slow=1"] .path-name::before { content: "☕" / ""; }
+.foot a { min-height: 32px; display: inline-flex; align-items: center; font-size: 14.5px; font-weight: 700; }
+.path .path-name { white-space: nowrap; }
+@media (max-width: 400px) { .path .path-name::before { margin-inline-end: 5px; font-size: 18px; } }

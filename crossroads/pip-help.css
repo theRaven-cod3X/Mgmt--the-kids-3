@@ -83,6 +83,12 @@ a.pip-help-way:hover, button.pip-help-way:hover { background: #FFF3C4; }
   75% { transform: translate(-2px, -3px); }
 }
 @keyframes pip-help-march { to { stroke-dashoffset: -16; } }
+/* A phone: a smaller ship, so it covers less of the page it floats over. */
+@media (max-width: 600px) {
+  .has-pip-help { padding-bottom: 120px; }
+  .pip-help-picture { width: 82px; }
+  .pip-help-bubble { margin-inline-end: 22px; padding: 4px 10px; font-size: 13px; }
+}
 @media (forced-colors: active) {
   .pip-help-bubble, .pip-help-game, .pip-help-way, .pip-help-close, .pip-help-dialog { border-color: CanvasText; }
 }
