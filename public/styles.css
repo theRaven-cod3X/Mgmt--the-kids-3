@@ -829,7 +829,7 @@ html.standalone, html.standalone body { overscroll-behavior: none; -webkit-tap-h
 main#view::after { content: ''; flex: none; height: 104px; }
 
 /* ---------- PIN, bot check and sign-in ---------- */
-.pin-veil { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; padding: 16px; background: rgba(15, 27, 61, 0.55); }
+.pin-veil { position: fixed; inset: 0; z-index: 40; display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; padding: 16px; background: rgba(15, 27, 61, 0.55); overflow-y: auto; }
 .pin-card { width: min(380px, 100%); display: flex; flex-direction: column; gap: 12px; }
 .pin-input { font: inherit; font-size: 32px; letter-spacing: 0.6em; text-align: center; min-height: 60px; width: 100%; border-radius: 14px; border: 2px solid var(--ink); background: var(--paper); color: var(--ink); }
 .turnstile-box, .google-box { min-height: 70px; display: flex; align-items: center; }
@@ -1126,6 +1126,8 @@ main#view::after { content: ''; flex: none; height: 104px; }
 .pin-card .pin-face { width: 76px; height: 76px; border-radius: 50%; padding: 5px; background: var(--team, var(--line)); }
 .pin-card .pin-face .sketch { border-radius: 50%; }
 .pin-card .error { color: var(--stop); font-weight: 800; }
+/* four digits fit the card on any phone: the veil's padding, the card's padding and the three gaps come off first */
+.pin-card .digit-box { width: min(70px, calc((100vw - 116px) / 4)); height: min(112px, calc((100vw - 116px) / 2.5)); }
 .pin-card details { font-size: 14px; color: var(--muted); }
 .pin-card summary { cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 

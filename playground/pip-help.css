@@ -83,12 +83,17 @@ a.pip-help-way:hover, button.pip-help-way:hover { background: #FFF3C4; }
   75% { transform: translate(-2px, -3px); }
 }
 @keyframes pip-help-march { to { stroke-dashoffset: -16; } }
-/* A phone: a smaller ship, so it covers less of the page it floats over. */
+/* A phone: a smaller ship, so it covers less of the page it floats over. The bubble floats above the ship instead of
+   making the button taller, and folds away after a few seconds, so it never sits on a button of the page for long
+   (a hidden bubble takes no taps). Hovering or focusing the ship brings it back. */
 @media (max-width: 600px) {
   .has-pip-help { padding-bottom: 120px; }
   .pip-help-picture { width: 82px; }
-  .pip-help-bubble { margin-inline-end: 22px; padding: 4px 10px; font-size: 13px; }
+  .pip-help-bubble { position: absolute; bottom: calc(100% - 6px); inset-inline-end: 22px; margin: 0; padding: 4px 10px; font-size: 13px;
+    animation: pip-help-hush 0.4s ease-in 5s both; }
+  .pip-help-ship:hover .pip-help-bubble, .pip-help-ship:focus-visible .pip-help-bubble { animation: none; }
 }
+@keyframes pip-help-hush { to { opacity: 0; visibility: hidden; } }
 @media (forced-colors: active) {
   .pip-help-bubble, .pip-help-game, .pip-help-way, .pip-help-close, .pip-help-dialog { border-color: CanvasText; }
 }
