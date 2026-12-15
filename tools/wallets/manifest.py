@@ -1,0 +1,237 @@
+"""The public manifest (the only file that ever reaches the VPS) and the genesis allocations for the Cosmos app-chain.
+
+Both hold public data only: addresses, public keys, signatures, amounts. Never an xpub, a name, a device, a
+fingerprint of the seed, or anything else that would link the wallets to a person or to each other beyond what the
+signed statements themselves say.
+"""
+import datetime
+import json
+import re
+
+from . import FORMAT
+from .chains import CHAINS, ChainError, address_of, check_proof, cosmos_prefix_of, derive, path_for, prove, statement_for, statement_template, with_prefix
+
+# The vaults, their roles and each role's account index. Two seeds, so the community's money and the Founder's
+# never share a key.
+VAULTS = {
+    "community": (("treasury", 0),),
+    "founder": (("fundraiser", 0), ("grab", 1), ("take", 2), ("give", 3)),
+}
+ROLE_ACCOUNT = {role: a for roles in VAULTS.values() for role, a in roles}
+ROLE_VAULT = {role: v for v, roles in VAULTS.items() for role, _ in roles}
+# Treasury and fundraiser: one address on every major chain. The Founder's three dukát pools live on the Cosmos
+# app-chain only.
+ROLE_CHAINS = {
+    "treasury": CHAINS,
+    "fundraiser": CHAINS,
+    "grab": ("cosmos",),
+    "take": ("cosmos",),
+    "give": ("cosmos",),
+}
+WALLET_KEYS = ("vault", "role", "chain", "address", "path", "publicKey", "proof")
+TOP_KEYS = ("format", "made", "statement", "wallets")
+PREFIX_RE = re.compile(r"^[a-z][a-z0-9]{0,82}$")
+
+# The dukát at genesis, as public/economy.js GENESIS says (test/wallets.test.js checks they agree).
+DENOM = "udukat"
+SUPPLY = 11_666_667 * 10 ** 6
+SHARES = (("treasury", 5100), ("grab", 980), ("take", 2940), ("give", 980))  # basis points
+VESTING_START = "2027-04-25T00:00:00Z"  # the founding term begins (Charter)
+VESTING_END = "2030-04-25T00:00:00Z"  # the handover
+
+
+class ManifestError(ValueError):
+    pass
+
+
+def check_prefix(prefix):
+    if not PREFIX_RE.match(prefix):
+        raise ManifestError("a bech32 prefix is lower-case letters and digits, starting with a letter")
+    return prefix
+
+
+def check_date(text):
+    if not isinstance(text, str) or not re.match(r"^\d{4}-\d{2}-\d{2}$", text):
+        raise ManifestError("a date is YYYY-MM-DD")
+    try:
+        datetime.date.fromisoformat(text)
+    except ValueError:
+        raise ManifestError("no such date") from None
+    return text
+
+
+def today():
+    return datetime.datetime.now(datetime.timezone.utc).date().isoformat()
+
+
+def vault_wallets(seed, vault, made, prefixes=()):
+    """The public entries for one vault, from its 64-byte BIP-39 seed. Every derived private key is wiped after use."""
+    template = statement_template(made)
+    extra = [p for p in dict.fromkeys(prefixes) if p != "cosmos"]
+    out = []
+    for role, account in VAULTS[vault]:
+        cache = {}
+        for chain in ROLE_CHAINS[role]:
+            path = path_for(chain, account)
+            key = cache.get(path)  # ethereum and bnb share one key; each signs its own statement
+            if key is None:
+                key = cache[path] = derive(seed, chain, account)
+            addresses = [address_of(chain, key.public)]
+            if chain == "cosmos":
+                addresses += [with_prefix(addresses[0], p) for p in extra]
+            for address in addresses:
+                message = statement_for(template, vault, role, chain, address)
+                out.append({
+                    "vault": vault, "role": role, "chain": chain, "address": address, "path": path,
+                    "publicKey": _b64(key.public), "proof": prove(key, address, message),
+                })
+        for key in cache.values():
+            key.wipe()
+    return out
+
+
+def build(made, wallets):
+    return {"format": FORMAT, "made": made, "statement": statement_template(made), "wallets": wallets}
+
+
+def dumps(obj):
+    return json.dumps(obj, indent=2, ensure_ascii=False) + "\n"
+
+
+def _b64(data):
+    import base64
+    return base64.b64encode(bytes(data)).decode("ascii")
+
+
+def verify(manifest):
+    """[(label, ok, reason)] for every wallet, after checking the whole file's shape. Raises on a malformed file."""
+    import base64
+    if not isinstance(manifest, dict):
+        raise ManifestError("the manifest is a JSON object")
+    if tuple(sorted(manifest)) != tuple(sorted(TOP_KEYS)):
+        raise ManifestError("the manifest has exactly the fields " + ", ".join(TOP_KEYS) + " (nothing else may be published)")
+    if manifest["format"] != FORMAT:
+        raise ManifestError("unknown format")
+    made = check_date(manifest["made"])
+    template = statement_template(made)
+    if manifest["statement"] != template:
+        raise ManifestError("the statement is not the one this format signs")
+    wallets = manifest["wallets"]
+    if not isinstance(wallets, list) or not wallets:
+        raise ManifestError("no wallets")
+    results, seen = [], set()
+    # One key, one role: the community's money and the Founder's never share a key, nor do two roles.
+    owners = {}
+    for w in wallets:
+        if isinstance(w, dict):
+            owners.setdefault(_key_id(w), set()).add((w.get("vault"), w.get("role")))
+    for i, w in enumerate(wallets):
+        label = "#%d" % (i + 1)
+        try:
+            if not isinstance(w, dict) or tuple(sorted(w)) != tuple(sorted(WALLET_KEYS)):
+                raise ManifestError("a wallet has exactly the fields " + ", ".join(WALLET_KEYS))
+            vault, role, chain, address = w["vault"], w["role"], w["chain"], w["address"]
+            if vault not in VAULTS or ROLE_VAULT.get(role) != vault:
+                raise ManifestError("unknown vault or role")
+            if chain not in ROLE_CHAINS[role]:
+                raise ManifestError("this role has no wallet on that chain")
+            label = "%s/%s on %s" % (vault, role, chain)
+            if not isinstance(address, str) or (vault, role, chain, address) in seen:
+                raise ManifestError("listed twice")
+            seen.add((vault, role, chain, address))
+            if len(owners[_key_id(w)]) > 1:
+                raise ManifestError("this key is listed under more than one vault or role")
+            if w["path"] != path_for(chain, ROLE_ACCOUNT[role]):
+                raise ManifestError("not the path this role uses")
+            public = base64.b64decode(w["publicKey"], validate=True)
+            prefix = cosmos_prefix_of(address) if chain == "cosmos" else "cosmos"
+            if address_of(chain, public, prefix) != address:
+                raise ManifestError("the address does not belong to the public key")
+            proof = w["proof"]
+            if chain in ("bitcoin", "tron"):
+                if proof is not None:
+                    raise ManifestError("this format has no proof for this chain")
+            elif not check_proof(chain, address, public, statement_for(template, vault, role, chain, address), proof):
+                raise ManifestError("the proof does not verify")
+            results.append((label + ": " + address, True, "ok" if proof else "ok (address only; no proof on this chain)"))
+        except (ManifestError, ChainError, ValueError, TypeError, KeyError) as e:
+            results.append((label, False, str(e) if isinstance(e, (ManifestError, ChainError)) else "malformed"))
+    return results
+
+
+def _key_id(w):
+    """Which key an entry names: its public key (the same on ethereum and bnb, and under every Cosmos prefix)."""
+    return str(w.get("publicKey"))
+
+
+def shared_keys(wallets):
+    """Keys that appear under more than one (vault, role): never allowed."""
+    owners = {}
+    for w in wallets:
+        owners.setdefault(_key_id(w), set()).add((w["vault"], w["role"]))
+    return [k for k, v in owners.items() if len(v) > 1]
+
+
+def load(path):
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        raise ManifestError("cannot read " + path + " as JSON") from None
+
+
+def merge(manifests):
+    """One manifest from several of the same date (e.g. one per vault); the same entry twice is kept once."""
+    made = {m["made"] for m in manifests}
+    if len(made) != 1:
+        raise ManifestError("these manifests were made on different dates; rebuild them together with show-public --date")
+    out, seen = [], set()
+    for m in manifests:
+        for w in m["wallets"]:
+            key = (w["vault"], w["role"], w["chain"], w["address"])
+            if key not in seen:
+                seen.add(key)
+                out.append(w)
+    return build(made.pop(), out)
+
+
+# ---------- genesis ----------
+def genesis_pools():
+    """Each pool's udukat at genesis; any rounding remainder goes to the treasury (as public/economy.js does)."""
+    total = sum(bp for _, bp in SHARES)
+    if total != 10_000:
+        raise ManifestError("the shares do not add up to 100%")
+    pools = {name: SUPPLY * bp // 10_000 for name, bp in SHARES}
+    pools["treasury"] += SUPPLY - sum(pools.values())
+    return pools
+
+
+def _unix(iso):
+    return int(datetime.datetime.strptime(iso, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=datetime.timezone.utc).timestamp())
+
+
+def genesis(manifest, prefix="cosmos"):
+    """The dukát's genesis accounts from a verified manifest: treasury (liquid, 51%) and the Founder's three pools
+    (continuous vesting over the founding term), at addresses with the app-chain's bech32 prefix."""
+    prefix = check_prefix(prefix)
+    bad = [label for label, ok, _ in verify(manifest) if not ok]
+    if bad:
+        raise ManifestError("the manifest does not verify: " + "; ".join(bad))
+    by_role = {}
+    for w in manifest["wallets"]:
+        if w["chain"] == "cosmos" and w["role"] in dict(SHARES):
+            by_role.setdefault(w["role"], with_prefix(w["address"], prefix))
+    missing = [name for name, _ in SHARES if name not in by_role]
+    if missing:
+        raise ManifestError("the manifest has no cosmos address for: " + ", ".join(missing) + " (make both vaults)")
+    pools = genesis_pools()
+    allocations = []
+    for name, bp in SHARES:
+        vesting = None
+        if name != "treasury":
+            vesting = {"type": "continuous", "start": VESTING_START, "end": VESTING_END,
+                       "start_time": str(_unix(VESTING_START)), "end_time": str(_unix(VESTING_END))}
+        allocations.append({"pool": name, "vault": ROLE_VAULT[name], "address": by_role[name], "basisPoints": bp,
+                            "amount": str(pools[name]), "vesting": vesting})
+    return {"format": "violent-night-genesis/v1", "made": manifest["made"], "denom": DENOM, "supply": str(SUPPLY),
+            "allocations": allocations}

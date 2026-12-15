@@ -29,3 +29,7 @@ signed/
 sign-key.pem
 *.signed-batch.json
 to-sign.json
+# The offline wallet tool's secret files (tools/wallets --secret-out): removable media only, never here
+*-words.txt
+*-share-*-of-*.txt
+__pycache__/
