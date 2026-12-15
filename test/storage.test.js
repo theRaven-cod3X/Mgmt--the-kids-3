@@ -126,6 +126,16 @@ async function scenario(store) {
   assert.equal(await store.getProfile(p1.address), null);
   assert.deepEqual(await store.listProfiles(), []);
 
+  // A wallet that left the DAO: no game and no account names it any more.
+  const gone = 'cosmos1qyqszqgpqyqszqgpqyqszqgpqyqszqgp8apuk5';
+  const withWallet = game({ tag: null, guess: 'lives', right: true, at: '2026-12-14T08:00:00.000Z', wallet: gone });
+  await store.saveGame(withWallet);
+  const holder = { id: 'acc-w', subHash: 'sub-w', tag: 'T-WALLET', userId: null, human: 'unchecked', humanAt: null, mfa: 'google', createdAt: '2026-12-14T08:00:00.000Z', lastAt: '2026-12-14T08:00:00.000Z', team: null, wallet: gone };
+  await store.saveAccount(holder);
+  await store.forgetWallet(gone);
+  assert.equal((await store.getGame(withWallet.id))?.wallet, null);
+  assert.equal((await store.getAccount('acc-w'))?.wallet, null);
+
   // Sessions: ending an account's others keeps the one named, and touches no other account.
   const until = '2027-01-01T00:00:00.000Z';
   for (const [hash, accountId] of [['s1', 'acc-1'], ['s2', 'acc-1'], ['s3', 'acc-1'], ['s4', 'acc-2']]) await store.saveSession({ hash, accountId, expiresAt: until });
