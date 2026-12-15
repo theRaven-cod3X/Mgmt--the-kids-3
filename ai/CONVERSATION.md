@@ -514,6 +514,28 @@ His answers on the cards: kids send things they made, no faces (films without so
 
 **Done:** an "Or type the digits" button under the squares opens the number keyboard.
 
+## 82. 15 Dec, evening (18:18 to 20:55): ages, hosting, leaks, posts, books, the bridge
+
+| Time | Asked | Done |
+|---|---|---|
+| 17:48 | Review the DAO and tokenomics; the dukát's logo "like Slovácko would make"; community and fundraiser wallets on Cosmos, Ethereum, BNB, Solana and others, private keys offline; one-step deploy; the screens; one main mobile screen; a Tauri APK with Google sign-in; gamify the login | The coin (`brand/dukat/`); the DAO review (11 findings); the offline wallet tool; `deploy/setup.py`; the key-ring login; the screens gallery; the Android build (green on GitHub, throwaway key) |
+| 18:18 | The PIN can be typed too | An "Or type the digits" button |
+| 18:22 | Subdomains for each age group; a shop per age; Hostinger | Kids, teens, adults, seniors each with their own site, shop and short names; `--age-subdomains`; one `*` DNS record per domain (read "gender" as "age") |
+| 18:29 | Document the plan; a handover script for Hostinger's AI | `meta/hosting/README.md`, `BRIEF.md`, `deploy/handover.sh check \| plan \| go` |
+| 18:37 | Review and organise GitHub by age; the Hostinger prompt | A which-site choice on issues and ideas; README places by age; the prompt |
+| 18:58 | A private deployment guide with key setup, not committed | `deploy/DEPLOYMENT-AND-KEYS-PRIVATE.md` |
+| 19:00 | Review all repositories for secret leaks | No secrets in any file; the personal e-mail in two web-made commits was rewritten away; `test/no-secrets.test.js` |
+| 19:14 | Facebook/Instagram posts in Slovak: why the project matters, the father's message | Main post and four comments (`posts/`) |
+| 19:29–19:40 | Hostinger's report: 502 and 404 | Two tests failed in a server release (no `.git`; the wallet tool refusing on the server); fixed; 200 everywhere |
+| 19:41 | Every link | Listed |
+| 19:43 | One look for every site | The game's bars, colours and words on all of Pip's pages |
+| 20:14 | Screenshots of the live sites | Not reachable from the session; later, from a browser that can |
+| 20:16 | Posts for tomorrow and the day after; kid-drawn pictures | `posts/`, `assets/` (three crayon drawings) |
+| 20:19 | The same on X, from the project's account IPR | An 8-post thread and one post (`posts/X-IPR-16-17-DEC.md`) |
+| 20:20 | Every book available; the DAO book as download and NFT, NFTs only for connected wallets | `/books.html`; signed NFT requests; public metadata and cover; the owner's mint list |
+| 20:46 | Which chain: Cosmos SDK, then Ethereum, BNB, Solana; bridge and PancakeSwap | `docs/BRIDGE.md`; DAO book edition 69d56eb700be |
+| 20:55 | A private repository with all the notes, and handover files on cryptography and privacy | This repository |
+
 ## How Claude answered, in short
 
 - Built what was clear at once; asked only where a wrong guess was costly or touched the rules (the four account questions).
