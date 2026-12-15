@@ -544,6 +544,10 @@ His answers on the cards: kids send things they made, no faces (films without so
 
 **Done (draft PR, not merged):** *Who's flying?* in the top bar of every Pip site (adults and seniors only through Mars, padlocked on kids' and teens' pages); the bottom bar as a flight map; the opening card and the landing card; the short flight between places; the credits roll; **Pip's map** (`malign.io/map.html`), one island per age; *Who is playing?* in the game's menu (Seniors = Bigger and slower), in all 34 languages. No domain changed.
 
+> Leave one page for muse and music Playlist and unsung here's each have their own page and dedication.. in the spirit of the game with some nice visuals and images for each hero (you create) thanks
+
+**Done (same draft PR):** malign.io/heroes.html and one page per hero (`hero-tesla.html` … `hero-cz.html`): name, office, the symbol drawn in cells that come alive, the dedication, the game's bar to the previous and next hero. malign.io/music.html: the muse (his words from the credits, nothing new) and a playlist of five tunes played by a Game of Life.
+
 ## How Claude answered, in short
 
 - Built what was clear at once; asked only where a wrong guess was costly or touched the rules (the four account questions).

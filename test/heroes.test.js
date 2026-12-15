@@ -1,0 +1,53 @@
+// Pip's heroes on malign.io and the muse and the music: the heroes are the game's own list, each with a page written
+// from crossroads/heroes.js, a symbol drawn in cells (never a likeness), and the sentence that nobody named takes part.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { PIP_FRIENDS } from '../public/config.js';
+import { HEROES, INK, NOTE } from '../crossroads/heroes.js';
+import { PAGES } from '../scripts/heroes.mjs';
+import { TRACKS, lifeStep } from '../crossroads/music.js';
+
+const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
+
+test('the heroes are exactly the game’s PIP_FRIENDS, in order, with names never changed', () => {
+  assert.deepEqual(HEROES.map((h) => [h.icon, h.who, h.title, !!h.memory, !!h.office, !!h.reached]),
+    PIP_FRIENDS.map((f) => [f.icon, f.who, f.title, !!f.memory, !!f.office, !!f.reached]));
+  assert.equal(new Set(HEROES.map((h) => h.key)).size, HEROES.length);
+});
+
+test('every hero’s symbol is a 16 by 16 board of known colours, and says it is a symbol', () => {
+  for (const h of HEROES) {
+    const rows = h.art.trim().split('\n');
+    assert.equal(rows.length, 16, h.key);
+    for (const row of rows) { assert.equal(row.length, 16, h.key); for (const c of row) assert.ok(c === '.' || INK[c], `${h.key}: ${c}`); }
+    assert.doesNotMatch(h.drawn, /face|portrait|photo|likeness/i, h.key);
+  }
+});
+
+test('the heroes’ pages are written from the list (node scripts/heroes.mjs) and carry the dedication’s note', () => {
+  assert.equal(Object.keys(PAGES).length, HEROES.length + 1);
+  for (const [name, html] of Object.entries(PAGES)) {
+    assert.equal(read(`crossroads/${name}`), html, `${name} is older than crossroads/heroes.js: run node scripts/heroes.mjs`);
+    assert.ok(html.includes(NOTE), name);
+    assert.match(html, /<script type="module" src="shell\.js"><\/script>/, name);
+    assert.doesNotMatch(html, /<img(?![^>]*wolf\.svg)/, `${name}: no pictures but the drawn cells and the wolf`);
+  }
+  for (const h of HEROES) assert.match(PAGES[`hero-${h.key}.html`], new RegExp(`<h1>${h.who.replace(/\./g, '\\.')}</h1>`));
+  // the kids' and teens' pages never lead to the heroes
+  for (const f of ['playground/kids.html', 'playground/teens.html', 'playground/shop.html']) assert.doesNotMatch(read(f), /heroes?\.html|hero-/, f);
+});
+
+test('the music: every tune starts from a living 8 by 16 board, and nothing sounds before play', () => {
+  for (const t of TRACKS) {
+    const rows = t.seed.split('|');
+    assert.equal(rows.length, 8, t.name); for (const r of rows) assert.equal(r.length, 16, t.name);
+    assert.ok(rows.join('').includes('#'), t.name);
+    assert.equal(t.scale.length, 8, t.name);
+  }
+  const blinker = new Uint8Array(128); blinker[16 + 1] = blinker[16 + 2] = blinker[16 + 3] = 1;
+  assert.deepEqual([...lifeStep(lifeStep(blinker))], [...blinker]);
+  const js = read('crossroads/music.js');
+  assert.match(js, /if \(!ctx\) \{\n      ctx = new AudioContext\(\)/, 'the sound starts only inside the play button’s handler');
+  assert.doesNotMatch(js, /autoplay|\.mp3|\.ogg|https?:/);
+});
