@@ -89,3 +89,9 @@ body.demo-body { height: auto; min-height: 100%; overflow: visible; }
 .f-patron { font-size: 15px; font-weight: 700; }
 @media (max-width: 480px) { .p-hero { flex-direction: column; align-items: flex-start; } }
 .p-grid + .actions { margin-top: 16px; }
+/* the field rooms' index: every room one tap away, and the room you jumped to stands out */
+.f-jump { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 14px; }
+.f-jump a { min-height: 40px; display: inline-flex; align-items: center; padding: 0 10px; border: 2px solid var(--ink); border-radius: 999px; background: var(--paper); color: var(--ink) !important; font-size: 14px; font-weight: 700; text-decoration: none; }
+.f-jump a:hover { background: var(--sand); }
+.f-rooms li { scroll-margin-top: 16px; }
+.f-rooms li:target .f-topic { box-shadow: 0 0 0 4px var(--gold); }
