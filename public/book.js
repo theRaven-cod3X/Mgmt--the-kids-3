@@ -64,10 +64,10 @@ export const BOOK = [
     'A public nickname is checked first, so it is kind. You can erase a player at any time.',
   ] },
   { id: 'road', art: '🛤️', title: 'The road ahead', road: [
-    { key: 'alpha', mark: 'α', name: 'Alpha', when: 'Today', text: 'The seed. The game is here, anyone can play, and we are still building the community. Each day gets its fingerprint on our own server, and the DAO is a list we keep.' },
-    { key: 'beta', mark: 'β', name: 'Beta', when: 'Public testing, at least 3 months', text: 'The playground. Everyone tests together. Day fingerprints and DAO members go to a Cosmos testnet: a practice blockchain with pretend coins. We catch the bugs and grow the community.' },
-    { key: 'gamma', mark: 'γ', name: 'Gamma', when: 'Cosmos public chain testing', text: 'The bridge. The game steps onto the Cosmos public chain, carefully. Real blocks, still testing.' },
-    { key: 'omega', mark: 'Ω', name: 'Omega', when: 'Public life', text: 'The world. Everything lives on the public chain. The DAO votes on what comes next, and the community runs the game.' },
+    { key: 'alpha', mark: 'α', name: 'Alpha', when: '0.1 on Christmas Day 2026; 0.3, the official Alpha, after the Lunar New Year', text: 'The seed. Pip has come a long way from Mars, and he is nearly on Earth. On Christmas Day the five sites open to everyone and the first players are heard. After the Lunar New Year, each day’s fingerprint is written on the main Cosmos chain.' },
+    { key: 'beta', mark: 'β', name: 'Beta', when: '0.4 to 0.6, at least 3 months', text: 'The playground. Everyone tests together on a Cosmos testnet, a practice blockchain with pretend coins: the DAO’s members and votes, worlds that grow as NFTs, the dukát and four validators.' },
+    { key: 'gamma', mark: 'γ', name: 'Gamma', when: '0.7 to 0.9', text: 'The bridge. The new chain rehearsed in public, legal advice and an outside audit, every language, then a check of every promise and the first Senate election.' },
+    { key: 'omega', mark: 'Ω', name: 'Omega', when: '1.0', text: 'The world. The founding term ends, the control seat passes to the DAO, and the community runs the game.' },
   ] },
   { id: 'friends', art: '🤝', title: "Pip's heroes", lines: [
     'This game is dedicated to its heroes: Nikola Tesla, Mr. Elon Musk, Mr. Volodymyr Zelenskyy, Mr. Donald Trump, the Secretary-General of the United Nations, the leaders of the European Union and the President of the Czech Republic.',

@@ -91,6 +91,11 @@ body.night .wave { background-image: radial-gradient(circle at 12px 14px, #F4F1E
 .stats { display: flex; flex-wrap: wrap; gap: 14px 36px; }
 .stats div { display: flex; flex-direction: column; gap: 2px; }
 .stats span:first-child { font-size: 13px; letter-spacing: 0.06em; color: var(--muted); text-transform: uppercase; }
+/* what the world did: badges like stickers, measured from the run (traits.js), never about the player */
+.world-facts .badges { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.world-facts .badges li { padding: 3px 10px; border: 2px solid var(--ink); border-radius: 999px; font-size: 13.5px; font-weight: 800; background: var(--paper); }
+.world-facts .badges li.badge-methuselah, .world-facts .badges li.badge-glider, .world-facts .badges li.badge-zoo { background: #F5D547; color: #1E2A44; border-color: #1E2A44; }
+.world-facts p { margin: 6px 0 0; }
 .stats span:last-child { font-family: 'Fredoka', sans-serif; font-size: 22px; }
 .saved { display: flex; flex-wrap: wrap; gap: 12px; }
 .saved canvas { width: 84px; height: 84px; image-rendering: pixelated; border-radius: 4px; }
@@ -699,6 +704,7 @@ body.night .page > .top { background: var(--night); }
 .book-dot[aria-current="page"] { background: var(--ink); }
 .road { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 12px; }
 .road-step { display: grid; grid-template-columns: 52px 1fr; gap: 12px; align-items: start; padding: 12px; border-radius: 16px; border: 2px solid var(--line); }
+.road .road-journey { display: block; padding: 8px 0 0; font-weight: 800; } /* the whole journey, station by station, on malign.io/roadmap.html */
 .road-step.now { border-color: var(--go); background: color-mix(in srgb, var(--go) 8%, var(--paper)); }
 .road-mark { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; font-family: 'Fredoka', sans-serif; font-size: 28px; font-weight: 700; background: var(--sand); }
 .road-step.now .road-mark { background: var(--go); color: #fff; }
@@ -778,7 +784,7 @@ html.standalone, html.standalone body { overscroll-behavior: none; -webkit-tap-h
 /* Pip himself stays white. The ring around him is the only thing that changes colour:
    silver while he waits, the player's team colour while they play, a turning rainbow when they win. */
 .pip-ring { isolation: isolate; border-radius: 50%; --ring-a: #AEB6C9; --ring-b: #F4F6FA; }
-.chat-face.pip-ring, .heroes-pip.pip-ring { position: relative; } /* the floating Pip is already fixed in place */
+.chat-face.pip-ring, .heroes-pip.pip-ring, .pip-asks-face.pip-ring { position: relative; } /* the floating Pip is already fixed in place */
 .pip-ring::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: 50%;
   background: conic-gradient(var(--ring-a), var(--ring-b), var(--ring-a), var(--ring-b), var(--ring-a)); }
 .pip-ring.look-rainbow::before { background: conic-gradient(#E5484D, #F2A33A, #F5D547, #3E9B5F, #1F5FA8, #7A4FA3, #E5484D); }
@@ -811,6 +817,7 @@ html.standalone, html.standalone body { overscroll-behavior: none; -webkit-tap-h
 .chat-form input { flex: 1; min-width: 0; min-height: 48px; font: inherit; font-size: 16px; padding: 0 12px; border-radius: 12px; border: 2px solid var(--ink); background: var(--paper); color: var(--ink); }
 .chat-form .btn { min-height: 48px; padding: 0 16px; }
 .chat-all { font-size: 14px; font-weight: 800; color: var(--sea); }
+.chat-links { margin: 0; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; }
 .chat-page { display: flex; flex-direction: column; gap: 10px; }
 /* Seven places in the top menu: on phones one row that scrolls sideways if it must, never two rows. */
 @media (max-width: 420px) {
@@ -1191,6 +1198,12 @@ main#view::after { content: ''; flex: none; height: 104px; }
 .options.games .pick-tag { display: inline-block; margin-bottom: 4px; }
 .options.games h2 { font-size: 21px; }
 .options.games p { font-size: 15.5px; }
+/* Pip asks for help at the top of his games: he is nearly on Earth (malign.io/roadmap.html) */
+.pip-asks { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; padding: 10px 14px; border: 2px solid var(--ink); border-radius: 18px 18px 18px 4px; background: var(--paper); }
+.pip-asks p { margin: 0; font-weight: 700; font-size: 15.5px; }
+.pip-asks-face { flex: none; width: 52px; height: 52px; padding: 4px; }
+.pip-asks-face .pipbot-face { padding: 5px; }
+.options.games .actions { flex-wrap: wrap; }
 .tile.world-door { grid-column: 1 / -1; cursor: default; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px; border: 2px dashed var(--busy-line); font-size: 15px; }
 .tile.world-door .pick-art { width: 52px; height: 52px; }
 .tile.world-door > div { flex: 1 1 180px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }

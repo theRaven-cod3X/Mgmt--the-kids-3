@@ -30,7 +30,7 @@
     "targets": "all",
     "category": "Game",
     "shortDescription": "Draw, predict, and see whether life goes on.",
-    "longDescription": "A prediction game built on Conway's Game of Life. Draw two patterns, make your prophecy, and keep the mosaic. For players 16 and over.",
+    "longDescription": "A prediction game built on Conway's Game of Life. Draw two patterns, make your prophecy, and keep the mosaic. For players 18 and over.",
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",

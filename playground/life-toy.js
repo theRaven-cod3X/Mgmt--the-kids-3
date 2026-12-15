@@ -16,7 +16,7 @@ export const PIP = `<svg viewBox="356 204 88 104" aria-hidden="true" focusable="
   <path d="M368 300 V262 A32 32 0 0 1 432 262 V300 L421.3 292 L410.7 300 L400 292 L389.3 300 L378.7 292 Z" fill="#F4F6FA"/>
   <path d="M386 233 L380 217 M414 233 L420 217" fill="none" stroke-linecap="round"/><circle cx="380" cy="215" r="5" fill="#3E9B5F"/><circle cx="420" cy="215" r="5" fill="#3E9B5F"/>
   <ellipse cx="388" cy="262" rx="5" ry="7" fill="#1E2A44" stroke="none"/><ellipse cx="412" cy="262" rx="5" ry="7" fill="#1E2A44" stroke="none"/>
-  <path d="M391 279 Q400 286 409 279" fill="none" stroke-linecap="round"/></g></svg>`; // on Earth he smiles (on Mars, alone, he does not)
+  <path d="M391 279 Q400 286 409 279" fill="none" stroke-linecap="round"/></g></svg>`; // nearly on Earth, with someone to play with, he smiles (on Mars, alone, he does not)
 
 /** @param {number[]} cells */
 export const living = (cells) => cells.reduce((sum, c) => sum + c, 0);

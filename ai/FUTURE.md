@@ -13,6 +13,6 @@ Ideas the owner has asked for or mentioned that are not built yet, written as pr
 9. **Two people playing at once**, and picking a board by leaderboard name.
 10. **The store and gifts** (coffee bean, coffee, latte; 20% trees / 80% founder): a separate site, 18+ only, after a legal and tax review. Minting a picture on Cosmos: same.
 11. **The prize rules** (bronze → gold) and harder calls being worth more on the leaderboard.
-12. **The children's site** for under-16s (Pip's own place): the address is not chosen yet (`CHILD_SITE_URL`).
+12. **The children's site** for under-18s (Pip's own place): the address is not chosen yet (`CHILD_SITE_URL`).
 13. **Playing without sight**: the language page promises it is coming.
 14. **SvelteKit** (`sveltekit` branch, skeleton only): the owner once asked for SvelteKit + Vite and table libraries; main stays dependency-free unless he decides otherwise.

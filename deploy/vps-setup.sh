@@ -201,6 +201,11 @@ $site {
 }
 EOF
   done
+  cat << 'EOF'
+
+# The forum and the wiki (adults only), written by deploy/community-setup.sh. No such file: nothing happens.
+import /etc/caddy/community.d/*.caddy
+EOF
 }
 
 # Copies a file into place. "Yes" (0) only when a file was already there and was different, so the caller

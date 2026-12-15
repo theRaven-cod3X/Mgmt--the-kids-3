@@ -22,6 +22,9 @@
  * @property {number} startPopulation
  * @property {number} population
  * @property {'empty' | 'still' | 'loop' | 'restless' | null} ending
+ * @property {number} peak the most cells alive at once (traits.js measures worlds with it)
+ * @property {number} peakAt the generation when that happened
+ * @property {number} period for a world that came back to an earlier shape: how many generations that took
  * @property {Map<string, number>} seen
  * @property {() => World} tick
  * @property {() => World} finish
@@ -132,17 +135,20 @@ export function createWorld(board, size = N, cap = CAP) {
     done: false,
     alive: null, // does life continue?
     startPopulation: population(board), population: 0, ending: null,
+    peak: population(board), peakAt: 0, period: 0, // measured on the way, they change nothing about the run
     seen: new Map(),
   });
   run.tick = () => {
     if (run.done) return run;
     const key = shapeKey(run.board, size === N);
     const pop = population(run.board);
+    if (pop > run.peak) { run.peak = pop; run.peakAt = run.gen; }
     if (pop === 0 || run.seen.has(key) || run.gen >= cap) {
       run.done = true;
       run.alive = pop > 0;
       run.population = pop;
       const period = run.seen.has(key) ? run.gen - /** @type {number} */ (run.seen.get(key)) : 0;
+      run.period = period;
       // 'empty': nothing left. 'still': frozen. 'loop': repeating. 'restless': still changing at the cap.
       run.ending = pop === 0 ? 'empty' : period === 1 ? 'still' : period > 1 ? 'loop' : 'restless';
       return run;

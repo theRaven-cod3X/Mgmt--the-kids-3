@@ -1,5 +1,6 @@
 // The crossroads (malign.io): Pip alone on Mars, and four flight paths to Earth. Each path is one kind of
-// visitor, and lands on that visitor's project. A path without a project yet lands on "coming soon".
+// visitor, and leads to that visitor's project. Pip flies nearly all the way, but he cannot land on his own: he asks
+// for help, and the place where the visitor can play with him opens. A path without a project yet says "coming soon".
 // No cookies, no storage, no network call of its own: choosing a path only follows a link.
 
 // Where each path lands, and what Pip finds there. null would mean "Pip is still building it": the path then says
@@ -13,6 +14,7 @@ export const PATHS = [
 ];
 const W = 400, H = 640, MARS = { x: 92, y: 548, r: 118 }, EARTH = { x: 318, y: 104, r: 46 };
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const NEAR = 0.86; // how much of the way Pip flies: nearly to Earth, never all the way (Pip's journey, malign.io/roadmap.html)
 const NS = 'http://www.w3.org/2000/svg';
 const $ = (/** @type {string} */ id) => /** @type {HTMLElement} */ (document.getElementById(id));
 /** @param {string} tag @param {Record<string, string | number>} attrs */
@@ -83,7 +85,7 @@ function backOnMars() {
   flying = false;
   landing.hidden = true;
   landing.replaceChildren();
-  document.body.classList.remove('flying');
+  document.body.classList.remove('flying', 'near');
   pipNow.setAttribute('transform', HOME);
   light(null);
   clearInterval(lifeTimer);
@@ -99,13 +101,14 @@ function fly(p, i) {
   const route = routes[i], length = route.getTotalLength(), took = calm ? 0 : 3200;
   const t0 = performance.now();
   const land = () => {
-    const end = route.getPointAtLength(length);
-    pipNow.setAttribute('transform', `translate(${end.x.toFixed(1)} ${end.y.toFixed(1)}) scale(${(0.46 * 0.45).toFixed(3)}) translate(-400 -300)`); // on Earth, whatever the clock did
+    const end = route.getPointAtLength(length * NEAR);
+    pipNow.setAttribute('transform', `translate(${end.x.toFixed(1)} ${end.y.toFixed(1)}) scale(${(0.46 * (1 - NEAR * 0.55)).toFixed(3)}) translate(-400 -300)`); // nearly there, whatever the clock did
+    document.body.classList.add('near');
     landing.hidden = false;
     if (p.to) {
       // Said in words, with a link to follow by hand: if the next page is slow or cannot open, nobody is left waiting.
       const go = Object.assign(document.createElement('a'), { href: p.to, textContent: `Open ${p.place}` });
-      landing.replaceChildren(`Pip has landed on Earth. `, go);
+      landing.replaceChildren(`Nearly there! Pip can’t land on his own: play with him. `, go);
       setTimeout(() => location.assign(/** @type {string} */ (p.to)), calm ? 0 : 700);
     } else {
       landing.textContent = `Pip landed, but the place for ${p.name.toLowerCase()} is still being built. Coming soon. Pick another path, or come back later.`;
@@ -115,8 +118,8 @@ function fly(p, i) {
   if (!took) return land();
   const step = (/** @type {number} */ now) => {
     const k = Math.min(1, (now - t0) / took), ease = k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2;
-    const at = route.getPointAtLength(ease * length);
-    const shrink = 1 - ease * 0.55; // smaller as he nears Earth, far away
+    const at = route.getPointAtLength(ease * length * NEAR);
+    const shrink = 1 - ease * NEAR * 0.55; // smaller as he nears Earth, far away
     pipNow.setAttribute('transform', `translate(${at.x.toFixed(1)} ${at.y.toFixed(1)}) scale(${(0.46 * shrink).toFixed(3)}) translate(-400 -300)`); // his feet on the route
     if (k < 1) requestAnimationFrame(step); else land();
   };

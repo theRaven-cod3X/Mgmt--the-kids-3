@@ -1,6 +1,7 @@
 // Pip's shop (malign.shop). Two shelves: kids bring ideas, never money; grown-ups see the books and the print
 // qualities. A kid's idea becomes a postcard on this device, to show a grown-up. Nothing is kept and nothing is sent.
 import { createBoard, PIP } from './life-toy.js';
+import { mountHelp } from './pip-help.js';
 
 // The same catalogue and prices as the game (BOOKS in public/config.js, PRINT_LEVELS and SIGNED_EDITION in
 // public/tags.js). This page cannot reach those files on its own site, so they are repeated here; a test keeps
@@ -17,6 +18,7 @@ export const IDEA_KINDS = [
 
 const $ = (/** @type {string} */ id) => /** @type {HTMLElement} */ (document.getElementById(id));
 $('pip').innerHTML = PIP;
+mountHelp({ audience: 'kids', here: 'ideas' }); // kids come to the shop too: the kids' list, Pip's own places only
 const says = $('says'), kids = $('kids-shelf'), grown = $('grown-shelf');
 const forKids = $('for-kids'), forGrown = $('for-grown-ups');
 

@@ -1,0 +1,181 @@
+// Pip's paper: the forum dressed like the rest of Pip's pages, as if a kid had drawn it. Thick dark ink lines,
+// round "sticker" cards, the game's marble, sea and gold, and the rounded fonts already on the reader's device.
+// A Discourse theme: it only adds CSS on top of Discourse as its makers ship it. deploy/community-setup.sh installs
+// it (with the two colour schemes in about.json) on every run. Nothing here is loaded from another site.
+//
+// The owner's button rule (ai/RULES.md, "UI language"): continuing is bold solid green with white words; cancelling,
+// ending and leaving are wine with a dark red border and white words. The same by day and by night.
+// Colours that follow the day/night scheme come from Discourse's own variables (--primary is the ink,
+// --secondary the paper, --header_background the card).
+
+:root {
+  --font-family: "Nunito", ui-rounded, "Segoe UI", system-ui, sans-serif;
+  --heading-font-family: "Fredoka", ui-rounded, "Arial Rounded MT Bold", "Segoe UI", system-ui, sans-serif;
+  --gol-ink: var(--primary);
+  --gol-card: var(--header_background);
+  --gol-go: #1F7A45;
+  --gol-go-edge: #145A32;
+  --gol-wine: #7A1F3D;
+  --gol-wine-edge: #4A0E22;
+  --gol-busy-line: #E39B1C;
+  --gol-drop: 0 4px 0 rgba(30, 42, 68, 0.16);
+  --gol-radius: 18px;
+}
+
+// ---------- letters ----------
+html, body, input, textarea, button, select { font-family: var(--font-family); }
+h1, h2, h3, h4, .fancy-title, .topic-title, .category-title-link, .d-header .title, .title-wrapper h1, .gol-strip-name {
+  font-family: var(--heading-font-family);
+  font-weight: 600;
+}
+a { text-underline-offset: 2px; }
+
+// ---------- Pip's strip (header.html) and the wolf (footer.html) ----------
+.gol-strip {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  max-width: var(--d-max-width, 1110px); margin: 10px auto; padding: 8px 16px;
+  background: var(--gol-card); color: var(--primary);
+  border: 3px solid var(--gol-ink); border-radius: var(--gol-radius) var(--gol-radius) var(--gol-radius) 4px;
+  box-shadow: var(--gol-drop);
+}
+.gol-strip-home { display: inline-flex; align-items: center; gap: 10px; color: var(--primary); text-decoration: none; }
+.gol-strip-home:hover { color: var(--primary); text-decoration: underline; }
+.gol-pip { flex: none; width: 40px; height: auto; display: block; }
+.gol-strip-name { font-size: 1.4em; line-height: 1.1; }
+.gol-strip p { margin: 0; font-weight: 700; color: var(--primary-high, var(--primary)); }
+.gol-foot {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 18px;
+  max-width: var(--d-max-width, 1110px); margin: 30px auto 20px; padding: 14px 16px 0;
+  border-top: 3px solid var(--gol-ink); color: var(--primary-high, var(--primary)); font-size: 0.95em;
+}
+.gol-foot a { color: var(--primary); font-weight: 700; }
+.gol-sign { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; }
+.gol-sign svg { width: 40px; height: 40px; display: block; }
+
+// ---------- the top bar: a white sticker band with an ink edge ----------
+.d-header {
+  background: var(--gol-card);
+  border-bottom: 3px solid var(--gol-ink);
+  box-shadow: var(--gol-drop);
+}
+
+// ---------- buttons: round, ink-edged, bold ----------
+.btn:not(.btn-flat):not(.btn-transparent):not(.btn-link) {
+  border: 3px solid var(--gol-ink);
+  border-radius: 14px;
+  font-weight: 800;
+}
+.btn-default:not(.btn-flat) { background: var(--gol-card); color: var(--primary); }
+.btn-default:not(.btn-flat) .d-icon { color: var(--primary); }
+// Continue: bold solid green, white words.
+.btn.btn-primary,
+.btn.btn-primary:hover,
+.btn.btn-primary:focus,
+.btn.btn-primary:active {
+  background: var(--gol-go) !important;
+  border: 3px solid var(--gol-go-edge) !important;
+  color: #fff !important;
+  font-weight: 800;
+}
+.btn.btn-primary .d-icon { color: #fff !important; }
+// Cancel, delete, leave: wine, dark red border, white words.
+.btn.btn-danger,
+.btn.btn-danger:hover,
+.btn.btn-danger:focus,
+.btn.btn-danger:active,
+.btn.cancel:not(.btn-flat):not(.btn-transparent):not(.btn-link) {
+  background: var(--gol-wine) !important;
+  border: 3px solid var(--gol-wine-edge) !important;
+  color: #fff !important;
+  font-weight: 800;
+}
+.btn.btn-danger .d-icon, .btn.cancel .d-icon { color: #fff !important; }
+.btn.btn-primary:hover, .btn.btn-danger:hover { filter: brightness(1.1); }
+// In progress: orange edge, italic (the game's "busy" button).
+.btn.is-loading, .btn[aria-busy="true"] { border-color: var(--gol-busy-line) !important; font-style: italic; }
+
+// ---------- the lists of topics and categories: sticker cards ----------
+.topic-list, .category-list {
+  background: var(--gol-card);
+  border: 3px solid var(--gol-ink);
+  border-radius: var(--gol-radius);
+  border-collapse: separate;
+  border-spacing: 0;
+  overflow: hidden;
+  box-shadow: var(--gol-drop);
+}
+.topic-list th, .category-list th { border-bottom: 3px solid var(--gol-ink); }
+.topic-list .topic-list-item:last-child td { border-bottom: 0; }
+.topic-list .main-link a.title { color: var(--primary); font-weight: 700; }
+.topic-list .main-link a.title:visited { color: var(--primary-high, var(--primary)); }
+.category-boxes .category-box, .category-box-inner, .latest-topic-list-item {
+  border: 3px solid var(--gol-ink) !important;
+  border-radius: var(--gol-radius);
+  background: var(--gol-card);
+}
+.discourse-tag.box, .badge-category__wrapper .badge-category { border-radius: 999px; }
+.badge-notification { border-radius: 999px; font-weight: 800; }
+
+// ---------- a post is a speech bubble, its tail towards the avatar ----------
+.topic-post .topic-avatar, .topic-post .topic-body { border-top: 0; }
+.topic-post .topic-body {
+  background: var(--gol-card);
+  border: 3px solid var(--gol-ink);
+  border-radius: 4px var(--gol-radius) var(--gol-radius) var(--gol-radius);
+  padding: 6px 14px 4px;
+  box-shadow: var(--gol-drop);
+}
+.topic-post { margin-bottom: 14px; }
+.topic-post.selected .topic-body, .topic-post .topic-body.highlighted { border-color: var(--tertiary); }
+.topic-avatar .avatar, .avatar { border-radius: 50%; }
+.cooked blockquote, .cooked aside.quote .title, .cooked aside.quote blockquote {
+  border-left: 4px solid var(--gol-ink); border-radius: 0 12px 12px 0;
+}
+.cooked pre code, .cooked code { border-radius: 8px; }
+
+// ---------- the side bar: Pip's places, the open one filled with ink ----------
+.sidebar-section-link { border-radius: 999px; font-weight: 700; }
+.sidebar-section-link.active, .sidebar-section-link.active:hover {
+  background: var(--primary); color: var(--secondary);
+}
+.sidebar-section-link.active .sidebar-section-link-prefix .d-icon,
+.sidebar-section-link.active .sidebar-section-link-content-text { color: var(--secondary); }
+.sidebar-wrapper { border-right: 3px solid var(--gol-ink); }
+
+// ---------- typing: round boxes with ink edges ----------
+input[type="text"], input[type="email"], input[type="password"], input[type="search"], input[type="number"], input[type="url"],
+textarea, .d-editor-input, .select-kit .select-kit-header {
+  border: 2px solid var(--gol-ink) !important;
+  border-radius: 12px !important;
+}
+.d-editor-preview-wrapper, .d-editor-container { border-radius: 12px; }
+#reply-control {
+  border-top: 3px solid var(--gol-ink);
+  border-radius: var(--gol-radius) var(--gol-radius) 0 0;
+  background: var(--gol-card);
+}
+
+// ---------- windows that open on top ----------
+.d-modal__container, .modal-inner-container, .menu-panel, .user-card, .group-card, .popup-menu, .select-kit .select-kit-body,
+.fk-d-menu__inner-content, .search-menu .search-menu-panel {
+  border: 3px solid var(--gol-ink) !important;
+  border-radius: var(--gol-radius) !important;
+  box-shadow: 0 10px 24px rgba(15, 27, 61, 0.22);
+}
+
+// ---------- seeing where you are: a 3px ring on everything the keyboard reaches ----------
+a:focus-visible, button:focus-visible, .btn:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible,
+summary:focus-visible, [tabindex]:focus-visible, .sidebar-section-link:focus-visible {
+  outline: 3px solid var(--tertiary) !important;
+  outline-offset: 2px;
+}
+
+// ---------- no motion of its own; and none at all for a reader who asked for less ----------
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

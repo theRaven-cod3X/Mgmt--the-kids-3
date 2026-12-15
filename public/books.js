@@ -2,6 +2,7 @@
 // address (books.html#gaia), and the print qualities with the prices they set. Nothing is sent anywhere.
 import { BOOKS } from './config.js';
 import { PRINT_LEVELS, SIGNED_EDITION, priceText } from './tags.js';
+import { mountHelp } from './pip-help.js';
 
 const $ = (/** @type {string} */ id) => /** @type {HTMLElement} */ (document.getElementById(id));
 /** @param {string} tag @param {Record<string, string>} [attrs] @param {(Node | string)[]} [children] */
@@ -20,3 +21,5 @@ $('signed-line').textContent = `Each quality costs ten times the one before. The
 // Opened at a book's address: bring that book into view.
 const at = location.hash.slice(1);
 if (at && BOOKS.some((b) => b.key === at)) document.getElementById(at)?.scrollIntoView();
+// Pip, nearly on Earth, asks for help here too: the adults' list, with the game on this very site.
+mountHelp({ audience: 'adults', links: { life: './' } });

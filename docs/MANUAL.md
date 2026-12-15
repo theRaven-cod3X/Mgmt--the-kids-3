@@ -12,7 +12,7 @@ The name is a wink at *Silent Night*. Underneath, it is Conway's Game of Life. I
 
 This round there is a bigger question too. Every player joins the red, the green or the blue team: **which colour is the best colour?**
 
-**Where we are: Alpha.** The game is out and we are still building the community. Beta is public testing on a Cosmos testnet for at least three months, Gamma tests on the Cosmos public chain, and Omega is public life. See [The road ahead](#the-road-ahead).
+**Where we are: A0, the preparation, at stage 06 of 12.** Alpha 0.1 goes live on Christmas Day 2026, and the official Alpha comes to the main Cosmos chain after the Lunar New Year of 2027. Beta is public testing on a Cosmos testnet for at least three months, Gamma tests in public with legal advice and an audit, and Omega is the handover to the community. See [The road ahead](#the-road-ahead) and [Pip’s journey](roadmap/ROADMAP.md).
 
 This manual starts with how to play and gets more technical as it goes. Stop reading wherever you have what you need.
 
@@ -308,7 +308,7 @@ Nothing else goes there: no nickname, no wallet address, no drawing, and nothing
 
 **Fonts.** The game loads no fonts or anything else from other companies' servers, except the Cloudflare bot check and the Google sign-in screen, when the person running the server has switched them on, so otherwise no third party learns that you visited.
 
-**Your controls.** Behind your avatar you can stop your mosaics going to the gallery, and you can erase a player. Erasing removes every game that player ever sent from the server, and their player number, as well as the player from the device. A day's fingerprint keeps counting an erased game, but it no longer leads to anything. A server set up with `deploy/HOSTINGER.md` keeps nightly copies of its database for 14 days and then deletes them, so an erased game can remain in those copies for up to 14 days; whoever runs a server should say so in their privacy notice. A player who turned out to be under 16 can be removed from the device on the Christmas page; nothing about them was ever sent, so there is nothing to remove from the server.
+**Your controls.** Behind your avatar you can stop your mosaics going to the gallery, and you can erase a player. Erasing removes every game that player ever sent from the server, and their player number, as well as the player from the device. A day's fingerprint keeps counting an erased game, but it no longer leads to anything. A server set up with `deploy/HOSTINGER.md` keeps nightly copies of its database for 14 days and then deletes them, so an erased game can remain in those copies for up to 14 days; whoever runs a server should say so in their privacy notice. A player who turned out to be under 18 can be removed from the device on the Christmas page; nothing about them was ever sent, so there is nothing to remove from the server.
 
 ---
 
@@ -437,6 +437,9 @@ public/          the game, as the browser loads it
   qr.js          a QR code maker: text in, a square of modules or an SVG out
   tags.js        a tag: a unique identifier with a place, a quality and a price, packed into an address
   codes.html     the page for grown-ups that makes and reads tags (codes.js, codes.css); it stands outside the game
+  traits.js      world facts: what a finished world did, measured from its run (also used by the server)
+  pip-help.js    Pip needs help: Pip in the corner, nearly on Earth, and the card of games (the same file in crossroads/ and playground/)
+  wolf.svg       RTPP's wolf in cells, written by scripts/wolf.mjs
   styles.css     the look
 server/
   server.js      the site and the API
@@ -451,8 +454,14 @@ firebase/        Firestore rules (deny all) and indexes
 src-tauri/       the Android app (Tauri 2, Rust): the game's files inside a native shell
 scripts/         android-signing.mjs adds release signing to the generated Android project; handbook.mjs writes docs/HANDBOOK.md;
                  untranslated.mjs lists the sentences that wait for a translation; tags.mjs makes QR tags in a batch;
-                 site.mjs moves the game to another address in one go
-docs/            this manual, HANDBOOK.md (every button, explained) and the README's pictures
+                 site.mjs moves the game to another address in one go; roadmap.mjs writes docs/roadmap/ from crossroads/roadmap.js;
+                 wolf.mjs draws the wolf and writes its copies
+crossroads/      malign.io: Pip on Mars (index.html, crossroads.js) and Pip's journey, the roadmap drawn (roadmap.html, journey.js,
+                 roadmap.js holds the roadmap itself)
+playground/      malign.me, malign.tech, malign.shop: Pip's garden, workshop and shop. They keep nothing and send nothing
+brand/           the Raven's profile picture, and RTPP's wolf
+docs/            this manual, HANDBOOK.md (every button, explained), CHARTER.md, CHAIN.md, roadmap/ (the roadmap and the zodiac
+                 presets) and the README's pictures
 .github/workflows/android.yml   builds the APK and the Google Play bundle on GitHub
 .github/workflows/test.yml      runs the tests on every push and pull request
 deploy/          a server from scratch: HOSTINGER.md (the guide), vps-setup.sh, game-deploy.sh, game-backup.sh,
@@ -740,14 +749,30 @@ The game's licence is the **AI GPL**, a first draft written for this project and
 
 ## The road ahead
 
-Four steps, named after Greek letters, written the way the little book tells them.
+Pip’s journey: twelve stages from the idea to the handover, one for each animal of the zodiac, with a story from Greek myth beside each. The whole roadmap, with every stage’s goal, deliverable, owner, dependencies, window, test for done and evidence, is [docs/roadmap/ROADMAP.md](roadmap/ROADMAP.md). The animals a stage may show (Chinese by default, Vietnamese, Japanese, or one stage at a time) are in [docs/roadmap/ZODIAC_PRESETS.md](roadmap/ZODIAC_PRESETS.md). The same journey, drawn, is **malign.io/roadmap.html**. All three come from one file, `crossroads/roadmap.js`: change it, then run `node scripts/roadmap.mjs` (a test fails when they differ).
 
-| | Milestone | When | What happens |
-| --- | --- | --- | --- |
-| α | **Alpha** | Today | The seed. The game is here, anyone can play, and we are still building the community. Each day gets its fingerprint on our own server, and the DAO is a list we keep. |
-| β | **Beta** | Public testing, at least three months | The playground. Everyone tests together. Day fingerprints and DAO members go to a Cosmos testnet: a practice blockchain with pretend coins. We catch the bugs and grow the community. |
-| γ | **Gamma** | Cosmos public chain testing | The bridge. The game steps onto the Cosmos public chain, carefully. Real blocks, still testing. |
-| Ω | **Omega** | Public life | The world. Everything lives on the public chain. The DAO votes on what comes next, and the community runs the game. |
+The four Greek letters stay, and the versions run inside them:
+
+| | Milestone | Versions | Stages | When |
+| --- | --- | --- | --- | --- |
+| α | **Alpha** | A0, the preparation; then 0.1 to 0.3 | 01 Rat to 08 Goat | A0 until 22 December 2026. **0.1 on Christmas Day 2026**: the five sites go live. 0.2 in January: what the first players asked for. **0.3, the official Alpha, from 6 February 2027**, after the Lunar New Year: each day’s fingerprint written on the main Cosmos chain, nothing of value created. |
+| β | **Beta** | 0.4 to 0.6 | 09 Monkey | At least three months on a Cosmos testnet with pretend coins: the DAO’s members and votes, worlds as growing NFTs and their juries, the dukát and four validators. |
+| γ | **Gamma** | 0.7 to 0.9 | 10 Rooster, 11 Dog | The new epoch rehearsed in public, legal advice on MiCA, an outside audit, every language; then the readiness check of every promise and the first Senate election. |
+| Ω | **Omega** | 1.0 | 12 Pig | The handover: the founding term ends, the control seat passes to the DAO, and the next cycle gets its stage 01. |
+
+Only two dates follow the calendar, because the owner set them: Christmas Day and the Lunar New Year. Every other stage follows its milestones. The zodiac years are cultural reference points, never predictions or deadlines.
+
+### Pip needs help
+
+Pip is nearly on Earth, but he cannot land on his own. On every page around the game he flies towards Earth in a corner of the screen, stops short, and asks for help (`pip-help.js` and `pip-help.css`: the same two files in `crossroads/`, `playground/` and `public/`, checked by `test/roadmap.test.js`). Tapping him opens a short list of games for the people the page is for. Kids’ pages list only Pip’s own places (the garden, the idea box, the workshop), never the adults’ game and never the roadmap; the books and codes pages put the Game of Life first. The card keeps nothing, sends nothing, and always has *Not now*. In the game itself Pip the Bot is the one who asks: his chat links to *Pip’s games* (`#games`), where every game is listed, with Pip asking at the top. On the crossroads Pip flies most of the way (`NEAR` in `crossroads.js`) and asks for help before the visitor’s place opens.
+
+### World facts
+
+After every game the world is measured (`public/traits.js`): how many generations it lived, how it ended, the period of a loop, the cells at the start, at the busiest moment and at the end, how much of the board it ever touched, the known patterns left at the end (block, beehive, loaf, boat, tub, ship, pond, blinker, toad, beacon, glider, each recognised however it is turned), whether the start was a mirror image of itself, and badges for the remarkable ones: *Empty sky*, *Still life*, *Heartbeat*, *Still going*, *Methuselah*, *Glider on the loose*, *Boom*, *Wide world*, *Mirror start* and *Zoo*. The result screen shows them. The server measures the same world and sends the facts back with a shared game; they are not stored, because they can always be measured again from the stored drawings. They are facts about the world, never about the player. Which of them a world’s NFT carries is for the Assembly to decide (Charter, Part VIII).
+
+### What is measured, and what is not
+
+As much as possible about worlds; as little as possible about people. A world’s facts can be measured and checked by anyone, so the game measures all it can. A person’s data is the opposite: the GDPR allows only what a purpose needs (Article 5), the EU Charter of Fundamental Rights protects personal data and children (Articles 8 and 24), and nothing about anyone under 18 is collected at all. No profiling, no fingerprinting, no tracking. The playful parts follow the same line: badges belong to worlds, nothing counts streaks or rewards coming back, and saying no is always as easy as saying yes.
 
 The milestone the game is in is `MILESTONE` in `public/config.js`, and the server reports it at `/api/chain`. Moving from Alpha to Beta is a matter of settings: see [The chain](#the-chain).
 

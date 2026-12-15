@@ -8,6 +8,7 @@ import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRun, createWorld, mosaic, newGameId, place, placeContinued, sizes, MAX_LEVEL, TEAMS, colorOf, endState, fromDigits, shrinkLevels } from '../public/life.js';
+import { worldFacts } from '../public/traits.js';
 import { AGE_GROUPS, VALUES, LANGUAGES, MILESTONE } from '../public/config.js';
 import { createPipWriter, createPipChat, CHAT_TURNS, CHAT_TEXT_MAX } from './pip.js';
 import { rudeText, needsCare } from '../public/nickname.js';
@@ -392,7 +393,8 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
           });
         } catch { pip = null; }
       }
-      return send(res, 201, { ...publicRow(/** @type {Game} */ (game)), deleteToken: token, pip });
+      // The world's own facts (how long, how crowded, what was left): measured from the run, never about the player.
+      return send(res, 201, { ...publicRow(/** @type {Game} */ (game)), deleteToken: token, pip, facts: worldFacts(run, start) });
     }
 
     // The gallery, newest first. ?kinds=crypto,public shows only games from wallet players, public profiles, or either.

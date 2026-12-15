@@ -1,0 +1,257 @@
+/* Pip's paper for the wiki: MediaWiki's Vector 2022 skin dressed like the rest of Pip's pages, as if a kid had drawn
+   it. Thick dark ink lines, round "sticker" cards, the game's marble, sea and gold, and the rounded fonts already on the
+   reader's device (none is loaded from anywhere).
+
+   deploy/community-setup.sh copies this file and RTPP's wolf (public/wolf.svg) to /opt/wiki/look/. LocalSettings.php
+   loads it as the style module "ext.golLook" on every page, the log-in pages included. MediaWiki's code is not
+   changed. MediaWiki:Common.css stays free for the wiki's administrators.
+
+   Every selector starts with .skin-vector-2022 (a class on <body>), so it wins over the skin's own rules.
+   The owner's button rule (ai/RULES.md, "UI language"): continuing is bold solid green with white words; cancelling
+   and leaving are wine with a dark red border and white words. The same by day and by night. */
+
+:root {
+	--gol-paper: #FBF6EA;
+	--gol-card: #FFFFFF;
+	--gol-sand: #EFE6D2;
+	--gol-ink: #1E2A44;
+	--gol-soft: #46506A;
+	--gol-sea: #1F5FA8;
+	--gol-sea-deep: #12305C;
+	--gol-new: #B5462F;
+	--gol-gold: #F5D547;
+	--gol-go: #1F7A45;
+	--gol-go-edge: #145A32;
+	--gol-wine: #7A1F3D;
+	--gol-wine-edge: #4A0E22;
+	--gol-drop: 0 4px 0 rgba(30, 42, 68, 0.16);
+	--gol-font: 'Nunito', ui-rounded, 'Segoe UI', system-ui, sans-serif;
+	--gol-heading-font: 'Fredoka', ui-rounded, 'Arial Rounded MT Bold', 'Segoe UI', system-ui, sans-serif;
+}
+
+/* Night: only when the wiki's night mode is on (Vector's own switch), or the reader's device asks for dark. */
+html.skin-theme-clientpref-night {
+	--gol-paper: #0F1B3D;
+	--gol-card: #17254D;
+	--gol-sand: #22305C;
+	--gol-ink: #F4F1E6;
+	--gol-soft: #C9D1E6;
+	--gol-sea: #8DB9E6;
+	--gol-sea-deep: #C4DBF2;
+	--gol-new: #F08A72;
+	--gol-drop: 0 4px 0 rgba(0, 0, 0, 0.35);
+}
+@media ( prefers-color-scheme: dark ) {
+	html.skin-theme-clientpref-os {
+		--gol-paper: #0F1B3D;
+		--gol-card: #17254D;
+		--gol-sand: #22305C;
+		--gol-ink: #F4F1E6;
+		--gol-soft: #C9D1E6;
+		--gol-sea: #8DB9E6;
+		--gol-sea-deep: #C4DBF2;
+		--gol-new: #F08A72;
+		--gol-drop: 0 4px 0 rgba(0, 0, 0, 0.35);
+	}
+}
+
+/* ---------- paper and letters ---------- */
+html body.skin-vector-2022,
+.skin-vector-2022 .mw-page-container,
+.skin-vector-2022 .vector-header-container,
+.skin-vector-2022 .vector-sticky-header {
+	background: var( --gol-paper );
+	color: var( --gol-ink );
+}
+.skin-vector-2022,
+.skin-vector-2022 .vector-body,
+.skin-vector-2022 input,
+.skin-vector-2022 button,
+.skin-vector-2022 select,
+.skin-vector-2022 textarea {
+	font-family: var( --gol-font );
+}
+.skin-vector-2022 .mw-body h1,
+.skin-vector-2022 .mw-body-content h1,
+.skin-vector-2022 .mw-body-content h2,
+.skin-vector-2022 .mw-body-content h3,
+.skin-vector-2022 .mw-body-content h4,
+.skin-vector-2022 .vector-toc .vector-toc-title,
+.skin-vector-2022 .mw-logo-wordmark {
+	font-family: var( --gol-heading-font );
+	font-weight: 600;
+	color: var( --gol-ink );
+}
+.skin-vector-2022 .mw-body h1,
+.skin-vector-2022 .mw-heading1,
+.skin-vector-2022 .mw-heading2,
+.skin-vector-2022 .mw-body-content > h2 {
+	border-bottom: 3px solid var( --gol-ink );
+}
+
+/* ---------- links ---------- */
+.skin-vector-2022 a { color: var( --gol-sea ); text-underline-offset: 2px; }
+.skin-vector-2022 a:visited { color: var( --gol-sea-deep ); }
+.skin-vector-2022 a.new,
+.skin-vector-2022 a.new:visited { color: var( --gol-new ); }
+
+/* ---------- the page itself: a big sticker card ---------- */
+.skin-vector-2022 .mw-body {
+	background: var( --gol-card );
+	border: 3px solid var( --gol-ink );
+	border-radius: 18px;
+	box-shadow: var( --gol-drop );
+	padding: 12px clamp( 12px, 3vw, 28px ) 20px;
+	margin-top: 10px;
+}
+.skin-vector-2022 .vector-header {
+	border-bottom: 3px solid var( --gol-ink );
+}
+
+/* ---------- the menus beside and above the page ---------- */
+.skin-vector-2022 .vector-toc,
+.skin-vector-2022 .vector-pinnable-element,
+.skin-vector-2022 .vector-dropdown .vector-dropdown-content {
+	background: var( --gol-card );
+	border: 3px solid var( --gol-ink );
+	border-radius: 18px;
+	box-shadow: var( --gol-drop );
+}
+.skin-vector-2022 .vector-toc,
+.skin-vector-2022 .vector-pinnable-element { padding: 8px 12px; }
+.skin-vector-2022 .vector-menu-tabs .mw-list-item a {
+	border-radius: 999px;
+	font-weight: 700;
+	background: none;
+}
+.skin-vector-2022 .vector-menu-tabs .mw-list-item.selected a,
+.skin-vector-2022 .vector-menu-tabs .mw-list-item.selected a:visited {
+	background: var( --gol-ink );
+	color: var( --gol-card );
+	padding-left: 12px;
+	padding-right: 12px;
+}
+.skin-vector-2022 .vector-menu-tabs .mw-list-item { background: none; }
+.skin-vector-2022 .vector-toc .vector-toc-list-item-active > .vector-toc-link { color: var( --gol-ink ); font-weight: 800; }
+
+/* ---------- buttons: round, ink-edged, bold ---------- */
+.skin-vector-2022 .cdx-button,
+.skin-vector-2022 .mw-ui-button,
+.skin-vector-2022 .oo-ui-buttonElement-framed > .oo-ui-buttonElement-button {
+	border: 3px solid var( --gol-ink );
+	border-radius: 14px;
+	font-weight: 800;
+	background: var( --gol-card );
+	color: var( --gol-ink );
+}
+.skin-vector-2022 .cdx-button--weight-quiet,
+.skin-vector-2022 .cdx-button.cdx-button--weight-quiet { border-color: transparent; background: transparent; }
+/* Continue: bold solid green, white words. */
+.skin-vector-2022 .cdx-button.cdx-button--action-progressive.cdx-button--weight-primary,
+.skin-vector-2022 .mw-ui-button.mw-ui-progressive,
+.skin-vector-2022 .oo-ui-buttonElement-framed.oo-ui-flaggedElement-primary.oo-ui-flaggedElement-progressive > .oo-ui-buttonElement-button {
+	background: var( --gol-go ) !important;
+	border: 3px solid var( --gol-go-edge ) !important;
+	color: #fff !important;
+	font-weight: 800;
+}
+.skin-vector-2022 .oo-ui-flaggedElement-primary.oo-ui-flaggedElement-progressive > .oo-ui-buttonElement-button .oo-ui-iconElement-icon { filter: invert( 1 ); }
+/* Delete, cancel, leave: wine, dark red border, white words. */
+.skin-vector-2022 .cdx-button.cdx-button--action-destructive.cdx-button--weight-primary,
+.skin-vector-2022 .mw-ui-button.mw-ui-destructive,
+.skin-vector-2022 .oo-ui-buttonElement-framed.oo-ui-flaggedElement-primary.oo-ui-flaggedElement-destructive > .oo-ui-buttonElement-button {
+	background: var( --gol-wine ) !important;
+	border: 3px solid var( --gol-wine-edge ) !important;
+	color: #fff !important;
+	font-weight: 800;
+}
+.skin-vector-2022 .cdx-button--weight-primary:hover,
+.skin-vector-2022 .oo-ui-flaggedElement-primary > .oo-ui-buttonElement-button:hover { filter: brightness( 1.1 ); }
+
+/* ---------- typing: round boxes with ink edges ---------- */
+.skin-vector-2022 .cdx-text-input__input,
+.skin-vector-2022 .oo-ui-inputWidget-input,
+.skin-vector-2022 .mw-ui-input,
+.skin-vector-2022 textarea,
+.skin-vector-2022 #wpTextbox1 {
+	border: 2px solid var( --gol-ink );
+	border-radius: 12px;
+	background: var( --gol-card );
+	color: var( --gol-ink );
+}
+
+/* ---------- tables, notes and code ---------- */
+.skin-vector-2022 .wikitable {
+	border: 3px solid var( --gol-ink );
+	background: var( --gol-card );
+	color: var( --gol-ink );
+}
+.skin-vector-2022 .wikitable > * > tr > th,
+.skin-vector-2022 .wikitable > tr > th {
+	background: var( --gol-sand );
+	color: var( --gol-ink );
+	border: 2px solid var( --gol-ink );
+}
+.skin-vector-2022 .wikitable > * > tr > td,
+.skin-vector-2022 .wikitable > tr > td { border: 2px solid var( --gol-ink ); }
+.skin-vector-2022 .mw-message-box,
+.skin-vector-2022 .cdx-message,
+.skin-vector-2022 #siteNotice > * {
+	border: 3px solid var( --gol-ink );
+	border-radius: 18px 18px 18px 4px;
+	background: var( --gol-card );
+	color: var( --gol-ink );
+}
+.skin-vector-2022 pre,
+.skin-vector-2022 code { border-radius: 8px; }
+
+/* ---------- the bottom: an ink line, and RTPP's wolf next to his sign ---------- */
+.skin-vector-2022 .mw-footer {
+	border-top: 3px solid var( --gol-ink );
+	color: var( --gol-soft );
+}
+.skin-vector-2022 .gol-sign {
+	display: inline-flex;
+	align-items: center;
+	gap: 10px;
+	font-weight: 700;
+	color: var( --gol-ink );
+}
+.skin-vector-2022 .gol-sign::before {
+	content: '';
+	width: 40px;
+	height: 40px;
+	flex: none;
+	background-repeat: no-repeat;
+	background-position: center;
+	background-size: contain;
+	/* ResourceLoader puts the picture into the CSS itself (a data: address, which the wiki's
+	   Content-Security-Policy allows: img-src 'self' data:). */
+	/* @embed */
+	background-image: url( wolf.svg );
+}
+
+/* ---------- seeing where you are: a 3px ring on everything the keyboard reaches ---------- */
+.skin-vector-2022 a:focus-visible,
+.skin-vector-2022 button:focus-visible,
+.skin-vector-2022 input:focus-visible,
+.skin-vector-2022 textarea:focus-visible,
+.skin-vector-2022 select:focus-visible,
+.skin-vector-2022 summary:focus-visible,
+.skin-vector-2022 [ tabindex ]:focus-visible,
+.skin-vector-2022 .vector-dropdown-checkbox:focus-visible + .vector-dropdown-label {
+	outline: 3px solid var( --gol-sea ) !important;
+	outline-offset: 2px;
+}
+
+/* ---------- no motion of its own; and none at all for a reader who asked for less ---------- */
+@media ( prefers-reduced-motion: reduce ) {
+	.skin-vector-2022 *,
+	.skin-vector-2022 *::before,
+	.skin-vector-2022 *::after {
+		animation-duration: 0.01ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 0.01ms !important;
+		scroll-behavior: auto !important;
+	}
+}

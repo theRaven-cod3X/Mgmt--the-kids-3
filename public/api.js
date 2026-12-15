@@ -1,4 +1,5 @@
 import { API_URL } from './config.js';
+import { isFacts } from './traits.js';
 
 // What the server sends back, as server/server.js writes it. The checking goes both ways: the server checks
 // everything the browser sends, and the browser checks every answer here before the game uses it. An answer that
@@ -26,7 +27,7 @@ import { API_URL } from './config.js';
  * @property {string} [big]
  * @property {string | null} [end] how the board ended (only for one game in full)
  * @property {boolean} [preview] a big world shrunk to 32 x 32, without its drawings
- * @typedef {Mosaic & { deleteToken: string, pip: string | null }} SavedMosaic
+ * @typedef {Mosaic & { deleteToken: string, pip: string | null, facts?: import('./traits.js').Facts }} SavedMosaic
  * @typedef {{ mosaics: Mosaic[], next: string | null }} MosaicPage
  * @typedef {{ moderated?: 'care' | 'unkind', reply?: string | null }} PipReply
  * @typedef {{ turnstileSiteKey: string | null, googleClientId: string | null, accountsRequired: boolean }} ServerConfig
@@ -76,7 +77,7 @@ const isMosaic = (m) => isObject(m) && text(m.id) && GAME_ID.test(/** @type {str
 /** @type {Record<string, (answer: unknown) => boolean>} */
 export const SHAPES = {
   mosaic: isMosaic,
-  saved: (a) => isMosaic(a) && isObject(a) && text(a.deleteToken) && TOKEN.test(/** @type {string} */ (a.deleteToken)) && textOrNull(a.pip, 400),
+  saved: (a) => isMosaic(a) && isObject(a) && text(a.deleteToken) && TOKEN.test(/** @type {string} */ (a.deleteToken)) && textOrNull(a.pip, 400) && (a.facts === undefined || isFacts(a.facts)),
   page: (a) => isObject(a) && Array.isArray(a.mosaics) && a.mosaics.length <= 50 && a.mosaics.every(isMosaic) && textOrNull(a.next, 40),
   config: (a) => isObject(a) && textOrNull(a.turnstileSiteKey, 200) && textOrNull(a.googleClientId, 200) && typeof a.accountsRequired === 'boolean',
   verdict: (a) => isObject(a) && ['possibly-human', 'unverified', 'ai', 'unchecked'].includes(/** @type {string} */ (a.verdict)) && textOrNull(a.proof, 200),

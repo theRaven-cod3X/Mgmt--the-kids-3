@@ -17,11 +17,12 @@ import { isCosmosAddress } from './bech32.js';
 import { pipLine } from './pip-lines.js';
 import { christmasScene, pipFace, planetScene, spaceship, homeScene, sketch, paintBlob } from './scenes.js';
 import { qrSvg } from './qr.js';
+import { worldFacts, BADGES } from './traits.js';
 import { inbox, pipName } from './inbox.js';
 import { makePin, checkPin, turnstile, googleButton } from './security.js';
 import { pipAnswer, PIP_UNKIND, PIP_CARE } from './pip-chat.js';
 import { t, plain, setLanguage, language, baseLanguage, isAnimal, inEveryLanguage } from './i18n.js';
-import { SITE_URL, REPO_URL, STORE_URL, FUNDING, GAME_STARS, CREDITS, CHILD_SITE_URL, CHILD_REDIRECT_SECONDS, LANGUAGES, LANGUAGE_GROUPS, LANGUAGES_WANTED, RTL_LANGUAGES, PLAYER_KINDS, VALUES, PRESET_WORLD, AI_NAME, AI_BOARDS, TEAM_COLORS, MILESTONE, PIP_FRIENDS, HOSTING_REFERRAL, MIN_AGE } from './config.js';
+import { SITE_URL, REPO_URL, STORE_URL, FUNDING, GAME_STARS, CREDITS, CHILD_SITE_URL, CHILD_REDIRECT_SECONDS, LANGUAGES, LANGUAGE_GROUPS, LANGUAGES_WANTED, RTL_LANGUAGES, PLAYER_KINDS, VALUES, PRESET_WORLD, AI_NAME, AI_BOARDS, TEAM_COLORS, MILESTONE, PIP_FRIENDS, HOSTING_REFERRAL, MIN_AGE, SITES, COMMUNITY_OPEN } from './config.js';
 
 // The shapes this file works with. A player and the games they played are kept by store.js on this device; a game
 // from the server's gallery comes as api.js describes it. Every field below is one the code here already relies on.
@@ -35,7 +36,7 @@ import { SITE_URL, REPO_URL, STORE_URL, FUNDING, GAME_STARS, CREDITS, CHILD_SITE
  */
 /**
  * The game just finished, as the result screen shows it: the record, plus what is only shown and never stored.
- * @typedef {GameRecord & { pip: string | null, waiting: boolean, fullLevels: string }} LastGame
+ * @typedef {GameRecord & { pip: string | null, waiting: boolean, fullLevels: string, facts?: import('./traits.js').Facts | null }} LastGame
  */
 /**
  * Any game a picture can be made of: one from this device or one from the gallery. Only `id` is always there.
@@ -409,7 +410,10 @@ function openChat() {
       el('button', { class: 'theme', type: 'button', 'aria-label': t('Close'), text: '×', onclick: () => closeChat(true) }),
     ]),
     ...box.el,
-    el('a', { class: 'chat-all', href: '#inbox', text: t('All messages'), onclick: () => closeChat() }),
+    el('p', { class: 'chat-links' }, [
+      el('a', { class: 'chat-all', href: '#games', text: t('Help Pip land on Earth') + ' 🎮', onclick: () => closeChat() }),
+      el('a', { class: 'chat-all', href: '#inbox', text: t('All messages'), onclick: () => closeChat() }),
+    ]),
   ]);
   document.body.append(sheet);
   chat = sheet;
@@ -433,6 +437,14 @@ function pipNotes(me, before, record) {
 }
 /** @type {Record<string, string>} */
 const TEAM_LABEL = { red: 'Red', green: 'Green', blue: 'Blue' };
+// The world's facts after a game: its badges as small stickers, and one line of numbers. About the world only.
+/** @param {import('./traits.js').Facts} f */
+function factsView(f) {
+  return el('div', { class: 'world-facts' }, [
+    el('ul', { class: 'badges', 'aria-label': t('What this world did') }, f.badges.map((b) => el('li', { class: 'badge-' + b, text: t(BADGES[b]) }))),
+    el('p', { class: 'soft small', text: t('At its busiest, {n} cells were alive, in generation {g}. It touched {p}% of the board.', { n: f.peakCells, g: f.peakAt, p: f.territoryShare }) }),
+  ]);
+}
 
 // ---------- the player's PIN, the bot check and the account ----------
 // What the server offers (the bot check's and Google sign-in's public keys). Asked once per visit.
@@ -1207,21 +1219,34 @@ const pages = {
   },
 
   // What all of this is: a game. One main game, the Game of Life, that every player plays against Beep; the same
-  // game online against other people and AI players, for players who register along the way; and a shelf for the
-  // small games Pip makes on the side. Other sites of the same family can be listed here as doors, later.
+  // game online against other people and AI players, for players who register along the way; Pip's small games, each
+  // on its own site; and the quiz before crypto. Pip is nearly on Earth and asks for help: this is the page he sends
+  // people to (the chat with Pip the Bot links here, and his help card on the other sites lists the same games).
   games() {
     const me = store.current();
     /** @param {string} art @param {string} tag @param {string} title @param {string} text @param {Child} [more] */
     const card = (art, tag, title, text, more) => el('div', { class: 'option with-art' + (tag ? ' main-game' : '') }, [el('span', { class: 'pick-art', html: sketch(art) }),
       el('div', {}, [tag ? el('span', { class: 'pick-tag', text: tag }) : null, el('h2', { text: title }), el('p', { class: 'soft', text }), more])]);
+    /** A door to one of Pip's other sites. @param {string} href @param {string} label */
+    const door = (href, label) => el('a', { class: 'btn', href, text: label });
     stepBar({ back: () => go(me ? 'play' : 'home'), next: newGame, nextLabel: t('New game'), nextIcon: 'play' });
     return question({ kicker: t('Pip’s games'), title: t('One main game'), help: t('Everything here is built around one game: the Game of Life.'), body: [
+      el('div', { class: 'pip-asks' }, [
+        el('span', { class: 'pip-asks-face pip-ring look-rainbow', 'aria-hidden': 'true' }, el('span', { class: 'pipbot-face', html: pipFace('', '#FFFFFF') })),
+        el('p', {}, [t('Pip is nearly on Earth, but he can’t land on his own. Play with him: every game here helps him find the way.') + ' ',
+          el('a', { href: SITES.crossroads + '/roadmap.html', text: t('See Pip’s journey') })]),
+      ]),
       el('div', { class: 'options games' }, [
         card('beep', t('The main game'), t('The Game of Life'), t('Draw two patterns, make your prophecy, and play against {ai}, the game’s own AI. Every player can play it, and it stays on this device.', { ai: AI_NAME })),
         card('versus', '', t('Other people and AI bots'), t('The same game, online: boards from the whole world, drawn by other people or by AI players. For players who register along the way and agree to share their games.'),
           me && me.gate === 'ok' && !playsOnline(me) ? el('div', { class: 'actions' }, link(t('Keep your player'), '#wallet')) : null),
-        card('dice', '', t('Pip’s other games'), t('Small games that Pip makes on the side: to spark ideas, and for kids and grown-ups to test each other. They are extras, and they are on their way.'),
-          el('p', { class: 'progress', text: t('Coming soon') })),
+        card('earth', '', t('Pip’s other games'), t('Small games Pip made on the side, each on its own site. They keep nothing and send nothing.'),
+          el('div', { class: 'actions' }, [door(SITES.kids, t('Pip’s garden, for kids')), door(SITES.teens, t('Pip’s workshop, for teenagers')), door(SITES.shop, t('Pip’s idea box'))])),
+        // The community home, for adults only: the forum and the wiki, where the Charter lives.
+        COMMUNITY_OPEN && me && isAdult(me) ? card('share', '', t('The community'), t('The forum and the wiki, for adults: talk about the game, and read the Charter of the DAO.'),
+          el('div', { class: 'actions' }, [door(SITES.forum, t('Forum')), door(SITES.wiki + '/wiki/Charter', t('Wiki: the Charter'))])) : null,
+        card('crypto', '', t('The crypto quiz'), t('Four careful questions before a wallet, one a screen. For adults, in Keep your player.'),
+          me && isAdult(me) && !me.cryptoReady && !me.wallet ? el('div', { class: 'actions' }, link(t('Take the quiz'), '#wallet')) : null),
       ]),
     ] });
   },
@@ -1451,7 +1476,7 @@ const pages = {
       ? el('ol', { class: 'road' }, page.road.map((m) => el('li', { class: 'road-step road-' + m.key + (m.key === MILESTONE ? ' now' : '') }, [
         el('span', { class: 'road-mark', 'aria-hidden': 'true', text: m.mark }),
         el('div', {}, [el('h2', { text: plain(m.name) }), el('p', { class: 'when', text: plain(m.when) }), el('p', { text: plain(m.text) }), m.key === MILESTONE ? el('span', { class: 'here', text: plain('You are here') }) : null]),
-      ])))
+      ])).concat(el('li', { class: 'road-journey' }, el('a', { href: SITES.crossroads + '/roadmap.html', text: plain('Pip’s journey: the twelve stations of the roadmap, one for each animal of the zodiac') }))))
       : page.guide ? el('div', { class: 'book-guide' }, [el('p', { class: 'book-intro', text: plain(/** @type {string} */ (page.intro)) }),
         el('dl', {}, page.guide.map((x) => el('div', { class: 'guide-item' }, [el('dt', {}, [el('span', { class: 'guide-icon', 'aria-hidden': 'true', text: x.icon }), el('span', { text: plain(x.name) })]), el('dd', { text: plain(x.text) })])))])
       : page.list ? el('ol', { class: 'book-list' }, page.list.map((x) => el('li', { text: plain(x) })))
@@ -1804,6 +1829,7 @@ const pages = {
       el('div', { class: 'pip-says' }, [el('div', { class: 'pip-face', html: pipFace(t('Pip, a little ghost with antennae'), pipBody(pipBet())) }), el('p', { role: 'status', class: last.waiting ? 'progress' : null, text: pipSays })]),
       el('p', { class: 'soft small', text: t('The mosaic shows where cells lived, darkest where they are still alive.') + ' ' + (last.right ? t('Blue means you beat {ai}.', { ai: AI_NAME }) : t('Terracotta means {ai} beat you.', { ai: AI_NAME })) }),
       el('div', { class: 'stats' }, [stat(t('You said'), said(game.guess === 'lives')), stat(t('{ai} said', { ai: AI_NAME }), said(game.guess !== 'lives')), stat(t('Generations'), String(run.gen)), stat(t('Game ID'), last.id)]),
+      last.facts ? factsView(last.facts) : null,
     ], board);
   },
 
@@ -2818,7 +2844,10 @@ async function finish() {
     at: new Date().toISOString(), shared: false, deleteToken: null, level: game.level, size: run.size, parent: game.parent ? game.parent.id : null, team: teamOf(me) };
   if (game.versus) record.versus = true; // against a human: kept on the device, never sent
   const reply = { pip: null, waiting: me.share && !!me.session && !game.versus }; // Pip's words are shown, not stored
-  game.last = Object.assign(Object.create(record), reply, { fullLevels: levels });
+  // The world's facts, measured on this device: shown with the result, never stored, never about the player.
+  let facts = null;
+  try { facts = worldFacts(run, startBoard()); } catch { facts = null; }
+  game.last = Object.assign(Object.create(record), reply, { fullLevels: levels, facts });
   const shown = /** @type {LastGame} */ (game.last);
   const before = score(me);
   me.games.unshift(record); me.games = me.games.slice(0, 50); store.save();
