@@ -1517,3 +1517,15 @@ html.calm *, html.calm *::before, html.calm *::after { animation-duration: 0.01m
 .digits-type { justify-self: start; min-height: 44px; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; font-weight: 800; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .digits-type:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; border-radius: 6px; }
 .pin-card .digits-type { justify-self: center; }
+
+/* Who is playing? The four ages in the menu, as on Pip's other sites (their shell.js): kids and teenagers open their own
+   sites, adults and seniors stay in the game, and Seniors is Bigger and slower. The age in use is filled. */
+.nav-ages { flex-basis: 100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); align-items: center; gap: 6px; margin-top: 8px; padding-top: 12px; border-top: 2px solid var(--line); }
+.nav-ages-ask { grid-column: 1 / -1; font-weight: 800; font-size: 14px; color: var(--soft); }
+#nav .nav-age { min-height: 48px; display: inline-flex; align-items: center; gap: 8px; padding: 0 14px; border: 2px solid var(--ink); border-radius: 14px; background: var(--paper); color: var(--ink); font: inherit; font-size: 16px; font-weight: 800; text-decoration: none; cursor: pointer; }
+#nav .nav-age:hover { background: var(--sand); }
+#nav .nav-age[aria-pressed="true"] { background: var(--ink); color: var(--marble); }
+#nav .nav-age:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.nav-age-icon { font-size: 20px; line-height: 1; }
+:root[data-theme="night"] .nav-ages { border-top-color: var(--ink); }
+:root[data-theme="night"] #nav .nav-age[aria-pressed="true"] { color: #0F1B3D; }
