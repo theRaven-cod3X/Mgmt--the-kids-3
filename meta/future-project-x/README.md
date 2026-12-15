@@ -78,6 +78,8 @@ Last updated: 15 December 2026, evening (after the dukát's wallets and the scre
 - **The Android app has never run on a phone,** and the one built is signed with a throwaway key. *Owner.*
 
 ### Readings to confirm
+- **"Each gender group should have its own domain"** was read as each *age* group (kids, teenagers, adults, seniors), as the rest of the message was about ages. Nothing is split by gender. *Owner.*
+- **No subdomain has been tried on a real DNS zone yet:** one `*` A record per domain in Hostinger, then `--age-subdomains` (deploy/HOSTINGER.md). *Owner.*
 - **"Slovácko would make":** read as a folk painting of the Slovácko region on a gold ducat: a red tulip from a heart, blue rosettes, green tendrils, the motto *counted twice, spent once*. *Owner.*
 - **"Fundraiser wallet for each major chain":** read as the Founder's own vault, account 0, on Cosmos, Ethereum, BNB Chain, Solana, Bitcoin and Tron; grab, take and give are Cosmos only. *Owner.*
 - **The wolf:** "a wolf constructed from IPR" was read as a wolf drawn in the game's own cells, an original drawing that is his own IP. *Owner.*
