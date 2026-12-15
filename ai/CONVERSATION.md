@@ -560,6 +560,10 @@ His answers on the cards: kids send things they made, no faces (films without so
 
 **Done (same draft PR):** malign.io/muses.html and a page each (`crossroads/muses.js` → `muse-<key>.html` by `node scripts/heroes.mjs`): John Conway, The Ghost, The Mentalist, Odin, Slovácko, Gaia, Tayo, with Saul's shrine on the music page. Each says why, only from what the project already says; Odin and Gaia get *a letter, from one myth to another*, from the Raven. Tayo's *why* is left for the owner's own words.
 
+> Tayo is my childhood friend with which I lost contact with.
+
+**Done:** Tayo's page says so, in his words: a childhood friend, contact lost, the book keeps its first page open.
+
 ## How Claude answered, in short
 
 - Built what was clear at once; asked only where a wrong guess was costly or touched the rules (the four account questions).
