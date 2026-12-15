@@ -31,6 +31,7 @@
 3. **Untested for real:** Cosmos chain, Firebase project, Keplr/Leap, OpenAI (moderation + model), the Android app on a real phone. `android.yml` builds it (first green run 15 Dec 2026, throwaway key, arm64); the signed AAB waits for the upload key.
 4. **Erase key:** the player tag is both the leaderboard key and the erase key, stored in plain text; store a hash and keep the raw tag on the device only.
 4a. **The DAO's public wallets (15 Dec 2026, Claude's review C1):** the proof in each entry is signed by the address's own key, so it cannot show who published the address. The file is published only when its SHA-256 is `WALLETS_SHA256` in `public/config.js` (the repository is the anchor); proofs are required on Cosmos, Ethereum, BNB and Solana. Test: `test/wallets-server.test.js`.
+4b. **Deploys (15 Dec 2026, Claude's review C2):** every push to `main` went live within 5 minutes, and the game's user reads `/etc/game/game.env`. `game-deploy` now makes a commit live only when it carries an SSH signature by a key in `/etc/game/allowed_signers` (root's file, public keys only); `--force` does not skip that. Off until the owner makes that file (deploy/HOSTINGER.md, "Only signed commits go live"). Test: `test/deploy.test.js`.
 5. **Wallet claims:** shared games carry a wallet address without proof (not shown publicly); require a signature or drop it.
 6. **Leaderboard farming:** scripts can still play (slowly); no proof of human play.
 7. ~~Per-visitor daily chat limit~~ Done: `PIP_CHAT_VISITOR_CAP` (100 a visitor a day), see item 9 below.
