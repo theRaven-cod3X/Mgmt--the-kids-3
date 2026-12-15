@@ -1,13 +1,14 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "The game window: core defaults, and opening web links in the system browser. Nothing else.",
+  "description": "The game window: core defaults, opening web links in the system browser, and reading the App Link that opened the app (the way back from signing in in the browser). Nothing else.",
   "windows": [
     "main"
   ],
   "permissions": [
     "core:default",
     "opener:allow-open-url",
-    "opener:allow-default-urls"
+    "opener:allow-default-urls",
+    "deep-link:default"
   ]
 }

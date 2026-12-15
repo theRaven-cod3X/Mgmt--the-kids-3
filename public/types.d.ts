@@ -45,8 +45,12 @@ interface Window {
   leap?: CosmosWalletProvider;
   turnstile?: TurnstileApi;
   google?: GoogleAccountsApi;
-  // Inside the Android app (Tauri), with its opener plugin.
-  __TAURI__?: { opener?: { openUrl(url: string): Promise<void> } };
+  // Inside the Android app (Tauri): the opener plugin (links open in the phone's browser) and the deep-link plugin
+  // (the App Link https://<site>/app/return that brings the player back after signing in, see app-bridge.js).
+  __TAURI__?: {
+    opener?: { openUrl(url: string): Promise<void> };
+    deepLink?: { getCurrent(): Promise<string[] | null>; onOpenUrl(handler: (urls: string[]) => void): Promise<() => void> };
+  };
   // Older Safari.
   webkitAudioContext?: typeof AudioContext;
 }
