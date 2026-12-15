@@ -16,6 +16,7 @@ import { createOfficeApi } from './office-api.js';
 import { createGuardian } from './guardian.js';
 import { createSignIn } from './sign-in.js';
 import { createOidc } from './oidc.js';
+import { createAppLink } from './app-link.js';
 import { createOtherVoice } from './other-voice.js';
 import { rudeText, needsCare, suggestNickname } from '../public/nickname.js';
 import { REPORT_KINDS, REPORT_REASONS, REPORT_REF, REPORT_STATUSES, REPORTS_TO_HIDE, REPORT_KEEP_DAYS, REPORT_STATEMENT_MAX, cleanWords, nameKey } from '../public/reports.js';
@@ -237,6 +238,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
     if (pruned !== day) { pruned = day; store.pruneReports(new Date(now().getTime() - REPORT_KEEP_DAYS * 86_400_000).toISOString()).catch(() => { pruned = ''; }); }
     officeApi.sweep().catch(() => {});
     signIns.sweep();
+    appLink.sweep();
     if (oidcApi) oidcApi.sweep();
   }, 60_000);
   sweep.unref();
@@ -386,6 +388,8 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
   // MetaMask and name-and-password sign-in: server/sign-in.js.
   const signIns = createSignIn({ office, subHash: accounts.subHash, enter: enterAccount, startSession: accounts.startSession, fromRequest: accounts.fromRequest,
     send, bodyOf, tooMany, domain: officeDomain, now });
+  // The Android app's sign-in through the phone's browser, and the files that let its links open it: server/app-link.js.
+  const appLink = createAppLink({ fromRequest: accounts.fromRequest, getAccount: (id) => theStore.getAccount(id), startSession: accounts.startSession, send, bodyOf, tooMany, now, host: officeDomain });
   /** What the reporter is told: the receipt number, when it came, and where it stands. @param {Report} r */
   const receipt = (r) => ({ ref: r.id, status: r.status, receivedAt: r.createdAt, decidedAt: r.decidedAt });
 
@@ -448,6 +452,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
     if (otherVoice && await otherVoice.handle(req, res, parts)) return;
     if (await officeApi.handle(req, res, url, parts)) return;
     if (await signIns.handle(req, res, parts)) return;
+    if (await appLink.handle(req, res, parts)) return;
 
     if (parts[1] === 'mosaics' && parts.length === 2 && req.method === 'POST') {
       if (tooMany(req)) return send(res, 429, { error: 'Too many games at once. Try again in a minute.' });
@@ -881,6 +886,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
     for (const [name, value] of Object.entries(SECURITY_HEADERS)) res.setHeader(name, value);
     let url;
     try { url = new URL(/** @type {string} */ (req.url), 'http://localhost'); } catch { res.writeHead(400, { 'content-type': 'text/plain' }); return res.end('Bad request'); }
+    if (appLink.page(req, res, url)) return;
     const handler = url.pathname.startsWith('/api/') || url.pathname === '/.well-known/openid-configuration' ? api : files;
     handler(req, res, url).catch(() => { if (!res.headersSent) send(res, 500, { error: 'Something went wrong.' }); });
   });
