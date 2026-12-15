@@ -65,3 +65,13 @@ test('the game’s menu has the same four ages: kids and teens to their sites, s
   assert.match(app, /el\('a', \{ class: 'nav-age', href: SITES\.teens \}/);
   assert.match(app, /'aria-pressed': String\(slowNow\), onclick: \(\) => setAge\(true\)/);
 });
+
+test('the shell: a stop for the heroes, muses and music, a landing that says where Pip came from, and a scene after the credits', () => {
+  const js = read('crossroads/shell.js');
+  assert.equal(js, read('playground/shell.js'), 'one shell, copied as it is');
+  assert.match(js, /const SHORT = \{ '⭐': 'Heroes', '✨': 'Muses', '🎵': 'Music' \}/);
+  assert.match(js, /to\.hash = `landed-\$\{/, 'a flight carries only the picture of where it started, in the address');
+  assert.match(js, /\/\^#landed\(\?:-\(\\d\+\)\)\?\$\//, 'the plain #landed still lands');
+  assert.match(js, /After the credits/);
+  assert.doesNotMatch(js, /sessionStorage|localStorage|document\.cookie/, 'nothing is kept');
+});
