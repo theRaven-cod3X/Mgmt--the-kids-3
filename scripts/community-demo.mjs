@@ -18,7 +18,8 @@ import { MUSES } from '../crossroads/muses.js';
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const PIP = 'https://malign.io';
 
-const rooms = () => `  <ol class="f-topics f-rooms">
+const rooms = () => `  <nav class="f-jump" aria-label="Go to a room">${SEATS.map((seat) => `<a href="#room-${seat.key}">${ROOMS[seat.key].icon} ${esc(seat.name)}</a>`).join('')}</nav>
+  <ol class="f-topics f-rooms">
 ${SEATS.map((seat, i) => {
   const room = ROOMS[seat.key];
   return `    <li id="room-${seat.key}"><details class="f-topic">
