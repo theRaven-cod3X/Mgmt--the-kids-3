@@ -959,7 +959,9 @@ function chrome(route) {
   /** @type {Record<string, string>} */
   const NAV_ICON = { play: '🎲', games: '🎮', inbox: '💬', gallery: '🖼️', leaderboard: '🏆', invite: '💌', donate: '☕', about: '🔒' };
   $('nav').replaceChildren(...items.map(([r, label]) => el('a', { href: '#' + r, 'aria-current': r === route ? 'page' : null, 'data-tip': t(handbookText('nav.' + r)) }, [el('span', { class: 'nav-icon', 'aria-hidden': 'true', text: NAV_ICON[r] }), label,
-    r === 'inbox' ? el('span', { class: 'inbox-badge', hidden: true, 'aria-label': t('new messages') }) : null])));
+    r === 'inbox' ? el('span', { class: 'inbox-badge', hidden: true, 'aria-label': t('new messages') }) : null])),
+    // The community: the forum and the guide, on their own page for adults (community.html), with their demos until they run.
+    el('a', { href: 'community.html', 'data-tip': t(handbookText('nav.community')) }, [el('span', { class: 'nav-icon', 'aria-hidden': 'true', text: '🏛️' }), t('Community')]));
   drawPipBot();
   const night = document.documentElement.dataset.theme === 'night';
   const themeButton = el('button', { class: 'theme', type: 'button', 'aria-label': night ? t('Switch to day') : t('Switch to night'), title: night ? t('Switch to day') : t('Switch to night'),
