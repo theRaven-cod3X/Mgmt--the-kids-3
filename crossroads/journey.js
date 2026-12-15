@@ -106,8 +106,11 @@ const here = stations[at - 1].label;
 $('kids-say').textContent = `Pip is a little ghost from Mars. He is flying his little spaceship to Earth to play with you. On the way he meets twelve animals, one at each station. Now he is with the ${here.name} ${here.emoji}.`;
 // How kids help him land: play in his garden, or make him a drawing, a song or an idea. Never money.
 $('kids-help').append(waysList('kids'));
-// And for grown-ups, every way to help, by age: money only under adults.
+// And for grown-ups, every way to help, by age: money only under adults. The kids' ways are in the part for kids
+// just above, so here they are a pointer to it, not the same three cards again.
 $('grown-help').append(waysList('everyone', { heading: 'h4' }));
+const kidsWays = $('grown-help').querySelector('.pip-help-group.is-kids');
+if (kidsWays) kidsWays.replaceWith(el('p', { class: 'pip-help-note j-see-kids' }, ['For kids: a drawing, a song or an idea, as in ', el('a', { href: '#kids-help-title' }, ['Help Pip land']), ' above.']));
 /** @type {HTMLElement[]} */
 const parade = stations.map(({ stage, label }) => {
   const li = el('li', { class: `parade-animal${stage.id === current.id ? ' is-here' : ''}` }, [
