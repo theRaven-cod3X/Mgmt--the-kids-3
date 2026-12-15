@@ -33,7 +33,8 @@ import { REPORT_REF, REPORT_STATUSES } from './reports.js';
  * @typedef {{ moderated?: 'care' | 'unkind', reply?: string | null, voiceless?: { until: string | null } }} PipReply
  * @typedef {{ turnstileSiteKey: string | null, googleClientId: string | null, accountsRequired: boolean }} ServerConfig
  * @typedef {{ verdict: string, proof: string | null }} HumanVerdict
- * @typedef {{ session: string, expiresAt: string, tag: string, userId: string, human: string, created: boolean }} SignIn
+ * @typedef {{ session: string, expiresAt: string, tag: string, userId: string, human: string, created: boolean, method?: string }} SignIn method: how the account signs in (the app's sign-in through the browser says it)
+ * @typedef {{ code: string, expiresAt: string }} AppCode A one-time code for the Android app (server/app-link.js)
  * @typedef {{ userId: string, human: string, humanAt: string, mfa: boolean, createdAt: string, lastAt: string }} Account
  * @typedef {{ erased: number }} Erased
  * @typedef {{ side: 'left' | 'right', hash: string }} MerkleStep
@@ -88,6 +89,7 @@ export const SHAPES = {
     && text(a.userId) && PLAYER_NUMBER.test(/** @type {string} */ (a.userId)) && text(a.human, 20) && typeof a.created === 'boolean'
     && (a.recoveryCode === undefined || (text(a.recoveryCode, 30) && /^[A-Z2-9-]{23}$/.test(/** @type {string} */ (a.recoveryCode)))),
   erased: (a) => isObject(a) && count(a.erased),
+  appCode: (a) => isObject(a) && text(a.code, 43) && /^[A-Za-z0-9_-]{43}$/.test(/** @type {string} */ (a.code)) && text(a.expiresAt, 40) && !Number.isNaN(Date.parse(/** @type {string} */ (a.expiresAt))),
   chat: (a) => isObject(a) && (a.moderated === undefined || a.moderated === 'care' || a.moderated === 'unkind') && textOrNull(a.reply, 600)
     && (a.voiceless === undefined || (isObject(a.voiceless) && (a.voiceless.until === null || (text(a.voiceless.until, 10) && /^\d{4}-\d{2}-\d{2}$/.test(/** @type {string} */ (a.voiceless.until)))))),
   nickname: (a) => isObject(a) && typeof a.ok === 'boolean' && textOrNull(a.name, 40) && textOrNull(a.token, 100) && textOrNull(a.suggestion, 40),
@@ -142,6 +144,12 @@ export const api = {
   signInWithPassword: (name, password, create, human) => checked(call('/account/password', { method: 'POST', body: JSON.stringify({ name, password, create, human }) }), 'signIn'),
   /** @type {(name: string, recoveryCode: string, password: string, human: string | null | undefined) => Promise<SignIn & { recoveryCode?: string }>} */
   recoverPassword: (name, recoveryCode, password, human) => checked(call('/account/password/recover', { method: 'POST', body: JSON.stringify({ name, recoveryCode, password, human }) }), 'signIn'),
+  // The Android app signs in through the phone's browser (server/app-link.js): the browser, signed in, asks for a code
+  // that works once, for two minutes, and only with the app's verifier; the app trades the two for a session of its own.
+  /** @type {(session: string, challenge: string) => Promise<AppCode>} */
+  appHandoff: (session, challenge) => checked(call('/app/handoff', { method: 'POST', headers: bearer(session), body: JSON.stringify({ challenge }) }), 'appCode'),
+  /** @type {(code: string, verifier: string) => Promise<SignIn>} */
+  appRedeem: (code, verifier) => checked(call('/app/redeem', { method: 'POST', body: JSON.stringify({ code, verifier }) }), 'signIn'),
   /** @type {(session: string) => Promise<Account>} */
   account: (session) => call('/account', { headers: bearer(session) }),
   /** @type {(session: string) => Promise<Erased>} */
