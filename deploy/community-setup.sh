@@ -471,6 +471,8 @@ set(:openid_connect_client_id, "forum")
 set(:openid_connect_client_secret, "$secret")
 set(:openid_connect_authorize_scope, "openid profile email")
 set(:openid_connect_use_pkce, true)
+# DAO members who chose to show it come with groups: ["dao-member"]; scripts/forum-rooms.mjs links that to dao_members.
+set(:openid_connect_groups_claim, "groups")
 RUBY
 }
 
@@ -928,6 +930,53 @@ import_charter() {
   note "The Charter is on the wiki: https://$WIKI/wiki/Charter (one page per Part, protected)."
 }
 
+# The guide onto the wiki (scripts/guide-to-wiki.mjs): the main page, one page per section and the forum's rooms,
+# imported when the text changed and protected, like the Charter. Then the members' pages ("Players" and below),
+# written only when a page is missing, never protected: after the first run they belong to the people who write them.
+import_guide() {
+  local ip="$WIKI_ROOT/current" script="$REPO_DIR/scripts/guide-to-wiki.mjs" forum="forum.$GAME"
+  local hash old xml admin title dir n
+  if wants_forum; then forum="$FORUM"; fi
+  if ! command -v node > /dev/null 2>&1 || [ ! -f "$script" ]; then
+    warn "Could not put the guide on the wiki (Node.js or scripts/guide-to-wiki.mjs is missing). See deploy/COMMUNITY.md, \"The guide on the wiki\"."
+    return 0
+  fi
+  admin="$(read_setting "$ENV_FILE" WIKI_ADMIN_USER)"
+  hash="$(node "$script" --game "$GAME" --forum "$forum" --hash)"
+  old="$(cat "$WIKI_DATA/guide.sha256" 2> /dev/null || true)"
+  if [ "$hash" = "$old" ]; then
+    note "The guide on the wiki is the same as public/wiki.html."
+  else
+    xml="$WIKI_DATA/guide-wiki.xml"
+    node "$script" --game "$GAME" --forum "$forum" --out "$xml" > /dev/null
+    chown wiki:wiki "$xml"
+    if wiki_php "$ip/maintenance/importDump.php" --quiet "$xml" > /dev/null 2>&1; then
+      wiki_php "$ip/maintenance/rebuildrecentchanges.php" > /dev/null 2>&1 || true
+      while IFS= read -r title; do
+        wiki_php "$ip/maintenance/protect.php" --user "$admin" --reason "Copy of the game's guide (public/wiki.html): changed in the repository, then copied here" "$title" > /dev/null 2>&1 \
+          || warn "Could not protect the wiki page $title."
+      done < <(node "$script" --game "$GAME" --forum "$forum" --titles)
+      printf '%s\n' "$hash" > "$WIKI_DATA/guide.sha256"
+      note "The guide is on the wiki: https://$WIKI/wiki/Main_Page (protected)."
+    else
+      warn "Importing the guide failed. Try by hand: runuser -u wiki -- php $ip/maintenance/importDump.php $xml"
+    fi
+  fi
+  dir="$(mktemp -d)"
+  node "$script" --open-out "$dir" > /dev/null
+  chmod -R a+rX "$dir"
+  n=0
+  while IFS= read -r title; do
+    n=$((n + 1))
+    if ! wiki_php "$ip/maintenance/getText.php" "$title" > /dev/null 2>&1; then
+      wiki_php "$ip/maintenance/edit.php" --user "$admin" --summary "The first words of a members' page (scripts/guide-to-wiki.mjs)" "$title" < "$dir/$n.txt" > /dev/null 2>&1 \
+        || warn "Could not write the wiki page $title."
+    fi
+  done < "$dir/titles"
+  rm -rf "$dir"
+  note "The members' pages are there: https://$WIKI/wiki/Players"
+}
+
 # ---------- Step 5: the forum ----------
 FORUM_READY=0
 WIKI_SOCKET_READY=""
@@ -1021,7 +1070,27 @@ setup_forum() {
   fi
   rm -f "$DISCOURSE_DIR/shared/standalone/community-oidc.rb"
   install_forum_theme
+  install_forum_rooms
   FORUM_READY=1
+}
+
+# The forum's rooms (one per Senate seat, and Charter, Proposals, Ideas, Help), Pip's first post in each seat's room,
+# and the DAO members' group, filled from the sign-in. Made by scripts/forum-rooms.mjs; it only adds what is missing.
+install_forum_rooms() {
+  local script="$REPO_DIR/scripts/forum-rooms.mjs" out="$DISCOURSE_DIR/shared/standalone/forum-rooms.rb" wiki="wiki.$GAME"
+  if wants_wiki; then wiki="$WIKI"; fi
+  if ! command -v node > /dev/null 2>&1 || [ ! -f "$script" ]; then
+    warn "Could not make the forum's rooms (Node.js or scripts/forum-rooms.mjs is missing). Make them by hand (deploy/COMMUNITY.md, \"The rooms\")."
+    return 0
+  fi
+  node "$script" --wiki "$wiki" --out "$out" || { warn "Could not write the forum's rooms."; return 0; }
+  chmod 644 "$out"
+  if docker exec app rails runner /shared/forum-rooms.rb; then
+    note "The forum's rooms and the DAO members' group are there."
+  else
+    warn "Could not make the forum's rooms automatically (deploy/COMMUNITY.md, \"The rooms\")."
+  fi
+  rm -f "$out"
 }
 
 # ---------- One account: the forum and the wiki sign in through the game ----------
@@ -1276,6 +1345,7 @@ main() {
   if wants_wiki; then
     setup_wiki
     import_charter
+    import_guide
   else
     step "The wiki: not on this server (WIKI is not set, or off)"
   fi
