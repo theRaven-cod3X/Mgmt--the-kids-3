@@ -70,6 +70,11 @@ export function createSignIn({ office, subHash, enter, startSession, fromRequest
     if (!w || w.until < at) wrong.set(key, { count: 1, until: at + 15 * 60_000 }); else w.count++;
     if (wrong.size > 100_000) wrong.delete(/** @type {string} */ (wrong.keys().next().value));
   };
+  // A name nobody has is checked against this, so a wrong name takes as long as a wrong password: the answer's
+  // speed does not tell whether a name exists.
+  const decoy = hashSecret(randomBytes(16).toString('hex'));
+  /** @param {string} secret @param {string | undefined} stored */
+  const matches = async (secret, stored) => { const ok = await secretMatches(secret, stored ?? await decoy); return !!stored && ok; };
   /** What every way of signing in answers with. @param {import('./types.js').Account} account @param {boolean} created @param {Record<string, unknown>} [extra] */
   const signedIn = async (account, created, extra = {}) => {
     const session = await startSession(account.id);
@@ -125,7 +130,7 @@ export function createSignIn({ office, subHash, enter, startSession, fromRequest
         return true;
       }
       const stored = office.credentials.get(hash);
-      if (!stored || !(await secretMatches(password, stored.password))) { missed(key); send(res, 401, { error: 'That name and password do not match.', reason: 'wrong' }); return true; }
+      if (!(await matches(password, stored?.password)) || !stored) { missed(key); send(res, 401, { error: 'That name and password do not match.', reason: 'wrong' }); return true; }
       wrong.delete(key);
       const { account, created } = await enter(hash, body.human, 'password');
       send(res, 200, await signedIn(account, created));
@@ -140,7 +145,7 @@ export function createSignIn({ office, subHash, enter, startSession, fromRequest
       if (!key || password.length < PASSWORD_MIN || password.length > PASSWORD_MAX) { send(res, 400, { error: 'name', reason: !key ? 'name' : 'password' }); return true; }
       if (lockedOut(key)) { send(res, 429, { error: 'Too many wrong tries for this name. Try again in a quarter of an hour.', reason: 'wait' }); return true; }
       const hash = subHash(`name:${key}`), stored = office.credentials.get(hash);
-      if (!stored || !(await secretMatches(recoveryKey(body.recoveryCode), stored.recovery))) { missed(key); send(res, 401, { error: 'That name and recovery code do not match.', reason: 'wrong' }); return true; }
+      if (!(await matches(recoveryKey(body.recoveryCode), stored?.recovery)) || !stored) { missed(key); send(res, 401, { error: 'That name and recovery code do not match.', reason: 'wrong' }); return true; }
       const recoveryCode = newRecoveryCode();
       office.credentials.change(hash, await hashSecret(password), await hashSecret(recoveryKey(recoveryCode)));
       wrong.delete(key);
