@@ -8,6 +8,7 @@
 <meta name="author" content="RTPP">
 <meta name="theme-color" content="#F4F1E6">
 <link rel="stylesheet" href="playground.css">
+<link rel="stylesheet" href="shell.css">
 <link rel="stylesheet" href="pip-help.css">
 <link rel="icon" href="wolf.svg" type="image/svg+xml">
 </head>
@@ -25,7 +26,7 @@
       <div id="board"></div>
       <p class="facts"><span>Generation</span> <b id="generation">0</b> <span>Alive</span> <b id="alive">0</b></p>
       <div class="controls">
-        <button class="btn go has-icon icon-play" id="play" type="button">Play</button>
+        <button class="btn go has-icon icon-play" id="play" type="button">Wake it up</button>
         <button class="btn" id="step" type="button">One step</button>
         <button class="btn" id="surprise" type="button">Random start</button>
         <button class="btn cancel" id="clear" type="button">Clear</button>
@@ -83,6 +84,7 @@
   </nav>
   <footer class="foot"><span class="sign"><img class="wolf" src="wolf.svg" width="40" height="40" alt="A wolf’s head drawn in square cells, RTPP’s mark"> RTPP 🙏❤️</span></footer>
 </main>
+<script type="module" src="shell.js"></script>
 <script type="module" src="teens.js"></script>
 </body>
 </html>

@@ -1,5 +1,5 @@
 /* Pip's garden (kids), Pip's workshop (teenagers) and Pip's shop: Pip is nearly on Earth, so it is daytime. One file for all. */
-:root { --paper: #F4F1E6; --ink: #0F1B3D; --soft: #44507A; --line: #1E2A44; --go: #1F7A45; --go-edge: #14532F; --wine: #7A1F3D; --wine-edge: #4A0E22; --sea: #2E73C9; --card: #FFFFFF; --gold: #F5D547; color-scheme: light; }
+:root { --paper: #FBF6EA; --ink: #1E2A44; --soft: #46506A; --line: #1E2A44; --go: #1F7A45; --go-edge: #14532F; --wine: #7A1F3D; --wine-edge: #4A0E22; --sea: #1F5FA8; --card: #FFFFFF; --gold: #E39B1C; --sand: #EFE6D2; color-scheme: light; } /* the game's own colours (public/styles.css) */
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--paper); color: var(--ink); font-family: 'Nunito', ui-rounded, 'Segoe UI', system-ui, sans-serif; font-size: 18px; line-height: 1.45; }
@@ -187,3 +187,17 @@ h2 > span[aria-hidden="true"] { font-family: 'Apple Color Emoji', 'Segoe UI Emoj
 .place-card .place-emoji { grid-row: span 2; font-size: 40px; line-height: 1; text-align: center; font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif; }
 .place-card b { font-family: 'Fredoka', ui-rounded, sans-serif; font-weight: 600; font-size: 22px; }
 .place-card small { font-size: 15px; font-weight: 700; color: var(--soft); }
+
+/* ---------- One look with the game (15 Dec 2026): its lines, its board, its headings ---------- */
+.btn, .says, .verdict, .idea-kind { border-width: 2px; }
+h1 { font-size: clamp(28px, 7vw, 40px); }
+.top .pip { width: 54px; }
+.page { padding-top: 14px; }
+.board { background: transparent; padding: 0; gap: 4px; border-radius: 0; }
+.board-row { gap: 4px; }
+.square { background: var(--sand); border-radius: 12%; }
+.square.on { background: #2E9D5B; }
+.square.on::after { background: #FBF6EA; inset: 36%; }
+.teens .board { gap: 2px; padding: 0; }
+.says { background: var(--card); }
+.foot { border-top-width: 2px; border-top-color: #E3D8BF; }

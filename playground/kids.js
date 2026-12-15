@@ -21,7 +21,7 @@ let planted = null;
 const grown = new Set();
 let wasPlaying = false;
 const board = createBoard({ mount: $('board'), size: SIZE, label: 'The garden: eight rows of eight squares', speed: 550, onChange: ({ cells, generation, playing }) => {
-  play.textContent = playing ? 'Pause' : 'Play';
+  play.textContent = playing ? 'Pause' : 'Wake it up';
   play.classList.toggle('is-playing', playing);
   const count = living(cells);
   // Pip speaks when something changes for good, not at every step: a screen reader would otherwise never stop talking.
@@ -29,10 +29,10 @@ const board = createBoard({ mount: $('board'), size: SIZE, label: 'The garden: e
     grown.add(planted.key);
     paintStickers();
     says.textContent = grown.size === ANIMALS.length ? `The ${planted.name} grew! All twelve animals grew in the garden. What a garden!` : `The ${planted.name} grew! Its sticker is on the sheet.`;
-  } else if (!count) says.textContent = generation ? 'The garden is empty now. Plant some more seeds!' : 'Tap the squares to plant seeds. Then press Play.';
+  } else if (!count) says.textContent = generation ? 'The garden is empty now. Plant some more seeds!' : 'Tap the squares to plant seeds. Then wake it up.';
   else if (playing && !wasPlaying) says.textContent = 'Watch them grow!';
-  else if (!playing && wasPlaying) says.textContent = generation ? `The garden rested after ${generation} ${generation === 1 ? 'step' : 'steps'}. Plant more, or try a shape!` : 'Press Play when you are ready.';
-  else if (!playing && !generation && !planted) says.textContent = count === 1 ? 'One seed. It needs friends!' : `${count} seeds planted. Press Play!`;
+  else if (!playing && wasPlaying) says.textContent = generation ? `The garden rested after ${generation} ${generation === 1 ? 'step' : 'steps'}. Plant more, or try a shape!` : 'Wake it up when you are ready.';
+  else if (!playing && !generation && !planted) says.textContent = count === 1 ? 'One seed. It needs friends!' : `${count} seeds planted. Wake it up!`;
   wasPlaying = playing;
 } });
 play.addEventListener('click', () => (board.playing ? board.pause() : board.play()));
@@ -58,7 +58,7 @@ seeds.forEach((animal, i) => {
     planted = null; // set it again after the board has said what changed
     board.set(stamp(Array(SIZE * SIZE).fill(0), SIZE, cellsOf(animal.rows)));
     planted = animal;
-    says.textContent = i === 0 && year ? `The ${animal.name} is this year’s animal! Press Play to see it grow.` : `A ${animal.name} seed! Press Play to see it grow.`;
+    says.textContent = i === 0 && year ? `The ${animal.name} is this year’s animal! Wake it up to see it grow.` : `A ${animal.name} seed! Wake it up to see it grow.`;
   });
   $('seeds').append(b);
 });

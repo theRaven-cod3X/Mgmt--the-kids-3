@@ -8,6 +8,7 @@
 <meta name="author" content="RTPP">
 <meta name="theme-color" content="#F4F1E6">
 <link rel="stylesheet" href="playground.css">
+<link rel="stylesheet" href="shell.css">
 <link rel="stylesheet" href="pip-help.css">
 <link rel="icon" href="wolf.svg" type="image/svg+xml">
 </head>
@@ -18,17 +19,17 @@
     <h1>Pip's garden</h1>
   </header>
   <p class="season" id="season"></p>
-  <p class="says" id="says" role="status">Tap the squares to plant seeds. Then press Play.</p>
+  <p class="says" id="says" role="status">Tap the squares to plant seeds. Then wake it up.</p>
   <noscript><p class="says">Pip's garden needs JavaScript to grow. Ask a grown-up to switch it on.</p></noscript>
   <div id="board"></div>
   <div class="controls">
-    <button class="btn go has-icon icon-play" id="play" type="button">Play</button>
+    <button class="btn go has-icon icon-play" id="play" type="button">Wake it up</button>
     <button class="btn has-icon" id="step" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 5 L15 12 L5 19 Z"/><rect x="16" y="5" width="3" height="14" rx="1"/></svg>One step</button>
     <button class="btn has-icon" id="surprise" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2 L14.2 9.8 L22 12 L14.2 14.2 L12 22 L9.8 14.2 L2 12 L9.8 9.8 Z"/></svg>Surprise me</button>
     <button class="btn cancel has-icon" id="clear" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4 A8 8 0 1 1 4.5 9.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M2 4 L9 5 L4 11 Z"/></svg>Start again</button>
   </div>
   <h2 id="seeds-title">Animal seeds</h2>
-  <p class="soft">Plant an animal. Then press Play and watch it grow.</p>
+  <p class="soft">Plant an animal. Then wake it up and watch it grow.</p>
   <div class="seeds" id="seeds" role="group" aria-labelledby="seeds-title"></div>
   <h2 id="stickers-title">The garden’s stickers</h2>
   <p class="soft">Every animal that grows here puts its sticker on the sheet.</p>
@@ -55,6 +56,7 @@
   </nav>
   <footer class="foot"><span class="sign"><img class="wolf" src="wolf.svg" width="40" height="40" alt="A wolf’s head drawn in square cells, RTPP’s mark"> RTPP 🙏❤️</span></footer>
 </main>
+<script type="module" src="shell.js"></script>
 <script type="module" src="kids.js"></script>
 </body>
 </html>
