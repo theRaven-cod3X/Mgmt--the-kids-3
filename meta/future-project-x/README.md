@@ -78,6 +78,9 @@ Last updated: 15 December 2026, evening (after the dukát's wallets and the scre
 
 - **The owner's e-mail in old commits (15 Dec, fixed in part).** Commits made on GitHub's website carried his personal address. The-forum and the-home were rewritten and force-pushed with the no-reply address. Old commits stay readable by their exact address until GitHub removes them: ask GitHub Support to purge `74ec584` (Mgmt--the-kids-3), `abdbd98` (The-forum) and the-home's old first commit. In GitHub, Settings → Emails: "Keep my email addresses private" and "Block command line pushes that expose my email". `test/no-secrets.test.js` now stops keys, wallet words and personal addresses in files. *Owner.*
 
+- **The DAO book's NFTs are reserved, not minted (15 Dec).** A connected wallet signs and gets its place in the list; nothing is minted until the DAO's chain or an NFT contract runs, and the owner (or the chain) mints the list then. Which chain and contract is still open; MiCA and the NFT's terms want a lawyer's look. *Owner.*
+- **Gaia's book and Tayo's book have no text yet:** their cards say it comes soon. *Owner sends the text.*
+
 ### Readings to confirm
 - **"Each gender group should have its own domain"** was read as each *age* group (kids, teenagers, adults, seniors), as the rest of the message was about ages. Nothing is split by gender. *Owner.*
 - **No subdomain has been tried on a real DNS zone yet:** one `*` A record per domain in Hostinger, then `--age-subdomains` (deploy/HOSTINGER.md). *Owner.*

@@ -23,6 +23,7 @@ import { POSTCARD } from './guardian.js';
 /** @typedef {{ address: string, kind: 'eth' | 'cosmos', message: string, expires: number }} OfficeChallenge */
 
 const CHALLENGE_MS = 5 * 60_000;
+/** @typedef {{ edition: string, date: string, file: string, sha256: string, pages: number, sources?: string[], changes?: string }} BookEdition */
 const SESSION_MS = 8 * 60 * 60_000;
 const POSTCARD_ID = /^P-[A-Z2-9]{10}$/;
 const LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -52,9 +53,11 @@ export const officeMessage = (address, nonce) => ['Violent Night back office', '
  * @param {boolean} o.postcardsOpen KIDS_POSTCARDS=1: the garden may send postcards
  * @param {number} [o.postcardsDailyCap] postcards the whole server takes in a UTC day
  * @param {ReturnType<typeof import('./wallets.js').loadWallets>} [o.wallets] the DAO's public wallets (WALLETS_FILE), or null
+ * @param {{ latest: string, editions: BookEdition[] } | null} [o.bookEditions] the DAO book's editions (public/dao/editions.json)
+ * @param {string} [o.site] the game's address, https://…, for the NFT's links
  */
 export function createOfficeApi({ office, store, guardian, send, bodyOf, tooMany, postcardsFromVisitor, visitor, owners, domain, minGroup, now, cosmosAccount,
-  postcardDir, postcardsOpen, postcardsDailyCap = 300, wallets = null }) {
+  postcardDir, postcardsOpen, postcardsDailyCap = 300, wallets = null, bookEditions = null, site = '' }) {
   /** @type {Map<string, OfficeChallenge>} */
   const challenges = new Map();
   /** A wallet address as kept here, or null. @param {unknown} text @returns {{ address: string, kind: 'eth' | 'cosmos' } | null} */
@@ -134,6 +137,58 @@ export function createOfficeApi({ office, store, guardian, send, bodyOf, tooMany
     return send(res, 201, { status: 'thanks', ref: id });
   };
 
+  /** @param {string} edition */
+  const editionOf = (edition) => (bookEditions && Array.isArray(bookEditions.editions) ? bookEditions.editions.find((/** @type {BookEdition} */ e) => e.edition === edition) : null) || null;
+  /** The NFT's metadata (ERC-721 and cw721 read the same shape): the edition, its PDF and the PDF's fingerprint. @param {BookEdition} e */
+  const bookMetadata = (e) => ({
+    name: `The book of the Game of Life DAO · edition ${e.edition}`,
+    description: 'The Charter, the dukát and the chain in one book. This NFT is one copy of one edition; the PDF itself is free for everyone.',
+    external_url: `${site}/books.html#dao`, image: `${site}/dao/cover.png`, animation_url: `${site}/dao/${e.file}`,
+    attributes: [{ trait_type: 'Book', value: 'The book of the Game of Life DAO' }, { trait_type: 'Book key', value: 'dao' }, { trait_type: 'Edition', value: e.edition },
+      { trait_type: 'Date', value: e.date }, { trait_type: 'Pages', value: e.pages, display_type: 'number' }, { trait_type: 'PDF SHA-256', value: e.sha256 }],
+  });
+  /** @type {Map<string, { address: string, kind: 'eth' | 'cosmos', edition: string, message: string, expires: number }>} */
+  const mintChallenges = new Map();
+  /** /api/dao/book…: the editions, an edition's NFT metadata, and asking for one NFT with a wallet's signature. @param {ServerRequest} req @param {ServerReply} res @param {string[]} parts */
+  async function book(req, res, parts) {
+    if (!bookEditions) return send(res, 404, { error: 'No edition of the DAO book is published yet.' });
+    if (parts.length === 3 && req.method === 'GET') {
+      return send(res, 200, { latest: bookEditions.latest, editions: bookEditions.editions.map((/** @type {BookEdition} */ e) => ({ ...e, nfts: office.mints.count(e.edition) })) });
+    }
+    if (parts[3] === 'nft' && parts.length === 5 && req.method === 'GET') {
+      const e = editionOf(parts[4]);
+      return e ? send(res, 200, bookMetadata(e)) : send(res, 404, { error: 'No such edition.' });
+    }
+    if ((parts[3] === 'challenge' || parts[3] === 'mint') && parts.length === 4 && req.method === 'POST') {
+      if (tooMany(req)) return send(res, 429, { error: 'Too many requests. Try again in a minute.' });
+      const body = await bodyOf(req, res);
+      if (!body) return;
+      if (parts[3] === 'challenge') {
+        const w = wallet(body.address), e = editionOf(String(body.edition || bookEditions.latest));
+        if (!w) return send(res, 400, { error: 'Connect a crypto wallet first: an Ethereum 0x… address (MetaMask) or a cosmos1… address (Keplr, Leap).' });
+        if (!e) return send(res, 404, { error: 'No such edition.' });
+        if (mintChallenges.size >= 2000) mintChallenges.delete(/** @type {string} */ (mintChallenges.keys().next().value));
+        const nonce = randomBytes(12).toString('hex'), at = now(), expires = at.getTime() + CHALLENGE_MS;
+        const statement = `I want one NFT of the book of the Game of Life DAO, edition ${e.edition}, sent to this wallet. Signing costs nothing and moves no funds.`;
+        const message = w.kind === 'eth'
+          ? siweMessage({ domain, address: /** @type {string} */ (checksumAddress(w.address)), statement, uri: `https://${domain}/books.html`, nonce, issuedAt: at.toISOString(), expiresAt: new Date(expires).toISOString() })
+          : ['Violent Night: the DAO book', statement, `Address: ${w.address}`, `Edition: ${e.edition}`, `Nonce: ${nonce}`, `Issued at: ${at.toISOString()}`].join('\n');
+        mintChallenges.set(nonce, { address: w.address, kind: w.kind, edition: e.edition, message, expires });
+        return send(res, 200, { nonce, message, kind: w.kind, edition: e.edition, expiresAt: new Date(expires).toISOString() });
+      }
+      const c = mintChallenges.get(String(body.nonce || ''));
+      mintChallenges.delete(String(body.nonce || ''));
+      const good = !!c && c.expires >= now().getTime() && (c.kind === 'eth'
+        ? verifyEthSignature({ address: c.address, message: c.message, signature: body.signature })
+        : typeof body.publicKey === 'string' && body.publicKey.length <= 200 && typeof body.signature === 'string' && body.signature.length <= 200
+          && verifyWalletSignature({ address: c.address, message: c.message, publicKey: body.publicKey, signature: body.signature }));
+      if (!c || !good) return send(res, 403, { error: 'The signature did not match. Ask for a new message and sign again.' });
+      const { mint, created } = office.mints.ask(c.edition, c.address, c.kind);
+      return send(res, created ? 201 : 200, { ...mint, metadata: `/api/dao/book/nft/${mint.edition}` });
+    }
+    return send(res, 404, { error: 'Not found.' });
+  }
+
   /** @param {ServerRequest} req @param {ServerReply} res @param {URL} url @param {string[]} parts @returns {Promise<boolean>} */
   async function handle(req, res, url, parts) {
     // ---------- public ----------
@@ -160,6 +215,8 @@ export function createOfficeApi({ office, store, guardian, send, bodyOf, tooMany
       send(res, 200, badgeMetadata(w.address, await tagsOf(w.address)));
       return true;
     }
+    // ---------- the DAO book: a free download for everyone, and an NFT for a connected wallet ----------
+    if (parts[1] === 'dao' && parts[2] === 'book') { await book(req, res, parts); return true; }
     if (parts[1] !== 'office') return false;
     // Signing in counts with the writes (30 a minute from one address); everything else with the reads.
     if ((parts[2] === 'challenge' || parts[2] === 'session') && req.method === 'POST' && tooMany(req)) { send(res, 429, { error: 'Too many requests. Try again in a minute.' }); return true; }
@@ -288,6 +345,19 @@ export function createOfficeApi({ office, store, guardian, send, bodyOf, tooMany
         else if (body.action === 'erase') { await unlink(path.join(postcardDir, p.file)).catch(() => {}); office.postcards.erased(p.id); }
         else { send(res, 400, { error: 'action is seen or erase.' }); return true; }
         send(res, 200, office.postcards.get(p.id));
+        return true;
+      }
+    }
+    // The DAO book's NFTs waiting for the owner's chain, and marking one minted (the owner only).
+    if (parts[2] === 'mints' && parts.length === 3) {
+      if (me.role !== 'owner') { send(res, 403, { error: 'Only the owner sees the NFT list.' }); return true; }
+      if (req.method === 'GET') { send(res, 200, { mints: office.mints.list(url.searchParams.get('status') || undefined) }); return true; }
+      if (req.method === 'POST') {
+        const body = await bodyOf(req, res);
+        if (!body) return true;
+        const w = wallet(body.address), tx = typeof body.tx === 'string' && /^[A-Za-z0-9]{8,128}$/.test(body.tx) ? body.tx : null;
+        if (!w || !tx || !office.mints.minted(String(body.edition || ''), w.address, tx)) { send(res, 400, { error: 'edition, address and the mint transaction (tx) of an asked NFT.' }); return true; }
+        send(res, 200, office.mints.get(String(body.edition), w.address));
         return true;
       }
     }

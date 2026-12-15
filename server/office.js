@@ -132,7 +132,11 @@ export function createOffice({ dbPath, caps = {}, prices = PRICES, now = () => n
     CREATE TABLE IF NOT EXISTS credentials (sub_hash TEXT PRIMARY KEY, password TEXT NOT NULL, recovery TEXT NOT NULL, created_at TEXT NOT NULL, changed_at TEXT NOT NULL);
     -- Kids' pictures and films the guardian let through, until the owner has seen them (erased after erase_after at the latest).
     CREATE TABLE IF NOT EXISTS postcards (id TEXT PRIMARY KEY, at TEXT NOT NULL, kind TEXT NOT NULL, status TEXT NOT NULL, reason TEXT,
-      file TEXT, bytes INTEGER, seen_at TEXT, erase_after TEXT);`);
+      file TEXT, bytes INTEGER, seen_at TEXT, erase_after TEXT);
+    -- The DAO book's NFTs: one per wallet and edition, asked for with that wallet's signature. The wallet's public
+    -- address is kept, because that is where the NFT goes; nothing else about the person.
+    CREATE TABLE IF NOT EXISTS book_mints (edition TEXT NOT NULL, address TEXT NOT NULL, kind TEXT NOT NULL, asked_at TEXT NOT NULL,
+      status TEXT NOT NULL DEFAULT 'waiting', tx TEXT, minted_at TEXT, PRIMARY KEY (edition, address));`);
   const capOf = /** @param {Purse} p */ (p) => Math.round((caps[p] ?? DEFAULT_CAPS[p]) * NANO);
   const iso = () => now().toISOString();
   /** @param {string} month YYYY-MM */
@@ -371,6 +375,26 @@ export function createOffice({ dbPath, caps = {}, prices = PRICES, now = () => n
     remove(subHash) { db.prepare('DELETE FROM credentials WHERE sub_hash = ?').run(subHash); },
   };
 
-  return { purse, usage, wallets, tagsOf, sessions, postcards, credentials, capOf, close: () => db.close() };
+  // ---------- the DAO book's NFTs ----------
+  /** @typedef {{ edition: string, address: string, kind: string, askedAt: string, status: string, tx: string | null, mintedAt: string | null }} BookMint */
+  /** @param {any} r @returns {BookMint} */
+  const toMint = (r) => ({ edition: r.edition, address: r.address, kind: r.kind, askedAt: r.asked_at, status: r.status, tx: r.tx ?? null, mintedAt: r.minted_at ?? null });
+  const mints = {
+    /** Asks for one NFT; asking again changes nothing. @param {string} edition @param {string} address @param {string} kind @returns {{ mint: BookMint, created: boolean }} */
+    ask(edition, address, kind) {
+      const r = db.prepare('INSERT OR IGNORE INTO book_mints (edition, address, kind, asked_at) VALUES (?, ?, ?, ?)').run(edition, address, kind, iso());
+      return { mint: toMint(db.prepare('SELECT * FROM book_mints WHERE edition = ? AND address = ?').get(edition, address)), created: Number(r.changes) > 0 };
+    },
+    /** @param {string} edition @param {string} address @returns {BookMint | null} */
+    get(edition, address) { const r = db.prepare('SELECT * FROM book_mints WHERE edition = ? AND address = ?').get(edition, address); return r ? toMint(r) : null; },
+    /** @param {string} [status] @returns {BookMint[]} */
+    list(status) { return (status ? db.prepare('SELECT * FROM book_mints WHERE status = ? ORDER BY asked_at LIMIT 5000').all(status) : db.prepare('SELECT * FROM book_mints ORDER BY asked_at LIMIT 5000').all()).map(toMint); },
+    /** The owner's chain minted it. @param {string} edition @param {string} address @param {string} tx */
+    minted(edition, address, tx) { return Number(db.prepare("UPDATE book_mints SET status = 'minted', tx = ?, minted_at = ? WHERE edition = ? AND address = ?").run(tx, iso(), edition, address).changes) > 0; },
+    /** @param {string} edition */
+    count(edition) { return Number(/** @type {{ n: number }} */ (/** @type {unknown} */ (db.prepare('SELECT COUNT(*) AS n FROM book_mints WHERE edition = ?').get(edition))).n); },
+  };
+
+  return { purse, usage, wallets, tagsOf, sessions, postcards, credentials, mints, capOf, close: () => db.close() };
 }
 /** @typedef {ReturnType<typeof createOffice>} Office */

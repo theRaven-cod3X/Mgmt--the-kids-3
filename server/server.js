@@ -4,6 +4,7 @@
 // The link to a Cosmos chain (anchoring and DAO members) is off unless CHAIN_ENABLED=1 (see server/chain.js).
 import http from 'node:http';
 import { readFile } from 'node:fs/promises';
+import { readFileSync } from 'node:fs';
 import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -82,6 +83,14 @@ import { daoMessage, dayLedger, gameProof, merklePath, verifyWalletSignature } f
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const PUBLIC = path.join(ROOT, 'public');
+// The DAO book's editions (public/dao/editions.json, written by scripts/dao-book.mjs), or null without one.
+/** @returns {{ latest: string, editions: import('./office-api.js').BookEdition[] } | null} */
+function readBookEditions() {
+  try {
+    const e = JSON.parse(readFileSync(path.join(PUBLIC, 'dao', 'editions.json'), 'utf8'));
+    return e && typeof e.latest === 'string' && Array.isArray(e.editions) && e.editions.length ? e : null;
+  } catch { return null; }
+}
 /** @type {Record<string, string>} */
 const TYPES = { '.pdf': 'application/pdf', '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.svg': 'image/svg+xml', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml; charset=utf-8', '.png': 'image/png', '.ico': 'image/x-icon', '.webmanifest': 'application/manifest+json' };
 // The Android app (Tauri) serves the game's files itself and calls this API from its own origin.
@@ -355,7 +364,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
   // The back office (wallet sign-in, money, usage, tags), the kids' postcards and the DAO's open numbers: server/office-api.js.
   const officeApi = createOfficeApi({ office, store: theStore, guardian, send, bodyOf, tooMany, postcardsFromVisitor: daily(postcardVisitorCap), visitor,
     owners: owners.map((o) => o.toLowerCase().startsWith('0x') ? o.toLowerCase() : account(o) || '').filter(Boolean), domain: officeDomain, minGroup, now,
-    cosmosAccount: account, postcardDir, postcardsOpen, wallets });
+    cosmosAccount: account, postcardDir, postcardsOpen, wallets, bookEditions: readBookEditions(), site: officeDomain ? `https://${officeDomain}` : '' });
   // Finding or making the account behind a sign-in (Google, MetaMask or a name). The first time: the player's tag
   // (made here, never taken from the browser), a new player number, and the bot-check verdict with its time.
   // A bot-check verdict counts for one registration: handed in again, it counts for nothing.

@@ -2,6 +2,7 @@
 /** @type {Record<string, Record<string, string>>} each language's sentences, keyed by the English sentence */
 const WORDS = {
  "cs": {
+  "Get it as an NFT": "Získat jako NFT",
   "Or type the digits": "Nebo čísla napiš",
   "Sign in with Google": "Přihlásit se přes Google",
   "Copy address": "Kopírovat adresu",
@@ -855,6 +856,7 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat s Pip Botem"
  },
  "sk": {
+  "Get it as an NFT": "Získať ako NFT",
   "Or type the digits": "Alebo čísla napíš",
   "Sign in with Google": "Prihlásiť sa cez Google",
   "Copy address": "Kopírovať adresu",
@@ -1708,6 +1710,7 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat s Pip Botom"
  },
  "pl": {
+  "Get it as an NFT": "Odbierz jako NFT",
   "Or type the digits": "Albo wpisz cyfry",
   "Sign in with Google": "Zaloguj się przez Google",
   "Copy address": "Kopiuj adres",
@@ -2561,6 +2564,7 @@ const WORDS = {
   "Chat with Pip the Bot": "Czat z Pip Botem"
  },
  "uk": {
+  "Get it as an NFT": "Отримати як NFT",
   "Or type the digits": "Або введи цифри",
   "Sign in with Google": "Увійти через Google",
   "Copy address": "Копіювати адресу",
@@ -3414,6 +3418,7 @@ const WORDS = {
   "Chat with Pip the Bot": "Чат із Піп-ботом"
  },
  "ru": {
+  "Get it as an NFT": "Получить как NFT",
   "Or type the digits": "Или введи цифры",
   "Sign in with Google": "Войти через Google",
   "Copy address": "Копировать адрес",
@@ -4267,6 +4272,7 @@ const WORDS = {
   "Chat with Pip the Bot": "Чат с Пип-ботом"
  },
  "de": {
+  "Get it as an NFT": "Als NFT holen",
   "Or type the digits": "Oder tippe die Ziffern",
   "Sign in with Google": "Mit Google anmelden",
   "Copy address": "Adresse kopieren",
@@ -5120,6 +5126,7 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat mit Pip dem Bot"
  },
  "nl": {
+  "Get it as an NFT": "Ontvang als NFT",
   "Or type the digits": "Of typ de cijfers",
   "Sign in with Google": "Inloggen met Google",
   "Copy address": "Adres kopiëren",
@@ -5973,6 +5980,7 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat met Pip de Bot"
  },
  "da": {
+  "Get it as an NFT": "Få den som NFT",
   "Or type the digits": "Eller skriv cifrene",
   "Sign in with Google": "Log ind med Google",
   "Copy address": "Kopiér adresse",
@@ -6826,6 +6834,7 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat med Pip Botten"
  },
  "sv": {
+  "Get it as an NFT": "Hämta som NFT",
   "Or type the digits": "Eller skriv siffrorna",
   "Sign in with Google": "Logga in med Google",
   "Copy address": "Kopiera adress",
@@ -7679,6 +7688,7 @@ const WORDS = {
   "Chat with Pip the Bot": "Chatta med Pip Botten"
  },
  "es": {
+  "Get it as an NFT": "Obtenerlo como NFT",
   "Or type the digits": "O escribe los dígitos",
   "Sign in with Google": "Entrar con Google",
   "Copy address": "Copiar dirección",
@@ -8532,6 +8542,7 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat con Pip el Bot"
  },
  "fr": {
+  "Get it as an NFT": "L’obtenir en NFT",
   "Or type the digits": "Ou tape les chiffres",
   "Sign in with Google": "Se connecter avec Google",
   "Copy address": "Copier l’adresse",
@@ -9385,6 +9396,7 @@ const WORDS = {
   "Chat with Pip the Bot": "Discuter avec Pip le Bot"
  },
  "it": {
+  "Get it as an NFT": "Ottienilo come NFT",
   "Or type the digits": "Oppure digita le cifre",
   "Sign in with Google": "Entra con Google",
   "Copy address": "Copia indirizzo",
@@ -10238,6 +10250,7 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat con Pip il Bot"
  },
  "pt": {
+  "Get it as an NFT": "Obter como NFT",
   "Or type the digits": "Ou digita os números",
   "Sign in with Google": "Entrar com Google",
   "Copy address": "Copiar endereço",
@@ -11091,6 +11104,7 @@ const WORDS = {
   "Chat with Pip the Bot": "Conversar com o Pip, o Bot"
  },
  "zh": {
+  "Get it as an NFT": "领取 NFT",
   "Or type the digits": "或直接输入数字",
   "Sign in with Google": "用 Google 登录",
   "Copy address": "复制地址",
@@ -11944,6 +11958,7 @@ const WORDS = {
   "Chat with Pip the Bot": "和机器人 Pip 聊天"
  },
  "ja": {
+  "Get it as an NFT": "NFTとして受け取る",
   "Or type the digits": "数字を入力することもできます",
   "Sign in with Google": "Google でログイン",
   "Copy address": "アドレスをコピー",
@@ -12797,6 +12812,7 @@ const WORDS = {
   "Chat with Pip the Bot": "ボットのピップとチャット"
  },
  "ar": {
+  "Get it as an NFT": "احصل عليه كرمز NFT",
   "Or type the digits": "أو اكتب الأرقام",
   "Sign in with Google": "تسجيل الدخول عبر Google",
   "Copy address": "نسخ العنوان",
@@ -13650,6 +13666,7 @@ const WORDS = {
   "Chat with Pip the Bot": "الدردشة مع بيب الروبوت"
  },
  "he": {
+  "Get it as an NFT": "לקבל כ-NFT",
   "Or type the digits": "או הקלד את הספרות",
   "Sign in with Google": "כניסה עם Google",
   "Copy address": "העתקת הכתובת",
@@ -14503,6 +14520,7 @@ const WORDS = {
   "Chat with Pip the Bot": "צ׳אט עם פיפ הבוט"
  },
  "vi": {
+  "Get it as an NFT": "Nhận dưới dạng NFT",
   "Or type the digits": "Hoặc gõ các chữ số",
   "Sign in with Google": "Đăng nhập bằng Google",
   "Copy address": "Sao chép địa chỉ",
@@ -15356,6 +15374,7 @@ const WORDS = {
   "Chat with Pip the Bot": "Trò chuyện với Pip Bot"
  },
  "id": {
+  "Get it as an NFT": "Dapatkan sebagai NFT",
   "Or type the digits": "Atau ketik angkanya",
   "Sign in with Google": "Masuk dengan Google",
   "Copy address": "Salin alamat",
@@ -16209,6 +16228,7 @@ const WORDS = {
   "Chat with Pip the Bot": "Ngobrol dengan Pip si Bot"
  },
  "tr": {
+  "Get it as an NFT": "NFT olarak al",
   "Or type the digits": "Ya da rakamları yaz",
   "Sign in with Google": "Google ile giriş yap",
   "Copy address": "Adresi kopyala",
@@ -17062,6 +17082,7 @@ const WORDS = {
   "Chat with Pip the Bot": "Pip Bot ile sohbet"
  },
  "el": {
+  "Get it as an NFT": "Απόκτησέ το ως NFT",
   "Or type the digits": "Ή πληκτρολόγησε τα ψηφία",
   "Sign in with Google": "Σύνδεση με Google",
   "Copy address": "Αντιγραφή διεύθυνσης",
@@ -17915,6 +17936,7 @@ const WORDS = {
   "Chat with Pip the Bot": "Συνομιλία με τον Pip το Bot"
  },
  "ro": {
+  "Get it as an NFT": "Obține-l ca NFT",
   "Or type the digits": "Sau tastează cifrele",
   "Sign in with Google": "Intră cu Google",
   "Copy address": "Copiază adresa",
@@ -18768,6 +18790,7 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat cu Pip Botul"
  },
  "hu": {
+  "Get it as an NFT": "Kérd NFT-ként",
   "Or type the digits": "Vagy írd be a számjegyeket",
   "Sign in with Google": "Bejelentkezés Google-lel",
   "Copy address": "Cím másolása",
@@ -19621,6 +19644,7 @@ const WORDS = {
   "Chat with Pip the Bot": "Csevegés Pippel, a bottal"
  },
  "fi": {
+  "Get it as an NFT": "Hanki NFT:nä",
   "Or type the digits": "Tai kirjoita numerot",
   "Sign in with Google": "Kirjaudu Googlella",
   "Copy address": "Kopioi osoite",
@@ -20474,6 +20498,7 @@ const WORDS = {
   "Chat with Pip the Bot": "Juttele Pip-botin kanssa"
  },
  "ko": {
+  "Get it as an NFT": "NFT로 받기",
   "Or type the digits": "숫자를 직접 입력해도 돼요",
   "Sign in with Google": "Google로 로그인",
   "Copy address": "주소 복사",
@@ -21327,6 +21352,7 @@ const WORDS = {
   "Chat with Pip the Bot": "봇 핍과 채팅"
  },
  "hi": {
+  "Get it as an NFT": "NFT के रूप में पाएं",
   "Or type the digits": "या अंक टाइप करें",
   "Sign in with Google": "Google से साइन इन करें",
   "Copy address": "पता कॉपी करें",
@@ -22180,6 +22206,7 @@ const WORDS = {
   "Chat with Pip the Bot": "पिप बॉट से चैट"
  },
  "bn": {
+  "Get it as an NFT": "NFT হিসেবে নিন",
   "Or type the digits": "অথবা সংখ্যাগুলো টাইপ করো",
   "Sign in with Google": "Google দিয়ে সাইন ইন করুন",
   "Copy address": "ঠিকানা কপি করুন",
@@ -23033,6 +23060,7 @@ const WORDS = {
   "Chat with Pip the Bot": "পিপ বটের সঙ্গে চ্যাট"
  },
  "sw": {
+  "Get it as an NFT": "Ipate kama NFT",
   "Or type the digits": "Au andika tarakimu",
   "Sign in with Google": "Ingia kwa Google",
   "Copy address": "Nakili anwani",
@@ -23886,6 +23914,7 @@ const WORDS = {
   "Chat with Pip the Bot": "Ongea na Pip Roboti"
  },
  "no": {
+  "Get it as an NFT": "Få den som NFT",
   "Or type the digits": "Eller skriv sifrene",
   "Sign in with Google": "Logg inn med Google",
   "Copy address": "Kopier adresse",
@@ -24739,6 +24768,7 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat med Pip Boten"
  },
  "tl": {
+  "Get it as an NFT": "Kunin bilang NFT",
   "Or type the digits": "O i-type ang mga numero",
   "Sign in with Google": "Mag-sign in gamit ang Google",
   "Copy address": "Kopyahin ang address",
@@ -25592,6 +25622,7 @@ const WORDS = {
   "Chat with Pip the Bot": "Makipag-chat kay Pip na Bot"
  },
  "th": {
+  "Get it as an NFT": "รับเป็น NFT",
   "Or type the digits": "หรือพิมพ์ตัวเลข",
   "Sign in with Google": "ลงชื่อเข้าใช้ด้วย Google",
   "Copy address": "คัดลอกที่อยู่",
@@ -26445,6 +26476,7 @@ const WORDS = {
   "Chat with Pip the Bot": "แชตกับ Pip บอท"
  },
  "fa": {
+  "Get it as an NFT": "دریافت به‌صورت NFT",
   "Or type the digits": "یا رقم‌ها را تایپ کن",
   "Sign in with Google": "ورود با Google",
   "Copy address": "کپی نشانی",
@@ -27298,6 +27330,7 @@ const WORDS = {
   "Chat with Pip the Bot": "گفت‌وگو با پیپ ربات"
  },
  "ur": {
+  "Get it as an NFT": "NFT کے طور پر حاصل کریں",
   "Or type the digits": "یا ہندسے ٹائپ کریں",
   "Sign in with Google": "Google سے سائن اِن کریں",
   "Copy address": "پتا کاپی کریں",
@@ -28151,6 +28184,7 @@ const WORDS = {
   "Chat with Pip the Bot": "پِپ بوٹ سے چیٹ"
  },
  "ms": {
+  "Get it as an NFT": "Dapatkan sebagai NFT",
   "Or type the digits": "Atau taip digitnya",
   "Sign in with Google": "Log masuk dengan Google",
   "Copy address": "Salin alamat",
