@@ -74,6 +74,7 @@ import { daoMessage, dayLedger, gameProof, merklePath, verifyWalletSignature } f
  * @property {string} [postcardDir] where kept postcards live
  * @property {boolean} [postcardsOpen] KIDS_POSTCARDS=1
  * @property {number} [postcardVisitorCap] postcards one visitor may send in a UTC day
+ * @property {ReturnType<typeof import('./wallets.js').loadWallets>} [wallets] the DAO's public wallets (WALLETS_FILE)
  * @property {{ issuer: string, clients: import('./oidc.js').OidcClient[], privateKeyPem: string } | null} [oidc] the game as the forum's and the wiki's sign-in
  * @property {{ hookSecret: string, forumUrl: string, forumKey: string, categories?: number[], apiKey?: string, model?: string, reviewModel?: string, fetchImpl?: typeof fetch } | null} [forumVoice] Pip as the forum's other voice
  */
@@ -162,7 +163,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
   prefixes = (process.env.DAO_PREFIXES || 'cosmos').split(',').map((p) => p.trim()).filter(Boolean),
   trackedAddresses = TRACKED_ADDRESSES, gamesDailyCap = capFrom(process.env.GAMES_DAILY_CAP ?? '200'), chatVisitorCap = capFrom(process.env.PIP_CHAT_VISITOR_CAP ?? '100'),
   reportVisitorCap = 20, reportDailyCap = 5000, guardian = null, owners = [], officeDomain = process.env.OFFICE_DOMAIN || 'gameoflife.digital',
-  postcardDir = path.join(ROOT, 'data', 'postcards'), postcardsOpen = false, postcardVisitorCap = 5, oidc = null, forumVoice = null } = {}) {
+  postcardDir = path.join(ROOT, 'data', 'postcards'), postcardsOpen = false, postcardVisitorCap = 5, oidc = null, forumVoice = null, wallets = null } = {}) {
   store = store || createSqliteStore({ dbPath });
   const theStore = store;
   // A wallet address from any accepted chain is kept in its cosmos1… form: the same account everywhere.
@@ -352,7 +353,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
   // The back office (wallet sign-in, money, usage, tags), the kids' postcards and the DAO's open numbers: server/office-api.js.
   const officeApi = createOfficeApi({ office, store: theStore, guardian, send, bodyOf, tooMany, postcardsFromVisitor: daily(postcardVisitorCap), visitor,
     owners: owners.map((o) => o.toLowerCase().startsWith('0x') ? o.toLowerCase() : account(o) || '').filter(Boolean), domain: officeDomain, minGroup, now,
-    cosmosAccount: account, postcardDir, postcardsOpen });
+    cosmosAccount: account, postcardDir, postcardsOpen, wallets });
   // Finding or making the account behind a sign-in (Google, MetaMask or a name). The first time: the player's tag
   // (made here, never taken from the browser), a new player number, and the bot-check verdict with its time.
   // A bot-check verdict counts for one registration: handed in again, it counts for nothing.
@@ -929,7 +930,10 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const hookSecret = process.env.COMMUNITY_HOOK_SECRET || '', forumUrl = process.env.FORUM_URL || '', forumKey = process.env.FORUM_API_KEY || '';
   const forumVoice = hookSecret.length >= 32 && /^https:\/\/[a-z0-9.-]+$/.test(forumUrl) && forumKey ? { hookSecret, forumUrl, forumKey,
     categories: (process.env.FORUM_OTHER_VOICE_CATEGORIES || '').split(',').map(Number).filter((n) => Number.isInteger(n) && n > 0) } : null;
-  createServer({ store, chain, adminToken, requireAccount: process.env.ALLOW_ANONYMOUS_GAMES !== '1', office, owners, guardian, postcardsOpen, oidc, forumVoice,
+  // The DAO's public wallets, made offline (tools/wallets/wallets.py). A file with anything secret in it stops the start.
+  const { loadWallets } = await import('./wallets.js');
+  const wallets = loadWallets(process.env.WALLETS_FILE);
+  createServer({ store, chain, adminToken, requireAccount: process.env.ALLOW_ANONYMOUS_GAMES !== '1', office, owners, guardian, postcardsOpen, oidc, forumVoice, wallets,
     postcardDir: process.env.POSTCARD_DIR || path.join(ROOT, 'data', 'postcards') }).listen(port, '127.0.0.1', () => {
     console.log(`Violent Night is running on http://localhost:${port} (storage: ${store.kind}${chain ? `, chain: ${chain.status().chainId}` : ''})`);
     if (chain) chain.start();
