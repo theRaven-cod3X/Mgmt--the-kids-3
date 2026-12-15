@@ -641,7 +641,7 @@ function runTour(route, { brief = false } = {}) {
   ];
   const round = route === 'play' && !['opponent', 'pick', 'worlds'].includes(game.screen); // a round explains its own bar, button by button
   const page = /** @type {Record<string, TourStep[]>} */ ({
-    home: [step('.btn.go', t('New game'), t('Start here. The game asks who is playing, or helps you make a player.')), step('.guides', t('How to play'), t('Short guides: the rules, every button explained, and Pip’s friends.'))],
+    home: [step('.btn.go', t('New game'), t('Start here. The game asks who is playing, or helps you make a player.')), step('.howto', t('How to play'), t('Short guides: the rules, every button explained, and Pip’s friends.'))],
     who: [step('.picks', t('Who is playing?'), t('Pick your player, or make a new one. Several people can share one device.'))],
     play: game.screen === 'opponent' ? [step('.picks', t('Who do you play against?'), t('Beep, the AI, always bets against you. Or take on a board another player drew.'))]
       : game.screen === 'predict' ? [step('.hud-main', t('Your prophecy'), t('Will life go on, or die out? Choose once. Beep takes the other side.')), guide('.btn.arrow.prev', t('Previous level'), 'bar.prev'), guide('.quit', t('End game'), 'bar.end')]
@@ -1743,7 +1743,7 @@ const pages = {
     // Pip's own places: the garden for kids under 13, the workshop for 13 to 17. Right after the year question the game
     // knows which one fits and shows that door; opened again later, it shows both, each saying who it is for.
     const doors = CHILD_SITE_URL ? [] : youngDoor
-      ? [link(t('Go and meet Pip'), youngDoor === 'kids' ? SITES.kids : SITES.teens)]
+      ? [link(t('Go and meet Pip'), youngDoor === 'kids' ? SITES.kids : SITES.teens, 'primary')] // the one way on: green
       : [link(t('Pip’s garden, for kids'), SITES.kids), link(t('Pip’s workshop, for teenagers'), SITES.teens)];
     return el('div', { class: 'xmas' }, [
       el('div', { class: 'words' }, [
@@ -3398,6 +3398,7 @@ render();
 const opening = () => showShip(() => {
   if (store.language()) return showSplash();
   firstRun = true;
+  store.setLanguage(language()); // the language the page opened in counts as chosen, so the ship asks only once
   go('language');
 });
 if (!store.creditsSeen()) showCredits(opening); else if (!store.language()) opening(); else showSplash();

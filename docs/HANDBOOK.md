@@ -6,14 +6,14 @@ Violent Night has few buttons, and every one of them can explain itself:
 
 - 👆 **Hold** your finger on a button (or rest the mouse on it) and a little note pops up. Holding never presses the button.
 - ❓ Tap the **?** at the top of any page for a short tour: one thing lights up at a time and a card explains it.
-- 📖 This same handbook lives inside the game: on the first screen, tap **Every button, explained**.
+- 📖 This same handbook lives inside the game: in the little book, right after **How to play** (or open `#handbook`).
 
 New here? Start with the [README](../README.md). Grown-ups and builders: the [manual](MANUAL.md) has the rest.
 
 ## 🧭 The top of the screen
 
-<img src="images/screen-home.png" width="230" alt="The first screen of the game on a phone: the welcome picture, the name of the game, one big green New game button and a few short guides under it. Two buttons sit in the top corner.">
-<img src="images/screen-menu.png" width="230" alt="The menu open under the gear: Play, Pip’s games, Inbox, Gallery, Leaderboard, Invite, Donate, About, and a row of small buttons for language, music, day and night, help and settings">
+<img src="images/screen-home.png" width="230" alt="The first screen of the game on a phone: the welcome picture, the name of the game, one big green New game button and How to play in four drawn steps under it. Two buttons sit in the top corner.">
+<img src="images/screen-menu.png" width="230" alt="The menu open under the gear, a little picture before each page: Play, Pip’s games, Inbox, Gallery, Leaderboard, Invite, Donate, About, and a row of small buttons for language, music, day and night, help and settings">
 
 Two buttons stay in the top corner of every page. The gear opens the whole menu: every page of the game, and under them the language, the music, day and night, the help and the settings. Beep’s face opens your own menu.
 
