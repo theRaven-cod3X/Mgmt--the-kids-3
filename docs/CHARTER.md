@@ -1,6 +1,6 @@
 # The Charter of the Game of Life DAO
 
-*Draft for the beta. It takes effect at the genesis of the chain, when the Assembly's first vote confirms it.*
+*Draft for the beta. It takes effect on 25 April 2027, when the founding term begins on the testnet and the Assembly's first vote confirms it, and it carries over unchanged to the genesis of the new epoch (Part XIV).*
 
 Every rule below is also written as code in [`public/governance.js`](../public/governance.js) and checked by [`test/governance.test.js`](../test/governance.test.js). The chain, the server and the browser count with the same rules. If this text and the code ever disagree, that is a bug, and the Assembly decides which one is right.
 
@@ -251,8 +251,9 @@ Once in every term the members meet to compete. The Games open at the **middle o
 
 - **The workshop.** The Founder's server runs the first node alone, to build and try the chain.
 - **Beta: a testnet.** Four validators on separate machines, membership as it already works today, and the founding term's rules tried out using pretend coins.
+- **The founding term.** It begins on **25 April 2027**, during the Beta on the testnet. Its three years end on **25 April 2030**, the day of the handover (Part IV).
 - **Testnet worlds.** Shared worlds are minted on the testnet, and the Assembly votes on kinds of facts and on facts.
-- **The new epoch.** A fresh chain starts from a genesis file. Every testnet world and its whole history carry over one to one. The first rules of this Charter are written into the genesis file, and the founding term's three years start counting from that day.
+- **The new epoch.** A fresh chain starts from a genesis file. Every testnet world and its whole history carry over one to one, and so does the founding term: it is not restarted at the new epoch, and its three years still end on 25 April 2030. The first rules of this Charter are written into the genesis file.
 
 ## Where these ideas come from
 

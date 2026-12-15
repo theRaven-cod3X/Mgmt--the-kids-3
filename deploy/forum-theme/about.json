@@ -1,0 +1,36 @@
+{
+  "name": "Pip's paper",
+  "component": false,
+  "authors": "RTPP 🙏❤️",
+  "about_url": null,
+  "license_url": null,
+  "theme_version": "1.0.0",
+  "minimum_discourse_version": null,
+  "maximum_discourse_version": null,
+  "color_schemes": {
+    "Pip's day": {
+      "primary": "1E2A44",
+      "secondary": "FBF6EA",
+      "tertiary": "1F5FA8",
+      "quaternary": "A35400",
+      "header_background": "FFFFFF",
+      "header_primary": "1E2A44",
+      "highlight": "F5D547",
+      "danger": "7A1F3D",
+      "success": "1F7A45",
+      "love": "B5462F"
+    },
+    "Pip's night": {
+      "primary": "F4F1E6",
+      "secondary": "0F1B3D",
+      "tertiary": "8DB9E6",
+      "quaternary": "F3B552",
+      "header_background": "17254D",
+      "header_primary": "F4F1E6",
+      "highlight": "4A3F10",
+      "danger": "F08A72",
+      "success": "6FD49A",
+      "love": "F08A72"
+    }
+  }
+}

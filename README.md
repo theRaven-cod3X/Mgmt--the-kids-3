@@ -208,12 +208,14 @@ I hope they will all play together one day: draw a world, make a prophecy, and s
 
 <img src="docs/images/planet.png" width="300" align="right" alt="A little smiling planet with presents circling around it">
 
+Pip is flying from Mars to Earth, and he is not there yet. Twelve stations on the way, one for each animal of the zodiac: [Pip’s journey](docs/roadmap/ROADMAP.md). He is at station 6, the 🐍 Snake.
+
 | | Stage | What it means |
 |:-:|---|---|
-| **α** | **Alpha** · today | The seed. The game is here and we are building the community. |
-| **β** | **Beta** | The playground. Everyone tests together, with pretend coins on a practice blockchain. |
-| **γ** | **Gamma** | The bridge. The game steps onto a real public chain, carefully. |
-| **Ω** | **Omega** | The world. The community runs the game and votes on what comes next, under [the Charter](docs/CHARTER.md). |
+| **α** | **Alpha** · 0.1 on Christmas Day 2026 | The seed. The five sites go live, and the first players are heard. After the Lunar New Year (0.3), each day’s fingerprint goes onto the main Cosmos chain. |
+| **β** | **Beta** · 0.4 to 0.6 | The playground. Everyone tests together, with pretend coins on a practice blockchain. |
+| **γ** | **Gamma** · 0.7 to 0.9 | The bridge. Careful steps in public, every promise checked, the first Senate elected. |
+| **Ω** | **Omega** · 1.0 | The world. The community runs the game and votes on what comes next, under [the Charter](docs/CHARTER.md). |
 
 The game will live at **gameoflife.digital**. It speaks 35 languages and works on phones. Some sentences still wait for a translator. Maybe you?
 

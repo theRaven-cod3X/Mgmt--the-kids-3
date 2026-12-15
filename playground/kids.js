@@ -1,9 +1,11 @@
 // Pip's garden: the Game of Life for small hands. Eight by eight squares, four big buttons, and Pip saying what he sees.
 // It keeps nothing and sends nothing.
 import { createBoard, living, SHAPES, PIP } from './life-toy.js';
+import { mountHelp } from './pip-help.js';
 
 const $ = (/** @type {string} */ id) => /** @type {HTMLElement} */ (document.getElementById(id));
 $('pip').innerHTML = PIP;
+mountHelp({ audience: 'kids', here: 'garden' }); // Pip, nearly on Earth, asks for help: a kids' page lists only Pip's own places
 const says = $('says'), play = $('play');
 let wasPlaying = false;
 const board = createBoard({ mount: $('board'), size: 8, label: 'The garden: eight rows of eight squares', speed: 550, onChange: ({ cells, generation, playing }) => {

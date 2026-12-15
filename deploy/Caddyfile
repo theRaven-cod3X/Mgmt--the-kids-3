@@ -26,3 +26,6 @@ gameoflife.digital, www.gameoflife.digital {
 		lb_try_interval 250ms
 	}
 }
+
+# The forum and the wiki (adults only), written by deploy/community-setup.sh. No such file: nothing happens.
+import /etc/caddy/community.d/*.caddy

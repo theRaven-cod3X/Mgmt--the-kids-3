@@ -47,7 +47,14 @@ export const BOOKS = Object.freeze([
   Object.freeze({ key: 'gaia', title: 'Gaia’s book' }),
   Object.freeze({ key: 'tayo', title: 'Tayo’s book' }),
 ]);
-export const SITES = { crossroads: 'https://malign.io', crypto: 'https://gameoflife.digital' };
+// Pip's places, one site each, all on one server: the crossroads, the game (with crypto, for adults), the garden for
+// kids, the workshop for teenagers, and the shop where kids bring ideas.
+// forum and wiki: the community home (decided 15 Dec 2026), Discourse and MediaWiki on the same server, for adults
+// only (deploy/COMMUNITY.md). Only the adults' game links to them: never the kids', the teenagers' or the shop's pages.
+export const SITES = { crossroads: 'https://malign.io', crypto: 'https://gameoflife.digital', kids: 'https://malign.me', teens: 'https://malign.tech', shop: 'https://malign.shop',
+  forum: 'https://forum.gameoflife.digital', wiki: 'https://wiki.gameoflife.digital' };
+// Turn on once deploy/community-setup.sh has run and the forum and wiki answer: until then the game shows no links to them.
+export const COMMUNITY_OPEN = true;
 // The owner's public key, for checking the signed books (Ed25519, base64url). Its private half is never on the
 // server or in the repository: the owner keeps it on his own machine (or a hardware device). Empty until he makes
 // the key with  node scripts/sign-tags.mjs new-key --key <file on his machine>  and pastes the printed line here.

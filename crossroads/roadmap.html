@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pip’s journey · the roadmap</title>
+<meta name="claude:search" content="A roadmap drawn as a night-sky journey: Pip, a little ghost, flies from Mars down to Earth past twelve stations named after the animals of the zodiac, each with a Greek myth beside it. He has reached station 6 and asks for help to land. Below the map: where the project stands, the next actions, what blocks the way, and a card for each stage with its goal, owner, dates and evidence.">
+<meta name="description" content="Pip is flying from Mars to Earth. Twelve stations on the way, one for each animal of the zodiac: the roadmap of the Game of Life, from the preparation to Alpha 0.1 on Christmas Day, the official Alpha after the Lunar New Year, and the handover to the DAO on 25 April 2030.">
+<meta name="author" content="RTPP">
+<meta name="theme-color" content="#1B1446">
+<link rel="icon" href="wolf.svg" type="image/svg+xml">
+<link rel="stylesheet" href="journey.css">
+<link rel="stylesheet" href="pip-help.css">
+</head>
+<body class="journey">
+<a class="skip" href="#stations">Skip to the twelve stations</a>
+<noscript><main class="plain"><h1>Pip’s journey</h1><p>This page draws the roadmap with JavaScript. The same roadmap, as text: <a href="https://github.com/theRaven-cod3X/mgmt--the-kids-3/blob/main/docs/roadmap/ROADMAP.md">the roadmap on GitHub</a>.</p></main></noscript>
+<div class="j-page">
+  <aside class="j-mapside" aria-label="The map of the journey">
+    <a class="j-back" href="./">Back to Mars</a>
+    <svg class="j-map" id="map" viewBox="0 0 440 760" role="group" aria-label="The map: Mars at the top, Earth at the bottom, and twelve stations between them"></svg>
+    <div class="j-ask" id="ask">
+      <p class="j-bubble" id="bubble"></p>
+      <button class="j-help" id="help" type="button">Help Pip land</button>
+    </div>
+  </aside>
+  <main class="j-main" id="main">
+    <header class="j-top">
+      <h1>Pip’s journey</h1>
+      <p class="lead">Pip is flying from Mars to Earth, and he is not there yet. On the way there are twelve stations, one for each animal of the zodiac, and beside each animal walks a story from Greek myth. The animals make the journey fun to follow. The plan behind them is serious, and every station names the files that show where it stands.</p>
+      <p class="soft" id="read-more"></p>
+    </header>
+    <section class="j-now" aria-labelledby="now-title">
+      <h2 id="now-title">Where we are</h2>
+      <p id="now"></p>
+      <ul class="j-facts" id="facts"></ul>
+      <h3>The next three actions</h3>
+      <ol class="j-actions" id="actions"></ol>
+      <h3>What blocks the way</h3>
+      <ul class="j-blockers" id="blockers"></ul>
+    </section>
+    <section id="stations" aria-labelledby="stations-title">
+      <h2 id="stations-title">The twelve stations</h2>
+      <p class="soft" id="legend"></p>
+      <ol class="j-stations" id="station-list"></ol>
+    </section>
+    <section aria-labelledby="versions-title">
+      <h2 id="versions-title">The versions</h2>
+      <p class="soft">The Greek letters of the road ahead stay: Alpha, Beta, Gamma, Omega. The versions run inside them.</p>
+      <ol class="j-versions" id="versions"></ol>
+    </section>
+    <section aria-labelledby="calendar-title">
+      <h2 id="calendar-title">The calendar, for reference</h2>
+      <p class="soft">Cultural reference points, not deadlines and not predictions. The zodiac year changes at the Lunar New Year, not on 1 January. The red lanterns on the map mark the four dates the Founder set.</p>
+      <ul class="j-calendar" id="calendar"></ul>
+    </section>
+    <section aria-labelledby="decisions-title">
+      <h2 id="decisions-title">Decisions only the Founder can make</h2>
+      <ol class="j-decisions" id="decisions"></ol>
+    </section>
+    <footer class="j-foot">
+      <img class="wolf" src="wolf.svg" width="56" height="56" alt="A wolf’s head drawn in square cells, RTPP’s mark">
+      <p><span class="sign">RTPP 🙏❤️</span>
+        <a href="https://github.com/theRaven-cod3X/mgmt--the-kids-3/blob/main/docs/roadmap/ROADMAP.md">The roadmap on GitHub</a>
+        <a href="https://github.com/theRaven-cod3X/mgmt--the-kids-3/blob/main/docs/roadmap/ZODIAC_PRESETS.md">The zodiac presets</a>
+        <a href="community.html">Community</a>
+        <a href="./">Back to Mars</a></p>
+      <p class="soft">This page keeps nothing and sends nothing.</p>
+    </footer>
+  </main>
+</div>
+<script type="module" src="journey.js"></script>
+</body>
+</html>

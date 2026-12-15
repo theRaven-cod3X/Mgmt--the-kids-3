@@ -1,0 +1,66 @@
+/* Pip needs help: Pip in the corner of the page, nearly on Earth, and the dialog where the visitor picks a game.
+   One file, copied as it is into crossroads/, playground/ and public/. Its own colours, so it looks the same on the
+   night sky of malign.io and on the daylight pages of the garden, the workshop and the shop. */
+.has-pip-help { padding-bottom: 112px; }
+.pip-help-ship {
+  position: fixed; z-index: 30; inset-inline-end: max(10px, env(safe-area-inset-right)); bottom: max(10px, env(safe-area-inset-bottom));
+  display: grid; justify-items: end; gap: 0; padding: 4px; border: 0; border-radius: 18px; background: none; cursor: pointer; font: inherit;
+}
+.pip-help-ship[hidden] { display: none; }
+.pip-help-ship:focus-visible { outline: 3px solid #2E73C9; outline-offset: 2px; }
+.pip-help-picture { display: block; width: 104px; height: auto; overflow: visible; }
+.pip-help-earth { fill: #2E73C9; stroke: #0E1A3A; stroke-width: 3; }
+.pip-help-land { fill: #3E9B5F; }
+.pip-help-trail { fill: none; stroke: #C9A227; stroke-width: 3; stroke-linecap: round; stroke-dasharray: 1 7; }
+.pip-help-bubble {
+  position: relative; margin-inline-end: 34px; margin-bottom: -2px; padding: 6px 12px; border: 2px solid #1E2A44; border-radius: 14px 14px 4px 14px;
+  background: #FFFFFF; color: #0F1B3D; font: 800 14px/1.2 'Nunito', ui-rounded, 'Segoe UI', system-ui, sans-serif; white-space: nowrap; order: -1;
+  box-shadow: 0 2px 0 #1E2A44;
+}
+.pip-help-ship:hover .pip-help-bubble, .pip-help-ship:focus-visible .pip-help-bubble { background: #FFF3C4; }
+
+/* the dialog */
+.pip-help-dialog {
+  width: min(460px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 18px 18px 16px; border: 3px solid #1E2A44; border-radius: 22px;
+  background: #FFFDF7; color: #0F1B3D; font: 17px/1.4 'Nunito', ui-rounded, 'Segoe UI', system-ui, sans-serif; box-shadow: 0 6px 0 #1E2A44;
+}
+.pip-help-dialog::backdrop { background: rgba(15, 27, 61, 0.6); }
+.pip-help-head { display: flex; align-items: center; gap: 12px; }
+.pip-help-face { flex: none; width: 52px; height: auto; }
+.pip-help-head h2 { margin: 0; font: 600 25px/1.1 'Fredoka', ui-rounded, 'Segoe UI', system-ui, sans-serif; }
+.pip-help-says { margin: 12px 0 0; padding: 10px 14px; border: 2px solid #1E2A44; border-radius: 16px 16px 16px 4px; background: #FFFFFF; font-weight: 700; }
+.pip-help-games { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 8px; }
+.pip-help-game {
+  width: 100%; display: grid; grid-template-columns: 46px 1fr; align-items: center; gap: 12px; min-height: 64px; padding: 8px 12px;
+  border: 2px solid #1E2A44; border-radius: 16px; background: #FFFFFF; color: #0F1B3D; font: inherit; text-align: start; text-decoration: none; cursor: pointer;
+}
+.pip-help-game:hover { background: #FFF3C4; }
+.pip-help-game:focus-visible { outline: 3px solid #2E73C9; outline-offset: 2px; }
+.pip-help-game.is-here { border-style: dashed; background: #F4F1E6; }
+.pip-help-cells { width: 46px; height: 46px; padding: 5px; border-radius: 10px; background: #1B1446; }
+.pip-help-cells rect { fill: #F5D547; }
+.pip-help-words { display: grid; gap: 1px; line-height: 1.25; }
+.pip-help-words b { font-size: 18px; }
+.pip-help-words small { font-size: 13px; font-weight: 800; color: #44507A; }
+.pip-help-words span { font-size: 15px; color: #2A3557; }
+.pip-help-close {
+  display: block; margin: 14px 0 0 auto; min-height: 48px; padding: 8px 20px; border: 3px solid #4A0E22; border-radius: 14px;
+  background: #7A1F3D; color: #FFFFFF; font: inherit; font-weight: 800; cursor: pointer;
+}
+.pip-help-close:focus-visible { outline: 3px solid #2E73C9; outline-offset: 2px; }
+
+/* He tries to land, and floats back up: nearly there. */
+@media (prefers-reduced-motion: no-preference) {
+  .pip-help-pip { animation: pip-help-try 7s ease-in-out infinite; transform-box: view-box; }
+  .pip-help-trail { animation: pip-help-march 1.6s linear infinite; }
+}
+@keyframes pip-help-try {
+  0%, 100% { transform: translate(0, 0); }
+  20% { transform: translate(0, -4px); }
+  45%, 55% { transform: translate(9px, 9px); }
+  75% { transform: translate(-2px, -3px); }
+}
+@keyframes pip-help-march { to { stroke-dashoffset: -16; } }
+@media (forced-colors: active) {
+  .pip-help-bubble, .pip-help-game, .pip-help-close, .pip-help-dialog { border-color: CanvasText; }
+}
