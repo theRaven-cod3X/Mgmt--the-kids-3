@@ -552,6 +552,10 @@ His answers on the cards: kids send things they made, no faces (films without so
 
 **Done (same draft PR):** the music page is Saul's shrine: *The muse: Saul*, *Slovak artist*, a note of music in a little shrine drawn in cells (never a likeness), his dedication and the heroes' note that nobody named takes part. The first tune is *For Saul*. The owner will send his YouTube playlist; nothing is fetched until then.
 
+> Did we left out anybody from the project as an inspiration and muse? Also for the music, there'll be also a meme section coming. Also add the menu, the forum or the community forum and the Wikimedia page and populate both with demo, explaining the project in details.
+
+**Done (same draft PR):** a *Memes, coming soon* section on the music page; demos of the forum (`public/forum.html`: categories and eight sample topics by Pip and Beep) and of the guide (`public/wiki.html`: one wiki-style article on the whole project), linked from the adults' Community page, from a new *Community* entry in the game's menu (34 languages) and from Pip's map. Asked the owner which of the inspirations found in the repository (John Conway, *The Ghost* on Netflix, *The Mentalist*, Odin, Slovácko, Gaia and Tayo) should have pages.
+
 ## How Claude answered, in short
 
 - Built what was clear at once; asked only where a wrong guess was costly or touched the rules (the four account questions).

@@ -59,3 +59,15 @@ test('the music page is Saul’s shrine: his name and the owner’s words, a sym
   assert.match(read('crossroads/music.js'), /artSvg\(SAUL, /);
   assert.equal(HEROES.some((h) => h.key === 'saul'), false, 'Saul has his shrine on the music page; the game’s heroes stay the owner’s list');
 });
+
+test('the forum’s and the guide’s demos: plain pages for adults that say they are demos, ask for nothing and send nothing', () => {
+  for (const f of ['public/forum.html', 'public/wiki.html']) {
+    const html = read(f);
+    assert.match(html, /<p class="demo-banner"><b>Demo\.<\/b>/, f);
+    assert.doesNotMatch(html, /<script|<form|<input|<textarea/, f);
+    assert.doesNotMatch(html, /href="https:\/\/(forum|wiki)\.gameoflife\.digital/, `${f}: no link to the real places until they run`);
+  }
+  assert.match(read('public/community.html'), /href="forum\.html".*href="wiki\.html"/);
+  assert.match(read('public/app.js'), /el\('a', \{ href: 'community\.html', 'data-tip': t\(handbookText\('nav\.community'\)\) \}/);
+  assert.match(read('crossroads/music.html'), /<h2 id="memes-title">Memes<\/h2>/);
+});
