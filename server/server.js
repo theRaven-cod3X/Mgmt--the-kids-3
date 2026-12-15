@@ -41,7 +41,7 @@ import { daoMessage, dayLedger, gameProof, merklePath, verifyWalletSignature } f
 // A request body: a JSON object, nothing in it checked yet.
 /** @typedef {Record<string, unknown>} Body */
 // A DAO sign-in challenge, kept in memory until it is used or runs out.
-/** @typedef {{ address: string, action: string, name: string | null, nonce: string, expires: number }} Challenge */
+/** @typedef {{ address: string, action: string, name: string | null, nonce: string, expires: number, accountId: string | null }} Challenge */
 /** @typedef {{ day: string, games: number, root: string | null, closed: boolean, entries: LedgerEntry[] }} DayLedger */
 // A world run to its end by finish(): by then it knows whether life goes on, and how it ended.
 /** @typedef {import('../public/life.js').World & { alive: boolean, ending: 'empty' | 'still' | 'loop' | 'restless' }} FinishedWorld */
@@ -809,8 +809,11 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
         if (challenges.size >= 5000) challenges.delete(/** @type {string} */ (challenges.keys().next().value));
         const nonce = randomBytes(16).toString('hex');
         const name = action === 'join' ? nicknames.approved(url.searchParams.get('name') || '', url.searchParams.get('nameToken') || '') : null;
+        // The challenge belongs to the account that asked for it: only that account can use the signature, so a signature
+        // someone was tricked into giving elsewhere cannot tie their wallet to another person's account.
+        const asker = await accounts.fromRequest(req);
         // The address and the action were both checked just above.
-        const challenge = /** @type {Challenge} */ ({ address, action, name, nonce, expires: now().getTime() + CHALLENGE_MS });
+        const challenge = /** @type {Challenge} */ ({ address, action, name, nonce, expires: now().getTime() + CHALLENGE_MS, accountId: asker ? asker.account.id : null });
         challenges.set(nonce, challenge);
         return send(res, 200, { nonce, message: daoMessage(challenge), expiresAt: new Date(challenge.expires).toISOString() });
       }
@@ -821,7 +824,9 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
         if (!body) return null;
         const challenge = challenges.get(String(body.nonce || ''));
         challenges.delete(String(body.nonce || ''));
+        const caller = action === 'join' ? await accounts.fromRequest(req) : null;
         if (!challenge || challenge.expires < now().getTime() || challenge.address !== address || challenge.action !== action
+          || (action === 'join' && challenge.accountId !== (caller ? caller.account.id : null))
           || typeof body.publicKey !== 'string' || typeof body.signature !== 'string' || body.publicKey.length > 200 || body.signature.length > 200
           || !verifyWalletSignature({ address, message: daoMessage(challenge), publicKey: body.publicKey, signature: body.signature })) {
           send(res, 403, { error: 'The wallet signature did not match. Ask for a new challenge and sign again.' });

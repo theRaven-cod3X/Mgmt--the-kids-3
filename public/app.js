@@ -2664,7 +2664,7 @@ function daoPanel(me) {
     status.textContent = t('Waiting for your wallet…');
     try {
       const name = action === 'join' && kindsOf(me).includes('public') && me.nameToken ? me.name || '' : '';
-      const challenge = await api.daoChallenge(me.wallet, action, name, me.nameToken || '');
+      const challenge = await api.daoChallenge(me.wallet, action, name, me.nameToken || '', me.session || '');
       const body = { nonce: challenge.nonce, ...(await signMessage(me.walletApp, me.wallet, challenge.message)) };
       if (action === 'join') me.dao = await api.daoJoin(me.wallet, body, me.session);
       else { await api.daoLeave(me.wallet, body, me.session); me.dao = null; }
