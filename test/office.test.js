@@ -417,3 +417,16 @@ test('the back office forgets a wallet that left, and NFT requests that were nev
   assert.equal(office.mints.get('abc123def456', tagged)?.status, 'minted');
   office.close();
 });
+
+test('the whole server takes only so many new NFT requests a day', async () => {
+  const t = await officeServer({ officeDomain: 'gameoflife.digital', mintsDailyCap: 2 });
+  try {
+    const latest = (await t.call('GET', '/dao/book')).body.latest;
+    const ask = async (w) => { const x = (await t.call('POST', '/dao/book/challenge', { address: w.address, edition: latest })).body; return t.call('POST', '/dao/book/mint', { nonce: x.nonce, signature: w.sign(x.message) }); };
+    const [a, b, c] = [ethWallet(), ethWallet(), ethWallet()];
+    assert.equal((await ask(a)).status, 201);
+    assert.equal((await ask(b)).status, 201);
+    assert.equal((await ask(c)).status, 429, 'the day is full');
+    assert.equal((await ask(a)).status, 200, 'a wallet that asked already still gets its answer');
+  } finally { await t.close(); }
+});
