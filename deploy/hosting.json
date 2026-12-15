@@ -1,0 +1,10 @@
+{
+  "domains": "gameoflife.digital www.gameoflife.digital",
+  "crossroads": "malign.io www.malign.io",
+  "kids": "malign.me www.malign.me",
+  "teens": "malign.tech www.malign.tech",
+  "shop": "malign.shop www.malign.shop",
+  "forum": "forum.gameoflife.digital",
+  "wiki": "wiki.gameoflife.digital",
+  "age_subdomains": true
+}

@@ -51,3 +51,9 @@ test('each age gets its own subdomains, and no kid or teenager is sent to the ad
   const sh = spawnSync('bash', ['-n', 'deploy/vps-setup.sh']);
   assert.equal(sh.status, 0, 'vps-setup.sh still parses');
 });
+
+test('the hand-over plan reads deploy/hosting.json and changes nothing', { skip: !hasPython && 'needs python3' }, () => {
+  const r = spawnSync('bash', ['deploy/handover.sh', 'plan'], { encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  for (const must of ['DRY RUN', 'SHOP_KIDS="shop.malign.me"', 'FORUM="forum.gameoflife.digital"']) assert.ok(r.stdout.includes(must), must);
+});
