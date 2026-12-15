@@ -32,6 +32,9 @@ jobs:
           distribution: temurin
           java-version: '17'
       - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools # its default also asks for 'tools', which the SDK no longer has
+          log-accepted-android-sdk-licenses: false
       - name: Install the Android NDK
         run: |
           sdkmanager --install "ndk;$NDK_VERSION" > /dev/null
