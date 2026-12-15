@@ -31,6 +31,11 @@
         <button class="btn cancel" id="clear" type="button">Clear</button>
       </div>
       <label class="speed">Speed <input id="speed" type="range" min="1" max="5" value="3" step="1"></label>
+      <!-- The puzzles come right under the board: pick a station, read its riddle, make the shape, check it. -->
+      <h2 id="stations-title"><span aria-hidden="true">🧩</span> Twelve stations</h2>
+      <p>Twelve stations on Pip’s way from Mars to Earth, one for each animal of the zodiac, and a puzzle waits at each. Pick a station, make its shape on the board, and check it. The rules decide, and every puzzle you solve helps him land.</p>
+      <ol class="stations" id="stations" aria-labelledby="stations-title"></ol>
+      <p class="soft">Your stamps stay only until you close the page. Nothing is kept.</p>
       <div class="goal" id="goal">
         <h3 class="goal-title" id="goal-title" tabindex="-1"></h3>
         <p class="goal-myth" id="goal-myth"></p>
@@ -41,17 +46,13 @@
       </div>
     </section>
     <section>
-      <h2>Make a prophecy</h2>
+      <h2><span aria-hidden="true">🔮</span> Make a prophecy</h2>
       <p>Draw a start, or pick a pattern. Then say how it ends. This is the game Pip plays with adults.</p>
       <div class="controls">
         <button class="btn" id="lives" type="button">Life goes on</button>
         <button class="btn" id="dies" type="button">It dies out</button>
       </div>
       <p class="verdict" id="verdict" role="status">No prophecy yet.</p>
-      <h2 id="stations-title">Twelve stations</h2>
-      <p>Pip’s journey from Mars, his home, to Earth has twelve stations, one for each animal of the zodiac, and a puzzle waits at each. Pick a station, make the shape on the board, and check it. The rules decide. Every puzzle you solve helps him land his spaceship.</p>
-      <ol class="stations" id="stations" aria-labelledby="stations-title"></ol>
-      <p class="soft">Your stamps stay only until you close the page. Nothing is kept.</p>
       <h2>The three rules</h2>
       <ol class="rules">
         <li>A living square with two or three living neighbours stays alive.</li>

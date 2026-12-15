@@ -1865,7 +1865,6 @@ const pages = {
         rivals,
         el('div', { class: 'fineprint', role: 'note' }, [
           el('p', { text: me && me.share ? t('When a game ends, its two drawings, your prophecy and its mosaic are saved in our database under a random player tag. Your nickname is never sent.') : t('Your games stay on this device. Nothing is saved in our database unless you add your mosaics to the public gallery.') }),
-          el('p', { class: 'soft', text: t('Young players: ask a grown-up before you share anything. You can change this at any time under Players.') }),
         ]),
       ], 'step');
     }
