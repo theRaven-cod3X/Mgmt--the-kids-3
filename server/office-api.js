@@ -12,7 +12,7 @@ import { createReadStream } from 'node:fs';
 import { mkdir, unlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { checksumAddress, siweMessage, verifyEthSignature } from './eth.js';
-import { verifyWalletSignature } from './dao.js';
+import { verifyWalletSignature, whereAndWhen } from './dao.js';
 import { MINT_KEEP_DAYS, TAGS, TAG_NAMES, WALLET } from './office.js';
 import { POSTCARD } from './guardian.js';
 
@@ -30,9 +30,12 @@ const LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const newPostcardId = () => 'P-' + [...randomBytes(10)].map((b) => LETTERS[b % LETTERS.length]).join('');
 const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
 
-/** The words a Cosmos wallet signs to open the back office. @param {string} address @param {string} nonce */
-export const officeMessage = (address, nonce) => ['Violent Night back office', 'I want to sign in to the back office with this wallet.', `Address: ${address}`, `Nonce: ${nonce}`,
-  'Signing this costs nothing and moves no funds.'].join('\n');
+/**
+ * The words a Cosmos wallet signs to open the back office: which site, and until when.
+ * @param {string} address @param {string} nonce @param {{ uri?: string, issuedAt?: string, expiresAt?: string }} [at]
+ */
+export const officeMessage = (address, nonce, at = {}) => ['Violent Night back office', 'I want to sign in to the back office with this wallet.', `Address: ${address}`, `Nonce: ${nonce}`,
+  ...whereAndWhen(at), 'Signing this costs nothing and moves no funds.'].join('\n');
 
 /**
  * @param {object} o
@@ -172,7 +175,8 @@ export function createOfficeApi({ office, store, guardian, send, bodyOf, tooMany
         const statement = `I want one NFT of the book of the Game of Life DAO, edition ${e.edition}, sent to this wallet. Signing costs nothing and moves no funds.`;
         const message = w.kind === 'eth'
           ? siweMessage({ domain, address: /** @type {string} */ (checksumAddress(w.address)), statement, uri: `https://${domain}/books.html`, nonce, issuedAt: at.toISOString(), expiresAt: new Date(expires).toISOString() })
-          : ['Violent Night: the DAO book', statement, `Address: ${w.address}`, `Edition: ${e.edition}`, `Nonce: ${nonce}`, `Issued at: ${at.toISOString()}`].join('\n');
+          : ['Violent Night: the DAO book', statement, `Address: ${w.address}`, `Edition: ${e.edition}`, `Nonce: ${nonce}`,
+            ...whereAndWhen({ uri: `https://${domain}/books.html`, issuedAt: at.toISOString(), expiresAt: new Date(expires).toISOString() })].join('\n');
         mintChallenges.set(nonce, { address: w.address, kind: w.kind, edition: e.edition, message, expires });
         return send(res, 200, { nonce, message, kind: w.kind, edition: e.edition, expiresAt: new Date(expires).toISOString() });
       }
@@ -232,7 +236,7 @@ export function createOfficeApi({ office, store, guardian, send, bodyOf, tooMany
       const message = w.kind === 'eth'
         ? siweMessage({ domain, address: /** @type {string} */ (checksumAddress(w.address)), statement: 'Sign in to the Violent Night back office. Signing costs nothing and moves no funds.',
           uri: `https://${domain}/office.html`, nonce, issuedAt: at.toISOString(), expiresAt: new Date(expires).toISOString() })
-        : officeMessage(w.address, nonce);
+        : officeMessage(w.address, nonce, { uri: `https://${domain}/office.html`, issuedAt: at.toISOString(), expiresAt: new Date(expires).toISOString() });
       challenges.set(nonce, { address: w.address, kind: w.kind, message, expires });
       send(res, 200, { nonce, message, kind: w.kind, expiresAt: new Date(expires).toISOString() });
       return true;

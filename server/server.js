@@ -41,7 +41,7 @@ import { daoMessage, dayLedger, gameProof, merklePath, verifyWalletSignature } f
 // A request body: a JSON object, nothing in it checked yet.
 /** @typedef {Record<string, unknown>} Body */
 // A DAO sign-in challenge, kept in memory until it is used or runs out.
-/** @typedef {{ address: string, action: string, name: string | null, nonce: string, expires: number, accountId: string | null }} Challenge */
+/** @typedef {{ address: string, action: string, name: string | null, nonce: string, expires: number, accountId: string | null, uri: string, issuedAt: string, expiresAt: string }} Challenge */
 /** @typedef {{ day: string, games: number, root: string | null, closed: boolean, entries: LedgerEntry[] }} DayLedger */
 // A world run to its end by finish(): by then it knows whether life goes on, and how it ended.
 /** @typedef {import('../public/life.js').World & { alive: boolean, ending: 'empty' | 'still' | 'loop' | 'restless' }} FinishedWorld */
@@ -822,7 +822,9 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
         // someone was tricked into giving elsewhere cannot tie their wallet to another person's account.
         const asker = await accounts.fromRequest(req);
         // The address and the action were both checked just above.
-        const challenge = /** @type {Challenge} */ ({ address, action, name, nonce, expires: now().getTime() + CHALLENGE_MS, accountId: asker ? asker.account.id : null });
+        const issued = now(), expires = issued.getTime() + CHALLENGE_MS;
+        const challenge = /** @type {Challenge} */ ({ address, action, name, nonce, expires, accountId: asker ? asker.account.id : null,
+          uri: `https://${officeDomain}/`, issuedAt: issued.toISOString(), expiresAt: new Date(expires).toISOString() });
         challenges.set(nonce, challenge);
         return send(res, 200, { nonce, message: daoMessage(challenge), expiresAt: new Date(challenge.expires).toISOString() });
       }
