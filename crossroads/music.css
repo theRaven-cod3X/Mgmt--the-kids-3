@@ -39,3 +39,5 @@
 .m-list small { color: var(--soft); }
 @media (max-width: 420px) { .m-muse { flex-direction: column; text-align: center; } .m-bar button { font-size: 14px; } }
 @media (prefers-reduced-motion: reduce) { .m-grid span { transition: none; } }
+.m-memes { margin-top: 26px; padding: 16px 18px; border: 2px dashed var(--line); border-radius: 18px; }
+.m-memes h2 { margin: 0; font-size: 24px; }
