@@ -17,6 +17,22 @@ body:
     validations:
       required: true
   - type: dropdown
+    id: site
+    attributes:
+      label: Which site?
+      description: Each age has its own site. An idea for a kids' site comes through a grown-up.
+      options:
+        - "The game, adults (gameoflife.digital)"
+        - "Bigger and slower, seniors (seniors.gameoflife.digital)"
+        - "The crossroads, everyone (malign.io)"
+        - "Pip's garden, kids under 13 (malign.me, shop.malign.me)"
+        - "Pip's workshop, teenagers 13 to 17 (malign.tech, shop.malign.tech)"
+        - "The shop's door, or the grown-ups' shop (malign.shop, shop.gameoflife.digital)"
+        - "The forum or the wiki (forum. / wiki.gameoflife.digital)"
+        - "The Android app (Silent Night X)"
+    validations:
+      required: true
+  - type: dropdown
     id: size
     attributes:
       label: How big is it?
