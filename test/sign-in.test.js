@@ -207,7 +207,7 @@ test('erasing a game account anonymises its forum account, found only by the for
     const gone = await t.call('DELETE', '/account', undefined, player.session);
     assert.equal(gone.status, 200);
     assert.equal(gone.body.forum, 'anonymised');
-    assert.deepEqual(calls.map((c) => `${c.method} ${c.url}`), [`GET https://forum.gameoflife.digital/u/by-external/oidc/${sub}.json`, 'PUT https://forum.gameoflife.digital/admin/users/42/anonymize.json']);
+    assert.deepEqual(calls.map((c) => `${c.method} ${c.url}`), [`GET https://forum.gameoflife.digital/u/by-external/oidc/${sub}.json`, 'PUT https://forum.gameoflife.digital/admin/users/42/anonymize.json?anonymize_ip=0.0.0.0']);
     known = false;
     const other = (await t.call('POST', '/account/password', { name: 'Never.Forum', password: 'a long secret 42', create: true })).body;
     assert.equal((await t.call('DELETE', '/account', undefined, other.session)).body.forum, 'none', 'never on the forum: nothing to do');

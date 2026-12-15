@@ -1,5 +1,6 @@
 // When a player erases their game account, their forum account goes with it: Discourse anonymises it (its own
-// "anonymize" action: the name becomes anonNNNN, the profile is emptied, the posts stay without a name), so nothing
+// "anonymize" action: the name becomes anonNNNN, the profile is emptied, the network addresses it kept are
+// overwritten, the posts stay without a name), so nothing
 // on the forum points to the player any more. The forum knows the player only by the number that means them to the
 // forum (server/oidc.js), so that number is all the game sends.
 //
@@ -26,7 +27,7 @@ export function createForumEraser({ forumUrl, key, fetchImpl = fetch }) {
       const data = /** @type {{ user?: { id?: unknown } }} */ (await found.json());
       const id = data.user && data.user.id;
       if (!Number.isInteger(id) || /** @type {number} */ (id) < 1) return 'failed';
-      const done = await fetchImpl(`${forumUrl}/admin/users/${id}/anonymize.json`, { method: 'PUT', headers, signal: AbortSignal.timeout(15_000) });
+      const done = await fetchImpl(`${forumUrl}/admin/users/${id}/anonymize.json?anonymize_ip=0.0.0.0`, { method: 'PUT', headers, signal: AbortSignal.timeout(15_000) });
       return done.ok ? 'anonymised' : 'failed';
     } catch {
       return 'failed';
