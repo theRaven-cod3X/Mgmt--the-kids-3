@@ -167,6 +167,31 @@ def wait_for_game(dry, wallets):
         say(f'    the game publishes {count} public wallets at /api/dao/wallets')
 
 
+def first(names):
+    """The main name of a setting: its first name without www."""
+    parts = (names or '').replace(',', ' ').lower().split()
+    return parts[0][4:] if parts and parts[0].startswith('www.') else (parts[0] if parts else '')
+
+
+def age_subdomains(domains, a):
+    """Each age on its own domain, with the subdomains that lead there. Kids: the kids' domain (malign.me); teenagers:
+    the teenagers' (malign.tech); adults and seniors: the game's (gameoflife.digital). The crossroads (malign.io) and
+    the shop (malign.shop) get kids., teens., adults. and seniors. names that only forward. A forward never sends a
+    kid's name to the adults' site."""
+    game, kids, teens = first(domains), first(a.kids), first(a.teens)
+    cross, shop = first(a.crossroads), first(a.shop)
+    out = {'SHOP_KIDS': f'shop.{kids}' if kids else '', 'SHOP_TEENS': f'shop.{teens}' if teens else '', 'SHOP_ADULTS': f'shop.{game}'}
+    targets = {'kids': f'https://{kids}' if kids else '', 'teens': f'https://{teens}' if teens else '',
+               'adults': f'https://{game}', 'seniors': f'https://{game}/?slow=1'}
+    shops = {'kids': out['SHOP_KIDS'], 'teens': out['SHOP_TEENS'], 'adults': out['SHOP_ADULTS'], 'seniors': out['SHOP_ADULTS']}
+    links = [f'seniors.{game}>https://{game}/?slow=1']
+    for base, where in ((cross, targets), (shop, {k: f'https://{v}' if v else '' for k, v in shops.items()})):
+        if base:
+            links += [f'{age}.{base}>{to}' for age, to in where.items() if to]
+    out['AGE_LINKS'] = ' '.join(links)
+    return out
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(description='One step from a fresh VPS to the whole project running.')
     p.add_argument('--config', help='a JSON file with the settings below (names without the dashes, e.g. "domains")')
@@ -177,6 +202,9 @@ def main(argv=None):
     p.add_argument('--wiki', help='the wiki\'s name, e.g. wiki.gameoflife.digital')
     p.add_argument('--wallets', help='the PUBLIC wallet file made offline by tools/wallets/wallets.py')
     p.add_argument('--owner-wallets', help='your back-office wallets, comma-separated (0x… and/or cosmos1…)')
+    p.add_argument('--age-subdomains', action='store_true',
+                   help='give each age its own subdomains: shop.<kids>, shop.<teens>, shop.<game>, seniors.<game>, and '
+                        'kids./teens./adults./seniors. on the crossroads and the shop that forward to each age\'s own site')
     p.add_argument('--harden-ssh', action='store_true', help='allow SSH keys only (once key login works for you)')
     p.add_argument('--dry-run', action='store_true', help='show every step and change nothing')
     a = p.parse_args(argv)
@@ -226,9 +254,19 @@ def main(argv=None):
     else:
         say('    none given: the DAO\'s wallets stay unpublished (add --wallets later and run this again).')
 
+    ages = age_subdomains(domains, a) if a.age_subdomains else {}
+    if ages:
+        say('    Each age on its own site (add these names in Hostinger\'s DNS zone, see deploy/HOSTINGER.md):')
+        for key in ('SHOP_KIDS', 'SHOP_TEENS', 'SHOP_ADULTS'):
+            if ages.get(key):
+                say(f'      {ages[key]}  (the shop, {key[5:].lower()} only)')
+        for link in ages.get('AGE_LINKS', '').split():
+            say(f'      {link.replace(">", "  ->  ")}')
+
     step(2, 'The server, the game and Pip\'s sites (deploy/vps-setup.sh)')
     run(['bash', 'deploy/vps-setup.sh'], {'DOMAINS': domains, 'CROSSROADS': a.crossroads or '', 'KIDS': a.kids or '', 'TEENS': a.teens or '',
-                                          'SHOP': a.shop or '', 'REDIRECTS': a.redirects or '', 'HARDEN_SSH': '1' if a.harden_ssh else ''}, dry)
+                                          'SHOP': a.shop or '', 'REDIRECTS': a.redirects or '', 'HARDEN_SSH': '1' if a.harden_ssh else '',
+                                          **ages}, dry)
 
     step(3, 'The DAO\'s wallets and your back office')
     if wallets:
