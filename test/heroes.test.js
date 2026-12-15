@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { PIP_FRIENDS } from '../public/config.js';
-import { HEROES, INK, NOTE } from '../crossroads/heroes.js';
+import { HEROES, INK, NOTE, SAUL } from '../crossroads/heroes.js';
 import { PAGES } from '../scripts/heroes.mjs';
 import { TRACKS, lifeStep } from '../crossroads/music.js';
 
@@ -17,7 +17,7 @@ test('the heroes are exactly the game’s PIP_FRIENDS, in order, with names neve
 });
 
 test('every hero’s symbol is a 16 by 16 board of known colours, and says it is a symbol', () => {
-  for (const h of HEROES) {
+  for (const h of [...HEROES, SAUL]) {
     const rows = h.art.trim().split('\n');
     assert.equal(rows.length, 16, h.key);
     for (const row of rows) { assert.equal(row.length, 16, h.key); for (const c of row) assert.ok(c === '.' || INK[c], `${h.key}: ${c}`); }
@@ -50,4 +50,12 @@ test('the music: every tune starts from a living 8 by 16 board, and nothing soun
   const js = read('crossroads/music.js');
   assert.match(js, /if \(!ctx\) \{\n      ctx = new AudioContext\(\)/, 'the sound starts only inside the play button’s handler');
   assert.doesNotMatch(js, /autoplay|\.mp3|\.ogg|https?:/);
+});
+
+test('the music page is Saul’s shrine: his name and the owner’s words, a symbol, and the dedication’s note', () => {
+  const html = read('crossroads/music.html');
+  assert.match(html, /<h2 id="muse-title">The muse: Saul<\/h2>/);
+  assert.ok(html.includes(NOTE));
+  assert.match(read('crossroads/music.js'), /artSvg\(SAUL, /);
+  assert.equal(HEROES.some((h) => h.key === 'saul'), false, 'Saul has his shrine on the music page; the game’s heroes stay the owner’s list');
 });
