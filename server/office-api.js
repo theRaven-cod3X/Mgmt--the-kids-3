@@ -1,0 +1,325 @@
+// The back office's API, under /api/office, and the few public pieces it feeds: the kids' postcards (/api/postcards)
+// and the DAO's open numbers (/api/dao/meta, /api/dao/badges/…).
+//
+// Who gets in: a wallet signs a plain message (MetaMask: Sign-In with Ethereum; Keplr or Leap: ADR-036). Then:
+//   owner   a wallet named in OFFICE_OWNER_WALLETS: everything.
+//   funder  a wallet the owner gave the 'funder' tag, that belongs to a DAO member (its own profile, or the member's
+//           Cosmos address the owner linked it to): the money and the usage, nothing about any person or child.
+//   member  any other DAO member, or a wallet with tags: its own tags, and its choice to show them on the chain.
+// The role is worked out again on every request, so taking a tag away takes effect at once.
+import { randomBytes } from 'node:crypto';
+import { createReadStream } from 'node:fs';
+import { mkdir, unlink, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+import { checksumAddress, siweMessage, verifyEthSignature } from './eth.js';
+import { verifyWalletSignature } from './dao.js';
+import { TAGS, TAG_NAMES, WALLET } from './office.js';
+import { POSTCARD } from './guardian.js';
+
+/** @typedef {import('node:http').IncomingMessage} ServerRequest */
+/** @typedef {import('node:http').ServerResponse} ServerReply */
+/** @typedef {import('./office.js').Tag} Tag */
+/** @typedef {'owner' | 'funder' | 'member'} Role */
+/** @typedef {{ address: string, kind: 'eth' | 'cosmos', message: string, expires: number }} OfficeChallenge */
+
+const CHALLENGE_MS = 5 * 60_000;
+const SESSION_MS = 8 * 60 * 60_000;
+const POSTCARD_ID = /^P-[A-Z2-9]{10}$/;
+const LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const newPostcardId = () => 'P-' + [...randomBytes(10)].map((b) => LETTERS[b % LETTERS.length]).join('');
+const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
+
+/** The words a Cosmos wallet signs to open the back office. @param {string} address @param {string} nonce */
+export const officeMessage = (address, nonce) => ['Violent Night back office', 'I want to sign in to the back office with this wallet.', `Address: ${address}`, `Nonce: ${nonce}`,
+  'Signing this costs nothing and moves no funds.'].join('\n');
+
+/**
+ * @param {object} o
+ * @param {import('./office.js').Office} o.office
+ * @param {import('./types.js').Store} o.store
+ * @param {import('./guardian.js').Guardian | null} o.guardian
+ * @param {(res: ServerReply, status: number, body?: unknown) => void} o.send
+ * @param {(req: ServerRequest, res: ServerReply) => Promise<Record<string, unknown> | null>} o.bodyOf
+ * @param {(req: ServerRequest, units?: number) => boolean} o.tooMany
+ * @param {(key: string) => boolean} o.postcardsFromVisitor a visitor's daily allowance of postcards
+ * @param {(req: ServerRequest) => string} o.visitor
+ * @param {string[]} o.owners wallet addresses, as kept here (lower-case 0x…, or cosmos1…)
+ * @param {string} o.domain the site's host name, as MetaMask sees it
+ * @param {number} o.minGroup a count is shown publicly only from this many
+ * @param {() => Date} o.now
+ * @param {(text: unknown) => string | null} o.cosmosAccount a Cosmos address in its cosmos1… form, or null
+ * @param {string} o.postcardDir where kept postcards live
+ * @param {boolean} o.postcardsOpen KIDS_POSTCARDS=1: the garden may send postcards
+ * @param {number} [o.postcardsDailyCap] postcards the whole server takes in a UTC day
+ */
+export function createOfficeApi({ office, store, guardian, send, bodyOf, tooMany, postcardsFromVisitor, visitor, owners, domain, minGroup, now, cosmosAccount,
+  postcardDir, postcardsOpen, postcardsDailyCap = 300 }) {
+  /** @type {Map<string, OfficeChallenge>} */
+  const challenges = new Map();
+  /** A wallet address as kept here, or null. @param {unknown} text @returns {{ address: string, kind: 'eth' | 'cosmos' } | null} */
+  const wallet = (text) => {
+    const eth = checksumAddress(text);
+    if (eth) return { address: eth.toLowerCase(), kind: 'eth' };
+    const cosmos = cosmosAccount(text);
+    return cosmos && WALLET.test(cosmos) ? { address: cosmos, kind: 'cosmos' } : null;
+  };
+  /** The DAO profile behind a wallet: its own, or the one the owner linked it to. @param {string} address */
+  const memberOf = async (address) => {
+    if (address.startsWith('cosmos1')) return store.getProfile(address);
+    const linked = office.wallets.get(address).linked;
+    return linked ? store.getProfile(linked) : null;
+  };
+  /** @param {string} address @returns {Promise<Tag[]>} */
+  const tagsOf = async (address) => office.tagsOf(address, { owners, member: await memberOf(address) });
+  /** @param {string} address @returns {Promise<Role | null>} */
+  const roleOf = async (address) => {
+    if (owners.includes(address)) return 'owner';
+    const member = await memberOf(address), tags = office.wallets.get(address).tags.map((t) => t.tag);
+    if (member && tags.includes('funder')) return 'funder';
+    return member || tags.length ? 'member' : null;
+  };
+  /** The signed-in wallet and its role now, or null (and a 401 sent). @param {ServerRequest} req @param {ServerReply} res */
+  const signedIn = async (req, res) => {
+    const token = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '');
+    const session = token ? office.sessions.get(token) : null;
+    const role = session ? await roleOf(session.address) : null;
+    if (!session || !role) { send(res, 401, { error: 'Sign in with your wallet.' }); return null; }
+    return { address: session.address, role, token, expiresAt: session.expiresAt };
+  };
+  /** @param {string} month */
+  const money = (month) => ({ ...office.usage.summary(month), status: [office.purse.status('voice'), office.purse.status('guardian')] });
+
+  // ---------- kids' postcards ----------
+  const today = { day: '', count: 0 };
+  /** Reads a raw body up to a limit; null (and 413 sent) when it is bigger. @param {ServerRequest} req @param {ServerReply} res @param {number} limit */
+  const rawBody = (req, res, limit) => new Promise((resolve) => {
+    /** @type {Buffer[]} */
+    const chunks = [];
+    let size = 0, over = false;
+    req.on('data', (/** @type {Buffer} */ chunk) => {
+      size += chunk.length;
+      if (size > limit) { if (!over) { over = true; send(res, 413, { status: 'too-big' }); req.destroy(); } return; }
+      chunks.push(chunk);
+    });
+    req.on('end', () => resolve(over ? null : Buffer.concat(chunks)));
+    req.on('error', () => resolve(null));
+    req.on('close', () => resolve(null)); // after 'end' this changes nothing: a promise is settled once
+  });
+  /** @param {ServerReply} res */
+  const postcard = async (/** @type {ServerRequest} */ req, res) => {
+    if (!postcardsOpen || !guardian) return send(res, 503, { status: 'closed' });
+    const type = String(req.headers['content-type'] || '').split(';')[0].trim().toLowerCase();
+    const film = type.startsWith('video/');
+    if (!/^(image|video)\//.test(type)) return send(res, 415, { status: 'not-a-picture' });
+    const day = now().toISOString().slice(0, 10);
+    if (today.day !== day) { today.day = day; today.count = 0; }
+    if (tooMany(req) || today.count >= postcardsDailyCap || !postcardsFromVisitor(visitor(req))) return send(res, 429, { status: 'tomorrow' });
+    const bytes = /** @type {Buffer | null} */ (await rawBody(req, res, film ? POSTCARD.filmBytes : POSTCARD.pictureBytes));
+    if (!bytes) return;
+    today.count++;
+    const answer = await guardian.check(type, bytes);
+    const id = newPostcardId(), at = now().toISOString();
+    if (!answer.ok) {
+      if (answer.reason === 'resting') return send(res, 503, { status: 'resting', until: answer.until ?? null });
+      // Only the count is kept: no file, no fingerprint. A 'serious' flag is for the owner's attention (see docs/PIP.md).
+      office.postcards.add({ id, at, kind: film ? 'film' : 'picture', status: 'refused', reason: answer.serious ? 'serious' : answer.reason, file: null, bytes: null, seenAt: null, eraseAfter: null });
+      return send(res, 200, { status: 'no', reason: answer.reason });
+    }
+    await mkdir(postcardDir, { recursive: true, mode: 0o700 });
+    const file = `${id}.${answer.ext}`;
+    await writeFile(path.join(postcardDir, file), answer.data, { mode: 0o600 });
+    office.postcards.add({ id, at, kind: answer.kind, status: 'new', reason: null, file, bytes: answer.data.length, seenAt: null,
+      eraseAfter: new Date(now().getTime() + POSTCARD.keepDays * 86_400_000).toISOString() });
+    return send(res, 201, { status: 'thanks', ref: id });
+  };
+
+  /** @param {ServerRequest} req @param {ServerReply} res @param {URL} url @param {string[]} parts @returns {Promise<boolean>} */
+  async function handle(req, res, url, parts) {
+    // ---------- public ----------
+    if (parts[1] === 'postcards' && parts.length === 2 && req.method === 'POST') { await postcard(req, res); return true; }
+    // The DAO's open numbers: how many wallets carry each tag (only from minGroup up, so nobody is picked out), and
+    // what Pip's voice and the guardian spent this month out of their money.
+    if (parts[1] === 'dao' && parts[2] === 'meta' && parts.length === 3 && req.method === 'GET') {
+      const counts = await tagCounts();
+      const purses = ['voice', 'guardian'].map((p) => { const s = office.purse.status(/** @type {'voice' | 'guardian'} */ (p)); return { purse: p, month: s.month, cap: s.cap, spent: s.spent + s.held }; });
+      send(res, 200, { format: 'violent-night-meta/v1', tags: Object.fromEntries(Object.entries(counts).filter(([, n]) => n >= minGroup)), purses, nano: 1_000_000_000 });
+      return true;
+    }
+    // A wallet's badges as NFT metadata, only when its holder chose to show them.
+    if (parts[1] === 'dao' && parts[2] === 'badges' && parts.length === 4 && req.method === 'GET') {
+      const w = wallet(parts[3]);
+      if (!w || !office.wallets.get(w.address).badgesPublic) { send(res, 404, { error: 'No badges shown for this wallet.' }); return true; }
+      send(res, 200, badgeMetadata(w.address, await tagsOf(w.address)));
+      return true;
+    }
+    if (parts[1] !== 'office') return false;
+    // Signing in counts with the writes (30 a minute from one address); everything else with the reads.
+    if ((parts[2] === 'challenge' || parts[2] === 'session') && req.method === 'POST' && tooMany(req)) { send(res, 429, { error: 'Too many requests. Try again in a minute.' }); return true; }
+
+    // ---------- signing in ----------
+    if (parts[2] === 'challenge' && parts.length === 3 && req.method === 'POST') {
+      const body = await bodyOf(req, res);
+      if (!body) return true;
+      const w = wallet(body.address);
+      if (!w) { send(res, 400, { error: 'Not a wallet address the back office knows: an Ethereum 0x… address or a cosmos1… address.' }); return true; }
+      if (challenges.size >= 2000) challenges.delete(/** @type {string} */ (challenges.keys().next().value));
+      const nonce = randomBytes(12).toString('hex'), at = now(), expires = at.getTime() + CHALLENGE_MS;
+      const message = w.kind === 'eth'
+        ? siweMessage({ domain, address: /** @type {string} */ (checksumAddress(w.address)), statement: 'Sign in to the Violent Night back office. Signing costs nothing and moves no funds.',
+          uri: `https://${domain}/office.html`, nonce, issuedAt: at.toISOString(), expiresAt: new Date(expires).toISOString() })
+        : officeMessage(w.address, nonce);
+      challenges.set(nonce, { address: w.address, kind: w.kind, message, expires });
+      send(res, 200, { nonce, message, kind: w.kind, expiresAt: new Date(expires).toISOString() });
+      return true;
+    }
+    if (parts[2] === 'session' && parts.length === 3 && req.method === 'POST') {
+      const body = await bodyOf(req, res);
+      if (!body) return true;
+      const c = challenges.get(String(body.nonce || ''));
+      challenges.delete(String(body.nonce || ''));
+      const good = !!c && c.expires >= now().getTime() && (c.kind === 'eth'
+        ? verifyEthSignature({ address: c.address, message: c.message, signature: body.signature })
+        : typeof body.publicKey === 'string' && body.publicKey.length <= 200 && typeof body.signature === 'string' && body.signature.length <= 200
+          && verifyWalletSignature({ address: c.address, message: c.message, publicKey: body.publicKey, signature: body.signature }));
+      if (!c || !good) { send(res, 403, { error: 'The signature did not match. Ask for a new message and sign again.' }); return true; }
+      const role = await roleOf(c.address);
+      if (!role) { send(res, 403, { error: 'This wallet has no place in the back office yet. Join the DAO first, or ask the owner.' }); return true; }
+      const session = office.sessions.start(c.address, role, SESSION_MS);
+      send(res, 201, { token: session.token, expiresAt: session.expiresAt, address: c.address, role });
+      return true;
+    }
+    const me = await signedIn(req, res);
+    if (!me) return true;
+    if (parts[2] === 'session' && parts.length === 3 && req.method === 'DELETE') { office.sessions.end(me.token); send(res, 204); return true; }
+    // Who am I here: my wallet, my role, my tags, my choice about the chain.
+    if (parts[2] === 'me' && parts.length === 3 && req.method === 'GET') {
+      const w = office.wallets.get(me.address);
+      send(res, 200, { address: me.address, role: me.role, expiresAt: me.expiresAt, tags: await tagsOf(me.address), badgesPublic: w.badgesPublic, tagInfo: TAGS });
+      return true;
+    }
+    // A member's own choice: show my badges on the chain (and at /api/dao/badges/<address>), or not.
+    if (parts[2] === 'badges' && parts.length === 3 && req.method === 'PUT') {
+      const body = await bodyOf(req, res);
+      if (!body) return true;
+      if (typeof body.show !== 'boolean') { send(res, 400, { error: 'show is true or false.' }); return true; }
+      office.wallets.showBadges(me.address, body.show);
+      send(res, 200, { badgesPublic: body.show });
+      return true;
+    }
+
+    // ---------- money and usage: owner and funders ----------
+    if (me.role === 'member') { send(res, 403, { error: 'Only the owner and the DAO’s funders see this.' }); return true; }
+    if (parts[2] === 'money' && parts.length === 3 && req.method === 'GET') {
+      const month = url.searchParams.get('month') || now().toISOString().slice(0, 7);
+      if (!MONTH.test(month)) { send(res, 400, { error: 'month is YYYY-MM.' }); return true; }
+      send(res, 200, money(month));
+      return true;
+    }
+    if (parts[2] === 'calls' && parts.length === 3 && req.method === 'GET') {
+      const month = url.searchParams.get('month') || now().toISOString().slice(0, 7);
+      if (!MONTH.test(month)) { send(res, 400, { error: 'month is YYYY-MM.' }); return true; }
+      send(res, 200, { month, calls: office.usage.calls({ month, limit: Number(url.searchParams.get('limit')) || 200 }) });
+      return true;
+    }
+    if (parts[2] === 'meta' && parts.length === 3 && req.method === 'GET') {
+      send(res, 200, { tags: await tagCounts(), postcards: office.postcards.counts().map((c) => ({ status: c.status, reason: c.reason, count: Number(c.n) })) });
+      return true;
+    }
+
+    // ---------- people and children: the owner only ----------
+    if (me.role !== 'owner') { send(res, 403, { error: 'Only the owner sees this.' }); return true; }
+    if (parts[2] === 'wallets' && parts.length === 3 && req.method === 'GET') {
+      // Every wallet the office knows, and every DAO member, with all their tags.
+      const known = new Map(office.wallets.list().map((w) => [w.address, w]));
+      for (const p of await store.listProfiles()) if (!known.has(p.address)) known.set(p.address, office.wallets.get(p.address));
+      for (const o of owners) if (!known.has(o)) known.set(o, office.wallets.get(o));
+      const list = await Promise.all([...known.values()].map(async (w) => ({ ...w, allTags: await tagsOf(w.address) })));
+      send(res, 200, { wallets: list, log: office.wallets.log(100) });
+      return true;
+    }
+    if (parts[2] === 'wallets' && parts.length >= 5) {
+      const w = wallet(parts[3]);
+      if (!w) { send(res, 400, { error: 'Not a wallet address.' }); return true; }
+      if (parts[4] === 'tags' && parts.length === 6 && (req.method === 'PUT' || req.method === 'DELETE')) {
+        const tag = /** @type {Tag} */ (parts[5]);
+        if (!TAG_NAMES.includes(tag) || TAGS[tag].given !== 'owner') { send(res, 400, { error: 'That tag is not given by hand.' }); return true; }
+        const body = req.method === 'PUT' ? await bodyOf(req, res) : {};
+        if (!body) return true;
+        const note = typeof body.note === 'string' ? body.note.replace(/\p{C}/gu, ' ').trim().slice(0, 200) || null : null;
+        if (req.method === 'PUT') office.wallets.grant(w.address, tag, me.address, note);
+        else office.wallets.revoke(w.address, tag, me.address, note);
+        send(res, 200, { ...office.wallets.get(w.address), allTags: await tagsOf(w.address) });
+        return true;
+      }
+      if (parts[4] === 'link' && parts.length === 5 && req.method === 'PUT') {
+        const body = await bodyOf(req, res);
+        if (!body) return true;
+        const linked = body.linked === null ? null : cosmosAccount(body.linked);
+        if (w.kind !== 'eth' || (body.linked !== null && !linked)) { send(res, 400, { error: 'Link an 0x… wallet to a cosmos1… member, or to null.' }); return true; }
+        office.wallets.link(w.address, linked);
+        send(res, 200, { ...office.wallets.get(w.address), allTags: await tagsOf(w.address) });
+        return true;
+      }
+    }
+    if (parts[2] === 'postcards' && parts.length === 3 && req.method === 'GET') {
+      send(res, 200, { open: postcardsOpen && !!guardian, postcards: office.postcards.list(), counts: office.postcards.counts().map((c) => ({ status: c.status, reason: c.reason, count: Number(c.n) })) });
+      return true;
+    }
+    if (parts[2] === 'postcards' && parts.length >= 4 && POSTCARD_ID.test(parts[3])) {
+      const p = office.postcards.get(parts[3]);
+      if (!p || !p.file) { send(res, 404, { error: 'No such postcard, or it was erased.' }); return true; }
+      if (parts.length === 5 && parts[4] === 'file' && req.method === 'GET') {
+        res.writeHead(200, { 'content-type': p.kind === 'film' ? 'video/mp4' : 'image/jpeg', 'cache-control': 'no-store', 'content-length': String(p.bytes ?? '') });
+        createReadStream(path.join(postcardDir, p.file)).on('error', () => res.destroy()).pipe(res);
+        return true;
+      }
+      if (parts.length === 4 && req.method === 'POST') {
+        const body = await bodyOf(req, res);
+        if (!body) return true;
+        if (body.action === 'seen') office.postcards.seen(p.id);
+        else if (body.action === 'erase') { await unlink(path.join(postcardDir, p.file)).catch(() => {}); office.postcards.erased(p.id); }
+        else { send(res, 400, { error: 'action is seen or erase.' }); return true; }
+        send(res, 200, office.postcards.get(p.id));
+        return true;
+      }
+    }
+    // Everything the DAO may take over: the counts, and the badges of wallets whose holders chose to show them.
+    if (parts[2] === 'export' && parts.length === 3 && req.method === 'GET') {
+      const shown = office.wallets.list().filter((w) => w.badgesPublic);
+      send(res, 200, { format: 'violent-night-meta/v1', exportedAt: now().toISOString(), tags: await tagCounts(), tagInfo: TAGS,
+        badges: await Promise.all(shown.map(async (w) => badgeMetadata(w.address, await tagsOf(w.address)))) });
+      return true;
+    }
+    send(res, 404, { error: 'Not found.' });
+    return true;
+  }
+
+  /** How many wallets carry each tag: every wallet the office knows, every DAO member and the owners. @returns {Promise<Record<string, number>>} */
+  async function tagCounts() {
+    const addresses = new Set([...office.wallets.list().map((w) => w.address), ...(await store.listProfiles()).map((p) => p.address), ...owners]);
+    /** @type {Record<string, number>} */
+    const counts = Object.fromEntries(TAG_NAMES.map((t) => [t, 0]));
+    for (const a of addresses) for (const t of await tagsOf(a)) counts[t]++;
+    return counts;
+  }
+  /** NFT metadata (the common name / description / attributes shape) for one wallet's badges. @param {string} address @param {Tag[]} tags */
+  function badgeMetadata(address, tags) {
+    return {
+      name: `Badges of ${address.slice(0, 10)}…${address.slice(-4)}`,
+      description: 'Badges of the Game of Life DAO. A badge is an honour, not money: it cannot be sold, pays nothing and adds nothing to a vote (the Charter, Parts I and XI).',
+      external_url: 'https://gameoflife.digital/#dao',
+      wallet: address,
+      attributes: tags.map((t) => ({ trait_type: TAGS[t].label, value: TAGS[t].means })),
+    };
+  }
+
+  // Once a minute: postcards whose 90 days are up are erased, file and all.
+  async function sweep() {
+    for (const p of office.postcards.due()) {
+      if (p.file) await unlink(path.join(postcardDir, p.file)).catch(() => {});
+      office.postcards.erased(p.id, 'expired');
+    }
+    for (const [k, c] of challenges) if (c.expires < now().getTime()) challenges.delete(k);
+  }
+  return { handle, sweep, tagCounts };
+}

@@ -3,6 +3,7 @@
 // a passing name gets a signed approval that the browser sends back with the games it shares.
 import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import { checkNickname, cleanNickname, suggestNickname } from '../public/nickname.js';
+import { createOpenAiCall } from './openai.js';
 
 /** @typedef {{ ok: boolean, suggestion: string | null }} AiVerdict */
 /** @typedef {(name: string) => Promise<AiVerdict>} NicknameAi */
@@ -21,19 +22,18 @@ export function nicknamePrompt(name) {
   ];
 }
 
-/** @param {{ apiKey?: string, model?: string, fetchImpl?: typeof fetch }} [options] @returns {NicknameAi | null} */
-export function createNicknameAi({ apiKey = process.env.OPENAI_API_KEY, model = process.env.OPENAI_MODEL, fetchImpl = fetch } = {}) {
+// Paid from Pip's voice purse (server/office.js). With no money left the call is not made and the rules decide alone.
+/**
+ * @param {{ apiKey?: string, model?: string, fetchImpl?: typeof fetch, purse?: import('./office.js').Office['purse'] | null }} [options]
+ * @returns {NicknameAi | null}
+ */
+export function createNicknameAi({ apiKey = process.env.OPENAI_API_KEY, model = process.env.OPENAI_MODEL, fetchImpl = fetch, purse = null } = {}) {
   if (!apiKey || !model) return null;
+  const call = createOpenAiCall({ apiKey, fetchImpl, purse });
   /** @param {string} name */
   return async function judge(name) {
-    const response = await fetchImpl('https://api.openai.com/v1/chat/completions', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json', authorization: `Bearer ${apiKey}` },
-      body: JSON.stringify({ model, messages: nicknamePrompt(name), response_format: { type: 'json_object' } }),
-      signal: AbortSignal.timeout(8000),
-    });
-    if (!response.ok) throw new Error(`OpenAI answered ${response.status}`);
-    const data = /** @type {{ choices?: { message?: { content?: unknown } }[] }} */ (await response.json());
+    const data = /** @type {{ choices?: { message?: { content?: unknown } }[] }} */ (await call('chat/completions',
+      { model, messages: nicknamePrompt(name), response_format: { type: 'json_object' }, max_completion_tokens: 300 }, 8000, { purse: 'voice', purpose: 'nickname', audience: 'adults' }));
     const verdict = /** @type {{ ok?: unknown, suggestion?: unknown }} */ (JSON.parse(String(data.choices?.[0]?.message?.content || '{}')));
     if (typeof verdict.ok !== 'boolean') throw new Error('No verdict');
     return { ok: verdict.ok, suggestion: typeof verdict.suggestion === 'string' ? verdict.suggestion : null };

@@ -30,7 +30,7 @@ import { REPORT_REF, REPORT_STATUSES } from './reports.js';
  * @property {boolean} [preview] a big world shrunk to 32 x 32, without its drawings
  * @typedef {Mosaic & { deleteToken: string, pip: string | null, facts?: import('./traits.js').Facts }} SavedMosaic
  * @typedef {{ mosaics: Mosaic[], next: string | null }} MosaicPage
- * @typedef {{ moderated?: 'care' | 'unkind', reply?: string | null }} PipReply
+ * @typedef {{ moderated?: 'care' | 'unkind', reply?: string | null, voiceless?: { until: string | null } }} PipReply
  * @typedef {{ turnstileSiteKey: string | null, googleClientId: string | null, accountsRequired: boolean }} ServerConfig
  * @typedef {{ verdict: string, proof: string | null }} HumanVerdict
  * @typedef {{ session: string, expiresAt: string, tag: string, userId: string, human: string, created: boolean }} SignIn
@@ -87,7 +87,8 @@ export const SHAPES = {
   signIn: (a) => isObject(a) && text(a.session) && SESSION.test(/** @type {string} */ (a.session)) && text(a.expiresAt, 40) && text(a.tag) && PLAYER_TAG.test(/** @type {string} */ (a.tag))
     && text(a.userId) && PLAYER_NUMBER.test(/** @type {string} */ (a.userId)) && text(a.human, 20) && typeof a.created === 'boolean',
   erased: (a) => isObject(a) && count(a.erased),
-  chat: (a) => isObject(a) && (a.moderated === undefined || a.moderated === 'care' || a.moderated === 'unkind') && textOrNull(a.reply, 600),
+  chat: (a) => isObject(a) && (a.moderated === undefined || a.moderated === 'care' || a.moderated === 'unkind') && textOrNull(a.reply, 600)
+    && (a.voiceless === undefined || (isObject(a.voiceless) && (a.voiceless.until === null || (text(a.voiceless.until, 10) && /^\d{4}-\d{2}-\d{2}$/.test(/** @type {string} */ (a.voiceless.until)))))),
   nickname: (a) => isObject(a) && typeof a.ok === 'boolean' && textOrNull(a.name, 40) && textOrNull(a.token, 100) && textOrNull(a.suggestion, 40),
   challenge: (a) => isObject(a) && text(a.nonce, 64) && text(a.message, 600) && text(a.expiresAt, 40),
   profile: (a) => isObject(a) && text(a.address, 100) && text(a.handle, 40) && textOrNull(a.name, 40) && text(a.joinedAt, 40),
