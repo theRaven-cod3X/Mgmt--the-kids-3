@@ -41,3 +41,8 @@
 @media (prefers-reduced-motion: reduce) { .m-grid span { transition: none; } }
 .m-memes { margin-top: 26px; padding: 16px 18px; border: 2px dashed var(--line); border-radius: 18px; }
 .m-memes h2 { margin: 0; font-size: 24px; }
+/* the shrine's neighbours: big enough to tap, like every other door on Pip's sites */
+.m-also { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.m-also a { min-height: 48px; display: inline-flex; align-items: center; padding: 6px 14px; border: 2px solid var(--line); border-radius: 14px; color: var(--ink); font-weight: 800; text-decoration: none; }
+.m-also a:hover { border-color: var(--gold); }
+.m-memes + .m-memes { margin-top: 16px; }
