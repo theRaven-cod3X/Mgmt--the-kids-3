@@ -13,7 +13,7 @@ $('season').textContent = seasonLine();
 mountHelp({ audience: 'teens', here: 'workshop' }); // Pip, nearly on Earth, asks for help
 const play = $('play'), verdict = $('verdict'), speed = /** @type {HTMLInputElement} */ ($('speed'));
 const board = createBoard({ mount: $('board'), size: SIZE, label: 'The board: sixteen rows of sixteen squares', speed: PACE[2], onChange: ({ cells, generation, playing }) => {
-  play.textContent = playing ? 'Pause' : 'Play';
+  play.textContent = playing ? 'Pause' : 'Wake it up';
   play.classList.toggle('is-playing', playing);
   $('generation').textContent = String(generation);
   $('alive').textContent = String(living(cells));

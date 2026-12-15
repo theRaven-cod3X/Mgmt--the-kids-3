@@ -1,7 +1,7 @@
 /* Pip's journey: the roadmap as a flight from Mars to Earth. The map is the one bold thing on the page; everything
    under it is quiet, like the pages of a travel pass. Night sky, as on the crossroads. */
 :root {
-  --sky: #1B1446; --sky-mid: #241A57; --sky-low: #3A1F5C; --ink: #F4F1E6; --soft: #C9C3E6; --line: rgba(201, 195, 230, 0.28);
+  --sky: #0F1B3D; --sky-mid: #12214A; --sky-low: #17254D; --ink: #F4F1E6; --soft: #C9D2EA; --line: rgba(201, 195, 230, 0.28);
   --gold: #F5D547; --orange: #F2A33A; --blocked: #FF8FA3; --mars: #C8553D; --earth: #2E73C9; --leaf: #3E9B5F; --lantern: #D7263D;
   --go: #1F7A45; --go-edge: #14532F; color-scheme: dark;
 }
@@ -90,7 +90,7 @@ p { margin: 10px 0 0; }
 
 /* the twelve stations: pages of a travel pass, one per animal */
 .j-stations { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 10px; }
-.station-card { border: 1px solid var(--line); border-radius: 14px; background: rgba(27, 20, 70, 0.55); }
+.station-card { border: 1px solid var(--line); border-radius: 14px; background: rgba(15, 27, 61, 0.55); }
 .station-card.is-in-progress { border: 2px solid var(--orange); }
 .station-card summary { list-style: none; display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 10px 14px; cursor: pointer; }
 .station-card summary::-webkit-details-marker { display: none; }
@@ -152,7 +152,7 @@ a.wiki:hover { text-decoration-style: solid; }
 @media (forced-colors: active) { .station .ring, .badge, .stamp { forced-color-adjust: auto; } }
 /* Pip's community on malign.io: one column, the guardian's question, then the two doors */
 .j-single { display: block; max-width: 760px; }
-.guardian { margin-top: 12px; padding: 14px 16px; border: 2px solid var(--line); border-radius: 16px; background: rgba(27, 20, 70, 0.55); }
+.guardian { margin-top: 12px; padding: 14px 16px; border: 2px solid var(--line); border-radius: 16px; background: rgba(15, 27, 61, 0.55); }
 .guardian .controls { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
 .guardian .btn { min-height: 52px; padding: 8px 18px; border: 3px solid var(--ink); border-radius: 14px; background: transparent; color: var(--ink); font: inherit; font-weight: 800; cursor: pointer; text-decoration: none; }
 .gate-ask { margin: 0; font-weight: 800; }
@@ -173,14 +173,14 @@ a.wiki:hover { text-decoration-style: solid; }
 .j-kids-say { font-size: 19px; font-weight: 700; max-width: 34em; }
 .parade { list-style: none; margin: 18px 0 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 30px 8px; max-width: 560px; }
 .parade-animal { position: relative; display: grid; justify-items: center; gap: 2px; }
-.parade-emoji { width: 52px; height: 52px; display: grid; place-items: center; font-size: 28px; border-radius: 50%; border: 2px dashed var(--line); background: rgba(27, 20, 70, 0.55); }
+.parade-emoji { width: 52px; height: 52px; display: grid; place-items: center; font-size: 28px; border-radius: 50%; border: 2px dashed var(--line); background: rgba(15, 27, 61, 0.55); }
 .parade-name { font-size: 13px; font-weight: 700; color: var(--soft); }
 .parade-animal.is-here .parade-emoji { border: 3px solid var(--orange); }
 .parade-animal.is-found .parade-emoji { border: 3px solid var(--gold); background: #3A2A6E; }
 .parade-animal.is-found .parade-name { color: var(--ink); }
 .parade-pip { position: absolute; top: -30px; width: 30px; }
 .parade-pip svg { display: block; width: 100%; height: auto; }
-.next-game { margin-top: 18px; padding: 14px 16px; border: 2px solid var(--line); border-radius: 16px; background: rgba(27, 20, 70, 0.55); }
+.next-game { margin-top: 18px; padding: 14px 16px; border: 2px solid var(--line); border-radius: 16px; background: rgba(15, 27, 61, 0.55); }
 .next-game h3 { margin-top: 0; font-size: 24px; }
 .next-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
 .next-animal { width: 58px; height: 58px; display: grid; place-items: center; font-size: 32px; border-radius: 50%; border: 2px solid var(--soft); background: var(--sky); }
@@ -203,13 +203,13 @@ a.wiki:hover { text-decoration-style: solid; }
 
 /* ---------- Going public (15 Dec 2026): a long page says where everything is ---------- */
 .j-contents { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
-.j-contents a { min-height: 40px; display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border: 2px solid var(--line); border-radius: 999px; background: rgba(27, 20, 70, 0.6); color: var(--ink); font-size: 15px; font-weight: 800; text-decoration: none; }
+.j-contents a { min-height: 40px; display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border: 2px solid var(--line); border-radius: 999px; background: rgba(15, 27, 61, 0.6); color: var(--ink); font-size: 15px; font-weight: 800; text-decoration: none; }
 .j-contents a:hover, .j-contents a:focus-visible { border-color: var(--ink); background: var(--sky-mid); outline: none; }
 .j-contents span { font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif; }
 .j-see-kids { margin-top: 10px; }
 .j-see-kids a { color: inherit; }
 h2[id], h3[id] { scroll-margin-top: 16px; }
-.j-more { margin-top: 14px; border: 2px solid var(--line); border-radius: 16px; padding: 0 14px; background: rgba(27, 20, 70, 0.45); }
+.j-more { margin-top: 14px; border: 2px solid var(--line); border-radius: 16px; padding: 0 14px; background: rgba(15, 27, 61, 0.45); }
 .j-more summary { min-height: 48px; display: flex; align-items: center; font-weight: 800; cursor: pointer; }
 .j-more summary:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; border-radius: 12px; }
 .j-more[open] { padding-bottom: 12px; }
