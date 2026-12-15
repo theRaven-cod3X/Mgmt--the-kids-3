@@ -4,6 +4,7 @@
 // fetched, nothing kept: nothing sounds until a visitor presses play.
 
 import { seasonLine } from './season.js';
+import { SAUL, artSvg } from './heroes.js';
 
 const ROWS = 8, COLS = 16;
 // The scales, low row to high row. The pentatonic of the game; the Slovak soul (Dorian with a raised sixth); Mars, low.
@@ -16,7 +17,7 @@ const BASS = [130.81, 98.0, 110.0, 87.31];
 /** @typedef {{ name: string, line: string, scale: number[], beat: number, seed: string, bells?: boolean, shape?: OscillatorType }} Track */
 /** Each seed is the first board, written as rows of dots and hashes. @type {Track[]} */
 export const TRACKS = [
-  { name: 'For the muse', line: 'A heart of cells, and the Slovak soul', scale: SOUL, beat: 0.38, seed: '................|..##.##.........|.#######........|.#######........|..#####.........|...###..........|....#...........|................' },
+  { name: 'For Saul', line: 'A heart of cells, and the Slovak soul', scale: SOUL, beat: 0.38, seed: '................|..##.##.........|.#######........|.#######........|..#####.........|...###..........|....#...........|................' },
   { name: 'Pip’s lullaby', line: 'Three blinkers, rocking on Mars', scale: PENTA, beat: 0.36, seed: '................|..###.....###...|................|................|......###.......|................|................|................' },
   { name: 'Christmas bells', line: 'Two gliders, and the bells between the beats', scale: PENTA, beat: 0.3, bells: true, seed: '.#..............|..#.......#.....|###........#....|..........###...|................|................|................|................' },
   { name: 'Mars at night', line: 'The acorn, slow and low', scale: LOW, beat: 0.5, shape: 'triangle', seed: '................|................|.....#..........|.......#........|....##..###.....|................|................|................' },
@@ -39,6 +40,8 @@ export function lifeStep(cells) {
 if (typeof document !== 'undefined') {
   const $ = (/** @type {string} */ id) => /** @type {HTMLElement} */ (document.getElementById(id));
   $('season').textContent = seasonLine();
+  // Saul's shrine: the note in its little shrine, drawn in cells that come alive, as on the heroes' pages.
+  $('shrine').innerHTML = artSvg(SAUL, 'h-art m-shrine-art');
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const grid = $('grid'), list = $('playlist'), now = $('now'), said = $('said'), play = $('play');
   const squares = Array.from({ length: ROWS * COLS }, () => { const s = document.createElement('span'); grid.append(s); return s; });

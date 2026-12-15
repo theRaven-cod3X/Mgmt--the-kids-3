@@ -147,6 +147,28 @@ Cccccccccccccccc
 ................` },
 ]);
 
+// The shrine of the music page (music.html): the owner's favourite Slovak artist, the muse of the music. Not one of the
+// game's PIP_FRIENDS, but drawn and dedicated the same way: a name and the owner's own words, a symbol, never a likeness.
+/** @type {Hero} */
+export const SAUL = Object.freeze({ key: 'saul', icon: '🎵', who: 'Saul', title: 'Slovak artist', drawn: 'A note of music in a little shrine',
+  art: `
+......yyyy......
+....yy....yy....
+...y........y...
+..y.....ww...y..
+..y.....www..y..
+.y......w.ww..y.
+.y......w..w..y.
+.y......w.....y.
+.y......w.....y.
+.y...www......y.
+.y..wwww......y.
+.y..wwww......y.
+.y...ww.......y.
+.y............y.
+yyyyyyyyyyyyyyyy
+.rr..rr..rr..rr.` });
+
 // The same sentences as the game's heroes page (public/app.js, friends()).
 export const NOTE = 'A dedication from the maker of the game. Nobody named here takes part in it or stands behind it.';
 export const LEAD = 'This game is made to reach them. Pip keeps a heart for each one.';
