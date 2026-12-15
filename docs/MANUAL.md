@@ -857,7 +857,7 @@ The game's licence is the **AI GPL**, a first draft written for this project and
 - A tag in a QR code can be copied, and is not signed: anyone can make a code that looks like one of ours. Signing is described in section 7 and is not built. No tag is recorded anywhere, so a lost picture is a lost tag. The codes page is in English only.
 - Codes were read back by OpenCV from pictures made here. No phone camera has scanned one yet. A tag with a name, a place and a quality makes a dense code (about 65 by 65 modules): print it at 3 cm or more.
 - Floating Pip covers a corner of the page above the bottom bar. The page scrolls far enough to bring anything out from under him, and the drawing tools keep to the other side.
-- The Android app has not been built yet: there was no Android SDK or crate registry where it was written. The first run of the GitHub workflow is its first build.
+- The Android app was first built on GitHub on 15 December 2026 (*Actions > Android*, branch `android-build`): an optimised APK for 64-bit ARM phones, about 7 MB, signed with a throwaway key, with the App Link checked in its manifest. Nobody has installed it on a phone yet, and the signed build for Google Play (the `.aab`) waits for the upload key's three secrets.
 - The names of the language families still waiting for a translator are shown in English in every language.
 - The player tag doubles as the key for erasing a player and is stored as plain text, so whoever can read the database can erase players.
 - Headings fall back to the device's own rounded font. To get the original lettering back, add the Nunito and Fredoka font files to `public/` rather than loading them from Google.
