@@ -189,6 +189,66 @@ sudo runuser -u wiki -- php ../../maintenance/run.php update --quick
 
 Until then the wiki keeps its own accounts. The wiki's administrator keeps a way in with its own password either way; new accounts then come only through the game.
 
+## DAO members
+
+The game's yes page (`sso.html`) has one box, off unless the player ticks it: *Show that I am a DAO member*. With it,
+and while the account's wallet is in the DAO, the sign-in carries `groups: ["dao-member"]`; otherwise `groups` is empty,
+so the forum and the wiki cannot tell a member who did not tick it from anyone else. The wallet's address is never sent.
+
+- **Forum:** the script sets `openid connect groups claim` to `groups` and makes the group *DAO members*
+  (`dao_members`, a flair and the title *DAO member*), linked to the sign-in's `dao-member` (Admin > Groups > DAO
+  members > Membership > Automatic shows it). Nobody can ask to join it: it follows the sign-in.
+- **Wiki:** `LocalSettings.php` maps the same group with PluggableAuth's group sync into the wiki's group `dao-member`,
+  whose edits count as checked (`autopatrol`). Nothing more: one member, one say.
+
+**Not yet seen working on a real forum or wiki.** After the first run, sign in once with the box ticked (with a
+wallet that is in the DAO) and look at your forum profile and at the wiki's Special:ListUsers/dao-member. If the
+forum does not show the group, link it by hand in the group's Membership page; if the wiki does not, look at the
+PluggableAuth and OpenID Connect versions' notes on group sync, then fix `LocalSettings.template.php`.
+
+## The rooms
+
+`scripts/forum-rooms.mjs` (run by the script on every run, through `rails runner`) makes what is missing: a room for
+each of the Senate's 27 seats (`public/governance.js`, `public/rooms.js`; address `/c/room-<seat>`), and *Charter*,
+*Proposals*, *Ideas* and *Help*. When it makes a seat's room it posts Pip's question and Beep's other side as its first
+topic, marked as written by AI, from the forum's system user. A room that is already there is left alone, so
+renaming or moving rooms in the admin pages is safe; Pip never posts twice.
+
+## The guide on the wiki
+
+`scripts/guide-to-wiki.mjs` turns the guide's article (`public/wiki.html`, the demo the project's sources keep up to
+date) into wiki pages: *Main Page*, one page per section (*Guide/The game*, *Guide/The dukát*, ...) and *Forum rooms*.
+Like the Charter, they are imported when the text changed and protected: change `public/wiki.html` (or what
+`scripts/community-demo.mjs` reads), then run the script again.
+
+The members' pages, *Players* and a few below it (*Tips for prophecies*, *Patterns we found*, *Translations*,
+*Questions*), are written once, only when missing, and never protected: they belong to the people who write them.
+
+## Erasing an account
+
+When a player erases their game account, the game also anonymises their forum account (`server/forum-erase.js`):
+it finds the account by the forum's own number for that player and runs Discourse's *anonymize* (the name becomes
+`anonNNNN`, the profile is emptied, the network addresses are overwritten, the posts stay without a name). To switch
+it on, in the forum: Admin > API keys > New key, for the user `system`, allowed to look users up and anonymise them.
+Copy it once into `/etc/game/game.env` as `FORUM_ERASE_API_KEY=` (with `FORUM_URL=https://forum.gameoflife.digital`),
+then `sudo systemctl restart game`. Try it with a test account first: its profile should read *anon…* afterwards.
+
+Wiki edits stay under the player's public name, which says nothing about who they are (it is the leaderboard's
+made-up name). If someone asks for it to be changed, an administrator renames the account (Special:RenameUser).
+
+## Opening day, in order
+
+1. A server with 4 GB of memory or more, with swap; DNS records for `forum` and `wiki` (above).
+2. An SMTP account, with its data processing agreement signed, in `/etc/game/community.env`.
+3. `FORUM=... WIKI=... bash deploy/community-setup.sh`, twice (the second time after the e-mail lines).
+4. The wiki's PluggableAuth and OpenID Connect extensions (*One account*, above), then run the script once more.
+5. Sign up on the forum with `FORUM_ADMIN_EMAIL`, then sign in once through the game, and make that account an
+   administrator too. Then Admin > Settings > `enable local logins`: off, so every member comes through the game.
+6. The forum's legal settings, the wiki's licence, `FORUM_ERASE_API_KEY` (above), Pip's other voice if wanted.
+7. Look at a room, the DAO members' group, the wiki's Main Page and a *Players* page, by day and by night.
+8. Then the switches: `COMMUNITY_OPEN = true` in `public/config.js`, `OPEN = true` in `crossroads/community.js`
+   and `playground/community.js`.
+
 ## Pip's other voice
 
 In the forum, ChatGPT speaks for Pip to give each new topic, and anyone who writes **@pip**, the view or the reason the discussion has not heard yet (docs/PIP.md). It is paid from Pip's $20 a month and checked twice before it is posted. To switch it on, in the forum's admin pages:
