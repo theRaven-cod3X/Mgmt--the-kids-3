@@ -1,0 +1,50 @@
+# The dukát's tokenomics: grab, take, give
+
+*A draft for the beta, from the Founder's decision of 15 December 2026. Nothing in it runs on a chain yet, and the dukát is worth nothing. The Charter (Part IX) and the model in `public/economy.js` carry the same numbers; `test/economy.test.js` checks that they add up to the last micro-dukát.*
+
+## The Founder's words
+
+> "Prepare tokenomics (grab-take-give onomics) for dukát token: 20% grab, 60% take (project funding), 20% back to community… total supply is 11 666 667, the author locks 49%, out of which 20% is used for coffee and living server expenses… the rest is marketing, promotions, gifts, social media, etc."
+>
+> "The 51% goes to project treasury (swaps PancakeSwap etc.)."
+
+## The numbers
+
+Total supply at genesis: **11,666,667 dukáty** (11,666,667,000,000 micro-dukáty, `udukat`).
+
+| Pool | Share of all | Dukáty | What it is for |
+|---|---:|---:|---|
+| **Treasury** | 51% | 5,950,000.17 | The project's treasury. Only the Assembly spends it, by vote. |
+| **Grab** | 9.8% | 1,143,333.366 | A fifth of the Founder's 49%: coffee, living and the servers. |
+| **Take** | 29.4% | 3,430,000.098 | Three fifths of the Founder's 49%: the project's marketing, promotion and social media. |
+| **Give** | 9.8% | 1,143,333.366 | A fifth of the Founder's 49%: gifts back to the community, to adults with a wallet only. |
+| | **100%** | **11,666,667** | |
+
+**How the words were read.** The Founder locks 49%. *Grab, take, give* (20%, 60%, 20%) divides his 49%: a fifth for living (the card he chose: "49% locked, a fifth for living"), three fifths for funding the project through promotion, and a fifth given back to the community as gifts. The other 51% is the project's treasury. If the 20/60/20 was meant for the whole supply instead, only the table above changes; tell Claude and it is redone.
+
+## The lock
+
+The Founder's three pools are locked at genesis and released **day by day over the founding term**, three years. Nothing is his before its day (`founderVested` in `public/economy.js`). They are never staked, so they never weigh on the chain's security, and they give him no vote: one member, one vote, however many dukáty anyone holds (Charter, Part I).
+
+## What does not change
+
+- **One member, one vote.** Dukáty never buy a vote, a seat, a licence or a rank.
+- **Children never receive any.** Gifts from *give* go only to adults with a wallet, and a gift asks for nothing in return, personal details included.
+- **Not a reward for playing.** Playing, winning or a world's rank never turn into dukáty.
+- **Inflation** stays as it was: 2% a year to those who stake, which the Assembly may set between 0% and 5%.
+
+## What it still has to clear
+
+These are open, and they are the Founder's to decide before the Charter takes effect on 25 April 2027. Claude is not a lawyer or a financial advisor; this is not advice.
+
+1. **The Charter's promise 9: "the game never sells dukáty."** It is in Part I, which no vote can change once the Charter takes effect. Swapping the treasury's dukáty on an exchange such as PancakeSwap is a sale. Two honest ways: keep the promise and keep the treasury off exchanges (the dukát stays a coin for the DAO's own work), or rewrite the promise before 25 April 2027, for example to "the game never sells dukáty to children, and play never pays", and let only the Assembly's vote put treasury dukáty on an exchange. Today's Charter keeps the promise as it is, so the swaps are not allowed yet.
+2. **The EU's crypto-asset rules (MiCA).** Offering a crypto-asset to the public in the EU needs a legal person as the offeror and a white paper notified to the national authority (in Czechia, the Czech National Bank), unless an exemption applies: fewer than 150 people in each member state, less than €1,000,000 in twelve months, or offered for free. Gifts that are truly free fall outside those rules; swaps for money do not, and promotion must follow MiCA's rules for marketing. Take legal advice before any dukát is worth anything, as Part IX already says.
+3. **PancakeSwap is not on Cosmos.** It runs on BNB Chain and other EVM chains, where MetaMask lives. The dukát is a Cosmos coin, so a swap there needs a bridged copy of it, and bridges are a well-known place where coins are stolen. Nothing of this is built.
+4. **49% is a large share for one person.** Buyers and members will look at it. What speaks for it: it is locked, released slowly, never votes, and every movement of the Founder's pools is public on the chain.
+5. **The 99 signed books.** The old genesis was one million dukáty for each of the 99 books; the new supply has no such link. The books stay the Founder's personal work, outside governance (Part IV).
+
+## Sources
+
+- [MiCA, Article 4: offers to the public of crypto-assets other than asset-referenced tokens or e-money tokens (ESMA)](https://www.esma.europa.eu/publications-and-data/interactive-single-rulebook/mica/article-4-offers-public-crypto-assets-other)
+
+Signed for the founding: RTPP 🙏❤️

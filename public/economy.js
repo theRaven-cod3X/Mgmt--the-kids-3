@@ -36,18 +36,27 @@ export function formatDukat(micro) {
   return `${sign}${whole}${part ? '.' + part : ''} ${COIN.symbol}`;
 }
 
-// The genesis: 99 million dukáty, one million for each of the 99 signed books. Shares in basis points (1/100 of %).
-/** @typedef {'treasury' | 'security' | 'founder'} Pool */
+// The genesis, the owner's grab-take-give tokenomics (15 December 2026): 11,666,667 dukáty. Shares in basis points
+// (1/100 of %). The project's treasury holds 51%. The Founder's 49% is locked and released day by day over the
+// founding term, in three parts: grab (a fifth of it: coffee, living and the servers), take (three fifths: the
+// project's marketing, promotion and social media) and give (a fifth: gifts back to the community, adults only).
+// docs/TOKENOMICS.md explains it, and what it still has to clear (the Charter's promises, MiCA).
+/** @typedef {'treasury' | 'grab' | 'take' | 'give'} Pool */
 export const GENESIS = Object.freeze({
-  supply: 99_000_000n * ONE,
+  supply: 11_666_667n * ONE,
   shares: Object.freeze(/** @type {Record<Pool, number>} */ ({
-    treasury: 7000, // the community pool: only the Assembly spends it
-    security: 2000, // delegated to validators to secure the chain, then returned to the treasury
-    founder: 1000, // the Founder's, released day by day over the founding term, nothing before
+    treasury: 5100, // the project's treasury: only the Assembly spends it, by vote
+    grab: 980, // the Founder's: 20% of his 49%, for coffee, living and the servers
+    take: 2940, // the Founder's: 60% of his 49%, for the project's marketing, promotion and social media
+    give: 980, // the Founder's: 20% of his 49%, gifts back to the community (adults with a wallet only)
   })),
 });
+/** The Founder's three pools: all locked at genesis, released together day by day over the founding term. */
+export const FOUNDER_POOLS = Object.freeze(/** @type {Pool[]} */ (['grab', 'take', 'give']));
+/** The Founder's whole share, 49%. @returns {bigint} */
+export const founderShare = (genesis = GENESIS) => { const p = genesisPools(genesis); return FOUNDER_POOLS.reduce((s, k) => s + p[k], 0n); };
 
-/** Each pool's amount at genesis; the parts always add up to the supply exactly. @returns {Record<Pool, bigint>} */
+/** Each pool's amount at genesis; the parts always add up to the supply exactly. @param {{ supply: bigint, shares: Readonly<Record<Pool, number>> }} [genesis] @returns {Record<Pool, bigint>} */
 export function genesisPools(genesis = GENESIS) {
   const keys = /** @type {Pool[]} */ (Object.keys(genesis.shares));
   const total = keys.reduce((s, k) => s + genesis.shares[k], 0);
@@ -65,7 +74,7 @@ export function genesisPools(genesis = GENESIS) {
  * handover, three years later. It cannot be spent faster, and the rest never moves before its day.
  * @param {number} genesis @param {number} at @param {number} handover @param {bigint} [share]
  */
-export function founderVested(genesis, at, handover, share = genesisPools().founder) {
+export function founderVested(genesis, at, handover, share = founderShare()) {
   if (at <= genesis) return 0n;
   if (at >= handover) return share;
   const days = BigInt(Math.floor((at - genesis) / DAY)), all = BigInt(Math.ceil((handover - genesis) / DAY));

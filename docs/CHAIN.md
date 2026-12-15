@@ -43,7 +43,7 @@ The chain is its own blockchain built **on** the Cosmos SDK, used as an ordinary
 
 1. **A member asks.** They must be an adult, have played long enough to vote (30 days as a member, games shared on 7 different days), and hold no seat in the Senate.
 2. **The Assembly votes.** An adopted vote grants the licence. There are at least 4 and at most 99. Coins alone never buy one.
-3. **The validator bonds** 1,000 dukáty of its own. The DAO's security pool (20% of the genesis) is delegated to all validators in equal parts, so they start with equal weight.
+3. **The validator bonds** 1,000 dukáty of its own. What the Assembly delegates from the treasury to secure the chain goes to all validators in equal parts, so they start with equal weight.
 4. **It keeps the chain.** For every block it replays the shared games in it and refuses a block with a false result.
 5. **Members may delegate** their own dukáty. No validator may reach a third of all stake, nor more than twice an equal share.
 6. **Faults.** Two different blocks signed at one height: 5% of the stake is taken and the licence is gone for good. Staying away: 0.01% and jail. Three jails in a year: the Assembly votes on a recall.
