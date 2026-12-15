@@ -411,6 +411,7 @@ npm test
 | `DAO_MAX_JOINS_PER_DAY` | The most new DAO members written to the chain in a day (each costs the operator a fee); the rest wait for the next day | `200` |
 | `GOOGLE_CLIENT_ID` | Switches on Google sign-in (registration). Without it nobody can register, so no games are kept | off |
 | `ACCOUNT_SECRET` | Keys the hash of Google account numbers and signs bot-check verdicts. At least 32 characters; required with `GOOGLE_CLIENT_ID`. Never change it once accounts exist | none |
+| `ANDROID_CERT_SHA256` | The SHA-256 fingerprints of the keys the Android app is signed with, comma-separated: the upload key's and Google Play's app-signing key's. The server answers `/.well-known/assetlinks.json` from them, so Android opens the app for its link `/app/return`. Unset: that file answers 404 | none |
 | `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | Cloudflare Turnstile, the bot check for new players. Without them the check is skipped and marked *not checked* | off |
 | `ALLOW_ANONYMOUS_GAMES` | `1` lets players who have not signed in share games again, as before accounts | off |
 | `NICKNAME_DAILY_CAP` | How many nicknames ChatGPT may check in one UTC day; past that the built-in rules decide alone | `2000` |
@@ -481,6 +482,7 @@ public/          the game, as the browser loads it
   api.js         talks to the server
   wallet.js      reads a public address from Keplr or Leap, and signs the DAO message
   platform.js    installing the game, offline play, and running inside the Android app
+  app-bridge.js  the Android app's sign-in through the phone's browser; app-sign-in.html (and .js) is the page it opens there
   inbox.js       the messages between the player and Pip the Bot, on the device
   pip-chat.js    Pip's own answers in the chat, for when ChatGPT is off
   sw.js          the service worker: the game opens offline once it has been visited
@@ -508,6 +510,7 @@ public/          the game, as the browser loads it
   styles.css     the look
 server/
   server.js      the site and the API
+  app-link.js    the Android app's sign-in through the browser (one-time codes with PKCE), assetlinks.json and /app/return
   pip.js         asks OpenAI for Pip's reply
   nickname.js    the nickname check, with ChatGPT when it is switched on
   dao.js         fingerprints, the day ledger and wallet signatures
@@ -517,7 +520,7 @@ server/
   firestore-rest.js  Firestore's REST API, signed in with a service account
 firebase/        Firestore rules (deny all) and indexes
 src-tauri/       the Android app (Tauri 2, Rust): the game's files inside a native shell
-scripts/         android-signing.mjs adds release signing to the generated Android project; handbook.mjs writes docs/HANDBOOK.md;
+scripts/         android-signing.mjs adds release signing to the generated Android project, android-app-links.mjs its App Link; handbook.mjs writes docs/HANDBOOK.md;
                  untranslated.mjs lists the sentences that wait for a translation; tags.mjs makes QR tags in a batch;
                  site.mjs moves the game to another address in one go; roadmap.mjs writes docs/roadmap/ from crossroads/roadmap.js;
                  wolf.mjs draws the wolf and writes its copies
@@ -595,6 +598,10 @@ Every view is one of two kinds (`SCENES` in `public/app.js`). A **scene** is one
 | `POST /api/account/google` | `{ credential, human, tag }`: Google's ID token, the signed verdict and the device's tag. Makes the account the first time; returns `{ session, expiresAt, tag, userId, human, created }` |
 | `GET /api/account`, `DELETE /api/account` | With `Authorization: Bearer <session>`: what is kept about the account, or erase it with every game it shared |
 | `DELETE /api/session` | Sign out this device |
+| `POST /api/app/handoff` | For the page `app-sign-in.html`, signed in (`Authorization: Bearer <session>`): `{ challenge }`, the Android app's PKCE challenge (S256, 43 characters). Returns `{ code, expiresAt }`: 32 random bytes that work once, for two minutes, for that challenge only |
+| `POST /api/app/redeem` | For the Android app: `{ code, verifier }`. Returns a session of the app's own, `{ session, expiresAt, tag, userId, human, created, method }` like every sign-in. The first try uses the code up, right or wrong |
+| `GET /.well-known/assetlinks.json` | Android's proof that the app may open this site's link `/app/return`: the app's ID and the fingerprints in `ANDROID_CERT_SHA256`. 404 without them |
+| `GET /app/return` | The App Link back into the app. Opened in a browser (no app, or Chrome kept it), a small page with a button that opens the app and a link to Google Play |
 | `POST /api/pip/chat` | Send `{ messages: [{ from: 'you' \| 'pip', text }], language, pipName }`. Returns `{ reply }` from ChatGPT, `{ moderated: 'unkind' \| 'care' }` when the message is stopped, or `{ reply: null }` when the chat AI is off: then the browser answers with Pip's own words. Nothing is stored |
 | `POST /api/nickname/check` | Send `{ name }`. Returns `{ ok, name, token }` for a kind nickname, or `{ ok: false, reason, suggestion }`. Nothing is stored |
 | `GET /api/chain` | The milestone (`alpha` for now) and, when the chain is on, the network, chain ID, operator address, cw4 contract, member count and last anchor |
@@ -730,15 +737,32 @@ A mosaic is a string of digits, one per cell, row by row: 1,024 for a 32 by 32 b
 
 **On the web**, the game is an installable web app. Browsers that offer installing (Chrome, Edge, Samsung Internet) show *Install the game* on the home page and in the settings; on iPhone and iPad the settings explain *Share*, then *Add to Home Screen*. Installed, it opens full screen like an app. Once the game has been opened, the service worker (`public/sw.js`) lets it start without a network: every file is fetched fresh when the network is there and the last copy is used when it is not, and the API is never cached, so the gallery and boards fall back to this device as they always do.
 
-**The Android app** is built with [Tauri 2](https://v2.tauri.app). The project in `src-tauri/` carries the files in `public/` inside the app, so it starts instantly and plays offline, and it calls `https://gameoflife.digital/api` like the website (`IN_APP` and `API_URL` in `public/config.js`; the server answers only the app's own origins, `tauri://localhost` and `http://tauri.localhost`). The Rust shell adds one thing: links out of the game open in the phone's browser. Its capabilities allow nothing else: no files, camera or location. The app ID is `digital.gameoflife.violentnight`, and the name under the icon is *Silent Night X*. Google Play never lets an app ID change once published, so settle it before the first upload.
+**The Android app** is built with [Tauri 2](https://v2.tauri.app). The project in `src-tauri/` carries the files in `public/` inside the app, so it starts instantly and plays offline, and it calls `https://gameoflife.digital/api` like the website (`IN_APP` and `API_URL` in `public/config.js`; the server answers only the app's own origins, `tauri://localhost` and `http://tauri.localhost`). The Rust shell adds two things: links out of the game open in the phone's browser (the opener plugin), and the App Link `https://gameoflife.digital/app/return` opens the app (the deep-link plugin). Its capabilities allow nothing else: no files, camera or location. The app ID is `digital.gameoflife.violentnight`, and the name under the icon is *Silent Night X*. Google Play never lets an app ID change once published, so settle it before the first upload.
 
-To build it on GitHub, open *Actions > Android > Run workflow*, or push a tag such as `v0.1.0`. Without a signing key you get a debug APK to try on a phone. For Google Play:
+**Signing in from the app goes through the phone's browser.** Google refuses its sign-in inside an app (*disallowed_useragent*), so the app does what Google asks of apps: it signs in in the browser and comes back with a key.
+
+1. The app makes a secret (the verifier) and its fingerprint (the challenge, PKCE S256), and opens `https://gameoflife.digital/app-sign-in.html?state=…&challenge=…` in the browser. The secret never leaves the app.
+2. The player signs in there as on the website: with Google, or with a name and a password (MetaMask is not on phones). A player of that browser who is signed in already just taps their name (and their PIN).
+3. The page asks the server for a code bound to the challenge (`POST /api/app/handoff`): it works once, for two minutes. The browser's own session ends at once; the browser keeps nothing.
+4. The big green button *Open Silent Night X* takes the player back into the app (on Android an explicit link to the app, because Chrome keeps a link to the same site inside the browser). The app checks the state and trades the code and its secret for a session of its own (`POST /api/app/redeem`). Someone who sees the code on the way cannot use it without the secret.
+
+In the game's code this is `public/app-bridge.js`: `inApp()`, `signInThroughBrowser()` (resolves with the sign-in, stored on the current player like any other) and `resumeSignIn()` (finishes a sign-in when Android closed the app while the player was in the browser). The server side is `server/app-link.js`. *Cancel, back to the app* on the page tells the app the player said no.
+
+**What you give for it**, once:
+
+- At Google (Google Cloud console > Credentials, the game's OAuth client): `https://gameoflife.digital` among the *Authorized JavaScript origins*. It is there already if Google sign-in works on the website. The app needs no client of its own: the sign-in happens on the website.
+- On the server, `ANDROID_CERT_SHA256` in `/etc/violent-night/game.env`: the SHA-256 fingerprints of both keys the app is signed with, comma-separated: your upload key's (`keytool -list -v -keystore ~/upload-keystore.jks -alias upload`, or the summary of a signed run of the workflow) and Google Play's app-signing key's (Play Console, your app, *App integrity*, *App signing*). The server then answers `https://gameoflife.digital/.well-known/assetlinks.json`, and Android opens the app for its link without asking. Check it with Google's tester: `https://digitalassetlinks.googleapis.com/v1/statements:list?source.web.site=https://gameoflife.digital&relation=delegate_permission/common.handle_all_urls`.
+
+The host of the App Link is in `src-tauri/tauri.conf.json` (`plugins.deep-link.mobile`), next to the API address in the app's CSP; `test/app-link.test.js` fails if they and `SITE_URL` disagree. Moving the game to another address means a new app version.
+
+**Building it on GitHub**: open *Actions > Android > Run workflow* (any branch), or push a tag such as `v0.1.0`. The run tests the game, makes the Android project with the game's icon and its App Link, builds, checks that the App Link is in the built app, and writes the signing certificate's SHA-256 in the run's summary and in `build-info.txt`. Without a signing key it builds one optimised APK for 64-bit ARM phones, signed with a throwaway key of that run: it installs on a phone (allow installing from unknown sources), Google Play refuses it, and each run's APK has another key, so uninstall the old one first. For Google Play:
 
 1. Make an upload key once, on your own computer, and keep it and its password safe (outside the repository): `keytool -genkey -v -keystore ~/upload-keystore.jks -keyalg RSA -keysize 2048 -validity 10000 -alias upload`
-2. In the repository's *Settings > Secrets and variables > Actions*, add `ANDROID_KEY_BASE64` (the output of `base64 -i ~/upload-keystore.jks`), `ANDROID_KEY_ALIAS` (`upload`) and `ANDROID_KEY_PASSWORD`.
-3. Run the workflow. It writes `keystore.properties` from the secrets, adds release signing with `scripts/android-signing.mjs`, and uploads a signed APK and an `.aab` for Google Play as the run's artifact.
+2. In the repository's *Settings > Secrets and variables > Actions*, add `ANDROID_KEY_BASE64` (the output of `base64 -w0 ~/upload-keystore.jks`; on a Mac `base64 -i ~/upload-keystore.jks`), `ANDROID_KEY_ALIAS` (`upload`) and `ANDROID_KEY_PASSWORD` (the keystore's password; the key's password must be the same, as `keytool` makes it by default).
+3. Run the workflow. It writes `keystore.properties` from the secrets, adds release signing with `scripts/android-signing.mjs`, and uploads a signed APK and an `.aab` for Google Play (64-bit ARM, 32-bit ARM and x86_64) as the run's artifact, *violent-night-android*.
+4. Upload the `.aab` in the Play Console, let Google Play keep the app-signing key (Play App Signing), then put both fingerprints in `ANDROID_CERT_SHA256` as above.
 
-To build on your own computer you need Rust, Android Studio with the SDK and NDK, and Java 17, as the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/) describe. Then `npm run android:init` once, `npm run android:dev` to run it on a phone or emulator, and `npm run android:build` for the APK and AAB. `npm run tauri icon src-tauri/app-icon.png` regenerates every icon from one picture. Raise `version` in `src-tauri/tauri.conf.json` for each Play upload; the Android version code follows it.
+To build on your own computer you need Rust, Android Studio with the SDK and NDK, and Java 17, as the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/) describe. Then `npm run android:init` once (and `node scripts/android-app-links.mjs` after it), `npm run android:dev` to run it on a phone or emulator, and `npm run android:build` for the APK and AAB. `npm run tauri icon src-tauri/app-icon.png` regenerates every icon from one picture. Raise `version` in `src-tauri/tauri.conf.json` for each Play upload; the Android version code follows it.
 
 ### Pop-ups and the handbook
 
@@ -797,7 +821,7 @@ The game's licence is the **AI GPL**, a first draft written for this project and
 
 ## 9. Known gaps
 
-- Google sign-in does not work inside the Android app's web view (Google blocks embedded sign-in); the app needs a native sign-in plugin. Google's ID token does not say whether two-step verification was used, so the game cannot require it.
+- In the Android app, signing in goes through the phone's browser and back (section 7, *The Android app*): two screens instead of one. Nobody has signed in this way on a real phone yet. Google's ID token does not say whether two-step verification was used, so the game cannot require it.
 - A shared game carries its wallet address as given. Only joining the DAO proves, with a signature, that the player holds the wallet.
 - Nothing has run against a real Cosmos chain, Firebase project or Keplr wallet yet: the chain client, the Firestore client and the DAO were tested against stand-ins and published test vectors.
 - ChatGPT checks nicknames only when `OPENAI_API_KEY` and `OPENAI_MODEL` are set. Without them, or if OpenAI cannot be reached, the built-in rules decide alone. Nicknames that stay on a device are checked there by the rules only.
