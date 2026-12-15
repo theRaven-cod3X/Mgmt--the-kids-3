@@ -252,8 +252,18 @@ function pickGroup({ label, options, value = null, values = [], max = 1, tiles =
   paint();
   return group;
 }
-// Four squares for four digits: a PIN or a year. One ordinary field lies over the squares, unseen, so the phone's
-// number keys, pasting and screen readers all work as they do anywhere; the eye sees one square for each digit.
+// Four digits, each one clicked out like a digital clock: seven bars to a square, each bar on (1) or off (0), and the
+// square reads as the digit its lit bars draw (1 is the two right bars, 9 is six). The owner asked for it on 15 Dec
+// 2026: every PIN and every code is drawn, not typed. One ordinary field still sits under the squares, unseen, so a
+// keyboard, pasting and screen readers work as anywhere; digits typed there light the bars too.
+// The bars, top first: a top, b top right, c bottom right, d bottom, e bottom left, f top left, g middle.
+const BARS = ['a', 'b', 'c', 'd', 'e', 'f', 'g'];
+/** @type {Record<string, string>} lit bars (sorted) → digit; the usual shapes, and the common other 6, 7 and 9 */
+const SHAPES = { abcdef: '0', bc: '1', abdeg: '2', abcdg: '3', bcfg: '4', acdfg: '5', acdefg: '6', cdefg: '6', abc: '7', abcf: '7', abcdefg: '8', abcdfg: '9', abcfg: '9' };
+/** @type {Record<string, string>} digit → its bars */
+const DRAWN = { 0: 'abcdef', 1: 'bc', 2: 'abdeg', 3: 'abcdg', 4: 'bcfg', 5: 'acdfg', 6: 'acdefg', 7: 'abc', 8: 'abcdefg', 9: 'abcdfg' };
+/** @param {Set<string>} lit */
+const readBars = (lit) => SHAPES[[...lit].sort().join('')] ?? null;
 /**
  * @param {{ id: string, label: string, masked?: boolean, fresh?: boolean, first?: boolean, value?: string,
  *   onChange?: (digits: string) => void, onFull?: (digits: string) => unknown, onEnter?: (() => void) | null }} settings
@@ -261,22 +271,44 @@ function pickGroup({ label, options, value = null, values = [], max = 1, tiles =
 function digitBoxes({ id, label, masked = false, fresh = true, first = false, value = '', onChange = () => {}, onFull = () => {}, onEnter = null }) {
   const input = /** @type {HTMLInputElement} */ (el('input', { id, class: 'digits-input' + (masked ? ' pin-input' : ''), type: masked ? 'password' : 'text', inputmode: 'numeric', pattern: '[0-9]*', maxlength: 4,
     autocomplete: masked && fresh ? 'new-password' : 'off', 'aria-label': label, value, 'data-first': first ? '' : null }));
-  const squares = [0, 1, 2, 3].map(() => el('span', { class: 'digit-box' }));
-  const wrap = el('div', { class: 'digits' + (masked ? ' masked' : ''), dir: 'ltr' }, [el('div', { class: 'digit-row', 'aria-hidden': 'true' }, squares), input]);
+  /** @type {Set<string>[]} */
+  const lit = [0, 1, 2, 3].map((i) => new Set(DRAWN[value[i]] ? DRAWN[value[i]].split('') : []));
+  let at = Math.min(value.length, 3);
+  const done = el('button', { class: 'btn digits-done', type: 'button', text: t('Done'), hidden: true, onclick: () => { const v = read(); if (v.length === 4) { done.hidden = true; onFull(v); } } });
+  const squares = [0, 1, 2, 3].map((i) => el('span', { class: 'digit-box' }, BARS.map((bar) => el('button', { class: 'bar bar-' + bar, type: 'button', tabindex: '-1',
+    onclick: () => {
+      if (at !== i) { at = i; if (masked && readBars(lit[i]) !== null) { paint(); return; } }
+      if (lit[i].has(bar)) lit[i].delete(bar); else lit[i].add(bar);
+      sync(true);
+    } }))));
+  // the digits drawn so far, from the first square, while each square reads as a digit
+  const read = () => { let v = ''; for (const set of lit) { const d = readBars(set); if (d === null) break; v += d; } return v; };
+  const wrap = el('div', { class: 'digits' + (masked ? ' masked' : ''), dir: 'ltr' }, [el('div', { class: 'digit-row', 'aria-hidden': 'true' }, squares), input,
+    el('p', { class: 'soft small digits-hint', text: t('Tap the bars to draw each digit, like a digital clock.') }), done]);
   const paint = () => squares.forEach((b, i) => {
-    const v = input.value;
-    b.textContent = i < v.length ? (masked ? '●' : v[i]) : '';
-    b.className = 'digit-box' + (i < v.length ? ' filled' : '') + (i === v.length ? ' now' : '');
+    const d = readBars(lit[i]);
+    b.className = 'digit-box' + (lit[i].size ? ' filled' : '') + (i === at ? ' now' : '') + (masked && d !== null && i !== at ? ' hide' : '') + (lit[i].size && d === null ? ' unsure' : '');
+    [...b.children].forEach((bar, k) => bar.classList.toggle('on', lit[i].has(BARS[k])));
   });
+  // From the bars: mirror the digits into the field, and show Done once all four squares read as digits.
+  /** @param {boolean} fromBars */
+  const sync = (fromBars) => {
+    const v = read();
+    if (fromBars) input.value = v;
+    wrap.classList.remove('wrong', 'right'); paint(); onChange(v);
+    done.hidden = !(fromBars && v.length === 4);
+  };
   input.addEventListener('input', () => {
     const clean = input.value.replace(/\D/g, '').slice(0, 4);
     if (clean !== input.value) input.value = clean;
-    wrap.classList.remove('wrong', 'right'); paint(); onChange(clean);
+    lit.forEach((set, i) => { set.clear(); if (clean[i]) DRAWN[clean[i]].split('').forEach((b) => set.add(b)); });
+    at = Math.min(clean.length, 3);
+    sync(false);
     if (clean.length === 4) onFull(clean);
   });
   if (onEnter) input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); onEnter(); } });
   paint();
-  return { el: wrap, input, value: () => input.value, clear() { input.value = ''; paint(); }, focus() { input.focus({ preventScroll: true }); },
+  return { el: wrap, input, value: () => input.value, clear() { input.value = ''; lit.forEach((set) => set.clear()); at = 0; done.hidden = true; paint(); }, focus() { input.focus({ preventScroll: true }); },
     wrong() { wrap.classList.remove('wrong', 'right'); void wrap.offsetWidth; wrap.classList.add('wrong'); buzz([60, 40, 60]); }, right() { wrap.classList.remove('wrong'); wrap.classList.add('right'); } };
 }
 // Every question a new player answers, in order. The numbers at the top of a question come from here.

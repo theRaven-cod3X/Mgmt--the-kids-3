@@ -1070,16 +1070,28 @@ main#view::after { content: ''; flex: none; height: 104px; }
 @media (min-width: 761px) { .picks:not(.tiles) { gap: 14px; } }
 
 /* Four squares for four digits. The real field lies over them, unseen. */
-.digits { position: relative; width: max-content; max-width: 100%; }
+.digits { position: relative; width: max-content; max-width: 100%; display: grid; justify-items: start; gap: 10px; }
 .digit-row { display: flex; gap: 10px; }
-.digit-box { width: min(64px, 19vw); height: min(72px, 21vw); border: 3px solid var(--ink); border-radius: 16px; background: var(--paper); color: var(--ink); display: grid; place-items: center; font: 600 34px/1 'Fredoka', ui-rounded, 'Arial Rounded MT Bold', system-ui, sans-serif; }
-.digits.masked .digit-box { font-size: 20px; }
+/* a digit is clicked out like a digital clock: seven bars, each on or off */
+.digit-box { position: relative; width: min(70px, 20vw); height: min(112px, 32vw); border: 3px solid var(--ink); border-radius: 16px; background: var(--paper); }
+.digit-box .bar { position: absolute; padding: 0; border: 0; background: none; cursor: pointer; touch-action: manipulation; }
+.digit-box .bar::before { content: ''; position: absolute; border-radius: 6px; background: var(--line); border: 2px solid transparent; }
+.digit-box .bar.on::before { background: var(--ink); }
+.bar-a, .bar-g, .bar-d { left: 18%; width: 64%; height: 22%; }
+.bar-a { top: 0; } .bar-g { top: 39%; } .bar-d { bottom: 0; }
+.bar-a::before, .bar-g::before, .bar-d::before { left: 6%; right: 6%; top: 34%; height: 9px; }
+.bar-f, .bar-b { top: 10%; height: 36%; width: 30%; } .bar-e, .bar-c { bottom: 10%; height: 36%; width: 30%; }
+.bar-f, .bar-e { left: 0; } .bar-b, .bar-c { right: 0; }
+.bar-f::before, .bar-b::before, .bar-e::before, .bar-c::before { top: 8%; bottom: 8%; width: 9px; left: calc(50% - 4px); }
 .digit-box.filled { background: var(--sand); }
-.digits:focus-within .digit-box.now { border-color: var(--go); box-shadow: 0 0 0 4px var(--line); }
-.digits:focus-within .digit-box.now::after { content: ''; width: 3px; height: 30px; border-radius: 2px; background: var(--go); }
+.digit-box.unsure { border-style: dashed; }
+.digit-box.hide .bar { visibility: hidden; }
+.digit-box.hide::after { content: '●'; position: absolute; inset: 0; display: grid; place-items: center; font-size: 22px; color: var(--ink); }
+.digit-box.now { border-color: var(--go); box-shadow: 0 0 0 4px var(--line); }
 .digits.wrong .digit-box { border-color: var(--stop); }
-.digits.right .digit-box { border-color: var(--go); background: var(--paper); color: var(--go); }
-.digits-input, .digits-input.pin-input { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 16px; opacity: 0; font-size: 16px; letter-spacing: 0; cursor: pointer; }
+.digits.right .digit-box { border-color: var(--go); background: var(--paper); }
+.digits.right .digit-box .bar.on::before { background: var(--go); }
+.digits-input, .digits-input.pin-input { position: absolute; left: 0; top: 0; width: 1px; height: 1px; min-height: 0; margin: 0; padding: 0; border: 0; opacity: 0; font-size: 16px; }
 @keyframes digit-caret { 50% { opacity: 0; } }
 @keyframes digits-no { 20%, 60% { transform: translateX(-7px); } 40%, 80% { transform: translateX(7px); } }
 @media (prefers-reduced-motion: no-preference) {

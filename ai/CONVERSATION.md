@@ -454,6 +454,12 @@ Asked because the Charter's founding term is exactly three years: he chose **han
 
 **Done:** the forum's theme and the wiki's style in Pip's sticker look; a Community page on every site (behind a guardian's question on Pip's places and the crossroads, since the community is for adults); the Charter's opening line reworded; `meta/future-project-x/README.md` in every repository; committed and pushed.
 
+## 74. 15 Dec, afternoon
+
+> Also, when entering pin codes or codes into the site, the user should click them out like a digital numbers. So 1 needs to be clicked out and 9 also needs to be clicked out to proceed. So we have numbers like 42, 1369, and that's it, 0 and 1.
+
+**Done:** every four-digit entry (the PIN, the PIN check, the birth year) is now four digital-clock squares: tap the seven bars on (1) or off (0) to draw each digit; *Done* goes on once all four read as digits. The hidden field stays for keyboards and screen readers, and typed digits light the bars.
+
 ## How Claude answered, in short
 
 - Built what was clear at once; asked only where a wrong guess was costly or touched the rules (the four account questions).
