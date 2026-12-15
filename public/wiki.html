@@ -23,7 +23,7 @@
   <div class="w-layout">
     <aside class="w-side" aria-label="The guide">
       <h2>The guide</h2>
-      <ul><li><a href="#overview">Main page</a></li><li><a href="#charter">The Charter</a></li><li><a href="#game">How to play</a></li><li><a href="#roadmap">The roadmap</a></li></ul>
+      <ul><li><a href="#overview">Main page</a></li><li><a href="#charter">The Charter</a></li><li><a href="#seats">The Senate</a></li><li><a href="#game">How to play</a></li><li><a href="#stations">The roadmap</a></li><li><a href="#faq">Questions</a></li><li><a href="#glossary">Words</a></li></ul>
       <h2>Elsewhere</h2>
       <ul><li><a href="forum.html">The forum (demo)</a></li><li><a href="./">The game</a></li><li><a href="books.html">The books</a></li><li><a href="https://malign.io/map.html">Pip's map</a></li><li><a href="https://malign.io/heroes.html">Pip's heroes</a></li></ul>
     </aside>
@@ -42,7 +42,9 @@
         <nav class="w-toc" aria-label="Contents"><b>Contents</b><ol>
           <li><a href="#game">The game</a></li><li><a href="#places">Pip's places and the four ages</a></li><li><a href="#charter">The DAO and its Charter</a></li>
           <li><a href="#dukat">The dukát</a></li><li><a href="#validators">The chain and the validators</a></li><li><a href="#privacy">Privacy and children</a></li>
-          <li><a href="#roadmap">The roadmap</a></li><li><a href="#heroes">Heroes, the muse and the credits</a></li></ol></nav>
+          <li><a href="#roadmap">The roadmap</a></li><li><a href="#heroes">Heroes, the muses and the credits</a></li>
+          <li><a href="#seats">The Senate's 27 seats</a></li><li><a href="#stations">Pip's twelve stations</a></li><li><a href="#community">The community, by age</a></li>
+          <li><a href="#faq">Questions people ask</a></li><li><a href="#glossary">Words of the game</a></li></ol></nav>
 
         <h2 id="game">The game</h2>
         <h3>The three rules</h3>
@@ -87,8 +89,95 @@
         <h2 id="roadmap">The roadmap</h2>
         <p>Pip's journey has twelve stages named after the animals of the zodiac: A0, the preparation; <b>Alpha 0.1</b> on Christmas Day 2026; the official <b>Alpha 0.3</b> on the main chain from the Lunar New Year, 6 February 2027; then <b>Beta</b> 0.4 to 0.6, <b>Gamma</b> 0.7 to 0.9, and <b>Omega 1.0</b>. The zodiac is a story, never a prediction or a deadline. The whole map is on Pip's journey (malign.io/roadmap.html).</p>
 
-        <h2 id="heroes">Heroes, the muse and the credits</h2>
-        <p><b>Pip's heroes</b> are the game's dedication and its goal: people it hopes will one day see it. Each has a page with a symbol drawn in cells. <b>The muse</b> of the music is Saul, the maker's favourite Slovak artist, with a shrine on the music page. The credits close with a dedication to family and, mostly, best friends. Nobody named takes part in the game or stands behind it.</p>
+        <h2 id="heroes">Heroes, the muses and the credits</h2>
+        <p><b>Pip's heroes</b> are the game's dedication and its goal: people it hopes will one day see it. <b>The muses</b> are where the game comes from. Each has a page with a symbol drawn in cells, never a likeness. The credits close with a dedication to family and, mostly, best friends. Nobody named takes part in the game or stands behind it.</p>
+<!-- people: written by node scripts/community-demo.mjs from crossroads/heroes.js and crossroads/muses.js -->
+        <h3>Pip's heroes</h3>
+        <ul class="w-people"><li><a href="https://malign.io/hero-tesla.html">⚡ Nikola Tesla</a>, Inventor</li><li><a href="https://malign.io/hero-musk.html">🚀 Mr. Elon Musk</a>, Builder of space rockets and electric cars</li><li><a href="https://malign.io/hero-zelenskyy.html">🇺🇦 Mr. Volodymyr Zelenskyy</a>, President of Ukraine</li><li><a href="https://malign.io/hero-trump.html">🇺🇸 Mr. Donald Trump</a>, President of the United States</li><li><a href="https://malign.io/hero-un.html">🇺🇳 The Secretary-General</a>, United Nations</li><li><a href="https://malign.io/hero-eu.html">🇪🇺 The leaders</a>, European Union</li><li><a href="https://malign.io/hero-cz.html">🇨🇿 The President</a>, Czech Republic</li></ul>
+        <h3>The muses</h3>
+        <ul class="w-people"><li><a href="https://malign.io/music.html">🎵 Saul</a>, Slovak artist</li><li><a href="https://malign.io/muse-conway.html">🟩 John Conway</a>, Mathematician, who made the Game of Life in 1970</li><li><a href="https://malign.io/muse-ghost.html">👻 The Ghost</a>, A series on Netflix</li><li><a href="https://malign.io/muse-mentalist.html">🔮 The Mentalist</a>, The last name in the credits</li><li><a href="https://malign.io/muse-odin.html">🐦‍⬛ Odin</a>, The All-Father of the old north</li><li><a href="https://malign.io/muse-slovacko.html">🌷 Slovácko</a>, A land of folk ornament in Moravia, on the border with Slovakia</li><li><a href="https://malign.io/muse-gaia.html">🌍 Gaia</a>, Mother Earth of the old Greek stories</li><li><a href="https://malign.io/muse-tayo.html">📖 Tayo</a>, A childhood friend</li></ul>
+<!-- /people -->
+
+        <h2 id="seats">The Senate's 27 seats</h2>
+        <p>One seat for each field of human life, one person in each, for three years. Where a figure from Greek myth truly fits a field, it gives the seat a patron. Faiths and beliefs has none on purpose: it stands for every faith and for none. Each seat has its room in the forum.</p>
+<!-- seats: written by node scripts/community-demo.mjs from public/governance.js -->
+        <table class="w-seats"><tr><th>#</th><th>Seat</th><th>Patron</th><th>Room</th></tr>
+          <tr><td>1</td><td>➗ Mathematics</td><td>—</td><td><a href="forum.html#room-mathematics">Talk</a></td></tr>
+          <tr><td>2</td><td>🔭 Physics and astronomy</td><td>Urania</td><td><a href="forum.html#room-physics">Talk</a></td></tr>
+          <tr><td>3</td><td>⚗️ Chemistry and materials</td><td>—</td><td><a href="forum.html#room-chemistry">Talk</a></td></tr>
+          <tr><td>4</td><td>🧬 Life sciences</td><td>—</td><td><a href="forum.html#room-life">Talk</a></td></tr>
+          <tr><td>5</td><td>🌍 Earth, climate and environment</td><td>Gaia</td><td><a href="forum.html#room-earth">Talk</a></td></tr>
+          <tr><td>6</td><td>🩺 Medicine and health</td><td>Asclepius</td><td><a href="forum.html#room-medicine">Talk</a></td></tr>
+          <tr><td>7</td><td>🤖 Computing and artificial intelligence</td><td>Talos</td><td><a href="forum.html#room-computing">Talk</a></td></tr>
+          <tr><td>8</td><td>🛠️ Engineering and technology</td><td>Hephaestus</td><td><a href="forum.html#room-engineering">Talk</a></td></tr>
+          <tr><td>9</td><td>⚖️ Economics and work</td><td>Plutus</td><td><a href="forum.html#room-economics">Talk</a></td></tr>
+          <tr><td>10</td><td>🏛️ Law and justice</td><td>Themis</td><td><a href="forum.html#room-law">Talk</a></td></tr>
+          <tr><td>11</td><td>🗳️ Politics and public service</td><td>Eunomia</td><td><a href="forum.html#room-politics">Talk</a></td></tr>
+          <tr><td>12</td><td>🧠 Psychology and the mind</td><td>Psyche</td><td><a href="forum.html#room-mind">Talk</a></td></tr>
+          <tr><td>13</td><td>👥 Society and anthropology</td><td>—</td><td><a href="forum.html#room-society">Talk</a></td></tr>
+          <tr><td>14</td><td>🎒 Education and teaching</td><td>—</td><td><a href="forum.html#room-education">Talk</a></td></tr>
+          <tr><td>15</td><td>🦉 Philosophy and ethics</td><td>Athena</td><td><a href="forum.html#room-philosophy">Talk</a></td></tr>
+          <tr><td>16</td><td>📜 History and heritage</td><td>Clio</td><td><a href="forum.html#room-history">Talk</a></td></tr>
+          <tr><td>17</td><td>🗣️ Languages and translation</td><td>Hermes</td><td><a href="forum.html#room-languages">Talk</a></td></tr>
+          <tr><td>18</td><td>🕊️ Faiths and beliefs</td><td>—</td><td><a href="forum.html#room-beliefs">Talk</a></td></tr>
+          <tr><td>19</td><td>📖 Literature and poetry</td><td>Calliope</td><td><a href="forum.html#room-literature">Talk</a></td></tr>
+          <tr><td>20</td><td>🎨 Visual arts</td><td>—</td><td><a href="forum.html#room-visual">Talk</a></td></tr>
+          <tr><td>21</td><td>🎵 Music</td><td>Euterpe</td><td><a href="forum.html#room-music">Talk</a></td></tr>
+          <tr><td>22</td><td>🎭 Stage, film and dance</td><td>Terpsichore</td><td><a href="forum.html#room-stage">Talk</a></td></tr>
+          <tr><td>23</td><td>📐 Architecture and design</td><td>—</td><td><a href="forum.html#room-architecture">Talk</a></td></tr>
+          <tr><td>24</td><td>🏅 Games and sport</td><td>Nike</td><td><a href="forum.html#room-games">Talk</a></td></tr>
+          <tr><td>25</td><td>🌾 Food, farming and crafts</td><td>Demeter</td><td><a href="forum.html#room-food">Talk</a></td></tr>
+          <tr><td>26</td><td>📰 Journalism and media</td><td>—</td><td><a href="forum.html#room-media">Talk</a></td></tr>
+          <tr><td>27</td><td>🧒 Children and future generations</td><td>—</td><td><a href="forum.html#room-future">Talk</a></td></tr>
+        </table>
+<!-- /seats -->
+
+        <h2 id="stations">Pip's twelve stations</h2>
+        <p>The roadmap's stages, named after the animals of the zodiac, each with a myth beside it. Its status is the roadmap's own: verified only with evidence.</p>
+<!-- stations: written by node scripts/community-demo.mjs from crossroads/roadmap.js -->
+        <table class="w-stations"><tr><th>Station</th><th>Animal</th><th>Myth</th><th>Versions</th><th>Status</th></tr>
+          <tr><td>01</td><td>🐀 Rat</td><td>The riddle of the Sphinx</td><td>A0</td><td>verified</td></tr>
+          <tr><td>02</td><td>🐂 Ox</td><td>Jason yokes the bronze bulls</td><td>A0</td><td>verified</td></tr>
+          <tr><td>03</td><td>🐅 Tiger</td><td>Heracles and the Nemean lion</td><td>A0</td><td>verified</td></tr>
+          <tr><td>04</td><td>🐇 Rabbit</td><td>Ariadne’s thread</td><td>A0</td><td>verified</td></tr>
+          <tr><td>05</td><td>🐉 Dragon</td><td>Cadmus sows the dragon’s teeth</td><td>A0</td><td>verified</td></tr>
+          <tr><td>06</td><td>🐍 Snake</td><td>The staff of Asclepius</td><td>A0</td><td>in progress</td></tr>
+          <tr><td>07</td><td>🐎 Horse</td><td>The first flight of Pegasus</td><td>0.1, 0.2</td><td>blocked</td></tr>
+          <tr><td>08</td><td>🐐 Goat</td><td>Amalthea’s horn of plenty</td><td>0.3</td><td>proposed</td></tr>
+          <tr><td>09</td><td>🐒 Monkey</td><td>The workshop of Daedalus</td><td>0.4, 0.5, 0.6</td><td>proposed</td></tr>
+          <tr><td>10</td><td>🐓 Rooster</td><td>Eos opens the gates of dawn</td><td>0.7, 0.8</td><td>proposed</td></tr>
+          <tr><td>11</td><td>🐕 Dog</td><td>Argos waits for Odysseus</td><td>0.9</td><td>proposed</td></tr>
+          <tr><td>12</td><td>🐖 Pig</td><td>The Calydonian hunt</td><td>1.0</td><td>proposed</td></tr>
+        </table>
+<!-- /stations -->
+
+        <h2 id="community">The community, by age</h2>
+        <table><tr><th>Who</th><th>Where they talk</th><th>What is kept</th></tr>
+          <tr><td>🎮 Adults, 18+</td><td>The forum, with one room per field, and this guide</td><td>What members post, under the forum's own privacy notice</td></tr>
+          <tr><td>🔧 Youngsters, 13 to 17</td><td>Pip's talk corner in the workshop (malign.tech)</td><td>Nothing: questions to talk about offline</td></tr>
+          <tr><td>🌱 Kids, under 13</td><td>Pip's talk corner in the garden (malign.me)</td><td>Nothing: questions to talk about with a grown-up</td></tr></table>
+
+        <h2 id="faq">Questions people ask</h2>
+        <h3>Do I need an account to play?</h3><p>No. The main game against Beep is for everyone, on the device. Signing in is only for sharing games and playing against the world's boards.</p>
+        <h3>Can I buy dukáty?</h3><p>No. The game never sells them, and playing never earns them. Nothing about the dukát has value on a public chain before legal advice on MiCA.</p>
+        <h3>Why can kids not join the forum?</h3><p>Because the community, the DAO and the coin are for adults. Kids and teenagers have their own places and talk corners, which keep nothing and send nothing.</p>
+        <h3>Who decides what changes?</h3><p>The Assembly of all members, one member one vote, after the Senate's deliberation. Nobody has a veto, the Founder included.</p>
+        <h3>Is Beep cheating?</h3><p>No. Beep never sees a board before the prophecy, the server decides every game from the drawings, and the browser checks the answer. Anyone can verify a game from its fingerprint.</p>
+        <h3>What happens to my data?</h3><p>Very little leaves your device. The About page in the game lists every company that sees anything, how long it is kept, and your rights. Questions: privacy@gameoflife.digital.</p>
+
+        <h2 id="glossary">Words of the game</h2>
+        <dl class="w-words">
+          <dt>Prophecy</dt><dd>Your bet before a world runs: life goes on, or it dies out.</dd>
+          <dt>Beep</dt><dd>The game's AI. It always bets the other way.</dd>
+          <dt>Pip</dt><dd>A little ghost from Mars who wants to land on Earth, and the game's narrator.</dd>
+          <dt>World</dt><dd>A board after it wakes up. Its facts (how long it lived, how it ended) belong to it, not to a person.</dd>
+          <dt>Glider</dt><dd>Five squares that walk across the board forever.</dd>
+          <dt>Still life</dt><dd>A shape that never changes, such as the block.</dd>
+          <dt>Assembly</dt><dd>All members of the DAO. It votes.</dd>
+          <dt>Senate</dt><dd>27 seats, one per field. It deliberates and explains; it cannot decide alone.</dd>
+          <dt>Dukát</dt><dd>The DAO's coin. Never sold, never earned by playing, never for children.</dd>
+          <dt>Station</dt><dd>One of the twelve stages of Pip's journey, the roadmap.</dd>
+        </dl>
         <h2>See also</h2>
         <ul><li><a href="forum.html">The forum (demo)</a></li><li><a href="https://malign.io/map.html">Pip's map</a></li><li><a href="https://malign.io/music.html">The muse and the music</a></li><li><a href="https://github.com/theRaven-cod3X/mgmt--the-kids-3">The code</a></li></ul>
       </article>
