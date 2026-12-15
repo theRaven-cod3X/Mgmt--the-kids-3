@@ -839,7 +839,25 @@ The game's licence is the **AI GPL**, a first draft written for this project and
 
 ## Pip's voice
 
-Pip the Bot speaks through ChatGPT for now, says so, and every reply is checked twice before anyone reads it. His persona, the checks and his limits are in [docs/PIP.md](PIP.md).
+Pip the Bot speaks through ChatGPT for now, says so, and every reply is checked twice before anyone reads it. His voice has $20 a month and never runs over; the guardian of kids' pictures has $10. His persona, the checks, the money, the guardian and the forum's other voice are in [docs/PIP.md](PIP.md).
+
+## The back office
+
+**gameoflife.digital/office.html**, opened by signing a message with a wallet (MetaMask: Sign-In with Ethereum; Keplr or Leap: the same kind of message the DAO uses). It costs nothing and moves no funds. What it shows depends on the wallet:
+
+- **The owner** (the wallets in `OFFICE_OWNER_WALLETS`): everything. The month's money for Pip's voice and the guardian, day by day and month by month, every call to OpenAI (what for, which model, tokens, cost, never what was said), the kids' postcards waiting to be seen, the wallets with their roles and tags, the log of every tag given or taken, and the DAO export.
+- **Funders**: wallets the owner gave the tag *Funder* that belong to a DAO member (a Cosmos member, or an 0x wallet the owner linked to one). The money and the usage, nothing about any person or child.
+- **Members**: their own tags, and their choice to show them on the chain.
+
+Tags say what a wallet is to the project: *The first stone* (the Founder), *Funder*, *Pip's patron* (paid towards Pip's voice), *Founding member* (joined before the founding term ends), *Member*, *Active* (shared a game in the last 30 days), *Asleep* (a member who has not played for a year), *Community*, *The watch* (validator), *The seat* (senator). Some are worked out by the game itself; the others the owner gives, and the log keeps who gave what and when. None weighs in a vote. The DAO sees only counts from five wallets up (`/api/dao/meta`, with the month's money), and a wallet's badges as NFT metadata only when its holder chose to show them (`/api/dao/badges/<wallet>`). The database is `data/office.db` (`OFFICE_DB_PATH`), on the server only.
+
+## One account everywhere
+
+A player signs in with **Google**, **MetaMask** (Sign-In with Ethereum; only a keyed hash of the address is kept) or a **name and a password** (no e-mail; a recovery code, shown once, is the only way back; ten wrong tries and the name waits a quarter of an hour). All three make the same kind of account. The forum and the wiki sign players in through the game (OpenID Connect, `server/oidc.js`): the player says yes on `sso.html`, and the site learns the public name and a number that means the player to that site only. deploy/COMMUNITY.md, "One account", sets it up.
+
+## The book of the DAO
+
+The Charter, the dukát's tokenomics ([docs/TOKENOMICS.md](TOKENOMICS.md)) and the chain, as one PDF for every member: `public/dao/the-dao-book.pdf`, shown on the DAO page. `node scripts/dao-book.mjs --changes "what changed"` builds a new edition after any of the three changes; `public/dao/editions.json` lists every edition with its fingerprint, and a test fails while the newest does not match the sources. The book's notice says how it changes: once the Senate's seats are filled, the Assembly votes on each new edition.
 
 ## The road ahead
 
