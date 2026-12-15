@@ -289,19 +289,22 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
     send(res, 400, { error: 'Could not read the request.' });
     return null;
   };
-  // One count per key for the current UTC day, forgotten at midnight. Memory only.
+  // One count per key for the current UTC day, forgotten at midnight. Memory only. A key (often a visitor's network
+  // address) is never kept as itself: only a code made from it with a random key that is replaced at midnight, so the
+  // day's counts cannot be turned back into addresses, and two days' codes do not match.
   /** @param {number} cap @param {number} most how many keys are kept: past that, new keys are refused until midnight */
   const daily = (cap, most = 200_000) => {
     /** @type {Map<string, number>} */
     const used = new Map();
-    let day = '';
+    let day = '', secret = randomBytes(32);
     /** @param {string} key */
     return (key) => {
       const today = now().toISOString().slice(0, 10);
-      if (day !== today) { day = today; used.clear(); }
-      const n = used.get(key) || 0;
-      if (n >= cap || (!used.has(key) && used.size >= most)) return false;
-      used.set(key, n + 1);
+      if (day !== today) { day = today; used.clear(); secret = randomBytes(32); }
+      const code = createHmac('sha256', secret).update(key).digest('base64url');
+      const n = used.get(code) || 0;
+      if (n >= cap || (!used.has(code) && used.size >= most)) return false;
+      used.set(code, n + 1);
       return true;
     };
   };
