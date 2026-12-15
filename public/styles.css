@@ -1433,6 +1433,18 @@ main#view { min-height: 0; overflow: hidden auto; overscroll-behavior: contain; 
 /* The stickers a world just earned, on the result: a dashed sticker sheet with the animals a size bigger. */
 .stickers-line:has(.sr-only) { width: fit-content; max-width: 100%; padding: 8px 14px; border: 2px dashed var(--busy-line); border-radius: 16px; background: var(--paper); font-weight: 700; }
 .stickers-line:has(.sr-only) > span[aria-hidden="true"] { font-size: 1.15em; }
+/* Each page of the menu wears the menu's picture beside its name at the top, so menu and page match. */
+#view .column > .kicker:first-child::before, #view .stage > .words > .kicker:first-child::before { margin-inline-end: 8px; font-size: 1.25em; vertical-align: -0.12em; font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif; }
+#view.view-games .column > .kicker:first-child::before { content: "🎮" / ""; }
+#view.view-stations .column > .kicker:first-child::before { content: "🐾" / ""; }
+#view.view-inbox .column > .kicker:first-child::before { content: "💬" / ""; }
+#view.view-gallery .column > .kicker:first-child::before { content: "🖼️" / ""; }
+#view.view-leaderboard .column > .kicker:first-child::before { content: "🏆" / ""; }
+#view.view-invite .stage > .words > .kicker:first-child::before { content: "💌" / ""; }
+#view.view-donate .column > .kicker:first-child::before { content: "☕" / ""; }
+#view.view-about .column > .kicker:first-child::before { content: "🔒" / ""; }
+#view.view-language .column > .kicker:first-child::before { content: "🌍" / ""; }
+#view.view-players .stage > .words > .kicker:first-child::before { content: "🙂" / ""; }
 /* The little book's page dots fit one row on a phone. */
 .book-dots { gap: 6px; }
 .book-dot { width: 12px; height: 12px; }
