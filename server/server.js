@@ -16,6 +16,7 @@ import { createOfficeApi } from './office-api.js';
 import { createGuardian } from './guardian.js';
 import { createSignIn } from './sign-in.js';
 import { createOidc } from './oidc.js';
+import { createOtherVoice } from './other-voice.js';
 import { rudeText, needsCare, suggestNickname } from '../public/nickname.js';
 import { REPORT_KINDS, REPORT_REASONS, REPORT_REF, REPORT_STATUSES, REPORTS_TO_HIDE, REPORT_KEEP_DAYS, REPORT_STATEMENT_MAX, cleanWords, nameKey } from '../public/reports.js';
 import { handleFor, TAG } from '../public/handle.js';
@@ -74,6 +75,7 @@ import { daoMessage, dayLedger, gameProof, merklePath, verifyWalletSignature } f
  * @property {boolean} [postcardsOpen] KIDS_POSTCARDS=1
  * @property {number} [postcardVisitorCap] postcards one visitor may send in a UTC day
  * @property {{ issuer: string, clients: import('./oidc.js').OidcClient[], privateKeyPem: string } | null} [oidc] the game as the forum's and the wiki's sign-in
+ * @property {{ hookSecret: string, forumUrl: string, forumKey: string, categories?: number[], apiKey?: string, model?: string, reviewModel?: string, fetchImpl?: typeof fetch } | null} [forumVoice] Pip as the forum's other voice
  */
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
@@ -160,7 +162,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
   prefixes = (process.env.DAO_PREFIXES || 'cosmos').split(',').map((p) => p.trim()).filter(Boolean),
   trackedAddresses = TRACKED_ADDRESSES, gamesDailyCap = capFrom(process.env.GAMES_DAILY_CAP ?? '200'), chatVisitorCap = capFrom(process.env.PIP_CHAT_VISITOR_CAP ?? '100'),
   reportVisitorCap = 20, reportDailyCap = 5000, guardian = null, owners = [], officeDomain = process.env.OFFICE_DOMAIN || 'gameoflife.digital',
-  postcardDir = path.join(ROOT, 'data', 'postcards'), postcardsOpen = false, postcardVisitorCap = 5, oidc = null } = {}) {
+  postcardDir = path.join(ROOT, 'data', 'postcards'), postcardsOpen = false, postcardVisitorCap = 5, oidc = null, forumVoice = null } = {}) {
   store = store || createSqliteStore({ dbPath });
   const theStore = store;
   // A wallet address from any accepted chain is kept in its cosmos1… form: the same account everywhere.
@@ -378,6 +380,8 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
   };
   // The forum's and the wiki's sign-in through the game: server/oidc.js.
   const oidcApi = oidc ? createOidc({ ...oidc, secret: accountSecret, fromRequest: accounts.fromRequest, getAccount: (id) => theStore.getAccount(id), send, bodyOf, now }) : null;
+  // Pip as the forum's other voice, paid from his voice purse: server/other-voice.js.
+  const otherVoice = forumVoice ? createOtherVoice({ ...forumVoice, purse: office.purse, send, now }) : null;
   // MetaMask and name-and-password sign-in: server/sign-in.js.
   const signIns = createSignIn({ office, subHash: accounts.subHash, enter: enterAccount, startSession: accounts.startSession, fromRequest: accounts.fromRequest,
     send, bodyOf, tooMany, domain: officeDomain, now });
@@ -440,6 +444,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
     }
     if (reads.over(req)) return send(res, 429, { error: 'Too many requests. Try again in a minute.' });
     if (oidcApi && await oidcApi.handle(req, res, url)) return;
+    if (otherVoice && await otherVoice.handle(req, res, parts)) return;
     if (await officeApi.handle(req, res, url, parts)) return;
     if (await signIns.handle(req, res, parts)) return;
 
@@ -920,7 +925,11 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     if ((process.env.ACCOUNT_SECRET || '').length < 32) throw new Error('OIDC_KEY_FILE needs ACCOUNT_SECRET of at least 32 characters (openssl rand -hex 32).');
     oidc = { issuer: process.env.OIDC_ISSUER || `https://${process.env.OFFICE_DOMAIN || 'gameoflife.digital'}`, clients: oidcClients, privateKeyPem: await readFile(process.env.OIDC_KEY_FILE, 'utf8') };
   }
-  createServer({ store, chain, adminToken, requireAccount: process.env.ALLOW_ANONYMOUS_GAMES !== '1', office, owners, guardian, postcardsOpen, oidc,
+  // Pip as the forum's other voice: the forum's webhook secret, its address, and an API key for the user pip.
+  const hookSecret = process.env.COMMUNITY_HOOK_SECRET || '', forumUrl = process.env.FORUM_URL || '', forumKey = process.env.FORUM_API_KEY || '';
+  const forumVoice = hookSecret.length >= 32 && /^https:\/\/[a-z0-9.-]+$/.test(forumUrl) && forumKey ? { hookSecret, forumUrl, forumKey,
+    categories: (process.env.FORUM_OTHER_VOICE_CATEGORIES || '').split(',').map(Number).filter((n) => Number.isInteger(n) && n > 0) } : null;
+  createServer({ store, chain, adminToken, requireAccount: process.env.ALLOW_ANONYMOUS_GAMES !== '1', office, owners, guardian, postcardsOpen, oidc, forumVoice,
     postcardDir: process.env.POSTCARD_DIR || path.join(ROOT, 'data', 'postcards') }).listen(port, '127.0.0.1', () => {
     console.log(`Violent Night is running on http://localhost:${port} (storage: ${store.kind}${chain ? `, chain: ${chain.status().chainId}` : ''})`);
     if (chain) chain.start();
