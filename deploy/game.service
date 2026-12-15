@@ -22,7 +22,8 @@ WorkingDirectory=/opt/game/current
 ExecStart=/usr/bin/node server/server.js
 # Safe values for when the file below does not set them. SQLITE_PATH matters most: without it the game would
 # try to keep its database inside the release, which it is not allowed to write to.
-Environment=PORT=8080 TRUST_PROXY=1 SQLITE_PATH=/var/lib/game/life.db
+# The back office's database (ChatGPT's money and usage) and the kids' postcards live there too.
+Environment=PORT=8080 TRUST_PROXY=1 SQLITE_PATH=/var/lib/game/life.db OFFICE_DB_PATH=/var/lib/game/office.db POSTCARD_DIR=/var/lib/game/postcards
 # Secrets and the storage choice live in a separate file that only root can read, never in this repository.
 # vps-setup.sh makes it with fresh secrets. By hand, start from deploy/game.env.example: ADMIN_TOKEN, the optional
 # OPENAI_API_KEY, and STORAGE=sqlite or firestore (with FIREBASE_PROJECT_ID and FIREBASE_CREDENTIALS_FILE pointing
@@ -40,7 +41,8 @@ UMask=0077
 # ---------- The cage ----------
 # If someone finds a hole in the game, these lines limit what they can do with it. The game may not gain new
 # rights, sees its own empty /tmp, cannot write anywhere but /var/lib/game, cannot see /home or /root, cannot
-# touch devices or the kernel, and may only use the network.
+# touch devices or the kernel, and may only use the network. It may start ffmpeg (for kids' postcards), which then
+# lives in the same cage.
 NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=strict

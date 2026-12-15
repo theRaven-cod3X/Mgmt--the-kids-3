@@ -1,0 +1,361 @@
+// The back office's own database (one SQLite file, data/office.db by default): what ChatGPT costs, the monthly money
+// for Pip's voice and for the guardian, the wallets with roles and tags, the back office's sessions, and the kids'
+// pictures and films waiting for the owner. It holds no player's words, no picture before the guardian said yes, and
+// no network address.
+//
+// The money never runs over. Before every call to OpenAI the worst it could cost is set aside: every byte of the
+// request counted as a token (a token is never shorter than a byte), every picture as IMAGE_TOKENS, and the whole
+// answer as long as max_completion_tokens allows. Only when that still fits under the month's money and the day's
+// share is the call made. Afterwards the real cost from OpenAI's answer replaces what was set aside. A call that never
+// answered (a timeout, a lost connection) keeps its worst case as spent.
+import { mkdirSync } from 'node:fs';
+import path from 'node:path';
+import { createHash, randomBytes } from 'node:crypto';
+import { DatabaseSync } from 'node:sqlite';
+
+/** @typedef {'voice' | 'guardian'} Purse */
+export const PURSES = /** @type {const} */ (['voice', 'guardian']);
+// What each purse pays for. Money is counted in nano-dollars (a billionth of a US dollar), so every sum is exact.
+export const NANO = 1_000_000_000;
+export const DEFAULT_CAPS = Object.freeze({ voice: 20, guardian: 10 }); // US dollars a month: $30 in all, under €30
+export const PACE = 3; // a day may spend at most three days' even share of the month, so Pip is not silent for weeks after one busy day
+export const IMAGE_TOKENS = 2000; // set aside for each picture sent to a model (a 512-pixel picture costs far less)
+export const ROOM_TOKENS = 200; // set aside on top of the bytes, for each request's own wrapping
+
+// OpenAI's standard prices in US dollars per million tokens, as checked on 15 December 2026 at
+// https://developers.openai.com/api/docs/pricing. OPENAI_PRICES in game.env can add or replace models:
+// {"gpt-6-luna": {"in": 0.10, "out": 0.50}}. A model with no price is never called: its cost could not be capped.
+export const PRICES_CHECKED = '2026-12-15';
+/** @typedef {{ in: number, out: number }} Price US dollars per million input and output tokens */
+/** @type {Readonly<Record<string, Price>>} */
+export const PRICES = Object.freeze({
+  'gpt-6-luna': { in: 0.10, out: 0.50 },
+  'gpt-5.6-luna': { in: 0.20, out: 1.20 },
+  'gpt-5.4-mini': { in: 0.75, out: 4.50 },
+  'gpt-5.4-nano': { in: 0.20, out: 1.25 },
+  'gpt-4.1-mini': { in: 0.40, out: 1.60 },
+  'gpt-4o-mini': { in: 0.15, out: 0.60 },
+});
+
+/** A model's price: its own name, or its name with a date (gpt-4o-mini-2024-07-18). @param {string} model @param {Record<string, Price>} prices @returns {Price | null} */
+export function priceOf(model, prices = PRICES) {
+  if (Object.hasOwn(prices, model)) return prices[model];
+  const base = model.replace(/-\d{4}-\d{2}-\d{2}$/, '');
+  return Object.hasOwn(prices, base) ? prices[base] : null;
+}
+/** Prices from OPENAI_PRICES, laid over the built-in ones; a bad value is ignored. @param {string | undefined} text @returns {Record<string, Price>} */
+export function pricesFrom(text) {
+  /** @type {Record<string, Price>} */
+  const out = { ...PRICES };
+  if (!text) return out;
+  try {
+    const given = /** @type {unknown} */ (JSON.parse(text));
+    if (given && typeof given === 'object') {
+      for (const [model, p] of Object.entries(/** @type {Record<string, unknown>} */ (given))) {
+        const price = /** @type {{ in?: unknown, out?: unknown }} */ (p);
+        if (price && typeof price.in === 'number' && typeof price.out === 'number' && price.in >= 0 && price.out >= 0) out[model] = { in: price.in, out: price.out };
+      }
+    }
+  } catch { /* the built-in prices stay */ }
+  return out;
+}
+/** Nano-dollars per token, from dollars per million tokens. @param {number} usdPerMillion */
+const perToken = (usdPerMillion) => Math.round(usdPerMillion * 1000);
+/** The most a call could cost, in nano-dollars. @param {Price} price @param {{ bodyBytes: number, images?: number, maxOutput: number }} call */
+export const worstCase = (price, { bodyBytes, images = 0, maxOutput }) =>
+  (bodyBytes + ROOM_TOKENS + images * IMAGE_TOKENS) * perToken(price.in) + maxOutput * perToken(price.out);
+/** What a call did cost, from the token counts in OpenAI's answer. @param {Price} price @param {number} input @param {number} output */
+export const costOf = (price, input, output) => input * perToken(price.in) + output * perToken(price.out);
+
+// ---------- tags: what the DAO and the NFTs may know about a wallet ----------
+// given: 'settings' (game.env only), 'owner' (granted in the back office), 'auto' (worked out from the game's own records).
+// None of them weighs in a vote: one member, one vote (the Charter, Part I). On the chain they are badges, never money.
+/** @typedef {'founder' | 'funder' | 'pip-patron' | 'founding-member' | 'member' | 'active' | 'asleep' | 'community' | 'validator' | 'senator'} Tag */
+/** @type {Readonly<Record<Tag, { label: string, given: 'settings' | 'owner' | 'auto', means: string }>>} */
+export const TAGS = Object.freeze({
+  founder: { label: 'The first stone', given: 'settings', means: 'The Founder, who started the game. There is one.' },
+  funder: { label: 'Funder', given: 'owner', means: 'May open the back office to see what Pip and the guardian spend.' },
+  'pip-patron': { label: 'Pip’s patron', given: 'owner', means: 'Paid towards Pip’s voice.' },
+  'founding-member': { label: 'Founding member', given: 'auto', means: 'Joined the DAO before the founding term ends (25 April 2030).' },
+  member: { label: 'Member', given: 'auto', means: 'Joined the DAO with this wallet.' },
+  active: { label: 'Active', given: 'auto', means: 'Shared a game in the last 30 days.' },
+  asleep: { label: 'Asleep', given: 'auto', means: 'A member who has not played for a year (the Charter, Part II). Every right stays.' },
+  community: { label: 'Community', given: 'owner', means: 'Takes part in the forum or the wiki.' },
+  validator: { label: 'The watch', given: 'owner', means: 'Keeps the chain as a validator, by the Assembly’s licence.' },
+  senator: { label: 'The seat', given: 'owner', means: 'Holds a seat in the Senate.' },
+});
+export const TAG_NAMES = /** @type {Tag[]} */ (Object.keys(TAGS));
+export const HANDOVER = '2030-04-25'; // the end of the founding term (crossroads/roadmap.js)
+const DAY_MS = 86_400_000;
+
+// A wallet address as kept here: an Ethereum address in lower case, or a cosmos1… address.
+export const WALLET = /^(0x[0-9a-f]{40}|cosmos1[02-9ac-hj-np-z]{38,58})$/;
+
+/**
+ * @typedef {object} OfficeOptions
+ * @property {string} dbPath ':memory:' for tests
+ * @property {Partial<Record<Purse, number>>} [caps] US dollars a month
+ * @property {Record<string, Price>} [prices]
+ * @property {() => Date} [now]
+ */
+/** @typedef {{ ok: true, id: number, purse: Purse, reserved: number, price: Price, month: string, day: string } | { ok: false, why: 'month' | 'day' | 'price', until: string | null }} Ticket */
+/** @typedef {{ prompt_tokens?: unknown, completion_tokens?: unknown, input_tokens?: unknown, output_tokens?: unknown }} Usage */
+
+/** @param {OfficeOptions} options */
+export function createOffice({ dbPath, caps = {}, prices = PRICES, now = () => new Date() }) {
+  if (dbPath !== ':memory:') mkdirSync(path.dirname(dbPath), { recursive: true });
+  const db = new DatabaseSync(dbPath);
+  db.exec(`PRAGMA journal_mode = WAL;
+    -- One row for every call to OpenAI: when, for what, which model, and what it cost. Never what was said.
+    CREATE TABLE IF NOT EXISTS ai_calls (
+      id INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT NOT NULL, month TEXT NOT NULL, day TEXT NOT NULL,
+      purse TEXT NOT NULL, purpose TEXT NOT NULL, model TEXT NOT NULL, audience TEXT,
+      reserved INTEGER NOT NULL, cost INTEGER, input_tokens INTEGER, output_tokens INTEGER,
+      outcome TEXT NOT NULL -- running, ok, error (not charged), timeout or lost (charged as reserved), refused (no money left), free
+    );
+    CREATE INDEX IF NOT EXISTS ai_calls_month ON ai_calls (month, purse);
+    -- The meta-database: running totals by month and by day, so the money check is one read.
+    CREATE TABLE IF NOT EXISTS purse_months (month TEXT, purse TEXT, spent INTEGER NOT NULL DEFAULT 0, held INTEGER NOT NULL DEFAULT 0,
+      calls INTEGER NOT NULL DEFAULT 0, refused INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (month, purse));
+    CREATE TABLE IF NOT EXISTS purse_days (day TEXT, purse TEXT, spent INTEGER NOT NULL DEFAULT 0, held INTEGER NOT NULL DEFAULT 0,
+      calls INTEGER NOT NULL DEFAULT 0, refused INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (day, purse));
+    -- Wallets the back office knows: an owner's grant, a DAO member's last game, a member's choice to show badges on the chain.
+    CREATE TABLE IF NOT EXISTS wallets (address TEXT PRIMARY KEY, linked TEXT, added_at TEXT NOT NULL, last_seen TEXT,
+      badges_public INTEGER NOT NULL DEFAULT 0, badges_public_at TEXT);
+    CREATE TABLE IF NOT EXISTS wallet_tags (address TEXT NOT NULL, tag TEXT NOT NULL, since TEXT NOT NULL, by_whom TEXT NOT NULL, note TEXT,
+      PRIMARY KEY (address, tag));
+    CREATE TABLE IF NOT EXISTS tag_log (id INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT NOT NULL, address TEXT NOT NULL, tag TEXT NOT NULL,
+      action TEXT NOT NULL, by_whom TEXT NOT NULL, note TEXT);
+    CREATE TABLE IF NOT EXISTS office_sessions (hash TEXT PRIMARY KEY, address TEXT NOT NULL, role TEXT NOT NULL, expires_at TEXT NOT NULL);
+    -- Kids' pictures and films the guardian let through, until the owner has seen them (erased after erase_after at the latest).
+    CREATE TABLE IF NOT EXISTS postcards (id TEXT PRIMARY KEY, at TEXT NOT NULL, kind TEXT NOT NULL, status TEXT NOT NULL, reason TEXT,
+      file TEXT, bytes INTEGER, seen_at TEXT, erase_after TEXT);`);
+  const capOf = /** @param {Purse} p */ (p) => Math.round((caps[p] ?? DEFAULT_CAPS[p]) * NANO);
+  const iso = () => now().toISOString();
+  /** @param {string} month YYYY-MM */
+  const daysIn = (month) => new Date(Date.UTC(Number(month.slice(0, 4)), Number(month.slice(5, 7)), 0)).getUTCDate();
+  /** @param {Purse} p @param {string} month */
+  const dayCapOf = (p, month) => Math.ceil(capOf(p) * PACE / daysIn(month));
+  /** @param {string} month */
+  const nextMonth = (month) => new Date(Date.UTC(Number(month.slice(0, 4)), Number(month.slice(5, 7)), 1)).toISOString().slice(0, 10);
+  /** @param {string} day */
+  const nextDay = (day) => new Date(Date.parse(day) + DAY_MS).toISOString().slice(0, 10);
+
+  const tx = /** @param {() => void} work */ (work) => {
+    db.exec('BEGIN IMMEDIATE');
+    try { work(); db.exec('COMMIT'); } catch (error) { db.exec('ROLLBACK'); throw error; }
+  };
+  const ensure = db.prepare('INSERT OR IGNORE INTO purse_months (month, purse) VALUES (?, ?)');
+  const ensureDay = db.prepare('INSERT OR IGNORE INTO purse_days (day, purse) VALUES (?, ?)');
+  const monthRow = db.prepare('SELECT spent, held, calls, refused FROM purse_months WHERE month = ? AND purse = ?');
+  const dayRow = db.prepare('SELECT spent, held, calls, refused FROM purse_days WHERE day = ? AND purse = ?');
+  const addMonth = db.prepare('UPDATE purse_months SET spent = spent + ?, held = held + ?, calls = calls + ?, refused = refused + ? WHERE month = ? AND purse = ?');
+  const addDay = db.prepare('UPDATE purse_days SET spent = spent + ?, held = held + ?, calls = calls + ?, refused = refused + ? WHERE day = ? AND purse = ?');
+  const insertCall = db.prepare(`INSERT INTO ai_calls (at, month, day, purse, purpose, model, audience, reserved, cost, outcome)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`);
+  /** @param {string} month @param {string} day @param {Purse} p @param {number} spent @param {number} held @param {number} calls @param {number} refused */
+  const count = (month, day, p, spent, held, calls, refused) => {
+    ensure.run(month, p); ensureDay.run(day, p);
+    addMonth.run(spent, held, calls, refused, month, p);
+    addDay.run(spent, held, calls, refused, day, p);
+  };
+  /** @typedef {{ spent: number, held: number, calls: number, refused: number }} Totals */
+  /** @param {unknown} row @returns {Totals} */
+  const totals = (row) => { const r = /** @type {Totals | undefined} */ (row); return { spent: r ? Number(r.spent) : 0, held: r ? Number(r.held) : 0, calls: r ? Number(r.calls) : 0, refused: r ? Number(r.refused) : 0 }; };
+
+  // A call that was running when the server stopped is counted as spent, at its worst case.
+  tx(() => {
+    for (const r of /** @type {{ id: number, month: string, day: string, purse: Purse, reserved: number }[]} */ (/** @type {unknown} */ (db.prepare("SELECT id, month, day, purse, reserved FROM ai_calls WHERE outcome = 'running'").all()))) {
+      db.prepare("UPDATE ai_calls SET outcome = 'lost', cost = reserved WHERE id = ?").run(r.id);
+      count(r.month, r.day, r.purse, r.reserved, -r.reserved, 0, 0);
+    }
+  });
+
+  const purse = {
+    /**
+     * Sets aside the most a call could cost, or says why it cannot be made.
+     * @param {Purse} p @param {{ model: string, bodyBytes: number, images?: number, maxOutput: number, purpose: string, audience?: string | null }} call
+     * @returns {Ticket}
+     */
+    open(p, call) {
+      const at = iso(), month = at.slice(0, 7), day = at.slice(0, 10), price = priceOf(call.model, prices);
+      /** @type {Ticket} */
+      let ticket = { ok: false, why: 'price', until: null };
+      tx(() => {
+        const refuse = /** @param {'month' | 'day' | 'price'} why @param {string | null} until */ (why, until) => {
+          insertCall.run(at, month, day, p, call.purpose, call.model, call.audience ?? null, 0, 0, 'refused');
+          count(month, day, p, 0, 0, 0, 1);
+          ticket = { ok: false, why, until };
+        };
+        if (!price) return refuse('price', null);
+        const worst = worstCase(price, call);
+        const m = totals(monthRow.get(month, p)), d = totals(dayRow.get(day, p));
+        if (m.spent + m.held + worst > capOf(p)) return refuse('month', nextMonth(month));
+        if (d.spent + d.held + worst > dayCapOf(p, month)) return refuse('day', nextDay(day));
+        const id = Number(insertCall.run(at, month, day, p, call.purpose, call.model, call.audience ?? null, worst, null, 'running').lastInsertRowid);
+        count(month, day, p, 0, worst, 1, 0);
+        ticket = { ok: true, id, purse: p, reserved: worst, price, month, day };
+      });
+      return ticket;
+    },
+    /**
+     * Puts the real cost in place of what was set aside. usage from OpenAI's answer; without it, 'error' (OpenAI
+     * answered with an error, which it does not charge) costs nothing, and anything else costs the worst case.
+     * @param {Ticket} ticket @param {{ outcome: 'ok' | 'error' | 'timeout' | 'lost', usage?: Usage | null }} result
+     */
+    close(ticket, { outcome, usage = null }) {
+      if (!ticket.ok) return;
+      const input = Number(usage?.prompt_tokens ?? usage?.input_tokens), output = Number(usage?.completion_tokens ?? usage?.output_tokens);
+      const known = Number.isInteger(input) && Number.isInteger(output) && input >= 0 && output >= 0;
+      const cost = known ? costOf(ticket.price, input, output) : outcome === 'error' ? 0 : ticket.reserved;
+      tx(() => {
+        db.prepare('UPDATE ai_calls SET cost = ?, input_tokens = ?, output_tokens = ?, outcome = ? WHERE id = ? AND outcome = \'running\'')
+          .run(cost, known ? input : null, known ? output : null, outcome, ticket.id);
+        count(ticket.month, ticket.day, ticket.purse, cost, -ticket.reserved, 0, 0);
+      });
+    },
+    /** A call that costs nothing (OpenAI's moderation check), counted for the record. @param {Purse} p @param {string} purpose @param {string} model @param {string | null} [audience] */
+    free(p, purpose, model, audience = null) {
+      const at = iso();
+      insertCall.run(at, at.slice(0, 7), at.slice(0, 10), p, purpose, model, audience, 0, 0, 'free');
+    },
+    /** Where a purse stands now. @param {Purse} p */
+    status(p) {
+      const at = iso(), month = at.slice(0, 7), day = at.slice(0, 10);
+      const m = totals(monthRow.get(month, p)), d = totals(dayRow.get(day, p)), cap = capOf(p), dayCap = dayCapOf(p, month);
+      return { purse: p, month, cap, spent: m.spent, held: m.held, left: Math.max(0, cap - m.spent - m.held), calls: m.calls, refused: m.refused,
+        day, dayCap, daySpent: d.spent, dayLeft: Math.max(0, Math.min(dayCap - d.spent - d.held, cap - m.spent - m.held)) };
+    },
+  };
+
+  // ---------- usage: the meta-database read back ----------
+  const usage = {
+    /** One month at a glance. @param {string} [month] YYYY-MM */
+    summary(month = iso().slice(0, 7)) {
+      const purses = PURSES.map((p) => { const t = totals(monthRow.get(month, p)); return { purse: p, cap: capOf(p), dayCap: dayCapOf(p, month), ...t }; });
+      const group = /** @param {string} column */ (column) => /** @type {{ key: string | null, purse: string, calls: number, cost: number }[]} */ (/** @type {unknown} */ (
+        db.prepare(`SELECT ${column} AS key, purse, COUNT(*) AS calls, COALESCE(SUM(cost), 0) AS cost FROM ai_calls WHERE month = ? GROUP BY ${column}, purse ORDER BY cost DESC`).all(month)));
+      const days = /** @type {{ day: string, purse: string, spent: number, calls: number, refused: number }[]} */ (/** @type {unknown} */ (
+        db.prepare('SELECT day, purse, spent, calls, refused FROM purse_days WHERE day LIKE ? ORDER BY day').all(`${month}-%`)));
+      const months = /** @type {{ month: string, purse: string, spent: number, calls: number, refused: number }[]} */ (/** @type {unknown} */ (
+        db.prepare('SELECT month, purse, spent, calls, refused FROM purse_months ORDER BY month DESC LIMIT 24').all()));
+      const outcomes = /** @type {{ key: string, calls: number }[]} */ (/** @type {unknown} */ (
+        db.prepare('SELECT outcome AS key, COUNT(*) AS calls FROM ai_calls WHERE month = ? GROUP BY outcome').all(month)));
+      return { month, nano: NANO, pricesChecked: PRICES_CHECKED, purses, byPurpose: group('purpose'), byModel: group('model'), byAudience: group('audience'), outcomes, days, months };
+    },
+    /** The month's calls, newest first. @param {{ month?: string, limit?: number }} [q] */
+    calls({ month = iso().slice(0, 7), limit = 200 } = {}) {
+      return /** @type {object[]} */ (db.prepare(`SELECT id, at, purse, purpose, model, audience, reserved, cost, input_tokens AS inputTokens,
+        output_tokens AS outputTokens, outcome FROM ai_calls WHERE month = ? ORDER BY id DESC LIMIT ?`).all(month, Math.min(Math.max(1, limit), 1000)));
+    },
+  };
+
+  // ---------- wallets and their tags ----------
+  /** @param {string} address */
+  const ensureWallet = (address) => db.prepare('INSERT OR IGNORE INTO wallets (address, added_at) VALUES (?, ?)').run(address, iso());
+  const wallets = {
+    /** A game was shared with this wallet: the last time is all that is kept. @param {string} address */
+    seen(address) { if (!WALLET.test(address)) return; ensureWallet(address); db.prepare('UPDATE wallets SET last_seen = ? WHERE address = ?').run(iso(), address); },
+    /** @param {string} address @param {Tag} tag @param {string} by @param {string | null} [note] */
+    grant(address, tag, by, note = null) {
+      tx(() => {
+        ensureWallet(address);
+        db.prepare('INSERT OR REPLACE INTO wallet_tags (address, tag, since, by_whom, note) VALUES (?, ?, ?, ?, ?)').run(address, tag, iso(), by, note);
+        db.prepare('INSERT INTO tag_log (at, address, tag, action, by_whom, note) VALUES (?, ?, ?, ?, ?, ?)').run(iso(), address, tag, 'grant', by, note);
+      });
+    },
+    /** @param {string} address @param {Tag} tag @param {string} by @param {string | null} [note] @returns {boolean} */
+    revoke(address, tag, by, note = null) {
+      let gone = false;
+      tx(() => {
+        gone = Number(db.prepare('DELETE FROM wallet_tags WHERE address = ? AND tag = ?').run(address, tag).changes) > 0;
+        if (gone) db.prepare('INSERT INTO tag_log (at, address, tag, action, by_whom, note) VALUES (?, ?, ?, ?, ?, ?)').run(iso(), address, tag, 'revoke', by, note);
+      });
+      return gone;
+    },
+    /** The Cosmos member address an Ethereum wallet belongs to, as the owner recorded it. @param {string} address @param {string | null} linked */
+    link(address, linked) { ensureWallet(address); db.prepare('UPDATE wallets SET linked = ? WHERE address = ?').run(linked, address); },
+    /** The member's own choice to show their badges on the chain. @param {string} address @param {boolean} on */
+    showBadges(address, on) { ensureWallet(address); db.prepare('UPDATE wallets SET badges_public = ?, badges_public_at = ? WHERE address = ?').run(on ? 1 : 0, iso(), address); },
+    /** @param {string} address */
+    get(address) {
+      const w = /** @type {{ address: string, linked: string | null, added_at: string, last_seen: string | null, badges_public: number, badges_public_at: string | null } | undefined} */ (
+        /** @type {unknown} */ (db.prepare('SELECT * FROM wallets WHERE address = ?').get(address)));
+      const tags = /** @type {{ tag: Tag, since: string, by_whom: string, note: string | null }[]} */ (/** @type {unknown} */ (
+        db.prepare('SELECT tag, since, by_whom, note FROM wallet_tags WHERE address = ? ORDER BY since').all(address)));
+      return { address, linked: w ? w.linked : null, addedAt: w ? w.added_at : null, lastSeen: w ? w.last_seen : null, badgesPublic: !!(w && w.badges_public),
+        tags: tags.map((t) => ({ tag: t.tag, since: t.since, by: t.by_whom, note: t.note })) };
+    },
+    list() {
+      const rows = /** @type {{ address: string }[]} */ (/** @type {unknown} */ (db.prepare('SELECT address FROM wallets ORDER BY added_at').all()));
+      return rows.map((r) => wallets.get(r.address));
+    },
+    log(limit = 200) {
+      return /** @type {object[]} */ (db.prepare('SELECT at, address, tag, action, by_whom AS by, note FROM tag_log ORDER BY id DESC LIMIT ?').all(limit));
+    },
+  };
+
+  /**
+   * Every tag of a wallet: the ones granted here, and the ones worked out from the game's own records.
+   * @param {string} address @param {{ owners: string[], member: { joinedAt: string } | null }} facts
+   * @returns {Tag[]}
+   */
+  const tagsOf = (address, { owners, member }) => {
+    const w = wallets.get(address), out = new Set(w.tags.map((t) => t.tag));
+    if (owners.includes(address)) out.add('founder');
+    const at = now().getTime(), seen = w.lastSeen ? Date.parse(w.lastSeen) : null;
+    if (member) {
+      out.add('member');
+      if (member.joinedAt < HANDOVER) out.add('founding-member');
+      const since = seen ?? Date.parse(member.joinedAt);
+      if (at - since > 365 * DAY_MS) out.add('asleep');
+    }
+    if (seen !== null && at - seen <= 30 * DAY_MS) out.add('active');
+    return TAG_NAMES.filter((t) => out.has(t));
+  };
+
+  // ---------- the back office's sessions ----------
+  /** @type {(token: string) => string} */
+  const hashOf = (token) => createHash('sha256').update(token).digest('hex');
+  const sessions = {
+    /** @param {string} address @param {string} role @param {number} ms @returns {{ token: string, expiresAt: string }} */
+    start(address, role, ms) {
+      const token = randomBytes(32).toString('base64url'), expiresAt = new Date(now().getTime() + ms).toISOString();
+      db.prepare('DELETE FROM office_sessions WHERE expires_at < ?').run(iso());
+      db.prepare('INSERT INTO office_sessions (hash, address, role, expires_at) VALUES (?, ?, ?, ?)').run(hashOf(token), address, role, expiresAt);
+      return { token, expiresAt };
+    },
+    /** @param {string} token @returns {{ address: string, role: string, expiresAt: string } | null} */
+    get(token) {
+      const r = /** @type {{ address: string, role: string, expires_at: string } | undefined} */ (/** @type {unknown} */ (db.prepare('SELECT address, role, expires_at FROM office_sessions WHERE hash = ?').get(hashOf(token))));
+      return r && r.expires_at > iso() ? { address: r.address, role: r.role, expiresAt: r.expires_at } : null;
+    },
+    /** @param {string} token */
+    end(token) { db.prepare('DELETE FROM office_sessions WHERE hash = ?').run(hashOf(token)); },
+  };
+
+  // ---------- kids' postcards ----------
+  /** @typedef {{ id: string, at: string, kind: string, status: string, reason: string | null, file: string | null, bytes: number | null, seenAt: string | null, eraseAfter: string | null }} Postcard */
+  /** @param {unknown} row @returns {Postcard} */
+  const toPostcard = (row) => { const r = /** @type {Record<string, string | number | null>} */ (row); return { id: String(r.id), at: String(r.at), kind: String(r.kind), status: String(r.status),
+    reason: r.reason === null ? null : String(r.reason), file: r.file === null ? null : String(r.file), bytes: r.bytes === null ? null : Number(r.bytes),
+    seenAt: r.seen_at === null ? null : String(r.seen_at), eraseAfter: r.erase_after === null ? null : String(r.erase_after) }; };
+  const postcards = {
+    /** @param {Postcard} p */
+    add(p) { db.prepare('INSERT INTO postcards (id, at, kind, status, reason, file, bytes, seen_at, erase_after) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)').run(p.id, p.at, p.kind, p.status, p.reason, p.file, p.bytes, p.seenAt, p.eraseAfter); },
+    /** @param {string} id @returns {Postcard | null} */
+    get(id) { const r = db.prepare('SELECT * FROM postcards WHERE id = ?').get(id); return r ? toPostcard(r) : null; },
+    /** Waiting and seen ones (with a file); refused ones are only counted. @param {string} [status] */
+    list(status) { return (status ? db.prepare('SELECT * FROM postcards WHERE status = ? ORDER BY at DESC LIMIT 500').all(status) : db.prepare("SELECT * FROM postcards WHERE status IN ('new', 'seen') ORDER BY at DESC LIMIT 500").all()).map(toPostcard); },
+    counts() { return /** @type {{ status: string, reason: string | null, n: number }[]} */ (/** @type {unknown} */ (db.prepare('SELECT status, reason, COUNT(*) AS n FROM postcards GROUP BY status, reason').all())); },
+    /** @param {string} id */
+    seen(id) { db.prepare("UPDATE postcards SET status = 'seen', seen_at = ? WHERE id = ? AND status = 'new'").run(iso(), id); },
+    /** The file is gone; the row stays as a count, with no file. @param {string} id @param {string} [why] */
+    erased(id, why = 'erased') { db.prepare("UPDATE postcards SET status = ?, file = NULL WHERE id = ?").run(why, id); },
+    /** Postcards whose time is up. @returns {Postcard[]} */
+    due() { return db.prepare("SELECT * FROM postcards WHERE status IN ('new', 'seen') AND erase_after < ?").all(iso()).map(toPostcard); },
+  };
+
+  return { purse, usage, wallets, tagsOf, sessions, postcards, capOf, close: () => db.close() };
+}
+/** @typedef {ReturnType<typeof createOffice>} Office */

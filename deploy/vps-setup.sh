@@ -351,7 +351,7 @@ update_system() {
   apt_get --with-new-pkgs upgrade
   # git fetches the code, curl asks the game if it is well, sqlite3 copies the database, ufw is the firewall,
   # gnupg and ca-certificates check downloads, openssl makes the secrets, nano is the editor the guide uses.
-  apt_get install ca-certificates curl gnupg git ufw unattended-upgrades sqlite3 openssl nano
+  apt_get install ca-certificates curl gnupg git ufw unattended-upgrades sqlite3 openssl nano ffmpeg  # ffmpeg: the guardian's fresh copy of kids' postcards
 }
 
 # ---------- Step 3 ----------

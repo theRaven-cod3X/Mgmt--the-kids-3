@@ -1,0 +1,49 @@
+/* The back office: a plain working page in the game's own colours. */
+.office-body { overflow-y: auto; }
+.office { max-width: 1080px; margin: 0 auto; padding: 24px clamp(16px, 4vw, 40px) 64px; display: flex; flex-direction: column; gap: 22px; }
+.office-head { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; align-items: center; }
+.office-home { grid-column: 1 / -1; font-weight: 800; text-decoration: none; }
+.office-purse { width: 64px; height: 64px; grid-row: span 2; }
+.office-head h1 { font-size: clamp(28px, 4vw, 40px); }
+.office-head .soft { grid-column: 2; max-width: 62ch; }
+.office-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.office-note { min-height: 1.4em; color: var(--soft); }
+.office-note.bad { color: var(--wine, #7A1F3D); font-weight: 800; }
+.office .card { max-width: none; }
+.office-section { display: flex; flex-direction: column; gap: 14px; }
+.office-section > h2 { font-size: 28px; }
+.purses { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+.purse { display: flex; flex-direction: column; gap: 10px; padding: 18px; border: 2px solid var(--ink); border-radius: 18px; background: var(--paper, #fff); }
+.purse h3 { margin: 0; font-family: 'Fredoka', sans-serif; font-size: 22px; font-weight: 600; }
+.purse .big { font-family: 'Fredoka', sans-serif; font-size: 34px; }
+.bar { position: relative; height: 18px; border: 2px solid var(--ink); border-radius: 999px; overflow: hidden; background: var(--sand); }
+.bar span { position: absolute; inset: 0 auto 0 0; background: var(--go-fill, #1F7A45); }
+.bar span.held { background: var(--gold); }
+.bar.full span { background: var(--wine, #7A1F3D); }
+.facts { display: grid; grid-template-columns: auto 1fr; gap: 2px 14px; font-size: 16px; margin: 0; }
+.facts dt { color: var(--soft); } .facts dd { margin: 0; font-weight: 800; }
+.office table { width: 100%; border-collapse: collapse; font-size: 15.5px; }
+.office th, .office td { text-align: start; padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.office th { font-family: 'Fredoka', sans-serif; font-weight: 600; color: var(--soft); }
+.office td.num, .office th.num { text-align: end; font-variant-numeric: tabular-nums; }
+.table-wrap { overflow-x: auto; border: 2px solid var(--ink); border-radius: 14px; background: var(--paper, #fff); }
+.days { display: flex; align-items: flex-end; gap: 3px; height: 120px; padding: 10px; border: 2px solid var(--ink); border-radius: 14px; background: var(--paper, #fff); }
+.days i { flex: 1; min-width: 4px; background: var(--go-fill, #1F7A45); border-radius: 3px 3px 0 0; }
+.days i.refused { background: var(--wine, #7A1F3D); }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; padding: 0; margin: 0; list-style: none; }
+.tags li { padding: 3px 10px; border: 2px solid var(--ink); border-radius: 999px; font-size: 13.5px; font-weight: 800; background: var(--paper, #fff); }
+.tags li.auto { border-style: dashed; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+.postcard { display: flex; flex-direction: column; gap: 8px; padding: 10px; border: 2px solid var(--ink); border-radius: 16px; background: var(--paper, #fff); }
+.postcard img, .postcard video { width: 100%; aspect-ratio: 4 / 3; object-fit: contain; background: var(--sand); border-radius: 10px; }
+.postcard .btn { min-height: 44px; padding: 0 16px; }
+.office select, .office input[type="text"] { min-height: 44px; padding: 0 12px; font: inherit; border: 2px solid var(--ink); border-radius: 12px; background: var(--paper, #fff); color: var(--ink); }
+.mono { font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace; font-size: 14px; overflow-wrap: anywhere; }
+@media (max-width: 560px) { .office-head { grid-template-columns: 1fr; } .office-purse { grid-row: auto; } .office-head .soft { grid-column: 1; } }
+.office .tags { align-self: flex-start; }
+.office .tags li { flex: none; }
+.office input[type="checkbox"] { width: 24px; height: 24px; min-height: 0; flex: none; accent-color: var(--go-fill, #1F7A45); }
+.office label.office-row { flex-wrap: nowrap; align-items: flex-start; }
+.office-section { margin-top: 18px; }
+.days i { max-width: 28px; }
+.office .card ul.tags, .office ul.tags { flex-direction: row; flex-wrap: wrap; padding: 0; gap: 6px; color: var(--ink); }

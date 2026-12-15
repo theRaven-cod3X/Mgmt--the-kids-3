@@ -11,6 +11,9 @@ import { createRun, createWorld, mosaic, newGameId, place, placeContinued, sizes
 import { worldFacts } from '../public/traits.js';
 import { AGE_GROUPS, VALUES, LANGUAGES, MILESTONE, PRIVACY_CONTACT } from '../public/config.js';
 import { createPipWriter, createPipChat, CHAT_TURNS, CHAT_TEXT_MAX } from './pip.js';
+import { createOffice } from './office.js';
+import { createOfficeApi } from './office-api.js';
+import { createGuardian } from './guardian.js';
 import { rudeText, needsCare, suggestNickname } from '../public/nickname.js';
 import { REPORT_KINDS, REPORT_REASONS, REPORT_REF, REPORT_STATUSES, REPORTS_TO_HIDE, REPORT_KEEP_DAYS, REPORT_STATEMENT_MAX, cleanWords, nameKey } from '../public/reports.js';
 import { handleFor, TAG } from '../public/handle.js';
@@ -61,12 +64,19 @@ import { daoMessage, dayLedger, gameProof, merklePath, verifyWalletSignature } f
  * @property {number} [chatVisitorCap] chat messages one visitor may send to the AI in a UTC day
  * @property {number} [reportVisitorCap] reports one visitor may send in a UTC day
  * @property {number} [reportDailyCap] reports the whole server takes in a UTC day
+ * @property {import('./office.js').Office} [office] the back office's database: ChatGPT's money and usage, wallets and tags, postcards
+ * @property {import('./guardian.js').Guardian | null} [guardian] checks kids' postcards before anything is kept
+ * @property {string[]} [owners] wallets that open the whole back office (OFFICE_OWNER_WALLETS)
+ * @property {string} [officeDomain] the site's host name, for Sign-In with Ethereum (OFFICE_DOMAIN)
+ * @property {string} [postcardDir] where kept postcards live
+ * @property {boolean} [postcardsOpen] KIDS_POSTCARDS=1
+ * @property {number} [postcardVisitorCap] postcards one visitor may send in a UTC day
  */
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const PUBLIC = path.join(ROOT, 'public');
 /** @type {Record<string, string>} */
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.svg': 'image/svg+xml', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml; charset=utf-8', '.png': 'image/png', '.ico': 'image/x-icon', '.webmanifest': 'application/manifest+json' };
+const TYPES = { '.pdf': 'application/pdf', '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.svg': 'image/svg+xml', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml; charset=utf-8', '.png': 'image/png', '.ico': 'image/x-icon', '.webmanifest': 'application/manifest+json' };
 // The Android app (Tauri) serves the game's files itself and calls this API from its own origin.
 const APP_ORIGINS = new Set(['tauri://localhost', 'http://tauri.localhost', 'https://tauri.localhost']);
 const NO_CACHE = new Set(['.html', '.webmanifest']);
@@ -94,7 +104,7 @@ const newRef = () => 'R-' + [...randomBytes(8)].map((b) => REF_LETTERS[b % REF_L
 // style attributes set by its own code, and data: addresses for the icon. Nothing may frame it.
 const SECURITY_HEADERS = {
   // Two outside services, loaded only on the screens that need them: Cloudflare Turnstile (the bot check) and Google sign-in.
-  'content-security-policy': "default-src 'self'; script-src 'self' https://challenges.cloudflare.com https://accounts.google.com/gsi/client; style-src 'self' https://accounts.google.com/gsi/style; style-src-attr 'unsafe-inline'; img-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' https://accounts.google.com/gsi/; frame-src https://challenges.cloudflare.com https://accounts.google.com/gsi/; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+  'content-security-policy': "default-src 'self'; script-src 'self' https://challenges.cloudflare.com https://accounts.google.com/gsi/client; style-src 'self' https://accounts.google.com/gsi/style; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://accounts.google.com/gsi/; frame-src https://challenges.cloudflare.com https://accounts.google.com/gsi/; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
   'x-content-type-options': 'nosniff',
   'referrer-policy': 'no-referrer',
   'x-frame-options': 'DENY',
@@ -136,14 +146,20 @@ const capFrom = (text) => { const n = Number(text); return text !== undefined &&
 export const endOf = (g) => g.end || (g.level ? null : endState(createRun(fromDigits(g.small), fromDigits(g.big), colorOf(g.team)).finish()));
 
 /** @param {ServerOptions} [options] */
-export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'), adminToken = process.env.ADMIN_TOKEN || '', pipWriter = createPipWriter(),
-  trustProxy = process.env.TRUST_PROXY === '1', minGroup = 5, pipDailyCap = capFrom(process.env.PIP_DAILY_CAP), now = () => new Date(),
-  nicknames = createNicknameGate({ ai: createNicknameAi() }), chain = null,
-  turnstile = createTurnstile(), google = createGoogleVerifier(), accountSecret = process.env.ACCOUNT_SECRET || randomBytes(32).toString('hex'), requireAccount = false, pipChat = createPipChat(), chatDailyCap = capFrom(process.env.PIP_CHAT_DAILY_CAP ?? '1000'),
+export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'), now = () => new Date(),
+  // The office comes first: every call to OpenAI below is paid from its purses. Tests get one in memory; the server's
+  // start (at the end of this file) opens data/office.db, so the month's spending survives a restart.
+  office = createOffice({ dbPath: ':memory:', now }),
+  adminToken = process.env.ADMIN_TOKEN || '', pipWriter = createPipWriter({ purse: office.purse }),
+  trustProxy = process.env.TRUST_PROXY === '1', minGroup = 5, pipDailyCap = capFrom(process.env.PIP_DAILY_CAP),
+  nicknames = createNicknameGate({ ai: createNicknameAi({ purse: office.purse }) }), chain = null,
+  turnstile = createTurnstile(), google = createGoogleVerifier(), accountSecret = process.env.ACCOUNT_SECRET || randomBytes(32).toString('hex'), requireAccount = false, pipChat = createPipChat({ purse: office.purse }), chatDailyCap = capFrom(process.env.PIP_CHAT_DAILY_CAP ?? '1000'),
   prefixes = (process.env.DAO_PREFIXES || 'cosmos').split(',').map((p) => p.trim()).filter(Boolean),
   trackedAddresses = TRACKED_ADDRESSES, gamesDailyCap = capFrom(process.env.GAMES_DAILY_CAP ?? '200'), chatVisitorCap = capFrom(process.env.PIP_CHAT_VISITOR_CAP ?? '100'),
-  reportVisitorCap = 20, reportDailyCap = 5000 } = {}) {
+  reportVisitorCap = 20, reportDailyCap = 5000, guardian = null, owners = [], officeDomain = process.env.OFFICE_DOMAIN || 'gameoflife.digital',
+  postcardDir = path.join(ROOT, 'data', 'postcards'), postcardsOpen = false, postcardVisitorCap = 5 } = {}) {
   store = store || createSqliteStore({ dbPath });
+  const theStore = store;
   // A wallet address from any accepted chain is kept in its cosmos1… form: the same account everywhere.
   const accepted = new Set([...prefixes, ...(chain ? [chain.status().prefix] : [])]);
   /** @type {(text: unknown) => string | null} */
@@ -213,6 +229,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
     // Once a day, reports decided more than REPORT_KEEP_DAYS ago are erased: the decision itself stays (moderation).
     const day = now().toISOString().slice(0, 10);
     if (pruned !== day) { pruned = day; store.pruneReports(new Date(now().getTime() - REPORT_KEEP_DAYS * 86_400_000).toISOString()).catch(() => { pruned = ''; }); }
+    officeApi.sweep().catch(() => {});
   }, 60_000);
   sweep.unref();
 
@@ -325,6 +342,10 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
   const reportsAllowed = daily(reportVisitorCap), reportsToday = daily(reportDailyCap, 1);
   /** @type {(req: ServerRequest) => boolean} */
   const isOwner = (req) => !!adminToken && sameSecret(req.headers['x-admin-token'] || '', adminToken);
+  // The back office (wallet sign-in, money, usage, tags), the kids' postcards and the DAO's open numbers: server/office-api.js.
+  const officeApi = createOfficeApi({ office, store: theStore, guardian, send, bodyOf, tooMany, postcardsFromVisitor: daily(postcardVisitorCap), visitor,
+    owners: owners.map((o) => o.toLowerCase().startsWith('0x') ? o.toLowerCase() : account(o) || '').filter(Boolean), domain: officeDomain, minGroup, now,
+    cosmosAccount: account, postcardDir, postcardsOpen });
   /** What the reporter is told: the receipt number, when it came, and where it stands. @param {Report} r */
   const receipt = (r) => ({ ref: r.id, status: r.status, receivedAt: r.createdAt, decidedAt: r.decidedAt });
 
@@ -383,6 +404,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
       }
     }
     if (reads.over(req)) return send(res, 429, { error: 'Too many requests. Try again in a minute.' });
+    if (await officeApi.handle(req, res, url, parts)) return;
 
     if (parts[1] === 'mosaics' && parts.length === 2 && req.method === 'POST') {
       if (tooMany(req)) return send(res, 429, { error: 'Too many games at once. Try again in a minute.' });
@@ -444,6 +466,8 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
       };
       game.proof = gameProof(game);
       try { await store.saveGame(/** @type {Game} */ (game)); } catch { return send(res, 503, { error: 'The game could not be saved right now. It is kept on your device.' }); }
+      // A wallet's last game is all the back office keeps about play: it tells an active member from a sleeping one.
+      if (wallet) office.wallets.seen(wallet);
       // Pip's words are optional: if the AI service is off, slow or failing, the browser uses Pip's built-in lines.
       let pip = null;
       if (pipWriter && pipAllowed()) {
@@ -838,7 +862,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
   server.headersTimeout = 15_000;
   server.requestTimeout = 30_000;
   server.keepAliveTimeout = 5_000;
-  server.on('close', () => { clearInterval(sweep); if (chain) chain.stop(); store.close().catch(() => {}); });
+  server.on('close', () => { clearInterval(sweep); if (chain) chain.stop(); store.close().catch(() => {}); office.close(); });
   return server;
 }
 
@@ -855,7 +879,21 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   // Registered-only (the default): games and DAO members are kept only for signed-in players. ALLOW_ANONYMOUS_GAMES=1 turns that off.
   // ACCOUNT_SECRET keys the hash of Google account numbers and signs bot-check verdicts: without it accounts would be lost at restart.
   if (process.env.GOOGLE_CLIENT_ID && (process.env.ACCOUNT_SECRET || '').length < 32) throw new Error('GOOGLE_CLIENT_ID needs ACCOUNT_SECRET of at least 32 characters (openssl rand -hex 32).');
-  createServer({ store, chain, adminToken, requireAccount: process.env.ALLOW_ANONYMOUS_GAMES !== '1' }).listen(port, '127.0.0.1', () => {
+  // The back office's database: the money for ChatGPT is counted here, so it must outlive restarts (see server/office.js).
+  const { pricesFrom } = await import('./office.js');
+  const dollars = (/** @type {string | undefined} */ text, /** @type {number} */ fallback) => { const n = Number(text); return text && Number.isFinite(n) && n >= 0 ? n : fallback; };
+  const office = createOffice({ dbPath: process.env.OFFICE_DB_PATH || path.join(ROOT, 'data', 'office.db'), prices: pricesFrom(process.env.OPENAI_PRICES),
+    caps: { voice: dollars(process.env.PIP_VOICE_MONTHLY_USD, 20), guardian: dollars(process.env.GUARDIAN_MONTHLY_USD, 10) } });
+  const owners = (process.env.OFFICE_OWNER_WALLETS || '').split(',').map((w) => w.trim()).filter(Boolean);
+  const postcardsOpen = process.env.KIDS_POSTCARDS === '1';
+  const guardian = postcardsOpen ? createGuardian({ purse: office.purse }) : null;
+  if (guardian && !(await guardian.toolsReady())) console.warn('KIDS_POSTCARDS=1, but ffmpeg or ffprobe is missing, so every postcard is refused. Install them: sudo apt-get install -y ffmpeg');
+  for (const model of [process.env.OPENAI_MODEL, process.env.PIP_REVIEW_MODEL, process.env.GUARDIAN_MODEL].filter(Boolean)) {
+    const { priceOf } = await import('./office.js');
+    if (!priceOf(/** @type {string} */ (model), pricesFrom(process.env.OPENAI_PRICES))) console.warn(`No price is known for ${model}, so it is never called (its cost could not be capped). Add it to OPENAI_PRICES.`);
+  }
+  createServer({ store, chain, adminToken, requireAccount: process.env.ALLOW_ANONYMOUS_GAMES !== '1', office, owners, guardian, postcardsOpen,
+    postcardDir: process.env.POSTCARD_DIR || path.join(ROOT, 'data', 'postcards') }).listen(port, '127.0.0.1', () => {
     console.log(`Violent Night is running on http://localhost:${port} (storage: ${store.kind}${chain ? `, chain: ${chain.status().chainId}` : ''})`);
     if (chain) chain.start();
   });

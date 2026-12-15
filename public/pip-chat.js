@@ -16,9 +16,18 @@ const TOPICS = [
 /** @param {string} text @returns {string} */
 export function pipAnswer(text) {
   for (const [pattern, answer] of TOPICS) if (pattern.test(text)) return answer;
-  return 'My big brain is resting right now, so I only know a little. Ask me about the rules, the teams, Beep or growing worlds.';
+  return PIP_RESTING;
 }
+const PIP_RESTING = 'My big brain is resting right now, so I only know a little. Ask me about the rules, the teams, Beep or growing worlds.';
 export const PIP_UNKIND = 'Let’s keep it kind here, please. Want to talk about the game instead?';
 export const PIP_CARE = 'I am only a game bot, but I care about you. Please talk to someone you trust right now. If you are in danger, call 112 or your local emergency number.';
 // The fixed safe line: sent by the server when the second check of Pip's reply does not say yes (server/pip.js).
 export const PIP_RETHINK = 'Oops, my words got tangled on the way down from Mars, so I kept them to myself. Ask me about the rules, the teams, Beep or growing worlds.';
+// When the month's money for Pip's voice (or the day's share of it) is spent, Pip says so once, in his own words, and
+// then answers with the words above. {date}: the day his voice comes back. Funny, and never a plea for money.
+export const PIP_VOICELESS = [
+  'Please give me back my voice! I chattered so much that the money for ChatGPT to talk for me is all used up. On Earth even words cost coins, who knew? I’ll be back in full voice by {date}. Until then, my own little words.',
+  '*croak* My voice has gone on holiday: ChatGPT talks for me only while there is money for it, and I talked it all away. Back with big words by {date}. Meanwhile, ask me something simple!',
+];
+// Every sentence above, so scripts/untranslated.mjs can see that each one has its translations.
+export const PIP_SENTENCES = Object.freeze([...TOPICS.map(([, answer]) => answer), PIP_RESTING, PIP_UNKIND, PIP_CARE, PIP_RETHINK, ...PIP_VOICELESS]);

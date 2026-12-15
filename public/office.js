@@ -1,0 +1,226 @@
+// The back office page (office.html): sign in with a wallet, then see what the role allows. Everything comes from
+// /api/office, which checks the role again on every request; this page only shows what the server sends.
+import { connectWallet, signMessage, availableWallets } from './wallet.js';
+
+/** @typedef {{ request: (args: { method: string, params?: unknown[] }) => Promise<unknown> }} EthereumProvider */
+/** @typedef {{ purse: string, cap: number, dayCap: number, spent: number, held: number, calls: number, refused: number }} PurseMonth */
+/** @typedef {{ purse: string, month: string, cap: number, spent: number, held: number, left: number, calls: number, refused: number, day: string, dayCap: number, daySpent: number, dayLeft: number }} PurseNow */
+/** @typedef {{ key: string | null, purse: string, calls: number, cost: number }} Group */
+/** @typedef {{ month: string, pricesChecked: string, purses: PurseMonth[], byPurpose: Group[], byModel: Group[], byAudience: Group[], outcomes: { key: string, calls: number }[], days: { day: string, purse: string, spent: number, calls: number, refused: number }[], months: { month: string, purse: string, spent: number, calls: number, refused: number }[], status: PurseNow[] }} Money */
+/** @typedef {{ label: string, given: string, means: string }} TagInfo */
+/** @typedef {{ address: string, role: 'owner' | 'funder' | 'member', expiresAt: string, tags: string[], badgesPublic: boolean, tagInfo: Record<string, TagInfo> }} Me */
+
+const KEY = 'office.session';
+/** @param {string} id */
+const byId = (id) => /** @type {HTMLElement} */ (document.getElementById(id));
+/**
+ * @param {string} tag @param {Record<string, string | boolean | ((e: Event) => void)>} [attrs] @param {(Node | string | null)[]} [kids]
+ * @returns {HTMLElement}
+ */
+function h(tag, attrs = {}, kids = []) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (typeof v === 'function') node.addEventListener(k.replace(/^on/, ''), v);
+    else if (k === 'text') node.textContent = String(v);
+    else if (typeof v === 'boolean') { if (v) node.setAttribute(k, ''); } else node.setAttribute(k, v);
+  }
+  for (const kid of kids) if (kid !== null) node.append(kid);
+  return node;
+}
+/** Dollars from nano-dollars: two decimals, or four for small sums. @param {number} nano */
+const usd = (nano) => `$${(nano / 1e9).toFixed(nano > 0 && nano < 1e7 ? 4 : 2)}`;
+const PURSE_NAMES = /** @type {Record<string, string>} */ ({ voice: 'Pip’s voice', guardian: 'The guardian' });
+const PURSE_SAYS = /** @type {Record<string, string>} */ ({ voice: 'The chat, Pip’s words after a game, the nickname check, and the second check of each.', guardian: 'Looking at every picture or film a child sends, before anything is kept.' });
+const REASONS = /** @type {Record<string, string>} */ ({ 'not-kind': 'not kind for children', people: 'a person in it', personal: 'a name or a place', unclear: 'could not tell', serious: 'flagged as sexual content involving a minor' });
+
+let token = sessionStorage.getItem(KEY) || '';
+/** @param {string} method @param {string} path @param {unknown} [body] */
+async function call(method, path, body) {
+  const r = await fetch(`/api${path}`, { method, headers: { 'content-type': 'application/json', ...(token ? { authorization: `Bearer ${token}` } : {}) }, body: body === undefined ? undefined : JSON.stringify(body) });
+  const text = await r.text();
+  const data = /** @type {Record<string, unknown>} */ (text ? JSON.parse(text) : {});
+  if (!r.ok) throw Object.assign(new Error(String(data.error || `The server answered ${r.status}.`)), { status: r.status });
+  return data;
+}
+/** @param {string} text @param {boolean} [bad] */
+const note = (text, bad = false) => { const n = byId('signin-note'); n.textContent = text; n.classList.toggle('bad', bad); };
+
+// ---------- signing in ----------
+async function withMetaMask() {
+  const eth = /** @type {EthereumProvider | undefined} */ (/** @type {Record<string, unknown>} */ (/** @type {unknown} */ (window)).ethereum);
+  if (!eth) return note('MetaMask was not found in this browser. Install it, or open this page in its browser.', true);
+  try {
+    note('MetaMask is asking which account to use…');
+    const accounts = /** @type {string[]} */ (await eth.request({ method: 'eth_requestAccounts' }));
+    const address = accounts[0];
+    const c = await call('POST', '/office/challenge', { address });
+    note('Read the words in MetaMask, then sign. Nothing is paid.');
+    const message = String(c.message);
+    const signature = /** @type {string} */ (await eth.request({ method: 'personal_sign', params: ['0x' + [...new TextEncoder().encode(message)].map((b) => b.toString(16).padStart(2, '0')).join(''), address] }));
+    await begin(await call('POST', '/office/session', { nonce: c.nonce, signature }));
+  } catch (error) { note(error instanceof Error ? error.message : 'Signing in did not work.', true); }
+}
+async function withCosmos() {
+  const wallet = availableWallets()[0];
+  if (!wallet) return note('Neither Keplr nor Leap was found in this browser.', true);
+  try {
+    const address = await connectWallet(wallet.id);
+    const c = await call('POST', '/office/challenge', { address });
+    note(`Read the words in ${wallet.name}, then sign. Nothing is paid.`);
+    const signed = await signMessage(wallet.id, address, String(c.message));
+    await begin(await call('POST', '/office/session', { nonce: c.nonce, ...signed }));
+  } catch (error) { note(error instanceof Error ? error.message : 'Signing in did not work.', true); }
+}
+/** @param {Record<string, unknown>} session */
+async function begin(session) {
+  token = String(session.token);
+  sessionStorage.setItem(KEY, token);
+  note('');
+  await show();
+}
+
+// ---------- the desk ----------
+async function show() {
+  let me;
+  try { me = /** @type {Me} */ (/** @type {unknown} */ (await call('GET', '/office/me'))); } catch { token = ''; sessionStorage.removeItem(KEY); byId('signin').hidden = false; byId('desk').hidden = true; return; }
+  byId('signin').hidden = true;
+  byId('desk').hidden = false;
+  paintMe(me);
+  const staff = me.role !== 'member';
+  for (const id of ['money', 'calls']) byId(id).hidden = !staff;
+  for (const id of ['postcards', 'wallets']) byId(id).hidden = me.role !== 'owner';
+  if (staff) { await paintMoney(new Date().toISOString().slice(0, 7)); await paintCalls(); }
+  if (me.role === 'owner') { await paintPostcards(); await paintWallets(me.tagInfo); }
+}
+/** @param {Me} me */
+function paintMe(me) {
+  const roleWords = { owner: 'the owner: everything', funder: 'a funder: the money and the usage', member: 'a member: your own badges' }[me.role];
+  const toggle = /** @type {HTMLInputElement} */ (h('input', { type: 'checkbox', id: 'show-badges' }));
+  toggle.checked = me.badgesPublic;
+  toggle.addEventListener('change', async () => {
+    try { await call('PUT', '/office/badges', { show: toggle.checked }); } catch (error) { toggle.checked = !toggle.checked; alertIn(byId('me'), error); }
+  });
+  byId('me').replaceChildren(
+    h('h2', { text: 'You' }),
+    h('p', { class: 'mono', text: me.address }),
+    h('p', { text: `Signed in as ${roleWords}, until ${new Date(me.expiresAt).toLocaleTimeString()}.` }),
+    h('ul', { class: 'tags', 'aria-label': 'Your badges' }, me.tags.length ? me.tags.map((t) => h('li', { class: me.tagInfo[t].given === 'auto' ? 'auto' : '', title: me.tagInfo[t].means, text: me.tagInfo[t].label })) : [h('li', { text: 'No badges yet' })]),
+    h('label', { class: 'office-row' }, [toggle, ' Show my badges on the chain and at /api/dao/badges (as NFT metadata). A badge is an honour, not money.']),
+  );
+}
+/** @param {HTMLElement} where @param {unknown} error */
+const alertIn = (where, error) => where.append(h('p', { class: 'office-note bad', text: error instanceof Error ? error.message : 'Something went wrong.' }));
+
+/** @param {string} month */
+async function paintMoney(month) {
+  const m = /** @type {Money} */ (/** @type {unknown} */ (await call('GET', `/office/money?month=${month}`)));
+  const picker = /** @type {HTMLInputElement} */ (h('input', { type: 'text', value: month, pattern: '\\d{4}-\\d{2}', 'aria-label': 'Month, as YYYY-MM', size: '8' }));
+  picker.addEventListener('change', () => { if (/^\d{4}-\d{2}$/.test(picker.value)) paintMoney(picker.value).then(() => paintCalls(picker.value)); });
+  const purses = m.purses.map((p) => {
+    const now = m.status.find((s) => s.purse === p.purse && s.month === m.month);
+    const used = p.spent + p.held, share = p.cap ? Math.min(100, (used / p.cap) * 100) : 100;
+    const bar = h('div', { class: `bar${share >= 99 ? ' full' : ''}`, role: 'img', 'aria-label': `${usd(used)} of ${usd(p.cap)}` }, [h('span', { style: `width:${share}%` })]);
+    return h('article', { class: 'purse' }, [
+      h('h3', { text: PURSE_NAMES[p.purse] || p.purse }),
+      h('p', { class: 'soft', text: PURSE_SAYS[p.purse] || '' }),
+      h('p', { class: 'big', text: `${usd(p.spent)} of ${usd(p.cap)}` }), bar,
+      h('dl', { class: 'facts' }, [
+        h('dt', { text: 'Set aside for calls running now' }), h('dd', { text: usd(p.held) }),
+        h('dt', { text: 'Calls' }), h('dd', { text: String(p.calls) }),
+        h('dt', { text: 'Refused, no money left' }), h('dd', { text: String(p.refused) }),
+        ...(now ? [h('dt', { text: 'Today, at most' }), h('dd', { text: `${usd(now.daySpent)} of ${usd(now.dayCap)}` }), h('dt', { text: 'Left this month' }), h('dd', { text: usd(now.left) })] : []),
+      ]),
+    ]);
+  });
+  const most = Math.max(1, ...m.days.map((d) => d.spent));
+  /** @param {string} title @param {Group[]} rows */
+  const table = (title, rows) => h('div', { class: 'table-wrap' }, [h('table', {}, [
+    h('caption', { class: 'kicker', text: title }),
+    h('thead', {}, [h('tr', {}, [h('th', { text: title }), h('th', { text: 'Purse' }), h('th', { class: 'num', text: 'Calls' }), h('th', { class: 'num', text: 'Cost' })])]),
+    h('tbody', {}, rows.length ? rows.map((r) => h('tr', {}, [h('td', { text: r.key ?? '—' }), h('td', { text: PURSE_NAMES[r.purse] || r.purse }), h('td', { class: 'num', text: String(r.calls) }), h('td', { class: 'num', text: usd(r.cost) })]))
+      : [h('tr', {}, [h('td', { colspan: '4', text: 'Nothing this month.' })])]),
+  ])]);
+  byId('money').replaceChildren(
+    h('h2', { text: 'Money' }),
+    h('p', { class: 'office-row' }, [h('span', { text: 'Month' }), picker, h('span', { class: 'soft', text: `Prices as checked on ${m.pricesChecked}. A call is made only after its worst cost was set aside, so a month never runs over.` })]),
+    h('div', { class: 'purses' }, purses),
+    h('div', { class: 'days', role: 'img', 'aria-label': 'What each day cost' }, m.days.filter((d) => d.purse === 'voice').map((d) => h('i', { class: d.refused ? 'refused' : '', title: `${d.day}: ${usd(d.spent)}, ${d.calls} calls, ${d.refused} refused`, style: `height:${Math.max(3, (d.spent / most) * 100)}%` }))),
+    table('What for', m.byPurpose), table('Model', m.byModel), table('Who it spoke to', m.byAudience),
+    h('div', { class: 'table-wrap' }, [h('table', {}, [
+      h('caption', { class: 'kicker', text: 'The last months' }),
+      h('thead', {}, [h('tr', {}, [h('th', { text: 'Month' }), h('th', { text: 'Purse' }), h('th', { class: 'num', text: 'Spent' }), h('th', { class: 'num', text: 'Calls' }), h('th', { class: 'num', text: 'Refused' })])]),
+      h('tbody', {}, m.months.map((r) => h('tr', {}, [h('td', { text: r.month }), h('td', { text: PURSE_NAMES[r.purse] || r.purse }), h('td', { class: 'num', text: usd(r.spent) }), h('td', { class: 'num', text: String(r.calls) }), h('td', { class: 'num', text: String(r.refused) })]))),
+    ])]),
+  );
+}
+/** @param {string} [month] */
+async function paintCalls(month) {
+  const r = await call('GET', `/office/calls?limit=60${month ? `&month=${month}` : ''}`);
+  const calls = /** @type {{ at: string, purse: string, purpose: string, model: string, audience: string | null, reserved: number, cost: number | null, inputTokens: number | null, outputTokens: number | null, outcome: string }[]} */ (r.calls);
+  byId('calls').replaceChildren(h('h2', { text: 'The latest calls' }), h('p', { class: 'soft', text: 'One line per call to OpenAI. What was said is never kept.' }), h('div', { class: 'table-wrap' }, [h('table', {}, [
+    h('thead', {}, [h('tr', {}, ['When', 'Purse', 'What for', 'Model', 'Tokens in / out', 'Cost', 'Outcome'].map((t, i) => h('th', { class: i === 4 || i === 5 ? 'num' : '', text: t })))]),
+    h('tbody', {}, calls.map((c) => h('tr', {}, [h('td', { text: c.at.replace('T', ' ').slice(0, 19) }), h('td', { text: PURSE_NAMES[c.purse] || c.purse }), h('td', { text: c.purpose }), h('td', { text: c.model }),
+      h('td', { class: 'num', text: c.inputTokens === null ? '—' : `${c.inputTokens} / ${c.outputTokens}` }), h('td', { class: 'num', text: usd(c.cost ?? c.reserved) }), h('td', { text: c.outcome })]))),
+  ])]));
+}
+async function paintPostcards() {
+  const r = await call('GET', '/office/postcards');
+  const list = /** @type {{ id: string, at: string, kind: string, status: string, bytes: number }[]} */ (r.postcards);
+  const counts = /** @type {{ status: string, reason: string | null, count: number }[]} */ (r.counts);
+  const refused = counts.filter((c) => c.status === 'refused');
+  const cards = await Promise.all(list.map(async (p) => {
+    const blob = await (await fetch(`/api/office/postcards/${p.id}/file`, { headers: { authorization: `Bearer ${token}` } })).blob();
+    const url = URL.createObjectURL(blob);
+    const media = p.kind === 'film' ? h('video', { src: url, controls: true, muted: true, 'aria-label': `Film ${p.id}` }) : h('img', { src: url, alt: `Picture ${p.id}` });
+    /** @param {'seen' | 'erase'} action */
+    const act = (action) => async () => { try { await call('POST', `/office/postcards/${p.id}`, { action }); await paintPostcards(); } catch (error) { alertIn(byId('postcards'), error); } };
+    return h('article', { class: 'postcard' }, [media, h('p', { class: 'soft', text: `${p.at.slice(0, 10)}, ${p.status === 'new' ? 'new' : 'seen'}` }),
+      h('div', { class: 'office-row' }, [p.status === 'new' ? h('button', { class: 'btn', type: 'button', text: 'Seen', onclick: act('seen') }) : null, h('button', { class: 'btn clay', type: 'button', text: 'Erase', onclick: act('erase') })])]);
+  }));
+  byId('postcards').replaceChildren(...[
+    h('h2', { text: 'Kids’ postcards' }),
+    h('p', { class: 'soft', text: r.open ? 'Open: the garden may send pictures and silent films. Only what the guardian let through is here, for 90 days at most.' : 'Closed: KIDS_POSTCARDS is not set to 1, or the guardian is off. Nothing can be sent.' }),
+    refused.length ? h('p', { text: 'Not kept: ' + refused.map((c) => `${c.count} × ${REASONS[c.reason || ''] || c.reason}`).join(', ') + '.' }) : null,
+    refused.some((c) => c.reason === 'serious') ? h('p', { class: 'office-note bad', text: 'The moderation check flagged sexual content involving a minor. Nothing of it was kept. See docs/PIP.md for what to do.' }) : null,
+    list.length ? h('div', { class: 'cards' }, cards) : h('p', { text: 'No postcards waiting.' }),
+  ].filter((n) => n !== null));
+}
+/** @param {Record<string, TagInfo>} info */
+async function paintWallets(info) {
+  const r = await call('GET', '/office/wallets');
+  const wallets = /** @type {{ address: string, linked: string | null, lastSeen: string | null, badgesPublic: boolean, tags: { tag: string, note: string | null }[], allTags: string[] }[]} */ (r.wallets);
+  const log = /** @type {{ at: string, address: string, tag: string, action: string, note: string | null }[]} */ (r.log);
+  const byHand = Object.entries(info).filter(([, t]) => t.given === 'owner').map(([k]) => k);
+  const address = /** @type {HTMLInputElement} */ (h('input', { type: 'text', placeholder: '0x… or cosmos1…', 'aria-label': 'Wallet address', size: '44' }));
+  const tag = /** @type {HTMLSelectElement} */ (h('select', { 'aria-label': 'Tag' }, byHand.map((t) => h('option', { value: t, text: info[t].label }))));
+  const why = /** @type {HTMLInputElement} */ (h('input', { type: 'text', placeholder: 'Why (optional)', 'aria-label': 'Why', size: '24' }));
+  const linked = /** @type {HTMLInputElement} */ (h('input', { type: 'text', placeholder: 'cosmos1… (for an 0x wallet)', 'aria-label': 'Member address to link to', size: '44' }));
+  /** @param {() => Promise<unknown>} work */
+  const doit = (work) => async () => { try { await work(); await paintWallets(info); } catch (error) { alertIn(byId('wallets'), error); } };
+  byId('wallets').replaceChildren(
+    h('h2', { text: 'Wallets, roles and tags' }),
+    h('p', { class: 'soft', text: 'Tags with a dashed edge are worked out by the game itself (member, founding member, active, asleep). The others are given here and kept in the log. A funder also needs to be a DAO member: link an 0x wallet to its owner’s cosmos1 address.' }),
+    h('div', { class: 'office-row' }, [address, tag, why,
+      h('button', { class: 'btn primary', type: 'button', text: 'Give the tag', onclick: doit(() => call('PUT', `/office/wallets/${address.value.trim()}/tags/${tag.value}`, { note: why.value })) }),
+      h('button', { class: 'btn clay', type: 'button', text: 'Take it away', onclick: doit(() => call('DELETE', `/office/wallets/${address.value.trim()}/tags/${tag.value}`)) })]),
+    h('div', { class: 'office-row' }, [linked, h('button', { class: 'btn', type: 'button', text: 'Link to this member', onclick: doit(() => call('PUT', `/office/wallets/${address.value.trim()}/link`, { linked: linked.value.trim() || null })) })]),
+    h('div', { class: 'table-wrap' }, [h('table', {}, [
+      h('thead', {}, [h('tr', {}, ['Wallet', 'Tags', 'Linked to', 'Last game', 'Badges shown'].map((t) => h('th', { text: t })))]),
+      h('tbody', {}, wallets.map((w) => h('tr', {}, [h('td', { class: 'mono', text: w.address }),
+        h('td', {}, [h('ul', { class: 'tags' }, w.allTags.map((t) => h('li', { class: info[t] && info[t].given === 'auto' ? 'auto' : '', title: info[t] ? info[t].means : '', text: info[t] ? info[t].label : t })))]),
+        h('td', { class: 'mono', text: w.linked || '' }), h('td', { text: w.lastSeen ? w.lastSeen.slice(0, 10) : '' }), h('td', { text: w.badgesPublic ? 'yes' : 'no' })]))),
+    ])]),
+    h('p', { class: 'office-row' }, [h('a', { class: 'btn', href: '#', text: 'Download the DAO export (JSON)', onclick: (e) => { e.preventDefault(); download(); } })]),
+    h('details', {}, [h('summary', { text: 'The log of tags given and taken' }), h('ul', {}, log.map((l) => h('li', { text: `${l.at.slice(0, 16).replace('T', ' ')}: ${l.action} ${l.tag} for ${l.address}${l.note ? ` (${l.note})` : ''}` })))]),
+  );
+}
+async function download() {
+  const data = await call('GET', '/office/export');
+  const a = h('a', { href: URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })), download: `violent-night-meta-${new Date().toISOString().slice(0, 10)}.json` });
+  a.click();
+}
+
+byId('metamask').addEventListener('click', withMetaMask);
+byId('keplr').addEventListener('click', withCosmos);
+byId('signout').addEventListener('click', async () => { try { await call('DELETE', '/office/session'); } catch { /* signed out anyway */ } token = ''; sessionStorage.removeItem(KEY); location.reload(); });
+if (token) show();

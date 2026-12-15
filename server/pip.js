@@ -11,6 +11,7 @@ import { AI_NAME } from '../public/config.js';
 import { seasonLine } from '../public/season.js';
 import { PIP_RETHINK } from '../public/pip-chat.js';
 import { personaText } from './pip-persona.js';
+import { createOpenAiCall, OutOfMoney } from './openai.js';
 
 /** @type {Record<string, string>} */
 const LANGUAGE_NAMES = {
@@ -52,7 +53,8 @@ const ENDINGS = {
  */
 /** @typedef {{ from: 'pip' | 'you', text: string }} ChatMessage */
 // fallback: the reply is Pip's fixed safe line (PIP_RETHINK), sent because the second check did not say yes.
-/** @typedef {{ reply: string | null, fallback?: true } | { moderated: 'care' | 'unkind' }} ChatAnswer */
+// voiceless: this month's (or today's) money for Pip's voice is spent; until says when it comes back (YYYY-MM-DD).
+/** @typedef {{ reply: string | null, fallback?: true } | { moderated: 'care' | 'unkind' } | { reply: null, voiceless: { until: string | null } }} ChatAnswer */
 // budget: asked once before the second check of a reply, which costs a call to OpenAI too. The server passes its
 // daily allowance for OpenAI calls; false means none is left, and Pip's built-in lines are used.
 /** @typedef {() => boolean} Budget */
@@ -64,6 +66,7 @@ const ENDINGS = {
  * @property {string} [reviewModel] the model that does the second check (PIP_REVIEW_MODEL, or the same model)
  * @property {number} [reviewMs] how long the second check may take before the fixed safe line is sent instead
  * @property {typeof fetch} [fetchImpl]
+ * @property {import('./office.js').Office['purse'] | null} [purse] pays for every call from the voice purse (the server passes its office's)
  */
 
 /** @param {PipFacts} facts */
@@ -145,15 +148,12 @@ export function readReview(content) {
   return typeof safe === 'boolean' && typeof correct === 'boolean' && typeof reason === 'string' ? { safe, correct, reason } : null;
 }
 
-/** @typedef {(path: string, body: unknown, ms: number) => Promise<unknown>} OpenAiPost */
-/** One call to OpenAI's API, given up after `ms` milliseconds. @param {string} apiKey @param {typeof fetch} fetchImpl @returns {OpenAiPost} */
-const poster = (apiKey, fetchImpl) => async (path, body, ms) => {
-  const response = await fetchImpl(`https://api.openai.com/v1/${path}`, {
-    method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${apiKey}` }, body: JSON.stringify(body), signal: AbortSignal.timeout(ms),
-  });
-  if (!response.ok) throw new Error(`OpenAI answered ${response.status}`);
-  return response.json();
-};
+/** @typedef {(path: string, body: Record<string, unknown>, ms: number) => Promise<unknown>} OpenAiPost */
+/**
+ * One call to OpenAI, paid from Pip's voice purse. @param {import('./openai.js').OpenAiCall} call @param {string} purpose
+ * @param {string | null} [audience] @returns {OpenAiPost}
+ */
+const voice = (call, purpose, audience = null) => (path, body, ms) => call(path, body, ms, { purse: 'voice', purpose, audience });
 /** The text of a chat completion, on one line. @param {unknown} data */
 const replyText = (data) => String(/** @type {OpenAiChat} */ (data).choices?.[0]?.message?.content || '').replace(/\s+/g, ' ').trim();
 
@@ -167,23 +167,32 @@ export async function secondCheck(post, model, input, ms = REVIEW_MS) {
     const data = await post('chat/completions', { model, messages: reviewMessages(input), response_format: REVIEW_FORMAT, max_completion_tokens: 1000 }, ms);
     const review = readReview(/** @type {OpenAiChat} */ (data).choices?.[0]?.message?.content);
     return !!review && review.safe && review.correct;
-  } catch { return false; }
+  } catch (error) {
+    if (error instanceof OutOfMoney) throw error; // the caller says Pip has no voice left, instead of a safe line
+    return false;
+  }
 }
 
 /** @param {OpenAiOptions} [options] @returns {((facts: PipFacts, budget?: Budget) => Promise<string | null>) | null} */
 export function createPipWriter({ apiKey = process.env.OPENAI_API_KEY, model = process.env.OPENAI_MODEL, reviewModel = process.env.PIP_REVIEW_MODEL || model,
-  reviewMs = REVIEW_MS, fetchImpl = fetch } = {}) {
+  reviewMs = REVIEW_MS, fetchImpl = fetch, purse = null } = {}) {
   if (!apiKey || !model) return null;
-  const post = poster(apiKey, fetchImpl);
+  const call = createOpenAiCall({ apiKey, fetchImpl, purse });
   /** @param {PipFacts} facts @param {Budget} [budget] */
   return async function writePip(facts, budget) {
     // The second check is a call too: without room for it in the day's allowance, nothing is written at all.
     if (budget && !budget()) return null;
     const messages = pipPrompt(facts);
-    const text = replyText(await post('chat/completions', { model, messages }, 8000)).slice(0, 400);
-    if (!text) return null;
-    // Without the reviewer's yes, the browser uses Pip's built-in lines: they are the fixed safe words here.
-    return (await secondCheck(post, reviewModel || model, { facts: `${gameFacts()} This game: ${messages[1].content}`, draft: text }, reviewMs)) ? text : null;
+    const audience = facts.ageGroup ? 'adults' : null;
+    try {
+      const text = replyText(await voice(call, 'after-game', audience)('chat/completions', { model, messages, max_completion_tokens: 600 }, 8000)).slice(0, 400);
+      if (!text) return null;
+      // Without the reviewer's yes, the browser uses Pip's built-in lines: they are the fixed safe words here.
+      return (await secondCheck(voice(call, 'after-game-check', audience), reviewModel || model, { facts: `${gameFacts()} This game: ${messages[1].content}`, draft: text }, reviewMs)) ? text : null;
+    } catch (error) {
+      if (error instanceof OutOfMoney) return null; // no voice money left: Pip's built-in lines
+      throw error;
+    }
   };
 }
 
@@ -230,17 +239,27 @@ const rethink = () => ({ reply: PIP_RETHINK, fallback: true });
  * @returns {((chat: { messages: ChatMessage[], language: string, pipName: string, budget?: Budget }) => Promise<ChatAnswer>) | null}
  */
 export function createPipChat({ apiKey = process.env.OPENAI_API_KEY, model = process.env.OPENAI_MODEL, reviewModel = process.env.PIP_REVIEW_MODEL || model,
-  reviewMs = REVIEW_MS, fetchImpl = fetch } = {}) {
+  reviewMs = REVIEW_MS, fetchImpl = fetch, purse = null } = {}) {
   if (!apiKey || !model) return null;
-  const post = poster(apiKey, fetchImpl);
+  const call = createOpenAiCall({ apiKey, fetchImpl, purse });
+  const post = voice(call, 'chat', 'adults'), check = voice(call, 'chat-check', 'adults');
+  const speaker = model, checker = reviewModel || model; // known to be set from here on, also inside talk()
   // { reply } when both checks of Pip's reply say yes; { reply: PIP_RETHINK, fallback: true } when they do not;
   // { moderated: 'care' | 'unkind' } when the moderation check stops the player's message; { reply: null } when
   // nothing could be written (the browser then answers with Pip's built-in words).
   /** @param {{ messages: ChatMessage[], language: string, pipName: string, budget?: Budget }} chat @returns {Promise<ChatAnswer>} */
   return async function chat({ messages, language, pipName, budget }) {
+    try { return await talk({ messages, language, pipName, budget }); } catch (error) {
+      // Pip's voice money for the month (or the day's share) is spent: the browser tells it in Pip's own funny words.
+      if (error instanceof OutOfMoney) return { reply: null, voiceless: { until: error.until } };
+      throw error;
+    }
+  };
+  /** @param {{ messages: ChatMessage[], language: string, pipName: string, budget?: Budget }} chat @returns {Promise<ChatAnswer>} */
+  async function talk({ messages, language, pipName, budget }) {
     const last = messages.filter((m) => m.from === 'you').at(-1);
-    const check = /** @type {{ results?: { flagged?: boolean, categories?: Record<string, boolean> }[] }} */ (await post('moderations', { model: 'omni-moderation-latest', input: last ? last.text : '' }, 6000));
-    const result = check.results?.[0];
+    const moderation = /** @type {{ results?: { flagged?: boolean, categories?: Record<string, boolean> }[] }} */ (await post('moderations', { model: 'omni-moderation-latest', input: last ? last.text : '' }, 6000));
+    const result = moderation.results?.[0];
     if (result && result.flagged) {
       const care = Object.entries(result.categories || {}).some(([k, v]) => v && k.startsWith('self-harm'));
       return { moderated: care ? 'care' : 'unkind' };
@@ -253,7 +272,7 @@ export function createPipChat({ apiKey = process.env.OPENAI_API_KEY, model = pro
     const earlier = messages.slice(0, -1).map((m) => ({ who: m.from === 'pip' ? 'Pip (as the device remembers)' : 'player', said: m.text }));
     const first = messages.filter((m) => m.from === 'you').length === 1;
     const data = await post('chat/completions', {
-      model,
+      model: speaker,
       messages: [{ role: 'system', content: pipChatPrompt({ language, pipName, first }) },
         { role: 'user', content: JSON.stringify({ earlier_lines_from_the_device: earlier, the_player_says_now: last ? last.text : '' }) }],
       max_completion_tokens: 800, // room for models that think before they answer; the reply itself is kept short by the prompt
@@ -263,10 +282,10 @@ export function createPipChat({ apiKey = process.env.OPENAI_API_KEY, model = pro
     // Pip's own words are checked twice before a player sees them, side by side: by OpenAI's moderation, and by the
     // second check. Only two yeses let them through; anything else (a no, an error, a timeout) sends the fixed safe line.
     const [kind, sound] = await Promise.all([
-      post('moderations', { model: 'omni-moderation-latest', input: text }, 6000)
+      check('moderations', { model: 'omni-moderation-latest', input: text }, 6000)
         .then((own) => { const r = /** @type {{ results?: { flagged?: boolean }[] }} */ (own).results?.[0]; return !!r && !r.flagged; }, () => false),
-      secondCheck(post, reviewModel || model, { facts: gameFacts(), said: last ? last.text : '', draft: text }, reviewMs),
+      secondCheck(check, checker, { facts: gameFacts(), said: last ? last.text : '', draft: text }, reviewMs),
     ]);
     return kind && sound ? { reply: text } : rethink();
-  };
+  }
 }
