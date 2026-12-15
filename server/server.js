@@ -874,8 +874,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
           const ok = await signed(address, 'leave');
           if (!ok) return;
           await store.deleteProfile(canonical, { at: now().toISOString(), remember: !!(chain && chain.syncsMembers) });
-          const leaver = await accounts.fromRequest(req);
-          if (leaver && leaver.account.wallet === canonical) { leaver.account.wallet = null; await store.saveAccount(leaver.account); }
+          await store.forgetWallet(canonical); // every account and shared game that named it lets go of it
           office.wallets.forget(canonical); // the back office forgets when this wallet last played
           if (chain) chain.nudge();
           return send(res, 204);

@@ -317,7 +317,7 @@ Sessions last 30 days and only their hash is stored. Changing the password, or u
 **Sent only if you choose to give it**
 
 - What matters to you most, together with your age group (18-24, 25-44 and so on), if you chose *Share my answer* (keeping it to yourself is what is picked to begin with)
-- Your wallet address, if you connected one (players of 18 and over)
+- Your wallet address, if you connected one and proved it by joining the DAO (players of 18 and over). When the wallet leaves the DAO, no account and no shared game keeps it
 - Your nickname, if you chose a public profile. It is then shown with your games in the gallery and on the leaderboard. First the server checks that it is kind. The check keeps nothing: a kind nickname gets a signed approval, and your device sends it back with your games. A nickname that stays private is checked on your device only
 
 The gallery never shows the first two. What matters most appears only as totals for the whole world, an answer is listed only once at least five players have chosen it, and if you later choose to keep your answer to yourself it drops out of the totals with your next game.
