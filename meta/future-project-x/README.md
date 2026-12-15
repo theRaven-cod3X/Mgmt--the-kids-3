@@ -9,7 +9,6 @@ Last updated: 15 December 2026, evening (after the dukát's wallets and the scre
 ## Worries
 
 ### Launch (Alpha 0.1, 25 December 2026)
-- **gameoflife.digital registration and DNS.** Not finished; the five domains (and `forum.`, `wiki.`) must point at the VPS. *Owner.*
 - **Privacy mailbox:** the notice names RTPP and privacy@gameoflife.digital; create the mailbox at Hostinger before launch and read it. A lawyer should confirm a pseudonym (RTPP) is enough as the controller's name. *Owner.*
 - **GitHub Discussions is off.** Pip's shop sends grown-ups to its Ideas corner. The owner said yes on 15 Dec, but this session cannot change repository settings: Settings, General, Features, Discussions. *Owner.*
 - **`ADMIN_TOKEN`:** the owner's review of reports (`/api/reports`) and `/api/stats` stay off without an `ADMIN_TOKEN` of 24 characters or more in `/etc/game/game.env` (the setup script makes one; keep it). Without it, reports wait unseen and anything three people reported stays hidden. *Owner.*
@@ -107,6 +106,7 @@ Last updated: 15 December 2026, evening (after the dukát's wallets and the scre
 - **The Raven's next round** (`brand/raven/NOTES.md`).
 
 ## Settled
+- 15 Dec 2026, evening: **live on the VPS.** DNS for all five domains and their subdomains, HTTPS everywhere, the first release deployed after its tests passed on the server (Ubuntu 26.04); every site answers 200. Secrets, wallets, the forum's e-mail and the app are still to come.
 - 15 Dec 2026: the handover date (25 April 2030), the official Alpha's scope (day fingerprints only), the owners of stages 08–11 (the Founder and the coding agents), the community software (Discourse and MediaWiki, at forum. and wiki.gameoflife.digital).
 - 15 Dec 2026: **the privacy contact is named.** The owner chose RTPP and privacy@gameoflife.digital; the notice names them (`PRIVACY_CONTACT`) with the processors, how long things are kept and the rights. The mailbox itself is still a worry above.
 - 15 Dec 2026: **the community is hidden until it runs** (the owner's choice): `COMMUNITY_OPEN` and `OPEN` are `false`, and every Community page says *opening soon*, so no link is dead.
