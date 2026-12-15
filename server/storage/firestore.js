@@ -275,6 +275,16 @@ export function createFirestoreStore({ client }) {
     async saveSession(x) { await client.commit([{ path: `sessions/${x.hash}`, set: { account_id: x.accountId, expires_at: x.expiresAt }, exists: false }]); },
     async getSession(hash) { const d = await client.get(`sessions/${hash}`); return d ? { hash, accountId: d.data.account_id, expiresAt: d.data.expires_at } : null; },
     async deleteSession(hash) { await client.commit([{ path: `sessions/${hash}`, delete: true }]); },
+    async forgetWallet(address) {
+      for (const collection of ['mosaics', 'accounts']) {
+        for (;;) {
+          const docs = await client.query({ collection, where: [['wallet', '==', address]], limit: 200 });
+          if (!docs.length) break;
+          await client.commit(docs.map((d) => ({ path: `${collection}/${d.id}`, set: { wallet: null }, merge: true })));
+          if (docs.length < 200) break;
+        }
+      }
+    },
     async deleteSessionsOf(accountId, keep) {
       for (;;) {
         const found = await client.query({ collection: 'sessions', where: [['account_id', '==', accountId]], limit: 500 });
