@@ -203,14 +203,14 @@ export const pagesHash = (pages) => createHash('sha256').update(JSON.stringify(p
 /**
  * The import file, in MediaWiki's export format (0.11), for maintenance/importDump.php or Special:Import.
  * @param {WikiPage[]} pages
- * @param {{ timestamp?: string, contributor?: string }} [options]
+ * @param {{ timestamp?: string, contributor?: string, source?: string }} [options] source: the file the pages are made from, for the edit summary
  * @returns {string}
  */
 export function toImportXml(pages, options = {}) {
   const timestamp = (options.timestamp ? new Date(options.timestamp) : new Date()).toISOString().replace(/\.\d{3}Z$/, 'Z');
   if (!/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/.test(timestamp)) throw new Error(`Not a date: ${options.timestamp}`);
   const contributor = options.contributor ?? 'Charter import';
-  const comment = `From docs/CHARTER.md (fingerprint ${pagesHash(pages).slice(0, 12)})`;
+  const comment = `From ${options.source ?? 'docs/CHARTER.md'} (fingerprint ${pagesHash(pages).slice(0, 12)})`;
   const page = (/** @type {WikiPage} */ p) => [
     '  <page>',
     `    <title>${escapeXml(p.title)}</title>`,
