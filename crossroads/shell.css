@@ -83,7 +83,7 @@
 .vn-roll-big { font-family: 'Fredoka', ui-rounded, 'Arial Rounded MT Bold', sans-serif; font-weight: 600; font-size: 26px; }
 .vn-roll-ship { width: 96px; height: 72px; display: block; margin: 0 auto 6px; overflow: visible; }
 @media (prefers-reduced-motion: no-preference) {
-  .vn-roll.rolling { animation: vn-roll 26s linear 1 both; }
+  .vn-roll.rolling { animation: vn-roll 40s linear 1 both; }
   .vn-roll-window:hover .vn-roll, .vn-roll-window:focus .vn-roll { animation-play-state: paused; }
 }
 @keyframes vn-roll { from { transform: translateY(min(56dvh, 420px)); } to { transform: translateY(calc(-100% + min(28dvh, 210px))); } }
@@ -118,3 +118,24 @@
 @keyframes vn-warp-in { from { opacity: 0; background-position: 0 0, 60px 11px; } 30% { opacity: 1; } to { opacity: 1; background-position: -680px 0, -980px 11px; } }
 @keyframes vn-warp-ship { from { transform: translateX(-40vw) scale(0.7); } to { transform: translateX(45vw) scale(1.1) rotate(8deg); } }
 @media (prefers-reduced-motion: reduce) { .vn-intro, .vn-warp { display: none; } .vn-age, .vn-places a { transition: none; } }
+
+/* The opening, a little more of a film: the title comes a letter at a time, the place has its own line, and a landing
+   shows the trip, from the place Pip left to the one he reached, his ship flying along the dotted line. */
+.vn-intro-title span { display: inline-block; white-space: pre; animation: vn-letter 0.5s calc(0.3s + var(--i) * 0.05s) cubic-bezier(.2, .9, .3, 1.3) both; }
+@keyframes vn-letter { from { opacity: 0; transform: translateY(18px) scale(0.6); } }
+.vn-intro .vn-intro-line { max-width: 30ch; font: 600 16px/1.35 'Nunito', ui-rounded, sans-serif; color: #C9D2EA; animation: vn-up 0.5s 1.15s ease-out both; }
+.vn-trip { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.vn-trip-end { width: 56px; height: 56px; display: grid; place-items: center; font-size: 28px; border: 3px solid #F4F1E6; border-radius: 50%; background: #1E2A44; }
+.vn-trip-end:last-child { border-color: #F3B552; box-shadow: 0 0 22px -4px #F3B552; animation: vn-up 0.4s 0.6s ease-out both; }
+.vn-trip-line { position: relative; width: min(46vw, 220px); height: 4px; background: linear-gradient(90deg, #F3B552 0 50%, transparent 50%) 0 0 / 12px 4px repeat-x; }
+.vn-trip-line .vn-intro-ship { position: absolute; left: 0; top: -38px; width: 80px; height: 60px; margin-left: -40px; animation: vn-trip 1s 0.1s ease-in-out both; }
+@keyframes vn-trip { from { left: 0; transform: rotate(-8deg); } to { left: 100%; transform: rotate(6deg); } }
+.vn-landing .vn-intro-place { font-size: clamp(24px, 7vw, 38px); }
+
+/* The credits' last scene and its buttons */
+.vn-roll-after { margin-top: 60px; }
+.vn-roll-line { font-style: italic; }
+.vn-credits-hint { margin: 8px 0 0; font-size: 13px; color: #C9D2EA; }
+.vn-credits-buttons { display: flex; justify-content: center; gap: 10px; }
+.vn-credits-again { margin-top: 12px; min-height: 48px; padding: 8px 18px; border: 3px solid #F4F1E6; border-radius: 14px; background: transparent; color: #F4F1E6; font: inherit; font-weight: 800; cursor: pointer; }
+.vn-credits-again:focus-visible { outline: 3px solid #F3B552; outline-offset: 2px; }
