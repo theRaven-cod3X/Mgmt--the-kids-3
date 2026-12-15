@@ -72,6 +72,7 @@ import { daoMessage, dayLedger, gameProof, merklePath, verifyWalletSignature } f
  * @property {import('./office.js').Office} [office] the back office's database: ChatGPT's money and usage, wallets and tags, postcards
  * @property {import('./guardian.js').Guardian | null} [guardian] checks kids' postcards before anything is kept
  * @property {string[]} [owners] wallets that open the whole back office (OFFICE_OWNER_WALLETS)
+ * @property {number} [mintsDailyCap] new NFT requests a UTC day (MINTS_DAILY_CAP, 500)
  * @property {string} [officeDomain] the site's host name, for Sign-In with Ethereum (OFFICE_DOMAIN)
  * @property {string} [postcardDir] where kept postcards live
  * @property {boolean} [postcardsOpen] KIDS_POSTCARDS=1
@@ -172,7 +173,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
   turnstile = createTurnstile(), google = createGoogleVerifier(), accountSecret: givenSecret = process.env.ACCOUNT_SECRET || '', requireAccount = false, pipChat = createPipChat({ purse: office.purse }), chatDailyCap = capFrom(process.env.PIP_CHAT_DAILY_CAP ?? '1000'),
   prefixes = (process.env.DAO_PREFIXES || 'cosmos').split(',').map((p) => p.trim()).filter(Boolean),
   trackedAddresses = TRACKED_ADDRESSES, gamesDailyCap = capFrom(process.env.GAMES_DAILY_CAP ?? '200'), chatVisitorCap = capFrom(process.env.PIP_CHAT_VISITOR_CAP ?? '100'),
-  reportVisitorCap = 20, reportDailyCap = 5000, guardian = null, owners = [], officeDomain = process.env.OFFICE_DOMAIN || 'gameoflife.digital',
+  reportVisitorCap = 20, reportDailyCap = 5000, guardian = null, owners = [], officeDomain = process.env.OFFICE_DOMAIN || 'gameoflife.digital', mintsDailyCap = Number(process.env.MINTS_DAILY_CAP) || 500,
   postcardDir = path.join(ROOT, 'data', 'postcards'), postcardsOpen = false, postcardVisitorCap = 5, oidc = null, forumVoice = null, wallets = null } = {}) {
   store = store || createSqliteStore({ dbPath });
   const theStore = store;
@@ -372,7 +373,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
   // The back office (wallet sign-in, money, usage, tags), the kids' postcards and the DAO's open numbers: server/office-api.js.
   const officeApi = createOfficeApi({ office, store: theStore, guardian, send, bodyOf, tooMany, postcardsFromVisitor: daily(postcardVisitorCap), visitor,
     owners: owners.map((o) => o.toLowerCase().startsWith('0x') ? o.toLowerCase() : account(o) || '').filter(Boolean), domain: officeDomain, minGroup, now,
-    cosmosAccount: account, postcardDir, postcardsOpen, wallets, bookEditions: readBookEditions(), site: officeDomain ? `https://${officeDomain}` : '' });
+    cosmosAccount: account, postcardDir, postcardsOpen, wallets, bookEditions: readBookEditions(), site: officeDomain ? `https://${officeDomain}` : '', mintsDailyCap });
   // Finding or making the account behind a sign-in (Google, MetaMask or a name). The first time: the player's tag
   // (made here, never taken from the browser), a new player number, and the bot-check verdict with its time.
   // A bot-check verdict counts for one registration: handed in again, it counts for nothing.

@@ -423,6 +423,7 @@ npm test
 | `PIP_CHAT_DAILY_CAP` | How many chat answers ChatGPT may give as Pip the Bot in one UTC day; past that Pip answers with his own words | `1000` |
 | `PIP_CHAT_VISITOR_CAP` | How many of those one visitor may use in a day, so one visitor cannot use up everybody's | `100` |
 | `GAMES_DAILY_CAP` | How many games one registered player may share in one UTC day; more stay on their device | `200` |
+| `MINTS_DAILY_CAP` | How many new requests for the DAO book's NFT the whole server takes in one UTC day | `500` |
 | `DAO_MAX_JOINS_PER_DAY` | The most new DAO members written to the chain in a day (each costs the operator a fee); the rest wait for the next day | `200` |
 | `GOOGLE_CLIENT_ID` | Switches on Google sign-in (registration). Without it nobody can register, so no games are kept | off |
 | `ACCOUNT_SECRET` | Keys the hash of every account (Google, MetaMask, a name) and signs bot-check verdicts. At least 32 characters; required with `GOOGLE_CLIENT_ID`, and without it the MetaMask and name-and-password sign-ins stay off. Never change it once accounts exist | none |
