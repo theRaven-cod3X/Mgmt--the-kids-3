@@ -158,3 +158,16 @@ export function mayReceive(who, why) {
   if (why === 'reward-for-playing' || why === 'sale') return false;
   return who.adult && who.wallet;
 }
+
+// The dukát across chains (docs/BRIDGE.md): born on our Cosmos chain, then Ethereum, BNB Chain and Solana, in that
+// order, through one bridge. A dukát outside exists only while one is locked at home for it.
+export const CHAIN_ROUTE = Object.freeze(['cosmos', 'ethereum', 'bnb', 'solana']);
+/**
+ * Is every bridged dukát covered? Locked at home must be at least all bridged copies together (in udukat).
+ * @param {bigint} lockedAtHome @param {Record<string, bigint>} outside per chain
+ * @returns {{ ok: boolean, outside: bigint, missing: bigint }}
+ */
+export function bridgeBalanced(lockedAtHome, outside) {
+  const total = Object.values(outside).reduce((s, v) => s + v, 0n);
+  return { ok: total <= lockedAtHome, outside: total, missing: total > lockedAtHome ? total - lockedAtHome : 0n };
+}
