@@ -79,6 +79,7 @@ So one node is a **workshop** (a devnet): fine for building, and it stops when t
 1. **The workshop.** One node on the Founder's server, beside the game. For building and trying the chain's software.
 2. **The testnet.** Four validators on separate machines. Pretend coins from a faucet. Membership, votes, juries, worlds and licences tried for real.
 3. **The new epoch.** A fresh chain from a genesis file. Testnet worlds and their histories carry over one to one. The founding term's three years start.
+4. **Other chains.** From the home chain, over IBC to Osmosis first; then one bridge to Ethereum, BNB Chain and Solana, in that order, with the dukát locked at home for every copy outside (docs/BRIDGE.md). The DAO book's NFTs are minted here, as CosmWasm cw721.
 
 ## Honest limits
 
@@ -92,4 +93,5 @@ So one node is a **workshop** (a devnet): fine for building, and it stops when t
 ## Two things to watch
 
 - **Contract uploads on the Cosmos Hub.** Cosmos Labs has drafted a Hub vote to end open contract uploads there, planned for 14 to 21 December 2026, because AI tools are finding bugs in the contract compiler faster. Existing contracts keep running; new code would need an allowlisted deployer or a vote. The game's earlier plan to put its contracts on the Hub itself depends on how that vote ends. Our own chain adopts the same caution from the first day: contracts by vote only. ([news report](https://cryptonews.net/news/altcoins/33864871/))
+- **IBC Eureka is paused.** IBC's own road to Ethereum was paused on 10 December 2026 after a warning about the BN254 curve, while Cosmos Labs puts post-quantum cryptography first; it was expected back in about a month. Our first bridge does not depend on it (docs/BRIDGE.md). ([report](https://www.tokenpost.com/news/technology/73171))
 - **Borrowing security from the Cosmos Hub.** The Hub can lend its validators to another chain (Interchain Security), which is the closest thing in Cosmos to a parachain. Its software still had a current release when checked on 14 December 2026. It is an option to weigh for the new epoch, next to our own validators, not a decision. ([releases](https://github.com/cosmos/interchain-security/releases))
