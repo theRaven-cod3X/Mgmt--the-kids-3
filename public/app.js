@@ -26,6 +26,7 @@ import { API_URL, SITE_URL, REPO_URL, STORE_URL, FUNDING, GAME_STARS, CREDITS, C
 import { REPORT_REASONS, REPORT_NOTE_MAX } from './reports.js';
 import { STATIONS, phaseOf, stationWords, stationsMet, addToBook, seasonWords } from './stations.js';
 import { STATION } from './season.js';
+import { inApp, signInThroughBrowser, resumeSignIn } from './app-bridge.js';
 // Pip's voice: when its money is spent, he says so once per pause (see PIP_VOICELESS) and names the day it comes back.
 const voiceless = { said: /** @type {string | null | undefined} */ (undefined), turn: 0 };
 /** The day Pip's voice comes back, in the player's language: "16 December". @param {string | null} day YYYY-MM-DD, or null (tomorrow) */
@@ -311,7 +312,9 @@ function digitBoxes({ id, label, masked = false, fresh = true, first = false, va
   // the digits drawn so far, from the first square, while each square reads as a digit
   const read = () => { let v = ''; for (const set of lit) { const d = readBars(set); if (d === null) break; v += d; } return v; };
   const wrap = el('div', { class: 'digits' + (masked ? ' masked' : ''), dir: 'ltr' }, [el('div', { class: 'digit-row', 'aria-hidden': 'true' }, squares), input,
-    el('p', { class: 'soft small digits-hint', text: t('Tap the bars to draw each digit, like a digital clock.') }), done]);
+    el('p', { class: 'soft small digits-hint', text: t('Tap the bars to draw each digit, like a digital clock.') }),
+    // Typing works too: this opens the phone's number keyboard on the same field.
+    el('button', { class: 'linklike digits-type', type: 'button', text: t('Or type the digits'), onclick: () => input.focus() }), done]);
   const paint = () => squares.forEach((b, i) => {
     const d = readBars(lit[i]);
     b.className = 'digit-box' + (lit[i].size ? ' filled' : '') + (i === at ? ' now' : '') + (masked && d !== null && i !== at ? ' hide' : '') + (lit[i].size && d === null ? ' unsure' : '');
@@ -608,7 +611,15 @@ function accountOptions(me) {
   }
   const human = () => me.humanCheck && me.humanCheck.proof;
   const box = el('div', { class: 'google-box' }), note = el('p', { class: 'soft', role: 'status' });
-  remoteConfig().then((c) => {
+  if (inApp()) {
+    // In the Android app Google refuses its button (a WebView), so the phone's own browser signs in and hands the app
+    // a one-time code (public/app-bridge.js, server/app-link.js). The browser page also offers a name and a password.
+    box.append(button(t('Sign in with Google'), async () => {
+      note.textContent = t('Signing in…');
+      try { const r = await signInThroughBrowser({ human: human() }); signedIn(me, r, howSignedIn(r)); }
+      catch (error) { note.textContent = /** @type {{ reason?: string }} */ (error).reason === 'cancelled' ? '' : t('Google sign-in did not work. Try again later.'); }
+    }, 'primary'));
+  } else remoteConfig().then((c) => {
     if (!c.googleClientId) { note.textContent = t('Coming soon'); return; }
     googleButton(box, c.googleClientId, async (credential) => {
       note.textContent = t('Signing in…');
@@ -683,6 +694,8 @@ function accountOptions(me) {
   return [el('h3', { class: 'key-title', text: t('Pick a key') }), keyRing, panels.google, panels.metamask, panels.password];
 }
 // The three keys, each its own colour; a small drawn key in the game's sticker style.
+/** How a sign-in through the phone's browser was made, for the key it shows. @param {import('./api.js').SignIn & { method?: unknown }} r */
+const howSignedIn = (r) => (r.method === 'metamask' || r.method === 'password' ? r.method : 'google');
 const KEY_COLOURS = /** @type {Record<string, string>} */ ({ google: '#1F5FA8', metamask: '#E2761B', password: '#1F7A45' });
 /** @param {string} colour */
 const keyArt = (colour) => `<svg viewBox="0 0 64 32" aria-hidden="true"><circle cx="14" cy="16" r="11" fill="${colour}" stroke="#1E2A44" stroke-width="3"/><circle cx="14" cy="16" r="4" fill="#FBF6EA" stroke="#1E2A44" stroke-width="2"/><path d="M25 16h33M48 16v8M56 16v6" fill="none" stroke="#1E2A44" stroke-width="5" stroke-linecap="round"/><path d="M25 16h33M48 16v8M56 16v6" fill="none" stroke="${colour}" stroke-width="2.5" stroke-linecap="round"/></svg>`;
@@ -3525,6 +3538,9 @@ addEventListener('hashchange', () => {
 document.addEventListener('pointerdown', (e) => { if (settings && !settings.hidden && !settings.contains(/** @type {Node} */ (e.target)) && !/** @type {Element} */ (e.target).closest('.tune')) closeSettings(false); });
 
 startPlatform();
+// The Android app: a sign-in the phone's browser finished while Android had closed the app. It belongs to the player
+// who started it, who is the current one again when the app opens on this device.
+resumeSignIn().then((r) => { const me = store.current(); if (r && me) { signedIn(me, r, howSignedIn(r)); } }).catch(() => {});
 inbox.onChange(drawPipBot);
 onInstallChange(() => { paintSettings(); if (currentRoute() === 'home') render(); });
 // Opening order: see `opening` below (the ship and the language on a first visit only; the mantra every time).

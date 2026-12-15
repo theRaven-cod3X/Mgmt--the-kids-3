@@ -75,6 +75,8 @@ Last updated: 15 December 2026, evening (after the dukát's wallets and the scre
 - **`deploy/setup.py` has never run on a real server,** only as dry runs and stand-ins. Run `--dry-run` first. *Owner.*
 - **The DAO review's eleven findings** (meta/analysis/DAO-REVIEW.md) are open: promise 9 against swaps, MiCA, custody, the 49%, donations, privacy, the chain operator's hot key, bridges, the coin's names, children, one member one vote. *Owner.*
 
+- **The Android app has never run on a phone,** and the one built is signed with a throwaway key. *Owner.*
+
 ### Readings to confirm
 - **"Slovácko would make":** read as a folk painting of the Slovácko region on a gold ducat: a red tulip from a heart, blue rosettes, green tendrils, the motto *counted twice, spent once*. *Owner.*
 - **"Fundraiser wallet for each major chain":** read as the Founder's own vault, account 0, on Cosmos, Ethereum, BNB Chain, Solana, Bitcoin and Tron; grab, take and give are Cosmos only. *Owner.*

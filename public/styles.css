@@ -1512,3 +1512,8 @@ html.calm *, html.calm *::before, html.calm *::after { animation-duration: 0.01m
 .wallet-copy.done { border-color: var(--go); color: var(--go); }
 .wallet-copy:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 .wallet-address { font-family: ui-monospace, Menlo, monospace; font-size: 12.5px; overflow-wrap: anywhere; background: var(--sand); padding: 2px 6px; border-radius: 6px; }
+
+/* "Or type the digits": a plain link-like button under the squares that opens the number keyboard */
+.digits-type { justify-self: start; min-height: 44px; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; font-weight: 800; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.digits-type:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; border-radius: 6px; }
+.pin-card .digits-type { justify-self: center; }
