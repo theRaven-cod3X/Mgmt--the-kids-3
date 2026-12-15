@@ -1,6 +1,9 @@
 // Pip's shop (malign.shop). Two shelves: kids bring ideas, never money; grown-ups see the books and the print
-// qualities. A kid's idea becomes a postcard on this device, to show a grown-up. Nothing is kept and nothing is sent.
+// qualities. A kid's idea becomes a postcard on this device, with an animal sticker of the zodiac, to show a
+// grown-up. Nothing is kept and nothing is sent.
 import { createBoard, PIP } from './life-toy.js';
+import { fromYear, animalSvg, drawSticker } from './animals.js';
+import { seasonLine, yearOf } from './season.js';
 import { mountHelp } from './pip-help.js';
 
 // The same catalogue and prices as the game (BOOKS in public/config.js, PRINT_LEVELS and SIGNED_EDITION in
@@ -18,6 +21,7 @@ export const IDEA_KINDS = [
 
 const $ = (/** @type {string} */ id) => /** @type {HTMLElement} */ (document.getElementById(id));
 $('pip').innerHTML = PIP;
+$('season').textContent = seasonLine();
 mountHelp({ audience: 'kids', here: 'ideas' }); // kids come to the shop too: the kids' list, Pip's own places only
 const says = $('says'), kids = $('kids-shelf'), grown = $('grown-shelf');
 const forKids = $('for-kids'), forGrown = $('for-grown-ups');
@@ -56,10 +60,40 @@ IDEA_KINDS.forEach((k, i) => {
   label.append(input, Object.assign(document.createElement('span'), { textContent: k.label }));
   kinds.append(label);
 });
-const SIZE = 8;
-const sketch = createBoard({ mount: $('sketch'), size: SIZE, label: 'Draw your idea: eight rows of eight squares' });
+// The sticker: one of the twelve animals, this year's first. Picking one is the small game of the idea box.
+const year = yearOf();
+const STICKERS = fromYear(year?.animal);
+const pick = $('sticker-pick');
+STICKERS.forEach((animal, i) => {
+  const label = document.createElement('label');
+  label.className = 'sticker-choice';
+  const input = Object.assign(document.createElement('input'), { type: 'radio', name: 'sticker', value: animal.key, checked: i === 0 });
+  input.setAttribute('aria-label', i === 0 && year ? `${animal.name}, this year’s animal` : animal.name);
+  label.innerHTML = animalSvg(animal.rows, 'seed-cells');
+  label.prepend(input);
+  const emoji = Object.assign(document.createElement('span'), { className: 'seed-emoji', textContent: animal.emoji });
+  emoji.setAttribute('aria-hidden', 'true');
+  label.append(emoji);
+  input.addEventListener('change', () => {
+    says.textContent = i === 0 && year ? `The ${animal.name}, this year’s animal! It goes on your postcard.` : `The ${animal.name}! It goes on your postcard.`;
+  });
+  pick.append(label);
+});
+const sticker = () => STICKERS.find((a) => a.key === /** @type {HTMLInputElement | null} */ (document.querySelector('input[name="sticker"]:checked'))?.value) || STICKERS[0];
+
 const words = /** @type {HTMLTextAreaElement} */ ($('idea-words'));
 const place = $('postcard-place'), canvas = /** @type {HTMLCanvasElement} */ ($('postcard')), save = /** @type {HTMLAnchorElement} */ ($('save-card'));
+const make = $('make-card');
+// One green thing at a time: Make my postcard until there is one, then Save my postcard. A change to the idea
+// puts the old postcard away, and Make is the green one again.
+function stale() {
+  if (place.hidden) return;
+  place.hidden = true;
+  make.classList.add('go');
+}
+for (const name of ['idea-kind', 'sticker']) for (const input of document.querySelectorAll(`input[name="${name}"]`)) input.addEventListener('change', stale);
+const SIZE = 8;
+const sketch = createBoard({ mount: $('sketch'), size: SIZE, label: 'Draw your idea: eight rows of eight squares', onChange: stale });
 
 /** Long words wrapped into lines that fit. @param {CanvasRenderingContext2D} g @param {string} text @param {number} width */
 function lines(g, text, width) {
@@ -93,11 +127,15 @@ function makeCard() {
   const said = words.value.replace(/\s+/g, ' ').trim() || 'My drawing says it all.';
   lines(g, said, 430).forEach((l, i) => g.fillText(l, 430, 262 + i * 50));
   g.font = '600 26px Nunito, ui-rounded, sans-serif'; g.fillStyle = '#44507A'; g.fillText('Made in Pip’s shop · malign.shop', 430, 515);
+  // the sticker, in the top right corner, a little crooked like a real one
+  g.save(); g.translate(790, 104); g.rotate(0.12); drawSticker(g, sticker(), 0, 0, 70); g.restore();
   place.hidden = false;
+  make.classList.remove('go');
   canvas.toBlob((blob) => { if (blob) { if (save.href.startsWith('blob:')) URL.revokeObjectURL(save.href); save.href = URL.createObjectURL(blob); } });
   says.textContent = 'What a great idea! Save your postcard and show it to a grown-up.';
   place.scrollIntoView({ block: 'nearest' });
 }
-$('make-card').addEventListener('click', makeCard);
-$('new-idea').addEventListener('click', () => { sketch.clear(); words.value = ''; place.hidden = true; says.textContent = 'A new idea! Pick what it is about and draw it.'; });
+make.addEventListener('click', makeCard);
+words.addEventListener('input', stale);
+$('new-idea').addEventListener('click', () => { sketch.clear(); words.value = ''; stale(); says.textContent = 'A new idea! Pick what it is about and draw it.'; });
 save.addEventListener('click', (event) => { if (!save.href.startsWith('blob:')) event.preventDefault(); });

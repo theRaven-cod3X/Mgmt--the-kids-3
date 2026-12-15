@@ -578,12 +578,11 @@ body.night .lang-menu summary { background: transparent; border-color: #F4F1E6; 
 .stepper .dots .done { background: var(--go); border-color: var(--go); }
 .stepper .dots .now { background: var(--busy, var(--gold)); border-color: var(--busy, var(--gold)); transform: scale(1.25); }
 
-/* The score after a game: big, with the streak beside it. */
+/* The score after a game: big. No streak beside it (ai/RULES.md: no streaks to keep or lose). */
 .scoreline { display: flex; align-items: baseline; gap: 12px; font-family: 'Fredoka', sans-serif; font-size: 30px; font-weight: 700; line-height: 1; }
 .scoreline .dash { color: var(--muted); }
 .scoreline.won span:first-child { color: var(--go); }
 .scoreline.lost span:nth-child(3) { color: var(--clay); }
-.scoreline .streak { font-size: 18px; padding: 4px 10px; border-radius: 999px; background: var(--gold); color: #1E2A44; align-self: center; }
 @media (prefers-reduced-motion: no-preference) { .scoreline { animation: pop 0.45s cubic-bezier(.2, 1.4, .4, 1) both; } }
 @keyframes pop { from { transform: scale(0.6); opacity: 0; } to { transform: none; opacity: 1; } }
 
@@ -1330,6 +1329,73 @@ main#view { min-height: 0; overflow: hidden auto; overscroll-behavior: contain; 
 /* ---------- The invite link as a code to scan: always dark on white, the way cameras read best ---------- */
 .invite-qr { width: 176px; max-width: 100%; border: 2px solid var(--ink); border-radius: 12px; overflow: hidden; background: #fff; line-height: 0; }
 .invite-qr svg { width: 100%; height: auto; display: block; }
+
+/* ---------- The season: one small, quiet line (stations.js, seasonWords) ---------- */
+.season { font-size: 14px; color: var(--muted); max-width: 36em; }
+.hero .season { text-align: center; margin: 4px auto 0; }
+
+/* ---------- Drawing with the keyboard: the square the keyboard is on wears a ring that stands out of the board ---------- */
+.board .cell:focus-visible { position: relative; z-index: 1; outline-offset: 1px; box-shadow: 0 0 0 5px var(--marble); }
+
+/* ---------- Pip's twelve stations: the sticker book ---------- */
+.stations { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+.station { display: flex; flex-direction: column; gap: 6px; padding: 14px; border: 2px solid var(--line); border-radius: 16px; background: var(--paper); }
+.station.earned { border-color: var(--ink); }
+.station.station-now { box-shadow: 0 0 0 3px var(--busy-line); }
+.station-top { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.station-emoji { font-size: 34px; line-height: 1; font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif; filter: grayscale(1); opacity: 0.6; }
+.station.earned .station-emoji { filter: none; opacity: 1; }
+.station-no { font-family: 'Fredoka', sans-serif; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.station-phase { margin-inline-start: auto; padding: 2px 9px; border: 2px solid var(--line); border-radius: 999px; font-size: 12.5px; font-weight: 800; color: var(--soft); }
+.station h2 { font-size: 24px; }
+.station-challenge { font-size: 16px; }
+.station-pip { font-size: 15px; font-style: italic; color: var(--soft); }
+.station-world { font-size: 14px; font-weight: 800; }
+.station-here { align-self: flex-start; padding: 2px 10px; border: 2px dashed var(--busy-line); border-radius: 999px; color: var(--busy); font-size: 13px; font-weight: 800; }
+.stations-count { font-family: 'Fredoka', sans-serif; font-size: 20px; }
+.stickers-line { font-size: 15px; color: var(--soft); }
+
+/* ---------- Reports: the card over the page, the button in the gallery, the flag on the leaderboard ---------- */
+.report-veil { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; padding: 12px; background: rgba(15, 27, 61, 0.55); }
+.report-card { width: min(460px, 100%); max-height: calc(100dvh - 24px); overflow: auto; display: flex; flex-direction: column; gap: 10px; padding: 20px; border: 2px solid var(--ink); border-radius: 18px; background: var(--paper); color: var(--ink); box-shadow: 0 12px 32px rgba(15, 27, 61, 0.35); }
+.report-card h2 { font-size: 26px; }
+.report-card p { font-size: 16px; }
+.report-about { font-weight: 800; }
+.report-group { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.report-group legend { padding: 0; margin-bottom: 6px; font-weight: 800; }
+.report-choice { display: flex; align-items: flex-start; gap: 10px; min-height: 44px; padding: 8px 10px; border: 2px solid var(--line); border-radius: 12px; cursor: pointer; }
+.report-choice:has(input:checked) { border-color: var(--ink); background: var(--marble); }
+.report-choice input { flex: none; width: 20px; height: 20px; margin: 3px 0 0; accent-color: var(--ink); }
+.report-choice span { display: flex; flex-direction: column; gap: 1px; }
+.report-choice small { font-size: 14px; color: var(--soft); }
+.report-card textarea { font: inherit; font-size: 16px; padding: 10px 12px; border: 2px solid var(--ink); border-radius: 12px; background: var(--marble); color: var(--ink); resize: vertical; min-height: 84px; }
+.report-card textarea:focus-visible, .report-choice input:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.report-card .check { align-items: flex-start; } .report-card .check input { flex: none; accent-color: var(--ink); }
+.report-count { font-size: 13px; color: var(--muted); }
+.report-card .error:empty, .report-card .progress:empty { display: none; }
+.btn.report { min-height: 44px; padding: 0 16px; gap: 6px; font-size: 15px; border-width: 2px; color: var(--soft); border-color: var(--line); }
+.report-flag { margin-inline-start: 8px; min-width: 32px; min-height: 32px; padding: 0; border: 2px solid var(--line); border-radius: 8px; background: transparent; color: var(--soft); font: inherit; font-size: 15px; cursor: pointer; }
+.report-flag:hover { border-color: var(--ink); color: var(--ink); }
+.report-flag:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.privacy-contact { font-weight: 700; }
+.report-receipts li { font-variant-numeric: tabular-nums; }
+.young-doors { margin-top: 4px; }
+
+/* ---------- Bigger and slower (for seniors, and anyone): bigger words, squares and buttons; calm mode on ---------- */
+html.slow body { font-size: 21px; }
+html.slow .stage .words p, html.slow .step-help, html.slow .column p, html.slow .option p { font-size: 21px; }
+html.slow .stage .words h1, html.slow .column h1 { font-size: clamp(38px, 6vw, 58px); }
+html.slow .btn { min-height: 60px; font-size: 20px; }
+html.slow .kicker, html.slow .season, html.slow .stats span:first-child { font-size: 16px; }
+html.slow .stats span:last-child { font-size: 26px; }
+html.slow .board.s8 { max-width: 560px; gap: 5px; }
+html.slow .board.s16 { max-width: 660px; gap: 3px; }
+html.slow .board.s32 { max-width: 660px; }
+html.slow .tip { font-size: 18px; }
+html.slow #nav a { min-height: 52px; font-size: 19px; }
+html.slow .settings small, html.slow .card small, html.slow .column small { font-size: 17px; }
+/* Calm mode: the system's wish for less motion, or Bigger and slower. Nothing moves on its own. */
+html.calm *, html.calm *::before, html.calm *::after { animation-duration: 0.01ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 
 /* ---------- The owner's colours for the two kinds of button (14 Dec): ----------
    continuing is bold green; cancelling, ending and leaving are a wine-coloured button with a dark red border and

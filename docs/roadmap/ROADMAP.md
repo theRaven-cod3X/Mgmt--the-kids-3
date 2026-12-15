@@ -39,14 +39,14 @@ Station 6 of 12. 5 stages verified.
 
 1. **The Founder**, by 20 December 2026 *(provisional)*: Finish the registration of gameoflife.digital, and point all five domains at the VPS: an A record for each name and its www.
 2. **The Founder, with the coding agent**, by 22 December 2026 *(provisional)*: Run the one setup command on the VPS, put the sign-in, bot-check and Pip the Bot keys in /etc/game/game.env, and walk the release checklist on two real phones.
-3. **The Founder**, by 22 December 2026 *(provisional)*: Choose the contact for the privacy notice, and turn on GitHub Discussions with an Ideas category: Pip’s shop and the pilot’s feedback both point there.
+3. **The Founder**, by 22 December 2026 *(provisional)*: Create the privacy@gameoflife.digital mailbox that the privacy notice names, and turn on GitHub Discussions with an Ideas category (Settings, General, Features, Discussions): Pip’s shop and the pilot’s feedback both point there.
 
 ## What blocks the way
 
 - The registration of gameoflife.digital is not finished. Blocks stage 07. Owner: The Founder.
 - The VPS is not set up yet, so no site is live. Blocks stage 07. Owner: The Founder.
-- The privacy notice names no contact. The GDPR asks for one before personal data is processed (Article 13). Blocks stage 07. Owner: The Founder.
-- GitHub Discussions is off, so the ideas corner that Pip’s shop sends grown-ups to does not exist yet. Blocks stage 07. Owner: The Founder.
+- The privacy notice names RTPP and privacy@gameoflife.digital, as the GDPR asks (Article 13), but the mailbox does not exist yet. The owner must create it before launch. Blocks stage 07. Owner: The Founder.
+- GitHub Discussions is off, so the ideas corner that Pip’s shop sends grown-ups to does not exist yet. The owner must switch it on (Settings, General, Features, Discussions); the coding session could not. Blocks stage 07. Owner: The Founder.
 
 ## Decisions only the Founder can make
 
@@ -124,7 +124,7 @@ The links to Wikipedia explain the symbols. Its articles are shared under CC BY-
 - **Window:** 12 to 14 December 2026
 - **Done when:** The whole game runs from a fresh copy of the code with one command, and every role (player, member, senator, Founder) is written down.
 - **Evidence:** [`package.json`](../../package.json), [`server/server.js`](../../server/server.js), [`deploy/vps-setup.sh`](../../deploy/vps-setup.sh), [`GOVERNANCE.md`](../../GOVERNANCE.md), [`LICENSING.md`](../../LICENSING.md), [`docs/CHARTER.md`](../../docs/CHARTER.md)
-- **Carried to stage 07, not done:** Name the contact for the privacy notice: a contact address or a legal entity. Owner: The Founder.
+- **Carried to stage 07, not done:** Create the privacy@gameoflife.digital mailbox and read it: the privacy notice already names RTPP and that address. Owner: The Founder.
 
 ### 03. 🐅 Tiger: Test the riskiest assumption
 
@@ -204,7 +204,7 @@ The links to Wikipedia explain the symbols. Its articles are shared under CC BY-
 - **Deliverable:** Alpha 0.1 live on 25 December 2026. Alpha 0.2 in January 2027, with what the first players asked for.
 - **Owner:** The Founder (domains, server, keys) and the coding agents (fixes)
 - **Depends on:** 06 🐍 Snake
-- **Waits for:** the registration of gameoflife.digital; the five domains pointing at the VPS; the VPS set up with its one command; the sign-in, bot-check and Pip the Bot keys on the server; a contact in the privacy notice; GitHub Discussions with an Ideas category
+- **Waits for:** the registration of gameoflife.digital; the five domains pointing at the VPS; the VPS set up with its one command; the sign-in, bot-check and Pip the Bot keys on the server; the privacy@gameoflife.digital mailbox that the privacy notice names; GitHub Discussions with an Ideas category
 - **Window:** Alpha 0.1 on 25 December 2026; Alpha 0.2 in January 2027 (proposed); to the end of the Year of the Fire Horse, 5 February 2027
 - **Done when:** The five domains open over HTTPS, a game is played and shared from a phone on mobile data, and the first players’ feedback is written down and answered in 0.2.
 - **Evidence:** [`deploy/HOSTINGER.md`](../../deploy/HOSTINGER.md), [`ai/HANDOVER.md`](../../ai/HANDOVER.md)
@@ -286,12 +286,13 @@ The links to Wikipedia explain the symbols. Its articles are shared under CC BY-
 - **Phase:** Omega, version 1.0
 - **Status:** proposed
 - **Goal:** The Omega: the founding term ends, the control seat passes to the DAO, and everyone who helped is thanked.
-- **Deliverable:** The admin key handed to the DAO’s own contract, the elected Senate seated, honours for contributors, and the next cycle’s stage 01 written down with an owner.
+- **Deliverable:** The admin key handed to the DAO’s own contract, the elected Senate seated, honours for contributors, and the next cycle’s stage 01 written down with an owner. The final goal it hands on: Pip’s own voice. Pip the chatbot speaks through ChatGPT for now; the next cycle trains an open model of his own on the DAO’s hosting nodes, if the Assembly decides so.
 - **Owner:** The Founder, then the Senate
 - **Depends on:** 11 🐕 Dog
 - **Window:** 25 April 2030, the end of the founding term, in the Year of the Metal Dog
 - **Done when:** The Founder holds no key that governs anything, every open item is carried into the next cycle with an owner and a next step, and the next cycle has its stage 01.
 - **Evidence:** [`docs/CHARTER.md`](../../docs/CHARTER.md), [`public/governance.js`](../../public/governance.js)
+- **Carried to the next cycle’s stage 01, not done:** Pip’s own voice: an open language model of his own, trained on the DAO’s hosting nodes, decided by the Assembly. The final goal of Pip the chatbot. Owner: The Founder, then the Senate.
 
 ## Labels never move the work
 

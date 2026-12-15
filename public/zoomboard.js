@@ -32,9 +32,13 @@ export const CELL = 22;
  * @param {(index: number, value: number) => void} [options.onChange]
  * @param {'actual' | 'fit'} [options.start]
  * @param {Square | null} [options.focus] where to look first at 100%
+ * @param {number} [options.scale] how big the squares are at first, on a board you draw on (1 is CELL pixels)
+ * @param {string} [options.keys] how the keys work, read out with the label (in the player's language)
+ * @param {(x: number, y: number, alive: boolean) => void} [options.say] told where the keyboard's square is, and whether it is alive, after every key
  * @returns {ZoomBoard}
  */
-export function zoomBoard({ size, cells = null, editable = false, colors, label, onChange = () => {}, start = editable ? 'actual' : 'fit', focus = null }) {
+export function zoomBoard({ size, cells = null, editable = false, colors, label, onChange = () => {}, start = editable ? 'actual' : 'fit', focus = null,
+  scale = 1, keys = 'Arrow keys move, Space switches a square, plus and minus zoom.', say = () => {} }) {
   let grid = cells || new Uint8Array(size * size); // the board shown: 0 empty, 1..3 team colours
   /** @type {string | null} */
   let levels = null;                               // a mosaic instead of a board, when set
@@ -46,7 +50,7 @@ export function zoomBoard({ size, cells = null, editable = false, colors, label,
   canvas.className = 'zoom-canvas';
   canvas.tabIndex = 0;
   canvas.setAttribute('role', editable ? 'application' : 'img');
-  canvas.setAttribute('aria-label', label + (editable ? '. Arrow keys move, Space switches a square, plus and minus zoom.' : ''));
+  canvas.setAttribute('aria-label', label + (editable ? `. ${keys}` : ''));
   const box = document.createElement('div');
   box.className = 'zoombox' + (editable ? ' editable' : '');
   const tools = document.createElement('div');
@@ -120,7 +124,7 @@ export function zoomBoard({ size, cells = null, editable = false, colors, label,
       if (start === 'fit') fit();
       else { // 100%, showing the area to draw first (or the middle)
         const at = focus || { x: size / 2, y: size / 2 };
-        view.zoom = 1; view.x = at.x * CELL - width / 2; view.y = at.y * CELL - height / 2; clampView();
+        view.zoom = Math.max(minZoom(), Math.min(4, scale)); view.x = at.x * CELL - width / 2 / view.zoom; view.y = at.y * CELL - height / 2 / view.zoom; clampView();
       }
     } else clampView();
     paint();
@@ -208,7 +212,8 @@ export function zoomBoard({ size, cells = null, editable = false, colors, label,
       if (cx < 0) view.x = cursor.x * CELL; if (cy < 0) view.y = cursor.y * CELL;
       if (cx + s > width) view.x = (cursor.x + 1) * CELL - width / view.zoom; if (cy + s > height) view.y = (cursor.y + 1) * CELL - height / view.zoom;
       clampView(); draw();
-    } else if ((e.key === ' ' || e.key === 'Enter') && editable) { e.preventDefault(); cursor.shown = true; setCell(cursor, grid[cursor.y * size + cursor.x] ? 0 : 1); }
+      say(cursor.x, cursor.y, !!grid[cursor.y * size + cursor.x]);
+    } else if ((e.key === ' ' || e.key === 'Enter') && editable) { e.preventDefault(); cursor.shown = true; setCell(cursor, grid[cursor.y * size + cursor.x] ? 0 : 1); say(cursor.x, cursor.y, !!grid[cursor.y * size + cursor.x]); }
     else if (e.key === '+' || e.key === '=') { e.preventDefault(); zoomAt(1.5); }
     else if (e.key === '-') { e.preventDefault(); zoomAt(1 / 1.5); }
     else if (e.key === '0') { e.preventDefault(); fit(); }

@@ -109,7 +109,7 @@ export function renderRoadmap() {
       `- **Window:** ${s.window.text}${provisional(s.window.provisional)}`,
       `- **Done when:** ${s.doneWhen}`,
       `- **Evidence:** ${s.evidence.map(link).join(', ')}`,
-      ...s.carried.map((c) => `- **Carried to stage ${c.to}, not done:** ${c.what} Owner: ${c.owner}.`),
+      ...s.carried.map((c) => `- **Carried to ${closesCycle(s) && c.to === "01" ? "the next cycle’s stage 01" : `stage ${c.to}`}, not done:** ${c.what} Owner: ${c.owner}.`),
       '',
     );
   }

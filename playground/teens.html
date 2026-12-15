@@ -17,6 +17,7 @@
     <div class="pip" id="pip"></div>
     <h1>Pip's workshop</h1>
   </header>
+  <p class="season" id="season"></p>
   <p class="lead">The Game of Life has three rules and no players. You choose how it starts. The rules do the rest.</p>
   <noscript><p class="verdict">The workshop needs JavaScript to run the rules.</p></noscript>
   <div class="split">
@@ -24,12 +25,20 @@
       <div id="board"></div>
       <p class="facts"><span>Generation</span> <b id="generation">0</b> <span>Alive</span> <b id="alive">0</b></p>
       <div class="controls">
-        <button class="btn go" id="play" type="button">Play</button>
+        <button class="btn go has-icon icon-play" id="play" type="button">Play</button>
         <button class="btn" id="step" type="button">One step</button>
         <button class="btn" id="surprise" type="button">Random start</button>
         <button class="btn cancel" id="clear" type="button">Clear</button>
       </div>
       <label class="speed">Speed <input id="speed" type="range" min="1" max="5" value="3" step="1"></label>
+      <div class="goal" id="goal">
+        <h3 class="goal-title" id="goal-title" tabindex="-1"></h3>
+        <p class="goal-myth" id="goal-myth"></p>
+        <p class="goal-task" id="goal-task"></p>
+        <details class="goal-hint"><summary>A hint</summary><p id="goal-hint"></p></details>
+        <div class="controls"><button class="btn check" id="check" type="button">Check my board</button></div>
+        <p class="verdict" id="goal-said" role="status"></p>
+      </div>
     </section>
     <section>
       <h2>Make a prophecy</h2>
@@ -39,6 +48,10 @@
         <button class="btn" id="dies" type="button">It dies out</button>
       </div>
       <p class="verdict" id="verdict" role="status">No prophecy yet.</p>
+      <h2 id="stations-title">Twelve stations</h2>
+      <p>Pip’s journey from Mars, his home, to Earth has twelve stations, one for each animal of the zodiac, and a puzzle waits at each. Pick a station, make the shape on the board, and check it. The rules decide. Every puzzle you solve helps him land his spaceship.</p>
+      <ol class="stations" id="stations" aria-labelledby="stations-title"></ol>
+      <p class="soft">Your stamps stay only until you close the page. Nothing is kept.</p>
       <h2>The three rules</h2>
       <ol class="rules">
         <li>A living square with two or three living neighbours stays alive.</li>
@@ -50,6 +63,11 @@
       <div class="shapes" id="shapes"></div>
       <h2>Why it matters</h2>
       <p>John Conway invented the game in 1970. Nobody steers it, yet people have built clocks, spaceships and even working computers inside it. Simple rules can make very complicated worlds.</p>
+      <section class="turn-18" aria-labelledby="turn-18-title">
+        <h2 id="turn-18-title">When you turn 18</h2>
+        <p>The Game of Life against Beep, the game Pip plays with adults, opens to you on your 18th birthday: draw two patterns, make your prophecy, and let the rules decide. What you practise here is the real thing.</p>
+        <p>Until then, this workshop is yours. There is no account, and nothing you do here is kept or carried over.</p>
+      </section>
       <h2>Look inside</h2>
       <p>The game Pip plays with adults is open source. <a href="https://github.com/theRaven-cod3X/mgmt--the-kids-3">Read the code</a> and see how it is built.</p>
     </section>

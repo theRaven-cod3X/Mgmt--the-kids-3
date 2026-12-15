@@ -2,62 +2,63 @@
 // visitor, and leads to that visitor's project. Pip flies nearly all the way, but he cannot land on his own: he asks
 // for help, and the place where the visitor can play with him opens. A path without a project yet says "coming soon".
 // No cookies, no storage, no network call of its own: choosing a path only follows a link.
+import { seasonLine } from './season.js';
 
 // Where each path lands, and what Pip finds there. null would mean "Pip is still building it": the path then says
-// "coming soon" and brings him back to Mars.
+// "coming soon" and brings him back to Mars. Seniors land in the same game, in its slow play: a calmer pace and
+// bigger pieces (?slow=1; the game reads it, and nothing about the visitor is kept or sent).
 /** @type {{ key: string, name: string, who: string, colour: string, to: string | null, place: string }[]} */
 export const PATHS = [
   { key: 'kids', name: 'Kids', who: 'Under 13', colour: '#F2A33A', to: 'https://malign.me', place: 'Pip’s garden' },
   { key: 'teens', name: 'Teenagers', who: '13 to 17', colour: '#3E9B5F', to: 'https://malign.tech', place: 'Pip’s workshop' },
   { key: 'adults', name: 'Adults', who: '18 and over', colour: '#7FAEDD', to: 'https://gameoflife.digital', place: 'the Game of Life' },
-  { key: 'seniors', name: 'Seniors', who: 'With time to play', colour: '#E9E3F7', to: 'https://gameoflife.digital', place: 'the Game of Life' },
+  { key: 'seniors', name: 'Seniors', who: 'With time to play', colour: '#E9E3F7', to: 'https://gameoflife.digital/?slow=1', place: 'the Game of Life, slow and big' },
 ];
-const W = 400, H = 640, MARS = { x: 92, y: 548, r: 118 }, EARTH = { x: 318, y: 104, r: 46 };
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const NEAR = 0.86; // how much of the way Pip flies: nearly to Earth, never all the way (Pip's journey, malign.io/roadmap.html)
 const NS = 'http://www.w3.org/2000/svg';
 const $ = (/** @type {string} */ id) => /** @type {HTMLElement} */ (document.getElementById(id));
 /** @param {string} tag @param {Record<string, string | number>} attrs */
 const svgEl = (tag, attrs = {}) => { const n = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, String(v)); return n; };
+$('season').textContent = seasonLine();
 
 // ---------- the sky ----------
+// The sky is measured, not guessed: Earth sits at the top right of the open sky between the words and the paths,
+// and Mars at its bottom left, so Pip and his little board are never under a button, on a small phone or a big
+// screen. Everything is drawn in the page's own pixels and drawn again when the window changes size.
+const sky = $('sky'), words = $('words'), paths = $('paths'), landing = $('landing');
 const space = /** @type {SVGSVGElement} */ (/** @type {unknown} */ ($('space')));
-// Stars: placed by a fixed recipe, so the sky is the same every visit.
-let seed = 7;
-const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-for (let i = 0; i < 70; i++) space.append(svgEl('circle', { class: 'star', cx: (rand() * W).toFixed(1), cy: (rand() * H * 0.8).toFixed(1), r: (0.6 + rand() * 1.4).toFixed(1), style: `--d:${(rand() * 3).toFixed(2)}s` }));
-// Earth, far away: blue, with two green lands.
-space.append(Object.assign(svgEl('g', { class: 'earth' }), { innerHTML: `<circle cx="${EARTH.x}" cy="${EARTH.y}" r="${EARTH.r}" fill="#2E73C9" stroke="#0E1A3A" stroke-width="3"/>
-  <path d="M${EARTH.x - 30} ${EARTH.y - 14} q14 -18 30 -6 q8 10 -6 18 q-14 6 -24 -12z" fill="#3E9B5F"/><path d="M${EARTH.x + 6} ${EARTH.y + 14} q18 -6 26 6 q-6 16 -22 14 q-10 -6 -4 -20z" fill="#3E9B5F"/>
-  <ellipse cx="${EARTH.x - 14}" cy="${EARTH.y - 22}" rx="10" ry="4" fill="#fff" opacity=".55"/>` }));
+const stars = svgEl('g', { class: 'stars' });
+// Earth, far away: blue, with two green lands, drawn round its own centre so it can turn.
+const earth = svgEl('g', { class: 'earth' });
+earth.innerHTML = `<g class="earth-turn"><circle cx="0" cy="0" r="46" fill="#2E73C9" stroke="#0E1A3A" stroke-width="3"/>
+  <path d="M-30 -14 q14 -18 30 -6 q8 10 -6 18 q-14 6 -24 -12z" fill="#3E9B5F"/><path d="M6 14 q18 -6 26 6 q-6 16 -22 14 q-10 -6 -4 -20z" fill="#3E9B5F"/>
+  <ellipse cx="-14" cy="-22" rx="10" ry="4" fill="#fff" opacity=".55"/></g>`;
 // The flight paths: four dotted arcs from Mars to Earth, one for each kind of visitor.
-const START = { x: MARS.x + 46, y: MARS.y - MARS.r + 8 };
 /** @type {SVGPathElement[]} */
-const routes = PATHS.map((p, i) => {
-  const bend = -150 + i * 100; // from a wide curve on the left to a wide one on the right
-  const c1 = { x: START.x + bend, y: START.y - 170 }, c2 = { x: EARTH.x - bend * 0.6, y: EARTH.y + 190 };
-  const d = `M${START.x} ${START.y} C${c1.x} ${c1.y} ${c2.x} ${c2.y} ${EARTH.x} ${EARTH.y + EARTH.r - 4}`;
-  const path = /** @type {SVGPathElement} */ (svgEl('path', { d, class: 'route', stroke: p.colour, 'data-key': p.key }));
-  space.append(path);
-  return path;
-});
+const routes = PATHS.map((p) => /** @type {SVGPathElement} */ (svgEl('path', { class: 'route', stroke: p.colour, 'data-key': p.key })));
 // Mars, with Pip on top, playing alone: a tiny Game of Life that keeps changing beside him.
-space.append(Object.assign(svgEl('g', { class: 'mars' }), { innerHTML: `<circle cx="${MARS.x}" cy="${MARS.y}" r="${MARS.r}" fill="#C8553D" stroke="#0E1A3A" stroke-width="3"/>
-  <circle cx="${MARS.x - 40}" cy="${MARS.y + 10}" r="16" fill="#A8442F"/><circle cx="${MARS.x + 30}" cy="${MARS.y + 50}" r="10" fill="#A8442F"/><circle cx="${MARS.x + 10}" cy="${MARS.y - 50}" r="7" fill="#A8442F"/>` }));
-const board = svgEl('g', { class: 'board', transform: `translate(${START.x - 74} ${START.y - 24})` });
-space.append(board);
+const mars = svgEl('g', { class: 'mars' });
+mars.innerHTML = `<circle cx="0" cy="0" r="118" fill="#C8553D" stroke="#0E1A3A" stroke-width="3"/>
+  <circle cx="-40" cy="10" r="16" fill="#A8442F"/><circle cx="30" cy="50" r="10" fill="#A8442F"/><circle cx="10" cy="-50" r="7" fill="#A8442F"/>`;
+const board = svgEl('g', { class: 'board' });
 // Pip: the same drawing as in the game, small, standing on Mars.
 const pip = svgEl('g', { class: 'pip' });
-pip.innerHTML = `<g transform="translate(${START.x - 22} ${START.y - 52}) scale(0.46) translate(-352 -204)" stroke="#1E2A44" stroke-width="5" stroke-linejoin="round">
+pip.innerHTML = `<g stroke="#1E2A44" stroke-width="5" stroke-linejoin="round">
   <path d="M368 300 V262 A32 32 0 0 1 432 262 V300 L421.3 292 L410.7 300 L400 292 L389.3 300 L378.7 292 Z" fill="#F4F6FA"/>
   <path d="M386 233 L380 217 M414 233 L420 217" fill="none" stroke-linecap="round"/><circle cx="380" cy="215" r="5" fill="#3E9B5F"/><circle cx="420" cy="215" r="5" fill="#3E9B5F"/>
   <ellipse cx="388" cy="262" rx="5" ry="7" fill="#1E2A44" stroke="none"/><ellipse cx="412" cy="262" rx="5" ry="7" fill="#1E2A44" stroke="none"/>
   <path d="M391 281 Q400 276 409 281" fill="none" stroke-linecap="round" class="mouth"/></g>`;
-space.append(pip);
+space.append(stars, earth, ...routes, mars, board, pip);
+const pipNow = /** @type {SVGGElement} */ (pip.firstElementChild);
+
 // The little board: 6 by 6 cells running the rules of Life, wrapping at the edges, restarting when it goes quiet.
-const N = 6, cell = 7;
+// Stars and the first board are placed by a fixed recipe, so the sky is the same at every visit.
+let seed = 7;
+const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const N = 6, CELL = 7;
 let cells = Array.from({ length: N * N }, () => (rand() < 0.4 ? 1 : 0)), quiet = 0;
-const rects = cells.map((_, i) => { const r = svgEl('rect', { x: (i % N) * cell, y: Math.floor(i / N) * cell, width: cell - 1, height: cell - 1, rx: 1.2 }); board.append(r); return r; });
+const rects = cells.map((_, i) => { const r = svgEl('rect', { x: (i % N) * CELL, y: Math.floor(i / N) * CELL, width: CELL - 1, height: CELL - 1, rx: 1.2 }); board.append(r); return r; });
 const paint = () => rects.forEach((r, i) => r.setAttribute('class', cells[i] ? 'on' : ''));
 const tick = () => {
   const next = cells.map((alive, i) => {
@@ -73,20 +74,54 @@ const tick = () => {
 paint();
 let lifeTimer = calm ? 0 : setInterval(tick, 700);
 
+// Where things are, in the page's pixels: k is how big a unit of the drawing is; START is where Pip's feet stand.
+const at = { k: 1, start: { x: 0, y: 0 }, home: '' };
+function layout() {
+  const box = sky.getBoundingClientRect(), w = box.width, h = box.height;
+  if (!w || !h) return;
+  space.setAttribute('viewBox', `0 0 ${w.toFixed(1)} ${h.toFixed(1)}`);
+  const top = words.getBoundingClientRect().bottom - box.top + 6, bottom = paths.getBoundingClientRect().top - box.top - 4;
+  const room = Math.max(90, bottom - top);
+  const k = Math.max(0.55, Math.min(room / 175, w / 400, 1.45));
+  at.k = k;
+  // stars: the same recipe each time, spread over the whole sky
+  seed = 7;
+  const count = Math.round(Math.min(120, Math.max(40, (w * h) / 3600)));
+  stars.replaceChildren(...Array.from({ length: count }, () => svgEl('circle', { class: 'star', cx: (rand() * w).toFixed(1), cy: (rand() * h * 0.9).toFixed(1), r: (0.6 + rand() * 1.4).toFixed(1), style: `--d:${(rand() * 3).toFixed(2)}s` })));
+  // Earth at the top right of the open sky
+  const re = 46 * k, ex = w - Math.max(14, w * 0.07) - re, ey = top + re + 2;
+  earth.setAttribute('transform', `translate(${ex.toFixed(1)} ${ey.toFixed(1)}) scale(${k.toFixed(3)})`);
+  // Mars at the bottom left: its top, Pip and the board in the open sky, the rest of it behind the paths
+  const mx = Math.max(16 + 30 * k, w * 0.2), my = bottom - 26 * k + 118 * k;
+  mars.setAttribute('transform', `translate(${mx.toFixed(1)} ${my.toFixed(1)}) scale(${k.toFixed(3)})`);
+  const start = { x: mx + 46 * k, y: my - 118 * k + 8 * k };
+  at.start = start;
+  board.setAttribute('transform', `translate(${(start.x - 74 * k).toFixed(1)} ${(start.y - 24 * k).toFixed(1)}) scale(${k.toFixed(3)})`);
+  at.home = `translate(${(start.x - 22 * k).toFixed(1)} ${(start.y - 52 * k).toFixed(1)}) scale(${(0.46 * k).toFixed(3)}) translate(-352 -204)`;
+  if (!flying) pipNow.setAttribute('transform', at.home);
+  // the routes: from Pip's feet to the bottom of Earth, from a wide curve on the left to a wide one on the right
+  const end = { x: ex, y: ey + re - 4 * k }, dx = Math.max(60, end.x - start.x), dy = Math.max(60, start.y - end.y);
+  routes.forEach((route, i) => {
+    const bend = (-150 + i * 100) * (dx / 180);
+    const c1 = { x: start.x + bend, y: start.y - dy * 0.58 }, c2 = { x: end.x - bend * 0.6, y: end.y + dy * 0.65 };
+    route.setAttribute('d', `M${start.x.toFixed(1)} ${start.y.toFixed(1)} C${c1.x.toFixed(1)} ${c1.y.toFixed(1)} ${c2.x.toFixed(1)} ${c2.y.toFixed(1)} ${end.x.toFixed(1)} ${end.y.toFixed(1)}`);
+  });
+}
+let waiting = 0;
+addEventListener('resize', () => { cancelAnimationFrame(waiting); waiting = requestAnimationFrame(() => { if (!flying) layout(); }); });
+
 // ---------- choosing a path ----------
-const paths = $('paths'), landing = $('landing');
 let flying = false;
 /** Light one route and dim the others while a finger or the mouse is on its button. @param {string | null} key */
 const light = (key) => routes.forEach((r) => r.classList.toggle('lit', r.dataset.key === key));
 // Pip back on Mars, the board running, every path open again.
-const pipNow = /** @type {SVGGElement} */ (pip.firstElementChild);
-const HOME = pipNow.getAttribute('transform') || '';
 function backOnMars() {
   flying = false;
   landing.hidden = true;
   landing.replaceChildren();
   document.body.classList.remove('flying', 'near');
-  pipNow.setAttribute('transform', HOME);
+  layout();
+  pipNow.setAttribute('transform', at.home);
   light(null);
   clearInterval(lifeTimer);
   if (!calm) lifeTimer = setInterval(tick, 700);
@@ -102,25 +137,25 @@ function fly(p, i) {
   const t0 = performance.now();
   const land = () => {
     const end = route.getPointAtLength(length * NEAR);
-    pipNow.setAttribute('transform', `translate(${end.x.toFixed(1)} ${end.y.toFixed(1)}) scale(${(0.46 * (1 - NEAR * 0.55)).toFixed(3)}) translate(-400 -300)`); // nearly there, whatever the clock did
+    pipNow.setAttribute('transform', `translate(${end.x.toFixed(1)} ${end.y.toFixed(1)}) scale(${(0.46 * at.k * (1 - NEAR * 0.55)).toFixed(3)}) translate(-400 -300)`); // nearly there, whatever the clock did
     document.body.classList.add('near');
     landing.hidden = false;
     if (p.to) {
       // Said in words, with a link to follow by hand: if the next page is slow or cannot open, nobody is left waiting.
       const go = Object.assign(document.createElement('a'), { href: p.to, textContent: `Open ${p.place}` });
-      landing.replaceChildren(`Nearly there! Pip can’t land on his own: play with him. `, go);
+      landing.replaceChildren(`Nearly there! Pip can’t land his spaceship on his own: play with him. `, go);
       setTimeout(() => location.assign(/** @type {string} */ (p.to)), calm ? 0 : 700);
     } else {
-      landing.textContent = `Pip landed, but the place for ${p.name.toLowerCase()} is still being built. Coming soon. Pick another path, or come back later.`;
+      landing.textContent = `Pip flew close, but the place for ${p.name.toLowerCase()} is still being built. Coming soon. Pick another path, or come back later.`;
       setTimeout(backOnMars, 2600);
     }
   };
   if (!took) return land();
   const step = (/** @type {number} */ now) => {
     const k = Math.min(1, (now - t0) / took), ease = k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2;
-    const at = route.getPointAtLength(ease * length * NEAR);
+    const on = route.getPointAtLength(ease * length * NEAR);
     const shrink = 1 - ease * NEAR * 0.55; // smaller as he nears Earth, far away
-    pipNow.setAttribute('transform', `translate(${at.x.toFixed(1)} ${at.y.toFixed(1)}) scale(${(0.46 * shrink).toFixed(3)}) translate(-400 -300)`); // his feet on the route
+    pipNow.setAttribute('transform', `translate(${on.x.toFixed(1)} ${on.y.toFixed(1)}) scale(${(0.46 * at.k * shrink).toFixed(3)}) translate(-400 -300)`); // his feet on the route
     if (k < 1) requestAnimationFrame(step); else land();
   };
   requestAnimationFrame(step);
@@ -152,3 +187,7 @@ PATHS.forEach((p, i) => {
 // Coming back with the browser's Back button brings the page back as it was left: Pip on Earth, the paths asleep.
 // Put him back on Mars so he can fly again.
 addEventListener('pageshow', (event) => { if (event.persisted || flying) backOnMars(); });
+layout();
+// The fonts and the paths may settle a moment later: measure again then.
+requestAnimationFrame(() => { if (!flying) layout(); });
+document.fonts?.ready.then(() => { if (!flying) layout(); });

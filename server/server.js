@@ -4,14 +4,15 @@
 // The link to a Cosmos chain (anchoring and DAO members) is off unless CHAIN_ENABLED=1 (see server/chain.js).
 import http from 'node:http';
 import { readFile } from 'node:fs/promises';
-import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
+import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRun, createWorld, mosaic, newGameId, place, placeContinued, sizes, MAX_LEVEL, TEAMS, colorOf, endState, fromDigits, shrinkLevels } from '../public/life.js';
 import { worldFacts } from '../public/traits.js';
-import { AGE_GROUPS, VALUES, LANGUAGES, MILESTONE } from '../public/config.js';
+import { AGE_GROUPS, VALUES, LANGUAGES, MILESTONE, PRIVACY_CONTACT } from '../public/config.js';
 import { createPipWriter, createPipChat, CHAT_TURNS, CHAT_TEXT_MAX } from './pip.js';
-import { rudeText, needsCare } from '../public/nickname.js';
+import { rudeText, needsCare, suggestNickname } from '../public/nickname.js';
+import { REPORT_KINDS, REPORT_REASONS, REPORT_REF, REPORT_STATUSES, REPORTS_TO_HIDE, REPORT_KEEP_DAYS, REPORT_STATEMENT_MAX, cleanWords, nameKey } from '../public/reports.js';
 import { handleFor, TAG } from '../public/handle.js';
 import { addressBytes, withPrefix } from '../public/bech32.js';
 import { createSqliteStore } from './storage/sqlite.js';
@@ -24,7 +25,11 @@ import { daoMessage, dayLedger, gameProof, merklePath, verifyWalletSignature } f
 /** @typedef {import('./types.js').Game} Game */
 /** @typedef {import('./types.js').Store} Store */
 /** @typedef {import('./types.js').LedgerEntry} LedgerEntry */
+/** @typedef {import('./types.js').Report} Report */
+/** @typedef {import('./types.js').Moderation} Moderation */
 /** @typedef {import('./pip.js').ChatMessage} ChatMessage */
+// Reported items that are not shown now, by kind: worlds by ID, nicknames by nameKey(). The value says why.
+/** @typedef {{ worlds: Map<string, Moderation['state']>, names: Map<string, Moderation['state']>, all: Map<string, Moderation> }} Hidden */
 // A request body: a JSON object, nothing in it checked yet.
 /** @typedef {Record<string, unknown>} Body */
 // A DAO sign-in challenge, kept in memory until it is used or runs out.
@@ -54,6 +59,8 @@ import { daoMessage, dayLedger, gameProof, merklePath, verifyWalletSignature } f
  * @property {number} [trackedAddresses] how many visitors' request counts are kept at once
  * @property {number} [gamesDailyCap] shared games one account may add in a UTC day
  * @property {number} [chatVisitorCap] chat messages one visitor may send to the AI in a UTC day
+ * @property {number} [reportVisitorCap] reports one visitor may send in a UTC day
+ * @property {number} [reportDailyCap] reports the whole server takes in a UTC day
  */
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
@@ -79,6 +86,9 @@ const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const USER_ID = /^\d{1,6}_\d{6}$/; // a player number: series, underscore, six digits
 const GAME_ID = /^L-[A-Z2-9]{6}$/; // a game's ID as newGameId() makes it. Anything else never reaches the storage.
 const MIN_CELLS = 3; // a shared game needs this many living squares: an empty board "dies" every time, which is no prophecy
+const REF_LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // a report's receipt number: no I, O, 0 or 1, so it reads out safely
+/** A new receipt number for a report: R- and eight characters (40 random bits). */
+const newRef = () => 'R-' + [...randomBytes(8)].map((b) => REF_LETTERS[b % REF_LETTERS.length]).join('');
 
 // Sent with every response. The game loads only its own files: scripts and stylesheets from this server,
 // style attributes set by its own code, and data: addresses for the icon. Nothing may frame it.
@@ -131,7 +141,8 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
   nicknames = createNicknameGate({ ai: createNicknameAi() }), chain = null,
   turnstile = createTurnstile(), google = createGoogleVerifier(), accountSecret = process.env.ACCOUNT_SECRET || randomBytes(32).toString('hex'), requireAccount = false, pipChat = createPipChat(), chatDailyCap = capFrom(process.env.PIP_CHAT_DAILY_CAP ?? '1000'),
   prefixes = (process.env.DAO_PREFIXES || 'cosmos').split(',').map((p) => p.trim()).filter(Boolean),
-  trackedAddresses = TRACKED_ADDRESSES, gamesDailyCap = capFrom(process.env.GAMES_DAILY_CAP ?? '200'), chatVisitorCap = capFrom(process.env.PIP_CHAT_VISITOR_CAP ?? '100') } = {}) {
+  trackedAddresses = TRACKED_ADDRESSES, gamesDailyCap = capFrom(process.env.GAMES_DAILY_CAP ?? '200'), chatVisitorCap = capFrom(process.env.PIP_CHAT_VISITOR_CAP ?? '100'),
+  reportVisitorCap = 20, reportDailyCap = 5000 } = {}) {
   store = store || createSqliteStore({ dbPath });
   // A wallet address from any accepted chain is kept in its cosmos1… form: the same account everywhere.
   const accepted = new Set([...prefixes, ...(chain ? [chain.status().prefix] : [])]);
@@ -193,11 +204,15 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
   // DAO sign-in challenges: one random nonce per request, usable once, for five minutes. Memory only.
   /** @type {Map<string, Challenge>} */
   const challenges = new Map();
+  let pruned = ''; // the UTC day old reports were last erased
   const sweep = setInterval(() => {
     const at = Date.now();
     for (const map of [writes.counts, reads.counts]) for (const [k, v] of map) if (v.reset < at) map.delete(k);
     for (const [k, v] of challenges) if (v.expires < now().getTime()) challenges.delete(k);
     for (const [k, until] of usedVerdicts) if (until < now().getTime()) usedVerdicts.delete(k);
+    // Once a day, reports decided more than REPORT_KEEP_DAYS ago are erased: the decision itself stays (moderation).
+    const day = now().toISOString().slice(0, 10);
+    if (pruned !== day) { pruned = day; store.pruneReports(new Date(now().getTime() - REPORT_KEEP_DAYS * 86_400_000).toISOString()).catch(() => { pruned = ''; }); }
   }, 60_000);
   sweep.unref();
 
@@ -275,17 +290,63 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
     pipCalls.count++;
     return true;
   };
+  // ---------- reports: notice and action (the DSA, Art. 16) ----------
+  // What is hidden now, read once from storage and then kept up to date here: every request that shows a world or a
+  // nickname asks it. A world or a nickname is hidden by reports from REPORTS_TO_HIDE different people, or removed by
+  // the owner's decision; a decision to keep it shows it again.
+  /** @type {Promise<Hidden> | null} */
+  let hiddenLoad = null;
+  /** @type {() => Promise<Hidden>} */
+  const hiddenNow = () => hiddenLoad || (hiddenLoad = store.listModeration().then((items) => {
+    /** @type {Hidden} */
+    const h = { worlds: new Map(), names: new Map(), all: new Map() };
+    for (const m of items) remember(h, m);
+    return h;
+  }, (error) => { hiddenLoad = null; throw error; }));
+  /** @param {Hidden} h @param {Moderation} m */
+  const remember = (h, m) => {
+    h.all.set(`${m.kind}:${m.target}`, m);
+    const map = m.kind === 'world' ? h.worlds : h.names, key = m.kind === 'world' ? m.target : nameKey(m.target);
+    if (m.state === 'kept') map.delete(key); else map.set(key, m.state);
+  };
+  /** @param {Moderation} m */
+  const moderate = async (m) => { await store.saveModeration(m); remember(await hiddenNow(), m); };
+  // Two reports of the same thing on the same day are told apart by a one-way code of the sender's network address and
+  // the item, made with a key that lives in memory and is replaced at midnight UTC. The address itself is never kept, the
+  // code cannot be turned back into it once the key is gone, and codes of one sender on two items do not match.
+  const reporterKey = { day: '', key: Buffer.alloc(0) };
+  /** @type {(req: ServerRequest, kind: string, target: string) => string} */
+  const reporterCode = (req, kind, target) => {
+    const day = now().toISOString().slice(0, 10);
+    if (reporterKey.day !== day) { reporterKey.day = day; reporterKey.key = randomBytes(32); }
+    return createHmac('sha256', reporterKey.key).update(`${visitor(req)}\n${kind}\n${target}`).digest('hex');
+  };
+  // Reports, like chat messages, have a daily allowance per visitor (in memory) and one for the whole server.
+  const reportsAllowed = daily(reportVisitorCap), reportsToday = daily(reportDailyCap, 1);
+  /** @type {(req: ServerRequest) => boolean} */
+  const isOwner = (req) => !!adminToken && sameSecret(req.headers['x-admin-token'] || '', adminToken);
+  /** What the reporter is told: the receipt number, when it came, and where it stands. @param {Report} r */
+  const receipt = (r) => ({ ref: r.id, status: r.status, receivedAt: r.createdAt, decidedAt: r.decidedAt });
+
   // What anyone may see about a game. The wallet, the age group, the answer and the player tag never leave the server;
-  // the player number only for a public profile.
-  /** @param {Game} g */
-  const publicRow = (g) => ({ id: g.id, guess: g.guess, alive: g.alive, right: g.right, generations: g.generations, levels: g.levels, createdAt: g.createdAt,
-    proof: g.proof, crypto: g.crypto, name: g.isPublic ? g.publicName : null, userId: g.isPublic ? g.userId : null,
+  // the player number only for a public profile. A nickname that reports have hidden is not shown.
+  /** @param {string | null | undefined} name @param {Hidden} h @returns {string | null} */
+  const shownName = (name, h) => (name && !h.names.has(nameKey(name)) ? name : null);
+  /** @param {Game} g @param {Hidden} h */
+  const publicRow = (g, h) => ({ id: g.id, guess: g.guess, alive: g.alive, right: g.right, generations: g.generations, levels: g.levels, createdAt: g.createdAt,
+    proof: g.proof, crypto: g.crypto, name: g.isPublic ? shownName(g.publicName, h) : null, userId: g.isPublic ? g.userId : null,
     level: g.level, size: g.size, parent: g.parentId, team: g.team });
   // The gallery: big worlds come shrunk to 32 x 32 and without their drawings; one game in full comes with both, and how it ended.
-  /** @param {Game} g */
-  const listed = (g) => (g.size > 32 ? { ...publicRow(g), levels: shrinkLevels(g.levels, g.size), preview: true } : { ...publicRow(g), small: g.small, big: g.big });
-  /** @param {Game} g */
-  const full = (g) => ({ ...publicRow(g), small: g.small, big: g.big, end: endOf(g) });
+  /** @param {Game} g @param {Hidden} h */
+  const listed = (g, h) => (g.size > 32 ? { ...publicRow(g, h), levels: shrinkLevels(g.levels, g.size), preview: true } : { ...publicRow(g, h), small: g.small, big: g.big });
+  /** @param {Game} g @param {Hidden} h */
+  const full = (g, h) => ({ ...publicRow(g, h), small: g.small, big: g.big, end: endOf(g) });
+  // How a player appears on the leaderboard: name_number, with their public nickname or a made-up name.
+  /** @param {import('./types.js').LeaderRow} r @param {Hidden} h */
+  const boardRow = (r, h) => {
+    const nickname = shownName(r.publicName, h), name = nickname || handleFor(r.tag);
+    return { handle: r.userId ? `${name.replace(/\s+\d+$/, '').replace(/\s+/g, '')}_${r.userId}` : name, named: !!nickname, wins: r.wins, games: r.games, nickname };
+  };
   /** @type {<K extends string>(key: K) => (a: Record<K, number> & { value?: unknown }, b: Record<K, number> & { value?: unknown }) => number} */
   const byCount = (key) => (a, b) => b[key] - a[key] || String(a.value ?? '').localeCompare(String(b.value ?? ''));
 
@@ -337,6 +398,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
       let parent = null;
       if (body.parent !== undefined) {
         parent = typeof body.parent === 'string' && GAME_ID.test(body.parent) ? await store.getGame(body.parent) : null;
+        if (parent && (await hiddenNow()).worlds.has(parent.id)) parent = null; // a world hidden by reports does not grow
         if (!parent) return send(res, 404, { error: 'The world to continue was not found.' });
         if (parent.level + 1 > MAX_LEVEL) return send(res, 400, { error: 'This world cannot grow any bigger yet.' });
       }
@@ -390,25 +452,31 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
             guess: game.guess, right: game.right, generations: run.gen, ending: run.ending,
             startPopulation: run.startPopulation, population: run.population,
             ageGroup: game.ageGroup, language: typeof body.language === 'string' && Object.hasOwn(LANGUAGES, body.language) ? body.language : 'en',
-          });
+          }, pipAllowed); // the second check of Pip's words counts in the same daily allowance
         } catch { pip = null; }
       }
       // The world's own facts (how long, how crowded, what was left): measured from the run, never about the player.
-      return send(res, 201, { ...publicRow(/** @type {Game} */ (game)), deleteToken: token, pip, facts: worldFacts(run, start) });
+      return send(res, 201, { ...publicRow(/** @type {Game} */ (game), await hiddenNow()), deleteToken: token, pip, facts: worldFacts(run, start) });
     }
 
     // The gallery, newest first. ?kinds=crypto,public shows only games from wallet players, public profiles, or either.
+    // Worlds hidden by reports are left out; the next page still starts after the last game read.
     if (parts[1] === 'mosaics' && parts.length === 2 && req.method === 'GET') {
       const before = url.searchParams.get('before') || '9999';
       const kinds = String(url.searchParams.get('kinds') || '').split(',').filter((k) => k === 'crypto' || k === 'public');
-      const games = await store.listGames({ before, limit: 24, kinds });
-      return send(res, 200, { mosaics: games.map(listed), next: games.length === 24 ? games[23].createdAt : null });
+      const games = await store.listGames({ before, limit: 24, kinds }), h = await hiddenNow();
+      return send(res, 200, { mosaics: games.filter((g) => !h.worlds.has(g.id)).map((g) => listed(g, h)), next: games.length === 24 ? games[23].createdAt : null });
     }
 
     if (parts[1] === 'mosaics' && parts.length === 3) {
       const game = GAME_ID.test(parts[2]) ? await store.getGame(parts[2]) : null;
       if (!game) return send(res, 404, { error: 'No such game.' });
-      if (req.method === 'GET') return send(res, 200, full(game));
+      const h = await hiddenNow(), hidden = h.worlds.get(game.id);
+      // A hidden world is shown to nobody but the owner, who decides about it (with the admin token).
+      if (req.method === 'GET' && hidden && !isOwner(req)) {
+        return send(res, 451, { error: hidden === 'removed' ? 'This world was removed after reports.' : 'This world is hidden while reports about it are looked at.' });
+      }
+      if (req.method === 'GET') return send(res, 200, full(game, h));
       if (req.method === 'DELETE') {
         if (sha(String(req.headers['x-delete-token'] || '')) !== game.deleteHash) return send(res, 403, { error: 'Only the player who made this game can erase it.' });
         await store.deleteGame(game.id);
@@ -457,7 +525,8 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
       if (!pipChat || !chatVisitorAllowed(visitor(req)) || !chatAllowed()) return send(res, 200, { reply: null });
       const language = typeof body.language === 'string' && Object.hasOwn(LANGUAGES, body.language) ? body.language : 'en';
       const pipName = typeof body.pipName === 'string' && /^Pip #[0-9A-Z]{4}$/.test(body.pipName) ? body.pipName : 'Pip';
-      try { return send(res, 200, await pipChat({ messages, language, pipName })); } catch { return send(res, 200, { reply: null }); }
+      // The second check of Pip's reply is one more call to OpenAI: it counts in the server's allowance (chatAllowed), never in the visitor's.
+      try { return send(res, 200, await pipChat({ messages, language, pipName, budget: chatAllowed })); } catch { return send(res, 200, { reply: null }); }
     }
 
     // ---------- registration: the bot check, Google sign-in, sessions ----------
@@ -526,17 +595,17 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
       if (tooMany(req)) return send(res, 429, { error: 'Too many requests. Try again in a minute.' });
       const body = await bodyOf(req, res);
       if (!body) return;
-      return send(res, 200, await nicknames.check(body.name));
+      const verdict = await nicknames.check(body.name);
+      // A nickname that reports hid, or the owner removed, is not approved again while it stays so.
+      if (verdict.ok && verdict.name && (await hiddenNow()).names.has(nameKey(verdict.name))) return send(res, 200, { ok: false, reason: 'reported', suggestion: suggestNickname() });
+      return send(res, 200, verdict);
     }
 
     // The world's best guessers: most wins first, then fewest games. Players appear as name_number: their nickname if their
     // latest game came from a public profile, otherwise a made-up name, and their player number.
     if (parts[1] === 'leaderboard' && req.method === 'GET') {
-      const rows = await store.leaderboard(20);
-      return send(res, 200, { players: rows.map((r) => {
-        const name = r.publicName || handleFor(r.tag);
-        return { handle: r.userId ? `${name.replace(/\s+\d+$/, '').replace(/\s+/g, '')}_${r.userId}` : name, named: !!r.publicName, wins: r.wins, games: r.games };
-      }) });
+      const rows = await store.leaderboard(20), h = await hiddenNow();
+      return send(res, 200, { players: rows.map((r) => { const { nickname, ...row } = boardRow(r, h); return row; }) });
     }
 
     // The game's own scoreboard: every game, the world on one side and Pip on the other, the red, green and blue teams,
@@ -548,6 +617,83 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
       const side = (playerGuess) => ({ games: w.sides[playerGuess].games, wins: w.sides[playerGuess].games - w.sides[playerGuess].lost });
       const values = w.values.filter((v) => v.players >= minGroup).sort(byCount('players'));
       return send(res, 200, { games: w.games, worldWins: w.wins, pipWins: w.games - w.wins, pip: { betContinues: side('dies'), betDiesOut: side('lives') }, values, teams: w.teams });
+    }
+
+    // ---------- reports: notice and action ----------
+    // POST /api/reports { kind: 'world', id } or { kind: 'name', id } (the nickname shown with that game) or
+    //   { kind: 'name', handle } (as the leaderboard shows it), with reason, note (optional, at most 300 characters) and
+    //   goodFaith: true. Answers with a receipt: its number, and where it stands.
+    // GET /api/reports/R-ABCD2345 → where one report stands. Anyone holding the number may ask; it says nothing else.
+    // For the owner only (x-admin-token: ADMIN_TOKEN): GET /api/reports[?status=open|kept|removed] lists reports by item,
+    //   and POST /api/reports/decisions { kind, target, decision: 'keep' | 'remove', statement } records his decision.
+    if (parts[1] === 'reports') {
+      if (parts.length === 2 && req.method === 'POST') {
+        if (tooMany(req)) return send(res, 429, { error: 'Too many requests. Try again in a minute.' });
+        const body = await bodyOf(req, res);
+        if (!body) return;
+        const kind = oneOf(REPORT_KINDS, body.kind), reason = oneOf(REPORT_REASONS, body.reason), note = cleanWords(body.note);
+        if (!kind || !reason || note === null || body.goodFaith !== true) {
+          return send(res, 400, { error: 'A report needs what it is about, one of the reasons, at most 300 characters of your own words, and your word that you report in good faith.' });
+        }
+        // What is reported is looked up here, as the game shows it: a world by its ID, a nickname by the game it is shown
+        // with or by its line on the leaderboard. Nothing that is not shown to others can be reported.
+        const h = await hiddenNow();
+        let target = null;
+        if (typeof body.id === 'string' && GAME_ID.test(body.id)) {
+          const g = await store.getGame(body.id);
+          target = !g ? null : kind === 'world' ? g.id : g.isPublic ? g.publicName : null;
+        } else if (kind === 'name' && typeof body.handle === 'string' && body.handle.length <= 80) {
+          const row = (await store.leaderboard(20)).map((r) => boardRow(r, h)).find((r) => r.handle === body.handle && r.nickname);
+          target = row ? row.nickname : null;
+        }
+        if (!target) return send(res, 404, { error: 'There is nothing like that to report.' });
+        if (!reportsAllowed(visitor(req)) || !reportsToday('all')) return send(res, 429, { error: `Many reports came from here today. Try again tomorrow, or write to ${PRIVACY_CONTACT.email}.` });
+        const reporter = reporterCode(req, kind, target), open = await store.itemReports(kind, target);
+        const again = open.find((r) => r.reporter === reporter);
+        if (again) return send(res, 200, receipt(again)); // the same person, the same thing, the same day: one report
+        /** @type {Report} */
+        const report = { id: newRef(), kind, target, reason, note: note || null, reporter, day: now().toISOString().slice(0, 10), createdAt: now().toISOString(), status: 'open', decidedAt: null };
+        try { await store.saveReport(report); } catch { report.id = newRef(); await store.saveReport(report); } // a receipt number already taken: one more try
+        // Reports from enough different people hide the item until the owner has looked. One he kept counts again from his decision.
+        const reporters = new Set([...open.map((r) => r.reporter), reporter]).size, now_ = h.all.get(`${kind}:${target}`);
+        if (reporters >= REPORTS_TO_HIDE && (!now_ || now_.state === 'kept')) await moderate({ kind, target, state: 'hidden', since: report.createdAt, statement: null });
+        return send(res, 201, receipt(report));
+      }
+      if (parts.length === 3 && REPORT_REF.test(parts[2]) && req.method === 'GET') {
+        const r = await store.getReport(parts[2]);
+        return r ? send(res, 200, receipt(r)) : send(res, 404, { error: 'No report with that number. Decided reports are kept for six months.' });
+      }
+      const forOwner = (parts.length === 2 && req.method === 'GET') || (parts.length === 3 && parts[2] === 'decisions' && req.method === 'POST');
+      if (!forOwner) return send(res, 404, { error: 'Not found.' });
+      if (!isOwner(req)) return send(res, 403, { error: 'Not allowed.' });
+      // The owner's list: every item with reports of the asked status, the most reported first. The reporters' codes stay here.
+      if (parts.length === 2 && req.method === 'GET') {
+        const status = oneOf(REPORT_STATUSES, url.searchParams.get('status') || 'open');
+        if (!status) return send(res, 400, { error: 'status is open, kept or removed.' });
+        const h = await hiddenNow();
+        /** @type {Map<string, { kind: string, target: string, state: string, statement: string | null, reporters: Set<string>, reports: object[] }>} */
+        const items = new Map();
+        for (const r of await store.listReports({ status, limit: 1000 })) {
+          const key = `${r.kind}:${r.target}`, m = h.all.get(key);
+          if (!items.has(key)) items.set(key, { kind: r.kind, target: r.target, state: m ? m.state : 'shown', statement: m ? m.statement : null, reporters: new Set(), reports: [] });
+          const item = /** @type {{ reporters: Set<string>, reports: object[] }} */ (items.get(key));
+          item.reporters.add(r.reporter);
+          item.reports.push({ ref: r.id, reason: r.reason, note: r.note, receivedAt: r.createdAt, decidedAt: r.decidedAt });
+        }
+        const list = [...items.values()].map(({ reporters, ...item }) => ({ ...item, reporters: reporters.size })).sort((a, b) => b.reporters - a.reporters);
+        return send(res, 200, { status, items: list });
+      }
+      // The owner's decision about one item: keep it (shown again) or remove it (hidden for good). Its open reports are
+      // closed with the same decision, which their senders see when they ask by number. He may also decide unasked.
+      const body = await bodyOf(req, res);
+      if (!body) return;
+      const kind = oneOf(REPORT_KINDS, body.kind), decision = oneOf(['keep', 'remove'], body.decision), statement = cleanWords(body.statement, REPORT_STATEMENT_MAX);
+      const target = typeof body.target === 'string' && (kind === 'world' ? GAME_ID.test(body.target) : body.target.length >= 1 && body.target.length <= 40) ? body.target : null;
+      if (!kind || !decision || !target || statement === null) return send(res, 400, { error: 'A decision needs kind, target, decision (keep or remove) and at most 500 characters of reasons.' });
+      const at = now().toISOString(), state = decision === 'keep' ? 'kept' : 'removed';
+      const decided = await store.decideReports(kind, target, state, at);
+      await moderate({ kind, target, state, since: at, statement: statement || null });
+      return send(res, 200, { kind, target, state, decidedAt: at, reports: decided });
     }
 
     // Totals for the site owner: who plays, in groups, never per person.
@@ -611,8 +757,9 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
         }
         return { challenge, publicKey: /** @type {string} */ (body.publicKey) };
       };
+      const h = await hiddenNow();
       /** @param {import('./types.js').Profile} p */
-      const shown = (p) => ({ address: p.address, handle: p.handle, name: p.name, joinedAt: p.joinedAt });
+      const shown = (p) => ({ address: p.address, handle: p.handle, name: shownName(p.name, h), joinedAt: p.joinedAt });
       // Join (PUT) or leave (DELETE). The address in the path must be the one the signed challenge was made for.
       if (parts[2] === 'profiles' && parts.length === 4) {
         const address = parts[3], canonical = account(address);
@@ -691,7 +838,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
   server.headersTimeout = 15_000;
   server.requestTimeout = 30_000;
   server.keepAliveTimeout = 5_000;
-  server.on('close', () => { if (chain) chain.stop(); store.close().catch(() => {}); });
+  server.on('close', () => { clearInterval(sweep); if (chain) chain.stop(); store.close().catch(() => {}); });
   return server;
 }
 
@@ -704,7 +851,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   // Only this machine can reach the server directly: the web server in front of it (see deploy/Caddyfile) is the way in.
   // A short admin token could be guessed, so the totals endpoint stays off until it is long enough.
   const adminToken = (process.env.ADMIN_TOKEN || '').length >= 24 ? process.env.ADMIN_TOKEN : '';
-  if (process.env.ADMIN_TOKEN && !adminToken) console.warn('ADMIN_TOKEN is shorter than 24 characters, so /api/stats stays off. Use: openssl rand -hex 32');
+  if (process.env.ADMIN_TOKEN && !adminToken) console.warn('ADMIN_TOKEN is shorter than 24 characters, so /api/stats and the review of reports stay off. Use: openssl rand -hex 32');
   // Registered-only (the default): games and DAO members are kept only for signed-in players. ALLOW_ANONYMOUS_GAMES=1 turns that off.
   // ACCOUNT_SECRET keys the hash of Google account numbers and signs bot-check verdicts: without it accounts would be lost at restart.
   if (process.env.GOOGLE_CLIENT_ID && (process.env.ACCOUNT_SECRET || '').length < 32) throw new Error('GOOGLE_CLIENT_ID needs ACCOUNT_SECRET of at least 32 characters (openssl rand -hex 32).');

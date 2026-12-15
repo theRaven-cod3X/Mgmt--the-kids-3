@@ -59,9 +59,12 @@ test('without ChatGPT, or past the daily allowance, the browser answers with Pip
 
 test('ChatGPT moderates first, and Pip is told to keep the talk kind, safe and private', async () => {
   const calls = [];
+  // The second check is the chat call with a response_format: it answers in JSON that the reply is safe and correct.
   const fake = (flagged, categories = {}) => async (url, init) => {
-    calls.push({ url, body: JSON.parse(init.body) });
-    const data = url.endsWith('/moderations') ? { results: [{ flagged, categories }] } : { choices: [{ message: { content: ' Hi   there! ' } }] };
+    const body = JSON.parse(init.body);
+    calls.push({ url, body });
+    const data = url.endsWith('/moderations') ? { results: [{ flagged, categories }] }
+      : { choices: [{ message: { content: body.response_format ? '{"safe":true,"correct":true,"reason":"ok"}' : ' Hi   there! ' } }] };
     return { ok: true, json: async () => data };
   };
   const chat = createPipChat({ apiKey: 'k', model: 'm', fetchImpl: fake(false) });

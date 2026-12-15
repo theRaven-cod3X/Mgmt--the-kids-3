@@ -19,13 +19,13 @@
 
 ## Open, in priority order
 0. **Accounts:** Google's token does not prove two-step verification was used; the Android web view cannot do Google sign-in (needs a native plugin); there is no account recovery other than signing in with Google again.
-1. **Gallery moderation (DSA):** user drawings and public names need a report button and an admin removal endpoint.
-2. **OpenAI as processor:** sign OpenAI's DPA, name it in the privacy notice; consider an EU-hosted model for chat.
+1. ~~**Gallery moderation (DSA):** user drawings and public names need a report button and an admin removal endpoint.~~ Done (15 Dec): reports for worlds and nicknames with receipts, hiding after 3 different reporters, the owner's decision through `/api/reports` with `ADMIN_TOKEN` (24+ characters), daily allowances (`public/reports.js`, `test/reports.test.js`). Open: the statement of reasons to the maker (DSA Art. 17); the review is API-only; one person on three different days counts as three.
+2. **OpenAI as processor:** named in the privacy notice since 15 Dec (a processor in the US, with the EU's standard contractual clauses). Open: the owner accepts OpenAI's DPA/SCCs before setting `OPENAI_API_KEY`; consider an EU-hosted model for chat.
 3. **Untested for real:** Cosmos chain, Firebase project, Keplr/Leap, OpenAI (moderation + model), the Tauri/Android build. The first `android.yml` run is the first build.
 4. **Erase key:** the player tag is both the leaderboard key and the erase key, stored in plain text; store a hash and keep the raw tag on the device only.
 5. **Wallet claims:** shared games carry a wallet address without proof (not shown publicly); require a signature or drop it.
 6. **Leaderboard farming:** scripts can still play (slowly); no proof of human play.
-7. **Per-visitor daily chat limit** on top of the per-minute one.
+7. ~~Per-visitor daily chat limit~~ Done: `PIP_CHAT_VISITOR_CAP` (100 a visitor a day), see item 9 below.
 8. `style-src-attr 'unsafe-inline'` remains (own code sets style attributes).
 9. Dependency-free means no automatic CVE updates: keep Node current (≥ 22.13 LTS line) on the server.
 

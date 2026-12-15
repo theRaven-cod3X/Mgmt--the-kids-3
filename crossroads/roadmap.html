@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Pip’s journey · the roadmap</title>
-<meta name="claude:search" content="A roadmap drawn as a night-sky journey: Pip, a little ghost, flies from Mars down to Earth past twelve stations named after the animals of the zodiac, each with a Greek myth beside it. He has reached station 6 and asks for help to land. Below the map: where the project stands, the next actions, what blocks the way, and a card for each stage with its goal, owner, dates and evidence.">
-<meta name="description" content="Pip is flying from Mars to Earth. Twelve stations on the way, one for each animal of the zodiac: the roadmap of the Game of Life, from the preparation to Alpha 0.1 on Christmas Day, the official Alpha after the Lunar New Year, and the handover to the DAO on 25 April 2030.">
+<meta name="claude:search" content="A roadmap drawn as a night-sky journey: Pip, a little ghost, flies his little spaceship from Mars, his home, down to Earth past twelve stations named after the animals of the zodiac, each with a Greek myth beside it. He has reached station 6 and asks for help to land: kids with drawings, songs and ideas, teenagers with puzzles and code, adults also with a donation. Below the map: where the project stands, the next actions, what blocks the way, and a card for each stage with its goal, owner, dates and evidence.">
+<meta name="description" content="Pip is flying his little spaceship from Mars, his home, to Earth. Twelve stations on the way, one for each animal of the zodiac: the roadmap of the Game of Life, from the preparation to Alpha 0.1 on Christmas Day, the official Alpha after the Lunar New Year, and the handover to the DAO on 25 April 2030.">
 <meta name="author" content="RTPP">
 <meta name="theme-color" content="#1B1446">
 <link rel="icon" href="wolf.svg" type="image/svg+xml">
@@ -27,36 +27,63 @@
   <main class="j-main" id="main">
     <header class="j-top">
       <h1>Pip’s journey</h1>
-      <p class="lead">Pip is flying from Mars to Earth, and he is not there yet. On the way there are twelve stations, one for each animal of the zodiac, and beside each animal walks a story from Greek myth. The animals make the journey fun to follow. The plan behind them is serious, and every station names the files that show where it stands.</p>
-      <p class="soft" id="read-more"></p>
+      <p class="season" id="season"></p>
     </header>
-    <section class="j-now" aria-labelledby="now-title">
-      <h2 id="now-title">Where we are</h2>
-      <p id="now"></p>
-      <ul class="j-facts" id="facts"></ul>
-      <h3>The next three actions</h3>
-      <ol class="j-actions" id="actions"></ol>
-      <h3>What blocks the way</h3>
-      <ul class="j-blockers" id="blockers"></ul>
+    <section class="j-kids" aria-labelledby="kids-title">
+      <h2 class="j-part" id="kids-title">For kids</h2>
+      <p class="j-kids-say" id="kids-say"></p>
+      <ol class="parade" id="parade" aria-label="The twelve animals, in their order"></ol>
+      <h3 class="j-kids-help-title" id="kids-help-title">Help Pip land</h3>
+      <p>He can’t land his spaceship on his own. Play with him in <a href="https://malign.me">Pip’s garden</a>, or make him something:</p>
+      <div class="j-help-ways" id="kids-help" aria-labelledby="kids-help-title"></div>
+      <div class="next-game">
+        <h3 id="next-title">Which animal comes next?</h3>
+        <p class="next-row" id="next-row"></p>
+        <div class="next-choices" id="next-choices" role="group" aria-labelledby="next-title"></div>
+        <p class="next-said" id="next-said" role="status"></p>
+        <button class="j-btn" id="next-again" type="button" hidden>Another one</button>
+      </div>
+      <p class="soft">This little game keeps nothing and counts nothing.</p>
     </section>
-    <section id="stations" aria-labelledby="stations-title">
-      <h2 id="stations-title">The twelve stations</h2>
-      <p class="soft" id="legend"></p>
-      <ol class="j-stations" id="station-list"></ol>
-    </section>
-    <section aria-labelledby="versions-title">
-      <h2 id="versions-title">The versions</h2>
-      <p class="soft">The Greek letters of the road ahead stay: Alpha, Beta, Gamma, Omega. The versions run inside them.</p>
-      <ol class="j-versions" id="versions"></ol>
-    </section>
-    <section aria-labelledby="calendar-title">
-      <h2 id="calendar-title">The calendar, for reference</h2>
-      <p class="soft">Cultural reference points, not deadlines and not predictions. The zodiac year changes at the Lunar New Year, not on 1 January. The red lanterns on the map mark the four dates the Founder set.</p>
-      <ul class="j-calendar" id="calendar"></ul>
-    </section>
-    <section aria-labelledby="decisions-title">
-      <h2 id="decisions-title">Decisions only the Founder can make</h2>
-      <ol class="j-decisions" id="decisions"></ol>
+    <section class="j-grown" aria-labelledby="grown-title">
+      <h2 class="j-part" id="grown-title">For grown-ups</h2>
+      <p class="lead">Pip’s home is Mars. He is flying his little spaceship to Earth, and he can’t land it on his own yet. On the way there are twelve stations, one for each animal of the zodiac, and beside each animal walks a story from Greek myth. The animals make the journey fun to follow. The plan behind them is serious, and every station names the files that show where it stands.</p>
+      <p class="soft" id="read-more"></p>
+      <section class="j-now" aria-labelledby="now-title">
+        <h3 id="now-title">Where we are</h3>
+        <p id="now"></p>
+        <ul class="j-facts" id="facts"></ul>
+        <h4>The next three actions</h4>
+        <ol class="j-actions" id="actions"></ol>
+        <h4>What blocks the way</h4>
+        <ul class="j-blockers" id="blockers"></ul>
+      </section>
+      <section class="j-how" aria-labelledby="help-title">
+        <h3 id="help-title">How to help Pip land</h3>
+        <p class="soft">What Pip asks for depends on who he is talking to. Kids and teenagers are never asked for money, and nobody is asked for a name. Nothing is counted, and saying no is always fine.</p>
+        <div class="j-help-ways" id="grown-help"></div>
+        <h4>Pip’s voice</h4>
+        <p>Pip is not an AI of his own yet. In the game’s chat he speaks through ChatGPT, and before anyone reads his reply, a second check reads it: is it right about the game, and safe for a child to read? The final goal of his journey, carried from the last station into the next cycle: a voice of his own, an open language model trained on the DAO’s hosting nodes, as the Assembly decides.</p>
+      </section>
+      <section id="stations" aria-labelledby="stations-title">
+        <h3 id="stations-title">The twelve stations</h3>
+        <p class="soft" id="legend"></p>
+        <ol class="j-stations" id="station-list"></ol>
+      </section>
+      <section aria-labelledby="versions-title">
+        <h3 id="versions-title">The versions</h3>
+        <p class="soft">The Greek letters of the road ahead stay: Alpha, Beta, Gamma, Omega. The versions run inside them.</p>
+        <ol class="j-versions" id="versions"></ol>
+      </section>
+      <section aria-labelledby="calendar-title">
+        <h3 id="calendar-title">The calendar, for reference</h3>
+        <p class="soft">Cultural reference points, not deadlines and not predictions. The zodiac year changes at the Lunar New Year, not on 1 January. The red lanterns on the map mark the four dates the Founder set.</p>
+        <ul class="j-calendar" id="calendar"></ul>
+      </section>
+      <section aria-labelledby="decisions-title">
+        <h3 id="decisions-title">Decisions only the Founder can make</h3>
+        <ol class="j-decisions" id="decisions"></ol>
+      </section>
     </section>
     <footer class="j-foot">
       <img class="wolf" src="wolf.svg" width="56" height="56" alt="A wolf’s head drawn in square cells, RTPP’s mark">
