@@ -441,6 +441,10 @@ def cmd_verify(args):
                    for c in manifest.ROLE_CHAINS[r] if (v, r, c) not in have]
         sys.stdout.write("%s: %d wallets, made %s; %s.\n" % (path, len(m["wallets"]), m["made"],
                          "every role on every chain" if not missing else "not listed: " + ", ".join(missing)))
+        # The game publishes the file only when this is WALLETS_SHA256 in public/config.js (docs/WALLETS.md, step 8).
+        import hashlib
+        with open(path, "rb") as f:
+            sys.stdout.write("  SHA-256 %s\n" % hashlib.sha256(f.read()).hexdigest())
     sys.stdout.write(("All proofs verify.\n" if ok else "Some entries do NOT verify.\n"))
     return 0 if ok else 1
 
