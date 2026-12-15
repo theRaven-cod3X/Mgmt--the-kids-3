@@ -307,3 +307,18 @@ test('a DAO join challenge works only for the account that asked for it', async 
     assert.equal((await t.join(w, victim.session)).status, 201, 'the account that asked can');
   } finally { t.close(); }
 });
+
+test('a Keplr message says which site it is for and until when', async () => {
+  const t = await production({ officeDomain: 'gameoflife.digital' });
+  try {
+    const me = await t.signUp('g-site'), w = wallet();
+    const c = await (await t.call('GET', `/dao/challenge?address=${w.address}&action=join`, undefined, me.session)).json();
+    assert.match(c.message, /^URI: https:\/\/gameoflife\.digital\/$/m);
+    assert.match(c.message, /^Issued At: \d{4}-\d\d-\d\dT/m);
+    assert.match(c.message, new RegExp(`^Expiration Time: ${c.expiresAt.replace(/\./g, '\\.')}$`, 'm'));
+    const office = await (await t.call('POST', '/office/challenge', { address: w.address })).json();
+    assert.match(office.message, /^URI: https:\/\/gameoflife\.digital\/office\.html$/m);
+    assert.match(office.message, /^Expiration Time: /m);
+    assert.equal((await t.join(w, me.session)).status, 201, 'and the signature over it still counts');
+  } finally { t.close(); }
+});
