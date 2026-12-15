@@ -66,3 +66,26 @@ body.demo-body { height: auto; min-height: 100%; overflow: visible; }
 .demo .actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .w-words { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; } .w-words dt { font-weight: 800; } .w-words dd { margin: 0; }
 .w-people { columns: 2 220px; }
+/* the patrons of the Senate's seats (patrons.html, patron-<seat>.html): a medal for each, the game's paper and ink */
+.p-kicker { margin: 18px 0 0; font-size: 14px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--clay); }
+.p-grid { list-style: none; margin: 18px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; }
+.p-card { height: 100%; display: grid; justify-items: center; align-content: start; gap: 2px; padding: 14px 10px; border: 2px solid var(--ink); border-radius: 16px; background: var(--paper); color: var(--ink) !important; text-align: center; text-decoration: none; }
+.p-card:hover { background: var(--sand); }
+.p-card b { font-size: 18px; } .p-card small { font-size: 14px; } .p-seat { font-size: 13px; color: var(--sea-deep); }
+.p-medal { width: 64px; height: 64px; display: grid; place-items: center; margin-bottom: 6px; font-size: 32px; border-radius: 50%; border: 3px solid var(--gold); background: radial-gradient(circle at 35% 30%, #FFF6D8, var(--sand)); box-shadow: 0 0 0 4px var(--paper), 0 0 0 6px var(--ink); }
+.p-medal.big { width: 104px; height: 104px; margin: 6px; font-size: 54px; flex: none; }
+.p-hero { display: flex; align-items: center; gap: 18px; margin-top: 10px; }
+.p-hero h1 { margin: 0; } .p-title { margin: 0; font-size: 20px; font-weight: 700; } .p-hero .p-seat { margin: 4px 0 0; font-size: 16px; }
+.p-box { margin-top: 18px; padding: 14px 18px; border: 2px solid var(--ink); border-radius: 16px; background: var(--paper); }
+.p-box h2 { margin: 0 0 6px; font-size: 22px; }
+.p-letter { border-color: var(--gold); background: radial-gradient(circle at 90% 10%, rgba(227, 155, 28, 0.16), transparent 50%), var(--paper); }
+.p-letter p { font-family: 'Fredoka', ui-rounded, sans-serif; font-style: italic; font-size: 18px; }
+.p-from { text-align: end; color: var(--clay); }
+.p-bar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; margin-top: 20px; }
+.p-bar a { min-height: 56px; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 6px 12px; border-radius: 16px; font-weight: 800; text-decoration: none; text-align: center; }
+.p-prev { background: #E39B1C; border: 2px solid #A35400; color: #1E2A44 !important; }
+.p-next { background: #1F7A45; border: 2px solid #14532F; color: #FFFFFF !important; }
+.p-all { width: 64px; height: 64px; padding: 0 !important; border-radius: 50% !important; border: 3px solid var(--ink); background: var(--paper); font-size: 28px; }
+.f-patron { font-size: 15px; font-weight: 700; }
+@media (max-width: 480px) { .p-hero { flex-direction: column; align-items: flex-start; } }
+.p-grid + .actions { margin-top: 16px; }

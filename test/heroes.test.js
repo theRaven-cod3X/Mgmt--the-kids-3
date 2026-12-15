@@ -107,3 +107,19 @@ test('the talk corners for kids and teenagers: questions to talk about, nowhere 
   }
   assert.match(read('playground/teens.html'), /<a href="teens-talk\.html">Talk corner<\/a>/);
 });
+
+test('the patrons: a page for every seat that has one, linked from its forum room and the guide, never a vote', async () => {
+  const { PATRONS } = await import('../public/patrons.js');
+  const { SEATS } = await import('../public/governance.js');
+  const withPatron = SEATS.filter((s) => s.patron).map((s) => s.key);
+  assert.deepEqual(Object.keys(PATRONS).sort(), [...withPatron].sort(), 'one entry in patrons.js for each seat with a patron, and no other');
+  const forum = read('public/forum.html'), wiki = read('public/wiki.html'), index = read('public/patrons.html');
+  for (const key of withPatron) {
+    const page = read(`public/patron-${key}.html`);
+    assert.match(page, /A letter, from one myth to another/, key);
+    assert.match(page, new RegExp(`href="forum\\.html#room-${key}"`), key);
+    assert.doesNotMatch(page, /<script|<form|<input/, key);
+    for (const html of [forum, wiki, index]) assert.match(html, new RegExp(`href="patron-${key}\\.html"`), key);
+  }
+  assert.match(index, /no patron has a vote/);
+});
