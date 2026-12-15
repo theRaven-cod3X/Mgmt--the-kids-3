@@ -171,3 +171,13 @@ test('without a lasting ACCOUNT_SECRET the name and wallet sign-ins stay off, so
   try { assert.equal((await short.call('POST', '/account/password', { name: 'kind.owl', password: 'a long password here', create: true })).status, 503); }
   finally { await short.close(); }
 });
+
+test('the token endpoint answers a malformed Basic header with invalid_client', async () => {
+  const t = await start();
+  try {
+    const bad = Buffer.from('forum%zz:secret').toString('base64');
+    const r = await fetch(`${t.base}/oidc/token`, { method: 'POST', headers: { authorization: `Basic ${bad}`, 'content-type': 'application/x-www-form-urlencoded' }, body: 'grant_type=authorization_code&code=x' });
+    assert.equal(r.status, 401);
+    assert.equal((await r.json()).error, 'invalid_client');
+  } finally { await t.close(); }
+});
