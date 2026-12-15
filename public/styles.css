@@ -1430,6 +1430,9 @@ main#view { min-height: 0; overflow: hidden auto; overscroll-behavior: contain; 
 .gallery-empty { width: 132px; margin: 6px auto 0; }
 .gallery-empty .sketch { width: 100%; height: auto; display: block; }
 .gallery:not(:empty) ~ .gallery-empty { display: none; }
+/* The stickers a world just earned, on the result: a dashed sticker sheet with the animals a size bigger. */
+.stickers-line:has(.sr-only) { width: fit-content; max-width: 100%; padding: 8px 14px; border: 2px dashed var(--busy-line); border-radius: 16px; background: var(--paper); font-weight: 700; }
+.stickers-line:has(.sr-only) > span[aria-hidden="true"] { font-size: 1.15em; }
 /* The little book's page dots fit one row on a phone. */
 .book-dots { gap: 6px; }
 .book-dot { width: 12px; height: 12px; }
