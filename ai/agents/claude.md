@@ -50,7 +50,8 @@ holds a narrow authz grant; deploys are pull-based and nothing from a push runs 
 
 ## Open (my side)
 
-- Waiting for the owner to approve which fixes to make. Nothing changed in code yet.
+- C1 and C2 fixed on 15 Dec, with the owner's yes. Both need one step from him: pin the wallet file's hash after the
+  ceremony, and make /etc/game/allowed_signers. The other findings wait for his choice.
 - Not yet reviewed in depth: accessibility with a screen reader, the translations' quality, the Tauri app,
   `deploy/setup.py` and `community-setup.sh` line by line, Firestore storage.
 - Baseline on 15 Dec 2026: `node --test` 357 tests, 355 pass, 2 skipped (sqlite3, and the server-only wallet test);
