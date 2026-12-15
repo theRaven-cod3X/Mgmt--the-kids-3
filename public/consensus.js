@@ -76,7 +76,7 @@ export const canFinalize = (signed, total) => total > 0n && signed * 3n > total 
 export const networkKind = (validators, rules = KEEPING) => (validators < 1 ? 'none' : validators < rules.minValidators ? 'devnet' : 'network');
 
 /**
- * The DAO's security pool, delegated in equal parts, so every validator weighs the same to begin with.
+ * What the Assembly delegates from the treasury to keep the chain secure, in equal parts, so every validator weighs the same to begin with.
  * @param {bigint} pool @param {string[]} operators @returns {{ each: bigint, left: bigint, stakes: Record<string, bigint> }}
  */
 export function equalDelegation(pool, operators) {

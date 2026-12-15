@@ -31,8 +31,8 @@ test('proof of stake: more than two thirds finalize; four validators survive one
   assert.throws(() => changeKeeping(KEEPING, { weightByGames: 1 }), /not a rule/);
 });
 
-test('the security pool is delegated in equal parts, and no validator may grow heavy enough to stop the chain', () => {
-  const pool = genesisPools().security;
+test('what the Assembly delegates from the treasury goes in equal parts, and no validator may grow heavy enough to stop the chain', () => {
+  const pool = genesisPools().treasury / 5n; // say a fifth of the treasury, by vote
   const d = equalDelegation(pool, ['a', 'b', 'c', 'd']);
   assert.equal(d.each * 4n + d.left, pool);
   assert.deepEqual(overCap(d.stakes), []);

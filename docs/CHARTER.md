@@ -148,19 +148,22 @@ The DAO has its own coin, the **dukát** (plural *dukáty*), named after the old
 - **What it is for.** It pays the chain's fees, it secures the chain (validators stake it), and it fills the **treasury**, which belongs to all members.
 - **What it is not.** It is not a reward for playing, and nobody promises it will be worth anything. The game never sells it. In the beta it lives on a testnet and is worth nothing at all.
 - **Units.** One dukát is a million micro-dukáty (`udukat`), the unit the chain counts in. Working symbol: DUK.
-- **The genesis.** 99,000,000 dukáty, one million for each of the 99 signed books:
+- **The genesis.** 11,666,667 dukáty, shared out by the Founder's *grab, take, give* (docs/TOKENOMICS.md):
 
 | Pool | Share | What happens to it |
 |---|---:|---|
-| Treasury | 70% | The community pool. Only the Assembly spends it, by vote. |
-| Security | 20% | Delegated to validators to secure the chain, and returned to the treasury when no longer needed. |
-| Founder | 10% | Released day by day over the founding term. Nothing is his before its day. |
+| Treasury | 51% | The project's treasury. Only the Assembly spends it, by vote. Part of it may be delegated to the validators to secure the chain. |
+| Founder: grab | 9.8% | A fifth of the Founder's 49%: his coffee, his living and the servers. |
+| Founder: take | 29.4% | Three fifths of the Founder's 49%: the project's marketing, promotion and social media. |
+| Founder: give | 9.8% | A fifth of the Founder's 49%: gifts back to the community, to adults with a wallet only. |
+
+  The Founder's 49% is **locked** at genesis and released day by day over the founding term. Nothing is his before its day. It is never staked, and it gives him no vote beyond his one (Part I).
 
 - **New dukáty.** Each year, new dukáty are paid to those who stake, to keep the chain secure: 2% to start. The Assembly may change the rate by an ordinary vote, between 0% and **5%**, never above.
 - **Spending the treasury.** Nobody spends it without a vote. A spend of up to 5% of the treasury is an ordinary decision. A bigger one is decided like a change to the Charter: two thirds, twice, at least 30 days apart.
 - **The yearly ceiling.** Everything spent in one year stays under a **fifth** of what the treasury held when the year began. Even a captured vote could not empty the treasury: it would take years, and the members would see it coming.
 - **Minting a world's NFT** costs a small fee (0.01 dukát to start), which the Assembly sets between nothing and 10 dukáty. The treasury may pay it for players.
-- **Who may receive dukáty.** Only adults with a wallet: as grants voted by the Assembly, as pay for jury duty, or as pay for keeping the chain running as a validator (Part X).
+- **Who may receive dukáty.** Only adults with a wallet: as grants voted by the Assembly, as pay for jury duty, as pay for keeping the chain running as a validator (Part X), or as a gift from the Founder's *give* share. A gift is free: it never asks for anything in return, personal details included.
 - **The law.** Before dukáty are worth anything on a public chain, the DAO publishes what the EU's crypto-asset rules (MiCA) require and takes legal advice. Until then they stay on the testnet.
 
 ## Part X. The validators and the three proofs
@@ -177,7 +180,7 @@ Three proofs keep them honest. Each answers a different question, and none can d
 
 - **Becoming a validator.** A member asks the Assembly for a licence, and the Assembly votes. The member must be an adult, must have played long enough to vote, must hold no seat in the Senate, and must bond 1,000 dukáty of their own. Coins alone never buy a place.
 - **How many.** At least **4**, the fewest that survive one failure, and at most 99. A licence lasts to the end of the Senate's term, and then the Assembly confirms it again.
-- **Equal weight.** The DAO's security pool is delegated to the validators in equal parts. Members may delegate their own dukáty too. No validator may hold a third of all stake or more, nor more than twice an equal share. A delegation that would break this is refused.
+- **Equal weight.** What the Assembly delegates from the treasury to secure the chain goes to the validators in equal parts. Members may delegate their own dukáty too. No validator may hold a third of all stake or more, nor more than twice an equal share. A delegation that would break this is refused.
 - **Faults.** Signing two different blocks is lying: 5% of the validator's stake is taken and the licence is gone for good. Staying away costs 0.01% and a spell in jail. Three jails in one year put the validator's recall to the vote.
 - **Pay.** New dukáty and the chain's fees go to those who stake. A validator keeps at most 10% of its delegators' rewards. The rewards on the DAO's own delegation flow back to the treasury.
 - **What proof of game never does.** Playing never raises a validator's weight and never pays anyone. A machine can play a million games; weight must rest on what can be taken away and on what the Assembly gave.
