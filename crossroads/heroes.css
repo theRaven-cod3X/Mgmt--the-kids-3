@@ -39,3 +39,7 @@
 .h-art.small { width: 96px; margin-bottom: 6px; }
 .h-count { margin-top: 18px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .h-track { display: inline-flex; gap: 4px; } .h-track span { width: 18px; height: 8px; border-radius: 4px; background: var(--line); } .h-track span.done { background: var(--leaf); }
+.h-letter { border-color: var(--gold); background: radial-gradient(circle at 85% 15%, rgba(245, 213, 71, 0.18), transparent 50%), rgba(15, 27, 61, 0.8); }
+.h-letter p { font-family: 'Fredoka', ui-rounded, sans-serif; font-style: italic; }
+.h-from { text-align: end; color: var(--gold); }
+.h-card.mythic { border-color: rgba(245, 213, 71, 0.6); }
