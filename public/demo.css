@@ -95,3 +95,10 @@ body.demo-body { height: auto; min-height: 100%; overflow: visible; }
 .f-jump a:hover { background: var(--sand); }
 .f-rooms li { scroll-margin-top: 16px; }
 .f-rooms li:target .f-topic { box-shadow: 0 0 0 4px var(--gold); }
+/* the guide on a phone: the article never runs off the screen (a wide table scrolls inside itself), and the side
+   links are big enough to tap */
+@media (max-width: 720px) {
+  .w-layout { grid-template-columns: minmax(0, 1fr); }
+  .w-seats, .w-stations, .w-layout table { display: block; max-width: 100%; overflow-x: auto; }
+  .w-side a, .w-toc a { display: inline-flex; align-items: center; min-height: 40px; }
+}
