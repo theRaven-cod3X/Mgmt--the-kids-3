@@ -2,6 +2,8 @@
 /** @type {Record<string, Record<string, string>>} each language's sentences, keyed by the English sentence */
 const WORDS = {
  "cs": {
+  "Or type the digits": "Nebo čísla napiš",
+  "Sign in with Google": "Přihlásit se přes Google",
   "Copy address": "Kopírovat adresu",
   "Pick a key": "Vyber si klíč",
   "Unlocked!": "Odemčeno!",
@@ -853,6 +855,8 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat s Pip Botem"
  },
  "sk": {
+  "Or type the digits": "Alebo čísla napíš",
+  "Sign in with Google": "Prihlásiť sa cez Google",
   "Copy address": "Kopírovať adresu",
   "Pick a key": "Vyber si kľúč",
   "Unlocked!": "Odomknuté!",
@@ -1704,6 +1708,8 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat s Pip Botom"
  },
  "pl": {
+  "Or type the digits": "Albo wpisz cyfry",
+  "Sign in with Google": "Zaloguj się przez Google",
   "Copy address": "Kopiuj adres",
   "Pick a key": "Wybierz klucz",
   "Unlocked!": "Odblokowane!",
@@ -2555,6 +2561,8 @@ const WORDS = {
   "Chat with Pip the Bot": "Czat z Pip Botem"
  },
  "uk": {
+  "Or type the digits": "Або введи цифри",
+  "Sign in with Google": "Увійти через Google",
   "Copy address": "Копіювати адресу",
   "Pick a key": "Обери ключ",
   "Unlocked!": "Відчинено!",
@@ -3406,6 +3414,8 @@ const WORDS = {
   "Chat with Pip the Bot": "Чат із Піп-ботом"
  },
  "ru": {
+  "Or type the digits": "Или введи цифры",
+  "Sign in with Google": "Войти через Google",
   "Copy address": "Копировать адрес",
   "Pick a key": "Выбери ключ",
   "Unlocked!": "Открыто!",
@@ -4257,6 +4267,8 @@ const WORDS = {
   "Chat with Pip the Bot": "Чат с Пип-ботом"
  },
  "de": {
+  "Or type the digits": "Oder tippe die Ziffern",
+  "Sign in with Google": "Mit Google anmelden",
   "Copy address": "Adresse kopieren",
   "Pick a key": "Wähle einen Schlüssel",
   "Unlocked!": "Aufgeschlossen!",
@@ -5108,6 +5120,8 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat mit Pip dem Bot"
  },
  "nl": {
+  "Or type the digits": "Of typ de cijfers",
+  "Sign in with Google": "Inloggen met Google",
   "Copy address": "Adres kopiëren",
   "Pick a key": "Kies een sleutel",
   "Unlocked!": "Ontgrendeld!",
@@ -5959,6 +5973,8 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat met Pip de Bot"
  },
  "da": {
+  "Or type the digits": "Eller skriv cifrene",
+  "Sign in with Google": "Log ind med Google",
   "Copy address": "Kopiér adresse",
   "Pick a key": "Vælg en nøgle",
   "Unlocked!": "Låst op!",
@@ -6810,6 +6826,8 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat med Pip Botten"
  },
  "sv": {
+  "Or type the digits": "Eller skriv siffrorna",
+  "Sign in with Google": "Logga in med Google",
   "Copy address": "Kopiera adress",
   "Pick a key": "Välj en nyckel",
   "Unlocked!": "Upplåst!",
@@ -7661,6 +7679,8 @@ const WORDS = {
   "Chat with Pip the Bot": "Chatta med Pip Botten"
  },
  "es": {
+  "Or type the digits": "O escribe los dígitos",
+  "Sign in with Google": "Entrar con Google",
   "Copy address": "Copiar dirección",
   "Pick a key": "Elige una llave",
   "Unlocked!": "¡Desbloqueado!",
@@ -8512,6 +8532,8 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat con Pip el Bot"
  },
  "fr": {
+  "Or type the digits": "Ou tape les chiffres",
+  "Sign in with Google": "Se connecter avec Google",
   "Copy address": "Copier l’adresse",
   "Pick a key": "Choisis une clé",
   "Unlocked!": "Déverrouillé !",
@@ -9363,6 +9385,8 @@ const WORDS = {
   "Chat with Pip the Bot": "Discuter avec Pip le Bot"
  },
  "it": {
+  "Or type the digits": "Oppure digita le cifre",
+  "Sign in with Google": "Entra con Google",
   "Copy address": "Copia indirizzo",
   "Pick a key": "Scegli una chiave",
   "Unlocked!": "Sbloccato!",
@@ -10214,6 +10238,8 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat con Pip il Bot"
  },
  "pt": {
+  "Or type the digits": "Ou digita os números",
+  "Sign in with Google": "Entrar com Google",
   "Copy address": "Copiar endereço",
   "Pick a key": "Escolhe uma chave",
   "Unlocked!": "Desbloqueado!",
@@ -11065,6 +11091,8 @@ const WORDS = {
   "Chat with Pip the Bot": "Conversar com o Pip, o Bot"
  },
  "zh": {
+  "Or type the digits": "或直接输入数字",
+  "Sign in with Google": "用 Google 登录",
   "Copy address": "复制地址",
   "Pick a key": "选一把钥匙",
   "Unlocked!": "已解锁！",
@@ -11916,6 +11944,8 @@ const WORDS = {
   "Chat with Pip the Bot": "和机器人 Pip 聊天"
  },
  "ja": {
+  "Or type the digits": "数字を入力することもできます",
+  "Sign in with Google": "Google でログイン",
   "Copy address": "アドレスをコピー",
   "Pick a key": "鍵をえらんでね",
   "Unlocked!": "解錠！",
@@ -12767,6 +12797,8 @@ const WORDS = {
   "Chat with Pip the Bot": "ボットのピップとチャット"
  },
  "ar": {
+  "Or type the digits": "أو اكتب الأرقام",
+  "Sign in with Google": "تسجيل الدخول عبر Google",
   "Copy address": "نسخ العنوان",
   "Pick a key": "اختر مفتاحًا",
   "Unlocked!": "فُتح!",
@@ -13618,6 +13650,8 @@ const WORDS = {
   "Chat with Pip the Bot": "الدردشة مع بيب الروبوت"
  },
  "he": {
+  "Or type the digits": "או הקלד את הספרות",
+  "Sign in with Google": "כניסה עם Google",
   "Copy address": "העתקת הכתובת",
   "Pick a key": "בחרו מפתח",
   "Unlocked!": "נפתח!",
@@ -14469,6 +14503,8 @@ const WORDS = {
   "Chat with Pip the Bot": "צ׳אט עם פיפ הבוט"
  },
  "vi": {
+  "Or type the digits": "Hoặc gõ các chữ số",
+  "Sign in with Google": "Đăng nhập bằng Google",
   "Copy address": "Sao chép địa chỉ",
   "Pick a key": "Chọn một chiếc chìa khóa",
   "Unlocked!": "Đã mở khóa!",
@@ -15320,6 +15356,8 @@ const WORDS = {
   "Chat with Pip the Bot": "Trò chuyện với Pip Bot"
  },
  "id": {
+  "Or type the digits": "Atau ketik angkanya",
+  "Sign in with Google": "Masuk dengan Google",
   "Copy address": "Salin alamat",
   "Pick a key": "Pilih kunci",
   "Unlocked!": "Terbuka!",
@@ -16171,6 +16209,8 @@ const WORDS = {
   "Chat with Pip the Bot": "Ngobrol dengan Pip si Bot"
  },
  "tr": {
+  "Or type the digits": "Ya da rakamları yaz",
+  "Sign in with Google": "Google ile giriş yap",
   "Copy address": "Adresi kopyala",
   "Pick a key": "Bir anahtar seç",
   "Unlocked!": "Kilit açıldı!",
@@ -17022,6 +17062,8 @@ const WORDS = {
   "Chat with Pip the Bot": "Pip Bot ile sohbet"
  },
  "el": {
+  "Or type the digits": "Ή πληκτρολόγησε τα ψηφία",
+  "Sign in with Google": "Σύνδεση με Google",
   "Copy address": "Αντιγραφή διεύθυνσης",
   "Pick a key": "Διάλεξε ένα κλειδί",
   "Unlocked!": "Ξεκλειδώθηκε!",
@@ -17873,6 +17915,8 @@ const WORDS = {
   "Chat with Pip the Bot": "Συνομιλία με τον Pip το Bot"
  },
  "ro": {
+  "Or type the digits": "Sau tastează cifrele",
+  "Sign in with Google": "Intră cu Google",
   "Copy address": "Copiază adresa",
   "Pick a key": "Alege o cheie",
   "Unlocked!": "Deblocat!",
@@ -18724,6 +18768,8 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat cu Pip Botul"
  },
  "hu": {
+  "Or type the digits": "Vagy írd be a számjegyeket",
+  "Sign in with Google": "Bejelentkezés Google-lel",
   "Copy address": "Cím másolása",
   "Pick a key": "Válassz kulcsot",
   "Unlocked!": "Kinyitva!",
@@ -19575,6 +19621,8 @@ const WORDS = {
   "Chat with Pip the Bot": "Csevegés Pippel, a bottal"
  },
  "fi": {
+  "Or type the digits": "Tai kirjoita numerot",
+  "Sign in with Google": "Kirjaudu Googlella",
   "Copy address": "Kopioi osoite",
   "Pick a key": "Valitse avain",
   "Unlocked!": "Lukko auki!",
@@ -20426,6 +20474,8 @@ const WORDS = {
   "Chat with Pip the Bot": "Juttele Pip-botin kanssa"
  },
  "ko": {
+  "Or type the digits": "숫자를 직접 입력해도 돼요",
+  "Sign in with Google": "Google로 로그인",
   "Copy address": "주소 복사",
   "Pick a key": "열쇠를 골라요",
   "Unlocked!": "열렸어요!",
@@ -21277,6 +21327,8 @@ const WORDS = {
   "Chat with Pip the Bot": "봇 핍과 채팅"
  },
  "hi": {
+  "Or type the digits": "या अंक टाइप करें",
+  "Sign in with Google": "Google से साइन इन करें",
   "Copy address": "पता कॉपी करें",
   "Pick a key": "एक चाबी चुनो",
   "Unlocked!": "खुल गया!",
@@ -22128,6 +22180,8 @@ const WORDS = {
   "Chat with Pip the Bot": "पिप बॉट से चैट"
  },
  "bn": {
+  "Or type the digits": "অথবা সংখ্যাগুলো টাইপ করো",
+  "Sign in with Google": "Google দিয়ে সাইন ইন করুন",
   "Copy address": "ঠিকানা কপি করুন",
   "Pick a key": "একটা চাবি বেছে নাও",
   "Unlocked!": "খুলে গেছে!",
@@ -22979,6 +23033,8 @@ const WORDS = {
   "Chat with Pip the Bot": "পিপ বটের সঙ্গে চ্যাট"
  },
  "sw": {
+  "Or type the digits": "Au andika tarakimu",
+  "Sign in with Google": "Ingia kwa Google",
   "Copy address": "Nakili anwani",
   "Pick a key": "Chagua ufunguo",
   "Unlocked!": "Imefunguliwa!",
@@ -23830,6 +23886,8 @@ const WORDS = {
   "Chat with Pip the Bot": "Ongea na Pip Roboti"
  },
  "no": {
+  "Or type the digits": "Eller skriv sifrene",
+  "Sign in with Google": "Logg inn med Google",
   "Copy address": "Kopier adresse",
   "Pick a key": "Velg en nøkkel",
   "Unlocked!": "Låst opp!",
@@ -24681,6 +24739,8 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat med Pip Boten"
  },
  "tl": {
+  "Or type the digits": "O i-type ang mga numero",
+  "Sign in with Google": "Mag-sign in gamit ang Google",
   "Copy address": "Kopyahin ang address",
   "Pick a key": "Pumili ng susi",
   "Unlocked!": "Bukas na!",
@@ -25532,6 +25592,8 @@ const WORDS = {
   "Chat with Pip the Bot": "Makipag-chat kay Pip na Bot"
  },
  "th": {
+  "Or type the digits": "หรือพิมพ์ตัวเลข",
+  "Sign in with Google": "ลงชื่อเข้าใช้ด้วย Google",
   "Copy address": "คัดลอกที่อยู่",
   "Pick a key": "เลือกกุญแจหนึ่งดอก",
   "Unlocked!": "ปลดล็อกแล้ว!",
@@ -26383,6 +26445,8 @@ const WORDS = {
   "Chat with Pip the Bot": "แชตกับ Pip บอท"
  },
  "fa": {
+  "Or type the digits": "یا رقم‌ها را تایپ کن",
+  "Sign in with Google": "ورود با Google",
   "Copy address": "کپی نشانی",
   "Pick a key": "یک کلید انتخاب کن",
   "Unlocked!": "باز شد!",
@@ -27234,6 +27298,8 @@ const WORDS = {
   "Chat with Pip the Bot": "گفت‌وگو با پیپ ربات"
  },
  "ur": {
+  "Or type the digits": "یا ہندسے ٹائپ کریں",
+  "Sign in with Google": "Google سے سائن اِن کریں",
   "Copy address": "پتا کاپی کریں",
   "Pick a key": "ایک چابی چنو",
   "Unlocked!": "کھل گیا!",
@@ -28085,6 +28151,8 @@ const WORDS = {
   "Chat with Pip the Bot": "پِپ بوٹ سے چیٹ"
  },
  "ms": {
+  "Or type the digits": "Atau taip digitnya",
+  "Sign in with Google": "Log masuk dengan Google",
   "Copy address": "Salin alamat",
   "Pick a key": "Pilih kunci",
   "Unlocked!": "Terbuka!",
