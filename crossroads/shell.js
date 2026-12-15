@@ -9,7 +9,7 @@ import { saucer } from './pip-help.js';
 const PLACES = [['https://malign.io', '🪐', 'Mars'], ['https://malign.me', '🌱', 'Garden'], ['https://malign.tech', '🔧', 'Workshop'], ['https://malign.shop', '🛍️', 'Shop'],
   ['https://malign.io/roadmap.html', '🧭', 'Journey'], ['https://malign.io/map.html', '🗺️', 'Map'], ['https://malign.io/community.html', '💬', 'Community']];
 const cls = document.body.classList;
-const where = cls.contains('kids') ? ['Pip’s garden', 'https://malign.me', '🌱'] : cls.contains('teens') ? ['Pip’s workshop', 'https://malign.tech', '🔧'] : cls.contains('shop') ? ['Pip’s shop', 'https://malign.shop', '🛍️']
+const where = /talk\.html$/.test(location.pathname) ? ['Pip’s talk corner', '', '💬'] : cls.contains('kids') ? ['Pip’s garden', 'https://malign.me', '🌱'] : cls.contains('teens') ? ['Pip’s workshop', 'https://malign.tech', '🔧'] : cls.contains('shop') ? ['Pip’s shop', 'https://malign.shop', '🛍️']
   : cls.contains('community') ? ['Pip’s community', '', '💬'] : document.querySelector('.sky') ? ['Pip on Mars', 'https://malign.io', '🪐'] : /map\.html$/.test(location.pathname) ? ['Pip’s map', 'https://malign.io/map.html', '🗺️'] : /muse-|muses\.html$/.test(location.pathname) ? ['The muses', 'https://malign.io/muses.html', '✨'] : /hero/.test(location.pathname) ? ['Pip’s heroes', 'https://malign.io/heroes.html', '⭐']
   : /music\.html$/.test(location.pathname) ? ['The muse and the music', 'https://malign.io/music.html', '🎵'] : /community/.test(location.pathname) ? ['Pip’s community', 'https://malign.io/community.html', '💬'] : ['Pip’s journey', 'https://malign.io/roadmap.html', '🧭'];
 const night = !!document.querySelector('.sky') || cls.contains('journey');
