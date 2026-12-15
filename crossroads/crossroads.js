@@ -184,10 +184,26 @@ PATHS.forEach((p, i) => {
   });
   paths.append(b);
 });
+// The age switch on every one of Pip's sites (shell.js) brings a visitor here with the age in the address (#adults,
+// #seniors, ...): Pip waits on that path, lit, and says so. Nothing flies until someone taps it, so a kids' page never
+// leads into the adults' game by itself.
+function waitOn() {
+  const i = PATHS.findIndex((p) => `#${p.key}` === location.hash);
+  for (const b of paths.children) b.classList.remove('waiting');
+  if (i < 0 || flying) return;
+  const b = /** @type {HTMLElement} */ (paths.children[i]);
+  b.classList.add('waiting');
+  light(PATHS[i].key);
+  b.focus({ preventScroll: true });
+  ask.textContent = `Pip waits on the path for ${PATHS[i].name.toLowerCase()}. Tap it, and he flies.`;
+}
+const ask = /** @type {HTMLElement} */ (document.querySelector('.ask'));
+addEventListener('hashchange', waitOn);
 // Coming back with the browser's Back button brings the page back as it was left: Pip on Earth, the paths asleep.
 // Put him back on Mars so he can fly again.
 addEventListener('pageshow', (event) => { if (event.persisted || flying) backOnMars(); });
 layout();
+waitOn();
 // The fonts and the paths may settle a moment later: measure again then.
 requestAnimationFrame(() => { if (!flying) layout(); });
 document.fonts?.ready.then(() => { if (!flying) layout(); });
