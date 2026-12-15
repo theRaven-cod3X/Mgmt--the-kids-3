@@ -247,6 +247,20 @@ const SKETCHES = {
     <path d="M50 8l2.600 6.400L59 17l-6.400 2.600L50 26l-2.600-6.400L41 17l6.400-2.600Z" fill="#E39B1C" stroke="${INK}" stroke-width="1.500" stroke-linejoin="round"/>`],
   earth: ['#E9E3F7', `<circle cx="32" cy="33" r="22" fill="#1F5FA8"/><path d="M17 24q5-9 15-8 3 6-3 10-4 7-11 4ZM38 36q9-4 13 4-1 8-9 10-6-3-4-14ZM20 43q6-2 8 4-2 6-7 4Z" fill="#3E9B5F"/>
     <circle cx="26" cy="32" r="2.200" fill="#FDF3C8"/><circle cx="38" cy="30" r="2.200" fill="#FDF3C8"/><path d="M27 39q6 5 12-1" fill="none" stroke="#FDF3C8" stroke-width="2.200" stroke-linecap="round"/>`],
+  // The four steps of a game, for the first screen: draw, wake it up, prophesy, watch.
+  draw: ['#FFF1C9', `<rect x="7" y="17" width="40" height="40" rx="5" fill="#fff" stroke="${INK}" stroke-width="2.500"/>${cells(11, 21, 7, 1.700, 4, [1, 6, 9, 10, 11])}
+    <g transform="rotate(38 46 24)"><rect x="41.500" y="2" width="9" height="27" rx="2" fill="#E39B1C" stroke="${INK}" stroke-width="2.200"/><rect x="41.500" y="2" width="9" height="6" rx="2" fill="#F08AA0" stroke="${INK}" stroke-width="2.200"/>
+    <path d="M41.500 29h9L46 37.500Z" fill="#F6D7B8" stroke="${INK}" stroke-width="2.200" stroke-linejoin="round"/><path d="M44.600 34.600h2.800L46 37.500Z" fill="${INK}"/></g>`],
+  wake: ['#DDF3E4', `<rect x="6" y="8" width="38" height="38" rx="5" fill="#fff" stroke="${INK}" stroke-width="2.500"/>${cells(10, 12, 6.700, 1.700, 4, [2, 4, 5, 9, 15])}
+    <circle cx="45" cy="45" r="14" fill="#1F7A45" stroke="#fff" stroke-width="3"/><path d="M41 38.500v13l11.500-6.500Z" fill="#fff" stroke="#fff" stroke-width="1.500" stroke-linejoin="round"/>
+    <path d="M55 12l1.600 4 4 1.600-4 1.600-1.600 4-1.600-4-4-1.600 4-1.600Z" fill="#E39B1C"/>`],
+  prophecy: ['#EDE3FA', `<path d="M16 57h32l-5-10H21Z" fill="#7A3E1D" stroke="${INK}" stroke-width="2.500" stroke-linejoin="round"/>
+    <circle cx="32" cy="28" r="19" fill="#BFD6EE" stroke="${INK}" stroke-width="2.500"/>${cells(23, 19, 5, 1.600, 3, [1, 5, 6, 7, 3])}
+    <path d="M19 22q3-8 11-10" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+    <path d="M53 9l1.400 3.400 3.400 1.400-3.400 1.400L53 18.600l-1.400-3.400-3.400-1.400 3.400-1.400ZM10 40l1 2.500 2.500 1-2.500 1L10 47l-1-2.500-2.500-1 2.500-1Z" fill="#E39B1C"/>`],
+  watch: ['#DCEBFA', `<rect x="6" y="6" width="52" height="52" rx="6" fill="#fff" stroke="${INK}" stroke-width="2.500"/>${cells(10, 10, 7, 1.800, 5, [2, 8, 10, 11, 12])}
+    <path d="M30 50q10-2 14-12" fill="none" stroke="#1F7A45" stroke-width="3.200" stroke-linecap="round" stroke-dasharray="1 5.500"/><path d="M40.500 36.500l4-2 1.300 4.300" fill="none" stroke="#1F7A45" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    ${cells(42, 42, 4.200, 1.200, 3, [1, 5, 6, 7, 3])}`],
 };
 export const SKETCH_NAMES = Object.keys(SKETCHES);
 // A splash of paint in a team's colour, for the favourite-colour question.

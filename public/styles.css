@@ -1381,6 +1381,59 @@ main#view { min-height: 0; overflow: hidden auto; overscroll-behavior: contain; 
 .report-receipts li { font-variant-numeric: tabular-nums; }
 .young-doors { margin-top: 4px; }
 
+/* ---------- Going public (15 Dec 2026): the polish round ----------
+   The first screen says what the game is, shows how a game goes in four pictures, and has one green button.
+   One green thing on a screen at a time; a picture before every page in the menu; Pip's dream on the "what matters"
+   question; the twelve stations as a row of stamps; a drawing where the gallery is still empty. */
+.home-words { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 16px; }
+.howto { width: 100%; max-width: 520px; display: flex; flex-direction: column; align-items: center; gap: 12px; --d: .8s; }
+.howto h2 { margin: 4px 0 0; font-size: 21px; }
+.howto h2 a { color: var(--sea); text-decoration: underline; text-underline-offset: 3px; }
+.howto-steps { list-style: none; margin: 0; padding: 0; width: 100%; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.howto-steps li { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 4px 10px; border: 2px solid var(--ink); border-radius: 16px; background: var(--paper); box-shadow: 0 3px 0 var(--line); }
+.howto-steps li + li::before { content: ''; position: absolute; inset-inline-start: -12px; top: 36px; width: 12px; border-top: 3px dotted var(--busy-line); }
+.howto-steps li:nth-child(2) { rotate: 1.2deg; } .howto-steps li:nth-child(3) { rotate: -1deg; } .howto-steps li:nth-child(4) { rotate: .8deg; } /* stickers, a little crooked */
+.howto-no { position: absolute; top: -10px; inset-inline-start: -7px; width: 25px; height: 25px; border-radius: 50%; display: grid; place-items: center; background: var(--ink); color: var(--marble); font-size: 13px; font-weight: 800; }
+.howto-art { width: 50px; height: 50px; }
+.howto-art .sketch { width: 100%; height: 100%; display: block; }
+.howto-words { font-size: 13px; line-height: 1.2; font-weight: 800; color: var(--ink); overflow-wrap: anywhere; hyphens: auto; }
+.howto .guides { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 22px; }
+/* A phone: a smaller picture, so the button and the first of the four steps are in view without scrolling. */
+@media (max-width: 600px) { .view-home .home-scene { width: min(100%, 300px); } .view-home .home-figure figcaption { font-size: 14.5px; } .view-home .hero { gap: 12px; padding-bottom: 80px; } .view-home .home-words { gap: 12px; } }
+@media (max-width: 359px) { .howto-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 16px; } .howto-steps li + li::before { display: none; } }
+/* A wide screen: the picture on one side, the name, the button and the four steps on the other, all above the fold. */
+@media (min-width: 900px) and (min-height: 560px) {
+  .view-home .hero { flex-direction: row; align-items: center; justify-content: center; gap: clamp(28px, 4vw, 72px); width: 100%; max-width: 1180px; margin-inline: auto; padding-top: 0; }
+  .view-home .home-figure { flex: 1 1 44%; max-width: 520px; }
+  .view-home .home-scene { width: 100%; }
+  .view-home .home-words { flex: 1 1 56%; max-width: 580px; gap: 14px; }
+  .view-home .hero .title { font-size: clamp(52px, 6vw, 86px); line-height: 1; }
+  .view-home .hero .card.start { padding: 18px 24px; }
+}
+/* The menu: a little picture before every page's name. */
+.nav-icon { flex: none; width: 30px; margin-inline-end: 10px; font-size: 20px; line-height: 1; text-align: center; font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif; font-weight: 400; }
+/* One green thing at a time. A long page has New game in its bar, so a button inside the page is drawn plain. */
+#view.long .btn.primary { background: var(--paper); border: 2px solid var(--ink); color: var(--ink); box-shadow: none; }
+#view.long .btn.primary:hover { color: var(--ink); background: var(--sand); }
+/* The owner's green is the same by night: a solid green with white words, never a pale one with dark words. */
+:root[data-theme="night"] .btn.go, :root[data-theme="night"] .btn.go:hover, :root[data-theme="night"] .btn.arrow.next:not(.locked), :root[data-theme="night"] .playpad.go .pad-icon { background: #1F7A45; border-color: #145A32; color: #fff; }
+:root[data-theme="night"] .btn.go, :root[data-theme="night"] .btn.arrow.next:not(.locked) { box-shadow: 0 0 0 1px rgba(244, 241, 230, 0.35); }
+/* Pip shares his dream on the "what matters" question: a speech bubble, before the cards. */
+.pip-dream { margin: 0 0 6px; }
+.pip-dream p { font-weight: 600; font-size: 15px; }
+/* Pip's twelve stations as a row of stamps: the earned ones in colour, Pip's own station ringed in orange. */
+.station-track { list-style: none; margin: 2px 0 0; padding: 8px 10px; width: fit-content; max-width: 100%; display: flex; flex-wrap: wrap; gap: 6px; border: 2px dashed var(--line); border-radius: 18px; background: var(--paper); }
+.station-track li { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; font-size: 19px; background: var(--sand); filter: grayscale(1); opacity: .5; }
+.station-track li.earned { filter: none; opacity: 1; background: #FFF1C9; box-shadow: 0 0 0 2px var(--go); }
+.station-track li.now { filter: none; opacity: 1; box-shadow: 0 0 0 3px var(--busy-line); }
+/* An empty gallery shows a world on its way instead of a blank page. */
+.gallery-empty { width: 132px; margin: 6px auto 0; }
+.gallery-empty .sketch { width: 100%; height: auto; display: block; }
+.gallery:not(:empty) ~ .gallery-empty { display: none; }
+/* The little book's page dots fit one row on a phone. */
+.book-dots { gap: 6px; }
+.book-dot { width: 12px; height: 12px; }
+
 /* ---------- Bigger and slower (for seniors, and anyone): bigger words, squares and buttons; calm mode on ---------- */
 html.slow body { font-size: 21px; }
 html.slow .stage .words p, html.slow .step-help, html.slow .column p, html.slow .option p { font-size: 21px; }
