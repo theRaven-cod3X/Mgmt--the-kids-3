@@ -17,6 +17,7 @@ import { createOfficeApi } from './office-api.js';
 import { createGuardian } from './guardian.js';
 import { createSignIn } from './sign-in.js';
 import { createOidc } from './oidc.js';
+import { createForumEraser } from './forum-erase.js';
 import { createAppLink } from './app-link.js';
 import { createOtherVoice } from './other-voice.js';
 import { rudeText, needsCare, suggestNickname } from '../public/nickname.js';
@@ -79,6 +80,7 @@ import { daoMessage, dayLedger, gameProof, merklePath, verifyWalletSignature } f
  * @property {ReturnType<typeof import('./wallets.js').loadWallets>} [wallets] the DAO's public wallets (WALLETS_FILE)
  * @property {{ issuer: string, clients: import('./oidc.js').OidcClient[], privateKeyPem: string } | null} [oidc] the game as the forum's and the wiki's sign-in
  * @property {{ hookSecret: string, forumUrl: string, forumKey: string, categories?: number[], apiKey?: string, model?: string, reviewModel?: string, fetchImpl?: typeof fetch } | null} [forumVoice] Pip as the forum's other voice
+ * @property {{ forumUrl: string, key: string, fetchImpl?: typeof fetch } | null} [forumErase] erasing a game account anonymises its forum account (FORUM_ERASE_API_KEY)
  */
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
@@ -173,7 +175,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
   prefixes = (process.env.DAO_PREFIXES || 'cosmos').split(',').map((p) => p.trim()).filter(Boolean),
   trackedAddresses = TRACKED_ADDRESSES, gamesDailyCap = capFrom(process.env.GAMES_DAILY_CAP ?? '200'), chatVisitorCap = capFrom(process.env.PIP_CHAT_VISITOR_CAP ?? '100'),
   reportVisitorCap = 20, reportDailyCap = 5000, guardian = null, owners = [], officeDomain = process.env.OFFICE_DOMAIN || 'gameoflife.digital',
-  postcardDir = path.join(ROOT, 'data', 'postcards'), postcardsOpen = false, postcardVisitorCap = 5, oidc = null, forumVoice = null, wallets = null } = {}) {
+  postcardDir = path.join(ROOT, 'data', 'postcards'), postcardsOpen = false, postcardVisitorCap = 5, oidc = null, forumVoice = null, forumErase = null, wallets = null } = {}) {
   store = store || createSqliteStore({ dbPath });
   const theStore = store;
   // A wallet address from any accepted chain is kept in its cosmos1… form: the same account everywhere.
@@ -394,6 +396,8 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
   const oidcApi = oidc ? createOidc({ ...oidc, secret: accountSecret, fromRequest: accounts.fromRequest, getAccount: (id) => theStore.getAccount(id),
     isDaoMember: async (a) => !!a.wallet && !!(await theStore.getProfile(a.wallet)), send, bodyOf, now }) : null;
   // Pip as the forum's other voice, paid from his voice purse: server/other-voice.js.
+  // Erasing a game account anonymises its forum account: server/forum-erase.js. Only with the forum signing in through the game.
+  const eraseOnForum = forumErase && oidcApi && oidc && oidc.clients.some((c) => c.id === 'forum') ? createForumEraser(forumErase) : null;
   const otherVoice = forumVoice ? createOtherVoice({ ...forumVoice, purse: office.purse, send, now }) : null;
   // MetaMask and name-and-password sign-in: server/sign-in.js.
   const signIns = createSignIn({ office, subHash: accounts.subHash, enter: enterAccount, startSession: accounts.startSession, fromRequest: accounts.fromRequest,
@@ -647,7 +651,14 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
       const a = signedIn.account;
       if (req.method === 'GET') return send(res, 200, { userId: a.userId, human: a.human, humanAt: a.humanAt, mfa: a.mfa, createdAt: a.createdAt, lastAt: a.lastAt });
       // Erasing the account: every game it shared, its player number, its sessions and the account itself.
-      if (req.method === 'DELETE') { const erased = await store.erasePlayer(a.tag); await store.deleteAccount(a.id); office.credentials.remove(a.subHash); return send(res, 200, { erased }); }
+      if (req.method === 'DELETE') {
+        const erased = await store.erasePlayer(a.tag);
+        await store.deleteAccount(a.id);
+        office.credentials.remove(a.subHash);
+        // The forum knows the player only by the forum's own number for them; it anonymises that account.
+        const forum = eraseOnForum && oidcApi ? await eraseOnForum(oidcApi.subjectFor('forum', a.id)) : 'off';
+        return send(res, 200, { erased, forum });
+      }
     }
     if (parts[1] === 'session' && parts.length === 2 && req.method === 'DELETE') {
       const signedIn = await accounts.fromRequest(req);
@@ -949,7 +960,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   // The DAO's public wallets, made offline (tools/wallets/wallets.py). A file with anything secret in it stops the start.
   const { loadWallets } = await import('./wallets.js');
   const wallets = loadWallets(process.env.WALLETS_FILE);
-  createServer({ store, chain, adminToken, requireAccount: process.env.ALLOW_ANONYMOUS_GAMES !== '1', office, owners, guardian, postcardsOpen, oidc, forumVoice, wallets,
+  const forumEraseKey = process.env.FORUM_ERASE_API_KEY || '';
+  const forumErase = forumEraseKey && /^https:\/\/[a-z0-9.-]+$/.test(forumUrl) ? { forumUrl, key: forumEraseKey } : null;
+  createServer({ store, chain, adminToken, requireAccount: process.env.ALLOW_ANONYMOUS_GAMES !== '1', office, owners, guardian, postcardsOpen, oidc, forumVoice, forumErase, wallets,
     postcardDir: process.env.POSTCARD_DIR || path.join(ROOT, 'data', 'postcards') }).listen(port, '127.0.0.1', () => {
     console.log(`Violent Night is running on http://localhost:${port} (storage: ${store.kind}${chain ? `, chain: ${chain.status().chainId}` : ''})`);
     if (chain) chain.start();

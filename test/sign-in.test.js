@@ -187,3 +187,34 @@ test('a DAO member is shown as one to the forum and the wiki only when they tick
     assert.deepEqual((await claimsOf({ show_dao: true })).id.groups, [], 'out of the DAO: no longer shown');
   } finally { await t.close(); }
 });
+
+test('erasing a game account anonymises its forum account, found only by the forum\'s own number for the player', async () => {
+  /** @type {{ url: string, method: string, key: string }[]} */
+  const calls = [];
+  let known = true;
+  const fetchImpl = async (url, init = {}) => {
+    calls.push({ url: String(url), method: init.method || 'GET', key: init.headers['api-key'] });
+    if (String(url).includes('/u/by-external/oidc/')) return known ? new Response(JSON.stringify({ user: { id: 42 } }), { status: 200 }) : new Response('{}', { status: 404 });
+    return new Response('{}', { status: 200 });
+  };
+  const t = await start({ forumErase: { forumUrl: 'https://forum.gameoflife.digital', key: 'k'.repeat(64), fetchImpl } });
+  try {
+    const player = (await t.call('POST', '/account/password', { name: 'Gone.Owl', password: 'a long secret 42', create: true })).body;
+    const a = await t.call('POST', '/oidc/authorize', { client_id: 'forum', redirect_uri: FORUM.redirects[0], response_type: 'code', scope: 'openid', state: 's' }, player.session);
+    const tok = await (await fetch(`${t.base}/oidc/token`, { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded', authorization: 'Basic ' + Buffer.from(`forum:${FORUM.secret}`).toString('base64') },
+      body: new URLSearchParams({ grant_type: 'authorization_code', code: new URL(a.body.redirect).searchParams.get('code'), redirect_uri: FORUM.redirects[0] }) })).json();
+    const sub = JSON.parse(Buffer.from(tok.id_token.split('.')[1], 'base64url')).sub;
+    const gone = await t.call('DELETE', '/account', undefined, player.session);
+    assert.equal(gone.status, 200);
+    assert.equal(gone.body.forum, 'anonymised');
+    assert.deepEqual(calls.map((c) => `${c.method} ${c.url}`), [`GET https://forum.gameoflife.digital/u/by-external/oidc/${sub}.json`, 'PUT https://forum.gameoflife.digital/admin/users/42/anonymize.json']);
+    known = false;
+    const other = (await t.call('POST', '/account/password', { name: 'Never.Forum', password: 'a long secret 42', create: true })).body;
+    assert.equal((await t.call('DELETE', '/account', undefined, other.session)).body.forum, 'none', 'never on the forum: nothing to do');
+  } finally { await t.close(); }
+  const plain = await start();
+  try {
+    const p = (await plain.call('POST', '/account/password', { name: 'Plain.Owl', password: 'a long secret 42', create: true })).body;
+    assert.equal((await plain.call('DELETE', '/account', undefined, p.session)).body.forum, 'off', 'no key: the forum is not asked');
+  } finally { await plain.close(); }
+});
