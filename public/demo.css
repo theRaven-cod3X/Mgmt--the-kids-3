@@ -59,3 +59,10 @@ body.demo-body { height: auto; min-height: 100%; overflow: visible; }
 @media (max-width: 720px) { .w-layout { grid-template-columns: 1fr; } .w-side { order: 2; } .w-box { float: none; margin: 0 0 12px; width: 100%; } }
 .codes-sign { font-family: 'Fredoka', ui-rounded, sans-serif; font-style: italic; font-size: 22px; display: flex; align-items: center; gap: 12px; margin: 0; }
 .codes-sign .wolf { width: 44px; height: 44px; display: block; flex: none; }
+.f-ages { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 6px; }
+.f-ages a { min-height: 44px; display: inline-flex; align-items: center; padding: 0 14px; border: 2px solid var(--ink); border-radius: 12px; background: var(--paper); color: var(--ink) !important; font-weight: 800; text-decoration: none; }
+.f-age-title { margin-top: 30px; padding-bottom: 6px; border-bottom: 3px solid var(--ink); font-size: 28px; }
+.demo section { scroll-margin-top: 12px; }
+.demo .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.w-words { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; } .w-words dt { font-weight: 800; } .w-words dd { margin: 0; }
+.w-people { columns: 2 220px; }
