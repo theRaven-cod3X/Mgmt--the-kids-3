@@ -1,0 +1,132 @@
+# The wallets: two offline vaults, one public manifest
+
+*The design and the key ceremony for the community's and the Founder's wallets. The tool is `tools/wallets/` (Python 3.9+, standard library only, no network); `test/wallets.test.js` proves it against the published vectors and against the repository's own JavaScript. Nothing here is financial or legal advice.*
+
+## The rule
+
+Private keys exist only on an offline machine and on paper or steel. The VPS gets one file, `wallets-public.json`: addresses, public keys and signatures. Nothing secret, nothing that names a person, no xpub.
+
+## Threat model
+
+| Asset | Where it lives | What would take it |
+|---|---|---|
+| Community seed (treasury, 51% of the dukát) | Paper/steel shares in three places; RAM of the offline machine during the ceremony | Theft of 2 of 3 shares; malware on the ceremony machine; a weak RNG |
+| Founder seed (fundraiser; grab, take, give: the locked 49%) | The same, kept apart from the community's | The same |
+| Public manifest | The VPS, the website, anyone's copy | Nothing to steal. An attacker who owns the VPS can *replace* the addresses shown to donors: that is what the proofs are for |
+| The game's chain operator key (`CHAIN_OPERATOR_KEY_FILE`) | The VPS, hot | A VPS compromise. So it is **never a vault key** |
+
+- **The VPS is internet-facing** and assumed compromisable. It holds public data only. If someone swaps an address there, the swapped entry no longer verifies: each entry carries a signature by the key behind the address over a statement naming vault, role, chain, address and date. `wallets.py verify` (or `server/eth.js` / `server/dao.js` in the browser and the server) checks them; anyone can.
+- **The operator key** is a separate hot key with a fee balance only. During the founding term the cw4 contract's admin (`DAO_FOUNDER_ADDRESS`) grants it one narrow authz permission (`update_members` on that contract, through `MsgExec`), revocable at any time. Make the admin a key of its own (e.g. a further account of the founder vault or a hardware wallet), not one of the five roles here, and fund the operator with fees only.
+- **The ceremony machine** is the weak point. Use an offline machine or, better, a live system booted from USB with no network and no swap (Tails, or any Debian live image), so nothing persists after power-off.
+- **Randomness** comes from `secrets.token_bytes` (the kernel's `getrandom`). `--dice` XORs in SHA-256 of dice rolls you type: XOR with independent input can only add entropy, so a backdoored RNG alone no longer decides the keys. 100 rolls of a fair d6 carry about 258 bits.
+- **Side channels.** The elliptic-curve code is pure Python and not constant-time. Acceptable only because nobody else can time an offline machine; never import it into a network service.
+- **Supply chain.** No third-party code: about 2,200 lines of Python, docstrings included, that you can read. The BIP-39 word list is checked against its published SHA-256 (`2f5eed53…24dbda`) at every start; `selftest` runs the published vectors on the machine itself before you trust it.
+
+## Two vaults
+
+| Vault | Account | Role | Chains | Purpose |
+|---|---:|---|---|---|
+| `community` | 0 | `treasury` | cosmos, ethereum, bnb, solana, bitcoin, tron | The project treasury: 51% of the dukát, held offline in the founding term, moved to the DAO's own contract at the handover on 25 April 2030 (Charter, Part IV) |
+| `founder` | 0 | `fundraiser` | cosmos, ethereum, bnb, solana, bitcoin, tron | Donations to the Founder |
+| `founder` | 1 | `grab` | cosmos | 9.8%: living and servers, vesting |
+| `founder` | 2 | `take` | cosmos | 29.4%: marketing and promotion, vesting |
+| `founder` | 3 | `give` | cosmos | 9.8%: gifts to adult members, vesting |
+
+Two BIP-39 seeds, so the community's money and the Founder's never share a key, a backup, or a fate: a lost or stolen founder backup does not touch the treasury, and at the handover the community seed is retired without touching the Founder's. `verify` refuses a manifest in which one key appears under two roles, and `make` refuses the same words for both vaults.
+
+## Paths (what each wallet app shows for the same words)
+
+| Chain | App | Path, account *a* | Address |
+|---|---|---|---|
+| cosmos | Keplr (and any Cosmos SDK chain with coin type 118) | `m/44'/118'/0'/0/a` | bech32 `cosmos1…`; `--prefix dukat` lists the same key with the app-chain's prefix |
+| ethereum, bnb | MetaMask | `m/44'/60'/0'/0/a` | EIP-55; the same address on Polygon, Arbitrum, Base, Optimism and Avalanche C-chain |
+| solana | Phantom | `m/44'/501'/a'/0'` (SLIP-0010, hardened only) | base58 of the Ed25519 key |
+| bitcoin | any BIP-84 wallet | `m/84'/0'/a'/0/0` | `bc1q…` (P2WPKH) |
+| tron | TronLink | `m/44'/195'/0'/0/a` | base58check, `0x41` + Keccak tail |
+
+In Keplr and MetaMask, account *a* is the *a*-th account (address index). Apps differ, Solana most of all: before you move anything, check that the app or hardware wallet shows exactly the address in the manifest.
+
+## The ceremony
+
+1. **Prepare.** Take `tools/wallets/` from a commit you know (`git log -1`), on a stick. Boot the offline machine or live USB; check there is no network (`ip link`; the tool checks too). Check the list: `sha256sum tools/wallets/bip39-english.txt` must print `2f5eed53a4727b4bf8880d8f3f199efc90e58503646d9ff8eff3a2ed3b24dbda`.
+2. **Self-test.** `python3 -I tools/wallets/wallets.py selftest` must end with `11 of 11 vector groups pass`.
+3. **Make.** With a second, empty stick for the public files mounted at, say, `/media/public`:
+   ```
+   python3 -I tools/wallets/wallets.py make --dice --shares 2-of-3 --prefix dukat --out /media/public
+   ```
+   Add `--passphrase` for a BIP-39 passphrase (a 25th word): it changes every address, is never echoed or stored, and is **not** in the shares. Back it up apart from them or do not use it.
+   For each vault the tool shows the 24 words and three shares once, waits for Enter, clears the screen and scrollback, then asks for three random words to check your copy.
+4. **Write.** Words in order, in ink, then on steel if you want fire resistance. Each share (28 words, with its own checksum and a set id) on its own card. Label neutrally: no "treasury", no project name, no amounts.
+5. **Test the restore** before anything is funded, from the paper, not from memory:
+   ```
+   python3 -I tools/wallets/wallets.py show-public --check /media/public/wallets-public.json
+   python3 -I tools/wallets/wallets.py show-public --from-shares --check /media/public/wallets-public.json
+   ```
+   The second takes two shares per vault. Both must say *rebuilds every listed wallet exactly*. Deterministic signatures (RFC 6979, Ed25519) make the rebuilt manifest byte-identical.
+6. **Wipe.** Power off (a live system forgets everything). If you used `--secret-out DIR`, that medium now holds both vaults: treat it as one more backup in a safe, or `shred` it. FAT and exFAT sticks ignore file modes.
+7. **Store.** Shares of each vault in three different places (e.g. a home safe, a bank box, a trusted person), founder and community in separate envelopes. Any one place lost or robbed costs nothing. Once the shares are tested, keep the full 24 words in at most one of those places, or not at all; never a full copy together with a share.
+8. **Publish.** On the online computer: `python3 tools/wallets/wallets.py verify wallets-public.json`, then on the VPS:
+   ```
+   sudo python3 deploy/setup.py --wallets wallets-public.json
+   ```
+   `verify` runs fine on the VPS (public data only); every command that touches secrets refuses there (`/etc/game` or the Hostinger host name) and refuses with the network up unless `--online-ok`, which is meant for tests with throwaway words.
+
+To spend later, restore the words into a hardware wallet and sign there; never type them into a browser extension on an online computer.
+
+## The public manifest
+
+```json
+{ "format": "violent-night-wallets/v1", "made": "YYYY-MM-DD",
+  "statement": "Game of Life DAO wallets, made YYYY-MM-DD. <vault>/<role> on <chain>: <address>. Public addresses only; the keys stay offline.",
+  "wallets": [ { "vault": "community", "role": "treasury", "chain": "cosmos", "address": "cosmos1…",
+                 "path": "m/44'/118'/0'/0/0", "publicKey": "<base64>", "proof": "<base64>" } ] }
+```
+
+Each entry signs the statement with its placeholders filled in:
+
+| Chain | Proof | Checked by |
+|---|---|---|
+| ethereum, bnb | EIP-191 `personal_sign`, `0x` + r ‖ s ‖ v (27/28), low s | `server/eth.js` `verifyEthSignature`; any EVM tool |
+| cosmos | ADR-036 sign doc (as `adr036SignDoc` in `server/dao.js`), ECDSA over its SHA-256, 64-byte r ‖ s, low s, base64 | `server/dao.js` `verifyWalletSignature`; Keplr's `verifyArbitrary` |
+| solana | Ed25519 over the UTF-8 statement, base64 | any Ed25519 library |
+| bitcoin, tron | `null` (address only; BIP-322 and TIP-191 are not done here) | the address is derived from `publicKey` |
+
+An EIP-191 or ADR-036 signature can never be replayed as a transaction (the prefix, and a sign doc with no chain id, fee or account). The manifest's fields are fixed: `verify` refuses any extra field, so nothing (an xpub, a name, a device) can slip in.
+
+To re-make one vault later (rotation): `make --vault founder`, then rebuild one manifest for both with `show-public --date YYYY-MM-DD` from both vaults' words, or `merge` two manifests of the same date.
+
+## Genesis allocations
+
+`make` (both vaults) also writes `genesis-allocations.json`, or later: `wallets.py genesis wallets-public.json --prefix dukat`. Amounts are exact integers in `udukat`, equal to `genesisPools()` in `public/economy.js` (a test proves it): treasury 5,950,000,170,000 liquid; grab 1,143,333,366,000, take 3,430,000,098,000 and give 1,143,333,366,000 as continuous vesting from 2027-04-25T00:00:00Z (`1808611200`) to 2030-04-25T00:00:00Z (`1903305600`). For the SDK:
+
+```
+<appd> genesis add-genesis-account <address> <amount>udukat \
+  --vesting-amount <amount>udukat --vesting-start-time 1808611200 --vesting-end-time 1903305600
+```
+
+Continuous vesting unlocks per block; `founderVested` in `economy.js` unlocks per whole day, so the chain runs at most one day's worth ahead of the model. A `PeriodicVestingAccount` with 1,096 daily periods would match it exactly.
+
+## The founding-term custody risk
+
+Until the handover, 51% of the supply sits behind **one seed** held by one person. Shamir protects against loss and single-site theft, not against that person, coercion, or a compromised ceremony. What would reduce it, in order of strength:
+
+1. When the chain exists, put the treasury in a **multisig** (`<appd> keys add treasury --multisig k1,k2,k3 --multisig-threshold 2`) with keys on different devices held by different people, or under the chain's governance module / a DAO contract from genesis.
+2. On EVM chains, a Safe (2-of-3) for any treasury funds there; on Solana, a Squads multisig.
+3. Publish every movement of the treasury and the Founder's pools before it happens (the Charter's seven-day spend delay helps here).
+
+## Privacy
+
+- The files name no person. The manifest deliberately links the addresses to the project, not to anyone's identity; keep it that way.
+- **No xpub is ever written.** An xpub would link every past and future address of an account; with BIP-32's non-hardened last levels, an xpub plus any one child private key also yields the parent private key.
+- **One address per role and chain**, from two unrelated seeds. On-chain behaviour can still link them: never move funds directly between the vaults, and do not consolidate.
+- **Funding.** If pseudonymity matters, never fund these addresses from an exchange account in your name: the exchange's KYC links the address to you, and so does any withdrawal to it.
+- **Donations** to one static Bitcoin or EVM address are all visible and linked to each other; donors should know that.
+- **Signing** with these keys only the manifest statement. Every further signature is more public data tied to them.
+
+## Cryptography, briefly
+
+BIP-39 (2048-word English list, checksum, PBKDF2-HMAC-SHA512 × 2048, NFKD), BIP-32 on secp256k1, SLIP-0010 on Ed25519 (hardened only), RFC 6979 deterministic ECDSA with low s, RFC 8032 Ed25519, Keccak-256 (Ethereum's padding, not SHA3-256), RIPEMD-160 (pure Python when OpenSSL 3 lacks it), BIP-173 bech32, base58check. Shamir over GF(256) with the AES polynomial, information-theoretically hiding below the threshold. Shares are this tool's own format, not SLIP-39: rebuild the words with `combine`, then use them anywhere.
+
+Vectors that `selftest` and the tests check: BIP-39 Trezor vectors (12 and 24 words, passphrase `TREZOR`), BIP-32 test vector 1, SLIP-0010 Ed25519 vector 1, RFC 8032 test 1, RFC 6979 A.2.5 nonces, RIPEMD-160 and Keccak-256 reference digests, BIP-173, FIPS-197 GF(256) products, and the addresses of *abandon … about* at account 0 (Keplr `cosmos19rl4cm2…qdal4`, MetaMask `0x9858EfFD…aEda94`, BIP-84 `bc1qcr8te4kr…306fyu`, Phantom `HAgk14Jp…3DKpqk`, TronLink `TUEZSdKs…GWYdH`). Solana and Tron are cross-checked independently too (Node's own Ed25519; the repository's BIP-32 and Keccak).
+
+Secrets live in `bytearray`s and are zeroed after use where Python allows; strings (the words) cannot be wiped, which is why the machine should be amnesic. The tool turns off core dumps, never puts secret input into an error message, writes secret files only where `--secret-out` says (mode 0600, never overwriting), and refuses to print secrets into a pipe or file unless `--allow-pipe`.
