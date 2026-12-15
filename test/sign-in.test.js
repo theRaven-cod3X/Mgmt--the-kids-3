@@ -152,3 +152,16 @@ test('the forum and the wiki sign in through the game: a code, a signed ID token
     assert.equal((await token({ grant_type: 'authorization_code', code: new URL(f2.body.redirect).searchParams.get('code'), redirect_uri: WIKI.redirects[0] }, basic(WIKI))).status, 400);
   } finally { await t.close(); }
 });
+
+test('without a lasting ACCOUNT_SECRET the name and wallet sign-ins stay off, so no account is made that a restart would lose', async () => {
+  const { call, close } = await start({ accountSecret: '', oidc: null });
+  try {
+    const made = await call('POST', '/account/password', { name: 'kind.owl', password: 'a long password here', create: true });
+    assert.equal(made.status, 503);
+    assert.equal(made.body.reason, 'off');
+    assert.equal((await call('POST', '/account/wallet/challenge', { address: addressOf(publicKeyFor(randomBytes(32))) })).status, 503);
+  } finally { await close(); }
+  const short = await start({ accountSecret: 'too short', oidc: null });
+  try { assert.equal((await short.call('POST', '/account/password', { name: 'kind.owl', password: 'a long password here', create: true })).status, 503); }
+  finally { await short.close(); }
+});

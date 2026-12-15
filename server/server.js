@@ -169,7 +169,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
   adminToken = process.env.ADMIN_TOKEN || '', pipWriter = createPipWriter({ purse: office.purse }),
   trustProxy = process.env.TRUST_PROXY === '1', minGroup = 5, pipDailyCap = capFrom(process.env.PIP_DAILY_CAP),
   nicknames = createNicknameGate({ ai: createNicknameAi({ purse: office.purse }) }), chain = null,
-  turnstile = createTurnstile(), google = createGoogleVerifier(), accountSecret = process.env.ACCOUNT_SECRET || randomBytes(32).toString('hex'), requireAccount = false, pipChat = createPipChat({ purse: office.purse }), chatDailyCap = capFrom(process.env.PIP_CHAT_DAILY_CAP ?? '1000'),
+  turnstile = createTurnstile(), google = createGoogleVerifier(), accountSecret: givenSecret = process.env.ACCOUNT_SECRET || '', requireAccount = false, pipChat = createPipChat({ purse: office.purse }), chatDailyCap = capFrom(process.env.PIP_CHAT_DAILY_CAP ?? '1000'),
   prefixes = (process.env.DAO_PREFIXES || 'cosmos').split(',').map((p) => p.trim()).filter(Boolean),
   trackedAddresses = TRACKED_ADDRESSES, gamesDailyCap = capFrom(process.env.GAMES_DAILY_CAP ?? '200'), chatVisitorCap = capFrom(process.env.PIP_CHAT_VISITOR_CAP ?? '100'),
   reportVisitorCap = 20, reportDailyCap = 5000, guardian = null, owners = [], officeDomain = process.env.OFFICE_DOMAIN || 'gameoflife.digital',
@@ -182,6 +182,11 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
   const account = (text) => { const a = addressBytes(text); return a && accepted.has(a.prefix) ? withPrefix(text, 'cosmos') : null; };
 
   // Registered players: a signed bot-check verdict, Google sign-in, sessions. With requireAccount (production), only their games are kept.
+  // ACCOUNT_SECRET keys every account's hash. Without a lasting one (32+ characters) a random one stands in, which
+  // changes at every restart: fine for a game on the device, but an account made with it could never be found again.
+  // So without it the name-and-password and MetaMask sign-ins stay off (Google refuses to start without it).
+  const lastingSecret = givenSecret.length >= 32;
+  const accountSecret = lastingSecret ? givenSecret : randomBytes(32).toString('hex');
   const verdicts = verdictSigner(accountSecret);
   const accounts = createAccounts({ store, secret: accountSecret, now });
   // Request limiting keeps addresses in memory for a minute. They are never written to storage or a log.
@@ -460,6 +465,9 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
     if (oidcApi && await oidcApi.handle(req, res, url)) return;
     if (otherVoice && await otherVoice.handle(req, res, parts)) return;
     if (await officeApi.handle(req, res, url, parts)) return;
+    if (!lastingSecret && parts[1] === 'account' && (parts[2] === 'wallet' || parts[2] === 'password')) {
+      return send(res, 503, { error: 'Signing in with a wallet or a name is not switched on here yet.', reason: 'off' });
+    }
     if (await signIns.handle(req, res, parts)) return;
     if (await appLink.handle(req, res, parts)) return;
 
