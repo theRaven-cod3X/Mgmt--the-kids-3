@@ -14,6 +14,8 @@ import { createPipWriter, createPipChat, CHAT_TURNS, CHAT_TEXT_MAX } from './pip
 import { createOffice } from './office.js';
 import { createOfficeApi } from './office-api.js';
 import { createGuardian } from './guardian.js';
+import { createSignIn } from './sign-in.js';
+import { createOidc } from './oidc.js';
 import { rudeText, needsCare, suggestNickname } from '../public/nickname.js';
 import { REPORT_KINDS, REPORT_REASONS, REPORT_REF, REPORT_STATUSES, REPORTS_TO_HIDE, REPORT_KEEP_DAYS, REPORT_STATEMENT_MAX, cleanWords, nameKey } from '../public/reports.js';
 import { handleFor, TAG } from '../public/handle.js';
@@ -71,6 +73,7 @@ import { daoMessage, dayLedger, gameProof, merklePath, verifyWalletSignature } f
  * @property {string} [postcardDir] where kept postcards live
  * @property {boolean} [postcardsOpen] KIDS_POSTCARDS=1
  * @property {number} [postcardVisitorCap] postcards one visitor may send in a UTC day
+ * @property {{ issuer: string, clients: import('./oidc.js').OidcClient[], privateKeyPem: string } | null} [oidc] the game as the forum's and the wiki's sign-in
  */
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
@@ -157,7 +160,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
   prefixes = (process.env.DAO_PREFIXES || 'cosmos').split(',').map((p) => p.trim()).filter(Boolean),
   trackedAddresses = TRACKED_ADDRESSES, gamesDailyCap = capFrom(process.env.GAMES_DAILY_CAP ?? '200'), chatVisitorCap = capFrom(process.env.PIP_CHAT_VISITOR_CAP ?? '100'),
   reportVisitorCap = 20, reportDailyCap = 5000, guardian = null, owners = [], officeDomain = process.env.OFFICE_DOMAIN || 'gameoflife.digital',
-  postcardDir = path.join(ROOT, 'data', 'postcards'), postcardsOpen = false, postcardVisitorCap = 5 } = {}) {
+  postcardDir = path.join(ROOT, 'data', 'postcards'), postcardsOpen = false, postcardVisitorCap = 5, oidc = null } = {}) {
   store = store || createSqliteStore({ dbPath });
   const theStore = store;
   // A wallet address from any accepted chain is kept in its cosmos1… form: the same account everywhere.
@@ -230,6 +233,8 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
     const day = now().toISOString().slice(0, 10);
     if (pruned !== day) { pruned = day; store.pruneReports(new Date(now().getTime() - REPORT_KEEP_DAYS * 86_400_000).toISOString()).catch(() => { pruned = ''; }); }
     officeApi.sweep().catch(() => {});
+    signIns.sweep();
+    if (oidcApi) oidcApi.sweep();
   }, 60_000);
   sweep.unref();
 
@@ -346,6 +351,36 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
   const officeApi = createOfficeApi({ office, store: theStore, guardian, send, bodyOf, tooMany, postcardsFromVisitor: daily(postcardVisitorCap), visitor,
     owners: owners.map((o) => o.toLowerCase().startsWith('0x') ? o.toLowerCase() : account(o) || '').filter(Boolean), domain: officeDomain, minGroup, now,
     cosmosAccount: account, postcardDir, postcardsOpen });
+  // Finding or making the account behind a sign-in (Google, MetaMask or a name). The first time: the player's tag
+  // (made here, never taken from the browser), a new player number, and the bot-check verdict with its time.
+  // A bot-check verdict counts for one registration: handed in again, it counts for nothing.
+  /** @param {string} subHash @param {unknown} humanProof @param {string} mfa @returns {Promise<{ account: import('./types.js').Account, created: boolean }>} */
+  const enterAccount = async (subHash, humanProof, mfa) => {
+    let human = verdicts.open(humanProof, now().getTime());
+    if (human) {
+      const key = sha(String(humanProof));
+      if (usedVerdicts.has(key) || usedVerdicts.size >= 500_000) human = null;
+      else usedVerdicts.set(key, now().getTime() + 25 * 60 * 60_000);
+    }
+    const at = now().toISOString();
+    let account = await theStore.accountBySub(subHash), created = false;
+    if (account) {
+      account = { ...account, lastAt: at, ...(human ? { human: human.verdict, humanAt: human.at } : {}) };
+    } else {
+      const tag = randomBytes(8).toString('hex');
+      const userId = await theStore.reserveUserId(at);
+      await theStore.bindUserId(userId, tag);
+      account = { id: randomBytes(12).toString('hex'), subHash, tag, userId, human: human ? human.verdict : 'unverified', humanAt: human ? human.at : null, mfa, createdAt: at, lastAt: at };
+      created = true;
+    }
+    await theStore.saveAccount(account);
+    return { account, created };
+  };
+  // The forum's and the wiki's sign-in through the game: server/oidc.js.
+  const oidcApi = oidc ? createOidc({ ...oidc, secret: accountSecret, fromRequest: accounts.fromRequest, getAccount: (id) => theStore.getAccount(id), send, bodyOf, now }) : null;
+  // MetaMask and name-and-password sign-in: server/sign-in.js.
+  const signIns = createSignIn({ office, subHash: accounts.subHash, enter: enterAccount, startSession: accounts.startSession, fromRequest: accounts.fromRequest,
+    send, bodyOf, tooMany, domain: officeDomain, now });
   /** What the reporter is told: the receipt number, when it came, and where it stands. @param {Report} r */
   const receipt = (r) => ({ ref: r.id, status: r.status, receivedAt: r.createdAt, decidedAt: r.decidedAt });
 
@@ -404,7 +439,9 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
       }
     }
     if (reads.over(req)) return send(res, 429, { error: 'Too many requests. Try again in a minute.' });
+    if (oidcApi && await oidcApi.handle(req, res, url)) return;
     if (await officeApi.handle(req, res, url, parts)) return;
+    if (await signIns.handle(req, res, parts)) return;
 
     if (parts[1] === 'mosaics' && parts.length === 2 && req.method === 'POST') {
       if (tooMany(req)) return send(res, 429, { error: 'Too many games at once. Try again in a minute.' });
@@ -576,26 +613,9 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
       if (!body) return;
       const claims = await google.verify(body.credential);
       if (!claims) return send(res, 401, { error: 'Google could not confirm this sign-in. Try again.' });
-      // A bot-check verdict counts for one registration: handed in again, it counts for nothing.
-      let human = verdicts.open(body.human, now().getTime());
-      if (human) {
-        const key = sha(String(body.human));
-        if (usedVerdicts.has(key) || usedVerdicts.size >= 500_000) human = null;
-        else usedVerdicts.set(key, now().getTime() + 25 * 60 * 60_000);
-      }
-      const at = now().toISOString(), subHash = accounts.subHash(claims.sub);
-      let account = await store.accountBySub(subHash), created = false;
-      if (account) {
-        account = { ...account, lastAt: at, ...(human ? { human: human.verdict, humanAt: human.at } : {}) };
-      } else {
-        // The tag is made here, never taken from the browser: nobody can register with a tag that belongs to someone else.
-        const tag = randomBytes(8).toString('hex');
-        const userId = await store.reserveUserId(at);
-        await store.bindUserId(userId, tag);
-        account = { id: randomBytes(12).toString('hex'), subHash, tag, userId, human: human ? human.verdict : 'unverified', humanAt: human ? human.at : null, mfa: 'google', createdAt: at, lastAt: at };
-        created = true;
-      }
-      try { await store.saveAccount(account); } catch { return send(res, 409, { error: 'This player is already linked to another account. Make a new player for it.' }); }
+      let entered;
+      try { entered = await enterAccount(accounts.subHash(claims.sub), body.human, 'google'); } catch { return send(res, 409, { error: 'This player is already linked to another account. Make a new player for it.' }); }
+      const { account, created } = entered;
       const session = await accounts.startSession(account.id);
       return send(res, created ? 201 : 200, { session: session.token, expiresAt: session.expiresAt, tag: account.tag, userId: account.userId, human: account.human, created });
     }
@@ -606,7 +626,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
       const a = signedIn.account;
       if (req.method === 'GET') return send(res, 200, { userId: a.userId, human: a.human, humanAt: a.humanAt, mfa: a.mfa, createdAt: a.createdAt, lastAt: a.lastAt });
       // Erasing the account: every game it shared, its player number, its sessions and the account itself.
-      if (req.method === 'DELETE') { const erased = await store.erasePlayer(a.tag); await store.deleteAccount(a.id); return send(res, 200, { erased }); }
+      if (req.method === 'DELETE') { const erased = await store.erasePlayer(a.tag); await store.deleteAccount(a.id); office.credentials.remove(a.subHash); return send(res, 200, { erased }); }
     }
     if (parts[1] === 'session' && parts.length === 2 && req.method === 'DELETE') {
       const signedIn = await accounts.fromRequest(req);
@@ -855,7 +875,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
     for (const [name, value] of Object.entries(SECURITY_HEADERS)) res.setHeader(name, value);
     let url;
     try { url = new URL(/** @type {string} */ (req.url), 'http://localhost'); } catch { res.writeHead(400, { 'content-type': 'text/plain' }); return res.end('Bad request'); }
-    const handler = url.pathname.startsWith('/api/') ? api : files;
+    const handler = url.pathname.startsWith('/api/') || url.pathname === '/.well-known/openid-configuration' ? api : files;
     handler(req, res, url).catch(() => { if (!res.headersSent) send(res, 500, { error: 'Something went wrong.' }); });
   });
   // Slow senders cannot hold connections open: headers within 15 seconds, the whole request within 30.
@@ -892,7 +912,15 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     const { priceOf } = await import('./office.js');
     if (!priceOf(/** @type {string} */ (model), pricesFrom(process.env.OPENAI_PRICES))) console.warn(`No price is known for ${model}, so it is never called (its cost could not be capped). Add it to OPENAI_PRICES.`);
   }
-  createServer({ store, chain, adminToken, requireAccount: process.env.ALLOW_ANONYMOUS_GAMES !== '1', office, owners, guardian, postcardsOpen,
+  // The forum's and the wiki's sign-in through the game (deploy/community-setup.sh writes these two settings).
+  const { clientsFrom } = await import('./oidc.js');
+  const oidcClients = clientsFrom(process.env.OIDC_CLIENTS);
+  let oidc = null;
+  if (process.env.OIDC_KEY_FILE && oidcClients.length) {
+    if ((process.env.ACCOUNT_SECRET || '').length < 32) throw new Error('OIDC_KEY_FILE needs ACCOUNT_SECRET of at least 32 characters (openssl rand -hex 32).');
+    oidc = { issuer: process.env.OIDC_ISSUER || `https://${process.env.OFFICE_DOMAIN || 'gameoflife.digital'}`, clients: oidcClients, privateKeyPem: await readFile(process.env.OIDC_KEY_FILE, 'utf8') };
+  }
+  createServer({ store, chain, adminToken, requireAccount: process.env.ALLOW_ANONYMOUS_GAMES !== '1', office, owners, guardian, postcardsOpen, oidc,
     postcardDir: process.env.POSTCARD_DIR || path.join(ROOT, 'data', 'postcards') }).listen(port, '127.0.0.1', () => {
     console.log(`Violent Night is running on http://localhost:${port} (storage: ${store.kind}${chain ? `, chain: ${chain.status().chainId}` : ''})`);
     if (chain) chain.start();

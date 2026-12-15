@@ -1143,8 +1143,10 @@ main#view::after { content: ''; flex: none; height: 104px; }
 :root[data-theme="night"] .keep.chosen .keep-mark { color: #0F1B3D; }
 .keep > summary .keep-mark::before { content: '+'; } .keep[open] > summary .keep-mark::before { content: '–'; } .keep.chosen > summary .keep-mark::before, .keep.chosen > .keep-head .keep-mark::before { content: '✓'; }
 .keep-body { display: flex; flex-direction: column; gap: 12px; padding: 4px 14px 16px; border-top: 2px solid var(--line); margin-top: 2px; padding-top: 14px; }
-.keep-body input[type="text"] { min-height: 52px; padding: 0 16px; font: inherit; border: 2px solid var(--ink); border-radius: 14px; background: var(--paper); color: var(--ink); width: 100%; }
+.keep-body input[type="text"], .keep-body input[type="password"] { min-height: 52px; padding: 0 16px; font: inherit; border: 2px solid var(--ink); border-radius: 14px; background: var(--paper); color: var(--ink); width: 100%; }
 .keep-body label:not(.check) { font-weight: 800; }
+.account-password, .account-password > details { display: flex; flex-direction: column; gap: 10px; }
+.account-password summary { cursor: pointer; font-weight: 800; }
 
 /* ---------- Whose board is it? A small face on every board to choose from ---------- */
 .tile .tile-who { display: flex; align-items: center; gap: 6px; min-width: 0; font-weight: 800; color: var(--ink); }

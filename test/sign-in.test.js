@@ -1,0 +1,154 @@
+// One account everywhere: MetaMask and a name with a password next to Google, and the game as the forum's and the
+// wiki's sign-in (OpenID Connect). No outside service is called.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createHash, createPublicKey, generateKeyPairSync, randomBytes, verify } from 'node:crypto';
+import { createServer } from '../server/server.js';
+import { createSqliteStore } from '../server/storage/sqlite.js';
+import { addressOf, personalHash, publicKeyFor, signHash } from '../server/eth.js';
+import { clientsFrom } from '../server/oidc.js';
+import { hashSecret, secretMatches, nameKey, newRecoveryCode } from '../server/sign-in.js';
+import { SHAPES } from '../public/api.js';
+
+const { privateKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });
+const PEM = privateKey.export({ type: 'pkcs8', format: 'pem' }).toString();
+const FORUM = { id: 'forum', secret: 'f'.repeat(40), name: 'The forum', redirects: ['https://forum.gameoflife.digital/auth/oidc/callback'] };
+const WIKI = { id: 'wiki', secret: 'w'.repeat(40), name: 'The wiki', redirects: ['https://wiki.gameoflife.digital/index.php/Special:PluggableAuthLogin'] };
+
+async function start(options = {}) {
+  const server = createServer({ store: createSqliteStore({ dbPath: ':memory:' }), pipWriter: null, pipChat: null, accountSecret: 'a'.repeat(64), requireAccount: true, officeDomain: 'gameoflife.digital',
+    oidc: { issuer: 'https://gameoflife.digital', clients: [FORUM, WIKI], privateKeyPem: PEM }, ...options });
+  await new Promise((resolve) => server.listen(0, resolve));
+  const root = `http://localhost:${server.address().port}`, base = `${root}/api`;
+  const call = async (method, p, body, session) => {
+    const r = await fetch(base + p, { method, headers: session ? { authorization: `Bearer ${session}` } : {}, body: body === undefined ? undefined : JSON.stringify(body) });
+    const text = await r.text();
+    return { status: r.status, body: text ? JSON.parse(text) : null };
+  };
+  return { server, root, base, call, close: () => new Promise((resolve) => server.close(resolve)) };
+}
+
+test('scrypt for passwords and recovery codes; sign-in names are private and compared kindly', async () => {
+  const stored = await hashSecret('correct horse battery');
+  assert.match(stored, /^scrypt\$16384\$8\$1\$/);
+  assert.ok(await secretMatches('correct horse battery', stored));
+  assert.ok(!(await secretMatches('correct horse batterY', stored)));
+  assert.equal(nameKey('Kind.Owl'), 'kind.owl');
+  assert.equal(nameKey('Žába_7'), 'žába_7');
+  for (const bad of ['ab', '.owl', 'owl.', 'a b c', 'x'.repeat(33), 42]) assert.equal(nameKey(bad), null, String(bad));
+  assert.match(newRecoveryCode(), /^[A-Z2-9]{5}(-[A-Z2-9]{5}){3}$/);
+});
+
+test('MetaMask: sign once, one account; the address itself is not kept', async () => {
+  const t = await start();
+  try {
+    const key = randomBytes(32), address = addressOf(publicKeyFor(key));
+    const signIn = async () => {
+      const c = (await t.call('POST', '/account/wallet/challenge', { address })).body;
+      assert.match(c.message, /^gameoflife\.digital wants you to sign in with your Ethereum account:/);
+      return t.call('POST', '/account/wallet', { nonce: c.nonce, signature: '0x' + signHash(personalHash(c.message), key).toString('hex') });
+    };
+    const first = await signIn();
+    assert.equal(first.status, 201);
+    assert.ok(SHAPES.signIn(first.body));
+    const again = await signIn();
+    assert.equal(again.status, 200);
+    assert.equal(again.body.userId, first.body.userId, 'the same wallet is the same player');
+    const other = await t.call('POST', '/account/wallet/challenge', { address });
+    assert.equal((await t.call('POST', '/account/wallet', { nonce: other.body.nonce, signature: '0x' + signHash(personalHash('something else'), key).toString('hex') })).status, 403);
+    assert.equal((await t.call('POST', '/account/wallet/challenge', { address: 'nope' })).status, 400);
+    const me = await t.call('GET', '/account', undefined, first.body.session);
+    assert.equal(me.body.mfa, 'metamask');
+    assert.ok(!JSON.stringify(me.body).toLowerCase().includes(address.slice(2).toLowerCase()));
+  } finally { await t.close(); }
+});
+
+test('a name and a password: make it, sign in, wrong tries wait, the recovery code is the only way back', async () => {
+  const t = await start();
+  try {
+    const made = await t.call('POST', '/account/password', { name: 'Kind.Owl', password: 'a long secret 42', create: true });
+    assert.equal(made.status, 201);
+    assert.ok(SHAPES.signIn(made.body));
+    const code = made.body.recoveryCode;
+    assert.match(code, /^[A-Z2-9-]{23}$/);
+    assert.equal((await t.call('POST', '/account/password', { name: 'kind.owl', password: 'another long one', create: true })).body.reason, 'taken', 'names are compared in lower case');
+    assert.equal((await t.call('POST', '/account/password', { name: 'Kind.Owl', password: 'short', create: true })).body.reason, 'password');
+    const back = await t.call('POST', '/account/password', { name: 'KIND.OWL', password: 'a long secret 42' });
+    assert.equal(back.status, 200);
+    assert.equal(back.body.userId, made.body.userId);
+    assert.equal(back.body.recoveryCode, undefined, 'the code is shown only when it is made');
+    for (let i = 0; i < 10; i++) assert.equal((await t.call('POST', '/account/password', { name: 'Kind.Owl', password: 'not the password' })).status, 401);
+    assert.equal((await t.call('POST', '/account/password', { name: 'Kind.Owl', password: 'a long secret 42' })).body.reason, 'wait', 'ten wrong tries: the name waits');
+    // The recovery code sets a new password, and a new code comes with it.
+    const t2 = await start();
+    try {
+      const m2 = await t2.call('POST', '/account/password', { name: 'Brave.Fox', password: 'first secret here', create: true });
+      const r = await t2.call('POST', '/account/password/recover', { name: 'Brave.Fox', recoveryCode: m2.body.recoveryCode.toLowerCase(), password: 'second secret here' });
+      assert.equal(r.status, 200);
+      assert.notEqual(r.body.recoveryCode, m2.body.recoveryCode);
+      assert.equal((await t2.call('POST', '/account/password/recover', { name: 'Brave.Fox', recoveryCode: m2.body.recoveryCode, password: 'third secret here' })).status, 401, 'an old code is spent');
+      assert.equal((await t2.call('POST', '/account/password', { name: 'Brave.Fox', password: 'second secret here' })).status, 200);
+      const changed = await t2.call('PUT', '/account/password', { password: 'fourth secret here' }, r.body.session);
+      assert.match(changed.body.recoveryCode, /^[A-Z2-9-]{23}$/);
+      assert.equal((await t2.call('POST', '/account/password', { name: 'Brave.Fox', password: 'fourth secret here' })).status, 200);
+      // Erasing the account erases the name and password too: the name is free again.
+      assert.equal((await t2.call('DELETE', '/account', undefined, r.body.session)).status, 200);
+      assert.equal((await t2.call('POST', '/account/password', { name: 'Brave.Fox', password: 'fourth secret here' })).status, 401);
+      assert.equal((await t2.call('POST', '/account/password', { name: 'Brave.Fox', password: 'a brand new one', create: true })).status, 201);
+    } finally { await t2.close(); }
+  } finally { await t.close(); }
+});
+
+test('the forum and the wiki sign in through the game: a code, a signed ID token, a different number for each site', async () => {
+  assert.deepEqual(clientsFrom(JSON.stringify([FORUM, { id: 'short', secret: 'x', redirects: ['https://a/'] }, { id: 'plain', secret: 'y'.repeat(40), redirects: ['http://a/'] }])).map((c) => c.id), ['forum']);
+  const t = await start();
+  try {
+    const d = await (await fetch(`${t.root}/.well-known/openid-configuration`)).json();
+    assert.equal(d.issuer, 'https://gameoflife.digital');
+    assert.equal(d.authorization_endpoint, 'https://gameoflife.digital/sso.html');
+    const jwks = await (await fetch(`${t.base}/oidc/jwks`)).json();
+    assert.equal((await t.call('GET', `/oidc/client?client_id=forum&redirect_uri=${encodeURIComponent('https://evil.example/cb')}`)).status, 400, 'only its own return address');
+    assert.equal((await t.call('GET', `/oidc/client?client_id=forum&redirect_uri=${encodeURIComponent(FORUM.redirects[0])}`)).body.host, 'forum.gameoflife.digital');
+    const player = (await t.call('POST', '/account/password', { name: 'Kind.Owl', password: 'a long secret 42', create: true })).body;
+    const ask = (client, extra = {}) => ({ client_id: client.id, redirect_uri: client.redirects[0], response_type: 'code', scope: 'openid profile email', state: 's1', nonce: 'n1', ...extra });
+    assert.equal((await t.call('POST', '/oidc/authorize', ask(FORUM))).status, 401, 'signed in to the game first');
+    const verifier = randomBytes(32).toString('base64url'), challenge = createHash('sha256').update(verifier).digest('base64url');
+    const a = await t.call('POST', '/oidc/authorize', ask(FORUM, { code_challenge: challenge, code_challenge_method: 'S256' }), player.session);
+    const back = new URL(a.body.redirect);
+    assert.equal(back.origin + back.pathname, FORUM.redirects[0]);
+    assert.equal(back.searchParams.get('state'), 's1');
+    const code = back.searchParams.get('code');
+    const token = (form, auth) => fetch(`${t.base}/oidc/token`, { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded', ...(auth ? { authorization: auth } : {}) }, body: new URLSearchParams(form) });
+    const basic = (c) => 'Basic ' + Buffer.from(`${c.id}:${c.secret}`).toString('base64');
+    assert.equal((await token({ grant_type: 'authorization_code', code, redirect_uri: FORUM.redirects[0], code_verifier: 'wrong'.repeat(10) }, basic(FORUM))).status, 400, 'PKCE: the wrong verifier');
+    const a2 = await t.call('POST', '/oidc/authorize', ask(FORUM, { code_challenge: challenge, code_challenge_method: 'S256' }), player.session);
+    const code2 = new URL(a2.body.redirect).searchParams.get('code');
+    assert.equal((await token({ grant_type: 'authorization_code', code: code2, redirect_uri: FORUM.redirects[0], code_verifier: verifier }, 'Basic ' + Buffer.from('forum:wrong').toString('base64'))).status, 401);
+    const a3 = await t.call('POST', '/oidc/authorize', ask(FORUM, { code_challenge: challenge, code_challenge_method: 'S256' }), player.session);
+    const code3 = new URL(a3.body.redirect).searchParams.get('code');
+    const ok = await (await token({ grant_type: 'authorization_code', code: code3, redirect_uri: FORUM.redirects[0], code_verifier: verifier }, basic(FORUM))).json();
+    assert.equal(ok.token_type, 'Bearer');
+    const [head, body, sig] = ok.id_token.split('.');
+    const header = JSON.parse(Buffer.from(head, 'base64url'));
+    const jwk = jwks.keys.find((k) => k.kid === header.kid);
+    assert.ok(verify('RSA-SHA256', Buffer.from(`${head}.${body}`), createPublicKey({ key: jwk, format: 'jwk' }), Buffer.from(sig, 'base64url')), 'signed by the game');
+    const claims = JSON.parse(Buffer.from(body, 'base64url'));
+    assert.equal(claims.iss, 'https://gameoflife.digital');
+    assert.equal(claims.aud, 'forum');
+    assert.equal(claims.nonce, 'n1');
+    assert.match(claims.preferred_username, /^[A-Za-z]+_\d{1,6}_\d{6}$/);
+    assert.match(claims.email, /^[0-9a-f]{20}@users\.gameoflife\.digital$/, 'an address that is not real');
+    assert.equal((await token({ grant_type: 'authorization_code', code: code3, redirect_uri: FORUM.redirects[0], code_verifier: verifier }, basic(FORUM))).status, 400, 'a code works once');
+    const info = await (await fetch(`${t.base}/oidc/userinfo`, { headers: { authorization: `Bearer ${ok.access_token}` } })).json();
+    assert.equal(info.sub, claims.sub);
+    // The wiki, by client_secret_post and without PKCE: the same player is another number there.
+    const w = await t.call('POST', '/oidc/authorize', ask(WIKI), player.session);
+    const wiki = await (await token({ grant_type: 'authorization_code', code: new URL(w.body.redirect).searchParams.get('code'), redirect_uri: WIKI.redirects[0], client_id: 'wiki', client_secret: WIKI.secret })).json();
+    const wikiClaims = JSON.parse(Buffer.from(wiki.id_token.split('.')[1], 'base64url'));
+    assert.notEqual(wikiClaims.sub, claims.sub, 'the forum and the wiki cannot match their records by it');
+    assert.equal(wikiClaims.preferred_username, claims.preferred_username);
+    // A code for the forum is no good to the wiki.
+    const f2 = await t.call('POST', '/oidc/authorize', ask(FORUM), player.session);
+    assert.equal((await token({ grant_type: 'authorization_code', code: new URL(f2.body.redirect).searchParams.get('code'), redirect_uri: WIKI.redirects[0] }, basic(WIKI))).status, 400);
+  } finally { await t.close(); }
+});
