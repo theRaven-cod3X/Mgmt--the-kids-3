@@ -1,7 +1,7 @@
 // The muses of Violent Night on malign.io: who and what inspires the game, each with a page of their own
 // (muse-<key>.html, written by scripts/heroes.mjs) and all of them on muses.html. Saul, the muse of the music, has his
 // shrine on the music page. Why each is a muse comes only from what the project already says about them (the credits,
-// the owner's profile, the coin, the books, the Charter). Mythic muses get a letter from one myth to another: the
+// the owner's profile, the coin, the books, the Charter) or from the owner's own words (Tayo). Mythic muses get a letter from one myth to another: the
 // Raven, the owner's own name, writes to them. A symbol drawn in cells, never a likeness. No DOM here.
 
 import { SAUL } from './heroes.js';
@@ -133,9 +133,9 @@ mmkkkkkkkkmmmm..
 .....bbbbbb.....
 ................
 ................` },
-  { key: 'tayo', icon: '📖', who: 'Tayo', title: 'The name on the second book', drawn: 'An open book',
-    why: 'The second of the game’s books carries Tayo’s name. Its text is still to come, and so is the rest of this page: why Tayo is a muse is the maker’s to tell, in his own words.',
-    letter: 'For Tayo. A book is waiting with your name on it, and Pip keeps its first page open.',
+  { key: 'tayo', icon: '📖', who: 'Tayo', title: 'A childhood friend', drawn: 'An open book',
+    why: 'Tayo is my childhood friend, and we lost contact long ago. The second of the game’s books carries Tayo’s name, so that the friendship has a place to come back to.',
+    letter: 'For Tayo, my childhood friend. We lost touch, but not the memory. A book is waiting with your name on it, and Pip keeps its first page open, in case you ever find your way here.',
     art: `
 ................
 ................
