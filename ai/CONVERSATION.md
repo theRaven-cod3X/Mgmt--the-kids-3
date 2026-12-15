@@ -504,6 +504,12 @@ His answers on the cards: kids send things they made, no faces (films without so
 
 **Done:** a thread of that name screenshotted and polished every page in its own branch; merged afterwards.
 
+## 81. 15 Dec, evening (17:48): the dukát, its wallets, one step, the screens
+
+> Now review the project again, and primarily the DAO and tokenomics. Create a new token, Dukát make logo for.it like Slovácko would make. Create the tokenomics, so align the community wallets, create the community wallets, make sure that we set them up on VPS and never store the set information on VPS. The private key will be always offline and always backed up in a physical space. [...] Make sure that when I set up and deploy this project, it will be one click or more or less, one easy step direction. Prepare setup Python scripts, stuff like that for VPS and for creating crypto wallets in Cosmos chain, Ethereum chain, BNB chain, Solana chain and other major chains. For each major chain we want also to have a fundraiser wallet [...] Give me the pages all one by one. Or screens. And also one major screen for a mobile game. Create APK, or basically wrap Tori application. TAURI application wrapper, so we can publish this to Google Play Store and we can also associate the Google social accounts, etc. Gamify the login. Show me the screens, or essentially starting points for each user type.
+
+**Done:** the dukát's coin in the Slovácko manner (`brand/dukat/`); the DAO review (meta/analysis/DAO-REVIEW.md, eleven findings); the offline wallet tool (`tools/wallets/`, Python standard library only: two vaults, six chains, proofs of control, Shamir backups, genesis amounts) and docs/WALLETS.md; the server that holds public addresses only and refuses anything secret (`server/wallets.js`, `/api/dao/wallets`); `deploy/setup.py`, one command for the whole server; the fundraiser addresses on Donate; the login as a key ring with three levels; a phone screenshot of every starting point. The Android app: see HANDOVER.
+
 ## How Claude answered, in short
 
 - Built what was clear at once; asked only where a wrong guess was costly or touched the rules (the four account questions).
