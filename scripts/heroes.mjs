@@ -103,7 +103,8 @@ PAGES['muses.html'] = page({
     <ol class="h-grid">
 ${MUSES.map((m, i) => `      <li><a class="h-card${m.mythic ? ' mythic' : ''}" href="${museHref(m)}" style="--i:${i}">${artSvg(m, 'h-art small', true)}<b>${esc(m.who)}</b><small>${esc(m.title)}</small><span class="h-state">${m.mythic ? '✨ A myth' : `${m.icon} A muse`}</span></a></li>`).join('\n')}
     </ol>
-    <p class="soft">Pip’s heroes are the game’s goal; the muses are where it comes from. <a href="heroes.html">Pip’s heroes</a></p>`,
+    <p class="soft">Pip’s heroes are the game’s goal; the muses are where it comes from.</p>
+    <nav class="h-also" aria-label="Also in Pip’s sky"><a href="heroes.html">⭐ Pip’s heroes</a><a href="music.html">🎵 The muse and the music</a><a href="map.html">🗺️ Pip’s map</a></nav>`,
 });
 own.forEach((m) => {
   const i = own.indexOf(m), prev = own[(i + own.length - 1) % own.length], next = own[(i + 1) % own.length];
@@ -125,7 +126,7 @@ own.forEach((m) => {
     </section>
     <section class="h-dedication${m.mythic ? ' h-letter' : ''}" aria-labelledby="dedication-title">
       <h2 id="dedication-title">${m.mythic ? 'A letter, from one myth to another' : 'The dedication'}</h2>
-      <p>${esc(m.letter)}</p>${m.mythic ? '\n      <p class="h-from">— the Raven, RTPP 🙏❤️</p>' : ''}
+      <p>${esc(m.letter)}</p>\n      <p class="h-from">${m.mythic ? '— the Raven, RTPP 🙏❤️' : '— RTPP 🙏❤️'}</p>
     </section>
     <nav class="h-bar" aria-label="The muses">
       <a class="h-prev" href="muse-${prev.key}.html"><span aria-hidden="true">‹</span> ${esc(prev.who)}</a>
