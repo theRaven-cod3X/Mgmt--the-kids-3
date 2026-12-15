@@ -987,7 +987,21 @@ function chrome(route) {
   // and night, help and settings. Beep's face opens the player's own menu, right under it.
   const nav = $('nav');
   nav.classList.remove('open');
-  nav.append(el('div', { class: 'nav-tools' }, [languageMenu, soundButton, themeButton, help, tune]));
+  // Who is playing? The same four ages as the switch on Pip's other sites. Kids and teenagers have their own sites
+  // (the game never links the other way); adults and seniors are both here, and Seniors is Bigger and slower.
+  const slowNow = store.slow();
+  /** @param {string} icon @param {string} label */
+  const ageFace = (icon, label) => [el('span', { class: 'nav-age-icon', 'aria-hidden': 'true', text: icon }), el('span', { text: label })];
+  /** @param {boolean} wantSlow */
+  const setAge = (wantSlow) => { if (store.slow() !== wantSlow) toggleSlow(); else shutMenus(); };
+  const ages = el('div', { class: 'nav-ages', role: 'group', 'aria-label': t('Who is playing?'), 'data-tip': t(handbookText('corner.ages')) }, [
+    el('span', { class: 'nav-ages-ask', 'aria-hidden': 'true', text: t('Who is playing?') }),
+    el('a', { class: 'nav-age', href: SITES.kids }, ageFace('🌱', t('Kids'))),
+    el('a', { class: 'nav-age', href: SITES.teens }, ageFace('🔧', t('Teens'))),
+    el('button', { class: 'nav-age', type: 'button', 'aria-pressed': String(!slowNow), onclick: () => setAge(false) }, ageFace('🎮', t('Adults'))),
+    el('button', { class: 'nav-age', type: 'button', 'aria-pressed': String(slowNow), onclick: () => setAge(true) }, ageFace('🫖', t('Seniors'))),
+  ]);
+  nav.append(ages, el('div', { class: 'nav-tools' }, [languageMenu, soundButton, themeButton, help, tune]));
   const gear = el('button', { class: 'theme gear', type: 'button', 'data-tip': t(handbookText('corner.gear')), 'aria-label': t('Menu'), 'aria-expanded': 'false', 'aria-controls': 'nav', html: GEAR_ICON,
     onclick: (e) => { e.stopPropagation(); const open = !nav.classList.contains('open'); shutMenus(); nav.classList.toggle('open', open); gear.setAttribute('aria-expanded', String(open)); if (open) /** @type {HTMLElement} */ (nav.querySelector('a')).focus({ preventScroll: true }); } });
   nav.onclick = (e) => { if (/** @type {Element} */ (e.target).closest('a') && !/** @type {Element} */ (e.target).closest('.lang-list')) shutMenus(); };

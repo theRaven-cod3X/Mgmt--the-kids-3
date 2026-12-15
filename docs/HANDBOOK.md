@@ -35,6 +35,7 @@ Two buttons stay in the top corner of every page. The gear opens the whole menu:
 | 🟢 | **Your player** | Your nickname, your team, your PIN and your games. |
 | ❓ | **Help** | In the menu: a short tour of the page you are on. One thing lights up at a time, and a card explains it. |
 | 🎚️ | **Settings** | The music and its volume, and how to put the game on your home screen. |
+| 🫖 | **Who is playing?** | In the menu: four ages, as on Pip’s other sites. Kids and Teens open Pip’s garden and workshop; Adults and Seniors stay here, and Seniors turns on Bigger and slower. |
 | 🔍 | **Bigger and slower** | In Settings: bigger words and squares, worlds that run slower, and calm mode. It stays on this device until you turn it off. |
 
 ## 🚪 Starting: your player
