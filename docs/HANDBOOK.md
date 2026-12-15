@@ -29,12 +29,14 @@ Two buttons stay in the top corner of every page. The gear opens the whole menu:
 | 💌 | **Invite** | A link to send to a friend, so they can play too. |
 | 🎁 | **Donate** | For grown-ups: ways to help the game grow. |
 | ℹ️ | **About** | What the game keeps about you (very little) and the rules it follows. |
+| 🏛️ | **Community** | The forum and the guide, for adults: talk about the game, and read the Charter of the DAO. Until they open, a demo of both explains the project. |
 | 🌐 | **Language** | Choose the language the game speaks. |
 | 🔈 | **Music** | Turn the music on or off. |
 | 🌙 | **Day and night** | Switch between the light page and the dark one. |
 | 🟢 | **Your player** | Your nickname, your team, your PIN and your games. |
 | ❓ | **Help** | In the menu: a short tour of the page you are on. One thing lights up at a time, and a card explains it. |
 | 🎚️ | **Settings** | The music and its volume, and how to put the game on your home screen. |
+| 🫖 | **Who is playing?** | In the menu: four ages, as on Pip’s other sites. Kids and Teens open Pip’s garden and workshop; Adults and Seniors stay here, and Seniors turns on Bigger and slower. |
 | 🔍 | **Bigger and slower** | In Settings: bigger words and squares, worlds that run slower, and calm mode. It stays on this device until you turn it off. |
 
 ## 🚪 Starting: your player

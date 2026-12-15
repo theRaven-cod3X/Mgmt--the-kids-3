@@ -201,3 +201,9 @@ h1 { font-size: clamp(28px, 7vw, 40px); }
 .teens .board { gap: 2px; padding: 0; }
 .says { background: var(--card); }
 .foot { border-top-width: 2px; border-top-color: #E3D8BF; }
+/* Pip's talk corners (kids-talk.html, teens-talk.html): a question in each room to talk about away from the screen. */
+.talk-rooms { list-style: none; margin: 18px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+.talk-room { padding: 14px 16px; border: 3px solid var(--line); border-radius: 18px; background: var(--card); box-shadow: 0 3px 0 var(--line); }
+.talk-room h2 { margin: 0; font-size: 22px; }
+.talk-room .says { min-height: 0; }
+.talk-other { margin-top: 10px; color: var(--soft); }
