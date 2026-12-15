@@ -48,7 +48,7 @@ In Keplr and MetaMask, account *a* is the *a*-th account (address index). Apps d
 
 ## The ceremony
 
-1. **Prepare.** Take `tools/wallets/` from a commit you know (`git log -1`), on a stick. Boot the offline machine or live USB; check there is no network (`ip link`; the tool checks too). Check the list: `sha256sum tools/wallets/bip39-english.txt` must print `2f5eed53a4727b4bf8880d8f3f199efc90e58503646d9ff8eff3a2ed3b24dbda`.
+1. **Prepare.** Take `tools/wallets/` from a commit you know (`git log -1`), on a stick. Boot the offline machine or live USB; check there is no network (`ip link`). The tool checks too: it refuses while any interface other than `lo` is up, and while it can reach one of four public DNS servers. That is a guard rail, not proof: a live system with no network hardware is better. Check the list: `sha256sum tools/wallets/bip39-english.txt` must print `2f5eed53a4727b4bf8880d8f3f199efc90e58503646d9ff8eff3a2ed3b24dbda`.
 2. **Self-test.** `python3 -I tools/wallets/wallets.py selftest` must end with `11 of 11 vector groups pass`.
 3. **Make.** With a second, empty stick for the public files mounted at, say, `/media/public`:
    ```
