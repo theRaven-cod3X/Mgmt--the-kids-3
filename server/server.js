@@ -657,7 +657,13 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
       const a = signedIn.account;
       if (req.method === 'GET') return send(res, 200, { userId: a.userId, human: a.human, humanAt: a.humanAt, mfa: a.mfa, createdAt: a.createdAt, lastAt: a.lastAt });
       // Erasing the account: every game it shared, its player number, its sessions and the account itself.
-      if (req.method === 'DELETE') { const erased = await store.erasePlayer(a.tag); await store.deleteAccount(a.id); office.credentials.remove(a.subHash); return send(res, 200, { erased }); }
+      if (req.method === 'DELETE') {
+        const erased = await store.erasePlayer(a.tag);
+        await store.deleteAccount(a.id);
+        office.credentials.remove(a.subHash);
+        if (a.wallet) office.wallets.forget(a.wallet);
+        return send(res, 200, { erased });
+      }
     }
     if (parts[1] === 'session' && parts.length === 2 && req.method === 'DELETE') {
       const signedIn = await accounts.fromRequest(req);
@@ -867,6 +873,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
           await store.deleteProfile(canonical, { at: now().toISOString(), remember: !!(chain && chain.syncsMembers) });
           const leaver = await accounts.fromRequest(req);
           if (leaver && leaver.account.wallet === canonical) { leaver.account.wallet = null; await store.saveAccount(leaver.account); }
+          office.wallets.forget(canonical); // the back office forgets when this wallet last played
           if (chain) chain.nudge();
           return send(res, 204);
         }

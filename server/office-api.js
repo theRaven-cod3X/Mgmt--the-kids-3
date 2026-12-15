@@ -13,7 +13,7 @@ import { mkdir, unlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { checksumAddress, siweMessage, verifyEthSignature } from './eth.js';
 import { verifyWalletSignature } from './dao.js';
-import { TAGS, TAG_NAMES, WALLET } from './office.js';
+import { MINT_KEEP_DAYS, TAGS, TAG_NAMES, WALLET } from './office.js';
 import { POSTCARD } from './guardian.js';
 
 /** @typedef {import('node:http').IncomingMessage} ServerRequest */
@@ -398,6 +398,7 @@ export function createOfficeApi({ office, store, guardian, send, bodyOf, tooMany
       office.postcards.erased(p.id, 'expired');
     }
     for (const [k, c] of challenges) if (c.expires < now().getTime()) challenges.delete(k);
+    office.mints.prune(new Date(now().getTime() - MINT_KEEP_DAYS * 86_400_000).toISOString());
   }
   return { handle, sweep, tagCounts };
 }

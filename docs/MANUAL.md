@@ -342,6 +342,13 @@ Nothing else goes there: no nickname, no wallet address, no drawing, and nothing
 - Your wallet address, a made-up name (or your nickname, for a public profile), your wallet's public key and the date you joined. Joining and leaving each take a signature from your wallet; no funds move and no key ever leaves it
 - From Beta on, members are also written to a Cosmos blockchain. A blockchain never forgets: after you leave, the game no longer lists you, but the chain's history still shows that your address was a member
 
+**The back office and the DAO book's NFT**
+
+- For a wallet that joined the DAO: the time of its last shared game, so the back office can tell an active member from a sleeping one. It is erased when the wallet leaves the DAO or the player is erased
+- Tags the owner gives a wallet (such as *funder*), with a log of who gave or took each and when, so every decision can be checked. Kept while the wallet has a place in the back office
+- A wallet that asked for the DAO book as an NFT: its address, the edition and the time. Kept until the NFT is minted (the chain then shows it anyway, and the record keeps the transaction), and erased after a year if it never is
+- Back-office sign-ins: 8 hours, and only their hash is stored
+
 **If you report a world or a nickname**
 
 - What you reported, the reason, your own words (if any) and the date. Never your name or your network address: to count three different people, the server keeps a one-way code made from your address and the item with a key that lives only in memory and is replaced at midnight (UTC), so the code cannot be turned back into your address and two of your reports cannot be linked. One person reporting on three different days does count three times; the owner's review is there for that
@@ -366,7 +373,7 @@ Nothing else goes there: no nickname, no wallet address, no drawing, and nothing
 
 **How long**
 
-- Shared games and accounts: until they are erased. Sign-in sessions: 30 days. Nightly copies of the database: 14 days. Decided reports: six months. Request counts and the key for reports: in memory only, for a minute or a day. What is on your device stays until you erase it there
+- Shared games and accounts: until they are erased. Sign-in sessions: 30 days. A DAO wallet's last game time: until it leaves. NFT requests: until minted, a year at most. Nightly copies of the database: 14 days. Decided reports: six months. Request counts and the key for reports: in memory only, for a minute or a day. What is on your device stays until you erase it there
 
 **Your rights**
 
