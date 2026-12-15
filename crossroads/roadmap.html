@@ -28,6 +28,16 @@
     <header class="j-top">
       <h1>Pip’s journey</h1>
       <p class="season" id="season"></p>
+      <!-- A long page: where everything is, at a glance. -->
+      <nav class="j-contents" aria-label="On this page">
+        <a href="#kids-title"><span aria-hidden="true">🧒</span> For kids</a>
+        <a href="#next-title"><span aria-hidden="true">❓</span> Which animal comes next?</a>
+        <a href="#now-title"><span aria-hidden="true">📍</span> Where we are</a>
+        <a href="#help-title"><span aria-hidden="true">🛸</span> How to help Pip land</a>
+        <a href="#stations-title"><span aria-hidden="true">🐾</span> The twelve stations</a>
+        <a href="#versions-title"><span aria-hidden="true">🔢</span> The versions</a>
+        <a href="#calendar-title"><span aria-hidden="true">🏮</span> The calendar</a>
+      </nav>
     </header>
     <section class="j-kids" aria-labelledby="kids-title">
       <h2 class="j-part" id="kids-title">For kids</h2>
@@ -53,10 +63,14 @@
         <h3 id="now-title">Where we are</h3>
         <p id="now"></p>
         <ul class="j-facts" id="facts"></ul>
-        <h4>The next three actions</h4>
-        <ol class="j-actions" id="actions"></ol>
-        <h4>What blocks the way</h4>
-        <ul class="j-blockers" id="blockers"></ul>
+        <!-- The working list, folded: open for anyone who wants the detail, out of the way for everyone else. -->
+        <details class="j-more">
+          <summary>The next three actions, and what blocks the way</summary>
+          <h4>The next three actions</h4>
+          <ol class="j-actions" id="actions"></ol>
+          <h4>What blocks the way</h4>
+          <ul class="j-blockers" id="blockers"></ul>
+        </details>
       </section>
       <section class="j-how" aria-labelledby="help-title">
         <h3 id="help-title">How to help Pip land</h3>
