@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs';
 import { PIP_FRIENDS } from '../public/config.js';
 import { HEROES, INK, NOTE, SAUL } from '../crossroads/heroes.js';
 import { PAGES } from '../scripts/heroes.mjs';
+import { MUSES } from '../crossroads/muses.js';
 import { TRACKS, lifeStep } from '../crossroads/music.js';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
@@ -17,7 +18,7 @@ test('the heroes are exactly the game’s PIP_FRIENDS, in order, with names neve
 });
 
 test('every hero’s symbol is a 16 by 16 board of known colours, and says it is a symbol', () => {
-  for (const h of [...HEROES, SAUL]) {
+  for (const h of [...HEROES, SAUL, ...MUSES]) {
     const rows = h.art.trim().split('\n');
     assert.equal(rows.length, 16, h.key);
     for (const row of rows) { assert.equal(row.length, 16, h.key); for (const c of row) assert.ok(c === '.' || INK[c], `${h.key}: ${c}`); }
@@ -26,7 +27,7 @@ test('every hero’s symbol is a 16 by 16 board of known colours, and says it is
 });
 
 test('the heroes’ pages are written from the list (node scripts/heroes.mjs) and carry the dedication’s note', () => {
-  assert.equal(Object.keys(PAGES).length, HEROES.length + 1);
+  assert.equal(Object.keys(PAGES).length, HEROES.length + 1 + MUSES.filter((m) => !m.page).length + 1);
   for (const [name, html] of Object.entries(PAGES)) {
     assert.equal(read(`crossroads/${name}`), html, `${name} is older than crossroads/heroes.js: run node scripts/heroes.mjs`);
     assert.ok(html.includes(NOTE), name);
@@ -70,4 +71,17 @@ test('the forum’s and the guide’s demos: plain pages for adults that say the
   assert.match(read('public/community.html'), /href="forum\.html".*href="wiki\.html"/);
   assert.match(read('public/app.js'), /el\('a', \{ href: 'community\.html', 'data-tip': t\(handbookText\('nav\.community'\)\) \}/);
   assert.match(read('crossroads/music.html'), /<h2 id="memes-title">Memes<\/h2>/);
+});
+
+test('every muse has a page that says why, and the mythic ones get a letter from one myth to another', () => {
+  assert.equal(MUSES[0].key, 'saul'); assert.equal(MUSES[0].page, 'music.html');
+  for (const m of MUSES) {
+    assert.ok(m.why.length > 40 && m.letter.length > 20, m.key);
+    if (m.page) continue;
+    const html = PAGES[`muse-${m.key}.html`];
+    assert.match(html, /<h2 id="why-title">Why a muse<\/h2>/, m.key);
+    assert.equal(/A letter, from one myth to another/.test(html), !!m.mythic, m.key);
+  }
+  assert.deepEqual(MUSES.filter((m) => m.mythic).map((m) => m.key), ['odin', 'gaia']);
+  assert.match(PAGES['muses.html'], /href="music\.html"/);
 });

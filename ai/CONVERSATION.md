@@ -556,6 +556,10 @@ His answers on the cards: kids send things they made, no faces (films without so
 
 **Done (same draft PR):** a *Memes, coming soon* section on the music page; demos of the forum (`public/forum.html`: categories and eight sample topics by Pip and Beep) and of the guide (`public/wiki.html`: one wiki-style article on the whole project), linked from the adults' Community page, from a new *Community* entry in the game's menu (34 languages) and from Pip's map. Asked the owner which of the inspirations found in the repository (John Conway, *The Ghost* on Netflix, *The Mentalist*, Odin, Slovácko, Gaia and Tayo) should have pages.
 
+> Please proceed. Every muse should have its own dedicated subpage or page, explaining also why they are my muse. If they are mythological, talk to them as if I'm a mythological being as well.
+
+**Done (same draft PR):** malign.io/muses.html and a page each (`crossroads/muses.js` → `muse-<key>.html` by `node scripts/heroes.mjs`): John Conway, The Ghost, The Mentalist, Odin, Slovácko, Gaia, Tayo, with Saul's shrine on the music page. Each says why, only from what the project already says; Odin and Gaia get *a letter, from one myth to another*, from the Raven. Tayo's *why* is left for the owner's own words.
+
 ## How Claude answered, in short
 
 - Built what was clear at once; asked only where a wrong guess was costly or touched the rules (the four account questions).

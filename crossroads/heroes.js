@@ -15,6 +15,7 @@ export const INK = {
   u: '#5B92E5', // the blue of the United Nations
   E: '#003399', G: '#FFCC00', // the European Union
   C: '#11457E', c: '#D7141A', // the Czech Republic
+  k: '#1E2A44', l: '#3E9B5F', p: '#9B7FD4', P: '#E9E3F7', m: '#E9E3F7', // ink, leaf, the crystal ball and its light, the moon
 };
 
 /** @type {readonly Hero[]} */

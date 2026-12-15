@@ -1,10 +1,12 @@
-// Writes Pip's heroes' pages on malign.io from crossroads/heroes.js: heroes.html (all of them) and one page each,
-// crossroads/hero-<key>.html. The pictures are drawn into the pages, so they show without JavaScript too.
-// Change crossroads/heroes.js, then run:  node scripts/heroes.mjs
+// Writes Pip's heroes' and the muses' pages on malign.io from crossroads/heroes.js and crossroads/muses.js:
+// heroes.html and one crossroads/hero-<key>.html each; muses.html and one crossroads/muse-<key>.html each (Saul's is
+// the music page). The pictures are drawn into the pages, so they show without JavaScript too.
+// Change either list, then run:  node scripts/heroes.mjs
 // (test/heroes.test.js fails when the pages are older than the list, or the list differs from the game's PIP_FRIENDS.)
 import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { HEROES, NOTE, LEAD, STATE, stateOf, dedication, artSvg } from '../crossroads/heroes.js';
+import { MUSES } from '../crossroads/muses.js';
 
 /** @param {string} s */
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -80,6 +82,54 @@ HEROES.forEach((h, i) => {
       <a class="h-prev" href="hero-${prev.key}.html"><span aria-hidden="true">‹</span> ${esc(prev.who)}</a>
       <a class="h-all" href="heroes.html" aria-label="All of Pip’s heroes"><span aria-hidden="true">★</span></a>
       <a class="h-next" href="hero-${next.key}.html">${esc(next.who)} <span aria-hidden="true">›</span></a>
+    </nav>`,
+  });
+});
+
+// The muses: who and what inspires the game. Their pages follow the heroes' pages, with why each one is a muse, and
+// for the mythic ones a letter from one myth to another, from the Raven.
+const own = MUSES.filter((m) => !m.page);
+/** @param {(typeof MUSES)[number]} m */
+const museHref = (m) => m.page || `muse-${m.key}.html`;
+PAGES['muses.html'] = page({
+  title: 'The muses · malign.io',
+  description: 'The muses of Violent Night: who and what inspires the game, each with a page of its own, a symbol drawn in cells, and why they are a muse.',
+  body: `    <header class="j-top">
+      <p class="h-kicker">Who inspires the game</p>
+      <h1>The muses</h1>
+      <p class="lead">A game is made of rules, and of everything that gave someone the idea. These are the maker’s muses: a page each, and why.</p>
+    </header>
+    <ol class="h-grid">
+${MUSES.map((m, i) => `      <li><a class="h-card${m.mythic ? ' mythic' : ''}" href="${museHref(m)}" style="--i:${i}">${artSvg(m, 'h-art small')}<b>${esc(m.who)}</b><small>${esc(m.title)}</small><span class="h-state">${m.mythic ? '✨ A myth' : `${m.icon} A muse`}</span></a></li>`).join('\n')}
+    </ol>
+    <p class="soft">Pip’s heroes are the game’s goal; the muses are where it comes from. <a href="heroes.html">Pip’s heroes</a></p>`,
+});
+own.forEach((m) => {
+  const i = own.indexOf(m), prev = own[(i + own.length - 1) % own.length], next = own[(i + 1) % own.length];
+  PAGES[`muse-${m.key}.html`] = page({
+    title: `${m.who} · The muses`,
+    description: `${m.who}, a muse of Violent Night: ${m.why}`,
+    body: `    <header class="j-top h-top">
+      <p class="h-kicker">The muses · ${i + 1} of ${own.length}</p>
+      <h1>${esc(m.who)}</h1>
+      <p class="h-title">${esc(m.title)}</p>
+    </header>
+    <figure class="h-stage ${m.mythic ? 'memory' : 'way'}">
+      ${artSvg(m)}
+      <figcaption>${esc(m.drawn)}, drawn in cells by Pip. A symbol, never a likeness.</figcaption>
+    </figure>
+    <section class="h-dedication" aria-labelledby="why-title">
+      <h2 id="why-title">Why a muse</h2>
+      <p>${esc(m.why)}</p>
+    </section>
+    <section class="h-dedication${m.mythic ? ' h-letter' : ''}" aria-labelledby="dedication-title">
+      <h2 id="dedication-title">${m.mythic ? 'A letter, from one myth to another' : 'The dedication'}</h2>
+      <p>${esc(m.letter)}</p>${m.mythic ? '\n      <p class="h-from">— the Raven, RTPP 🙏❤️</p>' : ''}
+    </section>
+    <nav class="h-bar" aria-label="The muses">
+      <a class="h-prev" href="muse-${prev.key}.html"><span aria-hidden="true">‹</span> ${esc(prev.who)}</a>
+      <a class="h-all" href="muses.html" aria-label="All the muses"><span aria-hidden="true">✨</span></a>
+      <a class="h-next" href="muse-${next.key}.html">${esc(next.who)} <span aria-hidden="true">›</span></a>
     </nav>`,
   });
 });
