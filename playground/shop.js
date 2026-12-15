@@ -37,6 +37,7 @@ function open(who) {
 forKids.addEventListener('click', () => open('kids'));
 forGrown.addEventListener('click', () => open('grown'));
 
+
 // ---------- the grown-ups' shelf ----------
 // Each book's home is on gameoflife.digital, the adults' site: only the grown-ups' shelf links there.
 for (const b of BOOKS) {
@@ -139,3 +140,26 @@ make.addEventListener('click', makeCard);
 words.addEventListener('input', stale);
 $('new-idea').addEventListener('click', () => { sketch.clear(); words.value = ''; stale(); says.textContent = 'A new idea! Pick what it is about and draw it.'; });
 save.addEventListener('click', (event) => { if (!save.href.startsWith('blob:')) event.preventDefault(); });
+
+// The shop on each age's own site (shop.malign.me, shop.malign.tech, shop.gameoflife.digital) opens that age's shelf
+// only, with no door: a kid's or a teenager's shop holds no grown-ups' shelf at all, so it links nowhere near the
+// adults' site. malign.shop itself keeps the door.
+/** @returns {'kids' | 'teens' | 'adults' | null} */
+function ageOfSite() {
+  const host = location.hostname;
+  if (/(^|\.)malign\.me$/.test(host)) return 'kids';
+  if (/(^|\.)malign\.tech$/.test(host)) return 'teens';
+  if (/(^|\.)gameoflife\.digital$/.test(host)) return 'adults';
+  return null;
+}
+const age = ageOfSite();
+if (age) {
+  $('door').remove();
+  if (age === 'adults') { kids.remove(); grown.hidden = false; says.textContent = 'Welcome! Here are the books, and what each print costs.'; }
+  else {
+    grown.remove(); kids.hidden = false;
+    says.textContent = age === 'teens' ? 'Welcome! Nobody pays here. Bring me an idea instead.' : 'Welcome! Here you never pay. You bring me an idea instead.';
+    const shop = /** @type {HTMLAnchorElement | null} */ (document.querySelector('.map a[aria-current="page"]'));
+    if (shop) shop.href = location.origin;
+  }
+}

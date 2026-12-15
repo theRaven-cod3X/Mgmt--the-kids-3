@@ -19,6 +19,10 @@
 #   SHOP          Optional. Names of Pip's shop (malign.shop): kids bring ideas, never money. Plain files from playground/.
 #                 Both pages keep nothing and send nothing, and the server tells the browser to allow no sending.
 #   REDIRECTS     Optional. Extra names that send every visitor on to the first CROSSROADS name (malign.io).
+#   SHOP_KIDS, SHOP_TEENS, SHOP_ADULTS  Optional. The shop on each age's own site (shop.malign.me, shop.malign.tech,
+#                 shop.gameoflife.digital): the same page, showing only that age's shelf.
+#   AGE_LINKS     Optional. name>https://address pairs: short names that forward each age to its own site,
+#                 e.g. "kids.malign.io>https://malign.me adults.malign.shop>https://shop.gameoflife.digital".
 #   REPO_URL      Where the game's code is. Default: the public repository on GitHub.
 #   BRANCH        The branch that goes live. Default: main.
 #   AUTO_DEPLOY   1 (default): look at GitHub every 5 minutes and make new commits live.
@@ -179,8 +183,10 @@ EOF
   fi
   # Pip's garden (kids) and Pip's workshop (teenagers): the same folder of plain files, each name opening its own page.
   local page names site
-  for page in kids teens shop; do
-    case "$page" in kids) names="${5:-}" ;; teens) names="${6:-}" ;; shop) names="${7:-}" ;; esac
+  local file
+  for page in kids teens shop shop-kids shop-teens shop-adults; do
+    case "$page" in kids) names="${5:-}" ;; teens) names="${6:-}" ;; shop) names="${7:-}" ;; shop-kids) names="${8:-}" ;; shop-teens) names="${9:-}" ;; shop-adults) names="${10:-}" ;; esac
+    file="${page%%-*}" # the three age shops are the same page; it opens the shelf for its own site's age
     [ -n "$names" ] || continue
     site="$(printf '%s' "$names" | tr -s ' ' | sed 's/^ //; s/ $//; s/ /, /g')"
     cat << EOF
@@ -196,8 +202,20 @@ $site {
 	header Content-Security-Policy "default-src 'self'; img-src 'self' data:; style-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
 	root * /opt/game/current/playground
 	@home path /
-	rewrite @home /$page.html
+	rewrite @home /$file.html
 	file_server
+}
+EOF
+  done
+  # Each age's short names (kids.malign.io, adults.malign.shop, …): a plain forward to that age's own site.
+  local link
+  for link in ${11:-}; do
+    cat << EOF
+
+${link%%>*} {
+	header -Server
+	header Strict-Transport-Security "max-age=31536000"
+	redir ${link#*>} 302
 }
 EOF
   done
@@ -300,12 +318,27 @@ preflight() {
   TEENS="$(printf '%s' "$TEENS" | tr 'A-Z,' 'a-z ' | tr -s ' ' | sed 's/^ //; s/ $//')"
   SHOP="${SHOP:-$(read_setting "$CONF" SHOP)}"
   SHOP="$(printf '%s' "$SHOP" | tr 'A-Z,' 'a-z ' | tr -s ' ' | sed 's/^ //; s/ $//')"
-  for name in $CROSSROADS $REDIRECTS $KIDS $TEENS $SHOP; do
+  SHOP_KIDS="${SHOP_KIDS:-$(read_setting "$CONF" SHOP_KIDS)}"
+  SHOP_KIDS="$(printf '%s' "$SHOP_KIDS" | tr 'A-Z,' 'a-z ' | tr -s ' ' | sed 's/^ //; s/ $//')"
+  SHOP_TEENS="${SHOP_TEENS:-$(read_setting "$CONF" SHOP_TEENS)}"
+  SHOP_TEENS="$(printf '%s' "$SHOP_TEENS" | tr 'A-Z,' 'a-z ' | tr -s ' ' | sed 's/^ //; s/ $//')"
+  SHOP_ADULTS="${SHOP_ADULTS:-$(read_setting "$CONF" SHOP_ADULTS)}"
+  SHOP_ADULTS="$(printf '%s' "$SHOP_ADULTS" | tr 'A-Z,' 'a-z ' | tr -s ' ' | sed 's/^ //; s/ $//')"
+  AGE_LINKS="${AGE_LINKS:-$(read_setting "$CONF" AGE_LINKS)}"
+  AGE_LINKS="$(printf '%s' "$AGE_LINKS" | tr -s ' ' | sed 's/^ //; s/ $//')"
+  AGE_LINK_NAMES=""
+  local link
+  for link in $AGE_LINKS; do
+    [[ "$link" =~ ^([a-z0-9.-]+)'>'https://[A-Za-z0-9./?=_-]+$ ]] || die "\"$link\" in AGE_LINKS is not name>https://address (for example kids.malign.io>https://malign.me)."
+    AGE_LINK_NAMES="$AGE_LINK_NAMES ${link%%>*}"
+  done
+  AGE_LINK_NAMES="${AGE_LINK_NAMES# }"
+  for name in $CROSSROADS $REDIRECTS $KIDS $TEENS $SHOP $SHOP_KIDS $SHOP_TEENS $SHOP_ADULTS $AGE_LINK_NAMES; do
     valid_domain "$name" || die "\"$name\" in CROSSROADS, REDIRECTS, KIDS, TEENS or SHOP is not a site name. Use plain names with spaces between them, no https:// and no slashes."
   done
   # One name, one job: a name cannot both forward and serve a page.
   local seen_names=" "
-  for name in $DOMAINS $CROSSROADS $REDIRECTS $KIDS $TEENS $SHOP; do
+  for name in $DOMAINS $CROSSROADS $REDIRECTS $KIDS $TEENS $SHOP $SHOP_KIDS $SHOP_TEENS $SHOP_ADULTS $AGE_LINK_NAMES; do
     case "$seen_names" in *" $name "*) die "\"$name\" is listed twice. Each site name goes in one setting only (DOMAINS, CROSSROADS, KIDS, TEENS, SHOP or REDIRECTS).";; esac
     seen_names="$seen_names$name "
   done
@@ -566,6 +599,12 @@ KIDS=$KIDS
 TEENS=$TEENS
 # Pip's shop (malign.shop). Empty: not served from this server.
 SHOP=$SHOP
+# The shop on each age's own site: shop.malign.me (kids), shop.malign.tech (teenagers), shop.gameoflife.digital (adults).
+SHOP_KIDS=$SHOP_KIDS
+SHOP_TEENS=$SHOP_TEENS
+SHOP_ADULTS=$SHOP_ADULTS
+# Short names that send each age on to its own site: name>https://address, with spaces between them.
+AGE_LINKS=$AGE_LINKS
 EOF
   chmod 644 "$CONF.new"
   mv "$CONF.new" "$CONF"
@@ -595,7 +634,7 @@ configure_caddy() {
   install -d -m 755 /etc/caddy
   new="$(mktemp /etc/caddy/Caddyfile.new.XXXXXX)"
   log="$(mktemp)"
-  render_caddyfile "$DOMAINS" "$port" "$CROSSROADS" "$REDIRECTS" "$KIDS" "$TEENS" "$SHOP" > "$new"
+  render_caddyfile "$DOMAINS" "$port" "$CROSSROADS" "$REDIRECTS" "$KIDS" "$TEENS" "$SHOP" "$SHOP_KIDS" "$SHOP_TEENS" "$SHOP_ADULTS" "$AGE_LINKS" > "$new"
   chmod 644 "$new"
   # Caddy checks the new file before it replaces the old one. A mistake never reaches the live site.
   if ! caddy validate --config "$new" --adapter caddyfile > "$log" 2>&1; then
@@ -780,7 +819,7 @@ first_deploy() {
 dns_hints() {
   local name theirs mine address hit
   mine=" $(ip -o addr show scope global 2> /dev/null | awk '{print $4}' | cut -d/ -f1 | tr '\n' ' ' || true)"
-  for name in $DOMAINS $CROSSROADS $KIDS $TEENS $SHOP $REDIRECTS; do
+  for name in $DOMAINS $CROSSROADS $KIDS $TEENS $SHOP $SHOP_KIDS $SHOP_TEENS $SHOP_ADULTS $REDIRECTS $AGE_LINK_NAMES; do
     theirs="$(getent ahosts "$name" 2> /dev/null | awk '{print $1}' | sort -u | tr '\n' ' ' || true)"
     if [ -z "$theirs" ]; then
       say "  - $name has no DNS record yet (or it has not spread yet)."
@@ -807,7 +846,7 @@ summary() {
   fi
   printf '============================================================\n\n'
   say "Your site:"
-  for name in $DOMAINS $CROSSROADS $KIDS $TEENS $SHOP $REDIRECTS; do say "  https://$name"; done
+  for name in $DOMAINS $CROSSROADS $KIDS $TEENS $SHOP $SHOP_KIDS $SHOP_TEENS $SHOP_ADULTS $REDIRECTS $AGE_LINK_NAMES; do say "  https://$name"; done
   say ""
   say "The HTTPS certificate arrives by itself, but only once the names above point at this server (DNS)."
   hints="$(dns_hints)"

@@ -244,6 +244,29 @@ Both settings are remembered, so a later run needs neither. Each name gets its o
 
 Three things stay on the server: the secrets in `/etc/game/game.env`, the ledger of recorded signed numbers, and the public key. The owner's private signing key for the 99 signed books never goes to the server; he signs on his own machine. The server records and mints, and never signs. The first chain is a Cosmos testnet; the move to the new epoch (new NFTs, the DAO community) is a deliberate step later, not a side effect of a deploy. This is a beta.
 
+## Each age on its own site (subdomains)
+
+Each age has its own domain, and short subdomains lead there:
+
+| Age | Its own site | Its shop | Short names that forward there |
+| --- | --- | --- | --- |
+| Kids (under 13) | malign.me | shop.malign.me | kids.malign.io, kids.malign.shop |
+| Teenagers (13 to 17) | malign.tech | shop.malign.tech | teens.malign.io, teens.malign.shop |
+| Adults | gameoflife.digital | shop.gameoflife.digital | adults.malign.io, adults.malign.shop |
+| Seniors | seniors.gameoflife.digital (Bigger and slower) | shop.gameoflife.digital | seniors.malign.io, seniors.malign.shop |
+
+malign.io stays the crossroads and malign.shop keeps its door (*I'm a kid / I'm a grown-up*). The shop on a kid's or a
+teenager's site holds no grown-ups' shelf at all, so it never links to the adults' site.
+
+**In Hostinger** (hPanel → **Domains** → the domain → **DNS / Nameservers** → **DNS records**), for each of the five
+domains add one record: type **A**, name **`*`**, points to your VPS's IP address, TTL 3600. One such record covers
+every subdomain of that domain. (Records you add by name, like `forum`, win over it, so they stay as they are.)
+If the domain uses AAAA records for IPv6, add a `*` AAAA record too. Caddy still asks for one certificate per name,
+by itself, so no wildcard certificate is needed.
+
+**On the server**, add `--age-subdomains` to the one-step command (step 5). It prints every name it adds; a dry run
+shows them first.
+
 ## Part 2: Add your keys (OpenAI, Google, Cloudflare Turnstile)
 
 All settings and secrets are in one file that only root can read:
