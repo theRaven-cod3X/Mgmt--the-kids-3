@@ -2652,6 +2652,7 @@ function daoPanel(me) {
     if (canSign) box.append(el('div', { class: 'actions' }, button(t('Join the DAO'), () => act('join'), 'primary')));
   };
   show();
+  box.append(daoBook());
   // Where the members list lives: on our server in Alpha; on a Cosmos chain from Beta on, where history is kept for ever.
   const where = el('p', { class: 'soft small chain-note' });
   box.append(where);
@@ -2661,6 +2662,25 @@ function daoPanel(me) {
   }).catch(() => {});
   // The server knows best: the profile may have been removed from another device.
   if (me.dao) api.daoProfile(me.wallet).then((p) => { me.dao = p; store.save(); show(); }).catch((e) => { if (e.status === 404) { me.dao = null; store.save(); show(); } });
+  return box;
+}
+
+// The book of the DAO (scripts/dao-book.mjs): the Charter, the dukát and the chain in one PDF, for every member.
+// public/dao/editions.json lists every edition, newest first. A device that saw an older edition says a new one is out.
+function daoBook() {
+  const box = el('div', { class: 'dao-book' });
+  fetch('dao/editions.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).then((/** @type {unknown} */ list) => {
+    const editions = list && typeof list === 'object' && Array.isArray(/** @type {{ editions?: unknown }} */ (list).editions) ? /** @type {{ editions: unknown[] }} */ (list).editions : [];
+    const latest = /** @type {{ edition?: unknown, file?: unknown } | undefined} */ (editions[0]);
+    if (!latest || typeof latest.edition !== 'string' || !/^[0-9a-f]{12}$/.test(latest.edition) || typeof latest.file !== 'string' || !/^the-dao-book-[0-9a-f]{12}\.pdf$/.test(latest.file)) return;
+    const edition = latest.edition, seen = store.bookEdition();
+    if (!seen) store.setBookEdition(edition); // the first time: this is the edition the device knows
+    const badge = seen && seen !== edition ? el('span', { class: 'pick-tag', text: t('New edition') }) : null;
+    box.replaceChildren(el('h4', { text: t('The book of the Game of Life DAO') }),
+      el('p', { class: 'soft', text: t('The Charter, the dukát and the chain in one book. It will change: once every seat of the Senate is filled, one for each field of work and art, the Assembly votes on each new edition, and it is announced here.') }),
+      el('div', { class: 'actions' }, [el('a', { class: 'btn', href: `dao/${latest.file}`, target: '_blank', rel: 'noopener', onclick: () => { store.setBookEdition(edition); if (badge) badge.remove(); },
+        text: t('Read the book (PDF, edition {edition})', { edition }) }), badge]));
+  }).catch(() => {});
   return box;
 }
 

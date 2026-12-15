@@ -1,0 +1,30 @@
+{
+  "latest": "489d59be3f8c",
+  "editions": [
+    {
+      "edition": "489d59be3f8c",
+      "date": "2026-12-15",
+      "file": "the-dao-book-489d59be3f8c.pdf",
+      "sha256": "8262ce4d72181b69cec00e16176c5b39bfdde7ca2c0e5c5ecc6d53b7e335fbec",
+      "pages": 22,
+      "sources": [
+        "docs/CHARTER.md",
+        "docs/TOKENOMICS.md",
+        "docs/CHAIN.md"
+      ],
+      "changes": "Rebuilt from today's Charter: it takes effect on 25 April 2027, at the start of the founding term on the testnet. New: the dukát's grab-take-give tokenomics (11,666,667; treasury 51%; the Founder's 49% locked), games decided after 33 generations, and this notice: the book changes through the DAO once the Senate's seats are filled."
+    },
+    {
+      "edition": "c18236fdcc13",
+      "date": "2026-12-14",
+      "file": "the-dao-book-c18236fdcc13.pdf",
+      "sha256": "b2666e8858287ecb9c1f6a977d22d035470e9746b5ee81f612b622c5384ef165",
+      "pages": 17,
+      "sources": [
+        "docs/CHARTER.md",
+        "docs/CHAIN.md"
+      ],
+      "changes": "The first draft: the Charter and the chain."
+    }
+  ]
+}

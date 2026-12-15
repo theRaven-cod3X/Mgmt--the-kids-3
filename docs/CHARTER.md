@@ -236,7 +236,7 @@ Once in every term the members meet to compete. The Games open at the **middle o
 - **The truce.** While the Games are on, the Senate opens no new proposal, so the Assembly can play. Nothing else waits: members' initiatives, votes under way, elections, recalls, emergencies and leaving go on.
 - **Fair entries.** A jury drawn by lot may strike a mosaic that breaks the rules of Part VIII.
 - **New events.** The Assembly may add an event by an ordinary vote.
-- **The name.** These are the Games of Life. They use none of the protected names or symbols of the Olympic movement.
+- **The name.** These are the Games of Life. They use none of the names or symbols that the law protects for other games.
 
 ## Part XII. Emergencies
 
