@@ -46,7 +46,7 @@ Then `../docs/MANUAL.md` (the human manual). Its section 5 is the privacy promis
 | `meta/` | The business and product analysis: `project/OVERVIEW.md`, one file per site in `sites/`, and `analysis/` (PRODUCT, BUSINESS, GAP, SWOT, READINESS scores). Move a status only with evidence; the-home keeps a copy | |
 | `*/community.html` | The Community page on every site: the forum and the guide (wiki). On Pip's places and the crossroads behind a guardian's question (`community.js`). Hidden until the forum runs: *opening soon* while `COMMUNITY_OPEN` (`public/config.js`) and `OPEN` (both `community.js`) are `false` | every site |
 | `deploy/community-setup.sh`, `deploy/COMMUNITY.md`, `deploy/forum-theme/`, `deploy/wiki/` | The forum (Discourse) and the wiki (MediaWiki, where the Charter lives), styled like Pip's pages | forum. and wiki.gameoflife.digital |
-| `test/` | 356 tests (`node --test`); `release.test.js` holds one test per security finding, `roadmap.test.js` the roadmap, the help card and the wolf, `reports.test.js` the reports, `stations.test.js` and `season.test.js` the sticker book and the season, `places.test.js` Pip's places against the roadmap | |
+| `test/` | 366 tests (`node --test`, 2 skipped); `release.test.js` holds one test per security finding, `roadmap.test.js` the roadmap, the help card and the wolf, `reports.test.js` the reports, `stations.test.js` and `season.test.js` the sticker book and the season, `places.test.js` Pip's places against the roadmap | |
 | `README.md` | The front page, written for kids | |
 
 ## Ten facts to keep in your head
