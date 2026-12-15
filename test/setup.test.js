@@ -1,0 +1,41 @@
+// deploy/setup.py, the one step from a fresh VPS: a dry run shows every step, and a wallet file or a settings file
+// with anything secret in it stops it before anything happens.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, writeFileSync } from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+
+const hasPython = spawnSync('python3', ['--version']).status === 0;
+const dir = mkdtempSync(path.join(os.tmpdir(), 'setup-'));
+const write = (name, value) => { const f = path.join(dir, name); writeFileSync(f, JSON.stringify(value)); return f; };
+const setup = (...args) => spawnSync('python3', ['deploy/setup.py', ...args], { encoding: 'utf8' });
+const PUBLIC = { format: 'violent-night-wallets/v1', made: '2026-12-15', statement: 's', wallets: [{ vault: 'founder', role: 'fundraiser', chain: 'bitcoin', address: 'bc1qcr8te4kr609gcawutmrza0j4xv80jy8z306fyu', path: "m/84'/0'/0'/0/0", publicKey: 'A'.repeat(44), proof: null }] };
+
+test('a dry run shows the five steps and changes nothing', { skip: !hasPython && 'needs python3' }, () => {
+  const r = setup('--dry-run', '--domains', 'gameoflife.digital www.gameoflife.digital', '--kids', 'malign.me', '--forum', 'forum.gameoflife.digital', '--wiki', 'wiki.gameoflife.digital',
+    '--wallets', write('public.json', PUBLIC), '--owner-wallets', '0x9858EfFD232B4033E47d90003D41EC34EcaEda94');
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  for (const must of ['DRY RUN', '1. The wallet file', '1 public wallets, nothing secret', 'DOMAINS="gameoflife.digital www.gameoflife.digital"', 'KIDS="malign.me"', 'bash deploy/vps-setup.sh',
+    'node scripts/check-wallets.mjs', '/etc/game/wallets.json', 'OFFICE_OWNER_WALLETS', 'FORUM="forum.gameoflife.digital"', 'bash deploy/community-setup.sh', 'Done.']) assert.ok(r.stdout.includes(must), must);
+});
+
+test('secrets, wrong names and wrong wallets stop it at once', { skip: !hasPython && 'needs python3' }, () => {
+  const words = 'abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about';
+  for (const bad of [{ ...PUBLIC, mnemonic: words }, { ...PUBLIC, wallets: [{ ...PUBLIC.wallets[0], note: 'ab'.repeat(32) }] }, { ...PUBLIC, wallets: [{ ...PUBLIC.wallets[0], privateKey: 'x' }] }]) {
+    const r = setup('--dry-run', '--domains', 'gameoflife.digital', '--wallets', write('bad.json', bad));
+    assert.equal(r.status, 1);
+    assert.match(r.stdout, /Only the public file goes onto the server/);
+    assert.doesNotMatch(r.stdout, /vps-setup/, 'stopped before anything ran');
+  }
+  assert.equal(setup('--dry-run', '--domains', 'https://gameoflife.digital/').status, 1);
+  assert.equal(setup('--dry-run', '--domains', 'gameoflife.digital', '--owner-wallets', 'not-a-wallet').status, 1);
+  assert.equal(setup('--dry-run').status, 1);
+  const config = setup('--dry-run', '--config', write('setup.json', { domains: 'gameoflife.digital', seed: words }));
+  assert.equal(config.status, 1);
+  assert.match(config.stdout, /No secret belongs in the setup file/);
+  const ok = setup('--dry-run', '--config', write('setup.json', { domains: 'gameoflife.digital', kids: 'malign.me' }));
+  assert.equal(ok.status, 0);
+  assert.ok(ok.stdout.includes('KIDS="malign.me"'));
+});

@@ -22,7 +22,7 @@ import { inbox, pipName } from './inbox.js';
 import { makePin, checkPin, turnstile, googleButton } from './security.js';
 import { pipAnswer, PIP_UNKIND, PIP_CARE, PIP_RETHINK, PIP_VOICELESS } from './pip-chat.js';
 import { t, plain, setLanguage, language, baseLanguage, isAnimal, inEveryLanguage } from './i18n.js';
-import { SITE_URL, REPO_URL, STORE_URL, FUNDING, GAME_STARS, CREDITS, CHILD_SITE_URL, CHILD_REDIRECT_SECONDS, LANGUAGES, LANGUAGE_GROUPS, LANGUAGES_WANTED, RTL_LANGUAGES, PLAYER_KINDS, VALUES, PRESET_WORLD, AI_NAME, AI_BOARDS, TEAM_COLORS, MILESTONE, PIP_FRIENDS, HOSTING_REFERRAL, MIN_AGE, SITES, COMMUNITY_OPEN, PRIVACY_CONTACT } from './config.js';
+import { API_URL, SITE_URL, REPO_URL, STORE_URL, FUNDING, GAME_STARS, CREDITS, CHILD_SITE_URL, CHILD_REDIRECT_SECONDS, LANGUAGES, LANGUAGE_GROUPS, LANGUAGES_WANTED, RTL_LANGUAGES, PLAYER_KINDS, VALUES, PRESET_WORLD, AI_NAME, AI_BOARDS, TEAM_COLORS, MILESTONE, PIP_FRIENDS, HOSTING_REFERRAL, MIN_AGE, SITES, COMMUNITY_OPEN, PRIVACY_CONTACT } from './config.js';
 import { REPORT_REASONS, REPORT_NOTE_MAX } from './reports.js';
 import { STATIONS, phaseOf, stationWords, stationsMet, addToBook, seasonWords } from './stations.js';
 import { STATION } from './season.js';
@@ -601,7 +601,8 @@ function signedIn(me, r, how) {
 function accountOptions(me) {
   if (me.session) {
     const google = !me.signedInWith || me.signedInWith === 'google';
-    return [el('p', { class: 'hint', text: google ? t('Signed in with Google. Your shared games are kept as player {id}.', { id: me.userId || '…' }) : t('Signed in. Your shared games are kept as player {id}.', { id: me.userId || '…' }) }),
+    return [el('p', { class: 'unlocked', 'aria-hidden': 'true' }, [el('span', { class: 'key-art', html: keyArt(KEY_COLOURS[me.signedInWith || 'google']) }), el('span', { class: 'stamp', text: t('Unlocked!') })]),
+      el('p', { class: 'hint', text: google ? t('Signed in with Google. Your shared games are kept as player {id}.', { id: me.userId || '…' }) : t('Signed in. Your shared games are kept as player {id}.', { id: me.userId || '…' }) }),
       el('p', { class: 'soft', text: t('Bot check: {v}.', { v: VERDICT_TEXT()[(me.humanCheck && me.humanCheck.verdict) || 'unchecked'] }) }),
       el('div', { class: 'actions' }, button(google ? t('Sign out of Google') : t('Sign out'), async () => { try { await api.signOut(/** @type {string} */ (me.session)); } catch {} me.session = null; me.share = false; me.signedInWith = null; store.save(); render(); }, 'clay'))];
   }
@@ -658,15 +659,33 @@ function accountOptions(me) {
     if (wrong) { passNote.textContent = wrong; return; }
     try { withCode(await api.recoverPassword(name.value.normalize('NFKC').trim(), code.value, password.value, human())); } catch (error) { passNote.textContent = why(error); }
   };
-  return [el('p', { class: 'soft', text: t('Sign in with Google to keep your games in the gallery and on the leaderboard. Turn on two-step verification in your Google account: Google then asks for a second step every time.') }), box, note,
-    el('div', { class: 'actions' }, button(t('Sign in with MetaMask'), metamask)), walletNote,
-    el('details', { class: 'account-password' }, [el('summary', { text: t('Or a name and a password, with no e-mail') }),
+  // Pick a key: three keys, one way in each. The chosen key's lock opens below it.
+  const panels = {
+    google: el('div', { class: 'key-panel' }, [el('p', { class: 'soft', text: t('Sign in with Google to keep your games in the gallery and on the leaderboard. Turn on two-step verification in your Google account: Google then asks for a second step every time.') }), box, note]),
+    metamask: el('div', { class: 'key-panel', hidden: true }, [el('div', { class: 'actions' }, button(t('Sign in with MetaMask'), metamask)), walletNote]),
+    password: el('div', { class: 'key-panel', hidden: true }),
+  };
+  /** @param {'google' | 'metamask' | 'password'} which */
+  const pick = (which) => {
+    for (const [k, panel] of Object.entries(panels)) panel.hidden = k !== which;
+    keyRing.querySelectorAll('.key').forEach((b) => b.setAttribute('aria-pressed', String(b.getAttribute('data-key') === which)));
+  };
+  const keyRing = el('div', { class: 'key-ring', role: 'group', 'aria-label': t('Pick a key') }, /** @type {const} */ (['google', 'metamask', 'password']).map((k) =>
+    el('button', { class: 'key', type: 'button', 'data-key': k, 'aria-pressed': String(k === 'google'), onclick: () => pick(k) },
+      [el('span', { class: 'key-art', html: keyArt(KEY_COLOURS[k]) }), el('span', { text: k === 'google' ? 'Google' : k === 'metamask' ? 'MetaMask' : t('Name') })])));
+  panels.password.append(
+    el('div', { class: 'account-password' }, [el('p', { class: 'soft', text: t('Or a name and a password, with no e-mail') }),
       el('label', { for: 'account-name', text: t('Name') }), name, el('label', { for: 'account-password', text: t('Password') }), password,
       el('div', { class: 'actions' }, [button(t('Sign in'), () => usePassword(false)), button(t('Make an account'), () => usePassword(true))]),
       el('details', {}, [el('summary', { text: t('Forgot the password?') }), el('label', { for: 'account-code', text: t('Recovery code') }), code,
         el('p', { class: 'soft', text: t('Type the new password in the box above.') }), el('div', { class: 'actions' }, button(t('Set the new password'), recover))]),
-      passNote])];
+      passNote]));
+  return [el('h3', { class: 'key-title', text: t('Pick a key') }), keyRing, panels.google, panels.metamask, panels.password];
 }
+// The three keys, each its own colour; a small drawn key in the game's sticker style.
+const KEY_COLOURS = /** @type {Record<string, string>} */ ({ google: '#1F5FA8', metamask: '#E2761B', password: '#1F7A45' });
+/** @param {string} colour */
+const keyArt = (colour) => `<svg viewBox="0 0 64 32" aria-hidden="true"><circle cx="14" cy="16" r="11" fill="${colour}" stroke="#1E2A44" stroke-width="3"/><circle cx="14" cy="16" r="4" fill="#FBF6EA" stroke="#1E2A44" stroke-width="2"/><path d="M25 16h33M48 16v8M56 16v6" fill="none" stroke="#1E2A44" stroke-width="5" stroke-linecap="round"/><path d="M25 16h33M48 16v8M56 16v6" fill="none" stroke="${colour}" stroke-width="2.5" stroke-linecap="round"/></svg>`;
 /** @returns {Record<string, string>} */
 const VERDICT_TEXT = () => ({ 'possibly-human': t('Possibly human'), unverified: t('Not verified'), ai: t('An AI, by its own word'), unchecked: t('Not checked') });
 function drawFab() {
@@ -1906,7 +1925,15 @@ const pages = {
       return box;
     };
     stepBar({ back: making ? () => go('matters') : () => go('players'), next: () => { me.walletSkipped = true; store.save(); draft = null; keepOpen = null; go('play'); }, nextLabel: t('Start playing'), nextIcon: 'play' });
+    // How far this player has come: on this device, with an account, in the DAO. Three levels, each its own drawing.
+    const levels = [true, !!me.session, !!me.wallet];
+    const level = levels.lastIndexOf(true) + 1;
+    const track = el('div', { class: 'level-track', role: 'img', 'aria-label': t('Level {n} of 3', { n: level }) }, [
+      ...[['device', t('This device')], ['cloud', t('An account')], ['crypto', t('Cosmos wallet')]].map(([art, label], i) =>
+        el('div', { class: 'level' + (levels[i] ? ' done' : '') + (i === level ? ' next' : '') }, [el('span', { class: 'level-art', html: sketch(art) }), el('span', { class: 'level-name', text: label })])),
+      el('p', { class: 'level-count', text: t('Level {n} of 3', { n: level }) })]);
     return question({ step: making ? 'keep' : null, kicker: t('Your player'), title: t('Keep your player'), body: [
+      track,
       el('div', { class: 'keeps' }, [
         way('device', 'device', t('This device'), t('Your player lives only here, under a random number: {id}.', { id: me.id.slice(0, 8) }), null, true),
         way('google', 'cloud', t('An account'), COMMUNITY_OPEN ? t('Google, MetaMask, or a name and a password. The same account opens the forum and the wiki.') : t('Google, MetaMask, or a name and a password.'), googleBody, !!me.session),
@@ -2505,7 +2532,7 @@ const pages = {
         card(t('Ideas'), t('A coffee bean'), t('Tell us one idea for the game.'), STORE_URL ? give(store_('ideas'), true) : give(REPO_URL + '/issues/new', true)),
         card(t('Kindness'), t('A coffee bean'), t('Play a game with someone today.'), STORE_URL ? give(store_('kindness'), true) : give('#new')),
         card(t('Love'), t('A coffee bean'), t('Send the game to someone you love.'), STORE_URL ? give(store_('love'), true) : give('#invite')),
-        card('Cosmos', t('A coffee'), t('Give a coffee in crypto, or mint your own picture on Cosmos.'), adult ? soon() : adultsOnly()),
+        card('Cosmos', t('A coffee'), t('Give a coffee in crypto, or mint your own picture on Cosmos.'), adult ? fundraiserWallets(soon) : adultsOnly()),
         card(t('Pip’s home'), t('A roof'), t('Pip lives on a small server at Hostinger. If you want a home like it, sign up through this link. It costs you the same, and the game may get a reward.'),
           !adult ? adultsOnly() : el('a', { class: 'btn primary', href: HOSTING_REFERRAL, target: '_blank', rel: 'noopener sponsored', text: t('See Pip’s home') })),
         card(t('Money'), t('A latte'), t('Buy the game a latte, so it can keep going.'), !adult ? adultsOnly() : STORE_URL ? give(store_('money'), true) : soon()),
@@ -2654,6 +2681,27 @@ function daoPanel(me) {
   }).catch(() => {});
   // The server knows best: the profile may have been removed from another device.
   if (me.dao) api.daoProfile(me.wallet).then((p) => { me.dao = p; store.save(); show(); }).catch((e) => { if (e.status === 404) { me.dao = null; store.save(); show(); } });
+  return box;
+}
+
+// The Founder's fundraiser wallets, one for each major chain, for adults on the Donate page: public addresses only,
+// made offline (tools/wallets/wallets.py), each with a proof of control the server has checked (/api/dao/wallets).
+const CHAIN_NAMES = /** @type {Record<string, string>} */ ({ cosmos: 'Cosmos', ethereum: 'Ethereum', bnb: 'BNB Chain', solana: 'Solana', bitcoin: 'Bitcoin', tron: 'Tron' });
+/** @param {() => HTMLElement} otherwise shown until the wallets are published */
+function fundraiserWallets(otherwise) {
+  const box = el('div', { class: 'fundraiser' }, otherwise());
+  fetch(`${API_URL}/dao/wallets`).then((r) => (r.ok ? r.json() : null)).then((/** @type {unknown} */ data) => {
+    const list = data && typeof data === 'object' && Array.isArray(/** @type {{ wallets?: unknown }} */ (data).wallets) ? /** @type {{ wallets: Record<string, unknown>[] }} */ (data).wallets : [];
+    const mine = list.filter((w) => w.vault === 'founder' && w.role === 'fundraiser' && typeof w.address === 'string' && typeof w.chain === 'string' && Object.hasOwn(CHAIN_NAMES, w.chain));
+    if (!mine.length) return;
+    box.replaceChildren(el('p', { class: 'hint', text: t('Your crypto wallet, your funds, your fun.') }),
+      el('ul', { class: 'wallet-list' }, mine.map((w) => {
+        const address = /** @type {string} */ (w.address);
+        return el('li', {}, [el('strong', { text: CHAIN_NAMES[/** @type {string} */ (w.chain)] }), ' ', el('code', { class: 'wallet-address', text: address }), ' ',
+          el('button', { class: 'btn small', type: 'button', text: t('Copy link'), 'aria-label': `${CHAIN_NAMES[/** @type {string} */ (w.chain)]}: ${address}`,
+            onclick: (e) => { navigator.clipboard.writeText(address).then(() => { /** @type {HTMLElement} */ (e.target).textContent = '✓'; }, () => {}); } })]);
+      })));
+  }).catch(() => {});
   return box;
 }
 

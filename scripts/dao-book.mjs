@@ -25,11 +25,20 @@ const escape = (text) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').repla
 /** Bold, italic, code and links, on one line of escaped text. @param {string} text */
 export function inline(text) {
   return escape(text)
+    .replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, (_, alt, src) => picture(src, alt))
     .replace(/`([^`]+)`/g, '<code>$1</code>')
     .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
     .replace(/(^|[^*\w])\*([^*\s][^*]*?)\*(?![*\w])/g, '$1<em>$2</em>')
     .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2">$1</a>')
     .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, '$1');
+}
+// A picture in the documents (a path from docs/), put into the book itself so the PDF needs nothing else.
+/** @param {string} src @param {string} alt */
+function picture(src, alt) {
+  const file = path.join(ROOT, 'docs', src.replace(/&amp;/g, '&'));
+  if (!/\.(png|svg)$/.test(file) || !file.startsWith(ROOT) || !existsSync(file)) return alt;
+  const type = file.endsWith('.svg') ? 'image/svg+xml' : 'image/png';
+  return `<img class="figure" alt="${alt}" src="data:${type};base64,${readFileSync(file).toString('base64')}">`;
 }
 /** @param {string} text */
 export const slug = (text) => text.toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -113,7 +122,7 @@ export function bookHtml({ texts, edition, date }) {
   table { width: 100%; border-collapse: collapse; margin: 10px 0 14px; font-size: 9.4pt; break-inside: auto; }
   th { text-align: left; background: #EEF2F8; border-bottom: 2px solid #1F5FA8; padding: 6px 8px; }
   td { border-bottom: 1px solid #D9DEE8; padding: 5px 8px; vertical-align: top; } tr { break-inside: avoid; }
-  .num { text-align: right; }
+  .num { text-align: right; } img.figure { display: block; width: 160px; height: 160px; margin: 8px auto 4px; }
   blockquote { margin: 10px 0; padding: 6px 14px; border-left: 4px solid #E39B1C; background: #FBF6EA; }
   hr { border: none; border-top: 1px solid #D9DEE8; width: 40%; margin: 18px auto; }
   .cover { height: 245mm; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }

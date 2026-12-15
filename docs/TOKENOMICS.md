@@ -26,6 +26,29 @@ Total supply at genesis: **11,666,667 dukáty** (11,666,667,000,000 micro-dukát
 
 The Founder's three pools are locked at genesis and released **day by day over the founding term**, three years. Nothing is his before its day (`founderVested` in `public/economy.js`). They are never staked, so they never weigh on the chain's security, and they give him no vote: one member, one vote, however many dukáty anyone holds (Charter, Part I).
 
+## The coin
+
+![The dukát](../brand/dukat/dukat-256.png)
+
+A gold ducat painted in the manner of Slovácko's folk ornament: a tulip from a heart, vines, rosettes and painted dots (`brand/dukat/`). Base unit `udukat`, 6 decimals, symbol DUK; its Cosmos chain-registry entry is `brand/dukat/assetlist.json`.
+
+## The wallets
+
+Every pool has its own address, and the community's money never shares a key with the Founder's. Two seeds, made offline on the owner's own computer with `tools/wallets/wallets.py` (docs/WALLETS.md has the ceremony):
+
+| Pool | Vault and account | Where | How it is held |
+|---|---|---|---|
+| Treasury, 51% | community, account 0 | its Cosmos address at genesis | Offline in the founding term; moved to the DAO's own contract at the handover (25 April 2030). A multisig once the chain exists. |
+| Grab, 9.8% | founder, account 1 | Cosmos, continuous vesting 25 April 2027 to 25 April 2030 | Offline. Locked, released day by day. |
+| Take, 29.4% | founder, account 2 | the same | the same |
+| Give, 9.8% | founder, account 3 | the same | Gifts only to adults with a wallet. |
+| Fundraiser | founder, account 0 | Cosmos, Ethereum, BNB Chain, Solana, Bitcoin, Tron | Donations to the Founder in each chain's own coin, never dukáty. Shown to adults on the game's Donate page. |
+
+- **The server holds public addresses only.** `deploy/setup.py --wallets wallets-public.json` installs the public manifest as `/etc/game/wallets.json`; the game checks every proof of control at start and refuses the whole file if anything in it looks secret. Anyone can read it at `/api/dao/wallets` and check it with `node scripts/check-wallets.mjs`.
+- **The keys never touch the server.** The words are written on paper (or steel), optionally split 2-of-3 into Shamir shares kept in three places, and checked by restoring the public manifest on the offline machine. The game's chain operator key, if the official Alpha anchors day fingerprints, is a separate hot key with fees only and a narrow grant: never a vault key.
+- **What the chain learns.** The addresses and the statement each signed, which openly ties them to the DAO; never a name, and no extended public key, so no future address can be found from these.
+- **Genesis.** `tools/wallets/wallets.py` writes `genesis-allocations.json` with these exact amounts in udukat, from the same numbers as `public/economy.js`.
+
 ## What does not change
 
 - **One member, one vote.** Dukáty never buy a vote, a seat, a licence or a rank.

@@ -1478,3 +1478,30 @@ html.calm *, html.calm *::before, html.calm *::after { animation-duration: 0.01m
 .btn.clay:hover, .quit:hover, .usermenu-out:hover { background: var(--wine); color: #fff; filter: brightness(1.12); }
 :root[data-theme="night"] .btn.primary, :root[data-theme="night"] .btn.clay, :root[data-theme="night"] .quit, :root[data-theme="night"] .usermenu-out { box-shadow: 0 0 0 1px rgba(244, 241, 230, 0.35); } /* a faint light edge on the dark page */
 .usermenu-out { margin-top: 6px; justify-content: center; }
+
+/* ---------- Keep your player: the level track and pick-a-key (the login, as a game) ---------- */
+.level-track { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; position: relative; margin: 2px 0 6px; }
+.level-track::before { content: ''; position: absolute; left: 16%; right: 16%; top: 30px; border-top: 3px dotted var(--line); z-index: 0; }
+.level { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; font-size: 13.5px; font-weight: 800; color: var(--muted); }
+.level-art { width: 60px; height: 60px; display: grid; place-items: center; border: 3px solid var(--line); border-radius: 50%; background: var(--paper); }
+.level-art svg { width: 40px; height: 40px; }
+.level.done { color: var(--ink); } .level.done .level-art { border-color: var(--sea); box-shadow: 0 0 0 3px var(--marble), 0 0 0 5px var(--sea); }
+.level.next .level-art { border-style: dashed; border-color: var(--busy-line, #E39B1C); }
+.level-count { grid-column: 1 / -1; text-align: center; font-family: 'Fredoka', sans-serif; font-size: 15px; color: var(--soft); }
+.key-title { font-family: 'Fredoka', sans-serif; font-size: 18px; margin: 2px 0 0; }
+.key-ring { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.key { font: inherit; font-weight: 800; font-size: 14px; cursor: pointer; min-height: 72px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  border: 2px solid var(--line); border-radius: 14px; background: var(--paper); color: var(--ink); transition: transform 0.15s ease; }
+.key .key-art svg { width: 56px; height: 28px; }
+.key[aria-pressed="true"] { border-color: var(--ink); transform: translateY(-3px) rotate(-3deg); box-shadow: 0 4px 0 var(--ink); }
+.key:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.key-panel { display: flex; flex-direction: column; gap: 10px; }
+.unlocked { display: flex; align-items: center; gap: 10px; margin: 0; }
+.unlocked .key-art svg { width: 64px; height: 32px; animation: key-turn 0.6s ease-out 1; }
+.unlocked .stamp { font-family: 'Fredoka', sans-serif; font-size: 20px; font-weight: 700; color: var(--sea); border: 3px solid var(--sea); border-radius: 10px; padding: 2px 12px; transform: rotate(-6deg); }
+@keyframes key-turn { from { transform: rotate(-90deg); } to { transform: rotate(0deg); } }
+@media (prefers-reduced-motion: reduce) { .unlocked .key-art svg { animation: none; } .key { transition: none; } }
+/* The Founder's fundraiser wallets on the Donate page */
+.wallet-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.wallet-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.wallet-address { font-family: ui-monospace, Menlo, monospace; font-size: 12.5px; overflow-wrap: anywhere; background: var(--sand); padding: 2px 6px; border-radius: 6px; }
