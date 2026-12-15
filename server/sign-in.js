@@ -1,0 +1,169 @@
+// More ways for a player to sign in, next to Google (server.js): MetaMask, and a name with a password.
+// All three end the same way: one account, a player tag and number, a 30-day session. What is kept is the least
+// that works:
+//   MetaMask    a keyed hash of the address. The address itself is not kept, so it does not show who the player is.
+//   name        a keyed hash of the name, and scrypt hashes of the password and of a recovery code. No e-mail is
+//               asked, so nothing can be sent anywhere: the recovery code, shown once, is the only way back.
+// The forum and the wiki sign in through the game as well (server/oidc.js), so one account works everywhere.
+import { randomBytes, scrypt, timingSafeEqual } from 'node:crypto';
+import { checksumAddress, siweMessage, verifyEthSignature } from './eth.js';
+
+/** @typedef {import('node:http').IncomingMessage} ServerRequest */
+/** @typedef {import('node:http').ServerResponse} ServerReply */
+
+export const PASSWORD_MIN = 10;
+export const PASSWORD_MAX = 200;
+// A sign-in name: 3 to 32 letters or digits of any script, with . _ - inside. It is never shown to anyone.
+export const NAME = /^[\p{L}\p{N}](?:[\p{L}\p{N}._-]{1,30})[\p{L}\p{N}]$/u;
+const CHALLENGE_MS = 5 * 60_000;
+const TRIES = 10; // wrong passwords for one name in a quarter of an hour; then that name waits
+const RECOVERY_LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+
+/** The name as it is compared: Unicode-normalised, in lower case. @param {unknown} text @returns {string | null} */
+export const nameKey = (text) => { const n = typeof text === 'string' ? text.normalize('NFKC').trim() : ''; return NAME.test(n) ? n.toLowerCase() : null; };
+/** A recovery code: 20 characters that read out safely, in groups of five. */
+export const newRecoveryCode = () => [...randomBytes(20)].map((b, i) => (i && i % 5 === 0 ? '-' : '') + RECOVERY_LETTERS[b % RECOVERY_LETTERS.length]).join('');
+/** @param {unknown} text */
+const recoveryKey = (text) => String(text || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+
+// scrypt, as Node has it: N = 2^14, r = 8, p = 1 (16 MB a try), a 16-byte salt and a 32-byte key.
+/** @param {string} secret @returns {Promise<string>} */
+export async function hashSecret(secret) {
+  const salt = randomBytes(16);
+  const key = /** @type {Buffer} */ (await new Promise((resolve, reject) => scrypt(secret.normalize('NFKC'), salt, 32, { N: 16384, r: 8, p: 1 }, (e, k) => (e ? reject(e) : resolve(k)))));
+  return `scrypt$16384$8$1$${salt.toString('base64url')}$${key.toString('base64url')}`;
+}
+/** @param {string} secret @param {string} stored @returns {Promise<boolean>} */
+export async function secretMatches(secret, stored) {
+  const [kind, n, r, p, salt, key] = stored.split('$');
+  if (kind !== 'scrypt' || !salt || !key) return false;
+  const want = Buffer.from(key, 'base64url');
+  const got = /** @type {Buffer} */ (await new Promise((resolve, reject) => scrypt(secret.normalize('NFKC'), Buffer.from(salt, 'base64url'), want.length,
+    { N: Number(n), r: Number(r), p: Number(p) }, (e, k) => (e ? reject(e) : resolve(k)))));
+  return got.length === want.length && timingSafeEqual(got, want);
+}
+
+/**
+ * @param {object} o
+ * @param {import('./office.js').Office} o.office
+ * @param {(sub: string) => string} o.subHash the accounts' keyed hash
+ * @param {(subHash: string, human: unknown, mfa: string) => Promise<{ account: import('./types.js').Account, created: boolean }>} o.enter finds or makes the account
+ * @param {(accountId: string) => Promise<{ token: string, expiresAt: string }>} o.startSession
+ * @param {(req: ServerRequest) => Promise<{ account: import('./types.js').Account } | null>} o.fromRequest
+ * @param {(res: ServerReply, status: number, body?: unknown) => void} o.send
+ * @param {(req: ServerRequest, res: ServerReply) => Promise<Record<string, unknown> | null>} o.bodyOf
+ * @param {(req: ServerRequest, units?: number) => boolean} o.tooMany
+ * @param {string} o.domain
+ * @param {() => Date} o.now
+ */
+export function createSignIn({ office, subHash, enter, startSession, fromRequest, send, bodyOf, tooMany, domain, now }) {
+  /** @type {Map<string, { address: string, message: string, expires: number }>} */
+  const challenges = new Map();
+  /** @type {Map<string, { count: number, until: number }>} */
+  const wrong = new Map();
+  /** @param {string} key */
+  const lockedOut = (key) => { const w = wrong.get(key); return !!w && w.until > now().getTime() && w.count >= TRIES; };
+  /** @param {string} key */
+  const missed = (key) => {
+    const at = now().getTime(), w = wrong.get(key);
+    if (!w || w.until < at) wrong.set(key, { count: 1, until: at + 15 * 60_000 }); else w.count++;
+    if (wrong.size > 100_000) wrong.delete(/** @type {string} */ (wrong.keys().next().value));
+  };
+  /** What every way of signing in answers with. @param {import('./types.js').Account} account @param {boolean} created @param {Record<string, unknown>} [extra] */
+  const signedIn = async (account, created, extra = {}) => {
+    const session = await startSession(account.id);
+    return { session: session.token, expiresAt: session.expiresAt, tag: account.tag, userId: account.userId, human: account.human, created, ...extra };
+  };
+
+  /** @param {ServerRequest} req @param {ServerReply} res @param {string[]} parts @returns {Promise<boolean>} */
+  async function handle(req, res, parts) {
+    if (parts[1] !== 'account' || req.method !== 'POST' && req.method !== 'PUT') return false;
+    // ---------- MetaMask: Sign-In with Ethereum ----------
+    if (parts[2] === 'wallet' && parts[3] === 'challenge' && parts.length === 4 && req.method === 'POST') {
+      if (tooMany(req)) { send(res, 429, { error: 'Too many requests. Try again in a minute.' }); return true; }
+      const body = await bodyOf(req, res);
+      if (!body) return true;
+      const address = checksumAddress(body.address);
+      if (!address) { send(res, 400, { error: 'Not an Ethereum address.' }); return true; }
+      if (challenges.size >= 5000) challenges.delete(/** @type {string} */ (challenges.keys().next().value));
+      const nonce = randomBytes(12).toString('hex'), at = now(), expires = at.getTime() + CHALLENGE_MS;
+      const message = siweMessage({ domain, address, statement: 'Sign in to Violent Night. Signing costs nothing and moves no funds.', uri: `https://${domain}/`,
+        nonce, issuedAt: at.toISOString(), expiresAt: new Date(expires).toISOString() });
+      challenges.set(nonce, { address: address.toLowerCase(), message, expires });
+      send(res, 200, { nonce, message, expiresAt: new Date(expires).toISOString() });
+      return true;
+    }
+    if (parts[2] === 'wallet' && parts.length === 3 && req.method === 'POST') {
+      if (tooMany(req)) { send(res, 429, { error: 'Too many requests. Try again in a minute.' }); return true; }
+      const body = await bodyOf(req, res);
+      if (!body) return true;
+      const c = challenges.get(String(body.nonce || ''));
+      challenges.delete(String(body.nonce || ''));
+      if (!c || c.expires < now().getTime() || !verifyEthSignature({ address: c.address, message: c.message, signature: body.signature })) {
+        send(res, 403, { error: 'The signature did not match. Try again.' });
+        return true;
+      }
+      const { account, created } = await enter(subHash(`eth:${c.address}`), body.human, 'metamask');
+      send(res, created ? 201 : 200, await signedIn(account, created));
+      return true;
+    }
+    // ---------- a name and a password ----------
+    if (parts[2] === 'password' && parts.length === 3 && req.method === 'POST') {
+      if (tooMany(req)) { send(res, 429, { error: 'Too many requests. Try again in a minute.' }); return true; }
+      const body = await bodyOf(req, res);
+      if (!body) return true;
+      const key = nameKey(body.name), password = typeof body.password === 'string' ? body.password : '';
+      if (!key || password.length < PASSWORD_MIN || password.length > PASSWORD_MAX) { send(res, 400, { error: 'name', reason: !key ? 'name' : 'password' }); return true; }
+      if (lockedOut(key)) { send(res, 429, { error: 'Too many wrong passwords for this name. Try again in a quarter of an hour.', reason: 'wait' }); return true; }
+      const hash = subHash(`name:${key}`);
+      if (body.create === true) {
+        const recoveryCode = newRecoveryCode();
+        if (!office.credentials.add(hash, await hashSecret(password), await hashSecret(recoveryKey(recoveryCode)))) { send(res, 409, { error: 'That name is taken.', reason: 'taken' }); return true; }
+        const { account, created } = await enter(hash, body.human, 'password');
+        send(res, 201, await signedIn(account, created, { recoveryCode }));
+        return true;
+      }
+      const stored = office.credentials.get(hash);
+      if (!stored || !(await secretMatches(password, stored.password))) { missed(key); send(res, 401, { error: 'That name and password do not match.', reason: 'wrong' }); return true; }
+      wrong.delete(key);
+      const { account, created } = await enter(hash, body.human, 'password');
+      send(res, 200, await signedIn(account, created));
+      return true;
+    }
+    // A new password with the recovery code; a new recovery code comes with it.
+    if (parts[2] === 'password' && parts[3] === 'recover' && parts.length === 4 && req.method === 'POST') {
+      if (tooMany(req)) { send(res, 429, { error: 'Too many requests. Try again in a minute.' }); return true; }
+      const body = await bodyOf(req, res);
+      if (!body) return true;
+      const key = nameKey(body.name), password = typeof body.password === 'string' ? body.password : '';
+      if (!key || password.length < PASSWORD_MIN || password.length > PASSWORD_MAX) { send(res, 400, { error: 'name', reason: !key ? 'name' : 'password' }); return true; }
+      if (lockedOut(key)) { send(res, 429, { error: 'Too many wrong tries for this name. Try again in a quarter of an hour.', reason: 'wait' }); return true; }
+      const hash = subHash(`name:${key}`), stored = office.credentials.get(hash);
+      if (!stored || !(await secretMatches(recoveryKey(body.recoveryCode), stored.recovery))) { missed(key); send(res, 401, { error: 'That name and recovery code do not match.', reason: 'wrong' }); return true; }
+      const recoveryCode = newRecoveryCode();
+      office.credentials.change(hash, await hashSecret(password), await hashSecret(recoveryKey(recoveryCode)));
+      wrong.delete(key);
+      const { account, created } = await enter(hash, body.human, 'password');
+      send(res, 200, await signedIn(account, created, { recoveryCode }));
+      return true;
+    }
+    // A signed-in name player changes their password.
+    if (parts[2] === 'password' && parts.length === 3 && req.method === 'PUT') {
+      const me = await fromRequest(req);
+      if (!me) { send(res, 401, { error: 'Not signed in.' }); return true; }
+      const body = await bodyOf(req, res);
+      if (!body) return true;
+      const password = typeof body.password === 'string' ? body.password : '';
+      const stored = office.credentials.get(me.account.subHash);
+      if (!stored) { send(res, 400, { error: 'This account signs in another way.' }); return true; }
+      if (password.length < PASSWORD_MIN || password.length > PASSWORD_MAX) { send(res, 400, { error: 'password', reason: 'password' }); return true; }
+      const recoveryCode = newRecoveryCode();
+      office.credentials.change(me.account.subHash, await hashSecret(password), await hashSecret(recoveryKey(recoveryCode)));
+      send(res, 200, { recoveryCode });
+      return true;
+    }
+    return false;
+  }
+  function sweep() { const at = now().getTime(); for (const [k, c] of challenges) if (c.expires < at) challenges.delete(k); for (const [k, w] of wrong) if (w.until < at) wrong.delete(k); }
+  return { handle, sweep };
+}

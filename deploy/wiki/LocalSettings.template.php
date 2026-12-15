@@ -137,3 +137,26 @@ $wgHooks['SkinAddFooterLinks'][] = static function ( $skin, string $key, array &
 	# RTPP's sign; Common.css draws the wolf next to it.
 	$footerItems['gol-sign'] = \MediaWiki\Html\Html::element( 'span', [ 'class' => 'gol-sign' ], 'RTPP 🙏❤️' );
 };
+
+## One account for the game, the forum and the wiki: the wiki signs in through the game (Google, MetaMask, or a
+## name and a password), with PluggableAuth and OpenID Connect. The wiki learns the player's public name and a number
+## that means them to the wiki only. Loaded only when both extensions are in extensions/ (deploy/COMMUNITY.md, "One
+## account") and the game is set up on this server; until then the wiki keeps its own accounts.
+$golGameIssuer = '@@GAME_ISSUER@@';
+$golWikiSecret = '@@OIDC_WIKI_SECRET@@';
+if ( $golGameIssuer !== '' && $golWikiSecret !== '' && is_dir( "$IP/extensions/PluggableAuth" ) && is_dir( "$IP/extensions/OpenIDConnect" ) ) {
+	wfLoadExtension( 'PluggableAuth' );
+	wfLoadExtension( 'OpenIDConnect' );
+	$wgPluggableAuth_Config['Violent Night'] = [
+		'plugin' => 'OpenIDConnect',
+		'data' => [ 'providerURL' => $golGameIssuer, 'clientID' => 'wiki', 'clientsecret' => $golWikiSecret, 'scope' => [ 'openid', 'profile', 'email' ] ],
+	];
+	# The wiki's own administrator keeps a way in; every new account comes through the game.
+	$wgPluggableAuth_EnableLocalLogin = true;
+	$wgGroupPermissions['*']['createaccount'] = false;
+	$wgGroupPermissions['*']['autocreateaccount'] = true;
+	# The name is the player's public name (preferred_username), never an e-mail.
+	$wgOpenIDConnect_UseRealNameAsUserName = false;
+	$wgOpenIDConnect_UseEmailNameAsUserName = false;
+	$wgOpenIDConnect_MigrateUsersByEmail = false;
+}

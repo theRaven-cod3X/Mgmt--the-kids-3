@@ -127,6 +127,9 @@ export function createOffice({ dbPath, caps = {}, prices = PRICES, now = () => n
     CREATE TABLE IF NOT EXISTS tag_log (id INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT NOT NULL, address TEXT NOT NULL, tag TEXT NOT NULL,
       action TEXT NOT NULL, by_whom TEXT NOT NULL, note TEXT);
     CREATE TABLE IF NOT EXISTS office_sessions (hash TEXT PRIMARY KEY, address TEXT NOT NULL, role TEXT NOT NULL, expires_at TEXT NOT NULL);
+    -- Name-and-password players: the keyed hash of the name (as the account knows it), and scrypt hashes of the password
+    -- and of the recovery code. No e-mail is ever asked, so the recovery code is the only way back.
+    CREATE TABLE IF NOT EXISTS credentials (sub_hash TEXT PRIMARY KEY, password TEXT NOT NULL, recovery TEXT NOT NULL, created_at TEXT NOT NULL, changed_at TEXT NOT NULL);
     -- Kids' pictures and films the guardian let through, until the owner has seen them (erased after erase_after at the latest).
     CREATE TABLE IF NOT EXISTS postcards (id TEXT PRIMARY KEY, at TEXT NOT NULL, kind TEXT NOT NULL, status TEXT NOT NULL, reason TEXT,
       file TEXT, bytes INTEGER, seen_at TEXT, erase_after TEXT);`);
@@ -356,6 +359,18 @@ export function createOffice({ dbPath, caps = {}, prices = PRICES, now = () => n
     due() { return db.prepare("SELECT * FROM postcards WHERE status IN ('new', 'seen') AND erase_after < ?").all(iso()).map(toPostcard); },
   };
 
-  return { purse, usage, wallets, tagsOf, sessions, postcards, capOf, close: () => db.close() };
+  // ---------- name-and-password players ----------
+  const credentials = {
+    /** @param {string} subHash @returns {{ password: string, recovery: string } | null} */
+    get(subHash) { const r = /** @type {{ password: string, recovery: string } | undefined} */ (/** @type {unknown} */ (db.prepare('SELECT password, recovery FROM credentials WHERE sub_hash = ?').get(subHash))); return r ? { password: r.password, recovery: r.recovery } : null; },
+    /** Makes them; false when the name is taken. @param {string} subHash @param {string} password @param {string} recovery */
+    add(subHash, password, recovery) { try { db.prepare('INSERT INTO credentials (sub_hash, password, recovery, created_at, changed_at) VALUES (?, ?, ?, ?, ?)').run(subHash, password, recovery, iso(), iso()); return true; } catch { return false; } },
+    /** @param {string} subHash @param {string} password @param {string} recovery */
+    change(subHash, password, recovery) { db.prepare('UPDATE credentials SET password = ?, recovery = ?, changed_at = ? WHERE sub_hash = ?').run(password, recovery, iso(), subHash); },
+    /** @param {string} subHash */
+    remove(subHash) { db.prepare('DELETE FROM credentials WHERE sub_hash = ?').run(subHash); },
+  };
+
+  return { purse, usage, wallets, tagsOf, sessions, postcards, credentials, capOf, close: () => db.close() };
 }
 /** @typedef {ReturnType<typeof createOffice>} Office */

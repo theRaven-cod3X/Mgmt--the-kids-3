@@ -22,6 +22,7 @@
 #   FORUM       The forum's name. Needs about 4 GB of memory and an e-mail sending (SMTP) account. "off": stop
 #               serving it (nothing is deleted).
 #   WIKI        The wiki's name. Light: PHP and one SQLite file. "off": stop serving it (nothing is deleted).
+#   GAME        The game's name, whose accounts open the forum and the wiki. Default gameoflife.digital.
 #   FORCE       1: go on even if the server has less than about 4 GB of memory or little disk space. Not advised.
 #   REBUILD     1: rebuild the forum's container even if its settings did not change (takes 10 to 20 minutes).
 #   MW_BRANCH   The MediaWiki long-term-support line. Default 1.43 (supported until about December 2027).
@@ -45,7 +46,9 @@ SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)" # the deploy/ directory this
 REPO_DIR="$(dirname "$SRC")"
 CONF=/etc/game/community.conf
 ENV_FILE=/etc/game/community.env
-STEPS=8
+GAME_ENV=/etc/game/game.env # the game's own settings: the forum and the wiki sign in through it
+GAME="${GAME:-gameoflife.digital}"
+STEPS=9
 STEP=0
 WARNINGS=()
 
@@ -429,15 +432,62 @@ puts "  the theme #{name} is installed"
 EOF
 }
 
-# The wiki's LocalSettings.php from the template in the repository. Arguments: template host secret upgrade forum_url
+# The wiki's LocalSettings.php from the template in the repository.
+# Arguments: template host secret upgrade forum_url [game_issuer wiki_sign_in_secret] (the last two: sign in through the game)
 render_localsettings() {
-  local template="$1" host="$2" secret="$3" upgrade="$4" forum="${5:-}"
+  local template="$1" host="$2" secret="$3" upgrade="$4" forum="${5:-}" issuer="${6:-}" sign_in="${7:-}"
   valid_domain "$host" || return 1
   [[ "$secret" =~ ^[0-9a-f]{64}$ ]] || return 1
   [[ "$upgrade" =~ ^[0-9a-f]{16,64}$ ]] || return 1
   [ -z "$forum" ] || [[ "$forum" =~ ^https://[a-z0-9.-]+$ ]] || return 1
+  [ -z "$issuer" ] || [[ "$issuer" =~ ^https://[a-z0-9.-]+$ ]] || return 1
+  [ -z "$sign_in" ] || [[ "$sign_in" =~ ^[0-9a-f]{64}$ ]] || return 1
   sed -e "s|@@WIKI_HOST@@|$host|g" -e "s|@@SECRET_KEY@@|$secret|g" -e "s|@@UPGRADE_KEY@@|$upgrade|g" \
-    -e "s|@@FORUM_URL@@|$forum|g" "$template"
+    -e "s|@@FORUM_URL@@|$forum|g" -e "s|@@GAME_ISSUER@@|$issuer|g" -e "s|@@OIDC_WIKI_SECRET@@|$sign_in|g" "$template"
+}
+
+# The forum signs in through the game: Discourse's own OpenID Connect, run inside its container with "rails runner".
+# Arguments: the game's host, the forum's client secret.
+render_forum_oidc() {
+  local game="$1" secret="$2"
+  valid_domain "$game" || return 1
+  [[ "$secret" =~ ^[0-9a-f]{64}$ ]] || return 1
+  cat << RUBY
+# Written by deploy/community-setup.sh, run once and removed: it holds the forum's sign-in secret.
+def set(name, value)
+  unless SiteSetting.has_setting?(name)
+    puts "  skipped (this Discourse has no setting #{name})"
+    return
+  end
+  return if SiteSetting.public_send(name) == value
+  SiteSetting.set_and_log(name, value)
+  puts "  set #{name}"
+rescue StandardError => e
+  puts "  could not set #{name}: #{e.message}"
+end
+set(:openid_connect_enabled, true)
+set(:openid_connect_discovery_document, "https://$game/.well-known/openid-configuration")
+set(:openid_connect_client_id, "forum")
+set(:openid_connect_client_secret, "$secret")
+set(:openid_connect_authorize_scope, "openid profile email")
+set(:openid_connect_use_pkce, true)
+RUBY
+}
+
+# The game's list of sites that sign in through it (OIDC_CLIENTS in game.env), as one line of JSON.
+# Arguments: forum host or "", wiki host or "", forum secret, wiki secret.
+render_oidc_clients() {
+  local forum="$1" wiki="$2" forum_secret="$3" wiki_secret="$4" parts=()
+  if [ -n "$forum" ]; then
+    valid_domain "$forum" && [[ "$forum_secret" =~ ^[0-9a-f]{64}$ ]] || return 1
+    parts+=("{\"id\":\"forum\",\"secret\":\"$forum_secret\",\"name\":\"The forum\",\"redirects\":[\"https://$forum/auth/oidc/callback\"]}")
+  fi
+  if [ -n "$wiki" ]; then
+    valid_domain "$wiki" && [[ "$wiki_secret" =~ ^[0-9a-f]{64}$ ]] || return 1
+    parts+=("{\"id\":\"wiki\",\"secret\":\"$wiki_secret\",\"name\":\"The wiki\",\"redirects\":[\"https://$wiki/wiki/Special:PluggableAuthLogin\",\"https://$wiki/index.php/Special:PluggableAuthLogin\"]}")
+  fi
+  local IFS=,
+  printf '[%s]' "${parts[*]}"
 }
 
 # /etc/wiki/email.php: the wiki sends password-reset mail through the same SMTP account as the forum.
@@ -604,13 +654,14 @@ make_secrets_file() {
   chmod 600 "$ENV_FILE"
   # The wiki's secrets: added once if missing, never changed afterwards.
   local key value added=0
-  for key in WIKI_SECRET_KEY WIKI_UPGRADE_KEY WIKI_ADMIN_USER WIKI_ADMIN_PASSWORD; do
+  for key in WIKI_SECRET_KEY WIKI_UPGRADE_KEY WIKI_ADMIN_USER WIKI_ADMIN_PASSWORD OIDC_FORUM_SECRET OIDC_WIKI_SECRET; do
     [ -z "$(read_setting "$ENV_FILE" "$key")" ] || continue
     case "$key" in
       WIKI_SECRET_KEY) value="$(openssl rand -hex 32)" ;;
       WIKI_UPGRADE_KEY) value="$(openssl rand -hex 8)" ;;
       WIKI_ADMIN_USER) value=Admin ;;
       WIKI_ADMIN_PASSWORD) value="$(openssl rand -base64 30 | tr -dc 'A-Za-z0-9' | cut -c1-24)" ;;
+      OIDC_FORUM_SECRET | OIDC_WIKI_SECRET) value="$(openssl rand -hex 32)" ;; # the forum's and the wiki's sign-in through the game
     esac
     [ -n "$value" ] || die "openssl did not return a random value, so $key was not made."
     # A key that is there but empty is replaced; otherwise the line is added at the end.
@@ -682,7 +733,9 @@ write_wiki_settings() {
   if wants_forum; then forum_url="https://$FORUM"; fi
   install -d -m 750 -o root -g wiki "$WIKI_ETC"
   new="$(mktemp "$WIKI_ETC/.LocalSettings.XXXXXX")"
-  render_localsettings "$SRC/wiki/LocalSettings.template.php" "$WIKI" "$secret" "$upgrade" "$forum_url" > "$new" \
+  local issuer="" sign_in=""
+  if [ -f "$GAME_ENV" ]; then issuer="https://$GAME"; sign_in="$(read_setting "$ENV_FILE" OIDC_WIKI_SECRET)"; fi
+  render_localsettings "$SRC/wiki/LocalSettings.template.php" "$WIKI" "$secret" "$upgrade" "$forum_url" "$issuer" "$sign_in" > "$new" \
     || { rm -f "$new"; die "Could not write LocalSettings.php: a wiki secret in $ENV_FILE has the wrong form. Delete that line and run this again."; }
   chown root:wiki "$new"
   chmod 640 "$new"
@@ -961,8 +1014,52 @@ setup_forum() {
   else
     warn "Could not apply the forum's settings automatically. Set them by hand in Admin > Settings (deploy/COMMUNITY.md lists them)."
   fi
+  # Signing in through the game, when the game is set up on this server.
+  if [ -f "$GAME_ENV" ] && render_forum_oidc "$GAME" "$(read_setting "$ENV_FILE" OIDC_FORUM_SECRET)" > "$DISCOURSE_DIR/shared/standalone/community-oidc.rb"; then
+    chmod 600 "$DISCOURSE_DIR/shared/standalone/community-oidc.rb"
+    if docker exec app rails runner /shared/community-oidc.rb; then note "The forum signs in through the game ($GAME)."; else warn "Could not switch on the forum's sign-in through the game. Admin > Settings > openid connect (deploy/COMMUNITY.md, \"One account\")."; fi
+  fi
+  rm -f "$DISCOURSE_DIR/shared/standalone/community-oidc.rb"
   install_forum_theme
   FORUM_READY=1
+}
+
+# ---------- One account: the forum and the wiki sign in through the game ----------
+# The game keeps the sign-in key (/etc/game/oidc-key.pem) and the list of sites (OIDC_CLIENTS) in its own settings.
+link_sign_in() {
+  step "One account for the game, the forum and the wiki ($GAME)"
+  valid_domain "$GAME" || die "GAME=\"$GAME\" is not a domain name."
+  if [ ! -f "$GAME_ENV" ]; then
+    warn "There is no $GAME_ENV (the game is not set up on this server), so the forum and the wiki keep their own sign-in."
+    return 0
+  fi
+  local key=/etc/game/oidc-key.pem clients tmp forum="" wiki=""
+  if [ ! -f "$key" ]; then
+    tmp="$(umask 077 && mktemp /etc/game/.oidc-key.XXXXXX)"
+    openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out "$tmp" 2> /dev/null || { rm -f "$tmp"; die "openssl could not make the sign-in key."; }
+    chown root:game "$tmp" 2> /dev/null || chown root:root "$tmp"
+    chmod 640 "$tmp"
+    mv "$tmp" "$key"
+    note "Made the game's sign-in key $key. Only root and the game can read it."
+  fi
+  if wants_forum; then forum="$FORUM"; fi
+  if wants_wiki; then wiki="$WIKI"; fi
+  clients="$(render_oidc_clients "$forum" "$wiki" "$(read_setting "$ENV_FILE" OIDC_FORUM_SECRET)" "$(read_setting "$ENV_FILE" OIDC_WIKI_SECRET)")" \
+    || die "The sign-in secrets in $ENV_FILE have the wrong form. Delete the OIDC_ lines there and run this again."
+  set_game_setting OIDC_KEY_FILE "$key"
+  set_game_setting OIDC_ISSUER "https://$GAME"
+  set_game_setting OIDC_CLIENTS "'$clients'"
+  systemctl try-restart game.service 2> /dev/null || true
+  note "The game now signs players in for ${forum:+the forum }${wiki:+the wiki}. It restarted to read that."
+}
+# Sets one line of the game's settings file, keeping every other line as it was. Arguments: key value
+set_game_setting() {
+  local key="$1" value="$2" tmp
+  tmp="$(umask 077 && mktemp /etc/game/.game.env.XXXXXX)"
+  awk -v k="$key" -v v="$value" 'BEGIN { done = 0 } index($0, k "=") == 1 { print k "=" v; done = 1; next } { print } END { if (!done) print k "=" v }' "$GAME_ENV" > "$tmp"
+  chown --reference="$GAME_ENV" "$tmp"
+  chmod --reference="$GAME_ENV" "$tmp"
+  mv "$tmp" "$GAME_ENV"
 }
 
 # The forum's look: the theme "Pip's paper" (deploy/forum-theme), copied into the container's shared folder and
@@ -1187,6 +1284,7 @@ main() {
   else
     step "The forum: not on this server (FORUM is not set, or off)"
   fi
+  if wants_forum || wants_wiki; then link_sign_in; fi
   configure_caddy
   install_backup
   remember_settings

@@ -85,12 +85,13 @@ export const SHAPES = {
   config: (a) => isObject(a) && textOrNull(a.turnstileSiteKey, 200) && textOrNull(a.googleClientId, 200) && typeof a.accountsRequired === 'boolean',
   verdict: (a) => isObject(a) && ['possibly-human', 'unverified', 'ai', 'unchecked'].includes(/** @type {string} */ (a.verdict)) && textOrNull(a.proof, 200),
   signIn: (a) => isObject(a) && text(a.session) && SESSION.test(/** @type {string} */ (a.session)) && text(a.expiresAt, 40) && text(a.tag) && PLAYER_TAG.test(/** @type {string} */ (a.tag))
-    && text(a.userId) && PLAYER_NUMBER.test(/** @type {string} */ (a.userId)) && text(a.human, 20) && typeof a.created === 'boolean',
+    && text(a.userId) && PLAYER_NUMBER.test(/** @type {string} */ (a.userId)) && text(a.human, 20) && typeof a.created === 'boolean'
+    && (a.recoveryCode === undefined || (text(a.recoveryCode, 30) && /^[A-Z2-9-]{23}$/.test(/** @type {string} */ (a.recoveryCode)))),
   erased: (a) => isObject(a) && count(a.erased),
   chat: (a) => isObject(a) && (a.moderated === undefined || a.moderated === 'care' || a.moderated === 'unkind') && textOrNull(a.reply, 600)
     && (a.voiceless === undefined || (isObject(a.voiceless) && (a.voiceless.until === null || (text(a.voiceless.until, 10) && /^\d{4}-\d{2}-\d{2}$/.test(/** @type {string} */ (a.voiceless.until)))))),
   nickname: (a) => isObject(a) && typeof a.ok === 'boolean' && textOrNull(a.name, 40) && textOrNull(a.token, 100) && textOrNull(a.suggestion, 40),
-  challenge: (a) => isObject(a) && text(a.nonce, 64) && text(a.message, 600) && text(a.expiresAt, 40),
+  challenge: (a) => isObject(a) && text(a.nonce, 64) && text(a.message, 800) && text(a.expiresAt, 40),
   profile: (a) => isObject(a) && text(a.address, 100) && text(a.handle, 40) && textOrNull(a.name, 40) && text(a.joinedAt, 40),
   leaderboard: (a) => isObject(a) && Array.isArray(a.players) && a.players.length <= 100 && a.players.every((r) => isObject(r) && text(r.handle, 60) && count(r.wins) && count(r.games) && /** @type {number} */ (r.wins) <= /** @type {number} */ (r.games)),
   playerId: (a) => isObject(a) && text(a.id) && PLAYER_NUMBER.test(/** @type {string} */ (a.id)),
@@ -131,6 +132,16 @@ export const api = {
   // The player's tag is made by the server and comes back in the answer: the browser does not choose it.
   /** @type {(credential: string, human: string | null | undefined) => Promise<SignIn>} */
   signInWithGoogle: (credential, human) => checked(call('/account/google', { method: 'POST', body: JSON.stringify({ credential, human }) }), 'signIn'),
+  // MetaMask: the words to sign (Sign-In with Ethereum), then the signature. Only a keyed hash of the address is kept.
+  /** @type {(address: string) => Promise<{ nonce: string, message: string, expiresAt: string }>} */
+  walletChallenge: (address) => checked(call('/account/wallet/challenge', { method: 'POST', body: JSON.stringify({ address }) }), 'challenge'),
+  /** @type {(nonce: string, signature: string, human: string | null | undefined) => Promise<SignIn>} */
+  signInWithWallet: (nonce, signature, human) => checked(call('/account/wallet', { method: 'POST', body: JSON.stringify({ nonce, signature, human }) }), 'signIn'),
+  // A name and a password, with no e-mail. Making the account, and setting a new password, answer with a recovery code.
+  /** @type {(name: string, password: string, create: boolean, human: string | null | undefined) => Promise<SignIn & { recoveryCode?: string }>} */
+  signInWithPassword: (name, password, create, human) => checked(call('/account/password', { method: 'POST', body: JSON.stringify({ name, password, create, human }) }), 'signIn'),
+  /** @type {(name: string, recoveryCode: string, password: string, human: string | null | undefined) => Promise<SignIn & { recoveryCode?: string }>} */
+  recoverPassword: (name, recoveryCode, password, human) => checked(call('/account/password/recover', { method: 'POST', body: JSON.stringify({ name, recoveryCode, password, human }) }), 'signIn'),
   /** @type {(session: string) => Promise<Account>} */
   account: (session) => call('/account', { headers: bearer(session) }),
   /** @type {(session: string) => Promise<Erased>} */
