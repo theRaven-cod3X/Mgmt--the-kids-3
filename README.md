@@ -214,7 +214,10 @@ Grown-ups play the game. Kids and teenagers have places of their own. They open 
 | 🪐 **Mars** · malign.io | everyone | Pick your flight path to Earth. Then follow **Pip’s journey** and play *Which animal comes next?* |
 | 🌻 **Pip's garden** · malign.me | kids under 13 | Plant the twelve animals of the zodiac as seeds made of squares, press play, and collect their stickers on the garden's sheet. |
 | 🔧 **Pip's workshop** · malign.tech | 13 to 17 | Twelve stations, one puzzle each: make a shape that freezes, one that flips, one that flies. |
-| 🛍️ **Pip's shop** · malign.shop | everyone | Kids never pay. Draw an idea, stick an animal on it, and get a postcard to show a grown-up. |
+| 🛍️ **Pip's shop** · malign.shop | everyone | The shop's door. Each age has its own shop: **shop.malign.me** (kids) and **shop.malign.tech** (teenagers), where nobody pays and you turn an idea into a postcard, and **shop.gameoflife.digital** (grown-ups), with the books. |
+| 🐢 **Bigger and slower** · seniors.gameoflife.digital | seniors | The game with bigger words and squares and slower worlds. |
+
+Short names lead each age home: **kids.**, **teens.**, **adults.** and **seniors.** in front of malign.io or malign.shop. A kid's or a teenager's name never leads to the grown-ups' site.
 
 The stickers belong to the garden and last until you close the page. Nobody counts them, and nothing asks you to come back. The forum and the guide for grown-ups say *opening soon* until they really run.
 
