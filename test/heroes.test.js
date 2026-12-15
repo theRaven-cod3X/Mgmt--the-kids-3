@@ -85,3 +85,25 @@ test('every muse has a page that says why, and the mythic ones get a letter from
   assert.deepEqual(MUSES.filter((m) => m.mythic).map((m) => m.key), ['odin', 'gaia']);
   assert.match(PAGES['muses.html'], /href="music\.html"/);
 });
+
+test('the forum’s demo has a room for every Senate seat and three ages; the guide is filled from the project’s sources', async () => {
+  const { demos } = await import('../scripts/community-demo.mjs');
+  const { SEATS } = await import('../public/governance.js');
+  const { ROOMS } = await import('../public/rooms.js');
+  assert.deepEqual(Object.keys(ROOMS), SEATS.map((s) => s.key));
+  for (const [name, html] of Object.entries(demos())) assert.equal(read(`public/${name}`), html, `public/${name} is older than its sources: run node scripts/community-demo.mjs`);
+  const forum = read('public/forum.html');
+  for (const s of SEATS) assert.match(forum, new RegExp(`<li id="room-${s.key}">`), s.key);
+  for (const age of ['adults', 'youngsters', 'kids']) assert.match(forum, new RegExp(`<section id="${age}"`), age);
+  assert.equal((forum.match(/AI · demo/g) || []).length, SEATS.length * 2, 'every AI line says so');
+});
+
+test('the talk corners for kids and teenagers: questions to talk about, nowhere to type, nothing about money', () => {
+  for (const f of ['playground/kids-talk.html', 'playground/teens-talk.html']) {
+    const html = read(f), words = html.replace(/<[^>]+>/g, ' ').toLowerCase();
+    for (const never of ['wallet', 'crypto', 'coin', 'dukát', 'dao', 'sign in', 'price', 'pay ', 'gameoflife.digital', 'forum']) assert.equal(words.includes(never), false, `${f}: ${never}`);
+    assert.doesNotMatch(html, /<input|<textarea|<form|<script(?! type="module" src="shell\.js")/, f);
+    assert.match(html, /keeps nothing and sends nothing/, f);
+  }
+  assert.match(read('playground/teens.html'), /<a href="teens-talk\.html">Talk corner<\/a>/);
+});

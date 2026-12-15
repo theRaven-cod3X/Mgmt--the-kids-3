@@ -564,6 +564,10 @@ His answers on the cards: kids send things they made, no faces (films without so
 
 **Done:** Tayo's page says so, in his words: a childhood friend, contact lost, the book keeps its first page open.
 
+> I like the wording and I like what we did so far. Make sure that the Wikipedia page is fully built up, and also the community forum is pre-filled with the AI content to navigate users for discussion. Basically, we want to create echo chambers for each major art or field role, like we did so far. Thanks. And also split adults, youngsters, and kids. Thanks.
+
+**Done (same draft PR):** the forum's demo has three sections (adults, youngsters, kids) and **a room for each of the Senate's 27 fields** (`public/rooms.js`): Pip opens each with a question and Beep brings the other side, both marked *AI · demo*. Read "echo chambers" as one room per field; Beep's line is there so a room still hears the view not yet heard. The guide's demo grew: the 27 seats with patrons, the twelve stations, the heroes and muses, the community by age, questions people ask, words of the game (filled by `node scripts/community-demo.mjs`). Kids and teenagers never post: they get **Pip's talk corner** (`playground/kids-talk.html`, `teens-talk.html`), questions to talk about away from the screen, nothing kept or sent.
+
 ## How Claude answered, in short
 
 - Built what was clear at once; asked only where a wrong guess was costly or touched the rules (the four account questions).
