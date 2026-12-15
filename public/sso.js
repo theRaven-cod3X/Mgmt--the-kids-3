@@ -18,13 +18,15 @@ function h(tag, attrs = {}, kids = []) {
 }
 const ask = new URLSearchParams(location.search);
 const card = byId('sso-card');
+// Off unless the player ticks it: the site then learns that this account is in the DAO, never which wallet.
+const showDao = /** @type {HTMLInputElement} */ (h('input', { type: 'checkbox', id: 'sso-dao' }));
 /** @param {string} text */
 const fail = (text) => { byId('sso-lead').textContent = text; card.replaceChildren(h('p', {}, [h('a', { class: 'btn', href: './', text: 'Go to the game' })])); };
 
 async function main() {
   const client = await fetch(`/api/oidc/client?${new URLSearchParams({ client_id: ask.get('client_id') || '', redirect_uri: ask.get('redirect_uri') || '' })}`).then((r) => (r.ok ? r.json() : null), () => null);
   if (!client) return fail('This sign-in request did not come from one of the game’s own sites, so nothing happens.');
-  byId('sso-lead').textContent = `${client.name} (${client.host}) asks to sign you in with your Violent Night account. It learns your public name and a number that means you to that site only. Nothing else: no e-mail, no wallet, no Google account.`;
+  byId('sso-lead').textContent = `${client.name} (${client.host}) asks to sign you in with your Violent Night account. It learns your public name and a number that means you to that site only, and that you are a DAO member only if you tick it. Nothing else: no e-mail, no wallet, no Google account.`;
   const now = new Date().toISOString();
   const players = store.list().filter((p) => p.session && (!p.sessionUntil || p.sessionUntil > now));
   if (!players.length) {
@@ -35,6 +37,7 @@ async function main() {
     return;
   }
   card.replaceChildren(h('h2', { text: 'Who are you?' }), h('div', { class: 'office-row' }, players.map((p) => h('button', { class: 'btn', type: 'button', text: p.name || 'Player', onclick: () => choose(p) }))),
+    h('p', {}, [showDao, ' ', h('label', { for: 'sso-dao', text: 'Show that I am a DAO member. Only if your wallet has joined the DAO; the site never learns which wallet.' })]),
     h('p', { class: 'office-row' }, [cancel()]));
 }
 /** The site hears that the player said no. */
@@ -62,7 +65,9 @@ function choose(p) {
 /** @param {import('./store.js').Player} p */
 async function yes(p) {
   card.replaceChildren(h('p', { text: 'Signing you in…' }));
+  /** @type {Record<string, string | boolean | null>} */
   const body = Object.fromEntries(['client_id', 'redirect_uri', 'response_type', 'scope', 'state', 'nonce', 'code_challenge', 'code_challenge_method'].filter((k) => ask.has(k)).map((k) => [k, ask.get(k)]));
+  body.show_dao = showDao.checked;
   const r = await fetch('/api/oidc/authorize', { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${p.session}` }, body: JSON.stringify(body) });
   const data = await r.json().catch(() => ({}));
   if (r.ok && typeof data.redirect === 'string') location.href = data.redirect;

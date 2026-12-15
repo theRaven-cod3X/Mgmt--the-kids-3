@@ -152,3 +152,38 @@ test('the forum and the wiki sign in through the game: a code, a signed ID token
     assert.equal((await token({ grant_type: 'authorization_code', code: new URL(f2.body.redirect).searchParams.get('code'), redirect_uri: WIKI.redirects[0] }, basic(WIKI))).status, 400);
   } finally { await t.close(); }
 });
+
+test('a DAO member is shown as one to the forum and the wiki only when they tick it, and never with the wallet', async () => {
+  const store = createSqliteStore({ dbPath: ':memory:' });
+  /** @type {string[]} */
+  const ids = [];
+  const saveAccount = store.saveAccount.bind(store);
+  store.saveAccount = async (a) => { ids.push(a.id); return saveAccount(a); };
+  const t = await start({ store });
+  try {
+    const player = (await t.call('POST', '/account/password', { name: 'Dao.Owl', password: 'a long secret 42', create: true })).body;
+    const ask = (extra = {}) => ({ client_id: FORUM.id, redirect_uri: FORUM.redirects[0], response_type: 'code', scope: 'openid profile email', state: 's', nonce: 'n', ...extra });
+    const basic = 'Basic ' + Buffer.from(`${FORUM.id}:${FORUM.secret}`).toString('base64');
+    const claimsOf = async (extra) => {
+      const a = await t.call('POST', '/oidc/authorize', ask(extra), player.session);
+      const r = await (await fetch(`${t.base}/oidc/token`, { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded', authorization: basic },
+        body: new URLSearchParams({ grant_type: 'authorization_code', code: new URL(a.body.redirect).searchParams.get('code'), redirect_uri: FORUM.redirects[0] }) })).json();
+      const info = await (await fetch(`${t.base}/oidc/userinfo`, { headers: { authorization: `Bearer ${r.access_token}` } })).json();
+      return { id: JSON.parse(Buffer.from(r.id_token.split('.')[1], 'base64url')), info };
+    };
+    assert.deepEqual((await claimsOf({ show_dao: true })).id.groups, [], 'not in the DAO: nothing to show');
+    const address = 'cosmos1qypqxpq9qcrsszg2pvxq6rs0zqg3yyc5lzv7xu';
+    const account = await store.getAccount(ids[ids.length - 1]);
+    account.wallet = address;
+    await saveAccount(account);
+    await store.saveProfile({ address, handle: 'Owl', name: null, publicKey: 'A'.repeat(44), joinedAt: '2026-12-15T00:00:00.000Z' });
+    assert.deepEqual((await claimsOf({})).id.groups, [], 'a member who did not tick it looks like everyone else');
+    assert.deepEqual((await claimsOf({ show_dao: 'yes' })).id.groups, [], 'only a real yes');
+    const shown = await claimsOf({ show_dao: true });
+    assert.deepEqual(shown.id.groups, ['dao-member']);
+    assert.deepEqual(shown.info.groups, ['dao-member']);
+    assert.ok(!JSON.stringify(shown).includes(address), 'the wallet is never sent');
+    await store.deleteProfile(address);
+    assert.deepEqual((await claimsOf({ show_dao: true })).id.groups, [], 'out of the DAO: no longer shown');
+  } finally { await t.close(); }
+});

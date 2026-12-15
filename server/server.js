@@ -391,7 +391,8 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
     return { account, created };
   };
   // The forum's and the wiki's sign-in through the game: server/oidc.js.
-  const oidcApi = oidc ? createOidc({ ...oidc, secret: accountSecret, fromRequest: accounts.fromRequest, getAccount: (id) => theStore.getAccount(id), send, bodyOf, now }) : null;
+  const oidcApi = oidc ? createOidc({ ...oidc, secret: accountSecret, fromRequest: accounts.fromRequest, getAccount: (id) => theStore.getAccount(id),
+    isDaoMember: async (a) => !!a.wallet && !!(await theStore.getProfile(a.wallet)), send, bodyOf, now }) : null;
   // Pip as the forum's other voice, paid from his voice purse: server/other-voice.js.
   const otherVoice = forumVoice ? createOtherVoice({ ...forumVoice, purse: office.purse, send, now }) : null;
   // MetaMask and name-and-password sign-in: server/sign-in.js.
