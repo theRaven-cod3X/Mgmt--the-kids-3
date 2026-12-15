@@ -8,6 +8,7 @@ const SOUND_KEY = 'gol.sound';
 const MUSIC_KEY = 'gol.musicVolume';
 const MUSIC_DEFAULT = 50; // percent
 const SLOW_KEY = 'gol.slow'; // Bigger and slower
+const BOOK_KEY = 'gol.daoBook'; // the newest edition of the DAO's book this device has seen, so a new one is noticed
 const REPORTS_KEY = 'gol.reports'; // receipts of the reports sent from this device, so their senders can ask what was decided
 const REPORTS_KEPT = 30;
 const COLORS = ['#1F5FA8', '#B5462F', '#3E9B5F', '#E39B1C', '#7A4FA3', '#12305C'];
@@ -154,6 +155,10 @@ export const store = {
   /** @param {boolean} on */
   setSlow(on) { write(SLOW_KEY, !!on); },
   /** @returns {ReportReceipt[]} newest first */
+  /** @returns {string | null} */
+  bookEdition: () => { const e = read(BOOK_KEY, null); return typeof e === 'string' && /^[0-9a-f]{12}$/.test(e) ? e : null; },
+  /** @param {string} edition */
+  setBookEdition(edition) { write(BOOK_KEY, edition); },
   reports: () => { const list = read(REPORTS_KEY, /** @type {ReportReceipt[]} */ ([])); return Array.isArray(list) ? list.filter((r) => r && typeof r.ref === 'string') : []; },
   /** @param {ReportReceipt} receipt */
   addReport(receipt) { write(REPORTS_KEY, [receipt, ...store.reports().filter((r) => r.ref !== receipt.ref)].slice(0, REPORTS_KEPT)); },
