@@ -714,7 +714,7 @@ function runTour(route, { brief = false } = {}) {
   ];
   const round = route === 'play' && !['opponent', 'pick', 'worlds'].includes(game.screen); // a round explains its own bar, button by button
   const page = /** @type {Record<string, TourStep[]>} */ ({
-    home: [step('.btn.go', t('New game'), t('Start here. The game asks who is playing, or helps you make a player.')), step('.guides', t('How to play'), t('Short guides: the rules, every button explained, and Pip’s friends.'))],
+    home: [step('.btn.go', t('New game'), t('Start here. The game asks who is playing, or helps you make a player.')), step('.howto', t('How to play'), t('Short guides: the rules, every button explained, and Pip’s friends.'))],
     who: [step('.picks', t('Who is playing?'), t('Pick your player, or make a new one. Several people can share one device.'))],
     play: game.screen === 'opponent' ? [step('.picks', t('Who do you play against?'), t('Beep, the AI, always bets against you. Or take on a board another player drew.'))]
       : game.screen === 'predict' ? [step('.hud-main', t('Your prophecy'), t('Will life go on, or die out? Choose once. Beep takes the other side.')), guide('.btn.arrow.prev', t('Previous level'), 'bar.prev'), guide('.quit', t('End game'), 'bar.end')]
@@ -923,8 +923,11 @@ function chrome(route) {
   status(route);
 
   const items = [['play', t('Play')], ['games', t('Pip’s games')], ['inbox', t('Inbox')], ['gallery', t('Gallery')], ['leaderboard', t('Leaderboard')], ['invite', t('Invite')], ['donate', t('Donate')], ['about', t('About')]];
-  $('nav').replaceChildren(...items.map(([r, label]) => el('a', { href: '#' + r, 'aria-current': r === route ? 'page' : null, 'data-tip': t(handbookText('nav.' + r)) }, r === 'inbox'
-    ? [label, el('span', { class: 'inbox-badge', hidden: true, 'aria-label': t('new messages') })] : label)));
+  // A little picture before every page's name, so the menu reads at a glance.
+  /** @type {Record<string, string>} */
+  const NAV_ICON = { play: '🎲', games: '🎮', inbox: '💬', gallery: '🖼️', leaderboard: '🏆', invite: '💌', donate: '☕', about: '🔒' };
+  $('nav').replaceChildren(...items.map(([r, label]) => el('a', { href: '#' + r, 'aria-current': r === route ? 'page' : null, 'data-tip': t(handbookText('nav.' + r)) }, [el('span', { class: 'nav-icon', 'aria-hidden': 'true', text: NAV_ICON[r] }), label,
+    r === 'inbox' ? el('span', { class: 'inbox-badge', hidden: true, 'aria-label': t('new messages') }) : null])));
   drawPipBot();
   const night = document.documentElement.dataset.theme === 'night';
   const themeButton = el('button', { class: 'theme', type: 'button', 'aria-label': night ? t('Switch to day') : t('Switch to night'), title: night ? t('Switch to day') : t('Switch to night'),
@@ -1174,7 +1177,7 @@ function showShip(then) {
   const lay = () => layFlyby(intro, flyby, others);
   const leave = () => removeEventListener('resize', lay);
   const close = () => { leave(); scene(intro, false); intro.classList.remove('space'); intro.replaceChildren(); then(); };
-  const next = button(t('Yes'), () => { leave(); showDreams(close); }, 'primary');
+  const next = button(t('Yes'), close, 'primary');
   intro.classList.add('space');
   intro.replaceChildren(
     el('div', { class: 'starfield', 'aria-hidden': 'true' }),
@@ -1232,41 +1235,13 @@ function layFlyby(intro, flyby, sentences) {
   });
 }
 
-// ---------- the dreams: Pip shares his dream first, then the human shares theirs. Two human dreams and one for the world, in parity. ----------
-/** @param {() => void} then */
-function showDreams(then) {
-  const intro = $('intro');
-  const dreams = [['family', 'Family'], ['health', 'A healthy life'], ['peace', 'Peace on Earth']];
-  /** @type {string[]} */
-  let picks = []; // up to three, in order: green, orange, then red and green
-  const paint = () => [...choices.children].forEach((b, i) => {
-    const at = picks.indexOf(dreams[i][0]);
-    b.className = 'person' + (at === 0 ? ' pick-1' : at === 1 ? ' pick-2' : at === 2 ? ' pick-3' : '');
-    b.setAttribute('aria-pressed', String(at !== -1));
-  });
-  const choices = el('div', { class: 'people', role: 'group', 'aria-label': t('What do you dream of? Pick up to three.') }, dreams.map(([k, label]) => el('button', { class: 'person', type: 'button', 'aria-pressed': 'false', text: t(label), onclick: () => {
-    if (picks.includes(k)) picks = picks.filter((x) => x !== k); else if (picks.length < 3) picks.push(k); paint();
-  } })));
-  /** @param {boolean} keep */
-  const finish = (keep) => { try { if (keep) sessionStorage.setItem('gol.dreamDraft', JSON.stringify(picks)); } catch {} scene(intro, false); intro.classList.remove('space'); intro.replaceChildren(); then(); };
-  const skipDream = button(t('Skip'), () => finish(false));
-  const keep = button(t('Next'), () => finish(picks.length > 0), 'primary');
-  intro.classList.add('space');
-  intro.replaceChildren(
-    el('div', { class: 'starfield', 'aria-hidden': 'true' }),
-    el('div', { class: 'ship small', html: spaceship(t('Pip, a little ghost with antennae')) }),
-    el('p', { class: 'display intro-line', text: t('Pip shares his dream first: a world at peace, families together, and a healthy life for everyone.') }),
-    el('p', { class: 'intro-rule', text: t('And you? What do you dream of?') }),
-    choices,
-    el('div', { class: 'intro-actions' }, [skipDream, keep]),
-  );
-  scene(intro, true);
-  /** @type {HTMLElement} */ (choices.querySelector('button')).focus();
-}
+// (Pip's dream used to be a question of its own here, before the language. It asked what "What matters to you
+// most?" asks again while a player is made, and its answer was never used, so Pip now shares his dream on that
+// question instead, and the opening asks one thing only: do you want to play?)
 
 // ---------- the intro: shown before every new game, always skippable ----------
 /** @type {Timer | undefined} */
-let introTimer;
+let introTimer, planetSeen = false;
 /** @param {() => void} [then] */
 function showIntro(then = () => {}) {
   const intro = $('intro');
@@ -1342,14 +1317,19 @@ const pages = {
     const start = el('div', { class: 'card start rise' }, [
       invite ? el('p', { class: 'invited', text: t('A friend invited you to beat {ai}.', { ai: AI_NAME }) }) : null,
       el('button', { class: 'btn go big', type: 'button', 'data-tip': t(handbookText('start.new')), onclick: newGame }, [el('span', { 'aria-hidden': 'true', html: ARROW_ICON.play }), el('span', { text: t('New game') })]),
-      el('div', { class: 'guides' }, [
-        el('a', { class: 'how', href: '#manual', text: t('How to play') }),
+      el('small', { text: t('Players are kept on this device only.') }),
+    ]);
+    // How a game goes, in four pictures, for someone who has never played: the whole of "How to play" at a glance.
+    // The little book opens at its own "How to play" page for more; every button is explained there too.
+    const steps = /** @type {[string, string][]} */ ([['draw', t('Draw on the small square')], ['wake', t('Wake it up')], ['prophecy', t('Make your prophecy')], ['watch', t('Watching it play out')]]);
+    const howto = el('section', { class: 'howto rise', 'aria-labelledby': 'howto-title' }, [
+      el('h2', { id: 'howto-title' }, el('a', { href: '#howto', text: t('How to play') + ' 📖' })),
+      el('ol', { class: 'howto-steps' }, steps.map(([art, words], i) => el('li', {}, [el('span', { class: 'howto-no', 'aria-hidden': 'true', text: String(i + 1) }), el('span', { class: 'howto-art', html: sketch(art) }), el('span', { class: 'howto-words', text: words })]))),
+      el('nav', { class: 'guides', 'aria-label': t('Pip’s games') }, [
         el('a', { class: 'how', href: '#games', text: t('Pip’s games') + ' 🎮' }),
-        el('a', { class: 'how', href: '#handbook', text: plain('Every button, explained 📖') }),
         el('a', { class: 'how', href: '#friends', text: t('Pip’s heroes') + ' 🤝' }),
         installKind() === 'prompt' ? el('button', { class: 'how install', type: 'button', text: t('Install the game'), onclick: async () => { await install(); render(); } }) : null,
       ]),
-      el('small', { text: t('Players are kept on this device only.') }),
     ]);
     const again = homeSeen; homeSeen = true;
     return el('div', { class: 'hero' + (again ? ' again' : '') }, [
@@ -1360,9 +1340,12 @@ const pages = {
         // The season, small and quiet: the zodiac year, and where Pip is on his journey.
         el('p', { class: 'season' }, seasonWords()),
       ]),
-      title,
-      el('p', { class: 'tagline rise', text: t('Draw two patterns. Make your prophecy. {ai} always bets against you.', { ai: AI_NAME }) }),
-      start,
+      el('div', { class: 'home-words' }, [
+        title,
+        el('p', { class: 'tagline rise', text: t('Draw two patterns. Make your prophecy. {ai} always bets against you.', { ai: AI_NAME }) }),
+        start,
+        howto,
+      ]),
     ]);
   },
 
@@ -1422,9 +1405,12 @@ const pages = {
         here ? el('p', { class: 'station-here', text: t('Pip is here') }) : null,
       ]);
     };
+    // The twelve stations in a row, like stamps on a card: the earned ones in colour, Pip's own station ringed.
+    const track = el('ol', { class: 'station-track', 'aria-hidden': 'true' });
     const paint = () => {
       const book = (mine && mine.stickers) || {};
       count.textContent = t('{n} of 12 stickers', { n: STATIONS.filter((st) => book[st.id]).length });
+      track.replaceChildren(...STATIONS.map((st) => el('li', { class: (book[st.id] ? 'earned' : '') + (Number(st.id) === STATION.at ? ' now' : ''), text: st.emoji })));
       grid.replaceChildren(...STATIONS.map((st) => sticker(st, book[st.id] || null)));
     };
     paint();
@@ -1433,10 +1419,11 @@ const pages = {
       kicker(t('Pip’s games')), el('h1', { text: t('Pip’s twelve stations') }),
       el('p', { class: 'season' }, seasonWords()),
       el('p', { text: t('Pip’s journey has twelve stations, one for each animal of the zodiac. Each station has a challenge for a world. The worlds you make earn the stickers.') }),
+      track,
       mine ? count : el('p', { class: 'soft' }, [t('Choose your player to see your stickers.') + ' ', el('a', { href: store.list().length ? '#who' : '#new', text: store.list().length ? t('Sign in') : t('New player') })]),
       grid,
       el('p', { class: 'soft small', text: t('Stickers belong to worlds you made on this device, and stay here. They are worth nothing, never run out, and nothing is sent.') }),
-      el('div', { class: 'actions' }, [button(t('New game'), newGame, 'primary'), link(t('Pip’s games'), '#games')]),
+      el('div', { class: 'actions' }, link(t('Pip’s games'), '#games')),
     ]);
   },
 
@@ -1505,7 +1492,6 @@ const pages = {
         let me = d.id && store.list().find((p) => p.id === d.id);
         if (me) Object.assign(me, { gate: 'young', ageGroup: null });
         else { settleRun(); resetGame(); me = store.create('', 'young', d.kind, null); }
-        try { sessionStorage.removeItem('gol.dreamDraft'); } catch {}
         store.save(); draft = null; go('pip');
       };
       const next = () => {
@@ -1580,8 +1566,6 @@ const pages = {
       else {
         settleRun(); resetGame();
         me = store.create(d.name, 'ok', d.kind, d.band); d.id = me.id;
-        try { me.dreams = JSON.parse(sessionStorage.getItem('gol.dreamDraft') || 'null') || undefined; } catch {}
-        try { sessionStorage.removeItem('gol.dreamDraft'); } catch {}
       }
       Object.assign(me, { profileTypes: kinds, profileType: kinds[0] || null, team: d.team, color: TEAM_COLORS[/** @type {string} */ (d.team)], nameToken: d.nameToken, nameRejected: null });
       if (kinds.includes('public')) me.share = true;
@@ -1797,7 +1781,12 @@ const pages = {
         onChange: (v) => { const had = a.picks.length > 0; a.picks = v; if (had !== v.length > 0) { bar(); chrome(shown); } } });
       values.classList.add('three', 'values');
       bar();
-      return question({ step: making ? 'matters' : null, kicker: t('Your player'), title: t('What matters to you most?'), help: t('It is the only question this game will ever ask you.'), body: [values] });
+      // Pip goes first: his own dream, then the question. (It used to be a question of its own at the opening.)
+      const dream = el('div', { class: 'pip-asks pip-dream' }, [
+        el('span', { class: 'pip-asks-face pip-ring look-rainbow', 'aria-hidden': 'true' }, el('span', { class: 'pipbot-face', html: pipFace('', '#FFFFFF') })),
+        el('p', {}, [el('span', { class: 'sr-only', text: t('Pip says') + ': ' }), t('Pip shares his dream first: a world at peace, families together, and a healthy life for everyone.')]),
+      ]);
+      return question({ step: making ? 'matters' : null, kicker: t('Your player'), title: t('What matters to you most?'), help: t('It is the only question this game will ever ask you.'), body: [dream, values] });
     }
     const cards = pickGroup({ label: t('Share your answer?'), value: a.share ? 'share' : 'keep', options: [
       { value: 'keep', art: 'keep', title: t('Keep it to myself') },
@@ -1827,7 +1816,7 @@ const pages = {
     // Pip's own places: the garden for kids under 13, the workshop for 13 to 17. Right after the year question the game
     // knows which one fits and shows that door; opened again later, it shows both, each saying who it is for.
     const doors = CHILD_SITE_URL ? [] : youngDoor
-      ? [link(t('Go and meet Pip'), youngDoor === 'kids' ? SITES.kids : SITES.teens)]
+      ? [link(t('Go and meet Pip'), youngDoor === 'kids' ? SITES.kids : SITES.teens, 'primary')] // the one way on: green
       : [link(t('Pip’s garden, for kids'), SITES.kids), link(t('Pip’s workshop, for teenagers'), SITES.teens)];
     return el('div', { class: 'xmas' }, [
       el('div', { class: 'words' }, [
@@ -1949,7 +1938,6 @@ const pages = {
         rivals,
         el('div', { class: 'fineprint', role: 'note' }, [
           el('p', { text: me && me.share ? t('When a game ends, its two drawings, your prophecy and its mosaic are saved in our database under a random player tag. Your nickname is never sent.') : t('Your games stay on this device. Nothing is saved in our database unless you add your mosaics to the public gallery.') }),
-          el('p', { class: 'soft', text: t('Young players: ask a grown-up before you share anything. You can change this at any time under Players.') }),
         ]),
       ], 'step');
     }
@@ -2113,7 +2101,9 @@ const pages = {
       onclick: () => { galleryKinds = galleryKinds.includes(k) ? galleryKinds.filter((x) => x !== k) : [...galleryKinds, k]; render(); } });
     const filters = el('div', { class: 'people tabs filters', role: 'group', 'aria-label': t('Show games from') }, [
       chip('crypto', t('Crypto profile')), chip('public', t('Public profile')), chip('device', t('This device'))]);
-    return column([kicker(t('Gallery')), el('h1', { text: t('Every mosaic tells how a game went') }), filters, note, detail, grid, more]);
+    // While the gallery has no picture yet, a drawing of a world on its way keeps the page from looking empty.
+    const empty = el('div', { class: 'gallery-empty', 'aria-hidden': 'true', html: sketch('watch') });
+    return column([kicker(t('Gallery')), el('h1', { text: t('Every mosaic tells how a game went') }), filters, note, detail, grid, empty, more]);
   },
 
   invite() {
@@ -3361,6 +3351,9 @@ function newGame() {
   if (me.gate !== 'ok') return go('pip');
   settleRun();
   freshWorld(); game.hint = { draw8: null, draw16: null }; game.run = null; game.last = null; game.versus = null; game.screen = 'opponent';
+  // The little planet and its age line play before the first new game of a visit; playing again goes straight on.
+  if (planetSeen) return go('play');
+  planetSeen = true;
   showIntro(() => go('play'));
 }
 function resetGame() { clearInterval(game.timer); freshWorld(); game.hint = { draw8: null, draw16: null }; game.preview = null; game.run = null; game.last = null; game.guess = null; game.versus = null; game.rival = 'beep'; game.screen = 'opponent'; }
@@ -3368,9 +3361,9 @@ function endGame() { settleRun(); game.screen = 'opponent'; game.versus = null; 
 
 // ---------- routing ----------
 /** @type {Record<string, string>} */
-const OLD_ROUTES = { privacy: 'about', licence: 'about', roadmap: 'manual', handbook: 'manual' }; // addresses that used to exist, or open the little book at a page
+const OLD_ROUTES = { privacy: 'about', licence: 'about', roadmap: 'manual', handbook: 'manual', howto: 'manual' }; // addresses that used to exist, or open the little book at a page
 /** @type {Record<string, string>} */
-const BOOK_AT = { roadmap: 'road', handbook: 'guide-top' };
+const BOOK_AT = { roadmap: 'road', handbook: 'guide-top', howto: 'play' };
 const currentRoute = () => { const r = location.hash.slice(1); if (BOOK_AT[r]) bookPage = BOOK.findIndex((p) => p.id === BOOK_AT[r]); return r in pages ? r : OLD_ROUTES[r] || 'home'; };
 /** @param {string} route */
 function go(route) { if (currentRoute() === route) turnPage(); else location.hash = route; }
@@ -3484,7 +3477,7 @@ document.addEventListener('pointerdown', (e) => { if (settings && !settings.hidd
 startPlatform();
 inbox.onChange(drawPipBot);
 onInstallChange(() => { paintSettings(); if (currentRoute() === 'home') render(); });
-// Opening order: the credits (first visit only), Pip in the spaceship, then (first visit only) the language choice, then the mantra, then the game.
+// Opening order: see `opening` below (the ship and the language on a first visit only; the mantra every time).
 installTips();
 document.addEventListener('click', (e) => { if (!/** @type {Element} */ (e.target).closest('#nav, #usermenu')) shutMenus(); });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') shutMenus(); });
@@ -3495,12 +3488,15 @@ setTheme(store.theme() || (matchMedia('(prefers-color-scheme: dark)').matches ? 
 sound.setVolume(store.musicVolume());
 startSoup();
 render();
+// A first visit: the credits, Pip's ship asking "Do you want to play with me?", the language, the mantra. After
+// that only the mantra: the first screen is the welcome, and nobody is asked the same thing twice.
 const opening = () => showShip(() => {
   if (store.language()) return showSplash();
   firstRun = true;
+  store.setLanguage(language()); // the language the page opened in counts as chosen, so the ship asks only once
   go('language');
 });
-if (store.creditsSeen()) opening(); else showCredits(opening);
+if (!store.creditsSeen()) showCredits(opening); else if (!store.language()) opening(); else showSplash();
 if (store.wantsSound()) {
   const start = async () => { removeEventListener('pointerdown', start); removeEventListener('keydown', start); if (!sound.isOn() && await sound.turnOn()) chrome(shown); };
   addEventListener('pointerdown', start); addEventListener('keydown', start);

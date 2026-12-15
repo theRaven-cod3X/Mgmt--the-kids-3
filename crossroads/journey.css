@@ -200,3 +200,18 @@ a.wiki:hover { text-decoration-style: solid; }
 @media (prefers-reduced-motion: no-preference) {
   .parade-pip { animation: hover 4s ease-in-out infinite; }
 }
+
+/* ---------- Going public (15 Dec 2026): a long page says where everything is ---------- */
+.j-contents { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.j-contents a { min-height: 40px; display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border: 2px solid var(--line); border-radius: 999px; background: rgba(27, 20, 70, 0.6); color: var(--ink); font-size: 15px; font-weight: 800; text-decoration: none; }
+.j-contents a:hover, .j-contents a:focus-visible { border-color: var(--ink); background: var(--sky-mid); outline: none; }
+.j-contents span { font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif; }
+.j-see-kids { margin-top: 10px; }
+.j-see-kids a { color: inherit; }
+h2[id], h3[id] { scroll-margin-top: 16px; }
+.j-more { margin-top: 14px; border: 2px solid var(--line); border-radius: 16px; padding: 0 14px; background: rgba(27, 20, 70, 0.45); }
+.j-more summary { min-height: 48px; display: flex; align-items: center; font-weight: 800; cursor: pointer; }
+.j-more summary:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; border-radius: 12px; }
+.j-more[open] { padding-bottom: 12px; }
+.j-more h4:first-of-type { margin-top: 4px; }
+@media (max-width: 520px) { .j-contents { gap: 6px; } .j-contents a { min-height: 36px; padding: 3px 10px; font-size: 14px; } }
