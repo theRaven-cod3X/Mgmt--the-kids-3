@@ -1,6 +1,7 @@
 // Every site has a page called Community (owner, 15 Dec 2026). On Pip's places for kids and teenagers, and on the
 // crossroads, the forum and the guide open only after a guardian's question; the adults' site links straight to them.
 import { test } from 'node:test';
+import { COIN } from '../public/economy.js';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import path from 'node:path';
@@ -58,4 +59,10 @@ test('the adults’ community page is hidden until it runs: one switch, “Openi
   } finally { delete globalThis.document; }
   // The game uses the same switch: its community card is behind COMMUNITY_OPEN, for adults only.
   assert.match(read('public/app.js'), /COMMUNITY_OPEN && me && isAdult\(me\) \? card\(/);
+});
+
+test('the guide uses the game’s current symbol for the dukát', () => {
+  const guide = read('public/wiki.html');
+  assert.ok(guide.includes(`the dukát (${COIN.symbol})`));
+  assert.ok(guide.includes(`symbol ${COIN.symbol})`));
 });
