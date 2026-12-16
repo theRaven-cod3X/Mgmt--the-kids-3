@@ -136,4 +136,4 @@ built from text, the forum's and the wiki's sign-in, and the DAO tick box.
   Firebase Auth, push or analytics: each breaks a rule in `ai/RULES.md`.
 - `office.db` is a second database that stays a local SQLite file whatever `STORAGE` says: it holds the
   name-and-password credentials, so it must be backed up with `life.db` (B1).
-- Fixed B1-B3, B5-B8, B10 on `claude/project-thread-e82141`; B4 waits for the owner's choice.
+- Fixed B1-B8 and B10 on `claude/project-thread-e82141` (B4: forgotten wallets appear in the tag log only as a hash).

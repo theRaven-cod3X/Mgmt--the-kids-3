@@ -4,10 +4,9 @@ Asked by the owner (RTPP): review the security and database setups, and check th
 for the crypto side and for Firebase. This is a report only: nothing is fixed until the owner approves a finding.
 Baseline on `main` (a5d7a1d): `node --test` 418 tests, 414 pass, 4 skipped, 0 failed.
 
-**Status.** Fixed on branch `claude/project-thread-e82141`, one commit each, waiting for the owner's approval before
-it is pushed: B1, B2, B3, B5, B6, B7, B8, B10 (423 tests, 419 pass, 4 skipped; type check 0 errors; 0 sentences
-waiting for translation). Open: B4 (the owner chooses: a time limit for the tag log, or a hash in place of a forgotten
-wallet's address) and B9 (information only).
+**Status.** The owner approved B1-B8, then "push commit all". Fixed on branch `claude/project-thread-e82141`, one
+commit each: B1-B8 and B10 (423 tests, 419 pass, 4 skipped; type check 0 errors; 0 sentences waiting for
+translation). B4: a forgotten wallet's tag-log lines carry `forgotten:<sha256 of the address>`. B9 is information only.
 
 Earlier reviews this builds on: [claude-review.md](claude-review.md) (C1-C11, P1-P5, all fixed but C11) and
 [claude-dao-audit.md](claude-dao-audit.md) (D1-D10 fixed, D11-D13 open).
