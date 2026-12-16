@@ -379,7 +379,7 @@ Nothing else goes there: no nickname, no wallet address, no drawing, and nothing
 
 **How long**
 
-- Shared games and accounts: until they are erased. Sign-in sessions: 30 days. A DAO wallet's last game time: until it leaves. NFT requests: until minted, a year at most (longer only while another NFT branches from one). Nightly copies of the database: 14 days. Decided reports: six months. Request counts and the key for reports: in memory only, for a minute or a day. What is on your device stays until you erase it there
+- Shared games and accounts: until they are erased. Sign-in sessions: 30 days. A DAO wallet's last game time: until it leaves. NFT requests: until minted, a year at most (longer only while another NFT branches from one). Nightly copies of the databases: 14 days. Decided reports: six months. Request counts and the key for reports: in memory only, for a minute or a day. What is on your device stays until you erase it there
 
 **Your rights**
 
