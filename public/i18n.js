@@ -2,6 +2,13 @@
 /** @type {Record<string, Record<string, string>>} each language's sentences, keyed by the English sentence */
 const WORDS = {
  "cs": {
+  "Community": "Komunita",
+  "The forum and the guide, for adults: talk about the game, and read the Charter of the DAO. Until they open, a demo of both explains the project.": "Fórum a průvodce, pro dospělé: povídejte si o hře a čtěte Chartu DAO. Než se otevřou, ukázka obou vysvětluje projekt.",
+  "Kids": "Děti",
+  "Teens": "Teenageři",
+  "Adults": "Dospělí",
+  "Seniors": "Senioři",
+  "In the menu: four ages, as on Pip’s other sites. Kids and Teens open Pip’s garden and workshop; Adults and Seniors stay here, and Seniors turns on Bigger and slower.": "V nabídce: čtyři věkové skupiny, jako na Pipových ostatních stránkách. Děti a Teenageři otevřou Pipovu zahradu a dílnu; Dospělí a Senioři zůstanou tady a Senioři zapnou Větší a pomalejší.",
   "Get it as an NFT": "Získat jako NFT",
   "Or type the digits": "Nebo čísla napiš",
   "Sign in with Google": "Přihlásit se přes Google",
@@ -856,6 +863,13 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat s Pip Botem"
  },
  "sk": {
+  "Community": "Komunita",
+  "The forum and the guide, for adults: talk about the game, and read the Charter of the DAO. Until they open, a demo of both explains the project.": "Fórum a sprievodca, pre dospelých: rozprávajte sa o hre a čítajte Chartu DAO. Kým sa otvoria, ukážka oboch vysvetľuje projekt.",
+  "Kids": "Deti",
+  "Teens": "Tínedžeri",
+  "Adults": "Dospelí",
+  "Seniors": "Seniori",
+  "In the menu: four ages, as on Pip’s other sites. Kids and Teens open Pip’s garden and workshop; Adults and Seniors stay here, and Seniors turns on Bigger and slower.": "V ponuke: štyri vekové skupiny, ako na Pipových ďalších stránkach. Deti a Tínedžeri otvoria Pipovu záhradu a dielňu; Dospelí a Seniori zostanú tu a Seniori zapnú Väčšie a pomalšie.",
   "Get it as an NFT": "Získať ako NFT",
   "Or type the digits": "Alebo čísla napíš",
   "Sign in with Google": "Prihlásiť sa cez Google",
@@ -1710,6 +1724,13 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat s Pip Botom"
  },
  "pl": {
+  "Community": "Społeczność",
+  "The forum and the guide, for adults: talk about the game, and read the Charter of the DAO. Until they open, a demo of both explains the project.": "Forum i przewodnik, dla dorosłych: rozmawiaj o grze i czytaj Kartę DAO. Zanim się otworzą, ich wersja demo wyjaśnia projekt.",
+  "Kids": "Dzieci",
+  "Teens": "Nastolatki",
+  "Adults": "Dorośli",
+  "Seniors": "Seniorzy",
+  "In the menu: four ages, as on Pip’s other sites. Kids and Teens open Pip’s garden and workshop; Adults and Seniors stay here, and Seniors turns on Bigger and slower.": "W menu: cztery grupy wieku, jak na innych stronach Pipa. Dzieci i Nastolatki otwierają ogród i warsztat Pipa; Dorośli i Seniorzy zostają tutaj, a Seniorzy włączają Większe i wolniejsze.",
   "Get it as an NFT": "Odbierz jako NFT",
   "Or type the digits": "Albo wpisz cyfry",
   "Sign in with Google": "Zaloguj się przez Google",
@@ -2564,6 +2585,13 @@ const WORDS = {
   "Chat with Pip the Bot": "Czat z Pip Botem"
  },
  "uk": {
+  "Community": "Спільнота",
+  "The forum and the guide, for adults: talk about the game, and read the Charter of the DAO. Until they open, a demo of both explains the project.": "Форум і путівник, для дорослих: говоріть про гру й читайте Хартію DAO. Поки вони не відкрилися, демо обох пояснює проєкт.",
+  "Kids": "Діти",
+  "Teens": "Підлітки",
+  "Adults": "Дорослі",
+  "Seniors": "Літні",
+  "In the menu: four ages, as on Pip’s other sites. Kids and Teens open Pip’s garden and workshop; Adults and Seniors stay here, and Seniors turns on Bigger and slower.": "У меню: чотири віки, як на інших сайтах Піпа. Діти й Підлітки відкривають сад і майстерню Піпа; Дорослі й Літні залишаються тут, а Літні вмикають Більше й повільніше.",
   "Get it as an NFT": "Отримати як NFT",
   "Or type the digits": "Або введи цифри",
   "Sign in with Google": "Увійти через Google",
@@ -3418,6 +3446,13 @@ const WORDS = {
   "Chat with Pip the Bot": "Чат із Піп-ботом"
  },
  "ru": {
+  "Community": "Сообщество",
+  "The forum and the guide, for adults: talk about the game, and read the Charter of the DAO. Until they open, a demo of both explains the project.": "Форум и путеводитель, для взрослых: говорите об игре и читайте Хартию DAO. Пока они не открылись, демо обоих объясняет проект.",
+  "Kids": "Дети",
+  "Teens": "Подростки",
+  "Adults": "Взрослые",
+  "Seniors": "Пожилые",
+  "In the menu: four ages, as on Pip’s other sites. Kids and Teens open Pip’s garden and workshop; Adults and Seniors stay here, and Seniors turns on Bigger and slower.": "В меню: четыре возраста, как на других сайтах Пипа. Дети и Подростки открывают сад и мастерскую Пипа; Взрослые и Пожилые остаются здесь, а Пожилые включают Крупнее и медленнее.",
   "Get it as an NFT": "Получить как NFT",
   "Or type the digits": "Или введи цифры",
   "Sign in with Google": "Войти через Google",
@@ -4272,6 +4307,13 @@ const WORDS = {
   "Chat with Pip the Bot": "Чат с Пип-ботом"
  },
  "de": {
+  "Community": "Community",
+  "The forum and the guide, for adults: talk about the game, and read the Charter of the DAO. Until they open, a demo of both explains the project.": "Das Forum und der Leitfaden, für Erwachsene: über das Spiel reden und die Charta der DAO lesen. Bis sie öffnen, erklärt eine Demo von beiden das Projekt.",
+  "Kids": "Kinder",
+  "Teens": "Teens",
+  "Adults": "Erwachsene",
+  "Seniors": "Senioren",
+  "In the menu: four ages, as on Pip’s other sites. Kids and Teens open Pip’s garden and workshop; Adults and Seniors stay here, and Seniors turns on Bigger and slower.": "Im Menü: vier Altersgruppen, wie auf Pips anderen Seiten. Kinder und Teens öffnen Pips Garten und Werkstatt; Erwachsene und Senioren bleiben hier, und Senioren schaltet Größer und langsamer ein.",
   "Get it as an NFT": "Als NFT holen",
   "Or type the digits": "Oder tippe die Ziffern",
   "Sign in with Google": "Mit Google anmelden",
@@ -5126,6 +5168,13 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat mit Pip dem Bot"
  },
  "nl": {
+  "Community": "Gemeenschap",
+  "The forum and the guide, for adults: talk about the game, and read the Charter of the DAO. Until they open, a demo of both explains the project.": "Het forum en de gids, voor volwassenen: praat over het spel en lees het Handvest van de DAO. Tot ze opengaan, legt een demo van beide het project uit.",
+  "Kids": "Kinderen",
+  "Teens": "Tieners",
+  "Adults": "Volwassenen",
+  "Seniors": "Senioren",
+  "In the menu: four ages, as on Pip’s other sites. Kids and Teens open Pip’s garden and workshop; Adults and Seniors stay here, and Seniors turns on Bigger and slower.": "In het menu: vier leeftijden, zoals op Pips andere sites. Kinderen en Tieners openen Pips tuin en werkplaats; Volwassenen en Senioren blijven hier, en Senioren zet Groter en trager aan.",
   "Get it as an NFT": "Ontvang als NFT",
   "Or type the digits": "Of typ de cijfers",
   "Sign in with Google": "Inloggen met Google",
@@ -5980,6 +6029,13 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat met Pip de Bot"
  },
  "da": {
+  "Community": "Fællesskab",
+  "The forum and the guide, for adults: talk about the game, and read the Charter of the DAO. Until they open, a demo of both explains the project.": "Forummet og guiden, for voksne: tal om spillet, og læs DAO’ens charter. Indtil de åbner, forklarer en demo af begge projektet.",
+  "Kids": "Børn",
+  "Teens": "Teenagere",
+  "Adults": "Voksne",
+  "Seniors": "Seniorer",
+  "In the menu: four ages, as on Pip’s other sites. Kids and Teens open Pip’s garden and workshop; Adults and Seniors stay here, and Seniors turns on Bigger and slower.": "I menuen: fire aldre, som på Pips andre sider. Børn og Teenagere åbner Pips have og værksted; Voksne og Seniorer bliver her, og Seniorer slår Større og langsommere til.",
   "Get it as an NFT": "Få den som NFT",
   "Or type the digits": "Eller skriv cifrene",
   "Sign in with Google": "Log ind med Google",
@@ -6834,6 +6890,13 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat med Pip Botten"
  },
  "sv": {
+  "Community": "Gemenskap",
+  "The forum and the guide, for adults: talk about the game, and read the Charter of the DAO. Until they open, a demo of both explains the project.": "Forumet och guiden, för vuxna: prata om spelet och läs DAO:ns stadga. Tills de öppnar förklarar en demo av båda projektet.",
+  "Kids": "Barn",
+  "Teens": "Tonåringar",
+  "Adults": "Vuxna",
+  "Seniors": "Seniorer",
+  "In the menu: four ages, as on Pip’s other sites. Kids and Teens open Pip’s garden and workshop; Adults and Seniors stay here, and Seniors turns on Bigger and slower.": "I menyn: fyra åldrar, som på Pips andra sidor. Barn och Tonåringar öppnar Pips trädgård och verkstad; Vuxna och Seniorer stannar här, och Seniorer slår på Större och långsammare.",
   "Get it as an NFT": "Hämta som NFT",
   "Or type the digits": "Eller skriv siffrorna",
   "Sign in with Google": "Logga in med Google",
@@ -7688,6 +7751,13 @@ const WORDS = {
   "Chat with Pip the Bot": "Chatta med Pip Botten"
  },
  "es": {
+  "Community": "Comunidad",
+  "The forum and the guide, for adults: talk about the game, and read the Charter of the DAO. Until they open, a demo of both explains the project.": "El foro y la guía, para adultos: habla del juego y lee la Carta de la DAO. Hasta que abran, una demo de ambos explica el proyecto.",
+  "Kids": "Niños",
+  "Teens": "Adolescentes",
+  "Adults": "Adultos",
+  "Seniors": "Mayores",
+  "In the menu: four ages, as on Pip’s other sites. Kids and Teens open Pip’s garden and workshop; Adults and Seniors stay here, and Seniors turns on Bigger and slower.": "En el menú: cuatro edades, como en los otros sitios de Pip. Niños y Adolescentes abren el jardín y el taller de Pip; Adultos y Mayores se quedan aquí, y Mayores activa Más grande y más lento.",
   "Get it as an NFT": "Obtenerlo como NFT",
   "Or type the digits": "O escribe los dígitos",
   "Sign in with Google": "Entrar con Google",
@@ -8542,6 +8612,13 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat con Pip el Bot"
  },
  "fr": {
+  "Community": "Communauté",
+  "The forum and the guide, for adults: talk about the game, and read the Charter of the DAO. Until they open, a demo of both explains the project.": "Le forum et le guide, pour les adultes : parlez du jeu et lisez la Charte de la DAO. En attendant leur ouverture, une démo des deux explique le projet.",
+  "Kids": "Enfants",
+  "Teens": "Ados",
+  "Adults": "Adultes",
+  "Seniors": "Seniors",
+  "In the menu: four ages, as on Pip’s other sites. Kids and Teens open Pip’s garden and workshop; Adults and Seniors stay here, and Seniors turns on Bigger and slower.": "Dans le menu : quatre âges, comme sur les autres sites de Pip. Enfants et Ados ouvrent le jardin et l’atelier de Pip ; Adultes et Seniors restent ici, et Seniors active Plus grand et plus lent.",
   "Get it as an NFT": "L’obtenir en NFT",
   "Or type the digits": "Ou tape les chiffres",
   "Sign in with Google": "Se connecter avec Google",
@@ -9396,6 +9473,13 @@ const WORDS = {
   "Chat with Pip the Bot": "Discuter avec Pip le Bot"
  },
  "it": {
+  "Community": "Comunità",
+  "The forum and the guide, for adults: talk about the game, and read the Charter of the DAO. Until they open, a demo of both explains the project.": "Il forum e la guida, per adulti: parla del gioco e leggi la Carta della DAO. Finché non aprono, una demo di entrambi spiega il progetto.",
+  "Kids": "Bambini",
+  "Teens": "Ragazzi",
+  "Adults": "Adulti",
+  "Seniors": "Anziani",
+  "In the menu: four ages, as on Pip’s other sites. Kids and Teens open Pip’s garden and workshop; Adults and Seniors stay here, and Seniors turns on Bigger and slower.": "Nel menu: quattro età, come negli altri siti di Pip. Bambini e Ragazzi aprono il giardino e il laboratorio di Pip; Adulti e Anziani restano qui, e Anziani attiva Più grande e più lento.",
   "Get it as an NFT": "Ottienilo come NFT",
   "Or type the digits": "Oppure digita le cifre",
   "Sign in with Google": "Entra con Google",
@@ -10250,6 +10334,13 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat con Pip il Bot"
  },
  "pt": {
+  "Community": "Comunidade",
+  "The forum and the guide, for adults: talk about the game, and read the Charter of the DAO. Until they open, a demo of both explains the project.": "O fórum e o guia, para adultos: fale sobre o jogo e leia a Carta da DAO. Até abrirem, uma demonstração de ambos explica o projeto.",
+  "Kids": "Crianças",
+  "Teens": "Adolescentes",
+  "Adults": "Adultos",
+  "Seniors": "Idosos",
+  "In the menu: four ages, as on Pip’s other sites. Kids and Teens open Pip’s garden and workshop; Adults and Seniors stay here, and Seniors turns on Bigger and slower.": "No menu: quatro idades, como nos outros sites do Pip. Crianças e Adolescentes abrem o jardim e a oficina do Pip; Adultos e Idosos ficam aqui, e Idosos liga Maior e mais lento.",
   "Get it as an NFT": "Obter como NFT",
   "Or type the digits": "Ou digita os números",
   "Sign in with Google": "Entrar com Google",
@@ -11104,6 +11195,13 @@ const WORDS = {
   "Chat with Pip the Bot": "Conversar com o Pip, o Bot"
  },
  "zh": {
+  "Community": "社区",
+  "The forum and the guide, for adults: talk about the game, and read the Charter of the DAO. Until they open, a demo of both explains the project.": "论坛和指南，供成年人使用：聊聊游戏，阅读 DAO 的宪章。在它们开放之前，两者的演示会介绍这个项目。",
+  "Kids": "儿童",
+  "Teens": "青少年",
+  "Adults": "成人",
+  "Seniors": "长者",
+  "In the menu: four ages, as on Pip’s other sites. Kids and Teens open Pip’s garden and workshop; Adults and Seniors stay here, and Seniors turns on Bigger and slower.": "菜单里有四个年龄段，和 Pip 的其他网站一样。儿童和青少年会打开 Pip 的花园和工作室；成人和长者留在这里，长者会打开“更大更慢”。",
   "Get it as an NFT": "领取 NFT",
   "Or type the digits": "或直接输入数字",
   "Sign in with Google": "用 Google 登录",
@@ -11958,6 +12056,13 @@ const WORDS = {
   "Chat with Pip the Bot": "和机器人 Pip 聊天"
  },
  "ja": {
+  "Community": "コミュニティ",
+  "The forum and the guide, for adults: talk about the game, and read the Charter of the DAO. Until they open, a demo of both explains the project.": "大人のためのフォーラムとガイド：ゲームについて話し、DAOの憲章を読めます。開くまでは、両方のデモがプロジェクトを説明します。",
+  "Kids": "子ども",
+  "Teens": "ティーン",
+  "Adults": "大人",
+  "Seniors": "シニア",
+  "In the menu: four ages, as on Pip’s other sites. Kids and Teens open Pip’s garden and workshop; Adults and Seniors stay here, and Seniors turns on Bigger and slower.": "メニューに4つの年代があります。Pipのほかのサイトと同じです。子どもとティーンはPipの庭と工房を開きます。大人とシニアはここにとどまり、シニアは「大きく、ゆっくり」をオンにします。",
   "Get it as an NFT": "NFTとして受け取る",
   "Or type the digits": "数字を入力することもできます",
   "Sign in with Google": "Google でログイン",
@@ -12812,6 +12917,13 @@ const WORDS = {
   "Chat with Pip the Bot": "ボットのピップとチャット"
  },
  "ar": {
+  "Community": "المجتمع",
+  "The forum and the guide, for adults: talk about the game, and read the Charter of the DAO. Until they open, a demo of both explains the project.": "المنتدى والدليل، للبالغين: تحدّث عن اللعبة واقرأ ميثاق الـDAO. إلى أن يُفتحا، يشرح عرضٌ تجريبي لكليهما المشروع.",
+  "Kids": "الأطفال",
+  "Teens": "المراهقون",
+  "Adults": "البالغون",
+  "Seniors": "كبار السن",
+  "In the menu: four ages, as on Pip’s other sites. Kids and Teens open Pip’s garden and workshop; Adults and Seniors stay here, and Seniors turns on Bigger and slower.": "في القائمة: أربع أعمار، كما في مواقع بيب الأخرى. الأطفال والمراهقون يفتحون حديقة بيب وورشته؛ البالغون وكبار السن يبقون هنا، وكبار السن يشغّل «أكبر وأبطأ».",
   "Get it as an NFT": "احصل عليه كرمز NFT",
   "Or type the digits": "أو اكتب الأرقام",
   "Sign in with Google": "تسجيل الدخول عبر Google",
@@ -13666,6 +13778,13 @@ const WORDS = {
   "Chat with Pip the Bot": "الدردشة مع بيب الروبوت"
  },
  "he": {
+  "Community": "קהילה",
+  "The forum and the guide, for adults: talk about the game, and read the Charter of the DAO. Until they open, a demo of both explains the project.": "הפורום והמדריך, למבוגרים: דברו על המשחק וקראו את אמנת ה-DAO. עד שייפתחו, הדגמה של שניהם מסבירה את הפרויקט.",
+  "Kids": "ילדים",
+  "Teens": "בני נוער",
+  "Adults": "מבוגרים",
+  "Seniors": "גיל הזהב",
+  "In the menu: four ages, as on Pip’s other sites. Kids and Teens open Pip’s garden and workshop; Adults and Seniors stay here, and Seniors turns on Bigger and slower.": "בתפריט: ארבעה גילים, כמו באתרים האחרים של פיפ. ילדים ובני נוער פותחים את הגן ואת הסדנה של פיפ; מבוגרים וגיל הזהב נשארים כאן, וגיל הזהב מפעיל את „גדול ואיטי יותר”.",
   "Get it as an NFT": "לקבל כ-NFT",
   "Or type the digits": "או הקלד את הספרות",
   "Sign in with Google": "כניסה עם Google",
@@ -14520,6 +14639,13 @@ const WORDS = {
   "Chat with Pip the Bot": "צ׳אט עם פיפ הבוט"
  },
  "vi": {
+  "Community": "Cộng đồng",
+  "The forum and the guide, for adults: talk about the game, and read the Charter of the DAO. Until they open, a demo of both explains the project.": "Diễn đàn và cẩm nang, dành cho người lớn: trò chuyện về trò chơi và đọc Hiến chương của DAO. Trong lúc chờ mở, bản demo của cả hai giới thiệu dự án.",
+  "Kids": "Trẻ em",
+  "Teens": "Thiếu niên",
+  "Adults": "Người lớn",
+  "Seniors": "Người cao tuổi",
+  "In the menu: four ages, as on Pip’s other sites. Kids and Teens open Pip’s garden and workshop; Adults and Seniors stay here, and Seniors turns on Bigger and slower.": "Trong menu: bốn độ tuổi, giống các trang khác của Pip. Trẻ em và Thiếu niên mở khu vườn và xưởng của Pip; Người lớn và Người cao tuổi ở lại đây, và Người cao tuổi bật To hơn và chậm hơn.",
   "Get it as an NFT": "Nhận dưới dạng NFT",
   "Or type the digits": "Hoặc gõ các chữ số",
   "Sign in with Google": "Đăng nhập bằng Google",
@@ -15374,6 +15500,13 @@ const WORDS = {
   "Chat with Pip the Bot": "Trò chuyện với Pip Bot"
  },
  "id": {
+  "Community": "Komunitas",
+  "The forum and the guide, for adults: talk about the game, and read the Charter of the DAO. Until they open, a demo of both explains the project.": "Forum dan panduan, untuk orang dewasa: bicarakan gimnya dan baca Piagam DAO. Sampai keduanya dibuka, demo keduanya menjelaskan proyek ini.",
+  "Kids": "Anak-anak",
+  "Teens": "Remaja",
+  "Adults": "Dewasa",
+  "Seniors": "Lansia",
+  "In the menu: four ages, as on Pip’s other sites. Kids and Teens open Pip’s garden and workshop; Adults and Seniors stay here, and Seniors turns on Bigger and slower.": "Di menu: empat usia, seperti di situs Pip lainnya. Anak-anak dan Remaja membuka taman dan bengkel Pip; Dewasa dan Lansia tetap di sini, dan Lansia menyalakan Lebih besar dan lebih lambat.",
   "Get it as an NFT": "Dapatkan sebagai NFT",
   "Or type the digits": "Atau ketik angkanya",
   "Sign in with Google": "Masuk dengan Google",
@@ -16228,6 +16361,13 @@ const WORDS = {
   "Chat with Pip the Bot": "Ngobrol dengan Pip si Bot"
  },
  "tr": {
+  "Community": "Topluluk",
+  "The forum and the guide, for adults: talk about the game, and read the Charter of the DAO. Until they open, a demo of both explains the project.": "Yetişkinler için forum ve rehber: oyun hakkında konuşun ve DAO’nun Şartı’nı okuyun. Açılana kadar ikisinin demosu projeyi anlatır.",
+  "Kids": "Çocuklar",
+  "Teens": "Gençler",
+  "Adults": "Yetişkinler",
+  "Seniors": "Yaşlılar",
+  "In the menu: four ages, as on Pip’s other sites. Kids and Teens open Pip’s garden and workshop; Adults and Seniors stay here, and Seniors turns on Bigger and slower.": "Menüde: Pip’in diğer sitelerindeki gibi dört yaş grubu. Çocuklar ve Gençler Pip’in bahçesini ve atölyesini açar; Yetişkinler ve Yaşlılar burada kalır, Yaşlılar da Daha büyük ve daha yavaş’ı açar.",
   "Get it as an NFT": "NFT olarak al",
   "Or type the digits": "Ya da rakamları yaz",
   "Sign in with Google": "Google ile giriş yap",
@@ -17082,6 +17222,13 @@ const WORDS = {
   "Chat with Pip the Bot": "Pip Bot ile sohbet"
  },
  "el": {
+  "Community": "Κοινότητα",
+  "The forum and the guide, for adults: talk about the game, and read the Charter of the DAO. Until they open, a demo of both explains the project.": "Το φόρουμ και ο οδηγός, για ενήλικες: μιλήστε για το παιχνίδι και διαβάστε τον Χάρτη του DAO. Μέχρι να ανοίξουν, μια επίδειξη και των δύο εξηγεί το έργο.",
+  "Kids": "Παιδιά",
+  "Teens": "Έφηβοι",
+  "Adults": "Ενήλικες",
+  "Seniors": "Ηλικιωμένοι",
+  "In the menu: four ages, as on Pip’s other sites. Kids and Teens open Pip’s garden and workshop; Adults and Seniors stay here, and Seniors turns on Bigger and slower.": "Στο μενού: τέσσερις ηλικίες, όπως στους άλλους ιστότοπους του Πιπ. Τα Παιδιά και οι Έφηβοι ανοίγουν τον κήπο και το εργαστήρι του Πιπ· οι Ενήλικες και οι Ηλικιωμένοι μένουν εδώ, και οι Ηλικιωμένοι ανάβουν το Μεγαλύτερο και πιο αργό.",
   "Get it as an NFT": "Απόκτησέ το ως NFT",
   "Or type the digits": "Ή πληκτρολόγησε τα ψηφία",
   "Sign in with Google": "Σύνδεση με Google",
@@ -17936,6 +18083,13 @@ const WORDS = {
   "Chat with Pip the Bot": "Συνομιλία με τον Pip το Bot"
  },
  "ro": {
+  "Community": "Comunitate",
+  "The forum and the guide, for adults: talk about the game, and read the Charter of the DAO. Until they open, a demo of both explains the project.": "Forumul și ghidul, pentru adulți: vorbiți despre joc și citiți Carta DAO. Până se deschid, o demonstrație a amândurora explică proiectul.",
+  "Kids": "Copii",
+  "Teens": "Adolescenți",
+  "Adults": "Adulți",
+  "Seniors": "Seniori",
+  "In the menu: four ages, as on Pip’s other sites. Kids and Teens open Pip’s garden and workshop; Adults and Seniors stay here, and Seniors turns on Bigger and slower.": "În meniu: patru vârste, ca pe celelalte site-uri ale lui Pip. Copii și Adolescenți deschid grădina și atelierul lui Pip; Adulți și Seniori rămân aici, iar Seniori pornește Mai mare și mai încet.",
   "Get it as an NFT": "Obține-l ca NFT",
   "Or type the digits": "Sau tastează cifrele",
   "Sign in with Google": "Intră cu Google",
@@ -18790,6 +18944,13 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat cu Pip Botul"
  },
  "hu": {
+  "Community": "Közösség",
+  "The forum and the guide, for adults: talk about the game, and read the Charter of the DAO. Until they open, a demo of both explains the project.": "A fórum és az útmutató, felnőtteknek: beszélgess a játékról, és olvasd a DAO chartáját. Amíg meg nem nyílnak, mindkettő bemutatója elmagyarázza a projektet.",
+  "Kids": "Gyerekek",
+  "Teens": "Tinik",
+  "Adults": "Felnőttek",
+  "Seniors": "Idősek",
+  "In the menu: four ages, as on Pip’s other sites. Kids and Teens open Pip’s garden and workshop; Adults and Seniors stay here, and Seniors turns on Bigger and slower.": "A menüben: négy korosztály, mint Pip többi oldalán. A Gyerekek és a Tinik Pip kertjét és műhelyét nyitják meg; a Felnőttek és az Idősek itt maradnak, az Idősek pedig bekapcsolja a Nagyobb és lassabb módot.",
   "Get it as an NFT": "Kérd NFT-ként",
   "Or type the digits": "Vagy írd be a számjegyeket",
   "Sign in with Google": "Bejelentkezés Google-lel",
@@ -19644,6 +19805,13 @@ const WORDS = {
   "Chat with Pip the Bot": "Csevegés Pippel, a bottal"
  },
  "fi": {
+  "Community": "Yhteisö",
+  "The forum and the guide, for adults: talk about the game, and read the Charter of the DAO. Until they open, a demo of both explains the project.": "Foorumi ja opas aikuisille: puhu pelistä ja lue DAO:n peruskirja. Kunnes ne avautuvat, molempien esittely kertoo projektista.",
+  "Kids": "Lapset",
+  "Teens": "Nuoret",
+  "Adults": "Aikuiset",
+  "Seniors": "Seniorit",
+  "In the menu: four ages, as on Pip’s other sites. Kids and Teens open Pip’s garden and workshop; Adults and Seniors stay here, and Seniors turns on Bigger and slower.": "Valikossa: neljä ikää, kuten Pipin muilla sivuilla. Lapset ja Nuoret avaavat Pipin puutarhan ja verstaan; Aikuiset ja Seniorit pysyvät täällä, ja Seniorit kytkee päälle Isompi ja hitaampi.",
   "Get it as an NFT": "Hanki NFT:nä",
   "Or type the digits": "Tai kirjoita numerot",
   "Sign in with Google": "Kirjaudu Googlella",
@@ -20498,6 +20666,13 @@ const WORDS = {
   "Chat with Pip the Bot": "Juttele Pip-botin kanssa"
  },
  "ko": {
+  "Community": "커뮤니티",
+  "The forum and the guide, for adults: talk about the game, and read the Charter of the DAO. Until they open, a demo of both explains the project.": "어른을 위한 포럼과 안내서: 게임 이야기를 나누고 DAO 헌장을 읽어요. 열리기 전까지는 둘의 데모가 프로젝트를 설명해요.",
+  "Kids": "어린이",
+  "Teens": "청소년",
+  "Adults": "어른",
+  "Seniors": "어르신",
+  "In the menu: four ages, as on Pip’s other sites. Kids and Teens open Pip’s garden and workshop; Adults and Seniors stay here, and Seniors turns on Bigger and slower.": "메뉴에 네 가지 나이가 있어요. Pip의 다른 사이트와 같아요. 어린이와 청소년은 Pip의 정원과 작업실을 열고, 어른과 어르신은 여기 머물러요. 어르신은 크게, 천천히를 켭니다.",
   "Get it as an NFT": "NFT로 받기",
   "Or type the digits": "숫자를 직접 입력해도 돼요",
   "Sign in with Google": "Google로 로그인",
@@ -21352,6 +21527,13 @@ const WORDS = {
   "Chat with Pip the Bot": "봇 핍과 채팅"
  },
  "hi": {
+  "Community": "समुदाय",
+  "The forum and the guide, for adults: talk about the game, and read the Charter of the DAO. Until they open, a demo of both explains the project.": "वयस्कों के लिए फ़ोरम और गाइड: खेल के बारे में बात करें और DAO का चार्टर पढ़ें। जब तक वे खुलते नहीं, दोनों का डेमो प्रोजेक्ट समझाता है।",
+  "Kids": "बच्चे",
+  "Teens": "किशोर",
+  "Adults": "वयस्क",
+  "Seniors": "बुज़ुर्ग",
+  "In the menu: four ages, as on Pip’s other sites. Kids and Teens open Pip’s garden and workshop; Adults and Seniors stay here, and Seniors turns on Bigger and slower.": "मेन्यू में: चार उम्र, जैसे पिप की दूसरी साइटों पर। बच्चे और किशोर पिप का बगीचा और कार्यशाला खोलते हैं; वयस्क और बुज़ुर्ग यहीं रहते हैं, और बुज़ुर्ग \"बड़ा और धीमा\" चालू करता है।",
   "Get it as an NFT": "NFT के रूप में पाएं",
   "Or type the digits": "या अंक टाइप करें",
   "Sign in with Google": "Google से साइन इन करें",
@@ -22206,6 +22388,13 @@ const WORDS = {
   "Chat with Pip the Bot": "पिप बॉट से चैट"
  },
  "bn": {
+  "Community": "সম্প্রদায়",
+  "The forum and the guide, for adults: talk about the game, and read the Charter of the DAO. Until they open, a demo of both explains the project.": "প্রাপ্তবয়স্কদের জন্য ফোরাম আর গাইড: খেলা নিয়ে কথা বলুন আর DAO-র সনদ পড়ুন। খোলার আগ পর্যন্ত দুটোরই ডেমো প্রকল্পটি বুঝিয়ে দেয়।",
+  "Kids": "শিশু",
+  "Teens": "কিশোর",
+  "Adults": "প্রাপ্তবয়স্ক",
+  "Seniors": "প্রবীণ",
+  "In the menu: four ages, as on Pip’s other sites. Kids and Teens open Pip’s garden and workshop; Adults and Seniors stay here, and Seniors turns on Bigger and slower.": "মেনুতে: চারটি বয়স, পিপের অন্য সাইটগুলোর মতো। শিশু ও কিশোর পিপের বাগান আর কারখানা খোলে; প্রাপ্তবয়স্ক ও প্রবীণ এখানেই থাকে, আর প্রবীণ \"আরও বড় ও ধীর\" চালু করে।",
   "Get it as an NFT": "NFT হিসেবে নিন",
   "Or type the digits": "অথবা সংখ্যাগুলো টাইপ করো",
   "Sign in with Google": "Google দিয়ে সাইন ইন করুন",
@@ -23060,6 +23249,13 @@ const WORDS = {
   "Chat with Pip the Bot": "পিপ বটের সঙ্গে চ্যাট"
  },
  "sw": {
+  "Community": "Jumuiya",
+  "The forum and the guide, for adults: talk about the game, and read the Charter of the DAO. Until they open, a demo of both explains the project.": "Jukwaa na mwongozo, kwa watu wazima: zungumza kuhusu mchezo na usome Mkataba wa DAO. Hadi vifunguliwe, onyesho la vyote viwili linaeleza mradi.",
+  "Kids": "Watoto",
+  "Teens": "Vijana",
+  "Adults": "Watu wazima",
+  "Seniors": "Wazee",
+  "In the menu: four ages, as on Pip’s other sites. Kids and Teens open Pip’s garden and workshop; Adults and Seniors stay here, and Seniors turns on Bigger and slower.": "Kwenye menyu: rika nne, kama kwenye tovuti nyingine za Pip. Watoto na Vijana hufungua bustani na karakana ya Pip; Watu wazima na Wazee hubaki hapa, na Wazee huwasha Kubwa zaidi na polepole zaidi.",
   "Get it as an NFT": "Ipate kama NFT",
   "Or type the digits": "Au andika tarakimu",
   "Sign in with Google": "Ingia kwa Google",
@@ -23914,6 +24110,13 @@ const WORDS = {
   "Chat with Pip the Bot": "Ongea na Pip Roboti"
  },
  "no": {
+  "Community": "Fellesskap",
+  "The forum and the guide, for adults: talk about the game, and read the Charter of the DAO. Until they open, a demo of both explains the project.": "Forumet og guiden, for voksne: snakk om spillet og les DAO-ens charter. Til de åpner, forklarer en demo av begge prosjektet.",
+  "Kids": "Barn",
+  "Teens": "Tenåringer",
+  "Adults": "Voksne",
+  "Seniors": "Seniorer",
+  "In the menu: four ages, as on Pip’s other sites. Kids and Teens open Pip’s garden and workshop; Adults and Seniors stay here, and Seniors turns on Bigger and slower.": "I menyen: fire aldre, som på Pips andre sider. Barn og Tenåringer åpner Pips hage og verksted; Voksne og Seniorer blir her, og Seniorer slår på Større og saktere.",
   "Get it as an NFT": "Få den som NFT",
   "Or type the digits": "Eller skriv sifrene",
   "Sign in with Google": "Logg inn med Google",
@@ -24768,6 +24971,13 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat med Pip Boten"
  },
  "tl": {
+  "Community": "Komunidad",
+  "The forum and the guide, for adults: talk about the game, and read the Charter of the DAO. Until they open, a demo of both explains the project.": "Ang forum at ang gabay, para sa matatanda: pag-usapan ang laro at basahin ang Karta ng DAO. Habang hindi pa bukas, ipinapaliwanag ng demo ng dalawa ang proyekto.",
+  "Kids": "Mga bata",
+  "Teens": "Mga tinedyer",
+  "Adults": "Matatanda",
+  "Seniors": "Nakatatanda",
+  "In the menu: four ages, as on Pip’s other sites. Kids and Teens open Pip’s garden and workshop; Adults and Seniors stay here, and Seniors turns on Bigger and slower.": "Sa menu: apat na edad, gaya sa ibang site ni Pip. Binubuksan ng Mga bata at Mga tinedyer ang hardin at talyer ni Pip; nananatili rito ang Matatanda at Nakatatanda, at binubuksan ng Nakatatanda ang Mas malaki at mas mabagal.",
   "Get it as an NFT": "Kunin bilang NFT",
   "Or type the digits": "O i-type ang mga numero",
   "Sign in with Google": "Mag-sign in gamit ang Google",
@@ -25622,6 +25832,13 @@ const WORDS = {
   "Chat with Pip the Bot": "Makipag-chat kay Pip na Bot"
  },
  "th": {
+  "Community": "ชุมชน",
+  "The forum and the guide, for adults: talk about the game, and read the Charter of the DAO. Until they open, a demo of both explains the project.": "ฟอรัมและคู่มือสำหรับผู้ใหญ่: พูดคุยเรื่องเกม และอ่านกฎบัตรของ DAO ระหว่างที่ยังไม่เปิด เดโมของทั้งสองจะอธิบายโครงการ",
+  "Kids": "เด็ก",
+  "Teens": "วัยรุ่น",
+  "Adults": "ผู้ใหญ่",
+  "Seniors": "ผู้สูงวัย",
+  "In the menu: four ages, as on Pip’s other sites. Kids and Teens open Pip’s garden and workshop; Adults and Seniors stay here, and Seniors turns on Bigger and slower.": "ในเมนู: สี่ช่วงวัย เหมือนในเว็บอื่น ๆ ของพิป เด็กและวัยรุ่นจะเปิดสวนและโรงงานของพิป ผู้ใหญ่และผู้สูงวัยอยู่ที่นี่ และผู้สูงวัยจะเปิด \"ใหญ่ขึ้นและช้าลง\"",
   "Get it as an NFT": "รับเป็น NFT",
   "Or type the digits": "หรือพิมพ์ตัวเลข",
   "Sign in with Google": "ลงชื่อเข้าใช้ด้วย Google",
@@ -26476,6 +26693,13 @@ const WORDS = {
   "Chat with Pip the Bot": "แชตกับ Pip บอท"
  },
  "fa": {
+  "Community": "انجمن",
+  "The forum and the guide, for adults: talk about the game, and read the Charter of the DAO. Until they open, a demo of both explains the project.": "انجمن گفت‌وگو و راهنما، برای بزرگسالان: درباره بازی گفت‌وگو کنید و منشور DAO را بخوانید. تا وقتی باز شوند، نسخهٔ نمایشی هر دو پروژه را توضیح می‌دهد.",
+  "Kids": "کودکان",
+  "Teens": "نوجوانان",
+  "Adults": "بزرگسالان",
+  "Seniors": "سالمندان",
+  "In the menu: four ages, as on Pip’s other sites. Kids and Teens open Pip’s garden and workshop; Adults and Seniors stay here, and Seniors turns on Bigger and slower.": "در منو: چهار سن، مثل سایت‌های دیگر پیپ. کودکان و نوجوانان باغ و کارگاه پیپ را باز می‌کنند؛ بزرگسالان و سالمندان همین‌جا می‌مانند، و سالمندان «بزرگ‌تر و آهسته‌تر» را روشن می‌کند.",
   "Get it as an NFT": "دریافت به‌صورت NFT",
   "Or type the digits": "یا رقم‌ها را تایپ کن",
   "Sign in with Google": "ورود با Google",
@@ -27330,6 +27554,13 @@ const WORDS = {
   "Chat with Pip the Bot": "گفت‌وگو با پیپ ربات"
  },
  "ur": {
+  "Community": "کمیونٹی",
+  "The forum and the guide, for adults: talk about the game, and read the Charter of the DAO. Until they open, a demo of both explains the project.": "بالغوں کے لیے فورم اور گائیڈ: کھیل کے بارے میں بات کریں اور DAO کا چارٹر پڑھیں۔ جب تک یہ کھلتے نہیں، دونوں کا ڈیمو منصوبہ سمجھاتا ہے۔",
+  "Kids": "بچے",
+  "Teens": "نوعمر",
+  "Adults": "بالغ",
+  "Seniors": "بزرگ",
+  "In the menu: four ages, as on Pip’s other sites. Kids and Teens open Pip’s garden and workshop; Adults and Seniors stay here, and Seniors turns on Bigger and slower.": "مینو میں: چار عمریں، جیسے پِپ کی دوسری سائٹس پر۔ بچے اور نوعمر پِپ کا باغ اور ورکشاپ کھولتے ہیں؛ بالغ اور بزرگ یہیں رہتے ہیں، اور بزرگ \"بڑا اور آہستہ\" آن کرتا ہے۔",
   "Get it as an NFT": "NFT کے طور پر حاصل کریں",
   "Or type the digits": "یا ہندسے ٹائپ کریں",
   "Sign in with Google": "Google سے سائن اِن کریں",
@@ -28184,6 +28415,13 @@ const WORDS = {
   "Chat with Pip the Bot": "پِپ بوٹ سے چیٹ"
  },
  "ms": {
+  "Community": "Komuniti",
+  "The forum and the guide, for adults: talk about the game, and read the Charter of the DAO. Until they open, a demo of both explains the project.": "Forum dan panduan, untuk orang dewasa: berbual tentang permainan dan baca Piagam DAO. Sehingga ia dibuka, demo kedua-duanya menerangkan projek ini.",
+  "Kids": "Kanak-kanak",
+  "Teens": "Remaja",
+  "Adults": "Dewasa",
+  "Seniors": "Warga emas",
+  "In the menu: four ages, as on Pip’s other sites. Kids and Teens open Pip’s garden and workshop; Adults and Seniors stay here, and Seniors turns on Bigger and slower.": "Dalam menu: empat peringkat umur, seperti di laman Pip yang lain. Kanak-kanak dan Remaja membuka taman dan bengkel Pip; Dewasa dan Warga emas kekal di sini, dan Warga emas menghidupkan Lebih besar dan lebih perlahan.",
   "Get it as an NFT": "Dapatkan sebagai NFT",
   "Or type the digits": "Atau taip digitnya",
   "Sign in with Google": "Log masuk dengan Google",

@@ -7,11 +7,11 @@
 .has-shell { padding-top: var(--vn-top); padding-bottom: var(--vn-hud); }
 .vn-top { position: fixed; z-index: 31; top: 0; inset-inline: 0; background: var(--vn-marble); color: var(--vn-ink); padding-top: env(safe-area-inset-top); }
 .vn-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px clamp(14px, 5vw, 56px) 8px; }
-.vn-brand { display: flex; align-items: center; gap: 12px; min-width: 0; color: inherit; text-decoration: none; font-family: 'Fredoka', ui-rounded, 'Arial Rounded MT Bold', 'Segoe UI', system-ui, sans-serif; font-weight: 600; font-size: 24px; line-height: 1.05; white-space: nowrap; }
+.vn-brand { flex: 1 1 auto; display: flex; align-items: center; gap: 12px; min-width: 0; color: inherit; text-decoration: none; font-family: 'Fredoka', ui-rounded, 'Arial Rounded MT Bold', 'Segoe UI', system-ui, sans-serif; font-weight: 600; font-size: 24px; line-height: 1.05; white-space: nowrap; }
 .vn-brand img { flex: none; width: 48px; height: 48px; display: block; }
 .vn-names { display: grid; min-width: 0; }
+.vn-name { overflow: hidden; text-overflow: ellipsis; }
 .vn-status { font-family: 'Nunito', ui-rounded, 'Segoe UI', system-ui, sans-serif; font-size: 14.5px; font-weight: 700; color: var(--vn-soft); overflow: hidden; text-overflow: ellipsis; }
-.vn-square { flex: none; width: 48px; height: 48px; display: grid; place-items: center; border: 2px solid var(--vn-ink); border-radius: 12px; background: var(--vn-paper); color: var(--vn-ink); text-decoration: none; font-size: 22px; line-height: 1; }
 .vn-wave { height: 14px; margin: 0 clamp(14px, 5vw, 56px); background: radial-gradient(circle at 12px 14px, var(--vn-sea) 9px, transparent 10px) 0 0 / 24px 14px repeat-x; }
 .vn-hud { position: fixed; z-index: 31; bottom: 0; inset-inline: 0; display: flex; align-items: center; gap: 10px; padding: 10px clamp(14px, 5vw, 56px) calc(10px + env(safe-area-inset-bottom)); background: var(--vn-marble); border-top: 2px solid var(--vn-ink); }
 .vn-back { flex: none; min-width: 86px; min-height: 56px; display: grid; justify-items: center; align-content: center; gap: 1px; padding: 4px 12px; border-radius: 14px; border: 2px solid var(--vn-busy); background: var(--vn-gold); color: #1E2A44; font-weight: 800; font-size: 12.5px; text-decoration: none; }
@@ -20,22 +20,122 @@
 .vn-places::-webkit-scrollbar { display: none; }
 .vn-places a { flex: none; min-height: 48px; display: inline-flex; align-items: center; padding: 6px 14px; border: 2px solid var(--vn-ink); border-radius: 14px; background: var(--vn-paper); color: var(--vn-ink); font-weight: 800; font-size: 15px; text-decoration: none; white-space: nowrap; }
 .vn-places a[aria-current="page"] { background: var(--vn-ink); color: var(--vn-marble); }
-.vn-square:focus-visible, .vn-back:focus-visible, .vn-places a:focus-visible, .vn-brand:focus-visible { outline: 3px solid var(--vn-gold); outline-offset: 2px; }
+.vn-age:focus-visible, .vn-credits-open:focus-visible, .vn-back:focus-visible, .vn-places a:focus-visible, .vn-brand:focus-visible { outline: 3px solid var(--vn-gold); outline-offset: 2px; }
 /* Pip's help ship floats above the bottom bar */
 .has-shell .pip-help-ship { bottom: calc(var(--vn-hud) + 8px); }
 @media (prefers-reduced-motion: no-preference) { .vn-wave { animation: vn-wave 2.4s linear infinite; } }
 @keyframes vn-wave { to { background-position: 24px 0; } }
-@media (max-width: 420px) { .vn-brand { font-size: 21px; gap: 10px; } .vn-brand img { width: 42px; height: 42px; } .vn-back { min-width: 72px; } }
+@media (max-width: 420px) { .vn-brand { font-size: 19px; gap: 8px; } .vn-brand img { width: 38px; height: 38px; } .vn-back { min-width: 64px; } .vn-bar { gap: 8px; } }
 /* a short screen (a small phone, or a phone held sideways): thinner bars, so the page keeps its room */
 @media (max-height: 640px) {
   .vn-bar { padding-top: 6px; padding-bottom: 4px; }
   .vn-brand { font-size: 19px; gap: 8px; } .vn-brand img { width: 34px; height: 34px; }
   .vn-status { font-size: 13px; }
-  .vn-square { width: 40px; height: 40px; font-size: 18px; border-radius: 10px; }
+  .vn-age { min-height: 40px; }
   .vn-wave { height: 8px; background-size: 14px 8px; background-image: radial-gradient(circle at 7px 8px, var(--vn-sea) 5px, transparent 6px); }
   .vn-hud { padding-top: 6px; padding-bottom: calc(6px + env(safe-area-inset-bottom)); }
   .vn-places a { min-height: 44px; padding: 4px 12px; font-size: 14px; }
   .vn-back { min-height: 44px; min-width: 64px; font-size: 11.5px; } .vn-back svg { width: 18px; height: 18px; }
 }
-@media (forced-colors: active) { .vn-hud, .vn-square, .vn-places a, .vn-back { border-color: CanvasText; } }
-@media print { .vn-top, .vn-hud { display: none; } .has-shell { padding: 0; } }
+@media (forced-colors: active) { .vn-hud, .vn-age, .vn-places a, .vn-back, .vn-credits-open { border-color: CanvasText; } }
+@media print { .vn-top, .vn-hud, .vn-intro, .vn-warp { display: none; } .has-shell { padding: 0; } }
+
+/* Who's flying? The age switch: four ages in one row, like the crossroads' four flight paths. The age you are in is
+   filled; adults and seniors wear a padlock on a kids' or teenagers' page, because a grown-up chooses them on Mars. */
+.vn-ages { flex: none; display: flex; align-items: center; gap: 4px; padding: 3px; border: 2px solid var(--vn-ink); border-radius: 16px; background: var(--vn-sand); }
+.vn-ages-ask { padding: 0 6px 0 8px; font-weight: 800; font-size: 13px; color: var(--vn-soft); white-space: nowrap; }
+.vn-age { position: relative; min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 4px 10px; border: 2px solid transparent; border-radius: 12px;
+  color: var(--vn-ink); text-decoration: none; font-weight: 800; font-size: 14px; white-space: nowrap; transition: transform 0.15s ease, background 0.15s ease; }
+.vn-age-icon { font-size: 19px; line-height: 1; }
+.vn-age:hover { background: var(--vn-paper); border-color: var(--vn-ink); transform: translateY(-2px); }
+.vn-age[aria-current="page"] { background: var(--vn-ink); color: var(--vn-marble); border-color: var(--vn-ink); }
+.vn-age.locked { color: var(--vn-soft); }
+.vn-age.locked .vn-age-icon { opacity: 0.55; }
+.vn-lock { position: absolute; inset-inline-end: -3px; top: -5px; font-size: 13px; line-height: 1; }
+.vn-age.locked .vn-age-name { text-decoration: underline dotted; text-underline-offset: 3px; }
+@media (max-width: 860px) { .vn-ages-ask { display: none; } }
+@media (max-width: 640px) { .vn-age-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } .vn-age { padding: 4px; min-width: 40px; } .vn-ages { gap: 2px; } }
+
+/* The flight map: Pip's places are stops on his dotted route, and his ship sits on the stop where you are. */
+.vn-route { position: relative; align-items: center; padding: 6px 2px; background: linear-gradient(90deg, var(--vn-gold) 0 40%, transparent 40%) 0 50% / 12px 3px repeat-x; }
+.vn-places a { position: relative; gap: 6px; transition: transform 0.15s ease; }
+.vn-places a:hover { transform: translateY(-2px); }
+.vn-places a[aria-current="page"] { padding-inline-start: 8px; }
+.vn-here { width: 34px; height: 26px; flex: none; margin-block: -6px; overflow: visible; }
+@media (prefers-reduced-motion: no-preference) { .vn-here { animation: vn-hover 2.2s ease-in-out infinite; } }
+@keyframes vn-hover { 50% { transform: translateY(-3px) rotate(-4deg); } }
+
+/* The credits button and the roll */
+.vn-credits-open { flex: none; min-height: 48px; display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border: 2px solid var(--vn-ink); border-radius: 14px; background: var(--vn-paper); color: var(--vn-ink); font: inherit; font-weight: 800; font-size: 15px; cursor: pointer; }
+@media (max-width: 640px) { .vn-credits-word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .vn-credits-open { padding: 6px 10px; } }
+.vn-credits { width: min(460px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 16px 18px; border: 3px solid #F4F1E6; border-radius: 22px; background: #0F1B3D; color: #F4F1E6;
+  font: 17px/1.4 'Nunito', ui-rounded, 'Segoe UI', system-ui, sans-serif; box-shadow: 0 6px 0 #1E2A44; text-align: center; }
+.vn-credits::backdrop { background: rgba(15, 27, 61, 0.72); }
+.vn-credits-title { margin: 0 0 8px; font-family: 'Fredoka', ui-rounded, 'Arial Rounded MT Bold', sans-serif; font-weight: 600; font-size: 24px; }
+.vn-roll-window { height: min(56dvh, 420px); overflow: hidden; border-radius: 14px; background: radial-gradient(circle at 20% 30%, #fff 1px, transparent 1.5px) 0 0 / 60px 60px, radial-gradient(circle at 70% 80%, #F3B552 1px, transparent 1.5px) 0 0 / 90px 90px, #0A1430;
+  mask-image: linear-gradient(transparent, #000 14%, #000 86%, transparent); }
+.vn-roll-window:focus-visible { outline: 3px solid #F3B552; outline-offset: 2px; }
+.vn-roll { padding: 40px 12px; }
+.vn-roll-block { margin: 0 0 28px; }
+.vn-roll-block p { margin: 0; }
+.vn-roll-role { font-size: 13px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #F3B552; }
+.vn-roll-name { font-weight: 700; }
+.vn-roll-big { font-family: 'Fredoka', ui-rounded, 'Arial Rounded MT Bold', sans-serif; font-weight: 600; font-size: 26px; }
+.vn-roll-ship { width: 96px; height: 72px; display: block; margin: 0 auto 6px; overflow: visible; }
+@media (prefers-reduced-motion: no-preference) {
+  .vn-roll.rolling { animation: vn-roll 40s linear 1 both; }
+  .vn-roll-window:hover .vn-roll, .vn-roll-window:focus .vn-roll { animation-play-state: paused; }
+}
+@keyframes vn-roll { from { transform: translateY(min(56dvh, 420px)); } to { transform: translateY(calc(-100% + min(28dvh, 210px))); } }
+@media (prefers-reduced-motion: reduce) { .vn-roll-window { overflow-y: auto; mask-image: none; } }
+.vn-credits-close { margin-top: 12px; min-height: 48px; padding: 8px 22px; border: 3px solid #4A0E22; border-radius: 14px; background: #7A1F3D; color: #fff; font: inherit; font-weight: 800; cursor: pointer; }
+.vn-credits-close:focus-visible { outline: 3px solid #F3B552; outline-offset: 2px; }
+
+/* The opening card and the landing card: the game's night, Pip's ship flying past, gone at a tap. */
+.vn-intro { position: fixed; z-index: 60; inset: 0; display: grid; place-content: center; justify-items: center; gap: 6px; padding: 24px; text-align: center; color: #F4F1E6; cursor: pointer;
+  background: radial-gradient(circle at 15% 25%, #fff 1px, transparent 1.6px) 0 0 / 70px 70px, radial-gradient(circle at 60% 70%, #F3B552 1px, transparent 1.6px) 0 0 / 110px 110px, #0F1B3D;
+  animation: vn-in 0.35s ease-out both; }
+.vn-intro.gone { opacity: 0; transition: opacity 0.28s ease; pointer-events: none; }
+.vn-intro p { margin: 0; }
+.vn-intro-kicker { font: 800 15px 'Nunito', ui-rounded, sans-serif; letter-spacing: 0.12em; text-transform: uppercase; color: #F3B552; animation: vn-up 0.5s 0.1s ease-out both; }
+.vn-intro-title { font: 600 clamp(38px, 11vw, 76px)/1 'Fredoka', ui-rounded, 'Arial Rounded MT Bold', sans-serif; animation: vn-up 0.6s 0.35s ease-out both; }
+.vn-intro-place { font: 800 clamp(20px, 5.5vw, 30px) 'Nunito', ui-rounded, sans-serif; animation: vn-up 0.5s 0.9s ease-out both; }
+.vn-intro .vn-intro-skip { margin-top: 18px; font-size: 13px; color: #C9D2EA; animation: vn-up 0.5s 1.4s ease-out both; }
+.vn-intro-ship { width: 120px; height: 90px; overflow: visible; animation: vn-fly 1.8s 0.4s ease-in-out both; }
+.vn-landing .vn-intro-kicker, .vn-landing .vn-intro-place { animation-delay: 0.1s; }
+.vn-landing .vn-intro-ship { animation: vn-land 0.9s ease-out both; }
+@keyframes vn-in { from { opacity: 0; } }
+@keyframes vn-up { from { opacity: 0; transform: translateY(12px); } }
+@keyframes vn-fly { from { transform: translateX(-60vw) rotate(-12deg); } 60% { transform: translateX(6vw) rotate(4deg); } to { transform: none; } }
+@keyframes vn-land { from { transform: translateY(-40vh) scale(0.6); } 80% { transform: translateY(4px); } to { transform: none; } }
+
+/* The flight between places: stars streak past and Pip's ship crosses the screen. */
+.vn-warp { position: fixed; z-index: 61; inset: 0; display: grid; place-items: center; pointer-events: none; opacity: 0; visibility: hidden; overflow: hidden;
+  background: radial-gradient(ellipse 36px 1.5px at 50% 50%, rgba(255, 255, 255, 0.8), transparent) 0 0 / 170px 23px, radial-gradient(ellipse 50px 2px at 50% 50%, rgba(243, 181, 82, 0.75), transparent) 60px 11px / 260px 37px, #0F1B3D; }
+.vn-warp-ship { width: 120px; height: 90px; overflow: visible; }
+.vn-warping .vn-warp { visibility: visible; animation: vn-warp-in 0.42s ease-in both; }
+.vn-warping .vn-warp-ship { animation: vn-warp-ship 0.42s ease-in both; }
+@keyframes vn-warp-in { from { opacity: 0; background-position: 0 0, 60px 11px; } 30% { opacity: 1; } to { opacity: 1; background-position: -680px 0, -980px 11px; } }
+@keyframes vn-warp-ship { from { transform: translateX(-40vw) scale(0.7); } to { transform: translateX(45vw) scale(1.1) rotate(8deg); } }
+@media (prefers-reduced-motion: reduce) { .vn-intro, .vn-warp { display: none; } .vn-age, .vn-places a { transition: none; } }
+
+/* The opening, a little more of a film: the title comes a letter at a time, the place has its own line, and a landing
+   shows the trip, from the place Pip left to the one he reached, his ship flying along the dotted line. */
+.vn-intro-title span { display: inline-block; white-space: pre; animation: vn-letter 0.5s calc(0.3s + var(--i) * 0.05s) cubic-bezier(.2, .9, .3, 1.3) both; }
+@keyframes vn-letter { from { opacity: 0; transform: translateY(18px) scale(0.6); } }
+.vn-intro .vn-intro-line { max-width: 30ch; font: 600 16px/1.35 'Nunito', ui-rounded, sans-serif; color: #C9D2EA; animation: vn-up 0.5s 1.15s ease-out both; }
+.vn-trip { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.vn-trip-end { width: 56px; height: 56px; display: grid; place-items: center; font-size: 28px; border: 3px solid #F4F1E6; border-radius: 50%; background: #1E2A44; }
+.vn-trip-end:last-child { border-color: #F3B552; box-shadow: 0 0 22px -4px #F3B552; animation: vn-up 0.4s 0.6s ease-out both; }
+.vn-trip-line { position: relative; width: min(46vw, 220px); height: 4px; background: linear-gradient(90deg, #F3B552 0 50%, transparent 50%) 0 0 / 12px 4px repeat-x; }
+.vn-trip-line .vn-intro-ship { position: absolute; left: 0; top: -38px; width: 80px; height: 60px; margin-left: -40px; animation: vn-trip 1s 0.1s ease-in-out both; }
+@keyframes vn-trip { from { left: 0; transform: rotate(-8deg); } to { left: 100%; transform: rotate(6deg); } }
+.vn-landing .vn-intro-place { font-size: clamp(24px, 7vw, 38px); }
+
+/* The credits' last scene and its buttons */
+.vn-roll-after { margin-top: 60px; }
+.vn-roll-line { font-style: italic; }
+.vn-credits-hint { margin: 8px 0 0; font-size: 13px; color: #C9D2EA; }
+.vn-credits-buttons { display: flex; justify-content: center; gap: 10px; }
+.vn-credits-again { margin-top: 12px; min-height: 48px; padding: 8px 18px; border: 3px solid #F4F1E6; border-radius: 14px; background: transparent; color: #F4F1E6; font: inherit; font-weight: 800; cursor: pointer; }
+.vn-credits-again:focus-visible { outline: 3px solid #F3B552; outline-offset: 2px; }

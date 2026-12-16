@@ -1,0 +1,125 @@
+// Pip's heroes on malign.io and the muse and the music: the heroes are the game's own list, each with a page written
+// from crossroads/heroes.js, a symbol drawn in cells (never a likeness), and the sentence that nobody named takes part.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { PIP_FRIENDS } from '../public/config.js';
+import { HEROES, INK, NOTE, SAUL } from '../crossroads/heroes.js';
+import { PAGES } from '../scripts/heroes.mjs';
+import { MUSES } from '../crossroads/muses.js';
+import { TRACKS, lifeStep } from '../crossroads/music.js';
+
+const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
+
+test('the heroes are exactly the game’s PIP_FRIENDS, in order, with names never changed', () => {
+  assert.deepEqual(HEROES.map((h) => [h.icon, h.who, h.title, !!h.memory, !!h.office, !!h.reached]),
+    PIP_FRIENDS.map((f) => [f.icon, f.who, f.title, !!f.memory, !!f.office, !!f.reached]));
+  assert.equal(new Set(HEROES.map((h) => h.key)).size, HEROES.length);
+});
+
+test('every hero’s symbol is a 16 by 16 board of known colours, and says it is a symbol', () => {
+  for (const h of [...HEROES, SAUL, ...MUSES]) {
+    const rows = h.art.trim().split('\n');
+    assert.equal(rows.length, 16, h.key);
+    for (const row of rows) { assert.equal(row.length, 16, h.key); for (const c of row) assert.ok(c === '.' || INK[c], `${h.key}: ${c}`); }
+    assert.doesNotMatch(h.drawn, /face|portrait|photo|likeness/i, h.key);
+  }
+});
+
+test('the heroes’ pages are written from the list (node scripts/heroes.mjs) and carry the dedication’s note', () => {
+  assert.equal(Object.keys(PAGES).length, HEROES.length + 1 + MUSES.filter((m) => !m.page).length + 1);
+  for (const [name, html] of Object.entries(PAGES)) {
+    assert.equal(read(`crossroads/${name}`), html, `${name} is older than crossroads/heroes.js: run node scripts/heroes.mjs`);
+    assert.ok(html.includes(NOTE), name);
+    assert.match(html, /<script type="module" src="shell\.js"><\/script>/, name);
+    assert.doesNotMatch(html, /<img(?![^>]*wolf\.svg)/, `${name}: no pictures but the drawn cells and the wolf`);
+  }
+  for (const h of HEROES) assert.match(PAGES[`hero-${h.key}.html`], new RegExp(`<h1>${h.who.replace(/\./g, '\\.')}</h1>`));
+  // the kids' and teens' pages never lead to the heroes
+  for (const f of ['playground/kids.html', 'playground/teens.html', 'playground/shop.html']) assert.doesNotMatch(read(f), /heroes?\.html|hero-/, f);
+});
+
+test('the music: every tune starts from a living 8 by 16 board, and nothing sounds before play', () => {
+  for (const t of TRACKS) {
+    const rows = t.seed.split('|');
+    assert.equal(rows.length, 8, t.name); for (const r of rows) assert.equal(r.length, 16, t.name);
+    assert.ok(rows.join('').includes('#'), t.name);
+    assert.equal(t.scale.length, 8, t.name);
+  }
+  const blinker = new Uint8Array(128); blinker[16 + 1] = blinker[16 + 2] = blinker[16 + 3] = 1;
+  assert.deepEqual([...lifeStep(lifeStep(blinker))], [...blinker]);
+  const js = read('crossroads/music.js');
+  assert.match(js, /if \(!ctx\) \{\n      ctx = new AudioContext\(\)/, 'the sound starts only inside the play button’s handler');
+  assert.doesNotMatch(js, /autoplay|\.mp3|\.ogg|https?:/);
+});
+
+test('the music page is Saul’s shrine: his name and the owner’s words, a symbol, and the dedication’s note', () => {
+  const html = read('crossroads/music.html');
+  assert.match(html, /<h2 id="muse-title">The muse: Saul<\/h2>/);
+  assert.ok(html.includes(NOTE));
+  assert.match(read('crossroads/music.js'), /artSvg\(SAUL, /);
+  assert.equal(HEROES.some((h) => h.key === 'saul'), false, 'Saul has his shrine on the music page; the game’s heroes stay the owner’s list');
+});
+
+test('the forum’s and the guide’s demos: plain pages for adults that say they are demos, ask for nothing and send nothing', () => {
+  for (const f of ['public/forum.html', 'public/wiki.html']) {
+    const html = read(f);
+    assert.match(html, /<p class="demo-banner"><b>Demo\.<\/b>/, f);
+    assert.doesNotMatch(html, /<script|<form|<input|<textarea/, f);
+    assert.doesNotMatch(html, /href="https:\/\/(forum|wiki)\.gameoflife\.digital/, `${f}: no link to the real places until they run`);
+  }
+  assert.match(read('public/community.html'), /href="forum\.html".*href="wiki\.html"/);
+  assert.match(read('public/app.js'), /el\('a', \{ href: 'community\.html', 'data-tip': t\(handbookText\('nav\.community'\)\) \}/);
+  assert.match(read('crossroads/music.html'), /<h2 id="memes-title">Memes<\/h2>/);
+});
+
+test('every muse has a page that says why, and the mythic ones get a letter from one myth to another', () => {
+  assert.equal(MUSES[0].key, 'saul'); assert.equal(MUSES[0].page, 'music.html');
+  for (const m of MUSES) {
+    assert.ok(m.why.length > 40 && m.letter.length > 20, m.key);
+    if (m.page) continue;
+    const html = PAGES[`muse-${m.key}.html`];
+    assert.match(html, /<h2 id="why-title">Why a muse<\/h2>/, m.key);
+    assert.equal(/A letter, from one myth to another/.test(html), !!m.mythic, m.key);
+  }
+  assert.deepEqual(MUSES.filter((m) => m.mythic).map((m) => m.key), ['odin', 'gaia']);
+  assert.match(PAGES['muses.html'], /href="music\.html"/);
+});
+
+test('the forum’s demo has a room for every Senate seat and three ages; the guide is filled from the project’s sources', async () => {
+  const { demos } = await import('../scripts/community-demo.mjs');
+  const { SEATS } = await import('../public/governance.js');
+  const { ROOMS } = await import('../public/rooms.js');
+  assert.deepEqual(Object.keys(ROOMS), SEATS.map((s) => s.key));
+  for (const [name, html] of Object.entries(demos())) assert.equal(read(`public/${name}`), html, `public/${name} is older than its sources: run node scripts/community-demo.mjs`);
+  const forum = read('public/forum.html');
+  for (const s of SEATS) assert.match(forum, new RegExp(`<li id="room-${s.key}">`), s.key);
+  for (const age of ['adults', 'youngsters', 'kids']) assert.match(forum, new RegExp(`<section id="${age}"`), age);
+  assert.equal((forum.match(/AI · demo/g) || []).length, SEATS.length * 2, 'every AI line says so');
+});
+
+test('the talk corners for kids and teenagers: questions to talk about, nowhere to type, nothing about money', () => {
+  for (const f of ['playground/kids-talk.html', 'playground/teens-talk.html']) {
+    const html = read(f), words = html.replace(/<[^>]+>/g, ' ').toLowerCase();
+    for (const never of ['wallet', 'crypto', 'coin', 'dukát', 'dao', 'sign in', 'price', 'pay ', 'gameoflife.digital', 'forum']) assert.equal(words.includes(never), false, `${f}: ${never}`);
+    assert.doesNotMatch(html, /<input|<textarea|<form|<script(?! type="module" src="shell\.js")/, f);
+    assert.match(html, /keeps nothing and sends nothing/, f);
+  }
+  assert.match(read('playground/teens.html'), /<a href="teens-talk\.html">Talk corner<\/a>/);
+});
+
+test('the patrons: a page for every seat that has one, linked from its forum room and the guide, never a vote', async () => {
+  const { PATRONS } = await import('../public/patrons.js');
+  const { SEATS } = await import('../public/governance.js');
+  const withPatron = SEATS.filter((s) => s.patron).map((s) => s.key);
+  assert.deepEqual(Object.keys(PATRONS).sort(), [...withPatron].sort(), 'one entry in patrons.js for each seat with a patron, and no other');
+  const forum = read('public/forum.html'), wiki = read('public/wiki.html'), index = read('public/patrons.html');
+  for (const key of withPatron) {
+    const page = read(`public/patron-${key}.html`);
+    assert.match(page, /A letter, from one myth to another/, key);
+    assert.match(page, new RegExp(`href="forum\\.html#room-${key}"`), key);
+    assert.doesNotMatch(page, /<script|<form|<input/, key);
+    for (const html of [forum, wiki, index]) assert.match(html, new RegExp(`href="patron-${key}\\.html"`), key);
+  }
+  assert.match(index, /no patron has a vote/);
+});

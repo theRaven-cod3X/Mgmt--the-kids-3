@@ -959,7 +959,9 @@ function chrome(route) {
   /** @type {Record<string, string>} */
   const NAV_ICON = { play: '🎲', games: '🎮', inbox: '💬', gallery: '🖼️', leaderboard: '🏆', invite: '💌', donate: '☕', about: '🔒' };
   $('nav').replaceChildren(...items.map(([r, label]) => el('a', { href: '#' + r, 'aria-current': r === route ? 'page' : null, 'data-tip': t(handbookText('nav.' + r)) }, [el('span', { class: 'nav-icon', 'aria-hidden': 'true', text: NAV_ICON[r] }), label,
-    r === 'inbox' ? el('span', { class: 'inbox-badge', hidden: true, 'aria-label': t('new messages') }) : null])));
+    r === 'inbox' ? el('span', { class: 'inbox-badge', hidden: true, 'aria-label': t('new messages') }) : null])),
+    // The community: the forum and the guide, on their own page for adults (community.html), with their demos until they run.
+    el('a', { href: 'community.html', 'data-tip': t(handbookText('nav.community')) }, [el('span', { class: 'nav-icon', 'aria-hidden': 'true', text: '🏛️' }), t('Community')]));
   drawPipBot();
   const night = document.documentElement.dataset.theme === 'night';
   const themeButton = el('button', { class: 'theme', type: 'button', 'aria-label': night ? t('Switch to day') : t('Switch to night'), title: night ? t('Switch to day') : t('Switch to night'),
@@ -987,7 +989,21 @@ function chrome(route) {
   // and night, help and settings. Beep's face opens the player's own menu, right under it.
   const nav = $('nav');
   nav.classList.remove('open');
-  nav.append(el('div', { class: 'nav-tools' }, [languageMenu, soundButton, themeButton, help, tune]));
+  // Who is playing? The same four ages as the switch on Pip's other sites. Kids and teenagers have their own sites
+  // (the game never links the other way); adults and seniors are both here, and Seniors is Bigger and slower.
+  const slowNow = store.slow();
+  /** @param {string} icon @param {string} label */
+  const ageFace = (icon, label) => [el('span', { class: 'nav-age-icon', 'aria-hidden': 'true', text: icon }), el('span', { text: label })];
+  /** @param {boolean} wantSlow */
+  const setAge = (wantSlow) => { if (store.slow() !== wantSlow) toggleSlow(); else shutMenus(); };
+  const ages = el('div', { class: 'nav-ages', role: 'group', 'aria-label': t('Who is playing?'), 'data-tip': t(handbookText('corner.ages')) }, [
+    el('span', { class: 'nav-ages-ask', 'aria-hidden': 'true', text: t('Who is playing?') }),
+    el('a', { class: 'nav-age', href: SITES.kids }, ageFace('🌱', t('Kids'))),
+    el('a', { class: 'nav-age', href: SITES.teens }, ageFace('🔧', t('Teens'))),
+    el('button', { class: 'nav-age', type: 'button', 'aria-pressed': String(!slowNow), onclick: () => setAge(false) }, ageFace('🎮', t('Adults'))),
+    el('button', { class: 'nav-age', type: 'button', 'aria-pressed': String(slowNow), onclick: () => setAge(true) }, ageFace('🫖', t('Seniors'))),
+  ]);
+  nav.append(ages, el('div', { class: 'nav-tools' }, [languageMenu, soundButton, themeButton, help, tune]));
   const gear = el('button', { class: 'theme gear', type: 'button', 'data-tip': t(handbookText('corner.gear')), 'aria-label': t('Menu'), 'aria-expanded': 'false', 'aria-controls': 'nav', html: GEAR_ICON,
     onclick: (e) => { e.stopPropagation(); const open = !nav.classList.contains('open'); shutMenus(); nav.classList.toggle('open', open); gear.setAttribute('aria-expanded', String(open)); if (open) /** @type {HTMLElement} */ (nav.querySelector('a')).focus({ preventScroll: true }); } });
   nav.onclick = (e) => { if (/** @type {Element} */ (e.target).closest('a') && !/** @type {Element} */ (e.target).closest('.lang-list')) shutMenus(); };
