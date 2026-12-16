@@ -1,9 +1,9 @@
-/* The view switch on the game site's community pages (forum, guide, patrons, community): a button at the bottom
+/* The view switch on the game site's community pages and the books: a button at the bottom-left
    corner that opens the four ages, each leading to the matching page. A <details>, so it needs no script. */
-.views { position: fixed; z-index: 40; inset-inline-end: max(12px, env(safe-area-inset-right)); bottom: max(12px, env(safe-area-inset-bottom)); font: 16px/1.35 'Nunito', ui-rounded, 'Segoe UI', system-ui, sans-serif; color: #1E2A44; }
-.views summary { list-style: none; min-height: 48px; display: inline-flex; align-items: center; gap: 6px; margin-inline-start: auto; padding: 6px 14px; border: 2px solid #1E2A44; border-radius: 14px; background: #E39B1C; font-weight: 800; cursor: pointer; box-shadow: 0 4px 0 #1E2A44; }
+.views { position: fixed; z-index: 40; inset-inline-start: max(12px, env(safe-area-inset-left)); bottom: max(12px, env(safe-area-inset-bottom)); font: 16px/1.35 'Nunito', ui-rounded, 'Segoe UI', system-ui, sans-serif; color: #1E2A44; }
+.views summary { list-style: none; min-height: 48px; display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border: 2px solid #1E2A44; border-radius: 14px; background: #E39B1C; font-weight: 800; cursor: pointer; box-shadow: 0 4px 0 #1E2A44; }
 .views summary::-webkit-details-marker { display: none; }
-.views { display: flex; flex-direction: column-reverse; align-items: flex-end; gap: 8px; }
+.views { display: flex; flex-direction: column-reverse; align-items: flex-start; gap: 8px; }
 .views[open] summary { background: #1E2A44; color: #FBF6EA; }
 .views[open] .views-caret { transform: rotate(180deg); }
 .views-caret { display: inline-block; font-size: 12px; }
