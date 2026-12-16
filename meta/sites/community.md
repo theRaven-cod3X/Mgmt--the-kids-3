@@ -1,12 +1,12 @@
 # The community home: forum and wiki
 
-*Last updated: 15 December 2026, afternoon (after the ToPublish work). Paths in backticks are paths in theRaven-cod3X/mgmt--the-kids-3.*
+*The 16 December 2026 review describes proposed changes. The 15 December assessment below stands pending live verification.*
 
-**Readiness today: 3.5 / 10** (3 in the morning; *opening soon* on every Community page is built). Criteria for 10 are in [READINESS.md](../analysis/READINESS.md).
+**Readiness on 15 December: 3.5 / 10** (3 in the morning; *opening soon* on every Community page is built). Criteria for 10 are in [READINESS.md](../analysis/READINESS.md).
 
 ## Who it is for
 
-Adults, 18 and over: players, contributors, translators, and later the DAO's members and senators. Anyone may read; joining needs an e-mail address and a self-declared promise of being 18 or older.
+The forum and wiki are for adults aged 18 and over. The proposed sign-in uses an adult game account. Neither a URL fragment nor a guardian’s question verifies age.
 
 | Address | Software | What it is for |
 | --- | --- | --- |
@@ -22,25 +22,25 @@ Until they run, **GitHub** is the community: Issues (bug, translation and access
 | Page | Where | Behaviour |
 | --- | --- | --- |
 | Community (adults' site) | `public/community.html` | Two cards. While `COMMUNITY_OPEN` is `false` (`public/config.js`) they say *opening soon* and link nowhere; then straight links to the forum and the wiki. |
-| Community (Pip's places) | `playground/community.html` | Kids are told their places; adult doors open behind a guardian's question. While `OPEN` is `false` (`community.js`) the right answer says *opening soon*, with no link. |
+| Community (Pip’s places) | `playground/community.html` | The garden and workshop offer local talk prompts. The guardian’s question currently ends at *opening soon*. Once enabled, the links lead to Mars for a separate choice. |
 | Community (Mars) | `crossroads/community.html` | The same, with *Back to Mars*. |
 | *Pip's games*, in the game | `public/app.js` (`games`) | A community card for adult players only, when `COMMUNITY_OPEN` is true. |
 
-## The user journey
+## Planned adult journey
 
 1. An adult finds *Community* in a footer or on *Pip's games*.
 2. They read the Charter on the wiki without an account.
-3. To post, they join the forum (e-mail confirmation, 18+ tick box).
+3. To post, they choose an eligible account and approve sign-in. DAO membership is shared only on request.
 4. They ask, propose an idea, vote in a poll, or flag a post. Ideas with interest become polls (open at least 7 days, one person one vote), and winning ideas become issues (`GOVERNANCE.md`).
 5. From the Beta, the DAO's own votes take over the binding decisions; the forum stays the place to talk.
 
 ## Current state
 
 - **Filled on the first run (15 Dec, Claude):** the wiki gets the guide (Main Page, one page per section, Forum rooms; protected) and the members' *Players* pages (open); the forum gets a room per Senate seat with Pip's first post (marked AI), Charter/Proposals/Ideas/Help, and the group *DAO members*, filled only from the sign-in when the player ticks it. Erasing a game account anonymises the forum account. deploy/COMMUNITY.md, *Opening day, in order*.
-- **Not running.** `deploy/community-setup.sh` and `deploy/COMMUNITY.md` exist; only their syntax and generated files were checked. Docker, Discourse, MediaWiki's installer, PHP-FPM and Caddy's reload have never run.
-- **Needs from the owner:** a VPS with at least 4 GB of memory plus swap (8 GB is comfortable); DNS records for `forum` and `wiki`; an SMTP sending account with a signed data processing agreement; his own e-mail for the first administrator; the forum's legal settings (company or person name, place for disputes); a licence for the wiki's text (for example CC BY-SA 4.0).
+- **Live checks pending.** Public checks returned HTTP 503 for both services. Confirm the VPS configuration and sign-in flow before opening either service.
+- **Opening requirements** include server capacity, DNS, approved mail delivery, legal settings and a wiki text licence. Keep administrative details outside the repository.
 - **No dead links: verified.** The owner chose on 15 December: hidden until it runs. `COMMUNITY_OPEN` (`public/config.js`) and `OPEN` (`crossroads/community.js`, `playground/community.js`) are `false`, so every Community page says *opening soon* (evidence: `test/community-pages.test.js`, `test/places.test.js`). Set all three to `true` once the forum and the wiki answer.
-- **Law:** the forum keeps members' e-mail addresses, posts and network addresses (Discourse uses them against spam), and its inner web server writes an access log. The game's privacy notice already says the forum keeps e-mail and network addresses and names its e-mail provider; the forum and the wiki still need their own notice. Flags (forum) and `Wiki:Report` (wiki) must lead to a real person and a reasoned decision (DSA).
+- **Privacy review** must cover forum and wiki logs, retained account data, posts, moderation and erasure. Each service needs its own notice and a way to challenge decisions.
 - **Moderation** is work nobody is assigned to yet.
 - **Upkeep:** MediaWiki 1.43 gets security fixes until about December 2027.
 
