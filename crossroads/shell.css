@@ -139,3 +139,28 @@
 .vn-credits-buttons { display: flex; justify-content: center; gap: 10px; }
 .vn-credits-again { margin-top: 12px; min-height: 48px; padding: 8px 18px; border: 3px solid #F4F1E6; border-radius: 14px; background: transparent; color: #F4F1E6; font: inherit; font-weight: 800; cursor: pointer; }
 .vn-credits-again:focus-visible { outline: 3px solid #F3B552; outline-offset: 2px; }
+
+/* The view drawer: the age switch at the bottom of every page. A button in the bar says whose view it is; the drawer
+   rises above the bar with the four ages, each saying where it leads from here. */
+.vn-view-open { flex: none; min-height: 48px; display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border: 2px solid var(--vn-ink); border-radius: 14px; background: var(--vn-gold); color: #1E2A44; font: inherit; font-weight: 800; cursor: pointer; }
+.vn-view-open[aria-expanded="true"] { background: var(--vn-ink); color: var(--vn-marble); }
+.vn-view-open[aria-expanded="true"] .vn-view-caret { transform: rotate(180deg); }
+.vn-view-caret { display: inline-block; font-size: 12px; transition: transform 0.15s ease; }
+.vn-view-open:focus-visible, .vn-view-age:focus-visible, .vn-view-close:focus-visible { outline: 3px solid var(--vn-sea); outline-offset: 2px; }
+@media (max-width: 640px) { .vn-view-word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .vn-view-open { padding: 6px 10px; } }
+.vn-view { position: absolute; bottom: calc(100% + 8px); inset-inline-end: clamp(8px, 5vw, 56px); width: min(440px, calc(100vw - 16px)); padding: 14px 16px; border: 3px solid var(--vn-ink); border-radius: 20px; background: var(--vn-marble); color: var(--vn-ink); box-shadow: 0 6px 0 rgba(30, 42, 68, 0.6); }
+.vn-view[hidden] { display: none; }
+@media (prefers-reduced-motion: no-preference) { .vn-view:not([hidden]) { animation: vn-rise 0.2s ease-out both; } }
+@keyframes vn-rise { from { opacity: 0; transform: translateY(12px); } }
+.vn-view-title { margin: 0; font: 600 22px 'Fredoka', ui-rounded, 'Arial Rounded MT Bold', sans-serif; }
+.vn-view-lead { margin: 2px 0 10px; font-size: 15px; color: var(--vn-soft); }
+.vn-view-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.vn-view-age { position: relative; min-height: 96px; display: grid; align-content: start; gap: 0; padding: 10px 12px; border: 2px solid var(--vn-ink); border-radius: 16px; background: var(--vn-paper); color: var(--vn-ink); text-decoration: none; }
+.vn-view-age:hover { background: var(--vn-sand); }
+.vn-view-age[aria-current="page"] { background: var(--vn-ink); color: var(--vn-marble); }
+.vn-view-age.locked { border-style: dashed; }
+.vn-view-age-icon { font-size: 26px; line-height: 1.1; }
+.vn-view-age b { font-size: 17px; } .vn-view-age small { font-size: 13px; opacity: 0.85; }
+.vn-view-to { margin-top: 4px; font-size: 13px; font-weight: 800; color: var(--vn-sea); }
+.vn-view-age[aria-current="page"] .vn-view-to { color: var(--vn-gold); }
+.vn-view-close { margin-top: 10px; min-height: 44px; width: 100%; border: 2px solid var(--vn-ink); border-radius: 12px; background: transparent; color: var(--vn-ink); font: inherit; font-weight: 800; cursor: pointer; }
