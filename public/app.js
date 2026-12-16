@@ -1870,7 +1870,7 @@ const pages = {
         el('h1', { text: t('Pip is coming for Christmas') }),
         el('p', { text: withAge(t("Violet Night is for players 16 and over. But Santa is flying Pip down to Earth right now, and Pip's place was made for you.")) }),
         el('div', { class: 'actions young-doors' }, doors),
-        old?.gate === 'young' ? el('p', {}, el('button', { class: 'linklike quiet', type: 'button', text: t('Erase this player and their games'),
+        old && !isAdult(old) ? el('p', {}, el('button', { class: 'linklike quiet', type: 'button', text: t('Erase this player and their games'),
           onclick: () => { inbox.clear(old.id); store.remove(old.id); render(); } })) : null,
       ]),
       el('div', { class: 'scene', html: christmasScene(t('Santa drops a present by a little temple. Pip, a little ghost with antennae and a red hat, pops out and waves.')) }),
