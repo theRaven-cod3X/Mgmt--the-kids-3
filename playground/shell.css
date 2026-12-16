@@ -157,12 +157,12 @@
 .vn-view-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .vn-view-age { position: relative; min-height: 96px; display: grid; align-content: start; gap: 0; padding: 10px 12px; border: 2px solid var(--vn-ink); border-radius: 16px; background: var(--vn-paper); color: var(--vn-ink); text-decoration: none; }
 .vn-view-age:hover { background: var(--vn-sand); }
-.vn-view-age[aria-current="page"] { background: var(--vn-ink); color: var(--vn-marble); }
+.vn-view-age[aria-current] { background: var(--vn-ink); color: var(--vn-marble); }
 .vn-view-age.locked { border-style: dashed; }
 .vn-view-age-icon { font-size: 26px; line-height: 1.1; }
 .vn-view-age b { font-size: 17px; } .vn-view-age small { font-size: 13px; opacity: 0.85; }
 .vn-view-to { margin-top: 4px; font-size: 13px; font-weight: 800; color: var(--vn-sea); }
-.vn-view-age[aria-current="page"] .vn-view-to { color: var(--vn-gold); }
+.vn-view-age[aria-current] .vn-view-to { color: inherit; }
 .vn-view-close { margin-top: 10px; min-height: 44px; width: 100%; border: 2px solid var(--vn-ink); border-radius: 12px; background: transparent; color: var(--vn-ink); font: inherit; font-weight: 800; cursor: pointer; }
 
 /* The trail of crumbs at the top of a page under another, and the hint for turning pages */

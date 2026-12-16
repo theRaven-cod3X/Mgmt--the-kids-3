@@ -115,6 +115,21 @@ viewButton.addEventListener('click', () => openView(drawer.hidden === true));
 drawer.addEventListener('click', (e) => { if (/** @type {Element} */ (e.target).closest('a')) { drawer.hidden = true; viewButton.setAttribute('aria-expanded', 'false'); cls.remove('vn-view-on'); } });
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && !drawer.hidden) openView(false); });
 document.addEventListener('pointerdown', (e) => { if (!drawer.hidden && !drawer.contains(/** @type {Node} */ (e.target)) && !viewButton.contains(/** @type {Node} */ (e.target))) openView(false); });
+// On Pip's map the island in the address (#kids, ...) is the view you are looking at: the drawer says so, and the
+// button wears that age's picture, while the address changes.
+if (topic === 'map') {
+  const mark = () => {
+    const on = AGES.find((a) => `#${a.key}` === location.hash);
+    for (const a of drawer.querySelectorAll('.vn-view-age')) {
+      const mine = !!on && a.getAttribute('data-age') === on.key;
+      if (mine) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+      /** @type {HTMLElement} */ (a.querySelector('.vn-view-to')).textContent = mine ? 'You are looking at it' : 'To their island';
+    }
+    /** @type {HTMLElement} */ (viewButton.querySelector('.vn-view-icon')).textContent = on ? on.icon : '👥';
+    /** @type {HTMLElement} */ (viewButton.querySelector('.vn-view-word')).textContent = on ? on.name : 'View';
+  };
+  addEventListener('hashchange', mark); mark();
+}
 const hud = el('footer', { class: 'vn-hud' }, home ? [places, viewButton, creditsButton, drawer] : [
   el('a', { class: 'vn-back', href: 'https://malign.io', 'aria-label': 'Back to Mars, the crossroads' }, [drawing('0 0 24 24', '<path d="M15 4 7 12l8 8" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>', 'vn-back-arrow'), 'Back']),
   places, viewButton, creditsButton, drawer]);
