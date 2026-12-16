@@ -395,8 +395,14 @@ print(json.dumps([chains.address_of("tron", chains.derive(seed, "tron", a).publi
         child.on('close', (status) => resolve({ status, stderr }));
       });
       assert.equal(online.status, 2);
-      assert.match(online.stderr, /can reach the internet/);
+      // A machine with a network interface up is refused before the probe; one without, by the probe.
+      assert.match(online.stderr, /can reach the internet|has a network connection up/);
     } finally { listener.close(); }
+    // The interface check on its own, against a made-up /sys/class/net.
+    const net2 = mkdtempSync(path.join(tmpdir(), 'sysnet-'));
+    for (const [name, state] of [['lo', 'unknown'], ['eth0', 'down'], ['wlan0', 'up']]) { mkdirSync(path.join(net2, name)); writeFileSync(path.join(net2, name, 'operstate'), `${state}\n`); }
+    const seen = spawnSync(/** @type {string} */ (PY), ['-I', '-c', `import sys; sys.path.insert(0, ${JSON.stringify(TOOLS)}); import importlib.util as u; s = u.spec_from_file_location('w', ${JSON.stringify(TOOL)}); m = u.module_from_spec(s); s.loader.exec_module(m); print(','.join(m.interfaces_up(${JSON.stringify(net2)})))`], { encoding: 'utf8' });
+    assert.equal(seen.stdout.trim(), 'wlan0', seen.stderr);
 
     const pipe = run(['make', '--words-from-stdin', '--online-ok', '--out', dir], { input: `${ART}\n${VOTE}\n` });
     assert.equal(pipe.status, 2);

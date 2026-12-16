@@ -31,6 +31,7 @@ import shutil
 import subprocess
 import sys
 import time
+import urllib.error
 import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -162,9 +163,14 @@ def wait_for_game(dry, wallets):
     else:
         die('The game does not answer on 127.0.0.1:8080. Look with: journalctl -u game -n 50')
     if wallets:
-        with urllib.request.urlopen('http://127.0.0.1:8080/api/dao/wallets', timeout=5) as r:
-            count = len(json.load(r).get('wallets', []))
-        say(f'    the game publishes {count} public wallets at /api/dao/wallets')
+        try:
+            with urllib.request.urlopen('http://127.0.0.1:8080/api/dao/wallets', timeout=5) as r:
+                count = len(json.load(r).get('wallets', []))
+            say(f'    the game publishes {count} public wallets at /api/dao/wallets')
+        except urllib.error.HTTPError:
+            # The game publishes the file only when its SHA-256 is WALLETS_SHA256 in public/config.js (in the repository).
+            say('    the wallets are installed but not published yet: commit the WALLETS_SHA256 line that')
+            say('    scripts/check-wallets.mjs printed above, let it deploy, and they appear at /api/dao/wallets.')
 
 
 def first(names):

@@ -47,7 +47,7 @@ Break none of these. If a request would, build the closest safe version and tell
 ## EU law checklist (what is done, what is not)
 | Law | Where it bites | Status |
 | --- | --- | --- |
-| **GDPR** (data minimisation, purpose limitation, Art. 5) | Only game data, a random tag and a random player number are stored; IPs only in memory for one minute for rate limits | Done |
+| **GDPR** (data minimisation, purpose limitation, Art. 5) | Only game data, a random tag and a random player number are stored; network addresses only in memory for one minute for request limits, and daily allowances (chat, reports, postcards) keep only a code made with a key thrown away at midnight | Done |
 | **GDPR Art. 8 / national age of digital consent** (13–16) | Game is 18+; nothing about younger players is processed | Done (self-declared age) |
 | **GDPR Art. 13** (information to data subjects) | About page and docs/MANUAL.md section 5 explain everything in plain words: the controller **RTPP** and **privacy@gameoflife.digital** (`PRIVACY_CONTACT`, the owner's choice, 15 Dec 2026), the processors, how long things are kept, the rights and the authority | Done in the code. **Owner: create the privacy@gameoflife.digital mailbox and read it before launch.** A lawyer should confirm that a pseudonym is enough as the controller's name |
 | **GDPR Art. 17** (erasure) | "Erase this player" deletes every shared game, the player number and the inbox | Done (key is the player tag, see SECURITY.md) |

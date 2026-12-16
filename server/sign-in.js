@@ -49,14 +49,15 @@ export async function secretMatches(secret, stored) {
  * @param {(sub: string) => string} o.subHash the accounts' keyed hash
  * @param {(subHash: string, human: unknown, mfa: string) => Promise<{ account: import('./types.js').Account, created: boolean }>} o.enter finds or makes the account
  * @param {(accountId: string) => Promise<{ token: string, expiresAt: string }>} o.startSession
- * @param {(req: ServerRequest) => Promise<{ account: import('./types.js').Account } | null>} o.fromRequest
+ * @param {(req: ServerRequest) => Promise<{ account: import('./types.js').Account, sessionHash: string } | null>} o.fromRequest
+ * @param {(accountId: string, keep: string | null) => Promise<void>} o.endSessions ends an account's other sessions
  * @param {(res: ServerReply, status: number, body?: unknown) => void} o.send
  * @param {(req: ServerRequest, res: ServerReply) => Promise<Record<string, unknown> | null>} o.bodyOf
  * @param {(req: ServerRequest, units?: number) => boolean} o.tooMany
  * @param {string} o.domain
  * @param {() => Date} o.now
  */
-export function createSignIn({ office, subHash, enter, startSession, fromRequest, send, bodyOf, tooMany, domain, now }) {
+export function createSignIn({ office, subHash, enter, startSession, fromRequest, endSessions, send, bodyOf, tooMany, domain, now }) {
   /** @type {Map<string, { address: string, message: string, expires: number }>} */
   const challenges = new Map();
   /** @type {Map<string, { count: number, until: number }>} */
@@ -69,6 +70,11 @@ export function createSignIn({ office, subHash, enter, startSession, fromRequest
     if (!w || w.until < at) wrong.set(key, { count: 1, until: at + 15 * 60_000 }); else w.count++;
     if (wrong.size > 100_000) wrong.delete(/** @type {string} */ (wrong.keys().next().value));
   };
+  // A name nobody has is checked against this, so a wrong name takes as long as a wrong password: the answer's
+  // speed does not tell whether a name exists.
+  const decoy = hashSecret(randomBytes(16).toString('hex'));
+  /** @param {string} secret @param {string | undefined} stored */
+  const matches = async (secret, stored) => { const ok = await secretMatches(secret, stored ?? await decoy); return !!stored && ok; };
   /** What every way of signing in answers with. @param {import('./types.js').Account} account @param {boolean} created @param {Record<string, unknown>} [extra] */
   const signedIn = async (account, created, extra = {}) => {
     const session = await startSession(account.id);
@@ -124,7 +130,7 @@ export function createSignIn({ office, subHash, enter, startSession, fromRequest
         return true;
       }
       const stored = office.credentials.get(hash);
-      if (!stored || !(await secretMatches(password, stored.password))) { missed(key); send(res, 401, { error: 'That name and password do not match.', reason: 'wrong' }); return true; }
+      if (!(await matches(password, stored?.password)) || !stored) { missed(key); send(res, 401, { error: 'That name and password do not match.', reason: 'wrong' }); return true; }
       wrong.delete(key);
       const { account, created } = await enter(hash, body.human, 'password');
       send(res, 200, await signedIn(account, created));
@@ -139,15 +145,17 @@ export function createSignIn({ office, subHash, enter, startSession, fromRequest
       if (!key || password.length < PASSWORD_MIN || password.length > PASSWORD_MAX) { send(res, 400, { error: 'name', reason: !key ? 'name' : 'password' }); return true; }
       if (lockedOut(key)) { send(res, 429, { error: 'Too many wrong tries for this name. Try again in a quarter of an hour.', reason: 'wait' }); return true; }
       const hash = subHash(`name:${key}`), stored = office.credentials.get(hash);
-      if (!stored || !(await secretMatches(recoveryKey(body.recoveryCode), stored.recovery))) { missed(key); send(res, 401, { error: 'That name and recovery code do not match.', reason: 'wrong' }); return true; }
+      if (!(await matches(recoveryKey(body.recoveryCode), stored?.recovery)) || !stored) { missed(key); send(res, 401, { error: 'That name and recovery code do not match.', reason: 'wrong' }); return true; }
       const recoveryCode = newRecoveryCode();
       office.credentials.change(hash, await hashSecret(password), await hashSecret(recoveryKey(recoveryCode)));
       wrong.delete(key);
       const { account, created } = await enter(hash, body.human, 'password');
+      await endSessions(account.id, null); // whoever was signed in before the recovery is signed out
       send(res, 200, await signedIn(account, created, { recoveryCode }));
       return true;
     }
-    // A signed-in name player changes their password.
+    // A signed-in name player changes their password: with the one they have now, so a session alone (a device left
+    // open) cannot take the account. Every other session of the account ends.
     if (parts[2] === 'password' && parts.length === 3 && req.method === 'PUT') {
       const me = await fromRequest(req);
       if (!me) { send(res, 401, { error: 'Not signed in.' }); return true; }
@@ -157,8 +165,13 @@ export function createSignIn({ office, subHash, enter, startSession, fromRequest
       const stored = office.credentials.get(me.account.subHash);
       if (!stored) { send(res, 400, { error: 'This account signs in another way.' }); return true; }
       if (password.length < PASSWORD_MIN || password.length > PASSWORD_MAX) { send(res, 400, { error: 'password', reason: 'password' }); return true; }
+      const lock = `account:${me.account.id}`;
+      if (lockedOut(lock)) { send(res, 429, { error: 'Too many wrong tries. Try again in a quarter of an hour.', reason: 'wait' }); return true; }
+      if (typeof body.current !== 'string' || !(await secretMatches(body.current, stored.password))) { missed(lock); send(res, 403, { error: 'The password you have now is not right.', reason: 'wrong' }); return true; }
+      wrong.delete(lock);
       const recoveryCode = newRecoveryCode();
       office.credentials.change(me.account.subHash, await hashSecret(password), await hashSecret(recoveryKey(recoveryCode)));
+      await endSessions(me.account.id, me.sessionHash);
       send(res, 200, { recoveryCode });
       return true;
     }
