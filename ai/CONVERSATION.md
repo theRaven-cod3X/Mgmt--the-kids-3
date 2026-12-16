@@ -576,6 +576,14 @@ His answers on the cards: kids send things they made, no faces (films without so
 
 **Done (new PR):** a **view drawer** in the bottom bar of every one of Pip's pages (`shell.js`): the four ages, each saying where it leads from here. It leads to the matching page: a talk corner to the other talk corner, a shop to that age's shop, a map island to the other island, elsewhere that age's own place. Grown-ups' pages are still reached only through Mars: `#adults-talk` and `#adults-shop` make Pip wait on the grown-ups' path aimed at the forum or the grown-ups' shop (`AIMS` in `crossroads.js`), and a grown-up taps it. The game site's forum, guide, patrons and community pages get the same switch as a plain `<details>` (`public/views.css`, filled by `node scripts/community-demo.mjs`), sending kids and teenagers to their own talk corners.
 
+## 84. 16 Dec, evening (18:01 Prague): Lovable's look, everything on main
+
+> Do a quick and final review, make sure that everything is published to the main branches and we are ready to go public. Anything that is a private repository stays private repository, but it's updated with to the main branch. Make sure that you also record any changes that coding agent Lovable did. Make sure not to change what Lovable did, because he was taking care of the UI and UX as the latest coding agent, so adjust anything that he came up with to the style of Lovable build. Thanks.
+
+> only prepare the Raven repositories. You should have access to all Raven repositories, so make sure that everything is updated as we discussed earlier.
+
+**Done:** every branch here was already in `main` (none ahead). Lovable's work (its own private repository, 91 commits on 15 and 16 Dec) is recorded in [LOVABLE-CHANGES.md](LOVABLE-CHANGES.md), unchanged. Its two finished port files were ported by hand: the view drawer on every one of Pip's pages (a modal bottom sheet, *Who's flying?*, gold for where you are, padlocks explained) and the no-script switch on the game site's community pages. The garden and the pattern guide wait for his go (book addresses; translations). No visibility changed.
+
 ## How Claude answered, in short
 
 - Built what was clear at once; asked only where a wrong guess was costly or touched the rules (the four account questions).
