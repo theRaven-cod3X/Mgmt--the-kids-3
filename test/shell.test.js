@@ -117,3 +117,10 @@ test('the patrons turn like a book and show their trail; the books get the view 
   assert.match(books, /<a class="views-age" href="https:\/\/shop\.malign\.me">/);
   assert.match(read('crossroads/shell.js'), /if \(topic === 'map'\) \{/);
 });
+
+test('Back goes one step up the trail, and the keyboard’s first stop skips both bars', () => {
+  const js = read('crossroads/shell.js');
+  assert.match(js, /const up = trail\.length > 1 \? trail\[trail\.length - 2\] : null;/);
+  assert.match(js, /el\('a', \{ class: 'vn-skip', href: `#\$\{main\.id\}` \}, \['Skip to the page'\]\)/);
+  assert.match(read('crossroads/shell.css'), /\.vn-skip:focus \{ transform: none;/);
+});

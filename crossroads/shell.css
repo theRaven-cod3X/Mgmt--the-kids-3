@@ -174,3 +174,7 @@
 .vn-crumbs [aria-current="page"] { opacity: 1; }
 .vn-turn-hint { margin: 8px 0 0; text-align: center; font-size: 13px; opacity: 0.75; }
 @media (hover: none) { .vn-turn-hint { display: none; } }
+/* the keyboard's first stop: hidden until it has the focus */
+.vn-skip { position: fixed; z-index: 70; top: 8px; inset-inline-start: 8px; padding: 10px 16px; border: 2px solid var(--vn-ink); border-radius: 12px; background: var(--vn-gold); color: #1E2A44; font-weight: 800; transform: translateY(-160%); }
+.vn-skip:focus { transform: none; outline: 3px solid var(--vn-sea); outline-offset: 2px; }
+main:focus { outline: none; }
