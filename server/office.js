@@ -18,6 +18,8 @@ export const PURSES = /** @type {const} */ (['voice', 'guardian']);
 // What each purse pays for. Money is counted in nano-dollars (a billionth of a US dollar), so every sum is exact.
 export const NANO = 1_000_000_000;
 export const DEFAULT_CAPS = Object.freeze({ voice: 20, guardian: 10 }); // US dollars a month: $30 in all, under €30
+// An NFT request the owner's chain has not minted within a year is erased: the wallet asks again if it still wants one.
+export const MINT_KEEP_DAYS = 365;
 export const PACE = 3; // a day may spend at most three days' even share of the month, so Pip is not silent for weeks after one busy day
 export const IMAGE_TOKENS = 2000; // set aside for each picture sent to a model (a 512-pixel picture costs far less)
 export const ROOM_TOKENS = 200; // set aside on top of the bytes, for each request's own wrapping
@@ -263,6 +265,17 @@ export function createOffice({ dbPath, caps = {}, prices = PRICES, now = () => n
   const wallets = {
     /** A game was shared with this wallet: the last time is all that is kept. @param {string} address */
     seen(address) { if (!WALLET.test(address)) return; ensureWallet(address); db.prepare('UPDATE wallets SET last_seen = ? WHERE address = ?').run(iso(), address); },
+    /**
+     * The wallet left the DAO, or its player was erased: its last game time goes, and so does the wallet's row unless
+     * the owner gave it a tag, linked it, or its holder chose to show badges (then only the time goes).
+     * @param {string} address
+     */
+    forget(address) {
+      tx(() => {
+        db.prepare('UPDATE wallets SET last_seen = NULL WHERE address = ?').run(address);
+        db.prepare('DELETE FROM wallets WHERE address = ? AND linked IS NULL AND badges_public = 0 AND NOT EXISTS (SELECT 1 FROM wallet_tags WHERE wallet_tags.address = wallets.address)').run(address);
+      });
+    },
     /** @param {string} address @param {Tag} tag @param {string} by @param {string | null} [note] */
     grant(address, tag, by, note = null) {
       tx(() => {
@@ -391,6 +404,8 @@ export function createOffice({ dbPath, caps = {}, prices = PRICES, now = () => n
     list(status) { return (status ? db.prepare('SELECT * FROM book_mints WHERE status = ? ORDER BY asked_at LIMIT 5000').all(status) : db.prepare('SELECT * FROM book_mints ORDER BY asked_at LIMIT 5000').all()).map(toMint); },
     /** The owner's chain minted it. @param {string} edition @param {string} address @param {string} tx */
     minted(edition, address, tx) { return Number(db.prepare("UPDATE book_mints SET status = 'minted', tx = ?, minted_at = ? WHERE edition = ? AND address = ?").run(tx, iso(), edition, address).changes) > 0; },
+    /** Requests the chain has not minted within MINT_KEEP_DAYS are erased. @param {string} before ISO time @returns {number} how many */
+    prune(before) { return Number(db.prepare("DELETE FROM book_mints WHERE status = 'waiting' AND asked_at < ?").run(before).changes); },
     /** @param {string} edition */
     count(edition) { return Number(/** @type {{ n: number }} */ (/** @type {unknown} */ (db.prepare('SELECT COUNT(*) AS n FROM book_mints WHERE edition = ?').get(edition))).n); },
   };

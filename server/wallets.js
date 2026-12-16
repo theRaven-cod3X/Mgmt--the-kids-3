@@ -7,14 +7,24 @@
 // the owner's desk never becomes a secret on an internet-facing machine. Each wallet's proof (a signature over the
 // published statement) is checked here: EVM by EIP-191, Cosmos by ADR-036, Solana by Ed25519. Bitcoin and Tron carry
 // no proof and are shown as such.
-import { createPublicKey, verify } from 'node:crypto';
+//
+// A proof is a signature by the key behind the address, so it shows that a key exists and that the address was not
+// mistyped. It cannot show who published the address: anyone can make a key and sign the statement with it. That is
+// what WALLETS_SHA256 in public/config.js is for: the fingerprint of the whole file, in the repository, where the server
+// alone cannot change it. A file without that fingerprint is not published.
+import { createHash, createPublicKey, verify } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { checksumAddress, verifyEthSignature } from './eth.js';
 import { verifyWalletSignature } from './dao.js';
 import { addressBytes } from '../public/bech32.js';
+import { WALLETS_SHA256 } from '../public/config.js';
 
 export const WALLET_FORMAT = 'violent-night-wallets/v1';
 export const CHAINS = /** @type {const} */ (['cosmos', 'ethereum', 'bnb', 'solana', 'bitcoin', 'tron']);
+// The chains whose entries must carry a proof. Bitcoin and Tron have none (BIP-322 and TIP-191 are not done).
+export const PROVEN_CHAINS = /** @type {readonly string[]} */ (['cosmos', 'ethereum', 'bnb', 'solana']);
+/** The fingerprint of a wallet file: SHA-256 of its exact bytes, in hex, as sha256sum prints it. @param {Uint8Array | string} bytes */
+export const fingerprintOf = (bytes) => createHash('sha256').update(bytes).digest('hex');
 /** @type {Readonly<Record<'community' | 'founder', readonly string[]>>} */
 export const ROLES = Object.freeze({ community: ['treasury'], founder: ['fundraiser', 'grab', 'take', 'give'] });
 /** @typedef {typeof CHAINS[number]} Chain */
@@ -103,6 +113,7 @@ export function checkWallets(data) {
     if (typeof w.address !== 'string' || !validAddress(chain, w.address)) return { ok: false, why: `Not a valid ${chain} address: ${String(w.address).slice(0, 60)}` };
     if (typeof w.path !== 'string' || !/^m(\/\d+'?){3,6}$/.test(w.path) || typeof w.publicKey !== 'string' || w.publicKey.length > 100) return { ok: false, why: `A wallet without its path or public key: ${w.address}` };
     if (w.proof !== null && (typeof w.proof !== 'string' || w.proof.length > 300)) return { ok: false, why: `A malformed proof: ${w.address}` };
+    if (w.proof === null && PROVEN_CHAINS.includes(chain)) return { ok: false, why: `${chain} ${w.address} has no proof. Make the file again with tools/wallets/wallets.py.` };
     const wallet = /** @type {PublicWallet} */ ({ vault, role: w.role, chain, address: w.address, path: w.path, publicKey: w.publicKey, proof: /** @type {string | null} */ (w.proof), proven: false });
     wallet.proven = proven(d.made, wallet);
     // A proof that is there but wrong means the file was changed after it was signed: refused whole.
@@ -112,15 +123,23 @@ export function checkWallets(data) {
   return { ok: true, made: d.made, statement: typeof d.statement === 'string' ? d.statement.slice(0, 400) : '', wallets };
 }
 
-/** Reads and checks WALLETS_FILE; null when there is none, an error when it is refused. @param {string | undefined} file */
-export function loadWallets(file) {
+/**
+ * Reads and checks WALLETS_FILE. null when there is none, or when its fingerprint is not the one in the repository
+ * (said through warn: the game runs on, the wallets are simply not shown). An error when the file is refused.
+ * @param {string | undefined} file @param {{ pin?: string | null, warn?: (message: string) => void }} [options]
+ * @returns {{ ok: true, made: string, statement: string, wallets: PublicWallet[], sha256: string } | null}
+ */
+export function loadWallets(file, { pin = WALLETS_SHA256, warn = (m) => console.warn(m) } = {}) {
   if (!file) return null;
-  let text;
-  try { text = readFileSync(file, 'utf8'); } catch { return null; }
+  let bytes;
+  try { bytes = readFileSync(file); } catch { return null; }
   /** @type {unknown} */
   let data;
-  try { data = JSON.parse(text); } catch { throw new Error(`${file} is not JSON.`); }
+  try { data = JSON.parse(bytes.toString('utf8')); } catch { throw new Error(`${file} is not JSON.`); }
   const r = checkWallets(data);
   if (!r.ok) throw new Error(`${file} was refused: ${r.why}`);
-  return r;
+  const sha256 = fingerprintOf(bytes);
+  if (!pin) { warn(`${file} is not published: WALLETS_SHA256 in public/config.js is empty. Put  export const WALLETS_SHA256 = '${sha256}';  there and commit it.`); return null; }
+  if (pin.toLowerCase() !== sha256) { warn(`${file} is not published: its SHA-256 is ${sha256}, but WALLETS_SHA256 in public/config.js says ${pin}. A changed file is never shown to donors.`); return null; }
+  return { ...r, sha256 };
 }

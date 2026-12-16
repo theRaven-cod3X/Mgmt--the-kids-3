@@ -50,6 +50,11 @@ for (const l of LEVELS) {
   li.append(Object.assign(document.createElement('b'), { textContent: l.name }), ` ${l.price}`);
   $('level-list').append(li);
 }
+// A child is one tap from the grown-ups' shelf, so its links (to the adults' site and to GitHub) are links only on the
+// adults' own shop (shop.gameoflife.digital). On malign.shop, shop.malign.me and shop.malign.tech they are plain words.
+if (!/(^|\.)gameoflife\.digital$/.test(location.hostname)) {
+  for (const a of grown.querySelectorAll('a')) a.replaceWith(Object.assign(document.createElement('span'), { textContent: a.textContent }));
+}
 $('signed-line').textContent = `Each quality costs ten times the one before. There are also ${SIGNED.size} signed books, numbered and signed by the maker, at ${SIGNED.price} each.`;
 
 // ---------- the kids' shelf: the idea box ----------
