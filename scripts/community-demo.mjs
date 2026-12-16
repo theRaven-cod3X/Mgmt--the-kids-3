@@ -95,7 +95,7 @@ const patronPage = (p) => `<!doctype html>
 <body class="demo-body">
 <main class="demo patrons">
   <header class="demo-top">
-    <a class="demo-brand" href="./"><img src="wolf.svg" alt="" width="40" height="40"> Violent Night</a>
+    <a class="demo-brand" href="./"><img src="wolf.svg" alt="" width="40" height="40"> Violet Night</a>
     <nav class="demo-tabs" aria-label="The community">
       <a href="community.html">Community</a><a href="forum.html">💬 Forum</a><a href="wiki.html">📖 Guide</a><a href="patrons.html"${p.title.startsWith('The patrons') ? ' aria-current="page"' : ''}>🏛️ Patrons</a><a href="${PIP}/map.html">🗺️ Pip’s map</a>
     </nav>
@@ -113,7 +113,7 @@ ${views('guide')}
 </html>
 `;
 const patronIndex = () => patronPage({
-  title: 'The patrons of the Senate · Violent Night',
+  title: 'The patrons of the Senate · Violet Night',
   description: `The patrons of the DAO's Senate: ${withPatron.length} figures of the old Greek stories, each watching over a field of human life, each with a page of its own and a letter from the Raven.`,
   body: `  <p class="p-kicker">The Senate’s 27 seats</p>
   <h1>The patrons</h1>
@@ -129,7 +129,7 @@ const onePatron = (seat, i) => {
   const prev = withPatron[(i + withPatron.length - 1) % withPatron.length], next = withPatron[(i + 1) % withPatron.length];
   return patronPage({
     crumbs: who,
-    title: `${who}, patron of ${seat.name} · Violent Night`,
+    title: `${who}, patron of ${seat.name} · Violet Night`,
     description: `${who}, ${pat.title.toLowerCase()}, the patron of the Senate's seat for ${seat.name}: ${pat.why}`,
     body: `  <p class="p-kicker">The patrons · ${i + 1} of ${withPatron.length} · seat ${SEATS.indexOf(seat) + 1} of ${SEATS.length}</p>
   <header class="p-hero">

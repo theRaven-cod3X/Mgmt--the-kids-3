@@ -30,7 +30,7 @@ export function render() {
     '',
     '<!-- Written by scripts/handbook.mjs from public/handbook.js. Do not edit this page by hand: change the words there and run the script. -->',
     '',
-    'Violent Night has few buttons, and every one of them can explain itself:',
+    'Violet Night has few buttons, and every one of them can explain itself:',
     '',
     '- 👆 **Hold** your finger on a button (or rest the mouse on it) and a little note pops up. Holding never presses the button.',
     '- ❓ Tap the **?** at the top of any page for a short tour: one thing lights up at a time and a card explains it.',

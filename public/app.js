@@ -1375,8 +1375,8 @@ const pages = {
     if (store.current()) { settleRun(); resetGame(); } // a half-played game never passes to the next player
     store.signOut();
     draft = null; answer = null; youngDoor = null; // a player half made is let go here
-    const title = el('h1', { class: 'title', 'aria-label': t('Violent Night') });
-    title.innerHTML = [...t('Violent Night')].map((ch, i) => (ch === ' ' ? ' ' : `<span aria-hidden="true" style="--i:${i}">${ch}</span>`)).join('');
+    const title = el('h1', { class: 'title', 'aria-label': t('Violet Night') });
+    title.innerHTML = [...t('Violet Night')].map((ch, i) => (ch === ' ' ? ' ' : `<span aria-hidden="true" style="--i:${i}">${ch}</span>`)).join('');
     const start = el('div', { class: 'card start rise' }, [
       invite ? el('p', { class: 'invited', text: t('A friend invited you to beat {ai}.', { ai: AI_NAME }) }) : null,
       el('button', { class: 'btn go big', type: 'button', 'data-tip': t(handbookText('start.new')), onclick: newGame }, [el('span', { 'aria-hidden': 'true', html: ARROW_ICON.play }), el('span', { text: t('New game') })]),
@@ -1868,7 +1868,7 @@ const pages = {
       el('div', { class: 'words' }, [
         kicker(t('A gift is on its way')),
         el('h1', { text: t('Pip is coming for Christmas') }),
-        el('p', { text: withAge(t("Violent Night is for players 16 and over. But Santa is flying Pip down to Earth right now, and Pip's place was made for you.")) }),
+        el('p', { text: withAge(t("Violet Night is for players 16 and over. But Santa is flying Pip down to Earth right now, and Pip's place was made for you.")) }),
         el('div', { class: 'actions young-doors' }, doors),
         old?.gate === 'young' ? el('p', {}, el('button', { class: 'linklike quiet', type: 'button', text: t('Erase this player and their games'),
           onclick: () => { inbox.clear(old.id); store.remove(old.id); render(); } })) : null,
@@ -2168,8 +2168,8 @@ const pages = {
     const done = el('p', { class: 'soft', role: 'status' });
     const copy = async () => { try { await navigator.clipboard.writeText(mine ? words + ' ' + url : url); done.textContent = t('Link copied.'); } catch { field.focus(); done.textContent = t('Select the link and copy it.'); } };
     const mine = me && me.games.length ? score(me) : null;
-    const words = mine ? t('My score against {ai} in Violent Night: {w} wins in {n} games. Can you beat it?', { ai: AI_NAME, w: mine.wins, n: mine.games }) : t('Can you beat {ai}?', { ai: AI_NAME });
-    const share = navigator.share ? button(t('Share…'), () => navigator.share({ title: t('Violent Night'), text: words, url }).catch(() => {})) : null;
+    const words = mine ? t('My score against {ai} in Violet Night: {w} wins in {n} games. Can you beat it?', { ai: AI_NAME, w: mine.wins, n: mine.games }) : t('Can you beat {ai}?', { ai: AI_NAME });
+    const share = navigator.share ? button(t('Share…'), () => navigator.share({ title: t('Violet Night'), text: words, url }).catch(() => {})) : null;
     return twoColumns([
       kicker(t('Invite')), el('h1', { text: t('Bring a friend to play {ai}', { ai: AI_NAME }) }),
       el('p', { text: t('Send this link. Your friend gets their own player on their own device.') }),
@@ -2382,7 +2382,7 @@ const pages = {
     const dedication = t('Daddy, I\'m not afraid of ghosts anymore. You helped me through that. Thanks a lot.');
     const screens = [
       { seconds: 5, node: () => el('div', { class: 'flyby credit-fly', }, [...Array(9)].map((_, i) => el('span', { text: dedication, style: `top:${4 + i * 11}%;animation-delay:${(-i * 1.1).toFixed(1)}s;animation-duration:${9 + (i % 3) * 2}s;font-size:${15 + (i % 3) * 4}px` }))) },
-      { seconds: 3, node: () => el('div', { class: 'credit-block big' }, [el('p', { class: 'display roll-title', text: t('Violent Night') })]) },
+      { seconds: 3, node: () => el('div', { class: 'credit-block big' }, [el('p', { class: 'display roll-title', text: t('Violet Night') })]) },
       { seconds: 1, node: () => line(t('Presented by'), CREDITS.presenter) },
       { seconds: 1, node: () => line(t('Created by'), CREDITS.makers) },
       { seconds: 1, node: () => line(t('Starring'), ['Pip', t('The smooth snake'), t('The square snake'), t('The little planet')]) },
@@ -2439,7 +2439,7 @@ const pages = {
     exit.classList.add('exit');
     scene.replaceChildren(
       el('div', { class: 'finale-logo' }, [
-        el('div', { class: 'loop', html: snakeRing(1, { label: 'Violent Night logo: two snakes in a ring' }) }),
+        el('div', { class: 'loop', html: snakeRing(1, { label: 'Violet Night logo: two snakes in a ring' }) }),
         el('div', { class: 'third', html: snakeRing(0.4, { label: 'A third snake, coming forward' }), 'aria-hidden': 'true' }),
       ]),
       el('p', { class: 'display finale-words', text: t('Thank you, you won the game.') }),
@@ -2672,7 +2672,7 @@ const pages = {
 /** @param {Player & { wallet: string }} me */
 function daoPanel(me) {
   const status = el('p', { class: 'soft', role: 'status' });
-  const box = el('div', { class: 'dao' }, [el('h3', { text: t('The Violent Night DAO') }), status]);
+  const box = el('div', { class: 'dao' }, [el('h3', { text: t('The Violet Night DAO') }), status]);
   const canSign = !!me.walletApp && availableWallets().some((w) => w.id === me.walletApp);
   /** @param {'join' | 'leave'} action */
   const act = async (action) => {
