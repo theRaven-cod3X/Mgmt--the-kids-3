@@ -112,7 +112,11 @@ export const WALLET = /^(0x[0-9a-f]{40}|cosmos1[02-9ac-hj-np-z]{38,58})$/;
 export function createOffice({ dbPath, caps = {}, prices = PRICES, now = () => new Date() }) {
   if (dbPath !== ':memory:') mkdirSync(path.dirname(dbPath), { recursive: true });
   const db = new DatabaseSync(dbPath);
-  db.exec(`PRAGMA journal_mode = WAL;
+  // WAL and a busy timeout: the nightly backup reads while the game writes, and a write waits a moment for the lock
+  // instead of failing. secure_delete: an erased sign-in, session or NFT request is overwritten in the file, not only
+  // marked free, so it is not still readable in the file and its backups (GDPR Art. 17).
+  if (dbPath !== ':memory:') db.exec('PRAGMA busy_timeout = 5000;');
+  db.exec(`PRAGMA journal_mode = WAL; PRAGMA secure_delete = ON;
     -- One row for every call to OpenAI: when, for what, which model, and what it cost. Never what was said.
     CREATE TABLE IF NOT EXISTS ai_calls (
       id INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT NOT NULL, month TEXT NOT NULL, day TEXT NOT NULL,
