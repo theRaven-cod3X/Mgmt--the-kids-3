@@ -1,0 +1,19 @@
+/* Pip's map: every place of Violent Night, one island for each age, on the journey's night sky (journey.css).
+   Each island has its own colour, the crossroads' flight paths' colours, and its places are stops on a dotted route. */
+.m-pick { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.m-pick a { min-height: 48px; display: inline-flex; align-items: center; padding: 6px 14px; border: 2px solid var(--ink); border-radius: 14px; background: rgba(15, 27, 61, 0.7); color: var(--ink); font-weight: 800; text-decoration: none; }
+.m-pick a:hover, .m-pick a[aria-current="true"] { background: var(--ink); color: var(--sky); }
+.m-islands { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-top: 22px; }
+.m-island { padding: 16px 16px 12px; border: 3px solid var(--c); border-radius: 22px; background: rgba(15, 27, 61, 0.72); scroll-margin-top: calc(var(--vn-top, 92px) + 12px); transition: transform 0.2s ease, box-shadow 0.2s ease; }
+.m-island h2 { margin: 0; font-size: 26px; color: var(--c); }
+.m-who { margin: 2px 0 10px; font-size: 14px; font-weight: 700; color: var(--soft); }
+.m-island.lit { box-shadow: 0 0 0 4px var(--c), 0 0 32px -4px var(--c); transform: translateY(-3px); }
+.m-stops { list-style: none; margin: 0; padding: 0 0 0 18px; position: relative; display: grid; gap: 10px; }
+.m-stops::before { content: ''; position: absolute; inset-inline-start: 6px; top: 12px; bottom: 12px; border-inline-start: 3px dotted var(--c); }
+.m-stops li { position: relative; }
+.m-stops li::before { content: ''; position: absolute; inset-inline-start: -17px; top: 16px; width: 11px; height: 11px; border-radius: 50%; background: var(--c); border: 2px solid var(--sky); }
+.m-stops a { display: grid; gap: 1px; padding: 8px 12px; border: 2px solid var(--line); border-radius: 14px; color: var(--ink); text-decoration: none; }
+.m-stops a:hover { border-color: var(--c); background: rgba(255, 255, 255, 0.05); }
+.m-stops b { font-size: 17px; }
+.m-stops small { font-size: 14px; color: var(--soft); }
+@media (prefers-reduced-motion: reduce) { .m-island { transition: none; } }
