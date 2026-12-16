@@ -137,3 +137,16 @@ built from text, the forum's and the wiki's sign-in, and the DAO tick box.
 - `office.db` is a second database that stays a local SQLite file whatever `STORAGE` says: it holds the
   name-and-password credentials, so it must be backed up with `life.db` (B1).
 - Fixed B1-B8 and B10 on `claude/project-thread-e82141` (B4: forgotten wallets appear in the tag log only as a hash).
+
+## Book NFT contract and testnet minting (16 Dec 2026)
+
+- `contracts/book-nft`: the first real contract (CosmWasm, Rust, on cw721-base 0.18). One per wallet, branches up to
+  33 generations, MetaMask holders' NFTs wait in the contract under a hash of the 0x address until claimed with a
+  personal_sign signature. Tests: `cd contracts && cargo +1.81 test --locked` (10). Build with Rust 1.81: from 1.82 the
+  wasm target emits features many chains refuse; with a newer Rust the link also fails without `--allow-undefined`.
+  cosmwasm-check 1.5.11 passes. No outside audit yet.
+- The server never mints: `scripts/book-mint.mjs plan` writes unsigned batches; `server/book-chain.js` checks the chain
+  (tx succeeded, token on the contract) before `POST /api/office/mints` marks one minted, once `BOOK_NFT_CONTRACT` is set.
+- SQLite: `secure_delete` on both databases. Before it, an erased game or request stayed readable in the file and its
+  backups. Rows erased before this change stay in free pages until a one-time `VACUUM` of each file.
+- Open: a claim page on books.html for MetaMask holders (needs 34 translations); choosing the testnet (docs/TESTNET.md).
