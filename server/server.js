@@ -72,6 +72,7 @@ import { daoMessage, dayLedger, gameProof, merklePath, verifyWalletSignature } f
  * @property {import('./office.js').Office} [office] the back office's database: ChatGPT's money and usage, wallets and tags, postcards
  * @property {import('./guardian.js').Guardian | null} [guardian] checks kids' postcards before anything is kept
  * @property {string[]} [owners] wallets that open the whole back office (OFFICE_OWNER_WALLETS)
+ * @property {string[]} [viewers] wallets that read the back office's analytics only (OFFICE_VIEWER_WALLETS)
  * @property {number} [mintsDailyCap] new NFT requests a UTC day (MINTS_DAILY_CAP, 500)
  * @property {string} [officeDomain] the site's host name, for Sign-In with Ethereum (OFFICE_DOMAIN)
  * @property {string} [postcardDir] where kept postcards live
@@ -173,7 +174,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
   turnstile = createTurnstile(), google = createGoogleVerifier(), accountSecret: givenSecret = process.env.ACCOUNT_SECRET || '', requireAccount = false, pipChat = createPipChat({ purse: office.purse }), chatDailyCap = capFrom(process.env.PIP_CHAT_DAILY_CAP ?? '1000'),
   prefixes = (process.env.DAO_PREFIXES || 'cosmos').split(',').map((p) => p.trim()).filter(Boolean),
   trackedAddresses = TRACKED_ADDRESSES, gamesDailyCap = capFrom(process.env.GAMES_DAILY_CAP ?? '200'), chatVisitorCap = capFrom(process.env.PIP_CHAT_VISITOR_CAP ?? '100'),
-  reportVisitorCap = 20, reportDailyCap = 5000, guardian = null, owners = [], officeDomain = process.env.OFFICE_DOMAIN || 'gameoflife.digital', mintsDailyCap = Number(process.env.MINTS_DAILY_CAP) || 500,
+  reportVisitorCap = 20, reportDailyCap = 5000, guardian = null, owners = [], viewers = [], officeDomain = process.env.OFFICE_DOMAIN || 'gameoflife.digital', mintsDailyCap = Number(process.env.MINTS_DAILY_CAP) || 500,
   postcardDir = path.join(ROOT, 'data', 'postcards'), postcardsOpen = false, postcardVisitorCap = 5, oidc = null, forumVoice = null, wallets = null } = {}) {
   store = store || createSqliteStore({ dbPath });
   const theStore = store;
@@ -372,7 +373,8 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
   const isOwner = (req) => !!adminToken && sameSecret(req.headers['x-admin-token'] || '', adminToken);
   // The back office (wallet sign-in, money, usage, tags), the kids' postcards and the DAO's open numbers: server/office-api.js.
   const officeApi = createOfficeApi({ office, store: theStore, guardian, send, bodyOf, tooMany, postcardsFromVisitor: daily(postcardVisitorCap), visitor,
-    owners: owners.map((o) => o.toLowerCase().startsWith('0x') ? o.toLowerCase() : account(o) || '').filter(Boolean), domain: officeDomain, minGroup, now,
+    owners: owners.map((o) => o.toLowerCase().startsWith('0x') ? o.toLowerCase() : account(o) || '').filter(Boolean),
+    viewers: viewers.map((o) => o.toLowerCase().startsWith('0x') ? o.toLowerCase() : account(o) || '').filter(Boolean), chain, domain: officeDomain, minGroup, now,
     cosmosAccount: account, postcardDir, postcardsOpen, wallets, bookEditions: readBookEditions(), site: officeDomain ? `https://${officeDomain}` : '', mintsDailyCap });
   // Finding or making the account behind a sign-in (Google, MetaMask or a name). The first time: the player's tag
   // (made here, never taken from the browser), a new player number, and the bot-check verdict with its time.
@@ -951,6 +953,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const office = createOffice({ dbPath: process.env.OFFICE_DB_PATH || path.join(ROOT, 'data', 'office.db'), prices: pricesFrom(process.env.OPENAI_PRICES),
     caps: { voice: dollars(process.env.PIP_VOICE_MONTHLY_USD, 20), guardian: dollars(process.env.GUARDIAN_MONTHLY_USD, 10) } });
   const owners = (process.env.OFFICE_OWNER_WALLETS || '').split(',').map((w) => w.trim()).filter(Boolean);
+  const viewers = (process.env.OFFICE_VIEWER_WALLETS || '').split(',').map((w) => w.trim()).filter(Boolean);
   const postcardsOpen = process.env.KIDS_POSTCARDS === '1';
   const guardian = postcardsOpen ? createGuardian({ purse: office.purse }) : null;
   if (guardian && !(await guardian.toolsReady())) console.warn('KIDS_POSTCARDS=1, but ffmpeg or ffprobe is missing, so every postcard is refused. Install them: sudo apt-get install -y ffmpeg');
@@ -973,7 +976,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   // The DAO's public wallets, made offline (tools/wallets/wallets.py). A file with anything secret in it stops the start.
   const { loadWallets } = await import('./wallets.js');
   const wallets = loadWallets(process.env.WALLETS_FILE);
-  createServer({ store, chain, adminToken, requireAccount: process.env.ALLOW_ANONYMOUS_GAMES !== '1', office, owners, guardian, postcardsOpen, oidc, forumVoice, wallets,
+  createServer({ store, chain, adminToken, requireAccount: process.env.ALLOW_ANONYMOUS_GAMES !== '1', office, owners, viewers, guardian, postcardsOpen, oidc, forumVoice, wallets,
     postcardDir: process.env.POSTCARD_DIR || path.join(ROOT, 'data', 'postcards') }).listen(port, '127.0.0.1', () => {
     console.log(`Violent Night is running on http://localhost:${port} (storage: ${store.kind}${chain ? `, chain: ${chain.status().chainId}` : ''})`);
     if (chain) chain.start();
