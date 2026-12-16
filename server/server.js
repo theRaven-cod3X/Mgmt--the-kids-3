@@ -683,6 +683,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
       // Erasing the account: every game it shared, its player number, its sessions and the account itself, and the
       // DAO profile of the wallet it proved (with a signature, when it joined): erased players are not left listed.
       if (req.method === 'DELETE') {
+        if (tooMany(req)) return send(res, 429, { error: 'Too many requests. Try again in a minute.' });
         const erased = await store.erasePlayer(a.tag);
         let dao = false;
         if (a.wallet && await store.getProfile(a.wallet)) {
@@ -702,6 +703,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
       }
     }
     if (parts[1] === 'session' && parts.length === 2 && req.method === 'DELETE') {
+      if (tooMany(req)) return send(res, 429, { error: 'Too many requests. Try again in a minute.' });
       const signedIn = await accounts.fromRequest(req);
       if (signedIn) await store.deleteSession(signedIn.sessionHash);
       return send(res, 204);
