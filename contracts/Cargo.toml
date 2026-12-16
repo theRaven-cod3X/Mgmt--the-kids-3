@@ -1,0 +1,16 @@
+# The game's CosmWasm contracts. Not part of the Node server (which keeps no dependencies and no build step): these are
+# built once, reproducibly, with the CosmWasm optimizer, and stored on a chain by the Founder's own key (see README.md).
+[workspace]
+members = ["book-nft"]
+resolver = "2"
+
+[profile.release]
+opt-level = 3
+debug = false
+rpath = false
+lto = true
+debug-assertions = false
+codegen-units = 1
+panic = "abort"
+incremental = false
+overflow-checks = true
