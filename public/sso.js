@@ -37,7 +37,7 @@ async function main() {
     return;
   }
   card.replaceChildren(h('h2', { text: 'Who are you?' }), h('div', { class: 'office-row' }, players.map((p) => h('button', { class: 'btn', type: 'button', text: p.name || 'Player', onclick: () => choose(p) }))),
-    h('p', {}, [showDao, ' ', h('label', { for: 'sso-dao', text: 'Show that I am a DAO member. Only if your wallet has joined the DAO; the site never learns which wallet.' })]),
+    h('p', {}, [showDao, ' ', h('label', { for: 'sso-dao', text: 'Show that I am a DAO member. Only if your wallet has joined the DAO. Everyone on the site can then see the DAO member badge next to your name; the site never learns which wallet. Untick it next time to take it away.' })]),
     h('p', { class: 'office-row' }, [cancel()]));
 }
 /** The site hears that the player said no. */
