@@ -62,9 +62,10 @@ export const officeMessage = (address, nonce, at = {}) => ['Violent Night back o
  * @param {ReturnType<typeof import('./wallets.js').loadWallets>} [o.wallets] the DAO's public wallets (WALLETS_FILE), or null
  * @param {{ latest: string, editions: BookEdition[] } | null} [o.bookEditions] the DAO book's editions (public/dao/editions.json)
  * @param {string} [o.site] the game's address, https://…, for the NFT's links
+ * @param {import('./book-chain.js').MintCheck | null} [o.mintCheck] checks a mint against the chain first, once the contract exists
  */
 export function createOfficeApi({ office, store, guardian, send, bodyOf, tooMany, postcardsFromVisitor, visitor, owners, viewers = [], chain = null, domain, minGroup, now, cosmosAccount,
-  postcardDir, postcardsOpen, postcardsDailyCap = 300, wallets = null, bookEditions = null, site = '' }) {
+  postcardDir, postcardsOpen, postcardsDailyCap = 300, wallets = null, bookEditions = null, site = '', mintCheck = null }) {
   /** @type {Map<string, OfficeChallenge>} */
   const challenges = new Map();
   /** A wallet address as kept here, or null. @param {unknown} text @returns {{ address: string, kind: 'eth' | 'cosmos' } | null} */
@@ -358,7 +359,11 @@ export function createOfficeApi({ office, store, guardian, send, bodyOf, tooMany
         // By the NFT's token (every book NFT has one), or as before by the DAO book's edition and the address.
         if (typeof body.token === 'string') {
           const token = body.token.toLowerCase();
-          if (!tx || !/^[0-9a-f]{32}$/.test(token) || !office.mints.mintedToken(token, tx)) { send(res, 400, { error: 'the token and the mint transaction (tx) of a generated NFT.' }); return true; }
+          if (!tx || !/^[0-9a-f]{32}$/.test(token) || !office.mints.byToken(token)) { send(res, 400, { error: 'the token and the mint transaction (tx) of a generated NFT.' }); return true; }
+          // Once the contract exists, the chain must agree before the NFT's public page says "minted".
+          const problem = mintCheck ? await mintCheck(token, tx) : null;
+          if (problem) { send(res, 409, { error: problem }); return true; }
+          office.mints.mintedToken(token, tx);
           send(res, 200, office.mints.byToken(token));
           return true;
         }
