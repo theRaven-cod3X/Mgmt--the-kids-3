@@ -58,6 +58,9 @@ const toModeration = (r) => ({ kind: /** @type {Moderation['kind']} */ (r.kind),
 export function createSqliteStore({ dbPath }) {
   if (dbPath !== ':memory:') mkdirSync(path.dirname(dbPath), { recursive: true });
   const db = new DatabaseSync(dbPath);
+  // WAL lets the nightly backup (sqlite3 .backup) read while games are saved, and the busy timeout makes a save wait
+  // a moment for a lock instead of failing at once with "database is locked".
+  if (dbPath !== ':memory:') db.exec('PRAGMA journal_mode = WAL; PRAGMA busy_timeout = 5000;');
   db.exec(`CREATE TABLE IF NOT EXISTS mosaics (
     id TEXT PRIMARY KEY,
     small TEXT NOT NULL, big TEXT NOT NULL,          -- the two drawings
@@ -95,6 +98,7 @@ export function createSqliteStore({ dbPath }) {
     -- Sign-in sessions: only a hash of each session token, with its expiry.
     CREATE TABLE IF NOT EXISTS sessions (hash TEXT PRIMARY KEY, account_id TEXT NOT NULL, expires_at TEXT NOT NULL);
     CREATE INDEX IF NOT EXISTS sessions_account ON sessions (account_id);
+    CREATE INDEX IF NOT EXISTS sessions_expiry ON sessions (expires_at);
     -- Reports (the DSA's notice and action), added on 15 Dec 2026; an older database gets the two tables on start.
     -- No network address is ever written: reporter is a one-way code made with a key that is thrown away at midnight.
     CREATE TABLE IF NOT EXISTS reports (id TEXT PRIMARY KEY, kind TEXT NOT NULL, target TEXT NOT NULL, reason TEXT NOT NULL, note TEXT,
@@ -244,6 +248,7 @@ export function createSqliteStore({ dbPath }) {
     async deleteSession(hash) { db.prepare('DELETE FROM sessions WHERE hash = ?').run(hash); },
     async forgetWallet(address) { tx(() => { db.prepare('UPDATE mosaics SET wallet = NULL WHERE wallet = ?').run(address); db.prepare('UPDATE accounts SET wallet = NULL WHERE wallet = ?').run(address); }); },
     async deleteSessionsOf(accountId, keep) { db.prepare('DELETE FROM sessions WHERE account_id = ? AND hash IS NOT ?').run(accountId, keep); },
+    async pruneSessions(before) { return Number(db.prepare('DELETE FROM sessions WHERE expires_at < ?').run(before).changes); },
     // ---------- reports and what was decided about them ----------
     async saveReport(r) {
       db.prepare(`INSERT INTO reports (id, kind, target, reason, note, reporter, day, created_at, status, decided_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)

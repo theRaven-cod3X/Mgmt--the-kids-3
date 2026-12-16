@@ -268,8 +268,9 @@ export function createFirestoreStore({ client }) {
     async deleteAccount(id) {
       const a = await this.getAccount(id);
       if (!a) return false;
-      const sessions = await client.query({ collection: 'sessions', where: [['account_id', '==', id]], limit: 500 });
-      await client.commit([...sessions.map((d) => ({ path: `sessions/${d.id}`, delete: true })), { path: `account_subs/${a.subHash}`, delete: true }, { path: `accounts/${id}`, delete: true }]);
+      // Every session first, in batches (an account may have more than one commit can hold), then the account.
+      await this.deleteSessionsOf(id, null);
+      await client.commit([{ path: `account_subs/${a.subHash}`, delete: true }, { path: `accounts/${id}`, delete: true }]);
       return true;
     },
     async saveSession(x) { await client.commit([{ path: `sessions/${x.hash}`, set: { account_id: x.accountId, expires_at: x.expiresAt }, exists: false }]); },
@@ -291,6 +292,16 @@ export function createFirestoreStore({ client }) {
         const gone = found.filter((d) => d.id !== keep);
         if (gone.length) await client.commit(gone.map((d) => ({ path: `sessions/${d.id}`, delete: true })));
         if (found.length < 500 || !gone.length) return;
+      }
+    },
+    // Sessions that ran out, in batches (Firestore allows 500 writes per commit).
+    async pruneSessions(before) {
+      let erased = 0;
+      for (;;) {
+        const old = await client.query({ collection: 'sessions', where: [['expires_at', '<', before]], limit: 400 });
+        if (!old.length) return erased;
+        await client.commit(old.map((d) => ({ path: `sessions/${d.id}`, delete: true })));
+        erased += old.length;
       }
     },
     // ---------- reports and what was decided about them ----------

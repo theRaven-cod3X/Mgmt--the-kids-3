@@ -287,6 +287,8 @@ export function createOffice({ dbPath, caps = {}, prices = PRICES, now = () => n
   };
 
   // ---------- wallets and their tags ----------
+  /** How the tag log names a wallet that was forgotten. @param {string} address */
+  const forgottenWallet = (address) => `forgotten:${createHash('sha256').update(address).digest('hex')}`;
   /** @param {string} address */
   const ensureWallet = (address) => db.prepare('INSERT OR IGNORE INTO wallets (address, added_at) VALUES (?, ?)').run(address, iso());
   const wallets = {
@@ -301,6 +303,11 @@ export function createOffice({ dbPath, caps = {}, prices = PRICES, now = () => n
       tx(() => {
         db.prepare('UPDATE wallets SET last_seen = NULL WHERE address = ?').run(address);
         db.prepare('DELETE FROM wallets WHERE address = ? AND linked IS NULL AND badges_public = 0 AND NOT EXISTS (SELECT 1 FROM wallet_tags WHERE wallet_tags.address = wallets.address)').run(address);
+        // A wallet with no place left in the back office leaves only a hash in the tag log: every decision stays
+        // checkable (whoever holds the address can match it), but the log no longer lists the address.
+        if (!db.prepare('SELECT 1 FROM wallets WHERE address = ?').get(address)) {
+          db.prepare('UPDATE tag_log SET address = ? WHERE address = ?').run(forgottenWallet(address), address);
+        }
       });
     },
     /** @param {string} address @param {Tag} tag @param {string} by @param {string | null} [note] */
