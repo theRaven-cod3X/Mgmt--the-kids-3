@@ -4,7 +4,7 @@ A gold ducat with a beaded edge, painted in the manner of Slovácko's folk ornam
 
 - `dukat.svg`: the drawing, 512 × 512, scalable; its words fall back to system fonts.
 - `dukat-512.png`, `dukat-256.png`, `dukat-128.png`, `dukat-64.png`: rendered from it, transparent around the coin.
-- `assetlist.json`: the coin's entry for the Cosmos chain registry (`udukat`, 6 decimals, symbol DUK), for when the chain is named.
+- `assetlist.json`: the coin's entry for the Cosmos chain registry (`udukat`, 6 decimals, symbol DKT), for when the chain is named.
 
 Colours: tulip and heart red `#C8102E`, leaves `#2E8B57`, rosettes `#1F5FA8`, gold `#E3A82B` with `#7A4E0F` edges, field `#FBF6EA`.
 
