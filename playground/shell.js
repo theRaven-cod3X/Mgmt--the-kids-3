@@ -31,7 +31,7 @@ const AGES = [
   { key: 'kids', icon: '🌱', name: 'Kids', who: 'under 13', to: 'https://malign.me' },
   { key: 'teens', icon: '🔧', name: 'Teens', who: '13 to 17', to: 'https://malign.tech' },
   { key: 'adults', icon: '🎮', name: 'Adults', who: '18 and over', to: 'https://malign.io/#adults' },
-  { key: 'seniors', icon: '🫖', name: 'Seniors', who: 'slow and big', to: 'https://malign.io/#seniors' },
+  { key: 'seniors', icon: '🫖', name: 'Seniors', who: 'bigger and slower', to: 'https://malign.io/#seniors' },
 ];
 // The page's own age: the garden and the workshop say it, and so does the shop on an age's own name (shop.malign.me).
 const host = location.hostname;
@@ -116,28 +116,43 @@ const creditsButton = el('button', { class: 'vn-credits-open', type: 'button', '
 // The age switch again, at the bottom of every page, always in reach: a button that says whose view this is, and a
 // drawer with the four ages, each saying where it leads from here.
 const viewNow = AGES.find((a) => a.key === age);
-const viewButton = el('button', { class: 'vn-view-open', type: 'button', 'aria-expanded': 'false', 'aria-controls': 'vn-view', title: 'Switch the view: kids, teens, adults or seniors' }, [
+const viewButton = el('button', { class: 'vn-view-open', type: 'button', 'aria-haspopup': 'dialog', 'aria-expanded': 'false', 'aria-controls': 'vn-view', title: 'Switch the view: kids, teens, adults or seniors' }, [
   el('span', { class: 'vn-view-icon', 'aria-hidden': 'true' }, [viewNow ? viewNow.icon : '👥']), el('span', { class: 'vn-view-word' }, [viewNow ? viewNow.name : 'View']), el('span', { class: 'vn-view-caret', 'aria-hidden': 'true' }, ['▴'])]);
-const drawer = el('section', { class: 'vn-view', id: 'vn-view', 'aria-labelledby': 'vn-view-title', hidden: '' }, [
-  el('h2', { class: 'vn-view-title', id: 'vn-view-title' }, ['Who’s looking?']),
-  el('p', { class: 'vn-view-lead' }, [viewNow ? `This is the view for ${viewNow.name.toLowerCase()}, ${viewNow.who}. Switch at any time:` : 'Pick a view, and Pip takes you to the matching page:']),
+// The drawer is Lovable's design (its port file public/port/view-drawer.html, 16 Dec 2026): a sheet that rises from
+// the bottom over a dimmed page, a modal dialog (the page behind is inert, Tab stays inside, Escape, Close or a tap
+// outside closes it and the focus goes back to the button), four cards that each say where they lead, and on a kids'
+// or teens' page one line that says why two of them wear a padlock.
+const why = el('p', { class: 'vn-view-why', id: 'vn-view-why' }, [el('span', { 'aria-hidden': 'true' }, ['🔒']), ' Grown-ups go through Mars first.']);
+const drawer = el('section', { class: 'vn-view', id: 'vn-view', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'vn-view-title' }, [
+  el('div', { class: 'vn-view-head' }, [el('h2', { class: 'vn-view-title', id: 'vn-view-title' }, ['Who’s flying?']), el('button', { class: 'vn-view-close', type: 'button' }, ['Close'])]),
   el('ul', { class: 'vn-view-list' }, AGES.map((a) => {
     const locked = young && (a.key === 'adults' || a.key === 'seniors'), mine = a.key === age, [href, to] = dest(a.key);
-    const note = mine ? 'You are here' : locked ? 'For grown-ups: Pip waits on Mars' : `To ${to}`;
-    return el('li', {}, [el('a', { class: `vn-view-age${locked ? ' locked' : ''}`, href: mine ? location.href : href, 'data-age': a.key, ...(mine ? { 'aria-current': 'page' } : {}) }, [
-      el('span', { class: 'vn-view-age-icon', 'aria-hidden': 'true' }, [a.icon]), el('b', {}, [a.name]), el('small', {}, [a.who]), el('span', { class: 'vn-view-to' }, [`${locked ? '🔒 ' : ''}${note}`])])]);
+    const note = mine ? 'You are here' : locked ? 'Through Mars' : `To ${to}`;
+    return el('li', {}, [el('a', { class: `vn-view-age${locked ? ' locked' : ''}`, href: mine ? location.href : href, 'data-age': a.key, ...(mine ? { 'aria-current': 'page' } : {}), ...(locked ? { 'aria-describedby': 'vn-view-why' } : {}) }, [
+      el('span', { class: 'vn-view-age-icon', 'aria-hidden': 'true' }, [a.icon]), el('b', {}, [a.name]), el('small', {}, [a.who]), el('span', { class: 'vn-view-to' }, [note]),
+      ...(locked ? [el('span', { class: 'vn-view-lock', 'aria-hidden': 'true' }, ['🔒'])] : [])])]);
   })),
-  el('button', { class: 'vn-view-close', type: 'button' }, ['Close'])]);
+  ...(young ? [why] : [])]);
+const scrim = el('div', { class: 'vn-view-scrim', hidden: '' }, [drawer]);
 const openView = (/** @type {boolean} */ open) => {
-  drawer.hidden = !open; viewButton.setAttribute('aria-expanded', String(open)); cls.toggle('vn-view-on', open);
+  scrim.hidden = !open; viewButton.setAttribute('aria-expanded', String(open)); cls.toggle('vn-view-on', open);
+  for (const n of document.body.children) if (n !== scrim && n instanceof HTMLElement) n.inert = open;
   if (open) /** @type {HTMLElement} */ (drawer.querySelector('[aria-current], a')).focus(); else viewButton.focus();
 };
-viewButton.addEventListener('click', () => openView(drawer.hidden === true));
+viewButton.addEventListener('click', () => openView(scrim.hidden === true));
 /** @type {HTMLElement} */ (drawer.querySelector('.vn-view-close')).addEventListener('click', () => openView(false));
 // a choice on this same page (an island of the map) closes the drawer; one elsewhere flies there
-drawer.addEventListener('click', (e) => { if (/** @type {Element} */ (e.target).closest('a')) { drawer.hidden = true; viewButton.setAttribute('aria-expanded', 'false'); cls.remove('vn-view-on'); } });
-addEventListener('keydown', (e) => { if (e.key === 'Escape' && !drawer.hidden) openView(false); });
-document.addEventListener('pointerdown', (e) => { if (!drawer.hidden && !drawer.contains(/** @type {Node} */ (e.target)) && !viewButton.contains(/** @type {Node} */ (e.target))) openView(false); });
+drawer.addEventListener('click', (e) => { if (/** @type {Element} */ (e.target).closest('a')) openView(false); });
+scrim.addEventListener('click', (e) => { if (e.target === scrim) openView(false); });
+addEventListener('keydown', (e) => {
+  if (scrim.hidden) return;
+  if (e.key === 'Escape') { openView(false); return; }
+  if (e.key !== 'Tab') return;
+  const stops = /** @type {HTMLElement[]} */ ([...drawer.querySelectorAll('a[href], button')]);
+  const first = stops[0], last = stops[stops.length - 1];
+  if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+});
 // On Pip's map the island in the address (#kids, ...) is the view you are looking at: the drawer says so, and the
 // button wears that age's picture, while the address changes.
 if (topic === 'map') {
@@ -153,10 +168,10 @@ if (topic === 'map') {
   };
   addEventListener('hashchange', mark); mark();
 }
-const hud = el('footer', { class: 'vn-hud' }, home ? [places, viewButton, creditsButton, drawer] : [
+const hud = el('footer', { class: 'vn-hud' }, home ? [places, viewButton, creditsButton] : [
   el('a', { class: 'vn-back', href: 'https://malign.io', 'aria-label': 'Back to Mars, the crossroads' }, [drawing('0 0 24 24', '<path d="M15 4 7 12l8 8" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>', 'vn-back-arrow'), 'Back']),
-  places, viewButton, creditsButton, drawer]);
-document.body.prepend(top); document.body.append(hud);
+  places, viewButton, creditsButton]);
+document.body.prepend(top); document.body.append(hud, scrim);
 // On the crossroads the footer's links to Pip's places now live in the bottom bar: the same links, in one place.
 if (home) { const there = new Set([...places.querySelectorAll('a')].map((a) => a.getAttribute('href'))); for (const a of document.querySelectorAll('.foot .links a, .foot > a')) { const href = a.getAttribute('href') || ''; if (there.has(href) || there.has(new URL(href, 'https://malign.io/').href)) a.remove(); } }
 // The page keeps clear of both bars, whatever their height on this screen.
