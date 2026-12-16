@@ -13,7 +13,7 @@ export const COIN = Object.freeze({
   name: 'dukát',
   plural: 'dukáty',
   english: 'ducat',
-  symbol: 'DUK', // a working symbol: check the chain registry for clashes before the new epoch
+  symbol: 'DKT', // the owner's symbol (16 Dec 2026); check the chain registry for clashes before the new epoch
   denom: 'udukat', // the on-chain unit
   decimals: 6,
   motto: 'Counted twice, spent once.',
@@ -26,7 +26,7 @@ export function parseDukat(text) {
   if (!m) throw new Error(`"${text}" is not an amount of dukáty (at most ${COIN.decimals} places after the point).`);
   return BigInt(m[1]) * ONE + BigInt((m[2] || '').padEnd(COIN.decimals, '0') || '0');
 }
-/** Micro-dukáty → "12.5 DUK". @param {bigint} micro */
+/** Micro-dukáty → "12.5 DKT". @param {bigint} micro */
 export function formatDukat(micro) {
   if (typeof micro !== 'bigint') throw new Error('Amounts are BigInt micro-dukáty.');
   const sign = micro < 0n ? '-' : '';

@@ -1,6 +1,19 @@
 {
-  "latest": "6f3b714a39aa",
+  "latest": "ef57faa0b8df",
   "editions": [
+    {
+      "edition": "ef57faa0b8df",
+      "date": "2026-12-16",
+      "file": "the-dao-book-ef57faa0b8df.pdf",
+      "sha256": "ceda48f368b93c96b02f94c2a8085546ef3733a1c02b27a801156869d6482130",
+      "pages": 24,
+      "sources": [
+        "docs/CHARTER.md",
+        "docs/TOKENOMICS.md",
+        "docs/CHAIN.md"
+      ],
+      "changes": "The dukát's symbol is DKT, as the owner wrote (16 December 2026). It is tried first on Neutron's public testnet: the same genesis split, the treasury in the timelock contract, the Founder's 49% in a vesting contract that never stakes, and no new dukáty from inflation until the Assembly names who receives them (docs/NEUTRON.md)."
+    },
     {
       "edition": "6f3b714a39aa",
       "date": "2026-12-16",
