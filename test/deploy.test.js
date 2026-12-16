@@ -205,8 +205,9 @@ test('the fake game is fine', () => {
     assert.equal(await serving(), commits.one);
   });
 
-  test('a second commit goes live, the release before it is kept, and the database is copied first', async () => {
+  test('a second commit goes live, the release before it is kept, and both databases are copied first', async () => {
     writeFileSync(path.join(data, 'life.db'), 'pretend this is the database');
+    writeFileSync(path.join(data, 'office.db'), 'pretend this is the back office');
     const two = commit('two');
     const done = deploy();
     assert.equal(done.code, 0, done.out);
@@ -218,6 +219,9 @@ test('the fake game is fine', () => {
     assert.equal(copies.length, 1);
     assert.match(copies[0], new RegExp(`^pre-deploy-\\d{8}T\\d{6}Z-${two.slice(0, 8)}\\.db$`));
     assert.equal(readFileSync(path.join(state, copies[0]), 'utf8'), 'pretend this is the database');
+    const office = readdirSync(state).filter((name) => name.startsWith('office-pre-deploy-'));
+    assert.equal(office.length, 1);
+    assert.equal(readFileSync(path.join(state, office[0]), 'utf8'), 'pretend this is the back office');
   });
 
   test('a commit whose test fails is refused, and the live release stays', async () => {
@@ -493,6 +497,31 @@ describe('game-backup.sh', { skip: noBash }, () => {
     assert.equal(firestore.code, 0, firestore.out);
     assert.match(firestore.out, /not sqlite/);
     assert.deepEqual(readdirSync(backups), []);
+  });
+
+  test('copies the back office too, whatever STORAGE says, and keeps its copies apart', () => {
+    const { data, backups, state, envFile, backup } = setup();
+    writeFileSync(path.join(data, 'life.db'), 'the games');
+    writeFileSync(path.join(data, 'office.db'), 'the sign-ins');
+    for (let day = 1; day <= 16; day++) writeFileSync(path.join(backups, `office-2001-01-${String(day).padStart(2, '0')}.db.gz`), 'an older copy');
+    writeFileSync(path.join(state, 'office-pre-deploy-20010101T000000Z-aaaaaaaa.db'), 'old');
+    utimesSync(path.join(state, 'office-pre-deploy-20010101T000000Z-aaaaaaaa.db'), days(20), days(20));
+    const both = backup();
+    assert.equal(both.code, 0, both.out);
+    assert.equal(both.out.trim().split('\n').length, 2);
+    assert.equal(gunzipSync(readFileSync(path.join(backups, `office-${DAY}.db.gz`))).toString(), 'the sign-ins');
+    assert.equal(gunzipSync(readFileSync(path.join(backups, today()))).toString(), 'the games');
+    // 14 office copies are kept (days 04 to 16, and today); the games' own count is not touched by them.
+    assert.equal(readdirSync(backups).filter((n) => n.startsWith('office-')).length, 14);
+    assert.deepEqual(readdirSync(state), []);
+
+    // With the games in Firestore, the back office is still a file here and is still copied.
+    writeFileSync(path.join(data, 'office.db'), 'the sign-ins, later');
+    writeFileSync(envFile, `STORAGE=firestore\nOFFICE_DB_PATH=${path.join(data, 'office.db')}\n`);
+    const firestore = backup();
+    assert.equal(firestore.code, 0, firestore.out);
+    assert.match(firestore.out, /only the back office was copied/);
+    assert.equal(gunzipSync(readFileSync(path.join(backups, `office-${DAY}.db.gz`))).toString(), 'the sign-ins, later');
   });
 
   test('says so, and fails, when the copy cannot be made', () => {
