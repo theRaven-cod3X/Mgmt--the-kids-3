@@ -47,6 +47,9 @@ test('the cap in numbers: twice an equal share, and always under a third', () =>
   assert.equal(mayDelegate(ten, 'a', 130n), false); // 230 of 1130: over twice the equal share of 113
   assert.equal(mayDelegate(ten, 'z', 1n), false);
   assert.equal(mayDelegate(ten, 'a', 0n), false);
+  // the Founder's locked pools never stake, whatever the amount (audit D7)
+  assert.equal(mayDelegate(ten, 'a', 1n, KEEPING, { from: 'cosmos1grab', locked: ['cosmos1grab', 'cosmos1take', 'cosmos1give'] }), false);
+  assert.equal(mayDelegate(ten, 'a', 1n, KEEPING, { from: 'cosmos1member', locked: ['cosmos1grab'] }), true);
   // a devnet has nothing to balance
   assert.deepEqual(overCap({ a: 100n }), []);
   assert.equal(mayDelegate({ a: 1n, b: 1n }, 'a', 1_000n), true);
