@@ -12,8 +12,8 @@ import { createReadStream } from 'node:fs';
 import { mkdir, unlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { checksumAddress, siweMessage, verifyEthSignature } from './eth.js';
-import { verifyWalletSignature } from './dao.js';
-import { TAGS, TAG_NAMES, WALLET } from './office.js';
+import { verifyWalletSignature, whereAndWhen } from './dao.js';
+import { MINT_KEEP_DAYS, TAGS, TAG_NAMES, WALLET } from './office.js';
 import { POSTCARD } from './guardian.js';
 
 /** @typedef {import('node:http').IncomingMessage} ServerRequest */
@@ -30,9 +30,12 @@ const LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const newPostcardId = () => 'P-' + [...randomBytes(10)].map((b) => LETTERS[b % LETTERS.length]).join('');
 const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
 
-/** The words a Cosmos wallet signs to open the back office. @param {string} address @param {string} nonce */
-export const officeMessage = (address, nonce) => ['Violent Night back office', 'I want to sign in to the back office with this wallet.', `Address: ${address}`, `Nonce: ${nonce}`,
-  'Signing this costs nothing and moves no funds.'].join('\n');
+/**
+ * The words a Cosmos wallet signs to open the back office: which site, and until when.
+ * @param {string} address @param {string} nonce @param {{ uri?: string, issuedAt?: string, expiresAt?: string }} [at]
+ */
+export const officeMessage = (address, nonce, at = {}) => ['Violent Night back office', 'I want to sign in to the back office with this wallet.', `Address: ${address}`, `Nonce: ${nonce}`,
+  ...whereAndWhen(at), 'Signing this costs nothing and moves no funds.'].join('\n');
 
 /**
  * @param {object} o
@@ -55,9 +58,12 @@ export const officeMessage = (address, nonce) => ['Violent Night back office', '
  * @param {ReturnType<typeof import('./wallets.js').loadWallets>} [o.wallets] the DAO's public wallets (WALLETS_FILE), or null
  * @param {{ latest: string, editions: BookEdition[] } | null} [o.bookEditions] the DAO book's editions (public/dao/editions.json)
  * @param {string} [o.site] the game's address, https://…, for the NFT's links
+ * @param {number} [o.mintsDailyCap] new NFT requests the whole server takes in a UTC day (MINTS_DAILY_CAP)
  */
 export function createOfficeApi({ office, store, guardian, send, bodyOf, tooMany, postcardsFromVisitor, visitor, owners, domain, minGroup, now, cosmosAccount,
-  postcardDir, postcardsOpen, postcardsDailyCap = 300, wallets = null, bookEditions = null, site = '' }) {
+  postcardDir, postcardsOpen, postcardsDailyCap = 300, wallets = null, bookEditions = null, site = '', mintsDailyCap = Number(process.env.MINTS_DAILY_CAP) || 500 }) {
+  // Keys cost nothing, so one script could ask for an NFT from a million fresh wallets, and the owner pays to mint each.
+  const mintsToday = { day: '', count: 0 };
   /** @type {Map<string, OfficeChallenge>} */
   const challenges = new Map();
   /** A wallet address as kept here, or null. @param {unknown} text @returns {{ address: string, kind: 'eth' | 'cosmos' } | null} */
@@ -172,7 +178,8 @@ export function createOfficeApi({ office, store, guardian, send, bodyOf, tooMany
         const statement = `I want one NFT of the book of the Game of Life DAO, edition ${e.edition}, sent to this wallet. Signing costs nothing and moves no funds.`;
         const message = w.kind === 'eth'
           ? siweMessage({ domain, address: /** @type {string} */ (checksumAddress(w.address)), statement, uri: `https://${domain}/books.html`, nonce, issuedAt: at.toISOString(), expiresAt: new Date(expires).toISOString() })
-          : ['Violent Night: the DAO book', statement, `Address: ${w.address}`, `Edition: ${e.edition}`, `Nonce: ${nonce}`, `Issued at: ${at.toISOString()}`].join('\n');
+          : ['Violent Night: the DAO book', statement, `Address: ${w.address}`, `Edition: ${e.edition}`, `Nonce: ${nonce}`,
+            ...whereAndWhen({ uri: `https://${domain}/books.html`, issuedAt: at.toISOString(), expiresAt: new Date(expires).toISOString() })].join('\n');
         mintChallenges.set(nonce, { address: w.address, kind: w.kind, edition: e.edition, message, expires });
         return send(res, 200, { nonce, message, kind: w.kind, edition: e.edition, expiresAt: new Date(expires).toISOString() });
       }
@@ -183,6 +190,12 @@ export function createOfficeApi({ office, store, guardian, send, bodyOf, tooMany
         : typeof body.publicKey === 'string' && body.publicKey.length <= 200 && typeof body.signature === 'string' && body.signature.length <= 200
           && verifyWalletSignature({ address: c.address, message: c.message, publicKey: body.publicKey, signature: body.signature }));
       if (!c || !good) return send(res, 403, { error: 'The signature did not match. Ask for a new message and sign again.' });
+      const day = now().toISOString().slice(0, 10);
+      if (mintsToday.day !== day) { mintsToday.day = day; mintsToday.count = 0; }
+      if (!office.mints.get(c.edition, c.address)) {
+        if (mintsToday.count >= mintsDailyCap) return send(res, 429, { error: 'Many wallets asked for the book today. Ask again tomorrow.' });
+        mintsToday.count++;
+      }
       const { mint, created } = office.mints.ask(c.edition, c.address, c.kind);
       return send(res, created ? 201 : 200, { ...mint, metadata: `/api/dao/book/nft/${mint.edition}` });
     }
@@ -205,7 +218,7 @@ export function createOfficeApi({ office, store, guardian, send, bodyOf, tooMany
     // each proof of control, so anyone can check them. Made offline; only public addresses are here.
     if (parts[1] === 'dao' && parts[2] === 'wallets' && parts.length === 3 && req.method === 'GET') {
       if (!wallets) send(res, 404, { error: 'The DAO’s wallets are not published yet.' });
-      else send(res, 200, { format: 'violent-night-wallets/v1', made: wallets.made, statement: wallets.statement, wallets: wallets.wallets });
+      else send(res, 200, { format: 'violent-night-wallets/v1', made: wallets.made, statement: wallets.statement, sha256: wallets.sha256, wallets: wallets.wallets });
       return true;
     }
     // A wallet's badges as NFT metadata, only when its holder chose to show them.
@@ -232,7 +245,7 @@ export function createOfficeApi({ office, store, guardian, send, bodyOf, tooMany
       const message = w.kind === 'eth'
         ? siweMessage({ domain, address: /** @type {string} */ (checksumAddress(w.address)), statement: 'Sign in to the Violent Night back office. Signing costs nothing and moves no funds.',
           uri: `https://${domain}/office.html`, nonce, issuedAt: at.toISOString(), expiresAt: new Date(expires).toISOString() })
-        : officeMessage(w.address, nonce);
+        : officeMessage(w.address, nonce, { uri: `https://${domain}/office.html`, issuedAt: at.toISOString(), expiresAt: new Date(expires).toISOString() });
       challenges.set(nonce, { address: w.address, kind: w.kind, message, expires });
       send(res, 200, { nonce, message, kind: w.kind, expiresAt: new Date(expires).toISOString() });
       return true;
@@ -398,6 +411,7 @@ export function createOfficeApi({ office, store, guardian, send, bodyOf, tooMany
       office.postcards.erased(p.id, 'expired');
     }
     for (const [k, c] of challenges) if (c.expires < now().getTime()) challenges.delete(k);
+    office.mints.prune(new Date(now().getTime() - MINT_KEEP_DAYS * 86_400_000).toISOString());
   }
   return { handle, sweep, tagCounts };
 }

@@ -41,15 +41,22 @@ export function verifyWalletSignature({ address, message, publicKey, signature }
   } catch { return false; }
 }
 
-// The exact words a wallet is asked to sign. They say what happens, and that nothing is paid.
-/** @param {{ action: string, address: string, nonce: string, name?: string | null }} challenge @returns {string} */
-export function daoMessage({ action, address, nonce, name }) {
+// Where and until when a signed message counts, in the words Sign-In with Ethereum uses. Keplr and Leap show the page
+// that asks, but nothing in an ADR-036 message says which site it is for: these lines do, so a person can see that a
+// message shown on another site is not meant for it, and the server takes it only until it runs out.
+/** @param {{ uri?: string, issuedAt?: string, expiresAt?: string }} at @returns {string[]} */
+export const whereAndWhen = ({ uri, issuedAt, expiresAt }) => [...(uri ? [`URI: ${uri}`] : []), ...(issuedAt ? [`Issued At: ${issuedAt}`] : []), ...(expiresAt ? [`Expiration Time: ${expiresAt}`] : [])];
+
+// The exact words a wallet is asked to sign. They say what happens, where, until when, and that nothing is paid.
+/** @param {{ action: string, address: string, nonce: string, name?: string | null, uri?: string, issuedAt?: string, expiresAt?: string }} challenge @returns {string} */
+export function daoMessage({ action, address, nonce, name, uri, issuedAt, expiresAt }) {
   return [
     'Violent Night DAO',
     action === 'leave' ? 'I want to leave the Violent Night DAO and erase my profile.' : 'I want to join the Violent Night DAO with this wallet.',
     `Address: ${address}`,
     ...(action === 'join' && name ? [`Name: ${name}`] : []),
     `Nonce: ${nonce}`,
+    ...whereAndWhen({ uri, issuedAt, expiresAt }),
     'Signing this costs nothing and moves no funds.',
   ].join('\n');
 }

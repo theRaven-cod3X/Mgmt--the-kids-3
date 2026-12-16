@@ -49,7 +49,7 @@ async function production(options = {}) {
   const call = (method, path, body, session, headers = {}) => fetch(base + path, { method, headers: { ...(session ? { authorization: `Bearer ${session}` } : {}), ...headers }, body: body === undefined ? undefined : JSON.stringify(body) });
   const signUp = async (sub, human) => (await call('POST', '/account/google', { credential: idToken({ sub }), human })).json();
   const join = async (w, session) => {
-    const c = await (await fetch(`${base}/dao/challenge?address=${w.address}&action=join`)).json();
+    const c = await (await call('GET', `/dao/challenge?address=${w.address}&action=join`, undefined, session)).json();
     return call('PUT', `/dao/profiles/${w.address}`, { nonce: c.nonce, publicKey: w.publicKey, signature: w.sign(c.message) }, session);
   };
   const leave = async (w, session) => {
@@ -159,7 +159,7 @@ test('the DAO takes a wallet key and a signature as text, and nothing else', asy
   const t = await production();
   try {
     const me = await t.signUp('g-1'), w = wallet();
-    const c = await (await fetch(`${t.base}/dao/challenge?address=${w.address}&action=join`)).json();
+    const c = await (await t.call('GET', `/dao/challenge?address=${w.address}&action=join`, undefined, me.session)).json();
     const odd = await t.call('PUT', `/dao/profiles/${w.address}`, { nonce: c.nonce, publicKey: [w.publicKey], signature: w.sign(c.message) }, me.session);
     assert.equal(odd.status, 403);
     assert.equal((await (await fetch(`${t.base}/dao/export`)).json()).profiles.length, 0);
@@ -291,4 +291,34 @@ test('only so many new members are written to the chain in a day, and an error s
     assert.ok(shown.length > 0);
     assert.doesNotMatch(shown, /127\.0\.0\.1|localhost:\d|https?:\/\//);
   } finally { await store.close(); }
+});
+
+test('a DAO join challenge works only for the account that asked for it', async () => {
+  const t = await production();
+  try {
+    const victim = await t.signUp('g-victim'), thief = await t.signUp('g-thief'), w = wallet();
+    // The victim's wallet signs a challenge the thief asked for in the victim's name (a lookalike page could do this).
+    const asked = await (await t.call('GET', `/dao/challenge?address=${w.address}&action=join`, undefined, victim.session)).json();
+    const stolen = await t.call('PUT', `/dao/profiles/${w.address}`, { nonce: asked.nonce, publicKey: w.publicKey, signature: w.sign(asked.message) }, thief.session);
+    assert.equal(stolen.status, 403, 'another account cannot use it');
+    const anonymous = await (await fetch(`${t.base}/dao/challenge?address=${w.address}&action=join`)).json();
+    assert.equal((await t.call('PUT', `/dao/profiles/${w.address}`, { nonce: anonymous.nonce, publicKey: w.publicKey, signature: w.sign(anonymous.message) }, thief.session)).status, 403,
+      'nor one asked for without an account');
+    assert.equal((await t.join(w, victim.session)).status, 201, 'the account that asked can');
+  } finally { t.close(); }
+});
+
+test('a Keplr message says which site it is for and until when', async () => {
+  const t = await production({ officeDomain: 'gameoflife.digital' });
+  try {
+    const me = await t.signUp('g-site'), w = wallet();
+    const c = await (await t.call('GET', `/dao/challenge?address=${w.address}&action=join`, undefined, me.session)).json();
+    assert.match(c.message, /^URI: https:\/\/gameoflife\.digital\/$/m);
+    assert.match(c.message, /^Issued At: \d{4}-\d\d-\d\dT/m);
+    assert.match(c.message, new RegExp(`^Expiration Time: ${c.expiresAt.replace(/\./g, '\\.')}$`, 'm'));
+    const office = await (await t.call('POST', '/office/challenge', { address: w.address })).json();
+    assert.match(office.message, /^URI: https:\/\/gameoflife\.digital\/office\.html$/m);
+    assert.match(office.message, /^Expiration Time: /m);
+    assert.equal((await t.join(w, me.session)).status, 201, 'and the signature over it still counts');
+  } finally { t.close(); }
 });
