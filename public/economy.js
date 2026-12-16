@@ -69,6 +69,15 @@ export function genesisPools(genesis = GENESIS) {
   return /** @type {Record<Pool, bigint>} */ (out);
 }
 
+/** The founding term begins (the Charter); the Founder's pools vest from here or from the genesis, whichever is later. */
+export const FOUNDING_START = Date.parse('2027-04-25T00:00:00Z');
+/**
+ * When the Founder's pools start to vest: the founding term's start, or the genesis if the chain starts later. Then
+ * nothing is released in one lump at block one (Claude's DAO audit, D8); tools/wallets/manifest.py writes the same.
+ * @param {number} genesisAt
+ */
+export const vestingStart = (genesisAt) => Math.max(FOUNDING_START, genesisAt);
+
 /**
  * How much of the Founder's share is his at a moment: nothing before the genesis, then day by day until the
  * handover, three years later. It cannot be spent faster, and the rest never moves before its day.
@@ -111,6 +120,18 @@ export function changeMoney(rules, changes) {
     }
   }
   return Object.freeze(next);
+}
+
+/**
+ * The supply after some whole years of inflation, compounded yearly and rounded down. 11,666,667 is the supply at
+ * genesis, not a cap: at 2% it is about 12.38 million after three years, and no vote can make it grow faster than
+ * 5% a year (Claude's DAO audit, D10).
+ * @param {bigint} supply @param {number} years @param {number} [inflation]
+ */
+export function supplyAfter(supply, years, inflation = MONEY.inflation) {
+  let s = supply;
+  for (let y = 0; y < years; y++) s += yearlyIssue(s, { ...MONEY, inflation });
+  return s;
 }
 
 /** New dukáty for one year at the current inflation, rounded down. @param {bigint} supply @param {Readonly<MoneyRules>} [rules] */

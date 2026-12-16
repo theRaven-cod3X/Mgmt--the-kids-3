@@ -8,6 +8,9 @@
 #   3. Unpack the new commit into a directory of its own (a "release").
 #   3a. When /etc/game/allowed_signers exists: refuse the commit unless it is signed (SSH signature) by a key listed
 #      there. Then a push alone, by anyone, cannot make code live: only a commit the owner signed can.
+#   3b. When /etc/game/dao_approvers exists: refuse the commit unless a DAO approval names it (a tag dao/<proposal>
+#      signed by a key listed there) and the Charter's wait after the vote has passed (docs/CHANGES-BY-VOTE.md).
+#      Then no code goes live without the Assembly's decision, and everyone sees it coming days before.
 #   4. Run its tests as the powerless user "nobody". If they fail, stop: the live game is untouched.
 #   5. Save a copy of the database.
 #   6. Point "current" at the new release, restart the game, and ask it three times whether it is well.
@@ -40,6 +43,11 @@ CONF_FILE="${CONF_FILE:-/etc/game/deploy.conf}"     # REPO_URL, BRANCH, KEEP_REL
 # (the format of ssh-keygen's allowed signers). Root's file, public keys only. Missing: commits are not checked.
 SIGNERS_FILE="${SIGNERS_FILE:-/etc/game/allowed_signers}"
 SSH_KEYGEN="${SSH_KEYGEN:-ssh-keygen}"
+# The public SSH keys that may sign a DAO approval (a tag dao/<proposal>), in the same format. In the founding term
+# the Founder's key, used only to record what the Assembly decided; after the handover, the DAO's own executor.
+# Missing or empty: approvals are not checked. docs/CHANGES-BY-VOTE.md explains the whole road.
+APPROVERS_FILE="${APPROVERS_FILE:-/etc/game/dao_approvers}"
+NOW_EPOCH="${NOW_EPOCH:-}"                          # for the tests only: the time, in seconds since 1970
 SERVICE="${SERVICE:-game}"                          # the systemd service to restart
 TIMER="${TIMER:-game-deploy.timer}"                 # the timer that runs this script
 SYSTEMCTL="${SYSTEMCTL:-systemctl}"
@@ -132,6 +140,59 @@ signed_by_allowed_key() {
   GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 "$GIT" --git-dir="$REPO_DIR" \
     -c gpg.format=ssh -c gpg.ssh.program="$SSH_KEYGEN" -c gpg.ssh.allowedSignersFile="$SIGNERS_FILE" \
     verify-commit "$1" >/dev/null 2>&1
+}
+
+# ---------- changes by vote ----------
+# Whether a DAO approval is needed: dao_approvers exists and lists at least one key.
+approvals_required() { [ -r "$APPROVERS_FILE" ] && grep -q '[^[:space:]]' "$APPROVERS_FILE"; }
+# Days the Charter waits between counting a vote and carrying it out (executionDelayDays in public/governance.js).
+# Only these two kinds can change the code: an ordinary decision, or a change to the Charter.
+delay_days_for() { case "$1" in ordinary) printf '3' ;; charter) printf '14' ;; *) return 1 ;; esac; }
+epoch_now() { if [ -n "$NOW_EPOCH" ]; then printf '%s' "$NOW_EPOCH"; else date -u +%s; fi; }
+# One "Key: value" line of a tag's text (given as the first argument).
+tag_field() { printf '%s\n' "$1" | sed -n "s/^$2: //p" | sed -n 1p; }
+# True when the tag carries a good SSH signature by a key in dao_approvers. As with commits, nothing from the
+# repository runs and this machine's own git settings are not read.
+approval_signed() {
+  GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 "$GIT" --git-dir="$REPO_DIR" \
+    -c gpg.format=ssh -c gpg.ssh.program="$SSH_KEYGEN" -c gpg.ssh.allowedSignersFile="$APPROVERS_FILE" \
+    verify-tag "$1" >/dev/null 2>&1
+}
+# The approval of a commit: "<ready> <tag> <kind>", where ready is the moment (seconds) it may go live, or nothing
+# when no valid approval names it. Of several, the one that is ready first counts.
+# The wait counts from the later of two moments: when the vote was counted (the tag says), and when this server first
+# saw the tag. So a tag cannot be dated back to skip the wait: it is public on GitHub for the whole wait.
+approval_for() {
+  local sha="$1" ref name body proposal kind counted delay counted_s object seen_file seen start ready best="" best_name="" best_kind=""
+  mkdir -p "$STATE_DIR/approvals"
+  while read -r ref; do
+    [ -n "$ref" ] || continue
+    name="${ref#refs/tags/}"
+    [ "$("$GIT" --git-dir="$REPO_DIR" cat-file -t "$ref" 2>/dev/null)" = tag ] || continue
+    approval_signed "$ref" || continue
+    body="$("$GIT" --git-dir="$REPO_DIR" cat-file tag "$ref" 2>/dev/null)" || continue
+    grep -qx 'violent-night/approval/v1' <<< "$body" || continue
+    proposal="$(tag_field "$body" Proposal)"; kind="$(tag_field "$body" Kind)"; counted="$(tag_field "$body" Counted)"
+    case "$proposal" in ''|*[!A-Za-z0-9._-]*) continue ;; esac
+    [ "${#proposal}" -le 64 ] && [ "$name" = "dao/$proposal" ] || continue
+    delay="$(delay_days_for "$kind")" || continue
+    case "$counted" in [0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T*Z) ;; *) continue ;; esac
+    counted_s="$(date -u -d "$counted" +%s 2>/dev/null)" || continue
+    object="$("$GIT" --git-dir="$REPO_DIR" rev-parse "$ref" 2>/dev/null)" || continue
+    seen_file="$STATE_DIR/approvals/$proposal.$object"
+    [ -s "$seen_file" ] || epoch_now > "$seen_file"
+    seen="$(cat "$seen_file")"
+    start="$counted_s"; [ "$seen" -gt "$start" ] && start="$seen"
+    ready=$((start + delay * 86400))
+    if [ -z "$best" ] || [ "$ready" -lt "$best" ]; then best="$ready"; best_name="$name"; best_kind="$kind"; fi
+  done < <("$GIT" --git-dir="$REPO_DIR" for-each-ref --points-at "$sha" --format='%(refname)' refs/tags/dao/ 2>/dev/null)
+  [ -n "$best" ] || return 1
+  printf '%s %s %s\n' "$best" "$best_name" "$best_kind"
+}
+# Says why a commit waits, only when that changed (the timer comes every 5 minutes) or a person is at a terminal.
+say_waiting() {
+  if [ -t 1 ] || [ "$(cat "$STATE_DIR/waiting" 2>/dev/null)" != "$1" ]; then say "$1"; fi
+  printf '%s\n' "$1" > "$STATE_DIR/waiting"
 }
 
 # A commit "on hold" is not tried again by the timer. Without this, a broken commit would be tested, or even
@@ -309,6 +370,12 @@ show_status() {
   else
     say "Signatures:  NOT checked. Any commit pushed to '$BRANCH' can go live. To require signed commits, see deploy/HOSTINGER.md."
   fi
+  if approvals_required; then
+    say "DAO votes:   required. A commit goes live only with an approval tag signed by a key in $APPROVERS_FILE, after the Charter's wait."
+    if [ -r "$STATE_DIR/waiting" ]; then say "             $(cat "$STATE_DIR/waiting")"; fi
+  else
+    say "DAO votes:   NOT checked. See docs/CHANGES-BY-VOTE.md."
+  fi
   if "$SYSTEMCTL" is-enabled "$TIMER" >/dev/null 2>&1 && "$SYSTEMCTL" is-active "$TIMER" >/dev/null 2>&1; then
     say "Auto-deploy: on. A push to '$BRANCH' goes live by itself within about 5 minutes."
   else
@@ -379,9 +446,12 @@ deploy() {
   "$GIT" --git-dir="$REPO_DIR" config remote.origin.url "$REPO_URL"
   # Git never asks for a password here (it would wait for ever), and a stalled download is cut off.
   # The "+" lets the mirror follow a rewritten history; whether to deploy one is decided further down.
+  # With changes by vote, the DAO's approval tags come too (only those: dao/…). A tag taken away on GitHub goes here too.
+  local refspecs=("+refs/heads/$BRANCH:refs/heads/$BRANCH")
+  if approvals_required; then refspecs+=("+refs/tags/dao/*:refs/tags/dao/*"); fi
   if ! GIT_TERMINAL_PROMPT=0 timeout "$FETCH_TIMEOUT" "$GIT" --git-dir="$REPO_DIR" \
     -c credential.helper= -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=60 \
-    fetch --quiet --prune --no-tags origin "+refs/heads/$BRANCH:refs/heads/$BRANCH"; then
+    fetch --quiet --prune --no-tags origin "${refspecs[@]}"; then
     printf '%s %s\n' "$(now)" "could not reach the repository" > "$STATE_DIR/checked"
     fail "Could not fetch '$BRANCH' from $REPO_URL. The live game is untouched. The next run tries again."
   fi
@@ -417,6 +487,25 @@ deploy() {
       fail "Commit $(short "$NEW") is not signed by a key in $SIGNERS_FILE, so it was NOT made live. The game is untouched. Sign it (git commit -S, or a signed merge commit) and push again."
     fi
     say "Commit $(short "$NEW") is signed by an allowed key."
+  fi
+
+  # Approved by the DAO, and the wait after the vote is over, or not made live. Not put on hold: the approval, or
+  # the end of the wait, may come later, and then the next run goes on by itself. --force does not change this.
+  if approvals_required; then
+    local approval ready tag kind
+    if ! approval="$(approval_for "$NEW")"; then
+      record_last "$NEW" "waiting: no DAO approval names it"
+      say_waiting "Commit $(short "$NEW") waits for a DAO approval (a tag dao/<proposal> signed by a key in $APPROVERS_FILE). The game is untouched."
+      return 0
+    fi
+    read -r ready tag kind <<< "$approval"
+    if [ "$(epoch_now)" -lt "$ready" ]; then
+      record_last "$NEW" "waiting: approved by $tag, live after the Charter's wait"
+      say_waiting "Commit $(short "$NEW") is approved by $tag ($kind). It goes live after the Charter's wait, at $(date -u -d "@$ready" '+%Y-%m-%d %H:%M UTC'). The game is untouched."
+      return 0
+    fi
+    rm -f -- "$STATE_DIR/waiting"
+    say "Commit $(short "$NEW") is approved by $tag ($kind), and the wait after the vote is over."
   fi
 
   say "New commit $(short "$NEW") on '$BRANCH'. Unpacking it."
