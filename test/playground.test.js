@@ -57,7 +57,9 @@ const ALLOWED = ['https://malign.io', 'https://malign.me', 'https://malign.tech'
 
 test('these pages keep nothing and send nothing', () => {
   for (const [name, text] of [...files('playground'), ...files('crossroads')]) {
-    for (const word of ['localStorage', 'sessionStorage', 'indexedDB', 'document.cookie', 'fetch(', 'XMLHttpRequest', 'sendBeacon', 'WebSocket', 'EventSource', 'serviceWorker', 'navigator.geolocation', 'getUserMedia', 'import(']) {
+    // one exception: the garden keeps a world in this browser when the child taps "Keep this world" (garden-saves.js)
+    const words = name === 'playground/garden-saves.js' ? [] : ['localStorage'];
+    for (const word of [...words, 'sessionStorage', 'indexedDB', 'document.cookie', 'fetch(', 'XMLHttpRequest', 'sendBeacon', 'WebSocket', 'EventSource', 'serviceWorker', 'navigator.geolocation', 'getUserMedia', 'import(']) {
       assert.equal(text.includes(word), false, `${name} uses ${word}`);
     }
     // nothing is loaded from anywhere else: no outside script, stylesheet, picture or font
@@ -92,7 +94,8 @@ test('the kids’ page is small and plain: few words, big buttons, nothing to bu
   // links only to Pip's own places: Mars, the garden, the workshop and the shop. Never straight to the adults' game.
   const links = [...page.matchAll(/<a [^>]*href="([^"]+)"/g)].map((m) => m[1]);
   assert.deepEqual(links, ['https://malign.io', 'https://malign.me', 'https://malign.tech', 'https://malign.shop', 'kids-talk.html', 'community.html']);
-  assert.match(page, /keeps nothing and sends nothing/);
+  assert.match(page, /this page sends nothing/);
+  assert.match(page, /A world is kept only when your child taps “Keep this world”, and then only in this browser, on this device/);
 });
 
 test('Pip’s shop: kids are never asked for money, and its catalogue is the game’s', async () => {

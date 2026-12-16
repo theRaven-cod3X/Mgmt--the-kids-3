@@ -208,9 +208,9 @@ test('Pip’s journey: a part for kids first, with no money or chain words, then
   assert.match(page, /Which animal comes next\?/);
 });
 
-test('the garden: picture seeds, a sticker sheet for this visit only, and a picture saved on the device', () => {
+test('the garden: picture seeds, a sticker sheet that belongs to the world, and a picture saved on the device', () => {
   const page = read('playground/kids.html'), script = read('playground/kids.js');
-  assert.match(page, /The stickers stay until you close the page\. Pip keeps nothing\./);
+  assert.match(page, /The stickers belong to this world\./);
   assert.match(page, /Save a picture of my garden/);
   // no reading needed: every seed is a picture with a name for screen readers; Play has a drawn sign
   assert.match(script, /setAttribute\('aria-label', i === 0 && year \? `Plant the \$\{animal\.name\}, this year’s animal` : `Plant the \$\{animal\.name\}`\)/);
@@ -218,8 +218,10 @@ test('the garden: picture seeds, a sticker sheet for this visit only, and a pict
   // the picture is made on the canvas and handed to the browser to save: nothing is sent
   assert.match(script, /canvas\.toBlob/);
   assert.match(script, /download: 'my-garden\.png'/);
-  // the stickers live in the page's memory only
-  assert.match(script, /const grown = new Set\(\);/);
+  // the stickers live in the world, and the world is kept only when the child asks
+  assert.match(script, /world\.stickers\.push/);
+  assert.match(script, /\$\('keep'\)\.addEventListener\('click'/);
+  assert.doesNotMatch(script, /localStorage/, 'only garden-saves.js touches the storage');
 });
 
 test('the workshop: no door to the adults’ game, a card for the 18th birthday, and the open code', () => {
