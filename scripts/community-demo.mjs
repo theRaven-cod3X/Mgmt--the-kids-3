@@ -51,6 +51,28 @@ const people = () => `        <h3>Pip's heroes</h3>
         <h3>The muses</h3>
         <ul class="w-people">${MUSES.map((m) => `<li><a href="${PIP}/${m.page || `muse-${m.key}.html`}">${m.icon} ${esc(m.who)}</a>, ${esc(m.title)}</li>`).join('')}</ul>`;
 
+// The view switch at the bottom of the game site's community pages: the same four ages as on Pip's sites, each leading
+// to the matching page for that age. Plain links in a <details>, so it needs no script: a talk page leads kids and
+// teenagers to their own talk corners (they never post in the forum), and the guide leads them to their island of
+// Pip's map. Adults and seniors read these pages as they are.
+/** @type {Record<string, Record<string, [string, string]>>} */
+const VIEWS = {
+  talk: { kids: [`https://malign.me/kids-talk.html`, 'their talk corner'], teens: [`https://malign.tech/teens-talk.html`, 'their talk corner'], adults: ['forum.html#adults', 'the forum'], seniors: ['forum.html#adults', 'the forum'] },
+  guide: { kids: [`${PIP}/map.html#kids`, 'their island of Pip’s map'], teens: [`${PIP}/map.html#teens`, 'their island of Pip’s map'], adults: ['', 'this page'], seniors: ['', 'this page'] },
+};
+const AGES = [['kids', '🌱', 'Kids', 'under 13'], ['teens', '🔧', 'Teens', '13 to 17'], ['adults', '🎮', 'Adults', '18 and over'], ['seniors', '🫖', 'Seniors', 'slow and big']];
+/** @param {'talk' | 'guide'} kind @param {boolean} [onForum] the forum itself, where the adults' choice is this page */
+const views = (kind, onForum = true) => `<details class="views">
+  <summary><span aria-hidden="true">🎮</span> <span class="views-word">View: Adults</span> <span class="views-caret" aria-hidden="true">▴</span></summary>
+  <div class="views-panel">
+    <h2>Who’s looking?</h2>
+    <p>These pages are for adults, 18 and over. Switch the view, and Pip takes you to the matching page:</p>
+    <ul>
+${AGES.map(([key, icon, name, who]) => { const [href, to] = VIEWS[kind][key]; const here = !href || (onForum && kind === 'talk' && href.startsWith('forum.html')); return `      <li><a class="views-age" href="${href || '#'}"${here ? ' aria-current="page"' : ''}><span aria-hidden="true">${icon}</span><b>${name}</b><small>${who}</small><span class="views-to">${here ? 'You are here' : `To ${to}`}</span></a></li>`; }).join('\n')}
+    </ul>
+  </div>
+</details>`;
+
 // The patrons' pages: one for each seat that has a patron, and one page with all of them.
 const withPatron = SEATS.filter((seat) => seat.patron);
 /** @param {{ title: string, description: string, body: string }} p */
@@ -65,6 +87,7 @@ const patronPage = (p) => `<!doctype html>
 <meta name="theme-color" content="#1F5FA8">
 <link rel="icon" href="icons/favicon-32.png" type="image/png">
 <link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="views.css">
 <link rel="stylesheet" href="demo.css">
 </head>
 <!-- Written by node scripts/community-demo.mjs from public/patrons.js and public/governance.js: do not edit by hand. -->
@@ -82,6 +105,7 @@ ${p.body}
     <p class="codes-sign"><img class="wolf" src="wolf.svg" width="44" height="44" alt="A wolf’s head drawn in square cells, RTPP’s mark"> RTPP 🙏❤️</p>
   </footer>
 </main>
+${views('guide')}
 </body>
 </html>
 `;
@@ -144,8 +168,9 @@ function fill(html, name, body) {
 export function demos() {
   const read = (/** @type {string} */ f) => readFileSync(new URL(`../public/${f}`, import.meta.url), 'utf8');
   return {
-    'forum.html': fill(read('forum.html'), 'rooms', rooms()),
-    'wiki.html': fill(fill(fill(read('wiki.html'), 'seats', seats()), 'stations', stations()), 'people', people()),
+    'forum.html': fill(fill(read('forum.html'), 'rooms', rooms()), 'views', views('talk')),
+    'wiki.html': fill(fill(fill(fill(read('wiki.html'), 'seats', seats()), 'stations', stations()), 'people', people()), 'views', views('guide')),
+    'community.html': fill(read('community.html'), 'views', views('talk', false)),
     'patrons.html': patronIndex(),
     ...Object.fromEntries(withPatron.map((seat, i) => [`patron-${seat.key}.html`, onePatron(seat, i)])),
   };

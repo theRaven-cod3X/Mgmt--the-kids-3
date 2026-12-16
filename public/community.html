@@ -9,6 +9,7 @@
 <meta name="theme-color" content="#1F5FA8">
 <link rel="icon" href="icons/favicon-32.png" type="image/png">
 <link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="views.css">
 <link rel="stylesheet" href="codes.css">
 <link rel="stylesheet" href="pip-help.css">
 </head>
@@ -33,13 +34,28 @@
   <section class="card community-demo" aria-labelledby="demo-title">
     <h2 id="demo-title">Look around the demo</h2>
     <p class="soft">A preview of both places, filled with sample posts and a sample article that explain the project in detail.</p>
-    <p class="actions"><a class="btn" href="forum.html">💬 The forum (demo)</a> <a class="btn" href="wiki.html">📖 The guide (demo)</a></p>
+    <p class="actions"><a class="btn" href="forum.html">💬 The forum (demo)</a> <a class="btn" href="wiki.html">📖 The guide (demo)</a> <a class="btn" href="patrons.html">🏛️ The patrons</a></p>
   </section>
   <footer class="codes-foot">
     <p class="soft">Nothing on this page is sent anywhere. The forum and the wiki have their own privacy notice.</p>
     <p class="codes-sign"><img class="wolf" src="wolf.svg" width="44" height="44" alt="A wolf’s head drawn in square cells, RTPP’s mark"> RTPP 🙏❤️</p>
   </footer>
 </main>
+<!-- views: written by node scripts/community-demo.mjs: the view switch, kids, teens, adults, seniors -->
+<details class="views">
+  <summary><span aria-hidden="true">🎮</span> <span class="views-word">View: Adults</span> <span class="views-caret" aria-hidden="true">▴</span></summary>
+  <div class="views-panel">
+    <h2>Who’s looking?</h2>
+    <p>These pages are for adults, 18 and over. Switch the view, and Pip takes you to the matching page:</p>
+    <ul>
+      <li><a class="views-age" href="https://malign.me/kids-talk.html"><span aria-hidden="true">🌱</span><b>Kids</b><small>under 13</small><span class="views-to">To their talk corner</span></a></li>
+      <li><a class="views-age" href="https://malign.tech/teens-talk.html"><span aria-hidden="true">🔧</span><b>Teens</b><small>13 to 17</small><span class="views-to">To their talk corner</span></a></li>
+      <li><a class="views-age" href="forum.html#adults"><span aria-hidden="true">🎮</span><b>Adults</b><small>18 and over</small><span class="views-to">To the forum</span></a></li>
+      <li><a class="views-age" href="forum.html#adults"><span aria-hidden="true">🫖</span><b>Seniors</b><small>slow and big</small><span class="views-to">To the forum</span></a></li>
+    </ul>
+  </div>
+</details>
+<!-- /views -->
 <script type="module" src="community.js"></script>
 </body>
 </html>
