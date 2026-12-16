@@ -1,31 +1,30 @@
 // The books' home on gameoflife.digital: one card per book in the catalogue (BOOKS in config.js), each with its own
-// address (books.html#gaia), and the print qualities with the prices they set. Nothing is sent anywhere.
+// address (books.html#gaia), and the print qualities with the prices they set. Reading a book sends nothing.
+// Every book is also an NFT (server/book-nfts.js): only for a grown-up with a pass code and MetaMask, one per wallet,
+// as an original or as a branch of another NFT. An NFT's QR code opens this page at #nft=<token>, which shows its record.
 import { BOOKS } from './config.js';
 import { PRINT_LEVELS, SIGNED_EDITION, priceText } from './tags.js';
 import { mountHelp } from './pip-help.js';
-import { availableWallets, connectWallet, signMessage } from './wallet.js';
 
 const $ = (/** @type {string} */ id) => /** @type {HTMLElement} */ (document.getElementById(id));
 /** @param {string} tag @param {Record<string, string>} [attrs] @param {(Node | string)[]} [children] */
 const el = (tag, attrs = {}, children = []) => { const n = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v); n.append(...children); return n; };
 
-// The little book of the game, inside the game itself: every page, to read now.
-$('book-list').append(el('section', { class: 'card book', id: 'little' }, [
-  el('h2', {}, ['Violent Night: the little book']),
-  el('p', { class: 'soft' }, ['The whole game and the idea behind it, one short page at a time, with the handbook of every button.']),
-  el('p', { class: 'actions' }, [el('a', { class: 'btn primary', href: './#manual' }, ['Read it'])]),
-]));
-for (const b of BOOKS) {
-  if (b.key === 'dao') { $('book-list').append(daoCard()); continue; }
-  $('book-list').append(el('section', { class: 'card book', id: b.key }, [
-    el('h2', {}, [b.title]),
-    b.read ? el('p', { class: 'actions' }, [el('a', { class: 'btn primary', href: b.read }, ['Read it'])])
-      : el('p', { class: 'soft' }, ['The book itself comes here soon: to read online, and to print.']),
-    el('p', { class: 'actions' }, [el('a', { class: 'btn', href: `codes.html` }, ['Make a code for a printed copy'])]),
-  ]));
+const SHELVES = /** @type {const} */ ([['muses', 'The muses’ books'], ['children', 'Children’s books, read by a grown-up'], ['project', 'The books of the Game of Life']]);
+for (const [shelf, name] of SHELVES) {
+  $('book-list').append(el('h2', { class: 'shelf' }, [name]));
+  for (const b of BOOKS.filter((x) => x.shelf === shelf)) {
+    if (b.key === 'dao') { $('book-list').append(daoCard()); continue; }
+    $('book-list').append(el('section', { class: 'card book', id: b.key }, [
+      el('h2', {}, [b.title]),
+      b.read ? el('p', { class: 'actions' }, [el('a', { class: 'btn primary', href: b.read }, ['Read it'])])
+        : el('p', { class: 'soft' }, ['The book itself comes here soon: to read online, and to print.']),
+      el('p', { class: 'actions' }, [el('a', { class: 'btn', href: `codes.html` }, ['Make a code for a printed copy']), el('a', { class: 'btn', href: `#nft-get`, 'data-book': b.key }, ['Get it as an NFT'])]),
+    ]));
+  }
 }
 
-// ---------- the DAO book: a quick download for everyone, and an NFT for a connected wallet ----------
+// ---------- the DAO book: a quick download for everyone ----------
 /** @typedef {{ edition: string, date: string, file: string, sha256: string, pages: number, changes?: string, nfts?: number }} Edition */
 /** @param {string} method @param {string} path @param {unknown} [body] @returns {Promise<Record<string, unknown>>} */
 async function call(method, path, body) {
@@ -37,57 +36,116 @@ async function call(method, path, body) {
 }
 function daoCard() {
   const note = el('p', { class: 'soft', role: 'status' }), editions = el('ul', { class: 'editions' }), download = el('p', { class: 'actions' });
-  const mm = el('button', { class: 'btn', type: 'button' }, ['Get the NFT with MetaMask']), cosmos = el('button', { class: 'btn', type: 'button' }, ['Get the NFT with Keplr or Leap']);
-  let latest = '';
   /** @param {string} text @param {boolean} [bad] */
   const say = (text, bad = false) => { note.textContent = text; note.classList.toggle('bad', bad); };
   // The editions come from the same list the game reads; the PDF works without any wallet.
   fetch('dao/editions.json').then((r) => r.json()).then((/** @type {{ latest: string, editions: Edition[] }} */ list) => {
-    latest = list.latest;
     const now = list.editions.find((e) => e.edition === list.latest) || list.editions[0];
     download.replaceChildren(el('a', { class: 'btn primary', href: `dao/${now.file}`, download: `the-dao-book-${now.edition}.pdf` }, [`Download the PDF (${now.pages} pages)`]),
       el('a', { class: 'btn', href: `dao/${now.file}`, target: '_blank', rel: 'noopener' }, ['Read it here']));
     editions.replaceChildren(...list.editions.map((e) => el('li', {}, [el('a', { href: `dao/${e.file}`, download: `the-dao-book-${e.edition}.pdf` }, [`Edition ${e.edition}`]), ` · ${e.date} · ${e.pages} pages`, ...(e.changes ? [el('br'), el('small', { class: 'soft' }, [e.changes])] : [])])));
   }).catch(() => say('The editions could not be loaded. Try again later.', true));
-  /** @param {Record<string, unknown>} m */
-  const done = (m) => say(`Your NFT of edition ${m.edition} is reserved for ${String(m.address).slice(0, 10)}…: ${m.status === 'minted' ? `minted (${m.tx}).` : 'it is minted to this wallet when the DAO’s chain runs. Nothing more to do.'}`);
-  mm.addEventListener('click', async () => {
-    const eth = /** @type {{ request: (a: { method: string, params?: unknown[] }) => Promise<unknown> } | undefined} */ (/** @type {Record<string, unknown>} */ (/** @type {unknown} */ (window)).ethereum);
-    if (!eth) return say('Connect a crypto wallet first: MetaMask was not found in this browser.', true);
-    try {
-      say('MetaMask is asking which account to use…');
-      const [address] = /** @type {string[]} */ (await eth.request({ method: 'eth_requestAccounts' }));
-      const c = await call('POST', '/dao/book/challenge', { address, edition: latest });
-      say('Read the words in MetaMask, then sign. Nothing is paid and nothing moves.');
-      const hex = '0x' + [...new TextEncoder().encode(String(c.message))].map((b) => b.toString(16).padStart(2, '0')).join('');
-      const signature = /** @type {string} */ (await eth.request({ method: 'personal_sign', params: [hex, address] }));
-      done(await call('POST', '/dao/book/mint', { nonce: c.nonce, signature }));
-    } catch (error) { say(error instanceof Error ? error.message : 'That did not work. Try again.', true); }
-  });
-  cosmos.addEventListener('click', async () => {
-    const wallet = availableWallets()[0];
-    if (!wallet) return say('Connect a crypto wallet first: neither Keplr nor Leap was found in this browser.', true);
-    try {
-      const address = await connectWallet(wallet.id);
-      const c = await call('POST', '/dao/book/challenge', { address, edition: latest });
-      say(`Read the words in ${wallet.name}, then sign. Nothing is paid and nothing moves.`);
-      done(await call('POST', '/dao/book/mint', { nonce: c.nonce, ...(await signMessage(wallet.id, address, String(c.message))) }));
-    } catch (error) { say(error instanceof Error ? error.message : 'That did not work. Try again.', true); }
-  });
   return el('section', { class: 'card book', id: 'dao' }, [
     el('h2', {}, ['The book of the Game of Life DAO']),
     el('p', { class: 'soft' }, ['The Charter, the dukát and the chain in one book. Free for everyone, without an account. Once every seat of the Senate is filled, the Assembly votes on each new edition.']),
     download, el('details', {}, [el('summary', {}, ['Every edition']), editions]),
-    el('h3', {}, ['Your copy as an NFT']),
-    el('p', { class: 'soft' }, ['Only with a crypto wallet connected: you sign one message with it, so the NFT can only go to a wallet that is really yours. Signing costs nothing and moves no funds. One NFT per wallet and edition.']),
-    el('p', { class: 'actions' }, [mm, cosmos]), note,
+    note, el('p', { class: 'actions' }, [el('a', { class: 'btn', href: '#nft-get', 'data-book': 'dao' }, ['Get it as an NFT'])]),
+  ]);
+}
+
+// ---------- the book NFTs: a pass code, MetaMask, one per wallet ----------
+/** @typedef {{ token: string, book: string, title: string, edition: string, parent: string | null, generation: number, branches: number, descendants: number, weight: number, status: string, page: string, image: string, original: string, chain: { contract: string | null, tx: string | null } }} NftRecord */
+// A device whose only players are under 18 never sees the wallet part. (Several people can share a device, and the
+// game keeps its players here, in gol.profiles: a grown-up among them still can.)
+const onlyYoung = (() => {
+  try {
+    const players = /** @type {{ gate?: string }[]} */ (JSON.parse(localStorage.getItem('gol.profiles') || '[]'));
+    return Array.isArray(players) && players.length > 0 && players.every((p) => p && p.gate === 'young');
+  } catch { return false; }
+})();
+/** What an NFT's record says, as a card. @param {NftRecord} r */
+function nftFacts(r) {
+  const row = (/** @type {string} */ k, /** @type {string} */ v) => [el('dt', {}, [k]), el('dd', {}, [v])];
+  return el('div', {}, [
+    el('img', { class: 'codes-qr', src: r.image, alt: `The bookplate of this NFT, with its QR code`, width: '300', height: '300' }),
+    el('dl', { class: 'codes-facts' }, [
+      ...row('Book', r.title), ...row('Edition', r.edition), ...row('NFT', r.token),
+      ...row('Line', r.generation === 0 ? 'An original' : `A branch, generation ${r.generation}, of ${r.original.slice(0, 8)}…`),
+      ...row('Branches', `${r.branches} direct, ${r.descendants} in all`), ...row('Lineage weight', String(r.weight)),
+      ...row('On the chain', r.status === 'minted' ? `Minted${r.chain.tx ? `: ${r.chain.tx}` : ''}` : 'Waiting: minted to its wallet when the DAO’s chain runs'),
+    ]),
+  ]);
+}
+function nftCard() {
+  const note = el('p', { class: 'soft', role: 'status' });
+  /** @param {string} text @param {boolean} [bad] */
+  const say = (text, bad = false) => { note.textContent = text; note.classList.toggle('bad', bad); };
+  const result = el('div');
+  const choose = /** @type {HTMLSelectElement} */ (el('select', { id: 'nft-book' }, BOOKS.map((b) => el('option', { value: b.key }, [b.title]))));
+  const pass = /** @type {HTMLInputElement} */ (el('input', { id: 'nft-pass', autocomplete: 'off', spellcheck: 'false', placeholder: 'XXXXX-XXXXX-XXXXX-XXXXX', maxlength: '40' }));
+  const parent = /** @type {HTMLInputElement} */ (el('input', { id: 'nft-parent', autocomplete: 'off', spellcheck: 'false', placeholder: 'Leave empty for an original', maxlength: '32', pattern: '[0-9a-fA-F]{32}' }));
+  const adult = /** @type {HTMLInputElement} */ (el('input', { id: 'nft-adult', type: 'checkbox' }));
+  const go = el('button', { class: 'btn primary', type: 'button' }, ['Sign with MetaMask and get my NFT']);
+  go.addEventListener('click', async () => {
+    if (!adult.checked) return say('Book NFTs are for grown-ups of 18 and over only.', true);
+    if (!pass.value.trim()) return say('Type the pass code you were given.', true);
+    const eth = /** @type {{ request: (a: { method: string, params?: unknown[] }) => Promise<unknown> } | undefined} */ (/** @type {Record<string, unknown>} */ (/** @type {unknown} */ (window)).ethereum);
+    if (!eth) return say('Connect MetaMask first: it was not found in this browser.', true);
+    try {
+      say('MetaMask is asking which account to use…');
+      const [address] = /** @type {string[]} */ (await eth.request({ method: 'eth_requestAccounts' }));
+      const ask = { pass: pass.value, adult: true };
+      const c = await call('POST', '/books/challenge', { ...ask, address, book: choose.value, parent: parent.value.trim() || undefined });
+      say('Read the words in MetaMask, then sign. Nothing is paid and nothing moves.');
+      const hex = '0x' + [...new TextEncoder().encode(String(c.message))].map((b) => b.toString(16).padStart(2, '0')).join('');
+      const signature = /** @type {string} */ (await eth.request({ method: 'personal_sign', params: [hex, address] }));
+      const out = await call('POST', '/books/generate', { ...ask, nonce: c.nonce, signature });
+      const r = /** @type {NftRecord} */ (out.nft);
+      say(out.already ? 'This wallet already has its one book NFT: here it is. No pass code was used.' : 'Your book NFT is made. Its QR code finds it on the chain.');
+      result.replaceChildren(nftFacts(r), el('p', { class: 'actions' }, [el('a', { class: 'btn', href: `#nft=${r.token}` }, ['Its page']), el('a', { class: 'btn', href: r.image, download: `book-nft-${r.token}.svg` }, ['Save the bookplate'])]));
+    } catch (error) { say(error instanceof Error ? error.message : 'That did not work. Try again.', true); }
+  });
+  const label = (/** @type {string} */ id, /** @type {string} */ text) => el('label', { for: id }, [text]);
+  return el('section', { class: 'card book codes-form', id: 'nft-get' }, [
+    el('h2', {}, ['Your book as an NFT']),
+    el('p', { class: 'soft' }, ['Every book here is also an NFT. You need a pass code from RTPP and MetaMask. One NFT per wallet, ever: an original, or a branch of someone’s NFT. Every branch raises the lineage weight of the NFTs it grew from, the original most. Signing costs nothing and moves no funds. We never ask for your keys or seed words.']),
+    label('nft-book', 'Which book'), choose,
+    label('nft-pass', 'Pass code'), pass,
+    label('nft-parent', 'Branch from NFT (optional)'), parent,
+    el('label', { class: 'codes-level' }, [adult, el('span', { class: 'codes-level-name' }, ['I am 18 or older'])]),
+    el('p', { class: 'actions' }, [go]), note, result,
     el('p', { class: 'soft small' }, ['Your crypto wallet, your funds, your fun. Don’t use crypto if you are a newbie or a kid.']),
   ]);
 }
+/** The page an NFT's QR code opens: books.html#nft=<token>. @param {string} token */
+async function showNft(token) {
+  const box = el('section', { class: 'card book', id: 'nft-record' }, [el('h2', {}, ['A book NFT'])]);
+  $('book-list').prepend(box);
+  try {
+    const r = /** @type {NftRecord} */ (/** @type {unknown} */ (await call('GET', `/books/nft/${token}`)));
+    box.append(nftFacts(r));
+    if (!onlyYoung) box.append(el('p', { class: 'actions' }, [el('a', { class: 'btn', href: `#branch=${r.token}` }, ['Branch from this NFT'])]));
+  } catch (error) { box.append(el('p', { class: 'soft bad' }, [error instanceof Error ? error.message : 'This NFT could not be found.'])); }
+  box.scrollIntoView();
+}
+if (!onlyYoung) $('book-list').append(nftCard());
+document.addEventListener('click', (event) => {
+  const a = /** @type {HTMLElement | null} */ (event.target instanceof Element ? event.target.closest('[data-book]') : null);
+  const pick = /** @type {HTMLSelectElement | null} */ (document.getElementById('nft-book'));
+  if (a && pick) pick.value = String(a.dataset.book);
+});
 for (const l of PRINT_LEVELS) $('level-list').append(el('li', {}, [el('b', {}, [l.name]), ` ${priceText(l)}`]));
 $('signed-line').textContent = `Each quality costs ten times the one before. There are also ${SIGNED_EDITION.size} signed copies, numbered and signed by the maker, at ${priceText(SIGNED_EDITION)} each.`;
 // Opened at a book's address: bring that book into view.
 const at = location.hash.slice(1);
-if (at && BOOKS.some((b) => b.key === at)) document.getElementById(at)?.scrollIntoView();
+const nftAt = /^nft=([0-9a-fA-F]{32})$/.exec(at), branchAt = /^branch=([0-9a-fA-F]{32})$/.exec(at);
+if (nftAt) showNft(nftAt[1].toLowerCase());
+else if (branchAt && !onlyYoung) { /** @type {HTMLInputElement} */ (document.getElementById('nft-parent')).value = branchAt[1].toLowerCase(); document.getElementById('nft-get')?.scrollIntoView(); }
+else if (at && BOOKS.some((b) => b.key === at)) document.getElementById(at)?.scrollIntoView();
+window.addEventListener('hashchange', () => {
+  const m = /^#nft=([0-9a-fA-F]{32})$/.exec(location.hash), b = /^#branch=([0-9a-fA-F]{32})$/.exec(location.hash);
+  if (m) { document.getElementById('nft-record')?.remove(); showNft(m[1].toLowerCase()); }
+  else if (b && !onlyYoung) { /** @type {HTMLInputElement} */ (document.getElementById('nft-parent')).value = b[1].toLowerCase(); document.getElementById('nft-get')?.scrollIntoView(); }
+});
 // Pip, nearly on Earth, asks for help here too: the adults' list, with the game on this very site.
 mountHelp({ audience: 'adults', links: { life: './' } });

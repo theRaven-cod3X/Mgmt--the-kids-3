@@ -84,3 +84,17 @@ built from text, the forum's and the wiki's sign-in, and the DAO tick box.
   from five up, nothing stored.
 - Built the approval gate in `deploy/game-deploy.sh` (docs/CHANGES-BY-VOTE.md): opt-in with `/etc/game/dao_approvers`.
 - Baseline after: `node --test` 388 tests, 386 pass, 2 skipped before merging main (with ssh-keygen installed; without it one more skips).
+
+## 16 December 2026: the books as NFTs (pass code, MetaMask, one per wallet)
+
+- Asked: NFT books only for people with the pass code and MetaMask; a QR code in each for finding it on the chain; Gaia's
+  two books, Tayo's book, the children's books and the project's books are all NFTs; one generation per wallet; books
+  can be branched NFTs that raise the value of the original.
+- Read "pass code" as a code the owner gives out (`scripts/book-pass.mjs`, hashes only in `/etc/game/book_passes`), not
+  the game account's password. It also answers audit D12 (fresh wallets cost nothing; pass codes do).
+- Built `server/book-nfts.js` (`/api/books`): 18+ yes, pass code, SIWE signature; one row per wallet in `book_mints`
+  (new columns token, book, parent); lineage weight 1 + Σ 2^(1−depth); public record, metadata and bookplate SVG with
+  the QR code to `books.html#nft=<token>`, never the address. The old `/api/dao/book/challenge|mint` answer 410.
+- No contract exists: token = cw721 token_id / ERC-721 tokenId; `BOOK_NFT_CONTRACT` fills the record later.
+- Open for the owner: the titles of Gaia's second book and the children's book; what "project P" is (its books are not
+  in this repository); whether Keplr/Leap should get the same flow (MetaMask only now).
