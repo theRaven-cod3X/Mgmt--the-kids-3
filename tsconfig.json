@@ -18,6 +18,6 @@
     "types": ["node"],
     "typeRoots": ["./node_modules/@types", "/opt/node-tools/node_modules/@types"]
   },
-  "include": ["public/**/*.js", "server/**/*.js", "scripts/**/*.mjs", "crossroads/**/*.js", "playground/**/*.js"],
+  "include": ["public/**/*.js", "server/**/*.js", "scripts/**/*.mjs", "crossroads/**/*.js", "playground/**/*.js", "shop-adults/**/*.js"],
   "exclude": ["public/i18n.js", "node_modules"]
 }

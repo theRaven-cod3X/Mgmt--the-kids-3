@@ -636,14 +636,18 @@ describe('the deploy scripts themselves', { skip: noBash }, () => {
       assert.match(block, /handle @permitted \{\s+root \* \/opt\/game\/current\/playground\s+file_server\s+\}/);
       assert.match(block, /handle \{\s+respond 404\s+\}/, host);
       const allowed = block.match(/@permitted path (.+)/)[1].split(' ');
-      assert.deepEqual(allowed.sort(), [page + '.html', page + '.js', ...shared, ...assets].map((s) => '/' + s).sort(), host);
+      const pages = page === 'catalogue' ? ['shop.js'] : [page + '.html', page + '.js'];
+      assert.deepEqual(allowed.sort(), [...pages, ...shared, ...assets].map((s) => '/' + s).sort(), host);
+      if (page === 'catalogue') {
+        assert.match(block, /@catalogue path \/catalogue\.html \/catalogue\.js\s+handle @catalogue \{\s+root \* \/opt\/game\/current\/shop-adults\s+file_server\s+\}/);
+      } else assert.doesNotMatch(block, /catalogue|shop-adults/);
       if (page === 'kids') {
         assert.match(block, /handle @library \{\s+root \* \/var\/lib\/game-library\/published\s+file_server/);
         const pdf = new RegExp(block.match(/@library path_regexp library (.+)/)[1]);
         assert.match('/books/The-Little-Book-of-Pip-EN.pdf', pdf);
         for (const bad of ['/books/', '/books/.private.pdf', '/books/sub/book.pdf', '/books/import.zip', '/books/catalogue.json', '/private/title.pdf']) assert.doesNotMatch(bad, pdf);
       } else assert.doesNotMatch(block, /@library|game-library/);
-      assert.equal((block.match(/\bfile_server\b/g) || []).length, page === 'kids' ? 2 : 1, 'no unrestricted file server');
+      assert.equal((block.match(/\bfile_server\b/g) || []).length, page === 'kids' || page === 'catalogue' ? 2 : 1, 'no unrestricted file server');
       if (page === 'kids' || page === 'teens') assert.ok(block.includes(`redir /shop.html https://shop.${host.split(',')[0]} 302`));
     }
     assert.match(blocks.get('kids.malign.io'), /redir https:\/\/malign\.me\{path\} 302/);

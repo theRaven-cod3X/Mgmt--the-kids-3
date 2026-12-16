@@ -182,7 +182,7 @@ EOF
     fi
   fi
   # Only the listed files are public on each host. A path or fragment never chooses an age.
-  local page site file extra home shop_target
+  local page site file extra home shop_target permitted
   local shared="/playground.css /shell.js /shell.css /navigation.js /pip-help.js /pip-help.css /ring.svg /wolf.svg /season.js /life-toy.js /community.html /community.js /community-page.js"
   for page in kids teens shop shop-kids shop-teens shop-adults; do
     home="/ /index.html"
@@ -215,7 +215,22 @@ $site {
 	header Content-Security-Policy "default-src 'self'; img-src 'self' data:; style-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
 	@home path $home
 	rewrite @home /$file.html
-	@permitted path /$file.html /$file.js $shared${extra:+ $extra}
+EOF
+    # The previous Caddy configuration exposed the entire playground directory. Even during an
+    # out-of-order upgrade, these two files must be outside every one of its static roots.
+    permitted="/$file.html /$file.js $shared${extra:+ $extra}"
+    if [ "$page" = shop-adults ]; then
+      permitted="/shop.js $shared"
+      cat << 'EOF'
+	@catalogue path /catalogue.html /catalogue.js
+	handle @catalogue {
+		root * /opt/game/current/shop-adults
+		file_server
+	}
+EOF
+    fi
+    cat << EOF
+	@permitted path $permitted
 	handle @permitted {
 		root * /opt/game/current/playground
 		file_server

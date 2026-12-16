@@ -15,7 +15,7 @@ everything else behind it on the same machine.
 | --- | --- | --- |
 | gameoflife.digital, www. | adults (18+): the game, the DAO | the Node game server (`server/server.js`) |
 | seniors.gameoflife.digital | seniors | forwards to gameoflife.digital/?slow=1 (Bigger and slower) |
-| shop.gameoflife.digital | adults | the adult bookshop (`playground/catalogue.html`) |
+| shop.gameoflife.digital | adults | the adult bookshop (`shop-adults/catalogue.html`) |
 | forum.gameoflife.digital | adults | Discourse (Docker), sign-in through the game |
 | wiki.gameoflife.digital | adults | MediaWiki, sign-in through the game |
 | malign.io, www. | everyone: the crossroads | plain files (`crossroads/`) |
@@ -91,7 +91,7 @@ Private keys, the 24 words and their Shamir shares never go onto the VPS, into a
 - `bash deploy/handover.sh check` shows every name ok.
 - https://gameoflife.digital/api/chain answers, and each site in the table opens with a padlock.
 - shop.malign.me and shop.malign.tech show the idea box, with no adult catalogue, prices or game links.
-- On both youth shops, `/catalogue.html` and `/catalogue.js` return 404. On the adult shop, `/ideas.html` returns 404.
+- On the kids’ and teens’ sites, both youth shops and the neutral entrance, `/catalogue.html` and `/catalogue.js` return 404. On the adult shop, `/ideas.html` returns 404.
 - Verify a book from malign.me and its www address. Its path returns 404 on all other playground hosts.
 - `systemctl status game caddy` is active; `game-deploy --status` names the live commit.
 
