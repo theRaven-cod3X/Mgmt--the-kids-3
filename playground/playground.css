@@ -227,3 +227,11 @@ h1 { font-size: clamp(28px, 7vw, 40px); }
 .file-pick { position: relative; }
 .file-pick:focus-within { outline: 3px solid var(--sea); outline-offset: 2px; }
 @media (forced-colors: active) { .player { border-color: CanvasText; } .player .seed-cells { fill: CanvasText; } }
+
+/* Pip's little books (pip-books.html): one big tap target per language */
+.books { list-style: none; padding: 0; margin: 10px 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); gap: 10px; }
+.book { min-height: 52px; display: flex; align-items: center; gap: 10px; padding: 8px 14px; border: 2px solid var(--line); border-radius: 16px; background: var(--card); color: var(--ink); font-weight: 700; text-decoration: none; }
+.book b { background: #FAEB36; color: #1E2A44; border-radius: 8px; padding: 1px 7px; font-size: 14px; }
+.book.pets { border-color: #F2A7C8; }
+.book:focus-visible { outline: 3px solid var(--sea); outline-offset: 2px; }
+.map a[href="pip-books.html"]::before { content: "📚" / ""; }

@@ -2,7 +2,7 @@
 // lands, and the promise that these pages keep nothing and send nothing.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { step, living, settle, stamp, SHAPES } from '../playground/life-toy.js';
@@ -50,7 +50,7 @@ test('an empty board is empty, one seed dies, and a board at the cap is still al
   assert.deepEqual(settle(stamp(empty(16), 16, SHAPES.rpent.cells), 16, 3), { ending: 'restless', generations: 3, alive: true });
 });
 
-const files = (dir) => readdirSync(path.join(ROOT, dir)).map((f) => [`${dir}/${f}`, readFileSync(path.join(ROOT, dir, f), 'utf8')]);
+const files = (dir) => readdirSync(path.join(ROOT, dir), { withFileTypes: true }).filter((e) => e.isFile()).map((e) => e.name).map((f) => [`${dir}/${f}`, readFileSync(path.join(ROOT, dir, f), 'utf8')]);
 const ALLOWED = ['https://malign.io', 'https://malign.me', 'https://malign.tech', 'https://malign.shop', 'https://gameoflife.digital', 'https://gameoflife.digital/?slow=1', 'https://github.com/theRaven-cod3X/mgmt--the-kids-3/discussions/categories/ideas', 'https://gameoflife.digital/books.html', 'https://github.com/theRaven-cod3X/mgmt--the-kids-3',
   'https://shop.malign.me', 'https://shop.malign.tech', 'https://shop.gameoflife.digital', 'https://gameoflife.digital/community.html', 'https://malign.me/kids-talk.html', 'https://malign.tech/teens-talk.html', 'https://gameoflife.digital/patron-earth.html', 'https://gameoflife.digital/patron-music.html', // Pip's map: each age's own shop
   'https://github.com/theRaven-cod3X/mgmt--the-kids-3/blob/main/docs/roadmap/ROADMAP.md', 'https://github.com/theRaven-cod3X/mgmt--the-kids-3/blob/main/docs/roadmap/ZODIAC_PRESETS.md'];
@@ -93,7 +93,7 @@ test('the kids’ page is small and plain: few words, big buttons, nothing to bu
   for (const never of ['wallet', 'crypto', 'coin', 'dukát', 'DAO', 'sign in', 'price', 'pay ', 'gameoflife.digital', 'github']) assert.equal(words.toLowerCase().includes(never.toLowerCase()), false, never);
   // links only to Pip's own places: Mars, the garden, the workshop and the shop. Never straight to the adults' game.
   const links = [...page.matchAll(/<a [^>]*href="([^"]+)"/g)].map((m) => m[1]);
-  assert.deepEqual(links, ['https://malign.io', 'https://malign.me', 'https://malign.tech', 'https://malign.shop', 'kids-talk.html', 'community.html']);
+  assert.deepEqual(links, ['https://malign.io', 'https://malign.me', 'https://malign.tech', 'https://malign.shop', 'kids-talk.html', 'pip-books.html', 'community.html']);
   assert.match(page, /this page sends nothing/);
   assert.match(page, /A world is kept only when your child taps “Keep this world”, and then only in this browser, on this device/);
 });
@@ -136,4 +136,17 @@ test('the books live on gameoflife.digital: one page each, and the shop’s grow
   assert.ok(BOOKS.length >= 2);
   const sw = readFileSync(path.join(ROOT, 'public', 'sw.js'), 'utf8');
   assert.match(sw, /'books\.html', 'books\.js'/, 'the books page works offline too');
+});
+
+test('Pip’s little books: every language and the cats-and-dogs book, files on this site, never the adults’ game', () => {
+  const page = readFileSync(path.join(ROOT, 'playground', 'pip-books.html'), 'utf8');
+  const links = [...page.matchAll(/<a class="book[^"]*" href="([^"]+)" data-tip="[^"]+">/g)].map((m) => m[1]);
+  assert.equal(links.length, 33, '32 languages and the cats-and-dogs book');
+  for (const l of links) { assert.match(l, /^books\/[\w.-]+\.pdf$/); assert.ok(existsSync(path.join(ROOT, 'playground', l)), l); }
+  assert.equal(readdirSync(path.join(ROOT, 'playground', 'books')).length, 33, 'no file in books/ that the page does not offer');
+  assert.equal(new Set(links).size, links.length);
+  for (const code of ['ar', 'he', 'fa']) assert.match(page, new RegExp(`lang="${code}" dir="rtl"`), code);
+  assert.doesNotMatch(page, /gameoflife\.digital|Unsung.*real name/);
+  assert.match(page, /translated with AI help/); assert.match(page, /age badge/);
+  for (const f of ['kids.html', 'kids-talk.html']) assert.match(readFileSync(path.join(ROOT, 'playground', f), 'utf8'), /<a href="pip-books\.html">Books<\/a>/, f);
 });
