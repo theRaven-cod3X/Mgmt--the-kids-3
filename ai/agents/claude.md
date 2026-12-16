@@ -57,3 +57,13 @@ holds a narrow authz grant; deploys are pull-based and nothing from a push runs 
   `deploy/setup.py` and `community-setup.sh` line by line, Firestore storage.
 - Baseline on 15 Dec 2026: `node --test` 357 tests, 355 pass, 2 skipped (sqlite3, and the server-only wallet test);
   the docs still say 356 and 1. Type check 0 errors. 0 sentences waiting.
+
+## 16 December 2026: the DAO audit, analytics, changes by vote
+
+- Asked to audit the DAO, token and minting contracts: none exist yet, so I audited the models, the genesis script, the
+  server's chain key and the deploy gate. Findings D1 to D13 in [claude-dao-audit.md](claude-dao-audit.md); none fixed
+  until the owner says which.
+- Built `GET /api/office/analytics` (server/analytics.js) for the owner and `OFFICE_VIEWER_WALLETS`: counts only, people
+  from five up, nothing stored.
+- Built the approval gate in `deploy/game-deploy.sh` (docs/CHANGES-BY-VOTE.md): opt-in with `/etc/game/dao_approvers`.
+- Baseline after: `node --test` 385 tests, 383 pass, 2 skipped (with ssh-keygen installed; without it one more skips).
