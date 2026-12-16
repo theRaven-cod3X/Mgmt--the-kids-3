@@ -34,6 +34,7 @@ to-sign.json
 *-share-*-of-*.txt
 __pycache__/
 mint-batches/
+dao-deploy/
 # CosmWasm contracts: build output
 contracts/target/
 contracts/artifacts/

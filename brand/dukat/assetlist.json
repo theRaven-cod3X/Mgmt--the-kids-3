@@ -1,6 +1,6 @@
 {
   "chain_name": "gameoflifedao",
-  "note": "The dukát's entry for the Cosmos chain registry, ready for when the DAO's chain is named and launched. chain_name is a placeholder until then; DUK is a working symbol, to be checked for clashes in the registry first.",
+  "note": "The dukát's entry for the Cosmos chain registry, ready for when the DAO's chain is named and launched. chain_name is a placeholder until then; DKT is the owner's symbol, to be checked for clashes in the registry first.",
   "assets": [
     {
       "description": "The dukát, the coin of the Game of Life DAO. It pays the chain's fees, secures it and fills the treasury the Assembly votes on. Counted twice, spent once. Not a reward for playing; never given to children.",
@@ -11,7 +11,7 @@
       "base": "udukat",
       "name": "Dukát",
       "display": "dukat",
-      "symbol": "DUK",
+      "symbol": "DKT",
       "type_asset": "sdk.coin",
       "logo_URIs": {
         "png": "https://raw.githubusercontent.com/theRaven-cod3X/Mgmt--the-kids-3/main/brand/dukat/dukat-256.png",
