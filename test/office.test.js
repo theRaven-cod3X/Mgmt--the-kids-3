@@ -400,6 +400,16 @@ test('the back office forgets a wallet that left, and NFT requests that were nev
   const kept = office.wallets.get(tagged);
   assert.equal(kept.lastSeen, null, 'a tagged wallet stays, without its last game');
   assert.deepEqual(kept.tags.map((t) => t.tag), ['funder']);
+  // The tag log keeps a wallet's address only while the wallet has a place here; then a hash stands in for it.
+  const once = 'cosmos1g9jxgcqpqyqszqgpqyqszqgpqyqszqgpe59at0';
+  office.wallets.grant(once, 'funder', 'owner');
+  office.wallets.revoke(once, 'funder', 'owner');
+  assert.deepEqual(office.wallets.log().filter((l) => l.address === once).length, 2);
+  office.wallets.forget(once);
+  const logged = office.wallets.log();
+  assert.ok(!logged.some((l) => l.address === once), 'a forgotten wallet is not in the log');
+  assert.equal(logged.filter((l) => /^forgotten:[0-9a-f]{64}$/.test(l.address)).length, 2, 'its decisions stay, under a hash');
+  assert.ok(logged.some((l) => l.address === tagged), 'a wallet that still has its tag stays in the log');
   office.mints.ask('abc123def456', quiet, 'cosmos');
   office.mints.ask('abc123def456', tagged, 'cosmos');
   office.mints.minted('abc123def456', tagged, 'TXHASH1234');
