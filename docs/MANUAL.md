@@ -379,11 +379,11 @@ Nothing else goes there: no nickname, no wallet address, no drawing, and nothing
 
 **How long**
 
-- Shared games and accounts: until they are erased. Sign-in sessions: 30 days. A DAO wallet's last game time: until it leaves. NFT requests: until minted, a year at most (longer only while another NFT branches from one). Nightly copies of the databases: 14 days. Decided reports: six months. Request counts and the key for reports: in memory only, for a minute or a day. What is on your device stays until you erase it there
+- Shared games and accounts: until they are erased. Sign-in sessions: 30 days. A DAO wallet's last game time: until it leaves. NFT requests: until minted, a year at most (longer only while another NFT branches from one). Nightly copies of the databases: 14 days. Decided reports: six months. Records of each call to ChatGPT (when, which purse, which model, what it cost; never what was said and nothing about who asked): kept for the accounts. Request counts and the key for reports: in memory only, for a minute or a day. What is on your device stays until you erase it there
 
 **Your rights**
 
-- To see what is kept about you, have it corrected or erased, take it with you, and object. Erasing a player is under *Players*; anything else, write to the contact above. You may also complain to the Czech data protection authority, **ÚOOÚ** (Úřad pro ochranu osobních údajů, uoou.gov.cz)
+- To see what is kept about you, have it corrected or erased, take it with you, and object. Erasing a player is under *Players*. A signed-in player's copy of everything kept about them (the account, every shared game with its private answers, and the DAO profile) is one file from `GET /api/account/export`; anything else, write to the contact above. You may also complain to the Czech data protection authority, **ÚOOÚ** (Úřad pro ochranu osobních údajů, uoou.gov.cz)
 - Why it is kept: to run the game you chose to play and share (your games, your account) and, for reports, because the law asks us to act on them
 
 **Never collected**
@@ -621,7 +621,8 @@ Every view is one of two kinds (`SCENES` in `public/app.js`). A **scene** is one
 | `GET /api/config` | The public keys for the bot check and Google sign-in, and whether accounts are required |
 | `POST /api/human/check` | `{ token }` from Turnstile, or `{ ai: true }`. Returns `{ verdict, proof }`, the verdict signed for 24 hours. Nothing is stored |
 | `POST /api/account/google` | `{ credential, human, tag }`: Google's ID token, the signed verdict and the device's tag. Makes the account the first time; returns `{ session, expiresAt, tag, userId, human, created }` |
-| `GET /api/account`, `DELETE /api/account` | With `Authorization: Bearer <session>`: what is kept about the account, or erase it with every game it shared |
+| `GET /api/account`, `DELETE /api/account` | With `Authorization: Bearer <session>`: what is kept about the account, or erase it with every game it shared and the DAO profile of its proven wallet |
+| `GET /api/account/export` | With `Authorization: Bearer <session>`: one JSON file with the account, every game it shared (with the private answers) and its DAO profile |
 | `DELETE /api/session` | Sign out this device |
 | `POST /api/app/handoff` | For the page `app-sign-in.html`, signed in (`Authorization: Bearer <session>`): `{ challenge }`, the Android app's PKCE challenge (S256, 43 characters). Returns `{ code, expiresAt }`: 32 random bytes that work once, for two minutes, for that challenge only |
 | `POST /api/app/redeem` | For the Android app: `{ code, verifier }`. Returns a session of the app's own, `{ session, expiresAt, tag, userId, human, created, method }` like every sign-in. The first try uses the code up, right or wrong |
