@@ -9,6 +9,10 @@
 // address that is not real (…@users.<game>), because Discourse needs one. Nothing else: no Google account, no wallet,
 // no real e-mail, no age. Codes and access tokens live in memory for a minute and ten minutes.
 //
+// One thing more, only when the player asks for it on /sso.html: `groups: ["dao-member"]` while the account's wallet
+// is in the DAO, so the forum and the wiki can put the player in their DAO members' group. The wallet's address is
+// never sent. Without the tick, or out of the DAO, `groups` is empty: the sites cannot tell the two apart.
+//
 // Switched on by OIDC_KEY_FILE (an RSA private key, made by deploy/community-setup.sh) and OIDC_CLIENTS
 // ([{"id":"forum","secret":"…","name":"The forum","redirects":["https://forum…/auth/oidc/callback"]}, …]).
 import { createHash, createHmac, createPrivateKey, createPublicKey, randomBytes, sign, timingSafeEqual } from 'node:crypto';
@@ -17,7 +21,10 @@ import { handleFor } from '../public/handle.js';
 /** @typedef {import('node:http').IncomingMessage} ServerRequest */
 /** @typedef {import('node:http').ServerResponse} ServerReply */
 /** @typedef {{ id: string, secret: string, name: string, redirects: string[] }} OidcClient */
-/** @typedef {{ accountId: string, clientId: string, redirectUri: string, nonce: string | null, challenge: string | null, expires: number, authTime: number }} Code */
+/** @typedef {{ accountId: string, clientId: string, redirectUri: string, nonce: string | null, challenge: string | null, showDao: boolean, expires: number, authTime: number }} Code */
+
+/** The one group a site can learn, and only when the player asked for it. */
+export const DAO_GROUP = 'dao-member';
 
 const CODE_MS = 60_000;
 const TOKEN_MS = 10 * 60_000;
@@ -47,34 +54,37 @@ const b64 = (value) => Buffer.from(JSON.stringify(value)).toString('base64url');
  * @param {string} o.secret keys the numbers each site gets for a player
  * @param {(req: ServerRequest) => Promise<{ account: import('./types.js').Account } | null>} o.fromRequest
  * @param {(id: string) => Promise<import('./types.js').Account | null>} o.getAccount
+ * @param {(account: import('./types.js').Account) => Promise<boolean>} [o.isDaoMember] whether the account's wallet is in the DAO now
  * @param {(res: ServerReply, status: number, body?: unknown) => void} o.send
  * @param {(req: ServerRequest, res: ServerReply) => Promise<Record<string, unknown> | null>} o.bodyOf
  * @param {() => Date} o.now
  */
-export function createOidc({ issuer, clients, privateKeyPem, secret, fromRequest, getAccount, send, bodyOf, now }) {
+export function createOidc({ issuer, clients, privateKeyPem, secret, fromRequest, getAccount, isDaoMember = async () => false, send, bodyOf, now }) {
   const key = createPrivateKey(privateKeyPem), publicJwk = /** @type {Record<string, string>} */ (createPublicKey(key).export({ format: 'jwk' }));
   const kid = createHash('sha256').update(publicJwk.n).digest('base64url').slice(0, 16);
   const host = new URL(issuer).host;
   /** @type {Map<string, Code>} */
   const codes = new Map();
-  /** @type {Map<string, { accountId: string, clientId: string, expires: number }>} */
+  /** @type {Map<string, { accountId: string, clientId: string, showDao: boolean, expires: number }>} */
   const tokens = new Map();
   /** @param {unknown} id */
   const clientOf = (id) => clients.find((c) => c.id === id) || null;
   /** The number that means this player to this site only. @param {string} clientId @param {string} accountId */
   const subjectFor = (clientId, accountId) => createHmac('sha256', secret).update(`oidc:v1:${clientId}:${accountId}`).digest('hex').slice(0, 32);
-  /** @param {import('./types.js').Account} account @param {string} clientId */
-  const claimsFor = (account, clientId) => {
+  /** Membership is looked up when the site asks, so a player who left the DAO is no longer shown in it.
+   * @param {import('./types.js').Account} account @param {string} clientId @param {boolean} showDao */
+  const claimsFor = async (account, clientId, showDao) => {
     const sub = subjectFor(clientId, account.id);
     const name = handleFor(account.tag).replace(/\s+\d+$/, '').replace(/\s+/g, '');
     const username = account.userId ? `${name}_${account.userId}` : name;
-    return { sub, preferred_username: username, name: username, email: `${sub.slice(0, 20)}@users.${host}`, email_verified: true };
+    const groups = showDao && await isDaoMember(account) ? [DAO_GROUP] : [];
+    return { sub, preferred_username: username, name: username, email: `${sub.slice(0, 20)}@users.${host}`, email_verified: true, groups };
   };
   const discovery = () => ({
     issuer, authorization_endpoint: `${issuer}/sso.html`, token_endpoint: `${issuer}/api/oidc/token`, userinfo_endpoint: `${issuer}/api/oidc/userinfo`,
     jwks_uri: `${issuer}/api/oidc/jwks`, response_types_supported: ['code'], grant_types_supported: ['authorization_code'], subject_types_supported: ['pairwise'],
     id_token_signing_alg_values_supported: ['RS256'], scopes_supported: ['openid', 'profile', 'email'], token_endpoint_auth_methods_supported: ['client_secret_basic', 'client_secret_post'],
-    claims_supported: ['sub', 'preferred_username', 'name', 'email', 'email_verified'], code_challenge_methods_supported: ['S256'],
+    claims_supported: ['sub', 'preferred_username', 'name', 'email', 'email_verified', 'groups'], code_challenge_methods_supported: ['S256'],
   });
   /** @param {Record<string, unknown>} claims */
   const idToken = (claims) => {
@@ -113,7 +123,7 @@ export function createOidc({ issuer, clients, privateKeyPem, secret, fromRequest
       const challenge = typeof body.code_challenge === 'string' && /^[A-Za-z0-9_-]{43,128}$/.test(body.code_challenge) && body.code_challenge_method === 'S256' ? body.code_challenge : null;
       if (codes.size >= 10_000) codes.delete(/** @type {string} */ (codes.keys().next().value));
       const code = randomBytes(24).toString('base64url');
-      codes.set(code, { accountId: me.account.id, clientId: c.id, redirectUri: redirect, nonce: typeof body.nonce === 'string' ? body.nonce.slice(0, 200) : null, challenge, expires: now().getTime() + CODE_MS,
+      codes.set(code, { accountId: me.account.id, clientId: c.id, redirectUri: redirect, nonce: typeof body.nonce === 'string' ? body.nonce.slice(0, 200) : null, challenge, showDao: body.show_dao === true, expires: now().getTime() + CODE_MS,
         authTime: Math.floor(now().getTime() / 1000) });
       const back = new URL(redirect);
       back.searchParams.set('code', code);
@@ -148,8 +158,8 @@ export function createOidc({ issuer, clients, privateKeyPem, secret, fromRequest
       if (!account) { send(res, 400, { error: 'invalid_grant' }); return true; }
       const access = randomBytes(32).toString('base64url'), seconds = Math.floor(now().getTime() / 1000);
       if (tokens.size >= 50_000) tokens.delete(/** @type {string} */ (tokens.keys().next().value));
-      tokens.set(access, { accountId: account.id, clientId: c.id, expires: now().getTime() + TOKEN_MS });
-      const claims = claimsFor(account, c.id);
+      tokens.set(access, { accountId: account.id, clientId: c.id, showDao: entry.showDao, expires: now().getTime() + TOKEN_MS });
+      const claims = await claimsFor(account, c.id, entry.showDao);
       send(res, 200, { access_token: access, token_type: 'Bearer', expires_in: TOKEN_MS / 1000, scope: 'openid profile email',
         id_token: idToken({ iss: issuer, aud: c.id, iat: seconds, exp: seconds + ID_TOKEN_S, auth_time: entry.authTime, ...(entry.nonce ? { nonce: entry.nonce } : {}), ...claims }) });
       return true;
@@ -159,7 +169,7 @@ export function createOidc({ issuer, clients, privateKeyPem, secret, fromRequest
       const t = m ? tokens.get(m[1]) : null;
       const account = t && t.expires > now().getTime() ? await getAccount(t.accountId) : null;
       if (!t || !account) { send(res, 401, { error: 'invalid_token' }); return true; }
-      send(res, 200, claimsFor(account, t.clientId));
+      send(res, 200, await claimsFor(account, t.clientId, t.showDao));
       return true;
     }
     send(res, 404, { error: 'Not found.' });

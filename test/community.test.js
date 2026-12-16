@@ -226,11 +226,12 @@ describe('one account: the forum and the wiki sign in through the game', { skip:
     assert.notEqual(call('render_oidc_clients', 'forum"; evil', '', HEX64, '').status, 0);
     const ruby = call('render_forum_oidc', 'gameoflife.digital', HEX64);
     assert.equal(ruby.status, 0);
-    for (const must of ['set(:openid_connect_enabled, true)', 'https://gameoflife.digital/.well-known/openid-configuration', 'set(:openid_connect_client_id, "forum")', 'set(:openid_connect_use_pkce, true)']) assert.ok(ruby.stdout.includes(must), must);
+    for (const must of ['set(:openid_connect_enabled, true)', 'https://gameoflife.digital/.well-known/openid-configuration', 'set(:openid_connect_client_id, "forum")', 'set(:openid_connect_use_pkce, true)', 'set(:openid_connect_groups_claim, "groups")']) assert.ok(ruby.stdout.includes(must), must);
     assert.notEqual(call('render_forum_oidc', 'gameoflife.digital', 'nope').status, 0);
     const on = call('render_localsettings', TEMPLATE, 'wiki.gameoflife.digital', HEX64, '0123456789abcdef', '', 'https://gameoflife.digital', 'cd'.repeat(32)).stdout;
     assert.match(on, /\$golGameIssuer = 'https:\/\/gameoflife\.digital';/);
     assert.match(on, /'clientID' => 'wiki'/);
+    assert.match(on, /'groupsyncs' => \[\s*\[ 'type' => 'mapped', 'map' => \[ 'dao-member' => \[ 'groups' => \[ 'dao-member' \] \] \] \]/, 'DAO members come into the wiki\'s group from the sign-in');
     const off = call('render_localsettings', TEMPLATE, 'wiki.gameoflife.digital', HEX64, '0123456789abcdef', '').stdout;
     assert.match(off, /\$golGameIssuer = '';/);
     assert.doesNotMatch(off.replace(/^#.*$/gm, ''), /@@/);
