@@ -357,9 +357,10 @@ test('a little film: kept as a silent MP4 of at most 30 seconds, looked at in fo
   assert.deepEqual(streams.map((s) => s.codec_type), ['video'], 'the sound is gone');
 });
 
-test('the DAO book: a free PDF for all; its NFT only for a wallet that signs, once per wallet and edition; the owner marks it minted', async () => {
-  const owner = ethWallet(), reader = ethWallet(), other = ethWallet(), keplr = cosmosWallet();
-  const t = await officeServer({ owners: [owner.address], officeDomain: 'gameoflife.digital' });
+test('the DAO book: a free PDF for all; the old NFT request is closed; old requests are still the owner’s to mark minted', async () => {
+  const owner = ethWallet(), reader = ethWallet(), other = ethWallet();
+  const office = createOffice({ dbPath: ':memory:' });
+  const t = await officeServer({ owners: [owner.address], officeDomain: 'gameoflife.digital', office });
   try {
     const list = await t.call('GET', '/dao/book');
     assert.equal(list.status, 200);
@@ -372,28 +373,19 @@ test('the DAO book: a free PDF for all; its NFT only for a wallet that signs, on
     assert.match(meta.image, /^https:\/\/gameoflife\.digital\/dao\/cover\.png$/);
     assert.equal((await t.call('GET', '/dao/book/nft/nope')).status, 404);
 
-    // No wallet, no NFT.
-    assert.equal((await t.call('POST', '/dao/book/challenge', { address: 'not a wallet', edition: latest })).status, 400);
-    // A signature from another wallet, or a used challenge, gets nothing.
-    const c = (await t.call('POST', '/dao/book/challenge', { address: reader.address, edition: latest })).body;
-    assert.match(c.message, /one NFT of the book of the Game of Life DAO/);
-    assert.equal((await t.call('POST', '/dao/book/mint', { nonce: c.nonce, signature: other.sign(c.message) })).status, 403);
-    assert.equal((await t.call('POST', '/dao/book/mint', { nonce: c.nonce, signature: reader.sign(c.message) })).status, 403, 'a challenge is used once');
-    const ask = async (w) => { const x = (await t.call('POST', '/dao/book/challenge', { address: w.address, edition: latest })).body; return t.call('POST', '/dao/book/mint', { nonce: x.nonce, signature: w.sign(x.message), publicKey: w.publicKey }); };
-    const first = await ask(reader);
-    assert.equal(first.status, 201);
-    assert.equal(first.body.status, 'waiting');
-    assert.equal(first.body.address, reader.address.toLowerCase());
-    assert.equal((await ask(reader)).status, 200, 'asking again changes nothing');
-    assert.equal((await ask(keplr)).status, 201, 'Keplr and Leap work too');
-    assert.equal((await t.call('GET', '/dao/book')).body.editions.find((e) => e.edition === latest).nfts, 2);
+    // Asking without a pass code is closed: book NFTs come only through /api/books (test/book-nfts.test.js).
+    assert.equal((await t.call('POST', '/dao/book/challenge', { address: reader.address, edition: latest })).status, 410);
+    assert.equal((await t.call('POST', '/dao/book/mint', { nonce: 'x', signature: 'y' })).status, 410);
 
-    // Only the owner sees the list and marks one minted.
-    const token = (await t.signIn(owner)).body.token;
-    assert.equal((await t.call('GET', '/office/mints', undefined, token)).body.mints.length, 2);
-    assert.equal((await t.call('POST', '/office/mints', { edition: latest, address: reader.address, tx: 'ABCDEF0123456789' }, token)).body.status, 'minted');
-    assert.equal((await t.call('POST', '/office/mints', { edition: latest, address: other.address, tx: 'ABCDEF0123456789' }, token)).status, 400, 'only an NFT someone asked for');
-    assert.equal((await ask(reader)).body.tx, 'ABCDEF0123456789');
+    // A request made the old way (before pass codes) is still listed, and the owner marks it minted.
+    {
+      office.mints.ask(latest, reader.address.toLowerCase(), 'eth');
+      const token = (await t.signIn(owner)).body.token;
+      assert.equal((await t.call('GET', '/office/mints', undefined, token)).body.mints.length, 1);
+      assert.equal((await t.call('POST', '/office/mints', { edition: latest, address: reader.address, tx: 'ABCDEF0123456789' }, token)).body.status, 'minted');
+      assert.equal((await t.call('POST', '/office/mints', { edition: latest, address: other.address, tx: 'ABCDEF0123456789' }, token)).status, 400, 'only an NFT someone asked for');
+      assert.equal((await t.call('GET', '/dao/book')).body.editions.find((e) => e.edition === latest).nfts, 1);
+    }
   } finally { await t.close(); }
 });
 
@@ -418,15 +410,3 @@ test('the back office forgets a wallet that left, and NFT requests that were nev
   office.close();
 });
 
-test('the whole server takes only so many new NFT requests a day', async () => {
-  const t = await officeServer({ officeDomain: 'gameoflife.digital', mintsDailyCap: 2 });
-  try {
-    const latest = (await t.call('GET', '/dao/book')).body.latest;
-    const ask = async (w) => { const x = (await t.call('POST', '/dao/book/challenge', { address: w.address, edition: latest })).body; return t.call('POST', '/dao/book/mint', { nonce: x.nonce, signature: w.sign(x.message) }); };
-    const [a, b, c] = [ethWallet(), ethWallet(), ethWallet()];
-    assert.equal((await ask(a)).status, 201);
-    assert.equal((await ask(b)).status, 201);
-    assert.equal((await ask(c)).status, 429, 'the day is full');
-    assert.equal((await ask(a)).status, 200, 'a wallet that asked already still gets its answer');
-  } finally { await t.close(); }
-});

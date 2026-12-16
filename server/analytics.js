@@ -8,6 +8,7 @@
 // no player number, and no wallet address of a member who did not choose to show their badges. The DAO's own wallets
 // (the treasury and the Founder's pools) are public anyway, at /api/dao/wallets.
 import { COIN, GENESIS, MONEY, MONEY_BOUNDS, founderShare, founderVested, genesisPools, yearlyIssue } from '../public/economy.js';
+import { BOOKS } from '../public/config.js';
 
 export const ANALYTICS_FORMAT = 'violent-night-analytics/v1';
 // The Founder's pools vest continuously over the founding term, as tools/wallets/manifest.py writes them into the genesis.
@@ -63,10 +64,11 @@ export async function buildAnalytics({ store, office, chain = null, wallets = nu
   const share = founderShare();
   const vested = founderVested(Date.parse(FOUNDING_TERM.start), now.getTime(), Date.parse(FOUNDING_TERM.end), share);
 
-  // ---------- NFTs of the DAO book: requests per edition, waiting and minted ----------
+  // ---------- book NFTs: the DAO book's per edition, and every book's, waiting and minted ----------
   const mints = office.mints.list();
+  const bookNfts = BOOKS.map((b) => { const of = mints.filter((m) => m.book === b.key); return { book: b.key, asked: count(of.length), minted: count(of.filter((m) => m.status === 'minted').length), branches: count(of.filter((m) => m.parent).length) }; });
   const books = (bookEditions ? bookEditions.editions : []).map((e) => {
-    const of = mints.filter((m) => m.edition === e.edition);
+    const of = mints.filter((m) => m.book === 'dao' && m.edition === e.edition);
     return { edition: e.edition, date: e.date, asked: count(of.length), minted: count(of.filter((m) => m.status === 'minted').length) };
   });
 
@@ -108,6 +110,7 @@ export async function buildAnalytics({ store, office, chain = null, wallets = nu
     wallets: wallets ? { sha256: wallets.sha256, made: wallets.made, count: wallets.wallets.length, wallets: wallets.wallets } : null,
     chain: chain ? chain.status() : { enabled: false },
     books,
+    bookNfts,
     money: { ...office.usage.summary(month), status: [office.purse.status('voice'), office.purse.status('guardian')] },
     postcards: Object.fromEntries(Object.entries(office.postcards.counts().reduce((/** @type {Record<string, number>} */ out, c) => {
       out[c.status] = (out[c.status] || 0) + Number(c.n);
