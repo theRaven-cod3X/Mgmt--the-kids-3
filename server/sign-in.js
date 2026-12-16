@@ -18,6 +18,30 @@ export const NAME = /^[\p{L}\p{N}](?:[\p{L}\p{N}._-]{1,30})[\p{L}\p{N}]$/u;
 const CHALLENGE_MS = 5 * 60_000;
 const TRIES = 10; // wrong passwords for one name in a quarter of an hour; then that name waits
 const RECOVERY_LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+// Each scrypt takes 16 MB and real CPU: only so many run at once, and only so many wait, so a flood of password
+// requests from many addresses cannot run the server out of memory. The rest are told to try again.
+export const SCRYPT_AT_ONCE = 4;
+export const SCRYPT_WAITING = 64;
+
+/**
+ * At most `most` jobs at once, at most `waiting` in line; past that, enter() answers null at once.
+ * @param {number} most @param {number} waiting
+ */
+export function createGate(most, waiting) {
+  let running = 0;
+  /** @type {(() => void)[]} */
+  const line = [];
+  const release = () => { const next = line.shift(); if (next) next(); else running--; };
+  return {
+    /** @returns {Promise<(() => void) | null>} the way out, or null when the line is full */
+    async enter() {
+      if (running < most) { running++; return release; }
+      if (line.length >= waiting) return null;
+      await new Promise((resolve) => line.push(() => resolve(undefined)));
+      return release;
+    },
+  };
+}
 
 /** The name as it is compared: Unicode-normalised, in lower case. @param {unknown} text @returns {string | null} */
 export const nameKey = (text) => { const n = typeof text === 'string' ? text.normalize('NFKC').trim() : ''; return NAME.test(n) ? n.toLowerCase() : null; };
@@ -81,9 +105,17 @@ export function createSignIn({ office, subHash, enter, startSession, fromRequest
     return { session: session.token, expiresAt: session.expiresAt, tag: account.tag, userId: account.userId, human: account.human, created, ...extra };
   };
 
+  const scryptGate = createGate(SCRYPT_AT_ONCE, SCRYPT_WAITING);
   /** @param {ServerRequest} req @param {ServerReply} res @param {string[]} parts @returns {Promise<boolean>} */
   async function handle(req, res, parts) {
     if (parts[1] !== 'account' || req.method !== 'POST' && req.method !== 'PUT') return false;
+    if (parts[2] !== 'password') return handleOne(req, res, parts);
+    const leave = await scryptGate.enter();
+    if (!leave) { send(res, 503, { error: 'Many people are signing in right now. Try again in a minute.', reason: 'busy' }); return true; }
+    try { return await handleOne(req, res, parts); } finally { leave(); }
+  }
+  /** @param {ServerRequest} req @param {ServerReply} res @param {string[]} parts @returns {Promise<boolean>} */
+  async function handleOne(req, res, parts) {
     // ---------- MetaMask: Sign-In with Ethereum ----------
     if (parts[2] === 'wallet' && parts[3] === 'challenge' && parts.length === 4 && req.method === 'POST') {
       if (tooMany(req)) { send(res, 429, { error: 'Too many requests. Try again in a minute.' }); return true; }
