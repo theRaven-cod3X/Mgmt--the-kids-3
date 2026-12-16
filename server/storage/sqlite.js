@@ -61,6 +61,9 @@ export function createSqliteStore({ dbPath }) {
   // WAL lets the nightly backup (sqlite3 .backup) read while games are saved, and the busy timeout makes a save wait
   // a moment for a lock instead of failing at once with "database is locked".
   if (dbPath !== ':memory:') db.exec('PRAGMA journal_mode = WAL; PRAGMA busy_timeout = 5000;');
+  // What is erased (a game, an account, a session) is overwritten with zeros in the file, not only marked free: else it
+  // stays readable in the file and in every nightly copy of it, after the player was told it was gone (GDPR Art. 17).
+  db.exec('PRAGMA secure_delete = ON;');
   db.exec(`CREATE TABLE IF NOT EXISTS mosaics (
     id TEXT PRIMARY KEY,
     small TEXT NOT NULL, big TEXT NOT NULL,          -- the two drawings
