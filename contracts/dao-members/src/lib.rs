@@ -1,0 +1,392 @@
+//! The DAO's member list (the Charter, Part I and II; audit findings D1 and D9).
+//!
+//! - **One member, one vote.** Every member weighs 1; there is no way to set another weight. It answers the cw4
+//!   queries (`member`, `list_members`, `total_weight`) so ordinary tools can read it.
+//! - **The admin is the timelock**, never a person's key: adding or removing anyone by decision waits for the vote.
+//! - **The registrar** (the game server's key) may only add members, at most `daily_cap` a day, and remove only those
+//!   it added itself, for example when a player erases their account. A stolen server key cannot buy the vote.
+//! - **Proof of time.** A new member's vote counts once they have been a member for `maturity_days` (30). The
+//!   Assembly asks `electorate` and `may_vote` for the moment a vote opened, so joining late cannot swing it. The
+//!   count is exact and cheap: joins are an append-only log in time order, and departures a Fenwick tree over it.
+//! - **The right to leave** works at any time, paused or not. **The pause** stops only the registrar, for 7 days at
+//!   most, and only the Founder in the founding term may start it.
+
+use cosmwasm_std::{
+    to_json_binary, Addr, Binary, Deps, DepsMut, Env, MessageInfo, Order, Response, StdError, StdResult,
+    Storage,
+};
+use cw_storage_plus::{Bound, Item, Map};
+use dao_common::msg::members::*;
+use dao_common::{day_secs, maturity_ok, HANDOVER, MATURITY_DAYS, PAUSE_DAYS};
+use serde::{Deserialize, Serialize};
+
+const CONTRACT: &str = "crates.io:dao-members";
+
+#[derive(Serialize, Deserialize, Clone)]
+struct Config {
+    timelock: Addr,
+    founder: Addr,
+    registrar: Option<Addr>,
+    daily_cap: u32,
+    maturity_days: u64,
+    day_secs: u64,
+    founding_until: u64,
+}
+
+#[derive(Serialize, Deserialize, Clone)]
+struct Entry {
+    joined_at: u64,
+    by_registrar: bool,
+    seq: u64,
+}
+
+const CONFIG: Item<Config> = Item::new("config");
+const MEMBERS: Map<&Addr, Entry> = Map::new("members");
+const COUNT: Item<u64> = Item::new("count");
+/// The join log: seq (from 1) → joined_at, in time order.
+const LOG: Map<u64, u64> = Map::new("log");
+const LOG_LEN: Item<u64> = Item::new("log_len");
+/// A Fenwick tree over the log: how many of the first n joins have left since.
+const GONE: Map<u64, u64> = Map::new("gone");
+const FENWICK_SIZE: u64 = 1 << 32;
+/// (day number, members the registrar added that day)
+const REGISTERED_TODAY: Item<(u64, u32)> = Item::new("registered_today");
+const PAUSED_UNTIL: Item<u64> = Item::new("paused_until");
+
+fn refused(why: impl Into<String>) -> StdError {
+    StdError::generic_err(why)
+}
+
+#[cfg_attr(not(feature = "library"), cosmwasm_std::entry_point)]
+pub fn instantiate(deps: DepsMut, env: Env, _info: MessageInfo, msg: InstantiateMsg) -> StdResult<Response> {
+    cw2::set_contract_version(deps.storage, CONTRACT, env!("CARGO_PKG_VERSION"))?;
+    let day = day_secs(msg.rehearsal, &env.block.chain_id).map_err(refused)?;
+    let maturity_days = msg.maturity_days.unwrap_or(MATURITY_DAYS);
+    if !maturity_ok(maturity_days) {
+        return Err(refused("A new member waits 0 to 90 days."));
+    }
+    let cfg = Config {
+        timelock: deps.api.addr_validate(&msg.timelock)?,
+        founder: deps.api.addr_validate(&msg.founder)?,
+        registrar: msg.registrar.map(|r| deps.api.addr_validate(&r)).transpose()?,
+        daily_cap: msg.daily_cap,
+        maturity_days,
+        day_secs: day,
+        // the founding term ends at the handover; in rehearsal it is as the clock runs
+        founding_until: HANDOVER,
+    };
+    CONFIG.save(deps.storage, &cfg)?;
+    COUNT.save(deps.storage, &0)?;
+    LOG_LEN.save(deps.storage, &0)?;
+    PAUSED_UNTIL.save(deps.storage, &0)?;
+    for a in &msg.initial {
+        let a = deps.api.addr_validate(a)?;
+        add(deps.storage, &a, 0, false)?;
+    }
+    Ok(Response::new().add_attribute("action", "instantiate").add_attribute("members", msg.initial.len().to_string()))
+}
+
+fn add(store: &mut dyn Storage, a: &Addr, at: u64, by_registrar: bool) -> StdResult<bool> {
+    if MEMBERS.has(store, a) {
+        return Ok(false);
+    }
+    let seq = LOG_LEN.load(store)? + 1;
+    LOG.save(store, seq, &at)?;
+    LOG_LEN.save(store, &seq)?;
+    MEMBERS.save(store, a, &Entry { joined_at: at, by_registrar, seq })?;
+    COUNT.update(store, |n| -> StdResult<u64> { Ok(n + 1) })?;
+    Ok(true)
+}
+
+fn remove(store: &mut dyn Storage, a: &Addr) -> StdResult<bool> {
+    let Some(e) = MEMBERS.may_load(store, a)? else { return Ok(false) };
+    MEMBERS.remove(store, a);
+    COUNT.update(store, |n| -> StdResult<u64> { Ok(n - 1) })?;
+    let mut i = e.seq;
+    while i <= FENWICK_SIZE {
+        let v = GONE.may_load(store, i)?.unwrap_or(0);
+        GONE.save(store, i, &(v + 1))?;
+        i += i & i.wrapping_neg();
+    }
+    Ok(true)
+}
+
+fn gone_among_first(store: &dyn Storage, mut n: u64) -> StdResult<u64> {
+    let mut sum = 0;
+    while n > 0 {
+        sum += GONE.may_load(store, n)?.unwrap_or(0);
+        n -= n & n.wrapping_neg();
+    }
+    Ok(sum)
+}
+
+/// Joins with joined_at <= cutoff: the log is in time order, so a binary search finds them.
+fn joined_by(store: &dyn Storage, cutoff: u64) -> StdResult<u64> {
+    let (mut lo, mut hi) = (0u64, LOG_LEN.load(store)?);
+    while lo < hi {
+        let mid = lo + (hi - lo + 1) / 2;
+        if LOG.load(store, mid)? <= cutoff {
+            lo = mid;
+        } else {
+            hi = mid - 1;
+        }
+    }
+    Ok(lo)
+}
+
+fn matured_cutoff(cfg: &Config, at: u64) -> Option<u64> {
+    at.checked_sub(cfg.maturity_days * cfg.day_secs)
+}
+
+#[cfg_attr(not(feature = "library"), cosmwasm_std::entry_point)]
+pub fn execute(deps: DepsMut, env: Env, info: MessageInfo, msg: ExecuteMsg) -> StdResult<Response> {
+    let mut cfg = CONFIG.load(deps.storage)?;
+    let now = env.block.time.seconds();
+    let only_timelock = || -> StdResult<()> {
+        if info.sender != cfg.timelock {
+            return Err(refused("Only the timelock, carrying out an adopted proposal, may do this."));
+        }
+        Ok(())
+    };
+    match msg {
+        ExecuteMsg::UpdateMembers { add: adds, remove: removes } => {
+            only_timelock()?;
+            for a in removes {
+                remove(deps.storage, &deps.api.addr_validate(&a)?)?;
+            }
+            for a in adds {
+                add(deps.storage, &deps.api.addr_validate(&a)?, now, false)?;
+            }
+            Ok(Response::new().add_attribute("action", "update_members"))
+        }
+        ExecuteMsg::SetRegistrar { registrar, daily_cap } => {
+            only_timelock()?;
+            cfg.registrar = registrar.map(|r| deps.api.addr_validate(&r)).transpose()?;
+            cfg.daily_cap = daily_cap;
+            CONFIG.save(deps.storage, &cfg)?;
+            Ok(Response::new().add_attribute("action", "set_registrar"))
+        }
+        ExecuteMsg::SetMaturity { days } => {
+            only_timelock()?;
+            if !maturity_ok(days) {
+                return Err(refused("A new member waits 0 to 90 days."));
+            }
+            cfg.maturity_days = days;
+            CONFIG.save(deps.storage, &cfg)?;
+            Ok(Response::new().add_attribute("action", "set_maturity"))
+        }
+        ExecuteMsg::Register { addrs } => {
+            if Some(&info.sender) != cfg.registrar.as_ref() {
+                return Err(refused("Only the registrar registers members."));
+            }
+            if PAUSED_UNTIL.load(deps.storage)? > now {
+                return Err(refused("The registrar is paused."));
+            }
+            let today = now / cfg.day_secs;
+            let (day, mut done) = REGISTERED_TODAY.may_load(deps.storage)?.unwrap_or((today, 0));
+            if day != today {
+                done = 0;
+            }
+            let mut added = 0u32;
+            for a in addrs {
+                if add(deps.storage, &deps.api.addr_validate(&a)?, now, true)? {
+                    added += 1;
+                }
+            }
+            if done + added > cfg.daily_cap {
+                return Err(refused(format!("The registrar adds at most {} members a day.", cfg.daily_cap)));
+            }
+            REGISTERED_TODAY.save(deps.storage, &(today, done + added))?;
+            Ok(Response::new().add_attribute("action", "register").add_attribute("added", added.to_string()))
+        }
+        ExecuteMsg::Unregister { addrs } => {
+            if Some(&info.sender) != cfg.registrar.as_ref() {
+                return Err(refused("Only the registrar unregisters members."));
+            }
+            for a in addrs {
+                let a = deps.api.addr_validate(&a)?;
+                match MEMBERS.may_load(deps.storage, &a)? {
+                    Some(e) if e.by_registrar => {
+                        remove(deps.storage, &a)?;
+                    }
+                    Some(_) => return Err(refused("The registrar removes only members it added itself.")),
+                    None => {}
+                }
+            }
+            Ok(Response::new().add_attribute("action", "unregister"))
+        }
+        ExecuteMsg::Leave {} => {
+            if !remove(deps.storage, &info.sender)? {
+                return Err(refused("Not a member."));
+            }
+            Ok(Response::new().add_attribute("action", "leave"))
+        }
+        ExecuteMsg::Pause {} => {
+            if info.sender != cfg.founder || now >= cfg.founding_until {
+                return Err(refused("Only the Founder, in the founding term, may pause the registrar."));
+            }
+            PAUSED_UNTIL.save(deps.storage, &(now + PAUSE_DAYS * cfg.day_secs))?;
+            Ok(Response::new().add_attribute("action", "pause"))
+        }
+        ExecuteMsg::Unpause {} => {
+            if info.sender != cfg.founder && info.sender != cfg.timelock {
+                return Err(refused("Only the Founder or the timelock may lift the pause."));
+            }
+            PAUSED_UNTIL.save(deps.storage, &0)?;
+            Ok(Response::new().add_attribute("action", "unpause"))
+        }
+    }
+}
+
+#[cfg_attr(not(feature = "library"), cosmwasm_std::entry_point)]
+pub fn query(deps: Deps, env: Env, msg: QueryMsg) -> StdResult<Binary> {
+    let cfg = CONFIG.load(deps.storage)?;
+    match msg {
+        QueryMsg::Config {} => {
+            let until = PAUSED_UNTIL.load(deps.storage)?;
+            to_json_binary(&ConfigResponse {
+                timelock: cfg.timelock.to_string(),
+                founder: cfg.founder.to_string(),
+                registrar: cfg.registrar.map(|r| r.to_string()),
+                daily_cap: cfg.daily_cap,
+                maturity_days: cfg.maturity_days,
+                day_secs: cfg.day_secs,
+                paused_until: (until > env.block.time.seconds()).then_some(until),
+                members: COUNT.load(deps.storage)?,
+            })
+        }
+        QueryMsg::Member { addr, .. } => {
+            let a = deps.api.addr_validate(&addr)?;
+            to_json_binary(&MemberResponse { weight: MEMBERS.has(deps.storage, &a).then_some(1) })
+        }
+        QueryMsg::ListMembers { start_after, limit } => {
+            let start = start_after.map(|s| deps.api.addr_validate(&s)).transpose()?;
+            let members = MEMBERS
+                .keys(deps.storage, start.as_ref().map(Bound::exclusive), None, Order::Ascending)
+                .take(limit.unwrap_or(30).min(100) as usize)
+                .map(|k| k.map(|addr| Member { addr: addr.to_string(), weight: 1 }))
+                .collect::<StdResult<_>>()?;
+            to_json_binary(&MemberListResponse { members })
+        }
+        QueryMsg::TotalWeight { .. } => to_json_binary(&TotalWeightResponse { weight: COUNT.load(deps.storage)? }),
+        QueryMsg::MemberInfo { addr } => {
+            let a = deps.api.addr_validate(&addr)?;
+            to_json_binary(
+                &MEMBERS.may_load(deps.storage, &a)?.map(|e| MemberInfo { joined_at: e.joined_at, by_registrar: e.by_registrar }),
+            )
+        }
+        QueryMsg::Electorate { at } => {
+            let n = match matured_cutoff(&cfg, at) {
+                Some(cutoff) => {
+                    let joined = joined_by(deps.storage, cutoff)?;
+                    joined - gone_among_first(deps.storage, joined)?
+                }
+                // before the maturity has passed since the epoch, only founding members (joined_at 0) count
+                None => {
+                    let joined = joined_by(deps.storage, 0)?;
+                    joined - gone_among_first(deps.storage, joined)?
+                }
+            };
+            to_json_binary(&n)
+        }
+        QueryMsg::MayVote { addr, at } => {
+            let a = deps.api.addr_validate(&addr)?;
+            let ok = match MEMBERS.may_load(deps.storage, &a)? {
+                Some(e) => e.joined_at == 0 || matured_cutoff(&cfg, at).is_some_and(|c| e.joined_at <= c),
+                None => false,
+            };
+            to_json_binary(&ok)
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use cosmwasm_std::from_json;
+    use cosmwasm_std::testing::{mock_dependencies, mock_env, mock_info};
+
+    const DAY: u64 = 86_400;
+
+    fn setup() -> (cosmwasm_std::OwnedDeps<cosmwasm_std::MemoryStorage, cosmwasm_std::testing::MockApi, cosmwasm_std::testing::MockQuerier>, Env) {
+        let mut deps = mock_dependencies();
+        let env = mock_env();
+        let msg = InstantiateMsg {
+            timelock: "timelock".into(),
+            founder: "founder".into(),
+            initial: vec!["founder".into(), "alice".into()],
+            registrar: Some("server".into()),
+            daily_cap: 3,
+            maturity_days: None,
+            rehearsal: false,
+        };
+        instantiate(deps.as_mut(), env.clone(), mock_info("deployer", &[]), msg).unwrap();
+        (deps, env)
+    }
+    fn at(env: &Env, secs: u64) -> Env {
+        let mut e = env.clone();
+        e.block.time = e.block.time.plus_seconds(secs);
+        e
+    }
+    fn electorate(deps: Deps, env: &Env, at: u64) -> u64 {
+        from_json(query(deps, env.clone(), QueryMsg::Electorate { at }).unwrap()).unwrap()
+    }
+
+    #[test]
+    fn registrar_adds_weight_one_with_a_daily_cap() {
+        let (mut deps, env) = setup();
+        let reg = |deps: DepsMut, env: &Env, a: Vec<&str>| {
+            execute(deps, env.clone(), mock_info("server", &[]), ExecuteMsg::Register { addrs: a.into_iter().map(String::from).collect() })
+        };
+        reg(deps.as_mut(), &env, vec!["bob1", "bob2", "bob3"]).unwrap();
+        assert!(reg(deps.as_mut(), &env, vec!["bob4"]).is_err());
+        reg(deps.as_mut(), &at(&env, DAY), vec!["bob4"]).unwrap();
+        let w: MemberResponse = from_json(query(deps.as_ref(), env.clone(), QueryMsg::Member { addr: "bob4".into(), at_height: None }).unwrap()).unwrap();
+        assert_eq!(w.weight, Some(1));
+        // only what it added itself
+        let e = execute(deps.as_mut(), env.clone(), mock_info("server", &[]), ExecuteMsg::Unregister { addrs: vec!["alice".into()] });
+        assert!(e.is_err());
+        execute(deps.as_mut(), env.clone(), mock_info("server", &[]), ExecuteMsg::Unregister { addrs: vec!["bob1".into()] }).unwrap();
+        // nobody else may update members
+        let e = execute(deps.as_mut(), env.clone(), mock_info("founder", &[]), ExecuteMsg::UpdateMembers { add: vec!["xavier".into()], remove: vec![] });
+        assert!(e.is_err());
+    }
+
+    #[test]
+    fn electorate_counts_matured_members_exactly() {
+        let (mut deps, env) = setup();
+        let t0 = env.block.time.seconds();
+        execute(deps.as_mut(), env.clone(), mock_info("server", &[]), ExecuteMsg::Register { addrs: vec!["bob1".into(), "bob2".into()] }).unwrap();
+        execute(deps.as_mut(), at(&env, 10 * DAY), mock_info("server", &[]), ExecuteMsg::Register { addrs: vec!["bob3".into()] }).unwrap();
+        // founding members count at once
+        assert_eq!(electorate(deps.as_ref(), &env, t0), 2);
+        assert_eq!(electorate(deps.as_ref(), &env, t0 + 30 * DAY), 4);
+        assert_eq!(electorate(deps.as_ref(), &env, t0 + 40 * DAY), 5);
+        // leaving takes them out of every count
+        execute(deps.as_mut(), env.clone(), mock_info("bob2", &[]), ExecuteMsg::Leave {}).unwrap();
+        execute(deps.as_mut(), env.clone(), mock_info("alice", &[]), ExecuteMsg::Leave {}).unwrap();
+        assert_eq!(electorate(deps.as_ref(), &env, t0), 1);
+        assert_eq!(electorate(deps.as_ref(), &env, t0 + 40 * DAY), 3);
+        let may: bool = from_json(query(deps.as_ref(), env.clone(), QueryMsg::MayVote { addr: "bob3".into(), at: t0 + 39 * DAY }).unwrap()).unwrap();
+        assert!(!may);
+        let may: bool = from_json(query(deps.as_ref(), env.clone(), QueryMsg::MayVote { addr: "bob3".into(), at: t0 + 40 * DAY }).unwrap()).unwrap();
+        assert!(may);
+    }
+
+    #[test]
+    fn pause_stops_the_registrar_for_seven_days_but_never_leaving() {
+        let (mut deps, env) = setup();
+        assert!(execute(deps.as_mut(), env.clone(), mock_info("alice", &[]), ExecuteMsg::Pause {}).is_err());
+        execute(deps.as_mut(), env.clone(), mock_info("founder", &[]), ExecuteMsg::Pause {}).unwrap();
+        assert!(execute(deps.as_mut(), env.clone(), mock_info("server", &[]), ExecuteMsg::Register { addrs: vec!["bob".into()] }).is_err());
+        execute(deps.as_mut(), env.clone(), mock_info("alice", &[]), ExecuteMsg::Leave {}).unwrap();
+        execute(deps.as_mut(), at(&env, 7 * DAY), mock_info("server", &[]), ExecuteMsg::Register { addrs: vec!["bob".into()] }).unwrap();
+    }
+
+    #[test]
+    fn maturity_stays_in_bounds() {
+        let (mut deps, env) = setup();
+        assert!(execute(deps.as_mut(), env.clone(), mock_info("timelock", &[]), ExecuteMsg::SetMaturity { days: 91 }).is_err());
+        execute(deps.as_mut(), env.clone(), mock_info("timelock", &[]), ExecuteMsg::SetMaturity { days: 0 }).unwrap();
+    }
+}
