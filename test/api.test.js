@@ -68,7 +68,7 @@ test('every answer the real server gives passes the browser’s checks, and a wr
     assert.equal((await api.humanCheck({ ai: true })).verdict, 'ai');
     assert.equal((await api.checkNickname('Brave Owl')).ok, true);
     assert.match((await api.reservePlayerId()).id, /^\d+_\d{6}$/);
-    assert.deepEqual(await api.pipChat([{ from: 'you', text: 'hi' }], 'en', 'Pip'), { reply: null });
+    assert.deepEqual(await api.pipChat([{ from: 'you', text: 'hi' }], 'en', 'Pip', true), { reply: null });
     assert.equal((await api.erasePlayer('0123456789abcdef')).erased, 1);
     // a server (or anything in between) that answers with a wrong game is not believed
     globalThis.fetch = async () => new Response(JSON.stringify({ id: saved.id, guess: 'lives', alive: false, right: true, generations: 3, levels: '0', proof: 'a'.repeat(64), crypto: false }), { status: 200 });

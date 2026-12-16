@@ -1,3 +1,4 @@
+import { pipTopic } from './pip-chat.js';
 import { API_URL } from './config.js';
 import { isFacts } from './traits.js';
 import { REPORT_REF, REPORT_STATUSES } from './reports.js';
@@ -30,7 +31,7 @@ import { REPORT_REF, REPORT_STATUSES } from './reports.js';
  * @property {boolean} [preview] a big world shrunk to 32 x 32, without its drawings
  * @typedef {Mosaic & { deleteToken: string, pip: string | null, facts?: import('./traits.js').Facts }} SavedMosaic
  * @typedef {{ mosaics: Mosaic[], next: string | null }} MosaicPage
- * @typedef {{ moderated?: 'care' | 'unkind', reply?: string | null, voiceless?: { until: string | null } }} PipReply
+ * @typedef {{ moderated?: 'care' | 'unkind', reply?: string | null, topic?: string, next?: string, voiceless?: { until: string | null } }} PipReply
  * @typedef {{ turnstileSiteKey: string | null, googleClientId: string | null, accountsRequired: boolean }} ServerConfig
  * @typedef {{ verdict: string, proof: string | null }} HumanVerdict
  * @typedef {{ session: string, expiresAt: string, tag: string, userId: string, human: string, created: boolean, method?: string }} SignIn method: how the account signs in (the app's sign-in through the browser says it)
@@ -91,6 +92,8 @@ export const SHAPES = {
   erased: (a) => isObject(a) && count(a.erased),
   appCode: (a) => isObject(a) && text(a.code, 43) && /^[A-Za-z0-9_-]{43}$/.test(/** @type {string} */ (a.code)) && text(a.expiresAt, 40) && !Number.isNaN(Date.parse(/** @type {string} */ (a.expiresAt))),
   chat: (a) => isObject(a) && (a.moderated === undefined || a.moderated === 'care' || a.moderated === 'unkind') && textOrNull(a.reply, 600)
+    && (a.topic === undefined || (!!pipTopic(a.topic) && pipTopic(a.topic)?.answer === a.reply))
+    && (a.next === undefined || !!pipTopic(a.next))
     && (a.voiceless === undefined || (isObject(a.voiceless) && (a.voiceless.until === null || (text(a.voiceless.until, 10) && /^\d{4}-\d{2}-\d{2}$/.test(/** @type {string} */ (a.voiceless.until)))))),
   nickname: (a) => isObject(a) && typeof a.ok === 'boolean' && textOrNull(a.name, 40) && textOrNull(a.token, 100) && textOrNull(a.suggestion, 40),
   challenge: (a) => isObject(a) && text(a.nonce, 64) && text(a.message, 800) && text(a.expiresAt, 40),
@@ -122,8 +125,8 @@ const bearer = (session) => (session ? { authorization: `Bearer ${session}` } : 
 // Each function throws when the server cannot be reached; callers fall back to this device.
 export const api = {
   // Pip the Bot's chat: the last messages, the language and Pip's name; nothing is kept on the server.
-  /** @type {(messages: { from: string, text: string }[], language: string, pipName: string) => Promise<PipReply>} */
-  pipChat: (messages, language, pipName) => checked(call('/pip/chat', { method: 'POST', body: JSON.stringify({ messages, language, pipName }) }), 'chat'),
+  /** @type {(messages: { from: string, text: string }[], language: string, pipName: string, adult: boolean) => Promise<PipReply>} */
+  pipChat: (messages, language, pipName, adult) => checked(call('/pip/chat', { method: 'POST', signal: AbortSignal.timeout(32000), body: JSON.stringify({ messages, language, pipName, adult }) }), 'chat'),
   /** @type {(game: Record<string, unknown>, session?: string | null) => Promise<SavedMosaic>} */
   saveGame: (game, session) => checked(call('/mosaics', { method: 'POST', headers: bearer(session), body: JSON.stringify(game) }), 'saved'),
   // Registration: the public keys for the bot check and Google sign-in, the bot check itself, and the account.
