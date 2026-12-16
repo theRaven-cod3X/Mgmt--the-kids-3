@@ -267,7 +267,9 @@ Only malign.me and www.malign.me serve the garden’s PDFs. Before changing the 
 the approved files in `/var/lib/game-library/published/books/` under the exact names in `pip-books.html`.
 Caddy needs read access to these files and search permission on their parent directories. Keep the published
 directory free of symlinks, archives and unpublished material. A missing PDF returns 404. The child’s browser
-only uses its own site's `/books/` addresses. Check a sample download and compare its fingerprint before release.
+only uses its own site's `/books/` addresses. Follow the [library migration and rollback guide](../tools/library/README.md).
+Check every download against its fingerprint before release. Install the external cache **before merging**
+where the server automatically follows main. The running deploy script may predate the new cache check.
 The VPS setup script installs Caddy rules separately from code releases. Updating the Git checkout alone leaves
 the previous rules in place.
 
