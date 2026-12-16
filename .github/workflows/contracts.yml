@@ -1,6 +1,6 @@
 # Tests and builds the CosmWasm contracts (contracts/), separately from the game: the game keeps no build step.
 # Every run that changes contracts/ tests them; a run started by hand (Actions > Contracts > Run workflow) also builds
-# book_nft.wasm with the pinned Rust (1.81, before 1.82 turned on wasm features older chains refuse), checks it with
+# every contract's wasm with the pinned Rust (1.81, before 1.82 turned on wasm features older chains refuse), checks it with
 # cosmwasm-check, and attaches it with its SHA-256. That checksum is what the Founder compares with the chain's
 # `wasmd query wasm code-info` after storing it (docs/TESTNET.md). Nothing here holds a key or talks to a chain.
 name: Contracts
@@ -29,14 +29,16 @@ jobs:
       - name: Build the wasm
         if: github.event_name == 'workflow_dispatch'
         run: |
-          RUSTFLAGS='-C link-arg=-s' cargo build --release --locked --lib --target wasm32-unknown-unknown
-          mkdir -p artifacts && cp target/wasm32-unknown-unknown/release/book_nft.wasm artifacts/
-          (cd artifacts && sha256sum book_nft.wasm > checksums.txt && cat checksums.txt >> "$GITHUB_STEP_SUMMARY")
+          for p in book-nft dao-timelock dao-members dao-assembly dukat-vesting dukat-token; do
+            RUSTFLAGS='-C link-arg=-s' cargo build --release --locked --lib -p $p --target wasm32-unknown-unknown
+          done
+          mkdir -p artifacts && cp target/wasm32-unknown-unknown/release/*.wasm artifacts/
+          (cd artifacts && sha256sum *.wasm > checksums.txt && cat checksums.txt >> "$GITHUB_STEP_SUMMARY")
       - name: Check it as a chain would
         if: github.event_name == 'workflow_dispatch'
-        run: cargo install cosmwasm-check --version 1.5.11 --locked && cosmwasm-check artifacts/book_nft.wasm
+        run: cargo install cosmwasm-check --version 1.5.11 --locked && cosmwasm-check artifacts/*.wasm
       - uses: actions/upload-artifact@v4
         if: github.event_name == 'workflow_dispatch'
         with:
-          name: book-nft-wasm
+          name: contracts-wasm
           path: contracts/artifacts/
