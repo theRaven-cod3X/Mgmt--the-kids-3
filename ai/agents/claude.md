@@ -57,3 +57,20 @@ holds a narrow authz grant; deploys are pull-based and nothing from a push runs 
   `deploy/setup.py` and `community-setup.sh` line by line, Firestore storage.
 - Baseline on 15 Dec 2026: `node --test` 357 tests, 355 pass, 2 skipped (sqlite3, and the server-only wallet test);
   the docs still say 356 and 1. Type check 0 errors. 0 sentences waiting.
+
+## Second review, 16 Dec 2026 (after PRs 1 and 2 were merged)
+
+Looked for leaks on `main` and in draft PR 3: secrets, personal details, wallet addresses, outside requests, HTML
+built from text, the forum's and the wiki's sign-in, and the DAO tick box.
+
+- Fixed: the Hostinger referral code on the donate page carried part of the owner's real name. It is off until he has
+  a neutral code; the no-secrets test now fails on any referral or affiliate code in a link.
+- On the owner: merging a pull request on github.com writes the GitHub account's commit e-mail into the public
+  history (two merge commits so far). GitHub settings > Emails: keep the address private and block pushes that show
+  it. The two commits stay unless he chooses to rewrite `main`.
+- Clean: no keys, tokens or real wallet addresses (only published test vectors); no outside scripts, fonts or frames
+  on the new pages; every `innerHTML` takes fixed drawings; the family credits name only the dog.
+- PR 3, before it leaves draft: merge `main` (4 conflicts: ai/SECURITY.md, server/oidc.js, server/server.js,
+  test/sign-in.test.js); the DAO tick box should say the badge is public on the forum and the wiki; a forum
+  anonymisation that fails is not tried again, and after the game account is gone it cannot be.
+- Baseline 16 Dec: `node --test` 381 tests, 378 pass, 3 skipped. Type check 0 errors. 0 sentences waiting.
