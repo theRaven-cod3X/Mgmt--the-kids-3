@@ -112,3 +112,19 @@ built from text, the forum's and the wiki's sign-in, and the DAO tick box.
   chooses the book. Project P's books and the children's books are in `BOOKS` with each file's SHA-256 and pages only:
   several are private drafts, so no file, text or picture of theirs is in this public repository. Gaia's and Tayo's
   books have no text in the repository yet, though the owner thinks they do.
+
+## 16 December 2026: the pages and the navigation between the sites (PRs 2, 6, 7, 10, 11, 12)
+
+- Reviewed every new page one by one (map, heroes, muses, music, forum, guide, talk corners) and gave each of the 17
+  patrons a page with a letter from the Raven; the forum's rooms and the guide link to them.
+- Navigation, all in `shell.js` (keep the two copies identical; a test checks): the view drawer with matching pages
+  (`MATCH`), Mars's aimed paths (`AIMS` in `crossroads.js`), crumbs, Back one step up, skip link, page turning, the
+  view carried in the address (never stored). The shell must never name the adults' game: grown-ups go through Mars.
+- The game site's community pages and the books get the switch as `<details class="views">` (no script) from
+  `node scripts/community-demo.mjs`; rerun it and `node scripts/heroes.mjs` after changing their sources.
+- The owner wants merges done as Claude: merge `main` into the branch as Claude, run the checks, then fast-forward
+  `main` to the branch. The GitHub merge button would write his account's e-mail into the history.
+- Baseline after PR 12: `node --test` 418 tests, 414 pass, 4 skipped; in a release-style copy (no `.git`, empty PATH)
+  366 tests, 356 pass, 10 skipped, 0 fail. Type check 0 errors. 0 sentences waiting.
+- Open: the owner's YouTube playlist of Saul's songs and the memes for the music page (places are ready); Pip's sites
+  stay English only.
