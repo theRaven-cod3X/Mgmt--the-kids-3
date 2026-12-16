@@ -584,6 +584,16 @@ His answers on the cards: kids send things they made, no faces (films without so
 
 **Done:** every branch here was already in `main` (none ahead). Lovable's work (its own private repository, 91 commits on 15 and 16 Dec) is recorded in [LOVABLE-CHANGES.md](LOVABLE-CHANGES.md), unchanged. Its two finished port files were ported by hand: the view drawer on every one of Pip's pages (a modal bottom sheet, *Who's flying?*, gold for where you are, padlocks explained) and the no-script switch on the game site's community pages. The garden and the pattern guide wait for his go (book addresses; translations). No visibility changed.
 
+## 85. 16 Dec, evening (17:57 to 18:00 Prague): Pip's little books for every kid
+
+> Put that page also to the project on the github so kids can always download the lastest book of pip... please extend it so all versions have 65 pages add more creative content there..
+
+> Other agent also worked on repo so resolve any conflicts..
+
+> Then merge all to main repositories as needed or recommended
+
+**Done:** the combined Little Book of Pip (made outside this repository) now has 65 pages in all 32 languages: games (maze, dots, differences, memory pairs, the cell game), songs, colouring, feelings pages, a certificate and a letter to Pip; the joke book for cats and dogs has 65 pages too, with real pet-care pages and no sad ones. New kids' page `playground/pip-books.html` (*Books* in the garden's and the talk corner's map): one link per language and the pets book. The owner chose (card, 16 Dec) to keep the 33 PDFs in the repository, `playground/books/` (about 87 MB), served from malign.me itself; a new edition overwrites them under the same names, so the page always gives the newest book (this session could not create GitHub releases). The page keeps nothing and sends nothing; a test checks its links. Started from the newest `main` (the Lovable port and its notes); nothing conflicted.
+
 ## How Claude answered, in short
 
 - Built what was clear at once; asked only where a wrong guess was costly or touched the rules (the four account questions).
