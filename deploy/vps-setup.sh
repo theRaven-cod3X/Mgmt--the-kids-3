@@ -593,9 +593,20 @@ NICKNAME_SECRET=$nickname
 ACCOUNT_SECRET=$account
 
 # ---------- Optional: remove the "# " in front of a line and fill it in ----------
-# Pip's AI replies and Pip the Bot. Without a key Pip uses his built-in lines.
+# Pip's AI replies. Read deploy/HOSTINGER.md, Part 2, before enabling paid calls.
 # OPENAI_API_KEY=
 # OPENAI_MODEL=
+# PIP_REVIEW_MODEL=
+# PIP_MEMORY_MODEL=
+# OPENAI_PRICES=
+# PIP_VOICE_MONTHLY_USD=20
+# PIP_DAILY_CAP=500
+# PIP_CHAT_DAILY_CAP=1000
+# PIP_CHAT_VISITOR_CAP=100
+# Approved FAQ entries only. Configure all three together for the separate Firestore database.
+# PIP_MEMORY_PROJECT_ID=
+# PIP_MEMORY_DATABASE=pip-memory
+# PIP_MEMORY_CREDENTIALS=/etc/game/pip-memory.json
 
 # Google sign-in. Client ID from Google Cloud console > Credentials.
 # GOOGLE_CLIENT_ID=
