@@ -61,7 +61,7 @@ const VIEWS = {
   books: { kids: ['https://shop.malign.me', 'the kids’ shop'], teens: ['https://shop.malign.tech', 'the teens’ shop'], adults: ['', 'this page'], seniors: ['', 'this page'] },
   guide: { kids: [`${PIP}/map.html#kids`, 'their island of Pip’s map'], teens: [`${PIP}/map.html#teens`, 'their island of Pip’s map'], adults: ['', 'this page'], seniors: ['', 'this page'] },
 };
-const AGES = [['kids', '🌱', 'Kids', 'under 13'], ['teens', '🔧', 'Teens', '13 to 17'], ['adults', '🎮', 'Adults', '18 and over'], ['seniors', '🫖', 'Seniors', 'slow and big']];
+const AGES = [['kids', '🌱', 'Kids', 'under 13'], ['teens', '🔧', 'Teens', '13 to 17'], ['adults', '🎮', 'Adults', '18 and over'], ['seniors', '🫖', 'Seniors', 'bigger and slower']];
 /** @param {'talk' | 'guide' | 'books'} kind @param {boolean} [onForum] the forum itself, where the adults' choice is this page */
 const views = (kind, onForum = true) => `<details class="views">
   <summary><span aria-hidden="true">🎮</span> <span class="views-word">View: Adults</span> <span class="views-caret" aria-hidden="true">▴</span></summary>
