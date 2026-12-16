@@ -75,3 +75,26 @@ test('the shell: a stop for the heroes, muses and music, a landing that says whe
   assert.match(js, /After the credits/);
   assert.doesNotMatch(js, /sessionStorage|localStorage|document\.cookie/, 'nothing is kept');
 });
+
+test('the view drawer: the four ages at the bottom of every page, each leading to the matching page, grown-ups only through Mars', () => {
+  const js = read('crossroads/shell.js');
+  assert.match(js, /class: 'vn-view-open'/);
+  assert.match(js, /const hud = el\('footer', \{ class: 'vn-hud' \}, home \? \[places, viewButton, creditsButton, drawer\]/);
+  const match = js.slice(js.indexOf('const MATCH'), js.indexOf('const dest'));
+  for (const topic of ['talk', 'shop', 'map', 'home']) assert.match(match, new RegExp(`${topic}: \\{ kids:`), topic);
+  for (const m of match.matchAll(/(adults|seniors): \['([^']+)'/g)) assert.match(m[2], /^https:\/\/malign\.io\//, `${m[1]} goes through Mars or stays on malign.io`);
+  const mars = read('crossroads/crossroads.js');
+  assert.match(mars, /export const AIMS = \{/);
+  assert.match(mars, /Pip waits on the path for \$\{PATHS\[i\]\.name\.toLowerCase\(\)\}\$\{matched/, 'Pip only waits: a grown-up taps the path');
+});
+
+test('the game site’s community pages: the same view switch, with no script, kids and teens sent to their own talk corners', () => {
+  for (const f of ['public/forum.html', 'public/wiki.html', 'public/community.html', 'public/patrons.html', 'public/patron-law.html']) {
+    const html = read(f);
+    assert.match(html, /<details class="views">/, f);
+    assert.match(html, /href="views\.css"/, f);
+  }
+  const forum = read('public/forum.html');
+  assert.match(forum, /<a class="views-age" href="https:\/\/malign\.me\/kids-talk\.html">/);
+  assert.match(forum, /<a class="views-age" href="https:\/\/malign\.tech\/teens-talk\.html">/);
+});
