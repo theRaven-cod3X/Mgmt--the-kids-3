@@ -35,8 +35,10 @@ export const MUSIC_TRACK_URL = null;
 // Nothing reads these yet. The game is still served from SITE_URL above, and nothing links to these addresses until
 // the owner says each one is his and live. To move the game: node scripts/site.mjs https://the.new.address
 // Where Pip's server lives. A referral link: whoever signs up through it pays the same price, and the game
-// may get a reward. Only shown to adults, and always with that said out loud.
-export const HOSTING_REFERRAL = 'https://www.hostinger.com?REFERRALCODE=DLHRUDOLF8WM';
+// may get a reward. Only shown to adults, and always with that said out loud. Null until the owner has a code that
+// carries no part of his name (a referral code is public on the donate page); the card then says "Coming soon".
+/** @type {string | null} */
+export const HOSTING_REFERRAL = null;
 // The books that can be printed, and minted as NFTs. Nobody types a title: a printed copy names one of these.
 // Their home is on the adults' site: SITES.crypto + '/books.html#' + key. `read` is where the book can be read,
 // once there is one.
