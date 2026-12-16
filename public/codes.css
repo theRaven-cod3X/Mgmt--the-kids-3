@@ -48,3 +48,6 @@ body.codes-body { height: auto; min-height: 100%; overflow: visible; }
 .codes .editions { margin: 8px 0 0; padding-inline-start: 1.2em; display: grid; gap: 6px; }
 .codes .book .bad { color: var(--stop); font-weight: 800; }
 .codes .small { font-size: 14px; }
+/* the book NFTs: the shelves, and the card that asks for a pass code and MetaMask */
+.codes .shelf { margin: 10px 0 -6px; font-family: 'Fredoka', ui-rounded, sans-serif; font-size: 22px; }
+.codes-form select { min-height: 52px; padding: 0 14px; font: inherit; border: 2px solid var(--ink); border-radius: 14px; background: var(--paper); color: var(--ink); width: 100%; }

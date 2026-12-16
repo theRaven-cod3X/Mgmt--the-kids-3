@@ -94,3 +94,21 @@ built from text, the forum's and the wiki's sign-in, and the DAO tick box.
 - Read "36, 64" as generations doubling after 9 and the board doubling every step; stopped at 128 like the adults' MAX_LEVEL.
 - Friends: turns on one device (up to four animals with colours) and a world file passed on by a grown-up. No server.
 - The adults' game is unchanged: it already has "Continue this world" (public/life.js).
+## 16 December 2026: the books as NFTs (pass code, MetaMask, one per wallet)
+
+- Asked: NFT books only for people with the pass code and MetaMask; a QR code in each for finding it on the chain; Gaia's
+  two books, Tayo's book, the children's books and the project's books are all NFTs; one generation per wallet; books
+  can be branched NFTs that raise the value of the original.
+- Read "pass code" as a code the owner gives out (`scripts/book-pass.mjs`, hashes only in `/etc/game/book_passes`), not
+  the game account's password. It also answers audit D12 (fresh wallets cost nothing; pass codes do).
+- Built `server/book-nfts.js` (`/api/books`): 18+ yes, pass code, SIWE signature; one row per wallet in `book_mints`
+  (new columns token, book, parent); lineage weight 1 + Σ 2^(1−depth); public record, metadata and bookplate SVG with
+  the QR code to `books.html#nft=<token>`, never the address. The old `/api/dao/book/challenge|mint` answer 410.
+- No contract exists: token = cw721 token_id / ERC-721 tokenId; `BOOK_NFT_CONTRACT` fills the record later.
+- Open for the owner: the titles of Gaia's second book and the children's book; what "project P" is (its books are not
+  in this repository); whether Keplr/Leap should get the same flow (MetaMask only now).
+- Owner's answers (16 Dec, later): the codes are access codes, one per book; Claude chose the titles; "P" is where the
+  project began, and he sent its books. Pass lines now name a book (`<sha256> <uses, 0 = no limit> <book>`); the code
+  chooses the book. Project P's books and the children's books are in `BOOKS` with each file's SHA-256 and pages only:
+  several are private drafts, so no file, text or picture of theirs is in this public repository. Gaia's and Tayo's
+  books have no text in the repository yet, though the owner thinks they do.
