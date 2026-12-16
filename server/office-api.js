@@ -62,12 +62,9 @@ export const officeMessage = (address, nonce, at = {}) => ['Violent Night back o
  * @param {ReturnType<typeof import('./wallets.js').loadWallets>} [o.wallets] the DAO's public wallets (WALLETS_FILE), or null
  * @param {{ latest: string, editions: BookEdition[] } | null} [o.bookEditions] the DAO book's editions (public/dao/editions.json)
  * @param {string} [o.site] the game's address, https://…, for the NFT's links
- * @param {number} [o.mintsDailyCap] new NFT requests the whole server takes in a UTC day (MINTS_DAILY_CAP)
  */
 export function createOfficeApi({ office, store, guardian, send, bodyOf, tooMany, postcardsFromVisitor, visitor, owners, viewers = [], chain = null, domain, minGroup, now, cosmosAccount,
-  postcardDir, postcardsOpen, postcardsDailyCap = 300, wallets = null, bookEditions = null, site = '', mintsDailyCap = Number(process.env.MINTS_DAILY_CAP) || 500 }) {
-  // Keys cost nothing, so one script could ask for an NFT from a million fresh wallets, and the owner pays to mint each.
-  const mintsToday = { day: '', count: 0 };
+  postcardDir, postcardsOpen, postcardsDailyCap = 300, wallets = null, bookEditions = null, site = '' }) {
   /** @type {Map<string, OfficeChallenge>} */
   const challenges = new Map();
   /** A wallet address as kept here, or null. @param {unknown} text @returns {{ address: string, kind: 'eth' | 'cosmos' } | null} */
@@ -158,8 +155,6 @@ export function createOfficeApi({ office, store, guardian, send, bodyOf, tooMany
     attributes: [{ trait_type: 'Book', value: 'The book of the Game of Life DAO' }, { trait_type: 'Book key', value: 'dao' }, { trait_type: 'Edition', value: e.edition },
       { trait_type: 'Date', value: e.date }, { trait_type: 'Pages', value: e.pages, display_type: 'number' }, { trait_type: 'PDF SHA-256', value: e.sha256 }],
   });
-  /** @type {Map<string, { address: string, kind: 'eth' | 'cosmos', edition: string, message: string, expires: number }>} */
-  const mintChallenges = new Map();
   /** /api/dao/book…: the editions, an edition's NFT metadata, and asking for one NFT with a wallet's signature. @param {ServerRequest} req @param {ServerReply} res @param {string[]} parts */
   async function book(req, res, parts) {
     if (!bookEditions) return send(res, 404, { error: 'No edition of the DAO book is published yet.' });
@@ -170,39 +165,10 @@ export function createOfficeApi({ office, store, guardian, send, bodyOf, tooMany
       const e = editionOf(parts[4]);
       return e ? send(res, 200, bookMetadata(e)) : send(res, 404, { error: 'No such edition.' });
     }
+    // Asking for the DAO book's NFT moved to /api/books (server/book-nfts.js): only with a pass code and MetaMask,
+    // one generation per wallet. The old way is closed, so nobody gets around the pass code.
     if ((parts[3] === 'challenge' || parts[3] === 'mint') && parts.length === 4 && req.method === 'POST') {
-      if (tooMany(req)) return send(res, 429, { error: 'Too many requests. Try again in a minute.' });
-      const body = await bodyOf(req, res);
-      if (!body) return;
-      if (parts[3] === 'challenge') {
-        const w = wallet(body.address), e = editionOf(String(body.edition || bookEditions.latest));
-        if (!w) return send(res, 400, { error: 'Connect a crypto wallet first: an Ethereum 0x… address (MetaMask) or a cosmos1… address (Keplr, Leap).' });
-        if (!e) return send(res, 404, { error: 'No such edition.' });
-        if (mintChallenges.size >= 2000) mintChallenges.delete(/** @type {string} */ (mintChallenges.keys().next().value));
-        const nonce = randomBytes(12).toString('hex'), at = now(), expires = at.getTime() + CHALLENGE_MS;
-        const statement = `I want one NFT of the book of the Game of Life DAO, edition ${e.edition}, sent to this wallet. Signing costs nothing and moves no funds.`;
-        const message = w.kind === 'eth'
-          ? siweMessage({ domain, address: /** @type {string} */ (checksumAddress(w.address)), statement, uri: `https://${domain}/books.html`, nonce, issuedAt: at.toISOString(), expiresAt: new Date(expires).toISOString() })
-          : ['Violent Night: the DAO book', statement, `Address: ${w.address}`, `Edition: ${e.edition}`, `Nonce: ${nonce}`,
-            ...whereAndWhen({ uri: `https://${domain}/books.html`, issuedAt: at.toISOString(), expiresAt: new Date(expires).toISOString() })].join('\n');
-        mintChallenges.set(nonce, { address: w.address, kind: w.kind, edition: e.edition, message, expires });
-        return send(res, 200, { nonce, message, kind: w.kind, edition: e.edition, expiresAt: new Date(expires).toISOString() });
-      }
-      const c = mintChallenges.get(String(body.nonce || ''));
-      mintChallenges.delete(String(body.nonce || ''));
-      const good = !!c && c.expires >= now().getTime() && (c.kind === 'eth'
-        ? verifyEthSignature({ address: c.address, message: c.message, signature: body.signature })
-        : typeof body.publicKey === 'string' && body.publicKey.length <= 200 && typeof body.signature === 'string' && body.signature.length <= 200
-          && verifyWalletSignature({ address: c.address, message: c.message, publicKey: body.publicKey, signature: body.signature }));
-      if (!c || !good) return send(res, 403, { error: 'The signature did not match. Ask for a new message and sign again.' });
-      const day = now().toISOString().slice(0, 10);
-      if (mintsToday.day !== day) { mintsToday.day = day; mintsToday.count = 0; }
-      if (!office.mints.get(c.edition, c.address)) {
-        if (mintsToday.count >= mintsDailyCap) return send(res, 429, { error: 'Many wallets asked for the book today. Ask again tomorrow.' });
-        mintsToday.count++;
-      }
-      const { mint, created } = office.mints.ask(c.edition, c.address, c.kind);
-      return send(res, created ? 201 : 200, { ...mint, metadata: `/api/dao/book/nft/${mint.edition}` });
+      return send(res, 410, { error: 'Book NFTs are asked for on the books page now, with a pass code and MetaMask.', moved: '/api/books' });
     }
     return send(res, 404, { error: 'Not found.' });
   }
@@ -382,7 +348,15 @@ export function createOfficeApi({ office, store, guardian, send, bodyOf, tooMany
       if (req.method === 'POST') {
         const body = await bodyOf(req, res);
         if (!body) return true;
-        const w = wallet(body.address), tx = typeof body.tx === 'string' && /^[A-Za-z0-9]{8,128}$/.test(body.tx) ? body.tx : null;
+        const tx = typeof body.tx === 'string' && /^[A-Za-z0-9]{8,128}$/.test(body.tx) ? body.tx : null;
+        // By the NFT's token (every book NFT has one), or as before by the DAO book's edition and the address.
+        if (typeof body.token === 'string') {
+          const token = body.token.toLowerCase();
+          if (!tx || !/^[0-9a-f]{32}$/.test(token) || !office.mints.mintedToken(token, tx)) { send(res, 400, { error: 'the token and the mint transaction (tx) of a generated NFT.' }); return true; }
+          send(res, 200, office.mints.byToken(token));
+          return true;
+        }
+        const w = wallet(body.address);
         if (!w || !tx || !office.mints.minted(String(body.edition || ''), w.address, tx)) { send(res, 400, { error: 'edition, address and the mint transaction (tx) of an asked NFT.' }); return true; }
         send(res, 200, office.mints.get(String(body.edition), w.address));
         return true;
