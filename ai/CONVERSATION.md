@@ -594,6 +594,31 @@ His answers on the cards: kids send things they made, no faces (films without so
 
 **Done:** the combined Little Book of Pip (made outside this repository) now has 65 pages in all 32 languages: games (maze, dots, differences, memory pairs, the cell game), songs, colouring, feelings pages, a certificate and a letter to Pip; the joke book for cats and dogs has 65 pages too, with real pet-care pages and no sad ones. New kids' page `playground/pip-books.html` (*Books* in the garden's and the talk corner's map): one link per language and the pets book. The owner chose (card, 16 Dec) to keep the 33 PDFs in the repository, `playground/books/` (about 87 MB), served from malign.me itself; a new edition overwrites them under the same names, so the page always gives the newest book (this session could not create GitHub releases). The page keeps nothing and sends nothing; a test checks its links. Started from the newest `main` (the Lovable port and its notes); nothing conflicted.
 
+## 86. 16 Dec 2026, VIOLET NIGHT and Pip’s library
+
+> Children and teenagers must have no accounts, tracking,
+> payments, personal-data collection or adult game links.
+> Youth shops are idea boxes only.
+> URL fragments are presentation preferences, never proof
+> of age.
+
+> Music must lead the experience.
+> Preserve SAUL's dedicated shrine.
+> Keep Unsung Heroes independently accessible.
+
+> I have attached as zip the books in different languages make sure we store them in firebase storage and not on github..
+
+> Setup firebase for me if possible..
+
+> Prepare a new private EU bucket for review
+
+**Local proposal.** Used the written handover and current main because the earlier change package is
+unavailable. The branch separates youth routes and idea boxes, closes postcard submissions, updates the
+navigation and restores the public name. It keeps seven dedications, five existing tunes and a place for
+the future SAUL playlist. The private library plan covers five archives and preserves the 33 existing
+garden downloads by fingerprint. No new books entered Git. Firebase provisioning, uploads, review and
+release remain pending. See [the review notes](agents/codex.md).
+
 ## How Claude answered, in short
 
 - Built what was clear at once; asked only where a wrong guess was costly or touched the rules (the four account questions).

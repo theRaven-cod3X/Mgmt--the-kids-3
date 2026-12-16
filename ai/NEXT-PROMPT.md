@@ -4,9 +4,9 @@ Paste everything below the line into the next agent.
 
 ---
 
-You are taking over **Violent Night**, a Conway's Game of Life prediction game with a DAO, its own coin (the dukát) and five small sites, from an earlier agent. The owner signs as **RTPP 🙏❤️**: never write or guess his real name, and never ask for passwords or keys.
+You are taking over **Violet Night**, a Conway's Game of Life prediction game with a DAO, its own coin (the dukát) and five small sites, from an earlier agent. The owner signs as **RTPP 🙏❤️**: never write or guess his real name, and never ask for passwords or keys.
 
-**The code:** GitHub repository `theRaven-cod3X/Mgmt--the-kids-3` (public), branch `main`. Clone it and work there.
+**The code:** GitHub repository `theRaven-cod3X/Mgmt--the-kids-3` (public), branch `main`. Start a dedicated review branch from current main. Preserve concurrent changes.
 
 **Read first, in this order, before changing anything:**
 1. `ai/README.md`: the map of the whole project (which folder holds what, and which domain serves it) and ten facts to keep in mind.
@@ -19,10 +19,10 @@ Then skim `docs/MANUAL.md`, `docs/CHARTER.md` and `docs/CHAIN.md`.
 **Where things are, in short:**
 - **gameoflife.digital (adults, 18+):** the game is in `public/`. `public/app.js` holds every view and `server/` holds the API. The books' page is `public/books.html` and the codes page is `public/codes.html`.
 - **malign.io:** the crossroads, Pip on Mars, in `crossroads/`, and Pip's journey, the roadmap (`crossroads/roadmap.html`, from `crossroads/roadmap.js`; the same roadmap as text in `docs/roadmap/`). Pip is nearly on Earth and asks for help on every page (`pip-help.js`).
-- **malign.me, malign.tech and malign.shop:** Pip's garden, workshop and shop, in `playground/`. These pages keep nothing and send nothing.
+- **malign.me, malign.tech and malign.shop:** Pip's garden, workshop and shop, in `playground/`. Youth shops serve only `ideas.html`. The garden can save a world locally by choice. Read `tools/library/README.md` before working with books. Keep source files and inventories outside Git.
 - **The DAO's rules as code:** `public/governance.js`, `economy.js`, `consensus.js` and `civic.js`, explained in `docs/CHARTER.md`.
 - **Server setup:** `deploy/` (one VPS, all five domains, one command, explained in `deploy/HOSTINGER.md`).
-- **Tests:** `test/`, 356 of them (1 skipped). Run `node --test` and the strict type check `npm run typecheck`. Both must be clean before every commit, and must also pass on the server's release copy (no `.git`, empty PATH, `/etc/game` present).
+- **Tests:** `test/`, Run `node --test` and the strict type check `npm run typecheck`. Both must be clean before every commit, and must also pass on the server's release copy (no `.git`, empty PATH, `/etc/game` present).
 
 **How to work:**
 - **Dependencies:** zero runtime dependencies and no build step.
