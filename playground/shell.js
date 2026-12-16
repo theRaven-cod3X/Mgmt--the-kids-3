@@ -153,6 +153,17 @@ const trail = /\/hero-[\w-]+\.html$/.test(page) ? [['🪐 Mars', 'https://malign
 const main = document.querySelector('main');
 if (trail.length && main) main.prepend(el('nav', { class: 'vn-crumbs', 'aria-label': 'You are here' }, [el('ol', {}, trail.map(([words, href]) =>
   el('li', {}, [href ? el('a', { href }, [words]) : el('span', { 'aria-current': 'page' }, [words])])))]));
+// Back goes one step up the trail (a hero back to all the heroes, a talk corner back to the garden), else to Mars.
+const back = /** @type {HTMLAnchorElement | null} */ (hud.querySelector('.vn-back'));
+const up = trail.length > 1 ? trail[trail.length - 2] : null;
+if (back && up && up[1] !== 'https://malign.io') { back.href = up[1]; back.setAttribute('aria-label', `Back to ${up[0].replace(/^\S+ /, '')}`); }
+// A first stop for the keyboard: straight past both bars to the page itself.
+if (main) {
+  if (!main.id) main.id = 'main';
+  const skip = el('a', { class: 'vn-skip', href: `#${main.id}` }, ['Skip to the page']);
+  skip.addEventListener('click', (e) => { e.preventDefault(); main.setAttribute('tabindex', '-1'); main.focus(); });
+  document.body.prepend(skip);
+}
 
 // ---------- turning the page ----------
 // Pages that come in a row (the heroes, the muses) turn like a book: the arrow keys, or a swipe to the side.
