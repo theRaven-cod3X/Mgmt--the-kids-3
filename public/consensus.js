@@ -100,9 +100,14 @@ export function overCap(stakes, rules = KEEPING) {
 
 /**
  * May this delegation go through? Not if it would lift the validator over the cap: stake spreads out instead.
+ * And never from the Founder's locked pools (grab, take, give): Cosmos vesting accounts may delegate even coins
+ * that are still locked, and 49% of the supply on one validator would break the cap on day one. The chain's
+ * delegation check refuses those addresses (Claude's DAO audit, D7).
  * @param {Record<string, bigint>} stakes @param {string} to @param {bigint} amount @param {Readonly<Keeping>} [rules]
+ * @param {{ from?: string, locked?: readonly string[] }} [who] the delegator, and the addresses that never stake
  */
-export function mayDelegate(stakes, to, amount, rules = KEEPING) {
+export function mayDelegate(stakes, to, amount, rules = KEEPING, { from = '', locked = [] } = {}) {
+  if (from && locked.includes(from)) return false;
   if (!(to in stakes) || amount <= 0n) return false;
   return !overCap({ ...stakes, [to]: stakes[to] + amount }, rules).includes(to);
 }

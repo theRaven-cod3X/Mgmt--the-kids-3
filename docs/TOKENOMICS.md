@@ -10,7 +10,7 @@
 
 ## The numbers
 
-Total supply at genesis: **11,666,667 dukáty** (11,666,667,000,000 micro-dukáty, `udukat`).
+Total supply at genesis: **11,666,667 dukáty** (11,666,667,000,000 micro-dukáty, `udukat`). It is the supply **at genesis**, not a cap: inflation adds new dukáty for those who stake, 2% a year (about 12.38 million after three years), and no vote can set more than 5% (at most about 13.51 million after three years). `supplyAfter()` in `public/economy.js` counts it. The genesis fixes `x/mint` to one number (`inflation_min` = `inflation_max` = 0.02), not the SDK's moving rate.
 
 | Pool | Share of all | Dukáty | What it is for |
 |---|---:|---:|---|
@@ -24,7 +24,7 @@ Total supply at genesis: **11,666,667 dukáty** (11,666,667,000,000 micro-dukát
 
 ## The lock
 
-The Founder's three pools are locked at genesis and released **day by day over the founding term**, three years. Nothing is his before its day (`founderVested` in `public/economy.js`). They are never staked, so they never weigh on the chain's security, and they give him no vote: one member, one vote, however many dukáty anyone holds (Charter, Part I).
+The Founder's three pools are locked at genesis and released **day by day over the founding term**, three years. Nothing is his before its day (`founderVested` in `public/economy.js`). If the chain's genesis comes after the founding term began, vesting starts at the genesis instead (`--genesis-time`, `vestingStart()`), and still ends at the handover: nothing unlocks in one lump at block one. They are never staked: Cosmos vesting accounts could delegate even their locked coins, so the genesis marks the three pools `"delegation": "refused"` and the chain's delegation check refuses them (`mayDelegate` in `public/consensus.js`). So they never weigh on the chain's security, and they give him no vote: one member, one vote, however many dukáty anyone holds (Charter, Part I).
 
 ## The coin
 
@@ -38,7 +38,7 @@ Every pool has its own address, and the community's money never shares a key wit
 
 | Pool | Vault and account | Where | How it is held |
 |---|---|---|---|
-| Treasury, 51% | community, account 0 | its Cosmos address at genesis | Offline in the founding term; moved to the DAO's own contract at the handover (25 April 2030). A multisig once the chain exists. |
+| Treasury, 51% | community, account 0 | at genesis: the timelock contract (or a multisig of different people), never one key | The timelock spends only what the Assembly adopted, after the wait (`public/timelock.js`). The community key is kept offline as a record and a fallback signer of the multisig, not as the holder. |
 | Grab, 9.8% | founder, account 1 | Cosmos, continuous vesting 25 April 2027 to 25 April 2030 | Offline. Locked, released day by day. |
 | Take, 29.4% | founder, account 2 | the same | the same |
 | Give, 9.8% | founder, account 3 | the same | Gifts only to adults with a wallet. |
