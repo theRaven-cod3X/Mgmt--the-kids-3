@@ -14,6 +14,15 @@ export const PATHS = [
   { key: 'adults', name: 'Adults', who: '18 and over', colour: '#7FAEDD', to: 'https://gameoflife.digital', place: 'the Game of Life' },
   { key: 'seniors', name: 'Seniors', who: 'With time to play', colour: '#E9E3F7', to: 'https://gameoflife.digital/?slow=1', place: 'the Game of Life, slow and big' },
 ];
+// Where the grown-ups' paths lead when the view switch on another page asked for a matching page (#adults-talk, ...):
+// the forum instead of the game, or the grown-ups' shop. Pip still only waits on the path; a grown-up taps it.
+/** @type {Record<string, Record<string, [string, string]>>} */
+export const AIMS = {
+  talk: { adults: ['https://gameoflife.digital/forum.html#adults', 'the forum'], seniors: ['https://gameoflife.digital/forum.html#adults', 'the forum'] },
+  shop: { adults: ['https://shop.gameoflife.digital', 'the grown-ups’ shop'], seniors: ['https://shop.gameoflife.digital', 'the grown-ups’ shop'] },
+};
+/** where each path leads now: its own place, or the page the view switch asked for @type {Record<string, [string | null, string]>} */
+const aim = Object.fromEntries(PATHS.map((p) => [p.key, [p.to, p.place]]));
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const NEAR = 0.86; // how much of the way Pip flies: nearly to Earth, never all the way (Pip's journey, malign.io/roadmap.html)
 const NS = 'http://www.w3.org/2000/svg';
@@ -140,11 +149,12 @@ function fly(p, i) {
     pipNow.setAttribute('transform', `translate(${end.x.toFixed(1)} ${end.y.toFixed(1)}) scale(${(0.46 * at.k * (1 - NEAR * 0.55)).toFixed(3)}) translate(-400 -300)`); // nearly there, whatever the clock did
     document.body.classList.add('near');
     landing.hidden = false;
-    if (p.to) {
+    const [to, place] = aim[p.key];
+    if (to) {
       // Said in words, with a link to follow by hand: if the next page is slow or cannot open, nobody is left waiting.
-      const go = Object.assign(document.createElement('a'), { href: p.to, textContent: `Open ${p.place}` });
+      const go = Object.assign(document.createElement('a'), { href: to, textContent: `Open ${place}` });
       landing.replaceChildren(`Nearly there! Pip can’t land his spaceship on his own: play with him. `, go);
-      setTimeout(() => location.assign(/** @type {string} */ (p.to)), calm ? 0 : 700);
+      setTimeout(() => location.assign(to), calm ? 0 : 700);
     } else {
       landing.textContent = `Pip flew close, but the place for ${p.name.toLowerCase()} is still being built. Coming soon. Pick another path, or come back later.`;
       setTimeout(backOnMars, 2600);
@@ -188,14 +198,24 @@ PATHS.forEach((p, i) => {
 // #seniors, ...): Pip waits on that path, lit, and says so. Nothing flies until someone taps it, so a kids' page never
 // leads into the adults' game by itself.
 function waitOn() {
-  const i = PATHS.findIndex((p) => `#${p.key}` === location.hash);
+  const [, key, topic] = /^#(\w+?)(?:-(\w+))?$/.exec(location.hash) || [];
+  const i = PATHS.findIndex((p) => p.key === key);
   for (const b of paths.children) b.classList.remove('waiting');
+  // every path back to its own place, then the one asked for aimed at its matching page
+  const aimAt = (/** @type {number} */ j, /** @type {[string | null, string]} */ where) => {
+    const p = PATHS[j], b = /** @type {HTMLAnchorElement} */ (paths.children[j]);
+    aim[p.key] = where;
+    if (where[0]) { b.href = where[0]; b.setAttribute('aria-label', `${p.name}, ${p.who}: fly to ${where[1]}`); }
+  };
+  PATHS.forEach((p, j) => aimAt(j, [p.to, p.place]));
   if (i < 0 || flying) return;
+  const matched = topic && AIMS[topic] && AIMS[topic][key];
   const b = /** @type {HTMLElement} */ (paths.children[i]);
+  if (matched) aimAt(i, matched);
   b.classList.add('waiting');
   light(PATHS[i].key);
   b.focus({ preventScroll: true });
-  ask.textContent = `Pip waits on the path for ${PATHS[i].name.toLowerCase()}. Tap it, and he flies.`;
+  ask.textContent = `Pip waits on the path for ${PATHS[i].name.toLowerCase()}${matched ? `, to ${matched[1]}` : ''}. Tap it, and he flies.`;
 }
 const ask = /** @type {HTMLElement} */ (document.querySelector('.ask'));
 addEventListener('hashchange', waitOn);
