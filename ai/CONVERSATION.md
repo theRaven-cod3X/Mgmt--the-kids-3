@@ -568,6 +568,14 @@ His answers on the cards: kids send things they made, no faces (films without so
 
 **Done (same draft PR):** the forum's demo has three sections (adults, youngsters, kids) and **a room for each of the Senate's 27 fields** (`public/rooms.js`): Pip opens each with a question and Beep brings the other side, both marked *AI · demo*. Read "echo chambers" as one room per field; Beep's line is there so a room still hears the view not yet heard. The guide's demo grew: the 27 seats with patrons, the twelve stations, the heroes and muses, the community by age, questions people ask, words of the game (filled by `node scripts/community-demo.mjs`). Kids and teenagers never post: they get **Pip's talk corner** (`playground/kids-talk.html`, `teens-talk.html`), questions to talk about away from the screen, nothing kept or sent.
 
+**Owner, 16 Dec:** "Review the pages and improve on them, one by one." Then: "Where the pages for each patron? Push commit merge deploy." Then: "Improve the navigation between subdomain and pages. Improve the [credits] and intro scenes."
+
+**Done (PR #2, merged on the owner's go):** one commit per page (map, heroes, muses, music, forum, guide, talk corners); a page for each of the 17 patrons (`public/patrons.js`, `patrons.html`, `patron-<seat>.html`) with a letter from the Raven; the route gets a stop for the heroes, muses and music; the landing card shows the trip (`#landed-<n>`, in the address only); a filmic opening; fuller credits with a scene after them.
+
+**Owner, 16 Dec:** "Polishing the navigation between pages, subpages, and subdomains... Make [the age switch] apparent on all sides in the bottom drawer so the user can switch between views anytime. And if he switches between views, it can also redirect him to different pages."
+
+**Done (new PR):** a **view drawer** in the bottom bar of every one of Pip's pages (`shell.js`): the four ages, each saying where it leads from here. It leads to the matching page: a talk corner to the other talk corner, a shop to that age's shop, a map island to the other island, elsewhere that age's own place. Grown-ups' pages are still reached only through Mars: `#adults-talk` and `#adults-shop` make Pip wait on the grown-ups' path aimed at the forum or the grown-ups' shop (`AIMS` in `crossroads.js`), and a grown-up taps it. The game site's forum, guide, patrons and community pages get the same switch as a plain `<details>` (`public/views.css`, filled by `node scripts/community-demo.mjs`), sending kids and teenagers to their own talk corners.
+
 ## How Claude answered, in short
 
 - Built what was clear at once; asked only where a wrong guess was costly or touched the rules (the four account questions).
