@@ -137,6 +137,10 @@ built from text, the forum's and the wiki's sign-in, and the DAO tick box.
 - `office.db` is a second database that stays a local SQLite file whatever `STORAGE` says: it holds the
   name-and-password credentials, so it must be backed up with `life.db` (B1).
 - Fixed B1-B8 and B10 on `claude/project-thread-e82141` (B4: forgotten wallets appear in the tag log only as a hash).
+- 16 Dec 2026, evening: Lovable is the UI/UX agent; it works only in its own private repository and never here. Its
+  style reference is its `src/vn.css`; its port files are copied by hand (ai/LOVABLE-INSTRUCTIONS.md, Part D). Ported
+  the view drawer and the no-script switch; the garden and the pattern guide wait (ai/LOVABLE-CHANGES.md). Never edit
+  or rewrite Lovable's repository: it syncs from its `main`.
 
 ## Book NFT contract and testnet minting (16 Dec 2026)
 

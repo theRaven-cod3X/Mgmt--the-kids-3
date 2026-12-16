@@ -79,7 +79,13 @@ test('the shell: a stop for the heroes, muses and music, a landing that says whe
 test('the view drawer: the four ages at the bottom of every page, each leading to the matching page, grown-ups only through Mars', () => {
   const js = read('crossroads/shell.js');
   assert.match(js, /class: 'vn-view-open'/);
-  assert.match(js, /const hud = el\('footer', \{ class: 'vn-hud' \}, home \? \[places, viewButton, creditsButton, drawer\]/);
+  assert.match(js, /const hud = el\('footer', \{ class: 'vn-hud' \}, home \? \[places, viewButton, creditsButton\]/);
+  // Lovable's drawer (16 Dec 2026): a modal sheet over the page, the page behind inert, Tab kept inside, the padlock explained
+  assert.match(js, /role: 'dialog', 'aria-modal': 'true'/);
+  assert.match(js, /n\.inert = open/);
+  assert.match(js, /e\.key !== 'Tab'/);
+  assert.match(js, /Grown-ups go through Mars first\./);
+  assert.match(js, /document\.body\.append\(hud, scrim\)/);
   const match = js.slice(js.indexOf('const MATCH'), js.indexOf('const dest'));
   for (const topic of ['talk', 'shop', 'map', 'home']) assert.match(match, new RegExp(`${topic}: \\{ kids:`), topic);
   for (const m of match.matchAll(/(adults|seniors): \['([^']+)'/g)) assert.match(m[2], /^https:\/\/malign\.io\//, `${m[1]} goes through Mars or stays on malign.io`);
