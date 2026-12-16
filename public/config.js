@@ -94,10 +94,6 @@ export const SIGN_PUBLIC_KEY = null;
 // then he pastes the line that  node scripts/check-wallets.mjs wallets-public.json  prints, and commits it.
 /** @type {string | null} */
 export const WALLETS_SHA256 = null;
-// Where players under MIN_AGE are sent: the children's site. Not decided yet, so null: no link and no redirect until an address is given.
-/** @type {string | null} */
-export const CHILD_SITE_URL = null;
-export const CHILD_REDIRECT_SECONDS = 12;
 export const COSMOS_CHAIN_ID = 'cosmoshub-4';
 /** @type {Record<string, string>} */
 export const LANGUAGES = {

@@ -1,5 +1,7 @@
 // Player profiles live on this device only. Nothing in here is sent anywhere by this file.
 // Several people can share one device: nobody is signed in when the page opens.
+import { isAdult } from './gate.js';
+
 const KEY = 'gol.profiles';
 const LANG_KEY = 'gol.lang';
 const SEEN_KEY = 'gol.credits';
@@ -90,11 +92,14 @@ function write(key, value) { try { localStorage.setItem(key, JSON.stringify(valu
 
 const randomId = () => Array.from(crypto.getRandomValues(new Uint8Array(8)), (b) => b.toString(16).padStart(2, '0')).join('');
 let profiles = read(KEY, /** @type {Player[]} */ ([]));
-// Older players get a leaderboard tag the first time the page loads with this version.
-if (profiles.some((p) => !p.tag || p.ageGroup === undefined)) {
-  profiles.forEach((p) => { p.tag = p.tag || randomId(); if (p.ageGroup === undefined) p.ageGroup = (p.answers && p.answers.ageGroup) || null; });
-  write(KEY, profiles);
+// Bring older adult profiles up to date without generating identifiers for legacy youth records.
+let migrated = false;
+for (const p of profiles) {
+  const ageGroup = p.ageGroup === undefined ? p.answers?.ageGroup || null : p.ageGroup;
+  if (!isAdult({ gate: p.gate, ageGroup }) || (p.tag && p.ageGroup !== undefined)) continue;
+  p.ageGroup = ageGroup; p.tag ||= randomId(); migrated = true;
 }
+if (migrated) write(KEY, profiles);
 /** @type {Player | null} */
 let current = null; // kept in memory only, so every visit starts signed out
 
@@ -115,6 +120,7 @@ export const store = {
    * @returns {Player}
    */
   create(name, gate, kind = 'human', ageGroup = null) {
+    if (!isAdult({ gate, ageGroup })) throw new Error('Only adult players may have profiles.');
     /** @type {Player} */
     const profile = {
       id: randomId(), // random, not derived from the device: this is not a fingerprint
@@ -122,7 +128,7 @@ export const store = {
       name: name.trim().slice(0, 20) || null,
       color: COLORS[profiles.length % COLORS.length],
       kind, // 'human', 'cat', 'dog', 'snake' or 'mouse': family animals play too
-      gate, // 'ok' or 'young'
+      gate, // only older versions ever saved 'young'
       wallet: null, walletSkipped: false,
       share: false, // add finished mosaics to the public gallery: off until the player ticks the box
       ageGroup, // a coarse band such as '25-44'; the birth year is never kept

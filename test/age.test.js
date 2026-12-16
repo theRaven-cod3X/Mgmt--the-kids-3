@@ -1,0 +1,63 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { ageDestination, ageRoute, isAdult } from '../public/gate.js';
+import { store } from '../public/store.js';
+
+test('the 13th and 18th birthdays change destinations only after the day itself', () => {
+  const today = new Date(2026, 6, 1);
+  const check = (turning, birthday = null) => ageDestination(2026 - turning, birthday, today);
+  assert.equal(check(12), 'kids');
+  assert.equal(check(13), 'ask-birthday');
+  assert.equal(check(13, 'no'), 'kids');
+  assert.equal(check(13, 'yes'), 'teens');
+  for (const turning of [14, 15, 16, 17]) assert.equal(check(turning), 'teens');
+  assert.equal(check(18), 'ask-birthday');
+  assert.equal(check(18, 'no'), 'teens');
+  assert.equal(check(18, 'yes'), 'ok');
+  assert.equal(check(19), 'ok');
+});
+
+test('a fragment cannot open chat, donations or an account before the age step or from Pip’s youth page', () => {
+  const adult = { gate: 'ok', ageGroup: '18-24' };
+  const old = { gate: 'ok', ageGroup: '16-17' };
+  const routes = ['play', 'wallet', 'matters', 'players', 'hero', 'you', 'human', 'pin', 'inbox', 'donate'];
+  for (const route of routes) {
+    assert.equal(ageRoute(route, null, false), 'home', route);
+    assert.equal(ageRoute(route, adult, false), route);
+  }
+  for (const route of [...routes, 'home', 'who', 'new', 'gallery', 'leaderboard', 'about', 'language']) {
+    assert.equal(ageRoute(route, null, true), 'pip');
+    assert.equal(ageRoute(route, adult, true), 'pip');
+    assert.equal(ageRoute(route, old, false), 'pip');
+  }
+  assert.equal(ageRoute('pip', null, false), 'pip', 'refresh of the landing page');
+});
+
+test('no player, account or device tag is created from a youth answer or an unknown age', () => {
+  const before = store.list().length;
+  for (const [gate, band] of [['young', null], ['young', '18-24'], ['ok', null], ['ok', '16-17'], ['ok', 'adult']]) {
+    assert.equal(isAdult({ gate, ageGroup: band }), false);
+    assert.throws(() => store.create('', gate, 'human', band), /adult/);
+  }
+  assert.equal(store.list().length, before);
+  assert.equal(store.current(), null);
+  for (const ageGroup of ['18-24', '25-44', '45-64', '65+']) assert.equal(isAdult({ gate: 'ok', ageGroup }), true);
+});
+
+test('older local profiles receive a leaderboard tag only for an adult', async () => {
+  const original = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+  const records = [{ gate: 'young' }, { gate: 'ok', ageGroup: '16-17' }, { gate: 'ok', answers: { ageGroup: '25-44' } }];
+  let saved;
+  try {
+    Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: {
+      getItem: () => JSON.stringify(records), setItem: (key, value) => { if (key === 'gol.profiles') saved = JSON.parse(value); },
+    } });
+    await import('../public/store.js?legacy');
+    assert.deepEqual(saved.slice(0, 2), records.slice(0, 2));
+    assert.equal(saved[2].ageGroup, '25-44');
+    assert.ok(saved[2].tag);
+  } finally {
+    if (original) Object.defineProperty(globalThis, 'localStorage', original);
+    else delete globalThis.localStorage;
+  }
+});
