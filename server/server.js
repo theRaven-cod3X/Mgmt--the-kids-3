@@ -256,7 +256,12 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
     for (const [k, until] of usedVerdicts) if (until < now().getTime()) usedVerdicts.delete(k);
     // Once a day, reports decided more than REPORT_KEEP_DAYS ago are erased: the decision itself stays (moderation).
     const day = now().toISOString().slice(0, 10);
-    if (pruned !== day) { pruned = day; store.pruneReports(new Date(now().getTime() - REPORT_KEEP_DAYS * 86_400_000).toISOString()).catch(() => { pruned = ''; }); }
+    if (pruned !== day) {
+      pruned = day;
+      store.pruneReports(new Date(now().getTime() - REPORT_KEEP_DAYS * 86_400_000).toISOString()).catch(() => { pruned = ''; });
+      // Sign-in sessions last 30 days (the privacy notice says so): one that ran out goes, even if its device never comes back.
+      store.pruneSessions(now().toISOString()).catch(() => { pruned = ''; });
+    }
     officeApi.sweep().catch(() => {});
     signIns.sweep();
     appLink.sweep();
@@ -675,9 +680,17 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
       if (!signedIn) return send(res, 401, { error: 'Not signed in.' });
       const a = signedIn.account;
       if (req.method === 'GET') return send(res, 200, { userId: a.userId, human: a.human, humanAt: a.humanAt, mfa: a.mfa, createdAt: a.createdAt, lastAt: a.lastAt });
-      // Erasing the account: every game it shared, its player number, its sessions and the account itself.
+      // Erasing the account: every game it shared, its player number, its sessions and the account itself, and the
+      // DAO profile of the wallet it proved (with a signature, when it joined): erased players are not left listed.
       if (req.method === 'DELETE') {
+        if (tooMany(req)) return send(res, 429, { error: 'Too many requests. Try again in a minute.' });
         const erased = await store.erasePlayer(a.tag);
+        let dao = false;
+        if (a.wallet && await store.getProfile(a.wallet)) {
+          dao = await store.deleteProfile(a.wallet, { at: now().toISOString(), remember: !!(chain && chain.syncsMembers) });
+          await store.forgetWallet(a.wallet);
+          if (chain) chain.nudge();
+        }
         await store.deleteAccount(a.id);
         office.credentials.remove(a.subHash);
         if (a.wallet) office.wallets.forget(a.wallet);
@@ -686,10 +699,11 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
         const subject = eraseOnForum && oidcApi ? oidcApi.subjectFor('forum', a.id) : '';
         const forum = subject && eraseOnForum ? await eraseOnForum(subject) : 'off';
         if (forum === 'failed') office.forumErasures.add(subject);
-        return send(res, 200, { erased, forum });
+        return send(res, 200, { erased, dao, forum });
       }
     }
     if (parts[1] === 'session' && parts.length === 2 && req.method === 'DELETE') {
+      if (tooMany(req)) return send(res, 429, { error: 'Too many requests. Try again in a minute.' });
       const signedIn = await accounts.fromRequest(req);
       if (signedIn) await store.deleteSession(signedIn.sessionHash);
       return send(res, 204);

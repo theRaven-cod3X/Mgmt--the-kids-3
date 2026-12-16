@@ -346,7 +346,7 @@ Nothing else goes there: no nickname, no wallet address, no drawing, and nothing
 **The back office and the book NFTs**
 
 - For a wallet that joined the DAO: the time of its last shared game, so the back office can tell an active member from a sleeping one. It is erased when the wallet leaves the DAO or the player is erased
-- Tags the owner gives a wallet (such as *funder*), with a log of who gave or took each and when, so every decision can be checked. Kept while the wallet has a place in the back office
+- Tags the owner gives a wallet (such as *funder*), with a log of who gave or took each and when, so every decision can be checked. Kept while the wallet has a place in the back office; after that the log keeps only a one-way hash in place of the address
 - A wallet that generated a book NFT: its address, the book, the edition, the NFT's number (token), the NFT it branches from if any, and the time. Kept until the NFT is minted (the chain then shows it anyway, and the record keeps the transaction), and erased after a year if it never is, unless another NFT branches from it. The address is never shown in the NFT's public record, its metadata, its bookplate or its QR code
 - Access codes for book NFTs: only each code's SHA-256, its book and how many times it was used. Which wallet used which code is not kept
 - Back-office sign-ins: 8 hours, and only their hash is stored
@@ -379,7 +379,7 @@ Nothing else goes there: no nickname, no wallet address, no drawing, and nothing
 
 **How long**
 
-- Shared games and accounts: until they are erased. Sign-in sessions: 30 days. A DAO wallet's last game time: until it leaves. NFT requests: until minted, a year at most (longer only while another NFT branches from one). Nightly copies of the database: 14 days. Decided reports: six months. Request counts and the key for reports: in memory only, for a minute or a day. What is on your device stays until you erase it there
+- Shared games and accounts: until they are erased. Sign-in sessions: 30 days. A DAO wallet's last game time: until it leaves. NFT requests: until minted, a year at most (longer only while another NFT branches from one). Nightly copies of the databases: 14 days. Decided reports: six months. Request counts and the key for reports: in memory only, for a minute or a day. What is on your device stays until you erase it there
 
 **Your rights**
 
@@ -394,7 +394,7 @@ Nothing else goes there: no nickname, no wallet address, no drawing, and nothing
 
 **Fonts.** The game loads no fonts or anything else from other companies' servers, except the Cloudflare bot check and the Google sign-in screen, when the person running the server has switched them on, so otherwise no third party learns that you visited.
 
-**Your controls.** Behind your avatar you can stop your mosaics going to the gallery, and you can erase a player. Erasing removes every game that player ever sent from the server, and their player number, as well as the player from the device. A day's fingerprint keeps counting an erased game, but it no longer leads to anything. A server set up with `deploy/HOSTINGER.md` keeps nightly copies of its database for 14 days and then deletes them, so an erased game can remain in those copies for up to 14 days; whoever runs a server should say so in their privacy notice. A player who turned out to be under 18 can be removed from the device on the Christmas page; nothing about them was ever sent, so there is nothing to remove from the server.
+**Your controls.** Behind your avatar you can stop your mosaics going to the gallery, and you can erase a player. Erasing removes every game that player ever sent from the server, and their player number, as well as the player from the device. For a signed-in player it also erases the account and, if the account's wallet joined the DAO, its DAO profile (a DAO kept on a chain lets go of it at its next update; the chain's history still shows the address was a member). A day's fingerprint keeps counting an erased game, but it no longer leads to anything. A server set up with `deploy/HOSTINGER.md` keeps nightly copies of its database for 14 days and then deletes them, so an erased game can remain in those copies for up to 14 days; whoever runs a server should say so in their privacy notice. A player who turned out to be under 18 can be removed from the device on the Christmas page; nothing about them was ever sent, so there is nothing to remove from the server.
 
 ---
 
@@ -665,6 +665,7 @@ To set it up:
 2. Deploy the rules and indexes in `firebase/`: `cd firebase && firebase deploy --only firestore --project <your-project-id>`.
 3. In the Firebase console, under Project settings > Service accounts, create a private key. Put the file on the server outside the repository, for example `/etc/game/firebase-service-account.json`, readable only by root and the game user.
 4. In `/etc/game/game.env` set `STORAGE=firestore`, `FIREBASE_PROJECT_ID` and `FIREBASE_CREDENTIALS_FILE`, then restart the game.
+5. Make Firestore keep its own nightly copies, for 14 days like the server's, so the privacy notice still holds: `gcloud firestore backups schedules create --project=<your-project-id> --database='(default)' --recurrence=daily --retention=14d`. The server's nightly job then copies only the back office's database (`office.db`), which stays a file on the server whatever `STORAGE` says.
 
 For development, the Firebase emulator works too: set `FIRESTORE_EMULATOR_HOST` and no key is needed.
 
