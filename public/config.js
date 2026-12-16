@@ -44,12 +44,30 @@ export const HOSTING_REFERRAL = null;
 // once there is one.
 // A tag carries the key; the title shown comes from here. The signature of a signed book covers the key, not
 // the title, so a title can be corrected without breaking any signature. Add a book by adding a line.
-/** @type {readonly { key: string, title: string, read?: string }[]} */
+// `shelf` says where a book stands on the books page: the muses' books, the children's books (read to children by a
+// grown-up: the NFT is always a grown-up's), the books of the Game of Life, and project P, where the project began.
+// Every book here is also an NFT (server/book-nfts.js): one generation per wallet, only with an access code and a
+// MetaMask signature. Each book has its own access code, given out by the owner; the server keeps only its hash.
+// `sha256` and `pages` fingerprint the copy the NFT is made of (the owner's file, as sha256sum prints it): the file
+// itself is not in this repository. Titles were chosen by Claude on 16 Dec 2026, as the owner asked, from each book's
+// own title where it has one.
+/** @typedef {'muses' | 'children' | 'project' | 'p'} Shelf */
+/** @type {readonly { key: string, title: string, shelf: Shelf, read?: string, sha256?: string, pages?: number }[]} */
 export const BOOKS = Object.freeze([
-  Object.freeze({ key: 'gaia', title: 'Gaia’s book' }),
-  Object.freeze({ key: 'tayo', title: 'Tayo’s book' }),
-  // The DAO's own book (scripts/dao-book.mjs): a free PDF for everyone, and an NFT for a connected wallet (books.html#dao).
-  Object.freeze({ key: 'dao', title: 'The book of the Game of Life DAO' }),
+  Object.freeze({ key: 'gaia', title: 'Gaia’s book', shelf: 'muses' }),
+  Object.freeze({ key: 'gaia-2', title: 'Gaia’s second book', shelf: 'muses' }),
+  Object.freeze({ key: 'tayo', title: 'Tayo’s book', shelf: 'muses' }),
+  Object.freeze({ key: 'pip-christmas', title: 'Pip and the Not-So-Scary AI', shelf: 'children', pages: 19, sha256: '690effe7bc7fd14ef415e679dd2d09e72c819c94031e00fce83af29a5ff89d13' }),
+  Object.freeze({ key: 'draw-pip', title: 'Pip is coming: draw your own Pip', shelf: 'children', pages: 15, sha256: 'ec938a2162b44e6e6f0ff034400b5c49f7001dca037c130b557ca8dce2cbd3f7' }),
+  // The little book of Conway's Game of Life as this game plays it, inside the game (#manual).
+  Object.freeze({ key: 'little', title: 'Violent Night: the little book', shelf: 'project', read: './#manual' }),
+  // The DAO's own book (scripts/dao-book.mjs): a free PDF for everyone, and an NFT (books.html#dao). Its editions carry their own fingerprints.
+  Object.freeze({ key: 'dao', title: 'The book of the Game of Life DAO', shelf: 'project' }),
+  Object.freeze({ key: 'pip-omega', title: 'Pip Ω Omega', shelf: 'p', pages: 31, sha256: 'c92855ec0ea8b934b947b7c8d3191973734b6ca8e320cefcebd7c4488279c511' }),
+  Object.freeze({ key: 'book-of-books', title: 'Kniha kníh: the book of books', shelf: 'p', pages: 15, sha256: '07fc48754e05f7cd8a5692db4974072598308256c776b5e510dec270d1922001' }),
+  Object.freeze({ key: 'last-sentence', title: 'From the last sentence', shelf: 'p', pages: 19, sha256: '75b2c5652e9f25888e443cda7c0c6940d7c3d962523d08b2df229b6c58e9b6c7' }),
+  Object.freeze({ key: 'thank-you', title: 'Thank you, in every language', shelf: 'p', pages: 13, sha256: 'ea333df31a333535a9d19bdba65a505047366adc95aafe93e073105c268b5d8e' }),
+  Object.freeze({ key: 'recipe-for-peace', title: 'A recipe for peace', shelf: 'p', pages: 17, sha256: '1d93b02b1be48becb213eac70af4b10672957a6af1c39d22ddcea0a243420ad6' }),
 ]);
 // Pip's places, one site each, all on one server: the crossroads, the game (with crypto, for adults), the garden for
 // kids, the workshop for teenagers, and the shop where kids bring ideas.
