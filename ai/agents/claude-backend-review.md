@@ -195,3 +195,12 @@ erasure, postcards, NFT requests, reports), access control (owner token, back-of
 PKCE and exact redirect addresses), injection (SQL, Firestore paths, file paths, SVG text), secrets handling
 (`.gitignore`, `/etc/game`, key files read at start), rate limits (per visitor, per day, per server, heavy worlds) and
 anything left as a stub.
+
+## Second round (16 Dec 2026, after PR #14 was merged)
+
+- Hardening: at most four scrypt password checks run at once and 64 wait; past that the server answers 503 at
+  once, so a flood of password requests cannot run the server out of memory (`server/sign-in.js`, `createGate`).
+- Data portability: `GET /api/account/export` gives a signed-in player one JSON file with the account, every game it
+  shared (with its private answers) and its DAO profile; no hash of a password or sign-in. A button in *Players*
+  waits for its translations into the 34 languages.
+- B9: the privacy notice says how long ChatGPT's cost records are kept.
