@@ -14,13 +14,13 @@ test('a dukát is a million micro-dukáty, and amounts never pass through floati
   assert.equal(parseDukat('0.000001'), 1n);
   assert.equal(parseDukat('99_000_000'), 99_000_000n * DUK);
   for (const bad of ['', '-1', '1.0000001', '1e6', 'abc', '1,5']) assert.throws(() => parseDukat(bad), /not an amount/, bad);
-  assert.equal(formatDukat(12_500_000n), '12.5 DUK');
-  assert.equal(formatDukat(99_000_000n * DUK), '99,000,000 DUK');
-  assert.equal(formatDukat(1n), '0.000001 DUK');
-  assert.equal(formatDukat(-DUK), '-1 DUK');
+  assert.equal(formatDukat(12_500_000n), '12.5 DKT');
+  assert.equal(formatDukat(99_000_000n * DUK), '99,000,000 DKT');
+  assert.equal(formatDukat(1n), '0.000001 DKT');
+  assert.equal(formatDukat(-DUK), '-1 DKT');
   assert.throws(() => formatDukat(/** @type {any} */ (1.5)), /BigInt/);
   // 0.1 + 0.2 is exactly 0.3 here
-  assert.equal(formatDukat(parseDukat('0.1') + parseDukat('0.2')), '0.3 DUK');
+  assert.equal(formatDukat(parseDukat('0.1') + parseDukat('0.2')), '0.3 DKT');
 });
 
 test('the genesis, grab-take-give: 11,666,667 dukáty; 51% treasury; the Founder’s 49% locked as grab 20%, take 60%, give 20%', () => {

@@ -1,0 +1,23 @@
+[package]
+name = "dao-timelock"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.81"
+description = "The timelock: holds the treasury and every admin key, carries out adopted proposals after the wait, inside the bounds"
+license = "Apache-2.0"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[features]
+library = []
+
+[dependencies]
+cosmwasm-schema.workspace = true
+cosmwasm-std.workspace = true
+cw-storage-plus.workspace = true
+cw2.workspace = true
+serde.workspace = true
+thiserror.workspace = true
+dao-common.workspace = true
