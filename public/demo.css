@@ -102,3 +102,7 @@ body.demo-body { height: auto; min-height: 100%; overflow: visible; }
   .w-seats, .w-stations, .w-layout table { display: block; max-width: 100%; overflow-x: auto; }
   .w-side a, .w-toc a { display: inline-flex; align-items: center; min-height: 40px; }
 }
+/* the patrons' trail of crumbs */
+.p-crumbs ol { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; font-size: 15px; font-weight: 800; }
+.p-crumbs li + li::before { content: '›'; margin: 0 8px; opacity: 0.6; }
+.p-crumbs a { color: var(--ink); text-underline-offset: 3px; }
