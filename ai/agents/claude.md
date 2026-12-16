@@ -58,12 +58,29 @@ holds a narrow authz grant; deploys are pull-based and nothing from a push runs 
 - Baseline on 15 Dec 2026: `node --test` 357 tests, 355 pass, 2 skipped (sqlite3, and the server-only wallet test);
   the docs still say 356 and 1. Type check 0 errors. 0 sentences waiting.
 
+## Second review, 16 Dec 2026 (after PRs 1 and 2 were merged)
+
+Looked for leaks on `main` and in draft PR 3: secrets, personal details, wallet addresses, outside requests, HTML
+built from text, the forum's and the wiki's sign-in, and the DAO tick box.
+
+- Fixed: the Hostinger referral code on the donate page carried part of the owner's real name. It is off until he has
+  a neutral code; the no-secrets test now fails on any referral or affiliate code in a link.
+- On the owner: merging a pull request on github.com writes the GitHub account's commit e-mail into the public
+  history (two merge commits so far). GitHub settings > Emails: keep the address private and block pushes that show
+  it. The two commits stay unless he chooses to rewrite `main`.
+- Clean: no keys, tokens or real wallet addresses (only published test vectors); no outside scripts, fonts or frames
+  on the new pages; every `innerHTML` takes fixed drawings; the family credits name only the dog.
+- PR 3, before it leaves draft: merge `main` (4 conflicts: ai/SECURITY.md, server/oidc.js, server/server.js,
+  test/sign-in.test.js); the DAO tick box should say the badge is public on the forum and the wiki; a forum
+  anonymisation that fails is not tried again, and after the game account is gone it cannot be.
+- Baseline 16 Dec: `node --test` 381 tests, 378 pass, 3 skipped. Type check 0 errors. 0 sentences waiting.
+
 ## 16 December 2026: the DAO audit, analytics, changes by vote
 
 - Asked to audit the DAO, token and minting contracts: none exist yet, so I audited the models, the genesis script, the
-  server's chain key and the deploy gate. Findings D1 to D13 in [claude-dao-audit.md](claude-dao-audit.md); none fixed
-  until the owner says which.
+  server's chain key and the deploy gate. Findings D1 to D13 in [claude-dao-audit.md](claude-dao-audit.md); the owner
+  approved D1 to D10 and they are fixed (see its Status). D11 to D13 are left.
 - Built `GET /api/office/analytics` (server/analytics.js) for the owner and `OFFICE_VIEWER_WALLETS`: counts only, people
   from five up, nothing stored.
 - Built the approval gate in `deploy/game-deploy.sh` (docs/CHANGES-BY-VOTE.md): opt-in with `/etc/game/dao_approvers`.
-- Baseline after: `node --test` 385 tests, 383 pass, 2 skipped (with ssh-keygen installed; without it one more skips).
+- Baseline after: `node --test` 388 tests, 386 pass, 2 skipped before merging main (with ssh-keygen installed; without it one more skips).

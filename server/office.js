@@ -138,7 +138,11 @@ export function createOffice({ dbPath, caps = {}, prices = PRICES, now = () => n
     -- The DAO book's NFTs: one per wallet and edition, asked for with that wallet's signature. The wallet's public
     -- address is kept, because that is where the NFT goes; nothing else about the person.
     CREATE TABLE IF NOT EXISTS book_mints (edition TEXT NOT NULL, address TEXT NOT NULL, kind TEXT NOT NULL, asked_at TEXT NOT NULL,
-      status TEXT NOT NULL DEFAULT 'waiting', tx TEXT, minted_at TEXT, PRIMARY KEY (edition, address));`);
+      status TEXT NOT NULL DEFAULT 'waiting', tx TEXT, minted_at TEXT, PRIMARY KEY (edition, address));
+    -- Forum accounts still to be anonymised after their game account was erased, when the forum did not answer. Only
+    -- the forum's own number for the player (server/oidc.js), which the game cannot work out again once the account
+    -- is gone; tried again every hour, dropped when done or after FORUM_ERASE_DAYS.
+    CREATE TABLE IF NOT EXISTS forum_erasures (subject TEXT PRIMARY KEY, since TEXT NOT NULL, tries INTEGER NOT NULL DEFAULT 0);`);
   const capOf = /** @param {Purse} p */ (p) => Math.round((caps[p] ?? DEFAULT_CAPS[p]) * NANO);
   const iso = () => now().toISOString();
   /** @param {string} month YYYY-MM */
@@ -388,6 +392,18 @@ export function createOffice({ dbPath, caps = {}, prices = PRICES, now = () => n
     remove(subHash) { db.prepare('DELETE FROM credentials WHERE sub_hash = ?').run(subHash); },
   };
 
+  // ---------- forum accounts waiting to be anonymised ----------
+  const forumErasures = {
+    /** @param {string} subject */
+    add(subject) { db.prepare('INSERT OR IGNORE INTO forum_erasures (subject, since) VALUES (?, ?)').run(subject, iso()); },
+    /** @returns {{ subject: string, since: string, tries: number }[]} */
+    list() { return /** @type {{ subject: string, since: string, tries: number }[]} */ (/** @type {unknown} */ (db.prepare('SELECT subject, since, tries FROM forum_erasures ORDER BY since').all())); },
+    /** @param {string} subject */
+    tried(subject) { db.prepare('UPDATE forum_erasures SET tries = tries + 1 WHERE subject = ?').run(subject); },
+    /** @param {string} subject */
+    remove(subject) { db.prepare('DELETE FROM forum_erasures WHERE subject = ?').run(subject); },
+  };
+
   // ---------- the DAO book's NFTs ----------
   /** @typedef {{ edition: string, address: string, kind: string, askedAt: string, status: string, tx: string | null, mintedAt: string | null }} BookMint */
   /** @param {any} r @returns {BookMint} */
@@ -410,6 +426,6 @@ export function createOffice({ dbPath, caps = {}, prices = PRICES, now = () => n
     count(edition) { return Number(/** @type {{ n: number }} */ (/** @type {unknown} */ (db.prepare('SELECT COUNT(*) AS n FROM book_mints WHERE edition = ?').get(edition))).n); },
   };
 
-  return { purse, usage, wallets, tagsOf, sessions, postcards, credentials, mints, capOf, close: () => db.close() };
+  return { purse, usage, wallets, tagsOf, sessions, postcards, credentials, forumErasures, mints, capOf, close: () => db.close() };
 }
 /** @typedef {ReturnType<typeof createOffice>} Office */

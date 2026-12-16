@@ -2563,7 +2563,7 @@ const pages = {
         card(t('Love'), t('A coffee bean'), t('Send the game to someone you love.'), STORE_URL ? give(store_('love'), true) : give('#invite')),
         card('Cosmos', t('A coffee'), t('Give a coffee in crypto, or mint your own picture on Cosmos.'), adult ? fundraiserWallets(soon) : adultsOnly()),
         card(t('Pip’s home'), t('A roof'), t('Pip lives on a small server at Hostinger. If you want a home like it, sign up through this link. It costs you the same, and the game may get a reward.'),
-          !adult ? adultsOnly() : el('a', { class: 'btn primary', href: HOSTING_REFERRAL, target: '_blank', rel: 'noopener sponsored', text: t('See Pip’s home') })),
+          !adult ? adultsOnly() : !HOSTING_REFERRAL ? soon() : el('a', { class: 'btn primary', href: HOSTING_REFERRAL, target: '_blank', rel: 'noopener sponsored', text: t('See Pip’s home') })),
         card(t('Money'), t('A latte'), t('Buy the game a latte, so it can keep going.'), !adult ? adultsOnly() : STORE_URL ? give(store_('money'), true) : soon()),
       ]),
       el('div', { class: 'tree-note' }, [
@@ -2597,7 +2597,7 @@ const pages = {
       plain("Pip's reply is written by an AI service. It is given only the facts of the game: your prophecy, how the board ended, your language and, if you gave it, your age group."),
       plain('To count wins for the leaderboard, your games carry a random player tag. It is not your nickname, and the board shows only a made-up name.'),
       plain('If you report a world or a nickname, we keep what you reported, your reason, your own words and the date. Never your name or your network address: only a code made from the address with a key that is thrown away at midnight, so that one person counts once. Decided reports are erased after six months; the decision itself is kept.'),
-      plain('The forum, once it opens, keeps its members’ e-mail addresses and network addresses (IP), as forum software does, to stop spam and abuse. It has its own privacy notice.'),
+      plain('The forum and the wiki, once they open, sign you in with this account. They learn your public name and a number that means you to that site only, and that you are a DAO member only if you tick it when you sign in: never your e-mail, wallet or Google account. The forum keeps your posts and your network address (IP), as forum software does, to stop spam and abuse; the wiki keeps your edits, which are public. Erasing your account here makes your forum account anonymous; your wiki edits stay under your public name. Each has its own privacy notice.'),
       plain('You can erase a player and all of their games at any time under Players.'),
     ];
     // Who else handles data for the game (processors and other companies), and for how long anything is kept.
@@ -2606,7 +2606,7 @@ const pages = {
       plain('Google, only if you sign in with Google: its sign-in screen sees your network address and browser, and checks your password. If the server keeps its data in Google Firebase, that is in an EU location.'),
       plain('Cloudflare, for the Turnstile bot check a new player takes: it sees your network address and browser while it checks.'),
       plain('OpenAI, when it is switched on: it writes Pip’s replies, checks nicknames that will be shown, and answers your chat with Pip the Bot. It receives only what is listed above. For each call we count what it cost, never what was said, so that the money for it never runs over. OpenAI is in the United States; the transfer rests on its data processing terms with the EU’s standard contractual clauses.'),
-      plain('The forum’s e-mail provider, once the forum opens: it sends the forum’s e-mails, so it receives members’ e-mail addresses.'),
+      plain('The forum’s e-mail provider, once the forum opens: it sends the forum’s e-mails to the people who run it. Members who sign in with their game account have no real e-mail address on the forum, so it receives none of theirs.'),
     ];
     const kept = [
       plain('Shared games and your account: until you erase them. Sign-in sessions: 30 days. Copies of the database: 14 days.'),
