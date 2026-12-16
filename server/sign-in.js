@@ -125,7 +125,11 @@ export function createSignIn({ office, subHash, enter, startSession, fromRequest
       if (body.create === true) {
         const recoveryCode = newRecoveryCode();
         if (!office.credentials.add(hash, await hashSecret(password), await hashSecret(recoveryKey(recoveryCode)))) { send(res, 409, { error: 'That name is taken.', reason: 'taken' }); return true; }
-        const { account, created } = await enter(hash, body.human, 'password');
+        // The password is in the back office's database, the account in the games' one: if the account cannot be made,
+        // the password goes again, so the name is free for the next try and no one is left holding it.
+        let entered;
+        try { entered = await enter(hash, body.human, 'password'); } catch (error) { office.credentials.remove(hash); throw error; }
+        const { account, created } = entered;
         send(res, 201, await signedIn(account, created, { recoveryCode }));
         return true;
       }
