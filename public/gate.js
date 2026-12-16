@@ -42,3 +42,24 @@ export function ageRoute(route, player, visitingPip) {
   if (!player && ['play', 'wallet', 'matters', 'players', 'hero', 'you', 'human', 'pin', 'inbox', 'donate'].includes(route)) return 'home';
   return route;
 }
+
+// A self-declaration for this visit only. No stored profile (including old 'young', 16–17
+// and missing age bands), previous session or URL can speak for the person now at the screen.
+// pagehide also runs on the way into the browser's back/forward cache.
+/** @param {HTMLElement} button @param {(signal: AbortSignal) => void} open @param {() => void} close */
+export function adultVisit(button, open, close) {
+  /** @type {AbortController | null} */
+  let visit = null;
+  button.addEventListener('click', (event) => {
+    if (!event.isTrusted || visit) return;
+    visit = new AbortController();
+    open(visit.signal);
+  });
+  window.addEventListener('pagehide', () => {
+    if (!visit) return;
+    visit.abort();
+    visit = null;
+    close();
+  });
+  return () => visit?.signal;
+}

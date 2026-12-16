@@ -1,5 +1,6 @@
 // The back office page (office.html): sign in with a wallet, then see what the role allows. Everything comes from
 // /api/office, which checks the role again on every request; this page only shows what the server sends.
+import { adultVisit } from './gate.js';
 import { connectWallet, signMessage, availableWallets } from './wallet.js';
 
 /** @typedef {{ request: (args: { method: string, params?: unknown[] }) => Promise<unknown> }} EthereumProvider */
@@ -33,11 +34,14 @@ const PURSE_NAMES = /** @type {Record<string, string>} */ ({ voice: 'Pip’s voi
 const PURSE_SAYS = /** @type {Record<string, string>} */ ({ voice: 'The chat, Pip’s words after a game, the nickname check, and the second check of each.', guardian: 'Looking at every picture or film a child sends, before anything is kept.' });
 const REASONS = /** @type {Record<string, string>} */ ({ 'not-kind': 'not kind for children', people: 'a person in it', personal: 'a name or a place', unclear: 'could not tell', serious: 'flagged as sexual content involving a minor' });
 
-let token = sessionStorage.getItem(KEY) || '';
+let token = '';
 /** @param {string} method @param {string} path @param {unknown} [body] */
 async function call(method, path, body) {
-  const r = await fetch(`/api${path}`, { method, headers: { 'content-type': 'application/json', ...(token ? { authorization: `Bearer ${token}` } : {}) }, body: body === undefined ? undefined : JSON.stringify(body) });
+  const signal = currentVisit();
+  if (!signal) throw new Error('Confirm your age to continue.');
+  const r = await fetch(`/api${path}`, { signal, method, headers: { 'content-type': 'application/json', ...(token ? { authorization: `Bearer ${token}` } : {}) }, body: body === undefined ? undefined : JSON.stringify(body) });
   const text = await r.text();
+  signal.throwIfAborted();
   const data = /** @type {Record<string, unknown>} */ (text ? JSON.parse(text) : {});
   if (!r.ok) throw Object.assign(new Error(String(data.error || `The server answered ${r.status}.`)), { status: r.status });
   return data;
@@ -46,43 +50,56 @@ async function call(method, path, body) {
 const note = (text, bad = false) => { const n = byId('signin-note'); n.textContent = text; n.classList.toggle('bad', bad); };
 
 // ---------- signing in ----------
-async function withMetaMask() {
+/** @param {AbortSignal} signal */
+async function withMetaMask(signal) {
   const eth = /** @type {EthereumProvider | undefined} */ (/** @type {Record<string, unknown>} */ (/** @type {unknown} */ (window)).ethereum);
   if (!eth) return note('MetaMask was not found in this browser. Install it, or open this page in its browser.', true);
   try {
     note('MetaMask is asking which account to use…');
     const accounts = /** @type {string[]} */ (await eth.request({ method: 'eth_requestAccounts' }));
     const address = accounts[0];
+    if (signal.aborted) return;
     const c = await call('POST', '/office/challenge', { address });
     note('Read the words in MetaMask, then sign. Nothing is paid.');
     const message = String(c.message);
     const signature = /** @type {string} */ (await eth.request({ method: 'personal_sign', params: ['0x' + [...new TextEncoder().encode(message)].map((b) => b.toString(16).padStart(2, '0')).join(''), address] }));
+    if (signal.aborted) return;
     await begin(await call('POST', '/office/session', { nonce: c.nonce, signature }));
-  } catch (error) { note(error instanceof Error ? error.message : 'Signing in did not work.', true); }
+  } catch (error) { if (!signal.aborted) note(error instanceof Error ? error.message : 'Signing in did not work.', true); }
 }
-async function withCosmos() {
+/** @param {AbortSignal} signal */
+async function withCosmos(signal) {
   const wallet = availableWallets()[0];
   if (!wallet) return note('Neither Keplr nor Leap was found in this browser.', true);
   try {
     const address = await connectWallet(wallet.id);
+    if (signal.aborted) return;
     const c = await call('POST', '/office/challenge', { address });
     note(`Read the words in ${wallet.name}, then sign. Nothing is paid.`);
     const signed = await signMessage(wallet.id, address, String(c.message));
+    if (signal.aborted) return;
     await begin(await call('POST', '/office/session', { nonce: c.nonce, ...signed }));
-  } catch (error) { note(error instanceof Error ? error.message : 'Signing in did not work.', true); }
+  } catch (error) { if (!signal.aborted) note(error instanceof Error ? error.message : 'Signing in did not work.', true); }
 }
 /** @param {Record<string, unknown>} session */
 async function begin(session) {
   token = String(session.token);
-  sessionStorage.setItem(KEY, token);
+  try { sessionStorage.setItem(KEY, token); } catch { /* memory only */ }
   note('');
   await show();
 }
 
 // ---------- the desk ----------
 async function show() {
+  const signal = currentVisit();
+  if (!signal) return;
   let me;
-  try { me = /** @type {Me} */ (/** @type {unknown} */ (await call('GET', '/office/me'))); } catch { token = ''; sessionStorage.removeItem(KEY); byId('signin').hidden = false; byId('desk').hidden = true; return; }
+  try { me = /** @type {Me} */ (/** @type {unknown} */ (await call('GET', '/office/me'))); } catch {
+    if (signal.aborted) return;
+    forget();
+    signIn();
+    return;
+  }
   byId('signin').hidden = true;
   byId('desk').hidden = false;
   paintMe(me);
@@ -164,13 +181,17 @@ async function paintCalls(month) {
   ])]));
 }
 async function paintPostcards() {
+  const signal = currentVisit();
+  if (!signal) return;
   const r = await call('GET', '/office/postcards');
   const list = /** @type {{ id: string, at: string, kind: string, status: string, bytes: number }[]} */ (r.postcards);
   const counts = /** @type {{ status: string, reason: string | null, count: number }[]} */ (r.counts);
   const refused = counts.filter((c) => c.status === 'refused');
   const cards = await Promise.all(list.map(async (p) => {
-    const blob = await (await fetch(`/api/office/postcards/${p.id}/file`, { headers: { authorization: `Bearer ${token}` } })).blob();
+    const blob = await (await fetch(`/api/office/postcards/${p.id}/file`, { signal, headers: { authorization: `Bearer ${token}` } })).blob();
+    signal.throwIfAborted();
     const url = URL.createObjectURL(blob);
+    signal.addEventListener('abort', () => URL.revokeObjectURL(url), { once: true });
     const media = p.kind === 'film' ? h('video', { src: url, controls: true, muted: true, 'aria-label': `Film ${p.id}` }) : h('img', { src: url, alt: `Picture ${p.id}` });
     /** @param {'seen' | 'erase'} action */
     const act = (action) => async () => { try { await call('POST', `/office/postcards/${p.id}`, { action }); await paintPostcards(); } catch (error) { alertIn(byId('postcards'), error); } };
@@ -220,7 +241,34 @@ async function download() {
   a.click();
 }
 
-byId('metamask').addEventListener('click', withMetaMask);
-byId('keplr').addEventListener('click', withCosmos);
-byId('signout').addEventListener('click', async () => { try { await call('DELETE', '/office/session'); } catch { /* signed out anyway */ } token = ''; sessionStorage.removeItem(KEY); location.reload(); });
-if (token) show();
+function forget() {
+  token = '';
+  try { sessionStorage.removeItem(KEY); } catch { /* memory only */ }
+}
+function signIn() {
+  byId('desk').hidden = true;
+  byId('signin').hidden = false;
+  byId('metamask').focus();
+}
+
+// Never inspect a stored office session or ask a wallet before this visit's explicit choice.
+const currentVisit = adultVisit(byId('office-adult'), (signal) => {
+  byId('access').hidden = true;
+  byId('metamask').addEventListener('click', () => withMetaMask(signal), { signal });
+  byId('keplr').addEventListener('click', () => withCosmos(signal), { signal });
+  byId('signout').addEventListener('click', async () => {
+    try { await call('DELETE', '/office/session'); } catch { /* signed out anyway */ }
+    forget();
+    location.reload();
+  }, { signal });
+  try { token = sessionStorage.getItem(KEY) || ''; } catch { /* memory only */ }
+  if (token) show().catch((error) => { if (!signal.aborted) alertIn(byId('me'), error); });
+  else signIn();
+}, () => {
+  token = '';
+  byId('access').hidden = false;
+  byId('signin').hidden = true;
+  byId('desk').hidden = true;
+  for (const id of ['me', 'money', 'calls', 'postcards', 'wallets']) byId(id).replaceChildren();
+  note('');
+});
