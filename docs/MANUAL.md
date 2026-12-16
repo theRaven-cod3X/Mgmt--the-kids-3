@@ -348,6 +348,7 @@ Nothing else goes there: no nickname, no wallet address, no drawing, and nothing
 - Tags the owner gives a wallet (such as *funder*), with a log of who gave or took each and when, so every decision can be checked. Kept while the wallet has a place in the back office
 - A wallet that asked for the DAO book as an NFT: its address, the edition and the time. Kept until the NFT is minted (the chain then shows it anyway, and the record keeps the transaction), and erased after a year if it never is
 - Back-office sign-ins: 8 hours, and only their hash is stored
+- The owner, and viewers he names, can read analytics: counts made from the records above, each time they are asked for, and never stored. A count about people (members, tags, age groups, NFT requests) is shown only from five up; no network address, nickname, account or player number is in them, and no wallet address except the DAO's own and those of members who chose to show their badges
 
 **If you report a world or a nickname**
 
@@ -893,6 +894,7 @@ Pip the Bot speaks through ChatGPT for now, says so, and every reply is checked 
 **gameoflife.digital/office.html**, opened by signing a message with a wallet (MetaMask: Sign-In with Ethereum; Keplr or Leap: the same kind of message the DAO uses). It costs nothing and moves no funds. What it shows depends on the wallet:
 
 - **The owner** (the wallets in `OFFICE_OWNER_WALLETS`): everything. The month's money for Pip's voice and the guardian, day by day and month by month, every call to OpenAI (what for, which model, tokens, cost, never what was said), the kids' postcards waiting to be seen, the wallets with their roles and tags, the log of every tag given or taken, and the DAO export.
+- **Viewers** (the wallets in `OFFICE_VIEWER_WALLETS`): the analytics only (`GET /api/office/analytics[?days=30]`, `server/analytics.js`), read-only. The owner sees them too. Games and ledger days per day with their chain anchors; members by month joined, tags, age groups and NFT requests as counts (null when fewer than five); the dukát's genesis pools, the Founder's vested and locked share, and the money rules; the DAO's public wallets; the chain's status; the month's money for Pip and the guardian; postcard counts. Nothing is stored for it and nothing in it can change anything. A viewer signs in with a wallet like everyone, so no shared password exists to lose; take a viewer out of the list and restart, and their next request is refused.
 - **Funders**: wallets the owner gave the tag *Funder* that belong to a DAO member (a Cosmos member, or an 0x wallet the owner linked to one). The money and the usage, nothing about any person or child.
 - **Members**: their own tags, and their choice to show them on the chain.
 

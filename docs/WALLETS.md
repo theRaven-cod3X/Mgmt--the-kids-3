@@ -97,7 +97,7 @@ To re-make one vault later (rotation): `make --vault founder`, then rebuild one 
 
 ## Genesis allocations
 
-`make` (both vaults) also writes `genesis-allocations.json`, or later: `wallets.py genesis wallets-public.json --prefix dukat`. Amounts are exact integers in `udukat`, equal to `genesisPools()` in `public/economy.js` (a test proves it): treasury 5,950,000,170,000 liquid; grab 1,143,333,366,000, take 3,430,000,098,000 and give 1,143,333,366,000 as continuous vesting from 2027-04-25T00:00:00Z (`1808611200`) to 2030-04-25T00:00:00Z (`1903305600`). For the SDK:
+`make` (both vaults) also writes `genesis-allocations.json` as a **draft** (it says so in `warning`: the treasury is on the community key). The genesis to launch is `wallets.py genesis wallets-public.json --prefix dukat --treasury-holder <timelock or multisig address>`: the 51% belongs to the timelock contract (or a multisig of different people) from block one, and the community vault's own address is only recorded (`vaultAddress`). Without `--treasury-holder` the command refuses, unless `--single-key-treasury` says the file is a draft (Claude's DAO audit, D4). Amounts are exact integers in `udukat`, equal to `genesisPools()` in `public/economy.js` (a test proves it): treasury 5,950,000,170,000 liquid; grab 1,143,333,366,000, take 3,430,000,098,000 and give 1,143,333,366,000 as continuous vesting from 2027-04-25T00:00:00Z (`1808611200`), or from `--genesis-time` if the chain starts later, to 2030-04-25T00:00:00Z (`1903305600`). For the SDK:
 
 ```
 <appd> genesis add-genesis-account <address> <amount>udukat \

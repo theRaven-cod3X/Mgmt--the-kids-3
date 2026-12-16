@@ -31,6 +31,8 @@ The chain is its own blockchain built **on** the Cosmos SDK, used as an ordinary
 | Replaying games (proof of game) | Our module, following `proveGame()` in `public/consensus.js` |
 | Two small checks | Becoming a validator needs a valid licence; a delegation must not break the cap |
 
+**The timelock holds every admin key.** One contract, modelled in [`public/timelock.js`](../public/timelock.js), is the wasm admin of every DAO contract (so nobody migrates one without a vote), the cw4 member list's admin, the only address allowed to store new code, and the chain's governance authority. It carries out only adopted proposals, after the Charter's wait, and refuses any setting outside the bounds no vote may move (inflation is one number, `inflation_min` = `inflation_max`, between 0% and 5%; never fewer than four validators; every member weighs 1). In the founding term the Founder is its only proposer; after the handover, the Assembly's contract. (Claude's DAO audit, D2, D3, D9.)
+
 **Who may change the chain's settings.** On most Cosmos chains, coin holders vote with the weight of their coins. Here that is switched off: the authority that may change settings or upgrade the chain is the Assembly's own contract, one member one vote. In the founding term the Founder's key carries out what the Assembly decided, as the Charter says.
 
 **Licences of the software we build on** (checked on 14 December 2026; check again before relying on them):

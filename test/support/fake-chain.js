@@ -18,6 +18,9 @@ export async function startFakeChain({ chainId = 'provider', prefix = 'cosmos', 
     // a ContractExecutionAuthorization: granter lets grantee call these message keys on this contract
     grant(granter, grantee, contract, keys = ['update_members']) { grants.set(`${granter}|${grantee}|${contract}`, new Set(keys)); },
     revoke(granter, grantee, contract) { grants.delete(`${granter}|${grantee}|${contract}`); },
+    // a GenericAuthorization: grantee may send this message type for granter, on anything
+    generic: new Map(),
+    grantGeneric(granter, grantee, msgType = '/cosmwasm.wasm.v1.MsgExecuteContract') { chain.generic.set(`${granter}|${grantee}`, msgType); },
     fund(address) { accounts.set(address, { number: nextNumber++, sequence: 0 }); },
     contract(address, admin, members = []) { contracts.set(address, { admin, members: new Map(members.map((m) => [m, 1])) }); },
   };
@@ -86,6 +89,15 @@ export async function startFakeChain({ chainId = 'provider', prefix = 'cosmos', 
     if ((m = url.pathname.match(/^\/cosmos\/tx\/v1beta1\/txs\/(\w+)$/))) {
       const t = txs.get(m[1]);
       return t ? json(200, { tx_response: { txhash: m[1], height: String(t.height), code: 0, raw_log: '' } }) : json(404, { code: 5, message: 'tx not found' });
+    }
+    if (url.pathname === '/cosmos/authz/v1beta1/grants') {
+      const granter = url.searchParams.get('granter'), grantee = url.searchParams.get('grantee');
+      const list = [...grants].filter(([k]) => k.startsWith(`${granter}|${grantee}|`)).map(([k, keys]) => ({ authorization: {
+        '@type': '/cosmwasm.wasm.v1.ContractExecutionAuthorization',
+        grants: [{ contract: k.split('|')[2], limit: { '@type': '/cosmwasm.wasm.v1.MaxCallsLimit', remaining: '1000' }, filter: { '@type': '/cosmwasm.wasm.v1.AcceptedMessageKeysFilter', keys: [...keys] } }] }, expiration: null }));
+      const g = chain.generic.get(`${granter}|${grantee}`);
+      if (g) list.push({ authorization: { '@type': '/cosmos.authz.v1beta1.GenericAuthorization', msg: g }, expiration: null });
+      return json(200, { grants: list, pagination: { next_key: null, total: String(list.length) } });
     }
     if ((m = url.pathname.match(/^\/cosmwasm\/wasm\/v1\/contract\/(\w+)\/smart\/(.+)$/))) {
       const contract = contracts.get(m[1]);

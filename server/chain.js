@@ -37,7 +37,7 @@ import { privateKeyFromSecret } from './cosmos/keys.js';
 /**
  * @typedef {object} ChainWorkerOptions
  * @property {Store} store
- * @property {Pick<import('./cosmos/client.js').ChainClient, 'smart'>} client
+ * @property {Pick<import('./cosmos/client.js').ChainClient, 'smart' | 'grants'>} client
  * @property {Pick<import('./cosmos/client.js').Signer, 'address' | 'send'>} signer
  * @property {ChainConfig} config
  * @property {() => Date} [now]
@@ -48,6 +48,31 @@ import { privateKeyFromSecret } from './cosmos/keys.js';
 /** @typedef {{ admin: string | null }} AdminAnswer */
 
 const DAY_MS = 86_400_000;
+const EXECUTE_GRANT = '/cosmwasm.wasm.v1.ContractExecutionAuthorization';
+const KEYS_FILTER = '/cosmwasm.wasm.v1.AcceptedMessageKeysFilter';
+
+/**
+ * What is wrong with the permissions the Founder gave the operator, or null when they are exactly the narrow one the
+ * Charter allows: update_members on this one contract, and nothing else. A wider grant (a GenericAuthorization, another
+ * contract, another message) would let a stolen server key act for him far beyond the member list, so the server
+ * refuses to write at all until it is narrowed. (Claude's DAO audit, D6.)
+ * @param {{ authorization: Record<string, unknown> }[]} grants @param {string} contract @returns {string | null}
+ */
+export function grantProblem(grants, contract) {
+  if (!grants.length) return 'The Founder has given this server no permission (authz grant), so members are not written.';
+  for (const { authorization: a } of grants) {
+    if (a['@type'] !== EXECUTE_GRANT) return `The Founder's grant to this server includes ${String(a['@type'] || 'an unknown permission')}, which is wider than update_members on ${contract}. Revoke it; members are not written until then.`;
+    const inner = /** @type {{ contract?: string, filter?: { '@type'?: string, keys?: string[] } }[]} */ (Array.isArray(a.grants) ? a.grants : []);
+    if (!inner.length) return 'The Founder\'s contract grant names no contract, so members are not written.';
+    for (const g of inner) {
+      const keys = g.filter && g.filter['@type'] === KEYS_FILTER && Array.isArray(g.filter.keys) ? g.filter.keys : null;
+      if (g.contract !== contract || !keys || keys.length !== 1 || keys[0] !== 'update_members') {
+        return `The Founder's grant to this server allows more than update_members on ${contract}. Narrow it to AcceptedMessageKeysFilter ["update_members"] on this contract only; members are not written until then.`;
+      }
+    }
+  }
+  return null;
+}
 const BATCH = 50; // member changes per transaction
 
 /** @param {ChainWorkerOptions} options */
@@ -104,7 +129,13 @@ export function createChainWorker({ store, client, signer, config, now = () => n
       return;
     }
     if (!founder || admin !== founder) { state.error = `The operator is not the admin of ${contract} and holds no grant from it (the DAO holds the admin role), so members are not written.`; return; }
+    const problem = grantProblem(await client.grants(founder, signer.address), contract);
+    if (problem) { state.error = problem; return; }
     const onChain = await membersOnChain();
+    // One member, one vote: every member weighs 1. A different weight means someone wrote the list around the game
+    // (or stole its key). The game stops writing and says so, rather than build on a list it cannot trust. (Audit D1.)
+    const heavy = [...onChain].filter(([, weight]) => weight !== 1).length;
+    if (heavy) { state.error = `${heavy} member(s) of ${contract} have a weight other than 1, against one member one vote. Members are not written until the DAO looks.`; return; }
     const wanted = new Set((await store.listProfiles()).map((p) => withPrefix(p.address, prefix)).filter(Boolean));
     const leavers = await store.listLeavers();
     const today = now().toISOString().slice(0, 10);
