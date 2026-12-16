@@ -88,7 +88,7 @@ Scores are faces. A player who wins nearly every game against Beep gets 🤩, an
 It takes ten small questions, one on a screen, each answered with a tap or four digits. The first five are about the player; the player is made at the fifth. *Back* returns to any earlier question with its answer kept.
 
 1. **Who is this player?** A human, or a family animal: cat, dog, snake or mouse (their human answers for them).
-2. **What year were you born?** Four squares. The year decides who can play (section 4) and the age group; it is never kept. A player who turns 18 this year (`MIN_AGE` in `public/config.js`) is also asked whether the birthday has passed: *Yes* lets them in, *Not yet* counts as under 18.
+2. **What year were you born?** The year stays in memory. Someone who turns 13 or 18 this year also answers whether the birthday has passed. Only adults continue with these questions.
 3. **What is your favourite colour?** Red, green or blue: the player's team.
 4. **How should this player be remembered?** Anonymous (picked to begin with), public, or, for adults, crypto; more than one may be picked. The `?*!` button explains the three.
 5. **Pick a nickname.** It has to be kind: rude, disguised or pretend names are refused, and the game offers a friendly made-up one instead, such as *Brave Owl 42*. It may be left empty unless the profile is public.
@@ -276,11 +276,9 @@ Players appear on the boards as *name_number*: a made-up name such as *GoldenHyd
 
 The game is for adults: players aged **18 and over**.
 
-A new player is asked for their year of birth (the second question, four squares). Younger players are not let in. Instead they get a Christmas scene in which Santa delivers Pip, with a door to Pip's own place for them: **Pip's garden** (malign.me) for a child under 13, **Pip's workshop** (malign.tech) for 13 to 17. Which one is worked out once, from the year just typed (taking the youngest the child can be), and kept in memory for that page only; the page opened again later shows both doors, each saying who it is for. Nothing sends them away by itself (`CHILD_SITE_URL` stays empty).
+A visitor who is under 18 sees Santa bringing Pip. The page offers **Pip's garden** (malign.me) for children under 13 or **Pip's workshop** (malign.tech) for ages 13 to 17. Only the chosen destination stays in memory. A direct visit or a refresh shows both choices. There is no countdown.
 
-The year is used once to decide, and then forgotten. This is an honesty check; the game has no way of verifying anyone's age. The age gate is self-declared: anyone can pass it by choosing another year.
-
-A player under 18 is kept on the device only, with the fact that they cannot play here and the same plain defaults every player record has (a colour, a kind, and random numbers). They are not asked for a nickname or anything else: the questions stop at the year. Nothing about them is sent to the server, and their birth year is not kept.
+Age is self-declared. A link or a view preference cannot prove age. The check creates no youth account or local profile. No birth year or youth answer goes to the server. Only an adult profile opens the game's chat, account and donation screens.
 
 ---
 
@@ -394,7 +392,7 @@ Nothing else goes there: no nickname, no wallet address, no drawing, and nothing
 
 **Fonts.** The game loads no fonts or anything else from other companies' servers, except the Cloudflare bot check and the Google sign-in screen, when the person running the server has switched them on, so otherwise no third party learns that you visited.
 
-**Your controls.** Behind your avatar you can stop your mosaics going to the gallery, and you can erase a player. Erasing removes every game that player ever sent from the server, and their player number, as well as the player from the device. For a signed-in player it also erases the account and, if the account's wallet joined the DAO, its DAO profile (a DAO kept on a chain lets go of it at its next update; the chain's history still shows the address was a member). A day's fingerprint keeps counting an erased game, but it no longer leads to anything. A server set up with `deploy/HOSTINGER.md` keeps nightly copies of its database for 14 days and then deletes them, so an erased game can remain in those copies for up to 14 days; whoever runs a server should say so in their privacy notice. A player who turned out to be under 18 can be removed from the device on the Christmas page; nothing about them was ever sent, so there is nothing to remove from the server.
+**Your controls.** Behind your avatar you can stop your mosaics going to the gallery, and you can erase a player. Erasing removes every game that player ever sent from the server, and their player number, as well as the player from the device. For a signed-in player it also erases the account and, if the account's wallet joined the DAO, its DAO profile (a DAO kept on a chain lets go of it at its next update; the chain's history still shows the address was a member). A day's fingerprint keeps counting an erased game, but it no longer leads to anything. A server set up with `deploy/HOSTINGER.md` keeps nightly copies of its database for 14 days and then deletes them, so an erased game can remain in those copies for up to 14 days; whoever runs a server should say so in their privacy notice. The Christmas page still allows removal of youth profiles created by older releases. This release creates none.
 
 ---
 
