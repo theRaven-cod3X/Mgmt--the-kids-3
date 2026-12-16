@@ -125,6 +125,39 @@ if (home) { const there = new Set([...places.querySelectorAll('a')].map((a) => a
 const fit = () => { document.documentElement.style.setProperty('--vn-top', `${top.offsetHeight}px`); document.documentElement.style.setProperty('--vn-hud', `${hud.offsetHeight}px`); };
 new ResizeObserver(fit).observe(top); new ResizeObserver(fit).observe(hud); fit(); centre();
 
+// ---------- where you are: a trail of crumbs ----------
+// On a page under another (a hero under Pip's heroes, a talk corner under the garden), a short trail at the top of the
+// page shows the way back up, a step at a time. The places' own front pages need none.
+const title = (document.querySelector('main h1')?.textContent || '').trim();
+/** @type {[string, string][]} each step: its words and where it leads ('' for this page) */
+const trail = /\/hero-[\w-]+\.html$/.test(page) ? [['🪐 Mars', 'https://malign.io'], ['⭐ Pip’s heroes', 'https://malign.io/heroes.html'], [title, '']]
+  : /\/muse-[\w-]+\.html$/.test(page) ? [['🪐 Mars', 'https://malign.io'], ['✨ The muses', 'https://malign.io/muses.html'], [title, '']]
+  : /\/(heroes|muses|music|map|roadmap)\.html$/.test(page) ? [['🪐 Mars', 'https://malign.io'], [`${where[2]} ${where[0]}`, '']]
+  : /kids-talk\.html$/.test(page) ? [['🌱 Pip’s garden', 'https://malign.me'], ['💬 Talk corner', '']]
+  : /teens-talk\.html$/.test(page) ? [['🔧 Pip’s workshop', 'https://malign.tech'], ['💬 Talk corner', '']] : [];
+const main = document.querySelector('main');
+if (trail.length && main) main.prepend(el('nav', { class: 'vn-crumbs', 'aria-label': 'You are here' }, [el('ol', {}, trail.map(([words, href]) =>
+  el('li', {}, [href ? el('a', { href }, [words]) : el('span', { 'aria-current': 'page' }, [words])])))]));
+
+// ---------- turning the page ----------
+// Pages that come in a row (the heroes, the muses) turn like a book: the arrow keys, or a swipe to the side.
+const turn = document.querySelector('.h-bar');
+if (turn) {
+  const go = (/** @type {string} */ which) => { const a = /** @type {HTMLAnchorElement | null} */ (turn.querySelector(which)); if (a) a.click(); };
+  addEventListener('keydown', (e) => {
+    const t = /** @type {Element} */ (e.target);
+    if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || t.closest('input, textarea, select, [contenteditable], dialog, .vn-view')) return;
+    if (e.key === 'ArrowLeft') go(document.dir === 'rtl' ? '.h-next' : '.h-prev'); else if (e.key === 'ArrowRight') go(document.dir === 'rtl' ? '.h-prev' : '.h-next');
+  });
+  let x0 = 0, y0 = 0;
+  addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+  addEventListener('touchend', (e) => {
+    const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+    if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 2) go(dx < 0 ? '.h-next' : '.h-prev');
+  }, { passive: true });
+  turn.after(el('p', { class: 'vn-turn-hint' }, ['Turn the page with ← and →. On a phone, swipe.']));
+}
+
 // ---------- the flight between places ----------
 // A link in the bars to another of Pip's places is a short flight: the stars streak past, then the next site opens
 // with #landed on its address, so it greets you with a short landing card instead of the whole opening. The mark is in
