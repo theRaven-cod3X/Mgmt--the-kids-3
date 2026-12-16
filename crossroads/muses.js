@@ -6,7 +6,7 @@
 
 import { SAUL } from './heroes.js';
 
-/** @typedef {typeof SAUL & { why: string, letter: string, mythic?: boolean, page?: string }} Muse */
+/** @typedef {typeof SAUL & { why: string, letter: string, mythic?: boolean, page?: string, also?: [string, string] }} Muse */
 
 /** @type {readonly Muse[]} */
 export const MUSES = Object.freeze([
@@ -113,7 +113,7 @@ kk...mmkmkmm....
 ...rrrrrrrrrr...
 .....rrrrrr.....
 .......rr.......` },
-  { key: 'gaia', icon: '🌍', who: 'Gaia', title: 'Mother Earth of the old Greek stories', mythic: true, drawn: 'Earth, blue and green',
+  { key: 'gaia', icon: '🌍', who: 'Gaia', title: 'Mother Earth of the old Greek stories', mythic: true, also: ['https://gameoflife.digital/patron-earth.html', 'Gaia is also the patron of the Senate’s seat for Earth, climate and environment'], drawn: 'Earth, blue and green',
     why: 'Pip flew all the way from Mars to reach Earth, and he cannot land on his own: Earth is where the whole journey goes. The first book carries her name, and in the DAO’s Charter she is the patron of the Senate’s seat for Earth, climate and environment.',
     letter: 'Mother Gaia, the Raven brings you a small ghost. He has flown all the way from Mars and hovers just above your fields, and he cannot land without help. Let him down gently when the players have done their part. In return the game keeps a seat for you in its Senate, and a fifth of every gift plants trees on you.',
     art: `
