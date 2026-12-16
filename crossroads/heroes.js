@@ -151,7 +151,7 @@ Cccccccccccccccc
 // The shrine of the music page (music.html): the owner's favourite Slovak artist, the muse of the music. Not one of the
 // game's PIP_FRIENDS, but drawn and dedicated the same way: a name and the owner's own words, a symbol, never a likeness.
 /** @type {Hero} */
-export const SAUL = Object.freeze({ key: 'saul', icon: '🎵', who: 'Saul', title: 'Slovak artist', drawn: 'A note of music in a little shrine',
+export const SAUL = Object.freeze({ key: 'saul', icon: '🎵', who: 'SAUL', title: 'Slovak artist', drawn: 'A note of music in a little shrine',
   art: `
 ......yyyy......
 ....yy....yy....
