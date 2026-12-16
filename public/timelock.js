@@ -1,0 +1,123 @@
+// The timelock: the only key that may change the DAO's contracts and the chain's settings. A model, like the rest of
+// public/: the chain's contract must follow it, and test/timelock.test.js is its specification (docs/CHAIN.md,
+// docs/CHANGES-BY-VOTE.md). It answers three findings of Claude's DAO audit (16 December 2026):
+//
+// - D2. Every DAO contract's wasm admin is the timelock, never a person's key, so nobody can migrate a contract to
+//   other code, or hand its admin away, without a vote and the wait after it.
+// - D3. The bounds no vote may move (public/economy.js, governance.js, consensus.js) are checked here, before any
+//   message reaches the chain's standard modules, which would accept any value.
+// - D9. The cw4 member list's admin is the timelock too. In the founding term the Founder is its only proposer: he
+//   can queue what the Assembly decided, and every queued action is public for the whole wait before it runs.
+//
+// Nothing here is sent anywhere or stored; every function is pure. Amounts are BigInt micro-dukáty.
+import { MONEY_BOUNDS, spendAllowed, spendKind } from './economy.js';
+import { executionAt, MAJORITY_OF } from './governance.js';
+import { KEEPING } from './consensus.js';
+
+const DAY = 86_400_000;
+
+/**
+ * An action the timelock may carry out, in the chain's own terms.
+ * @typedef {{ type: 'mint-params', inflationMin: number, inflationMax: number }
+ *   | { type: 'staking-params', maxValidators: number }
+ *   | { type: 'store-code', checksum: string }
+ *   | { type: 'migrate', contract: string, codeChecksum: string }
+ *   | { type: 'update-admin', contract: string, newAdmin: string | null }
+ *   | { type: 'update-members', add: { addr: string, weight: number }[], remove: string[] }
+ *   | { type: 'spend', amount: bigint, treasury: bigint, spentThisYear: bigint, treasuryAtYearStart: bigint }
+ *   | { type: 'software-upgrade', name: string, height: number }} Action
+ */
+
+/**
+ * What is wrong with one action, or null when the Charter allows it. The chain's contract runs the same checks
+ * before it dispatches anything.
+ * @param {Action} action
+ * @param {{ timelock: string, storedByVote: readonly string[], kind: import('./governance.js').ProposalKind }} context
+ * @returns {string | null}
+ */
+export function actionProblem(action, { timelock, storedByVote, kind }) {
+  switch (action.type) {
+    case 'mint-params': {
+      // x/mint moves inflation between a floor and a ceiling on its own. The Charter fixes one number, so both are set to it.
+      const [lo, hi] = MONEY_BOUNDS.inflation;
+      if (action.inflationMin !== action.inflationMax) return 'Inflation is one number the Assembly sets: inflation_min and inflation_max must be equal.';
+      if (!(action.inflationMin >= lo && action.inflationMin <= hi)) return `Inflation must be between ${lo * 100}% and ${hi * 100}% a year.`;
+      return null;
+    }
+    case 'staking-params':
+      if (!Number.isInteger(action.maxValidators) || action.maxValidators < KEEPING.minValidators || action.maxValidators > 300) return 'The chain keeps between four and 300 validator seats.';
+      return null;
+    case 'store-code':
+      return /^[0-9a-f]{64}$/.test(action.checksum) ? null : 'New code is named by its SHA-256 checksum.';
+    case 'migrate':
+      if (!storedByVote.includes(action.codeChecksum)) return 'A contract is migrated only to code the Assembly stored by vote.';
+      return null;
+    case 'update-admin':
+      if (action.newAdmin !== timelock) return 'A DAO contract\'s admin is the timelock and nothing else: no person\'s key, and never no admin at all.';
+      return null;
+    case 'update-members':
+      if (action.add.some((m) => m.weight !== 1)) return 'One member, one vote: every member weighs 1.';
+      return null;
+    case 'spend': {
+      if (!spendAllowed(action.amount, action.spentThisYear, action.treasuryAtYearStart)) return 'Over the treasury\'s yearly ceiling.';
+      if (spendKind(action.amount, action.treasury) === 'charter' && MAJORITY_OF[kind] !== 'charter') return 'A spend this big is decided like a change to the Charter.';
+      return null;
+    }
+    case 'software-upgrade':
+      return action.name && Number.isInteger(action.height) && action.height > 0 ? null : 'An upgrade names its plan and its height.';
+    default:
+      return 'Not an action the timelock carries out.';
+  }
+}
+
+/**
+ * Who may queue at a moment: the Founder alone in the founding term (only what the Assembly decided), then the
+ * Assembly's own contract. After the handover the Founder queues nothing.
+ * @param {string} by @param {{ founding: boolean, founder: string, assembly: string }} who
+ */
+export const mayPropose = (by, { founding, founder, assembly }) => (founding ? by === founder : by === assembly);
+
+/**
+ * @typedef {object} Queued
+ * @property {string} proposal
+ * @property {import('./governance.js').ProposalKind} kind
+ * @property {readonly Action[]} actions
+ * @property {number} queuedAt
+ * @property {number} readyAt
+ * @property {boolean} done
+ */
+/**
+ * Queues an adopted proposal's actions. Each is checked now; the wait counts from the later of the count and the
+ * queueing, so nobody can queue late and run early.
+ * @param {{ proposal: string, kind: import('./governance.js').ProposalKind, passed: boolean, countedAt: number, actions: Action[], by: string, at: number }} q
+ * @param {{ founding: boolean, founder: string, assembly: string, timelock: string, storedByVote: readonly string[] }} context
+ * @returns {Queued}
+ */
+export function queue({ proposal, kind, passed, countedAt, actions, by, at }, context) {
+  if (!mayPropose(by, context)) throw new Error(context.founding ? 'In the founding term only the Founder queues, and only what the Assembly decided.' : 'Only the Assembly\'s contract queues.');
+  if (passed !== true) throw new Error('Only an adopted proposal is carried out.');
+  if (MAJORITY_OF[kind] === 'recall') throw new Error('A recall or a censure removes a person; it changes no contract and no setting.');
+  if (!actions.length) throw new Error('A proposal with nothing to do needs no timelock.');
+  for (const a of actions) {
+    const why = actionProblem(a, { ...context, kind });
+    if (why) throw new Error(why);
+  }
+  const ready = Math.max(executionAt(kind, countedAt), executionAt(kind, at));
+  return Object.freeze({ proposal, kind, actions: Object.freeze([...actions]), queuedAt: at, readyAt: ready, done: false });
+}
+
+/**
+ * Carries out a queued proposal once its wait is over. Anyone may press the button then; nobody before.
+ * @param {Queued} q @param {number} now @returns {Queued}
+ */
+export function execute(q, now) {
+  if (q.done) throw new Error('Already carried out.');
+  if (now < q.readyAt) throw new Error(`Not before ${new Date(q.readyAt).toISOString()}: the wait after the vote is not over.`);
+  return Object.freeze({ ...q, done: true });
+}
+
+/** Is this contract's admin as the Charter wants it? Only the timelock. @param {string | null} admin @param {string} timelock */
+export const contractAdminOk = (admin, timelock) => admin === timelock;
+
+/** Days a queued action waits, by kind, as the Charter sets them. @param {import('./governance.js').ProposalKind} kind */
+export const waitDays = (kind) => executionAt(kind, 0) / DAY;
