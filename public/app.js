@@ -2563,7 +2563,7 @@ const pages = {
         card(t('Love'), t('A coffee bean'), t('Send the game to someone you love.'), STORE_URL ? give(store_('love'), true) : give('#invite')),
         card('Cosmos', t('A coffee'), t('Give a coffee in crypto, or mint your own picture on Cosmos.'), adult ? fundraiserWallets(soon) : adultsOnly()),
         card(t('Pip’s home'), t('A roof'), t('Pip lives on a small server at Hostinger. If you want a home like it, sign up through this link. It costs you the same, and the game may get a reward.'),
-          !adult ? adultsOnly() : el('a', { class: 'btn primary', href: HOSTING_REFERRAL, target: '_blank', rel: 'noopener sponsored', text: t('See Pip’s home') })),
+          !adult ? adultsOnly() : !HOSTING_REFERRAL ? soon() : el('a', { class: 'btn primary', href: HOSTING_REFERRAL, target: '_blank', rel: 'noopener sponsored', text: t('See Pip’s home') })),
         card(t('Money'), t('A latte'), t('Buy the game a latte, so it can keep going.'), !adult ? adultsOnly() : STORE_URL ? give(store_('money'), true) : soon()),
       ]),
       el('div', { class: 'tree-note' }, [
