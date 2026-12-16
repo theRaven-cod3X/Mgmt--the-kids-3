@@ -441,7 +441,7 @@ export function createOffice({ dbPath, caps = {}, prices = PRICES, now = () => n
     },
     /**
      * A wallet's one NFT generation: a book (and its edition), optionally branched from an NFT that exists. In one
-     * transaction: the wallet has no NFT yet, the pass code still has a use left (and loses it), the parent exists
+     * transaction: the wallet has no NFT yet, the access code still has a use left (and loses it; 0 uses means no limit), the parent exists
      * and is not too deep. A wallet that already has its NFT gets that one back, and no pass code is used.
      * @param {{ book: string, edition: string, address: string, kind: string, parent?: string | null, pass: { hash: string, uses: number } }} o
      * @returns {{ mint: BookMint, created: true } | { mint: BookMint, created: false } | { error: 'pass' | 'parent' | 'deep' }}
@@ -457,7 +457,8 @@ export function createOffice({ dbPath, caps = {}, prices = PRICES, now = () => n
           if (mints.lineage(parent).length + 1 >= BRANCH_DEPTH) { out = { error: 'deep' }; return; }
         }
         db.prepare('INSERT OR IGNORE INTO book_pass_uses (hash) VALUES (?)').run(pass.hash);
-        if (Number(db.prepare('UPDATE book_pass_uses SET used = used + 1 WHERE hash = ? AND used < ?').run(pass.hash, pass.uses).changes) === 0) { out = { error: 'pass' }; return; }
+        // uses 0: a code with no limit (one access code for a whole book); its uses are still counted.
+        if (Number(db.prepare('UPDATE book_pass_uses SET used = used + 1 WHERE hash = ? AND (? = 0 OR used < ?)').run(pass.hash, pass.uses, pass.uses).changes) === 0) { out = { error: 'pass' }; return; }
         const token = newToken();
         db.prepare('INSERT INTO book_mints (edition, address, kind, asked_at, token, book, parent) VALUES (?, ?, ?, ?, ?, ?, ?)').run(edition, address, kind, iso(), token, book, parent);
         out = { mint: toMint(byToken.get(token)), created: true };
