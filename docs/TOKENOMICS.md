@@ -30,7 +30,9 @@ The Founder's three pools are locked at genesis and released **day by day over t
 
 ![The dukát](../brand/dukat/dukat-256.png)
 
-A gold ducat painted in the manner of Slovácko's folk ornament: a tulip from a heart, vines, rosettes and painted dots (`brand/dukat/`). Base unit `udukat`, 6 decimals, symbol DUK; its Cosmos chain-registry entry is `brand/dukat/assetlist.json`.
+A gold ducat painted in the manner of Slovácko's folk ornament: a tulip from a heart, vines, rosettes and painted dots (`brand/dukat/`). Base unit `udukat`, 6 decimals, symbol **DKT**; its Cosmos chain-registry entry is `brand/dukat/assetlist.json`.
+
+**First on Neutron's testnet.** Before our own chain, the dukát and the DAO are tried on Neutron's public testnet, where testnet coins are worth nothing: the coin is made by Neutron's token factory with the same genesis split, the treasury is held by the timelock contract from the first block, and the Founder's 49% by a vesting contract that never stakes (docs/NEUTRON.md, `contracts/`). Neutron's validators stake their own coin, so the 2% inflation makes no new dukáty there until the Assembly names who receives them.
 
 ## The wallets
 

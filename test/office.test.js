@@ -5,7 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { adr036SignDoc, addressFromPublicKey } from '../server/dao.js';
 import { generateKeyPairSync, randomBytes, sign } from 'node:crypto';
-import { existsSync, mkdtempSync, readdirSync } from 'node:fs';
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { keccak256, publicKeyFor, addressOf, personalHash, recoverAddress, signHash, checksumAddress, verifyEthSignature, siweMessage } from '../server/eth.js';
@@ -119,6 +119,22 @@ test('a call still running when the server stopped is counted at its worst case'
   assert.equal(s.held, 0);
   assert.equal(b.usage.calls({ month: '2026-12' })[0].outcome, 'lost');
   b.close();
+});
+
+test('the office\'s file: an erased NFT request is overwritten, not left readable (GDPR Art. 17)', () => {
+  const dir = mkdtempSync(path.join(os.tmpdir(), 'office-erase-')), dbPath = path.join(dir, 'office.db');
+  try {
+    const { now } = at('2026-12-15T12:00:00Z');
+    const marker = `0x${'7e57ab1e'.repeat(5)}`;
+    const a = createOffice({ dbPath, now });
+    assert.ok('mint' in a.mints.generate({ book: 'dao', edition: '1', address: marker, kind: 'eth', pass: { hash: 'f'.repeat(64), uses: 0 } }));
+    a.close();
+    assert.ok(readFileSync(dbPath).includes(marker));
+    const b = createOffice({ dbPath, now });
+    assert.equal(b.mints.prune('2099-01-01T00:00:00Z'), 1);
+    b.close();
+    assert.ok(!readFileSync(dbPath).includes(marker), 'nothing of the erased request is left in the file');
+  } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
 test('every OpenAI call is paid first: OutOfMoney before any request, real usage after, errors uncharged', async () => {
