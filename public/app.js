@@ -1081,8 +1081,8 @@ function chrome(route) {
 const GEAR_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M19.4 13.5a7.6 7.6 0 0 0 0-3l2-1.6-2-3.4-2.4 1a7.4 7.4 0 0 0-2.6-1.5L14 2.9h-4l-.4 2.5A7.4 7.4 0 0 0 7 6.9l-2.4-1-2 3.4 2 1.6a7.6 7.6 0 0 0 0 3l-2 1.6 2 3.4 2.4-1a7.4 7.4 0 0 0 2.6 1.5l.4 2.5h4l.4-2.5a7.4 7.4 0 0 0 2.6-1.5l2.4 1 2-3.4-2-1.6Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
 // The music on and off, from the bar or from the settings card. Both show the same state.
 async function toggleMusic() {
-  if (sound.isOn()) { sound.turnOff(); store.setSound(false); }
-  else if (await sound.turnOn()) store.setSound(true);
+  if (sound.isOn()) sound.turnOff();
+  else await sound.turnOn();
   chrome(shown);
   paintSettings();
 }
@@ -3585,8 +3585,4 @@ const opening = () => showShip(() => {
 });
 if (!youngDoor) {
   if (!store.creditsSeen()) showCredits(opening); else if (!store.language()) opening(); else showSplash();
-}
-if (store.wantsSound()) {
-  const start = async () => { removeEventListener('pointerdown', start); removeEventListener('keydown', start); if (!sound.isOn() && await sound.turnOn()) chrome(shown); };
-  addEventListener('pointerdown', start); addEventListener('keydown', start);
 }
