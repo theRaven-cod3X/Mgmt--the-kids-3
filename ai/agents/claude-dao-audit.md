@@ -138,6 +138,23 @@ are kept as hashes, which is good. A shorter session for the owner (1 hour) woul
    vote was counted. In the founding term the approver key is the Founder's, used only to record what the Assembly
    decided; at the handover it becomes the DAO's own executor. `docs/CHANGES-BY-VOTE.md` explains it.
 
-The fixes for D1 to D13 wait for the owner's word.
+## Status (16 December 2026)
+
+The owner said "Agree with d1-d10 start implementing". Done, one commit each (D6 and D1 share one, D3's genesis part rides with D10):
+
+| Finding | What was done |
+|---|---|
+| D1 | `server/chain.js` stops writing and says so when any member weighs other than 1; the timelock refuses `update_members` with another weight. A registrar contract stays a task for the chain's software. |
+| D2 | `public/timelock.js`: a contract's admin is only ever the timelock; migrate only to code stored by vote. |
+| D3 | `public/timelock.js` checks the bounds before dispatching; the genesis fixes `x/mint` to one 2% rate. |
+| D4 | `wallets.py genesis` needs `--treasury-holder` (timelock or multisig); a single-key treasury is a marked draft. |
+| D5 | The approval gate in `deploy/game-deploy.sh` (docs/CHANGES-BY-VOTE.md). On once the owner makes `/etc/game/dao_approvers`. |
+| D6 | `server/chain.js` reads its grants and refuses anything wider than `update_members` on the one contract. |
+| D7 | Genesis marks the Founder's pools `delegation: refused`; `mayDelegate` refuses them. |
+| D8 | Vesting starts at the founding term or the genesis, whichever is later (`--genesis-time`, `vestingStart()`). |
+| D9 | The timelock is the cw4 admin; the Founder is its only proposer in the founding term. |
+| D10 | "At genesis" everywhere; `supplyAfter()`; the 5% ceiling stated. |
+
+D11 to D13 (low) are not fixed: the owner approved D1 to D10.
 
 Signed for the review: Claude, for RTPP 🙏❤️
