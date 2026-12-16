@@ -167,6 +167,7 @@ built from text, the forum's and the wiki's sign-in, and the DAO tick box.
 - `scripts/dao-deploy.mjs plan|check`: MsgInstantiateContract2 addresses (vector shared with Rust), one unsigned tx,
   then a REST check. Runbook docs/NEUTRON.md. Rehearsal mode: a Charter day is a minute; refused on neutron-1.
 - Symbol DUK became DKT (owner's word). DAO book edition ef57faa0b8df.
-- Open: who receives inflation on Neutron (asked the owner; default: nobody until the Assembly names one); the server
+- Inflation on Neutron: the owner chose "nothing until the Assembly names a recipient" (16 Dec), as coded.
+- Open: the server
   still writes members through cw4 + authz (`server/chain.js`), to move to the registrar; not on chain: 7 play days,
   sleeping members, Senate, juries, recall effects, cancelling a queued decision. No outside audit.
