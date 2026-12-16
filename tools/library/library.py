@@ -18,9 +18,7 @@ REPO = HERE.parents[1]
 PUBLISHED = json.loads((HERE / "published.json").read_text())
 RULES = (REPO / "firebase/storage.rules").read_text()
 LIMIT = 32 * 1024 * 1024
-EU = {"EU", "EUROPE-WEST1", "EUROPE-WEST3", "EUROPE-WEST4", "EUROPE-WEST8",
-      "EUROPE-WEST9", "EUROPE-WEST10", "EUROPE-WEST12", "EUROPE-NORTH1",
-      "EUROPE-NORTH2", "EUROPE-CENTRAL2", "EUROPE-SOUTHWEST1"}
+
 
 
 def require(condition, message):
@@ -124,25 +122,81 @@ def google():
     return request
 
 
+def bucket_plan(project):
+    """An offline proposal. Never reuse an existing bucket or modify a default bucket."""
+    require(re.fullmatch("[a-z][a-z0-9-]{4,28}[a-z0-9]", project), "Invalid project ID.")
+    return {
+        "name": project + "-pip-library-eu",
+        "location": "EUROPE-WEST1",
+        "storageClass": "STANDARD",
+        "iamConfiguration": {
+            "publicAccessPrevention": "enforced",
+            "uniformBucketLevelAccess": {"enabled": True},
+        },
+        "softDeletePolicy": {"retentionDurationSeconds": "604800"},
+        "labels": {"purpose": "pip-private-library"},
+    }
+
+
+def firebase_bucket(project, bucket):
+    return f"https://firebasestorage.googleapis.com/v1beta/projects/{project}/buckets/{bucket}"
+
+
+def confirm_link(project, bucket, number, linked):
+    require(linked and linked["name"] in {f"projects/{key}/buckets/{bucket}" for key in (project, number)},
+            "Unexpected Firebase Storage link.")
+
+
+def verify_bucket(project, bucket, request, create=False):
+    plan = bucket_plan(project)
+    require(bucket == plan["name"], "Use the reviewed project-specific library bucket.")
+    project_info = request("https://firebase.googleapis.com/v1beta1/projects/" + project)
+    require(project_info["projectId"] == project, "Wrong Firebase project.")
+    number = str(int(project_info["projectNumber"]))
+    endpoint = "https://storage.googleapis.com/storage/v1/b"
+    if create:
+        # insert, never patch. A name conflict stops here, before any Firebase operation.
+        created = request(endpoint + "?project=" + project, json.dumps(plan).encode(), "application/json")
+        require(created and created["name"] == bucket, "Bucket creation failed.")
+    info = request(endpoint + "/" + bucket)
+    require(info["name"] == bucket and number == str(info["projectNumber"]), "Wrong bucket or project.")
+    iam = info["iamConfiguration"]
+    require(info["location"] == plan["location"] and info["locationType"].lower() == "region"
+            and not info.get("customPlacementConfig") and info["storageClass"] == plan["storageClass"]
+            and info["labels"]["purpose"] == plan["labels"]["purpose"]
+            and str(info["softDeletePolicy"]["retentionDurationSeconds"]) == plan["softDeletePolicy"]["retentionDurationSeconds"]
+            and iam["publicAccessPrevention"] == "enforced" and iam["uniformBucketLevelAccess"]["enabled"] is True,
+            "The bucket does not match the reviewed private EU configuration.")
+    link = firebase_bucket(project, bucket)
+    if create:
+        linked = request(link + ":addFirebase", b"{}", "application/json")
+    else:
+        linked = request(link)
+    confirm_link(project, bucket, number, linked)
+    return number
+
+
+def verify_target(project, bucket, request, directory=REPO / "firebase"):
+    # Firebase target:apply can accumulate more than one bucket on the same target.
+    config = json.loads((directory / ".firebaserc").read_text())
+    require(config["targets"][project]["storage"]["library"] == [bucket],
+            "Stop. The library target must refer to exactly one approved bucket.")
+    verify_bucket(project, bucket, request)
+    listing = request(f"https://storage.googleapis.com/storage/v1/b/{bucket}/o?maxResults=1")
+    require(not listing.get("items") and not listing.get("nextPageToken"),
+            "Stop. The initial rules deployment requires a new empty bucket.")
+
+
 class Library:
     def __init__(self, project, bucket, request):
-        require(re.fullmatch("[a-z][a-z0-9-]{4,28}[a-z0-9]", project)
-                and re.fullmatch("[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]", bucket), "Invalid project or bucket.")
+        number = verify_bucket(project, bucket, request)
         self.request = request
         self.base = f"https://storage.googleapis.com/storage/v1/b/{bucket}"
         self.upload = f"https://storage.googleapis.com/upload/storage/v1/b/{bucket}/o"
-        project_info = request("https://firebase.googleapis.com/v1beta1/projects/" + project)
-        info = request(self.base)
-        require(project_info["projectId"] == project and info["name"] == bucket and
-                str(project_info["projectNumber"]) == str(info["projectNumber"]), "Wrong Firebase project.")
-        iam = info["iamConfiguration"]
-        require(info["location"] in EU and iam["publicAccessPrevention"] == "enforced"
-                and iam["uniformBucketLevelAccess"]["enabled"] is True,
-                "Require an EU bucket with uniform access and enforced public access prevention.")
         rules = "https://firebaserules.googleapis.com/v1/"
         release = request(rules + f"projects/{project}/releases/firebase.storage/{bucket}")
         name = release["rulesetName"]
-        require(re.fullmatch(f"projects/(?:{project}|{int(info['projectNumber'])})/rulesets/[a-zA-Z0-9-]+", name),
+        require(re.fullmatch(f"projects/(?:{project}|{number})/rulesets/[a-zA-Z0-9-]+", name),
                 "Wrong Storage ruleset.")
         files = request(rules + name)["source"]["files"]
         require(len(files) == 1 and files[0]["content"].strip() == RULES.strip(),
@@ -211,14 +265,24 @@ def main():
     local = commands.add_parser("cache")
     local.add_argument("directory", type=Path)
     local.add_argument("destination", type=Path)
-    for command in ["check", "upload", "restore"]:
+    plan = commands.add_parser("plan", help="Print the proposed bucket settings without contacting Google")
+    plan.add_argument("--project", default="demo-violet-night")
+    for command in ["create", "verify-target", "check", "upload", "restore"]:
         remote = commands.add_parser(command)
         remote.add_argument("--project", required=True)
         remote.add_argument("--bucket", required=True)
-        if command != "check":
+        if command in {"upload", "restore"}:
             remote.add_argument("directory", type=Path)
     args = parser.parse_args()
-    if args.action == "prepare":
+    if args.action == "plan":
+        print(json.dumps(bucket_plan(args.project), indent=2))
+    elif args.action == "create":
+        verify_bucket(args.project, args.bucket, google(), create=True)
+        print("Created and linked the empty dedicated bucket. Review IAM before deploying rules.")
+    elif args.action == "verify-target":
+        verify_target(args.project, args.bucket, google())
+        print("Verified a single, empty, linked library bucket.")
+    elif args.action == "prepare":
         prepare(args.directory, args.archives, args.existing)
     elif args.action == "cache":
         cache(args.destination, lambda sha: read_pdf(args.directory / (sha + ".pdf")))
