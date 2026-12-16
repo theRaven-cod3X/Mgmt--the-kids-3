@@ -203,6 +203,14 @@ $site {
 	root * /opt/game/current/playground
 	@home path /
 	rewrite @home /$file.html
+EOF
+    if [ "$page" = kids ]; then
+      cat << 'EOF'
+	@library path_regexp library ^/books/[A-Za-z0-9][A-Za-z0-9_.-]*[.]pdf$
+	root @library /var/lib/game-library/published
+EOF
+    fi
+    cat << EOF
 	file_server
 }
 EOF
