@@ -379,6 +379,64 @@ test('the fake game is fine', () => {
     assert.match(deploy(['--status'], signed).out, /Signatures:\s+required/);
     assert.match(deploy(['--status']).out, /Signatures:\s+NOT checked/);
   });
+
+  test('with dao_approvers, a commit goes live only with a signed DAO approval, after the Charter\'s wait', { skip: has('ssh-keygen') ? false : 'needs ssh-keygen' }, async () => {
+    const keyOf = (name) => {
+      const file = path.join(dir, name);
+      const made = spawnSync('ssh-keygen', ['-q', '-t', 'ed25519', '-N', '', '-C', name, '-f', file], { encoding: 'utf8' });
+      assert.equal(made.status, 0, made.stderr);
+      return file;
+    };
+    const dao = keyOf('dao-key'), other = keyOf('other-key'), approvers = path.join(dir, 'dao_approvers');
+    writeFileSync(approvers, `assembly namespaces="git" ${readFileSync(`${dao}.pub`, 'utf8').trim()}\n`);
+    // An approval: an SSH-signed tag dao/<proposal> on the commit, saying which proposal, its kind and when it was counted.
+    const approve = (tag, sha, key, { proposal = tag.slice(4), kind = 'ordinary', counted = '2026-12-01T12:00:00Z' } = {}) =>
+      git('-c', 'gpg.format=ssh', '-c', `user.signingkey=${key}`, 'tag', '-s', tag, sha, '-m',
+        `violent-night/approval/v1\n\nProposal: ${proposal}\nKind: ${kind}\nCounted: ${counted}\nResult: adopted`);
+    const T = 1_800_000_000; // the moment the server first sees the approval, in seconds (January 2027, after every vote below was counted)
+    const at = (seconds) => ({ APPROVERS_FILE: approvers, NOW_EPOCH: String(seconds) });
+    const live = await serving();
+    const eleven = commit('eleven');
+    // No approval yet: the game is untouched, nothing goes on hold, and the run is not a failure.
+    const none = deploy([], at(T));
+    assert.equal(none.code, 0, none.out);
+    assert.match(none.out, /waits for a DAO approval/);
+    assert.equal(await serving(), live);
+    assert.ok(!held().includes(eleven));
+    assert.equal(deploy([], at(T)).said, '', 'the timer says it once, not every five minutes');
+    assert.equal(deploy(['--force'], at(T)).code, 0);
+    assert.equal(await serving(), live, '--force does not skip the vote');
+    // Approvals that do not count: signed by another key, a name that is not its proposal, a kind that cannot change code.
+    approve('dao/P-1', eleven, other);
+    approve('dao/P-2', eleven, dao, { proposal: 'P-9' });
+    approve('dao/P-3', eleven, dao, { kind: 'recall' });
+    approve('dao/P-4', eleven, dao, { counted: '' });
+    assert.equal(deploy([], at(T)).code, 0);
+    assert.match(deploy(['--status'], at(T)).out, /waits for a DAO approval/);
+    assert.equal(await serving(), live);
+    // A good approval, dated back a year: the three days still count from when the server first saw it.
+    approve('dao/P-5', eleven, dao, { counted: '2026-05-01T12:00:00Z' });
+    const early = deploy([], at(T));
+    assert.equal(early.code, 0, early.out);
+    assert.match(early.out, /approved by dao\/P-5 \(ordinary\)\. It goes live after the Charter's wait/);
+    assert.equal(await serving(), live);
+    assert.match(deploy(['--status'], at(T)).out, /DAO votes:\s+required/);
+    assert.equal(deploy([], at(T + 3 * 86400 - 60)).code, 0);
+    assert.equal(await serving(), live, 'a minute before the wait is over');
+    const ready = deploy([], at(T + 3 * 86400));
+    assert.equal(ready.code, 0, ready.out);
+    assert.match(ready.out, /approved by dao\/P-5 \(ordinary\), and the wait after the vote is over/);
+    assert.equal(await serving(), eleven);
+    // A change to the Charter waits fourteen days.
+    const twelve = commit('twelve');
+    approve('dao/P-6', twelve, dao, { kind: 'charter' });
+    deploy([], at(T + 10 * 86400));
+    assert.equal(deploy([], at(T + 23 * 86400)).code, 0);
+    assert.equal(await serving(), eleven, 'ten days after it was first seen, a charter change still waits');
+    assert.equal(deploy([], at(T + 24 * 86400)).code, 0);
+    assert.equal(await serving(), twelve);
+    assert.match(deploy(['--status']).out, /DAO votes:\s+NOT checked/);
+  });
 });
 
 describe('game-backup.sh', { skip: noBash }, () => {

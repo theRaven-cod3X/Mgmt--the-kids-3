@@ -525,6 +525,22 @@ signed by one of them. A push alone, by anyone, then changes nothing on the serv
 `--force` does not skip the signature. To stop requiring it, delete `/etc/game/allowed_signers`. This check is
 in `game-deploy`, which a push never updates: run `vps-setup.sh` again by hand to install it (below).
 
+### Only code the DAO approved goes live
+
+A signature says *who* made a change; it does not say the DAO wanted it. With a list of approver keys, `game-deploy`
+also asks for a **DAO approval**: a tag `dao/<proposal>` on the commit, signed by an approver key, and then waits the
+Charter's time after the vote (3 days for an ordinary decision, 14 for a change to the Charter), counted from when
+the server first saw the tag. The whole road, and how to write an approval, is in
+[docs/CHANGES-BY-VOTE.md](../docs/CHANGES-BY-VOTE.md).
+
+1. **On your own computer:** an approver key, kept apart from your commit-signing key (`ssh-keygen -t ed25519 -C
+   "dao-approver" -f ~/.ssh/dao_approver`).
+2. **On the server, as root:** `echo "assembly namespaces=\"git\" $(cat dao_approver.pub)" > /etc/game/dao_approvers`,
+   `chmod 644 /etc/game/dao_approvers`, then run `vps-setup.sh` again so the new `game-deploy` is installed.
+   `game-deploy --status` now says *DAO votes: required*.
+
+`--force` does not skip the vote. `--rollback` still works: it goes back to a release that was live before.
+
 ### The Hostinger account
 
 The Hostinger account can reset the root password, open a terminal, and delete the server. Protect it at
