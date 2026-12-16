@@ -202,6 +202,11 @@ h1 { font-size: clamp(28px, 7vw, 40px); }
 .says { background: var(--card); }
 .foot { border-top-width: 2px; border-top-color: #E3D8BF; }
 /* Pip's talk corners (kids-talk.html, teens-talk.html): a question in each room to talk about away from the screen. */
+.pip-questions { margin-top: 20px; padding: 14px 18px; border: 2px solid var(--line); border-radius: 18px; background: var(--card); }
+.pip-questions h2, .pip-questions p { margin: 0 0 8px; }
+.pip-questions details { border-top: 1px solid var(--line); }
+.pip-questions summary { padding-block: 12px; min-height: 48px; font-weight: 800; cursor: pointer; }
+.pip-questions summary:focus-visible { outline: 3px solid var(--sea); outline-offset: 2px; }
 .talk-rooms { list-style: none; margin: 18px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
 .talk-room { padding: 14px 16px; border: 3px solid var(--line); border-radius: 18px; background: var(--card); box-shadow: 0 3px 0 var(--line); }
 .talk-room h2 { margin: 0; font-size: 22px; }

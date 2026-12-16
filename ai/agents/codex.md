@@ -56,3 +56,21 @@ Local Caddy checks covered both configurations. Chromium checks covered new tabs
 reloads and senior mode at 320, 390 and 1280 pixels. Orca announced selected controls and drawer
 navigation with a silent audio device. Test the game with screen reader users and on physical phones
 before claiming accessibility. No live server settings, private Storage resources or DAO approvals changed.
+
+## Pip’s three roles and age paths
+
+Pip the Bot is coming. Preserve the destination between pages, show where the visitor is and keep a
+route back. A youth view of Mars asks for a separate choice before an adult path. Changing from the
+game to a youth site signs out on that tab. The guide and forum previews remain script-free. Their
+larger reading style follows the URL, even when a new section changes the fragment.
+
+The initial review found chat admission checked only in the UI, blocked inbox lines returning in later
+chat context, and unsafe environment file handling. The API now requires the game’s adult declaration
+and checks cross-origin requests. It still cannot verify age. Only accepted turns in the open chat can
+supply context. Local youth prompts use ordinary disclosure controls. No model or Firebase calls there.
+
+The three OpenAI roles share the voice budget. Preserve the two safety checks before using an answer.
+Shared memory is limited to five public FAQ records. No generated text, original messages or visitor
+records may enter Firebase. See docs/PIP.md and the Hostinger configuration in deploy/HOSTINGER.md.
+Local tests use simulated OpenAI responses and the Firestore emulator. Real model availability, prices,
+processor terms, a separate EU database, IAM and the actual VPS environment still need operator checks.

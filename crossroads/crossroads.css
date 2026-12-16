@@ -37,7 +37,12 @@ body { background: linear-gradient(180deg, var(--sky) 0%, #12214A 55%, var(--sky
 .route.lit { opacity: 1; stroke-width: 5; }
 .board rect { fill: rgba(244, 241, 230, 0.16); }
 .board rect.on { fill: #F5D547; }
-.plain { padding: 24px; }
+/* The fallback is keyboard usable and scrollable even on a short screen. */
+.sky:has(.plain) { display: block; overflow-y: auto; }
+.sky:has(.plain) :is(.space, .paths, .season) { display: none; }
+.plain { position: relative; margin-block: 18px; }
+.plain a, .plain summary { display: block; padding-block: 12px; color: var(--ink); font-weight: 700; }
+.plain summary { display: list-item; cursor: pointer; }
 @media (prefers-reduced-motion: no-preference) {
   .star { animation: twinkle 3.2s ease-in-out infinite; animation-delay: var(--d); }
   .route.lit { animation: march 0.8s linear infinite; }

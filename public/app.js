@@ -8,6 +8,7 @@ import { startPlatform, installKind, install, onInstallChange } from './platform
 import { checkNickname, suggestNickname, rudeText, needsCare } from './nickname.js';
 import { snakeRing } from './snakes.js';
 import { ageDestination, ageGroupFor, ageRoute, isAdult } from './gate.js';
+import { youthDestination } from './views.js';
 import { store } from './store.js';
 import { sound } from './sound.js';
 import { handleFor } from './handle.js';
@@ -995,7 +996,8 @@ function chrome(route) {
   // A little picture before every page's name, so the menu reads at a glance.
   /** @type {Record<string, string>} */
   const NAV_ICON = { play: '🎲', games: '🎮', inbox: '💬', gallery: '🖼️', leaderboard: '🏆', invite: '💌', donate: '☕', about: '🔒' };
-  $('nav').replaceChildren(...items.filter(([r]) => isAdult(me) || !['inbox', 'donate'].includes(r)).map(([r, label]) => el('a', { href: '#' + r, 'aria-current': r === route ? 'page' : null, 'data-tip': t(handbookText('nav.' + r)) }, [el('span', { class: 'nav-icon', 'aria-hidden': 'true', text: NAV_ICON[r] }), label,
+  const playRoute = me ? 'play' : store.list().length ? 'who' : 'new';
+  $('nav').replaceChildren(...items.filter(([r]) => isAdult(me) || !['inbox', 'donate'].includes(r)).map(([r, label]) => el('a', { href: '#' + (r === 'play' ? playRoute : r), 'aria-current': r === route ? 'page' : null, 'data-tip': t(handbookText('nav.' + r)) }, [el('span', { class: 'nav-icon', 'aria-hidden': 'true', text: NAV_ICON[r] }), label,
     r === 'inbox' ? el('span', { class: 'inbox-badge', hidden: true, 'aria-label': t('new messages') }) : null])),
     // The community: the forum and the guide, on their own page for adults (community.html), with their demos until they run.
     el('a', { href: 'community.html', 'data-tip': t(handbookText('nav.community')) }, [el('span', { class: 'nav-icon', 'aria-hidden': 'true', text: '🏛️' }), t('Community')]));
@@ -1026,17 +1028,27 @@ function chrome(route) {
   // and night, help and settings. Beep's face opens the player's own menu, right under it.
   const nav = $('nav');
   nav.classList.remove('open');
+  nav.setAttribute('aria-label', t('Menu'));
   // Who is playing? The same four ages as the switch on Pip's other sites. Kids and teenagers have their own sites
   // (the game never links the other way); adults and seniors are both here, and Seniors is Bigger and slower.
   const slowNow = store.slow();
+  const community = nav.querySelector('a[href="community.html"]');
+  if (slowNow) community?.setAttribute('href', 'community.html?slow=1');
+  const music = el('a', { href: SITES.crossroads + '/music.html#view-' + (slowNow ? 'seniors' : 'adults') },
+    [el('span', { class: 'nav-icon', 'aria-hidden': 'true', text: '🎵' }), t('Music')]);
+  nav.insertBefore(music, community);
   /** @param {string} icon @param {string} label */
   const ageFace = (icon, label) => [el('span', { class: 'nav-age-icon', 'aria-hidden': 'true', text: icon }), el('span', { text: label })];
   /** @param {boolean} wantSlow */
-  const setAge = (wantSlow) => { if (store.slow() !== wantSlow) toggleSlow(); else shutMenus(); };
+  const setAge = (wantSlow) => {
+    if (store.slow() !== wantSlow) toggleSlow(); else shutMenus();
+    const menuButton = /** @type {HTMLElement | null} */ (document.querySelector('.theme.gear'));
+    menuButton?.focus({ preventScroll: true });
+  };
   const ages = el('div', { class: 'nav-ages', role: 'group', 'aria-label': t('Who is playing?'), 'data-tip': t(handbookText('corner.ages')) }, [
     el('span', { class: 'nav-ages-ask', 'aria-hidden': 'true', text: t('Who is playing?') }),
-    el('a', { class: 'nav-age', href: SITES.kids }, ageFace('🌱', t('Kids'))),
-    el('a', { class: 'nav-age', href: SITES.teens }, ageFace('🔧', t('Teens'))),
+    el('a', { class: 'nav-age', href: youthDestination(route, 'kids') }, ageFace('🌱', t('Kids'))),
+    el('a', { class: 'nav-age', href: youthDestination(route, 'teens') }, ageFace('🔧', t('Teens'))),
     el('button', { class: 'nav-age', type: 'button', 'aria-pressed': String(!slowNow), onclick: () => setAge(false) }, ageFace('🎮', t('Adults'))),
     el('button', { class: 'nav-age', type: 'button', 'aria-pressed': String(slowNow), onclick: () => setAge(true) }, ageFace('🫖', t('Seniors'))),
   ]);
@@ -1421,7 +1433,7 @@ const pages = {
       // Nobody is signed in on this screen, so it opens with the welcome picture: Pip flies in and finds a family.
       el('figure', { class: 'home-figure rise' }, [
         el('div', { html: homeScene(plain('An evening flat with a window on a city of spires. Pip flies in through the open window and gives Dad three hearts. Dad passes one to Mom and one to Bonnie the dog. Everyone has a heart and is happy.')) }),
-        el('figcaption', { class: 'soft', text: plain('Pip flew in looking for love, and found a family. There is room for you too.') }),
+        el('figcaption', { class: 'soft', text: t('Pip the Bot is coming.') }),
         // The season, small and quiet: the zodiac year, and where Pip is on his journey.
         el('p', { class: 'season' }, seasonWords()),
       ]),
@@ -1450,7 +1462,7 @@ const pages = {
       el('div', { class: 'pip-asks' }, [
         el('span', { class: 'pip-asks-face pip-ring look-rainbow', 'aria-hidden': 'true' }, el('span', { class: 'pipbot-face', html: pipFace('', '#FFFFFF') })),
         el('p', {}, [t('Pip is nearly on Earth, but he can’t land on his own. Play with him: every game here helps him find the way.') + ' ',
-          el('a', { href: SITES.crossroads + '/roadmap.html', text: t('See Pip’s journey') })]),
+          el('a', { href: SITES.crossroads + '/roadmap.html#view-' + (store.slow() ? 'seniors' : 'adults'), text: t('See Pip’s journey') })]),
       ]),
       el('p', { class: 'season' }, seasonWords()),
       el('div', { class: 'options games' }, [
@@ -1736,7 +1748,7 @@ const pages = {
       ? el('ol', { class: 'road' }, page.road.map((m) => el('li', { class: 'road-step road-' + m.key + (m.key === MILESTONE ? ' now' : '') }, [
         el('span', { class: 'road-mark', 'aria-hidden': 'true', text: m.mark }),
         el('div', {}, [el('h2', { text: plain(m.name) }), el('p', { class: 'when', text: plain(m.when) }), el('p', { text: plain(m.text) }), m.key === MILESTONE ? el('span', { class: 'here', text: plain('You are here') }) : null]),
-      ])).concat(el('li', { class: 'road-journey' }, el('a', { href: SITES.crossroads + '/roadmap.html', text: plain('Pip’s journey: the twelve stations of the roadmap, one for each animal of the zodiac') }))))
+      ])).concat(el('li', { class: 'road-journey' }, el('a', { href: SITES.crossroads + '/roadmap.html#view-' + (store.slow() ? 'seniors' : 'adults'), text: plain('Pip’s journey: the twelve stations of the roadmap, one for each animal of the zodiac') }))))
       : page.guide ? el('div', { class: 'book-guide' }, [el('p', { class: 'book-intro', text: plain(/** @type {string} */ (page.intro)) }),
         el('dl', {}, page.guide.map((x) => el('div', { class: 'guide-item' }, [el('dt', {}, [el('span', { class: 'guide-icon', 'aria-hidden': 'true', text: x.icon }), el('span', { text: plain(x.name) })]), el('dd', { text: plain(x.text) })])))])
       : page.list ? el('ol', { class: 'book-list' }, page.list.map((x) => el('li', { text: plain(x) })))
@@ -1889,7 +1901,7 @@ const pages = {
     return el('div', { class: 'xmas' }, [
       el('div', { class: 'words' }, [
         kicker(t('A gift is on its way')),
-        el('h1', { text: t('Pip is coming for Christmas') }),
+        el('h1', { text: t('Pip the Bot is coming.') }),
         el('p', { text: withAge(t("Violet Night is for players 16 and over. But Santa is flying Pip down to Earth right now, and Pip's place was made for you.")) }),
         el('div', { class: 'actions young-doors' }, doors),
         old && !isAdult(old) ? el('p', {}, el('button', { class: 'linklike quiet', type: 'button', text: t('Erase this player and their games'),
@@ -2773,7 +2785,7 @@ function daoBook() {
     box.replaceChildren(el('h4', { text: t('The book of the Game of Life DAO') }),
       el('p', { class: 'soft', text: t('The Charter, the dukát and the chain in one book. It will change: once every seat of the Senate is filled, one for each field of work and art, the Assembly votes on each new edition, and it is announced here.') }),
       el('div', { class: 'actions' }, [el('a', { class: 'btn', href: `dao/${latest.file}`, target: '_blank', rel: 'noopener', onclick: () => { store.setBookEdition(edition); if (badge) badge.remove(); },
-        text: t('Read the book (PDF, edition {edition})', { edition }) }), el('a', { class: 'btn', href: 'books.html#dao', text: t('Get it as an NFT') }), badge]));
+        text: t('Read the book (PDF, edition {edition})', { edition }) }), el('a', { class: 'btn', href: store.slow() ? 'books.html?slow=1#dao' : 'books.html#dao', text: t('Get it as an NFT') }), badge]));
   }).catch(() => {});
   return box;
 }
@@ -3466,7 +3478,11 @@ function endGame() { settleRun(); game.screen = 'opponent'; game.versus = null; 
 const OLD_ROUTES = { privacy: 'about', licence: 'about', roadmap: 'manual', handbook: 'manual', howto: 'manual' }; // addresses that used to exist, or open the little book at a page
 /** @type {Record<string, string>} */
 const BOOK_AT = { roadmap: 'road', handbook: 'guide-top', howto: 'play' };
-const currentRoute = () => { const r = location.hash.slice(1); if (BOOK_AT[r]) bookPage = BOOK.findIndex((p) => p.id === BOOK_AT[r]); return r in pages ? r : OLD_ROUTES[r] || 'home'; };
+const currentRoute = () => {
+  const r = location.hash.slice(1);
+  if (Object.hasOwn(BOOK_AT, r)) bookPage = BOOK.findIndex((p) => p.id === BOOK_AT[r]);
+  return Object.hasOwn(pages, r) ? r : Object.hasOwn(OLD_ROUTES, r) ? OLD_ROUTES[r] : 'home';
+};
 /** @param {string} route */
 function go(route) { if (currentRoute() === route) turnPage(); else location.hash = route; }
 
@@ -3590,7 +3606,23 @@ onInstallChange(() => { paintSettings(); if (currentRoute() === 'home') render()
 // Opening order: see `opening` below (the ship and the language on a first visit only; the mantra every time).
 installTips();
 document.addEventListener('click', (e) => { if (!/** @type {Element} */ (e.target).closest('#nav, #usermenu')) shutMenus(); });
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape') shutMenus(); });
+// A deliberate handoff on a shared device must leave a safe page behind for the browser's Back
+// button. Use the actual link for a new tab as well. Never put the player's identity in it.
+document.addEventListener('click', (e) => {
+  const link = e.target instanceof Element ? e.target.closest('a') : null;
+  if (!link || youngDoor || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || link.target === '_blank') return;
+  const host = link.hostname;
+  if (!/^(?:shop\.)?malign\.(?:me|tech)$/.test(host)) return;
+  youngDoor = host.endsWith('.me') ? 'kids' : 'teens';
+  closeSettings(false); shutPin(); closeReport(false); closeChat();
+  render();
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape') return;
+  const opener = /** @type {HTMLElement | null} */ (document.querySelector('.gear[aria-expanded="true"], .beep[aria-expanded="true"]'));
+  shutMenus();
+  opener?.focus({ preventScroll: true });
+});
 // The play button floats just above the bottom bar, whatever its height.
 new ResizeObserver(() => document.documentElement.style.setProperty('--hud-h', `${$('hud').offsetHeight}px`)).observe($('hud'));
 setLanguage(store.language() || (navigator.language || 'en').slice(0, 2));

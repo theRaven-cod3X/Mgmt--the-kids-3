@@ -5,6 +5,15 @@
 .m-pick a:hover, .m-pick a[aria-current="true"] { background: var(--ink); color: var(--sky); }
 .m-islands { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-top: 22px; }
 .m-island { padding: 16px 16px 12px; border: 3px solid var(--c); border-radius: 22px; background: rgba(15, 27, 61, 0.72); scroll-margin-top: calc(var(--vn-top, 92px) + 12px); transition: transform 0.2s ease, box-shadow 0.2s ease; }
+/* The shell already reserves both fixed bars. Keep the two youth islands and two adult
+   islands side by side, with the shared destinations across the first row. */
+.has-shell .m-island { scroll-margin-block-start: 12px; }
+#everyone { grid-column: 1 / -1; }
+@media (min-width: 640px) {
+  #everyone .m-stops { padding-inline-start: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #everyone .m-stops::before, #everyone .m-stops li::before { display: none; }
+  #everyone .m-stops a { height: 100%; }
+}
 .m-island h2 { margin: 0; font-size: 26px; color: var(--c); }
 .m-who { margin: 2px 0 10px; font-size: 14px; font-weight: 700; color: var(--soft); }
 .m-island.lit { box-shadow: 0 0 0 4px var(--c), 0 0 32px -4px var(--c); transform: translateY(-3px); }
