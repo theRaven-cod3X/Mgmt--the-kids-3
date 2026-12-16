@@ -148,22 +148,39 @@
 .vn-view-caret { display: inline-block; font-size: 12px; transition: transform 0.15s ease; }
 .vn-view-open:focus-visible, .vn-view-age:focus-visible, .vn-view-close:focus-visible { outline: 3px solid var(--vn-sea); outline-offset: 2px; }
 @media (max-width: 640px) { .vn-view-word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .vn-view-open { padding: 6px 10px; } }
-.vn-view { position: absolute; bottom: calc(100% + 8px); inset-inline-end: clamp(8px, 5vw, 56px); width: min(440px, calc(100vw - 16px)); padding: 14px 16px; border: 3px solid var(--vn-ink); border-radius: 20px; background: var(--vn-marble); color: var(--vn-ink); box-shadow: 0 6px 0 rgba(30, 42, 68, 0.6); }
-.vn-view[hidden] { display: none; }
-@media (prefers-reduced-motion: no-preference) { .vn-view:not([hidden]) { animation: vn-rise 0.2s ease-out both; } }
-@keyframes vn-rise { from { opacity: 0; transform: translateY(12px); } }
-.vn-view-title { margin: 0; font: 600 22px 'Fredoka', ui-rounded, 'Arial Rounded MT Bold', sans-serif; }
-.vn-view-lead { margin: 2px 0 10px; font-size: 15px; color: var(--vn-soft); }
-.vn-view-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.vn-view-age { position: relative; min-height: 96px; display: grid; align-content: start; gap: 0; padding: 10px 12px; border: 2px solid var(--vn-ink); border-radius: 16px; background: var(--vn-paper); color: var(--vn-ink); text-decoration: none; }
-.vn-view-age:hover { background: var(--vn-sand); }
-.vn-view-age[aria-current] { background: var(--vn-ink); color: var(--vn-marble); }
-.vn-view-age.locked { border-style: dashed; }
-.vn-view-age-icon { font-size: 26px; line-height: 1.1; }
-.vn-view-age b { font-size: 17px; } .vn-view-age small { font-size: 13px; opacity: 0.85; }
-.vn-view-to { margin-top: 4px; font-size: 13px; font-weight: 800; color: var(--vn-sea); }
-.vn-view-age[aria-current] .vn-view-to { color: inherit; }
-.vn-view-close { margin-top: 10px; min-height: 44px; width: 100%; border: 2px solid var(--vn-ink); border-radius: 12px; background: transparent; color: var(--vn-ink); font: inherit; font-weight: 800; cursor: pointer; }
+/* The drawer itself, in Lovable's design (public/port/view-drawer.html in its studio, src/vn.css): a sheet that rises
+   from the bottom over a dimmed page, 3 px ink edges, sand cards with a hard shadow, the age you are in in gold, a
+   locked age dashed with a padlock, and a wine Close. */
+.vn-view-scrim { position: fixed; inset: 0; z-index: 40; display: flex; align-items: flex-end; justify-content: center; background: rgba(30, 42, 68, 0.55); }
+.vn-night .vn-view-scrim { background: rgba(0, 0, 0, 0.6); }
+.vn-view-scrim[hidden] { display: none; }
+.vn-view { width: 100%; max-width: 620px; max-height: calc(100dvh - 24px); overflow-y: auto; padding: 18px clamp(14px, 4vw, 24px) max(18px, env(safe-area-inset-bottom));
+  border: 3px solid var(--vn-ink); border-bottom: 0; border-radius: 20px 20px 0 0; background: var(--vn-marble); color: var(--vn-ink); font-family: 'Nunito', ui-rounded, 'Segoe UI', system-ui, sans-serif; }
+@media (prefers-reduced-motion: no-preference) { .vn-view { animation: vn-rise 0.2s ease-out both; } }
+@keyframes vn-rise { from { transform: translateY(100%); } }
+.vn-view-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.vn-view-title { margin: 0; font: 600 clamp(22px, 5vw, 28px)/1.15 'Fredoka', ui-rounded, 'Arial Rounded MT Bold', sans-serif; }
+.vn-view-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.vn-view-list li { min-width: 0; }
+.vn-view-age { position: relative; height: 100%; min-height: 96px; display: grid; align-content: start; gap: 2px; padding: 12px; border: 3px solid var(--vn-ink); border-radius: 16px;
+  background: var(--vn-sand); color: var(--vn-ink); text-decoration: none; box-shadow: 0 4px 0 var(--vn-ink); transition: transform 0.12s, box-shadow 0.12s; }
+.vn-view-age:active { transform: translateY(4px); box-shadow: none; }
+.vn-view-age[aria-current] { background: var(--vn-gold); color: #1E2A44; }
+.vn-view-age.locked { border-style: dashed; box-shadow: none; }
+.vn-view-age-icon { font-size: 24px; line-height: 1.1; }
+.vn-view-age b { font: 600 19px 'Fredoka', ui-rounded, 'Arial Rounded MT Bold', sans-serif; }
+.vn-view-age small { font-size: 14px; color: var(--vn-soft); }
+.vn-view-age[aria-current] small { color: #1E2A44; }
+.vn-view-to { margin-top: 4px; font-size: 15px; font-weight: 800; }
+.vn-view-lock { position: absolute; top: 10px; inset-inline-end: 10px; font-size: 18px; }
+.vn-view-why { margin: 12px 0 0; font-weight: 700; }
+.vn-view-close { flex: none; min-height: 48px; min-width: 48px; padding: 0 22px; border: 3px solid #4A0E22; border-radius: 16px; background: #7A1F3D; color: #fff;
+  font: 600 18px 'Fredoka', ui-rounded, 'Arial Rounded MT Bold', sans-serif; cursor: pointer; box-shadow: 0 4px 0 var(--vn-ink); }
+.vn-night .vn-view-close { border-color: #F4F1E6; }
+.vn-view-close:active { transform: translateY(4px); box-shadow: none; }
+@media (max-width: 339px) { .vn-view-list { gap: 8px; } .vn-view-age { padding: 10px; } .vn-view-age b { font-size: 17px; } }
+@media (prefers-reduced-motion: reduce) { .vn-view-age, .vn-view-close { transition: none; } }
+@media (forced-colors: active) { .vn-view, .vn-view-age { border-color: CanvasText; } }
 
 /* The trail of crumbs at the top of a page under another, and the hint for turning pages */
 .vn-crumbs ol { list-style: none; margin: 0 0 6px; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 0; font-size: 15px; font-weight: 800; }
