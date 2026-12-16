@@ -107,3 +107,13 @@ test('a trail of crumbs on pages under another, and pages in a row turn with the
   assert.match(read('crossroads/muse-gaia.html'), /href="https:\/\/gameoflife\.digital\/patron-earth\.html"/);
   assert.match(read('public/patron-earth.html'), /href="https:\/\/malign\.io\/muse-gaia\.html"/, 'and back again');
 });
+
+test('the patrons turn like a book and show their trail; the books get the view switch; the map’s drawer follows the island', () => {
+  const law = read('public/patron-law.html');
+  assert.match(law, /<nav class="p-crumbs" aria-label="You are here">/);
+  assert.match(law, /<script type="module" src="turn\.js"><\/script>/);
+  assert.doesNotMatch(read('public/turn.js'), /fetch\(|localStorage|sessionStorage|cookie/, 'it keeps nothing and sends nothing');
+  const books = read('public/books.html');
+  assert.match(books, /<a class="views-age" href="https:\/\/shop\.malign\.me">/);
+  assert.match(read('crossroads/shell.js'), /if \(topic === 'map'\) \{/);
+});
