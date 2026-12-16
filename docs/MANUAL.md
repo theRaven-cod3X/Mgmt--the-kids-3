@@ -431,7 +431,8 @@ npm test
 | `GAMES_DAILY_CAP` | How many games one registered player may share in one UTC day; more stay on their device | `200` |
 | `MINTS_DAILY_CAP` | How many new book NFTs the whole server takes in one UTC day | `500` |
 | `BOOK_PASSES_FILE` | The book NFTs' access codes, one SHA-256, a number of uses (0: no limit) and a book per line (`node scripts/book-pass.mjs` on the owner's machine). No file: no book NFT can be generated | `/etc/game/book_passes` |
-| `BOOK_NFT_CONTRACT` | The book NFTs' contract once it exists, such as `cw721:<chain-id>:<address>`; shown in each NFT's record | off |
+| `BOOK_NFT_CONTRACT` | The book NFTs' contract once it exists, such as `cw721:<chain-id>:<address>`; shown in each NFT's record. Once set, the back office marks an NFT minted only after the chain shows the transaction succeeded and the contract has the token (`server/book-chain.js`); the game will not start with a value in another shape | off |
+| `BOOK_NFT_REST_URL` | The REST address (https) of the chain the book NFTs' contract is on; without it `CHAIN_REST_URL` is used when `CHAIN_ID` is that chain | off |
 | `DAO_MAX_JOINS_PER_DAY` | The most new DAO members written to the chain in a day (each costs the operator a fee); the rest wait for the next day | `200` |
 | `GOOGLE_CLIENT_ID` | Switches on Google sign-in (registration). Without it nobody can register, so no games are kept | off |
 | `ACCOUNT_SECRET` | Keys the hash of every account (Google, MetaMask, a name) and signs bot-check verdicts. At least 32 characters; required with `GOOGLE_CLIENT_ID`, and without it the MetaMask and name-and-password sign-ins stay off. Never change it once accounts exist | none |
