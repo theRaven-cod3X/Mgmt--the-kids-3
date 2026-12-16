@@ -17,7 +17,7 @@ test('every site has its community page, and the sites link to it', () => {
   assert.match(read('public/sw.js'), /'community\.html', 'community\.js'/);
 });
 
-test('the guardian’s gate: one copy, three questions in words, the doors only behind the right answer', async () => {
+test('the guardian’s gate: one copy, three questions in words, always return to Mars even with a right answer', async () => {
   assert.equal(read('crossroads/community.js'), read('playground/community.js'));
   const { GATE, COMMUNITY, OPEN } = await import('../playground/community.js');
   // hidden until the forum runs (owner, 15 Dec 2026): the gate still asks, and then says the places are opening soon
@@ -32,7 +32,7 @@ test('the guardian’s gate: one copy, three questions in words, the doors only 
     assert.equal(q.answers[q.right], words[/** @type {keyof typeof words} */ (key)]);
     for (const a of q.answers) assert.doesNotMatch(a, /\d/, 'answers in words, not digits');
   }
-  assert.deepEqual(COMMUNITY, { forum: 'https://forum.gameoflife.digital', wiki: 'https://wiki.gameoflife.digital/wiki/Charter' });
+  assert.deepEqual(COMMUNITY, { forum: 'https://malign.io/#adults-talk', wiki: 'https://malign.io/#adults-community' });
   // the doors are made only in the function the right answer calls, never in a page's markup
   for (const page of ['playground/community.html', 'crossroads/community.html']) assert.doesNotMatch(read(page), /forum\.|wiki\./, page);
   assert.match(read('playground/community.js'), /if \(i === q\.right\) doors\(box\)/);

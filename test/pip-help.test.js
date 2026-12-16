@@ -1,12 +1,12 @@
 // Pip asks for help by age: what each kind of page shows on his card and on the journey. Kids and teenagers are asked
 // for drawings, songs, ideas, puzzles and code, never for money and never for a name; adults also see the game's donate
-// page; Mars and the journey show every way, grouped by age, with money only under adults.
+// page; Mars and the journey show youth activities only.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ASKS, ASKED, GROUPS, GAMES, PLACES, AUDIENCES, waysFor, pipSays, saucer, shipPicture } from '../crossroads/pip-help.js';
+import { choicesFor, ASKS, ASKED, GROUPS, GAMES, PLACES, AUDIENCES, waysFor, pipSays, saucer, shipPicture } from '../crossroads/pip-help.js';
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const MONEY = /donat|money|coffee|latte|price|pay(?!ing\b)|buy|€|EUR|USD|crypto|wallet/i;
@@ -25,17 +25,17 @@ test('kids are asked for drawings, songs and ideas on a postcard: never money, n
     assert.ok(['garden', 'workshop', 'ideas'].includes(/** @type {string} */ (way.to)), `${way.key} stays in Pip’s own places`);
     assert.doesNotMatch(String(way.href), /gameoflife\.digital|roadmap|github|#donate/, way.key);
   }
-  assert.match(kids.ways.find((w) => w.key === 'idea')?.line || '', /grown-up/, 'a grown-up sends the postcard');
+  assert.match(kids.ways.find((w) => w.key === 'idea')?.line || '', /grown-up/, 'the postcard can be shown to a grown-up');
   // on the shop, the postcard is right here: the way just closes the card
   assert.ok(waysFor('kids', { here: 'ideas' })[0].ways.every((w) => w.here));
 });
 
-test('teenagers: ideas, drawings, songs, puzzles in the workshop and code on GitHub (13 and over), never money', () => {
+test('teenagers: ideas, drawings, songs, puzzles in the workshop and code in the workshop, never money', () => {
   const [teens, ...more] = waysFor('teens');
   assert.equal(more.length, 0);
-  assert.deepEqual(teens.ways.map((w) => w.to), ['ideas', 'workshop', 'repo']);
+  assert.deepEqual(teens.ways.map((w) => w.to), ['ideas', 'workshop', 'workshop']);
   assert.match(words(teens), /drawings/); assert.match(words(teens), /songs/); assert.match(words(teens), /puzzles/i);
-  assert.match(teens.ways.find((w) => w.key === 'code')?.line || '', /13 and over/);
+  assert.match(teens.ways.find((w) => w.key === 'code')?.line || '', /workshop/);
   assert.doesNotMatch(words(teens).replace(GROUPS.teens.note, ''), MONEY);
   assert.ok(teens.ways.every((w) => !w.money && !String(w.href).includes('gameoflife.digital')));
 });
@@ -54,11 +54,18 @@ test('adults: ideas and feedback, drawings and worlds, songs, code, a donation o
   assert.deepEqual(Object.entries(ASKS).flatMap(([g, ways]) => ways.filter((w) => w.money).map((w) => `${g}:${w.key}`)), ['adults:donate']);
 });
 
-test('Mars and the journey show every way, grouped by age, with money only under adults', () => {
+test('shared pages have no adult game or payment choices', () => {
   const groups = waysFor('everyone');
-  assert.deepEqual(groups.map((g) => g.title), ['For kids', 'For teenagers', 'For adults, 18 and over']);
-  for (const g of groups.slice(0, 2)) assert.ok(g.ways.every((w) => !w.money && !String(w.href).includes('#donate')), g.group);
-  assert.ok(groups[2].ways.some((w) => w.href === PLACES.donate));
+  assert.deepEqual(groups.map((g) => g.title), ['For kids', 'For teenagers']);
+  for (const g of groups) assert.ok(g.ways.every((w) => !w.money && !String(w.href).includes('#donate')), g.group);
+  for (const audience of ['kids', 'teens', 'everyone']) {
+    const choices = choicesFor(audience), ways = waysFor(audience).flatMap((g) => g.ways);
+    for (const { href } of [...choices, ...ways]) assert.match(href, /^https:\/\/(shop\.)?malign\.(me|tech|io)(\/|$)/);
+    assert.equal(choices.find((c) => c.key === 'ideas').href, audience === 'teens' ? 'https://shop.malign.tech' : 'https://shop.malign.me');
+  }
+  for (const g of groups) for (const way of g.ways.filter((w) => w.to === 'ideas')) {
+    assert.equal(way.href, g.group === 'kids' ? 'https://shop.malign.me' : 'https://shop.malign.tech');
+  }
   assert.deepEqual(Object.keys(ASKED), Object.keys(AUDIENCES), 'every page that lists games also asks');
   assert.throws(() => waysFor(/** @type {any} */ ('pirates')), /No audience/);
 });
