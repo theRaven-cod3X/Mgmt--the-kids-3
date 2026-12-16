@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { generateKeyPairSync } from 'node:crypto';
-import { writeFileSync, mkdtempSync, rmSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { createSqliteStore } from '../server/storage/sqlite.js';
@@ -175,6 +175,23 @@ test('SQLite store on disk: WAL and a busy timeout, so a backup never makes a sa
     const db = new DatabaseSync(path.join(dir, 'life.db'));
     assert.equal(/** @type {{ journal_mode: string }} */ (db.prepare('PRAGMA journal_mode').get()).journal_mode, 'wal');
     db.close();
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('SQLite store on disk: what is erased is overwritten in the file, not only unlinked (GDPR Art. 17)', async () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'life-erase-'));
+  try {
+    const file = path.join(dir, 'life.db');
+    const store = createSqliteStore({ dbPath: file });
+    const g = game({ guess: 'lives', right: true, at: '2026-12-16T10:00:00.000Z', publicName: 'Quokka-erase-me-7731', wallet: 'cosmos1erasemewalletmarker' });
+    await store.saveGame(g);
+    await store.close();
+    assert.ok(readFileSync(file).includes('Quokka-erase-me-7731'), 'the marker is in the file before');
+    const again = createSqliteStore({ dbPath: file });
+    assert.ok(await again.deleteGame(g.id));
+    await again.close();
+    const bytes = readFileSync(file);
+    assert.ok(!bytes.includes('Quokka-erase-me-7731') && !bytes.includes('cosmos1erasemewalletmarker'), 'an erased game leaves nothing readable behind');
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
