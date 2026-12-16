@@ -51,8 +51,8 @@ test('an empty board is empty, one seed dies, and a board at the cap is still al
 });
 
 const files = (dir) => readdirSync(path.join(ROOT, dir), { withFileTypes: true }).filter((e) => e.isFile()).map((e) => e.name).map((f) => [`${dir}/${f}`, readFileSync(path.join(ROOT, dir, f), 'utf8')]);
-const ALLOWED = ['https://malign.io', 'https://malign.me', 'https://malign.tech', 'https://malign.shop', 'https://gameoflife.digital', 'https://gameoflife.digital/?slow=1', 'https://github.com/theRaven-cod3X/mgmt--the-kids-3/discussions/categories/ideas', 'https://gameoflife.digital/books.html', 'https://github.com/theRaven-cod3X/mgmt--the-kids-3',
-  'https://shop.malign.me', 'https://shop.malign.tech', 'https://shop.gameoflife.digital', 'https://gameoflife.digital/community.html', 'https://malign.me/kids-talk.html', 'https://malign.tech/teens-talk.html', 'https://gameoflife.digital/patron-earth.html', 'https://gameoflife.digital/patron-music.html', // Pip's map: each age's own shop
+const ALLOWED = ['https://malign.io', 'https://malign.io/#adults-shop', 'https://malign.io/#seniors-shop', 'https://malign.me', 'https://malign.tech', 'https://malign.shop', 'https://gameoflife.digital', 'https://gameoflife.digital/?slow=1', 'https://github.com/theRaven-cod3X/mgmt--the-kids-3/discussions/categories/ideas', 'https://gameoflife.digital/books.html', 'https://github.com/theRaven-cod3X/mgmt--the-kids-3',
+  'https://malign.me/pip-books.html', 'https://shop.malign.me', 'https://shop.malign.tech', 'https://shop.gameoflife.digital', 'https://gameoflife.digital/community.html', 'https://malign.me/kids-talk.html', 'https://malign.tech/teens-talk.html', 'https://gameoflife.digital/patron-earth.html', 'https://gameoflife.digital/patron-music.html', // Pip's map: each age's own shop
   'https://github.com/theRaven-cod3X/mgmt--the-kids-3/blob/main/docs/roadmap/ROADMAP.md', 'https://github.com/theRaven-cod3X/mgmt--the-kids-3/blob/main/docs/roadmap/ZODIAC_PRESETS.md'];
 
 test('these pages keep nothing and send nothing', () => {
@@ -93,15 +93,31 @@ test('the kids’ page is small and plain: few words, big buttons, nothing to bu
   for (const never of ['wallet', 'crypto', 'coin', 'dukát', 'DAO', 'sign in', 'price', 'pay ', 'gameoflife.digital', 'github']) assert.equal(words.toLowerCase().includes(never.toLowerCase()), false, never);
   // links only to Pip's own places: Mars, the garden, the workshop and the shop. Never straight to the adults' game.
   const links = [...page.matchAll(/<a [^>]*href="([^"]+)"/g)].map((m) => m[1]);
-  assert.deepEqual(links, ['https://malign.io', 'https://malign.me', 'https://malign.tech', 'https://malign.shop', 'kids-talk.html', 'pip-books.html', 'community.html']);
+  assert.deepEqual(links, ['https://malign.io', 'https://malign.me', 'https://malign.tech', 'https://shop.malign.me', 'kids-talk.html', 'pip-books.html', 'community.html']);
   assert.match(page, /this page sends nothing/);
   assert.match(page, /A world is kept only when your child taps “Keep this world”, and then only in this browser, on this device/);
 });
 
-test('Pip’s shop: kids are never asked for money, and its catalogue is the game’s', async () => {
-  const shop = await import('../playground/shop.js').catch(() => null); // needs a page; read the numbers from the source instead
-  assert.equal(shop, null);
-  const source = readFileSync(path.join(ROOT, 'playground', 'shop.js'), 'utf8');
+test('the shop has an entrance, a separate idea box and a separate adult catalogue, even before scripts run', () => {
+  const page = (file) => readFileSync(path.join(ROOT, 'playground', file), 'utf8');
+  const door = page('shop.html');
+  for (const dest of ['https://shop.malign.me', 'https://shop.malign.tech', 'https://malign.io/#adults-shop', 'https://malign.io/#seniors-shop']) {
+    assert.ok(door.includes(`href="${dest}"`), dest);
+  }
+  for (const file of ['shop.html', 'shop.js', 'ideas.html', 'ideas.js']) {
+    assert.doesNotMatch(page(file), /gameoflife\.digital|github\.com|grown-shelf|catalogue\.|\b(?:EUR|USD|price|cost|buy|pay|wallet|coin|dukát)\b/i, file);
+  }
+  const ideas = page('ideas.html');
+  assert.match(ideas, /don't write your name/);
+  assert.match(ideas, /download="idea-for-pip.png"/);
+  assert.match(page('ideas.js'), /canvas\.toBlob/);
+  assert.doesNotMatch(ideas, /for-grown-ups|malign\.shop|#(?:adults|seniors)|<form|type="file"/);
+  assert.match(page('catalogue.html'), /Buying is not open yet/);
+  assert.doesNotMatch(page('catalogue.html'), /kids-shelf|idea-words/);
+});
+
+test('the adult shop’s catalogue and print costs match the game', async () => {
+  const source = readFileSync(path.join(ROOT, 'playground', 'catalogue.js'), 'utf8');
   const { BOOKS } = await import('../public/config.js');
   const { PRINT_LEVELS, SIGNED_EDITION, priceText } = await import('../public/tags.js');
   const books = JSON.parse(source.match(/export const BOOKS = (\[.*\]);/)[1].replace(/([{,] )(\w+):/g, '$1"$2":').replace(/'/g, '"'));
@@ -109,14 +125,6 @@ test('Pip’s shop: kids are never asked for money, and its catalogue is the gam
   const levels = JSON.parse(source.match(/export const LEVELS = (\[.*\]);/)[1].replace(/([{,] )(\w+):/g, '$1"$2":').replace(/'/g, '"'));
   assert.deepEqual(levels, PRINT_LEVELS.map((l) => ({ name: l.name, price: priceText(l) })), 'the same prices as the game');
   assert.match(source, new RegExp(`size: ${SIGNED_EDITION.size}, price: '${priceText(SIGNED_EDITION).replace(/[.]/g, '\\.')}'`));
-  // the kids' shelf: no price, no money word, nothing to buy
-  const page = readFileSync(path.join(ROOT, 'playground', 'shop.html'), 'utf8');
-  const kidsShelf = page.slice(page.indexOf('<section id="kids-shelf"'), page.indexOf('</section>', page.indexOf('<section id="kids-shelf"')));
-  for (const never of ['EUR', 'USD', 'price', 'cost', 'buy', 'pay ', 'wallet', 'coin', 'dukát']) assert.equal(kidsShelf.toLowerCase().includes(never.toLowerCase()), false, never);
-  assert.match(kidsShelf, /kids never pay/);
-  assert.match(kidsShelf, /don't write your name/);
-  // the postcard is made and saved on the device only
-  assert.match(source, /toBlob/);
 });
 
 test('the books live on gameoflife.digital: one page each, and the shop’s grown-up shelf points there', async () => {
@@ -124,15 +132,8 @@ test('the books live on gameoflife.digital: one page each, and the shop’s grow
   const page = readFileSync(path.join(ROOT, 'public', 'books.html'), 'utf8'), script = readFileSync(path.join(ROOT, 'public', 'books.js'), 'utf8');
   assert.match(script, /id: b\.key/, 'each book has its own address, books.html#key');
   assert.match(page, /<script type="module" src="books\.js">/);
-  const shop = readFileSync(path.join(ROOT, 'playground', 'shop.js'), 'utf8');
+  const shop = readFileSync(path.join(ROOT, 'playground', 'catalogue.js'), 'utf8');
   assert.match(shop, /https:\/\/gameoflife\.digital\/books\.html#\$\{b\.key\}/);
-  // the kids' shelf does not link to the books: they live on the adults' site
-  const html = readFileSync(path.join(ROOT, 'playground', 'shop.html'), 'utf8');
-  const kidsShelf = html.slice(html.indexOf('<section id="kids-shelf"'), html.indexOf('</section>', html.indexOf('<section id="kids-shelf"')));
-  assert.equal(kidsShelf.includes('gameoflife.digital'), false);
-  // and the grown-ups' shelf is a link only on the adults' own shop: elsewhere a child is one tap from it
-  assert.match(shop, /if \(!\/\(\^\|\\\.\)gameoflife\\\.digital\$\/\.test\(location\.hostname\)\)/);
-  assert.match(shop, /grown\.querySelectorAll\('a'\)\) a\.replaceWith/);
   assert.ok(BOOKS.length >= 2);
   const sw = readFileSync(path.join(ROOT, 'public', 'sw.js'), 'utf8');
   assert.match(sw, /'books\.html', 'books\.js'/, 'the books page works offline too');

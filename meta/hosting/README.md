@@ -15,15 +15,15 @@ everything else behind it on the same machine.
 | --- | --- | --- |
 | gameoflife.digital, www. | adults (18+): the game, the DAO | the Node game server (`server/server.js`) |
 | seniors.gameoflife.digital | seniors | forwards to gameoflife.digital/?slow=1 (Bigger and slower) |
-| shop.gameoflife.digital | adults | the shop, grown-ups' shelf only (`playground/shop.html`) |
+| shop.gameoflife.digital | adults | the adult bookshop (`playground/catalogue.html`) |
 | forum.gameoflife.digital | adults | Discourse (Docker), sign-in through the game |
 | wiki.gameoflife.digital | adults | MediaWiki, sign-in through the game |
 | malign.io, www. | everyone: the crossroads | plain files (`crossroads/`) |
 | malign.me, www. | kids under 13 | plain files (`playground/kids.html`), keeps and sends nothing |
-| shop.malign.me | kids | the shop, idea box only, no money, no link to adults |
+| shop.malign.me | kids | the idea box only (`playground/ideas.html`), no link to adults |
 | malign.tech, www. | teenagers 13 to 17 | plain files (`playground/teens.html`) |
-| shop.malign.tech | teenagers | the shop, idea box only, no money, no link to adults |
-| malign.shop, www. | the shop's door | "I'm a kid / I'm a grown-up" |
+| shop.malign.tech | teenagers | the idea box only (`playground/ideas.html`), no link to adults |
+| malign.shop, www. | the shop's door | an entrance for each age, with adult destinations through Mars |
 | kids. / teens. / adults. / seniors. on malign.io and malign.shop | short names | forward to that age's own site; no kid's or teen's name ever forwards to the adults' site |
 
 ## 2. DNS in Hostinger (assistant)
@@ -43,12 +43,16 @@ SPF/DKIM records the SMTP provider gives (owner chooses the provider).
 
 ## 3. The server (assistant)
 
+Review `deploy/HOSTINGER.md` before installing the configuration. The garden serves approved PDFs from
+`/var/lib/game-library/published/books/`. Verify those files and release approval before applying any changes.
+
 As root on the VPS:
 
 ```
 apt-get update && apt-get install -y git python3
 git clone https://github.com/theRaven-cod3X/Mgmt--the-kids-3 /root/game-setup
 cd /root/game-setup
+bash deploy/handover.sh names    # all configured names including age aliases, offline
 bash deploy/handover.sh check    # server, memory, DNS: changes nothing
 bash deploy/handover.sh plan     # every step as a dry run
 sudo bash deploy/handover.sh go  # the real setup, then the checks again
@@ -86,7 +90,9 @@ Private keys, the 24 words and their Shamir shares never go onto the VPS, into a
 
 - `bash deploy/handover.sh check` shows every name ok.
 - https://gameoflife.digital/api/chain answers, and each site in the table opens with a padlock.
-- shop.malign.me and shop.malign.tech show the idea box and no link to gameoflife.digital.
+- shop.malign.me and shop.malign.tech show the idea box, with no adult catalogue, prices or game links.
+- On both youth shops, `/catalogue.html` and `/catalogue.js` return 404. On the adult shop, `/ideas.html` returns 404.
+- Verify a book from malign.me and its www address. Its path returns 404 on all other playground hosts.
 - `systemctl status game caddy` is active; `game-deploy --status` names the live commit.
 
 ## 6. Rules the hosting never breaks

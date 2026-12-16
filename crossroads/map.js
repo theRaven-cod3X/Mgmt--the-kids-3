@@ -1,4 +1,4 @@
-// Pip's map (malign.io/map.html): every place of Violent Night, one island for each age. The links are plain links
+// Pip's map (malign.io/map.html): every place of Violet Night, one island for each age. The links are plain links
 // in the page, so it works without this script; the script only lights the island the address names (#kids, ...),
 // as the age switch on every site (shell.js) and the buttons above the islands ask. It keeps nothing and sends nothing.
 import { seasonLine } from './season.js';

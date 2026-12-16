@@ -255,7 +255,7 @@ test('Pip asks for help the same way on every site: one widget, copied as it is,
   assert.deepEqual(STATION, { at: progress().at, of: progress().total });
   // a kids' page lists only Pip's own places: never the adults' game, never the roadmap
   for (const key of AUDIENCES.kids) assert.ok(!['life', 'journey'].includes(key), key);
-  assert.ok(AUDIENCES.adults.includes('life') && AUDIENCES.everyone.includes('life'));
+  assert.ok(AUDIENCES.adults.includes('life') && !AUDIENCES.everyone.includes('life'));
   assert.match(GAMES.life.who, /18/);
   // the page a visitor is on is marked, and a link can be pointed at this site instead
   assert.equal(choicesFor('kids', { here: 'garden' }).find((g) => g.key === 'garden')?.here, true);

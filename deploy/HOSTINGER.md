@@ -232,15 +232,17 @@ One VPS carries everything: the game with its backend, the crossroads page, and 
 | malign.io (and www) | The crossroads: Pip on Mars chooses a flight path to Earth. Plain files only, no backend | `CROSSROADS` |
 | malign.me (and www) | Pip's garden: the Game of Life for kids. Plain files, nothing kept or sent | `KIDS` |
 | malign.tech (and www) | Pip's workshop: the Game of Life for teenagers. Plain files, nothing kept or sent | `TEENS` |
-| malign.shop (and www) | Pip's shop: kids bring ideas, never money; grown-ups see the books and prices. Nothing kept or sent | `SHOP` |
+| malign.shop (and www) | Pip’s shop entrance. Kids and teens go to their own idea boxes. Adults and seniors go through Mars. | `SHOP` |
 
-In the DNS of each domain (at Hostinger or wherever the domain is kept) add an `A` record for the name and for `www`, both pointing at the server's address. Then run, once:
+In the DNS of each domain (at Hostinger or wherever the domain is kept) add an `A` record for the name and for `www`, both pointing at the server’s address. Review the full list and setup plan with the following commands.
 
 ```
-DOMAINS="gameoflife.digital www.gameoflife.digital" CROSSROADS="malign.io www.malign.io" KIDS="malign.me www.malign.me" TEENS="malign.tech www.malign.tech" SHOP="malign.shop www.malign.shop" bash /root/game-setup/deploy/vps-setup.sh
+cd /root/game-setup
+bash deploy/handover.sh names
+bash deploy/handover.sh plan
 ```
 
-Both settings are remembered, so a later run needs neither. Each name gets its own HTTPS certificate by itself, as soon as its DNS points here. Add a name to `CROSSROADS` or `DOMAINS` and run the script again to put another domain on the same server.
+These two commands only list the configured hosts and show the plan. Follow step 5 for installation after release approval. Caddy requests a separate HTTPS certificate for each configured host once DNS points here.
 
 Three things stay on the server: the secrets in `/etc/game/game.env`, the ledger of recorded signed numbers, and the public key. The owner's private signing key for the 99 signed books never goes to the server; he signs on his own machine. The server records and mints, and never signs. The first chain is a Cosmos testnet; the move to the new epoch (new NFTs, the DAO community) is a deliberate step later, not a side effect of a deploy. This is a beta.
 
@@ -255,8 +257,19 @@ Each age has its own domain, and short subdomains lead there:
 | Adults | gameoflife.digital | shop.gameoflife.digital | adults.malign.io, adults.malign.shop |
 | Seniors | seniors.gameoflife.digital (Bigger and slower) | shop.gameoflife.digital | seniors.malign.io, seniors.malign.shop |
 
-malign.io stays the crossroads and malign.shop keeps its door (*I'm a kid / I'm a grown-up*). The shop on a kid's or a
-teenager's site holds no grown-ups' shelf at all, so it never links to the adults' site.
+Caddy selects files by hostname. The shop entrance serves `shop.html`. The two youth shops serve
+`ideas.html` and the adults’ shop serves `catalogue.html`, including for old `/shop.html` bookmarks.
+The same separation applies to scripts, even when the visitor opens a URL directly. Each host lists the files
+it needs in `render_caddyfile` in `deploy/vps-setup.sh`. Update the list and the corresponding test in
+`test/deploy.test.js` together if a page gains a new asset.
+
+Only malign.me and www.malign.me serve the garden’s PDFs. Before changing the Caddy configuration, stage
+the approved files in `/var/lib/game-library/published/books/` under the exact names in `pip-books.html`.
+Caddy needs read access to these files and search permission on their parent directories. Keep the published
+directory free of symlinks, archives and unpublished material. A missing PDF returns 404. The child’s browser
+only uses its own site's `/books/` addresses. Check a sample download and compare its fingerprint before release.
+The VPS setup script installs Caddy rules separately from code releases. Updating the Git checkout alone leaves
+the previous rules in place.
 
 **In Hostinger** (hPanel → **Domains** → the domain → **DNS / Nameservers** → **DNS records**), for each of the five
 domains add one record: type **A**, name **`*`**, points to your VPS's IP address, TTL 3600. One such record covers

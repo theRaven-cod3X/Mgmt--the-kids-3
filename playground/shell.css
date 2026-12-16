@@ -1,4 +1,4 @@
-/* The shell: the top bar, the wave and the bottom bar of Violent Night, the same on every one of Pip's sites, so the
+/* The shell: the top bar, the wave and the bottom bar of Violet Night, the same on every one of Pip's sites, so the
    garden, the workshop, the shop, the crossroads and the journey look and work like the game they belong to.
    One file, copied as it is into crossroads/ and playground/ (shell.js builds the bars). Colours are the game's
    (public/styles.css): marble, sand, ink, sea, gold by day; the game's night by night. */
@@ -42,6 +42,7 @@
 
 /* Who's flying? The age switch: four ages in one row, like the crossroads' four flight paths. The age you are in is
    filled; adults and seniors wear a padlock on a kids' or teenagers' page, because a grown-up chooses them on Mars. */
+.vn-choose { display: none; }
 .vn-ages { flex: none; display: flex; align-items: center; gap: 4px; padding: 3px; border: 2px solid var(--vn-ink); border-radius: 16px; background: var(--vn-sand); }
 .vn-ages-ask { padding: 0 6px 0 8px; font-weight: 800; font-size: 13px; color: var(--vn-soft); white-space: nowrap; }
 .vn-age { position: relative; min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 4px 10px; border: 2px solid transparent; border-radius: 12px;
@@ -54,7 +55,23 @@
 .vn-lock { position: absolute; inset-inline-end: -3px; top: -5px; font-size: 13px; line-height: 1; }
 .vn-age.locked .vn-age-name { text-decoration: underline dotted; text-underline-offset: 3px; }
 @media (max-width: 860px) { .vn-ages-ask { display: none; } }
-@media (max-width: 640px) { .vn-age-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } .vn-age { padding: 4px; min-width: 40px; } .vn-ages { gap: 2px; } }
+/* A labelled button opens the same drawer as the footer. The title still fits at 320px. */
+@media (max-width: 720px) {
+  .vn-ages { display: none; }
+  .vn-choose { display: block; flex: none; min-height: 44px; padding: 6px 12px; border: 2px solid currentColor; border-radius: 14px; color: var(--vn-ink); background: var(--vn-sand); font: inherit; font-size: 15px; font-weight: 800; cursor: pointer; }
+  .vn-choose:focus-visible { outline: 3px solid var(--vn-sea); outline-offset: 2px; }
+  .vn-status { white-space: normal; }
+}
+@media (max-width: 390px) {
+  .vn-hud { gap: 6px; padding-inline: 8px; }
+  .vn-back { min-width: 48px; padding-inline: 6px; }
+  .vn-places a { padding-inline: 8px; font-size: 14px; }
+  .vn-places a[aria-current="page"] { padding-inline-start: 4px; }
+  .vn-places .vn-here { width: 24px; }
+}
+.vn-credits-open { min-width: 44px; justify-content: center; }
+.vn-places a:focus-visible { outline-offset: -4px; }
+html { scroll-padding-block: calc(var(--vn-top) + 8px) calc(var(--vn-hud) + 8px); }
 
 /* The flight map: Pip's places are stops on his dotted route, and his ship sits on the stop where you are. */
 .vn-route { position: relative; align-items: center; padding: 6px 2px; background: linear-gradient(90deg, var(--vn-gold) 0 40%, transparent 40%) 0 50% / 12px 3px repeat-x; }
@@ -186,7 +203,7 @@
 .vn-crumbs ol { list-style: none; margin: 0 0 6px; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 0; font-size: 15px; font-weight: 800; }
 .vn-crumbs li { display: inline-flex; align-items: center; }
 .vn-crumbs li + li::before { content: '›'; margin: 0 8px; opacity: 0.6; }
-.vn-crumbs a { min-height: 32px; display: inline-flex; align-items: center; color: inherit; opacity: 0.85; text-decoration: underline; text-underline-offset: 3px; }
+.vn-crumbs a { min-height: 44px; display: inline-flex; align-items: center; color: inherit; opacity: 0.85; text-decoration: underline; text-underline-offset: 3px; }
 .vn-crumbs a:hover { opacity: 1; }
 .vn-crumbs [aria-current="page"] { opacity: 1; }
 .vn-turn-hint { margin: 8px 0 0; text-align: center; font-size: 13px; opacity: 0.75; }

@@ -7,4 +7,6 @@ import './community.js';
 
 /** @type {HTMLElement} */ (document.getElementById('pip')).innerHTML = PIP;
 /** @type {HTMLElement} */ (document.getElementById('season')).textContent = seasonLine();
-mountHelp({ audience: 'kids' });
+const teen = /(^|\.)malign\.tech$/.test(location.hostname);
+if (teen) for (const link of document.links) if (link.hostname === 'shop.malign.me') link.hostname = 'shop.malign.tech';
+mountHelp({ audience: teen ? 'teens' : 'kids' });

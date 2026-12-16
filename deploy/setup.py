@@ -213,6 +213,7 @@ def main(argv=None):
                         'kids./teens./adults./seniors. on the crossroads and the shop that forward to each age\'s own site')
     p.add_argument('--harden-ssh', action='store_true', help='allow SSH keys only (once key login works for you)')
     p.add_argument('--dry-run', action='store_true', help='show every step and change nothing')
+    p.add_argument('--list-hosts', action='store_true', help='print just the configured DNS names, including all age aliases')
     a = p.parse_args(argv)
     if a.config:
         try:
@@ -232,10 +233,20 @@ def main(argv=None):
     domains = ' '.join((a.domains or '').replace(',', ' ').lower().split())
     if not domains:
         die('--domains is needed, e.g. --domains "gameoflife.digital www.gameoflife.digital".')
-    names = domains.split() + [h for h in (a.forum, a.wiki) if h]
+    ages = age_subdomains(domains, a) if a.age_subdomains else {}
+    names = domains.split() + [host.lower() for host in (a.forum, a.wiki) if host]
+    for setting in (a.crossroads, a.kids, a.teens, a.shop, a.redirects):
+        names.extend((setting or '').replace(',', ' ').lower().split())
+    names.extend(ages[key] for key in ('SHOP_KIDS', 'SHOP_TEENS', 'SHOP_ADULTS') if ages.get(key))
+    names.extend(link.split('>', 1)[0] for link in ages.get('AGE_LINKS', '').split())
     for name in names:
-        if not SITE_NAME.match(name.lower()):
+        if not SITE_NAME.fullmatch(name):
             die(f'"{name}" is not a site name: plain names, no https:// and no slashes.')
+        if names.count(name) != 1:
+            die(f'"{name}" has more than one role. Each host needs one destination.')
+    if a.list_hosts:
+        print('\n'.join(names))
+        return
     owners = [w.strip() for w in (a.owner_wallets or '').split(',') if w.strip()]
     for w in owners:
         if not WALLET.match(w):
@@ -260,7 +271,6 @@ def main(argv=None):
     else:
         say('    none given: the DAO\'s wallets stay unpublished (add --wallets later and run this again).')
 
-    ages = age_subdomains(domains, a) if a.age_subdomains else {}
     if ages:
         say('    Each age on its own site (add these names in Hostinger\'s DNS zone, see deploy/HOSTINGER.md):')
         for key in ('SHOP_KIDS', 'SHOP_TEENS', 'SHOP_ADULTS'):
