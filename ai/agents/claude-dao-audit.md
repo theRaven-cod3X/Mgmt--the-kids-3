@@ -21,6 +21,10 @@ read line by line:
 | Code changes | `deploy/game-deploy.sh` | Pull-based deploy; signed commits once `/etc/game/allowed_signers` exists |
 | Admin reads | `server/office-api.js`, `server/server.js` (`/api/stats`) | Wallet sign-in back office (owner, funder, member), and an `ADMIN_TOKEN` header |
 
+An earlier review, `meta/analysis/DAO-REVIEW.md` (15 December), covers the Charter's promise 9, MiCA, donations,
+names and bridges; this audit does not repeat those. D4 restates its finding 2 because the fix belongs in the
+contract design; D7 corrects its finding 4, which counts on the Founder's pools never being staked.
+
 So most findings are about the **design the contracts must follow** and the **keys that hold power today**. They are
 cheaper to fix now, in the spec, than after the contracts exist.
 
