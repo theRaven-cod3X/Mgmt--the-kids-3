@@ -165,8 +165,8 @@ export const api = {
   /** @type {(id: string) => Promise<LedgerProof>} */
   ledgerProof: (id) => checked(call('/ledger/proof/' + encodeURIComponent(id)), 'ledgerProof'),
   // The DAO: ask for the words to sign, then send the wallet's signature to join (PUT) or leave (DELETE).
-  /** @type {(address: string, action: 'join' | 'leave', name?: string, nameToken?: string) => Promise<DaoChallenge>} */
-  daoChallenge: (address, action, name = '', nameToken = '') => checked(call('/dao/challenge?' + new URLSearchParams({ address, action, ...(name ? { name, nameToken } : {}) })), 'challenge'),
+  /** @type {(address: string, action: 'join' | 'leave', name?: string, nameToken?: string, session?: string | null) => Promise<DaoChallenge>} */
+  daoChallenge: (address, action, name = '', nameToken = '', session = '') => checked(call('/dao/challenge?' + new URLSearchParams({ address, action, ...(name ? { name, nameToken } : {}) }), { headers: bearer(session) }), 'challenge'),
   /** @type {(address: string, signed: DaoSigned, session?: string | null) => Promise<DaoProfile>} */
   daoJoin: (address, signed, session) => checked(call('/dao/profiles/' + encodeURIComponent(address), { method: 'PUT', headers: bearer(session), body: JSON.stringify(signed) }), 'profile'),
   /** @type {(address: string, signed: DaoSigned, session?: string | null) => Promise<null>} */

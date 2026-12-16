@@ -4,7 +4,8 @@
 // MetaMask, a name and a password), says yes on /sso.html, and comes back signed in.
 //
 // What the forum and the wiki learn: a number that means this player to that site only (a different one for each
-// site, so they cannot match their records), the player's public name as the leaderboard shows it, and an e-mail
+// site), the player's public name as the leaderboard shows it (the same on both sites, so the two could still tell
+// it is the same player: the name is public anyway), and an e-mail
 // address that is not real (…@users.<game>), because Discourse needs one. Nothing else: no Google account, no wallet,
 // no real e-mail, no age. Codes and access tokens live in memory for a minute and ten minutes.
 //
@@ -16,7 +17,7 @@ import { handleFor } from '../public/handle.js';
 /** @typedef {import('node:http').IncomingMessage} ServerRequest */
 /** @typedef {import('node:http').ServerResponse} ServerReply */
 /** @typedef {{ id: string, secret: string, name: string, redirects: string[] }} OidcClient */
-/** @typedef {{ accountId: string, clientId: string, redirectUri: string, nonce: string | null, challenge: string | null, expires: number }} Code */
+/** @typedef {{ accountId: string, clientId: string, redirectUri: string, nonce: string | null, challenge: string | null, expires: number, authTime: number }} Code */
 
 const CODE_MS = 60_000;
 const TOKEN_MS = 10 * 60_000;
@@ -112,7 +113,8 @@ export function createOidc({ issuer, clients, privateKeyPem, secret, fromRequest
       const challenge = typeof body.code_challenge === 'string' && /^[A-Za-z0-9_-]{43,128}$/.test(body.code_challenge) && body.code_challenge_method === 'S256' ? body.code_challenge : null;
       if (codes.size >= 10_000) codes.delete(/** @type {string} */ (codes.keys().next().value));
       const code = randomBytes(24).toString('base64url');
-      codes.set(code, { accountId: me.account.id, clientId: c.id, redirectUri: redirect, nonce: typeof body.nonce === 'string' ? body.nonce.slice(0, 200) : null, challenge, expires: now().getTime() + CODE_MS });
+      codes.set(code, { accountId: me.account.id, clientId: c.id, redirectUri: redirect, nonce: typeof body.nonce === 'string' ? body.nonce.slice(0, 200) : null, challenge, expires: now().getTime() + CODE_MS,
+        authTime: Math.floor(now().getTime() / 1000) });
       const back = new URL(redirect);
       back.searchParams.set('code', code);
       if (typeof body.state === 'string') back.searchParams.set('state', body.state.slice(0, 500));
@@ -126,7 +128,12 @@ export function createOidc({ issuer, clients, privateKeyPem, secret, fromRequest
       if (!form) { send(res, 400, { error: 'invalid_request' }); return true; }
       let id = form.get('client_id'), given = form.get('client_secret');
       const basic = /^Basic (.+)$/.exec(String(req.headers.authorization || ''));
-      if (basic) { const [u, p] = Buffer.from(basic[1], 'base64').toString('utf8').split(':'); id = decodeURIComponent(u || ''); given = decodeURIComponent(p || ''); }
+      if (basic) {
+        // RFC 6749 2.3.1: the id and the secret are form-encoded before base64. A stray % is a bad client, not a crash.
+        const text = Buffer.from(basic[1], 'base64').toString('utf8'), colon = text.indexOf(':');
+        try { id = decodeURIComponent(colon < 0 ? text : text.slice(0, colon)); given = decodeURIComponent(colon < 0 ? '' : text.slice(colon + 1)); }
+        catch { send(res, 401, { error: 'invalid_client' }); return true; }
+      }
       const c = clientOf(id);
       if (!c || !same(given, c.secret)) { send(res, 401, { error: 'invalid_client' }); return true; }
       const entry = codes.get(String(form.get('code') || ''));
@@ -144,7 +151,7 @@ export function createOidc({ issuer, clients, privateKeyPem, secret, fromRequest
       tokens.set(access, { accountId: account.id, clientId: c.id, expires: now().getTime() + TOKEN_MS });
       const claims = claimsFor(account, c.id);
       send(res, 200, { access_token: access, token_type: 'Bearer', expires_in: TOKEN_MS / 1000, scope: 'openid profile email',
-        id_token: idToken({ iss: issuer, aud: c.id, iat: seconds, exp: seconds + ID_TOKEN_S, auth_time: seconds, ...(entry.nonce ? { nonce: entry.nonce } : {}), ...claims }) });
+        id_token: idToken({ iss: issuer, aud: c.id, iat: seconds, exp: seconds + ID_TOKEN_S, auth_time: entry.authTime, ...(entry.nonce ? { nonce: entry.nonce } : {}), ...claims }) });
       return true;
     }
     if (parts[2] === 'userinfo' && (req.method === 'GET' || req.method === 'POST')) {

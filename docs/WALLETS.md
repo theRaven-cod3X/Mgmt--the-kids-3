@@ -12,10 +12,10 @@ Private keys exist only on an offline machine and on paper or steel. The VPS get
 |---|---|---|
 | Community seed (treasury, 51% of the dukát) | Paper/steel shares in three places; RAM of the offline machine during the ceremony | Theft of 2 of 3 shares; malware on the ceremony machine; a weak RNG |
 | Founder seed (fundraiser; grab, take, give: the locked 49%) | The same, kept apart from the community's | The same |
-| Public manifest | The VPS, the website, anyone's copy | Nothing to steal. An attacker who owns the VPS can *replace* the addresses shown to donors: that is what the proofs are for |
+| Public manifest | The VPS, the website, anyone's copy | Nothing to steal. An attacker who owns the VPS can *replace* the addresses shown to donors: that is what the fingerprint in the repository is for (below) |
 | The game's chain operator key (`CHAIN_OPERATOR_KEY_FILE`) | The VPS, hot | A VPS compromise. So it is **never a vault key** |
 
-- **The VPS is internet-facing** and assumed compromisable. It holds public data only. If someone swaps an address there, the swapped entry no longer verifies: each entry carries a signature by the key behind the address over a statement naming vault, role, chain, address and date. `wallets.py verify` (or `server/eth.js` / `server/dao.js` in the browser and the server) checks them; anyone can.
+- **The VPS is internet-facing** and assumed compromisable. It holds public data only. Each entry carries a signature by the key behind the address over a statement naming vault, role, chain, address and date: it shows the key exists and the address was not mistyped. It does **not** show who published the address: anyone can make a key and sign the same statement, so a swapped entry with the attacker's own proof verifies too. What anchors the file is its **fingerprint in the repository**: `WALLETS_SHA256` in `public/config.js`, the SHA-256 of the file's exact bytes. The server publishes the file only when it matches (`server/wallets.js`), `/api/dao/wallets` says the fingerprint, and anyone can compare it with GitHub. A change on the server alone is never shown; a change in the repository needs a commit that the server's deploy accepts (signed, see `deploy/HOSTINGER.md`). Cosmos, Ethereum, BNB and Solana entries without a proof are refused.
 - **The operator key** is a separate hot key with a fee balance only. During the founding term the cw4 contract's admin (`DAO_FOUNDER_ADDRESS`) grants it one narrow authz permission (`update_members` on that contract, through `MsgExec`), revocable at any time. Make the admin a key of its own (e.g. a further account of the founder vault or a hardware wallet), not one of the five roles here, and fund the operator with fees only.
 - **The ceremony machine** is the weak point. Use an offline machine or, better, a live system booted from USB with no network and no swap (Tails, or any Debian live image), so nothing persists after power-off.
 - **Randomness** comes from `secrets.token_bytes` (the kernel's `getrandom`). `--dice` XORs in SHA-256 of dice rolls you type: XOR with independent input can only add entropy, so a backdoored RNG alone no longer decides the keys. 100 rolls of a fair d6 carry about 258 bits.
@@ -48,7 +48,7 @@ In Keplr and MetaMask, account *a* is the *a*-th account (address index). Apps d
 
 ## The ceremony
 
-1. **Prepare.** Take `tools/wallets/` from a commit you know (`git log -1`), on a stick. Boot the offline machine or live USB; check there is no network (`ip link`; the tool checks too). Check the list: `sha256sum tools/wallets/bip39-english.txt` must print `2f5eed53a4727b4bf8880d8f3f199efc90e58503646d9ff8eff3a2ed3b24dbda`.
+1. **Prepare.** Take `tools/wallets/` from a commit you know (`git log -1`), on a stick. Boot the offline machine or live USB; check there is no network (`ip link`). The tool checks too: it refuses while any interface other than `lo` is up, and while it can reach one of four public DNS servers. That is a guard rail, not proof: a live system with no network hardware is better. Check the list: `sha256sum tools/wallets/bip39-english.txt` must print `2f5eed53a4727b4bf8880d8f3f199efc90e58503646d9ff8eff3a2ed3b24dbda`.
 2. **Self-test.** `python3 -I tools/wallets/wallets.py selftest` must end with `11 of 11 vector groups pass`.
 3. **Make.** With a second, empty stick for the public files mounted at, say, `/media/public`:
    ```
@@ -65,7 +65,7 @@ In Keplr and MetaMask, account *a* is the *a*-th account (address index). Apps d
    The second takes two shares per vault. Both must say *rebuilds every listed wallet exactly*. Deterministic signatures (RFC 6979, Ed25519) make the rebuilt manifest byte-identical.
 6. **Wipe.** Power off (a live system forgets everything). If you used `--secret-out DIR`, that medium now holds both vaults: treat it as one more backup in a safe, or `shred` it. FAT and exFAT sticks ignore file modes.
 7. **Store.** Shares of each vault in three different places (e.g. a home safe, a bank box, a trusted person), founder and community in separate envelopes. Any one place lost or robbed costs nothing. Once the shares are tested, keep the full 24 words in at most one of those places, or not at all; never a full copy together with a share.
-8. **Publish.** On the online computer: `python3 tools/wallets/wallets.py verify wallets-public.json`, then on the VPS:
+8. **Publish.** On the online computer: `python3 tools/wallets/wallets.py verify wallets-public.json` (it prints the file's SHA-256) and `node scripts/check-wallets.mjs wallets-public.json` (it prints the line to pin). Put that line in `public/config.js` (`export const WALLETS_SHA256 = '…';`), commit it, signed, and let it deploy. Then on the VPS:
    ```
    sudo python3 deploy/setup.py --wallets wallets-public.json
    ```

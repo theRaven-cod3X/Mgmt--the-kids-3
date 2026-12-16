@@ -2570,6 +2570,7 @@ const pages = {
       plain('Signing in with MetaMask: your wallet signs a plain message. We keep a scrambled form of the address, never the address itself. Signing in with a name and a password: we keep a scrambled form of the name and a one-way hash of the password and of your recovery code. No e-mail is asked, so the recovery code is the only way back.'),
       plain('The forum and the wiki can sign you in with this account. When you say yes, the site learns your public name and a number that means you to that site only, nothing else.'),
       plain('A wallet is saved with your games only once you have proven it is yours with a signature, by joining the DAO. If you choose to share what matters to you most and your age group, those are saved with your games too. The gallery never shows any of them.'),
+      plain('The back office keeps, for a wallet in the DAO, the time of its last shared game (until it leaves), the tags the owner gave it with a log of each change, and, for a wallet that asked for the DAO book as an NFT, its address and the edition until the NFT is minted, a year at most.'),
       plain('If you choose a public profile, your nickname is sent with the games you share and shown with them in the gallery and on the leaderboard. Change your profile under Players to stop.'),
       plain('Wallet players of 18 and over can join the DAO. Joining lists your public wallet address and a made-up name (your nickname, if your profile is public) until you leave. Joining and leaving each take a signature from your wallet: no funds move, and we never see your keys or secret words.'),
       plain('Every shared game gets a fingerprint: a hash of its drawings, prophecy and outcome. A day\'s fingerprints are combined into one published number, so anyone can check that a game was played fairly. When you erase a game, its fingerprint stays in that day\'s record, but it no longer leads to anything.'),
@@ -2664,7 +2665,7 @@ function daoPanel(me) {
     status.textContent = t('Waiting for your wallet…');
     try {
       const name = action === 'join' && kindsOf(me).includes('public') && me.nameToken ? me.name || '' : '';
-      const challenge = await api.daoChallenge(me.wallet, action, name, me.nameToken || '');
+      const challenge = await api.daoChallenge(me.wallet, action, name, me.nameToken || '', me.session || '');
       const body = { nonce: challenge.nonce, ...(await signMessage(me.walletApp, me.wallet, challenge.message)) };
       if (action === 'join') me.dao = await api.daoJoin(me.wallet, body, me.session);
       else { await api.daoLeave(me.wallet, body, me.session); me.dao = null; }
@@ -2698,7 +2699,8 @@ function daoPanel(me) {
 }
 
 // The Founder's fundraiser wallets, one for each major chain, for adults on the Donate page: public addresses only,
-// made offline (tools/wallets/wallets.py), each with a proof of control the server has checked (/api/dao/wallets).
+// made offline (tools/wallets/wallets.py), each with a proof of control the server has checked, and published only when
+// the file's SHA-256 is WALLETS_SHA256 in public/config.js, in the repository (/api/dao/wallets).
 const COPY_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.6" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M16 5.5V5a1.5 1.5 0 0 0-1.5-1.5H5A1.5 1.5 0 0 0 3.5 5v9.5A1.5 1.5 0 0 0 5 16h.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
 const CHAIN_NAMES = /** @type {Record<string, string>} */ ({ cosmos: 'Cosmos', ethereum: 'Ethereum', bnb: 'BNB Chain', solana: 'Solana', bitcoin: 'Bitcoin', tron: 'Tron' });
 /** @param {() => HTMLElement} otherwise shown until the wallets are published */
