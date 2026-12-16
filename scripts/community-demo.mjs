@@ -73,7 +73,7 @@ const patronPage = (p) => `<!doctype html>
   <header class="demo-top">
     <a class="demo-brand" href="./"><img src="wolf.svg" alt="" width="40" height="40"> Violent Night</a>
     <nav class="demo-tabs" aria-label="The community">
-      <a href="community.html">Community</a><a href="forum.html">💬 Forum</a><a href="wiki.html">📖 Guide</a><a href="patrons.html"${p.title.startsWith('The patrons') ? ' aria-current="page"' : ''}>🏛️ Patrons</a>
+      <a href="community.html">Community</a><a href="forum.html">💬 Forum</a><a href="wiki.html">📖 Guide</a><a href="patrons.html"${p.title.startsWith('The patrons') ? ' aria-current="page"' : ''}>🏛️ Patrons</a><a href="${PIP}/map.html">🗺️ Pip’s map</a>
     </nav>
   </header>
 ${p.body}

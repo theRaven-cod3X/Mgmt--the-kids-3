@@ -8,6 +8,8 @@ import { saucer } from './pip-help.js';
 
 const PLACES = [['https://malign.io', '🪐', 'Mars'], ['https://malign.me', '🌱', 'Garden'], ['https://malign.tech', '🔧', 'Workshop'], ['https://malign.shop', '🛍️', 'Shop'],
   ['https://malign.io/roadmap.html', '🧭', 'Journey'], ['https://malign.io/map.html', '🗺️', 'Map'], ['https://malign.io/community.html', '💬', 'Community']];
+/** @type {Record<string, string>} the short name of a page that is not on the route, for its stop */
+const SHORT = { '⭐': 'Heroes', '✨': 'Muses', '🎵': 'Music' };
 const cls = document.body.classList;
 const where = /talk\.html$/.test(location.pathname) ? ['Pip’s talk corner', '', '💬'] : cls.contains('kids') ? ['Pip’s garden', 'https://malign.me', '🌱'] : cls.contains('teens') ? ['Pip’s workshop', 'https://malign.tech', '🔧'] : cls.contains('shop') ? ['Pip’s shop', 'https://malign.shop', '🛍️']
   : cls.contains('community') ? ['Pip’s community', '', '💬'] : document.querySelector('.sky') ? ['Pip on Mars', 'https://malign.io', '🪐'] : /map\.html$/.test(location.pathname) ? ['Pip’s map', 'https://malign.io/map.html', '🗺️'] : /muse-|muses\.html$/.test(location.pathname) ? ['The muses', 'https://malign.io/muses.html', '✨'] : /hero/.test(location.pathname) ? ['Pip’s heroes', 'https://malign.io/heroes.html', '⭐']
@@ -52,7 +54,13 @@ const top = el('header', { class: 'vn-top' }, [el('div', { class: 'vn-bar' }, [
 
 let places = /** @type {HTMLElement | null} */ (document.querySelector('nav.map'));
 if (places) { const title = document.querySelector('.map-title'); if (title) title.remove(); places.classList.add('vn-places'); }
-else places = el('nav', { class: 'map vn-places', 'aria-label': 'Pip’s places' }, PLACES.map(([href, icon, name]) => el('a', href === where[1] ? { href, 'aria-current': 'page' } : { href }, [`${icon} ${name}`])));
+else {
+  // A page of Pip's that is not a stop of its own (the heroes, the muses, the music) gets one, just after the map, so
+  // Pip's ship always shows where you are.
+  const stops = PLACES.some(([href]) => href === where[1]) || !where[1] || !SHORT[where[2]] ? PLACES
+    : [...PLACES.slice(0, 6), [where[1], where[2], SHORT[where[2]]], ...PLACES.slice(6)];
+  places = el('nav', { class: 'map vn-places', 'aria-label': 'Pip’s places' }, stops.map(([href, icon, name]) => el('a', href === where[1] ? { href, 'aria-current': 'page' } : { href }, [`${icon} ${name}`])));
+}
 // The flight map: the places are stops on Pip's dotted route, and his ship sits on the stop where you are.
 places.classList.add('vn-route');
 const here = places.querySelector('a[aria-current="page"]');
@@ -75,6 +83,9 @@ new ResizeObserver(fit).observe(top); new ResizeObserver(fit).observe(hud); fit(
 // with #landed on its address, so it greets you with a short landing card instead of the whole opening. The mark is in
 // the address only (never sent to a server, never kept), and the next page takes it off again.
 const PIP = /(^|\.)malign\.(io|me|tech|shop)$/;
+// Every place a flight can start from, by its picture: the landing card says where Pip came from.
+const FROM = ['🪐', '🌱', '🔧', '🛍️', '🧭', '🗺️', '💬', '⭐', '✨', '🎵'];
+const FROM_NAME = ['Mars', 'the garden', 'the workshop', 'the shop', 'the journey', 'the map', 'the community', 'the heroes', 'the muses', 'the music'];
 const warp = el('div', { class: 'vn-warp', 'aria-hidden': 'true' }, [ship('vn-warp-ship')]);
 document.body.append(warp);
 for (const bar of [top, hud]) bar.addEventListener('click', (event) => {
@@ -86,7 +97,7 @@ for (const bar of [top, hud]) bar.addEventListener('click', (event) => {
   if (to.origin === location.origin && to.pathname === location.pathname && to.hash) return; // a place on this same page
   if (to.href === location.href || a.getAttribute('aria-current') === 'page' && to.origin === location.origin && to.pathname === location.pathname) { e.preventDefault(); return; } // already here
   e.preventDefault();
-  if (!to.hash) to.hash = 'landed';
+  if (!to.hash) to.hash = `landed-${Math.max(0, FROM.indexOf(where[2]))}`; // where Pip flew from, by its picture's place in FROM
   if (calm) { location.assign(to.href); return; }
   cls.add('vn-warping');
   setTimeout(() => location.assign(to.href), 420);
@@ -99,19 +110,31 @@ addEventListener('pageshow', () => cls.remove('vn-warping'));
 // ship flying past. Arriving from another of Pip's places, only a short landing card. A tap, a key or a moment ends
 // it; with less motion asked for, there is none. Nothing is kept to know whether it was seen before.
 // Coming to Mars from the age switch (#adults, #seniors…) is a landing too: the crossroads then shows that path.
-const landed = location.hash === '#landed' || (home && /^#(kids|teens|adults|seniors)$/.test(location.hash));
-if (location.hash === '#landed') history.replaceState(history.state, '', location.pathname + location.search);
+const flight = /^#landed(?:-(\d+))?$/.exec(location.hash);
+const landed = !!flight || (home && /^#(kids|teens|adults|seniors)$/.test(location.hash));
+const came = flight && flight[1] !== undefined ? Number(flight[1]) : -1;
+if (flight) history.replaceState(history.state, '', location.pathname + location.search);
+// One line under the title for each place: what Pip does there.
+/** @type {Record<string, string>} */
+const TAGLINE = { '🪐': 'A little ghost, alone on Mars, and four ways to Earth', '🌱': 'Plant a seed, wake it up, watch it grow', '🔧': 'Twelve puzzles and a prophecy',
+  '🛍️': 'Bring Pip an idea', '🧭': 'Twelve stations from Mars to Earth', '🗺️': 'Every place, on one map', '💬': 'Where people talk about the game',
+  '⭐': 'The people this game is made to reach', '✨': 'Who and what inspires the game', '🎵': 'A shrine for Saul, and tunes made of cells' };
+/** The title, a letter at a time. @param {string} text */
+const letters = (text) => [...text].map((ch, i) => el('span', { style: `--i:${i}` }, [ch]));
 if (!calm) {
+  const from = came >= 0 && came < FROM.length && FROM[came] !== where[2] ? came : -1;
   const card = el('div', { class: `vn-intro${landed ? ' vn-landing' : ''}`, 'aria-hidden': 'true' }, landed
-    ? [ship('vn-intro-ship'), el('p', { class: 'vn-intro-kicker' }, ['Pip flew to']), el('p', { class: 'vn-intro-place' }, [`${where[2]} ${where[0]}`])]
-    : [el('p', { class: 'vn-intro-kicker' }, ['RTPP presents']), el('p', { class: 'vn-intro-title' }, ['Violent Night']), ship('vn-intro-ship'),
-      el('p', { class: 'vn-intro-place' }, [`${where[2]} ${where[0]}`]), el('p', { class: 'vn-intro-skip' }, ['Tap to go on'])]);
+    ? [el('div', { class: 'vn-trip' }, [el('span', { class: 'vn-trip-end' }, [from >= 0 ? FROM[from] : '✦']), el('span', { class: 'vn-trip-line' }, [ship('vn-intro-ship')]), el('span', { class: 'vn-trip-end' }, [where[2]])]),
+      el('p', { class: 'vn-intro-kicker' }, [from >= 0 ? `Pip flew from ${FROM_NAME[from]} to` : 'Pip flew to']), el('p', { class: 'vn-intro-place' }, [where[0]])]
+    : [el('p', { class: 'vn-intro-kicker' }, ['RTPP presents']), el('p', { class: 'vn-intro-title' }, letters('Violent Night')), ship('vn-intro-ship'),
+      el('p', { class: 'vn-intro-place' }, [`${where[2]} ${where[0]}`]), ...(TAGLINE[where[2]] ? [el('p', { class: 'vn-intro-line' }, [TAGLINE[where[2]]])] : []),
+      el('p', { class: 'vn-intro-skip' }, ['Tap or press any key to go on'])]);
   document.body.append(card);
   let gone = false;
   const end = () => { if (gone) return; gone = true; card.classList.add('gone'); setTimeout(() => card.remove(), 300); removeEventListener('keydown', end); };
   card.addEventListener('pointerdown', end);
   addEventListener('keydown', end);
-  setTimeout(end, landed ? 1100 : 2400);
+  setTimeout(end, landed ? 1400 : 3000);
 }
 
 // ---------- the credits ----------
@@ -124,8 +147,10 @@ const ROLL = [
   ['Created by', ['Life and RTPP']],
   ['Starring', ['Pip, a little ghost from Mars', 'Beep, the robot who always bets the other way', 'The twelve animals of Pip’s journey']],
   ['Rules of life', ['John Conway, 1970']],
-  ['Pip’s places', ['🪐 Mars, the crossroads', '🌱 Pip’s garden, for kids', '🔧 Pip’s workshop, for teenagers', '🛍️ Pip’s shop, for ideas']],
-  ['Drawn in cells', ['RTPP’s wolf']],
+  ['Pip’s places', ['🪐 Mars, the crossroads', '🌱 Pip’s garden, for kids', '🔧 Pip’s workshop, for teenagers', '🛍️ Pip’s shop, for ideas', '🧭 Pip’s journey', '🗺️ Pip’s map', '💬 Pip’s talk corners and community']],
+  ['The muses', ['Saul, the maker’s favourite Slovak artist', 'John Conway', 'The Ghost', 'The Mentalist', 'Odin, the All-Father', 'Slovácko', 'Gaia, Mother Earth', 'Tayo, a childhood friend']],
+  ['Music', ['Tunes played by a tiny Game of Life, for Saul']],
+  ['Drawn in cells', ['RTPP’s wolf', 'Pip’s ship', 'A symbol for every hero and every muse']],
   ['Built with help from', ['Claude, Codex, Gemini, ChatGPT and other AI helpers']],
   ['Thanks to', ['Everyone who helps Pip land']],
   ['', ['Nothing kept. Nothing sent.', 'Made with love, RTPP 🙏❤️']],
@@ -136,10 +161,17 @@ creditsButton.addEventListener('click', () => {
   if (!credits) {
     const roll = el('div', { class: 'vn-roll' }, [...ROLL.map(([role, lines]) => el('div', { class: 'vn-roll-block' }, [
       ...(role ? [el('p', { class: 'vn-roll-role' }, [role])] : []), ...lines.map((line) => el('p', { class: role ? 'vn-roll-name' : 'vn-roll-big' }, [line]))])),
-      el('div', { class: 'vn-roll-block vn-roll-end' }, [ship('vn-roll-ship'), el('p', { class: 'vn-roll-big' }, ['The end… nearly.']), el('p', { class: 'vn-roll-name' }, ['Pip still can’t land on his own.'])])]);
+      el('div', { class: 'vn-roll-block vn-roll-end' }, [ship('vn-roll-ship'), el('p', { class: 'vn-roll-big' }, ['The end… nearly.']), el('p', { class: 'vn-roll-name' }, ['Pip still can’t land on his own.'])]),
+      // after the credits, as in the films: one more little scene
+      el('div', { class: 'vn-roll-block vn-roll-after' }, [el('p', { class: 'vn-roll-role' }, ['After the credits']),
+        el('p', { class: 'vn-roll-line' }, ['🤖 Beep: I bet there is no next part.']), el('p', { class: 'vn-roll-line' }, ['👻 Pip: There is always a next generation.']),
+        el('p', { class: 'vn-roll-line' }, ['🤖 Beep: …I bet the other way.'])])]);
+    const again = el('button', { class: 'vn-credits-again', type: 'button' }, ['Roll again']);
     const close = el('button', { class: 'vn-credits-close', type: 'button' }, ['Close']);
+    again.addEventListener('click', () => { const r = /** @type {HTMLElement} */ (roll); r.classList.remove('rolling'); void r.offsetWidth; r.classList.add('rolling'); });
     credits = /** @type {HTMLDialogElement} */ (el('dialog', { class: 'vn-credits', 'aria-labelledby': 'vn-credits-title' }, [
-      el('h2', { id: 'vn-credits-title', class: 'vn-credits-title' }, ['🎬 Credits']), el('div', { class: 'vn-roll-window', tabindex: '0', 'aria-label': 'The credits' }, [roll]), close]));
+      el('h2', { id: 'vn-credits-title', class: 'vn-credits-title' }, ['🎬 Credits']), el('div', { class: 'vn-roll-window', tabindex: '0', 'aria-label': 'The credits' }, [roll]),
+      el('p', { class: 'vn-credits-hint' }, [calm ? 'Scroll to read.' : 'Point at the roll, or focus it, to pause.']), el('div', { class: 'vn-credits-buttons' }, [...(calm ? [] : [again]), close])]));
     const dialog = credits;
     close.addEventListener('click', () => dialog.close());
     dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); }); // a tap on the dark around it closes it too

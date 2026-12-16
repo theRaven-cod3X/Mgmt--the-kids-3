@@ -86,10 +86,16 @@ test('a name and a password: make it, sign in, wrong tries wait, the recovery co
       const r = await t2.call('POST', '/account/password/recover', { name: 'Brave.Fox', recoveryCode: m2.body.recoveryCode.toLowerCase(), password: 'second secret here' });
       assert.equal(r.status, 200);
       assert.notEqual(r.body.recoveryCode, m2.body.recoveryCode);
+      assert.equal((await t2.call('GET', '/account', undefined, m2.body.session)).status, 401, 'a recovery signs out whoever was signed in before');
       assert.equal((await t2.call('POST', '/account/password/recover', { name: 'Brave.Fox', recoveryCode: m2.body.recoveryCode, password: 'third secret here' })).status, 401, 'an old code is spent');
       assert.equal((await t2.call('POST', '/account/password', { name: 'Brave.Fox', password: 'second secret here' })).status, 200);
-      const changed = await t2.call('PUT', '/account/password', { password: 'fourth secret here' }, r.body.session);
+      assert.equal((await t2.call('PUT', '/account/password', { password: 'fourth secret here' }, r.body.session)).status, 403, 'a session alone cannot change the password');
+      assert.equal((await t2.call('PUT', '/account/password', { password: 'fourth secret here', current: 'not it at all' }, r.body.session)).status, 403);
+      const other = (await t2.call('POST', '/account/password', { name: 'Brave.Fox', password: 'second secret here' })).body.session;
+      const changed = await t2.call('PUT', '/account/password', { password: 'fourth secret here', current: 'second secret here' }, r.body.session);
       assert.match(changed.body.recoveryCode, /^[A-Z2-9-]{23}$/);
+      assert.equal((await t2.call('GET', '/account', undefined, other)).status, 401, 'a change signs out every other session');
+      assert.notEqual((await t2.call('GET', '/account', undefined, r.body.session)).status, 401, 'but not the one that changed it');
       assert.equal((await t2.call('POST', '/account/password', { name: 'Brave.Fox', password: 'fourth secret here' })).status, 200);
       // Erasing the account erases the name and password too: the name is free again.
       assert.equal((await t2.call('DELETE', '/account', undefined, r.body.session)).status, 200);
@@ -217,4 +223,27 @@ test('erasing a game account anonymises its forum account, found only by the for
     const p = (await plain.call('POST', '/account/password', { name: 'Plain.Owl', password: 'a long secret 42', create: true })).body;
     assert.equal((await plain.call('DELETE', '/account', undefined, p.session)).body.forum, 'off', 'no key: the forum is not asked');
   } finally { await plain.close(); }
+});
+
+test('without a lasting ACCOUNT_SECRET the name and wallet sign-ins stay off, so no account is made that a restart would lose', async () => {
+  const { call, close } = await start({ accountSecret: '', oidc: null });
+  try {
+    const made = await call('POST', '/account/password', { name: 'kind.owl', password: 'a long password here', create: true });
+    assert.equal(made.status, 503);
+    assert.equal(made.body.reason, 'off');
+    assert.equal((await call('POST', '/account/wallet/challenge', { address: addressOf(publicKeyFor(randomBytes(32))) })).status, 503);
+  } finally { await close(); }
+  const short = await start({ accountSecret: 'too short', oidc: null });
+  try { assert.equal((await short.call('POST', '/account/password', { name: 'kind.owl', password: 'a long password here', create: true })).status, 503); }
+  finally { await short.close(); }
+});
+
+test('the token endpoint answers a malformed Basic header with invalid_client', async () => {
+  const t = await start();
+  try {
+    const bad = Buffer.from('forum%zz:secret').toString('base64');
+    const r = await fetch(`${t.base}/oidc/token`, { method: 'POST', headers: { authorization: `Basic ${bad}`, 'content-type': 'application/x-www-form-urlencoded' }, body: 'grant_type=authorization_code&code=x' });
+    assert.equal(r.status, 401);
+    assert.equal((await r.json()).error, 'invalid_client');
+  } finally { await t.close(); }
 });

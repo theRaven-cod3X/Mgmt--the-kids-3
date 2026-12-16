@@ -61,6 +61,27 @@ def on_game_server():
     return bool(SERVER_HOSTNAME.search(socket.gethostname()))
 
 
+def interfaces_up(root="/sys/class/net"):
+    """Network interfaces other than loopback that are up (Linux). A network that blocks the probes below (DNS to
+    public resolvers) is still a network: a cable, Wi-Fi or a phone's hotspot shows here."""
+    try:
+        names = sorted(os.listdir(root))
+    except OSError:
+        return []
+    up = []
+    for name in names:
+        if name == "lo":
+            continue
+        try:
+            with open(os.path.join(root, name, "operstate"), encoding="ascii") as f:
+                state = f.read().strip()
+        except OSError:
+            continue
+        if state in ("up", "unknown"):  # "unknown": some links (tunnels, some Wi-Fi drivers) never say "up"
+            up.append(name)
+    return up
+
+
 def network_reachable():
     probes = list(PROBES)
     extra = os.environ.get("WALLETS_EXTRA_PROBE")  # host:port; can only add a refusal
@@ -81,6 +102,10 @@ def preflight(args, prints_secrets):
     if on_game_server():
         raise WalletError("This looks like the game server (/etc/game or its host name). Keys are never made or typed "
                           "here: run this on your own offline machine and copy only " + PUBLIC_NAME + " to the server.")
+    if not args.online_ok and interfaces_up():
+        raise WalletError("This machine has a network connection up (" + ", ".join(interfaces_up()) + "). Disconnect it (cable out, "
+                          "Wi-Fi and Bluetooth off, or 'ip link set <name> down'), or better, boot an offline live system. "
+                          "--online-ok skips this check, for tests with throwaway words only.")
     if not args.online_ok and network_reachable():
         raise WalletError("This machine can reach the internet. Disconnect it (cable out, Wi-Fi and Bluetooth off), or "
                           "better, boot an offline live system. --online-ok skips this check, for tests with throwaway words only.")
@@ -441,6 +466,10 @@ def cmd_verify(args):
                    for c in manifest.ROLE_CHAINS[r] if (v, r, c) not in have]
         sys.stdout.write("%s: %d wallets, made %s; %s.\n" % (path, len(m["wallets"]), m["made"],
                          "every role on every chain" if not missing else "not listed: " + ", ".join(missing)))
+        # The game publishes the file only when this is WALLETS_SHA256 in public/config.js (docs/WALLETS.md, step 8).
+        import hashlib
+        with open(path, "rb") as f:
+            sys.stdout.write("  SHA-256 %s\n" % hashlib.sha256(f.read()).hexdigest())
     sys.stdout.write(("All proofs verify.\n" if ok else "Some entries do NOT verify.\n"))
     return 0 if ok else 1
 
