@@ -1,0 +1,51 @@
+// The timelock (public/timelock.js): the only admin of the DAO's contracts and the chain's settings. Audit D2, D3, D9.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { actionProblem, contractAdminOk, execute, mayPropose, queue, waitDays } from '../public/timelock.js';
+
+const DAY = 86_400_000;
+const ctx = { founding: true, founder: 'cosmos1founder', assembly: 'cosmos1assembly', timelock: 'cosmos1timelock', storedByVote: ['a'.repeat(64)] };
+const T = Date.parse('2027-06-01T00:00:00Z');
+
+test('D2: a contract is migrated only to code stored by vote, and its admin is only ever the timelock', () => {
+  const c = { ...ctx, kind: /** @type {const} */ ('ordinary') };
+  assert.equal(actionProblem({ type: 'migrate', contract: 'cosmos1vote', codeChecksum: 'a'.repeat(64) }, c), null);
+  assert.match(String(actionProblem({ type: 'migrate', contract: 'cosmos1vote', codeChecksum: 'b'.repeat(64) }, c)), /stored by vote/);
+  assert.equal(actionProblem({ type: 'update-admin', contract: 'cosmos1vote', newAdmin: 'cosmos1timelock' }, c), null);
+  assert.match(String(actionProblem({ type: 'update-admin', contract: 'cosmos1vote', newAdmin: 'cosmos1founder' }, c)), /admin is the timelock/);
+  assert.match(String(actionProblem({ type: 'update-admin', contract: 'cosmos1vote', newAdmin: null }, c)), /never no admin/);
+  assert.ok(contractAdminOk('cosmos1timelock', 'cosmos1timelock'));
+  assert.ok(!contractAdminOk('cosmos1founder', 'cosmos1timelock'));
+});
+
+test('D3: the bounds no vote may move are checked before the chain sees a message', () => {
+  const c = { ...ctx, kind: /** @type {const} */ ('ordinary') };
+  assert.equal(actionProblem({ type: 'mint-params', inflationMin: 0.02, inflationMax: 0.02 }, c), null);
+  assert.match(String(actionProblem({ type: 'mint-params', inflationMin: 0.07, inflationMax: 0.07 }, c)), /between 0% and 5%/);
+  assert.match(String(actionProblem({ type: 'mint-params', inflationMin: 0.01, inflationMax: 0.2 }, c)), /must be equal/);
+  assert.match(String(actionProblem({ type: 'staking-params', maxValidators: 3 }, c)), /four/);
+  assert.match(String(actionProblem({ type: 'update-members', add: [{ addr: 'x', weight: 1000 }], remove: [] }, c)), /weighs 1/);
+  const treasury = 1_000_000n;
+  assert.equal(actionProblem({ type: 'spend', amount: 10_000n, treasury, spentThisYear: 0n, treasuryAtYearStart: treasury }, c), null);
+  assert.match(String(actionProblem({ type: 'spend', amount: 100_000n, treasury, spentThisYear: 0n, treasuryAtYearStart: treasury }, c)), /Charter/);
+  assert.match(String(actionProblem({ type: 'spend', amount: 100_000n, treasury, spentThisYear: 150_000n, treasuryAtYearStart: treasury }, { ...c, kind: 'charter' })), /ceiling/);
+  assert.match(String(actionProblem(/** @type {any} */ ({ type: 'mint-tokens', amount: 1n }), c)), /Not an action/);
+});
+
+test('D9: the Founder queues alone in the founding term, nobody runs early, and a back-dated queue still waits', () => {
+  assert.ok(mayPropose('cosmos1founder', ctx));
+  assert.ok(!mayPropose('cosmos1assembly', ctx));
+  assert.ok(mayPropose('cosmos1assembly', { ...ctx, founding: false }));
+  assert.ok(!mayPropose('cosmos1founder', { ...ctx, founding: false }), 'after the handover the Founder queues nothing');
+  const add = { type: /** @type {const} */ ('update-members'), add: [{ addr: 'cosmos1new', weight: 1 }], remove: [] };
+  assert.throws(() => queue({ proposal: 'P-1', kind: 'ordinary', passed: true, countedAt: T, actions: [add], by: 'cosmos1stranger', at: T }, ctx), /only the Founder/);
+  assert.throws(() => queue({ proposal: 'P-1', kind: 'ordinary', passed: false, countedAt: T, actions: [add], by: 'cosmos1founder', at: T }, ctx), /adopted/);
+  assert.throws(() => queue({ proposal: 'P-1', kind: 'recall', passed: true, countedAt: T, actions: [add], by: 'cosmos1founder', at: T }, ctx), /recall/);
+  const q = queue({ proposal: 'P-1', kind: 'ordinary', passed: true, countedAt: T - 30 * DAY, actions: [add], by: 'cosmos1founder', at: T }, ctx);
+  assert.equal(q.readyAt, T + 3 * DAY, 'counted a month ago, queued today: three days from today');
+  assert.throws(() => execute(q, T + 3 * DAY - 1), /Not before/);
+  const done = execute(q, T + 3 * DAY);
+  assert.ok(done.done);
+  assert.throws(() => execute(done, T + 4 * DAY), /Already/);
+  assert.equal(waitDays('charter'), 14);
+});
