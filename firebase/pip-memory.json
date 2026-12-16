@@ -1,0 +1,6 @@
+{
+  "firestore": {
+    "database": "pip-memory",
+    "rules": "firestore.rules"
+  }
+}

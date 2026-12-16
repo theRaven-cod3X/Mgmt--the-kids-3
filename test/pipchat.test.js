@@ -10,7 +10,7 @@ const start = async (options) => {
   const server = createServer({ dbPath: ':memory:', pipWriter: null, ...options });
   await new Promise((resolve) => server.listen(0, resolve));
   const base = `http://localhost:${server.address().port}/api/pip/chat`;
-  const say = (messages, extra = {}) => fetch(base, { method: 'POST', body: JSON.stringify({ messages, language: 'cs', pipName: 'Pip #7K3Q', ...extra }) });
+  const say = (messages, extra = {}) => fetch(base, { method: 'POST', body: JSON.stringify({ adult: true, messages, language: 'cs', pipName: 'Pip #7K3Q', ...extra }) });
   return { server, say };
 };
 
@@ -28,7 +28,7 @@ test('the server passes kind messages to ChatGPT and stops the rest itself', asy
   try {
     const long = 'x'.repeat(2000);
     const history = Array.from({ length: 20 }, (_, i) => ({ from: i % 2 ? 'pip' : 'you', text: i === 18 ? long : `m${i}` }));
-    const ok = await (await say([...history, { from: 'you', text: 'how do teams work?' }])).json();
+    const ok = await (await say([...history, { from: 'you', text: 'how does the leaderboard work?' }])).json();
     assert.deepEqual(ok, { reply: 'Ahoj!' });
     assert.equal(asked.length, 1);
     assert.equal(asked[0].messages.length, 12, 'only the last twelve messages are sent');

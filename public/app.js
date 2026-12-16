@@ -20,7 +20,7 @@ import { qrSvg } from './qr.js';
 import { worldFacts, BADGES } from './traits.js';
 import { inbox, pipName } from './inbox.js';
 import { makePin, checkPin, turnstile, googleButton } from './security.js';
-import { pipAnswer, PIP_UNKIND, PIP_CARE, PIP_RETHINK, PIP_VOICELESS } from './pip-chat.js';
+import { pipAnswer, pipTopic, preparedQuestion, PIP_FAQ, PIP_UNKIND, PIP_CARE, PIP_RETHINK, PIP_VOICELESS } from './pip-chat.js';
 import { t, plain, setLanguage, language, baseLanguage, isAnimal, inEveryLanguage } from './i18n.js';
 import { API_URL, SITE_URL, REPO_URL, STORE_URL, FUNDING, GAME_STARS, CREDITS, LANGUAGES, LANGUAGE_GROUPS, LANGUAGES_WANTED, RTL_LANGUAGES, PLAYER_KINDS, VALUES, PRESET_WORLD, AI_NAME, AI_BOARDS, TEAM_COLORS, MILESTONE, PIP_FRIENDS, HOSTING_REFERRAL, MIN_AGE, SITES, COMMUNITY_OPEN, PRIVACY_CONTACT } from './config.js';
 import { REPORT_REASONS, REPORT_NOTE_MAX } from './reports.js';
@@ -439,29 +439,50 @@ function chatBox(who, page = false) {
   let shown = false;
   const stop = inbox.onChange(() => { if (list.isConnected) { shown = true; paint(); } else if (shown) stop(); });
   const input = /** @type {HTMLInputElement} */ (el('input', { type: 'text', maxlength: 500, autocomplete: 'off', enterkeyhint: 'send', placeholder: t('Write to Pip…'), 'aria-label': t('Your message to Pip') }));
+  // The inbox stays local. Only completed, accepted turns in this open chat supply context.
+  // A refused message, old inbox entry or private note must never ride along with a later turn.
+  /** @type {{ from: string, text: string }[]} */
+  let context = [];
+  const suggestion = el('button', { type: 'button', class: 'chat-suggestion' });
+  const suggest = (/** @type {unknown} */ id) => {
+    const topic = pipTopic(id) || PIP_FAQ[0];
+    const question = t(topic.question);
+    suggestion.replaceChildren(el('span', { text: t('Ask Pip') }), el('strong', { text: question }));
+    suggestion.onclick = () => { void talk(question); };
+  };
+  suggest(inbox.thread(who).at(-1)?.next);
   /** @param {string} raw */
   const talk = async (raw) => {
-    if (!canChat() || store.current()?.id !== who) return;
+    if (thinking || !canChat() || store.current()?.id !== who) return;
     const text = raw.replace(/\s+/g, ' ').trim().slice(0, 500);
     if (!text) return;
-    inbox.add(who, 'you', text);
+    const turn = inbox.add(who, 'you', text);
     if (needsCare(text)) return inbox.add(who, 'pip', t(PIP_CARE));
     if (rudeText(text)) return inbox.add(who, 'pip', t(PIP_UNKIND));
-    thinking = true; sendButton.disabled = true; paint();
+    const fixed = preparedQuestion(text, t);
+    thinking = true; sendButton.disabled = true; suggestion.setAttribute('aria-disabled', 'true'); paint();
     let answer = null, resting = /** @type {string | null | undefined} */ (undefined);
+    let next = fixed?.next || 'rules';
+    // The prepared prompts need neither a private conversation nor a device name.
+    const current = { from: 'you', text: fixed?.question || text };
     try {
-      const r = await api.pipChat(inbox.thread(who).slice(-12).map(({ from, text: m }) => ({ from, text: m })), language(), pipName());
-      // The server's fixed safe line (the second check said no) is shown in the player's language.
-      answer = r.moderated === 'care' ? t(PIP_CARE) : r.moderated === 'unkind' ? t(PIP_UNKIND) : r.reply === PIP_RETHINK ? t(PIP_RETHINK) : r.reply;
+      const r = await api.pipChat(fixed ? [current] : [...context.slice(-11), current], language(), fixed ? 'Pip' : pipName(), canChat());
+      const topic = pipTopic(r.topic);
+      answer = r.moderated === 'care' ? t(PIP_CARE) : r.moderated === 'unkind' ? t(PIP_UNKIND) : r.reply === PIP_RETHINK ? t(PIP_RETHINK) : topic ? t(topic.answer) : r.reply;
+      if (r.next) next = r.next;
       if (r.voiceless) resting = r.voiceless.until;
+      if (!r.moderated && r.reply && r.reply !== PIP_RETHINK && answer) {
+        context = [...context, { from: 'you', text }, { from: 'pip', text: answer }].slice(-11);
+      }
     } catch { /* offline: Pip answers from his own words */ }
-    thinking = false; sendButton.disabled = false;
-    // The month's money for Pip's voice is spent: he says so once, with the day it comes back, then uses his own words.
+    thinking = false; sendButton.disabled = false; suggestion.removeAttribute('aria-disabled');
+    if (!canChat() || store.current()?.id !== who || !inbox.thread(who).some((m) => m.id === turn.id)) return;
     if (resting !== undefined && voiceless.said !== resting) {
       voiceless.said = resting;
       inbox.add(who, 'pip', t(PIP_VOICELESS[voiceless.turn++ % PIP_VOICELESS.length], { date: voiceDay(resting) }));
     }
-    inbox.add(who, 'pip', answer || t(pipAnswer(text), { season: seasonWords() }));
+    suggest(next);
+    inbox.add(who, 'pip', answer || t(fixed?.answer || pipAnswer(text), { season: seasonWords() }), { next });
   };
   // While Pip is answering, Send waits; what you type stays in the box.
   const sendButton = /** @type {HTMLButtonElement} */ (el('button', { class: 'btn primary', type: 'submit', text: t('Send') }));
@@ -469,7 +490,8 @@ function chatBox(who, page = false) {
   paint();
   // Pip says who speaks for him before anyone writes to him (the AI Act's transparency, Art. 50).
   return { el: [el('p', { class: 'chat-note chat-ai', text: t('Pip speaks through ChatGPT for now; one day he hopes to have his own voice, trained on the DAO’s nodes.') }), list,
-    el('p', { class: 'chat-note', text: t('When ChatGPT answers for Pip, your message goes to OpenAI and the game keeps nothing. Never share personal details.') }), form], focus: () => input.focus() };
+    suggestion,
+    el('p', { class: 'chat-note', text: t('ChatGPT answers through OpenAI. Your recent messages may be sent there. Pip remembers only prepared questions and answers in Firebase. Never share personal details.') }), form], focus: () => suggestion.focus() };
 }
 /** @type {HTMLElement | null} */
 let chat = null;
@@ -478,10 +500,10 @@ function openChat() {
   const me = store.current();
   if (!me || !canChat()) return;
   const { look } = pipLook(), box = chatBox(me.id);
-  const sheet = el('section', { class: 'card pipchat', role: 'dialog', 'aria-label': t('Chat with Pip the Bot'), onkeydown: (e) => { if (/** @type {KeyboardEvent} */ (e).key === 'Escape') closeChat(); } }, [
+  const sheet = el('section', { class: 'card pipchat', role: 'dialog', 'aria-label': t('Chat with Pip the Bot'), onkeydown: (e) => { if (/** @type {KeyboardEvent} */ (e).key === 'Escape') closeChat(true); } }, [
     el('header', { class: 'chat-head' }, [
       el('span', { class: `chat-face pip-ring look-${look}`, style: look === 'colour' && me && TEAM_COLORS[/** @type {string} */ (me.team)] ? `--ring-a:${TEAM_COLORS[/** @type {string} */ (me.team)]};--ring-b:${TEAM_TINTS[/** @type {string} */ (me.team)]}` : null }, el('span', { class: 'pipbot-face', html: pipFace(pipName(), '#FFFFFF') })),
-      el('div', { class: 'chat-title' }, [el('strong', { text: pipName() }), el('small', { text: t('Pip the Bot. ChatGPT answers and keeps the talk kind.') })]),
+      el('div', { class: 'chat-title' }, [el('strong', { text: pipName() }), el('small', { text: t('Pip the Bot is coming.') })]),
       el('button', { class: 'theme', type: 'button', 'aria-label': t('Close'), text: '×', onclick: () => closeChat(true) }),
     ]),
     ...box.el,
@@ -2591,7 +2613,8 @@ const pages = {
       plain('Shared games are kept by our own server, in its own database or in Google Firebase (Firestore) in an EU location. Apart from the sign-in screen and the bot check, your browser only ever talks to our server.'),
       plain('A public nickname is checked before it is shown: by our rules and, when it is switched on, by OpenAI’s ChatGPT. Only the nickname is sent, and the check keeps nothing.'),
       plain('From Beta on, each day’s fingerprint number and the DAO members list are also written on a Cosmos blockchain. A blockchain never forgets: after you leave the DAO, its history still shows that your address was a member.'),
-      plain('Your messages with Pip the Bot stay on this device. When you write to Pip, the last few messages go through our server to OpenAI, which checks them and writes Pip’s answer. Our server keeps none of it.'),
+      plain('Your inbox stays on this device. When you write to Pip, the game can send your question and recent accepted messages from this open chat to OpenAI for an answer, review and suggested question. The game server keeps no transcript.'),
+      plain('A prepared question gets the same answer without an OpenAI call. Pip can keep the public English questions and answers in a separate EU Firebase database. It receives no visitor messages, names or identifiers.'),
       plain("Pip's reply is written by an AI service. It is given only the facts of the game: your prophecy, how the board ended, your language and, if you gave it, your age group."),
       plain('To count wins for the leaderboard, your games carry a random player tag. It is not your nickname, and the board shows only a made-up name.'),
       plain('If you report a world or a nickname, we keep what you reported, your reason, your own words and the date. Never your name or your network address: only a code made from the address with a key that is thrown away at midnight, so that one person counts once. Decided reports are erased after six months; the decision itself is kept.'),

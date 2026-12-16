@@ -797,7 +797,7 @@ html.standalone, html.standalone body { overscroll-behavior: none; -webkit-tap-h
 @media (max-width: 420px) { .inbox-badge { top: 8px; inset-inline-end: -4px; min-width: 0; width: 10px; height: 10px; padding: 0; font-size: 0; } } /* a dot where the menu is tight; Pip's own badge shows the number */
 .inbox-badge[hidden] { display: none; }
 
-.pipchat { position: fixed; z-index: 30; inset-inline-end: clamp(8px, 3vw, 40px); bottom: calc(var(--hud-h, 120px) + 86px); width: min(380px, calc(100vw - 16px)); max-height: min(560px, calc(100dvh - var(--hud-h, 120px) - 110px));
+.pipchat { position: fixed; z-index: 30; inset-inline-end: clamp(8px, 3vw, 40px); bottom: calc(var(--hud-h, 120px) + 86px); width: min(380px, calc(100vw - 16px)); max-height: min(660px, calc(100dvh - var(--hud-h, 120px) - 102px)); overflow: auto; overscroll-behavior: contain;
   display: flex; flex-direction: column; gap: 8px; padding: 14px; box-shadow: 0 12px 32px rgba(30, 42, 68, 0.3); }
 .chat-head { display: flex; align-items: center; gap: 10px; }
 .chat-face { width: 48px; height: 48px; flex: none; padding: 4px; }
@@ -812,6 +812,15 @@ html.standalone, html.standalone body { overscroll-behavior: none; -webkit-tap-h
 .msg.from-you { align-self: flex-end; background: var(--sea); color: #fff; border-end-end-radius: 4px; }
 .msg.thinking p { font-style: italic; color: var(--busy); }
 .chat-note { margin: 0; font-size: 12px; color: var(--muted); }
+.chat-suggestion { width: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; text-align: start; padding: 9px 12px; min-height: 46px; border: 2px solid currentColor; border-radius: 14px; background: var(--paper); color: var(--ink); font: inherit; cursor: pointer; }
+.chat-suggestion span { font-size: .85em; }
+.chat-suggestion strong { flex: 1 1 10em; overflow-wrap: anywhere; }
+.chat-suggestion:is(:focus-visible,:hover) { outline: 3px solid var(--gold); outline-offset: 1px; }
+.chat-suggestion[aria-disabled] { cursor: progress; }
+.pipchat > :not(.chat-list) { flex-shrink: 0; }
+@media (max-width: 480px), (max-height: 700px) {
+  .pipchat { bottom: 8px; max-height: calc(100dvh - 16px); }
+}
 .chat-form { display: flex; gap: 8px; }
 .chat-form input { flex: 1; min-width: 0; min-height: 48px; font: inherit; font-size: 16px; padding: 0 12px; border-radius: 12px; border: 2px solid var(--ink); background: var(--paper); color: var(--ink); }
 .chat-form .btn { min-height: 48px; padding: 0 16px; }

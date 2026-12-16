@@ -12,6 +12,8 @@ import { createRun, createWorld, mosaic, newGameId, place, placeContinued, sizes
 import { worldFacts } from '../public/traits.js';
 import { AGE_GROUPS, VALUES, LANGUAGES, MILESTONE, PRIVACY_CONTACT } from '../public/config.js';
 import { createPipWriter, createPipChat, CHAT_TURNS, CHAT_TEXT_MAX } from './pip.js';
+import { openPipLibrary } from './pip-library.js';
+import { pipTopic, preparedQuestion } from '../public/pip-chat.js';
 import { createOffice } from './office.js';
 import { createOfficeApi } from './office-api.js';
 import { createBookNftApi, loadBookPasses } from './book-nfts.js';
@@ -62,6 +64,7 @@ import { daoMessage, dayLedger, gameProof, merklePath, verifyWalletSignature } f
  * @property {ReturnType<typeof createGoogleVerifier>} [google]
  * @property {string} [accountSecret]
  * @property {boolean} [requireAccount]
+ * @property {Awaited<ReturnType<typeof openPipLibrary>>} [pipLibrary]
  * @property {ReturnType<typeof createPipChat>} [pipChat]
  * @property {number} [chatDailyCap]
  * @property {string[]} [prefixes] the wallet address prefixes accepted for the DAO
@@ -176,7 +179,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
   adminToken = process.env.ADMIN_TOKEN || '', pipWriter = createPipWriter({ purse: office.purse }),
   trustProxy = process.env.TRUST_PROXY === '1', minGroup = 5, pipDailyCap = capFrom(process.env.PIP_DAILY_CAP),
   nicknames = createNicknameGate({ ai: createNicknameAi({ purse: office.purse }) }), chain = null,
-  turnstile = createTurnstile(), google = createGoogleVerifier(), accountSecret: givenSecret = process.env.ACCOUNT_SECRET || '', requireAccount = false, pipChat = createPipChat({ purse: office.purse }), chatDailyCap = capFrom(process.env.PIP_CHAT_DAILY_CAP ?? '1000'),
+  turnstile = createTurnstile(), google = createGoogleVerifier(), accountSecret: givenSecret = process.env.ACCOUNT_SECRET || '', requireAccount = false, pipLibrary = null, pipChat = createPipChat({ purse: office.purse }), chatDailyCap = capFrom(process.env.PIP_CHAT_DAILY_CAP ?? '1000'),
   prefixes = (process.env.DAO_PREFIXES || 'cosmos').split(',').map((p) => p.trim()).filter(Boolean),
   trackedAddresses = TRACKED_ADDRESSES, gamesDailyCap = capFrom(process.env.GAMES_DAILY_CAP ?? '200'), chatVisitorCap = capFrom(process.env.PIP_CHAT_VISITOR_CAP ?? '100'),
   reportVisitorCap = 20, reportDailyCap = 5000, guardian = null, owners = [], viewers = [], officeDomain = process.env.OFFICE_DOMAIN || 'gameoflife.digital', mintsDailyCap = Number(process.env.MINTS_DAILY_CAP) || 500, bookPasses = null, bookNftContract = process.env.BOOK_NFT_CONTRACT || null,
@@ -626,9 +629,15 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
     // Answers: { reply } from ChatGPT, { moderated: 'unkind' | 'care' } when the message is stopped, or { reply: null } when
     // the chat AI is off, busy or out of its daily allowance: then the browser answers with Pip's built-in words.
     if (parts[1] === 'pip' && parts[2] === 'chat' && parts.length === 3 && req.method === 'POST') {
+      // A browser on another site cannot borrow this API. A self-declaration is never age verification.
+      if (origin && !APP_ORIGINS.has(origin) && origin !== 'https://' + req.headers.host &&
+          !(origin === 'http://' + req.headers.host && /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin))) {
+        return send(res, 403, { error: 'Open the chat in the game.' });
+      }
       if (tooMany(req)) return send(res, 429, { error: 'Too many messages at once. Try again in a minute.' });
       const body = await bodyOf(req, res);
       if (!body) return;
+      if (body.adult !== true) return send(res, 403, { error: 'The game chat is for adults.' });
       /** @type {({ from?: unknown, text?: unknown } | null)[]} */
       const raw = Array.isArray(body.messages) ? body.messages.slice(-CHAT_TURNS) : [];
       // Only messages from Pip or the player, with some text, are kept.
@@ -638,11 +647,25 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
       if (!last || last.from !== 'you') return send(res, 400, { error: 'A chat needs a message from you.' });
       if (needsCare(last.text)) return send(res, 200, { moderated: 'care' });
       if (rudeText(last.text)) return send(res, 200, { moderated: 'unkind' });
+      // The public FAQ works even without a key. Only its fixed topic IDs ever reach the library.
+      const remember = (/** @type {string} */ id) => {
+        void pipLibrary?.remember(id).catch(() => { /* Keep serving the local copy. */ });
+      };
+      const fixed = preparedQuestion(last.text);
+      if (fixed) {
+        remember(fixed.id);
+        return send(res, 200, { reply: fixed.answer, topic: fixed.id, next: fixed.next });
+      }
       if (!pipChat || !chatVisitorAllowed(visitor(req)) || !chatAllowed()) return send(res, 200, { reply: null });
       const language = typeof body.language === 'string' && Object.hasOwn(LANGUAGES, body.language) ? body.language : 'en';
       const pipName = typeof body.pipName === 'string' && /^Pip #[0-9A-Z]{4}$/.test(body.pipName) ? body.pipName : 'Pip';
       // The second check of Pip's reply is one more call to OpenAI: it counts in the server's allowance (chatAllowed), never in the visitor's.
-      try { return send(res, 200, await pipChat({ messages, language, pipName, budget: chatAllowed })); } catch { return send(res, 200, { reply: null }); }
+      try {
+        const safe = messages.filter((m) => !needsCare(m.text) && !rudeText(m.text));
+        const result = await pipChat({ messages: safe, language, pipName, budget: chatAllowed });
+        if ('topic' in result && result.topic && pipTopic(result.topic)?.answer === result.reply) remember(result.topic);
+        return send(res, 200, result);
+      } catch { return send(res, 200, { reply: null }); }
     }
 
     // ---------- registration: the bot check, Google sign-in, sessions ----------
@@ -1007,9 +1030,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const viewers = (process.env.OFFICE_VIEWER_WALLETS || '').split(',').map((w) => w.trim()).filter(Boolean);
   // Leave the guardian disconnected until files can be erased reliably. The previous flag cannot reopen uploads.
   if (process.env.KIDS_POSTCARDS === '1') console.warn('Postcard uploads are disabled. The old KIDS_POSTCARDS setting is ignored.');
-  for (const model of [process.env.OPENAI_MODEL, process.env.PIP_REVIEW_MODEL, process.env.GUARDIAN_MODEL].filter(Boolean)) {
+  for (const model of [process.env.OPENAI_MODEL, process.env.PIP_REVIEW_MODEL, process.env.PIP_MEMORY_MODEL, process.env.GUARDIAN_MODEL].filter(Boolean)) {
     const { priceOf } = await import('./office.js');
-    if (!priceOf(/** @type {string} */ (model), pricesFrom(process.env.OPENAI_PRICES))) console.warn(`No price is known for ${model}, so it is never called (its cost could not be capped). Add it to OPENAI_PRICES.`);
+    if (!priceOf(/** @type {string} */ (model), pricesFrom(process.env.OPENAI_PRICES))) console.warn(`An unpriced model is disabled. Check OPENAI_PRICES before enabling it.`);
   }
   // The forum's and the wiki's sign-in through the game (deploy/community-setup.sh writes these two settings).
   const { clientsFrom } = await import('./oidc.js');
@@ -1033,7 +1056,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const mintCheck = createMintCheckFromEnv(process.env);
   const forumEraseKey = process.env.FORUM_ERASE_API_KEY || '';
   const forumErase = forumEraseKey && /^https:\/\/[a-z0-9.-]+$/.test(forumUrl) ? { forumUrl, key: forumEraseKey } : null;
-  createServer({ store, chain, adminToken, requireAccount: process.env.ALLOW_ANONYMOUS_GAMES !== '1', office, owners, viewers, guardian: null, postcardsOpen: false, oidc, forumVoice, forumErase, wallets, bookPasses, mintCheck,
+  const pipLibrary = await openPipLibrary();
+  createServer({ store, chain, adminToken, pipLibrary, requireAccount: process.env.ALLOW_ANONYMOUS_GAMES !== '1', office, owners, viewers, guardian: null, postcardsOpen: false, oidc, forumVoice, forumErase, wallets, bookPasses, mintCheck,
     postcardDir: process.env.POSTCARD_DIR || path.join(ROOT, 'data', 'postcards') }).listen(port, '127.0.0.1', () => {
     console.log(`Violet Night is running on http://localhost:${port} (storage: ${store.kind}${chain ? `, chain: ${chain.status().chainId}` : ''})`);
     if (chain) chain.start();
