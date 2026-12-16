@@ -1,8 +1,8 @@
 # malign.tech: Pip's workshop (teenagers)
 
-*Last updated: 15 December 2026, afternoon (after the ToPublish work). Paths in backticks are paths in theRaven-cod3X/mgmt--the-kids-3.*
+*The 16 December 2026 review describes proposed changes. The 15 December assessment below stands pending live verification.*
 
-**Readiness today: 7.5 / 10** (6 in the morning; the twelve station puzzles are built). Criteria for 10 are in [READINESS.md](../analysis/READINESS.md).
+**Readiness on 15 December: 7.5 / 10** (6 in the morning; the twelve station puzzles are built). Criteria for 10 are in [READINESS.md](../analysis/READINESS.md).
 
 ## Who it is for
 
@@ -14,18 +14,18 @@ Teenagers, 13 to 17. They are too young for the adults' game (crypto, DAO), but 
 | --- | --- | --- |
 | **Pip's workshop** | `playground/teens.html`, `teens.js`, `life-toy.js` | A 16 by 16 board with *Play*, *One step*, *Random start*, *Clear* and a speed slider; generation and living-cell counters. *Make a prophecy*: draw or pick a pattern, say *Life goes on* or *It dies out*, and the page judges it on the device. The three rules, seven patterns to try, *Why it matters* (Conway, 1970; clocks and computers built inside Life), and *Look inside* (a link to the open-source code). **Twelve stations**, one for each stage of the roadmap, with its animal, its phase and the line of its Greek story, each a puzzle checked by the same rules (`stations.js`): a still life, a still life of six, a beat of three, a hopper, the dragon's teeth, a block that heals, a flyer, the horn of plenty, straight wings, a dawn that waits, a shape that comes home, and all the heroes together. A solved station gets a stamp until the page is closed. **When you turn 18** says the adults' game opens then, without linking to it. |
 | **Pip needs help** | `playground/pip-help.js` | Lists the workshop, the garden, the idea box and the roadmap. |
-| **Community** | `playground/community.html` | The same page as the garden's: adult doors behind a guardian's question. |
+| **Community** | `playground/community.html`, `teens-talk.html` | Local prompts for discussion away from the screen. Adult services remain closed. |
 
 ## The user journey
 
 1. A teenager picks *Teenagers* on Mars.
 2. They draw or pick a pattern, make a prophecy, and watch the rules decide; then they work through the stations' puzzles. Stamps and the score live only until the page closes.
-3. Curious ones read *Why it matters* and follow *Look inside* to GitHub (GitHub's own rule is 13+).
+3. *Look inside* opens `life-toy.js` on this site. Shop goes directly to `shop.malign.tech` for a local postcard.
 4. At 18 they can play the adults' game; nothing carries over, by design.
 
 ## Current state
 
-- Built and tested; keeps nothing and sends nothing (same checks as the garden).
+- The proposed workshop and idea box have no accounts, tracking, payments or postcard uploads. Caddy restricts files by host. A fragment cannot expose the adult catalogue or verify age.
 - The prophecy is the heart of the adults' game, so teenagers learn the real thing.
 - Twelve station puzzles give a path to follow, one per roadmap stage; every station accepts a right answer and refuses a wrong one with a reason (`playground/stations.js`, `test/places.test.js`). No timer, no streak, nothing kept.
 - The pattern library is still seven patterns.
