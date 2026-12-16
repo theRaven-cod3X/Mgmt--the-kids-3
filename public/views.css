@@ -31,3 +31,16 @@
 @media (forced-colors: active) { .views summary, .views-panel, .views-age { border-color: CanvasText; } }
 /* the page keeps clear of the button at the bottom */
 body:has(.views) { padding-bottom: 76px; }
+
+/* The guide and forum work with scripts off. Static copies can use #seniors without the server. */
+html:not(.slow) body:not(#seniors:target) .views-large,
+html.slow .views-regular,
+#seniors:target .views-regular { display: none; }
+#seniors:target { font-size: 21px; }
+#seniors:target .demo :is(p, li, summary, td, th, small, a),
+html.slow .demo :is(p, li, summary, td, th, small, a) { font-size: max(19px, 1rem); line-height: 1.6; }
+html.slow #seniors .views [data-slow="1"],
+#seniors:target .views [data-slow="1"],
+html:not(.slow) #seniors:not(:target) .views [data-slow="0"] { background: var(--v-gold); color: var(--v-on-gold) !important; }
+#seniors:target .views *, html.slow .views * { transition: none; }
+.views-panel { overscroll-behavior: contain; }

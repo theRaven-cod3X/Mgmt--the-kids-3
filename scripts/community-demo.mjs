@@ -54,22 +54,28 @@ const people = () => `        <h3>Pip's heroes</h3>
 // The view switch at the bottom of the game site's community pages: the same four ages as on Pip's sites, each leading
 // to the matching page for that age. Plain links in a <details>, so it needs no script: a talk page leads kids and
 // teenagers to their own talk corners (they never post in the forum), and the guide leads them to their island of
-// Pip's map. Adults and seniors read these pages as they are.
+// Pip's map. The forum and guide also use a CSS target for copies served without the game's server.
 /** @type {Record<string, Record<string, [string, string]>>} */
 const VIEWS = {
-  talk: { kids: [`https://malign.me/kids-talk.html`, 'their talk corner'], teens: [`https://malign.tech/teens-talk.html`, 'their talk corner'], adults: ['forum.html#adults', 'the forum'], seniors: ['forum.html#adults', 'the forum'] },
-  books: { kids: ['https://shop.malign.me', 'the kids’ shop'], teens: ['https://shop.malign.tech', 'the teens’ shop'], adults: ['', 'this page'], seniors: ['', 'this page'] },
-  guide: { kids: [`${PIP}/map.html#kids`, 'their island of Pip’s map'], teens: [`${PIP}/map.html#teens`, 'their island of Pip’s map'], adults: ['', 'this page'], seniors: ['', 'this page'] },
+  talk: { kids: ['https://malign.me/kids-talk.html', 'their talk corner'], teens: ['https://malign.tech/teens-talk.html', 'their talk corner'] },
+  books: { kids: ['https://malign.me/pip-books.html', 'Pip’s little books'], teens: ['https://malign.tech', 'the workshop'] },
+  guide: { kids: [`${PIP}/map.html#kids`, 'their island of Pip’s map'], teens: [`${PIP}/map.html#teens`, 'their island of Pip’s map'] },
 };
 const AGES = [['kids', '🌱', 'Kids', 'under 13'], ['teens', '🔧', 'Teens', '13 to 17'], ['adults', '🎮', 'Adults', '18 and over'], ['seniors', '🫖', 'Seniors', 'bigger and slower']];
-/** @param {'talk' | 'guide' | 'books'} kind @param {boolean} [onForum] the forum itself, where the adults' choice is this page */
-const views = (kind, onForum = true) => `<details class="views">
-  <summary><span aria-hidden="true">🎮</span> <span class="views-word">View: Adults</span> <span class="views-caret" aria-hidden="true">▴</span></summary>
+/** @param {'talk' | 'guide' | 'books'} kind @param {boolean} [plain] */
+const views = (kind, plain = false) => `<details class="views">
+  <summary><span class="views-regular"><span aria-hidden="true">🎮</span> Adults</span><span class="views-large"><span aria-hidden="true">🫖</span> Seniors</span> <span class="views-caret" aria-hidden="true">▴</span></summary>
   <div class="views-panel">
     <h2>Who’s looking?</h2>
     <p>These pages are for adults, 18 and over. Switch the view, and Pip takes you to the matching page:</p>
     <ul>
-${AGES.map(([key, icon, name, who]) => { const [href, to] = VIEWS[kind][key]; const here = !href || (onForum && kind === 'talk' && href.startsWith('forum.html')); return `      <li><a class="views-age" href="${href || '#'}"${here ? ' aria-current="page"' : ''}><span aria-hidden="true">${icon}</span><b>${name}</b><small>${who}</small><span class="views-to">${here ? 'You are here' : `To ${to}`}</span></a></li>`; }).join('\n')}
+${AGES.map(([key, icon, name, who]) => {
+    const slow = key === 'seniors' ? '1' : '0';
+    const same = '?slow=' + slow + (plain && slow === '1' ? '#seniors' : '');
+    const [href, label] = VIEWS[kind][key] || [same, ''];
+    const action = label ? 'To ' + label : slow === '1' ? 'Larger text' : 'Standard text';
+    return `      <li><a class="views-age" href="${href}"${label ? '' : ` data-slow="${slow}"`}><span aria-hidden="true">${icon}</span><b>${name}</b><small>${who}</small><span class="views-to">${action}</span></a></li>`;
+  }).join('\n')}
     </ul>
   </div>
 </details>`;
@@ -172,8 +178,8 @@ function fill(html, name, body) {
 export function demos() {
   const read = (/** @type {string} */ f) => readFileSync(new URL(`../public/${f}`, import.meta.url), 'utf8');
   return {
-    'forum.html': fill(fill(read('forum.html'), 'rooms', rooms()), 'views', views('talk')),
-    'wiki.html': fill(fill(fill(fill(read('wiki.html'), 'seats', seats()), 'stations', stations()), 'people', people()), 'views', views('guide')),
+    'forum.html': fill(fill(read('forum.html'), 'rooms', rooms()), 'views', views('talk', true)),
+    'wiki.html': fill(fill(fill(fill(read('wiki.html'), 'seats', seats()), 'stations', stations()), 'people', people()), 'views', views('guide', true)),
     'community.html': fill(read('community.html'), 'views', views('talk', false)),
     'books.html': fill(read('books.html'), 'views', views('books')),
     'patrons.html': patronIndex(),

@@ -983,6 +983,13 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
     if (!full_.startsWith(PUBLIC + path.sep)) { res.writeHead(403); return res.end(); }
     let data;
     try { data = await readFile(full_); } catch { res.writeHead(404, { 'content-type': 'text/plain', 'cache-control': 'no-cache' }); return res.end('Not found'); }
+    // Both demos are script-free. Keep the larger reading style when a section replaces #seniors.
+    // Only fixed strings from these pages are changed. The ETag below covers the resulting bytes.
+    if ((url.pathname === '/forum.html' || url.pathname === '/wiki.html') && url.searchParams.get('slow') === '1') {
+      data = Buffer.from(data.toString('utf8')
+        .replace('<html lang="en">', '<html lang="en" class="slow calm">')
+        .replaceAll('href="forum.html#room-', 'href="forum.html?slow=1#room-'));
+    }
     // The page itself is checked with the server on every visit; its other files may be reused for a few minutes.
     // Either way an unchanged file is answered with 304 and no body.
     const etag = `"${createHash('sha256').update(data).digest('base64url').slice(0, 27)}"`;

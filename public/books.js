@@ -3,6 +3,7 @@
 // Every book is also an NFT (server/book-nfts.js): only for a grown-up with the book's access code and MetaMask, one per wallet,
 // as an original or as a branch of another NFT. An NFT's QR code opens this page at #nft=<token>, which shows its record.
 import { adultVisit } from './gate.js';
+import { setupViews } from './views.js';
 import { BOOKS } from './config.js';
 import { PRINT_LEVELS, SIGNED_EDITION, priceText } from './tags.js';
 import { mountHelp } from './pip-help.js';
@@ -165,4 +166,5 @@ function destination() {
 destination();
 window.addEventListener('hashchange', destination);
 // Pip, nearly on Earth, asks for help here too: the adults' list, with the game on this very site.
-mountHelp({ audience: 'adults', links: { life: './' } });
+setupViews();
+mountHelp({ audience: 'adults', links: { life: document.documentElement.classList.contains('slow') ? './?slow=1' : './' } });

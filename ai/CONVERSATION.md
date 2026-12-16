@@ -629,6 +629,17 @@ release remain pending. See [the review notes](agents/codex.md).
 forum and hosting reviews on separate branches. Leave all default branches and production untouched.
 The release still requires approval and a verified external cache for the garden's 33 public downloads.
 
+## 88. 16 Dec 2026, connected views and Pip’s questions
+
+> Improve the navigations. Make sure that the subdomains and domains are interconnected and relevant for the specific age groups. But the message remains the same. Pip the bot is coming.
+
+> ChatGPT will have three agents, one for Pip, one for Pip review and one for Pip's memory in Firebase. Make sure that we can put environment variables into Hostinger account and VPS
+
+**Review design.** Children and teens open prepared questions on their own pages. Adult chat offers a
+suggested question and a consistent answer to common prompts. ChatGPT can choose the next question.
+Only the prepared catalog can be stored in a separate Firebase database. The owner configures the
+service in the VPS terminal. Production settings and release approvals have not changed.
+
 ## How Claude answered, in short
 
 - Built what was clear at once; asked only where a wrong guess was costly or touched the rules (the four account questions).
