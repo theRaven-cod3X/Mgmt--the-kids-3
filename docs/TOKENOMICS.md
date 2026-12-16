@@ -10,7 +10,7 @@
 
 ## The numbers
 
-Total supply at genesis: **11,666,667 dukáty** (11,666,667,000,000 micro-dukáty, `udukat`).
+Total supply at genesis: **11,666,667 dukáty** (11,666,667,000,000 micro-dukáty, `udukat`). It is the supply **at genesis**, not a cap: inflation adds new dukáty for those who stake, 2% a year (about 12.38 million after three years), and no vote can set more than 5% (at most about 13.51 million after three years). `supplyAfter()` in `public/economy.js` counts it. The genesis fixes `x/mint` to one number (`inflation_min` = `inflation_max` = 0.02), not the SDK's moving rate.
 
 | Pool | Share of all | Dukáty | What it is for |
 |---|---:|---:|---|

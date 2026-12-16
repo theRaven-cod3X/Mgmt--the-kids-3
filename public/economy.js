@@ -122,6 +122,18 @@ export function changeMoney(rules, changes) {
   return Object.freeze(next);
 }
 
+/**
+ * The supply after some whole years of inflation, compounded yearly and rounded down. 11,666,667 is the supply at
+ * genesis, not a cap: at 2% it is about 12.38 million after three years, and no vote can make it grow faster than
+ * 5% a year (Claude's DAO audit, D10).
+ * @param {bigint} supply @param {number} years @param {number} [inflation]
+ */
+export function supplyAfter(supply, years, inflation = MONEY.inflation) {
+  let s = supply;
+  for (let y = 0; y < years; y++) s += yearlyIssue(s, { ...MONEY, inflation });
+  return s;
+}
+
 /** New dukáty for one year at the current inflation, rounded down. @param {bigint} supply @param {Readonly<MoneyRules>} [rules] */
 export const yearlyIssue = (supply, rules = MONEY) => supply * BigInt(Math.round(rules.inflation * 1_000_000)) / 1_000_000n;
 
