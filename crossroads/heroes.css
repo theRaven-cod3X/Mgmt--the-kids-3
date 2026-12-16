@@ -1,42 +1,65 @@
 /* Pip's heroes on malign.io (heroes.html, hero-<key>.html): the journey's night sky (journey.css), each hero's symbol
    drawn in cells that come alive one by one, and the game's bar to move between them: orange back, round middle, green on. */
+.heroes .j-top { margin-top: 16px; }
+.heroes main a:focus-visible { outline: 3px solid #8DB9E6; outline-offset: 3px; }
+.heroes main a { scroll-margin-block: calc(var(--vn-top) + 10px) calc(var(--vn-hud) + 10px); }
+.heroes h1 { font-size: clamp(32px, 8vw, 52px); text-wrap: balance; }
 .h-kicker { margin: 0; font-size: 14px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--orange); }
 .h-title { margin: 4px 0 0; font-size: 20px; font-weight: 700; color: var(--soft); }
-.h-top h1 { font-size: clamp(34px, 8vw, 52px); }
-.h-stage { margin: 18px auto 0; max-width: 340px; padding: 18px; border: 3px solid var(--line); border-radius: 26px; text-align: center;
+.h-profile { display: grid; align-items: center; gap: 18px; margin-top: 18px; }
+.h-profile .h-dedication { margin-top: 0; }
+@media (min-width: 640px) {
+  .h-profile { grid-template-columns: 35% minmax(0, 1fr); }
+}
+.h-stage { margin: 0 auto; max-width: 248px; padding: 14px; border: 3px solid var(--line); border-radius: 26px; text-align: center;
   background: radial-gradient(circle at 20% 25%, #fff 1px, transparent 1.6px) 0 0 / 54px 54px, radial-gradient(circle at 70% 70%, var(--gold) 1px, transparent 1.6px) 0 0 / 84px 84px, rgba(10, 20, 48, 0.8); }
 .h-stage.memory { border-color: var(--gold); } .h-stage.way { border-color: var(--orange); } .h-stage.reached { border-color: var(--leaf); }
 .h-stage figcaption { margin-top: 10px; font-size: 14px; color: var(--soft); }
 .h-art { display: block; width: 100%; height: auto; }
+.h-stage .h-art { max-width: 176px; margin: auto; }
 .h-art rect { transform-box: fill-box; transform-origin: center; }
 @media (prefers-reduced-motion: no-preference) {
-  .h-art rect { animation: h-cell 0.5s cubic-bezier(.2, .9, .3, 1.3) var(--d) both; }
-  .h-art.wave rect { animation: h-cell 0.5s cubic-bezier(.2, .9, .3, 1.3) var(--d) both, h-wave 2.8s ease-in-out calc(1.4s + var(--x) * 0.08s) infinite; }
+  .h-art rect { animation: h-cell 0.32s cubic-bezier(.2, .9, .3, 1.3) var(--d) both; }
+  .h-art.wave rect { animation: h-cell 0.32s cubic-bezier(.2, .9, .3, 1.3) var(--d) both, h-wave 1.6s ease-in-out calc(0.9s + var(--x) * 0.04s); }
   .h-card:hover .h-art rect { animation: h-cell 0.4s ease-out calc(var(--d) * 0.5) both; }
 }
 @keyframes h-cell { from { opacity: 0; transform: scale(0) rotate(45deg); } }
 @keyframes h-wave { 50% { transform: translateY(-3px); } }
 .h-state { display: inline-block; margin-top: 6px; font-size: 14px; font-weight: 800; color: var(--soft); }
-.h-state.big { display: block; text-align: center; margin-top: 14px; font-size: 18px; color: var(--ink); }
+.h-dedication .h-state.big { display: block; margin-top: 14px; font-size: 16px; }
 .h-dedication { margin-top: 18px; padding: 16px 18px; border: 2px solid var(--line); border-radius: 18px; background: rgba(15, 27, 61, 0.7); }
 .h-dedication h2 { margin: 0; font-size: 22px; color: var(--gold); }
-.h-dedication p { font-size: 19px; }
-.h-note { margin-top: 18px; font-size: 14px; color: var(--soft); }
+.h-dedication p { font-size: 18px; line-height: 1.55; }
+.h-note { margin-top: 18px; font-size: 16px; color: var(--soft); }
 /* the game's bar: back in orange, all of them in the round middle, on in green */
-.h-bar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; margin-top: 20px; }
+.h-bar { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 10px; margin-top: 20px; }
 .h-bar a { min-height: 56px; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 6px 12px; border-radius: 16px; font-weight: 800; text-decoration: none; text-align: center; line-height: 1.15; }
 .h-bar span { font-size: 26px; line-height: 1; }
 .h-prev { background: #E39B1C; border: 2px solid #A35400; color: #1E2A44 !important; }
 .h-next { background: #1F7A45; border: 2px solid #14532F; color: #FFFFFF !important; }
 .h-all { width: 64px; height: 64px; min-height: 0 !important; padding: 0 !important; border-radius: 50% !important; border: 3px solid var(--ink); background: var(--sky); color: var(--gold) !important; }
-.h-bar a:hover { filter: brightness(1.1); }
+.h-bar a:hover { outline: 2px solid var(--ink); outline-offset: 2px; }
+.h-bar small { display: none; }
+@media (max-width: 519px) {
+  .h-bar { gap: 6px; }
+  .h-bar a { gap: 3px; padding: 6px 4px; }
+  .h-bar b { display: none; }
+  .h-bar small { display: inline; font-size: 15px; }
+  .h-all { width: 52px; height: 52px; }
+}
 /* all of them */
-.h-grid { list-style: none; margin: 22px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
-.h-card { height: 100%; display: grid; align-content: start; justify-items: center; gap: 2px; padding: 12px 10px; border: 2px solid var(--line); border-radius: 18px; background: rgba(15, 27, 61, 0.7); color: var(--ink); text-decoration: none; text-align: center; }
+.h-grid { list-style: none; margin: 22px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(154px, 1fr)); gap: 12px; }
+.h-card { height: 100%; display: grid; grid-template-rows: auto auto 1fr auto; justify-items: center; gap: 2px; padding: 12px 10px; border: 2px solid #7586B3; border-radius: 18px; background: #1D2B54; box-shadow: 0 4px 0 #070D21; color: var(--ink); text-decoration: none; text-align: center; }
 .h-card:hover { border-color: var(--orange); }
 .h-card.memory { border-color: rgba(245, 213, 71, 0.6); }
-.h-card b { font-size: 16px; line-height: 1.2; } .h-card small { font-size: 13px; color: var(--soft); }
+.h-card b { font-size: 16px; line-height: 1.2; } .h-card small { font-size: 14px; color: var(--soft); }
 .h-art.small { width: 96px; margin-bottom: 6px; }
+@media (max-width: 519px) {
+  .h-grid { grid-template-columns: minmax(0, 1fr); }
+  .h-card { grid-template-columns: 64px minmax(0, 1fr); grid-template-rows: auto auto auto; align-items: center; justify-items: start; text-align: start; column-gap: 12px; }
+  .h-art.small { grid-row: span 3; width: 64px; margin: 0; }
+  .h-state { margin-top: 2px; }
+}
 .h-count { margin-top: 18px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .h-track { display: inline-flex; gap: 4px; } .h-track span { width: 18px; height: 8px; border-radius: 4px; background: var(--line); } .h-track span.done { background: var(--leaf); }
 .h-letter { border-color: var(--gold); background: radial-gradient(circle at 85% 15%, rgba(245, 213, 71, 0.18), transparent 50%), rgba(15, 27, 61, 0.8); }
@@ -47,5 +70,5 @@
 .h-stage figcaption { display: inline-block; padding: 4px 10px; border-radius: 10px; background: rgba(10, 20, 48, 0.92); }
 /* the heroes' neighbours: the muses, the music and the map */
 .h-also { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
-.h-also a { min-height: 48px; display: inline-flex; align-items: center; padding: 6px 14px; border: 2px solid var(--line); border-radius: 14px; color: var(--ink); font-weight: 800; text-decoration: none; }
+.h-also a { min-height: 48px; display: inline-flex; align-items: center; padding: 6px 14px; border: 2px solid #7586B3; border-radius: 14px; color: var(--ink); font-weight: 800; text-decoration: none; }
 .h-also a:hover { border-color: var(--orange); }

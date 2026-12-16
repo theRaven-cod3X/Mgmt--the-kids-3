@@ -112,7 +112,7 @@ test('a trail of crumbs on pages under another, and pages in a row turn with the
   assert.match(js, /el\('nav', \{ class: 'vn-crumbs', 'aria-label': 'You are here' \}/);
   assert.match(js, /\[\['🌱 Pip’s garden', 'https:\/\/malign\.me'\], \['💬 Talk corner', ''\]\]/, 'the kids’ trail stays in the garden');
   assert.match(js, /e\.key === 'ArrowLeft'/);
-  assert.match(read('crossroads/muse-gaia.html'), /href="https:\/\/gameoflife\.digital\/patron-earth\.html"/);
+  assert.match(read('crossroads/muse-gaia.html'), /href="\.\/#adults-earth"/);
   assert.match(read('public/patron-earth.html'), /href="https:\/\/malign\.io\/muse-gaia\.html"/, 'and back again');
 });
 
