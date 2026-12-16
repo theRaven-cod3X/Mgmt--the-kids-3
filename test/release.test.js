@@ -123,6 +123,28 @@ test('erasing an account takes the DAO profile of its proven wallet with it, and
   } finally { t.close(); }
 });
 
+test('a signed-in player can download everything kept about them, and nobody else\'s', async () => {
+  const t = await production();
+  try {
+    const me = await t.signUp('g-1'), other = await t.signUp('g-2');
+    const w = wallet();
+    assert.equal((await t.join(w, me.session)).status, 201);
+    await t.call('POST', '/mosaics', { ...GAME, wallet: w.address, answers: { ageGroup: '25-44' } }, me.session);
+    await t.call('POST', '/mosaics', GAME, me.session);
+    await t.call('POST', '/mosaics', GAME, other.session);
+    assert.equal((await t.call('GET', '/account/export')).status, 401);
+    const copy = await (await t.call('GET', '/account/export', undefined, me.session)).json();
+    assert.equal(copy.format, 'violent-night-account/v1');
+    assert.equal(copy.account.userId, me.userId);
+    assert.equal(copy.account.wallet, w.address);
+    assert.equal(copy.games.length, 2, 'only this player\'s games');
+    assert.ok(copy.games.some((g) => g.wallet === w.address && g.ageGroup === '25-44'), 'with the private fields the gallery never shows');
+    assert.equal(copy.dao.address, w.address);
+    const text = JSON.stringify(copy);
+    for (const secret of ['subHash', 'sub_hash', 'deleteHash', 'tag']) assert.ok(!text.includes(`"${secret}"`), `no ${secret}`);
+  } finally { t.close(); }
+});
+
 test('a tag alone opens nothing: only the signed-in player erases their shared games', async () => {
   const t = await production();
   try {
