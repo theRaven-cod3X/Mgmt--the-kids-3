@@ -1,5 +1,6 @@
 // Exercise the real controls with local stand-ins for the page, the clock and Web Audio.
 import test from 'node:test';
+import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 
 test('only Play starts a tune, and a stopped or hidden page stays quiet', async (t) => {
@@ -74,4 +75,14 @@ test('only Play starts a tune, and a stopped or hidden page stays quiet', async 
   await Promise.resolve();
   assert.equal(timers.size, 0, 'a delayed audio start cannot undo Stop');
   assert.equal(el.play['aria-label'], 'Play the music');
+});
+
+test('the game remembers volume but only an explicit music control can start playback', () => {
+  const app = readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  const store = readFileSync(new URL('../public/store.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(store, /gol\.sound|wantsSound/);
+  assert.match(app, /sound\.setVolume\(store\.musicVolume\(\)\)/);
+  assert.match(app, /async function toggleMusic\(\) \{[^}]*await sound\.turnOn\(\)/);
+  assert.equal(app.match(/sound\.turnOn\(/g)?.length, 1);
+  assert.equal(app.match(/onclick: toggleMusic/g)?.length, 2);
 });
