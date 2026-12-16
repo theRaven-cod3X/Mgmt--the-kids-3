@@ -52,7 +52,7 @@ test('an empty board is empty, one seed dies, and a board at the cap is still al
 
 const files = (dir) => readdirSync(path.join(ROOT, dir)).map((f) => [`${dir}/${f}`, readFileSync(path.join(ROOT, dir, f), 'utf8')]);
 const ALLOWED = ['https://malign.io', 'https://malign.me', 'https://malign.tech', 'https://malign.shop', 'https://gameoflife.digital', 'https://gameoflife.digital/?slow=1', 'https://github.com/theRaven-cod3X/mgmt--the-kids-3/discussions/categories/ideas', 'https://gameoflife.digital/books.html', 'https://github.com/theRaven-cod3X/mgmt--the-kids-3',
-  'https://shop.malign.me', 'https://shop.malign.tech', 'https://shop.gameoflife.digital', 'https://gameoflife.digital/community.html', 'https://malign.me/kids-talk.html', 'https://malign.tech/teens-talk.html', // Pip's map: each age's own shop
+  'https://shop.malign.me', 'https://shop.malign.tech', 'https://shop.gameoflife.digital', 'https://gameoflife.digital/community.html', 'https://malign.me/kids-talk.html', 'https://malign.tech/teens-talk.html', 'https://gameoflife.digital/patron-earth.html', 'https://gameoflife.digital/patron-music.html', // Pip's map: each age's own shop
   'https://github.com/theRaven-cod3X/mgmt--the-kids-3/blob/main/docs/roadmap/ROADMAP.md', 'https://github.com/theRaven-cod3X/mgmt--the-kids-3/blob/main/docs/roadmap/ZODIAC_PRESETS.md'];
 
 test('these pages keep nothing and send nothing', () => {

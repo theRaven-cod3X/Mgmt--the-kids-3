@@ -128,7 +128,7 @@ own.forEach((m) => {
       <h2 id="dedication-title">${m.mythic ? 'A letter, from one myth to another' : 'The dedication'}</h2>
       <p>${esc(m.letter)}</p>\n      <p class="h-from">${m.mythic ? '— the Raven, RTPP 🙏❤️' : '— RTPP 🙏❤️'}</p>
     </section>
-    <nav class="h-bar" aria-label="The muses">
+${m.also ? `    <p class="h-also"><a href="${m.also[0]}">🏛️ ${esc(m.also[1])}</a></p>\n` : ''}    <nav class="h-bar" aria-label="The muses">
       <a class="h-prev" href="muse-${prev.key}.html"><span aria-hidden="true">‹</span> ${esc(prev.who)}</a>
       <a class="h-all" href="muses.html" aria-label="All the muses"><span aria-hidden="true">✨</span></a>
       <a class="h-next" href="muse-${next.key}.html">${esc(next.who)} <span aria-hidden="true">›</span></a>

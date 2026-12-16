@@ -164,3 +164,13 @@
 .vn-view-to { margin-top: 4px; font-size: 13px; font-weight: 800; color: var(--vn-sea); }
 .vn-view-age[aria-current="page"] .vn-view-to { color: var(--vn-gold); }
 .vn-view-close { margin-top: 10px; min-height: 44px; width: 100%; border: 2px solid var(--vn-ink); border-radius: 12px; background: transparent; color: var(--vn-ink); font: inherit; font-weight: 800; cursor: pointer; }
+
+/* The trail of crumbs at the top of a page under another, and the hint for turning pages */
+.vn-crumbs ol { list-style: none; margin: 0 0 6px; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 0; font-size: 15px; font-weight: 800; }
+.vn-crumbs li { display: inline-flex; align-items: center; }
+.vn-crumbs li + li::before { content: '›'; margin: 0 8px; opacity: 0.6; }
+.vn-crumbs a { min-height: 32px; display: inline-flex; align-items: center; color: inherit; opacity: 0.85; text-decoration: underline; text-underline-offset: 3px; }
+.vn-crumbs a:hover { opacity: 1; }
+.vn-crumbs [aria-current="page"] { opacity: 1; }
+.vn-turn-hint { margin: 8px 0 0; text-align: center; font-size: 13px; opacity: 0.75; }
+@media (hover: none) { .vn-turn-hint { display: none; } }
