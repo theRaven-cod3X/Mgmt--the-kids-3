@@ -30,6 +30,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
 import urllib.error
 import urllib.request
@@ -111,11 +112,13 @@ def run(command, env_extra, dry):
 
 
 def set_setting(path, key, value, dry):
-    """Sets KEY=value in a settings file, keeping every other line and its owner and mode."""
+    """Update a single game setting without exposing the other lines, even during a rewrite."""
     say(f'    {key} in {path}')
     if dry:
         return
-    lines = open(path, encoding='utf-8').read().splitlines()
+    with open(path, encoding='utf-8') as settings:
+        st = os.fstat(settings.fileno())
+        lines = settings.read().splitlines()
     out, done = [], False
     for line in lines:
         if line.startswith(key + '='):
@@ -125,13 +128,17 @@ def set_setting(path, key, value, dry):
             out.append(line)
     if not done:
         out.append(f'{key}={value}')
-    st = os.stat(path)
-    tmp = path + '.new'
-    with open(tmp, 'w', encoding='utf-8') as f:
-        f.write('\n'.join(out) + '\n')
-    os.chown(tmp, st.st_uid, st.st_gid)
-    os.chmod(tmp, st.st_mode & 0o777)
-    os.replace(tmp, path)
+    # Create privately from the first byte, even when root's umask allows group reads.
+    tmp = tempfile.NamedTemporaryFile('w', encoding='utf-8', dir=os.path.dirname(path), delete=False)
+    try:
+        with tmp:
+            tmp.write('\n'.join(out) + '\n')
+            os.fchown(tmp.fileno(), st.st_uid, st.st_gid)
+            os.fchmod(tmp.fileno(), st.st_mode & 0o600)
+        os.replace(tmp.name, path)
+    finally:
+        if os.path.exists(tmp.name):
+            os.unlink(tmp.name)
 
 
 def install_wallets(source, dry):
@@ -313,7 +320,7 @@ def main(argv=None):
     if not owners:
         say('  - The back office: run again with --owner-wallets <your MetaMask address>.')
     say('  - OpenAI: accept its data processing terms, then set OPENAI_API_KEY and OPENAI_MODEL in /etc/game/game.env.')
-    say('    Set a monthly budget a little above $30 in OpenAI\'s own settings too.')
+    say('    Review both model prices and spending limits first. See deploy/HOSTINGER.md, Part 2, for Pip and optional Firebase memory.')
     if a.forum:
         say('  - The forum: the SMTP lines in /etc/game/community.env, then run this again. For Pip\'s other voice, deploy/COMMUNITY.md.')
     say('  - The privacy mailbox privacy@<your domain>, and two real phones to try everything on.')

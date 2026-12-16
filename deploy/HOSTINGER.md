@@ -91,7 +91,8 @@ The other way, from your own computer (Terminal on a Mac, PowerShell on Windows)
 ssh root@YOUR_SERVER_IP
 ```
 
-It asks whether you trust the server (type `yes`) and then for the root password.
+On first login, compare the SSH host key fingerprint with the one from the Hostinger browser terminal
+(`ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub` for Ed25519). Accept only a matching key.
 
 *What you should see:* a line that ends in `#`, such as `root@srv123456:~#`. Everything below is typed there.
 
@@ -297,40 +298,117 @@ can still reach their idea boxes at `/ideas.html`.
 4. If a rollback is needed, keep the restrictive Caddy rules active. An older release may leave the shops
    unavailable. Restoring the previous unrestricted file server would expose the mixed shop again.
 
-## Part 2: Add your keys (OpenAI, Google, Cloudflare Turnstile)
+## Part 2. Configure Pip on the Hostinger VPS
 
-All settings and secrets are in one file that only root can read:
+### Find the service settings
 
+Protect the Hostinger account with two-factor authentication. In hPanel, open **VPS → Manage → Overview**
+for the correct VPS, then **Terminal**. Alternatively use SSH with the verified host key as in Part 1.
+Use a private session with recording and screen sharing off. These steps require root.
+
+The game runs under systemd on this VPS. Each time it starts, `game.service` imports
+`/etc/game/game.env`. Hostinger's separate website app variables, a shell `export` and a repository
+`.env` have no effect on this service. The setup script preserves an existing file across updates.
+Check the loaded path and permissions without displaying values.
+
+```sh
+systemctl show game.service --property=EnvironmentFiles
+stat -c '%U:%G %a %n' /etc/game/game.env
 ```
-nano /etc/game/game.env
+
+Look for `/etc/game/game.env` and `root:root 600`. If the file is absent, stop and check the installation
+or recover the original from the encrypted backup. Keep `ADMIN_TOKEN`, `NICKNAME_SECRET` and especially
+`ACCOUNT_SECRET` unchanged. The last one lets the server recognise registered players.
+
+Keep secrets out of terminal commands, chats, logs, setup JSON and Git. Never run this file
+as a shell script. Use [the example](game.env.example) only as a reference.
+
+### Enable ChatGPT for adult chat
+
+First approve API costs, accept OpenAI’s data processing terms including the EU standard contractual
+clauses, and check the player privacy notice. The OpenAI API requires its own project and billing.
+Leave the key and model unset for built-in replies only. Youth sites make no chat requests.
+
+| Setting | What to enter |
+| --- | --- |
+| `OPENAI_API_KEY` | Owner’s restricted OpenAI project key with access to Chat Completions and moderation |
+| `OPENAI_MODEL` | An available model ID for Pip’s voice. The same setting also enables other game AI features, including public nickname checks |
+| `PIP_REVIEW_MODEL` | Optional model ID for the independent safety and accuracy review. Defaults to `OPENAI_MODEL` |
+| `PIP_MEMORY_MODEL` | Optional model ID to select the next question from the approved list. Defaults to `OPENAI_MODEL` |
+| `PIP_VOICE_MONTHLY_USD` | Shared voice budget in USD, default 20. Set to 0 to stop paid voice calls |
+| `PIP_CHAT_DAILY_CAP` | Daily chat model allowance, default 1000. A reply can use multiple calls |
+| `PIP_CHAT_VISITOR_CAP` | Daily message limit per visitor, default 100 |
+| `PIP_DAILY_CAP` | Separate daily allowance for replies after games, default 500 |
+
+Choose models that support Structured Outputs. Verify prices against [OpenAI’s current rates](https://developers.openai.com/api/docs/pricing/)
+and [the built-in table](../server/office.js). For overrides, use the single-quoted `OPENAI_PRICES` JSON
+format in the example with real model IDs and USD per million input and output tokens. Unknown prices
+block paid calls. The planner is optional and uses the voice budget only when there is room after the
+required checks. Daily limits reset at UTC midnight. Configure project budget alerts too.
+
+### Optional shared memory in Firebase
+
+Pip can suggest questions without Firebase. A separate **Cloud Firestore** database can remember the
+approved English questions, answers and next-question IDs. Keep all chat messages, identities, private
+book files and player records out of this database. Leave `STORAGE` and the game database settings alone.
+
+1. After approval, create a Firestore Native mode database named `pip-memory` in `europe-west1` or `eur3`.
+   Apply [deny-all client rules](../firebase/firestore.rules) to that named database and verify the target.
+   The [dedicated configuration](../firebase/pip-memory.json) selects only Pip’s named database.
+   On the operator’s trusted workstation, confirm the existing database name and location in the
+   Firebase console. From the repository root, use a current CLI with named database support.
+
+   ```sh
+   (cd firebase && firebase deploy --project "${PROJECT:?Select the approved project}" --config pip-memory.json --only firestore:pip-memory:rules)
+   ```
+
+   Stop if the CLI proposes creating a database or targeting any other one. Verify that guest and
+   signed-in clients cannot list, read or write `faq`. This step does not deploy the book bucket rules.
+2. Use a dedicated service account in the chosen project. Limit its IAM permissions to reading the database
+   location and reading, creating and updating documents in that database. Server permissions bypass
+   client rules. Check inherited grants and review Google Cloud costs separately.
+3. Transfer its JSON credential privately to root’s directory on the VPS. Install it where only root and
+   the service can read it, verify access, then remove the transfer copy.
+
+```sh
+install -o root -g game -m 0640 /root/pip-memory.json /etc/game/pip-memory.json
+runuser -u game -- test -r /etc/game/pip-memory.json
 ```
 
-For each key you have: remove the `# ` in front of its line and put the key right after the `=`, with no
-spaces and no quotes.
+4. When editing below, add all three entries together, replacing the project ID. The credentials setting is
+   an absolute file path. Leave all three entries commented out to disable Firebase memory.
 
-```
-OPENAI_API_KEY=sk-...
-OPENAI_MODEL=...
-GOOGLE_CLIENT_ID=...
-TURNSTILE_SITE_KEY=...
-TURNSTILE_SECRET_KEY=...
+```ini
+PIP_MEMORY_PROJECT_ID=your-approved-project-id
+PIP_MEMORY_DATABASE=pip-memory
+PIP_MEMORY_CREDENTIALS=/etc/game/pip-memory.json
 ```
 
-Save with `Ctrl+O`, `Enter`, leave with `Ctrl+X`. Then:
+### Edit, apply and verify
 
+After release approval, during the maintenance window, the owner edits the existing file directly.
+
+```sh
+umask 077
+nano -I /etc/game/game.env
 ```
-systemctl restart game
+
+Uncomment or add one `NAME=value` line for each chosen setting. Enter the key in the editor only.
+For Google sign-in or Cloudflare Turnstile, the same file holds `GOOGLE_CLIENT_ID`,
+`TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY`. Save with Ctrl+O, Enter, then Ctrl+X.
+Restart the service to load the new values.
+
+```sh
+systemctl restart game.service
+systemctl is-active game.service
 game-deploy --status
 ```
 
-*What you should see:* `The game:    running` and `It answers:  yes`.
-
-Three lines in that file were made by the setup script: `ADMIN_TOKEN`, `NICKNAME_SECRET` and `ACCOUNT_SECRET`.
-**Never change `ACCOUNT_SECRET`.** The game uses it to recognise registered players; with a different value
-it would not know any of them any more.
-
-Every other setting is explained in `deploy/game.env.example`. Type keys into this file yourself. Never paste
-them into a chat, an AI, an e-mail or the repository.
+Expect `active`, `The game:    running` and `It answers:  yes`. This checks the service only.
+On an approved adult test profile, ask “What’s your name?” twice and check for the same answer and
+a suggested question. Then try a new game question and check the back office for model calls.
+If Firebase is enabled, verify that `faq` contains only the prepared entries. If startup fails, remove the
+new settings as a group, restore the previous settings and restart the service. Never share raw logs.
 
 To see the owner's totals, on the server. The token is read straight from the file, so it never shows on the
 screen:
@@ -429,13 +507,9 @@ A backup on the same server does not help when the server itself is lost. Two th
 A copy of the database is worth little without `ACCOUNT_SECRET` from `/etc/game/game.env`: a new server with
 a new secret could not recognise the registered players in the old data.
 
-So, once, right after the setup: show the file on the server and save its text in your **password manager**.
-
-```
-cat /etc/game/game.env
-```
-
-Not in a chat, not in an e-mail, not in the repository.
+Transfer the file over a verified SSH connection directly into encrypted offline storage with
+access restricted to the owner. Refresh the backup after each settings change. Keep separate recovery
+instructions for external credentials. Never print the file or send its contents to support.
 
 ### Putting a backup back
 

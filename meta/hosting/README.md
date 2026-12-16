@@ -75,7 +75,9 @@ The assistant never asks for these in a chat and never writes them anywhere but 
 
 | What | Where it goes | Without it |
 | --- | --- | --- |
-| OpenAI API key (`OPENAI_API_KEY`), after OpenAI's data processing agreement | `/etc/game/game.env` | Pip answers with fixed lines; costs nothing |
+| OpenAI project key and speaker model after accepting the data processing terms | `OPENAI_API_KEY` and `OPENAI_MODEL` in `/etc/game/game.env` | Prepared replies only |
+| Review and memory planner models | `PIP_REVIEW_MODEL` and `PIP_MEMORY_MODEL` in the same file | Both use the speaker model |
+| Optional private EU Firestore FAQ database | `PIP_MEMORY_PROJECT_ID`, `PIP_MEMORY_DATABASE=pip-memory` and `PIP_MEMORY_CREDENTIALS` in the same file. The last setting points to a separate file readable only by root and the service | Built-in catalog without cloud storage |
 | Google sign-in client ID (`GOOGLE_CLIENT_ID`), origin `https://gameoflife.digital` | `/etc/game/game.env` | sign-in by name and password, or MetaMask |
 | Cloudflare Turnstile keys (optional) | `/etc/game/game.env` | the game's own bot check only |
 | An SMTP account (`SMTP_*`) and an admin e-mail | `/etc/game/community.env` | no forum (the wiki still runs) |
@@ -83,7 +85,9 @@ The assistant never asks for these in a chat and never writes them anywhere but 
 | His back-office addresses (public) | `OWNER_WALLETS=…` above | the back office stays closed |
 | Android signing secrets and `ANDROID_CERT_SHA256` | GitHub secrets, `/etc/game/game.env` | no Play Store build |
 
-After editing an env file: `systemctl restart game` (and `bash deploy/community-setup.sh` for the forum and wiki).
+Use Hostinger’s VPS terminal or SSH. Keep settings out of site code and shell history. Follow `deploy/HOSTINGER.md` in the game repository for permission checks, prices and rollback. Only approved questions and answers may enter Firebase. The book bucket and player database remain separate. Kids and teens get on-page answers with no chat transmission.
+
+After approval and editing an env file use `systemctl restart game` (and `bash deploy/community-setup.sh` for the forum and wiki).
 Private keys, the 24 words and their Shamir shares never go onto the VPS, into a repository or into a chat.
 
 ## 5. Done when
