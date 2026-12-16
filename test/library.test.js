@@ -23,6 +23,20 @@ test('library uses a dedicated storage target and denies all browser and app req
   assert.equal(new Set(Object.values(catalogue)).size, 33);
 });
 
+test('release includes no source archives, little books or private import data', () => {
+  // On CI this checks the actual checkout. On the VPS it checks the extracted release.
+  const walk = (path) => {
+    for (const entry of readdirSync(join(root, path), { withFileTypes: true })) {
+      if (['.git', 'node_modules', 'target', 'gen', 'data'].includes(entry.name)) continue;
+      const file = path + entry.name;
+      assert.doesNotMatch(file, /(?:^|\/)(?:PRIVATE-|0-READ-ME\.txt|library-inventory.*\.json)|\.zip$/i);
+      if (/\.pdf$/i.test(file)) assert.match(file, /^public\/dao\/the-dao-book(?:-[a-f0-9]{12})?\.pdf$/);
+      if (entry.isDirectory()) walk(file + '/');
+    }
+  };
+  walk('');
+});
+
 test('the published cache has exactly the approved books and their original fingerprints',
   { skip: !process.env.PIP_DOWNLOADS && 'only during deployment or a local cache check' }, () => {
     const dir = process.env.PIP_DOWNLOADS;

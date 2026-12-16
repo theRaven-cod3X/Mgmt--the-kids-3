@@ -2,7 +2,7 @@
 // lands, and the promise that these pages keep nothing and send nothing.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync, existsSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { step, living, settle, stamp, SHAPES } from '../playground/life-toy.js';
@@ -142,8 +142,9 @@ test('Pip’s little books: every language and the cats-and-dogs book, files on 
   const page = readFileSync(path.join(ROOT, 'playground', 'pip-books.html'), 'utf8');
   const links = [...page.matchAll(/<a class="book[^"]*" href="([^"]+)" data-tip="[^"]+">/g)].map((m) => m[1]);
   assert.equal(links.length, 33, '32 languages and the cats-and-dogs book');
-  for (const l of links) { assert.match(l, /^books\/[\w.-]+\.pdf$/); assert.ok(existsSync(path.join(ROOT, 'playground', l)), l); }
-  assert.equal(readdirSync(path.join(ROOT, 'playground', 'books')).length, 33, 'no file in books/ that the page does not offer');
+  const published = JSON.parse(readFileSync(path.join(ROOT, 'tools/library/published.json'), 'utf8'));
+  assert.deepEqual(links.sort(), Object.keys(published).map((name) => 'books/' + name).sort(),
+    'every link is pinned and every approved download has a link');
   assert.equal(new Set(links).size, links.length);
   for (const code of ['ar', 'he', 'fa']) assert.match(page, new RegExp(`lang="${code}" dir="rtl"`), code);
   assert.doesNotMatch(page, /gameoflife\.digital|Unsung.*real name/);
