@@ -178,6 +178,16 @@ test('Firestore store, in memory', async () => {
   await scenario(createFirestoreStore({ client: memoryFirestore() }));
 });
 
+test('Firestore: erasing an account ends every one of its sessions, past one commit\'s 500 writes', async () => {
+  const store = createFirestoreStore({ client: memoryFirestore() });
+  const at = '2026-12-16T10:00:00.000Z';
+  await store.saveAccount({ id: 'acc-many', subHash: 'sub-many', tag: '0123456789abcdef', userId: null, human: 'unchecked', humanAt: null, mfa: 'google', createdAt: at, lastAt: at, team: null, wallet: null });
+  for (let i = 0; i < 600; i++) await store.saveSession({ hash: `h${i}`, accountId: 'acc-many', expiresAt: '2027-01-15T00:00:00.000Z' });
+  assert.equal(await store.deleteAccount('acc-many'), true);
+  assert.deepEqual([await store.getSession('h0'), await store.getSession('h599')], [null, null]);
+  assert.equal(await store.getAccount('acc-many'), null);
+});
+
 function serviceAccount(fake) {
   const { publicKey, privateKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });
   return { publicKey: publicKey.export({ type: 'spki', format: 'pem' }),

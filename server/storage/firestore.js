@@ -268,8 +268,9 @@ export function createFirestoreStore({ client }) {
     async deleteAccount(id) {
       const a = await this.getAccount(id);
       if (!a) return false;
-      const sessions = await client.query({ collection: 'sessions', where: [['account_id', '==', id]], limit: 500 });
-      await client.commit([...sessions.map((d) => ({ path: `sessions/${d.id}`, delete: true })), { path: `account_subs/${a.subHash}`, delete: true }, { path: `accounts/${id}`, delete: true }]);
+      // Every session first, in batches (an account may have more than one commit can hold), then the account.
+      await this.deleteSessionsOf(id, null);
+      await client.commit([{ path: `account_subs/${a.subHash}`, delete: true }, { path: `accounts/${id}`, delete: true }]);
       return true;
     },
     async saveSession(x) { await client.commit([{ path: `sessions/${x.hash}`, set: { account_id: x.accountId, expires_at: x.expiresAt }, exists: false }]); },
