@@ -35,7 +35,14 @@ const AGES = [
 ];
 // The page's own age: the garden and the workshop say it, and so does the shop on an age's own name (shop.malign.me).
 const host = location.hostname;
-const age = cls.contains('kids') || host.endsWith('malign.me') ? 'kids' : cls.contains('teens') || host.endsWith('malign.tech') ? 'teens' : '';
+// A page that belongs to everyone (Mars's own pages: the map, the journey, the heroes, the muses) takes the view it
+// was reached with: a flight or a link from the garden carries "kids" in the address (#landed-1-kids, #view-kids), so
+// a child who wanders onto the map stays in the kids' view, with the grown-ups' doors locked. Only in the address,
+// read once and taken off again: nothing is kept.
+const native = cls.contains('kids') || host.endsWith('malign.me') ? 'kids' : cls.contains('teens') || host.endsWith('malign.tech') ? 'teens' : '';
+const carried = /^#(?:landed(?:-\d+)?-|view-)(kids|teens|adults|seniors)$/.exec(location.hash);
+const island = /map\.html$/.test(location.pathname) ? /^#(kids|teens|adults|seniors)$/.exec(location.hash) : null; // the map's island is a view too
+const age = native || (carried ? carried[1] : island ? island[1] : '');
 const young = age === 'kids' || age === 'teens';
 // Switching the view leads to the same kind of page for the other age, where there is one: a talk corner to the other
 // talk corner or to the forum, a shop to that age's shop, an island of the map to the other island. Elsewhere it leads
@@ -84,6 +91,22 @@ else {
 }
 // The flight map: the places are stops on Pip's dotted route, and his ship sits on the stop where you are.
 places.classList.add('vn-route');
+// The garden's and the workshop's own bars list their own places; the map and the journey, which are for everyone,
+// join them as two more stops, opened in that age's view. So every site leads to the map, and the map back to each.
+if (native && places.classList.contains('map') && !places.querySelector('a[href*="map.html"]')) {
+  const extra = [[`https://malign.io/roadmap.html#view-${native}`, '🧭', 'Journey'], [`https://malign.io/map.html#${native}`, '🗺️', 'Map']];
+  const before = places.querySelector('a[href="community.html"]');
+  for (const [href, icon, name] of extra) { const a = el('a', { href }, [`${icon} ${name}`]); if (before) places.insertBefore(a, before); else places.append(a); }
+}
+// In a carried view, the route's shared stops lead to that age's own version: its shop, its talk corner, its island.
+if (!native && (age === 'kids' || age === 'teens')) {
+  /** @type {Record<string, string>} */
+  const mine = age === 'kids' ? { 'https://malign.shop': 'https://shop.malign.me', 'https://malign.io/community.html': 'https://malign.me/kids-talk.html' }
+    : { 'https://malign.shop': 'https://shop.malign.tech', 'https://malign.io/community.html': 'https://malign.tech/teens-talk.html' };
+  mine['https://malign.io/map.html'] = `https://malign.io/map.html#${age}`;
+  mine['https://malign.io'] = `https://malign.io/#${age}`;
+  for (const a of places.querySelectorAll('a')) { const to = mine[a.getAttribute('href') || '']; if (to && a.getAttribute('aria-current') !== 'page') a.setAttribute('href', to); }
+}
 const here = places.querySelector('a[aria-current="page"]');
 if (here) here.prepend(ship('vn-here'));
 // On a narrow screen the route scrolls sideways: start with Pip's stop in view.
@@ -203,7 +226,8 @@ for (const bar of [top, hud]) bar.addEventListener('click', (event) => {
   if (to.origin === location.origin && to.pathname === location.pathname && to.hash) return; // a place on this same page
   if (to.href === location.href || a.getAttribute('aria-current') === 'page' && to.origin === location.origin && to.pathname === location.pathname) { e.preventDefault(); return; } // already here
   e.preventDefault();
-  if (!to.hash) to.hash = `landed-${Math.max(0, FROM.indexOf(where[2]))}`; // where Pip flew from, by its picture's place in FROM
+  if (!to.hash) to.hash = to.hostname === 'malign.io' && to.pathname === '/' && age ? age // Mars: Pip waits on this age's path
+    : `landed-${Math.max(0, FROM.indexOf(where[2]))}${age ? `-${age}` : ''}`; // where Pip flew from, by its picture's place in FROM, and whose view
   if (calm) { location.assign(to.href); return; }
   cls.add('vn-warping');
   setTimeout(() => location.assign(to.href), 420);
@@ -216,10 +240,21 @@ addEventListener('pageshow', () => cls.remove('vn-warping'));
 // ship flying past. Arriving from another of Pip's places, only a short landing card. A tap, a key or a moment ends
 // it; with less motion asked for, there is none. Nothing is kept to know whether it was seen before.
 // Coming to Mars from the age switch (#adults, #seniors…) is a landing too: the crossroads then shows that path.
-const flight = /^#landed(?:-(\d+))?$/.exec(location.hash);
+const flight = /^#landed(?:-(\d+))?(?:-(?:kids|teens|adults|seniors))?$/.exec(location.hash);
 const landed = !!flight || (home && /^#(kids|teens|adults|seniors)(-\w+)?$/.test(location.hash));
 const came = flight && flight[1] !== undefined ? Number(flight[1]) : -1;
-if (flight) history.replaceState(history.state, '', location.pathname + location.search);
+if (flight || /^#view-/.test(location.hash)) history.replaceState(history.state, '', location.pathname + location.search);
+// Links in the page itself (a hero's next page, a muse, a crumb) carry the view too, without the flight.
+if (age && !native) document.addEventListener('click', (event) => {
+  const e = /** @type {MouseEvent} */ (event);
+  const a = /** @type {HTMLAnchorElement | null} */ (/** @type {Element} */ (e.target).closest('a[href]'));
+  if (!a || e.defaultPrevented || top.contains(a) || hud.contains(a)) return;
+  const to = new URL(a.href, location.href);
+  if (!PIP.test(to.hostname) && to.origin !== location.origin) return;
+  if (to.hash || (to.origin === location.origin && to.pathname === location.pathname)) return;
+  to.hash = to.hostname === 'malign.io' && to.pathname === '/' ? age : `view-${age}`;
+  a.href = to.href; // the link itself now says where it goes, so a new tab gets the view too
+}, true);
 // One line under the title for each place: what Pip does there.
 /** @type {Record<string, string>} */
 const TAGLINE = { '🪐': 'A little ghost, alone on Mars, and four ways to Earth', '🌱': 'Plant a seed, wake it up, watch it grow', '🔧': 'Twelve puzzles and a prophecy',
