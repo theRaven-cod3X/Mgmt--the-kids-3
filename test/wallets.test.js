@@ -318,6 +318,7 @@ print(json.dumps([chains.address_of("tron", chains.derive(seed, "tron", a).publi
     }
     assert.equal(sum, GENESIS.supply);
     assert.match(genesis.warning, /one key/, 'the draft that make writes says it must not be launched');
+    assert.deepEqual([genesis.mint.inflation_min, genesis.mint.inflation_max], ['0.020000000000000000', '0.020000000000000000'], 'one inflation, not the SDK\'s moving rate (audit D3)');
     // The genesis command wants the treasury's holder (audit D4), or the word that this is a draft.
     assert.notEqual(run(['genesis', path.join(out, 'wallets-public.json'), '--prefix', 'dukat']).status, 0);
     const r = run(['genesis', path.join(out, 'wallets-public.json'), '--prefix', 'dukat', '--single-key-treasury']);
