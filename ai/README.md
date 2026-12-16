@@ -14,6 +14,7 @@ The handover prompt the owner gives you is in [NEXT-PROMPT.md](NEXT-PROMPT.md). 
 | [SECURITY.md](SECURITY.md) | What protects the game, the review of 14 Dec 2026 and what is still open |
 | [FUTURE.md](FUTURE.md) | Prompts for later: things asked for but not built |
 | [REVIEW.md](REVIEW.md) | The quality plan (translations, accessibility, security first) |
+| [UI-UX-BRIEF.md](UI-UX-BRIEF.md) | The brief for polishing the look and the journeys: sites and domains, age rules, design language, the dedications, the work plan |
 
 Then `../docs/MANUAL.md` (the human manual). Its section 5 is the privacy promise to players: **code and that section must always agree.**
 
