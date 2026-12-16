@@ -207,3 +207,23 @@ h1 { font-size: clamp(28px, 7vw, 40px); }
 .talk-room h2 { margin: 0; font-size: 22px; }
 .talk-room .says { min-height: 0; }
 .talk-other { margin-top: 10px; color: var(--soft); }
+/* Pip's growing world (kids.html, world.js): one canvas that doubles each step, the friends taking turns, the worlds kept on this device */
+.world { display: block; width: 100%; max-width: 520px; aspect-ratio: 1; height: auto; margin-top: 12px; border: 3px solid var(--line); border-radius: 10px; background: var(--paper); touch-action: manipulation; cursor: pointer; }
+.world:focus-visible { outline: 3px solid var(--sea); outline-offset: 3px; }
+.progress { margin-top: 10px; font-weight: 800; color: var(--soft); font-variant-numeric: tabular-nums; }
+.btn[hidden] { display: none; }
+.btn:disabled { opacity: 0.45; cursor: default; }
+.players { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; align-items: center; }
+.player { --colour: var(--go); appearance: none; position: relative; width: 76px; height: 76px; display: grid; place-items: center; border: 4px solid var(--colour); border-radius: 50%; background: var(--card); cursor: pointer; padding: 10px; }
+.player .seed-cells { fill: var(--colour); width: 40px; }
+.player[aria-pressed="true"] { box-shadow: 0 0 0 4px var(--paper), 0 0 0 7px var(--ink); }
+.player:focus-visible { outline: 3px solid var(--sea); outline-offset: 6px; }
+.player-add { min-height: 52px; }
+.kept { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 10px; }
+.kept-world { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 10px; border: 2px solid var(--line); border-radius: 16px; background: var(--card); }
+.kept-world.is-here { background: #E3F1E8; }
+.kept-picture { width: 64px; height: 64px; border-radius: 8px; border: 2px solid var(--line); image-rendering: pixelated; }
+.kept-words { flex: 1 1 180px; font-weight: 700; }
+.file-pick { position: relative; }
+.file-pick:focus-within { outline: 3px solid var(--sea); outline-offset: 2px; }
+@media (forced-colors: active) { .player { border-color: CanvasText; } .player .seed-cells { fill: CanvasText; } }
