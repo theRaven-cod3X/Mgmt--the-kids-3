@@ -26,7 +26,7 @@ discussed" was taken from: the Charter (docs/CHARTER.md), the model `public/gove
 
 - **The dukát is not Neutron's staking coin.** Neutron's validators stake NTRN. So the Charter's inflation "to those
   who stake" has nobody to go to. The contract keeps the 2% setting (0% to 5%) but makes no new dukáty until the
-  Assembly names a recipient by vote. *The owner decides this (a question is open in the project).*
+  Assembly names a recipient by vote. *The owner chose this on 16 December 2026.*
 - **No validators, licences or proof of game.** Those belong to our own chain. Here the DAO tries its governance and
   its money: membership, votes, the timelock, the treasury, the lock.
 - **Contracts by vote.** On our chain only the Assembly may store code. On Neutron anyone with coins can store code;
@@ -139,4 +139,3 @@ registrar. The Founder's pools: `{"claim":{"pool":"take"}}` on the vesting contr
 - **Not on the chain:** the seven days of shared games before a vote counts (only the 30 days of membership are), the
   sleeping members (a year without voting or playing), the Senate, juries, reviews by lot, recalls' effects, and the
   cancellation of a queued decision by a jury. The model has them; the contracts follow when they are designed.
-- **Inflation's recipient** on Neutron (above).
