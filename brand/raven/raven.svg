@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-labelledby="t d">
   <title id="t">The Raven</title>
-  <desc id="d">A round, friendly navy raven seen from the side in front of a big cream moon. He looks up at one gold square star. Five faint squares on the moon make a Game of Life glider flying toward the star. Original drawing made for the theRaven-cod3X profile, in the sticker style of Violent Night.</desc>
+  <desc id="d">A round, friendly navy raven seen from the side in front of a big cream moon. He looks up at one gold square star. Five faint squares on the moon make a Game of Life glider flying toward the star. Original drawing made for the theRaven-cod3X profile, in the sticker style of VIOLET NIGHT.</desc>
 
   <!-- night sky: own background, so the picture works on white, dark and black pages -->
   <rect width="512" height="512" fill="#0F1B3D"/>
