@@ -225,13 +225,17 @@ def check_holder(address, prefix):
     return address
 
 
-def genesis(manifest, prefix="cosmos", treasury_holder=None):
+def genesis(manifest, prefix="cosmos", treasury_holder=None, genesis_time=None):
     """The dukát's genesis accounts from a verified manifest: treasury (liquid, 51%) and the Founder's three pools
     (continuous vesting over the founding term), at addresses with the app-chain's bech32 prefix.
 
     treasury_holder: the timelock contract or a multisig that holds the 51% from block one, so no single key can move
     it (Claude's DAO audit, D4). Without one, the treasury goes to the community vault's own key and the file says
-    so: a draft, not a genesis to launch."""
+    so: a draft, not a genesis to launch.
+
+    genesis_time: when the chain starts (YYYY-MM-DDTHH:MM:SSZ). Vesting begins at the founding term's start or at
+    genesis, whichever is later, and ends at the handover either way: nothing is released in one lump at block one
+    (Claude's DAO audit, D8; founderVested in public/economy.js counts the same way)."""
     prefix = check_prefix(prefix)
     if treasury_holder is not None:
         treasury_holder = check_holder(treasury_holder, prefix)
@@ -250,8 +254,18 @@ def genesis(manifest, prefix="cosmos", treasury_holder=None):
     for name, bp in SHARES:
         vesting = None
         if name != "treasury":
-            vesting = {"type": "continuous", "start": VESTING_START, "end": VESTING_END,
-                       "start_time": str(_unix(VESTING_START)), "end_time": str(_unix(VESTING_END))}
+            start = VESTING_START
+            if genesis_time is not None:
+                try:
+                    later = _unix(genesis_time) > _unix(VESTING_START)
+                except ValueError:
+                    raise ManifestError("the genesis time is YYYY-MM-DDTHH:MM:SSZ") from None
+                if _unix(genesis_time) >= _unix(VESTING_END):
+                    raise ManifestError("a genesis after the handover leaves nothing to vest")
+                if later:
+                    start = genesis_time
+            vesting = {"type": "continuous", "start": start, "end": VESTING_END,
+                       "start_time": str(_unix(start)), "end_time": str(_unix(VESTING_END))}
         allocation = {"pool": name, "vault": ROLE_VAULT[name], "address": by_role[name], "basisPoints": bp,
                       "amount": str(pools[name]), "vesting": vesting}
         if name != "treasury":
