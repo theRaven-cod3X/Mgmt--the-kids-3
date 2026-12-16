@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url';
 import { derivePath, publicKeyOf, seedFromWords } from '../server/cosmos/keys.js';
 import { addressFromPublicKey, verifyWalletSignature } from '../server/dao.js';
 import { addressOf, keccak256, publicKeyFor, verifyEthSignature } from '../server/eth.js';
-import { COIN, GENESIS, genesisPools } from '../public/economy.js';
+import { COIN, GENESIS, genesisPools, vestingStart, founderVested } from '../public/economy.js';
 import { encode as bech32Encode, convertBits } from '../public/bech32.js';
 
 const REPO = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
@@ -338,6 +338,17 @@ print(json.dumps([chains.address_of("tron", chains.derive(seed, "tron", a).publi
     assert.equal(t.vaultAddress, dukat.allocations[0].address);
     assert.equal(g.warning, undefined);
     assert.notEqual(run(['genesis', path.join(out, 'wallets-public.json'), '--prefix', 'dukat', '--treasury-holder', contractOf('cosmos')]).status, 0, 'another chain\'s address');
+    // A genesis after the founding term began: vesting starts at the genesis, so nothing unlocks in one lump (audit D8).
+    const late = run(['genesis', path.join(out, 'wallets-public.json'), '--treasury-holder', contractOf('cosmos'), '--genesis-time', '2028-06-01T00:00:00Z']);
+    ok(late);
+    const pool = JSON.parse(late.stdout).allocations[1];
+    assert.equal(pool.vesting.start, '2028-06-01T00:00:00Z');
+    assert.equal(pool.vesting.end, '2030-04-25T00:00:00Z');
+    assert.equal(vestingStart(Date.parse('2028-06-01T00:00:00Z')), Date.parse(pool.vesting.start));
+    assert.equal(founderVested(vestingStart(Date.parse('2028-06-01T00:00:00Z')), Date.parse('2028-06-01T00:00:00Z'), Date.parse(pool.vesting.end)), 0n, 'nothing at block one');
+    const early = run(['genesis', path.join(out, 'wallets-public.json'), '--treasury-holder', contractOf('cosmos'), '--genesis-time', '2027-01-01T00:00:00Z']);
+    ok(early);
+    assert.equal(JSON.parse(early.stdout).allocations[1].vesting.start, '2027-04-25T00:00:00Z');
   });
 
   test('the backups: the words and any two shares rebuild the manifest (show-public --check), wrong words do not', () => {

@@ -69,6 +69,15 @@ export function genesisPools(genesis = GENESIS) {
   return /** @type {Record<Pool, bigint>} */ (out);
 }
 
+/** The founding term begins (the Charter); the Founder's pools vest from here or from the genesis, whichever is later. */
+export const FOUNDING_START = Date.parse('2027-04-25T00:00:00Z');
+/**
+ * When the Founder's pools start to vest: the founding term's start, or the genesis if the chain starts later. Then
+ * nothing is released in one lump at block one (Claude's DAO audit, D8); tools/wallets/manifest.py writes the same.
+ * @param {number} genesisAt
+ */
+export const vestingStart = (genesisAt) => Math.max(FOUNDING_START, genesisAt);
+
 /**
  * How much of the Founder's share is his at a moment: nothing before the genesis, then day by day until the
  * handover, three years later. It cannot be spent faster, and the rest never moves before its day.
