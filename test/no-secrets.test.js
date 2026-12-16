@@ -22,6 +22,8 @@ const PATTERNS = [
   ['an AWS key', /\bAKIA[0-9A-Z]{16}\b/],
   ['a Slack token', /xox[abp]-[A-Za-z0-9-]{10,}/],
   ['an extended private key', /\b[xt]prv[1-9A-HJ-NP-Za-km-z]{100,}/],
+  // Referral and affiliate codes are often made from the account holder's name; one sat on the donate page.
+  ['a referral code in a link', /[?&](?:referral_?code|ref_?code|aff(?:iliate)?_?(?:id|code))=/i],
   ['a personal e-mail address', /[A-Za-z0-9._%+-]+@(?:gmail|googlemail|seznam|centrum|email|post|yahoo|outlook|hotmail|icloud|proton(?:mail)?)\.[a-z]{2,}/i],
 ];
 const BINARY = /\.(png|jpe?g|gif|webp|ico|pdf|woff2?|ttf|otf|mp3|wav|ogg|mp4|webm|zip|gz|jar|aab|apk)$/i;

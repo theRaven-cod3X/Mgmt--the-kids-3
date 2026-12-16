@@ -150,7 +150,14 @@ if ( $golGameIssuer !== '' && $golWikiSecret !== '' && is_dir( "$IP/extensions/P
 	$wgPluggableAuth_Config['Violent Night'] = [
 		'plugin' => 'OpenIDConnect',
 		'data' => [ 'providerURL' => $golGameIssuer, 'clientID' => 'wiki', 'clientsecret' => $golWikiSecret, 'scope' => [ 'openid', 'profile', 'email' ] ],
+		# A DAO member who ticked "Show that I am a DAO member" on the game's yes page comes with groups: ["dao-member"]
+		# (server/oidc.js) and is put in the wiki's group of the same name; without it, or after leaving, taken out.
+		'groupsyncs' => [
+			[ 'type' => 'mapped', 'map' => [ 'dao-member' => [ 'groups' => [ 'dao-member' ] ] ] ],
+		],
 	];
+	# DAO members' edits count as checked, so nobody has to look at them twice. Nothing else: one member, one say.
+	$wgGroupPermissions['dao-member']['autopatrol'] = true;
 	# The wiki's own administrator keeps a way in; every new account comes through the game.
 	$wgPluggableAuth_EnableLocalLogin = true;
 	$wgGroupPermissions['*']['createaccount'] = false;
