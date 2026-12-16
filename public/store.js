@@ -6,7 +6,6 @@ const KEY = 'gol.profiles';
 const LANG_KEY = 'gol.lang';
 const SEEN_KEY = 'gol.credits';
 const THEME_KEY = 'gol.theme';
-const SOUND_KEY = 'gol.sound';
 const MUSIC_KEY = 'gol.musicVolume';
 const MUSIC_DEFAULT = 50; // percent
 const SLOW_KEY = 'gol.slow'; // Bigger and slower
@@ -142,10 +141,6 @@ export const store = {
   save() { write(KEY, profiles); },
   /** @param {string} id */
   remove(id) { profiles = profiles.filter((p) => p.id !== id); if (current && current.id === id) current = null; write(KEY, profiles); },
-  /** @returns {boolean} */
-  wantsSound: () => read(SOUND_KEY, false),
-  /** @param {boolean} on */
-  setSound(on) { write(SOUND_KEY, on); },
   musicVolume() { const v = Number(read(MUSIC_KEY, MUSIC_DEFAULT)); return Number.isFinite(v) ? Math.min(100, Math.max(0, Math.round(v))) : MUSIC_DEFAULT; },
   /** @param {number | string} percent */
   setMusicVolume(percent) { write(MUSIC_KEY, Math.min(100, Math.max(0, Math.round(Number(percent)) || 0))); },
