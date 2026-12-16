@@ -5,7 +5,7 @@
 /// <reference path="./types.d.ts" />
 /** The worker's own global scope (`self` here is not a window). */
 const scope = /** @type {ServiceWorkerGlobalScope} */ (/** @type {unknown} */ (self));
-const CACHE = 'violent-night-v10';
+const CACHE = 'violet-night-v11';
 const SHELL = ['./', 'index.html', 'styles.css', 'app.js', 'api.js', 'bech32.js', 'book.js', 'config.js', 'faces.js', 'gate.js', 'handle.js',
   'i18n.js', 'inbox.js', 'security.js', 'life.js', 'nickname.js', 'pip-chat.js', 'pip-lines.js', 'platform.js', 'scenes.js', 'snakes.js', 'sound.js', 'store.js', 'popups.js', 'handbook.js', 'wallet.js',
   'zoomboard.js', 'qr.js', 'tags.js', 'traits.js', 'reports.js', 'stations.js', 'season.js', 'codes.html', 'codes.css', 'codes.js', 'books.html', 'books.js', 'pip-help.js', 'pip-help.css', 'wolf.svg', 'community.html', 'community.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/favicon-32.png'];

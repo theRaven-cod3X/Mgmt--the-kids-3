@@ -3,7 +3,7 @@
 Instructions for every AI coding agent (Codex, Claude, Gemini, ChatGPT, Cursor and others). This file is the shared
 entry point; `CLAUDE.md` and `GEMINI.md` point here.
 
-**Violent Night** (Google Play: *Silent Night X*): a Conway's Game of Life prediction game, a DAO with its own coin (the
+**Violet Night** (Google Play: *Silent Night X*): a Conway's Game of Life prediction game, a DAO with its own coin (the
 dukát), and Pip's sites for every age. Live since 15 December 2026 on one Hostinger VPS.
 
 ## Read first

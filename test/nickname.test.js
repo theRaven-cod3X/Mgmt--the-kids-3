@@ -9,7 +9,7 @@ test('the rules block rude, disguised and pretend names, and let friendly or mad
   for (const name of ['fuck', 'F u c k', 'fuuuuck', 'f.u.c.k', 'Fvck', 'sh1t', 'B1tch', 'kurva', 'kokot', 'píča', 'hovno', 'Arschloch', 'hijo de puta', 'Сука', 'хуй', 'putain', 'cazzo', 'ass', 'nazi', '1488', 'kys', '傻逼', '씨발', 'madarchod', 'S E X', 'N1gg3r']) {
     assert.equal(checkNickname(name).reason, 'rude', name);
   }
-  for (const name of ['Beep', 'Pip', 'admin', 'Beep Official', 'Violent Night']) assert.equal(checkNickname(name).reason, 'reserved', name);
+  for (const name of ['Beep', 'Pip', 'admin', 'Beep Official', 'Violent Night', 'Violet Night']) assert.equal(checkNickname(name).reason, 'reserved', name);
   for (const name of ['Robin', 'Ada Lovelace', 'Cassandra', 'Sussex Fan', 'Peacock', 'Scunthorpe', 'Therapist Tom', 'Grasshopper', 'Arsenal', 'Matsushita', 'Picasso', 'Merdeka', 'Suka Kucing', 'Nazir', 'xQ7vTz9', 'Kočka Míša', 'Пётр', '王小明', 'さくら', '김민준', 'राहुल']) {
     assert.equal(checkNickname(name).ok, true, name);
   }

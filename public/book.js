@@ -16,7 +16,7 @@ const GUIDE = HANDBOOK.map((c) => ({ id: 'guide-' + c.id, art: c.art, title: c.t
 
 /** @type {BookPage[]} */
 export const BOOK = [
-  { id: 'cover', art: '🐍', title: 'Violent Night', lines: [
+  { id: 'cover', art: '🐍', title: 'Violet Night', lines: [
     'A little book about a game where the world decides.',
     'For players 18 and over. Made with love, RTPP 🙏❤️',
   ] },
