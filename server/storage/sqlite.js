@@ -143,6 +143,9 @@ export function createSqliteStore({ dbPath }) {
       const rows = /** @type {GameRow[]} */ (db.prepare(`SELECT * FROM mosaics WHERE created_at < ?${kindFilter(kinds)} ORDER BY created_at DESC, id DESC LIMIT ?`).all(before, limit));
       return /** @type {Game[]} */ (rows.map(toGame));
     },
+    async gamesOf(tag, limit = 5000) {
+      return /** @type {Game[]} */ ((/** @type {GameRow[]} */ (db.prepare('SELECT * FROM mosaics WHERE player_tag = ? ORDER BY created_at DESC, id DESC LIMIT ?').all(tag, limit))).map(toGame));
+    },
     async deleteGame(id) { return Number(db.prepare('DELETE FROM mosaics WHERE id = ?').run(id).changes) > 0; },
     // A player's games, their place on the board, and their player number all go.
     async erasePlayer(tag) {

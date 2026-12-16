@@ -702,6 +702,22 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
         return send(res, 200, { erased, dao, forum });
       }
     }
+    // A copy of everything kept about the signed-in player (GDPR Art. 15 and 20), as one JSON file: the account, every
+    // game it shared with the private fields the gallery never shows, and its DAO profile. No hash of a password or of a
+    // sign-in is in it: those prove nothing to anyone but this server.
+    if (parts[1] === 'account' && parts[2] === 'export' && parts.length === 3 && req.method === 'GET') {
+      if (tooMany(req)) return send(res, 429, { error: 'Too many requests. Try again in a minute.' });
+      const signedIn = await accounts.fromRequest(req);
+      if (!signedIn) return send(res, 401, { error: 'Not signed in.' });
+      const a = signedIn.account, profile = a.wallet ? await store.getProfile(a.wallet) : null;
+      const games = (await store.gamesOf(a.tag)).map((g) => ({ id: g.id, createdAt: g.createdAt, small: g.small, big: g.big, guess: g.guess, alive: g.alive, right: g.right,
+        generations: g.generations, levels: g.levels, team: g.team, level: g.level, size: g.size, parent: g.parentId, ageGroup: g.ageGroup, value: g.value,
+        wallet: g.wallet, public: g.isPublic, name: g.publicName, proof: g.proof }));
+      return send(res, 200, { format: 'violent-night-account/v1', exportedAt: now().toISOString(),
+        account: { userId: a.userId, human: a.human, humanAt: a.humanAt, signsInWith: a.mfa, team: a.team ?? null, wallet: a.wallet ?? null, createdAt: a.createdAt, lastAt: a.lastAt },
+        games, dao: profile ? { address: profile.address, handle: profile.handle, name: profile.name, publicKey: profile.publicKey, joinedAt: profile.joinedAt } : null,
+        privacy: PRIVACY_CONTACT });
+    }
     if (parts[1] === 'session' && parts.length === 2 && req.method === 'DELETE') {
       if (tooMany(req)) return send(res, 429, { error: 'Too many requests. Try again in a minute.' });
       const signedIn = await accounts.fromRequest(req);
