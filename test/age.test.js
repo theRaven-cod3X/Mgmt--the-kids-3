@@ -61,3 +61,33 @@ test('older local profiles receive a leaderboard tag only for an adult', async (
     else delete globalThis.localStorage;
   }
 });
+
+test('restricted legacy players can remove their own local record without changing other players', async () => {
+  const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+  const adult = { id: 'keep', tag: 'tag', gate: 'ok', ageGroup: '25-44' };
+  let saved = [
+    { id: 'young', gate: 'young', ageGroup: null },
+    { id: 'teen', gate: 'ok', ageGroup: '16-17' },
+    { id: 'unknown', gate: 'ok' },
+    adult,
+  ];
+  try {
+    Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: {
+      getItem: (key) => key === 'gol.profiles' ? JSON.stringify(saved) : null,
+      setItem: (key, value) => { assert.equal(key, 'gol.profiles'); saved = JSON.parse(value); },
+    } });
+    const { store: local } = await import('../public/store.js?legacy-removal');
+    for (const id of ['young', 'teen', 'unknown']) {
+      const current = local.signIn(id);
+      assert.equal(ageRoute('play', current, false), 'pip');
+      assert.ok(current && !isAdult(current));
+      local.remove(current.id);
+      assert.equal(local.current(), null);
+      assert.ok(!saved.some((player) => player.id === id));
+    }
+    assert.deepEqual(saved, [adult]);
+  } finally {
+    if (descriptor) Object.defineProperty(globalThis, 'localStorage', descriptor);
+    else delete globalThis.localStorage;
+  }
+});
