@@ -293,6 +293,16 @@ export function createFirestoreStore({ client }) {
         if (found.length < 500 || !gone.length) return;
       }
     },
+    // Sessions that ran out, in batches (Firestore allows 500 writes per commit).
+    async pruneSessions(before) {
+      let erased = 0;
+      for (;;) {
+        const old = await client.query({ collection: 'sessions', where: [['expires_at', '<', before]], limit: 400 });
+        if (!old.length) return erased;
+        await client.commit(old.map((d) => ({ path: `sessions/${d.id}`, delete: true })));
+        erased += old.length;
+      }
+    },
     // ---------- reports and what was decided about them ----------
     async saveReport(r) {
       await client.commit([{ path: `reports/${r.id}`, exists: false, set: { id: r.id, kind: r.kind, target: r.target, reason: r.reason, note: r.note ?? null, reporter: r.reporter,
