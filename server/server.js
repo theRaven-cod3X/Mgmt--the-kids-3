@@ -17,7 +17,7 @@ import { createOfficeApi } from './office-api.js';
 import { createGuardian } from './guardian.js';
 import { createSignIn } from './sign-in.js';
 import { createOidc } from './oidc.js';
-import { createForumEraser } from './forum-erase.js';
+import { createForumEraser, retryForumErasures } from './forum-erase.js';
 import { createAppLink } from './app-link.js';
 import { createOtherVoice } from './other-voice.js';
 import { rudeText, needsCare, suggestNickname } from '../public/nickname.js';
@@ -257,6 +257,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
     signIns.sweep();
     appLink.sweep();
     if (oidcApi) oidcApi.sweep();
+    if (eraseOnForum && now().getTime() >= forumRetryAt) { forumRetryAt = now().getTime() + 3_600_000; retryErasures().catch(() => {}); }
   }, 60_000);
   sweep.unref();
 
@@ -407,6 +408,9 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
   // Pip as the forum's other voice, paid from his voice purse: server/other-voice.js.
   // Erasing a game account anonymises its forum account: server/forum-erase.js. Only with the forum signing in through the game.
   const eraseOnForum = forumErase && oidcApi && oidc && oidc.clients.some((c) => c.id === 'forum') ? createForumEraser(forumErase) : null;
+  // A forum that did not answer is asked again every hour, for FORUM_ERASE_DAYS; then the number is dropped.
+  let forumRetryAt = 0;
+  const retryErasures = () => (eraseOnForum ? retryForumErasures({ queue: office.forumErasures, erase: eraseOnForum, now }) : Promise.resolve());
   const otherVoice = forumVoice ? createOtherVoice({ ...forumVoice, purse: office.purse, send, now }) : null;
   // MetaMask and name-and-password sign-in: server/sign-in.js.
   const signIns = createSignIn({ office, subHash: accounts.subHash, enter: enterAccount, startSession: accounts.startSession, fromRequest: accounts.fromRequest,
@@ -669,7 +673,10 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
         office.credentials.remove(a.subHash);
         if (a.wallet) office.wallets.forget(a.wallet);
         // The forum knows the player only by the forum's own number for them; it anonymises that account.
-        const forum = eraseOnForum && oidcApi ? await eraseOnForum(oidcApi.subjectFor('forum', a.id)) : 'off';
+        // If the forum does not answer, its number for the player is kept and tried again (server/forum-erase.js).
+        const subject = eraseOnForum && oidcApi ? oidcApi.subjectFor('forum', a.id) : '';
+        const forum = subject && eraseOnForum ? await eraseOnForum(subject) : 'off';
+        if (forum === 'failed') office.forumErasures.add(subject);
         return send(res, 200, { erased, forum });
       }
     }

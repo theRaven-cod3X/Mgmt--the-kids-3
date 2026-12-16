@@ -7,6 +7,8 @@ import { createServer } from '../server/server.js';
 import { createSqliteStore } from '../server/storage/sqlite.js';
 import { addressOf, personalHash, publicKeyFor, signHash } from '../server/eth.js';
 import { clientsFrom } from '../server/oidc.js';
+import { createOffice } from '../server/office.js';
+import { retryForumErasures, FORUM_ERASE_DAYS } from '../server/forum-erase.js';
 import { hashSecret, secretMatches, nameKey, newRecoveryCode } from '../server/sign-in.js';
 import { SHAPES } from '../public/api.js';
 
@@ -197,13 +199,15 @@ test('a DAO member is shown as one to the forum and the wiki only when they tick
 test('erasing a game account anonymises its forum account, found only by the forum\'s own number for the player', async () => {
   /** @type {{ url: string, method: string, key: string }[]} */
   const calls = [];
-  let known = true;
+  let known = true, down = false;
   const fetchImpl = async (url, init = {}) => {
     calls.push({ url: String(url), method: init.method || 'GET', key: init.headers['api-key'] });
+    if (down) throw new Error('the forum is down');
     if (String(url).includes('/u/by-external/oidc/')) return known ? new Response(JSON.stringify({ user: { id: 42 } }), { status: 200 }) : new Response('{}', { status: 404 });
     return new Response('{}', { status: 200 });
   };
-  const t = await start({ forumErase: { forumUrl: 'https://forum.gameoflife.digital', key: 'k'.repeat(64), fetchImpl } });
+  const office = createOffice({ dbPath: ':memory:' });
+  const t = await start({ office, forumErase: { forumUrl: 'https://forum.gameoflife.digital', key: 'k'.repeat(64), fetchImpl } });
   try {
     const player = (await t.call('POST', '/account/password', { name: 'Gone.Owl', password: 'a long secret 42', create: true })).body;
     const a = await t.call('POST', '/oidc/authorize', { client_id: 'forum', redirect_uri: FORUM.redirects[0], response_type: 'code', scope: 'openid', state: 's' }, player.session);
@@ -217,6 +221,15 @@ test('erasing a game account anonymises its forum account, found only by the for
     known = false;
     const other = (await t.call('POST', '/account/password', { name: 'Never.Forum', password: 'a long secret 42', create: true })).body;
     assert.equal((await t.call('DELETE', '/account', undefined, other.session)).body.forum, 'none', 'never on the forum: nothing to do');
+    assert.deepEqual(office.forumErasures.list(), [], 'nothing waits when the forum answered');
+    down = true;
+    const away = (await t.call('POST', '/account/password', { name: 'Away.Owl', password: 'a long secret 42', create: true })).body;
+    const gone2 = await t.call('DELETE', '/account', undefined, away.session);
+    assert.equal(gone2.status, 200, 'the game account is erased even when the forum does not answer');
+    assert.equal(gone2.body.forum, 'failed');
+    const waiting = office.forumErasures.list();
+    assert.equal(waiting.length, 1, 'the forum number is kept to try again');
+    assert.match(waiting[0].subject, /^[0-9a-f]{32}$/);
   } finally { await t.close(); }
   const plain = await start();
   try {
@@ -246,4 +259,25 @@ test('the token endpoint answers a malformed Basic header with invalid_client', 
     assert.equal(r.status, 401);
     assert.equal((await r.json()).error, 'invalid_client');
   } finally { await t.close(); }
+});
+
+test('a forum account that could not be anonymised is tried again until it is, and dropped after the last day', async () => {
+  const office = createOffice({ dbPath: ':memory:' });
+  let at = new Date('2026-12-16T00:00:00.000Z');
+  const now = () => at;
+  office.forumErasures.add('a'.repeat(32));
+  /** @type {string[]} */
+  let answers = ['failed'];
+  const erase = async () => /** @type {'failed' | 'anonymised'} */ (answers.shift() || 'failed');
+  await retryForumErasures({ queue: office.forumErasures, erase, now });
+  assert.equal(office.forumErasures.list()[0].tries, 1, 'still waiting after a failure');
+  answers = ['anonymised'];
+  await retryForumErasures({ queue: office.forumErasures, erase, now });
+  assert.deepEqual(office.forumErasures.list(), [], 'done: the number is dropped');
+  office.forumErasures.add('b'.repeat(32));
+  at = new Date(Date.now() + (FORUM_ERASE_DAYS + 1) * 86_400_000);
+  answers = ['failed'];
+  await retryForumErasures({ queue: office.forumErasures, erase, now });
+  assert.deepEqual(office.forumErasures.list(), [], 'after the last day the number is dropped too');
+  office.close();
 });

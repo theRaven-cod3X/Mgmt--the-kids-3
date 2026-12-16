@@ -34,3 +34,22 @@ export function createForumEraser({ forumUrl, key, fetchImpl = fetch }) {
     }
   };
 }
+
+/** How long a forum account that could not be anonymised is tried again, in days. */
+export const FORUM_ERASE_DAYS = 30;
+
+/**
+ * Asks the forum again for every account still waiting; drops each one once it is done, or after FORUM_ERASE_DAYS.
+ * @param {object} o
+ * @param {{ list(): { subject: string, since: string }[], tried(subject: string): void, remove(subject: string): void }} o.queue
+ * @param {(subject: string) => Promise<ForumErased>} o.erase
+ * @param {() => Date} o.now
+ */
+export async function retryForumErasures({ queue, erase, now }) {
+  const oldest = now().getTime() - FORUM_ERASE_DAYS * 86_400_000;
+  for (const { subject, since } of queue.list()) {
+    const done = await erase(subject);
+    if (done !== 'failed' || Date.parse(since) < oldest) queue.remove(subject);
+    else queue.tried(subject);
+  }
+}
