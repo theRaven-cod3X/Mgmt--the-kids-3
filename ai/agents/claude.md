@@ -98,3 +98,8 @@ built from text, the forum's and the wiki's sign-in, and the DAO tick box.
 - No contract exists: token = cw721 token_id / ERC-721 tokenId; `BOOK_NFT_CONTRACT` fills the record later.
 - Open for the owner: the titles of Gaia's second book and the children's book; what "project P" is (its books are not
   in this repository); whether Keplr/Leap should get the same flow (MetaMask only now).
+- Owner's answers (16 Dec, later): the codes are access codes, one per book; Claude chose the titles; "P" is where the
+  project began, and he sent its books. Pass lines now name a book (`<sha256> <uses, 0 = no limit> <book>`); the code
+  chooses the book. Project P's books and the children's books are in `BOOKS` with each file's SHA-256 and pages only:
+  several are private drafts, so no file, text or picture of theirs is in this public repository. Gaia's and Tayo's
+  books have no text in the repository yet, though the owner thinks they do.

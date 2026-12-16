@@ -21,9 +21,9 @@ function ethWallet() {
   const address = addressOf(publicKeyFor(key));
   return { address, sign: (/** @type {string} */ message) => '0x' + signHash(personalHash(message), key).toString('hex') };
 }
-const ONE = newPass(), FAMILY = newPass(), owner = ethWallet();
+const ONE = newPass(), FAMILY = newPass(), TAYO = newPass(), owner = ethWallet();
 
-async function bookServer({ passes = new Map([[passHash(ONE), 1], [passHash(FAMILY), 50]]), mintsDailyCap = 500, office = createOffice({ dbPath: ':memory:' }) } = {}) {
+async function bookServer({ passes = new Map([[passHash(ONE), { uses: 1, book: null }], [passHash(FAMILY), { uses: 50, book: null }], [passHash(TAYO), { uses: 0, book: 'tayo' }]]), mintsDailyCap = 500, office = createOffice({ dbPath: ':memory:' }) } = {}) {
   const store = createSqliteStore({ dbPath: ':memory:' });
   const server = createServer({ store, pipWriter: null, pipChat: null, nicknames: undefined, officeDomain: 'gameoflife.digital', owners: [owner.address], bookPasses: passes, mintsDailyCap, office });
   await new Promise((resolve) => server.listen(0, () => resolve(null)));
@@ -51,17 +51,21 @@ test('pass codes: four groups of five signs, typed any way, kept only as a hash;
   assert.equal(plainPass('o1l-u'), '011V', 'look-alikes read as the signs they stand for');
   const dir = mkdtempSync(path.join(os.tmpdir(), 'passes-'));
   const good = path.join(dir, 'good'), bad = path.join(dir, 'bad');
-  writeFileSync(good, `# made today\n${passHash(ONE)}\n${passHash(FAMILY)} 50\n`);
+  writeFileSync(good, `# made today\n${passHash(ONE)}\n${passHash(FAMILY)} 50\n${passHash(TAYO)} 0 tayo\n`);
   writeFileSync(bad, `${passHash(ONE)}\n${ONE}\n`);
-  assert.deepEqual([...(/** @type {Map<string, number>} */ (loadBookPasses(good))).entries()], [[passHash(ONE), 1], [passHash(FAMILY), 50]]);
+  assert.deepEqual([...(/** @type {Map<string, unknown>} */ (loadBookPasses(good))).entries()],
+    [[passHash(ONE), { uses: 1, book: null }], [passHash(FAMILY), { uses: 50, book: null }], [passHash(TAYO), { uses: 0, book: 'tayo' }]]);
   assert.throws(() => loadBookPasses(bad), /SHA-256/);
+  writeFileSync(bad, `${passHash(ONE)} 0 no-such-book\n`);
+  assert.throws(() => loadBookPasses(bad), /no book has the key/);
   assert.equal(loadBookPasses(path.join(dir, 'none')), null, 'no file: closed');
 });
 
-test('the catalogue: Gaia’s two books, Tayo’s book, a children’s book and the project’s books are all NFTs', async () => {
+test('the catalogue: Gaia’s two books, Tayo’s book, the children’s books, the Game of Life’s and project P’s books are all NFTs', async () => {
   const keys = BOOKS.map((b) => b.key);
-  for (const k of ['gaia', 'gaia-2', 'tayo', 'pip', 'little', 'dao']) assert.ok(keys.includes(k), k);
-  assert.ok(BOOKS.some((b) => b.shelf === 'children'));
+  for (const k of ['gaia', 'gaia-2', 'tayo', 'pip-christmas', 'little', 'dao', 'pip-omega']) assert.ok(keys.includes(k), k);
+  for (const shelf of ['muses', 'children', 'project', 'p']) assert.ok(BOOKS.some((b) => b.shelf === shelf), shelf);
+  for (const b of BOOKS) if (b.sha256) assert.match(b.sha256, /^[0-9a-f]{64}$/, `${b.key}: a fingerprint, never the file`);
   const t = await bookServer();
   try {
     const list = await t.call('GET', '/books');
@@ -110,13 +114,34 @@ test('one generation per wallet: asking again, for another book or as a branch, 
   } finally { await t.close(); }
 });
 
+test('an access code opens its own book, for as many wallets as come, each once', async () => {
+  const t = await bookServer();
+  try {
+    const a = await t.generate(ethWallet(), { pass: TAYO, book: 'gaia' });
+    assert.equal(a.status, 201);
+    assert.equal(a.body.nft.book, 'tayo', 'the code chooses the book, not the page');
+    for (let i = 0; i < 3; i++) assert.equal((await t.generate(ethWallet(), { pass: TAYO })).status, 201, 'no limit of wallets');
+    assert.equal(t.office.mints.passUsed(passHash(TAYO)), 4, 'its uses are counted');
+    // A challenge made with the Tayo code cannot be finished with a code for another book.
+    const w = ethWallet();
+    const c = (await t.call('POST', '/books/challenge', { address: w.address, book: 'gaia', pass: TAYO, adult: true })).body;
+    assert.equal((await t.call('POST', '/books/generate', { pass: FAMILY, adult: true, nonce: c.nonce, signature: w.sign(c.message) })).status, 201, 'an any-book code may finish it');
+    const v = ethWallet();
+    const d = (await t.call('POST', '/books/challenge', { address: v.address, book: 'gaia', pass: FAMILY, adult: true })).body;
+    assert.equal((await t.call('POST', '/books/generate', { pass: TAYO, adult: true, nonce: d.nonce, signature: v.sign(d.message) })).status, 403, 'the Tayo code does not finish a Gaia challenge');
+    assert.equal((await t.call('GET', `/books/nft/${a.body.nft.token}`)).body.content, null, 'Tayo’s book has no fingerprinted copy yet');
+    const xmas = (await t.generate(ethWallet(), { book: 'pip-christmas' })).body.nft;
+    assert.deepEqual(xmas.content, { sha256: BOOKS.find((b) => b.key === 'pip-christmas')?.sha256, pages: 19 });
+  } finally { await t.close(); }
+});
+
 test('branches raise the lineage weight of what they grew from, the original most', async () => {
   const t = await bookServer();
   try {
     const [a, b, c, d] = [ethWallet(), ethWallet(), ethWallet(), ethWallet()];
     const A = (await t.generate(a)).body.nft.token;
     const B = (await t.generate(b, { parent: A })).body.nft;
-    const C = (await t.generate(c, { parent: B.token, book: 'pip' })).body.nft;
+    const C = (await t.generate(c, { parent: B.token, book: 'pip-christmas' })).body.nft;
     await t.generate(d, { parent: A });
     assert.equal((await t.generate(ethWallet(), { parent: 'f'.repeat(32) })).status, 404, 'a parent that exists');
     const rA = (await t.call('GET', `/books/nft/${A}`)).body;

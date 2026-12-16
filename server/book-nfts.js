@@ -1,7 +1,7 @@
 // The books as NFTs: every book of the catalogue (BOOKS in public/config.js), for grown-ups with a pass code and a
 // MetaMask wallet. Under /api/books.
 //
-// Who can generate one: someone who has a pass code from the owner AND signs one message with MetaMask (Sign-In with
+// Who can generate one: someone who has an access code from the owner AND signs one message with MetaMask (Sign-In with
 // Ethereum), AND says they are 18 or older. The books page is on the adults' site only; the kids' and teenagers'
 // pages cannot reach this API (their Content-Security-Policy allows no request at all) and never link here.
 //
@@ -11,9 +11,11 @@
 // below), which is what raises the value of the one first minted. A branch costs the new wallet its own one
 // generation and a pass code use, so branching never mints a second NFT to anyone.
 //
-// The pass codes: made offline by the owner (node scripts/book-pass.mjs), given out by him. The server only has their
-// SHA-256 in BOOK_PASSES_FILE (/etc/game/book_passes), one per line with how many wallets it may serve, and counts the
-// uses by that hash. Which wallet used which code is never kept.
+// The access codes (pass codes): each opens one book, as the owner decided on 16 Dec 2026, or any book when its line
+// names none. The owner chooses or makes them on his own machine (node scripts/book-pass.mjs) and gives them out. The
+// server only has their SHA-256 in BOOK_PASSES_FILE (/etc/game/book_passes), one per line: the hash, how many wallets
+// it may serve (0: no limit), and the book it opens. It counts the uses by that hash; which wallet used which code is
+// never kept. A real code is never written in this repository, a test or a document.
 //
 // The QR code: every NFT carries one, on its bookplate (the NFT's picture). It holds the NFT's page,
 // https://<site>/books.html#nft=<token>, which shows the record below and, once minted, the chain transaction. The
@@ -38,7 +40,7 @@ export const RECORD_FORMAT = 'violent-night-book-nft/v1';
 export const TOKEN = /^[0-9a-f]{32}$/;
 const CHALLENGE_MS = 5 * 60_000;
 const PASS_LETTERS = '0123456789ABCDEFGHJKMNPQRSTVWXYZ'; // the tags' 32 signs: no I, L, O or U
-const HASH_LINE = /^([0-9a-f]{64})(?:\s+(\d{1,6}))?\s*$/;
+const HASH_LINE = /^([0-9a-f]{64})(?:\s+(\d{1,6})(?:\s+([a-z0-9-]{1,40}))?)?\s*$/;
 
 /** A pass code as typed, made plain: capitals, no spaces or dashes, the look-alikes read as the signs they stand for. @param {unknown} text */
 export const plainPass = (text) => String(text ?? '').toUpperCase().replace(/[\s-]+/g, '').replace(/[IL]/g, '1').replace(/O/g, '0').replace(/U/g, 'V');
@@ -54,24 +56,27 @@ export function newPass(random = (/** @type {number} */ n) => randomBytes(n)) {
   return out.match(/.{5}/g)?.join('-') ?? out;
 }
 
+/** @typedef {{ uses: number, book: string | null }} Pass */
 /**
- * The pass codes the server takes: SHA-256 → how many wallets each may serve (1 when the line says nothing). Lines
- * starting with # are notes. Anything that is not a hash makes the whole file refused, so a code typed in plain is
- * never served. null: no file, so no book NFT can be generated.
- * @param {string | undefined} file @returns {Map<string, number> | null}
+ * The access codes the server takes: SHA-256 → how many wallets each may serve (1 when the line says nothing, 0 for
+ * no limit) and the book it opens (null: any book). Lines starting with # are notes. Anything that is not a hash, or
+ * names a book not in the catalogue, makes the whole file refused, so a code typed in plain is never served.
+ * null: no file, so no book NFT can be generated.
+ * @param {string | undefined} file @returns {Map<string, Pass> | null}
  */
 export function loadBookPasses(file) {
   if (!file) return null;
   let text;
   try { text = readFileSync(file, 'utf8'); } catch { return null; }
-  /** @type {Map<string, number>} */
+  /** @type {Map<string, Pass>} */
   const passes = new Map();
   for (const raw of text.split('\n')) {
     const line = raw.trim();
     if (!line || line.startsWith('#')) continue;
     const m = HASH_LINE.exec(line);
-    if (!m) throw new Error(`${file}: every line is a pass code's SHA-256 and how many wallets it serves (node scripts/book-pass.mjs).`);
-    passes.set(m[1], Math.max(1, Number(m[2] || 1)));
+    if (!m) throw new Error(`${file}: every line is an access code's SHA-256, how many wallets it serves and its book (node scripts/book-pass.mjs).`);
+    if (m[3] && !BOOKS.some((b) => b.key === m[3])) throw new Error(`${file}: no book has the key ${m[3]} (BOOKS in public/config.js).`);
+    passes.set(m[1], { uses: m[2] === undefined ? 1 : Number(m[2]), book: m[3] || null });
   }
   return passes;
 }
@@ -122,6 +127,7 @@ export function recordOf(m, { lineage, below, contract, site }) {
     book: m.book,
     title: book ? book.title : m.book,
     edition: m.edition,
+    content: book && book.sha256 ? { sha256: book.sha256, pages: book.pages ?? null } : null, // the copy the NFT is made of; the file is not public
     parent: m.parent,
     lineage, // the parent first, then its parent, up to the original
     original: lineage.length ? lineage[lineage.length - 1] : m.token,
@@ -146,6 +152,7 @@ export const metadataOf = (r) => ({
   attributes: [
     { trait_type: 'Book', value: r.title }, { trait_type: 'Book key', value: r.book }, { trait_type: 'Edition', value: r.edition },
     { trait_type: 'Generation', value: r.generation, display_type: 'number' }, { trait_type: 'Parent', value: r.parent || 'none (an original)' },
+    ...(r.content ? [{ trait_type: 'Content SHA-256', value: r.content.sha256 }, { trait_type: 'Pages', value: r.content.pages, display_type: 'number' }] : []),
     { trait_type: 'Original', value: r.original }, { trait_type: 'Branches', value: r.branches, display_type: 'number' },
     { trait_type: 'Descendants', value: r.descendants, display_type: 'number' }, { trait_type: 'Lineage weight', value: r.weight, display_type: 'number' },
   ],
@@ -160,7 +167,7 @@ export const metadataOf = (r) => ({
  * @param {string} o.domain the site's host name, as MetaMask sees it
  * @param {string} o.site https://<domain>, for the QR code and the links
  * @param {() => Date} o.now
- * @param {Map<string, number> | null} o.passes the pass codes' hashes (BOOK_PASSES_FILE)
+ * @param {Map<string, Pass> | null} o.passes the access codes' hashes (BOOK_PASSES_FILE)
  * @param {{ latest: string, editions: BookEdition[] } | null} o.daoEditions the DAO book's editions
  * @param {string | null} [o.contract] the NFT contract once it exists (BOOK_NFT_CONTRACT), e.g. cw721:<chain-id>:<address>
  * @param {number} [o.dailyCap] new NFTs the whole server takes in a UTC day
@@ -181,13 +188,13 @@ export function createBookNftApi({ office, send, bodyOf, tooMany, domain, site, 
   /** A pass code that is known and has a use left, or a reason. @param {unknown} code */
   const passOf = (code) => {
     if (!passes || !passes.size) return { error: 'closed' };
-    const hash = passHash(code), uses = passes.get(hash);
-    if (!plainPass(code) || !uses) return { error: 'unknown' };
-    if (office.mints.passUsed(hash) >= uses) return { error: 'used' };
-    return { hash, uses };
+    const hash = passHash(code), known = passes.get(hash);
+    if (!plainPass(code) || !known) return { error: 'unknown' };
+    if (known.uses > 0 && office.mints.passUsed(hash) >= known.uses) return { error: 'used' };
+    return { hash, uses: known.uses, book: known.book };
   };
   /** @type {Record<'closed' | 'unknown' | 'used', [number, string]>} */
-  const PASS_ERRORS = { closed: [503, 'Book NFTs open once the owner gives out pass codes.'], unknown: [403, 'That pass code is not one we know. Check it and try again.'], used: [403, 'That pass code has been used as often as it may be.'] };
+  const PASS_ERRORS = { closed: [503, 'Book NFTs open once the owner gives out access codes.'], unknown: [403, 'That access code is not one we know. Check it and try again.'], used: [403, 'That access code has been used as often as it may be.'] };
 
   /** /api/books…  @param {ServerRequest} req @param {ServerReply} res @param {string[]} parts @returns {Promise<void>} */
   return async function books(req, res, parts) {
@@ -223,7 +230,8 @@ export function createBookNftApi({ office, send, bodyOf, tooMany, domain, site, 
         if (!eth) return send(res, 400, { error: 'Connect MetaMask first: an Ethereum 0x… address.' });
         const address = eth.toLowerCase();
         // A wallet that has its NFT gets it back after signing, not before: an address alone shows nothing.
-        const book = BOOKS.find((b) => b.key === body.book);
+        // An access code for one book opens that book, whichever was picked on the page.
+        const book = BOOKS.find((b) => b.key === (pass.book || body.book));
         if (!book) return send(res, 400, { error: 'Choose a book from the list.' });
         const edition = editionFor(book.key, body.edition);
         if (!edition) return send(res, 404, { error: 'No such edition.' });
@@ -243,6 +251,7 @@ export function createBookNftApi({ office, send, bodyOf, tooMany, domain, site, 
       if (!c || c.expires < now().getTime() || !verifyEthSignature({ address: c.address, message: c.message, signature: body.signature })) {
         return send(res, 403, { error: 'The signature did not match. Ask for a new message and sign again.' });
       }
+      if (pass.book && pass.book !== c.book) return send(res, 403, { error: 'That access code opens another book.', reason: 'other-book' });
       const day = now().toISOString().slice(0, 10);
       if (today.day !== day) { today.day = day; today.count = 0; }
       const had = office.mints.ofWallet(c.address);

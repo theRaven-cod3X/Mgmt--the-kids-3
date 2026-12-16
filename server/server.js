@@ -76,7 +76,7 @@ import { daoMessage, dayLedger, gameProof, merklePath, verifyWalletSignature } f
  * @property {string[]} [owners] wallets that open the whole back office (OFFICE_OWNER_WALLETS)
  * @property {string[]} [viewers] wallets that read the back office's analytics only (OFFICE_VIEWER_WALLETS)
  * @property {number} [mintsDailyCap] new book NFTs a UTC day (MINTS_DAILY_CAP, 500)
- * @property {Map<string, number> | null} [bookPasses] the book NFTs' pass codes, as SHA-256 (BOOK_PASSES_FILE)
+ * @property {Map<string, import('./book-nfts.js').Pass> | null} [bookPasses] the book NFTs' access codes, as SHA-256 (BOOK_PASSES_FILE)
  * @property {string | null} [bookNftContract] the book NFTs' contract once it exists (BOOK_NFT_CONTRACT)
  * @property {string} [officeDomain] the site's host name, for Sign-In with Ethereum (OFFICE_DOMAIN)
  * @property {string} [postcardDir] where kept postcards live
