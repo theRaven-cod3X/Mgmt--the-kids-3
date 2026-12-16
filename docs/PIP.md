@@ -30,7 +30,7 @@ Pip is not a language model of his own yet. In the game's chat, ChatGPT speaks f
 
 ## The guardian: kids' pictures and films
 
-In Pip's garden, kids may send Pip a picture or a little film of something they made (a drawing, a craft, Lego, a toy). The server takes them only when `KIDS_POSTCARDS=1`, and the garden's page for it is still to be made, so today nothing can be sent. ChatGPT is the guardian, with **$10 a month** of its own (`GUARDIAN_MONTHLY_USD`), counted like Pip's voice:
+The live server entry point disables uploads regardless of the previous setting. The shop makes a postcard on the visitor's device only. Keep submissions closed until erasure, interrupted writes, backups and legal obligations are resolved. The following describes the isolated guardian tests.
 
 1. ffmpeg makes a fresh copy: a picture becomes a JPEG of at most 1,280 pixels, a film an MP4 of at most 30 seconds and 720 pixels **without its sound**. Nothing hidden in the original survives (where a photo was taken, the camera, the date).
 2. OpenAI's moderation reads the picture, or four moments of the film (free of charge).
