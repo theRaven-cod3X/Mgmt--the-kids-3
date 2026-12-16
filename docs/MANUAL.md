@@ -346,7 +346,7 @@ Nothing else goes there: no nickname, no wallet address, no drawing, and nothing
 **The back office and the book NFTs**
 
 - For a wallet that joined the DAO: the time of its last shared game, so the back office can tell an active member from a sleeping one. It is erased when the wallet leaves the DAO or the player is erased
-- Tags the owner gives a wallet (such as *funder*), with a log of who gave or took each and when, so every decision can be checked. Kept while the wallet has a place in the back office
+- Tags the owner gives a wallet (such as *funder*), with a log of who gave or took each and when, so every decision can be checked. Kept while the wallet has a place in the back office; after that the log keeps only a one-way hash in place of the address
 - A wallet that generated a book NFT: its address, the book, the edition, the NFT's number (token), the NFT it branches from if any, and the time. Kept until the NFT is minted (the chain then shows it anyway, and the record keeps the transaction), and erased after a year if it never is, unless another NFT branches from it. The address is never shown in the NFT's public record, its metadata, its bookplate or its QR code
 - Access codes for book NFTs: only each code's SHA-256, its book and how many times it was used. Which wallet used which code is not kept
 - Back-office sign-ins: 8 hours, and only their hash is stored
