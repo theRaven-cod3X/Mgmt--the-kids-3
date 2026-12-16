@@ -14,12 +14,17 @@ import { createHash, randomBytes } from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
 
 /** @typedef {'voice' | 'guardian'} Purse */
+/** One book NFT as the office keeps it. @typedef {{ token: string, book: string, edition: string, parent: string | null, address: string, kind: string, askedAt: string, status: string, tx: string | null, mintedAt: string | null }} BookMint */
 export const PURSES = /** @type {const} */ (['voice', 'guardian']);
 // What each purse pays for. Money is counted in nano-dollars (a billionth of a US dollar), so every sum is exact.
 export const NANO = 1_000_000_000;
 export const DEFAULT_CAPS = Object.freeze({ voice: 20, guardian: 10 }); // US dollars a month: $30 in all, under €30
 // An NFT request the owner's chain has not minted within a year is erased: the wallet asks again if it still wants one.
 export const MINT_KEEP_DAYS = 365;
+// A branch of a branch of a branch…: at most this many generations from an original book NFT, the game's own 33.
+export const BRANCH_DEPTH = 33;
+/** A book NFT's token: 128 random bits as 32 hex digits, the NFT's id on the chain. */
+export const newToken = () => randomBytes(16).toString('hex');
 export const PACE = 3; // a day may spend at most three days' even share of the month, so Pip is not silent for weeks after one busy day
 export const IMAGE_TOKENS = 2000; // set aside for each picture sent to a model (a 512-pixel picture costs far less)
 export const ROOM_TOKENS = 200; // set aside on top of the bytes, for each request's own wrapping
@@ -143,6 +148,24 @@ export function createOffice({ dbPath, caps = {}, prices = PRICES, now = () => n
     -- the forum's own number for the player (server/oidc.js), which the game cannot work out again once the account
     -- is gone; tried again every hour, dropped when done or after FORUM_ERASE_DAYS.
     CREATE TABLE IF NOT EXISTS forum_erasures (subject TEXT PRIMARY KEY, since TEXT NOT NULL, tries INTEGER NOT NULL DEFAULT 0);`);
+  // The book NFTs (server/book-nfts.js) live in the same table: every book of the catalogue, not only the DAO's. Each
+  // one has a token (a random number, the NFT's id on the chain, which its QR code points to), the book's key, and
+  // the token of the NFT it branches from, if any. One generation per wallet: a wallet that has any row gets no other.
+  // book_pass_uses counts how often each pass code was used, by the code's SHA-256 only: never which wallet used it.
+  {
+    const have = db.prepare('PRAGMA table_info(book_mints)').all().map((c) => String(/** @type {{ name: unknown }} */ (c).name));
+    if (!have.includes('token')) db.exec('ALTER TABLE book_mints ADD COLUMN token TEXT');
+    if (!have.includes('book')) db.exec("ALTER TABLE book_mints ADD COLUMN book TEXT NOT NULL DEFAULT 'dao'");
+    if (!have.includes('parent')) db.exec('ALTER TABLE book_mints ADD COLUMN parent TEXT');
+    db.exec(`CREATE UNIQUE INDEX IF NOT EXISTS book_mints_token ON book_mints (token);
+      CREATE INDEX IF NOT EXISTS book_mints_address ON book_mints (address);
+      CREATE INDEX IF NOT EXISTS book_mints_parent ON book_mints (parent);
+      CREATE TABLE IF NOT EXISTS book_pass_uses (hash TEXT PRIMARY KEY, used INTEGER NOT NULL DEFAULT 0);`);
+    // Requests made before tokens existed get one now, so every NFT can carry its QR code.
+    const bare = db.prepare('SELECT rowid FROM book_mints WHERE token IS NULL').all();
+    const give = db.prepare('UPDATE book_mints SET token = ? WHERE rowid = ?');
+    for (const r of bare) give.run(newToken(), Number(/** @type {{ rowid: unknown }} */ (r).rowid));
+  }
   const capOf = /** @param {Purse} p */ (p) => Math.round((caps[p] ?? DEFAULT_CAPS[p]) * NANO);
   const iso = () => now().toISOString();
   /** @param {string} month YYYY-MM */
@@ -404,26 +427,77 @@ export function createOffice({ dbPath, caps = {}, prices = PRICES, now = () => n
     remove(subject) { db.prepare('DELETE FROM forum_erasures WHERE subject = ?').run(subject); },
   };
 
-  // ---------- the DAO book's NFTs ----------
-  /** @typedef {{ edition: string, address: string, kind: string, askedAt: string, status: string, tx: string | null, mintedAt: string | null }} BookMint */
+  // ---------- the book NFTs (the DAO book and every other book of the catalogue) ----------
   /** @param {any} r @returns {BookMint} */
-  const toMint = (r) => ({ edition: r.edition, address: r.address, kind: r.kind, askedAt: r.asked_at, status: r.status, tx: r.tx ?? null, mintedAt: r.minted_at ?? null });
+  const toMint = (r) => ({ token: r.token, book: r.book, edition: r.edition, parent: r.parent ?? null, address: r.address, kind: r.kind, askedAt: r.asked_at, status: r.status, tx: r.tx ?? null, mintedAt: r.minted_at ?? null });
+  const byToken = db.prepare('SELECT * FROM book_mints WHERE token = ?');
+  const ofWallet = db.prepare('SELECT * FROM book_mints WHERE address = ? ORDER BY asked_at LIMIT 1');
   const mints = {
-    /** Asks for one NFT; asking again changes nothing. @param {string} edition @param {string} address @param {string} kind @returns {{ mint: BookMint, created: boolean }} */
+    /** The DAO book's old request: one per wallet and edition, asking again changes nothing. Kept for the records made before
+     * the pass code; new NFTs come through generate(). @param {string} edition @param {string} address @param {string} kind @returns {{ mint: BookMint, created: boolean }} */
     ask(edition, address, kind) {
-      const r = db.prepare('INSERT OR IGNORE INTO book_mints (edition, address, kind, asked_at) VALUES (?, ?, ?, ?)').run(edition, address, kind, iso());
+      const r = db.prepare("INSERT OR IGNORE INTO book_mints (edition, address, kind, asked_at, token, book) VALUES (?, ?, ?, ?, ?, 'dao')").run(edition, address, kind, iso(), newToken());
       return { mint: toMint(db.prepare('SELECT * FROM book_mints WHERE edition = ? AND address = ?').get(edition, address)), created: Number(r.changes) > 0 };
     },
+    /**
+     * A wallet's one NFT generation: a book (and its edition), optionally branched from an NFT that exists. In one
+     * transaction: the wallet has no NFT yet, the pass code still has a use left (and loses it), the parent exists
+     * and is not too deep. A wallet that already has its NFT gets that one back, and no pass code is used.
+     * @param {{ book: string, edition: string, address: string, kind: string, parent?: string | null, pass: { hash: string, uses: number } }} o
+     * @returns {{ mint: BookMint, created: true } | { mint: BookMint, created: false } | { error: 'pass' | 'parent' | 'deep' }}
+     */
+    generate({ book, edition, address, kind, parent = null, pass }) {
+      /** @type {{ mint: BookMint, created: boolean } | { error: 'pass' | 'parent' | 'deep' } | null} */
+      let out = null;
+      tx(() => {
+        const had = ofWallet.get(address);
+        if (had) { out = { mint: toMint(had), created: false }; return; }
+        if (parent) {
+          if (!byToken.get(parent)) { out = { error: 'parent' }; return; }
+          if (mints.lineage(parent).length + 1 >= BRANCH_DEPTH) { out = { error: 'deep' }; return; }
+        }
+        db.prepare('INSERT OR IGNORE INTO book_pass_uses (hash) VALUES (?)').run(pass.hash);
+        if (Number(db.prepare('UPDATE book_pass_uses SET used = used + 1 WHERE hash = ? AND used < ?').run(pass.hash, pass.uses).changes) === 0) { out = { error: 'pass' }; return; }
+        const token = newToken();
+        db.prepare('INSERT INTO book_mints (edition, address, kind, asked_at, token, book, parent) VALUES (?, ?, ?, ?, ?, ?, ?)').run(edition, address, kind, iso(), token, book, parent);
+        out = { mint: toMint(byToken.get(token)), created: true };
+      });
+      return /** @type {any} */ (out);
+    },
+    /** How many uses a pass code has had. @param {string} hash */
+    passUsed(hash) { const r = db.prepare('SELECT used FROM book_pass_uses WHERE hash = ?').get(hash); return r ? Number(/** @type {{ used: unknown }} */ (r).used) : 0; },
     /** @param {string} edition @param {string} address @returns {BookMint | null} */
     get(edition, address) { const r = db.prepare('SELECT * FROM book_mints WHERE edition = ? AND address = ?').get(edition, address); return r ? toMint(r) : null; },
+    /** @param {string} token @returns {BookMint | null} */
+    byToken(token) { const r = byToken.get(token); return r ? toMint(r) : null; },
+    /** The wallet's NFT (its first, for the few that asked for two DAO editions before one generation per wallet). @param {string} address @returns {BookMint | null} */
+    ofWallet(address) { const r = ofWallet.get(address); return r ? toMint(r) : null; },
+    /** The tokens above one, its parent first, up to the original. @param {string} token @returns {string[]} */
+    lineage(token) {
+      /** @type {string[]} */
+      const up = [];
+      let at = /** @type {any} */ (byToken.get(token));
+      while (at && at.parent && up.length < BRANCH_DEPTH && !up.includes(at.parent)) { up.push(at.parent); at = byToken.get(at.parent); }
+      return up;
+    },
+    /** Every NFT below one, with how many generations below it is (1: a direct branch). @param {string} token @returns {{ token: string, depth: number }[]} */
+    below(token) {
+      return db.prepare(`WITH RECURSIVE tree(token, depth) AS (SELECT token, 1 FROM book_mints WHERE parent = ?
+        UNION ALL SELECT b.token, tree.depth + 1 FROM book_mints b JOIN tree ON b.parent = tree.token WHERE tree.depth < ${BRANCH_DEPTH})
+        SELECT token, depth FROM tree LIMIT 100000`).all(token).map((r) => ({ token: String(/** @type {any} */ (r).token), depth: Number(/** @type {any} */ (r).depth) }));
+    },
     /** @param {string} [status] @returns {BookMint[]} */
     list(status) { return (status ? db.prepare('SELECT * FROM book_mints WHERE status = ? ORDER BY asked_at LIMIT 5000').all(status) : db.prepare('SELECT * FROM book_mints ORDER BY asked_at LIMIT 5000').all()).map(toMint); },
     /** The owner's chain minted it. @param {string} edition @param {string} address @param {string} tx */
     minted(edition, address, tx) { return Number(db.prepare("UPDATE book_mints SET status = 'minted', tx = ?, minted_at = ? WHERE edition = ? AND address = ?").run(tx, iso(), edition, address).changes) > 0; },
-    /** Requests the chain has not minted within MINT_KEEP_DAYS are erased. @param {string} before ISO time @returns {number} how many */
-    prune(before) { return Number(db.prepare("DELETE FROM book_mints WHERE status = 'waiting' AND asked_at < ?").run(before).changes); },
+    /** The same, by the NFT's token. @param {string} token @param {string} tx */
+    mintedToken(token, tx) { return Number(db.prepare("UPDATE book_mints SET status = 'minted', tx = ?, minted_at = ? WHERE token = ?").run(tx, iso(), token).changes) > 0; },
+    /** Requests the chain has not minted within MINT_KEEP_DAYS are erased, unless another NFT branches from them. @param {string} before ISO time @returns {number} how many */
+    prune(before) { return Number(db.prepare("DELETE FROM book_mints WHERE status = 'waiting' AND asked_at < ? AND token NOT IN (SELECT parent FROM book_mints WHERE parent IS NOT NULL)").run(before).changes); },
     /** @param {string} edition */
-    count(edition) { return Number(/** @type {{ n: number }} */ (/** @type {unknown} */ (db.prepare('SELECT COUNT(*) AS n FROM book_mints WHERE edition = ?').get(edition))).n); },
+    count(edition) { return Number(/** @type {{ n: number }} */ (/** @type {unknown} */ (db.prepare("SELECT COUNT(*) AS n FROM book_mints WHERE edition = ? AND book = 'dao'").get(edition))).n); },
+    /** NFTs per book. @returns {Record<string, number>} */
+    perBook() { return Object.fromEntries(db.prepare('SELECT book, COUNT(*) AS n FROM book_mints GROUP BY book').all().map((r) => [String(/** @type {any} */ (r).book), Number(/** @type {any} */ (r).n)])); },
   };
 
   return { purse, usage, wallets, tagsOf, sessions, postcards, credentials, forumErasures, mints, capOf, close: () => db.close() };

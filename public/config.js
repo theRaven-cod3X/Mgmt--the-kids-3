@@ -44,12 +44,21 @@ export const HOSTING_REFERRAL = null;
 // once there is one.
 // A tag carries the key; the title shown comes from here. The signature of a signed book covers the key, not
 // the title, so a title can be corrected without breaking any signature. Add a book by adding a line.
-/** @type {readonly { key: string, title: string, read?: string }[]} */
+// `shelf` says where a book stands on the books page: the muses' books, the children's books (read to children by a
+// grown-up: the NFT is always a grown-up's), and the books of the project itself. Every book here is also an NFT
+// (server/book-nfts.js): one generation per wallet, only with a pass code and a MetaMask signature.
+// Titles marked "the owner's to give" are working titles until he sends the books.
+/** @typedef {'muses' | 'children' | 'project'} Shelf */
+/** @type {readonly { key: string, title: string, shelf: Shelf, read?: string }[]} */
 export const BOOKS = Object.freeze([
-  Object.freeze({ key: 'gaia', title: 'Gaia’s book' }),
-  Object.freeze({ key: 'tayo', title: 'Tayo’s book' }),
-  // The DAO's own book (scripts/dao-book.mjs): a free PDF for everyone, and an NFT for a connected wallet (books.html#dao).
-  Object.freeze({ key: 'dao', title: 'The book of the Game of Life DAO' }),
+  Object.freeze({ key: 'gaia', title: 'Gaia’s book', shelf: 'muses' }),
+  Object.freeze({ key: 'gaia-2', title: 'Gaia’s second book', shelf: 'muses' }), // the owner's to give
+  Object.freeze({ key: 'tayo', title: 'Tayo’s book', shelf: 'muses' }),
+  Object.freeze({ key: 'pip', title: 'Pip’s journey to Earth', shelf: 'children' }), // the owner's to give: the first children's book
+  // The little book of Conway's Game of Life as this game plays it, inside the game (#manual).
+  Object.freeze({ key: 'little', title: 'Violent Night: the little book', shelf: 'project', read: './#manual' }),
+  // The DAO's own book (scripts/dao-book.mjs): a free PDF for everyone, and an NFT (books.html#dao).
+  Object.freeze({ key: 'dao', title: 'The book of the Game of Life DAO', shelf: 'project' }),
 ]);
 // Pip's places, one site each, all on one server: the crossroads, the game (with crypto, for adults), the garden for
 // kids, the workshop for teenagers, and the shop where kids bring ideas.

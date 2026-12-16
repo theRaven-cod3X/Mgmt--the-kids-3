@@ -14,6 +14,7 @@ import { AGE_GROUPS, VALUES, LANGUAGES, MILESTONE, PRIVACY_CONTACT } from '../pu
 import { createPipWriter, createPipChat, CHAT_TURNS, CHAT_TEXT_MAX } from './pip.js';
 import { createOffice } from './office.js';
 import { createOfficeApi } from './office-api.js';
+import { createBookNftApi, loadBookPasses } from './book-nfts.js';
 import { createGuardian } from './guardian.js';
 import { createSignIn } from './sign-in.js';
 import { createOidc } from './oidc.js';
@@ -74,7 +75,9 @@ import { daoMessage, dayLedger, gameProof, merklePath, verifyWalletSignature } f
  * @property {import('./guardian.js').Guardian | null} [guardian] checks kids' postcards before anything is kept
  * @property {string[]} [owners] wallets that open the whole back office (OFFICE_OWNER_WALLETS)
  * @property {string[]} [viewers] wallets that read the back office's analytics only (OFFICE_VIEWER_WALLETS)
- * @property {number} [mintsDailyCap] new NFT requests a UTC day (MINTS_DAILY_CAP, 500)
+ * @property {number} [mintsDailyCap] new book NFTs a UTC day (MINTS_DAILY_CAP, 500)
+ * @property {Map<string, number> | null} [bookPasses] the book NFTs' pass codes, as SHA-256 (BOOK_PASSES_FILE)
+ * @property {string | null} [bookNftContract] the book NFTs' contract once it exists (BOOK_NFT_CONTRACT)
  * @property {string} [officeDomain] the site's host name, for Sign-In with Ethereum (OFFICE_DOMAIN)
  * @property {string} [postcardDir] where kept postcards live
  * @property {boolean} [postcardsOpen] KIDS_POSTCARDS=1
@@ -176,7 +179,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
   turnstile = createTurnstile(), google = createGoogleVerifier(), accountSecret: givenSecret = process.env.ACCOUNT_SECRET || '', requireAccount = false, pipChat = createPipChat({ purse: office.purse }), chatDailyCap = capFrom(process.env.PIP_CHAT_DAILY_CAP ?? '1000'),
   prefixes = (process.env.DAO_PREFIXES || 'cosmos').split(',').map((p) => p.trim()).filter(Boolean),
   trackedAddresses = TRACKED_ADDRESSES, gamesDailyCap = capFrom(process.env.GAMES_DAILY_CAP ?? '200'), chatVisitorCap = capFrom(process.env.PIP_CHAT_VISITOR_CAP ?? '100'),
-  reportVisitorCap = 20, reportDailyCap = 5000, guardian = null, owners = [], viewers = [], officeDomain = process.env.OFFICE_DOMAIN || 'gameoflife.digital', mintsDailyCap = Number(process.env.MINTS_DAILY_CAP) || 500,
+  reportVisitorCap = 20, reportDailyCap = 5000, guardian = null, owners = [], viewers = [], officeDomain = process.env.OFFICE_DOMAIN || 'gameoflife.digital', mintsDailyCap = Number(process.env.MINTS_DAILY_CAP) || 500, bookPasses = null, bookNftContract = process.env.BOOK_NFT_CONTRACT || null,
   postcardDir = path.join(ROOT, 'data', 'postcards'), postcardsOpen = false, postcardVisitorCap = 5, oidc = null, forumVoice = null, forumErase = null, wallets = null } = {}) {
   store = store || createSqliteStore({ dbPath });
   const theStore = store;
@@ -378,7 +381,10 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
   const officeApi = createOfficeApi({ office, store: theStore, guardian, send, bodyOf, tooMany, postcardsFromVisitor: daily(postcardVisitorCap), visitor,
     owners: owners.map((o) => o.toLowerCase().startsWith('0x') ? o.toLowerCase() : account(o) || '').filter(Boolean),
     viewers: viewers.map((o) => o.toLowerCase().startsWith('0x') ? o.toLowerCase() : account(o) || '').filter(Boolean), chain, domain: officeDomain, minGroup, now,
-    cosmosAccount: account, postcardDir, postcardsOpen, wallets, bookEditions: readBookEditions(), site: officeDomain ? `https://${officeDomain}` : '', mintsDailyCap });
+    cosmosAccount: account, postcardDir, postcardsOpen, wallets, bookEditions: readBookEditions(), site: officeDomain ? `https://${officeDomain}` : '' });
+  // The books as NFTs, for grown-ups with a pass code and MetaMask, one per wallet: server/book-nfts.js.
+  const bookNfts = createBookNftApi({ office, send, bodyOf, tooMany, domain: officeDomain, site: officeDomain ? `https://${officeDomain}` : '', now,
+    passes: bookPasses, daoEditions: readBookEditions(), contract: bookNftContract, dailyCap: mintsDailyCap });
   // Finding or making the account behind a sign-in (Google, MetaMask or a name). The first time: the player's tag
   // (made here, never taken from the browser), a new player number, and the bot-check verdict with its time.
   // A bot-check verdict counts for one registration: handed in again, it counts for nothing.
@@ -479,6 +485,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
     if (reads.over(req)) return send(res, 429, { error: 'Too many requests. Try again in a minute.' });
     if (oidcApi && await oidcApi.handle(req, res, url)) return;
     if (otherVoice && await otherVoice.handle(req, res, parts)) return;
+    if (parts[1] === 'books') return bookNfts(req, res, parts);
     if (await officeApi.handle(req, res, url, parts)) return;
     if (!lastingSecret && parts[1] === 'account' && (parts[2] === 'wallet' || parts[2] === 'password')) {
       return send(res, 503, { error: 'Signing in with a wallet or a name is not switched on here yet.', reason: 'off' });
@@ -990,9 +997,11 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   // The DAO's public wallets, made offline (tools/wallets/wallets.py). A file with anything secret in it stops the start.
   const { loadWallets } = await import('./wallets.js');
   const wallets = loadWallets(process.env.WALLETS_FILE);
+  // The book NFTs' pass codes, as SHA-256 only (node scripts/book-pass.mjs). No file: no book NFT can be generated.
+  const bookPasses = loadBookPasses(process.env.BOOK_PASSES_FILE || '/etc/game/book_passes');
   const forumEraseKey = process.env.FORUM_ERASE_API_KEY || '';
   const forumErase = forumEraseKey && /^https:\/\/[a-z0-9.-]+$/.test(forumUrl) ? { forumUrl, key: forumEraseKey } : null;
-  createServer({ store, chain, adminToken, requireAccount: process.env.ALLOW_ANONYMOUS_GAMES !== '1', office, owners, viewers, guardian, postcardsOpen, oidc, forumVoice, forumErase, wallets,
+  createServer({ store, chain, adminToken, requireAccount: process.env.ALLOW_ANONYMOUS_GAMES !== '1', office, owners, viewers, guardian, postcardsOpen, oidc, forumVoice, forumErase, wallets, bookPasses,
     postcardDir: process.env.POSTCARD_DIR || path.join(ROOT, 'data', 'postcards') }).listen(port, '127.0.0.1', () => {
     console.log(`Violent Night is running on http://localhost:${port} (storage: ${store.kind}${chain ? `, chain: ${chain.status().chainId}` : ''})`);
     if (chain) chain.start();
