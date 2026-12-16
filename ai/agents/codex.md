@@ -11,11 +11,11 @@ not be rewritten. Offer approved downloads from the kids' own site without sendi
 The storage work is independent of Firestore, player data and the Android app.
 
 Open checks include the private Storage destination, the live server configuration, physical devices,
-screen readers, and owner and DAO release approval. No production changes.
+manual screen reader play and owner and DAO release approval. No production changes.
 
 ## Review outcome
 
-This local proposal on `codex/violet-night-private-books-review` addresses the [initial findings](codex-ui-review.md).
+The proposal on `codex/violet-night-private-books-review` addresses the [initial findings](codex-ui-review.md).
 The youth hosts now serve separate files and idea boxes. Age fragments are display choices only.
 The game uses a transient youth exit and requires an adult choice for player features. Age remains
 self-declared. Postcard intake is disabled even with the legacy switch on. Failed file removals stay
@@ -33,5 +33,26 @@ created. Confirm rights, translations and local contacts before approving more d
 Local checks included Node 22 and 24, strict TypeScript, all 34 translations, wallet vectors, local Caddy,
 Chromium at phone and desktop sizes and the Storage emulator with synthetic data. Public HTTP checks found
 the forum and wiki unavailable (503). Check these services and the active VPS rules before rollout.
-No server login, publication, pull request or deployment took place. Provisioning, the restored cache,
+The initial review was local. No server login or deployment took place. Provisioning, the restored cache,
 the Caddy switch and the game release require coordination and approval.
+
+## 16 December follow-up
+
+Public main advanced to 00436a7. The earlier review only covered bdc1186. Keep the new SQLite and
+Neutron changes, DKT symbol, book chain checks and edition ef57faa0b8df. The startup conflict must
+preserve both the closed postcard intake and the configured mint check. Keep both sets of ignore rules.
+Use the public review branch for the application. Review the forum, hosting notes and independent
+studio on their own branches. The prior private review is a record of the earlier snapshot.
+
+
+Merged main into the review branch and retained both startup safeguards. Published edition filenames
+and ledger entries now have overwrite checks. Preserve the existing cover and its fingerprint. Apply
+the name correction only to a future approved edition. Legacy restricted profiles can erase their local
+data. Direct visits to the book and office pages now require an 18+ declaration for wallet actions each
+visit. The book files remain readable without a wallet.
+
+The catalogue is outside the shared playground directory, including for sites with older routing.
+Local Caddy checks covered both configurations. Chromium checks covered new tabs, navigation history,
+reloads and senior mode at 320, 390 and 1280 pixels. Orca announced selected controls and drawer
+navigation with a silent audio device. Test the game with screen reader users and on physical phones
+before claiming accessibility. No live server settings, private Storage resources or DAO approvals changed.

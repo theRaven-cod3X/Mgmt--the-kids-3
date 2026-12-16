@@ -619,6 +619,16 @@ the future SAUL playlist. The private library plan covers five archives and pres
 garden downloads by fingerprint. No new books entered Git. Firebase provisioning, uploads, review and
 release remain pending. See [the review notes](agents/codex.md).
 
+## 87. 16 Dec 2026, review branches across Raven
+
+> Push and commit to all raven repositories
+
+> Never overwrite concurrent agent changes.
+
+**Review scope.** Reconciled the game proposal with main at `00436a7`. Keep the independent studio,
+forum and hosting reviews on separate branches. Leave all default branches and production untouched.
+The release still requires approval and a verified external cache for the garden's 33 public downloads.
+
 ## How Claude answered, in short
 
 - Built what was clear at once; asked only where a wrong guess was costly or touched the rules (the four account questions).
