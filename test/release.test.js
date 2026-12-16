@@ -270,7 +270,7 @@ test('one visitor cannot use up everybody’s chat for the day', async () => {
   let calls = 0;
   const server = createServer({ dbPath: ':memory:', pipWriter: null, pipChat: async () => { calls++; return { reply: 'ok' }; }, chatVisitorCap: 2, chatDailyCap: 100 });
   await new Promise((resolve) => server.listen(0, resolve));
-  const say = () => fetch(`http://localhost:${server.address().port}/api/pip/chat`, { method: 'POST', body: JSON.stringify({ messages: [{ from: 'you', text: 'hi' }] }) });
+  const say = () => fetch(`http://localhost:${server.address().port}/api/pip/chat`, { method: 'POST', body: JSON.stringify({ adult: true, messages: [{ from: 'you', text: 'hi' }] }) });
   try {
     const replies = [];
     for (let i = 0; i < 3; i++) replies.push((await (await say()).json()).reply);
