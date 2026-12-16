@@ -1,0 +1,314 @@
+//! The timelock (public/timelock.js; audit findings D2, D3, D4, D9). It holds the treasury, 51% of the dukáty, and is
+//! the wasm admin of every DAO contract and the admin of the member list and the coin. It does only what the
+//! Assembly adopted, after the Charter's wait, and refuses anything outside the bounds no vote can move:
+//!
+//! - It takes proposals from the Assembly's contract and nobody else. Anyone may carry one out once its wait is over.
+//! - The wait: 3 days for ordinary decisions, 14 for the Charter's; a spend at least 7. Counted from the later of the
+//!   count and the queueing, so nobody queues late to run early.
+//! - Spends: all spends of one coin in one year stay under a fifth of what the treasury held when the year began, and
+//!   a spend over 5% of the treasury needs the Charter's majority, twice.
+//! - Code: a contract is migrated only to code whose checksum the Assembly approved by vote. There is no action that
+//!   gives an admin key to a person, and none that sets a member's weight.
+//! - Recalls and censures remove a person; they change no contract, so they never reach the timelock.
+
+use cosmwasm_std::{
+    to_json_binary, Addr, BankMsg, Binary, Coin, CosmosMsg, Deps, DepsMut, Env, MessageInfo, Order,
+    Response, StdError, StdResult, Uint128, WasmMsg,
+};
+use cw_storage_plus::{Bound, Item, Map};
+use dao_common::msg::timelock::*;
+use dao_common::msg::{assembly, members, token};
+use dao_common::{checksum_ok, day_secs, inflation_ok, maturity_ok, Action, Kind, TimelockRules};
+use serde::{Deserialize, Serialize};
+
+const CONTRACT: &str = "crates.io:dao-timelock";
+
+#[derive(Serialize, Deserialize, Clone)]
+struct Config {
+    assembly: Addr,
+    members: Addr,
+    token: Addr,
+    vesting: Addr,
+    rules: TimelockRules,
+    day_secs: u64,
+    started: u64,
+}
+
+#[derive(Serialize, Deserialize, Clone)]
+struct Queued {
+    proposal_id: u64,
+    kind: Kind,
+    actions: Vec<Action>,
+    queued_at: u64,
+    ready_at: u64,
+    done: bool,
+}
+
+#[derive(Serialize, Deserialize, Clone, Default)]
+struct Year {
+    year: u64,
+    start_balance: Uint128,
+    spent: Uint128,
+}
+
+const CONFIG: Item<Config> = Item::new("config");
+const QUEUE: Map<u64, Queued> = Map::new("queue");
+const NEXT: Item<u64> = Item::new("next");
+const APPROVED: Map<&str, ()> = Map::new("approved_code");
+const YEARS: Map<&str, Year> = Map::new("years");
+
+fn refused(why: impl Into<String>) -> StdError {
+    StdError::generic_err(why)
+}
+
+#[cfg_attr(not(feature = "library"), cosmwasm_std::entry_point)]
+pub fn instantiate(deps: DepsMut, env: Env, _info: MessageInfo, msg: InstantiateMsg) -> StdResult<Response> {
+    cw2::set_contract_version(deps.storage, CONTRACT, env!("CARGO_PKG_VERSION"))?;
+    let rules = msg.rules.unwrap_or_else(TimelockRules::charter);
+    if let Some(why) = rules.problem() {
+        return Err(refused(why));
+    }
+    let cfg = Config {
+        assembly: deps.api.addr_validate(&msg.assembly)?,
+        members: deps.api.addr_validate(&msg.members)?,
+        token: deps.api.addr_validate(&msg.token)?,
+        vesting: deps.api.addr_validate(&msg.vesting)?,
+        rules,
+        day_secs: day_secs(msg.rehearsal, &env.block.chain_id).map_err(refused)?,
+        started: env.block.time.seconds(),
+    };
+    CONFIG.save(deps.storage, &cfg)?;
+    NEXT.save(deps.storage, &1)?;
+    Ok(Response::new().add_attribute("action", "instantiate"))
+}
+
+fn year_of(cfg: &Config, now: u64) -> u64 {
+    (now - cfg.started) / (365 * cfg.day_secs)
+}
+
+/// The year's record for a coin, opened at the first spend of a new year with the treasury's balance then.
+fn this_year(deps: Deps, env: &Env, cfg: &Config, denom: &str) -> StdResult<Year> {
+    let year = year_of(cfg, env.block.time.seconds());
+    match YEARS.may_load(deps.storage, denom)? {
+        Some(y) if y.year == year => Ok(y),
+        _ => {
+            let balance = deps.querier.query_balance(&env.contract.address, denom)?.amount;
+            Ok(Year { year, start_balance: balance, spent: Uint128::zero() })
+        }
+    }
+}
+
+fn ceiling(cfg: &Config, y: &Year) -> Uint128 {
+    y.start_balance.mul_floor(cfg.rules.yearly_spend_share)
+}
+
+/// Coins an action takes out of the treasury.
+fn outflow(a: &Action) -> Vec<Coin> {
+    match a {
+        Action::Spend { amount, .. } => vec![amount.clone()],
+        Action::Execute { funds, .. } => funds.clone(),
+        _ => vec![],
+    }
+}
+
+/// What is wrong with these actions for a proposal of this kind, or None (actionProblem() in timelock.js).
+fn problem(deps: Deps, env: &Env, cfg: &Config, kind: Kind, actions: &[Action]) -> StdResult<Option<String>> {
+    if kind == Kind::Recall {
+        return Ok(Some("A recall or a censure removes a person; it changes no contract and no setting.".into()));
+    }
+    if actions.is_empty() {
+        return Ok(Some("A proposal with nothing to do needs no timelock.".into()));
+    }
+    let core = [&cfg.assembly, &cfg.members, &cfg.token, &cfg.vesting, &env.contract.address];
+    let mut totals: Vec<Coin> = vec![];
+    for a in actions {
+        let why = match a {
+            Action::Spend { to, amount } => {
+                if deps.api.addr_validate(to).is_err() {
+                    Some("A spend goes to a valid address.".to_string())
+                } else if amount.amount.is_zero() {
+                    Some("A spend is more than nothing.".to_string())
+                } else {
+                    None
+                }
+            }
+            Action::UpdateMembers { add, remove } => add
+                .iter()
+                .chain(remove)
+                .find(|a| deps.api.addr_validate(a).is_err())
+                .map(|a| format!("Not an address: {a}")),
+            Action::SetRegistrar { registrar, .. } => registrar
+                .as_ref()
+                .filter(|r| deps.api.addr_validate(r).is_err())
+                .map(|_| "The registrar must be an address.".to_string()),
+            Action::SetMaturity { days } => (!maturity_ok(*days)).then(|| "A new member waits 0 to 90 days.".to_string()),
+            Action::SetVoteRules { rules } => rules.problem(),
+            Action::SetTimelockRules { rules } => rules.problem(),
+            Action::SetInflation { rate } => (!inflation_ok(*rate)).then(|| "Inflation must be between 0% and 5% a year.".to_string()),
+            Action::SetIssueRecipient { recipient } => recipient
+                .as_ref()
+                .filter(|r| deps.api.addr_validate(r).is_err())
+                .map(|_| "The recipient must be an address.".to_string()),
+            Action::ApproveCode { checksum } => (!checksum_ok(checksum)).then(|| "New code is named by its SHA-256 checksum, 64 lowercase hex signs.".to_string()),
+            Action::Migrate { contract, .. } => deps.api.addr_validate(contract).err().map(|_| "Not a contract address.".to_string()),
+            Action::Execute { contract, .. } => match deps.api.addr_validate(contract) {
+                Err(_) => Some("Not a contract address.".to_string()),
+                Ok(c) if core.contains(&&c) => Some("The DAO's own contracts change only through their own actions, inside their bounds.".to_string()),
+                Ok(_) => None,
+            },
+        };
+        if why.is_some() {
+            return Ok(why);
+        }
+        for c in outflow(a) {
+            match totals.iter_mut().find(|t| t.denom == c.denom) {
+                Some(t) => t.amount += c.amount,
+                None => totals.push(c),
+            }
+        }
+    }
+    for c in totals {
+        let balance = deps.querier.query_balance(&env.contract.address, &c.denom)?.amount;
+        if c.amount > balance {
+            return Ok(Some(format!("The treasury does not hold {} {}.", c.amount, c.denom)));
+        }
+        if c.amount > balance.mul_floor(cfg.rules.big_spend_share) && kind != Kind::Charter {
+            return Ok(Some("A spend this big is decided like a change to the Charter.".into()));
+        }
+        let y = this_year(deps, env, cfg, &c.denom)?;
+        if y.spent + c.amount > ceiling(cfg, &y) {
+            return Ok(Some("Over the treasury's yearly ceiling.".into()));
+        }
+    }
+    Ok(None)
+}
+
+#[cfg_attr(not(feature = "library"), cosmwasm_std::entry_point)]
+pub fn execute(deps: DepsMut, env: Env, info: MessageInfo, msg: ExecuteMsg) -> StdResult<Response> {
+    let mut cfg = CONFIG.load(deps.storage)?;
+    let now = env.block.time.seconds();
+    match msg {
+        ExecuteMsg::Queue { proposal_id, kind, counted_at, actions } => {
+            if info.sender != cfg.assembly {
+                return Err(refused("Only the Assembly's contract queues, and only adopted proposals."));
+            }
+            if let Some(why) = problem(deps.as_ref(), &env, &cfg, kind, &actions)? {
+                return Err(refused(why));
+            }
+            let mut wait = match kind {
+                Kind::Charter => cfg.rules.delay_charter_days,
+                _ => cfg.rules.delay_ordinary_days,
+            };
+            if actions.iter().any(Action::is_spend) {
+                wait = wait.max(cfg.rules.spend_delay_days);
+            }
+            let ready_at = counted_at.max(now) + wait * cfg.day_secs;
+            let id = NEXT.load(deps.storage)?;
+            NEXT.save(deps.storage, &(id + 1))?;
+            QUEUE.save(deps.storage, id, &Queued { proposal_id, kind, actions, queued_at: now, ready_at, done: false })?;
+            Ok(Response::new()
+                .add_attribute("action", "queue")
+                .add_attribute("id", id.to_string())
+                .add_attribute("ready_at", ready_at.to_string())
+                .set_data(to_json_binary(&id)?))
+        }
+        ExecuteMsg::Execute { id } => {
+            let mut q = QUEUE.load(deps.storage, id)?;
+            if q.done {
+                return Err(refused("Already carried out."));
+            }
+            if now < q.ready_at {
+                return Err(refused(format!("Not before {}: the wait after the vote is not over.", q.ready_at)));
+            }
+            // checked again: balances and rules may have changed while it waited
+            if let Some(why) = problem(deps.as_ref(), &env, &cfg, q.kind, &q.actions)? {
+                return Err(refused(why));
+            }
+            let mut msgs: Vec<CosmosMsg> = vec![];
+            for a in &q.actions {
+                for c in outflow(a) {
+                    let mut y = this_year(deps.as_ref(), &env, &cfg, &c.denom)?;
+                    y.spent += c.amount;
+                    YEARS.save(deps.storage, &c.denom, &y)?;
+                }
+                let exec = |contract: &Addr, msg: Binary| -> CosmosMsg {
+                    WasmMsg::Execute { contract_addr: contract.to_string(), msg, funds: vec![] }.into()
+                };
+                match a.clone() {
+                    Action::Spend { to, amount } => msgs.push(BankMsg::Send { to_address: to, amount: vec![amount] }.into()),
+                    Action::UpdateMembers { add, remove } => {
+                        msgs.push(exec(&cfg.members, to_json_binary(&members::ExecuteMsg::UpdateMembers { add, remove })?))
+                    }
+                    Action::SetRegistrar { registrar, daily_cap } => {
+                        msgs.push(exec(&cfg.members, to_json_binary(&members::ExecuteMsg::SetRegistrar { registrar, daily_cap })?))
+                    }
+                    Action::SetMaturity { days } => {
+                        msgs.push(exec(&cfg.members, to_json_binary(&members::ExecuteMsg::SetMaturity { days })?))
+                    }
+                    Action::SetVoteRules { rules } => {
+                        msgs.push(exec(&cfg.assembly, to_json_binary(&assembly::ExecuteMsg::UpdateRules { rules })?))
+                    }
+                    Action::SetTimelockRules { rules } => cfg.rules = rules,
+                    Action::SetInflation { rate } => msgs.push(exec(&cfg.token, to_json_binary(&token::ExecuteMsg::SetInflation { rate })?)),
+                    Action::SetIssueRecipient { recipient } => {
+                        msgs.push(exec(&cfg.token, to_json_binary(&token::ExecuteMsg::SetIssueRecipient { recipient })?))
+                    }
+                    Action::ApproveCode { checksum } => APPROVED.save(deps.storage, &checksum, &())?,
+                    Action::Migrate { contract, code_id, msg } => {
+                        let info = deps.querier.query_wasm_code_info(code_id)?;
+                        if !APPROVED.has(deps.storage, &info.checksum.to_hex()) {
+                            return Err(refused("A contract is migrated only to code the Assembly approved by vote."));
+                        }
+                        msgs.push(WasmMsg::Migrate { contract_addr: contract, new_code_id: code_id, msg }.into())
+                    }
+                    Action::Execute { contract, msg, funds } => {
+                        msgs.push(WasmMsg::Execute { contract_addr: contract, msg, funds }.into())
+                    }
+                }
+            }
+            CONFIG.save(deps.storage, &cfg)?;
+            q.done = true;
+            QUEUE.save(deps.storage, id, &q)?;
+            Ok(Response::new()
+                .add_messages(msgs)
+                .add_attribute("action", "execute")
+                .add_attribute("id", id.to_string())
+                .add_attribute("proposal_id", q.proposal_id.to_string()))
+        }
+    }
+}
+
+fn view(id: u64, q: Queued) -> QueuedResponse {
+    QueuedResponse { id, proposal_id: q.proposal_id, kind: q.kind, actions: q.actions, queued_at: q.queued_at, ready_at: q.ready_at, done: q.done }
+}
+
+#[cfg_attr(not(feature = "library"), cosmwasm_std::entry_point)]
+pub fn query(deps: Deps, env: Env, msg: QueryMsg) -> StdResult<Binary> {
+    let cfg = CONFIG.load(deps.storage)?;
+    match msg {
+        QueryMsg::Config {} => to_json_binary(&ConfigResponse {
+            assembly: cfg.assembly.to_string(),
+            members: cfg.members.to_string(),
+            token: cfg.token.to_string(),
+            vesting: cfg.vesting.to_string(),
+            rules: cfg.rules.clone(),
+            approved_code: APPROVED.keys(deps.storage, None, None, Order::Ascending).collect::<StdResult<_>>()?,
+            day_secs: cfg.day_secs,
+            started: cfg.started,
+        }),
+        QueryMsg::Queued { id } => to_json_binary(&view(id, QUEUE.load(deps.storage, id)?)),
+        QueryMsg::List { start_after, limit } => {
+            let list: Vec<QueuedResponse> = QUEUE
+                .range(deps.storage, start_after.map(Bound::exclusive), None, Order::Ascending)
+                .take(limit.unwrap_or(30).min(100) as usize)
+                .map(|r| r.map(|(id, q)| view(id, q)))
+                .collect::<StdResult<_>>()?;
+            to_json_binary(&list)
+        }
+        QueryMsg::CheckActions { kind, actions } => to_json_binary(&problem(deps, &env, &cfg, kind, &actions)?),
+        QueryMsg::Year { denom } => {
+            let y = this_year(deps, &env, &cfg, &denom)?;
+            to_json_binary(&YearResponse { year: y.year, start_balance: y.start_balance, spent: y.spent, ceiling: ceiling(&cfg, &y) })
+        }
+    }
+}

@@ -1,0 +1,21 @@
+[package]
+name = "dao-tests"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.81"
+description = "The DAO's contracts together: a whole founding-term story on a simulated chain"
+license = "Apache-2.0"
+publish = false
+
+[dependencies]
+
+[dev-dependencies]
+cosmwasm-std.workspace = true
+cw-multi-test = { version = "=0.20.1", features = ["cosmwasm_1_2"] }
+anyhow = "1"
+dao-common.workspace = true
+dao-members = { path = "../dao-members", features = ["library"] }
+dao-assembly = { path = "../dao-assembly", features = ["library"] }
+dao-timelock = { path = "../dao-timelock", features = ["library"] }
+dukat-token = { path = "../dukat-token", features = ["library"] }
+dukat-vesting = { path = "../dukat-vesting", features = ["library"] }
