@@ -58,6 +58,9 @@ const toModeration = (r) => ({ kind: /** @type {Moderation['kind']} */ (r.kind),
 export function createSqliteStore({ dbPath }) {
   if (dbPath !== ':memory:') mkdirSync(path.dirname(dbPath), { recursive: true });
   const db = new DatabaseSync(dbPath);
+  // WAL lets the nightly backup (sqlite3 .backup) read while games are saved, and the busy timeout makes a save wait
+  // a moment for a lock instead of failing at once with "database is locked".
+  if (dbPath !== ':memory:') db.exec('PRAGMA journal_mode = WAL; PRAGMA busy_timeout = 5000;');
   db.exec(`CREATE TABLE IF NOT EXISTS mosaics (
     id TEXT PRIMARY KEY,
     small TEXT NOT NULL, big TEXT NOT NULL,          -- the two drawings
