@@ -1,0 +1,23 @@
+[package]
+name = "dukat-token"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.81"
+description = "The dukat (DKT) on Neutron's token factory: genesis split, the Assembly's inflation within 0-5%"
+license = "Apache-2.0"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[features]
+library = []
+
+[dependencies]
+cosmwasm-schema.workspace = true
+cosmwasm-std.workspace = true
+cw-storage-plus.workspace = true
+cw2.workspace = true
+serde.workspace = true
+thiserror.workspace = true
+dao-common.workspace = true
