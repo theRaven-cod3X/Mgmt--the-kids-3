@@ -23,9 +23,9 @@ function ethWallet() {
 }
 const ONE = newPass(), FAMILY = newPass(), TAYO = newPass(), owner = ethWallet();
 
-async function bookServer({ passes = new Map([[passHash(ONE), { uses: 1, book: null }], [passHash(FAMILY), { uses: 50, book: null }], [passHash(TAYO), { uses: 0, book: 'tayo' }]]), mintsDailyCap = 500, office = createOffice({ dbPath: ':memory:' }) } = {}) {
+async function bookServer({ passes = new Map([[passHash(ONE), { uses: 1, book: null }], [passHash(FAMILY), { uses: 50, book: null }], [passHash(TAYO), { uses: 0, book: 'tayo' }]]), mintsDailyCap = 500, office = createOffice({ dbPath: ':memory:' }), mintCheck = /** @type {import('../server/book-chain.js').MintCheck | null} */ (null) } = {}) {
   const store = createSqliteStore({ dbPath: ':memory:' });
-  const server = createServer({ store, pipWriter: null, pipChat: null, nicknames: undefined, officeDomain: 'gameoflife.digital', owners: [owner.address], bookPasses: passes, mintsDailyCap, office });
+  const server = createServer({ store, pipWriter: null, pipChat: null, nicknames: undefined, officeDomain: 'gameoflife.digital', owners: [owner.address], bookPasses: passes, mintsDailyCap, office, mintCheck });
   await new Promise((resolve) => server.listen(0, () => resolve(null)));
   const base = `http://localhost:${/** @type {import('node:net').AddressInfo} */ (server.address()).port}/api`;
   /** @param {string} method @param {string} p @param {unknown} [body] @param {string} [token] */
@@ -179,6 +179,24 @@ test('the QR code on the bookplate leads to the NFT’s record; nothing public n
       assert.ok(!text.includes(w.address.toLowerCase().slice(2)), `${p} names no wallet`);
     }
     assert.equal((await t.call('GET', `/books/nft/${'0'.repeat(32)}`)).status, 404);
+  } finally { await t.close(); }
+});
+
+test('once the contract exists, an NFT is marked minted only when the chain agrees', async () => {
+  /** @type {string[]} */
+  const asked = [];
+  const t = await bookServer({ mintCheck: async (token, tx) => { asked.push(`${token} ${tx}`); return tx === 'GOODTX0123456789' ? null : 'The chain does not know that transaction (yet).'; } });
+  try {
+    const token = (await t.generate(ethWallet())).body.nft.token;
+    const c = (await t.call('POST', '/office/challenge', { address: owner.address })).body;
+    const session = (await t.call('POST', '/office/session', { nonce: c.nonce, signature: owner.sign(c.message) })).body.token;
+    const refused = await t.call('POST', '/office/mints', { token, tx: 'MADEUP0123456789' }, session);
+    assert.equal(refused.status, 409);
+    assert.match(refused.body.error, /does not know/);
+    assert.equal((await t.call('GET', `/books/nft/${token}`)).body.status, 'waiting', 'the public record still says waiting');
+    assert.equal((await t.call('POST', '/office/mints', { token, tx: 'GOODTX0123456789' }, session)).body.status, 'minted');
+    assert.equal((await t.call('POST', '/office/mints', { token: 'b'.repeat(32), tx: 'GOODTX0123456789' }, session)).status, 400, 'an unknown token never reaches the chain');
+    assert.deepEqual(asked, [`${token} MADEUP0123456789`, `${token} GOODTX0123456789`]);
   } finally { await t.close(); }
 });
 
