@@ -1,0 +1,30 @@
+[package]
+name = "book-nft"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.81"
+description = "The Game of Life's book NFTs: cw721, one per wallet, branches, and a claim for MetaMask holders"
+license = "Apache-2.0"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[features]
+library = []
+
+[dependencies]
+cosmwasm-schema = "=1.5.11"
+cosmwasm-std = "=1.5.11"
+cw-storage-plus = "1.2"
+cw-ownable = "=0.5.1"
+cw2 = "1.1"
+cw721 = "=0.18.0"
+cw721-base = { version = "=0.18.0", features = ["library"] }
+serde = { version = "1", default-features = false, features = ["derive"] }
+sha2 = { version = "0.10", default-features = false }
+sha3 = { version = "0.10", default-features = false }
+thiserror = "1"
+
+[dev-dependencies]
+k256 = { version = "0.13", features = ["ecdsa"] }
