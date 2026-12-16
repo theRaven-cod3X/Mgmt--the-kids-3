@@ -12,7 +12,7 @@ dukát), and Pip's sites for every age. Live since 15 December 2026 on one Hosti
 3. For hosting: `meta/hosting/README.md`.
 
 ## Commands
-- Tests: `node --test` (418 tests on 16 Dec 2026: 414 pass, 4 skipped where a program such as `sqlite3` or `ssh-keygen` is missing). They also run on the server inside a release copy with no `.git`, an empty PATH, as user `nobody`, with `/etc/game` present: write tests that pass there.
+- Tests: `node --test` (423 tests on 16 Dec 2026: 419 pass, 4 skipped where a program such as `sqlite3` or `ssh-keygen` is missing). They also run on the server inside a release copy with no `.git`, an empty PATH, as user `nobody`, with `/etc/game` present: write tests that pass there.
 - Type check: `npx tsc -p .` (or `npm run typecheck`): strict, 0 errors, no `any`, no `@ts-ignore`.
 - Translations: `node scripts/untranslated.mjs` must say 0 waiting; every `t()` sentence goes into all 34 other languages in `public/i18n.js`.
 - Run locally: `npm start`, then http://localhost:8080. Look at what you change at phone and desktop sizes.

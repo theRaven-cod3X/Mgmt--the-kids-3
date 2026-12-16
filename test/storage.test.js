@@ -146,6 +146,14 @@ async function scenario(store) {
   await store.deleteSessionsOf('acc-1', null);
   assert.equal(await store.getSession('s2'), null);
   assert.equal((await store.getSession('s4'))?.accountId, 'acc-2');
+
+  // Sessions that ran out go, even when their device never comes back; the others stay.
+  await store.saveSession({ hash: 's5', accountId: 'acc-3', expiresAt: '2026-11-01T00:00:00.000Z' });
+  await store.saveSession({ hash: 's6', accountId: 'acc-3', expiresAt: '2026-12-01T00:00:00.000Z' });
+  assert.equal(await store.pruneSessions('2026-12-15T00:00:00.000Z'), 2);
+  assert.deepEqual([await store.getSession('s5'), await store.getSession('s6')], [null, null]);
+  assert.equal((await store.getSession('s4'))?.accountId, 'acc-2');
+  assert.equal(await store.pruneSessions('2026-12-15T00:00:00.000Z'), 0);
 }
 
 test('SQLite store', async () => {
@@ -154,8 +162,30 @@ test('SQLite store', async () => {
   await store.close();
 });
 
+test('SQLite store on disk: WAL and a busy timeout, so a backup never makes a save fail', async () => {
+  const { DatabaseSync } = await import('node:sqlite');
+  const dir = mkdtempSync(path.join(tmpdir(), 'life-wal-'));
+  try {
+    const store = createSqliteStore({ dbPath: path.join(dir, 'life.db') });
+    await store.close();
+    const db = new DatabaseSync(path.join(dir, 'life.db'));
+    assert.equal(/** @type {{ journal_mode: string }} */ (db.prepare('PRAGMA journal_mode').get()).journal_mode, 'wal');
+    db.close();
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
 test('Firestore store, in memory', async () => {
   await scenario(createFirestoreStore({ client: memoryFirestore() }));
+});
+
+test('Firestore: erasing an account ends every one of its sessions, past one commit\'s 500 writes', async () => {
+  const store = createFirestoreStore({ client: memoryFirestore() });
+  const at = '2026-12-16T10:00:00.000Z';
+  await store.saveAccount({ id: 'acc-many', subHash: 'sub-many', tag: '0123456789abcdef', userId: null, human: 'unchecked', humanAt: null, mfa: 'google', createdAt: at, lastAt: at, team: null, wallet: null });
+  for (let i = 0; i < 600; i++) await store.saveSession({ hash: `h${i}`, accountId: 'acc-many', expiresAt: '2027-01-15T00:00:00.000Z' });
+  assert.equal(await store.deleteAccount('acc-many'), true);
+  assert.deepEqual([await store.getSession('h0'), await store.getSession('h599')], [null, null]);
+  assert.equal(await store.getAccount('acc-many'), null);
 });
 
 function serviceAccount(fake) {

@@ -128,3 +128,12 @@ built from text, the forum's and the wiki's sign-in, and the DAO tick box.
   366 tests, 356 pass, 10 skipped, 0 fail. Type check 0 errors. 0 sentences waiting.
 - Open: the owner's YouTube playlist of Saul's songs and the memes for the music page (places are ready); Pip's sites
   stay English only.
+
+## Backend, database and Firebase review (16 Dec 2026)
+
+- Report: [claude-backend-review.md](claude-backend-review.md), findings B1-B10. Firebase is an optional storage engine
+  only (`STORAGE=firestore`); the live server runs SQLite; the Android app has no Firebase. Recommended against adding
+  Firebase Auth, push or analytics: each breaks a rule in `ai/RULES.md`.
+- `office.db` is a second database that stays a local SQLite file whatever `STORAGE` says: it holds the
+  name-and-password credentials, so it must be backed up with `life.db` (B1).
+- Fixed B1-B8 and B10 on `claude/project-thread-e82141` (B4: forgotten wallets appear in the tag log only as a hash).

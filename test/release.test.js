@@ -103,6 +103,26 @@ test('who is asking is checked before any work is done, and one account shares o
   } finally { t.close(); }
 });
 
+test('erasing an account takes the DAO profile of its proven wallet with it, and no one else\'s', async () => {
+  const t = await production();
+  try {
+    const me = await t.signUp('g-1'), other = await t.signUp('g-2');
+    const mine = wallet(), theirs = wallet();
+    assert.equal((await t.join(mine, me.session)).status, 201);
+    assert.equal((await t.join(theirs, other.session)).status, 201);
+    await t.call('POST', '/mosaics', { ...GAME, wallet: mine.address }, me.session);
+    const gone = await (await t.call('DELETE', '/account', undefined, me.session)).json();
+    assert.deepEqual([gone.erased, gone.dao], [1, true]);
+    assert.equal((await fetch(`${t.base}/dao/profiles/${mine.address}`)).status, 404, 'the erased player is no longer listed');
+    assert.equal((await fetch(`${t.base}/dao/profiles/${theirs.address}`)).status, 200);
+    const left = (await (await fetch(`${t.base}/dao/export`)).json()).profiles.map((p) => p.address);
+    assert.deepEqual(left, [theirs.address]);
+    // A player who never joined the DAO: nothing to take away.
+    const plain = await t.signUp('g-3');
+    assert.equal((await (await t.call('DELETE', '/account', undefined, plain.session)).json()).dao, false);
+  } finally { t.close(); }
+});
+
 test('a tag alone opens nothing: only the signed-in player erases their shared games', async () => {
   const t = await production();
   try {

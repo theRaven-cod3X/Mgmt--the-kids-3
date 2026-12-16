@@ -65,6 +65,20 @@ test('MetaMask: sign once, one account; the address itself is not kept', async (
   } finally { await t.close(); }
 });
 
+test('a name whose account could not be made is free again: no password is left behind', async () => {
+  const store = createSqliteStore({ dbPath: ':memory:' });
+  const saveAccount = store.saveAccount.bind(store);
+  let down = true;
+  store.saveAccount = async (a) => { if (down) throw new Error('storage is down'); return saveAccount(a); };
+  const t = await start({ store });
+  try {
+    assert.equal((await t.call('POST', '/account/password', { name: 'Brave.Fox', password: 'a long secret 42', create: true })).status, 500);
+    down = false;
+    const made = await t.call('POST', '/account/password', { name: 'Brave.Fox', password: 'a different secret', create: true });
+    assert.equal(made.status, 201, 'the name was not left taken');
+  } finally { await t.close(); }
+});
+
 test('a name and a password: make it, sign in, wrong tries wait, the recovery code is the only way back', async () => {
   const t = await start();
   try {

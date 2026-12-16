@@ -243,23 +243,34 @@ healthy() {
   return 1
 }
 
-# Saves a copy of the database before the code changes. If a new release damages the data, this copy is the
+# Saves a copy of the databases before the code changes. If a new release damages the data, this copy is the
 # way back. sqlite3's ".backup" is safe while the game is running, and "-readonly" means this can never
-# change the live file. Returns 1 only when a copy was due and could not be made.
+# change the live file. Two databases: life.db (games and accounts, only with STORAGE=sqlite) and office.db
+# (the back office, always a file here: the name-and-password sign-ins live in it).
+# Returns 1 only when a copy was due and could not be made.
 snapshot_db() {
-  local storage db out extra i
-  local -a copies=()
-  storage="$(read_setting "$ENV_FILE" STORAGE)"
-  if [ -n "$storage" ] && [ "${storage,,}" != sqlite ]; then return 0; fi
-  db="$(read_setting "$ENV_FILE" SQLITE_PATH)"
-  db="${db:-$DATA_DIR/life.db}"
-  [ -f "$db" ] || return 0
+  local storage db office
   if ! command -v "$SQLITE3" >/dev/null 2>&1; then
     say "sqlite3 is not installed, so no copy of the database was made first. Install it: apt-get install sqlite3"
     return 0
   fi
+  office="$(read_setting "$ENV_FILE" OFFICE_DB_PATH)"
+  office="${office:-$DATA_DIR/office.db}"
+  if [ -f "$office" ] || [ -L "$office" ]; then snapshot_one "$office" "$STATE_DIR/office-pre-deploy" "$1" || return 1; fi
+  storage="$(read_setting "$ENV_FILE" STORAGE)"
+  if [ -n "$storage" ] && [ "${storage,,}" != sqlite ]; then return 0; fi
+  db="$(read_setting "$ENV_FILE" SQLITE_PATH)"
+  db="${db:-$DATA_DIR/life.db}"
+  if [ -f "$db" ] || [ -L "$db" ]; then snapshot_one "$db" "$STATE_DIR/pre-deploy" "$1" || return 1; fi
+  return 0
+}
+
+# One database copied to <prefix>-<time>-<commit>.db, keeping the newest few with that prefix.
+snapshot_one() {
+  local db="$1" prefix="$2" out extra i
+  local -a copies=()
   # The time comes first in the name, so the copies sort from oldest to newest.
-  out="$STATE_DIR/pre-deploy-$(date -u +%Y%m%dT%H%M%SZ)-$(short "$1").db"
+  out="$prefix-$(date -u +%Y%m%dT%H%M%SZ)-$(short "$3").db"
   [ -L "$db" ] && { say "The database path $db is a link, not a file. Refusing to copy it."; return 1; }
   if ! (umask 077 && "$SQLITE3" -readonly "$db" ".timeout 10000" ".backup '$out.part'") || [ ! -s "$out.part" ]; then
     rm -f -- "$out.part"
@@ -268,7 +279,7 @@ snapshot_db() {
   mv -- "$out.part" "$out" || return 1
   say "Saved a copy of the database: $out"
   # Keep the newest few. The daily backup job also deletes the ones older than two weeks.
-  copies=("$STATE_DIR"/pre-deploy-*.db)
+  copies=("$prefix"-????????T??????Z-*.db)
   extra=$((${#copies[@]} - KEEP_SNAPSHOTS))
   for ((i = 0; i < extra; i++)); do rm -f -- "${copies[i]}"; done
   return 0
