@@ -141,3 +141,9 @@ built from text, the forum's and the wiki's sign-in, and the DAO tick box.
   style reference is its `src/vn.css`; its port files are copied by hand (ai/LOVABLE-INSTRUCTIONS.md, Part D). Ported
   the view drawer and the no-script switch; the garden and the pattern guide wait (ai/LOVABLE-CHANGES.md). Never edit
   or rewrite Lovable's repository: it syncs from its `main`.
+
+## Pip's little books (16 Dec 2026)
+
+- `playground/pip-books.html` links to `https://github.com/theRaven-cod3X/mgmt--the-kids-3/releases/download/pip-books/<file>`.
+  To publish a new edition, replace the files of the release tagged `pip-books` (same file names); never commit the PDFs.
+  The books are built outside this repository (the project's files, `books/pip-all-languages/src/`), signed only "Unsung".
