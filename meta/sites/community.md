@@ -36,6 +36,7 @@ Until they run, **GitHub** is the community: Issues (bug, translation and access
 
 ## Current state
 
+- **Filled on the first run (15 Dec, Claude):** the wiki gets the guide (Main Page, one page per section, Forum rooms; protected) and the members' *Players* pages (open); the forum gets a room per Senate seat with Pip's first post (marked AI), Charter/Proposals/Ideas/Help, and the group *DAO members*, filled only from the sign-in when the player ticks it. Erasing a game account anonymises the forum account. deploy/COMMUNITY.md, *Opening day, in order*.
 - **Not running.** `deploy/community-setup.sh` and `deploy/COMMUNITY.md` exist; only their syntax and generated files were checked. Docker, Discourse, MediaWiki's installer, PHP-FPM and Caddy's reload have never run.
 - **Needs from the owner:** a VPS with at least 4 GB of memory plus swap (8 GB is comfortable); DNS records for `forum` and `wiki`; an SMTP sending account with a signed data processing agreement; his own e-mail for the first administrator; the forum's legal settings (company or person name, place for disputes); a licence for the wiki's text (for example CC BY-SA 4.0).
 - **No dead links: verified.** The owner chose on 15 December: hidden until it runs. `COMMUNITY_OPEN` (`public/config.js`) and `OPEN` (`crossroads/community.js`, `playground/community.js`) are `false`, so every Community page says *opening soon* (evidence: `test/community-pages.test.js`, `test/places.test.js`). Set all three to `true` once the forum and the wiki answer.

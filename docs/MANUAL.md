@@ -356,7 +356,10 @@ Nothing else goes there: no nickname, no wallet address, no drawing, and nothing
 
 **The forum, once it opens**
 
-- The forum (Discourse) keeps its members' e-mail addresses and their network addresses (IP), as forum software does, to stop spam and abuse. It is run on the same server and has its own privacy notice. Its e-mail provider sends its e-mails
+- The forum (Discourse) and the wiki (MediaWiki) sign you in with your game account. They learn your public name and a number that means you to that site only (a different one on each, so they cannot match their records). Nothing else: no e-mail (the forum gets an address that is not real, because it needs one), no wallet, no Google account
+- **DAO members, only if you say so.** When you sign in, the game's yes page has a box, off unless you tick it: *Show that I am a DAO member*. With it, and while your wallet is in the DAO, the forum shows you in its group *DAO members* and the wiki puts you in its own. Your wallet's address is never sent. Leave the DAO, or sign in without the tick, and you are out of the group at the next sign-in
+- The forum keeps your posts and your network address (IP), as forum software does, to stop spam and abuse; the wiki keeps your edits, which are public, like every wiki's. Both run on the same server and have their own privacy notice
+- Erasing your game account makes your forum account anonymous: its name becomes a number, its profile is emptied and its network addresses are overwritten; the posts stay, without your name. If the forum does not answer at that moment, the game keeps only the forum's number for you and asks again every hour for up to 30 days, then drops it. Your wiki edits stay under your public name, which says nothing about who you are; to have it changed, write to the contact above
 
 **Fingerprints**
 
@@ -369,7 +372,7 @@ Nothing else goes there: no nickname, no wallet address, no drawing, and nothing
 - **Google**: the sign-in screen, only for players who sign in (it sees the network address and browser, and checks the password); and Firestore, when the server keeps its data there
 - **Cloudflare**: the Turnstile bot check for new players (it sees the network address and browser while it checks)
 - **OpenAI** (United States), when it is switched on: Pip's replies, the check of nicknames that will be shown, and the chat with Pip the Bot, with exactly what is listed above. The transfer rests on OpenAI's data processing terms with the EU's standard contractual clauses, which the owner accepts before he sets the key
-- **The forum's e-mail provider**, once the forum opens: it receives members' e-mail addresses
+- **The forum's e-mail provider**, once the forum opens: it sends the forum's e-mails to the people who run it. Members who sign in with their game account have no real e-mail address there, so it receives none of theirs
 
 **How long**
 
