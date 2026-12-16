@@ -1,0 +1,269 @@
+//! The five contracts together on a simulated chain: the genesis, a spend voted by the Assembly and carried out by the
+//! timelock after the wait, the founding term's rules, the Charter's two votes, members joining late, and the bounds.
+//! The token factory's messages are accepted but not run here, so the treasury's coins are put in place by hand.
+
+use cosmwasm_std::{coin, to_json_binary, Addr, Decimal, Empty, Timestamp, Uint128};
+use cw_multi_test::{App, AppBuilder, ContractWrapper, Executor, StargateAccepting};
+use dao_common::msg::assembly::{self, Choice, ProposalResponse, Status};
+use dao_common::msg::{members, timelock, token, vesting};
+use dao_common::{Action, Kind, FOUNDING_START, HANDOVER};
+
+const DAY: u64 = 86_400;
+const TIMELOCK: &str = "contract0";
+const MEMBERS: &str = "contract1";
+const ASSEMBLY: &str = "contract2";
+const VESTING: &str = "contract3";
+const TOKEN: &str = "contract4";
+const DKT: &str = "factory/contract4/udukat";
+const ONE: u128 = 1_000_000;
+
+struct Dao {
+    app: App<cw_multi_test::BankKeeper, cosmwasm_std::testing::MockApi, cosmwasm_std::testing::MockStorage, cw_multi_test::FailingModule<Empty, Empty, Empty>, cw_multi_test::WasmKeeper<Empty, Empty>, cw_multi_test::StakeKeeper, cw_multi_test::DistributionKeeper, cw_multi_test::IbcFailingModule, cw_multi_test::GovFailingModule, StargateAccepting>,
+}
+
+fn a(s: &str) -> Addr {
+    Addr::unchecked(s)
+}
+
+impl Dao {
+    fn new() -> Self {
+        let mut app = AppBuilder::default().with_stargate(StargateAccepting).build(|_, _, _| {});
+        app.update_block(|b| b.time = Timestamp::from_seconds(FOUNDING_START + DAY));
+        macro_rules! store {
+            ($c:ident) => {
+                app.store_code(Box::new(ContractWrapper::new($c::execute, $c::instantiate, $c::query)))
+            };
+        }
+        let (tl, mb, asm, vs, tk) = (store!(dao_timelock), store!(dao_members), store!(dao_assembly), store!(dukat_vesting), store!(dukat_token));
+        let founder = a("founder");
+        let admin = Some(TIMELOCK.to_string());
+        let t = app
+            .instantiate_contract(tl, founder.clone(), &timelock::InstantiateMsg { assembly: ASSEMBLY.into(), members: MEMBERS.into(), token: TOKEN.into(), vesting: VESTING.into(), rules: None, rehearsal: false }, &[], "timelock", admin.clone())
+            .unwrap();
+        assert_eq!(t.as_str(), TIMELOCK);
+        app.instantiate_contract(
+            mb,
+            founder.clone(),
+            &members::InstantiateMsg {
+                timelock: TIMELOCK.into(),
+                founder: "founder".into(),
+                initial: vec!["founder".into(), "alice".into(), "bob".into()],
+                registrar: Some("server".into()),
+                daily_cap: 50,
+                maturity_days: None,
+                rehearsal: false,
+            },
+            &[],
+            "members",
+            admin.clone(),
+        )
+        .unwrap();
+        app.instantiate_contract(asm, founder.clone(), &assembly::InstantiateMsg { members: MEMBERS.into(), timelock: TIMELOCK.into(), founder: "founder".into(), rules: None, founding_until: None, rehearsal: false }, &[], "assembly", admin.clone())
+            .unwrap();
+        app.instantiate_contract(vs, founder.clone(), &vesting::InstantiateMsg { token: TOKEN.into(), grab: "grab".into(), take: "take".into(), give: "give".into(), start: None, end: None, rehearsal: false }, &[], "vesting", admin.clone())
+            .unwrap();
+        let tok = app
+            .instantiate_contract(tk, founder, &token::InstantiateMsg { timelock: TIMELOCK.into(), vesting: VESTING.into(), symbol: None, uri: None, inflation: None, rehearsal: false }, &[], "dukat", admin)
+            .unwrap();
+        assert_eq!(tok.as_str(), TOKEN);
+        // what the token factory's mints would have done
+        app.init_modules(|router, _, storage| {
+            router.bank.init_balance(storage, &a(TIMELOCK), vec![coin(5_950_000_170_000, DKT)]).unwrap();
+            router.bank.init_balance(storage, &a(VESTING), vec![coin(5_716_666_830_000, DKT)]).unwrap();
+        });
+        Dao { app }
+    }
+
+    fn wait(&mut self, days: u64) {
+        self.app.update_block(|b| b.time = b.time.plus_seconds(days * DAY));
+    }
+    fn now(&self) -> u64 {
+        self.app.block_info().time.seconds()
+    }
+    fn propose(&mut self, by: &str, kind: Kind, actions: Vec<Action>) -> anyhow::Result<u64> {
+        let msg = assembly::ExecuteMsg::Propose { kind, title: "A grant for the guide".into(), summary: "Pays for the wiki's translations.".into(), link: None, actions };
+        self.app.execute_contract(a(by), a(ASSEMBLY), &msg, &[])?;
+        let list: Vec<ProposalResponse> = self.app.wrap().query_wasm_smart(ASSEMBLY, &assembly::QueryMsg::Proposals { start_after: None, limit: Some(50) })?;
+        Ok(list.last().unwrap().id)
+    }
+    fn vote(&mut self, by: &str, id: u64, choice: Choice) -> anyhow::Result<()> {
+        self.app.execute_contract(a(by), a(ASSEMBLY), &assembly::ExecuteMsg::Vote { id, choice }, &[]).map(|_| ())
+    }
+    fn proposal(&self, id: u64) -> ProposalResponse {
+        self.app.wrap().query_wasm_smart(ASSEMBLY, &assembly::QueryMsg::Proposal { id }).unwrap()
+    }
+    fn queue(&mut self, by: &str, id: u64) -> anyhow::Result<()> {
+        self.app.execute_contract(a(by), a(ASSEMBLY), &assembly::ExecuteMsg::Queue { id }, &[]).map(|_| ())
+    }
+    fn execute(&mut self, id: u64) -> anyhow::Result<()> {
+        self.app.execute_contract(a("anyone"), a(TIMELOCK), &timelock::ExecuteMsg::Execute { id }, &[]).map(|_| ())
+    }
+    fn balance(&self, who: &str) -> u128 {
+        self.app.wrap().query_balance(who, DKT).unwrap().amount.u128()
+    }
+}
+
+fn spend(to: &str, dukaty: u128) -> Action {
+    Action::Spend { to: to.into(), amount: coin(dukaty * ONE, DKT) }
+}
+
+#[test]
+fn a_spend_goes_through_vote_wait_and_timelock() {
+    let mut d = Dao::new();
+    let id = d.propose("founder", Kind::Ordinary, vec![spend("grantee", 1_000)]).unwrap();
+    assert_eq!(d.proposal(id).status, Status::Deliberation);
+    assert!(d.vote("alice", id, Choice::Yes).is_err(), "no voting during deliberation");
+    d.wait(21);
+    assert_eq!(d.proposal(id).status, Status::Voting { round: 1 });
+    d.vote("founder", id, Choice::Yes).unwrap();
+    d.vote("alice", id, Choice::Yes).unwrap();
+    d.vote("bob", id, Choice::No).unwrap();
+    assert!(d.vote("bob", id, Choice::Yes).is_err(), "one ballot, final");
+    assert!(d.vote("mallory", id, Choice::Yes).is_err(), "members only");
+    assert!(d.queue("founder", id).is_err(), "not before the count");
+    d.wait(14);
+    assert_eq!(d.proposal(id).status, Status::Passed);
+    assert!(d.queue("alice", id).is_err(), "in the founding term the Founder carries it out");
+    d.queue("founder", id).unwrap();
+    assert!(d.queue("founder", id).is_err(), "once");
+    assert!(d.execute(1).is_err(), "a spend waits seven days");
+    d.wait(6);
+    assert!(d.execute(1).is_err());
+    d.wait(1);
+    d.execute(1).unwrap();
+    assert_eq!(d.balance("grantee"), 1_000 * ONE);
+    assert!(d.execute(1).is_err(), "once");
+}
+
+#[test]
+fn nobody_but_the_assembly_reaches_the_timelock() {
+    let mut d = Dao::new();
+    let q = timelock::ExecuteMsg::Queue { proposal_id: 9, kind: Kind::Ordinary, counted_at: 0, actions: vec![spend("founder", 1)] };
+    assert!(d.app.execute_contract(a("founder"), a(TIMELOCK), &q, &[]).is_err());
+    // the member list and the coin refuse everyone but the timelock
+    let m = members::ExecuteMsg::UpdateMembers { add: vec!["sybil".into()], remove: vec![] };
+    assert!(d.app.execute_contract(a("founder"), a(MEMBERS), &m, &[]).is_err());
+    let t = token::ExecuteMsg::SetInflation { rate: Decimal::percent(5) };
+    assert!(d.app.execute_contract(a("founder"), a(TOKEN), &t, &[]).is_err());
+}
+
+#[test]
+fn the_bounds_refuse_before_any_vote() {
+    let mut d = Dao::new();
+    // over 5% of the treasury is decided like a change to the Charter
+    assert!(d.propose("founder", Kind::Ordinary, vec![spend("grantee", 300_000)]).is_err());
+    // over a fifth of the treasury in one year: never
+    assert!(d.propose("founder", Kind::Charter, vec![spend("grantee", 1_200_000)]).is_err());
+    assert!(d.propose("founder", Kind::Ordinary, vec![Action::SetInflation { rate: Decimal::percent(6) }]).is_err());
+    assert!(d.propose("founder", Kind::Ordinary, vec![Action::Execute { contract: MEMBERS.into(), msg: to_json_binary(&members::ExecuteMsg::Leave {}).unwrap(), funds: vec![] }]).is_err());
+    assert!(d.propose("founder", Kind::Recall, vec![Action::SetMaturity { days: 10 }]).is_err());
+    assert!(d.propose("founder", Kind::Ordinary, vec![Action::ApproveCode { checksum: "ABC".into() }]).is_err());
+}
+
+#[test]
+fn a_charter_spend_needs_two_thirds_twice() {
+    let mut d = Dao::new();
+    let id = d.propose("founder", Kind::Charter, vec![spend("bridge-fund", 500_000)]).unwrap();
+    assert_eq!(d.proposal(id).rounds.len(), 2);
+    d.wait(21);
+    for m in ["founder", "alice", "bob"] {
+        d.vote(m, id, Choice::Yes).unwrap();
+    }
+    d.wait(14);
+    assert_eq!(d.proposal(id).status, Status::Gap);
+    assert!(d.queue("founder", id).is_err());
+    d.wait(30);
+    assert_eq!(d.proposal(id).status, Status::Voting { round: 2 });
+    d.vote("founder", id, Choice::Yes).unwrap();
+    d.vote("alice", id, Choice::Yes).unwrap();
+    d.vote("bob", id, Choice::No).unwrap();
+    d.wait(14);
+    assert_eq!(d.proposal(id).status, Status::Passed, "two of three is two thirds");
+    d.queue("founder", id).unwrap();
+    d.wait(13);
+    assert!(d.execute(1).is_err(), "the Charter's wait is 14 days");
+    d.wait(1);
+    d.execute(1).unwrap();
+    assert_eq!(d.balance("bridge-fund"), 500_000 * ONE);
+}
+
+#[test]
+fn too_few_voters_or_too_few_yes_and_it_fails() {
+    let mut d = Dao::new();
+    let id = d.propose("founder", Kind::Ordinary, vec![spend("grantee", 10)]).unwrap();
+    d.wait(21);
+    d.vote("founder", id, Choice::Yes).unwrap();
+    d.vote("alice", id, Choice::No).unwrap();
+    d.wait(14);
+    assert_eq!(d.proposal(id).status, Status::Rejected, "half is not more than half");
+    assert!(d.queue("founder", id).is_err());
+}
+
+#[test]
+fn new_members_wait_and_initiatives_need_endorsers() {
+    let mut d = Dao::new();
+    // the Assembly adds carol; her vote counts only in votes that open 30 days after she joined
+    let id = d.propose("founder", Kind::Ordinary, vec![Action::UpdateMembers { add: vec!["carol".into()], remove: vec![] }]).unwrap();
+    d.wait(21);
+    for m in ["founder", "alice", "bob"] {
+        d.vote(m, id, Choice::Yes).unwrap();
+    }
+    d.wait(14);
+    d.queue("founder", id).unwrap();
+    d.wait(3);
+    d.execute(1).unwrap();
+    let joined = d.now();
+    let w: members::MemberResponse = d.app.wrap().query_wasm_smart(MEMBERS, &members::QueryMsg::Member { addr: "carol".into(), at_height: None }).unwrap();
+    assert_eq!(w.weight, Some(1));
+    let second = d.propose("founder", Kind::Ordinary, vec![spend("grantee", 5)]).unwrap();
+    d.wait(21);
+    assert!(d.vote("carol", second, Choice::Yes).is_err(), "joined 21 days before the vote opened");
+    assert!(d.propose("carol", Kind::Ordinary, vec![]).is_err(), "not yet a member whose vote counts");
+    d.wait(30);
+    assert!(d.now() >= joined + 30 * DAY);
+    let init = d.propose("carol", Kind::Ordinary, vec![]).unwrap();
+    let p = d.proposal(init);
+    assert_eq!(p.status, Status::Initiative);
+    assert_eq!(p.endorsements_needed, 10, "never fewer than ten");
+    d.app.execute_contract(a("alice"), a(ASSEMBLY), &assembly::ExecuteMsg::Endorse { id: init }, &[]).unwrap();
+    assert!(d.app.execute_contract(a("alice"), a(ASSEMBLY), &assembly::ExecuteMsg::Endorse { id: init }, &[]).is_err());
+}
+
+#[test]
+fn after_the_handover_the_founder_proposes_like_any_member() {
+    let mut d = Dao::new();
+    d.app.update_block(|b| b.time = Timestamp::from_seconds(HANDOVER + DAY));
+    let id = d.propose("founder", Kind::Ordinary, vec![spend("grantee", 1)]).unwrap();
+    assert_eq!(d.proposal(id).status, Status::Initiative, "no longer straight to deliberation");
+}
+
+#[test]
+fn migrate_only_to_code_the_assembly_approved() {
+    let mut d = Dao::new();
+    let code = d.app.store_code(Box::new(ContractWrapper::new(dao_members::execute, dao_members::instantiate, dao_members::query)));
+    let info = d.app.wrap().query_wasm_code_info(code).unwrap();
+    let id = d.propose("founder", Kind::Ordinary, vec![Action::Migrate { contract: MEMBERS.into(), code_id: code, msg: to_json_binary(&Empty {}).unwrap() }]).unwrap();
+    d.wait(21);
+    for m in ["founder", "alice", "bob"] {
+        d.vote(m, id, Choice::Yes).unwrap();
+    }
+    d.wait(14);
+    d.queue("founder", id).unwrap();
+    d.wait(3);
+    let err = d.execute(1).unwrap_err();
+    assert!(format!("{err:?}").contains("approved by vote"), "{err:?}");
+    // approving it is a decision of its own
+    let ok = d.propose("founder", Kind::Ordinary, vec![Action::ApproveCode { checksum: info.checksum.to_hex() }]).unwrap();
+    assert!(ok > id);
+}
+
+#[test]
+fn the_founders_share_is_locked_until_its_day() {
+    let mut d = Dao::new();
+    assert!(d.app.execute_contract(a("take"), a(VESTING), &vesting::ExecuteMsg::Claim { pool: "take".into() }, &[]).is_err());
+    d.wait(100);
+    d.app.execute_contract(a("take"), a(VESTING), &vesting::ExecuteMsg::Claim { pool: "take".into() }, &[]).unwrap();
+    let got = d.balance("take");
+    // the lock started when the contract was made (after the founding term began): 100 of its days have passed
+    assert_eq!(Uint128::new(got), Uint128::new(3_430_000_098_000).multiply_ratio(100u64, (HANDOVER - FOUNDING_START - DAY).div_ceil(DAY)));
+}

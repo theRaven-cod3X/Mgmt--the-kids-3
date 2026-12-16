@@ -41,3 +41,8 @@ __pycache__/
 **/0-READ-ME.txt
 **/library-inventory*.json
 playground/books/
+mint-batches/
+dao-deploy/
+# CosmWasm contracts: build output
+contracts/target/
+contracts/artifacts/
