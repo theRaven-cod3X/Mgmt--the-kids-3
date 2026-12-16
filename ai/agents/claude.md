@@ -154,3 +154,19 @@ built from text, the forum's and the wiki's sign-in, and the DAO tick box.
 - SQLite: `secure_delete` on both databases. Before it, an erased game or request stayed readable in the file and its
   backups. Rows erased before this change stay in free pages until a one-time `VACUUM` of each file.
 - Open: a claim page on books.html for MetaMask holders (needs 34 translations); choosing the testnet (docs/TESTNET.md).
+
+## The DAO and the dukát on Neutron's testnet (16 Dec 2026)
+
+- Owner asked: "prepare the code for Neutron's testnet, the crypto contracts and the dukát (DKT) token and tokenomics
+  with a fully functional DAO as we discussed". Nothing about Neutron was in the repository; the DAO was taken from the
+  Charter, `public/governance.js`, `public/timelock.js`, `public/economy.js`, TOKENOMICS and audit D1-D10.
+- Five contracts in `contracts/` (dukat-token, dukat-vesting, dao-members, dao-assembly, dao-timelock) plus
+  dao-common (numbers, bounds, messages, hand-encoded token factory protobuf) and dao-tests (cw-multi-test 0.20.1).
+  Our own member list replaces cw-plus cw4-group (weight 1 by construction). Build each package with `-p` so
+  book-nft's wasm keeps its own features (the DAO's need `stargate` and `cosmwasm_1_2`).
+- `scripts/dao-deploy.mjs plan|check`: MsgInstantiateContract2 addresses (vector shared with Rust), one unsigned tx,
+  then a REST check. Runbook docs/NEUTRON.md. Rehearsal mode: a Charter day is a minute; refused on neutron-1.
+- Symbol DUK became DKT (owner's word). DAO book edition ef57faa0b8df.
+- Open: who receives inflation on Neutron (asked the owner; default: nobody until the Assembly names one); the server
+  still writes members through cw4 + authz (`server/chain.js`), to move to the registrar; not on chain: 7 play days,
+  sleeping members, Senate, juries, recall effects, cancelling a queued decision. No outside audit.
