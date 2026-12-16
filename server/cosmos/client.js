@@ -46,6 +46,13 @@ export function createChainClient({ restUrl, chainId, fetch = globalThis.fetch, 
       try { const { tx_response: r } = /** @type {{ tx_response: TxResponse }} */ (await call(`/cosmos/tx/v1beta1/txs/${hash}`)); return { height: Number(r.height), code: r.code || 0, log: r.raw_log || '' }; }
       catch (error) { const e = /** @type {{ status?: number, code?: number }} */ (error); if (e.status === 404 || e.code === 5) return null; throw error; }
     },
+    // Every authz permission one account gave another (any message type), as the chain lists them.
+    /** @param {string} granter @param {string} grantee @returns {Promise<{ authorization: Record<string, unknown>, expiration?: string | null }[]>} */
+    async grants(granter, grantee) {
+      const r = /** @type {{ grants?: { authorization: Record<string, unknown>, expiration?: string | null }[] }} */ (
+        await call(`/cosmos/authz/v1beta1/grants?granter=${encodeURIComponent(granter)}&grantee=${encodeURIComponent(grantee)}`));
+      return r.grants || [];
+    },
     // A CosmWasm contract's answer to a query: whatever JSON the contract gives back.
     /** @param {string} contract @param {unknown} query @returns {Promise<unknown>} */
     async smart(contract, query) {

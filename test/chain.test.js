@@ -133,14 +133,24 @@ test('the admin key stays off the server: a server that is the admin refuses, an
     await join(wallet());
     await t.worker.tick();
     assert.equal(t.fake.chain.contracts.get(CONTRACT).members.size, 1);
-    assert.match((await (await fetch(`${t.base}/chain`)).json()).error, /authorization not found/);
-    // a grant for something else is not enough
+    assert.match((await (await fetch(`${t.base}/chain`)).json()).error, /no permission/);
+    // a grant for something else is not enough, and the server does not even try (audit D6)
     t.fake.chain.grant(t.founder, t.signer.address, CONTRACT, ['update_admin']);
+    let before = t.fake.chain.broadcasts;
     await t.worker.tick();
     assert.equal(t.fake.chain.contracts.get(CONTRACT).members.size, 1);
+    assert.equal(t.fake.chain.broadcasts, before);
+    assert.match((await (await fetch(`${t.base}/chain`)).json()).error, /allows more than update_members/);
+    // the right grant next to a wide one is refused too: a stolen key could use the wide one
+    t.fake.chain.grant(t.founder, t.signer.address, CONTRACT);
+    t.fake.chain.grantGeneric(t.founder, t.signer.address);
+    await t.worker.tick();
+    assert.equal(t.fake.chain.contracts.get(CONTRACT).members.size, 1);
+    assert.match((await (await fetch(`${t.base}/chain`)).json()).error, /GenericAuthorization/);
+    t.fake.chain.generic.clear();
     // the server's own key as the admin goes against the Charter: it does not write, and says why
     t.fake.chain.contracts.get(CONTRACT).admin = t.signer.address;
-    const before = t.fake.chain.broadcasts;
+    before = t.fake.chain.broadcasts;
     await t.worker.tick();
     assert.equal(t.fake.chain.broadcasts, before);
     assert.match((await (await fetch(`${t.base}/chain`)).json()).error, /Founder's own key/);
@@ -149,6 +159,13 @@ test('the admin key stays off the server: a server that is the admin refuses, an
     t.fake.chain.grant(t.founder, t.signer.address, CONTRACT);
     await t.worker.tick();
     assert.equal(t.fake.chain.contracts.get(CONTRACT).members.size, 2);
+    // a member with a weight other than 1 (written around the game): the server stops and says so (audit D1)
+    t.fake.chain.contracts.get(CONTRACT).members.set(wallet().address, 1000);
+    await join(wallet());
+    before = t.fake.chain.broadcasts;
+    await t.worker.tick();
+    assert.equal(t.fake.chain.broadcasts, before);
+    assert.match((await (await fetch(`${t.base}/chain`)).json()).error, /weight other than 1/);
   } finally { await t.close(); }
 });
 
