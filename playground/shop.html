@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Pip's shop</title>
-<meta name="description" content="Pip's shop. Kids bring ideas, never money. Grown-ups find the books of the Game of Life and what each print quality costs. Nothing is kept and nothing is sent.">
+<title>Pip’s shop</title>
+<meta name="description" content="Pick your place in Pip’s shop. Draw an idea or explore the books.">
 <meta name="author" content="RTPP">
 <meta name="theme-color" content="#F4F1E6">
 <link rel="stylesheet" href="playground.css">
@@ -16,61 +16,21 @@
 <main class="page">
   <header class="top">
     <div class="pip" id="pip"></div>
-    <h1>Pip's shop</h1>
+    <h1>Pip’s shop</h1>
   </header>
   <p class="season" id="season"></p>
-  <p class="says" id="says" role="status">Hello! Who is visiting today?</p>
-  <noscript><p class="says">Pip's shop needs JavaScript. Ask a grown-up to switch it on.</p></noscript>
-  <div class="controls door" id="door">
-    <button class="btn shelf" id="for-kids" type="button" aria-pressed="false">I'm a kid</button>
-    <button class="btn shelf" id="for-grown-ups" type="button" aria-pressed="false">I'm a grown-up</button>
-  </div>
-
-  <section id="kids-shelf" hidden aria-labelledby="kids-title">
-    <h2 id="kids-title">Pip's idea box</h2>
-    <p>In Pip's shop, kids never pay. You bring an idea instead. Pick what your idea is about, choose a sticker, draw your idea, and tell Pip in a few words.</p>
-    <fieldset class="idea-kinds" id="idea-kinds">
-      <legend>My idea is…</legend>
-    </fieldset>
-    <fieldset class="sticker-pick" id="sticker-pick">
-      <legend>My sticker: pick an animal</legend>
-    </fieldset>
-    <p class="hint">Draw your idea: tap the squares.</p>
-    <div id="sketch"></div>
-    <label class="idea-words" for="idea-words">My idea in a few words</label>
-    <textarea id="idea-words" maxlength="140" rows="3" autocomplete="off" aria-describedby="idea-safe"></textarea>
-    <p class="soft" id="idea-safe">Please don't write your name, your school or where you live. Pip only needs the idea.</p>
-    <div class="controls">
-      <button class="btn go" id="make-card" type="button">Make my postcard</button>
-      <button class="btn cancel" id="new-idea" type="button">Start again</button>
-    </div>
-    <div class="postcard-place" id="postcard-place" hidden>
-      <canvas id="postcard" width="900" height="560" role="img" aria-label="Your postcard for Pip"></canvas>
-      <div class="controls">
-        <a class="btn go" id="save-card" download="idea-for-pip.png" href="#">Save my postcard</a>
-      </div>
-      <p><b>Show it to a grown-up.</b> They can send it to Pip for you. Your postcard stays on this device until then.</p>
-    </div>
-  </section>
-
-  <section id="grown-shelf" hidden aria-labelledby="grown-title">
-    <h2 id="grown-title">The books</h2>
-    <p>The books live on <a href="https://gameoflife.digital/books.html">gameoflife.digital</a>, the adults' site. Every printed copy is a copy of one of them. It carries its own QR code, and its print quality sets its price.</p>
-    <ul class="book-list" id="book-list"></ul>
-    <h2>Print qualities</h2>
-    <ul class="level-list" id="level-list"></ul>
-    <p class="soft" id="signed-line"></p>
-    <p class="verdict">Buying is not open yet. When it opens, it will be here, for adults only.</p>
-    <h2>An idea from a child?</h2>
-    <p>A child in Pip's shop makes a postcard instead of paying. If they show you one, you can send it to Pip in <a href="https://github.com/theRaven-cod3X/mgmt--the-kids-3/discussions/categories/ideas">the ideas corner of the game's discussions</a>. Please leave out anything that says who the child is.</p>
-  </section>
-
-  <p class="grown">This shop keeps nothing and sends nothing. There is nothing to sign up for.</p>
+  <p class="says" id="says">Who’s visiting today?</p>
+  <ul class="place-cards">
+    <li><a class="place-card" href="https://shop.malign.me" data-tip="Draw an idea in the kids’ shop."><span class="place-emoji" aria-hidden="true">🌱</span><b>Kids · under 13</b><small>Draw an idea and add a sticker.</small></a></li>
+    <li><a class="place-card" href="https://shop.malign.tech" data-tip="Make a postcard in the teens’ shop."><span class="place-emoji" aria-hidden="true">🔧</span><b>Teens · 13 to 17</b><small>Make a postcard on this device.</small></a></li>
+    <li><a class="place-card" href="https://malign.io/#adults-shop" data-tip="Choose the adults’ path on Mars to reach the books."><span class="place-emoji" aria-hidden="true">📚</span><b>Adults · 18 and over</b><small>Visit the bookshop through Mars.</small></a></li>
+    <li><a class="place-card" href="https://malign.io/#seniors-shop" data-tip="Choose the seniors’ path on Mars to reach the books."><span class="place-emoji" aria-hidden="true">🫖</span><b>Seniors</b><small>Visit the bookshop through Mars.</small></a></li>
+  </ul>
   <nav class="map" aria-label="Pip's places">
     <a href="https://malign.io">Mars</a>
     <a href="https://malign.me">Garden</a>
     <a href="https://malign.tech">Workshop</a>
-    <a href="https://malign.shop" aria-current="page">Shop</a>
+    <a href="/" aria-current="page">Shop</a>
     <a href="community.html">Community</a>
   </nav>
   <footer class="foot"><span class="sign"><img class="wolf" src="wolf.svg" width="40" height="40" alt="A wolf’s head drawn in square cells, RTPP’s mark"> RTPP 🙏❤️</span></footer>

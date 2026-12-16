@@ -2,6 +2,7 @@
 # The hand-over: everything a hosting assistant (Hostinger's AI assistant, or a person) runs on the VPS to put
 # all five sites up, without the owner. Read meta/hosting/README.md first; it says what this needs and why.
 #
+#   bash deploy/handover.sh names    lists all configured names without contacting the network
 #   bash deploy/handover.sh check    looks at the server and the DNS, changes nothing
 #   bash deploy/handover.sh plan     the whole setup as a dry run: every step, nothing changed
 #   bash deploy/handover.sh go       the real setup (as root), then the checks again
@@ -16,7 +17,7 @@ CONFIG=deploy/hosting.json
 say() { printf '%s\n' "$*"; }
 die() { say "STOP: $*" >&2; exit 1; }
 
-names() { python3 -c 'import json,sys; c=json.load(open(sys.argv[1])); print(" ".join(" ".join(str(c.get(k,"")).split()) for k in ("domains","crossroads","kids","teens","shop","forum","wiki")))' "$CONFIG"; }
+names() { python3 deploy/setup.py --config "$CONFIG" --list-hosts; }
 
 check() {
   say "== The server"
@@ -27,9 +28,10 @@ check() {
   say "this server's address: $mine"
   say ""
   say "== DNS (each name must point at $mine)"
-  local name got bad=0
-  for name in $(names) shop.malign.me kids.malign.io seniors.gameoflife.digital; do
-    got="$(getent ahostsv4 "$name" 2>/dev/null | awk 'NR==1 {print $1}')"
+  local name got hosts bad=0
+  hosts="$(names)"
+  for name in $hosts; do
+    got="$(getent ahostsv4 "$name" 2>/dev/null | awk 'NR==1 {print $1}' || true)"
     if [ "$got" = "$mine" ]; then say "  ok    $name"; else say "  MISSING $name -> ${got:-no record}"; bad=1; fi
   done
   [ "$bad" = 0 ] || say "Add in hPanel → Domains → <domain> → DNS records: A @ and A * pointing to $mine (see meta/hosting/README.md)."
@@ -50,6 +52,7 @@ args() {
 }
 
 case "${1:-}" in
+  names) names ;;
   check) check ;;
   plan) mapfile -t A < <(args); python3 deploy/setup.py --dry-run "${A[@]}" ;;
   go)
@@ -57,5 +60,5 @@ case "${1:-}" in
     mapfile -t A < <(args)
     python3 deploy/setup.py "${A[@]}"
     say ""; check ;;
-  *) say "usage: bash deploy/handover.sh check | plan | go   (read meta/hosting/README.md first)"; exit 2 ;;
+  *) say "usage: bash deploy/handover.sh names | check | plan | go   (read meta/hosting/README.md first)"; exit 2 ;;
 esac

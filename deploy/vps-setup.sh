@@ -20,7 +20,7 @@
 #                 Both pages keep nothing and send nothing, and the server tells the browser to allow no sending.
 #   REDIRECTS     Optional. Extra names that send every visitor on to the first CROSSROADS name (malign.io).
 #   SHOP_KIDS, SHOP_TEENS, SHOP_ADULTS  Optional. The shop on each age's own site (shop.malign.me, shop.malign.tech,
-#                 shop.gameoflife.digital): the same page, showing only that age's shelf.
+#                 shop.gameoflife.digital): the idea box on youth sites and the catalogue on the adult site.
 #   AGE_LINKS     Optional. name>https://address pairs: short names that forward each age to its own site,
 #                 e.g. "kids.malign.io>https://malign.me adults.malign.shop>https://shop.gameoflife.digital".
 #   REPO_URL      Where the game's code is. Default: the public repository on GitHub.
@@ -181,17 +181,30 @@ $forward {
 EOF
     fi
   fi
-  # Pip's garden (kids) and Pip's workshop (teenagers): the same folder of plain files, each name opening its own page.
-  local page names site
-  local file
+  # Only the listed files are public on each host. A path or fragment never chooses an age.
+  local page site file extra home shop_target
+  local shared="/playground.css /shell.js /shell.css /navigation.js /pip-help.js /pip-help.css /ring.svg /wolf.svg /season.js /life-toy.js /community.html /community.js /community-page.js"
   for page in kids teens shop shop-kids shop-teens shop-adults; do
-    case "$page" in kids) names="${5:-}" ;; teens) names="${6:-}" ;; shop) names="${7:-}" ;; shop-kids) names="${8:-}" ;; shop-teens) names="${9:-}" ;; shop-adults) names="${10:-}" ;; esac
-    file="${page%%-*}" # the three age shops are the same page; it opens the shelf for its own site's age
+    home="/ /index.html"
+    shop_target=""
+    case "$page" in
+      kids)
+        names="${5:-}"; file=kids; shop_target="${8:-}"
+        extra="/kids-talk.html /pip-books.html /animals.js /world.js /garden-board.js /garden-saves.js" ;;
+      teens)
+        names="${6:-}"; file=teens; shop_target="${9:-}"
+        extra="/teens-talk.html /stations.js" ;;
+      shop) names="${7:-}"; file=shop; extra="" ;;
+      shop-kids|shop-teens)
+        if [ "$page" = shop-kids ]; then names="${8:-}"; else names="${9:-}"; fi
+        file=ideas; extra="/animals.js"; home+=" /shop.html" ;;
+      shop-adults) names="${10:-}"; file=catalogue; extra=""; home+=" /shop.html" ;;
+    esac
     [ -n "$names" ] || continue
     site="$(printf '%s' "$names" | tr -s ' ' | sed 's/^ //; s/ $//; s/ /, /g')"
     cat << EOF
 
-# The $page page: plain files only. Nothing is kept, and the browser is told to allow no sending at all (connect-src 'none').
+# The $page page: plain files only. No backend, and the browser is told to allow no sending (connect-src 'none').
 $site {
 	encode zstd gzip
 	header Strict-Transport-Security "max-age=31536000"
@@ -200,30 +213,51 @@ $site {
 	header Referrer-Policy no-referrer
 	header Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
 	header Content-Security-Policy "default-src 'self'; img-src 'self' data:; style-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
-	root * /opt/game/current/playground
-	@home path /
+	@home path $home
 	rewrite @home /$file.html
+	@permitted path /$file.html /$file.js $shared${extra:+ $extra}
+	handle @permitted {
+		root * /opt/game/current/playground
+		file_server
+	}
 EOF
     if [ "$page" = kids ]; then
+      # Only explicitly published PDFs. The private library, credentials and archives are outside this root.
       cat << 'EOF'
 	@library path_regexp library ^/books/[A-Za-z0-9][A-Za-z0-9_.-]*[.]pdf$
-	root @library /var/lib/game-library/published
+	handle @library {
+		root * /var/lib/game-library/published
+		file_server
+	}
 EOF
     fi
-    cat << EOF
-	file_server
+    if [ -n "$shop_target" ]; then
+      # Old bookmarks on a child's site stay on the corresponding idea box.
+      printf '\tredir /shop.html https://%s 302\n' "${shop_target%% *}"
+    fi
+    cat << 'EOF'
+	handle {
+		respond 404
+	}
 }
 EOF
   done
-  # Each age's short names (kids.malign.io, adults.malign.shop, …): a plain forward to that age's own site.
-  local link
+  # Each short name lands on its own host. Keep deep links, discard query data and retain the senior preference.
+  local link to
   for link in ${11:-}; do
+    to="${link#*>}"
+    if [[ "$to" =~ ^(https://[a-z0-9.-]+)/\?slow=1$ ]]; then
+      to="${BASH_REMATCH[1]}{path}?slow=1"
+    elif [[ "$to" =~ ^https://[a-z0-9.-]+$ ]]; then
+      to+="{path}"
+    fi
     cat << EOF
 
 ${link%%>*} {
 	header -Server
 	header Strict-Transport-Security "max-age=31536000"
-	redir ${link#*>} 302
+	header Referrer-Policy no-referrer
+	redir $to 302
 }
 EOF
   done

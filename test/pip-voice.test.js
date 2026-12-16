@@ -70,7 +70,8 @@ test('what Pip asks for depends on who he talks to: children and teenagers never
     assert.doesNotMatch(pipChatPrompt({ audience: group }), /for players aged 18 and over\. You talk/, 'not told it is the adults’ game');
   }
   assert.match(asksFor('kids')[0], /drawing/i); assert.match(asksFor('kids')[0], /song/i); assert.match(asksFor('kids')[0], /idea/i);
-  assert.match(asksFor('teens')[0], /13 and over/);
+  assert.match(asksFor('teens')[0], /13 to 17/);
+  assert.doesNotMatch(asksFor('teens')[0], /github|account/i);
   const [adults, rule] = asksFor('adults');
   assert.match(adults, /donate page/);
   assert.match(rule, /only when they ask how to support the game/);

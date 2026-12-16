@@ -3,12 +3,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { AGES, MATCH, siteView, topicFor, viewFor, viewLink } from '../crossroads/navigation.js';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 const PAGES = ['crossroads/index.html', 'crossroads/roadmap.html', 'crossroads/map.html', 'crossroads/community.html', 'playground/kids.html', 'playground/teens.html', 'playground/shop.html', 'playground/community.html'];
 
 test('every page of Pip’s sites wears the game’s shell, and both folders hold the same shell', () => {
-  for (const f of ['shell.css', 'shell.js', 'ring.svg']) assert.equal(read(`crossroads/${f}`), read(`playground/${f}`), f);
+  for (const f of ['shell.css', 'shell.js', 'navigation.js', 'ring.svg']) assert.equal(read(`crossroads/${f}`), read(`playground/${f}`), f);
   for (const page of PAGES) {
     const html = read(page);
     assert.match(html, /<link rel="stylesheet" href="shell\.css">/, page);
@@ -20,7 +21,8 @@ test('every page of Pip’s sites wears the game’s shell, and both folders hol
 test('the shell uses the game’s colours and name, and leads only to Pip’s own places', () => {
   const css = read('playground/shell.css'), js = read('playground/shell.js'), game = read('public/styles.css');
   for (const hex of ['#FBF6EA', '#1E2A44', '#1F5FA8', '#E39B1C', '#0F1B3D', '#17254D']) { assert.ok(css.includes(hex), hex); assert.ok(game.includes(hex), `${hex} is the game's`); }
-  assert.match(js, /Violent Night/);
+  assert.match(js, /Violet Night/);
+  assert.doesNotMatch(js, /Violent Night/);
   assert.doesNotMatch(js, /gameoflife\.digital/, 'no link to the adults’ game from the shell');
   assert.doesNotMatch(js, /fetch\(|localStorage|sessionStorage|cookie/, 'the shell keeps nothing and sends nothing');
   assert.match(read('playground/playground.css'), /--paper: #FBF6EA; --ink: #1E2A44/);
@@ -32,9 +34,8 @@ test('the garden and the workshop speak the game’s words', () => {
 
 test('who’s flying? four ages on every site; adults and seniors only ever through Mars', () => {
   const js = read('playground/shell.js');
-  const ages = [...js.matchAll(/\{ key: '(\w+)', icon: '[^']+', name: '(\w+)', who: '[^']+', to: '([^']+)' \}/g)].map((m) => [m[1], m[3]]);
-  assert.deepEqual(ages, [['kids', 'https://malign.me'], ['teens', 'https://malign.tech'], ['adults', 'https://malign.io/#adults'], ['seniors', 'https://malign.io/#seniors']]);
-  assert.match(js, /const locked = young && \(a\.key === 'adults' \|\| a\.key === 'seniors'\)/, 'a padlock on a kids’ or teens’ page');
+  assert.deepEqual(AGES.map(({ key }) => [key, MATCH.home[key][0]]), [['kids', 'https://malign.me'], ['teens', 'https://malign.tech'], ['adults', 'https://malign.io/#adults'], ['seniors', 'https://malign.io/#seniors']]);
+  assert.match(js, /a\.key === 'adults' \|\| a\.key === 'seniors'/, 'a padlock on a kids’ or teens’ page');
   // Mars only lights the path: nothing flies, and nothing opens, until someone taps it.
   const mars = read('crossroads/crossroads.js'), wait = mars.slice(mars.indexOf('function waitOn'), mars.indexOf("addEventListener('hashchange', waitOn)"));
   assert.ok(wait.length > 0); assert.doesNotMatch(wait, /fly\(|location\.assign|\.click\(\)/);
@@ -86,9 +87,10 @@ test('the view drawer: the four ages at the bottom of every page, each leading t
   assert.match(js, /e\.key !== 'Tab'/);
   assert.match(js, /Grown-ups go through Mars first\./);
   assert.match(js, /document\.body\.append\(hud, scrim\)/);
-  const match = js.slice(js.indexOf('const MATCH'), js.indexOf('const dest'));
-  for (const topic of ['talk', 'shop', 'map', 'home']) assert.match(match, new RegExp(`${topic}: \\{ kids:`), topic);
-  for (const m of match.matchAll(/(adults|seniors): \['([^']+)'/g)) assert.match(m[2], /^https:\/\/malign\.io\//, `${m[1]} goes through Mars or stays on malign.io`);
+  assert.match(js, /drawer\.querySelector\('a\[aria-current\]'\) \|\| drawer\.querySelector\('a'\)/);
+  for (const topic of ['talk', 'shop', 'map', 'home', 'books']) {
+    for (const age of ['adults', 'seniors']) assert.equal(new URL(MATCH[topic][age][0]).origin, 'https://malign.io');
+  }
   const mars = read('crossroads/crossroads.js');
   assert.match(mars, /export const AIMS = \{/);
   assert.match(mars, /Pip waits on the path for \$\{PATHS\[i\]\.name\.toLowerCase\(\)\}\$\{matched/, 'Pip only waits: a grown-up taps the path');
@@ -121,7 +123,7 @@ test('the patrons turn like a book and show their trail; the books get the view 
   assert.doesNotMatch(read('public/turn.js'), /fetch\(|localStorage|sessionStorage|cookie/, 'it keeps nothing and sends nothing');
   const books = read('public/books.html');
   assert.match(books, /<a class="views-age" href="https:\/\/shop\.malign\.me">/);
-  assert.match(read('crossroads/shell.js'), /if \(topic === 'map'\) \{/);
+  assert.match(read('crossroads/shell.js'), /addEventListener\('hashchange', showView\)/);
 });
 
 test('Back goes one step up the trail, and the keyboard’s first stop skips both bars', () => {
@@ -131,19 +133,53 @@ test('Back goes one step up the trail, and the keyboard’s first stop skips bot
   assert.match(read('crossroads/shell.css'), /\.vn-skip:focus \{ transform: none;/);
 });
 
-test('the view is carried across sites in the address only, and a carried kids’ or teens’ view locks the grown-ups’ doors', () => {
-  const js = read('crossroads/shell.js');
-  assert.match(js, /const carried = \/\^#\(\?:landed\(\?:-\\d\+\)\?-\|view-\)\(kids\|teens\|adults\|seniors\)\$\/\.exec\(location\.hash\);/);
-  assert.match(js, /const age = native \|\| \(carried \? carried\[1\] : island \? island\[1\] : ''\);/);
-  assert.match(js, /const young = age === 'kids' \|\| age === 'teens';/, 'a carried young view is young: Adults and Seniors wear the padlock');
-  assert.match(js, /'https:\/\/malign\.shop': 'https:\/\/shop\.malign\.me', 'https:\/\/malign\.io\/community\.html': 'https:\/\/malign\.me\/kids-talk\.html'/);
-  assert.match(js, /history\.replaceState\(history\.state, '', location\.pathname \+ location\.search\)/, 'read once and taken off the address');
+test('the host and page outrank any fragment, and shared views change only the suggested path', () => {
+  const plain = { contains: () => false };
+  for (const [view, domain] of [['kids', 'malign.me'], ['teens', 'malign.tech']]) {
+    for (const host of [domain, 'www.' + domain, 'shop.' + domain]) {
+      const own = siteView(host, plain);
+      assert.equal(own, view);
+      for (const hash of ['', '#adults', '#seniors-shop', '#view-adults', '#landed-2-seniors', '#view-kids', '#view-teens']) {
+        assert.equal(viewFor(own, '/', hash), view);
+      }
+    }
+    const map = viewLink('https://malign.io/map.html', view);
+    assert.equal(map, 'https://malign.io/map.html#' + view);
+    const journey = viewLink('https://malign.io/roadmap.html', view);
+    assert.equal(journey, 'https://malign.io/roadmap.html#view-' + view);
+    assert.equal(viewFor('', '/map.html', new URL(map).hash), view);
+    assert.equal(viewFor('', '/roadmap.html', new URL(journey).hash), view);
+    assert.equal(viewFor('', '/music.html', '#landed-1-' + view), view);
+    assert.equal(viewLink('https://malign.shop/', view), 'https://shop.' + domain);
+    assert.equal(viewLink('https://malign.io/community.html', view), MATCH.talk[view][0]);
+    assert.equal(viewLink('https://malign.io/roadmap.html#next-title', view), 'https://malign.io/roadmap.html#next-title');
+    assert.equal(viewLink('https://malign.io/#adults-shop', view), 'https://malign.io/#adults-shop');
+    assert.equal(viewLink('https://other.invalid/', view), 'https://other.invalid/');
+  }
+  assert.equal(siteView('othermalign.me', plain), '');
+  assert.equal(viewFor('', '/map.html', '#adults-unknown'), '');
+  assert.equal(viewFor('', '/roadmap.html', '#kids'), '');
+  assert.equal(topicFor('/map.html', false), 'map');
+  assert.equal(topicFor('/roadmap.html', false), 'home');
+  assert.equal(topicFor('/pip-books.html', false), 'books');
+  assert.equal(topicFor('/teens-talk.html', false), 'talk');
+  assert.equal(topicFor('/community.html', true), 'talk');
+  assert.equal(topicFor('/', true), 'shop');
 });
 
-test('the garden and the workshop lead to the map and the journey, in their own view, and the map leads back', () => {
-  const js = read('crossroads/shell.js');
-  assert.match(js, /\[`https:\/\/malign\.io\/map\.html#\$\{native\}`, '🗺️', 'Map'\]/);
-  assert.match(js, /\[`https:\/\/malign\.io\/roadmap\.html#view-\$\{native\}`, '🧭', 'Journey'\]/);
+test('direct, shared and new-tab journeys use safe links even before scripts load', () => {
+  for (const page of ['kids', 'teens', 'kids-talk', 'teens-talk', 'pip-books', 'community']) {
+    const html = read('playground/' + page + '.html');
+    assert.doesNotMatch(html, /gameoflife\.digital|https:\/\/malign\.shop|#donate|github\.com/, page);
+    const domain = page.startsWith('teens') ? 'tech' : 'me';
+    assert.ok(html.includes('href="https://shop.malign.' + domain + '"'), page);
+  }
+  for (const page of ['map.html', 'community.html', 'roadmap.html', 'journey.js', 'community.js', 'navigation.js']) {
+    assert.doesNotMatch(read('crossroads/' + page), /gameoflife\.digital|#donate/, page);
+  }
   const map = read('crossroads/map.html');
-  for (const back of ['https://malign.me', 'https://malign.tech']) assert.match(map, new RegExp(`href="${back.replace(/\./g, '\\.')}"`), back);
+  for (const target of ['#adults', '#adults-books', '#adults-community', '#adults-shop', '#seniors', '#seniors-books']) {
+    assert.ok(map.includes('href="./' + target + '"'), target);
+  }
+  assert.match(read('crossroads/shell.js'), /addEventListener\('pageshow', showView\)/);
 });

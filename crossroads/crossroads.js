@@ -19,6 +19,10 @@ export const PATHS = [
 /** @type {Record<string, Record<string, [string, string]>>} */
 export const AIMS = {
   talk: { adults: ['https://gameoflife.digital/forum.html#adults', 'the forum'], seniors: ['https://gameoflife.digital/forum.html#adults', 'the forum'] },
+  books: { adults: ['https://gameoflife.digital/books.html', 'the books'], seniors: ['https://gameoflife.digital/books.html', 'the books'] },
+  community: { adults: ['https://gameoflife.digital/community.html', 'the community'], seniors: ['https://gameoflife.digital/community.html', 'the community'] },
+  music: { adults: ['https://gameoflife.digital/patron-music.html', 'the patron of music'], seniors: ['https://gameoflife.digital/patron-music.html', 'the patron of music'] },
+  earth: { adults: ['https://gameoflife.digital/patron-earth.html', 'the patron of Earth'], seniors: ['https://gameoflife.digital/patron-earth.html', 'the patron of Earth'] },
   shop: { adults: ['https://shop.gameoflife.digital', 'the grown-ups’ shop'], seniors: ['https://shop.gameoflife.digital', 'the grown-ups’ shop'] },
 };
 /** where each path leads now: its own place, or the page the view switch asked for @type {Record<string, [string | null, string]>} */
@@ -121,10 +125,12 @@ addEventListener('resize', () => { cancelAnimationFrame(waiting); waiting = requ
 
 // ---------- choosing a path ----------
 let flying = false;
+let flight = 0; // invalidate delayed landings when Back or a new fragment changes the path
 /** Light one route and dim the others while a finger or the mouse is on its button. @param {string | null} key */
 const light = (key) => routes.forEach((r) => r.classList.toggle('lit', r.dataset.key === key));
 // Pip back on Mars, the board running, every path open again.
 function backOnMars() {
+  ++flight;
   flying = false;
   landing.hidden = true;
   landing.replaceChildren();
@@ -139,29 +145,32 @@ function backOnMars() {
 function fly(p, i) {
   if (flying) return;
   flying = true;
+  const chosen = ++flight;
+  const [to, place] = aim[p.key];
   clearInterval(lifeTimer);
   light(p.key);
   document.body.classList.add('flying');
   const route = routes[i], length = route.getTotalLength(), took = calm ? 0 : 3200;
   const t0 = performance.now();
   const land = () => {
+    if (chosen !== flight || !landing.hidden) return;
     const end = route.getPointAtLength(length * NEAR);
     pipNow.setAttribute('transform', `translate(${end.x.toFixed(1)} ${end.y.toFixed(1)}) scale(${(0.46 * at.k * (1 - NEAR * 0.55)).toFixed(3)}) translate(-400 -300)`); // nearly there, whatever the clock did
     document.body.classList.add('near');
     landing.hidden = false;
-    const [to, place] = aim[p.key];
     if (to) {
       // Said in words, with a link to follow by hand: if the next page is slow or cannot open, nobody is left waiting.
       const go = Object.assign(document.createElement('a'), { href: to, textContent: `Open ${place}` });
       landing.replaceChildren(`Nearly there! Pip can’t land his spaceship on his own: play with him. `, go);
-      setTimeout(() => location.assign(to), calm ? 0 : 700);
+      setTimeout(() => { if (chosen === flight) location.assign(to); }, calm ? 0 : 700);
     } else {
       landing.textContent = `Pip flew close, but the place for ${p.name.toLowerCase()} is still being built. Coming soon. Pick another path, or come back later.`;
-      setTimeout(backOnMars, 2600);
+      setTimeout(() => { if (chosen === flight) backOnMars(); }, 2600);
     }
   };
   if (!took) return land();
   const step = (/** @type {number} */ now) => {
+    if (chosen !== flight) return;
     const k = Math.min(1, (now - t0) / took), ease = k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2;
     const on = route.getPointAtLength(ease * length * NEAR);
     const shrink = 1 - ease * NEAR * 0.55; // smaller as he nears Earth, far away
@@ -170,7 +179,7 @@ function fly(p, i) {
   };
   requestAnimationFrame(step);
   // A page in the background gets no animation frames. Pip lands all the same, a little after the flight would have ended.
-  setTimeout(() => { if (flying && landing.hidden) land(); }, took + 1500);
+  setTimeout(land, took + 1500);
 }
 PATHS.forEach((p, i) => {
   // A path that lands somewhere is a real link: it works with the keyboard, in a new tab, and even if this script
@@ -198,6 +207,7 @@ PATHS.forEach((p, i) => {
 // #seniors, ...): Pip waits on that path, lit, and says so. Nothing flies until someone taps it, so a kids' page never
 // leads into the adults' game by itself.
 function waitOn() {
+  if (flying) backOnMars();
   const [, key, topic] = /^#(\w+?)(?:-(\w+))?$/.exec(location.hash) || [];
   const i = PATHS.findIndex((p) => p.key === key);
   for (const b of paths.children) b.classList.remove('waiting');
@@ -208,8 +218,8 @@ function waitOn() {
     if (where[0]) { b.href = where[0]; b.setAttribute('aria-label', `${p.name}, ${p.who}: fly to ${where[1]}`); }
   };
   PATHS.forEach((p, j) => aimAt(j, [p.to, p.place]));
-  if (i < 0 || flying) return;
-  const matched = topic && AIMS[topic] && AIMS[topic][key];
+  if (i < 0) { light(null); ask.textContent = question; return; }
+  const matched = topic && Object.hasOwn(AIMS, topic) && AIMS[topic][key];
   const b = /** @type {HTMLElement} */ (paths.children[i]);
   if (matched) aimAt(i, matched);
   b.classList.add('waiting');
@@ -218,10 +228,11 @@ function waitOn() {
   ask.textContent = `Pip waits on the path for ${PATHS[i].name.toLowerCase()}${matched ? `, to ${matched[1]}` : ''}. Tap it, and he flies.`;
 }
 const ask = /** @type {HTMLElement} */ (document.querySelector('.ask'));
+const question = ask.textContent;
 addEventListener('hashchange', waitOn);
 // Coming back with the browser's Back button brings the page back as it was left: Pip on Earth, the paths asleep.
 // Put him back on Mars so he can fly again.
-addEventListener('pageshow', (event) => { if (event.persisted || flying) backOnMars(); });
+addEventListener('pageshow', (event) => { if (event.persisted || flying) { backOnMars(); waitOn(); } });
 layout();
 waitOn();
 // The fonts and the paths may settle a moment later: measure again then.
