@@ -1,7 +1,7 @@
 // The dukát (public/economy.js), one promise of docs/CHARTER.md Part IX at a time.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { COIN, parseDukat, formatDukat, GENESIS, genesisPools, founderVested, founderShare, FOUNDER_POOLS, MONEY, changeMoney, yearlyIssue, spendKind, spendAllowed, spendMovesAt, isFree, mayReceive, CHAIN_ROUTE, bridgeBalanced } from '../public/economy.js';
+import { COIN, parseDukat, formatDukat, GENESIS, genesisPools, founderVested, founderShare, FOUNDER_POOLS, MONEY, changeMoney, yearlyIssue, supplyAfter, spendKind, spendAllowed, spendMovesAt, isFree, mayReceive, CHAIN_ROUTE, bridgeBalanced } from '../public/economy.js';
 import { handoverAt, ENTRENCHED } from '../public/governance.js';
 
 const GEN = Date.UTC(2027, 0, 1);
@@ -52,6 +52,10 @@ test('the Founder’s share is released day by day over the founding term, nothi
 
 test('inflation is the Assembly’s to set, never above 5% a year', () => {
   assert.equal(yearlyIssue(GENESIS.supply), 233_333_340_000n); // 2% of 11,666,667: 233,333.34 dukáty
+  // 11,666,667 is the supply at genesis, not a cap (audit D10): about 12.38 million after three years at 2%, at most 13.51 million at 5%
+  assert.equal(supplyAfter(GENESIS.supply, 0), GENESIS.supply);
+  assert.equal(supplyAfter(GENESIS.supply, 3) / DUK, 12_380_760n);
+  assert.equal(supplyAfter(GENESIS.supply, 3, 0.05) / DUK, 13_505_625n);
   const r = changeMoney(MONEY, { inflation: 0.05, worldMintFee: 0n });
   assert.deepEqual([r.inflation, r.worldMintFee, MONEY.inflation], [0.05, 0n, 0.02]);
   assert.throws(() => changeMoney(MONEY, { inflation: 0.06 }), /between/);
