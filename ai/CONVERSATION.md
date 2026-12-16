@@ -536,6 +536,38 @@ His answers on the cards: kids send things they made, no faces (films without so
 | 20:46 | Which chain: Cosmos SDK, then Ethereum, BNB, Solana; bridge and PancakeSwap | `docs/BRIDGE.md`; DAO book edition 69d56eb700be |
 | 20:55 | A private repository with all the notes, and handover files on cryptography and privacy | This repository |
 
+## 83. 15 Dec, late evening: one way around every site
+
+> Proceed and improve the general navigation between domains and sub domains for example quick switch toggle for young teenager adult and senior. Would change the behavior or even domain or subdomain if needed.. Make it all look similair with proper introductions credit scenes etc.. gamify the domain navigation across the whole project/app domains...
+
+> Amazing proceed and also add new pages if needed to consolidate the content properly.. making it make more sense across..
+
+**Done (draft PR, not merged):** *Who's flying?* in the top bar of every Pip site (adults and seniors only through Mars, padlocked on kids' and teens' pages); the bottom bar as a flight map; the opening card and the landing card; the short flight between places; the credits roll; **Pip's map** (`malign.io/map.html`), one island per age; *Who is playing?* in the game's menu (Seniors = Bigger and slower), in all 34 languages. No domain changed.
+
+> Leave one page for muse and music Playlist and unsung here's each have their own page and dedication.. in the spirit of the game with some nice visuals and images for each hero (you create) thanks
+
+**Done (same draft PR):** malign.io/heroes.html and one page per hero (`hero-tesla.html` … `hero-cz.html`): name, office, the symbol drawn in cells that come alive, the dedication, the game's bar to the previous and next hero. malign.io/music.html: the muse (his words from the credits, nothing new) and a playlist of five tunes played by a Game of Life.
+
+> Dedication to my favorite slovak artist Saul - the music page is shrine dedicated to him such as unsung heroes have..
+
+**Done (same draft PR):** the music page is Saul's shrine: *The muse: Saul*, *Slovak artist*, a note of music in a little shrine drawn in cells (never a likeness), his dedication and the heroes' note that nobody named takes part. The first tune is *For Saul*. The owner will send his YouTube playlist; nothing is fetched until then.
+
+> Did we left out anybody from the project as an inspiration and muse? Also for the music, there'll be also a meme section coming. Also add the menu, the forum or the community forum and the Wikimedia page and populate both with demo, explaining the project in details.
+
+**Done (same draft PR):** a *Memes, coming soon* section on the music page; demos of the forum (`public/forum.html`: categories and eight sample topics by Pip and Beep) and of the guide (`public/wiki.html`: one wiki-style article on the whole project), linked from the adults' Community page, from a new *Community* entry in the game's menu (34 languages) and from Pip's map. Asked the owner which of the inspirations found in the repository (John Conway, *The Ghost* on Netflix, *The Mentalist*, Odin, Slovácko, Gaia and Tayo) should have pages.
+
+> Please proceed. Every muse should have its own dedicated subpage or page, explaining also why they are my muse. If they are mythological, talk to them as if I'm a mythological being as well.
+
+**Done (same draft PR):** malign.io/muses.html and a page each (`crossroads/muses.js` → `muse-<key>.html` by `node scripts/heroes.mjs`): John Conway, The Ghost, The Mentalist, Odin, Slovácko, Gaia, Tayo, with Saul's shrine on the music page. Each says why, only from what the project already says; Odin and Gaia get *a letter, from one myth to another*, from the Raven. Tayo's *why* is left for the owner's own words.
+
+> Tayo is my childhood friend with which I lost contact with.
+
+**Done:** Tayo's page says so, in his words: a childhood friend, contact lost, the book keeps its first page open.
+
+> I like the wording and I like what we did so far. Make sure that the Wikipedia page is fully built up, and also the community forum is pre-filled with the AI content to navigate users for discussion. Basically, we want to create echo chambers for each major art or field role, like we did so far. Thanks. And also split adults, youngsters, and kids. Thanks.
+
+**Done (same draft PR):** the forum's demo has three sections (adults, youngsters, kids) and **a room for each of the Senate's 27 fields** (`public/rooms.js`): Pip opens each with a question and Beep brings the other side, both marked *AI · demo*. Read "echo chambers" as one room per field; Beep's line is there so a room still hears the view not yet heard. The guide's demo grew: the 27 seats with patrons, the twelve stations, the heroes and muses, the community by age, questions people ask, words of the game (filled by `node scripts/community-demo.mjs`). Kids and teenagers never post: they get **Pip's talk corner** (`playground/kids-talk.html`, `teens-talk.html`), questions to talk about away from the screen, nothing kept or sent.
+
 ## How Claude answered, in short
 
 - Built what was clear at once; asked only where a wrong guess was costly or touched the rules (the four account questions).
