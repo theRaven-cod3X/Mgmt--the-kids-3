@@ -58,10 +58,11 @@ const people = () => `        <h3>Pip's heroes</h3>
 /** @type {Record<string, Record<string, [string, string]>>} */
 const VIEWS = {
   talk: { kids: [`https://malign.me/kids-talk.html`, 'their talk corner'], teens: [`https://malign.tech/teens-talk.html`, 'their talk corner'], adults: ['forum.html#adults', 'the forum'], seniors: ['forum.html#adults', 'the forum'] },
+  books: { kids: ['https://shop.malign.me', 'the kids’ shop'], teens: ['https://shop.malign.tech', 'the teens’ shop'], adults: ['', 'this page'], seniors: ['', 'this page'] },
   guide: { kids: [`${PIP}/map.html#kids`, 'their island of Pip’s map'], teens: [`${PIP}/map.html#teens`, 'their island of Pip’s map'], adults: ['', 'this page'], seniors: ['', 'this page'] },
 };
 const AGES = [['kids', '🌱', 'Kids', 'under 13'], ['teens', '🔧', 'Teens', '13 to 17'], ['adults', '🎮', 'Adults', '18 and over'], ['seniors', '🫖', 'Seniors', 'slow and big']];
-/** @param {'talk' | 'guide'} kind @param {boolean} [onForum] the forum itself, where the adults' choice is this page */
+/** @param {'talk' | 'guide' | 'books'} kind @param {boolean} [onForum] the forum itself, where the adults' choice is this page */
 const views = (kind, onForum = true) => `<details class="views">
   <summary><span aria-hidden="true">🎮</span> <span class="views-word">View: Adults</span> <span class="views-caret" aria-hidden="true">▴</span></summary>
   <div class="views-panel">
@@ -75,7 +76,7 @@ ${AGES.map(([key, icon, name, who]) => { const [href, to] = VIEWS[kind][key]; co
 
 // The patrons' pages: one for each seat that has a patron, and one page with all of them.
 const withPatron = SEATS.filter((seat) => seat.patron);
-/** @param {{ title: string, description: string, body: string }} p */
+/** @param {{ title: string, description: string, body: string, crumbs?: string }} p */
 const patronPage = (p) => `<!doctype html>
 <html lang="en">
 <head>
@@ -99,6 +100,7 @@ const patronPage = (p) => `<!doctype html>
       <a href="community.html">Community</a><a href="forum.html">💬 Forum</a><a href="wiki.html">📖 Guide</a><a href="patrons.html"${p.title.startsWith('The patrons') ? ' aria-current="page"' : ''}>🏛️ Patrons</a><a href="${PIP}/map.html">🗺️ Pip’s map</a>
     </nav>
   </header>
+  <nav class="p-crumbs" aria-label="You are here"><ol><li><a href="community.html">💬 Community</a></li>${p.crumbs ? `<li><a href="patrons.html">🏛️ The patrons</a></li><li><span aria-current="page">${esc(p.crumbs)}</span></li>` : '<li><span aria-current="page">🏛️ The patrons</span></li>'}</ol></nav>
 ${p.body}
   <footer class="demo-foot">
     <p>The patrons are figures of the old Greek stories, chosen in the DAO’s Charter to watch over a field. A patron is a story, not a member: no patron has a vote. Nothing on this page is sent anywhere.</p>
@@ -106,6 +108,7 @@ ${p.body}
   </footer>
 </main>
 ${views('guide')}
+<script type="module" src="turn.js"></script>
 </body>
 </html>
 `;
@@ -125,6 +128,7 @@ const onePatron = (seat, i) => {
   const who = seat.patron || '', pat = PATRONS[seat.key], room = ROOMS[seat.key];
   const prev = withPatron[(i + withPatron.length - 1) % withPatron.length], next = withPatron[(i + 1) % withPatron.length];
   return patronPage({
+    crumbs: who,
     title: `${who}, patron of ${seat.name} · Violent Night`,
     description: `${who}, ${pat.title.toLowerCase()}, the patron of the Senate's seat for ${seat.name}: ${pat.why}`,
     body: `  <p class="p-kicker">The patrons · ${i + 1} of ${withPatron.length} · seat ${SEATS.indexOf(seat) + 1} of ${SEATS.length}</p>
@@ -171,6 +175,7 @@ export function demos() {
     'forum.html': fill(fill(read('forum.html'), 'rooms', rooms()), 'views', views('talk')),
     'wiki.html': fill(fill(fill(fill(read('wiki.html'), 'seats', seats()), 'stations', stations()), 'people', people()), 'views', views('guide')),
     'community.html': fill(read('community.html'), 'views', views('talk', false)),
+    'books.html': fill(read('books.html'), 'views', views('books')),
     'patrons.html': patronIndex(),
     ...Object.fromEntries(withPatron.map((seat, i) => [`patron-${seat.key}.html`, onePatron(seat, i)])),
   };

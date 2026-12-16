@@ -118,7 +118,7 @@ test('the patrons: a page for every seat that has one, linked from its forum roo
     const page = read(`public/patron-${key}.html`);
     assert.match(page, /A letter, from one myth to another/, key);
     assert.match(page, new RegExp(`href="forum\\.html#room-${key}"`), key);
-    assert.doesNotMatch(page, /<script|<form|<input/, key);
+    assert.doesNotMatch(page.replace('<script type="module" src="turn.js"></script>', ''), /<script|<form|<input/, `${key}: only the page-turning script`);
     for (const html of [forum, wiki, index]) assert.match(html, new RegExp(`href="patron-${key}\\.html"`), key);
   }
   assert.match(index, /no patron has a vote/);
