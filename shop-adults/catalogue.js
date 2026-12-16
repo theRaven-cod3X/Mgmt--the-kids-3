@@ -1,7 +1,4 @@
 // Only the adult shop serves this page and its catalogue.
-import { PIP } from './life-toy.js';
-import { seasonLine } from './season.js';
-import { mountHelp } from './pip-help.js';
 
 // The same catalogue and prices as the game (BOOKS in public/config.js, PRINT_LEVELS and SIGNED_EDITION in
 // public/tags.js). This page cannot reach those files on its own site, so they are repeated here; a test keeps
@@ -11,9 +8,6 @@ export const LEVELS = [{ name: 'Bronze', price: '0.50 EUR' }, { name: 'Silver', 
 export const SIGNED = { size: 99, price: '5,000,000 USD' };
 
 const $ = (/** @type {string} */ id) => /** @type {HTMLElement} */ (document.getElementById(id));
-$('pip').innerHTML = PIP;
-$('season').textContent = seasonLine();
-mountHelp({ audience: 'adults' });
 
 for (const b of BOOKS) {
   const li = document.createElement('li');

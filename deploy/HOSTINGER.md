@@ -270,8 +270,6 @@ directory free of symlinks, archives and unpublished material. A missing PDF ret
 only uses its own site's `/books/` addresses. Follow the [library migration and rollback guide](../tools/library/README.md).
 Check every download against its fingerprint before release. Install the external cache **before merging**
 where the server automatically follows main. The running deploy script may predate the new cache check.
-The VPS setup script installs Caddy rules separately from code releases. Updating the Git checkout alone leaves
-the previous rules in place.
 
 **In Hostinger** (hPanel → **Domains** → the domain → **DNS / Nameservers** → **DNS records**), for each of the five
 domains add one record: type **A**, name **`*`**, points to your VPS's IP address, TTL 3600. One such record covers
@@ -281,6 +279,23 @@ by itself, so no wildcard certificate is needed.
 
 **On the server**, add `--age-subdomains` to the one-step command (step 5). It prints every name it adds; a dry run
 shows them first.
+
+### Upgrading an existing host
+
+The timer switches the live release without installing new Caddy rules. The previous rules serve the entire
+`playground/` directory on every playground host. Keep the adult catalogue in `shop-adults/`, outside that
+directory. A code-only upgrade then leaves the adult shelf unavailable until Caddy is updated. The youth shops
+can still reach their idea boxes at `/ideas.html`.
+
+1. During the approved maintenance window, pause automatic releases and stage the published library as above.
+2. Run the reviewed setup with the existing domain settings and automatic releases paused. It validates and
+   reloads Caddy before deploying the approved release. Shop pages can briefly return 404 during the switch.
+3. Check both youth shop roots and their `/shop.html` bookmarks with scripts off. They should show only the
+   idea box. Check that `/catalogue.html` and `/catalogue.js` both return 404 on the kids’ and teens’ sites,
+   both youth shops and the neutral entrance. On the adult shop, both files should load and `/ideas.html`
+   should return 404. Verify the garden downloads, then restore the previous timer setting.
+4. If a rollback is needed, keep the restrictive Caddy rules active. An older release may leave the shops
+   unavailable. Restoring the previous unrestricted file server would expose the mixed shop again.
 
 ## Part 2: Add your keys (OpenAI, Google, Cloudflare Turnstile)
 

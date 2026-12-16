@@ -184,7 +184,7 @@ test('the community gate while the forum is not open: the question still works, 
 
 test('the season is shown, quietly, on every page of the crossroads and of Pip’s places', () => {
   const pages = { 'crossroads/index.html': 'crossroads/crossroads.js', 'crossroads/roadmap.html': 'crossroads/journey.js', 'crossroads/community.html': 'crossroads/community-page.js',
-    'playground/kids.html': 'playground/kids.js', 'playground/teens.html': 'playground/teens.js', 'playground/shop.html': 'playground/shop.js', 'playground/community.html': 'playground/community-page.js' };
+    'playground/kids.html': 'playground/kids.js', 'playground/teens.html': 'playground/teens.js', 'playground/shop.html': 'playground/shop.js', 'shop-adults/catalogue.html': 'playground/shop.js', 'playground/community.html': 'playground/community-page.js' };
   for (const [page, script] of Object.entries(pages)) {
     assert.match(read(page), /<p class="season" id="season"><\/p>/, page);
     assert.match(read(page), new RegExp(`<script type="module" src="${path.basename(script)}">`), page);
@@ -242,7 +242,7 @@ test('the shop: a sticker for the postcard, still nothing to buy for kids, and o
   assert.match(script, /drawSticker\(g, sticker\(\)/);
   assert.match(script, /make\.classList\.remove\('go'\)/);
   assert.doesNotMatch(page, /gameoflife\.digital|Buying is not open yet/);
-  const catalogue = read('playground/catalogue.html');
+  const catalogue = read('shop-adults/catalogue.html');
   assert.match(catalogue, /Buying is not open yet/);
   assert.match(catalogue, /https:\/\/gameoflife\.digital\/books\.html/);
 });
