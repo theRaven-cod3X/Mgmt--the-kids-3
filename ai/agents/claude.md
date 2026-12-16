@@ -84,3 +84,13 @@ built from text, the forum's and the wiki's sign-in, and the DAO tick box.
   from five up, nothing stored.
 - Built the approval gate in `deploy/game-deploy.sh` (docs/CHANGES-BY-VOTE.md): opt-in with `/etc/game/dao_approvers`.
 - Baseline after: `node --test` 388 tests, 386 pass, 2 skipped before merging main (with ssh-keygen installed; without it one more skips).
+
+## 16 December 2026: Pip's garden grows in steps
+
+- Owner asked: the kids' game with the same mechanics as the adults' growing worlds, in steps of 3, 6, 9, 18 generations
+  (then "18, 36, 64 etc", board doubling each step), the animals and seeds for kids, no profile, saved on the device,
+  playable later with friends. Built in `playground/world.js` (`STAGES`: 3/8, 6/16, 9/32, 18/64, 36/128; one line per
+  step), `garden-board.js` (canvas), `garden-saves.js` (the only `localStorage` in Pip's places, on a tap only).
+- Read "36, 64" as generations doubling after 9 and the board doubling every step; stopped at 128 like the adults' MAX_LEVEL.
+- Friends: turns on one device (up to four animals with colours) and a world file passed on by a grown-up. No server.
+- The adults' game is unchanged: it already has "Continue this world" (public/life.js).
