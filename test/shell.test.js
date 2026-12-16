@@ -70,8 +70,8 @@ test('the shell: a stop for the heroes, muses and music, a landing that says whe
   const js = read('crossroads/shell.js');
   assert.equal(js, read('playground/shell.js'), 'one shell, copied as it is');
   assert.match(js, /const SHORT = \{ '⭐': 'Heroes', '✨': 'Muses', '🎵': 'Music' \}/);
-  assert.match(js, /to\.hash = `landed-\$\{/, 'a flight carries only the picture of where it started, in the address');
-  assert.match(js, /\/\^#landed\(\?:-\(\\d\+\)\)\?\$\//, 'the plain #landed still lands');
+  assert.match(js, /: `landed-\$\{Math\.max\(0, FROM\.indexOf\(where\[2\]\)\)\}/, 'a flight carries only the picture of where it started, and the view, in the address');
+  assert.match(js, /const flight = \/\^#landed\(\?:-\(\\d\+\)\)\?\(\?:-\(\?:kids\|teens\|adults\|seniors\)\)\?\$\//, 'the plain #landed still lands');
   assert.match(js, /After the credits/);
   assert.doesNotMatch(js, /sessionStorage|localStorage|document\.cookie/, 'nothing is kept');
 });
@@ -123,4 +123,21 @@ test('Back goes one step up the trail, and the keyboard’s first stop skips bot
   assert.match(js, /const up = trail\.length > 1 \? trail\[trail\.length - 2\] : null;/);
   assert.match(js, /el\('a', \{ class: 'vn-skip', href: `#\$\{main\.id\}` \}, \['Skip to the page'\]\)/);
   assert.match(read('crossroads/shell.css'), /\.vn-skip:focus \{ transform: none;/);
+});
+
+test('the view is carried across sites in the address only, and a carried kids’ or teens’ view locks the grown-ups’ doors', () => {
+  const js = read('crossroads/shell.js');
+  assert.match(js, /const carried = \/\^#\(\?:landed\(\?:-\\d\+\)\?-\|view-\)\(kids\|teens\|adults\|seniors\)\$\/\.exec\(location\.hash\);/);
+  assert.match(js, /const age = native \|\| \(carried \? carried\[1\] : island \? island\[1\] : ''\);/);
+  assert.match(js, /const young = age === 'kids' \|\| age === 'teens';/, 'a carried young view is young: Adults and Seniors wear the padlock');
+  assert.match(js, /'https:\/\/malign\.shop': 'https:\/\/shop\.malign\.me', 'https:\/\/malign\.io\/community\.html': 'https:\/\/malign\.me\/kids-talk\.html'/);
+  assert.match(js, /history\.replaceState\(history\.state, '', location\.pathname \+ location\.search\)/, 'read once and taken off the address');
+});
+
+test('the garden and the workshop lead to the map and the journey, in their own view, and the map leads back', () => {
+  const js = read('crossroads/shell.js');
+  assert.match(js, /\[`https:\/\/malign\.io\/map\.html#\$\{native\}`, '🗺️', 'Map'\]/);
+  assert.match(js, /\[`https:\/\/malign\.io\/roadmap\.html#view-\$\{native\}`, '🧭', 'Journey'\]/);
+  const map = read('crossroads/map.html');
+  for (const back of ['https://malign.me', 'https://malign.tech']) assert.match(map, new RegExp(`href="${back.replace(/\./g, '\\.')}"`), back);
 });
