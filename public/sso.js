@@ -2,6 +2,7 @@
 // with its request in the address. A player of this device who is signed in to the game picks themselves (with their
 // PIN, if they set one) and says yes; the game then sends them back with a code. Nothing is sent before the yes.
 import { store } from './store.js';
+import { isAdult } from './gate.js';
 import { checkPin } from './security.js';
 
 /** @param {string} id */
@@ -28,7 +29,7 @@ async function main() {
   if (!client) return fail('This sign-in request did not come from one of the game’s own sites, so nothing happens.');
   byId('sso-lead').textContent = `${client.name} (${client.host}) asks to sign you in with your Violent Night account. It learns your public name and a number that means you to that site only, and that you are a DAO member only if you tick it. Nothing else: no e-mail, no wallet, no Google account.`;
   const now = new Date().toISOString();
-  const players = store.list().filter((p) => p.session && (!p.sessionUntil || p.sessionUntil > now));
+  const players = store.list().filter((p) => isAdult(p) && p.session && (!p.sessionUntil || p.sessionUntil > now));
   if (!players.length) {
     sessionStorage.setItem('sso.return', location.href);
     card.replaceChildren(h('h2', { text: 'Sign in to the game first' }),

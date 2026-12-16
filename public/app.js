@@ -7,7 +7,7 @@ import { BOOK } from './book.js';
 import { startPlatform, installKind, install, onInstallChange } from './platform.js';
 import { checkNickname, suggestNickname, rudeText, needsCare } from './nickname.js';
 import { snakeRing } from './snakes.js';
-import { checkYear, ageGroupFor } from './gate.js';
+import { ageDestination, ageGroupFor, ageRoute, isAdult } from './gate.js';
 import { store } from './store.js';
 import { sound } from './sound.js';
 import { handleFor } from './handle.js';
@@ -22,7 +22,7 @@ import { inbox, pipName } from './inbox.js';
 import { makePin, checkPin, turnstile, googleButton } from './security.js';
 import { pipAnswer, PIP_UNKIND, PIP_CARE, PIP_RETHINK, PIP_VOICELESS } from './pip-chat.js';
 import { t, plain, setLanguage, language, baseLanguage, isAnimal, inEveryLanguage } from './i18n.js';
-import { API_URL, SITE_URL, REPO_URL, STORE_URL, FUNDING, GAME_STARS, CREDITS, CHILD_SITE_URL, CHILD_REDIRECT_SECONDS, LANGUAGES, LANGUAGE_GROUPS, LANGUAGES_WANTED, RTL_LANGUAGES, PLAYER_KINDS, VALUES, PRESET_WORLD, AI_NAME, AI_BOARDS, TEAM_COLORS, MILESTONE, PIP_FRIENDS, HOSTING_REFERRAL, MIN_AGE, SITES, COMMUNITY_OPEN, PRIVACY_CONTACT } from './config.js';
+import { API_URL, SITE_URL, REPO_URL, STORE_URL, FUNDING, GAME_STARS, CREDITS, LANGUAGES, LANGUAGE_GROUPS, LANGUAGES_WANTED, RTL_LANGUAGES, PLAYER_KINDS, VALUES, PRESET_WORLD, AI_NAME, AI_BOARDS, TEAM_COLORS, MILESTONE, PIP_FRIENDS, HOSTING_REFERRAL, MIN_AGE, SITES, COMMUNITY_OPEN, PRIVACY_CONTACT } from './config.js';
 import { REPORT_REASONS, REPORT_NOTE_MAX } from './reports.js';
 import { STATIONS, phaseOf, stationWords, stationsMet, addToBook, seasonWords } from './stations.js';
 import { STATION } from './season.js';
@@ -389,12 +389,12 @@ let galleryTimer; // a gallery game playing in its detail view
 const setPlayer = (p) => { player = p; drawFab(); };
 
 // ---------- Pip the Bot ----------
-// Pip floats on every page and opens the chat. Pip himself stays white; only the ring around him changes with the game:
+// Pip opens the chat only for an adult player. Pip himself stays white; only the ring around him changes with the game:
 // a quiet silver ring while nobody plays (or when Beep keeps winning), a ring in the player's team colour most of the
 // time, and a turning rainbow ring when the player has just won or wins nearly always.
 /** @type {Record<string, string>} */
 const TEAM_TINTS = { red: '#F4C4C4', green: '#B4E2C6', blue: '#B5CFEE' };
-const owner = () => { const me = store.current(); return me ? me.id : 'device'; };
+const canChat = () => isAdult(store.current()) && !youngDoor && !['new', 'who', 'pip'].includes(currentRoute());
 function pipLook() {
   const me = store.current();
   if (!me || me.gate !== 'ok' || !me.team) return { look: 'white', why: t('Pip is waiting for a player with a team.') };
@@ -406,9 +406,10 @@ function pipLook() {
 }
 function drawPipBot() {
   let bot = $('pipbot');
+  const me = store.current();
+  if (!me || !canChat()) { closeChat(); bot?.remove(); return; }
   if (!bot) { bot = el('button', { id: 'pipbot', class: 'pipbot', type: 'button', onclick: () => (chat ? closeChat() : openChat()) }); document.body.append(bot); }
-  const me = store.current(), { look, why } = pipLook(), unread = inbox.unread(owner());
-  bot.hidden = !!(me && me.gate === 'young') || location.hash === '#pip';
+  const { look, why } = pipLook(), unread = inbox.unread(me.id);
   bot.className = `pipbot pip-ring look-${look}`;
   const team = look === 'colour' && me && TEAM_COLORS[/** @type {string} */ (me.team)] ? me.team : null; // only this look wears the team's colours
   bot.style.setProperty('--ring-a', team ? TEAM_COLORS[team] : '');
@@ -440,6 +441,7 @@ function chatBox(who, page = false) {
   const input = /** @type {HTMLInputElement} */ (el('input', { type: 'text', maxlength: 500, autocomplete: 'off', enterkeyhint: 'send', placeholder: t('Write to Pip…'), 'aria-label': t('Your message to Pip') }));
   /** @param {string} raw */
   const talk = async (raw) => {
+    if (!canChat() || store.current()?.id !== who) return;
     const text = raw.replace(/\s+/g, ' ').trim().slice(0, 500);
     if (!text) return;
     inbox.add(who, 'you', text);
@@ -473,7 +475,9 @@ function chatBox(who, page = false) {
 let chat = null;
 function openChat() {
   closeChat();
-  const { look } = pipLook(), me = store.current(), box = chatBox(owner());
+  const me = store.current();
+  if (!me || !canChat()) return;
+  const { look } = pipLook(), box = chatBox(me.id);
   const sheet = el('section', { class: 'card pipchat', role: 'dialog', 'aria-label': t('Chat with Pip the Bot'), onkeydown: (e) => { if (/** @type {KeyboardEvent} */ (e).key === 'Escape') closeChat(); } }, [
     el('header', { class: 'chat-head' }, [
       el('span', { class: `chat-face pip-ring look-${look}`, style: look === 'colour' && me && TEAM_COLORS[/** @type {string} */ (me.team)] ? `--ring-a:${TEAM_COLORS[/** @type {string} */ (me.team)]};--ring-b:${TEAM_TINTS[/** @type {string} */ (me.team)]}` : null }, el('span', { class: 'pipbot-face', html: pipFace(pipName(), '#FFFFFF') })),
@@ -583,8 +587,8 @@ function unlock(player, then) {
 const enterAs = (p) => unlock(p, () => {
   if (store.current() && /** @type {Player} */ (store.current()).id !== p.id) { settleRun(); resetGame(); }
   store.signIn(p.id);
-  const enter = () => go(p.gate === 'ok' ? 'play' : 'pip');
-  if (p.gate === 'ok' && game.played) showIntro(enter); else enter();
+  const enter = () => go(isAdult(p) ? 'play' : 'pip');
+  if (isAdult(p) && game.played) showIntro(enter); else enter();
 });
 // Signing in, three ways, all to the same kind of account: Google (Google checks the password and its two-step
 // verification), MetaMask (the wallet signs a plain message), or a name and a password with no e-mail. The server
@@ -592,6 +596,7 @@ const enterAs = (p) => unlock(p, () => {
 // verdict. Never an e-mail, a real name or a photo. The same account opens the forum and the wiki (sso.html).
 /** @param {Player} me @param {import('./api.js').SignIn} r @param {'google' | 'metamask' | 'password'} how */
 function signedIn(me, r, how) {
+  if (store.current() !== me || !isAdult(me) || youngDoor) return;
   // Signing in shares nothing by itself: the sharing box stays as the player left it, unticked for a new player.
   Object.assign(me, { session: r.session, sessionUntil: r.expiresAt, tag: r.tag, userId: r.userId, signedInWith: how });
   store.save();
@@ -620,6 +625,7 @@ function accountOptions(me) {
       catch (error) { note.textContent = /** @type {{ reason?: string }} */ (error).reason === 'cancelled' ? '' : t('Google sign-in did not work. Try again later.'); }
     }, 'primary'));
   } else remoteConfig().then((c) => {
+    if (!box.isConnected) return;
     if (!c.googleClientId) { note.textContent = t('Coming soon'); return; }
     googleButton(box, c.googleClientId, async (credential) => {
       note.textContent = t('Signing in…');
@@ -793,8 +799,6 @@ const column = (children, cls = '') => el('div', { class: `column ${cls}` }, chi
 // How a player is remembered: any of three kinds, picked in order like every question (first green, second orange,
 // third red and green). Crypto is for adults only.
 const PROFILE_KINDS = [['anonymous', 'Anonymous profile'], ['crypto', 'Crypto profile'], ['public', 'Public profile']];
-/** @param {Player | null} p */
-const isAdult = (p) => !!p && !!p.ageGroup && p.ageGroup !== '16-17';
 // The translations were written when the game was for 16 and over. The age in a sentence follows MIN_AGE, in each
 // language's own digits, so the 35 translations stay true without being written again.
 /** @param {string} text */
@@ -863,7 +867,7 @@ const game = { screen: 'opponent', versus: null, lead: null, small: new Uint8Arr
   hint: { draw8: null, draw16: null }, preview: null, played: 0, replaying: false, paused: false,
   level: 0, parent: null, rival: 'beep' }; // level: 0 for a new world, 1 and up for a continued one; parent: the world it grows from; rival: the opponent last chosen
 // versus: the other player's finished game when playing against a human, otherwise null (playing Pip) // hint: what each drawing did on its own; preview: the one running now
-let redirectTimer = /** @type {Timer | undefined} */ (undefined), showTimer = /** @type {Timer | undefined} */ (undefined); // leaving for the children's site; the heroes' presentation
+let showTimer = /** @type {Timer | undefined} */ (undefined); // the heroes' presentation
 let boardTab = 'teams'; // which of the four leaderboards is showing
 /** @type {string[]} */
 let galleryKinds = []; // the gallery's filters: 'crypto', 'public', 'device'; none means everyone
@@ -886,7 +890,6 @@ let shown = 'home'; // the page on the screen. Not always the address: a new pla
  * @property {string} name
  * @property {string | null | undefined} nameToken the server's approval of a public nickname
  * @property {string | null} id the player, once made
- * @property {string} [gate] 'ok' or 'young', once the year is known
  * @property {string} [band] the age group, once the year is known
  */
 /** @type {Draft | null} */
@@ -895,9 +898,9 @@ let draft = null;
 let answer = null; // "what matters to you most" while it is being answered: the picks, and whether they are shared
 /** @type {string | null} */
 let keepOpen = null; // which way of keeping a player is unfolded on the last question
-/** @type {'kids' | 'teens' | null} */
+/** @type {'kids' | 'teens' | 'both' | null} */
 let youngDoor = null; // Pip's place for a player just found too young: the garden under 13, the workshop from 13 to 17. Memory only
-const stopTimers = () => { clearTimeout(redirectTimer); clearTimeout(showTimer); clearInterval(galleryTimer); clearInterval(tileTimer); tileStop = null; };
+const stopTimers = () => { clearTimeout(showTimer); clearInterval(galleryTimer); clearInterval(tileTimer); tileStop = null; };
 
 // ---------- mosaics ----------
 /** @param {HTMLCanvasElement} canvas @param {string | null | undefined} levels @param {boolean} right */
@@ -928,7 +931,7 @@ function status(route) {
   const fraction = playing ? /** @type {Record<string, number>} */ ({ opponent: 0.15, pick: 0.25, worlds: 0.25, draw8: 1 / 3, draw16: 2 / 3, predict: 1, result: 1 })[game.screen] : 1;
   const mini = $('mini');
   if (fraction !== ringFraction) { mini.innerHTML = snakeRing(fraction, { label: t('Two snakes in a ring, each biting the other’s tail') }); ringFraction = fraction; }
-  let text = me ? (me.name || t('Player')) : '';
+  let text = me && route !== 'pip' ? (me.name || t('Player')) : '';
   /** @type {boolean | null} */
   let ahead = null, spinning = false;
   if (playing) {
@@ -953,12 +956,24 @@ function chrome(route) {
   const me = store.current();
   ringFraction = null; // the language may have changed
   status(route);
+  if (route === 'pip') {
+    // No game controls or profile names on the children's landing page, including in the keyboard order.
+    document.querySelector('.top .brand')?.removeAttribute('href');
+    $('nav').replaceChildren(); $('user').replaceChildren(); $('usermenu')?.remove();
+    $('hud').replaceChildren(); $('hud').hidden = true;
+    drawPipBot(); drawFab();
+    document.documentElement.lang = baseLanguage();
+    document.documentElement.dir = RTL_LANGUAGES.includes(baseLanguage()) ? 'rtl' : 'ltr';
+    document.body.classList.add('night');
+    repaintSoup();
+    return;
+  }
 
   const items = [['play', t('Play')], ['games', t('Pip’s games')], ['inbox', t('Inbox')], ['gallery', t('Gallery')], ['leaderboard', t('Leaderboard')], ['invite', t('Invite')], ['donate', t('Donate')], ['about', t('About')]];
   // A little picture before every page's name, so the menu reads at a glance.
   /** @type {Record<string, string>} */
   const NAV_ICON = { play: '🎲', games: '🎮', inbox: '💬', gallery: '🖼️', leaderboard: '🏆', invite: '💌', donate: '☕', about: '🔒' };
-  $('nav').replaceChildren(...items.map(([r, label]) => el('a', { href: '#' + r, 'aria-current': r === route ? 'page' : null, 'data-tip': t(handbookText('nav.' + r)) }, [el('span', { class: 'nav-icon', 'aria-hidden': 'true', text: NAV_ICON[r] }), label,
+  $('nav').replaceChildren(...items.filter(([r]) => isAdult(me) || !['inbox', 'donate'].includes(r)).map(([r, label]) => el('a', { href: '#' + r, 'aria-current': r === route ? 'page' : null, 'data-tip': t(handbookText('nav.' + r)) }, [el('span', { class: 'nav-icon', 'aria-hidden': 'true', text: NAV_ICON[r] }), label,
     r === 'inbox' ? el('span', { class: 'inbox-badge', hidden: true, 'aria-label': t('new messages') }) : null])),
     // The community: the forum and the guide, on their own page for adults (community.html), with their demos until they run.
     el('a', { href: 'community.html', 'data-tip': t(handbookText('nav.community')) }, [el('span', { class: 'nav-icon', 'aria-hidden': 'true', text: '🏛️' }), t('Community')]));
@@ -1054,11 +1069,11 @@ function chrome(route) {
   const solo = left.length === 1 && !middle.length && !right.length;
   $('hud').className = 'hud' + (solo ? ' solo' : '');
   $('hud').replaceChildren(el('div', { class: 'hud-left' }, left), el('div', { class: 'hud-actions' }, middle), el('div', { class: 'hud-right' }, right));
-  $('hud').hidden = route === 'pip' || route === 'home'; // the first screen has its own big green button
+  $('hud').hidden = route === 'home'; // the first screen has its own big green button
   tipHud(); drawFab();
   document.documentElement.lang = baseLanguage();
   document.documentElement.dir = RTL_LANGUAGES.includes(baseLanguage()) ? 'rtl' : 'ltr';
-  document.body.classList.toggle('night', route === 'pip');
+  document.body.classList.remove('night');
   repaintSoup(); // the colours follow day and night
 }
 
@@ -1499,8 +1514,10 @@ const pages = {
   // were born, your colour, how you are remembered, and a nickname. The player is made at the fifth; the answers
   // stay in `draft` so the orange arrow can go back and change them.
   new() {
-    if (!draft) draft = { at: 'who', kind: 'human', year: '', birthday: null, team: null, kinds: ['anonymous'], name: '', nameToken: null, id: null };
-    remoteConfig(); // asked now, so the sixth question knows at once whether the bot check is switched on
+    if (!draft) {
+      store.signOut(); // a new player never inherits the previous player's inbox or account
+      draft = { at: 'who', kind: 'human', year: '', birthday: null, team: null, kinds: ['anonymous'], name: '', nameToken: null, id: null };
+    }
     const d = draft, leave = () => go('home');
     /** @param {string} at */
     const turn = (at) => { d.at = at; turnPage(); };
@@ -1520,7 +1537,7 @@ const pages = {
 
     if (d.at === 'born') {
       const thisYear = new Date().getFullYear();
-      const verdict = () => { const y = Number(d.year); return d.year.length < 4 ? 'short' : y < thisYear - 120 || y > thisYear ? 'wrong' : checkYear(y); };
+      const verdict = () => { const y = Number(d.year); return d.year.length < 4 ? 'short' : y < thisYear - 120 || y > thisYear ? 'wrong' : ageDestination(y, d.birthday); };
       const error = el('p', { class: 'error', role: 'alert', hidden: true, text: t('Please type a year, like 1998.') });
       const had = pickGroup({ label: t('Have you already had your birthday this year?'), tiles: true, value: d.birthday,
         options: [{ value: 'yes', emoji: '🎂', title: t('Yes') }, { value: 'no', emoji: '⏳', title: t('Not yet') }], onChange: (v) => { d.birthday = v; live(); } });
@@ -1528,25 +1545,21 @@ const pages = {
       const birthday = el('div', { class: 'step-more', hidden: true }, [el('p', { class: 'label', text: t('Have you already had your birthday this year?') }), had]);
       const paint = () => {
         const v = verdict(), asked = !birthday.hidden;
-        error.hidden = v !== 'wrong'; birthday.hidden = v !== 'ask-birthday';
+        error.hidden = v !== 'wrong'; birthday.hidden = v !== 'ask-birthday' && !d.birthday;
         if (!asked && !birthday.hidden && birthday.isConnected) birthday.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' }); // the new question comes into view
-      };
-      // Under 18: the player is made with nothing but that fact, not even a nickname, and goes to Pip's Christmas page.
-      // Which of Pip's places fits is worked out once, here, from the year (the youngest the child can be) and kept in
-      // memory for that page only: the year and the age are never saved.
-      const tooYoung = () => {
-        const turning = thisYear - Number(d.year);
-        youngDoor = (d.birthday === 'yes' ? turning : turning - 1) < 13 ? 'kids' : 'teens';
-        let me = d.id && store.list().find((p) => p.id === d.id);
-        if (me) Object.assign(me, { gate: 'young', ageGroup: null });
-        else { settleRun(); resetGame(); me = store.create('', 'young', d.kind, null); }
-        store.save(); draft = null; go('pip');
       };
       const next = () => {
         const v = verdict();
-        d.gate = v === 'ask-birthday' ? (d.birthday === 'yes' ? 'ok' : 'young') : v;
+        if (v === 'kids' || v === 'teens') {
+          // No profile, device ID, saved answer or network call. Leave any adult's existing profile unmodified.
+          youngDoor = v;
+          d.year = ''; d.birthday = null; boxes.clear();
+          store.signOut(); resetGame();
+          return go('pip');
+        }
+        if (v !== 'ok') return;
         d.band = ageGroupFor(Number(d.year));
-        if (d.gate === 'young') tooYoung(); else turn('colour');
+        turn('colour');
       };
       const boxes = digitBoxes({ id: 'year', label: t('What year were you born?'), first: true, value: d.year,
         onChange: (v) => { d.year = v; d.birthday = null; had.pick(null); paint(); live(); },
@@ -1631,7 +1644,7 @@ const pages = {
         catch { /* offline: checked again before a game is shared */ }
         busy = false;
       }
-      go(onward(makePlayer()));
+      if (draft === d && name.isConnected && !youngDoor) go(onward(makePlayer()));
     };
     name.addEventListener('input', fresh);
     name.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); if (lock()) say(lock()); else next(); } });
@@ -1680,7 +1693,7 @@ const pages = {
   // The little book: one short page at a time, ending with the road ahead. In English for now.
   // The inbox: everything Pip and the player said to each other, on this device only.
   inbox() {
-    const who = owner(), box = chatBox(who, true);
+    const who = /** @type {Player} */ (store.current()).id, box = chatBox(who, true);
     return column([
       kicker(t('Inbox')), el('h1', { text: t('Messages with {name}', { name: pipName() }) }),
       el('p', { class: 'soft', text: t('Pip leaves you notes here after your games, and you can write back. Everything stays on this device.') }),
@@ -1758,6 +1771,7 @@ const pages = {
       { value: 'ai', art: 'ai', title: t('I am an AI'), text: t('AIs are welcome too.') },
     ], onChange: (v) => { who = v; box.hidden = v !== 'person' || !checkOn; live(); } });
     if (!before) remoteConfig().then((c) => {
+      if (!cards.isConnected) return;
       if (!c.turnstileSiteKey) { checking = false; return live(); }
       checkOn = true; box.hidden = who !== 'person';
       status.textContent = t('A quick check from Cloudflare keeps bots out of the world. If it fails, you can still play.');
@@ -1844,36 +1858,20 @@ const pages = {
     return question({ step: making ? 'share' : null, kicker: t('Your player'), title: t('Share your answer?'), help: a.picks.map(valueLabel).join(' · '), body: [cards] });
   },
 
-  // Under 18: Santa brings Pip. Nothing about them leaves the device. Once a children's site is chosen (CHILD_SITE_URL),
-  // the page links to it and sends the player there; until then there is no link, no countdown and no redirect.
+  // The chosen door is in memory only. On a direct visit or a refresh both youth destinations are available.
   pip() {
-    // The visible countdown is not a live region, so screen readers do not hear every second.
-    // One visually hidden status line announces the first message once, after the page is in place.
-    const countdown = CHILD_SITE_URL ? el('p', { class: 'countdown' }) : null;
-    const announce = CHILD_SITE_URL ? el('p', { class: 'sr-only', role: 'status' }) : null;
-    let announced = false;
-    let left = CHILD_REDIRECT_SECONDS;
-    const tick = () => {
-      const message = t('Taking you there in {n} seconds.', { n: left });
-      // tick() runs only when there is a children's site, and then both lines are on the page.
-      /** @type {HTMLElement} */ (countdown).textContent = message;
-      if (!announced && /** @type {HTMLElement} */ (countdown).isConnected) { /** @type {HTMLElement} */ (announce).textContent = message; announced = true; }
-      if (left-- <= 0) location.href = /** @type {string} */ (CHILD_SITE_URL); else redirectTimer = setTimeout(tick, 1000);
-    };
-    if (CHILD_SITE_URL) tick();
-    // Pip's own places: the garden for kids under 13, the workshop for 13 to 17. Right after the year question the game
-    // knows which one fits and shows that door; opened again later, it shows both, each saying who it is for.
-    const doors = CHILD_SITE_URL ? [] : youngDoor
-      ? [link(t('Go and meet Pip'), youngDoor === 'kids' ? SITES.kids : SITES.teens, 'primary')] // the one way on: green
-      : [link(t('Pip’s garden, for kids'), SITES.kids), link(t('Pip’s workshop, for teenagers'), SITES.teens)];
+    const old = store.current(); // older versions created a local profile for under-18 answers
+    const doors = youngDoor === 'both'
+      ? [link(t('Pip’s garden, for kids'), SITES.kids), link(t('Pip’s workshop, for teenagers'), SITES.teens)]
+      : [link(t('Go and meet Pip'), youngDoor === 'kids' ? SITES.kids : SITES.teens, 'primary')];
     return el('div', { class: 'xmas' }, [
       el('div', { class: 'words' }, [
         kicker(t('A gift is on its way')),
         el('h1', { text: t('Pip is coming for Christmas') }),
         el('p', { text: withAge(t("Violent Night is for players 16 and over. But Santa is flying Pip down to Earth right now, and Pip's place was made for you.")) }),
-        CHILD_SITE_URL ? link(t('Go and meet Pip'), CHILD_SITE_URL) : null, doors.length ? el('div', { class: 'actions young-doors' }, doors) : null, countdown, announce,
-        el('p', {}, el('a', { href: '#home', class: 'quiet', text: t('Someone else wants to play') })),
-        el('p', {}, el('button', { class: 'linklike quiet', type: 'button', text: t('Erase this player and their games'), onclick: () => { const me = store.current(); if (me) (inbox.clear(me.id), store.remove(me.id)); go('home'); } })),
+        el('div', { class: 'actions young-doors' }, doors),
+        old?.gate === 'young' ? el('p', {}, el('button', { class: 'linklike quiet', type: 'button', text: t('Erase this player and their games'),
+          onclick: () => { inbox.clear(old.id); store.remove(old.id); render(); } })) : null,
       ]),
       el('div', { class: 'scene', html: christmasScene(t('Santa drops a present by a little temple. Pip, a little ghost with antennae and a red hat, pops out and waves.')) }),
     ]);
@@ -2084,7 +2082,7 @@ const pages = {
     const note = el('p', { class: 'soft', role: 'status', text: t('Loading the gallery…') });
     const more = button(t('Show more'), () => load(more.dataset.next)); more.hidden = true;
     const serverKinds = galleryKinds.filter((k) => k !== 'device'), deviceToo = galleryKinds.includes('device');
-    const localGames = () => store.list().filter((p) => p.gate === 'ok').flatMap((p) => againstPip(p)).sort((x, y) => (x.at < y.at ? -1 : 1)).reverse();
+    const localGames = () => store.list().filter(isAdult).flatMap((p) => againstPip(p)).sort((x, y) => (x.at < y.at ? -1 : 1)).reverse();
     /** @param {Mosaic} m */
     const open = async (m) => {
       let full = m;
@@ -2248,7 +2246,7 @@ const pages = {
     };
     /** @param {BoardRow[]} rows */
     const fill = (rows) => { shown = rows; draw(); };
-    const locals = store.list().filter((p) => p.gate === 'ok');
+    const locals = store.list().filter(isAdult);
     api.leaderboard().then(({ players }) => {
       fill(players);
       note.textContent = players.length ? t('Players appear on the board under a made-up name, unless they chose a public profile.') : t('Nobody is on the board yet. Be the first.');
@@ -2546,7 +2544,7 @@ const pages = {
   // Giving something back. Money is only ever asked of adults; younger players are asked for an idea.
   donate() {
     const me = store.current();
-    const adult = !!me && !!me.ageGroup && me.ageGroup !== '16-17';
+    const adult = isAdult(me);
     /** @param {string} gift */
     const store_ = (gift) => `${STORE_URL}?gift=${gift}&group=${adult ? 'adult' : 'young'}`;
     const soon = () => el('p', { class: 'progress', text: t('Coming soon') });
@@ -3042,7 +3040,7 @@ function pickWorld() {
   };
   /** @param {Mosaic[]} games @param {(g: Mosaic) => string} from @param {string} face */
   const add = (games, from, face) => games.filter((g) => growable(g) && !seen.has(g.id) && seen.add(g.id)).slice(0, 24).forEach((g) => grid.append(tile(g, from(g), face)));
-  for (const p of store.list().filter((x) => x.gate === 'ok')) add(p.games, () => p.name || t('Player'), faceOf(p));
+  for (const p of store.list().filter(isAdult)) add(p.games, () => p.name || t('Player'), faceOf(p));
   const settle = () => { note.className = 'soft'; note.textContent = grid.children.length ? '' : t('No boards here yet.'); };
   api.listMosaics().then(({ mosaics }) => { add(mosaics, (g) => g.name || t('The world'), 'earth'); settle(); }).catch(settle);
   setHud(arrow('prev', t('Back'), () => screen('opponent'), { where: t('Who do you play against?') }));
@@ -3112,7 +3110,7 @@ function pickBoard() {
   const draw = () => {
     const human = [
       ...PRESET_WORLD.flatMap((p) => tiles(p.games, p.name, faceOf(p))), // the family first: anybody can play it
-      ...store.list().filter((p) => p.id !== me.id && p.gate === 'ok').flatMap((p) => tiles(p.games, p.name || t('Player'), faceOf(p))),
+      ...store.list().filter((p) => p.id !== me.id && isAdult(p)).flatMap((p) => tiles(p.games, p.name || t('Player'), faceOf(p))),
       ...tiles(me.games, t('My own games'), faceOf(me)),
       ...(world || []),
     ];
@@ -3429,7 +3427,7 @@ function settleRun() { // a game left half-way is finished quietly so it still c
 function newGame() {
   const me = store.current();
   if (!me) return go(store.list().length ? 'who' : 'new');
-  if (me.gate !== 'ok') return go('pip');
+  if (!isAdult(me)) return go('pip');
   settleRun();
   freshWorld(); game.hint = { draw8: null, draw16: null }; game.run = null; game.last = null; game.versus = null; game.screen = 'opponent';
   // The little planet and its age line play before the first new game of a visit; playing again goes straight on.
@@ -3516,12 +3514,17 @@ function render() {
   unsay();
   // Drawn again under the keyboard (a square switched, a drawing woken up): the same control keeps the keyboard.
   const active = document.activeElement, keep = active instanceof HTMLElement && active.dataset.focus ? active.dataset.focus : null;
-  let route = currentRoute();
   const me = store.current();
-  const needsPlayer = ['play', 'wallet', 'matters', 'players', 'pip', 'hero', 'you', 'human', 'pin'].includes(route);
-  if (needsPlayer && !me) route = 'home';
-  else if (route === 'who' && !store.list().length) route = 'new'; // nobody to choose from yet
-  else if (me && me.gate === 'young' && !['home', 'who', 'new', 'pip', 'language', 'about'].includes(route)) route = 'pip';
+  let route = ageRoute(currentRoute(), me, !!youngDoor);
+  if (route === 'pip') {
+    youngDoor ||= 'both';
+    draft = null; answer = null;
+    if (isAdult(me)) store.signOut();
+    // Refresh and new tabs should reopen this safe page, without encoding the age or the chosen door.
+    if (location.hash !== '#pip') {
+      try { history.replaceState(history.state, '', '#pip'); } catch { /* embedded */ }
+    }
+  } else if (route === 'who' && !store.list().length) route = 'new'; // nobody to choose from yet
   else if (['play', 'wallet', 'matters', 'you'].includes(route) && /** @type {Player} */ (me).gate === 'ok' && !/** @type {Player} */ (me).humanCheck) route = 'human'; // the bot check, once per player
   else if (['play', 'wallet', 'matters', 'you'].includes(route) && /** @type {Player} */ (me).gate === 'ok' && !/** @type {Player} */ (me).pin) route = 'pin'; // then their own PIN
   else if ((route === 'play' || route === 'wallet') && !/** @type {Player} */ (me).valueAsked) route = 'matters'; // the three registration screens come before the first game
@@ -3544,7 +3547,7 @@ addEventListener('hashchange', () => {
   if (game.replaying) { game.replaying = false; clearInterval(game.timer); }
   else if (game.run && !game.run.done && store.current()) { game.run.finish(); finish(); }
   if (game.preview) { clearInterval(game.timer); game.preview = null; }
-  closeSettings(false); shutPin(); closeReport(false);
+  closeSettings(false); shutPin(); closeReport(false); closeChat();
   // Where the page being left was scrolled to, then: is this a step through the browser's history, or a new page?
   places.set(here, view.scrollTop);
   const entry = entryNumber();
@@ -3580,7 +3583,9 @@ const opening = () => showShip(() => {
   store.setLanguage(language()); // the language the page opened in counts as chosen, so the ship asks only once
   go('language');
 });
-if (!store.creditsSeen()) showCredits(opening); else if (!store.language()) opening(); else showSplash();
+if (!youngDoor) {
+  if (!store.creditsSeen()) showCredits(opening); else if (!store.language()) opening(); else showSplash();
+}
 if (store.wantsSound()) {
   const start = async () => { removeEventListener('pointerdown', start); removeEventListener('keydown', start); if (!sound.isOn() && await sound.turnOn()) chrome(shown); };
   addEventListener('pointerdown', start); addEventListener('keydown', start);

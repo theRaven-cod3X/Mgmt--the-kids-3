@@ -6,6 +6,7 @@
 import { api } from './api.js';
 import { googleButton, checkPin } from './security.js';
 import { store } from './store.js';
+import { isAdult } from './gate.js';
 import { SITE_URL } from './config.js';
 
 const APP_ID = 'digital.gameoflife.violentnight', RETURN_PATH = '/app/return';
@@ -49,11 +50,19 @@ function main() {
     card.replaceChildren(h('p', { class: 'office-row' }, [h('a', { class: 'btn primary', href: './', text: 'Play in the browser instead' })]));
     return;
   }
+  // A return address does not tell us who is using this browser. Keep Google and account fields off this step.
+  lead.textContent = 'Sign-in is for players aged 18 and over.';
+  card.replaceChildren(h('p', { class: 'office-row' }, [
+    h('button', { type: 'button', class: 'btn primary', text: 'I am 18 or older', 'data-tip': 'Continue to sign in', onclick: signInOptions }), cancel(),
+  ]));
+}
+
+function signInOptions() {
   lead.textContent = 'Sign in here, then one tap takes you back to the app. The app gets a key that works once, for two minutes. This browser keeps nothing.';
   const parts = [];
   // Players of this browser who are signed in already: one tap (and their PIN, if they set one).
   const now = new Date().toISOString();
-  const here = store.list().filter((p) => p.session && (!p.sessionUntil || p.sessionUntil > now));
+  const here = store.list().filter((p) => isAdult(p) && p.session && (!p.sessionUntil || p.sessionUntil > now));
   if (here.length) parts.push(h('h2', { text: 'Signed in here already' }), h('div', { class: 'office-row' }, here.map((p) => h('button', { class: 'btn', type: 'button', text: p.name || 'Player', onclick: () => choose(p) }))));
   // Google.
   const box = h('div', { class: 'google-box' }), note = h('p', { class: 'office-note', role: 'status' }), form = passwordForm();
@@ -69,6 +78,7 @@ function main() {
   }).catch(() => without('Google sign-in could not load. Check the connection, or use a name and a password.'));
   parts.push(form, h('p', { class: 'office-row' }, [cancel()]));
   card.replaceChildren(...parts);
+  lead.tabIndex = -1; lead.focus();
 }
 
 /** A name and a password, with no e-mail; the same accounts as in the game. */
