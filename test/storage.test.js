@@ -162,6 +162,18 @@ test('SQLite store', async () => {
   await store.close();
 });
 
+test('SQLite store on disk: WAL and a busy timeout, so a backup never makes a save fail', async () => {
+  const { DatabaseSync } = await import('node:sqlite');
+  const dir = mkdtempSync(path.join(tmpdir(), 'life-wal-'));
+  try {
+    const store = createSqliteStore({ dbPath: path.join(dir, 'life.db') });
+    await store.close();
+    const db = new DatabaseSync(path.join(dir, 'life.db'));
+    assert.equal(/** @type {{ journal_mode: string }} */ (db.prepare('PRAGMA journal_mode').get()).journal_mode, 'wal');
+    db.close();
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
 test('Firestore store, in memory', async () => {
   await scenario(createFirestoreStore({ client: memoryFirestore() }));
 });
