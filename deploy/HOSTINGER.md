@@ -364,9 +364,11 @@ A rollback changes the code, not the data. Games played in the meantime stay.
 
 ### What happens by itself
 
-- **Every night** at about half past three (the server's clock), a copy of the database is saved to
-  `/var/backups/game/life-YEAR-MONTH-DAY.db.gz`. Only root can read these files.
-- **Before every deploy and every rollback**, one more copy is saved to `/var/lib/game-deploy/`.
+- **Every night** at about half past three (the server's clock), a copy of each database is saved:
+  the games and accounts to `/var/backups/game/life-YEAR-MONTH-DAY.db.gz`, and the back office (the
+  name-and-password sign-ins, book NFT requests, the month's ChatGPT spending) to
+  `/var/backups/game/office-YEAR-MONTH-DAY.db.gz`. Only root can read these files. Kids' postcards are never copied.
+- **Before every deploy and every rollback**, one more copy of each is saved to `/var/lib/game-deploy/`.
 - **Copies older than 14 days are deleted, on purpose.** A player who erased their games must be gone from
   the copies too.
 
@@ -386,7 +388,7 @@ A backup on the same server does not help when the server itself is lost. Two th
 2. **A copy on your computer.** Type this on **your computer**, not on the server, with the right date:
 
    ```
-   scp root@YOUR_SERVER_IP:/var/backups/game/life-2026-12-13.db.gz .
+   scp root@YOUR_SERVER_IP:/var/backups/game/life-2026-12-13.db.gz root@YOUR_SERVER_IP:/var/backups/game/office-2026-12-13.db.gz .
    ```
 
    Keep these files as carefully as the server keeps them: they hold players' games. Delete the ones older
@@ -422,6 +424,9 @@ game-deploy --status
 
 *What you should see:* `The game:    running` and `It answers:  yes`. When you are sure all is well, delete
 `life.db.set-aside`.
+
+The back office is put back the same way, with `office` in place of `life` in every line. Put back both from the
+same night, so the sign-ins match the accounts.
 
 (A copy from `/var/lib/game-deploy/` is not zipped: use `cp` in place of the `gunzip` line.)
 
@@ -612,7 +617,7 @@ of "Log in with a key" in Part 5.
 | `/etc/game/game.env` | settings and secrets. Only root can read it |
 | `/etc/game/deploy.conf` | which repository and branch go live |
 | `/var/lib/game-deploy/` | what the last deploy did, the test output, copies of the database from before deploys |
-| `/var/backups/game/` | the nightly copies of the database |
+| `/var/backups/game/` | the nightly copies of the two databases (games, back office) |
 | `/etc/caddy/Caddyfile` | the web server's configuration |
 | `/usr/local/sbin/game-deploy`, `game-backup` | the two tools |
 | `/root/game-setup/` | the copy of the repository that the setup script runs from |
