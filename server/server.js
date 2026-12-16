@@ -15,7 +15,6 @@ import { createPipWriter, createPipChat, CHAT_TURNS, CHAT_TEXT_MAX } from './pip
 import { createOffice } from './office.js';
 import { createOfficeApi } from './office-api.js';
 import { createBookNftApi, loadBookPasses } from './book-nfts.js';
-import { createGuardian } from './guardian.js';
 import { createSignIn } from './sign-in.js';
 import { createOidc } from './oidc.js';
 import { createForumEraser, retryForumErasures } from './forum-erase.js';
@@ -80,7 +79,7 @@ import { daoMessage, dayLedger, gameProof, merklePath, verifyWalletSignature } f
  * @property {string | null} [bookNftContract] the book NFTs' contract once it exists (BOOK_NFT_CONTRACT)
  * @property {string} [officeDomain] the site's host name, for Sign-In with Ethereum (OFFICE_DOMAIN)
  * @property {string} [postcardDir] where kept postcards live
- * @property {boolean} [postcardsOpen] KIDS_POSTCARDS=1
+ * @property {boolean} [postcardsOpen] isolated guardian tests only
  * @property {number} [postcardVisitorCap] postcards one visitor may send in a UTC day
  * @property {ReturnType<typeof import('./wallets.js').loadWallets>} [wallets] the DAO's public wallets (WALLETS_FILE)
  * @property {{ issuer: string, clients: import('./oidc.js').OidcClient[], privateKeyPem: string } | null} [oidc] the game as the forum's and the wiki's sign-in
@@ -1005,9 +1004,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     caps: { voice: dollars(process.env.PIP_VOICE_MONTHLY_USD, 20), guardian: dollars(process.env.GUARDIAN_MONTHLY_USD, 10) } });
   const owners = (process.env.OFFICE_OWNER_WALLETS || '').split(',').map((w) => w.trim()).filter(Boolean);
   const viewers = (process.env.OFFICE_VIEWER_WALLETS || '').split(',').map((w) => w.trim()).filter(Boolean);
-  const postcardsOpen = process.env.KIDS_POSTCARDS === '1';
-  const guardian = postcardsOpen ? createGuardian({ purse: office.purse }) : null;
-  if (guardian && !(await guardian.toolsReady())) console.warn('KIDS_POSTCARDS=1, but ffmpeg or ffprobe is missing, so every postcard is refused. Install them: sudo apt-get install -y ffmpeg');
+  // Leave the guardian disconnected until files can be erased reliably. The previous flag cannot reopen uploads.
+  if (process.env.KIDS_POSTCARDS === '1') console.warn('Postcard uploads are disabled. The old KIDS_POSTCARDS setting is ignored.');
   for (const model of [process.env.OPENAI_MODEL, process.env.PIP_REVIEW_MODEL, process.env.GUARDIAN_MODEL].filter(Boolean)) {
     const { priceOf } = await import('./office.js');
     if (!priceOf(/** @type {string} */ (model), pricesFrom(process.env.OPENAI_PRICES))) console.warn(`No price is known for ${model}, so it is never called (its cost could not be capped). Add it to OPENAI_PRICES.`);
@@ -1031,7 +1029,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const bookPasses = loadBookPasses(process.env.BOOK_PASSES_FILE || '/etc/game/book_passes');
   const forumEraseKey = process.env.FORUM_ERASE_API_KEY || '';
   const forumErase = forumEraseKey && /^https:\/\/[a-z0-9.-]+$/.test(forumUrl) ? { forumUrl, key: forumEraseKey } : null;
-  createServer({ store, chain, adminToken, requireAccount: process.env.ALLOW_ANONYMOUS_GAMES !== '1', office, owners, viewers, guardian, postcardsOpen, oidc, forumVoice, forumErase, wallets, bookPasses,
+  createServer({ store, chain, adminToken, requireAccount: process.env.ALLOW_ANONYMOUS_GAMES !== '1', office, owners, viewers, guardian: null, postcardsOpen: false, oidc, forumVoice, forumErase, wallets, bookPasses,
     postcardDir: process.env.POSTCARD_DIR || path.join(ROOT, 'data', 'postcards') }).listen(port, '127.0.0.1', () => {
     console.log(`Violent Night is running on http://localhost:${port} (storage: ${store.kind}${chain ? `, chain: ${chain.status().chainId}` : ''})`);
     if (chain) chain.start();

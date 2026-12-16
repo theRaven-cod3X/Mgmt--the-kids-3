@@ -57,7 +57,7 @@ export const officeMessage = (address, nonce, at = {}) => ['Violent Night back o
  * @param {() => Date} o.now
  * @param {(text: unknown) => string | null} o.cosmosAccount a Cosmos address in its cosmos1… form, or null
  * @param {string} o.postcardDir where kept postcards live
- * @param {boolean} o.postcardsOpen KIDS_POSTCARDS=1: the garden may send postcards
+ * @param {boolean} o.postcardsOpen only for isolated guardian tests
  * @param {number} [o.postcardsDailyCap] postcards the whole server takes in a UTC day
  * @param {ReturnType<typeof import('./wallets.js').loadWallets>} [o.wallets] the DAO's public wallets (WALLETS_FILE), or null
  * @param {{ latest: string, editions: BookEdition[] } | null} [o.bookEditions] the DAO book's editions (public/dao/editions.json)
@@ -335,7 +335,13 @@ export function createOfficeApi({ office, store, guardian, send, bodyOf, tooMany
         const body = await bodyOf(req, res);
         if (!body) return true;
         if (body.action === 'seen') office.postcards.seen(p.id);
-        else if (body.action === 'erase') { await unlink(path.join(postcardDir, p.file)).catch(() => {}); office.postcards.erased(p.id); }
+        else if (body.action === 'erase') {
+          if (!await removeFile(p.file)) {
+            send(res, 503, { error: 'The postcard could not be erased. Please retry.' });
+            return true;
+          }
+          office.postcards.erased(p.id);
+        }
         else { send(res, 400, { error: 'action is seen or erase.' }); return true; }
         send(res, 200, office.postcards.get(p.id));
         return true;
@@ -392,11 +398,16 @@ export function createOfficeApi({ office, store, guardian, send, bodyOf, tooMany
     };
   }
 
-  // Once a minute: postcards whose 90 days are up are erased, file and all.
+  /** Keep the file reference on failure so a later attempt can still remove it. @param {string} file */
+  async function removeFile(file) {
+    try { await unlink(path.join(postcardDir, file)); return true; }
+    catch (error) { return error instanceof Error && 'code' in error && error.code === 'ENOENT'; }
+  }
+
+  // Once a minute, retry every due file independently.
   async function sweep() {
     for (const p of office.postcards.due()) {
-      if (p.file) await unlink(path.join(postcardDir, p.file)).catch(() => {});
-      office.postcards.erased(p.id, 'expired');
+      if (!p.file || await removeFile(p.file)) office.postcards.erased(p.id, 'expired');
     }
     for (const [k, c] of challenges) if (c.expires < now().getTime()) challenges.delete(k);
     office.mints.prune(new Date(now().getTime() - MINT_KEEP_DAYS * 86_400_000).toISOString());

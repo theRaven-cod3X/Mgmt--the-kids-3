@@ -260,7 +260,39 @@ test('the guardian’s prompt and answer: things kids made, no faces, nothing pe
   assert.equal(readLook('nope'), null);
 });
 
-test('postcards: closed by default; with the guardian, a kind drawing is kept without its hidden data, a face is not kept at all', { skip: !hasFfmpeg && 'needs ffmpeg' }, async () => {
+test('postcards stay closed without inspecting the submission, even with the legacy switch', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const server = await readFile(new URL('../server/server.js', import.meta.url), 'utf8');
+  assert.match(server, /createServer\(\{[^}]*guardian: null, postcardsOpen: false/, 'production never connects a guardian');
+  const t = await officeServer();
+  try {
+    const r = await t.call('POST', '/postcards', Buffer.from('unused'), null, { 'content-type': 'text/plain' });
+    assert.equal(r.status, 503);
+    assert.deepEqual(r.body, { status: 'closed' });
+  } finally { await t.close(); }
+});
+
+test('a failed postcard deletion retains the reference until a retry confirms removal', async () => {
+  const { mkdir, rm } = await import('node:fs/promises');
+  const dir = mkdtempSync(path.join(os.tmpdir(), 'erase-'));
+  const owner = ethWallet(), office = createOffice({ dbPath: ':memory:' });
+  const id = 'P-ABCDEFGHJK', file = id + '.jpg';
+  office.postcards.add({ id, file, at: new Date().toISOString(), kind: 'picture', status: 'new',
+    reason: null, bytes: 1, seenAt: null, eraseAfter: null });
+  const t = await officeServer({ office, postcardDir: dir, owners: [owner.address] });
+  try {
+    const { token } = (await t.signIn(owner)).body;
+    const erase = () => t.call('POST', '/office/postcards/' + id, { action: 'erase' }, token);
+    await mkdir(path.join(dir, file)); // unlink cannot remove a directory
+    assert.equal((await erase()).status, 503);
+    assert.equal(office.postcards.get(id).file, file);
+    await rm(path.join(dir, file), { recursive: true });
+    assert.equal((await erase()).body.status, 'erased');
+    assert.equal(office.postcards.get(id).file, null);
+  } finally { await t.close(); await rm(dir, { recursive: true, force: true }); }
+});
+
+test('postcards: with an isolated guardian, a kind drawing is kept without its hidden data, a face is not kept at all', { skip: !hasFfmpeg && 'needs ffmpeg' }, async () => {
   const dir = mkdtempSync(path.join(os.tmpdir(), 'cards-'));
   // A drawing made with ffmpeg itself: a PNG with a comment hidden in it.
   const png = path.join(dir, 'drawing.png');
@@ -275,9 +307,6 @@ test('postcards: closed by default; with the guardian, a kind drawing is kept wi
     if (String(url).endsWith('moderations')) return { ok: true, json: async () => ({ results: [{ flagged, categories: {} }] }) };
     return { ok: true, json: async () => ({ choices: [{ message: { content: JSON.stringify(look) } }], usage: { prompt_tokens: 400, completion_tokens: 30 } }) };
   };
-  const closed = await officeServer();
-  try { assert.equal((await closed.call('POST', '/postcards', bytes, null, { 'content-type': 'image/png' })).status, 503); } finally { await closed.close(); }
-
   const owner = ethWallet();
   const { now } = at(new Date().toISOString());
   const office = createOffice({ dbPath: ':memory:', now });
