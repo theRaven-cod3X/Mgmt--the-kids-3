@@ -665,6 +665,7 @@ To set it up:
 2. Deploy the rules and indexes in `firebase/`: `cd firebase && firebase deploy --only firestore --project <your-project-id>`.
 3. In the Firebase console, under Project settings > Service accounts, create a private key. Put the file on the server outside the repository, for example `/etc/game/firebase-service-account.json`, readable only by root and the game user.
 4. In `/etc/game/game.env` set `STORAGE=firestore`, `FIREBASE_PROJECT_ID` and `FIREBASE_CREDENTIALS_FILE`, then restart the game.
+5. Make Firestore keep its own nightly copies, for 14 days like the server's, so the privacy notice still holds: `gcloud firestore backups schedules create --project=<your-project-id> --database='(default)' --recurrence=daily --retention=14d`. The server's nightly job then copies only the back office's database (`office.db`), which stays a file on the server whatever `STORAGE` says.
 
 For development, the Firebase emulator works too: set `FIRESTORE_EMULATOR_HOST` and no key is needed.
 
