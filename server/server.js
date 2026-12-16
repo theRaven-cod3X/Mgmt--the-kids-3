@@ -256,7 +256,12 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
     for (const [k, until] of usedVerdicts) if (until < now().getTime()) usedVerdicts.delete(k);
     // Once a day, reports decided more than REPORT_KEEP_DAYS ago are erased: the decision itself stays (moderation).
     const day = now().toISOString().slice(0, 10);
-    if (pruned !== day) { pruned = day; store.pruneReports(new Date(now().getTime() - REPORT_KEEP_DAYS * 86_400_000).toISOString()).catch(() => { pruned = ''; }); }
+    if (pruned !== day) {
+      pruned = day;
+      store.pruneReports(new Date(now().getTime() - REPORT_KEEP_DAYS * 86_400_000).toISOString()).catch(() => { pruned = ''; });
+      // Sign-in sessions last 30 days (the privacy notice says so): one that ran out goes, even if its device never comes back.
+      store.pruneSessions(now().toISOString()).catch(() => { pruned = ''; });
+    }
     officeApi.sweep().catch(() => {});
     signIns.sweep();
     appLink.sweep();

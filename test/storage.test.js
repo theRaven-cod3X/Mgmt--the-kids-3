@@ -146,6 +146,14 @@ async function scenario(store) {
   await store.deleteSessionsOf('acc-1', null);
   assert.equal(await store.getSession('s2'), null);
   assert.equal((await store.getSession('s4'))?.accountId, 'acc-2');
+
+  // Sessions that ran out go, even when their device never comes back; the others stay.
+  await store.saveSession({ hash: 's5', accountId: 'acc-3', expiresAt: '2026-11-01T00:00:00.000Z' });
+  await store.saveSession({ hash: 's6', accountId: 'acc-3', expiresAt: '2026-12-01T00:00:00.000Z' });
+  assert.equal(await store.pruneSessions('2026-12-15T00:00:00.000Z'), 2);
+  assert.deepEqual([await store.getSession('s5'), await store.getSession('s6')], [null, null]);
+  assert.equal((await store.getSession('s4'))?.accountId, 'acc-2');
+  assert.equal(await store.pruneSessions('2026-12-15T00:00:00.000Z'), 0);
 }
 
 test('SQLite store', async () => {
