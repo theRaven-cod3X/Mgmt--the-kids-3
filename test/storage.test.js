@@ -53,6 +53,8 @@ async function scenario(store) {
   assert.deepEqual(await store.getGame(g3.id), g3);
   assert.deepEqual(await store.getGame(g7.id), g7, 'a continued world keeps its parent, level, size and end');
   assert.equal(await store.getGame('L-NOPE22'), null);
+  assert.deepEqual((await store.gamesOf(B)).map((g) => g.id), [g6.id, g3.id], 'one player\'s own games, newest first');
+  assert.deepEqual((await store.gamesOf(B, 1)).map((g) => g.id), [g6.id]);
 
   assert.deepEqual(await store.leaderboard(20), [
     { tag: A, wins: 1, games: 2, publicName: null, userId: n1 }, { tag: B, wins: 1, games: 2, publicName: null, userId: null }, { tag: C, wins: 0, games: 1, publicName: null, userId: null }]);
@@ -146,6 +148,8 @@ async function scenario(store) {
   await store.deleteSessionsOf('acc-1', null);
   assert.equal(await store.getSession('s2'), null);
   assert.equal((await store.getSession('s4'))?.accountId, 'acc-2');
+
+  assert.deepEqual(await store.gamesOf('0000000000000000'), [], 'a player with no games');
 
   // Sessions that ran out go, even when their device never comes back; the others stay.
   await store.saveSession({ hash: 's5', accountId: 'acc-3', expiresAt: '2026-11-01T00:00:00.000Z' });

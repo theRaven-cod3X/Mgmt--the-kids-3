@@ -95,6 +95,8 @@ export interface Store {
   saveGame(g: Game): Promise<void>;
   getGame(id: string): Promise<Game | null>;
   listGames(query?: GameQuery): Promise<Game[]>;
+  /** One player's own games, newest first: for their copy of what is kept (GDPR Art. 15 and 20). */
+  gamesOf(tag: string, limit?: number): Promise<Game[]>;
   deleteGame(id: string): Promise<boolean>;
   erasePlayer(tag: string): Promise<number>;
   reserveUserId(at: string): Promise<string>;

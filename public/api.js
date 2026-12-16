@@ -152,6 +152,9 @@ export const api = {
   appRedeem: (code, verifier) => checked(call('/app/redeem', { method: 'POST', body: JSON.stringify({ code, verifier }) }), 'signIn'),
   /** @type {(session: string) => Promise<Account>} */
   account: (session) => call('/account', { headers: bearer(session) }),
+  // A copy of everything kept about the signed-in player, as one JSON file (GDPR Art. 15 and 20).
+  /** @type {(session: string) => Promise<Record<string, unknown>>} */
+  accountExport: (session) => call('/account/export', { headers: bearer(session) }),
   /** @type {(session: string) => Promise<Erased>} */
   deleteAccount: (session) => checked(call('/account', { method: 'DELETE', headers: bearer(session) }), 'erased'),
   /** @type {(session: string) => Promise<null>} */
