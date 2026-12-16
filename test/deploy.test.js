@@ -63,12 +63,14 @@ describe('game-deploy.sh, in a sandbox', { skip }, () => {
     return done.stdout.trim();
   };
   // One commit in the fake repository. mood: how its server behaves. tests: whether its own test passes.
-  const commit = (name, { mood = 'well', tests = 'pass' } = {}) => {
+  // key: an SSH private key file that signs the commit.
+  const commit = (name, { mood = 'well', tests = 'pass', key = '' } = {}) => {
     writeFileSync(path.join(origin, 'mood.txt'), mood + '\n');
     writeFileSync(path.join(origin, 'tests-should.txt'), tests + '\n');
     writeFileSync(path.join(origin, 'version.txt'), name + '\n');
     git('add', '-A');
-    git('commit', '--quiet', '-m', name);
+    if (key) git('-c', 'gpg.format=ssh', '-c', `user.signingkey=${key}`, 'commit', '--quiet', '-S', '-m', name);
+    else git('commit', '--quiet', '-m', name);
     return (commits[name] = git('rev-parse', 'HEAD'));
   };
   const deploy = (args = [], extra = {}) => {
@@ -163,7 +165,9 @@ test('the fake game is fine', () => {
       GAME_ROOT: root, STATE_DIR: state, DATA_DIR: data, ENV_FILE: envFile, CONF_FILE: path.join(dir, 'deploy.conf'),
       NODE_BIN: process.execPath, SQLITE3: path.join(bin, 'fake-sqlite3'),
       HEALTH_SECONDS: '30', HEALTH_PAUSE: '0.1', TEST_TIMEOUT: '120', LOCK_WAIT: '60',
-      FAKE_RUN: run, FAKE_NODE: process.execPath, FAKE_ENV: envFile, LEAK_CHECK: 'this must not reach the tests' };
+      FAKE_RUN: run, FAKE_NODE: process.execPath, FAKE_ENV: envFile, LEAK_CHECK: 'this must not reach the tests',
+      // Never the server's own list of signing keys: these runs choose for themselves whether commits must be signed.
+      SIGNERS_FILE: path.join(dir, 'no-allowed-signers') };
   });
   after(stopFakeGame);
 
@@ -339,6 +343,41 @@ test('the fake game is fine', () => {
     } finally {
       holder.kill('SIGKILL');
     }
+  });
+
+  test('with allowed_signers, only a commit signed by a listed key goes live, even with --force', { skip: has('ssh-keygen') ? false : 'needs ssh-keygen' }, async () => {
+    const keyOf = (name) => {
+      const file = path.join(dir, name);
+      const made = spawnSync('ssh-keygen', ['-q', '-t', 'ed25519', '-N', '', '-C', name, '-f', file], { encoding: 'utf8' });
+      assert.equal(made.status, 0, made.stderr);
+      return file;
+    };
+    const owner = keyOf('owner-key'), stranger = keyOf('stranger-key'), signers = path.join(dir, 'allowed_signers');
+    writeFileSync(signers, `owner namespaces="git" ${readFileSync(`${owner}.pub`, 'utf8').trim()}\n`);
+    const signed = { SIGNERS_FILE: signers };
+    // "eight" (from the test before) is not signed at all.
+    const unsigned = deploy([], signed);
+    assert.equal(unsigned.code, 1, unsigned.out);
+    assert.match(unsigned.out, /not signed by a key in/);
+    assert.equal(await serving(), commits.seven);
+    assert.deepEqual(held(), [commits.eight]);
+    const forced = deploy(['--force'], signed);
+    assert.equal(forced.code, 1, forced.out);
+    assert.equal(await serving(), commits.seven, '--force does not skip the signature');
+    // Signed, but by a key that is not on the list.
+    const nine = commit('nine', { key: stranger });
+    const strangers = deploy([], signed);
+    assert.equal(strangers.code, 1, strangers.out);
+    assert.equal(await serving(), commits.seven);
+    assert.ok(held().includes(nine));
+    // Signed by the owner's key: live.
+    const ten = commit('ten', { key: owner });
+    const good = deploy([], signed);
+    assert.equal(good.code, 0, good.out);
+    assert.match(good.out, /signed by an allowed key/);
+    assert.equal(await serving(), ten);
+    assert.match(deploy(['--status'], signed).out, /Signatures:\s+required/);
+    assert.match(deploy(['--status']).out, /Signatures:\s+NOT checked/);
   });
 });
 

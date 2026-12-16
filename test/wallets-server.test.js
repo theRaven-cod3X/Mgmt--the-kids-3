@@ -67,7 +67,7 @@ test('anything that looks secret refuses the whole file', () => {
 
 test('the server publishes them at /api/dao/wallets, and says so when there are none', async () => {
   const r = checkWallets(manifest());
-  for (const wallets of [null, r.ok ? r : null]) {
+  for (const wallets of [null, r.ok ? { ...r, sha256: '0'.repeat(64) } : null]) {
     const server = createServer({ store: createSqliteStore({ dbPath: ':memory:' }), pipWriter: null, pipChat: null, wallets });
     await new Promise((resolve) => server.listen(0, resolve));
     try {
@@ -79,5 +79,37 @@ test('the server publishes them at /api/dao/wallets, and says so when there are 
         assert.ok(body.wallets.every((w) => typeof w.address === 'string' && !('privateKey' in w)));
       }
     } finally { await new Promise((resolve) => server.close(resolve)); }
+  }
+});
+
+test('a key made by anyone proves itself, so only the fingerprint in the repository publishes a file', async () => {
+  const { mkdtempSync, writeFileSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const { loadWallets, fingerprintOf } = await import('../server/wallets.js');
+  const dir = mkdtempSync(join(tmpdir(), 'wallets-'));
+  const real = JSON.stringify(manifest(), null, 2), file = join(dir, 'wallets.json');
+  writeFileSync(file, real);
+  const pin = fingerprintOf(real), said = [];
+  const warn = (m) => said.push(m);
+  const loaded = loadWallets(file, { pin, warn });
+  assert.ok(loaded && loaded.sha256 === pin && loaded.wallets.length === 7, 'the pinned file is published');
+  // Someone with the server swaps the fundraiser address for one of their own, with its own valid proof.
+  const swapped = JSON.parse(real);
+  swapped.wallets[2] = evm('founder', 'fundraiser');
+  assert.ok(checkWallets(swapped).ok, 'its own proof checks out: a proof alone cannot tell');
+  writeFileSync(file, JSON.stringify(swapped, null, 2));
+  assert.equal(loadWallets(file, { pin, warn }), null, 'not published: the fingerprint differs');
+  assert.match(said.at(-1), /not published/);
+  assert.equal(loadWallets(file, { pin: null, warn }), null, 'nothing pinned: nothing published');
+  assert.match(said.at(-1), /WALLETS_SHA256/);
+});
+
+test('a chain that can carry a proof must carry one', () => {
+  for (const at of [0, 1, 3, 4]) {
+    const m = manifest();
+    m.wallets[at].proof = null;
+    const r = checkWallets(m);
+    assert.ok(!r.ok && /no proof/.test(r.why), `${m.wallets[at].chain} without a proof`);
   }
 });

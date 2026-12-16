@@ -396,3 +396,37 @@ test('the DAO book: a free PDF for all; its NFT only for a wallet that signs, on
     assert.equal((await ask(reader)).body.tx, 'ABCDEF0123456789');
   } finally { await t.close(); }
 });
+
+test('the back office forgets a wallet that left, and NFT requests that were never minted', () => {
+  let at = new Date('2026-12-15T12:00:00.000Z');
+  const office = createOffice({ dbPath: ':memory:', now: () => at });
+  const quiet = 'cosmos19rl4cm2hmr8afy4kldpxz3fka4jguq0auqdal4', tagged = 'cosmos1qyqszqgpqyqszqgpqyqszqgpqyqszqgp8apuk5';
+  office.wallets.seen(quiet); office.wallets.seen(tagged);
+  office.wallets.grant(tagged, 'funder', 'owner');
+  office.wallets.forget(quiet); office.wallets.forget(tagged);
+  assert.ok(!office.wallets.list().some((w) => w.address === quiet), 'an untagged wallet goes');
+  const kept = office.wallets.get(tagged);
+  assert.equal(kept.lastSeen, null, 'a tagged wallet stays, without its last game');
+  assert.deepEqual(kept.tags.map((t) => t.tag), ['funder']);
+  office.mints.ask('abc123def456', quiet, 'cosmos');
+  office.mints.ask('abc123def456', tagged, 'cosmos');
+  office.mints.minted('abc123def456', tagged, 'TXHASH1234');
+  at = new Date('2028-01-01T00:00:00.000Z');
+  assert.equal(office.mints.prune('2027-01-01T00:00:00.000Z'), 1, 'only the one never minted');
+  assert.equal(office.mints.get('abc123def456', quiet), null);
+  assert.equal(office.mints.get('abc123def456', tagged)?.status, 'minted');
+  office.close();
+});
+
+test('the whole server takes only so many new NFT requests a day', async () => {
+  const t = await officeServer({ officeDomain: 'gameoflife.digital', mintsDailyCap: 2 });
+  try {
+    const latest = (await t.call('GET', '/dao/book')).body.latest;
+    const ask = async (w) => { const x = (await t.call('POST', '/dao/book/challenge', { address: w.address, edition: latest })).body; return t.call('POST', '/dao/book/mint', { nonce: x.nonce, signature: w.sign(x.message) }); };
+    const [a, b, c] = [ethWallet(), ethWallet(), ethWallet()];
+    assert.equal((await ask(a)).status, 201);
+    assert.equal((await ask(b)).status, 201);
+    assert.equal((await ask(c)).status, 429, 'the day is full');
+    assert.equal((await ask(a)).status, 200, 'a wallet that asked already still gets its answer');
+  } finally { await t.close(); }
+});

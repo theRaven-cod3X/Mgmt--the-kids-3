@@ -42,7 +42,7 @@ import { daoMessage, dayLedger, gameProof, merklePath, verifyWalletSignature } f
 // A request body: a JSON object, nothing in it checked yet.
 /** @typedef {Record<string, unknown>} Body */
 // A DAO sign-in challenge, kept in memory until it is used or runs out.
-/** @typedef {{ address: string, action: string, name: string | null, nonce: string, expires: number }} Challenge */
+/** @typedef {{ address: string, action: string, name: string | null, nonce: string, expires: number, accountId: string | null, uri: string, issuedAt: string, expiresAt: string }} Challenge */
 /** @typedef {{ day: string, games: number, root: string | null, closed: boolean, entries: LedgerEntry[] }} DayLedger */
 // A world run to its end by finish(): by then it knows whether life goes on, and how it ended.
 /** @typedef {import('../public/life.js').World & { alive: boolean, ending: 'empty' | 'still' | 'loop' | 'restless' }} FinishedWorld */
@@ -73,6 +73,7 @@ import { daoMessage, dayLedger, gameProof, merklePath, verifyWalletSignature } f
  * @property {import('./office.js').Office} [office] the back office's database: ChatGPT's money and usage, wallets and tags, postcards
  * @property {import('./guardian.js').Guardian | null} [guardian] checks kids' postcards before anything is kept
  * @property {string[]} [owners] wallets that open the whole back office (OFFICE_OWNER_WALLETS)
+ * @property {number} [mintsDailyCap] new NFT requests a UTC day (MINTS_DAILY_CAP, 500)
  * @property {string} [officeDomain] the site's host name, for Sign-In with Ethereum (OFFICE_DOMAIN)
  * @property {string} [postcardDir] where kept postcards live
  * @property {boolean} [postcardsOpen] KIDS_POSTCARDS=1
@@ -171,10 +172,10 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
   adminToken = process.env.ADMIN_TOKEN || '', pipWriter = createPipWriter({ purse: office.purse }),
   trustProxy = process.env.TRUST_PROXY === '1', minGroup = 5, pipDailyCap = capFrom(process.env.PIP_DAILY_CAP),
   nicknames = createNicknameGate({ ai: createNicknameAi({ purse: office.purse }) }), chain = null,
-  turnstile = createTurnstile(), google = createGoogleVerifier(), accountSecret = process.env.ACCOUNT_SECRET || randomBytes(32).toString('hex'), requireAccount = false, pipChat = createPipChat({ purse: office.purse }), chatDailyCap = capFrom(process.env.PIP_CHAT_DAILY_CAP ?? '1000'),
+  turnstile = createTurnstile(), google = createGoogleVerifier(), accountSecret: givenSecret = process.env.ACCOUNT_SECRET || '', requireAccount = false, pipChat = createPipChat({ purse: office.purse }), chatDailyCap = capFrom(process.env.PIP_CHAT_DAILY_CAP ?? '1000'),
   prefixes = (process.env.DAO_PREFIXES || 'cosmos').split(',').map((p) => p.trim()).filter(Boolean),
   trackedAddresses = TRACKED_ADDRESSES, gamesDailyCap = capFrom(process.env.GAMES_DAILY_CAP ?? '200'), chatVisitorCap = capFrom(process.env.PIP_CHAT_VISITOR_CAP ?? '100'),
-  reportVisitorCap = 20, reportDailyCap = 5000, guardian = null, owners = [], officeDomain = process.env.OFFICE_DOMAIN || 'gameoflife.digital',
+  reportVisitorCap = 20, reportDailyCap = 5000, guardian = null, owners = [], officeDomain = process.env.OFFICE_DOMAIN || 'gameoflife.digital', mintsDailyCap = Number(process.env.MINTS_DAILY_CAP) || 500,
   postcardDir = path.join(ROOT, 'data', 'postcards'), postcardsOpen = false, postcardVisitorCap = 5, oidc = null, forumVoice = null, forumErase = null, wallets = null } = {}) {
   store = store || createSqliteStore({ dbPath });
   const theStore = store;
@@ -184,6 +185,11 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
   const account = (text) => { const a = addressBytes(text); return a && accepted.has(a.prefix) ? withPrefix(text, 'cosmos') : null; };
 
   // Registered players: a signed bot-check verdict, Google sign-in, sessions. With requireAccount (production), only their games are kept.
+  // ACCOUNT_SECRET keys every account's hash. Without a lasting one (32+ characters) a random one stands in, which
+  // changes at every restart: fine for a game on the device, but an account made with it could never be found again.
+  // So without it the name-and-password and MetaMask sign-ins stay off (Google refuses to start without it).
+  const lastingSecret = givenSecret.length >= 32;
+  const accountSecret = lastingSecret ? givenSecret : randomBytes(32).toString('hex');
   const verdicts = verdictSigner(accountSecret);
   const accounts = createAccounts({ store, secret: accountSecret, now });
   // Request limiting keeps addresses in memory for a minute. They are never written to storage or a log.
@@ -286,19 +292,22 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
     send(res, 400, { error: 'Could not read the request.' });
     return null;
   };
-  // One count per key for the current UTC day, forgotten at midnight. Memory only.
+  // One count per key for the current UTC day, forgotten at midnight. Memory only. A key (often a visitor's network
+  // address) is never kept as itself: only a code made from it with a random key that is replaced at midnight, so the
+  // day's counts cannot be turned back into addresses, and two days' codes do not match.
   /** @param {number} cap @param {number} most how many keys are kept: past that, new keys are refused until midnight */
   const daily = (cap, most = 200_000) => {
     /** @type {Map<string, number>} */
     const used = new Map();
-    let day = '';
+    let day = '', secret = randomBytes(32);
     /** @param {string} key */
     return (key) => {
       const today = now().toISOString().slice(0, 10);
-      if (day !== today) { day = today; used.clear(); }
-      const n = used.get(key) || 0;
-      if (n >= cap || (!used.has(key) && used.size >= most)) return false;
-      used.set(key, n + 1);
+      if (day !== today) { day = today; used.clear(); secret = randomBytes(32); }
+      const code = createHmac('sha256', secret).update(key).digest('base64url');
+      const n = used.get(code) || 0;
+      if (n >= cap || (!used.has(code) && used.size >= most)) return false;
+      used.set(code, n + 1);
       return true;
     };
   };
@@ -366,7 +375,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
   // The back office (wallet sign-in, money, usage, tags), the kids' postcards and the DAO's open numbers: server/office-api.js.
   const officeApi = createOfficeApi({ office, store: theStore, guardian, send, bodyOf, tooMany, postcardsFromVisitor: daily(postcardVisitorCap), visitor,
     owners: owners.map((o) => o.toLowerCase().startsWith('0x') ? o.toLowerCase() : account(o) || '').filter(Boolean), domain: officeDomain, minGroup, now,
-    cosmosAccount: account, postcardDir, postcardsOpen, wallets, bookEditions: readBookEditions(), site: officeDomain ? `https://${officeDomain}` : '' });
+    cosmosAccount: account, postcardDir, postcardsOpen, wallets, bookEditions: readBookEditions(), site: officeDomain ? `https://${officeDomain}` : '', mintsDailyCap });
   // Finding or making the account behind a sign-in (Google, MetaMask or a name). The first time: the player's tag
   // (made here, never taken from the browser), a new player number, and the bot-check verdict with its time.
   // A bot-check verdict counts for one registration: handed in again, it counts for nothing.
@@ -401,7 +410,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
   const otherVoice = forumVoice ? createOtherVoice({ ...forumVoice, purse: office.purse, send, now }) : null;
   // MetaMask and name-and-password sign-in: server/sign-in.js.
   const signIns = createSignIn({ office, subHash: accounts.subHash, enter: enterAccount, startSession: accounts.startSession, fromRequest: accounts.fromRequest,
-    send, bodyOf, tooMany, domain: officeDomain, now });
+    endSessions: (accountId, keep) => theStore.deleteSessionsOf(accountId, keep), send, bodyOf, tooMany, domain: officeDomain, now });
   // The Android app's sign-in through the phone's browser, and the files that let its links open it: server/app-link.js.
   const appLink = createAppLink({ fromRequest: accounts.fromRequest, getAccount: (id) => theStore.getAccount(id), startSession: accounts.startSession, send, bodyOf, tooMany, now, host: officeDomain });
   /** What the reporter is told: the receipt number, when it came, and where it stands. @param {Report} r */
@@ -465,6 +474,9 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
     if (oidcApi && await oidcApi.handle(req, res, url)) return;
     if (otherVoice && await otherVoice.handle(req, res, parts)) return;
     if (await officeApi.handle(req, res, url, parts)) return;
+    if (!lastingSecret && parts[1] === 'account' && (parts[2] === 'wallet' || parts[2] === 'password')) {
+      return send(res, 503, { error: 'Signing in with a wallet or a name is not switched on here yet.', reason: 'off' });
+    }
     if (await signIns.handle(req, res, parts)) return;
     if (await appLink.handle(req, res, parts)) return;
 
@@ -655,6 +667,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
         const erased = await store.erasePlayer(a.tag);
         await store.deleteAccount(a.id);
         office.credentials.remove(a.subHash);
+        if (a.wallet) office.wallets.forget(a.wallet);
         // The forum knows the player only by the forum's own number for them; it anonymises that account.
         const forum = eraseOnForum && oidcApi ? await eraseOnForum(oidcApi.subjectFor('forum', a.id)) : 'off';
         return send(res, 200, { erased, forum });
@@ -813,8 +826,13 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
         if (challenges.size >= 5000) challenges.delete(/** @type {string} */ (challenges.keys().next().value));
         const nonce = randomBytes(16).toString('hex');
         const name = action === 'join' ? nicknames.approved(url.searchParams.get('name') || '', url.searchParams.get('nameToken') || '') : null;
+        // The challenge belongs to the account that asked for it: only that account can use the signature, so a signature
+        // someone was tricked into giving elsewhere cannot tie their wallet to another person's account.
+        const asker = await accounts.fromRequest(req);
         // The address and the action were both checked just above.
-        const challenge = /** @type {Challenge} */ ({ address, action, name, nonce, expires: now().getTime() + CHALLENGE_MS });
+        const issued = now(), expires = issued.getTime() + CHALLENGE_MS;
+        const challenge = /** @type {Challenge} */ ({ address, action, name, nonce, expires, accountId: asker ? asker.account.id : null,
+          uri: `https://${officeDomain}/`, issuedAt: issued.toISOString(), expiresAt: new Date(expires).toISOString() });
         challenges.set(nonce, challenge);
         return send(res, 200, { nonce, message: daoMessage(challenge), expiresAt: new Date(challenge.expires).toISOString() });
       }
@@ -825,7 +843,9 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
         if (!body) return null;
         const challenge = challenges.get(String(body.nonce || ''));
         challenges.delete(String(body.nonce || ''));
+        const caller = action === 'join' ? await accounts.fromRequest(req) : null;
         if (!challenge || challenge.expires < now().getTime() || challenge.address !== address || challenge.action !== action
+          || (action === 'join' && challenge.accountId !== (caller ? caller.account.id : null))
           || typeof body.publicKey !== 'string' || typeof body.signature !== 'string' || body.publicKey.length > 200 || body.signature.length > 200
           || !verifyWalletSignature({ address, message: daoMessage(challenge), publicKey: body.publicKey, signature: body.signature })) {
           send(res, 403, { error: 'The wallet signature did not match. Ask for a new challenge and sign again.' });
@@ -861,8 +881,8 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
           const ok = await signed(address, 'leave');
           if (!ok) return;
           await store.deleteProfile(canonical, { at: now().toISOString(), remember: !!(chain && chain.syncsMembers) });
-          const leaver = await accounts.fromRequest(req);
-          if (leaver && leaver.account.wallet === canonical) { leaver.account.wallet = null; await store.saveAccount(leaver.account); }
+          await store.forgetWallet(canonical); // every account and shared game that named it lets go of it
+          office.wallets.forget(canonical); // the back office forgets when this wallet last played
           if (chain) chain.nudge();
           return send(res, 204);
         }
