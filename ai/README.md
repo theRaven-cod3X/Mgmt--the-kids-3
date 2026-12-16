@@ -16,6 +16,7 @@ The handover prompt the owner gives you is in [NEXT-PROMPT.md](NEXT-PROMPT.md). 
 | [REVIEW.md](REVIEW.md) | The quality plan (translations, accessibility, security first) |
 | [UI-UX-BRIEF.md](UI-UX-BRIEF.md) | The brief for polishing the look and the journeys: sites and domains, age rules, design language, the dedications, the work plan |
 | [LOVABLE-INSTRUCTIONS.md](LOVABLE-INSTRUCTIONS.md) | What to paste into Lovable (the AI web-app builder) so it makes design prototypes only, within the rules, and how its output is ported back by hand |
+| [LOVABLE-CHANGES.md](LOVABLE-CHANGES.md) | What Lovable built (its own private repository), its style, what was ported here and what waits. Never change Lovable's work; match ours to it |
 
 Then `../docs/MANUAL.md` (the human manual). Its section 5 is the privacy promise to players: **code and that section must always agree.**
 
