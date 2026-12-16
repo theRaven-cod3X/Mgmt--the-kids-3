@@ -1031,7 +1031,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const forumErase = forumEraseKey && /^https:\/\/[a-z0-9.-]+$/.test(forumUrl) ? { forumUrl, key: forumEraseKey } : null;
   createServer({ store, chain, adminToken, requireAccount: process.env.ALLOW_ANONYMOUS_GAMES !== '1', office, owners, viewers, guardian: null, postcardsOpen: false, oidc, forumVoice, forumErase, wallets, bookPasses,
     postcardDir: process.env.POSTCARD_DIR || path.join(ROOT, 'data', 'postcards') }).listen(port, '127.0.0.1', () => {
-    console.log(`Violent Night is running on http://localhost:${port} (storage: ${store.kind}${chain ? `, chain: ${chain.status().chainId}` : ''})`);
+    console.log(`Violet Night is running on http://localhost:${port} (storage: ${store.kind}${chain ? `, chain: ${chain.status().chainId}` : ''})`);
     if (chain) chain.start();
   });
 }
