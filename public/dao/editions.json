@@ -1,6 +1,19 @@
 {
-  "latest": "69d56eb700be",
+  "latest": "6f3b714a39aa",
   "editions": [
+    {
+      "edition": "6f3b714a39aa",
+      "date": "2026-12-16",
+      "file": "the-dao-book-6f3b714a39aa.pdf",
+      "sha256": "fa1f5dea22a76e6f29933e07e6bc1562d3fc04d798769037819403867d1a397e",
+      "pages": 24,
+      "sources": [
+        "docs/CHARTER.md",
+        "docs/TOKENOMICS.md",
+        "docs/CHAIN.md"
+      ],
+      "changes": "After Claude's audit of the DAO and the dukát (16 December 2026): the timelock holds every admin key and checks the Charter's bounds; the treasury is held by the timelock or a multisig from genesis, never one key; the Founder's pools never stake and vest from the genesis if it comes later; 11,666,667 is the supply at genesis, not a cap."
+    },
     {
       "edition": "69d56eb700be",
       "date": "2026-12-15",

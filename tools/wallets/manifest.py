@@ -9,6 +9,7 @@ import json
 import re
 
 from . import FORMAT
+from .encoding import EncodingError, bech32_decode
 from .chains import CHAINS, ChainError, address_of, check_proof, cosmos_prefix_of, derive, path_for, prove, statement_for, statement_template, with_prefix
 
 # The vaults, their roles and each role's account index. Two seeds, so the community's money and the Founder's
@@ -210,10 +211,34 @@ def _unix(iso):
     return int(datetime.datetime.strptime(iso, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=datetime.timezone.utc).timestamp())
 
 
-def genesis(manifest, prefix="cosmos"):
+def check_holder(address, prefix):
+    """The treasury's holder at genesis: a bech32 account (20 bytes, a multisig) or contract (32 bytes, the timelock)
+    address with the app-chain's prefix."""
+    try:
+        hrp, data = bech32_decode(address)
+    except EncodingError:
+        raise ManifestError("the treasury holder is not a bech32 address") from None
+    if hrp != prefix:
+        raise ManifestError("the treasury holder's address must start with " + prefix + "1")
+    if len(data) * 5 // 8 not in (20, 32):
+        raise ManifestError("the treasury holder is neither an account nor a contract address")
+    return address
+
+
+def genesis(manifest, prefix="cosmos", treasury_holder=None, genesis_time=None):
     """The dukát's genesis accounts from a verified manifest: treasury (liquid, 51%) and the Founder's three pools
-    (continuous vesting over the founding term), at addresses with the app-chain's bech32 prefix."""
+    (continuous vesting over the founding term), at addresses with the app-chain's bech32 prefix.
+
+    treasury_holder: the timelock contract or a multisig that holds the 51% from block one, so no single key can move
+    it (Claude's DAO audit, D4). Without one, the treasury goes to the community vault's own key and the file says
+    so: a draft, not a genesis to launch.
+
+    genesis_time: when the chain starts (YYYY-MM-DDTHH:MM:SSZ). Vesting begins at the founding term's start or at
+    genesis, whichever is later, and ends at the handover either way: nothing is released in one lump at block one
+    (Claude's DAO audit, D8; founderVested in public/economy.js counts the same way)."""
     prefix = check_prefix(prefix)
+    if treasury_holder is not None:
+        treasury_holder = check_holder(treasury_holder, prefix)
     bad = [label for label, ok, _ in verify(manifest) if not ok]
     if bad:
         raise ManifestError("the manifest does not verify: " + "; ".join(bad))
@@ -229,9 +254,36 @@ def genesis(manifest, prefix="cosmos"):
     for name, bp in SHARES:
         vesting = None
         if name != "treasury":
-            vesting = {"type": "continuous", "start": VESTING_START, "end": VESTING_END,
-                       "start_time": str(_unix(VESTING_START)), "end_time": str(_unix(VESTING_END))}
-        allocations.append({"pool": name, "vault": ROLE_VAULT[name], "address": by_role[name], "basisPoints": bp,
-                            "amount": str(pools[name]), "vesting": vesting})
-    return {"format": "violent-night-genesis/v1", "made": manifest["made"], "denom": DENOM, "supply": str(SUPPLY),
-            "allocations": allocations}
+            start = VESTING_START
+            if genesis_time is not None:
+                try:
+                    later = _unix(genesis_time) > _unix(VESTING_START)
+                except ValueError:
+                    raise ManifestError("the genesis time is YYYY-MM-DDTHH:MM:SSZ") from None
+                if _unix(genesis_time) >= _unix(VESTING_END):
+                    raise ManifestError("a genesis after the handover leaves nothing to vest")
+                if later:
+                    start = genesis_time
+            vesting = {"type": "continuous", "start": start, "end": VESTING_END,
+                       "start_time": str(_unix(start)), "end_time": str(_unix(VESTING_END))}
+        allocation = {"pool": name, "vault": ROLE_VAULT[name], "address": by_role[name], "basisPoints": bp,
+                      "amount": str(pools[name]), "vesting": vesting}
+        if name != "treasury":
+            # Vesting accounts may delegate locked coins; these never do (Claude's DAO audit, D7). The chain's
+            # delegation check reads this list.
+            allocation["delegation"] = "refused"
+        if name == "treasury":
+            if treasury_holder:
+                allocation.update({"address": treasury_holder, "vaultAddress": by_role[name], "holder": "timelock-or-multisig"})
+            else:
+                allocation["holder"] = "single-key"
+        allocations.append(allocation)
+    out = {"format": "violent-night-genesis/v1", "made": manifest["made"], "denom": DENOM, "supply": str(SUPPLY),
+           "allocations": allocations,
+           # x/mint moves inflation between a floor and a ceiling by itself; the Charter sets one number, 2% a year,
+           # so both are fixed to it (Claude's DAO audit, D3). Only the timelock may change them, within 0% to 5%.
+           "mint": {"inflation_min": "0.020000000000000000", "inflation_max": "0.020000000000000000", "inflation_rate_change": "0.000000000000000000"}}
+    if not treasury_holder:
+        out["warning"] = ("A draft: the treasury (51%) sits on one key. Before launch, run genesis again with "
+                          "--treasury-holder (the timelock contract or a multisig of different people).")
+    return out

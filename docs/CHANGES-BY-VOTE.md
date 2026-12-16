@@ -1,0 +1,73 @@
+# Changes by vote: no code goes live without the DAO
+
+*The owner's words, 16 December 2026: "for any change DAO is behind consensus so no changes to code without DAO
+approval". This page says how that is done today, for the game's server, and how it must be done on the chain.*
+
+## The road of a change
+
+1. **A change is proposed.** Anyone writes it as a pull request; the proposal names it (the pull request, and later the
+   exact commit). The proposal follows the Charter like any other: deliberation, then the vote
+   (`proposalStage()` in `public/governance.js`).
+2. **The Assembly votes.** One member, one vote. A change to how the game works is an *ordinary* decision; a change that
+   touches the Charter's rules is a *charter* change (two thirds, twice).
+3. **The approval is written.** The approver signs a tag on the exact commit that was voted on:
+   ```
+   git tag -s dao/P-2027-014 <commit> -F approval.txt
+   git push origin dao/P-2027-014
+   ```
+   with `approval.txt`:
+   ```
+   violent-night/approval/v1
+
+   Proposal: P-2027-014
+   Kind: ordinary
+   Counted: 2027-06-02T18:00:00Z
+   Result: adopted, 412 yes, 97 no, 30 abstain, of 2,104 members
+   ```
+   The tag's name is `dao/` and the proposal, letters, digits, dots, dashes and underscores, at most 64.
+   `Kind` is `ordinary` or `charter`; nothing else can change the code. `Counted` is when the vote was counted, in UTC.
+4. **The wait.** The Charter waits between counting a vote and carrying it out, so a mistake or a vote captured by
+   fake members can still go to a review jury: **3 days** for an ordinary decision, **14** for a charter change
+   (`executionDelayDays`). The server counts the wait from the later of two moments: `Counted`, and when it first saw
+   the tag. So the tag is public on GitHub for the whole wait, and dating it back changes nothing.
+5. **It goes live.** `game-deploy` (every 5 minutes) finds the approval, checks its signature against
+   `/etc/game/dao_approvers`, waits out the time, then tests and deploys as always. Without a valid approval the commit
+   simply waits: nothing goes on hold, nothing is changed, and the run is not a failure.
+
+`game-deploy --status` says whether votes are required, and what the newest commit waits for.
+
+## Who holds the approver key
+
+- **Before the Charter takes effect (until 25 April 2027) and in the founding term (until 25 April 2030):** the Founder.
+  The Charter lets him use the DAO's keys *only* to carry out what the Assembly decided (Part IV). The tag is his
+  public record of doing so, with the proposal and the count in it, so every member can check it against the vote.
+- **After the handover:** the DAO's own executor (a contract on the chain, or a multisig of different people that only
+  carries out adopted proposals). The Founder's line is taken out of `dao_approvers`.
+- The approver key is not the commit-signing key. Two different keys mean the person who writes code is not, by that
+  alone, the person who approves it.
+
+## What it does not stop (honest limits)
+
+- **Root on the server.** The machine's administrator can always change files or the deploy script. The gate protects
+  against a push, a stolen GitHub account, an agent's mistake and a merge with GitHub's button; not against root.
+  That is why the Hostinger account and root's SSH keys are protected separately (deploy/HOSTINGER.md).
+- **A thief of the approver key** can approve a change, but not hide it: it waits in public for days. Members who see
+  an approval with no vote behind it ask for an emergency pause and a review.
+- **Emergencies.** There is no way to skip the vote for a fix. What exists: `game-deploy --rollback` (back to the
+  release before, which was approved), and the Charter's emergency pause of the game's writes to the chain.
+- **The analytics** (`GET /api/office/analytics`) read only; nothing in them changes code, contracts or data.
+
+## On the chain (to build with the chain, docs/CHAIN.md)
+
+The same rule must hold for contracts, and the audit (`ai/agents/claude-dao-audit.md`, D2, D3, D9) says where it does
+not yet:
+
+- **Upload** of new contract code: `upload_access` = only the timelock contract (promise 11; `mayUploadContract()`).
+- **Migrate** of an existing contract: every DAO contract's wasm admin is the timelock contract, never a person's key.
+- **Chain upgrades and settings** (`MsgSoftwareUpgrade`, `MsgUpdateParams`): the governance authority is the timelock,
+  which refuses any value outside the Charter's bounds (`MONEY_BOUNDS`, `VOTE_BOUNDS`, `ENTRENCHED`) before it
+  dispatches anything.
+- **The timelock** carries out only adopted proposals, after `executionAt()`; in the founding term the Founder is its
+  only proposer, and every queued action is public for the whole wait.
+
+Written by Claude for RTPP 🙏❤️

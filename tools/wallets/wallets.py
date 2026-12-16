@@ -492,7 +492,10 @@ def cmd_genesis(args):
     if not ok:
         raise WalletError("a manifest does not verify; run verify on it")
     try:
-        g = manifest.genesis(manifest.merge(loaded), args.prefix)
+        if not args.treasury_holder and not args.single_key_treasury:
+            raise WalletError("name the treasury's holder at genesis (--treasury-holder: the timelock contract or a "
+                              "multisig), or say --single-key-treasury for a draft that must not be launched")
+        g = manifest.genesis(manifest.merge(loaded), args.prefix, args.treasury_holder, args.genesis_time)
     except ManifestError as e:
         raise WalletError(str(e)) from None
     text = manifest.dumps(g)
@@ -574,6 +577,9 @@ def build_parser():
     gn = sub.add_parser("genesis", help="the dukát's genesis allocations from public manifests")
     gn.add_argument("manifest", nargs="+")
     gn.add_argument("--prefix", default="cosmos", metavar="HRP", help="bech32 prefix of the app-chain")
+    gn.add_argument("--treasury-holder", metavar="ADDRESS", help="the timelock contract or multisig that holds the treasury")
+    gn.add_argument("--genesis-time", metavar="YYYY-MM-DDTHH:MM:SSZ", help="when the chain starts: vesting starts no earlier")
+    gn.add_argument("--single-key-treasury", action="store_true", help="a draft with the treasury on the community key")
     gn.add_argument("--out", metavar="FILE")
     gn.add_argument("--force", action="store_true")
     gn.set_defaults(func=cmd_genesis)
