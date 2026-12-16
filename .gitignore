@@ -33,3 +33,7 @@ to-sign.json
 *-words.txt
 *-share-*-of-*.txt
 __pycache__/
+mint-batches/
+# CosmWasm contracts: build output
+contracts/target/
+contracts/artifacts/
