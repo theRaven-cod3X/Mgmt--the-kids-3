@@ -24,7 +24,7 @@ Total supply at genesis: **11,666,667 dukáty** (11,666,667,000,000 micro-dukát
 
 ## The lock
 
-The Founder's three pools are locked at genesis and released **day by day over the founding term**, three years. Nothing is his before its day (`founderVested` in `public/economy.js`). They are never staked, so they never weigh on the chain's security, and they give him no vote: one member, one vote, however many dukáty anyone holds (Charter, Part I).
+The Founder's three pools are locked at genesis and released **day by day over the founding term**, three years. Nothing is his before its day (`founderVested` in `public/economy.js`). They are never staked: Cosmos vesting accounts could delegate even their locked coins, so the genesis marks the three pools `"delegation": "refused"` and the chain's delegation check refuses them (`mayDelegate` in `public/consensus.js`). So they never weigh on the chain's security, and they give him no vote: one member, one vote, however many dukáty anyone holds (Charter, Part I).
 
 ## The coin
 
