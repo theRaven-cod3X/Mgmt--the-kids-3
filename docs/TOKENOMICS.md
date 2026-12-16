@@ -38,7 +38,7 @@ Every pool has its own address, and the community's money never shares a key wit
 
 | Pool | Vault and account | Where | How it is held |
 |---|---|---|---|
-| Treasury, 51% | community, account 0 | its Cosmos address at genesis | Offline in the founding term; moved to the DAO's own contract at the handover (25 April 2030). A multisig once the chain exists. |
+| Treasury, 51% | community, account 0 | at genesis: the timelock contract (or a multisig of different people), never one key | The timelock spends only what the Assembly adopted, after the wait (`public/timelock.js`). The community key is kept offline as a record and a fallback signer of the multisig, not as the holder. |
 | Grab, 9.8% | founder, account 1 | Cosmos, continuous vesting 25 April 2027 to 25 April 2030 | Offline. Locked, released day by day. |
 | Take, 29.4% | founder, account 2 | the same | the same |
 | Give, 9.8% | founder, account 3 | the same | Gifts only to adults with a wallet. |

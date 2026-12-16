@@ -16,6 +16,7 @@ import { derivePath, publicKeyOf, seedFromWords } from '../server/cosmos/keys.js
 import { addressFromPublicKey, verifyWalletSignature } from '../server/dao.js';
 import { addressOf, keccak256, publicKeyFor, verifyEthSignature } from '../server/eth.js';
 import { COIN, GENESIS, genesisPools } from '../public/economy.js';
+import { encode as bech32Encode, convertBits } from '../public/bech32.js';
 
 const REPO = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const TOOLS = path.join(REPO, 'tools');
@@ -307,6 +308,7 @@ print(json.dumps([chains.address_of("tron", chains.derive(seed, "tron", a).publi
       const listed = made.wallets.find((w) => w.role === a.pool && w.chain === 'cosmos' && w.address.startsWith('cosmos1'));
       assert.equal(a.address, listed.address);
       assert.equal(a.vault, a.pool === 'treasury' ? 'community' : 'founder');
+      if (a.pool === 'treasury') assert.equal(a.holder, 'single-key');
       if (a.pool === 'treasury') assert.equal(a.vesting, null);
       else {
         assert.deepEqual(a.vesting, { type: 'continuous', start: '2027-04-25T00:00:00Z', end: '2030-04-25T00:00:00Z',
@@ -314,14 +316,27 @@ print(json.dumps([chains.address_of("tron", chains.derive(seed, "tron", a).publi
       }
     }
     assert.equal(sum, GENESIS.supply);
-    // The app-chain's own prefix: the same accounts.
-    const r = run(['genesis', path.join(out, 'wallets-public.json'), '--prefix', 'dukat']);
+    assert.match(genesis.warning, /one key/, 'the draft that make writes says it must not be launched');
+    // The genesis command wants the treasury's holder (audit D4), or the word that this is a draft.
+    assert.notEqual(run(['genesis', path.join(out, 'wallets-public.json'), '--prefix', 'dukat']).status, 0);
+    const r = run(['genesis', path.join(out, 'wallets-public.json'), '--prefix', 'dukat', '--single-key-treasury']);
     ok(r);
     const dukat = JSON.parse(r.stdout);
     for (const [i, a] of dukat.allocations.entries()) {
       assert.match(a.address, /^dukat1/);
       assert.equal(a.amount, genesis.allocations[i].amount);
     }
+    // The timelock contract (32 bytes) holds the treasury from block one; the vault's own address is only recorded.
+    const contractOf = (/** @type {string} */ prefix) => bech32Encode(prefix, /** @type {number[]} */ (convertBits(new Array(32).fill(7), 8, 5, true)));
+    const timelock = contractOf('dukat');
+    const held = run(['genesis', path.join(out, 'wallets-public.json'), '--prefix', 'dukat', '--treasury-holder', timelock]);
+    ok(held);
+    const g = JSON.parse(held.stdout), t = g.allocations[0];
+    assert.equal(t.address, timelock);
+    assert.equal(t.holder, 'timelock-or-multisig');
+    assert.equal(t.vaultAddress, dukat.allocations[0].address);
+    assert.equal(g.warning, undefined);
+    assert.notEqual(run(['genesis', path.join(out, 'wallets-public.json'), '--prefix', 'dukat', '--treasury-holder', contractOf('cosmos')]).status, 0, 'another chain\'s address');
   });
 
   test('the backups: the words and any two shares rebuild the manifest (show-public --check), wrong words do not', () => {
