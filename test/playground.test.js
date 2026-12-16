@@ -2,7 +2,7 @@
 // lands, and the promise that these pages keep nothing and send nothing.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { step, living, settle, stamp, SHAPES } from '../playground/life-toy.js';
@@ -50,7 +50,7 @@ test('an empty board is empty, one seed dies, and a board at the cap is still al
   assert.deepEqual(settle(stamp(empty(16), 16, SHAPES.rpent.cells), 16, 3), { ending: 'restless', generations: 3, alive: true });
 });
 
-const files = (dir) => readdirSync(path.join(ROOT, dir)).map((f) => [`${dir}/${f}`, readFileSync(path.join(ROOT, dir, f), 'utf8')]);
+const files = (dir) => readdirSync(path.join(ROOT, dir), { withFileTypes: true }).filter((e) => e.isFile()).map((e) => e.name).map((f) => [`${dir}/${f}`, readFileSync(path.join(ROOT, dir, f), 'utf8')]);
 const ALLOWED = ['https://malign.io', 'https://malign.me', 'https://malign.tech', 'https://malign.shop', 'https://gameoflife.digital', 'https://gameoflife.digital/?slow=1', 'https://github.com/theRaven-cod3X/mgmt--the-kids-3/discussions/categories/ideas', 'https://gameoflife.digital/books.html', 'https://github.com/theRaven-cod3X/mgmt--the-kids-3',
   'https://shop.malign.me', 'https://shop.malign.tech', 'https://shop.gameoflife.digital', 'https://gameoflife.digital/community.html', 'https://malign.me/kids-talk.html', 'https://malign.tech/teens-talk.html', 'https://gameoflife.digital/patron-earth.html', 'https://gameoflife.digital/patron-music.html', // Pip's map: each age's own shop
   'https://github.com/theRaven-cod3X/mgmt--the-kids-3/blob/main/docs/roadmap/ROADMAP.md', 'https://github.com/theRaven-cod3X/mgmt--the-kids-3/blob/main/docs/roadmap/ZODIAC_PRESETS.md'];
@@ -65,9 +65,7 @@ test('these pages keep nothing and send nothing', () => {
     // nothing is loaded from anywhere else: no outside script, stylesheet, picture or font
     for (const m of text.matchAll(/(?:src|href)="([^"]+)"/g)) {
       const address = m[1];
-      // Pip's little books come from one fixed release of this repository (tag pip-books), whose files are replaced with each new edition
-      const book = /^https:\/\/github\.com\/theRaven-cod3X\/mgmt--the-kids-3\/releases\/download\/pip-books\/[\w.-]+\.(?:pdf|zip)$/.test(address);
-      if (/^https?:/.test(address)) assert.ok(ALLOWED.includes(address) || (book && name === 'playground/pip-books.html'), `${name} points at ${address}`);
+      if (/^https?:/.test(address)) assert.ok(ALLOWED.includes(address), `${name} points at ${address}`);
       else assert.doesNotMatch(address, /^\/\/|^data:text|^javascript:/i, `${name}: ${address}`);
     }
     assert.doesNotMatch(text, /<script(?![^>]*\bsrc=")[^>]*>[^<]/, `${name} has an inline script`);
@@ -140,11 +138,12 @@ test('the books live on gameoflife.digital: one page each, and the shop’s grow
   assert.match(sw, /'books\.html', 'books\.js'/, 'the books page works offline too');
 });
 
-test('Pip’s little books: every language and the cats-and-dogs book, from the release only, never the adults’ game', () => {
+test('Pip’s little books: every language and the cats-and-dogs book, files on this site, never the adults’ game', () => {
   const page = readFileSync(path.join(ROOT, 'playground', 'pip-books.html'), 'utf8');
   const links = [...page.matchAll(/<a class="book[^"]*" href="([^"]+)" data-tip="[^"]+">/g)].map((m) => m[1]);
-  assert.equal(links.length, 34, '32 languages, the cats-and-dogs book and the zip');
-  for (const l of links) assert.match(l, /^https:\/\/github\.com\/theRaven-cod3X\/mgmt--the-kids-3\/releases\/download\/pip-books\//);
+  assert.equal(links.length, 33, '32 languages and the cats-and-dogs book');
+  for (const l of links) { assert.match(l, /^books\/[\w.-]+\.pdf$/); assert.ok(existsSync(path.join(ROOT, 'playground', l)), l); }
+  assert.equal(readdirSync(path.join(ROOT, 'playground', 'books')).length, 33, 'no file in books/ that the page does not offer');
   assert.equal(new Set(links).size, links.length);
   for (const code of ['ar', 'he', 'fa']) assert.match(page, new RegExp(`lang="${code}" dir="rtl"`), code);
   assert.doesNotMatch(page, /gameoflife\.digital|Unsung.*real name/);
