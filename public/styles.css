@@ -1536,5 +1536,18 @@ html.calm *, html.calm *::before, html.calm *::after { animation-duration: 0.01m
 #nav .nav-age[aria-pressed="true"] { background: var(--ink); color: var(--marble); }
 #nav .nav-age:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 .nav-age-icon { font-size: 20px; line-height: 1; }
+#nav, .usermenu {
+  max-height: calc(100vh - 106px);
+  max-height: calc(100dvh - 106px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  overflow: auto;
+  overscroll-behavior: contain;
+  scroll-padding: 10px;
+}
+#nav > *, .usermenu > * { flex: none; }
+#nav .nav-age { min-width: 0; padding-block: 5px; overflow-wrap: anywhere; white-space: normal; }
+#nav .nav-age span:last-child { min-width: 0; }
+#nav .nav-ages { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#nav a:focus-visible, .usermenu a:focus-visible { outline: 3px solid var(--gold); outline-offset: -3px; }
+@media (min-width: 761px) { #nav { width: min(420px, 85vw); } }
 :root[data-theme="night"] .nav-ages { border-top-color: var(--ink); }
 :root[data-theme="night"] #nav .nav-age[aria-pressed="true"] { color: #0F1B3D; }

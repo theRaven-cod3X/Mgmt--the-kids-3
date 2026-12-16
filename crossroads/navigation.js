@@ -19,6 +19,7 @@ export function viewFor(native, page, hash) {
   if (native) return native;
   const carried = /^#(?:landed(?:-\d+)?-|view-)(kids|teens|adults|seniors)$/.exec(hash);
   if (carried) return carried[1];
+  if (page === '/roadmap.html' && hash === '#kids-title') return 'kids';
   if (page === '/map.html') return /^#(kids|teens|adults|seniors)$/.exec(hash)?.[1] || '';
   if (page === '/' || page === '/index.html') return /^#(kids|teens|adults|seniors)(?:-\w+)?$/.exec(hash)?.[1] || '';
   return '';
@@ -26,7 +27,8 @@ export function viewFor(native, page, hash) {
 
 /** @param {string} page @param {boolean} shop */
 export function topicFor(page, shop) {
-  if (page === '/community.html' || /^\/(?:kids|teens)-talk\.html$/.test(page)) return 'talk';
+  if (page === '/community.html') return 'community';
+  if (/^\/(?:kids|teens)-talk\.html$/.test(page)) return 'talk';
   if (page === '/pip-books.html') return 'books';
   if (page === '/map.html') return 'map';
   return shop ? 'shop' : 'home';
@@ -35,6 +37,8 @@ export function topicFor(page, shop) {
 // A grown-up chooses a destination on Mars. No automatic navigation from a view change.
 /** @type {Record<string, Record<string, [string, string]>>} */
 export const MATCH = {
+  community: { kids: ['https://malign.me/community.html', 'the garden community'], teens: ['https://malign.tech/community.html', 'the workshop community'],
+    adults: ['https://malign.io/#adults-community', 'the community through Mars'], seniors: ['https://malign.io/#seniors-community', 'the community through Mars'] },
   talk: { kids: ['https://malign.me/kids-talk.html', 'their talk corner'], teens: ['https://malign.tech/teens-talk.html', 'their talk corner'],
     adults: ['https://malign.io/#adults-talk', 'the forum through Mars'], seniors: ['https://malign.io/#seniors-talk', 'the forum through Mars'] },
   shop: { kids: ['https://shop.malign.me', 'the kids’ shop'], teens: ['https://shop.malign.tech', 'the teens’ shop'],
@@ -51,13 +55,25 @@ export const MATCH = {
  * Keep specific destinations such as a section of the roadmap or an adult's choice on Mars.
  * @param {string} href Absolute address @param {string} view */
 export function viewLink(href, view) {
-  if (!view) return href;
+  if (!Object.hasOwn(MATCH.home, view)) return href;
   const to = new URL(href);
+  if (view === 'seniors' && to.origin === 'https://malign.io' && to.pathname === '/' && /^#adults-(earth|music)$/.test(to.hash)) {
+    to.hash = to.hash.replace('adults', 'seniors');
+    return to.href;
+  }
   if (to.hash || to.protocol !== 'https:') return href;
   const young = view === 'kids' || view === 'teens';
-  if (young && to.hostname === 'malign.shop' && to.pathname === '/') return MATCH.shop[view][0];
+  if (to.hostname === 'malign.shop' && to.pathname === '/') return MATCH.shop[view][0];
   if (to.hostname !== 'malign.io') return href;
-  if (young && to.pathname === '/community.html') return MATCH.talk[view][0];
+  if (young && to.pathname === '/community.html') return MATCH.community[view][0];
   to.hash = to.pathname === '/' || to.pathname === '/map.html' ? view : `view-${view}`;
   return to.href;
+}
+
+/** Only fixed destinations may be used for return links. A view is a display preference.
+ * @param {string} view @returns {[string, string]} */
+export function returnStop(view) {
+  if (view === 'kids') return ['🌱 Pip’s garden', MATCH.home.kids[0]];
+  if (view === 'teens') return ['🔧 Pip’s workshop', MATCH.home.teens[0]];
+  return ['🪐 Mars', viewLink('https://malign.io/', view)];
 }

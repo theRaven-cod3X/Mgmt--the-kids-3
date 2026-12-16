@@ -212,3 +212,33 @@ html { scroll-padding-block: calc(var(--vn-top) + 8px) calc(var(--vn-hud) + 8px)
 .vn-skip { position: fixed; z-index: 70; top: 8px; inset-inline-start: 8px; padding: 10px 16px; border: 2px solid var(--vn-ink); border-radius: 12px; background: var(--vn-gold); color: #1E2A44; font-weight: 800; transform: translateY(-160%); }
 .vn-skip:focus { transform: none; outline: 3px solid var(--vn-sea); outline-offset: 2px; }
 main:focus { outline: none; }
+
+/* Keep the release message quiet. The larger reading mode travels between sites without saving anything. */
+.vn-note { margin: 10px 0 0; color: var(--vn-sea); font-size: 1em; font-weight: 800; }
+.vn-larger .vn-view-age b, .vn-larger .vn-view-title { font-size: 1.25rem; }
+.vn-larger :is(.vn-places a, .vn-age, .vn-choose, .vn-view-age small, .vn-view-to, .vn-crumbs) { font-size: 1.0625rem; }
+.vn-larger :is(.vn-places a, .vn-age, .vn-choose, .vn-view-open) { min-height: 48px; }
+.vn-larger :is(.vn-wave, .vn-warp, .vn-here, .vn-view) { animation: none; }
+.vn-larger :is(.j-main, .page) { font-size: 1.3rem; line-height: 1.6; }
+.vn-larger :is(.book-list a, .m-stops a, .m-also a) { min-height: 48px; }
+.vn-larger :is(.book-list a, .m-stops small, .h-also a, .m-also a) { font-size: 1.125rem; }
+.vn-larger :is(.book-list a, .vn-crumbs a) { display: inline-flex; align-items: center; }
+.vn-larger .vn-crumbs a { min-height: 44px; }
+.vn-larger :is(.vn-view-age, .vn-places a, .vn-age) { transition: none; }
+@media (max-width: 760px) {
+  .has-shell.has-pip-help { padding-bottom: var(--vn-hud); }
+  .vn-note { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .vn-note .pip-help-ship { position: static; display: flex; align-items: center; min-height: 48px; padding: 2px 6px; background: var(--vn-paper); border: 2px solid var(--vn-ink); border-radius: 14px; }
+  .vn-note .pip-help-picture { width: 42px; }
+  .vn-note .pip-help-bubble { margin: 0; position: static; animation: none; box-shadow: none; border: 0; border-radius: 8px; }
+}
+@media (max-width: 480px) { .vn-note .pip-help-bubble { display: none; } }
+
+/* On a phone give the route its own space. Keep the two actions named and in keyboard order. */
+@media (max-width: 480px) and (min-height: 600px) {
+  .vn-hud:has(.vn-back) { flex-wrap: wrap; gap: 4px 8px; padding: 4px 8px calc(7px + env(safe-area-inset-bottom)); }
+  .vn-hud:has(.vn-back) .vn-places { flex: 1 1 60%; scroll-padding-inline: 5px; scroll-snap-type: x proximity; }
+  .vn-hud:has(.vn-back) .vn-places a { scroll-snap-align: start; }
+  .vn-hud:has(.vn-back) :is(.vn-view-open, .vn-credits-open) { flex: 1 0 42%; justify-content: center; min-height: 44px; }
+  .vn-hud:has(.vn-back) :is(.vn-view-word, .vn-credits-word) { position: static; width: auto; height: auto; clip-path: none; }
+}

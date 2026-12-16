@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { AGES, MATCH, siteView, topicFor, viewFor, viewLink } from '../crossroads/navigation.js';
+import { AGES, MATCH, siteView, topicFor, viewFor, viewLink, returnStop } from '../crossroads/navigation.js';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 const PAGES = ['crossroads/index.html', 'crossroads/roadmap.html', 'crossroads/map.html', 'crossroads/community.html', 'playground/kids.html', 'playground/teens.html', 'playground/shop.html', 'playground/community.html'];
@@ -62,8 +62,8 @@ test('Pip’s map: one island for each age, and the kids’ and teens’ islands
 
 test('the game’s menu has the same four ages: kids and teens to their sites, seniors is Bigger and slower', () => {
   const app = read('public/app.js');
-  assert.match(app, /el\('a', \{ class: 'nav-age', href: SITES\.kids \}/);
-  assert.match(app, /el\('a', \{ class: 'nav-age', href: SITES\.teens \}/);
+  assert.match(app, /class: 'nav-age', href: youthDestination\(route, 'kids'\)/);
+  assert.match(app, /class: 'nav-age', href: youthDestination\(route, 'teens'\)/);
   assert.match(app, /'aria-pressed': String\(slowNow\), onclick: \(\) => setAge\(true\)/);
 });
 
@@ -88,7 +88,7 @@ test('the view drawer: the four ages at the bottom of every page, each leading t
   assert.match(js, /Grown-ups go through Mars first\./);
   assert.match(js, /document\.body\.append\(hud, scrim\)/);
   assert.match(js, /drawer\.querySelector\('a\[aria-current\]'\) \|\| drawer\.querySelector\('a'\)/);
-  for (const topic of ['talk', 'shop', 'map', 'home', 'books']) {
+  for (const topic of ['talk', 'community', 'shop', 'map', 'home', 'books']) {
     for (const age of ['adults', 'seniors']) assert.equal(new URL(MATCH[topic][age][0]).origin, 'https://malign.io');
   }
   const mars = read('crossroads/crossroads.js');
@@ -122,7 +122,8 @@ test('the patrons turn like a book and show their trail; the books get the view 
   assert.match(law, /<script type="module" src="turn\.js"><\/script>/);
   assert.doesNotMatch(read('public/turn.js'), /fetch\(|localStorage|sessionStorage|cookie/, 'it keeps nothing and sends nothing');
   const books = read('public/books.html');
-  assert.match(books, /<a class="views-age" href="https:\/\/shop\.malign\.me">/);
+  assert.match(books, /<a class="views-age" href="https:\/\/malign\.me\/pip-books\.html">/);
+  assert.match(books, /<a class="views-age" href="https:\/\/malign\.tech">/);
   assert.match(read('crossroads/shell.js'), /addEventListener\('hashchange', showView\)/);
 });
 
@@ -151,7 +152,7 @@ test('the host and page outrank any fragment, and shared views change only the s
     assert.equal(viewFor('', '/roadmap.html', new URL(journey).hash), view);
     assert.equal(viewFor('', '/music.html', '#landed-1-' + view), view);
     assert.equal(viewLink('https://malign.shop/', view), 'https://shop.' + domain);
-    assert.equal(viewLink('https://malign.io/community.html', view), MATCH.talk[view][0]);
+    assert.equal(viewLink('https://malign.io/community.html', view), MATCH.community[view][0]);
     assert.equal(viewLink('https://malign.io/roadmap.html#next-title', view), 'https://malign.io/roadmap.html#next-title');
     assert.equal(viewLink('https://malign.io/#adults-shop', view), 'https://malign.io/#adults-shop');
     assert.equal(viewLink('https://other.invalid/', view), 'https://other.invalid/');
@@ -163,7 +164,7 @@ test('the host and page outrank any fragment, and shared views change only the s
   assert.equal(topicFor('/roadmap.html', false), 'home');
   assert.equal(topicFor('/pip-books.html', false), 'books');
   assert.equal(topicFor('/teens-talk.html', false), 'talk');
-  assert.equal(topicFor('/community.html', true), 'talk');
+  assert.equal(topicFor('/community.html', true), 'community');
   assert.equal(topicFor('/', true), 'shop');
 });
 
@@ -182,4 +183,65 @@ test('direct, shared and new-tab journeys use safe links even before scripts loa
     assert.ok(map.includes('href="./' + target + '"'), target);
   }
   assert.match(read('crossroads/shell.js'), /addEventListener\('pageshow', showView\)/);
+});
+
+test('shared views keep each return path, including the senior catalogue and patron destinations through Mars', () => {
+  for (const [view, host] of [['kids', 'malign.me'], ['teens', 'malign.tech']]) {
+    assert.equal(returnStop(view)[1], 'https://' + host);
+    assert.equal(viewLink('https://malign.io/community.html', view), 'https://' + host + '/community.html');
+    assert.equal(viewLink('https://malign.io/music.html', view), 'https://malign.io/music.html#view-' + view);
+  }
+  assert.equal(viewFor('', '/roadmap.html', '#kids-title'), 'kids');
+  for (const hash of ['#teens', '#view-teens', '#landed-2-teens']) assert.equal(viewFor('', '/', hash), 'teens');
+  assert.match(read('crossroads/crossroads.js'), /aimAt\(j, \['#' \+ p.key/);
+  for (const view of ['adults', 'seniors']) {
+    assert.equal(returnStop(view)[1], 'https://malign.io/#' + view);
+    assert.equal(viewLink('https://malign.shop/', view), 'https://malign.io/#' + view + '-shop');
+    for (const topic of ['music', 'earth']) assert.equal(viewLink('https://malign.io/#adults-' + topic, view), 'https://malign.io/#' + view + '-' + topic);
+  }
+  assert.equal(returnStop('https://other.invalid/')[1], 'https://malign.io/');
+  assert.equal(viewLink('https://other.invalid/#adults-music', 'seniors'), 'https://other.invalid/#adults-music');
+  const mars = read('crossroads/crossroads.js'), map = read('crossroads/map.html');
+  for (const route of ['shop', 'books', 'community', 'talk', 'guide']) {
+    assert.ok(map.includes('./#adults-' + route), route);
+    assert.ok(map.includes('./#seniors-' + route), route);
+  }
+  for (const visit of ['shop.gameoflife.digital/?slow=1', 'gameoflife.digital/books.html?slow=1', 'gameoflife.digital/forum.html?slow=1#seniors', 'gameoflife.digital/wiki.html?slow=1#seniors']) {
+    assert.ok(mars.includes("seniors: ['https://" + visit + "'"), visit);
+  }
+});
+
+test('one visible Pip announcement per entrance and useful local options on the youth community page', () => {
+  for (const page of ['crossroads/index.html', 'playground/kids.html', 'playground/teens.html', 'playground/shop.html', 'playground/ideas.html', 'playground/community.html', 'shop-adults/catalogue.html']) {
+    assert.equal(read(page).split('Pip the Bot is coming.').length, 2, page);
+  }
+  const community = read('playground/community.html');
+  assert.doesNotMatch(community, /guardian|forum|wiki|gameoflife\.digital|<input|<form|<textarea/);
+  for (const view of ['kids', 'teens']) {
+    assert.ok(community.includes(MATCH.talk[view][0]));
+    assert.ok(community.includes(MATCH.shop[view][0]));
+  }
+});
+
+test('the script-free crossroads starts with youth links and a closed adult disclosure', () => {
+  const block = read('crossroads/index.html').split('<noscript>')[1].split('</noscript>')[0];
+  const [first, more] = block.split('<details>');
+  assert.ok(first.includes('https://malign.me') && first.includes('https://malign.tech'));
+  assert.doesNotMatch(first, /gameoflife\.digital/);
+  assert.match(more, /<summary>[^<]+18\+[^<]*<\/summary>/);
+  assert.doesNotMatch(more.split('</details>')[1], /gameoflife\.digital/);
+});
+
+test('Pip is coming to each age group and the youth answers work without a chat service', async () => {
+  const { pipTopic } = await import('../public/pip-chat.js');
+  const message = 'Pip the Bot is coming.';
+  for (const page of ['crossroads/index.html', 'playground/kids.html', 'playground/teens.html',
+    'playground/shop.html', 'playground/ideas.html', 'shop-adults/catalogue.html', 'public/app.js']) {
+    assert.ok(read(page).includes(message), page);
+  }
+  for (const age of ['kids', 'teens']) {
+    const page = read('playground/' + age + '-talk.html');
+    assert.ok(page.includes('<summary>' + pipTopic('name').question + '</summary><p>' + pipTopic('name').answer + '</p>'));
+    assert.doesNotMatch(page, /<form|<input|<textarea|\/api\/pip|openai|firebase|gameoflife\.digital/i);
+  }
 });

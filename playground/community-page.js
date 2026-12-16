@@ -1,12 +1,16 @@
-// Pip's community page on malign.me, malign.tech and malign.shop: Pip, the season, the guardian's gate (community.js)
+// Pip's community page on malign.me, malign.tech and malign.shop: Pip, the season
 // and his help card.
 import { PIP } from './life-toy.js';
 import { mountHelp } from './pip-help.js';
 import { seasonLine } from './season.js';
-import './community.js';
+
 
 /** @type {HTMLElement} */ (document.getElementById('pip')).innerHTML = PIP;
 /** @type {HTMLElement} */ (document.getElementById('season')).textContent = seasonLine();
 const teen = /(^|\.)malign\.tech$/.test(location.hostname);
-if (teen) for (const link of document.links) if (link.hostname === 'shop.malign.me') link.hostname = 'shop.malign.tech';
+const shop = document.querySelector('nav.map a[href="https://shop.malign.me"]');
+if (shop instanceof HTMLAnchorElement) {
+  if (teen) shop.hostname = 'shop.malign.tech';
+  else if (!/(^|\.)malign\.me$/.test(location.hostname)) shop.href = '/';
+}
 mountHelp({ audience: teen ? 'teens' : 'kids' });

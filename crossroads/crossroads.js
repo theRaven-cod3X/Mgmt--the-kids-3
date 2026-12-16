@@ -3,6 +3,7 @@
 // for help, and the place where the visitor can play with him opens. A path without a project yet says "coming soon".
 // No cookies, no storage, no network call of its own: choosing a path only follows a link.
 import { seasonLine } from './season.js';
+import { viewFor } from './navigation.js';
 
 // Where each path lands, and what Pip finds there. null would mean "Pip is still building it": the path then says
 // "coming soon" and brings him back to Mars. Seniors land in the same game, in its slow play: a calmer pace and
@@ -18,12 +19,13 @@ export const PATHS = [
 // the forum instead of the game, or the grown-ups' shop. Pip still only waits on the path; a grown-up taps it.
 /** @type {Record<string, Record<string, [string, string]>>} */
 export const AIMS = {
-  talk: { adults: ['https://gameoflife.digital/forum.html#adults', 'the forum'], seniors: ['https://gameoflife.digital/forum.html#adults', 'the forum'] },
-  books: { adults: ['https://gameoflife.digital/books.html', 'the books'], seniors: ['https://gameoflife.digital/books.html', 'the books'] },
-  community: { adults: ['https://gameoflife.digital/community.html', 'the community'], seniors: ['https://gameoflife.digital/community.html', 'the community'] },
-  music: { adults: ['https://gameoflife.digital/patron-music.html', 'the patron of music'], seniors: ['https://gameoflife.digital/patron-music.html', 'the patron of music'] },
-  earth: { adults: ['https://gameoflife.digital/patron-earth.html', 'the patron of Earth'], seniors: ['https://gameoflife.digital/patron-earth.html', 'the patron of Earth'] },
-  shop: { adults: ['https://shop.gameoflife.digital', 'the grown-ups’ shop'], seniors: ['https://shop.gameoflife.digital', 'the grown-ups’ shop'] },
+  talk: { adults: ['https://gameoflife.digital/forum.html#adults', 'the forum'], seniors: ['https://gameoflife.digital/forum.html?slow=1#seniors', 'the forum preview'] },
+  guide: { adults: ['https://gameoflife.digital/wiki.html', 'the guide preview'], seniors: ['https://gameoflife.digital/wiki.html?slow=1#seniors', 'the guide preview'] },
+  books: { adults: ['https://gameoflife.digital/books.html', 'the books'], seniors: ['https://gameoflife.digital/books.html?slow=1', 'the books'] },
+  community: { adults: ['https://gameoflife.digital/community.html', 'the community'], seniors: ['https://gameoflife.digital/community.html?slow=1', 'the community'] },
+  music: { adults: ['https://gameoflife.digital/patron-music.html', 'the patron of music'], seniors: ['https://gameoflife.digital/patron-music.html?slow=1', 'the patron of music'] },
+  earth: { adults: ['https://gameoflife.digital/patron-earth.html', 'the patron of Earth'], seniors: ['https://gameoflife.digital/patron-earth.html?slow=1', 'the patron of Earth'] },
+  shop: { adults: ['https://shop.gameoflife.digital', 'the grown-ups’ shop'], seniors: ['https://shop.gameoflife.digital/?slow=1', 'the grown-ups’ shop'] },
 };
 /** where each path leads now: its own place, or the page the view switch asked for @type {Record<string, [string | null, string]>} */
 const aim = Object.fromEntries(PATHS.map((p) => [p.key, [p.to, p.place]]));
@@ -150,7 +152,7 @@ function fly(p, i) {
   clearInterval(lifeTimer);
   light(p.key);
   document.body.classList.add('flying');
-  const route = routes[i], length = route.getTotalLength(), took = calm ? 0 : 3200;
+  const route = routes[i], length = route.getTotalLength(), took = calm || p.key === 'seniors' ? 0 : 1300;
   const t0 = performance.now();
   const land = () => {
     if (chosen !== flight || !landing.hidden) return;
@@ -162,7 +164,7 @@ function fly(p, i) {
       // Said in words, with a link to follow by hand: if the next page is slow or cannot open, nobody is left waiting.
       const go = Object.assign(document.createElement('a'), { href: to, textContent: `Open ${place}` });
       landing.replaceChildren(`Nearly there! Pip can’t land his spaceship on his own: play with him. `, go);
-      setTimeout(() => { if (chosen === flight) location.assign(to); }, calm ? 0 : 700);
+      setTimeout(() => { if (chosen === flight) location.assign(to); }, took ? 550 : 0);
     } else {
       landing.textContent = `Pip flew close, but the place for ${p.name.toLowerCase()} is still being built. Coming soon. Pick another path, or come back later.`;
       setTimeout(() => { if (chosen === flight) backOnMars(); }, 2600);
@@ -196,6 +198,7 @@ PATHS.forEach((p, i) => {
   b.addEventListener('focus', () => !flying && light(p.key));
   b.addEventListener('blur', () => !flying && light(null));
   b.addEventListener('click', (event) => {
+    if (b.getAttribute('href')?.startsWith('#')) return; // the first tap only selects a view on Mars
     const e = /** @type {MouseEvent} */ (event);
     if (e.ctrlKey || e.metaKey || e.shiftKey || e.button === 1) return; // a new tab or window: let the link be a link
     e.preventDefault();
@@ -208,7 +211,8 @@ PATHS.forEach((p, i) => {
 // leads into the adults' game by itself.
 function waitOn() {
   if (flying) backOnMars();
-  const [, key, topic] = /^#(\w+?)(?:-(\w+))?$/.exec(location.hash) || [];
+  const key = viewFor('', location.pathname, location.hash);
+  const topic = /^#(?:adults|seniors)-(\w+)$/.exec(location.hash)?.[1];
   const i = PATHS.findIndex((p) => p.key === key);
   for (const b of paths.children) b.classList.remove('waiting');
   // every path back to its own place, then the one asked for aimed at its matching page
@@ -217,7 +221,11 @@ function waitOn() {
     aim[p.key] = where;
     if (where[0]) { b.href = where[0]; b.setAttribute('aria-label', `${p.name}, ${p.who}: fly to ${where[1]}`); }
   };
-  PATHS.forEach((p, j) => aimAt(j, [p.to, p.place]));
+  PATHS.forEach((p, j) => {
+    if ((key === 'kids' || key === 'teens') && (p.key === 'adults' || p.key === 'seniors')) {
+      aimAt(j, ['#' + p.key, 'the ' + p.key + ' path on Mars']);
+    } else aimAt(j, [p.to, p.place]);
+  });
   if (i < 0) { light(null); ask.textContent = question; return; }
   const matched = topic && Object.hasOwn(AIMS, topic) && AIMS[topic][key];
   const b = /** @type {HTMLElement} */ (paths.children[i]);

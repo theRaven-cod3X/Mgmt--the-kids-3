@@ -13,22 +13,33 @@
 <link rel="stylesheet" href="shell.css">
 </head>
 <body>
-<noscript><main class="plain"><h1>Pip is on Mars</h1><p>He wants to fly to Earth. Choose where he lands: <a href="https://malign.me">Pip's garden, for kids</a>, <a href="https://malign.tech">Pip's workshop, for teenagers</a>, <a href="https://gameoflife.digital">the Game of Life, for adults</a>, or <a href="https://gameoflife.digital/?slow=1">the Game of Life, slow and big, for seniors</a>.</p></main></noscript>
 <main class="sky" id="sky">
   <svg class="space" id="space" viewBox="0 0 400 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
   <div class="words" id="words">
     <p class="season" id="season"></p>
     <h1>Pip is on Mars</h1>
-    <p class="lead">He plays the Game of Life all alone. He wants to fly to Earth and play with you, but he can’t land on his own.</p>
+    <p class="lead">Pip the Bot is coming. Help him reach Earth.</p>
     <p class="ask">Help him: which way should he fly?</p>
   </div>
+  <noscript>
+    <section class="plain" aria-label="Flight paths">
+      <a href="https://malign.me">Pip’s garden for kids</a>
+      <a href="https://malign.tech">Pip’s workshop for teens</a>
+      <details>
+        <summary>Show paths for adults and seniors (18+)</summary>
+        <a href="https://gameoflife.digital">The Game of Life for adults</a>
+        <a href="https://gameoflife.digital/?slow=1">Bigger and slower for seniors</a>
+      </details>
+    </section>
+  </noscript>
   <nav class="paths" id="paths" aria-label="Flight paths to Earth"></nav>
   <p class="landing" id="landing" role="status" hidden></p>
   <footer class="foot">
     <a href="roadmap.html">Pip’s journey</a>
     <a href="community.html">Community</a>
     <a href="https://malign.shop">Pip's shop</a>
-    <a href="https://github.com/theRaven-cod3X/mgmt--the-kids-3">The code</a>
+    <a href="music.html">Music</a>
+    <a href="heroes.html">Unsung Heroes</a>
     <span class="sign"><img class="wolf" src="wolf.svg" width="28" height="28" alt="A wolf’s head drawn in square cells, RTPP’s mark"> RTPP 🙏❤️</span>
   </footer>
 </main>

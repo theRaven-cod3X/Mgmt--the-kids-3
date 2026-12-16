@@ -14,6 +14,11 @@ for (const b of BOOKS) {
   li.append(Object.assign(document.createElement('a'), { href: `https://gameoflife.digital/books.html#${b.key}`, textContent: b.title }));
   $('book-list').append(li);
 }
+// The larger layout stays with the reader when opening a title or returning to the game.
+const larger = new URLSearchParams(location.search).get('slow') === '1';
+if (larger) for (const a of document.links) {
+  if (a.hostname === 'gameoflife.digital') a.search = '?slow=1';
+}
 $('print-title').hidden = false;
 for (const l of LEVELS) {
   const li = document.createElement('li');
