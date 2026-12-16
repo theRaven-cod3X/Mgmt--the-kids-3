@@ -133,6 +133,11 @@ export function createFirestoreStore({ client }) {
       return docs.map((d) => toGame(d.data));
     },
 
+    async gamesOf(tag, limit = 5000) {
+      const docs = await client.query({ collection: 'mosaics', where: [['player_tag', '==', tag]], orderBy: [['created_at', 'desc'], ['__name__', 'desc']], limit });
+      return docs.map((d) => toGame(d.data));
+    },
+
     async deleteGame(id) {
       return transaction(async (tx, out) => {
         const found = await client.get(`mosaics/${id}`, { tx });

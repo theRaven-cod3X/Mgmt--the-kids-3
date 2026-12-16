@@ -295,3 +295,20 @@ test('a forum account that could not be anonymised is tried again until it is, a
   assert.deepEqual(office.forumErasures.list(), [], 'after the last day the number is dropped too');
   office.close();
 });
+
+test('only a few password checks run at once, and a full line is told to wait', async () => {
+  const { createGate } = await import('../server/sign-in.js');
+  const gate = createGate(2, 1);
+  const a = await gate.enter(), b = await gate.enter();
+  assert.ok(a && b);
+  let third = null;
+  const waiting = gate.enter().then((out) => { third = out; });
+  assert.equal(await gate.enter(), null, 'the line is full');
+  assert.equal(third, null, 'still waiting');
+  /** @type {() => void} */ (a)();
+  await waiting;
+  assert.ok(third, 'a place came free');
+  /** @type {() => void} */ (b)(); /** @type {() => void} */ (third)();
+  const again = await gate.enter();
+  assert.ok(again);
+});
