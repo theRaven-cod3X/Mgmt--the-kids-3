@@ -254,6 +254,10 @@ def genesis(manifest, prefix="cosmos", treasury_holder=None):
                        "start_time": str(_unix(VESTING_START)), "end_time": str(_unix(VESTING_END))}
         allocation = {"pool": name, "vault": ROLE_VAULT[name], "address": by_role[name], "basisPoints": bp,
                       "amount": str(pools[name]), "vesting": vesting}
+        if name != "treasury":
+            # Vesting accounts may delegate locked coins; these never do (Claude's DAO audit, D7). The chain's
+            # delegation check reads this list.
+            allocation["delegation"] = "refused"
         if name == "treasury":
             if treasury_holder:
                 allocation.update({"address": treasury_holder, "vaultAddress": by_role[name], "holder": "timelock-or-multisig"})

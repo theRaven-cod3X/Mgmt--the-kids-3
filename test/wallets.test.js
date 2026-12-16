@@ -309,6 +309,7 @@ print(json.dumps([chains.address_of("tron", chains.derive(seed, "tron", a).publi
       assert.equal(a.address, listed.address);
       assert.equal(a.vault, a.pool === 'treasury' ? 'community' : 'founder');
       if (a.pool === 'treasury') assert.equal(a.holder, 'single-key');
+      assert.equal(a.delegation, a.pool === 'treasury' ? undefined : 'refused', 'the Founder\'s pools never stake');
       if (a.pool === 'treasury') assert.equal(a.vesting, null);
       else {
         assert.deepEqual(a.vesting, { type: 'continuous', start: '2027-04-25T00:00:00Z', end: '2030-04-25T00:00:00Z',
