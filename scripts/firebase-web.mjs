@@ -1,22 +1,19 @@
 // Operator tool. With no arguments this prints a plan and never contacts Firebase.
-// --apply --output /absolute/private/firebase-auth.env registers only the adult web app.
-import { spawn, spawnSync } from 'node:child_process';
-import { linkSync, lstatSync, mkdirSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
-import { devNull } from 'node:os';
+// --check reads the two existing registrations. --apply writes a local file only.
+import { spawnSync } from 'node:child_process';
+import { linkSync, lstatSync, mkdtempSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { devNull, tmpdir } from 'node:os';
 import { dirname, isAbsolute, join, resolve } from 'node:path';
-import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 
-const project = 'pip-the-bot-dbd88', displayName = 'VIOLET NIGHT';
-const cli = ['-y', 'firebase-tools@latest'];
+const project = 'pip-the-bot-dbd88';
 const root = realpathSync(fileURLToPath(new URL('../', import.meta.url)));
-const usage = 'Run node scripts/firebase-web.mjs for the plan or add --apply --output /absolute/private/firebase-auth.env.';
+const usage = 'Run node scripts/firebase-web.mjs for the plan, --check to verify both web apps or --apply --output /absolute/private/firebase-auth.env to export settings.';
 let problem = usage;
 
-// Work in a fresh directory outside Git with no saved target mappings or Firebase debug logs in the checkout.
 /** @param {string} output */
-function prepare(output) {
+function outputDirectory(output) {
   problem = 'Choose a new absolute file in a trusted, owner-controlled directory outside Git.';
   const parent = dirname(output);
   if (!isAbsolute(output) || resolve(output) !== output || realpathSync(parent) !== parent ||
@@ -27,110 +24,85 @@ function prepare(output) {
     if (path === root || lstatSync(join(path, '.git'), { throwIfNoEntry: false })) throw new Error();
     if (path === dirname(path)) break;
   }
-  const cwd = join(parent, '.violet-night-registration');
-  // Also prevent two concurrent operators in this directory from both seeing an empty list.
-  mkdirSync(cwd, { mode: 0o700 });
-  const env = { ...process.env };
-  delete env.FIREBASE_MCP_DEBUG_LOG;
-  return { cwd, env: { ...env, CI: 'true', FIREBASE_DEBUG_PATH: cwd }, timeout: 120000 };
+  return parent;
 }
 
-/** @param {string} cwd */
-function discardDebugLog(cwd) {
+/** @param {string} cwd @param {string} [gameId] @returns {unknown} */
+function firebase(cwd, gameId) {
   // The CLI debug log can include the SDK response, even with --json. Let it
   // unlink only a disposable link in our private directory when the command exits.
   const log = join(cwd, 'firebase-debug.log');
   rmSync(log, { force: true });
   symlinkSync(devNull, log);
-}
-
-/** @param {ReturnType<typeof prepare>} options @param {string[]} args */
-function firebase(options, ...args) {
-  discardDebugLog(options.cwd);
-  const cmd = spawnSync('npx', [...cli, ...args, '--project', project, '--json', '--non-interactive'],
-    { ...options, stdio: ['ignore', 'pipe', 'ignore'], encoding: 'utf8' });
+  const args = gameId ? ['apps:sdkconfig', 'WEB', gameId] : ['apps:list', 'WEB'];
+  const cmd = spawnSync('npx', ['-y', 'firebase-tools@latest', ...args, '--project', project, '--json', '--non-interactive'],
+    { cwd, env: { ...process.env, CI: 'true', FIREBASE_DEBUG_PATH: cwd }, timeout: 120000,
+      stdio: ['ignore', 'pipe', 'ignore'], encoding: 'utf8' });
   if (cmd.status !== 0) throw new Error();
   const reply = JSON.parse(cmd.stdout);
   if (reply?.status !== 'success') throw new Error();
   return reply.result;
 }
 
-// apps:create --non-interactive can also create a Hosting site. Use the app-only tool
-// from the CLI's stdio MCP server and verify its active project before changing anything.
-/** @param {ReturnType<typeof prepare>} options */
-async function createWebApp(options) {
-  problem = 'App registration unconfirmed. Check the Firebase app list before retrying.';
-  discardDebugLog(options.cwd);
-  const child = spawn('npx', [...cli, 'mcp', '--dir', options.cwd, '--tools', 'firebase_get_environment,firebase_create_app'], options);
-  const input = createInterface({ input: child.stdout })[Symbol.asyncIterator]();
-  child.stderr.resume();
-  child.stdin.on('error', () => child.kill());
-  child.on('error', () => child.stdout.destroy());
-  /** @param {string} method @param {object} params @param {number} [id] */
-  async function rpc(method, params, id) {
-    child.stdin.write(JSON.stringify({ jsonrpc: '2.0', method, params, id }) + '\n');
-    if (!id) return;
-    for (;;) {
-      const next = await input.next();
-      if (next.done) throw new Error();
-      const reply = JSON.parse(next.value);
-      if (reply.id !== id) continue;
-      if (reply.error || reply.result?.isError || !reply.result) throw new Error();
-      return reply.result;
+// Detect confusingly similar names before accepting either role. Never guess by list order.
+/** @param {string} cwd */
+function findApps(cwd) {
+  problem = 'Cannot verify VIOLET NIGHT and PIP-THE-BOT. Check Firebase CLI sign-in, project access and active web app names.';
+  const apps = firebase(cwd);
+  if (!Array.isArray(apps)) throw new Error();
+  let gameId = '', pipId = '';
+  for (const app of apps) {
+    if (typeof app?.displayName !== 'string') continue;
+    const name = app.displayName.normalize('NFKC').toUpperCase().replace(/[\s_\p{Pd}]+/gu, '');
+    if (name !== 'VIOLETNIGHT' && name !== 'PIPTHEBOT') continue;
+    if (app.platform !== 'WEB' || app.projectId !== project || app.state !== 'ACTIVE' ||
+        typeof app.appId !== 'string' || !/^1:[1-9]\d*:web:[\w-]+$/.test(app.appId)) throw new Error();
+    if (name === 'VIOLETNIGHT') {
+      if (gameId || app.displayName !== 'VIOLET NIGHT') throw new Error();
+      gameId = app.appId;
+    } else {
+      if (pipId || !/^pip(?:-the-| +the +)bot$/i.test(app.displayName.trim())) throw new Error();
+      pipId = app.appId;
     }
   }
-  try {
-    await rpc('initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'violet-night', version: '1' } }, 1);
-    await rpc('notifications/initialized', {});
-    const active = await rpc('tools/call', { name: 'firebase_get_environment', arguments: {} }, 2);
-    const id = /^Active Project ID: (\S+)/m.exec(active.content[0].text)?.[1];
-    if (id !== project) throw new Error();
-    const app = await rpc('tools/call', { name: 'firebase_create_app', arguments: { platform: 'web', display_name: displayName } }, 3);
-    return app.structuredContent?.appId;
-  } finally { child.stdin.end(); }
+  const number = gameId.split(':')[1];
+  if (!gameId || !pipId || gameId === pipId || pipId.split(':')[1] !== number) throw new Error();
+  return { gameId, pipId, number };
 }
 
-/** @param {ReturnType<typeof prepare>} options */
-function findApp(options) {
-  problem = 'Cannot confirm one matching web app. Check Firebase CLI sign-in, project access and duplicate names.';
-  const apps = firebase(options, 'apps:list', 'WEB');
-  if (!Array.isArray(apps)) throw new Error();
-  let selected;
-  for (const app of apps) {
-    if (app.platform !== 'WEB' || app.projectId !== project || !/^1:\d+:web:[\w-]+$/.test(app.appId)) throw new Error();
-    if (app.displayName?.trim().toUpperCase() !== displayName) continue;
-    if (selected || app.displayName !== displayName || (app.state && app.state !== 'ACTIVE')) throw new Error();
-    selected = app.appId;
-  }
-  return selected;
-}
-
-async function main() {
-  const { values } = parseArgs({ options: { apply: { type: 'boolean' }, output: { type: 'string' } } });
-  if (!values.apply && values.output === undefined) {
-    console.log(`Plan only. Reuse or register the ${displayName} web app in ${project} and save three environment settings. ${usage}`);
+function main() {
+  const { values } = parseArgs({ options: { check: { type: 'boolean' }, apply: { type: 'boolean' }, output: { type: 'string' } } });
+  if (!values.check && !values.apply && values.output === undefined) {
+    console.log(`Plan only. Verify VIOLET NIGHT and PIP-THE-BOT in ${project}. No apps will be created. ${usage}`);
     return;
   }
-  if (!values.apply || !values.output) throw new Error();
+  if (values.check ? values.apply || values.output !== undefined : !values.apply || !values.output) throw new Error();
   process.umask(0o077);
-  const options = prepare(values.output);
+  // A fresh directory keeps saved aliases and target mappings out of the CLI invocation.
+  const cwd = mkdtempSync(join(values.output ? outputDirectory(values.output) : tmpdir(), '.violet-night-check-'));
   try {
-    writeFileSync(join(options.cwd, 'firebase.json'), '{}');
-    writeFileSync(join(options.cwd, '.firebaserc'), JSON.stringify({ projects: { default: project } }));
-    const previous = findApp(options);
-    const appId = previous || await createWebApp(options);
-    if (!appId || (!previous && findApp(options) !== appId)) throw new Error();
-    problem = 'Cannot verify the web configuration. Check the app in Firebase and retry with a new output path.';
-    const { sdkConfig: config } = firebase(options, 'apps:sdkconfig', 'WEB', appId);
-    if (config.projectId !== project || config.appId !== appId || config.authDomain !== project + '.firebaseapp.com' ||
+    writeFileSync(join(cwd, 'firebase.json'), '{}');
+    writeFileSync(join(cwd, '.firebaserc'), JSON.stringify({ projects: { default: project } }));
+    const { gameId, pipId, number } = findApps(cwd);
+    if (!values.output) {
+      console.log('Verified two distinct active web apps for VIOLET NIGHT and PIP-THE-BOT.');
+      return;
+    }
+    problem = 'Cannot verify the game configuration or save settings. Check the app and choose a new output path.';
+    // Only the adult game needs an Auth SDK configuration. Use Pip's ID only for server-side FAQ requests.
+    const response = firebase(cwd, gameId);
+    if (!response || typeof response !== 'object' || !('sdkConfig' in response)) throw new Error();
+    const config = /** @type {Record<string, unknown>} */ (response.sdkConfig);
+    if (config.projectId !== project || config.appId !== gameId || config.authDomain !== project + '.firebaseapp.com' ||
+        (config.messagingSenderId !== undefined && config.messagingSenderId !== number) ||
         typeof config.apiKey !== 'string' || !/^[\w-]{20,128}$/.test(config.apiKey)) throw new Error();
-    const staged = join(options.cwd, 'firebase-auth.env');
-    writeFileSync(staged, `FIREBASE_AUTH_PROJECT_ID=${project}\nFIREBASE_AUTH_APP_ID=${appId}\nFIREBASE_AUTH_WEB_API_KEY=${config.apiKey}\n`,
+    const staged = join(cwd, 'firebase-auth.env');
+    writeFileSync(staged, `FIREBASE_AUTH_PROJECT_ID=${project}\nFIREBASE_AUTH_APP_ID=${gameId}\nFIREBASE_AUTH_WEB_API_KEY=${config.apiKey}\nPIP_FIREBASE_APP_ID=${pipId}\n`,
       { mode: 0o600, flag: 'wx' });
     linkSync(staged, values.output); // Publish the complete file exclusively, even if a target appeared meanwhile.
-    console.log(`${previous ? 'Reused' : 'Registered'} ${displayName} in ${project}. Private settings saved. Verify sign-in providers in Firebase Console.`);
-  } finally { rmSync(options.cwd, { recursive: true, force: true }); }
+    console.log('Private settings saved. Verify shared sign-in providers in Firebase Console.');
+  } finally { rmSync(cwd, { recursive: true, force: true }); }
 }
 
 // Never echo CLI responses, paths, credentials or account details, including on failure.
-main().catch(() => { console.error(problem); process.exitCode = 1; });
+try { main(); } catch { console.error(problem); process.exitCode = 1; }
