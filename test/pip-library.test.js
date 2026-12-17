@@ -1,12 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, rm, symlink, writeFile } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises';
+import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Sign } from 'node:crypto';
 import { PIP_FAQ } from '../public/pip-chat.js';
-import { createPipLibrary, openPipLibrary } from '../server/pip-library.js';
+import { createPipLibrary, openPipLibrary, PIP_SEED_IDS } from '../server/pip-library.js';
 import { memoryFirestore } from './support/fake-firestore.js';
 
 const config = {
@@ -126,7 +127,6 @@ test('failed reads and writes hide service details and allow a later retry', asy
 });
 
 test('the rules deployment selects only the named memory database and denies direct clients', async () => {
-  const { readFile } = await import('node:fs/promises');
   const read = name => readFile(new URL('../firebase/' + name, import.meta.url), 'utf8');
   assert.deepEqual(JSON.parse(await read('pip-memory.json')), { firestore: { database: 'pip-memory', rules: 'firestore.rules' } });
   assert.deepEqual((await read('firestore.rules')).match(/allow\s+[^;]+;/g), ['allow read, write: if false;']);
@@ -166,4 +166,133 @@ test('PIP-THE-BOT identifies only the FAQ client, never the game or OAuth reques
   for (name of [undefined, db.replace('pip-memory','(default)'), db.replace(projectId,'wrong-project')]) {
     await assert.rejects(openPipLibrary(env), /verified database/);
   }
+});
+
+const seedTarget = 'projects/pip-the-bot-dbd88/databases/pip-memory';
+const seedClient = () => ({ ...memoryFirestore(), database: async () => ({ name: seedTarget, locationId: 'europe-west1' }) });
+
+test('the offline plan and invalid seed arguments never request credentials or echo inputs', () => {
+  const script = fileURLToPath(new URL('../scripts/pip-faq.mjs', import.meta.url));
+  const run = (...args) => spawnSync(process.execPath, [script, ...args], {
+    encoding: 'utf8', env: { PIP_MEMORY_CREDENTIALS: '/private-fixture' },
+  });
+  const plan = run();
+  assert.equal(plan.status, 0);
+  assert.match(plan.stdout, /Offline plan.*9 reviewed documents/);
+  assert.doesNotMatch(plan.stdout, /private-fixture/);
+  for (const args of [['--apply'], ['--check'], ['--apply', '--check'], ['--apply', 'private-fixture']]) {
+    const attempt = run(...args);
+    assert.equal(attempt.status, 1);
+    assert.doesNotMatch(attempt.stdout + attempt.stderr, /private-fixture/);
+  }
+});
+
+test('the reviewed seed keeps four local questions separate from the five adult topics', async t => {
+  const client = seedClient(), commit = t.mock.method(client, 'commit');
+  const library = await createPipLibrary(client, seedTarget);
+  await assert.rejects((await createPipLibrary(fake())).seed({ apply: true }), /dedicated/);
+  assert.deepEqual(await library.seed(), { missing: 9, created: 0 });
+  assert.equal(commit.mock.callCount(), 0);
+  assert.deepEqual(await library.seed({ apply: true }), { missing: 0, created: 9 });
+  assert.equal(client.docs.size, 9);
+  for (const entry of PIP_FAQ) assert.deepEqual(client.docs.get('faq/' + entry.id), { schema: 1, ...entry });
+  for (const [age, ids] of [['kids', ['kids-name', 'kids-music']], ['teens', ['teens-name', 'teens-life']]]) {
+    const html = await readFile(new URL('../playground/' + age + '-talk.html', import.meta.url), 'utf8');
+    const qa = [...html.matchAll(/<details><summary>([^<]+)<\/summary><p>([^<]+)<\/p><\/details>/g)];
+    assert.equal(qa.length, ids.length);
+    for (const [index, id] of ids.entries()) {
+      const [, question, answer] = qa[index];
+      assert.deepEqual(client.docs.get('faq/' + id), { schema: 1, id, question, answer, next: ids[1 - index] });
+      assert.equal(await library.lookup(id), null);
+      await library.remember(id);
+    }
+  }
+  assert.equal(commit.mock.callCount(), 1);
+  assert.deepEqual(commit.mock.calls[0].arguments[0].map(w => [w.path, w.exists]), PIP_SEED_IDS.map(id => ['faq/' + id, false]));
+  assert.deepEqual(await library.seed({ apply: true }), { missing: 0, created: 0 });
+  assert.equal(commit.mock.callCount(), 1);
+  client.docs.delete('faq/teens-name');
+  const reopened = await createPipLibrary(client, seedTarget);
+  assert.deepEqual(await reopened.seed({ apply: true }), { missing: 0, created: 1 });
+  assert.deepEqual(commit.mock.calls[1].arguments[0].map(w => w.path), ['faq/teens-name']);
+});
+
+test('seeding never replaces a conflicting record, including a concurrent create', async t => {
+  const client = seedClient();
+  const library = await createPipLibrary(client, seedTarget);
+  const existing = { schema: 1, answer: 'unreviewed fixture' };
+  const path = 'faq/teens-life';
+  client.docs.set(path, existing);
+  await assert.rejects(library.seed({ apply: true }), /No replacement/);
+  assert.deepEqual([...client.docs], [[path, existing]]);
+  client.docs.delete(path);
+  const commit = client.commit.bind(client);
+  t.mock.method(client, 'commit', async writes => {
+    client.docs.set(path, existing);
+    await commit(writes);
+  });
+  await assert.rejects(library.seed({ apply: true }), /concurrent changes/);
+  assert.deepEqual([...client.docs], [[path, existing]], 'no partial writes');
+});
+
+test('the seed hides provider errors and detects a missing write on readback', async t => {
+  const client = seedClient(), library = await createPipLibrary(client, seedTarget);
+  const fail = async () => { throw new Error('private upstream text'); };
+  t.mock.method(client, 'get', fail, { times: 1 });
+  await assert.rejects(library.seed({ apply: true }), /^Error: Could not verify the reviewed FAQs\.$/);
+  t.mock.method(client, 'commit', fail, { times: 1 });
+  await assert.rejects(library.seed({ apply: true }), /^Error: Could not confirm FAQ creation\. Check for concurrent changes before retrying\.$/);
+  t.mock.method(client, 'commit', async () => {});
+  await assert.rejects(library.seed({ apply: true }), /verification after creation failed/);
+  assert.equal(client.docs.size, 0);
+});
+
+test('the narrator rotates a bounded set of adult suggestions without changing any answer', async t => {
+  const client = seedClient(), library = await createPipLibrary(client, seedTarget);
+  await library.seed({ apply: true });
+  const baseline = structuredClone(client.docs);
+  const commit = t.mock.method(client, 'commit');
+  for (const { id, next } of PIP_FAQ) {
+    assert.equal(await library.suggest(id), null);
+    await library.narrate(id, next);
+    assert.deepEqual(client.docs.get('suggestions/' + id), { schema: 1, id, next });
+    assert.equal(await library.suggest(id), next);
+    await library.narrate(id, next);
+  }
+  assert.equal(commit.mock.callCount(), 5);
+  await library.narrate('name', 'life');
+  assert.equal(await (await createPipLibrary(client, seedTarget)).suggest('name'), 'life');
+  assert.equal(client.docs.size, baseline.size + 5);
+  for (const [path, data] of baseline) assert.deepEqual(client.docs.get(path), data);
+  assert.deepEqual(await library.seed({ apply: true }), { missing: 0, created: 0 });
+  assert.equal(await library.suggest('name'), 'life');
+});
+
+test('the narrator refuses arbitrary input and talk corner IDs before any database request', async t => {
+  const client = fake(), library = await createPipLibrary(client);
+  const get = t.mock.method(client, 'get'), commit = t.mock.method(client, 'commit');
+  for (const id of ['kids-name', 'kids-music', 'teens-life', 'teens-name', 'a message', 'name/', '../name', '', null, {}, ['beep']]) {
+    assert.equal(await library.suggest(id), null);
+    await library.narrate('name', id);
+    await library.narrate(id, 'life');
+  }
+  await library.narrate('name', 'name');
+  assert.equal(get.mock.callCount(), 0);
+  assert.equal(commit.mock.callCount(), 0);
+});
+
+test('the narrator rejects unreviewed fields and suppresses service details', async t => {
+  const client = fake(), library = await createPipLibrary(client);
+  for (const changes of [{ schema: 2 }, { id: 'life' }, { next: 'name' }, { next: 'teens-life' }, { next: 'generated text' },
+    { next: ['life'] }, { question: 'changed' }, { count: 10 }]) {
+    client.docs.set('suggestions/name', { schema: 1, id: 'name', next: 'beep', ...changes });
+    assert.equal(await library.suggest('name'), null);
+  }
+  const fail = async () => { throw new Error('private upstream text'); };
+  t.mock.method(client, 'get', fail, { times: 1 });
+  await assert.rejects(library.narrate('name', 'life'), /^Error: Pip memory could not read the suggestion\.$/);
+  t.mock.method(client, 'commit', fail, { times: 1 });
+  await assert.rejects(library.narrate('name', 'life'), /^Error: Pip memory could not save the suggestion\.$/);
+  await library.narrate('name', 'life');
+  assert.deepEqual(client.docs.get('suggestions/name'), { schema: 1, id: 'name', next: 'life' });
 });
