@@ -75,6 +75,31 @@ test('only forum and wiki select a larger script-free response with its own ETag
   assert.equal(await (await fetch(base + 'books.html?slow=1')).text(), read('books.html'));
 });
 
+test('links inside a larger demo keep their topic, room and reading mode without forwarding visitor data', async (t) => {
+  const server = createServer({ dbPath: ':memory:', pipWriter: null });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  t.after(() => server.close());
+  const base = `http://127.0.0.1:${server.address().port}/`;
+  const links = html => Array.from(html.matchAll(/<a\b[^>]*? href="([^"]+)"/g), match => match[1]);
+  for (const file of ['forum.html', 'wiki.html']) {
+    const regular = links(read(file));
+    const large = links(await (await fetch(base + file + '?slow=1&invite=private')).text());
+    assert.equal(large.length, regular.length);
+    for (const [index, href] of regular.entries()) {
+      let expected = href;
+      if (href === './' || /^(?:books|community|patrons|patron-[a-z]+)\.html$/.test(href)) expected += '?slow=1';
+      if (/^(forum|wiki)\.html$/.test(href)) expected += '?slow=1#seniors';
+      if (href.startsWith('forum.html#room-')) expected = href.replace('#', '?slow=1#');
+      if (href === 'https://malign.io/map.html') expected += '#seniors';
+      if (/^https:\/\/malign\.io\/(?:heroes|hero-[a-z]+|muse-[a-z]+|music)\.html$/.test(href)) expected += '#view-seniors';
+      assert.equal(large[index], expected, file + ' → ' + href);
+    }
+    assert.ok(large.includes('patron-law.html?slow=1'));
+    const standard = await fetch(new URL(large.find(link => link === '?slow=0'), base + file));
+    assert.equal(await standard.text(), read(file), 'the adult switch restores the regular page');
+  }
+});
+
 test('offline demo navigation uses only the requested reading mode, regardless of cache order', async () => {
   const origin = 'https://www.gameoflife.digital';
   const handlers = {}, entries = new Map();
