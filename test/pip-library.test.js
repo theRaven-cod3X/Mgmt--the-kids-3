@@ -41,7 +41,7 @@ test('only an external account for this project and fixed Google endpoints can o
   const calls = [];
   t.mock.method(globalThis, 'fetch', async (url, options) => {
     calls.push([url, options.redirect]);
-    return Response.json(calls.length === 1 ? { access_token: 'offline' } : { locationId: 'eur3' });
+    return Response.json(calls.length === 1 ? { access_token: 'offline' } : { name: 'projects/demo-project/databases/pip-memory', locationId: 'eur3' });
   });
   const account = { type: 'service_account', project_id: 'demo-project', client_email: 'offline', private_key: 'unused' };
   for (const bad of ['{broken', JSON.stringify({ ...account, project_id: 'different' }),
@@ -130,4 +130,40 @@ test('the rules deployment selects only the named memory database and denies dir
   const read = name => readFile(new URL('../firebase/' + name, import.meta.url), 'utf8');
   assert.deepEqual(JSON.parse(await read('pip-memory.json')), { firestore: { database: 'pip-memory', rules: 'firestore.rules' } });
   assert.deepEqual((await read('firestore.rules')).match(/allow\s+[^;]+;/g), ['allow read, write: if false;']);
+});
+
+test('PIP-THE-BOT identifies only the FAQ client, never the game or OAuth requests', async t => {
+  const projectId = 'pip-the-bot-dbd88', appId = '1:123:web:pip', gameId = '1:123:web:game';
+  const env = { ...config, PIP_MEMORY_PROJECT_ID: projectId, FIREBASE_AUTH_APP_ID: gameId, PIP_FIREBASE_APP_ID: appId };
+  for (const invalid of [gameId, '1:555:web:pip', '1:123:android:pip', 'invalid']) {
+    await assert.rejects(openPipLibrary({ ...env, PIP_FIREBASE_APP_ID: invalid }), /separate PIP-THE-BOT/);
+  }
+  await assert.rejects(openPipLibrary({ ...env, PIP_MEMORY_PROJECT_ID: 'wrong-project' }), /separate PIP-THE-BOT/);
+  const dir = await mkdtemp(join(tmpdir(), 'pip-app-'));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  env.PIP_MEMORY_CREDENTIALS = join(dir, 'fixture.json');
+  await writeFile(env.PIP_MEMORY_CREDENTIALS, JSON.stringify({
+    type: 'service_account', project_id: projectId, client_email: 'offline', private_key: 'unused',
+  }));
+  const db = 'projects/' + projectId + '/databases/pip-memory';
+  const endpoint = 'https://firestore.googleapis.com/v1/' + db;
+  let name = db;
+  const requests = [];
+  t.mock.method(Sign.prototype, 'sign', () => Buffer.from('offline'));
+  t.mock.method(globalThis, 'fetch', async (url, options) => {
+    requests.push([url, new Headers(options.headers).get('x-firebase-gmpid')]);
+    if (url === 'https://oauth2.googleapis.com/token') return Response.json({ access_token: 'offline', expires_in: 3600 });
+    if (url === endpoint) return Response.json({ name, locationId: 'europe-west1' });
+    if (url.endsWith('documents/faq/name')) return new Response(null, { status: 404 });
+    return Response.json({});
+  });
+  const library = await openPipLibrary(env);
+  await library.remember('name');
+  assert.deepEqual(requests, [
+    ['https://oauth2.googleapis.com/token', null],
+    [endpoint, appId], [endpoint + '/documents/faq/name', appId], [endpoint + '/documents:commit', appId],
+  ]);
+  for (name of [undefined, db.replace('pip-memory','(default)'), db.replace(projectId,'wrong-project')]) {
+    await assert.rejects(openPipLibrary(env), /verified database/);
+  }
 });

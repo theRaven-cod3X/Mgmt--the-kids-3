@@ -10,14 +10,16 @@ const entries = new Map(PIP_FAQ.filter(({ id }) => ids.has(id)).map(({ id, quest
   [id, Object.freeze({ id, question, answer, next })]));
 
 /**
- * @param {{ database(): Promise<{locationId?: string}>,
+ * @param {{ database(): Promise<{locationId?: string, name?: string}>,
  *   get(path: string): Promise<import('./types.js').FirestoreDoc | null>,
  *   commit(writes: import('./types.js').FirestoreWrite[]): Promise<void> }} client
+ * @param {string} [expectedDatabase] Full resource name for a configured Cloud Firestore connection.
  */
-export async function createPipLibrary(client) {
-  let where;
-  try { where = (await client.database()).locationId; } catch { /* permission or connection failure */ }
-  if (where !== 'europe-west1' && where !== 'eur3') {
+export async function createPipLibrary(client, expectedDatabase) {
+  let meta;
+  try { meta = await client.database(); } catch { /* permission or connection failure */ }
+  if (!meta || (expectedDatabase && meta.name !== expectedDatabase) ||
+      (meta.locationId !== 'europe-west1' && meta.locationId !== 'eur3')) {
     throw new Error('Pip memory requires a verified database in europe-west1 or eur3.');
   }
 
@@ -87,9 +89,17 @@ export async function openPipLibrary(env = process.env) {
       database === env.FIRESTORE_DATABASE || !isAbsolute(file)) {
     throw new Error('Pip memory requires a valid project ID, its own pip-memory database and an absolute credential path.');
   }
+  // The registration identifies the app making an FAQ request. Only the dedicated service account authorizes it.
+  // Never borrow VIOLET NIGHT's ID or web key, even if a legacy standalone library has no app ID.
+  const appId = env.PIP_FIREBASE_APP_ID;
+  const game = env.FIREBASE_AUTH_APP_ID;
+  if (appId && (!/^1:\d+:web:[\w-]+$/.test(appId) || projectId !== 'pip-the-bot-dbd88' ||
+      (game && (appId === game || appId.split(':')[1] !== game.split(':')[1])))) {
+    throw new Error('Use the separate PIP-THE-BOT web app in the same Firebase project.');
+  }
   const credentials = await loadCredentials(file, projectId, env.FIREBASE_CREDENTIALS_FILE);
   return createPipLibrary(createFirestoreClient({
-    projectId, database, credentials,
+    projectId, database, credentials, appId,
     fetch: (input, init) => fetch(input, { ...init, redirect: 'error' }),
-  }));
+  }), `projects/${projectId}/databases/${database}`);
 }
