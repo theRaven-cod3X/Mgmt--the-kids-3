@@ -41,13 +41,31 @@ test('who’s flying? four ages on every site; adults and seniors only ever thro
   assert.ok(wait.length > 0); assert.doesNotMatch(wait, /fly\(|location\.assign|\.click\(\)/);
 });
 
-test('the opening, the flight and the credits keep nothing, and calm mode skips the motion', () => {
+test('only front-door visits and flights open the welcome, with a keyboard exit and a still replay in calm mode', () => {
   const js = read('playground/shell.js'), css = read('playground/shell.css');
-  assert.match(js, /if \(!calm\) \{/, 'no opening card when less motion is asked for');
-  assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{ \.vn-intro, \.vn-warp \{ display: none; \}/);
-  assert.match(js, /RTPP presents/); assert.match(js, /John Conway, 1970/);
-  const roll = js.slice(js.indexOf('const ROLL'), js.indexOf('let credits'));
+  assert.match(js, /calm = \(\) => reduced\.matches \|\| age === 'seniors'/);
+  assert.match(js, /!calm\(\).*entry\.type === 'navigate'.*flight \|\| \(entrance && !location\.hash\)/, 'reloads, history and deep links keep their destination');
+  assert.match(js, /card\.showModal\(\)/);
+  assert.match(js, /'vn-intro-skip', autofocus: '' .*'Close' : 'Skip'/);
+  assert.match(js, /RTPP presents/); assert.match(js, /Pip the Bot is coming\./);
+  assert.match(js, /reduced\.addEventListener\('change', close\)/);
+  assert.match(js, /addEventListener\('pagehide', cancelDeparture\)/);
+  assert.match(css, /@media \(prefers-reduced-motion: no-preference\) \{\s+body:not\(\.vn-larger\) \.vn-pilot/);
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{ \.vn-warp \{ display: none; \}/);
+});
+
+test('credits keep their order and can be read, paused, replayed or closed without leaving the page', () => {
+  const js = read('playground/shell.js'), css = read('playground/shell.css');
+  const roll = js.slice(js.indexOf('const ROLL'));
+  assert.match(roll, /John Conway, 1970[\s\S]*SAUL[\s\S]*RTPP 🙏❤️[\s\S]*After the credits[\s\S]*Beep: …I bet the other way\./);
   assert.doesNotMatch(roll, /https?:|gameoflife/, 'the credits link nowhere');
+  assert.match(css, /\.vn-roll-window \{[^}]*overflow-y: auto/);
+  assert.match(roll, /'vn-roll-window', role: 'region', tabindex: '0'/);
+  assert.match(roll, /'pointerdown', 'wheel', 'focus', 'keydown'.*reader\.addEventListener\(event, pause/);
+  assert.match(roll, /frame \|\| calm\(\) \|\| document\.hidden/);
+  assert.match(roll, /cancelAnimationFrame\(frame\)/);
+  assert.match(roll, /'Back to top' : 'Replay'/);
+  assert.match(roll, /creditsButton\.focus\(/);
 });
 
 test('Pip’s map: one island for each age, and the kids’ and teens’ islands lead only to their own places', () => {
