@@ -1,5 +1,6 @@
 // Lists the sentences of the game that still wait for a translation, so translators know where to start.
 //   node scripts/untranslated.mjs            every sentence with the number of languages that lack it
+//   node scripts/untranslated.mjs --check    fail if any language lacks a sentence
 //   node scripts/untranslated.mjs cs         only what Czech lacks (any language code works)
 // It reads every t('…') in public/*.js, the handbook's words (the button tips) and Pip's own chat lines (pip-chat.js). The little book itself is kept
 // in English on purpose for now (plain('…')), so it is not listed.
@@ -15,7 +16,8 @@ const call = /\bt\(\s*(?:'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)"|`((?:[^`\\$]|\\
 for (let m; (m = call.exec(source));) sentences.add((m[1] ?? m[2] ?? m[3]).replace(/\\(['"`])/g, '$1').replace(/\\n/g, '\n'));
 
 const languages = Object.keys(inEveryLanguage('Play')).filter((code) => code !== 'en');
-const only = process.argv[2];
+const check = process.argv[2] === '--check';
+const only = check ? undefined : process.argv[2];
 if (only && !languages.includes(only)) { console.error(`Unknown language "${only}". Known: ${languages.join(' ')}`); process.exit(1); }
 
 let waiting = 0;
@@ -27,3 +29,4 @@ for (const sentence of sentences) {
   console.log(only ? sentence : `[${lacking.length}/${languages.length}] ${sentence}`);
 }
 console.log(`\n${sentences.size} sentences, ${waiting} waiting${only ? ` in ${only}` : ' in at least one language'}.`);
+if (check && waiting) process.exitCode = 1;
