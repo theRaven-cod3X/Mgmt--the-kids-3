@@ -339,10 +339,16 @@ The gallery leaves out your answer, age group and wallet address. The public tot
 
 The commentary request excludes the drawings, nickname, wallet address and free text. Chat and public nickname checks work separately.
 
+**Optional live questions for adults**
+
+- Prepared questions are free. To ask new questions, use your existing adult sign-in and prove a Neutron testnet wallet in the game. A confirmed grant of one test dukát unlocks five new handbook answers that UTC day. Unused answers expire at midnight UTC. The signature sends no funds. Refusals, failures and prepared answers use none of the five.
+- The server receives your public address and signature. After verification, the configured testnet service receives the address. Transfers are public and permanent. The server keeps keyed daily references to your account, wallet and grant with an answer count until the day ends. Deleting your account breaks the account link and leaves anti-replay references until rollover. A public transfer cannot be erased.
+- The game session, grant and wallet proof stay out of the model calls and Pip's shared memory. Your local inbox can be cleared in the game.
+
 **Sent to an AI service, only when you write to Pip the Bot**
 
-- For open questions, up to twelve lines from the current chat (500 characters per line), your language and Pip’s made-up name go through the game server to OpenAI. Pip’s reply is moderated and independently reviewed. A third call can match a prepared question and suggest the next one. Your inbox stays on your device. The game server stores no conversation.
-- A prepared question uses fixed words and needs no OpenAI call. The game may save the approved English question and answer in a separate EU Firebase database. It receives no visitor messages, names or identifiers. Children and teens can open local questions without sending anything.
+- For open questions, up to twelve lines from the current chat (500 characters per line), and your language go through the game server to OpenAI. Pip’s local name stays on the device. Pip’s reply is moderated and independently reviewed. A third call can match a prepared question and suggest the next one. Your inbox stays on your device. The game server stores no conversation.
+- A prepared question uses fixed words and needs no OpenAI call. The game may save the approved English question, answer and next-question ID in a separate EU Firebase database. It receives no visitor messages, names or identifiers. Children and teens can open local questions without sending anything.
 - Before anything leaves the device, a message with unkind words is answered by Pip right there, and so is one that sounds like someone needs help, with a reminder to talk to someone they trust or call 112
 
 **Sent to an AI service, to check a public nickname**
@@ -441,6 +447,8 @@ npm test
 | `PIP_DAILY_CAP` | How many AI replies Pip may ask for in one UTC day | `500` |
 | `PIP_REVIEW_MODEL`, `PIP_MEMORY_MODEL` | Independent reviewer and question planner. Both use Structured Outputs | `OPENAI_MODEL` |
 | `PIP_MEMORY_PROJECT_ID`, `PIP_MEMORY_DATABASE`, `PIP_MEMORY_CREDENTIALS` | Together select a private EU `pip-memory` database and an external credential file. See [Hostinger setup](../deploy/HOSTINGER.md#optional-shared-memory-in-firebase) | off |
+| `PIP_FIREBASE_APP_ID` | Separate PIP-THE-BOT web registration for the FAQ database | off |
+| `PIP_GRANT_REST_URL`, `PIP_GRANT_CONTRACT`, `PIP_GRANT_FAUCET` | [Testnet grant verifier](../deploy/PIP.md) for live chat, set all three together | off |
 | `PIP_CHAT_DAILY_CAP` | Maximum paid chat model calls per UTC day. Open chat can use three per answer | `1000` |
 | `PIP_CHAT_VISITOR_CAP` | How many of those one visitor may use in a day, so one visitor cannot use up everybody's | `100` |
 | `GAMES_DAILY_CAP` | How many games one registered player may share in one UTC day; more stay on their device | `200` |
@@ -529,6 +537,8 @@ public/          the game, as the browser loads it
   platform.js    installing the game, offline play, and running inside the Android app
   app-bridge.js  the Android app's sign-in through the phone's browser; app-sign-in.html (and .js) is the page it opens there
   inbox.js       the messages between the player and Pip the Bot, on the device
+  pip-the-bot.js Adult session, allowance and current conversation
+  pip-proof.js   Exact message for a daily testnet wallet signature
   pip-chat.js    Pip's own answers in the chat, for when ChatGPT is off
   sw.js          offline copies of a fixed list of public game files
   manifest.webmanifest  name, colours and icons for installing; icons/ holds them
@@ -654,7 +664,10 @@ Every view is one of two kinds (`SCENES` in `public/app.js`). A **scene** is one
 | `POST /api/app/redeem` | For the Android app: `{ code, verifier }`. Returns a session of the app's own, `{ session, expiresAt, tag, userId, human, created, method }` like every sign-in. The first try uses the code up, right or wrong |
 | `GET /.well-known/assetlinks.json` | Android's proof that the app may open this site's link `/app/return`: the app's ID and the fingerprints in `ANDROID_CERT_SHA256`. 404 without them |
 | `GET /app/return` | The App Link back into the app. Opened in a browser (no app, or Chrome kept it), a small page with a button that opens the app and a link to Google Play |
-| `POST /api/pip/chat` | Requires `adult: true`, an array of `messages` with `from` and `text`, `language` and `pipName`. Returns a reply with optional approved `topic` and `next` IDs, a moderation result, or a null reply for local fallback. No transcript is retained by the game server |
+| `POST /api/pip/credits` | Adult game session and `adult: true`. Returns `enabled`, UTC `day`, `active` and `remaining` |
+| `POST /api/pip/challenge` | Same session and declaration with a Neutron `address`. Returns a one-use `nonce`, `message` and `expiresAt` |
+| `POST /api/pip/grant` | Same session and declaration with `nonce`, `publicKey`, `signature`. Returns the allowance after verifying the indexed grant |
+| `POST /api/pip/chat` | Adult game origin, `adult: true`, `messages` with `from` and `text`, and `language`. Prepared questions need no session. New answers require a bearer game session and active allowance. Returns reply, approved topic or next ID, moderation or fallback and remaining count where applicable |
 | `POST /api/nickname/check` | Send `{ name }`. Returns `{ ok, name, token }` for a kind nickname, or `{ ok: false, reason, suggestion }`. Nothing is stored |
 | `GET /api/chain` | The milestone (`alpha` for now) and, when the chain is on, the network, chain ID, operator address, cw4 contract, member count and last anchor |
 | `GET /api/stats` | Totals by age group and by what matters most. Needs the `x-admin-token` header |
@@ -934,7 +947,7 @@ The game's licence is the **AI GPL**, a first draft written for this project and
 
 ## Pip's voice
 
-Pip the Bot speaks through ChatGPT for now, says so, and every reply is checked twice before anyone reads it. His voice has $20 a month and never runs over; the guardian of kids' pictures has $10. His persona, the checks, the money, the guardian and the forum's other voice are in [docs/PIP.md](PIP.md).
+Pip the Bot speaks through ChatGPT for now, says so, and every reply is checked twice before anyone reads it. The defaults are $20 for voice, review and memory and $10 for the guardian. Both share a $50 UTC monthly ceiling in the game’s OpenAI ledger. Postcard uploads stay disabled. His persona, the checks, the money, the guardian and the forum's other voice are in [docs/PIP.md](PIP.md).
 
 ## The back office
 

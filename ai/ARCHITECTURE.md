@@ -65,7 +65,7 @@ test/              node --test suites (rules, API, storage, DAO, chain, pop-ups 
 - **Teams:** red/green/blue per player; wins against Beep count per team (`/api/world`).
 - **Player numbers:** `POST /api/player-ids` before registering → `0_483268`; bound to the first tag that uses it; leaderboard shows `name_number`.
 - **Nicknames:** device rules → `POST /api/nickname/check` for public ones → signed token sent with games.
-- **Pip the Bot:** Pip is always white; his ring is silver / team colour / rainbow (`pipLook()`, `.pip-ring`); he floats at the end corner above the bar; chat thread in `localStorage` (`gol.inbox`); `POST /api/pip/chat` with last 12 messages → rules → OpenAI moderation → chat model → reply; nothing stored.
+- **Pip the Bot.** The adult game keeps its inbox on the device. `pip-the-bot.js` sends only recent accepted conversation context on an open question. The shared adult session and daily testnet grant are checked in `server/pip-access.js`. `pip-credits.js` accounts for five answers in `office.db`. The speaker and reviewer share public handbook sources. The narrator only rotates reviewed question IDs in the separate FAQ database. See [the setup guide](../deploy/PIP.md). Youth pages always use local content.
 - **Fair play:** fingerprint per game → daily Merkle root `/api/ledger/:day` → proof `/api/ledger/proof/:id` → *Check this game* replays in the browser. With the chain on, closed days are anchored in a tx memo.
 - **DAO:** challenge → wallet `signArbitrary` → `PUT/DELETE /api/dao/profiles/:address`; export `/api/dao/export?format=cw4` for relaunch on any Cosmos chain.
 - **App:** Tauri carries `public/`; `IN_APP` switches the API to `https://gameoflife.digital/api`; server CORS allows only the app origins.

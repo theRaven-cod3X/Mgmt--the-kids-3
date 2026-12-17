@@ -148,3 +148,13 @@ adult confirmation. The server checks signed Firebase proofs and live status, th
 hash. Preserve the existing Google provider separately. The in-process guard assumes one Node service.
 The youth chat stays on device. No service credentials, project deployment or new client database access.
 Registration, real provider tests and a live EU Firestore check need authenticated project access.
+
+## Shared sign-in and Pip questions
+
+Both web registrations already exist according to the owner. Verify them privately with
+`scripts/firebase-web.mjs --check`. The project-level identity stays in the game. Pip uses the
+existing server session. Use [the Pip runbook](../../deploy/PIP.md) for the nine reviewed FAQs,
+the unsigned testnet grant plan, the wallet challenge and the combined monthly budget. Adult
+allowances are local to the game server. The EU library must never receive conversations or proof
+material. Live Firebase, the actual indexer, approved faucet and provider prices need private checks.
+No paid calls, signing, production changes, live seed or service restart in this review.
