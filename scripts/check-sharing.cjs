@@ -108,6 +108,10 @@ async function check(browser, scenario) {
       const warning = page.locator('.save-warning');
       await warning.waitFor();
       assert.match(await warning.innerText(), /could not save/i);
+      assert.equal(await page.locator('.connection-note').isVisible(), false, 'save warnings take priority');
+      const header = await page.locator('#user').boundingBox();
+      const bounds = await warning.boundingBox();
+      assert.ok(header && bounds && bounds.y >= header.y + header.height - 1, 'keep player controls above the notice');
       assert.equal(await open.count(), 0);
       assert.equal(await page.evaluate(() => JSON.parse(localStorage['gol.profiles'])[0].games.length), 0);
       await warning.getByRole('button', { name: 'Try again' }).click();
