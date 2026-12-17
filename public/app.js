@@ -11,6 +11,8 @@ import { ageDestination, ageGroupFor, ageRoute, isAdult, setupRoute } from './ga
 import { youthDestination } from './views.js';
 import { store } from './store.js';
 import { mountFilm } from './film.js';
+import { filmArt } from './film-art.js';
+import { icon, groupNavigation, locationLabel, paintMusic, showPersistence, trapTab } from './stage.js';
 import { mountPractice } from './practice.js';
 import { sound } from './sound.js';
 import { handleFor } from './handle.js';
@@ -18,7 +20,7 @@ import { api } from './api.js';
 import { availableWallets, connectWallet, shortAddress, signMessage, WALLETS } from './wallet.js';
 import { isCosmosAddress } from './bech32.js';
 import { pipLine } from './pip-lines.js';
-import { christmasScene, pipFace, planetScene, homeScene, sketch, paintBlob } from './scenes.js';
+import { christmasScene, pipFace, planetScene, sketch, paintBlob } from './scenes.js';
 import { qrSvg } from './qr.js';
 import { worldFacts, BADGES } from './traits.js';
 import { inbox, pipName } from './inbox.js';
@@ -960,6 +962,19 @@ function mosaicCanvas(levels, right, label, cls = '') {
 /** @param {{ right: boolean }} m */
 const outcomeLabel = (m) => (m.right ? t('The player won') : t('{ai} won', { ai: AI_NAME }));
 
+function paintStorage() {
+  const top = document.querySelector('.page > .top');
+  if (!(top instanceof HTMLElement)) return;
+  document.documentElement.classList.toggle('unsaved', store.persistence() !== 'saved');
+  showPersistence(top, !!youngDoor, () => {
+    if (store.retrySave()) {
+      if (shown === 'play' && game.last) render();
+      view.focus({ preventScroll: true });
+    } else announce(t('Could not save your changes on this device.'));
+  });
+}
+store.onPersistence(paintStorage);
+
 // ---------- header ----------
 // The game's status: the snakes and the line under the name. Cheap, and safe to refresh many times a second.
 /** @type {number | null} */
@@ -971,7 +986,7 @@ function status(route) {
   const fraction = playing ? /** @type {Record<string, number>} */ ({ opponent: 0.15, pick: 0.25, worlds: 0.25, draw8: 1 / 3, draw16: 2 / 3, predict: 1, result: 1 })[game.screen] : 1;
   const mini = $('mini');
   if (fraction !== ringFraction) { mini.innerHTML = snakeRing(fraction, { label: t('Two snakes in a ring, each biting the other’s tail') }); ringFraction = fraction; }
-  let text = me && route !== 'pip' ? (me.name || t('Player')) : '';
+  let text = playing ? '' : locationLabel(route);
   /** @type {boolean | null} */
   let ahead = null, spinning = false;
   if (playing) {
@@ -997,7 +1012,16 @@ function chrome(route) {
   const me = active?.pin ? active : null;
   ringFraction = null; // the language may have changed
   status(route);
+  paintStorage();
+  const brand = document.querySelector('.top .brand');
+  const label = brand?.querySelector('.name');
+  if (label) label.textContent = route === 'home' || route === 'pip' ? t('Violet Night') : t('Home');
+  if (route !== 'pip') {
+    brand?.setAttribute('href', '#home');
+    brand?.setAttribute('aria-label', route === 'home' ? t('Violet Night') : t('Back to Home'));
+  }
   if (route === 'pip') {
+    brand?.removeAttribute('aria-label');
     // No game controls or profile names on the children's landing page, including in the keyboard order.
     document.querySelector('.top .brand')?.removeAttribute('href');
     $('nav').replaceChildren(); $('user').replaceChildren(); $('usermenu')?.remove();
@@ -1023,7 +1047,7 @@ function chrome(route) {
   const night = document.documentElement.dataset.theme === 'night';
   const themeButton = el('button', { class: 'theme', type: 'button', 'aria-label': night ? t('Switch to day') : t('Switch to night'), title: night ? t('Switch to day') : t('Switch to night'),
     html: night ? '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z" fill="currentColor"/></svg>',
-    onclick: () => { setTheme(night ? 'day' : 'night', true); chrome(shown); } });
+    onclick: () => { setTheme(night ? 'day' : 'night', true); chrome(shown); gearButton()?.focus({ preventScroll: true }); } });
   const playing_ = sound.isOn();
   const soundButton = el('button', { class: 'theme', type: 'button', 'aria-label': playing_ ? t('Turn music off') : t('Turn music on'), title: playing_ ? t('Turn music off') : t('Turn music on'),
     html: playing_ ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'
@@ -1042,8 +1066,7 @@ function chrome(route) {
   const help = el('button', { class: 'theme help', type: 'button', 'aria-label': t('Help: a short tour of this page'), 'data-tip': t(handbookText('corner.help')), text: '?', onclick: () => { shutMenus(); runTour(route); } });
   const tune = el('button', { class: 'theme tune', type: 'button', 'aria-label': t('Settings'), 'data-tip': t(handbookText('corner.settings')), html: TUNE_ICON, onclick: () => { shutMenus(); openSettings(); } });
   for (const [node, key] of /** @type {[HTMLElement, string][]} */ ([[themeButton, 'theme'], [soundButton, 'music'], [languageMenu.querySelector('summary'), 'language']])) { node.removeAttribute('title'); node.setAttribute('data-tip', t(handbookText('corner.' + key))); }
-  // Two buttons sit in the corner. The gear opens the whole navigation: every page, then language, music, day
-  // and night, help and settings. Beep's face opens the player's own menu, right under it.
+  // The main drawer groups destinations and preferences. Player actions stay in their own menu.
   const nav = $('nav');
   nav.classList.remove('open');
   nav.setAttribute('aria-label', t('Menu'));
@@ -1071,9 +1094,11 @@ function chrome(route) {
     el('button', { class: 'nav-age', type: 'button', 'aria-pressed': String(slowNow), onclick: () => setAge(true) }, ageFace('🫖', t('Seniors'))),
   ]);
   nav.append(ages, el('div', { class: 'nav-tools' }, [languageMenu, soundButton, themeButton, help, tune]));
-  const gear = el('button', { class: 'theme gear', type: 'button', 'data-tip': t(handbookText('corner.gear')), 'aria-label': t('Menu'), 'aria-expanded': 'false', 'aria-controls': 'nav', html: GEAR_ICON,
-    onclick: (e) => { e.stopPropagation(); const open = !nav.classList.contains('open'); shutMenus(); nav.classList.toggle('open', open); gear.setAttribute('aria-expanded', String(open)); if (open) /** @type {HTMLElement} */ (nav.querySelector('a')).focus({ preventScroll: true }); } });
-  nav.onclick = (e) => { if (/** @type {Element} */ (e.target).closest('a') && !/** @type {Element} */ (e.target).closest('.lang-list')) shutMenus(); };
+  const gear = el('button', { class: 'theme gear', type: 'button', 'data-tip': t(handbookText('corner.gear')), 'aria-label': t('Menu'), 'aria-expanded': 'false', 'aria-controls': 'nav', html: icon('menu'),
+    onclick: (e) => { e.stopPropagation(); const open = !nav.classList.contains('open'); shutMenus(); nav.classList.toggle('open', open); gear.setAttribute('aria-expanded', String(open)); if (open) { nav.scrollTop = 0; nav.querySelector('button')?.focus({ preventScroll: true }); } } });
+  groupNavigation(nav, route, () => { shutMenus(); gear.focus({ preventScroll: true }); });
+  const caption = el('span', { class: 'control-label', text: t('Menu') });
+  gear.append(caption);
   let userMenu = $('usermenu');
   if (!userMenu) { userMenu = el('div', { id: 'usermenu', class: 'usermenu' }); /** @type {Element} */ (document.querySelector('.page > .top')).append(userMenu); }
   userMenu.classList.remove('open');
@@ -1086,10 +1111,15 @@ function chrome(route) {
     el('button', { type: 'button', text: t('Switch player'), 'data-tip': t('Choose player'), onclick: choosePlayer }),
     el('button', { type: 'button', class: 'usermenu-out', text: t('Log out'), onclick: () => { shutMenus(); endGame(); } }),
   ] : [el('button', { type: 'button', text: t('Choose player'), 'data-tip': t('Choose player'), onclick: choosePlayer }), link('#new', t('New player'))]));
-  const avatar = el('button', { class: 'theme beep', type: 'button', 'aria-label': me ? `${t('Your player')}: ${me.name || t('Player')}` : t('Sign in'), 'aria-expanded': 'false', 'aria-controls': 'usermenu',
+  const avatar = el('button', { class: 'theme beep', type: 'button', 'aria-label': me ? `${t('Your player')}: ${me.name || t('Player')}` : t('Player'), 'aria-expanded': 'false', 'aria-controls': 'usermenu',
     'data-tip': me ? t(handbookText('corner.player')) : t('Pick or make a player'), html: beepFace(me ? me.color : ''),
     onclick: (e) => { e.stopPropagation(); const open = !userMenu.classList.contains('open'); shutMenus(); userMenu.classList.toggle('open', open); avatar.setAttribute('aria-expanded', String(open)); if (open) /** @type {HTMLElement} */ (userMenu.querySelector('a, button')).focus({ preventScroll: true }); } });
-  $('user').replaceChildren(avatar, gear);
+  avatar.append(el('span', { class: 'control-label', text: t('Player') }));
+  trapTab(userMenu);
+  const musicKey = el('button', { type: 'button', class: 'theme listen', onclick: toggleMusic });
+  paintMusic(musicKey);
+  const pip = $('pipbot');
+  $('user').replaceChildren(...(pip ? [pip] : []), ...(['credits','finale'].includes(route) ? [] : [musicKey]), avatar, gear);
 
   // The bar at the bottom is the game's own: new game on the left, this step's buttons in the middle, the way out on the right.
   /** @param {HTMLElement} node @param {string} cls */
@@ -1106,7 +1136,7 @@ function chrome(route) {
     /** @param {HTMLElement | undefined} a */
     const slot = (a) => a || el('span', { class: 'arrow-slot', 'aria-hidden': 'true' });
     $('hud').className = 'hud round' + (prev || next ? ' arrows' : '');
-    // The prophecy has no next arrow: the prophecy itself is the way on, so its two buttons get the room.
+    // The prediction has a separate Play button in place of a next arrow.
     $('hud').replaceChildren(...(prev || next ? /** @type {HTMLElement[]} */ ([slot(prev), el('div', { class: 'hud-centre' }, centre), next || (prev && route === 'play' && main.length ? null : slot(next))].filter(Boolean)) : centre));
     $('hud').hidden = false;
     tipHud(); drawFab();
@@ -1131,13 +1161,14 @@ function chrome(route) {
 }
 
 // ---------- music and settings ----------
-const GEAR_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M19.4 13.5a7.6 7.6 0 0 0 0-3l2-1.6-2-3.4-2.4 1a7.4 7.4 0 0 0-2.6-1.5L14 2.9h-4l-.4 2.5A7.4 7.4 0 0 0 7 6.9l-2.4-1-2 3.4 2 1.6a7.6 7.6 0 0 0 0 3l-2 1.6 2 3.4 2.4-1a7.4 7.4 0 0 0 2.6 1.5l.4 2.5h4l.4-2.5a7.4 7.4 0 0 0 2.6-1.5l2.4 1 2-3.4-2-1.6Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
 // The music on and off, from the bar or from the settings card. Both show the same state.
 async function toggleMusic() {
+  const opener = document.activeElement;
   if (sound.isOn()) sound.turnOff();
   else await sound.turnOn();
   chrome(shown);
   paintSettings();
+  if (opener instanceof HTMLElement && !opener.isConnected) /** @type {HTMLElement | null} */ (document.querySelector('button.listen'))?.focus({ preventScroll: true });
 }
 // Bigger and slower on and off. The page is drawn again at once, bigger or back to its usual size; a world already
 // running keeps its pace until it is played again.
@@ -1205,9 +1236,10 @@ function installOffer(kind) {
   if (kind === 'ios') return [el('small', { text: t('Install the game: tap Share, then Add to Home Screen.') })];
   return [];
 }
-const gearButton = () => /** @type {HTMLElement | null} */ (document.querySelector('.tune'));
+const gearButton = () => /** @type {HTMLElement | null} */ (document.querySelector('.theme.gear'));
 // Closes the two corner menus: the navigation under the gear and the player's menu under Beep.
 function shutMenus() {
+  document.querySelectorAll('#nav details[open]').forEach((el) => el.removeAttribute('open'));
   for (const [id, sel] of [['nav', '.theme.gear'], ['usermenu', '.theme.beep']]) { const m = $(id), b = document.querySelector(sel); if (m) m.classList.remove('open'); if (b) b.setAttribute('aria-expanded', 'false'); }
 }
 // Beep, the game's AI: a small square robot face. The antenna light wears the player's colour.
@@ -1218,7 +1250,7 @@ function openSettings() {
   const card = settingsCard();
   paintSettings();
   card.hidden = false;
-  gearButton()?.setAttribute('aria-expanded', 'true');
+
   /** @type {HTMLElement} */ (card.querySelector('#music-toggle')).focus();
 }
 /** @param {boolean} returnFocus */
@@ -1226,7 +1258,6 @@ function closeSettings(returnFocus) {
   if (!settings || settings.hidden) return;
   settings.hidden = true;
   const gear = gearButton();
-  gear?.setAttribute('aria-expanded', 'false');
   if (returnFocus) gear?.focus();
 }
 
@@ -1259,9 +1290,8 @@ function startSoup() {
   seed(); draw();
   repaintSoup = draw;
   addEventListener('resize', () => { if (Math.ceil(canvas.clientWidth / size) !== cols || Math.ceil(canvas.clientHeight / size) !== rows) { seed(); draw(); } });
-  if (calm) return;
   setInterval(() => {
-    if (document.hidden) return; // no work while the tab is in the background
+    if (calm || document.hidden || !$('intro').hidden || ['home','credits','finale','play','practice'].includes(shown)) return;
     grid.cells = step(grid.cells, grid.n);
     if (++age > 240) { seed(); age = 0; }
     draw();
@@ -1406,8 +1436,8 @@ const pages = {
   // name is shown here. One green button starts everything; under it, the short guides.
   home() {
     leavePlayer();
-    const title = el('h1', { class: 'title rise', text: t('Violet Night') });
-    const start = el('div', { class: 'card start rise' }, [
+    const title = el('h1', { class: 'title', text: t('Violet Night') });
+    const start = el('div', { class: 'start' }, [
       invite ? el('p', { class: 'invited', text: t('A friend invited you to beat {ai}.', { ai: AI_NAME }) }) : null,
       el('button', { class: 'btn go big', type: 'button', 'data-tip': t(handbookText('start.practice')), onclick: newGame }, [el('span', { 'aria-hidden': 'true', html: ARROW_ICON.play }), el('span', { text: t('Play') })]),
       el('small', { class: 'practice-hint', text: t('Practice') + ' · ' + t('Nothing is saved.') }),
@@ -1415,37 +1445,39 @@ const pages = {
         el('button', { type: 'button', class: 'btn', 'data-tip': t('Choose player'), onclick: choosePlayer }, [el('span', { html: sketch('human'), 'aria-hidden': 'true' }), t('Choose player')]),
         el('button', { type: 'button', class: 'btn', 'data-tip': t(handbookText('start.new')), onclick: () => go('new') }, [el('span', { html: sketch('plus'), 'aria-hidden': 'true' }), t('New player')]),
       ]),
-      el('small', { text: t('Players are kept on this device only.') }),
+      el('small', { class: 'storage-hint', text: t('Players are kept on this device only.') }),
     ]);
     // How a game goes, in four pictures, for someone who has never played: the whole of "How to play" at a glance.
     // The little book opens at its own "How to play" page for more; every button is explained there too.
     const steps = /** @type {[string, string][]} */ ([['draw', t('Draw on the small square')], ['wake', t('Wake it up')], ['prophecy', t('Make your prophecy')], ['watch', t('Watching it play out')]]);
-    const howto = el('section', { class: 'howto rise', 'aria-labelledby': 'howto-title' }, [
-      el('h2', { id: 'howto-title' }, el('a', { href: '#howto', text: t('How to play') + ' 📖' })),
+    const howto = el('section', { class: 'howto', 'aria-labelledby': 'howto-title' }, [
+      el('h2', { id: 'howto-title' }, el('a', { href: '#howto', text: t('How to play') })),
       el('ol', { class: 'howto-steps' }, steps.map(([art, words], i) => el('li', {}, [el('span', { class: 'howto-no', 'aria-hidden': 'true', text: String(i + 1) }), el('span', { class: 'howto-art', html: sketch(art) }), el('span', { class: 'howto-words', text: words })]))),
-      el('nav', { class: 'guides', 'aria-label': t('Pip’s games') }, [
-        el('a', { class: 'how', href: '#games', text: t('Pip’s games') + ' 🎮' }),
-        el('a', { class: 'how', href: '#friends', text: t('Pip’s heroes') + ' 🤝' }),
+      el('nav', { class: 'guides', 'aria-label': t('Discover') }, [
+        el('a', { class: 'how', href: SITES.crossroads + '/music.html#view-' + (store.slow() ? 'seniors' : 'adults'), text: t('Pip’s music') }),
+        el('a', { class: 'how', href: '#credits', text: t('Credits') }),
+        el('a', { class: 'how', href: '#games', text: t('Pip’s games') }),
+        el('a', { class: 'how', href: '#friends', text: t('Pip’s heroes') }),
         installKind() === 'prompt' ? el('button', { class: 'how install', type: 'button', text: t('Install the game'), onclick: async () => { await install(); render(); } }) : null,
       ]),
     ]);
-    const again = returning;
-    return el('div', { class: 'hero' + (again ? ' again' : '') }, [
-      // Nobody is signed in on this screen, so it opens with the welcome picture: Pip flies in and finds a family.
-      el('figure', { class: 'home-figure rise' }, [
-        el('div', { html: homeScene(plain('An evening flat with a window on a city of spires. Pip flies in through the open window and gives Dad three hearts. Dad passes one to Mom and one to Bonnie the dog. Everyone has a heart and is happy.')) }),
-        el('figcaption', { class: 'soft', text: t('Pip the Bot is coming.') }),
-        // The season, small and quiet: the zodiac year, and where Pip is on his journey.
-        el('p', { class: 'season' }, seasonWords()),
+    const film = el('button', { type: 'button', class: 'home-replay', 'data-tip': t(handbookText('start.film')), onclick: () => openFilm(false) },
+      [el('span', { html: icon('film'), 'aria-hidden': 'true' }), t('Opening film')]);
+    return el('div', { class: 'arrival' + (returning ? ' again' : '') }, [
+      el('div', { class: 'home-sky' }, [
+        el('div', { class: 'home-scenery film-still', 'aria-hidden': 'true', html: filmArt('city') }),
+        el('div', { class: 'home-words' }, [
+          el('p', { class: returning ? 'home-again' : 'home-kicker', text: returning ? t('Welcome back') : t('Pip the Bot is coming.') }),
+          title,
+          el('p', { class: 'tagline', text: t('Draw two patterns. Will life continue?') }),
+          start,
+        ]),
+        el('div', { class: 'home-caption' }, [
+          returning ? el('span', { text: t('Pip the Bot is coming.') }) : null, film,
+        ]),
       ]),
-      el('div', { class: 'home-words' }, [
-        again ? el('p', { class: 'home-again', text: t('Welcome back') }) : null,
-        title,
-        el('p', { class: 'tagline rise', text: t('Draw two patterns. Make your prophecy. {ai} always bets against you.', { ai: AI_NAME }) }),
-        start,
-        el('button', { type: 'button', class: 'home-replay', 'data-tip': t(handbookText('start.film')), text: '▷ ' + t('Opening film'), onclick: () => openFilm(false) }),
-        howto,
-      ]),
+      howto,
+      el('p', { class: 'season' }, seasonWords()),
     ]);
   },
 
@@ -1554,7 +1586,7 @@ const pages = {
     stepBar({ back: () => go('home') });
     return question({ kicker: t('Players'), title: t('Who is playing?'), body: [
       el('div', { class: 'picks tiles faces', role: 'group', 'aria-label': t('Who is playing?') }, [...store.list().map(tile), add]),
-      el('small', { text: t('Players are kept on this device only.') }),
+      el('small', { class: 'storage-hint', text: t('Players are kept on this device only.') }),
     ] });
   },
 
