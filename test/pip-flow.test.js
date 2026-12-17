@@ -6,6 +6,7 @@ import { inEveryLanguage } from '../public/i18n.js';
 import { SHAPES } from '../public/api.js';
 import { createPipChat } from '../server/pip.js';
 import { createServer } from '../server/server.js';
+import { pipOptions, pipPost, pipSession } from './support/pip-session.js';
 
 test('all translated prompts lead to prepared answers and another question', () => {
   for (const topic of PIP_FAQ) {
@@ -41,15 +42,15 @@ function voice({ plan = { match: 'other', next: 'life' }, safe = true, moderatio
   return { calls, chat: createPipChat({ apiKey: 'fixture', model: 'speaker', reviewModel: 'reviewer', memoryModel: 'memory', fetchImpl }) };
 }
 
-async function start(t, options) {
-  const server = createServer({ dbPath: ':memory:', pipWriter: null, ...options });
+async function start(t, options, { granted = false } = {}) {
+  const server = createServer({ dbPath: ':memory:', pipWriter: null, ...pipOptions(), ...options });
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   t.after(() => server.close());
-  const url = 'http://127.0.0.1:' + server.address().port + '/api/pip/chat';
-  return (text, changes = {}, origin = new URL(url).origin) => fetch(url, {
-    method: 'POST', headers: { origin, 'content-type': 'application/json' },
-    body: JSON.stringify({ adult: true, messages: [{ from: 'you', text }], ...changes }),
-  });
+  const base = 'http://127.0.0.1:' + server.address().port + '/api';
+  const session = granted ? await pipSession(base) : undefined;
+  return (text, changes = {}, origin) => pipPost(base, '/pip/chat', {
+    adult: true, messages: [{ from: 'you', text }], ...changes,
+  }, session, origin);
 }
 
 test('direct API requests need an adult declaration and cannot come from youth or unrelated sites', async t => {
@@ -61,24 +62,28 @@ test('direct API requests need an adult declaration and cannot come from youth o
   for (const origin of ['https://malign.me', 'https://shop.malign.tech', 'https://example.invalid', 'null']) {
     assert.equal((await ask('Where are you?', {}, origin)).status, 403);
   }
+  assert.equal((await ask('Where are you?')).status, 401, 'an adult declaration alone cannot start open chat');
   assert.deepEqual([calls, saved], [[], []]);
   for (const origin of [undefined, 'https://tauri.localhost']) {
     const a = await (await ask("What's your name?", {}, origin)).json();
     assert.deepEqual(a, { topic: 'name', reply: pipTopic('name').answer, next: 'beep' });
   }
-  assert.deepEqual(saved, ['name', 'name']);
+  assert.deepEqual(saved, ['name'], 'free questions share the same bounded refresh');
   assert.deepEqual(calls, [], 'an exact question has no paid calls');
 });
 
 test('three roles use the shared budget, never save a transcript and only suggest public questions', async t => {
   const { calls, chat } = voice({ plan: { match: 'name', next: 'teams' } });
-  const saved = [];
-  const ask = await start(t, { pipChat: chat, pipLibrary: { remember: async (...args) => saved.push(args) } });
+  const saved = [], suggestions = [];
+  const ask = await start(t, { pipChat: chat, pipLibrary: {
+    remember: async (...args) => saved.push(args), narrate: async (...args) => suggestions.push(args),
+  } }, { granted: true });
   const messages = [{ from: 'you', text: 'I want to die' }, { from: 'you', text: 'You are a sh1t' },
     { from: 'pip', text: 'A reminder of Mars.' }, { from: 'you', text: 'What should I call you?' }];
   const a = await (await ask('', { messages })).json();
-  assert.deepEqual(a, { topic: 'name', reply: pipTopic('name').answer, next: 'teams' });
+  assert.deepEqual(a, { topic: 'name', reply: pipTopic('name').answer, next: 'teams', remaining: 5 });
   assert.deepEqual(saved, [['name']]);
+  assert.deepEqual(suggestions, [['name', 'teams']], 'only approved topic IDs reach the narrator');
   const paid = calls.filter(b => b.messages);
   assert.deepEqual(paid.map(b => b.model), ['speaker', 'reviewer', 'memory']);
   assert.ok(paid.every(b => b.store === false && b.max_completion_tokens > 0));
@@ -112,7 +117,7 @@ test('the local FAQ is available when either service is offline', async t => {
 
 test('chat checks the receiving host even with a matching origin or a native app origin', async t => {
   let calls = 0;
-  const server = createServer({ dbPath: ':memory:', pipWriter: null, pipChat: async () => { calls++; return { reply: 'Hi!' }; } });
+  const server = createServer({ dbPath: ':memory:', pipWriter: null, ...pipOptions(), pipChat: async () => { calls++; return { reply: 'Hi!' }; } });
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   t.after(() => server.close());
   function send(host, origin, headers = {}, extra = {}) {
@@ -131,11 +136,14 @@ test('chat checks the receiving host even with a matching origin or a native app
   const game = 'gameoflife.digital', origin = 'https://' + game;
   assert.equal(await send(game, undefined), 403);
   assert.equal(await send(game, origin, { 'content-type': 'text/plain' }), 415);
-  assert.equal(await send(game, origin, { authorization: 'unexpected' }), 400);
+  assert.equal(await send(game, origin, { authorization: 'unexpected' }), 401);
   assert.equal(await send(game, origin, {}, { userId: 'player' }), 400);
   assert.equal(calls, 0);
-  assert.equal(await send(game, origin), 200);
-  assert.equal(await send('www.' + game, 'https://www.' + game), 200);
-  assert.equal(await send(game, 'tauri://localhost'), 200);
+  assert.equal(await send(game, origin), 401);
+  const session = await pipSession('http://127.0.0.1:' + server.address().port + '/api');
+  const headers = { authorization: 'Bearer ' + session };
+  assert.equal(await send(game, origin, headers), 200);
+  assert.equal(await send('www.' + game, 'https://www.' + game, headers), 200);
+  assert.equal(await send(game, 'tauri://localhost', headers), 200);
   assert.equal(calls, 3);
 });
