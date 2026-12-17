@@ -9,7 +9,9 @@ const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 const PAGES = ['crossroads/index.html', 'crossroads/roadmap.html', 'crossroads/map.html', 'crossroads/community.html', 'playground/kids.html', 'playground/teens.html', 'playground/shop.html', 'playground/community.html'];
 
 test('every page of Pip’s sites wears the game’s shell, and both folders hold the same shell', () => {
-  for (const f of ['shell.css', 'shell.js', 'navigation.js', 'ring.svg']) assert.equal(read(`crossroads/${f}`), read(`playground/${f}`), f);
+  for (const f of ['shell.css', 'shell.js', 'navigation.js', 'ring.svg', 'flight.svg']) assert.equal(read(`crossroads/${f}`), read(`playground/${f}`), f);
+  assert.equal(read('public/flight.svg'), read('crossroads/flight.svg'));
+  assert.match(read('crossroads/flight.svg'), /<title>Nikolai Tesla/);
   for (const page of PAGES) {
     const html = read(page);
     assert.match(html, /<link rel="stylesheet" href="shell\.css">/, page);
@@ -41,10 +43,16 @@ test('who’s flying? four ages on every site; adults and seniors only ever thro
   assert.ok(wait.length > 0); assert.doesNotMatch(wait, /fly\(|location\.assign|\.click\(\)/);
 });
 
-test('only front-door visits and flights open the welcome, with a keyboard exit and a still replay in calm mode', () => {
+test('Mars opens directly into the scene, arrivals keep the page interactive and the opening replays on request', () => {
   const js = read('playground/shell.js'), css = read('playground/shell.css');
   assert.match(js, /calm = \(\) => reduced\.matches \|\| age === 'seniors'/);
   assert.match(js, /!calm\(\).*entry\.type === 'navigate'.*flight \|\| \(entrance && !location\.hash\)/, 'reloads, history and deep links keep their destination');
+  assert.match(js, /if \(!home && !calm\(\)[^\n]+entry\.type === 'navigate'/);
+  assert.match(js, /cls\.add\('vn-arriving'\)/);
+  assert.match(css, /\.vn-warp \{[^}]*pointer-events: none/);
+  assert.match(js, /class: 'vn-warp-ship', src: 'flight\.svg'/);
+  assert.equal((js.match(/openScene\(\)/g) || []).length, 2, 'only a definition and a replay button');
+  assert.match(js, /opening\.addEventListener\('click', [^\n]+openScene\(\)/);
   assert.match(js, /card\.showModal\(\)/);
   assert.match(js, /'vn-intro-skip', autofocus: '' .*'Close' : 'Skip'/);
   assert.match(js, /RTPP presents/); assert.match(js, /Pip the Bot is coming\./);
@@ -52,6 +60,19 @@ test('only front-door visits and flights open the welcome, with a keyboard exit 
   assert.match(js, /addEventListener\('pagehide', cancelDeparture\)/);
   assert.match(css, /@media \(prefers-reduced-motion: no-preference\) \{\s+body:not\(\.vn-larger\) \.vn-pilot/);
   assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{ \.vn-warp \{ display: none; \}/);
+});
+
+test('the shell respects native and scene-owned links, and a pending departure cannot replace a newer choice', () => {
+  const js = read('crossroads/shell.js');
+  const flight = js.slice(js.indexOf('// ---------- the flight'), js.indexOf('const shared ='));
+  for (const guard of ['e.defaultPrevented', 'e.ctrlKey', 'e.metaKey', 'e.shiftKey', 'e.altKey', 'e.button !== 0',
+    'a.target', "a.hasAttribute('download')", "a.closest('.sky, .paths')", 'a.href !== original', '!a.isConnected',
+    "cls.contains('flying')", 'location.href !== source', "targetView === 'seniors'"]) assert.ok(flight.includes(guard), guard);
+  for (const event of ['pagehide', 'hashchange', 'popstate', 'click']) assert.ok(flight.includes(`addEventListener('${event}', cancelDeparture`));
+  assert.match(flight, /event\.key === 'Escape'\) cancelDeparture\(\)/);
+  assert.match(flight, /const label = destination\(to\)/);
+  assert.match(flight, /routeName\.textContent = label/);
+  assert.doesNotMatch(flight, /\.innerHTML|\.localStorage|\.sessionStorage/);
 });
 
 test('credits keep their order and can be read, paused, replayed or closed without leaving the page', () => {
