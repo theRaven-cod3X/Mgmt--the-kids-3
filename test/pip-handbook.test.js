@@ -7,7 +7,7 @@ import { pipTopic, PIP_RETHINK } from '../public/pip-chat.js';
 import { handbookBasics, handbookFor } from '../server/pip-handbook.js';
 import { createPipChat } from '../server/pip.js';
 
-function fixture({ correct = true, moderation = { flagged: false }, plan = { match: 'other', next: 'life' } } = {}) {
+function fixture({ overrides = {}, correct = true, moderation = { flagged: false }, plan = { match: 'other', next: 'life' } } = {}) {
   const calls = [];
   const fetchImpl = async (url, init) => {
     const body = JSON.parse(init.body);
@@ -15,7 +15,7 @@ function fixture({ correct = true, moderation = { flagged: false }, plan = { mat
     if (url.endsWith('moderations')) return Response.json({ results: [moderation] });
     const content = body.model === 'reviewer' ? JSON.stringify({ safe: true, correct, reason: 'checked' })
       : body.model === 'planner' ? JSON.stringify(plan) : 'Only shared games count.';
-    return Response.json({ choices: [{ message: { content } }] });
+    return Response.json({ choices: [{ message: { content }, ...overrides[body.model] }] });
   };
   const chat = createPipChat({ apiKey: 'fixture', model: 'speaker', reviewModel: 'reviewer', memoryModel: 'planner', fetchImpl });
   return { calls, ask: (text, budget) => chat({ language: 'de', pipName: 'Pip', budget, messages: [
@@ -88,4 +88,16 @@ test('a planner hit may reuse only a published answer and a separate approved qu
   const { ask } = fixture({ plan: { match: 'beep', next: 'beep' } });
   const beep = pipTopic('beep');
   assert.deepEqual(await ask('How does Beep play?'), { reply: beep.answer, topic: beep.id, next: beep.next });
+});
+
+test('refused, filtered, incomplete or malformed completions never count as a new answer', async () => {
+  for (const model of ['speaker', 'reviewer']) {
+    for (const override of [{ finish_reason: 'content_filter' }, { finish_reason: 'length' },
+      { message: { content: 'No', refusal: 'declined' } }, { message: { content: {} } }, { message: { content: 'a'.repeat(601) } }]) {
+      const { ask, calls } = fixture({ overrides: { [model]: override } });
+      const result = await ask('Leaderboard');
+      assert.ok(result.reply === null || result.fallback === true);
+      assert.ok(!calls.some(c => c.model === 'planner'));
+    }
+  }
 });
