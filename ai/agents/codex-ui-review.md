@@ -54,3 +54,22 @@ It cannot protect local browser data against someone with device or developer ac
 - In the local Caddy check, a path containing an encoded question mark or hash could
   create a new query or fragment in a shortcut's Location header. Validate the decoded
   path against the published filename characters before forwarding it across hosts.
+
+## Adult Firebase sign-in
+
+Reported before the fixes. A login could be removed while a game account remained, and the last
+local player's removal could hide the controls. About now has a standalone deletion path. A second
+tab could also create a game account between a check and deletion. The single server now coordinates
+both operations by signed identity. The notice distinguishes separate Google identities, Firebase's
+contact data and possible SDK browser storage. Test the provider console and adult origins before launch.
+
+Local assessment of firebase/firestore.rules only. Both emulator editions denied guest and signed-in clients.
+Live rules and IAM permissions remain unverified.
+
+```json
+{
+  "score": 5,
+  "summary": "The recursive rule denies all direct reads and writes. The game server uses separate IAM permissions.",
+  "findings": []
+}
+```

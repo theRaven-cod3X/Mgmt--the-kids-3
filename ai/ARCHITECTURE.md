@@ -15,7 +15,8 @@ public/            the game as the browser loads it (also bundled into the Andro
   popups.js        the pop-up library: tips (hover, keyboard, held finger), guided tour, say(), setAside(), placeNear()
   handbook.js      every button and what it does: feeds the tips, the book's handbook pages and docs/HANDBOOK.md
   book.js          the little book, with the handbook pages and the roadmap (#manual, #handbook, #roadmap)
-  security.js      the player's PIN (PBKDF2), loaders for Turnstile and Google sign-in
+  security.js      the player's PIN (PBKDF2), loaders for Turnstile and Google sign-in, same-origin Firebase window
+  firebase-access.* adult sign-in or deletion, loads Firebase Auth only after confirmation
   platform.js      install prompt, service worker registration, in-app link handling
   sw.js            offline: network first, last copy when offline, never caches /api
   pip-chat.js      Pip's built-in chat answers     pip-lines.js  Pip's built-in game lines
@@ -35,6 +36,8 @@ server/
   cosmos/          zero-dependency client: BIP39/BIP32 keys, protobuf Tx, REST
   storage/         sqlite.js | firestore.js behind one interface; index.js picks and enforces EU location
   firestore-rest.js  Firestore REST with a service-account JWT
+  firebase-auth.js  verify fresh Firebase identities and check live account status
+  firebase-access.js  adult host restrictions, window policy and opt-in settings
 firebase/          deny-all rules, indexes          deploy/  Caddyfile, systemd unit, game.env.example
 src-tauri/         Tauri 2 Android/desktop shell (Rust lib + mobile entry point, opener plugin only)
 scripts/           android-signing.mjs · handbook.mjs (writes docs/HANDBOOK.md) · untranslated.mjs (sentences waiting for a translation)
