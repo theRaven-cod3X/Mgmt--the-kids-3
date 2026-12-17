@@ -13,3 +13,20 @@ Local source and Chromium review, 16 December 2026. No production verification.
 
 A fragment can describe a preferred view. It cannot establish the visitor's age. A visual padlock and a
 guardian question also cannot verify age. Review the running Caddy, forum and wiki independently before launch.
+
+## Web and installed app release review at 7d2a324
+
+These findings were reported before implementation. This is a local review of the proposed
+release, not a check of the running VPS.
+
+- The worker writes successful same-origin responses including query-bearing sign-in URLs
+  and can retain the return page despite its no-store header. Restrict offline storage to a
+  fixed public list. Include the missing app bridge for the first offline reload.
+- The prediction page promises a nameless upload, although a public nickname and optional
+  answer can accompany a shared result. Finishing a game can upload without a separate
+  decision, even on departure. Save locally, show a preview and require a deliberate Share
+  on each eligible result. Never read a subsequent round's prediction or parent.
+- A locally entered wallet address can be sent before the server checks its proof. Keep
+  unverified addresses on the device. Preserve the existing account proof checks.
+- Storage errors are swallowed while the screens promise saved progress. Report temporary
+  sessions and failed saves, including when a browser blocks persistent storage.
