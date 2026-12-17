@@ -140,7 +140,7 @@ async function start() {
     if (removing) {
       // Authenticate again in this window. This operation never signs the player into the game.
       show('Delete this Firebase sign-in?',
-        paragraph('This permanently removes the sign-in and all its linked methods across apps in the Pip Firebase project. Your Google account stays open. Erase your game account first.'),
+        paragraph('This permanently removes the sign-in and all its linked methods across apps in the Pip Firebase project, including VIOLET NIGHT and PIP-THE-BOT. Your Google account stays open. Erase your game account first.'),
         button('Keep my sign-in', closeAccess),
         button('Delete my Firebase sign-in', () => run('Deleting…', async () => {
           const check = await fetch('/api/account/firebase/delete', {
