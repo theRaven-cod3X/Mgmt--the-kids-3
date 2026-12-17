@@ -169,3 +169,15 @@ A game result never changes the chosen link or unlocks an age gate. Keep normal 
 untimed play available. Use `node --test test/meteor-run.test.js` for physics and
 `node scripts/check-flight.cjs` with optional Playwright and Chromium for the local browser checks.
 Production needs the shared SVG in the Caddy static file list when this release is installed.
+
+The final in-flight questions draw on the teen talk corner, Beep’s no-peeking rule and Pip’s
+dream from the adult game. They are separate from the adult record against Beep. Keep the 2+1
+heart log in memory for the current page only. Test giving, receiving, Undo and clearing on Back.
+
+## Private world records
+
+Server-calculated facts accompany an adult’s explicit Share in both stores. Account world details
+and the account export require a session. Only an active DAO wallet can see its own unminted world
+previews. The metadata uses the existing governance model. No user identity, quiz, heart log or
+voice transcript belongs there. Publication would require a separately approved world contract,
+Assembly rules for the facts and wallet authorization. Never use the book contract for game worlds.

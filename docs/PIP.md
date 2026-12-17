@@ -4,6 +4,10 @@
 
 Pip is a little ghost from Mars. Mars is his home. On [Mars](https://malign.io) he fits the fins, cabin and nose to a rocket named **Nikolai Tesla**, with a little globe on its side. A visitor can take the short flight or help him dodge meteors in **Flappy Rocket Bird**. If all three hearts run out, Pip takes the controls, spins down to a hill and pops out waving. A safe landing is for everyone. His little glass-domed saucer still hovers over Earth on the other pages, asking for help. He is at the station of the roadmap where the project is (`STATION` in `pip-help.js`, checked against `crossroads/roadmap.js`). His ship waits in a corner of every page around the game, and on the map of [Pip's journey](https://malign.io/roadmap.html).
 
+## The last questions before touchdown
+
+When the meteors stop, Pip flies the rocket and asks three short questions. His job is to help someone explore a dream. The player gets to choose what to try. The fair-play question comes from *Computers and AI* in the teen talk corner. The last question uses his own dream and the peace, family and health choices from *What matters to you most?* His answers here are local and optional. They never change the adult game’s record against Beep.
+
 ## How he asks for help
 
 What Pip asks for depends on who he talks to (`ASKS` in `crossroads/pip-help.js`, the same file in `playground/` and `public/`):
