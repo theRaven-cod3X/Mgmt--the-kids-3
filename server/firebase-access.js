@@ -10,7 +10,7 @@ export function firebaseAccess(env) {
     throw new Error('Check the Firebase Auth web app settings for Pip before starting the game.');
   }
   const auth = createFirebaseAuth({ projectId, apiKey: env.FIREBASE_AUTH_SERVER_API_KEY || apiKey, appId });
-  return { config: { projectId, apiKey, appId, authDomain: project + '.firebaseapp.com' }, verify: auth.verify };
+  return { config: { projectId, apiKey, appId, authDomain: project + '.firebaseapp.com' }, ...auth };
 }
 
 // No CORS or webview exception for this exchange. Android signs in through the adult browser.

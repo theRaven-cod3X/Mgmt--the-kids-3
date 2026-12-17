@@ -42,7 +42,7 @@ test('Firebase verifies three sign-in methods, returning just the UID and checki
   const { verify, requests } = fixture();
   const tokens = [idToken(), idToken({ firebase: { sign_in_provider: 'google.com' } }),
     idToken({ firebase: { sign_in_provider: 'phone' }, phone_number: '+16505550123', email_verified: false })];
-  assert.deepEqual(await Promise.all(tokens.map(verify)), tokens.map(() => account.localId));
+  assert.deepEqual(await Promise.all(tokens.map(token => verify(token))), tokens.map(() => account.localId));
   assert.equal(requests.length, 4);
   const [certs, ...lookups] = requests;
   assert.equal(certs.url, 'https://www.googleapis.com/robot/v1/metadata/x509/securetoken@system.gserviceaccount.com');
@@ -127,6 +127,33 @@ test('unverified email proof permits checking removal only, never sign-in', asyn
   const { verify } = fixture();
   const token = idToken({ email_verified: false });
   assert.equal(await verify(token), null);
-  assert.equal(await verify(token, true), account.localId);
-  assert.equal(await verify(idToken({ aud: 'other' }), true), null);
+  assert.equal(await verify(token, { removing: true }), account.localId);
+  assert.equal(await verify(idToken({ aud: 'other' }), { removing: true }), null);
+});
+
+test('First Google and phone logins can lack validSince, but malformed or revoked accounts fail', async () => {
+  for (const claims of [{ firebase: { sign_in_provider: 'phone' }, phone_number: '+16505550123' },
+    { firebase: { sign_in_provider: 'google.com' } }]) {
+    const { state, verify, requests } = fixture();
+    const token = idToken(claims);
+    assert.equal(await verify(token, { reserve: () => false }), null);
+    assert.equal(requests.length, 1, 'reserved by another request before the live lookup');
+    state.lookup = () => Response.json({ users: [{ localId: account.localId }] });
+    assert.equal(await verify(token), account.localId);
+    for (const validSince of [null, 0, 'abc', String(at + 1)]) {
+      state.lookup = () => Response.json({ users: [{ ...account, validSince }] });
+      assert.equal(await verify(token), null);
+    }
+  }
+});
+
+test('Removal is scoped to the freshly verified ID token and a fixed Google endpoint', async () => {
+  const { requests, remove, state } = fixture();
+  const token = idToken();
+  assert.equal(await remove(token), true);
+  assert.equal(requests[0].url, 'https://identitytoolkit.googleapis.com/v1/accounts:delete');
+  assert.equal(requests[0].init.redirect, 'error');
+  assert.deepEqual(JSON.parse(requests[0].init.body), { idToken: token });
+  state.lookup = () => { throw new Error('network'); };
+  assert.equal(await remove(token), false);
 });

@@ -207,6 +207,9 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
   postcardDir = path.join(ROOT, 'data', 'postcards'), postcardsOpen = false, postcardVisitorCap = 5, oidc = null, forumVoice = null, forumErase = null, wallets = null, mintCheck = null } = {}) {
   store = store || createSqliteStore({ dbPath });
   const theStore = store;
+  // One Node process owns the game. Reserve a signed identity before the online lookup until
+  // its account update or deletion completes. Do not retain the UID or block unrelated players.
+  const changing = new Set(/** @type {string[]} */ ([]));
   // A wallet address from any accepted chain is kept in its cosmos1… form: the same account everywhere.
   const accepted = new Set([...prefixes, ...(chain ? [chain.status().prefix] : [])]);
   /** @type {(text: unknown) => string | null} */
@@ -705,7 +708,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
       return send(res, 200, { verdict, proof: verdicts.seal(verdict, now().getTime()) });
     }
     // A client cannot supply a UID, game account, e-mail, phone number or provider claim.
-    if (url.pathname === '/api/account/firebase' || url.pathname === '/api/account/firebase/config' || url.pathname === '/api/account/firebase/deletion-check') {
+    if (url.pathname === '/api/account/firebase' || url.pathname === '/api/account/firebase/config' || url.pathname === '/api/account/firebase/delete') {
       if (!firebase || req.method !== 'POST' || url.search) return send(res, 404, { error: 'Not found.' });
       if (!origin || origin !== firebaseOrigin(req.headers.host) ||
           (req.headers['sec-fetch-site'] && req.headers['sec-fetch-site'] !== 'same-origin')) {
@@ -717,22 +720,36 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
       if (!body) return;
       if (body.adult !== true) return send(res, 403, { error: 'For adults only.' });
       const settings = url.pathname.endsWith('/config');
-      if (Object.keys(body).some(k => k !== 'adult' && (settings || (k !== 'credential' && k !== 'human')))) {
+      const removing = url.pathname.endsWith('/delete');
+      if (Object.keys(body).some(k => k !== 'adult' && (settings || (k !== 'credential' && k !== (removing ? 'confirm' : 'human'))))) {
         return send(res, 400, { error: 'Unexpected fields.' });
       }
       if (settings) return send(res, 200, firebase.config);
-      const removing = url.pathname.endsWith('/deletion-check');
-      const uid = await firebase.verify(body.credential, removing);
-      if (!uid) return send(res, 401, { error: 'Please sign in again.' });
-      const subject = accounts.subHash('firebase:' + firebase.config.projectId + ':' + uid);
-      if (removing) {
-        const exists = await theStore.accountBySub(subject);
-        return send(res, exists ? 409 : 200, { canDelete: !exists });
+      if (removing && body.confirm !== true) return send(res, 400, { error: 'Confirm deletion first.' });
+      if (typeof body.credential !== 'string') return send(res, 401, { error: 'Please sign in again.' });
+      let subject = '', busy = false;
+      try {
+        const uid = await firebase.verify(body.credential, { removing, reserve(id) {
+          const key = accounts.subHash('firebase:' + firebase.config.projectId + ':' + id);
+          if (changing.has(key)) { busy = true; return false; }
+          changing.add(key);
+          subject = key;
+          return true;
+        } });
+        if (busy) return send(res, 423, { error: 'Please wait and try again.' });
+        if (!uid || !subject) return send(res, 401, { error: 'Please sign in again.' });
+        if (removing) {
+          if (await theStore.accountBySub(subject)) return send(res, 409, { deleted: false });
+          const deleted = await firebase.remove(body.credential);
+          return send(res, deleted ? 200 : 502, { deleted });
+        }
+        const { account, created } = await enterAccount(subject, body.human, 'firebase');
+        const session = await accounts.startSession(account.id);
+        return send(res, created ? 201 : 200, { session: session.token, expiresAt: session.expiresAt, tag: account.tag,
+          userId: account.userId, human: account.human, created, method: 'firebase' });
+      } finally {
+        if (subject) changing.delete(subject);
       }
-      const { account, created } = await enterAccount(subject, body.human, 'firebase');
-      const session = await accounts.startSession(account.id);
-      return send(res, created ? 201 : 200, { session: session.token, expiresAt: session.expiresAt, tag: account.tag,
-        userId: account.userId, human: account.human, created, method: 'firebase' });
     }
     // Registration and sign-in with Google. The first time, the account is made: a keyed hash of Google's account number,
     // the player's random tag, a new player number, and the bot-check verdict with its time. Then a 30-day session.
@@ -759,22 +776,26 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
       // DAO profile of the wallet it proved (with a signature, when it joined): erased players are not left listed.
       if (req.method === 'DELETE') {
         if (tooMany(req)) return send(res, 429, { error: 'Too many requests. Try again in a minute.' });
-        const erased = await store.erasePlayer(a.tag);
-        let dao = false;
-        if (a.wallet && await store.getProfile(a.wallet)) {
-          dao = await store.deleteProfile(a.wallet, { at: now().toISOString(), remember: !!(chain && chain.syncsMembers) });
-          await store.forgetWallet(a.wallet);
-          if (chain) chain.nudge();
-        }
-        await store.deleteAccount(a.id);
-        office.credentials.remove(a.subHash);
-        if (a.wallet) office.wallets.forget(a.wallet);
-        // The forum knows the player only by the forum's own number for them; it anonymises that account.
-        // If the forum does not answer, its number for the player is kept and tried again (server/forum-erase.js).
-        const subject = eraseOnForum && oidcApi ? oidcApi.subjectFor('forum', a.id) : '';
-        const forum = subject && eraseOnForum ? await eraseOnForum(subject) : 'off';
-        if (forum === 'failed') office.forumErasures.add(subject);
-        return send(res, 200, { erased, dao, forum });
+        if (changing.has(a.subHash)) return send(res, 423, { error: 'Please wait and try again.' });
+        changing.add(a.subHash);
+        try {
+          const erased = await store.erasePlayer(a.tag);
+          let dao = false;
+          if (a.wallet && await store.getProfile(a.wallet)) {
+            dao = await store.deleteProfile(a.wallet, { at: now().toISOString(), remember: !!(chain && chain.syncsMembers) });
+            await store.forgetWallet(a.wallet);
+            if (chain) chain.nudge();
+          }
+          await store.deleteAccount(a.id);
+          office.credentials.remove(a.subHash);
+          if (a.wallet) office.wallets.forget(a.wallet);
+          // The forum knows the player only by the forum's own number for them; it anonymises that account.
+          // If the forum does not answer, its number for the player is kept and tried again (server/forum-erase.js).
+          const subject = eraseOnForum && oidcApi ? oidcApi.subjectFor('forum', a.id) : '';
+          const forum = subject && eraseOnForum ? await eraseOnForum(subject) : 'off';
+          if (forum === 'failed') office.forumErasures.add(subject);
+          return send(res, 200, { erased, dao, forum });
+        } finally { changing.delete(a.subHash); }
       }
     }
     // A copy of everything kept about the signed-in player (GDPR Art. 15 and 20), as one JSON file: the account, every

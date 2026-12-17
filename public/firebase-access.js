@@ -111,7 +111,7 @@ async function run(message, action) {
  *   sendPasswordResetEmail: (auth: Auth, email: string) => Promise<void>,
  *   RecaptchaVerifier: new (auth: Auth, box: HTMLElement, options: {size: string}) => Captcha,
  *   signInWithPhoneNumber: (auth: Auth, phone: string, verifier: Captcha) => Promise<{confirm: (code: string) => Result}>,
- *   signOut: (auth: Auth) => Promise<void>, deleteUser: (user: User) => Promise<void>
+ *   signOut: (auth: Auth) => Promise<void>
  * }} Provider
  */
 async function start() {
@@ -140,12 +140,12 @@ async function start() {
     if (removing) {
       // Authenticate again in this window. This operation never signs the player into the game.
       show('Delete this Firebase sign-in?',
-        paragraph('This permanently deletes the Firebase login you just verified. It cannot erase your game data. Delete your game account first or you may lose access to it.'),
+        paragraph('This permanently removes the sign-in and all its linked methods across apps in the Pip Firebase project. Your Google account stays open. Erase your game account first.'),
         button('Keep my sign-in', closeAccess),
         button('Delete my Firebase sign-in', () => run('Deleting…', async () => {
-          const check = await fetch('/api/account/firebase/deletion-check', {
+          const check = await fetch('/api/account/firebase/delete', {
             method: 'POST', headers: { 'content-type': 'application/json' },
-            body: JSON.stringify({ adult: true, credential: await user.getIdToken() }),
+            body: JSON.stringify({ adult: true, confirm: true, credential: await user.getIdToken() }),
             cache: 'no-store', credentials: 'omit', redirect: 'error', referrerPolicy: 'no-referrer',
           });
           if (check.status === 409) {
@@ -155,8 +155,8 @@ async function start() {
               button('Close window', closeAccess));
             return;
           }
-          if (!check.ok || (await check.json()).canDelete !== true || !active()) throw new Error();
-          await provider.deleteUser(user);
+          if (!check.ok || (await check.json()).deleted !== true || !active()) throw new Error();
+          await provider.signOut(auth);
           finish();
           title.textContent = 'Firebase sign-in deleted';
         }), 'clay'));
