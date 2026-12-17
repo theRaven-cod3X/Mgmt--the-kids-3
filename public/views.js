@@ -28,6 +28,52 @@ export function seniorLink(to, origin) {
   return to.href;
 }
 
+// Decoration only. The original anchor still handles the destination, referrer policy and history.
+const flightSites = new Set([SITES.crossroads, SITES.kids, SITES.teens, SITES.shop,
+  'https://shop.gameoflife.digital', 'https://shop.malign.me', 'https://shop.malign.tech']);
+/** @param {URL} from @param {URL} to */
+export function flightDestination(from, to) {
+  if (to.username || to.password || to.search || /^(?:#seniors|#view-seniors)$/.test(to.hash)) return false;
+  if (to.origin === from.origin || to.origin === SITES.crypto || to.origin === 'https://www.gameoflife.digital') {
+    return (from.origin !== to.origin || from.pathname !== to.pathname) &&
+      /^\/(?:(?:index|books|codes|community|forum|wiki|patrons)\.html)?$/.test(to.pathname);
+  }
+  if (to.origin === SITES.wiki || to.origin === SITES.forum) return to.pathname === '/' || (to.origin === SITES.wiki && to.pathname === '/wiki/Charter');
+  return flightSites.has(to.origin) && /^\/(?:[a-z0-9-]+\.html)?$/.test(to.pathname);
+}
+
+/** Leave native navigation and the game's own pagehide lock untouched, even on a slow connection.
+ * @param {boolean} [arriving] */
+export function setupFlights(arriving = false) {
+  const body = document.body;
+  const calm = () => document.hidden || document.documentElement.matches('.calm, .slow') ||
+    new URLSearchParams(location.search).get('slow') === '1' ||
+    matchMedia('(prefers-reduced-motion: reduce), (forced-colors: active)').matches;
+  body.classList.add('flight-ready');
+  if (arriving && !calm()) {
+    const entry = /** @type {PerformanceNavigationTiming | undefined} */ (performance.getEntriesByType('navigation')[0]);
+    if (!entry || entry.type === 'navigate') body.classList.add('flight-in');
+  }
+  /** @param {AnimationEvent} event */
+  const finish = event => {
+    if (event.target !== body) return;
+    if (event.animationName === 'ship-leaves') body.classList.remove('flight-out');
+    if (event.animationName === 'ship-arrives') body.classList.remove('flight-in');
+  };
+  body.addEventListener('animationend', finish);
+  body.addEventListener('animationcancel', finish);
+  addEventListener('pagehide', () => body.classList.remove('flight-in', 'flight-out'));
+  document.addEventListener('click', event => {
+    if (event.defaultPrevented || event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    const link = event.target instanceof Element ? event.target.closest('a[href]') : null;
+    if (!(link instanceof HTMLAnchorElement) || (link.target && link.target !== '_self') ||
+        link.hasAttribute('download') || link.relList.contains('external') || calm()) return;
+    if (!link.hostname || !flightDestination(new URL(location.href), new URL(link.href))) return;
+    body.classList.remove('flight-in');
+    body.classList.add('flight-out');
+  });
+}
+
 // The static links remain usable without scripting. On pages with a script, preserve the
 // current book, patron or other section when following either adult view in a new tab.
 export function setupViews() {
@@ -41,6 +87,7 @@ export function setupViews() {
       link.href = seniorLink(new URL(link.href), location.origin);
     }
   }
+  setupFlights(true);
   const mark = () => {
     for (const link of drawer.querySelectorAll('a[data-slow]')) {
       if (!(link instanceof HTMLAnchorElement)) continue;

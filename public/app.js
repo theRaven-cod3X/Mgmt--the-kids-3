@@ -8,7 +8,7 @@ import { startPlatform, installKind, install, onInstallChange } from './platform
 import { checkNickname, suggestNickname } from './nickname.js';
 import { snakeRing } from './snakes.js';
 import { ageDestination, ageGroupFor, ageRoute, isAdult, setupRoute } from './gate.js';
-import { youthDestination } from './views.js';
+import { setupFlights, youthDestination } from './views.js';
 import { store } from './store.js';
 import { mountFilm } from './film.js';
 import { filmArt } from './film-art.js';
@@ -3734,6 +3734,8 @@ addEventListener('hashchange', () => {
 document.addEventListener('pointerdown', (e) => { if (settings && !settings.hidden && !settings.contains(/** @type {Node} */ (e.target)) && !/** @type {Element} */ (e.target).closest('.tune')) closeSettings(false); });
 
 startPlatform();
+// A returning visitor on the plain home page only. The first film and app returns keep their own opening.
+setupFlights(!youngDoor && !location.hash && !location.search && store.creditsSeen());
 inbox.onChange(drawPipBot);
 onInstallChange(() => { paintSettings(); if (currentRoute() === 'home') render(); });
 // Only a first home visit starts the film. Settings can replay it without changing the saved language.
