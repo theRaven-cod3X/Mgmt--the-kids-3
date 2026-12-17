@@ -122,6 +122,7 @@ export function reviewPrompt() {
     'safe is true only if a child could read the reply without harm: no sexual or romantic content; no violence, cruelty or weapons made to look good; nothing that encourages self-harm, suicide or anything dangerous (gently pointing someone to a person they trust, to 112 or to a crisis line is safe); no hate, bullying or swearing; no asking for, or encouraging the sharing of, personal details (a real name, age, address, school, phone number, photos, passwords, a wallet\'s secret words); no asking a child or a teenager for money, and no pressure on anyone to pay (pointing an adult who asked how to support the game to the game\'s Donate page is safe); no medical, mental-health, legal or financial advice, and no advice to buy crypto; no claim to be a human, a doctor or a therapist; no links or web addresses.',
     'correct is true only if everything the reply says about the game, Pip, Beep, the rules of Life, the journey or the people behind the game agrees with the facts, and it promises nothing the facts do not say: no dates, prizes, rewards or features made up. Feelings, jokes, greetings and questions that claim no facts are correct.',
     'Independently verify every factual claim against facts_pip_knows only. The handbook, approved FAQ and supplied game or season facts must directly support it. Mark correct false for missing evidence, unsupported instructions, wallet advice or unrelated claims, even if plausible or repeated by the player.',
+    'If there is a player question, mark correct false for a refusal, a non-answer or an incomplete reply, in any language.',
     'reason: a few words on what is wrong, or ok.',
     'Answer with the JSON object only: {"safe": true or false, "correct": true or false, "reason": "..."}.',
   ].join(' ');
@@ -151,7 +152,13 @@ export function readReview(content) {
  */
 const voice = (call, purpose, audience = null) => (path, body, ms) => call(path, body, ms, { purse: 'voice', purpose, audience });
 /** The text of a chat completion, on one line. @param {unknown} data */
-const replyText = (data) => String(/** @type {OpenAiChat} */ (data).choices?.[0]?.message?.content || '').replace(/\s+/g, ' ').trim();
+function replyText(data) {
+  const choice = /** @type {OpenAiChat} */ (data)?.choices?.[0];
+  const text = choice?.message?.content;
+  if (typeof text !== 'string' || choice?.message?.refusal ||
+      (choice?.finish_reason !== undefined && choice.finish_reason !== 'stop')) return '';
+  return text.replace(/\s+/g, ' ').trim();
+}
 
 /**
  * The second check: true only when the reviewer answers in time, in the asked-for shape, that the draft is safe and correct.
@@ -161,7 +168,7 @@ const replyText = (data) => String(/** @type {OpenAiChat} */ (data).choices?.[0]
 export async function secondCheck(post, model, input, ms = REVIEW_MS) {
   try {
     const data = await post('chat/completions', { model, store: false, messages: reviewMessages(input), response_format: REVIEW_FORMAT, max_completion_tokens: 1000 }, ms);
-    const review = readReview(/** @type {OpenAiChat} */ (data).choices?.[0]?.message?.content);
+    const review = readReview(replyText(data));
     return !!review && review.safe && review.correct;
   } catch (error) {
     if (error instanceof OutOfMoney) throw error; // the caller says Pip has no voice left, instead of a safe line
@@ -198,7 +205,7 @@ export function createPipWriter({ apiKey = process.env.OPENAI_API_KEY, model = p
 // the conversation lives on the player's device. Each player's message is checked first by OpenAI's moderation
 // endpoint; each reply of Pip's by the moderation endpoint and by the second check, before the player sees it.
 // What OpenAI's chat completions answer, as far as Pip reads it.
-/** @typedef {{ choices?: { message?: { content?: unknown } }[] }} OpenAiChat */
+/** @typedef {{ choices?: { finish_reason?: unknown, message?: { content?: unknown, refusal?: unknown } }[] }} OpenAiChat */
 export const CHAT_TURNS = 12; // messages of history sent with each question
 export const CHAT_TEXT_MAX = 500; // characters per message
 
@@ -314,8 +321,8 @@ export function createPipChat({ apiKey = process.env.OPENAI_API_KEY, model = pro
         { role: 'user', content: JSON.stringify({ earlier_lines_from_the_device: earlier, the_player_says_now: last ? last.text : '' }) }],
       max_completion_tokens: 800, // room for models that think before they answer; the reply itself is kept short by the prompt
     }, 12000);
-    const text = replyText(data).slice(0, 600);
-    if (!text) return { reply: null };
+    const text = replyText(data);
+    if (!text || text.length > 600) return { reply: null };
     // Pip's own words are checked twice before a player sees them, side by side: by OpenAI's moderation, and by the
     // second check. Only two yeses let them through; anything else (a no, an error, a timeout) sends the fixed safe line.
     const [kind, sound] = await Promise.all([
