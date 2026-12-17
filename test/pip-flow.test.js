@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { request } from 'node:http';
 import assert from 'node:assert/strict';
 import { PIP_FAQ, PIP_RETHINK, pipAnswer, pipTopic, preparedQuestion } from '../public/pip-chat.js';
 import { inEveryLanguage } from '../public/i18n.js';
@@ -107,4 +108,34 @@ test('the local FAQ is available when either service is offline', async t => {
   const reply = await (await ask('Who is Beep?')).json();
   assert.equal(reply.reply, pipTopic('beep').answer);
   assert.equal(reply.next, 'rules');
+});
+
+test('chat checks the receiving host even with a matching origin or a native app origin', async t => {
+  let calls = 0;
+  const server = createServer({ dbPath: ':memory:', pipWriter: null, pipChat: async () => { calls++; return { reply: 'Hi!' }; } });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  t.after(() => server.close());
+  function send(host, origin, headers = {}, extra = {}) {
+    return new Promise((resolve, reject) => {
+      const req = request({ hostname: '127.0.0.1', port: server.address().port,
+        path: '/api/pip/chat', method: 'POST', headers: { host, ...(origin && { origin }), 'content-type': 'application/json', ...headers } },
+      res => { res.resume(); resolve(res.statusCode); });
+      req.on('error', reject);
+      req.end(JSON.stringify({ adult: true, messages: [{ from: 'you', text: 'Hello' }], ...extra }));
+    });
+  }
+  for (const host of ['malign.me', 'malign.tech', 'shop.malign.tech', 'malign.io', 'gameoflife.digital.example']) {
+    assert.equal(await send(host, 'https://' + host), 403);
+    assert.equal(await send(host, 'https://tauri.localhost'), 403);
+  }
+  const game = 'gameoflife.digital', origin = 'https://' + game;
+  assert.equal(await send(game, undefined), 403);
+  assert.equal(await send(game, origin, { 'content-type': 'text/plain' }), 415);
+  assert.equal(await send(game, origin, { authorization: 'unexpected' }), 400);
+  assert.equal(await send(game, origin, {}, { userId: 'player' }), 400);
+  assert.equal(calls, 0);
+  assert.equal(await send(game, origin), 200);
+  assert.equal(await send('www.' + game, 'https://www.' + game), 200);
+  assert.equal(await send(game, 'tauri://localhost'), 200);
+  assert.equal(calls, 3);
 });
