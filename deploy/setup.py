@@ -196,7 +196,8 @@ def age_subdomains(domains, a):
     out = {'SHOP_KIDS': f'shop.{kids}' if kids else '', 'SHOP_TEENS': f'shop.{teens}' if teens else '', 'SHOP_ADULTS': f'shop.{game}'}
     targets = {'kids': f'https://{kids}' if kids else '', 'teens': f'https://{teens}' if teens else '',
                'adults': f'https://{game}', 'seniors': f'https://{game}/?slow=1'}
-    shops = {'kids': out['SHOP_KIDS'], 'teens': out['SHOP_TEENS'], 'adults': out['SHOP_ADULTS'], 'seniors': out['SHOP_ADULTS']}
+    shops = {'kids': out['SHOP_KIDS'], 'teens': out['SHOP_TEENS'], 'adults': out['SHOP_ADULTS'],
+             'seniors': out['SHOP_ADULTS'] + '/?slow=1'}
     links = [f'seniors.{game}>https://{game}/?slow=1']
     for base, where in ((cross, targets), (shop, {k: f'https://{v}' if v else '' for k, v in shops.items()})):
         if base:
