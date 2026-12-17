@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { AGES, MATCH, siteView, topicFor, viewFor, viewLink, returnStop } from '../crossroads/navigation.js';
+import { AGES, MATCH, marsTopic, siteView, topicFor, viewFor, viewLink, returnStop } from '../crossroads/navigation.js';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 const PAGES = ['crossroads/index.html', 'crossroads/roadmap.html', 'crossroads/map.html', 'crossroads/community.html', 'playground/kids.html', 'playground/teens.html', 'playground/shop.html', 'playground/community.html'];
@@ -112,7 +112,7 @@ test('the view drawer: the four ages at the bottom of every page, each leading t
   }
   const mars = read('crossroads/crossroads.js');
   assert.match(mars, /export const AIMS = \{/);
-  assert.match(mars, /Pip waits on the path for \$\{PATHS\[i\]\.name\.toLowerCase\(\)\}\$\{matched/, 'Pip only waits: a grown-up taps the path');
+  assert.match(mars, /Choose \$\{PATHS\[i\]\.name\} for \$\{matched\[1\]\}/, 'Pip only waits: a grown-up chooses the path');
 });
 
 test('Explore groups every existing map link once and keeps the age chooser out of the tab order', () => {
@@ -292,5 +292,31 @@ test('Pip is coming to each age group and the youth answers work without a chat 
     const page = read('playground/' + age + '-talk.html');
     assert.ok(page.includes('<summary>' + pipTopic('name').question + '</summary><p>' + pipTopic('name').answer + '</p>'));
     assert.doesNotMatch(page, /<form|<input|<textarea|\/api\/pip|openai|firebase|gameoflife\.digital/i);
+  }
+});
+
+test('Mars keeps the chosen topic across adult views and offers age-appropriate alternatives', () => {
+  const youth = {
+    books: ['https://malign.me/pip-books.html', 'https://malign.tech'],
+    shop: ['https://shop.malign.me', 'https://shop.malign.tech'],
+    talk: ['https://malign.me/kids-talk.html', 'https://malign.tech/teens-talk.html'],
+    community: ['https://malign.me/community.html', 'https://malign.tech/community.html'],
+    guide: ['https://malign.io/map.html#kids', 'https://malign.io/map.html#teens'],
+    music: ['https://malign.io/music.html#view-kids', 'https://malign.io/music.html#view-teens'],
+    earth: ['https://malign.io/muse-gaia.html#view-kids', 'https://malign.io/muse-gaia.html#view-teens'],
+  };
+  assert.equal(marsTopic('#books'), 'books');
+  assert.equal(viewFor('', '/', '#books'), '');
+  for (const [topic, [kids, teens]] of Object.entries(youth)) {
+    for (const age of ['adults', 'seniors']) {
+      const matched = MATCH[marsTopic('#' + age + '-' + topic)];
+      assert.equal(matched.kids[0], kids);
+      assert.equal(matched.teens[0], teens);
+      for (const view of ['adults', 'seniors']) assert.equal(matched[view][0], 'https://malign.io/#' + view + '-' + topic);
+    }
+  }
+  for (const hash of ['', '#adults', '#view-seniors', '#kids-shop', '#teens-guide', '#adults-map',
+    '#seniors-constructor', '#adults-__proto__', '#adults-talk?to=elsewhere', '#seniors-shop/more']) {
+    assert.equal(marsTopic(hash), '', hash);
   }
 });
