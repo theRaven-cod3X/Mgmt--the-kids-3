@@ -176,6 +176,27 @@ async function run() {
       assert.equal(await page.locator('#landing').isVisible(), false);
       assert.equal(await page.locator('#play').getAttribute('aria-pressed'), 'false');
     });
+    await check({ reducedMotion: 'reduce' }, async page => {
+      await page.goto(mars + '#kids');
+      await page.locator('.family-link').tap();
+      await page.locator('#give-heart').waitFor();
+      assert.equal(page.url(), mars + 'family.html#view-kids');
+      assert.equal(await page.locator('a[href*="gameoflife.digital"]').count(), 0);
+      for (let i=0; i<3; i++) await page.locator('#give-heart').tap();
+      await page.locator('#family-board.balanced').waitFor();
+      assert.equal(await page.locator('#entries li').count(), 3);
+      await page.locator('#undo-heart').tap();
+      assert.equal(await page.locator('#entries li').count(), 2);
+      await page.locator('#switch-group').tap();
+      assert.equal(await page.locator('#entries li').count(), 0);
+      await page.locator('#give-heart').tap();
+      assert.equal(await page.evaluate(() => localStorage.length + sessionStorage.length), 0);
+      await page.locator('#back-mars').tap();
+      await page.waitForURL(mars + '#kids');
+      await page.goBack();
+      await page.locator('#give-heart').waitFor();
+      assert.equal(await page.locator('#entries li').count(), 0);
+    });
     assert.deepEqual(errors, []);
     console.log('Seniors, reduced motion, step-by-step flight, age gate, cancel and skip passed.');
   } finally { await browser.close(); }
