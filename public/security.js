@@ -78,3 +78,43 @@ export async function googleButton(box, clientId, done, { language = 'en' } = {}
   /** @type {GoogleAccountsApi} */ (window.google).accounts.id.initialize({ client_id: clientId, callback: (r) => done(r.credential), ux_mode: 'popup', use_fedcm_for_prompt: true });
   /** @type {GoogleAccountsApi} */ (window.google).accounts.id.renderButton(box, { theme: 'outline', size: 'large', text: 'continue_with', shape: 'pill', locale: language });
 }
+
+// A separate, non-cacheable browser window is the only page allowed to load Firebase Auth.
+// A stale response must never attach an account to the next player on a shared device.
+/** @param {() => boolean} current @param {boolean} large @returns {Promise<string | null>} */
+export function firebaseCredential(current, large) {
+  return new Promise((resolve, reject) => {
+    if (!current()) return resolve(null);
+    const child = window.open('/firebase-access.html', '_blank', 'popup,width=500,height=770');
+    if (!child) return reject(new Error('Window unavailable'));
+    const origin = location.origin;
+    let ready = false;
+    /** @param {string | null} value */
+    function finish(value) {
+      window.clearInterval(timer);
+      window.removeEventListener('message', receive);
+      window.removeEventListener('pagehide', leave);
+      child?.close();
+      resolve(value);
+    }
+    function leave() { finish(null); }
+    /** @param {MessageEvent} event */
+    function receive(event) {
+      if (event.origin !== origin || event.source !== child || !child) return;
+      if (!current()) return leave();
+      if (event.data?.type === 'vn-firebase-ready' && !ready) {
+        ready = true;
+        child.postMessage({ type: 'vn-firebase-open', large }, origin);
+      } else if (ready && event.data?.type === 'vn-firebase-credential') {
+        const token = event.data.credential;
+        finish(typeof token === 'string' && token.length <= 16384 && token.length > 0 ? token : null);
+      }
+    }
+    const until = Date.now() + 10 * 60_000;
+    const timer = window.setInterval(() => {
+      if (child.closed || !current() || Date.now() >= until) leave();
+    }, 350);
+    window.addEventListener('pagehide', leave);
+    window.addEventListener('message', receive);
+  });
+}

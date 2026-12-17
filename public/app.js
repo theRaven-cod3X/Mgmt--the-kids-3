@@ -25,7 +25,7 @@ import { christmasScene, pipFace, planetScene, sketch, paintBlob } from './scene
 import { qrSvg } from './qr.js';
 import { worldFacts, BADGES } from './traits.js';
 import { inbox, pipName } from './inbox.js';
-import { makePin, turnstile, googleButton } from './security.js';
+import { makePin, turnstile, googleButton, firebaseCredential } from './security.js';
 import { pipAnswer, pipTopic, preparedQuestion, PIP_FAQ, PIP_UNKIND, PIP_CARE, PIP_RETHINK, PIP_VOICELESS } from './pip-chat.js';
 import { t, plain, setLanguage, language, baseLanguage, isAnimal } from './i18n.js';
 import { API_URL, SITE_URL, REPO_URL, STORE_URL, FUNDING, GAME_STARS, LANGUAGES, LANGUAGE_GROUPS, LANGUAGES_WANTED, RTL_LANGUAGES, PLAYER_KINDS, VALUES, PRESET_WORLD, AI_NAME, AI_BOARDS, TEAM_COLORS, MILESTONE, PIP_FRIENDS, HOSTING_REFERRAL, MIN_AGE, SITES, COMMUNITY_OPEN, PRIVACY_CONTACT } from './config.js';
@@ -632,11 +632,12 @@ const enterAs = (p) => unlock(p, () => {
   if (isAdult(p) && signingUp(p)) welcoming = p;
   go(isAdult(p) ? 'play' : 'pip');
 });
-// Signing in, three ways, all to the same kind of account: Google (Google checks the password and its two-step
+// Each provider has its own identity. An existing Google account is never silently linked by e-mail.
+// Firebase uses the browser with a separate 18+ check. The other options are Google (password and two-step
 // verification), MetaMask (the wallet signs a plain message), or a name and a password with no e-mail. The server
 // keeps a keyed hash of the Google number, the address or the name, the player's tag and number, and the bot-check
 // verdict. Never an e-mail, a real name or a photo. The same account opens the forum and the wiki (sso.html).
-/** @param {Player} me @param {import('./api.js').SignIn} r @param {'google' | 'metamask' | 'password'} how */
+/** @param {Player} me @param {import('./api.js').SignIn} r @param {'google' | 'metamask' | 'password' | 'firebase'} how */
 function signedIn(me, r, how) {
   if (store.current() !== me || !isAdult(me) || !me.pin || youngDoor) return;
   // Signing in shares nothing by itself: the sharing box stays as the player left it, unticked for a new player.
@@ -657,6 +658,34 @@ function accountOptions(me) {
       el('div', { class: 'actions' }, button(google ? t('Sign out of Google') : t('Sign out'), async () => { try { await api.signOut(/** @type {string} */ (me.session)); } catch {} me.session = null; me.share = false; me.signedInWith = null; store.save(); render(); }, 'clay'))];
   }
   const human = () => me.humanCheck && me.humanCheck.proof;
+  const firebase = el('div', { hidden: true });
+  const current = () => firebase.isConnected && store.current() === me && !me.session && isAdult(me) && !!me.pin && !youngDoor;
+  remoteConfig().then(c => {
+    if (!c.firebaseAuth || !current()) return;
+    const message = el('p', { class: 'soft', role: 'status' });
+    const sign = button(t('Sign in') + ' · Firebase', async () => {
+      if (!current() || sign.hasAttribute('disabled')) return;
+      sign.setAttribute('disabled', '');
+      message.textContent = t('Signing in…');
+      try {
+        if (inApp()) {
+          const result = await signInThroughBrowser({ human: human(), playerId: me.id });
+          if (current()) signedIn(me, result, howSignedIn(result));
+          return;
+        }
+        const token = await firebaseCredential(current, store.slow());
+        if (!token || !current()) { message.textContent = ''; return; }
+        const result = await api.signInWithFirebase(token, human());
+        if (current()) signedIn(me, result, 'firebase');
+        else await api.signOut(result.session).catch(() => {});
+      } catch {
+        message.textContent = t('Sign-in was cancelled or failed. Try again.');
+      } finally { sign.removeAttribute('disabled'); }
+    }, 'primary');
+    firebase.append(el('div', { class: 'actions' }, sign),
+      el('small', { class: 'soft', text: [t('Email'), 'Google', t('Phone')].join(' · ') }), message);
+    firebase.hidden = false;
+  });
   const box = el('div', { class: 'google-box' }), note = el('p', { class: 'soft', role: 'status' });
   if (inApp()) {
     // In the Android app Google refuses its button (a WebView), so the phone's own browser signs in and hands the app
@@ -739,12 +768,12 @@ function accountOptions(me) {
       el('details', {}, [el('summary', { text: t('Forgot the password?') }), el('label', { for: 'account-code', text: t('Recovery code') }), code,
         el('p', { class: 'soft', text: t('Type the new password in the box above.') }), el('div', { class: 'actions' }, button(t('Set the new password'), recover))]),
       passNote]));
-  return [el('h3', { class: 'key-title', text: t('Pick a key') }), keyRing, panels.google, panels.metamask, panels.password];
+  return [el('h3', { class: 'key-title', text: t('Pick a key') }), firebase, keyRing, panels.google, panels.metamask, panels.password];
 }
 // The three keys, each its own colour; a small drawn key in the game's sticker style.
 /** How a sign-in through the phone's browser was made, for the key it shows. @param {import('./api.js').SignIn & { method?: unknown }} r */
-const howSignedIn = (r) => (r.method === 'metamask' || r.method === 'password' ? r.method : 'google');
-const KEY_COLOURS = /** @type {Record<string, string>} */ ({ google: '#1F5FA8', metamask: '#E2761B', password: '#1F7A45' });
+const howSignedIn = (r) => (r.method === 'firebase' || r.method === 'metamask' || r.method === 'password' ? r.method : 'google');
+const KEY_COLOURS = /** @type {Record<string, string>} */ ({ google: '#1F5FA8', firebase: '#674193', metamask: '#E2761B', password: '#1F7A45' });
 /** @param {string} colour */
 const keyArt = (colour) => `<svg viewBox="0 0 64 32" aria-hidden="true"><circle cx="14" cy="16" r="11" fill="${colour}" stroke="#1E2A44" stroke-width="3"/><circle cx="14" cy="16" r="4" fill="#FBF6EA" stroke="#1E2A44" stroke-width="2"/><path d="M25 16h33M48 16v8M56 16v6" fill="none" stroke="#1E2A44" stroke-width="5" stroke-linecap="round"/><path d="M25 16h33M48 16v8M56 16v6" fill="none" stroke="${colour}" stroke-width="2.5" stroke-linecap="round"/></svg>`;
 /** @returns {Record<string, string>} */
@@ -1984,7 +2013,7 @@ const pages = {
         el('div', { class: 'actions' }, button(t('Use this address'), useCustom)), customError,
         message];
     // Sharing is opt-in: the box starts unticked for a new player, and an unticked player's games are never sent.
-    const googleBody = [...accountOptions(me),
+    const googleBody = [...(adult && me.pin ? accountOptions(me) : []),
       el('label', { class: 'check' }, [el('input', { id: 'share', type: 'checkbox', checked: !!me.share && !!me.session, disabled: !me.session, onchange: (e) => { me.share = /** @type {HTMLInputElement} */ (e.target).checked; store.save(); } }), el('span', { text: t('Allow sharing') + ' · ' + t('Review each result before sharing it.') })]),
       me.session ? null : el('small', { class: 'soft', text: t('Only signed-in players can share games. Without it, everything stays on this device.') })];
     // One way of keeping a player: a drawing, a name, one line. With a `body` it unfolds when tapped.
@@ -2008,7 +2037,7 @@ const pages = {
       track,
       el('div', { class: 'keeps' }, [
         way('device', 'device', t('This device'), t('Your player lives only here, under a random number: {id}.', { id: me.id.slice(0, 8) }), null, true),
-        way('google', 'cloud', t('An account'), COMMUNITY_OPEN ? t('Google, MetaMask, or a name and a password. The same account opens the forum and the wiki.') : t('Google, MetaMask, or a name and a password.'), googleBody, !!me.session),
+        way('google', 'cloud', t('An account'), (serverFacts?.firebaseAuth ? 'Firebase · ' : '') + (COMMUNITY_OPEN ? t('Google, MetaMask, or a name and a password. The same account opens the forum and the wiki.') : t('Google, MetaMask, or a name and a password.')), googleBody, !!me.session),
         adult ? way('wallet', 'crypto', t('Cosmos wallet'), me.wallet ? shortAddress(me.wallet) : '', walletBody, !!me.wallet)
           : way('wallet', 'crypto', t('Cosmos wallet'), t('Crypto is for players of 18 and over.'), null, false),
       ]),
@@ -2258,6 +2287,7 @@ const pages = {
       el('p', { class: 'alignment align-' + alignment(mine.wins, mine.games) }, [faceEl(moodOf(mine.wins, mine.games), (n) => t('Mood: {m}', { m: t(n) })), ' ' + t('Your alignment against {ai}: {a}.', { ai: AI_NAME, a: { good: t('good'), neutral: t('neutral'), evil: t('evil') }[alignment(mine.wins, mine.games)] }) + ' ' + t('Beep is the opposite of you: {ai} is {b}.', { ai: AI_NAME, b: { good: t('evil'), neutral: t('neutral'), evil: t('good') }[alignment(mine.wins, mine.games)] })]),
       el('div', { class: 'actions' }, [link(t('Nickname and colour'), '#you'), link(me.pin ? t('Change PIN') : t('Choose your PIN'), '#pin'), link(t('Add a friend'), '#new', 'primary'), link(t('Community board'), '#leaderboard'), link(t('Share the game'), '#invite')]),
       el('p', { class: 'soft' }, [t('What matters to you most?') + ' ' + (me.value ? valueLabel(me.value) : '…') + '. ', el('a', { href: '#matters', text: t('Change my answer') })]),
+      ...(me.signedInWith === 'firebase' ? [el('p', { class: 'soft', text: t('Firebase keeps the email address or phone number you use to sign in. Delete your game account first, then delete the sign-in separately in Firebase.') })] : []),
       el('h2', { class: 'section small', text: t('How you are remembered') }),
       kindPicker(kindsOf(me), (picks) => { me.profileTypes = picks; me.profileType = picks[0] || null; store.save(); }, { allowCrypto: isAdult(me) }),
       el('h2', { class: 'section small', text: t('Friends') }),
@@ -2550,14 +2580,22 @@ const pages = {
 
   // Everything that is not the game itself lives on this one page, so the top bar is the only navigation.
   about() {
+    const removeLogin = el('div', { hidden: true });
+    if (!youngDoor) remoteConfig().then(settings => {
+      if (!settings.firebaseAuth || !removeLogin.isConnected || youngDoor) return;
+      const href = (inApp() ? SITE_URL : '') + '/firebase-access.html#delete' + (store.slow() ? '-large' : '');
+      removeLogin.append(el('a', { class: 'btn', href, text: t('Delete Firebase sign-in'), target: '_blank', rel: 'noopener noreferrer' }));
+      removeLogin.hidden = false;
+    });
     const privacy = [
       t('Nothing is published automatically.'),
       plain('We do not fingerprint devices or people, and we set no tracking cookies.'),
       t('The game is for ages 18 and over.'),
-      plain('Your games stay on this device unless you sign in (with Google, MetaMask, or a name and a password) and choose to add your mosaics to the public gallery. Only then do we save the two drawings, the prophecy and the mosaic. Switch on Allow sharing under Players to see the Share button. Review and confirm each result separately.'),
+      plain('Your games stay on this device unless you sign in and choose to add your mosaics to the public gallery. Only then do we save the two drawings, the prophecy and the mosaic. Switch on Allow sharing under Players to see the Share button. Review and confirm each result separately.'),
+      t('Firebase keeps the email address or phone number you use to sign in. Delete your game account first, then delete the sign-in separately in Firebase.'),
       plain('Each player sets a 4-digit PIN. It stays on this device as a scrambled code, never the digits.'),
-      plain('New players take a quick bot check from Cloudflare (Turnstile). Its answer (possibly human, not verified, or an AI by its own word) is kept only if you sign in with Google.'),
-      plain('Signing in with Google: Google checks your password and two-step verification. We keep a scrambled form of your Google account number, your random player tag and number, and the bot-check answer with its date. Never your email, name or photo.'),
+      plain('New players take a quick bot check from Cloudflare (Turnstile). Its answer (possibly human, not verified, or an AI by its own word) is kept only if you sign in.'),
+      plain('The original Google sign-in opens a different game account from Google through Firebase. Google checks your password and two-step verification. We keep a scrambled form of your Google account number, your random player tag and number, and the bot-check answer with its date. Never your email, name or photo.'),
       plain('Signing in with MetaMask: your wallet signs a plain message. We keep a scrambled form of the address, never the address itself. Signing in with a name and a password: we keep a scrambled form of the name and a one-way hash of the password and of your recovery code. No e-mail is asked, so the recovery code is the only way back.'),
       plain('The forum and the wiki can sign you in with this account. When you say yes, the site learns your public name and a number that means you to that site only, nothing else.'),
       plain('A wallet is saved with your games only once you have proven it is yours with a signature, by joining the DAO. If you choose to share what matters to you most and your age group, those are saved with your games too. The gallery never shows any of them.'),
@@ -2578,8 +2616,8 @@ const pages = {
     ];
     // Who else handles data for the game (processors and other companies), and for how long anything is kept.
     const others = [
-      plain('Hostinger hosts our server in a data centre in the European Union. Everything the server keeps is stored there.'),
-      plain('Google, only if you sign in with Google: its sign-in screen sees your network address and browser, and checks your password. If the server keeps its data in Google Firebase, that is in an EU location.'),
+      plain('The game keeps its records on Hostinger or in an EU Firestore database. Authentication is a separate Google service.'),
+      plain('Google handles optional Google and Firebase sign-ins. Its sign-in services see your network address and browser. Firebase can send a signed proof containing contact details to the game. The game keeps a coded identifier. The Firebase SDK may store technical information and dates in the browser. Phone sign-in also uses reCAPTCHA and Google keeps the number for abuse prevention.'),
       plain('Cloudflare, for the Turnstile bot check a new player takes: it sees your network address and browser while it checks.'),
       plain('OpenAI, when it is switched on: it writes Pip’s replies, checks nicknames that will be shown, and answers your chat with Pip the Bot. It receives only what is listed above. For each call we count what it cost, never what was said, so that the money for it never runs over. OpenAI is in the United States; the transfer rests on its data processing terms with the EU’s standard contractual clauses.'),
       plain('The forum’s e-mail provider, once the forum opens: it sends the forum’s e-mails to the people who run it. Members who sign in with their game account have no real e-mail address on the forum, so it receives none of theirs.'),
@@ -2621,7 +2659,7 @@ const pages = {
     return column([
       kicker(t('About')), el('h1', { text: plain('What we keep, and what we never see') }),
       el('div', { class: 'actions' }, [link(t('The little book'), '#manual', 'primary'), link(t('Roadmap'), '#roadmap')]),
-      list(privacy.slice(0, 3)),
+      list(privacy.slice(0, 3)), removeLogin,
       // Who answers for the data, and where to write (the GDPR's Art. 13): one setting, PRIVACY_CONTACT in config.js.
       el('p', { class: 'privacy-contact' }, [plain('{controller} makes this game and answers for your data (the controller). Write to', { controller: PRIVACY_CONTACT.controller }) + ' ',
         el('a', { href: `mailto:${PRIVACY_CONTACT.email}`, text: PRIVACY_CONTACT.email }), ' ' + plain('about your data, your rights, or a report.')]),

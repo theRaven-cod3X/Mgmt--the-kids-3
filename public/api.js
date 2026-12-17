@@ -32,7 +32,7 @@ import { REPORT_REF, REPORT_STATUSES } from './reports.js';
  * @typedef {Mosaic & { deleteToken: string, pip: string | null, facts?: import('./traits.js').Facts }} SavedMosaic
  * @typedef {{ mosaics: Mosaic[], next: string | null }} MosaicPage
  * @typedef {{ moderated?: 'care' | 'unkind', reply?: string | null, topic?: string, next?: string, voiceless?: { until: string | null } }} PipReply
- * @typedef {{ turnstileSiteKey: string | null, googleClientId: string | null, accountsRequired: boolean }} ServerConfig
+ * @typedef {{ turnstileSiteKey: string | null, googleClientId: string | null, accountsRequired: boolean, firebaseAuth?: boolean }} ServerConfig
  * @typedef {{ verdict: string, proof: string | null }} HumanVerdict
  * @typedef {{ session: string, expiresAt: string, tag: string, userId: string, human: string, created: boolean, method?: string }} SignIn method: how the account signs in (the app's sign-in through the browser says it)
  * @typedef {{ code: string, expiresAt: string }} AppCode A one-time code for the Android app (server/app-link.js)
@@ -84,7 +84,7 @@ export const SHAPES = {
   mosaic: isMosaic,
   saved: (a) => isMosaic(a) && isObject(a) && text(a.deleteToken) && TOKEN.test(/** @type {string} */ (a.deleteToken)) && textOrNull(a.pip, 400) && (a.facts === undefined || isFacts(a.facts)),
   page: (a) => isObject(a) && Array.isArray(a.mosaics) && a.mosaics.length <= 50 && a.mosaics.every(isMosaic) && textOrNull(a.next, 40),
-  config: (a) => isObject(a) && textOrNull(a.turnstileSiteKey, 200) && textOrNull(a.googleClientId, 200) && typeof a.accountsRequired === 'boolean',
+  config: (a) => isObject(a) && textOrNull(a.turnstileSiteKey, 200) && textOrNull(a.googleClientId, 200) && typeof a.accountsRequired === 'boolean' && (a.firebaseAuth === undefined || a.firebaseAuth === true),
   verdict: (a) => isObject(a) && ['possibly-human', 'unverified', 'ai', 'unchecked'].includes(/** @type {string} */ (a.verdict)) && textOrNull(a.proof, 200),
   signIn: (a) => isObject(a) && text(a.session) && SESSION.test(/** @type {string} */ (a.session)) && text(a.expiresAt, 40) && text(a.tag) && PLAYER_TAG.test(/** @type {string} */ (a.tag))
     && text(a.userId) && PLAYER_NUMBER.test(/** @type {string} */ (a.userId)) && text(a.human, 20) && typeof a.created === 'boolean'
@@ -137,6 +137,8 @@ export const api = {
   // The player's tag is made by the server and comes back in the answer: the browser does not choose it.
   /** @type {(credential: string, human: string | null | undefined) => Promise<SignIn>} */
   signInWithGoogle: (credential, human) => checked(call('/account/google', { method: 'POST', body: JSON.stringify({ credential, human }) }), 'signIn'),
+  /** @type {(credential: string, human: string | null | undefined) => Promise<SignIn>} */
+  signInWithFirebase: (credential, human) => checked(call('/account/firebase', { method: 'POST', cache: 'no-store', body: JSON.stringify({ adult: true, credential, human }) }), 'signIn'),
   // MetaMask: the words to sign (Sign-In with Ethereum), then the signature. Only a keyed hash of the address is kept.
   /** @type {(address: string) => Promise<{ nonce: string, message: string, expiresAt: string }>} */
   walletChallenge: (address) => checked(call('/account/wallet/challenge', { method: 'POST', body: JSON.stringify({ address }) }), 'challenge'),
