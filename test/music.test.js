@@ -146,5 +146,6 @@ test('the game remembers volume but only an explicit music control can start pla
   assert.match(app, /sound\.setVolume\(store\.musicVolume\(\)\)/);
   assert.match(app, /async function toggleMusic\(\) \{[^}]*await sound\.turnOn\(\)/);
   assert.equal(app.match(/sound\.turnOn\(/g)?.length, 1);
-  assert.equal(app.match(/onclick: toggleMusic/g)?.length, 2);
+  assert.match(app, /class: 'theme listen', onclick: toggleMusic/);
+  assert.equal(app.match(/onclick: toggleMusic/g)?.length, 3, 'header, drawer and settings');
 });
