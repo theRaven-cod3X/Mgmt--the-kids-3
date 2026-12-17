@@ -1,4 +1,5 @@
 import { t } from './i18n.js';
+import { SITES } from './config.js';
 import { sound } from './sound.js';
 import { store } from './store.js';
 import { handbookText } from './handbook.js';
@@ -61,6 +62,14 @@ export function groupNavigation(nav, route, close) {
   const play = section(t('Play'), ['home','play','practice','gallery','leaderboard']);
   if (route === 'practice') play.querySelector('[href="#practice"]')?.setAttribute('aria-current','page');
   const discover = section(t('Discover'), ['howto','games','friends','stations']);
+  // Use real destinations for keyboard navigation, copied links and new tabs.
+  // Never reuse the current player's URL, fragment or invitation.
+  const large = store.slow();
+  const map = document.createElement('a'), books = document.createElement('a');
+  map.href = SITES.crossroads + '/map.html#' + (large ? 'seniors' : 'adults');
+  map.rel = 'noreferrer'; map.textContent = t('Map');
+  books.href = 'books.html' + (large ? '?slow=1' : ''); books.textContent = t('Books');
+  discover.append(map, books);
   const music = section(t('Music'), ['music','credits']);
   const community = section(t('Community'), ['community','inbox','invite','donate']);
   const settings = section(t('Settings'), ['about']);

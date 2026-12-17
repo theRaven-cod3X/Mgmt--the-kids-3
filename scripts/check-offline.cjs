@@ -73,6 +73,7 @@ async function run() {
     await check({}, async page => {
       await page.goto(base + '/#pip');
       await page.locator('.view-pip').waitFor();
+      assert.equal(await page.locator('#nav a').count(), 0, 'no game menu on the youth fallback');
       assert.equal(await page.locator('.connection-note').count(), 0);
       assert.equal(await page.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).length), 0);
       assert.deepEqual(await page.evaluate(() => caches.keys()), []);
@@ -83,6 +84,11 @@ async function run() {
       await page.goto(base + '/#practice');
       await page.locator('.view-practice').waitFor();
       await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+      await page.locator('.gear').press('Enter');
+      const drawer = page.locator('#nav.open');
+      assert.equal(await drawer.getByRole('link', { name: 'Books', exact: true }).getAttribute('href'), 'books.html');
+      assert.equal(await drawer.getByRole('link', { name: 'Map', exact: true }).getAttribute('href'), 'https://malign.io/map.html#adults');
+      await page.keyboard.press('Escape');
       const urls = await page.evaluate(async () => {
         for (const url of ['/sso.html?state=sample', '/app-sign-in.html?state=sample', '/app/return?state=sample',
           '/api/config', '/index.html?invite=sample', '/?slow=1', '/forum.html?slow=1', '/wiki.html?slow=1&extra=sample']) {
@@ -118,6 +124,16 @@ async function run() {
       await page.locator('#view .person[lang="en"]').first().click();
       await page.locator('.view-home').waitFor();
       await page.locator('html.slow.device-offline').waitFor({ state: 'attached' });
+      await page.locator('.gear').press('Enter');
+      assert.equal(await drawer.getByRole('link', { name: 'Map', exact: true }).getAttribute('href'), 'https://malign.io/map.html#seniors');
+      await drawer.getByRole('link', { name: 'Books', exact: true }).press('Enter');
+      await page.locator('html.slow .codes-links').waitFor();
+      assert.equal(page.url(), base + '/books.html?slow=1');
+      await page.locator('.codes-links').getByRole('link', { name: 'Community', exact: true }).click();
+      await page.locator('html.slow .codes-links').waitFor();
+      assert.equal(page.url(), base + '/community.html?slow=1');
+      await page.getByRole('link', { name: 'Violet Night home' }).click();
+      await page.locator('.view-home').waitFor();
       disconnected = false;
       await context.setOffline(false);
       await page.locator('.connection-note').filter({ hasText: 'Back online.' }).waitFor();
