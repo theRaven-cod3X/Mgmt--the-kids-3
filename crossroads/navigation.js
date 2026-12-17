@@ -34,6 +34,13 @@ export function topicFor(page, shop) {
   return shop ? 'shop' : 'home';
 }
 
+// Only these named stops can carry a topic through Mars. Other fragments still select at most a view.
+/** @param {string} hash */
+export function marsTopic(hash) {
+  if (hash === '#books') return 'books'; // The general entrances have no preferred age.
+  return /^#(?:adults|seniors)-(shop|books|talk|guide|community|music|earth)$/.exec(hash)?.[1] || '';
+}
+
 // A grown-up chooses a destination on Mars. No automatic navigation from a view change.
 /** @type {Record<string, Record<string, [string, string]>>} */
 export const MATCH = {
@@ -41,10 +48,16 @@ export const MATCH = {
     adults: ['https://malign.io/#adults-community', 'the community through Mars'], seniors: ['https://malign.io/#seniors-community', 'the community through Mars'] },
   talk: { kids: ['https://malign.me/kids-talk.html', 'their talk corner'], teens: ['https://malign.tech/teens-talk.html', 'their talk corner'],
     adults: ['https://malign.io/#adults-talk', 'the forum through Mars'], seniors: ['https://malign.io/#seniors-talk', 'the forum through Mars'] },
-  shop: { kids: ['https://shop.malign.me', 'the kids’ shop'], teens: ['https://shop.malign.tech', 'the teens’ shop'],
+  shop: { kids: ['https://shop.malign.me', 'the kids’ idea box'], teens: ['https://shop.malign.tech', 'the teens’ idea box'],
     adults: ['https://malign.io/#adults-shop', 'the grown-ups’ shop through Mars'], seniors: ['https://malign.io/#seniors-shop', 'the grown-ups’ shop through Mars'] },
   books: { kids: ['https://malign.me/pip-books.html', 'Pip’s little books'], teens: ['https://malign.tech', 'Pip’s workshop'],
     adults: ['https://malign.io/#adults-books', 'the books through Mars'], seniors: ['https://malign.io/#seniors-books', 'the books through Mars'] },
+  guide: { kids: ['https://malign.io/map.html#kids', 'the garden map'], teens: ['https://malign.io/map.html#teens', 'the workshop map'],
+    adults: ['https://malign.io/#adults-guide', 'the guide through Mars'], seniors: ['https://malign.io/#seniors-guide', 'the guide through Mars'] },
+  music: { kids: ['https://malign.io/music.html#view-kids', 'Pip’s music'], teens: ['https://malign.io/music.html#view-teens', 'Pip’s music'],
+    adults: ['https://malign.io/#adults-music', 'the patron of music through Mars'], seniors: ['https://malign.io/#seniors-music', 'the patron of music through Mars'] },
+  earth: { kids: ['https://malign.io/muse-gaia.html#view-kids', 'Gaia’s story'], teens: ['https://malign.io/muse-gaia.html#view-teens', 'Gaia’s story'],
+    adults: ['https://malign.io/#adults-earth', 'the patron of Earth through Mars'], seniors: ['https://malign.io/#seniors-earth', 'the patron of Earth through Mars'] },
   map: { kids: ['https://malign.io/map.html#kids', 'their island'], teens: ['https://malign.io/map.html#teens', 'their island'],
     adults: ['https://malign.io/map.html#adults', 'their island'], seniors: ['https://malign.io/map.html#seniors', 'their island'] },
   home: { kids: ['https://malign.me', 'Pip’s garden'], teens: ['https://malign.tech', 'Pip’s workshop'],

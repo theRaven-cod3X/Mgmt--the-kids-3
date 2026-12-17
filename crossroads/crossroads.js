@@ -3,7 +3,7 @@
 // for help, and the place where the visitor can play with him opens. A path without a project yet says "coming soon".
 // No cookies, no storage, no network call of its own: choosing a path only follows a link.
 import { seasonLine } from './season.js';
-import { viewFor } from './navigation.js';
+import { MATCH, marsTopic, viewFor } from './navigation.js';
 
 // Where each path lands, and what Pip finds there. null would mean "Pip is still building it": the path then says
 // "coming soon" and brings him back to Mars. Seniors land in the same game, in its slow play: a calmer pace and
@@ -25,7 +25,7 @@ export const AIMS = {
   community: { adults: ['https://gameoflife.digital/community.html', 'the community'], seniors: ['https://gameoflife.digital/community.html?slow=1', 'the community'] },
   music: { adults: ['https://gameoflife.digital/patron-music.html', 'the patron of music'], seniors: ['https://gameoflife.digital/patron-music.html?slow=1', 'the patron of music'] },
   earth: { adults: ['https://gameoflife.digital/patron-earth.html', 'the patron of Earth'], seniors: ['https://gameoflife.digital/patron-earth.html?slow=1', 'the patron of Earth'] },
-  shop: { adults: ['https://shop.gameoflife.digital', 'the grown-ups’ shop'], seniors: ['https://shop.gameoflife.digital/?slow=1', 'the grown-ups’ shop'] },
+  shop: { adults: ['https://shop.gameoflife.digital', 'the bookshop'], seniors: ['https://shop.gameoflife.digital/?slow=1', 'the bookshop'] },
 };
 /** where each path leads now: its own place, or the page the view switch asked for @type {Record<string, [string | null, string]>} */
 const aim = Object.fromEntries(PATHS.map((p) => [p.key, [p.to, p.place]]));
@@ -96,6 +96,8 @@ function layout() {
   if (!w || !h) return;
   space.setAttribute('viewBox', `0 0 ${w.toFixed(1)} ${h.toFixed(1)}`);
   const top = words.getBoundingClientRect().bottom - box.top + 6, bottom = paths.getBoundingClientRect().top - box.top - 4;
+  // When the path labels wrap on short screens, keep the prompt clear of the drawing.
+  space.style.visibility = bottom - top < 52 ? 'hidden' : '';
   const room = Math.max(90, bottom - top);
   const k = Math.max(0.55, Math.min(room / 175, w / 400, 1.45));
   at.k = k;
@@ -212,28 +214,36 @@ PATHS.forEach((p, i) => {
 function waitOn() {
   if (flying) backOnMars();
   const key = viewFor('', location.pathname, location.hash);
-  const topic = /^#(?:adults|seniors)-(\w+)$/.exec(location.hash)?.[1];
+  const topic = marsTopic(location.hash);
+  // All four paths keep the topic. Only Mars knows the adult landing URLs. The youth paths
+  // use the same local alternatives as the age switch, even for a copied link or new tab.
+  const stops = topic ? { ...MATCH[topic], ...AIMS[topic] } : null;
   const i = PATHS.findIndex((p) => p.key === key);
   for (const b of paths.children) b.classList.remove('waiting');
-  // every path back to its own place, then the one asked for aimed at its matching page
   const aimAt = (/** @type {number} */ j, /** @type {[string | null, string]} */ where) => {
     const p = PATHS[j], b = /** @type {HTMLAnchorElement} */ (paths.children[j]);
     aim[p.key] = where;
+    b.children[1].textContent = stops ? p.who + ' · ' + where[1] : p.who;
     if (where[0]) { b.href = where[0]; b.setAttribute('aria-label', `${p.name}, ${p.who}: fly to ${where[1]}`); }
   };
   PATHS.forEach((p, j) => {
     if ((key === 'kids' || key === 'teens') && (p.key === 'adults' || p.key === 'seniors')) {
       aimAt(j, ['#' + p.key, 'the ' + p.key + ' path on Mars']);
-    } else aimAt(j, [p.to, p.place]);
+    } else aimAt(j, stops?.[p.key] || [p.to, p.place]);
   });
-  if (i < 0) { light(null); ask.textContent = question; return; }
-  const matched = topic && Object.hasOwn(AIMS, topic) && AIMS[topic][key];
-  const b = /** @type {HTMLElement} */ (paths.children[i]);
-  if (matched) aimAt(i, matched);
-  b.classList.add('waiting');
-  light(PATHS[i].key);
-  b.focus({ preventScroll: true });
-  ask.textContent = `Pip waits on the path for ${PATHS[i].name.toLowerCase()}${matched ? `, to ${matched[1]}` : ''}. Tap it, and he flies.`;
+  if (i < 0) {
+    light(null);
+    ask.textContent = topic === 'books' ? 'Which path to the books?' : question;
+  } else {
+    const matched = stops?.[key];
+    const b = /** @type {HTMLElement} */ (paths.children[i]);
+    b.classList.add('waiting');
+    light(PATHS[i].key);
+    b.focus({ preventScroll: true });
+    ask.textContent = matched ? `Choose ${PATHS[i].name} for ${matched[1]}.`
+      : `Pip waits on the path for ${PATHS[i].name.toLowerCase()}. Tap it, and he flies.`;
+  }
+  layout();
 }
 const ask = /** @type {HTMLElement} */ (document.querySelector('.ask'));
 const question = ask.textContent;
@@ -241,7 +251,6 @@ addEventListener('hashchange', waitOn);
 // Coming back with the browser's Back button brings the page back as it was left: Pip on Earth, the paths asleep.
 // Put him back on Mars so he can fly again.
 addEventListener('pageshow', (event) => { if (event.persisted || flying) { backOnMars(); waitOn(); } });
-layout();
 waitOn();
 // The fonts and the paths may settle a moment later: measure again then.
 requestAnimationFrame(() => { if (!flying) layout(); });

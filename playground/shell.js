@@ -4,7 +4,7 @@
 // On top of that, the same for every site: the age switch (who's flying?), a short opening card, a short flight
 // between places, a flight map with Pip's ship where you are, and the credits.
 import { saucer } from './pip-help.js';
-import { AGES, MATCH, siteView, topicFor, viewFor, viewLink, returnStop } from './navigation.js';
+import { AGES, MATCH, marsTopic, siteView, topicFor, viewFor, viewLink, returnStop } from './navigation.js';
 
 const MUSIC = 'https://malign.io/music.html';
 const SHORT = { '⭐': 'Heroes', '✨': 'Muses', '🎵': 'Music' };
@@ -50,8 +50,8 @@ const ship = (/** @type {string} */ className) => drawing('-52 -42 104 78', sauc
 // Four ages, the crossroads' four flight paths. Kids and teenagers have their own sites and go straight there. The
 // adults' and seniors' game is never linked from here: those two lead to Mars, where Pip waits on that flight path
 // and a grown-up taps it. On a kids' or a teenagers' page they wear a padlock and say so.
-const topic = topicFor(page, cls.contains('shop'));
-const reading = cls.contains('journey') && topic === 'home';
+const pageTopic = topicFor(page, cls.contains('shop'));
+const reading = cls.contains('journey') && pageTopic === 'home';
 let age = viewFor(native || shopView, page, location.hash);
 const calm = () => reduced.matches || age === 'seniors';
 const ages = el('nav', { class: 'vn-ages', 'aria-label': 'Who’s flying? Choose an age' }, [
@@ -316,6 +316,8 @@ const shared = [...document.links]
   .filter((a) => (a.hostname === 'malign.io' || a.hostname === 'malign.shop') && (!a.hash || /^#adults-(earth|music)$/.test(a.hash)) && a.getAttribute('aria-current') !== 'page')
   .map((a) => ({ a, href: a.href }));
 function showView() {
+  // On Mars a change of view keeps the pending stop. Recompute it after Back and fragment changes.
+  const topic = (home && marsTopic(location.hash)) || pageTopic;
   age = viewFor(native || shopView, page, location.hash);
   cls.toggle('vn-larger', age === 'seniors');
   const young = age === 'kids' || age === 'teens';
@@ -330,7 +332,7 @@ function showView() {
   }
   /** @type {HTMLElement} */ (viewButton.querySelector('.vn-view-word')).textContent = now?.name || 'View';
   for (const a of AGES) {
-    const mine = a.key === age && !(topic === 'shop' && !native && !bookshop);
+    const mine = a.key === age && !(pageTopic === 'shop' && !native && !bookshop);
     const resizeShop = bookshop && (a.key === 'adults' || a.key === 'seniors');
     const locked = !why.hidden && (a.key === 'adults' || a.key === 'seniors');
     const [href, to] = MATCH[topic][a.key];
