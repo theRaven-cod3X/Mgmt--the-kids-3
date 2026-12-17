@@ -122,6 +122,19 @@ test('a pending PIN check fails closed if another tab locks or removes that play
   assert.deepEqual(list(), []);
 });
 
+test('a late update from the preceding tab does not swallow the fifth wrong PIN', async (t) => {
+  const { list } = device(t);
+  const a = await open(), first = adult(a, 'Fern'), correct = digits();
+  first.pin = await makePin(correct);
+  a.save();
+  const b = await open(), copy = b.list()[0];
+  const pending = b.checkPin(copy, String(Number(correct) + 1).slice(-4));
+  first.pinLock = { fails: 4, until: 0 };
+  a.save();
+  assert.ok((await pending).lockedFor > 0);
+  assert.equal(list()[0].pinLock.fails, 5);
+});
+
 test('a visit can still use its own in-memory player when browser storage and locks are blocked', async (t) => {
   const { data } = device(t);
   const blocked = () => { throw new DOMException('blocked', 'SecurityError'); };
