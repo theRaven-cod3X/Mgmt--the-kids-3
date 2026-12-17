@@ -591,6 +591,14 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
         parentId: parent ? parent.id : null, level, size, team, userId, end: endState(run),
       };
       game.proof = gameProof(game);
+      // Share is a per-result action in the adult game. An age answer is optional.
+      // Do not retain extra facts for anonymous uploads or a legacy youth age band.
+      const facts = worldFacts(run, start);
+      const site = adultOrigin(req.headers.host);
+      if (signedIn && site && (origin === site || APP_ORIGINS.has(origin)) &&
+          (answers.ageGroup === undefined || (game.ageGroup && game.ageGroup !== '16-17'))) {
+        game.worldFacts = { schema: 1, ...facts };
+      }
       try { await store.saveGame(/** @type {Game} */ (game)); } catch { return send(res, 503, { error: 'The game could not be saved right now. It is kept on your device.' }); }
       // A wallet's last game is all the back office keeps about play: it tells an active member from a sleeping one.
       if (wallet) office.wallets.seen(wallet);
@@ -606,7 +614,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
         } catch { pip = null; }
       }
       // The world's own facts (how long, how crowded, what was left): measured from the run, never about the player.
-      return send(res, 201, { ...publicRow(/** @type {Game} */ (game), await hiddenNow()), deleteToken: token, pip, facts: worldFacts(run, start) });
+      return send(res, 201, { ...publicRow(/** @type {Game} */ (game), await hiddenNow()), deleteToken: token, pip, facts });
     }
 
     // The gallery, newest first. ?kinds=crypto,public shows only games from wallet players, public profiles, or either.
@@ -791,7 +799,8 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
       const a = signedIn.account, profile = a.wallet ? await store.getProfile(a.wallet) : null;
       const games = (await store.gamesOf(a.tag)).map((g) => ({ id: g.id, createdAt: g.createdAt, small: g.small, big: g.big, guess: g.guess, alive: g.alive, right: g.right,
         generations: g.generations, levels: g.levels, team: g.team, level: g.level, size: g.size, parent: g.parentId, ageGroup: g.ageGroup, value: g.value,
-        wallet: g.wallet, public: g.isPublic, name: g.publicName, proof: g.proof }));
+        wallet: g.wallet, public: g.isPublic, name: g.publicName, proof: g.proof,
+        ...(g.worldFacts ? { worldFacts: g.worldFacts } : {}) }));
       return send(res, 200, { format: 'violent-night-account/v1', exportedAt: now().toISOString(), pipAllowance: pip.balance(a.id),
         account: { userId: a.userId, human: a.human, humanAt: a.humanAt, signsInWith: a.mfa, team: a.team ?? null, wallet: a.wallet ?? null, createdAt: a.createdAt, lastAt: a.lastAt },
         games, dao: profile ? { address: profile.address, handle: profile.handle, name: profile.name, publicKey: profile.publicKey, joinedAt: profile.joinedAt } : null,
