@@ -74,3 +74,16 @@ Shared memory is limited to five public FAQ records. No generated text, original
 records may enter Firebase. See docs/PIP.md and the Hostinger configuration in deploy/HOSTINGER.md.
 Local tests use simulated OpenAI responses and the Firestore emulator. Real model availability, prices,
 processor terms, a separate EU database, IAM and the actual VPS environment still need operator checks.
+
+## Pip’s signal from Mars and release checks
+
+The comparison on Music for SAUL starts from the selected tune's original pattern. Reveal stays
+silent. Hear both plays two bars once, while Play still plays eight. Keep the two boards usable
+without sound and the lullaby example readable without JavaScript. The game handbook now covers
+the activity in all 34 translations.
+
+The senior shop shortcut needs the same larger-text setting as the senior game. Keep the standalone
+Caddy installer’s case-sensitive list aligned with tools/library/published.json. Verify every file by
+hash even with exact routing. Local simulations do not fulfil the private EU upload and clean restore
+requirement. Keep this release under review until the operator verifies those steps and the VPS,
+and the Assembly approves the exact release commit under docs/CHANGES-BY-VOTE.md.

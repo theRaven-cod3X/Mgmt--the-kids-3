@@ -2,6 +2,9 @@
 /** @type {Record<string, Record<string, string>>} each language's sentences, keyed by the English sentence */
 const WORDS = {
  "cs": {
+  "On Music for SAUL, guess how many cells will glow after 16 beats. More, fewer or the same?": "Na stránce Music for SAUL zkus odhadnout, kolik buněk bude svítit po 16 dobách. Více, méně, nebo stejně?",
+  "Compare the starting board with the next one.": "Porovnej počáteční hrací plochu s tou následující.",
+  "Play both patterns once. Press Stop to end the music.": "Přehraj si oba vzory jednou. Hudbu zastavíš tlačítkem Stop.",
   "Community": "Komunita",
   "The forum and the guide, for adults: talk about the game, and read the Charter of the DAO. Until they open, a demo of both explains the project.": "Fórum a průvodce, pro dospělé: povídejte si o hře a čtěte Chartu DAO. Než se otevřou, ukázka obou vysvětluje projekt.",
   "Kids": "Děti",
@@ -872,6 +875,9 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat s Pip Botem"
  },
  "sk": {
+  "On Music for SAUL, guess how many cells will glow after 16 beats. More, fewer or the same?": "Na stránke Music for SAUL skús odhadnúť, koľko buniek bude svietiť po 16 dobách. Viac, menej alebo rovnako veľa?",
+  "Compare the starting board with the next one.": "Porovnaj počiatočnú hraciu plochu s nasledujúcou.",
+  "Play both patterns once. Press Stop to end the music.": "Prehraj si oba vzory raz. Hudbu zastavíš tlačidlom Stop.",
   "Community": "Komunita",
   "The forum and the guide, for adults: talk about the game, and read the Charter of the DAO. Until they open, a demo of both explains the project.": "Fórum a sprievodca, pre dospelých: rozprávajte sa o hre a čítajte Chartu DAO. Kým sa otvoria, ukážka oboch vysvetľuje projekt.",
   "Kids": "Deti",
@@ -1742,6 +1748,9 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat s Pip Botom"
  },
  "pl": {
+  "On Music for SAUL, guess how many cells will glow after 16 beats. More, fewer or the same?": "Na stronie Music for SAUL zgadnij, ile komórek będzie świecić po 16 uderzeniach. Więcej, mniej czy tyle samo?",
+  "Compare the starting board with the next one.": "Porównaj początkowy układ na planszy z następnym.",
+  "Play both patterns once. Press Stop to end the music.": "Odtwórz oba wzory po jednym razie. Naciśnij Stop, aby zatrzymać muzykę.",
   "Community": "Społeczność",
   "The forum and the guide, for adults: talk about the game, and read the Charter of the DAO. Until they open, a demo of both explains the project.": "Forum i przewodnik, dla dorosłych: rozmawiaj o grze i czytaj Kartę DAO. Zanim się otworzą, ich wersja demo wyjaśnia projekt.",
   "Kids": "Dzieci",
@@ -2612,6 +2621,9 @@ const WORDS = {
   "Chat with Pip the Bot": "Czat z Pip Botem"
  },
  "uk": {
+  "On Music for SAUL, guess how many cells will glow after 16 beats. More, fewer or the same?": "На сторінці Music for SAUL вгадай, скільки клітин світитиметься після 16 ударів. Більше, менше чи стільки ж?",
+  "Compare the starting board with the next one.": "Порівняй початкове розташування клітин на полі з наступним.",
+  "Play both patterns once. Press Stop to end the music.": "Прослухай обидва візерунки по одному разу. Натисни Stop, щоб зупинити музику.",
   "Community": "Спільнота",
   "The forum and the guide, for adults: talk about the game, and read the Charter of the DAO. Until they open, a demo of both explains the project.": "Форум і путівник, для дорослих: говоріть про гру й читайте Хартію DAO. Поки вони не відкрилися, демо обох пояснює проєкт.",
   "Kids": "Діти",
@@ -3482,6 +3494,9 @@ const WORDS = {
   "Chat with Pip the Bot": "Чат із Піп-ботом"
  },
  "ru": {
+  "On Music for SAUL, guess how many cells will glow after 16 beats. More, fewer or the same?": "На странице Music for SAUL угадай, сколько клеток будет светиться после 16 ударов. Больше, меньше или столько же?",
+  "Compare the starting board with the next one.": "Сравни начальное расположение клеток на поле со следующим.",
+  "Play both patterns once. Press Stop to end the music.": "Послушай оба узора по одному разу. Нажми Stop, чтобы остановить музыку.",
   "Community": "Сообщество",
   "The forum and the guide, for adults: talk about the game, and read the Charter of the DAO. Until they open, a demo of both explains the project.": "Форум и путеводитель, для взрослых: говорите об игре и читайте Хартию DAO. Пока они не открылись, демо обоих объясняет проект.",
   "Kids": "Дети",
@@ -4352,6 +4367,9 @@ const WORDS = {
   "Chat with Pip the Bot": "Чат с Пип-ботом"
  },
  "de": {
+  "On Music for SAUL, guess how many cells will glow after 16 beats. More, fewer or the same?": "Rate auf der Seite „Music for SAUL“, wie viele Zellen nach 16 Schlägen leuchten. Mehr, weniger oder gleich viele?",
+  "Compare the starting board with the next one.": "Vergleiche das Spielfeld am Anfang mit dem nächsten.",
+  "Play both patterns once. Press Stop to end the music.": "Hör dir beide Muster je einmal an. Mit Stop hältst du die Musik an.",
   "Community": "Community",
   "The forum and the guide, for adults: talk about the game, and read the Charter of the DAO. Until they open, a demo of both explains the project.": "Das Forum und der Leitfaden, für Erwachsene: über das Spiel reden und die Charta der DAO lesen. Bis sie öffnen, erklärt eine Demo von beiden das Projekt.",
   "Kids": "Kinder",
@@ -5222,6 +5240,9 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat mit Pip dem Bot"
  },
  "nl": {
+  "On Music for SAUL, guess how many cells will glow after 16 beats. More, fewer or the same?": "Raad op de pagina Music for SAUL hoeveel cellen er na 16 tellen oplichten. Meer, minder of evenveel?",
+  "Compare the starting board with the next one.": "Vergelijk het speelbord aan het begin met het volgende.",
+  "Play both patterns once. Press Stop to end the music.": "Speel beide patronen één keer af. Druk op Stop om de muziek te stoppen.",
   "Community": "Gemeenschap",
   "The forum and the guide, for adults: talk about the game, and read the Charter of the DAO. Until they open, a demo of both explains the project.": "Het forum en de gids, voor volwassenen: praat over het spel en lees het Handvest van de DAO. Tot ze opengaan, legt een demo van beide het project uit.",
   "Kids": "Kinderen",
@@ -6092,6 +6113,9 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat met Pip de Bot"
  },
  "da": {
+  "On Music for SAUL, guess how many cells will glow after 16 beats. More, fewer or the same?": "Gæt på siden Music for SAUL, hvor mange celler der lyser efter 16 slag. Flere, færre eller lige mange?",
+  "Compare the starting board with the next one.": "Sammenlign det første bræt med det næste.",
+  "Play both patterns once. Press Stop to end the music.": "Afspil begge mønstre én gang. Tryk på Stop for at stoppe musikken.",
   "Community": "Fællesskab",
   "The forum and the guide, for adults: talk about the game, and read the Charter of the DAO. Until they open, a demo of both explains the project.": "Forummet og guiden, for voksne: tal om spillet, og læs DAO’ens charter. Indtil de åbner, forklarer en demo af begge projektet.",
   "Kids": "Børn",
@@ -6962,6 +6986,9 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat med Pip Botten"
  },
  "sv": {
+  "On Music for SAUL, guess how many cells will glow after 16 beats. More, fewer or the same?": "Gissa på sidan Music for SAUL hur många celler som lyser efter 16 slag. Fler, färre eller lika många?",
+  "Compare the starting board with the next one.": "Jämför det första spelbrädet med nästa.",
+  "Play both patterns once. Press Stop to end the music.": "Spela upp båda mönstren en gång. Tryck på Stop för att stänga av musiken.",
   "Community": "Gemenskap",
   "The forum and the guide, for adults: talk about the game, and read the Charter of the DAO. Until they open, a demo of both explains the project.": "Forumet och guiden, för vuxna: prata om spelet och läs DAO:ns stadga. Tills de öppnar förklarar en demo av båda projektet.",
   "Kids": "Barn",
@@ -7832,6 +7859,9 @@ const WORDS = {
   "Chat with Pip the Bot": "Chatta med Pip Botten"
  },
  "es": {
+  "On Music for SAUL, guess how many cells will glow after 16 beats. More, fewer or the same?": "En la página Music for SAUL, adivina cuántas células brillarán después de 16 pulsos. ¿Más, menos o las mismas?",
+  "Compare the starting board with the next one.": "Compara el tablero inicial con el siguiente.",
+  "Play both patterns once. Press Stop to end the music.": "Escucha cada patrón una vez. Pulsa Stop para detener la música.",
   "Community": "Comunidad",
   "The forum and the guide, for adults: talk about the game, and read the Charter of the DAO. Until they open, a demo of both explains the project.": "El foro y la guía, para adultos: habla del juego y lee la Carta de la DAO. Hasta que abran, una demo de ambos explica el proyecto.",
   "Kids": "Niños",
@@ -8702,6 +8732,9 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat con Pip el Bot"
  },
  "fr": {
+  "On Music for SAUL, guess how many cells will glow after 16 beats. More, fewer or the same?": "Sur la page Music for SAUL, devine combien de cellules brilleront après 16 temps. Plus, moins ou autant ?",
+  "Compare the starting board with the next one.": "Compare le plateau de départ au suivant.",
+  "Play both patterns once. Press Stop to end the music.": "Écoute chaque motif une fois. Appuie sur Stop pour arrêter la musique.",
   "Community": "Communauté",
   "The forum and the guide, for adults: talk about the game, and read the Charter of the DAO. Until they open, a demo of both explains the project.": "Le forum et le guide, pour les adultes : parlez du jeu et lisez la Charte de la DAO. En attendant leur ouverture, une démo des deux explique le projet.",
   "Kids": "Enfants",
@@ -9572,6 +9605,9 @@ const WORDS = {
   "Chat with Pip the Bot": "Discuter avec Pip le Bot"
  },
  "it": {
+  "On Music for SAUL, guess how many cells will glow after 16 beats. More, fewer or the same?": "Nella pagina Music for SAUL, indovina quante celle si illumineranno dopo 16 battiti. Di più, di meno o lo stesso numero?",
+  "Compare the starting board with the next one.": "Confronta la griglia iniziale con quella successiva.",
+  "Play both patterns once. Press Stop to end the music.": "Ascolta entrambi gli schemi una volta. Premi Stop per fermare la musica.",
   "Community": "Comunità",
   "The forum and the guide, for adults: talk about the game, and read the Charter of the DAO. Until they open, a demo of both explains the project.": "Il forum e la guida, per adulti: parla del gioco e leggi la Carta della DAO. Finché non aprono, una demo di entrambi spiega il progetto.",
   "Kids": "Bambini",
@@ -10442,6 +10478,9 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat con Pip il Bot"
  },
  "pt": {
+  "On Music for SAUL, guess how many cells will glow after 16 beats. More, fewer or the same?": "Na página Music for SAUL, adivinha quantas células vão brilhar depois de 16 batidas. Mais, menos ou o mesmo número?",
+  "Compare the starting board with the next one.": "Compara o tabuleiro inicial com o seguinte.",
+  "Play both patterns once. Press Stop to end the music.": "Ouve os dois padrões uma vez. Carrega em Stop para parar a música.",
   "Community": "Comunidade",
   "The forum and the guide, for adults: talk about the game, and read the Charter of the DAO. Until they open, a demo of both explains the project.": "O fórum e o guia, para adultos: fale sobre o jogo e leia a Carta da DAO. Até abrirem, uma demonstração de ambos explica o projeto.",
   "Kids": "Crianças",
@@ -11312,6 +11351,9 @@ const WORDS = {
   "Chat with Pip the Bot": "Conversar com o Pip, o Bot"
  },
  "zh": {
+  "On Music for SAUL, guess how many cells will glow after 16 beats. More, fewer or the same?": "在“Music for SAUL”页面，猜猜过了 16 拍，会有多少个格子亮着？更多、更少，还是一样多？",
+  "Compare the starting board with the next one.": "比较初始棋盘和下一步的棋盘。",
+  "Play both patterns once. Press Stop to end the music.": "将两种图案各播放一次。按 Stop 停止音乐。",
   "Community": "社区",
   "The forum and the guide, for adults: talk about the game, and read the Charter of the DAO. Until they open, a demo of both explains the project.": "论坛和指南，供成年人使用：聊聊游戏，阅读 DAO 的宪章。在它们开放之前，两者的演示会介绍这个项目。",
   "Kids": "儿童",
@@ -12182,6 +12224,9 @@ const WORDS = {
   "Chat with Pip the Bot": "和机器人 Pip 聊天"
  },
  "ja": {
+  "On Music for SAUL, guess how many cells will glow after 16 beats. More, fewer or the same?": "「Music for SAUL」のページで、16拍後に光っているマスの数を予想しよう。増えるかな、減るかな、それとも同じかな？",
+  "Compare the starting board with the next one.": "最初の盤面と次の盤面を比べよう。",
+  "Play both patterns once. Press Stop to end the music.": "2つの模様を1回ずつ聴いてみよう。Stop を押すと音楽が止まるよ。",
   "Community": "コミュニティ",
   "The forum and the guide, for adults: talk about the game, and read the Charter of the DAO. Until they open, a demo of both explains the project.": "大人のためのフォーラムとガイド：ゲームについて話し、DAOの憲章を読めます。開くまでは、両方のデモがプロジェクトを説明します。",
   "Kids": "子ども",
@@ -13052,6 +13097,9 @@ const WORDS = {
   "Chat with Pip the Bot": "ボットのピップとチャット"
  },
  "ar": {
+  "On Music for SAUL, guess how many cells will glow after 16 beats. More, fewer or the same?": "في صفحة Music for SAUL، خمّن كم خلية ستضيء بعد 16 نبضة. هل سيزيد العدد أم يقلّ أم يبقى كما هو؟",
+  "Compare the starting board with the next one.": "قارن لوحة البداية باللوحة التالية.",
+  "Play both patterns once. Press Stop to end the music.": "استمع إلى كل نمط مرة واحدة. اضغط على Stop لإيقاف الموسيقى.",
   "Community": "المجتمع",
   "The forum and the guide, for adults: talk about the game, and read the Charter of the DAO. Until they open, a demo of both explains the project.": "المنتدى والدليل، للبالغين: تحدّث عن اللعبة واقرأ ميثاق الـDAO. إلى أن يُفتحا، يشرح عرضٌ تجريبي لكليهما المشروع.",
   "Kids": "الأطفال",
@@ -13922,6 +13970,9 @@ const WORDS = {
   "Chat with Pip the Bot": "الدردشة مع بيب الروبوت"
  },
  "he": {
+  "On Music for SAUL, guess how many cells will glow after 16 beats. More, fewer or the same?": "בדף Music for SAUL אפשר לנחש כמה תאים יאירו אחרי 16 פעימות. יותר, פחות או אותו מספר?",
+  "Compare the starting board with the next one.": "אפשר להשוות בין הלוח ההתחלתי ללוח הבא.",
+  "Play both patterns once. Press Stop to end the music.": "כל תבנית מתנגנת פעם אחת. לחיצה על Stop עוצרת את המוזיקה.",
   "Community": "קהילה",
   "The forum and the guide, for adults: talk about the game, and read the Charter of the DAO. Until they open, a demo of both explains the project.": "הפורום והמדריך, למבוגרים: דברו על המשחק וקראו את אמנת ה-DAO. עד שייפתחו, הדגמה של שניהם מסבירה את הפרויקט.",
   "Kids": "ילדים",
@@ -14792,6 +14843,9 @@ const WORDS = {
   "Chat with Pip the Bot": "צ׳אט עם פיפ הבוט"
  },
  "vi": {
+  "On Music for SAUL, guess how many cells will glow after 16 beats. More, fewer or the same?": "Trên trang Music for SAUL, hãy đoán xem sau 16 phách sẽ có bao nhiêu ô sáng. Nhiều hơn, ít hơn hay vẫn bằng lúc đầu?",
+  "Compare the starting board with the next one.": "So sánh bàn cờ ban đầu với bàn cờ ở bước tiếp theo.",
+  "Play both patterns once. Press Stop to end the music.": "Nghe mỗi mẫu một lần. Nhấn Stop để dừng nhạc.",
   "Community": "Cộng đồng",
   "The forum and the guide, for adults: talk about the game, and read the Charter of the DAO. Until they open, a demo of both explains the project.": "Diễn đàn và cẩm nang, dành cho người lớn: trò chuyện về trò chơi và đọc Hiến chương của DAO. Trong lúc chờ mở, bản demo của cả hai giới thiệu dự án.",
   "Kids": "Trẻ em",
@@ -15662,6 +15716,9 @@ const WORDS = {
   "Chat with Pip the Bot": "Trò chuyện với Pip Bot"
  },
  "id": {
+  "On Music for SAUL, guess how many cells will glow after 16 beats. More, fewer or the same?": "Di halaman Music for SAUL, tebak berapa sel yang akan menyala setelah 16 ketukan. Lebih banyak, lebih sedikit, atau sama banyak?",
+  "Compare the starting board with the next one.": "Bandingkan papan awal dengan papan berikutnya.",
+  "Play both patterns once. Press Stop to end the music.": "Putar kedua pola masing-masing satu kali. Tekan Stop untuk menghentikan musik.",
   "Community": "Komunitas",
   "The forum and the guide, for adults: talk about the game, and read the Charter of the DAO. Until they open, a demo of both explains the project.": "Forum dan panduan, untuk orang dewasa: bicarakan gimnya dan baca Piagam DAO. Sampai keduanya dibuka, demo keduanya menjelaskan proyek ini.",
   "Kids": "Anak-anak",
@@ -16532,6 +16589,9 @@ const WORDS = {
   "Chat with Pip the Bot": "Ngobrol dengan Pip si Bot"
  },
  "tr": {
+  "On Music for SAUL, guess how many cells will glow after 16 beats. More, fewer or the same?": "Music for SAUL sayfasında 16 vuruştan sonra kaç hücrenin parlayacağını tahmin et. Daha fazla mı, daha az mı, yoksa aynı sayıda mı?",
+  "Compare the starting board with the next one.": "Başlangıçtaki oyun tahtasını bir sonrakiyle karşılaştır.",
+  "Play both patterns once. Press Stop to end the music.": "Her iki deseni birer kez dinle. Müziği durdurmak için Stop düğmesine bas.",
   "Community": "Topluluk",
   "The forum and the guide, for adults: talk about the game, and read the Charter of the DAO. Until they open, a demo of both explains the project.": "Yetişkinler için forum ve rehber: oyun hakkında konuşun ve DAO’nun Şartı’nı okuyun. Açılana kadar ikisinin demosu projeyi anlatır.",
   "Kids": "Çocuklar",
@@ -17402,6 +17462,9 @@ const WORDS = {
   "Chat with Pip the Bot": "Pip Bot ile sohbet"
  },
  "el": {
+  "On Music for SAUL, guess how many cells will glow after 16 beats. More, fewer or the same?": "Στη σελίδα Music for SAUL, μάντεψε πόσα κελιά θα φωτίζονται μετά από 16 χτύπους. Περισσότερα, λιγότερα ή τα ίδια σε αριθμό;",
+  "Compare the starting board with the next one.": "Σύγκρινε το αρχικό ταμπλό με το επόμενο.",
+  "Play both patterns once. Press Stop to end the music.": "Άκου κάθε μοτίβο μία φορά. Πάτησε Stop για να σταματήσει η μουσική.",
   "Community": "Κοινότητα",
   "The forum and the guide, for adults: talk about the game, and read the Charter of the DAO. Until they open, a demo of both explains the project.": "Το φόρουμ και ο οδηγός, για ενήλικες: μιλήστε για το παιχνίδι και διαβάστε τον Χάρτη του DAO. Μέχρι να ανοίξουν, μια επίδειξη και των δύο εξηγεί το έργο.",
   "Kids": "Παιδιά",
@@ -18272,6 +18335,9 @@ const WORDS = {
   "Chat with Pip the Bot": "Συνομιλία με τον Pip το Bot"
  },
  "ro": {
+  "On Music for SAUL, guess how many cells will glow after 16 beats. More, fewer or the same?": "Pe pagina Music for SAUL, ghicește câte celule vor lumina după 16 bătăi. Mai multe, mai puține sau la fel de multe?",
+  "Compare the starting board with the next one.": "Compară tabla de la început cu cea de la pasul următor.",
+  "Play both patterns once. Press Stop to end the music.": "Ascultă fiecare model o dată. Apasă pe Stop pentru a opri muzica.",
   "Community": "Comunitate",
   "The forum and the guide, for adults: talk about the game, and read the Charter of the DAO. Until they open, a demo of both explains the project.": "Forumul și ghidul, pentru adulți: vorbiți despre joc și citiți Carta DAO. Până se deschid, o demonstrație a amândurora explică proiectul.",
   "Kids": "Copii",
@@ -19142,6 +19208,9 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat cu Pip Botul"
  },
  "hu": {
+  "On Music for SAUL, guess how many cells will glow after 16 beats. More, fewer or the same?": "A Music for SAUL oldalon tippeld meg, hány sejt fog világítani 16 ütés után. Több, kevesebb vagy ugyanannyi?",
+  "Compare the starting board with the next one.": "Hasonlítsd össze a tábla kezdeti állapotát a következővel.",
+  "Play both patterns once. Press Stop to end the music.": "Hallgasd meg mindkét mintát egyszer. A Stop gombbal leállíthatod a zenét.",
   "Community": "Közösség",
   "The forum and the guide, for adults: talk about the game, and read the Charter of the DAO. Until they open, a demo of both explains the project.": "A fórum és az útmutató, felnőtteknek: beszélgess a játékról, és olvasd a DAO chartáját. Amíg meg nem nyílnak, mindkettő bemutatója elmagyarázza a projektet.",
   "Kids": "Gyerekek",
@@ -20012,6 +20081,9 @@ const WORDS = {
   "Chat with Pip the Bot": "Csevegés Pippel, a bottal"
  },
  "fi": {
+  "On Music for SAUL, guess how many cells will glow after 16 beats. More, fewer or the same?": "Arvaa Music for SAUL -sivulla, montako solua loistaa 16 iskun jälkeen. Enemmän, vähemmän vai yhtä monta?",
+  "Compare the starting board with the next one.": "Vertaa ensimmäistä pelilautaa seuraavaan.",
+  "Play both patterns once. Press Stop to end the music.": "Kuuntele kumpikin kuvio kerran. Pysäytä musiikki painamalla Stop.",
   "Community": "Yhteisö",
   "The forum and the guide, for adults: talk about the game, and read the Charter of the DAO. Until they open, a demo of both explains the project.": "Foorumi ja opas aikuisille: puhu pelistä ja lue DAO:n peruskirja. Kunnes ne avautuvat, molempien esittely kertoo projektista.",
   "Kids": "Lapset",
@@ -20882,6 +20954,9 @@ const WORDS = {
   "Chat with Pip the Bot": "Juttele Pip-botin kanssa"
  },
  "ko": {
+  "On Music for SAUL, guess how many cells will glow after 16 beats. More, fewer or the same?": "Music for SAUL 페이지에서 16박자 뒤에 몇 칸이 빛날지 맞혀 보세요. 더 많을까요, 더 적을까요, 아니면 같을까요?",
+  "Compare the starting board with the next one.": "처음 게임판과 다음 게임판을 비교해 보세요.",
+  "Play both patterns once. Press Stop to end the music.": "두 가지 무늬를 한 번씩 들어 보세요. Stop을 누르면 음악이 멈춰요.",
   "Community": "커뮤니티",
   "The forum and the guide, for adults: talk about the game, and read the Charter of the DAO. Until they open, a demo of both explains the project.": "어른을 위한 포럼과 안내서: 게임 이야기를 나누고 DAO 헌장을 읽어요. 열리기 전까지는 둘의 데모가 프로젝트를 설명해요.",
   "Kids": "어린이",
@@ -21752,6 +21827,9 @@ const WORDS = {
   "Chat with Pip the Bot": "봇 핍과 채팅"
  },
  "hi": {
+  "On Music for SAUL, guess how many cells will glow after 16 beats. More, fewer or the same?": "Music for SAUL पेज पर अंदाज़ा लगाओ कि 16 मात्राओं के बाद कितने खाने चमकेंगे। ज़्यादा, कम या उतने ही?",
+  "Compare the starting board with the next one.": "शुरुआत के बोर्ड की तुलना अगले बोर्ड से करो।",
+  "Play both patterns once. Press Stop to end the music.": "दोनों पैटर्न एक-एक बार सुनो। संगीत रोकने के लिए Stop दबाओ।",
   "Community": "समुदाय",
   "The forum and the guide, for adults: talk about the game, and read the Charter of the DAO. Until they open, a demo of both explains the project.": "वयस्कों के लिए फ़ोरम और गाइड: खेल के बारे में बात करें और DAO का चार्टर पढ़ें। जब तक वे खुलते नहीं, दोनों का डेमो प्रोजेक्ट समझाता है।",
   "Kids": "बच्चे",
@@ -22622,6 +22700,9 @@ const WORDS = {
   "Chat with Pip the Bot": "पिप बॉट से चैट"
  },
  "bn": {
+  "On Music for SAUL, guess how many cells will glow after 16 beats. More, fewer or the same?": "Music for SAUL পাতায় আন্দাজ করো, ১৬ মাত্রার পর কতগুলো ঘর জ্বলবে। বেশি, কম নাকি আগের সমান?",
+  "Compare the starting board with the next one.": "প্রথম বোর্ডের সঙ্গে পরের বোর্ডটি মিলিয়ে দেখো।",
+  "Play both patterns once. Press Stop to end the music.": "দুটো নকশাই একবার করে শোনো। সুর থামাতে Stop চাপো।",
   "Community": "সম্প্রদায়",
   "The forum and the guide, for adults: talk about the game, and read the Charter of the DAO. Until they open, a demo of both explains the project.": "প্রাপ্তবয়স্কদের জন্য ফোরাম আর গাইড: খেলা নিয়ে কথা বলুন আর DAO-র সনদ পড়ুন। খোলার আগ পর্যন্ত দুটোরই ডেমো প্রকল্পটি বুঝিয়ে দেয়।",
   "Kids": "শিশু",
@@ -23492,6 +23573,9 @@ const WORDS = {
   "Chat with Pip the Bot": "পিপ বটের সঙ্গে চ্যাট"
  },
  "sw": {
+  "On Music for SAUL, guess how many cells will glow after 16 beats. More, fewer or the same?": "Kwenye ukurasa wa Music for SAUL, kadiria ni seli ngapi zitang’aa baada ya midundo 16. Zaidi, chache zaidi au idadi ileile?",
+  "Compare the starting board with the next one.": "Linganisha ubao wa mwanzo na unaofuata.",
+  "Play both patterns once. Press Stop to end the music.": "Sikiliza kila mchoro mara moja. Bonyeza Stop ili kusimamisha muziki.",
   "Community": "Jumuiya",
   "The forum and the guide, for adults: talk about the game, and read the Charter of the DAO. Until they open, a demo of both explains the project.": "Jukwaa na mwongozo, kwa watu wazima: zungumza kuhusu mchezo na usome Mkataba wa DAO. Hadi vifunguliwe, onyesho la vyote viwili linaeleza mradi.",
   "Kids": "Watoto",
@@ -24362,6 +24446,9 @@ const WORDS = {
   "Chat with Pip the Bot": "Ongea na Pip Roboti"
  },
  "no": {
+  "On Music for SAUL, guess how many cells will glow after 16 beats. More, fewer or the same?": "Gjett på siden Music for SAUL hvor mange celler som lyser etter 16 slag. Flere, færre eller like mange?",
+  "Compare the starting board with the next one.": "Sammenlign det første brettet med det neste.",
+  "Play both patterns once. Press Stop to end the music.": "Spill av begge mønstrene én gang. Trykk på Stop for å stoppe musikken.",
   "Community": "Fellesskap",
   "The forum and the guide, for adults: talk about the game, and read the Charter of the DAO. Until they open, a demo of both explains the project.": "Forumet og guiden, for voksne: snakk om spillet og les DAO-ens charter. Til de åpner, forklarer en demo av begge prosjektet.",
   "Kids": "Barn",
@@ -25232,6 +25319,9 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat med Pip Boten"
  },
  "tl": {
+  "On Music for SAUL, guess how many cells will glow after 16 beats. More, fewer or the same?": "Sa pahinang Music for SAUL, hulaan kung ilang selula ang iilaw pagkaraan ng 16 na kumpas. Mas marami, mas kaunti o pareho lang?",
+  "Compare the starting board with the next one.": "Ihambing ang unang ayos ng mga selula sa kasunod nito.",
+  "Play both patterns once. Press Stop to end the music.": "Pakinggan nang tig-isang beses ang dalawang pattern. Pindutin ang Stop para ihinto ang musika.",
   "Community": "Komunidad",
   "The forum and the guide, for adults: talk about the game, and read the Charter of the DAO. Until they open, a demo of both explains the project.": "Ang forum at ang gabay, para sa matatanda: pag-usapan ang laro at basahin ang Karta ng DAO. Habang hindi pa bukas, ipinapaliwanag ng demo ng dalawa ang proyekto.",
   "Kids": "Mga bata",
@@ -26102,6 +26192,9 @@ const WORDS = {
   "Chat with Pip the Bot": "Makipag-chat kay Pip na Bot"
  },
  "th": {
+  "On Music for SAUL, guess how many cells will glow after 16 beats. More, fewer or the same?": "ที่หน้า Music for SAUL ลองทายดูว่าเมื่อผ่านไป 16 จังหวะ จะมีช่องสว่างกี่ช่อง มากขึ้น น้อยลง หรือเท่าเดิม?",
+  "Compare the starting board with the next one.": "เปรียบเทียบกระดานเริ่มต้นกับกระดานถัดไป",
+  "Play both patterns once. Press Stop to end the music.": "ฟังทั้งสองรูปแบบอย่างละหนึ่งครั้ง กด Stop เพื่อหยุดเพลง",
   "Community": "ชุมชน",
   "The forum and the guide, for adults: talk about the game, and read the Charter of the DAO. Until they open, a demo of both explains the project.": "ฟอรัมและคู่มือสำหรับผู้ใหญ่: พูดคุยเรื่องเกม และอ่านกฎบัตรของ DAO ระหว่างที่ยังไม่เปิด เดโมของทั้งสองจะอธิบายโครงการ",
   "Kids": "เด็ก",
@@ -26972,6 +27065,9 @@ const WORDS = {
   "Chat with Pip the Bot": "แชตกับ Pip บอท"
  },
  "fa": {
+  "On Music for SAUL, guess how many cells will glow after 16 beats. More, fewer or the same?": "در صفحهٔ Music for SAUL حدس بزن پس از ۱۶ ضرب چند خانه روشن خواهند بود. بیشتر، کمتر یا به همان تعداد؟",
+  "Compare the starting board with the next one.": "صفحهٔ آغازین بازی را با صفحهٔ بعدی مقایسه کن.",
+  "Play both patterns once. Press Stop to end the music.": "هر دو الگو را یک بار گوش کن. برای قطع موسیقی دکمهٔ Stop را بزن.",
   "Community": "انجمن",
   "The forum and the guide, for adults: talk about the game, and read the Charter of the DAO. Until they open, a demo of both explains the project.": "انجمن گفت‌وگو و راهنما، برای بزرگسالان: درباره بازی گفت‌وگو کنید و منشور DAO را بخوانید. تا وقتی باز شوند، نسخهٔ نمایشی هر دو پروژه را توضیح می‌دهد.",
   "Kids": "کودکان",
@@ -27842,6 +27938,9 @@ const WORDS = {
   "Chat with Pip the Bot": "گفت‌وگو با پیپ ربات"
  },
  "ur": {
+  "On Music for SAUL, guess how many cells will glow after 16 beats. More, fewer or the same?": "Music for SAUL کے صفحے پر اندازہ لگائیں کہ ۱۶ ضربوں کے بعد کتنے خانے روشن ہوں گے۔ زیادہ، کم یا اتنے ہی؟",
+  "Compare the starting board with the next one.": "شروع کے بورڈ کا موازنہ اگلے بورڈ سے کریں۔",
+  "Play both patterns once. Press Stop to end the music.": "دونوں نمونے ایک ایک بار سنیں۔ موسیقی روکنے کے لیے Stop دبائیں۔",
   "Community": "کمیونٹی",
   "The forum and the guide, for adults: talk about the game, and read the Charter of the DAO. Until they open, a demo of both explains the project.": "بالغوں کے لیے فورم اور گائیڈ: کھیل کے بارے میں بات کریں اور DAO کا چارٹر پڑھیں۔ جب تک یہ کھلتے نہیں، دونوں کا ڈیمو منصوبہ سمجھاتا ہے۔",
   "Kids": "بچے",
@@ -28712,6 +28811,9 @@ const WORDS = {
   "Chat with Pip the Bot": "پِپ بوٹ سے چیٹ"
  },
  "ms": {
+  "On Music for SAUL, guess how many cells will glow after 16 beats. More, fewer or the same?": "Pada halaman Music for SAUL, teka berapa banyak sel yang akan menyala selepas 16 rentak muzik. Lebih banyak, lebih sedikit atau sama banyak?",
+  "Compare the starting board with the next one.": "Bandingkan papan awal dengan papan seterusnya.",
+  "Play both patterns once. Press Stop to end the music.": "Dengar kedua-dua corak sekali setiap satu. Tekan Stop untuk menghentikan muzik.",
   "Community": "Komuniti",
   "The forum and the guide, for adults: talk about the game, and read the Charter of the DAO. Until they open, a demo of both explains the project.": "Forum dan panduan, untuk orang dewasa: berbual tentang permainan dan baca Piagam DAO. Sehingga ia dibuka, demo kedua-duanya menerangkan projek ini.",
   "Kids": "Kanak-kanak",

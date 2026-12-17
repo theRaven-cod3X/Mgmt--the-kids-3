@@ -14,14 +14,24 @@ const LOW = PENTA.map((f) => f / 2);
 const BELLS = [1567.98, 2093.0, 1760.0, 2349.32];
 const BASS = [130.81, 98.0, 110.0, 87.31];
 
-/** @typedef {{ name: string, line: string, scale: number[], beat: number, seed: string, bells?: boolean, shape?: OscillatorType }} Track */
+/** @typedef {{ name: string, line: string, clue: string, scale: number[], beat: number, seed: string, bells?: boolean, shape?: OscillatorType }} Track */
 /** Each seed is the first board, written as rows of dots and hashes. @type {Track[]} */
 export const TRACKS = [
-  { name: 'For SAUL', line: 'A heart of cells, and the Slovak soul', scale: SOUL, beat: 0.38, seed: '................|..##.##.........|.#######........|.#######........|..#####.........|...###..........|....#...........|................' },
-  { name: 'Pip’s lullaby', line: 'Three blinkers, rocking on Mars', scale: PENTA, beat: 0.36, seed: '................|..###.....###...|................|................|......###.......|................|................|................' },
-  { name: 'Christmas bells', line: 'Two gliders, and the bells between the beats', scale: PENTA, beat: 0.3, bells: true, seed: '.#..............|..#.......#.....|###........#....|..........###...|................|................|................|................' },
-  { name: 'Mars at night', line: 'The acorn, slow and low', scale: LOW, beat: 0.5, shape: 'triangle', seed: '................|................|.....#..........|.......#........|....##..###.....|................|................|................' },
-  { name: 'Beep bets the other way', line: 'The R-pentomino, quick, never the same twice', scale: PENTA, beat: 0.22, shape: 'square', seed: '................|................|.......##.......|......##........|.......#........|................|................|................' },
+  { name: 'For SAUL', line: 'A heart of cells, and the Slovak soul',
+    clue: 'The middle of the heart was crowded. A cell with more than three neighbours goes dark.',
+    scale: SOUL, beat: 0.38, seed: '................|..##.##.........|.#######........|.#######........|..#####.........|...###..........|....#...........|................' },
+  { name: 'Pip’s lullaby', line: 'Three blinkers, rocking on Mars',
+    clue: 'Each row turns into a column. Three notes that took turns now sound together.',
+    scale: PENTA, beat: 0.36, seed: '................|..###.....###...|................|................|......###.......|................|................|................' },
+  { name: 'Christmas bells', line: 'Two gliders, and the bells between the beats',
+    clue: 'Each glider loses two cells and gains two. The notes move to new places.',
+    scale: PENTA, beat: 0.3, bells: true, seed: '.#..............|..#.......#.....|###........#....|..........###...|................|................|................|................' },
+  { name: 'Mars at night', line: 'The acorn, slow and low',
+    clue: 'Look above the row of three. A dark cell with exactly three bright neighbours lights up.',
+    scale: LOW, beat: 0.5, shape: 'triangle', seed: '................|................|.....#..........|.......#........|....##..###.....|................|................|................' },
+  { name: 'Beep bets the other way', line: 'The R-pentomino, quick, never the same twice',
+    clue: 'One crowded cell goes dark and two new cells light up. Can you spot them?',
+    scale: PENTA, beat: 0.22, shape: 'square', seed: '................|................|.......##.......|......##........|.......#........|................|................|................' },
 ];
 
 /** @param {string} seed */
@@ -37,6 +47,15 @@ export function lifeStep(cells) {
   return out;
 }
 
+// Always compare the opening pattern, even if the full tune has already moved on.
+/** @param {Track} track */
+export function signalFor(track) {
+  const before = board(track.seed), after = lifeStep(before);
+  const start = before.filter(Boolean).length, end = after.filter(Boolean).length;
+  const change = end === start ? 'The same number of' : end > start ? 'More' : 'Fewer';
+  return { before, after, start, end, result: `${change} bright cells. ${start} at the start, ${end} after 16 beats. ${track.clue}` };
+}
+
 if (typeof document !== 'undefined') {
   const $ = (/** @type {string} */ id) => /** @type {HTMLElement} */ (document.getElementById(id));
   $('season').textContent = seasonLine();
@@ -44,15 +63,49 @@ if (typeof document !== 'undefined') {
   $('shrine').innerHTML = artSvg(SAUL, 'h-art m-shrine-art');
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   const grid = $('grid'), list = $('playlist'), now = $('now'), said = $('said'), play = $('play');
-  const squares = Array.from({ length: ROWS * COLS }, () => { const s = document.createElement('span'); grid.append(s); return s; });
+  /** @param {HTMLElement} container */
+  const squaresFor = (container) => Array.from({ length: ROWS * COLS }, () => {
+    const s = document.createElement('span'); container.append(s); return s;
+  });
+  const squares = squaresFor(grid), before = squaresFor($('before')), after = squaresFor($('after'));
+  const signal = /** @type {HTMLDetailsElement} */ ($('signal'));
+  const tune = /** @type {HTMLSelectElement} */ ($('signal-tune'));
+  const prediction = /** @type {HTMLFieldSetElement} */ ($('prediction'));
+  const reveal = $('reveal'), hear = $('hear');
   /** @type {AudioContext | null} */
   let ctx = null;
   /** @type {GainNode | null} */
   let master = null;
   let at = 0, cells = board(TRACKS[0].seed), column = 0, bars = 0, timer = 0;
+  let comparing = false;
   const BARS = 8; // one tune ends here, the next waits for Play
 
-  const draw = () => squares.forEach((s, i) => { s.className = (cells[i] ? 'on' : '') + (i % COLS === column && ctx && !calm.matches ? ' beat' : ''); });
+  /** @param {boolean} shown */
+  function showSignal(shown) {
+    const pair = signalFor(TRACKS[at]);
+    tune.selectedIndex = at;
+    before.forEach((s, i) => s.classList.toggle('on', !!pair.before[i]));
+    after.forEach((s, i) => s.classList.toggle('on', shown && !!pair.after[i]));
+    $('after').classList.toggle('unknown', !shown);
+    $('before-count').textContent = `${pair.start} cells`;
+    $('after-count').textContent = shown ? `${pair.end} cells` : '';
+    $('question').textContent = `${pair.start} bright cells now. After 16 beats, will there be…`;
+    prediction.disabled = shown;
+    if (!shown) for (const radio of prediction.querySelectorAll('input')) radio.checked = false;
+    reveal.textContent = shown ? 'Reset' : 'Reveal';
+    reveal.dataset.tip = shown ? 'Clear the prediction' : 'Compare the two patterns without sound';
+    hear.hidden = !shown;
+    $('result').textContent = shown ? pair.result : '';
+    $('signal-sound').textContent = '';
+  }
+
+  const draw = () => {
+    const moving = ctx && !calm.matches && !document.body.classList.contains('vn-larger');
+    squares.forEach((s, i) => { s.className = (cells[i] ? 'on' : '') + (i % COLS === column && moving ? ' beat' : ''); });
+    for (const [bar, pattern] of [before, after].entries()) {
+      pattern.forEach((s, i) => s.classList.toggle('beat', !!moving && comparing && bar === bars && i % COLS === column));
+    }
+  };
   /** @param {number} frequency @param {number} when @param {number} [loud] @param {number} [length] @param {OscillatorType} [shape] */
   const beep = (frequency, when, loud = 0.4, length = 0.7, shape = 'sine') => {
     if (!ctx || !master) return;
@@ -63,7 +116,7 @@ if (typeof document !== 'undefined') {
   };
   const tick = () => {
     if (!ctx) return;
-    if (bars >= BARS || document.hidden) { stop(); return; }
+    if (bars >= (comparing ? 2 : BARS) || document.hidden) { stop(); return; }
     const track = TRACKS[at], when = ctx.currentTime + 0.05;
     let notes = 0;
     for (let y = 0; y < ROWS; y++) if (cells[y * COLS + column]) { if (notes++ < 3) beep(track.scale[ROWS - 1 - y], when, 0.22, 0.8, track.shape); }
@@ -80,32 +133,45 @@ if (typeof document !== 'undefined') {
     timer = window.setTimeout(tick, track.beat * 1000);
   };
   /** @param {string} message */
-  function render(message) {
+  function render(message, forSignal = comparing) {
     play.setAttribute('aria-label', ctx ? 'Stop the music' : 'Play the music');
     play.setAttribute('data-tip', ctx ? 'Stop this tune' : 'Play the selected tune');
     play.classList.toggle('busy', !!ctx);
+    hear.textContent = comparing ? 'Stop' : 'Hear both';
+    hear.dataset.tip = comparing ? 'Stop the music' : 'Play the two patterns once';
+    hear.classList.toggle('busy', comparing);
     for (const [i, button] of list.querySelectorAll('button').entries()) button.setAttribute('aria-current', String(i === at));
     $('number').textContent = `Tune ${at + 1} of ${TRACKS.length}`;
     now.textContent = TRACKS[at].name;
+    // One spoken status for both play controls. Mirror it near the smaller player on long pages.
     said.textContent = message;
+    $('signal-sound').textContent = forSignal ? message : '';
     draw();
   }
   // Closing the context also silences any notes already scheduled in the browser.
-  function stop(message = 'The music stopped.') {
+  function stop(message = 'The music stopped.', forSignal = comparing) {
     clearTimeout(timer);
     if (ctx && ctx.state !== 'closed') void ctx.close();
     ctx = null; master = null;
+    comparing = false;
     cells = board(TRACKS[at].seed); column = 0; bars = 0;
-    render(message);
+    render(message, forSignal);
   }
   /** @param {number} i */
   function choose(i) {
     at = i;
-    stop(`${TRACKS[i].name} selected. Press Play.`);
+    stop(`${TRACKS[i].name} selected. Press Play.`, false);
+    showSignal(false);
   }
-  async function toggle() {
-    if (ctx) { stop(); return; }
+  async function toggle(compare = false) {
+    if (ctx) {
+      const switching = compare && !comparing;
+      stop();
+      if (!switching) return;
+    }
     if (document.hidden) return;
+    comparing = compare;
+    $('signal-sound').textContent = '';
     let pending = null;
     try {
       pending = new AudioContext();
@@ -118,13 +184,14 @@ if (typeof document !== 'undefined') {
       master = ctx.createGain(); master.gain.value = 0.35;
       const tone = ctx.createBiquadFilter(); tone.type = 'lowpass'; tone.frequency.value = 2600;
       master.connect(tone); tone.connect(ctx.destination);
-      render(`Playing ${TRACKS[at].name}.`);
+      render(compare ? 'Playing both patterns once.' : `Playing ${TRACKS[at].name}.`);
       tick();
     } catch {
       if (ctx === pending) stop('Sound is unavailable. Try Play again.');
     }
   }
   TRACKS.forEach((track, i) => {
+    tune.add(new Option(track.name, String(i)));
     const li = document.createElement('li'), b = document.createElement('button');
     b.type = 'button';
     b.dataset.number = String(i + 1).padStart(2, '0');
@@ -135,11 +202,21 @@ if (typeof document !== 'undefined') {
     b.addEventListener('click', () => choose(i));
     li.append(b); list.append(li);
   });
+  tune.addEventListener('change', () => choose(tune.selectedIndex));
+  reveal.addEventListener('click', () => {
+    if (comparing) stop();
+    showSignal(!prediction.disabled);
+  });
+  hear.addEventListener('click', () => void toggle(true));
+  signal.addEventListener('toggle', () => { if (!signal.open && comparing) stop(); });
   play.addEventListener('click', () => void toggle());
   $('prev').addEventListener('click', () => choose((at + TRACKS.length - 1) % TRACKS.length));
   $('next').addEventListener('click', () => choose((at + 1) % TRACKS.length));
   addEventListener('pagehide', () => { if (ctx) stop(); });
   document.addEventListener('visibilitychange', () => { if (ctx && document.hidden) stop(); });
   render('Choose a tune, then press Play.');
+  showSignal(false);
+  $('signal-example').hidden = true;
+  $('experiment').hidden = false;
   $('player').hidden = false;
 }
