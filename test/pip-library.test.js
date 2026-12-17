@@ -109,9 +109,10 @@ test('tampered, stale and extended records never become answers or instructions'
     client.docs.set(path, { schema: 1, ...entry, ...change });
     assert.equal(await library.lookup(entry.id), null);
   }
+  const existing = structuredClone(client.docs.get(path));
   await library.remember(entry.id);
-  assert.deepEqual(client.docs.get(path), { schema: 1, ...entry });
-  assert.deepEqual(await library.lookup(entry.id), entry);
+  assert.deepEqual(client.docs.get(path), existing, 'public questions cannot replace a conflicting record');
+  assert.equal(await library.lookup(entry.id), null);
 });
 
 test('failed reads and writes hide service details and allow a later retry', async t => {
