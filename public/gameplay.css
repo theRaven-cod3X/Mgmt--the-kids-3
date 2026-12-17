@@ -1,0 +1,175 @@
+/* Keep the board, the current question and the action bar in the same places across a round. */
+#view.view-play { overflow-wrap: anywhere; }
+/* Pip is in the header, so gameplay needs no extra space under the board. */
+#view.view-play::after { display: none; }
+.view-play .stage, .view-play .column.step {
+  width: min(100%, 1120px);
+  margin-inline: auto;
+  padding-block: 4px 16px;
+}
+.view-play .column.step { max-width: 960px; }
+.view-play .stage { gap: clamp(18px, 4vw, 56px); }
+.view-play .stage .words { gap: 16px; }
+.view-play .stage .words p { max-width: 100%; }
+.view-play .stage .words h1 { line-height: 1.1; text-wrap: balance; }
+.view-play .round-head .kicker {
+  font-size: .88em;
+  font-weight: 800;
+  color: var(--soft);
+  line-height: 1.25;
+}
+.view-play .quit { min-height: 44px; max-width: 100%; padding: 6px 12px; }
+.view-play .round-head .stepper { flex-wrap: wrap; }
+.view-play .stepper .dots span { width: 20px; height: 8px; border-radius: 6px; }
+.view-play .stepper .dots .now { transform: none; border-color: var(--ink); }
+.view-play .fineprint { max-width: 60ch; color: var(--soft); }
+
+/* A native scrolling window keeps every cell a button, at either magnification. */
+.view-play .boardwrap { min-width: 0; align-items: flex-start; }
+.view-play .board-col { min-width: 0; gap: 12px; }
+.view-play .edit-window, .view-play .board.s32, .view-play .board-col > .board {
+  border: 2px solid var(--ink);
+  border-radius: 18px;
+  padding: clamp(6px, .75vw, 10px);
+  background: var(--paper);
+  box-shadow: 0 4px 0 var(--ink);
+  width: 100%;
+  max-width: clamp(316px, 57dvh, 550px);
+  aspect-ratio: 1;
+}
+.view-play .edit-window { overflow: auto; overscroll-behavior: contain; scroll-padding: 6px; }
+.view-play .edit-window:not(.magnified) { overflow: hidden; }
+/* Changing scale is instant, including when calm mode shortens global transitions. */
+#view.view-play .edit-window .board { max-width: none; transition-property: none; background: transparent; box-shadow: none; }
+.view-play .edit-window.magnified .board { width: max(130%, var(--enlarged)); }
+.view-play .edit-window .cell { border-radius: 22%; position: relative; scroll-margin: 4px; }
+.view-play .edit-window .cell.on { border-radius: 48%; }
+.view-play .edit-window .cell.on::after {
+  content: "";
+  position: absolute;
+  inset: 18% 56% 56% 18%;
+  border-radius: 50%;
+  background: white;
+}
+.view-play .edit-window .cell:focus-visible { outline: 3px solid var(--ink); outline-offset: 0; }
+@media (hover: hover) {
+  .view-play .edit-window .cell:hover { box-shadow: inset 0 0 0 2px var(--ink); }
+}
+.view-play .board-tools {
+  display: flex;
+  width: 100%;
+  align-self: center;
+  padding: 0;
+  justify-content: center;
+  gap: 8px;
+}
+.view-play .board-tools .tool {
+  min-width: 44px;
+  min-height: 46px;
+  padding: 6px 12px;
+  font-size: .93em;
+  gap: 6px;
+  border-radius: 14px;
+  overflow-wrap: anywhere;
+}
+.view-play .edit-zoom span { font-size: 1.3em; line-height: 1; }
+.view-play .board-tools .edit-zoom { background: var(--sea-deep); border-color: var(--sea-deep); color: var(--paper); }
+.view-play .preview-count { font-variant-numeric: tabular-nums; font-weight: 750; }
+
+/* Keep zoom controls outside the canvas so even corner cells can be edited. */
+.view-play .zoombox {
+  display: flex;
+  flex-direction: column;
+  aspect-ratio: auto;
+  max-height: none;
+  width: min(100%, max(320px, 58dvh), 640px);
+}
+.view-play .zoom-canvas { aspect-ratio: 1; height: auto; }
+.view-play .zoom-tools { position: static; gap: 12px; justify-content: center; padding: 6px; background: var(--paper); }
+.view-play .zoom-tool { width: 48px; height: 44px; opacity: 1; }
+.view-play .zoom-tool:focus-visible { outline: 3px solid var(--sea); outline-offset: 2px; }
+
+/* Both predictions have equal weight. Only Play commits a choice. */
+.forecast-choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(clamp(45%, 8.5em, 100%), 1fr));
+  gap: 10px;
+}
+.forecast-help { grid-column: 1 / -1; font-weight: 750; }
+.forecast-choices .btn {
+  justify-content: start;
+  gap: .55em;
+  min-height: 54px;
+  font-size: 1em;
+  padding: 8px 12px;
+  text-align: start;
+  line-height: 1.25;
+}
+.forecast-choice::before {
+  content: "";
+  height: 1em;
+  flex: 0 0 1em;
+  box-sizing: border-box;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+}
+.forecast-choices .btn[aria-pressed=true] {
+  color: var(--paper);
+  background: var(--sea-deep);
+  border-color: var(--sea-deep);
+}
+.forecast-choice[aria-pressed=true]::before { border-width: .36em; }
+#hud .forecast-play:disabled {
+  opacity: 1;
+  color: var(--soft);
+  background: var(--sand);
+  border-color: var(--line);
+  box-shadow: none;
+}
+[dir=rtl] #hud .forecast-play .arrow-icon svg { transform: none; }
+.view-play .stage .words .round-outcome {
+  font-size: 1.15em;
+  font-weight: 800;
+  color: var(--sea-deep);
+}
+.view-play .scoreline { flex-wrap: wrap; align-items: center; font-variant-numeric: tabular-nums; }
+.view-play .stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.5em), 1fr));
+  gap: 12px;
+  padding: 14px;
+  background: var(--paper);
+  border: 2px solid var(--line);
+  border-radius: 16px;
+  font-variant-numeric: tabular-nums;
+}
+.view-play .stats span:first-child { color: var(--soft); }
+.view-play .stats div:nth-child(4) { grid-column: 1 / -1; }
+.view-play .stats div:nth-child(4) span:last-child { font: inherit; }
+@media (min-width: 761px) {
+  .view-play .stage { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); }
+  .view-play .stage .boardwrap { align-self: start; }
+}
+@media (min-width: 761px) and (min-height: 800px) {
+  .view-play .stage .boardwrap { position: sticky; top: 8px; }
+}
+@media (max-width: 760px) {
+  .view-play .stage { gap: 12px; }
+  .view-play .stage .boardwrap { flex: none; margin-block-end: 4px; }
+  .view-play .stage .words > :is(.preview-count, .round-outcome) { order: 1; }
+  .view-play .stage .words > .forecast-choices { order: 2; }
+  .view-play .stage .words > .run-stats {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 6em), 1fr));
+    padding: 10px;
+    gap: 8px;
+  }
+  .view-play .run-stats span:last-child { font-size: 1.1em; }
+  .view-play .board-tools .tool { padding-inline: 8px; gap: 4px; font-size: .88em; }
+  .view-play .stepper .dots span { width: 14px; }
+  .view-play .stepper .dots { gap: 3px; }
+  .view-play .scoreline { font-size: 1.35em; }
+}
+@media (forced-colors: active) {
+  .view-play .cell { border: 1px solid ButtonText; }
+  .view-play .cell.on { background: Highlight; forced-color-adjust: none; }
+}
