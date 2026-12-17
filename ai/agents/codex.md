@@ -122,7 +122,8 @@ Limit device games and offline scores to the unlocked profile. Retain the public
 board even when local history is trimmed. Never look up or publish a missing private parent.
 
 With Chromium and Playwright installed outside the project, run each of the optional browser checks
-with Node: `scripts/check-sharing.cjs`, `scripts/check-shared-device.cjs` and `scripts/check-offline.cjs`.
+with Node: `scripts/check-sharing.cjs`, `scripts/check-shared-device.cjs`, `scripts/check-offline.cjs` and
+`scripts/check-installed.cjs`. The install check needs Chromium with the PWA automation API.
 They use synthetic profiles or a local server. Run the normal Node suites, strict TypeScript and
 `node scripts/untranslated.mjs --check` as well. A review build of Silent Night X uses a separate
 test certificate. It cannot update a production installation. Test on a separate ARM64 device or
