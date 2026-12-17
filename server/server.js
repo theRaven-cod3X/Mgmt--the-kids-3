@@ -10,7 +10,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRun, createWorld, mosaic, newGameId, place, placeContinued, sizes, MAX_LEVEL, TEAMS, colorOf, endState, fromDigits, shrinkLevels } from '../public/life.js';
 import { worldFacts } from '../public/traits.js';
-import { accessPolicy, firebaseAccess, firebaseOrigin } from './firebase-access.js';
+import { accessPolicy, firebaseAccess } from './firebase-access.js';
+import { adultOrigin } from './adult-origin.js';
 import { AGE_GROUPS, VALUES, LANGUAGES, MILESTONE, PRIVACY_CONTACT, SITES } from '../public/config.js';
 import { seniorLink } from '../public/views.js';
 import { createPipWriter, createPipChat, CHAT_TURNS, CHAT_TEXT_MAX } from './pip.js';
@@ -654,15 +655,25 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
     // Answers: { reply } from ChatGPT, { moderated: 'unkind' | 'care' } when the message is stopped, or { reply: null } when
     // the chat AI is off, busy or out of its daily allowance: then the browser answers with Pip's built-in words.
     if (parts[1] === 'pip' && parts[2] === 'chat' && parts.length === 3 && req.method === 'POST') {
-      // A browser on another site cannot borrow this API. A self-declaration is never age verification.
-      if (origin && !APP_ORIGINS.has(origin) && origin !== 'https://' + req.headers.host &&
-          !(origin === 'http://' + req.headers.host && /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin))) {
+      // Check the destination as well as the browser. The Android app also uses this adult API.
+      const site = adultOrigin(req.headers.host);
+      if (!site || (origin !== site && !APP_ORIGINS.has(origin))) {
         return send(res, 403, { error: 'Open the chat in the game.' });
+      }
+      if (!/^application\/json(?:;|$)/i.test(req.headers['content-type'] || '')) {
+        return send(res, 415, { error: 'Expected JSON.' });
+      }
+      if (url.search || req.headers.authorization || req.headers['x-player-tag']) {
+        return send(res, 400, { error: 'Chat does not need account details.' });
       }
       if (tooMany(req)) return send(res, 429, { error: 'Too many messages at once. Try again in a minute.' });
       const body = await bodyOf(req, res);
       if (!body) return;
       if (body.adult !== true) return send(res, 403, { error: 'The game chat is for adults.' });
+      // Older games supplied a local Pip nickname. Ignore it, including on the way to OpenAI.
+      if (Object.keys(body).some(k => !['adult', 'messages', 'language', 'pipName'].includes(k))) {
+        return send(res, 400, { error: 'Unexpected chat fields.' });
+      }
       /** @type {({ from?: unknown, text?: unknown } | null)[]} */
       const raw = Array.isArray(body.messages) ? body.messages.slice(-CHAT_TURNS) : [];
       // Only messages from Pip or the player, with some text, are kept.
@@ -683,11 +694,10 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
       }
       if (!pipChat || !chatVisitorAllowed(visitor(req)) || !chatAllowed()) return send(res, 200, { reply: null });
       const language = typeof body.language === 'string' && Object.hasOwn(LANGUAGES, body.language) ? body.language : 'en';
-      const pipName = typeof body.pipName === 'string' && /^Pip #[0-9A-Z]{4}$/.test(body.pipName) ? body.pipName : 'Pip';
       // The second check of Pip's reply is one more call to OpenAI: it counts in the server's allowance (chatAllowed), never in the visitor's.
       try {
         const safe = messages.filter((m) => !needsCare(m.text) && !rudeText(m.text));
-        const result = await pipChat({ messages: safe, language, pipName, budget: chatAllowed });
+        const result = await pipChat({ messages: safe, language, pipName: 'Pip', budget: chatAllowed });
         if ('topic' in result && result.topic && pipTopic(result.topic)?.answer === result.reply) remember(result.topic);
         return send(res, 200, result);
       } catch { return send(res, 200, { reply: null }); }
@@ -696,7 +706,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
     // ---------- registration: the bot check, Google sign-in, sessions ----------
     // What the browser needs to show the bot check and the sign-in button. Public values only.
     if (parts[1] === 'config' && parts.length === 2 && req.method === 'GET') {
-      return send(res, 200, { turnstileSiteKey: turnstile ? turnstile.siteKey : null, googleClientId: google ? google.clientId : null, accountsRequired: requireAccount, ...(firebase && firebaseOrigin(req.headers.host) ? { firebaseAuth: true } : {}) });
+      return send(res, 200, { turnstileSiteKey: turnstile ? turnstile.siteKey : null, googleClientId: google ? google.clientId : null, accountsRequired: requireAccount, ...(firebase && adultOrigin(req.headers.host) ? { firebaseAuth: true } : {}) });
     }
     // The bot check: { token } from Turnstile, or { ai: true } from "See me as an AI instead". Nothing is stored:
     // the verdict comes back signed, and the browser hands it in at registration.
@@ -710,7 +720,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
     // A client cannot supply a UID, game account, e-mail, phone number or provider claim.
     if (url.pathname === '/api/account/firebase' || url.pathname === '/api/account/firebase/config' || url.pathname === '/api/account/firebase/delete') {
       if (!firebase || req.method !== 'POST' || url.search) return send(res, 404, { error: 'Not found.' });
-      if (!origin || origin !== firebaseOrigin(req.headers.host) ||
+      if (!origin || origin !== adultOrigin(req.headers.host) ||
           (req.headers['sec-fetch-site'] && req.headers['sec-fetch-site'] !== 'same-origin')) {
         return send(res, 403, { error: 'Use the game website to sign in.' });
       }
@@ -1053,7 +1063,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
     try { file = path.normalize(decodeURIComponent(url.pathname)); } catch { res.writeHead(400, { 'content-type': 'text/plain' }); return res.end('Bad request'); }
     if (file.endsWith(path.sep)) file += 'index.html';
     if (file === '/firebase-access.html') {
-      if (!firebase || !firebaseOrigin(req.headers.host) || url.search ||
+      if (!firebase || !adultOrigin(req.headers.host) || url.search ||
           (req.method !== 'GET' && req.method !== 'HEAD')) return send(res, 404, { error: 'Not found.' });
       res.setHeader('content-security-policy', accessPolicy);
     }

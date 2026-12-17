@@ -2,7 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash, randomBytes } from 'node:crypto';
 import { once } from 'node:events';
-import { firebaseAccess, firebaseOrigin } from '../server/firebase-access.js';
+import { firebaseAccess } from '../server/firebase-access.js';
+import { adultOrigin } from '../server/adult-origin.js';
 import { createServer } from '../server/server.js';
 import { createSqliteStore } from '../server/storage/sqlite.js';
 import { createFirestoreStore } from '../server/storage/firestore.js';
@@ -35,9 +36,9 @@ test('Firebase activation needs the right web app, stable account hashing and an
   assert.throws(() => createServer({ dbPath: ':memory:', accountSecret: '', firebase: provider }), /ACCOUNT_SECRET/);
   assert.deepEqual(config, { projectId, authDomain: projectId + '.firebaseapp.com', appId: settings.FIREBASE_AUTH_APP_ID, apiKey: settings.FIREBASE_AUTH_WEB_API_KEY });
   for (const host of ['malign.me', 'malign.tech', 'shop.malign.tech', 'malign.io', 'gameoflife.digital.example', 'gameoflife.digital:1234', 'app.localhost']) {
-    assert.equal(firebaseOrigin(host), null);
+    assert.equal(adultOrigin(host), null);
   }
-  for (const host of ['gameoflife.digital', 'www.gameoflife.digital']) assert.equal(firebaseOrigin(host), 'https://' + host);
+  for (const host of ['gameoflife.digital', 'www.gameoflife.digital']) assert.equal(adultOrigin(host), 'https://' + host);
 });
 
 test('Firebase is absent by default and cannot be enabled by a fragment', async t => {
