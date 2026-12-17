@@ -10,6 +10,7 @@ import { snakeRing } from './snakes.js';
 import { ageDestination, ageGroupFor, ageRoute, isAdult } from './gate.js';
 import { youthDestination } from './views.js';
 import { store } from './store.js';
+import { mountPractice } from './practice.js';
 import { sound } from './sound.js';
 import { handleFor } from './handle.js';
 import { api } from './api.js';
@@ -907,6 +908,9 @@ let galleryKinds = []; // the gallery's filters: 'crypto', 'public', 'device'; n
 let firstRun = false; // true while a first-time visitor is choosing a language
 /** @type {string | null} */
 let langGroup = null; // the language group the visitor has opened on the language page
+let choosing = false; // a fragment or a new tab cannot open the list of local players
+let practiceAllowed = false; // valid only while this practice page stays open
+let disposePage = () => {};
 let homeSeen = false; // the home screen's opening animation plays once per visit
 let bookPage = 0; // the page open in the little book
 let shown = 'home'; // the page on the screen. Not always the address: a new player is led to the questions first
@@ -1006,7 +1010,7 @@ function chrome(route) {
   // A little picture before every page's name, so the menu reads at a glance.
   /** @type {Record<string, string>} */
   const NAV_ICON = { play: '🎲', games: '🎮', inbox: '💬', gallery: '🖼️', leaderboard: '🏆', invite: '💌', donate: '☕', about: '🔒' };
-  const playRoute = me ? 'play' : store.list().length ? 'who' : 'new';
+  const playRoute = me ? 'play' : 'practice';
   $('nav').replaceChildren(...items.filter(([r]) => isAdult(me) || !['inbox', 'donate'].includes(r)).map(([r, label]) => el('a', { href: '#' + (r === 'play' ? playRoute : r), 'aria-current': r === route ? 'page' : null, 'data-tip': t(handbookText('nav.' + r)) }, [el('span', { class: 'nav-icon', 'aria-hidden': 'true', text: NAV_ICON[r] }), label,
     r === 'inbox' ? el('span', { class: 'inbox-badge', hidden: true, 'aria-label': t('new messages') }) : null])),
     // The community: the forum and the guide, on their own page for adults (community.html), with their demos until they run.
@@ -1075,8 +1079,9 @@ function chrome(route) {
     el('p', { class: 'usermenu-name' }, [el('span', { class: 'dot', style: `background:${me.color}`, 'aria-hidden': 'true' }), el('span', { text: me.name || t('Player') })]),
     link('#players', t('Your player'), { 'aria-current': route === 'players' ? 'page' : null }),
     link('#inbox', t('Inbox')),
+    el('button', { type: 'button', text: t('Switch player'), 'data-tip': t('Choose player'), onclick: choosePlayer }),
     el('button', { type: 'button', class: 'usermenu-out', text: t('Log out'), onclick: () => { shutMenus(); endGame(); } }),
-  ] : [...(store.list().length ? [link('#who', t('Sign in'))] : []), link('#new', t('New player'))]));
+  ] : [el('button', { type: 'button', text: t('Choose player'), 'data-tip': t('Choose player'), onclick: choosePlayer }), link('#new', t('New player'))]));
   const avatar = el('button', { class: 'theme beep', type: 'button', 'aria-label': me ? `${t('Your player')}: ${me.name || t('Player')}` : t('Sign in'), 'aria-expanded': 'false', 'aria-controls': 'usermenu',
     'data-tip': me ? t(handbookText('corner.player')) : t('Pick or make a player'), html: beepFace(me ? me.color : ''),
     onclick: (e) => { e.stopPropagation(); const open = !userMenu.classList.contains('open'); shutMenus(); userMenu.classList.toggle('open', open); avatar.setAttribute('aria-expanded', String(open)); if (open) /** @type {HTMLElement} */ (userMenu.querySelector('a, button')).focus({ preventScroll: true }); } });
@@ -1113,7 +1118,7 @@ function chrome(route) {
   const solo = left.length === 1 && !middle.length && !right.length;
   $('hud').className = 'hud' + (solo ? ' solo' : '');
   $('hud').replaceChildren(el('div', { class: 'hud-left' }, left), el('div', { class: 'hud-actions' }, middle), el('div', { class: 'hud-right' }, right));
-  $('hud').hidden = route === 'home'; // the first screen has its own big green button
+  $('hud').hidden = ['home', 'credits', 'finale', 'practice'].includes(route);
   tipHud(); drawFab();
   document.documentElement.lang = baseLanguage();
   document.documentElement.dir = RTL_LANGUAGES.includes(baseLanguage()) ? 'rtl' : 'ltr';
@@ -1411,19 +1416,81 @@ const soonChip = (label) => el('span', { class: 'person soon', title: t('Coming 
 /** @param {string} kind */
 const kindLabel = (kind) => /** @type {Record<string, string>} */ ({ human: t('Human'), cat: t('Cat'), dog: t('Dog'), snake: t('Snake'), mouse: t('Mouse') })[kind];
 
+// The year never leaves this question in practice. Profile setup keeps its existing Back behaviour.
+/** @param {{year:string, birthday:string|null}} d @param {() => void} leave @param {() => void} back @param {() => void} adult */
+function ageQuestion(d, leave, back, adult, practice = false) {
+  let bar = () => {};
+  const live = () => { bar(); chrome(shown); };
+  const thisYear = new Date().getFullYear();
+  const verdict = () => { const y = Number(d.year); return d.year.length < 4 ? 'short' : y < thisYear - 120 || y > thisYear ? 'wrong' : ageDestination(y, d.birthday); };
+  const error = el('p', { class: 'error', role: 'alert', hidden: true, text: t('Please type a year, like 1998.') });
+  const had = pickGroup({ label: t('Have you already had your birthday this year?'), tiles: true, value: d.birthday,
+    options: [{ value: 'yes', emoji: '🎂', title: t('Yes') }, { value: 'no', emoji: '⏳', title: t('Not yet') }], onChange: (v) => { d.birthday = v; live(); } });
+  had.classList.add('two');
+  const birthday = el('div', { class: 'step-more', hidden: true }, [el('p', { class: 'label', text: t('Have you already had your birthday this year?') }), had]);
+  const paint = () => {
+    const v = verdict(), asked = !birthday.hidden;
+    error.hidden = v !== 'wrong'; birthday.hidden = v !== 'ask-birthday' && !d.birthday;
+    if (!asked && !birthday.hidden && birthday.isConnected) birthday.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' }); // the new question comes into view
+  };
+  const next = () => {
+    const v = verdict();
+    if (v === 'kids' || v === 'teens') {
+      // No profile, device ID, saved answer or network call. Leave any adult's existing profile unmodified.
+      youngDoor = v;
+      d.year = ''; d.birthday = null; boxes.clear();
+      store.signOut(); resetGame();
+      return go('pip');
+    }
+    if (v !== 'ok') return;
+    adult();
+  };
+  const boxes = digitBoxes({ id: 'year', label: t('What year were you born?'), first: true, value: d.year,
+    onChange: (v) => { d.year = v; d.birthday = null; had.pick(null); paint(); live(); },
+    // A whole year. On a phone the keys go away, so the green arrow (or the birthday question) shows: the way on
+    // takes the focus. With a real keyboard the field keeps it, so a slip is mended with Backspace and Enter goes on.
+    onFull: () => {
+      const v = verdict();
+      if (v === 'wrong') return boxes.wrong();
+      if (!matchMedia('(pointer: coarse)').matches) return;
+      const on = /** @type {HTMLElement | null} */ (v === 'ask-birthday' ? had.querySelector('.pick') : $('hud').querySelector('.btn.arrow.next'));
+      if (on) on.focus({ preventScroll: true }); else boxes.input.blur();
+    },
+    onEnter: () => { const lock = /** @type {HTMLElement | null} */ ($('hud').querySelector('.btn.arrow.next')); if (lock) lock.click(); } });
+  bar = () => { const v = verdict(); stepBar({ back, next,
+    locked: v === 'short' || v === 'wrong' ? t('Please type a year, like 1998.') : v === 'ask-birthday' && !d.birthday ? t('Have you already had your birthday this year?') : '' }); };
+  paint(); bar();
+  return question({ step: practice ? null : 'born', leave, art: 'cake', title: t('What year were you born?'), body: [boxes.el, error, birthday,
+    el('small', { text: practice ? t('Nothing is saved.') : t("We don't keep your birth year. This device only remembers your age group and whether you can play.") })] });
+}
+
+function leavePlayer() {
+  if (store.current()) { settleRun(); resetGame(); }
+  store.signOut();
+  draft = null; answer = null; keepOpen = null;
+}
+function choosePlayer() {
+  if (youngDoor) return;
+  shutMenus(); shutPin(); closeChat(); leavePlayer();
+  choosing = true; go('who');
+}
+
 // ---------- pages ----------
 const pages = {
   // The first screen. Nobody is signed in when the page opens, so friends can share one device, and no player's
   // name is shown here. One green button starts everything; under it, the short guides.
   home() {
-    if (store.current()) { settleRun(); resetGame(); } // a half-played game never passes to the next player
-    store.signOut();
-    draft = null; answer = null; youngDoor = null; // a player half made is let go here
+    leavePlayer();
     const title = el('h1', { class: 'title', 'aria-label': t('Violet Night') });
     title.innerHTML = [...t('Violet Night')].map((ch, i) => (ch === ' ' ? ' ' : `<span aria-hidden="true" style="--i:${i}">${ch}</span>`)).join('');
     const start = el('div', { class: 'card start rise' }, [
       invite ? el('p', { class: 'invited', text: t('A friend invited you to beat {ai}.', { ai: AI_NAME }) }) : null,
-      el('button', { class: 'btn go big', type: 'button', 'data-tip': t(handbookText('start.new')), onclick: newGame }, [el('span', { 'aria-hidden': 'true', html: ARROW_ICON.play }), el('span', { text: t('New game') })]),
+      el('button', { class: 'btn go big', type: 'button', 'data-tip': t(handbookText('start.practice')), onclick: newGame }, [el('span', { 'aria-hidden': 'true', html: ARROW_ICON.play }), el('span', { text: t('Play') })]),
+      el('small', { class: 'practice-hint', text: t('Practice') + ' · ' + t('Nothing is saved.') }),
+      el('div', { class: 'home-players' }, [
+        el('button', { type: 'button', class: 'btn', 'data-tip': t('Choose player'), onclick: choosePlayer }, [el('span', { html: sketch('human'), 'aria-hidden': 'true' }), t('Choose player')]),
+        el('button', { type: 'button', class: 'btn', 'data-tip': t(handbookText('start.new')), onclick: () => go('new') }, [el('span', { html: sketch('plus'), 'aria-hidden': 'true' }), t('New player')]),
+      ]),
       el('small', { text: t('Players are kept on this device only.') }),
     ]);
     // How a game goes, in four pictures, for someone who has never played: the whole of "How to play" at a glance.
@@ -1438,7 +1505,7 @@ const pages = {
         installKind() === 'prompt' ? el('button', { class: 'how install', type: 'button', text: t('Install the game'), onclick: async () => { await install(); render(); } }) : null,
       ]),
     ]);
-    const again = homeSeen; homeSeen = true;
+    const again = homeSeen || store.creditsSeen(); homeSeen = true;
     return el('div', { class: 'hero' + (again ? ' again' : '') }, [
       // Nobody is signed in on this screen, so it opens with the welcome picture: Pip flies in and finds a family.
       el('figure', { class: 'home-figure rise' }, [
@@ -1448,6 +1515,7 @@ const pages = {
         el('p', { class: 'season' }, seasonWords()),
       ]),
       el('div', { class: 'home-words' }, [
+        again ? el('p', { class: 'home-again', text: t('Welcome back') }) : null,
         title,
         el('p', { class: 'tagline rise', text: t('Draw two patterns. Make your prophecy. {ai} always bets against you.', { ai: AI_NAME }) }),
         start,
@@ -1527,11 +1595,22 @@ const pages = {
       el('p', { class: 'season' }, seasonWords()),
       el('p', { text: t('Pip’s journey has twelve stations, one for each animal of the zodiac. Each station has a challenge for a world. The worlds you make earn the stickers.') }),
       track,
-      mine ? count : el('p', { class: 'soft' }, [t('Choose your player to see your stickers.') + ' ', el('a', { href: store.list().length ? '#who' : '#new', text: store.list().length ? t('Sign in') : t('New player') })]),
+      mine ? count : el('p', { class: 'soft' }, [t('Choose your player to see your stickers.') + ' ', button(t('Choose player'), choosePlayer)]),
       grid,
       el('p', { class: 'soft small', text: t('Stickers belong to worlds you made on this device, and stay here. They are worth nothing, never run out, and nothing is sent.') }),
       el('div', { class: 'actions' }, link(t('Pip’s games'), '#games')),
     ]);
+  },
+
+  practice() {
+    leavePlayer();
+    const home = () => go('home');
+    if (!practiceAllowed) return ageQuestion({ year: '', birthday: null }, home, home, () => {
+      practiceAllowed = true; turnPage();
+    }, true);
+    const host = el('div', { class: 'practice-host' });
+    disposePage = mountPractice(host, { choose: choosePlayer, create: () => go('new'), home });
+    return host;
   },
 
   // Who is playing? Every player kept on this device, drawn as what they are: a person, a family animal, or a robot
@@ -1559,7 +1638,7 @@ const pages = {
   // stay in `draft` so the orange arrow can go back and change them.
   new() {
     if (!draft) {
-      store.signOut(); // a new player never inherits the previous player's inbox or account
+      leavePlayer(); // a new player never inherits the previous player's inbox or account
       draft = { at: 'who', kind: 'human', year: '', birthday: null, team: null, kinds: ['anonymous'], name: '', nameToken: null, id: null };
     }
     const d = draft, leave = () => go('home');
@@ -1574,55 +1653,15 @@ const pages = {
       const earth = pickCard({ value: 'earth', art: 'earth', title: t('Planet Earth'), note: t('Coming soon'), disabled: true }); // on its way
       earth.classList.add('soon');
       kinds.append(earth);
-      stepBar({ back: () => go(store.list().length ? 'who' : 'home'), next: () => turn('born') });
+      stepBar({ back: () => go('home'), next: () => turn('born') });
       return question({ step: 'who', leave, title: t('Who is this player?'), help: t('Family animals are welcome. Their human answers the age question for them.'),
         body: [kinds, el('small', { class: 'progress', text: t('For players who cannot see the screen: coming soon.') })] });
     }
 
-    if (d.at === 'born') {
-      const thisYear = new Date().getFullYear();
-      const verdict = () => { const y = Number(d.year); return d.year.length < 4 ? 'short' : y < thisYear - 120 || y > thisYear ? 'wrong' : ageDestination(y, d.birthday); };
-      const error = el('p', { class: 'error', role: 'alert', hidden: true, text: t('Please type a year, like 1998.') });
-      const had = pickGroup({ label: t('Have you already had your birthday this year?'), tiles: true, value: d.birthday,
-        options: [{ value: 'yes', emoji: '🎂', title: t('Yes') }, { value: 'no', emoji: '⏳', title: t('Not yet') }], onChange: (v) => { d.birthday = v; live(); } });
-      had.classList.add('two');
-      const birthday = el('div', { class: 'step-more', hidden: true }, [el('p', { class: 'label', text: t('Have you already had your birthday this year?') }), had]);
-      const paint = () => {
-        const v = verdict(), asked = !birthday.hidden;
-        error.hidden = v !== 'wrong'; birthday.hidden = v !== 'ask-birthday' && !d.birthday;
-        if (!asked && !birthday.hidden && birthday.isConnected) birthday.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' }); // the new question comes into view
-      };
-      const next = () => {
-        const v = verdict();
-        if (v === 'kids' || v === 'teens') {
-          // No profile, device ID, saved answer or network call. Leave any adult's existing profile unmodified.
-          youngDoor = v;
-          d.year = ''; d.birthday = null; boxes.clear();
-          store.signOut(); resetGame();
-          return go('pip');
-        }
-        if (v !== 'ok') return;
-        d.band = ageGroupFor(Number(d.year));
-        turn('colour');
-      };
-      const boxes = digitBoxes({ id: 'year', label: t('What year were you born?'), first: true, value: d.year,
-        onChange: (v) => { d.year = v; d.birthday = null; had.pick(null); paint(); live(); },
-        // A whole year. On a phone the keys go away, so the green arrow (or the birthday question) shows: the way on
-        // takes the focus. With a real keyboard the field keeps it, so a slip is mended with Backspace and Enter goes on.
-        onFull: () => {
-          const v = verdict();
-          if (v === 'wrong') return boxes.wrong();
-          if (!matchMedia('(pointer: coarse)').matches) return;
-          const on = /** @type {HTMLElement | null} */ (v === 'ask-birthday' ? had.querySelector('.pick') : $('hud').querySelector('.btn.arrow.next'));
-          if (on) on.focus({ preventScroll: true }); else boxes.input.blur();
-        },
-        onEnter: () => { const lock = /** @type {HTMLElement | null} */ ($('hud').querySelector('.btn.arrow.next')); if (lock) lock.click(); } });
-      bar = () => { const v = verdict(); stepBar({ back: () => turn('who'), next,
-        locked: v === 'short' || v === 'wrong' ? t('Please type a year, like 1998.') : v === 'ask-birthday' && !d.birthday ? t('Have you already had your birthday this year?') : '' }); };
-      paint(); bar();
-      return question({ step: 'born', leave, art: 'cake', title: t('What year were you born?'), body: [boxes.el, error, birthday,
-        el('small', { text: t("We don't keep your birth year. This device only remembers your age group and whether you can play.") })] });
-    }
+    if (d.at === 'born') return ageQuestion(d, leave, () => turn('who'), () => {
+      d.band = ageGroupFor(Number(d.year));
+      turn('colour');
+    });
 
     if (d.at === 'colour') {
       /** @type {Record<string, string>} */
@@ -2129,7 +2168,7 @@ const pages = {
     const note = el('p', { class: 'soft', role: 'status', text: t('Loading the gallery…') });
     const more = button(t('Show more'), () => load(more.dataset.next)); more.hidden = true;
     const serverKinds = galleryKinds.filter((k) => k !== 'device'), deviceToo = galleryKinds.includes('device');
-    const localGames = () => store.list().filter(isAdult).flatMap((p) => againstPip(p)).sort((x, y) => (x.at < y.at ? -1 : 1)).reverse();
+    const localGames = () => (isAdult(store.current()) ? store.list().filter(isAdult) : []).flatMap((p) => againstPip(p)).sort((x, y) => (x.at < y.at ? -1 : 1)).reverse();
     /** @param {Mosaic} m */
     const open = async (m) => {
       let full = m;
@@ -2246,7 +2285,6 @@ const pages = {
     };
     const shareBox = /** @type {HTMLInputElement} */ (el('input', { id: 'share', type: 'checkbox', checked: me.share, onchange: (e) => { me.share = /** @type {HTMLInputElement} */ (e.target).checked; store.save(); } }));
     const mine = score(me);
-    const friends = store.list().filter((p) => p.id !== me.id);
     return twoColumns([
       kicker(t('Players')), el('h1', { text: me.name || t('Player') }),
       el('p', { text: t('Wins against {ai}: {w} of {n} games.', { ai: AI_NAME, w: mine.wins, n: mine.games }) + ' ' + t('On the board you appear as {handle}.', { handle: boardName(me) }) }),
@@ -2256,8 +2294,7 @@ const pages = {
       el('h2', { class: 'section small', text: t('How you are remembered') }),
       kindPicker(kindsOf(me), (picks) => { me.profileTypes = picks; me.profileType = picks[0] || null; if (picks.includes('public')) { me.share = true; shareBox.checked = true; } store.save(); }, { allowCrypto: isAdult(me) }),
       el('h2', { class: 'section small', text: t('Friends') }),
-      friends.length ? el('div', { class: 'people' }, friends.map((p) => el('button', { class: 'person', type: 'button', onclick: () => enterAs(p) },
-        [el('span', { class: 'face', style: `--team:${p.color}`, html: sketch(faceOf(p)) }), el('span', { text: p.name || t('Player') })]))) : el('p', { class: 'soft', text: t('Your friends on this device') + ': 0' }),
+      button(t('Switch player'), choosePlayer),
       el('h2', { class: 'section small', text: t('Messages') }),
       el('p', { class: 'progress', text: t('Messages are coming soon.') }),
       el('h2', { class: 'section small', text: t('My data') }),
@@ -2293,7 +2330,7 @@ const pages = {
     };
     /** @param {BoardRow[]} rows */
     const fill = (rows) => { shown = rows; draw(); };
-    const locals = store.list().filter(isAdult);
+    const locals = me && isAdult(me) ? store.list().filter(isAdult) : [];
     api.leaderboard().then(({ players }) => {
       fill(players);
       note.textContent = players.length ? t('Players appear on the board under a made-up name, unless they chose a public profile.') : t('Nobody is on the board yet. Be the first.');
@@ -2863,7 +2900,7 @@ function galleryPlayer(view, grid, size, level) {
 const levelOf = (g) => Math.min(MAX_LEVEL, Math.max(0, Number(g.level) | 0));
 // A game is on this device, in the gallery on the server, or both. Everything that plays or grows a world asks here.
 /** @param {string} id @returns {GameRecord | null} */
-const deviceGame = (id) => store.list().flatMap((p) => p.games).find((g) => g.id === id) || null;
+const deviceGame = (id) => isAdult(store.current()) ? store.list().flatMap((p) => p.games).find((g) => g.id === id) || null : null;
 /** @param {string} id @returns {Promise<Mosaic>} */
 const anyGame = async (id) => deviceGame(id) || api.getMosaic(id);
 // Where a game started: its drawings, and for a continued world, the world it grew from as it ended.
@@ -3474,7 +3511,7 @@ function settleRun() { // a game left half-way is finished quietly so it still c
 }
 function newGame() {
   const me = store.current();
-  if (!me) return go(store.list().length ? 'who' : 'new');
+  if (!me) return go('practice');
   if (!isAdult(me)) return go('pip');
   settleRun();
   freshWorld(); game.hint = { draw8: null, draw16: null }; game.run = null; game.last = null; game.versus = null; game.screen = 'opponent';
@@ -3561,6 +3598,7 @@ const markEntry = (i) => { try { history.replaceState({ i }, ''); } catch { /* n
 let here = entryNumber() ?? 0;
 if (entryNumber() === null) markEntry(here);
 function render() {
+  disposePage(); disposePage = () => {};
   stopTimers();
   hudActions = []; player = null;
   unsay();
@@ -3568,6 +3606,8 @@ function render() {
   const active = document.activeElement, keep = active instanceof HTMLElement && active.dataset.focus ? active.dataset.focus : null;
   const me = store.current();
   let route = ageRoute(currentRoute(), me, !!youngDoor);
+  if (route !== 'who') choosing = false;
+  if (route !== 'practice') practiceAllowed = false;
   if (route === 'pip') {
     youngDoor ||= 'both';
     draft = null; answer = null;
@@ -3576,7 +3616,7 @@ function render() {
     if (location.hash !== '#pip') {
       try { history.replaceState(history.state, '', '#pip'); } catch { /* embedded */ }
     }
-  } else if (route === 'who' && !store.list().length) route = 'new'; // nobody to choose from yet
+  } else if (route === 'who' && !choosing) route = 'home';
   else if (['play', 'wallet', 'matters', 'you'].includes(route) && /** @type {Player} */ (me).gate === 'ok' && !/** @type {Player} */ (me).humanCheck) route = 'human'; // the bot check, once per player
   else if (['play', 'wallet', 'matters', 'you'].includes(route) && /** @type {Player} */ (me).gate === 'ok' && !/** @type {Player} */ (me).pin) route = 'pin'; // then their own PIN
   else if ((route === 'play' || route === 'wallet') && !/** @type {Player} */ (me).valueAsked) route = 'matters'; // the three registration screens come before the first game
@@ -3594,6 +3634,23 @@ function render() {
     if (again instanceof HTMLElement) again.focus({ preventScroll: true });
   }
 }
+// The back/forward cache preserves DOM and memory. Leave a locked screen behind before it takes its snapshot.
+// A normal tab switch does not fire pagehide.
+addEventListener('pagehide', () => {
+  closeSettings(false); shutMenus(); shutPin(); closeReport(false); closeChat();
+  disposePage(); disposePage = () => {};
+  sound.turnOff();
+  if (youngDoor) return;
+  if (store.current() || choosing || draft || shown === 'practice') {
+    resetGame(); store.signOut(); draft = null; answer = null;
+    choosing = false; practiceAllowed = false;
+    try { history.replaceState(history.state, '', '#home'); } catch { /* embedded */ }
+    render();
+  }
+});
+addEventListener('pageshow', (e) => {
+  if (e.persisted && ['credits', 'finale'].includes(shown)) render();
+});
 addEventListener('hashchange', () => {
   // Leaving in the middle of a run: the game is settled quietly so it still counts. A replay is only dropped.
   if (game.replaying) { game.replaying = false; clearInterval(game.timer); }
