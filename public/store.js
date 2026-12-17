@@ -1,6 +1,7 @@
 // Player profiles live on this device only. Nothing in here is sent anywhere by this file.
 // Several people can share one device: nobody is signed in when the page opens.
 import { isAdult } from './gate.js';
+import { checkPin } from './security.js';
 
 const KEY = 'gol.profiles';
 const LANG_KEY = 'gol.lang';
@@ -91,6 +92,7 @@ function write(key, value) { try { localStorage.setItem(key, JSON.stringify(valu
 
 const randomId = () => Array.from(crypto.getRandomValues(new Uint8Array(8)), (b) => b.toString(16).padStart(2, '0')).join('');
 let profiles = read(KEY, /** @type {Player[]} */ ([]));
+if (!Array.isArray(profiles)) profiles = [];
 // Bring older adult profiles up to date without generating identifiers for legacy youth records.
 let migrated = false;
 for (const p of profiles) {
@@ -101,16 +103,91 @@ for (const p of profiles) {
 if (migrated) write(KEY, profiles);
 /** @type {Player | null} */
 let current = null; // kept in memory only, so every visit starts signed out
+let onLock = () => {};
+let snapshot = JSON.stringify(profiles);
 
+// Other tabs share the same list, never the active player. A storage event can arrive *after*
+// the next click. Read again before every write and PIN check, even when no event has arrived.
+// The saved list decides membership. Keep the objects held by open screens and local edits to
+// fields the other tab did not change. A changed PIN invalidates the old player reference.
+function refresh() {
+  let latest;
+  /** @type {Player[]} */
+  let saved;
+  try {
+    latest = localStorage.getItem(KEY) ?? '[]';
+    if (latest === snapshot) return true;
+    saved = JSON.parse(latest);
+    if (!Array.isArray(saved)) return false;
+  } catch { return false; } // blocked or unreadable storage: keep this visit in memory
+  const before = new Map(/** @type {Player[]} */ (JSON.parse(snapshot)).map((p) => [p.id, p]));
+  const local = new Map(profiles.map((p) => [p.id, p]));
+  profiles = saved.map((next) => {
+    const old = before.get(next.id), player = local.get(next.id);
+    if (!next.id || !old || !player || JSON.stringify(old.pin) !== JSON.stringify(next.pin)) return next;
+    for (const key of /** @type {(keyof Player)[]} */ (Object.keys({ ...old, ...next }))) {
+      if (JSON.stringify(old[key]) === JSON.stringify(next[key])) continue;
+      if (Object.hasOwn(next, key)) Object.assign(player, { [key]: next[key] });
+      else delete player[key];
+    }
+    return player;
+  });
+  snapshot = latest;
+  if (current && !profiles.includes(current)) { current = null; onLock(); }
+  return true;
+}
+
+function persist() {
+  const next = JSON.stringify(profiles);
+  if (next === snapshot) return;
+  try { localStorage.setItem(KEY, next); snapshot = next; } catch { /* full or blocked */ }
+}
+globalThis.addEventListener?.('storage', (event) => {
+  if (event.key === KEY || event.key === null) refresh();
+});
 
 export const store = {
   /** @returns {Player[]} */
-  list: () => profiles,
+  list() { refresh(); return profiles; },
   /** @returns {Player | null} */
   current: () => current,
-  /** @param {string} id */
-  signIn(id) { current = profiles.find((p) => p.id === id) || null; return current; },
+  /** @param {() => void} callback */
+  onLock(callback) { onLock = callback; },
+  /** @param {string} id @param {Player} [expected] the same profile whose PIN was checked */
+  signIn(id, expected) {
+    refresh();
+    const found = profiles.find((p) => p.id === id);
+    current = found && (!expected || found === expected) ? found : null;
+    return current;
+  },
   signOut() { current = null; },
+  // Hash against a copy. Never clear a newer lockout or accept a removed or changed player
+  // when a slow check finishes. Where available, queue simultaneous checks across tabs.
+  /** @param {Player} player @param {string} digits */
+  async checkPin(player, digits) {
+    const session = player.session;
+    const verify = async () => {
+      refresh();
+      if (!profiles.includes(player) || !player.pin || player.session !== session) return { ok: false };
+      const attempt = { ...player }, lock = player.pinLock;
+      const result = await checkPin(attempt, digits);
+      const writable = refresh();
+      if (!profiles.includes(player) || player.pin !== attempt.pin || player.pinLock !== lock || player.session !== session) {
+        return { ok: false, lockedFor: Math.max(0, (player.pinLock?.until || 0) - Date.now()) };
+      }
+      player.pinLock = attempt.pinLock;
+      if (writable) persist();
+      return result;
+    };
+    try {
+      const locks = globalThis.window?.navigator?.locks;
+      if (locks) return await locks.request(KEY, verify);
+    } catch (error) {
+      // Sandboxed pages can expose Web Locks while blocking access to them.
+      if (!(error instanceof DOMException && error.name === 'SecurityError')) throw error;
+    }
+    return verify();
+  },
   /**
    * @param {string} name
    * @param {string} gate
@@ -120,6 +197,7 @@ export const store = {
    */
   create(name, gate, kind = 'human', ageGroup = null) {
     if (!isAdult({ gate, ageGroup })) throw new Error('Only adult players may have profiles.');
+    const writable = refresh();
     /** @type {Player} */
     const profile = {
       id: randomId(), // random, not derived from the device: this is not a fingerprint
@@ -134,13 +212,19 @@ export const store = {
       value: null, valueAsked: false, shareValue: false, // what matters most, and whether to share it
       games: [],
     };
-    profiles.push(profile); write(KEY, profiles);
+    profiles.push(profile);
+    if (writable) persist();
     current = profile;
     return profile;
   },
-  save() { write(KEY, profiles); },
+  save() { if (refresh()) persist(); },
   /** @param {string} id */
-  remove(id) { profiles = profiles.filter((p) => p.id !== id); if (current && current.id === id) current = null; write(KEY, profiles); },
+  remove(id) {
+    const writable = refresh();
+    profiles = profiles.filter((p) => p.id !== id);
+    if (current?.id === id) current = null;
+    if (writable) persist();
+  },
   musicVolume() { const v = Number(read(MUSIC_KEY, MUSIC_DEFAULT)); return Number.isFinite(v) ? Math.min(100, Math.max(0, Math.round(v))) : MUSIC_DEFAULT; },
   /** @param {number | string} percent */
   setMusicVolume(percent) { write(MUSIC_KEY, Math.min(100, Math.max(0, Math.round(Number(percent)) || 0))); },
