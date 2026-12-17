@@ -7,7 +7,7 @@ import { BOOK } from './book.js';
 import { startPlatform, installKind, install, onInstallChange } from './platform.js';
 import { checkNickname, suggestNickname, rudeText, needsCare } from './nickname.js';
 import { snakeRing } from './snakes.js';
-import { ageDestination, ageGroupFor, ageRoute, isAdult } from './gate.js';
+import { ageDestination, ageGroupFor, ageRoute, isAdult, setupRoute } from './gate.js';
 import { youthDestination } from './views.js';
 import { store } from './store.js';
 import { mountFilm } from './film.js';
@@ -22,7 +22,7 @@ import { christmasScene, pipFace, planetScene, homeScene, sketch, paintBlob } fr
 import { qrSvg } from './qr.js';
 import { worldFacts, BADGES } from './traits.js';
 import { inbox, pipName } from './inbox.js';
-import { makePin, checkPin, turnstile, googleButton } from './security.js';
+import { makePin, turnstile, googleButton } from './security.js';
 import { pipAnswer, pipTopic, preparedQuestion, PIP_FAQ, PIP_UNKIND, PIP_CARE, PIP_RETHINK, PIP_VOICELESS } from './pip-chat.js';
 import { t, plain, setLanguage, language, baseLanguage, isAnimal } from './i18n.js';
 import { API_URL, SITE_URL, REPO_URL, STORE_URL, FUNDING, GAME_STARS, LANGUAGES, LANGUAGE_GROUPS, LANGUAGES_WANTED, RTL_LANGUAGES, PLAYER_KINDS, VALUES, PRESET_WORLD, AI_NAME, AI_BOARDS, TEAM_COLORS, MILESTONE, PIP_FRIENDS, HOSTING_REFERRAL, MIN_AGE, SITES, COMMUNITY_OPEN, PRIVACY_CONTACT } from './config.js';
@@ -398,7 +398,7 @@ const setPlayer = (p) => { player = p; drawFab(); };
 // time, and a turning rainbow ring when the player has just won or wins nearly always.
 /** @type {Record<string, string>} */
 const TEAM_TINTS = { red: '#F4C4C4', green: '#B4E2C6', blue: '#B5CFEE' };
-const canChat = () => isAdult(store.current()) && !youngDoor && !['new', 'who', 'pip'].includes(currentRoute());
+const canChat = () => !!store.current()?.pin && isAdult(store.current()) && !youngDoor && !['new', 'who', 'pip'].includes(currentRoute());
 function pipLook() {
   const me = store.current();
   if (!me || me.gate !== 'ok' || !me.team) return { look: 'white', why: t('Pip is waiting for a player with a team.') };
@@ -578,6 +578,7 @@ const faceOf = (p) => (p.declaredAi ? 'ai' : PLAYER_KINDS.includes(p.kind) ? p.k
 let shutPin = () => {}; // closes the PIN dialog that is open, if one is: a page that changes under it takes it away
 /** @param {Player} player @param {() => unknown} then */
 function unlock(player, then) {
+  if (!store.list().includes(player)) return;
   if (!player.pin) return then();
   shutPin();
   const note = el('p', { class: 'error', role: 'alert', hidden: true });
@@ -591,8 +592,8 @@ function unlock(player, then) {
   const tryIt = async (digits) => {
     if (busy) return;
     busy = true;
-    const r = await checkPin(player, digits);
-    store.save(); busy = false;
+    const r = await store.checkPin(player, digits);
+    busy = false;
     // A cancelled or replaced check can still update lockout counters, but can never unlock a profile.
     if (!veil.isConnected || shutPin !== close || youngDoor) return;
     if (r.ok) { close(); return then(); }
@@ -618,7 +619,7 @@ function unlock(player, then) {
 /** @param {Player} p */
 const enterAs = (p) => unlock(p, () => {
   if (store.current() && /** @type {Player} */ (store.current()).id !== p.id) { settleRun(); resetGame(); }
-  if (youngDoor || store.signIn(p.id) !== p) return;
+  if (youngDoor || store.signIn(p.id, p) !== p) return;
   // Only resume a pending browser return after the initiating player has unlocked this visit.
   if (p.pin && isAdult(p) && inApp()) {
     resumeSignIn(p.id).then((r) => { if (r) signedIn(p, r, howSignedIn(r)); }).catch(() => {});
@@ -632,7 +633,7 @@ const enterAs = (p) => unlock(p, () => {
 // verdict. Never an e-mail, a real name or a photo. The same account opens the forum and the wiki (sso.html).
 /** @param {Player} me @param {import('./api.js').SignIn} r @param {'google' | 'metamask' | 'password'} how */
 function signedIn(me, r, how) {
-  if (store.current() !== me || !isAdult(me) || youngDoor) return;
+  if (store.current() !== me || !isAdult(me) || !me.pin || youngDoor) return;
   // Signing in shares nothing by itself: the sharing box stays as the player left it, unticked for a new player.
   Object.assign(me, { session: r.session, sessionUntil: r.expiresAt, tag: r.tag, userId: r.userId, signedInWith: how });
   store.save();
@@ -992,7 +993,8 @@ function status(route) {
 // The two bars. Rebuilt when the page changes, never while a board is running, so a press is never lost.
 /** @param {string} route */
 function chrome(route) {
-  const me = store.current();
+  const active = store.current();
+  const me = active?.pin ? active : null;
   ringFraction = null; // the language may have changed
   status(route);
   if (route === 'pip') {
@@ -3451,7 +3453,7 @@ function render() {
   // Drawn again under the keyboard (a square switched, a drawing woken up): the same control keeps the keyboard.
   const active = document.activeElement, keep = active instanceof HTMLElement && active.dataset.focus ? active.dataset.focus : null;
   const me = store.current();
-  let route = ageRoute(currentRoute(), me, !!youngDoor);
+  let route = setupRoute(ageRoute(currentRoute(), me, !!youngDoor), me);
   if (route !== 'who') choosing = false;
   if (route !== 'language') firstRun = false;
   if (route !== 'practice') practiceAllowed = false;
@@ -3465,7 +3467,6 @@ function render() {
     }
   } else if (route === 'who' && !choosing) route = 'home';
   else if (['play', 'wallet', 'matters', 'you'].includes(route) && /** @type {Player} */ (me).gate === 'ok' && !/** @type {Player} */ (me).humanCheck) route = 'human'; // the bot check, once per player
-  else if (['play', 'wallet', 'matters', 'you'].includes(route) && /** @type {Player} */ (me).gate === 'ok' && !/** @type {Player} */ (me).pin) route = 'pin'; // then their own PIN
   else if ((route === 'play' || route === 'wallet') && !/** @type {Player} */ (me).valueAsked) route = 'matters'; // the three registration screens come before the first game
   else if (route === 'play' && !/** @type {Player} */ (me).wallet && !/** @type {Player} */ (me).walletSkipped) route = 'wallet';
   else if (route === 'play' && (!/** @type {Player} */ (me).team || !checkNickname(/** @type {Player} */ (me).name || '').ok || /** @type {Player} */ (me).nameRejected)) route = 'you'; // a team and a kind nickname before playing
@@ -3485,6 +3486,15 @@ function render() {
     if (again instanceof HTMLElement) again.focus({ preventScroll: true });
   }
 }
+// A PIN change or deletion on another tab invalidates this tab's unlocked player immediately.
+store.onLock(() => {
+  dismissScene(); shutPin(); shutMenus(); closeSettings(false); closeReport(false); closeChat();
+  resetGame(); leavePlayer(); sound.turnOff();
+  if (!youngDoor) {
+    try { history.replaceState(history.state, '', '#home'); } catch { /* embedded */ }
+  }
+  render();
+});
 // The back/forward cache preserves DOM and memory. Leave a locked screen behind before it takes its snapshot.
 // A normal tab switch does not fire pagehide.
 addEventListener('pagehide', () => {
@@ -3494,7 +3504,7 @@ addEventListener('pagehide', () => {
   sound.turnOff();
   if (youngDoor) return;
   if (store.current() || choosing || draft || shown === 'practice') {
-    resetGame(); store.signOut(); draft = null; answer = null;
+    resetGame(); store.signOut(); draft = null; answer = null; welcoming = null;
     choosing = false; practiceAllowed = false;
     try { history.replaceState(history.state, '', '#home'); } catch { /* embedded */ }
     render();
