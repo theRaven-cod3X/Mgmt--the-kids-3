@@ -79,32 +79,59 @@ const COLORS = ['#1F5FA8', '#B5462F', '#3E9B5F', '#E39B1C', '#7A4FA3', '#12305C'
  */
 /** @typedef {{ ref: string, at: string, kind: 'world' | 'name' }} ReportReceipt a report sent from this device: its number, when, and what it was about */
 
+/** @typedef {'saved' | 'temporary' | 'failed'} Persistence */
+/** @type {Persistence} */
+let persistence = 'saved';
+/** @type {(status: Persistence) => void} */
+let onPersistence = () => {};
+/** @type {Map<string, Persistence>} */
+const problems = new Map();
+/** @type {Map<string, unknown>} */
+const pendingPreferences = new Map();
+
+// Report one combined state. Saving a small preference cannot clear a failed profile save.
+/** @param {string} key @param {Persistence} status */
+function report(key, status) {
+  if (status === 'saved') problems.delete(key);
+  else problems.set(key, status);
+  const next = !problems.size ? 'saved' : [...problems.values()].includes('temporary') ? 'temporary' : 'failed';
+  if (next !== persistence) { persistence = next; onPersistence(next); }
+  return status === 'saved';
+}
+/** @param {unknown} error @returns {Persistence} */
+function problem(error) {
+  return error instanceof ReferenceError || (error instanceof Error && error.name === 'SecurityError') ? 'temporary' : 'failed';
+}
+
 /**
- * What localStorage holds under `key`, or `fallback`. The stored shape is the one this file wrote.
+ * Use the in-memory preference while its write is pending, including the language and calm mode.
  * @template T
  * @param {string} key
  * @param {T} fallback
  * @returns {T}
  */
-function read(key, fallback) { try { return JSON.parse(/** @type {string} */ (localStorage.getItem(key))) ?? fallback; } catch { return fallback; } }
+function read(key, fallback) {
+  if (pendingPreferences.has(key)) return /** @type {T} */ (pendingPreferences.get(key));
+  try { return JSON.parse(/** @type {string} */ (localStorage.getItem(key))) ?? fallback; } catch { return fallback; }
+}
 /** @param {string} key @param {unknown} value */
-function write(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch { return false; } }
+function write(key, value) {
+  try { localStorage.setItem(key, JSON.stringify(value)); }
+  catch (error) {
+    pendingPreferences.set(key, value);
+    return report(key, problem(error));
+  }
+  pendingPreferences.delete(key);
+  return report(key, 'saved');
+}
 
 const randomId = () => Array.from(crypto.getRandomValues(new Uint8Array(8)), (b) => b.toString(16).padStart(2, '0')).join('');
-let profiles = read(KEY, /** @type {Player[]} */ ([]));
-if (!Array.isArray(profiles)) profiles = [];
-// Bring older adult profiles up to date without generating identifiers for legacy youth records.
-let migrated = false;
-for (const p of profiles) {
-  const ageGroup = p.ageGroup === undefined ? p.answers?.ageGroup || null : p.ageGroup;
-  if (!isAdult({ gate: p.gate, ageGroup }) || (p.tag && p.ageGroup !== undefined)) continue;
-  p.ageGroup = ageGroup; p.tag ||= randomId(); migrated = true;
-}
-if (migrated) write(KEY, profiles);
+/** @type {Player[]} */
+let profiles = [];
 /** @type {Player | null} */
 let current = null; // kept in memory only, so every visit starts signed out
 let onLock = () => {};
-let snapshot = JSON.stringify(profiles);
+let snapshot = '[]'; // last readable or successfully saved list, never an attempted write
 
 // Other tabs share the same list, never the active player. A storage event can arrive *after*
 // the next click. Read again before every write and PIN check, even when no event has arrived.
@@ -118,35 +145,73 @@ function refresh() {
     latest = localStorage.getItem(KEY) ?? '[]';
     if (latest === snapshot) return true;
     saved = JSON.parse(latest);
-    if (!Array.isArray(saved)) return false;
-  } catch { return false; } // blocked or unreadable storage: keep this visit in memory
+    // Never replace an unreadable list with an empty one, even on an explicit retry.
+    if (!Array.isArray(saved) || saved.some(p => !p || typeof p !== 'object' || Array.isArray(p))) return report(KEY, 'failed');
+  } catch (error) { return report(KEY, problem(error)); }
   const before = new Map(/** @type {Player[]} */ (JSON.parse(snapshot)).map((p) => [p.id, p]));
   const local = new Map(profiles.map((p) => [p.id, p]));
-  profiles = saved.map((next) => {
+  // A full device can leave new profiles and removals in memory. Carry those changes
+  // forward, but never re-add a previously saved player that another tab has removed.
+  const stored = new Set(saved.map(p => p.id));
+  const additions = profiles.filter(p => p.id && !before.has(p.id) && !stored.has(p.id));
+  const merged = [];
+  for (const next of saved) {
     const old = before.get(next.id), player = local.get(next.id);
-    if (!next.id || !old || !player || JSON.stringify(old.pin) !== JSON.stringify(next.pin)) return next;
+    if (!next.id || !old || JSON.stringify(old.pin) !== JSON.stringify(next.pin)) {
+      merged.push(next);
+      continue;
+    }
+    if (!player) continue; // removal awaiting a successful write
     for (const key of /** @type {(keyof Player)[]} */ (Object.keys({ ...old, ...next }))) {
       if (JSON.stringify(old[key]) === JSON.stringify(next[key])) continue;
       if (Object.hasOwn(next, key)) Object.assign(player, { [key]: next[key] });
       else delete player[key];
     }
-    return player;
-  });
+    merged.push(player);
+  }
+  profiles = merged.concat(additions);
   snapshot = latest;
   if (current && !profiles.includes(current)) { current = null; onLock(); }
   return true;
 }
 
 function persist() {
-  const next = JSON.stringify(profiles);
-  if (next === snapshot) return;
-  try { localStorage.setItem(KEY, next); snapshot = next; } catch { /* full or blocked */ }
+  try {
+    const next = JSON.stringify(profiles);
+    if (next !== snapshot) localStorage.setItem(KEY, next);
+    snapshot = next;
+  } catch (error) { return report(KEY, problem(error)); }
+  return report(KEY, 'saved');
 }
+function save() {
+  const active = current;
+  return refresh() && active === current && persist();
+}
+
+// Keep the existing adult-only migration. Reading a current list needs no probe write.
+if (refresh()) {
+  let migrated = false;
+  for (const p of profiles) {
+    const ageGroup = p.ageGroup === undefined ? p.answers?.ageGroup || null : p.ageGroup;
+    if (!isAdult({ gate: p.gate, ageGroup }) || (p.tag && p.ageGroup !== undefined)) continue;
+    p.ageGroup = ageGroup; p.tag ||= randomId(); migrated = true;
+  }
+  if (migrated) persist();
+}
+
 globalThis.addEventListener?.('storage', (event) => {
   if (event.key === KEY || event.key === null) refresh();
 });
 
 export const store = {
+  persistence: () => persistence,
+  /** @param {(status: Persistence) => void} callback */
+  onPersistence(callback) { onPersistence = callback; },
+  retrySave() {
+    const ok = save();
+    for (const [key, value] of pendingPreferences) write(key, value);
+    return ok && persistence === 'saved';
+  },
   /** @returns {Player[]} */
   list() { refresh(); return profiles; },
   /** @returns {Player | null} */
@@ -213,7 +278,7 @@ export const store = {
       kind, // 'human', 'cat', 'dog', 'snake' or 'mouse': family animals play too
       gate, // only older versions ever saved 'young'
       wallet: null, walletSkipped: false,
-      share: false, // add finished mosaics to the public gallery: off until the player ticks the box
+      share: false, // opt into sharing choices. Publishing still needs a decision for each result
       ageGroup, // a coarse band such as '25-44'; the birth year is never kept
       value: null, valueAsked: false, shareValue: false, // what matters most, and whether to share it
       games: [],
@@ -223,7 +288,7 @@ export const store = {
     current = profile;
     return profile;
   },
-  save() { if (refresh()) persist(); },
+  save,
   /** @param {string} id */
   remove(id) {
     const writable = refresh();
