@@ -158,3 +158,14 @@ the unsigned testnet grant plan, the wallet challenge and the combined monthly b
 allowances are local to the game server. The EU library must never receive conversations or proof
 material. Live Firebase, the actual indexer, approved faucet and provider prices need private checks.
 No paid calls, signing, production changes, live seed or service restart in this review.
+
+## Pip’s flight from Mars
+
+The crossroads assembles the Nikolai Tesla from the same local `flight.svg` used for arrivals.
+Keep the copies in `crossroads/`, `playground/` and `public/` identical. The two local Latin variable
+fonts come from the Fredoka and Nunito Fontsource packages (5.3.1), with their OFL notices beside them.
+The launch, optional seven-gate flight and three-heart rescue use no visitor storage or network calls.
+A game result never changes the chosen link or unlocks an age gate. Keep normal links, skip and
+untimed play available. Use `node --test test/meteor-run.test.js` for physics and
+`node scripts/check-flight.cjs` with optional Playwright and Chromium for the local browser checks.
+Production needs the shared SVG in the Caddy static file list when this release is installed.
