@@ -71,6 +71,8 @@ function voiceDay(day) {
  * @property {number} [size]
  * @property {string | null} [team]
  * @property {string | null} [parent]
+ * @property {boolean} [parentPublic]
+ * @property {boolean} [shared]
  * @property {string | null} [end]
  * @property {string} [proof]
  * @property {boolean} [alive]
@@ -876,7 +878,7 @@ const boardName = (me) => { const base = (kindsOf(me).includes('public') && me.n
  * @typedef {BoardView & { mosaic: (levels: string, right: boolean) => void }} WorldView
  * @typedef {{ view: BoardView, gen?: HTMLElement, status?: HTMLElement }} LiveBoard what the timers repaint while a board runs
  * @typedef {{ alive: Preview['alive'], population: number, gen: number }} Hint what a drawing did on its own
- * @typedef {{ id: string, end: string, level: number, size: number, team: string | null | undefined, name: string | null }} ParentWorld
+ * @typedef {{ id: string, isPublic: boolean, end: string, level: number, size: number, team: string | null | undefined, name: string | null }} ParentWorld
  * @typedef {{ guess?: Guess | null, from: string }} Versus
  */
 /**
@@ -2130,7 +2132,7 @@ const pages = {
     const note = el('p', { class: 'soft', role: 'status', text: t('Loading the gallery…') });
     const more = button(t('Show more'), () => load(more.dataset.next)); more.hidden = true;
     const serverKinds = galleryKinds.filter((k) => k !== 'device'), deviceToo = galleryKinds.includes('device');
-    const localGames = () => (isAdult(store.current()) ? store.list().filter(isAdult) : []).flatMap((p) => againstPip(p)).sort((x, y) => (x.at < y.at ? -1 : 1)).reverse();
+    const localGames = () => { const player = unlockedPlayer(); return player ? againstPip(player) : []; };
     /** @param {Mosaic} m */
     const open = async (m) => {
       let full = m;
@@ -2140,6 +2142,7 @@ const pages = {
       const startView = worldView(size, t('The two drawings at the start')), start = startView.el;
       let startGrid = null;
       try { startGrid = await startOf(full); } catch { startGrid = null; }
+      if (!detail.isConnected) return;
       if (startGrid) startView.show(startGrid);
       const endView = worldView(size, t('Mosaic'));
       endView.mosaic(/** @type {string} */ (full.levels || m.levels), m.right); // only games with a mosaic are in the gallery
@@ -2148,7 +2151,7 @@ const pages = {
       // Any finished world can grow, shared or kept on this device, as long as it is not at its biggest yet.
       const grow = full.small && level < MAX_LEVEL ? button(t('Continue this world'), async () => {
         /** @type {HTMLButtonElement} */ (grow).disabled = true;
-        if (!(await growWorld(full))) { /** @type {HTMLButtonElement} */ (grow).disabled = false; verdict.className = 'soft'; verdict.textContent = t('The check could not run right now. Try again later.'); }
+        if (!(await growWorld(full, detail))) { /** @type {HTMLButtonElement} */ (grow).disabled = false; verdict.className = 'soft'; verdict.textContent = t('The check could not run right now. Try again later.'); }
       }, 'primary') : null;
       if (grow) grow.setAttribute('data-tip', t(handbookText('world.grow')));
       const check = full.proof ? button(t('Check this game'), async () => {
@@ -2292,7 +2295,7 @@ const pages = {
     };
     /** @param {BoardRow[]} rows */
     const fill = (rows) => { shown = rows; draw(); };
-    const locals = me && isAdult(me) ? store.list().filter(isAdult) : [];
+    const locals = me && me === unlockedPlayer() ? [me] : [];
     api.leaderboard().then(({ players }) => {
       fill(players);
       note.textContent = players.length ? t('Players appear on the board under a made-up name, unless they chose a public profile.') : t('Nobody is on the board yet. Be the first.');
@@ -2316,7 +2319,7 @@ const pages = {
       values.replaceChildren(...(counts.length ? counts.map((c) => el('div', { class: 'value-row' }, [el('span', { text: valueLabel(c.value) }), el('div', { class: 'bar' }, el('div', { style: `width:${(c.players / most) * 100}%` })), el('span', { text: String(c.players) })]))
         : [el('p', { class: 'soft', text: t('No answers yet.') })]));
     };
-    const world = api.world().catch(() => { // offline: the same numbers from the players on this device
+    const world = api.world().catch(() => { // offline: only the unlocked player's data
       const games = locals.flatMap((p) => againstPip(p)), counts = /** @type {Record<string, number>} */ ({});
       locals.forEach((p) => { if (p.value) counts[p.value] = (counts[p.value] || 0) + 1; });
       /** @param {string} g */
@@ -2786,17 +2789,23 @@ function galleryPlayer(view, grid, size, level) {
 // A game's level, kept inside what the game knows (0 to MAX_LEVEL) whatever a server or a damaged save says.
 /** @param {{ level?: unknown }} g */
 const levelOf = (g) => Math.min(MAX_LEVEL, Math.max(0, Number(g.level) | 0));
-// A game is on this device, in the gallery on the server, or both. Everything that plays or grows a world asks here.
+// Local boards belong to the unlocked player, including the offline leaderboard and duels.
+function unlockedPlayer() {
+  const me = store.current();
+  return me?.pin && isAdult(me) ? me : null;
+}
 /** @param {string} id @returns {GameRecord | null} */
-const deviceGame = (id) => isAdult(store.current()) ? store.list().flatMap((p) => p.games).find((g) => g.id === id) || null : null;
-/** @param {string} id @returns {Promise<Mosaic>} */
-const anyGame = async (id) => deviceGame(id) || api.getMosaic(id);
+const deviceGame = (id) => unlockedPlayer()?.games.find(g => g.id === id) || null;
 // Where a game started: its drawings, and for a continued world, the world it grew from as it ended.
 /** @param {Mosaic} g @param {number} [depth] @returns {Promise<Uint8Array | null>} */
 async function startOf(g, depth = 0) {
   if (!g.small) return null;
   if (!g.level) return place(fromDigits(g.small), fromDigits(/** @type {string} */ (g.big)), colorOf(g.team));
-  const parent = await anyGame(/** @type {string} */ (g.parent)), end = parent ? await endOf(parent, depth + 1) : null;
+  if (!g.parent) return null;
+  // Never look up a missing private parent on the server, including after history rolls over.
+  const online = g.parentPublic === true || g.shared === true || !!g.createdAt;
+  const parent = deviceGame(g.parent) || (online ? await api.getMosaic(g.parent) : null);
+  const end = parent ? await endOf(parent, depth + 1) : null;
   return end ? placeContinued(fromDigits(end), fromDigits(g.small), fromDigits(/** @type {string} */ (g.big)), g.level, colorOf(g.team)) : null;
 }
 // How a world ended, cell by cell. The server keeps that for shared games; a game kept on this device is played again here.
@@ -2810,15 +2819,17 @@ async function endOf(g, depth = 0) {
   return endState(createWorld(start, size, cap).finish());
 }
 // Start growing a world: how it ended is looked up (or played again here), then a game begins on a board twice as wide.
-/** @param {Mosaic} g */
-async function growWorld(g) {
+/** @param {Mosaic} g @param {HTMLElement} source */
+async function growWorld(g, source) {
+  const me = unlockedPlayer(), local = deviceGame(g.id);
+  if (g.at && !local) return false;
   if ((g.level || 0) >= MAX_LEVEL) return false;
   let full = g, end = /** @type {string | null} */ (null);
-  try { if (!g.end && !deviceGame(g.id)) full = await api.getMosaic(g.id); } catch { full = g; }
+  try { if (!g.end && !local) full = await api.getMosaic(g.id); } catch { full = g; }
   try { end = await endOf(full); } catch { end = null; }
-  if (!end) return false;
-  const owner = store.list().find((p) => p.games.some((x) => x.id === g.id));
-  continueWorld({ id: full.id, end, level: full.level || 0, size: full.size || N, team: full.team, name: full.name || (owner && owner.name) || null });
+  if (!end || !source.isConnected || me !== unlockedPlayer()) return false;
+  const owner = local ? me : null;
+  continueWorld({ id: full.id, isPublic: local ? local.shared === true : !g.at, end, level: full.level || 0, size: full.size || N, team: full.team, name: full.name || (owner && owner.name) || null });
   return true;
 }
 
@@ -3008,12 +3019,13 @@ function pickWorld() {
     const size = sizes(g.level || 0).board, growth = `${size} → ${size * 2}`;
     return el('button', { class: 'tile', type: 'button', 'aria-label': `${from} ${g.id}, ${growth}`, onclick: async (e) => {
       const pressed = /** @type {HTMLButtonElement} */ (e.currentTarget); pressed.disabled = true;
-      if (!(await growWorld(g))) { pressed.disabled = false; note.className = 'soft'; note.textContent = t('The check could not run right now. Try again later.'); }
+      if (!(await growWorld(g, pressed))) { pressed.disabled = false; note.className = 'soft'; note.textContent = t('The check could not run right now. Try again later.'); }
     } }, [mosaicCanvas(g.levels, g.right, ''), whose(from, face), el('span', { class: 'tile-id', text: growth })]);
   };
   /** @param {Mosaic[]} games @param {(g: Mosaic) => string} from @param {string} face */
   const add = (games, from, face) => games.filter((g) => growable(g) && !seen.has(g.id) && seen.add(g.id)).slice(0, 24).forEach((g) => grid.append(tile(g, from(g), face)));
-  for (const p of store.list().filter(isAdult)) add(p.games, () => p.name || t('Player'), faceOf(p));
+  const p = unlockedPlayer();
+  if (p) add(p.games, () => p.name || t('Player'), faceOf(p));
   const settle = () => { note.className = 'soft'; note.textContent = grid.children.length ? '' : t('No boards here yet.'); };
   api.listMosaics().then(({ mosaics }) => { add(mosaics, (g) => g.name || t('The world'), 'earth'); settle(); }).catch(settle);
   setHud(arrow('prev', t('Back'), () => screen('opponent'), { where: t('Who do you play against?') }));
@@ -3083,7 +3095,6 @@ function pickBoard() {
   const draw = () => {
     const human = [
       ...PRESET_WORLD.flatMap((p) => tiles(p.games, p.name, faceOf(p))), // the family first: anybody can play it
-      ...store.list().filter((p) => p.id !== me.id && isAdult(p)).flatMap((p) => tiles(p.games, p.name || t('Player'), faceOf(p))),
       ...tiles(me.games, t('My own games'), faceOf(me)),
       ...(world || []),
     ];
@@ -3354,7 +3365,7 @@ function continueWorld(parent) {
   if (!me) return go('new');
   settleRun();
   const level = parent.level + 1, { small, big } = sizes(level);
-  Object.assign(game, { level, parent: { id: parent.id, end: parent.end, level: parent.level, size: parent.size, team: parent.team, name: parent.name || null },
+  Object.assign(game, { level, parent,
     small: new Uint8Array(small * small), big: new Uint8Array(big * big), hint: { draw8: null, draw16: null }, run: null, last: null, versus: null, guess: null, screen: 'draw8' });
   go('play');
 }
@@ -3406,7 +3417,7 @@ async function finish() {
   // Big worlds are kept on the device shrunk to 32 x 32, so the device's storage does not fill up.
   /** @type {GameRecord} */
   const record = { id: newGameId(), small, big, guess: /** @type {Guess} */ (game.guess), right: (game.guess === 'lives') === run.alive, generations: run.gen, levels: run.size > N ? shrinkLevels(levels, run.size) : levels,
-    at: new Date().toISOString(), shared: false, deleteToken: null, level: game.level, size: run.size, parent: game.parent ? game.parent.id : null, team: teamOf(me) };
+    at: new Date().toISOString(), shared: false, deleteToken: null, level: game.level, size: run.size, parent: game.parent ? game.parent.id : null, ...(game.parent ? { parentPublic: game.parent.isPublic } : {}), team: teamOf(me) };
   if (game.versus) record.versus = true; // against a human: kept on the device, never sent
   const reply = { pip: null, waiting: me.share && !!me.session && !game.versus }; // Pip's words are shown, not stored
   // The world's facts, measured on this device: shown with the result, never stored, never about the player.
