@@ -5,22 +5,28 @@ The web game, installed web game and Android browser handoff use one web app. Th
 book storage and original Google login stay independent. Keep Analytics off. Pip’s youth sites use
 local, prepared conversations without an account, Firebase calls or saved chat history.
 
-## Register the web app
+## Verify the two existing web apps
+
+**VIOLET NIGHT** owns sign-in. **PIP-THE-BOT** identifies the separate FAQ client. They share the
+project’s Firebase Auth pool. The game passes its existing session only to its own adult API. Pip
+has no second login, Firebase refresh token or access to game records. The app ID identifies the
+Firestore client. Database access depends on IAM. See [Pip on Hostinger](PIP.md) for the adult
+wallet check and the nine reviewed seed entries.
 
 Use a private terminal on a trusted workstation with Node 22 or newer. Complete the interactive login
 there. Keep codes, account details and settings out of chat, Git, screenshots and logs.
 
 ```sh
 npx -y firebase-tools@latest login --no-localhost
-node scripts/firebase-web.mjs
+node scripts/firebase-web.mjs --check
 install -d -m 700 "$HOME/.violet-night"
 node scripts/firebase-web.mjs --apply --output "$HOME/.violet-night/firebase-auth.env"
 ```
 
-The plan is offline. The apply command checks project access, reuses the active **VIOLET NIGHT**
-web app or creates it if missing, then checks the SDK configuration. It writes a new 0600 file
-outside Git and refuses ambiguous names and existing files. Check the app list after an interrupted
-run. The tool leaves Firebase Hosting, providers, databases and project permissions unchanged.
+With no arguments the tool shows an offline plan. The check requires two distinct active registrations
+in this project. The export reads the game's web configuration and the Pip registration ID. It creates
+a new 0600 file outside Git and refuses ambiguous names or an existing file. Neither command creates
+an app, changes a provider or writes to any database. Verify any missing registration in the console.
 
 ## Configure Authentication
 
@@ -42,9 +48,10 @@ before enabling the feature. Retain the original Google button so existing playe
    no-referrer window and reCAPTCHA. Use a separate Identity Toolkit key restricted to VPS egress
    for the server when needed. Never send that key or a service account file to the browser.
 
-Merge just the three generated settings into root-only `/etc/game/game.env` over the approved
+Merge only missing settings from the four exported entries into root-only `/etc/game/game.env` over the approved
 private connection. Keep the existing `ACCOUNT_SECRET` unchanged. The settings are listed in
-[game.env.example](game.env.example). The web settings are sent to the adult login window.
+[game.env.example](game.env.example). Only the three game web settings go to the adult login window.
+Keep `PIP_FIREBASE_APP_ID` for the separate FAQ connection.
 `FIREBASE_AUTH_SERVER_API_KEY` stays server-side. Omit all Auth settings to leave the feature off.
 
 ## Firestore
@@ -72,7 +79,7 @@ npx -y firebase-tools@latest firestore:databases:get '(default)' --project pip-t
   and test recovery. Enabling Authentication alone leaves the current store in place.
 - **Pip memory.** Follow [the separate database procedure](HOSTINGER.md#optional-shared-memory-in-firebase)
   with `PIP_MEMORY_PROJECT_ID=pip-the-bot-dbd88`, `PIP_MEMORY_DATABASE=pip-memory` and a dedicated
-  `PIP_MEMORY_CREDENTIALS` path. Only reviewed FAQ pairs belong there. No visitor IDs or chat transcripts.
+  `PIP_MEMORY_CREDENTIALS` path. Only reviewed FAQ pairs and approved next-question IDs belong there. No visitor IDs or chat transcripts.
 
 ## Acceptance checks
 
