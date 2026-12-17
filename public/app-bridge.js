@@ -5,16 +5,18 @@
 //
 //   inApp()                   true inside the Android app (Tauri), false in a browser tab
 //   signInThroughBrowser()    opens the browser and resolves with the sign-in (api.js SignIn), as the other ways do
-//   resumeSignIn()            at start: finishes a sign-in that Android interrupted by closing the app meanwhile
+//   resumeSignIn(playerId)    after PIN unlock: finishes a sign-in interrupted when Android closed the app
 //
 // Errors carry a reason: 'not-in-app', 'cancelled' (the player said no on the page), 'timeout' (ten minutes went by),
 // 'replaced' (a newer sign-in started) or 'failed' (the server refused the code: it ran out or was used).
 /// <reference path="./types.d.ts" />
 import { IN_APP, SITE_URL } from './config.js';
 import { api } from './api.js';
+import { store } from './store.js';
+import { isAdult } from './gate.js';
 
 /** @typedef {Error & { reason: 'not-in-app' | 'cancelled' | 'timeout' | 'replaced' | 'failed', status?: number }} AppSignInError */
-/** @typedef {{ state: string, verifier: string, until: number }} Pending */
+/** @typedef {{ state: string, verifier: string, until: number, playerId: string }} Pending */
 
 export const RETURN_PATH = '/app/return';
 const WAIT_MS = 10 * 60_000; // how long the app waits for the player to come back
@@ -57,11 +59,22 @@ export function readReturn(link, state) {
   return url.searchParams.get('error') ? { cancelled: true } : null;
 }
 
+// The local player ID never enters the browser handoff or the redemption request.
+/** @param {string} playerId */
+function unlocked(playerId) {
+  const p = store.current();
+  return !!p && !!playerId && p.id === playerId && !!p.pin && isAdult(p);
+}
+
 /** @returns {Pending | null} */
 function recall() {
   try {
     const p = /** @type {Pending} */ (JSON.parse(localStorage.getItem(KEY) || 'null'));
-    return p && typeof p.state === 'string' && typeof p.verifier === 'string' && p.until > Date.now() ? p : null;
+    if (p && typeof p.playerId === 'string' && p.playerId && typeof p.state === 'string' && STATE.test(p.state)
+      && typeof p.verifier === 'string' && CODE.test(p.verifier)
+      && Number.isFinite(p.until) && p.until > Date.now()) return p;
+    if (p) localStorage.removeItem(KEY); // expired, or saved before the handoff was bound to its player
+    return null;
   } catch { return null; }
 }
 /** @param {Pending | null} p */
@@ -69,22 +82,27 @@ const keep = (p) => { try { if (p) localStorage.setItem(KEY, JSON.stringify(p));
 
 /** @type {((error: AppSignInError) => void) | null} */
 let stopWaiting = null;
+let attempt = 0;
 
 /**
  * Signs in through the phone's browser. Resolves with the new session for the current player (store it as any other
  * sign-in), or rejects with an AppSignInError.
- * @param {{ human?: string | null }} [options] human: the player's signed bot-check verdict, if they have one
+ * @param {{ playerId: string, human?: string | null }} options human: the player's signed bot-check verdict, if they have one
  * @returns {Promise<import('./api.js').SignIn>}
  */
-export async function signInThroughBrowser({ human = null } = {}) {
+export async function signInThroughBrowser({ playerId, human = null }) {
   const tauri = window.__TAURI__;
   if (!IN_APP || !tauri || !tauri.opener || !tauri.deepLink) throw failure('not-in-app');
+  if (!unlocked(playerId)) throw failure('cancelled');
   const { opener, deepLink } = tauri;
+  const mine = ++attempt;
   if (stopWaiting) stopWaiting(failure('replaced'));
   const verifier = random(32), state = random(16), challenge = await challengeOf(verifier);
-  keep({ state, verifier, until: Date.now() + WAIT_MS });
+  if (mine !== attempt) throw failure('replaced');
+  if (!unlocked(playerId)) throw failure('cancelled');
+  keep({ state, verifier, playerId, until: Date.now() + WAIT_MS });
   return new Promise((resolve, reject) => {
-    let settled = false, unlisten = () => {};
+    let settled = false, redeeming = false, unlisten = () => {};
     /** @param {AppSignInError | null} error @param {import('./api.js').SignIn} [result] */
     const end = (error, result) => {
       if (settled) return;
@@ -93,7 +111,9 @@ export async function signInThroughBrowser({ human = null } = {}) {
       if (stopWaiting === stop) stopWaiting = null;
       try { unlisten(); } catch {}
       keep(null);
-      if (error) reject(error); else resolve(/** @type {import('./api.js').SignIn} */ (result));
+      if (error) reject(error);
+      else if (!unlocked(playerId)) reject(failure('cancelled'));
+      else resolve(/** @type {import('./api.js').SignIn} */ (result));
     };
     /** @param {AppSignInError} error */
     const stop = (error) => end(error);
@@ -102,32 +122,40 @@ export async function signInThroughBrowser({ human = null } = {}) {
     deepLink.onOpenUrl((urls) => {
       for (const link of urls || []) {
         const back = readReturn(link, state);
-        if (!back || settled) continue;
-        if ('cancelled' in back) return end(failure('cancelled'));
+        if (!back || settled || redeeming) continue;
+        if ('cancelled' in back || !unlocked(playerId)) return end(failure('cancelled'));
+        redeeming = true;
         api.appRedeem(back.code, verifier).then((r) => end(null, r), (e) => end(failure('failed', /** @type {import('./api.js').ApiError} */ (e).status)));
         return;
       }
     }).then((off) => {
       if (settled) off(); else unlisten = off;
+      if (!unlocked(playerId)) return end(failure('cancelled'));
       return settled ? undefined : opener.openUrl(signInPage(state, challenge, human));
     }).catch(() => end(failure('not-in-app')));
   });
 }
 
 /**
- * When Android closed the app while the player was in the browser, the link starts it again: this finishes that
- * sign-in. Resolves with the sign-in, or null when there is nothing to finish.
+ * A cold start has no current player. Only the original player's PIN unlock can resume this sign-in.
+ * @param {string} playerId
  * @returns {Promise<import('./api.js').SignIn | null>}
  */
-export async function resumeSignIn() {
-  const tauri = window.__TAURI__, pending = recall();
-  if (!IN_APP || !pending || !tauri || !tauri.deepLink) return null;
+export async function resumeSignIn(playerId) {
+  const tauri = window.__TAURI__;
+  if (!IN_APP || !tauri?.deepLink || stopWaiting || !unlocked(playerId)) return null;
+  const pending = recall();
+  if (!pending || pending.playerId !== playerId) return null;
+  const mine = ++attempt;
   const links = (await tauri.deepLink.getCurrent().catch(() => null)) || [];
+  if (mine !== attempt || !unlocked(playerId) || recall()?.state !== pending.state) return null;
   for (const link of links) {
     const back = readReturn(link, pending.state);
     if (!back) continue;
     keep(null);
-    return 'code' in back ? api.appRedeem(back.code, pending.verifier) : null;
+    if ('cancelled' in back) return null;
+    const result = await api.appRedeem(back.code, pending.verifier);
+    return mine === attempt && unlocked(playerId) ? result : null;
   }
   return null;
 }

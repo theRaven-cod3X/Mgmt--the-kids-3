@@ -579,13 +579,19 @@ function unlock(player, then) {
   shutPin();
   const note = el('p', { class: 'error', role: 'alert', hidden: true });
   let busy = false, release = () => {};
-  const close = () => { veil.remove(); release(); shutPin = () => {}; };
+  const opener = document.activeElement;
+  const close = () => {
+    veil.remove(); release(); shutPin = () => {};
+    if (opener instanceof HTMLElement && opener.isConnected) opener.focus({ preventScroll: true });
+  };
   /** @param {string} digits */
   const tryIt = async (digits) => {
     if (busy) return;
     busy = true;
     const r = await checkPin(player, digits);
     store.save(); busy = false;
+    // A cancelled or replaced check can still update lockout counters, but can never unlock a profile.
+    if (!veil.isConnected || shutPin !== close || youngDoor) return;
     if (r.ok) { close(); return then(); }
     note.textContent = r.lockedFor ? t('Too many wrong tries. Try again in {s} seconds.', { s: Math.ceil(r.lockedFor / 1000) }) : t('That is not the PIN. Try again.');
     note.hidden = false; boxes.wrong(); boxes.clear(); boxes.focus();
@@ -609,7 +615,11 @@ function unlock(player, then) {
 /** @param {Player} p */
 const enterAs = (p) => unlock(p, () => {
   if (store.current() && /** @type {Player} */ (store.current()).id !== p.id) { settleRun(); resetGame(); }
-  store.signIn(p.id);
+  if (youngDoor || store.signIn(p.id) !== p) return;
+  // Only resume a pending browser return after the initiating player has unlocked this visit.
+  if (p.pin && isAdult(p) && inApp()) {
+    resumeSignIn(p.id).then((r) => { if (r) signedIn(p, r, howSignedIn(r)); }).catch(() => {});
+  }
   const enter = () => go(isAdult(p) ? 'play' : 'pip');
   if (isAdult(p) && game.played) showIntro(enter); else enter();
 });
@@ -644,7 +654,7 @@ function accountOptions(me) {
     // a one-time code (public/app-bridge.js, server/app-link.js). The browser page also offers a name and a password.
     box.append(button(t('Sign in with Google'), async () => {
       note.textContent = t('Signing in…');
-      try { const r = await signInThroughBrowser({ human: human() }); signedIn(me, r, howSignedIn(r)); }
+      try { const r = await signInThroughBrowser({ human: human(), playerId: me.id }); signedIn(me, r, howSignedIn(r)); }
       catch (error) { note.textContent = /** @type {{ reason?: string }} */ (error).reason === 'cancelled' ? '' : t('Google sign-in did not work. Try again later.'); }
     }, 'primary'));
   } else remoteConfig().then((c) => {
@@ -1792,6 +1802,7 @@ const pages = {
       busy = true;
       let r = null;
       try { r = await api.humanCheck(body); } catch { r = { verdict: fallback, proof: null }; }
+      if (store.current() !== me || !cards.isConnected || youngDoor) return;
       me.humanCheck = { verdict: r.verdict, proof: r.proof, at: new Date().toISOString() };
       me.declaredAi = r.verdict === 'ai';
       store.save(); go(making ? onward(me) : 'players');
@@ -1844,7 +1855,9 @@ const pages = {
       } else if (v !== first) { first = null; fail(t('The two PINs are not the same.')); paint(); live(); }
       else {
         boxes.right(); boxes.input.blur();
-        me.pin = await makePin(v); me.pinLock = { fails: 0, until: 0 }; store.save();
+        const pin = await makePin(v);
+        if (store.current() !== me || !boxes.input.isConnected || youngDoor) return;
+        me.pin = pin; me.pinLock = { fails: 0, until: 0 }; store.save();
         go(making ? onward(me) : 'players');
       }
     } });
@@ -3598,9 +3611,6 @@ addEventListener('hashchange', () => {
 document.addEventListener('pointerdown', (e) => { if (settings && !settings.hidden && !settings.contains(/** @type {Node} */ (e.target)) && !/** @type {Element} */ (e.target).closest('.tune')) closeSettings(false); });
 
 startPlatform();
-// The Android app: a sign-in the phone's browser finished while Android had closed the app. It belongs to the player
-// who started it, who is the current one again when the app opens on this device.
-resumeSignIn().then((r) => { const me = store.current(); if (r && me) { signedIn(me, r, howSignedIn(r)); } }).catch(() => {});
 inbox.onChange(drawPipBot);
 onInstallChange(() => { paintSettings(); if (currentRoute() === 'home') render(); });
 // Opening order: see `opening` below (the ship and the language on a first visit only; the mantra every time).
