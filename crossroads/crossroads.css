@@ -186,3 +186,5 @@ button { cursor: pointer; font: inherit; }
   .ask { font-size: 1.07rem; }
   .words .lead { font-size: .85rem; margin-top: .13rem; }
 }
+
+.foot .family-link { color: #FFE299; }
