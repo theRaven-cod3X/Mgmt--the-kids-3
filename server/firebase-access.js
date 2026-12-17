@@ -13,13 +13,6 @@ export function firebaseAccess(env) {
   return { config: { projectId, apiKey, appId, authDomain: project + '.firebaseapp.com' }, ...auth };
 }
 
-// No CORS or webview exception for this exchange. Android signs in through the adult browser.
-/** @param {string | undefined} host */
-export function firebaseOrigin(host) {
-  if (host === 'gameoflife.digital' || host === 'www.gameoflife.digital') return 'https://' + host;
-  return host && /^(localhost|127\.0\.0\.1)(:\d{1,5})?$/.test(host) ? 'http://' + host : null;
-}
-
 // Keep the SDK and reCAPTCHA permissions off every ordinary game page.
 export const accessPolicy = [
   "default-src 'none'", "base-uri 'none'", "form-action 'none'", "frame-ancestors 'none'",

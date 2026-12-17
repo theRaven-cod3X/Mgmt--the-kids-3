@@ -176,7 +176,7 @@ test('the reviewer and memory planner count in the server allowance, never in th
     const replies = [];
     try {
       for (let i = 0; i < times; i++) {
-        const res = await fetch(`http://localhost:${server.address().port}/api/pip/chat`, { method: 'POST', body: JSON.stringify({ adult: true, messages: [{ from: 'you', text: `hello ${i}` }], language: 'en' }) });
+        const res = await fetch(`http://localhost:${server.address().port}/api/pip/chat`, { method: 'POST', headers: { origin: `http://localhost:${server.address().port}`, 'content-type': 'application/json' }, body: JSON.stringify({ adult: true, messages: [{ from: 'you', text: `hello ${i}` }], language: 'en' }) });
         replies.push((await res.json()).reply);
       }
     } finally { server.close(); }

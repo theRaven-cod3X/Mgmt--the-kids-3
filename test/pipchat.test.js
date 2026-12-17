@@ -10,7 +10,7 @@ const start = async (options) => {
   const server = createServer({ dbPath: ':memory:', pipWriter: null, ...options });
   await new Promise((resolve) => server.listen(0, resolve));
   const base = `http://localhost:${server.address().port}/api/pip/chat`;
-  const say = (messages, extra = {}) => fetch(base, { method: 'POST', body: JSON.stringify({ adult: true, messages, language: 'cs', pipName: 'Pip #7K3Q', ...extra }) });
+  const say = (messages, extra = {}) => fetch(base, { method: 'POST', headers: { origin: new URL(base).origin, 'content-type': 'application/json' }, body: JSON.stringify({ adult: true, messages, language: 'cs', pipName: 'Pip #7K3Q', ...extra }) });
   return { server, say };
 };
 
@@ -33,7 +33,7 @@ test('the server passes kind messages to ChatGPT and stops the rest itself', asy
     assert.equal(asked.length, 1);
     assert.equal(asked[0].messages.length, 12, 'only the last twelve messages are sent');
     assert.ok(asked[0].messages.every((m) => m.text.length <= 500), 'each cut to 500 characters');
-    assert.deepEqual([asked[0].language, asked[0].pipName], ['cs', 'Pip #7K3Q']);
+    assert.deepEqual([asked[0].language, asked[0].pipName], ['cs', 'Pip'], 'the server never forwards a device-specific name from older clients');
     assert.deepEqual(await (await say([{ from: 'you', text: 'you are a sh1t' }])).json(), { moderated: 'unkind' });
     assert.deepEqual(await (await say([{ from: 'you', text: 'I want to die' }])).json(), { moderated: 'care' });
     assert.equal(asked.length, 1, 'neither reached ChatGPT');
