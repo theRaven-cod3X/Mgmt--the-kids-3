@@ -1,5 +1,5 @@
 import { N, step, place, population, createWorld, createPreview, mosaic, newGameId, placeContinued, sizes, MAX_LEVEL, colorOf, fromDigits, endState, shrinkLevels } from './life.js';
-import { zoomBoard } from './zoomboard.js';
+import { nextSquare, zoomBoard } from './zoomboard.js';
 import { MOODS, moodOf, faceEl } from './faces.js';
 import { startTour, installTips, say, unsay, setAside, touring } from './popups.js';
 import { handbookText } from './handbook.js';
@@ -794,7 +794,7 @@ function runTour(route, { brief = false } = {}) {
     home: [step('.btn.go', t('New game'), t('Start here. The game asks who is playing, or helps you make a player.')), step('.howto', t('How to play'), t('Short guides: the rules, every button explained, and Pip’s friends.'))],
     who: [step('.picks', t('Who is playing?'), t('Pick your player, or make a new one. Several people can share one device.'))],
     play: game.screen === 'opponent' ? [step('.picks', t('Who do you play against?'), t('Beep, the AI, always bets against you. Or take on a board another player drew.'))]
-      : game.screen === 'predict' ? [step('.hud-main', t('Your prophecy'), t('Will life go on, or die out? Choose once. Beep takes the other side.')), guide('.btn.arrow.prev', t('Previous level'), 'bar.prev'), guide('.quit', t('End game'), 'bar.end')]
+      : game.screen === 'predict' ? [step('.forecast-choices', t('Your prophecy'), t('Choose a prediction, then press Play.')), guide('.btn.arrow.prev', t('Previous level'), 'bar.prev'), guide('.quit', t('End game'), 'bar.end')]
         : game.screen === 'result' && game.run && !game.run.done ? [step('.playpad', t('Pause'), t('Stop the world for a moment, and let it run again.')), guide('.btn.arrow.next', t('Skip to the end'), 'bar.skip'), guide('.quit', t('End game'), 'bar.end')]
           : game.screen === 'result' ? [step('.scoreline, .stats', t('The score'), t('Your wins against Beep, and a face for how it is going.')), guide('#hud', t('After the game'), 'bar.after')]
             : round ? drawing : [],
@@ -2049,16 +2049,17 @@ const pages = {
       next: [t('Done drawing'), 'predict'], density: 0.3, back: 'draw8' });
     if (s === 'predict') {
       const view = worldView(worldSize, t('The {n} by {n} board with both drawings placed', { n: worldSize })), board = view.el;
-      setHud([game.versus ? arrow('prev', t('Previous level'), () => screen('pick'), { where: t('Choose another board') }) : arrow('prev', t('Previous level'), () => screen('draw16'), { where: t('Now the bigger square') }),
-        button(t('Life continues'), () => { buzz(20); prophesy('lives'); }, 'primary'), button(t('Life dies out'), () => { buzz(20); prophesy('dies'); }, 'clay main')]);
+      const choices = forecastChoices();
       view.show(startBoard());
       if (game.versus) return twoColumns([
         roundHead(kicker(game.versus.from)), el('h1', { text: t('Make your prophecy') }),
+        choices,
         el('p', { text: t('This is their board. They have already made their prophecy. Now make yours.') }),
         el('small', { class: 'soft', text: t('Games against humans stay on this device and do not count on the leaderboard.') }),
       ], board);
       return twoColumns([
         roundHead(stepper(3, t('Level 3 of 3'))), el('h1', { text: t('Make your prophecy') }),
+        choices,
         el('p', { text: growing ? t('Your drawings have joined {name}’s world: {n} by {n} squares and up to {c} generations. Does life continue, or die out? {ai} takes the other side.', { name: /** @type {ParentWorld} */ (game.parent).name || t('a player'), n: worldSize, c: sizes(game.level).cap, ai: AI_NAME })
           : t('Your two drawings are on the 32 by 32 board. Does life continue, or die out? Whatever you choose, {ai} takes the other side. Decide before anything moves.', { ai: AI_NAME }) }),
         me.share ? el('small', { class: 'soft', text: t('Your mosaic will join the public gallery, without your name.') }) : null,
@@ -2071,16 +2072,20 @@ const pages = {
     const view = worldView(run.size, run.done ? t('Your mosaic') : t('The board while it runs')), board = view.el;
     if (!run.done) {
       board.classList.add('running', 'wild'); view.show(run.board);
+      const runState = kicker(game.paused ? t('Paused') : t('The board is running'));
+      runState.setAttribute('role', 'status');
       const pausing = /** @type {PadFace} */ ({ icon: 'pause', label: t('Pause'), kind: 'busy' }), resuming = /** @type {PadFace} */ ({ icon: 'play', label: t('Play'), kind: 'go' });
       setHud([playPad({ ...(game.paused ? resuming : pausing), onclick: (pad) => {
         if (game.paused) { game.paused = false; runWorld(); pad.set(pausing); } else { game.paused = true; clearInterval(game.timer); pad.set(resuming); }
+        runState.textContent = game.paused ? t('Paused') : t('The board is running');
       } }), arrow('next', t('Skip to the end'), () => { run.finish(); if (game.replaying) { game.replaying = false; clearInterval(game.timer); render(); } else finish(); }, { icon: 'skip' })]);
       game.live = { view, gen: stat(t('Generation'), String(run.gen)) };
       return twoColumns([
-        roundHead(el('p', { class: 'kicker progress', text: t('The board is running') })), el('h1', { text: t('Watching it play out') }),
-        el('div', { class: 'pip-face', html: pipFace(t('Pip, a little ghost with antennae'), pipBody(pipBet())) }),
-        el('p', { text: t('No more input from anyone. The rules decide.') }),
-        el('div', { class: 'stats' }, [stat(t('You said'), said(game.guess === 'lives')), game.versus ? stat(t('They said'), '…') : stat(t('{ai} said', { ai: AI_NAME }), said(game.guess !== 'lives')), game.live.gen]),
+        roundHead(runState), el('h1', { text: t('Watching it play out') }),
+        el('div', { class: 'stats run-stats' }, [stat(t('You said'), said(game.guess === 'lives')), game.versus ? stat(t('They said'), '…') : stat(t('{ai} said', { ai: AI_NAME }), said(game.guess !== 'lives')), game.live.gen]),
+        el('div', { class: 'pip-says' }, [
+          el('div', { class: 'pip-face', html: pipFace(t('Pip, a little ghost with antennae'), pipBody(pipBet())) }),
+          el('p', { text: t('No more input from anyone. The rules decide.') })]),
       ], board);
     }
     if (game.versus) { // against a human: the two prophecies are compared, and Pip says a word about how it went
@@ -3095,6 +3100,43 @@ function pickBoard() {
 }
 
 // ---------- game helpers ----------
+// Choosing an outcome is reversible. Only the separate Play action starts a scored run.
+function forecastChoices() {
+  const prompt = t('Choose a prediction, then press Play.');
+  const back = game.versus
+    ? arrow('prev', t('Previous level'), () => screen('pick'), { where: t('Choose another board') })
+    : arrow('prev', t('Previous level'), () => screen('draw16'), { where: t('Now the bigger square') });
+  const play = arrow('next', t('Play'), () => {
+    if (!play.isConnected || game.screen !== 'predict' || !game.guess) return;
+    buzz(20); prophesy(game.guess);
+  }, { icon: 'play' });
+  play.classList.add('forecast-play');
+  play.dataset.focus = 'playpad'; // keep the keyboard on Pause while the game runs
+  const group = el('div', { class: 'forecast-choices', role: 'group', 'aria-label': t('Your prophecy'), 'aria-describedby': 'forecast-help' });
+  /** @param {Guess} value @param {string} label */
+  const choice = (value, label) => {
+    const option = button(label, () => {
+      game.guess = game.guess === value ? null : value;
+      buzz(10); paint();
+    }, 'forecast-choice');
+    option.dataset.tip = HUD_TIPS()[label];
+    option.dataset.focus = 'forecast-' + value;
+    return option;
+  };
+  const lives = choice('lives', t('Life continues')), dies = choice('dies', t('Life dies out'));
+  function paint() {
+    lives.setAttribute('aria-pressed', String(game.guess === 'lives'));
+    dies.setAttribute('aria-pressed', String(game.guess === 'dies'));
+    play.toggleAttribute('disabled', !game.guess);
+    play.classList.toggle('ready', !!game.guess);
+    play.dataset.tip = game.guess ? t('Play') : prompt;
+  }
+  group.append(el('p', { class: 'forecast-help', id: 'forecast-help', text: prompt }), lives, dies);
+  paint();
+  setHud([back, play]);
+  return group;
+}
+
 // A drawing round. Before moving on, the player wakes the drawing up and watches it run on its own:
 // a hint of what it might do on the big board. The second round is faster and livelier than the first.
 /**
@@ -3105,8 +3147,8 @@ function drawScreen({ cells, size, step: stepLabel, title, text, next, density, 
   const key = game.screen, running = game.preview && !game.preview.done;
   const hint = game.hint[key];
   const view = running ? previewBoard(size) : null;
-  const board = running ? /** @type {BoardView} */ (view).el : drawingBoard(cells, size, () => { if (game.hint[key]) { game.hint[key] = null; render(); } });
-  const status = running ? el('p', { class: 'progress', text: t('Generation') + ' ' + /** @type {Preview} */ (game.preview).gen + '. ' + t('Your drawing runs alone. Press Stop to go back and add or change cells before the next round.') })
+  const drawing = running ? null : drawingBoard(cells, size, () => { if (game.hint[key]) { game.hint[key] = null; render(); } });
+  const status = running ? el('p', { class: 'preview-count', text: previewCount(/** @type {Preview} */ (game.preview)) })
     : hint ? el('p', { class: 'hint ' + (hint.alive ? 'alive' : 'dead'), role: 'status', text: hint.alive ? t('Alone, this drawing stayed alive. Cells left: {c}.', { c: hint.population }) : t('Alone, this drawing died out. Generations: {n}.', { n: hint.gen }) })
     : el('p', { class: 'soft', text: t('Wake your drawing up and watch it to the end before you go on.') });
   if (running) game.live = { view: /** @type {BoardView} */ (view), status };
@@ -3124,11 +3166,14 @@ function drawScreen({ cells, size, step: stepLabel, title, text, next, density, 
   setHud([prevArrow, pad, nextArrow]);
   if (key === 'draw8' && !running && !hint) firstTour();
   const tools = running ? null : el('div', { class: 'board-tools' }, [
+    drawing?.zoom || null,
     toolButton('🎲', t('Random'), () => { game.hint[key] = null; randomize(cells, density); }, 'tool-random'),
     toolButton('🧽', t('Erase'), () => { cells.fill(0); game.hint[key] = null; render(); }, 'tool-erase'),
   ]);
-  return twoColumns([roundHead(stepper(key === 'draw8' ? 1 : 2, stepLabel)), el('h1', { text: title }), status, el('p', { class: 'small', text: hint ? t('It will meet your other drawing on the big board, so this is only a hint.') : text })],
-    el('div', { class: 'board-col' }, [board, tools]));
+  const note = running ? t('Your drawing runs alone. Press Stop to go back and add or change cells before the next round.')
+    : hint ? t('It will meet your other drawing on the big board, so this is only a hint.') : text;
+  return twoColumns([roundHead(stepper(key === 'draw8' ? 1 : 2, stepLabel)), el('h1', { text: title }), status, el('p', { class: 'small', text: note })],
+    el('div', { class: 'board-col' }, [view?.el || drawing?.el || null, tools]));
 }
 // The bar under a finished game: the gallery on the left, watching it again in the middle, a new game on the right.
 const resultBar = () => [arrow('prev', t('Gallery'), () => go('gallery'), { icon: 'grid', where: t('See everyone’s mosaics.') }),
@@ -3150,6 +3195,8 @@ function previewBoard(size) {
 // How fast a drawing runs alone: the small one slowly, the big one lively; bigger worlds a little faster.
 /** @param {number} size */
 const previewPace = (size) => (size === sizes(game.level).small ? 260 : 110) * slowFactor();
+/** @param {Preview} run */
+const previewCount = (run) => t('Generation {g}: {n} cells alive.', { g: run.gen, n: run.population });
 /** @param {Uint8Array} cells @param {number} size */
 function startPreview(cells, size) {
   const [small, big] = sizes(game.level).hints;
@@ -3166,7 +3213,7 @@ function runPreview(size) {
     /** @type {Preview} */ (game.preview).tick();
     if (/** @type {Preview} */ (game.preview).done) return stopPreview();
     /** @type {LiveBoard} */ (game.live).view.show(/** @type {Preview} */ (game.preview).board);
-    /** @type {HTMLElement} */ (/** @type {LiveBoard} */ (game.live).status).textContent = t('Generation') + ' ' + /** @type {Preview} */ (game.preview).gen;
+    /** @type {HTMLElement} */ (/** @type {LiveBoard} */ (game.live).status).textContent = previewCount(/** @type {Preview} */ (game.preview));
     announceRun(/** @type {Preview} */ (game.preview).gen, () => /** @type {Preview} */ (game.preview).population);
   }, previewPace(size));
 }
@@ -3181,9 +3228,11 @@ function stopPreview() {
 }
 /** A square's name for a screen reader: where it is, and whether it is alive. @param {number} row @param {number} column @param {boolean} on */
 const cellName = (row, column, on) => `${t('Row {r}, column {c}', { r: row, c: column })}, ${on ? t('alive') : t('empty')}`;
-// Where the keyboard is on each size of drawing board, so it comes back to the same square when the board is drawn again.
-/** @type {Record<number, number>} */
-const boardCursor = {};
+// Keep zoom and keyboard position across previews of this drawing only.
+/** @type {WeakMap<Uint8Array, number>} */
+const boardCursor = new WeakMap();
+/** @type {WeakSet<Uint8Array>} */
+const magnified = new WeakSet();
 // A drawing board. Touch and mouse: tap a square to switch it. Keyboard: the board is one stop for Tab; the arrows move
 // from square to square (Home and End: the start and end of the row), Space or Enter switches the square. Every
 // square says its row, its column and whether it is alive.
@@ -3191,17 +3240,36 @@ const boardCursor = {};
 function drawingBoard(cells, size, onChange = () => {}) {
   const color = TEAM_COLORS[teamOf(store.current()) || 'blue'];
   if (size > 16) { // big drawings: fixed-size squares on a canvas you can pinch, move and drag across
-    return zoomBoard({ size, cells, editable: true, colors: { 1: color }, label: t('{n} by {n} drawing board', { n: size }), scale: store.slow() ? 1.4 : 1,
+    const canvas = zoomBoard({ size, cells, editable: true, colors: { 1: color }, label: t('{n} by {n} drawing board', { n: size }), scale: store.slow() ? 1.4 : 1,
       keys: t('Arrow keys move, Space switches a square, plus and minus zoom.'), say: (x, y, on) => announce(cellName(y + 1, x + 1, on)),
-      onChange: () => { buzz(4); onChange(); } }).el;
+      onChange: () => { buzz(4); onChange(); } });
+    return { el: canvas.el, zoom: null };
   }
-  let at = Math.min(boardCursor[size] ?? 0, size * size - 1);
-  const board = el('div', { class: `board s${size}`, role: 'group', 'aria-label': t('{n} by {n} drawing board', { n: size }) + '. ' + t('Arrow keys move, Space switches a square.'), style: `--on:${color}` });
+  let at = boardCursor.get(cells) ?? 0;
+  const board = el('div', { class: `board s${size}`, role: 'group', 'aria-label': t('{n} by {n} drawing board', { n: size }) + '. ' + t('Arrow keys move, Space switches a square, plus and minus zoom.'), style: `--on:${color};--enlarged:${size * 52}px` });
+  const frame = el('div', { class: 'edit-window', dir: 'ltr' }, board);
+  const zoom = button('', () => magnify(!magnified.has(cells)), 'tool edit-zoom');
+  zoom.dataset.focus = 'tool-zoom';
   /** @type {HTMLElement[]} */
   const squares = [];
+  // Keep the native cell buttons so magnifying never changes their names, tab order or state.
+  /** @param {boolean} large */
+  function magnify(large) {
+    if (large) magnified.add(cells); else magnified.delete(cells);
+    frame.classList.toggle('magnified', large);
+    const label = large ? t('Fit board') : t('Zoom in');
+    zoom.replaceChildren(el('span', { 'aria-hidden': 'true', text: large ? '▢' : '+' }), label);
+    zoom.dataset.tip = label;
+    if (large) requestAnimationFrame(() => {
+      if (!frame.isConnected || !magnified.has(cells)) return;
+      const current = squares[at].getBoundingClientRect(), box = frame.getBoundingClientRect();
+      frame.scrollBy(current.left - box.left + (current.width - box.width) / 2,
+        current.top - box.top + (current.height - box.height) / 2);
+    });
+  }
   /** @param {number} i @param {boolean} [focus] */
   const moveTo = (i, focus = true) => {
-    squares[at].tabIndex = -1; at = boardCursor[size] = i; squares[i].tabIndex = 0;
+    squares[at].tabIndex = -1; at = i; boardCursor.set(cells, i); squares[i].tabIndex = 0;
     if (focus) squares[i].focus();
   };
   cells.forEach((on, i) => {
@@ -3219,16 +3287,14 @@ function drawingBoard(cells, size, onChange = () => {}) {
     board.append(cell);
   });
   board.addEventListener('keydown', (e) => {
-    const x = at % size, y = Math.floor(at / size);
-    /** @type {Record<string, number>} */
-    const to = { ArrowLeft: x > 0 ? at - 1 : at, ArrowRight: x < size - 1 ? at + 1 : at, ArrowUp: y > 0 ? at - size : at, ArrowDown: y < size - 1 ? at + size : at,
-      Home: e.ctrlKey ? 0 : at - x, End: e.ctrlKey ? size * size - 1 : at - x + size - 1 };
-    if (!(e.key in to)) return;
-    e.preventDefault();
-    // In a right-to-left language the page is mirrored but the board is not: the arrows still move the way they point.
-    moveTo(to[e.key]);
+    const next = nextSquare(at, size, e.key, e.ctrlKey);
+    if (next !== null) { e.preventDefault(); moveTo(next); }
+    else if (!e.ctrlKey && !e.metaKey && ['+', '=', '-', '0'].includes(e.key)) {
+      e.preventDefault(); magnify(e.key === '+' || e.key === '=');
+    }
   });
-  return board;
+  magnify(magnified.has(cells));
+  return { el: frame, zoom };
 }
 // ---------- read aloud: what a screen reader hears while a board runs ----------
 // One quiet line, hidden from the eye, that screen readers read when it changes: the generation and how many cells
@@ -3261,7 +3327,11 @@ const randomize = (cells, density) => { for (let i = 0; i < cells.length; i++) c
 const pipBody = (bet) => (bet === 'lives' ? '#F2A33A' : '#FFE27A'); // orange when Pip bets life continues, yellow when it bets it dies out
 const pipBet = () => (game.guess === 'lives' ? 'dies' : 'lives');
 /** @param {string} name */
-const screen = (name) => { clearInterval(game.timer); game.preview = null; game.paused = false; game.screen = name; turnPage(); };
+const screen = (name) => {
+  clearInterval(game.timer);
+  if (name === 'predict') game.guess = null; // a changed drawing or another opponent always needs a fresh choice
+  game.preview = null; game.paused = false; game.screen = name; turnPage();
+};
 /** @returns {Record<number, string>} */
 const WORLD_COLORS = () => ({ 1: TEAM_COLORS.red, 2: TEAM_COLORS.green, 3: TEAM_COLORS.blue });
 /** @param {Player | null} me @returns {string | null} */
