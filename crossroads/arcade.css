@@ -1,0 +1,65 @@
+/* A flight is entirely optional. Keep the chosen destination visible even during a rescue. */
+#arcade {
+  margin: auto; padding: 0; width: min(94vw, 880px); max-width: 100%; max-height: 98dvh;
+  background: #101E42; color: var(--ink); border: 2px solid #7693CD; border-radius: 25px;
+  box-shadow: 0 18px 80px #080B2ECC; overflow: auto; overscroll-behavior: contain;
+}
+#arcade::backdrop { background: #060E2DDD; }
+.cockpit, .flight-actions, #lanes { display: flex; align-items: center; justify-content: center; gap: 12px; }
+.cockpit { padding: 14px 20px; }
+.cockpit h2 { font: 600 clamp(1.05rem,3vw,1.5rem)/1.1 var(--display); margin: 0 auto 0 0; }
+#lives { display: flex; gap: 5px; }
+#lives i {
+  background: #FF7979; display: block; width: 23px; height: 22px;
+  clip-path: polygon(0 15%,13% 15%,13% 0,38% 0,38% 15%,62% 15%,62% 0,87% 0,87% 15%,100% 15%,100% 50%,87% 50%,87% 64%,73% 64%,73% 80%,61% 80%,61% 94%,39% 94%,39% 80%,27% 80%,27% 64%,13% 64%,13% 50%,0 50%);
+}
+#lives i.lost { background: #536891; }
+#passed { color: #FFE6A5; white-space: nowrap; font-variant-numeric: tabular-nums; }
+#screen { position: relative; margin-inline: auto;
+  max-width: min(100%, calc(var(--ratio) * 63dvh)); overflow: hidden;
+  background: radial-gradient(ellipse at 82% 50%, #315B99, transparent 70%), linear-gradient(#101943,#402E70); }
+#course { width: 100%; height: 100%; display: block; }
+#flap {
+  position: absolute; inset: 0; padding: 0; border: 0; background: transparent;
+  touch-action: manipulation; user-select: none; -webkit-user-select: none;
+}
+#arcade #flap:focus-visible { outline-offset: -5px; }
+#callout {
+  display: inline-block; font: 600 clamp(1.18rem,4vw,2rem)/1.2 var(--display); padding: .5em .9em;
+  color: #122457; background: #FFD46A; border: 3px solid #0C1636; border-radius: 2rem;
+  box-shadow: inset 0 3px #FFF7C8, 0 4px #0F173B;
+}
+#radio { text-wrap: balance; min-height: 1.5em; margin: .85em 1em .3em; text-align: center; color: #EFF5FF; }
+.flight-actions { flex-wrap: wrap; padding: .55em 1em 1em; }
+#lanes { width: 100%; }
+.flight-actions :is(a,button) {
+  background: #223862; border: 1px solid #8EACDD; color: #FFFBEF;
+  border-radius: 14px; padding: 9px 16px; font-size: 1rem; font-weight: 800; text-align: center;
+  text-decoration: none; min-height: 45px; display: inline-flex; align-items: center; justify-content: center;
+}
+.flight-actions :is(a,button):hover { background: #374F84; }
+.flight-actions #open-stop, #lanes button { color: #0F1B3D; background: #FFCE63; border: 2px solid #FFE19A; }
+#open-stop:hover, #lanes button:hover { background: #FFE5A8; }
+@media (max-width: 620px), (max-height: 550px) {
+  .flight-actions { gap: 9px; padding: 8px 8px 13px; }
+  .flight-actions :is(a,button) { font-size: .9rem; flex: 1 1 auto; padding: 6px 10px; }
+  .cockpit { gap: 8px; padding: 10px; font-size: .91rem; }
+  #lives { gap: 3px; }
+  #lives i { width: 18px; height: 18px; }
+  #radio { margin: .6em .5em .2em; font-size: .94rem; }
+}
+@media (max-width: 620px) and (orientation:portrait) {
+  #screen { max-width: min(100%, calc(var(--ratio) * max(210px, 98dvh - 238px))); }
+}
+@media (max-height: 485px) and (orientation:landscape) {
+  #arcade[open] { display: grid; grid-template-columns: minmax(0,1fr) min(26vw,190px); align-items: center; }
+  .cockpit { grid-column: 1 / -1; padding-inline: 1.3em; }
+  #screen { grid-row: 2 / span 2; grid-column: 1; width: 100%; }
+  .flight-actions { padding: 4px 10px; gap: 6px; }
+  #lanes { gap: 4px; }
+  #radio { font-size: .82rem; margin: .35rem; }
+}
+@media (forced-colors: active) {
+  #lives i { forced-color-adjust: none; background: CanvasText; }
+  #lives i.lost { background: GrayText; }
+}
