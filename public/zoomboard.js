@@ -1,9 +1,26 @@
+import { t } from './i18n.js';
+
 // A board for big worlds, drawn on a canvas. Squares keep the same size on every screen (CELL pixels at 100%),
 // so they stay easy to tap; a board bigger than the screen is moved and zoomed instead of shrunk:
 //   one finger or the mouse: tap a square to switch it, drag to paint (on a board you can draw on), or drag to move it
 //   two fingers: pinch to zoom, move together to pan
 //   mouse wheel: move; with Ctrl or ⌘: zoom.  Keys: arrows move the cursor, Space or Enter switches, + and − zoom, 0 fits.
 export const CELL = 22;
+
+// Both the small grids of buttons and the canvas keep the same physical orientation in RTL.
+/** @param {number} at @param {number} size @param {string} key @param {boolean} [whole] */
+export function nextSquare(at, size, key, whole = false) {
+  const first = at - at % size, last = first + size - 1;
+  switch (key) {
+    case 'ArrowLeft': return Math.max(first, at - 1);
+    case 'ArrowRight': return Math.min(last, at + 1);
+    case 'ArrowUp': return at < size ? at : at - size;
+    case 'ArrowDown': return at + size >= size * size ? at : at + size;
+    case 'Home': return whole ? 0 : first;
+    case 'End': return whole ? size * size - 1 : last;
+    default: return null;
+  }
+}
 
 /** @typedef {{ x: number, y: number }} Point a place on the canvas, in CSS pixels */
 /** @typedef {{ x: number, y: number }} Square a square of the board, by column and row */
@@ -56,8 +73,8 @@ export function zoomBoard({ size, cells = null, editable = false, colors, label,
   const tools = document.createElement('div');
   tools.className = 'zoom-tools';
   /** @param {string} text @param {string} title @param {() => void} onclick */
-  const tool = (text, title, onclick) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'zoom-tool'; b.textContent = text; b.title = title; b.setAttribute('aria-label', title); b.onclick = onclick; return b; };
-  tools.append(tool('−', 'Zoom out', () => zoomAt(1 / 1.5)), tool('▢', 'Fit the whole board', () => fit()), tool('+', 'Zoom in', () => zoomAt(1.5)));
+  const tool = (text, title, onclick) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'zoom-tool'; b.textContent = text; b.dataset.tip = title; b.setAttribute('aria-label', title); b.onclick = onclick; return b; };
+  tools.append(tool('−', t('Zoom out'), () => zoomAt(1 / 1.5)), tool('▢', t('Fit board'), () => fit()), tool('+', t('Zoom in'), () => zoomAt(1.5)));
   box.append(canvas, tools);
 
   const ctx = /** @type {CanvasRenderingContext2D} */ (canvas.getContext('2d'));
@@ -202,21 +219,30 @@ export function zoomBoard({ size, cells = null, editable = false, colors, label,
     e.preventDefault();
     view.x += e.deltaX / view.zoom; view.y += e.deltaY / view.zoom; clampView(); draw();
   }, { passive: false });
+  // A keyboard zoom must not strand the active square outside the visible canvas.
+  const revealCursor = () => {
+    const s = CELL * view.zoom, cx = (cursor.x * CELL - view.x) * view.zoom, cy = (cursor.y * CELL - view.y) * view.zoom;
+    if (cx < 0) view.x = cursor.x * CELL; if (cy < 0) view.y = cursor.y * CELL;
+    if (cx + s > width) view.x = (cursor.x + 1) * CELL - width / view.zoom; if (cy + s > height) view.y = (cursor.y + 1) * CELL - height / view.zoom;
+    clampView(); draw();
+  };
   canvas.addEventListener('keydown', (e) => {
-    /** @type {Record<string, [number, number]>} */
-    const moves = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
-    if (moves[e.key] && editable) {
+    const next = nextSquare(cursor.y * size + cursor.x, size, e.key, e.ctrlKey);
+    if (editable && next !== null) {
       e.preventDefault(); cursor.shown = true;
-      cursor.x = Math.min(size - 1, Math.max(0, cursor.x + moves[e.key][0])); cursor.y = Math.min(size - 1, Math.max(0, cursor.y + moves[e.key][1]));
-      const s = CELL * view.zoom, cx = (cursor.x * CELL - view.x) * view.zoom, cy = (cursor.y * CELL - view.y) * view.zoom; // keep the cursor in sight
-      if (cx < 0) view.x = cursor.x * CELL; if (cy < 0) view.y = cursor.y * CELL;
-      if (cx + s > width) view.x = (cursor.x + 1) * CELL - width / view.zoom; if (cy + s > height) view.y = (cursor.y + 1) * CELL - height / view.zoom;
-      clampView(); draw();
+      cursor.x = next % size; cursor.y = Math.floor(next / size);
+      revealCursor();
       say(cursor.x, cursor.y, !!grid[cursor.y * size + cursor.x]);
-    } else if ((e.key === ' ' || e.key === 'Enter') && editable) { e.preventDefault(); cursor.shown = true; setCell(cursor, grid[cursor.y * size + cursor.x] ? 0 : 1); say(cursor.x, cursor.y, !!grid[cursor.y * size + cursor.x]); }
-    else if (e.key === '+' || e.key === '=') { e.preventDefault(); zoomAt(1.5); }
-    else if (e.key === '-') { e.preventDefault(); zoomAt(1 / 1.5); }
-    else if (e.key === '0') { e.preventDefault(); fit(); }
+    } else if ((e.key === ' ' || e.key === 'Enter') && editable) {
+      e.preventDefault(); cursor.shown = true;
+      revealCursor();
+      setCell(cursor, grid[cursor.y * size + cursor.x] ? 0 : 1);
+      say(cursor.x, cursor.y, !!grid[cursor.y * size + cursor.x]);
+    } else if (!e.ctrlKey && !e.metaKey && ['+', '=', '-', '0'].includes(e.key)) {
+      e.preventDefault();
+      if (e.key === '0') fit(); else zoomAt(e.key === '-' ? 1 / 1.5 : 1.5);
+      if (cursor.shown) revealCursor();
+    }
   });
   canvas.addEventListener('blur', () => { cursor.shown = false; draw(); });
 
