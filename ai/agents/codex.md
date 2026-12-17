@@ -128,3 +128,15 @@ They use synthetic profiles or a local server. Run the normal Node suites, stric
 `node scripts/untranslated.mjs --check` as well. A review build of Silent Night X uses a separate
 test certificate. It cannot update a production installation. Test on a separate ARM64 device or
 emulator without a production profile. The release hold and DAO procedure above remain in effect.
+
+## Cross-domain navigation
+
+Keep the shortcut roles in the VPS installer aligned with the hosting plan. A saved alias can
+survive an upgrade, so validate it against the current site and shop groups too. Caddy decodes
+the path before redirect substitution. Test encoded delimiters as well as ordinary queries.
+Run `node --test test/domain-routes.test.js` with Caddy on PATH to check the final response.
+
+Keep both copies of navigation.js and shell.js identical. A shared topic on Mars is a prompt
+for a choice. The youth alternatives go to the local activity, idea box, map or talk corner.
+Larger text follows adult reading links, including script-free forum and guide pages.
+Check Books and Community offline after changing the game menu. The production hold still applies.

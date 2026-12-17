@@ -264,6 +264,29 @@ The same separation applies to scripts, even when the visitor opens a URL direct
 it needs in `render_caddyfile` in `deploy/vps-setup.sh`. Update the list and the corresponding test in
 `test/deploy.test.js` together if a page gains a new asset.
 
+**Where a shared link lands.** The short names keep the page path and discard the incoming query.
+Caddy accepts GET and HEAD for these redirects and rejects encoded query or fragment delimiters in
+forwarded paths. A senior shortcut sets `slow=1`. Larger type and map selections are presentation
+choices only. They never establish age or unlock a player.
+
+| Requested page | Garden and its idea box | Workshop and its idea box | Game and adult bookshop |
+| --- | --- | --- | --- |
+| `/books.html` | Pip’s little books | Workshop | Books |
+| `/forum.html` | Kids’ talk corner | Teens’ talk corner | Forum demo |
+| `/wiki.html` | Garden map | Workshop map | Guide demo |
+| `/community.html` | Garden community | Workshop community | Adult community |
+| `/shop.html` | Kids’ idea box | Teens’ idea box | Bookshop |
+
+On the general entrances, `/books.html` offers a choice of paths on Mars, `/forum.html` opens the
+shared community and `/wiki.html` opens the map. Map, Music, Roadmap, Heroes and Muses live at
+`malign.io`. Their shortcuts select the matching view there. Live forum and wiki services have
+separate hosts and require their own health checks.
+
+Run `node --test test/domain-routes.test.js` with Caddy, Bash and Python 3 available to follow
+the redirects through the generated configuration and Node on loopback. The test skips if a tool
+is missing. During the approved upgrade, regenerate and validate Caddy together with the site
+changes. A Node restart alone leaves the old routes in place.
+
 Only malign.me and www.malign.me serve the garden’s PDFs. Before changing the Caddy configuration, stage
 the approved files in `/var/lib/game-library/published/books/` under the exact names in `pip-books.html`.
 Caddy needs read access to these files and search permission on their parent directories. Keep the published
