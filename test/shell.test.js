@@ -98,20 +98,51 @@ test('the shell: a stop for the heroes, muses and music, a landing that says whe
 test('the view drawer: the four ages at the bottom of every page, each leading to the matching page, grown-ups only through Mars', () => {
   const js = read('crossroads/shell.js');
   assert.match(js, /class: 'vn-view-open'/);
-  assert.match(js, /const hud = el\('footer', \{ class: 'vn-hud' \}, home \? \[places, viewButton, creditsButton\]/);
+  assert.match(js, /const actions = \[music, explore, viewButton, creditsButton\]/);
+  assert.match(js, /const hud = el\('footer', \{ class: 'vn-hud' \}, actions\)/);
   // Lovable's drawer (16 Dec 2026): a modal sheet over the page, the page behind inert, Tab kept inside, the padlock explained
   assert.match(js, /role: 'dialog', 'aria-modal': 'true'/);
   assert.match(js, /n\.inert = open/);
   assert.match(js, /e\.key !== 'Tab'/);
   assert.match(js, /Grown-ups go through Mars first\./);
   assert.match(js, /document\.body\.append\(hud, scrim\)/);
-  assert.match(js, /drawer\.querySelector\('a\[aria-current\]'\) \|\| drawer\.querySelector\('a'\)/);
+  assert.match(js, /panel\.querySelector\('a\[aria-current\]'\) \|\| panel\.querySelector\('a'\)/);
   for (const topic of ['talk', 'community', 'shop', 'map', 'home', 'books']) {
     for (const age of ['adults', 'seniors']) assert.equal(new URL(MATCH[topic][age][0]).origin, 'https://malign.io');
   }
   const mars = read('crossroads/crossroads.js');
   assert.match(mars, /export const AIMS = \{/);
   assert.match(mars, /Pip waits on the path for \$\{PATHS\[i\]\.name\.toLowerCase\(\)\}\$\{matched/, 'Pip only waits: a grown-up taps the path');
+});
+
+test('Explore groups every existing map link once and keeps the age chooser out of the tab order', () => {
+  const shell = read('crossroads/shell.js');
+  const groups = shell.slice(shell.indexOf('const groups = ['), shell.indexOf('];', shell.indexOf('const groups = [')));
+  const stops = [...groups.matchAll(/'([^']+)'/g)].map(([, name]) => name);
+  const maps = ['kids', 'teens', 'kids-talk', 'teens-talk', 'pip-books', 'community', 'shop', 'ideas'].map((file) => 'playground/' + file + '.html');
+  for (const file of [...maps, 'shop-adults/catalogue.html']) {
+    const map = read(file).split('<nav class="map"')[1].split('</nav>')[0];
+    for (const [, name] of map.matchAll(/>([^<>]+)<\/a>/g)) {
+      assert.equal(stops.filter((stop) => stop === name).length, 1, file + ' ' + name);
+    }
+  }
+  assert.match(shell, /section\.append\(a\)/, 'move the site’s own links into Explore');
+  assert.match(shell, /route\.hidden = !browsing;\s+agePanel\.hidden = browsing/);
+  assert.match(shell, /filter\(\(n\) => !n\.closest\('\[hidden\]'\)/);
+  assert.match(shell, /if \(link\.getAttribute\('aria-current'\) === 'page'\) e\.preventDefault\(\)/, 'keep unfinished work on this page');
+  assert.match(shell, /shop\.textContent = young \? 'Idea box' : 'Shop'/);
+});
+
+test('Music is a real link in every view and returns to Play without starting a tune', () => {
+  const shell = read('crossroads/shell.js');
+  assert.match(shell, /const MUSIC = 'https:\/\/malign\.io\/music\.html'/);
+  const action = shell.slice(shell.indexOf('const music = '), shell.indexOf('const explore = '));
+  assert.match(action, /el\('a', \{ class: 'vn-music', href: MUSIC/);
+  assert.match(action, /document\.getElementById\('play'\)\?\.focus\(\)/);
+  assert.doesNotMatch(action, /\.(play|click)\(/);
+  for (const { key } of AGES) {
+    assert.equal(viewLink('https://malign.io/music.html', key), 'https://malign.io/music.html#view-' + key);
+  }
 });
 
 test('the game site’s community pages: the same view switch, with no script, kids and teens sent to their own talk corners', () => {

@@ -6,38 +6,58 @@
 .vn-night { --vn-marble: #0F1B3D; --vn-sand: #22305C; --vn-paper: #17254D; --vn-ink: #F4F1E6; --vn-soft: #C9D2EA; --vn-sea: #8DB9E6; --vn-gold: #F3B552; --vn-busy: #F3B552; }
 .has-shell { padding-top: var(--vn-top); padding-bottom: var(--vn-hud); }
 .vn-top { position: fixed; z-index: 31; top: 0; inset-inline: 0; background: var(--vn-marble); color: var(--vn-ink); padding-top: env(safe-area-inset-top); }
-.vn-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px clamp(14px, 5vw, 56px) 8px; }
+.vn-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px clamp(14px, 5vw, 56px) 4px; }
 .vn-brand { flex: 1 1 auto; display: flex; align-items: center; gap: 12px; min-width: 0; color: inherit; text-decoration: none; font-family: 'Fredoka', ui-rounded, 'Arial Rounded MT Bold', 'Segoe UI', system-ui, sans-serif; font-weight: 600; font-size: 24px; line-height: 1.05; white-space: nowrap; }
 .vn-brand img { flex: none; width: 48px; height: 48px; display: block; }
 .vn-names { display: grid; min-width: 0; }
 .vn-name { overflow: hidden; text-overflow: ellipsis; }
 .vn-status { font-family: 'Nunito', ui-rounded, 'Segoe UI', system-ui, sans-serif; font-size: 14.5px; font-weight: 700; color: var(--vn-soft); overflow: hidden; text-overflow: ellipsis; }
-.vn-wave { height: 14px; margin: 0 clamp(14px, 5vw, 56px); background: radial-gradient(circle at 12px 14px, var(--vn-sea) 9px, transparent 10px) 0 0 / 24px 14px repeat-x; }
-.vn-hud { position: fixed; z-index: 31; bottom: 0; inset-inline: 0; display: flex; align-items: center; gap: 10px; padding: 10px clamp(14px, 5vw, 56px) calc(10px + env(safe-area-inset-bottom)); background: var(--vn-marble); border-top: 2px solid var(--vn-ink); }
-.vn-back { flex: none; min-width: 86px; min-height: 56px; display: grid; justify-items: center; align-content: center; gap: 1px; padding: 4px 12px; border-radius: 14px; border: 2px solid var(--vn-busy); background: var(--vn-gold); color: #1E2A44; font-weight: 800; font-size: 12.5px; text-decoration: none; }
-.vn-back svg { width: 24px; height: 24px; display: block; }
-.vn-places { flex: 1; min-width: 0; display: flex; flex-wrap: nowrap; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0; }
-.vn-places::-webkit-scrollbar { display: none; }
-.vn-places a { flex: none; min-height: 48px; display: inline-flex; align-items: center; padding: 6px 14px; border: 2px solid var(--vn-ink); border-radius: 14px; background: var(--vn-paper); color: var(--vn-ink); font-weight: 800; font-size: 15px; text-decoration: none; white-space: nowrap; }
-.vn-places a[aria-current="page"] { background: var(--vn-ink); color: var(--vn-marble); }
-.vn-age:focus-visible, .vn-credits-open:focus-visible, .vn-back:focus-visible, .vn-places a:focus-visible, .vn-brand:focus-visible { outline: 3px solid var(--vn-gold); outline-offset: 2px; }
+.vn-wave { height: 6px; margin: 0 clamp(14px, 5vw, 56px); background: radial-gradient(circle at 12px 6px, var(--vn-sea) 4px, transparent 5px) 0 0 / 16px 6px repeat-x; }
+
+/* Keep all five actions in reach without a horizontal scroller or a second fixed row. */
+.vn-hud {
+  position: fixed; z-index: 31; bottom: 0; inset-inline: 0;
+  display: flex; justify-content: center; gap: clamp(4px, 1vw, 12px);
+  padding: 8px max(6px, env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left));
+  background: var(--vn-marble); color: var(--vn-ink); border-top: 2px solid var(--vn-ink);
+}
+.vn-hud > * {
+  flex: 1 1 0; min-width: 0; max-width: 150px; min-height: 48px; box-sizing: border-box;
+  display: flex; align-items: center; justify-content: center; gap: 8px; padding: 4px 2px;
+  color: inherit; background: transparent; border: 2px solid transparent; border-radius: 14px;
+  font: 800 1rem/1.2 'Nunito', ui-rounded, 'Segoe UI', system-ui, sans-serif;
+  text-decoration: none; text-align: center; overflow-wrap: anywhere; cursor: pointer;
+}
+.vn-symbol { flex: none; display: block; width: 23px; height: 23px; }
+.vn-hud .vn-music { background: #593582; color: #FFF; border-color: #3B245C; }
+.vn-night .vn-music { background: #493375; border-color: #BCACE3; }
+.vn-music .vn-symbol { color: #FFDC88; }
+.vn-hud .vn-explore { background: var(--vn-gold); border-color: var(--vn-busy); color: #1E2A44; }
+.vn-hud :is(a, button):hover { border-color: currentColor; }
+.vn-back:dir(rtl) .vn-symbol { transform: scaleX(-1); }
+.vn-larger .vn-hud > * { min-height: 54px; font-size: 1.125rem; }
+@media (max-width: 680px) {
+  .vn-hud { padding-block: 5px calc(5px + env(safe-area-inset-bottom)); }
+  .vn-hud > *, .vn-larger .vn-hud > * { flex-direction: column; gap: 2px; min-height: 54px; padding-inline: 0; font-size: clamp(.75rem, 3.5vw, .9375rem); }
+  .vn-larger .vn-hud > * { font-size: clamp(.8125rem, 3.9vw, 1rem); }
+  .vn-symbol { width: 21px; height: 21px; }
+}
+.vn-age:focus-visible, .vn-hud :focus-visible, .vn-view .vn-places a:focus-visible, .vn-brand:focus-visible { outline: 3px solid var(--vn-sea); outline-offset: 1px; }
 /* Pip's help ship floats above the bottom bar */
 .has-shell .pip-help-ship { bottom: calc(var(--vn-hud) + 8px); }
 @media (prefers-reduced-motion: no-preference) { .vn-wave { animation: vn-wave 2.4s linear infinite; } }
-@keyframes vn-wave { to { background-position: 24px 0; } }
-@media (max-width: 420px) { .vn-brand { font-size: 19px; gap: 8px; } .vn-brand img { width: 38px; height: 38px; } .vn-back { min-width: 64px; } .vn-bar { gap: 8px; } }
+@keyframes vn-wave { to { background-position: 16px 0; } }
+@media (max-width: 420px) { .vn-brand { font-size: 19px; gap: 8px; } .vn-brand img { width: 38px; height: 38px; } .vn-bar { gap: 8px; } }
 /* a short screen (a small phone, or a phone held sideways): thinner bars, so the page keeps its room */
 @media (max-height: 640px) {
   .vn-bar { padding-top: 6px; padding-bottom: 4px; }
   .vn-brand { font-size: 19px; gap: 8px; } .vn-brand img { width: 34px; height: 34px; }
   .vn-status { font-size: 13px; }
-  .vn-age { min-height: 40px; }
-  .vn-wave { height: 8px; background-size: 14px 8px; background-image: radial-gradient(circle at 7px 8px, var(--vn-sea) 5px, transparent 6px); }
-  .vn-hud { padding-top: 6px; padding-bottom: calc(6px + env(safe-area-inset-bottom)); }
-  .vn-places a { min-height: 44px; padding: 4px 12px; font-size: 14px; }
-  .vn-back { min-height: 44px; min-width: 64px; font-size: 11.5px; } .vn-back svg { width: 18px; height: 18px; }
+  .vn-wave { height: 4px; }
+  .vn-hud { padding-block: 4px calc(4px + env(safe-area-inset-bottom)); }
+  .vn-hud > * { min-height: 44px; }
 }
-@media (forced-colors: active) { .vn-hud, .vn-age, .vn-places a, .vn-back, .vn-credits-open { border-color: CanvasText; } }
+@media (forced-colors: active) { .vn-hud, .vn-age, .vn-places a, .vn-hud > * { border-color: CanvasText; } }
 @media print { .vn-top, .vn-hud, .vn-intro, .vn-warp { display: none; } .has-shell { padding: 0; } }
 
 /* Who's flying? The age switch: four ages in one row, like the crossroads' four flight paths. The age you are in is
@@ -62,29 +82,37 @@
   .vn-choose:focus-visible { outline: 3px solid var(--vn-sea); outline-offset: 2px; }
   .vn-status { white-space: normal; }
 }
-@media (max-width: 390px) {
-  .vn-hud { gap: 6px; padding-inline: 8px; }
-  .vn-back { min-width: 48px; padding-inline: 6px; }
-  .vn-places a { padding-inline: 8px; font-size: 14px; }
-  .vn-places a[aria-current="page"] { padding-inline-start: 4px; }
-  .vn-places .vn-here { width: 24px; }
-}
-.vn-credits-open { min-width: 44px; justify-content: center; }
-.vn-places a:focus-visible { outline-offset: -4px; }
 html { scroll-padding-block: calc(var(--vn-top) + 8px) calc(var(--vn-hud) + 8px); }
 
-/* The flight map: Pip's places are stops on his dotted route, and his ship sits on the stop where you are. */
-.vn-route { position: relative; align-items: center; padding: 6px 2px; background: linear-gradient(90deg, var(--vn-gold) 0 40%, transparent 40%) 0 50% / 12px 3px repeat-x; }
-.vn-places a { position: relative; gap: 6px; transition: transform 0.15s ease; }
-.vn-places a:hover { transform: translateY(-2px); }
-.vn-places a[aria-current="page"] { padding-inline-start: 8px; }
-.vn-here { width: 34px; height: 26px; flex: none; margin-block: -6px; overflow: visible; }
+/* Explore reuses the site's map links. Only the current stop carries Pip's ship. */
+.vn-view .vn-places { display: grid; gap: 16px; margin: 0; }
+.vn-view [hidden] { display: none; }
+.vn-stops { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: 8px; }
+.vn-stops h3 {
+  display: flex; align-items: center; gap: 10px; grid-column: 1 / -1; margin: 0;
+  color: var(--vn-soft); font: inherit; font-size: .9375rem; font-weight: 800;
+}
+.vn-stops h3::after { content: ''; flex: 1; border-top: 2px dotted var(--vn-gold); }
+.vn-view .vn-places a {
+  display: flex; align-items: center; gap: 8px; padding: 8px 10px; min-height: 50px;
+  color: var(--vn-ink); background: var(--vn-paper); border: 2px solid var(--vn-ink); border-radius: 14px;
+  font-weight: 800; font-size: .96875rem; line-height: 1.2; text-decoration: none; overflow-wrap: anywhere;
+}
+.vn-view .vn-places a::before { display: none; }
+.vn-stops [aria-hidden] { flex: none; width: 24px; text-align: center; font-size: 1.125rem; }
+.vn-places .vn-here { width: 28px; height: 24px; overflow: visible; }
+.vn-view .vn-places a:hover { background: var(--vn-sand); }
+.vn-view .vn-places a[aria-current] { background: var(--vn-ink); color: var(--vn-marble); }
+.vn-larger .vn-stops { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.vn-larger .vn-places a { font-size: 1.125rem; min-height: 56px; }
+@media (max-width: 360px) {
+  .vn-stops { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .vn-view .vn-places a { gap: 4px; padding-inline: 6px; font-size: .875rem; }
+}
 @media (prefers-reduced-motion: no-preference) { .vn-here { animation: vn-hover 2.2s ease-in-out infinite; } }
 @keyframes vn-hover { 50% { transform: translateY(-3px) rotate(-4deg); } }
 
-/* The credits button and the roll */
-.vn-credits-open { flex: none; min-height: 48px; display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border: 2px solid var(--vn-ink); border-radius: 14px; background: var(--vn-paper); color: var(--vn-ink); font: inherit; font-weight: 800; font-size: 15px; cursor: pointer; }
-@media (max-width: 640px) { .vn-credits-word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .vn-credits-open { padding: 6px 10px; } }
+/* The credits roll */
 .vn-credits, .vn-intro {
   box-sizing: border-box; padding: 0; border: 0; background: transparent; color: #FBF6EA;
   font: 700 17px/1.45 'Nunito', ui-rounded, 'Segoe UI', system-ui, sans-serif; text-align: center;
@@ -182,23 +210,19 @@ html { scroll-padding-block: calc(var(--vn-top) + 8px) calc(var(--vn-hud) + 8px)
 
 /* The view drawer: the age switch at the bottom of every page. A button in the bar says whose view it is; the drawer
    rises above the bar with the four ages, each saying where it leads from here. */
-.vn-view-open { flex: none; min-height: 48px; display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border: 2px solid var(--vn-ink); border-radius: 14px; background: var(--vn-gold); color: #1E2A44; font: inherit; font-weight: 800; cursor: pointer; }
-.vn-view-open[aria-expanded="true"] { background: var(--vn-ink); color: var(--vn-marble); }
-.vn-view-open[aria-expanded="true"] .vn-view-caret { transform: rotate(180deg); }
-.vn-view-caret { display: inline-block; font-size: 12px; transition: transform 0.15s ease; }
-.vn-view-open:focus-visible, .vn-view-age:focus-visible, .vn-view-close:focus-visible { outline: 3px solid var(--vn-sea); outline-offset: 2px; }
-@media (max-width: 640px) { .vn-view-word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .vn-view-open { padding: 6px 10px; } }
+.vn-view-age:focus-visible, .vn-view-close:focus-visible { outline: 3px solid var(--vn-sea); outline-offset: 2px; }
 /* The drawer itself, in Lovable's design (public/port/view-drawer.html in its studio, src/vn.css): a sheet that rises
    from the bottom over a dimmed page, 3 px ink edges, sand cards with a hard shadow, the age you are in in gold, a
    locked age dashed with a padlock, and a wine Close. */
+.vn-view-on { overflow: hidden; }
 .vn-view-scrim { position: fixed; inset: 0; z-index: 40; display: flex; align-items: flex-end; justify-content: center; background: rgba(30, 42, 68, 0.55); }
 .vn-night .vn-view-scrim { background: rgba(0, 0, 0, 0.6); }
 .vn-view-scrim[hidden] { display: none; }
-.vn-view { width: 100%; max-width: 620px; max-height: calc(100dvh - 24px); overflow-y: auto; padding: 18px clamp(14px, 4vw, 24px) max(18px, env(safe-area-inset-bottom));
+.vn-view { box-sizing: border-box; overscroll-behavior: contain; scroll-padding-block: 80px 12px; width: 100%; max-width: 620px; max-height: calc(100dvh - 24px); overflow-y: auto; padding: 0 clamp(14px, 4vw, 24px) max(18px, env(safe-area-inset-bottom));
   border: 3px solid var(--vn-ink); border-bottom: 0; border-radius: 20px 20px 0 0; background: var(--vn-marble); color: var(--vn-ink); font-family: 'Nunito', ui-rounded, 'Segoe UI', system-ui, sans-serif; }
 @media (prefers-reduced-motion: no-preference) { .vn-view { animation: vn-rise 0.2s ease-out both; } }
 @keyframes vn-rise { from { transform: translateY(100%); } }
-.vn-view-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.vn-view-head { position: sticky; top: 0; z-index: 1; padding-block: 12px 10px; background: var(--vn-marble); display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 5px; }
 .vn-view-title { margin: 0; font: 600 clamp(22px, 5vw, 28px)/1.15 'Fredoka', ui-rounded, 'Arial Rounded MT Bold', sans-serif; }
 .vn-view-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .vn-view-list li { min-width: 0; }
@@ -247,21 +271,13 @@ main:focus { outline: none; }
 .vn-larger :is(.book-list a, .m-stops small, .h-also a, .m-also a) { font-size: 1.125rem; }
 .vn-larger :is(.book-list a, .vn-crumbs a) { display: inline-flex; align-items: center; }
 .vn-larger .vn-crumbs a { min-height: 44px; }
-.vn-larger :is(.vn-view-age, .vn-places a, .vn-age) { transition: none; }
+.vn-larger :is(.vn-view-age, .vn-age) { transition: none; }
 @media (max-width: 760px) {
   .has-shell.has-pip-help { padding-bottom: var(--vn-hud); }
   .vn-note { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
   .vn-note .pip-help-ship { position: static; display: flex; align-items: center; min-height: 48px; padding: 2px 6px; background: var(--vn-paper); border: 2px solid var(--vn-ink); border-radius: 14px; }
   .vn-note .pip-help-picture { width: 42px; }
+  .vn-note :is(.pip-help-earth, .pip-help-land) { display: none; }
   .vn-note .pip-help-bubble { margin: 0; position: static; animation: none; box-shadow: none; border: 0; border-radius: 8px; }
 }
 @media (max-width: 480px) { .vn-note .pip-help-bubble { display: none; } }
-
-/* On a phone give the route its own space. Keep the two actions named and in keyboard order. */
-@media (max-width: 480px) and (min-height: 600px) {
-  .vn-hud:has(.vn-back) { flex-wrap: wrap; gap: 4px 8px; padding: 4px 8px calc(7px + env(safe-area-inset-bottom)); }
-  .vn-hud:has(.vn-back) .vn-places { flex: 1 1 60%; scroll-padding-inline: 5px; scroll-snap-type: x proximity; }
-  .vn-hud:has(.vn-back) .vn-places a { scroll-snap-align: start; }
-  .vn-hud:has(.vn-back) :is(.vn-view-open, .vn-credits-open) { flex: 1 0 42%; justify-content: center; min-height: 44px; }
-  .vn-hud:has(.vn-back) :is(.vn-view-word, .vn-credits-word) { position: static; width: auto; height: auto; clip-path: none; }
-}
