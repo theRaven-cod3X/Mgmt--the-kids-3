@@ -6,11 +6,13 @@
 import { saucer } from './pip-help.js';
 import { AGES, MATCH, marsTopic, siteView, topicFor, viewFor, viewLink, returnStop } from './navigation.js';
 
+const FAMILY = 'https://malign.io/family.html';
 const MUSIC = 'https://malign.io/music.html';
 const SHORT = { '⭐': 'Heroes', '✨': 'Muses', '🎵': 'Music' };
 const PLACES = [
   ['https://malign.io', '🪐', 'Mars'], [MUSIC, '🎵', SHORT['🎵']],
   ['https://malign.me', '🌱', 'Garden'], ['https://malign.tech', '🔧', 'Workshop'], ['https://malign.shop', '🛍️', 'Shop'],
+  [FAMILY, '💞', 'Family'],
   ['https://malign.io/roadmap.html', '🧭', 'Journey'], ['https://malign.io/map.html', '🗺️', 'Map'], ['https://malign.io/community.html', '💬', 'Community'],
   ['https://malign.io/heroes.html', '⭐', SHORT['⭐']], ['https://malign.io/muses.html', '✨', SHORT['✨']],
 ];
@@ -21,7 +23,8 @@ const home = !!document.querySelector('.sky');
 // The separately served catalogue provides its own adult links. Preferences only adjust its layout.
 const bookshop = !native && cls.contains('bookshop');
 const shopView = bookshop ? (new URLSearchParams(location.search).get('slow') === '1' ? 'seniors' : 'adults') : '';
-const night = home || cls.contains('journey');
+const family = page === '/family.html';
+const night = home || family || cls.contains('journey');
 function currentStop() {
   if (home) return ['Pip on Mars', 'https://malign.io', '🪐'];
   if (page === '/pip-books.html') return ['Pip’s little books', '', '📚'];
@@ -31,6 +34,7 @@ function currentStop() {
   if (bookshop) return ['Pip’s bookshop', '', '📚'];
   if (cls.contains('shop')) return [native ? 'Pip’s idea box' : 'Pip’s shop', 'https://malign.shop', '🛍️'];
   if (cls.contains('community')) return ['Pip’s community', '', '💬'];
+  if (family) return ['Balanced Family', FAMILY, '💞'];
   if (page === '/map.html') return ['Pip’s map', 'https://malign.io/map.html', '🗺️'];
   if (/^\/muse/.test(page)) return ['The muses', 'https://malign.io/muses.html', '✨'];
   if (/^\/hero/.test(page)) return ['Unsung Heroes', 'https://malign.io/heroes.html', '⭐'];
@@ -51,7 +55,7 @@ const ship = (/** @type {string} */ className) => drawing('-52 -42 104 78', sauc
 // adults' and seniors' game is never linked from here: those two lead to Mars, where Pip waits on that flight path
 // and a grown-up taps it. On a kids' or a teenagers' page they wear a padlock and say so.
 const pageTopic = topicFor(page, cls.contains('shop'));
-const reading = cls.contains('journey') && pageTopic === 'home';
+const reading = family || cls.contains('journey') && pageTopic === 'home';
 let age = viewFor(native || shopView, page, location.hash);
 const calm = () => reduced.matches || age === 'seniors';
 const ages = el('nav', { class: 'vn-ages', 'aria-label': 'Who’s flying? Choose an age' }, [
@@ -75,7 +79,7 @@ route.classList.add('vn-places');
 if (ownMap) {
   document.querySelector('.map-title')?.remove();
   // The host supplies its own destinations. The map and music are shared across age groups.
-  route.append(el('a', { href: MUSIC }, ['Music']), el('a', { href: 'https://malign.io/map.html' }, ['Map']));
+  route.append(el('a', { href: FAMILY }, ['Family']), el('a', { href: MUSIC }, ['Music']), el('a', { href: 'https://malign.io/map.html' }, ['Map']));
   if (native === 'teens') route.append(el('a', { href: 'https://malign.io/roadmap.html' }, ['Journey']));
 } else {
   // On a detail page the current section links back to the whole collection.
@@ -90,7 +94,7 @@ if (ownMap) {
 const links = [...route.querySelectorAll('a')];
 /** @type {[string, string[]][]} */
 const groups = [
-  ['Play & create', ['Garden', 'Workshop', 'Game', 'Shop', 'Books']],
+  ['Play & create', ['Garden', 'Workshop', 'Game', 'Family', 'Shop', 'Books']],
   ['Meet & listen', ['Music', 'Heroes', 'Muses', 'Talk corner', 'Community']],
   ['Find your way', ['Mars', 'Map', 'Journey']],
 ];
@@ -207,7 +211,7 @@ if (home) {
   const there = new Set(links.map((a) => a.getAttribute('href')));
   for (const a of document.querySelectorAll('.foot .links a, .foot > a')) {
     const href = a.getAttribute('href') || '';
-    if (!/heroes|muses/.test(href) && (there.has(href) || there.has(new URL(href, 'https://malign.io/').href))) a.remove();
+    if (!/heroes|muses|family/.test(href) && (there.has(href) || there.has(new URL(href, 'https://malign.io/').href))) a.remove();
   }
 }
 // The page keeps clear of both bars, whatever their height on this screen.
@@ -272,8 +276,8 @@ if (turn) {
 
 // ---------- the flight between places ----------
 // This is a one-use decoration, never evidence of age. Preserve the actual view for Back and refresh.
-const FROM = ['🪐', '🌱', '🔧', '🛍️', '🧭', '🗺️', '💬', '⭐', '✨', '🎵', '📚'];
-const FROM_NAME = ['Mars', 'the garden', 'the workshop', 'the shop', 'the journey', 'the map', 'the community', 'the heroes', 'the muses', 'the music', 'the books'];
+const FROM = ['🪐', '🌱', '🔧', '🛍️', '🧭', '🗺️', '💬', '⭐', '✨', '🎵', '📚', '💞'];
+const FROM_NAME = ['Mars', 'the garden', 'the workshop', 'the shop', 'the journey', 'the map', 'the community', 'the heroes', 'the muses', 'the music', 'the books', 'Balanced Family'];
 const flight = /^#landed(?:-(\d+))?(?:-(?:kids|teens|adults|seniors))?$/.exec(location.hash);
 const came = flight && flight[1] !== undefined ? Number(flight[1]) : -1;
 if (flight) history.replaceState(history.state, '', location.pathname + location.search + (age && !native && !bookshop ? `#view-${age}` : ''));
@@ -311,6 +315,7 @@ function destination(to) {
   if (/^\/muse(?:s|-[a-z-]+)\.html$/.test(to.pathname)) return 'The muses';
   if (/^\/(?:kids|teens)-talk\.html$/.test(to.pathname)) return 'Pip’s talk corner';
   switch (to.pathname) {
+    case '/family.html': return 'Balanced Family';
     case '/music.html': return 'Music for SAUL';
     case '/roadmap.html': return 'Pip’s journey';
     case '/pip-books.html': return 'Pip’s little books';
