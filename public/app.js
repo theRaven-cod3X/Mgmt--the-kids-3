@@ -1122,7 +1122,7 @@ function chrome(route) {
   const solo = left.length === 1 && !middle.length && !right.length;
   $('hud').className = 'hud' + (solo ? ' solo' : '');
   $('hud').replaceChildren(el('div', { class: 'hud-left' }, left), el('div', { class: 'hud-actions' }, middle), el('div', { class: 'hud-right' }, right));
-  $('hud').hidden = ['home', 'credits', 'finale', 'practice'].includes(route);
+  $('hud').hidden = ['home', 'credits', 'finale', 'practice'].includes(route) || (route === 'language' && firstRun);
   tipHud(); drawFab();
   document.documentElement.lang = baseLanguage();
   document.documentElement.dir = RTL_LANGUAGES.includes(baseLanguage()) ? 'rtl' : 'ltr';
