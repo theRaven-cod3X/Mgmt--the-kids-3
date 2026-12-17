@@ -880,7 +880,6 @@ main#view::after { content: ''; flex: none; height: 104px; }
 @keyframes pad-nudge { 25% { transform: translateX(-6px) rotate(-8deg); } 75% { transform: translateX(6px) rotate(8deg); } }
 @media (prefers-reduced-motion: no-preference) {
   .playpad.go .pad-icon { animation: fab-breathe 2.2s ease-in-out infinite; }
-  .btn.arrow.next.ready { animation: fab-breathe 1.8s ease-in-out infinite; }
   .playpad.nudge .pad-icon { animation: pad-nudge 0.45s ease-in-out 2; }
 }
 @media (max-width: 359px) { /* the smallest phones */
@@ -1118,7 +1117,6 @@ main#view::after { content: ''; flex: none; height: 104px; }
 .btn.go.big svg { width: 30px; height: 30px; flex: none; }
 .btn.go.big:active { transform: translateY(3px); box-shadow: 0 3px 0 rgba(30, 42, 68, 0.2); }
 [dir="rtl"] .btn.go.big svg { transform: scaleX(-1); }
-@media (prefers-reduced-motion: no-preference) { .btn.go.big { animation: fab-breathe 2.4s ease-in-out infinite; } .btn.go.big:active { animation: none; } }
 .hero .card.start { align-items: stretch; text-align: center; gap: 12px; }
 .hero .card.start .guides { display: flex; flex-direction: column; gap: 6px; align-items: center; margin-top: 4px; }
 
