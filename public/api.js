@@ -87,6 +87,9 @@ const isMosaic = (m) => isObject(m) && text(m.id) && GAME_ID.test(/** @type {str
 /** @type {Record<string, (answer: unknown) => boolean>} */
 export const SHAPES = {
   mosaic: isMosaic,
+  accountWorlds: (a) => isObject(a) && Array.isArray(a.worlds) && a.worlds.length <= 5000 && a.worlds.every((w) =>
+    isObject(w) && typeof w.id === 'string' && GAME_ID.test(w.id) && isFacts(w.facts) && isObject(w.facts) && w.facts.schema === 1 &&
+    (w.root === null || (typeof w.root === 'string' && GAME_ID.test(w.root)))),
   saved: (a) => isMosaic(a) && isObject(a) && text(a.deleteToken) && TOKEN.test(/** @type {string} */ (a.deleteToken)) && textOrNull(a.pip, 400) && (a.facts === undefined || isFacts(a.facts)),
   page: (a) => isObject(a) && Array.isArray(a.mosaics) && a.mosaics.length <= 50 && a.mosaics.every(isMosaic) && textOrNull(a.next, 40),
   config: (a) => isObject(a) && textOrNull(a.turnstileSiteKey, 200) && textOrNull(a.googleClientId, 200) && typeof a.accountsRequired === 'boolean' && (a.firebaseAuth === undefined || a.firebaseAuth === true),
@@ -185,6 +188,8 @@ export const api = {
   appRedeem: (code, verifier) => checked(call('/app/redeem', { method: 'POST', body: JSON.stringify({ code, verifier }) }), 'signIn'),
   /** @type {(session: string) => Promise<Account>} */
   account: (session) => call('/account', { headers: bearer(session) }),
+  /** @type {(session: string) => Promise<{ worlds: { id: string, facts: import('./traits.js').Facts, root: string | null }[] }>} */
+  accountWorlds: (session) => checked(call('/account/worlds', { headers: bearer(session) }), 'accountWorlds'),
   // A copy of everything kept about the signed-in player, as one JSON file (GDPR Art. 15 and 20).
   /** @type {(session: string) => Promise<Record<string, unknown>>} */
   accountExport: (session) => call('/account/export', { headers: bearer(session) }),
