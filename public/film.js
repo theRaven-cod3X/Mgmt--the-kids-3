@@ -89,7 +89,8 @@ export function mountFilm(host, kind, calm, leave) {
   copy.append(title, lines); pane.append(picture, copy);
   const narration = element('div', 'sr-only');
   narration.setAttribute('role', 'status');
-  narration.setAttribute('aria-atomic', 'true');
+  narration.setAttribute('aria-live', 'polite');
+  narration.setAttribute('aria-atomic', 'false');
   const steps = element('div', 'film-steps');
   steps.setAttribute('aria-hidden', 'true');
   const bars = list.map(() => element('span', 'film-step'));
