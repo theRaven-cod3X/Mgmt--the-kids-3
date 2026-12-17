@@ -208,10 +208,49 @@ render_library_route() {
 EOF
 }
 
+# A fixed page can open a matching destination on another host. Keep redirects
+# read-only. Only the larger reading mode may change an adult destination.
+render_stop() {
+  local key="$1" standard="$2" large="${3:-}"
+  if [ -n "$large" ]; then
+    cat << EOF_SLOW
+	@${key}_large {
+		method GET HEAD
+		path /$key.html
+		query slow=1
+	}
+	redir @${key}_large "$large" 302
+EOF_SLOW
+  fi
+  cat << EOF_STOP
+	@go_${key} {
+		method GET HEAD
+		path /$key.html
+	}
+	redir @go_${key} "$standard" 302
+EOF_STOP
+}
+
+# These pages live only on the crossroads. A shortcut first resolves to its
+# own host, so a child's URL cannot select an adult view via a query or hash.
+render_shared_stops() {
+  local cross="$1" age="$2" key tag large
+  [ -n "$cross" ] || return 0
+  for key in map music roadmap heroes muses; do
+    tag=""; large=""
+    if [ -n "$age" ]; then
+      if [ "$key" = map ]; then tag="#$age"; else tag="#view-$age"; fi
+    fi
+    if [ "$age" = adults ]; then large="https://$cross/$key.html${tag/adults/seniors}"; fi
+    render_stop "$key" "https://$cross/$key.html$tag" "$large"
+  done
+}
+
 # Prints the Caddy configuration for the given names ("a.example www.a.example") and the game's port.
 # Keep it the same as the example in deploy/Caddyfile: test/deploy.test.js compares the two.
 render_caddyfile() {
-  local names
+  local names game="${1%% *}" hub="${3:-}" entrance="${7:-}" catalogue="${10:-}"
+  hub="${hub%% *}"; entrance="${entrance%% *}"; catalogue="${catalogue%% *}"
   names="$(printf '%s' "$1" | tr -s ' ' | sed 's/^ //; s/ $//; s/ /, /g')"
   cat << EOF
 # Caddy in front of the game: it gets the HTTPS certificate by itself and passes every request to the Node server.
@@ -234,6 +273,15 @@ $names {
 	header Strict-Transport-Security "max-age=31536000"
 	# Do not tell the world which web server this is.
 	header -Server
+EOF
+  if [ -n "$hub$catalogue" ]; then
+    printf '\theader Referrer-Policy no-referrer\n'
+    render_shared_stops "$hub" adults
+    if [ -n "$catalogue" ]; then
+      render_stop shop "https://$catalogue/" "https://$catalogue/?slow=1"
+    fi
+  fi
+  cat << EOF
 	# The game listens on this machine only. While it restarts after a deploy (about a second), Caddy holds
 	# the request and tries again for up to 5 seconds, instead of showing the visitor an error.
 	reverse_proxy 127.0.0.1:$2 {
@@ -255,6 +303,12 @@ $cross {
 	header X-Content-Type-Options nosniff
 	header Referrer-Policy no-referrer
 	header Content-Security-Policy "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+EOF
+    if [ -n "$entrance" ]; then render_stop shop "https://$entrance/"; fi
+    render_stop books "https://$hub/#books"
+    render_stop forum "https://$hub/community.html"
+    render_stop wiki "https://$hub/map.html"
+    cat << EOF
 	root * /opt/game/current/crossroads
 	file_server
 }
@@ -268,14 +322,22 @@ EOF
 $forward {
 	header -Server
 	header Strict-Transport-Security "max-age=31536000"
-	redir https://${3%% *}{uri} 302
+	header Referrer-Policy no-referrer
+	@visit {
+		method GET HEAD
+		# Only forward published path characters. Caddy decodes the path before substitution.
+		path_regexp ^/[A-Za-z0-9._/-]*$
+	}
+	redir @visit https://$hub{path} 302
+	respond 404
 }
 EOF
     fi
   fi
   # Only the listed files are public on each host. A path or fragment never chooses an age.
-  local page site file extra home shop_target permitted
-  local shared="/playground.css /shell.js /shell.css /navigation.js /pip-help.js /pip-help.css /ring.svg /wolf.svg /season.js /life-toy.js /community.html /community.js /community-page.js"
+  local page site file extra home shop_target permitted age school key
+  local shared="/playground.css /shell.js /shell.css /navigation.js /pip-help.js /pip-help.css /ring.svg /wolf.svg /season.js /life-toy.js"
+  local community="/community.html /community.js /community-page.js"
   for page in kids teens shop shop-kids shop-teens shop-adults; do
     home="/ /index.html"
     shop_target=""
@@ -308,10 +370,35 @@ $site {
 	@home path $home
 	rewrite @home /$file.html
 EOF
+    age="${page#shop-}"
+    if [ "$page" = shop ]; then
+      age=""
+      if [ -n "$hub" ]; then
+        render_stop books "https://$hub/#books"
+        render_stop forum "https://$hub/community.html"
+        render_stop wiki "https://$hub/map.html"
+      fi
+    fi
+    render_shared_stops "$hub" "$age"
+    if [ "$age" = kids ] || [ "$age" = teens ]; then
+      if [ "$age" = kids ]; then school="${5:-}"; else school="${6:-}"; fi
+      school="${school%% *}"
+      if [ -n "$school" ]; then
+        render_stop forum "https://$school/$age-talk.html"
+        if [ "$age" = kids ]; then render_stop books "https://$school/pip-books.html"
+        else render_stop books "https://$school/"; fi
+      fi
+      if [ -n "$hub" ]; then render_stop wiki "https://$hub/map.html#$age"; fi
+    fi
     # The previous Caddy configuration exposed the entire playground directory. Even during an
     # out-of-order upgrade, these two files must be outside every one of its static roots.
-    permitted="/$file.html /$file.js $shared${extra:+ $extra}"
+    permitted="/$file.html /$file.js $shared $community${extra:+ $extra}"
     if [ "$page" = shop-adults ]; then
+      # The catalogue uses the game's adult pages. Neither the live community
+      # services nor the playground's community template are served on this host.
+      for key in community books forum wiki; do
+        render_stop "$key" "https://$game/$key.html" "https://$game/$key.html?slow=1"
+      done
       permitted="/shop.js $shared"
       cat << 'EOF'
 	@catalogue path /catalogue.html /catalogue.js
@@ -333,7 +420,7 @@ EOF
     fi
     if [ -n "$shop_target" ]; then
       # Old bookmarks on a child's site stay on the corresponding idea box.
-      printf '\tredir /shop.html https://%s 302\n' "${shop_target%% *}"
+      render_stop shop "https://${shop_target%% *}"
     fi
     cat << 'EOF'
 	handle {
@@ -348,8 +435,8 @@ EOF
     to="${link#*>}"
     if [[ "$to" =~ ^(https://[a-z0-9.-]+)/\?slow=1$ ]]; then
       to="${BASH_REMATCH[1]}{path}?slow=1"
-    elif [[ "$to" =~ ^https://[a-z0-9.-]+$ ]]; then
-      to+="{path}"
+    elif [[ "$to" =~ ^https://[a-z0-9.-]+/?$ ]]; then
+      to="${to%/}{path}"
     fi
     cat << EOF
 
@@ -357,7 +444,13 @@ ${link%%>*} {
 	header -Server
 	header Strict-Transport-Security "max-age=31536000"
 	header Referrer-Policy no-referrer
-	redir $to 302
+	@visit {
+		method GET HEAD
+		# Only forward published path characters. Caddy decodes the path before substitution.
+		path_regexp ^/[A-Za-z0-9._/-]*$
+	}
+	redir @visit $to 302
+	respond 404
 }
 EOF
   done
