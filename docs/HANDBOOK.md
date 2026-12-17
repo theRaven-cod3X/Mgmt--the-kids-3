@@ -91,6 +91,9 @@ Pip floats in the corner of every page. Pip himself is always white. The ring ar
 | ⚪ | **Silver ring** | Pip is waiting for a player, or Beep keeps winning. |
 | 🟢 | **Team ring** | While you play, the ring wears your team’s colour: red, green or blue. |
 | 🌈 | **Rainbow ring** | You just won, or you win nearly every game. |
+| 📡 | **Pip’s signal from Mars** | On Music for SAUL, guess how many cells will glow after 16 beats. More, fewer or the same? |
+| 🔎 | **Reveal** | Compare the starting board with the next one. |
+| 🎵 | **Hear both / Stop** | Play both patterns once. Press Stop to end the music. |
 | 👆 | **Hold a button** | Hold your finger on a button, or rest the mouse on it, and a little note says what it does. Holding never presses the button. |
 | 🔦 | **The tour** | The ? at the top walks you round the page. Your very first drawing gets a short tour by itself. |
 

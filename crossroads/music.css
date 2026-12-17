@@ -1,8 +1,8 @@
 /* The shrine and the little Game of Life instrument share Mars’s night sky. */
 .music .j-single, .music .j-main { max-width: 1000px; }
 .music .j-main { margin: auto; }
-.music main :is(button, a):focus-visible { outline: 3px solid #8DB9E6; outline-offset: 3px; }
-.music main :is(button, a) { scroll-margin-block: calc(var(--vn-top) + 10px) calc(var(--vn-hud) + 10px); }
+.music main :is(button, a, select, summary):focus-visible { outline: 3px solid #8DB9E6; outline-offset: 3px; }
+.music main :is(button, a, select, summary, input) { scroll-margin-block: calc(var(--vn-top) + 10px) calc(var(--vn-hud) + 10px); }
 .m-muse { display: flex; align-items: center; gap: clamp(12px, 3vw, 22px); margin-block: 12px 20px; }
 .m-muse h1 { font-size: clamp(27px, 7.6vw, 50px); }
 .m-muse p { margin-top: 6px; color: var(--soft); }
@@ -41,6 +41,54 @@
 .m-list button[aria-current="true"] { border-color: var(--gold); background: #392D59; }
 .m-list button[aria-current="true"]::before { content: '♫'; color: var(--gold); }
 .m-list small { color: var(--soft); font-size: 15px; }
+
+/* The signal uses the same sixteen columns as the player. Keep both patterns in view on a phone. */
+.m-signal { margin-top: 20px; padding: 0 clamp(12px, 3vw, 24px); border: 2px solid #998BD6; border-radius: 20px; background: linear-gradient(120deg, #342956, #17254D 75%); }
+.m-signal summary { display: flex; align-items: center; gap: clamp(8px, 2vw, 16px); padding: 16px 0; cursor: pointer; font-size: 1.25em; font-weight: 800; line-height: 1.25; list-style: none; }
+.m-signal summary::-webkit-details-marker { display: none; }
+.m-signal summary svg { color: var(--gold); flex: none; }
+.m-signal summary small { display: block; margin-top: 4px; color: var(--soft); font-size: .8em; font-weight: 500; }
+.m-signal summary::after { content: ''; width: 10px; height: 10px; border: solid var(--ink); border-width: 0 3px 3px 0; transform: rotate(45deg); flex: none; margin: 0 6px 6px auto; }
+.m-signal[open] summary::after { transform: rotate(225deg); margin-block: 6px 0; }
+.m-experiment, #signal-example { border-top: 1px solid var(--line); padding-block: 16px 20px; margin: 0; }
+.m-track { display: flex; gap: 12px; align-items: center; font-weight: 700; }
+.m-track select { color: var(--ink); background: var(--sky); min-width: 0; max-width: 100%; }
+.m-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(8px, 2vw, 22px); margin-block: 18px; }
+.m-pair figure { display: flex; flex-direction: column; justify-content: space-between; gap: 8px; margin: 0; }
+.m-pair figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 8px; color: var(--soft); }
+.m-pair b { color: #D9CFFF; }
+#after-count { color: var(--gold); }
+.m-pair .m-grid { margin: 0; padding: clamp(4px, 1vw, 10px); gap: clamp(1px, .34vw, 4px); border-radius: 10px; }
+#after .on { background: var(--gold); }
+#after .on.beat { background: white; }
+.m-grid.unknown { position: relative; }
+.m-grid.unknown::after { content: '?'; position: absolute; inset: 0; display: grid; place-items: center; color: var(--gold); background: #0A14306B; font-size: clamp(26px, 6vw, 54px); font-weight: 800; }
+.m-signal fieldset, .m-signal legend { min-width: 0; padding: 0; margin: 0; border: none; font-weight: 700; }
+.m-choices, .m-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+.m-choices label, .m-actions button, .m-track select { font: inherit; font-weight: 700; border: 2px solid #899AC1; border-radius: 12px; padding: 7px 16px; min-height: 48px; cursor: pointer; }
+.m-choices label { display: flex; align-items: center; justify-content: center; gap: 6px; background: var(--sky); }
+.m-choices label:has(:checked) { border-color: var(--gold); background: #483D61; }
+.m-choices label:has(:focus-visible) { outline: 3px solid #8DB9E6; outline-offset: 3px; }
+.m-choices input { width: 1.05em; height: 1.05em; accent-color: var(--gold); margin: 0; }
+.m-signal fieldset:disabled label { cursor: default; }
+.m-actions button { background: var(--go); border-color: #459E6C; color: white; min-width: 8em; }
+.m-signal fieldset:disabled + .m-actions #reveal { background: var(--sky); border-color: #899AC1; }
+.m-actions button.busy { background: #7A1F3D; border-color: #DB8BA4; }
+.m-signal summary:hover, .m-choices label:hover { color: var(--gold); }
+.m-actions button:hover { outline: 2px solid var(--ink); }
+.m-signal p:empty { margin: 0; }
+#result:not(:empty) { max-width: 65ch; margin-top: 16px; padding-inline-start: 12px; border-inline-start: 3px solid var(--gold); }
+@media (max-width: 600px) {
+  .m-signal summary svg { width: 36px; }
+  .m-pair figcaption { flex-direction: column; font-size: .94em; }
+  .m-choices, .m-actions { gap: 6px; }
+  .m-choices label, .m-track select, .m-actions button { flex: 1; padding-inline: 5px; }
+  .m-choices label { flex-direction: column; line-height: 1.2; }
+  .m-actions button { min-width: 5em; }
+}
+@media (forced-colors: active) {
+  .m-grid span.on, #after .on { background: Highlight; forced-color-adjust: none; }
+}
 .m-memes { margin-top: 24px; }
 .m-memes h2 { margin: 0; font-size: 22px; }
 .m-also { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
@@ -65,7 +113,7 @@
   .m-grid { order: 1; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .m-shrine-art rect { transform-box: fill-box; transform-origin: center; animation: m-cell 0.35s ease-out var(--d) backwards; }
-  .m-grid span { transition: background 0.12s ease; }
+  body:not(.vn-larger) .m-shrine-art rect { transform-box: fill-box; transform-origin: center; animation: m-cell 0.35s ease-out var(--d) backwards; }
+  body:not(.vn-larger) .m-grid span { transition: background 0.12s ease; }
 }
 @keyframes m-cell { from { opacity: 0; transform: scale(0.5); } }
