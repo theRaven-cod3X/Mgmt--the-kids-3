@@ -31,9 +31,11 @@ export const HANDBOOK = [
       { key: 'corner.slow', icon: '🔍', name: 'Bigger and slower', text: 'In Settings: bigger words and squares, worlds that run slower, and calm mode. It stays on this device until you turn it off.' },
     ] },
   { id: 'start', art: '🚪', title: 'Starting: your player', pictures: ['screen-step-who.png', 'screen-step-pin.png', 'screen-chooser.png'],
-    intro: 'One green button starts everything. A new player answers ten small questions, one on a screen, each with pictures to tap. The orange arrow goes back, the green arrow goes on, and the row of little bars at the top shows how far you are.',
+    intro: 'Play a practice round, choose a player or make a new one. A new player answers ten small questions, one on a screen. The orange arrow goes back, the green arrow goes on, and the row of little bars at the top shows how far you are.',
     items: [
-      { key: 'start.new', icon: '🟢', name: 'New game', text: 'The big green button on the first screen. It asks who is playing, or helps you make a player.' },
+      { key: 'start.film', icon: '🎬', name: 'Opening film and credits', text: 'Watch the film or read the credits at your own pace.' },
+      { key: 'start.practice', icon: '▶️', name: 'Play and Choose player', text: 'Try a round without saving, or choose a player and enter your PIN.' },
+      { key: 'start.new', icon: '➕', name: 'New player', text: 'Create a new player on this device.' },
       { key: 'start.who', icon: '🙂', name: 'Who is playing?', text: 'Every player on this device has a face: a person, a family animal, or a robot for an AI. Tap yours.' },
       { key: 'start.pin', icon: '🔢', name: 'Four squares', text: 'A PIN is four digits, one in each square. At the fourth digit the game checks it by itself.' },
       { key: 'step.cards', icon: '🖼️', name: 'Picture cards', text: 'Tap a card to choose it; a tick shows your choice. Where you may pick several, they are numbered 1, 2, 3.' },

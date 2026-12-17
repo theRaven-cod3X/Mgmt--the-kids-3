@@ -45,11 +45,13 @@ Two buttons stay in the top corner of every page. The gear opens the whole menu:
 <img src="images/screen-step-pin.png" width="230" alt="Step 7 of 10, Choose your PIN: a padlock drawing and four empty squares, one for each digit. The green arrow shows a padlock until the PIN is typed.">
 <img src="images/screen-chooser.png" width="230" alt="Who is playing? Round faces of the players on this device: a person, a dog and a robot for an AI, and a tile with a plus for a new player.">
 
-One green button starts everything. A new player answers ten small questions, one on a screen, each with pictures to tap. The orange arrow goes back, the green arrow goes on, and the row of little bars at the top shows how far you are.
+Play a practice round, choose a player or make a new one. A new player answers ten small questions, one on a screen. The orange arrow goes back, the green arrow goes on, and the row of little bars at the top shows how far you are.
 
 | | Button | What it does |
 |:-:|---|---|
-| 🟢 | **New game** | The big green button on the first screen. It asks who is playing, or helps you make a player. |
+| 🎬 | **Opening film and credits** | Watch the film or read the credits at your own pace. |
+| ▶️ | **Play and Choose player** | Try a round without saving, or choose a player and enter your PIN. |
+| ➕ | **New player** | Create a new player on this device. |
 | 🙂 | **Who is playing?** | Every player on this device has a face: a person, a family animal, or a robot for an AI. Tap yours. |
 | 🔢 | **Four squares** | A PIN is four digits, one in each square. At the fourth digit the game checks it by itself. |
 | 🖼️ | **Picture cards** | Tap a card to choose it; a tick shows your choice. Where you may pick several, they are numbered 1, 2, 3. |
