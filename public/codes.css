@@ -6,6 +6,13 @@ body.codes-body { height: auto; min-height: 100%; overflow: visible; }
 .codes-head h1 { font-size: clamp(34px, 9vw, 52px); line-height: 1.05; }
 .codes-home { align-self: flex-start; color: var(--sea); font-weight: 800; text-decoration: none; padding: 6px 0; }
 .codes-home:hover { text-decoration: underline; }
+.codes-links { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 12px; padding-block-end: 6px; border-block-end: 1px solid var(--line); }
+.codes-links a { display: inline-flex; align-items: center; min-width: 44px; min-height: 46px; color: var(--sea); font-weight: 800; text-underline-offset: .2em; }
+.codes-links a:focus-visible { outline: 3px solid var(--sea); outline-offset: 2px; border-radius: 6px; }
+@media (max-width: 510px) {
+  .codes-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .codes-links a { justify-self: start; overflow-wrap: anywhere; }
+}
 .codes .card { max-width: none; background: var(--paper); }
 .codes .card h2 { font-size: 24px; }
 .codes-form input { min-height: 52px; padding: 0 14px; font: inherit; border: 2px solid var(--ink); border-radius: 14px; background: var(--paper); color: var(--ink); width: 100%; }
@@ -41,7 +48,7 @@ body.codes-body { height: auto; min-height: 100%; overflow: visible; }
 .seal.bad { color: #fff; background: var(--wine, #7A1F3D); border-color: var(--wine-edge, #4A0E22); }
 .seal.wait { color: var(--busy); border-color: var(--busy-line); font-style: italic; }
 /* The community page: the forum's and the guide's doors (community.js), or the card that says they open soon. */
-#doors { display: flex; flex-direction: column; gap: 18px; }
+#doors, #book-list { display: flex; flex-direction: column; gap: 18px; }
 
 /* the DAO book: its editions and the NFT */
 .codes .book h3 { margin: 6px 0 0; font-family: 'Fredoka', ui-rounded, sans-serif; font-size: 20px; }

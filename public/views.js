@@ -16,6 +16,8 @@ export function youthDestination(route, age) {
 export function seniorLink(to, origin) {
   if (to.origin === SITES.crossroads && !to.hash) {
     to.hash = ['/', '/map.html'].includes(to.pathname) ? 'seniors' : 'view-seniors';
+  } else if (to.href === 'https://shop.gameoflife.digital/') {
+    to.search = '?slow=1';
   } else if (to.origin === origin) {
     if (/^\/(forum|wiki)\.html$/.test(to.pathname)) {
       to.searchParams.set('slow', '1');
