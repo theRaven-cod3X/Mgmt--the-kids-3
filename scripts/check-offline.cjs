@@ -1,0 +1,169 @@
+// Optional QA with Playwright and Chromium. Run with node scripts/check-offline.cjs.
+// Use a loopback origin so a real service worker controls navigation and its cache.
+const assert = require('node:assert/strict');
+const { existsSync } = require('node:fs');
+const { chromium } = require('playwright');
+
+async function run() {
+  const { createServer } = await import('../server/server.js');
+  const game = createServer({ dbPath: ':memory:', pipWriter: null });
+  const errors = [], stalled = Promise.withResolvers();
+  let block = '', old = false, disconnected = false;
+  const [serve] = game.listeners('request');
+  game.removeListener('request', serve);
+  game.on('request', (req, res) => {
+    if (disconnected) return req.socket.destroy();
+    if (req.url === '/fixture') {
+      res.writeHead(200, { 'content-type': 'text/html' });
+      return res.end('<title>Local test</title>');
+    }
+    if (old && req.url === '/sw.js') {
+      res.writeHead(200, { 'content-type': 'text/javascript', 'cache-control': 'no-cache' });
+      return res.end("self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));");
+    }
+    if (req.url === '/i18n.js' && block === 'wait') return stalled.promise.then(() => serve(req, res));
+    if (req.url === '/i18n.js' && block === 'error') {
+      res.writeHead(503, { 'cache-control': 'no-store' });
+      return res.end();
+    }
+    return serve(req, res);
+  });
+  const browser = await chromium.launch({
+    executablePath: process.env.CHROMIUM_PATH || (existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : undefined),
+    args: ['--disable-background-networking', '--no-proxy-server', '--host-resolver-rules=MAP localhost 127.0.0.1, MAP * ~NOTFOUND'],
+  });
+  try {
+    await new Promise((resolve, reject) => game.once('error', reject).listen(0, '127.0.0.1', resolve));
+    const base = 'http://localhost:' + game.address().port;
+    async function check(options, task) {
+      const context = await browser.newContext({
+        locale: 'en', viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true,
+        reducedMotion: 'reduce', ...options,
+      });
+      context.on('request', request => { if (new URL(request.url()).origin !== base) errors.push('Off-site request'); });
+      try {
+        const page = await context.newPage();
+        page.on('pageerror', error => errors.push(error.message));
+        await task(page, context);
+      } finally { await context.close(); }
+    }
+    await check({ javaScriptEnabled: false }, async page => {
+      await page.goto(base);
+      assert.equal(await page.locator('#boot').isVisible(), false);
+      assert.ok(await page.locator('noscript main').isVisible());
+    });
+    await check({ serviceWorkers: 'block', locale: 'ar' }, async page => {
+      block = 'wait';
+      await page.goto(base + '/#credits', { waitUntil: 'commit' });
+      await page.locator('#boot[lang=ar][dir=rtl]').waitFor();
+      block = '';
+      stalled.resolve();
+      await page.locator('.view-credits .film').waitFor();
+      assert.equal(await page.locator('#boot').count(), 0);
+    });
+    await check({ serviceWorkers: 'block', locale: 'ar' }, async page => {
+      block = 'error';
+      await page.goto(base + '/#credits');
+      await page.locator('#boot[lang=ar] a:visible').waitFor();
+      block = '';
+      await page.locator('#boot a').press('Enter');
+      await page.locator('.view-credits .film').waitFor();
+      assert.equal(new URL(page.url()).hash, '#credits');
+    });
+    await check({}, async page => {
+      await page.goto(base + '/#pip');
+      await page.locator('.view-pip').waitFor();
+      assert.equal(await page.locator('.connection-note').count(), 0);
+      assert.equal(await page.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).length), 0);
+      assert.deepEqual(await page.evaluate(() => caches.keys()), []);
+    });
+    console.log('Loading, script-free help, youth fallback and right-to-left retry passed.');
+
+    await check({}, async (page, context) => {
+      await page.goto(base + '/#practice');
+      await page.locator('.view-practice').waitFor();
+      await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+      const urls = await page.evaluate(async () => {
+        for (const url of ['/sso.html?state=sample', '/app-sign-in.html?state=sample', '/app/return?state=sample',
+          '/api/config', '/index.html?invite=sample', '/?slow=1', '/forum.html?slow=1', '/wiki.html?slow=1&extra=sample']) {
+          await (await fetch(url)).text();
+        }
+        const [key] = await caches.keys(), cache = await caches.open(key);
+        return (await Promise.all((await cache.keys()).map(async entry => [entry.url, (await cache.match(entry)).url]))).flat();
+      });
+      assert.ok(urls.includes(base + '/app-bridge.js'));
+      assert.ok(urls.includes(base + '/forum.html?slow=1'));
+      assert.ok(!urls.some(url => /sample|api\/|sso|app-sign-in|app\/return/.test(url)));
+      // Disable both the page connection and the worker's server, including on Chromium
+      // versions that emulate an offline tab without disconnecting a worker.
+      disconnected = true;
+      await context.setOffline(true);
+      await page.locator('html.device-offline').waitFor({ state: 'attached' });
+      await page.reload();
+      await page.locator('#year').fill('1990');
+      await page.locator('.arrow.next').click();
+      await page.locator('.practice-board').waitFor();
+      assert.equal(await page.locator('.practice-cell').count(), 64);
+      const refused = await page.evaluate(async () => {
+        for (const url of ['/app/return', '/sso.html', '/app-sign-in.html', '/api/config', '/unknown']) {
+          try { await fetch(url); return false; } catch { /* network-only */ }
+        }
+        return true;
+      });
+      assert.ok(refused);
+      await page.goto(base + '/forum.html?slow=1#seniors');
+      await page.locator('html.slow.calm').waitFor({ state: 'attached' });
+      await page.goto(base + '/?slow=1#home');
+      await page.locator('.film-exit').click();
+      await page.locator('#view .person[lang="en"]').first().click();
+      await page.locator('.view-home').waitFor();
+      await page.locator('html.slow.device-offline').waitFor({ state: 'attached' });
+      disconnected = false;
+      await context.setOffline(false);
+      await page.locator('.connection-note').filter({ hasText: 'Back online.' }).waitFor();
+      assert.equal(await page.locator('.device-offline').count(), 0);
+    });
+    console.log('Private URL exclusion, offline practice, larger text and reconnect passed.');
+
+    await check({}, async (page, context) => {
+      old = true;
+      await page.goto(base + '/fixture');
+      await page.evaluate(async () => {
+        await navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' });
+        await navigator.serviceWorker.ready;
+        const previous = await caches.open('violet-night-v14');
+        await previous.put('/obsolete.html', new Response('old'));
+        await caches.open('another-app');
+        await caches.open('violent-night-v10');
+      });
+      await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+      old = false;
+      await page.evaluate(async () => {
+        const registration = await navigator.serviceWorker.ready;
+        const changed = new Promise((resolve, reject) => {
+          const timer = setTimeout(() => reject(new Error('Worker upgrade timed out')), 30000);
+          navigator.serviceWorker.addEventListener('controllerchange', () => {
+            const worker = navigator.serviceWorker.controller;
+            const ready = () => {
+              if (worker.state === 'activated') { clearTimeout(timer); resolve(); }
+            };
+            worker.addEventListener('statechange', ready);
+            ready();
+          }, { once: true });
+        });
+        await registration.update();
+        await changed;
+      });
+      const names = await page.evaluate(() => caches.keys());
+      assert.equal(names.length, 2);
+      assert.ok(names.includes('another-app') && !names.includes('violet-night-v14') && !names.includes('violent-night-v10'));
+      disconnected = true;
+      await context.setOffline(true);
+      await page.goto(base + '/#credits');
+      await page.locator('.view-credits .film').waitFor();
+    });
+    assert.deepEqual(errors, []);
+    console.log('Upgrade preserved unrelated caches and started offline.');
+  } finally { await browser.close(); game.close(); }
+}
+run().catch(error => { console.error(error); process.exitCode = 1; });
