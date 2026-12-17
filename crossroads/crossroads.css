@@ -187,4 +187,5 @@ button { cursor: pointer; font: inherit; }
   .words .lead { font-size: .85rem; margin-top: .13rem; }
 }
 
+#count { font: 600 50px/1 var(--display); }
 .foot .family-link { color: #FFE299; }

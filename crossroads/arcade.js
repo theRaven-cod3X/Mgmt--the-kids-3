@@ -1,4 +1,5 @@
 import { byId as $, move, svg } from './launchpad.js';
+import { finalCheck } from './alignment.js';
 import { createRun } from './meteor-run.js';
 
 // The only way out of the round is the player's chosen link or Back to Mars.
@@ -66,14 +67,18 @@ export function playRound(index, place, href, still, back) {
     radio.textContent=won?'You guided the Nikolai Tesla home. Pip says thank you!':'Boing! A very bumpy landing. Pip is safe!';
     if (box.open && document.activeElement!==$('return')) go.focus({preventScroll:true});
   }
+  function checkIn() {
+    mode='ending';
+    pause.hidden=steady.hidden=flap.hidden=lanes.hidden=true;
+    finalCheck(index<2,run.state.status==='crashed',controls.signal,descend);
+  }
+
   // With the last heart gone Pip steers for a soft hill. He spirals, bounces twice
   // and springs out waving. A clean run gets a gentle glide to the same meadow.
   function descend() {
-    mode='ending';
     const {x,y,status}=run.state, bumpy=status==='crashed';
     radio.textContent=bumpy?'Pip spots a soft hill. “Hold on to your antennae!”':'Earth ahead! Pip is coming in to land.';
     go.textContent='Open '+place;
-    pause.hidden=steady.hidden=flap.hidden=lanes.hidden=true;
     $('shield').style.opacity='0';
     ground.style.opacity='1';
     const start=performance.now();
@@ -112,7 +117,7 @@ export function playRound(index, place, href, still, back) {
     draw();
     const s=run.state;
     if (s.lives!==before || s.passed!==cleared) score();
-    if (s.status!=='playing') { descend(); return; }
+    if (s.status!=='playing') { checkIn(); return; }
     if (s.lives!==before) radio.textContent=s.lives===2?'Bump! Two hearts left. Pip raises the shield.':'One heart left. Pip is still flying!';
     frame=requestAnimationFrame(advance);
   }
@@ -161,7 +166,7 @@ export function playRound(index, place, href, still, back) {
     score();
     if (!s.lives || s.passed===s.total) {
       s.status=s.lives?'won':'crashed';
-      descend();
+      checkIn();
       return;
     }
     move(ship,`translate(${s.x} ${high?102:298}) rotate(88)`);

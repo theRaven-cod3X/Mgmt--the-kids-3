@@ -15,10 +15,35 @@ async function play(page, age, destination) {
   assert.equal(await page.locator('#play').getAttribute('aria-pressed'), 'true');
   assert.equal(await page.locator('#arcade').isVisible(), false, 'still waiting for an age choice');
   await path(page, age).press('Enter');
-  await page.clock.runFor(950);
+  if (age === 'kids') {
+    for (const n of ['3','2','1']) {
+      assert.equal(await page.locator('#count').textContent(), n);
+      await page.clock.runFor(500);
+    }
+    await page.clock.runFor(850);
+  } else await page.clock.runFor(2350);
   await page.locator('#arcade[open]').waitFor();
   assert.equal(await href(page.locator('#open-stop')), destination);
   assert.equal(await page.locator('#lives i:not(.lost)').count(), 3);
+}
+
+async function quiz(page, skip = false) {
+  const panel = page.locator('#alignment');
+  await panel.waitFor();
+  assert.equal(await page.locator('#again').isVisible(), false);
+  assert.equal(await page.locator('#survivor').evaluate(el => el.style.opacity), '0');
+  if (skip) await page.locator('#skip-check').press('Enter');
+  else {
+    for (const [i, title] of [/job/, /Beep|AI plays/, /peace/].entries()) {
+      assert.equal(await page.locator('#stage-number').textContent(), (i+1) + ' of 3');
+      assert.match(await page.locator('#check-question').textContent(), title);
+      await panel.locator('#options button').nth(i).press('Enter');
+      await page.locator('#reply').waitFor();
+      await page.locator('#next-check').press('Enter');
+    }
+  }
+  assert.equal(await panel.isVisible(), false);
+  assert.equal(await page.locator('#reply').textContent(), '');
 }
 
 async function calmWin(page) {
@@ -30,6 +55,7 @@ async function calmWin(page) {
     assert.match(clue, /is (high|low)/);
     await page.getByRole('button', { name: clue.includes('is high') ? 'Fly low' : 'Fly high' }).press('Enter');
   }
+  await quiz(page);
   assert.equal(await page.locator('#passed').textContent(), '7 / 7');
   assert.equal(await page.locator('#lives .lost').count(), 0);
   assert.match(await page.locator('#radio').textContent(), /thank you/i);
@@ -101,6 +127,7 @@ async function run() {
         await page.clock.runFor(crashes === 1 ? 1650 : 2300);
         assert.equal(await page.locator('#lives .lost').count(), crashes);
       }
+      await quiz(page);
       await page.clock.runFor(2400);
       assert.match(await page.locator('#radio').textContent(), /Pip is safe/);
       assert.equal(await page.locator('#survivor').evaluate(el => getComputedStyle(el).opacity), '1');
@@ -112,6 +139,7 @@ async function run() {
         await page.keyboard.press('Space');
         await page.clock.runFor(704);
       }
+      await quiz(page,true);
       await page.clock.runFor(1600);
       assert.equal(await page.locator('#passed').textContent(), '7 / 7');
       assert.match(await page.locator('#radio').textContent(), /thank you/i);
@@ -169,7 +197,7 @@ async function run() {
       await page.locator('#return').click();
       await page.goto(mars);
       await path(page, 'kids').click();
-      await page.clock.runFor(2200);
+      await page.clock.runFor(2600);
       await page.locator('body.kids.has-shell').waitFor();
       await page.goBack();
       await page.locator('#paths .path').first().waitFor();
