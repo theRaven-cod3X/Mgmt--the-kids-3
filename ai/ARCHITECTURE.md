@@ -68,7 +68,7 @@ test/              node --test suites (rules, API, storage, DAO, chain, pop-ups 
 - **App:** Tauri carries `public/`; `IN_APP` switches the API to `https://gameoflife.digital/api`; server CORS allows only the app origins.
 
 ## Settings
-All in `../docs/MANUAL.md` → Settings and `deploy/game.env.example`: storage (`STORAGE`, `SQLITE_PATH`, Firebase vars, `FIRESTORE_ALLOW_LOCATION`), OpenAI (`OPENAI_API_KEY`, `OPENAI_MODEL`, `PIP_DAILY_CAP`, `PIP_CHAT_DAILY_CAP`, `NICKNAME_DAILY_CAP`, `NICKNAME_SECRET`), admin (`ADMIN_TOKEN` ≥ 24 chars), DAO (`DAO_PREFIXES`, `DAO_CW4_CONTRACT`), chain (`CHAIN_*`), proxy (`TRUST_PROXY`, `PORT`).
+All in `../docs/MANUAL.md` → Settings and `deploy/game.env.example`: storage (`STORAGE`, `SQLITE_PATH`, Firebase vars, `FIRESTORE_DATABASE`), OpenAI (`OPENAI_API_KEY`, `OPENAI_MODEL`, `PIP_DAILY_CAP`, `PIP_CHAT_DAILY_CAP`, `NICKNAME_DAILY_CAP`, `NICKNAME_SECRET`), admin (`ADMIN_TOKEN` ≥ 24 chars), DAO (`DAO_PREFIXES`, `DAO_CW4_CONTRACT`), chain (`CHAIN_*`), proxy (`TRUST_PROXY`, `PORT`).
 
 ## Testing
 - `npm test`: rules, server API, storage on SQLite / in-memory Firestore / Firestore over HTTP, DAO, chain client (BIP32 vectors, protobuf bytes), nicknames, worlds, security limits, chat.
