@@ -34,9 +34,9 @@ Also: [The road ahead](#the-road-ahead) · [The meta concept](#the-meta-concept)
 
 A game takes about a minute.
 
-The very first visit opens with short credits, a word from Pip (*Rrrr!!*), and a signature. After that, every visit opens in space: Pip flies a spaceship across a black sky full of white stars and asks, in your device's language, *Do you want to play with me?*, while the same question drifts past in every other language the game speaks. Those sentences are see-through and keep to lanes of their own: they never run over each other, and never over Pip's ship, the question or the button. On a wide screen a sentence beside the ship fades out before the middle and comes back on the other side; without motion the sentences stand still. Press *Next* and a first-time visitor chooses a language. The loading screen that follows shows the two snakes with Pip's spaceship racing inside the ring.
+On your first visit to Home, Pip flies from Mars past Earth and over the city to a lighted window. The five scenes last about 18 seconds. You can skip the film, pause it, go back or open the transcript. It starts silently. Press *Music* for a lullaby made from Pip’s boards. After the invitation, choose a language. A direct link still opens the page you asked for.
 
-The first new game of a visit opens with a short scene (playing again goes straight on): a little planet circling with presents, bringing gifts to children. It announces that the game is *for kids, and kids only. 18+. Restricted.* That is a joke; the real rule is in section 4. You can always skip the scene.
+Home and Settings both have *Opening film* for a replay. With reduced motion or *Bigger and slower*, use *Next* to turn the still pictures at your own pace. When a new adult player finishes setting up, Pip gives them a short personal welcome. *Play* takes them straight to the game.
 
 0. **Choose your opponent.** Beep, the game's AI, or a human. Against a human you skip the drawing: you pick a board another player already drew (a friend on this device, one of your own past games, or one from the world's gallery), you see only how it started, and you make your own prophecy on it.
 1. **Draw on the small square.** It is 8 cells by 8. Click a cell to bring it to life, click again to switch it off. Draw anything.
@@ -68,17 +68,17 @@ Scores are faces. A player who wins nearly every game against Beep gets 🤩, an
 - **Behind everything**, on every page, a game of Life runs quietly in the background.
 - **Two bars stay, and one screen lies between them.** The page as a whole never scrolls. The top bar and the game's bar at the bottom keep their place, and the screen between them scrolls by itself when it is longer than the room it has. So every screen has its own height and its own place. A **long page** (the gallery, About, the lists) remembers how far its reader was: go somewhere else, come back with the browser's back button, and it is where you left it. A **scene** is one screen: a question, a round of the game, the heroes, a page of the little book. It always starts at its top.
 - **A new screen arrives from where it lies.** The next step slides in from the end of the line, the step before from its start (mirrored in right-to-left languages), and a jump to another part of the game fades. The bar's arrows say which way a step goes; the menus jump; the browser's own back button goes back. Only the screen moves: the two bars stay where they are. A turn takes a quarter of a second, and taps wait for it, which also keeps a double tap from skipping a question. Nothing moves for people who asked their device for less motion, or in a browser that cannot do it yet: the new screen is simply there.
-- **The first screen** is for whoever has not signed in yet. It opens with a small animated picture drawn like a child's: Pip flies in through the open window of an evening flat and gives Dad three hearts, Dad passes one to Mom and one to Bonnie the dog, and everyone is happy. Beside it (on a wide screen) or under it (on a phone) are the name of the game, one solid green button, *New game*, and *How to play* in four drawn steps: draw on the small square, wake it up, make your prophecy, watch it play out. *How to play* opens the little book at its own page; *Pip's games* and *Pip's heroes* sit under the steps. No player's name is shown on this screen, and it has no bottom bar: the green button is the one thing to do. *New game* starts the questions that make a player when the device has none, and otherwise asks *Who is playing?* The picture stands still, at its happy end, for people whose device asks for less motion.
-- **Who is playing?** Every player kept on the device has a face in a ring of their team colour: a person, a cat, a dog, a snake or a mouse, or a robot for a player who said they are an AI. A tile with a plus makes a new player. Tapping a face asks for that player's PIN in **four squares**, one for each digit; the fourth digit checks it, the way a phone's lock does.
+- **Home** shows Pip, a family at the window, and three choices. *Play* asks the local age question and opens a practice round for adults. Change the 8 by 8 board if you like, predict whether life will survive, then watch it unfold. You can try again or go Home. Practice keeps no score, creates no profile and saves no game. *Choose player* opens the local list. *New player* starts the ten questions. The four pictures in *How to play* open the guide.
+- **Who is playing?** A person, family animal or robot marks each player. Tap your face and enter your four-digit PIN. A player who stopped before setting a PIN must finish that part of setup first. The plus tile starts a new player. Opening the address directly returns you to Home.
 - **Two buttons in the top corner** are the only navigation, on every page and every screen size. The **gear** opens the menu, which slides down from the top and fades away after a choice: Play, Pip's games, Inbox, Gallery, Leaderboard, Invite, Donate, About, and under them the language switch, the music switch, the day and night switch, the help (**?**) and the settings.
-- **Beep's face** next to the gear opens the player's own menu, right under it: *Your player*, *Inbox* and *Log out*; when nobody is playing, *New player* and, if the device has players, *Sign in*. The light on Beep's antenna wears the player's colour.
+- **Beep's face** beside the gear opens *Your player*, *Inbox*, *Switch player* and *Log out* for a player who has unlocked their profile. Otherwise you can choose or make a player.
 - **The help button** (**?**) starts a short tour of the page you are on: the page dims, one thing lights up at a time, and a card with a little arrow explains it. A player's very first drawing gets a four-card tour by itself, once per device.
 - **Every button explains itself.** Hold a finger on a button, rest the mouse on it, or reach it with the keyboard, and a small note pops up next to it. Holding never presses the button. Every button of the game is also listed in [the handbook](HANDBOOK.md), which is in the game too (the little book, right after *How to play*, or `#handbook`).
 - **Pip the Bot** floats in the bottom corner for adult players (on the right in English, on the left in right-to-left languages). Pip himself is always white; only the **ring** around him changes with the game: a **silver** ring while nobody is playing, before a team is chosen, or when Beep keeps winning; a ring in the player's **team colour** most of the time; a turning **rainbow** ring when the player has just won or wins nearly every game. Tap him to chat. On each device he has his own made-up name, such as *Pip #7K3Q*: four random characters made there once, not a fingerprint of the device.
 - **The inbox** (*Inbox* in the top menu) holds everything Pip and the player said to each other. Pip leaves notes there at moments that matter (the first game, a change of face, the first world grown), and a red number shows unread ones. It is kept on the device, one thread per player, and goes when the player is erased.
 - **The bottom bar in a game works like a music player**, the same on every level: a wide orange arrow on the left goes back (*Previous level*), a round button in the middle plays, pauses or stops, and a wide green arrow on the right goes on (*Next level*). Only one thing is green at a time, and that is the thing to do next: first the round button (*Wake it up*), then, once the drawing has been watched to the end, the arrow. Until then the green arrow shows a padlock; tapping it says what to do first. A game has three levels, shown at the top as *Level 1 of 3*: two drawings and the prophecy. *End game* is a small red button at the top of each level, away from the thumbs, and *Random* and *Erase* sit right under the board they change. While the world runs, the round button pauses it and the arrow skips to the end; after the game the bar offers the gallery, *Watch it again* and *New game*. The little book turns its pages with the same arrows.
 - **In the gallery every picture can play.** A round button sits in front of each mosaic: press it and that world runs from its start, right in the picture; press again to pause. One world plays at a time, and when it ends the mosaic comes back. Tapping the picture itself opens the game, where a play button floats above the bottom bar for the bigger board.
-- **Every question has the same frame.** On the way into a game the player answers one small question on a screen: *Step 3 of 10* and a row of little bars at the top (green behind, orange now), a small red *Cancel* beside them, a drawing, the question, and the answer as **picture cards** to tap (a tick marks the choice; where several may be picked they are numbered 1, 2, 3) or as **four squares** for four digits. Going back and going on are never buttons in the page: they are the bar's own arrows, orange *Back* on the left and green *Next* on the right, in the same place on every screen. *Next* shows a padlock until the question is answered, and tapping the padlock says what is missing. A question that may be left unanswered has a small *Skip* between the arrows. The same arrows serve the choice of opponent, the lists of boards, the player's own pages and the credits.
+- **Every question has the same frame.** On the way into a game the player answers one small question on a screen: *Step 3 of 10* and a row of little bars at the top (green behind, orange now), a small red *Cancel* beside them, a drawing, the question, and the answer as **picture cards** to tap (a tick marks the choice; where several may be picked they are numbered 1, 2, 3) or as **four squares** for four digits. Going back and going on are never buttons in the page: they are the bar's own arrows, orange *Back* on the left and green *Next* on the right, in the same place on every screen. *Next* shows a padlock until the question is answered, and tapping the padlock says what is missing. A question that may be left unanswered has a small *Skip* between the arrows. The same arrows serve the choice of opponent, the lists of boards, the player's own pages.
 - **Who is a robot and who is not is drawn, not only written.** Beep, the game's own AI, is a square-eyed robot; a player who is an AI is a round-eyed one; people and family animals have their own faces. Every board in *Choose a board* carries the small face and name of whoever drew it, and the planet marks boards from the world's gallery.
 - **Colours mean something.** Continuing is a bold, solid green button (or the green arrow). Cancelling, ending and leaving (*Cancel*, *End game*, *Log out*, *Sign out*, *Exit*) are always a wine-coloured button with a dark red border and white words, by day and by night. Orange italics mean something is in progress or not ready yet.
 - **Behind your avatar** are your friends on this device, the community board, your data controls, and a place for messages, which are not built yet.
@@ -108,9 +108,9 @@ Players made before teams existed are asked for a colour, and if need be a kinde
 
 ### The end credits
 
-After a game, *Credits* rolls the names like the end of a film: who presents it, who made it, who stars in it (Pip, two snakes and a little planet), and a thank-you to every player, human or otherwise. One of the last credits gives the project's other name, **Fangoria**, which appears nowhere else in the game. The outro is a dedication: the family picture of the first screen, under the words *Our 2+1 family*, for the maker's wife-to-be, their dog and his dad, and then for moms, dads, sisters and brothers everywhere, "but mostly, best friends". It names nobody but the dog. The arrows of the bottom bar move between the credits: orange *Back*, green *Next*. One card of the credits is *Dedicated to* Pip's heroes (below), each with their name and their line.
+Open *Credits* from Settings or after a game. The chapters introduce Pip and Beep, the music, the muses and the seven dedications. The names express thanks and imply no endorsement. The ending visits two people and Bonnie at home before Pip heads back into the stars. Open *After the credits* for one last exchange with Beep. *Music* plays a local arrangement of the heart board dedicated to SAUL.
 
-When the credits finish, *Show me your heroes* asks one more thing: who is your hero, and why? The question is worded for your age group. Your answer stays on your device and is never sent anywhere.
+Read the full text below the picture or move between chapters. Closing the credits returns to Home and locks the player. To write about a hero of your own, open *Pip’s heroes* as an unlocked player and choose *My hero*. The answer stays on this device.
 
 ### Pip's heroes: the goal
 
@@ -246,7 +246,7 @@ Three details are particular to this game:
 
 ## 3. Players, friends and the gallery
 
-**Several players, one device.** Nobody is signed in when the game opens, and the first screen names nobody. *New game* asks "Who is playing?" and shows a face for every player on the device, so brothers, sisters and friends can each have their own player on the same phone or computer and switch whenever they like. A player is a nickname, a colour, a kind (human or animal), an age group, and whatever they answered to the game's one question.
+**Several players, one device.** Each tab starts signed out. Choose a player and type their PIN. Home, *Switch player*, reloading and leaving the page lock the profile. Changing tabs alone leaves it open. Go Home before passing the device to someone else. If another tab changes that PIN or removes the profile, the game returns to Home. Each player’s nickname, colour, kind, age group and answers belong to their own profile.
 
 **The gallery.** Finished games that a signed-in player chose to share join a public gallery. Open any mosaic to see the two drawings it started from, the prophecy, and who won. A nickname appears there only if the player chose a public profile.
 
@@ -260,7 +260,7 @@ Players appear on the boards as *name_number*: a made-up name such as *GoldenHyd
 
 **Player numbers.** Before a player is made, the server hands out a player number such as `0_483268`: a series, an underscore and six digits, picked at random within the series. The database refuses a number it already holds, so no number is ever handed out twice, and a new series starts long before one fills up. The number says nothing about the player. It belongs to the first player tag that sends a game with it, so nobody else can use it.
 
-**The opening.** A first visit: the credits, Pip's spaceship asking *Do you want to play with me?*, the language, and the mantra. Every visit after that: only the mantra, then the first screen. (Pip's dream, once a question of its own at the opening, is now his bubble on *What matters to you most?*, the one question about the player's mind.)
+**The opening.** A local preference remembers that the film was watched or skipped. Returning visitors get a short welcome with no player names. Clearing or blocking browser storage can bring the film back. Pip’s other sites show a shorter arrival without saving who visited or whether it played.
 
 **Languages.** The first thing a new visitor does is choose a language. There are thirty-five human ones, grouped by family, from English, German and Czech to Chinese, Hindi, Swahili and Tagalog. Arabic, Hebrew, Persian and Urdu turn the whole layout to read from right to left, while the game boards stay as drawn. The language in use is shown in the top bar; press it to switch to another at any time, from any page. The rest of the world's major languages are listed by family as waiting for a translator. There are also four animal languages: **Meow**, **Woof**, **Hiss** and **Squeak**. They are English with a wag in it, so the human holding the phone can still read everything, but the planet now brings gifts to kittens, puppies, hatchlings or little mice, players become cats or dogs, and Pip congratulates a good dog.
 
@@ -288,12 +288,12 @@ Age is self-declared. A link or a view preference cannot prove age. The check cr
 
 **Kept on your device only**
 
-- Your players: nickname, colour, age group, and whether they may play
+- Your players, including nickname, colour, age group and whether they may play. The game uses no device fingerprint. Practice discards the age answer and the board when you leave.
 - Your language choice (it is also sent with each shared game, so Pip can answer in it)
 - Your own past games
 - Your messages with Pip the Bot (the inbox), and Pip's made-up name for this device
 - Your answer to "who is your hero, and why?"
-- Your settings (language, music, day or night, *Bigger and slower*), your sticker book (which world earned which of Pip's twelve stations) and the numbers of the reports you sent
+- Your settings (language, music, day or night, *Bigger and slower*), whether the opening was seen, your sticker book and the numbers of reports you sent
 - In Pip's garden (malign.me), and only after a tap on *Keep this world*: the garden's worlds (the board, its mosaic, the step, the friends' animals and the stickers; never a name). *Forget* removes one
 
 **Only registered players' games are kept.** A player who has not signed in plays on the device only: nothing about their games reaches the server (set `ALLOW_ANONYMOUS_GAMES=1` to bring back anonymous sharing). Each player on a shared device has their own 4-digit **PIN**, kept on the device as a PBKDF2 hash with a random salt. New players take a **Cloudflare Turnstile** bot check; its verdict (*possibly human*, *not verified*, *an AI by its own word* after *I am an AI*, or *not checked*) is kept only if the player registers. **Registering** is signing in one of three ways. For every account we keep the player's random tag and number, the bot-check verdict with its time, how the player signs in, and the dates of creation and last sign-in. Besides that:
@@ -574,10 +574,11 @@ The site is one page. The part of the address after `#` chooses the view. The ba
 
 | Address | View |
 | --- | --- |
-| `#home` | The welcome picture, the green *New game* button and *How to play* in four drawn steps |
+| `#home` | Welcome, *Play*, *Choose player*, *New player*, the opening film and *How to play* |
 | `#games` | Pip's games: the one main game, the same game online, and the shelf for Pip's other games |
 | `#stations` | Pip's twelve stations: the sticker book along Pip's journey |
-| `#who` | Who is playing? A face for every player on this device, and *New player* |
+| `#who` | Local faces shown only after *Choose player* or *Switch player* |
+| `#practice` | Unsaved prediction round after the local adult check |
 | `#you` | Your nickname and colour, asked before play when either is missing |
 | `#new` | Making a player, questions 1 to 5: who, year of birth, colour, how to be remembered, nickname |
 | `#profiles` | The three ways to be remembered, explained (the `?*!` button) |
@@ -588,11 +589,12 @@ The site is one page. The part of the address after `#` chooses the view. The ba
 | `#play` | The game |
 | `#gallery` | Everyone's past games |
 | `#invite` | The invite link, and the same link as a QR code |
-| `#players` | Behind the avatar: friends, community board, messages (not built), your data |
+| `#players` | The unlocked player’s settings, data and sign-in choices |
 | `#leaderboard` | Four boards: teams, humans, the AI, and the game itself |
 | `#language` | Every language, grouped by family, and the ones still waiting for a translator |
 | `#donate` | Giving back: ideas, kindness, love and, for adults, a coffee or a latte |
-| `#credits` | The end credits |
+| `#credits` | Chapter controls, transcript, music and the family farewell |
+| `#finale` | The last four chapters on their own |
 | `#hero` | Who is your hero, and why? Kept on the device |
 | `#about` | What is kept and what is not, and the licence in plain words |
 | `#inbox` | Messages with Pip the Bot, kept on the device |
@@ -771,11 +773,11 @@ A mosaic is a string of digits, one per cell, row by row: 1,024 for a 32 by 32 b
 **Signing in from the app goes through the phone's browser.** Google refuses its sign-in inside an app (*disallowed_useragent*), so the app does what Google asks of apps: it signs in in the browser and comes back with a key.
 
 1. The app makes a secret (the verifier) and its fingerprint (the challenge, PKCE S256), and opens `https://gameoflife.digital/app-sign-in.html?state=…&challenge=…` in the browser. The secret never leaves the app.
-2. The player signs in there as on the website: with Google, or with a name and a password (MetaMask is not on phones). A player of that browser who is signed in already just taps their name (and their PIN).
+2. The browser asks for an adult declaration. Then choose Google or a name and a password. To reuse an existing session, press *Choose player*, choose your name, and enter your PIN.
 3. The page asks the server for a code bound to the challenge (`POST /api/app/handoff`): it works once, for two minutes. The browser's own session ends at once; the browser keeps nothing.
 4. The big green button *Open Silent Night X* takes the player back into the app (on Android an explicit link to the app, because Chrome keeps a link to the same site inside the browser). The app checks the state and trades the code and its secret for a session of its own (`POST /api/app/redeem`). Someone who sees the code on the way cannot use it without the secret.
 
-In the game's code this is `public/app-bridge.js`: `inApp()`, `signInThroughBrowser()` (resolves with the sign-in, stored on the current player like any other) and `resumeSignIn()` (finishes a sign-in when Android closed the app while the player was in the browser). The server side is `server/app-link.js`. *Cancel, back to the app* on the page tells the app the player said no.
+The app uses `public/app-bridge.js` and the server uses `server/app-link.js`. If Android closes the app during sign-in, choose the same player and unlock their PIN to resume. A pending browser return belongs only to the player who started it. *Cancel, back to the app* stops the process.
 
 **What you give for it**, once:
 
@@ -800,7 +802,7 @@ Every small window the game opens over a page comes from one file with no outsid
 - `installTips()` shows a short note next to any element that carries a `data-tip`: when the mouse rests on it, when the keyboard reaches it, and when a finger holds a button down for about half a second. The press that asked the question never presses the button. Links are left to the browser's own long-press menu.
 - `startTour(steps, labels)` is the guided tour behind the **?** button: a veil catches taps, a ring lights one element (its own shadow dims the rest, so the element stays bright), and a card with an arrow explains it. While it is open the rest of the page is `inert`, Escape closes it, and the arrow keys move between steps. The steps keep the shape [Driver.js](https://driverjs.com) uses (`{ element, popover: { title, description } }`, plus an optional `link`), so Driver.js (MIT licence) could replace it without rewriting a step.
 - `say(text)` is the short message above the bottom bar, for example what a padlocked arrow is waiting for.
-- `setAside(...keep)` makes everything except the given elements `inert` and returns the function that undoes it. The full-screen scenes (credits, spaceship, intro, mantra) use it too, so nothing behind a scene can be clicked, tabbed to or started.
+- `setAside(...keep)` makes everything except the given elements inert and returns a function that restores them. The opening and the personal welcome use it to keep keyboard focus inside the dialog.
 - `placeNear(anchor, size, screen)` decides where a pop-up goes and where its arrow points. It is plain arithmetic and is tested in `test/popups.test.js`.
 
 The words live in `public/handbook.js`: every button with an icon, a name and one sentence. The tips of the top bar, the tour's cards for the bottom bar, the handbook pages of the little book and [`docs/HANDBOOK.md`](HANDBOOK.md) all read them from there. After changing a sentence run `node scripts/handbook.mjs` to write the page again; a test fails when the page is older than the game.
