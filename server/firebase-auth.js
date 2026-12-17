@@ -62,9 +62,31 @@ export function createFirebaseAuth({ projectId, apiKey, appId, fetchFn = fetch, 
     expires = seconds() + (Number.isFinite(age) && age >= 0 ? Math.min(lifetime - age, 21_600) : 0);
   }
 
+  /** @param {string} url @param {string} credential */
+  function request(url, credential) {
+    return fetchFn(url, {
+      method: 'POST', redirect: 'error', cache: 'no-store', signal: AbortSignal.timeout(8000),
+      headers: { 'content-type': 'application/json', 'x-goog-api-key': apiKey, 'x-firebase-gmpid': appId },
+      body: JSON.stringify({ idToken: credential }),
+    });
+  }
+
   return {
-    /** @param {unknown} credential @returns {Promise<string | null>} */
-    async verify(credential, removing = false) {
+    // Firebase deletes only the identity represented by this verified user token. No admin credentials.
+    /** @param {string} credential */
+    async remove(credential) {
+      try {
+        if (!configured) return false;
+        const response = await request('https://identitytoolkit.googleapis.com/v1/accounts:delete', credential);
+        return response.ok;
+      } catch { return false; }
+    },
+    /**
+     * @param {unknown} credential
+     * @param {{removing?: boolean, reserve?: (uid: string) => boolean}} [options]
+     * @returns {Promise<string | null>}
+     */
+    async verify(credential, { removing = false, reserve } = {}) {
       try {
         if (!configured || typeof credential !== 'string' || credential.length > 16384) return null;
         const parts = credential.split('.');
@@ -86,18 +108,19 @@ export function createFirebaseAuth({ projectId, apiKey, appId, fetchFn = fetch, 
         if (!key || !verifySignature('RSA-SHA256', Buffer.from(header + '.' + payload), key, Buffer.from(signature, 'base64url'))) return null;
 
         // A signature alone outlives revocation. Check the exact UID and its valid-since time on each exchange.
-        const response = await fetchFn(LOOKUP, {
-          method: 'POST', redirect: 'error', cache: 'no-store', signal: AbortSignal.timeout(8000),
-          headers: { 'content-type': 'application/json', 'x-goog-api-key': apiKey, 'x-firebase-gmpid': appId },
-          body: JSON.stringify({ idToken: credential }),
-        });
+        if (reserve && !reserve(claims.sub)) return null;
+        const response = await request(LOOKUP, credential);
         if (!response.ok) return null;
         const { users } = /** @type {{users?: Account[]}} */ (await response.json());
         if (!Array.isArray(users) || users.length !== 1) return null;
         const user = users[0];
         if (user.localId !== claims.sub || user.tenantId !== undefined ||
-            (user.disabled !== undefined && user.disabled !== false) || typeof user.validSince !== 'string' ||
-            !/^\d{1,12}$/.test(user.validSince) || Number(user.validSince) > claims.auth_time) return null;
+            (user.disabled !== undefined && user.disabled !== false)) return null;
+        // First-time Google and SMS accounts can have no revocation timestamp.
+        if (user.validSince !== undefined || claims.firebase.sign_in_provider === 'password') {
+          if (typeof user.validSince !== 'string' || !/^\d{1,12}$/.test(user.validSince) ||
+              Number(user.validSince) > claims.auth_time) return null;
+        }
         return current(claims, seconds()) ? claims.sub : null;
       } catch {
         // Provider errors can contain credentials and personal information.
