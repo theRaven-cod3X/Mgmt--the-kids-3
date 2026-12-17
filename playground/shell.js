@@ -1,7 +1,7 @@
 // The shell: builds the game's top bar, wave and bottom bar on every one of Pip's sites (shell.css).
 // One file, copied as it is into crossroads/ and playground/. It keeps nothing and sends nothing.
 // Explore reuses each site's map and adds shared music and wayfinding. Pages without a map get Pip's own places.
-// On top of that, the same for every site: the age switch (who's flying?), a short opening card, a short flight
+// On top of that, the same for every site: the age switch (who's flying?), a short flight
 // between places, a flight map with Pip's ship where you are, and the credits.
 import { saucer } from './pip-help.js';
 import { AGES, MATCH, marsTopic, siteView, topicFor, viewFor, viewLink, returnStop } from './navigation.js';
@@ -39,7 +39,7 @@ function currentStop() {
   return ['Pip’s journey', 'https://malign.io/roadmap.html', '🧭'];
 }
 const where = currentStop();
-const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const reduced = matchMedia('(prefers-reduced-motion: reduce), (forced-colors: active)');
 /** @param {string} tag @param {Record<string, string>} attrs @param {(Node | string)[]} [kids] */
 const el = (tag, attrs, kids = []) => { const n = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v); n.append(...kids); return n; };
 /** An SVG drawing from the page's own markup (Pip's ship), as one node. @param {string} viewBox @param {string} inner @param {string} className */
@@ -183,7 +183,7 @@ for (const button of [compact, viewButton, explore]) button.addEventListener('cl
 // a choice on this same page (an island of the map) closes the drawer; one elsewhere flies there
 drawer.addEventListener('click', (e) => {
   const link = /** @type {Element} */ (e.target).closest('a');
-  if (!link || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+  if (!link || e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button !== 0 || link.target || link.hasAttribute('download')) return;
   if (link.getAttribute('aria-current') === 'page') e.preventDefault(); // keep any unfinished drawing or puzzle
   openView(false);
 });
@@ -271,46 +271,110 @@ if (turn) {
 }
 
 // ---------- the flight between places ----------
-// A link in the bars to another of Pip's places is a short flight: the stars streak past, then the next site opens
-// with #landed on its address, so it greets you with a short landing card instead of the whole opening. The mark is in
-// the address only (never sent to a server, never kept), and the next page takes it off again.
-const PIP = /(^|\.)malign\.(io|me|tech|shop)$/;
-// Every place a flight can start from, by its picture: the landing card says where Pip came from.
+// This is a one-use decoration, never evidence of age. Preserve the actual view for Back and refresh.
 const FROM = ['🪐', '🌱', '🔧', '🛍️', '🧭', '🗺️', '💬', '⭐', '✨', '🎵', '📚'];
 const FROM_NAME = ['Mars', 'the garden', 'the workshop', 'the shop', 'the journey', 'the map', 'the community', 'the heroes', 'the muses', 'the music', 'the books'];
-const warp = el('div', { class: 'vn-warp', 'aria-hidden': 'true' }, [ship('vn-warp-ship')]);
-document.body.append(warp);
-let departure = 0;
-const cancelDeparture = () => { clearTimeout(departure); cls.remove('vn-warping'); };
-addEventListener('pagehide', cancelDeparture);
-addEventListener('hashchange', cancelDeparture);
-for (const bar of [top, hud, scrim]) bar.addEventListener('click', (event) => {
-  const e = /** @type {MouseEvent} */ (event);
-  const a = /** @type {HTMLAnchorElement | null} */ (/** @type {Element} */ (e.target).closest('a[href]'));
-  if (!a || (bar === scrim && !route.contains(a)) || e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button !== 0 || a.target) return; // a new tab or window: let the link be a link
-  const to = new URL(a.href, location.href);
-  if (!(to.origin === location.origin || PIP.test(to.hostname))) return; // somewhere else: an ordinary link
-  if (to.origin === location.origin && to.pathname === location.pathname && to.hash) return; // a place on this same page
-  if (to.href === location.href || a.getAttribute('aria-current') === 'page' && to.origin === location.origin && to.pathname === location.pathname) { e.preventDefault(); return; } // already here
-  e.preventDefault();
-  if (cls.contains('vn-warping')) return;
-  if (bookshop && to.origin === location.origin && to.search !== location.search) { location.assign(to.href); return; }
-  if (to.hash.startsWith('#view-')) to.hash = ''; // a flight carries the view in its own marker
-  if (!to.hash) to.hash = to.hostname === 'malign.io' && to.pathname === '/' && age ? age // Mars: Pip waits on this age's path
-    : `landed-${Math.max(0, FROM.indexOf(where[2]))}${age ? `-${age}` : ''}`; // where Pip flew from, by its picture's place in FROM, and whose view
-  if (calm()) { location.assign(to.href); return; }
-  cls.add('vn-warping');
-  departure = window.setTimeout(() => location.assign(to.href), 240);
-});
-// Coming back with the browser's Back button brings the page back as it was left: put the stars away.
-addEventListener('pageshow', () => cls.remove('vn-warping'));
-
-// ---------- the opening ----------
-// Flights use a one-off marker. Leave every real fragment alone, including the waiting path on Mars.
 const flight = /^#landed(?:-(\d+))?(?:-(?:kids|teens|adults|seniors))?$/.exec(location.hash);
 const came = flight && flight[1] !== undefined ? Number(flight[1]) : -1;
-// Replace only the one-off arrival animation. A shared page keeps its view through refresh and history.
-if (flight) history.replaceState(history.state, '', location.pathname + location.search + (age && !native ? `#view-${age}` : ''));
+if (flight) history.replaceState(history.state, '', location.pathname + location.search + (age && !native && !bookshop ? `#view-${age}` : ''));
+
+const routeName = el('strong', { class: 'vn-flight-name' });
+const originName = el('span', { class: 'vn-flight-from' });
+const warp = el('div', { class: 'vn-warp', 'aria-hidden': 'true' }, [
+  el('div', { class: 'vn-starfield' }, [
+    drawing('0 0 400 148', `
+      <g fill="none" stroke-linecap="round">
+        <path stroke="#FFD892" stroke-width="2.5" stroke-dasharray="1 9" d="M7 139Q128 141 205 72T391 13"/>
+        <path stroke="#B9C9FB" stroke-width="2" d="M36 58l37-21m-43 90 23-13m255-26 47-27m-94 66 25-14M116 46l24-14"/>
+        <path stroke="#FFF6C1" stroke-width="3" d="M82 88l15-9m215 42 17-10M132 100l8-5"/>
+      </g>
+      <path fill="#FFE89B" d="M89 18q2 12 11 13-9 2-11 13-2-11-11-13 9-1 11-13M287 50q2 10 10 11-8 2-10 11-2-9-10-11 8-1 10-11M354 90l2 7 6 2-6 2-2 7-2-7-6-2 6-2Z"/>
+      <path stroke="#FFFCDA" stroke-linecap="round" stroke-width="4" d="M56 77h.1M355 32h.1M246 17h.1M135 65h.1M304 78h.1M118 131h.1"/>`, 'vn-trail'),
+    el('img', { class: 'vn-warp-ship', src: 'flight.svg', alt: '', width: '120', height: '200' }),
+  ]),
+  el('div', { class: 'vn-flight-label' }, [originName, routeName]),
+]);
+document.body.append(warp);
+
+// Labels come from the site's fixed vocabulary, never from a query string, fragment or the text of a link.
+/** @param {URL} to */
+function destination(to) {
+  const host = to.hostname.replace(/^www\./, '');
+  if (to.port || to.username || to.password || to.search || !/^(?:malign\.(?:io|me|tech|shop)|shop\.malign\.(?:me|tech))$/.test(host)) return '';
+  if (/^\/(?:index\.html)?$/.test(to.pathname)) {
+    if (host === 'malign.io') return 'Pip on Mars';
+    if (host === 'malign.me') return 'Pip’s garden';
+    if (host === 'malign.tech') return 'Pip’s workshop';
+    return host === 'malign.shop' ? 'Pip’s shop' : 'Pip’s idea box';
+  }
+  if (/^\/hero(?:es|-[a-z-]+)\.html$/.test(to.pathname)) return 'Unsung Heroes';
+  if (/^\/muse(?:s|-[a-z-]+)\.html$/.test(to.pathname)) return 'The muses';
+  if (/^\/(?:kids|teens)-talk\.html$/.test(to.pathname)) return 'Pip’s talk corner';
+  switch (to.pathname) {
+    case '/music.html': return 'Music for SAUL';
+    case '/roadmap.html': return 'Pip’s journey';
+    case '/pip-books.html': return 'Pip’s little books';
+    case '/map.html': return 'Pip’s map';
+    case '/community.html': return 'Pip’s community';
+    default: return '';
+  }
+}
+
+let departure = 0;
+const cancelDeparture = () => {
+  clearTimeout(departure);
+  cls.remove('vn-warping', 'vn-arriving');
+};
+addEventListener('pagehide', cancelDeparture);
+addEventListener('hashchange', cancelDeparture);
+addEventListener('popstate', cancelDeparture);
+addEventListener('pageshow', event => { if (event.persisted) cancelDeparture(); });
+addEventListener('keydown', event => { if (event.key === 'Escape') cancelDeparture(); });
+reduced.addEventListener('change', cancelDeparture);
+// A second action (including a native or modified click) always wins over a pending departure.
+document.addEventListener('pointerdown', cancelDeparture, true);
+document.addEventListener('click', cancelDeparture, true);
+/** @param {HTMLAnchorElement} a */
+const canFly = a => !a.target && !a.hasAttribute('download') && !a.relList.contains('external') && !a.closest('.sky, .paths');
+addEventListener('click', e => {
+  if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button !== 0 || !(e.target instanceof Element)) return;
+  const a = e.target.closest('a[href]');
+  if (!(a instanceof HTMLAnchorElement) || !canFly(a)) return;
+  if (a.closest('.vn-top, .vn-hud') && (a.href === location.href || a.getAttribute('aria-current') === 'page')) { e.preventDefault(); return; }
+  if (a.protocol !== 'https:' || !a.hostname) return;
+  const to = new URL(a.href);
+  if (to.origin === location.origin && to.pathname === location.pathname && to.search === location.search) return;
+  // The Mars scene owns the launch. The age switch may call the same youth path, never a different stop.
+  if (home && a.dataset.age) {
+    if (a.dataset.age === 'kids' || a.dataset.age === 'teens') {
+      const path = [...document.querySelectorAll('.paths a.path')].find(link =>
+        link instanceof HTMLAnchorElement && (link.href === a.href || link.href === a.href + '#landed-0'));
+      if (path instanceof HTMLAnchorElement) { e.preventDefault(); path.click(); }
+    }
+    return;
+  }
+  const label = destination(to);
+  const targetView = viewFor('', to.pathname, to.hash);
+  if (!label || calm() || targetView === 'seniors' || document.hidden || cls.contains('flying')) return;
+  // Carry only a known display preference. Real anchors (including islands and a pending path on Mars) stay intact.
+  if (!to.hash || /^#view-(kids|teens|adults|seniors)$/.test(to.hash)) {
+    const view = /(^|\.)malign\.(me|tech)$/.test(to.hostname) ? '' : targetView || age;
+    to.hash = to.hostname === 'malign.io' && to.pathname === '/' && view ? view
+      : `landed-${Math.max(0, FROM.indexOf(where[2]))}${view ? `-${view}` : ''}`;
+  }
+  e.preventDefault();
+  const original = a.href, source = location.href;
+  routeName.textContent = label;
+  originName.textContent = 'Flying to';
+  cls.add('vn-warping');
+  departure = window.setTimeout(() => {
+    if (!a.isConnected || !canFly(a) || a.href !== original || location.href !== source || cls.contains('flying')) return cancelDeparture();
+    // Keep the last frame through the navigation. A blocked or interrupted request must still clear it.
+    departure = window.setTimeout(cancelDeparture, 650);
+    location.assign(to.href);
+  }, 340);
+});
+
 // Set real destinations before a click. Never rewrite a link from its previous view, especially after Back.
 const shared = [...document.links]
   .filter((a) => (a.hostname === 'malign.io' || a.hostname === 'malign.shop') && (!a.hash || /^#adults-(earth|music)$/.test(a.hash)) && a.getAttribute('aria-current') !== 'page')
@@ -411,25 +475,23 @@ function skyline() {
     <path class="vn-heart" d="M387 142c-34-23-8-36 0-22 8-14 34-1 0 22" fill="#FF7584" stroke="#FFE5B2" stroke-width="2"/>`, 'vn-skyline');
 }
 
-/** A native dialog keeps taps and keys off the page behind the opening. The last frame also works as a still.
- * @param {boolean} landing */
-function openScene(landing) {
-  const from = landing && came >= 0 && came < FROM.length && FROM[came] !== where[2] ? FROM_NAME[came] : '';
+// The longer opening remains available by choice from Credits, including a still in calm mode.
+function openScene() {
   const skip = el('button', { type: 'button', class: 'vn-intro-skip', autofocus: '' }, [calm() ? 'Close' : 'Skip']);
   const card = /** @type {HTMLDialogElement} */ (el('dialog', {
-    class: landing ? 'vn-intro vn-landing' : 'vn-intro', 'aria-labelledby': 'vn-opening-title', 'aria-describedby': 'vn-coming',
+    class: 'vn-intro', 'aria-labelledby': 'vn-opening-title', 'aria-describedby': 'vn-coming',
   }, [
-    el('p', { class: 'vn-intro-kicker' }, [landing ? from ? `Pip flew from ${from} to` : 'Arriving at' : 'RTPP presents']),
-    el('h2', { id: 'vn-opening-title', class: 'vn-intro-title' }, [landing ? where[0] : 'Violet Night']),
+    el('p', { class: 'vn-intro-kicker' }, ['RTPP presents']),
+    el('h2', { id: 'vn-opening-title', class: 'vn-intro-title' }, ['Violet Night']),
     skyline(),
     el('p', { id: 'vn-coming', class: 'vn-intro-line' }, ['Pip the Bot is coming.']),
-    ...(landing ? [] : [el('p', { class: 'vn-intro-place' }, [where[0]])]),
+    el('p', { class: 'vn-intro-place' }, [where[0]]),
     skip,
   ]));
   document.body.append(card);
   card.showModal();
   const close = () => card.close();
-  const timer = calm() ? 0 : window.setTimeout(close, landing ? 1150 : 2600);
+  const timer = calm() ? 0 : window.setTimeout(close, 2600);
   card.addEventListener('click', close);
   addEventListener('pagehide', close);
   addEventListener('hashchange', close);
@@ -443,11 +505,15 @@ function openScene(landing) {
   });
 }
 
-// Let readers go straight to bookmarked sections, reloads and Back. A flight gets a shorter welcome.
-// Replay is available in Credits, without setting a flag on the device.
+// Arrivals never take focus or require dismissal. The scene on Mars always starts immediately.
 const entry = /** @type {PerformanceNavigationTiming | undefined} */ (performance.getEntriesByType('navigation')[0]);
 const entrance = /^\/(?:index\.html|kids\.html|teens\.html|ideas\.html|shop\.html|catalogue\.html)?$/.test(page);
-if (!calm() && !document.hidden && (!entry || entry.type === 'navigate') && (flight || (entrance && !location.hash))) openScene(!!flight);
+if (!home && !calm() && !document.hidden && (!entry || entry.type === 'navigate') && (flight || (entrance && !location.hash))) {
+  routeName.textContent = where[0];
+  originName.textContent = came >= 0 && came < FROM.length && FROM[came] !== where[2] ? `From ${FROM_NAME[came]}` : 'Welcome to';
+  cls.add('vn-arriving');
+  departure = window.setTimeout(cancelDeparture, 540);
+}
 
 // ---------- the credits ----------
 // The same roll on every one of Pip's sites, in the game's words (its end credits): who presents it, who made it,
@@ -511,7 +577,7 @@ creditsButton.addEventListener('click', () => {
   for (const event of ['pointerdown', 'wheel', 'focus', 'keydown']) reader.addEventListener(event, pause, { passive: true });
   toggle.addEventListener('click', () => { if (frame) pause(); else play(); });
   again.addEventListener('click', () => { pause(); reader.scrollTop = 0; if (calm()) reader.focus(); else play(); });
-  opening.addEventListener('click', () => { pause(); openScene(false); });
+  opening.addEventListener('click', () => { pause(); openScene(); });
   close.addEventListener('click', () => dialog.close());
   dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
   reduced.addEventListener('change', syncMotion);
