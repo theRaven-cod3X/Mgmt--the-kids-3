@@ -10,6 +10,7 @@ import { snakeRing } from './snakes.js';
 import { ageDestination, ageGroupFor, ageRoute, isAdult } from './gate.js';
 import { youthDestination } from './views.js';
 import { store } from './store.js';
+import { mountFilm } from './film.js';
 import { mountPractice } from './practice.js';
 import { sound } from './sound.js';
 import { handleFor } from './handle.js';
@@ -17,14 +18,14 @@ import { api } from './api.js';
 import { availableWallets, connectWallet, shortAddress, signMessage, WALLETS } from './wallet.js';
 import { isCosmosAddress } from './bech32.js';
 import { pipLine } from './pip-lines.js';
-import { christmasScene, pipFace, planetScene, spaceship, homeScene, sketch, paintBlob } from './scenes.js';
+import { christmasScene, pipFace, planetScene, homeScene, sketch, paintBlob } from './scenes.js';
 import { qrSvg } from './qr.js';
 import { worldFacts, BADGES } from './traits.js';
 import { inbox, pipName } from './inbox.js';
 import { makePin, checkPin, turnstile, googleButton } from './security.js';
 import { pipAnswer, pipTopic, preparedQuestion, PIP_FAQ, PIP_UNKIND, PIP_CARE, PIP_RETHINK, PIP_VOICELESS } from './pip-chat.js';
-import { t, plain, setLanguage, language, baseLanguage, isAnimal, inEveryLanguage } from './i18n.js';
-import { API_URL, SITE_URL, REPO_URL, STORE_URL, FUNDING, GAME_STARS, CREDITS, LANGUAGES, LANGUAGE_GROUPS, LANGUAGES_WANTED, RTL_LANGUAGES, PLAYER_KINDS, VALUES, PRESET_WORLD, AI_NAME, AI_BOARDS, TEAM_COLORS, MILESTONE, PIP_FRIENDS, HOSTING_REFERRAL, MIN_AGE, SITES, COMMUNITY_OPEN, PRIVACY_CONTACT } from './config.js';
+import { t, plain, setLanguage, language, baseLanguage, isAnimal } from './i18n.js';
+import { API_URL, SITE_URL, REPO_URL, STORE_URL, FUNDING, GAME_STARS, LANGUAGES, LANGUAGE_GROUPS, LANGUAGES_WANTED, RTL_LANGUAGES, PLAYER_KINDS, VALUES, PRESET_WORLD, AI_NAME, AI_BOARDS, TEAM_COLORS, MILESTONE, PIP_FRIENDS, HOSTING_REFERRAL, MIN_AGE, SITES, COMMUNITY_OPEN, PRIVACY_CONTACT } from './config.js';
 import { REPORT_REASONS, REPORT_NOTE_MAX } from './reports.js';
 import { STATIONS, phaseOf, stationWords, stationsMet, addToBook, seasonWords } from './stations.js';
 import { STATION } from './season.js';
@@ -84,7 +85,7 @@ function voiceDay(day) {
 const WIN = ['#EFE6D2', '#BFD6EE', '#7FAEDD', '#1F5FA8', '#12305C'];
 const LOSE = ['#EFE6D2', '#F1C9B8', '#E08E6F', '#C8553D', '#6E2415'];
 const SPEED = 20; // generations per second while the result plays out
-const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const motion = matchMedia('(prefers-reduced-motion: reduce)');
 // Bigger and slower (for seniors, and anyone who likes it calm): bigger words and squares, worlds that run slower, and
 // calm mode on. A setting kept on this device; https://gameoflife.digital/?slow=1 switches it on (and ?slow=0 off).
 {
@@ -94,14 +95,15 @@ const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
     try { const u = new URL(location.href); u.searchParams.delete('slow'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } catch { /* not allowed here */ }
   }
 }
-let calm = reducedMotion || store.slow(); // calm mode: no motion. The system's wish, or Bigger and slower.
+let calm = motion.matches || store.slow(); // calm mode: no motion. The system's wish, or Bigger and slower.
 const slowFactor = () => (store.slow() ? 2.5 : 1); // how much slower worlds run in Bigger and slower
 const applySlow = () => {
-  calm = reducedMotion || store.slow();
+  calm = motion.matches || store.slow();
   document.documentElement.classList.toggle('slow', store.slow());
   document.documentElement.classList.toggle('calm', calm);
 };
 applySlow();
+motion.addEventListener('change', applySlow);
 const invite = new URLSearchParams(location.search).get('invite');
 
 // The page's own elements (index.html) are always there. The few made later (Pip, the play button, the player's menu)
@@ -409,7 +411,7 @@ function pipLook() {
 function drawPipBot() {
   let bot = $('pipbot');
   const me = store.current();
-  if (!me || !canChat()) { closeChat(); bot?.remove(); return; }
+  if (!me || !canChat() || ['credits', 'finale'].includes(currentRoute())) { closeChat(); bot?.remove(); return; }
   if (!bot) { bot = el('button', { id: 'pipbot', class: 'pipbot', type: 'button', onclick: () => (chat ? closeChat() : openChat()) }); document.body.append(bot); }
   const { look, why } = pipLook(), unread = inbox.unread(me.id);
   bot.className = `pipbot pip-ring look-${look}`;
@@ -621,8 +623,8 @@ const enterAs = (p) => unlock(p, () => {
   if (p.pin && isAdult(p) && inApp()) {
     resumeSignIn(p.id).then((r) => { if (r) signedIn(p, r, howSignedIn(r)); }).catch(() => {});
   }
-  const enter = () => go(isAdult(p) ? 'play' : 'pip');
-  if (isAdult(p) && game.played) showIntro(enter); else enter();
+  if (isAdult(p) && signingUp(p)) welcoming = p;
+  go(isAdult(p) ? 'play' : 'pip');
 });
 // Signing in, three ways, all to the same kind of account: Google (Google checks the password and its two-step
 // verification), MetaMask (the wallet signs a plain message), or a name and a password with no e-mail. The server
@@ -818,7 +820,7 @@ function firstTour() {
   tourQueued = true;
   setTimeout(() => {
     tourQueued = false;
-    if (beenToured() || touring() || currentRoute() !== 'play' || game.screen !== 'draw8' || game.preview || !$('intro').hidden || !$('splash').hidden) return;
+    if (beenToured() || touring() || currentRoute() !== 'play' || game.screen !== 'draw8' || game.preview || !$('intro').hidden) return;
     runTour('play', { brief: true });
   }, 700);
 }
@@ -911,7 +913,7 @@ let langGroup = null; // the language group the visitor has opened on the langua
 let choosing = false; // a fragment or a new tab cannot open the list of local players
 let practiceAllowed = false; // valid only while this practice page stays open
 let disposePage = () => {};
-let homeSeen = false; // the home screen's opening animation plays once per visit
+const returning = store.creditsSeen(); // completing the film does not make this a return visit
 let bookPage = 0; // the page open in the little book
 let shown = 'home'; // the page on the screen. Not always the address: a new player is led to the questions first
 // A player who is being made: the answers to the first five questions, kept until the device goes back to the first
@@ -1027,7 +1029,7 @@ function chrome(route) {
     onclick: toggleMusic });
   // The language switch: shows the language in use and opens a short menu to change it, from any page, at any time.
   /** @param {string} code */
-  const pickLanguage = (code) => { setLanguage(code); store.setLanguage(code); if (firstRun) { firstRun = false; showSplash(); go('home'); } else render(); };
+  const pickLanguage = (code) => { setLanguage(code); store.setLanguage(code); if (firstRun) { firstRun = false; go('home'); } else render(); };
   const languageMenu = /** @type {HTMLDetailsElement} */ (el('details', { class: 'lang-menu' }, [
     el('summary', { 'aria-label': t('Language') + ': ' + LANGUAGES[language()], title: t('Language') }, [el('span', { class: 'full', text: LANGUAGES[language()] }), el('span', { class: 'short', 'aria-hidden': 'true', text: (isAnimal(language()) ? LANGUAGES[language()] : language()).slice(0, 3).toUpperCase() })]),
     el('div', { class: 'lang-list' }, [
@@ -1168,6 +1170,7 @@ function settingsCard() {
     el('div', { class: 'setting install-row', id: 'install-row', hidden: true }),
     el('p', { class: 'setting-links' }, [
       el('a', { href: '#language', text: t('Language'), onclick: () => closeSettings(false) }),
+      el('button', { type: 'button', text: t('Opening film'), 'data-tip': t(handbookText('start.film')), onclick: () => { closeSettings(false); openFilm(false); } }),
       el('a', { href: '#credits', text: t('Credits'), onclick: () => closeSettings(false) }),
       el('a', { href: '#manual', text: t('The little book'), onclick: () => closeSettings(false) }),
       el('a', { href: '#roadmap', text: t('Roadmap'), onclick: () => closeSettings(false) }),
@@ -1263,149 +1266,69 @@ function startSoup() {
   }, 220);
 }
 
-// A full-screen scene (the credits, the spaceship, the intro, the mantra) covers everything. While one is up, the page
-// under it cannot be clicked, tabbed to or read aloud, so nothing behind the curtain can start or change a game.
-/** @type {(() => void) | null} */
-let sceneRelease = null;
-/** @param {HTMLElement} node @param {boolean} open */
-function scene(node, open) {
-  node.hidden = !open;
-  const up = !$('intro').hidden || !$('splash').hidden;
-  if (up && !sceneRelease) { closeChat(); document.querySelectorAll('.toast').forEach((n) => n.remove()); sceneRelease = setAside($('intro'), $('splash')); }
-  if (!up && sceneRelease) {
-    sceneRelease(); sceneRelease = null;
-    if (document.activeElement === document.body) view.focus({ preventScroll: true }); // the curtain is gone: start reading at the page
-  }
+// One curtain for an opening or a new player's welcome. Leaving never runs a stale continuation.
+let dismissScene = () => {};
+/** @type {Player | null} */
+let welcoming = null;
+/** @param {string} title @param {(node: HTMLElement, close: () => void) => (() => void)} start @param {() => void} [done] */
+function present(title, start, done) {
+  if (youngDoor) return;
+  dismissScene();
+  closeChat(); shutMenus();
+  document.querySelectorAll('.toast').forEach((n) => n.remove());
+  const node = $('intro'), opener = document.activeElement;
+  node.hidden = false;
+  node.setAttribute('aria-label', title);
+  const release = setAside(node);
+  let stop = () => {};
+  const finish = (completed = false) => {
+    if (dismissScene !== finish) return;
+    dismissScene = () => {};
+    stop(); node.hidden = true; node.removeAttribute('aria-label'); node.replaceChildren(); release();
+    if (!completed) return;
+    const target = opener instanceof HTMLElement && opener.isConnected && opener !== document.body && !opener.closest('[hidden]') ? opener : view;
+    target.focus({ preventScroll: true });
+    done?.();
+  };
+  dismissScene = finish;
+  stop = start(node, () => finish(true));
+  const initial = node.querySelector('.film-exit') || node.querySelector('button');
+  if (initial instanceof HTMLElement) initial.focus({ preventScroll: true });
 }
-
-// ---------- the opening: Pip flies past in a spaceship and asks, in the visitor's own language, to play ----------
-/** @param {() => void} then */
-function showShip(then) {
-  const intro = $('intro');
-  const question = 'Do you want to play with me?';
-  const others = Object.entries(inEveryLanguage(question)).filter(([code]) => code !== baseLanguage());
-  // The same question drifts past in every other language the game speaks: see-through, and only in the free space.
-  const flyby = el('div', { class: 'flyby lanes', 'aria-hidden': 'true' });
-  const lay = () => layFlyby(intro, flyby, others);
-  const leave = () => removeEventListener('resize', lay);
-  const close = () => { leave(); scene(intro, false); intro.classList.remove('space'); intro.replaceChildren(); then(); };
-  const next = button(t('Yes'), close, 'primary');
-  intro.classList.add('space');
-  intro.replaceChildren(
-    el('div', { class: 'starfield', 'aria-hidden': 'true' }),
-    flyby,
-    el('div', { class: 'ship', html: spaceship(t('Pip, a little ghost with antennae')) }),
-    el('p', { class: 'display intro-line', text: t(question) }),
-    next,
-  );
-  scene(intro, true);
-  lay();
-  addEventListener('resize', lay);
-  // the question's own lettering may arrive a moment later and change its height: lay the lanes again then
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (flyby.isConnected) lay(); });
-  next.focus();
-}
-
-// The drifting sentences of the opening keep to lanes, one train of sentences to a lane, so they never run over
-// each other. What the visitor has to see and press (Pip's ship, the question, the button) is never crossed:
-// above and below it the lanes run free; beside it, on a screen wide enough, a sentence fades out before it
-// reaches the middle and comes back on the other side, as if it passed behind. Without motion the sentences stand.
-/** @param {HTMLElement} intro @param {HTMLElement} flyby @param {[string, string][]} sentences */
-function layFlyby(intro, flyby, sentences) {
-  const width = intro.clientWidth, height = intro.clientHeight;
-  const MARGIN = 18, SIDE = 28, FADE = 36, GUTTER = 60, WIDE = 640;
-  const kept = /** @type {HTMLElement[]} */ ([...intro.children]).filter((n) => n !== flyby && !n.classList.contains('starfield'))
-    .map((n) => ({ top: n.offsetTop - MARGIN, bottom: n.offsetTop + n.offsetHeight + MARGIN, left: n.offsetLeft - SIDE, right: n.offsetLeft + n.offsetWidth + SIDE }));
-  const picture = 'linear-gradient(#000, #000)';
-  const masks = width >= WIDE && typeof CSS !== 'undefined' && (CSS.supports('mask-image', picture) || CSS.supports('-webkit-mask-image', picture));
-  /** @type {{ top: number, size: number, tall: number, hole: [number, number] | null }[]} */
-  const lanes = [];
-  for (let y = 10; ;) {
-    const size = 15 + (lanes.length % 3) * 4, tall = Math.round(size * 1.7);
-    if (y + tall > height - 10) break;
-    const over = kept.filter((k) => y < k.bottom && y + tall > k.top);
-    const left = Math.min(...over.map((k) => k.left)), right = Math.max(...over.map((k) => k.right));
-    if (!over.length) lanes.push({ top: y, size, tall, hole: null });
-    else if (masks && left - FADE >= GUTTER && width - right - FADE >= GUTTER) lanes.push({ top: y, size, tall, hole: [left, right] });
-    else { y = Math.max(...over.map((k) => k.bottom)); continue; } // no room beside it: on to the free space below
-    y += tall;
-  }
-  // more lanes than sentences: spread the sentences over the whole height
-  const used = lanes.length > sentences.length ? sentences.map((_, i) => lanes[Math.floor(i * lanes.length / sentences.length)]) : lanes;
-  const tracks = used.map((lane, i) => el('div', { class: 'fly-lane', style: `font-size:${lane.size}px;opacity:${(0.34 + (i % 3) * 0.09).toFixed(2)}` }));
-  if (tracks.length) sentences.forEach(([code, text], i) => tracks[i % tracks.length].append(el('span', { lang: code, text })));
-  flyby.replaceChildren(...used.map((lane, i) => {
-    const [from, to] = lane.hole || [0, 0];
-    const hole = `linear-gradient(90deg,#000 0,#000 ${from - FADE}px,transparent ${from}px,transparent ${to}px,#000 ${to + FADE}px,#000 100%)`;
-    return el('div', { class: 'fly-row', style: `top:${lane.top}px;height:${lane.tall}px` + (lane.hole ? `;-webkit-mask-image:${hole};mask-image:${hole}` : '') }, [tracks[i]]);
-  }));
-  tracks.forEach((track, i) => {
-    if (calm) { track.style.animation = 'none'; track.style.transform = `translateX(${-((i * 83) % 140)}px)`; return; }
-    const seconds = (width + track.offsetWidth) / (28 + (i % 4) * 7); // 28 to 49 pixels a second
-    track.style.animationDuration = `${seconds.toFixed(1)}s`;
-    track.style.animationDelay = `${(-seconds * ((i * 0.618) % 1)).toFixed(1)}s`; // already on their way when the screen opens
+function openFilm(first = false) {
+  // Avoid running a second soundtrack or presentation behind a replay.
+  if (shown === 'credits' || shown === 'finale') disposePage();
+  if (player?.playing()) player.pause();
+  present(t('Opening film'), (host, close) => mountFilm(host, 'opening', calm, close), () => {
+    if (!first) {
+      if (shown === 'credits' || shown === 'finale') render();
+      return;
+    }
+    store.markCreditsSeen();
+    if (!store.language()) { firstRun = true; go('language'); }
   });
 }
-
-// (Pip's dream used to be a question of its own here, before the language. It asked what "What matters to you
-// most?" asks again while a player is made, and its answer was never used, so Pip now shares his dream on that
-// question instead, and the opening asks one thing only: do you want to play?)
-
-// ---------- the intro: shown before every new game, always skippable ----------
-/** @type {Timer | undefined} */
-let introTimer, planetSeen = false;
-/** @param {() => void} [then] */
-function showIntro(then = () => {}) {
-  const intro = $('intro');
-  const close = () => { clearTimeout(introTimer); scene(intro, false); intro.replaceChildren(); then(); };
-  const skip = button(t('Skip'), close);
-  intro.replaceChildren(
-    el('div', { class: 'planet-scene', html: planetScene(t('A little planet with a smiling face, with presents circling around it')) }),
-    el('p', { class: 'display intro-line', text: t('The world is bringing gifts to children.') }),
-    el('p', { class: 'intro-rule', text: withAge(t('This game is for the young at heart. 16 and over.')) }),
-    skip,
-  );
-  scene(intro, true);
-  skip.focus();
-  clearTimeout(introTimer);
-  introTimer = setTimeout(close, 7000);
+/** @param {Player} me */
+function welcomePlayer(me) {
+  const title = t('Welcome, {name}!', { name: me.name || t('Player') });
+  present(title, (host, close) => {
+    const play = button(t('Play'), close, 'primary');
+    play.dataset.tip = t('Play');
+    const card = el('div', { class: 'player-welcome', onkeydown: (e) => { if (/** @type {KeyboardEvent} */ (e).key === 'Escape') close(); } }, [
+      el('div', { class: 'welcome-planet', html: planetScene(t('A little planet with a smiling face, with presents circling around it')) }),
+      el('div', { class: 'welcome-face', style: '--team:' + me.color, html: sketch(faceOf(me)), 'aria-hidden': 'true' }),
+      el('h2', { text: title }), el('p', { text: t('Pip the Bot is coming.') }), play,
+    ]);
+    host.append(card);
+    const timer = calm ? undefined : setTimeout(close, 3800);
+    return () => clearTimeout(timer);
+  });
 }
-
-// ---------- the opening credits: once, for a first-time visitor ----------
-/** @param {() => void} then */
-function showCredits(then) {
-  const intro = $('intro');
-  const cards = [
-    () => [el('p', { class: 'display credit', text: t('{name} presents', { name: CREDITS.presenter }) })],
-    () => [el('p', { class: 'display credit', text: t('Created by {makers}', { makers: CREDITS.makers }) })],
-    () => [el('div', { class: 'pip-face big', html: pipFace(t('Pip, a little ghost with antennae')) }), el('p', { class: 'display credit roar', text: CREDITS.lastWord })],
-    () => [el('p', { class: 'signature', text: CREDITS.signature })],
-  ];
-  let index = 0, timer = /** @type {Timer | undefined} */ (undefined);
-  const close = () => { clearTimeout(timer); store.markCreditsSeen(); scene(intro, false); intro.replaceChildren(); then(); };
-  const skip = button(t('Skip'), close);
-  const stage = el('div', { class: 'credit-stage', 'aria-live': 'polite' });
-  const next = () => {
-    if (index >= cards.length) return close();
-    stage.replaceChildren(...cards[index++]());
-    timer = setTimeout(next, calm ? 1200 : 1900);
-  };
-  intro.replaceChildren(stage, skip);
-  scene(intro, true);
-  skip.focus();
-  next();
-}
-
-// ---------- the mantra ----------
-function showSplash() {
-  const splash = $('splash');
-  splash.replaceChildren(el('div', { class: 'starfield fast', 'aria-hidden': 'true' }),
-    el('div', { class: 'loader' }, [el('div', { class: 'ring', html: snakeRing(1) }), el('div', { class: 'ship small', 'aria-hidden': 'true', html: spaceship('', false) })]), el('p', { class: 'mantra display', text: t('Long live democracy.') }), el('p', { class: 'mantra display second', text: t('Long live the play.') }), el('p', { class: 'mantra display third', text: t('Long live Cosmos.') }),
-    el('p', { class: 'made-by', text: t('Made with love,') + ' ' + CREDITS.signature }));
-  scene(splash, true);
-  const close = () => { splash.classList.add('leaving'); setTimeout(() => { scene(splash, false); splash.classList.remove('leaving'); }, calm ? 0 : 500); };
-  splash.onclick = close;
-  setTimeout(close, 2800);
+/** @param {'credits' | 'finale'} kind */
+function cinemaPage(kind) {
+  const page = el('div', { class: 'cinema' });
+  disposePage = mountFilm(page, kind, calm, () => { head('jump'); go('home'); });
+  return page;
 }
 
 /** @param {string} v */
@@ -1467,7 +1390,7 @@ function ageQuestion(d, leave, back, adult, practice = false) {
 function leavePlayer() {
   if (store.current()) { settleRun(); resetGame(); }
   store.signOut();
-  draft = null; answer = null; keepOpen = null;
+  draft = null; answer = null; keepOpen = null; welcoming = null;
 }
 function choosePlayer() {
   if (youngDoor) return;
@@ -1481,8 +1404,7 @@ const pages = {
   // name is shown here. One green button starts everything; under it, the short guides.
   home() {
     leavePlayer();
-    const title = el('h1', { class: 'title', 'aria-label': t('Violet Night') });
-    title.innerHTML = [...t('Violet Night')].map((ch, i) => (ch === ' ' ? ' ' : `<span aria-hidden="true" style="--i:${i}">${ch}</span>`)).join('');
+    const title = el('h1', { class: 'title rise', text: t('Violet Night') });
     const start = el('div', { class: 'card start rise' }, [
       invite ? el('p', { class: 'invited', text: t('A friend invited you to beat {ai}.', { ai: AI_NAME }) }) : null,
       el('button', { class: 'btn go big', type: 'button', 'data-tip': t(handbookText('start.practice')), onclick: newGame }, [el('span', { 'aria-hidden': 'true', html: ARROW_ICON.play }), el('span', { text: t('Play') })]),
@@ -1505,7 +1427,7 @@ const pages = {
         installKind() === 'prompt' ? el('button', { class: 'how install', type: 'button', text: t('Install the game'), onclick: async () => { await install(); render(); } }) : null,
       ]),
     ]);
-    const again = homeSeen || store.creditsSeen(); homeSeen = true;
+    const again = returning;
     return el('div', { class: 'hero' + (again ? ' again' : '') }, [
       // Nobody is signed in on this screen, so it opens with the welcome picture: Pip flies in and finds a family.
       el('figure', { class: 'home-figure rise' }, [
@@ -1519,6 +1441,7 @@ const pages = {
         title,
         el('p', { class: 'tagline rise', text: t('Draw two patterns. Make your prophecy. {ai} always bets against you.', { ai: AI_NAME }) }),
         start,
+        el('button', { type: 'button', class: 'home-replay', 'data-tip': t(handbookText('start.film')), text: '▷ ' + t('Opening film'), onclick: () => openFilm(false) }),
         howto,
       ]),
     ]);
@@ -1709,7 +1632,7 @@ const pages = {
       if (me) Object.assign(me, { name: d.name.trim().slice(0, 20) || null, kind: d.kind, gate: 'ok', ageGroup: d.band });
       else {
         settleRun(); resetGame();
-        me = store.create(d.name, 'ok', d.kind, d.band); d.id = me.id;
+        me = store.create(d.name, 'ok', d.kind, d.band); d.id = me.id; welcoming = me;
       }
       Object.assign(me, { profileTypes: kinds, profileType: kinds[0] || null, team: d.team, color: TEAM_COLORS[/** @type {string} */ (d.team)], nameToken: d.nameToken, nameRejected: null });
       if (kinds.includes('public')) me.share = true;
@@ -2434,7 +2357,7 @@ const pages = {
     /** @param {string} code */
     const choose = (code) => {
       setLanguage(code); store.setLanguage(code);
-      if (firstRun) { firstRun = false; showSplash(); go('home'); } else render();
+      if (firstRun) { firstRun = false; go('home'); } else render();
     };
     // Two levels: the group first (Germanic, Slavic, … Animal), then the languages inside the one group that is open.
     const current = language();
@@ -2458,82 +2381,8 @@ const pages = {
     ], 'narrow');
   },
 
-  // The end credits: one screen at a time. The first one flies past for five seconds, the next stays for three,
-  // and each after that for one. The footer moves between screens, so the player can always go on.
-  credits() {
-    /** @param {string | null} role @param {string | string[]} names */
-    const line = (role, names) => el('div', { class: 'credit-block' }, [role ? el('p', { class: 'role', text: role }) : null, .../** @type {string[]} */ ([]).concat(names).map((n) => el('p', { class: 'name', text: n }))]);
-    const dedication = t('Daddy, I\'m not afraid of ghosts anymore. You helped me through that. Thanks a lot.');
-    const screens = [
-      { seconds: 5, node: () => el('div', { class: 'flyby credit-fly', }, [...Array(9)].map((_, i) => el('span', { text: dedication, style: `top:${4 + i * 11}%;animation-delay:${(-i * 1.1).toFixed(1)}s;animation-duration:${9 + (i % 3) * 2}s;font-size:${15 + (i % 3) * 4}px` }))) },
-      { seconds: 3, node: () => el('div', { class: 'credit-block big' }, [el('p', { class: 'display roll-title', text: t('Violet Night') })]) },
-      { seconds: 1, node: () => line(t('Presented by'), CREDITS.presenter) },
-      { seconds: 1, node: () => line(t('Created by'), CREDITS.makers) },
-      { seconds: 1, node: () => line(t('Starring'), ['Pip', t('The smooth snake'), t('The square snake'), t('The little planet')]) },
-      { seconds: 1, node: () => line(t('Rules of life'), 'John Conway, 1970') },
-      { seconds: 1, node: () => line(t('Translations, still waiting for native speakers'), Object.values(LANGUAGES).join(' · ')) },
-      { seconds: 1, node: () => line(t('Thanks to'), t('Every player, human or otherwise')) },
-      { seconds: 1, node: () => line(null, [t('Long live democracy.'), t('Long live the play.'), t('Long live Cosmos.')]) },
-      { seconds: 1, node: () => line(null, t('Made with love,') + ' ' + CREDITS.signature) },
-      { seconds: 1, node: () => line(t('Dedicated to'), t('The Ghost, on Netflix, for its first pilot episode')) },
-      { seconds: 6, node: () => line(t('Dedicated to'), PIP_FRIENDS.map((f) => `${f.icon} ${f.office ? t(f.who) : plain(f.who)}, ${t(f.title)}`)) },
-      { seconds: 1, node: () => line(t('A note for Netflix'), t('Dear Netflix: we watched the pilot of The Ghost. Great. Now the ghost haunts our Tuesdays. Please renew it, and please keep the ghost. Five stars, minus one for not being the next episode yet.')) },
-      { seconds: 1, node: () => line(t('The Mentalist'), CREDITS.endName) },
-      // The outro is the owner's dedication to his 2+1 family: two grown-ups and a dog, the family of the first
-      // screen's picture. No names but the dog's, which is on her bowl. Then everyone's own family, and best friends.
-      { seconds: 7, node: () => el('div', { class: 'credit-block family' }, [
-        el('p', { class: 'role', text: t('Our 2+1 family') }),
-        el('div', { class: 'credit-family', html: homeScene(t('A family at home in the evening: Dad, Mom and their dog Bonnie, each with a heart above them, and Pip the little ghost with them.')) }),
-        el('p', { class: 'name', text: t('For my one and only, my most beautiful wife-to-be') }),
-        el('p', { class: 'name', text: t('For our dog Bonnie') }),
-        el('p', { class: 'name', text: t('For my dad') }),
-        el('p', { class: 'after', text: t('We have made a beautiful family. The rest is not as important.') }),
-      ]) },
-      { seconds: 4, node: () => line(t('And dedicated to'), [t('Moms, dads, sisters and brothers'), t('But mostly, best friends')]) },
-      { seconds: 1, node: () => el('p', { class: 'display roll-title', text: t('The end') }) },
-    ];
-    let index = 0, timer = /** @type {Timer | undefined} */ (undefined);
-    const stage = el('div', { class: 'credit-stage', 'aria-live': 'polite' });
-    const view = el('div', { class: 'credits-view' }, [kicker(t('Credits')), el('div', { class: 'roll-window credit-screen', tabindex: 0, 'aria-label': t('Credits') }, stage)]);
-    const last = screens.length - 1;
-      /** @param {number} i */
-      const show = (i) => {
-      clearTimeout(timer);
-      index = Math.max(0, Math.min(last, i));
-      turn(() => { stage.replaceChildren(screens[index].node()); setHud(footerFor()); if (view.isConnected) chrome(shown); }); // one card turns into the next
-      if (index < last) timer = setTimeout(() => { if (view.isConnected) show(index + 1); }, screens[index].seconds * 1000); // stop once the player has left
-    };
-    const footerFor = () => [
-      arrow('prev', t('Back'), () => show(index - 1), { disabled: index === 0 }),
-      index < last ? arrow('next', t('Next'), () => show(index + 1)) : arrow('next', t('Continue'), () => go('finale'), { ready: true }),
-    ];
-    show(0);
-    return view;
-  },
-
-  // The very end: the logo stops, a third snake comes forward out of the ring, the snakes swap sides,
-  // and Pip flies off to the next universe when the player exits. Calm mode skips the motion.
-  finale() {
-    const scene = el('div', { class: 'finale' + (calm ? ' calm' : ''), role: 'region', 'aria-label': t('The end') });
-    const exit = /** @type {HTMLButtonElement} */ (button(t('Exit'), () => {
-      scene.classList.add('flying');
-      exit.disabled = true;
-      setTimeout(() => { head('jump'); go('home'); }, calm ? 0 : 1800);
-    }, 'clay'));
-    exit.classList.add('exit');
-    scene.replaceChildren(
-      el('div', { class: 'finale-logo' }, [
-        el('div', { class: 'loop', html: snakeRing(1, { label: 'Violet Night logo: two snakes in a ring' }) }),
-        el('div', { class: 'third', html: snakeRing(0.4, { label: 'A third snake, coming forward' }), 'aria-hidden': 'true' }),
-      ]),
-      el('p', { class: 'display finale-words', text: t('Thank you, you won the game.') }),
-      exit,
-      el('div', { class: 'flight', 'aria-hidden': 'true', html: spaceship(t('Pip, a little ghost with antennae')) }),
-    );
-    // The logo spins, then stops and the snakes swap sides.
-    setTimeout(() => scene.classList.add('still'), calm ? 0 : 2200);
-    return scene;
-  },
+  credits: () => cinemaPage('credits'),
+  finale: () => cinemaPage('finale'),
 
   // Pip's heroes: the owner's dedication, and the goal of the whole game: the people it is made to reach.
   // One screen. The list is the page; over it runs one small presentation that shows the heroes one at a time, each
@@ -3515,10 +3364,7 @@ function newGame() {
   if (!isAdult(me)) return go('pip');
   settleRun();
   freshWorld(); game.hint = { draw8: null, draw16: null }; game.run = null; game.last = null; game.versus = null; game.screen = 'opponent';
-  // The little planet and its age line play before the first new game of a visit; playing again goes straight on.
-  if (planetSeen) return go('play');
-  planetSeen = true;
-  showIntro(() => go('play'));
+  go('play');
 }
 function resetGame() { clearInterval(game.timer); freshWorld(); game.hint = { draw8: null, draw16: null }; game.preview = null; game.run = null; game.last = null; game.guess = null; game.versus = null; game.rival = 'beep'; game.screen = 'opponent'; }
 function endGame() { settleRun(); game.screen = 'opponent'; game.versus = null; game.run = null; game.last = null; head('jump'); go('home'); }
@@ -3557,7 +3403,7 @@ function turn(draw) {
   heading = null;
   // A turn asked for while a screen is being drawn is part of that drawing, never a second movement.
   const now = () => { const was = drawing; drawing = true; try { draw(); } finally { drawing = was; } };
-  if (drawing || calm || !shown || !document.startViewTransition || document.visibilityState !== 'visible' || !$('intro').hidden || !$('splash').hidden) return now();
+  if (drawing || calm || !shown || !document.startViewTransition || document.visibilityState !== 'visible' || !$('intro').hidden) return now();
   const mine = ++turns;
   document.documentElement.dataset.turn = dir;
   // A mistake while drawing must still be heard: it is thrown again once the picture has settled.
@@ -3607,10 +3453,11 @@ function render() {
   const me = store.current();
   let route = ageRoute(currentRoute(), me, !!youngDoor);
   if (route !== 'who') choosing = false;
+  if (route !== 'language') firstRun = false;
   if (route !== 'practice') practiceAllowed = false;
   if (route === 'pip') {
     youngDoor ||= 'both';
-    draft = null; answer = null;
+    draft = null; answer = null; welcoming = null;
     if (isAdult(me)) store.signOut();
     // Refresh and new tabs should reopen this safe page, without encoding the age or the chosen door.
     if (location.hash !== '#pip') {
@@ -3628,6 +3475,10 @@ function render() {
   shown = route;
   chrome(route);
   view.replaceChildren(page);
+  if (route === 'play' && me && me === welcoming && !signingUp(me)) {
+    welcoming = null;
+    queueMicrotask(() => { if (page.isConnected && store.current() === me && !youngDoor) welcomePlayer(me); });
+  }
   view.className = 'view-' + route + (SCENES.has(route) ? ' scene' : ' long');
   if (keep && !(document.activeElement instanceof HTMLElement && document.activeElement.isConnected && document.activeElement !== document.body)) {
     const again = document.querySelector(`[data-focus="${CSS.escape(keep)}"]`);
@@ -3637,6 +3488,7 @@ function render() {
 // The back/forward cache preserves DOM and memory. Leave a locked screen behind before it takes its snapshot.
 // A normal tab switch does not fire pagehide.
 addEventListener('pagehide', () => {
+  dismissScene();
   closeSettings(false); shutMenus(); shutPin(); closeReport(false); closeChat();
   disposePage(); disposePage = () => {};
   sound.turnOff();
@@ -3652,6 +3504,7 @@ addEventListener('pageshow', (e) => {
   if (e.persisted && ['credits', 'finale'].includes(shown)) render();
 });
 addEventListener('hashchange', () => {
+  dismissScene();
   // Leaving in the middle of a run: the game is settled quietly so it still counts. A replay is only dropped.
   if (game.replaying) { game.replaying = false; clearInterval(game.timer); }
   else if (game.run && !game.run.done && store.current()) { game.run.finish(); finish(); }
@@ -3670,7 +3523,7 @@ document.addEventListener('pointerdown', (e) => { if (settings && !settings.hidd
 startPlatform();
 inbox.onChange(drawPipBot);
 onInstallChange(() => { paintSettings(); if (currentRoute() === 'home') render(); });
-// Opening order: see `opening` below (the ship and the language on a first visit only; the mantra every time).
+// Only a first home visit starts the film. Settings can replay it without changing the saved language.
 installTips();
 document.addEventListener('click', (e) => { if (!/** @type {Element} */ (e.target).closest('#nav, #usermenu')) shutMenus(); });
 // A deliberate handoff on a shared device must leave a safe page behind for the browser's Back
@@ -3680,6 +3533,7 @@ document.addEventListener('click', (e) => {
   if (!link || youngDoor || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || link.target === '_blank') return;
   const host = link.hostname;
   if (!/^(?:shop\.)?malign\.(?:me|tech)$/.test(host)) return;
+  dismissScene();
   youngDoor = host.endsWith('.me') ? 'kids' : 'teens';
   closeSettings(false); shutPin(); closeReport(false); closeChat();
   render();
@@ -3697,14 +3551,5 @@ setTheme(store.theme() || (matchMedia('(prefers-color-scheme: dark)').matches ? 
 sound.setVolume(store.musicVolume());
 startSoup();
 render();
-// A first visit: the credits, Pip's ship asking "Do you want to play with me?", the language, the mantra. After
-// that only the mantra: the first screen is the welcome, and nobody is asked the same thing twice.
-const opening = () => showShip(() => {
-  if (store.language()) return showSplash();
-  firstRun = true;
-  store.setLanguage(language()); // the language the page opened in counts as chosen, so the ship asks only once
-  go('language');
-});
-if (!youngDoor) {
-  if (!store.creditsSeen()) showCredits(opening); else if (!store.language()) opening(); else showSplash();
-}
+// Skip deep links (including the youth landing and Android returns). Preferences describe the browser only.
+if (!youngDoor && (!location.hash || location.hash === '#home') && !invite && !store.creditsSeen()) openFilm(true);
