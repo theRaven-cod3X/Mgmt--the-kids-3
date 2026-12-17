@@ -38,3 +38,16 @@ part of a continuation even though it cannot be resolved by the server. Scope lo
 to the unlocked player, track the source of a parent and suppress public lookup and
 publication for private continuations. A profile PIN limits the UI on a shared device.
 It cannot protect local browser data against someone with device or developer access.
+
+## Domain navigation review at 9749475
+
+- The direct VPS installer accepts saved age aliases without checking that the destination
+  matches the configured audience. Spare-name forwards copy the request query across hosts.
+  Check the destination role before rendering. Omit query data and the referring address.
+- Short names preserve a path even where the target host lacks that page. Adult shop
+  requests for the community can serve the playground template. Use fixed, read-only
+  navigation redirects on the receiving hosts. Never offer the live forum or adult catalogue
+  to a youth visitor. Preserve private file denials and keep unknown paths out of the router.
+- Senior forum and wiki links lose their reading preference on the way to books, patrons
+  and shared destinations. On Mars, switching ages can lose the topic. Carry a fixed view
+  only where a matching destination exists. Keep explicit choices independent of account access.
