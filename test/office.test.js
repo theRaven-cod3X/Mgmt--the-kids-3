@@ -52,8 +52,8 @@ test('prices: known models, dated names, OPENAI_PRICES, and the worst case cover
   assert.deepEqual(priceOf('gpt-6-luna'), { in: 0.10, out: 0.50 });
   assert.deepEqual(priceOf('gpt-4o-mini-2024-07-18'), PRICES['gpt-4o-mini']);
   assert.equal(priceOf('gpt-6-luna-pro'), null, 'a different model is never priced as a cheaper one');
-  assert.deepEqual(pricesFrom('{"my-model": {"in": 1, "out": 2}, "bad": {"in": "x"}}')['my-model'], { in: 1, out: 2 });
-  assert.equal(pricesFrom('not json')['gpt-6-luna'].in, 0.10);
+  assert.deepEqual(pricesFrom('{"my-model": {"in": 1, "out": 2}}')['my-model'], { in: 1, out: 2 });
+  assert.equal(priceOf('gpt-6-luna', pricesFrom('not json')), null, 'a broken override blocks calls');
   // gpt-6-luna: 0.10 $ and 0.50 $ per million tokens = 100 and 500 nano-dollars per token
   assert.equal(worstCase({ in: 0.10, out: 0.50 }, { bodyBytes: 1000, maxOutput: 800 }), (1000 + 200) * 100 + 800 * 500);
   assert.equal(worstCase({ in: 0.10, out: 0.50 }, { bodyBytes: 0, images: 2, maxOutput: 0 }), (200 + 4000) * 100);

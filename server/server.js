@@ -1119,7 +1119,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   if (process.env.GOOGLE_CLIENT_ID && (process.env.ACCOUNT_SECRET || '').length < 32) throw new Error('GOOGLE_CLIENT_ID needs ACCOUNT_SECRET of at least 32 characters (openssl rand -hex 32).');
   // The back office's database: the money for ChatGPT is counted here, so it must outlive restarts (see server/office.js).
   const { pricesFrom } = await import('./office.js');
-  const dollars = (/** @type {string | undefined} */ text, /** @type {number} */ fallback) => { const n = Number(text); return text && Number.isFinite(n) && n >= 0 ? n : fallback; };
+  const dollars = (/** @type {string | undefined} */ text, /** @type {number} */ fallback) => { const n = Number(text); return text === undefined ? fallback : /^\d+(?:\.\d+)?$/.test(text) && Number.isFinite(n) ? n : 0; };
   const office = createOffice({ dbPath: process.env.OFFICE_DB_PATH || path.join(ROOT, 'data', 'office.db'), prices: pricesFrom(process.env.OPENAI_PRICES),
     caps: { voice: dollars(process.env.PIP_VOICE_MONTHLY_USD, 20), guardian: dollars(process.env.GUARDIAN_MONTHLY_USD, 10) } });
   const owners = (process.env.OFFICE_OWNER_WALLETS || '').split(',').map((w) => w.trim()).filter(Boolean);
