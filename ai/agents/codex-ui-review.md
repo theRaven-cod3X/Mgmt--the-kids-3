@@ -30,3 +30,11 @@ release, not a check of the running VPS.
   unverified addresses on the device. Preserve the existing account proof checks.
 - Storage errors are swallowed while the screens promise saved progress. Report temporary
   sessions and failed saves, including when a browser blocks persistent storage.
+
+Further review before the profile isolation change found five local views reading across
+PIN-protected players. A player could view another player's device gallery, pick or grow
+their boards, or see offline scores and answers. A private parent could also be sent as
+part of a continuation even though it cannot be resolved by the server. Scope local views
+to the unlocked player, track the source of a parent and suppress public lookup and
+publication for private continuations. A profile PIN limits the UI on a shared device.
+It cannot protect local browser data against someone with device or developer access.
