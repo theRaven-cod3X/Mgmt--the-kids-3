@@ -63,3 +63,18 @@ export function adultVisit(button, open, close) {
   });
   return () => visit?.signal;
 }
+
+// An interrupted setup has an adult age band, but hasn't yet protected the profile.
+// Only the two setup questions and exits that discard the active player are safe until then.
+/** @param {string} route @param {import('./store.js').Player | null} player */
+export function setupRoute(route, player) {
+  if (!player || player.pin || ['home', 'who', 'pip', 'practice', 'new', 'human'].includes(route)) return route;
+  return player.humanCheck ? 'pin' : 'human';
+}
+
+// Reusing a local browser session for another service always requires a PIN.
+/** @param {import('./store.js').Player} player */
+export function reusableSession(player) {
+  return isAdult(player) && !!player.pin && !!player.session &&
+    (!player.sessionUntil || player.sessionUntil > new Date().toISOString());
+}
