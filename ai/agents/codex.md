@@ -106,3 +106,24 @@ blocked. Local PINs cannot protect against someone who can inspect the browserâ€
 Keep the release on hold for the approved private EU upload, clean restore, exact DAO approval,
 waiting period and authorized VPS verification. Check on physical Android devices and ask native
 speakers to review translations before claiming coverage beyond the local browser checks.
+
+## Web and installed app release candidate
+
+Keep the header, drawer and companion controls keyboard accessible. Check reduced motion with an
+actual screen reader. A short visibility transition used to leave focus behind the open drawer.
+Run `node scripts/boot-copy.mjs` after changing the three boot messages. Add public offline files
+to the fixed list in `public/sw.js` and increment the worker version for a new shell release.
+Account returns, private API responses and query-bearing response URLs do not belong in that list.
+
+A finished result is local first. Sharing needs an opted-in unlocked adult, an active session, a
+durable local save and a decision on that result. Check the preview and player again after nickname
+approval. A lost response can mean a world was published. Never automatically repeat a submission.
+Limit device games and offline scores to the unlocked profile. Retain the public origin of a parent
+board even when local history is trimmed. Never look up or publish a missing private parent.
+
+With Chromium and Playwright installed outside the project, run each of the optional browser checks
+with Node: `scripts/check-sharing.cjs`, `scripts/check-shared-device.cjs` and `scripts/check-offline.cjs`.
+They use synthetic profiles or a local server. Run the normal Node suites, strict TypeScript and
+`node scripts/untranslated.mjs --check` as well. A review build of Silent Night X uses a separate
+test certificate. It cannot update a production installation. Test on a separate ARM64 device or
+emulator without a production profile. The release hold and DAO procedure above remain in effect.
