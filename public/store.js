@@ -31,6 +31,7 @@ const COLORS = ['#1F5FA8', '#B5462F', '#3E9B5F', '#E39B1C', '#7A4FA3', '#12305C'
  * @property {number} level
  * @property {number} size
  * @property {string | null} parent
+ * @property {boolean} [parentPublic] only true when the source board was already public
  * @property {string | null} team
  * @property {boolean} [versus] against a human: never sent
  */
