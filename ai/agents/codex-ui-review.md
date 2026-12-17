@@ -73,3 +73,13 @@ Live rules and IAM permissions remain unverified.
   "findings": []
 }
 ```
+
+## Pip access and budget review
+
+The prior chat boundary could trust an adult declaration alone. Check the destination and origin,
+the game session and one daily grant before any open chat call. The self-declaration cannot establish
+a visitor's age. A public testnet transfer persists independently of the service. Show that fact before
+the signature and keep all proof material away from the narrator. Free answers return immediately
+even during a database outage. Daily keyed references and short reservations limit replay across tabs.
+The OpenAI ledger guards both budgets together. Check live prices and one persistent office database
+before activation. No live Firestore IAM, wallet network, SMS or production service was available here.
