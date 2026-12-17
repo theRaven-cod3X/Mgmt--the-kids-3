@@ -821,6 +821,12 @@ html.standalone, html.standalone body { overscroll-behavior: none; -webkit-tap-h
 @media (max-width: 480px), (max-height: 700px) {
   .pipchat { bottom: 8px; max-height: calc(100dvh - 16px); }
 }
+.chat-balance { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 10px; font-size: .9em; line-height: 1.4; overflow-wrap: anywhere; }
+.chat-balance > details { width: 100%; }
+.chat-balance summary { cursor: pointer; color: var(--sea); font-weight: 800; padding-block: 8px; }
+.chat-balance p { margin: 0 0 6px; }
+.chat-wallets { display: flex; flex-wrap: wrap; gap: 8px; }
+.chat-balance .btn { flex: 1 1 auto; min-height: 44px; padding: 6px 12px; }
 .chat-form { display: flex; gap: 8px; }
 .chat-form input { flex: 1; min-width: 0; min-height: 48px; font: inherit; font-size: 16px; padding: 0 12px; border-radius: 12px; border: 2px solid var(--ink); background: var(--paper); color: var(--ink); }
 .chat-form .btn { min-height: 48px; padding: 0 16px; }

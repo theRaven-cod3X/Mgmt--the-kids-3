@@ -5,7 +5,7 @@ import { startTour, installTips, say, unsay, setAside, touring } from './popups.
 import { handbookText } from './handbook.js';
 import { BOOK } from './book.js';
 import { startPlatform, installKind, install, onInstallChange } from './platform.js';
-import { checkNickname, suggestNickname, rudeText, needsCare } from './nickname.js';
+import { checkNickname, suggestNickname } from './nickname.js';
 import { snakeRing } from './snakes.js';
 import { ageDestination, ageGroupFor, ageRoute, isAdult, setupRoute } from './gate.js';
 import { youthDestination } from './views.js';
@@ -26,7 +26,8 @@ import { qrSvg } from './qr.js';
 import { worldFacts, BADGES } from './traits.js';
 import { inbox, pipName } from './inbox.js';
 import { makePin, turnstile, googleButton, firebaseCredential } from './security.js';
-import { pipAnswer, pipTopic, preparedQuestion, PIP_FAQ, PIP_UNKIND, PIP_CARE, PIP_RETHINK, PIP_VOICELESS } from './pip-chat.js';
+import { pipTopic, PIP_FAQ, PIP_VOICELESS } from './pip-chat.js';
+import { createPipClient } from './pip-the-bot.js';
 import { t, plain, setLanguage, language, baseLanguage, isAnimal } from './i18n.js';
 import { API_URL, SITE_URL, REPO_URL, STORE_URL, FUNDING, GAME_STARS, LANGUAGES, LANGUAGE_GROUPS, LANGUAGES_WANTED, RTL_LANGUAGES, PLAYER_KINDS, VALUES, PRESET_WORLD, AI_NAME, AI_BOARDS, TEAM_COLORS, MILESTONE, PIP_FRIENDS, HOSTING_REFERRAL, MIN_AGE, SITES, COMMUNITY_OPEN, PRIVACY_CONTACT } from './config.js';
 import { REPORT_REASONS, REPORT_NOTE_MAX } from './reports.js';
@@ -430,12 +431,12 @@ function drawPipBot() {
   if (badge) { badge.textContent = unread ? String(Math.min(unread, 99)) : ''; badge.hidden = !unread; }
 }
 
-// The conversation, as a chat window or as the inbox page. Messages live on this device (inbox.js).
-// A message goes through two checks before anything leaves the device: unkind words are answered by Pip right here,
-// and so is anything that sounds like someone needs help. The rest goes to ChatGPT through our server.
+// The inbox stores the visible thread locally. Only an unlocked adult's current
+// conversation can supply reviewed context to a new live question.
 /** @param {string} who @param {boolean} [page] */
 function chatBox(who, page = false) {
-  inbox.once(who, 'welcome', t('Hi, I am {name}, your Pip the Bot on this device. Tap me any time to talk. Our messages stay on this device.', { name: pipName() }));
+  const me = /** @type {Player} */ (store.current());
+  inbox.once(who, 'welcome', t('Hi! I am Pip the Bot. Ask me about the game, the teams or the rules of Life.'));
   let thinking = false;
   const list = el('ol', { class: 'chat-list' + (page ? ' page' : ''), 'aria-live': 'polite', 'aria-label': t('Messages') });
   const paint = () => {
@@ -448,10 +449,43 @@ function chatBox(who, page = false) {
   let shown = false;
   const stop = inbox.onChange(() => { if (list.isConnected) { shown = true; paint(); } else if (shown) stop(); });
   const input = /** @type {HTMLInputElement} */ (el('input', { type: 'text', maxlength: 500, autocomplete: 'off', enterkeyhint: 'send', placeholder: t('Write to Pip…'), 'aria-label': t('Your message to Pip') }));
-  // The inbox stays local. Only completed, accepted turns in this open chat supply context.
-  // A refused message, old inbox entry or private note must never ride along with a later turn.
-  /** @type {{ from: string, text: string }[]} */
-  let context = [];
+  const client = createPipClient(me, () => list.isConnected && canChat() && store.current() === me && me.id === who);
+  const balance = el('div', { class: 'chat-balance', role: 'status', 'aria-atomic': 'true' });
+  /** @param {boolean} quiz */
+  const walletLink = (quiz, label = quiz ? t('Take the quiz') : t('Sign in')) => el('a', { class: 'chat-all', href: '#wallet', text: label, onclick: () => {
+    keepOpen = quiz ? 'wallet' : 'google';
+    closeChat();
+    if (currentRoute() === 'wallet') render();
+  } });
+  /** @param {string} [walletId] */
+  const refresh = async (walletId) => {
+    if (!client.open()) return;
+    const pending = client.refresh(walletId);
+    showBalance();
+    await pending;
+    if (client.open()) showBalance();
+  };
+  function showBalance() {
+    const state = client.state();
+    const handbook = t('Pip can answer questions from the handbook. Try one of the prepared questions.');
+    if (state === 'sign-in') balance.replaceChildren(t('Sign in to ask Pip a new question. Prepared questions are always free.'), walletLink(false));
+    else if (state === 'quiz') balance.replaceChildren(handbook, walletLink(true));
+    else if (state === 'checking') balance.replaceChildren(t('Pip is thinking…'));
+    else if (state === 'unavailable') balance.replaceChildren(t('Live chat is unavailable. Try a prepared question.'), button(t('Try again'), () => refresh()));
+    else if (state === 'verify') {
+      const wallets = availableWallets();
+      const controls = wallets.length ? wallets.map(w => button(w.name, () => refresh(w.id)))
+        : [walletLink(true, t('Cosmos wallet'))];
+      balance.replaceChildren(el('details', { open: !!client.notice }, [
+        el('summary', { text: t('Verify testnet grant') + ' · Neutron' }),
+        el('p', { text: 'pion-1 · ' + plain('One test dukát unlocks five new answers today. Signing sends no funds.') }),
+        el('p', { text: plain('The testnet service receives your public wallet address. The transfer is public and permanent.') }),
+        el('p', { text: plain('We never ask for your secret words.') }),
+        el('div', { class: 'chat-wallets' }, controls),
+      ]), client.notice);
+    } else balance.replaceChildren(t('New answers left today: {n}', { n: client.remaining }), state === 'empty' ? handbook : '');
+  }
+  queueMicrotask(() => { shown = list.isConnected; if (shown) void refresh(); else stop(); });
   const suggestion = el('button', { type: 'button', class: 'chat-suggestion' });
   const suggest = (/** @type {unknown} */ id) => {
     const topic = pipTopic(id) || PIP_FAQ[0];
@@ -462,36 +496,27 @@ function chatBox(who, page = false) {
   suggest(inbox.thread(who).at(-1)?.next);
   /** @param {string} raw */
   const talk = async (raw) => {
-    if (thinking || !canChat() || store.current()?.id !== who) return;
+    if (thinking || !client.open()) return;
     const text = raw.replace(/\s+/g, ' ').trim().slice(0, 500);
     if (!text) return;
     const turn = inbox.add(who, 'you', text);
-    if (needsCare(text)) return inbox.add(who, 'pip', t(PIP_CARE));
-    if (rudeText(text)) return inbox.add(who, 'pip', t(PIP_UNKIND));
-    const fixed = preparedQuestion(text, t);
+    const stillHere = () => inbox.thread(who).some(m => m.id === turn.id);
     thinking = true; sendButton.disabled = true; suggestion.setAttribute('aria-disabled', 'true'); paint();
-    let answer = null, resting = /** @type {string | null | undefined} */ (undefined);
-    let next = fixed?.next || 'rules';
-    // The prepared prompts need neither a private conversation nor a device name.
-    const current = { from: 'you', text: fixed?.question || text };
-    try {
-      const r = await api.pipChat(fixed ? [current] : [...context.slice(-11), current], language(), fixed ? 'Pip' : pipName(), canChat());
-      const topic = pipTopic(r.topic);
-      answer = r.moderated === 'care' ? t(PIP_CARE) : r.moderated === 'unkind' ? t(PIP_UNKIND) : r.reply === PIP_RETHINK ? t(PIP_RETHINK) : topic ? t(topic.answer) : r.reply;
-      if (r.next) next = r.next;
-      if (r.voiceless) resting = r.voiceless.until;
-      if (!r.moderated && r.reply && r.reply !== PIP_RETHINK && answer) {
-        context = [...context, { from: 'you', text }, { from: 'pip', text: answer }].slice(-11);
-      }
-    } catch { /* offline: Pip answers from his own words */ }
+    const result = await client.ask(text, stillHere);
     thinking = false; sendButton.disabled = false; suggestion.removeAttribute('aria-disabled');
-    if (!canChat() || store.current()?.id !== who || !inbox.thread(who).some((m) => m.id === turn.id)) return;
+    if (!client.open()) return;
+    if (!result || !stillHere()) { paint(); showBalance(); return; }
+    const { resting, next, answer } = result;
     if (resting !== undefined && voiceless.said !== resting) {
       voiceless.said = resting;
       inbox.add(who, 'pip', t(PIP_VOICELESS[voiceless.turn++ % PIP_VOICELESS.length], { date: voiceDay(resting) }));
     }
     suggest(next);
-    inbox.add(who, 'pip', answer || t(fixed?.answer || pipAnswer(text), { season: seasonWords() }), { next });
+    const reply = inbox.add(who, 'pip', answer, { next });
+    void result.suggestion?.then(id => {
+      if (client.open() && inbox.thread(who).at(-1)?.id === reply.id) suggest(id);
+    });
+    showBalance();
   };
   // While Pip is answering, Send waits; what you type stays in the box.
   const sendButton = /** @type {HTMLButtonElement} */ (el('button', { class: 'btn primary', type: 'submit', text: t('Send') }));
@@ -499,7 +524,7 @@ function chatBox(who, page = false) {
   paint();
   // Pip says who speaks for him before anyone writes to him (the AI Act's transparency, Art. 50).
   return { el: [el('p', { class: 'chat-note chat-ai', text: t('Pip speaks through ChatGPT for now; one day he hopes to have his own voice, trained on the DAO’s nodes.') }), list,
-    suggestion,
+    suggestion, balance,
     el('p', { class: 'chat-note', text: t('ChatGPT answers through OpenAI. Your recent messages may be sent there. Pip remembers only prepared questions and answers in Firebase. Never share personal details.') }), form], focus: () => suggestion.focus() };
 }
 /** @type {HTMLElement | null} */
@@ -1762,12 +1787,11 @@ const pages = {
   },
 
   // The little book: one short page at a time, ending with the road ahead. In English for now.
-  // The inbox: everything Pip and the player said to each other, on this device only.
+  // The inbox shows a local copy of this player's conversation.
   inbox() {
     const who = /** @type {Player} */ (store.current()).id, box = chatBox(who, true);
     return column([
       kicker(t('Inbox')), el('h1', { text: t('Messages with {name}', { name: pipName() }) }),
-      el('p', { class: 'soft', text: t('Pip leaves you notes here after your games, and you can write back. Everything stays on this device.') }),
       el('div', { class: 'card chat-page' }, box.el),
       el('p', {}, el('button', { class: 'linklike quiet', type: 'button', text: t('Delete these messages'), onclick: () => { inbox.clear(who); render(); } })),
     ], 'narrow');
@@ -2001,10 +2025,10 @@ const pages = {
     ]);
     const walletBody = !me.cryptoReady && !me.wallet ? cryptoQuiz()
       : me.wallet
-      ? [el('p', { class: 'address', text: shortAddress(me.wallet) + (me.walletCustom ? ' · ' + t('custom') : '') }), el('div', { class: 'actions' }, button(t('Disconnect'), () => { me.wallet = null; me.walletCustom = false; me.walletApp = null; me.dao = null; store.save(); render(); }, 'clay')), daoPanel(/** @type {Player & { wallet: string }} */ (me))]
+      ? [...(!me.cryptoReady ? cryptoQuiz() : []), el('p', { class: 'address', text: shortAddress(me.wallet) + (me.walletCustom ? ' · ' + t('custom') : '') }), el('div', { class: 'actions' }, button(t('Disconnect'), () => { me.wallet = null; me.walletCustom = false; me.walletApp = null; me.dao = null; store.save(); render(); }, 'clay')), daoPanel(/** @type {Player & { wallet: string }} */ (me))]
       : [el('p', { class: 'hint', text: t('Your crypto wallet, your funds, your fun.') }),
         el('p', { class: 'soft', text: t('New to crypto? You do not need it to play. Skip this step.') }),
-        el('p', { class: 'soft', text: t('We only ever read your public address. Never share your secret words with anyone, this site included.') }),
+        el('p', { class: 'soft', text: plain("A wallet address is public. To stay private, use one you don't use anywhere else.") + ' ' + plain('We never ask for your secret words.') }),
         createBody,
         found.length ? el('div', { class: 'actions' }, found.map((w) => button(t('Connect {name}', { name: w.name }), () => connect(w.id), 'primary')))
           : el('p', { class: 'soft' }, [t('No Cosmos wallet was found in this browser. You can create one with') + ' ', ...WALLETS.flatMap((w, k) => [k ? ' ' + t('or') + ' ' : '', el('a', { href: w.site, target: '_blank', rel: 'noopener', text: w.name })]), '.']),
@@ -2015,7 +2039,7 @@ const pages = {
     // Sharing is opt-in: the box starts unticked for a new player, and an unticked player's games are never sent.
     const googleBody = [...(adult && me.pin ? accountOptions(me) : []),
       el('label', { class: 'check' }, [el('input', { id: 'share', type: 'checkbox', checked: !!me.share && !!me.session, disabled: !me.session, onchange: (e) => { me.share = /** @type {HTMLInputElement} */ (e.target).checked; store.save(); } }), el('span', { text: t('Allow sharing') + ' · ' + t('Review each result before sharing it.') })]),
-      me.session ? null : el('small', { class: 'soft', text: t('Only signed-in players can share games. Without it, everything stays on this device.') })];
+      me.session ? null : el('small', { class: 'soft', text: t('Only on this device until you share it.') })];
     // One way of keeping a player: a drawing, a name, one line. With a `body` it unfolds when tapped.
     /** @param {string} key @param {string} art @param {string} title @param {string} line @param {Child[] | null} body @param {boolean} chosen */
     const way = (key, art, title, line, body, chosen) => {
@@ -2606,6 +2630,8 @@ const pages = {
       plain('Shared games are kept by our own server, in its own database or in Google Firebase (Firestore) in an EU location. Apart from the sign-in screen and the bot check, your browser only ever talks to our server.'),
       plain('A public nickname is checked before it is shown: by our rules and, when it is switched on, by OpenAI’s ChatGPT. Only the nickname is sent, and the check keeps nothing.'),
       plain('From Beta on, each day’s fingerprint number and the DAO members list are also written on a Cosmos blockchain. A blockchain never forgets: after you leave the DAO, its history still shows that your address was a member.'),
+      plain('The testnet service receives your public wallet address. The transfer is public and permanent.'),
+      plain('The game keeps coded account, wallet and transfer references with your answer count until the day ends in UTC.'),
       plain('Your inbox stays on this device. When you write to Pip, the game can send your question and recent accepted messages from this open chat to OpenAI for an answer, review and suggested question. The game server keeps no transcript.'),
       plain('A prepared question gets the same answer without an OpenAI call. Pip can keep the public English questions and answers in a separate EU Firebase database. It receives no visitor messages, names or identifiers.'),
       plain("Pip's reply is written by an AI service. It is given only the facts of the game: your prophecy, how the board ended, your language and, if you gave it, your age group."),
