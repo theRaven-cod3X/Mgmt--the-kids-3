@@ -3,6 +3,7 @@
 // get the one line that tells how (Share, then Add to Home Screen). Nothing here is sent anywhere.
 /// <reference path="./types.d.ts" />
 import { IN_APP } from './config.js';
+import { t } from './i18n.js';
 
 export { IN_APP };
 /** @type {BeforeInstallPromptEvent | null} */
@@ -33,7 +34,14 @@ export function startPlatform() {
   addEventListener('appinstalled', () => { deferred = null; changed(); });
   // Offline play for the web version. The app carries its files inside, so it needs none.
   if (!IN_APP && 'serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-    addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+    // The game can finish its dynamic import after the browser's load event.
+    const register = async () => {
+      if (location.hash === '#pip' || document.querySelector('.view-pip')) return;
+      try { await navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }); }
+      catch { /* blocked or full storage does not prevent this visit */ }
+    };
+    if (document.readyState === 'complete') register();
+    else addEventListener('load', register, { once: true });
   }
   if (IN_APP) {
     document.documentElement.classList.add('in-app');
@@ -49,4 +57,50 @@ export function startPlatform() {
     });
   }
   if (standalone()) document.documentElement.classList.add('standalone');
+  watchConnection();
+}
+
+// Present the browser's connection state without contacting a server, saving a visitor
+// preference, moving focus or claiming that any game has been uploaded.
+function watchConnection() {
+  const view = document.getElementById('view'), intro = document.getElementById('intro');
+  const brand = document.querySelector('.top .brand'), live = document.getElementById('announce');
+  if (!view || !intro || !brand || !live) return;
+  const note = document.createElement('span');
+  note.className = 'connection-note';
+  note.setAttribute('aria-hidden', 'true');
+  let offline = false, timer = 0;
+  const update = () => {
+    const allowed = !view.classList.contains('view-pip') && location.hash !== '#pip';
+    const disconnected = allowed && navigator.onLine === false;
+    document.documentElement.classList.toggle('device-offline', disconnected);
+    const text = disconnected ? t('Offline. You can still play on this device.') : t('Back online.');
+    if (disconnected) {
+      brand.setAttribute('title', text);
+      brand.setAttribute('aria-description', text);
+    } else {
+      brand.removeAttribute('title');
+      brand.removeAttribute('aria-description');
+    }
+    if (!allowed || !intro.hidden || document.hidden) {
+      if (!allowed && note.textContent === live.textContent) live.textContent = '';
+      note.remove(); return;
+    }
+    if (offline === disconnected) return;
+    offline = disconnected;
+    live.textContent = text;
+    note.textContent = text;
+    note.style.setProperty('--connection-top', (brand.closest('header')?.getBoundingClientRect().bottom || 0) + 6 + 'px');
+    document.body.append(note);
+    clearTimeout(timer);
+    timer = window.setTimeout(() => note.remove(), 4800);
+  };
+  addEventListener('online', update);
+  addEventListener('offline', update);
+  document.addEventListener('visibilitychange', update);
+  const observer = new MutationObserver(update);
+  observer.observe(intro, { attributes: true, attributeFilter: ['hidden'] });
+  observer.observe(view, { attributes: true, attributeFilter: ['class'] });
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+  queueMicrotask(update);
 }
