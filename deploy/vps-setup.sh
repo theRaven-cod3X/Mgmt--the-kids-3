@@ -116,6 +116,54 @@ read_setting() {
   printf '%s' "$value"
 }
 
+# The installer also runs from a standalone copy of deploy/. The deploy tests compare these
+# exact, case-sensitive names with tools/library/published.json. Never infer them from the cache.
+render_library_route() {
+  local IFS='|'
+  local -a books=(
+    Buku-kecil-tentang-Pip-ID
+    Cartea-mica-a-lui-Pip-RO
+    Cuon-sach-nho-cua-Pip-VI
+    Das-kleine-Buch-von-Pip-DE
+    El-librito-de-Pip-ES
+    Hasefer-hakatan-shel-Pip-HE
+    Het-kleine-boek-van-Pip-NL
+    Il-piccolo-libro-di-Pip-IT
+    Ketab-e-kuchak-e-Pip-FA
+    Kitab-Pip-assaghir-AR
+    Kitabu-kidogo-cha-Pip-SW
+    Le-petit-livre-de-Pip-FR
+    Lilla-boken-om-Pip-SV
+    Mala-knizka-o-Pipovi-CS
+    Mala-knizka-o-Pipovi-SK
+    Mala-ksiazeczka-o-Pipie-PL
+    Malenka-knyzhka-pro-Pipa-UK
+    Malenkaya-knizhka-pro-Pipa-RU
+    Mazoji-Pipo-knygele-LT
+    Nangsue-lem-lek-khong-Pip-TH
+    O-livrinho-do-Pip-PT
+    Pip-for-Cats-and-Dogs-EN
+    Pip-ki-chhoti-kitab-HI
+    Pip-kis-konyve-HU
+    Pip-ui-jageun-chaek-KO
+    Piper-chhotto-boi-BN
+    Pipin-kucuk-kitabi-TR
+    Pipin-pieni-kirja-FI
+    Pippin-chinna-puthagam-TA
+    Pippu-no-chiisana-hon-JA
+    Pipu-de-xiao-shu-ZH
+    The-Little-Book-of-Pip-EN
+    To-mikro-vivlio-tou-Pip-EL
+  )
+  cat << EOF
+	@library path_regexp library ^/books/(${books[*]})[.]pdf$
+	handle @library {
+		root * /var/lib/game-library/published
+		file_server
+	}
+EOF
+}
+
 # Prints the Caddy configuration for the given names ("a.example www.a.example") and the game's port.
 # Keep it the same as the example in deploy/Caddyfile: test/deploy.test.js compares the two.
 render_caddyfile() {
@@ -237,14 +285,7 @@ EOF
 	}
 EOF
     if [ "$page" = kids ]; then
-      # Only explicitly published PDFs. The private library, credentials and archives are outside this root.
-      cat << 'EOF'
-	@library path_regexp library ^/books/[A-Za-z0-9][A-Za-z0-9_.-]*[.]pdf$
-	handle @library {
-		root * /var/lib/game-library/published
-		file_server
-	}
-EOF
+      render_library_route
     fi
     if [ -n "$shop_target" ]; then
       # Old bookmarks on a child's site stay on the corresponding idea box.

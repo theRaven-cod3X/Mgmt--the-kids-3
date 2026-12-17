@@ -643,9 +643,18 @@ describe('the deploy scripts themselves', { skip: noBash }, () => {
       } else assert.doesNotMatch(block, /catalogue|shop-adults/);
       if (page === 'kids') {
         assert.match(block, /handle @library \{\s+root \* \/var\/lib\/game-library\/published\s+file_server/);
-        const pdf = new RegExp(block.match(/@library path_regexp library (.+)/)[1]);
-        assert.match('/books/The-Little-Book-of-Pip-EN.pdf', pdf);
-        for (const bad of ['/books/', '/books/.private.pdf', '/books/sub/book.pdf', '/books/import.zip', '/books/catalogue.json', '/private/title.pdf']) assert.doesNotMatch(bad, pdf);
+        const books = Object.keys(JSON.parse(readFileSync(path.join(REPO, 'tools/library/published.json'), 'utf8'))).sort();
+        const pattern = block.match(/@library path_regexp library (.+)/)[1];
+        for (const book of books) assert.match(book, /^[A-Za-z0-9_-]+\.pdf$/);
+        assert.equal(pattern, `^/books/(${books.map((book) => book.slice(0, -4)).join('|')})[.]pdf$`);
+        const pdf = new RegExp(pattern);
+        for (const book of books) assert.match('/books/' + book, pdf);
+        for (const bad of [
+          '/books/', '/books/unpublished.pdf', '/books/.private.pdf', '/books/sub/book.pdf',
+          '/books/import.zip', '/books/catalogue.json', '/private/title.pdf',
+          '/books/The-Little-Book-of-Pip-en.pdf', '/books/The-Little-Book-of-Pip-EN-draft.pdf',
+          '/books/The-Little-Book-of-Pip-EN.pdf.bak', '/books/The-Little-Book-of-Pip-ENxpdf',
+        ]) assert.doesNotMatch(bad, pdf);
       } else assert.doesNotMatch(block, /@library|game-library/);
       assert.equal((block.match(/\bfile_server\b/g) || []).length, page === 'kids' || page === 'catalogue' ? 2 : 1, 'no unrestricted file server');
       if (page === 'kids' || page === 'teens') assert.ok(block.includes(`redir /shop.html https://shop.${host.split(',')[0]} 302`));
