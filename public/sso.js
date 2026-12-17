@@ -1,9 +1,8 @@
 // The yes-or-no page of the game's sign-in for the forum and the wiki (server/oidc.js). The site sent the player here
 // with its request in the address. A player of this device who is signed in to the game picks themselves (with their
-// PIN, if they set one) and says yes; the game then sends them back with a code. Nothing is sent before the yes.
+// PIN) and says yes; the game then sends them back with a code. Nothing is sent before the yes.
 import { store } from './store.js';
-import { isAdult } from './gate.js';
-import { checkPin } from './security.js';
+import { reusableSession } from './gate.js';
 
 /** @param {string} id */
 const byId = (id) => /** @type {HTMLElement} */ (document.getElementById(id));
@@ -28,8 +27,12 @@ async function main() {
   const client = await fetch(`/api/oidc/client?${new URLSearchParams({ client_id: ask.get('client_id') || '', redirect_uri: ask.get('redirect_uri') || '' })}`).then((r) => (r.ok ? r.json() : null), () => null);
   if (!client) return fail('This sign-in request did not come from one of the game’s own sites, so nothing happens.');
   byId('sso-lead').textContent = `${client.name} (${client.host}) asks to sign you in with your Violet Night account. It learns your public name and a number that means you to that site only, and that you are a DAO member only if you tick it. Nothing else: no e-mail, no wallet, no Google account.`;
-  const now = new Date().toISOString();
-  const players = store.list().filter((p) => isAdult(p) && p.session && (!p.sessionUntil || p.sessionUntil > now));
+  card.replaceChildren(h('p', { class: 'office-row' }, [
+    h('button', { type: 'button', class: 'btn primary', text: 'Choose player', onclick: showPlayers }), cancel(),
+  ]));
+}
+function showPlayers() {
+  const players = store.list().filter(reusableSession);
   if (!players.length) {
     sessionStorage.setItem('sso.return', location.href);
     card.replaceChildren(h('h2', { text: 'Sign in to the game first' }),
@@ -50,13 +53,13 @@ function cancel() {
 }
 /** @param {import('./store.js').Player} p */
 function choose(p) {
-  if (!p.pin) return yes(p);
+  if (!store.list().includes(p) || !reusableSession(p)) return main();
   const input = /** @type {HTMLInputElement} */ (h('input', { type: 'password', inputmode: 'numeric', maxlength: '4', autocomplete: 'off', 'aria-label': 'PIN' }));
   const note = h('p', { class: 'office-note', role: 'status' });
   card.replaceChildren(h('h2', { text: `Hi ${p.name || 'Player'}, your PIN` }), input, note,
     h('p', { class: 'office-row' }, [h('button', { class: 'btn primary', type: 'button', text: 'Continue', onclick: async () => {
-      const r = await checkPin(p, input.value);
-      store.save();
+      const r = await store.checkPin(p, input.value);
+      if (!input.isConnected || !reusableSession(p)) return;
       if (r.ok) return yes(p);
       note.textContent = r.lockedFor ? `Too many wrong tries. Try again in ${Math.ceil(r.lockedFor / 1000)} seconds.` : 'That is not the PIN.';
       note.classList.add('bad');
@@ -71,7 +74,12 @@ async function yes(p) {
   body.show_dao = showDao.checked;
   const r = await fetch('/api/oidc/authorize', { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${p.session}` }, body: JSON.stringify(body) });
   const data = await r.json().catch(() => ({}));
+  if (leaving) return;
   if (r.ok && typeof data.redirect === 'string') location.href = data.redirect;
   else fail(r.status === 401 ? 'Your game sign-in has run out. Sign in to the game again, then come back.' : String(data.error || 'That did not work.'));
 }
+// Leave no names, PIN inputs or one-time return links in the back/forward cache.
+let leaving = false;
+addEventListener('pagehide', () => { leaving = true; card.replaceChildren(); });
+addEventListener('pageshow', (e) => { if (e.persisted) location.reload(); });
 main();

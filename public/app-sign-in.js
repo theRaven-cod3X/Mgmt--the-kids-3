@@ -4,9 +4,9 @@
 // the app that opened this page (it holds the secret behind the challenge in the address). The green button takes the
 // player back into the app with it. A session made here is ended as soon as the code is out: this browser keeps nothing.
 import { api } from './api.js';
-import { googleButton, checkPin } from './security.js';
+import { googleButton } from './security.js';
 import { store } from './store.js';
-import { isAdult } from './gate.js';
+import { reusableSession } from './gate.js';
 import { SITE_URL } from './config.js';
 
 const APP_ID = 'digital.gameoflife.violentnight', RETURN_PATH = '/app/return';
@@ -60,10 +60,17 @@ function main() {
 function signInOptions() {
   lead.textContent = 'Sign in here, then one tap takes you back to the app. The app gets a key that works once, for two minutes. This browser keeps nothing.';
   const parts = [];
-  // Players of this browser who are signed in already: one tap (and their PIN, if they set one).
-  const now = new Date().toISOString();
-  const here = store.list().filter((p) => isAdult(p) && p.session && (!p.sessionUntil || p.sessionUntil > now));
-  if (here.length) parts.push(h('h2', { text: 'Signed in here already' }), h('div', { class: 'office-row' }, here.map((p) => h('button', { class: 'btn', type: 'button', text: p.name || 'Player', onclick: () => choose(p) }))));
+  // Reveal names only after an explicit request to choose a local player.
+  const here = store.list().filter(reusableSession);
+  if (here.length) {
+    const row = h('div', { class: 'office-row' });
+    row.append(h('button', { class: 'btn', type: 'button', text: 'Choose player', onclick: () => {
+      row.replaceChildren(...store.list().filter(reusableSession).map((p) =>
+        h('button', { class: 'btn', type: 'button', text: p.name || 'Player', onclick: () => choose(p) })));
+      row.querySelector('button')?.focus();
+    } }));
+    parts.push(row);
+  }
   // Google.
   const box = h('div', { class: 'google-box' }), note = h('p', { class: 'office-note', role: 'status' }), form = passwordForm();
   parts.push(h('h2', { text: here.length ? 'Or sign in' : 'Sign in' }), box, note);
@@ -114,15 +121,15 @@ function passwordForm() {
     note]);
 }
 
-/** A player signed in here already, with their PIN when they set one. @param {import('./store.js').Player} p */
+/** A player signed in here already, with their PIN. @param {import('./store.js').Player} p */
 function choose(p) {
-  if (!p.pin) return finish({ session: /** @type {string} */ (p.session) }, false);
+  if (!store.list().includes(p) || !reusableSession(p)) return main();
   const input = /** @type {HTMLInputElement} */ (h('input', { type: 'password', inputmode: 'numeric', maxlength: '4', autocomplete: 'off', 'aria-label': 'PIN' }));
   const note = h('p', { class: 'office-note', role: 'status' });
   card.replaceChildren(h('h2', { text: `Hi ${p.name || 'Player'}, your PIN` }), input, note,
     h('p', { class: 'office-row' }, [h('button', { class: 'btn primary', type: 'button', text: 'Continue', onclick: async () => {
-      const r = await checkPin(p, input.value);
-      store.save();
+      const r = await store.checkPin(p, input.value);
+      if (!input.isConnected || !reusableSession(p)) return;
       if (r.ok) return finish({ session: /** @type {string} */ (p.session) }, false);
       note.textContent = r.lockedFor ? `Too many wrong tries. Try again in ${Math.ceil(r.lockedFor / 1000)} seconds.` : 'That is not the PIN.';
       note.classList.add('bad');
@@ -136,6 +143,7 @@ function choose(p) {
  * @param {{ session: string, recoveryCode?: string }} r @param {boolean} ours whether this page made the session
  */
 async function finish(r, ours) {
+  if (leaving) return;
   if (r.recoveryCode) {
     const code = r.recoveryCode;
     card.replaceChildren(h('h2', { text: 'Your recovery code' }), h('p', { class: 'mono big', text: code }),
@@ -152,6 +160,7 @@ async function finish(r, ours) {
     return;
   }
   if (ours) api.signOut(r.session).catch(() => {});
+  if (leaving) return;
   step(2);
   lead.textContent = 'You are signed in. One tap takes you back to the app.';
   const left = h('p', { class: 'soft', role: 'timer' });
@@ -169,4 +178,8 @@ async function finish(r, ours) {
   tick();
 }
 
+// Leave no names, PIN inputs or one-time return links in the back/forward cache.
+let leaving = false;
+addEventListener('pagehide', () => { leaving = true; card.replaceChildren(); });
+addEventListener('pageshow', (e) => { if (e.persisted) location.reload(); });
 main();

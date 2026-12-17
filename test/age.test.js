@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ageDestination, ageRoute, isAdult } from '../public/gate.js';
+import { ageDestination, ageRoute, isAdult, setupRoute, reusableSession } from '../public/gate.js';
 import { store } from '../public/store.js';
 
 test('the 13th and 18th birthdays change destinations only after the day itself', () => {
@@ -89,5 +89,27 @@ test('restricted legacy players can remove their own local record without changi
   } finally {
     if (descriptor) Object.defineProperty(globalThis, 'localStorage', descriptor);
     else delete globalThis.localStorage;
+  }
+});
+
+test('incomplete setup cannot leave the PIN step for private pages', () => {
+  const draft = { gate: 'ok', ageGroup: '18-24' };
+  const checked = { ...draft, humanCheck: { verdict: 'unchecked' } };
+  const complete = { ...checked, pin: {} };
+  for (const route of ['inbox', 'players', 'donate', 'play', 'wallet', 'gallery', 'hero', 'leaderboard', 'stations']) {
+    assert.equal(setupRoute(route, draft), 'human');
+    assert.equal(setupRoute(route, checked), 'pin');
+    assert.equal(setupRoute(route, complete), route);
+  }
+  for (const route of ['home', 'new', 'who', 'practice', 'pip', 'human']) {
+    assert.equal(setupRoute(route, checked), route);
+  }
+});
+
+test('app and community handoffs require a PIN and a current adult session', () => {
+  const p = { gate: 'ok', ageGroup: '18-24', pin: {}, session: true };
+  assert.equal(reusableSession(p), true);
+  for (const change of [{ gate: 'young' }, { ageGroup: '16-17' }, { session: null }, { pin: null }, { sessionUntil: new Date(0).toISOString() }]) {
+    assert.equal(reusableSession({ ...p, ...change }), false);
   }
 });
