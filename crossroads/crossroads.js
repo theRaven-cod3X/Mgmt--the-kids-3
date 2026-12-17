@@ -55,6 +55,7 @@ function stop() {
   ++generation;
   cancelAnimationFrame(frame);
   clearTimeout(timer);
+  pad.count(0);
   stopRound?.();
   stopRound=undefined;
 }
@@ -106,10 +107,13 @@ function fly(index) {
   skip.focus({preventScroll:true});
   // Even if animation frames stop, a normal trip has a real destination and
   // a bounded wait. An optional game, unlike the crossing, waits for input.
-  const begin=performance.now(), duration=playing?760:1790;
+  const begin=performance.now(), beat=playing?485:350, countdown=3*beat, trip=playing?760:1360;
+  pad.count(3);
   function step(/** @type {number} */ now) {
     if (generation!==id) return;
-    const t=Math.max(0,Math.min(1,(now-begin)/duration));
+    const elapsed=Math.max(0,now-begin);
+    pad.count(Math.max(0,3-elapsed/beat));
+    const t=Math.max(0,Math.min(1,(elapsed-countdown)/trip));
     pad.fly(index,playing?t*.46:t*NEAR);
     if (t<1) frame=requestAnimationFrame(step);
   }
@@ -118,7 +122,7 @@ function fly(index) {
     if (id!==generation) return;
     if (playing) game();
     else location.assign(href);
-  }, duration);
+  }, countdown+trip);
 }
 play.hidden=false;
 play.addEventListener('click', () => {

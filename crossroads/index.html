@@ -141,6 +141,12 @@
           </g>
         </g>
       </g>
+      <g id="countdown" opacity="0">
+        <circle r="39" fill="#121E46" stroke="#FFCF64" stroke-width="4"/>
+        <circle r="31" stroke="#FFCF64" stroke-dasharray="1 9" stroke-linecap="round" stroke-width="3"/>
+        <path d="M-14 37L-9 49 2 38" fill="#FFCF64"/>
+        <text id="count" fill="#FFF5D0" y="16" text-anchor="middle"></text>
+      </g>
       <g id="sparks" color="#FFDF75">
         <use href="#glint" x="-14" y="-8"/><use href="#glint" x="9" y="12"/>
         <use href="#glint" x="17" y="-16" color="#FFFDEF"/>
@@ -259,6 +265,25 @@
       <span id="callout">Tap to fly</span>
     </button>
   </div>
+  <section id="alignment" hidden aria-labelledby="check-title">
+    <div class="quiz-orbit" aria-hidden="true">
+      <svg viewBox="0 0 310 116" fill="none">
+        <path d="M18 86Q98 125 165 61T301 23" stroke="#96C1E8" stroke-dasharray="2 8" stroke-linecap="round" stroke-width="3"/>
+        <g color="#FFE287"><use href="#glint" x="30" y="36"/><use href="#glint" x="99" y="67"/><use href="#glint" x="208" y="22"/></g>
+        <use href="#globe" transform="translate(254 62) scale(.37)"/>
+        <use href="#ghost" transform="translate(151 66) rotate(-8)"/>
+        <path d="M173 51Q161 38 171 31Q177 26 185 33Q191 22 200 27Q213 35 189 54Z" fill="#FF7886" stroke="#101E42" stroke-width="3"/>
+        <use href="flight.svg" x="51" y="17" width="36" height="70" transform="rotate(32 69 52)"/>
+      </svg>
+    </div>
+    <div class="quiz-heading"><span id="check-title">Pip’s AI alignment quiz</span><span id="stage-number"></span></div>
+    <div class="quiz-steps" aria-hidden="true"><i></i><i></i><i></i></div>
+    <h3 id="check-question" tabindex="-1" aria-describedby="stage-number"></h3>
+    <div id="options"></div>
+    <p id="reply" tabindex="-1" hidden></p>
+    <button id="next-check" type="button" hidden>Next question</button>
+    <button id="skip-check" type="button">Skip quiz and land</button>
+  </section>
   <p id="radio" role="status"></p>
   <footer class="flight-actions">
     <div id="lanes"><button type="button" id="up">Fly high</button><button type="button" id="down">Fly low</button></div>
