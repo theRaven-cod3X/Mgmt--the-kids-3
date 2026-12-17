@@ -36,7 +36,7 @@ function currentStop() {
   return ['Pip’s journey', 'https://malign.io/roadmap.html', '🧭'];
 }
 const where = currentStop();
-const calm = matchMedia('(prefers-reduced-motion: reduce)').matches || shopView === 'seniors' || viewFor(native, page, location.hash) === 'seniors';
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 /** @param {string} tag @param {Record<string, string>} attrs @param {(Node | string)[]} [kids] */
 const el = (tag, attrs, kids = []) => { const n = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v); n.append(...kids); return n; };
 /** An SVG drawing from the page's own markup (Pip's ship), as one node. @param {string} viewBox @param {string} inner @param {string} className */
@@ -50,6 +50,7 @@ const ship = (/** @type {string} */ className) => drawing('-52 -42 104 78', sauc
 const topic = topicFor(page, cls.contains('shop'));
 const reading = cls.contains('journey') && topic === 'home';
 let age = viewFor(native || shopView, page, location.hash);
+const calm = () => reduced.matches || age === 'seniors';
 const ages = el('nav', { class: 'vn-ages', 'aria-label': 'Who’s flying? Choose an age' }, [
   el('span', { class: 'vn-ages-ask', 'aria-hidden': 'true' }, ['Who’s flying?']),
   ...AGES.map((a) => el('a', { class: 'vn-age', 'data-age': a.key }, [
@@ -214,6 +215,10 @@ const FROM = ['🪐', '🌱', '🔧', '🛍️', '🧭', '🗺️', '💬', '⭐
 const FROM_NAME = ['Mars', 'the garden', 'the workshop', 'the shop', 'the journey', 'the map', 'the community', 'the heroes', 'the muses', 'the music', 'the books'];
 const warp = el('div', { class: 'vn-warp', 'aria-hidden': 'true' }, [ship('vn-warp-ship')]);
 document.body.append(warp);
+let departure = 0;
+const cancelDeparture = () => { clearTimeout(departure); cls.remove('vn-warping'); };
+addEventListener('pagehide', cancelDeparture);
+addEventListener('hashchange', cancelDeparture);
 for (const bar of [top, hud]) bar.addEventListener('click', (event) => {
   const e = /** @type {MouseEvent} */ (event);
   const a = /** @type {HTMLAnchorElement | null} */ (/** @type {Element} */ (e.target).closest('a[href]'));
@@ -223,24 +228,21 @@ for (const bar of [top, hud]) bar.addEventListener('click', (event) => {
   if (to.origin === location.origin && to.pathname === location.pathname && to.hash) return; // a place on this same page
   if (to.href === location.href || a.getAttribute('aria-current') === 'page' && to.origin === location.origin && to.pathname === location.pathname) { e.preventDefault(); return; } // already here
   e.preventDefault();
+  if (cls.contains('vn-warping')) return;
   if (bookshop && to.origin === location.origin && to.search !== location.search) { location.assign(to.href); return; }
   if (to.hash.startsWith('#view-')) to.hash = ''; // a flight carries the view in its own marker
   if (!to.hash) to.hash = to.hostname === 'malign.io' && to.pathname === '/' && age ? age // Mars: Pip waits on this age's path
     : `landed-${Math.max(0, FROM.indexOf(where[2]))}${age ? `-${age}` : ''}`; // where Pip flew from, by its picture's place in FROM, and whose view
-  if (calm || age === 'seniors') { location.assign(to.href); return; }
+  if (calm()) { location.assign(to.href); return; }
   cls.add('vn-warping');
-  setTimeout(() => location.assign(to.href), 240);
+  departure = window.setTimeout(() => location.assign(to.href), 240);
 });
 // Coming back with the browser's Back button brings the page back as it was left: put the stars away.
 addEventListener('pageshow', () => cls.remove('vn-warping'));
 
 // ---------- the opening ----------
-// The first look at a site is a title card, as in the game: "RTPP presents", Violet Night, and where you are, with Pip's
-// ship flying past. Arriving from another of Pip's places, only a short landing card. A tap, a key or a moment ends
-// it; with less motion asked for, there is none. Nothing is kept to know whether it was seen before.
-// Coming to Mars from the age switch (#adults, #seniors…) is a landing too: the crossroads then shows that path.
+// Flights use a one-off marker. Leave every real fragment alone, including the waiting path on Mars.
 const flight = /^#landed(?:-(\d+))?(?:-(?:kids|teens|adults|seniors))?$/.exec(location.hash);
-const landed = !!flight || (home && /^#(kids|teens|adults|seniors)(-\w+)?$/.test(location.hash));
 const came = flight && flight[1] !== undefined ? Number(flight[1]) : -1;
 // Replace only the one-off arrival animation. A shared page keeps its view through refresh and history.
 if (flight) history.replaceState(history.state, '', location.pathname + location.search + (age && !native ? `#view-${age}` : ''));
@@ -298,28 +300,83 @@ addEventListener('hashchange', showView);
 addEventListener('pageshow', showView);
 showView();
 
-// One line under the title for each place: what Pip does there.
-/** @type {Record<string, string>} */
-const TAGLINE = { '🪐': 'A little ghost, alone on Mars, and four ways to Earth', '🌱': 'Plant a seed, wake it up, watch it grow', '🔧': 'Twelve puzzles and a prophecy',
-  '🛍️': 'Bring Pip an idea', '🧭': 'Twelve stations from Mars to Earth', '🗺️': 'Every place, on one map', '💬': 'Where people talk about the game',
-  '⭐': 'The people this game is made to reach', '✨': 'Who and what inspires the game', '🎵': 'A shrine for SAUL, and tunes made of cells', '📚': 'Read, draw and sing with Pip' };
-/** The title, a letter at a time. @param {string} text */
-const letters = (text) => [...text].map((ch, i) => el('span', { style: `--i:${i}` }, [ch]));
-if (!calm) {
-  const from = came >= 0 && came < FROM.length && FROM[came] !== where[2] ? came : -1;
-  const card = el('div', { class: `vn-intro${landed ? ' vn-landing' : ''}`, 'aria-hidden': 'true' }, landed
-    ? [el('div', { class: 'vn-trip' }, [el('span', { class: 'vn-trip-end' }, [from >= 0 ? FROM[from] : '✦']), el('span', { class: 'vn-trip-line' }, [ship('vn-intro-ship')]), el('span', { class: 'vn-trip-end' }, [where[2]])]),
-      el('p', { class: 'vn-intro-kicker' }, [from >= 0 ? `Pip flew from ${FROM_NAME[from]} to` : 'Pip flew to']), el('p', { class: 'vn-intro-place' }, [where[0]])]
-    : [el('p', { class: 'vn-intro-kicker' }, ['RTPP presents']), el('p', { class: 'vn-intro-title' }, letters('Violet Night')), ship('vn-intro-ship'),
-      el('p', { class: 'vn-intro-place' }, [`${where[2]} ${where[0]}`]), ...(TAGLINE[where[2]] ? [el('p', { class: 'vn-intro-line' }, [TAGLINE[where[2]]])] : []),
-      el('p', { class: 'vn-intro-skip' }, ['Tap or press any key to go on'])]);
-  document.body.append(card);
-  let gone = false;
-  const end = () => { if (gone) return; gone = true; card.classList.add('gone'); setTimeout(() => card.remove(), 300); removeEventListener('keydown', end); };
-  card.addEventListener('pointerdown', end);
-  addEventListener('keydown', end);
-  setTimeout(end, landed ? 1400 : 3000);
+// The same little ship that marks the current stop flies from Mars towards a light in the window.
+// Only local artwork goes into this SVG. All the words, including the destination, are real text.
+function skyline() {
+  return drawing('0 0 560 244', `
+    <defs>
+      <linearGradient id="vn-dusk" x2="0" y2="1">
+        <stop stop-color="#161B4D"/><stop offset=".58" stop-color="#483E8D"/><stop offset="1" stop-color="#F59B94"/>
+      </linearGradient>
+      <radialGradient id="vn-mars" cx=".28" cy=".2" r=".82">
+        <stop stop-color="#FFD79A"/><stop offset=".55" stop-color="#F77B52"/><stop offset="1" stop-color="#AB3E58"/>
+      </radialGradient>
+      <pattern id="vn-lights" width="17" height="25" patternUnits="userSpaceOnUse">
+        <rect width="17" height="25" fill="#222559"/><path stroke="#949ADC" stroke-width="5" d="M5 4v5m8 6v5"/>
+        <path stroke="#FFBE78" stroke-width="5" d="M5 15v5"/>
+      </pattern>
+      <path id="vn-star" d="M0-8Q1-1 7 0Q1 1 0 8Q-1 1-7 0Q-1-1 0-8" fill="#FFF2BB"/>
+    </defs>
+    <rect width="560" height="244" fill="url(#vn-dusk)"/>
+    <path d="M19 54h1m17 73h1m25-103h1m63 10h1m14 65h1m31-37h1m9 80h1m35-115h1m23 67h1m56-54h1m39-17h1m54 45h1m20 45h1m36-87h1m26 36h1m49 35h1m-2-75h1" fill="none" stroke="#FFF8CA" stroke-width="2.5" stroke-linecap="round"/>
+    <use href="#vn-star" x="30" y="95"/><use href="#vn-star" x="161" y="32"/><use href="#vn-star" x="269" y="121"/>
+    <use href="#vn-star" x="402" y="41"/><use href="#vn-star" x="505" y="71"/>
+    <circle cx="87" cy="79" r="52" fill="#FFB990" opacity=".12"/>
+    <circle cx="87" cy="79" r="44" fill="url(#vn-mars)"/>
+    <path d="M45 77q16 13 42 4t41-12M59 96q19 5 41-4" stroke="#B74748" stroke-width="8" opacity=".48" fill="none" stroke-linecap="round"/>
+    <g fill="#B63F50" opacity=".56"><circle cx="74" cy="57" r="7"/><circle cx="110" cy="65" r="4"/><circle cx="98" cy="106" r="7"/></g>
+    <path d="M0 164l34-14 40 14 51-32 64 41 52-28 52 24 61-13 82 25 86-47 38 11v99H0" fill="#443B79"/>
+    <path d="M0 184h34v-25h33v41h37v-18h37v-28h39v35h30v-15h49v23h61v-27h37v21h203v53H0" fill="url(#vn-lights)"/>
+    <path d="M0 224l47-33 42 25 47-12 63 13 63-17 63 15 71-15 164 30v14H0" fill="#151B40"/>
+    <path d="M391 244v-77l78-66 78 66v77" fill="#32254E"/>
+    <path d="M401 147v-31h17v18" fill="#201C42"/>
+    <path d="M378 174l91-78 91 78" stroke="#151B40" stroke-width="14" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M379 168l90-77 90 77" stroke="#BAA7EE" stroke-width="4" fill="none" stroke-linejoin="round"/>
+    <rect x="427" y="143" width="84" height="91" fill="#FFB463" opacity=".22" rx="14"/>
+    <rect x="437" y="153" width="64" height="71" fill="#FFDC88" rx="5"/>
+    <path d="M469 152v73m-33-36h66m-73 37h80" stroke="#7D454E" stroke-width="6"/>
+    <path d="M138 77Q244 13 343 109" stroke="#FFF0CF" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 10" fill="none"/>
+    <g class="vn-pilot">${saucer()}</g>
+    <path class="vn-heart" d="M387 142c-34-23-8-36 0-22 8-14 34-1 0 22" fill="#FF7584" stroke="#FFE5B2" stroke-width="2"/>`, 'vn-skyline');
 }
+
+/** A native dialog keeps taps and keys off the page behind the opening. The last frame also works as a still.
+ * @param {boolean} landing */
+function openScene(landing) {
+  const from = landing && came >= 0 && came < FROM.length && FROM[came] !== where[2] ? FROM_NAME[came] : '';
+  const skip = el('button', { type: 'button', class: 'vn-intro-skip', autofocus: '' }, [calm() ? 'Close' : 'Skip']);
+  const card = /** @type {HTMLDialogElement} */ (el('dialog', {
+    class: landing ? 'vn-intro vn-landing' : 'vn-intro', 'aria-labelledby': 'vn-opening-title', 'aria-describedby': 'vn-coming',
+  }, [
+    el('p', { class: 'vn-intro-kicker' }, [landing ? from ? `Pip flew from ${from} to` : 'Arriving at' : 'RTPP presents']),
+    el('h2', { id: 'vn-opening-title', class: 'vn-intro-title' }, [landing ? where[0] : 'Violet Night']),
+    skyline(),
+    el('p', { id: 'vn-coming', class: 'vn-intro-line' }, ['Pip the Bot is coming.']),
+    ...(landing ? [] : [el('p', { class: 'vn-intro-place' }, [where[0]])]),
+    skip,
+  ]));
+  document.body.append(card);
+  card.showModal();
+  const close = () => card.close();
+  const timer = calm() ? 0 : window.setTimeout(close, landing ? 1150 : 2600);
+  card.addEventListener('click', close);
+  addEventListener('pagehide', close);
+  addEventListener('hashchange', close);
+  reduced.addEventListener('change', close);
+  card.addEventListener('close', () => {
+    clearTimeout(timer);
+    removeEventListener('pagehide', close);
+    removeEventListener('hashchange', close);
+    reduced.removeEventListener('change', close);
+    card.remove();
+  });
+}
+
+// Let readers go straight to bookmarked sections, reloads and Back. A flight gets a shorter welcome.
+// Replay is available in Credits, without setting a flag on the device.
+const entry = /** @type {PerformanceNavigationTiming | undefined} */ (performance.getEntriesByType('navigation')[0]);
+const entrance = /^\/(?:index\.html|kids\.html|teens\.html|ideas\.html|shop\.html|catalogue\.html)?$/.test(page);
+if (!calm() && !document.hidden && (!entry || entry.type === 'navigate') && (flight || (entrance && !location.hash))) openScene(!!flight);
 
 // ---------- the credits ----------
 // The same roll on every one of Pip's sites, in the game's words (its end credits): who presents it, who made it,
@@ -339,32 +396,66 @@ const ROLL = [
   ['Thanks to', ['Everyone who helps Pip land']],
   ['', ['Nothing kept. Nothing sent.', 'Made with love, RTPP 🙏❤️']],
 ];
-/** @type {HTMLDialogElement | null} */
-let credits = null;
+// The text stays in normal reading order. Moving the scroll position leaves everything available
+// to the scrollbar, a finger, keyboard navigation and a screen reader, even after the last line.
 creditsButton.addEventListener('click', () => {
-  if (!credits) {
-    const roll = el('div', { class: 'vn-roll' }, [...ROLL.map(([role, lines]) => el('div', { class: 'vn-roll-block' }, [
-      ...(role ? [el('p', { class: 'vn-roll-role' }, [role])] : []), ...lines.map((line) => el('p', { class: role ? 'vn-roll-name' : 'vn-roll-big' }, [line]))])),
-      el('div', { class: 'vn-roll-block vn-roll-end' }, [ship('vn-roll-ship'), el('p', { class: 'vn-roll-big' }, ['The end… nearly.']), el('p', { class: 'vn-roll-name' }, ['Pip still can’t land on his own.'])]),
-      // after the credits, as in the films: one more little scene
-      el('div', { class: 'vn-roll-block vn-roll-after' }, [el('p', { class: 'vn-roll-role' }, ['After the credits']),
-        el('p', { class: 'vn-roll-line' }, ['🤖 Beep: I bet there is no next part.']), el('p', { class: 'vn-roll-line' }, ['👻 Pip: There is always a next generation.']),
-        el('p', { class: 'vn-roll-line' }, ['🤖 Beep: …I bet the other way.'])])]);
-    const again = el('button', { class: 'vn-credits-again', type: 'button' }, ['Roll again']);
-    const close = el('button', { class: 'vn-credits-close', type: 'button' }, ['Close']);
-    again.addEventListener('click', () => { const r = /** @type {HTMLElement} */ (roll); r.classList.remove('rolling'); void r.offsetWidth; r.classList.add('rolling'); });
-    credits = /** @type {HTMLDialogElement} */ (el('dialog', { class: 'vn-credits', 'aria-labelledby': 'vn-credits-title' }, [
-      el('h2', { id: 'vn-credits-title', class: 'vn-credits-title' }, ['🎬 Credits']), el('div', { class: 'vn-roll-window', tabindex: '0', 'aria-label': 'The credits' }, [roll]),
-      el('p', { class: 'vn-credits-hint' }, [calm ? 'Scroll to read.' : 'Point at the roll, or focus it, to pause.']), el('div', { class: 'vn-credits-buttons' }, [...(calm ? [] : [again]), close])]));
-    const dialog = credits;
-    close.addEventListener('click', () => dialog.close());
-    dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); }); // a tap on the dark around it closes it too
-    dialog.addEventListener('close', () => creditsButton.focus());
-    document.body.append(dialog);
-  }
-  credits.showModal();
-  // The roll starts again from the top each time it is opened.
-  const roll = /** @type {HTMLElement} */ (credits.querySelector('.vn-roll'));
-  roll.classList.remove('rolling'); void roll.offsetWidth; roll.classList.add('rolling');
-  /** @type {HTMLElement} */ (credits.querySelector('.vn-credits-close')).focus();
+  const roll = el('div', { class: 'vn-roll' }, [...ROLL.map(([role, lines]) => el('div', { class: 'vn-roll-block' }, [
+    ...(role ? [el('h3', { class: 'vn-roll-role' }, [role])] : []), ...lines.map((line) => el('p', { class: role ? 'vn-roll-name' : 'vn-roll-big' }, [line]))])),
+    el('div', { class: 'vn-roll-block vn-roll-end' }, [ship('vn-roll-ship'), el('p', { class: 'vn-roll-big' }, ['The end… nearly.']), el('p', { class: 'vn-roll-name' }, ['Pip still can’t land on his own.'])]),
+    el('div', { class: 'vn-roll-block vn-roll-after' }, [el('h3', { class: 'vn-roll-role' }, ['After the credits']),
+      el('p', { class: 'vn-roll-line' }, ['🤖 Beep: I bet there is no next part.']), el('p', { class: 'vn-roll-line' }, ['👻 Pip: There is always a next generation.']),
+      el('p', { class: 'vn-roll-line' }, ['🤖 Beep: …I bet the other way.'])])]);
+  const reader = el('div', { class: 'vn-roll-window', role: 'region', tabindex: '0', 'aria-label': 'The credits' }, [roll]);
+  const toggle = el('button', { type: 'button', class: 'vn-credits-toggle' }, ['Pause']);
+  const again = el('button', { type: 'button', class: 'vn-credits-again' }, ['Replay']);
+  const opening = el('button', { type: 'button', class: 'vn-credits-opening', 'aria-haspopup': 'dialog' }, ['Opening']);
+  const close = el('button', { type: 'button', class: 'vn-credits-close', autofocus: '' }, ['Close']);
+  const dialog = /** @type {HTMLDialogElement} */ (el('dialog', { class: 'vn-credits', 'aria-labelledby': 'vn-credits-title' }, [
+    el('div', { class: 'vn-credits-head' }, [el('h2', { id: 'vn-credits-title' }, ['Credits']), close]),
+    reader, el('div', { class: 'vn-credits-buttons' }, [toggle, again, opening])]));
+  let frame = 0;
+  const pause = () => {
+    cancelAnimationFrame(frame);
+    frame = 0;
+    toggle.textContent = 'Resume';
+  };
+  const play = () => {
+    if (frame || calm() || document.hidden) return;
+    if (reader.scrollTop + reader.clientHeight >= reader.scrollHeight - 1) reader.scrollTop = 0;
+    toggle.textContent = 'Pause';
+    const start = reader.scrollTop, at = performance.now();
+    const tick = (/** @type {number} */ time) => {
+      reader.scrollTop = start + Math.max(0, time - at) * 0.032;
+      if (reader.scrollTop + reader.clientHeight >= reader.scrollHeight - 1) { pause(); toggle.textContent = 'Play'; }
+      else frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+  };
+  const syncMotion = () => {
+    pause();
+    if (calm() && document.activeElement === toggle) reader.focus();
+    toggle.hidden = calm();
+    again.textContent = calm() ? 'Back to top' : 'Replay';
+  };
+  for (const event of ['pointerdown', 'wheel', 'focus', 'keydown']) reader.addEventListener(event, pause, { passive: true });
+  toggle.addEventListener('click', () => { if (frame) pause(); else play(); });
+  again.addEventListener('click', () => { pause(); reader.scrollTop = 0; if (calm()) reader.focus(); else play(); });
+  opening.addEventListener('click', () => { pause(); openScene(false); });
+  close.addEventListener('click', () => dialog.close());
+  dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
+  reduced.addEventListener('change', syncMotion);
+  addEventListener('hashchange', syncMotion);
+  document.addEventListener('visibilitychange', pause);
+  dialog.addEventListener('close', () => {
+    pause();
+    reduced.removeEventListener('change', syncMotion);
+    removeEventListener('hashchange', syncMotion);
+    document.removeEventListener('visibilitychange', pause);
+    dialog.remove();
+    creditsButton.focus({ preventScroll: true });
+  });
+  document.body.append(dialog);
+  dialog.showModal();
+  syncMotion();
+  play();
 });
