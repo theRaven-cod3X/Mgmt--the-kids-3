@@ -13,7 +13,7 @@ const proof = () => randomBytes(30).toString('hex');
 const settings = { FIREBASE_AUTH_PROJECT_ID: projectId, FIREBASE_AUTH_APP_ID: '1:123:web:sample', FIREBASE_AUTH_WEB_API_KEY: proof(), FIREBASE_AUTH_SERVER_API_KEY: proof() };
 const config = firebaseAccess(settings).config;
 const accepted = proof(), uid = proof();
-const provider = { config, verify: async token => token === accepted ? uid : null };
+const provider = { config, verify: async (token, { reserve }) => token === accepted && reserve(uid) ? uid : null, remove: async token => token === accepted };
 const headers = session => ({ authorization: 'Bearer ' + session });
 
 async function game(t, firebase, store = createSqliteStore({ dbPath: ':memory:' })) {
@@ -57,7 +57,7 @@ test('Only the separate sign-in window gets Firebase permissions. Both endpoints
   assert.match(popup.headers.get('content-security-policy'), /identitytoolkit\.googleapis\.com/);
   assert.doesNotMatch((await fetch(base + '/')).headers.get('content-security-policy'), /identitytoolkit|firebasejs/);
   assert.equal((await fetch(base + '/firebase-access.html?adult=true')).status, 404);
-  for (const path of ['account/firebase', 'account/firebase/config', 'account/firebase/deletion-check']) {
+  for (const path of ['account/firebase', 'account/firebase/config', 'account/firebase/delete']) {
     for (const origin of ['', 'https://malign.me', 'https://malign.tech', 'tauri://localhost', 'null']) {
       assert.equal((await post(path, { adult: true }, { origin })).status, 403);
     }
@@ -80,13 +80,15 @@ for (const [kind, storage] of [
   const { base, post, exchange } = await game(t, provider, storage());
   const payload = { adult: true, credential: accepted };
   assert.equal((await exchange({ ...payload, credential: proof() })).status, 401);
-  const deletion = 'account/firebase/deletion-check';
-  assert.equal((await post(deletion, { adult: true, credential: proof() })).status, 401);
-  assert.deepEqual(await (await post(deletion, payload)).json(), { canDelete: true });
+  const deletion = 'account/firebase/delete';
+  const confirmed = { ...payload, confirm: true };
+  assert.equal((await post(deletion, { ...confirmed, credential: proof() })).status, 401);
+  assert.equal((await post(deletion, payload)).status, 400);
+  assert.equal((await exchange(confirmed)).status, 400);
   const created = await exchange(payload);
   assert.equal(created.status, 201);
   const account = await created.json();
-  assert.equal((await post(deletion, payload)).status, 409);
+  assert.equal((await post(deletion, confirmed)).status, 409);
   assert.equal(account.method, 'firebase');
   const again = await (await exchange(payload)).json();
   assert.equal(again.created, false);
@@ -103,7 +105,33 @@ for (const [kind, storage] of [
   assert.equal((await post('app/redeem', { code, verifier })).status, 400);
   const url = base + '/api/account';
   assert.equal((await fetch(url, { method: 'DELETE', headers: headers(account.session) })).status, 200);
-  assert.deepEqual(await (await post(deletion, payload)).json(), { canDelete: true });
+  assert.deepEqual(await (await post(deletion, confirmed)).json(), { deleted: true });
   for (const session of [again.session, app.session]) assert.equal((await fetch(url, { headers: headers(session) })).status, 401);
   assert.equal((await fetch(url, { headers: headers(legacy.session) })).status, 200);
+});
+
+test('Two tabs cannot create a game account while deleting the same sign-in', async t => {
+  const started = Promise.withResolvers(), complete = Promise.withResolvers();
+  let active = true;
+  const { post, exchange } = await game(t, {
+    config,
+    verify: async (token, { reserve }) => reserve(token) && active ? token : null,
+    remove: async () => { started.resolve(); await complete.promise; active = false; return true; },
+  });
+  const payload = { adult: true, credential: accepted };
+  const deleting = post('account/firebase/delete', { ...payload, confirm: true });
+  await started.promise;
+  try {
+    assert.equal((await exchange(payload)).status, 423);
+    assert.equal((await exchange({ ...payload, credential: proof() })).status, 201);
+  } finally { complete.resolve(); }
+  assert.equal((await deleting).status, 200);
+  assert.equal((await exchange(payload)).status, 401);
+});
+
+test('Firebase deletion fails safely if the provider is unavailable and releases the reservation', async t => {
+  const { post, exchange } = await game(t, { ...provider, remove: async () => false });
+  const payload = { adult: true, credential: accepted };
+  assert.equal((await post('account/firebase/delete', { ...payload, confirm: true })).status, 502);
+  assert.equal((await exchange(payload)).status, 201);
 });
