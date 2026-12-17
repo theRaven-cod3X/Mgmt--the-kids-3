@@ -51,3 +51,6 @@ It cannot protect local browser data against someone with device or developer ac
 - Senior forum and wiki links lose their reading preference on the way to books, patrons
   and shared destinations. On Mars, switching ages can lose the topic. Carry a fixed view
   only where a matching destination exists. Keep explicit choices independent of account access.
+- In the local Caddy check, a path containing an encoded question mark or hash could
+  create a new query or fragment in a shortcut's Location header. Validate the decoded
+  path against the published filename characters before forwarding it across hosts.
