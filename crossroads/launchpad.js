@@ -90,6 +90,15 @@ export function launchpad(paths) {
     if (flight>=0) fly(flight,phase);
     else home();
   }
+  // The number sits above the mechanic, clear of the rocket and the four routes.
+  function count(/** @type {number} */ remaining) {
+    const dial=byId('countdown'), n=Math.ceil(remaining);
+    dial.style.opacity=n>0?'1':'0';
+    if (n<=0) return;
+    if (byId('count').textContent!==String(n)) byId('count').textContent=String(n);
+    const pop=.85+.15*Math.sin((n-remaining)*Math.PI);
+    move(dial,`translate(${x-123*k} ${y-180*k}) scale(${k*pop})`);
+  }
   function home() {
     move(rocket,`translate(${x} ${y-91*k}) scale(${k})`);
     move(pip,`translate(${x-119*k} ${y-62*k}) scale(${k*1.09})`);
@@ -162,6 +171,7 @@ export function launchpad(paths) {
     calm=still;
     cancelAnimationFrame(building);
     flight=-1;
+    count(0);
     manual=false;
     light(-1);
     byId('built').textContent='';
@@ -174,7 +184,7 @@ export function launchpad(paths) {
     if (!ready) fit();
   }
   new ResizeObserver(layout).observe(stage);
-  return {reset, light, fly, start(/** @type {number} */ index) {
+  return {reset, light, fly, count, start(/** @type {number} */ index) {
     cancelAnimationFrame(building);
     assembled(3);
     light(index);
