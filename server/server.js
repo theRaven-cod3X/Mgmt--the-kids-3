@@ -10,6 +10,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRun, createWorld, mosaic, newGameId, place, placeContinued, sizes, MAX_LEVEL, TEAMS, colorOf, endState, fromDigits, shrinkLevels } from '../public/life.js';
 import { worldFacts } from '../public/traits.js';
+import { accessPolicy, firebaseAccess, firebaseOrigin } from './firebase-access.js';
 import { AGE_GROUPS, VALUES, LANGUAGES, MILESTONE, PRIVACY_CONTACT, SITES } from '../public/config.js';
 import { seniorLink } from '../public/views.js';
 import { createPipWriter, createPipChat, CHAT_TURNS, CHAT_TEXT_MAX } from './pip.js';
@@ -63,6 +64,7 @@ import { daoMessage, dayLedger, gameProof, merklePath, verifyWalletSignature } f
  * @property {import('./chain.js').ChainWorker | null} [chain]
  * @property {ReturnType<typeof createTurnstile>} [turnstile]
  * @property {ReturnType<typeof createGoogleVerifier>} [google]
+ * @property {ReturnType<typeof firebaseAccess>} [firebase]
  * @property {string} [accountSecret]
  * @property {boolean} [requireAccount]
  * @property {Awaited<ReturnType<typeof openPipLibrary>>} [pipLibrary]
@@ -198,7 +200,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
   adminToken = process.env.ADMIN_TOKEN || '', pipWriter = createPipWriter({ purse: office.purse }),
   trustProxy = process.env.TRUST_PROXY === '1', minGroup = 5, pipDailyCap = capFrom(process.env.PIP_DAILY_CAP),
   nicknames = createNicknameGate({ ai: createNicknameAi({ purse: office.purse }) }), chain = null,
-  turnstile = createTurnstile(), google = createGoogleVerifier(), accountSecret: givenSecret = process.env.ACCOUNT_SECRET || '', requireAccount = false, pipLibrary = null, pipChat = createPipChat({ purse: office.purse }), chatDailyCap = capFrom(process.env.PIP_CHAT_DAILY_CAP ?? '1000'),
+  turnstile = createTurnstile(), google = createGoogleVerifier(), firebase = null, accountSecret: givenSecret = process.env.ACCOUNT_SECRET || '', requireAccount = false, pipLibrary = null, pipChat = createPipChat({ purse: office.purse }), chatDailyCap = capFrom(process.env.PIP_CHAT_DAILY_CAP ?? '1000'),
   prefixes = (process.env.DAO_PREFIXES || 'cosmos').split(',').map((p) => p.trim()).filter(Boolean),
   trackedAddresses = TRACKED_ADDRESSES, gamesDailyCap = capFrom(process.env.GAMES_DAILY_CAP ?? '200'), chatVisitorCap = capFrom(process.env.PIP_CHAT_VISITOR_CAP ?? '100'),
   reportVisitorCap = 20, reportDailyCap = 5000, guardian = null, owners = [], viewers = [], officeDomain = process.env.OFFICE_DOMAIN || 'gameoflife.digital', mintsDailyCap = Number(process.env.MINTS_DAILY_CAP) || 500, bookPasses = null, bookNftContract = process.env.BOOK_NFT_CONTRACT || null,
@@ -215,6 +217,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
   // changes at every restart: fine for a game on the device, but an account made with it could never be found again.
   // So without it the name-and-password and MetaMask sign-ins stay off (Google refuses to start without it).
   const lastingSecret = givenSecret.length >= 32;
+  if (firebase && !lastingSecret) throw new Error('Firebase Auth requires a lasting ACCOUNT_SECRET.');
   const accountSecret = lastingSecret ? givenSecret : randomBytes(32).toString('hex');
   const verdicts = verdictSigner(accountSecret);
   const accounts = createAccounts({ store, secret: accountSecret, now });
@@ -690,7 +693,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
     // ---------- registration: the bot check, Google sign-in, sessions ----------
     // What the browser needs to show the bot check and the sign-in button. Public values only.
     if (parts[1] === 'config' && parts.length === 2 && req.method === 'GET') {
-      return send(res, 200, { turnstileSiteKey: turnstile ? turnstile.siteKey : null, googleClientId: google ? google.clientId : null, accountsRequired: requireAccount });
+      return send(res, 200, { turnstileSiteKey: turnstile ? turnstile.siteKey : null, googleClientId: google ? google.clientId : null, accountsRequired: requireAccount, ...(firebase && firebaseOrigin(req.headers.host) ? { firebaseAuth: true } : {}) });
     }
     // The bot check: { token } from Turnstile, or { ai: true } from "See me as an AI instead". Nothing is stored:
     // the verdict comes back signed, and the browser hands it in at registration.
@@ -700,6 +703,36 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
       if (!body) return;
       const verdict = body.ai === true ? 'ai' : !turnstile ? 'unchecked' : (await turnstile.passes(body.token)) ? 'possibly-human' : 'unverified';
       return send(res, 200, { verdict, proof: verdicts.seal(verdict, now().getTime()) });
+    }
+    // A client cannot supply a UID, game account, e-mail, phone number or provider claim.
+    if (url.pathname === '/api/account/firebase' || url.pathname === '/api/account/firebase/config' || url.pathname === '/api/account/firebase/deletion-check') {
+      if (!firebase || req.method !== 'POST' || url.search) return send(res, 404, { error: 'Not found.' });
+      if (!origin || origin !== firebaseOrigin(req.headers.host) ||
+          (req.headers['sec-fetch-site'] && req.headers['sec-fetch-site'] !== 'same-origin')) {
+        return send(res, 403, { error: 'Use the game website to sign in.' });
+      }
+      if (!/^application\/json(?:;|$)/i.test(req.headers['content-type'] || '')) return send(res, 415, { error: 'Expected JSON.' });
+      if (tooMany(req)) return send(res, 429, { error: 'Too many requests. Try again in a minute.' });
+      const body = await bodyOf(req, res);
+      if (!body) return;
+      if (body.adult !== true) return send(res, 403, { error: 'For adults only.' });
+      const settings = url.pathname.endsWith('/config');
+      if (Object.keys(body).some(k => k !== 'adult' && (settings || (k !== 'credential' && k !== 'human')))) {
+        return send(res, 400, { error: 'Unexpected fields.' });
+      }
+      if (settings) return send(res, 200, firebase.config);
+      const removing = url.pathname.endsWith('/deletion-check');
+      const uid = await firebase.verify(body.credential, removing);
+      if (!uid) return send(res, 401, { error: 'Please sign in again.' });
+      const subject = accounts.subHash('firebase:' + firebase.config.projectId + ':' + uid);
+      if (removing) {
+        const exists = await theStore.accountBySub(subject);
+        return send(res, exists ? 409 : 200, { canDelete: !exists });
+      }
+      const { account, created } = await enterAccount(subject, body.human, 'firebase');
+      const session = await accounts.startSession(account.id);
+      return send(res, created ? 201 : 200, { session: session.token, expiresAt: session.expiresAt, tag: account.tag,
+        userId: account.userId, human: account.human, created, method: 'firebase' });
     }
     // Registration and sign-in with Google. The first time, the account is made: a keyed hash of Google's account number,
     // the player's random tag, a new player number, and the bot-check verdict with its time. Then a 30-day session.
@@ -998,6 +1031,11 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
     let file;
     try { file = path.normalize(decodeURIComponent(url.pathname)); } catch { res.writeHead(400, { 'content-type': 'text/plain' }); return res.end('Bad request'); }
     if (file.endsWith(path.sep)) file += 'index.html';
+    if (file === '/firebase-access.html') {
+      if (!firebase || !firebaseOrigin(req.headers.host) || url.search ||
+          (req.method !== 'GET' && req.method !== 'HEAD')) return send(res, 404, { error: 'Not found.' });
+      res.setHeader('content-security-policy', accessPolicy);
+    }
     const full_ = path.join(PUBLIC, file);
     if (!full_.startsWith(PUBLIC + path.sep)) { res.writeHead(403); return res.end(); }
     let data;
@@ -1005,6 +1043,10 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
     // Keep the larger reading style when a section replaces #seniors. The ETag covers the final bytes.
     if ((url.pathname === '/forum.html' || url.pathname === '/wiki.html') && url.searchParams.get('slow') === '1') {
       data = Buffer.from(largerDemo(data.toString('utf8')));
+    }
+    if (file === '/firebase-access.html') {
+      res.writeHead(200, { 'content-type': TYPES['.html'], 'cache-control': 'no-store' });
+      return res.end(req.method === 'HEAD' ? undefined : data);
     }
     // The page itself is checked with the server on every visit; its other files may be reused for a few minutes.
     // Either way an unchanged file is answered with 304 and no body.
@@ -1080,7 +1122,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const forumEraseKey = process.env.FORUM_ERASE_API_KEY || '';
   const forumErase = forumEraseKey && /^https:\/\/[a-z0-9.-]+$/.test(forumUrl) ? { forumUrl, key: forumEraseKey } : null;
   const pipLibrary = await openPipLibrary();
-  createServer({ store, chain, adminToken, pipLibrary, requireAccount: process.env.ALLOW_ANONYMOUS_GAMES !== '1', office, owners, viewers, guardian: null, postcardsOpen: false, oidc, forumVoice, forumErase, wallets, bookPasses, mintCheck,
+  createServer({ store, chain, adminToken, pipLibrary, firebase: firebaseAccess(process.env), requireAccount: process.env.ALLOW_ANONYMOUS_GAMES !== '1', office, owners, viewers, guardian: null, postcardsOpen: false, oidc, forumVoice, forumErase, wallets, bookPasses, mintCheck,
     postcardDir: process.env.POSTCARD_DIR || path.join(ROOT, 'data', 'postcards') }).listen(port, '127.0.0.1', () => {
     console.log(`Violet Night is running on http://localhost:${port} (storage: ${store.kind}${chain ? `, chain: ${chain.status().chainId}` : ''})`);
     if (chain) chain.start();
