@@ -2,6 +2,8 @@
 /** @type {Record<string, Record<string, string>>} each language's sentences, keyed by the English sentence */
 const WORDS = {
  "cs": {
+  "Map": "Mapa",
+  "Books": "Knihy",
   "The menu opens at the bottom. Choose a page or close it with ×.": "Nabídka se otevře dole. Vyber stránku nebo nabídku zavři tlačítkem ×.",
   "The gallery shows your public nickname. With a private profile the leaderboard uses a generated name.": "Galerie ukazuje tvou veřejnou přezdívku. Se soukromým profilem se v žebříčku zobrazí vygenerované jméno.",
   "The game is for ages 18 and over.": "Hra je pro hráče od 18 let.",
@@ -935,6 +937,8 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat s Pip Botem"
  },
  "sk": {
+  "Map": "Mapa",
+  "Books": "Knihy",
   "The menu opens at the bottom. Choose a page or close it with ×.": "Ponuka sa otvorí dole. Vyber stránku alebo ponuku zatvor tlačidlom ×.",
   "The gallery shows your public nickname. With a private profile the leaderboard uses a generated name.": "V galérii sa zobrazuje tvoja verejná prezývka. So súkromným profilom sa v rebríčku zobrazí vygenerované meno.",
   "The game is for ages 18 and over.": "Hra je pre hráčov od 18 rokov.",
@@ -1868,6 +1872,8 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat s Pip Botom"
  },
  "pl": {
+  "Map": "Mapa",
+  "Books": "Książki",
   "The menu opens at the bottom. Choose a page or close it with ×.": "Menu otwiera się na dole. Wybierz stronę lub zamknij menu przyciskiem ×.",
   "The gallery shows your public nickname. With a private profile the leaderboard uses a generated name.": "Galeria pokazuje twój publiczny pseudonim. Przy prywatnym profilu w rankingu pojawi się wygenerowana nazwa.",
   "The game is for ages 18 and over.": "Gra jest dla osób od 18 lat.",
@@ -2801,6 +2807,8 @@ const WORDS = {
   "Chat with Pip the Bot": "Czat z Pip Botem"
  },
  "uk": {
+  "Map": "Карта",
+  "Books": "Книжки",
   "The menu opens at the bottom. Choose a page or close it with ×.": "Меню відкривається внизу. Вибери сторінку або закрий меню кнопкою ×.",
   "The gallery shows your public nickname. With a private profile the leaderboard uses a generated name.": "У галереї видно твій публічний псевдонім. Для приватного профілю в таблиці лідерів з’явиться згенероване ім’я.",
   "The game is for ages 18 and over.": "Гра для тих, кому вже виповнилося 18 років.",
@@ -3734,6 +3742,8 @@ const WORDS = {
   "Chat with Pip the Bot": "Чат із Піп-ботом"
  },
  "ru": {
+  "Map": "Карта",
+  "Books": "Книги",
   "The menu opens at the bottom. Choose a page or close it with ×.": "Меню открывается внизу. Выбери страницу или закрой меню кнопкой ×.",
   "The gallery shows your public nickname. With a private profile the leaderboard uses a generated name.": "В галерее виден твой публичный псевдоним. Для закрытого профиля в таблице лидеров появится сгенерированное имя.",
   "The game is for ages 18 and over.": "Игра для тех, кому уже исполнилось 18 лет.",
@@ -4667,6 +4677,8 @@ const WORDS = {
   "Chat with Pip the Bot": "Чат с Пип-ботом"
  },
  "de": {
+  "Map": "Karte",
+  "Books": "Bücher",
   "The menu opens at the bottom. Choose a page or close it with ×.": "Das Menü öffnet sich unten. Wähle eine Seite oder schließe das Menü mit ×.",
   "The gallery shows your public nickname. With a private profile the leaderboard uses a generated name.": "Die Galerie zeigt deinen öffentlichen Spitznamen. Mit einem privaten Profil erhältst du in der Bestenliste einen automatisch erstellten Namen.",
   "The game is for ages 18 and over.": "Das Spiel ist ab 18 Jahren.",
@@ -5600,6 +5612,8 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat mit Pip dem Bot"
  },
  "nl": {
+  "Map": "Kaart",
+  "Books": "Boeken",
   "The menu opens at the bottom. Choose a page or close it with ×.": "Het menu opent onderaan. Kies een pagina of sluit het menu met ×.",
   "The gallery shows your public nickname. With a private profile the leaderboard uses a generated name.": "De galerij toont je openbare bijnaam. Bij een privéprofiel gebruikt de ranglijst een automatisch gemaakte naam.",
   "The game is for ages 18 and over.": "Dit spel is voor iedereen vanaf 18 jaar.",
@@ -6533,6 +6547,8 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat met Pip de Bot"
  },
  "da": {
+  "Map": "Kort",
+  "Books": "Bøger",
   "The menu opens at the bottom. Choose a page or close it with ×.": "Menuen åbner nederst. Vælg en side, eller luk menuen med ×.",
   "The gallery shows your public nickname. With a private profile the leaderboard uses a generated name.": "Galleriet viser dit offentlige kaldenavn. Med en privat profil får du et automatisk oprettet navn på ranglisten.",
   "The game is for ages 18 and over.": "Spillet er for alle fra 18 år.",
@@ -7466,6 +7482,8 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat med Pip Botten"
  },
  "sv": {
+  "Map": "Karta",
+  "Books": "Böcker",
   "The menu opens at the bottom. Choose a page or close it with ×.": "Menyn öppnas längst ned. Välj en sida eller stäng menyn med ×.",
   "The gallery shows your public nickname. With a private profile the leaderboard uses a generated name.": "Galleriet visar ditt offentliga smeknamn. Med en privat profil får du ett automatiskt skapat namn på topplistan.",
   "The game is for ages 18 and over.": "Spelet är för dig som fyllt 18 år.",
@@ -8399,6 +8417,8 @@ const WORDS = {
   "Chat with Pip the Bot": "Chatta med Pip Botten"
  },
  "es": {
+  "Map": "Mapa",
+  "Books": "Libros",
   "The menu opens at the bottom. Choose a page or close it with ×.": "El menú se abre abajo. Elige una página o cierra el menú con ×.",
   "The gallery shows your public nickname. With a private profile the leaderboard uses a generated name.": "La galería muestra tu apodo público. Con un perfil privado, la clasificación usa un nombre generado automáticamente.",
   "The game is for ages 18 and over.": "El juego es para personas de 18 años en adelante.",
@@ -9332,6 +9352,8 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat con Pip el Bot"
  },
  "fr": {
+  "Map": "Carte",
+  "Books": "Livres",
   "The menu opens at the bottom. Choose a page or close it with ×.": "Le menu s’ouvre en bas. Choisis une page ou ferme le menu avec ×.",
   "The gallery shows your public nickname. With a private profile the leaderboard uses a generated name.": "La galerie affiche ton pseudo public. Avec un profil privé, le classement utilise un nom généré automatiquement.",
   "The game is for ages 18 and over.": "Ce jeu est réservé aux personnes de 18 ans et plus.",
@@ -10265,6 +10287,8 @@ const WORDS = {
   "Chat with Pip the Bot": "Discuter avec Pip le Bot"
  },
  "it": {
+  "Map": "Mappa",
+  "Books": "Libri",
   "The menu opens at the bottom. Choose a page or close it with ×.": "Il menu si apre in basso. Scegli una pagina o chiudi il menu con ×.",
   "The gallery shows your public nickname. With a private profile the leaderboard uses a generated name.": "La galleria mostra il tuo soprannome pubblico. Con un profilo privato la classifica usa un nome generato automaticamente.",
   "The game is for ages 18 and over.": "Il gioco è per chi ha almeno 18 anni.",
@@ -11198,6 +11222,8 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat con Pip il Bot"
  },
  "pt": {
+  "Map": "Mapa",
+  "Books": "Livros",
   "The menu opens at the bottom. Choose a page or close it with ×.": "O menu abre na parte inferior. Escolha uma página ou feche o menu com ×.",
   "The gallery shows your public nickname. With a private profile the leaderboard uses a generated name.": "A galeria mostra a tua alcunha pública. Com um perfil privado, a classificação usa um nome gerado automaticamente.",
   "The game is for ages 18 and over.": "O jogo é para quem tem 18 anos ou mais.",
@@ -12131,6 +12157,8 @@ const WORDS = {
   "Chat with Pip the Bot": "Conversar com o Pip, o Bot"
  },
  "zh": {
+  "Map": "地图",
+  "Books": "图书",
   "The menu opens at the bottom. Choose a page or close it with ×.": "菜单在底部打开。选择一个页面，或按 × 关闭菜单。",
   "The gallery shows your public nickname. With a private profile the leaderboard uses a generated name.": "画廊会显示你的公开昵称。使用私人档案时，排行榜会使用自动生成的名字。",
   "The game is for ages 18 and over.": "游戏仅限年满 18 岁的人。",
@@ -13064,6 +13092,8 @@ const WORDS = {
   "Chat with Pip the Bot": "和机器人 Pip 聊天"
  },
  "ja": {
+  "Map": "地図",
+  "Books": "本",
   "The menu opens at the bottom. Choose a page or close it with ×.": "画面下にメニューが開きます。ページを選ぶか、× でメニューを閉じてください。",
   "The gallery shows your public nickname. With a private profile the leaderboard uses a generated name.": "ギャラリーには公開ニックネームが表示されます。非公開プロフィールの場合、ランキングには自動生成された名前が使われます。",
   "The game is for ages 18 and over.": "このゲームは18歳以上が対象です。",
@@ -13997,6 +14027,8 @@ const WORDS = {
   "Chat with Pip the Bot": "ボットのピップとチャット"
  },
  "ar": {
+  "Map": "الخريطة",
+  "Books": "الكتب",
   "The menu opens at the bottom. Choose a page or close it with ×.": "تفتح القائمة في الأسفل. اختر صفحة أو أغلق القائمة بزر ×.",
   "The gallery shows your public nickname. With a private profile the leaderboard uses a generated name.": "يعرض المعرض لقبك العام. إذا كان ملفك خاصًا، تستخدم لوحة الصدارة اسمًا يُنشأ تلقائيًا.",
   "The game is for ages 18 and over.": "اللعبة لمن بلغوا 18 عامًا فأكثر.",
@@ -14930,6 +14962,8 @@ const WORDS = {
   "Chat with Pip the Bot": "الدردشة مع بيب الروبوت"
  },
  "he": {
+  "Map": "מפה",
+  "Books": "ספרים",
   "The menu opens at the bottom. Choose a page or close it with ×.": "התפריט נפתח בתחתית המסך. אפשר לבחור עמוד או לסגור את התפריט בעזרת ×.",
   "The gallery shows your public nickname. With a private profile the leaderboard uses a generated name.": "בגלריה מוצג הכינוי הציבורי שלך. לפרופיל פרטי מופיע בטבלת המובילים שם שנוצר אוטומטית.",
   "The game is for ages 18 and over.": "המשחק מיועד לבני 18 ומעלה.",
@@ -15863,6 +15897,8 @@ const WORDS = {
   "Chat with Pip the Bot": "צ׳אט עם פיפ הבוט"
  },
  "vi": {
+  "Map": "Bản đồ",
+  "Books": "Sách",
   "The menu opens at the bottom. Choose a page or close it with ×.": "Menu mở ở phía dưới. Chọn một trang hoặc nhấn × để đóng menu.",
   "The gallery shows your public nickname. With a private profile the leaderboard uses a generated name.": "Phòng trưng bày hiển thị biệt danh công khai của bạn. Với hồ sơ riêng tư, bảng xếp hạng dùng tên được tạo tự động.",
   "The game is for ages 18 and over.": "Trò chơi dành cho người từ 18 tuổi trở lên.",
@@ -16796,6 +16832,8 @@ const WORDS = {
   "Chat with Pip the Bot": "Trò chuyện với Pip Bot"
  },
  "id": {
+  "Map": "Peta",
+  "Books": "Buku",
   "The menu opens at the bottom. Choose a page or close it with ×.": "Menu terbuka di bagian bawah. Pilih halaman atau tutup menu dengan ×.",
   "The gallery shows your public nickname. With a private profile the leaderboard uses a generated name.": "Galeri menampilkan nama panggilan publikmu. Untuk profil pribadi, papan peringkat memakai nama yang dibuat otomatis.",
   "The game is for ages 18 and over.": "Gim ini untuk usia 18 tahun ke atas.",
@@ -17729,6 +17767,8 @@ const WORDS = {
   "Chat with Pip the Bot": "Ngobrol dengan Pip si Bot"
  },
  "tr": {
+  "Map": "Harita",
+  "Books": "Kitaplar",
   "The menu opens at the bottom. Choose a page or close it with ×.": "Menü altta açılır. Bir sayfa seç veya × ile menüyü kapat.",
   "The gallery shows your public nickname. With a private profile the leaderboard uses a generated name.": "Galeride herkese açık takma adın görünür. Gizli profiller için sıralamada otomatik oluşturulan bir ad kullanılır.",
   "The game is for ages 18 and over.": "Bu oyun 18 yaş ve üzeri içindir.",
@@ -18662,6 +18702,8 @@ const WORDS = {
   "Chat with Pip the Bot": "Pip Bot ile sohbet"
  },
  "el": {
+  "Map": "Χάρτης",
+  "Books": "Βιβλία",
   "The menu opens at the bottom. Choose a page or close it with ×.": "Το μενού ανοίγει στο κάτω μέρος. Διάλεξε μια σελίδα ή κλείσε το μενού με το ×.",
   "The gallery shows your public nickname. With a private profile the leaderboard uses a generated name.": "Η Πινακοθήκη δείχνει το δημόσιο ψευδώνυμό σου. Για ιδιωτικό προφίλ, η κατάταξη χρησιμοποιεί ένα όνομα που δημιουργείται αυτόματα.",
   "The game is for ages 18 and over.": "Το παιχνίδι είναι για ηλικίες 18 ετών και άνω.",
@@ -19595,6 +19637,8 @@ const WORDS = {
   "Chat with Pip the Bot": "Συνομιλία με τον Pip το Bot"
  },
  "ro": {
+  "Map": "Hartă",
+  "Books": "Cărți",
   "The menu opens at the bottom. Choose a page or close it with ×.": "Meniul se deschide în partea de jos. Alege o pagină sau închide meniul cu ×.",
   "The gallery shows your public nickname. With a private profile the leaderboard uses a generated name.": "Galeria îți arată porecla publică. Pentru un profil privat, clasamentul folosește un nume generat automat.",
   "The game is for ages 18 and over.": "Jocul este pentru cei de cel puțin 18 ani.",
@@ -20528,6 +20572,8 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat cu Pip Botul"
  },
  "hu": {
+  "Map": "Térkép",
+  "Books": "Könyvek",
   "The menu opens at the bottom. Choose a page or close it with ×.": "A menü alul nyílik meg. Válassz egy oldalt, vagy zárd be a menüt az × gombbal.",
   "The gallery shows your public nickname. With a private profile the leaderboard uses a generated name.": "A galériában a nyilvános beceneved látszik. Privát profil esetén a ranglistán egy automatikusan létrehozott név szerepel.",
   "The game is for ages 18 and over.": "A játék 18 éves kortól játszható.",
@@ -21461,6 +21507,8 @@ const WORDS = {
   "Chat with Pip the Bot": "Csevegés Pippel, a bottal"
  },
  "fi": {
+  "Map": "Kartta",
+  "Books": "Kirjat",
   "The menu opens at the bottom. Choose a page or close it with ×.": "Valikko avautuu alareunaan. Valitse sivu tai sulje valikko painamalla ×.",
   "The gallery shows your public nickname. With a private profile the leaderboard uses a generated name.": "Galleriassa näkyy julkinen lempinimesi. Jos profiilisi on yksityinen, tuloslistalla käytetään automaattisesti luotua nimeä.",
   "The game is for ages 18 and over.": "Peli on tarkoitettu 18 vuotta täyttäneille.",
@@ -22394,6 +22442,8 @@ const WORDS = {
   "Chat with Pip the Bot": "Juttele Pip-botin kanssa"
  },
  "ko": {
+  "Map": "지도",
+  "Books": "책",
   "The menu opens at the bottom. Choose a page or close it with ×.": "화면 아래에 메뉴가 열려요. 페이지를 선택하거나 ×를 눌러 메뉴를 닫으세요.",
   "The gallery shows your public nickname. With a private profile the leaderboard uses a generated name.": "갤러리에 공개 닉네임이 표시됩니다. 비공개 프로필인 경우 순위표에 자동으로 생성된 이름이 표시됩니다.",
   "The game is for ages 18 and over.": "만 18세 이상만 플레이할 수 있습니다.",
@@ -23327,6 +23377,8 @@ const WORDS = {
   "Chat with Pip the Bot": "봇 핍과 채팅"
  },
  "hi": {
+  "Map": "नक्शा",
+  "Books": "किताबें",
   "The menu opens at the bottom. Choose a page or close it with ×.": "मेन्यू नीचे खुलता है। कोई पेज चुनें या × दबाकर मेन्यू बंद करें।",
   "The gallery shows your public nickname. With a private profile the leaderboard uses a generated name.": "गैलरी में आपका सार्वजनिक उपनाम दिखता है। निजी प्रोफ़ाइल के लिए लीडरबोर्ड पर अपने आप बनाया गया नाम दिखता है।",
   "The game is for ages 18 and over.": "यह खेल 18 साल और उससे ज़्यादा उम्र के लोगों के लिए है।",
@@ -24260,6 +24312,8 @@ const WORDS = {
   "Chat with Pip the Bot": "पिप बॉट से चैट"
  },
  "bn": {
+  "Map": "মানচিত্র",
+  "Books": "বই",
   "The menu opens at the bottom. Choose a page or close it with ×.": "মেনু নিচে খোলে। একটি পৃষ্ঠা বেছে নিন অথবা × চেপে মেনু বন্ধ করুন।",
   "The gallery shows your public nickname. With a private profile the leaderboard uses a generated name.": "গ্যালারিতে আপনার প্রকাশ্য ডাকনাম দেখা যায়। ব্যক্তিগত প্রোফাইল হলে লিডারবোর্ডে স্বয়ংক্রিয়ভাবে তৈরি নাম ব্যবহৃত হয়।",
   "The game is for ages 18 and over.": "খেলাটি ১৮ বছর বা তার বেশি বয়সীদের জন্য।",
@@ -25193,6 +25247,8 @@ const WORDS = {
   "Chat with Pip the Bot": "পিপ বটের সঙ্গে চ্যাট"
  },
  "sw": {
+  "Map": "Ramani",
+  "Books": "Vitabu",
   "The menu opens at the bottom. Choose a page or close it with ×.": "Menyu hufunguka chini. Chagua ukurasa au funga menyu kwa kubonyeza ×.",
   "The gallery shows your public nickname. With a private profile the leaderboard uses a generated name.": "Ghala huonyesha jina lako la utani la umma. Kwa wasifu wa faragha, orodha ya viwango hutumia jina lililoundwa kiotomatiki.",
   "The game is for ages 18 and over.": "Mchezo huu ni wa watu wenye miaka 18 au zaidi.",
@@ -26126,6 +26182,8 @@ const WORDS = {
   "Chat with Pip the Bot": "Ongea na Pip Roboti"
  },
  "no": {
+  "Map": "Kart",
+  "Books": "Bøker",
   "The menu opens at the bottom. Choose a page or close it with ×.": "Menyen åpnes nederst. Velg en side eller lukk menyen med ×.",
   "The gallery shows your public nickname. With a private profile the leaderboard uses a generated name.": "Galleriet viser det offentlige kallenavnet ditt. Med en privat profil får du et automatisk laget navn på resultatlisten.",
   "The game is for ages 18 and over.": "Spillet er for deg som har fylt 18 år.",
@@ -27059,6 +27117,8 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat med Pip Boten"
  },
  "tl": {
+  "Map": "Mapa",
+  "Books": "Mga aklat",
   "The menu opens at the bottom. Choose a page or close it with ×.": "Bubukas ang menu sa ibaba. Pumili ng pahina o pindutin ang × para isara ang menu.",
   "The gallery shows your public nickname. With a private profile the leaderboard uses a generated name.": "Makikita sa galerya ang pampublikong palayaw mo. Kung pribado ang profile mo, awtomatikong gagawa ng pangalan para sa talaan ng ranggo.",
   "The game is for ages 18 and over.": "Para sa mga edad 18 pataas ang larong ito.",
@@ -27992,6 +28052,8 @@ const WORDS = {
   "Chat with Pip the Bot": "Makipag-chat kay Pip na Bot"
  },
  "th": {
+  "Map": "แผนที่",
+  "Books": "หนังสือ",
   "The menu opens at the bottom. Choose a page or close it with ×.": "เมนูจะเปิดที่ด้านล่าง เลือกหน้าที่ต้องการหรือกด × เพื่อปิดเมนู",
   "The gallery shows your public nickname. With a private profile the leaderboard uses a generated name.": "แกลเลอรีจะแสดงชื่อเล่นสาธารณะของคุณ หากใช้โปรไฟล์ส่วนตัว กระดานอันดับจะใช้ชื่อที่สร้างขึ้นอัตโนมัติ",
   "The game is for ages 18 and over.": "เกมนี้สำหรับผู้ที่มีอายุ 18 ปีขึ้นไป",
@@ -28925,6 +28987,8 @@ const WORDS = {
   "Chat with Pip the Bot": "แชตกับ Pip บอท"
  },
  "fa": {
+  "Map": "نقشه",
+  "Books": "کتاب‌ها",
   "The menu opens at the bottom. Choose a page or close it with ×.": "منو در پایین صفحه باز می‌شود. صفحه‌ای را انتخاب کنید یا با دکمهٔ × منو را ببندید.",
   "The gallery shows your public nickname. With a private profile the leaderboard uses a generated name.": "گالری نام مستعار عمومی تو را نشان می‌دهد. اگر نمایه‌ات خصوصی باشد، در جدول رتبه‌بندی از نامی استفاده می‌شود که خودکار ساخته شده است.",
   "The game is for ages 18 and over.": "این بازی برای افراد ۱۸ سال به بالاست.",
@@ -29858,6 +29922,8 @@ const WORDS = {
   "Chat with Pip the Bot": "گفت‌وگو با پیپ ربات"
  },
  "ur": {
+  "Map": "نقشہ",
+  "Books": "کتابیں",
   "The menu opens at the bottom. Choose a page or close it with ×.": "مینو نیچے کھلتا ہے۔ کوئی صفحہ منتخب کریں یا × دبا کر مینو بند کریں۔",
   "The gallery shows your public nickname. With a private profile the leaderboard uses a generated name.": "گیلری میں آپ کا عوامی عرفی نام دکھائی دیتا ہے۔ نجی پروفائل کے لیے لیڈر بورڈ پر خودکار طور پر بنایا گیا نام استعمال ہوتا ہے۔",
   "The game is for ages 18 and over.": "یہ کھیل 18 سال یا اس سے زیادہ عمر کے لوگوں کے لیے ہے۔",
@@ -30791,6 +30857,8 @@ const WORDS = {
   "Chat with Pip the Bot": "پِپ بوٹ سے چیٹ"
  },
  "ms": {
+  "Map": "Peta",
+  "Books": "Buku",
   "The menu opens at the bottom. Choose a page or close it with ×.": "Menu dibuka di bahagian bawah. Pilih halaman atau tekan × untuk menutup menu.",
   "The gallery shows your public nickname. With a private profile the leaderboard uses a generated name.": "Galeri memaparkan nama panggilan awam anda. Bagi profil peribadi, papan kedudukan menggunakan nama yang dijana secara automatik.",
   "The game is for ages 18 and over.": "Permainan ini untuk mereka yang berumur 18 tahun ke atas.",
