@@ -1,7 +1,7 @@
 // Every call the game makes to OpenAI goes through here, so every one is paid from a purse with a monthly limit
 // (server/office.js): Pip's voice, or the guardian that checks kids' pictures. A call is made only after its worst
 // cost was set aside; with no room left it is not made at all, and the caller hears why (OutOfMoney).
-// OpenAI's moderation check is free: it is made without a purse and only counted.
+// OpenAI's free moderation check also observes the purse limits.
 
 /** @typedef {import('./office.js').Purse} Purse */
 /** @typedef {import('./office.js').Office['purse']} PurseKeeper */
@@ -35,28 +35,33 @@ export function createOpenAiCall({ apiKey, fetchImpl = fetch, purse = null }) {
     const response = await fetchImpl(`https://api.openai.com/v1/${path}`, {
       method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${apiKey}` }, body: JSON.stringify(body), signal: AbortSignal.timeout(ms),
     });
-    if (!response.ok) throw Object.assign(new Error(`OpenAI answered ${response.status}`), { answered: true });
+    if (!response.ok) throw Object.assign(new Error(`OpenAI answered ${response.status}`), { rejected: response.status >= 400 && response.status < 500 });
     return response.json();
   };
   return async function call(path, body, ms, info) {
+    if (!purse) {
+      if (fetchImpl === fetch) throw new Error('OpenAI requires a purse');
+      return post(path, body, ms); // injected test transport
+    }
     if (path === 'moderations') {
-      if (purse) purse.free(info.purse, info.purpose, String(body.model || 'omni-moderation-latest'), info.audience ?? null);
+      const refused = purse.free(info.purse, info.purpose, String(body.model), info.audience ?? null);
+      if (refused) throw new OutOfMoney(refused.why, refused.until);
       return post(path, body, ms);
     }
-    if (!purse) return post(path, body, ms);
-    const maxOutput = Number(body.max_completion_tokens);
-    // A call without a limit on its answer could cost anything, so it is never made.
-    if (!Number.isInteger(maxOutput) || maxOutput <= 0) throw new Error('Every call to OpenAI needs max_completion_tokens');
+    // The reservation covers one bounded chat completion. Other products and multiple answers need their own estimates.
+    if (path !== 'chat/completions' || (body.n !== undefined && body.n !== 1)) throw new OutOfMoney('price', null);
+    const maxOutput = body.max_completion_tokens;
+    if (typeof maxOutput !== 'number' || !Number.isSafeInteger(maxOutput) || maxOutput <= 0) throw new Error('Every call to OpenAI needs max_completion_tokens');
     const { bodyBytes, images } = measure(body);
-    const ticket = purse.open(info.purse, { model: String(body.model), bodyBytes, images: Math.max(images, info.images || 0), maxOutput, purpose: info.purpose, audience: info.audience ?? null });
+    const ticket = purse.open(info.purse, { model: String(body.model), bodyBytes, images: Math.max(images, info.images ?? 0), maxOutput, purpose: info.purpose, audience: info.audience ?? null });
     if (!ticket.ok) throw new OutOfMoney(ticket.why, ticket.until);
     let data;
     try { data = await post(path, body, ms); } catch (error) {
-      const e = /** @type {{ answered?: boolean, name?: string }} */ (error);
-      purse.close(ticket, { outcome: e.answered ? 'error' : e.name === 'TimeoutError' || e.name === 'AbortError' ? 'timeout' : 'lost' });
+      const e = /** @type {{ rejected?: boolean, name?: string } | null} */ (error);
+      purse.close(ticket, { outcome: e?.rejected ? 'error' : e?.name === 'TimeoutError' || e?.name === 'AbortError' ? 'timeout' : 'lost' });
       throw error;
     }
-    purse.close(ticket, { outcome: 'ok', usage: /** @type {{ usage?: import('./office.js').Usage }} */ (data).usage ?? null });
+    purse.close(ticket, { outcome: 'ok', usage: /** @type {{ usage?: import('./office.js').Usage } | null} */ (data)?.usage ?? null });
     return data;
   };
 }
