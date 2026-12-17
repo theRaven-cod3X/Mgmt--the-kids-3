@@ -92,6 +92,10 @@ body.night .wave { background-image: radial-gradient(circle at 12px 14px, #F4F1E
 .stats div { display: flex; flex-direction: column; gap: 2px; }
 .stats span:first-child { font-size: 13px; letter-spacing: 0.06em; color: var(--muted); text-transform: uppercase; }
 /* what the world did: badges like stickers, measured from the run (traits.js), never about the player */
+.shared-worlds { margin-block: 1em; border: 2px solid var(--ink); border-radius: 16px; background: var(--paper); padding: 0 1em; }
+.shared-worlds summary { cursor: pointer; min-height: 46px; padding-block: .8em; font-weight: 800; }
+.shared-worlds[open] { padding-bottom: 1em; }
+.shared-worlds .progress { margin-top: 0; }
 .world-facts .badges { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
 .world-facts .badges li { padding: 3px 10px; border: 2px solid var(--ink); border-radius: 999px; font-size: 13.5px; font-weight: 800; background: var(--paper); }
 .world-facts .badges li.badge-methuselah, .world-facts .badges li.badge-glider, .world-facts .badges li.badge-zoo { background: #F5D547; color: #1E2A44; border-color: #1E2A44; }
