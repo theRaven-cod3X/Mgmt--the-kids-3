@@ -140,3 +140,11 @@ Keep both copies of navigation.js and shell.js identical. A shared topic on Mars
 for a choice. The youth alternatives go to the local activity, idea box, map or talk corner.
 Larger text follows adult reading links, including script-free forum and guide pages.
 Check Books and Community offline after changing the game menu. The production hold still applies.
+
+## Optional adult Firebase access
+
+Use the official Firebase skills and deploy/FIREBASE.md. A dedicated window gets the web SDK after
+adult confirmation. The server checks signed Firebase proofs and live status, then stores a keyed UID
+hash. Preserve the existing Google provider separately. The in-process guard assumes one Node service.
+The youth chat stays on device. No service credentials, project deployment or new client database access.
+Registration, real provider tests and a live EU Firestore check need authenticated project access.

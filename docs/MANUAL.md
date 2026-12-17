@@ -309,7 +309,8 @@ Age is self-declared. A link or a view preference cannot prove age. The check cr
 
 **Signing in online is optional.** The PIN opens a player on this device. The device keeps a PBKDF2 hash with a random salt for each four-digit PIN. Locking a player and signing out of an online account are separate actions. Where enabled, Cloudflare Turnstile checks new players. We keep the verdict and time only for a registered account. Registration also records a random player tag and number, sign-in method and the dates of creation and last sign-in. Each sign-in method has its own safeguards.
 
-- **Google:** Google checks the password and two-step verification; we keep a keyed hash of the Google account number. Never the email, name or photo.
+- **Original Google sign-in.** Google checks the password and two-step verification. The game saves a keyed hash of the Google account number. Continue with this button for existing games.
+- **Firebase Authentication for adults.** This optional sign-in opens a separate window. Confirm you are 18 or older before connecting to Google. Choose a verified email and password, Google, or a phone number and SMS code. Google stores sign-in details, including the email address or number you use, and uses phone numbers for abuse prevention. Message and data rates may apply. The game checks a signed proof that can contain contact details. It keeps a keyed hash of the Firebase user ID. Using Google through Firebase opens a separate game account. No accounts are linked by email.
 - **MetaMask:** the wallet signs a plain message (Sign-In with Ethereum); we keep a keyed hash of the address, never the address itself.
 - **A name and a password:** we keep a keyed hash of the name, and one-way (scrypt) hashes of the password and of a recovery code that is shown once. No e-mail is asked, so the recovery code is the only way back. Ten wrong passwords for one name make it wait a quarter of an hour; that count is kept in memory only.
 
@@ -380,9 +381,9 @@ The commentary request excludes the drawings, nickname, wallet address and free 
 
 **Where it is kept, and who else is involved**
 
-- On our own server, in its own database or in Google Firebase (Firestore) in an EU location. Your browser only ever talks to our server, except the Cloudflare bot check and the Google sign-in screen, when the person running the server has switched them on
+- Game records are held on the Hostinger server or in an EU Firestore database. The game server alone accesses Firestore. The EU database location applies to game records. Firebase Authentication is a separate Google service.
 - **Hostinger** hosts the server, in a data centre in the EU
-- **Google**: the sign-in screen, only for players who sign in (it sees the network address and browser, and checks the password); and Firestore, when the server keeps its data there
+- **Google** handles Google sign-in, Firebase Authentication and reCAPTCHA for SMS. Google receives network and browser information. The Firebase SDK may store technical details and dates in the browser. The sign-in window keeps the Firebase session in memory. The game uses its own session after sign-in.
 - **Cloudflare**: the Turnstile bot check for new players (it sees the network address and browser while it checks)
 - **OpenAI** (United States), when it is switched on: Pip's replies, the check of nicknames that will be shown, and the chat with Pip the Bot, with exactly what is listed above. The transfer rests on OpenAI's data processing terms with the EU's standard contractual clauses, which the owner accepts before he sets the key
 - **The forum's e-mail provider**, once the forum opens: it sends the forum's e-mails to the people who run it. Members who sign in with their game account have no real e-mail address there, so it receives none of theirs
@@ -402,9 +403,11 @@ The commentary request excludes the drawings, nickname, wallet address and free 
 - The server handles network addresses to deliver requests and limit traffic. The game uses no device fingerprint or tracking cookie.
 - An under-18 answer opens the youth choices without creating a player profile or sending the answer to the server.
 
-**Fonts.** The game loads no fonts or anything else from other companies' servers, except the Cloudflare bot check and the Google sign-in screen, when the person running the server has switched them on, so otherwise no third party learns that you visited.
+**Fonts.** The game serves its own fonts. Optional sign-in and bot checks can load software from Google and Cloudflare.
 
 **Your controls.** In *Player → Your player* you can turn off *Allow sharing* for future results or erase your player. Turning off sharing leaves previous gallery entries public. Erasing removes every game that player ever sent from the server, and their player number, as well as the player from the device. For a signed-in player it also erases the account and any associated DAO profile. A DAO kept on a chain removes the member at its next update. The chain’s history still shows the earlier membership. A day's fingerprint keeps counting an erased game, but it no longer leads to anything. A server set up with `deploy/HOSTINGER.md` keeps nightly copies of its database for 14 days and then deletes them, so an erased game can remain in those copies for up to 14 days. The operator should explain the retention period in their privacy notice. The Christmas page still allows removal of youth profiles created by older releases. This release creates none.
+
+**Deleting a Firebase sign-in.** First erase the signed-in game account in Players. Then open *About → Delete Firebase sign-in*, verify the same login and confirm. This removes that identity and all linked methods across this Firebase project. Your underlying Google account remains. Signing out, deleting a local player and resetting a Firebase password do not automatically end game sessions on other devices. Game sessions expire after 30 days.
 
 ---
 
@@ -446,8 +449,10 @@ npm test
 | `BOOK_NFT_CONTRACT` | The book NFTs' contract once it exists, such as `cw721:<chain-id>:<address>`; shown in each NFT's record. Once set, the back office marks an NFT minted only after the chain shows the transaction succeeded and the contract has the token (`server/book-chain.js`); the game will not start with a value in another shape | off |
 | `BOOK_NFT_REST_URL` | The REST address (https) of the chain the book NFTs' contract is on; without it `CHAIN_REST_URL` is used when `CHAIN_ID` is that chain | off |
 | `DAO_MAX_JOINS_PER_DAY` | The most new DAO members written to the chain in a day (each costs the operator a fee); the rest wait for the next day | `200` |
-| `GOOGLE_CLIENT_ID` | Switches on Google sign-in (registration). Without it nobody can register, so no games are kept | off |
-| `ACCOUNT_SECRET` | Keys the hash of every account (Google, MetaMask, a name) and signs bot-check verdicts. At least 32 characters; required with `GOOGLE_CLIENT_ID`, and without it the MetaMask and name-and-password sign-ins stay off. Never change it once accounts exist | none |
+| `GOOGLE_CLIENT_ID` | Enables the original Google sign-in independently of Firebase | off |
+| `FIREBASE_AUTH_PROJECT_ID`, `FIREBASE_AUTH_APP_ID`, `FIREBASE_AUTH_WEB_API_KEY` | [Adult Firebase sign-in](../deploy/FIREBASE.md). Set the three web app values together | off |
+| `FIREBASE_AUTH_SERVER_API_KEY` | Server-only API key for account lookup and deletion | web API key |
+| `ACCOUNT_SECRET` | Signs bot-check verdicts and keys the hash of each account. Required for Google and Firebase. Without it, name and MetaMask sign-in stay off. Keep the same secret of at least 32 characters once accounts exist | none |
 | `ANDROID_CERT_SHA256` | The SHA-256 fingerprints of the keys the Android app is signed with, comma-separated: the upload key's and Google Play's app-signing key's. The server answers `/.well-known/assetlinks.json` from them, so Android opens the app for its link `/app/return`. Unset: that file answers 404 | none |
 | `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | Cloudflare Turnstile, the bot check for new players. Without them the check is skipped and marked *not checked* | off |
 | `ALLOW_ANONYMOUS_GAMES` | Legacy API option. Setting `1` permits unauthenticated submissions and relaxes wallet verification. The game’s Share control still requires sign-in. | off |
@@ -636,7 +641,10 @@ Every view is one of two kinds (`SCENES` in `public/app.js`). A **scene** is one
 | `GET /api/world` | Every game counted for the world or for Beep, the red, green and blue teams' games and wins, and how many players chose each answer to what matters most (answers with fewer than five players are left out) |
 | `GET /api/leaderboard` | The 20 players with the most wins, each as `{ handle, named, wins, games }`. `handle` is *name_number* once the player has a number. `named` is true when the name is the player's own public nickname |
 | `POST /api/player-ids` | A new player number, `{ id: "0_483268" }`, never handed out before |
-| `GET /api/config` | The public keys for the bot check and Google sign-in, and whether accounts are required |
+| `GET /api/config` | Public settings for bot checks and original Google sign-in, account requirement and optional `firebaseAuth` flag on adult hosts |
+| `POST /api/account/firebase/config` | After `{ adult: true }`, returns public Firebase web settings on the same adult origin |
+| `POST /api/account/firebase` | A fresh Firebase ID token in `credential`, `adult: true` and optional signed `human` proof. Returns the game session and player record |
+| `POST /api/account/firebase/delete` | Requires `adult: true`, fresh `credential` and `confirm: true`. Refuses deletion while a game account exists. Removes the Firebase sign-in only |
 | `POST /api/human/check` | `{ token }` from Turnstile, or `{ ai: true }`. Returns `{ verdict, proof }`, the verdict signed for 24 hours. Nothing is stored |
 | `POST /api/account/google` | `{ credential, human, tag }`: Google's ID token, the signed verdict and the device's tag. Makes the account the first time; returns `{ session, expiresAt, tag, userId, human, created }` |
 | `GET /api/account`, `DELETE /api/account` | With `Authorization: Bearer <session>`: what is kept about the account, or erase it with every game it shared and the DAO profile of its proven wallet |

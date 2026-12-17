@@ -369,6 +369,12 @@ format in the example with real model IDs and USD per million input and output t
 block paid calls. The planner is optional and uses the voice budget only when there is room after the
 required checks. Daily limits reset at UTC midnight. Configure project budget alerts too.
 
+### Firebase sign-in and game storage
+
+Follow [Firebase for VIOLET NIGHT](FIREBASE.md) to register the web app, enable adult sign-in and verify
+the EU game database. Each feature has its own settings. Preserve the existing account secret and keep
+the current game store until migration and restore have been verified.
+
 ### Optional shared memory in Firebase
 
 Pip can suggest questions without Firebase. A separate **Cloud Firestore** database can remember the
