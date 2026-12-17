@@ -2,6 +2,10 @@
 /** @type {Record<string, Record<string, string>>} each language's sentences, keyed by the English sentence */
 const WORDS = {
  "cs": {
+  "Delete Firebase sign-in": "Smazat přihlašovací údaje ve Firebase",
+  "Phone": "Telefon",
+  "Firebase keeps the email address or phone number you use to sign in. Delete your game account first, then delete the sign-in separately in Firebase.": "Firebase uchovává e-mailovou adresu nebo telefonní číslo, které používáš k přihlášení. Nejdřív smaž svůj herní účet a pak zvlášť přihlašovací údaje ve Firebase.",
+  "Sign-in was cancelled or failed. Try again.": "Přihlášení bylo zrušeno nebo se nepovedlo. Zkus to znovu.",
   "Map": "Mapa",
   "Books": "Knihy",
   "The menu opens at the bottom. Choose a page or close it with ×.": "Nabídka se otevře dole. Vyber stránku nebo nabídku zavři tlačítkem ×.",
@@ -937,6 +941,10 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat s Pip Botem"
  },
  "sk": {
+  "Delete Firebase sign-in": "Vymazať prihlasovacie údaje vo Firebase",
+  "Phone": "Telefón",
+  "Firebase keeps the email address or phone number you use to sign in. Delete your game account first, then delete the sign-in separately in Firebase.": "Firebase uchováva e-mailovú adresu alebo telefónne číslo, ktoré používaš na prihlásenie. Najprv vymaž svoj herný účet a potom samostatne prihlasovacie údaje vo Firebase.",
+  "Sign-in was cancelled or failed. Try again.": "Prihlásenie bolo zrušené alebo sa nepodarilo. Skús to znova.",
   "Map": "Mapa",
   "Books": "Knihy",
   "The menu opens at the bottom. Choose a page or close it with ×.": "Ponuka sa otvorí dole. Vyber stránku alebo ponuku zatvor tlačidlom ×.",
@@ -1872,6 +1880,10 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat s Pip Botom"
  },
  "pl": {
+  "Delete Firebase sign-in": "Usuń dane logowania w Firebase",
+  "Phone": "Telefon",
+  "Firebase keeps the email address or phone number you use to sign in. Delete your game account first, then delete the sign-in separately in Firebase.": "Firebase przechowuje adres e-mail lub numer telefonu używany do logowania. Najpierw usuń konto w grze, a potem osobno dane logowania w Firebase.",
+  "Sign-in was cancelled or failed. Try again.": "Logowanie zostało anulowane lub nie powiodło się. Spróbuj ponownie.",
   "Map": "Mapa",
   "Books": "Książki",
   "The menu opens at the bottom. Choose a page or close it with ×.": "Menu otwiera się na dole. Wybierz stronę lub zamknij menu przyciskiem ×.",
@@ -2807,6 +2819,10 @@ const WORDS = {
   "Chat with Pip the Bot": "Czat z Pip Botem"
  },
  "uk": {
+  "Delete Firebase sign-in": "Видалити дані для входу у Firebase",
+  "Phone": "Телефон",
+  "Firebase keeps the email address or phone number you use to sign in. Delete your game account first, then delete the sign-in separately in Firebase.": "Firebase зберігає адресу електронної пошти або номер телефону, які ти використовуєш для входу. Спочатку видали свій обліковий запис у грі, а потім окремо видали дані для входу у Firebase.",
+  "Sign-in was cancelled or failed. Try again.": "Вхід скасовано або не вдалося ввійти. Спробуй ще раз.",
   "Map": "Карта",
   "Books": "Книжки",
   "The menu opens at the bottom. Choose a page or close it with ×.": "Меню відкривається внизу. Вибери сторінку або закрий меню кнопкою ×.",
@@ -3742,6 +3758,10 @@ const WORDS = {
   "Chat with Pip the Bot": "Чат із Піп-ботом"
  },
  "ru": {
+  "Delete Firebase sign-in": "Удалить данные для входа в Firebase",
+  "Phone": "Телефон",
+  "Firebase keeps the email address or phone number you use to sign in. Delete your game account first, then delete the sign-in separately in Firebase.": "Firebase хранит адрес электронной почты или номер телефона, которые ты используешь для входа. Сначала удали свой аккаунт в игре, а затем отдельно удали данные для входа в Firebase.",
+  "Sign-in was cancelled or failed. Try again.": "Вход отменён или не удался. Попробуй ещё раз.",
   "Map": "Карта",
   "Books": "Книги",
   "The menu opens at the bottom. Choose a page or close it with ×.": "Меню открывается внизу. Выбери страницу или закрой меню кнопкой ×.",
@@ -4677,6 +4697,10 @@ const WORDS = {
   "Chat with Pip the Bot": "Чат с Пип-ботом"
  },
  "de": {
+  "Delete Firebase sign-in": "Firebase-Anmeldedaten löschen",
+  "Phone": "Telefon",
+  "Firebase keeps the email address or phone number you use to sign in. Delete your game account first, then delete the sign-in separately in Firebase.": "Firebase speichert die E-Mail-Adresse oder Telefonnummer, mit der du dich anmeldest. Lösche zuerst dein Spielkonto und danach separat die Anmeldedaten in Firebase.",
+  "Sign-in was cancelled or failed. Try again.": "Die Anmeldung wurde abgebrochen oder ist fehlgeschlagen. Versuch es noch einmal.",
   "Map": "Karte",
   "Books": "Bücher",
   "The menu opens at the bottom. Choose a page or close it with ×.": "Das Menü öffnet sich unten. Wähle eine Seite oder schließe das Menü mit ×.",
@@ -5612,6 +5636,10 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat mit Pip dem Bot"
  },
  "nl": {
+  "Delete Firebase sign-in": "Aanmeldgegevens in Firebase verwijderen",
+  "Phone": "Telefoon",
+  "Firebase keeps the email address or phone number you use to sign in. Delete your game account first, then delete the sign-in separately in Firebase.": "Firebase bewaart het e-mailadres of telefoonnummer waarmee je je aanmeldt. Verwijder eerst je spelaccount en daarna apart je aanmeldgegevens in Firebase.",
+  "Sign-in was cancelled or failed. Try again.": "Het aanmelden is geannuleerd of mislukt. Probeer het opnieuw.",
   "Map": "Kaart",
   "Books": "Boeken",
   "The menu opens at the bottom. Choose a page or close it with ×.": "Het menu opent onderaan. Kies een pagina of sluit het menu met ×.",
@@ -6547,6 +6575,10 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat met Pip de Bot"
  },
  "da": {
+  "Delete Firebase sign-in": "Slet loginoplysninger i Firebase",
+  "Phone": "Telefon",
+  "Firebase keeps the email address or phone number you use to sign in. Delete your game account first, then delete the sign-in separately in Firebase.": "Firebase gemmer den mailadresse eller det telefonnummer, du bruger til at logge ind. Slet først din spilkonto og derefter dine loginoplysninger separat i Firebase.",
+  "Sign-in was cancelled or failed. Try again.": "Login blev annulleret eller mislykkedes. Prøv igen.",
   "Map": "Kort",
   "Books": "Bøger",
   "The menu opens at the bottom. Choose a page or close it with ×.": "Menuen åbner nederst. Vælg en side, eller luk menuen med ×.",
@@ -7482,6 +7514,10 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat med Pip Botten"
  },
  "sv": {
+  "Delete Firebase sign-in": "Radera inloggningsuppgifter i Firebase",
+  "Phone": "Telefon",
+  "Firebase keeps the email address or phone number you use to sign in. Delete your game account first, then delete the sign-in separately in Firebase.": "Firebase sparar e-postadressen eller telefonnumret som du loggar in med. Radera först ditt spelkonto och sedan dina inloggningsuppgifter separat i Firebase.",
+  "Sign-in was cancelled or failed. Try again.": "Inloggningen avbröts eller misslyckades. Försök igen.",
   "Map": "Karta",
   "Books": "Böcker",
   "The menu opens at the bottom. Choose a page or close it with ×.": "Menyn öppnas längst ned. Välj en sida eller stäng menyn med ×.",
@@ -8417,6 +8453,10 @@ const WORDS = {
   "Chat with Pip the Bot": "Chatta med Pip Botten"
  },
  "es": {
+  "Delete Firebase sign-in": "Eliminar los datos de acceso en Firebase",
+  "Phone": "Teléfono",
+  "Firebase keeps the email address or phone number you use to sign in. Delete your game account first, then delete the sign-in separately in Firebase.": "Firebase guarda la dirección de correo electrónico o el número de teléfono que usas para iniciar sesión. Primero elimina tu cuenta del juego y luego borra por separado tus datos de acceso en Firebase.",
+  "Sign-in was cancelled or failed. Try again.": "El inicio de sesión se canceló o falló. Vuelve a intentarlo.",
   "Map": "Mapa",
   "Books": "Libros",
   "The menu opens at the bottom. Choose a page or close it with ×.": "El menú se abre abajo. Elige una página o cierra el menú con ×.",
@@ -9352,6 +9392,10 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat con Pip el Bot"
  },
  "fr": {
+  "Delete Firebase sign-in": "Supprimer les identifiants dans Firebase",
+  "Phone": "Téléphone",
+  "Firebase keeps the email address or phone number you use to sign in. Delete your game account first, then delete the sign-in separately in Firebase.": "Firebase conserve l’adresse e-mail ou le numéro de téléphone que tu utilises pour te connecter. Supprime d’abord ton compte de jeu, puis supprime séparément tes identifiants dans Firebase.",
+  "Sign-in was cancelled or failed. Try again.": "La connexion a été annulée ou a échoué. Réessaie.",
   "Map": "Carte",
   "Books": "Livres",
   "The menu opens at the bottom. Choose a page or close it with ×.": "Le menu s’ouvre en bas. Choisis une page ou ferme le menu avec ×.",
@@ -10287,6 +10331,10 @@ const WORDS = {
   "Chat with Pip the Bot": "Discuter avec Pip le Bot"
  },
  "it": {
+  "Delete Firebase sign-in": "Elimina i dati di accesso in Firebase",
+  "Phone": "Telefono",
+  "Firebase keeps the email address or phone number you use to sign in. Delete your game account first, then delete the sign-in separately in Firebase.": "Firebase conserva l’indirizzo email o il numero di telefono che usi per accedere. Elimina prima il tuo account di gioco, poi elimina separatamente i dati di accesso in Firebase.",
+  "Sign-in was cancelled or failed. Try again.": "L’accesso è stato annullato o non è riuscito. Riprova.",
   "Map": "Mappa",
   "Books": "Libri",
   "The menu opens at the bottom. Choose a page or close it with ×.": "Il menu si apre in basso. Scegli una pagina o chiudi il menu con ×.",
@@ -11222,6 +11270,10 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat con Pip il Bot"
  },
  "pt": {
+  "Delete Firebase sign-in": "Eliminar os dados de acesso no Firebase",
+  "Phone": "Telefone",
+  "Firebase keeps the email address or phone number you use to sign in. Delete your game account first, then delete the sign-in separately in Firebase.": "O Firebase guarda o endereço de email ou o número de telefone que usas para iniciar sessão. Elimina primeiro a tua conta do jogo e depois, em separado, os dados de acesso no Firebase.",
+  "Sign-in was cancelled or failed. Try again.": "O início de sessão foi cancelado ou falhou. Tenta novamente.",
   "Map": "Mapa",
   "Books": "Livros",
   "The menu opens at the bottom. Choose a page or close it with ×.": "O menu abre na parte inferior. Escolha uma página ou feche o menu com ×.",
@@ -12157,6 +12209,10 @@ const WORDS = {
   "Chat with Pip the Bot": "Conversar com o Pip, o Bot"
  },
  "zh": {
+  "Delete Firebase sign-in": "删除 Firebase 登录信息",
+  "Phone": "手机",
+  "Firebase keeps the email address or phone number you use to sign in. Delete your game account first, then delete the sign-in separately in Firebase.": "Firebase 会保留你用于登录的电子邮件地址或手机号码。请先删除游戏账号，再单独删除 Firebase 中的登录信息。",
+  "Sign-in was cancelled or failed. Try again.": "登录已取消或失败。请重试。",
   "Map": "地图",
   "Books": "图书",
   "The menu opens at the bottom. Choose a page or close it with ×.": "菜单在底部打开。选择一个页面，或按 × 关闭菜单。",
@@ -13092,6 +13148,10 @@ const WORDS = {
   "Chat with Pip the Bot": "和机器人 Pip 聊天"
  },
  "ja": {
+  "Delete Firebase sign-in": "Firebase のログイン情報を削除",
+  "Phone": "電話番号",
+  "Firebase keeps the email address or phone number you use to sign in. Delete your game account first, then delete the sign-in separately in Firebase.": "Firebase はログインに使うメールアドレスまたは電話番号を保存します。まずゲームのアカウントを削除し、その後、Firebase のログイン情報を別途削除してください。",
+  "Sign-in was cancelled or failed. Try again.": "ログインがキャンセルされたか、失敗しました。もう一度お試しください。",
   "Map": "地図",
   "Books": "本",
   "The menu opens at the bottom. Choose a page or close it with ×.": "画面下にメニューが開きます。ページを選ぶか、× でメニューを閉じてください。",
@@ -14027,6 +14087,10 @@ const WORDS = {
   "Chat with Pip the Bot": "ボットのピップとチャット"
  },
  "ar": {
+  "Delete Firebase sign-in": "حذف بيانات تسجيل الدخول في Firebase",
+  "Phone": "الهاتف",
+  "Firebase keeps the email address or phone number you use to sign in. Delete your game account first, then delete the sign-in separately in Firebase.": "يحتفظ Firebase بعنوان البريد الإلكتروني أو رقم الهاتف الذي تستخدمه لتسجيل الدخول. احذف حسابك في اللعبة أولًا، ثم احذف بيانات تسجيل الدخول في Firebase بشكل منفصل.",
+  "Sign-in was cancelled or failed. Try again.": "أُلغي تسجيل الدخول أو تعذّر إتمامه. حاول مرة أخرى.",
   "Map": "الخريطة",
   "Books": "الكتب",
   "The menu opens at the bottom. Choose a page or close it with ×.": "تفتح القائمة في الأسفل. اختر صفحة أو أغلق القائمة بزر ×.",
@@ -14962,6 +15026,10 @@ const WORDS = {
   "Chat with Pip the Bot": "الدردشة مع بيب الروبوت"
  },
  "he": {
+  "Delete Firebase sign-in": "מחיקת פרטי הכניסה ב־Firebase",
+  "Phone": "טלפון",
+  "Firebase keeps the email address or phone number you use to sign in. Delete your game account first, then delete the sign-in separately in Firebase.": "מערכת Firebase שומרת את כתובת הדוא״ל או את מספר הטלפון המשמשים לכניסה. יש למחוק תחילה את חשבון המשחק ולאחר מכן למחוק בנפרד את פרטי הכניסה ב־Firebase.",
+  "Sign-in was cancelled or failed. Try again.": "הכניסה בוטלה או נכשלה. אפשר לנסות שוב.",
   "Map": "מפה",
   "Books": "ספרים",
   "The menu opens at the bottom. Choose a page or close it with ×.": "התפריט נפתח בתחתית המסך. אפשר לבחור עמוד או לסגור את התפריט בעזרת ×.",
@@ -15897,6 +15965,10 @@ const WORDS = {
   "Chat with Pip the Bot": "צ׳אט עם פיפ הבוט"
  },
  "vi": {
+  "Delete Firebase sign-in": "Xóa thông tin đăng nhập trong Firebase",
+  "Phone": "Điện thoại",
+  "Firebase keeps the email address or phone number you use to sign in. Delete your game account first, then delete the sign-in separately in Firebase.": "Firebase lưu địa chỉ email hoặc số điện thoại bạn dùng để đăng nhập. Hãy xóa tài khoản trò chơi trước, sau đó xóa riêng thông tin đăng nhập trong Firebase.",
+  "Sign-in was cancelled or failed. Try again.": "Quá trình đăng nhập đã bị hủy hoặc không thành công. Hãy thử lại.",
   "Map": "Bản đồ",
   "Books": "Sách",
   "The menu opens at the bottom. Choose a page or close it with ×.": "Menu mở ở phía dưới. Chọn một trang hoặc nhấn × để đóng menu.",
@@ -16832,6 +16904,10 @@ const WORDS = {
   "Chat with Pip the Bot": "Trò chuyện với Pip Bot"
  },
  "id": {
+  "Delete Firebase sign-in": "Hapus data masuk di Firebase",
+  "Phone": "Telepon",
+  "Firebase keeps the email address or phone number you use to sign in. Delete your game account first, then delete the sign-in separately in Firebase.": "Firebase menyimpan alamat email atau nomor telepon yang kamu gunakan untuk masuk. Hapus dulu akun gim kamu, lalu hapus data masuk secara terpisah di Firebase.",
+  "Sign-in was cancelled or failed. Try again.": "Proses masuk dibatalkan atau gagal. Coba lagi.",
   "Map": "Peta",
   "Books": "Buku",
   "The menu opens at the bottom. Choose a page or close it with ×.": "Menu terbuka di bagian bawah. Pilih halaman atau tutup menu dengan ×.",
@@ -17767,6 +17843,10 @@ const WORDS = {
   "Chat with Pip the Bot": "Ngobrol dengan Pip si Bot"
  },
  "tr": {
+  "Delete Firebase sign-in": "Firebase giriş bilgilerini sil",
+  "Phone": "Telefon",
+  "Firebase keeps the email address or phone number you use to sign in. Delete your game account first, then delete the sign-in separately in Firebase.": "Firebase, giriş yapmak için kullandığın e-posta adresini veya telefon numarasını saklar. Önce oyun hesabını, ardından Firebase’deki giriş bilgilerini ayrıca sil.",
+  "Sign-in was cancelled or failed. Try again.": "Giriş iptal edildi veya başarısız oldu. Tekrar dene.",
   "Map": "Harita",
   "Books": "Kitaplar",
   "The menu opens at the bottom. Choose a page or close it with ×.": "Menü altta açılır. Bir sayfa seç veya × ile menüyü kapat.",
@@ -18702,6 +18782,10 @@ const WORDS = {
   "Chat with Pip the Bot": "Pip Bot ile sohbet"
  },
  "el": {
+  "Delete Firebase sign-in": "Διαγραφή στοιχείων σύνδεσης στο Firebase",
+  "Phone": "Τηλέφωνο",
+  "Firebase keeps the email address or phone number you use to sign in. Delete your game account first, then delete the sign-in separately in Firebase.": "Το Firebase διατηρεί τη διεύθυνση email ή τον αριθμό τηλεφώνου που χρησιμοποιείς για να συνδεθείς. Διάγραψε πρώτα τον λογαριασμό σου στο παιχνίδι και μετά διάγραψε χωριστά τα στοιχεία σύνδεσής σου στο Firebase.",
+  "Sign-in was cancelled or failed. Try again.": "Η σύνδεση ακυρώθηκε ή απέτυχε. Δοκίμασε ξανά.",
   "Map": "Χάρτης",
   "Books": "Βιβλία",
   "The menu opens at the bottom. Choose a page or close it with ×.": "Το μενού ανοίγει στο κάτω μέρος. Διάλεξε μια σελίδα ή κλείσε το μενού με το ×.",
@@ -19637,6 +19721,10 @@ const WORDS = {
   "Chat with Pip the Bot": "Συνομιλία με τον Pip το Bot"
  },
  "ro": {
+  "Delete Firebase sign-in": "Șterge datele de autentificare din Firebase",
+  "Phone": "Telefon",
+  "Firebase keeps the email address or phone number you use to sign in. Delete your game account first, then delete the sign-in separately in Firebase.": "Firebase păstrează adresa de e-mail sau numărul de telefon pe care îl folosești pentru autentificare. Șterge mai întâi contul de joc, apoi șterge separat datele de autentificare din Firebase.",
+  "Sign-in was cancelled or failed. Try again.": "Autentificarea a fost anulată sau a eșuat. Încearcă din nou.",
   "Map": "Hartă",
   "Books": "Cărți",
   "The menu opens at the bottom. Choose a page or close it with ×.": "Meniul se deschide în partea de jos. Alege o pagină sau închide meniul cu ×.",
@@ -20572,6 +20660,10 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat cu Pip Botul"
  },
  "hu": {
+  "Delete Firebase sign-in": "Bejelentkezési adatok törlése a Firebase-ben",
+  "Phone": "Telefon",
+  "Firebase keeps the email address or phone number you use to sign in. Delete your game account first, then delete the sign-in separately in Firebase.": "A Firebase tárolja a bejelentkezéshez használt e-mail-címedet vagy telefonszámodat. Először töröld a játékfiókodat, majd külön a bejelentkezési adataidat a Firebase-ben.",
+  "Sign-in was cancelled or failed. Try again.": "A bejelentkezés megszakadt vagy sikertelen volt. Próbáld újra.",
   "Map": "Térkép",
   "Books": "Könyvek",
   "The menu opens at the bottom. Choose a page or close it with ×.": "A menü alul nyílik meg. Válassz egy oldalt, vagy zárd be a menüt az × gombbal.",
@@ -21507,6 +21599,10 @@ const WORDS = {
   "Chat with Pip the Bot": "Csevegés Pippel, a bottal"
  },
  "fi": {
+  "Delete Firebase sign-in": "Poista kirjautumistiedot Firebasesta",
+  "Phone": "Puhelin",
+  "Firebase keeps the email address or phone number you use to sign in. Delete your game account first, then delete the sign-in separately in Firebase.": "Firebase säilyttää sähköpostiosoitteen tai puhelinnumeron, jolla kirjaudut sisään. Poista ensin pelitilisi ja sen jälkeen kirjautumistietosi erikseen Firebasesta.",
+  "Sign-in was cancelled or failed. Try again.": "Kirjautuminen peruutettiin tai se epäonnistui. Yritä uudelleen.",
   "Map": "Kartta",
   "Books": "Kirjat",
   "The menu opens at the bottom. Choose a page or close it with ×.": "Valikko avautuu alareunaan. Valitse sivu tai sulje valikko painamalla ×.",
@@ -22442,6 +22538,10 @@ const WORDS = {
   "Chat with Pip the Bot": "Juttele Pip-botin kanssa"
  },
  "ko": {
+  "Delete Firebase sign-in": "Firebase 로그인 정보 삭제",
+  "Phone": "전화번호",
+  "Firebase keeps the email address or phone number you use to sign in. Delete your game account first, then delete the sign-in separately in Firebase.": "Firebase는 로그인에 사용하는 이메일 주소나 전화번호를 저장합니다. 먼저 게임 계정을 삭제한 다음 Firebase에서 로그인 정보를 별도로 삭제해 주세요.",
+  "Sign-in was cancelled or failed. Try again.": "로그인이 취소되었거나 실패했습니다. 다시 시도해 주세요.",
   "Map": "지도",
   "Books": "책",
   "The menu opens at the bottom. Choose a page or close it with ×.": "화면 아래에 메뉴가 열려요. 페이지를 선택하거나 ×를 눌러 메뉴를 닫으세요.",
@@ -23377,6 +23477,10 @@ const WORDS = {
   "Chat with Pip the Bot": "봇 핍과 채팅"
  },
  "hi": {
+  "Delete Firebase sign-in": "Firebase में साइन-इन की जानकारी मिटाएँ",
+  "Phone": "फ़ोन",
+  "Firebase keeps the email address or phone number you use to sign in. Delete your game account first, then delete the sign-in separately in Firebase.": "Firebase उस ईमेल पते या फ़ोन नंबर को सहेजता है जिससे आप साइन इन करते हैं। पहले अपना गेम खाता मिटाएँ और फिर Firebase में साइन-इन की जानकारी अलग से मिटाएँ।",
+  "Sign-in was cancelled or failed. Try again.": "साइन इन रद्द हो गया या नहीं हो सका। फिर से कोशिश करें।",
   "Map": "नक्शा",
   "Books": "किताबें",
   "The menu opens at the bottom. Choose a page or close it with ×.": "मेन्यू नीचे खुलता है। कोई पेज चुनें या × दबाकर मेन्यू बंद करें।",
@@ -24312,6 +24416,10 @@ const WORDS = {
   "Chat with Pip the Bot": "पिप बॉट से चैट"
  },
  "bn": {
+  "Delete Firebase sign-in": "Firebase থেকে সাইন ইনের তথ্য মুছুন",
+  "Phone": "ফোন",
+  "Firebase keeps the email address or phone number you use to sign in. Delete your game account first, then delete the sign-in separately in Firebase.": "আপনি সাইন ইন করতে যে ইমেল ঠিকানা বা ফোন নম্বর ব্যবহার করেন, Firebase তা সংরক্ষণ করে। প্রথমে আপনার গেমের অ্যাকাউন্ট মুছুন, তারপর Firebase থেকে সাইন ইনের তথ্য আলাদাভাবে মুছুন।",
+  "Sign-in was cancelled or failed. Try again.": "সাইন ইন বাতিল হয়েছে বা ব্যর্থ হয়েছে। আবার চেষ্টা করুন।",
   "Map": "মানচিত্র",
   "Books": "বই",
   "The menu opens at the bottom. Choose a page or close it with ×.": "মেনু নিচে খোলে। একটি পৃষ্ঠা বেছে নিন অথবা × চেপে মেনু বন্ধ করুন।",
@@ -25247,6 +25355,10 @@ const WORDS = {
   "Chat with Pip the Bot": "পিপ বটের সঙ্গে চ্যাট"
  },
  "sw": {
+  "Delete Firebase sign-in": "Futa maelezo ya kuingia kwenye Firebase",
+  "Phone": "Simu",
+  "Firebase keeps the email address or phone number you use to sign in. Delete your game account first, then delete the sign-in separately in Firebase.": "Firebase huhifadhi anwani ya barua pepe au nambari ya simu unayotumia kuingia. Kwanza futa akaunti yako ya mchezo, kisha ufute maelezo yako ya kuingia kwenye Firebase kando.",
+  "Sign-in was cancelled or failed. Try again.": "Kuingia kulighairiwa au hakukufaulu. Jaribu tena.",
   "Map": "Ramani",
   "Books": "Vitabu",
   "The menu opens at the bottom. Choose a page or close it with ×.": "Menyu hufunguka chini. Chagua ukurasa au funga menyu kwa kubonyeza ×.",
@@ -26182,6 +26294,10 @@ const WORDS = {
   "Chat with Pip the Bot": "Ongea na Pip Roboti"
  },
  "no": {
+  "Delete Firebase sign-in": "Slett innloggingsopplysninger i Firebase",
+  "Phone": "Telefon",
+  "Firebase keeps the email address or phone number you use to sign in. Delete your game account first, then delete the sign-in separately in Firebase.": "Firebase lagrer e-postadressen eller telefonnummeret du bruker til å logge inn. Slett først spillkontoen din, og slett deretter innloggingsopplysningene separat i Firebase.",
+  "Sign-in was cancelled or failed. Try again.": "Innloggingen ble avbrutt eller mislyktes. Prøv igjen.",
   "Map": "Kart",
   "Books": "Bøker",
   "The menu opens at the bottom. Choose a page or close it with ×.": "Menyen åpnes nederst. Velg en side eller lukk menyen med ×.",
@@ -27117,6 +27233,10 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat med Pip Boten"
  },
  "tl": {
+  "Delete Firebase sign-in": "Burahin ang mga detalye ng pag-sign in sa Firebase",
+  "Phone": "Telepono",
+  "Firebase keeps the email address or phone number you use to sign in. Delete your game account first, then delete the sign-in separately in Firebase.": "Iniimbak ng Firebase ang email address o numero ng telepono na ginagamit mo sa pag-sign in. Burahin muna ang account mo sa laro, saka hiwalay na burahin ang mga detalye ng pag-sign in sa Firebase.",
+  "Sign-in was cancelled or failed. Try again.": "Kinansela o nabigo ang pag-sign in. Subukan ulit.",
   "Map": "Mapa",
   "Books": "Mga aklat",
   "The menu opens at the bottom. Choose a page or close it with ×.": "Bubukas ang menu sa ibaba. Pumili ng pahina o pindutin ang × para isara ang menu.",
@@ -28052,6 +28172,10 @@ const WORDS = {
   "Chat with Pip the Bot": "Makipag-chat kay Pip na Bot"
  },
  "th": {
+  "Delete Firebase sign-in": "ลบข้อมูลการลงชื่อเข้าใช้ใน Firebase",
+  "Phone": "โทรศัพท์",
+  "Firebase keeps the email address or phone number you use to sign in. Delete your game account first, then delete the sign-in separately in Firebase.": "Firebase เก็บอีเมลหรือหมายเลขโทรศัพท์ที่คุณใช้ลงชื่อเข้าใช้ โปรดลบบัญชีเกมของคุณก่อน แล้วจึงลบข้อมูลการลงชื่อเข้าใช้ใน Firebase แยกต่างหาก",
+  "Sign-in was cancelled or failed. Try again.": "การลงชื่อเข้าใช้ถูกยกเลิกหรือไม่สำเร็จ โปรดลองอีกครั้ง",
   "Map": "แผนที่",
   "Books": "หนังสือ",
   "The menu opens at the bottom. Choose a page or close it with ×.": "เมนูจะเปิดที่ด้านล่าง เลือกหน้าที่ต้องการหรือกด × เพื่อปิดเมนู",
@@ -28987,6 +29111,10 @@ const WORDS = {
   "Chat with Pip the Bot": "แชตกับ Pip บอท"
  },
  "fa": {
+  "Delete Firebase sign-in": "حذف اطلاعات ورود در Firebase",
+  "Phone": "تلفن",
+  "Firebase keeps the email address or phone number you use to sign in. Delete your game account first, then delete the sign-in separately in Firebase.": "Firebase نشانی ایمیل یا شماره تلفنی را که برای ورود استفاده می‌کنی ذخیره می‌کند. ابتدا حساب بازی‌ات را حذف کن، سپس اطلاعات ورود را جداگانه در Firebase حذف کن.",
+  "Sign-in was cancelled or failed. Try again.": "ورود لغو شد یا ناموفق بود. دوباره تلاش کن.",
   "Map": "نقشه",
   "Books": "کتاب‌ها",
   "The menu opens at the bottom. Choose a page or close it with ×.": "منو در پایین صفحه باز می‌شود. صفحه‌ای را انتخاب کنید یا با دکمهٔ × منو را ببندید.",
@@ -29922,6 +30050,10 @@ const WORDS = {
   "Chat with Pip the Bot": "گفت‌وگو با پیپ ربات"
  },
  "ur": {
+  "Delete Firebase sign-in": "Firebase میں سائن ان کی معلومات حذف کریں",
+  "Phone": "فون",
+  "Firebase keeps the email address or phone number you use to sign in. Delete your game account first, then delete the sign-in separately in Firebase.": "Firebase وہ ای میل پتہ یا فون نمبر محفوظ رکھتا ہے جس سے آپ سائن ان کرتے ہیں۔ پہلے اپنا گیم اکاؤنٹ حذف کریں، پھر Firebase میں سائن ان کی معلومات الگ سے حذف کریں۔",
+  "Sign-in was cancelled or failed. Try again.": "سائن ان منسوخ ہو گیا یا ناکام رہا۔ دوبارہ کوشش کریں۔",
   "Map": "نقشہ",
   "Books": "کتابیں",
   "The menu opens at the bottom. Choose a page or close it with ×.": "مینو نیچے کھلتا ہے۔ کوئی صفحہ منتخب کریں یا × دبا کر مینو بند کریں۔",
@@ -30857,6 +30989,10 @@ const WORDS = {
   "Chat with Pip the Bot": "پِپ بوٹ سے چیٹ"
  },
  "ms": {
+  "Delete Firebase sign-in": "Padamkan maklumat log masuk dalam Firebase",
+  "Phone": "Telefon",
+  "Firebase keeps the email address or phone number you use to sign in. Delete your game account first, then delete the sign-in separately in Firebase.": "Firebase menyimpan alamat e-mel atau nombor telefon yang anda gunakan untuk log masuk. Padamkan akaun permainan anda dahulu, kemudian padamkan maklumat log masuk secara berasingan dalam Firebase.",
+  "Sign-in was cancelled or failed. Try again.": "Log masuk dibatalkan atau gagal. Cuba lagi.",
   "Map": "Peta",
   "Books": "Buku",
   "The menu opens at the bottom. Choose a page or close it with ×.": "Menu dibuka di bahagian bawah. Pilih halaman atau tekan × untuk menutup menu.",
