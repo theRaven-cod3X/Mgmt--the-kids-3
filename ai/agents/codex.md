@@ -87,3 +87,22 @@ Caddy installer’s case-sensitive list aligned with tools/library/published.jso
 hash even with exact routing. Local simulations do not fulfil the private EU upload and clean restore
 requirement. Keep this release under review until the operator verifies those steps and the VPS,
 and the Assembly approves the exact release commit under docs/CHANGES-BY-VOTE.md.
+
+## From Mars to home
+
+The game uses the existing local opening preference. Never derive a visitor or profile from device
+characteristics. On the first visit to Home, play the five scenes once, silently. Keep direct links,
+invitations, Android returns and the youth landing outside that sequence. Use manual chapters for
+reduced motion. Keep the two shell copies identical and their short arrivals stateless. The credits
+have a separate transcript, seven dedications and a family ending. Keep the music opt-in.
+
+Practice uses only the local adult gate and preview engine. It makes no player. Choose player opens
+the list explicitly. Home, switching, reload and page departure lock the player. Preserve the active
+profile across ordinary tab switches, but invalidate it on deletion or a changed PIN elsewhere.
+Use the store’s PIN check and verify the same player object after asynchronous work. Only that player
+can resume a pending Android return. Test with two synthetic players in separate tabs and with storage
+blocked. Local PINs cannot protect against someone who can inspect the browser’s storage directly.
+
+Keep the release on hold for the approved private EU upload, clean restore, exact DAO approval,
+waiting period and authorized VPS verification. Check on physical Android devices and ask native
+speakers to review translations before claiming coverage beyond the local browser checks.
