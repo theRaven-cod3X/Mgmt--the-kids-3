@@ -14,6 +14,12 @@ const rest = 'https://pion.example';
 const settings = { PIP_GRANT_REST_URL: rest, PIP_GRANT_FAUCET: faucet, PIP_GRANT_CONTRACT: contract };
 const day = '2031-02-13', hash = 'a4'.repeat(32);
 const now = () => new Date(day + 'T12:00:00Z');
+const unavailable = promise => assert.rejects(promise, error => {
+  assert.equal(error.message, 'Grant verification unavailable.');
+  assert.equal(error.cause, undefined);
+  assert.deepEqual(Object.keys(error), []);
+  return true;
+});
 const transfer = (recipient, amount) => ({ type: 'transfer', attributes: [
   { key: 'sender', value: faucet }, { key: 'recipient', value: recipient }, { key: 'amount', value: amount },
 ] });
@@ -98,19 +104,43 @@ test('a stale, malformed or wrong-chain head stops before any wallet lookup', as
     { time: day + 'T12:00:40Z' }, { time: day + 'T11:54:59Z' }, { time: 'invalid' }]) {
     const { grant, calls, header } = ledger();
     Object.assign(header, change);
-    assert.equal(await grant.check(wallet, day), null);
+    await unavailable(grant.check(wallet, day));
     assert.equal(calls.length, 1);
   }
   const { grant, calls, latest, header } = ledger();
   latest.sdk_block = { header: { ...header, height: '399' } };
-  assert.equal(await grant.check(wallet, day), null);
+  await unavailable(grant.check(wallet, day));
   assert.equal(calls.length, 1);
 });
 
-test('only a successful transaction from today, confirmed by a later block, qualifies', async () => {
-  for (const change of [{ code: undefined }, { code: '0' }, { code: 12 }, { height: '0' }, { height: '401' }, { height: '402' },
-    { height: '-1' }, { height: '0400' }, { timestamp: day + 'T11:59:59Z' }, { timestamp: '2031-02-12T23:59:59Z' },
+test('malformed or inconsistent LCD rows make the whole lookup unavailable', async () => {
+  for (const change of [{ code: undefined }, { code: '0' }, { code: -3 }, { height: '0' }, { height: '-1' }, { height: '0400' },
+    { events: null }, { events: [{ type: 'transfer', attributes: {} }] }, { tx: null },
     { timestamp: day + 'T03:04:05-08:00' }, { txhash: hash.slice(1) }, { txhash: 'z'.repeat(64) }, { txhash: null }]) {
+    const { grant, receipt } = ledger();
+    Object.assign(receipt, change);
+    await unavailable(grant.check(wallet, day));
+  }
+  for (const mutate of [
+    x => x.receipt.tx.body = { ...x.tx.body, messages: [] },
+    x => x.receipt.tx.auth_info = {}, x => x.receipt.tx['@type'] = '/other.Tx',
+    x => x.tx.body.messages = null, x => x.fee.amount = null,
+    x => x.history.txs.pop(), x => { x.history.txs = Array(11).fill(x.tx); x.history.tx_responses = Array(11).fill(x.receipt); },
+    x => { x.history.txs.push(x.tx); x.history.tx_responses.push({}); },
+  ]) {
+    const x = ledger();
+    mutate(x);
+    await unavailable(x.grant.check(wallet, day));
+  }
+});
+
+test('valid empty results and failed, unconfirmed or older transactions return no match', async () => {
+  const empty = ledger();
+  empty.history.txs = [];
+  empty.history.tx_responses = [];
+  assert.equal(await empty.grant.check(wallet, day), null);
+  for (const change of [{ code: 12 }, { height: '401' }, { height: '402' }, { timestamp: day + 'T11:59:59Z' },
+    { timestamp: '2031-02-12T23:59:59Z' }]) {
     const { grant, receipt } = ledger();
     Object.assign(receipt, change);
     assert.equal(await grant.check(wallet, day), null);
@@ -126,8 +156,6 @@ test('only a successful transaction from today, confirmed by a later block, qual
 
 test('a transfer event, a prefix match or a transaction hash alone never grants access', async () => {
   for (const mutate of [
-    x => x.receipt.tx.body = { ...x.tx.body, messages: [] },
-    x => x.receipt.tx.auth_info = {}, x => x.receipt.tx['@type'] = '/other.Tx',
     x => x.message.from_address = address(6), x => x.message.to_address = cosmos,
     x => x.message['@type'] = '/cosmos.authz.v1beta1.MsgExec',
     x => x.message.amount[0].denom = 'udukat', x => x.message.amount[0].denom = 'factory/' + address(8, 32) + '/udukat',
@@ -141,7 +169,6 @@ test('a transfer event, a prefix match or a transaction hash alone never grants 
     x => x.receipt.events[0].attributes[0].value = wallet,
     x => x.receipt.events[2].attributes[0].value = wallet, x => x.receipt.events[2].attributes[2].value = '1' + denom,
     x => x.receipt.events[2].attributes.push({ key: 'sender', value: faucet }),
-    x => x.history.txs.pop(), x => { x.history.txs = Array(11).fill(x.tx); x.history.tx_responses = Array(11).fill(x.receipt); },
   ]) {
     const x = ledger();
     mutate(x);
@@ -149,14 +176,18 @@ test('a transfer event, a prefix match or a transaction hash alone never grants 
   }
 });
 
-test('LCD errors, unexpected data and excessive results yield no receipt', async () => {
+test('transport errors, timeouts, malformed JSON and excessive results produce one sanitised outage error', async () => {
   const { latest, history } = ledger();
-  for (const fail of [() => { throw new Error('offline'); }, () => new Response(null, { status: 302 }),
+  for (const fail of [() => { throw new Error(rest + '/query/' + wallet); }, () => new Response(null, { status: 302 }),
+    () => { throw new DOMException('Timed out at ' + rest, 'TimeoutError'); },
     () => Response.json(history, { status: 503 }), () => new Response('{'), () => Response.json(null),
-    () => Response.json({ ...history, code: 14 }), () => Response.json({ ...history, error: 'failed' }),
-    () => Response.json({ txs: [], tx_responses: [] }), () => Response.json({ ...history, padding: 'x'.repeat(2 ** 21) })]) {
-    const grant = createPipGrant(settings, { now, fetchImpl: async url => url.endsWith('latest') ? Response.json(latest) : fail() });
-    assert.equal(await grant.check(wallet, day), null);
+    () => Response.json({ ...history, code: 14 }), () => Response.json({ ...history, error: wallet }),
+    () => Response.json({ txs: [] }), () => Response.json({ ...history, padding: 'x'.repeat(2 ** 21) })]) {
+    for (const unavailableAtHead of [true, false]) {
+      const grant = createPipGrant(settings, { now, fetchImpl: async url =>
+        !unavailableAtHead && url.endsWith('latest') ? Response.json(latest) : fail() });
+      await unavailable(grant.check(wallet, day));
+    }
   }
 });
 

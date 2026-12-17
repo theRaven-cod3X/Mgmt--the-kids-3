@@ -40,10 +40,9 @@ export function pipGrantPlan({ PIP_GRANT_FAUCET: faucet, PIP_GRANT_CONTRACT: con
 /** @typedef {{height: string, txhash: string, code: number, timestamp: string, tx: Tx & {'@type': string},
  *   events: {type: string, attributes: {key: string, value: string}[]}[]}} Receipt */
 
-/** @param {string} timestamp @param {string} day */
-function blockTime(timestamp, day) {
-  if (typeof timestamp !== 'string' || !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,9})?Z$/.test(timestamp) ||
-      !timestamp.startsWith(day)) return NaN;
+/** @param {string} timestamp */
+function blockTime(timestamp) {
+  if (typeof timestamp !== 'string' || !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,9})?Z$/.test(timestamp)) return NaN;
   const time = Date.parse(timestamp);
   return Number.isFinite(time) && new Date(time).toISOString().slice(0, 19) === timestamp.slice(0, 19) ? time : NaN;
 }
@@ -54,18 +53,34 @@ function positiveHeight(height) {
   return n <= 9223372036854775807n ? n : 0n; // CometBFT heights are signed int64.
 }
 
-/** @param {Receipt} receipt @param {Tx} tx @param {Grant} grant */
-function exactTransfer(receipt, tx, { memo, message }) {
-  // Match the transaction embedded in this receipt, not just a neighbouring row
-  // in the index. No batches, contract calls, tips or fees on another wallet.
+// Validate the whole index response before using it. A broken or mismatched
+// row does not establish that the account has no grant.
+/** @param {Receipt} receipt @param {Tx} tx */
+function checkedRow(receipt, tx) {
+  const height = positiveHeight(receipt.height), time = blockTime(receipt.timestamp);
   const embedded = receipt.tx;
   const { body, auth_info: auth } = tx;
-  if (embedded['@type'] !== '/cosmos.tx.v1beta1.Tx' || !isDeepStrictEqual(embedded.body, body) ||
-      !isDeepStrictEqual(embedded.auth_info, auth) || body.memo !== memo || !isDeepStrictEqual(body.messages, [message]) ||
+  if (!height || !Number.isFinite(time) || !Number.isInteger(receipt.code) || receipt.code < 0 || receipt.code > 0xffffffff ||
+      typeof receipt.txhash !== 'string' || !/^[a-fA-F0-9]{64}$/.test(receipt.txhash) ||
+      embedded['@type'] !== '/cosmos.tx.v1beta1.Tx' || !isDeepStrictEqual(embedded.body, body) ||
+      !isDeepStrictEqual(embedded.auth_info, auth) || typeof body.memo !== 'string' || !Array.isArray(body.messages) ||
+      typeof auth.fee.payer !== 'string' || typeof auth.fee.granter !== 'string' || !Array.isArray(auth.fee.amount) ||
+      !Array.isArray(receipt.events) || !receipt.events.every(event => typeof event.type === 'string' &&
+        (event.type !== 'transfer' || (Array.isArray(event.attributes) &&
+          event.attributes.every(a => typeof a.key === 'string' && typeof a.value === 'string'))))) {
+    throw new Error('Invalid LCD transaction index');
+  }
+  return { receipt, tx, height, time };
+}
+
+/** @param {Receipt} receipt @param {Tx} tx @param {Grant} grant */
+function exactTransfer(receipt, { body, auth_info: auth }, { memo, message }) {
+  // No batches, contract calls, tips or fees on another wallet.
+  if (body.memo !== memo || !isDeepStrictEqual(body.messages, [message]) ||
       !isDeepStrictEqual(body.extension_options ?? [], []) || !isDeepStrictEqual(body.non_critical_extension_options ?? [], [])) return false;
   const fee = auth.fee;
   if (auth.tip != null || (fee.payer !== '' && fee.payer !== message.from_address) || fee.granter !== '' ||
-      !Array.isArray(fee.amount) || fee.amount.length > 1 ||
+      fee.amount.length > 1 ||
       !fee.amount.every(c => c.denom === 'untrn' && typeof c.amount === 'string' && /^[1-9]\d*$/.test(c.amount))) return false;
 
   // Fee movements can also be indexed as transfers. Accept one bank event for
@@ -117,6 +132,7 @@ export function createPipGrant(env, { fetchImpl = fetch, now = () => new Date() 
       if (size > 2 * 1024 * 1024) { await reader.cancel(); throw new Error('LCD result too large'); }
       chunks.push(value);
     }
+    signal.throwIfAborted();
     const data = /** @type {unknown} */ (JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(Buffer.concat(chunks))));
     if (!data || typeof data !== 'object' || 'error' in data || 'code' in data) throw new Error('LCD error');
     return data;
@@ -124,7 +140,8 @@ export function createPipGrant(env, { fetchImpl = fetch, now = () => new Date() 
 
   return {
     chainId,
-    /** @param {string} wallet @param {string} day @returns {Promise<string | null>} */
+    /** @param {string} wallet @param {string} day @returns {Promise<string | null>}
+     * @throws When the testnet cannot be checked reliably. */
     async check(wallet, day) {
       try {
         const start = now();
@@ -136,12 +153,13 @@ export function createPipGrant(env, { fetchImpl = fetch, now = () => new Date() 
         const header = (latest.sdk_block ?? latest.block)?.header;
         if (!header || header.chain_id !== chainId || (latest.block && latest.sdk_block &&
             (latest.block.header.chain_id !== chainId || latest.block.header.height !== header.height ||
-             latest.block.header.time !== header.time))) return null;
+             latest.block.header.time !== header.time))) throw new Error('Invalid LCD chain');
         const height = positiveHeight(header.height);
-        const time = blockTime(header.time, day);
+        const time = blockTime(header.time);
         const checked = now();
         if (height < 2n || !Number.isFinite(time) || time < start.getTime() - 300000 ||
-            time > checked.getTime() + 30000 || checked.toISOString().slice(0, 10) !== day) return null;
+            time > checked.getTime() + 30000) throw new Error('Invalid LCD head');
+        if (checked.toISOString().slice(0, 10) !== day || !header.time.startsWith(day)) return null;
         // Ask about the public address only after checking the chain. Cosmos SDK
         // v0.50+ indexes bank events using query. Require a later committed block.
         const { from_address, to_address } = grant.message;
@@ -152,15 +170,20 @@ export function createPipGrant(env, { fetchImpl = fetch, now = () => new Date() 
         const { txs, tx_responses: receipts } = /** @type {{txs: Tx[], tx_responses: Receipt[]}} */ (
           await get('/cosmos/tx/v1beta1/txs?' + params, signal));
         const end = now();
-        if (end.toISOString().slice(0, 10) !== day || !Array.isArray(txs) || !Array.isArray(receipts) ||
-            receipts.length !== txs.length || receipts.length > limit) return null;
-        for (const [i, receipt] of receipts.entries()) {
-          const h = positiveHeight(receipt.height);
-          if (receipt.code === 0 && h && h < height && blockTime(receipt.timestamp, day) <= Math.min(time, end.getTime()) &&
-              typeof receipt.txhash === 'string' && /^[a-fA-F0-9]{64}$/.test(receipt.txhash) &&
-              exactTransfer(receipt, txs[i], grant)) return receipt.txhash.toUpperCase();
+        if (!Array.isArray(txs) || !Array.isArray(receipts) || receipts.length !== txs.length ||
+            receipts.length > limit) throw new Error('Invalid LCD transaction list');
+        if (end.toISOString().slice(0, 10) !== day) return null;
+        const rows = receipts.map((receipt, i) => checkedRow(receipt, txs[i]));
+        for (const row of rows) {
+          if (row.receipt.code === 0 && row.height < height && row.receipt.timestamp.startsWith(day) &&
+              row.time <= Math.min(time, end.getTime()) && exactTransfer(row.receipt, row.tx, grant)) {
+            return row.receipt.txhash.toUpperCase();
+          }
         }
-      } catch { /* No receipt on transport errors, timeouts or unexpected LCD data. */ }
+      } catch {
+        // Fetch errors can include the queried address or URL. Never forward the cause.
+        throw new Error('Grant verification unavailable.');
+      }
       return null;
     },
   };
