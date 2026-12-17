@@ -97,6 +97,50 @@ valid_domain() {
   [[ "$1" =~ ^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+([a-z]{2,63}|xn--[a-z0-9-]{2,59})$ ]]
 }
 
+# Validate both new and remembered forwards against the currently configured roles.
+# Custom non-age names can still point to a specific HTTPS page.
+valid_age_link() {
+  local source="${1%%>*}" target="${1#*>}" host age base sites shops
+  valid_domain "$source" || return 1
+  [[ "$target" =~ ^https://([A-Za-z0-9.-]+)([/?][A-Za-z0-9./?=_-]*)?$ ]] || return 1
+  host="${BASH_REMATCH[1],,}"
+  valid_domain "$host" || return 1
+  source="${source#www.}"
+  age="${source%%.*}"
+  base="${source#*.}"
+  case "$age" in
+    kids) sites="${KIDS:-}"; shops="${SHOP_KIDS:-}" ;;
+    teens) sites="${TEENS:-}"; shops="${SHOP_TEENS:-}" ;;
+    adults|seniors) sites="${DOMAINS:-}"; shops="${SHOP_ADULTS:-}" ;;
+    *) return 0 ;;
+  esac
+  # Age shortcuts point at a site root. Only senior links add the reading preference.
+  if [ "$age" = seniors ]; then
+    [[ "$target" = "https://$host/?slow=1" ]] || return 1
+  else
+    [[ "${target%/}" = "https://$host" ]] || return 1
+  fi
+  if [[ " ${SHOP:-} " = *" $base "* ]]; then
+    [[ " $shops " = *" $host "* ]]
+  elif [[ " ${CROSSROADS:-} ${DOMAINS:-} " = *" $base "* ]]; then
+    [[ " $sites " = *" $host "* ]]
+  else
+    [[ " $sites $shops " = *" $host "* ]]
+  fi
+}
+
+read_age_links() {
+  AGE_LINKS="${AGE_LINKS:-$(read_setting "$CONF" AGE_LINKS)}"
+  AGE_LINKS="$(printf '%s' "$AGE_LINKS" | tr -s ' ' | sed 's/^ //; s/ $//')"
+  AGE_LINK_NAMES=""
+  local link
+  for link in $AGE_LINKS; do
+    valid_age_link "$link" || die 'Invalid AGE_LINKS. Use name>https://address. Each age must lead to its configured site or shop, with /?slow=1 for seniors.'
+    AGE_LINK_NAMES="$AGE_LINK_NAMES ${link%%>*}"
+  done
+  AGE_LINK_NAMES="${AGE_LINK_NAMES# }"
+}
+
 # Reads one setting from a file of KEY=VALUE lines, without running the file as a script.
 # (The same small reader as in game-deploy.sh: each script is one file that stands alone.)
 read_setting() {
@@ -422,15 +466,7 @@ preflight() {
   SHOP_TEENS="$(printf '%s' "$SHOP_TEENS" | tr 'A-Z,' 'a-z ' | tr -s ' ' | sed 's/^ //; s/ $//')"
   SHOP_ADULTS="${SHOP_ADULTS:-$(read_setting "$CONF" SHOP_ADULTS)}"
   SHOP_ADULTS="$(printf '%s' "$SHOP_ADULTS" | tr 'A-Z,' 'a-z ' | tr -s ' ' | sed 's/^ //; s/ $//')"
-  AGE_LINKS="${AGE_LINKS:-$(read_setting "$CONF" AGE_LINKS)}"
-  AGE_LINKS="$(printf '%s' "$AGE_LINKS" | tr -s ' ' | sed 's/^ //; s/ $//')"
-  AGE_LINK_NAMES=""
-  local link
-  for link in $AGE_LINKS; do
-    [[ "$link" =~ ^([a-z0-9.-]+)'>'https://[A-Za-z0-9./?=_-]+$ ]] || die "\"$link\" in AGE_LINKS is not name>https://address (for example kids.malign.io>https://malign.me)."
-    AGE_LINK_NAMES="$AGE_LINK_NAMES ${link%%>*}"
-  done
-  AGE_LINK_NAMES="${AGE_LINK_NAMES# }"
+  read_age_links
   for name in $CROSSROADS $REDIRECTS $KIDS $TEENS $SHOP $SHOP_KIDS $SHOP_TEENS $SHOP_ADULTS $AGE_LINK_NAMES; do
     valid_domain "$name" || die "\"$name\" in CROSSROADS, REDIRECTS, KIDS, TEENS or SHOP is not a site name. Use plain names with spaces between them, no https:// and no slashes."
   done
