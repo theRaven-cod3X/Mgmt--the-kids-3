@@ -169,15 +169,21 @@ export const store = {
     const verify = async () => {
       refresh();
       if (!profiles.includes(player) || !player.pin || player.session !== session) return { ok: false };
-      const attempt = { ...player }, lock = player.pinLock;
-      const result = await checkPin(attempt, digits);
-      const writable = refresh();
-      if (!profiles.includes(player) || player.pin !== attempt.pin || player.pinLock !== lock || player.session !== session) {
-        return { ok: false, lockedFor: Math.max(0, (player.pinLock?.until || 0) - Date.now()) };
+      for (let retry = false; ; retry = true) {
+        const attempt = { ...player }, lock = player.pinLock;
+        const result = await checkPin(attempt, digits);
+        const writable = refresh();
+        if (!profiles.includes(player) || player.pin !== attempt.pin || player.session !== session) return { ok: false };
+        if (player.pinLock !== lock) {
+          // A previous tab's write can reach this tab after the browser hands over the Web Lock.
+          // Count a rejected attempt against the updated counter. Never retry a successful check.
+          if (!retry && !result.ok) continue;
+          return { ok: false, lockedFor: Math.max(0, (player.pinLock?.until || 0) - Date.now()) };
+        }
+        player.pinLock = attempt.pinLock;
+        if (writable) persist();
+        return result;
       }
-      player.pinLock = attempt.pinLock;
-      if (writable) persist();
-      return result;
     };
     try {
       const locks = globalThis.window?.navigator?.locks;
