@@ -62,8 +62,10 @@ export async function createPipLibrary(client, expectedDatabase) {
     const entry = entries.get(id);
     if (!entry) return;
     if (!saved.has(id)) {
-      saved.set(id, lookup(id).then(found => {
-        if (!found) return client.commit([{ path: `faq/${entry.id}`, set: { schema: 1, ...entry } }]);
+      const path = `faq/${entry.id}`;
+      saved.set(id, client.get(path).then(doc => {
+        // Public questions may fill a missing record, never overwrite edits or a concurrent seed.
+        if (doc === null) return client.commit([{ path, set: { schema: 1, ...entry }, exists: false }]);
       }).catch(() => {
         saved.delete(id);
         throw new Error('Pip memory could not save the FAQ.');
@@ -98,7 +100,7 @@ export async function createPipLibrary(client, expectedDatabase) {
     }
   }
 
-  // Unlike remember(), a seed must never repair a mismatched record. Stage only missing entries
+  // Stop the whole seed on a mismatched record. Stage only missing entries
   // and create them atomically, guarded even when another operator wins a race after the reads.
   async function missingEntries() {
     const missing = [];
