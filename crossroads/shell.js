@@ -1,16 +1,19 @@
 // The shell: builds the game's top bar, wave and bottom bar on every one of Pip's sites (shell.css).
 // One file, copied as it is into crossroads/ and playground/. It keeps nothing and sends nothing.
-// The places in the bottom bar are the page's own list (nav.map) when it has one, moved there, so a kids' page
-// still links only where it linked before; a page without one gets Pip's own places.
+// Explore reuses each site's map and adds shared music and wayfinding. Pages without a map get Pip's own places.
 // On top of that, the same for every site: the age switch (who's flying?), a short opening card, a short flight
-// between places, the bottom bar drawn as a flight map with Pip's ship where you are, and the credits.
+// between places, a flight map with Pip's ship where you are, and the credits.
 import { saucer } from './pip-help.js';
 import { AGES, MATCH, siteView, topicFor, viewFor, viewLink, returnStop } from './navigation.js';
 
-const PLACES = [['https://malign.io', '🪐', 'Mars'], ['https://malign.io/music.html', '🎵', 'Music'], ['https://malign.me', '🌱', 'Garden'], ['https://malign.tech', '🔧', 'Workshop'], ['https://malign.shop', '🛍️', 'Shop'],
-  ['https://malign.io/roadmap.html', '🧭', 'Journey'], ['https://malign.io/map.html', '🗺️', 'Map'], ['https://malign.io/community.html', '💬', 'Community']];
-/** @type {Record<string, string>} the short name of a page that is not on the route, for its stop */
+const MUSIC = 'https://malign.io/music.html';
 const SHORT = { '⭐': 'Heroes', '✨': 'Muses', '🎵': 'Music' };
+const PLACES = [
+  ['https://malign.io', '🪐', 'Mars'], [MUSIC, '🎵', SHORT['🎵']],
+  ['https://malign.me', '🌱', 'Garden'], ['https://malign.tech', '🔧', 'Workshop'], ['https://malign.shop', '🛍️', 'Shop'],
+  ['https://malign.io/roadmap.html', '🧭', 'Journey'], ['https://malign.io/map.html', '🗺️', 'Map'], ['https://malign.io/community.html', '💬', 'Community'],
+  ['https://malign.io/heroes.html', '⭐', SHORT['⭐']], ['https://malign.io/muses.html', '✨', SHORT['✨']],
+];
 const cls = document.body.classList;
 const page = location.pathname;
 const native = siteView(location.hostname, cls);
@@ -31,7 +34,7 @@ function currentStop() {
   if (page === '/map.html') return ['Pip’s map', 'https://malign.io/map.html', '🗺️'];
   if (/^\/muse/.test(page)) return ['The muses', 'https://malign.io/muses.html', '✨'];
   if (/^\/hero/.test(page)) return ['Unsung Heroes', 'https://malign.io/heroes.html', '⭐'];
-  if (page === '/music.html') return ['Music for SAUL', 'https://malign.io/music.html', '🎵'];
+  if (page === '/music.html') return ['Music for SAUL', MUSIC, '🎵'];
   if (page === '/community.html') return ['Pip’s community', 'https://malign.io/community.html', '💬'];
   return ['Pip’s journey', 'https://malign.io/roadmap.html', '🧭'];
 }
@@ -66,67 +69,122 @@ const top = el('header', { class: 'vn-top' }, [el('div', { class: 'vn-bar' }, [
   ages, compact]),
   el('div', { class: 'vn-wave', 'aria-hidden': 'true' })]);
 
-let places = /** @type {HTMLElement | null} */ (document.querySelector('nav.map'));
-if (places) { const title = document.querySelector('.map-title'); if (title) title.remove(); places.classList.add('vn-places'); }
-else {
-  // A page of Pip's that is not a stop of its own (the heroes, the muses, the music) gets one, just after the map, so
-  // Pip's ship always shows where you are.
-  const stops = PLACES.some(([href]) => href === where[1]) || !where[1] || !SHORT[where[2]] ? PLACES
-    : [...PLACES.slice(0, -1), [where[1], where[2], SHORT[where[2]]], ...PLACES.slice(-1)];
-  places = el('nav', { class: 'map vn-places', 'aria-label': 'Pip’s places' }, stops.map(([href, icon, name]) => el('a', href === where[1] ? { href, 'aria-current': 'page' } : { href }, [`${icon} ${name}`])));
+const ownMap = document.querySelector('nav.map');
+const route = ownMap instanceof HTMLElement ? ownMap : el('nav', { class: 'map', 'aria-label': 'Pip’s places' });
+route.classList.add('vn-places');
+if (ownMap) {
+  document.querySelector('.map-title')?.remove();
+  // The host supplies its own destinations. The map and music are shared across age groups.
+  route.append(el('a', { href: MUSIC }, ['Music']), el('a', { href: 'https://malign.io/map.html' }, ['Map']));
+  if (native === 'teens') route.append(el('a', { href: 'https://malign.io/roadmap.html' }, ['Journey']));
+} else {
+  // On a detail page the current section links back to the whole collection.
+  for (const [href, , name] of PLACES) {
+    const link = el('a', { href }, [name]);
+    if (href === where[1]) link.setAttribute('aria-current', /^\/(hero|muse)-/.test(page) ? 'location' : 'page');
+    route.append(link);
+  }
 }
-// The flight map: the places are stops on Pip's dotted route, and his ship sits on the stop where you are.
-places.classList.add('vn-route');
-// A shared music page and map are available from every age site. Their real href carries the return path.
-if (cls.contains('shop') || cls.contains('community') || native) {
-  const before = places.querySelector('a[aria-current="page"]')?.nextElementSibling || null;
-  const extra = [['music', '🎵 Music'], ['map', '🗺️ Map']];
-  if (native === 'teens') extra.push(['roadmap', '🧭 Journey']);
-  for (const [file, name] of extra) places.insertBefore(el('a', { href: `https://malign.io/${file}.html` }, [name]), before);
+// Keep the page's actual anchors, including their host-specific destinations and later updates.
+// Only this presentation changes. The drawer never generates a destination from a label or fragment.
+const links = [...route.querySelectorAll('a')];
+/** @type {[string, string[]][]} */
+const groups = [
+  ['Play & create', ['Garden', 'Workshop', 'Game', 'Shop', 'Books']],
+  ['Meet & listen', ['Music', 'Heroes', 'Muses', 'Talk corner', 'Community']],
+  ['Find your way', ['Mars', 'Map', 'Journey']],
+];
+/** @type {Record<string, string>} */
+const pictures = { ...Object.fromEntries(PLACES.map(([, icon, name]) => [name, icon])),
+  Books: '📚', 'Talk corner': '💬', Game: '🎮' };
+for (const [heading, labels] of groups) {
+  const section = el('div', { class: 'vn-stops' }, [el('h3', {}, [heading])]);
+  for (const name of labels) {
+    const a = links.find((link) => link.textContent?.trim() === name);
+    if (!a) continue;
+    const here = a.hasAttribute('aria-current');
+    const icon = here ? ship('vn-here') : el('span', { 'aria-hidden': 'true' }, [pictures[name]]);
+    const label = el('span', {}, [name]);
+    if (name === 'Shop') label.className = 'vn-shop-label';
+    a.replaceChildren(icon, label);
+    section.append(a);
+  }
+  if (section.childElementCount > 1) route.append(section);
 }
-const here = places.querySelector('a[aria-current="page"]');
-if (here) here.prepend(ship('vn-here'));
-// On a narrow screen the route scrolls sideways: start with Pip's stop in view.
-function showStop() {
-  if (!(here instanceof HTMLElement) || !places) return;
-  const inset = places.clientWidth < 360 ? 5 : (places.clientWidth - here.offsetWidth) / 2;
-  places.scrollLeft += here.getBoundingClientRect().left - places.getBoundingClientRect().left - inset;
+
+// Five labelled controls fit even when the map has many stops. The music link is live before
+// any click so a new tab carries the right view. On the music page it focuses Play without playing.
+/** @param {string} path */
+const symbol = (path) => drawing('0 0 24 24', '<path d="' + path + '" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>', 'vn-symbol');
+const music = el('a', { class: 'vn-music', href: MUSIC, title: 'Music for SAUL' }, [
+  symbol('M9 17V6L20 3V14M9 10L20 7M9 17a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0M20 14a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0'), SHORT['🎵']]);
+if (page === '/music.html') {
+  music.setAttribute('aria-current', 'page');
+  music.setAttribute('aria-label', 'Music, go to the player');
+  music.addEventListener('click', (e) => {
+    if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    e.preventDefault();
+    document.getElementById('play')?.focus();
+  });
 }
-const creditsButton = el('button', { class: 'vn-credits-open', type: 'button', 'aria-haspopup': 'dialog', title: 'Credits: who made Pip’s places' }, [el('span', { 'aria-hidden': 'true' }, ['🎬']), el('span', { class: 'vn-credits-word' }, ['Credits'])]);
+const explore = el('button', { class: 'vn-explore', type: 'button', 'aria-haspopup': 'dialog', 'aria-expanded': 'false', 'aria-controls': 'vn-view' }, [
+  symbol('M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z'), 'Explore']);
+const creditsButton = el('button', { class: 'vn-credits-open', type: 'button', 'aria-haspopup': 'dialog', title: 'Credits' }, [
+  symbol('M3 8h18v13H3z M3 12h18 M3 8l-1-4 18-3 1 4z M7 4l3 2 M13 3l3 2 M8 8l3 4 M14 8l3 4'), 'Credits']);
 // ---------- the view drawer ----------
 // The age switch again, at the bottom of every page, always in reach: a button that says whose view this is, and a
 // drawer with the four ages, each saying where it leads from here.
 const viewButton = el('button', { class: 'vn-view-open', type: 'button', 'data-tip': 'Change the age view', 'aria-haspopup': 'dialog', 'aria-expanded': 'false', 'aria-controls': 'vn-view', title: 'Switch the view: kids, teens, adults or seniors' }, [
-  el('span', { class: 'vn-view-icon', 'aria-hidden': 'true' }, ['👥']), el('span', { class: 'vn-view-word' }, ['View']), el('span', { class: 'vn-view-caret', 'aria-hidden': 'true' }, ['▴'])]);
+  symbol('M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M4 21v-1a8 6 0 0 1 16 0v1z'), el('span', { class: 'vn-view-word' }, ['View'])]);
 // The drawer is Lovable's design (its port file public/port/view-drawer.html, 16 Dec 2026): a sheet that rises from
 // the bottom over a dimmed page, a modal dialog (the page behind is inert, Tab stays inside, Escape, Close or a tap
 // outside closes it and the focus goes back to the button), four cards that each say where they lead, and on a kids'
 // or teens' page one line that says why two of them wear a padlock.
 const why = el('p', { class: 'vn-view-why', id: 'vn-view-why' }, [el('span', { 'aria-hidden': 'true' }, ['🔒']), ' Grown-ups go through Mars first.']);
-const drawer = el('section', { class: 'vn-view', id: 'vn-view', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'vn-view-title' }, [
-  el('div', { class: 'vn-view-head' }, [el('h2', { class: 'vn-view-title', id: 'vn-view-title' }, ['Who’s flying?']), el('button', { class: 'vn-view-close', type: 'button' }, ['Close'])]),
+const agePanel = el('div', { class: 'vn-age-panel' }, [
   el('ul', { class: 'vn-view-list' }, AGES.map((a) => el('li', {}, [
     el('a', { class: 'vn-view-age', 'data-age': a.key }, [
       el('span', { class: 'vn-view-age-icon', 'aria-hidden': 'true' }, [a.icon]), el('b', {}, [a.name]),
       el('small', {}, [a.who]), el('span', { class: 'vn-view-to' }),
       el('span', { class: 'vn-view-lock', 'aria-hidden': 'true' }, ['🔒'])])]))),
   why]);
+const heading = el('h2', { class: 'vn-view-title', id: 'vn-view-title' }, ['Who’s flying?']);
+const drawer = el('section', { class: 'vn-view', id: 'vn-view', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'vn-view-title' }, [
+  el('div', { class: 'vn-view-head' }, [heading, el('button', { class: 'vn-view-close', type: 'button' }, ['Close'])]),
+  agePanel, route]);
 const scrim = el('div', { class: 'vn-view-scrim', hidden: '' }, [drawer]);
+/** @type {HTMLElement[]} Only restore elements this drawer made inert. */
+const behind = [];
 let opener = viewButton;
 const openView = (/** @type {boolean} */ open) => {
-  compact.setAttribute('aria-expanded', String(open));
-  scrim.hidden = !open; viewButton.setAttribute('aria-expanded', String(open)); cls.toggle('vn-view-on', open);
-  for (const n of document.body.children) if (n !== scrim && n instanceof HTMLElement) n.inert = open;
-  if (open) /** @type {HTMLElement} */ (drawer.querySelector('a[aria-current]') || drawer.querySelector('a')).focus();
-  else (opener.offsetWidth ? opener : viewButton).focus();
+  const browsing = opener === explore;
+  const panel = browsing ? route : agePanel;
+  route.hidden = !browsing;
+  agePanel.hidden = browsing;
+  heading.textContent = browsing ? 'Explore with Pip' : 'Who’s flying?';
+  scrim.hidden = !open;
+  cls.toggle('vn-view-on', open);
+  for (const button of [compact, viewButton, explore]) button.setAttribute('aria-expanded', String(open && button === opener));
+  if (open) {
+    for (const n of document.body.children) if (n instanceof HTMLElement && n !== scrim && !n.inert) behind.push(n);
+  }
+  for (const n of behind) n.inert = open;
+  if (open) {
+    drawer.scrollTop = 0;
+    const stop = panel.querySelector('a[aria-current]') || panel.querySelector('a');
+    if (stop instanceof HTMLElement) stop.focus();
+  } else {
+    behind.length = 0;
+    (opener.offsetWidth ? opener : viewButton).focus();
+  }
 };
-for (const button of [compact, viewButton]) button.addEventListener('click', () => { opener = button; openView(true); });
+for (const button of [compact, viewButton, explore]) button.addEventListener('click', () => { opener = button; openView(true); });
 /** @type {HTMLElement} */ (drawer.querySelector('.vn-view-close')).addEventListener('click', () => openView(false));
 // a choice on this same page (an island of the map) closes the drawer; one elsewhere flies there
 drawer.addEventListener('click', (e) => {
   const link = /** @type {Element} */ (e.target).closest('a');
   if (!link || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
-  if (link.hasAttribute('aria-current')) e.preventDefault(); // keep any unfinished drawing or puzzle
+  if (link.getAttribute('aria-current') === 'page') e.preventDefault(); // keep any unfinished drawing or puzzle
   openView(false);
 });
 scrim.addEventListener('click', (e) => { if (e.target === scrim) openView(false); });
@@ -134,20 +192,27 @@ addEventListener('keydown', (e) => {
   if (scrim.hidden) return;
   if (e.key === 'Escape') { openView(false); return; }
   if (e.key !== 'Tab') return;
-  const stops = /** @type {HTMLElement[]} */ ([...drawer.querySelectorAll('a[href], button')]);
+  const stops = /** @type {HTMLElement[]} */ ([...drawer.querySelectorAll('a[href], button')].filter((n) => !n.closest('[hidden]')));
   const first = stops[0], last = stops[stops.length - 1];
   if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
   else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
 });
-const hud = el('footer', { class: 'vn-hud' }, home ? [places, viewButton, creditsButton] : [
-  el('a', { class: 'vn-back', href: 'https://malign.io', 'aria-label': 'Back to Mars, the crossroads' }, [drawing('0 0 24 24', '<path d="M15 4 7 12l8 8" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>', 'vn-back-arrow'), 'Back']),
-  places, viewButton, creditsButton]);
+const actions = [music, explore, viewButton, creditsButton];
+if (!home) actions.unshift(el('a', { class: 'vn-back', href: 'https://malign.io', 'aria-label': 'Back to Mars, the crossroads' }, [
+  symbol('M11 4 3 12l8 8 M3 12h18'), 'Back']));
+const hud = el('footer', { class: 'vn-hud' }, actions);
 document.body.prepend(top); document.body.append(hud, scrim);
-// On the crossroads the footer's links to Pip's places now live in the bottom bar: the same links, in one place.
-if (home) { const there = new Set([...places.querySelectorAll('a')].map((a) => a.getAttribute('href'))); for (const a of document.querySelectorAll('.foot .links a, .foot > a')) { const href = a.getAttribute('href') || ''; if (there.has(href) || there.has(new URL(href, 'https://malign.io/').href)) a.remove(); } }
+// Keep the tributes independently accessible from the crossroads.
+if (home) {
+  const there = new Set(links.map((a) => a.getAttribute('href')));
+  for (const a of document.querySelectorAll('.foot .links a, .foot > a')) {
+    const href = a.getAttribute('href') || '';
+    if (!/heroes|muses/.test(href) && (there.has(href) || there.has(new URL(href, 'https://malign.io/').href))) a.remove();
+  }
+}
 // The page keeps clear of both bars, whatever their height on this screen.
 const fit = () => { document.documentElement.style.setProperty('--vn-top', `${top.offsetHeight}px`); document.documentElement.style.setProperty('--vn-hud', `${hud.offsetHeight}px`); };
-new ResizeObserver(fit).observe(top); new ResizeObserver(fit).observe(hud); fit(); showStop();
+new ResizeObserver(fit).observe(top); new ResizeObserver(fit).observe(hud); fit();
 
 // Keep Pip's help button in the reading order. On narrow screens the ship stays beside the
 // announcement instead of floating over the bottom of the board or the text being read.
@@ -219,10 +284,10 @@ let departure = 0;
 const cancelDeparture = () => { clearTimeout(departure); cls.remove('vn-warping'); };
 addEventListener('pagehide', cancelDeparture);
 addEventListener('hashchange', cancelDeparture);
-for (const bar of [top, hud]) bar.addEventListener('click', (event) => {
+for (const bar of [top, hud, scrim]) bar.addEventListener('click', (event) => {
   const e = /** @type {MouseEvent} */ (event);
   const a = /** @type {HTMLAnchorElement | null} */ (/** @type {Element} */ (e.target).closest('a[href]'));
-  if (!a || e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button !== 0 || a.target) return; // a new tab or window: let the link be a link
+  if (!a || (bar === scrim && !route.contains(a)) || e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button !== 0 || a.target) return; // a new tab or window: let the link be a link
   const to = new URL(a.href, location.href);
   if (!(to.origin === location.origin || PIP.test(to.hostname))) return; // somewhere else: an ordinary link
   if (to.origin === location.origin && to.pathname === location.pathname && to.hash) return; // a place on this same page
@@ -248,17 +313,21 @@ const came = flight && flight[1] !== undefined ? Number(flight[1]) : -1;
 if (flight) history.replaceState(history.state, '', location.pathname + location.search + (age && !native ? `#view-${age}` : ''));
 // Set real destinations before a click. Never rewrite a link from its previous view, especially after Back.
 const shared = [...document.links]
-  .filter((a) => (a.hostname === 'malign.io' || a.hostname === 'malign.shop') && (!a.hash || /^#adults-(earth|music)$/.test(a.hash)) && !a.hasAttribute('aria-current'))
+  .filter((a) => (a.hostname === 'malign.io' || a.hostname === 'malign.shop') && (!a.hash || /^#adults-(earth|music)$/.test(a.hash)) && a.getAttribute('aria-current') !== 'page')
   .map((a) => ({ a, href: a.href }));
 function showView() {
   age = viewFor(native || shopView, page, location.hash);
   cls.toggle('vn-larger', age === 'seniors');
   const young = age === 'kids' || age === 'teens';
+  const shop = route.querySelector('.vn-shop-label');
+  if (shop) shop.textContent = young ? 'Idea box' : 'Shop';
   const now = AGES.find((a) => a.key === age);
   why.hidden = !young || topic === 'map' || reading;
   compact.textContent = `${now?.name || 'View'} ▾`;
   for (const button of [compact, viewButton]) button.setAttribute('aria-label', now ? `Switch view, currently ${now.name}` : 'Switch view');
-  /** @type {HTMLElement} */ (viewButton.querySelector('.vn-view-icon')).textContent = now?.icon || '👥';
+  for (const link of [music, ...links]) {
+    if (link.getAttribute('aria-current') === 'page') link.setAttribute('href', location.href);
+  }
   /** @type {HTMLElement} */ (viewButton.querySelector('.vn-view-word')).textContent = now?.name || 'View';
   for (const a of AGES) {
     const mine = a.key === age && !(topic === 'shop' && !native && !bookshop);
