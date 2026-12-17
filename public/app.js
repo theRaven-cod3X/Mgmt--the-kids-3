@@ -15,6 +15,7 @@ import { filmArt } from './film-art.js';
 import { icon, groupNavigation, locationLabel, paintMusic, showPersistence, trapTab } from './stage.js';
 import { mountPractice } from './practice.js';
 import { sound } from './sound.js';
+import { publicIdentity, eligible, publication, shareMessage, reviewDialog } from './share.js';
 import { handleFor } from './handle.js';
 import { api } from './api.js';
 import { availableWallets, connectWallet, shortAddress, signMessage, WALLETS } from './wallet.js';
@@ -52,7 +53,7 @@ function voiceDay(day) {
  */
 /**
  * The game just finished, as the result screen shows it: the record, plus what is only shown and never stored.
- * @typedef {GameRecord & { pip: string | null, waiting: boolean, fullLevels: string, facts?: import('./traits.js').Facts | null, stickers?: string[] }} LastGame
+ * @typedef {GameRecord & { record: GameRecord, shareState?: string, pip: string | null, fullLevels: string, facts?: import('./traits.js').Facts | null, stickers?: string[] }} LastGame
  */
 /**
  * Any game a picture can be made of: one from this device or one from the gallery. Only `id` is always there.
@@ -870,7 +871,7 @@ function kindPicker(initial, onChange, { allowCrypto = true } = {}) {
 
 // How a player appears on the leaderboard: their public nickname or made-up name, then their player number.
 /** @param {Player} me */
-const boardName = (me) => { const base = (kindsOf(me).includes('public') && me.name) || handleFor(me.tag); return me.userId ? `${base.replace(/\s+\d+$/, '').replace(/\s+/g, '')}_${me.userId}` : base; };
+const boardName = (me) => publicIdentity(me).handle;
 // ---------- state ----------
 /**
  * A board on the screen that a running world or drawing is shown on.
@@ -1671,7 +1672,6 @@ const pages = {
         me = store.create(d.name, 'ok', d.kind, d.band); d.id = me.id; welcoming = me;
       }
       Object.assign(me, { profileTypes: kinds, profileType: kinds[0] || null, team: d.team, color: TEAM_COLORS[/** @type {string} */ (d.team)], nameToken: d.nameToken, nameRejected: null });
-      if (kinds.includes('public')) me.share = true;
       store.save();
       return me;
     };
@@ -1985,7 +1985,7 @@ const pages = {
         message];
     // Sharing is opt-in: the box starts unticked for a new player, and an unticked player's games are never sent.
     const googleBody = [...accountOptions(me),
-      el('label', { class: 'check' }, [el('input', { id: 'share', type: 'checkbox', checked: !!me.share && !!me.session, disabled: !me.session, onchange: (e) => { me.share = /** @type {HTMLInputElement} */ (e.target).checked; store.save(); } }), el('span', { text: t('Add my mosaics to the public gallery') })]),
+      el('label', { class: 'check' }, [el('input', { id: 'share', type: 'checkbox', checked: !!me.share && !!me.session, disabled: !me.session, onchange: (e) => { me.share = /** @type {HTMLInputElement} */ (e.target).checked; store.save(); } }), el('span', { text: t('Allow sharing') + ' · ' + t('Review each result before sharing it.') })]),
       me.session ? null : el('small', { class: 'soft', text: t('Only signed-in players can share games. Without it, everything stays on this device.') })];
     // One way of keeping a player: a drawing, a name, one line. With a `body` it unfolds when tapped.
     /** @param {string} key @param {string} art @param {string} title @param {string} line @param {Child[] | null} body @param {boolean} chosen */
@@ -2016,7 +2016,7 @@ const pages = {
   },
 
   play() {
-    const s = game.screen, me = /** @type {Player} */ (store.current());
+    const s = game.screen;
     if (s === 'opponent') {
       // Who to play against: three cards with a drawing each. The last choice is remembered, so the green arrow is
       // ready at once; the cards only choose, the arrow goes on, like everywhere else in a game.
@@ -2036,7 +2036,7 @@ const pages = {
         roundHead(stepper(0, t('Opponent'))), el('h1', { text: t('Who do you play against?') }),
         rivals,
         el('div', { class: 'fineprint', role: 'note' }, [
-          el('p', { text: me && me.share ? t('When a game ends, its two drawings, your prophecy and its mosaic are saved in our database under a random player tag. Your nickname is never sent.') : t('Your games stay on this device. Nothing is saved in our database unless you add your mosaics to the public gallery.') }),
+          el('p', { text: t('Nothing is published automatically.') + ' ' + t('Only shared games count on the public leaderboard.') }),
         ]),
       ], 'step');
     }
@@ -2064,7 +2064,7 @@ const pages = {
         choices,
         el('p', { text: growing ? t('Your drawings have joined {name}’s world: {n} by {n} squares and up to {c} generations. Does life continue, or die out? {ai} takes the other side.', { name: /** @type {ParentWorld} */ (game.parent).name || t('a player'), n: worldSize, c: sizes(game.level).cap, ai: AI_NAME })
           : t('Your two drawings are on the 32 by 32 board. Does life continue, or die out? Whatever you choose, {ai} takes the other side. Decide before anything moves.', { ai: AI_NAME }) }),
-        me.share ? el('small', { class: 'soft', text: t('Your mosaic will join the public gallery, without your name.') }) : null,
+        el('small', { class: 'soft', text: t('Nothing is published automatically.') }),
       ], board);
     }
     // result
@@ -2090,12 +2090,13 @@ const pages = {
           el('p', { text: t('No more input from anyone. The rules decide.') })]),
       ], board);
     }
+    const outcome = el('p', { class: 'round-outcome', text: run.alive ? t('Life continues') : t('Life dies out') });
     if (game.versus) { // against a human: the two prophecies are compared, and Pip says a word about how it went
       const d = duel(/** @type {LastGame} */ (game.last));
       view.mosaic(/** @type {LastGame} */ (game.last).fullLevels || /** @type {LastGame} */ (game.last).levels, /** @type {LastGame} */ (game.last).right);
       setHud(resultBar());
       return twoColumns([
-        roundHead(kicker(t('Mosaic saved on this device'))), el('h1', { text: d.text }),
+        roundHead(kicker(saveLabel())), el('h1', { text: d.text }), outcome,
         el('div', { class: 'pip-says' }, [el('div', { class: 'pip-face', html: pipFace(t('Pip, a little ghost with antennae'), pipBody(pipBet())) }), el('p', { text: t(pipLine(d.won === null ? 'neutral' : d.won ? 'win' : 'lose', run.alive, store.current() && /** @type {Player} */ (store.current()).ageGroup)) })]),
         el('p', { class: 'soft small', text: t('Games against humans stay on this device and do not count on the leaderboard.') }),
         el('div', { class: 'stats' }, [stat(t('You said'), said(game.guess === 'lives')), stat(t('They said'), said(game.versus.guess === 'lives')), stat(t('Generations'), String(run.gen))]),
@@ -2107,15 +2108,16 @@ const pages = {
     const me_ = /** @type {Player} */ (store.current()), tally = score(me_);
     // Pip's built-in line for this outcome and age group, used when no AI reply came back.
     const builtIn = t(pipLine(last.right ? 'win' : 'lose', run.alive, store.current() && /** @type {Player} */ (store.current()).ageGroup));
-    const pipSays = last.waiting ? t('Pip is thinking…') : last.pip || builtIn;
+    const pipSays = last.pip || builtIn;
     return twoColumns([
-      roundHead(kicker(last.shared ? t('Mosaic saved to the gallery') : t('Mosaic saved on this device'))),
-      el('h1', { text: last.right ? t('Yes, you’re right.') : t('No, you lose.') }),
+      roundHead(kicker(last.shared ? t('Mosaic saved to the gallery') : saveLabel())),
+      el('h1', { text: last.right ? t('Yes, you’re right.') : t('{ai} won', { ai: AI_NAME }) }), outcome,
       el('div', { class: 'scoreline ' + (last.right ? 'won' : 'lost'), role: 'img', 'aria-label': t('Wins against {ai}: {w} of {n} games.', { ai: AI_NAME, w: tally.wins, n: tally.games }) }, [
         faceEl(moodOf(tally.wins, tally.games), (name) => t('Mood: {m}', { m: t(name) })), el('span', { text: `${t('You')} ${tally.wins}` }), el('span', { class: 'dash', text: '–' }), el('span', { text: `${tally.games - tally.wins} ${AI_NAME}` })]),
-      el('div', { class: 'pip-says' }, [el('div', { class: 'pip-face', html: pipFace(t('Pip, a little ghost with antennae'), pipBody(pipBet())) }), el('p', { role: 'status', class: last.waiting ? 'progress' : null, text: pipSays })]),
+      el('div', { class: 'pip-says' }, [el('div', { class: 'pip-face', html: pipFace(t('Pip, a little ghost with antennae'), pipBody(pipBet())) }), el('p', { role: 'status', text: pipSays })]),
       el('p', { class: 'soft small', text: t('The mosaic shows where cells lived, darkest where they are still alive.') + ' ' + (last.right ? t('Blue means you beat {ai}.', { ai: AI_NAME }) : t('Terracotta means {ai} beat you.', { ai: AI_NAME })) }),
       el('div', { class: 'stats' }, [stat(t('You said'), said(game.guess === 'lives')), stat(t('{ai} said', { ai: AI_NAME }), said(game.guess !== 'lives')), stat(t('Generations'), String(run.gen)), stat(t('Game ID'), last.id)]),
+      shareControls(me_, last),
       last.facts ? factsView(last.facts) : null,
       // New stickers as their animals' pictures (their names are read out), and the way to the book.
       el('p', { class: 'stickers-line small' }, [...(last.stickers && last.stickers.length ? [
@@ -2257,13 +2259,13 @@ const pages = {
       el('div', { class: 'actions' }, [link(t('Nickname and colour'), '#you'), link(me.pin ? t('Change PIN') : t('Choose your PIN'), '#pin'), link(t('Add a friend'), '#new', 'primary'), link(t('Community board'), '#leaderboard'), link(t('Share the game'), '#invite')]),
       el('p', { class: 'soft' }, [t('What matters to you most?') + ' ' + (me.value ? valueLabel(me.value) : '…') + '. ', el('a', { href: '#matters', text: t('Change my answer') })]),
       el('h2', { class: 'section small', text: t('How you are remembered') }),
-      kindPicker(kindsOf(me), (picks) => { me.profileTypes = picks; me.profileType = picks[0] || null; if (picks.includes('public')) { me.share = true; shareBox.checked = true; } store.save(); }, { allowCrypto: isAdult(me) }),
+      kindPicker(kindsOf(me), (picks) => { me.profileTypes = picks; me.profileType = picks[0] || null; store.save(); }, { allowCrypto: isAdult(me) }),
       el('h2', { class: 'section small', text: t('Friends') }),
       button(t('Switch player'), choosePlayer),
       el('h2', { class: 'section small', text: t('Messages') }),
       el('p', { class: 'progress', text: t('Messages are coming soon.') }),
       el('h2', { class: 'section small', text: t('My data') }),
-      el('label', { class: 'check' }, [shareBox, el('span', { text: t('Add my mosaics to the public gallery') })]),
+      el('label', { class: 'check' }, [shareBox, el('span', { text: t('Allow sharing') + ' · ' + t('Review each result before sharing it.') })]),
       el('div', { class: 'actions' }, [link(me.wallet ? t('Wallet') + ': ' + shortAddress(me.wallet) : t('Connect a wallet'), '#wallet'), button(t('Erase this player and their games'), erase, 'clay')]), status,
     ], el('div', { class: 'saved' }, me.games.slice(0, 12).map((g) => mosaicCanvas(g.levels, g.right, `${t('Game')} ${g.id}`))));
   },
@@ -2506,7 +2508,7 @@ const pages = {
     const name = /** @type {HTMLInputElement} */ (el('input', { id: 'hero-name', type: 'text', maxlength: 60, value: saved.name, autocomplete: 'off' }));
     const why = /** @type {HTMLTextAreaElement} */ (el('textarea', { id: 'hero-why', rows: 4, maxlength: 400 })); why.value = saved.why;
     const status = el('p', { class: 'soft', role: 'status' });
-    const save = () => { me.hero = { name: name.value.trim(), why: why.value.trim() }; store.save(); status.textContent = t('Saved on this device. It is never sent anywhere.'); };
+    const save = () => { me.hero = { name: name.value.trim(), why: why.value.trim() }; status.textContent = store.save() ? t('Saved on this device. It is never sent anywhere.') : t('Could not save your changes on this device.'); };
     stepBar({ back: () => go('friends'), next: save, nextLabel: t('Save'), nextIcon: 'check' });
     return column([
       kicker(t('Show me your heroes')), el('h1', { text: t('Who is your hero, and why?') }),
@@ -2549,10 +2551,10 @@ const pages = {
   // Everything that is not the game itself lives on this one page, so the top bar is the only navigation.
   about() {
     const privacy = [
-      plain('Players, nicknames and the age answer stay on this device. They are never sent to us.'),
+      t('Nothing is published automatically.'),
       plain('We do not fingerprint devices or people, and we set no tracking cookies.'),
-      withAge(plain('Players under 16 cannot play here, and nothing about them leaves the device.')),
-      plain('Your games stay on this device unless you sign in (with Google, MetaMask, or a name and a password) and choose to add your mosaics to the public gallery. Only then do we save the two drawings, the prophecy and the mosaic. You can change this under Players.'),
+      t('The game is for ages 18 and over.'),
+      plain('Your games stay on this device unless you sign in (with Google, MetaMask, or a name and a password) and choose to add your mosaics to the public gallery. Only then do we save the two drawings, the prophecy and the mosaic. Switch on Allow sharing under Players to see the Share button. Review and confirm each result separately.'),
       plain('Each player sets a 4-digit PIN. It stays on this device as a scrambled code, never the digits.'),
       plain('New players take a quick bot check from Cloudflare (Turnstile). Its answer (possibly human, not verified, or an AI by its own word) is kept only if you sign in with Google.'),
       plain('Signing in with Google: Google checks your password and two-step verification. We keep a scrambled form of your Google account number, your random player tag and number, and the bot-check answer with its date. Never your email, name or photo.'),
@@ -3409,7 +3411,7 @@ function prophesy(guess) {
   runWorld();
 }
 
-async function finish() {
+function finish() {
   clearInterval(game.timer);
   const me = /** @type {Player} */ (store.current()), run = /** @type {World} */ (game.run); // a world finishes only for a player
   const small = game.small.join(''), big = game.big.join('');
@@ -3419,7 +3421,7 @@ async function finish() {
   const record = { id: newGameId(), small, big, guess: /** @type {Guess} */ (game.guess), right: (game.guess === 'lives') === run.alive, generations: run.gen, levels: run.size > N ? shrinkLevels(levels, run.size) : levels,
     at: new Date().toISOString(), shared: false, deleteToken: null, level: game.level, size: run.size, parent: game.parent ? game.parent.id : null, ...(game.parent ? { parentPublic: game.parent.isPublic } : {}), team: teamOf(me) };
   if (game.versus) record.versus = true; // against a human: kept on the device, never sent
-  const reply = { pip: null, waiting: me.share && !!me.session && !game.versus }; // Pip's words are shown, not stored
+  const reply = { record, pip: null }; // The disclosure and pending request belong to this round only.
   // The world's facts, measured on this device: shown with the result, never stored, never about the player.
   let facts = null;
   try { facts = worldFacts(run, startBoard()); } catch { facts = null; }
@@ -3435,36 +3437,60 @@ async function finish() {
   sound.verdict(game.versus ? duel(shown).won !== false : record.right);
   buzz((game.versus ? duel(shown).won !== false : record.right) ? [30, 60, 30] : [120]);
   render();
-  announce(`${game.versus ? duel(shown).text : record.right ? t('Yes, you’re right.') : t('No, you lose.')} ${t('The world ended after {g} generations with {n} cells alive.', { g: run.gen, n: population(run.board) })}`);
-  if (!me.share || !me.session || game.versus) return; // only registered players' games leave the device
-  try { // the server replays the game itself and hands back the official game ID
-    await ensureNameApproval(me);
-    const saved = await api.saveGame({ small, big, guess: game.guess, tag: me.tag, language: language(), answers: me.shareValue && me.value ? { value: me.value, ageGroup: me.ageGroup || undefined } : undefined, wallet: me.wallet || undefined,
-      team: teamOf(me) || undefined, userId: me.userId || undefined, parent: game.parent ? game.parent.id : undefined,
-      ...(kindsOf(me).includes('public') && me.name && me.nameToken ? { public: true, name: me.name, nameToken: me.nameToken } : {}) }, me.session);
-    // The checking goes both ways: this device ran the game itself, and the server must have reached the same end.
-    // If it did not, the server's copy is taken back and the game stays on this device only.
-    if (saved.right !== record.right || saved.generations !== record.generations || saved.guess !== record.guess) {
-      api.deleteGame(saved.id, saved.deleteToken).catch(() => {});
-      throw new Error('The server and this device disagree about how the game ended.');
-    }
-    if (kindsOf(me).includes('public') && me.name && !saved.name) { me.nameToken = null; store.save(); } // the approval ran out: checked again next time
-    const localId = record.id;
-    Object.assign(record, { id: saved.id, shared: true, deleteToken: saved.deleteToken });
-    if (me.stickers) for (const k of Object.keys(me.stickers)) if (me.stickers[k] === localId) me.stickers[k] = saved.id; // the world's official ID
-    measured.add(`${me.id}:${saved.id}`);
-    store.save();
-    shown.pip = saved.pip;
-  } catch (error) { if (/** @type {import('./api.js').ApiError} */ (error).status === 401) { me.session = null; store.save(); } /* offline or signed out: the game stays on this device and Pip uses a built-in line */ }
-  shown.waiting = false;
-  if (game.last === shown && currentRoute() === 'play' && game.screen === 'result') render();
+  announce(`${game.versus ? duel(shown).text : record.right ? t('Yes, you’re right.') : t('{ai} won', { ai: AI_NAME })} ${t('The world ended after {g} generations with {n} cells alive.', { g: run.gen, n: population(run.board) })}`);
 }
 
-// A public nickname is shown only with the server's approval; a refused one sends the player to choose another.
-/** @param {Player} me */
-async function ensureNameApproval(me) {
-  if (!kindsOf(me).includes('public') || !me.name || me.nameToken) return;
-  try { const r = await api.checkNickname(me.name); if (r.ok) { me.name = /** @type {string} */ (r.name); me.nameToken = r.token; me.nameRejected = null; } else me.nameRejected = r.suggestion; store.save(); } catch { /* next time */ }
+// Playback and leaving a round never imply permission to publish it.
+function saveLabel() {
+  return store.persistence() === 'saved' ? t('Mosaic saved on this device') : t('Only available until you leave this page.');
+}
+
+/** @param {Player} me @param {LastGame} last */
+function shareControls(me, last) {
+  const record = last.record;
+  if (record.shared || record.versus || store.persistence() !== 'saved') return null;
+  const state = last.shareState;
+  const canSend = eligible(me, record) && !['pending', 'unknown'].includes(state || '');
+  if (!canSend && !state) return null;
+  const sameResult = () => !youngDoor && store.list().includes(me) && store.persistence() === 'saved' && store.current() === me &&
+    currentRoute() === 'play' && game.last === last && game.screen === 'result' && !game.replaying;
+  const box = el('div', { class: 'result-share' });
+  const open = el('button', { type: 'button', class: 'btn share-open', 'data-tip': t('Review each result before sharing it.'),
+    text: t('Share'), 'data-focus': 'share-result', onclick: () => {
+      if (!sameResult() || !eligible(me, record) || last.shareState === 'pending') return;
+      const session = me.session;
+      const request = publication(me, record, language(), sameResult, api);
+      const dialog = reviewDialog(request.preview, me.value ? valueLabel(me.value) : '', async () => {
+        if (!sameResult() || !box.isConnected || last.shareState === 'pending') return;
+        last.shareState = 'pending';
+        open.setAttribute('disabled', '');
+        status.textContent = shareMessage('pending');
+        const result = await request.confirm();
+        last.shareState = result.state;
+        if (result.saved && store.list().includes(me) && me.games.includes(record)) {
+          const saved = result.saved, localId = record.id;
+          Object.assign(record, { id: saved.id, shared: true, deleteToken: saved.deleteToken });
+          if (me.stickers) for (const k of Object.keys(me.stickers)) if (me.stickers[k] === localId) me.stickers[k] = saved.id;
+          measured.add(me.id + ':' + saved.id);
+          last.pip = saved.pip;
+          store.save();
+        } else if (result.state === 'expired' && me.session === session) {
+          me.session = null; store.save();
+        }
+        if (sameResult()) {
+          render();
+          announce(shareMessage(result.state));
+          if (result.saved) view.focus({ preventScroll: true });
+        }
+      });
+      box.append(dialog);
+      dialog.showModal();
+    } });
+  const status = el('p', { role: 'status', text: state ? shareMessage(state) : t('Only on this device until you share it.') });
+  if (canSend) box.append(open);
+  if (state === 'unknown') box.append(el('a', { href: '#gallery', text: t('Gallery') }));
+  box.append(status);
+  return box;
 }
 
 // ---------- the two fixed buttons of the bottom bar ----------
