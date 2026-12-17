@@ -10,7 +10,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRun, createWorld, mosaic, newGameId, place, placeContinued, sizes, MAX_LEVEL, TEAMS, colorOf, endState, fromDigits, shrinkLevels } from '../public/life.js';
 import { worldFacts } from '../public/traits.js';
-import { AGE_GROUPS, VALUES, LANGUAGES, MILESTONE, PRIVACY_CONTACT } from '../public/config.js';
+import { AGE_GROUPS, VALUES, LANGUAGES, MILESTONE, PRIVACY_CONTACT, SITES } from '../public/config.js';
+import { seniorLink } from '../public/views.js';
 import { createPipWriter, createPipChat, CHAT_TURNS, CHAT_TEXT_MAX } from './pip.js';
 import { openPipLibrary } from './pip-library.js';
 import { pipTopic, preparedQuestion } from '../public/pip-chat.js';
@@ -106,6 +107,24 @@ const TYPES = { '.pdf': 'application/pdf', '.html': 'text/html; charset=utf-8', 
 // The Android app (Tauri) serves the game's files itself and calls this API from its own origin.
 const APP_ORIGINS = new Set(['tauri://localhost', 'http://tauri.localhost', 'https://tauri.localhost']);
 const NO_CACHE = new Set(['.html', '.webmanifest']);
+
+// The forum and guide have no client script. Apply the same reading preference as setupViews
+// to their static page links. Leave section jumps, explicit choices and other sites untouched.
+// Relative links must stay on the visitor's host, including www. No request values enter the HTML.
+/** @param {string} html */
+function largerDemo(html) {
+  const base = SITES.crypto + '/';
+  /** @param {string} original @param {string} anchor @param {string} href */
+  function largerLink(original, anchor, href) {
+    const local = href === './' || /^[a-z-]+\.html(?:#[a-z-]+)?$/.test(href);
+    const crossroads = href.startsWith(SITES.crossroads + '/') && !href.includes('?') && href.endsWith('.html');
+    if (!local && !crossroads) return original;
+    const to = seniorLink(new URL(href, base), SITES.crypto);
+    return anchor + (local ? to.replace(base, href === './' ? './' : '') : to) + '"';
+  }
+  return html.replace('<html lang="en">', '<html lang="en" class="slow calm">')
+    .replace(/(<a\b[^>]*? href=")([^"]+)"/g, largerLink);
+}
 
 /** @type {(length: number) => RegExp} */
 const bits = (length) => new RegExp(`^[01]{${length}}$`);
@@ -983,12 +1002,9 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
     if (!full_.startsWith(PUBLIC + path.sep)) { res.writeHead(403); return res.end(); }
     let data;
     try { data = await readFile(full_); } catch { res.writeHead(404, { 'content-type': 'text/plain', 'cache-control': 'no-cache' }); return res.end('Not found'); }
-    // Both demos are script-free. Keep the larger reading style when a section replaces #seniors.
-    // Only fixed strings from these pages are changed. The ETag below covers the resulting bytes.
+    // Keep the larger reading style when a section replaces #seniors. The ETag covers the final bytes.
     if ((url.pathname === '/forum.html' || url.pathname === '/wiki.html') && url.searchParams.get('slow') === '1') {
-      data = Buffer.from(data.toString('utf8')
-        .replace('<html lang="en">', '<html lang="en" class="slow calm">')
-        .replaceAll('href="forum.html#room-', 'href="forum.html?slow=1#room-'));
+      data = Buffer.from(largerDemo(data.toString('utf8')));
     }
     // The page itself is checked with the server on every visit; its other files may be reused for a few minutes.
     // Either way an unchanged file is answered with 304 and no body.
