@@ -226,6 +226,8 @@ test('Firestore store over the REST API: signs in with a service account and ret
     await scenario(createFirestoreStore({ client }));
     assert.equal(fake.seen.tokens, 1, 'the access token is reused');
     assert.equal(fake.seen.aborted, 1, 'one transaction was aborted and tried again');
+    assert.ok(fake.seen.requests.some(r => r.method === 'POST' && r.path.endsWith(':batchGet') &&
+      JSON.parse(r.body).transaction), 'transactional reads use the emulator-compatible request body');
     assert.equal(memory.docs.has('players/' + A), false, 'an erased player leaves no document behind');
     // The browser-facing secrets never reach Firestore: no request carries the delete token, only its hash.
     assert.equal(fake.seen.requests.some((r) => r.body.includes('deleteToken')), false);
