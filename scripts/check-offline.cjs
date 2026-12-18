@@ -130,6 +130,9 @@ async function run() {
       await drawer.getByRole('link', { name: 'Books', exact: true }).press('Enter');
       await page.locator('html.slow .codes-links').waitFor();
       assert.equal(page.url(), base + '/books.html?slow=1');
+      const community = page.locator('.codes-foot').getByRole('link', { name: /Community/ });
+      assert.equal(await community.evaluate(link => link.href), base + '/community.html?slow=1');
+      assert.ok(await community.evaluate(link => link.getBoundingClientRect().height >= 44), 'Books footer has a full touch target');
       await page.locator('.codes-links').getByRole('link', { name: 'Community', exact: true }).click();
       await page.locator('html.slow .codes-links').waitFor();
       assert.equal(page.url(), base + '/community.html?slow=1');
