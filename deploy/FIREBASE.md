@@ -94,6 +94,14 @@ a disposable account. Delete the game account first, then use About → Delete F
 Firebase changes do not revoke independent game sessions automatically. Review privacy disclosures,
 support and incident procedures before launch. Apply the project's release and rollback checks.
 
+### Verify wallet erasure before switching stores
+
+Check the collection-scoped single-field indexes for equality on `mosaics.wallet` and
+`accounts.wallet`. The previous exemption on `mosaics.wallet` prevented lookup during DAO
+departure. Wait for the approved index to be ready and use a disposable signed wallet to verify
+that leaving clears both addresses and removes the games from the crypto filter. The offline
+Firestore fixture cannot test index availability. Keep direct client access denied.
+
 ### Verify shared worlds before switching stores
 
 Use the approved game database only. A signed-in adult’s Share can add a schema 1 `world_facts`

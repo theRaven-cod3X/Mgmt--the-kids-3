@@ -5,11 +5,12 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { createServer } from '../server/server.js';
+import { withPrefix } from '../public/bech32.js';
 import { gameProof } from '../server/dao.js';
 import { openStore } from '../server/storage/index.js';
 import { createSqliteStore } from '../server/storage/sqlite.js';
 import { memoryFirestore, startFakeFirestore } from './support/fake-firestore.js';
-import { pipOptions, pipPost, pipSignIn } from './support/pip-session.js';
+import { pipOptions, pipPost, pipSignIn, pipWallet } from './support/pip-session.js';
 
 const block = { small: '11000000'.repeat(2) + '0'.repeat(48), big: '0'.repeat(256), guess: 'lives' };
 
@@ -123,4 +124,17 @@ test('SQLite opens legacy games without backfilling metadata or altering fingerp
   const game = await reopened.getGame('L-AAAAAA');
   assert.equal(game.proof, 'a'.repeat(64));
   assert.equal(Object.hasOwn(game, 'worldFacts'), false);
+});
+
+test('anonymous mode never stores a typed wallet, even alongside a signed-in Share', async t => {
+  const store = createSqliteStore({ dbPath: ':memory:' });
+  const api = await gameServer(t, store, false);
+  const wallet = withPrefix(pipWallet().address, 'cosmos');
+  for (const session of [undefined, await pipSignIn(api)]) {
+    const response = await pipPost(api, '/mosaics', { ...block, wallet }, session);
+    assert.equal(response.status, 201);
+    const game = await response.json();
+    assert.equal(game.crypto, false);
+    assert.equal((await store.getGame(game.id)).wallet, null);
+  }
 });

@@ -136,6 +136,8 @@ async function scenario(store) {
   await store.saveAccount(holder);
   await store.forgetWallet(gone);
   assert.equal((await store.getGame(withWallet.id))?.wallet, null);
+  assert.equal((await store.getGame(withWallet.id))?.crypto, false);
+  assert.ok(!(await store.listGames({ kinds: ['crypto'] })).some(g => g.id === withWallet.id));
   assert.equal((await store.getAccount('acc-w'))?.wallet, null);
 
   // Sessions: ending an account's others keeps the one named, and touches no other account.

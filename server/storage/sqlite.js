@@ -267,7 +267,7 @@ export function createSqliteStore({ dbPath }) {
     async saveSession(s) { db.prepare('INSERT INTO sessions (hash, account_id, expires_at) VALUES (?, ?, ?)').run(s.hash, s.accountId, s.expiresAt); },
     async getSession(hash) { const r = /** @type {{ hash: string, account_id: string, expires_at: string } | undefined} */ (db.prepare('SELECT * FROM sessions WHERE hash = ?').get(hash)); return r ? { hash: r.hash, accountId: r.account_id, expiresAt: r.expires_at } : null; },
     async deleteSession(hash) { db.prepare('DELETE FROM sessions WHERE hash = ?').run(hash); },
-    async forgetWallet(address) { tx(() => { db.prepare('UPDATE mosaics SET wallet = NULL WHERE wallet = ?').run(address); db.prepare('UPDATE accounts SET wallet = NULL WHERE wallet = ?').run(address); }); },
+    async forgetWallet(address) { tx(() => { db.prepare('UPDATE mosaics SET wallet = NULL, is_crypto = 0 WHERE wallet = ?').run(address); db.prepare('UPDATE accounts SET wallet = NULL WHERE wallet = ?').run(address); }); },
     async deleteSessionsOf(accountId, keep) { db.prepare('DELETE FROM sessions WHERE account_id = ? AND hash IS NOT ?').run(accountId, keep); },
     async pruneSessions(before) { return Number(db.prepare('DELETE FROM sessions WHERE expires_at < ?').run(before).changes); },
     // ---------- reports and what was decided about them ----------
