@@ -5,7 +5,7 @@ html:has(.demo-body) { height: auto; }
 body.demo-body { height: auto; min-height: 100%; overflow: visible; }
 .demo { max-width: 980px; margin: 0 auto; padding: calc(16px + env(safe-area-inset-top)) clamp(14px, 4vw, 32px) calc(40px + env(safe-area-inset-bottom)); }
 .demo-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding-bottom: 12px; border-bottom: 2px solid var(--ink); }
-.demo-brand { display: flex; align-items: center; gap: 10px; font-family: 'Fredoka', ui-rounded, sans-serif; font-weight: 600; font-size: 24px; color: var(--ink); text-decoration: none; }
+.demo-brand { display: flex; align-items: center; min-height: 44px; gap: 10px; font-family: 'Fredoka', ui-rounded, sans-serif; font-weight: 600; font-size: 24px; color: var(--ink); text-decoration: none; }
 .demo-brand img { width: 40px; height: 40px; }
 .demo-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
 .demo-tabs a { min-height: 44px; display: inline-flex; align-items: center; padding: 0 14px; border: 2px solid var(--ink); border-radius: 12px; color: var(--ink); background: var(--paper); font-weight: 800; text-decoration: none; }
@@ -41,6 +41,7 @@ body.demo-body { height: auto; min-height: 100%; overflow: visible; }
 .w-layout { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 24px; margin-top: 12px; }
 .w-side { font-size: 15px; } .w-side h2 { font-size: 15px; margin: 14px 0 4px; color: var(--soft); text-transform: uppercase; letter-spacing: 0.06em; }
 .w-side ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.w-side a { display: inline-flex; align-items: center; min-height: 28px; }
 .w-tabs { display: flex; gap: 2px; border-bottom: 2px solid var(--ink); }
 .w-tabs span { padding: 6px 12px; border: 2px solid var(--ink); border-bottom: 0; border-radius: 10px 10px 0 0; font-weight: 800; font-size: 14px; background: var(--sand); }
 .w-tabs span.on { background: var(--paper); }
@@ -91,7 +92,7 @@ body.demo-body { height: auto; min-height: 100%; overflow: visible; }
 .p-grid + .actions { margin-top: 16px; }
 /* the field rooms' index: every room one tap away, and the room you jumped to stands out */
 .f-jump { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 14px; }
-.f-jump a { min-height: 40px; display: inline-flex; align-items: center; padding: 0 10px; border: 2px solid var(--ink); border-radius: 999px; background: var(--paper); color: var(--ink) !important; font-size: 14px; font-weight: 700; text-decoration: none; }
+.f-jump a { min-height: 44px; display: inline-flex; align-items: center; padding: 0 10px; border: 2px solid var(--ink); border-radius: 999px; background: var(--paper); color: var(--ink) !important; font-size: 14px; font-weight: 700; text-decoration: none; }
 .f-jump a:hover { background: var(--sand); }
 .f-rooms li { scroll-margin-top: 16px; }
 .f-rooms li:target .f-topic { box-shadow: 0 0 0 4px var(--gold); }
@@ -100,7 +101,7 @@ body.demo-body { height: auto; min-height: 100%; overflow: visible; }
 @media (max-width: 720px) {
   .w-layout { grid-template-columns: minmax(0, 1fr); }
   .w-seats, .w-stations, .w-layout table { display: block; max-width: 100%; overflow-x: auto; }
-  .w-side a, .w-toc a { display: inline-flex; align-items: center; min-height: 40px; }
+  .w-side a, .w-toc a { display: inline-flex; align-items: center; min-height: 44px; }
 }
 /* the patrons' trail of crumbs */
 .p-crumbs ol { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; font-size: 15px; font-weight: 800; }
