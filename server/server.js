@@ -9,6 +9,7 @@ import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypt
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRun, createWorld, mosaic, newGameId, place, placeContinued, sizes, MAX_LEVEL, TEAMS, colorOf, endState, fromDigits, shrinkLevels } from '../public/life.js';
+import { gamingProfile } from './gaming-profile.js';
 import { worldPreview } from './world-preview.js';
 import { worldFacts } from '../public/traits.js';
 import { accessPolicy, firebaseAccess } from './firebase-access.js';
@@ -604,6 +605,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
       const facts = worldFacts(run, start);
       if (signedIn && (origin === site || APP_ORIGINS.has(origin))) {
         game.worldFacts = { schema: 1, ...facts };
+        if (requireAccount) game.profileVersion = 1;
       }
       try { await store.saveGame(/** @type {Game} */ (game)); } catch { return send(res, 503, { error: 'The game could not be saved right now. It is kept on your device.' }); }
       // A wallet's last game is all the back office keeps about play: it tells an active member from a sleeping one.
@@ -798,16 +800,21 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
     // A copy of everything kept about the signed-in player (GDPR Art. 15 and 20), as one JSON file: the account, every
     // game it shared with the private fields the gallery never shows, and its DAO profile. No hash of a password or of a
     // sign-in is in it: those prove nothing to anyone but this server.
-    if (parts[1] === 'account' && (parts[2] === 'export' || parts[2] === 'worlds') && parts.length === 3 && req.method === 'GET') {
+    if (parts[1] === 'account' && ['export', 'worlds', 'profile'].includes(parts[2]) && parts.length === 3 && req.method === 'GET') {
+      // Same-origin GET requests can omit Origin. The bearer session always selects the owner.
+      const site = adultOrigin(req.headers.host);
+      if (!site || (origin && origin !== site && !APP_ORIGINS.has(origin))) return send(res, 403, { error: 'Use the adult game.' });
       if (tooMany(req)) return send(res, 429, { error: 'Too many requests. Try again in a minute.' });
       const signedIn = await accounts.fromRequest(req);
       if (!signedIn) return send(res, 401, { error: 'Not signed in.' });
       const a = signedIn.account, profile = a.wallet ? await store.getProfile(a.wallet) : null;
-      const rows = await store.gamesOf(a.tag);
       // A signed DAO link is separate from signing in, a Pip grant or a typed address.
       // Keep this draft inside the player's private export. It cannot initiate a mint.
-      const linked = requireAccount && a.wallet && profile?.address === a.wallet;
-      const preview = linked ? worldPreview(rows, profile.address) : null;
+      const linked = !!(requireAccount && a.wallet && profile?.address === a.wallet);
+      const summary = gamingProfile(a.gamingTotals, linked);
+      if (parts[2] === 'profile') return send(res, 200, summary);
+      const rows = await store.gamesOf(a.tag);
+      const preview = linked && profile ? worldPreview(rows, profile.address) : null;
       if (parts[2] === 'worlds') {
         // Only the fields used on the private player screen. Do not fetch an account
         // download just to read a badge. One proof can appear in at most one history.
@@ -818,8 +825,8 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
       const games = rows.map((g) => ({ id: g.id, createdAt: g.createdAt, small: g.small, big: g.big, guess: g.guess, alive: g.alive, right: g.right,
         generations: g.generations, levels: g.levels, team: g.team, level: g.level, size: g.size, parent: g.parentId, ageGroup: g.ageGroup, value: g.value,
         wallet: g.wallet, public: g.isPublic, name: g.publicName, proof: g.proof,
-        ...(g.worldFacts ? { worldFacts: g.worldFacts } : {}) }));
-      return send(res, 200, { format: 'violent-night-account/v1', exportedAt: now().toISOString(), pipAllowance: pip.balance(a.id),
+        ...(g.worldFacts ? { worldFacts: g.worldFacts } : {}), ...(g.profileVersion ? { profileVersion: g.profileVersion } : {}) }));
+      return send(res, 200, { format: 'violent-night-account/v1', exportedAt: now().toISOString(), pipAllowance: pip.balance(a.id), gamingProfile: summary,
         account: { userId: a.userId, human: a.human, humanAt: a.humanAt, signsInWith: a.mfa, team: a.team ?? null, wallet: a.wallet ?? null, createdAt: a.createdAt, lastAt: a.lastAt },
         ...(preview ? { worldPreview: preview } : {}),
         games, dao: profile ? { address: profile.address, handle: profile.handle, name: profile.name, publicKey: profile.publicKey, joinedAt: profile.joinedAt } : null,

@@ -181,3 +181,13 @@ and the account export require a session. Only an active DAO wallet can see its 
 previews. The metadata uses the existing governance model. No user identity, quiz, heart log or
 voice transcript belongs there. Publication would require a separately approved world contract,
 Assembly rules for the facts and wallet authorization. Never use the book contract for game worlds.
+
+
+## Private gaming totals
+
+The account holds only aggregate gameplay counters for marked adult Shares. Keep
+`mosaics.profile_version` together with `accounts.gaming_profile` across restores.
+Ordinary account writes must preserve the counters. Leaving the DAO clears linked-game
+counts and crypto flags. Verify wallet indexes on the actual database before cutover.
+Use a disposable local Firestore emulator for the REST transaction checks. Keep the
+game, private account summary and public world proofs separate.
