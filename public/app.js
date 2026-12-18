@@ -8,7 +8,7 @@ import { startPlatform, installKind, install, onInstallChange } from './platform
 import { checkNickname, suggestNickname } from './nickname.js';
 import { snakeRing } from './snakes.js';
 import { ageDestination, ageGroupFor, ageRoute, isAdult, setupRoute } from './gate.js';
-import { youthDestination } from './views.js';
+import { setupFlights, youthDestination } from './views.js';
 import { store } from './store.js';
 import { mountFilm } from './film.js';
 import { filmArt } from './film-art.js';
@@ -673,6 +673,50 @@ function signedIn(me, r, how) {
   if (back && back.startsWith(location.origin + '/sso.html')) { sessionStorage.removeItem('sso.return'); location.href = back; return; }
   render();
 }
+// No fetch until an unlocked adult opens the panel. Discard both the view and
+// any pending response when the person closes it or hands the device over.
+/** @param {Player} me */
+function sharedWorlds(me) {
+  const panel = el('details', { class: 'shared-worlds' }, el('summary', { text: t('Shared world details') }));
+  const body = el('div', {});
+  panel.append(body);
+  let request = 0;
+  const load = async () => {
+    const id = ++request, session = me.session;
+    const active = () => id === request && panel.isConnected && panel.hasAttribute('open') &&
+      store.current() === me && me.session === session && !youngDoor && isAdult(me);
+    body.replaceChildren();
+    if (!session || !active()) return;
+    body.append(el('p', { role: 'status', text: t('Loading the gallery…') }));
+    try {
+      const { worlds } = await api.accountWorlds(session);
+      if (!active()) return;
+      if (!worlds.length) {
+        body.replaceChildren(el('p', { role: 'status', text: t('No saved world details yet.') }));
+        return;
+      }
+      let at = 0;
+      const card = el('div', { 'aria-live': 'polite', 'aria-atomic': 'true' });
+      const back = button(t('Back'), () => show(at - 1));
+      const next = button(t('Next'), () => show(at + 1));
+      function show(/** @type {number} */ n) {
+        if (!active() || n < 0 || n >= worlds.length) return;
+        at = n;
+        const { id, facts, root } = worlds[at];
+        card.replaceChildren(el('p', { class: 'progress', text: id + ' · ' + (at + 1) + ' / ' + worlds.length }), factsView(facts));
+        if (root) card.append(el('p', { class: 'soft', text: '◈ ' + root + ' · ' + t('Wallet preview only. Nothing was minted.') }));
+        back.toggleAttribute('disabled', at === 0);
+        next.toggleAttribute('disabled', at + 1 === worlds.length);
+      }
+      body.replaceChildren(card);
+      if (worlds.length > 1) body.append(el('div', { class: 'actions' }, [back, next]));
+      show(0);
+    } catch { if (active()) body.replaceChildren(button(t('Try again'), load)); }
+  };
+  panel.addEventListener('toggle', load);
+  return panel;
+}
+
 /** @param {Player} me */
 function accountOptions(me) {
   if (me.session) {
@@ -680,6 +724,7 @@ function accountOptions(me) {
     return [el('p', { class: 'unlocked', 'aria-hidden': 'true' }, [el('span', { class: 'key-art', html: keyArt(KEY_COLOURS[me.signedInWith || 'google']) }), el('span', { class: 'stamp', text: t('Unlocked!') })]),
       el('p', { class: 'hint', text: google ? t('Signed in with Google. Your shared games are kept as player {id}.', { id: me.userId || '…' }) : t('Signed in. Your shared games are kept as player {id}.', { id: me.userId || '…' }) }),
       el('p', { class: 'soft', text: t('Bot check: {v}.', { v: VERDICT_TEXT()[(me.humanCheck && me.humanCheck.verdict) || 'unchecked'] }) }),
+      sharedWorlds(me),
       el('div', { class: 'actions' }, button(google ? t('Sign out of Google') : t('Sign out'), async () => { try { await api.signOut(/** @type {string} */ (me.session)); } catch {} me.session = null; me.share = false; me.signedInWith = null; store.save(); render(); }, 'clay'))];
   }
   const human = () => me.humanCheck && me.humanCheck.proof;
@@ -3486,7 +3531,7 @@ function finish() {
     at: new Date().toISOString(), shared: false, deleteToken: null, level: game.level, size: run.size, parent: game.parent ? game.parent.id : null, ...(game.parent ? { parentPublic: game.parent.isPublic } : {}), team: teamOf(me) };
   if (game.versus) record.versus = true; // against a human: kept on the device, never sent
   const reply = { record, pip: null }; // The disclosure and pending request belong to this round only.
-  // The world's facts, measured on this device: shown with the result, never stored, never about the player.
+  // The world's facts, measured on this device: shown with the result and stored on the server only after Share.
   let facts = null;
   try { facts = worldFacts(run, startBoard()); } catch { facts = null; }
   // Pip's twelve stations: the stickers this world earned, kept with the player on this device.
@@ -3734,6 +3779,8 @@ addEventListener('hashchange', () => {
 document.addEventListener('pointerdown', (e) => { if (settings && !settings.hidden && !settings.contains(/** @type {Node} */ (e.target)) && !/** @type {Element} */ (e.target).closest('.tune')) closeSettings(false); });
 
 startPlatform();
+// A returning visitor on the plain home page only. The first film and app returns keep their own opening.
+setupFlights(!youngDoor && !location.hash && !location.search && store.creditsSeen());
 inbox.onChange(drawPipBot);
 onInstallChange(() => { paintSettings(); if (currentRoute() === 'home') render(); });
 // Only a first home visit starts the film. Settings can replay it without changing the saved language.

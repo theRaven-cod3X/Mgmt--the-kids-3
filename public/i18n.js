@@ -2,6 +2,9 @@
 /** @type {Record<string, Record<string, string>>} each language's sentences, keyed by the English sentence */
 const WORDS = {
  "cs": {
+  "Shared world details": "Podrobnosti o sdílených světech",
+  "No saved world details yet.": "Zatím nejsou uložené žádné podrobnosti o světech.",
+  "Wallet preview only. Nothing was minted.": "Pouze náhled pro peněženku. Nic se nevyrazilo.",
   "The game keeps coded account, wallet and transfer references with your answer count until the day ends in UTC.": "Do konce dne podle času UTC hra uchovává počet tvých odpovědí spolu s kódy označujícími účet, peněženku a převod.",
   "The testnet service receives your public wallet address. The transfer is public and permanent.": "Služba testovací sítě obdrží veřejnou adresu tvé peněženky. Záznam o převodu je trvalý a veřejný.",
   "Verify testnet grant": "Ověřit příděl v testovací síti",
@@ -950,6 +953,9 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat s Pip Botem"
  },
  "sk": {
+  "Shared world details": "Podrobnosti o zdieľaných svetoch",
+  "No saved world details yet.": "Zatiaľ nie sú uložené žiadne podrobnosti o svetoch.",
+  "Wallet preview only. Nothing was minted.": "Iba náhľad pre peňaženku. Nič sa nevyrazilo.",
   "The game keeps coded account, wallet and transfer references with your answer count until the day ends in UTC.": "Do konca dňa podľa času UTC hra uchováva počet tvojich odpovedí spolu s kódmi označujúcimi účet, peňaženku a prevod.",
   "The testnet service receives your public wallet address. The transfer is public and permanent.": "Služba testovacej siete dostane verejnú adresu tvojej peňaženky. Záznam o prevode je verejný a trvalý.",
   "Verify testnet grant": "Overiť prídel v testovacej sieti",
@@ -1898,6 +1904,9 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat s Pip Botom"
  },
  "pl": {
+  "Shared world details": "Szczegóły udostępnionych światów",
+  "No saved world details yet.": "Nie zapisano jeszcze szczegółów żadnego świata.",
+  "Wallet preview only. Nothing was minted.": "To tylko podgląd dla portfela. Niczego nie wybito.",
   "The game keeps coded account, wallet and transfer references with your answer count until the day ends in UTC.": "Do końca dnia według czasu UTC gra przechowuje liczbę twoich odpowiedzi wraz z kodami identyfikującymi konto, portfel i przelew.",
   "The testnet service receives your public wallet address. The transfer is public and permanent.": "Usługa sieci testowej otrzymuje publiczny adres twojego portfela. Zapis przelewu jest publiczny i trwały.",
   "Verify testnet grant": "Sprawdź przydział w sieci testowej",
@@ -2846,6 +2855,9 @@ const WORDS = {
   "Chat with Pip the Bot": "Czat z Pip Botem"
  },
  "uk": {
+  "Shared world details": "Відомості про опубліковані світи",
+  "No saved world details yet.": "Відомостей про світи ще не збережено.",
+  "Wallet preview only. Nothing was minted.": "Це лише попередній перегляд для гаманця. Нічого не викарбувано.",
   "The game keeps coded account, wallet and transfer references with your answer count until the day ends in UTC.": "До кінця доби за часом UTC гра зберігає кількість твоїх відповідей разом із кодами, що позначають обліковий запис, гаманець і переказ.",
   "The testnet service receives your public wallet address. The transfer is public and permanent.": "Сервіс тестової мережі отримує публічну адресу твого гаманця. Запис про переказ залишається загальнодоступним назавжди.",
   "Verify testnet grant": "Перевірити нарахування в тестовій мережі",
@@ -3794,6 +3806,9 @@ const WORDS = {
   "Chat with Pip the Bot": "Чат із Піп-ботом"
  },
  "ru": {
+  "Shared world details": "Сведения об опубликованных мирах",
+  "No saved world details yet.": "Сведения о мирах пока не сохранены.",
+  "Wallet preview only. Nothing was minted.": "Это только предварительный просмотр для кошелька. Ничего не отчеканено.",
   "The game keeps coded account, wallet and transfer references with your answer count until the day ends in UTC.": "До конца дня по времени UTC игра хранит число твоих ответов вместе с кодами, обозначающими аккаунт, кошелёк и перевод.",
   "The testnet service receives your public wallet address. The transfer is public and permanent.": "Сервис тестовой сети получает публичный адрес твоего кошелька. Запись о переводе навсегда остаётся общедоступной.",
   "Verify testnet grant": "Проверить начисление в тестовой сети",
@@ -4742,6 +4757,9 @@ const WORDS = {
   "Chat with Pip the Bot": "Чат с Пип-ботом"
  },
  "de": {
+  "Shared world details": "Details zu geteilten Welten",
+  "No saved world details yet.": "Noch keine Weltdetails gespeichert.",
+  "Wallet preview only. Nothing was minted.": "Nur eine Vorschau für die Wallet. Es wurde nichts geprägt.",
   "The game keeps coded account, wallet and transfer references with your answer count until the day ends in UTC.": "Bis zum Tagesende nach UTC speichert das Spiel die Anzahl deiner Antworten zusammen mit Codes für dein Konto, deine Wallet und die Übertragung.",
   "The testnet service receives your public wallet address. The transfer is public and permanent.": "Der Testnetzdienst erhält die öffentliche Adresse deiner Wallet. Die Übertragung wird dauerhaft öffentlich aufgezeichnet.",
   "Verify testnet grant": "Testnetz-Guthaben prüfen",
@@ -5690,6 +5708,9 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat mit Pip dem Bot"
  },
  "nl": {
+  "Shared world details": "Details van gedeelde werelden",
+  "No saved world details yet.": "Er zijn nog geen details van werelden opgeslagen.",
+  "Wallet preview only. Nothing was minted.": "Alleen een voorbeeld voor je wallet. Er zijn geen tokens aangemaakt.",
   "The game keeps coded account, wallet and transfer references with your answer count until the day ends in UTC.": "Tot het einde van de dag volgens UTC bewaart het spel het aantal antwoorden dat je hebt gekregen, samen met codes voor je account, je wallet en de overdracht.",
   "The testnet service receives your public wallet address. The transfer is public and permanent.": "De testnetdienst ontvangt het openbare adres van je wallet. De overdracht blijft voor altijd openbaar zichtbaar.",
   "Verify testnet grant": "Toekenning op het testnet controleren",
@@ -6638,6 +6659,9 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat met Pip de Bot"
  },
  "da": {
+  "Shared world details": "Detaljer om delte verdener",
+  "No saved world details yet.": "Der er endnu ikke gemt oplysninger om nogen verdener.",
+  "Wallet preview only. Nothing was minted.": "Kun en forhåndsvisning til din wallet. Der er ikke præget noget.",
   "The game keeps coded account, wallet and transfer references with your answer count until the day ends in UTC.": "Indtil dagens udgang i UTC gemmer spillet antallet af svar, du har fået, sammen med koder for din konto, din wallet og overførslen.",
   "The testnet service receives your public wallet address. The transfer is public and permanent.": "Tjenesten på testnettet modtager din wallets offentlige adresse. Overførslen registreres offentligt og permanent.",
   "Verify testnet grant": "Tjek tildeling på testnettet",
@@ -7586,6 +7610,9 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat med Pip Botten"
  },
  "sv": {
+  "Shared world details": "Detaljer om delade världar",
+  "No saved world details yet.": "Inga uppgifter om världar har sparats ännu.",
+  "Wallet preview only. Nothing was minted.": "Bara en förhandsvisning för plånboken. Inget har präglats.",
   "The game keeps coded account, wallet and transfer references with your answer count until the day ends in UTC.": "Fram till dagens slut enligt UTC sparar spelet antalet svar du fått tillsammans med koder för ditt konto, din plånbok och överföringen.",
   "The testnet service receives your public wallet address. The transfer is public and permanent.": "Tjänsten på testnätet får din plånboks offentliga adress. Överföringen registreras offentligt och permanent.",
   "Verify testnet grant": "Kontrollera tilldelning i testnätet",
@@ -8534,6 +8561,9 @@ const WORDS = {
   "Chat with Pip the Bot": "Chatta med Pip Botten"
  },
  "es": {
+  "Shared world details": "Detalles de los mundos compartidos",
+  "No saved world details yet.": "Aún no se han guardado detalles de ningún mundo.",
+  "Wallet preview only. Nothing was minted.": "Solo es una vista previa para la cartera. No se ha acuñado nada.",
   "The game keeps coded account, wallet and transfer references with your answer count until the day ends in UTC.": "Hasta el final del día en horario UTC, el juego guarda el número de respuestas que has recibido junto con códigos que identifican tu cuenta, tu monedero y la transferencia.",
   "The testnet service receives your public wallet address. The transfer is public and permanent.": "El servicio de la red de pruebas recibe la dirección pública de tu monedero. El registro de la transferencia es público y permanente.",
   "Verify testnet grant": "Verificar la asignación en la red de pruebas",
@@ -9482,6 +9512,9 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat con Pip el Bot"
  },
  "fr": {
+  "Shared world details": "Détails des mondes partagés",
+  "No saved world details yet.": "Aucun détail sur les mondes n’a encore été enregistré.",
+  "Wallet preview only. Nothing was minted.": "Aperçu pour le portefeuille uniquement. Aucun jeton n’a été créé.",
   "The game keeps coded account, wallet and transfer references with your answer count until the day ends in UTC.": "Jusqu’à la fin de la journée en heure UTC, le jeu conserve le nombre de réponses que tu as reçues et des codes qui identifient ton compte, ton portefeuille et le transfert.",
   "The testnet service receives your public wallet address. The transfer is public and permanent.": "Le service du réseau de test reçoit l’adresse publique de ton portefeuille. Le transfert est enregistré publiquement et de façon permanente.",
   "Verify testnet grant": "Vérifier l’attribution sur le réseau de test",
@@ -10430,6 +10463,9 @@ const WORDS = {
   "Chat with Pip the Bot": "Discuter avec Pip le Bot"
  },
  "it": {
+  "Shared world details": "Dettagli dei mondi condivisi",
+  "No saved world details yet.": "Non ci sono ancora dettagli salvati sui mondi.",
+  "Wallet preview only. Nothing was minted.": "Solo un’anteprima per il portafoglio. Non è stato coniato nulla.",
   "The game keeps coded account, wallet and transfer references with your answer count until the day ends in UTC.": "Fino alla fine della giornata secondo l’ora UTC, il gioco conserva il numero di risposte ricevute insieme ai codici che identificano il tuo account, il tuo portafoglio e il trasferimento.",
   "The testnet service receives your public wallet address. The transfer is public and permanent.": "Il servizio della rete di prova riceve l’indirizzo pubblico del tuo portafoglio. Il trasferimento viene registrato in modo pubblico e permanente.",
   "Verify testnet grant": "Verifica l’assegnazione sulla rete di prova",
@@ -11378,6 +11414,9 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat con Pip il Bot"
  },
  "pt": {
+  "Shared world details": "Detalhes dos mundos partilhados",
+  "No saved world details yet.": "Ainda não foram guardados detalhes de nenhum mundo.",
+  "Wallet preview only. Nothing was minted.": "É apenas uma pré-visualização para a carteira. Nada foi cunhado.",
   "The game keeps coded account, wallet and transfer references with your answer count until the day ends in UTC.": "Até ao fim do dia em horário UTC, o jogo guarda o número de respostas que recebeste e os códigos que identificam a tua conta, a tua carteira e a transferência.",
   "The testnet service receives your public wallet address. The transfer is public and permanent.": "O serviço da rede de testes recebe o endereço público da tua carteira. O registo da transferência é público e permanente.",
   "Verify testnet grant": "Verificar a atribuição na rede de testes",
@@ -12326,6 +12365,9 @@ const WORDS = {
   "Chat with Pip the Bot": "Conversar com o Pip, o Bot"
  },
  "zh": {
+  "Shared world details": "已分享的世界详情",
+  "No saved world details yet.": "尚未保存任何世界的详情。",
+  "Wallet preview only. Nothing was minted.": "仅供钱包预览，未铸造任何代币。",
   "The game keeps coded account, wallet and transfer references with your answer count until the day ends in UTC.": "游戏会将你收到的回答数量以及用于标识账号、钱包和转账的代码保留至当天结束（以 UTC 为准）。",
   "The testnet service receives your public wallet address. The transfer is public and permanent.": "测试网服务会收到你的钱包公开地址。转账记录将永久公开。",
   "Verify testnet grant": "验证测试网发放记录",
@@ -13274,6 +13316,9 @@ const WORDS = {
   "Chat with Pip the Bot": "和机器人 Pip 聊天"
  },
  "ja": {
+  "Shared world details": "共有した世界の詳細",
+  "No saved world details yet.": "世界の詳細はまだ保存されていません。",
+  "Wallet preview only. Nothing was minted.": "ウォレット用のプレビューです。ミントは行われていません。",
   "The game keeps coded account, wallet and transfer references with your answer count until the day ends in UTC.": "ゲームは、受け取った回答の数と、アカウント、ウォレット、送金を識別するためのコードを、協定世界時（UTC）でその日が終わるまで保存します。",
   "The testnet service receives your public wallet address. The transfer is public and permanent.": "テストネットのサービスにウォレットの公開アドレスが送信されます。送金の記録は永久に公開されます。",
   "Verify testnet grant": "テストネットでの付与を確認",
@@ -14222,6 +14267,9 @@ const WORDS = {
   "Chat with Pip the Bot": "ボットのピップとチャット"
  },
  "ar": {
+  "Shared world details": "تفاصيل العوالم التي شاركتها",
+  "No saved world details yet.": "لم تُحفظ تفاصيل أي عالم بعد.",
+  "Wallet preview only. Nothing was minted.": "هذه معاينة للمحفظة فقط. لم يُسكّ أي شيء.",
   "The game keeps coded account, wallet and transfer references with your answer count until the day ends in UTC.": "تحتفظ اللعبة بعدد الإجابات التي تلقيتها وبالرموز التي تُعرّف حسابك ومحفظتك وعملية التحويل حتى نهاية اليوم بالتوقيت العالمي المنسّق (UTC).",
   "The testnet service receives your public wallet address. The transfer is public and permanent.": "تتلقى خدمة شبكة الاختبار العنوان العام لمحفظتك. يبقى سجل التحويل متاحًا للجميع بشكل دائم.",
   "Verify testnet grant": "التحقق من المنحة على شبكة الاختبار",
@@ -15170,6 +15218,9 @@ const WORDS = {
   "Chat with Pip the Bot": "الدردشة مع بيب الروبوت"
  },
  "he": {
+  "Shared world details": "פרטי העולמות ששותפו",
+  "No saved world details yet.": "עדיין לא נשמרו פרטים על עולמות.",
+  "Wallet preview only. Nothing was minted.": "זוהי תצוגה מקדימה לארנק בלבד. לא הוטבעו אסימונים.",
   "The game keeps coded account, wallet and transfer references with your answer count until the day ends in UTC.": "עד סוף היום לפי זמן UTC, המשחק שומר את מספר התשובות שקיבלת יחד עם קודים המזהים את החשבון, הארנק וההעברה.",
   "The testnet service receives your public wallet address. The transfer is public and permanent.": "שירות רשת הבדיקה מקבל את הכתובת הציבורית של הארנק שלך. רישום ההעברה נשאר גלוי לכולם לצמיתות.",
   "Verify testnet grant": "בדיקת ההקצאה ברשת הבדיקה",
@@ -16118,6 +16169,9 @@ const WORDS = {
   "Chat with Pip the Bot": "צ׳אט עם פיפ הבוט"
  },
  "vi": {
+  "Shared world details": "Chi tiết các thế giới đã chia sẻ",
+  "No saved world details yet.": "Chưa có thông tin chi tiết nào về các thế giới được lưu.",
+  "Wallet preview only. Nothing was minted.": "Đây chỉ là bản xem trước cho ví. Chưa có gì được đúc.",
   "The game keeps coded account, wallet and transfer references with your answer count until the day ends in UTC.": "Trò chơi lưu số câu trả lời bạn đã nhận cùng với các mã nhận dạng tài khoản, ví và giao dịch chuyển tiền đến hết ngày theo giờ UTC.",
   "The testnet service receives your public wallet address. The transfer is public and permanent.": "Dịch vụ mạng thử nghiệm nhận địa chỉ ví công khai của bạn. Giao dịch chuyển tiền được ghi lại công khai và vĩnh viễn.",
   "Verify testnet grant": "Xác minh khoản cấp trên mạng thử nghiệm",
@@ -17066,6 +17120,9 @@ const WORDS = {
   "Chat with Pip the Bot": "Trò chuyện với Pip Bot"
  },
  "id": {
+  "Shared world details": "Detail dunia yang dibagikan",
+  "No saved world details yet.": "Belum ada detail dunia yang disimpan.",
+  "Wallet preview only. Nothing was minted.": "Hanya pratinjau untuk dompet. Tidak ada token yang dicetak.",
   "The game keeps coded account, wallet and transfer references with your answer count until the day ends in UTC.": "Hingga akhir hari menurut waktu UTC, gim menyimpan jumlah jawaban yang kamu terima beserta kode pengenal akun, dompet, dan transfer.",
   "The testnet service receives your public wallet address. The transfer is public and permanent.": "Layanan jaringan uji menerima alamat publik dompetmu. Catatan transfer bersifat publik dan permanen.",
   "Verify testnet grant": "Verifikasi alokasi di jaringan uji",
@@ -18014,6 +18071,9 @@ const WORDS = {
   "Chat with Pip the Bot": "Ngobrol dengan Pip si Bot"
  },
  "tr": {
+  "Shared world details": "Paylaşılan dünyaların ayrıntıları",
+  "No saved world details yet.": "Henüz hiçbir dünyanın ayrıntıları kaydedilmedi.",
+  "Wallet preview only. Nothing was minted.": "Bu yalnızca cüzdan için bir önizlemedir. Hiçbir token basılmadı.",
   "The game keeps coded account, wallet and transfer references with your answer count until the day ends in UTC.": "Oyun, UTC’ye göre gün sonuna kadar aldığın yanıtların sayısını ve hesabını, cüzdanını ve transferi tanımlayan kodları saklar.",
   "The testnet service receives your public wallet address. The transfer is public and permanent.": "Test ağı hizmeti, cüzdanının herkese açık adresini alır. Transfer kaydı kalıcıdır ve herkese açıktır.",
   "Verify testnet grant": "Test ağındaki tahsisi doğrula",
@@ -18962,6 +19022,9 @@ const WORDS = {
   "Chat with Pip the Bot": "Pip Bot ile sohbet"
  },
  "el": {
+  "Shared world details": "Λεπτομέρειες για τους κόσμους που μοιράστηκες",
+  "No saved world details yet.": "Δεν έχουν αποθηκευτεί ακόμη λεπτομέρειες για κανέναν κόσμο.",
+  "Wallet preview only. Nothing was minted.": "Μόνο προεπισκόπηση για το πορτοφόλι. Δεν εκδόθηκε κανένα ψηφιακό διακριτικό.",
   "The game keeps coded account, wallet and transfer references with your answer count until the day ends in UTC.": "Μέχρι το τέλος της ημέρας με βάση την ώρα UTC, το παιχνίδι διατηρεί τον αριθμό των απαντήσεων που έλαβες μαζί με κωδικούς που προσδιορίζουν τον λογαριασμό σου, το πορτοφόλι σου και τη μεταφορά.",
   "The testnet service receives your public wallet address. The transfer is public and permanent.": "Η υπηρεσία του δοκιμαστικού δικτύου λαμβάνει τη δημόσια διεύθυνση του πορτοφολιού σου. Η μεταφορά καταγράφεται δημόσια και μόνιμα.",
   "Verify testnet grant": "Έλεγχος χορήγησης στο δοκιμαστικό δίκτυο",
@@ -19910,6 +19973,9 @@ const WORDS = {
   "Chat with Pip the Bot": "Συνομιλία με τον Pip το Bot"
  },
  "ro": {
+  "Shared world details": "Detalii despre lumile distribuite",
+  "No saved world details yet.": "Nu s-au salvat încă detalii despre nicio lume.",
+  "Wallet preview only. Nothing was minted.": "Doar o previzualizare pentru portofel. Nu a fost emis niciun token.",
   "The game keeps coded account, wallet and transfer references with your answer count until the day ends in UTC.": "Până la sfârșitul zilei după ora UTC, jocul păstrează numărul de răspunsuri primite și codurile care identifică contul tău, portofelul și transferul.",
   "The testnet service receives your public wallet address. The transfer is public and permanent.": "Serviciul rețelei de testare primește adresa publică a portofelului tău. Transferul este înregistrat public și permanent.",
   "Verify testnet grant": "Verifică alocarea în rețeaua de testare",
@@ -20858,6 +20924,9 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat cu Pip Botul"
  },
  "hu": {
+  "Shared world details": "Megosztott világok részletei",
+  "No saved world details yet.": "Még egyetlen világ részletei sincsenek mentve.",
+  "Wallet preview only. Nothing was minted.": "Ez csak a tárcához készült előnézet. Nem jött létre token.",
   "The game keeps coded account, wallet and transfer references with your answer count until the day ends in UTC.": "A játék az UTC szerinti nap végéig tárolja a kapott válaszok számát, valamint a fiókodat, a tárcádat és az átutalást azonosító kódokat.",
   "The testnet service receives your public wallet address. The transfer is public and permanent.": "A teszthálózati szolgáltatás megkapja a tárcád nyilvános címét. Az átutalás adatai végleg nyilvánosak maradnak.",
   "Verify testnet grant": "Teszthálózati jóváírás ellenőrzése",
@@ -21806,6 +21875,9 @@ const WORDS = {
   "Chat with Pip the Bot": "Csevegés Pippel, a bottal"
  },
  "fi": {
+  "Shared world details": "Jaettujen maailmojen tiedot",
+  "No saved world details yet.": "Maailmoista ei ole vielä tallennettu tietoja.",
+  "Wallet preview only. Nothing was minted.": "Tämä on vain lompakon esikatselu. Yhtään tokenia ei luotu.",
   "The game keeps coded account, wallet and transfer references with your answer count until the day ends in UTC.": "Peli säilyttää saamiesi vastausten määrän sekä tiliäsi, lompakkoasi ja siirtoa yksilöivät koodit UTC-ajan mukaisen vuorokauden loppuun asti.",
   "The testnet service receives your public wallet address. The transfer is public and permanent.": "Testiverkon palvelu saa lompakkosi julkisen osoitteen. Siirrosta jää pysyvä julkinen merkintä.",
   "Verify testnet grant": "Tarkista testiverkon myöntämä saldo",
@@ -22754,6 +22826,9 @@ const WORDS = {
   "Chat with Pip the Bot": "Juttele Pip-botin kanssa"
  },
  "ko": {
+  "Shared world details": "공유한 세계의 세부 정보",
+  "No saved world details yet.": "아직 저장된 세계 세부 정보가 없습니다.",
+  "Wallet preview only. Nothing was minted.": "지갑용 미리보기입니다. 발행된 토큰은 없습니다.",
   "The game keeps coded account, wallet and transfer references with your answer count until the day ends in UTC.": "게임은 협정 세계시(UTC) 기준으로 하루가 끝날 때까지 받은 답변 수와 계정, 지갑, 전송을 식별하는 코드를 함께 보관합니다.",
   "The testnet service receives your public wallet address. The transfer is public and permanent.": "테스트넷 서비스에 지갑의 공개 주소가 전달됩니다. 전송 기록은 영구적으로 공개됩니다.",
   "Verify testnet grant": "테스트넷 지급 내역 확인",
@@ -23702,6 +23777,9 @@ const WORDS = {
   "Chat with Pip the Bot": "봇 핍과 채팅"
  },
  "hi": {
+  "Shared world details": "साझा की गई दुनियाओं का विवरण",
+  "No saved world details yet.": "अभी तक किसी दुनिया का विवरण नहीं सहेजा गया है।",
+  "Wallet preview only. Nothing was minted.": "यह सिर्फ़ वॉलेट के लिए एक पूर्वावलोकन है। कोई टोकन मिंट नहीं किया गया।",
   "The game keeps coded account, wallet and transfer references with your answer count until the day ends in UTC.": "गेम आपको मिले जवाबों की संख्या और आपके खाते, वॉलेट और ट्रांसफ़र की पहचान करने वाले कोड को UTC के अनुसार दिन खत्म होने तक रखता है।",
   "The testnet service receives your public wallet address. The transfer is public and permanent.": "टेस्टनेट सेवा को आपके वॉलेट का सार्वजनिक पता मिलता है। ट्रांसफ़र का रिकॉर्ड हमेशा के लिए सार्वजनिक रहता है।",
   "Verify testnet grant": "टेस्टनेट पर मिले अनुदान की पुष्टि करें",
@@ -24650,6 +24728,9 @@ const WORDS = {
   "Chat with Pip the Bot": "पिप बॉट से चैट"
  },
  "bn": {
+  "Shared world details": "শেয়ার করা জগৎগুলোর বিবরণ",
+  "No saved world details yet.": "এখনও কোনো জগতের বিবরণ সংরক্ষণ করা হয়নি।",
+  "Wallet preview only. Nothing was minted.": "এটি শুধু ওয়ালেটের জন্য একটি প্রিভিউ। কোনো টোকেন মিন্ট করা হয়নি।",
   "The game keeps coded account, wallet and transfer references with your answer count until the day ends in UTC.": "গেমটি UTC অনুযায়ী দিন শেষ হওয়া পর্যন্ত আপনার পাওয়া উত্তরের সংখ্যা এবং অ্যাকাউন্ট, ওয়ালেট ও স্থানান্তর শনাক্ত করার কোডগুলো সংরক্ষণ করে।",
   "The testnet service receives your public wallet address. The transfer is public and permanent.": "টেস্টনেট পরিষেবা আপনার ওয়ালেটের সর্বজনীন ঠিকানা পায়। স্থানান্তরের রেকর্ড স্থায়ীভাবে সবার জন্য উন্মুক্ত থাকে।",
   "Verify testnet grant": "টেস্টনেটে বরাদ্দ যাচাই করুন",
@@ -25598,6 +25679,9 @@ const WORDS = {
   "Chat with Pip the Bot": "পিপ বটের সঙ্গে চ্যাট"
  },
  "sw": {
+  "Shared world details": "Maelezo ya dunia ulizoshiriki",
+  "No saved world details yet.": "Bado hakuna maelezo ya dunia yaliyohifadhiwa.",
+  "Wallet preview only. Nothing was minted.": "Huu ni mwonekano wa awali tu wa pochi. Hakuna tokeni iliyoundwa.",
   "The game keeps coded account, wallet and transfer references with your answer count until the day ends in UTC.": "Mchezo huhifadhi idadi ya majibu uliyopokea pamoja na misimbo inayotambulisha akaunti yako, pochi yako na uhamisho hadi mwisho wa siku kwa saa za UTC.",
   "The testnet service receives your public wallet address. The transfer is public and permanent.": "Huduma ya mtandao wa majaribio hupokea anwani ya umma ya pochi yako. Rekodi ya uhamisho hubaki wazi kwa umma daima.",
   "Verify testnet grant": "Thibitisha mgao kwenye mtandao wa majaribio",
@@ -26546,6 +26630,9 @@ const WORDS = {
   "Chat with Pip the Bot": "Ongea na Pip Roboti"
  },
  "no": {
+  "Shared world details": "Detaljer om delte verdener",
+  "No saved world details yet.": "Ingen detaljer om verdener er lagret ennå.",
+  "Wallet preview only. Nothing was minted.": "Bare en forhåndsvisning for lommeboken. Ingen tokener ble opprettet.",
   "The game keeps coded account, wallet and transfer references with your answer count until the day ends in UTC.": "Frem til dagens slutt etter UTC lagrer spillet antall svar du har fått, sammen med koder som identifiserer kontoen din, lommeboken din og overføringen.",
   "The testnet service receives your public wallet address. The transfer is public and permanent.": "Tjenesten på testnettet mottar den offentlige adressen til lommeboken din. Overføringen registreres offentlig og permanent.",
   "Verify testnet grant": "Sjekk tildelingen på testnettet",
@@ -27494,6 +27581,9 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat med Pip Boten"
  },
  "tl": {
+  "Shared world details": "Mga detalye ng mga ibinahaging mundo",
+  "No saved world details yet.": "Wala pang naka-save na detalye ng anumang mundo.",
+  "Wallet preview only. Nothing was minted.": "Preview lang ito para sa wallet. Walang na-mint na token.",
   "The game keeps coded account, wallet and transfer references with your answer count until the day ends in UTC.": "Hanggang sa katapusan ng araw ayon sa oras ng UTC, itinatago ng laro ang bilang ng mga sagot na natanggap mo at ang mga code na tumutukoy sa account, wallet at paglilipat.",
   "The testnet service receives your public wallet address. The transfer is public and permanent.": "Natatanggap ng serbisyo ng testnet ang pampublikong address ng wallet mo. Permanente at bukas sa lahat ang tala ng paglilipat.",
   "Verify testnet grant": "Kumpirmahin ang natanggap sa testnet",
@@ -28442,6 +28532,9 @@ const WORDS = {
   "Chat with Pip the Bot": "Makipag-chat kay Pip na Bot"
  },
  "th": {
+  "Shared world details": "รายละเอียดของโลกที่แชร์",
+  "No saved world details yet.": "ยังไม่ได้บันทึกรายละเอียดของโลกใดเลย",
+  "Wallet preview only. Nothing was minted.": "เป็นเพียงตัวอย่างสำหรับกระเป๋าเงิน ยังไม่มีการสร้างโทเคน",
   "The game keeps coded account, wallet and transfer references with your answer count until the day ends in UTC.": "เกมจะเก็บจำนวนคำตอบที่คุณได้รับพร้อมรหัสที่ใช้ระบุบัญชี กระเป๋าเงิน และรายการโอนไว้จนถึงสิ้นวันตามเวลา UTC",
   "The testnet service receives your public wallet address. The transfer is public and permanent.": "บริการเครือข่ายทดสอบจะได้รับที่อยู่สาธารณะของกระเป๋าเงินของคุณ บันทึกการโอนจะเปิดเผยต่อสาธารณะอย่างถาวร",
   "Verify testnet grant": "ตรวจสอบสิทธิ์ที่ได้รับบนเครือข่ายทดสอบ",
@@ -29390,6 +29483,9 @@ const WORDS = {
   "Chat with Pip the Bot": "แชตกับ Pip บอท"
  },
  "fa": {
+  "Shared world details": "جزئیات جهان‌های به‌اشتراک‌گذاشته‌شده",
+  "No saved world details yet.": "هنوز جزئیات هیچ جهانی ذخیره نشده است.",
+  "Wallet preview only. Nothing was minted.": "این فقط پیش‌نمایشی برای کیف پول است. هیچ توکنی ضرب نشد.",
   "The game keeps coded account, wallet and transfer references with your answer count until the day ends in UTC.": "بازی تعداد پاسخ‌هایی را که دریافت کرده‌ای، همراه با کدهای شناسایی حساب، کیف پول و انتقال، تا پایان روز به وقت جهانی (UTC) نگه می‌دارد.",
   "The testnet service receives your public wallet address. The transfer is public and permanent.": "سرویس شبکهٔ آزمایشی نشانی عمومی کیف پولت را دریافت می‌کند. سابقهٔ انتقال برای همیشه در دسترس عموم می‌ماند.",
   "Verify testnet grant": "بررسی اعتبار تخصیص‌یافته در شبکهٔ آزمایشی",
@@ -30338,6 +30434,9 @@ const WORDS = {
   "Chat with Pip the Bot": "گفت‌وگو با پیپ ربات"
  },
  "ur": {
+  "Shared world details": "شیئر کی گئی دنیاؤں کی تفصیلات",
+  "No saved world details yet.": "ابھی تک کسی دنیا کی تفصیلات محفوظ نہیں کی گئیں۔",
+  "Wallet preview only. Nothing was minted.": "یہ صرف والیٹ کے لیے ایک پیش منظر ہے۔ کوئی ٹوکن منٹ نہیں کیا گیا۔",
   "The game keeps coded account, wallet and transfer references with your answer count until the day ends in UTC.": "گیم آپ کو ملنے والے جوابات کی تعداد اور اکاؤنٹ، والیٹ اور منتقلی کی شناخت کے کوڈ، عالمی وقت (UTC) کے مطابق دن ختم ہونے تک محفوظ رکھتا ہے۔",
   "The testnet service receives your public wallet address. The transfer is public and permanent.": "ٹیسٹ نیٹ سروس کو آپ کے والیٹ کا عوامی پتہ ملتا ہے۔ منتقلی کا ریکارڈ ہمیشہ کے لیے سب کو نظر آتا ہے۔",
   "Verify testnet grant": "ٹیسٹ نیٹ پر ملنے والی گرانٹ کی تصدیق کریں",
@@ -31286,6 +31385,9 @@ const WORDS = {
   "Chat with Pip the Bot": "پِپ بوٹ سے چیٹ"
  },
  "ms": {
+  "Shared world details": "Butiran dunia yang dikongsi",
+  "No saved world details yet.": "Belum ada butiran dunia yang disimpan.",
+  "Wallet preview only. Nothing was minted.": "Ini hanya pratonton untuk dompet. Tiada token dicetak.",
   "The game keeps coded account, wallet and transfer references with your answer count until the day ends in UTC.": "Permainan menyimpan bilangan jawapan yang anda terima bersama kod pengenalan akaun, dompet dan pemindahan sehingga tamat hari mengikut waktu UTC.",
   "The testnet service receives your public wallet address. The transfer is public and permanent.": "Perkhidmatan rangkaian ujian menerima alamat awam dompet anda. Rekod pemindahan kekal terbuka kepada umum.",
   "Verify testnet grant": "Sahkan peruntukan pada rangkaian ujian",
