@@ -215,14 +215,16 @@ func TestLifeNetwork(t *testing.T) {
 		t.Fatal("did not exercise missing validator during compute")
 	}
 	remaining := peers[:3]
-	reach(t, remaining, 20)
+	// Block 21 carries the commit for header 20, which authenticates
+	// the result of applying generation 19 on the observer.
+	reach(t, remaining, 21)
 	// Rebuild a fresh application from the public genesis and certified blocks.
 	// It has no signer, no work queue and no prior simulation results.
 	observer := newBridge(t, scenario{Genesis: fixture.Genesis}, keys)
 	var previous []byte
 	// Confirm block H's state via the signed app hash in block H+1. Verify
 	// every certificate against the expected set, including the H+2 lag.
-	for h := int64(1); h <= 19; h++ {
+	for h := int64(1); h <= 20; h++ {
 		v := make([]*types.Validator, 4)
 		for i, val := range validators {
 			power := val.Power
@@ -252,10 +254,10 @@ func TestLifeNetwork(t *testing.T) {
 			if !bytes.Equal(block.LastBlockID.Hash, previous) || block.Height != h || block.ChainID != gen.ChainID {
 				t.Fatalf("disconnected block at %d", h)
 			}
-			if i == 0 {
-				if h > 1 && hex.EncodeToString(block.AppHash) != observer.status().Hash {
-					t.Fatalf("observer disagreed at %d", h-1)
-				}
+			if i == 0 && h > 1 && hex.EncodeToString(block.AppHash) != observer.status().Hash {
+				t.Fatalf("observer disagreed at %d", h-1)
+			}
+			if i == 0 && h < 20 {
 				if _, err := observer.FinalizeBlock(t.Context(), &abci.RequestFinalizeBlock{Height: h, Txs: block.Txs.ToSliceOfBytes()}); err != nil {
 					t.Fatal(err)
 				}
@@ -284,12 +286,9 @@ func TestLifeNetwork(t *testing.T) {
 		t.Fatal("observer failed to restore work ledger")
 	}
 	for _, p := range remaining {
-		if hex.EncodeToString(p.host.BlockStore().LoadBlock(20).AppHash) != observer.status().Hash {
-			t.Fatal("different restored tip")
-		}
 		if p.app.status().Beeps != 14748 {
 			t.Fatal("incorrect work credit")
 		}
 	}
-	t.Logf("4 local CometBFT peers. Two could not finalize. One stopped at height %d, three reached 20. A fresh observer replayed 19 certified blocks, 16 jobs and 14,748 test Beeps.", stopped)
+	t.Logf("4 local CometBFT peers. Two could not finalize. One stopped at height %d, three reached 21. Verified 20 signed headers. A fresh observer replayed 19 generations, 16 jobs and 14,748 test Beeps.", stopped)
 }
