@@ -14,6 +14,7 @@
 </head>
 <body class="demo-body" id="seniors">
 <main class="demo" id="guide">
+  <a class="demo-skip" href="#contents">Skip to contents</a>
   <header class="demo-top views-regular">
     <a class="demo-brand" href="./"><img src="wolf.svg" alt="" width="40" height="40"> Violet Night</a>
     <nav class="demo-tabs" aria-label="The community">
@@ -23,10 +24,10 @@
   <header class="demo-top views-large">
     <a class="demo-brand" href="./?slow=1"><img src="wolf.svg" alt="" width="40" height="40"> Violet Night</a>
     <nav class="demo-tabs" aria-label="The community">
-      <a href="community.html?slow=1">Community</a><a href="forum.html?slow=1#seniors">💬 Forum</a><a href="patrons.html?slow=1">🏛️ Patrons</a><a href="https://malign.io/map.html#seniors">🗺️ Pip’s map</a>
+      <a href="community.html?slow=1">Community</a><a href="forum.html?slow=1#seniors">💬 Forum</a><a href="wiki.html?slow=1#seniors" aria-current="page">📖 Guide</a><a href="patrons.html?slow=1">🏛️ Patrons</a><a href="https://malign.io/map.html#seniors">🗺️ Pip’s map</a>
     </nav>
   </header>
-  <p class="demo-banner"><b>Demo.</b> This is what the guide will look like: a wiki that changes over time and keeps the Charter of the DAO. This article is a sample, written by the maker of the game to explain the project. Nobody can edit yet, and nothing on this page is sent anywhere. The real guide opens at wiki.gameoflife.digital.</p>
+  <p class="demo-banner"><b>Demo.</b> Read the game maker’s sample guide. Editing is closed. This page sends nothing.</p>
   <div class="w-layout">
     <aside class="w-side" aria-label="The guide">
       <h2>The guide</h2>
@@ -35,7 +36,9 @@
       <ul><li><a href="forum.html">The forum (demo)</a></li><li><a href="patrons.html">The patrons</a></li><li><a href="./">The game</a></li><li><a href="books.html">The books</a></li><li><a href="https://malign.io/map.html">Pip's map</a></li><li><a href="https://malign.io/heroes.html">Pip's heroes</a></li></ul>
     </aside>
     <div>
-      <div class="w-tabs" aria-hidden="true"><span class="on">Article</span><span>Discussion</span><span>History</span></div>
+      <nav class="demo-jumps" aria-label="Guide shortcuts">
+        <a href="#contents">Contents</a><a href="#seats">Seats</a><a href="#faq">Questions</a>
+      </nav>
       <article class="w-article">
         <h1>Violet Night</h1>
         <p class="w-from">From the guide of the Game of Life DAO</p>
@@ -46,7 +49,7 @@
             <dt>Game</dt><dd>gameoflife.digital (18+)</dd><dt>Crossroads</dt><dd>malign.io</dd><dt>Coin</dt><dd>the dukát (DKT)</dd><dt>Code</dt><dd>Open, zero dependencies</dd></dl>
         </aside>
         <p id="overview"><b>Violet Night</b> is a game built on Conway's Game of Life, a board of squares where each square lives or dies by three rules. A player draws a start and makes a <b>prophecy</b>: does life go on, or does it die out? Beep, the game's AI, always bets the other way. Around the game grows a small world: <b>Pip's places</b> for kids and teenagers, a community that decides together (the <b>DAO</b>), and its own coin, the <b>dukát</b>.</p>
-        <nav class="w-toc" aria-label="Contents"><b>Contents</b><ol>
+        <nav class="w-toc" id="contents" aria-label="Contents" tabindex="-1"><b>Contents</b><ol>
           <li><a href="#game">The game</a></li><li><a href="#places">Pip's places and the four ages</a></li><li><a href="#charter">The DAO and its Charter</a></li>
           <li><a href="#dukat">The dukát</a></li><li><a href="#validators">The chain and the validators</a></li><li><a href="#privacy">Privacy and children</a></li>
           <li><a href="#roadmap">The roadmap</a></li><li><a href="#heroes">Heroes, the muses and the credits</a></li>
@@ -63,11 +66,13 @@
 
         <h2 id="places">Pip's places and the four ages</h2>
         <p>Pip is a little ghost from Mars who wants to land on Earth and cannot do it alone. Each age has its own place, and every site has the switch <i>Who's flying?</i>:</p>
+        <div class="w-table" role="region" aria-labelledby="places" tabindex="0">
         <table><tr><th>Age</th><th>Place</th><th>What happens there</th></tr>
           <tr><td>🌱 Kids, under 13</td><td>Pip's garden (malign.me)</td><td>Plant seeds and animals and watch them grow. Keeps nothing, sends nothing.</td></tr>
           <tr><td>🔧 Teens, 13 to 17</td><td>Pip's workshop (malign.tech)</td><td>Twelve station puzzles and a prophecy. Keeps nothing, sends nothing.</td></tr>
           <tr><td>🎮 Adults, 18+</td><td>The Game of Life (gameoflife.digital)</td><td>The game, the books, the DAO.</td></tr>
           <tr><td>🫖 Seniors</td><td>The same game, bigger and slower</td><td>Bigger words and squares, slower worlds, calm mode.</td></tr></table>
+        </div>
         <p>Mars, the crossroads (malign.io), is where every flight starts. Pip's shop (malign.shop) takes ideas from kids on a postcard and never asks them for money.</p>
 
         <h2 id="charter">The DAO and its Charter</h2>
@@ -81,7 +86,9 @@
 
         <h2 id="dukat">The dukát</h2>
         <p>The dukát (plural <i>dukáty</i>, symbol DKT) is the DAO's coin, named after the old gold coins of Central Europe. Motto: <i>Counted twice, spent once.</i> The first trial is planned for Neutron’s testnet, where the tokens have no monetary value.</p>
+        <div class="w-table" role="region" aria-labelledby="dukat" tabindex="0">
         <table><tr><th>Pool</th><th>Share</th></tr><tr><td>Treasury, spent only by vote</td><td>51%</td></tr><tr><td>Founder: grab (living and servers)</td><td>9.8%</td></tr><tr><td>Founder: take (promotion)</td><td>29.4%</td></tr><tr><td>Founder: give (gifts to the community)</td><td>9.8%</td></tr></table>
+        </div>
         <p>The genesis is 11,666,667 dukáty. The Founder's 49% is locked and released day by day over the founding term. No vote can print more than 5% new dukáty a year. The game never sells dukáty, playing never earns them, and children never receive any. Nothing about the dukát goes on a public chain with value before legal advice on MiCA.</p>
 
         <h2 id="validators">The chain and the validators</h2>
@@ -108,40 +115,43 @@
         <h2 id="seats">The Senate's 27 seats</h2>
         <p>One seat for each field of human life, one person in each, for three years. Where a figure from Greek myth truly fits a field, it gives the seat a patron. Faiths and beliefs has none on purpose: it stands for every faith and for none. Each seat has its room in the forum. Each patron has <a href="patrons.html">a page of its own</a>.</p>
 <!-- seats: written by node scripts/community-demo.mjs from public/governance.js -->
+        <div class="w-table" role="region" aria-labelledby="seats" tabindex="0">
         <table class="w-seats"><tr><th>#</th><th>Seat</th><th>Patron</th><th>Room</th></tr>
-          <tr><td>1</td><td>➗ Mathematics</td><td>—</td><td><a href="forum.html#room-mathematics">Talk</a></td></tr>
-          <tr><td>2</td><td>🔭 Physics and astronomy</td><td><a href="patron-physics.html">Urania</a></td><td><a href="forum.html#room-physics">Talk</a></td></tr>
-          <tr><td>3</td><td>⚗️ Chemistry and materials</td><td>—</td><td><a href="forum.html#room-chemistry">Talk</a></td></tr>
-          <tr><td>4</td><td>🧬 Life sciences</td><td>—</td><td><a href="forum.html#room-life">Talk</a></td></tr>
-          <tr><td>5</td><td>🌍 Earth, climate and environment</td><td><a href="patron-earth.html">Gaia</a></td><td><a href="forum.html#room-earth">Talk</a></td></tr>
-          <tr><td>6</td><td>🩺 Medicine and health</td><td><a href="patron-medicine.html">Asclepius</a></td><td><a href="forum.html#room-medicine">Talk</a></td></tr>
-          <tr><td>7</td><td>🤖 Computing and artificial intelligence</td><td><a href="patron-computing.html">Talos</a></td><td><a href="forum.html#room-computing">Talk</a></td></tr>
-          <tr><td>8</td><td>🛠️ Engineering and technology</td><td><a href="patron-engineering.html">Hephaestus</a></td><td><a href="forum.html#room-engineering">Talk</a></td></tr>
-          <tr><td>9</td><td>⚖️ Economics and work</td><td><a href="patron-economics.html">Plutus</a></td><td><a href="forum.html#room-economics">Talk</a></td></tr>
-          <tr><td>10</td><td>🏛️ Law and justice</td><td><a href="patron-law.html">Themis</a></td><td><a href="forum.html#room-law">Talk</a></td></tr>
-          <tr><td>11</td><td>🗳️ Politics and public service</td><td><a href="patron-politics.html">Eunomia</a></td><td><a href="forum.html#room-politics">Talk</a></td></tr>
-          <tr><td>12</td><td>🧠 Psychology and the mind</td><td><a href="patron-mind.html">Psyche</a></td><td><a href="forum.html#room-mind">Talk</a></td></tr>
-          <tr><td>13</td><td>👥 Society and anthropology</td><td>—</td><td><a href="forum.html#room-society">Talk</a></td></tr>
-          <tr><td>14</td><td>🎒 Education and teaching</td><td>—</td><td><a href="forum.html#room-education">Talk</a></td></tr>
-          <tr><td>15</td><td>🦉 Philosophy and ethics</td><td><a href="patron-philosophy.html">Athena</a></td><td><a href="forum.html#room-philosophy">Talk</a></td></tr>
-          <tr><td>16</td><td>📜 History and heritage</td><td><a href="patron-history.html">Clio</a></td><td><a href="forum.html#room-history">Talk</a></td></tr>
-          <tr><td>17</td><td>🗣️ Languages and translation</td><td><a href="patron-languages.html">Hermes</a></td><td><a href="forum.html#room-languages">Talk</a></td></tr>
-          <tr><td>18</td><td>🕊️ Faiths and beliefs</td><td>—</td><td><a href="forum.html#room-beliefs">Talk</a></td></tr>
-          <tr><td>19</td><td>📖 Literature and poetry</td><td><a href="patron-literature.html">Calliope</a></td><td><a href="forum.html#room-literature">Talk</a></td></tr>
-          <tr><td>20</td><td>🎨 Visual arts</td><td>—</td><td><a href="forum.html#room-visual">Talk</a></td></tr>
-          <tr><td>21</td><td>🎵 Music</td><td><a href="patron-music.html">Euterpe</a></td><td><a href="forum.html#room-music">Talk</a></td></tr>
-          <tr><td>22</td><td>🎭 Stage, film and dance</td><td><a href="patron-stage.html">Terpsichore</a></td><td><a href="forum.html#room-stage">Talk</a></td></tr>
-          <tr><td>23</td><td>📐 Architecture and design</td><td>—</td><td><a href="forum.html#room-architecture">Talk</a></td></tr>
-          <tr><td>24</td><td>🏅 Games and sport</td><td><a href="patron-games.html">Nike</a></td><td><a href="forum.html#room-games">Talk</a></td></tr>
-          <tr><td>25</td><td>🌾 Food, farming and crafts</td><td><a href="patron-food.html">Demeter</a></td><td><a href="forum.html#room-food">Talk</a></td></tr>
-          <tr><td>26</td><td>📰 Journalism and media</td><td>—</td><td><a href="forum.html#room-media">Talk</a></td></tr>
-          <tr><td>27</td><td>🧒 Children and future generations</td><td>—</td><td><a href="forum.html#room-future">Talk</a></td></tr>
+          <tr><td>1</td><td>➗ Mathematics</td><td>—</td><td><a href="forum.html#room-mathematics" aria-label="Talk about Mathematics (demo)">Talk</a></td></tr>
+          <tr><td>2</td><td>🔭 Physics and astronomy</td><td><a href="patron-physics.html">Urania</a></td><td><a href="forum.html#room-physics" aria-label="Talk about Physics and astronomy (demo)">Talk</a></td></tr>
+          <tr><td>3</td><td>⚗️ Chemistry and materials</td><td>—</td><td><a href="forum.html#room-chemistry" aria-label="Talk about Chemistry and materials (demo)">Talk</a></td></tr>
+          <tr><td>4</td><td>🧬 Life sciences</td><td>—</td><td><a href="forum.html#room-life" aria-label="Talk about Life sciences (demo)">Talk</a></td></tr>
+          <tr><td>5</td><td>🌍 Earth, climate and environment</td><td><a href="patron-earth.html">Gaia</a></td><td><a href="forum.html#room-earth" aria-label="Talk about Earth, climate and environment (demo)">Talk</a></td></tr>
+          <tr><td>6</td><td>🩺 Medicine and health</td><td><a href="patron-medicine.html">Asclepius</a></td><td><a href="forum.html#room-medicine" aria-label="Talk about Medicine and health (demo)">Talk</a></td></tr>
+          <tr><td>7</td><td>🤖 Computing and artificial intelligence</td><td><a href="patron-computing.html">Talos</a></td><td><a href="forum.html#room-computing" aria-label="Talk about Computing and artificial intelligence (demo)">Talk</a></td></tr>
+          <tr><td>8</td><td>🛠️ Engineering and technology</td><td><a href="patron-engineering.html">Hephaestus</a></td><td><a href="forum.html#room-engineering" aria-label="Talk about Engineering and technology (demo)">Talk</a></td></tr>
+          <tr><td>9</td><td>⚖️ Economics and work</td><td><a href="patron-economics.html">Plutus</a></td><td><a href="forum.html#room-economics" aria-label="Talk about Economics and work (demo)">Talk</a></td></tr>
+          <tr><td>10</td><td>🏛️ Law and justice</td><td><a href="patron-law.html">Themis</a></td><td><a href="forum.html#room-law" aria-label="Talk about Law and justice (demo)">Talk</a></td></tr>
+          <tr><td>11</td><td>🗳️ Politics and public service</td><td><a href="patron-politics.html">Eunomia</a></td><td><a href="forum.html#room-politics" aria-label="Talk about Politics and public service (demo)">Talk</a></td></tr>
+          <tr><td>12</td><td>🧠 Psychology and the mind</td><td><a href="patron-mind.html">Psyche</a></td><td><a href="forum.html#room-mind" aria-label="Talk about Psychology and the mind (demo)">Talk</a></td></tr>
+          <tr><td>13</td><td>👥 Society and anthropology</td><td>—</td><td><a href="forum.html#room-society" aria-label="Talk about Society and anthropology (demo)">Talk</a></td></tr>
+          <tr><td>14</td><td>🎒 Education and teaching</td><td>—</td><td><a href="forum.html#room-education" aria-label="Talk about Education and teaching (demo)">Talk</a></td></tr>
+          <tr><td>15</td><td>🦉 Philosophy and ethics</td><td><a href="patron-philosophy.html">Athena</a></td><td><a href="forum.html#room-philosophy" aria-label="Talk about Philosophy and ethics (demo)">Talk</a></td></tr>
+          <tr><td>16</td><td>📜 History and heritage</td><td><a href="patron-history.html">Clio</a></td><td><a href="forum.html#room-history" aria-label="Talk about History and heritage (demo)">Talk</a></td></tr>
+          <tr><td>17</td><td>🗣️ Languages and translation</td><td><a href="patron-languages.html">Hermes</a></td><td><a href="forum.html#room-languages" aria-label="Talk about Languages and translation (demo)">Talk</a></td></tr>
+          <tr><td>18</td><td>🕊️ Faiths and beliefs</td><td>—</td><td><a href="forum.html#room-beliefs" aria-label="Talk about Faiths and beliefs (demo)">Talk</a></td></tr>
+          <tr><td>19</td><td>📖 Literature and poetry</td><td><a href="patron-literature.html">Calliope</a></td><td><a href="forum.html#room-literature" aria-label="Talk about Literature and poetry (demo)">Talk</a></td></tr>
+          <tr><td>20</td><td>🎨 Visual arts</td><td>—</td><td><a href="forum.html#room-visual" aria-label="Talk about Visual arts (demo)">Talk</a></td></tr>
+          <tr><td>21</td><td>🎵 Music</td><td><a href="patron-music.html">Euterpe</a></td><td><a href="forum.html#room-music" aria-label="Talk about Music (demo)">Talk</a></td></tr>
+          <tr><td>22</td><td>🎭 Stage, film and dance</td><td><a href="patron-stage.html">Terpsichore</a></td><td><a href="forum.html#room-stage" aria-label="Talk about Stage, film and dance (demo)">Talk</a></td></tr>
+          <tr><td>23</td><td>📐 Architecture and design</td><td>—</td><td><a href="forum.html#room-architecture" aria-label="Talk about Architecture and design (demo)">Talk</a></td></tr>
+          <tr><td>24</td><td>🏅 Games and sport</td><td><a href="patron-games.html">Nike</a></td><td><a href="forum.html#room-games" aria-label="Talk about Games and sport (demo)">Talk</a></td></tr>
+          <tr><td>25</td><td>🌾 Food, farming and crafts</td><td><a href="patron-food.html">Demeter</a></td><td><a href="forum.html#room-food" aria-label="Talk about Food, farming and crafts (demo)">Talk</a></td></tr>
+          <tr><td>26</td><td>📰 Journalism and media</td><td>—</td><td><a href="forum.html#room-media" aria-label="Talk about Journalism and media (demo)">Talk</a></td></tr>
+          <tr><td>27</td><td>🧒 Children and future generations</td><td>—</td><td><a href="forum.html#room-future" aria-label="Talk about Children and future generations (demo)">Talk</a></td></tr>
         </table>
+        </div>
 <!-- /seats -->
 
         <h2 id="stations">Pip's twelve stations</h2>
         <p>The roadmap's stages, named after the animals of the zodiac, each with a myth beside it. Its status is the roadmap's own: verified only with evidence.</p>
 <!-- stations: written by node scripts/community-demo.mjs from crossroads/roadmap.js -->
+        <div class="w-table" role="region" aria-labelledby="stations" tabindex="0">
         <table class="w-stations"><tr><th>Station</th><th>Animal</th><th>Myth</th><th>Versions</th><th>Status</th></tr>
           <tr><td>01</td><td>🐀 Rat</td><td>The riddle of the Sphinx</td><td>A0</td><td>verified</td></tr>
           <tr><td>02</td><td>🐂 Ox</td><td>Jason yokes the bronze bulls</td><td>A0</td><td>verified</td></tr>
@@ -156,13 +166,16 @@
           <tr><td>11</td><td>🐕 Dog</td><td>Argos waits for Odysseus</td><td>0.9</td><td>proposed</td></tr>
           <tr><td>12</td><td>🐖 Pig</td><td>The Calydonian hunt</td><td>1.0</td><td>proposed</td></tr>
         </table>
+        </div>
 <!-- /stations -->
 
         <h2 id="community">The community, by age</h2>
+        <div class="w-table" role="region" aria-labelledby="community" tabindex="0">
         <table><tr><th>Who</th><th>Where they talk</th><th>What is kept</th></tr>
           <tr><td>🎮 Adults, 18+</td><td>The forum, with one room per field, and this guide</td><td>What members post, under the forum's own privacy notice</td></tr>
           <tr><td>🔧 Youngsters, 13 to 17</td><td>Pip's talk corner in the workshop (malign.tech)</td><td>Nothing: questions to talk about offline</td></tr>
           <tr><td>🌱 Kids, under 13</td><td>Pip's talk corner in the garden (malign.me)</td><td>Nothing: questions to talk about with a grown-up</td></tr></table>
+        </div>
 
         <h2 id="faq">Questions people ask</h2>
         <h3>Do I need an account to play?</h3><p>No. The main game against Beep is for everyone, on the device. Signing in is only for sharing games and playing against the world's boards.</p>

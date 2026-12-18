@@ -37,14 +37,18 @@ ${SEATS.map((seat, i) => {
 }).join('\n')}
   </ol>`;
 
-const seats = () => `        <table class="w-seats"><tr><th>#</th><th>Seat</th><th>Patron</th><th>Room</th></tr>
-${SEATS.map((seat, i) => `          <tr><td>${i + 1}</td><td>${ROOMS[seat.key].icon} ${esc(seat.name)}</td><td>${seat.patron ? `<a href="patron-${seat.key}.html">${esc(seat.patron)}</a>` : '—'}</td><td><a href="forum.html#room-${seat.key}">Talk</a></td></tr>`).join('\n')}
-        </table>`;
+const seats = () => `        <div class="w-table" role="region" aria-labelledby="seats" tabindex="0">
+        <table class="w-seats"><tr><th>#</th><th>Seat</th><th>Patron</th><th>Room</th></tr>
+${SEATS.map((seat, i) => `          <tr><td>${i + 1}</td><td>${ROOMS[seat.key].icon} ${esc(seat.name)}</td><td>${seat.patron ? `<a href="patron-${seat.key}.html">${esc(seat.patron)}</a>` : '—'}</td><td><a href="forum.html#room-${seat.key}" aria-label="Talk about ${esc(seat.name)} (demo)">Talk</a></td></tr>`).join('\n')}
+        </table>
+        </div>`;
 
 const labels = labelsFor();
-const stations = () => `        <table class="w-stations"><tr><th>Station</th><th>Animal</th><th>Myth</th><th>Versions</th><th>Status</th></tr>
+const stations = () => `        <div class="w-table" role="region" aria-labelledby="stations" tabindex="0">
+        <table class="w-stations"><tr><th>Station</th><th>Animal</th><th>Myth</th><th>Versions</th><th>Status</th></tr>
 ${STAGES.map((s) => `          <tr><td>${s.id}</td><td>${labels[s.id].emoji} ${esc(labels[s.id].name)}</td><td>${esc(s.myth.name)}</td><td>${esc(s.versions.join(', '))}</td><td>${esc(s.status)}</td></tr>`).join('\n')}
-        </table>`;
+        </table>
+        </div>`;
 
 const people = () => `        <h3>Pip's heroes</h3>
         <ul class="w-people">${HEROES.map((h) => `<li><a href="${PIP}/hero-${h.key}.html">${h.icon} ${esc(h.who)}</a>, ${esc(h.title)}</li>`).join('')}</ul>

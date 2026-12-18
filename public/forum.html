@@ -14,6 +14,7 @@
 </head>
 <body class="demo-body" id="seniors">
 <main class="demo" id="forum">
+  <a class="demo-skip" href="#topics">Skip to topics</a>
   <header class="demo-top views-regular">
     <a class="demo-brand" href="./"><img src="wolf.svg" alt="" width="40" height="40"> Violet Night</a>
     <nav class="demo-tabs" aria-label="The community">
@@ -23,19 +24,21 @@
   <header class="demo-top views-large">
     <a class="demo-brand" href="./?slow=1"><img src="wolf.svg" alt="" width="40" height="40"> Violet Night</a>
     <nav class="demo-tabs" aria-label="The community">
-      <a href="community.html?slow=1">Community</a><a href="wiki.html?slow=1#seniors">📖 Guide</a><a href="patrons.html?slow=1">🏛️ Patrons</a><a href="https://malign.io/map.html#seniors">🗺️ Pip’s map</a>
+      <a href="community.html?slow=1">Community</a><a href="forum.html?slow=1#seniors" aria-current="page">💬 Forum</a><a href="wiki.html?slow=1#seniors">📖 Guide</a><a href="patrons.html?slow=1">🏛️ Patrons</a><a href="https://malign.io/map.html#seniors">🗺️ Pip’s map</a>
     </nav>
   </header>
-  <p class="demo-banner"><b>Demo.</b> This is what the forum will look like. Every post here is a sample, written by the maker of the game to explain the project, and signed by Pip and Beep, the game's own characters. Nobody can post yet, and nothing on this page is sent anywhere. The real forum opens at forum.gameoflife.digital, for adults, 18 and over.</p>
+  <p class="demo-banner"><b>Demo.</b> Read sample conversations with Pip and Beep. Posting is closed. This page sends nothing.</p>
   <h1>The forum</h1>
-  <p class="soft">Talk about the game, ask questions, bring ideas and polls. Kind words only: the same rules as Pip's nicknames.</p>
-  <nav class="f-ages" aria-label="Who the rooms are for">
+  <nav class="demo-jumps" aria-label="Forum shortcuts">
+    <a href="#ages">Ages</a><a href="#topics">Topics</a><a href="#rooms">Rooms</a>
+  </nav>
+  <nav class="f-ages" id="ages" aria-label="Who the rooms are for" tabindex="-1">
     <a href="#adults">🎮 Adults, 18+</a><a href="#youngsters">🔧 Youngsters, 13 to 17</a><a href="#kids">🌱 Kids, under 13</a>
   </nav>
 
   <section id="adults" aria-labelledby="adults-title">
   <h2 id="adults-title" class="f-age-title">🎮 Adults, 18 and over</h2>
-  <p class="soft">The forum itself: sign in once with the game's account, and post. Every room opens with a question from Pip and the other side from Beep, written by AI to start the talk.</p>
+  <p class="soft">Open a room to read Pip’s question and Beep’s reply. AI wrote both sides to start a conversation.</p>
 
   <h2>Categories</h2>
   <ul class="f-cats">
@@ -47,7 +50,7 @@
     <li class="f-cat-help"><b>🛟 Help</b><small>Your player, your PIN, your device</small></li>
   </ul>
 
-  <h2>Topics</h2>
+  <h2 id="topics" tabindex="-1">Topics</h2>
   <ol class="f-topics">
     <li><details class="f-topic" open>
       <summary><b>📌 Welcome: what is Violet Night?</b><small>📣 News · pinned</small><span class="f-replies">2<br><small>replies</small></span></summary>
