@@ -1,0 +1,84 @@
+/* Each move is a choice, not a race. The ship is the one from the Mars launchpad. */
+.sf-panel {
+  container-type: inline-size;
+  display: grid; grid-template-columns: minmax(0,1fr); align-content: start; gap: 9px;
+  color: #fffaf0; text-align: center; line-height: 1.25; overflow-wrap: anywhere;
+}
+.sf-panel .sf-prompt { font-size: 1rem; text-wrap: balance; }
+.sf-panel .sf-result { min-height: 1.25em; font-size: .96rem; font-weight: 700; color: #ffe4a0; }
+.sf-panel .sf-result:focus-visible { border-radius: 6px; outline: 2px solid #ffde93; outline-offset: 2px; }
+.sf-scene {
+  position: relative; isolation: isolate; overflow: hidden; border-radius: 20px; border: 1px solid #8781ab;
+  background: radial-gradient(ellipse at 70% 40%,#403574,transparent 58%),linear-gradient(140deg,#111631,#2d255d 80%);
+}
+.sf-scene::before {
+  content: ''; position: absolute; inset: 0; z-index: -1;
+  background:
+    radial-gradient(circle,#fffbd7 0 1px, transparent 1.6px) 2px 6px / 89px 62px,
+    radial-gradient(circle,#ccc5fc 0 .85px, transparent 1.5px) 4px 5px / 53px 77px,
+    radial-gradient(circle,#fbf3ff 0 1px, transparent 2px) 62px 13px / 137px 99px;
+}
+.sf-count, .sf-hearts {
+  position: absolute; z-index: 1; inset-block-start: 10px; height: 28px; padding: 4px 10px;
+  display: flex; align-items: center; color: #fff9db; background: #0e113cdb; font-size: .9rem;
+  font-variant-numeric: tabular-nums; font-weight: 750; border-radius: 20px; line-height: 1;
+}
+.sf-count { left: 10px; }
+.sf-hearts { right: 10px; font-size: 1.25rem; letter-spacing: 2px; color: #ffadaa; direction: ltr; }
+.sf-scene svg { display: block; width: 100%; }
+.sf-craft { position: absolute; left: 50%; transform: translateX(-50%); pointer-events: none; }
+.sf-mars {
+  height: 162px;
+  background: radial-gradient(circle at 80% 34%,#ffedb9 0 14px,#ffe09555 15px,transparent 46px),
+              linear-gradient(#1b1a4a,#734780 52%,#ffa075);
+}
+.sf-hills { position: absolute; bottom: 0; left: 50%; width: max(100%,520px); transform: translateX(-50%); }
+.sf-mars .sf-craft { bottom: -7px; width: 92px; }
+.sf-mars use { opacity: .21; }
+.sf-mars .sf-built { opacity: 1; }
+.sf-controls { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 7px; }
+.sf-panel .sf-controls button {
+  cursor: pointer; min-width: 0; min-height: 52px; border-radius: 14px;
+  font: inherit; font-size: .97rem; font-weight: 700; line-height: 1.2; color: #fff8f1; overflow-wrap: anywhere;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+  padding: 7px 3px; border: 1px solid #958cc1; background: #373363;
+}
+.sf-controls button svg { width: 94%; max-width: 63px; height: 38px; }
+.sf-panel .sf-controls button[aria-disabled=true] {
+  background: #203d48; border-color: #7fdab3; color: #afffdb; cursor: default;
+}
+.sf-panel .sf-controls button.sf-hint { border-color: #ffcf83; background: #5b3e50; }
+.sf-panel .sf-controls button:hover:not([aria-disabled]) { border-color: #ffe8ac; background-color: #454175; }
+.sf-panel .sf-controls button:focus-visible { outline: 3px solid #ffde93; outline-offset: -5px; }
+.sf-orbit { height: 234px; }
+.sf-earth {
+  position: absolute; width: max(100%, 300px); max-width: 440px; top: -9px; left: 50%;
+  transform: translateX(-50%); filter: drop-shadow(0 5px 13px #72c4ff7a);
+}
+.sf-orbit .sf-controls { position: absolute; inset: 64px 8px 8px; }
+.sf-panel .sf-orbit button {
+  justify-content: space-between; padding-block: 4px 9px;
+  background: #2729566b; border-color: #a197d15e; font-variant-numeric: tabular-nums;
+}
+.sf-orbit button svg { height: 44px; }
+.sf-orbit .sf-craft { bottom: 39px; width: 45px; }
+.sf-hit:not(.sf-landed) .sf-craft { filter: drop-shadow(0 0 9px #ff8f61); }
+.sf-orbit.sf-landed .sf-controls { visibility: hidden; }
+.sf-orbit.sf-landed .sf-craft { bottom: 34px; width: 68px; }
+.sf-orbit.sf-landed .sf-earth { width: 148%; max-width: none; }
+.slow .sf-panel :is(.sf-prompt,.sf-result,.sf-controls button,.sf-count) { font-size: 1.12rem; }
+@container (max-width: 320px) {
+  .sf-mars { height: 128px; }
+  .sf-mars .sf-craft { width: 72px; bottom: -2px; }
+  .sf-panel > .sf-controls button svg { height: 30px; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  :root:not(.calm) .sf-mars .sf-built { animation: sf-fit .23s ease-out; }
+  :root:not(.calm) .sf-orbit .sf-craft { transition: left .21s ease-out, width .23s ease-out; }
+  :root:not(.calm) .sf-orbit .sf-earth { transition: width .24s ease; }
+  :root:not(.calm) .sf-orbit button svg { animation: sf-in .21s ease-out; }
+  :root:not(.calm) .sf-orbit.sf-hit:not(.sf-landed) .sf-craft svg { animation: sf-bump .24s ease-in-out; }
+}
+@keyframes sf-fit { from { opacity: .4; translate: 0 -18px; } }
+@keyframes sf-in { from { opacity: .55; translate: 0 -8px; } }
+@keyframes sf-bump { 30% { rotate: -13deg; } 70% { rotate: 8deg; } }
