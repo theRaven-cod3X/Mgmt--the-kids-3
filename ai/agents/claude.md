@@ -177,3 +177,14 @@ built from text, the forum's and the wiki's sign-in, and the DAO tick box.
 - Open: the server
   still writes members through cw4 + authz (`server/chain.js`), to move to the registrar; not on chain: 7 play days,
   sleeping members, Senate, juries, recall effects, cancelling a queued decision. No outside audit.
+
+## 18 December 2026: a quick-wins polish round
+
+Asked for "UX/UI quick wins and a polish round". Walked 24 static pages of Pip's sites and the game site, and the game's
+first screen, at 320 px and 1200 px, by day and by night, reduced motion on, with a script that lists targets under
+44 px, text under AA contrast, sideways scrolling and console errors. No console errors anywhere. Fixed, one commit
+each, CSS only (no wording, no generated page, no new sentence): the gold reading-size card's grey age line (3.4:1),
+the patrons' turning bar running 9 px off a 320 px screen, and targets under 44 px (Pip's top-bar home link, Back to
+Mars and the journey footers, Mars's foot links, the forum's room links, the guide's side links, the codes and books
+links). Left open: the roadmap's twelve station marks in the SVG are 27 to 30 px; the workshop's 16 by 16 board is
+16 px a square at 320 px (the board itself would need a zoom); nobody has tried a real phone or screen reader yet.
