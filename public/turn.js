@@ -1,6 +1,8 @@
 // The patrons' pages turn like a book, as the heroes and the muses do on Pip's sites: the arrow keys, or a swipe to
 // the side, follow the page's own previous and next links (.p-bar). Without this script those links work the same.
 // It keeps nothing and sends nothing.
+import { setupViews } from './views.js';
+setupViews();
 const bar = document.querySelector('.p-bar');
 if (bar) {
   const go = (/** @type {string} */ which) => { const a = /** @type {HTMLAnchorElement | null} */ (bar.querySelector(which)); if (a) a.click(); };

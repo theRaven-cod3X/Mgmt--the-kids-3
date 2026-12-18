@@ -91,7 +91,8 @@ The other way, from your own computer (Terminal on a Mac, PowerShell on Windows)
 ssh root@YOUR_SERVER_IP
 ```
 
-It asks whether you trust the server (type `yes`) and then for the root password.
+On first login, compare the SSH host key fingerprint with the one from the Hostinger browser terminal
+(`ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub` for Ed25519). Accept only a matching key.
 
 *What you should see:* a line that ends in `#`, such as `root@srv123456:~#`. Everything below is typed there.
 
@@ -232,15 +233,17 @@ One VPS carries everything: the game with its backend, the crossroads page, and 
 | malign.io (and www) | The crossroads: Pip on Mars chooses a flight path to Earth. Plain files only, no backend | `CROSSROADS` |
 | malign.me (and www) | Pip's garden: the Game of Life for kids. Plain files, nothing kept or sent | `KIDS` |
 | malign.tech (and www) | Pip's workshop: the Game of Life for teenagers. Plain files, nothing kept or sent | `TEENS` |
-| malign.shop (and www) | Pip's shop: kids bring ideas, never money; grown-ups see the books and prices. Nothing kept or sent | `SHOP` |
+| malign.shop (and www) | Pip’s shop entrance. Kids and teens go to their own idea boxes. Adults and seniors go through Mars. | `SHOP` |
 
-In the DNS of each domain (at Hostinger or wherever the domain is kept) add an `A` record for the name and for `www`, both pointing at the server's address. Then run, once:
+In the DNS of each domain (at Hostinger or wherever the domain is kept) add an `A` record for the name and for `www`, both pointing at the server’s address. Review the full list and setup plan with the following commands.
 
 ```
-DOMAINS="gameoflife.digital www.gameoflife.digital" CROSSROADS="malign.io www.malign.io" KIDS="malign.me www.malign.me" TEENS="malign.tech www.malign.tech" SHOP="malign.shop www.malign.shop" bash /root/game-setup/deploy/vps-setup.sh
+cd /root/game-setup
+bash deploy/handover.sh names
+bash deploy/handover.sh plan
 ```
 
-Both settings are remembered, so a later run needs neither. Each name gets its own HTTPS certificate by itself, as soon as its DNS points here. Add a name to `CROSSROADS` or `DOMAINS` and run the script again to put another domain on the same server.
+These two commands only list the configured hosts and show the plan. Follow step 5 for installation after release approval. Caddy requests a separate HTTPS certificate for each configured host once DNS points here.
 
 Three things stay on the server: the secrets in `/etc/game/game.env`, the ledger of recorded signed numbers, and the public key. The owner's private signing key for the 99 signed books never goes to the server; he signs on his own machine. The server records and mints, and never signs. The first chain is a Cosmos testnet; the move to the new epoch (new NFTs, the DAO community) is a deliberate step later, not a side effect of a deploy. This is a beta.
 
@@ -255,8 +258,42 @@ Each age has its own domain, and short subdomains lead there:
 | Adults | gameoflife.digital | shop.gameoflife.digital | adults.malign.io, adults.malign.shop |
 | Seniors | seniors.gameoflife.digital (Bigger and slower) | shop.gameoflife.digital | seniors.malign.io, seniors.malign.shop |
 
-malign.io stays the crossroads and malign.shop keeps its door (*I'm a kid / I'm a grown-up*). The shop on a kid's or a
-teenager's site holds no grown-ups' shelf at all, so it never links to the adults' site.
+Caddy selects files by hostname. The shop entrance serves `shop.html`. The two youth shops serve
+`ideas.html` and the adults’ shop serves `catalogue.html`, including for old `/shop.html` bookmarks.
+The same separation applies to scripts, even when the visitor opens a URL directly. Each host lists the files
+it needs in `render_caddyfile` in `deploy/vps-setup.sh`. Update the list and the corresponding test in
+`test/deploy.test.js` together if a page gains a new asset.
+
+**Where a shared link lands.** The short names keep the page path and discard the incoming query.
+Caddy accepts GET and HEAD for these redirects and rejects encoded query or fragment delimiters in
+forwarded paths. A senior shortcut sets `slow=1`. Larger type and map selections are presentation
+choices only. They never establish age or unlock a player.
+
+| Requested page | Garden and its idea box | Workshop and its idea box | Game and adult bookshop |
+| --- | --- | --- | --- |
+| `/books.html` | Pip’s little books | Workshop | Books |
+| `/forum.html` | Kids’ talk corner | Teens’ talk corner | Forum demo |
+| `/wiki.html` | Garden map | Workshop map | Guide demo |
+| `/community.html` | Garden community | Workshop community | Adult community |
+| `/shop.html` | Kids’ idea box | Teens’ idea box | Bookshop |
+
+On the general entrances, `/books.html` offers a choice of paths on Mars, `/forum.html` opens the
+shared community and `/wiki.html` opens the map. Map, Music, Roadmap, Heroes and Muses live at
+`malign.io`. Their shortcuts select the matching view there. Live forum and wiki services have
+separate hosts and require their own health checks.
+
+Run `node --test test/domain-routes.test.js` with Caddy, Bash and Python 3 available to follow
+the redirects through the generated configuration and Node on loopback. The test skips if a tool
+is missing. During the approved upgrade, regenerate and validate Caddy together with the site
+changes. A Node restart alone leaves the old routes in place.
+
+Only malign.me and www.malign.me serve the garden’s PDFs. Before changing the Caddy configuration, stage
+the approved files in `/var/lib/game-library/published/books/` under the exact names in `pip-books.html`.
+Caddy needs read access to these files and search permission on their parent directories. Keep the published
+directory free of symlinks, archives and unpublished material. A missing PDF returns 404. The child’s browser
+only uses its own site's `/books/` addresses. Follow the [library migration and rollback guide](../tools/library/README.md).
+Check every download against its fingerprint before release. Install the external cache **before merging**
+where the server automatically follows main. The running deploy script may predate the new cache check.
 
 **In Hostinger** (hPanel → **Domains** → the domain → **DNS / Nameservers** → **DNS records**), for each of the five
 domains add one record: type **A**, name **`*`**, points to your VPS's IP address, TTL 3600. One such record covers
@@ -267,40 +304,147 @@ by itself, so no wildcard certificate is needed.
 **On the server**, add `--age-subdomains` to the one-step command (step 5). It prints every name it adds; a dry run
 shows them first.
 
-## Part 2: Add your keys (OpenAI, Google, Cloudflare Turnstile)
+### Upgrading an existing host
 
-All settings and secrets are in one file that only root can read:
+The timer switches the live release without installing new Caddy rules. The previous rules serve the entire
+`playground/` directory on every playground host. Keep the adult catalogue in `shop-adults/`, outside that
+directory. A code-only upgrade then leaves the adult shelf unavailable until Caddy is updated. The youth shops
+can still reach their idea boxes at `/ideas.html`.
 
+1. During the approved maintenance window, pause automatic releases and stage the published library as above.
+2. Run the reviewed setup with the existing domain settings and automatic releases paused. It validates and
+   reloads Caddy before deploying the approved release. Shop pages can briefly return 404 during the switch.
+3. Check both youth shop roots and their `/shop.html` bookmarks with scripts off. They should show only the
+   idea box. Check that `/catalogue.html` and `/catalogue.js` both return 404 on the kids’ and teens’ sites,
+   both youth shops and the neutral entrance. On the adult shop, both files should load and `/ideas.html`
+   should return 404. Verify the garden downloads, then restore the previous timer setting.
+4. If a rollback is needed, keep the restrictive Caddy rules active. An older release may leave the shops
+   unavailable. Restoring the previous unrestricted file server would expose the mixed shop again.
+
+## Part 2. Configure Pip on the Hostinger VPS
+
+### Find the service settings
+
+Protect the Hostinger account with two-factor authentication. In hPanel, open **VPS → Manage → Overview**
+for the correct VPS, then **Terminal**. Alternatively use SSH with the verified host key as in Part 1.
+Use a private session with recording and screen sharing off. These steps require root.
+
+The game runs under systemd on this VPS. Each time it starts, `game.service` imports
+`/etc/game/game.env`. Hostinger's separate website app variables, a shell `export` and a repository
+`.env` have no effect on this service. The setup script preserves an existing file across updates.
+Check the loaded path and permissions without displaying values.
+
+```sh
+systemctl show game.service --property=EnvironmentFiles
+stat -c '%U:%G %a %n' /etc/game/game.env
 ```
-nano /etc/game/game.env
+
+Look for `/etc/game/game.env` and `root:root 600`. If the file is absent, stop and check the installation
+or recover the original from the encrypted backup. Keep `ADMIN_TOKEN`, `NICKNAME_SECRET` and especially
+`ACCOUNT_SECRET` unchanged. The last one lets the server recognise registered players.
+
+Keep secrets out of terminal commands, chats, logs, setup JSON and Git. Never run this file
+as a shell script. Use [the example](game.env.example) only as a reference.
+
+### Enable ChatGPT for adult chat
+
+First approve API costs, accept OpenAI’s data processing terms including the EU standard contractual
+clauses, and check the player privacy notice. The OpenAI API requires its own project and billing.
+Leave the key and model unset for built-in replies only. Youth sites make no chat requests.
+Live questions also require a signed-in adult and a confirmed grant. Follow the [Pip setup](PIP.md)
+for testnet verification, FAQ population and the combined monthly ceiling of USD 50.
+
+| Setting | What to enter |
+| --- | --- |
+| `OPENAI_API_KEY` | Owner’s restricted OpenAI project key with access to Chat Completions and moderation |
+| `OPENAI_MODEL` | An available model ID for Pip’s voice. The same setting also enables other game AI features, including public nickname checks |
+| `PIP_REVIEW_MODEL` | Optional model ID for the independent safety and accuracy review. Defaults to `OPENAI_MODEL` |
+| `PIP_MEMORY_MODEL` | Optional model ID to select the next question from the approved list. Defaults to `OPENAI_MODEL` |
+| `PIP_VOICE_MONTHLY_USD` | Shared voice budget in USD, default 20. Set to 0 to stop paid voice calls |
+| `PIP_CHAT_DAILY_CAP` | Daily chat model allowance, default 1000. A reply can use multiple calls |
+| `PIP_CHAT_VISITOR_CAP` | Daily message limit per visitor, default 100 |
+| `PIP_DAILY_CAP` | Separate daily allowance for replies after games, default 500 |
+
+Choose models that support Structured Outputs. Verify prices against [OpenAI’s current rates](https://developers.openai.com/api/docs/pricing/)
+and [the built-in table](../server/office.js). For overrides, use the single-quoted `OPENAI_PRICES` JSON
+format in the example with real model IDs and USD per million input and output tokens. Unknown prices
+block paid calls. The planner is optional and uses the voice budget only when there is room after the
+required checks. Daily limits reset at UTC midnight. Configure project budget alerts too.
+
+### Firebase sign-in and game storage
+
+Follow [Firebase for VIOLET NIGHT](FIREBASE.md) to verify both registrations, enable adult sign-in and check
+the EU game database. Each feature has its own settings. Preserve the existing account secret and keep
+the current game store until migration and restore have been verified.
+
+### Optional shared memory in Firebase
+
+Pip can suggest questions without Firebase. A separate **Cloud Firestore** database can remember the
+approved English questions, answers and next-question IDs. Keep all chat messages, identities, private
+book files and player records out of this database. Leave `STORAGE` and the game database settings alone.
+
+1. After approval, create a Firestore Native mode database named `pip-memory` in `europe-west1` or `eur3`.
+   Apply [deny-all client rules](../firebase/firestore.rules) to that named database and verify the target.
+   The [dedicated configuration](../firebase/pip-memory.json) selects only Pip’s named database.
+   On the operator’s trusted workstation, confirm the existing database name and location in the
+   Firebase console. From the repository root, use a current CLI with named database support.
+
+   ```sh
+   (cd firebase && firebase deploy --project "${PROJECT:?Select the approved project}" --config pip-memory.json --only firestore:pip-memory:rules)
+   ```
+
+   Stop if the CLI proposes creating a database or targeting any other one. Verify that guest and
+   signed-in clients cannot list, read or write `faq` or `suggestions`. This step does not deploy the book bucket rules.
+2. Use a dedicated service account in the chosen project. Limit its IAM permissions to reading the database
+   location and reading, creating and updating documents in that database. Server permissions bypass
+   client rules. Check inherited grants and review Google Cloud costs separately.
+3. Transfer its JSON credential privately to root’s directory on the VPS. Install it where only root and
+   the service can read it, verify access, then remove the transfer copy.
+
+```sh
+install -o root -g game -m 0640 /root/pip-memory.json /etc/game/pip-memory.json
+runuser -u game -- test -r /etc/game/pip-memory.json
 ```
 
-For each key you have: remove the `# ` in front of its line and put the key right after the `=`, with no
-spaces and no quotes.
+4. When editing below, add all three entries together, replacing the project ID. The credentials setting is
+   an absolute file path. Leave all three entries commented out to disable Firebase memory.
 
-```
-OPENAI_API_KEY=sk-...
-OPENAI_MODEL=...
-GOOGLE_CLIENT_ID=...
-TURNSTILE_SITE_KEY=...
-TURNSTILE_SECRET_KEY=...
+```ini
+PIP_MEMORY_PROJECT_ID=pip-the-bot-dbd88
+PIP_MEMORY_DATABASE=pip-memory
+PIP_MEMORY_CREDENTIALS=/etc/game/pip-memory.json
 ```
 
-Save with `Ctrl+O`, `Enter`, leave with `Ctrl+X`. Then:
+5. Use the separate `PIP_FIREBASE_APP_ID` exported in [Firebase setup](FIREBASE.md). Check
+   the [reviewed FAQ plan](PIP.md#populate-the-reviewed-questions) from the exact release copy.
+   The game service does not need to restart to run the seed tool.
 
+### Edit, apply and verify
+
+After release approval, during the maintenance window, the owner edits the existing file directly.
+
+```sh
+umask 077
+nano -I /etc/game/game.env
 ```
-systemctl restart game
+
+Uncomment or add one `NAME=value` line for each chosen setting. Enter the key in the editor only.
+For Google sign-in or Cloudflare Turnstile, the same file holds `GOOGLE_CLIENT_ID`,
+`TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY`. Save with Ctrl+O, Enter, then Ctrl+X.
+Restart the service to load the new values.
+
+```sh
+systemctl restart game.service
+systemctl is-active game.service
 game-deploy --status
 ```
 
-*What you should see:* `The game:    running` and `It answers:  yes`.
-
-Three lines in that file were made by the setup script: `ADMIN_TOKEN`, `NICKNAME_SECRET` and `ACCOUNT_SECRET`.
-**Never change `ACCOUNT_SECRET`.** The game uses it to recognise registered players; with a different value
-it would not know any of them any more.
-
-Every other setting is explained in `deploy/game.env.example`. Type keys into this file yourself. Never paste
-them into a chat, an AI, an e-mail or the repository.
+Expect `active`, `The game:    running` and `It answers:  yes`. This checks the service only.
+On an approved adult test profile, ask “What’s your name?” twice and check for the same answer and
+a suggested question. Verify that an open question is blocked without a grant. With a confirmed
+test grant, try a handbook question and check the back office for model calls.
+If Firebase is enabled, verify that `faq` contains only the prepared entries. If startup fails, remove the
+new settings as a group, restore the previous settings and restart the service. Never share raw logs.
 
 To see the owner's totals, on the server. The token is read straight from the file, so it never shows on the
 screen:
@@ -399,13 +543,9 @@ A backup on the same server does not help when the server itself is lost. Two th
 A copy of the database is worth little without `ACCOUNT_SECRET` from `/etc/game/game.env`: a new server with
 a new secret could not recognise the registered players in the old data.
 
-So, once, right after the setup: show the file on the server and save its text in your **password manager**.
-
-```
-cat /etc/game/game.env
-```
-
-Not in a chat, not in an e-mail, not in the repository.
+Transfer the file over a verified SSH connection directly into encrypted offline storage with
+access restricted to the owner. Refresh the backup after each settings change. Keep separate recovery
+instructions for external credentials. Never print the file or send its contents to support.
 
 ### Putting a backup back
 

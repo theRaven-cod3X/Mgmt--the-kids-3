@@ -1,4 +1,4 @@
-# Violent Night: the manual for grown-ups
+# Violet Night: the manual for grown-ups
 
 *Looking for the kids' page? It is the [README](../README.md).*
 
@@ -32,32 +32,32 @@ Also: [The road ahead](#the-road-ahead) · [The meta concept](#the-meta-concept)
 
 ## 1. How to play
 
-A game takes about a minute.
+**Choose how to play.** On Home, *Play* starts a short, unsaved practice round. For a game that keeps your drawings and score, use *Choose player* and enter your PIN or start with *New player*. Both practice and player setup check that you’re 18 or older on this device. You can play against Beep without an online account.
 
-The very first visit opens with short credits, a word from Pip (*Rrrr!!*), and a signature. After that, every visit opens in space: Pip flies a spaceship across a black sky full of white stars and asks, in your device's language, *Do you want to play with me?*, while the same question drifts past in every other language the game speaks. Those sentences are see-through and keep to lanes of their own: they never run over each other, and never over Pip's ship, the question or the button. On a wide screen a sentence beside the ship fades out before the middle and comes back on the other side; without motion the sentences stand still. Press *Next* and a first-time visitor chooses a language. The loading screen that follows shows the two snakes with Pip's spaceship racing inside the ring.
+On your first visit to Home, Pip flies from Mars past Earth and over the city to a lighted window. The five scenes last about 18 seconds. You can skip the film, pause it, go back or open the transcript. It starts silently. Press *Music* for a lullaby made from Pip’s boards. After the invitation, choose a language. A direct link still opens the page you asked for.
 
-The first new game of a visit opens with a short scene (playing again goes straight on): a little planet circling with presents, bringing gifts to children. It announces that the game is *for kids, and kids only. 18+. Restricted.* That is a joke; the real rule is in section 4. You can always skip the scene.
+Home and Settings both have *Opening film* for a replay. With reduced motion or *Bigger and slower*, use *Next* to turn the still pictures at your own pace. When a new adult player finishes setting up, Pip gives them a short personal welcome. *Play* takes them straight to the game.
 
-0. **Choose your opponent.** Beep, the game's AI, or a human. Against a human you skip the drawing: you pick a board another player already drew (a friend on this device, one of your own past games, or one from the world's gallery), you see only how it started, and you make your own prophecy on it.
-1. **Draw on the small square.** It is 8 cells by 8. Click a cell to bring it to life, click again to switch it off. Draw anything.
+0. **Choose your opponent.** Play against Beep or choose *A human* to predict the outcome of an existing board. In the second mode, you skip drawing. Choose a built-in board, one of your own earlier games or, when eligible, a public board from the gallery. You see the starting position before making your prediction.
+1. **Draw on the small square.** The board has 8 rows and 8 columns. Tap a cell to bring it to life and tap again to switch it off. Use *Zoom in* for larger squares and *Fit board* to see the whole drawing.
 2. **Wake it up.** Before you can move on, you set your drawing running on its own and watch it to the end. Stopping it early gives no hint. It moves slowly, and it tells you whether, left alone, it lived or died out. That is your first hint.
 3. **Draw on the bigger square, and wake that one up too.** This one is 16 by 16. It runs faster and livelier than the first. That is your second hint.
-4. **Make your prophecy.** Both drawings are dropped side by side onto a board of 32 by 32 cells, where they will collide. Before anything moves, you answer one question: *will life continue, or will it die out?*
-5. **Watch.** The big board runs at full speed, cells popping into life and glowing as they go out. Nobody can touch it now, not even you.
-6. **Hear from Pip.** When the board settles, Pip tells you plainly: *"Yes, you're right"* or *"No, you lose"*, and then says why your world went the way it did.
-7. **Collect your mosaic.** The whole run becomes a mosaic for you to keep.
+4. **Make your prophecy.** The two drawings meet on a 32 by 32 board. Choose *Life continues* or *Life dies out*. You can change your mind, or tap the same choice to clear it. Press *Play* when you’re ready. Only then does the round start.
+5. **Watch.** The rules decide what happens. You can pause, resume or *Skip to the end*. Once the round starts, leaving it through the game can still finish it and count it towards your local score.
+6. **Hear from Pip.** Pip tells you who won, whether life continued and how long the world lasted.
+7. **Keep your mosaic.** Look for *Mosaic saved on this device*. If you see a storage warning, stay on this page and try saving again. Publishing to the gallery is a separate choice for each eligible result. See [Saving and sharing](#saving-and-sharing).
 
 The hints are honest but incomplete. Each drawing is tested alone, and on the big board the two meet. A drawing that dies alone may be rescued by its neighbour, and two that live alone may destroy each other.
 
 ### Teams: which colour is the best colour?
 
-Every player picks a favourite colour: red, green or blue. That is their team for this round, and their squares wear its colour on the board. Every game won against Beep counts for the winner's team, and the *Teams* board shows the race, with a crown for the team in the lead. Colour never changes who lives or dies.
+Every player picks red, green or blue as a favourite colour. That is their team for this round, and their squares wear its colour on the board. The public *Teams* board counts wins and losses in shared games. The first game an account shares sets its team for the public standings. Colour never changes who lives or dies.
 
 ### Worlds that grow
 
 Any finished game can be continued, whether it was shared or stayed on the device: open it in the gallery and press *Continue this world*, or choose **A bigger world** when a new game asks who you play against and pick one from the list. A brand-new player can do this for their very first game. The new world is twice as wide and twice as tall, both drawings are twice as big, and the world may run for twice as many generations. How the earlier world ended fills the top-left quarter, your big drawing fills the bottom-right quarter, and your small one sits in the middle of the top-right quarter. A continued world can be continued again, so a world grows from 32 by 32 to 64 by 64 to 128 by 128, which is as far as Alpha goes. Where two players' colours meet, a newborn square takes the colour most of its parents have. For a shared game the server remembers how the world ended; for a game kept on the device, the device simply plays it again to find out. A world grown from a game that never left the device stays on the device too, because the server cannot check where it came from.
 
-Big boards keep every square the same size on every screen, so they are as easy to tap on a phone as on a computer. Tap a square to switch it, drag with one finger to draw a line, and pinch or move two fingers to zoom and look around. With a mouse, the wheel moves the board and Ctrl or ⌘ with the wheel zooms. On the keyboard, the arrows move, Space switches a square, + and − zoom, and 0 shows the whole board.
+On drawings larger than 16 by 16, drag one finger to draw, use two fingers to move around and pinch to zoom. With a mouse, use the wheel to move and hold Ctrl or ⌘ while turning the wheel to zoom. On the keyboard, use the arrows to move, Space to switch a square, + and − to zoom and 0 to fit the whole board.
 
 ### Faces
 
@@ -65,38 +65,38 @@ Scores are faces. A player who wins nearly every game against Beep gets 🤩, an
 
 ### The screen
 
-- **Behind everything**, on every page, a game of Life runs quietly in the background.
-- **Two bars stay, and one screen lies between them.** The page as a whole never scrolls. The top bar and the game's bar at the bottom keep their place, and the screen between them scrolls by itself when it is longer than the room it has. So every screen has its own height and its own place. A **long page** (the gallery, About, the lists) remembers how far its reader was: go somewhere else, come back with the browser's back button, and it is where you left it. A **scene** is one screen: a question, a round of the game, the heroes, a page of the little book. It always starts at its top.
+- **The view** shows your current page or step. The animated background rests on Home, during play and practice, and in the credits. A device preference for reduced motion also keeps it still.
+- **The game controls** stay at the top and bottom during a scored round. Scroll the middle of the screen to read longer instructions. On Home, in practice and during the credits, look for actions on the page itself. Lists such as the gallery remember your position when you go back. A new scene starts at the top.
 - **A new screen arrives from where it lies.** The next step slides in from the end of the line, the step before from its start (mirrored in right-to-left languages), and a jump to another part of the game fades. The bar's arrows say which way a step goes; the menus jump; the browser's own back button goes back. Only the screen moves: the two bars stay where they are. A turn takes a quarter of a second, and taps wait for it, which also keeps a double tap from skipping a question. Nothing moves for people who asked their device for less motion, or in a browser that cannot do it yet: the new screen is simply there.
-- **The first screen** is for whoever has not signed in yet. It opens with a small animated picture drawn like a child's: Pip flies in through the open window of an evening flat and gives Dad three hearts, Dad passes one to Mom and one to Bonnie the dog, and everyone is happy. Beside it (on a wide screen) or under it (on a phone) are the name of the game, one solid green button, *New game*, and *How to play* in four drawn steps: draw on the small square, wake it up, make your prophecy, watch it play out. *How to play* opens the little book at its own page; *Pip's games* and *Pip's heroes* sit under the steps. No player's name is shown on this screen, and it has no bottom bar: the green button is the one thing to do. *New game* starts the questions that make a player when the device has none, and otherwise asks *Who is playing?* The picture stands still, at its happy end, for people whose device asks for less motion.
-- **Who is playing?** Every player kept on the device has a face in a ring of their team colour: a person, a cat, a dog, a snake or a mouse, or a robot for a player who said they are an AI. A tile with a plus makes a new player. Tapping a face asks for that player's PIN in **four squares**, one for each digit; the fourth digit checks it, the way a phone's lock does.
-- **Two buttons in the top corner** are the only navigation, on every page and every screen size. The **gear** opens the menu, which slides down from the top and fades away after a choice: Play, Pip's games, Inbox, Gallery, Leaderboard, Invite, Donate, About, and under them the language switch, the music switch, the day and night switch, the help (**?**) and the settings.
-- **Beep's face** next to the gear opens the player's own menu, right under it: *Your player*, *Inbox* and *Log out*; when nobody is playing, *New player* and, if the device has players, *Sign in*. The light on Beep's antenna wears the player's colour.
+- **Home** shows Pip over the city and the message *Pip the Bot is coming.* Returning visitors see *Welcome back* without a list of names. *Play* opens the local age check for practice. Edit the 8 by 8 board, choose a prediction and press *Play*. Use *Stop* during the run or *Back to drawing* at the end. Practice creates no player, score or saved mosaic. Leave it to choose or create a player. The *How to play* heading opens the guide.
+- **Who is playing?** A person, family animal or robot marks each player. Choose your player and enter your four-digit PIN. A player who stopped before setting a PIN must finish that part of setup first. The plus tile starts a new player. Opening the address directly returns you to Home.
+- **Menu** groups the game into *Play*, *Discover*, *Music*, *Community* and *Settings*. Find the guide and Pip’s heroes under *Discover*, and Pip’s music and the credits under *Music*. The settings group includes language, sound, day or night, help and settings. Tab and Shift+Tab move within the open menu. Escape closes it. The age controls lead to the garden or workshop, or change the adult game’s reading mode.
+- **Player** opens the local player options. After unlocking, you can get to *Your player*, *Inbox*, *Switch player* and *Log out*. Go **Home** to lock the player before handing over the device.
 - **The help button** (**?**) starts a short tour of the page you are on: the page dims, one thing lights up at a time, and a card with a little arrow explains it. A player's very first drawing gets a four-card tour by itself, once per device.
 - **Every button explains itself.** Hold a finger on a button, rest the mouse on it, or reach it with the keyboard, and a small note pops up next to it. Holding never presses the button. Every button of the game is also listed in [the handbook](HANDBOOK.md), which is in the game too (the little book, right after *How to play*, or `#handbook`).
-- **Pip the Bot** floats in the bottom corner of every page (on the right in English, on the left in right-to-left languages). Pip himself is always white; only the **ring** around him changes with the game: a **silver** ring while nobody is playing, before a team is chosen, or when Beep keeps winning; a ring in the player's **team colour** most of the time; a turning **rainbow** ring when the player has just won or wins nearly every game. Tap him to chat. On each device he has his own made-up name, such as *Pip #7K3Q*: four random characters made there once, not a fingerprint of the device.
+- **Pip the Bot** floats in the bottom corner for adult players (on the right in English, on the left in right-to-left languages). Pip himself is always white; only the **ring** around him changes with the game: a **silver** ring while nobody is playing, before a team is chosen, or when Beep keeps winning; a ring in the player's **team colour** most of the time; a turning **rainbow** ring when the player has just won or wins nearly every game. Tap him to chat. On each device he has his own made-up name, such as *Pip #7K3Q*: four random characters made there once, not a fingerprint of the device.
 - **The inbox** (*Inbox* in the top menu) holds everything Pip and the player said to each other. Pip leaves notes there at moments that matter (the first game, a change of face, the first world grown), and a red number shows unread ones. It is kept on the device, one thread per player, and goes when the player is erased.
-- **The bottom bar in a game works like a music player**, the same on every level: a wide orange arrow on the left goes back (*Previous level*), a round button in the middle plays, pauses or stops, and a wide green arrow on the right goes on (*Next level*). Only one thing is green at a time, and that is the thing to do next: first the round button (*Wake it up*), then, once the drawing has been watched to the end, the arrow. Until then the green arrow shows a padlock; tapping it says what to do first. A game has three levels, shown at the top as *Level 1 of 3*: two drawings and the prophecy. *End game* is a small red button at the top of each level, away from the thumbs, and *Random* and *Erase* sit right under the board they change. While the world runs, the round button pauses it and the arrow skips to the end; after the game the bar offers the gallery, *Watch it again* and *New game*. The little book turns its pages with the same arrows.
+- **The bottom bar** changes with the round. While drawing, use *Wake it up* and watch the full preview before going to the next level. Use *Random*, *Erase* or the zoom control beside the board. When it’s time to predict, *Play* becomes available after you select an outcome. During the run, use *Pause*, *Play* or *Skip to the end*. After the result, you can visit the gallery, watch again or start another game.
 - **In the gallery every picture can play.** A round button sits in front of each mosaic: press it and that world runs from its start, right in the picture; press again to pause. One world plays at a time, and when it ends the mosaic comes back. Tapping the picture itself opens the game, where a play button floats above the bottom bar for the bigger board.
-- **Every question has the same frame.** On the way into a game the player answers one small question on a screen: *Step 3 of 10* and a row of little bars at the top (green behind, orange now), a small red *Cancel* beside them, a drawing, the question, and the answer as **picture cards** to tap (a tick marks the choice; where several may be picked they are numbered 1, 2, 3) or as **four squares** for four digits. Going back and going on are never buttons in the page: they are the bar's own arrows, orange *Back* on the left and green *Next* on the right, in the same place on every screen. *Next* shows a padlock until the question is answered, and tapping the padlock says what is missing. A question that may be left unanswered has a small *Skip* between the arrows. The same arrows serve the choice of opponent, the lists of boards, the player's own pages and the credits.
+- **Every question has the same frame.** On the way into a game the player answers one small question on a screen: *Step 3 of 10* and a row of little bars at the top (green behind, orange now), a small red *Cancel* beside them, a drawing, the question, and the answer as **picture cards** to tap (a tick marks the choice; where several may be picked they are numbered 1, 2, 3) or as **four squares** for four digits. Going back and going on are never buttons in the page: they are the bar's own arrows, orange *Back* on the left and green *Next* on the right, in the same place on every screen. *Next* shows a padlock until the question is answered, and tapping the padlock says what is missing. A question that may be left unanswered has a small *Skip* between the arrows. The same arrows serve the choice of opponent, the lists of boards, the player's own pages.
 - **Who is a robot and who is not is drawn, not only written.** Beep, the game's own AI, is a square-eyed robot; a player who is an AI is a round-eyed one; people and family animals have their own faces. Every board in *Choose a board* carries the small face and name of whoever drew it, and the planet marks boards from the world's gallery.
 - **Colours mean something.** Continuing is a bold, solid green button (or the green arrow). Cancelling, ending and leaving (*Cancel*, *End game*, *Log out*, *Sign out*, *Exit*) are always a wine-coloured button with a dark red border and white words, by day and by night. Orange italics mean something is in progress or not ready yet.
-- **Behind your avatar** are your friends on this device, the community board, your data controls, and a place for messages, which are not built yet.
+- **Local privacy.** The gallery’s *This device* filter, local scores and board choices use only the unlocked adult player. Switch players to see another profile’s games after entering that player’s PIN. Anyone can still see games published in the public gallery.
 
 ### Creating a player
 
 It takes ten small questions, one on a screen, each answered with a tap or four digits. The first five are about the player; the player is made at the fifth. *Back* returns to any earlier question with its answer kept.
 
 1. **Who is this player?** A human, or a family animal: cat, dog, snake or mouse (their human answers for them).
-2. **What year were you born?** Four squares. The year decides who can play (section 4) and the age group; it is never kept. A player who turns 18 this year (`MIN_AGE` in `public/config.js`) is also asked whether the birthday has passed: *Yes* lets them in, *Not yet* counts as under 18.
+2. **What year were you born?** The year stays in memory. Someone who turns 13 or 18 this year also answers whether the birthday has passed. Only adults continue with these questions.
 3. **What is your favourite colour?** Red, green or blue: the player's team.
 4. **How should this player be remembered?** Anonymous (picked to begin with), public, or, for adults, crypto; more than one may be picked. The `?*!` button explains the three.
 5. **Pick a nickname.** It has to be kind: rude, disguised or pretend names are refused, and the game offers a friendly made-up one instead, such as *Brave Owl 42*. It may be left empty unless the profile is public.
 6. **Are you a person?** *I am a person* or *I am an AI*. Where the server has Cloudflare Turnstile switched on, the check runs under the first card.
 7. **Choose your PIN.** Four squares, typed twice. Easy ones such as 1111 and 1234 are refused. The page moves on by itself at the last digit.
 8. **What matters to you most?** Parents, family, friends, love, animals, planet Earth, peace, health, freedom, knowledge, fun or money: up to three, in order. It is the only question the game asks about the player's mind, and it can be skipped.
-9. **Share your answer?** *Keep it to myself* is picked to begin with. Sharing sends the answer and the age group, never a name.
-10. **Keep your player.** By default the player lives on this device under a random number. A Google account and, for adults, a Cosmos wallet each unfold when tapped; signing in with Google is optional and is what lets a player share games (section 5). Where the person running the server has not switched Google sign-in on, it is marked as coming soon. There is no sign-in with an e-mail address, and the game keeps no e-mail. A player can also sign in with MetaMask or with a name and a password (section 5). The green arrow here says *Start playing*.
+9. **Share your answer?** *Keep it to myself* is picked to begin with. If you opt in, your first choice and age group accompany a result you later confirm for publication. The gallery leaves those two fields out. Check the separate public nickname setting before sharing.
+10. **Keep your player.** *This device* keeps your local profile. Press *Start playing* to continue. If you want to share a result later, expand *An account* and use an available sign-in method. The choices can include Google, MetaMask or a name and a password. *Allow sharing* starts off for a new player. A Cosmos wallet is optional.
 
 A player who stopped half-way is asked only for what is still missing the next time they are chosen. The same pages, without the step counter, are how a player later changes their PIN, their answer or how they are kept, from *Your player*.
 
@@ -108,9 +108,9 @@ Players made before teams existed are asked for a colour, and if need be a kinde
 
 ### The end credits
 
-After a game, *Credits* rolls the names like the end of a film: who presents it, who made it, who stars in it (Pip, two snakes and a little planet), and a thank-you to every player, human or otherwise. One of the last credits gives the project's other name, **Fangoria**, which appears nowhere else in the game. The outro is a dedication: the family picture of the first screen, under the words *Our 2+1 family*, for the maker's wife-to-be, their dog and his dad, and then for moms, dads, sisters and brothers everywhere, "but mostly, best friends". It names nobody but the dog. The arrows of the bottom bar move between the credits: orange *Back*, green *Next*. One card of the credits is *Dedicated to* Pip's heroes (below), each with their name and their line.
+Open *Credits* from Settings or after a game. The chapters introduce Pip and Beep, the music, the muses and the seven dedications. The names express thanks and imply no endorsement. The ending visits two people and Bonnie at home before Pip heads back into the stars. Open *After the credits* for one last exchange with Beep. *Music* plays a local arrangement of the heart board dedicated to SAUL.
 
-When the credits finish, *Show me your heroes* asks one more thing: who is your hero, and why? The question is worded for your age group. Your answer stays on your device and is never sent anywhere.
+Read the full text below the picture or move between chapters. Closing the credits returns to Home and locks the player. To write about a hero of your own, open *Pip’s heroes* as an unlocked player and choose *My hero*. The answer stays on this device.
 
 ### Pip's heroes: the goal
 
@@ -148,13 +148,13 @@ Your opponent is Beep, the game's AI. Beep's strategy is simple: whatever you sa
 
 Neither of you decides who wins. The board does, by fixed rules, from nothing but your two drawings.
 
-After each game Pip explains what happened to your world. Those words are written fresh for every game by an AI, in your language and in a tone suited to your age group.
+Pip has built-in lines for local results. If you choose to publish a result, a server with AI enabled can also request a comment from Pip. The board decides who won before any comment is written.
 
 ### One main game
 
 Everything here is built around one game: **the Game of Life, against Beep**. That is the main game. Every player can play it, it needs no account, and it stays on the device. On the screen *Who do you play against?* Beep's card carries a small name tag, *The main game*.
 
-The same game can be played **online**, against boards from the whole world, drawn by other people or by players who are AIs. That part is for players who **registered along the way and agreed to share their games**: today that means signed in with Google on *Keep your player*, with the box *Add my mosaics to the public gallery* ticked. For everyone else the list *Choose a board* ends with a card with a dashed border, *Boards from the whole world*, and a button that leads to *Keep your player*. Boards made on the same device (the family's, and your own earlier games) stay open to everyone on it, because nothing about them goes online. Looking at the public gallery, replaying its worlds and growing one of them on your own device also stay open: those only read what is already public.
+To play **online** against boards drawn by other players, sign in under *Keep your player* and select *Allow sharing*. This makes individual results eligible for review. You still decide which games to publish. Your own earlier boards remain available to you after you unlock your profile. Browsing the public gallery and replaying its worlds require no publication.
 
 **Pip's other games** are small extras, to spark ideas and so kids and grown-ups can test each other. None exists yet; the page *Pip's games* (`#games`, in the menu and on the first screen) says so, and is where they will appear.
 
@@ -164,7 +164,7 @@ The other player made their prophecy when they drew the board. You make yours wi
 
 ### Sound
 
-The speaker button in the top right corner turns the music on. It is off until you ask for it.
+The musical note at the top of the game switches sound on or off. You can also use the sound control in *Menu*. The opening film and credits have their own music controls. The separate *Pip’s music* page waits for you to press *Play*.
 
 Every sound is a beep made in your browser; the game ships no audio files. The background music is played by a tiny game of Life of its own: each column of a small board is a beat and each living cell a note, over a slow, soft bass. When the tune dies out or gets stuck, a new one is seeded. While the big board runs, a rising pair of beeps means your prophecy has taken the lead and a falling pair means Beep has. The end of a game has its own short tune, and each cell you draw plays a note.
 
@@ -187,7 +187,7 @@ Each game gets its own ID, such as `L-4JPMR3`.
 
 ### Playing with the keyboard or a screen reader
 
-Every board can be drawn on without a mouse or a touch. The small drawing boards (8 by 8 and 16 by 16) are one stop for the Tab key: the arrows move from square to square, *Home* and *End* go to the start and end of the row (with Ctrl, the first and last square), and Space or Enter switches the square. The square the keyboard is on wears a thick ring that stands out of the board. Every square has a name a screen reader reads out, such as *Row 3, column 5, alive*. Bigger worlds are drawn on the zoomable board the same way (arrows, Space, + and −), and it says each square's row, column and state as the keyboard moves. When the page is drawn again after a press (a square switched, a drawing woken up, *Random* or *Erase*), the keyboard stays on the same control.
+Every board can be drawn on without a mouse or a touch. The small drawing boards (8 by 8 and 16 by 16) are one stop for the Tab key. The arrows move from square to square, *Home* and *End* go to the start and end of the row (with Ctrl, the first and last square), and Space or Enter switches the square. The square the keyboard is on wears a thick ring that stands out of the board. Every square has a name a screen reader reads out, such as *Row 3, column 5, alive*. On these boards, + or = enlarges the squares and − or 0 fits the board. Zoom and keyboard position follow this drawing through its preview. Bigger worlds are drawn on the zoomable board the same way (arrows, Space, + and −), and it says each square's row, column and state as the keyboard moves. When the page is drawn again after a press (a square switched, a drawing woken up, *Random* or *Erase*), the keyboard stays on the same control.
 
 While a board runs, one quiet line that only screen readers hear (`#announce`, a polite live region) says the generation and how many cells are alive, at most every three seconds; then the hint (*Alone, this drawing died out. Generations: 4.*), the prophecy as the world starts, and the result: who won, and after how many generations the world ended with how many cells alive. Touch and mouse work exactly as before. This was checked in Chromium, with the keyboard alone and by reading what a screen reader is given; nobody has played it with a real screen reader yet.
 
@@ -246,9 +246,20 @@ Three details are particular to this game:
 
 ## 3. Players, friends and the gallery
 
-**Several players, one device.** Nobody is signed in when the game opens, and the first screen names nobody. *New game* asks "Who is playing?" and shows a face for every player on the device, so brothers, sisters and friends can each have their own player on the same phone or computer and switch whenever they like. A player is a nickname, a colour, a kind (human or animal), an age group, and whatever they answered to the game's one question.
+**Several players, one device.** Each tab starts with all profiles locked. Choose a player and type their PIN. Home, *Switch player*, reloading and leaving the page lock the profile. Changing tabs alone leaves it open. Go Home before passing the device to someone else. If another tab changes that PIN or removes the profile, the game returns to Home. Each player’s nickname, colour, kind, age group and answers belong to their own profile.
 
-**The gallery.** Finished games that a signed-in player chose to share join a public gallery. Open any mosaic to see the two drawings it started from, the prophecy, and who won. A nickname appears there only if the player chose a public profile.
+### Saving and sharing
+
+The game saves each scored result locally first. **Publishing takes a separate confirmation for each result.** Watching it again, starting another game, leaving the round or reconnecting to the internet does not send it to the gallery.
+
+1. **Check the save.** *Gallery → This device* shows only the unlocked player’s local games against Beep. Clearing browser or app data can erase these copies. If the game warns that changes could not be saved or will last only until you leave, keep the page open, check available space and storage permission, then press *Try again*. The game withholds Share until the local save succeeds.
+2. **Enable the choice.** Sign in to an adult account and turn on *Allow sharing* in *Your player* or under *Keep your player → An account*. A game against Beep needs at least three live cells across its two drawings. If the earlier world was private, its continuation stays local too. For a public continuation, the server must still be able to find the shared parent. Practice and games against a human stay local.
+3. **Review the result.** Press *Share* on the result screen. The preview names the public game details and shows your player name. A public profile can show your approved nickname and number alongside the game. With a private profile the leaderboard uses a generated name, which can still link your results. If you see *Crypto profile*, that status is visible publicly. Read *Also sent privately* for the language and any verified wallet address, answer and age group included with this result. See [What the game knows about you](#5-what-the-game-knows-about-you).
+4. **Decide.** *Keep private* has focus first. Choose it or press Escape to cancel. Press *Share* in the dialog to publish this result. The server checks the game and can ask AI for Pip’s comment. Only shared games count on the public leaderboard.
+
+Look for *Mosaic saved to the gallery*. If the connection breaks after sending, the game may be unable to confirm publication. **Check the gallery before trying again.** There is no automatic retry. Turning off *Allow sharing* leaves earlier publications in place.
+
+**The public gallery.** Open a mosaic to see the starting drawings, prediction and outcome.
 
 **Reporting.** Anything in the public gallery can be reported: open a world and press *Report* (⚑), and choose whether you report the world or the nickname shown with it. On the leaderboard, a nickname that a player chose to show has a small ⚑ beside it. The card asks one reason (illegal, hateful, sexual, personal data, spam, something else), up to 300 characters of your own words if you like, and your word that you report in good faith. It asks for no name and no e-mail: you get a report number such as `R-ABCD2345`, which stays on your device, and the About page can ask later what was decided. Once three different people have reported the same world or nickname, it is hidden from everyone until the owner has looked; he then keeps it (it is shown again) or removes it, and the decision is written down. A hidden nickname is not shown anywhere (the leaderboard falls back to the made-up name) and is not approved again while it stays hidden. For an answer by e-mail, write to the contact in section 5 with the report number. This is the notice and action the EU's Digital Services Act asks of a service that keeps what people share (Art. 16).
 
@@ -260,15 +271,15 @@ Players appear on the boards as *name_number*: a made-up name such as *GoldenHyd
 
 **Player numbers.** Before a player is made, the server hands out a player number such as `0_483268`: a series, an underscore and six digits, picked at random within the series. The database refuses a number it already holds, so no number is ever handed out twice, and a new series starts long before one fills up. The number says nothing about the player. It belongs to the first player tag that sends a game with it, so nobody else can use it.
 
-**The opening.** A first visit: the credits, Pip's spaceship asking *Do you want to play with me?*, the language, and the mantra. Every visit after that: only the mantra, then the first screen. (Pip's dream, once a question of its own at the opening, is now his bubble on *What matters to you most?*, the one question about the player's mind.)
+**The opening.** A local preference remembers that the film was watched or skipped. Returning visitors get a short welcome with no player names. Clearing or blocking browser storage can bring the film back. Pip’s other sites show a shorter arrival without saving who visited or whether it played.
 
-**Languages.** The first thing a new visitor does is choose a language. There are thirty-five human ones, grouped by family, from English, German and Czech to Chinese, Hindi, Swahili and Tagalog. Arabic, Hebrew, Persian and Urdu turn the whole layout to read from right to left, while the game boards stay as drawn. The language in use is shown in the top bar; press it to switch to another at any time, from any page. The rest of the world's major languages are listed by family as waiting for a translator. There are also four animal languages: **Meow**, **Woof**, **Hiss** and **Squeak**. They are English with a wag in it, so the human holding the phone can still read everything, but the planet now brings gifts to kittens, puppies, hatchlings or little mice, players become cats or dogs, and Pip congratulates a good dog.
+**Languages.** After the first opening film, choose a language. There are thirty-five human ones, grouped by family, from English, German and Czech to Chinese, Hindi, Swahili and Tagalog. Arabic, Hebrew, Persian and Urdu turn the whole layout to read from right to left, while the game boards stay as drawn. Use the language control under *Menu → Settings* to change it. The rest of the world's major languages are listed by family as waiting for a translator. The four animal languages are **Meow**, **Woof**, **Hiss** and **Squeak**. They are English with a wag in it, so the human holding the phone can still read everything, but the planet now brings gifts to kittens, puppies, hatchlings or little mice, players become cats or dogs, and Pip congratulates a good dog.
 
 **Players who cannot see the screen.** The game is not ready for you yet, and the language page says so in large letters. We are working on it.
 
 **Family animals.** A player can be a human, a cat, a dog, a snake or a mouse. *Planet Earth* is listed too, with a big question mark: coming soon. Their human answers the age question for them.
 
-**A key or a sign-in, if you want one.** The game keeps no e-mail. If you want, you can sign in with Google, MetaMask, or a name and a password, which is optional and lets you share your games (section 5), or connect a Cosmos wallet (Keplr or Leap) so your games are tied to its address. You can also skip both and just play on your device.
+**A key or a sign-in, if you want one.** The game keeps no e-mail. If you want, you can sign in with Google, MetaMask, or a name and a password, which is optional and lets you share your games (section 5), or connect a Cosmos wallet (Keplr or Leap). A shared result may include a connected wallet after you have proved ownership by joining the DAO. You can also skip both and just play on your device.
 
 ---
 
@@ -276,11 +287,9 @@ Players appear on the boards as *name_number*: a made-up name such as *GoldenHyd
 
 The game is for adults: players aged **18 and over**.
 
-A new player is asked for their year of birth (the second question, four squares). Younger players are not let in. Instead they get a Christmas scene in which Santa delivers Pip, with a door to Pip's own place for them: **Pip's garden** (malign.me) for a child under 13, **Pip's workshop** (malign.tech) for 13 to 17. Which one is worked out once, from the year just typed (taking the youngest the child can be), and kept in memory for that page only; the page opened again later shows both doors, each saying who it is for. Nothing sends them away by itself (`CHILD_SITE_URL` stays empty).
+A visitor who is under 18 sees Santa bringing Pip. The page offers **Pip's garden** (malign.me) for children under 13 or **Pip's workshop** (malign.tech) for ages 13 to 17. Only the chosen destination stays in memory. A direct visit or a refresh shows both choices. There is no countdown.
 
-The year is used once to decide, and then forgotten. This is an honesty check; the game has no way of verifying anyone's age. The age gate is self-declared: anyone can pass it by choosing another year.
-
-A player under 18 is kept on the device only, with the fact that they cannot play here and the same plain defaults every player record has (a colour, a kind, and random numbers). They are not asked for a nickname or anything else: the questions stop at the year. Nothing about them is sent to the server, and their birth year is not kept.
+Age is self-declared. A link or a view preference cannot prove age. The check creates no youth account or local profile. No birth year or youth answer goes to the server. Only an adult profile opens the game's chat, account and donation screens.
 
 ---
 
@@ -290,17 +299,18 @@ A player under 18 is kept on the device only, with the fact that they cannot pla
 
 **Kept on your device only**
 
-- Your players: nickname, colour, age group, and whether they may play
+- Local profiles, including nickname, colour, age group and eligibility to play. Practice discards the age answer and the board when you leave it. The game uses no device fingerprint.
 - Your language choice (it is also sent with each shared game, so Pip can answer in it)
-- Your own past games
+- A local copy of your past scored games. The game shows your private results only while your profile is unlocked. The PIN guards access inside the game. Use separate operating system profiles for stronger protection of data on a shared device.
 - Your messages with Pip the Bot (the inbox), and Pip's made-up name for this device
 - Your answer to "who is your hero, and why?"
-- Your settings (language, music, day or night, *Bigger and slower*), your sticker book (which world earned which of Pip's twelve stations) and the numbers of the reports you sent
+- Your settings (language, music, day or night, *Bigger and slower*), whether the opening was seen, your sticker book and the numbers of reports you sent
 - In Pip's garden (malign.me), and only after a tap on *Keep this world*: the garden's worlds (the board, its mosaic, the step, the friends' animals and the stickers; never a name). *Forget* removes one
 
-**Only registered players' games are kept.** A player who has not signed in plays on the device only: nothing about their games reaches the server (set `ALLOW_ANONYMOUS_GAMES=1` to bring back anonymous sharing). Each player on a shared device has their own 4-digit **PIN**, kept on the device as a PBKDF2 hash with a random salt. New players take a **Cloudflare Turnstile** bot check; its verdict (*possibly human*, *not verified*, *an AI by its own word* after *I am an AI*, or *not checked*) is kept only if the player registers. **Registering** is signing in one of three ways. For every account we keep the player's random tag and number, the bot-check verdict with its time, how the player signs in, and the dates of creation and last sign-in. Besides that:
+**Signing in online is optional.** The PIN opens a player on this device. The device keeps a PBKDF2 hash with a random salt for each four-digit PIN. Locking a player and signing out of an online account are separate actions. Where enabled, Cloudflare Turnstile checks new players. We keep the verdict and time only for a registered account. Registration also records a random player tag and number, sign-in method and the dates of creation and last sign-in. Each sign-in method has its own safeguards.
 
-- **Google:** Google checks the password and two-step verification; we keep a keyed hash of the Google account number. Never the email, name or photo.
+- **Original Google sign-in.** Google checks the password and two-step verification. The game saves a keyed hash of the Google account number. Continue with this button for existing games.
+- **Firebase Authentication for adults.** This optional sign-in opens a separate window. Confirm you are 18 or older before connecting to Google. Choose a verified email and password, Google, or a phone number and SMS code. Google stores sign-in details, including the email address or number you use, and uses phone numbers for abuse prevention. Message and data rates may apply. The game checks a signed proof that can contain contact details. It keeps a keyed hash of the Firebase user ID. Using Google through Firebase opens a separate game account. No accounts are linked by email.
 - **MetaMask:** the wallet signs a plain message (Sign-In with Ethereum); we keep a keyed hash of the address, never the address itself.
 - **A name and a password:** we keep a keyed hash of the name, and one-way (scrypt) hashes of the password and of a recovery code that is shown once. No e-mail is asked, so the recovery code is the only way back. Ten wrong passwords for one name make it wait a quarter of an hour; that count is kept in memory only.
 
@@ -308,30 +318,39 @@ Sessions last 30 days and only their hash is stored. Changing the password, or u
 
 **The forum and the wiki** can sign a player in with this account (OpenID Connect). When the player says yes, the site learns the player's public name as the leaderboard shows it, a number that means this player to that site only, and an e-mail address that is not real (Discourse needs one). The two sites see the same public name, so they could tell it is the same player.
 
-**Sent to the server when a game ends** (registered players who chose to share)
+**What happens when you confirm Share**
 
-- The two drawings, the prophecy, the outcome, the mosaic, and the date
-- Your team colour, and for a continued world, which world it continues
-- A random player tag, so the leaderboard can count your wins. It is not your nickname, and it is never shown; the board shows a made-up name worked out from it
-- Your player number, such as `0_483268`, so the leaderboard can show *name_number*. It is random and says nothing about you
+- The game uses your signed-in session to send the two drawings, your prediction, language, team and, for a continued world, the earlier world’s ID. A local PIN stays on the device.
+- The server gets your tag and player number from your account. It checks the drawings, runs the rules, calculates the result and mosaic, and records the time. It uses the team from your account’s first shared game for the public standings.
+- After you share, the server also keeps measurements of that board with the game. Open **Keep your player → An account → Shared world details** to see your published boards’ badges and how they grew. Only your session can open your list. When you delete a shared game, its measurements go with it. Older games may have none.
+- A signed DAO wallet linked to your account can give you a private preview of an eligible world’s history. One starting board has one history. The preview stops when a continuation is missing, branches or fails the growth checks. It does not publish to a blockchain, mint a token or charge a fee. The private account export includes the preview separately from your account details.
+- Anyone can see your shared drawings, prediction, outcome, mosaic, team, any parent world’s ID and whether the result has crypto status. A public profile can show an approved nickname and number. With a private profile the leaderboard uses a generated name and player number. The private tag ties games to the account.
+- The public gallery and standings contain only published results. The *This device* filter and offline leaderboard fallback show only the unlocked adult player’s local records.
 
 **Sent only if you choose to give it**
 
 - What matters to you most, together with your age group (18-24, 25-44 and so on), if you chose *Share my answer* (keeping it to yourself is what is picked to begin with)
 - Your wallet address, if you connected one and proved it by joining the DAO (players of 18 and over). When the wallet leaves the DAO, no account and no shared game keeps it
-- Your nickname, if you chose a public profile. It is then shown with your games in the gallery and on the leaderboard. First the server checks that it is kind. The check keeps nothing: a kind nickname gets a signed approval, and your device sends it back with your games. A nickname that stays private is checked on your device only
+- Your nickname if you chose a public profile. The server checks a public nickname for suitability, including when you choose it. Confirming a share refreshes the approval for that name. A nickname kept private is checked on this device.
 
-The gallery never shows the first two. What matters most appears only as totals for the whole world, an answer is listed only once at least five players have chosen it, and if you later choose to keep your answer to yourself it drops out of the totals with your next game.
+The gallery leaves out your answer, age group and wallet address. The public totals list an answer only after at least five players choose it. If you change your answer preference, the next game you share updates the totals. A DAO member’s wallet can also appear on the separate public membership list.
 
-**Sent to an AI service, to write Pip's reply**
+**Optional AI commentary on a shared result**
 
-- Your prophecy, how many cells the board started and ended with, how many generations it ran, your language and, if you shared it, your age group
+- If the server has AI enabled and available, it can send OpenAI the prediction, result, ending, number of generations, starting and ending cell counts, language and any age group included with the game.
 
-Nothing else goes there: no nickname, no wallet address, no drawing, and nothing you typed. The service is OpenAI's.
+The commentary request excludes the drawings, nickname, wallet address and free text. Chat and public nickname checks work separately.
+
+**Optional live questions for adults**
+
+- Prepared questions are free. To ask new questions, use your existing adult sign-in and prove a Neutron testnet wallet in the game. A confirmed grant of one test dukát unlocks five new handbook answers that UTC day. Unused answers expire at midnight UTC. The signature sends no funds. Refusals, failures and prepared answers use none of the five.
+- The server receives your public address and signature. After verification, the configured testnet service receives the address. Transfers are public and permanent. The server keeps keyed daily references to your account, wallet and grant with an answer count until the day ends. Deleting your account breaks the account link and leaves anti-replay references until rollover. A public transfer cannot be erased.
+- The game session, grant and wallet proof stay out of the model calls and Pip's shared memory. Your local inbox can be cleared in the game.
 
 **Sent to an AI service, only when you write to Pip the Bot**
 
-- The last twelve messages of your chat with Pip (at most 500 characters each), your language and Pip's made-up name. They pass through our server to OpenAI, which first checks the message (its moderation service) and then writes Pip's answer. Our server keeps none of it. The conversation itself stays on your device
+- For open questions, up to twelve lines from the current chat (500 characters per line), and your language go through the game server to OpenAI. Pip’s local name stays on the device. Pip’s reply is moderated and independently reviewed. A third call can match a prepared question and suggest the next one. Your inbox stays on your device. The game server stores no conversation.
+- A prepared question uses fixed words and needs no OpenAI call. The game may save the approved English question, answer and next-question ID in a separate EU Firebase database. It receives no visitor messages, names or identifiers. Children and teens can open local questions without sending anything.
 - Before anything leaves the device, a message with unkind words is answered by Pip right there, and so is one that sounds like someone needs help, with a reminder to talk to someone they trust or call 112
 
 **Sent to an AI service, to check a public nickname**
@@ -370,9 +389,9 @@ Nothing else goes there: no nickname, no wallet address, no drawing, and nothing
 
 **Where it is kept, and who else is involved**
 
-- On our own server, in its own database or in Google Firebase (Firestore) in an EU location. Your browser only ever talks to our server, except the Cloudflare bot check and the Google sign-in screen, when the person running the server has switched them on
+- Game records are held on the Hostinger server or in an EU Firestore database. The game server alone accesses Firestore. The EU database location applies to game records. Firebase Authentication is a separate Google service.
 - **Hostinger** hosts the server, in a data centre in the EU
-- **Google**: the sign-in screen, only for players who sign in (it sees the network address and browser, and checks the password); and Firestore, when the server keeps its data there
+- **Google** handles Google sign-in, Firebase Authentication and reCAPTCHA for SMS. Google receives network and browser information. The Firebase SDK may store technical details and dates in the browser. The sign-in window keeps the Firebase session in memory. The game uses its own session after sign-in.
 - **Cloudflare**: the Turnstile bot check for new players (it sees the network address and browser while it checks)
 - **OpenAI** (United States), when it is switched on: Pip's replies, the check of nicknames that will be shown, and the chat with Pip the Bot, with exactly what is listed above. The transfer rests on OpenAI's data processing terms with the EU's standard contractual clauses, which the owner accepts before he sets the key
 - **The forum's e-mail provider**, once the forum opens: it sends the forum's e-mails to the people who run it. Members who sign in with their game account have no real e-mail address there, so it receives none of theirs
@@ -386,15 +405,17 @@ Nothing else goes there: no nickname, no wallet address, no drawing, and nothing
 - To see what is kept about you, have it corrected or erased, take it with you, and object. Erasing a player is under *Players*. A signed-in player's copy of everything kept about them (the account, every shared game with its private answers, and the DAO profile) is one file from `GET /api/account/export`; anything else, write to the contact above. You may also complain to the Czech data protection authority, **ÚOOÚ** (Úřad pro ochranu osobních údajů, uoou.gov.cz)
 - Why it is kept: to run the game you chose to play and share (your games, your account) and, for reports, because the law asks us to act on them
 
-**Never collected**
+**Data boundaries**
 
-- Real names, email addresses, birth years, gender, country
-- IP addresses, device fingerprints, tracking cookies
-- Anything at all about a player under 18
+- The game does not ask for a real name, email address, gender or country. Choose a nickname that does not identify you. The birth year entered for the age check stays on the device while the question is in use.
+- The server handles network addresses to deliver requests and limit traffic. The game uses no device fingerprint or tracking cookie.
+- An under-18 answer opens the youth choices without creating a player profile or sending the answer to the server.
 
-**Fonts.** The game loads no fonts or anything else from other companies' servers, except the Cloudflare bot check and the Google sign-in screen, when the person running the server has switched them on, so otherwise no third party learns that you visited.
+**Fonts.** The game serves its own fonts. Optional sign-in and bot checks can load software from Google and Cloudflare.
 
-**Your controls.** Behind your avatar you can stop your mosaics going to the gallery, and you can erase a player. Erasing removes every game that player ever sent from the server, and their player number, as well as the player from the device. For a signed-in player it also erases the account and, if the account's wallet joined the DAO, its DAO profile (a DAO kept on a chain lets go of it at its next update; the chain's history still shows the address was a member). A day's fingerprint keeps counting an erased game, but it no longer leads to anything. A server set up with `deploy/HOSTINGER.md` keeps nightly copies of its database for 14 days and then deletes them, so an erased game can remain in those copies for up to 14 days; whoever runs a server should say so in their privacy notice. A player who turned out to be under 18 can be removed from the device on the Christmas page; nothing about them was ever sent, so there is nothing to remove from the server.
+**Your controls.** In *Player → Your player* you can turn off *Allow sharing* for future results or erase your player. Turning off sharing leaves previous gallery entries public. Erasing removes every game that player ever sent from the server, and their player number, as well as the player from the device. For a signed-in player it also erases the account and any associated DAO profile. A DAO kept on a chain removes the member at its next update. The chain’s history still shows the earlier membership. A day's fingerprint keeps counting an erased game, but it no longer leads to anything. A server set up with `deploy/HOSTINGER.md` keeps nightly copies of its database for 14 days and then deletes them, so an erased game can remain in those copies for up to 14 days. The operator should explain the retention period in their privacy notice. The Christmas page still allows removal of youth profiles created by older releases. This release creates none.
+
+**Deleting a Firebase sign-in.** First erase the signed-in game account in Players. Then open *About → Delete Firebase sign-in*, verify the same login and confirm. This removes that identity and all linked methods across this Firebase project. Your underlying Google account remains. Signing out, deleting a local player and resetting a Firebase password do not automatically end game sessions on other devices. Game sessions expire after 30 days.
 
 ---
 
@@ -426,7 +447,11 @@ npm test
 | `OPENAI_API_KEY` | Your OpenAI API key. Together with `OPENAI_MODEL`, lets Pip's replies be written by AI and lets ChatGPT check public nicknames | off |
 | `OPENAI_MODEL` | Which OpenAI model writes Pip's replies and checks nicknames. Pick a current small one from OpenAI's model list | off |
 | `PIP_DAILY_CAP` | How many AI replies Pip may ask for in one UTC day | `500` |
-| `PIP_CHAT_DAILY_CAP` | How many chat answers ChatGPT may give as Pip the Bot in one UTC day; past that Pip answers with his own words | `1000` |
+| `PIP_REVIEW_MODEL`, `PIP_MEMORY_MODEL` | Independent reviewer and question planner. Both use Structured Outputs | `OPENAI_MODEL` |
+| `PIP_MEMORY_PROJECT_ID`, `PIP_MEMORY_DATABASE`, `PIP_MEMORY_CREDENTIALS` | Together select a private EU `pip-memory` database and an external credential file. See [Hostinger setup](../deploy/HOSTINGER.md#optional-shared-memory-in-firebase) | off |
+| `PIP_FIREBASE_APP_ID` | Separate PIP-THE-BOT web registration for the FAQ database | off |
+| `PIP_GRANT_REST_URL`, `PIP_GRANT_CONTRACT`, `PIP_GRANT_FAUCET` | [Testnet grant verifier](../deploy/PIP.md) for live chat, set all three together | off |
+| `PIP_CHAT_DAILY_CAP` | Maximum paid chat model calls per UTC day. Open chat can use three per answer | `1000` |
 | `PIP_CHAT_VISITOR_CAP` | How many of those one visitor may use in a day, so one visitor cannot use up everybody's | `100` |
 | `GAMES_DAILY_CAP` | How many games one registered player may share in one UTC day; more stay on their device | `200` |
 | `MINTS_DAILY_CAP` | How many new book NFTs the whole server takes in one UTC day | `500` |
@@ -434,20 +459,21 @@ npm test
 | `BOOK_NFT_CONTRACT` | The book NFTs' contract once it exists, such as `cw721:<chain-id>:<address>`; shown in each NFT's record. Once set, the back office marks an NFT minted only after the chain shows the transaction succeeded and the contract has the token (`server/book-chain.js`); the game will not start with a value in another shape | off |
 | `BOOK_NFT_REST_URL` | The REST address (https) of the chain the book NFTs' contract is on; without it `CHAIN_REST_URL` is used when `CHAIN_ID` is that chain | off |
 | `DAO_MAX_JOINS_PER_DAY` | The most new DAO members written to the chain in a day (each costs the operator a fee); the rest wait for the next day | `200` |
-| `GOOGLE_CLIENT_ID` | Switches on Google sign-in (registration). Without it nobody can register, so no games are kept | off |
-| `ACCOUNT_SECRET` | Keys the hash of every account (Google, MetaMask, a name) and signs bot-check verdicts. At least 32 characters; required with `GOOGLE_CLIENT_ID`, and without it the MetaMask and name-and-password sign-ins stay off. Never change it once accounts exist | none |
+| `GOOGLE_CLIENT_ID` | Enables the original Google sign-in independently of Firebase | off |
+| `FIREBASE_AUTH_PROJECT_ID`, `FIREBASE_AUTH_APP_ID`, `FIREBASE_AUTH_WEB_API_KEY` | [Adult Firebase sign-in](../deploy/FIREBASE.md). Set the three web app values together | off |
+| `FIREBASE_AUTH_SERVER_API_KEY` | Server-only API key for account lookup and deletion | web API key |
+| `ACCOUNT_SECRET` | Signs bot-check verdicts and keys the hash of each account. Required for Google and Firebase. Without it, name and MetaMask sign-in stay off. Keep the same secret of at least 32 characters once accounts exist | none |
 | `ANDROID_CERT_SHA256` | The SHA-256 fingerprints of the keys the Android app is signed with, comma-separated: the upload key's and Google Play's app-signing key's. The server answers `/.well-known/assetlinks.json` from them, so Android opens the app for its link `/app/return`. Unset: that file answers 404 | none |
 | `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | Cloudflare Turnstile, the bot check for new players. Without them the check is skipped and marked *not checked* | off |
-| `ALLOW_ANONYMOUS_GAMES` | `1` lets players who have not signed in share games again, as before accounts | off |
+| `ALLOW_ANONYMOUS_GAMES` | Legacy API option. Setting `1` permits unauthenticated submissions and relaxes wallet verification. The game’s Share control still requires sign-in. | off |
 | `NICKNAME_DAILY_CAP` | How many nicknames ChatGPT may check in one UTC day; past that the built-in rules decide alone | `2000` |
 | `NICKNAME_SECRET` | Signs nickname approvals. A long random string; without it a new one is made at each start, and players' public nicknames are simply checked again | random |
 | `STORAGE` | Where games are kept: `sqlite` (one file on this server) or `firestore` (Google Firebase) | `sqlite` |
 | `SQLITE_PATH` | The SQLite file | `data/life.db` |
-| `FIREBASE_PROJECT_ID` | The Firebase project, for `STORAGE=firestore` | from the key file |
+| `FIREBASE_PROJECT_ID` | The Firebase project for game records. Must match the project in the service account file | from the key file |
 | `FIREBASE_CREDENTIALS_FILE` | Path to the service-account key file, for `STORAGE=firestore`. Keep it outside the repository | none |
-| `FIRESTORE_DATABASE` | The Firestore database name | `(default)` |
-| `FIRESTORE_EMULATOR_HOST` | Use the local Firebase emulator instead (no key needed), e.g. `127.0.0.1:8085` | off |
-| `FIRESTORE_ALLOW_LOCATION` | The game refuses to start on a Firestore database outside the EU. Name a location here to accept it on purpose | none |
+| `FIRESTORE_DATABASE` | The database for game records. The separate `pip-memory` database is reserved for approved questions and answers | `(default)` |
+| `FIRESTORE_EMULATOR_HOST` | Local development only. Set a loopback host and port such as `127.0.0.1:8789` and omit the credentials file | off |
 | `DAO_PREFIXES` | The address prefixes the DAO accepts signatures from, comma-separated, e.g. `cosmos,yourchain` | `cosmos` |
 | `CHAIN_ENABLED` | `1` links the game to a Cosmos chain: day roots are anchored there and DAO members kept in a contract. See [The chain](#the-chain) | off |
 | `CHAIN_NETWORK` | What the chain is, shown to players: `testnet` or `mainnet` | `testnet` |
@@ -501,7 +527,11 @@ The game is deliberately plain: no framework, no build step, no dependencies. Th
 ```
 public/          the game, as the browser loads it
   index.html     the single page
-  app.js         every view, and the routing between them
+  boot.js        localised loading and recovery messages, then the game entry point
+  app.js         game screens, routing and controls
+  stage.js       menu groups, focus handling and storage warnings
+  practice.js    an unsaved prediction round after the local adult check
+  share.js       per-result review, publication request and status
   life.js        the rules of Life and of this game, at any board size (also used by the server)
   store.js       players, kept on the device
   api.js         talks to the server
@@ -509,8 +539,10 @@ public/          the game, as the browser loads it
   platform.js    installing the game, offline play, and running inside the Android app
   app-bridge.js  the Android app's sign-in through the phone's browser; app-sign-in.html (and .js) is the page it opens there
   inbox.js       the messages between the player and Pip the Bot, on the device
+  pip-the-bot.js Adult session, allowance and current conversation
+  pip-proof.js   Exact message for a daily testnet wallet signature
   pip-chat.js    Pip's own answers in the chat, for when ChatGPT is off
-  sw.js          the service worker: the game opens offline once it has been visited
+  sw.js          offline copies of a fixed list of public game files
   manifest.webmanifest  name, colours and icons for installing; icons/ holds them
   bech32.js      Cosmos addresses (also used by the server)
   nickname.js    the rules for kind nicknames, and friendly made-up ones (also used by the server)
@@ -573,25 +605,27 @@ The site is one page. The part of the address after `#` chooses the view. The ba
 
 | Address | View |
 | --- | --- |
-| `#home` | The welcome picture, the green *New game* button and *How to play* in four drawn steps |
+| `#home` | Welcome, *Play*, *Choose player*, *New player*, the opening film and *How to play* |
 | `#games` | Pip's games: the one main game, the same game online, and the shelf for Pip's other games |
 | `#stations` | Pip's twelve stations: the sticker book along Pip's journey |
-| `#who` | Who is playing? A face for every player on this device, and *New player* |
+| `#who` | Local faces shown only after *Choose player* or *Switch player* |
+| `#practice` | Unsaved prediction round after the local adult check |
 | `#you` | Your nickname and colour, asked before play when either is missing |
 | `#new` | Making a player, questions 1 to 5: who, year of birth, colour, how to be remembered, nickname |
 | `#profiles` | The three ways to be remembered, explained (the `?*!` button) |
 | `#human` | Question 6: a person or an AI (the bot check, where it is switched on) |
 | `#pin` | Question 7: the PIN, typed twice in four squares. Also how a PIN is changed |
 | `#matters` | Questions 8 and 9: what matters to you most, and whether to share it |
-| `#wallet` | Question 10, keep your player: this device, a Google account, or a Cosmos wallet (optional) |
-| `#play` | The game |
-| `#gallery` | Everyone's past games |
+| `#wallet` | Question 10, local player, optional account, sharing preference and Cosmos wallet |
+| `#play` | Scored rounds for an unlocked adult player. Choose a prediction, then press Play. |
+| `#gallery` | Shared results and a separate *This device* filter for the unlocked adult player’s own boards |
 | `#invite` | The invite link, and the same link as a QR code |
-| `#players` | Behind the avatar: friends, community board, messages (not built), your data |
+| `#players` | The unlocked player’s settings, data and sign-in choices |
 | `#leaderboard` | Four boards: teams, humans, the AI, and the game itself |
 | `#language` | Every language, grouped by family, and the ones still waiting for a translator |
 | `#donate` | Giving back: ideas, kindness, love and, for adults, a coffee or a latte |
-| `#credits` | The end credits |
+| `#credits` | Chapter controls, transcript, music and the family farewell |
+| `#finale` | The last four chapters on their own |
 | `#hero` | Who is your hero, and why? Kept on the device |
 | `#about` | What is kept and what is not, and the licence in plain words |
 | `#inbox` | Messages with Pip the Bot, kept on the device |
@@ -619,7 +653,10 @@ Every view is one of two kinds (`SCENES` in `public/app.js`). A **scene** is one
 | `GET /api/world` | Every game counted for the world or for Beep, the red, green and blue teams' games and wins, and how many players chose each answer to what matters most (answers with fewer than five players are left out) |
 | `GET /api/leaderboard` | The 20 players with the most wins, each as `{ handle, named, wins, games }`. `handle` is *name_number* once the player has a number. `named` is true when the name is the player's own public nickname |
 | `POST /api/player-ids` | A new player number, `{ id: "0_483268" }`, never handed out before |
-| `GET /api/config` | The public keys for the bot check and Google sign-in, and whether accounts are required |
+| `GET /api/config` | Public settings for bot checks and original Google sign-in, account requirement and optional `firebaseAuth` flag on adult hosts |
+| `POST /api/account/firebase/config` | After `{ adult: true }`, returns public Firebase web settings on the same adult origin |
+| `POST /api/account/firebase` | A fresh Firebase ID token in `credential`, `adult: true` and optional signed `human` proof. Returns the game session and player record |
+| `POST /api/account/firebase/delete` | Requires `adult: true`, fresh `credential` and `confirm: true`. Refuses deletion while a game account exists. Removes the Firebase sign-in only |
 | `POST /api/human/check` | `{ token }` from Turnstile, or `{ ai: true }`. Returns `{ verdict, proof }`, the verdict signed for 24 hours. Nothing is stored |
 | `POST /api/account/google` | `{ credential, human, tag }`: Google's ID token, the signed verdict and the device's tag. Makes the account the first time; returns `{ session, expiresAt, tag, userId, human, created }` |
 | `GET /api/account`, `DELETE /api/account` | With `Authorization: Bearer <session>`: what is kept about the account, or erase it with every game it shared and the DAO profile of its proven wallet |
@@ -629,7 +666,10 @@ Every view is one of two kinds (`SCENES` in `public/app.js`). A **scene** is one
 | `POST /api/app/redeem` | For the Android app: `{ code, verifier }`. Returns a session of the app's own, `{ session, expiresAt, tag, userId, human, created, method }` like every sign-in. The first try uses the code up, right or wrong |
 | `GET /.well-known/assetlinks.json` | Android's proof that the app may open this site's link `/app/return`: the app's ID and the fingerprints in `ANDROID_CERT_SHA256`. 404 without them |
 | `GET /app/return` | The App Link back into the app. Opened in a browser (no app, or Chrome kept it), a small page with a button that opens the app and a link to Google Play |
-| `POST /api/pip/chat` | Send `{ messages: [{ from: 'you' \| 'pip', text }], language, pipName }`. Returns `{ reply }` from ChatGPT, `{ moderated: 'unkind' \| 'care' }` when the message is stopped, or `{ reply: null }` when the chat AI is off: then the browser answers with Pip's own words. Nothing is stored |
+| `POST /api/pip/credits` | Adult game session and `adult: true`. Returns `enabled`, UTC `day`, `active` and `remaining` |
+| `POST /api/pip/challenge` | Same session and declaration with a Neutron `address`. Returns a one-use `nonce`, `message` and `expiresAt` |
+| `POST /api/pip/grant` | Same session and declaration with `nonce`, `publicKey`, `signature`. Returns the allowance after verifying the indexed grant |
+| `POST /api/pip/chat` | Adult game origin, `adult: true`, `messages` with `from` and `text`, and `language`. Prepared questions need no session. New answers require a bearer game session and active allowance. Returns reply, approved topic or next ID, moderation or fallback and remaining count where applicable |
 | `POST /api/nickname/check` | Send `{ name }`. Returns `{ ok, name, token }` for a kind nickname, or `{ ok: false, reason, suggestion }`. Nothing is stored |
 | `GET /api/chain` | The milestone (`alpha` for now) and, when the chain is on, the network, chain ID, operator address, cw4 contract, member count and last anchor |
 | `GET /api/stats` | Totals by age group and by what matters most. Needs the `x-admin-token` header |
@@ -649,24 +689,26 @@ The public calls never return a player's age group, answer, tag or wallet addres
 
 ### Beep's rule and Pip's words
 
-Beep's brain is a rule: take the opposite side. It runs in the browser and needs nothing. Pip then says "Yes, you're right" or "No, you lose".
+Beep takes the opposite side. The rules run locally, and a built-in line from Pip accompanies the result.
 
-Pip's explanation is written by AI. `server/pip.js` sends OpenAI's chat completions API a short brief: who Pip is, what the player and Beep each predicted, how the board ended, the language to reply in, and the player's age group. The brief tells the model to write for a 16-year-old unless the player has said they are older. The reply is cut to 400 characters and is shown, not stored. If the call fails or takes more than eight seconds, the browser uses one of Pip's built-in lines instead.
+When a player shares a result, `server/pip.js` can ask OpenAI to comment in the player’s language. A separate review checks the words for safety and accuracy. Pip has local lines for times when the service is off, slow or unavailable. The comment changes neither the score nor the mosaic.
 
 ### Storage
 
 The server keeps games in one of two places, chosen with `STORAGE`. Both give exactly the same answers: `test/storage.test.js` runs one scenario against SQLite, against Firestore in memory, and against Firestore over HTTP through the real client.
 
-**SQLite** (`STORAGE=sqlite`, the default) is one file on the server. Table `mosaics` has one row per finished game: the two drawings, the prophecy, the outcome, the number of generations, the mosaic, the optional shared answer and age group, the optional wallet address, the optional player tag, whether the player was a wallet player or a public profile (with the public nickname), the fingerprint, the date, a hash of the delete token, the team and the player number, and for a continued world the game it continues, its level, its board size and how it ended. Two older columns, `gender` and `country`, remain but are always empty. Table `ledger` keeps each game's fingerprint and day, and `ledger_anchors` where each closed day was written on a chain. Table `player_ids` keeps every player number handed out and the player tag it belongs to. Table `dao_profiles` keeps the DAO members, and `dao_leavers` remembers who left, only while the chain keeps members and only until the chain no longer lists them. Table `reports` keeps reports (no address: see section 5) and `moderation` what happened to each reported item (hidden, kept or removed, since when, and the owner's reasons); an older database gets both tables when the server starts.
+**SQLite** (`STORAGE=sqlite`, the default) is one file on the server. Table `mosaics` has one row per published game. The row contains the two drawings, the prophecy, the outcome, the number of generations, the mosaic, the optional shared answer and age group, the optional wallet address, the optional player tag, whether the player was a wallet player or a public profile (with the public nickname), the fingerprint, the date, a hash of the delete token, the team and the player number, and for a continued world the game it continues, its level, its board size and how it ended. Two older columns, `gender` and `country`, remain but are always empty. Table `ledger` keeps each game's fingerprint and day, and `ledger_anchors` where each closed day was written on a chain. Table `player_ids` keeps every player number handed out and the player tag it belongs to. Table `dao_profiles` keeps the DAO members, and `dao_leavers` remembers who left, only while the chain keeps members and only until the chain no longer lists them. Table `reports` keeps reports without addresses. Table `moderation` records decisions, dates and reasons for each reported item. Older databases get both tables when the server starts.
 
-**Firebase Firestore** (`STORAGE=firestore`) keeps the same data in collections: `mosaics`, `ledger`, `ledger_anchors`, `player_ids` (each number is created only if it does not exist yet, so none is handed out twice), `dao_profiles`, `dao_leavers`, `players` (each player's running totals for the leaderboard), `world` (counters for the world scoreboard, the teams and the owner's totals), `reports` and `moderation` (named by a hash of the item, since a nickname may hold any letter; `firebase/firestore.indexes.json` has the one index the owner's list needs). The counters change with atomic increments in the same commit as the game, so no page ever has to read every game. Only the server talks to Firestore, with a service account, through Firestore's REST API: no Google code is ever sent to a browser, and the security rules refuse every browser and app.
+For eligible signed-in adult shares, `mosaics.world_facts` holds the measured result in SQLite and the corresponding `world_facts` map lives on the game document in Firestore. Schema 1 includes the ending, generations, period, start and end populations, peak and when it occurred, board coverage, known patterns, symmetry and badges. The server computes these from the drawings. Existing records keep their original fingerprints. No flight, quiz or family record goes to either store.
+
+**Firebase Firestore** (`STORAGE=firestore`) keeps the same data in collections: `mosaics`, `ledger`, `ledger_anchors`, `player_ids` (each number is created only if it does not exist yet, so none is handed out twice), `dao_profiles`, `dao_leavers`, `players` (each player's running totals for the leaderboard), `world` (counters for the world scoreboard, the teams and the owner's totals), `reports` and `moderation` (named by a hash of the item, since a nickname may hold any letter; `firebase/firestore.indexes.json` has the one index the owner's list needs). The counters change with atomic increments in the same commit as the game, so no page ever has to read every game. Only the server talks to Firestore through its REST API with a service account. The security rules deny all direct browser and app access to the database, including for players signed in through Firebase Authentication.
 
 To set it up:
 
-1. Create a Firebase project with Google Analytics **off**, and a Firestore database in an EU location (`eur3`, or one region such as `europe-west3`). The location cannot be changed later, and the game checks it at every start: it refuses to run on a database outside the EU.
-2. Deploy the rules and indexes in `firebase/`: `cd firebase && firebase deploy --only firestore --project <your-project-id>`.
+1. Select the existing project `pip-the-bot-dbd88` with Google Analytics **off**. Verify the database name, edition and EU location before deployment. The game checks the database identity and location at every start. Startup stops if the service account cannot read the metadata or the location is outside the approved EU list. Remove any old `FIRESTORE_ALLOW_LOCATION` or `FIRESTORE_BASE_URL` override.
+2. After approval, deploy the game rules and indexes with `(cd firebase && firebase deploy --only firestore --project pip-the-bot-dbd88)`. The configuration in `firebase/firebase.json` targets the default game database. Confirm the target first and stop if the CLI proposes creating a database.
 3. In the Firebase console, under Project settings > Service accounts, create a private key. Put the file on the server outside the repository, for example `/etc/game/firebase-service-account.json`, readable only by root and the game user.
-4. In `/etc/game/game.env` set `STORAGE=firestore`, `FIREBASE_PROJECT_ID` and `FIREBASE_CREDENTIALS_FILE`, then restart the game.
+4. Switching storage does not migrate existing SQLite records. Before switching, back up and migrate those records, verify the result and prepare rollback. Set `STORAGE=firestore`, `FIREBASE_PROJECT_ID` and `FIREBASE_CREDENTIALS_FILE` in `/etc/game/game.env` during the approved cutover, then restart the game.
 5. Make Firestore keep its own nightly copies, for 14 days like the server's, so the privacy notice still holds: `gcloud firestore backups schedules create --project=<your-project-id> --database='(default)' --recurrence=daily --retention=14d`. The server's nightly job then copies only the back office's database (`office.db`), which stays a file on the server whatever `STORAGE` says.
 
 For development, the Firebase emulator works too: set `FIRESTORE_EMULATOR_HOST` and no key is needed.
@@ -721,14 +763,21 @@ To link a testnet (the Cosmos Hub's is chain ID `provider`):
 
 Every page here shows **the season** quietly near its title: the zodiac year and where Pip is on his journey (*🐎 The Year of the Fire Horse. Pip is at station 6 of 12, the Snake 🐍.*), from `season.js`, one file copied to every site. The year changes at the Lunar New Year, not on 1 January.
 
-- **malign.io** (`crossroads/`): Pip alone on Mars. Four flight paths: kids land on **malign.me**, teenagers on **malign.tech**, adults on **gameoflife.digital**, and seniors on **gameoflife.digital/?slow=1**, *the Game of Life, slow and big* (the game reads `slow=1`; nothing about the visitor is kept or sent). Each path is a real link, so it also works with the keyboard, in a new tab and without scripts. Coming back with Back puts Pip on Mars again. The sky is measured, not guessed: Earth sits at the top right of the open sky between the words and the paths, Mars at its bottom left, so Pip and his little board are never under a button, from a 320 by 568 phone to a phone held sideways and a wide screen.
+- **malign.io** is the crossroads. The four paths lead to the garden for children under 13, the workshop for teenagers aged 13 to 17, the adult game, and the larger, slower adult experience. On Mars, a link such as `#adults-shop` highlights a path. You still choose whether to follow it. A fragment changes the presentation and cannot prove age.
+- **Build again** lets you fit the fins, cabin and nose of Pip’s rocket, the **Nikolai Tesla**. You can choose a path at any time. Watch Pip count down from three as he boards. **Skip flight** goes straight there. **Cancel** or Escape returns you to the launchpad.
+- **Flappy Rocket Bird** is optional. Choose it before picking a path or during takeoff. Tap the sky or press Space, Enter or ↑ to boost through seven groups of meteors. Hitting a rock or the edge of the sky costs one heart. Pip puts up a brief shield after each of the first two bumps. On the third he takes the controls, tumbles onto a hill and pops out safe. You can play again, go back or open your destination. Nothing is saved.
+- **Pip’s AI alignment quiz** is the last part of the optional game. Pip takes over after the last group of meteors or the third bump. Three questions explore how an AI can help someone play, what Beep can see and what matters to you. You can skip the questions and land. The replies are written in advance. No answer leaves the page or affects the landing.
+- **Balanced Family** is also on Mars. Choose **Explore → Family**. Two guardians and one child or pet share a screen. Pick a giver and receiver, then tap **Give a heart** for a moment of care. A smile or a wag counts. The circle lights up when everyone has given and received the same positive number of hearts. You can stop whenever you like. Nobody owes a heart. Undo removes the last gift. Clearing, switching groups or leaving the page removes the log.
+- **Step by step** gives you the same three hearts with no time limit. If the meteor is high, fly low. If it’s low, fly high. This is the default for seniors and people who prefer reduced motion. Ordinary navigation in those views skips the animations.
 - **Pip's journey** (`crossroads/roadmap.html`): the map, then **For kids**: Pip, the parade of the twelve animals with Pip at his station, a link to the garden, and a little game, *Which animal comes next?* (three animals in the zodiac's order and three to choose from; a right answer lights the animal in the parade for this visit; no score, no timer; `next-animal.js`). Then **For grown-ups**: everything the roadmap says. The kids' part has no word about money, coins or chains (a test checks).
 - **malign.me** (`playground/kids.html`): *Pip's garden*, a world that grows in steps (`world.js`, `STAGES`): 8 by 8 squares for 3 generations, then 16 by 16 for 6, 32 by 32 for 9, 64 by 64 for 18 and 128 by 128 for 36. The board doubles each step and the generations go 3, 6, 9, then double; to add a step, add a line to `STAGES`. Each step the child plants and wakes the world; when the step is over, *Grow the world* puts the garden, as it ended, in the middle of a board twice as wide, with its mosaic (light greens wherever life has been, as in the adults' game). It is the adults' *Continue this world*, sized for small hands, on one canvas (`garden-board.js`) that the arrow keys, Space and Enter also play. **Animal seeds**: the twelve animals of the zodiac drawn in cells (`animals.js`), this year's first, planted on free ground in the colour of the friend whose turn it is. **Friends** take turns on the same device, up to four, each an animal with a colour (never a name); new cells take their parents' colour by the game's rule. **The garden's stickers** belong to the world. **Keep this world on this device** keeps it in this browser only (`garden-saves.js`, at most six worlds, *Forget* takes one away); after that tap, the same world is kept up to date at each step. **Save a world file** / **Open a world file** carry a world to a friend's device through a grown-up: the file holds only the board, the mosaic, the step, the animals and the stickers, and is checked piece by piece before it is played. **Save a picture of my garden** draws the world and the sticker sheet on a canvas, like the shop's postcard. No reading is needed to play: the seeds, the stickers and the buttons are pictures, with names for screen readers.
-- **malign.tech** (`playground/teens.html`): *Pip's workshop*. A 16 by 16 board, speed, seven patterns, the three rules, a little history, and the prophecy the adults' game is built on, judged on the device. **Twelve stations**, one for each stage of the roadmap, each with its animal, its phase and the line of its Greek story, and a puzzle checked by the same rules (`stations.js`): a still life, a still life of six, a beat of three, a hopper, the dragon's teeth, a block that heals, a flyer, the horn of plenty, straight wings, a dawn that waits, a shape that comes home, and all the heroes together. A solved station gets a stamp that lasts until the page is closed. **When you turn 18** explains that the Game of Life against Beep opens then; the workshop does not link to it. The link to the open code stays.
-- **Nothing sent, and nothing kept unless a child asks.** No cookies, no network call, no form, nothing loaded from elsewhere (`test/playground.test.js` checks it). The one storage is the garden's *Keep this world*, in the browser of that device only (`garden-saves.js`, the only file allowed to touch it). The server also tells the browser to allow no sending at all (`connect-src 'none'`). The pages share `playground/life-toy.js`, which plays by the same rules as the game (tested square for square against `public/life.js`). The animals, the stations' stories and the journey's game follow `crossroads/roadmap.js` (`test/places.test.js` checks them against it).
-- **malign.shop** (`playground/shop.html`): *Pip's shop*. A visitor says who they are. **Kids never pay**: their shelf has no price, no money word and nothing to buy. They bring an idea instead: they choose what it is about, **pick an animal sticker** (this year's first), draw the idea on an 8 by 8 board, add a few words (and are asked not to write their name, school or where they live), and get a postcard with their sticker, saved on their device to show a grown-up, who can send it to the game's ideas corner on GitHub Discussions. Only one button is green at a time: *Make my postcard*, then *Save my postcard*; changing the idea puts the old postcard away. **Grown-ups** see the books and the print qualities with their prices, which a test keeps the same as the game's; buying is not open yet.
-- **Pip's places**: the garden, the workshop and the shop end with the same small map (Mars, Garden, Workshop, Shop, Community). None of them links straight to the adults' game; grown-ups find it from Mars.
-- **Community** (`community.html` on malign.io and on Pip's places): the forum and the guide (the wiki with the Charter) are for adults, behind a guardian's question in words (`community.js`, one file in both folders). Until the forum and the wiki run, `OPEN` in `community.js` is `false`: the question still works, and the right answer says *The forum and the guide are opening soon*, with no link. Set `OPEN = true` in both copies when they are live, and the right answer opens the two doors.
+- **malign.tech** hosts *Pip’s workshop* for ages 13–17. Experiment with a 16 by 16 board, speed and seven patterns. Each of the twelve stations has a puzzle checked on the device. Stamps last until the page closes. There is no direct link to the adult game.
+- **Youth privacy.** The garden and workshop use local activities, with no visitor tracking, account, payment or online chat. The navigation and arrival save no visitor history. The garden saves a world in the browser only when the child asks to keep it. The youth sites serve their own assets and block script connections with `connect-src 'none'`. Both use `playground/life-toy.js` for the rules.
+- **malign.shop** is the entrance. *Kids* and *Teens* lead to **shop.malign.me** and **shop.malign.tech**. Each is an idea box. Pick a sticker, draw an idea and add optional words without a name, school or address. *Make my postcard* creates a picture on the device. *Save my postcard* downloads it there. No upload or payment is offered. Adult and senior choices go through Mars to the separate bookshop.
+- **Explore** opens a sheet of destinations grouped under *Play & create*, *Meet & listen* and *Find your way*. Pip’s ship marks your current stop. Selecting the current page closes the sheet and keeps your drawing. Tab and Shift+Tab stay in the sheet. Use *Close*, Escape or the area outside it to return to the opener. The top bar names the current page. *Back* follows the trail to the parent page, or to the garden or workshop from a shared page in that view.
+- **Music** stays in the bottom bar on Pip’s sites. It opens *Music for SAUL*. On that page it takes you back to the player. Choose a tune and press *Play* to hear it. *Credits* opens the credits. On the crossroads and shared reading pages, *Explore* also links to the Heroes and Muses collections.
+- **The age button** opens *Who’s flying?* Each card describes where it goes. The view travels in the links to shared pages so opening a new tab or refreshing keeps the return path. On a youth site the host determines the view. Choosing another age never turns a youth shop into a checkout.
+- **Community.** The youth pages lead to their own local talk corners and learning activities. Adult destinations such as the forum and guide follow separate paths through Mars. A local talk corner uses prepared answers and has no field for sending messages.
 
 ### The Charter: the Assembly, the Senate and the Founder
 
@@ -763,18 +812,24 @@ A mosaic is a string of digits, one per cell, row by row: 1,024 for a 32 by 32 b
 
 ### Installing, offline play and the Android app
 
-**On the web**, the game is an installable web app. Browsers that offer installing (Chrome, Edge, Samsung Internet) show *Install the game* on the home page and in the settings; on iPhone and iPad the settings explain *Share*, then *Add to Home Screen*. Installed, it opens full screen like an app. Once the game has been opened, the service worker (`public/sw.js`) lets it start without a network: every file is fetched fresh when the network is there and the last copy is used when it is not, and the API is never cached, so the gallery and boards fall back to this device as they always do.
+**On the web.** Open the game over HTTPS while online. Where the browser offers installation, choose *Install the game* on Home or in Settings. On iPhone or iPad, use *Share → Add to Home Screen* in Safari. The installed game opens in its own window. Check *Choose player* on that device before assuming an existing browser profile is available in the installed app.
 
-**The Android app** is built with [Tauri 2](https://v2.tauri.app). The project in `src-tauri/` carries the files in `public/` inside the app, so it starts instantly and plays offline, and it calls `https://gameoflife.digital/api` like the website (`IN_APP` and `API_URL` in `public/config.js`; the server answers only the app's own origins, `tauri://localhost` and `http://tauri.localhost`). The Rust shell adds two things: links out of the game open in the phone's browser (the opener plugin), and the App Link `https://gameoflife.digital/app/return` opens the app (the deep-link plugin). Its capabilities allow nothing else: no files, camera or location. The app ID is `digital.gameoflife.violentnight`, and the name under the icon is *Silent Night X*. Google Play never lets an app ID change once published, so settle it before the first upload.
+**Offline.** Give the first visit time to finish loading online. On a supported browser the service worker (`public/sw.js`) saves a fixed list of public game files. It activates an update only after the required files have arrived. It tries the network first and uses the saved copy if the network fails. Browser storage limits, private browsing and clearing site data can remove or prevent offline access.
+
+*Offline* and *Back online* describe the browser’s connection. You can play locally while disconnected if the game files are available. Sign-in, publishing, live rankings and public gallery updates need the network. The worker leaves API calls and sign-in handoffs out of its cache. A connection notice never confirms that a result was published.
+
+**Recovery.** If the game stalls during startup, *Try again* reloads the page. A *Try again* button beside a storage warning inside the game retries the local save. Use that button before leaving or reloading, since unsaved changes can be lost.
+
+**The Android app** uses [Tauri 2](https://v2.tauri.app). The project in `src-tauri/` bundles the files from `public/` for offline play and calls `https://gameoflife.digital/api` for online features. See `IN_APP` and `API_URL` in `public/config.js`. External links open in the phone’s browser. The App Link `https://gameoflife.digital/app/return` returns the player to the app. Keep the historical package ID `digital.gameoflife.violentnight` unchanged. The public project name is VIOLET NIGHT and the Android label is *Silent Night X*.
 
 **Signing in from the app goes through the phone's browser.** Google refuses its sign-in inside an app (*disallowed_useragent*), so the app does what Google asks of apps: it signs in in the browser and comes back with a key.
 
 1. The app makes a secret (the verifier) and its fingerprint (the challenge, PKCE S256), and opens `https://gameoflife.digital/app-sign-in.html?state=…&challenge=…` in the browser. The secret never leaves the app.
-2. The player signs in there as on the website: with Google, or with a name and a password (MetaMask is not on phones). A player of that browser who is signed in already just taps their name (and their PIN).
+2. The browser asks for an adult declaration. Then choose Google or a name and a password. To reuse an existing session, press *Choose player*, choose your name, and enter your PIN.
 3. The page asks the server for a code bound to the challenge (`POST /api/app/handoff`): it works once, for two minutes. The browser's own session ends at once; the browser keeps nothing.
 4. The big green button *Open Silent Night X* takes the player back into the app (on Android an explicit link to the app, because Chrome keeps a link to the same site inside the browser). The app checks the state and trades the code and its secret for a session of its own (`POST /api/app/redeem`). Someone who sees the code on the way cannot use it without the secret.
 
-In the game's code this is `public/app-bridge.js`: `inApp()`, `signInThroughBrowser()` (resolves with the sign-in, stored on the current player like any other) and `resumeSignIn()` (finishes a sign-in when Android closed the app while the player was in the browser). The server side is `server/app-link.js`. *Cancel, back to the app* on the page tells the app the player said no.
+The app uses `public/app-bridge.js` and the server uses `server/app-link.js`. If Android closes the app during sign-in, choose the same player and unlock their PIN to resume. A pending browser return belongs only to the player who started it. *Cancel, back to the app* stops the process.
 
 **What you give for it**, once:
 
@@ -783,7 +838,11 @@ In the game's code this is `public/app-bridge.js`: `inApp()`, `signInThroughBrow
 
 The host of the App Link is in `src-tauri/tauri.conf.json` (`plugins.deep-link.mobile`), next to the API address in the app's CSP; `test/app-link.test.js` fails if they and `SITE_URL` disagree. Moving the game to another address means a new app version.
 
-**Building it on GitHub**: open *Actions > Android > Run workflow* (any branch), or push a tag such as `v0.1.0`. The run tests the game, makes the Android project with the game's icon and its App Link, builds, checks that the App Link is in the built app, and writes the signing certificate's SHA-256 in the run's summary and in `build-info.txt`. Without a signing key it builds one optimised APK for 64-bit ARM phones, signed with a throwaway key of that run: it installs on a phone (allow installing from unknown sources), Google Play refuses it, and each run's APK has another key, so uninstall the old one first. For Google Play:
+**Android test build.** Open *Actions → Android → Run workflow* and select the review branch. For that branch the workflow runs the tests and builds an APK for 64-bit ARM phones with a temporary signing key. It checks the package ID, *Silent Night X* label, ARM64 library, App Link and APK signature. A review build produces no Play bundle and does not publish to Google Play.
+
+Download the `violent-night-android` artifact for the reviewed commit. Match the commit and APK SHA-256 against `build-info.txt` and the run summary. Use a test device without important local data. A new run uses a new signing key, so Android can refuse to replace a previous test installation. Uninstalling removes local profiles and games. A successful build alone does not verify launch, offline play, keyboard behavior or the sign-in return on a real phone.
+
+**Google Play release.** Release signing is separate. The workflow can use the configured upload key on `main` or a pushed `v*` release tag. Keep release credentials out of review builds. After approval, follow the release procedure below.
 
 1. Make an upload key once, on your own computer, and keep it and its password safe (outside the repository): `keytool -genkey -v -keystore ~/upload-keystore.jks -keyalg RSA -keysize 2048 -validity 10000 -alias upload`
 2. In the repository's *Settings > Secrets and variables > Actions*, add `ANDROID_KEY_BASE64` (the output of `base64 -w0 ~/upload-keystore.jks`; on a Mac `base64 -i ~/upload-keystore.jks`), `ANDROID_KEY_ALIAS` (`upload`) and `ANDROID_KEY_PASSWORD` (the keystore's password; the key's password must be the same, as `keytool` makes it by default).
@@ -799,7 +858,7 @@ Every small window the game opens over a page comes from one file with no outsid
 - `installTips()` shows a short note next to any element that carries a `data-tip`: when the mouse rests on it, when the keyboard reaches it, and when a finger holds a button down for about half a second. The press that asked the question never presses the button. Links are left to the browser's own long-press menu.
 - `startTour(steps, labels)` is the guided tour behind the **?** button: a veil catches taps, a ring lights one element (its own shadow dims the rest, so the element stays bright), and a card with an arrow explains it. While it is open the rest of the page is `inert`, Escape closes it, and the arrow keys move between steps. The steps keep the shape [Driver.js](https://driverjs.com) uses (`{ element, popover: { title, description } }`, plus an optional `link`), so Driver.js (MIT licence) could replace it without rewriting a step.
 - `say(text)` is the short message above the bottom bar, for example what a padlocked arrow is waiting for.
-- `setAside(...keep)` makes everything except the given elements `inert` and returns the function that undoes it. The full-screen scenes (credits, spaceship, intro, mantra) use it too, so nothing behind a scene can be clicked, tabbed to or started.
+- `setAside(...keep)` makes everything except the given elements inert and returns a function that restores them. The opening and the personal welcome use it to keep keyboard focus inside the dialog.
 - `placeNear(anchor, size, screen)` decides where a pop-up goes and where its arrow points. It is plain arithmetic and is tested in `test/popups.test.js`.
 
 The words live in `public/handbook.js`: every button with an icon, a name and one sentence. The tips of the top bar, the tour's cards for the bottom bar, the handbook pages of the little book and [`docs/HANDBOOK.md`](HANDBOOK.md) all read them from there. After changing a sentence run `node scripts/handbook.mjs` to write the page again; a test fails when the page is older than the game.
@@ -820,7 +879,7 @@ Three small files, with no outside library, make and read QR codes:
 
 How it keeps to the rules of the house. **No database is asked and nothing is sent**: the tag sits after the `#` of the address, and browsers never send that part to a server; the page makes no network call of its own and stores nothing. **The place is typed**, never read from the device: this page does not ask where anyone is. **A code from a stranger is only text**: `readTag()` accepts one exact shape and returns nothing for anything else, and what it returns is shown as words, never as markup. **Nothing can be bought on the page**, and it is not linked from the game.
 
-**The books page (`/books.html`)** shows every book on four shelves (`shelf` in `BOOKS`): the muses' books (*Gaia's book*, *Gaia's second book*, *Tayo's book*), the children's books (*Pip and the Not-So-Scary AI*, *Pip is coming: draw your own Pip*, read to children by a grown-up), the books of the Game of Life (*Violent Night: the little book*, inside the game at `#manual`, and *the book of the Game of Life DAO*), and **project P**, where the project began (*Pip Ω Omega*, *Kniha kníh: the book of books*, *From the last sentence*, *Thank you, in every language*, *A recipe for peace*). A book's `sha256` and `pages` fingerprint the copy its NFT is made of; the files themselves are the owner's and are not in this repository. The DAO book is a **free download** for everyone, every edition listed (`public/dao/editions.json`), with no account or wallet.
+**The books page (`/books.html`)** shows every book on four shelves (`shelf` in `BOOKS`): the muses' books (*Gaia's book*, *Gaia's second book*, *Tayo's book*), the children's books (*Pip and the Not-So-Scary AI*, *Pip is coming: draw your own Pip*, read to children by a grown-up), the books of the Game of Life (*Violet Night: the little book*, inside the game at `#manual`, and *the book of the Game of Life DAO*), and **project P**, where the project began (*Pip Ω Omega*, *Kniha kníh: the book of books*, *From the last sentence*, *Thank you, in every language*, *A recipe for peace*). A book's `sha256` and `pages` fingerprint the copy its NFT is made of; the files themselves are the owner's and are not in this repository. The DAO book is a **free download** for everyone, every edition listed (`public/dao/editions.json`), with no account or wallet.
 
 **Every book is also an NFT** (`server/book-nfts.js`, `/api/books`), only for a grown-up who has **the book's access code** from the owner, says they are **18 or older**, and signs one Sign-In with Ethereum message with **MetaMask** (`POST /api/books/challenge`, then `/api/books/generate`). Each book has its own access code: the code chooses the book. The owner types his own codes or makes random ones on his machine (`node scripts/book-pass.mjs --book gaia --uses 0 --own`, or `--count 10`); the server holds only their SHA-256, how many wallets each may serve (0: no limit) and its book, in `BOOK_PASSES_FILE`, and counts each code's uses. A short code can be guessed (30 tries a minute from one address), so ten signs or more is safer. No real code is ever written in the repository. **One generation per wallet**: a wallet gets one book NFT, ever; asking again gives the same one back and uses no code. An NFT is an **original** or a **branch** of an NFT that exists (it names its parent's token; at most 33 generations from the original). A branch costs its own wallet's one generation and a code use, so branching never mints a second NFT to anyone. What grows from an NFT raises its **lineage weight**: 1 for itself, +1 for each direct branch, +½ for each branch of a branch, +¼ for the next generation, and so on, worked out on every read and never stored, so the first minted NFT of a line weighs most. Each NFT has a **token**, 128 random bits as 32 hex digits, which is its id on the chain (cw721 `token_id`; ERC-721 `tokenId` is the same number). Its public **record** (`GET /api/books/nft/<token>`, format `violent-night-book-nft/v1`: the book, edition, its content fingerprint, parent, line up to the original, branches, descendants, weight, status and, once minted, the contract and transaction) holds no wallet address; so do its **metadata** (`…/metadata`, the shape ERC-721 and cw721 read) and its **bookplate** (`…/plate.svg`, the NFT's picture), which carries a **QR code** to `books.html#nft=<token>`, the page that shows the record and offers *Branch from this NFT*. The contract does not exist yet: the record says `contract: null` until `BOOK_NFT_CONTRACT` names it. Minting is the owner's: the back office lists the waiting NFTs (`GET /api/office/mints`) and marks one minted by its token and transaction (`POST /api/office/mints` with `token` and `tx`). The DAO book's old request (`/api/dao/book/challenge`, `/mint`) is closed (410); requests made that way keep their place, got a token, and count as their wallet's one generation. A device whose only players are under 18 never sees the NFT card, and the kids' and teenagers' pages neither link to it nor can call it.
 
@@ -854,7 +913,7 @@ The game's licence is the **AI GPL**, a first draft written for this project and
 ## 9. Known gaps
 
 - In the Android app, signing in goes through the phone's browser and back (section 7, *The Android app*): two screens instead of one. Nobody has signed in this way on a real phone yet. Google's ID token does not say whether two-step verification was used, so the game cannot require it.
-- A shared game carries its wallet address as given. Only joining the DAO proves, with a signature, that the player holds the wallet.
+- The normal publication path requires a verified DAO wallet before a shared result can include the address. Keep the legacy `ALLOW_ANONYMOUS_GAMES` server option off to retain the account and wallet checks.
 - Nothing has run against a real Cosmos chain, Firebase project or Keplr wallet yet: the chain client, the Firestore client and the DAO were tested against stand-ins and published test vectors.
 - ChatGPT checks nicknames only when `OPENAI_API_KEY` and `OPENAI_MODEL` are set. Without them, or if OpenAI cannot be reached, the built-in rules decide alone. Nicknames that stay on a device are checked there by the rules only.
 - In Alpha a world can grow only to 128 by 128. Bigger worlds need more work on speed: a 128 by 128 world takes about half a second to decide on the server.
@@ -876,20 +935,20 @@ The game's licence is the **AI GPL**, a first draft written for this project and
 - The prediction is too easy to game: a random drawing almost always survives, and an empty board always dies. Drawings need a minimum size, and the leaderboard needs to reward hard calls.
 - The hint runs each drawing on a small board of its own, which behaves differently from the big one, so it misleads for crowded drawings.
 - The rounds can be played with the keyboard alone, and the keyboard stays where it was when the page is drawn again. The questions that make a player were walked with the keyboard alone too (a player was made without a mouse or a touch), but nobody has tried them with a real screen reader.
-- On small phones the board starts below the fold and the top menu scrolls sideways. The bottom bar's labels were measured in all 35 languages at 390, 360 and 320 pixels: they fit, but on a 320-pixel phone the two drawing tools take two rows in most languages. The words of the questions that make a player, the chooser and the PIN dialog were measured the same way at 360 and 320 pixels.
+- On a small screen, use *Zoom in* to make the individual squares easier to touch and *Fit board* to see the full drawing. Large type and long translations can move controls below the visible area. The middle of the page and the menu scroll independently.
 - The questions that make a player, the PIN dialog and their messages are translated in all 34 languages (written by an AI: every translation needs a native speaker's review). The main-game tag, the door to the world's boards, the page *Pip's games* and the heroes page (titles, offices, the count, the note) are translated the same way; the heroes' own names are never translated. The button tips, the tour, the handbook, the guide to the three profiles, the bot-check and wallet details, the chat and several newer messages are English in every language until the translation pass, which is under way: on 15 December 2026 the 332 sentences still waiting are being translated into all 34 languages (by an AI again, so they want a native speaker's review too). `node scripts/untranslated.mjs` lists what still waits, or what one language lacks: `node scripts/untranslated.mjs cs`. Pip's places (the crossroads, the garden, the workshop and the shop) are in English only: they have no translation system.
 - A player who forgets their PIN cannot be opened or erased from inside the game: the *Erase* button is on the player's own page, behind the PIN. Until that is built, the only way out is clearing the site's data in the browser, which removes every player on the device.
 - The questions put the phone's keyboard up for the year, the nickname and the PIN. On an iPhone the keyboard can cover the bottom bar; the year and the PIN move on or hand over by themselves at the fourth digit, and the nickname goes on with the keyboard's own *next* key. This was reasoned about and checked in Chromium only, not on a real iPhone.
 - The page turn (a slide or a fade between screens) uses the browser's View Transitions. Browsers without them show the new screen at once, which is correct but plain. While a screen turns, about a quarter of a second, taps are not taken. It was looked at in Chromium only, slowed down ten times; nobody has felt it on a real phone yet.
 - The frame (two bars that stay, one screen between them that scrolls by itself) was checked in Chromium at phone and desktop sizes. On a phone the browser's own address bar no longer hides when a page is scrolled, because the page itself does not scroll.
-- Online play is opened by a rule in the browser (signed in and sharing). The server's gallery is public to read, as before, so the rule keeps honest players to the plan but is not a lock.
+- The game checks sign-in and the *Allow sharing* preference for online opponent selection. Public gallery data is still available to readers without an account.
 - *Bigger and slower* was checked in Chromium on a phone and a desktop size; nobody older has tried it yet.
 - Pip's other games do not exist yet. The page *Pip's games* is a shelf with nothing on it.
 - The heroes' count is set by hand in `public/config.js`. The offices named by title follow whoever holds them; the three people named by name do not, and their lines need a look after an election. In eleven languages the Secretary-General's title has a masculine and a feminine form; the masculine form of the UN's own texts is used.
 - A tag in a QR code can be copied, and is not signed: anyone can make a code that looks like one of ours. Signing is described in section 7 and is not built. No tag is recorded anywhere, so a lost picture is a lost tag. The codes page is in English only.
 - Codes were read back by OpenCV from pictures made here. No phone camera has scanned one yet. A tag with a name, a place and a quality makes a dense code (about 65 by 65 modules): print it at 3 cm or more.
 - Floating Pip covers a corner of the page above the bottom bar. The page scrolls far enough to bring anything out from under him, and the drawing tools keep to the other side.
-- The Android app was first built on GitHub on 15 December 2026 (*Actions > Android*, branch `android-build`): an optimised APK for 64-bit ARM phones, about 7 MB, signed with a throwaway key, with the App Link checked in its manifest. Nobody has installed it on a phone yet, and the signed build for Google Play (the `.aab`) waits for the upload key's three secrets.
+- A test APK and a Google Play release have different signing requirements. Verify the exact review build on a real ARM64 Android device before release, including a cold start offline and the return from browser sign-in.
 - The names of the language families still waiting for a translator are shown in English in every language.
 - The player tag doubles as the key for erasing a player and is stored as plain text, so whoever can read the database can erase players.
 - Headings fall back to the device's own rounded font. To get the original lettering back, add the Nunito and Fredoka font files to `public/` rather than loading them from Google.
@@ -897,7 +956,7 @@ The game's licence is the **AI GPL**, a first draft written for this project and
 
 ## Pip's voice
 
-Pip the Bot speaks through ChatGPT for now, says so, and every reply is checked twice before anyone reads it. His voice has $20 a month and never runs over; the guardian of kids' pictures has $10. His persona, the checks, the money, the guardian and the forum's other voice are in [docs/PIP.md](PIP.md).
+Pip the Bot speaks through ChatGPT for now, says so, and every reply is checked twice before anyone reads it. The defaults are $20 for voice, review and memory and $10 for the guardian. Both share a $50 UTC monthly ceiling in the game’s OpenAI ledger. Postcard uploads stay disabled. His persona, the checks, the money, the guardian and the forum's other voice are in [docs/PIP.md](PIP.md).
 
 ## The back office
 
@@ -935,7 +994,7 @@ Only two dates follow the calendar, because the owner set them: Christmas Day an
 
 ### Pip needs help
 
-Pip is nearly on Earth, but he cannot land on his own. On every page around the game he flies towards Earth in a corner of the screen, stops short, and asks for help (`pip-help.js` and `pip-help.css`: the same two files in `crossroads/`, `playground/` and `public/`, checked by `test/roadmap.test.js`). Tapping him opens a short list of games for the people the page is for. Kids’ pages list only Pip’s own places (the garden, the idea box, the workshop), never the adults’ game and never the roadmap; the books and codes pages put the Game of Life first. The card keeps nothing, sends nothing, and always has *Not now*. In the game itself Pip the Bot is the one who asks: his chat links to *Pip’s games* (`#games`), where every game is listed, with Pip asking at the top. On the crossroads Pip flies most of the way (`NEAR` in `crossroads.js`) and asks for help before the visitor’s place opens.
+Pip is nearly on Earth, but he cannot land on his own. On every page around the game he flies towards Earth in a corner of the screen, stops short, and asks for help (`pip-help.js` and `pip-help.css`: the same two files in `crossroads/`, `playground/` and `public/`, checked by `test/roadmap.test.js`). Tapping him opens a short list of games for the people the page is for. Kids’ pages list only Pip’s own places (the garden, the idea box, the workshop), never the adults’ game and never the roadmap; the books and codes pages put the Game of Life first. The card keeps nothing, sends nothing, and always has *Not now*. In the game itself Pip the Bot is the one who asks: his chat links to *Pip’s games* (`#games`), where every game is listed, with Pip asking at the top. The crossroads has a separate launch scene. On the short flight the next page takes over just before Earth. Playing a round leaves the choice of when to continue with the visitor.
 
 ### World facts
 

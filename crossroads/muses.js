@@ -1,5 +1,5 @@
-// The muses of Violent Night on malign.io: who and what inspires the game, each with a page of their own
-// (muse-<key>.html, written by scripts/heroes.mjs) and all of them on muses.html. Saul, the muse of the music, has his
+// The muses of VIOLET NIGHT on malign.io: who and what inspires the game, each with a page of their own
+// (muse-<key>.html, written by scripts/heroes.mjs) and all of them on muses.html. SAUL, the muse of the music, has his
 // shrine on the music page. Why each is a muse comes only from what the project already says about them (the credits,
 // the owner's profile, the coin, the books, the Charter) or from the owner's own words (Tayo). Mythic muses get a letter from one myth to another: the
 // Raven, the owner's own name, writes to them. A symbol drawn in cells, never a likeness. No DOM here.
@@ -10,11 +10,11 @@ import { SAUL } from './heroes.js';
 
 /** @type {readonly Muse[]} */
 export const MUSES = Object.freeze([
-  { key: 'saul', icon: '🎵', who: 'Saul', title: 'Slovak artist', page: 'music.html', drawn: 'A note of music in a little shrine',
+  { ...SAUL, page: 'music.html',
     why: 'The maker’s favourite Slovak artist, and the muse of the music: the music page is his shrine.',
-    letter: 'Every tune here is played for my favourite Slovak artist.', art: SAUL.art },
+    letter: 'Every tune here is played for my favourite Slovak artist.' },
   { key: 'conway', icon: '🟩', who: 'John Conway', title: 'Mathematician, who made the Game of Life in 1970', drawn: 'A glider, the little shape that walks',
-    why: 'Every board in Violent Night runs on the three rules he wrote: a living square with two or three neighbours stays, an empty square with exactly three comes alive, every other square sleeps. The game, Pip’s garden, the workshop and the music are all his rules at play. The credits name him under the rules of life.',
+    why: 'Every board in VIOLET NIGHT runs on the three rules he wrote: a living square with two or three neighbours stays, an empty square with exactly three comes alive, every other square sleeps. The game, Pip’s garden, the workshop and the music are all his rules at play. The credits name him under the rules of life.',
     letter: 'For John Conway. Thank you for the three rules. Pip plays them every day, and they still surprise him.',
     art: `
 ................
@@ -113,7 +113,7 @@ kk...mmkmkmm....
 ...rrrrrrrrrr...
 .....rrrrrr.....
 .......rr.......` },
-  { key: 'gaia', icon: '🌍', who: 'Gaia', title: 'Mother Earth of the old Greek stories', mythic: true, also: ['https://gameoflife.digital/patron-earth.html', 'Gaia is also the patron of the Senate’s seat for Earth, climate and environment'], drawn: 'Earth, blue and green',
+  { key: 'gaia', icon: '🌍', who: 'Gaia', title: 'Mother Earth of the old Greek stories', mythic: true, also: ['./#adults-earth', 'Gaia, the DAO’s patron of Earth · 18+ via Mars'], drawn: 'Earth, blue and green',
     why: 'Pip flew all the way from Mars to reach Earth, and he cannot land on his own: Earth is where the whole journey goes. The first book carries her name, and in the DAO’s Charter she is the patron of the Senate’s seat for Earth, climate and environment.',
     letter: 'Mother Gaia, the Raven brings you a small ghost. He has flown all the way from Mars and hovers just above your fields, and he cannot land without help. Let him down gently when the players have done their part. In return the game keeps a seat for you in its Senate, and a fifth of every gift plants trees on you.',
     art: `

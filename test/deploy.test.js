@@ -593,7 +593,7 @@ describe('the deploy scripts themselves', { skip: noBash }, () => {
     assert.doesNotMatch(block, /reverse_proxy|^\s*log\b/m);
     const fwd = helper('render_caddyfile "gameoflife.digital" 8080 "malign.io www.malign.io" "malign.me malign.shop malign.tech"');
     assert.match(fwd.stdout, /^malign\.me, malign\.shop, malign\.tech \{$/m);
-    assert.match(fwd.stdout, /redir https:\/\/malign\.io\{uri\} 302/);
+    assert.match(fwd.stdout, /redir @visit https:\/\/malign\.io\{path\} 302/);
     // the kids' page and the teenagers' page: the same folder of plain files, each name opening its own page
     const all = helper('render_caddyfile "gameoflife.digital" 8080 "malign.io" "spare.example" "malign.me www.malign.me" "malign.tech www.malign.tech" "malign.shop www.malign.shop"');
     assert.equal(all.status, 0, all.stderr);
@@ -611,6 +611,83 @@ describe('the deploy scripts themselves', { skip: noBash }, () => {
     assert.match(all.stdout.slice(all.stdout.indexOf('malign.io {')), /connect-src 'none'/);
     // without CROSSROADS nothing changes
     assert.doesNotMatch(helper('render_caddyfile "play.example" 9000').stdout, /file_server/);
+  });
+
+  test('each playground host serves only its own pages and assets, including direct requests', () => {
+    const rendered = helper('render_caddyfile "gameoflife.digital" 8080 "malign.io" "" "malign.me www.malign.me" "malign.tech www.malign.tech" "malign.shop www.malign.shop" "shop.malign.me" "shop.malign.tech" "shop.gameoflife.digital" "kids.malign.io>https://malign.me seniors.gameoflife.digital>https://gameoflife.digital/?slow=1"');
+    assert.equal(rendered.status, 0, rendered.stderr);
+    const blocks = new Map([...rendered.stdout.matchAll(/^([\w., -]+) \{\n([\s\S]*?)^\}$/gm)].map(([, host, block]) => [host, block]));
+    for (const entrance of ['malign.io', 'malign.shop, www.malign.shop']) {
+      assert.match(blocks.get(entrance), /redir @go_books "https:\/\/malign\.io\/#books" 302/);
+    }
+    const shared = ['playground.css', 'shell.js', 'shell.css', 'navigation.js', 'pip-help.js', 'pip-help.css', 'ring.svg', 'wolf.svg', 'flight.svg', 'season.js', 'life-toy.js'];
+    const hosts = {
+      'malign.me, www.malign.me': ['kids', 'kids-talk.html', 'pip-books.html', 'animals.js', 'world.js', 'garden-board.js', 'garden-saves.js'],
+      'malign.tech, www.malign.tech': ['teens', 'teens-talk.html', 'stations.js'],
+      'malign.shop, www.malign.shop': ['shop'],
+      'shop.malign.me': ['ideas', 'animals.js'],
+      'shop.malign.tech': ['ideas', 'animals.js'],
+      'shop.gameoflife.digital': ['catalogue'],
+    };
+    for (const [host, [page, ...assets]] of Object.entries(hosts)) {
+      const block = blocks.get(host);
+      assert.ok(block, host);
+      assert.match(block, /connect-src 'none';.*form-action 'none'/, host);
+      assert.doesNotMatch(block, /reverse_proxy|unsafe-inline|^\s*log\b/m, host);
+      assert.ok(block.includes(`rewrite @home /${page}.html`), host);
+      assert.ok(block.includes(`@home path / /index.html${host.startsWith('shop.') ? ' /shop.html' : ''}\n`), host);
+      assert.match(block, /handle @permitted \{\s+root \* \/opt\/game\/current\/playground\s+file_server\s+\}/);
+      assert.match(block, /handle \{\s+respond 404\s+\}/, host);
+      const allowed = block.match(/@permitted path (.+)/)[1].split(' ');
+      const pages = page === 'catalogue' ? ['shop.js'] : [page + '.html', page + '.js', 'community.html', 'community.js', 'community-page.js'];
+      assert.deepEqual(allowed.sort(), [...pages, ...shared, ...assets].map((s) => '/' + s).sort(), host);
+      if (host.includes('malign.me') || host.includes('malign.tech')) {
+        const age = host.includes('malign.me') ? 'kids' : 'teens';
+        const home = age === 'kids' ? 'malign.me' : 'malign.tech';
+        assert.ok(block.includes(`redir @go_forum "https://${home}/${age}-talk.html" 302`));
+        assert.ok(block.includes(`redir @go_music "https://malign.io/music.html#view-${age}" 302`));
+        assert.ok(block.includes(`redir @go_wiki "https://malign.io/map.html#${age}" 302`));
+        assert.doesNotMatch(block, /gameoflife\.digital|#(?:view-)?(?:adults|seniors)|\{(?:uri|query)\}/);
+      }
+      if (page === 'catalogue') {
+        assert.match(block, /@catalogue path \/catalogue\.html \/catalogue\.js\s+handle @catalogue \{\s+root \* \/opt\/game\/current\/shop-adults\s+file_server\s+\}/);
+      } else assert.doesNotMatch(block, /catalogue|shop-adults/);
+      if (page === 'kids') {
+        assert.match(block, /handle @library \{\s+root \* \/var\/lib\/game-library\/published\s+file_server/);
+        const books = Object.keys(JSON.parse(readFileSync(path.join(REPO, 'tools/library/published.json'), 'utf8'))).sort();
+        const pattern = block.match(/@library path_regexp library (.+)/)[1];
+        for (const book of books) assert.match(book, /^[A-Za-z0-9_-]+\.pdf$/);
+        assert.equal(pattern, `^/books/(${books.map((book) => book.slice(0, -4)).join('|')})[.]pdf$`);
+        const pdf = new RegExp(pattern);
+        for (const book of books) assert.match('/books/' + book, pdf);
+        for (const bad of [
+          '/books/', '/books/unpublished.pdf', '/books/.private.pdf', '/books/sub/book.pdf',
+          '/books/import.zip', '/books/catalogue.json', '/private/title.pdf',
+          '/books/The-Little-Book-of-Pip-en.pdf', '/books/The-Little-Book-of-Pip-EN-draft.pdf',
+          '/books/The-Little-Book-of-Pip-EN.pdf.bak', '/books/The-Little-Book-of-Pip-ENxpdf',
+        ]) assert.doesNotMatch(bad, pdf);
+      } else assert.doesNotMatch(block, /@library|game-library/);
+      assert.equal((block.match(/\bfile_server\b/g) || []).length, page === 'kids' || page === 'catalogue' ? 2 : 1, 'no unrestricted file server');
+      if (page === 'kids' || page === 'teens') assert.ok(block.includes(`redir @go_shop "https://shop.${host.split(',')[0]}" 302`));
+    }
+    for (const alias of ['kids.malign.io', 'seniors.gameoflife.digital']) {
+      const block = blocks.get(alias);
+      assert.ok(block.includes('method GET HEAD') && block.includes('path_regexp ^/[A-Za-z0-9._/-]*$'));
+    }
+    assert.match(blocks.get('kids.malign.io'), /redir @visit https:\/\/malign\.me\{path\} 302/);
+    assert.match(blocks.get('seniors.gameoflife.digital'), /redir @visit https:\/\/gameoflife\.digital\{path\}\?slow=1 302/);
+  });
+
+  test('the handover lists every configured host once and rejects conflicting roles', { skip: !has('python3') && 'needs python3' }, () => {
+    const check = spawnSync('bash', ['deploy/handover.sh', 'names'], { cwd: REPO, encoding: 'utf8' });
+    assert.equal(check.status, 0, check.stderr);
+    const sites = ['malign.me', 'malign.tech', 'malign.io', 'malign.shop', 'gameoflife.digital'];
+    const hosts = [...sites, ...sites.map((site) => 'www.' + site), 'forum.gameoflife.digital', 'wiki.gameoflife.digital', 'shop.gameoflife.digital',
+      'shop.malign.me', 'shop.malign.tech', 'seniors.gameoflife.digital', ...['kids', 'teens', 'adults', 'seniors'].flatMap((a) => [a + '.malign.io', a + '.malign.shop'])];
+    assert.deepEqual(check.stdout.trim().split('\n').sort(), hosts.sort());
+    const conflict = spawnSync('python3', ['deploy/setup.py', '--list-hosts', '--domains', 'gameoflife.digital', '--kids', 'malign.me', '--forum', 'malign.me'], { cwd: REPO, encoding: 'utf8' });
+    assert.equal(conflict.status, 1);
+    assert.match(conflict.stdout, /more than one role/);
   });
 
   test('vps-setup tells a good Node version and a good site name from a bad one', () => {

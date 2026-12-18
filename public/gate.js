@@ -1,6 +1,5 @@
 import { MIN_AGE } from './config.js';
 
-// Returns 'ok', 'young', or 'ask-birthday' when the birth year alone cannot decide.
 // The year itself is never stored anywhere.
 // The coarse age group kept instead of the birth year.
 /** @param {number} year @param {Date} [today] @returns {string} */
@@ -17,4 +16,65 @@ export function checkYear(year, today = new Date()) {
   if (turning > MIN_AGE) return 'ok';
   if (turning < MIN_AGE) return 'young';
   return 'ask-birthday';
+}
+
+// A birthday matters at both boundaries. Only the choice of destination survives a youth answer.
+/** @param {number} year @param {string | null} birthday @param {Date} [today] */
+export function ageDestination(year, birthday, today = new Date()) {
+  const turning = today.getFullYear() - year;
+  const gate = checkYear(year, today);
+  if (gate === 'ok') return 'ok';
+  if ((turning === 13 || gate === 'ask-birthday') && !birthday) return 'ask-birthday';
+  if (gate === 'ask-birthday') return birthday === 'yes' ? 'ok' : 'teens';
+  return turning < 13 || (turning === 13 && birthday !== 'yes') ? 'kids' : 'teens';
+}
+
+// An older release let 16–17 year olds play. Its 'ok' alone cannot enable accounts or chat.
+/** @typedef {{gate: string, ageGroup: string | null}} Age */
+/** @param {Age | null} p */
+export const isAdult = (p) => p?.gate === 'ok' && ['18-24', '25-44', '45-64', '65+'].includes(p.ageGroup || '');
+
+/** A fragment can open Pip's landing page, never grant access to a player.
+ * @param {string} route @param {Age | null} player @param {boolean} visitingPip
+ */
+export function ageRoute(route, player, visitingPip) {
+  if (visitingPip || (player && !isAdult(player))) return 'pip';
+  if (!player && ['play', 'wallet', 'matters', 'players', 'hero', 'you', 'human', 'pin', 'inbox', 'donate'].includes(route)) return 'home';
+  return route;
+}
+
+// A self-declaration for this visit only. No stored profile (including old 'young', 16–17
+// and missing age bands), previous session or URL can speak for the person now at the screen.
+// pagehide also runs on the way into the browser's back/forward cache.
+/** @param {HTMLElement} button @param {(signal: AbortSignal) => void} open @param {() => void} close */
+export function adultVisit(button, open, close) {
+  /** @type {AbortController | null} */
+  let visit = null;
+  button.addEventListener('click', (event) => {
+    if (!event.isTrusted || visit) return;
+    visit = new AbortController();
+    open(visit.signal);
+  });
+  window.addEventListener('pagehide', () => {
+    if (!visit) return;
+    visit.abort();
+    visit = null;
+    close();
+  });
+  return () => visit?.signal;
+}
+
+// An interrupted setup has an adult age band, but hasn't yet protected the profile.
+// Only the two setup questions and exits that discard the active player are safe until then.
+/** @param {string} route @param {import('./store.js').Player | null} player */
+export function setupRoute(route, player) {
+  if (!player || player.pin || ['home', 'who', 'pip', 'practice', 'new', 'human'].includes(route)) return route;
+  return player.humanCheck ? 'pin' : 'human';
+}
+
+// Reusing a local browser session for another service always requires a PIN.
+/** @param {import('./store.js').Player} player */
+export function reusableSession(player) {
+  return isAdult(player) && !!player.pin && !!player.session &&
+    (!player.sessionUntil || player.sessionUntil > new Date().toISOString());
 }

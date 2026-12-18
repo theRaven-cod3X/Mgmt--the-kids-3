@@ -1,10 +1,10 @@
 // Pip needs help. Pip's home is Mars. He flew his little spaceship all the way to Earth, and now he hovers just above
 // it: he can't land on his own. On the pages around the game his ship waits in a corner of the screen; tapping it
 // opens a card where Pip asks for help. What he asks for depends on who the page is for:
-//   kids: play with him, and drawings, songs and ideas on a postcard that a grown-up can send. Never money, never a name.
-//   teenagers: the same, puzzles in the workshop, and code on GitHub (13 and over). Never money.
+//   kids: play with him, and drawings, songs and ideas on a postcard to show a grown-up. Never money, never a name.
+//   teenagers: the same, puzzles in the workshop, and a look at the code on the workshop site. Never money.
 //   adults: ideas and feedback, drawings and worlds, songs, code, a donation if they wish, and later a node for the DAO.
-//   everyone (Mars and the journey): all three, grouped by age, with money only under adults.
+//   everyone (Mars and the journey): the two youth groups, with adult requests kept on the adult site.
 // Nothing is kept and nothing is sent: a few links and a dialog. Nothing is counted, nothing is rewarded, and the card
 // always has a "Not now" (ai/RULES.md, "Games, not traps"; no child is ever asked to pay).
 //
@@ -38,7 +38,7 @@ export const AUDIENCES = Object.freeze({
   kids: Object.freeze(/** @type {GameKey[]} */ (['garden', 'ideas', 'workshop'])),
   teens: Object.freeze(/** @type {GameKey[]} */ (['workshop', 'garden', 'ideas', 'journey'])),
   adults: Object.freeze(/** @type {GameKey[]} */ (['life', 'garden', 'workshop', 'ideas', 'journey'])),
-  everyone: Object.freeze(/** @type {GameKey[]} */ (['life', 'garden', 'workshop', 'ideas'])),
+  everyone: Object.freeze(/** @type {GameKey[]} */ (['garden', 'workshop', 'ideas'])),
 });
 /** @typedef {keyof typeof AUDIENCES} Audience */
 
@@ -80,12 +80,12 @@ export const ASKS = Object.freeze({
   kids: Object.freeze([
     Object.freeze({ key: 'drawing', title: 'A drawing', line: 'Draw me a picture on a postcard in my idea box.', to: 'ideas', cells: CELLS.drawing }),
     Object.freeze({ key: 'song', title: 'A song', line: 'Make up a little song for me, and write its first words on your postcard.', to: 'ideas', cells: CELLS.song }),
-    Object.freeze({ key: 'idea', title: 'An idea', line: 'Tell me your idea for a game. Show your postcard to a grown-up: they can send it to me.', to: 'ideas', cells: CELLS.idea }),
+    Object.freeze({ key: 'idea', title: 'An idea', line: 'Tell me your idea for a game. Show your postcard to a grown-up.', to: 'ideas', cells: CELLS.idea }),
   ]),
   teens: Object.freeze([
     Object.freeze({ key: 'postcard', title: 'Ideas, drawings and songs', line: 'Put them on a postcard in my idea box.', to: 'ideas', cells: CELLS.idea }),
     Object.freeze({ key: 'puzzle', title: 'Puzzles', line: 'Solve the puzzles at my twelve stations, in the workshop.', to: 'workshop', cells: CELLS.puzzle }),
-    Object.freeze({ key: 'code', title: 'Code', line: 'Read the game’s code on GitHub and help make it better. GitHub is for 13 and over.', to: 'repo', cells: CELLS.code }),
+    Object.freeze({ key: 'code', title: 'Code', line: 'Read the rules in the workshop’s code and experiment with a pattern.', to: 'workshop', cells: CELLS.code }),
   ]),
   adults: Object.freeze([
     Object.freeze({ key: 'feedback', title: 'Ideas and feedback', line: 'Tell us what to make next, or what to fix, in the ideas corner of the game’s discussions.', to: 'talk', cells: CELLS.talk }),
@@ -109,7 +109,7 @@ export const ASKED = Object.freeze({
   kids: Object.freeze(/** @type {AgeGroup[]} */ (['kids'])),
   teens: Object.freeze(/** @type {AgeGroup[]} */ (['teens'])),
   adults: Object.freeze(/** @type {AgeGroup[]} */ (['adults'])),
-  everyone: Object.freeze(/** @type {AgeGroup[]} */ (['kids', 'teens', 'adults'])),
+  everyone: Object.freeze(/** @type {AgeGroup[]} */ (['kids', 'teens'])),
 });
 
 /** What Pip says first on the card. @param {Audience} audience */
@@ -160,13 +160,16 @@ export function shipPicture() {
   <g class="pip-help-pip"><g transform="translate(56 46) scale(0.9) rotate(6)">${saucer()}</g></g></svg>`;
 }
 
+// The card and each age group’s postcards use the appropriate idea box even in a new tab.
+const ideaBox = (/** @type {Audience} */ age) => age === 'teens' ? 'https://shop.malign.tech' : age === 'adults' ? GAMES.ideas.href : 'https://shop.malign.me';
+
 /**
  * The list of games for an audience, as plain data: what the dialog shows. `here` is the game of this very page.
  * @param {Audience} audience @param {{ here?: GameKey, links?: Partial<Record<LinkKey, string>> }} [options]
  */
 export function choicesFor(audience, { here, links = {} } = {}) {
   if (!Object.hasOwn(AUDIENCES, audience)) throw new Error(`No audience called “${audience}”.`);
-  return AUDIENCES[audience].map((key) => ({ ...GAMES[key], href: links[key] || GAMES[key].href, here: key === here }));
+  return AUDIENCES[audience].map((key) => ({ ...GAMES[key], href: key === 'ideas' ? ideaBox(audience) : key === 'journey' && audience === 'teens' ? GAMES.journey.href + '#view-teens' : links[key] || GAMES[key].href, here: key === here }));
 }
 
 /**
@@ -180,7 +183,7 @@ export function waysFor(audience, { here, links = {} } = {}) {
   /** @param {LinkKey | null} to @returns {string | null} */
   const address = (to) => (to === null ? null : links[to] || (Object.hasOwn(GAMES, to) ? GAMES[/** @type {GameKey} */ (to)].href : PLACES[/** @type {PlaceKey} */ (to)]));
   return ASKED[audience].map((group) => ({ group, ...GROUPS[group],
-    ways: ASKS[group].map((way) => ({ ...way, href: address(way.to), here: !!here && way.to === here })) }));
+    ways: ASKS[group].map((way) => ({ ...way, href: way.to === 'ideas' ? ideaBox(group) : address(way.to), here: !!here && way.to === here })) }));
 }
 
 /** @param {string} tag @param {string} className @param {string} [text] */

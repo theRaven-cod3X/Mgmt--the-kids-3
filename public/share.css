@@ -1,0 +1,18 @@
+.share-review {
+  color: var(--ink); background: var(--paper, var(--marble)); width: min(94vw, 29rem);
+  margin: auto; max-height: 90vh; max-height: 90dvh; padding: clamp(18px, 4vw, 30px); border: 2px solid var(--ink);
+  border-radius: 22px; box-shadow: 0 15px 65px #0e0e3866; overscroll-behavior: contain;
+  overflow-wrap: anywhere; font-size: 1.05rem;
+}
+.share-review::backdrop { background: #080c2dcc; }
+.share-review h2 { font-size: 1.6em; }
+.share-review h3 { margin: 1em 0 .35em; font-size: 1em; }
+.share-review p { color: var(--soft); margin: .55em 0; }
+.share-review strong { color: var(--sea); display: block; }
+.share-review .share-actions { display: flex; gap: .6em; flex-wrap: wrap; margin-top: 1.15em; position: sticky; bottom: 0; background: var(--paper); padding: 6px 0; }
+.share-review .share-actions .btn { flex: 1 1 7rem; padding: 8px; overflow-wrap: anywhere; }
+.slow .share-review { font-size: 1.3rem; }
+#view .result-share { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; }
+#view .result-share .btn { min-height: 46px; padding: 8px 18px; font-size: 1rem; }
+#view .result-share p { color: var(--soft); font-size: .94em; flex: 1 1 14rem; }
+@media (max-height: 440px) { .share-review .share-actions { position: static; } }

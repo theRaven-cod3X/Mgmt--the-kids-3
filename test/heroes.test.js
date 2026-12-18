@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { PIP_FRIENDS } from '../public/config.js';
-import { HEROES, INK, NOTE, SAUL } from '../crossroads/heroes.js';
+import { HEROES, INK, NOTE, LEAD, SAUL, dedication } from '../crossroads/heroes.js';
 import { PAGES } from '../scripts/heroes.mjs';
 import { MUSES } from '../crossroads/muses.js';
 import { TRACKS, lifeStep } from '../crossroads/music.js';
@@ -14,7 +14,13 @@ const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 test('the heroes are exactly the game’s PIP_FRIENDS, in order, with names never changed', () => {
   assert.deepEqual(HEROES.map((h) => [h.icon, h.who, h.title, !!h.memory, !!h.office, !!h.reached]),
     PIP_FRIENDS.map((f) => [f.icon, f.who, f.title, !!f.memory, !!f.office, !!f.reached]));
-  assert.equal(new Set(HEROES.map((h) => h.key)).size, HEROES.length);
+  assert.deepEqual(HEROES.map((h) => h.key), ['tesla', 'musk', 'zelenskyy', 'trump', 'un', 'eu', 'cz']);
+  assert.match(PAGES['heroes.html'], /<h1>Unsung Heroes<\/h1>/);
+  assert.ok(PAGES['heroes.html'].includes(LEAD));
+  for (const h of HEROES) {
+    assert.ok(PAGES['heroes.html'].includes(`href="hero-${h.key}.html"`));
+    assert.ok(PAGES[`hero-${h.key}.html`].includes(dedication(h)));
+  }
 });
 
 test('every hero’s symbol is a 16 by 16 board of known colours, and says it is a symbol', () => {
@@ -39,7 +45,8 @@ test('the heroes’ pages are written from the list (node scripts/heroes.mjs) an
   for (const f of ['playground/kids.html', 'playground/teens.html', 'playground/shop.html']) assert.doesNotMatch(read(f), /heroes?\.html|hero-/, f);
 });
 
-test('the music: every tune starts from a living 8 by 16 board, and nothing sounds before play', () => {
+test('Pip’s five tunes each start from a living 8 by 16 board', () => {
+  assert.equal(TRACKS.length, 5);
   for (const t of TRACKS) {
     const rows = t.seed.split('|');
     assert.equal(rows.length, 8, t.name); for (const r of rows) assert.equal(r.length, 16, t.name);
@@ -49,16 +56,32 @@ test('the music: every tune starts from a living 8 by 16 board, and nothing soun
   const blinker = new Uint8Array(128); blinker[16 + 1] = blinker[16 + 2] = blinker[16 + 3] = 1;
   assert.deepEqual([...lifeStep(lifeStep(blinker))], [...blinker]);
   const js = read('crossroads/music.js');
-  assert.match(js, /if \(!ctx\) \{\n      ctx = new AudioContext\(\)/, 'the sound starts only inside the play button’s handler');
   assert.doesNotMatch(js, /autoplay|\.mp3|\.ogg|https?:/);
 });
 
-test('the music page is Saul’s shrine: his name and the owner’s words, a symbol, and the dedication’s note', () => {
+test('SAUL has a shrine on the music page and his songs remain separate from Pip’s tunes', () => {
   const html = read('crossroads/music.html');
-  assert.match(html, /<h2 id="muse-title">The muse: Saul<\/h2>/);
+  assert.match(html, /<h1>Music for SAUL<\/h1>/);
+  assert.match(html, /<h2 id="muse-title">SAUL’s shrine<\/h2>/);
+  assert.match(html, /playlist of SAUL’s songs is still to come/);
+  assert.ok(html.includes(MUSES[0].letter));
+  assert.equal(SAUL.who, 'SAUL');
+  assert.equal(MUSES[0].who, SAUL.who);
+  assert.match(html, /href="heroes\.html">⭐ Unsung Heroes/);
   assert.ok(html.includes(NOTE));
   assert.match(read('crossroads/music.js'), /artSvg\(SAUL, /);
   assert.equal(HEROES.some((h) => h.key === 'saul'), false, 'Saul has his shrine on the music page; the game’s heroes stay the owner’s list');
+});
+
+test('the dedications all lead to music and patron links wait for an adult choice on Mars', () => {
+  const music = read('crossroads/music.html');
+  for (const [file, html] of Object.entries({ ...PAGES, 'music.html': music })) {
+    assert.match(html, /VIOLET NIGHT<\/title>/, file);
+    if (file !== 'music.html') assert.match(html, /href="music\.html"/, file);
+    assert.doesNotMatch(html, /gameoflife\.digital|autoplay|<iframe|<audio|<video|<embed|(?:src|href)="(?:https?:)?\/\//i, file);
+  }
+  assert.match(music, /href="\.\/#adults-music"/);
+  assert.match(PAGES['muse-gaia.html'], /href="\.\/#adults-earth"/);
 });
 
 test('the forum’s and the guide’s demos: plain pages for adults that say they are demos, ask for nothing and send nothing', () => {

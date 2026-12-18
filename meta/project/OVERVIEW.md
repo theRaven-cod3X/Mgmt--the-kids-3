@@ -1,12 +1,12 @@
 # The project as a whole
 
-*Last updated: 15 December 2026. Written by a coding agent from the repository at commit `bb643ce`, plus the work other threads had in progress that day. Paths in backticks are paths in theRaven-cod3X/mgmt--the-kids-3.*
+*The 15 December 2026 baseline used commit `bb643ce` and work in progress. The 16 December review includes proposed routing and library changes and the DKT model from `00436a7`. It does not confirm deployment or change readiness scores.*
 
 ## In one paragraph
 
-**Violent Night** is a small prediction game built on Conway's Game of Life. You draw two tiny patterns, you prophesy whether life on a shared board will go on or die out, and **Beep**, the game's AI, always bets the other way. Then the rules decide, and you keep a mosaic of the run. Around the game sit four small sites, a forum and a wiki (planned), and a DAO with its own Charter. The plan is to open on Christmas Day 2026 and to hand the whole project to its community on 25 April 2030.
+**VIOLET NIGHT** is a small prediction game built on Conway's Game of Life. You draw two tiny patterns, you prophesy whether life on a shared board will go on or die out, and **Beep**, the game's AI, always bets the other way. Then the rules decide, and you keep a mosaic of the run. Around the game sit four small sites, a forum and a wiki (planned), and a DAO with its own Charter. The plan is to open on Christmas Day 2026 and to hand the whole project to its community on 25 April 2030.
 
-Other names: *Silent Night X* is the title for Google Play. *Fangoria* appears only in the end credits. The owner signs as **RTPP**; his public account is *theRaven-cod3X* (the Raven).
+The Google Play title is *Silent Night X*. *Fangoria* appears only in the end credits. The owner signs as **RTPP 🙏❤️**.
 
 ## Why it exists
 
@@ -15,7 +15,7 @@ The owner's own words, as kept in `ai/OWNER.md` and `docs/MANUAL.md`:
 - **Democracy and play.** The motto is *Long live democracy. Long live the play. Long live Cosmos.* Humans and machines guess side by side and are judged by the same board: "one small democracy between machines and people".
 - **Fair play anyone can check.** The server decides every game, each shared game gets a fingerprint, and each day's fingerprints are joined into one published number. From the official Alpha that number goes onto the Cosmos Hub.
 - **European values.** Privacy by design, no tracking, plain-language notices, and a DAO modelled on Athens and on the institutions of the European Union.
-- **Kind to children.** The game itself is for adults, but children have their own places that keep nothing and send nothing.
+- **Kind to children.** Children and teens have separate sites without accounts, tracking or payments. Children can choose to keep a world on their own device.
 - **A goal beyond the game.** Pip's heroes (an inventor in memory, a builder of rockets, two presidents, and the offices of the UN, the EU and the Czech President) are the people the game is made to reach. It is a dedication, not an endorsement.
 
 ## The story
@@ -33,43 +33,25 @@ The journey from **Mars to Earth** is also the roadmap: twelve stations, one for
 
 ## The five domains, and the community home
 
-All of them run on **one Hostinger VPS in the EU**. Caddy sorts visitors by name.
+The hosting plan uses one Hostinger VPS in the EU. Caddy selects files by hostname. Verify the active rules before release.
 
 | Address | Name in the story | Who it is for | What it is | Keeps or sends data? | Folder |
 | --- | --- | --- | --- | --- | --- |
 | **malign.io** | Mars, the crossroads | Everyone | Pip on Mars and four flight paths: kids, teenagers, adults, seniors. Also *Pip's journey* (the roadmap) and a Community page. | No | `crossroads/` |
-| **gameoflife.digital** | The Game of Life | Adults (18+), and seniors | The game itself, with its server: players, gallery, leaderboards, Pip the Bot, wallet and DAO, the books' home, the codes page, a Community page. | Only for players who sign in with Google and choose to share | `public/`, `server/` |
-| **malign.me** | Pip's garden | Kids (under 13) | An 8 by 8 Game of Life toy with big buttons and four shapes. | No | `playground/kids.html` |
+| **gameoflife.digital** | The Game of Life | Adults (18+), and seniors | The game itself, with its server: players, gallery, leaderboards, Pip the Bot, wallet and DAO, the books' home, the codes page, a Community page. | Accounts and optional sharing for adults. See `docs/MANUAL.md` §5. | `public/`, `server/` |
+| **malign.me** | Pip's garden | Kids (under 13) | A growing board, talk corner and book downloads. | Optional local world saves | `playground/kids.html` |
 | **malign.tech** | Pip's workshop | Teenagers (13 to 17) | A 16 by 16 board, patterns, the rules, a little history, and the prophecy judged on the device. | No | `playground/teens.html` |
-| **malign.shop** | Pip's shop | Kids and grown-ups | Kids bring an idea and make a postcard; they never pay. Grown-ups see the books and the print prices. Buying is not open. | No | `playground/shop.html` |
-| **forum.** and **wiki.gameoflife.digital** | The community home | Adults (18+) | Discourse (talk, polls, flags) and MediaWiki (the Charter, the guide). Not running yet. | Yes: accounts, e-mail, posts, and the forum keeps members' network addresses | `deploy/` |
+| **malign.shop** | Pip’s shop | Everyone | Four age paths lead to two youth idea boxes and a separate adult catalogue. Purchases are closed. | Optional local postcard downloads | `playground/shop.html`, `playground/ideas.html`, `shop-adults/catalogue.html` |
+| **forum.** and **wiki.gameoflife.digital** | The community home | Adults (18+) | Discourse and MediaWiki. Opening remains pending. | Accounts, posts and service records require separate privacy review. | `deploy/` |
 
 Details for each site are in [the sites folder](../sites/). The Seniors audience has its own file, [seniors.md](../sites/seniors.md), because it has no site of its own yet.
 
-## How the sites connect
+## How the sites connect in the proposal
 
-```
-                          malign.io  (Mars: the crossroads)
-                         /     |          |           \
-              Kids (<13)  Teens (13-17)  Adults (18+)  Seniors
-                  |            |            \           /
-             malign.me    malign.tech     gameoflife.digital
-            Pip's garden  Pip's workshop   the Game of Life
-                  \            |            /    |       \
-                   +--- malign.shop ---+   books.html  codes.html
-                        Pip's shop         (grown-ups)  (grown-ups, not linked from the game)
-                                                 |
-                                       forum. and wiki.gameoflife.digital
-                                       (adults; not running yet)
-```
-
-Rules that shape the links:
-
-- **Kids' pages never link to the adults' game**, and never to the roadmap. Their *Pip needs help* card lists only Pip's own places (garden, idea box, workshop).
-- **Every site has a Community page.** On the kids', teenagers' and crossroads sites, the doors to the forum and wiki open only after a guardian's question (a multiplication in words). A question is not age verification; it keeps small children out, not determined ones.
-- **The game reaches the community only for adult players**, from *Pip's games*.
-- **The shop's grown-ups' shelf links to the books' home** on gameoflife.digital; the kids' shelf does not.
-- **Nothing tracks a visitor across sites.** The links are plain links.
+- The garden and workshop link directly to `shop.malign.me` and `shop.malign.tech` respectively. Each offers only an idea box. Postcards stay on the device. Server uploads remain disabled.
+- The garden serves 33 approved downloads at `malign.me/books/` from a local cache checked against `tools/library/published.json`. Private Firebase Storage is proposed for the originals. Readers contact only the garden.
+- Youth talk corners offer prompts for conversations away from the screen. Adult forum and wiki links remain closed. Adults and seniors choose destinations on Mars, including the separate catalogue at `shop.gameoflife.digital`.
+- URL fragments suggest a view. Neither fragments nor a guardian question verify age. The game relies on self-declaration. An under-18 answer offers a youth destination without creating a player profile. The destination choice lasts only in memory.
 
 ## The DAO and its Charter
 
@@ -82,9 +64,9 @@ The DAO is the community's future government. Its constitution is `docs/CHARTER.
 | The Senate | 27 seats, one per field of human life, elected every three years. It proposes and explains; it cannot pass or block anything. |
 | The Founder | Steers in the Senate's place during the founding term (25 April 2027 to 25 April 2030), with no veto and one vote. On the last day the admin key passes to the DAO's own contract. He keeps an honorary chair. |
 | Worlds and facts | Every shared world can become one NFT that grows. Juries of 25 members drawn by lot decide facts about worlds: true, false or contested. A world's rank is an honour, never money. |
-| The dukát | The DAO's coin (working symbol DUK). 99 million at genesis: 70% treasury, 20% security, 10% founder (released over the founding term). New coins 2% a year, never above 5%. Never sold, never paid for play, never given to children. Testnet only until legal advice on MiCA. |
+| The dukát | DKT starts at 11,666,667 units. The treasury receives 51% and the Founder’s 49% vests over the founding term. The model sets annual inflation at 2% with a 5% ceiling (`public/economy.js`). Testnet minting requires an approved recipient. No sale, play rewards or distribution to children. |
 | Validators | Three proofs with separate jobs: stake (what can be lost), a licence NFT granted by vote (who may), and replaying every game (what is checked). At least 4, at most 99. |
-| Honours, grants, the Games of Life | Nine honours that carry no power and no money. An equal grant budget for each of the 27 fields. *The Games of Life* once a term, with an olive wreath and nothing else. Not called "Olympic": Czech law protects those words (Act 60/2000). |
+| Honours, grants, the Games of Life | Nine honours carry no power or money. Each of the 27 fields has an equal grant budget. The Games of Life take place once a term with an olive wreath as the only award. |
 
 Day-to-day decisions today follow `GOVERNANCE.md`: questions, polls and issues on GitHub, with maintainers deciding in Alpha and Beta.
 
@@ -106,8 +88,8 @@ One file, `crossroads/roadmap.js`, writes `docs/roadmap/ROADMAP.md`, `docs/roadm
 | Principle | What it means in practice | Where it is written |
 | --- | --- | --- |
 | EU democracy | One member, one vote; no veto; reasons for every decision; juries by lot; citizens' panels; petitions. | `docs/CHARTER.md`, `GOVERNANCE.md` |
-| Privacy | Players live on the device with a 4-digit PIN. The server keeps games only for Google-signed-in players who choose to share. No tracking cookies, no analytics, no fingerprinting, no fonts or scripts from other companies except the bot check and Google sign-in where switched on. EU storage only. Nothing personal on a chain. As much data as possible about worlds, as little as possible about people. | `ai/RULES.md`, `docs/MANUAL.md` section 5 |
-| Kids safe | The game is 18+. Under-18s get Santa's page and nothing about them leaves the device. Kids' sites keep and send nothing (a test checks). Kids are never asked for money. | `ai/RULES.md`, `test/playground.test.js` |
+| Privacy | Players live on the device with a 4-digit PIN. The server keeps games only for signed-in players who choose to share. No tracking cookies, no analytics, no fingerprinting, no fonts or scripts from other companies except the bot check and Google sign-in where switched on. EU storage only. Nothing personal on a chain. As much data as possible about worlds, as little as possible about people. | `ai/RULES.md`, `docs/MANUAL.md` section 5 |
+| Kids safe | The prediction game and chat require a self-declared adult profile. Youth pages offer local activities without account forms, tracking, payments or links to the adult game. | `public/gate.js`, `test/age.test.js`, `test/playground.test.js` |
 | No pay-to-play | No sale of coins, no reward for playing, no loot, no streaks, no timers that pressure, no rewards for coming back. Badges belong to worlds, never to people. | Charter Part I, `ai/RULES.md` ("Games, not traps") |
 | Honest crypto | Adults only, after a four-question quiz. Only public addresses are read; no keys are ever held. *Your crypto wallet, your funds, your fun.* | `public/app.js` (`wallet`), `ai/RULES.md` |
 | Open source | The code is public under the owner's *AI GPL* draft (any OSI-approved licence, AGPL-3.0 by default). Not yet reviewed by a lawyer. | `LICENSING.md` |
@@ -130,7 +112,7 @@ One file, `crossroads/roadmap.js`, writes `docs/roadmap/ROADMAP.md`, `docs/roadm
      static files only  |      |      |      |  forum. / wiki.  (planned)
      malign.io ---------+      |      |      +--- Discourse in Docker, MediaWiki on PHP
      malign.me/.tech/.shop ----+      |           (SMTP e-mail provider needed)
-     (keep and send nothing)          |
+     (local activities only)          |
                                       | gameoflife.digital
                      +----------------v-----------------+
                      |  Node server on 127.0.0.1        |  zero dependencies

@@ -176,7 +176,7 @@ test('the community gate while the forum is not open: the question still works, 
   assert.equal(soon.all().filter((n) => n.tagName === 'A').length, 0);
   assert.doesNotMatch(JSON.stringify(soon.all().map((n) => n.href || '')), /forum\.|wiki\./);
   assert.equal(/** @type {any} */ (globalThis).document.activeElement, soon.children[0]);
-  // switched on, the same right answer opens the two doors again
+  // even when switched on, both doors lead through the crossroads
   const open = await import(`data:text/javascript,${encodeURIComponent(source.replace('export const OPEN = false;', 'export const OPEN = true;'))}`);
   const doors = await answer(open, true);
   assert.deepEqual(doors.all().filter((n) => n.tagName === 'A').map((a) => a.href), [gate.COMMUNITY.forum, gate.COMMUNITY.wiki]);
@@ -184,7 +184,7 @@ test('the community gate while the forum is not open: the question still works, 
 
 test('the season is shown, quietly, on every page of the crossroads and of Pip’s places', () => {
   const pages = { 'crossroads/index.html': 'crossroads/crossroads.js', 'crossroads/roadmap.html': 'crossroads/journey.js', 'crossroads/community.html': 'crossroads/community-page.js',
-    'playground/kids.html': 'playground/kids.js', 'playground/teens.html': 'playground/teens.js', 'playground/shop.html': 'playground/shop.js', 'playground/community.html': 'playground/community-page.js' };
+    'playground/kids.html': 'playground/kids.js', 'playground/teens.html': 'playground/teens.js', 'playground/shop.html': 'playground/shop.js', 'shop-adults/catalogue.html': 'playground/shop.js', 'playground/community.html': 'playground/community-page.js' };
   for (const [page, script] of Object.entries(pages)) {
     assert.match(read(page), /<p class="season" id="season"><\/p>/, page);
     assert.match(read(page), new RegExp(`<script type="module" src="${path.basename(script)}">`), page);
@@ -231,16 +231,18 @@ test('the workshop: no door to the adults’ game, a card for the 18th birthday,
   assert.match(card, /When you turn 18/);
   assert.match(card, /opens to you on your 18th birthday/);
   assert.doesNotMatch(card, /<a /);
-  assert.match(page, /href="https:\/\/github\.com\/theRaven-cod3X\/mgmt--the-kids-3">Read the code<\/a>/);
+  assert.match(page, /href="life-toy\.js">Read the code<\/a>/);
   assert.match(page, /Your stamps stay only until you close the page\. Nothing is kept\./);
 });
 
 test('the shop: a sticker for the postcard, still nothing to buy for kids, and one green button at a time', () => {
-  const page = read('playground/shop.html'), script = read('playground/shop.js');
+  const page = read('playground/ideas.html'), script = read('playground/ideas.js');
   const kidsShelf = page.slice(page.indexOf('<section id="kids-shelf"'), page.indexOf('</section>', page.indexOf('<section id="kids-shelf"')));
   assert.match(kidsShelf, /<fieldset class="sticker-pick" id="sticker-pick">/);
   assert.match(script, /drawSticker\(g, sticker\(\)/);
   assert.match(script, /make\.classList\.remove\('go'\)/);
-  assert.match(page, /Buying is not open yet/);
-  assert.match(page, /https:\/\/github\.com\/theRaven-cod3X\/mgmt--the-kids-3\/discussions\/categories\/ideas/);
+  assert.doesNotMatch(page, /gameoflife\.digital|Buying is not open yet/);
+  const catalogue = read('shop-adults/catalogue.html');
+  assert.match(catalogue, /Buying is not open yet/);
+  assert.match(catalogue, /https:\/\/gameoflife\.digital\/books\.html/);
 });

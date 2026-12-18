@@ -1,7 +1,4 @@
-# Runs the game's tests on GitHub: for every push to main and for every pull request.
-# A green tick here means the commit is safe to go live. The server does not wait for this run: it runs the
-# same tests itself before it makes a commit live (deploy/game-deploy.sh), so a commit that is red here is
-# refused there too.
+# Check code on every pull request and push to main. Deployment also needs separate release approval.
 name: Tests
 on:
   push:
@@ -20,16 +17,17 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Check all 34 translations
+        run: node scripts/untranslated.mjs --check
       - name: Test the game
         run: npm test
   types:
     # Strict TypeScript over every JavaScript file of the game, the server and the scripts: types are written as
     # comments (JSDoc), so nothing is compiled and players download the same files. Tooling only: no runtime
-    # dependency. Allowed to fail until the first pass is complete (see ai/HANDOVER.md); then it must pass.
+    # dependency.
     name: Types (strict TypeScript, no build)
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    continue-on-error: true
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -38,13 +36,10 @@ jobs:
       - run: npm install --no-save --no-audit --no-fund typescript@6 @types/node@22
       - name: Check the types
         run: npm run typecheck
-  preview:
-    # Node 22 gets security fixes until April 2027; Node 24 comes after it. This job shows early whether the
-    # game is ready for it. It is allowed to fail: a red mark here does not block anything.
-    name: Tests (Node 24, preview only)
+  node24:
+    name: Tests (Node 24)
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    continue-on-error: true
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

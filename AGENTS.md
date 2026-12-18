@@ -3,13 +3,18 @@
 Instructions for every AI coding agent (Codex, Claude, Gemini, ChatGPT, Cursor and others). This file is the shared
 entry point; `CLAUDE.md` and `GEMINI.md` point here.
 
-**Violent Night** (Google Play: *Silent Night X*): a Conway's Game of Life prediction game, a DAO with its own coin (the
+**Violet Night** (Google Play: *Silent Night X*): a Conway's Game of Life prediction game, a DAO with its own coin (the
 dukát), and Pip's sites for every age. Live since 15 December 2026 on one Hostinger VPS.
 
 ## Read first
 1. `ai/README.md`: the map, then `ai/RULES.md` (never break these), `ai/HANDOVER.md` (decisions and next steps), the end of `ai/CONVERSATION.md` (the owner's latest words), `ai/SECURITY.md`.
 2. For crypto: `docs/WALLETS.md`, `docs/TOKENOMICS.md`, `docs/BRIDGE.md`, `docs/CHAIN.md`. For privacy: `docs/MANUAL.md` section 5 and `ai/RULES.md`.
 3. For hosting: `meta/hosting/README.md`.
+
+## Firebase
+For Firebase work, always look for and use the relevant official Firebase agent skills. Install them for
+Codex with `npx skills add firebase/agent-skills --agent=codex`. Read [the activation guide](deploy/FIREBASE.md)
+before changing the existing project. Keep the youth sites account-free and offline for conversations.
 
 ## Commands
 - Tests: `node --test` (425 tests on 16 Dec 2026: 421 pass, 4 skipped where a program such as `sqlite3` or `ssh-keygen` is missing). They also run on the server inside a release copy with no `.git`, an empty PATH, as user `nobody`, with `/etc/game` present: write tests that pass there.
@@ -22,7 +27,7 @@ dukát), and Pip's sites for every age. Live since 15 December 2026 on one Hosti
 - Write, guess or ask for the owner's real name, e-mail or birth year. He signs as **RTPP 🙏❤️**.
 - Put a private key, seed phrase, share, password or API key in the repository, a test, a log or a chat. Secrets live only in `/etc/game/*.env` on the server and on the owner's offline media. `test/no-secrets.test.js` enforces part of this.
 - Add a way to make, type or store a private key in the browser, the app or the server.
-- Track people: no fingerprinting, analytics, tracking cookies or access logs; no e-mail or real-name fields.
+- Track people: no fingerprinting, analytics, tracking cookies or access logs; no real-name fields. Only the optional 18+ Firebase sign-in window may ask for an e-mail address or phone number. Never store either in game records or logs.
 - Send anything from the kids' or teenagers' pages, ask them for money or details, or link them to the adults' game.
 - Use the words Olympic, Olympiad, torch, flame or rings.
 - Add runtime npm dependencies or a build step.

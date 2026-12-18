@@ -9,19 +9,25 @@ import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypt
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRun, createWorld, mosaic, newGameId, place, placeContinued, sizes, MAX_LEVEL, TEAMS, colorOf, endState, fromDigits, shrinkLevels } from '../public/life.js';
+import { worldPreview } from './world-preview.js';
 import { worldFacts } from '../public/traits.js';
-import { AGE_GROUPS, VALUES, LANGUAGES, MILESTONE, PRIVACY_CONTACT } from '../public/config.js';
-import { createPipWriter, createPipChat, CHAT_TURNS, CHAT_TEXT_MAX } from './pip.js';
+import { accessPolicy, firebaseAccess } from './firebase-access.js';
+import { adultOrigin } from './adult-origin.js';
+import { AGE_GROUPS, VALUES, LANGUAGES, MILESTONE, PRIVACY_CONTACT, SITES } from '../public/config.js';
+import { seniorLink } from '../public/views.js';
+import { createPipWriter, createPipChat } from './pip.js';
+import { openPipLibrary } from './pip-library.js';
+import { createPipAccess } from './pip-access.js';
+import { createPipGrant } from './pip-grant.js';
 import { createOffice } from './office.js';
 import { createOfficeApi } from './office-api.js';
 import { createBookNftApi, loadBookPasses } from './book-nfts.js';
-import { createGuardian } from './guardian.js';
 import { createSignIn } from './sign-in.js';
 import { createOidc } from './oidc.js';
 import { createForumEraser, retryForumErasures } from './forum-erase.js';
 import { createAppLink } from './app-link.js';
 import { createOtherVoice } from './other-voice.js';
-import { rudeText, needsCare, suggestNickname } from '../public/nickname.js';
+import { suggestNickname } from '../public/nickname.js';
 import { REPORT_KINDS, REPORT_REASONS, REPORT_REF, REPORT_STATUSES, REPORTS_TO_HIDE, REPORT_KEEP_DAYS, REPORT_STATEMENT_MAX, cleanWords, nameKey } from '../public/reports.js';
 import { handleFor, TAG } from '../public/handle.js';
 import { addressBytes, withPrefix } from '../public/bech32.js';
@@ -37,7 +43,6 @@ import { daoMessage, dayLedger, gameProof, merklePath, verifyWalletSignature } f
 /** @typedef {import('./types.js').LedgerEntry} LedgerEntry */
 /** @typedef {import('./types.js').Report} Report */
 /** @typedef {import('./types.js').Moderation} Moderation */
-/** @typedef {import('./pip.js').ChatMessage} ChatMessage */
 // Reported items that are not shown now, by kind: worlds by ID, nicknames by nameKey(). The value says why.
 /** @typedef {{ worlds: Map<string, Moderation['state']>, names: Map<string, Moderation['state']>, all: Map<string, Moderation> }} Hidden */
 // A request body: a JSON object, nothing in it checked yet.
@@ -61,9 +66,12 @@ import { daoMessage, dayLedger, gameProof, merklePath, verifyWalletSignature } f
  * @property {import('./chain.js').ChainWorker | null} [chain]
  * @property {ReturnType<typeof createTurnstile>} [turnstile]
  * @property {ReturnType<typeof createGoogleVerifier>} [google]
+ * @property {ReturnType<typeof firebaseAccess>} [firebase]
  * @property {string} [accountSecret]
  * @property {boolean} [requireAccount]
+ * @property {Awaited<ReturnType<typeof openPipLibrary>>} [pipLibrary]
  * @property {ReturnType<typeof createPipChat>} [pipChat]
+ * @property {ReturnType<typeof createPipGrant>} [pipGrant]
  * @property {number} [chatDailyCap]
  * @property {string[]} [prefixes] the wallet address prefixes accepted for the DAO
  * @property {number} [trackedAddresses] how many visitors' request counts are kept at once
@@ -81,7 +89,7 @@ import { daoMessage, dayLedger, gameProof, merklePath, verifyWalletSignature } f
  * @property {import('./book-chain.js').MintCheck | null} [mintCheck] checks a mint against the chain before the back office records it (BOOK_NFT_CONTRACT)
  * @property {string} [officeDomain] the site's host name, for Sign-In with Ethereum (OFFICE_DOMAIN)
  * @property {string} [postcardDir] where kept postcards live
- * @property {boolean} [postcardsOpen] KIDS_POSTCARDS=1
+ * @property {boolean} [postcardsOpen] isolated guardian tests only
  * @property {number} [postcardVisitorCap] postcards one visitor may send in a UTC day
  * @property {ReturnType<typeof import('./wallets.js').loadWallets>} [wallets] the DAO's public wallets (WALLETS_FILE)
  * @property {{ issuer: string, clients: import('./oidc.js').OidcClient[], privateKeyPem: string } | null} [oidc] the game as the forum's and the wiki's sign-in
@@ -104,6 +112,24 @@ const TYPES = { '.pdf': 'application/pdf', '.html': 'text/html; charset=utf-8', 
 // The Android app (Tauri) serves the game's files itself and calls this API from its own origin.
 const APP_ORIGINS = new Set(['tauri://localhost', 'http://tauri.localhost', 'https://tauri.localhost']);
 const NO_CACHE = new Set(['.html', '.webmanifest']);
+
+// The forum and guide have no client script. Apply the same reading preference as setupViews
+// to their static page links. Leave section jumps, explicit choices and other sites untouched.
+// Relative links must stay on the visitor's host, including www. No request values enter the HTML.
+/** @param {string} html */
+function largerDemo(html) {
+  const base = SITES.crypto + '/';
+  /** @param {string} original @param {string} anchor @param {string} href */
+  function largerLink(original, anchor, href) {
+    const local = href === './' || /^[a-z-]+\.html(?:#[a-z-]+)?$/.test(href);
+    const crossroads = href.startsWith(SITES.crossroads + '/') && !href.includes('?') && href.endsWith('.html');
+    if (!local && !crossroads) return original;
+    const to = seniorLink(new URL(href, base), SITES.crypto);
+    return anchor + (local ? to.replace(base, href === './' ? './' : '') : to) + '"';
+  }
+  return html.replace('<html lang="en">', '<html lang="en" class="slow calm">')
+    .replace(/(<a\b[^>]*? href=")([^"]+)"/g, largerLink);
+}
 
 /** @type {(length: number) => RegExp} */
 const bits = (length) => new RegExp(`^[01]{${length}}$`);
@@ -177,13 +203,16 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
   adminToken = process.env.ADMIN_TOKEN || '', pipWriter = createPipWriter({ purse: office.purse }),
   trustProxy = process.env.TRUST_PROXY === '1', minGroup = 5, pipDailyCap = capFrom(process.env.PIP_DAILY_CAP),
   nicknames = createNicknameGate({ ai: createNicknameAi({ purse: office.purse }) }), chain = null,
-  turnstile = createTurnstile(), google = createGoogleVerifier(), accountSecret: givenSecret = process.env.ACCOUNT_SECRET || '', requireAccount = false, pipChat = createPipChat({ purse: office.purse }), chatDailyCap = capFrom(process.env.PIP_CHAT_DAILY_CAP ?? '1000'),
+  turnstile = createTurnstile(), google = createGoogleVerifier(), firebase = null, accountSecret: givenSecret = process.env.ACCOUNT_SECRET || '', requireAccount = false, pipLibrary = null, pipGrant = null, pipChat = createPipChat({ purse: office.purse }), chatDailyCap = capFrom(process.env.PIP_CHAT_DAILY_CAP ?? '1000'),
   prefixes = (process.env.DAO_PREFIXES || 'cosmos').split(',').map((p) => p.trim()).filter(Boolean),
   trackedAddresses = TRACKED_ADDRESSES, gamesDailyCap = capFrom(process.env.GAMES_DAILY_CAP ?? '200'), chatVisitorCap = capFrom(process.env.PIP_CHAT_VISITOR_CAP ?? '100'),
   reportVisitorCap = 20, reportDailyCap = 5000, guardian = null, owners = [], viewers = [], officeDomain = process.env.OFFICE_DOMAIN || 'gameoflife.digital', mintsDailyCap = Number(process.env.MINTS_DAILY_CAP) || 500, bookPasses = null, bookNftContract = process.env.BOOK_NFT_CONTRACT || null,
   postcardDir = path.join(ROOT, 'data', 'postcards'), postcardsOpen = false, postcardVisitorCap = 5, oidc = null, forumVoice = null, forumErase = null, wallets = null, mintCheck = null } = {}) {
   store = store || createSqliteStore({ dbPath });
   const theStore = store;
+  // One Node process owns the game. Reserve a signed identity before the online lookup until
+  // its account update or deletion completes. Do not retain the UID or block unrelated players.
+  const changing = new Set(/** @type {string[]} */ ([]));
   // A wallet address from any accepted chain is kept in its cosmos1… form: the same account everywhere.
   const accepted = new Set([...prefixes, ...(chain ? [chain.status().prefix] : [])]);
   /** @type {(text: unknown) => string | null} */
@@ -194,6 +223,8 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
   // changes at every restart: fine for a game on the device, but an account made with it could never be found again.
   // So without it the name-and-password and MetaMask sign-ins stay off (Google refuses to start without it).
   const lastingSecret = givenSecret.length >= 32;
+  if (pipGrant && !lastingSecret) throw new Error('Testnet chat grants require a lasting ACCOUNT_SECRET.');
+  if (firebase && !lastingSecret) throw new Error('Firebase Auth requires a lasting ACCOUNT_SECRET.');
   const accountSecret = lastingSecret ? givenSecret : randomBytes(32).toString('hex');
   const verdicts = verdictSigner(accountSecret);
   const accounts = createAccounts({ store, secret: accountSecret, now });
@@ -265,6 +296,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
     }
     officeApi.sweep().catch(() => {});
     signIns.sweep();
+    pip.sweep();
     appLink.sweep();
     if (oidcApi) oidcApi.sweep();
     if (eraseOnForum && now().getTime() >= forumRetryAt) { forumRetryAt = now().getTime() + 3_600_000; retryErasures().catch(() => {}); }
@@ -338,6 +370,8 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
     chatCalls.count++;
     return true;
   };
+  const pip = createPipAccess({ accounts, credits: office.pipCredits, grant: pipGrant, chat: pipChat, library: pipLibrary,
+    now, budget: chatAllowed, allow: req => chatVisitorAllowed(visitor(req)), send });
   // Pip's AI replies cost money, so only so many are asked for in one UTC day. The count is kept in memory:
   // it starts again at midnight UTC and when the server restarts. Past the cap the browser uses Pip's built-in lines.
   const pipCalls = { day: '', count: 0 };
@@ -558,6 +592,14 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
         parentId: parent ? parent.id : null, level, size, team, userId, end: endState(run),
       };
       game.proof = gameProof(game);
+      // Share is a per-result action in the adult game. An age answer is optional.
+      // Do not retain extra facts for anonymous uploads or a legacy youth age band.
+      const facts = worldFacts(run, start);
+      const site = adultOrigin(req.headers.host);
+      if (signedIn && site && (origin === site || APP_ORIGINS.has(origin)) &&
+          (answers.ageGroup === undefined || (game.ageGroup && game.ageGroup !== '16-17'))) {
+        game.worldFacts = { schema: 1, ...facts };
+      }
       try { await store.saveGame(/** @type {Game} */ (game)); } catch { return send(res, 503, { error: 'The game could not be saved right now. It is kept on your device.' }); }
       // A wallet's last game is all the back office keeps about play: it tells an active member from a sleeping one.
       if (wallet) office.wallets.seen(wallet);
@@ -573,7 +615,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
         } catch { pip = null; }
       }
       // The world's own facts (how long, how crowded, what was left): measured from the run, never about the player.
-      return send(res, 201, { ...publicRow(/** @type {Game} */ (game), await hiddenNow()), deleteToken: token, pip, facts: worldFacts(run, start) });
+      return send(res, 201, { ...publicRow(/** @type {Game} */ (game), await hiddenNow()), deleteToken: token, pip, facts });
     }
 
     // The gallery, newest first. ?kinds=crypto,public shows only games from wallet players, public profiles, or either.
@@ -623,33 +665,29 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
       return send(res, 201, { id: await store.reserveUserId(now().toISOString()) });
     }
 
-    // Pip the Bot's chat. The conversation lives on the player's device; it passes through here to ChatGPT and is not kept.
-    // Answers: { reply } from ChatGPT, { moderated: 'unkind' | 'care' } when the message is stopped, or { reply: null } when
-    // the chat AI is off, busy or out of its daily allowance: then the browser answers with Pip's built-in words.
-    if (parts[1] === 'pip' && parts[2] === 'chat' && parts.length === 3 && req.method === 'POST') {
+    // The local FAQ works without sign-in. Only authenticated adults with a verified testnet grant can use GPT.
+    if (parts[1] === 'pip' && ['chat', 'credits', 'challenge', 'grant'].includes(parts[2]) && parts.length === 3 && req.method === 'POST') {
+      // Check the destination as well as the browser. The Android app also uses this adult API.
+      const site = adultOrigin(req.headers.host);
+      if (!site || (origin !== site && !APP_ORIGINS.has(origin))) {
+        return send(res, 403, { error: 'Open the chat in the game.' });
+      }
+      if (!/^application\/json(?:;|$)/i.test(req.headers['content-type'] || '')) {
+        return send(res, 415, { error: 'Expected JSON.' });
+      }
+      if (url.search || req.headers['x-player-tag']) {
+        return send(res, 400, { error: 'Chat does not need account details.' });
+      }
       if (tooMany(req)) return send(res, 429, { error: 'Too many messages at once. Try again in a minute.' });
       const body = await bodyOf(req, res);
       if (!body) return;
-      /** @type {({ from?: unknown, text?: unknown } | null)[]} */
-      const raw = Array.isArray(body.messages) ? body.messages.slice(-CHAT_TURNS) : [];
-      // Only messages from Pip or the player, with some text, are kept.
-      const messages = /** @type {ChatMessage[]} */ (raw.filter((m) => m && (m.from === 'pip' || m.from === 'you') && typeof m.text === 'string' && m.text.trim()))
-        .map((m) => ({ from: m.from, text: m.text.replace(/\p{C}/gu, ' ').trim().slice(0, CHAT_TEXT_MAX) }));
-      const last = messages.at(-1);
-      if (!last || last.from !== 'you') return send(res, 400, { error: 'A chat needs a message from you.' });
-      if (needsCare(last.text)) return send(res, 200, { moderated: 'care' });
-      if (rudeText(last.text)) return send(res, 200, { moderated: 'unkind' });
-      if (!pipChat || !chatVisitorAllowed(visitor(req)) || !chatAllowed()) return send(res, 200, { reply: null });
-      const language = typeof body.language === 'string' && Object.hasOwn(LANGUAGES, body.language) ? body.language : 'en';
-      const pipName = typeof body.pipName === 'string' && /^Pip #[0-9A-Z]{4}$/.test(body.pipName) ? body.pipName : 'Pip';
-      // The second check of Pip's reply is one more call to OpenAI: it counts in the server's allowance (chatAllowed), never in the visitor's.
-      try { return send(res, 200, await pipChat({ messages, language, pipName, budget: chatAllowed })); } catch { return send(res, 200, { reply: null }); }
+      return pip.handle(parts[2], req, res, body);
     }
 
     // ---------- registration: the bot check, Google sign-in, sessions ----------
     // What the browser needs to show the bot check and the sign-in button. Public values only.
     if (parts[1] === 'config' && parts.length === 2 && req.method === 'GET') {
-      return send(res, 200, { turnstileSiteKey: turnstile ? turnstile.siteKey : null, googleClientId: google ? google.clientId : null, accountsRequired: requireAccount });
+      return send(res, 200, { turnstileSiteKey: turnstile ? turnstile.siteKey : null, googleClientId: google ? google.clientId : null, accountsRequired: requireAccount, ...(firebase && adultOrigin(req.headers.host) ? { firebaseAuth: true } : {}) });
     }
     // The bot check: { token } from Turnstile, or { ai: true } from "See me as an AI instead". Nothing is stored:
     // the verdict comes back signed, and the browser hands it in at registration.
@@ -659,6 +697,50 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
       if (!body) return;
       const verdict = body.ai === true ? 'ai' : !turnstile ? 'unchecked' : (await turnstile.passes(body.token)) ? 'possibly-human' : 'unverified';
       return send(res, 200, { verdict, proof: verdicts.seal(verdict, now().getTime()) });
+    }
+    // A client cannot supply a UID, game account, e-mail, phone number or provider claim.
+    if (url.pathname === '/api/account/firebase' || url.pathname === '/api/account/firebase/config' || url.pathname === '/api/account/firebase/delete') {
+      if (!firebase || req.method !== 'POST' || url.search) return send(res, 404, { error: 'Not found.' });
+      if (!origin || origin !== adultOrigin(req.headers.host) ||
+          (req.headers['sec-fetch-site'] && req.headers['sec-fetch-site'] !== 'same-origin')) {
+        return send(res, 403, { error: 'Use the game website to sign in.' });
+      }
+      if (!/^application\/json(?:;|$)/i.test(req.headers['content-type'] || '')) return send(res, 415, { error: 'Expected JSON.' });
+      if (tooMany(req)) return send(res, 429, { error: 'Too many requests. Try again in a minute.' });
+      const body = await bodyOf(req, res);
+      if (!body) return;
+      if (body.adult !== true) return send(res, 403, { error: 'For adults only.' });
+      const settings = url.pathname.endsWith('/config');
+      const removing = url.pathname.endsWith('/delete');
+      if (Object.keys(body).some(k => k !== 'adult' && (settings || (k !== 'credential' && k !== (removing ? 'confirm' : 'human'))))) {
+        return send(res, 400, { error: 'Unexpected fields.' });
+      }
+      if (settings) return send(res, 200, firebase.config);
+      if (removing && body.confirm !== true) return send(res, 400, { error: 'Confirm deletion first.' });
+      if (typeof body.credential !== 'string') return send(res, 401, { error: 'Please sign in again.' });
+      let subject = '', busy = false;
+      try {
+        const uid = await firebase.verify(body.credential, { removing, reserve(id) {
+          const key = accounts.subHash('firebase:' + firebase.config.projectId + ':' + id);
+          if (changing.has(key)) { busy = true; return false; }
+          changing.add(key);
+          subject = key;
+          return true;
+        } });
+        if (busy) return send(res, 423, { error: 'Please wait and try again.' });
+        if (!uid || !subject) return send(res, 401, { error: 'Please sign in again.' });
+        if (removing) {
+          if (await theStore.accountBySub(subject)) return send(res, 409, { deleted: false });
+          const deleted = await firebase.remove(body.credential);
+          return send(res, deleted ? 200 : 502, { deleted });
+        }
+        const { account, created } = await enterAccount(subject, body.human, 'firebase');
+        const session = await accounts.startSession(account.id);
+        return send(res, created ? 201 : 200, { session: session.token, expiresAt: session.expiresAt, tag: account.tag,
+          userId: account.userId, human: account.human, created, method: 'firebase' });
+      } finally {
+        if (subject) changing.delete(subject);
+      }
     }
     // Registration and sign-in with Google. The first time, the account is made: a keyed hash of Google's account number,
     // the player's random tag, a new player number, and the bot-check verdict with its time. Then a 30-day session.
@@ -685,37 +767,56 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
       // DAO profile of the wallet it proved (with a signature, when it joined): erased players are not left listed.
       if (req.method === 'DELETE') {
         if (tooMany(req)) return send(res, 429, { error: 'Too many requests. Try again in a minute.' });
-        const erased = await store.erasePlayer(a.tag);
-        let dao = false;
-        if (a.wallet && await store.getProfile(a.wallet)) {
-          dao = await store.deleteProfile(a.wallet, { at: now().toISOString(), remember: !!(chain && chain.syncsMembers) });
-          await store.forgetWallet(a.wallet);
-          if (chain) chain.nudge();
-        }
-        await store.deleteAccount(a.id);
-        office.credentials.remove(a.subHash);
-        if (a.wallet) office.wallets.forget(a.wallet);
-        // The forum knows the player only by the forum's own number for them; it anonymises that account.
-        // If the forum does not answer, its number for the player is kept and tried again (server/forum-erase.js).
-        const subject = eraseOnForum && oidcApi ? oidcApi.subjectFor('forum', a.id) : '';
-        const forum = subject && eraseOnForum ? await eraseOnForum(subject) : 'off';
-        if (forum === 'failed') office.forumErasures.add(subject);
-        return send(res, 200, { erased, dao, forum });
+        if (changing.has(a.subHash)) return send(res, 423, { error: 'Please wait and try again.' });
+        changing.add(a.subHash);
+        try {
+          const erased = await store.erasePlayer(a.tag);
+          let dao = false;
+          if (a.wallet && await store.getProfile(a.wallet)) {
+            dao = await store.deleteProfile(a.wallet, { at: now().toISOString(), remember: !!(chain && chain.syncsMembers) });
+            await store.forgetWallet(a.wallet);
+            if (chain) chain.nudge();
+          }
+          await store.deleteAccount(a.id);
+          pip.erase(a.id);
+          office.credentials.remove(a.subHash);
+          if (a.wallet) office.wallets.forget(a.wallet);
+          // The forum knows the player only by the forum's own number for them; it anonymises that account.
+          // If the forum does not answer, its number for the player is kept and tried again (server/forum-erase.js).
+          const subject = eraseOnForum && oidcApi ? oidcApi.subjectFor('forum', a.id) : '';
+          const forum = subject && eraseOnForum ? await eraseOnForum(subject) : 'off';
+          if (forum === 'failed') office.forumErasures.add(subject);
+          return send(res, 200, { erased, dao, forum });
+        } finally { changing.delete(a.subHash); }
       }
     }
     // A copy of everything kept about the signed-in player (GDPR Art. 15 and 20), as one JSON file: the account, every
     // game it shared with the private fields the gallery never shows, and its DAO profile. No hash of a password or of a
     // sign-in is in it: those prove nothing to anyone but this server.
-    if (parts[1] === 'account' && parts[2] === 'export' && parts.length === 3 && req.method === 'GET') {
+    if (parts[1] === 'account' && (parts[2] === 'export' || parts[2] === 'worlds') && parts.length === 3 && req.method === 'GET') {
       if (tooMany(req)) return send(res, 429, { error: 'Too many requests. Try again in a minute.' });
       const signedIn = await accounts.fromRequest(req);
       if (!signedIn) return send(res, 401, { error: 'Not signed in.' });
       const a = signedIn.account, profile = a.wallet ? await store.getProfile(a.wallet) : null;
-      const games = (await store.gamesOf(a.tag)).map((g) => ({ id: g.id, createdAt: g.createdAt, small: g.small, big: g.big, guess: g.guess, alive: g.alive, right: g.right,
+      const rows = await store.gamesOf(a.tag);
+      // A signed DAO link is separate from signing in, a Pip grant or a typed address.
+      // Keep this draft inside the player's private export. It cannot initiate a mint.
+      const linked = requireAccount && a.wallet && profile?.address === a.wallet;
+      const preview = linked ? worldPreview(rows, profile.address) : null;
+      if (parts[2] === 'worlds') {
+        // Only the fields used on the private player screen. Do not fetch an account
+        // download just to read a badge. One proof can appear in at most one history.
+        const roots = new Map(preview?.worlds.flatMap(w => w.metadata.history.map(proof => [proof, w.id])));
+        return send(res, 200, { worlds: rows.flatMap(g => g.worldFacts
+          ? [{ id: g.id, facts: g.worldFacts, root: roots.get(g.proof) ?? null }] : []) });
+      }
+      const games = rows.map((g) => ({ id: g.id, createdAt: g.createdAt, small: g.small, big: g.big, guess: g.guess, alive: g.alive, right: g.right,
         generations: g.generations, levels: g.levels, team: g.team, level: g.level, size: g.size, parent: g.parentId, ageGroup: g.ageGroup, value: g.value,
-        wallet: g.wallet, public: g.isPublic, name: g.publicName, proof: g.proof }));
-      return send(res, 200, { format: 'violent-night-account/v1', exportedAt: now().toISOString(),
+        wallet: g.wallet, public: g.isPublic, name: g.publicName, proof: g.proof,
+        ...(g.worldFacts ? { worldFacts: g.worldFacts } : {}) }));
+      return send(res, 200, { format: 'violent-night-account/v1', exportedAt: now().toISOString(), pipAllowance: pip.balance(a.id),
         account: { userId: a.userId, human: a.human, humanAt: a.humanAt, signsInWith: a.mfa, team: a.team ?? null, wallet: a.wallet ?? null, createdAt: a.createdAt, lastAt: a.lastAt },
+        ...(preview ? { worldPreview: preview } : {}),
         games, dao: profile ? { address: profile.address, handle: profile.handle, name: profile.name, publicKey: profile.publicKey, joinedAt: profile.joinedAt } : null,
         privacy: PRIVACY_CONTACT });
     }
@@ -957,10 +1058,23 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
     let file;
     try { file = path.normalize(decodeURIComponent(url.pathname)); } catch { res.writeHead(400, { 'content-type': 'text/plain' }); return res.end('Bad request'); }
     if (file.endsWith(path.sep)) file += 'index.html';
+    if (file === '/firebase-access.html') {
+      if (!firebase || !adultOrigin(req.headers.host) || url.search ||
+          (req.method !== 'GET' && req.method !== 'HEAD')) return send(res, 404, { error: 'Not found.' });
+      res.setHeader('content-security-policy', accessPolicy);
+    }
     const full_ = path.join(PUBLIC, file);
     if (!full_.startsWith(PUBLIC + path.sep)) { res.writeHead(403); return res.end(); }
     let data;
     try { data = await readFile(full_); } catch { res.writeHead(404, { 'content-type': 'text/plain', 'cache-control': 'no-cache' }); return res.end('Not found'); }
+    // Keep the larger reading style when a section replaces #seniors. The ETag covers the final bytes.
+    if ((url.pathname === '/forum.html' || url.pathname === '/wiki.html') && url.searchParams.get('slow') === '1') {
+      data = Buffer.from(largerDemo(data.toString('utf8')));
+    }
+    if (file === '/firebase-access.html') {
+      res.writeHead(200, { 'content-type': TYPES['.html'], 'cache-control': 'no-store' });
+      return res.end(req.method === 'HEAD' ? undefined : data);
+    }
     // The page itself is checked with the server on every visit; its other files may be reused for a few minutes.
     // Either way an unchanged file is answered with 304 and no body.
     const etag = `"${createHash('sha256').update(data).digest('base64url').slice(0, 27)}"`;
@@ -1001,17 +1115,16 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   if (process.env.GOOGLE_CLIENT_ID && (process.env.ACCOUNT_SECRET || '').length < 32) throw new Error('GOOGLE_CLIENT_ID needs ACCOUNT_SECRET of at least 32 characters (openssl rand -hex 32).');
   // The back office's database: the money for ChatGPT is counted here, so it must outlive restarts (see server/office.js).
   const { pricesFrom } = await import('./office.js');
-  const dollars = (/** @type {string | undefined} */ text, /** @type {number} */ fallback) => { const n = Number(text); return text && Number.isFinite(n) && n >= 0 ? n : fallback; };
+  const dollars = (/** @type {string | undefined} */ text, /** @type {number} */ fallback) => { const n = Number(text); return text === undefined ? fallback : /^\d+(?:\.\d+)?$/.test(text) && Number.isFinite(n) ? n : 0; };
   const office = createOffice({ dbPath: process.env.OFFICE_DB_PATH || path.join(ROOT, 'data', 'office.db'), prices: pricesFrom(process.env.OPENAI_PRICES),
     caps: { voice: dollars(process.env.PIP_VOICE_MONTHLY_USD, 20), guardian: dollars(process.env.GUARDIAN_MONTHLY_USD, 10) } });
   const owners = (process.env.OFFICE_OWNER_WALLETS || '').split(',').map((w) => w.trim()).filter(Boolean);
   const viewers = (process.env.OFFICE_VIEWER_WALLETS || '').split(',').map((w) => w.trim()).filter(Boolean);
-  const postcardsOpen = process.env.KIDS_POSTCARDS === '1';
-  const guardian = postcardsOpen ? createGuardian({ purse: office.purse }) : null;
-  if (guardian && !(await guardian.toolsReady())) console.warn('KIDS_POSTCARDS=1, but ffmpeg or ffprobe is missing, so every postcard is refused. Install them: sudo apt-get install -y ffmpeg');
-  for (const model of [process.env.OPENAI_MODEL, process.env.PIP_REVIEW_MODEL, process.env.GUARDIAN_MODEL].filter(Boolean)) {
+  // Leave the guardian disconnected until files can be erased reliably. The previous flag cannot reopen uploads.
+  if (process.env.KIDS_POSTCARDS === '1') console.warn('Postcard uploads are disabled. The old KIDS_POSTCARDS setting is ignored.');
+  for (const model of [process.env.OPENAI_MODEL, process.env.PIP_REVIEW_MODEL, process.env.PIP_MEMORY_MODEL, process.env.GUARDIAN_MODEL].filter(Boolean)) {
     const { priceOf } = await import('./office.js');
-    if (!priceOf(/** @type {string} */ (model), pricesFrom(process.env.OPENAI_PRICES))) console.warn(`No price is known for ${model}, so it is never called (its cost could not be capped). Add it to OPENAI_PRICES.`);
+    if (!priceOf(/** @type {string} */ (model), pricesFrom(process.env.OPENAI_PRICES))) console.warn(`An unpriced model is disabled. Check OPENAI_PRICES before enabling it.`);
   }
   // The forum's and the wiki's sign-in through the game (deploy/community-setup.sh writes these two settings).
   const { clientsFrom } = await import('./oidc.js');
@@ -1035,9 +1148,10 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const mintCheck = createMintCheckFromEnv(process.env);
   const forumEraseKey = process.env.FORUM_ERASE_API_KEY || '';
   const forumErase = forumEraseKey && /^https:\/\/[a-z0-9.-]+$/.test(forumUrl) ? { forumUrl, key: forumEraseKey } : null;
-  createServer({ store, chain, adminToken, requireAccount: process.env.ALLOW_ANONYMOUS_GAMES !== '1', office, owners, viewers, guardian, postcardsOpen, oidc, forumVoice, forumErase, wallets, bookPasses, mintCheck,
+  const pipLibrary = await openPipLibrary();
+  createServer({ store, chain, adminToken, pipLibrary, pipGrant: createPipGrant(process.env), firebase: firebaseAccess(process.env), requireAccount: process.env.ALLOW_ANONYMOUS_GAMES !== '1', office, owners, viewers, guardian: null, postcardsOpen: false, oidc, forumVoice, forumErase, wallets, bookPasses, mintCheck,
     postcardDir: process.env.POSTCARD_DIR || path.join(ROOT, 'data', 'postcards') }).listen(port, '127.0.0.1', () => {
-    console.log(`Violent Night is running on http://localhost:${port} (storage: ${store.kind}${chain ? `, chain: ${chain.status().chainId}` : ''})`);
+    console.log(`Violet Night is running on http://localhost:${port} (storage: ${store.kind}${chain ? `, chain: ${chain.status().chainId}` : ''})`);
     if (chain) chain.start();
   });
 }

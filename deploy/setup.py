@@ -30,6 +30,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
 import urllib.error
 import urllib.request
@@ -111,11 +112,13 @@ def run(command, env_extra, dry):
 
 
 def set_setting(path, key, value, dry):
-    """Sets KEY=value in a settings file, keeping every other line and its owner and mode."""
+    """Update a single game setting without exposing the other lines, even during a rewrite."""
     say(f'    {key} in {path}')
     if dry:
         return
-    lines = open(path, encoding='utf-8').read().splitlines()
+    with open(path, encoding='utf-8') as settings:
+        st = os.fstat(settings.fileno())
+        lines = settings.read().splitlines()
     out, done = [], False
     for line in lines:
         if line.startswith(key + '='):
@@ -125,13 +128,17 @@ def set_setting(path, key, value, dry):
             out.append(line)
     if not done:
         out.append(f'{key}={value}')
-    st = os.stat(path)
-    tmp = path + '.new'
-    with open(tmp, 'w', encoding='utf-8') as f:
-        f.write('\n'.join(out) + '\n')
-    os.chown(tmp, st.st_uid, st.st_gid)
-    os.chmod(tmp, st.st_mode & 0o777)
-    os.replace(tmp, path)
+    # Create privately from the first byte, even when root's umask allows group reads.
+    tmp = tempfile.NamedTemporaryFile('w', encoding='utf-8', dir=os.path.dirname(path), delete=False)
+    try:
+        with tmp:
+            tmp.write('\n'.join(out) + '\n')
+            os.fchown(tmp.fileno(), st.st_uid, st.st_gid)
+            os.fchmod(tmp.fileno(), st.st_mode & 0o600)
+        os.replace(tmp.name, path)
+    finally:
+        if os.path.exists(tmp.name):
+            os.unlink(tmp.name)
 
 
 def install_wallets(source, dry):
@@ -189,7 +196,8 @@ def age_subdomains(domains, a):
     out = {'SHOP_KIDS': f'shop.{kids}' if kids else '', 'SHOP_TEENS': f'shop.{teens}' if teens else '', 'SHOP_ADULTS': f'shop.{game}'}
     targets = {'kids': f'https://{kids}' if kids else '', 'teens': f'https://{teens}' if teens else '',
                'adults': f'https://{game}', 'seniors': f'https://{game}/?slow=1'}
-    shops = {'kids': out['SHOP_KIDS'], 'teens': out['SHOP_TEENS'], 'adults': out['SHOP_ADULTS'], 'seniors': out['SHOP_ADULTS']}
+    shops = {'kids': out['SHOP_KIDS'], 'teens': out['SHOP_TEENS'], 'adults': out['SHOP_ADULTS'],
+             'seniors': out['SHOP_ADULTS'] + '/?slow=1'}
     links = [f'seniors.{game}>https://{game}/?slow=1']
     for base, where in ((cross, targets), (shop, {k: f'https://{v}' if v else '' for k, v in shops.items()})):
         if base:
@@ -213,6 +221,7 @@ def main(argv=None):
                         'kids./teens./adults./seniors. on the crossroads and the shop that forward to each age\'s own site')
     p.add_argument('--harden-ssh', action='store_true', help='allow SSH keys only (once key login works for you)')
     p.add_argument('--dry-run', action='store_true', help='show every step and change nothing')
+    p.add_argument('--list-hosts', action='store_true', help='print just the configured DNS names, including all age aliases')
     a = p.parse_args(argv)
     if a.config:
         try:
@@ -232,10 +241,20 @@ def main(argv=None):
     domains = ' '.join((a.domains or '').replace(',', ' ').lower().split())
     if not domains:
         die('--domains is needed, e.g. --domains "gameoflife.digital www.gameoflife.digital".')
-    names = domains.split() + [h for h in (a.forum, a.wiki) if h]
+    ages = age_subdomains(domains, a) if a.age_subdomains else {}
+    names = domains.split() + [host.lower() for host in (a.forum, a.wiki) if host]
+    for setting in (a.crossroads, a.kids, a.teens, a.shop, a.redirects):
+        names.extend((setting or '').replace(',', ' ').lower().split())
+    names.extend(ages[key] for key in ('SHOP_KIDS', 'SHOP_TEENS', 'SHOP_ADULTS') if ages.get(key))
+    names.extend(link.split('>', 1)[0] for link in ages.get('AGE_LINKS', '').split())
     for name in names:
-        if not SITE_NAME.match(name.lower()):
+        if not SITE_NAME.fullmatch(name):
             die(f'"{name}" is not a site name: plain names, no https:// and no slashes.')
+        if names.count(name) != 1:
+            die(f'"{name}" has more than one role. Each host needs one destination.')
+    if a.list_hosts:
+        print('\n'.join(names))
+        return
     owners = [w.strip() for w in (a.owner_wallets or '').split(',') if w.strip()]
     for w in owners:
         if not WALLET.match(w):
@@ -260,7 +279,6 @@ def main(argv=None):
     else:
         say('    none given: the DAO\'s wallets stay unpublished (add --wallets later and run this again).')
 
-    ages = age_subdomains(domains, a) if a.age_subdomains else {}
     if ages:
         say('    Each age on its own site (add these names in Hostinger\'s DNS zone, see deploy/HOSTINGER.md):')
         for key in ('SHOP_KIDS', 'SHOP_TEENS', 'SHOP_ADULTS'):
@@ -303,7 +321,7 @@ def main(argv=None):
     if not owners:
         say('  - The back office: run again with --owner-wallets <your MetaMask address>.')
     say('  - OpenAI: accept its data processing terms, then set OPENAI_API_KEY and OPENAI_MODEL in /etc/game/game.env.')
-    say('    Set a monthly budget a little above $30 in OpenAI\'s own settings too.')
+    say('    Review both model prices and spending limits first. See deploy/HOSTINGER.md, Part 2, for Pip and optional Firebase memory.')
     if a.forum:
         say('  - The forum: the SMTP lines in /etc/game/community.env, then run this again. For Pip\'s other voice, deploy/COMMUNITY.md.')
     say('  - The privacy mailbox privacy@<your domain>, and two real phones to try everything on.')

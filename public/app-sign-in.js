@@ -2,10 +2,11 @@
 // not let its sign-in run inside an app, so the player signs in here, as on the website: with Google, or with a name and
 // a password (MetaMask is not on phones). Then the game hands out a code that works once, for two minutes, and only for
 // the app that opened this page (it holds the secret behind the challenge in the address). The green button takes the
-// player back into the app with it. A session made here is ended as soon as the code is out: this browser keeps nothing.
+// player back into the app with it. A session made here is ended as soon as the code is out.
 import { api } from './api.js';
-import { googleButton, checkPin } from './security.js';
+import { googleButton, firebaseCredential } from './security.js';
 import { store } from './store.js';
+import { reusableSession } from './gate.js';
 import { SITE_URL } from './config.js';
 
 const APP_ID = 'digital.gameoflife.violentnight', RETURN_PATH = '/app/return';
@@ -49,18 +50,52 @@ function main() {
     card.replaceChildren(h('p', { class: 'office-row' }, [h('a', { class: 'btn primary', href: './', text: 'Play in the browser instead' })]));
     return;
   }
-  lead.textContent = 'Sign in here, then one tap takes you back to the app. The app gets a key that works once, for two minutes. This browser keeps nothing.';
+  // A return address does not tell us who is using this browser. Keep Google and account fields off this step.
+  lead.textContent = 'Sign-in is for players aged 18 and over.';
+  card.replaceChildren(h('p', { class: 'office-row' }, [
+    h('button', { type: 'button', class: 'btn primary', text: 'I am 18 or older', 'data-tip': 'Continue to sign in', onclick: signInOptions }), cancel(),
+  ]));
+}
+
+function signInOptions() {
+  lead.textContent = 'Sign in here, then one tap takes you back to the app. The app gets a key that works once, for two minutes. This page does not keep a Firebase sign-in session.';
   const parts = [];
-  // Players of this browser who are signed in already: one tap (and their PIN, if they set one).
-  const now = new Date().toISOString();
-  const here = store.list().filter((p) => p.session && (!p.sessionUntil || p.sessionUntil > now));
-  if (here.length) parts.push(h('h2', { text: 'Signed in here already' }), h('div', { class: 'office-row' }, here.map((p) => h('button', { class: 'btn', type: 'button', text: p.name || 'Player', onclick: () => choose(p) }))));
+  // Reveal names only after an explicit request to choose a local player.
+  const here = store.list().filter(reusableSession);
+  if (here.length) {
+    const row = h('div', { class: 'office-row' });
+    row.append(h('button', { class: 'btn', type: 'button', text: 'Choose player', onclick: () => {
+      row.replaceChildren(...store.list().filter(reusableSession).map((p) =>
+        h('button', { class: 'btn', type: 'button', text: p.name || 'Player', onclick: () => choose(p) })));
+      row.querySelector('button')?.focus();
+    } }));
+    parts.push(row);
+  }
   // Google.
   const box = h('div', { class: 'google-box' }), note = h('p', { class: 'office-note', role: 'status' }), form = passwordForm();
   parts.push(h('h2', { text: here.length ? 'Or sign in' : 'Sign in' }), box, note);
   /** No Google here: the name and the password come open. @param {string} text */
   const without = (text) => { box.hidden = true; note.textContent = text; form.setAttribute('open', ''); };
   api.config().then((c) => {
+    if (c.firebaseAuth) {
+      const current = () => card.contains(firebase);
+      const firebase = h('button', { type: 'button', class: 'btn primary', text: 'Firebase · Email, Google or phone', onclick: async () => {
+        if (firebase.hasAttribute('disabled')) return;
+        firebase.setAttribute('disabled', '');
+        note.textContent = '';
+        try {
+          const token = await firebaseCredential(current, false);
+          if (!token || !current()) return;
+          const result = await api.signInWithFirebase(token, human);
+          if (current()) await finish(result, true);
+          else await api.signOut(result.session).catch(() => {});
+        } catch { note.textContent = 'Sign-in failed. Try again.'; }
+        finally { firebase.removeAttribute('disabled'); }
+      } });
+      box.before(firebase);
+      if (c.googleClientId) box.before(h('p', { class: 'soft', text: 'Original Google sign-in · Use this option for your existing Google games.' }));
+      if (!c.googleClientId) { box.hidden = true; return; }
+    }
     if (!c.googleClientId) return without('Google sign-in is not switched on yet. Use a name and a password.');
     return googleButton(box, c.googleClientId, async (credential) => {
       note.textContent = 'Signing in…';
@@ -69,6 +104,7 @@ function main() {
   }).catch(() => without('Google sign-in could not load. Check the connection, or use a name and a password.'));
   parts.push(form, h('p', { class: 'office-row' }, [cancel()]));
   card.replaceChildren(...parts);
+  lead.tabIndex = -1; lead.focus();
 }
 
 /** A name and a password, with no e-mail; the same accounts as in the game. */
@@ -104,15 +140,15 @@ function passwordForm() {
     note]);
 }
 
-/** A player signed in here already, with their PIN when they set one. @param {import('./store.js').Player} p */
+/** A player signed in here already, with their PIN. @param {import('./store.js').Player} p */
 function choose(p) {
-  if (!p.pin) return finish({ session: /** @type {string} */ (p.session) }, false);
+  if (!store.list().includes(p) || !reusableSession(p)) return main();
   const input = /** @type {HTMLInputElement} */ (h('input', { type: 'password', inputmode: 'numeric', maxlength: '4', autocomplete: 'off', 'aria-label': 'PIN' }));
   const note = h('p', { class: 'office-note', role: 'status' });
   card.replaceChildren(h('h2', { text: `Hi ${p.name || 'Player'}, your PIN` }), input, note,
     h('p', { class: 'office-row' }, [h('button', { class: 'btn primary', type: 'button', text: 'Continue', onclick: async () => {
-      const r = await checkPin(p, input.value);
-      store.save();
+      const r = await store.checkPin(p, input.value);
+      if (!input.isConnected || !reusableSession(p)) return;
       if (r.ok) return finish({ session: /** @type {string} */ (p.session) }, false);
       note.textContent = r.lockedFor ? `Too many wrong tries. Try again in ${Math.ceil(r.lockedFor / 1000)} seconds.` : 'That is not the PIN.';
       note.classList.add('bad');
@@ -126,6 +162,7 @@ function choose(p) {
  * @param {{ session: string, recoveryCode?: string }} r @param {boolean} ours whether this page made the session
  */
 async function finish(r, ours) {
+  if (leaving) return;
   if (r.recoveryCode) {
     const code = r.recoveryCode;
     card.replaceChildren(h('h2', { text: 'Your recovery code' }), h('p', { class: 'mono big', text: code }),
@@ -142,6 +179,7 @@ async function finish(r, ours) {
     return;
   }
   if (ours) api.signOut(r.session).catch(() => {});
+  if (leaving) return;
   step(2);
   lead.textContent = 'You are signed in. One tap takes you back to the app.';
   const left = h('p', { class: 'soft', role: 'timer' });
@@ -159,4 +197,8 @@ async function finish(r, ours) {
   tick();
 }
 
+// Leave no names, PIN inputs or one-time return links in the back/forward cache.
+let leaving = false;
+addEventListener('pagehide', () => { leaving = true; card.replaceChildren(); });
+addEventListener('pageshow', (e) => { if (e.persisted) location.reload(); });
 main();

@@ -3,7 +3,7 @@ export const SITE_URL = 'https://gameoflife.digital';
 export const REPO_URL = 'https://github.com/theRaven-cod3X/mgmt--the-kids-3';
 // The store lives on another domain. Leave empty until it exists: gifts of money then show as coming soon.
 export const STORE_URL = '';
-// The title the game is listed under on Google Play. The in-game name stays "Violent Night".
+// The title the game is listed under on Google Play. The in-game name stays "Violet Night".
 export const STORE_TITLE = 'Silent Night X';
 // Where gifts of money go, in percent. Shown on the Donate page.
 export const FUNDING = { trees: 20, founder: 80 };
@@ -60,7 +60,7 @@ export const BOOKS = Object.freeze([
   Object.freeze({ key: 'pip-christmas', title: 'Pip and the Not-So-Scary AI', shelf: 'children', pages: 19, sha256: '690effe7bc7fd14ef415e679dd2d09e72c819c94031e00fce83af29a5ff89d13' }),
   Object.freeze({ key: 'draw-pip', title: 'Pip is coming: draw your own Pip', shelf: 'children', pages: 15, sha256: 'ec938a2162b44e6e6f0ff034400b5c49f7001dca037c130b557ca8dce2cbd3f7' }),
   // The little book of Conway's Game of Life as this game plays it, inside the game (#manual).
-  Object.freeze({ key: 'little', title: 'Violent Night: the little book', shelf: 'project', read: './#manual' }),
+  Object.freeze({ key: 'little', title: 'Violet Night: the little book', shelf: 'project', read: './#manual' }),
   // The DAO's own book (scripts/dao-book.mjs): a free PDF for everyone, and an NFT (books.html#dao). Its editions carry their own fingerprints.
   Object.freeze({ key: 'dao', title: 'The book of the Game of Life DAO', shelf: 'project' }),
   Object.freeze({ key: 'pip-omega', title: 'Pip Ω Omega', shelf: 'p', pages: 31, sha256: 'c92855ec0ea8b934b947b7c8d3191973734b6ca8e320cefcebd7c4488279c511' }),
@@ -94,10 +94,6 @@ export const SIGN_PUBLIC_KEY = null;
 // then he pastes the line that  node scripts/check-wallets.mjs wallets-public.json  prints, and commits it.
 /** @type {string | null} */
 export const WALLETS_SHA256 = null;
-// Where players under MIN_AGE are sent: the children's site. Not decided yet, so null: no link and no redirect until an address is given.
-/** @type {string | null} */
-export const CHILD_SITE_URL = null;
-export const CHILD_REDIRECT_SECONDS = 12;
 export const COSMOS_CHAIN_ID = 'cosmoshub-4';
 /** @type {Record<string, string>} */
 export const LANGUAGES = {

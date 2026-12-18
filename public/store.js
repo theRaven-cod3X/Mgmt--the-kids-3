@@ -1,10 +1,12 @@
 // Player profiles live on this device only. Nothing in here is sent anywhere by this file.
 // Several people can share one device: nobody is signed in when the page opens.
+import { isAdult } from './gate.js';
+import { checkPin } from './security.js';
+
 const KEY = 'gol.profiles';
 const LANG_KEY = 'gol.lang';
 const SEEN_KEY = 'gol.credits';
 const THEME_KEY = 'gol.theme';
-const SOUND_KEY = 'gol.sound';
 const MUSIC_KEY = 'gol.musicVolume';
 const MUSIC_DEFAULT = 50; // percent
 const SLOW_KEY = 'gol.slow'; // Bigger and slower
@@ -29,6 +31,7 @@ const COLORS = ['#1F5FA8', '#B5462F', '#3E9B5F', '#E39B1C', '#7A4FA3', '#12305C'
  * @property {number} level
  * @property {number} size
  * @property {string | null} parent
+ * @property {boolean} [parentPublic] only true when the source board was already public
  * @property {string | null} team
  * @property {boolean} [versus] against a human: never sent
  */
@@ -55,7 +58,7 @@ const COLORS = ['#1F5FA8', '#B5462F', '#3E9B5F', '#E39B1C', '#7A4FA3', '#12305C'
  * @property {boolean} [walletCustom]
  * @property {string | null} [session]
  * @property {string | null} [sessionUntil] when the session runs out (ISO time)
- * @property {'google' | 'metamask' | 'password' | null} [signedInWith] how this player signs in to the server
+ * @property {'google' | 'metamask' | 'password' | 'firebase' | null} [signedInWith] how this player signs in to the server
  * @property {import('./api.js').DaoProfile | null} [dao]
  * @property {{ verdict: string, proof: string | null, at: string }} [humanCheck]
  * @property {boolean} [declaredAi]
@@ -77,36 +80,186 @@ const COLORS = ['#1F5FA8', '#B5462F', '#3E9B5F', '#E39B1C', '#7A4FA3', '#12305C'
  */
 /** @typedef {{ ref: string, at: string, kind: 'world' | 'name' }} ReportReceipt a report sent from this device: its number, when, and what it was about */
 
+/** @typedef {'saved' | 'temporary' | 'failed'} Persistence */
+/** @type {Persistence} */
+let persistence = 'saved';
+/** @type {(status: Persistence) => void} */
+let onPersistence = () => {};
+/** @type {Map<string, Persistence>} */
+const problems = new Map();
+/** @type {Map<string, unknown>} */
+const pendingPreferences = new Map();
+
+// Report one combined state. Saving a small preference cannot clear a failed profile save.
+/** @param {string} key @param {Persistence} status */
+function report(key, status) {
+  if (status === 'saved') problems.delete(key);
+  else problems.set(key, status);
+  const next = !problems.size ? 'saved' : [...problems.values()].includes('temporary') ? 'temporary' : 'failed';
+  if (next !== persistence) { persistence = next; onPersistence(next); }
+  return status === 'saved';
+}
+/** @param {unknown} error @returns {Persistence} */
+function problem(error) {
+  return error instanceof ReferenceError || (error instanceof Error && error.name === 'SecurityError') ? 'temporary' : 'failed';
+}
+
 /**
- * What localStorage holds under `key`, or `fallback`. The stored shape is the one this file wrote.
+ * Use the in-memory preference while its write is pending, including the language and calm mode.
  * @template T
  * @param {string} key
  * @param {T} fallback
  * @returns {T}
  */
-function read(key, fallback) { try { return JSON.parse(/** @type {string} */ (localStorage.getItem(key))) ?? fallback; } catch { return fallback; } }
+function read(key, fallback) {
+  if (pendingPreferences.has(key)) return /** @type {T} */ (pendingPreferences.get(key));
+  try { return JSON.parse(/** @type {string} */ (localStorage.getItem(key))) ?? fallback; } catch { return fallback; }
+}
 /** @param {string} key @param {unknown} value */
-function write(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch { return false; } }
+function write(key, value) {
+  try { localStorage.setItem(key, JSON.stringify(value)); }
+  catch (error) {
+    pendingPreferences.set(key, value);
+    return report(key, problem(error));
+  }
+  pendingPreferences.delete(key);
+  return report(key, 'saved');
+}
 
 const randomId = () => Array.from(crypto.getRandomValues(new Uint8Array(8)), (b) => b.toString(16).padStart(2, '0')).join('');
-let profiles = read(KEY, /** @type {Player[]} */ ([]));
-// Older players get a leaderboard tag the first time the page loads with this version.
-if (profiles.some((p) => !p.tag || p.ageGroup === undefined)) {
-  profiles.forEach((p) => { p.tag = p.tag || randomId(); if (p.ageGroup === undefined) p.ageGroup = (p.answers && p.answers.ageGroup) || null; });
-  write(KEY, profiles);
-}
+/** @type {Player[]} */
+let profiles = [];
 /** @type {Player | null} */
 let current = null; // kept in memory only, so every visit starts signed out
+let onLock = () => {};
+let snapshot = '[]'; // last readable or successfully saved list, never an attempted write
 
+// Other tabs share the same list, never the active player. A storage event can arrive *after*
+// the next click. Read again before every write and PIN check, even when no event has arrived.
+// The saved list decides membership. Keep the objects held by open screens and local edits to
+// fields the other tab did not change. A changed PIN invalidates the old player reference.
+function refresh() {
+  let latest;
+  /** @type {Player[]} */
+  let saved;
+  try {
+    latest = localStorage.getItem(KEY) ?? '[]';
+    if (latest === snapshot) return true;
+    saved = JSON.parse(latest);
+    // Never replace an unreadable list with an empty one, even on an explicit retry.
+    if (!Array.isArray(saved) || saved.some(p => !p || typeof p !== 'object' || Array.isArray(p))) return report(KEY, 'failed');
+  } catch (error) { return report(KEY, problem(error)); }
+  const before = new Map(/** @type {Player[]} */ (JSON.parse(snapshot)).map((p) => [p.id, p]));
+  const local = new Map(profiles.map((p) => [p.id, p]));
+  // A full device can leave new profiles and removals in memory. Carry those changes
+  // forward, but never re-add a previously saved player that another tab has removed.
+  const stored = new Set(saved.map(p => p.id));
+  const additions = profiles.filter(p => p.id && !before.has(p.id) && !stored.has(p.id));
+  const merged = [];
+  for (const next of saved) {
+    const old = before.get(next.id), player = local.get(next.id);
+    if (!next.id || !old || JSON.stringify(old.pin) !== JSON.stringify(next.pin)) {
+      merged.push(next);
+      continue;
+    }
+    if (!player) continue; // removal awaiting a successful write
+    for (const key of /** @type {(keyof Player)[]} */ (Object.keys({ ...old, ...next }))) {
+      if (JSON.stringify(old[key]) === JSON.stringify(next[key])) continue;
+      if (Object.hasOwn(next, key)) Object.assign(player, { [key]: next[key] });
+      else delete player[key];
+    }
+    merged.push(player);
+  }
+  profiles = merged.concat(additions);
+  snapshot = latest;
+  if (current && !profiles.includes(current)) { current = null; onLock(); }
+  return true;
+}
+
+function persist() {
+  try {
+    const next = JSON.stringify(profiles);
+    if (next !== snapshot) localStorage.setItem(KEY, next);
+    snapshot = next;
+  } catch (error) { return report(KEY, problem(error)); }
+  return report(KEY, 'saved');
+}
+function save() {
+  const active = current;
+  return refresh() && active === current && persist();
+}
+
+// Keep the existing adult-only migration. Reading a current list needs no probe write.
+if (refresh()) {
+  let migrated = false;
+  for (const p of profiles) {
+    const ageGroup = p.ageGroup === undefined ? p.answers?.ageGroup || null : p.ageGroup;
+    if (!isAdult({ gate: p.gate, ageGroup }) || (p.tag && p.ageGroup !== undefined)) continue;
+    p.ageGroup = ageGroup; p.tag ||= randomId(); migrated = true;
+  }
+  if (migrated) persist();
+}
+
+globalThis.addEventListener?.('storage', (event) => {
+  if (event.key === KEY || event.key === null) refresh();
+});
 
 export const store = {
+  persistence: () => persistence,
+  /** @param {(status: Persistence) => void} callback */
+  onPersistence(callback) { onPersistence = callback; },
+  retrySave() {
+    const ok = save();
+    for (const [key, value] of pendingPreferences) write(key, value);
+    return ok && persistence === 'saved';
+  },
   /** @returns {Player[]} */
-  list: () => profiles,
+  list() { refresh(); return profiles; },
   /** @returns {Player | null} */
   current: () => current,
-  /** @param {string} id */
-  signIn(id) { current = profiles.find((p) => p.id === id) || null; return current; },
+  /** @param {() => void} callback */
+  onLock(callback) { onLock = callback; },
+  /** @param {string} id @param {Player} [expected] the same profile whose PIN was checked */
+  signIn(id, expected) {
+    refresh();
+    const found = profiles.find((p) => p.id === id);
+    current = found && (!expected || found === expected) ? found : null;
+    return current;
+  },
   signOut() { current = null; },
+  // Hash against a copy. Never clear a newer lockout or accept a removed or changed player
+  // when a slow check finishes. Where available, queue simultaneous checks across tabs.
+  /** @param {Player} player @param {string} digits */
+  async checkPin(player, digits) {
+    const session = player.session;
+    const verify = async () => {
+      refresh();
+      if (!profiles.includes(player) || !player.pin || player.session !== session) return { ok: false };
+      for (let retry = false; ; retry = true) {
+        const attempt = { ...player }, lock = player.pinLock;
+        const result = await checkPin(attempt, digits);
+        const writable = refresh();
+        if (!profiles.includes(player) || player.pin !== attempt.pin || player.session !== session) return { ok: false };
+        if (player.pinLock !== lock) {
+          // A previous tab's write can reach this tab after the browser hands over the Web Lock.
+          // Count a rejected attempt against the updated counter. Never retry a successful check.
+          if (!retry && !result.ok) continue;
+          return { ok: false, lockedFor: Math.max(0, (player.pinLock?.until || 0) - Date.now()) };
+        }
+        player.pinLock = attempt.pinLock;
+        if (writable) persist();
+        return result;
+      }
+    };
+    try {
+      const locks = globalThis.window?.navigator?.locks;
+      if (locks) return await locks.request(KEY, verify);
+    } catch (error) {
+      // Sandboxed pages can expose Web Locks while blocking access to them.
+      if (!(error instanceof DOMException && error.name === 'SecurityError')) throw error;
+    }
+    return verify();
+  },
   /**
    * @param {string} name
    * @param {string} gate
@@ -115,6 +268,8 @@ export const store = {
    * @returns {Player}
    */
   create(name, gate, kind = 'human', ageGroup = null) {
+    if (!isAdult({ gate, ageGroup })) throw new Error('Only adult players may have profiles.');
+    const writable = refresh();
     /** @type {Player} */
     const profile = {
       id: randomId(), // random, not derived from the device: this is not a fingerprint
@@ -122,24 +277,26 @@ export const store = {
       name: name.trim().slice(0, 20) || null,
       color: COLORS[profiles.length % COLORS.length],
       kind, // 'human', 'cat', 'dog', 'snake' or 'mouse': family animals play too
-      gate, // 'ok' or 'young'
+      gate, // only older versions ever saved 'young'
       wallet: null, walletSkipped: false,
-      share: false, // add finished mosaics to the public gallery: off until the player ticks the box
+      share: false, // opt into sharing choices. Publishing still needs a decision for each result
       ageGroup, // a coarse band such as '25-44'; the birth year is never kept
       value: null, valueAsked: false, shareValue: false, // what matters most, and whether to share it
       games: [],
     };
-    profiles.push(profile); write(KEY, profiles);
+    profiles.push(profile);
+    if (writable) persist();
     current = profile;
     return profile;
   },
-  save() { write(KEY, profiles); },
+  save,
   /** @param {string} id */
-  remove(id) { profiles = profiles.filter((p) => p.id !== id); if (current && current.id === id) current = null; write(KEY, profiles); },
-  /** @returns {boolean} */
-  wantsSound: () => read(SOUND_KEY, false),
-  /** @param {boolean} on */
-  setSound(on) { write(SOUND_KEY, on); },
+  remove(id) {
+    const writable = refresh();
+    profiles = profiles.filter((p) => p.id !== id);
+    if (current?.id === id) current = null;
+    if (writable) persist();
+  },
   musicVolume() { const v = Number(read(MUSIC_KEY, MUSIC_DEFAULT)); return Number.isFinite(v) ? Math.min(100, Math.max(0, Math.round(v))) : MUSIC_DEFAULT; },
   /** @param {number | string} percent */
   setMusicVolume(percent) { write(MUSIC_KEY, Math.min(100, Math.max(0, Math.round(Number(percent)) || 0))); },

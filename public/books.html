@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>The books · Violent Night</title>
+<title>The books · Violet Night</title>
 <meta name="description" content="The books of the Game of Life: the little book, Gaia's book, Tayo's book and the book of the DAO, free to download, and each as an NFT for grown-ups with a pass code and MetaMask. What each print quality costs, and the 99 signed copies.">
 <meta name="author" content="RTPP">
 <meta name="theme-color" content="#1F5FA8">
@@ -17,7 +17,13 @@
 <noscript><main class="codes"><h1>The books</h1><p>The little book, Gaia's book, Tayo's book and <a href="dao/the-dao-book.pdf">the book of the DAO (PDF)</a>. Please turn JavaScript on to see them all.</p></main></noscript>
 <main class="codes" id="books">
   <header class="codes-head">
-    <a class="codes-home" href="./">← Violent Night</a>
+    <nav class="codes-links" aria-label="Violet Night sites">
+      <a href="./" aria-label="Violet Night home">Violet Night</a>
+      <a href="community.html">Community</a>
+      <a href="https://shop.gameoflife.digital/" rel="noreferrer">Bookshop</a>
+      <a class="views-regular" href="https://malign.io/map.html#adults" rel="noreferrer">Map</a>
+      <a class="views-large" href="https://malign.io/map.html#seniors" rel="noreferrer">Map</a>
+    </nav>
     <p class="kicker">For grown-ups</p>
     <h1>The books</h1>
     <p class="soft">The books of the Game of Life live here. Every printed copy is a copy of one of them, with its own QR code. Its print quality sets its price, and the same facts make its NFT.</p>
@@ -36,15 +42,15 @@
 </main>
 <!-- views: written by node scripts/community-demo.mjs: the view switch, kids, teens, adults, seniors -->
 <details class="views">
-  <summary><span aria-hidden="true">🎮</span> <span class="views-word">View: Adults</span> <span class="views-caret" aria-hidden="true">▴</span></summary>
+  <summary><span class="views-regular"><span aria-hidden="true">🎮</span> Adults</span><span class="views-large"><span aria-hidden="true">🫖</span> Seniors</span> <span class="views-caret" aria-hidden="true">▴</span></summary>
   <div class="views-panel">
     <h2>Who’s looking?</h2>
     <p>These pages are for adults, 18 and over. Switch the view, and Pip takes you to the matching page:</p>
     <ul>
-      <li><a class="views-age" href="https://shop.malign.me"><span aria-hidden="true">🌱</span><b>Kids</b><small>under 13</small><span class="views-to">To the kids’ shop</span></a></li>
-      <li><a class="views-age" href="https://shop.malign.tech"><span aria-hidden="true">🔧</span><b>Teens</b><small>13 to 17</small><span class="views-to">To the teens’ shop</span></a></li>
-      <li><a class="views-age" href="#" aria-current="page"><span aria-hidden="true">🎮</span><b>Adults</b><small>18 and over</small><span class="views-to">You are here</span></a></li>
-      <li><a class="views-age" href="#" aria-current="page"><span aria-hidden="true">🫖</span><b>Seniors</b><small>bigger and slower</small><span class="views-to">You are here</span></a></li>
+      <li><a class="views-age" href="https://malign.me/pip-books.html"><span aria-hidden="true">🌱</span><b>Kids</b><small>under 13</small><span class="views-to">To Pip’s little books</span></a></li>
+      <li><a class="views-age" href="https://malign.tech"><span aria-hidden="true">🔧</span><b>Teens</b><small>13 to 17</small><span class="views-to">To the workshop</span></a></li>
+      <li><a class="views-age" href="?slow=0" data-slow="0"><span aria-hidden="true">🎮</span><b>Adults</b><small>18 and over</small><span class="views-to">Standard text</span></a></li>
+      <li><a class="views-age" href="?slow=1" data-slow="1"><span aria-hidden="true">🫖</span><b>Seniors</b><small>bigger and slower</small><span class="views-to">Larger text</span></a></li>
     </ul>
   </div>
 </details>
