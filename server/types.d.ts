@@ -102,7 +102,7 @@ export interface Stats { games: number; ageGroup: Count[]; value: Count[] }
 // ---------- a store: SQLite or Firestore, with the same methods and answers ----------
 export interface Store {
   kind: 'sqlite' | 'firestore';
-  saveGame(g: Game): Promise<void>;
+  saveGame(g: Game, accountId?: string): Promise<void>;
   getGame(id: string): Promise<Game | null>;
   listGames(query?: GameQuery): Promise<Game[]>;
   /** One player's own games, newest first: for their copy of what is kept (GDPR Art. 15 and 20). */
@@ -125,7 +125,7 @@ export interface Store {
   listProfiles(): Promise<Profile[]>;
   listLeavers(): Promise<Leaver[]>;
   clearLeaver(address: string): Promise<void>;
-  saveAccount(a: Account): Promise<void>;
+  saveAccount(a: Account, update?: 'login' | 'wallet'): Promise<void>;
   accountBySub(subHash: string): Promise<Account | null>;
   getAccount(id: string): Promise<Account | null>;
   deleteAccount(id: string): Promise<boolean>;
