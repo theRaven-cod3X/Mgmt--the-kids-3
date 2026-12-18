@@ -73,8 +73,15 @@ export function gameProof(game) {
   return sha256(lines.join('\n')).toString('hex');
 }
 
-// A Merkle tree over one day's fingerprints, sorted by game ID. Leaves and inner nodes are hashed with different
-// prefixes (as in RFC 6962), and an odd node moves up unchanged, so no two different days can share a root.
+// Check the original spelling before decoding. Buffer.from(..., 'hex') silently
+// truncates an odd nibble or stops at the first non-hex character.
+/** @param {unknown} value @returns {value is string} */
+export function isLedgerHash(value) {
+  return typeof value === 'string' && /^[0-9a-f]{64}$/.test(value);
+}
+
+// Keep the published Merkle format. Leaves and inner nodes have different
+// prefixes (as in RFC 6962), and an odd node moves up unchanged.
 /** @type {(proof: string) => Buffer} */
 const leafHash = (proof) => sha256(Buffer.from([0]), Buffer.from(proof, 'hex'));
 /** @type {(left: Buffer, right: Buffer) => Buffer} */
@@ -82,7 +89,12 @@ const nodeHash = (left, right) => sha256(Buffer.from([1]), left, right);
 
 /** @param {string[]} proofs @returns {Buffer[][]} */
 function levels(proofs) {
-  const out = [proofs.map(leafHash)];
+  const leaves = [];
+  for (const proof of proofs) {
+    if (!isLedgerHash(proof)) throw new TypeError('Invalid game fingerprint.');
+    leaves.push(leafHash(proof));
+  }
+  const out = [leaves];
   while (/** @type {Buffer[]} */ (out.at(-1)).length > 1) {
     const below = /** @type {Buffer[]} */ (out.at(-1)), up = [];
     for (let i = 0; i < below.length; i += 2) up.push(i + 1 < below.length ? nodeHash(below[i], below[i + 1]) : below[i]);
@@ -93,6 +105,7 @@ function levels(proofs) {
 
 /** @param {string[]} proofs @returns {string | null} */
 export function merkleRoot(proofs) {
+  if (!Array.isArray(proofs)) throw new TypeError('Expected a list of game fingerprints.');
   return proofs.length ? /** @type {Buffer[]} */ (levels(proofs).at(-1))[0].toString('hex') : null;
 }
 
@@ -100,20 +113,29 @@ export function merkleRoot(proofs) {
 /** @typedef {{ side: 'left' | 'right', hash: string }} PathStep */
 /** @param {string[]} proofs @param {number} index @returns {PathStep[]} */
 export function merklePath(proofs, index) {
+  if (!Array.isArray(proofs)) throw new TypeError('Expected a list of game fingerprints.');
+  if (!Number.isInteger(index) || index < 0 || index >= proofs.length) throw new RangeError('No game at this position.');
   /** @type {PathStep[]} */
   const path = [];
   for (const level of levels(proofs).slice(0, -1)) {
-    const sibling = index ^ 1;
-    if (sibling < level.length) path.push({ side: index & 1 ? 'left' : 'right', hash: level[sibling].toString('hex') });
-    index >>= 1;
+    const sibling = index % 2 ? index - 1 : index + 1;
+    if (sibling < level.length) path.push({ side: index % 2 ? 'left' : 'right', hash: level[sibling].toString('hex') });
+    index = Math.floor(index / 2);
   }
   return path;
 }
 
 /** @param {string} proof @param {PathStep[]} path @param {string | null} root */
 export function verifyMerklePath(proof, path, root) {
+  if (!isLedgerHash(proof) || !isLedgerHash(root) || !Array.isArray(path) || path.length > 64) return false;
   let hash = leafHash(proof);
-  for (const step of path) hash = step.side === 'left' ? nodeHash(Buffer.from(step.hash, 'hex'), hash) : nodeHash(hash, Buffer.from(step.hash, 'hex'));
+  for (const step of path) {
+    if (!step || typeof step !== 'object' || Array.isArray(step) || Object.keys(step).length !== 2 ||
+        !Object.hasOwn(step, 'side') || !Object.hasOwn(step, 'hash') ||
+        (step.side !== 'left' && step.side !== 'right') || !isLedgerHash(step.hash)) return false;
+    const sibling = Buffer.from(step.hash, 'hex');
+    hash = step.side === 'left' ? nodeHash(sibling, hash) : nodeHash(hash, sibling);
+  }
   return hash.toString('hex') === root;
 }
 
@@ -124,7 +146,15 @@ export function verifyMerklePath(proof, path, root) {
  * @returns {{ entries: E[], root: string | null }}
  */
 export function dayLedger(entries) {
+  if (!Array.isArray(entries)) throw new TypeError('Expected a list of ledger entries.');
+  for (const entry of entries) {
+    if (typeof entry?.id !== 'string' || !entry.id) throw new TypeError('Missing game ID.');
+  }
   const sorted = [...entries].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  // An ID must name exactly one leaf when a receipt is requested.
+  for (let i = 1; i < sorted.length; i++) {
+    if (sorted[i].id === sorted[i - 1].id) throw new TypeError('Duplicate game ID.');
+  }
   return { entries: sorted, root: merkleRoot(sorted.map((e) => e.proof)) };
 }
 // What the game writes on a chain for a closed day: readable by anyone on a block explorer.
