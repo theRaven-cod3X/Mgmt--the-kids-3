@@ -129,7 +129,10 @@ export function installTips({ holdMs = 450, lingerMs = 2600 } = {}) {
     }
   });
   // The keyboard reaches it. (A tap also gives focus, but then the button is being used, not asked about.)
-  document.addEventListener('focusin', (e) => { const t = tipped(e.target); if (t && /** @type {Element} */ (e.target).matches(':focus-visible')) show(t); });
+  document.addEventListener('focusin', (e) => {
+    const t = tipped(e.target);
+    if (t && t.getAttribute('aria-label') !== t.getAttribute('data-tip') && e.target instanceof Element && e.target.matches(':focus-visible')) show(t);
+  });
   document.addEventListener('focusout', () => { if (!byHold) hide(); }); // a held tip stays a moment after the finger lifts
   document.addEventListener('scroll', hide, true);
   // A finger holds it down. Links are left alone: holding a link belongs to the browser's own menu.
