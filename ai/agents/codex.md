@@ -192,3 +192,10 @@ Keep `public/hero-art.js` and `crossroads/heroes.js` identical for the independe
 The private player note stays under `#hero`. Run `node scripts/check-arrival.cjs` with
 Playwright and Chromium to exercise this path. Shared site credits offer a link only when
 the gallery is already a permitted destination. Keep the youth hosts isolated.
+
+Each film setting has one permanent game number shared with the main menu at `#games`.
+Play holds the current scene. Next scene and the credits hand-off stay available without
+solving a puzzle. Keep answers and check marks in memory only, and the main game behind
+the existing age check. Mirror `crossroads/family-round.js` in `public/family-round.js`
+for offline use. Run `node scripts/check-scene-games.cjs` and `node scripts/check-installed.cjs`
+with Playwright and Chromium to exercise the film, quizzes, replay and offline paths.
