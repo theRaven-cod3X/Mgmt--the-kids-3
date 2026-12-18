@@ -336,7 +336,7 @@ EOF
   fi
   # Only the listed files are public on each host. A path or fragment never chooses an age.
   local page site file extra home shop_target permitted age school key
-  local shared="/playground.css /shell.js /shell.css /navigation.js /pip-help.js /pip-help.css /ring.svg /wolf.svg /season.js /life-toy.js"
+  local shared="/playground.css /shell.js /shell.css /navigation.js /pip-help.js /pip-help.css /ring.svg /wolf.svg /flight.svg /season.js /life-toy.js"
   local community="/community.html /community.js /community-page.js"
   for page in kids teens shop shop-kids shop-teens shop-adults; do
     home="/ /index.html"

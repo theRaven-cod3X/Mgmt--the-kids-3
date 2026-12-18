@@ -54,3 +54,32 @@ It cannot protect local browser data against someone with device or developer ac
 - In the local Caddy check, a path containing an encoded question mark or hash could
   create a new query or fragment in a shortcut's Location header. Validate the decoded
   path against the published filename characters before forwarding it across hosts.
+
+## Adult Firebase sign-in
+
+Reported before the fixes. A login could be removed while a game account remained, and the last
+local player's removal could hide the controls. About now has a standalone deletion path. A second
+tab could also create a game account between a check and deletion. The single server now coordinates
+both operations by signed identity. The notice distinguishes separate Google identities, Firebase's
+contact data and possible SDK browser storage. Test the provider console and adult origins before launch.
+
+Local assessment of firebase/firestore.rules only. Both emulator editions denied guest and signed-in clients.
+Live rules and IAM permissions remain unverified.
+
+```json
+{
+  "score": 5,
+  "summary": "The recursive rule denies all direct reads and writes. The game server uses separate IAM permissions.",
+  "findings": []
+}
+```
+
+## Pip access and budget review
+
+The prior chat boundary could trust an adult declaration alone. Check the destination and origin,
+the game session and one daily grant before any open chat call. The self-declaration cannot establish
+a visitor's age. A public testnet transfer persists independently of the service. Show that fact before
+the signature and keep all proof material away from the narrator. Free answers return immediately
+even during a database outage. Daily keyed references and short reservations limit replay across tabs.
+The OpenAI ledger guards both budgets together. Check live prices and one persistent office database
+before activation. No live Firestore IAM, wallet network, SMS or production service was available here.

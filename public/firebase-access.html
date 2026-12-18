@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Account access · Violet Night</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#1E2A44">
+<link rel="icon" href="icons/favicon-32.png" type="image/png">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="firebase-access.css">
+</head>
+<body>
+<main>
+  <header>
+    <svg viewBox="0 0 64 64" aria-hidden="true">
+      <circle cx="32" cy="32" r="31" fill="#1E2A44"/>
+      <path d="M37 13a20 20 0 1 0 14 29 18 18 0 0 1-14-29" fill="#FBF6EA"/>
+      <path d="m45 15 2.4 7.6L55 25l-7.6 2.4L45 35l-2.4-7.6L35 25l7.6-2.4z" fill="#F6B746"/>
+    </svg>
+    <div><p class="kicker">Violet Night · 18+</p><h1>Account access</h1></div>
+  </header>
+  <section class="card" aria-labelledby="step">
+    <h2 tabindex="-1" id="step">Return to the game</h2>
+    <fieldset id="controls" aria-labelledby="step">
+      <p>To sign in, open this window from your adult player’s account.</p>
+    </fieldset>
+    <p role="status" aria-atomic="true" id="status"></p>
+  </section>
+  <button type="button" class="btn" id="cancel" hidden>Close window</button>
+  <noscript>Sign-in needs JavaScript. You can close this window.</noscript>
+</main>
+<script type="module" src="firebase-access.js"></script>
+</body>
+</html>

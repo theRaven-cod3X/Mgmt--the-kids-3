@@ -140,3 +140,44 @@ Keep both copies of navigation.js and shell.js identical. A shared topic on Mars
 for a choice. The youth alternatives go to the local activity, idea box, map or talk corner.
 Larger text follows adult reading links, including script-free forum and guide pages.
 Check Books and Community offline after changing the game menu. The production hold still applies.
+
+## Optional adult Firebase access
+
+Use the official Firebase skills and deploy/FIREBASE.md. A dedicated window gets the web SDK after
+adult confirmation. The server checks signed Firebase proofs and live status, then stores a keyed UID
+hash. Preserve the existing Google provider separately. The in-process guard assumes one Node service.
+The youth chat stays on device. No service credentials, project deployment or new client database access.
+Registration, real provider tests and a live EU Firestore check need authenticated project access.
+
+## Shared sign-in and Pip questions
+
+Both web registrations already exist according to the owner. Verify them privately with
+`scripts/firebase-web.mjs --check`. The project-level identity stays in the game. Pip uses the
+existing server session. Use [the Pip runbook](../../deploy/PIP.md) for the nine reviewed FAQs,
+the unsigned testnet grant plan, the wallet challenge and the combined monthly budget. Adult
+allowances are local to the game server. The EU library must never receive conversations or proof
+material. Live Firebase, the actual indexer, approved faucet and provider prices need private checks.
+No paid calls, signing, production changes, live seed or service restart in this review.
+
+## Pip’s flight from Mars
+
+The crossroads assembles the Nikolai Tesla from the same local `flight.svg` used for arrivals.
+Keep the copies in `crossroads/`, `playground/` and `public/` identical. The two local Latin variable
+fonts come from the Fredoka and Nunito Fontsource packages (5.3.1), with their OFL notices beside them.
+The launch, optional seven-gate flight and three-heart rescue use no visitor storage or network calls.
+A game result never changes the chosen link or unlocks an age gate. Keep normal links, skip and
+untimed play available. Use `node --test test/meteor-run.test.js` for physics and
+`node scripts/check-flight.cjs` with optional Playwright and Chromium for the local browser checks.
+Production needs the shared SVG in the Caddy static file list when this release is installed.
+
+The final in-flight questions draw on the teen talk corner, Beep’s no-peeking rule and Pip’s
+dream from the adult game. They are separate from the adult record against Beep. Keep the 2+1
+heart log in memory for the current page only. Test giving, receiving, Undo and clearing on Back.
+
+## Private world records
+
+Server-calculated facts accompany an adult’s explicit Share in both stores. Account world details
+and the account export require a session. Only an active DAO wallet can see its own unminted world
+previews. The metadata uses the existing governance model. No user identity, quiz, heart log or
+voice transcript belongs there. Publication would require a separately approved world contract,
+Assembly rules for the facts and wallet authorization. Never use the book contract for game worlds.

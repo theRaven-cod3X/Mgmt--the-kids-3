@@ -15,7 +15,8 @@ public/            the game as the browser loads it (also bundled into the Andro
   popups.js        the pop-up library: tips (hover, keyboard, held finger), guided tour, say(), setAside(), placeNear()
   handbook.js      every button and what it does: feeds the tips, the book's handbook pages and docs/HANDBOOK.md
   book.js          the little book, with the handbook pages and the roadmap (#manual, #handbook, #roadmap)
-  security.js      the player's PIN (PBKDF2), loaders for Turnstile and Google sign-in
+  security.js      the player's PIN (PBKDF2), loaders for Turnstile and Google sign-in, same-origin Firebase window
+  firebase-access.* adult sign-in or deletion, loads Firebase Auth only after confirmation
   platform.js      install prompt, service worker registration, in-app link handling
   sw.js            offline: network first, last copy when offline, never caches /api
   pip-chat.js      Pip's built-in chat answers     pip-lines.js  Pip's built-in game lines
@@ -35,6 +36,8 @@ server/
   cosmos/          zero-dependency client: BIP39/BIP32 keys, protobuf Tx, REST
   storage/         sqlite.js | firestore.js behind one interface; index.js picks and enforces EU location
   firestore-rest.js  Firestore REST with a service-account JWT
+  firebase-auth.js  verify fresh Firebase identities and check live account status
+  firebase-access.js  adult host restrictions, window policy and opt-in settings
 firebase/          deny-all rules, indexes          deploy/  Caddyfile, systemd unit, game.env.example
 src-tauri/         Tauri 2 Android/desktop shell (Rust lib + mobile entry point, opener plugin only)
 scripts/           android-signing.mjs · handbook.mjs (writes docs/HANDBOOK.md) · untranslated.mjs (sentences waiting for a translation)
@@ -62,13 +65,13 @@ test/              node --test suites (rules, API, storage, DAO, chain, pop-ups 
 - **Teams:** red/green/blue per player; wins against Beep count per team (`/api/world`).
 - **Player numbers:** `POST /api/player-ids` before registering → `0_483268`; bound to the first tag that uses it; leaderboard shows `name_number`.
 - **Nicknames:** device rules → `POST /api/nickname/check` for public ones → signed token sent with games.
-- **Pip the Bot:** Pip is always white; his ring is silver / team colour / rainbow (`pipLook()`, `.pip-ring`); he floats at the end corner above the bar; chat thread in `localStorage` (`gol.inbox`); `POST /api/pip/chat` with last 12 messages → rules → OpenAI moderation → chat model → reply; nothing stored.
+- **Pip the Bot.** The adult game keeps its inbox on the device. `pip-the-bot.js` sends only recent accepted conversation context on an open question. The shared adult session and daily testnet grant are checked in `server/pip-access.js`. `pip-credits.js` accounts for five answers in `office.db`. The speaker and reviewer share public handbook sources. The narrator only rotates reviewed question IDs in the separate FAQ database. See [the setup guide](../deploy/PIP.md). Youth pages always use local content.
 - **Fair play:** fingerprint per game → daily Merkle root `/api/ledger/:day` → proof `/api/ledger/proof/:id` → *Check this game* replays in the browser. With the chain on, closed days are anchored in a tx memo.
 - **DAO:** challenge → wallet `signArbitrary` → `PUT/DELETE /api/dao/profiles/:address`; export `/api/dao/export?format=cw4` for relaunch on any Cosmos chain.
 - **App:** Tauri carries `public/`; `IN_APP` switches the API to `https://gameoflife.digital/api`; server CORS allows only the app origins.
 
 ## Settings
-All in `../docs/MANUAL.md` → Settings and `deploy/game.env.example`: storage (`STORAGE`, `SQLITE_PATH`, Firebase vars, `FIRESTORE_ALLOW_LOCATION`), OpenAI (`OPENAI_API_KEY`, `OPENAI_MODEL`, `PIP_DAILY_CAP`, `PIP_CHAT_DAILY_CAP`, `NICKNAME_DAILY_CAP`, `NICKNAME_SECRET`), admin (`ADMIN_TOKEN` ≥ 24 chars), DAO (`DAO_PREFIXES`, `DAO_CW4_CONTRACT`), chain (`CHAIN_*`), proxy (`TRUST_PROXY`, `PORT`).
+All in `../docs/MANUAL.md` → Settings and `deploy/game.env.example`: storage (`STORAGE`, `SQLITE_PATH`, Firebase vars, `FIRESTORE_DATABASE`), OpenAI (`OPENAI_API_KEY`, `OPENAI_MODEL`, `PIP_DAILY_CAP`, `PIP_CHAT_DAILY_CAP`, `NICKNAME_DAILY_CAP`, `NICKNAME_SECRET`), admin (`ADMIN_TOKEN` ≥ 24 chars), DAO (`DAO_PREFIXES`, `DAO_CW4_CONTRACT`), chain (`CHAIN_*`), proxy (`TRUST_PROXY`, `PORT`).
 
 ## Testing
 - `npm test`: rules, server API, storage on SQLite / in-memory Firestore / Firestore over HTTP, DAO, chain client (BIP32 vectors, protobuf bytes), nicknames, worlds, security limits, chat.

@@ -7,6 +7,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createServer } from '../server/server.js';
+import { pipOptions, pipPost, pipSession } from './support/pip-session.js';
 import { PERSONA, personaText, asksFor } from '../server/pip-persona.js';
 import { createPipChat, createPipWriter, pipChatPrompt, gameFacts, readReview, reviewPrompt, REVIEW_FORMAT } from '../server/pip.js';
 import { PIP_RETHINK } from '../public/pip-chat.js';
@@ -58,7 +59,7 @@ test('Pip’s limits: an AI through ChatGPT, no advice, gentle help in distress,
   // and the chat panel says it before anyone writes
   const app = read('public/app.js');
   assert.ok(app.includes('Pip speaks through ChatGPT for now; one day he hopes to have his own voice, trained on the DAO’s nodes.'));
-  assert.match(app, /r\.reply === PIP_RETHINK \? t\(PIP_RETHINK\)/, 'the fixed safe line is shown in the player’s language');
+  assert.match(read('public/pip-the-bot.js'), /r\.reply === PIP_RETHINK \? t\(PIP_RETHINK\)/, 'the fixed safe line is shown in the player’s language');
 });
 
 test('what Pip asks for depends on who he talks to: children and teenagers never hear of money', () => {
@@ -171,13 +172,17 @@ test('Pip’s line after a game is checked too: without a yes, the browser keeps
 test('the reviewer and memory planner count in the server allowance, never in the visitor’s', async () => {
   const run = async (options, times) => {
     const openAi = fakeOpenAi();
-    const server = createServer({ dbPath: ':memory:', pipWriter: null, pipChat: createPipChat({ apiKey: 'k', model: 'm', fetchImpl: openAi.fetchImpl }), ...options });
-    await new Promise((resolve) => server.listen(0, resolve));
+    const server = createServer({ dbPath: ':memory:', pipWriter: null, pipChat: createPipChat({ apiKey: 'k', model: 'm', fetchImpl: openAi.fetchImpl }), ...pipOptions(), ...options });
+    await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
     const replies = [];
     try {
+      const base = `http://127.0.0.1:${server.address().port}/api`, session = await pipSession(base);
       for (let i = 0; i < times; i++) {
-        const res = await fetch(`http://localhost:${server.address().port}/api/pip/chat`, { method: 'POST', body: JSON.stringify({ adult: true, messages: [{ from: 'you', text: `hello ${i}` }], language: 'en' }) });
-        replies.push((await res.json()).reply);
+        const res = await pipPost(base, '/pip/chat', { adult: true, messages: [{ from: 'you', text: `hello ${i}` }], language: 'en' }, session);
+        assert.equal(res.status, 200);
+        const { reply, remaining } = await res.json();
+        replies.push(reply);
+        assert.equal(remaining, 5 - replies.filter(Boolean).length);
       }
     } finally { server.close(); }
     return { replies, written: openAi.calls.filter((c) => c.url.endsWith('/chat/completions')).length };
