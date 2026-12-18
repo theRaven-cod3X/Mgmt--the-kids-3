@@ -1,10 +1,6 @@
 // Manual file transport. Only the requester owns a journal. The other
 // machines can run disconnected, with a separate public-key identity each.
-import { execFileSync } from 'node:child_process';
-import { closeSync, constants, fstatSync, lstatSync, openSync, readSync, realpathSync } from 'node:fs';
-import { isAbsolute, join, sep } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { DatabaseSync } from 'node:sqlite';
+import { load, openJournal, operatorRuntime } from './validator-runtime.mjs';
 import { checkTicket, committee, pledge, review, submit } from '../server/compute/committee.js';
 import { journal, month } from '../server/compute/ledger.js';
 import { generateTopic, LOCAL_MODEL } from '../server/compute/ollama.js';
@@ -17,18 +13,6 @@ const help = [
   'review RESULT | settle RESULT APPROVAL... | balance [YYYY-MM] | aliases',
   'pledge YYYY-MM BEEPS | preview YYYY-MM PLAN OFFER...',
 ].join('\n');
-
-/** Bounded regular JSON files only. @param {string} path @returns {unknown} */
-function load(path) {
-  const fd = openSync(path, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
-  try {
-    const stat = fstatSync(fd);
-    if (!stat.isFile() || stat.size > 65536) throw new Error();
-    const data = Buffer.alloc(stat.size);
-    if (readSync(fd, data) !== data.length) throw new Error();
-    return JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(data));
-  } finally { closeSync(fd); }
-}
 
 /** @param {unknown} value */
 function amount(value) {
@@ -54,25 +38,9 @@ async function run() {
     return { model: LOCAL_MODEL, total: reviewedQueries.length, correct: reviewedQueries.length - mismatches.length,
       mismatches, elapsedMs: Math.round(performance.now() - started), creditedBeeps: 0 };
   }
-  const dir = process.env.PIP_LAB_HOME, me = process.env.PIP_LAB_NODE;
-  if (!dir || !isAbsolute(dir) || !me || realpathSync(dir) !== dir ||
-      (dir + sep).startsWith(realpathSync(fileURLToPath(new URL('../', import.meta.url))) + sep)) throw new Error();
-  const home = lstatSync(dir);
-  if (!home.isDirectory() || (home.mode & 0o077) || home.uid !== process.getuid?.()) throw new Error();
-  const set = committee(load(join(dir, 'roster.json')), Date.now());
+  const { dir, me, roster, sign } = operatorRuntime();
+  const set = committee(roster, Date.now());
   if (!set.nodes.some(n => n.operator === me)) throw new Error();
-
-  // Only an operator-specified executable may sign. The packet never controls
-  // a program, argument, path or environment. Its stdout must be 64 raw bytes.
-  /** @type {import('../server/compute/committee.js').Signer} */
-  const sign = (who, bytes) => {
-    const tool = process.env.PIP_LAB_SIGNER;
-    if (who !== me || !tool || !isAbsolute(tool)) throw new Error();
-    return execFileSync(tool, [], {
-      timeout: 30000, maxBuffer: 1024, cwd: dir, input: bytes,
-      env: {}, stdio: ['pipe', 'pipe', 'ignore'], shell: false,
-    });
-  };
 
   if (command === 'work' && args.length >= 2 && args.length <= 3) {
     const ticket = /** @type {import('../server/compute/committee.js').Ticket} */ (load(args[0]));
@@ -99,10 +67,7 @@ async function run() {
     return pledge(set, args[0], me, args[1], sign);
   }
   if (me !== 'node-01' || !['request', 'balance', 'settle', 'aliases', 'preview'].includes(command)) throw new Error();
-  const path = join(dir, 'pip-lab.sqlite');
-  const existing = lstatSync(path, { throwIfNoEntry: false });
-  if (existing && (!existing.isFile() || existing.nlink !== 1 || (existing.mode & 0o077))) throw new Error();
-  const db = new DatabaseSync(path);
+  const db = openJournal(dir, 'pip-lab.sqlite');
   try {
     const book = journal(db, set);
     if (command === 'request' && args.length === 1) return book.request(Number(amount(args[0])), sign);
@@ -110,13 +75,13 @@ async function run() {
     if (command === 'aliases' && !args.length) return book.exportAliases();
     if (command === 'settle' && args.length >= 3 && args.length < set.nodes.length) {
       const result = /** @type {import('../server/compute/committee.js').Result} */ (load(args[0]));
-      const approvals = /** @type {import('../server/compute/committee.js').Approval[]} */ (args.slice(1).map(load));
+      const approvals = /** @type {import('../server/compute/committee.js').Approval[]} */ (args.slice(1).map(path => load(path)));
       return book.settle(result, approvals);
     }
     if (command === 'preview' && args.length >= 3 && args.length <= set.nodes.length + 2) {
       const p = /** @type {Record<string,unknown>} */ (load(args[1]));
       const eligible = /** @type {Parameters<typeof book.preview>[2]['eligible']} */ (p.eligible);
-      const offers = /** @type {ReturnType<typeof pledge>[]} */ (args.slice(2).map(load));
+      const offers = /** @type {ReturnType<typeof pledge>[]} */ (args.slice(2).map(path => load(path)));
       return book.preview(args[0], offers, {
         eligible, budget: amount(p.budget), treasury: amount(p.treasury), spentThisYear: amount(p.spentThisYear),
         treasuryAtYearStart: amount(p.treasuryAtYearStart), fieldSpent: amount(p.fieldSpent),
