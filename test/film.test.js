@@ -56,3 +56,10 @@ test('the cinema and practice board travel with the offline game', () => {
     assert.ok(sw.includes("'" + file + "'"), file);
   }
 });
+
+test('the offline hero reader uses the published symbols in canonical order', () => {
+  const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
+  assert.equal(read('../public/hero-art.js'), read('../crossroads/heroes.js'),
+    'Keep both independent site roots in sync when changing a dedication');
+  assert.ok(read('../public/sw.js').includes("'hero-art.js'"));
+});
