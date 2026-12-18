@@ -1,5 +1,7 @@
 # How the game is shaped
 
+[Read the illustrated VIOLET NIGHT DAO guide](https://theraven-cod3x.github.io/Mgmt--the-kids-3/) to follow a sample vote, explore the 27 seats and learn what joining would make public.
+
 The community shapes the game in three ways: **questions**, **polls** and **issues**. As the project grows up, more of the deciding moves to the community and, at Omega, to the DAO.
 
 ## 1. Questions (Discussions → Q&A)
