@@ -38,6 +38,7 @@ async function check(browser, scenario) {
     viewport: named ? { width: 390, height: 844 } : { width: 1280, height: 900 },
   });
   const errors = [], sent = [], approvals = [];
+  let requests = 0;
   const pin = String(randomInt(1000, 10000)), session = random(24), approval = random(16);
   const gate = Promise.withResolvers();
   const { createRun, fromDigits, colorOf, mosaic, newGameId } = await import('../public/life.js');
@@ -47,6 +48,14 @@ async function check(browser, scenario) {
       const request = route.request(), url = new URL(request.url()), path = url.pathname;
       if (url.origin === origin) {
         if (path === '/seed') return route.fulfill({ contentType: 'text/html', body: '<title>Local fixture</title>' });
+        if (scenario === 'worlds' && path === '/api/chain') return route.fulfill({ json: { enabled: false, milestone: 'alpha' } });
+        if (scenario === 'worlds' && path === '/api/account/worlds') {
+          if (request.headers().authorization !== 'Bearer ' + session) errors.push('wrong session');
+          requests++;
+          const facts = { schema: 1, ending: 'still', generations: 1, period: 1, startCells: 4, endCells: 4,
+            peakCells: 4, peakAt: 0, territory: 4, territoryShare: 0, symmetry: 'mirror', badges: ['still-life'], patterns: {} };
+          return route.fulfill({ json: { worlds: [{ id, facts, root: id }, { id: 'L-XYZ999', facts, root: null }] } });
+        }
         if (path === '/api/nickname/check' && request.method() === 'POST') {
           approvals.push(request.postDataJSON());
           if (delayed) await gate.promise;
@@ -92,6 +101,25 @@ async function check(browser, scenario) {
     await page.locator('.faces .pick').filter({ hasText: name }).click();
     await page.locator('#unlock-pin').fill(pin);
     await page.locator('#view.view-play').waitFor();
+    if (scenario === 'worlds') {
+      await page.evaluate(() => { location.hash = 'wallet'; });
+      const folder = page.locator('details.keep').filter({ has: page.locator('.shared-worlds') });
+      await folder.locator(':scope > summary').click();
+      const pane = page.locator('.shared-worlds');
+      assert.equal(requests, 0);
+      await pane.locator('summary').click();
+      await pane.getByText('Nothing was minted.', { exact: false }).waitFor();
+      assert.equal(requests, 1);
+      assert.ok(!(await pane.innerText()).includes(privateWallet));
+      await pane.getByRole('button', { name: 'Next' }).click();
+      assert.match(await pane.innerText(), /L-XYZ999/);
+      assert.doesNotMatch(await pane.innerText(), /minted/);
+      await pane.locator('summary').click();
+      await pane.locator('.world-facts').waitFor({ state: 'detached' });
+      assert.deepEqual(errors, []);
+      console.log('Passed private shared worlds');
+      return;
+    }
     if (full) await page.evaluate(() => {
       const write = Storage.prototype.setItem;
       Storage.prototype.setItem = function (key, value) {
@@ -178,7 +206,7 @@ async function main() {
   const executablePath = process.env.CHROMIUM_PATH || (process.env.PATH || '').split(delimiter).map(dir => join(dir, 'chromium')).find(existsSync);
   const browser = await chromium.launch({ executablePath, args: ['--disable-background-networking', '--no-proxy-server', '--host-resolver-rules=MAP * ~NOTFOUND'] });
   try {
-    for (const scenario of ['private', 'public', 'alias', 'leave', 'expired', 'quota']) await check(browser, scenario);
+    for (const scenario of ['worlds', 'private', 'public', 'alias', 'leave', 'expired', 'quota']) await check(browser, scenario);
   } finally { await browser.close(); }
 }
 main().catch(error => { console.error(error); process.exitCode = 1; });

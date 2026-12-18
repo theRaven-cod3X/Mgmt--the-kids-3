@@ -36,7 +36,7 @@ function worker() {
       async skipWaiting() { active = true; }, clients: { async claim() {} },
     },
     caches: {
-      async keys() { return ['violent-night-v10', 'violet-night-v14', 'violet-night-v15', 'violet-night-v16', 'other-app', 'violet-night-library']; },
+      async keys() { return ['violent-night-v10', 'violet-night-v14', 'violet-night-v15', 'violet-night-v16', 'violet-night-v17', 'violet-night-v18', 'violet-night-v19', 'other-app', 'violet-night-library']; },
       async open() { return cache; }, async delete(id) { removed.push(id); },
     },
     fetch: async request => {
@@ -77,7 +77,7 @@ test('the offline installation covers the complete game module graph and stylesh
   }
   for (const icon of JSON.parse(read('manifest.webmanifest')).icons) assert.ok(entries.has('/' + icon.src), icon.src);
   await trigger('activate');
-  assert.deepEqual(removed, ['violent-night-v10', 'violet-night-v14', 'violet-night-v15']);
+  assert.deepEqual(removed, ['violent-night-v10', 'violet-night-v14', 'violet-night-v15', 'violet-night-v16', 'violet-night-v17', 'violet-night-v18']);
 });
 
 test('a failed or private installation leaves the previous version active', async () => {
@@ -92,7 +92,7 @@ test('a failed or private installation leaves the previous version active', asyn
 
 test('only public paths are handled and no private queries or responses enter the cache', async () => {
   const { entries, state, visit } = worker();
-  for (const path of ['/sso.html', '/app/return', '/app-sign-in.html', '/office.html', '/api/config',
+  for (const path of ['/firebase-access.html', '/firebase-access.js', '/api/account/firebase/config', '/sso.html', '/app/return', '/app-sign-in.html', '/office.html', '/api/config',
     '/.well-known/openid-configuration', '/other.html', 'https://other.invalid/app.js']) {
     assert.equal(visit(path + '?state=fixture'), undefined, path);
   }

@@ -32,7 +32,7 @@ const TOPICS = [
   [/beep/i, answers.beep],
   [/life|conway|glider|cell/i, answers.life],
   [/dao|crypto|wallet|cosmos|blockchain|token/i, 'The DAO is a club for players of 18 and over, with a Cosmos wallet. I give no money advice. Your crypto wallet, your funds, your fun.'],
-  [/privacy|data|soukrom|daten|datos/i, 'Our messages stay on this device. When ChatGPT answers for me, your message goes to OpenAI and nothing is kept by the game. Please never share personal details.'],
+  [/privacy|data|soukrom|daten|datos/i, 'ChatGPT answers through OpenAI. Your recent messages may be sent there. Pip remembers only prepared questions and answers in Firebase. Never share personal details.'],
   // The season and Pip's journey: {season} is filled in by the game with the zodiac year and Pip's station.
   [/season|zodiac|lunar|station|sticker|journey|roadmap|horoscope|horoskop/i, '{season} Every world you make can earn one of my twelve stickers: look in Pip’s twelve stations.'],
   [/grow|continue|bigger|world/i, 'Open a world in the gallery and press Continue this world. The board doubles, and so do the drawings and the time it may live.'],

@@ -230,20 +230,65 @@ test('Firestore store over the REST API: signs in with a service account and ret
   } finally { await fake.close(); }
 });
 
-test('the game will not start on a Firestore database outside the EU', async () => {
-  const keys = serviceAccount();
+test('Firestore startup requires the requested database and a verified EU location', async t => {
   const dir = mkdtempSync(path.join(tmpdir(), 'vn-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
   const file = path.join(dir, 'service-account.json');
-  for (const [locationId, allowed, starts] of [['eur3', '', true], ['europe-west3', '', true], ['nam5', '', false], ['europe-west2', '', false], ['nam5', 'nam5', true]]) {
-    const fake = await startFakeFirestore(memoryFirestore(), { projectId: 'demo', publicKey: keys.publicKey, locationId });
-    writeFileSync(file, JSON.stringify({ ...keys.credentials, token_uri: `${fake.url}/token` }));
-    const env = { STORAGE: 'firestore', FIREBASE_CREDENTIALS_FILE: file, FIRESTORE_BASE_URL: `${fake.url}/v1`, ...(allowed ? { FIRESTORE_ALLOW_LOCATION: allowed } : {}) };
-    try {
-      if (starts) assert.equal((await openStore(env, { dbPath: ':memory:' })).kind, 'firestore', locationId);
-      else await assert.rejects(openStore(env, { dbPath: ':memory:' }), /not an EU location/, locationId);
-    } finally { await fake.close(); }
+  const project = 'demo-game';
+  const account = { ...serviceAccount().credentials, type: 'service_account', project_id: project, token_uri: undefined };
+  writeFileSync(file, JSON.stringify(account));
+  const env = { STORAGE: 'firestore', FIREBASE_CREDENTIALS_FILE: file };
+  const start = (overrides = {}) => openStore({ ...env, ...overrides }, { dbPath: ':memory:' });
+  const name = `projects/${project}/databases/(default)`;
+  const calls = [];
+  let metadata;
+  t.mock.method(globalThis, 'fetch', async (url, options) => {
+    calls.push([url, options.redirect]);
+    if (url === 'https://oauth2.googleapis.com/token') return Response.json({ access_token: 'offline' });
+    if (metadata instanceof Error) throw metadata;
+    return metadata;
+  });
+  for (const [database, locationId] of [['(default)', 'eur3'], ['players', 'europe-west1'], ['players', 'europe-west3']]) {
+    const resource = `projects/${project}/databases/${database}`;
+    metadata = Response.json({ name: resource, locationId });
+    const settings = database === '(default)' ? {} : { FIREBASE_PROJECT_ID: project, FIRESTORE_DATABASE: database };
+    assert.equal((await start(settings)).kind, 'firestore');
+    assert.deepEqual(calls.splice(0), [
+      ['https://oauth2.googleapis.com/token', 'error'],
+      [`https://firestore.googleapis.com/v1/${resource}`, 'error'],
+    ]);
   }
-  rmSync(dir, { recursive: true, force: true });
+  for (metadata of [
+    Response.json({ name, locationId: 'nam5' }), Response.json({ name, locationId: 'europe-west2' }),
+    Response.json({ name }), Response.json({ locationId: 'eur3' }), Response.json(null), new Response('bad json'),
+    Response.json({ name: 'projects/another/databases/(default)', locationId: 'eur3' }),
+    Response.json({ name: `projects/${project}/databases/pip-memory`, locationId: 'eur3' }),
+    Response.json({ name, locationId: 'eur3' }, { status: 403 }), new Error('private upstream details'),
+  ]) {
+    await assert.rejects(start(), { message: /^The game requires a verified Firestore database in an approved EU location for this project\.$/ });
+    assert.equal(calls.splice(0).length, 2, 'only a token request and the metadata check');
+  }
+
+  for (const settings of [
+    { FIREBASE_PROJECT_ID: 'other-game' }, { FIREBASE_PROJECT_ID: '../demo-game' }, { FIRESTORE_DATABASE: 'pip-memory' },
+    { FIRESTORE_DATABASE: '../players' }, { FIRESTORE_ALLOW_LOCATION: 'nam5' }, { FIRESTORE_BASE_URL: 'https://unused.invalid' },
+    { FIRESTORE_EMULATOR_HOST: '127.0.0.1:8789' },
+  ]) await assert.rejects(start(settings), /FIREBASE_|FIRESTORE_DATABASE|overrides/);
+
+  for (const value of ['invalid json', JSON.stringify({ ...account, token_uri: 'https://unused.invalid' }),
+    JSON.stringify({ ...account, type: 'unexpected' }), JSON.stringify({ ...account, project_id: undefined })]) {
+    writeFileSync(file, value);
+    await assert.rejects(start(), /external service account file/);
+  }
+  assert.deepEqual(calls, [], 'invalid settings cannot send credentials');
+});
+
+test('the Firestore emulator is available only on an explicit loopback port', async () => {
+  const start = host => openStore({ STORAGE: 'firestore', FIREBASE_PROJECT_ID: 'demo-game', FIRESTORE_EMULATOR_HOST: host }, { dbPath: ':memory:' });
+  for (const host of ['127.0.0.1:8789', '[::1]:8789', 'localhost:8789']) assert.equal((await start(host)).kind, 'firestore');
+  for (const host of ['external.invalid:1234', 'localhost', '127.0.0.1:0', '127.0.0.1:65536', 'localhost:80/path', 'localhost:80@elsewhere']) {
+    await assert.rejects(start(host), /loopback/);
+  }
 });
 
 test('the whole server runs on the Firestore store', async () => {
