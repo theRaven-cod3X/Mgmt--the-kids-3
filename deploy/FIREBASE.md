@@ -93,3 +93,17 @@ player and the original Google login. Confirm no Firebase requests before adult 
 a disposable account. Delete the game account first, then use About → Delete Firebase sign-in.
 Firebase changes do not revoke independent game sessions automatically. Review privacy disclosures,
 support and incident procedures before launch. Apply the project's release and rollback checks.
+
+### Verify shared worlds before switching stores
+
+Use the approved game database only. A signed-in adult’s Share can add a schema 1 `world_facts`
+map to the existing `mosaics/{gameId}` document. All values come from the server’s board replay.
+The existing query by player tag and date still supplies the private list. No new query, client
+permission, composite index or collection is needed. Leave historical records intact.
+
+Run `node --test test/game-metadata.test.js test/export-world-preview.test.js test/world-preview.test.js`
+locally. In an authorized restore rehearsal, compare fingerprints with the source, then verify that
+only the sharing account sees its own `GET /api/account/worlds` list and its own export. Erase a
+disposable test game and check that its measurements disappear. Preserve the historical ledger
+fingerprint. The wallet preview is off chain. No mint, transfer, fee or profile publication is part
+of this migration. Flight, family and quiz actions have no database path.
