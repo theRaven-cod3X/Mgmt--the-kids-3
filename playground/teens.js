@@ -18,6 +18,51 @@ const board = createBoard({ mount: $('board'), size: SIZE, label: 'The board: si
   $('generation').textContent = String(generation);
   $('alive').textContent = String(living(cells));
 } });
+
+// Keep the same board, timer and keyboard focus. Only the window onto the squares changes.
+const zoom = $('board-zoom'), frame = $('board-window'), map = $('board-map');
+let centreX = 0.5, centreY = 0.5;
+// This small diagram shows which part of the 16 by 16 board is in view, even when it is empty.
+function markView() {
+  if (map.hidden) return;
+  const area = $('board-area').style;
+  area.width = (100 * frame.clientWidth / frame.scrollWidth) + '%';
+  area.height = (100 * frame.clientHeight / frame.scrollHeight) + '%';
+  area.left = (100 * frame.scrollLeft / frame.scrollWidth) + '%';
+  area.top = (100 * frame.scrollTop / frame.scrollHeight) + '%';
+}
+frame.addEventListener('scroll', markView);
+if ('ResizeObserver' in window) new ResizeObserver(markView).observe(frame);
+function centreView() {
+  frame.scrollTo(frame.scrollWidth * centreX - frame.clientWidth / 2, frame.scrollHeight * centreY - frame.clientHeight / 2);
+  markView();
+}
+function centreOnSquare(/** @type {Event} */ event) {
+  if (frame.classList.contains('zoomed') || !(event.target instanceof HTMLButtonElement)) return;
+  const i = Number(event.target.dataset.i);
+  centreX = (i % SIZE + 0.5) / SIZE;
+  centreY = (Math.floor(i / SIZE) + 0.5) / SIZE;
+}
+$('board').addEventListener('focusin', centreOnSquare);
+$('board').addEventListener('click', centreOnSquare); // Touch can activate a square without focusing it.
+const touch = window.matchMedia('(pointer: coarse)');
+const drawHint = touch.matches ? 'Tap to draw.' : 'Click to draw.';
+zoom.hidden = false;
+$('zoom-hint').textContent = drawHint;
+zoom.addEventListener('click', () => {
+  const enlarge = !frame.classList.contains('zoomed');
+  if (!enlarge) {
+    centreX = (frame.scrollLeft + frame.clientWidth / 2) / frame.scrollWidth;
+    centreY = (frame.scrollTop + frame.clientHeight / 2) / frame.scrollHeight;
+  }
+  frame.classList.toggle('zoomed', enlarge);
+  map.hidden = !enlarge;
+  $('zoom-label').textContent = enlarge ? 'Fit board' : 'Zoom in';
+  $('zoom-plus').style.display = enlarge ? 'none' : '';
+  $('zoom-hint').textContent = enlarge ? (touch.matches ? 'Swipe to pan.' : 'Scroll to pan.') : drawHint;
+  if (enlarge) centreView();
+});
+
 play.addEventListener('click', () => (board.playing ? board.pause() : board.play()));
 $('step').addEventListener('click', () => board.stepOnce());
 $('surprise').addEventListener('click', () => board.surprise(0.3));
@@ -27,7 +72,11 @@ for (const [key, shape] of Object.entries(SHAPES)) {
   const b = document.createElement('button');
   b.type = 'button'; b.className = 'btn shape';
   b.append(shape.name, Object.assign(document.createElement('small'), { textContent: shape.about }));
-  b.addEventListener('click', () => board.stamp(key));
+  b.addEventListener('click', () => {
+    board.stamp(key);
+    centreX = centreY = 0.5;
+    if (frame.classList.contains('zoomed')) centreView();
+  });
   $('shapes').append(b);
 }
 
