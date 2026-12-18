@@ -2,6 +2,15 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
+test('Firestore keeps private account summaries out of indexes', () => {
+  const config = new URL('../firebase/firebase.json', import.meta.url);
+  const { firestore } = JSON.parse(readFileSync(config, 'utf8'));
+  const { fieldOverrides = [] } = JSON.parse(readFileSync(new URL(firestore.indexes, config), 'utf8'));
+  for (const path of ['device_summary', 'gaming_profile']) {
+    assert.deepEqual(fieldOverrides.find(f => f.collectionGroup === 'accounts' && f.fieldPath === path)?.indexes, []);
+  }
+});
+
 test('Firestore can find every account and game by wallet when a DAO member leaves', () => {
   // The fake store tests erasure but cannot detect missing production indexes.
   const config = new URL('../firebase/firebase.json', import.meta.url);

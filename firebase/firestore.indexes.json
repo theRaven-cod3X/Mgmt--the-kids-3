@@ -7,6 +7,7 @@
     { "collectionGroup": "reports", "queryScope": "COLLECTION", "fields": [ { "fieldPath": "status", "order": "ASCENDING" }, { "fieldPath": "created_at", "order": "DESCENDING" } ] }
   ],
   "fieldOverrides": [
+    { "collectionGroup": "accounts", "fieldPath": "device_summary", "indexes": [] },
     { "collectionGroup": "accounts", "fieldPath": "gaming_profile", "indexes": [] },
     { "collectionGroup": "mosaics", "fieldPath": "profile_version", "indexes": [] },
     { "collectionGroup": "mosaics", "fieldPath": "small", "indexes": [] },

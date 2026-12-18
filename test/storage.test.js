@@ -168,6 +168,55 @@ test('SQLite store', async () => {
   await store.close();
 });
 
+for (const kind of ['sqlite', 'firestore-memory', 'firestore-rest']) test(`${kind}: gallery and account cursors retain timestamp ties`, async t => {
+  let store;
+  if (kind === 'sqlite') store = createSqliteStore({ dbPath: ':memory:' });
+  else if (kind === 'firestore-memory') store = createFirestoreStore({ client: memoryFirestore() });
+  else {
+    // An optional run with a fresh local emulator. openStore enforces loopback.
+    const env = { STORAGE: 'firestore', FIREBASE_PROJECT_ID: 'demo-cursor', FIRESTORE_EMULATOR_HOST: process.env.FIRESTORE_EMULATOR_HOST };
+    if (!env.FIRESTORE_EMULATOR_HOST || process.env.GCLOUD_PROJECT !== env.FIREBASE_PROJECT_ID) {
+      const mock = await startFakeFirestore(memoryFirestore(), { projectId: env.FIREBASE_PROJECT_ID });
+      t.after(() => mock.close());
+      env.FIRESTORE_EMULATOR_HOST = new URL(mock.url).host;
+    }
+    store = await openStore(env, { dbPath: ':memory:' });
+  }
+  t.after(() => store.close());
+  const at = '2026-12-12T10:00:00.001Z';
+  const shared = { at, tag: A, guess: 'lives', right: true, publicName: 'Owl' };
+  const first = game(shared), middle = game({ ...shared, publicName: null, wallet: WALLET });
+  const foreign = game({ ...shared, tag: B }), last = game(shared);
+  const old = game({ ...shared, at: '2026-12-12T10:00:00.000Z' });
+  for (const g of [middle, last, first, old, foreign]) await store.saveGame(g);
+
+  const ids = games => games.map(g => g.id);
+  const after = { createdAt: at, id: last.id };
+  assert.deepEqual(ids(await store.listGames({ limit: 1 })), [last.id]);
+  assert.deepEqual(ids(await store.gamesOf(A, 1)), [last.id]);
+  assert.equal(await store.deleteGame(last.id), true);
+  assert.deepEqual(ids(await store.listGames({ after, limit: 2 })), [foreign.id, middle.id]);
+  assert.deepEqual(ids(await store.gamesOf(A, 2, after)), [middle.id, first.id]);
+  assert.deepEqual(ids(await store.listGames({ after, kinds: ['public'] })), [foreign.id, first.id, old.id]);
+  assert.deepEqual(ids(await store.listGames({ after, kinds: ['crypto', 'public'] })), [foreign.id, middle.id, first.id, old.id]);
+  assert.deepEqual(ids(await store.listGames({ before: at, after })), [old.id]);
+  assert.deepEqual(ids(await store.gamesOf(A, 2, first)), [old.id]);
+  assert.deepEqual(await store.gamesOf(A, 2, old), []);
+  assert.deepEqual(await store.listGames({ after: old }), []);
+});
+
+test('Firestore fails a page with a mismatched game ID or broken query response', async () => {
+  const client = memoryFirestore();
+  client.docs.set('mosaics/L-AAAAAA', { id: 'L-BBBBBB', created_at: '2026-12-12T10:00:00.000Z', player_tag: A });
+  const store = createFirestoreStore({ client });
+  await assert.rejects(store.listGames(), /Invalid Firestore game ID/);
+  await assert.rejects(store.gamesOf(A), /Invalid Firestore game ID/);
+  for (const body of ['[', '{}', '[{}]', '[{"error":"unavailable"}]']) {
+    const api = createFirestoreClient({ projectId: 'demo', fetch: async () => new Response(body) });
+    await assert.rejects(api.query({ collection: 'mosaics' }), /Invalid Firestore query/);
+  }
+});
+
 test('SQLite store on disk: WAL and a busy timeout, so a backup never makes a save fail', async () => {
   const { DatabaseSync } = await import('node:sqlite');
   const dir = mkdtempSync(path.join(tmpdir(), 'life-wal-'));
