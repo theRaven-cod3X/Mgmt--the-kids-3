@@ -5,6 +5,7 @@ import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { randomInt } from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
+import { changeTotals, readTotals } from '../gaming-profile.js';
 import { gameProof } from '../dao.js';
 
 /** @typedef {import('../types.js').Game} Game */
@@ -17,12 +18,12 @@ import { gameProof } from '../dao.js';
  * @typedef {{ id: string, small: string, big: string, guess: string, alive: number, right: number, generations: number, levels: string,
  *   age_group: string | null, wallet: string | null, delete_hash: string, created_at: string, player_tag: string | null, value: string | null,
  *   is_crypto: number, is_public: number, public_name: string | null, proof: string, parent_id: string | null, level: number | null,
- *   size: number | null, team: string | null, user_id: string | null, end_state: string | null, world_facts: string | null }} GameRow
+ *   size: number | null, team: string | null, user_id: string | null, end_state: string | null, world_facts: string | null, profile_version: number | null }} GameRow
  */
 /** @typedef {{ address: string, handle: string, name: string | null, public_key: string, joined_at: string }} ProfileRow */
 /**
  * @typedef {{ id: string, sub_hash: string, tag: string, user_id: string | null, human: string, human_at: string | null, mfa: string,
- *   created_at: string, last_at: string, team?: string | null, wallet?: string | null }} AccountRow
+ *   created_at: string, last_at: string, team?: string | null, wallet?: string | null, gaming_profile?: string | null }} AccountRow
  */
 /** @typedef {{ day: string, root: string, games: number, chain_id: string, tx_hash: string, height: number | null, at: string }} AnchorRow */
 /** @typedef {{ n: number }} CountRow */
@@ -53,12 +54,17 @@ const toGame = (r) => (!r ? null : {
   ageGroup: r.age_group, wallet: r.wallet, deleteHash: r.delete_hash, createdAt: r.created_at, tag: r.player_tag, value: r.value,
   crypto: !!r.is_crypto, isPublic: !!r.is_public, publicName: r.public_name, proof: r.proof,
   parentId: r.parent_id ?? null, level: r.level ?? 0, size: r.size ?? 32, team: r.team ?? null, userId: r.user_id ?? null, end: r.end_state ?? null,
-  ...readWorldFacts(r.world_facts),
+  ...readWorldFacts(r.world_facts), ...(r.profile_version === 1 ? { profileVersion: 1 } : {}),
 });
 /** @type {(r: ProfileRow | undefined) => Profile | null} */
 const toProfile = (r) => (r ? { address: r.address, handle: r.handle, name: r.name, publicKey: r.public_key, joinedAt: r.joined_at } : null);
 /** @type {(r: AccountRow | undefined) => Account | null} */
-const toAccount = (r) => (r ? { id: r.id, subHash: r.sub_hash, tag: r.tag, userId: r.user_id, human: r.human, humanAt: r.human_at, mfa: r.mfa, createdAt: r.created_at, lastAt: r.last_at, team: r.team ?? null, wallet: r.wallet ?? null } : null);
+const toAccount = (r) => {
+  if (!r) return null;
+  const totals = readTotals(r.gaming_profile);
+  return { id: r.id, subHash: r.sub_hash, tag: r.tag, userId: r.user_id, human: r.human, humanAt: r.human_at, mfa: r.mfa, createdAt: r.created_at, lastAt: r.last_at, team: r.team ?? null, wallet: r.wallet ?? null,
+    ...(totals ? { gamingTotals: totals } : {}) };
+};
 /** @type {(r: AnchorRow | undefined) => Anchor | null} */
 const toAnchor = (r) => (r ? { day: r.day, root: r.root, games: r.games, chainId: r.chain_id, txHash: r.tx_hash, height: r.height, at: r.at } : null);
 /** @type {(r: ReportRow) => Report} */
@@ -91,7 +97,7 @@ export function createSqliteStore({ dbPath }) {
   const columns = () => db.prepare('PRAGMA table_info(mosaics)').all().map((c) => c.name);
   for (const [name, type] of [['player_tag', 'TEXT'], ['value', 'TEXT'], ['is_crypto', 'INTEGER NOT NULL DEFAULT 0'], ['is_public', 'INTEGER NOT NULL DEFAULT 0'], ['public_name', 'TEXT'], ['proof', 'TEXT'],
     ['parent_id', 'TEXT'], ['level', 'INTEGER NOT NULL DEFAULT 0'], ['size', 'INTEGER NOT NULL DEFAULT 32'], ['team', 'TEXT'], ['user_id', 'TEXT'], ['end_state', 'TEXT'],
-    ['world_facts', 'TEXT']]) {
+    ['world_facts', 'TEXT'], ['profile_version', 'INTEGER']]) {
     if (!columns().includes(name)) db.exec(`ALTER TABLE mosaics ADD COLUMN ${name} ${type}`);
   }
   db.exec(`CREATE INDEX IF NOT EXISTS mosaics_created ON mosaics (created_at DESC);
@@ -127,7 +133,7 @@ export function createSqliteStore({ dbPath }) {
       PRIMARY KEY (kind, target));`);
   // An account's team and proven wallet came later too.
   const accountColumns = db.prepare('PRAGMA table_info(accounts)').all().map((c) => c.name);
-  for (const name of ['team', 'wallet']) if (!accountColumns.includes(name)) db.exec(`ALTER TABLE accounts ADD COLUMN ${name} TEXT`);
+  for (const name of ['team', 'wallet', 'gaming_profile']) if (!accountColumns.includes(name)) db.exec(`ALTER TABLE accounts ADD COLUMN ${name} TEXT`);
   // Games saved before fingerprints existed get theirs now, once.
   for (const r of /** @type {GameRow[]} */ (db.prepare('SELECT * FROM mosaics WHERE proof IS NULL').all())) {
     const proof = gameProof(/** @type {Game} */ (toGame(r)));
@@ -136,8 +142,8 @@ export function createSqliteStore({ dbPath }) {
   }
 
   const insert = db.prepare(`INSERT INTO mosaics (id, small, big, guess, alive, right, generations, levels, age_group, gender, country, wallet, delete_hash, created_at,
-    player_tag, value, is_crypto, is_public, public_name, proof, parent_id, level, size, team, user_id, end_state, world_facts)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, NULL, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`);
+    player_tag, value, is_crypto, is_public, public_name, proof, parent_id, level, size, team, user_id, end_state, world_facts, profile_version)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, NULL, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`);
   /** @type {(kinds?: string[]) => string} */
   const kindFilter = (kinds = []) => {
     const parts = [kinds.includes('crypto') ? 'is_crypto = 1' : null, kinds.includes('public') ? 'is_public = 1' : null].filter(Boolean);
@@ -146,13 +152,34 @@ export function createSqliteStore({ dbPath }) {
   /** @type {<T>(work: () => T) => T} */
   const tx = (work) => { db.exec('BEGIN'); try { const out = work(); db.exec('COMMIT'); return out; } catch (error) { db.exec('ROLLBACK'); throw error; } };
 
+  // Only game transactions own these counters. A concurrent login cannot overwrite them.
+  /** @param {Game} g @param {1 | -1} sign @param {string} [accountId] */
+  function countGame(g, sign, accountId) {
+    if (g.profileVersion !== 1 && !accountId) return;
+    const owner = toAccount(/** @type {AccountRow | undefined} */ (db.prepare('SELECT * FROM accounts WHERE tag = ?').get(g.tag)));
+    if (!owner || owner.userId !== g.userId || (sign > 0 && owner.id !== accountId)) {
+      if (sign < 0) return;
+      throw new Error('The sharing account is unavailable.');
+    }
+    if (sign > 0 && g.wallet && (owner.wallet !== g.wallet ||
+        !db.prepare('SELECT 1 FROM dao_profiles WHERE address = ?').get(g.wallet))) {
+      throw new Error('Wallet link changed during Share.');
+    }
+    if (sign > 0 && owner.team && owner.team !== g.team) throw new Error('The team changed during Share.');
+    if (sign > 0 && g.team && !owner.team) db.prepare('UPDATE accounts SET team = ? WHERE id = ?').run(g.team, owner.id);
+    if (g.profileVersion !== 1) return;
+    const next = changeTotals(owner.gamingTotals, g, sign);
+    db.prepare('UPDATE accounts SET gaming_profile = ? WHERE id = ?').run(next ? JSON.stringify(next) : null, owner.id);
+  }
+
   return {
     kind: 'sqlite',
-    async saveGame(g) {
+    async saveGame(g, accountId) {
       tx(() => {
         insert.run(g.id, g.small, g.big, g.guess, g.alive ? 1 : 0, g.right ? 1 : 0, g.generations, g.levels, g.ageGroup, g.wallet, g.deleteHash, g.createdAt,
           g.tag, g.value, g.crypto ? 1 : 0, g.isPublic ? 1 : 0, g.publicName, g.proof, g.parentId ?? null, g.level ?? 0, g.size ?? 32, g.team ?? null, g.userId ?? null, g.end ?? null,
-          storedFacts(g.worldFacts) ? JSON.stringify(g.worldFacts) : null);
+          storedFacts(g.worldFacts) ? JSON.stringify(g.worldFacts) : null, g.profileVersion ?? null);
+        countGame(g, 1, accountId);
         db.prepare('INSERT INTO ledger (id, day, proof) VALUES (?, ?, ?)').run(g.id, g.createdAt.slice(0, 10), g.proof);
       });
     },
@@ -164,12 +191,20 @@ export function createSqliteStore({ dbPath }) {
     async gamesOf(tag, limit = 5000) {
       return /** @type {Game[]} */ ((/** @type {GameRow[]} */ (db.prepare('SELECT * FROM mosaics WHERE player_tag = ? ORDER BY created_at DESC, id DESC LIMIT ?').all(tag, limit))).map(toGame));
     },
-    async deleteGame(id) { return Number(db.prepare('DELETE FROM mosaics WHERE id = ?').run(id).changes) > 0; },
+    async deleteGame(id) {
+      return tx(() => {
+        const g = toGame(/** @type {GameRow | undefined} */ (db.prepare('DELETE FROM mosaics WHERE id = ? RETURNING *').get(id)));
+        if (!g) return false;
+        countGame(g, -1);
+        return true;
+      });
+    },
     // A player's games, their place on the board, and their player number all go.
     async erasePlayer(tag) {
       return tx(() => {
         const erased = Number(db.prepare('DELETE FROM mosaics WHERE player_tag = ?').run(tag).changes);
         db.prepare('DELETE FROM player_ids WHERE tag = ?').run(tag);
+        db.prepare('UPDATE accounts SET gaming_profile = NULL WHERE tag = ?').run(tag);
         return erased;
       });
     },
@@ -254,7 +289,14 @@ export function createSqliteStore({ dbPath }) {
     async listLeavers() { return /** @type {{ address: string, left_at: string }[]} */ (db.prepare('SELECT address, left_at FROM dao_leavers ORDER BY left_at ASC').all()).map((r) => ({ address: r.address, leftAt: r.left_at })); },
     async clearLeaver(address) { db.prepare('DELETE FROM dao_leavers WHERE address = ?').run(address); },
     // ---------- registered players and their sessions ----------
-    async saveAccount(a) {
+    async saveAccount(a, update) {
+      if (update) {
+        const result = update === 'login'
+          ? db.prepare('UPDATE accounts SET last_at = ?, human = ?, human_at = ? WHERE id = ?').run(a.lastAt, a.human, a.humanAt, a.id)
+          : db.prepare('UPDATE accounts SET wallet = ? WHERE id = ?').run(a.wallet ?? null, a.id);
+        if (!result.changes) throw new Error('Account no longer exists.');
+        return;
+      }
       db.prepare(`INSERT INTO accounts (id, sub_hash, tag, user_id, human, human_at, mfa, created_at, last_at, team, wallet) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         ON CONFLICT(id) DO UPDATE SET user_id = excluded.user_id, human = excluded.human, human_at = excluded.human_at, last_at = excluded.last_at, team = excluded.team, wallet = excluded.wallet`)
         .run(a.id, a.subHash, a.tag, a.userId ?? null, a.human, a.humanAt ?? null, a.mfa, a.createdAt, a.lastAt, a.team ?? null, a.wallet ?? null);
@@ -267,7 +309,13 @@ export function createSqliteStore({ dbPath }) {
     async saveSession(s) { db.prepare('INSERT INTO sessions (hash, account_id, expires_at) VALUES (?, ?, ?)').run(s.hash, s.accountId, s.expiresAt); },
     async getSession(hash) { const r = /** @type {{ hash: string, account_id: string, expires_at: string } | undefined} */ (db.prepare('SELECT * FROM sessions WHERE hash = ?').get(hash)); return r ? { hash: r.hash, accountId: r.account_id, expiresAt: r.expires_at } : null; },
     async deleteSession(hash) { db.prepare('DELETE FROM sessions WHERE hash = ?').run(hash); },
-    async forgetWallet(address) { tx(() => { db.prepare('UPDATE mosaics SET wallet = NULL WHERE wallet = ?').run(address); db.prepare('UPDATE accounts SET wallet = NULL WHERE wallet = ?').run(address); }); },
+    async forgetWallet(address) {
+      tx(() => {
+        db.prepare('UPDATE mosaics SET wallet = NULL, is_crypto = 0 WHERE wallet = ?').run(address);
+        db.prepare(`UPDATE accounts SET wallet = NULL, gaming_profile = CASE WHEN json_valid(gaming_profile)
+          THEN json_set(gaming_profile, '$.linkedGames', 0) ELSE NULL END WHERE wallet = ?`).run(address);
+      });
+    },
     async deleteSessionsOf(accountId, keep) { db.prepare('DELETE FROM sessions WHERE account_id = ? AND hash IS NOT ?').run(accountId, keep); },
     async pruneSessions(before) { return Number(db.prepare('DELETE FROM sessions WHERE expires_at < ?').run(before).changes); },
     // ---------- reports and what was decided about them ----------
