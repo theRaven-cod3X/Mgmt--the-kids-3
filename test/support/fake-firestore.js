@@ -100,6 +100,12 @@ export async function startFakeFirestore(memory, { projectId = 'demo', publicKey
       }
       if (rest === ':beginTransaction') return json(res, 200, { transaction: Buffer.from(await memory.begin()).toString('base64') });
       if (rest === ':rollback') return json(res, 200, {});
+      if (rest === ':batchGet') {
+        if (!body.transaction || body.documents?.length !== 1) return json(res, 400, {});
+        const [name] = body.documents;
+        const doc = await memory.get(pathOf(name));
+        return json(res, 200, [doc ? { found: { name, fields: encodeFields(doc.data) } } : { missing: name }]);
+      }
       if (rest === ':runQuery') {
         const q = body.structuredQuery;
         const rows = await memory.query({

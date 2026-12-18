@@ -38,6 +38,10 @@ test('the bot check verdict is signed, short-lived and cannot be changed', async
   assert.equal(seal.open(seal.seal('unverified', at).replace('unverified', 'possibly-human'), at), null, 'tampered');
   assert.equal(seal.open(seal.seal('ai', at), at + 25 * 3600_000), null, 'too old');
   assert.equal(verdictSigner('x'.repeat(32)).open(seal.seal('ai', at), at), null, 'another server');
+  const valid = seal.seal('possibly-human', at);
+  for (const invalid of [[valid], valid + '.', valid + '.extra', valid.replace('.', '.0'), true, null]) {
+    assert.equal(seal.open(invalid, at), null, 'one signed verdict has one encoding');
+  }
   const seen = [];
   const turnstile = createTurnstile({ secret: 'sec', siteKey: 'site', fetchImpl: async (url, init) => { seen.push(JSON.parse(init.body)); return { json: async () => ({ success: JSON.parse(init.body).response === 'good' }) }; } });
   assert.equal(await turnstile.passes('good'), true);

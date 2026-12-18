@@ -9,10 +9,13 @@ import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypt
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRun, createWorld, mosaic, newGameId, place, placeContinued, sizes, MAX_LEVEL, TEAMS, colorOf, endState, fromDigits, shrinkLevels } from '../public/life.js';
+import { gamingProfile } from './gaming-profile.js';
 import { worldPreview } from './world-preview.js';
+import { measureWorld } from './world-measurements.js';
 import { worldFacts } from '../public/traits.js';
 import { accessPolicy, firebaseAccess } from './firebase-access.js';
-import { adultOrigin } from './adult-origin.js';
+import { APP_ORIGINS, adultOrigin, adultSurface } from './adult-origin.js';
+import { accountMethodAllowed, refusedDeclaration } from './adult-access.js';
 import { AGE_GROUPS, VALUES, LANGUAGES, MILESTONE, PRIVACY_CONTACT, SITES } from '../public/config.js';
 import { seniorLink } from '../public/views.js';
 import { createPipWriter, createPipChat } from './pip.js';
@@ -34,7 +37,7 @@ import { addressBytes, withPrefix } from '../public/bech32.js';
 import { createSqliteStore } from './storage/sqlite.js';
 import { createNicknameAi, createNicknameGate } from './nickname.js';
 import { createAccounts, createGoogleVerifier, createTurnstile, verdictSigner } from './auth.js';
-import { daoMessage, dayLedger, gameProof, merklePath, verifyWalletSignature } from './dao.js';
+import { daoMessage, dayLedger, gameProof, merklePath, verifyMerklePath, verifyWalletSignature } from './dao.js';
 
 /** @typedef {import('node:http').IncomingMessage} ServerRequest */
 /** @typedef {import('node:http').ServerResponse} ServerReply */
@@ -109,8 +112,6 @@ function readBookEditions() {
 }
 /** @type {Record<string, string>} */
 const TYPES = { '.pdf': 'application/pdf', '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.svg': 'image/svg+xml', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml; charset=utf-8', '.png': 'image/png', '.ico': 'image/x-icon', '.webmanifest': 'application/manifest+json' };
-// The Android app (Tauri) serves the game's files itself and calls this API from its own origin.
-const APP_ORIGINS = new Set(['tauri://localhost', 'http://tauri.localhost', 'https://tauri.localhost']);
 const NO_CACHE = new Set(['.html', '.webmanifest']);
 
 // The forum and guide have no client script. Apply the same reading preference as setupViews
@@ -143,6 +144,9 @@ const sha = (text) => createHash('sha256').update(text).digest('hex');
  */
 const oneOf = (list, value) => (list.includes(/** @type {T} */ (value)) ? /** @type {T} */ (value) : null);
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
+/** @param {string} day */
+const calendarDay = day => typeof day === 'string' && DAY.test(day) && Number.isFinite(Date.parse(day)) &&
+  new Date(day).toISOString().slice(0, 10) === day;
 const USER_ID = /^\d{1,6}_\d{6}$/; // a player number: series, underscore, six digits
 const GAME_ID = /^L-[A-Z2-9]{6}$/; // a game's ID as newGameId() makes it. Anything else never reaches the storage.
 const MIN_CELLS = 3; // a shared game needs this many living squares: an empty board "dies" every time, which is no prophecy
@@ -335,6 +339,17 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
     send(res, 400, { error: 'Could not read the request.' });
     return null;
   };
+  /** @type {typeof bodyOf} */
+  const adultBody = async (req, res) => {
+    const body = await bodyOf(req, res);
+    if (!body) return null;
+    const reason = refusedDeclaration(body);
+    if (!reason) return body;
+    send(res, 403, { reason, error: reason === 'ask-parent'
+      ? 'Ask a parent or guardian before sharing anything online. This feature is for adults only.'
+      : 'For adults only. Keep personal details private.' });
+    return null;
+  };
   // One count per key for the current UTC day, forgotten at midnight. Memory only. A key (often a visitor's network
   // address) is never kept as itself: only a code made from it with a random key that is replaced at midnight, so the
   // day's counts cannot be turned back into addresses, and two days' codes do not match.
@@ -423,13 +438,15 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
     viewers: viewers.map((o) => o.toLowerCase().startsWith('0x') ? o.toLowerCase() : account(o) || '').filter(Boolean), chain, domain: officeDomain, minGroup, now,
     cosmosAccount: account, postcardDir, postcardsOpen, wallets, bookEditions: readBookEditions(), site: officeDomain ? `https://${officeDomain}` : '', mintCheck });
   // The books as NFTs, for grown-ups with a pass code and MetaMask, one per wallet: server/book-nfts.js.
-  const bookNfts = createBookNftApi({ office, send, bodyOf, tooMany, domain: officeDomain, site: officeDomain ? `https://${officeDomain}` : '', now,
+  const bookNfts = createBookNftApi({ office, send, bodyOf: adultBody, tooMany, domain: officeDomain, site: officeDomain ? `https://${officeDomain}` : '', now,
     passes: bookPasses, daoEditions: readBookEditions(), contract: bookNftContract, dailyCap: mintsDailyCap });
   // Finding or making the account behind a sign-in (Google, MetaMask or a name). The first time: the player's tag
   // (made here, never taken from the browser), a new player number, and the bot-check verdict with its time.
   // A bot-check verdict counts for one registration: handed in again, it counts for nothing.
   /** @param {string} subHash @param {unknown} humanProof @param {string} mfa @returns {Promise<{ account: import('./types.js').Account, created: boolean }>} */
   const enterAccount = async (subHash, humanProof, mfa) => {
+    let account = await theStore.accountBySub(subHash), created = false;
+    if (!accountMethodAllowed(mfa, account?.mfa)) throw new Error('Sign-in method does not match.');
     let human = verdicts.open(humanProof, now().getTime());
     if (human) {
       const key = sha(String(humanProof));
@@ -437,7 +454,6 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
       else usedVerdicts.set(key, now().getTime() + 25 * 60 * 60_000);
     }
     const at = now().toISOString();
-    let account = await theStore.accountBySub(subHash), created = false;
     if (account) {
       account = { ...account, lastAt: at, ...(human ? { human: human.verdict, humanAt: human.at } : {}) };
     } else {
@@ -447,7 +463,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
       account = { id: randomBytes(12).toString('hex'), subHash, tag, userId, human: human ? human.verdict : 'unverified', humanAt: human ? human.at : null, mfa, createdAt: at, lastAt: at };
       created = true;
     }
-    await theStore.saveAccount(account);
+    await theStore.saveAccount(account, created ? undefined : 'login');
     return { account, created };
   };
   // The forum's and the wiki's sign-in through the game: server/oidc.js.
@@ -462,9 +478,9 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
   const otherVoice = forumVoice ? createOtherVoice({ ...forumVoice, purse: office.purse, send, now }) : null;
   // MetaMask and name-and-password sign-in: server/sign-in.js.
   const signIns = createSignIn({ office, subHash: accounts.subHash, enter: enterAccount, startSession: accounts.startSession, fromRequest: accounts.fromRequest,
-    endSessions: (accountId, keep) => theStore.deleteSessionsOf(accountId, keep), send, bodyOf, tooMany, domain: officeDomain, now });
+    endSessions: (accountId, keep) => theStore.deleteSessionsOf(accountId, keep), send, bodyOf: adultBody, tooMany, domain: officeDomain, now });
   // The Android app's sign-in through the phone's browser, and the files that let its links open it: server/app-link.js.
-  const appLink = createAppLink({ fromRequest: accounts.fromRequest, getAccount: (id) => theStore.getAccount(id), startSession: accounts.startSession, send, bodyOf, tooMany, now, host: officeDomain });
+  const appLink = createAppLink({ fromRequest: accounts.fromRequest, getAccount: (id) => theStore.getAccount(id), startSession: accounts.startSession, send, bodyOf: adultBody, tooMany, now, host: officeDomain });
   /** What the reporter is told: the receipt number, when it came, and where it stands. @param {Report} r */
   const receipt = (r) => ({ ref: r.id, status: r.status, receivedAt: r.createdAt, decidedAt: r.decidedAt });
 
@@ -502,10 +518,20 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
     if (result.closed) { closedDays.set(day, result); if (closedDays.size > 400) closedDays.delete(/** @type {string} */ (closedDays.keys().next().value)); }
     return result;
   };
-  /** @param {string} day */
+  /** Only attach a matching closed-day record. Do not send a visitor to
+   * another chain's explorer after a network change. @param {DayLedger} day */
   const anchorOf = async (day) => {
-    const a = await store.getAnchor(day);
-    return a && { chainId: a.chainId, txHash: a.txHash, height: a.height, url: chain ? chain.explorer(a.txHash) : null };
+    const a = await store.getAnchor(day.day);
+    if (!a) return null;
+    if (!day.closed || !day.root || a.day !== day.day || a.root !== day.root || a.games !== day.games ||
+        typeof a.txHash !== 'string' || !/^[0-9a-f]{64}$/i.test(a.txHash) ||
+        typeof a.chainId !== 'string' || !/^[a-zA-Z0-9_.-]{1,64}$/.test(a.chainId) ||
+        (a.height !== null && (!Number.isSafeInteger(a.height) || a.height <= 0))) {
+      closedDays.delete(day.day);
+      throw new Error('Ledger and anchor disagree.');
+    }
+    const url = chain && chain.status().chainId === a.chainId ? chain.explorer(a.txHash) : null;
+    return { chainId: a.chainId, txHash: a.txHash, height: a.height, url };
   };
 
   // A function expression, not a declaration, so the store chosen above is known to be set inside it.
@@ -514,6 +540,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
     const parts = url.pathname.split('/').filter(Boolean); // ['api', 'mosaics', id?]
     // Only the app's own origins may call the API from elsewhere. No cookies are used, so none are allowed.
     const origin = String(req.headers.origin || '');
+    if (!adultSurface(req, parts)) return send(res, 403, { error: 'Use the adult game to sign in.' });
     if (APP_ORIGINS.has(origin)) {
       res.setHeader('access-control-allow-origin', origin);
       res.setHeader('vary', 'Origin');
@@ -535,9 +562,11 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
 
     if (parts[1] === 'mosaics' && parts.length === 2 && req.method === 'POST') {
       if (tooMany(req)) return send(res, 429, { error: 'Too many games at once. Try again in a minute.' });
-      const body = await bodyOf(req, res);
+      const body = await adultBody(req, res);
       if (!body) return;
-      // Who is asking comes first, and what they sent second. Only then is any work done.
+      const answers = /** @type {Body} */ (body.answers && typeof body.answers === 'object' ? body.answers : {});
+      const site = adultOrigin(req.headers.host);
+      const ageGroup = oneOf(AGE_GROUPS, answers.ageGroup);
       // Only registered players' games are kept (requireAccount). Their tag, number and team come from the account, not the browser.
       const signedIn = await accounts.fromRequest(req);
       if (requireAccount && !signedIn) return send(res, 401, { error: 'Sign in to share your games. Without an account they stay on your device.' });
@@ -563,22 +592,18 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
         if (!heavyAllowed(units)) return send(res, 503, { error: 'Many big worlds are growing right now. Try again in a minute.' });
       }
       // A registered player has one team: the one of their first shared game. Nobody can add wins to every team.
-      let team = oneOf(TEAMS, body.team);
-      if (signedIn) {
-        if (signedIn.account.team) team = oneOf(TEAMS, signedIn.account.team);
-        else if (team) { signedIn.account.team = team; await store.saveAccount(signedIn.account); }
-      }
+      const team = oneOf(TEAMS, signedIn?.account.team || body.team);
       // The outcome is decided here, on the server, from the drawings alone (and, for a continued world, how the earlier one ended).
       const color = colorOf(team);
       // A continued world (level 1 and up) always has its end stored, so endOf gives a board here.
       const start = parent ? placeContinued(fromDigits(/** @type {string} */ (endOf(parent))), fromDigits(body.small), fromDigits(body.big), level, color)
         : place(fromDigits(body.small), fromDigits(body.big), color);
       const run = /** @type {FinishedWorld} */ (createWorld(start, size, cap).finish());
-      const answers = /** @type {Body} */ (body.answers && typeof body.answers === 'object' ? body.answers : {});
       // A wallet is kept with a registered player's game only when the account proved it with a signature (by joining
       // the DAO). Typing someone else's address proves nothing.
       const claimed = account(body.wallet);
-      const wallet = requireAccount ? (signedIn && signedIn.account.wallet && signedIn.account.wallet === claimed ? claimed : null) : claimed;
+      const wallet = requireAccount && claimed && signedIn?.account.wallet === claimed &&
+        (await store.getProfile(claimed))?.address === claimed ? claimed : null;
       const tag = signedIn ? signedIn.account.tag : typeof body.tag === 'string' && TAG.test(body.tag) ? body.tag : null;
       // A nickname is kept only for a public profile, and only with the approval the nickname check gave it.
       const publicName = body.public === true ? nicknames.approved(body.name, body.nameToken) : null;
@@ -587,20 +612,25 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
       /** @type {Omit<Game, 'proof'> & { proof?: string }} */
       const game = {
         id: newGameId(), small: body.small, big: body.big, guess: /** @type {string} */ (body.guess), alive: run.alive, right: (body.guess === 'lives') === run.alive,
-        generations: run.gen, levels: mosaic(run), ageGroup: oneOf(AGE_GROUPS, answers.ageGroup), wallet, deleteHash: sha(token), createdAt: now().toISOString(),
+        generations: run.gen, levels: mosaic(run), ageGroup, wallet, deleteHash: sha(token), createdAt: now().toISOString(),
         tag, value: oneOf(VALUES, answers.value), crypto: !!wallet, isPublic: !!publicName, publicName,
         parentId: parent ? parent.id : null, level, size, team, userId, end: endState(run),
       };
       game.proof = gameProof(game);
       // Share is a per-result action in the adult game. An age answer is optional.
-      // Do not retain extra facts for anonymous uploads or a legacy youth age band.
       const facts = worldFacts(run, start);
-      const site = adultOrigin(req.headers.host);
-      if (signedIn && site && (origin === site || APP_ORIGINS.has(origin)) &&
-          (answers.ageGroup === undefined || (game.ageGroup && game.ageGroup !== '16-17'))) {
+      if (signedIn && site && (origin === site || APP_ORIGINS.has(origin))) {
         game.worldFacts = { schema: 1, ...facts };
+        if (requireAccount) game.profileVersion = 1;
       }
-      try { await store.saveGame(/** @type {Game} */ (game)); } catch { return send(res, 503, { error: 'The game could not be saved right now. It is kept on your device.' }); }
+      const subject = signedIn?.account.subHash;
+      if (subject && changing.has(subject)) return send(res, 423, { error: 'Please wait and try again.' });
+      if (subject) changing.add(subject);
+      try {
+        await store.saveGame(/** @type {Game} */ (game), signedIn?.account.id);
+      } catch {
+        return send(res, 503, { error: 'The game could not be saved right now. It is kept on your device.' });
+      } finally { if (subject) changing.delete(subject); }
       // A wallet's last game is all the back office keeps about play: it tells an active member from a sleeping one.
       if (wallet) office.wallets.seen(wallet);
       // Pip's words are optional: if the AI service is off, slow or failing, the browser uses Pip's built-in lines.
@@ -610,7 +640,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
           pip = await pipWriter({
             guess: game.guess, right: game.right, generations: run.gen, ending: run.ending,
             startPopulation: run.startPopulation, population: run.population,
-            ageGroup: game.ageGroup, language: typeof body.language === 'string' && Object.hasOwn(LANGUAGES, body.language) ? body.language : 'en',
+            ageGroup: null, language: typeof body.language === 'string' && Object.hasOwn(LANGUAGES, body.language) ? body.language : 'en',
           }, pipAllowed); // the second check of Pip's words counts in the same daily allowance
         } catch { pip = null; }
       }
@@ -651,7 +681,11 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
       if (requireAccount) {
         const signedIn = await accounts.fromRequest(req);
         if (!signedIn) return send(res, 401, { error: 'Sign in to erase the games you shared.' });
-        return send(res, 200, { erased: await store.erasePlayer(signedIn.account.tag) });
+        const { subHash, tag } = signedIn.account;
+        if (changing.has(subHash)) return send(res, 423, { error: 'Please wait and try again.' });
+        changing.add(subHash);
+        try { return send(res, 200, { erased: await store.erasePlayer(tag) }); }
+        finally { changing.delete(subHash); }
       }
       const tag = String(req.headers['x-player-tag'] || '');
       if (!TAG.test(tag)) return send(res, 400, { error: 'Not a player tag.' });
@@ -679,7 +713,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
         return send(res, 400, { error: 'Chat does not need account details.' });
       }
       if (tooMany(req)) return send(res, 429, { error: 'Too many messages at once. Try again in a minute.' });
-      const body = await bodyOf(req, res);
+      const body = await adultBody(req, res);
       if (!body) return;
       return pip.handle(parts[2], req, res, body);
     }
@@ -693,7 +727,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
     // the verdict comes back signed, and the browser hands it in at registration.
     if (parts[1] === 'human' && parts[2] === 'check' && parts.length === 3 && req.method === 'POST') {
       if (tooMany(req)) return send(res, 429, { error: 'Too many requests. Try again in a minute.' });
-      const body = await bodyOf(req, res);
+      const body = await adultBody(req, res);
       if (!body) return;
       const verdict = body.ai === true ? 'ai' : !turnstile ? 'unchecked' : (await turnstile.passes(body.token)) ? 'possibly-human' : 'unverified';
       return send(res, 200, { verdict, proof: verdicts.seal(verdict, now().getTime()) });
@@ -707,7 +741,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
       }
       if (!/^application\/json(?:;|$)/i.test(req.headers['content-type'] || '')) return send(res, 415, { error: 'Expected JSON.' });
       if (tooMany(req)) return send(res, 429, { error: 'Too many requests. Try again in a minute.' });
-      const body = await bodyOf(req, res);
+      const body = await adultBody(req, res);
       if (!body) return;
       if (body.adult !== true) return send(res, 403, { error: 'For adults only.' });
       const settings = url.pathname.endsWith('/config');
@@ -747,7 +781,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
     if (parts[1] === 'account' && parts[2] === 'google' && parts.length === 3 && req.method === 'POST') {
       if (tooMany(req)) return send(res, 429, { error: 'Too many requests. Try again in a minute.' });
       if (!google) return send(res, 503, { error: 'Sign-in is not switched on yet.' });
-      const body = await bodyOf(req, res);
+      const body = await adultBody(req, res);
       if (!body) return;
       const claims = await google.verify(body.credential);
       if (!claims) return send(res, 401, { error: 'Google could not confirm this sign-in. Try again.' });
@@ -772,7 +806,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
         try {
           const erased = await store.erasePlayer(a.tag);
           let dao = false;
-          if (a.wallet && await store.getProfile(a.wallet)) {
+          if (a.wallet) {
             dao = await store.deleteProfile(a.wallet, { at: now().toISOString(), remember: !!(chain && chain.syncsMembers) });
             await store.forgetWallet(a.wallet);
             if (chain) chain.nudge();
@@ -793,16 +827,28 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
     // A copy of everything kept about the signed-in player (GDPR Art. 15 and 20), as one JSON file: the account, every
     // game it shared with the private fields the gallery never shows, and its DAO profile. No hash of a password or of a
     // sign-in is in it: those prove nothing to anyone but this server.
-    if (parts[1] === 'account' && (parts[2] === 'export' || parts[2] === 'worlds') && parts.length === 3 && req.method === 'GET') {
+    if (parts[1] === 'account' && ['export', 'worlds', 'profile'].includes(parts[2]) && parts.length === 3 && req.method === 'GET') {
       if (tooMany(req)) return send(res, 429, { error: 'Too many requests. Try again in a minute.' });
       const signedIn = await accounts.fromRequest(req);
       if (!signedIn) return send(res, 401, { error: 'Not signed in.' });
       const a = signedIn.account, profile = a.wallet ? await store.getProfile(a.wallet) : null;
-      const rows = await store.gamesOf(a.tag);
       // A signed DAO link is separate from signing in, a Pip grant or a typed address.
       // Keep this draft inside the player's private export. It cannot initiate a mint.
-      const linked = requireAccount && a.wallet && profile?.address === a.wallet;
-      const preview = linked ? worldPreview(rows, profile.address) : null;
+      const linked = !!(requireAccount && a.wallet && profile?.address === a.wallet);
+      const summary = gamingProfile(a.gamingTotals, linked);
+      if (parts[2] === 'profile') return send(res, 200, summary);
+      // A damaged optional record must never enter a preview or hide a
+      // player's original exportable game. Never expose a different tag's row.
+      /** @type {Map<string, NonNullable<ReturnType<typeof measureWorld>>>} */
+      const measurements = new Map();
+      const rows = (await store.gamesOf(a.tag)).filter(g => g.tag === a.tag).map(g => {
+        if (!g.worldFacts) return g;
+        const metrics = measureWorld(g);
+        if (!metrics) return { ...g, worldFacts: undefined };
+        measurements.set(g.id, metrics);
+        return g;
+      });
+      const preview = linked && profile ? worldPreview(rows, profile.address) : null;
       if (parts[2] === 'worlds') {
         // Only the fields used on the private player screen. Do not fetch an account
         // download just to read a badge. One proof can appear in at most one history.
@@ -813,8 +859,8 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
       const games = rows.map((g) => ({ id: g.id, createdAt: g.createdAt, small: g.small, big: g.big, guess: g.guess, alive: g.alive, right: g.right,
         generations: g.generations, levels: g.levels, team: g.team, level: g.level, size: g.size, parent: g.parentId, ageGroup: g.ageGroup, value: g.value,
         wallet: g.wallet, public: g.isPublic, name: g.publicName, proof: g.proof,
-        ...(g.worldFacts ? { worldFacts: g.worldFacts } : {}) }));
-      return send(res, 200, { format: 'violent-night-account/v1', exportedAt: now().toISOString(), pipAllowance: pip.balance(a.id),
+        ...(g.worldFacts ? { worldFacts: g.worldFacts, measurements: measurements.get(g.id) } : {}), ...(g.profileVersion ? { profileVersion: g.profileVersion } : {}) }));
+      return send(res, 200, { format: 'violent-night-account/v1', exportedAt: now().toISOString(), pipAllowance: pip.balance(a.id), gamingProfile: summary,
         account: { userId: a.userId, human: a.human, humanAt: a.humanAt, signsInWith: a.mfa, team: a.team ?? null, wallet: a.wallet ?? null, createdAt: a.createdAt, lastAt: a.lastAt },
         ...(preview ? { worldPreview: preview } : {}),
         games, dao: profile ? { address: profile.address, handle: profile.handle, name: profile.name, publicKey: profile.publicKey, joinedAt: profile.joinedAt } : null,
@@ -830,7 +876,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
     // Is this nickname friendly? The rules first, then ChatGPT when it is switched on. Nothing is stored.
     if (parts[1] === 'nickname' && parts[2] === 'check' && parts.length === 3 && req.method === 'POST') {
       if (tooMany(req)) return send(res, 429, { error: 'Too many requests. Try again in a minute.' });
-      const body = await bodyOf(req, res);
+      const body = await adultBody(req, res);
       if (!body) return;
       const verdict = await nicknames.check(body.name);
       // A nickname that reports hid, or the owner removed, is not approved again while it stays so.
@@ -944,17 +990,29 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
     // GET /api/ledger/2026-12-13 → the day's Merkle root (and where it was written on a chain, once it was).
     // GET /api/ledger/proof/L-ABC234 → the path from one game to its day's root.
     if (parts[1] === 'ledger' && req.method === 'GET') {
-      if (parts.length === 3 && DAY.test(parts[2]) && !Number.isNaN(Date.parse(parts[2]))) {
-        const { entries, ...day } = await ledgerFor(parts[2]);
-        return send(res, 200, { ...day, algorithm: 'violent-night/merkle/v1', anchor: await anchorOf(parts[2]) });
-      }
-      if (parts.length === 4 && parts[2] === 'proof') {
-        const entry = GAME_ID.test(parts[3]) ? await store.ledgerEntry(parts[3]) : null;
-        if (!entry) return send(res, 404, { error: 'No such game in the ledger.' });
-        const day = await ledgerFor(entry.day);
-        const index = day.entries.findIndex((e) => e.id === entry.id);
-        return send(res, 200, { id: entry.id, day: entry.day, proof: entry.proof, root: day.root, closed: day.closed,
-          path: merklePath(day.entries.map((e) => e.proof), index), anchor: await anchorOf(entry.day) });
+      try {
+        if (parts.length === 3 && calendarDay(parts[2])) {
+          const ledger = await ledgerFor(parts[2]);
+          const { entries, ...day } = ledger;
+          return send(res, 200, { ...day, algorithm: 'violent-night/merkle/v1', anchor: await anchorOf(ledger) });
+        }
+        if (parts.length === 4 && parts[2] === 'proof') {
+          const entry = GAME_ID.test(parts[3]) ? await store.ledgerEntry(parts[3]) : null;
+          if (!entry) return send(res, 404, { error: 'No such game in the ledger.' });
+          if (entry.id !== parts[3] || !calendarDay(entry.day)) throw new Error('Invalid ledger entry.');
+          const day = await ledgerFor(entry.day);
+          const index = day.entries.findIndex(e => e.id === entry.id);
+          if (index < 0 || day.entries[index].proof !== entry.proof) {
+            closedDays.delete(entry.day);
+            throw new Error('Ledger entry changed.');
+          }
+          const path = merklePath(day.entries.map(e => e.proof), index);
+          if (!verifyMerklePath(entry.proof, path, day.root)) throw new Error('Invalid receipt.');
+          return send(res, 200, { id: entry.id, day: entry.day, proof: entry.proof, root: day.root,
+            closed: day.closed, path, anchor: await anchorOf(day) });
+        }
+      } catch {
+        return send(res, 503, { error: 'The ledger could not be verified.' });
       }
       return send(res, 404, { error: 'Not found.' });
     }
@@ -987,7 +1045,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
       // 2. The browser sends back the wallet's signature. The challenge is used up either way.
       /** @type {(address: string, action: string) => Promise<{ challenge: Challenge, publicKey: string } | null>} */
       const signed = async (address, action) => {
-        const body = await bodyOf(req, res);
+        const body = await adultBody(req, res);
         if (!body) return null;
         const challenge = challenges.get(String(body.nonce || ''));
         challenges.delete(String(body.nonce || ''));
@@ -1012,18 +1070,26 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
         if (req.method === 'PUT') {
           const member = await accounts.fromRequest(req);
           if (requireAccount && !member) return send(res, 401, { error: 'Sign in before joining the DAO.' });
-          // One wallet per registered player, so one person cannot fill the DAO (and the chain's member list) with wallets.
-          if (member && member.account.wallet && member.account.wallet !== canonical && await store.getProfile(member.account.wallet)) {
-            return send(res, 409, { error: 'One wallet per player. Leave the DAO with your other wallet first.' });
-          }
           const ok = await signed(address, 'join');
           if (!ok) return;
-          const before = await store.getProfile(canonical);
-          const profile = { address: canonical, handle: handleFor(sha(canonical).slice(0, 16)), name: ok.challenge.name, publicKey: ok.publicKey, joinedAt: before ? before.joinedAt : now().toISOString() };
-          await store.saveProfile(profile);
-          if (member) { member.account.wallet = canonical; await store.saveAccount(member.account); } // proven by the signature just checked
-          if (chain) chain.nudge();
-          return send(res, before ? 200 : 201, shown(profile));
+          const subject = member?.account.subHash;
+          if (subject && changing.has(subject)) return send(res, 423, { error: 'Please wait and try again.' });
+          if (subject) changing.add(subject);
+          try {
+            // Wait for forgetWallet to finish before accepting a different wallet. A removed
+            // public DAO profile alone does not mean the private game links have been erased.
+            const current = member ? await store.getAccount(member.account.id) : null;
+            if (member && !current) return send(res, 401, { error: 'Not signed in.' });
+            if (current?.wallet && current.wallet !== canonical) {
+              return send(res, 409, { error: 'One wallet per player. Leave the DAO with your other wallet first.' });
+            }
+            const before = await store.getProfile(canonical);
+            const profile = { address: canonical, handle: handleFor(sha(canonical).slice(0, 16)), name: ok.challenge.name, publicKey: ok.publicKey, joinedAt: before ? before.joinedAt : now().toISOString() };
+            await store.saveProfile(profile);
+            if (current) await store.saveAccount({ ...current, wallet: canonical }, 'wallet');
+            if (chain) chain.nudge();
+            return send(res, before ? 200 : 201, shown(profile));
+          } finally { if (subject) changing.delete(subject); }
         }
         if (req.method === 'DELETE') {
           const ok = await signed(address, 'leave');

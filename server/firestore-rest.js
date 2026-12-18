@@ -160,7 +160,20 @@ export function createFirestoreClient({ projectId, database = '(default)', appId
   return {
     /** @template [T=DocData] @param {string} path @param {{ tx?: string }} [options] @returns {Promise<FirestoreDoc<T> | null>} */
     async get(path, { tx } = {}) {
-      const json = /** @type {RestDoc | null} */ (await call('GET', `/${encodePath(path)}${tx ? `?transaction=${encodeURIComponent(tx)}` : ''}`));
+      // batchGet accepts the transaction bytes in the body. The Firebase emulator cannot
+      // decode a bytes field in the query string of a single-document GET.
+      if (tx) {
+        const name = `${root}/${path}`;
+        const rows = /** @type {{ found?: RestDoc, missing?: string }[]} */ (
+          await call('POST', ':batchGet', { documents: [name], transaction: tx }));
+        if (Array.isArray(rows) && rows.length === 1) {
+          if (rows[0].missing === name) return null;
+          const doc = rows[0].found;
+          if (doc?.name === name) return { id: idOf(name), data: /** @type {T} */ (decodeFields(doc.fields)) };
+        }
+        throw new Error('Invalid Firestore transaction read.');
+      }
+      const json = /** @type {RestDoc | null} */ (await call('GET', `/${encodePath(path)}`));
       return json ? { id: idOf(json.name), data: /** @type {T} */ (decodeFields(json.fields)) } : null;
     },
     /** @template [T=DocData] @param {FirestoreQuery & { tx?: string }} q @returns {Promise<FirestoreDoc<T>[]>} */

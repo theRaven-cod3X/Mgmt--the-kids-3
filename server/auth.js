@@ -54,8 +54,11 @@ export function verdictSigner(secret) {
     seal(verdict, at = Date.now()) { return `${verdict}.${at}.${sign(verdict, at)}`; },
     /** @param {unknown} proof @param {number} [now] @returns {{ verdict: string, at: string } | null} */
     open(proof, now = Date.now()) {
-      const [verdict, at, mac] = String(proof || '').split('.');
-      if (!VERDICTS.includes(verdict) || !/^\d{10,15}$/.test(at || '') || !mac) return null;
+      // A verdict's exact bytes are also its one-use key. Do not accept
+      // alternate spellings of a signed time or extra unsigned components.
+      if (typeof proof !== 'string' || proof.length > 96) return null;
+      const [verdict, at, mac, extra] = proof.split('.');
+      if (extra !== undefined || !VERDICTS.includes(verdict) || !/^[1-9]\d{9,14}$/.test(at || '') || !mac) return null;
       if (!sameText(mac, sign(verdict, Number(at))) || now - Number(at) > VERDICT_MS || Number(at) > now + 60_000) return null;
       return { verdict, at: new Date(Number(at)).toISOString() };
     },
@@ -67,41 +70,59 @@ const GOOGLE_ISSUERS = ['accounts.google.com', 'https://accounts.google.com'];
 /** @param {{ clientId?: string, fetchImpl?: typeof fetch, now?: () => number }} [options] */
 export function createGoogleVerifier({ clientId = process.env.GOOGLE_CLIENT_ID, fetchImpl = fetch, now = () => Date.now() } = {}) {
   if (!clientId) return null;
-  /** @type {GoogleKey[] | null} */
+  /** @typedef {GoogleKey & { alg?: string, use?: string }} SigningKey */
+  /** @type {SigningKey[] | null} */
   let keys = null, keysUntil = 0, refetched = 0;
-  /** @type {(fresh?: boolean) => Promise<GoogleKey[]>} */
-  const loadKeys = async (fresh = false) => {
-    if (keys && now() < keysUntil && !fresh) return keys;
+  /** @type {Promise<SigningKey[]> | null} */
+  let loading = null;
+  async function fetchKeys() {
     const response = await fetchImpl('https://www.googleapis.com/oauth2/v3/certs', { signal: AbortSignal.timeout(8000) });
     if (!response.ok) throw new Error('Google keys unavailable');
-    keys = /** @type {{ keys?: GoogleKey[] }} */ (await response.json()).keys || [];
+    const { keys: next } = /** @type {{ keys?: SigningKey[] }} */ (await response.json());
+    if (!Array.isArray(next) || !next.length || next.some(k => !k || typeof k.kid !== 'string')) throw new Error('Invalid Google keys');
+    keys = next;
     keysUntil = now() + 60 * 60_000;
-    return keys;
-  };
+    return next;
+  }
+  /** @param {boolean} [fresh] */
+  async function loadKeys(fresh = false) {
+    if (keys && now() < keysUntil && !fresh) return keys;
+    loading ??= fetchKeys().finally(() => { loading = null; });
+    return loading;
+  }
+  /** @param {GoogleClaims} claims */
+  function current({ iat, exp }) {
+    const seconds = Math.floor(now() / 1000);
+    return Number.isSafeInteger(iat) && Number.isSafeInteger(exp) && iat > 0 && iat <= seconds + 300 && exp > iat && exp > seconds;
+  }
+  const utf8 = new TextDecoder('utf-8', { fatal: true });
   return {
     clientId,
-    // The token's claims when it is genuine and meant for us, else null.
     /** @param {unknown} token @returns {Promise<GoogleClaims | null>} */
     async verify(token) {
-      const parts = String(token || '').split('.');
-      if (parts.length !== 3 || /** @type {string | unknown[]} */ (token).length > 4096) return null; // with two dots, token is a string or an array
-      /** @type {{ alg?: unknown, kid?: unknown }} */
-      let header;
-      /** @type {GoogleClaims} */
-      let claims;
-      try { header = JSON.parse(String(Buffer.from(parts[0], 'base64url'))); claims = JSON.parse(String(Buffer.from(parts[1], 'base64url'))); } catch { return null; }
-      if (header.alg !== 'RS256' || typeof header.kid !== 'string') return null;
-      let jwk;
+      if (typeof token !== 'string' || token.length > 4096) return null;
+      const parts = token.split('.');
+      if (parts.length !== 3 || parts.some(p => !/^[\w-]+$/.test(p) || Buffer.from(p, 'base64url').toString('base64url') !== p)) return null;
       try {
-        jwk = (await loadKeys()).find((k) => k.kid === header.kid);
-        // Google replaces its keys now and then. A key we have not seen is looked up once more, at most once a minute.
-        if (!jwk && now() - refetched > 60_000) { refetched = now(); jwk = (await loadKeys(true)).find((k) => k.kid === header.kid); }
+        const [header, payload, signature] = parts;
+        const h = /** @type {{alg?: unknown, kid?: unknown, crit?: unknown, b64?: unknown, typ?: unknown}} */ (JSON.parse(utf8.decode(Buffer.from(header, 'base64url'))));
+        if (!h || h.alg !== 'RS256' || typeof h.kid !== 'string' || !/^[\w.-]{1,128}$/.test(h.kid) ||
+            h.crit !== undefined || h.b64 !== undefined || (h.typ !== undefined && h.typ !== 'JWT')) return null;
+        const c = /** @type {GoogleClaims & {azp?: unknown}} */ (JSON.parse(utf8.decode(Buffer.from(payload, 'base64url'))));
+        // A Google subject must stay separate from the prefixed password, wallet and Firebase namespaces.
+        if (!c || c.aud !== clientId || (c.azp !== undefined && c.azp !== clientId) || !GOOGLE_ISSUERS.includes(c.iss) ||
+            typeof c.sub !== 'string' || !/^[\w.-]{1,255}$/.test(c.sub) || !current(c)) return null;
+        let jwk = (await loadKeys()).find(k => k.kid === h.kid);
+        // Google replaces its keys now and then. Look up an unknown key at most once a minute.
+        if (!jwk && now() - refetched > 60_000) { refetched = now(); jwk = (await loadKeys(true)).find(k => k.kid === h.kid); }
+        if (!jwk || jwk.kty !== 'RSA' || (jwk.alg !== undefined && jwk.alg !== 'RS256') ||
+            (jwk.use !== undefined && jwk.use !== 'sig')) return null;
+        const key = createPublicKey({ key: jwk, format: 'jwk' });
+        if (key.asymmetricKeyType !== 'rsa' || (key.asymmetricKeyDetails?.modulusLength ?? 0) < 2048 ||
+            !verify('RSA-SHA256', Buffer.from(header + '.' + payload), key, Buffer.from(signature, 'base64url')) || !current(c)) return null;
+        // Discard contact details and other provider fields at the verifier boundary.
+        return { sub: c.sub, iss: c.iss, aud: c.aud, iat: c.iat, exp: c.exp };
       } catch { return null; }
-      if (!jwk) return null;
-      const ok = verify('RSA-SHA256', Buffer.from(`${parts[0]}.${parts[1]}`), createPublicKey({ key: jwk, format: 'jwk' }), Buffer.from(parts[2], 'base64url'));
-      const seconds = Math.floor(now() / 1000);
-      if (!ok || claims.aud !== clientId || !GOOGLE_ISSUERS.includes(claims.iss) || typeof claims.sub !== 'string' || !(claims.exp > seconds - 60) || claims.iat > seconds + 300) return null;
-      return claims;
     },
   };
 }
