@@ -5,11 +5,12 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { createServer } from '../server/server.js';
+import { withPrefix } from '../public/bech32.js';
 import { gameProof } from '../server/dao.js';
 import { openStore } from '../server/storage/index.js';
 import { createSqliteStore } from '../server/storage/sqlite.js';
 import { memoryFirestore, startFakeFirestore } from './support/fake-firestore.js';
-import { pipOptions, pipPost, pipSignIn } from './support/pip-session.js';
+import { pipOptions, pipPost, pipSignIn, pipWallet } from './support/pip-session.js';
 
 const block = { small: '11000000'.repeat(2) + '0'.repeat(48), big: '0'.repeat(256), guess: 'lives' };
 
@@ -99,10 +100,14 @@ test('anonymous shares, other origins and legacy youth answers cannot save addit
     [session, undefined, '16-17'], [session, undefined, 'unknown'],
   ]) {
     const result = await pipPost(api, '/mosaics', { ...block, answers: { ageGroup } }, token, origin);
-    if (result.status === 403) continue;
+    if (token) {
+      assert.equal(result.status, 403);
+      continue;
+    }
     assert.equal(result.status, 201);
     assert.equal(Object.hasOwn(await store.getGame((await result.json()).id), 'worldFacts'), false);
   }
+  assert.equal((await store.listGames()).length, 1, 'only the adult anonymous fixture was stored');
 });
 
 test('SQLite opens legacy games without backfilling metadata or altering fingerprints', async t => {
@@ -114,6 +119,8 @@ test('SQLite opens legacy games without backfilling metadata or altering fingerp
   const db = new DatabaseSync(dbPath);
   try {
     db.exec('ALTER TABLE mosaics DROP COLUMN world_facts');
+    db.exec('ALTER TABLE mosaics DROP COLUMN profile_version');
+    db.exec('ALTER TABLE accounts DROP COLUMN gaming_profile');
     db.prepare(`INSERT INTO mosaics (id,small,big,guess,alive,right,generations,levels,delete_hash,created_at,proof)
       VALUES (?,?,?,?,1,1,1,?,?,?,?)`).run('L-AAAAAA', block.small, block.big, block.guess, '0'.repeat(1024),
       'h'.repeat(64), '2026-12-16T10:00:00.000Z', 'a'.repeat(64));
@@ -123,4 +130,26 @@ test('SQLite opens legacy games without backfilling metadata or altering fingerp
   const game = await reopened.getGame('L-AAAAAA');
   assert.equal(game.proof, 'a'.repeat(64));
   assert.equal(Object.hasOwn(game, 'worldFacts'), false);
+  assert.equal(Object.hasOwn(game, 'profileVersion'), false);
+  const api = await gameServer(t, reopened);
+  const session = await pipSignIn(api);
+  assert.equal((await pipPost(api, '/mosaics', block, session)).status, 201);
+  const again = createSqliteStore({ dbPath });
+  t.after(() => again.close());
+  const current = (await again.listGames()).find(g => g.profileVersion === 1);
+  assert.ok(current);
+  assert.equal((await again.getGame('L-AAAAAA')).proof, game.proof);
+});
+
+test('anonymous mode never stores a typed wallet, even alongside a signed-in Share', async t => {
+  const store = createSqliteStore({ dbPath: ':memory:' });
+  const api = await gameServer(t, store, false);
+  const wallet = withPrefix(pipWallet().address, 'cosmos');
+  for (const session of [undefined, await pipSignIn(api)]) {
+    const response = await pipPost(api, '/mosaics', { ...block, wallet }, session);
+    assert.equal(response.status, 201);
+    const game = await response.json();
+    assert.equal(game.crypto, false);
+    assert.equal((await store.getGame(game.id)).wallet, null);
+  }
 });
