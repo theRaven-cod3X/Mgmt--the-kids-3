@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Back office · Violent Night</title>
-<meta name="description" content="The back office of Violent Night: what Pip's voice and the guardian cost, the DAO's roles and badges, and the kids' postcards. Opened with a wallet signature.">
+<title>Back office · Violet Night</title>
+<meta name="description" content="The back office of Violet Night: what Pip's voice and the guardian cost, the DAO's roles and badges, and the kids' postcards. Opened with a wallet signature.">
 <meta name="robots" content="noindex, nofollow">
 <meta name="author" content="RTPP">
 <meta name="theme-color" content="#1E2A44">
@@ -16,13 +16,19 @@
 <noscript><main class="office"><h1>Back office</h1><p>This page needs JavaScript and a wallet (MetaMask, Keplr or Leap).</p></main></noscript>
 <main class="office" id="office">
   <header class="office-head">
-    <a class="office-home" href="./">← Violent Night</a>
+    <a class="office-home" href="./">← Violet Night</a>
     <svg class="office-purse" viewBox="0 0 64 64" aria-hidden="true"><path d="M14 24c0-8 8-14 18-14s18 6 18 14" fill="none" stroke="#1E2A44" stroke-width="4" stroke-linecap="round"/><rect x="8" y="22" width="48" height="34" rx="12" fill="#E39B1C" stroke="#1E2A44" stroke-width="4"/><circle cx="32" cy="39" r="7" fill="#FBF6EA" stroke="#1E2A44" stroke-width="3"/><path d="M29 39h6M32 36v6" stroke="#1E2A44" stroke-width="2.5" stroke-linecap="round"/></svg>
     <h1>Pip’s purse and the DAO’s records</h1>
     <p class="soft">What ChatGPT costs for Pip’s voice and for the guardian of the kids’ postcards, month by month, and the roles and badges of the DAO’s wallets. You open it by signing a message with your wallet: it costs nothing and moves no funds.</p>
   </header>
 
-  <section class="card office-signin" id="signin">
+  <section class="card office-signin" id="access">
+    <h2>For adults only</h2>
+    <p class="soft">Confirm your age to see wallet options or resume a session on this tab.</p>
+    <button class="btn" type="button" id="office-adult">I am 18 or older</button>
+  </section>
+
+  <section class="card office-signin" id="signin" hidden>
     <h2>Sign in with your wallet</h2>
     <p class="soft">The owner sees everything. The DAO’s funders see the money and the usage. Every other member sees their own badges.</p>
     <div class="office-row">

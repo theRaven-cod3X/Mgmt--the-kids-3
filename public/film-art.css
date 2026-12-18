@@ -1,0 +1,87 @@
+/* Each shot is a little stage. Motion belongs to its characters, never to the controls. */
+.film-picture svg.film-art, svg.film-art { display: block; width: 100%; height: auto; overflow: hidden; aspect-ratio: 16 / 9; background: #101636; }
+.film-art .fa-cell, .film-art .fa-twinkle { transform-box: fill-box; transform-origin: center; }
+@media (prefers-reduced-motion: no-preference) {
+  .film-art .fa-cell { animation: fa-light .65s ease-out backwards; }
+  .film-art .fa-twinkle { animation: fa-spark 1.8s ease-in-out infinite alternate; }
+  .film-art .fa-hover { animation: fa-hover 2.4s ease-in-out infinite; }
+  .film-art.fa-mars .fa-eyes { animation: fa-wake 1.25s ease-out; }
+  .film-art .fa-launch { animation: fa-launch 3s ease-in-out both; }
+  .film-art .fa-shadow { transform-origin: 473px 409px; animation: fa-shadow 3s ease-in-out both; }
+  .film-art .fa-travel { animation: fa-travel 3s ease-in-out both; }
+  .film-art .fa-approach { animation: fa-approach 3s ease-out both; }
+  .film-art .fa-glide { animation: fa-glide 4s ease-in-out both; }
+  .film-art.fa-city .fa-hills { animation: fa-pan 4s linear both; --fa-start: 40px; }
+  .film-art.fa-city .fa-roofs { animation: fa-pan 4s linear both; --fa-start: 128px; }
+  .film-art.fa-city .fa-near { animation: fa-pan 4s linear both; --fa-start: 264px; }
+  .film-art .fa-arrive { animation: fa-arrive 4s ease-in-out both; }
+  .film-art .fa-window { animation: fa-find 3.8s ease-out both; }
+  .film-art .fa-land { animation: fa-land 1.95s both; }
+  .film-art .fa-rug { transform-origin: 308px 455px; animation: fa-rug 1.95s both; }
+  .film-art .fa-nod { animation: fa-nod 1.4s 1.7s ease-in-out both; }
+  .film-art .fa-tail { transform-origin: -50px -47px; animation: fa-wag .24s ease-in-out infinite alternate; }
+  .film-art .fa-smile { animation: fa-nod 1.5s 1.55s ease-in-out both; }
+  .film-art .fa-love { animation: fa-love 1.2s ease-out both; }
+  .film-art .fa-depart { animation: fa-depart 4s ease-out both; }
+  .film-art .fa-trail { animation: fa-trail 4s linear both; }
+  .film-paused .film-art * { animation-play-state: paused !important; }
+  .film-still .film-art * { animation: none !important; }
+}
+@keyframes fa-light {
+  from { opacity: 0; transform: scale(.2); }
+  65% { opacity: 1; transform: scale(1.05); }
+}
+@keyframes fa-spark { from { opacity: .46; transform: scale(.63); } to { opacity: 1; transform: scale(1.15); } }
+@keyframes fa-hover { 50% { transform: translateY(-6px); } }
+@keyframes fa-wake { 0%, 40%, 73% { transform: scaleY(.1); } 62%, 92% { transform: scaleY(1); } }
+@keyframes fa-launch {
+  0%, 22% { transform: translateY(57px); }
+  63% { transform: translateY(-8px); }
+  to { transform: translate(116px, -39px) rotate(9deg) scale(.8); }
+}
+@keyframes fa-shadow {
+  0%, 22% { transform: scale(1.25); opacity: .8; }
+  63% { transform: scale(.8); }
+  to { transform: translateX(174px) scale(.5); opacity: .24; }
+}
+@keyframes fa-travel {
+  from { transform: translate(-80px, 42px) rotate(-8deg) scale(.76); }
+  53% { transform: translate(37px, -5px) rotate(-3deg) scale(1.08); }
+  to { transform: translate(161px, -40px) rotate(-14deg) scale(.51); }
+}
+@keyframes fa-approach { from { transform: scale(.63); } to { transform: scale(1); } }
+@keyframes fa-glide {
+  from { transform: translate(-168px, -85px) rotate(12deg) scale(.6); }
+  60% { transform: translate(-26px, -24px) rotate(2deg); }
+  to { transform: translate(109px, 11px) rotate(-5deg) scale(1.13); }
+}
+@keyframes fa-pan { from { transform: translateX(var(--fa-start)); } to { transform: translateX(0); } }
+@keyframes fa-arrive {
+  from { transform: translate(-80px, 14px) rotate(4deg) scale(.66); }
+  78% { transform: translate(20px, 1px) rotate(-5deg); }
+}
+@keyframes fa-find { from { transform: translate(377px, 33px) scale(.84); } }
+@keyframes fa-land {
+  0% { transform: translate(-92px, -614px) rotate(-14deg); animation-timing-function: ease-in; }
+  70% { transform: translate(0, 0) scale(1.07, .88); animation-timing-function: ease-out; }
+  82% { transform: translate(0, -31px) rotate(2deg); animation-timing-function: ease-in; }
+  94% { transform: scale(1.02, .97); }
+}
+@keyframes fa-wag { from { transform: rotate(-17deg); } to { transform: rotate(12deg); } }
+@keyframes fa-rug {
+  0%, 40% { transform: scale(.2); opacity: 0; }
+  70% { transform: scale(1.05); opacity: .7; }
+  82% { transform: scale(.85); opacity: .4; }
+}
+@keyframes fa-nod { 45% { transform: translateY(5px) rotate(-7deg); } }
+@keyframes fa-love {
+  0% { opacity: 0; transform: translateY(46px) scale(.15); }
+  53% { opacity: 1; transform: translateY(-7px) scale(1.18); }
+  76% { transform: translateY(2px) scale(.92); }
+}
+@keyframes fa-depart {
+  from { transform: translate(-900px, 536px) rotate(-26deg) scale(3.55); }
+  50% { transform: translate(-233px, 132px) rotate(-27deg) scale(1.8); }
+  to { transform: translate(184px, -106px) rotate(-20deg) scale(.46); }
+}
+@keyframes fa-trail { from { opacity: 0; } 38% { opacity: .85; } to { opacity: .3; stroke-dashoffset: -160; } }

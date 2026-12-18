@@ -1,7 +1,7 @@
 [package]
 name = "violent-night"
 version = "0.1.0"
-description = "Violent Night: a prediction game built on Conway's Game of Life"
+description = "Violet Night: a prediction game built on Conway's Game of Life"
 authors = ["RTPP"]
 license-file = "../LICENSING.md"
 repository = "https://github.com/theRaven-cod3X/mgmt--the-kids-3"

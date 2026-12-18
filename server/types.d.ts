@@ -2,6 +2,9 @@
 // The JavaScript files use them in JSDoc, for example @param {import('./types.js').Game} game.
 
 // ---------- games ----------
+// Replayable measurements of the board. Absent on older or anonymous games.
+export type StoredWorldFacts = { schema: 1 } & import('../public/traits.js').Facts;
+
 // One shared game, as the stores keep it. The API never returns the private fields (wallet, ageGroup, value, tag, deleteHash).
 export interface Game {
   id: string;
@@ -28,6 +31,7 @@ export interface Game {
   team: string | null;
   userId: string | null; // the player number, 0_123456
   end: string | null; // the board the game ended on
+  worldFacts?: StoredWorldFacts;
 }
 
 export interface GameQuery { before?: string; limit?: number; kinds?: string[] }
@@ -165,6 +169,7 @@ export type GameDoc = {
   age_group?: string | null; wallet?: string | null; delete_hash: string; created_at: string; day: string;
   player_tag?: string | null; value?: string | null; is_crypto: boolean; is_public: boolean; public_name?: string | null; proof: string;
   parent_id?: string | null; level?: number; size?: number; team?: string | null; user_id?: string | null; end_state?: string | null;
+  world_facts?: StoredWorldFacts;
 };
 export type PlayerDoc = { value?: string | null; public_name?: string | null; last_at?: string; user_id?: string; games?: number; wins?: number };
 export type PlayerIdDoc = { series: number; created_at: string; tag: string | null };

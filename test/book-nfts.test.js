@@ -243,6 +243,7 @@ test('kids’ and teenagers’ pages never reach the book NFTs', () => {
   }
   const page = readFileSync(path.join(ROOT, 'public', 'books.js'), 'utf8');
   assert.match(page, /I am 18 or older/);
-  assert.match(page, /every\(\(p\) => p && p\.gate === 'young'\)/, 'a device with only young players never sees the wallet part');
+  assert.doesNotMatch(page, /gol\.profiles|localStorage|sessionStorage/);
+  assert.match(page, /adultVisit\(confirmAge, \(signal\) => \{\s+walletBox\.replaceChildren\(nftCard\(signal\)\)/);
   assert.ok(!/seed phrase|private key|mnemonic/i.test(page.replace(/never ask for your keys or seed words/i, '')), 'never asks for keys or seeds');
 });

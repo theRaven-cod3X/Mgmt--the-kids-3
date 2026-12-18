@@ -1,0 +1,109 @@
+# Firebase for VIOLET NIGHT
+
+Use the existing project [pip-the-bot-dbd88](https://console.firebase.google.com/project/pip-the-bot-dbd88/overview).
+The web game, installed web game and Android browser handoff use one web app. The Android package,
+book storage and original Google login stay independent. Keep Analytics off. Pip’s youth sites use
+local, prepared conversations without an account, Firebase calls or saved chat history.
+
+## Verify the two existing web apps
+
+**VIOLET NIGHT** owns sign-in. **PIP-THE-BOT** identifies the separate FAQ client. They share the
+project’s Firebase Auth pool. The game passes its existing session only to its own adult API. Pip
+has no second login, Firebase refresh token or access to game records. The app ID identifies the
+Firestore client. Database access depends on IAM. See [Pip on Hostinger](PIP.md) for the adult
+wallet check and the nine reviewed seed entries.
+
+Use a private terminal on a trusted workstation with Node 22 or newer. Complete the interactive login
+there. Keep codes, account details and settings out of chat, Git, screenshots and logs.
+
+```sh
+npx -y firebase-tools@latest login --no-localhost
+node scripts/firebase-web.mjs --check
+install -d -m 700 "$HOME/.violet-night"
+node scripts/firebase-web.mjs --apply --output "$HOME/.violet-night/firebase-auth.env"
+```
+
+With no arguments the tool shows an offline plan. The check requires two distinct active registrations
+in this project. The export reads the game's web configuration and the Pip registration ID. It creates
+a new 0600 file outside Git and refuses ambiguous names or an existing file. Neither command creates
+an app, changes a provider or writes to any database. Verify any missing registration in the console.
+
+## Configure Authentication
+
+In [Authentication → Sign-in method](https://console.firebase.google.com/project/pip-the-bot-dbd88/authentication/providers),
+check who else uses this project's Auth user pool. An identity and all its linked methods are shared
+project-wide. Deleting that identity affects other apps in the project. Verify that this scope is appropriate
+before enabling the feature. Retain the original Google button so existing players can recover their games.
+
+1. Enable **Email/Password**. Check verification and password reset templates, email enumeration
+   protection and the password policy. The game requires email verification.
+2. Enable **Google** with the project's support mailbox. Check the OAuth consent screen and handler
+   at `https://pip-the-bot-dbd88.firebaseapp.com/__/auth/handler`.
+3. Enable **Phone** in the console. Check billing, SMS costs and quotas. Allow only intended SMS
+   regions. Use Firebase fictional test numbers before any paid text and remove test access before launch.
+4. Under Settings → Authorized domains, allow the adult hosts `gameoflife.digital` and
+   `www.gameoflife.digital` and retain the Firebase handler domain. Keep youth and shop domains out.
+   Review existing entries before changing them. Authorized domains do not verify a person's age.
+5. Restrict the web API key to the APIs required for Firebase Authentication. Test the actual
+   no-referrer window and reCAPTCHA. Use a separate Identity Toolkit key restricted to VPS egress
+   for the server when needed. Never send that key or a service account file to the browser.
+
+Merge only missing settings from the four exported entries into root-only `/etc/game/game.env` over the approved
+private connection. Keep the existing `ACCOUNT_SECRET` unchanged. The settings are listed in
+[game.env.example](game.env.example). Only the three game web settings go to the adult login window.
+Keep `PIP_FIREBASE_APP_ID` for the separate FAQ connection.
+`FIREBASE_AUTH_SERVER_API_KEY` stays server-side. Omit all Auth settings to leave the feature off.
+
+## Firestore
+
+Inspect the existing databases before any writes.
+
+```sh
+npx -y firebase-tools@latest firestore:databases:list --project pip-the-bot-dbd88
+npx -y firebase-tools@latest firestore:databases:get '(default)' --project pip-the-bot-dbd88
+```
+
+- **Game records.** Verify that `(default)` is dedicated to the game, uses Firestore Native mode
+  and has an approved EU location. For a new game database use Standard edition in `europe-west1`.
+  Preserve any existing database and its data. Stop on a conflicting purpose or location. Verify the
+  service account has the least permissions needed to read metadata and operate on game documents.
+  IAM permissions bypass client rules.
+- **Access.** Compare live rules and indexes with [the client rules](../firebase/firestore.rules)
+  and [the indexes](../firebase/firestore.indexes.json). The game server alone reads and writes data.
+  Follow [the storage procedure](../docs/MANUAL.md#storage) for the approved database only. Decline
+  unrelated resource creation or index deletion. Test that signed-in and anonymous clients are denied.
+- **Cutover.** Back up and restore-test the existing store. Migrate records and verify counts, account
+  lookup, sign-out, deletion and historical fingerprints before changing `STORAGE`. Keep a rollback
+  copy. Use `STORAGE=firestore`, `FIREBASE_PROJECT_ID=pip-the-bot-dbd88`, `FIRESTORE_DATABASE=(default)`
+  and a private `FIREBASE_CREDENTIALS_FILE` readable only by root and the service. Arrange backups
+  and test recovery. Enabling Authentication alone leaves the current store in place.
+- **Pip memory.** Follow [the separate database procedure](HOSTINGER.md#optional-shared-memory-in-firebase)
+  with `PIP_MEMORY_PROJECT_ID=pip-the-bot-dbd88`, `PIP_MEMORY_DATABASE=pip-memory` and a dedicated
+  `PIP_MEMORY_CREDENTIALS` path. Only reviewed FAQ pairs and approved next-question IDs belong there. No visitor IDs or chat transcripts.
+
+## Acceptance checks
+
+Use a single Node process on the VPS. The credential exchange and deletion guard reserve the same player
+in process. Multiple server processes would need shared coordination. Do not log request bodies or tokens.
+An 18+ confirmation is self-declared. Keep sign-in separate from all youth sites.
+
+Check the three providers on the real adult origins in a controlled release, including a mobile browser,
+the installed app and the Android handoff. Test cancellation, verification, reset, invalid SMS, switching
+player and the original Google login. Confirm no Firebase requests before adult opt-in. Test erasure on
+a disposable account. Delete the game account first, then use About → Delete Firebase sign-in.
+Firebase changes do not revoke independent game sessions automatically. Review privacy disclosures,
+support and incident procedures before launch. Apply the project's release and rollback checks.
+
+### Verify shared worlds before switching stores
+
+Use the approved game database only. A signed-in adult’s Share can add a schema 1 `world_facts`
+map to the existing `mosaics/{gameId}` document. All values come from the server’s board replay.
+The existing query by player tag and date still supplies the private list. No new query, client
+permission, composite index or collection is needed. Leave historical records intact.
+
+Run `node --test test/game-metadata.test.js test/export-world-preview.test.js test/world-preview.test.js`
+locally. In an authorized restore rehearsal, compare fingerprints with the source, then verify that
+only the sharing account sees its own `GET /api/account/worlds` list and its own export. Erase a
+disposable test game and check that its measurements disappear. Preserve the historical ledger
+fingerprint. The wallet preview is off chain. No mint, transfer, fee or profile publication is part
+of this migration. Flight, family and quiz actions have no database path.

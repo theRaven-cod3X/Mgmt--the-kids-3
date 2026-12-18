@@ -1,6 +1,7 @@
 // Every site has a page called Community (owner, 15 Dec 2026). On Pip's places for kids and teenagers, and on the
 // crossroads, the forum and the guide open only after a guardian's question; the adults' site links straight to them.
 import { test } from 'node:test';
+import { COIN } from '../public/economy.js';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import path from 'node:path';
@@ -17,7 +18,7 @@ test('every site has its community page, and the sites link to it', () => {
   assert.match(read('public/sw.js'), /'community\.html', 'community\.js'/);
 });
 
-test('the guardian’s gate: one copy, three questions in words, the doors only behind the right answer', async () => {
+test('the guardian’s gate: one copy, three questions in words, always return to Mars even with a right answer', async () => {
   assert.equal(read('crossroads/community.js'), read('playground/community.js'));
   const { GATE, COMMUNITY, OPEN } = await import('../playground/community.js');
   // hidden until the forum runs (owner, 15 Dec 2026): the gate still asks, and then says the places are opening soon
@@ -32,7 +33,7 @@ test('the guardian’s gate: one copy, three questions in words, the doors only 
     assert.equal(q.answers[q.right], words[/** @type {keyof typeof words} */ (key)]);
     for (const a of q.answers) assert.doesNotMatch(a, /\d/, 'answers in words, not digits');
   }
-  assert.deepEqual(COMMUNITY, { forum: 'https://forum.gameoflife.digital', wiki: 'https://wiki.gameoflife.digital/wiki/Charter' });
+  assert.deepEqual(COMMUNITY, { forum: 'https://malign.io/#adults-talk', wiki: 'https://malign.io/#adults-community' });
   // the doors are made only in the function the right answer calls, never in a page's markup
   for (const page of ['playground/community.html', 'crossroads/community.html']) assert.doesNotMatch(read(page), /forum\.|wiki\./, page);
   assert.match(read('playground/community.js'), /if \(i === q\.right\) doors\(box\)/);
@@ -58,4 +59,10 @@ test('the adults’ community page is hidden until it runs: one switch, “Openi
   } finally { delete globalThis.document; }
   // The game uses the same switch: its community card is behind COMMUNITY_OPEN, for adults only.
   assert.match(read('public/app.js'), /COMMUNITY_OPEN && me && isAdult\(me\) \? card\(/);
+});
+
+test('the guide uses the game’s current symbol for the dukát', () => {
+  const guide = read('public/wiki.html');
+  assert.ok(guide.includes(`the dukát (${COIN.symbol})`));
+  assert.ok(guide.includes(`symbol ${COIN.symbol})`));
 });

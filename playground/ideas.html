@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pip’s idea box</title>
+<meta name="description" content="Draw an idea, choose an animal sticker and make a postcard on this device.">
+<meta name="author" content="RTPP">
+<meta name="theme-color" content="#F4F1E6">
+<link rel="stylesheet" href="playground.css">
+<link rel="stylesheet" href="shell.css">
+<link rel="stylesheet" href="pip-help.css">
+<link rel="icon" href="wolf.svg" type="image/svg+xml">
+</head>
+<body class="shop">
+<main class="page">
+  <header class="top">
+    <div class="pip" id="pip"></div>
+    <h1>Pip’s idea box</h1>
+  </header>
+  <p class="vn-note">Pip the Bot is coming.</p>
+  <p class="season" id="season"></p>
+  <p class="says" id="says" role="status">Welcome! What would you like Pip to try?</p>
+  <noscript><p>Try it on paper. Draw your idea for Pip and add your favourite animal. You can show it to a grown-up.</p></noscript>
+  <section id="kids-shelf" hidden aria-labelledby="kids-title">
+    <h2 id="kids-title">Make a postcard</h2>
+    <p>Choose a sticker, draw your idea and add a few words if you like.</p>
+    <fieldset class="idea-kinds" id="idea-kinds">
+      <legend>My idea is…</legend>
+    </fieldset>
+    <fieldset class="sticker-pick" id="sticker-pick">
+      <legend>My sticker: pick an animal</legend>
+    </fieldset>
+    <p class="hint">Draw your idea: tap the squares.</p>
+    <div id="sketch"></div>
+    <label class="idea-words" for="idea-words">My idea in a few words</label>
+    <textarea id="idea-words" maxlength="140" rows="3" autocomplete="off" spellcheck="false" autocorrect="off" aria-describedby="idea-safe"></textarea>
+    <p class="soft" id="idea-safe">Please don't write your name, your school or where you live. Pip only needs the idea.</p>
+    <div class="controls">
+      <button class="btn go" id="make-card" data-tip="Turn your drawing and sticker into a postcard." type="button">Make my postcard</button>
+      <button class="btn cancel" id="new-idea" data-tip="Clear your drawing and words." type="button">Start again</button>
+    </div>
+    <div class="postcard-place" id="postcard-place" hidden>
+      <canvas id="postcard" width="900" height="560" role="img" aria-label="Your postcard for Pip"></canvas>
+      <div class="controls">
+        <a class="btn go" id="save-card" data-tip="Save a picture on this device." download="idea-for-pip.png" hidden>Save my postcard</a>
+      </div>
+      <p><b>Show it to a grown-up.</b> Your postcard stays on this device.</p>
+    </div>
+  </section>
+  <nav class="map" aria-label="Pip's places">
+    <a href="https://malign.io">Mars</a>
+    <a href="https://malign.me">Garden</a>
+    <a href="https://malign.tech">Workshop</a>
+    <a href="/" aria-current="page">Shop</a>
+    <a href="community.html">Community</a>
+  </nav>
+  <footer class="foot"><span class="sign"><img class="wolf" src="wolf.svg" width="40" height="40" alt="A wolf’s head drawn in square cells, RTPP’s mark"> RTPP 🙏❤️</span></footer>
+</main>
+<script type="module" src="shell.js"></script>
+<script type="module" src="ideas.js"></script>
+</body>
+</html>

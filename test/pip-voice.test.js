@@ -7,6 +7,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createServer } from '../server/server.js';
+import { pipOptions, pipPost, pipSession } from './support/pip-session.js';
 import { PERSONA, personaText, asksFor } from '../server/pip-persona.js';
 import { createPipChat, createPipWriter, pipChatPrompt, gameFacts, readReview, reviewPrompt, REVIEW_FORMAT } from '../server/pip.js';
 import { PIP_RETHINK } from '../public/pip-chat.js';
@@ -58,7 +59,7 @@ test('Pip’s limits: an AI through ChatGPT, no advice, gentle help in distress,
   // and the chat panel says it before anyone writes
   const app = read('public/app.js');
   assert.ok(app.includes('Pip speaks through ChatGPT for now; one day he hopes to have his own voice, trained on the DAO’s nodes.'));
-  assert.match(app, /r\.reply === PIP_RETHINK \? t\(PIP_RETHINK\)/, 'the fixed safe line is shown in the player’s language');
+  assert.match(read('public/pip-the-bot.js'), /r\.reply === PIP_RETHINK \? t\(PIP_RETHINK\)/, 'the fixed safe line is shown in the player’s language');
 });
 
 test('what Pip asks for depends on who he talks to: children and teenagers never hear of money', () => {
@@ -70,7 +71,8 @@ test('what Pip asks for depends on who he talks to: children and teenagers never
     assert.doesNotMatch(pipChatPrompt({ audience: group }), /for players aged 18 and over\. You talk/, 'not told it is the adults’ game');
   }
   assert.match(asksFor('kids')[0], /drawing/i); assert.match(asksFor('kids')[0], /song/i); assert.match(asksFor('kids')[0], /idea/i);
-  assert.match(asksFor('teens')[0], /13 and over/);
+  assert.match(asksFor('teens')[0], /13 to 17/);
+  assert.doesNotMatch(asksFor('teens')[0], /github|account/i);
   const [adults, rule] = asksFor('adults');
   assert.match(adults, /donate page/);
   assert.match(rule, /only when they ask how to support the game/);
@@ -167,25 +169,29 @@ test('Pip’s line after a game is checked too: without a yes, the browser keeps
   assert.equal(spent.calls.length, 0);
 });
 
-test('the second check counts in the server’s OpenAI allowance, never in the visitor’s', async () => {
+test('the reviewer and memory planner count in the server allowance, never in the visitor’s', async () => {
   const run = async (options, times) => {
     const openAi = fakeOpenAi();
-    const server = createServer({ dbPath: ':memory:', pipWriter: null, pipChat: createPipChat({ apiKey: 'k', model: 'm', fetchImpl: openAi.fetchImpl }), ...options });
-    await new Promise((resolve) => server.listen(0, resolve));
+    const server = createServer({ dbPath: ':memory:', pipWriter: null, pipChat: createPipChat({ apiKey: 'k', model: 'm', fetchImpl: openAi.fetchImpl }), ...pipOptions(), ...options });
+    await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
     const replies = [];
     try {
+      const base = `http://127.0.0.1:${server.address().port}/api`, session = await pipSession(base);
       for (let i = 0; i < times; i++) {
-        const res = await fetch(`http://localhost:${server.address().port}/api/pip/chat`, { method: 'POST', body: JSON.stringify({ messages: [{ from: 'you', text: `hello ${i}` }], language: 'en' }) });
-        replies.push((await res.json()).reply);
+        const res = await pipPost(base, '/pip/chat', { adult: true, messages: [{ from: 'you', text: `hello ${i}` }], language: 'en' }, session);
+        assert.equal(res.status, 200);
+        const { reply, remaining } = await res.json();
+        replies.push(reply);
+        assert.equal(remaining, 5 - replies.filter(Boolean).length);
       }
     } finally { server.close(); }
     return { replies, written: openAi.calls.filter((c) => c.url.endsWith('/chat/completions')).length };
   };
   const draft = 'Beep always bets against you. Want to try a glider?';
-  // the server's allowance: each reply costs two calls (Pip's words and their check), so 4 calls make 2 replies
-  assert.deepEqual(await run({ chatDailyCap: 4 }, 3), { replies: [draft, draft, null], written: 4 });
+  // the server's allowance: three calls for the first answer, then two left for a checked answer without a planner
+  assert.deepEqual(await run({ chatDailyCap: 5 }, 3), { replies: [draft, draft, null], written: 5 });
   // one call left: no reply is written that could not be checked
   assert.deepEqual(await run({ chatDailyCap: 1 }, 1), { replies: [null], written: 0 });
   // the visitor's allowance counts messages, not calls: two messages, two checked replies
-  assert.deepEqual(await run({ chatVisitorCap: 2 }, 3), { replies: [draft, draft, null], written: 4 });
+  assert.deepEqual(await run({ chatVisitorCap: 2 }, 3), { replies: [draft, draft, null], written: 6 });
 });

@@ -1,0 +1,113 @@
+/* A dark surround keeps the colours of the sky the same in both reading themes. */
+.cinema {
+  --moon: #ffe2a1;
+  --mist: #c6cbed;
+  --glass: #29294f;
+  --rim: #656599;
+  color: #fffbf2;
+  background: radial-gradient(ellipse at 50% 30%, #342663 0, #181738 52%, #0c1027 95%);
+  color-scheme: dark;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+#intro.cinema {
+  position: fixed; inset: 0; z-index: 200;
+  display: flex; flex-direction: column; overflow: auto; overscroll-behavior: contain;
+  padding: max(12px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+    max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+}
+main#view:is(.view-credits, .view-finale) { padding: 0; scrollbar-gutter: auto; }
+#view .cinema { padding: 10px clamp(12px, 3vw, 36px) 24px; }
+.film { margin: auto; width: min(100%, 900px); font-size: 1.08rem; line-height: 1.35; }
+.cinema :focus-visible { outline: 3px solid var(--moon); outline-offset: 3px; }
+.film-top, .film-actions { display: flex; align-items: center; gap: clamp(6px, 1.4vw, 16px); }
+.film-top {
+  position: sticky; top: 0; z-index: 2; justify-content: flex-end;
+  padding: 6px 0; background: #191838f2; border-radius: 16px;
+}
+.film-name { padding-inline-start: .7em; text-align: start; font-size: 1.06em; }
+.film-count { margin-inline-end: auto; flex: none; color: var(--mist); font-variant-numeric: tabular-nums; }
+.film button {
+  font: inherit; font-weight: 750; line-height: 1.2; min-height: 46px; min-width: 46px;
+  padding: 8px clamp(10px, 2vw, 24px); border-radius: 15px; border: 1px solid var(--rim);
+  color: inherit; background: var(--glass); cursor: pointer; overflow-wrap: anywhere;
+}
+.film .film-exit { background: #49304c; border-color: #966c87; }
+.film .film-sound::before { content: '♫' / ''; margin-inline-end: .38em; color: var(--moon); }
+.film .film-sound[aria-pressed=true] { background: var(--moon); color: #261b44; }
+.film .film-sound[aria-pressed=true]::before { content: '✓' / ''; color: inherit; }
+.film-error { display: block; color: var(--moon); }
+.film-pane { margin-block: clamp(10px, 2vh, 20px); }
+.film-picture {
+  width: min(100%, 90vh); width: min(100%, 90dvh);
+  margin: auto; border-radius: clamp(14px, 2vw, 24px); overflow: hidden;
+  box-shadow: 0 0 0 1px #9993cf5c, 0 10px 24px #08042540;
+}
+#view .film-picture { width: min(100%, 63vh); width: min(100%, 63dvh); }
+.film-copy { padding: 0 .4em; margin-top: 1.2em; min-height: 7em; }
+.film-title { color: #fff3d3; font-size: clamp(1.55em, 3vw, 2.15em); line-height: 1.1; }
+.film-lines { margin-top: .5em; color: #dedff9; }
+#intro .film-lines p { display: inline; }
+#intro .film-lines p + p::before { content: ' · ' / ''; color: var(--moon); }
+#view .film-copy { margin-top: .8em; height: max(9em, 21dvh); overflow: auto; scrollbar-color: var(--rim) #191838; }
+#view .film-lines p + p { margin-top: .15em; }
+#view .film-paused .film-copy { height: auto; min-height: max(9em, 21dvh); }
+.film-voices {
+  margin: .55em auto 0; display: flex; overflow: hidden; color: var(--moon); direction: ltr;
+  mask-image: linear-gradient(90deg, transparent, black 8%, black 92%, transparent);
+}
+.film-voices span { flex: none; padding-inline: 1.1em; }
+.film-steps { display: flex; gap: 5px; }
+.film-step { flex: 1; background: #4a4973; height: 5px; border-radius: 4px; overflow: hidden; }
+.film-step::before { content: ''; display: block; height: 100%; background: var(--moon); transform-origin: left; transform: scaleX(var(--played)); }
+[dir=rtl] .film-step::before { transform-origin: right; }
+.film-actions { margin: 16px 0 8px; align-items: stretch; }
+.film-actions button { flex: 1; }
+.film .film-next { background: #9ce8ca; color: #10233b; border-color: #b7ffe3; }
+.film button:hover:enabled { border-color: white; box-shadow: inset 0 0 0 1px white; }
+.film button:disabled { opacity: .48; cursor: default; }
+.film-script { text-align: start; margin: auto; padding: 0 .6em; color: var(--mist); }
+.film-script summary { cursor: pointer; padding: .8em 0; min-height: 44px; font-size: .94em; text-align: center; }
+.film-script summary:hover { color: white; }
+.film-script h3 { margin: 1em 0 .2em; color: var(--moon); }
+.film-script[open] { padding-bottom: 1em; }
+.player-welcome { width: min(100%, 35em); margin: auto; }
+.welcome-planet { width: min(88%, 44dvh); margin: auto; }
+.welcome-planet svg, .welcome-face svg { display: block; width: 100%; height: auto; }
+.welcome-face {
+  position: relative; width: 5em; margin: -1.6em auto 1em; border-radius: 50%; padding: 10px;
+  background: #fff5dd; border: 5px solid var(--team); box-shadow: 0 0 0 4px #181738;
+}
+.player-welcome h2 { color: var(--moon); font-size: clamp(1.65em, 4vw, 2.4em); }
+.player-welcome p { margin: .65em auto 1.2em; }
+.player-welcome .btn.primary { color: #132744; background: #9ce8ca; border-color: #d3fff2; min-width: 10em; }
+.slow .film { font-size: 1.3rem; }
+.slow .film button { min-height: 54px; }
+@media (max-width: 620px) {
+  .film { font-size: 1rem; }
+  .film-name { font-size: .94em; }
+  .film button { padding: 7px; }
+  .film-top { font-size: .94em; }
+  .film-actions { flex-wrap: wrap; }
+  .film-actions button { flex: 1 1 40%; }
+  #intro .film-copy { min-height: 9.2em; }
+}
+@media (max-width: 390px) {
+  .film-top { flex-wrap: wrap; }
+  .film-name { flex: 1 1 23%; padding-inline-start: 4px; }
+  .film-top button { max-width: 31%; }
+}
+@media (max-height: 540px) and (min-width: 560px) {
+  .film-pane { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: center; }
+  .film-copy, #intro .film-copy, #view .film-copy { margin: 0; min-height: 0; }
+  .film-title { font-size: 1.3em; }
+  .film-picture, #view .film-picture { width: min(100%, 82dvh); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .film:not(.film-still) .film-picture:not(.film-still) > svg { animation: film-dissolve .28s ease-out; }
+  .film:not(.film-still) .film-voices span { animation: film-voices 5s linear both; }
+  .film-paused .film-voices span { animation-play-state: paused !important; }
+  :root:not(.calm) .player-welcome { animation: film-dissolve .35s ease-out; }
+}
+@keyframes film-dissolve { from { opacity: .48; } }
+@keyframes film-voices { to { translate: -300px; } }

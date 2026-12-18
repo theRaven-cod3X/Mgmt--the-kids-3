@@ -1,0 +1,20 @@
+/* Names and faces are revealed only in the chooser. */
+#view .home-again { margin: 0; color: var(--soft); font-weight: 700; }
+#view .home-players { display: grid; width: 100%; gap: 10px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#view .home-players .btn { min-height: 60px; display: flex; gap: .45em; font-size: 1rem; line-height: 1.15; padding: 8px; overflow-wrap: anywhere; white-space: normal; }
+#view .home-players .btn span { width: 32px; flex: none; }
+#view .home-players svg { display: block; width: 100%; height: auto; }
+#view .start .practice-hint { color: var(--soft); margin-top: -6px; }
+#view .start small { text-align: center; }
+#view .start .btn.go { width: 100%; min-height: 54px; }
+#view .home-words .home-replay { font: inherit; font-weight: 700; min-height: 44px; padding: 4px 14px; border: 0; border-radius: 12px; color: var(--sea-deep); background: transparent; text-decoration: underline; cursor: pointer; }
+:root[data-theme="night"] #view .home-replay { color: #BBDBFF; }
+@media (max-width: 470px) {
+  #view .home-players .btn { flex-direction: column; font-size: 1rem; gap: 4px; }
+  #view .hero .card.start { padding: 12px; gap: 12px; }
+  #view .hero.again .home-scene { width: min(60vw, 240px); }
+  #view .hero.again .home-words { gap: 10px; }
+  #view .hero .title { font-size: clamp(32px, 11vw, 46px); }
+}
+.slow #view .home-players .btn { font-size: 1.15em; }
+#view.view-practice.long { max-width: 100%; }

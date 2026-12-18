@@ -1,6 +1,6 @@
 // Pip's community page, on every one of Pip's sites. The community itself (a forum and a wiki, where the Charter
-// lives) is for adults, so on these pages its doors open only after a grown-up answers a question a small child
-// cannot (a guardian's gate). Nothing is kept and nothing is sent: the answer is checked here and forgotten.
+// lives) is for adults, so on these pages this question is a pause for a grown-up. It proves no age.
+// Even once open, both links lead to Mars, where the grown-up must choose a path. Nothing is kept and nothing is sent: the answer is checked here and forgotten.
 // One file, copied as it is into crossroads/ and playground/ (test/community-pages.test.js checks the copies).
 //
 // OPEN: false until the forum and the wiki really run (the owner switches them on, deploy/community-setup.sh). While
@@ -8,7 +8,7 @@
 // no link to anywhere. Set it to true, here and in the other copy, and the right answer opens the two doors again.
 export const OPEN = false;
 
-export const COMMUNITY = Object.freeze({ forum: 'https://forum.gameoflife.digital', wiki: 'https://wiki.gameoflife.digital/wiki/Charter' });
+export const COMMUNITY = Object.freeze({ forum: 'https://malign.io/#adults-talk', wiki: 'https://malign.io/#adults-community' });
 
 // Questions in words, so reading and multiplying are both needed. The right answer is always one of three.
 /** @type {readonly { ask: string, answers: readonly string[], right: number }[]} */
@@ -33,8 +33,8 @@ function doors(box) {
   };
   box.replaceChildren(
     Object.assign(document.createElement('p'), { textContent: 'Thank you. These two places are for adults, 18 and over.' }),
-    link(COMMUNITY.forum, 'The forum', 'Talk about the game, ask questions, bring ideas. Joining needs an e-mail and the promise that you are 18 or older.'),
-    link(COMMUNITY.wiki, 'The guide: the wiki and the Charter', 'The DAO’s Charter and the guide to the game. Anyone may read it; it changes over time, by the Charter’s own rules.'),
+    link(COMMUNITY.forum, 'Forum via Mars', 'Choose the adults’ path on Mars to talk about the game.'),
+    link(COMMUNITY.wiki, 'Community via Mars', 'Choose the adults’ path on Mars for the guide and the Charter.'),
   );
 }
 

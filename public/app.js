@@ -1,28 +1,35 @@
 import { N, step, place, population, createWorld, createPreview, mosaic, newGameId, placeContinued, sizes, MAX_LEVEL, colorOf, fromDigits, endState, shrinkLevels } from './life.js';
-import { zoomBoard } from './zoomboard.js';
+import { nextSquare, zoomBoard } from './zoomboard.js';
 import { MOODS, moodOf, faceEl } from './faces.js';
 import { startTour, installTips, say, unsay, setAside, touring } from './popups.js';
 import { handbookText } from './handbook.js';
 import { BOOK } from './book.js';
 import { startPlatform, installKind, install, onInstallChange } from './platform.js';
-import { checkNickname, suggestNickname, rudeText, needsCare } from './nickname.js';
+import { checkNickname, suggestNickname } from './nickname.js';
 import { snakeRing } from './snakes.js';
-import { checkYear, ageGroupFor } from './gate.js';
+import { ageDestination, ageGroupFor, ageRoute, isAdult, setupRoute } from './gate.js';
+import { setupFlights, youthDestination } from './views.js';
 import { store } from './store.js';
+import { mountFilm } from './film.js';
+import { filmArt } from './film-art.js';
+import { icon, groupNavigation, locationLabel, paintMusic, showPersistence, trapTab } from './stage.js';
+import { mountPractice } from './practice.js';
 import { sound } from './sound.js';
+import { publicIdentity, eligible, publication, shareMessage, reviewDialog } from './share.js';
 import { handleFor } from './handle.js';
 import { api } from './api.js';
 import { availableWallets, connectWallet, shortAddress, signMessage, WALLETS } from './wallet.js';
 import { isCosmosAddress } from './bech32.js';
 import { pipLine } from './pip-lines.js';
-import { christmasScene, pipFace, planetScene, spaceship, homeScene, sketch, paintBlob } from './scenes.js';
+import { christmasScene, pipFace, planetScene, sketch, paintBlob } from './scenes.js';
 import { qrSvg } from './qr.js';
 import { worldFacts, BADGES } from './traits.js';
 import { inbox, pipName } from './inbox.js';
-import { makePin, checkPin, turnstile, googleButton } from './security.js';
-import { pipAnswer, PIP_UNKIND, PIP_CARE, PIP_RETHINK, PIP_VOICELESS } from './pip-chat.js';
-import { t, plain, setLanguage, language, baseLanguage, isAnimal, inEveryLanguage } from './i18n.js';
-import { API_URL, SITE_URL, REPO_URL, STORE_URL, FUNDING, GAME_STARS, CREDITS, CHILD_SITE_URL, CHILD_REDIRECT_SECONDS, LANGUAGES, LANGUAGE_GROUPS, LANGUAGES_WANTED, RTL_LANGUAGES, PLAYER_KINDS, VALUES, PRESET_WORLD, AI_NAME, AI_BOARDS, TEAM_COLORS, MILESTONE, PIP_FRIENDS, HOSTING_REFERRAL, MIN_AGE, SITES, COMMUNITY_OPEN, PRIVACY_CONTACT } from './config.js';
+import { makePin, turnstile, googleButton, firebaseCredential } from './security.js';
+import { pipTopic, PIP_FAQ, PIP_VOICELESS } from './pip-chat.js';
+import { createPipClient } from './pip-the-bot.js';
+import { t, plain, setLanguage, language, baseLanguage, isAnimal } from './i18n.js';
+import { API_URL, SITE_URL, REPO_URL, STORE_URL, FUNDING, GAME_STARS, LANGUAGES, LANGUAGE_GROUPS, LANGUAGES_WANTED, RTL_LANGUAGES, PLAYER_KINDS, VALUES, PRESET_WORLD, AI_NAME, AI_BOARDS, TEAM_COLORS, MILESTONE, PIP_FRIENDS, HOSTING_REFERRAL, MIN_AGE, SITES, COMMUNITY_OPEN, PRIVACY_CONTACT } from './config.js';
 import { REPORT_REASONS, REPORT_NOTE_MAX } from './reports.js';
 import { STATIONS, phaseOf, stationWords, stationsMet, addToBook, seasonWords } from './stations.js';
 import { STATION } from './season.js';
@@ -47,7 +54,7 @@ function voiceDay(day) {
  */
 /**
  * The game just finished, as the result screen shows it: the record, plus what is only shown and never stored.
- * @typedef {GameRecord & { pip: string | null, waiting: boolean, fullLevels: string, facts?: import('./traits.js').Facts | null, stickers?: string[] }} LastGame
+ * @typedef {GameRecord & { record: GameRecord, shareState?: string, pip: string | null, fullLevels: string, facts?: import('./traits.js').Facts | null, stickers?: string[] }} LastGame
  */
 /**
  * Any game a picture can be made of: one from this device or one from the gallery. Only `id` is always there.
@@ -66,6 +73,8 @@ function voiceDay(day) {
  * @property {number} [size]
  * @property {string | null} [team]
  * @property {string | null} [parent]
+ * @property {boolean} [parentPublic]
+ * @property {boolean} [shared]
  * @property {string | null} [end]
  * @property {string} [proof]
  * @property {boolean} [alive]
@@ -82,7 +91,7 @@ function voiceDay(day) {
 const WIN = ['#EFE6D2', '#BFD6EE', '#7FAEDD', '#1F5FA8', '#12305C'];
 const LOSE = ['#EFE6D2', '#F1C9B8', '#E08E6F', '#C8553D', '#6E2415'];
 const SPEED = 20; // generations per second while the result plays out
-const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const motion = matchMedia('(prefers-reduced-motion: reduce)');
 // Bigger and slower (for seniors, and anyone who likes it calm): bigger words and squares, worlds that run slower, and
 // calm mode on. A setting kept on this device; https://gameoflife.digital/?slow=1 switches it on (and ?slow=0 off).
 {
@@ -92,14 +101,15 @@ const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
     try { const u = new URL(location.href); u.searchParams.delete('slow'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } catch { /* not allowed here */ }
   }
 }
-let calm = reducedMotion || store.slow(); // calm mode: no motion. The system's wish, or Bigger and slower.
+let calm = motion.matches || store.slow(); // calm mode: no motion. The system's wish, or Bigger and slower.
 const slowFactor = () => (store.slow() ? 2.5 : 1); // how much slower worlds run in Bigger and slower
 const applySlow = () => {
-  calm = reducedMotion || store.slow();
+  calm = motion.matches || store.slow();
   document.documentElement.classList.toggle('slow', store.slow());
   document.documentElement.classList.toggle('calm', calm);
 };
 applySlow();
+motion.addEventListener('change', applySlow);
 const invite = new URLSearchParams(location.search).get('invite');
 
 // The page's own elements (index.html) are always there. The few made later (Pip, the play button, the player's menu)
@@ -389,12 +399,12 @@ let galleryTimer; // a gallery game playing in its detail view
 const setPlayer = (p) => { player = p; drawFab(); };
 
 // ---------- Pip the Bot ----------
-// Pip floats on every page and opens the chat. Pip himself stays white; only the ring around him changes with the game:
+// Pip opens the chat only for an adult player. Pip himself stays white; only the ring around him changes with the game:
 // a quiet silver ring while nobody plays (or when Beep keeps winning), a ring in the player's team colour most of the
 // time, and a turning rainbow ring when the player has just won or wins nearly always.
 /** @type {Record<string, string>} */
 const TEAM_TINTS = { red: '#F4C4C4', green: '#B4E2C6', blue: '#B5CFEE' };
-const owner = () => { const me = store.current(); return me ? me.id : 'device'; };
+const canChat = () => !!store.current()?.pin && isAdult(store.current()) && !youngDoor && !['new', 'who', 'pip'].includes(currentRoute());
 function pipLook() {
   const me = store.current();
   if (!me || me.gate !== 'ok' || !me.team) return { look: 'white', why: t('Pip is waiting for a player with a team.') };
@@ -406,9 +416,10 @@ function pipLook() {
 }
 function drawPipBot() {
   let bot = $('pipbot');
+  const me = store.current();
+  if (!me || !canChat() || ['credits', 'finale'].includes(currentRoute())) { closeChat(); bot?.remove(); return; }
   if (!bot) { bot = el('button', { id: 'pipbot', class: 'pipbot', type: 'button', onclick: () => (chat ? closeChat() : openChat()) }); document.body.append(bot); }
-  const me = store.current(), { look, why } = pipLook(), unread = inbox.unread(owner());
-  bot.hidden = !!(me && me.gate === 'young') || location.hash === '#pip';
+  const { look, why } = pipLook(), unread = inbox.unread(me.id);
   bot.className = `pipbot pip-ring look-${look}`;
   const team = look === 'colour' && me && TEAM_COLORS[/** @type {string} */ (me.team)] ? me.team : null; // only this look wears the team's colours
   bot.style.setProperty('--ring-a', team ? TEAM_COLORS[team] : '');
@@ -420,12 +431,12 @@ function drawPipBot() {
   if (badge) { badge.textContent = unread ? String(Math.min(unread, 99)) : ''; badge.hidden = !unread; }
 }
 
-// The conversation, as a chat window or as the inbox page. Messages live on this device (inbox.js).
-// A message goes through two checks before anything leaves the device: unkind words are answered by Pip right here,
-// and so is anything that sounds like someone needs help. The rest goes to ChatGPT through our server.
+// The inbox stores the visible thread locally. Only an unlocked adult's current
+// conversation can supply reviewed context to a new live question.
 /** @param {string} who @param {boolean} [page] */
 function chatBox(who, page = false) {
-  inbox.once(who, 'welcome', t('Hi, I am {name}, your Pip the Bot on this device. Tap me any time to talk. Our messages stay on this device.', { name: pipName() }));
+  const me = /** @type {Player} */ (store.current());
+  inbox.once(who, 'welcome', t('Hi! I am Pip the Bot. Ask me about the game, the teams or the rules of Life.'));
   let thinking = false;
   const list = el('ol', { class: 'chat-list' + (page ? ' page' : ''), 'aria-live': 'polite', 'aria-label': t('Messages') });
   const paint = () => {
@@ -438,28 +449,74 @@ function chatBox(who, page = false) {
   let shown = false;
   const stop = inbox.onChange(() => { if (list.isConnected) { shown = true; paint(); } else if (shown) stop(); });
   const input = /** @type {HTMLInputElement} */ (el('input', { type: 'text', maxlength: 500, autocomplete: 'off', enterkeyhint: 'send', placeholder: t('Write to Pip…'), 'aria-label': t('Your message to Pip') }));
+  const client = createPipClient(me, () => list.isConnected && canChat() && store.current() === me && me.id === who);
+  const balance = el('div', { class: 'chat-balance', role: 'status', 'aria-atomic': 'true' });
+  /** @param {boolean} quiz */
+  const walletLink = (quiz, label = quiz ? t('Take the quiz') : t('Sign in')) => el('a', { class: 'chat-all', href: '#wallet', text: label, onclick: () => {
+    keepOpen = quiz ? 'wallet' : 'google';
+    closeChat();
+    if (currentRoute() === 'wallet') render();
+  } });
+  /** @param {string} [walletId] */
+  const refresh = async (walletId) => {
+    if (!client.open()) return;
+    const pending = client.refresh(walletId);
+    showBalance();
+    await pending;
+    if (client.open()) showBalance();
+  };
+  function showBalance() {
+    const state = client.state();
+    const handbook = t('Pip can answer questions from the handbook. Try one of the prepared questions.');
+    if (state === 'sign-in') balance.replaceChildren(t('Sign in to ask Pip a new question. Prepared questions are always free.'), walletLink(false));
+    else if (state === 'quiz') balance.replaceChildren(handbook, walletLink(true));
+    else if (state === 'checking') balance.replaceChildren(t('Pip is thinking…'));
+    else if (state === 'unavailable') balance.replaceChildren(t('Live chat is unavailable. Try a prepared question.'), button(t('Try again'), () => refresh()));
+    else if (state === 'verify') {
+      const wallets = availableWallets();
+      const controls = wallets.length ? wallets.map(w => button(w.name, () => refresh(w.id)))
+        : [walletLink(true, t('Cosmos wallet'))];
+      balance.replaceChildren(el('details', { open: !!client.notice }, [
+        el('summary', { text: t('Verify testnet grant') + ' · Neutron' }),
+        el('p', { text: 'pion-1 · ' + plain('One test dukát unlocks five new answers today. Signing sends no funds.') }),
+        el('p', { text: plain('The testnet service receives your public wallet address. The transfer is public and permanent.') }),
+        el('p', { text: plain('We never ask for your secret words.') }),
+        el('div', { class: 'chat-wallets' }, controls),
+      ]), client.notice);
+    } else balance.replaceChildren(t('New answers left today: {n}', { n: client.remaining }), state === 'empty' ? handbook : '');
+  }
+  queueMicrotask(() => { shown = list.isConnected; if (shown) void refresh(); else stop(); });
+  const suggestion = el('button', { type: 'button', class: 'chat-suggestion' });
+  const suggest = (/** @type {unknown} */ id) => {
+    const topic = pipTopic(id) || PIP_FAQ[0];
+    const question = t(topic.question);
+    suggestion.replaceChildren(el('span', { text: t('Ask Pip') }), el('strong', { text: question }));
+    suggestion.onclick = () => { void talk(question); };
+  };
+  suggest(inbox.thread(who).at(-1)?.next);
   /** @param {string} raw */
   const talk = async (raw) => {
+    if (thinking || !client.open()) return;
     const text = raw.replace(/\s+/g, ' ').trim().slice(0, 500);
     if (!text) return;
-    inbox.add(who, 'you', text);
-    if (needsCare(text)) return inbox.add(who, 'pip', t(PIP_CARE));
-    if (rudeText(text)) return inbox.add(who, 'pip', t(PIP_UNKIND));
-    thinking = true; sendButton.disabled = true; paint();
-    let answer = null, resting = /** @type {string | null | undefined} */ (undefined);
-    try {
-      const r = await api.pipChat(inbox.thread(who).slice(-12).map(({ from, text: m }) => ({ from, text: m })), language(), pipName());
-      // The server's fixed safe line (the second check said no) is shown in the player's language.
-      answer = r.moderated === 'care' ? t(PIP_CARE) : r.moderated === 'unkind' ? t(PIP_UNKIND) : r.reply === PIP_RETHINK ? t(PIP_RETHINK) : r.reply;
-      if (r.voiceless) resting = r.voiceless.until;
-    } catch { /* offline: Pip answers from his own words */ }
-    thinking = false; sendButton.disabled = false;
-    // The month's money for Pip's voice is spent: he says so once, with the day it comes back, then uses his own words.
+    const turn = inbox.add(who, 'you', text);
+    const stillHere = () => inbox.thread(who).some(m => m.id === turn.id);
+    thinking = true; sendButton.disabled = true; suggestion.setAttribute('aria-disabled', 'true'); paint();
+    const result = await client.ask(text, stillHere);
+    thinking = false; sendButton.disabled = false; suggestion.removeAttribute('aria-disabled');
+    if (!client.open()) return;
+    if (!result || !stillHere()) { paint(); showBalance(); return; }
+    const { resting, next, answer } = result;
     if (resting !== undefined && voiceless.said !== resting) {
       voiceless.said = resting;
       inbox.add(who, 'pip', t(PIP_VOICELESS[voiceless.turn++ % PIP_VOICELESS.length], { date: voiceDay(resting) }));
     }
-    inbox.add(who, 'pip', answer || t(pipAnswer(text), { season: seasonWords() }));
+    suggest(next);
+    const reply = inbox.add(who, 'pip', answer, { next });
+    void result.suggestion?.then(id => {
+      if (client.open() && inbox.thread(who).at(-1)?.id === reply.id) suggest(id);
+    });
+    showBalance();
   };
   // While Pip is answering, Send waits; what you type stays in the box.
   const sendButton = /** @type {HTMLButtonElement} */ (el('button', { class: 'btn primary', type: 'submit', text: t('Send') }));
@@ -467,17 +524,20 @@ function chatBox(who, page = false) {
   paint();
   // Pip says who speaks for him before anyone writes to him (the AI Act's transparency, Art. 50).
   return { el: [el('p', { class: 'chat-note chat-ai', text: t('Pip speaks through ChatGPT for now; one day he hopes to have his own voice, trained on the DAO’s nodes.') }), list,
-    el('p', { class: 'chat-note', text: t('When ChatGPT answers for Pip, your message goes to OpenAI and the game keeps nothing. Never share personal details.') }), form], focus: () => input.focus() };
+    suggestion, balance,
+    el('p', { class: 'chat-note', text: t('ChatGPT answers through OpenAI. Your recent messages may be sent there. Pip remembers only prepared questions and answers in Firebase. Never share personal details.') }), form], focus: () => suggestion.focus() };
 }
 /** @type {HTMLElement | null} */
 let chat = null;
 function openChat() {
   closeChat();
-  const { look } = pipLook(), me = store.current(), box = chatBox(owner());
-  const sheet = el('section', { class: 'card pipchat', role: 'dialog', 'aria-label': t('Chat with Pip the Bot'), onkeydown: (e) => { if (/** @type {KeyboardEvent} */ (e).key === 'Escape') closeChat(); } }, [
+  const me = store.current();
+  if (!me || !canChat()) return;
+  const { look } = pipLook(), box = chatBox(me.id);
+  const sheet = el('section', { class: 'card pipchat', role: 'dialog', 'aria-label': t('Chat with Pip the Bot'), onkeydown: (e) => { if (/** @type {KeyboardEvent} */ (e).key === 'Escape') closeChat(true); } }, [
     el('header', { class: 'chat-head' }, [
       el('span', { class: `chat-face pip-ring look-${look}`, style: look === 'colour' && me && TEAM_COLORS[/** @type {string} */ (me.team)] ? `--ring-a:${TEAM_COLORS[/** @type {string} */ (me.team)]};--ring-b:${TEAM_TINTS[/** @type {string} */ (me.team)]}` : null }, el('span', { class: 'pipbot-face', html: pipFace(pipName(), '#FFFFFF') })),
-      el('div', { class: 'chat-title' }, [el('strong', { text: pipName() }), el('small', { text: t('Pip the Bot. ChatGPT answers and keeps the talk kind.') })]),
+      el('div', { class: 'chat-title' }, [el('strong', { text: pipName() }), el('small', { text: t('Pip the Bot is coming.') })]),
       el('button', { class: 'theme', type: 'button', 'aria-label': t('Close'), text: '×', onclick: () => closeChat(true) }),
     ]),
     ...box.el,
@@ -548,17 +608,24 @@ const faceOf = (p) => (p.declaredAi ? 'ai' : PLAYER_KINDS.includes(p.kind) ? p.k
 let shutPin = () => {}; // closes the PIN dialog that is open, if one is: a page that changes under it takes it away
 /** @param {Player} player @param {() => unknown} then */
 function unlock(player, then) {
+  if (!store.list().includes(player)) return;
   if (!player.pin) return then();
   shutPin();
   const note = el('p', { class: 'error', role: 'alert', hidden: true });
   let busy = false, release = () => {};
-  const close = () => { veil.remove(); release(); shutPin = () => {}; };
+  const opener = document.activeElement;
+  const close = () => {
+    veil.remove(); release(); shutPin = () => {};
+    if (opener instanceof HTMLElement && opener.isConnected) opener.focus({ preventScroll: true });
+  };
   /** @param {string} digits */
   const tryIt = async (digits) => {
     if (busy) return;
     busy = true;
-    const r = await checkPin(player, digits);
-    store.save(); busy = false;
+    const r = await store.checkPin(player, digits);
+    busy = false;
+    // A cancelled or replaced check can still update lockout counters, but can never unlock a profile.
+    if (!veil.isConnected || shutPin !== close || youngDoor) return;
     if (r.ok) { close(); return then(); }
     note.textContent = r.lockedFor ? t('Too many wrong tries. Try again in {s} seconds.', { s: Math.ceil(r.lockedFor / 1000) }) : t('That is not the PIN. Try again.');
     note.hidden = false; boxes.wrong(); boxes.clear(); boxes.focus();
@@ -582,16 +649,22 @@ function unlock(player, then) {
 /** @param {Player} p */
 const enterAs = (p) => unlock(p, () => {
   if (store.current() && /** @type {Player} */ (store.current()).id !== p.id) { settleRun(); resetGame(); }
-  store.signIn(p.id);
-  const enter = () => go(p.gate === 'ok' ? 'play' : 'pip');
-  if (p.gate === 'ok' && game.played) showIntro(enter); else enter();
+  if (youngDoor || store.signIn(p.id, p) !== p) return;
+  // Only resume a pending browser return after the initiating player has unlocked this visit.
+  if (p.pin && isAdult(p) && inApp()) {
+    resumeSignIn(p.id).then((r) => { if (r) signedIn(p, r, howSignedIn(r)); }).catch(() => {});
+  }
+  if (isAdult(p) && signingUp(p)) welcoming = p;
+  go(isAdult(p) ? 'play' : 'pip');
 });
-// Signing in, three ways, all to the same kind of account: Google (Google checks the password and its two-step
+// Each provider has its own identity. An existing Google account is never silently linked by e-mail.
+// Firebase uses the browser with a separate 18+ check. The other options are Google (password and two-step
 // verification), MetaMask (the wallet signs a plain message), or a name and a password with no e-mail. The server
 // keeps a keyed hash of the Google number, the address or the name, the player's tag and number, and the bot-check
 // verdict. Never an e-mail, a real name or a photo. The same account opens the forum and the wiki (sso.html).
-/** @param {Player} me @param {import('./api.js').SignIn} r @param {'google' | 'metamask' | 'password'} how */
+/** @param {Player} me @param {import('./api.js').SignIn} r @param {'google' | 'metamask' | 'password' | 'firebase'} how */
 function signedIn(me, r, how) {
+  if (store.current() !== me || !isAdult(me) || !me.pin || youngDoor) return;
   // Signing in shares nothing by itself: the sharing box stays as the player left it, unticked for a new player.
   Object.assign(me, { session: r.session, sessionUntil: r.expiresAt, tag: r.tag, userId: r.userId, signedInWith: how });
   store.save();
@@ -600,6 +673,50 @@ function signedIn(me, r, how) {
   if (back && back.startsWith(location.origin + '/sso.html')) { sessionStorage.removeItem('sso.return'); location.href = back; return; }
   render();
 }
+// No fetch until an unlocked adult opens the panel. Discard both the view and
+// any pending response when the person closes it or hands the device over.
+/** @param {Player} me */
+function sharedWorlds(me) {
+  const panel = el('details', { class: 'shared-worlds' }, el('summary', { text: t('Shared world details') }));
+  const body = el('div', {});
+  panel.append(body);
+  let request = 0;
+  const load = async () => {
+    const id = ++request, session = me.session;
+    const active = () => id === request && panel.isConnected && panel.hasAttribute('open') &&
+      store.current() === me && me.session === session && !youngDoor && isAdult(me);
+    body.replaceChildren();
+    if (!session || !active()) return;
+    body.append(el('p', { role: 'status', text: t('Loading the gallery…') }));
+    try {
+      const { worlds } = await api.accountWorlds(session);
+      if (!active()) return;
+      if (!worlds.length) {
+        body.replaceChildren(el('p', { role: 'status', text: t('No saved world details yet.') }));
+        return;
+      }
+      let at = 0;
+      const card = el('div', { 'aria-live': 'polite', 'aria-atomic': 'true' });
+      const back = button(t('Back'), () => show(at - 1));
+      const next = button(t('Next'), () => show(at + 1));
+      function show(/** @type {number} */ n) {
+        if (!active() || n < 0 || n >= worlds.length) return;
+        at = n;
+        const { id, facts, root } = worlds[at];
+        card.replaceChildren(el('p', { class: 'progress', text: id + ' · ' + (at + 1) + ' / ' + worlds.length }), factsView(facts));
+        if (root) card.append(el('p', { class: 'soft', text: '◈ ' + root + ' · ' + t('Wallet preview only. Nothing was minted.') }));
+        back.toggleAttribute('disabled', at === 0);
+        next.toggleAttribute('disabled', at + 1 === worlds.length);
+      }
+      body.replaceChildren(card);
+      if (worlds.length > 1) body.append(el('div', { class: 'actions' }, [back, next]));
+      show(0);
+    } catch { if (active()) body.replaceChildren(button(t('Try again'), load)); }
+  };
+  panel.addEventListener('toggle', load);
+  return panel;
+}
+
 /** @param {Player} me */
 function accountOptions(me) {
   if (me.session) {
@@ -607,19 +724,49 @@ function accountOptions(me) {
     return [el('p', { class: 'unlocked', 'aria-hidden': 'true' }, [el('span', { class: 'key-art', html: keyArt(KEY_COLOURS[me.signedInWith || 'google']) }), el('span', { class: 'stamp', text: t('Unlocked!') })]),
       el('p', { class: 'hint', text: google ? t('Signed in with Google. Your shared games are kept as player {id}.', { id: me.userId || '…' }) : t('Signed in. Your shared games are kept as player {id}.', { id: me.userId || '…' }) }),
       el('p', { class: 'soft', text: t('Bot check: {v}.', { v: VERDICT_TEXT()[(me.humanCheck && me.humanCheck.verdict) || 'unchecked'] }) }),
+      sharedWorlds(me),
       el('div', { class: 'actions' }, button(google ? t('Sign out of Google') : t('Sign out'), async () => { try { await api.signOut(/** @type {string} */ (me.session)); } catch {} me.session = null; me.share = false; me.signedInWith = null; store.save(); render(); }, 'clay'))];
   }
   const human = () => me.humanCheck && me.humanCheck.proof;
+  const firebase = el('div', { hidden: true });
+  const current = () => firebase.isConnected && store.current() === me && !me.session && isAdult(me) && !!me.pin && !youngDoor;
+  remoteConfig().then(c => {
+    if (!c.firebaseAuth || !current()) return;
+    const message = el('p', { class: 'soft', role: 'status' });
+    const sign = button(t('Sign in') + ' · Firebase', async () => {
+      if (!current() || sign.hasAttribute('disabled')) return;
+      sign.setAttribute('disabled', '');
+      message.textContent = t('Signing in…');
+      try {
+        if (inApp()) {
+          const result = await signInThroughBrowser({ human: human(), playerId: me.id });
+          if (current()) signedIn(me, result, howSignedIn(result));
+          return;
+        }
+        const token = await firebaseCredential(current, store.slow());
+        if (!token || !current()) { message.textContent = ''; return; }
+        const result = await api.signInWithFirebase(token, human());
+        if (current()) signedIn(me, result, 'firebase');
+        else await api.signOut(result.session).catch(() => {});
+      } catch {
+        message.textContent = t('Sign-in was cancelled or failed. Try again.');
+      } finally { sign.removeAttribute('disabled'); }
+    }, 'primary');
+    firebase.append(el('div', { class: 'actions' }, sign),
+      el('small', { class: 'soft', text: [t('Email'), 'Google', t('Phone')].join(' · ') }), message);
+    firebase.hidden = false;
+  });
   const box = el('div', { class: 'google-box' }), note = el('p', { class: 'soft', role: 'status' });
   if (inApp()) {
     // In the Android app Google refuses its button (a WebView), so the phone's own browser signs in and hands the app
     // a one-time code (public/app-bridge.js, server/app-link.js). The browser page also offers a name and a password.
     box.append(button(t('Sign in with Google'), async () => {
       note.textContent = t('Signing in…');
-      try { const r = await signInThroughBrowser({ human: human() }); signedIn(me, r, howSignedIn(r)); }
+      try { const r = await signInThroughBrowser({ human: human(), playerId: me.id }); signedIn(me, r, howSignedIn(r)); }
       catch (error) { note.textContent = /** @type {{ reason?: string }} */ (error).reason === 'cancelled' ? '' : t('Google sign-in did not work. Try again later.'); }
     }, 'primary'));
   } else remoteConfig().then((c) => {
+    if (!box.isConnected) return;
     if (!c.googleClientId) { note.textContent = t('Coming soon'); return; }
     googleButton(box, c.googleClientId, async (credential) => {
       note.textContent = t('Signing in…');
@@ -691,12 +838,12 @@ function accountOptions(me) {
       el('details', {}, [el('summary', { text: t('Forgot the password?') }), el('label', { for: 'account-code', text: t('Recovery code') }), code,
         el('p', { class: 'soft', text: t('Type the new password in the box above.') }), el('div', { class: 'actions' }, button(t('Set the new password'), recover))]),
       passNote]));
-  return [el('h3', { class: 'key-title', text: t('Pick a key') }), keyRing, panels.google, panels.metamask, panels.password];
+  return [el('h3', { class: 'key-title', text: t('Pick a key') }), firebase, keyRing, panels.google, panels.metamask, panels.password];
 }
 // The three keys, each its own colour; a small drawn key in the game's sticker style.
 /** How a sign-in through the phone's browser was made, for the key it shows. @param {import('./api.js').SignIn & { method?: unknown }} r */
-const howSignedIn = (r) => (r.method === 'metamask' || r.method === 'password' ? r.method : 'google');
-const KEY_COLOURS = /** @type {Record<string, string>} */ ({ google: '#1F5FA8', metamask: '#E2761B', password: '#1F7A45' });
+const howSignedIn = (r) => (r.method === 'firebase' || r.method === 'metamask' || r.method === 'password' ? r.method : 'google');
+const KEY_COLOURS = /** @type {Record<string, string>} */ ({ google: '#1F5FA8', firebase: '#674193', metamask: '#E2761B', password: '#1F7A45' });
 /** @param {string} colour */
 const keyArt = (colour) => `<svg viewBox="0 0 64 32" aria-hidden="true"><circle cx="14" cy="16" r="11" fill="${colour}" stroke="#1E2A44" stroke-width="3"/><circle cx="14" cy="16" r="4" fill="#FBF6EA" stroke="#1E2A44" stroke-width="2"/><path d="M25 16h33M48 16v8M56 16v6" fill="none" stroke="#1E2A44" stroke-width="5" stroke-linecap="round"/><path d="M25 16h33M48 16v8M56 16v6" fill="none" stroke="${colour}" stroke-width="2.5" stroke-linecap="round"/></svg>`;
 /** @returns {Record<string, string>} */
@@ -749,7 +896,7 @@ function runTour(route, { brief = false } = {}) {
     home: [step('.btn.go', t('New game'), t('Start here. The game asks who is playing, or helps you make a player.')), step('.howto', t('How to play'), t('Short guides: the rules, every button explained, and Pip’s friends.'))],
     who: [step('.picks', t('Who is playing?'), t('Pick your player, or make a new one. Several people can share one device.'))],
     play: game.screen === 'opponent' ? [step('.picks', t('Who do you play against?'), t('Beep, the AI, always bets against you. Or take on a board another player drew.'))]
-      : game.screen === 'predict' ? [step('.hud-main', t('Your prophecy'), t('Will life go on, or die out? Choose once. Beep takes the other side.')), guide('.btn.arrow.prev', t('Previous level'), 'bar.prev'), guide('.quit', t('End game'), 'bar.end')]
+      : game.screen === 'predict' ? [step('.forecast-choices', t('Your prophecy'), t('Choose a prediction, then press Play.')), guide('.btn.arrow.prev', t('Previous level'), 'bar.prev'), guide('.quit', t('End game'), 'bar.end')]
         : game.screen === 'result' && game.run && !game.run.done ? [step('.playpad', t('Pause'), t('Stop the world for a moment, and let it run again.')), guide('.btn.arrow.next', t('Skip to the end'), 'bar.skip'), guide('.quit', t('End game'), 'bar.end')]
           : game.screen === 'result' ? [step('.scoreline, .stats', t('The score'), t('Your wins against Beep, and a face for how it is going.')), guide('#hud', t('After the game'), 'bar.after')]
             : round ? drawing : [],
@@ -778,7 +925,7 @@ function firstTour() {
   tourQueued = true;
   setTimeout(() => {
     tourQueued = false;
-    if (beenToured() || touring() || currentRoute() !== 'play' || game.screen !== 'draw8' || game.preview || !$('intro').hidden || !$('splash').hidden) return;
+    if (beenToured() || touring() || currentRoute() !== 'play' || game.screen !== 'draw8' || game.preview || !$('intro').hidden) return;
     runTour('play', { brief: true });
   }, 700);
 }
@@ -793,8 +940,6 @@ const column = (children, cls = '') => el('div', { class: `column ${cls}` }, chi
 // How a player is remembered: any of three kinds, picked in order like every question (first green, second orange,
 // third red and green). Crypto is for adults only.
 const PROFILE_KINDS = [['anonymous', 'Anonymous profile'], ['crypto', 'Crypto profile'], ['public', 'Public profile']];
-/** @param {Player | null} p */
-const isAdult = (p) => !!p && !!p.ageGroup && p.ageGroup !== '16-17';
 // The translations were written when the game was for 16 and over. The age in a sentence follows MIN_AGE, in each
 // language's own digits, so the 35 translations stay true without being written again.
 /** @param {string} text */
@@ -825,7 +970,7 @@ function kindPicker(initial, onChange, { allowCrypto = true } = {}) {
 
 // How a player appears on the leaderboard: their public nickname or made-up name, then their player number.
 /** @param {Player} me */
-const boardName = (me) => { const base = (kindsOf(me).includes('public') && me.name) || handleFor(me.tag); return me.userId ? `${base.replace(/\s+\d+$/, '').replace(/\s+/g, '')}_${me.userId}` : base; };
+const boardName = (me) => publicIdentity(me).handle;
 // ---------- state ----------
 /**
  * A board on the screen that a running world or drawing is shown on.
@@ -833,7 +978,7 @@ const boardName = (me) => { const base = (kindsOf(me).includes('public') && me.n
  * @typedef {BoardView & { mosaic: (levels: string, right: boolean) => void }} WorldView
  * @typedef {{ view: BoardView, gen?: HTMLElement, status?: HTMLElement }} LiveBoard what the timers repaint while a board runs
  * @typedef {{ alive: Preview['alive'], population: number, gen: number }} Hint what a drawing did on its own
- * @typedef {{ id: string, end: string, level: number, size: number, team: string | null | undefined, name: string | null }} ParentWorld
+ * @typedef {{ id: string, isPublic: boolean, end: string, level: number, size: number, team: string | null | undefined, name: string | null }} ParentWorld
  * @typedef {{ guess?: Guess | null, from: string }} Versus
  */
 /**
@@ -863,14 +1008,17 @@ const game = { screen: 'opponent', versus: null, lead: null, small: new Uint8Arr
   hint: { draw8: null, draw16: null }, preview: null, played: 0, replaying: false, paused: false,
   level: 0, parent: null, rival: 'beep' }; // level: 0 for a new world, 1 and up for a continued one; parent: the world it grows from; rival: the opponent last chosen
 // versus: the other player's finished game when playing against a human, otherwise null (playing Pip) // hint: what each drawing did on its own; preview: the one running now
-let redirectTimer = /** @type {Timer | undefined} */ (undefined), showTimer = /** @type {Timer | undefined} */ (undefined); // leaving for the children's site; the heroes' presentation
+let showTimer = /** @type {Timer | undefined} */ (undefined); // the heroes' presentation
 let boardTab = 'teams'; // which of the four leaderboards is showing
 /** @type {string[]} */
 let galleryKinds = []; // the gallery's filters: 'crypto', 'public', 'device'; none means everyone
 let firstRun = false; // true while a first-time visitor is choosing a language
 /** @type {string | null} */
 let langGroup = null; // the language group the visitor has opened on the language page
-let homeSeen = false; // the home screen's opening animation plays once per visit
+let choosing = false; // a fragment or a new tab cannot open the list of local players
+let practiceAllowed = false; // valid only while this practice page stays open
+let disposePage = () => {};
+const returning = store.creditsSeen(); // completing the film does not make this a return visit
 let bookPage = 0; // the page open in the little book
 let shown = 'home'; // the page on the screen. Not always the address: a new player is led to the questions first
 // A player who is being made: the answers to the first five questions, kept until the device goes back to the first
@@ -886,7 +1034,6 @@ let shown = 'home'; // the page on the screen. Not always the address: a new pla
  * @property {string} name
  * @property {string | null | undefined} nameToken the server's approval of a public nickname
  * @property {string | null} id the player, once made
- * @property {string} [gate] 'ok' or 'young', once the year is known
  * @property {string} [band] the age group, once the year is known
  */
 /** @type {Draft | null} */
@@ -895,9 +1042,9 @@ let draft = null;
 let answer = null; // "what matters to you most" while it is being answered: the picks, and whether they are shared
 /** @type {string | null} */
 let keepOpen = null; // which way of keeping a player is unfolded on the last question
-/** @type {'kids' | 'teens' | null} */
+/** @type {'kids' | 'teens' | 'both' | null} */
 let youngDoor = null; // Pip's place for a player just found too young: the garden under 13, the workshop from 13 to 17. Memory only
-const stopTimers = () => { clearTimeout(redirectTimer); clearTimeout(showTimer); clearInterval(galleryTimer); clearInterval(tileTimer); tileStop = null; };
+const stopTimers = () => { clearTimeout(showTimer); clearInterval(galleryTimer); clearInterval(tileTimer); tileStop = null; };
 
 // ---------- mosaics ----------
 /** @param {HTMLCanvasElement} canvas @param {string | null | undefined} levels @param {boolean} right */
@@ -917,6 +1064,19 @@ function mosaicCanvas(levels, right, label, cls = '') {
 /** @param {{ right: boolean }} m */
 const outcomeLabel = (m) => (m.right ? t('The player won') : t('{ai} won', { ai: AI_NAME }));
 
+function paintStorage() {
+  const top = document.querySelector('.page > .top');
+  if (!(top instanceof HTMLElement)) return;
+  document.documentElement.classList.toggle('unsaved', store.persistence() !== 'saved');
+  showPersistence(top, !!youngDoor, () => {
+    if (store.retrySave()) {
+      if (shown === 'play' && game.last) render();
+      view.focus({ preventScroll: true });
+    } else announce(t('Could not save your changes on this device.'));
+  });
+}
+store.onPersistence(paintStorage);
+
 // ---------- header ----------
 // The game's status: the snakes and the line under the name. Cheap, and safe to refresh many times a second.
 /** @type {number | null} */
@@ -928,7 +1088,7 @@ function status(route) {
   const fraction = playing ? /** @type {Record<string, number>} */ ({ opponent: 0.15, pick: 0.25, worlds: 0.25, draw8: 1 / 3, draw16: 2 / 3, predict: 1, result: 1 })[game.screen] : 1;
   const mini = $('mini');
   if (fraction !== ringFraction) { mini.innerHTML = snakeRing(fraction, { label: t('Two snakes in a ring, each biting the other’s tail') }); ringFraction = fraction; }
-  let text = me ? (me.name || t('Player')) : '';
+  let text = playing ? '' : locationLabel(route);
   /** @type {boolean | null} */
   let ahead = null, spinning = false;
   if (playing) {
@@ -950,15 +1110,38 @@ function status(route) {
 // The two bars. Rebuilt when the page changes, never while a board is running, so a press is never lost.
 /** @param {string} route */
 function chrome(route) {
-  const me = store.current();
+  const active = store.current();
+  const me = active?.pin ? active : null;
   ringFraction = null; // the language may have changed
   status(route);
+  paintStorage();
+  const brand = document.querySelector('.top .brand');
+  const label = brand?.querySelector('.name');
+  if (label) label.textContent = route === 'home' || route === 'pip' ? t('Violet Night') : t('Home');
+  if (route !== 'pip') {
+    brand?.setAttribute('href', '#home');
+    brand?.setAttribute('aria-label', route === 'home' ? t('Violet Night') : t('Back to Home'));
+  }
+  if (route === 'pip') {
+    brand?.removeAttribute('aria-label');
+    // No game controls or profile names on the children's landing page, including in the keyboard order.
+    document.querySelector('.top .brand')?.removeAttribute('href');
+    $('nav').replaceChildren(); $('user').replaceChildren(); $('usermenu')?.remove();
+    $('hud').replaceChildren(); $('hud').hidden = true;
+    drawPipBot(); drawFab();
+    document.documentElement.lang = baseLanguage();
+    document.documentElement.dir = RTL_LANGUAGES.includes(baseLanguage()) ? 'rtl' : 'ltr';
+    document.body.classList.add('night');
+    repaintSoup();
+    return;
+  }
 
   const items = [['play', t('Play')], ['games', t('Pip’s games')], ['inbox', t('Inbox')], ['gallery', t('Gallery')], ['leaderboard', t('Leaderboard')], ['invite', t('Invite')], ['donate', t('Donate')], ['about', t('About')]];
   // A little picture before every page's name, so the menu reads at a glance.
   /** @type {Record<string, string>} */
   const NAV_ICON = { play: '🎲', games: '🎮', inbox: '💬', gallery: '🖼️', leaderboard: '🏆', invite: '💌', donate: '☕', about: '🔒' };
-  $('nav').replaceChildren(...items.map(([r, label]) => el('a', { href: '#' + r, 'aria-current': r === route ? 'page' : null, 'data-tip': t(handbookText('nav.' + r)) }, [el('span', { class: 'nav-icon', 'aria-hidden': 'true', text: NAV_ICON[r] }), label,
+  const playRoute = me ? 'play' : 'practice';
+  $('nav').replaceChildren(...items.filter(([r]) => isAdult(me) || !['inbox', 'donate'].includes(r)).map(([r, label]) => el('a', { href: '#' + (r === 'play' ? playRoute : r), 'aria-current': r === route ? 'page' : null, 'data-tip': t(handbookText('nav.' + r)) }, [el('span', { class: 'nav-icon', 'aria-hidden': 'true', text: NAV_ICON[r] }), label,
     r === 'inbox' ? el('span', { class: 'inbox-badge', hidden: true, 'aria-label': t('new messages') }) : null])),
     // The community: the forum and the guide, on their own page for adults (community.html), with their demos until they run.
     el('a', { href: 'community.html', 'data-tip': t(handbookText('nav.community')) }, [el('span', { class: 'nav-icon', 'aria-hidden': 'true', text: '🏛️' }), t('Community')]));
@@ -966,7 +1149,7 @@ function chrome(route) {
   const night = document.documentElement.dataset.theme === 'night';
   const themeButton = el('button', { class: 'theme', type: 'button', 'aria-label': night ? t('Switch to day') : t('Switch to night'), title: night ? t('Switch to day') : t('Switch to night'),
     html: night ? '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z" fill="currentColor"/></svg>',
-    onclick: () => { setTheme(night ? 'day' : 'night', true); chrome(shown); } });
+    onclick: () => { setTheme(night ? 'day' : 'night', true); chrome(shown); gearButton()?.focus({ preventScroll: true }); } });
   const playing_ = sound.isOn();
   const soundButton = el('button', { class: 'theme', type: 'button', 'aria-label': playing_ ? t('Turn music off') : t('Turn music on'), title: playing_ ? t('Turn music off') : t('Turn music on'),
     html: playing_ ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'
@@ -974,7 +1157,7 @@ function chrome(route) {
     onclick: toggleMusic });
   // The language switch: shows the language in use and opens a short menu to change it, from any page, at any time.
   /** @param {string} code */
-  const pickLanguage = (code) => { setLanguage(code); store.setLanguage(code); if (firstRun) { firstRun = false; showSplash(); go('home'); } else render(); };
+  const pickLanguage = (code) => { setLanguage(code); store.setLanguage(code); if (firstRun) { firstRun = false; go('home'); } else render(); };
   const languageMenu = /** @type {HTMLDetailsElement} */ (el('details', { class: 'lang-menu' }, [
     el('summary', { 'aria-label': t('Language') + ': ' + LANGUAGES[language()], title: t('Language') }, [el('span', { class: 'full', text: LANGUAGES[language()] }), el('span', { class: 'short', 'aria-hidden': 'true', text: (isAnimal(language()) ? LANGUAGES[language()] : language()).slice(0, 3).toUpperCase() })]),
     el('div', { class: 'lang-list' }, [
@@ -985,28 +1168,39 @@ function chrome(route) {
   const help = el('button', { class: 'theme help', type: 'button', 'aria-label': t('Help: a short tour of this page'), 'data-tip': t(handbookText('corner.help')), text: '?', onclick: () => { shutMenus(); runTour(route); } });
   const tune = el('button', { class: 'theme tune', type: 'button', 'aria-label': t('Settings'), 'data-tip': t(handbookText('corner.settings')), html: TUNE_ICON, onclick: () => { shutMenus(); openSettings(); } });
   for (const [node, key] of /** @type {[HTMLElement, string][]} */ ([[themeButton, 'theme'], [soundButton, 'music'], [languageMenu.querySelector('summary'), 'language']])) { node.removeAttribute('title'); node.setAttribute('data-tip', t(handbookText('corner.' + key))); }
-  // Two buttons sit in the corner. The gear opens the whole navigation: every page, then language, music, day
-  // and night, help and settings. Beep's face opens the player's own menu, right under it.
+  // The main drawer groups destinations and preferences. Player actions stay in their own menu.
   const nav = $('nav');
   nav.classList.remove('open');
+  nav.setAttribute('aria-label', t('Menu'));
   // Who is playing? The same four ages as the switch on Pip's other sites. Kids and teenagers have their own sites
   // (the game never links the other way); adults and seniors are both here, and Seniors is Bigger and slower.
   const slowNow = store.slow();
+  const community = nav.querySelector('a[href="community.html"]');
+  if (slowNow) community?.setAttribute('href', 'community.html?slow=1');
+  const music = el('a', { href: SITES.crossroads + '/music.html#view-' + (slowNow ? 'seniors' : 'adults') },
+    [el('span', { class: 'nav-icon', 'aria-hidden': 'true', text: '🎵' }), t('Music')]);
+  nav.insertBefore(music, community);
   /** @param {string} icon @param {string} label */
   const ageFace = (icon, label) => [el('span', { class: 'nav-age-icon', 'aria-hidden': 'true', text: icon }), el('span', { text: label })];
   /** @param {boolean} wantSlow */
-  const setAge = (wantSlow) => { if (store.slow() !== wantSlow) toggleSlow(); else shutMenus(); };
+  const setAge = (wantSlow) => {
+    if (store.slow() !== wantSlow) toggleSlow(); else shutMenus();
+    const menuButton = /** @type {HTMLElement | null} */ (document.querySelector('.theme.gear'));
+    menuButton?.focus({ preventScroll: true });
+  };
   const ages = el('div', { class: 'nav-ages', role: 'group', 'aria-label': t('Who is playing?'), 'data-tip': t(handbookText('corner.ages')) }, [
     el('span', { class: 'nav-ages-ask', 'aria-hidden': 'true', text: t('Who is playing?') }),
-    el('a', { class: 'nav-age', href: SITES.kids }, ageFace('🌱', t('Kids'))),
-    el('a', { class: 'nav-age', href: SITES.teens }, ageFace('🔧', t('Teens'))),
+    el('a', { class: 'nav-age', href: youthDestination(route, 'kids') }, ageFace('🌱', t('Kids'))),
+    el('a', { class: 'nav-age', href: youthDestination(route, 'teens') }, ageFace('🔧', t('Teens'))),
     el('button', { class: 'nav-age', type: 'button', 'aria-pressed': String(!slowNow), onclick: () => setAge(false) }, ageFace('🎮', t('Adults'))),
     el('button', { class: 'nav-age', type: 'button', 'aria-pressed': String(slowNow), onclick: () => setAge(true) }, ageFace('🫖', t('Seniors'))),
   ]);
   nav.append(ages, el('div', { class: 'nav-tools' }, [languageMenu, soundButton, themeButton, help, tune]));
-  const gear = el('button', { class: 'theme gear', type: 'button', 'data-tip': t(handbookText('corner.gear')), 'aria-label': t('Menu'), 'aria-expanded': 'false', 'aria-controls': 'nav', html: GEAR_ICON,
-    onclick: (e) => { e.stopPropagation(); const open = !nav.classList.contains('open'); shutMenus(); nav.classList.toggle('open', open); gear.setAttribute('aria-expanded', String(open)); if (open) /** @type {HTMLElement} */ (nav.querySelector('a')).focus({ preventScroll: true }); } });
-  nav.onclick = (e) => { if (/** @type {Element} */ (e.target).closest('a') && !/** @type {Element} */ (e.target).closest('.lang-list')) shutMenus(); };
+  const gear = el('button', { class: 'theme gear', type: 'button', 'data-tip': t(handbookText('corner.gear')), 'aria-label': t('Menu'), 'aria-expanded': 'false', 'aria-controls': 'nav', html: icon('menu'),
+    onclick: (e) => { e.stopPropagation(); const open = !nav.classList.contains('open'); shutMenus(); nav.classList.toggle('open', open); gear.setAttribute('aria-expanded', String(open)); if (open) { nav.scrollTop = 0; nav.querySelector('button')?.focus({ preventScroll: true }); } } });
+  groupNavigation(nav, route, () => { shutMenus(); gear.focus({ preventScroll: true }); });
+  const caption = el('span', { class: 'control-label', text: t('Menu') });
+  gear.append(caption);
   let userMenu = $('usermenu');
   if (!userMenu) { userMenu = el('div', { id: 'usermenu', class: 'usermenu' }); /** @type {Element} */ (document.querySelector('.page > .top')).append(userMenu); }
   userMenu.classList.remove('open');
@@ -1016,12 +1210,18 @@ function chrome(route) {
     el('p', { class: 'usermenu-name' }, [el('span', { class: 'dot', style: `background:${me.color}`, 'aria-hidden': 'true' }), el('span', { text: me.name || t('Player') })]),
     link('#players', t('Your player'), { 'aria-current': route === 'players' ? 'page' : null }),
     link('#inbox', t('Inbox')),
+    el('button', { type: 'button', text: t('Switch player'), 'data-tip': t('Choose player'), onclick: choosePlayer }),
     el('button', { type: 'button', class: 'usermenu-out', text: t('Log out'), onclick: () => { shutMenus(); endGame(); } }),
-  ] : [...(store.list().length ? [link('#who', t('Sign in'))] : []), link('#new', t('New player'))]));
-  const avatar = el('button', { class: 'theme beep', type: 'button', 'aria-label': me ? `${t('Your player')}: ${me.name || t('Player')}` : t('Sign in'), 'aria-expanded': 'false', 'aria-controls': 'usermenu',
+  ] : [el('button', { type: 'button', text: t('Choose player'), 'data-tip': t('Choose player'), onclick: choosePlayer }), link('#new', t('New player'))]));
+  const avatar = el('button', { class: 'theme beep', type: 'button', 'aria-label': me ? `${t('Your player')}: ${me.name || t('Player')}` : t('Player'), 'aria-expanded': 'false', 'aria-controls': 'usermenu',
     'data-tip': me ? t(handbookText('corner.player')) : t('Pick or make a player'), html: beepFace(me ? me.color : ''),
     onclick: (e) => { e.stopPropagation(); const open = !userMenu.classList.contains('open'); shutMenus(); userMenu.classList.toggle('open', open); avatar.setAttribute('aria-expanded', String(open)); if (open) /** @type {HTMLElement} */ (userMenu.querySelector('a, button')).focus({ preventScroll: true }); } });
-  $('user').replaceChildren(avatar, gear);
+  avatar.append(el('span', { class: 'control-label', text: t('Player') }));
+  trapTab(userMenu);
+  const musicKey = el('button', { type: 'button', class: 'theme listen', onclick: toggleMusic });
+  paintMusic(musicKey);
+  const pip = $('pipbot');
+  $('user').replaceChildren(...(pip ? [pip] : []), ...(['credits','finale'].includes(route) ? [] : [musicKey]), avatar, gear);
 
   // The bar at the bottom is the game's own: new game on the left, this step's buttons in the middle, the way out on the right.
   /** @param {HTMLElement} node @param {string} cls */
@@ -1038,7 +1238,7 @@ function chrome(route) {
     /** @param {HTMLElement | undefined} a */
     const slot = (a) => a || el('span', { class: 'arrow-slot', 'aria-hidden': 'true' });
     $('hud').className = 'hud round' + (prev || next ? ' arrows' : '');
-    // The prophecy has no next arrow: the prophecy itself is the way on, so its two buttons get the room.
+    // The prediction has a separate Play button in place of a next arrow.
     $('hud').replaceChildren(...(prev || next ? /** @type {HTMLElement[]} */ ([slot(prev), el('div', { class: 'hud-centre' }, centre), next || (prev && route === 'play' && main.length ? null : slot(next))].filter(Boolean)) : centre));
     $('hud').hidden = false;
     tipHud(); drawFab();
@@ -1054,22 +1254,23 @@ function chrome(route) {
   const solo = left.length === 1 && !middle.length && !right.length;
   $('hud').className = 'hud' + (solo ? ' solo' : '');
   $('hud').replaceChildren(el('div', { class: 'hud-left' }, left), el('div', { class: 'hud-actions' }, middle), el('div', { class: 'hud-right' }, right));
-  $('hud').hidden = route === 'pip' || route === 'home'; // the first screen has its own big green button
+  $('hud').hidden = ['home', 'credits', 'finale', 'practice'].includes(route) || (route === 'language' && firstRun);
   tipHud(); drawFab();
   document.documentElement.lang = baseLanguage();
   document.documentElement.dir = RTL_LANGUAGES.includes(baseLanguage()) ? 'rtl' : 'ltr';
-  document.body.classList.toggle('night', route === 'pip');
+  document.body.classList.remove('night');
   repaintSoup(); // the colours follow day and night
 }
 
 // ---------- music and settings ----------
-const GEAR_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M19.4 13.5a7.6 7.6 0 0 0 0-3l2-1.6-2-3.4-2.4 1a7.4 7.4 0 0 0-2.6-1.5L14 2.9h-4l-.4 2.5A7.4 7.4 0 0 0 7 6.9l-2.4-1-2 3.4 2 1.6a7.6 7.6 0 0 0 0 3l-2 1.6 2 3.4 2.4-1a7.4 7.4 0 0 0 2.6 1.5l.4 2.5h4l.4-2.5a7.4 7.4 0 0 0 2.6-1.5l2.4 1 2-3.4-2-1.6Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
 // The music on and off, from the bar or from the settings card. Both show the same state.
 async function toggleMusic() {
-  if (sound.isOn()) { sound.turnOff(); store.setSound(false); }
-  else if (await sound.turnOn()) store.setSound(true);
+  const opener = document.activeElement;
+  if (sound.isOn()) sound.turnOff();
+  else await sound.turnOn();
   chrome(shown);
   paintSettings();
+  if (opener instanceof HTMLElement && !opener.isConnected) /** @type {HTMLElement | null} */ (document.querySelector('button.listen'))?.focus({ preventScroll: true });
 }
 // Bigger and slower on and off. The page is drawn again at once, bigger or back to its usual size; a world already
 // running keeps its pace until it is played again.
@@ -1104,6 +1305,7 @@ function settingsCard() {
     el('div', { class: 'setting install-row', id: 'install-row', hidden: true }),
     el('p', { class: 'setting-links' }, [
       el('a', { href: '#language', text: t('Language'), onclick: () => closeSettings(false) }),
+      el('button', { type: 'button', text: t('Opening film'), 'data-tip': t(handbookText('start.film')), onclick: () => { closeSettings(false); openFilm(false); } }),
       el('a', { href: '#credits', text: t('Credits'), onclick: () => closeSettings(false) }),
       el('a', { href: '#manual', text: t('The little book'), onclick: () => closeSettings(false) }),
       el('a', { href: '#roadmap', text: t('Roadmap'), onclick: () => closeSettings(false) }),
@@ -1136,9 +1338,10 @@ function installOffer(kind) {
   if (kind === 'ios') return [el('small', { text: t('Install the game: tap Share, then Add to Home Screen.') })];
   return [];
 }
-const gearButton = () => /** @type {HTMLElement | null} */ (document.querySelector('.tune'));
+const gearButton = () => /** @type {HTMLElement | null} */ (document.querySelector('.theme.gear'));
 // Closes the two corner menus: the navigation under the gear and the player's menu under Beep.
 function shutMenus() {
+  document.querySelectorAll('#nav details[open]').forEach((el) => el.removeAttribute('open'));
   for (const [id, sel] of [['nav', '.theme.gear'], ['usermenu', '.theme.beep']]) { const m = $(id), b = document.querySelector(sel); if (m) m.classList.remove('open'); if (b) b.setAttribute('aria-expanded', 'false'); }
 }
 // Beep, the game's AI: a small square robot face. The antenna light wears the player's colour.
@@ -1149,7 +1352,7 @@ function openSettings() {
   const card = settingsCard();
   paintSettings();
   card.hidden = false;
-  gearButton()?.setAttribute('aria-expanded', 'true');
+
   /** @type {HTMLElement} */ (card.querySelector('#music-toggle')).focus();
 }
 /** @param {boolean} returnFocus */
@@ -1157,7 +1360,6 @@ function closeSettings(returnFocus) {
   if (!settings || settings.hidden) return;
   settings.hidden = true;
   const gear = gearButton();
-  gear?.setAttribute('aria-expanded', 'false');
   if (returnFocus) gear?.focus();
 }
 
@@ -1190,158 +1392,77 @@ function startSoup() {
   seed(); draw();
   repaintSoup = draw;
   addEventListener('resize', () => { if (Math.ceil(canvas.clientWidth / size) !== cols || Math.ceil(canvas.clientHeight / size) !== rows) { seed(); draw(); } });
-  if (calm) return;
   setInterval(() => {
-    if (document.hidden) return; // no work while the tab is in the background
+    if (calm || document.hidden || !$('intro').hidden || ['home','credits','finale','play','practice'].includes(shown)) return;
     grid.cells = step(grid.cells, grid.n);
     if (++age > 240) { seed(); age = 0; }
     draw();
   }, 220);
 }
 
-// A full-screen scene (the credits, the spaceship, the intro, the mantra) covers everything. While one is up, the page
-// under it cannot be clicked, tabbed to or read aloud, so nothing behind the curtain can start or change a game.
-/** @type {(() => void) | null} */
-let sceneRelease = null;
-/** @param {HTMLElement} node @param {boolean} open */
-function scene(node, open) {
-  node.hidden = !open;
-  const up = !$('intro').hidden || !$('splash').hidden;
-  if (up && !sceneRelease) { closeChat(); document.querySelectorAll('.toast').forEach((n) => n.remove()); sceneRelease = setAside($('intro'), $('splash')); }
-  if (!up && sceneRelease) {
-    sceneRelease(); sceneRelease = null;
-    if (document.activeElement === document.body) view.focus({ preventScroll: true }); // the curtain is gone: start reading at the page
-  }
+// One curtain for an opening or a new player's welcome. Leaving never runs a stale continuation.
+let dismissScene = () => {};
+/** @type {Player | null} */
+let welcoming = null;
+/** @param {string} title @param {(node: HTMLElement, close: () => void) => (() => void)} start @param {() => void} [done] */
+function present(title, start, done) {
+  if (youngDoor) return;
+  dismissScene();
+  closeChat(); shutMenus();
+  document.querySelectorAll('.toast').forEach((n) => n.remove());
+  const node = $('intro'), opener = document.activeElement;
+  node.hidden = false;
+  node.setAttribute('aria-label', title);
+  const release = setAside(node);
+  let stop = () => {};
+  const finish = (completed = false) => {
+    if (dismissScene !== finish) return;
+    dismissScene = () => {};
+    stop(); node.hidden = true; node.removeAttribute('aria-label'); node.replaceChildren(); release();
+    if (!completed) return;
+    const target = opener instanceof HTMLElement && opener.isConnected && opener !== document.body && !opener.closest('[hidden]') ? opener : view;
+    target.focus({ preventScroll: true });
+    done?.();
+  };
+  dismissScene = finish;
+  stop = start(node, () => finish(true));
+  const initial = node.querySelector('.film-exit') || node.querySelector('button');
+  if (initial instanceof HTMLElement) initial.focus({ preventScroll: true });
 }
-
-// ---------- the opening: Pip flies past in a spaceship and asks, in the visitor's own language, to play ----------
-/** @param {() => void} then */
-function showShip(then) {
-  const intro = $('intro');
-  const question = 'Do you want to play with me?';
-  const others = Object.entries(inEveryLanguage(question)).filter(([code]) => code !== baseLanguage());
-  // The same question drifts past in every other language the game speaks: see-through, and only in the free space.
-  const flyby = el('div', { class: 'flyby lanes', 'aria-hidden': 'true' });
-  const lay = () => layFlyby(intro, flyby, others);
-  const leave = () => removeEventListener('resize', lay);
-  const close = () => { leave(); scene(intro, false); intro.classList.remove('space'); intro.replaceChildren(); then(); };
-  const next = button(t('Yes'), close, 'primary');
-  intro.classList.add('space');
-  intro.replaceChildren(
-    el('div', { class: 'starfield', 'aria-hidden': 'true' }),
-    flyby,
-    el('div', { class: 'ship', html: spaceship(t('Pip, a little ghost with antennae')) }),
-    el('p', { class: 'display intro-line', text: t(question) }),
-    next,
-  );
-  scene(intro, true);
-  lay();
-  addEventListener('resize', lay);
-  // the question's own lettering may arrive a moment later and change its height: lay the lanes again then
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (flyby.isConnected) lay(); });
-  next.focus();
-}
-
-// The drifting sentences of the opening keep to lanes, one train of sentences to a lane, so they never run over
-// each other. What the visitor has to see and press (Pip's ship, the question, the button) is never crossed:
-// above and below it the lanes run free; beside it, on a screen wide enough, a sentence fades out before it
-// reaches the middle and comes back on the other side, as if it passed behind. Without motion the sentences stand.
-/** @param {HTMLElement} intro @param {HTMLElement} flyby @param {[string, string][]} sentences */
-function layFlyby(intro, flyby, sentences) {
-  const width = intro.clientWidth, height = intro.clientHeight;
-  const MARGIN = 18, SIDE = 28, FADE = 36, GUTTER = 60, WIDE = 640;
-  const kept = /** @type {HTMLElement[]} */ ([...intro.children]).filter((n) => n !== flyby && !n.classList.contains('starfield'))
-    .map((n) => ({ top: n.offsetTop - MARGIN, bottom: n.offsetTop + n.offsetHeight + MARGIN, left: n.offsetLeft - SIDE, right: n.offsetLeft + n.offsetWidth + SIDE }));
-  const picture = 'linear-gradient(#000, #000)';
-  const masks = width >= WIDE && typeof CSS !== 'undefined' && (CSS.supports('mask-image', picture) || CSS.supports('-webkit-mask-image', picture));
-  /** @type {{ top: number, size: number, tall: number, hole: [number, number] | null }[]} */
-  const lanes = [];
-  for (let y = 10; ;) {
-    const size = 15 + (lanes.length % 3) * 4, tall = Math.round(size * 1.7);
-    if (y + tall > height - 10) break;
-    const over = kept.filter((k) => y < k.bottom && y + tall > k.top);
-    const left = Math.min(...over.map((k) => k.left)), right = Math.max(...over.map((k) => k.right));
-    if (!over.length) lanes.push({ top: y, size, tall, hole: null });
-    else if (masks && left - FADE >= GUTTER && width - right - FADE >= GUTTER) lanes.push({ top: y, size, tall, hole: [left, right] });
-    else { y = Math.max(...over.map((k) => k.bottom)); continue; } // no room beside it: on to the free space below
-    y += tall;
-  }
-  // more lanes than sentences: spread the sentences over the whole height
-  const used = lanes.length > sentences.length ? sentences.map((_, i) => lanes[Math.floor(i * lanes.length / sentences.length)]) : lanes;
-  const tracks = used.map((lane, i) => el('div', { class: 'fly-lane', style: `font-size:${lane.size}px;opacity:${(0.34 + (i % 3) * 0.09).toFixed(2)}` }));
-  if (tracks.length) sentences.forEach(([code, text], i) => tracks[i % tracks.length].append(el('span', { lang: code, text })));
-  flyby.replaceChildren(...used.map((lane, i) => {
-    const [from, to] = lane.hole || [0, 0];
-    const hole = `linear-gradient(90deg,#000 0,#000 ${from - FADE}px,transparent ${from}px,transparent ${to}px,#000 ${to + FADE}px,#000 100%)`;
-    return el('div', { class: 'fly-row', style: `top:${lane.top}px;height:${lane.tall}px` + (lane.hole ? `;-webkit-mask-image:${hole};mask-image:${hole}` : '') }, [tracks[i]]);
-  }));
-  tracks.forEach((track, i) => {
-    if (calm) { track.style.animation = 'none'; track.style.transform = `translateX(${-((i * 83) % 140)}px)`; return; }
-    const seconds = (width + track.offsetWidth) / (28 + (i % 4) * 7); // 28 to 49 pixels a second
-    track.style.animationDuration = `${seconds.toFixed(1)}s`;
-    track.style.animationDelay = `${(-seconds * ((i * 0.618) % 1)).toFixed(1)}s`; // already on their way when the screen opens
+function openFilm(first = false) {
+  // Avoid running a second soundtrack or presentation behind a replay.
+  if (shown === 'credits' || shown === 'finale') disposePage();
+  if (player?.playing()) player.pause();
+  present(t('Opening film'), (host, close) => mountFilm(host, 'opening', calm, close), () => {
+    if (!first) {
+      if (shown === 'credits' || shown === 'finale') render();
+      return;
+    }
+    store.markCreditsSeen();
+    if (!store.language()) { firstRun = true; go('language'); }
   });
 }
-
-// (Pip's dream used to be a question of its own here, before the language. It asked what "What matters to you
-// most?" asks again while a player is made, and its answer was never used, so Pip now shares his dream on that
-// question instead, and the opening asks one thing only: do you want to play?)
-
-// ---------- the intro: shown before every new game, always skippable ----------
-/** @type {Timer | undefined} */
-let introTimer, planetSeen = false;
-/** @param {() => void} [then] */
-function showIntro(then = () => {}) {
-  const intro = $('intro');
-  const close = () => { clearTimeout(introTimer); scene(intro, false); intro.replaceChildren(); then(); };
-  const skip = button(t('Skip'), close);
-  intro.replaceChildren(
-    el('div', { class: 'planet-scene', html: planetScene(t('A little planet with a smiling face, with presents circling around it')) }),
-    el('p', { class: 'display intro-line', text: t('The world is bringing gifts to children.') }),
-    el('p', { class: 'intro-rule', text: withAge(t('This game is for the young at heart. 16 and over.')) }),
-    skip,
-  );
-  scene(intro, true);
-  skip.focus();
-  clearTimeout(introTimer);
-  introTimer = setTimeout(close, 7000);
+/** @param {Player} me */
+function welcomePlayer(me) {
+  const title = t('Welcome, {name}!', { name: me.name || t('Player') });
+  present(title, (host, close) => {
+    const play = button(t('Play'), close, 'primary');
+    play.dataset.tip = t('Play');
+    const card = el('div', { class: 'player-welcome', onkeydown: (e) => { if (/** @type {KeyboardEvent} */ (e).key === 'Escape') close(); } }, [
+      el('div', { class: 'welcome-planet', html: planetScene(t('A little planet with a smiling face, with presents circling around it')) }),
+      el('div', { class: 'welcome-face', style: '--team:' + me.color, html: sketch(faceOf(me)), 'aria-hidden': 'true' }),
+      el('h2', { text: title }), el('p', { text: t('Pip the Bot is coming.') }), play,
+    ]);
+    host.append(card);
+    const timer = calm ? undefined : setTimeout(close, 3800);
+    return () => clearTimeout(timer);
+  });
 }
-
-// ---------- the opening credits: once, for a first-time visitor ----------
-/** @param {() => void} then */
-function showCredits(then) {
-  const intro = $('intro');
-  const cards = [
-    () => [el('p', { class: 'display credit', text: t('{name} presents', { name: CREDITS.presenter }) })],
-    () => [el('p', { class: 'display credit', text: t('Created by {makers}', { makers: CREDITS.makers }) })],
-    () => [el('div', { class: 'pip-face big', html: pipFace(t('Pip, a little ghost with antennae')) }), el('p', { class: 'display credit roar', text: CREDITS.lastWord })],
-    () => [el('p', { class: 'signature', text: CREDITS.signature })],
-  ];
-  let index = 0, timer = /** @type {Timer | undefined} */ (undefined);
-  const close = () => { clearTimeout(timer); store.markCreditsSeen(); scene(intro, false); intro.replaceChildren(); then(); };
-  const skip = button(t('Skip'), close);
-  const stage = el('div', { class: 'credit-stage', 'aria-live': 'polite' });
-  const next = () => {
-    if (index >= cards.length) return close();
-    stage.replaceChildren(...cards[index++]());
-    timer = setTimeout(next, calm ? 1200 : 1900);
-  };
-  intro.replaceChildren(stage, skip);
-  scene(intro, true);
-  skip.focus();
-  next();
-}
-
-// ---------- the mantra ----------
-function showSplash() {
-  const splash = $('splash');
-  splash.replaceChildren(el('div', { class: 'starfield fast', 'aria-hidden': 'true' }),
-    el('div', { class: 'loader' }, [el('div', { class: 'ring', html: snakeRing(1) }), el('div', { class: 'ship small', 'aria-hidden': 'true', html: spaceship('', false) })]), el('p', { class: 'mantra display', text: t('Long live democracy.') }), el('p', { class: 'mantra display second', text: t('Long live the play.') }), el('p', { class: 'mantra display third', text: t('Long live Cosmos.') }),
-    el('p', { class: 'made-by', text: t('Made with love,') + ' ' + CREDITS.signature }));
-  scene(splash, true);
-  const close = () => { splash.classList.add('leaving'); setTimeout(() => { scene(splash, false); splash.classList.remove('leaving'); }, calm ? 0 : 500); };
-  splash.onclick = close;
-  setTimeout(close, 2800);
+/** @param {'credits' | 'finale'} kind */
+function cinemaPage(kind) {
+  const page = el('div', { class: 'cinema' });
+  disposePage = mountFilm(page, kind, calm, () => { head('jump'); go('home'); });
+  return page;
 }
 
 /** @param {string} v */
@@ -1352,48 +1473,113 @@ const soonChip = (label) => el('span', { class: 'person soon', title: t('Coming 
 /** @param {string} kind */
 const kindLabel = (kind) => /** @type {Record<string, string>} */ ({ human: t('Human'), cat: t('Cat'), dog: t('Dog'), snake: t('Snake'), mouse: t('Mouse') })[kind];
 
+// The year never leaves this question in practice. Profile setup keeps its existing Back behaviour.
+/** @param {{year:string, birthday:string|null}} d @param {() => void} leave @param {() => void} back @param {() => void} adult */
+function ageQuestion(d, leave, back, adult, practice = false) {
+  let bar = () => {};
+  const live = () => { bar(); chrome(shown); };
+  const thisYear = new Date().getFullYear();
+  const verdict = () => { const y = Number(d.year); return d.year.length < 4 ? 'short' : y < thisYear - 120 || y > thisYear ? 'wrong' : ageDestination(y, d.birthday); };
+  const error = el('p', { class: 'error', role: 'alert', hidden: true, text: t('Please type a year, like 1998.') });
+  const had = pickGroup({ label: t('Have you already had your birthday this year?'), tiles: true, value: d.birthday,
+    options: [{ value: 'yes', emoji: '🎂', title: t('Yes') }, { value: 'no', emoji: '⏳', title: t('Not yet') }], onChange: (v) => { d.birthday = v; live(); } });
+  had.classList.add('two');
+  const birthday = el('div', { class: 'step-more', hidden: true }, [el('p', { class: 'label', text: t('Have you already had your birthday this year?') }), had]);
+  const paint = () => {
+    const v = verdict(), asked = !birthday.hidden;
+    error.hidden = v !== 'wrong'; birthday.hidden = v !== 'ask-birthday' && !d.birthday;
+    if (!asked && !birthday.hidden && birthday.isConnected) birthday.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' }); // the new question comes into view
+  };
+  const next = () => {
+    const v = verdict();
+    if (v === 'kids' || v === 'teens') {
+      // No profile, device ID, saved answer or network call. Leave any adult's existing profile unmodified.
+      youngDoor = v;
+      d.year = ''; d.birthday = null; boxes.clear();
+      store.signOut(); resetGame();
+      return go('pip');
+    }
+    if (v !== 'ok') return;
+    adult();
+  };
+  const boxes = digitBoxes({ id: 'year', label: t('What year were you born?'), first: true, value: d.year,
+    onChange: (v) => { d.year = v; d.birthday = null; had.pick(null); paint(); live(); },
+    // A whole year. On a phone the keys go away, so the green arrow (or the birthday question) shows: the way on
+    // takes the focus. With a real keyboard the field keeps it, so a slip is mended with Backspace and Enter goes on.
+    onFull: () => {
+      const v = verdict();
+      if (v === 'wrong') return boxes.wrong();
+      if (!matchMedia('(pointer: coarse)').matches) return;
+      const on = /** @type {HTMLElement | null} */ (v === 'ask-birthday' ? had.querySelector('.pick') : $('hud').querySelector('.btn.arrow.next'));
+      if (on) on.focus({ preventScroll: true }); else boxes.input.blur();
+    },
+    onEnter: () => { const lock = /** @type {HTMLElement | null} */ ($('hud').querySelector('.btn.arrow.next')); if (lock) lock.click(); } });
+  bar = () => { const v = verdict(); stepBar({ back, next,
+    locked: v === 'short' || v === 'wrong' ? t('Please type a year, like 1998.') : v === 'ask-birthday' && !d.birthday ? t('Have you already had your birthday this year?') : '' }); };
+  paint(); bar();
+  return question({ step: practice ? null : 'born', leave, art: 'cake', title: t('What year were you born?'), body: [boxes.el, error, birthday,
+    el('small', { text: practice ? t('Nothing is saved.') : t("We don't keep your birth year. This device only remembers your age group and whether you can play.") })] });
+}
+
+function leavePlayer() {
+  if (store.current()) { settleRun(); resetGame(); }
+  store.signOut();
+  draft = null; answer = null; keepOpen = null; welcoming = null;
+}
+function choosePlayer() {
+  if (youngDoor) return;
+  shutMenus(); shutPin(); closeChat(); leavePlayer();
+  choosing = true; go('who');
+}
+
 // ---------- pages ----------
 const pages = {
   // The first screen. Nobody is signed in when the page opens, so friends can share one device, and no player's
   // name is shown here. One green button starts everything; under it, the short guides.
   home() {
-    if (store.current()) { settleRun(); resetGame(); } // a half-played game never passes to the next player
-    store.signOut();
-    draft = null; answer = null; youngDoor = null; // a player half made is let go here
-    const title = el('h1', { class: 'title', 'aria-label': t('Violent Night') });
-    title.innerHTML = [...t('Violent Night')].map((ch, i) => (ch === ' ' ? ' ' : `<span aria-hidden="true" style="--i:${i}">${ch}</span>`)).join('');
-    const start = el('div', { class: 'card start rise' }, [
+    leavePlayer();
+    const title = el('h1', { class: 'title', text: t('Violet Night') });
+    const start = el('div', { class: 'start' }, [
       invite ? el('p', { class: 'invited', text: t('A friend invited you to beat {ai}.', { ai: AI_NAME }) }) : null,
-      el('button', { class: 'btn go big', type: 'button', 'data-tip': t(handbookText('start.new')), onclick: newGame }, [el('span', { 'aria-hidden': 'true', html: ARROW_ICON.play }), el('span', { text: t('New game') })]),
-      el('small', { text: t('Players are kept on this device only.') }),
+      el('button', { class: 'btn go big', type: 'button', 'data-tip': t(handbookText('start.practice')), onclick: newGame }, [el('span', { 'aria-hidden': 'true', html: ARROW_ICON.play }), el('span', { text: t('Play') })]),
+      el('small', { class: 'practice-hint', text: t('Practice') + ' · ' + t('Nothing is saved.') }),
+      el('div', { class: 'home-players' }, [
+        el('button', { type: 'button', class: 'btn', 'data-tip': t('Choose player'), onclick: choosePlayer }, [el('span', { html: sketch('human'), 'aria-hidden': 'true' }), t('Choose player')]),
+        el('button', { type: 'button', class: 'btn', 'data-tip': t(handbookText('start.new')), onclick: () => go('new') }, [el('span', { html: sketch('plus'), 'aria-hidden': 'true' }), t('New player')]),
+      ]),
+      el('small', { class: 'storage-hint', text: t('Players are kept on this device only.') }),
     ]);
     // How a game goes, in four pictures, for someone who has never played: the whole of "How to play" at a glance.
     // The little book opens at its own "How to play" page for more; every button is explained there too.
     const steps = /** @type {[string, string][]} */ ([['draw', t('Draw on the small square')], ['wake', t('Wake it up')], ['prophecy', t('Make your prophecy')], ['watch', t('Watching it play out')]]);
-    const howto = el('section', { class: 'howto rise', 'aria-labelledby': 'howto-title' }, [
-      el('h2', { id: 'howto-title' }, el('a', { href: '#howto', text: t('How to play') + ' 📖' })),
+    const howto = el('section', { class: 'howto', 'aria-labelledby': 'howto-title' }, [
+      el('h2', { id: 'howto-title' }, el('a', { href: '#howto', text: t('How to play') })),
       el('ol', { class: 'howto-steps' }, steps.map(([art, words], i) => el('li', {}, [el('span', { class: 'howto-no', 'aria-hidden': 'true', text: String(i + 1) }), el('span', { class: 'howto-art', html: sketch(art) }), el('span', { class: 'howto-words', text: words })]))),
-      el('nav', { class: 'guides', 'aria-label': t('Pip’s games') }, [
-        el('a', { class: 'how', href: '#games', text: t('Pip’s games') + ' 🎮' }),
-        el('a', { class: 'how', href: '#friends', text: t('Pip’s heroes') + ' 🤝' }),
+      el('nav', { class: 'guides', 'aria-label': t('Discover') }, [
+        el('a', { class: 'how', href: SITES.crossroads + '/music.html#view-' + (store.slow() ? 'seniors' : 'adults'), text: t('Pip’s music') }),
+        el('a', { class: 'how', href: '#credits', text: t('Credits') }),
+        el('a', { class: 'how', href: '#games', text: t('Pip’s games') }),
+        el('a', { class: 'how', href: '#friends', text: t('Pip’s heroes') }),
         installKind() === 'prompt' ? el('button', { class: 'how install', type: 'button', text: t('Install the game'), onclick: async () => { await install(); render(); } }) : null,
       ]),
     ]);
-    const again = homeSeen; homeSeen = true;
-    return el('div', { class: 'hero' + (again ? ' again' : '') }, [
-      // Nobody is signed in on this screen, so it opens with the welcome picture: Pip flies in and finds a family.
-      el('figure', { class: 'home-figure rise' }, [
-        el('div', { html: homeScene(plain('An evening flat with a window on a city of spires. Pip flies in through the open window and gives Dad three hearts. Dad passes one to Mom and one to Bonnie the dog. Everyone has a heart and is happy.')) }),
-        el('figcaption', { class: 'soft', text: plain('Pip flew in looking for love, and found a family. There is room for you too.') }),
-        // The season, small and quiet: the zodiac year, and where Pip is on his journey.
-        el('p', { class: 'season' }, seasonWords()),
+    const film = el('button', { type: 'button', class: 'home-replay', 'data-tip': t(handbookText('start.film')), onclick: () => openFilm(false) },
+      [el('span', { html: icon('film'), 'aria-hidden': 'true' }), t('Opening film')]);
+    return el('div', { class: 'arrival' + (returning ? ' again' : '') }, [
+      el('div', { class: 'home-sky' }, [
+        el('div', { class: 'home-scenery film-still', 'aria-hidden': 'true', html: filmArt('city') }),
+        el('div', { class: 'home-words' }, [
+          el('p', { class: returning ? 'home-again' : 'home-kicker', text: returning ? t('Welcome back') : t('Pip the Bot is coming.') }),
+          title,
+          el('p', { class: 'tagline', text: t('Draw two patterns. Will life continue?') }),
+          start,
+        ]),
+        el('div', { class: 'home-caption' }, [
+          returning ? el('span', { text: t('Pip the Bot is coming.') }) : null, film,
+        ]),
       ]),
-      el('div', { class: 'home-words' }, [
-        title,
-        el('p', { class: 'tagline rise', text: t('Draw two patterns. Make your prophecy. {ai} always bets against you.', { ai: AI_NAME }) }),
-        start,
-        howto,
-      ]),
+      howto,
+      el('p', { class: 'season' }, seasonWords()),
     ]);
   },
 
@@ -1413,7 +1599,7 @@ const pages = {
       el('div', { class: 'pip-asks' }, [
         el('span', { class: 'pip-asks-face pip-ring look-rainbow', 'aria-hidden': 'true' }, el('span', { class: 'pipbot-face', html: pipFace('', '#FFFFFF') })),
         el('p', {}, [t('Pip is nearly on Earth, but he can’t land on his own. Play with him: every game here helps him find the way.') + ' ',
-          el('a', { href: SITES.crossroads + '/roadmap.html', text: t('See Pip’s journey') })]),
+          el('a', { href: SITES.crossroads + '/roadmap.html#view-' + (store.slow() ? 'seniors' : 'adults'), text: t('See Pip’s journey') })]),
       ]),
       el('p', { class: 'season' }, seasonWords()),
       el('div', { class: 'options games' }, [
@@ -1468,11 +1654,22 @@ const pages = {
       el('p', { class: 'season' }, seasonWords()),
       el('p', { text: t('Pip’s journey has twelve stations, one for each animal of the zodiac. Each station has a challenge for a world. The worlds you make earn the stickers.') }),
       track,
-      mine ? count : el('p', { class: 'soft' }, [t('Choose your player to see your stickers.') + ' ', el('a', { href: store.list().length ? '#who' : '#new', text: store.list().length ? t('Sign in') : t('New player') })]),
+      mine ? count : el('p', { class: 'soft' }, [t('Choose your player to see your stickers.') + ' ', button(t('Choose player'), choosePlayer)]),
       grid,
       el('p', { class: 'soft small', text: t('Stickers belong to worlds you made on this device, and stay here. They are worth nothing, never run out, and nothing is sent.') }),
       el('div', { class: 'actions' }, link(t('Pip’s games'), '#games')),
     ]);
+  },
+
+  practice() {
+    leavePlayer();
+    const home = () => go('home');
+    if (!practiceAllowed) return ageQuestion({ year: '', birthday: null }, home, home, () => {
+      practiceAllowed = true; turnPage();
+    }, true);
+    const host = el('div', { class: 'practice-host' });
+    disposePage = mountPractice(host, { choose: choosePlayer, create: () => go('new'), home });
+    return host;
   },
 
   // Who is playing? Every player kept on this device, drawn as what they are: a person, a family animal, or a robot
@@ -1491,7 +1688,7 @@ const pages = {
     stepBar({ back: () => go('home') });
     return question({ kicker: t('Players'), title: t('Who is playing?'), body: [
       el('div', { class: 'picks tiles faces', role: 'group', 'aria-label': t('Who is playing?') }, [...store.list().map(tile), add]),
-      el('small', { text: t('Players are kept on this device only.') }),
+      el('small', { class: 'storage-hint', text: t('Players are kept on this device only.') }),
     ] });
   },
 
@@ -1499,8 +1696,10 @@ const pages = {
   // were born, your colour, how you are remembered, and a nickname. The player is made at the fifth; the answers
   // stay in `draft` so the orange arrow can go back and change them.
   new() {
-    if (!draft) draft = { at: 'who', kind: 'human', year: '', birthday: null, team: null, kinds: ['anonymous'], name: '', nameToken: null, id: null };
-    remoteConfig(); // asked now, so the sixth question knows at once whether the bot check is switched on
+    if (!draft) {
+      leavePlayer(); // a new player never inherits the previous player's inbox or account
+      draft = { at: 'who', kind: 'human', year: '', birthday: null, team: null, kinds: ['anonymous'], name: '', nameToken: null, id: null };
+    }
     const d = draft, leave = () => go('home');
     /** @param {string} at */
     const turn = (at) => { d.at = at; turnPage(); };
@@ -1513,59 +1712,15 @@ const pages = {
       const earth = pickCard({ value: 'earth', art: 'earth', title: t('Planet Earth'), note: t('Coming soon'), disabled: true }); // on its way
       earth.classList.add('soon');
       kinds.append(earth);
-      stepBar({ back: () => go(store.list().length ? 'who' : 'home'), next: () => turn('born') });
+      stepBar({ back: () => go('home'), next: () => turn('born') });
       return question({ step: 'who', leave, title: t('Who is this player?'), help: t('Family animals are welcome. Their human answers the age question for them.'),
         body: [kinds, el('small', { class: 'progress', text: t('For players who cannot see the screen: coming soon.') })] });
     }
 
-    if (d.at === 'born') {
-      const thisYear = new Date().getFullYear();
-      const verdict = () => { const y = Number(d.year); return d.year.length < 4 ? 'short' : y < thisYear - 120 || y > thisYear ? 'wrong' : checkYear(y); };
-      const error = el('p', { class: 'error', role: 'alert', hidden: true, text: t('Please type a year, like 1998.') });
-      const had = pickGroup({ label: t('Have you already had your birthday this year?'), tiles: true, value: d.birthday,
-        options: [{ value: 'yes', emoji: '🎂', title: t('Yes') }, { value: 'no', emoji: '⏳', title: t('Not yet') }], onChange: (v) => { d.birthday = v; live(); } });
-      had.classList.add('two');
-      const birthday = el('div', { class: 'step-more', hidden: true }, [el('p', { class: 'label', text: t('Have you already had your birthday this year?') }), had]);
-      const paint = () => {
-        const v = verdict(), asked = !birthday.hidden;
-        error.hidden = v !== 'wrong'; birthday.hidden = v !== 'ask-birthday';
-        if (!asked && !birthday.hidden && birthday.isConnected) birthday.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' }); // the new question comes into view
-      };
-      // Under 18: the player is made with nothing but that fact, not even a nickname, and goes to Pip's Christmas page.
-      // Which of Pip's places fits is worked out once, here, from the year (the youngest the child can be) and kept in
-      // memory for that page only: the year and the age are never saved.
-      const tooYoung = () => {
-        const turning = thisYear - Number(d.year);
-        youngDoor = (d.birthday === 'yes' ? turning : turning - 1) < 13 ? 'kids' : 'teens';
-        let me = d.id && store.list().find((p) => p.id === d.id);
-        if (me) Object.assign(me, { gate: 'young', ageGroup: null });
-        else { settleRun(); resetGame(); me = store.create('', 'young', d.kind, null); }
-        store.save(); draft = null; go('pip');
-      };
-      const next = () => {
-        const v = verdict();
-        d.gate = v === 'ask-birthday' ? (d.birthday === 'yes' ? 'ok' : 'young') : v;
-        d.band = ageGroupFor(Number(d.year));
-        if (d.gate === 'young') tooYoung(); else turn('colour');
-      };
-      const boxes = digitBoxes({ id: 'year', label: t('What year were you born?'), first: true, value: d.year,
-        onChange: (v) => { d.year = v; d.birthday = null; had.pick(null); paint(); live(); },
-        // A whole year. On a phone the keys go away, so the green arrow (or the birthday question) shows: the way on
-        // takes the focus. With a real keyboard the field keeps it, so a slip is mended with Backspace and Enter goes on.
-        onFull: () => {
-          const v = verdict();
-          if (v === 'wrong') return boxes.wrong();
-          if (!matchMedia('(pointer: coarse)').matches) return;
-          const on = /** @type {HTMLElement | null} */ (v === 'ask-birthday' ? had.querySelector('.pick') : $('hud').querySelector('.btn.arrow.next'));
-          if (on) on.focus({ preventScroll: true }); else boxes.input.blur();
-        },
-        onEnter: () => { const lock = /** @type {HTMLElement | null} */ ($('hud').querySelector('.btn.arrow.next')); if (lock) lock.click(); } });
-      bar = () => { const v = verdict(); stepBar({ back: () => turn('who'), next,
-        locked: v === 'short' || v === 'wrong' ? t('Please type a year, like 1998.') : v === 'ask-birthday' && !d.birthday ? t('Have you already had your birthday this year?') : '' }); };
-      paint(); bar();
-      return question({ step: 'born', leave, art: 'cake', title: t('What year were you born?'), body: [boxes.el, error, birthday,
-        el('small', { text: t("We don't keep your birth year. This device only remembers your age group and whether you can play.") })] });
-    }
+    if (d.at === 'born') return ageQuestion(d, leave, () => turn('who'), () => {
+      d.band = ageGroupFor(Number(d.year));
+      turn('colour');
+    });
 
     if (d.at === 'colour') {
       /** @type {Record<string, string>} */
@@ -1613,10 +1768,9 @@ const pages = {
       if (me) Object.assign(me, { name: d.name.trim().slice(0, 20) || null, kind: d.kind, gate: 'ok', ageGroup: d.band });
       else {
         settleRun(); resetGame();
-        me = store.create(d.name, 'ok', d.kind, d.band); d.id = me.id;
+        me = store.create(d.name, 'ok', d.kind, d.band); d.id = me.id; welcoming = me;
       }
       Object.assign(me, { profileTypes: kinds, profileType: kinds[0] || null, team: d.team, color: TEAM_COLORS[/** @type {string} */ (d.team)], nameToken: d.nameToken, nameRejected: null });
-      if (kinds.includes('public')) me.share = true;
       store.save();
       return me;
     };
@@ -1631,7 +1785,7 @@ const pages = {
         catch { /* offline: checked again before a game is shared */ }
         busy = false;
       }
-      go(onward(makePlayer()));
+      if (draft === d && name.isConnected && !youngDoor) go(onward(makePlayer()));
     };
     name.addEventListener('input', fresh);
     name.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); if (lock()) say(lock()); else next(); } });
@@ -1678,12 +1832,11 @@ const pages = {
   },
 
   // The little book: one short page at a time, ending with the road ahead. In English for now.
-  // The inbox: everything Pip and the player said to each other, on this device only.
+  // The inbox shows a local copy of this player's conversation.
   inbox() {
-    const who = owner(), box = chatBox(who, true);
+    const who = /** @type {Player} */ (store.current()).id, box = chatBox(who, true);
     return column([
       kicker(t('Inbox')), el('h1', { text: t('Messages with {name}', { name: pipName() }) }),
-      el('p', { class: 'soft', text: t('Pip leaves you notes here after your games, and you can write back. Everything stays on this device.') }),
       el('div', { class: 'card chat-page' }, box.el),
       el('p', {}, el('button', { class: 'linklike quiet', type: 'button', text: t('Delete these messages'), onclick: () => { inbox.clear(who); render(); } })),
     ], 'narrow');
@@ -1701,7 +1854,7 @@ const pages = {
       ? el('ol', { class: 'road' }, page.road.map((m) => el('li', { class: 'road-step road-' + m.key + (m.key === MILESTONE ? ' now' : '') }, [
         el('span', { class: 'road-mark', 'aria-hidden': 'true', text: m.mark }),
         el('div', {}, [el('h2', { text: plain(m.name) }), el('p', { class: 'when', text: plain(m.when) }), el('p', { text: plain(m.text) }), m.key === MILESTONE ? el('span', { class: 'here', text: plain('You are here') }) : null]),
-      ])).concat(el('li', { class: 'road-journey' }, el('a', { href: SITES.crossroads + '/roadmap.html', text: plain('Pip’s journey: the twelve stations of the roadmap, one for each animal of the zodiac') }))))
+      ])).concat(el('li', { class: 'road-journey' }, el('a', { href: SITES.crossroads + '/roadmap.html#view-' + (store.slow() ? 'seniors' : 'adults'), text: plain('Pip’s journey: the twelve stations of the roadmap, one for each animal of the zodiac') }))))
       : page.guide ? el('div', { class: 'book-guide' }, [el('p', { class: 'book-intro', text: plain(/** @type {string} */ (page.intro)) }),
         el('dl', {}, page.guide.map((x) => el('div', { class: 'guide-item' }, [el('dt', {}, [el('span', { class: 'guide-icon', 'aria-hidden': 'true', text: x.icon }), el('span', { text: plain(x.name) })]), el('dd', { text: plain(x.text) })])))])
       : page.list ? el('ol', { class: 'book-list' }, page.list.map((x) => el('li', { text: plain(x) })))
@@ -1745,6 +1898,7 @@ const pages = {
       busy = true;
       let r = null;
       try { r = await api.humanCheck(body); } catch { r = { verdict: fallback, proof: null }; }
+      if (store.current() !== me || !cards.isConnected || youngDoor) return;
       me.humanCheck = { verdict: r.verdict, proof: r.proof, at: new Date().toISOString() };
       me.declaredAi = r.verdict === 'ai';
       store.save(); go(making ? onward(me) : 'players');
@@ -1758,6 +1912,7 @@ const pages = {
       { value: 'ai', art: 'ai', title: t('I am an AI'), text: t('AIs are welcome too.') },
     ], onChange: (v) => { who = v; box.hidden = v !== 'person' || !checkOn; live(); } });
     if (!before) remoteConfig().then((c) => {
+      if (!cards.isConnected) return;
       if (!c.turnstileSiteKey) { checking = false; return live(); }
       checkOn = true; box.hidden = who !== 'person';
       status.textContent = t('A quick check from Cloudflare keeps bots out of the world. If it fails, you can still play.');
@@ -1796,7 +1951,9 @@ const pages = {
       } else if (v !== first) { first = null; fail(t('The two PINs are not the same.')); paint(); live(); }
       else {
         boxes.right(); boxes.input.blur();
-        me.pin = await makePin(v); me.pinLock = { fails: 0, until: 0 }; store.save();
+        const pin = await makePin(v);
+        if (store.current() !== me || !boxes.input.isConnected || youngDoor) return;
+        me.pin = pin; me.pinLock = { fails: 0, until: 0 }; store.save();
         go(making ? onward(me) : 'players');
       }
     } });
@@ -1844,36 +2001,20 @@ const pages = {
     return question({ step: making ? 'share' : null, kicker: t('Your player'), title: t('Share your answer?'), help: a.picks.map(valueLabel).join(' · '), body: [cards] });
   },
 
-  // Under 18: Santa brings Pip. Nothing about them leaves the device. Once a children's site is chosen (CHILD_SITE_URL),
-  // the page links to it and sends the player there; until then there is no link, no countdown and no redirect.
+  // The chosen door is in memory only. On a direct visit or a refresh both youth destinations are available.
   pip() {
-    // The visible countdown is not a live region, so screen readers do not hear every second.
-    // One visually hidden status line announces the first message once, after the page is in place.
-    const countdown = CHILD_SITE_URL ? el('p', { class: 'countdown' }) : null;
-    const announce = CHILD_SITE_URL ? el('p', { class: 'sr-only', role: 'status' }) : null;
-    let announced = false;
-    let left = CHILD_REDIRECT_SECONDS;
-    const tick = () => {
-      const message = t('Taking you there in {n} seconds.', { n: left });
-      // tick() runs only when there is a children's site, and then both lines are on the page.
-      /** @type {HTMLElement} */ (countdown).textContent = message;
-      if (!announced && /** @type {HTMLElement} */ (countdown).isConnected) { /** @type {HTMLElement} */ (announce).textContent = message; announced = true; }
-      if (left-- <= 0) location.href = /** @type {string} */ (CHILD_SITE_URL); else redirectTimer = setTimeout(tick, 1000);
-    };
-    if (CHILD_SITE_URL) tick();
-    // Pip's own places: the garden for kids under 13, the workshop for 13 to 17. Right after the year question the game
-    // knows which one fits and shows that door; opened again later, it shows both, each saying who it is for.
-    const doors = CHILD_SITE_URL ? [] : youngDoor
-      ? [link(t('Go and meet Pip'), youngDoor === 'kids' ? SITES.kids : SITES.teens, 'primary')] // the one way on: green
-      : [link(t('Pip’s garden, for kids'), SITES.kids), link(t('Pip’s workshop, for teenagers'), SITES.teens)];
+    const old = store.current(); // older versions created a local profile for under-18 answers
+    const doors = youngDoor === 'both'
+      ? [link(t('Pip’s garden, for kids'), SITES.kids), link(t('Pip’s workshop, for teenagers'), SITES.teens)]
+      : [link(t('Go and meet Pip'), youngDoor === 'kids' ? SITES.kids : SITES.teens, 'primary')];
     return el('div', { class: 'xmas' }, [
       el('div', { class: 'words' }, [
         kicker(t('A gift is on its way')),
-        el('h1', { text: t('Pip is coming for Christmas') }),
-        el('p', { text: withAge(t("Violent Night is for players 16 and over. But Santa is flying Pip down to Earth right now, and Pip's place was made for you.")) }),
-        CHILD_SITE_URL ? link(t('Go and meet Pip'), CHILD_SITE_URL) : null, doors.length ? el('div', { class: 'actions young-doors' }, doors) : null, countdown, announce,
-        el('p', {}, el('a', { href: '#home', class: 'quiet', text: t('Someone else wants to play') })),
-        el('p', {}, el('button', { class: 'linklike quiet', type: 'button', text: t('Erase this player and their games'), onclick: () => { const me = store.current(); if (me) (inbox.clear(me.id), store.remove(me.id)); go('home'); } })),
+        el('h1', { text: t('Pip the Bot is coming.') }),
+        el('p', { text: withAge(t("Violet Night is for players 16 and over. But Santa is flying Pip down to Earth right now, and Pip's place was made for you.")) }),
+        el('div', { class: 'actions young-doors' }, doors),
+        old && !isAdult(old) ? el('p', {}, el('button', { class: 'linklike quiet', type: 'button', text: t('Erase this player and their games'),
+          onclick: () => { inbox.clear(old.id); store.remove(old.id); render(); } })) : null,
       ]),
       el('div', { class: 'scene', html: christmasScene(t('Santa drops a present by a little temple. Pip, a little ghost with antennae and a red hat, pops out and waves.')) }),
     ]);
@@ -1929,10 +2070,10 @@ const pages = {
     ]);
     const walletBody = !me.cryptoReady && !me.wallet ? cryptoQuiz()
       : me.wallet
-      ? [el('p', { class: 'address', text: shortAddress(me.wallet) + (me.walletCustom ? ' · ' + t('custom') : '') }), el('div', { class: 'actions' }, button(t('Disconnect'), () => { me.wallet = null; me.walletCustom = false; me.walletApp = null; me.dao = null; store.save(); render(); }, 'clay')), daoPanel(/** @type {Player & { wallet: string }} */ (me))]
+      ? [...(!me.cryptoReady ? cryptoQuiz() : []), el('p', { class: 'address', text: shortAddress(me.wallet) + (me.walletCustom ? ' · ' + t('custom') : '') }), el('div', { class: 'actions' }, button(t('Disconnect'), () => { me.wallet = null; me.walletCustom = false; me.walletApp = null; me.dao = null; store.save(); render(); }, 'clay')), daoPanel(/** @type {Player & { wallet: string }} */ (me))]
       : [el('p', { class: 'hint', text: t('Your crypto wallet, your funds, your fun.') }),
         el('p', { class: 'soft', text: t('New to crypto? You do not need it to play. Skip this step.') }),
-        el('p', { class: 'soft', text: t('We only ever read your public address. Never share your secret words with anyone, this site included.') }),
+        el('p', { class: 'soft', text: plain("A wallet address is public. To stay private, use one you don't use anywhere else.") + ' ' + plain('We never ask for your secret words.') }),
         createBody,
         found.length ? el('div', { class: 'actions' }, found.map((w) => button(t('Connect {name}', { name: w.name }), () => connect(w.id), 'primary')))
           : el('p', { class: 'soft' }, [t('No Cosmos wallet was found in this browser. You can create one with') + ' ', ...WALLETS.flatMap((w, k) => [k ? ' ' + t('or') + ' ' : '', el('a', { href: w.site, target: '_blank', rel: 'noopener', text: w.name })]), '.']),
@@ -1941,9 +2082,9 @@ const pages = {
         el('div', { class: 'actions' }, button(t('Use this address'), useCustom)), customError,
         message];
     // Sharing is opt-in: the box starts unticked for a new player, and an unticked player's games are never sent.
-    const googleBody = [...accountOptions(me),
-      el('label', { class: 'check' }, [el('input', { id: 'share', type: 'checkbox', checked: !!me.share && !!me.session, disabled: !me.session, onchange: (e) => { me.share = /** @type {HTMLInputElement} */ (e.target).checked; store.save(); } }), el('span', { text: t('Add my mosaics to the public gallery') })]),
-      me.session ? null : el('small', { class: 'soft', text: t('Only signed-in players can share games. Without it, everything stays on this device.') })];
+    const googleBody = [...(adult && me.pin ? accountOptions(me) : []),
+      el('label', { class: 'check' }, [el('input', { id: 'share', type: 'checkbox', checked: !!me.share && !!me.session, disabled: !me.session, onchange: (e) => { me.share = /** @type {HTMLInputElement} */ (e.target).checked; store.save(); } }), el('span', { text: t('Allow sharing') + ' · ' + t('Review each result before sharing it.') })]),
+      me.session ? null : el('small', { class: 'soft', text: t('Only on this device until you share it.') })];
     // One way of keeping a player: a drawing, a name, one line. With a `body` it unfolds when tapped.
     /** @param {string} key @param {string} art @param {string} title @param {string} line @param {Child[] | null} body @param {boolean} chosen */
     const way = (key, art, title, line, body, chosen) => {
@@ -1965,7 +2106,7 @@ const pages = {
       track,
       el('div', { class: 'keeps' }, [
         way('device', 'device', t('This device'), t('Your player lives only here, under a random number: {id}.', { id: me.id.slice(0, 8) }), null, true),
-        way('google', 'cloud', t('An account'), COMMUNITY_OPEN ? t('Google, MetaMask, or a name and a password. The same account opens the forum and the wiki.') : t('Google, MetaMask, or a name and a password.'), googleBody, !!me.session),
+        way('google', 'cloud', t('An account'), (serverFacts?.firebaseAuth ? 'Firebase · ' : '') + (COMMUNITY_OPEN ? t('Google, MetaMask, or a name and a password. The same account opens the forum and the wiki.') : t('Google, MetaMask, or a name and a password.')), googleBody, !!me.session),
         adult ? way('wallet', 'crypto', t('Cosmos wallet'), me.wallet ? shortAddress(me.wallet) : '', walletBody, !!me.wallet)
           : way('wallet', 'crypto', t('Cosmos wallet'), t('Crypto is for players of 18 and over.'), null, false),
       ]),
@@ -1973,7 +2114,7 @@ const pages = {
   },
 
   play() {
-    const s = game.screen, me = /** @type {Player} */ (store.current());
+    const s = game.screen;
     if (s === 'opponent') {
       // Who to play against: three cards with a drawing each. The last choice is remembered, so the green arrow is
       // ready at once; the cards only choose, the arrow goes on, like everywhere else in a game.
@@ -1993,7 +2134,7 @@ const pages = {
         roundHead(stepper(0, t('Opponent'))), el('h1', { text: t('Who do you play against?') }),
         rivals,
         el('div', { class: 'fineprint', role: 'note' }, [
-          el('p', { text: me && me.share ? t('When a game ends, its two drawings, your prophecy and its mosaic are saved in our database under a random player tag. Your nickname is never sent.') : t('Your games stay on this device. Nothing is saved in our database unless you add your mosaics to the public gallery.') }),
+          el('p', { text: t('Nothing is published automatically.') + ' ' + t('Only shared games count on the public leaderboard.') }),
         ]),
       ], 'step');
     }
@@ -2008,19 +2149,20 @@ const pages = {
       next: [t('Done drawing'), 'predict'], density: 0.3, back: 'draw8' });
     if (s === 'predict') {
       const view = worldView(worldSize, t('The {n} by {n} board with both drawings placed', { n: worldSize })), board = view.el;
-      setHud([game.versus ? arrow('prev', t('Previous level'), () => screen('pick'), { where: t('Choose another board') }) : arrow('prev', t('Previous level'), () => screen('draw16'), { where: t('Now the bigger square') }),
-        button(t('Life continues'), () => { buzz(20); prophesy('lives'); }, 'primary'), button(t('Life dies out'), () => { buzz(20); prophesy('dies'); }, 'clay main')]);
+      const choices = forecastChoices();
       view.show(startBoard());
       if (game.versus) return twoColumns([
         roundHead(kicker(game.versus.from)), el('h1', { text: t('Make your prophecy') }),
+        choices,
         el('p', { text: t('This is their board. They have already made their prophecy. Now make yours.') }),
         el('small', { class: 'soft', text: t('Games against humans stay on this device and do not count on the leaderboard.') }),
       ], board);
       return twoColumns([
         roundHead(stepper(3, t('Level 3 of 3'))), el('h1', { text: t('Make your prophecy') }),
+        choices,
         el('p', { text: growing ? t('Your drawings have joined {name}’s world: {n} by {n} squares and up to {c} generations. Does life continue, or die out? {ai} takes the other side.', { name: /** @type {ParentWorld} */ (game.parent).name || t('a player'), n: worldSize, c: sizes(game.level).cap, ai: AI_NAME })
           : t('Your two drawings are on the 32 by 32 board. Does life continue, or die out? Whatever you choose, {ai} takes the other side. Decide before anything moves.', { ai: AI_NAME }) }),
-        me.share ? el('small', { class: 'soft', text: t('Your mosaic will join the public gallery, without your name.') }) : null,
+        el('small', { class: 'soft', text: t('Nothing is published automatically.') }),
       ], board);
     }
     // result
@@ -2030,24 +2172,29 @@ const pages = {
     const view = worldView(run.size, run.done ? t('Your mosaic') : t('The board while it runs')), board = view.el;
     if (!run.done) {
       board.classList.add('running', 'wild'); view.show(run.board);
+      const runState = kicker(game.paused ? t('Paused') : t('The board is running'));
+      runState.setAttribute('role', 'status');
       const pausing = /** @type {PadFace} */ ({ icon: 'pause', label: t('Pause'), kind: 'busy' }), resuming = /** @type {PadFace} */ ({ icon: 'play', label: t('Play'), kind: 'go' });
       setHud([playPad({ ...(game.paused ? resuming : pausing), onclick: (pad) => {
         if (game.paused) { game.paused = false; runWorld(); pad.set(pausing); } else { game.paused = true; clearInterval(game.timer); pad.set(resuming); }
+        runState.textContent = game.paused ? t('Paused') : t('The board is running');
       } }), arrow('next', t('Skip to the end'), () => { run.finish(); if (game.replaying) { game.replaying = false; clearInterval(game.timer); render(); } else finish(); }, { icon: 'skip' })]);
       game.live = { view, gen: stat(t('Generation'), String(run.gen)) };
       return twoColumns([
-        roundHead(el('p', { class: 'kicker progress', text: t('The board is running') })), el('h1', { text: t('Watching it play out') }),
-        el('div', { class: 'pip-face', html: pipFace(t('Pip, a little ghost with antennae'), pipBody(pipBet())) }),
-        el('p', { text: t('No more input from anyone. The rules decide.') }),
-        el('div', { class: 'stats' }, [stat(t('You said'), said(game.guess === 'lives')), game.versus ? stat(t('They said'), '…') : stat(t('{ai} said', { ai: AI_NAME }), said(game.guess !== 'lives')), game.live.gen]),
+        roundHead(runState), el('h1', { text: t('Watching it play out') }),
+        el('div', { class: 'stats run-stats' }, [stat(t('You said'), said(game.guess === 'lives')), game.versus ? stat(t('They said'), '…') : stat(t('{ai} said', { ai: AI_NAME }), said(game.guess !== 'lives')), game.live.gen]),
+        el('div', { class: 'pip-says' }, [
+          el('div', { class: 'pip-face', html: pipFace(t('Pip, a little ghost with antennae'), pipBody(pipBet())) }),
+          el('p', { text: t('No more input from anyone. The rules decide.') })]),
       ], board);
     }
+    const outcome = el('p', { class: 'round-outcome', text: run.alive ? t('Life continues') : t('Life dies out') });
     if (game.versus) { // against a human: the two prophecies are compared, and Pip says a word about how it went
       const d = duel(/** @type {LastGame} */ (game.last));
       view.mosaic(/** @type {LastGame} */ (game.last).fullLevels || /** @type {LastGame} */ (game.last).levels, /** @type {LastGame} */ (game.last).right);
       setHud(resultBar());
       return twoColumns([
-        roundHead(kicker(t('Mosaic saved on this device'))), el('h1', { text: d.text }),
+        roundHead(kicker(saveLabel())), el('h1', { text: d.text }), outcome,
         el('div', { class: 'pip-says' }, [el('div', { class: 'pip-face', html: pipFace(t('Pip, a little ghost with antennae'), pipBody(pipBet())) }), el('p', { text: t(pipLine(d.won === null ? 'neutral' : d.won ? 'win' : 'lose', run.alive, store.current() && /** @type {Player} */ (store.current()).ageGroup)) })]),
         el('p', { class: 'soft small', text: t('Games against humans stay on this device and do not count on the leaderboard.') }),
         el('div', { class: 'stats' }, [stat(t('You said'), said(game.guess === 'lives')), stat(t('They said'), said(game.versus.guess === 'lives')), stat(t('Generations'), String(run.gen))]),
@@ -2059,15 +2206,16 @@ const pages = {
     const me_ = /** @type {Player} */ (store.current()), tally = score(me_);
     // Pip's built-in line for this outcome and age group, used when no AI reply came back.
     const builtIn = t(pipLine(last.right ? 'win' : 'lose', run.alive, store.current() && /** @type {Player} */ (store.current()).ageGroup));
-    const pipSays = last.waiting ? t('Pip is thinking…') : last.pip || builtIn;
+    const pipSays = last.pip || builtIn;
     return twoColumns([
-      roundHead(kicker(last.shared ? t('Mosaic saved to the gallery') : t('Mosaic saved on this device'))),
-      el('h1', { text: last.right ? t('Yes, you’re right.') : t('No, you lose.') }),
+      roundHead(kicker(last.shared ? t('Mosaic saved to the gallery') : saveLabel())),
+      el('h1', { text: last.right ? t('Yes, you’re right.') : t('{ai} won', { ai: AI_NAME }) }), outcome,
       el('div', { class: 'scoreline ' + (last.right ? 'won' : 'lost'), role: 'img', 'aria-label': t('Wins against {ai}: {w} of {n} games.', { ai: AI_NAME, w: tally.wins, n: tally.games }) }, [
         faceEl(moodOf(tally.wins, tally.games), (name) => t('Mood: {m}', { m: t(name) })), el('span', { text: `${t('You')} ${tally.wins}` }), el('span', { class: 'dash', text: '–' }), el('span', { text: `${tally.games - tally.wins} ${AI_NAME}` })]),
-      el('div', { class: 'pip-says' }, [el('div', { class: 'pip-face', html: pipFace(t('Pip, a little ghost with antennae'), pipBody(pipBet())) }), el('p', { role: 'status', class: last.waiting ? 'progress' : null, text: pipSays })]),
+      el('div', { class: 'pip-says' }, [el('div', { class: 'pip-face', html: pipFace(t('Pip, a little ghost with antennae'), pipBody(pipBet())) }), el('p', { role: 'status', text: pipSays })]),
       el('p', { class: 'soft small', text: t('The mosaic shows where cells lived, darkest where they are still alive.') + ' ' + (last.right ? t('Blue means you beat {ai}.', { ai: AI_NAME }) : t('Terracotta means {ai} beat you.', { ai: AI_NAME })) }),
       el('div', { class: 'stats' }, [stat(t('You said'), said(game.guess === 'lives')), stat(t('{ai} said', { ai: AI_NAME }), said(game.guess !== 'lives')), stat(t('Generations'), String(run.gen)), stat(t('Game ID'), last.id)]),
+      shareControls(me_, last),
       last.facts ? factsView(last.facts) : null,
       // New stickers as their animals' pictures (their names are read out), and the way to the book.
       el('p', { class: 'stickers-line small' }, [...(last.stickers && last.stickers.length ? [
@@ -2084,7 +2232,7 @@ const pages = {
     const note = el('p', { class: 'soft', role: 'status', text: t('Loading the gallery…') });
     const more = button(t('Show more'), () => load(more.dataset.next)); more.hidden = true;
     const serverKinds = galleryKinds.filter((k) => k !== 'device'), deviceToo = galleryKinds.includes('device');
-    const localGames = () => store.list().filter((p) => p.gate === 'ok').flatMap((p) => againstPip(p)).sort((x, y) => (x.at < y.at ? -1 : 1)).reverse();
+    const localGames = () => { const player = unlockedPlayer(); return player ? againstPip(player) : []; };
     /** @param {Mosaic} m */
     const open = async (m) => {
       let full = m;
@@ -2094,6 +2242,7 @@ const pages = {
       const startView = worldView(size, t('The two drawings at the start')), start = startView.el;
       let startGrid = null;
       try { startGrid = await startOf(full); } catch { startGrid = null; }
+      if (!detail.isConnected) return;
       if (startGrid) startView.show(startGrid);
       const endView = worldView(size, t('Mosaic'));
       endView.mosaic(/** @type {string} */ (full.levels || m.levels), m.right); // only games with a mosaic are in the gallery
@@ -2102,7 +2251,7 @@ const pages = {
       // Any finished world can grow, shared or kept on this device, as long as it is not at its biggest yet.
       const grow = full.small && level < MAX_LEVEL ? button(t('Continue this world'), async () => {
         /** @type {HTMLButtonElement} */ (grow).disabled = true;
-        if (!(await growWorld(full))) { /** @type {HTMLButtonElement} */ (grow).disabled = false; verdict.className = 'soft'; verdict.textContent = t('The check could not run right now. Try again later.'); }
+        if (!(await growWorld(full, detail))) { /** @type {HTMLButtonElement} */ (grow).disabled = false; verdict.className = 'soft'; verdict.textContent = t('The check could not run right now. Try again later.'); }
       }, 'primary') : null;
       if (grow) grow.setAttribute('data-tip', t(handbookText('world.grow')));
       const check = full.proof ? button(t('Check this game'), async () => {
@@ -2170,8 +2319,8 @@ const pages = {
     const done = el('p', { class: 'soft', role: 'status' });
     const copy = async () => { try { await navigator.clipboard.writeText(mine ? words + ' ' + url : url); done.textContent = t('Link copied.'); } catch { field.focus(); done.textContent = t('Select the link and copy it.'); } };
     const mine = me && me.games.length ? score(me) : null;
-    const words = mine ? t('My score against {ai} in Violent Night: {w} wins in {n} games. Can you beat it?', { ai: AI_NAME, w: mine.wins, n: mine.games }) : t('Can you beat {ai}?', { ai: AI_NAME });
-    const share = navigator.share ? button(t('Share…'), () => navigator.share({ title: t('Violent Night'), text: words, url }).catch(() => {})) : null;
+    const words = mine ? t('My score against {ai} in Violet Night: {w} wins in {n} games. Can you beat it?', { ai: AI_NAME, w: mine.wins, n: mine.games }) : t('Can you beat {ai}?', { ai: AI_NAME });
+    const share = navigator.share ? button(t('Share…'), () => navigator.share({ title: t('Violet Night'), text: words, url }).catch(() => {})) : null;
     return twoColumns([
       kicker(t('Invite')), el('h1', { text: t('Bring a friend to play {ai}', { ai: AI_NAME }) }),
       el('p', { text: t('Send this link. Your friend gets their own player on their own device.') }),
@@ -2201,22 +2350,21 @@ const pages = {
     };
     const shareBox = /** @type {HTMLInputElement} */ (el('input', { id: 'share', type: 'checkbox', checked: me.share, onchange: (e) => { me.share = /** @type {HTMLInputElement} */ (e.target).checked; store.save(); } }));
     const mine = score(me);
-    const friends = store.list().filter((p) => p.id !== me.id);
     return twoColumns([
       kicker(t('Players')), el('h1', { text: me.name || t('Player') }),
       el('p', { text: t('Wins against {ai}: {w} of {n} games.', { ai: AI_NAME, w: mine.wins, n: mine.games }) + ' ' + t('On the board you appear as {handle}.', { handle: boardName(me) }) }),
       el('p', { class: 'alignment align-' + alignment(mine.wins, mine.games) }, [faceEl(moodOf(mine.wins, mine.games), (n) => t('Mood: {m}', { m: t(n) })), ' ' + t('Your alignment against {ai}: {a}.', { ai: AI_NAME, a: { good: t('good'), neutral: t('neutral'), evil: t('evil') }[alignment(mine.wins, mine.games)] }) + ' ' + t('Beep is the opposite of you: {ai} is {b}.', { ai: AI_NAME, b: { good: t('evil'), neutral: t('neutral'), evil: t('good') }[alignment(mine.wins, mine.games)] })]),
       el('div', { class: 'actions' }, [link(t('Nickname and colour'), '#you'), link(me.pin ? t('Change PIN') : t('Choose your PIN'), '#pin'), link(t('Add a friend'), '#new', 'primary'), link(t('Community board'), '#leaderboard'), link(t('Share the game'), '#invite')]),
       el('p', { class: 'soft' }, [t('What matters to you most?') + ' ' + (me.value ? valueLabel(me.value) : '…') + '. ', el('a', { href: '#matters', text: t('Change my answer') })]),
+      ...(me.signedInWith === 'firebase' ? [el('p', { class: 'soft', text: t('Firebase keeps the email address or phone number you use to sign in. Delete your game account first, then delete the sign-in separately in Firebase.') })] : []),
       el('h2', { class: 'section small', text: t('How you are remembered') }),
-      kindPicker(kindsOf(me), (picks) => { me.profileTypes = picks; me.profileType = picks[0] || null; if (picks.includes('public')) { me.share = true; shareBox.checked = true; } store.save(); }, { allowCrypto: isAdult(me) }),
+      kindPicker(kindsOf(me), (picks) => { me.profileTypes = picks; me.profileType = picks[0] || null; store.save(); }, { allowCrypto: isAdult(me) }),
       el('h2', { class: 'section small', text: t('Friends') }),
-      friends.length ? el('div', { class: 'people' }, friends.map((p) => el('button', { class: 'person', type: 'button', onclick: () => enterAs(p) },
-        [el('span', { class: 'face', style: `--team:${p.color}`, html: sketch(faceOf(p)) }), el('span', { text: p.name || t('Player') })]))) : el('p', { class: 'soft', text: t('Your friends on this device') + ': 0' }),
+      button(t('Switch player'), choosePlayer),
       el('h2', { class: 'section small', text: t('Messages') }),
       el('p', { class: 'progress', text: t('Messages are coming soon.') }),
       el('h2', { class: 'section small', text: t('My data') }),
-      el('label', { class: 'check' }, [shareBox, el('span', { text: t('Add my mosaics to the public gallery') })]),
+      el('label', { class: 'check' }, [shareBox, el('span', { text: t('Allow sharing') + ' · ' + t('Review each result before sharing it.') })]),
       el('div', { class: 'actions' }, [link(me.wallet ? t('Wallet') + ': ' + shortAddress(me.wallet) : t('Connect a wallet'), '#wallet'), button(t('Erase this player and their games'), erase, 'clay')]), status,
     ], el('div', { class: 'saved' }, me.games.slice(0, 12).map((g) => mosaicCanvas(g.levels, g.right, `${t('Game')} ${g.id}`))));
   },
@@ -2248,7 +2396,7 @@ const pages = {
     };
     /** @param {BoardRow[]} rows */
     const fill = (rows) => { shown = rows; draw(); };
-    const locals = store.list().filter((p) => p.gate === 'ok');
+    const locals = me && me === unlockedPlayer() ? [me] : [];
     api.leaderboard().then(({ players }) => {
       fill(players);
       note.textContent = players.length ? t('Players appear on the board under a made-up name, unless they chose a public profile.') : t('Nobody is on the board yet. Be the first.');
@@ -2272,7 +2420,7 @@ const pages = {
       values.replaceChildren(...(counts.length ? counts.map((c) => el('div', { class: 'value-row' }, [el('span', { text: valueLabel(c.value) }), el('div', { class: 'bar' }, el('div', { style: `width:${(c.players / most) * 100}%` })), el('span', { text: String(c.players) })]))
         : [el('p', { class: 'soft', text: t('No answers yet.') })]));
     };
-    const world = api.world().catch(() => { // offline: the same numbers from the players on this device
+    const world = api.world().catch(() => { // offline: only the unlocked player's data
       const games = locals.flatMap((p) => againstPip(p)), counts = /** @type {Record<string, number>} */ ({});
       locals.forEach((p) => { if (p.value) counts[p.value] = (counts[p.value] || 0) + 1; });
       /** @param {string} g */
@@ -2352,7 +2500,7 @@ const pages = {
     /** @param {string} code */
     const choose = (code) => {
       setLanguage(code); store.setLanguage(code);
-      if (firstRun) { firstRun = false; showSplash(); go('home'); } else render();
+      if (firstRun) { firstRun = false; go('home'); } else render();
     };
     // Two levels: the group first (Germanic, Slavic, … Animal), then the languages inside the one group that is open.
     const current = language();
@@ -2376,82 +2524,8 @@ const pages = {
     ], 'narrow');
   },
 
-  // The end credits: one screen at a time. The first one flies past for five seconds, the next stays for three,
-  // and each after that for one. The footer moves between screens, so the player can always go on.
-  credits() {
-    /** @param {string | null} role @param {string | string[]} names */
-    const line = (role, names) => el('div', { class: 'credit-block' }, [role ? el('p', { class: 'role', text: role }) : null, .../** @type {string[]} */ ([]).concat(names).map((n) => el('p', { class: 'name', text: n }))]);
-    const dedication = t('Daddy, I\'m not afraid of ghosts anymore. You helped me through that. Thanks a lot.');
-    const screens = [
-      { seconds: 5, node: () => el('div', { class: 'flyby credit-fly', }, [...Array(9)].map((_, i) => el('span', { text: dedication, style: `top:${4 + i * 11}%;animation-delay:${(-i * 1.1).toFixed(1)}s;animation-duration:${9 + (i % 3) * 2}s;font-size:${15 + (i % 3) * 4}px` }))) },
-      { seconds: 3, node: () => el('div', { class: 'credit-block big' }, [el('p', { class: 'display roll-title', text: t('Violent Night') })]) },
-      { seconds: 1, node: () => line(t('Presented by'), CREDITS.presenter) },
-      { seconds: 1, node: () => line(t('Created by'), CREDITS.makers) },
-      { seconds: 1, node: () => line(t('Starring'), ['Pip', t('The smooth snake'), t('The square snake'), t('The little planet')]) },
-      { seconds: 1, node: () => line(t('Rules of life'), 'John Conway, 1970') },
-      { seconds: 1, node: () => line(t('Translations, still waiting for native speakers'), Object.values(LANGUAGES).join(' · ')) },
-      { seconds: 1, node: () => line(t('Thanks to'), t('Every player, human or otherwise')) },
-      { seconds: 1, node: () => line(null, [t('Long live democracy.'), t('Long live the play.'), t('Long live Cosmos.')]) },
-      { seconds: 1, node: () => line(null, t('Made with love,') + ' ' + CREDITS.signature) },
-      { seconds: 1, node: () => line(t('Dedicated to'), t('The Ghost, on Netflix, for its first pilot episode')) },
-      { seconds: 6, node: () => line(t('Dedicated to'), PIP_FRIENDS.map((f) => `${f.icon} ${f.office ? t(f.who) : plain(f.who)}, ${t(f.title)}`)) },
-      { seconds: 1, node: () => line(t('A note for Netflix'), t('Dear Netflix: we watched the pilot of The Ghost. Great. Now the ghost haunts our Tuesdays. Please renew it, and please keep the ghost. Five stars, minus one for not being the next episode yet.')) },
-      { seconds: 1, node: () => line(t('The Mentalist'), CREDITS.endName) },
-      // The outro is the owner's dedication to his 2+1 family: two grown-ups and a dog, the family of the first
-      // screen's picture. No names but the dog's, which is on her bowl. Then everyone's own family, and best friends.
-      { seconds: 7, node: () => el('div', { class: 'credit-block family' }, [
-        el('p', { class: 'role', text: t('Our 2+1 family') }),
-        el('div', { class: 'credit-family', html: homeScene(t('A family at home in the evening: Dad, Mom and their dog Bonnie, each with a heart above them, and Pip the little ghost with them.')) }),
-        el('p', { class: 'name', text: t('For my one and only, my most beautiful wife-to-be') }),
-        el('p', { class: 'name', text: t('For our dog Bonnie') }),
-        el('p', { class: 'name', text: t('For my dad') }),
-        el('p', { class: 'after', text: t('We have made a beautiful family. The rest is not as important.') }),
-      ]) },
-      { seconds: 4, node: () => line(t('And dedicated to'), [t('Moms, dads, sisters and brothers'), t('But mostly, best friends')]) },
-      { seconds: 1, node: () => el('p', { class: 'display roll-title', text: t('The end') }) },
-    ];
-    let index = 0, timer = /** @type {Timer | undefined} */ (undefined);
-    const stage = el('div', { class: 'credit-stage', 'aria-live': 'polite' });
-    const view = el('div', { class: 'credits-view' }, [kicker(t('Credits')), el('div', { class: 'roll-window credit-screen', tabindex: 0, 'aria-label': t('Credits') }, stage)]);
-    const last = screens.length - 1;
-      /** @param {number} i */
-      const show = (i) => {
-      clearTimeout(timer);
-      index = Math.max(0, Math.min(last, i));
-      turn(() => { stage.replaceChildren(screens[index].node()); setHud(footerFor()); if (view.isConnected) chrome(shown); }); // one card turns into the next
-      if (index < last) timer = setTimeout(() => { if (view.isConnected) show(index + 1); }, screens[index].seconds * 1000); // stop once the player has left
-    };
-    const footerFor = () => [
-      arrow('prev', t('Back'), () => show(index - 1), { disabled: index === 0 }),
-      index < last ? arrow('next', t('Next'), () => show(index + 1)) : arrow('next', t('Continue'), () => go('finale'), { ready: true }),
-    ];
-    show(0);
-    return view;
-  },
-
-  // The very end: the logo stops, a third snake comes forward out of the ring, the snakes swap sides,
-  // and Pip flies off to the next universe when the player exits. Calm mode skips the motion.
-  finale() {
-    const scene = el('div', { class: 'finale' + (calm ? ' calm' : ''), role: 'region', 'aria-label': t('The end') });
-    const exit = /** @type {HTMLButtonElement} */ (button(t('Exit'), () => {
-      scene.classList.add('flying');
-      exit.disabled = true;
-      setTimeout(() => { head('jump'); go('home'); }, calm ? 0 : 1800);
-    }, 'clay'));
-    exit.classList.add('exit');
-    scene.replaceChildren(
-      el('div', { class: 'finale-logo' }, [
-        el('div', { class: 'loop', html: snakeRing(1, { label: 'Violent Night logo: two snakes in a ring' }) }),
-        el('div', { class: 'third', html: snakeRing(0.4, { label: 'A third snake, coming forward' }), 'aria-hidden': 'true' }),
-      ]),
-      el('p', { class: 'display finale-words', text: t('Thank you, you won the game.') }),
-      exit,
-      el('div', { class: 'flight', 'aria-hidden': 'true', html: spaceship(t('Pip, a little ghost with antennae')) }),
-    );
-    // The logo spins, then stops and the snakes swap sides.
-    setTimeout(() => scene.classList.add('still'), calm ? 0 : 2200);
-    return scene;
-  },
+  credits: () => cinemaPage('credits'),
+  finale: () => cinemaPage('finale'),
 
   // Pip's heroes: the owner's dedication, and the goal of the whole game: the people it is made to reach.
   // One screen. The list is the page; over it runs one small presentation that shows the heroes one at a time, each
@@ -2533,7 +2607,7 @@ const pages = {
     const name = /** @type {HTMLInputElement} */ (el('input', { id: 'hero-name', type: 'text', maxlength: 60, value: saved.name, autocomplete: 'off' }));
     const why = /** @type {HTMLTextAreaElement} */ (el('textarea', { id: 'hero-why', rows: 4, maxlength: 400 })); why.value = saved.why;
     const status = el('p', { class: 'soft', role: 'status' });
-    const save = () => { me.hero = { name: name.value.trim(), why: why.value.trim() }; store.save(); status.textContent = t('Saved on this device. It is never sent anywhere.'); };
+    const save = () => { me.hero = { name: name.value.trim(), why: why.value.trim() }; status.textContent = store.save() ? t('Saved on this device. It is never sent anywhere.') : t('Could not save your changes on this device.'); };
     stepBar({ back: () => go('friends'), next: save, nextLabel: t('Save'), nextIcon: 'check' });
     return column([
       kicker(t('Show me your heroes')), el('h1', { text: t('Who is your hero, and why?') }),
@@ -2546,7 +2620,7 @@ const pages = {
   // Giving something back. Money is only ever asked of adults; younger players are asked for an idea.
   donate() {
     const me = store.current();
-    const adult = !!me && !!me.ageGroup && me.ageGroup !== '16-17';
+    const adult = isAdult(me);
     /** @param {string} gift */
     const store_ = (gift) => `${STORE_URL}?gift=${gift}&group=${adult ? 'adult' : 'young'}`;
     const soon = () => el('p', { class: 'progress', text: t('Coming soon') });
@@ -2575,14 +2649,22 @@ const pages = {
 
   // Everything that is not the game itself lives on this one page, so the top bar is the only navigation.
   about() {
+    const removeLogin = el('div', { hidden: true });
+    if (!youngDoor) remoteConfig().then(settings => {
+      if (!settings.firebaseAuth || !removeLogin.isConnected || youngDoor) return;
+      const href = (inApp() ? SITE_URL : '') + '/firebase-access.html#delete' + (store.slow() ? '-large' : '');
+      removeLogin.append(el('a', { class: 'btn', href, text: t('Delete Firebase sign-in'), target: '_blank', rel: 'noopener noreferrer' }));
+      removeLogin.hidden = false;
+    });
     const privacy = [
-      plain('Players, nicknames and the age answer stay on this device. They are never sent to us.'),
+      t('Nothing is published automatically.'),
       plain('We do not fingerprint devices or people, and we set no tracking cookies.'),
-      withAge(plain('Players under 16 cannot play here, and nothing about them leaves the device.')),
-      plain('Your games stay on this device unless you sign in (with Google, MetaMask, or a name and a password) and choose to add your mosaics to the public gallery. Only then do we save the two drawings, the prophecy and the mosaic. You can change this under Players.'),
+      t('The game is for ages 18 and over.'),
+      plain('Your games stay on this device unless you sign in and choose to add your mosaics to the public gallery. Only then do we save the two drawings, the prophecy and the mosaic. Switch on Allow sharing under Players to see the Share button. Review and confirm each result separately.'),
+      t('Firebase keeps the email address or phone number you use to sign in. Delete your game account first, then delete the sign-in separately in Firebase.'),
       plain('Each player sets a 4-digit PIN. It stays on this device as a scrambled code, never the digits.'),
-      plain('New players take a quick bot check from Cloudflare (Turnstile). Its answer (possibly human, not verified, or an AI by its own word) is kept only if you sign in with Google.'),
-      plain('Signing in with Google: Google checks your password and two-step verification. We keep a scrambled form of your Google account number, your random player tag and number, and the bot-check answer with its date. Never your email, name or photo.'),
+      plain('New players take a quick bot check from Cloudflare (Turnstile). Its answer (possibly human, not verified, or an AI by its own word) is kept only if you sign in.'),
+      plain('The original Google sign-in opens a different game account from Google through Firebase. Google checks your password and two-step verification. We keep a scrambled form of your Google account number, your random player tag and number, and the bot-check answer with its date. Never your email, name or photo.'),
       plain('Signing in with MetaMask: your wallet signs a plain message. We keep a scrambled form of the address, never the address itself. Signing in with a name and a password: we keep a scrambled form of the name and a one-way hash of the password and of your recovery code. No e-mail is asked, so the recovery code is the only way back.'),
       plain('The forum and the wiki can sign you in with this account. When you say yes, the site learns your public name and a number that means you to that site only, nothing else.'),
       plain('A wallet is saved with your games only once you have proven it is yours with a signature, by joining the DAO. If you choose to share what matters to you most and your age group, those are saved with your games too. The gallery never shows any of them.'),
@@ -2593,7 +2675,10 @@ const pages = {
       plain('Shared games are kept by our own server, in its own database or in Google Firebase (Firestore) in an EU location. Apart from the sign-in screen and the bot check, your browser only ever talks to our server.'),
       plain('A public nickname is checked before it is shown: by our rules and, when it is switched on, by OpenAI’s ChatGPT. Only the nickname is sent, and the check keeps nothing.'),
       plain('From Beta on, each day’s fingerprint number and the DAO members list are also written on a Cosmos blockchain. A blockchain never forgets: after you leave the DAO, its history still shows that your address was a member.'),
-      plain('Your messages with Pip the Bot stay on this device. When you write to Pip, the last few messages go through our server to OpenAI, which checks them and writes Pip’s answer. Our server keeps none of it.'),
+      plain('The testnet service receives your public wallet address. The transfer is public and permanent.'),
+      plain('The game keeps coded account, wallet and transfer references with your answer count until the day ends in UTC.'),
+      plain('Your inbox stays on this device. When you write to Pip, the game can send your question and recent accepted messages from this open chat to OpenAI for an answer, review and suggested question. The game server keeps no transcript.'),
+      plain('A prepared question gets the same answer without an OpenAI call. Pip can keep the public English questions and answers in a separate EU Firebase database. It receives no visitor messages, names or identifiers.'),
       plain("Pip's reply is written by an AI service. It is given only the facts of the game: your prophecy, how the board ended, your language and, if you gave it, your age group."),
       plain('To count wins for the leaderboard, your games carry a random player tag. It is not your nickname, and the board shows only a made-up name.'),
       plain('If you report a world or a nickname, we keep what you reported, your reason, your own words and the date. Never your name or your network address: only a code made from the address with a key that is thrown away at midnight, so that one person counts once. Decided reports are erased after six months; the decision itself is kept.'),
@@ -2602,8 +2687,8 @@ const pages = {
     ];
     // Who else handles data for the game (processors and other companies), and for how long anything is kept.
     const others = [
-      plain('Hostinger hosts our server in a data centre in the European Union. Everything the server keeps is stored there.'),
-      plain('Google, only if you sign in with Google: its sign-in screen sees your network address and browser, and checks your password. If the server keeps its data in Google Firebase, that is in an EU location.'),
+      plain('The game keeps its records on Hostinger or in an EU Firestore database. Authentication is a separate Google service.'),
+      plain('Google handles optional Google and Firebase sign-ins. Its sign-in services see your network address and browser. Firebase can send a signed proof containing contact details to the game. The game keeps a coded identifier. The Firebase SDK may store technical information and dates in the browser. Phone sign-in also uses reCAPTCHA and Google keeps the number for abuse prevention.'),
       plain('Cloudflare, for the Turnstile bot check a new player takes: it sees your network address and browser while it checks.'),
       plain('OpenAI, when it is switched on: it writes Pip’s replies, checks nicknames that will be shown, and answers your chat with Pip the Bot. It receives only what is listed above. For each call we count what it cost, never what was said, so that the money for it never runs over. OpenAI is in the United States; the transfer rests on its data processing terms with the EU’s standard contractual clauses.'),
       plain('The forum’s e-mail provider, once the forum opens: it sends the forum’s e-mails to the people who run it. Members who sign in with their game account have no real e-mail address on the forum, so it receives none of theirs.'),
@@ -2645,7 +2730,7 @@ const pages = {
     return column([
       kicker(t('About')), el('h1', { text: plain('What we keep, and what we never see') }),
       el('div', { class: 'actions' }, [link(t('The little book'), '#manual', 'primary'), link(t('Roadmap'), '#roadmap')]),
-      list(privacy.slice(0, 3)),
+      list(privacy.slice(0, 3)), removeLogin,
       // Who answers for the data, and where to write (the GDPR's Art. 13): one setting, PRIVACY_CONTACT in config.js.
       el('p', { class: 'privacy-contact' }, [plain('{controller} makes this game and answers for your data (the controller). Write to', { controller: PRIVACY_CONTACT.controller }) + ' ',
         el('a', { href: `mailto:${PRIVACY_CONTACT.email}`, text: PRIVACY_CONTACT.email }), ' ' + plain('about your data, your rights, or a report.')]),
@@ -2674,7 +2759,7 @@ const pages = {
 /** @param {Player & { wallet: string }} me */
 function daoPanel(me) {
   const status = el('p', { class: 'soft', role: 'status' });
-  const box = el('div', { class: 'dao' }, [el('h3', { text: t('The Violent Night DAO') }), status]);
+  const box = el('div', { class: 'dao' }, [el('h3', { text: t('The Violet Night DAO') }), status]);
   const canSign = !!me.walletApp && availableWallets().some((w) => w.id === me.walletApp);
   /** @param {'join' | 'leave'} action */
   const act = async (action) => {
@@ -2752,7 +2837,7 @@ function daoBook() {
     box.replaceChildren(el('h4', { text: t('The book of the Game of Life DAO') }),
       el('p', { class: 'soft', text: t('The Charter, the dukát and the chain in one book. It will change: once every seat of the Senate is filled, one for each field of work and art, the Assembly votes on each new edition, and it is announced here.') }),
       el('div', { class: 'actions' }, [el('a', { class: 'btn', href: `dao/${latest.file}`, target: '_blank', rel: 'noopener', onclick: () => { store.setBookEdition(edition); if (badge) badge.remove(); },
-        text: t('Read the book (PDF, edition {edition})', { edition }) }), el('a', { class: 'btn', href: 'books.html#dao', text: t('Get it as an NFT') }), badge]));
+        text: t('Read the book (PDF, edition {edition})', { edition }) }), el('a', { class: 'btn', href: store.slow() ? 'books.html?slow=1#dao' : 'books.html#dao', text: t('Get it as an NFT') }), badge]));
   }).catch(() => {});
   return box;
 }
@@ -2815,17 +2900,23 @@ function galleryPlayer(view, grid, size, level) {
 // A game's level, kept inside what the game knows (0 to MAX_LEVEL) whatever a server or a damaged save says.
 /** @param {{ level?: unknown }} g */
 const levelOf = (g) => Math.min(MAX_LEVEL, Math.max(0, Number(g.level) | 0));
-// A game is on this device, in the gallery on the server, or both. Everything that plays or grows a world asks here.
+// Local boards belong to the unlocked player, including the offline leaderboard and duels.
+function unlockedPlayer() {
+  const me = store.current();
+  return me?.pin && isAdult(me) ? me : null;
+}
 /** @param {string} id @returns {GameRecord | null} */
-const deviceGame = (id) => store.list().flatMap((p) => p.games).find((g) => g.id === id) || null;
-/** @param {string} id @returns {Promise<Mosaic>} */
-const anyGame = async (id) => deviceGame(id) || api.getMosaic(id);
+const deviceGame = (id) => unlockedPlayer()?.games.find(g => g.id === id) || null;
 // Where a game started: its drawings, and for a continued world, the world it grew from as it ended.
 /** @param {Mosaic} g @param {number} [depth] @returns {Promise<Uint8Array | null>} */
 async function startOf(g, depth = 0) {
   if (!g.small) return null;
   if (!g.level) return place(fromDigits(g.small), fromDigits(/** @type {string} */ (g.big)), colorOf(g.team));
-  const parent = await anyGame(/** @type {string} */ (g.parent)), end = parent ? await endOf(parent, depth + 1) : null;
+  if (!g.parent) return null;
+  // Never look up a missing private parent on the server, including after history rolls over.
+  const online = g.parentPublic === true || g.shared === true || !!g.createdAt;
+  const parent = deviceGame(g.parent) || (online ? await api.getMosaic(g.parent) : null);
+  const end = parent ? await endOf(parent, depth + 1) : null;
   return end ? placeContinued(fromDigits(end), fromDigits(g.small), fromDigits(/** @type {string} */ (g.big)), g.level, colorOf(g.team)) : null;
 }
 // How a world ended, cell by cell. The server keeps that for shared games; a game kept on this device is played again here.
@@ -2839,15 +2930,17 @@ async function endOf(g, depth = 0) {
   return endState(createWorld(start, size, cap).finish());
 }
 // Start growing a world: how it ended is looked up (or played again here), then a game begins on a board twice as wide.
-/** @param {Mosaic} g */
-async function growWorld(g) {
+/** @param {Mosaic} g @param {HTMLElement} source */
+async function growWorld(g, source) {
+  const me = unlockedPlayer(), local = deviceGame(g.id);
+  if (g.at && !local) return false;
   if ((g.level || 0) >= MAX_LEVEL) return false;
   let full = g, end = /** @type {string | null} */ (null);
-  try { if (!g.end && !deviceGame(g.id)) full = await api.getMosaic(g.id); } catch { full = g; }
+  try { if (!g.end && !local) full = await api.getMosaic(g.id); } catch { full = g; }
   try { end = await endOf(full); } catch { end = null; }
-  if (!end) return false;
-  const owner = store.list().find((p) => p.games.some((x) => x.id === g.id));
-  continueWorld({ id: full.id, end, level: full.level || 0, size: full.size || N, team: full.team, name: full.name || (owner && owner.name) || null });
+  if (!end || !source.isConnected || me !== unlockedPlayer()) return false;
+  const owner = local ? me : null;
+  continueWorld({ id: full.id, isPublic: local ? local.shared === true : !g.at, end, level: full.level || 0, size: full.size || N, team: full.team, name: full.name || (owner && owner.name) || null });
   return true;
 }
 
@@ -3037,12 +3130,13 @@ function pickWorld() {
     const size = sizes(g.level || 0).board, growth = `${size} → ${size * 2}`;
     return el('button', { class: 'tile', type: 'button', 'aria-label': `${from} ${g.id}, ${growth}`, onclick: async (e) => {
       const pressed = /** @type {HTMLButtonElement} */ (e.currentTarget); pressed.disabled = true;
-      if (!(await growWorld(g))) { pressed.disabled = false; note.className = 'soft'; note.textContent = t('The check could not run right now. Try again later.'); }
+      if (!(await growWorld(g, pressed))) { pressed.disabled = false; note.className = 'soft'; note.textContent = t('The check could not run right now. Try again later.'); }
     } }, [mosaicCanvas(g.levels, g.right, ''), whose(from, face), el('span', { class: 'tile-id', text: growth })]);
   };
   /** @param {Mosaic[]} games @param {(g: Mosaic) => string} from @param {string} face */
   const add = (games, from, face) => games.filter((g) => growable(g) && !seen.has(g.id) && seen.add(g.id)).slice(0, 24).forEach((g) => grid.append(tile(g, from(g), face)));
-  for (const p of store.list().filter((x) => x.gate === 'ok')) add(p.games, () => p.name || t('Player'), faceOf(p));
+  const p = unlockedPlayer();
+  if (p) add(p.games, () => p.name || t('Player'), faceOf(p));
   const settle = () => { note.className = 'soft'; note.textContent = grid.children.length ? '' : t('No boards here yet.'); };
   api.listMosaics().then(({ mosaics }) => { add(mosaics, (g) => g.name || t('The world'), 'earth'); settle(); }).catch(settle);
   setHud(arrow('prev', t('Back'), () => screen('opponent'), { where: t('Who do you play against?') }));
@@ -3112,7 +3206,6 @@ function pickBoard() {
   const draw = () => {
     const human = [
       ...PRESET_WORLD.flatMap((p) => tiles(p.games, p.name, faceOf(p))), // the family first: anybody can play it
-      ...store.list().filter((p) => p.id !== me.id && p.gate === 'ok').flatMap((p) => tiles(p.games, p.name || t('Player'), faceOf(p))),
       ...tiles(me.games, t('My own games'), faceOf(me)),
       ...(world || []),
     ];
@@ -3129,6 +3222,43 @@ function pickBoard() {
 }
 
 // ---------- game helpers ----------
+// Choosing an outcome is reversible. Only the separate Play action starts a scored run.
+function forecastChoices() {
+  const prompt = t('Choose a prediction, then press Play.');
+  const back = game.versus
+    ? arrow('prev', t('Previous level'), () => screen('pick'), { where: t('Choose another board') })
+    : arrow('prev', t('Previous level'), () => screen('draw16'), { where: t('Now the bigger square') });
+  const play = arrow('next', t('Play'), () => {
+    if (!play.isConnected || game.screen !== 'predict' || !game.guess) return;
+    buzz(20); prophesy(game.guess);
+  }, { icon: 'play' });
+  play.classList.add('forecast-play');
+  play.dataset.focus = 'playpad'; // keep the keyboard on Pause while the game runs
+  const group = el('div', { class: 'forecast-choices', role: 'group', 'aria-label': t('Your prophecy'), 'aria-describedby': 'forecast-help' });
+  /** @param {Guess} value @param {string} label */
+  const choice = (value, label) => {
+    const option = button(label, () => {
+      game.guess = game.guess === value ? null : value;
+      buzz(10); paint();
+    }, 'forecast-choice');
+    option.dataset.tip = HUD_TIPS()[label];
+    option.dataset.focus = 'forecast-' + value;
+    return option;
+  };
+  const lives = choice('lives', t('Life continues')), dies = choice('dies', t('Life dies out'));
+  function paint() {
+    lives.setAttribute('aria-pressed', String(game.guess === 'lives'));
+    dies.setAttribute('aria-pressed', String(game.guess === 'dies'));
+    play.toggleAttribute('disabled', !game.guess);
+    play.classList.toggle('ready', !!game.guess);
+    play.dataset.tip = game.guess ? t('Play') : prompt;
+  }
+  group.append(el('p', { class: 'forecast-help', id: 'forecast-help', text: prompt }), lives, dies);
+  paint();
+  setHud([back, play]);
+  return group;
+}
+
 // A drawing round. Before moving on, the player wakes the drawing up and watches it run on its own:
 // a hint of what it might do on the big board. The second round is faster and livelier than the first.
 /**
@@ -3139,8 +3269,8 @@ function drawScreen({ cells, size, step: stepLabel, title, text, next, density, 
   const key = game.screen, running = game.preview && !game.preview.done;
   const hint = game.hint[key];
   const view = running ? previewBoard(size) : null;
-  const board = running ? /** @type {BoardView} */ (view).el : drawingBoard(cells, size, () => { if (game.hint[key]) { game.hint[key] = null; render(); } });
-  const status = running ? el('p', { class: 'progress', text: t('Generation') + ' ' + /** @type {Preview} */ (game.preview).gen + '. ' + t('Your drawing runs alone. Press Stop to go back and add or change cells before the next round.') })
+  const drawing = running ? null : drawingBoard(cells, size, () => { if (game.hint[key]) { game.hint[key] = null; render(); } });
+  const status = running ? el('p', { class: 'preview-count', text: previewCount(/** @type {Preview} */ (game.preview)) })
     : hint ? el('p', { class: 'hint ' + (hint.alive ? 'alive' : 'dead'), role: 'status', text: hint.alive ? t('Alone, this drawing stayed alive. Cells left: {c}.', { c: hint.population }) : t('Alone, this drawing died out. Generations: {n}.', { n: hint.gen }) })
     : el('p', { class: 'soft', text: t('Wake your drawing up and watch it to the end before you go on.') });
   if (running) game.live = { view: /** @type {BoardView} */ (view), status };
@@ -3158,11 +3288,14 @@ function drawScreen({ cells, size, step: stepLabel, title, text, next, density, 
   setHud([prevArrow, pad, nextArrow]);
   if (key === 'draw8' && !running && !hint) firstTour();
   const tools = running ? null : el('div', { class: 'board-tools' }, [
+    drawing?.zoom || null,
     toolButton('🎲', t('Random'), () => { game.hint[key] = null; randomize(cells, density); }, 'tool-random'),
     toolButton('🧽', t('Erase'), () => { cells.fill(0); game.hint[key] = null; render(); }, 'tool-erase'),
   ]);
-  return twoColumns([roundHead(stepper(key === 'draw8' ? 1 : 2, stepLabel)), el('h1', { text: title }), status, el('p', { class: 'small', text: hint ? t('It will meet your other drawing on the big board, so this is only a hint.') : text })],
-    el('div', { class: 'board-col' }, [board, tools]));
+  const note = running ? t('Your drawing runs alone. Press Stop to go back and add or change cells before the next round.')
+    : hint ? t('It will meet your other drawing on the big board, so this is only a hint.') : text;
+  return twoColumns([roundHead(stepper(key === 'draw8' ? 1 : 2, stepLabel)), el('h1', { text: title }), status, el('p', { class: 'small', text: note })],
+    el('div', { class: 'board-col' }, [view?.el || drawing?.el || null, tools]));
 }
 // The bar under a finished game: the gallery on the left, watching it again in the middle, a new game on the right.
 const resultBar = () => [arrow('prev', t('Gallery'), () => go('gallery'), { icon: 'grid', where: t('See everyone’s mosaics.') }),
@@ -3184,6 +3317,8 @@ function previewBoard(size) {
 // How fast a drawing runs alone: the small one slowly, the big one lively; bigger worlds a little faster.
 /** @param {number} size */
 const previewPace = (size) => (size === sizes(game.level).small ? 260 : 110) * slowFactor();
+/** @param {Preview} run */
+const previewCount = (run) => t('Generation {g}: {n} cells alive.', { g: run.gen, n: run.population });
 /** @param {Uint8Array} cells @param {number} size */
 function startPreview(cells, size) {
   const [small, big] = sizes(game.level).hints;
@@ -3200,7 +3335,7 @@ function runPreview(size) {
     /** @type {Preview} */ (game.preview).tick();
     if (/** @type {Preview} */ (game.preview).done) return stopPreview();
     /** @type {LiveBoard} */ (game.live).view.show(/** @type {Preview} */ (game.preview).board);
-    /** @type {HTMLElement} */ (/** @type {LiveBoard} */ (game.live).status).textContent = t('Generation') + ' ' + /** @type {Preview} */ (game.preview).gen;
+    /** @type {HTMLElement} */ (/** @type {LiveBoard} */ (game.live).status).textContent = previewCount(/** @type {Preview} */ (game.preview));
     announceRun(/** @type {Preview} */ (game.preview).gen, () => /** @type {Preview} */ (game.preview).population);
   }, previewPace(size));
 }
@@ -3215,9 +3350,11 @@ function stopPreview() {
 }
 /** A square's name for a screen reader: where it is, and whether it is alive. @param {number} row @param {number} column @param {boolean} on */
 const cellName = (row, column, on) => `${t('Row {r}, column {c}', { r: row, c: column })}, ${on ? t('alive') : t('empty')}`;
-// Where the keyboard is on each size of drawing board, so it comes back to the same square when the board is drawn again.
-/** @type {Record<number, number>} */
-const boardCursor = {};
+// Keep zoom and keyboard position across previews of this drawing only.
+/** @type {WeakMap<Uint8Array, number>} */
+const boardCursor = new WeakMap();
+/** @type {WeakSet<Uint8Array>} */
+const magnified = new WeakSet();
 // A drawing board. Touch and mouse: tap a square to switch it. Keyboard: the board is one stop for Tab; the arrows move
 // from square to square (Home and End: the start and end of the row), Space or Enter switches the square. Every
 // square says its row, its column and whether it is alive.
@@ -3225,17 +3362,36 @@ const boardCursor = {};
 function drawingBoard(cells, size, onChange = () => {}) {
   const color = TEAM_COLORS[teamOf(store.current()) || 'blue'];
   if (size > 16) { // big drawings: fixed-size squares on a canvas you can pinch, move and drag across
-    return zoomBoard({ size, cells, editable: true, colors: { 1: color }, label: t('{n} by {n} drawing board', { n: size }), scale: store.slow() ? 1.4 : 1,
+    const canvas = zoomBoard({ size, cells, editable: true, colors: { 1: color }, label: t('{n} by {n} drawing board', { n: size }), scale: store.slow() ? 1.4 : 1,
       keys: t('Arrow keys move, Space switches a square, plus and minus zoom.'), say: (x, y, on) => announce(cellName(y + 1, x + 1, on)),
-      onChange: () => { buzz(4); onChange(); } }).el;
+      onChange: () => { buzz(4); onChange(); } });
+    return { el: canvas.el, zoom: null };
   }
-  let at = Math.min(boardCursor[size] ?? 0, size * size - 1);
-  const board = el('div', { class: `board s${size}`, role: 'group', 'aria-label': t('{n} by {n} drawing board', { n: size }) + '. ' + t('Arrow keys move, Space switches a square.'), style: `--on:${color}` });
+  let at = boardCursor.get(cells) ?? 0;
+  const board = el('div', { class: `board s${size}`, role: 'group', 'aria-label': t('{n} by {n} drawing board', { n: size }) + '. ' + t('Arrow keys move, Space switches a square, plus and minus zoom.'), style: `--on:${color};--enlarged:${size * 52}px` });
+  const frame = el('div', { class: 'edit-window', dir: 'ltr' }, board);
+  const zoom = button('', () => magnify(!magnified.has(cells)), 'tool edit-zoom');
+  zoom.dataset.focus = 'tool-zoom';
   /** @type {HTMLElement[]} */
   const squares = [];
+  // Keep the native cell buttons so magnifying never changes their names, tab order or state.
+  /** @param {boolean} large */
+  function magnify(large) {
+    if (large) magnified.add(cells); else magnified.delete(cells);
+    frame.classList.toggle('magnified', large);
+    const label = large ? t('Fit board') : t('Zoom in');
+    zoom.replaceChildren(el('span', { 'aria-hidden': 'true', text: large ? '▢' : '+' }), label);
+    zoom.dataset.tip = label;
+    if (large) requestAnimationFrame(() => {
+      if (!frame.isConnected || !magnified.has(cells)) return;
+      const current = squares[at].getBoundingClientRect(), box = frame.getBoundingClientRect();
+      frame.scrollBy(current.left - box.left + (current.width - box.width) / 2,
+        current.top - box.top + (current.height - box.height) / 2);
+    });
+  }
   /** @param {number} i @param {boolean} [focus] */
   const moveTo = (i, focus = true) => {
-    squares[at].tabIndex = -1; at = boardCursor[size] = i; squares[i].tabIndex = 0;
+    squares[at].tabIndex = -1; at = i; boardCursor.set(cells, i); squares[i].tabIndex = 0;
     if (focus) squares[i].focus();
   };
   cells.forEach((on, i) => {
@@ -3253,16 +3409,14 @@ function drawingBoard(cells, size, onChange = () => {}) {
     board.append(cell);
   });
   board.addEventListener('keydown', (e) => {
-    const x = at % size, y = Math.floor(at / size);
-    /** @type {Record<string, number>} */
-    const to = { ArrowLeft: x > 0 ? at - 1 : at, ArrowRight: x < size - 1 ? at + 1 : at, ArrowUp: y > 0 ? at - size : at, ArrowDown: y < size - 1 ? at + size : at,
-      Home: e.ctrlKey ? 0 : at - x, End: e.ctrlKey ? size * size - 1 : at - x + size - 1 };
-    if (!(e.key in to)) return;
-    e.preventDefault();
-    // In a right-to-left language the page is mirrored but the board is not: the arrows still move the way they point.
-    moveTo(to[e.key]);
+    const next = nextSquare(at, size, e.key, e.ctrlKey);
+    if (next !== null) { e.preventDefault(); moveTo(next); }
+    else if (!e.ctrlKey && !e.metaKey && ['+', '=', '-', '0'].includes(e.key)) {
+      e.preventDefault(); magnify(e.key === '+' || e.key === '=');
+    }
   });
-  return board;
+  magnify(magnified.has(cells));
+  return { el: frame, zoom };
 }
 // ---------- read aloud: what a screen reader hears while a board runs ----------
 // One quiet line, hidden from the eye, that screen readers read when it changes: the generation and how many cells
@@ -3295,7 +3449,11 @@ const randomize = (cells, density) => { for (let i = 0; i < cells.length; i++) c
 const pipBody = (bet) => (bet === 'lives' ? '#F2A33A' : '#FFE27A'); // orange when Pip bets life continues, yellow when it bets it dies out
 const pipBet = () => (game.guess === 'lives' ? 'dies' : 'lives');
 /** @param {string} name */
-const screen = (name) => { clearInterval(game.timer); game.preview = null; game.paused = false; game.screen = name; turnPage(); };
+const screen = (name) => {
+  clearInterval(game.timer);
+  if (name === 'predict') game.guess = null; // a changed drawing or another opponent always needs a fresh choice
+  game.preview = null; game.paused = false; game.screen = name; turnPage();
+};
 /** @returns {Record<number, string>} */
 const WORLD_COLORS = () => ({ 1: TEAM_COLORS.red, 2: TEAM_COLORS.green, 3: TEAM_COLORS.blue });
 /** @param {Player | null} me @returns {string | null} */
@@ -3318,7 +3476,7 @@ function continueWorld(parent) {
   if (!me) return go('new');
   settleRun();
   const level = parent.level + 1, { small, big } = sizes(level);
-  Object.assign(game, { level, parent: { id: parent.id, end: parent.end, level: parent.level, size: parent.size, team: parent.team, name: parent.name || null },
+  Object.assign(game, { level, parent,
     small: new Uint8Array(small * small), big: new Uint8Array(big * big), hint: { draw8: null, draw16: null }, run: null, last: null, versus: null, guess: null, screen: 'draw8' });
   go('play');
 }
@@ -3362,7 +3520,7 @@ function prophesy(guess) {
   runWorld();
 }
 
-async function finish() {
+function finish() {
   clearInterval(game.timer);
   const me = /** @type {Player} */ (store.current()), run = /** @type {World} */ (game.run); // a world finishes only for a player
   const small = game.small.join(''), big = game.big.join('');
@@ -3370,10 +3528,10 @@ async function finish() {
   // Big worlds are kept on the device shrunk to 32 x 32, so the device's storage does not fill up.
   /** @type {GameRecord} */
   const record = { id: newGameId(), small, big, guess: /** @type {Guess} */ (game.guess), right: (game.guess === 'lives') === run.alive, generations: run.gen, levels: run.size > N ? shrinkLevels(levels, run.size) : levels,
-    at: new Date().toISOString(), shared: false, deleteToken: null, level: game.level, size: run.size, parent: game.parent ? game.parent.id : null, team: teamOf(me) };
+    at: new Date().toISOString(), shared: false, deleteToken: null, level: game.level, size: run.size, parent: game.parent ? game.parent.id : null, ...(game.parent ? { parentPublic: game.parent.isPublic } : {}), team: teamOf(me) };
   if (game.versus) record.versus = true; // against a human: kept on the device, never sent
-  const reply = { pip: null, waiting: me.share && !!me.session && !game.versus }; // Pip's words are shown, not stored
-  // The world's facts, measured on this device: shown with the result, never stored, never about the player.
+  const reply = { record, pip: null }; // The disclosure and pending request belong to this round only.
+  // The world's facts, measured on this device: shown with the result and stored on the server only after Share.
   let facts = null;
   try { facts = worldFacts(run, startBoard()); } catch { facts = null; }
   // Pip's twelve stations: the stickers this world earned, kept with the player on this device.
@@ -3388,36 +3546,60 @@ async function finish() {
   sound.verdict(game.versus ? duel(shown).won !== false : record.right);
   buzz((game.versus ? duel(shown).won !== false : record.right) ? [30, 60, 30] : [120]);
   render();
-  announce(`${game.versus ? duel(shown).text : record.right ? t('Yes, you’re right.') : t('No, you lose.')} ${t('The world ended after {g} generations with {n} cells alive.', { g: run.gen, n: population(run.board) })}`);
-  if (!me.share || !me.session || game.versus) return; // only registered players' games leave the device
-  try { // the server replays the game itself and hands back the official game ID
-    await ensureNameApproval(me);
-    const saved = await api.saveGame({ small, big, guess: game.guess, tag: me.tag, language: language(), answers: me.shareValue && me.value ? { value: me.value, ageGroup: me.ageGroup || undefined } : undefined, wallet: me.wallet || undefined,
-      team: teamOf(me) || undefined, userId: me.userId || undefined, parent: game.parent ? game.parent.id : undefined,
-      ...(kindsOf(me).includes('public') && me.name && me.nameToken ? { public: true, name: me.name, nameToken: me.nameToken } : {}) }, me.session);
-    // The checking goes both ways: this device ran the game itself, and the server must have reached the same end.
-    // If it did not, the server's copy is taken back and the game stays on this device only.
-    if (saved.right !== record.right || saved.generations !== record.generations || saved.guess !== record.guess) {
-      api.deleteGame(saved.id, saved.deleteToken).catch(() => {});
-      throw new Error('The server and this device disagree about how the game ended.');
-    }
-    if (kindsOf(me).includes('public') && me.name && !saved.name) { me.nameToken = null; store.save(); } // the approval ran out: checked again next time
-    const localId = record.id;
-    Object.assign(record, { id: saved.id, shared: true, deleteToken: saved.deleteToken });
-    if (me.stickers) for (const k of Object.keys(me.stickers)) if (me.stickers[k] === localId) me.stickers[k] = saved.id; // the world's official ID
-    measured.add(`${me.id}:${saved.id}`);
-    store.save();
-    shown.pip = saved.pip;
-  } catch (error) { if (/** @type {import('./api.js').ApiError} */ (error).status === 401) { me.session = null; store.save(); } /* offline or signed out: the game stays on this device and Pip uses a built-in line */ }
-  shown.waiting = false;
-  if (game.last === shown && currentRoute() === 'play' && game.screen === 'result') render();
+  announce(`${game.versus ? duel(shown).text : record.right ? t('Yes, you’re right.') : t('{ai} won', { ai: AI_NAME })} ${t('The world ended after {g} generations with {n} cells alive.', { g: run.gen, n: population(run.board) })}`);
 }
 
-// A public nickname is shown only with the server's approval; a refused one sends the player to choose another.
-/** @param {Player} me */
-async function ensureNameApproval(me) {
-  if (!kindsOf(me).includes('public') || !me.name || me.nameToken) return;
-  try { const r = await api.checkNickname(me.name); if (r.ok) { me.name = /** @type {string} */ (r.name); me.nameToken = r.token; me.nameRejected = null; } else me.nameRejected = r.suggestion; store.save(); } catch { /* next time */ }
+// Playback and leaving a round never imply permission to publish it.
+function saveLabel() {
+  return store.persistence() === 'saved' ? t('Mosaic saved on this device') : t('Only available until you leave this page.');
+}
+
+/** @param {Player} me @param {LastGame} last */
+function shareControls(me, last) {
+  const record = last.record;
+  if (record.shared || record.versus || store.persistence() !== 'saved') return null;
+  const state = last.shareState;
+  const canSend = eligible(me, record) && !['pending', 'unknown'].includes(state || '');
+  if (!canSend && !state) return null;
+  const sameResult = () => !youngDoor && store.list().includes(me) && store.persistence() === 'saved' && store.current() === me &&
+    currentRoute() === 'play' && game.last === last && game.screen === 'result' && !game.replaying;
+  const box = el('div', { class: 'result-share' });
+  const open = el('button', { type: 'button', class: 'btn share-open', 'data-tip': t('Review each result before sharing it.'),
+    text: t('Share'), 'data-focus': 'share-result', onclick: () => {
+      if (!sameResult() || !eligible(me, record) || last.shareState === 'pending') return;
+      const session = me.session;
+      const request = publication(me, record, language(), sameResult, api);
+      const dialog = reviewDialog(request.preview, me.value ? valueLabel(me.value) : '', async () => {
+        if (!sameResult() || !box.isConnected || last.shareState === 'pending') return;
+        last.shareState = 'pending';
+        open.setAttribute('disabled', '');
+        status.textContent = shareMessage('pending');
+        const result = await request.confirm();
+        last.shareState = result.state;
+        if (result.saved && store.list().includes(me) && me.games.includes(record)) {
+          const saved = result.saved, localId = record.id;
+          Object.assign(record, { id: saved.id, shared: true, deleteToken: saved.deleteToken });
+          if (me.stickers) for (const k of Object.keys(me.stickers)) if (me.stickers[k] === localId) me.stickers[k] = saved.id;
+          measured.add(me.id + ':' + saved.id);
+          last.pip = saved.pip;
+          store.save();
+        } else if (result.state === 'expired' && me.session === session) {
+          me.session = null; store.save();
+        }
+        if (sameResult()) {
+          render();
+          announce(shareMessage(result.state));
+          if (result.saved) view.focus({ preventScroll: true });
+        }
+      });
+      box.append(dialog);
+      dialog.showModal();
+    } });
+  const status = el('p', { role: 'status', text: state ? shareMessage(state) : t('Only on this device until you share it.') });
+  if (canSend) box.append(open);
+  if (state === 'unknown') box.append(el('a', { href: '#gallery', text: t('Gallery') }));
+  box.append(status);
+  return box;
 }
 
 // ---------- the two fixed buttons of the bottom bar ----------
@@ -3428,14 +3610,11 @@ function settleRun() { // a game left half-way is finished quietly so it still c
 }
 function newGame() {
   const me = store.current();
-  if (!me) return go(store.list().length ? 'who' : 'new');
-  if (me.gate !== 'ok') return go('pip');
+  if (!me) return go('practice');
+  if (!isAdult(me)) return go('pip');
   settleRun();
   freshWorld(); game.hint = { draw8: null, draw16: null }; game.run = null; game.last = null; game.versus = null; game.screen = 'opponent';
-  // The little planet and its age line play before the first new game of a visit; playing again goes straight on.
-  if (planetSeen) return go('play');
-  planetSeen = true;
-  showIntro(() => go('play'));
+  go('play');
 }
 function resetGame() { clearInterval(game.timer); freshWorld(); game.hint = { draw8: null, draw16: null }; game.preview = null; game.run = null; game.last = null; game.guess = null; game.versus = null; game.rival = 'beep'; game.screen = 'opponent'; }
 function endGame() { settleRun(); game.screen = 'opponent'; game.versus = null; game.run = null; game.last = null; head('jump'); go('home'); }
@@ -3445,7 +3624,11 @@ function endGame() { settleRun(); game.screen = 'opponent'; game.versus = null; 
 const OLD_ROUTES = { privacy: 'about', licence: 'about', roadmap: 'manual', handbook: 'manual', howto: 'manual' }; // addresses that used to exist, or open the little book at a page
 /** @type {Record<string, string>} */
 const BOOK_AT = { roadmap: 'road', handbook: 'guide-top', howto: 'play' };
-const currentRoute = () => { const r = location.hash.slice(1); if (BOOK_AT[r]) bookPage = BOOK.findIndex((p) => p.id === BOOK_AT[r]); return r in pages ? r : OLD_ROUTES[r] || 'home'; };
+const currentRoute = () => {
+  const r = location.hash.slice(1);
+  if (Object.hasOwn(BOOK_AT, r)) bookPage = BOOK.findIndex((p) => p.id === BOOK_AT[r]);
+  return Object.hasOwn(pages, r) ? r : Object.hasOwn(OLD_ROUTES, r) ? OLD_ROUTES[r] : 'home';
+};
 /** @param {string} route */
 function go(route) { if (currentRoute() === route) turnPage(); else location.hash = route; }
 
@@ -3470,7 +3653,7 @@ function turn(draw) {
   heading = null;
   // A turn asked for while a screen is being drawn is part of that drawing, never a second movement.
   const now = () => { const was = drawing; drawing = true; try { draw(); } finally { drawing = was; } };
-  if (drawing || calm || !shown || !document.startViewTransition || document.visibilityState !== 'visible' || !$('intro').hidden || !$('splash').hidden) return now();
+  if (drawing || calm || !shown || !document.startViewTransition || document.visibilityState !== 'visible' || !$('intro').hidden) return now();
   const mine = ++turns;
   document.documentElement.dataset.turn = dir;
   // A mistake while drawing must still be heard: it is thrown again once the picture has settled.
@@ -3511,19 +3694,27 @@ const markEntry = (i) => { try { history.replaceState({ i }, ''); } catch { /* n
 let here = entryNumber() ?? 0;
 if (entryNumber() === null) markEntry(here);
 function render() {
+  disposePage(); disposePage = () => {};
   stopTimers();
   hudActions = []; player = null;
   unsay();
   // Drawn again under the keyboard (a square switched, a drawing woken up): the same control keeps the keyboard.
   const active = document.activeElement, keep = active instanceof HTMLElement && active.dataset.focus ? active.dataset.focus : null;
-  let route = currentRoute();
   const me = store.current();
-  const needsPlayer = ['play', 'wallet', 'matters', 'players', 'pip', 'hero', 'you', 'human', 'pin'].includes(route);
-  if (needsPlayer && !me) route = 'home';
-  else if (route === 'who' && !store.list().length) route = 'new'; // nobody to choose from yet
-  else if (me && me.gate === 'young' && !['home', 'who', 'new', 'pip', 'language', 'about'].includes(route)) route = 'pip';
+  let route = setupRoute(ageRoute(currentRoute(), me, !!youngDoor), me);
+  if (route !== 'who') choosing = false;
+  if (route !== 'language') firstRun = false;
+  if (route !== 'practice') practiceAllowed = false;
+  if (route === 'pip') {
+    youngDoor ||= 'both';
+    draft = null; answer = null; welcoming = null;
+    if (isAdult(me)) store.signOut();
+    // Refresh and new tabs should reopen this safe page, without encoding the age or the chosen door.
+    if (location.hash !== '#pip') {
+      try { history.replaceState(history.state, '', '#pip'); } catch { /* embedded */ }
+    }
+  } else if (route === 'who' && !choosing) route = 'home';
   else if (['play', 'wallet', 'matters', 'you'].includes(route) && /** @type {Player} */ (me).gate === 'ok' && !/** @type {Player} */ (me).humanCheck) route = 'human'; // the bot check, once per player
-  else if (['play', 'wallet', 'matters', 'you'].includes(route) && /** @type {Player} */ (me).gate === 'ok' && !/** @type {Player} */ (me).pin) route = 'pin'; // then their own PIN
   else if ((route === 'play' || route === 'wallet') && !/** @type {Player} */ (me).valueAsked) route = 'matters'; // the three registration screens come before the first game
   else if (route === 'play' && !/** @type {Player} */ (me).wallet && !/** @type {Player} */ (me).walletSkipped) route = 'wallet';
   else if (route === 'play' && (!/** @type {Player} */ (me).team || !checkNickname(/** @type {Player} */ (me).name || '').ok || /** @type {Player} */ (me).nameRejected)) route = 'you'; // a team and a kind nickname before playing
@@ -3533,18 +3724,50 @@ function render() {
   shown = route;
   chrome(route);
   view.replaceChildren(page);
+  if (route === 'play' && me && me === welcoming && !signingUp(me)) {
+    welcoming = null;
+    queueMicrotask(() => { if (page.isConnected && store.current() === me && !youngDoor) welcomePlayer(me); });
+  }
   view.className = 'view-' + route + (SCENES.has(route) ? ' scene' : ' long');
   if (keep && !(document.activeElement instanceof HTMLElement && document.activeElement.isConnected && document.activeElement !== document.body)) {
     const again = document.querySelector(`[data-focus="${CSS.escape(keep)}"]`);
     if (again instanceof HTMLElement) again.focus({ preventScroll: true });
   }
 }
+// A PIN change or deletion on another tab invalidates this tab's unlocked player immediately.
+store.onLock(() => {
+  dismissScene(); shutPin(); shutMenus(); closeSettings(false); closeReport(false); closeChat();
+  resetGame(); leavePlayer(); sound.turnOff();
+  if (!youngDoor) {
+    try { history.replaceState(history.state, '', '#home'); } catch { /* embedded */ }
+  }
+  render();
+});
+// The back/forward cache preserves DOM and memory. Leave a locked screen behind before it takes its snapshot.
+// A normal tab switch does not fire pagehide.
+addEventListener('pagehide', () => {
+  dismissScene();
+  closeSettings(false); shutMenus(); shutPin(); closeReport(false); closeChat();
+  disposePage(); disposePage = () => {};
+  sound.turnOff();
+  if (youngDoor) return;
+  if (store.current() || choosing || draft || shown === 'practice') {
+    resetGame(); store.signOut(); draft = null; answer = null; welcoming = null;
+    choosing = false; practiceAllowed = false;
+    try { history.replaceState(history.state, '', '#home'); } catch { /* embedded */ }
+    render();
+  }
+});
+addEventListener('pageshow', (e) => {
+  if (e.persisted && ['credits', 'finale'].includes(shown)) render();
+});
 addEventListener('hashchange', () => {
+  dismissScene();
   // Leaving in the middle of a run: the game is settled quietly so it still counts. A replay is only dropped.
   if (game.replaying) { game.replaying = false; clearInterval(game.timer); }
   else if (game.run && !game.run.done && store.current()) { game.run.finish(); finish(); }
   if (game.preview) { clearInterval(game.timer); game.preview = null; }
-  closeSettings(false); shutPin(); closeReport(false);
+  closeSettings(false); shutPin(); closeReport(false); closeChat();
   // Where the page being left was scrolled to, then: is this a step through the browser's history, or a new page?
   places.set(here, view.scrollTop);
   const entry = entryNumber();
@@ -3556,15 +3779,31 @@ addEventListener('hashchange', () => {
 document.addEventListener('pointerdown', (e) => { if (settings && !settings.hidden && !settings.contains(/** @type {Node} */ (e.target)) && !/** @type {Element} */ (e.target).closest('.tune')) closeSettings(false); });
 
 startPlatform();
-// The Android app: a sign-in the phone's browser finished while Android had closed the app. It belongs to the player
-// who started it, who is the current one again when the app opens on this device.
-resumeSignIn().then((r) => { const me = store.current(); if (r && me) { signedIn(me, r, howSignedIn(r)); } }).catch(() => {});
+// A returning visitor on the plain home page only. The first film and app returns keep their own opening.
+setupFlights(!youngDoor && !location.hash && !location.search && store.creditsSeen());
 inbox.onChange(drawPipBot);
 onInstallChange(() => { paintSettings(); if (currentRoute() === 'home') render(); });
-// Opening order: see `opening` below (the ship and the language on a first visit only; the mantra every time).
+// Only a first home visit starts the film. Settings can replay it without changing the saved language.
 installTips();
 document.addEventListener('click', (e) => { if (!/** @type {Element} */ (e.target).closest('#nav, #usermenu')) shutMenus(); });
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape') shutMenus(); });
+// A deliberate handoff on a shared device must leave a safe page behind for the browser's Back
+// button. Use the actual link for a new tab as well. Never put the player's identity in it.
+document.addEventListener('click', (e) => {
+  const link = e.target instanceof Element ? e.target.closest('a') : null;
+  if (!link || youngDoor || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || link.target === '_blank') return;
+  const host = link.hostname;
+  if (!/^(?:shop\.)?malign\.(?:me|tech)$/.test(host)) return;
+  dismissScene();
+  youngDoor = host.endsWith('.me') ? 'kids' : 'teens';
+  closeSettings(false); shutPin(); closeReport(false); closeChat();
+  render();
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape') return;
+  const opener = /** @type {HTMLElement | null} */ (document.querySelector('.gear[aria-expanded="true"], .beep[aria-expanded="true"]'));
+  shutMenus();
+  opener?.focus({ preventScroll: true });
+});
 // The play button floats just above the bottom bar, whatever its height.
 new ResizeObserver(() => document.documentElement.style.setProperty('--hud-h', `${$('hud').offsetHeight}px`)).observe($('hud'));
 setLanguage(store.language() || (navigator.language || 'en').slice(0, 2));
@@ -3572,16 +3811,5 @@ setTheme(store.theme() || (matchMedia('(prefers-color-scheme: dark)').matches ? 
 sound.setVolume(store.musicVolume());
 startSoup();
 render();
-// A first visit: the credits, Pip's ship asking "Do you want to play with me?", the language, the mantra. After
-// that only the mantra: the first screen is the welcome, and nobody is asked the same thing twice.
-const opening = () => showShip(() => {
-  if (store.language()) return showSplash();
-  firstRun = true;
-  store.setLanguage(language()); // the language the page opened in counts as chosen, so the ship asks only once
-  go('language');
-});
-if (!store.creditsSeen()) showCredits(opening); else if (!store.language()) opening(); else showSplash();
-if (store.wantsSound()) {
-  const start = async () => { removeEventListener('pointerdown', start); removeEventListener('keydown', start); if (!sound.isOn() && await sound.turnOn()) chrome(shown); };
-  addEventListener('pointerdown', start); addEventListener('keydown', start);
-}
+// Skip deep links (including the youth landing and Android returns). Preferences describe the browser only.
+if (!youngDoor && (!location.hash || location.hash === '#home') && !invite && !store.creditsSeen()) openFilm(true);

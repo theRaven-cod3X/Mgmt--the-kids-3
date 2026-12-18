@@ -129,13 +129,15 @@ export function serviceAccountTokens({ credentials, fetch = globalThis.fetch, no
 
 // ---------- the client ----------
 /**
- * @param {{ projectId: string, database?: string, credentials?: ServiceAccount | null, emulatorHost?: string | null, baseUrl?: string | null,
+ * @param {{ projectId: string, database?: string, appId?: string, credentials?: ServiceAccount | null, emulatorHost?: string | null, baseUrl?: string | null,
  *   fetch?: typeof globalThis.fetch, now?: () => number, timeoutMs?: number }} options
  */
-export function createFirestoreClient({ projectId, database = '(default)', credentials = null, emulatorHost = null, baseUrl = null, fetch = globalThis.fetch, now = Date.now, timeoutMs = 10_000 }) {
+export function createFirestoreClient({ projectId, database = '(default)', appId, credentials = null, emulatorHost = null, baseUrl = null, fetch = globalThis.fetch, now = Date.now, timeoutMs = 10_000 }) {
   const root = `projects/${projectId}/databases/${database}/documents`;
   const api = baseUrl || (emulatorHost ? `http://${emulatorHost}/v1` : 'https://firestore.googleapis.com/v1');
   const token = credentials ? serviceAccountTokens({ credentials, fetch, now }) : async () => 'owner'; // the local emulator accepts any token
+  // Same app header as the Firebase web client. Keep it off the separate OAuth token exchange.
+  const headers = async () => ({ authorization: `Bearer ${await token()}`, ...(appId ? { 'x-firebase-gmpid': appId } : {}) });
   const encodePath = (/** @type {string} */ p) => p.split('/').map(encodeURIComponent).join('/');
   const idOf = (/** @type {string} */ name) => decodeURIComponent(name.slice(name.lastIndexOf('/') + 1));
 
@@ -143,7 +145,7 @@ export function createFirestoreClient({ projectId, database = '(default)', crede
   /** @param {string} method @param {string} suffix @param {unknown} [body] @returns {Promise<unknown>} */
   async function call(method, suffix, body) {
     const res = await fetch(`${api}/${encodePath(root)}${suffix}`, {
-      method, headers: { authorization: `Bearer ${await token()}`, 'content-type': 'application/json' },
+      method, headers: { ...await headers(), 'content-type': 'application/json' },
       body: body === undefined ? undefined : JSON.stringify(body), signal: AbortSignal.timeout(timeoutMs),
     });
     if (res.status === 404 && method === 'GET') return null;
@@ -177,8 +179,8 @@ export function createFirestoreClient({ projectId, database = '(default)', crede
     async rollback(tx) { await call('POST', ':rollback', { transaction: tx }); },
     // The database itself, including where it lives (locationId, e.g. eur3).
     async database() {
-      const res = await fetch(`${api}/projects/${encodeURIComponent(projectId)}/databases/${encodeURIComponent(database)}`, { headers: { authorization: `Bearer ${await token()}` }, signal: AbortSignal.timeout(timeoutMs) });
-      const json = /** @type {{ locationId?: string }} */ (await res.json().catch(() => ({})));
+      const res = await fetch(`${api}/projects/${encodeURIComponent(projectId)}/databases/${encodeURIComponent(database)}`, { headers: await headers(), signal: AbortSignal.timeout(timeoutMs) });
+      const json = /** @type {{ name?: string, locationId?: string }} */ (await res.json().catch(() => ({})));
       if (!res.ok) throw Object.assign(new Error(`Firestore answered ${res.status}`), { status: res.status });
       return json;
     },

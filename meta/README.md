@@ -1,8 +1,8 @@
 # meta: the project seen from outside the code
 
-This folder holds the business and product analysis of Violent Night and its sites: what the project is, who each part is for, where it stands, and what is left. It holds no code and changes nothing in the game.
+This folder holds the business and product analysis of VIOLET NIGHT and its sites: what the project is, who each part is for, where it stands, and what is left. It holds no code and changes nothing in the game.
 
-*Last updated: 15 December 2026. Paths in backticks are paths in theRaven-cod3X/mgmt--the-kids-3.*
+*The 15 December 2026 analysis is the baseline. The 16 December review describes proposed changes to youth routes, books and the adult catalogue. Readiness scores are unchanged. Verify the deployed configuration separately.*
 
 ## Index
 
@@ -13,7 +13,7 @@ This folder holds the business and product analysis of Violent Night and its sit
 | [sites/malign-io.md](sites/malign-io.md) | The crossroads on Mars, Pip's journey (the roadmap) and its Community page. |
 | [sites/malign-me.md](sites/malign-me.md) | Pip's garden, for kids. |
 | [sites/malign-tech.md](sites/malign-tech.md) | Pip's workshop, for teenagers. |
-| [sites/malign-shop.md](sites/malign-shop.md) | Pip's shop: the kids' idea box and the grown-ups' shelf. |
+| [sites/malign-shop.md](sites/malign-shop.md) | Pip’s shop entrance, two youth idea boxes and the separate adult catalogue. |
 | [sites/community.md](sites/community.md) | The forum and the wiki, and the Community pages that lead to them. |
 | [sites/seniors.md](sites/seniors.md) | The Seniors audience, which has no site of its own yet. |
 | [analysis/SWOT.md](analysis/SWOT.md) | Strengths, weaknesses, opportunities and threats, for the whole and for each audience. |

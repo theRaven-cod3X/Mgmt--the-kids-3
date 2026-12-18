@@ -320,13 +320,17 @@ can_run_tests() {
 # their own, so they can never read from, or type into, the terminal of the person (root) who started the deploy.
 run_tests() {
   local dir="$1" rc=0
-  local -a as_user=()
+  local -a as_user=() library=()
+  # Only hosts serving the garden need the independently staged, hash-checked public cache.
+  if [ -n "$(read_setting "$CONF_FILE" KIDS)" ]; then
+    library=(PIP_DOWNLOADS=/var/lib/game-library/published/books)
+  fi
   TEST_MARKER="$(short "$NEW")-$$-$RANDOM"
   read -r -a as_user <<< "$RUN_AS_TEST_USER"
   (
     cd "$dir" || exit 1
     exec timeout --foreground --kill-after=15 "$TEST_TIMEOUT" "${as_user[@]}" setsid --wait \
-      env -i PATH=/usr/bin:/bin HOME=/nonexistent "GAME_DEPLOY_TEST_RUN=$TEST_MARKER" "$NODE_BIN" --test
+      env -i PATH=/usr/bin:/bin HOME=/nonexistent "${library[@]}" "GAME_DEPLOY_TEST_RUN=$TEST_MARKER" "$NODE_BIN" --test
   ) < /dev/null > "$TEST_LOG" 2>&1 || rc=$?
   stop_leftovers "$TEST_MARKER"
   TEST_MARKER=""

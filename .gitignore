@@ -33,6 +33,14 @@ to-sign.json
 *-words.txt
 *-share-*-of-*.txt
 __pycache__/
+# The library lives in private Storage. Never stage source packages, private drafts or the web cache.
+*.[zZ][iI][pP]
+*.[pP][dD][fF]
+!/public/dao/the-dao-book*.pdf
+**/PRIVATE-*/
+**/0-READ-ME.txt
+**/library-inventory*.json
+playground/books/
 mint-batches/
 dao-deploy/
 # CosmWasm contracts: build output
