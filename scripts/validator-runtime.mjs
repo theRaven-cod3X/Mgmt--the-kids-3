@@ -57,8 +57,8 @@ export function operatorRuntime() {
   return { dir, me, roster, sign };
 }
 
-/** @param {string} dir @param {'pip-lab.sqlite'|'life-chain.sqlite'} name */
-export function openJournal(dir, name) {
+/** @param {string} dir @param {'pip-lab.sqlite'|'life-chain.sqlite'} name @param {{readOnly?:boolean}} [options] */
+export function openJournal(dir, name, { readOnly = false } = {}) {
   if (name !== 'pip-lab.sqlite' && name !== 'life-chain.sqlite') throw new Error('Unknown journal.');
   privateHome(dir);
   const path = join(dir, name);
@@ -68,6 +68,8 @@ export function openJournal(dir, name) {
       throw new Error('Journal must be a private operator file.');
     }
   }
+  // A diagnostic must fail on an absent journal, never initialize one.
+  if (readOnly) return new DatabaseSync(path, { readOnly: true });
   // Create with private permissions even if called outside the CLI's strict umask.
   const fd = openSync(path, constants.O_RDWR | constants.O_CREAT | constants.O_NOFOLLOW | constants.O_NONBLOCK, 0o600);
   closeSync(fd);
