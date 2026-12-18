@@ -31,9 +31,14 @@ p { margin: 10px 0 0; }
 
 /* the page: on a phone the map comes first; on a wide screen it stays beside the reading */
 .j-page { max-width: 1180px; margin: 0 auto; padding: calc(14px + env(safe-area-inset-top)) clamp(14px, 4vw, 32px) 24px; }
-.j-mapside { display: grid; justify-items: center; }
+.j-mapside { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; }
 .j-back { justify-self: start; display: inline-flex; align-items: center; min-height: 44px; font-weight: 800; }
-.j-map { display: block; width: 100%; max-width: 440px; height: auto; margin-top: 6px; }
+/* The 440 × 760 viewBox at 320 × 553 CSS pixels gives a 62-unit hit circle just over 45px.
+   On small phones let the sky extend into the page margins. */
+.j-map { display: block; width: 100%; min-width: 320px; max-width: 440px; height: auto; margin-top: 6px; }
+@media (max-width: 348px) {
+  .j-mapside { margin-inline: -14px; padding-inline: 14px; overflow-x: clip; }
+}
 .j-ask { display: grid; justify-items: center; gap: 10px; margin-top: 4px; }
 .j-bubble { margin: 0; max-width: 22em; padding: 10px 16px; border: 2px solid #1E2A44; border-radius: 16px 16px 16px 4px; background: #FFFFFF; color: #0F1B3D; font-weight: 800; text-align: center; }
 .j-help { min-height: 54px; padding: 10px 26px; border: 3px solid var(--go-edge); border-radius: 16px; background: var(--go); color: #FFFFFF; font: inherit; font-size: 19px; font-weight: 800; cursor: pointer; }
@@ -42,7 +47,9 @@ p { margin: 10px 0 0; }
 .j-top { margin-top: 26px; }
 @media (min-width: 960px) {
   .j-page { display: grid; grid-template-columns: minmax(340px, 420px) minmax(0, 1fr); gap: 48px; align-items: start; }
-  .j-mapside { position: sticky; top: 0; height: 100vh; height: 100dvh; padding: 14px 0 18px; grid-template-rows: auto minmax(0, 1fr) auto; }
+  .j-mapside { position: sticky; top: var(--vn-top, 0px); height: calc(100vh - var(--vn-top, 0px) - var(--vn-hud, 0px));
+    height: calc(100dvh - var(--vn-top, 0px) - var(--vn-hud, 0px)); overflow-y: auto;
+    padding: 6px 0 12px; grid-template-rows: auto minmax(559px, 1fr) auto; }
   .j-map { height: 100%; width: auto; max-width: 100%; }
   .j-top { margin-top: 44px; }
 }
@@ -57,6 +64,8 @@ p { margin: 10px 0 0; }
 .way { fill: none; stroke-width: 3; stroke-linecap: round; }
 .way.ahead { stroke: var(--soft); opacity: 0.45; stroke-dasharray: 1 9; }
 .way.flown { stroke: var(--gold); stroke-dasharray: 1 7; }
+.station-hit { fill: none; pointer-events: all; }
+.j-map :is(.station .name, .lantern, .lantern-day, .pip) { pointer-events: none; }
 .station .ring { fill: var(--sky); stroke: var(--soft); stroke-width: 2; }
 .station.is-verified .ring { stroke: var(--gold); stroke-width: 3; fill: #2A2160; }
 .station.is-in-progress .ring { stroke: var(--orange); stroke-width: 4; fill: #3A2A6E; }

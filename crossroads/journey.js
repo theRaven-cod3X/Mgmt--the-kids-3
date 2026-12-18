@@ -68,7 +68,14 @@ const marks = new Map();
 stations.forEach(({ stage, label }, i) => {
   const { x, y } = points[i], right = x >= MID;
   const link = /** @type {SVGAElement} */ (svgEl('a', { href: `#stage-${stage.id}`, class: `station is-${stage.status.replace(' ', '-')}` }));
-  link.append(Object.assign(svgEl('title'), { textContent: `${stage.id} ${label.name}: ${stage.status}. ${stage.role}` }));
+  const description = `${stage.id} ${label.name}: ${stage.status}. ${stage.role}`;
+  link.setAttribute('aria-label', description);
+  link.append(Object.assign(svgEl('title'), { textContent: description }));
+  // Nearest centres are √(50² + 38²) > 62 units apart. Keep each tap inside its own station.
+  link.append(svgEl('circle', { class: 'station-hit', cx: x, cy: y, r: 31, 'aria-hidden': 'true' }));
+  // Keep the label clickable. A font's invisible line box can otherwise steal taps from the bend above it.
+  link.append(svgEl('rect', { class: 'station-hit', x: right ? x + 24 : x - 112, y: y - 6,
+    width: 88, height: 12, 'aria-hidden': 'true' }));
   if (stage.id === current.id) link.append(svgEl('circle', { class: 'halo', cx: x, cy: y, r: 27 }));
   link.append(svgEl('circle', { class: 'ring', cx: x, cy: y, r: 20 }));
   link.append(Object.assign(svgEl('text', { class: 'emoji', x, y: y + 1 }), { textContent: label.emoji }));
@@ -96,7 +103,8 @@ stations.forEach(({ stage, label }, i) => {
 // ---------- Pip asks ----------
 $('bubble').textContent = `I flew from Mars, my home, in my little spaceship. I’m at station ${STATION.at} of ${STATION.of}, and I can’t land on my own. Help me land!`;
 $('help').addEventListener('click', () => openHelp('everyone'));
-mountHelp({ audience: 'everyone', hideWhileSeen: $('ask') });
+// The floating ship would cover the lower stations before the map's own Help button came into view.
+mountHelp({ audience: 'everyone', hideWhileSeen: map.parentElement });
 
 // ---------- the season ----------
 $('season').textContent = seasonLine();
