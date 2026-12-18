@@ -17,15 +17,15 @@
   <header class="top">
     <div class="pip" id="pip"></div>
     <h1>Pip's garden</h1>
+    <p class="vn-note"><span>Pip the Bot is coming.</span></p>
   </header>
-  <p class="vn-note">Pip the Bot is coming.</p>
-  <p class="season" id="season"></p>
-  <p class="says" id="says" role="status">Tap the squares to plant seeds. Then wake it up.</p>
+  <p class="says" id="says" role="status">Tap squares to plant seeds.</p>
   <noscript><p class="says">Pip's garden needs JavaScript to grow. Ask a grown-up to switch it on.</p></noscript>
   <p class="progress" id="progress"></p>
-  <canvas class="world" id="board" width="520" height="520"></canvas>
+  <canvas class="world" id="board" width="520" height="520" aria-describedby="board-keys"></canvas>
+  <p class="sr" id="board-keys">Use the arrow keys to move. Press Space or Enter to plant or pick a seed.</p>
   <p class="sr" id="square-says" aria-live="polite"></p>
-  <div class="controls">
+  <div class="controls board-actions">
     <button class="btn go has-icon icon-play" id="play" type="button">Wake it up</button>
     <button class="btn go has-icon" id="grow" type="button" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="2" y="2" width="8" height="8" rx="1"/><rect x="14" y="2" width="8" height="8" rx="1"/><rect x="2" y="14" width="8" height="8" rx="1"/><rect x="14" y="14" width="8" height="8" rx="1"/></svg>Grow the world</button>
     <button class="btn has-icon" id="step" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 5 L15 12 L5 19 Z"/><rect x="16" y="5" width="3" height="14" rx="1"/></svg>One step</button>
@@ -36,6 +36,7 @@
   <p class="soft">Friends take turns on this device. Each friend is an animal with a colour. Tap who plants now.</p>
   <div class="players" id="players" role="group" aria-labelledby="players-title"></div>
   <h2 id="seeds-title">Animal seeds</h2>
+  <p class="season" id="season"></p>
   <p class="soft">Plant an animal. Then wake it up and watch it grow.</p>
   <div class="seeds" id="seeds" role="group" aria-labelledby="seeds-title"></div>
   <h2 id="stickers-title">The garden’s stickers</h2>
