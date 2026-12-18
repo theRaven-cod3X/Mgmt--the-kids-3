@@ -182,7 +182,7 @@ function sensitivity(state) {
     const treasuryShare = annual * (delegated + extra) / total;
     return [{ targetPercentOfGenesis: Number(percent), hypotheticalOnly: true,
       extraTreasuryPerNode: each, totalStake: total, remainingTreasury: treasury - extra,
-      additionalTreasuryAtRiskPerDoubleSign: each / 20n,
+      additionalTreasuryAtRiskPerDoubleSign: (delegated / 4n + each) / 20n - (delegated / 4n) / 20n,
       yearOneIssueToStakeBasisPoints: annual * 10_000n / total,
       operatorShare, treasuryShare, rounding: annual - operatorShare - treasuryShare }];
   });

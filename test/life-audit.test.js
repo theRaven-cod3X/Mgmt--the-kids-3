@@ -115,6 +115,20 @@ test('work and stake actions reconcile independently, no block-only Beeps or cre
   assert.throws(() => reconcileStep(first, second, repeated), /reconciliation/);
 });
 
+test('treasury exposure rounds the full delegation before calculating the increase', () => {
+  const { roster, signer } = workshop();
+  for (const node of roster) node.stake = '2000000019';
+  const pin = genesis(roster, start.at);
+  const { set, initial } = network(roster, pin);
+  const { proposal, next } = build(set, initial, empty, start.at + 1000);
+  const votes = roster.map(n => signVote(set, proposal, n.operator, signer));
+  const report = reconcileDemo({ proof: { roster, start: pin, blocks: [{ proposal, votes }] },
+    staking: next.staking, mining: next.mining });
+  const row = report.hypotheticalDelegationMicroDKT[0];
+  assert.equal(row.additionalTreasuryAtRiskPerDoubleSign, 14483333750n);
+  assert.equal(row.additionalTreasuryAtRiskPerDoubleSign, row.extraTreasuryPerNode / 20n + 1n);
+});
+
 test('annual rollover, delegation, penalty and queued principal reconcile without work credits', () => {
   const { roster, signer } = workshop();
   for (const node of roster) node.stake = '2000000019';
