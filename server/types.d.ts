@@ -32,6 +32,7 @@ export interface Game {
   userId: string | null; // the player number, 0_123456
   end: string | null; // the board the game ended on
   worldFacts?: StoredWorldFacts;
+  profileVersion?: 1; // counted by the private profile, never supplied by a client
 }
 
 export interface GameQuery { before?: string; limit?: number; kinds?: string[] }
@@ -47,7 +48,12 @@ export interface Profile { address: string; handle: string; name: string | null;
 export interface Leaver { address: string; leftAt: string }
 
 // ---------- registered players ----------
+export type GamingTotals = {
+  schema: 1; sharedGames: number; correctPredictions: number; continuations: number; generations: number;
+  endings: Record<StoredWorldFacts['ending'], number>; badges: Record<string, number>; linkedGames: number;
+};
 export interface Account {
+  gamingTotals?: GamingTotals; // read-only to account operations, changed by game transactions
   id: string; subHash: string; tag: string; userId: string | null;
   human: string; humanAt: string | null; mfa: string; createdAt: string; lastAt: string;
   team?: string | null; // fixed by the account's first shared game, so nobody plays for every team
@@ -169,7 +175,7 @@ export type GameDoc = {
   age_group?: string | null; wallet?: string | null; delete_hash: string; created_at: string; day: string;
   player_tag?: string | null; value?: string | null; is_crypto: boolean; is_public: boolean; public_name?: string | null; proof: string;
   parent_id?: string | null; level?: number; size?: number; team?: string | null; user_id?: string | null; end_state?: string | null;
-  world_facts?: StoredWorldFacts;
+  world_facts?: StoredWorldFacts; profile_version?: 1;
 };
 export type PlayerDoc = { value?: string | null; public_name?: string | null; last_at?: string; user_id?: string; games?: number; wins?: number };
 export type PlayerIdDoc = { series: number; created_at: string; tag: string | null };
@@ -178,6 +184,7 @@ export type AnchorDoc = { day: string; root: string; games: number; chain_id: st
 export type ProfileDoc = { address: string; handle: string; name?: string | null; public_key: string; joined_at: string };
 export type LeaverDoc = { address: string; left_at: string };
 export type AccountDoc = {
+  gaming_profile?: GamingTotals | null;
   id: string; sub_hash: string; tag: string; user_id?: string | null; human: string; human_at?: string | null; mfa: string; created_at: string; last_at: string;
   team?: string | null; wallet?: string | null;
 };

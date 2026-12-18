@@ -115,3 +115,33 @@ only the sharing account sees its own `GET /api/account/worlds` list and its own
 disposable test game and check that its measurements disappear. Preserve the historical ledger
 fingerprint. The wallet preview is off chain. No mint, transfer, fee or profile publication is part
 of this migration. Flight, family and quiz actions have no database path.
+
+
+### Private gaming profile
+
+`GET /api/account/profile` returns the signed-in adult’s `violet-night-gaming-profile/v1`
+summary. `GET /api/account/export` includes the same shape as `gamingProfile`. Both require
+the game session. The compact route reads the account and checks current DAO membership when
+linked. It never needs a gallery scan. The result count covers eligible new Share actions,
+including results past the private game list’s 5,000-row limit.
+
+SQLite remains the default. Firestore is an alternative store. Neither a second write nor a
+new environment variable is required. A game transaction stores `mosaics.profile_version = 1`
+and updates `accounts.gaming_profile` together. SQLite uses nullable columns with the totals
+as JSON. Firestore uses a map and the existing collection query capability on `accounts.tag`
+(single-field equality). The counters and marker need no indexes. Leave older games unmarked.
+Migrate both fields together, preserving numbers, wallet links and game proofs. Never copy
+these records into Pip memory, the public DAO profile or a token.
+
+Verify with `node --test test/gaming-profile.test.js test/firestore-indexes.test.js`.
+For a second run with the official emulator, use the following from the repository root with
+the Firebase CLI and Java installed. The fixture accepts only loopback and the demo project.
+
+```sh
+npx -y firebase-tools@latest emulators:exec --config firebase/firebase.json --only firestore --project demo-profile 'node --test test/gaming-profile.test.js'
+```
+
+On a disposable adult account compare the two endpoints, delete a result, leave and rejoin the
+DAO and erase all games. Verify the count returns to zero and the public ledger proof remains
+unchanged. A linked game is a Share with a verified DAO wallet. This is separate from preview
+eligibility, a testnet grant and on-chain ownership. No signing key is needed.
