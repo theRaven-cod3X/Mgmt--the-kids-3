@@ -8,13 +8,14 @@ import { AGES, MATCH, marsTopic, siteView, topicFor, viewFor, viewLink, returnSt
 
 const FAMILY = 'https://malign.io/family.html';
 const MUSIC = 'https://malign.io/music.html';
+const GALLERY = 'https://malign.io/heroes.html';
 const SHORT = { '⭐': 'Heroes', '✨': 'Muses', '🎵': 'Music' };
 const PLACES = [
   ['https://malign.io', '🪐', 'Mars'], [MUSIC, '🎵', SHORT['🎵']],
   ['https://malign.me', '🌱', 'Garden'], ['https://malign.tech', '🔧', 'Workshop'], ['https://malign.shop', '🛍️', 'Shop'],
   [FAMILY, '💞', 'Family'],
   ['https://malign.io/roadmap.html', '🧭', 'Journey'], ['https://malign.io/map.html', '🗺️', 'Map'], ['https://malign.io/community.html', '💬', 'Community'],
-  ['https://malign.io/heroes.html', '⭐', SHORT['⭐']], ['https://malign.io/muses.html', '✨', SHORT['✨']],
+  [GALLERY, '⭐', SHORT['⭐']], ['https://malign.io/muses.html', '✨', SHORT['✨']],
 ];
 const cls = document.body.classList;
 const page = location.pathname;
@@ -37,7 +38,7 @@ function currentStop() {
   if (family) return ['Balanced Family', FAMILY, '💞'];
   if (page === '/map.html') return ['Pip’s map', 'https://malign.io/map.html', '🗺️'];
   if (/^\/muse/.test(page)) return ['The muses', 'https://malign.io/muses.html', '✨'];
-  if (/^\/hero/.test(page)) return ['Unsung Heroes', 'https://malign.io/heroes.html', '⭐'];
+  if (/^\/hero/.test(page)) return ['Unsung Heroes', GALLERY, '⭐'];
   if (page === '/music.html') return ['Music for SAUL', MUSIC, '🎵'];
   if (page === '/community.html') return ['Pip’s community', 'https://malign.io/community.html', '💬'];
   return ['Pip’s journey', 'https://malign.io/roadmap.html', '🧭'];
@@ -92,6 +93,8 @@ if (ownMap) {
 // Keep the page's actual anchors, including their host-specific destinations and later updates.
 // Only this presentation changes. The drawer never generates a destination from a label or fragment.
 const links = [...route.querySelectorAll('a')];
+// The credits may offer a destination already on this site's map. Youth hosts never get the invitation.
+const heroStop = !native && links.find(a => a.href === GALLERY);
 /** @type {[string, string[]][]} */
 const groups = [
   ['Play & create', ['Garden', 'Workshop', 'Game', 'Family', 'Shop', 'Books']],
@@ -231,7 +234,7 @@ addEventListener('DOMContentLoaded', () => {
 // page shows the way back up, a step at a time. The places' own front pages need none.
 const title = (document.querySelector('main h1')?.textContent || '').trim();
 /** @type {[string, string][]} each step: its words and where it leads ('' for this page) */
-const trail = /\/hero-[\w-]+\.html$/.test(page) ? [['🪐 Mars', 'https://malign.io'], ['⭐ Unsung Heroes', 'https://malign.io/heroes.html'], [title, '']]
+const trail = /\/hero-[\w-]+\.html$/.test(page) ? [['🪐 Mars', 'https://malign.io'], ['⭐ Unsung Heroes', GALLERY], [title, '']]
   : /\/muse-[\w-]+\.html$/.test(page) ? [['🪐 Mars', 'https://malign.io'], ['✨ The muses', 'https://malign.io/muses.html'], [title, '']]
   : !native && /\/(heroes|muses|music|map|roadmap|community)\.html$/.test(page) ? [['🪐 Mars', 'https://malign.io'], [`${where[2]} ${where[0]}`, '']]
   : bookshop ? [['🪐 Mars', 'https://malign.io'], ['📚 Bookshop', '']]
@@ -522,7 +525,7 @@ if (!home && !calm() && !document.hidden && (!entry || entry.type === 'navigate'
 
 // ---------- the credits ----------
 // The same roll on every one of Pip's sites, in the game's words (its end credits): who presents it, who made it,
-// who stars in it, and thanks. No links in it, so a kids' page leads nowhere new.
+// who stars in it, and thanks. An optional invitation follows the last line on the crossroads.
 /** @type {[string, string[]][]} */
 const ROLL = [
   ['', ['Violet Night']],
@@ -555,6 +558,22 @@ creditsButton.addEventListener('click', () => {
   const dialog = /** @type {HTMLDialogElement} */ (el('dialog', { class: 'vn-credits', 'aria-labelledby': 'vn-credits-title' }, [
     el('div', { class: 'vn-credits-head' }, [el('h2', { id: 'vn-credits-title' }, ['Credits']), close]),
     reader, el('div', { class: 'vn-credits-buttons' }, [toggle, again, opening])]));
+  const invitation = heroStop && el('a', { class: 'vn-roll-heroes' }, [
+    el('span', { class: 'vn-roll-stars', 'aria-hidden': 'true' }, Array.from({ length: 7 }, (_, i) =>
+      el('span', { style: `--i:${i}` }, ['✦']))),
+    el('span', {}, ['Unsung Heroes ', el('span', { 'aria-hidden': 'true' }, ['→'])]),
+    el('small', {}, ['Read Pip’s seven dedications'])]);
+  if (invitation) {
+    // Let the stars light up when they scroll into view, including on replay and manual scroll.
+    reader.addEventListener('scroll', () => {
+      invitation.classList.toggle('vn-lit', reader.scrollTop + reader.clientHeight >= reader.scrollHeight - 80);
+    });
+    if (page === '/heroes.html') invitation.addEventListener('click', e => {
+      if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button !== 0) return;
+      e.preventDefault();
+      dialog.close('gallery');
+    });
+  }
   let frame = 0;
   const pause = () => {
     cancelAnimationFrame(frame);
@@ -578,8 +597,19 @@ creditsButton.addEventListener('click', () => {
     if (calm() && document.activeElement === toggle) reader.focus();
     toggle.hidden = calm();
     again.textContent = calm() ? 'Back to top' : 'Replay';
+    // showView updates the real Explore link first, including after Back and fragment changes.
+    if (invitation && heroStop) {
+      if (age === 'kids' || age === 'teens') {
+        if (document.activeElement === invitation) reader.focus();
+        invitation.remove();
+      } else {
+        invitation.setAttribute('href', heroStop.href);
+        if (!invitation.isConnected) roll.append(invitation);
+      }
+    }
   };
   for (const event of ['pointerdown', 'wheel', 'focus', 'keydown']) reader.addEventListener(event, pause, { passive: true });
+  if (invitation) invitation.addEventListener('focus', pause);
   toggle.addEventListener('click', () => { if (frame) pause(); else play(); });
   again.addEventListener('click', () => { pause(); reader.scrollTop = 0; if (calm()) reader.focus(); else play(); });
   opening.addEventListener('click', () => { pause(); openScene(); });
@@ -594,7 +624,9 @@ creditsButton.addEventListener('click', () => {
     removeEventListener('hashchange', syncMotion);
     document.removeEventListener('visibilitychange', pause);
     dialog.remove();
-    creditsButton.focus({ preventScroll: true });
+    const start = dialog.returnValue === 'gallery' && document.querySelector('.h-start');
+    if (start instanceof HTMLElement) start.focus();
+    else creditsButton.focus({ preventScroll: true });
   });
   document.body.append(dialog);
   dialog.showModal();
