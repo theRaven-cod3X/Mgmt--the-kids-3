@@ -96,10 +96,33 @@ for (const kind of ['sqlite', 'firestore']) {
     assert.deepEqual(await profile(await signInAgain()), two);
     const copy = await (await fetch(api + '/account/export', { headers: headers(session) })).json();
     assert.deepEqual(copy.gamingProfile, two);
+    assert.equal(copy.games.length, 2);
+    for (const g of copy.games) {
+      assert.equal(g.measurements.format, 'violet-night/world-measurements/v1');
+      assert.match(g.measurements.sha256, /^[0-9a-f]{64}$/);
+      assert.equal(g.measurements.intensityCells[4], g.worldFacts.endCells);
+      assert.equal(g.measurements.intensityCells.reduce((a, b) => a + b), g.size ** 2);
+      assert.doesNotMatch(JSON.stringify(g.measurements), /wallet|userId|tag|ageGroup|email|device|nickname/);
+    }
+    const original = store.gamesOf;
+    try {
+      // A damaged optional row cannot add arbitrary fields to the response.
+      // Keep the user's own game exportable and drop rows from a different owner.
+      store.gamesOf = async () => [
+        { ...row, worldFacts: { ...row.worldFacts, unwanted: 'discard' } },
+        { ...row, tag: 'another-owner', id: 'L-CCCCCC' },
+      ];
+      const damaged = await (await fetch(api + '/account/export', { headers: headers(session) })).json();
+      assert.deepEqual(damaged.games.map(g => g.id), [first.id]);
+      assert.equal(damaged.games[0].measurements, undefined);
+      assert.equal(damaged.games[0].worldFacts, undefined);
+      assert.equal(damaged.games[0].proof, row.proof);
+      assert.deepEqual(await (await fetch(api + '/account/worlds', { headers: headers(session) })).json(), { worlds: [] });
+    } finally { store.gamesOf = original; }
     for (const path of ['/mosaics', '/mosaics/' + first.id, '/leaderboard']) {
       const response = await fetch(api + path);
       assert.equal(response.status, 200);
-      assert.doesNotMatch(await response.text(), /gamingProfile|gaming_profile|profileVersion|profile_version|linkedGames|correctPredictions|sharedGames|badges/);
+      assert.doesNotMatch(await response.text(), /measurements|intensityCells|gamingProfile|gaming_profile|profileVersion|profile_version|linkedGames|correctPredictions|sharedGames|badges/);
     }
     assert.equal((await fetch(api + '/mosaics/' + next.id, { method: 'DELETE', headers: { 'x-delete-token': next.deleteToken } })).status, 204);
     assert.deepEqual(await profile(), one);
