@@ -3,12 +3,15 @@ import assert from 'node:assert/strict';
 import { SHAPES } from '../public/api.js';
 import { createServer } from '../server/server.js';
 import { createSqliteStore } from '../server/storage/sqlite.js';
+import { gameProof } from '../server/dao.js';
 import { pipOptions, pipPost, pipSignIn, pipWallet } from './support/pip-session.js';
 
 test('a private export previews only games shared under a currently proven DAO wallet', async t => {
   const store = createSqliteStore({ dbPath: ':memory:' });
   const { accountSecret, google } = pipOptions();
-  const server = createServer({ store, accountSecret, google, requireAccount: true, prefixes: ['cosmos', 'neutron'], pipWriter: null, pipChat: null });
+  let offset = 0;
+  const server = createServer({ store, accountSecret, google, now: () => new Date(Date.now() + offset),
+    requireAccount: true, prefixes: ['cosmos', 'neutron'], pipWriter: null, pipChat: null });
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   t.after(() => server.close());
   const api = 'http://127.0.0.1:' + server.address().port + '/api';
@@ -16,7 +19,7 @@ test('a private export previews only games shared under a currently proven DAO w
   const wallet = pipWallet();
   const headers = { authorization: 'Bearer ' + session, 'content-type': 'application/json' };
   const download = async () => (await fetch(api + '/account/export', { headers })).json();
-  const body = { small: '11000000'.repeat(2) + '0'.repeat(48), big: '0'.repeat(256), guess: 'lives', wallet: wallet.address };
+  const body = { small: '11000000'.repeat(2) + '0'.repeat(48), big: '0'.repeat(256), guess: 'lives', linkWallet: true, wallet: wallet.address };
   const sign = async action => {
     const { message, nonce } = await (await fetch(api + '/dao/challenge?address=' + wallet.address + '&action=' + action, { headers })).json();
     const res = await fetch(api + '/dao/profiles/' + wallet.address, {
@@ -50,6 +53,24 @@ test('a private export previews only games shared under a currently proven DAO w
   assert.deepEqual(otherWorlds, { worlds: [] });
   assert.equal(SHAPES.accountWorlds({ worlds: [{ ...own.worlds[0], root: wallet.address }] }), false);
   assert.equal(SHAPES.accountWorlds({ worlds: [{ ...own.worlds[0], facts: { schema: 1 } }] }), false);
+  // Place 127 older-format games between the root and a real continuation.
+  // The download must resolve the root even when it arrives in the second batch.
+  const root = await store.getGame(shared.id);
+  for (let i = 1; i < 128; i++) {
+    const game = { ...root, id: 'L-' + i.toString(8).padStart(6, '0').replace(/[0-7]/g, c => String(Number(c) + 2)),
+      createdAt: new Date(Date.parse(root.createdAt) + i).toISOString(), profileVersion: undefined, worldFacts: undefined };
+    await store.saveGame({ ...game, proof: gameProof(game) });
+  }
+  offset = 1000;
+  const child = await pipPost(api, '/mosaics', { ...body, parent: shared.id,
+    small: '010'.padEnd(16, '0') + '001'.padEnd(16, '0') + '111'.padEnd(224, '0'), big: '0'.repeat(1024) }, session);
+  assert.equal(child.status, 201);
+  const continued = await child.json();
+  const copy = await download();
+  assert.equal(copy.games.length, 130);
+  assert.deepEqual(copy.worldPreview.worlds[0].metadata.history, [root.proof, continued.proof]);
+  const updated = await (await fetch(api + '/account/worlds', { headers })).json();
+  assert.equal(updated.worlds.find(w => w.id === continued.id).root, shared.id);
   await sign('leave');
   assert.equal((await download()).worldPreview, undefined);
 });

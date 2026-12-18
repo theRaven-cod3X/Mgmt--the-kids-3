@@ -1,6 +1,6 @@
 import { pipTopic } from './pip-chat.js';
 import { API_URL } from './config.js';
-import { isFacts } from './traits.js';
+import { BADGES, isFacts } from './traits.js';
 import { REPORT_REF, REPORT_STATUSES } from './reports.js';
 
 // What the server sends back, as server/server.js writes it. The checking goes both ways: the server checks
@@ -38,7 +38,10 @@ import { REPORT_REF, REPORT_STATUSES } from './reports.js';
  * @typedef {{ session: string, expiresAt: string, tag: string, userId: string, human: string, created: boolean, method?: string }} SignIn method: how the account signs in (the app's sign-in through the browser says it)
  * @typedef {{ code: string, expiresAt: string }} AppCode A one-time code for the Android app (server/app-link.js)
  * @typedef {{ userId: string, human: string, humanAt: string, mfa: boolean, createdAt: string, lastAt: string }} Account
+ * @typedef {ReturnType<typeof import('./player-profile.js').deviceTotals>} DeviceSummary
  * @typedef {{ erased: number }} Erased
+ * @typedef {{ sharedGames: number, correctPredictions: number, generations: number, badges: Record<string, number>, crypto: { linked: boolean, linkedGames: number } }} GamingProfile
+ * @typedef {{ id: string, metadata: { attributes: { value: number }[] }, measurements: { size: number, badges: import('./traits.js').Badge[] } }} NftWorld
  * @typedef {{ side: 'left' | 'right', hash: string }} MerkleStep
  * @typedef {{ id: string, day: string, proof: string, root: string, closed: boolean, path: MerkleStep[], anchor: Anchor | null }} LedgerProof
  * @typedef {{ nonce: string, message: string, expiresAt: string }} DaoChallenge
@@ -61,7 +64,9 @@ import { REPORT_REF, REPORT_STATUSES } from './reports.js';
  * @returns {Promise<T>}
  */
 async function call(path, options = {}) {
-  const response = await fetch(API_URL + path, { signal: AbortSignal.timeout(15000), ...options, headers: { 'content-type': 'application/json', ...(options.headers || {}) } });
+  const response = await fetch(API_URL + path, { signal: AbortSignal.timeout(15000), ...options,
+    credentials: 'omit', redirect: 'error', referrerPolicy: 'no-referrer', cache: 'no-store',
+    headers: { 'content-type': 'application/json', ...(options.headers || {}) } });
   if (!response.ok) { const error = /** @type {ApiError} */ (new Error(`Server answered ${response.status}`)); error.status = response.status; throw error; }
   return /** @type {Promise<T>} */ (/** @type {unknown} */ (response.status === 204 ? null : response.json()));
 }
@@ -84,10 +89,63 @@ const pipDay = (v) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && 
 const isMosaic = (m) => isObject(m) && text(m.id) && GAME_ID.test(/** @type {string} */ (m.id)) && (m.guess === 'lives' || m.guess === 'dies') && typeof m.alive === 'boolean'
   && m.right === ((m.guess === 'lives') === m.alive) && count(m.generations) && text(m.levels, 20_000) && LEVELS.test(/** @type {string} */ (m.levels))
   && text(m.proof) && HEX64.test(/** @type {string} */ (m.proof)) && typeof m.crypto === 'boolean' && textOrNull(m.name, 40) && textOrNull(m.userId, 20) && textOrNull(m.team, 10) && textOrNull(m.parent, 20);
+/** @param {unknown} v @returns {v is number} */
+const counter = v => typeof v === 'number' && Number.isSafeInteger(v) && v >= 0;
+/** @param {unknown} answer */
+function validDeviceSummary(answer) {
+  if (!isObject(answer) || Object.keys(answer).length !== 1 || !isObject(answer.summary)) return false;
+  const { games, generations, wins, badges } = answer.summary;
+  return Object.keys(answer.summary).length === 4 && counter(games) && games > 0 && games <= 50 &&
+    counter(generations) && generations <= games * 132 && counter(wins) && wins <= games && isObject(badges) &&
+    Object.entries(badges).every(([key, n]) => Object.hasOwn(BADGES, key) && counter(n) && n > 0 && n <= games);
+}
+/** @param {unknown} answer */
+function validGamingProfile(answer) {
+  if (!isObject(answer) || Object.keys(answer).length !== 10 || answer.format !== 'violet-night-gaming-profile/v1' || answer.game !== 'violet-night') return false;
+  const { sharedGames, correctPredictions, generations, originals, continuations, endings, badges, crypto } = answer;
+  if (!counter(sharedGames) || !counter(correctPredictions) || correctPredictions > sharedGames ||
+      !counter(generations) || !counter(originals) || !counter(continuations) || originals + continuations !== sharedGames ||
+      !isObject(endings) || !isObject(badges) || !isObject(crypto)) return false;
+  const { empty, still, loop, restless } = endings;
+  return Object.keys(endings).length === 4 && Object.keys(crypto).length === 4 &&
+    counter(empty) && counter(still) && counter(loop) && counter(restless) && empty + still + loop + restless === sharedGames &&
+    Object.entries(badges).every(([key, n]) => Object.hasOwn(BADGES, key) && counter(n) && n <= sharedGames) &&
+    crypto.network === 'off-chain' && crypto.minted === false && typeof crypto.linked === 'boolean' &&
+    counter(crypto.linkedGames) && crypto.linkedGames <= (crypto.linked ? sharedGames : 0);
+}
+
+/** Display only checked numbers, world IDs and translated badge labels.
+ * @param {unknown} world */
+function validNftWorld(world) {
+  if (!isObject(world) || Object.keys(world).length !== 3 || typeof world.id !== 'string' || !GAME_ID.test(world.id) ||
+      !isObject(world.metadata) || !isObject(world.measurements)) return false;
+  const { attributes, history } = world.metadata;
+  const { size, badges, ending, startCells, peakCells, endCells, territory } = world.measurements;
+  return Object.keys(world.measurements).length === 7 &&
+    Object.keys(world.metadata).every(key => ['name', 'description', 'attributes', 'history'].includes(key)) &&
+    (world.metadata.name === undefined || world.metadata.name === 'World ' + world.id) &&
+    (world.metadata.description === undefined || text(world.metadata.description, 250)) &&
+    Array.isArray(attributes) && attributes.length === 3 &&
+    attributes.every((item, index) => isObject(item) && Object.keys(item).length === 2 && item.trait_type === ['Generations', 'Revisions', 'Rank'][index] && counter(item.value)) &&
+    Array.isArray(history) && history.length > 0 && history.length <= 3 && attributes[1].value === history.length &&
+    history.every(proof => typeof proof === 'string' && HEX64.test(proof)) &&
+    counter(size) && [32, 64, 128].includes(size) && [startCells, peakCells, endCells, territory].every(n => counter(n) && n <= size * size) &&
+    typeof ending === 'string' && ['empty', 'still', 'loop', 'restless'].includes(ending) &&
+    Array.isArray(badges) && badges.length <= 10 && badges.every(id => typeof id === 'string' && Object.hasOwn(BADGES, id));
+}
 /** @type {Record<string, (answer: unknown) => boolean>} */
 export const SHAPES = {
   mosaic: isMosaic,
-  accountWorlds: (a) => isObject(a) && Array.isArray(a.worlds) && a.worlds.length <= 5000 && a.worlds.every((w) =>
+  gamingProfile: validGamingProfile,
+  deviceSummary: a => validDeviceSummary(a) || SHAPES.deletedSummary(a),
+  savedSummary: validDeviceSummary,
+  deletedSummary: a => isObject(a) && Object.keys(a).length === 1 && a.summary === null,
+  nftProfile: a => isObject(a) && Object.keys(a).length === 4 && a.format === 'violet-night-nft-profile/v1' && a.network === 'off-chain' &&
+    a.minted === false && Array.isArray(a.worlds) && a.worlds.every(validNftWorld),
+  gameDetails: a => isObject(a) && Object.keys(a).length === 1 && counter(a.changed),
+  accountWorlds: (a) => isObject(a) && Array.isArray(a.worlds) && a.worlds.length <= 5000 &&
+    (a.next === undefined || (a.worlds.length > 0 && typeof a.next === 'string' &&
+      /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z~L-[A-Z2-9]{6}$/.test(a.next) && a.next.endsWith('~' + a.worlds.at(-1)?.id))) && a.worlds.every((w) =>
     isObject(w) && typeof w.id === 'string' && GAME_ID.test(w.id) && isFacts(w.facts) && isObject(w.facts) && w.facts.schema === 1 &&
     (w.root === null || (typeof w.root === 'string' && GAME_ID.test(w.root)))),
   saved: (a) => isMosaic(a) && isObject(a) && text(a.deleteToken) && TOKEN.test(/** @type {string} */ (a.deleteToken)) && textOrNull(a.pip, 400) && (a.facts === undefined || isFacts(a.facts)),
@@ -136,22 +194,40 @@ async function checked(answer, shape) {
 /** @param {string | null | undefined} session @returns {Record<string, string>} */
 const bearer = (session) => (session ? { authorization: `Bearer ${session}` } : {});
 
-// Send only the fields of the current operation to the game. No cookies or redirected requests.
-/** @template T @param {string} action @param {string} shape @param {Record<string, unknown>} data @param {string} [session] @returns {Promise<T>} */
-function pipRequest(action, shape, data, session) {
-  return checked(call('/pip/' + action, {
-    method: 'POST', credentials: 'omit', redirect: 'error', referrerPolicy: 'no-referrer', cache: 'no-store',
-    signal: AbortSignal.timeout(action === 'chat' && session ? 32000 : 15000),
-    headers: bearer(session), body: JSON.stringify({ adult: true, ...data }),
-  }), shape);
+// Cancel a private read or chat on either a deadline or leaving the view.
+/** @template T @param {string} path @param {string | undefined} session @param {number} ms
+ * @param {AbortSignal} [view] @param {Record<string, unknown>} [data] @returns {Promise<T>} */
+async function privateCall(path, session, ms, view, data) {
+  // Keep the request deadline independent of the open view, including on
+  // older WebViews without AbortSignal.any.
+  const request = new AbortController(), cancel = () => request.abort();
+  const timer = setTimeout(cancel, ms);
+  if (view?.aborted) cancel();
+  else view?.addEventListener('abort', cancel, { once: true });
+  try {
+    return await call(path, {
+      credentials: 'omit', redirect: 'error', referrerPolicy: 'no-referrer', cache: 'no-store',
+      signal: request.signal, headers: bearer(session),
+      ...(data ? { method: 'POST', body: JSON.stringify(data) } : {}),
+    });
+  } finally {
+    clearTimeout(timer);
+    view?.removeEventListener('abort', cancel);
+  }
+}
+
+/** @template T @param {string} action @param {string} shape @param {Record<string, unknown>} data @param {string} [session] @param {AbortSignal} [view] @returns {Promise<T>} */
+function pipRequest(action, shape, data, session, view) {
+  const ms = action === 'chat' && session ? 32000 : 15000;
+  return checked(privateCall('/pip/' + action, session, ms, view, { adult: true, ...data }), shape);
 }
 
 // Each function throws when the server cannot be reached; callers fall back to this device.
 export const api = {
-  /** @type {(messages: { from: string, text: string }[], language: string, session?: string) => Promise<PipReply>} */
-  pipChat: (messages, language, session) => pipRequest('chat', 'chat', {
+  /** @type {(messages: { from: string, text: string }[], language: string, session?: string, view?: AbortSignal) => Promise<PipReply>} */
+  pipChat: (messages, language, session, view) => pipRequest('chat', 'chat', {
     messages: messages.slice(-12).map(({ from, text }) => ({ from, text })), language,
-  }, session),
+  }, session, view),
   /** @type {(session: string) => Promise<PipCredits>} */
   pipCredits: session => pipRequest('credits', 'pipCredits', {}, session),
   /** @type {(session: string, address: string) => Promise<DaoChallenge>} */
@@ -188,11 +264,36 @@ export const api = {
   appRedeem: (code, verifier) => checked(call('/app/redeem', { method: 'POST', body: JSON.stringify({ code, verifier }) }), 'signIn'),
   /** @type {(session: string) => Promise<Account>} */
   account: (session) => call('/account', { headers: bearer(session) }),
-  /** @type {(session: string) => Promise<{ worlds: { id: string, facts: import('./traits.js').Facts, root: string | null }[] }>} */
-  accountWorlds: (session) => checked(call('/account/worlds', { headers: bearer(session) }), 'accountWorlds'),
+  /** @type {(session: string, view?: AbortSignal) => Promise<{ summary: DeviceSummary | null }>} */
+  deviceSummary: (session, view) => checked(privateCall('/account/device-summary', session, 15000, view), 'deviceSummary'),
+  /** @type {(session: string, summary: DeviceSummary) => Promise<{ summary: DeviceSummary }>} */
+  saveDeviceSummary: async (session, { games, wins, generations, badges }) => {
+    const summary = { games, wins, generations, badges };
+    if (!validDeviceSummary({ summary })) throw new Error('Invalid totals.');
+    return checked(call('/account/device-summary', {
+      method: 'PUT', cache: 'no-store', credentials: 'omit', redirect: 'error', referrerPolicy: 'no-referrer',
+      headers: bearer(session), body: JSON.stringify(summary),
+    }), 'savedSummary');
+  },
+  /** @type {(session: string) => Promise<{ summary: null }>} */
+  deleteDeviceSummary: session => checked(call('/account/device-summary', {
+    method: 'DELETE', cache: 'no-store', credentials: 'omit', redirect: 'error', referrerPolicy: 'no-referrer', headers: bearer(session),
+  }), 'deletedSummary'),
+  /** @type {(session: string, view?: AbortSignal) => Promise<GamingProfile>} */
+  gamingProfile: (session, view) => checked(privateCall('/account/profile', session, 15000, view), 'gamingProfile'),
+  /** @type {(session: string, view?: AbortSignal) => Promise<{ worlds: NftWorld[] }>} */
+  nftProfile: (session, view) => checked(privateCall('/account/nft-profile', session, 60000, view), 'nftProfile'),
+  /** @type {(session: string) => Promise<{ changed: number }>} */
+  removeGameDetails: session => checked(call('/account/game-details', {
+    method: 'DELETE', cache: 'no-store', credentials: 'omit', redirect: 'error', referrerPolicy: 'no-referrer',
+    signal: AbortSignal.timeout(60000), headers: bearer(session),
+  }), 'gameDetails'),
+  /** @type {(session: string, before?: string, view?: AbortSignal) => Promise<{ worlds: { id: string, facts: import('./traits.js').Facts, root: string | null }[], next?: string }>} */
+  accountWorlds: (session, before, view) => checked(privateCall('/account/worlds' +
+    (before ? '?before=' + encodeURIComponent(before) : ''), session, 60000, view), 'accountWorlds'),
   // A copy of everything kept about the signed-in player, as one JSON file (GDPR Art. 15 and 20).
-  /** @type {(session: string) => Promise<Record<string, unknown>>} */
-  accountExport: (session) => call('/account/export', { headers: bearer(session) }),
+  /** @type {(session: string, view?: AbortSignal) => Promise<Record<string, unknown>>} */
+  accountExport: (session, view) => privateCall('/account/export', session, 300000, view),
   /** @type {(session: string) => Promise<Erased>} */
   deleteAccount: (session) => checked(call('/account', { method: 'DELETE', headers: bearer(session) }), 'erased'),
   /** @type {(session: string) => Promise<null>} */
@@ -206,8 +307,8 @@ export const api = {
   /** @type {(id: string) => Promise<LedgerProof>} */
   ledgerProof: (id) => checked(call('/ledger/proof/' + encodeURIComponent(id)), 'ledgerProof'),
   // The DAO: ask for the words to sign, then send the wallet's signature to join (PUT) or leave (DELETE).
-  /** @type {(address: string, action: 'join' | 'leave', name?: string, nameToken?: string, session?: string | null) => Promise<DaoChallenge>} */
-  daoChallenge: (address, action, name = '', nameToken = '', session = '') => checked(call('/dao/challenge?' + new URLSearchParams({ address, action, ...(name ? { name, nameToken } : {}) }), { headers: bearer(session) }), 'challenge'),
+  /** @type {(address: string, action: 'join' | 'leave', session: string) => Promise<DaoChallenge>} */
+  daoChallenge: (address, action, session) => checked(privateCall('/dao/challenge', session, 15000, undefined, { address, action }), 'challenge'),
   /** @type {(address: string, signed: DaoSigned, session?: string | null) => Promise<DaoProfile>} */
   daoJoin: (address, signed, session) => checked(call('/dao/profiles/' + encodeURIComponent(address), { method: 'PUT', headers: bearer(session), body: JSON.stringify(signed) }), 'profile'),
   /** @type {(address: string, signed: DaoSigned, session?: string | null) => Promise<null>} */

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { generateKeyPairSync, sign } from 'node:crypto';
 import { createServer } from '../server/server.js';
 import { openStore } from '../server/storage/index.js';
-import { addressFromPublicKey, adr036SignDoc, anchorMemo, dayLedger, gameProof, merklePath, merkleRoot, verifyMerklePath, verifyWalletSignature } from '../server/dao.js';
+import { addressFromPublicKey, adr036SignDoc, anchorMemo, dayLedger, gameProof, merklePath, merkleRoot, safePublicKey, verifyMerklePath, verifyWalletSignature } from '../server/dao.js';
 import { decode, encode, isCosmosAddress } from '../public/bech32.js';
 import { memoryFirestore, startFakeFirestore } from './support/fake-firestore.js';
 
@@ -38,6 +38,24 @@ test('a wallet signature is checked against the address and the exact message', 
   assert.equal(verifyWalletSignature({ address: other.address, message: 'hi', publicKey: w.publicKey, signature: w.sign('hi') }), false);
   assert.equal(verifyWalletSignature({ address: w.address, message: 'hi', publicKey: other.publicKey, signature: other.sign('hi') }), false);
   assert.equal(verifyWalletSignature({ address: w.address, message: 'hi', publicKey: 'nonsense', signature: 'nonsense' }), false);
+});
+
+test('wallet proofs and DAO exports require canonical keys bound to the address', () => {
+  const w = wallet(), message = 'Confirm membership';
+  const signed = { address: w.address, message, publicKey: w.publicKey, signature: w.sign(message) };
+  assert.equal(verifyWalletSignature(signed), true);
+  assert.equal(safePublicKey(w.publicKey), w.publicKey);
+  assert.equal(safePublicKey(w.publicKey, w.address), w.publicKey);
+  assert.equal(safePublicKey(w.publicKey, wallet().address), null);
+  const invalidPoint = Buffer.concat([Buffer.of(2), Buffer.alloc(32, 255)]).toString('base64');
+  for (const publicKey of [null, [w.publicKey], w.publicKey + '=ignored', ' ' + w.publicKey, invalidPoint]) {
+    assert.equal(safePublicKey(publicKey), null);
+    assert.equal(verifyWalletSignature({ ...signed, publicKey }), false);
+  }
+  for (const signature of [[signed.signature], signed.signature + 'ignored', signed.signature.slice(0, -2)]) {
+    assert.equal(verifyWalletSignature({ ...signed, signature }), false);
+  }
+  assert.equal(verifyWalletSignature({ ...signed, address: undefined }), false);
 });
 
 test('every game in a day can be proven against the day’s root, for any number of games', () => {
@@ -136,7 +154,8 @@ test('joining and leaving the DAO takes a fresh wallet signature, and only publi
   const approve = async (name) => (await fetch(`${base}/nickname/check`, { method: 'POST', body: JSON.stringify({ name }) })).json();
   const challenge = async (address, action, name = '') => {
     const ok = name ? await approve(name) : null;
-    return (await fetch(`${base}/dao/challenge?address=${address}&action=${action}${ok ? `&name=${encodeURIComponent(ok.name)}&nameToken=${ok.token}` : ''}`)).json();
+    return (await fetch(base + '/dao/challenge', { method: 'POST',
+      body: JSON.stringify({ address, action, ...(ok ? { name: ok.name, nameToken: ok.token } : {}) }) })).json();
   };
   const put = (address, body) => fetch(`${base}/dao/profiles/${address}`, { method: 'PUT', body: JSON.stringify(body) });
   try {

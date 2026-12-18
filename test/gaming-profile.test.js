@@ -110,7 +110,7 @@ for (const kind of ['sqlite', 'firestore']) {
       // Keep the user's own game exportable and drop rows from a different owner.
       store.gamesOf = async () => [
         { ...row, worldFacts: { ...row.worldFacts, unwanted: 'discard' } },
-        { ...row, tag: 'another-owner', id: 'L-CCCCCC' },
+        { ...row, tag: 'another-owner', id: 'L-CCCCCC', createdAt: '2020-01-01T00:00:00.000Z' },
       ];
       const damaged = await (await fetch(api + '/account/export', { headers: headers(session) })).json();
       assert.deepEqual(damaged.games.map(g => g.id), [first.id]);
@@ -144,16 +144,16 @@ for (const kind of ['sqlite', 'firestore']) {
       });
       assert.ok(res.ok, action + ' ' + res.status);
     };
-    await share({ wallet: address, crypto: true });
+    await share({ linkWallet: true, wallet: address, crypto: true });
     const before = await profile();
     assert.deepEqual(before.crypto, unlinked);
     await change('join');
     assert.deepEqual((await profile()).crypto, { ...unlinked, linked: true });
-    const proven = await share({ wallet: address });
+    const proven = await share({ linkWallet: true, wallet: address });
     const linked = await profile();
     assert.deepEqual(linked.crypto, { ...unlinked, linked: true, linkedGames: 1 });
     assert.ok(!JSON.stringify(linked).includes(address));
-    const extra = await share({ wallet: address });
+    const extra = await share({ linkWallet: true, wallet: address });
     assert.equal((await profile()).crypto.linkedGames, 2);
     assert.equal((await fetch(api + '/mosaics/' + extra.id, { method: 'DELETE', headers: { 'x-delete-token': extra.deleteToken } })).status, 204);
     assert.deepEqual(await profile(), linked);
