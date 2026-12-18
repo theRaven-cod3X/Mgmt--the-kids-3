@@ -1703,3 +1703,18 @@ html.calm *, html.calm *::before, html.calm *::after { animation-duration: 0.01m
   24%, 54% { opacity: .95; }
   to { opacity: 0; transform: translate(35%, -15%) rotate(55deg); }
 }
+
+/* The player can see device, account and collectible data separately. */
+.view-players .player-privacy,
+.view-players .private-profiles { overflow-wrap: anywhere; min-width: 0; }
+.view-players .player-privacy { display: grid; grid-template-columns: minmax(0, 1fr); gap: .6rem; padding: 1rem; border-radius: 18px; background: var(--paper); border: 2px solid var(--ink); }
+.player-privacy .check { font-size: 1rem; font-weight: 700; }
+.player-privacy .check input { flex: none; margin: 0; }
+.view-players .player-privacy .sharing-preview { margin: 0; font-size: 1.05rem; font-weight: 800; color: var(--ink); }
+.view-players .player-privacy .soft, .view-players .private-profiles .soft { font-size: .96rem; margin: 0; }
+.player-privacy .soft:empty { display: none; }
+.player-privacy .btn, .private-profiles .btn { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+.private-profiles .shared-worlds { margin-block: .6rem; }
+.private-profiles .profile-stats { display: flex; flex-wrap: wrap; gap: .35rem; margin-block: .75rem; }
+.view-players .profile-stats p { flex: 1 1 100%; margin: 0; }
+.profile-stats > span { background: var(--sand); color: var(--ink); border-radius: 1rem; padding: .2rem .7rem; font-weight: 700; }

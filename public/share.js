@@ -1,9 +1,11 @@
 // A result is private until this player reviews it and presses Share. Keep both the
 // consent and the in-flight request out of the stored game and out of the next round.
 import { reusableSession } from './gate.js';
-import { handleFor } from './handle.js';
+import { leaderboardHandle } from './handle.js';
+import { safeNickname } from './nickname.js';
+import { canLinkWallet, profileKinds } from './player-profile.js';
 import { VALUES } from './config.js';
-import { t } from './i18n.js';
+import { plain, t } from './i18n.js';
 import { sizes } from './life.js';
 
 /** @typedef {import('./store.js').Player} Player */
@@ -12,11 +14,8 @@ import { sizes } from './life.js';
 
 /** @param {Player} player */
 export function publicIdentity(player) {
-  const kinds = player.profileTypes == null ? [player.profileType] : Array.isArray(player.profileTypes) ? player.profileTypes : [];
-  const nickname = kinds.includes('public') && typeof player.name === 'string' ? player.name : null;
-  const base = nickname || handleFor(player.tag);
-  const handle = player.userId ? base.replace(/\s+\d+$/, '').replace(/\s+/g, '') + '_' + player.userId : base;
-  return { nickname, handle };
+  const nickname = profileKinds(player).includes('public') ? safeNickname(player.name) : null;
+  return { nickname, handle: leaderboardHandle(player.tag, player.userId, nickname) };
 }
 
 /** The preview and POST use the same allowlist. No local id, PIN, arbitrary profile fields
@@ -25,13 +24,13 @@ export function publicIdentity(player) {
 export function review(player, game, language) {
   const { nickname, handle } = publicIdentity(player);
   const answers = player.shareValue === true && player.value && VALUES.includes(player.value) ? { value: player.value, ageGroup: player.ageGroup } : undefined;
-  const wallet = player.dao?.address && player.dao.address === player.wallet ? player.dao.address : undefined;
+  const wallet = player.linkWallet === true && profileKinds(player).includes('crypto') && canLinkWallet(player) ? player.wallet : undefined;
   const body = {
     small: game.small, big: game.big, guess: game.guess, language,
     ...(game.team ? { team: game.team } : {}),
     ...(game.parent ? { parent: game.parent } : {}),
     ...(answers ? { answers } : {}),
-    ...(wallet ? { wallet } : {}),
+    ...(wallet ? { wallet, linkWallet: true } : {}),
     ...(nickname ? { public: true, name: nickname } : {}),
   };
   return { handle, body };
@@ -107,8 +106,11 @@ export function reviewDialog({ handle, body }, answer, send) {
   line('p', t('Anyone can see your drawings, prediction, mosaic and team.'));
   line('p', t('The gallery shows your public nickname. With a private profile the leaderboard uses a generated name.'));
   line('strong', t('Shown as {name}', { name: '\u2068' + handle + '\u2069' }));
-  if (body.wallet) line('p', t('Crypto profile'));
-  if (body.name) line('p', t('Public profile') + ' · ' + body.name);
+  if (body.wallet) line('p', plain('Anyone can see that this game is linked to a wallet. The address stays private in the gallery.'));
+  if (body.name) {
+    line('p', t('Public profile') + ' · ' + body.name);
+    line('p', plain('Use a nickname only. Never enter your real name, email or phone number.'));
+  }
   if (body.parent) line('p', t('World') + ' · ' + body.parent);
   line('h3', t('Also sent privately'));
   line('p', t('Language') + ' · ' + body.language);
