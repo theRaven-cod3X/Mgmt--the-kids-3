@@ -96,19 +96,21 @@ async function check(browser) {
     await seed(page);
     await unlock(first);
     await visit('gallery');
-    await privateTo(first, second); // server unavailable
+    await button('Try again').waitFor();
+    assert.equal(await view.locator('.gallery button').count(), 0, 'unavailable service must not substitute private games');
     await button('This device').click();
     await privateTo(first, second);
     assert.equal(await view.locator('.tile-open').count(), 1);
     await visit('leaderboard');
+    assert.equal(await button('This device').getAttribute('aria-pressed'), 'true');
     await button('Teams').click();
     await view.locator('.team-row.mine').waitFor();
     assert.deepEqual(await view.locator('.team-score').allTextContents(), ['Won 0, lost 0', 'Won 1, lost 0', 'Won 0, lost 0']);
     await button('Humans').click();
-    await view.locator('.board-table tbody tr').first().waitFor();
-    await view.locator('.value-row').first().waitFor();
-    assert.equal(await view.locator('.board-table tbody tr').count(), 1);
-    assert.deepEqual(await view.locator('.value-row').allTextContents(), ['Family1']);
+    await view.locator('.personal-score').waitFor();
+    assert.match(await view.locator('.personal-score').textContent(), /1 of 1 games/);
+    assert.equal(await view.locator('.board-table, .value-row').count(), 0, 'personal scores must not impersonate world rankings');
+    assert.doesNotMatch(await view.innerHTML(), /Family|Animals|SilverDune/);
     await visit('play');
     await choose('A human');
     await privateTo(first, second);
@@ -169,6 +171,7 @@ async function check(browser) {
     await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     assert.equal(await view.locator('.picks.wide').isVisible(), true, 'stale world crossed a player switch');
     await visit('gallery');
+    await button('This device').click();
     await privateTo(second, first);
     assert.equal(await view.locator('.tile-open').count(), 1);
     assert.deepEqual(errors, []);

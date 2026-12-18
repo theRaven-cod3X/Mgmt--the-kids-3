@@ -164,3 +164,69 @@ main#view.view-home { padding: 0; scrollbar-gutter: auto; }
   :root:not(.calm) .home-caption { animation-delay: .21s; }
 }
 @keyframes home-arrive { from { opacity: 0; translate: 0 10px; } }
+
+/* These views share one source selector. A locked device never displays a profile. */
+.result-scope { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 4px; background: var(--sand);
+  border-radius: 17px; border: 1px solid var(--line); max-width: 100%; gap: 4px; }
+.result-scope button { color: var(--soft); background: transparent; padding: 6px 16px; border: 0; border-radius: 12px;
+  min-height: 44px; cursor: pointer; font: inherit; font-size: .99em; font-weight: 720; overflow-wrap: anywhere; }
+.result-scope [aria-pressed=true] { color: var(--ink); background: var(--paper); box-shadow: 0 2px 6px #15193020; }
+.result-scope [aria-pressed=false]:hover { color: var(--sea); text-decoration: underline; text-underline-offset: .2em; }
+#view .result-scope button:focus-visible, #view .score-tabs button:focus-visible { outline: 3px solid var(--sea); outline-offset: 2px; }
+#view .score-page { width: min(100%, 840px); margin-inline: auto; gap: 16px; overflow-wrap: anywhere; }
+.score-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; }
+.score-head h1 { line-height: 1.06; letter-spacing: -.025em; }
+.score-page .score-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 0; }
+.score-page .score-tabs .person { border-width: 1px; min-height: 46px; justify-content: center; font-size: .95em;
+  line-height: 1.2; text-align: center; padding: 8px; overflow-wrap: anywhere; border-radius: 14px; }
+.score-tabs .person:not([aria-pressed=true]) { border-color: var(--line); }
+.score-page .score-note { color: var(--soft); font-size: .96em; margin: 0; }
+.score-panel { padding: clamp(16px,3vw,32px); background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  box-shadow: 0 4px 0 var(--line); display: grid; grid-template-columns: minmax(0,1fr); gap: 20px; font-variant-numeric: tabular-nums; }
+.score-panel[aria-busy=true] { min-height: 100px; background: linear-gradient(120deg,var(--paper),var(--sand),var(--paper)); }
+.score-panel h2 { font-size: clamp(1.25em,3.8vw,1.66em); line-height: 1.18; }
+.score-body { display: grid; grid-template-columns: minmax(0,1fr); gap: 18px; }
+.score-body > .btn { justify-self: start; }
+.score-empty { width: min(138px,45%); margin: 0 auto; }
+.score-empty svg { display: block; width: 100%; }
+.score-panel :is(.values,.tally,.board-table) { width: 100%; max-width: none; }
+.score-panel .team-race { margin: 0; gap: 10px; }
+.score-panel .team-row { border: 1px solid var(--line); min-width: 0; gap: 10px; grid-template-columns: 34px minmax(70px,1fr) 2fr minmax(0,auto); }
+.score-panel .team-row.mine { border: 2px solid var(--sea); }
+.score-panel .team-row .bar > div { min-width: 0; }
+.score-panel :is(.team-score,.value-row span:last-child) { white-space: normal; font-size: .92em; }
+.score-panel .value-row { grid-template-columns: minmax(0,1.4fr) minmax(40px,1fr) minmax(0,1fr); }
+.score-panel .standing { font-size: 1.24em; font-weight: 750; color: var(--sea); }
+.score-panel .rating-guide summary { cursor: pointer; padding: 10px 0; font-weight: 760; }
+.score-panel .board-table th { font-size: .85em; letter-spacing: normal; text-transform: none; white-space: nowrap; }
+.score-panel .board-table th button { min-height: 44px; }
+.score-panel [aria-sort=ascending] button::after { content: ' ↑' / ''; }
+.score-panel [aria-sort=descending] button::after { content: ' ↓' / ''; }
+.score-panel .board-table td:nth-child(2) { min-width: 9em; }
+.score-panel .board-table tr.me td { background: var(--sand); }
+.score-panel .board-table bdi { vertical-align: middle; }
+.personal-score { display: flex; align-items: center; gap: .75em; font-weight: 700; }
+.score-links { display: flex; flex-wrap: wrap; gap: 4px 22px; }
+.score-links a { min-height: 44px; display: inline-flex; align-items: center; font-weight: 700; text-underline-offset: .22em; }
+@media (max-width: 660px) {
+  #view .score-page { gap: 12px; }
+  .score-head, .score-head .result-scope { width: 100%; }
+  .result-scope button { padding-inline: 8px; }
+  .score-page .score-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .score-panel .team-row { grid-template-columns: 30px minmax(0,1fr) minmax(0,1.3fr); gap: 7px; }
+  .score-panel .team-row .bar, .score-panel .value-row .bar { grid-column: 1/-1; grid-row: 2; }
+  .score-panel .value-row { grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 6px; }
+  .score-panel .values { gap: 17px; }
+  .score-panel .team-score { text-align: end; }
+  .score-panel .table-scroll { max-width: none; margin-inline: -12px; }
+  .score-panel .board-table { font-size: 15px; }
+  .score-panel .board-table :is(td,th) { padding-inline: 3px; }
+  .score-panel .board-table :is(td,th):first-child { padding-inline-start: 10px; width: 1%; }
+  .score-panel .board-table td:nth-child(2) { min-width: 5em; }
+  .score-panel .board-table :is(td,th):nth-child(n+3) { text-align: center; width: 1%; }
+  .score-panel .board-table th button { position: relative; }
+  .score-panel .board-table [aria-sort] button::after { position: absolute; inset: auto 0 -2px; text-align: center; }
+}
+@media (max-width: 380px) {
+  main#view.view-leaderboard { padding-inline: 10px; scrollbar-gutter: auto; }
+}
