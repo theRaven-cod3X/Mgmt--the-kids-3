@@ -277,13 +277,29 @@ EOF
 run:
   ## Caddy reaches the container through Docker's own network (172.16.0.0/12). Its nginx then takes the
   ## visitor's real address from Caddy, so rate limits and spam checks count each visitor, not Caddy.
+  ## Current Docker templates move listen directives to an outlet. Replace
+  ## the server's own access log, independent of where the socket is set.
   - replace:
       filename: "/etc/nginx/conf.d/discourse.conf"
-      from: /listen 80;/
+      from: access_log /var/log/nginx/access.log log_discourse;
       to: |
-        listen 80;
+        access_log off;
+        error_log /dev/null crit;
         set_real_ip_from 172.16.0.0/12;
         real_ip_header X-Forwarded-For;
+  - replace:
+      filename: "/etc/nginx/nginx.conf"
+      global: true
+      from: /^[ \t]*access_log[ \t]+[^;]+;/
+      to: access_log off;
+  - replace:
+      filename: "/etc/nginx/nginx.conf"
+      global: true
+      from: /^[ \t]*error_log[ \t]+[^;]+;/
+      to: error_log /dev/null crit;
+  - exec:
+      cmd:
+        - grep -q 'error_log /dev/null crit;' /etc/nginx/conf.d/discourse.conf
 EOF
 }
 
@@ -300,8 +316,8 @@ def set(name, value)
   return if SiteSetting.public_send(name) == value
   SiteSetting.set_and_log(name, value)
   puts "  set #{name}"
-rescue StandardError => e
-  puts "  could not set #{name}: #{e.message}"
+rescue StandardError
+  puts "  could not set #{name}"
 end
 
 # Caddy in front gives every visitor HTTPS.
@@ -321,6 +337,7 @@ set(:gtm_container_id, "")
 set(:share_anonymized_statistics, false)
 set(:include_in_discourse_discover, false)
 set(:log_search_queries, false)
+set(:keep_old_ip_address_count, 0)
 # Administrators and moderators must use a second factor.
 set(:enforce_second_factor, "staff")
 # Discourse's own backup, every day, the newest 7 kept, in /var/discourse/shared/standalone/backups/default
@@ -464,8 +481,8 @@ def set(name, value)
   return if SiteSetting.public_send(name) == value
   SiteSetting.set_and_log(name, value)
   puts "  set #{name}"
-rescue StandardError => e
-  puts "  could not set #{name}: #{e.message}"
+rescue StandardError
+  puts "  could not set #{name}"
 end
 set(:openid_connect_enabled, true)
 set(:openid_connect_discovery_document, "https://$game/.well-known/openid-configuration")
@@ -894,7 +911,7 @@ We look at every report, act on it as quickly as we can, and tell you what we de
   wiki_page_once "Project:Privacy policy" "Privacy notice (draft)" \
 "'''Draft.''' Questions about privacy: '''privacy@gameoflife.digital''' (RTPP, who runs the game, the forum and this wiki).
 
-* Anyone may read without an account. We keep no record of readers: the web server writes no access log.
+* Anyone may read without an account. The wiki web server writes no access log. Network addresses are processed to deliver pages and protect the service. The forum has a separate privacy notice.
 * You write with your game account (Google, MetaMask, or a name and a password). The wiki learns your public name from the game and a number that means you to this wiki only; never your e-mail, wallet or Google account.
 * If you ticked ''Show that I am a DAO member'' when signing in, and your wallet is in the DAO, you are in the group ''DAO members'' here. Without the tick, or after you leave the DAO, you are not.
 * With an account we keep: your user name and your edits (public, for good, like every wiki). Erasing your game account does not remove your edits: they stay under your public name, which says nothing about who you are. To have that name changed, write to the address above.
@@ -998,6 +1015,69 @@ smtp_settings_ok() {
   [[ "$(read_setting "$ENV_FILE" SMTP_FROM)" =~ ^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$ ]] || return 1
 }
 
+# Inspect the loaded main config and all includes. Never print nginx -T, which
+# can include private configuration. Unknown layouts require manual review.
+check_forum_nginx() {
+  awk '
+    /^# configuration file / { forum = ($0 == "# configuration file /etc/nginx/conf.d/discourse.conf:"); next }
+    {
+      sub(/#.*/, "")
+      sub(/^[[:space:]]+/, "")
+      sub(/[[:space:]]+$/, "")
+      if ($0 ~ /(^|[;{[:space:]])access_log([[:space:]]|$)/ && $0 != "access_log off;") bad = 1
+      if ($0 ~ /(^|[;{[:space:]])error_log([[:space:]]|$)/ && $0 != "error_log /dev/null crit;") bad = 1
+      if (!forum || !$0) next
+      if ($0 == "server {") { servers++; line = 0; next }
+      line++
+      # These directives replace the first line of the server block.
+      # Nested location blocks already contain their own access_log off.
+      if (line == 1 && $0 == "access_log off;") off++
+      if (line == 2 && $0 == "error_log /dev/null crit;") critical++
+      if (line == 3 && $0 == "set_real_ip_from 172.16.0.0/12;") trusted++
+      if (line == 4 && $0 == "real_ip_header X-Forwarded-For;") proxy++
+    }
+    END { exit (bad || servers != 1 || off != 1 || critical != 1 || trusted != 1 || proxy != 1) }
+  '
+}
+
+install_forum_privacy() {
+  local script=/usr/local/lib/community-forum-privacy.rb
+  # Stream the root-owned file into a non-root Rails process. No writable
+  # shared-volume copy or database credentials on the host are needed.
+  install -m 600 -o root -g root "$SRC/forum-privacy.rb" "$script"
+  docker exec -i -u discourse -w /var/www/discourse -e FORUM_IP_CLEANUP=check app bundle exec rails runner - \
+    < "$script" > /dev/null 2>&1 || die "Forum privacy preflight failed. Check deploy/COMMUNITY.md before serving the forum."
+  cat > /etc/systemd/system/community-forum-privacy.service << 'EOF'
+[Unit]
+Description=Minimise old forum address fields
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+StandardInput=file:/usr/local/lib/community-forum-privacy.rb
+StandardOutput=null
+StandardError=null
+TimeoutStartSec=15min
+ExecStart=/usr/bin/docker exec -i -u discourse -w /var/www/discourse -e FORUM_IP_CLEANUP=apply app bundle exec rails runner -
+EOF
+  cat > /etc/systemd/system/community-forum-privacy.timer << 'EOF'
+[Unit]
+Description=Daily forum IP retention
+
+[Timer]
+OnCalendar=*-*-* 02:15:00 UTC
+Persistent=true
+
+[Install]
+WantedBy=timers.target
+EOF
+  chmod 644 /etc/systemd/system/community-forum-privacy.{service,timer}
+  systemctl daemon-reload
+  systemctl --quiet enable --now community-forum-privacy.timer
+  systemctl is-active --quiet community-forum-privacy.timer || die "The forum privacy timer did not start."
+}
+
 setup_forum() {
   step "The forum (Discourse) at https://$FORUM"
   if [ -z "$(read_setting "$ENV_FILE" SMTP_ADDRESS)" ] || [ -z "$(read_setting "$ENV_FILE" FORUM_ADMIN_EMAIL)" ]; then
@@ -1046,10 +1126,14 @@ setup_forum() {
   local running=0
   [ "$(docker inspect -f '{{.State.Running}}' app 2> /dev/null || true)" = true ] && running=1
   if [ "$changed" = 1 ] || [ "$running" = 0 ] || [ "$REBUILD" = 1 ]; then
-    note "Building and starting the forum's container. This takes 10 to 20 minutes; its own lines follow."
-    (cd "$DISCOURSE_DIR" && ./launcher rebuild app) || die "Discourse's launcher stopped (its own words are above). The full guide for its messages: https://meta.discourse.org/c/support/6"
+    note "Building and starting the forum's container. This takes 10 to 20 minutes."
+    (cd "$DISCOURSE_DIR" && ./launcher rebuild app) > /dev/null 2>&1 || die "Discourse rebuild failed. Diagnose in a private admin session. Build output can contain secrets."
   else
     note "The forum's container is running and its settings did not change. (REBUILD=1 rebuilds it anyway.)"
+  fi
+
+  if ! docker exec app nginx -T 2>/dev/null | check_forum_nginx; then
+    die "Unsafe or unknown forum nginx logging configuration. Keep the forum offline and review deploy/COMMUNITY.md."
   fi
 
   # Wait until it answers, then apply the privacy and adults-only settings.
@@ -1067,6 +1151,7 @@ setup_forum() {
   else
     warn "Could not apply the forum's settings automatically. Set them by hand in Admin > Settings (deploy/COMMUNITY.md lists them)."
   fi
+  install_forum_privacy
   # Signing in through the game, when the game is set up on this server.
   if [ -f "$GAME_ENV" ] && render_forum_oidc "$GAME" "$(read_setting "$ENV_FILE" OIDC_FORUM_SECRET)" > "$DISCOURSE_DIR/shared/standalone/community-oidc.rb"; then
     chmod 600 "$DISCOURSE_DIR/shared/standalone/community-oidc.rb"

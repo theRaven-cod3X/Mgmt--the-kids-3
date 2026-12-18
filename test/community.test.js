@@ -146,8 +146,55 @@ describe('community-setup.sh', { skip: noBash }, () => {
     assert.match(yml.stdout, /DISCOURSE_SMTP_PASSWORD: "pa\\"ss\\\\word \$x"/);
     assert.doesNotMatch(yml.stdout, /DISCOURSE_MAXMIND/); // no lookups of where a visitor is
     assert.match(yml.stdout, /set_real_ip_from 172\.16\.0\.0\/12;/);
+    for (const rendered of [yml.stdout, call('render_app_yml', ...args, '0').stdout]) {
+      assert.ok(rendered.includes('filename: "/etc/nginx/conf.d/discourse.conf"'));
+      assert.ok(rendered.includes('from: access_log /var/log/nginx/access.log log_discourse;'));
+      assert.match(rendered, /^ +access_log off;$/m);
+      assert.match(rendered, /^ +error_log \/dev\/null crit;$/m);
+      assert.ok(rendered.includes('filename: "/etc/nginx/nginx.conf"'));
+    }
     assert.match(yml.stdout, /docker_manager\.git/);
     assert.doesNotMatch(call('render_app_yml', ...args, '0').stdout, /docker_manager|hooks:/);
+  });
+
+  test('forum nginx checks the server block and every include, without replaying the dump', () => {
+    const safe = [
+      '# configuration file /etc/nginx/nginx.conf:', 'error_log /dev/null crit;', 'http {', '  access_log off;', '}',
+      '# configuration file /etc/nginx/conf.d/discourse.conf:', 'server {', '  access_log off; # server',
+      '  error_log /dev/null crit;', '  set_real_ip_from 172.16.0.0/12;', '  real_ip_header X-Forwarded-For;',
+      '  location /srv/status {', '    access_log off;', '  }', '}', '# configuration file /etc/nginx/extra.conf:'
+    ].join('\n');
+    const check = (input) => {
+      const result = spawnSync('bash', ['-c', 'source "$1"; check_forum_nginx', 'helper', SETUP], { encoding: 'utf8', env: cleanEnv(), input });
+      assert.equal(result.stdout + result.stderr, '');
+      return result.status;
+    };
+    assert.equal(check(safe), 0);
+    for (const bad of ['', safe.replace('access_log off; # server', ''), safe.replace('real_ip_header', '# removed'),
+      safe.replace('discourse.conf', 'moved.conf'), safe.replace('crit;', 'warn;'),
+      safe + '\naccess_log /var/log/example;', safe + '\nerror_log stderr crit;', safe + '\nlocation / { access_log /tmp/test; }']) {
+      assert.notEqual(check(bad), 0);
+    }
+  });
+
+  test('forum address cleanup requires a successful preflight before scheduling bounded updates', () => {
+    const source = readFileSync(SETUP, 'utf8');
+    assert.match(source, /if ! docker exec app nginx -T 2>\/dev\/null \| check_forum_nginx; then\n +die/);
+    assert.match(source, /FORUM_IP_CLEANUP=check .*runner -[\s\S]*?\|\| die [\s\S]*?enable --now community-forum-privacy\.timer/);
+    assert.ok(source.includes('OnCalendar=*-*-* 02:15:00 UTC'));
+    assert.ok(source.includes('StandardInput=file:/usr/local/lib/community-forum-privacy.rb'));
+    assert.ok(source.includes('docker exec -i -u discourse -w /var/www/discourse -e FORUM_IP_CLEANUP=apply app bundle exec rails runner -'));
+    assert.ok(call('render_forum_settings').stdout.includes('set(:keep_old_ip_address_count, 0)'));
+    const job = readFileSync(path.join(REPO, 'deploy', 'forum-privacy.rb'), 'utf8');
+    for (const field of ['registration_ip_address', 'COALESCE(last_seen_at, created_at)', 'user_auth_tokens', 'rotated_at',
+      'user_auth_token_logs', 'user_histories', 'topic_link_clicks', 'user_ip_address_histories']) assert.ok(job.includes(field), field);
+    assert.ok(job.includes('field.type == type && field.null'));
+    assert.ok(job.includes('return unless ENV["FORUM_IP_CLEANUP"] == "apply"'));
+    assert.ok(job.includes('Time.now.utc - 86_400'));
+    assert.ok(job.includes('eligible = rows.where("#{clock} < ?", cutoff)'));
+    assert.ok(job.includes('limit(BATCH).pluck(:id)'));
+    assert.ok(job.includes('eligible.where(id: ids).update_all(name => nil)'));
+    assert.doesNotMatch(job.replace(/# .*$/gm, ""), /delete_all|destroy_all|TRUNCATE|UPDATE |DELETE FROM|DROP TABLE/i);
   });
 
   test('the forum\'s settings: adults-only question, no trackers, no Gravatar', () => {
