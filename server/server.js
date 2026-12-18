@@ -12,7 +12,8 @@ import { createRun, createWorld, mosaic, newGameId, place, placeContinued, sizes
 import { worldPreview } from './world-preview.js';
 import { worldFacts } from '../public/traits.js';
 import { accessPolicy, firebaseAccess } from './firebase-access.js';
-import { adultOrigin } from './adult-origin.js';
+import { APP_ORIGINS, adultOrigin, adultSurface } from './adult-origin.js';
+import { accountMethodAllowed, refusedDeclaration } from './adult-access.js';
 import { AGE_GROUPS, VALUES, LANGUAGES, MILESTONE, PRIVACY_CONTACT, SITES } from '../public/config.js';
 import { seniorLink } from '../public/views.js';
 import { createPipWriter, createPipChat } from './pip.js';
@@ -109,8 +110,6 @@ function readBookEditions() {
 }
 /** @type {Record<string, string>} */
 const TYPES = { '.pdf': 'application/pdf', '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.svg': 'image/svg+xml', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml; charset=utf-8', '.png': 'image/png', '.ico': 'image/x-icon', '.webmanifest': 'application/manifest+json' };
-// The Android app (Tauri) serves the game's files itself and calls this API from its own origin.
-const APP_ORIGINS = new Set(['tauri://localhost', 'http://tauri.localhost', 'https://tauri.localhost']);
 const NO_CACHE = new Set(['.html', '.webmanifest']);
 
 // The forum and guide have no client script. Apply the same reading preference as setupViews
@@ -335,6 +334,17 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
     send(res, 400, { error: 'Could not read the request.' });
     return null;
   };
+  /** @type {typeof bodyOf} */
+  const adultBody = async (req, res) => {
+    const body = await bodyOf(req, res);
+    if (!body) return null;
+    const reason = refusedDeclaration(body);
+    if (!reason) return body;
+    send(res, 403, { reason, error: reason === 'ask-parent'
+      ? 'Ask a parent or guardian before sharing anything online. This feature is for adults only.'
+      : 'For adults only. Keep personal details private.' });
+    return null;
+  };
   // One count per key for the current UTC day, forgotten at midnight. Memory only. A key (often a visitor's network
   // address) is never kept as itself: only a code made from it with a random key that is replaced at midnight, so the
   // day's counts cannot be turned back into addresses, and two days' codes do not match.
@@ -423,13 +433,15 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
     viewers: viewers.map((o) => o.toLowerCase().startsWith('0x') ? o.toLowerCase() : account(o) || '').filter(Boolean), chain, domain: officeDomain, minGroup, now,
     cosmosAccount: account, postcardDir, postcardsOpen, wallets, bookEditions: readBookEditions(), site: officeDomain ? `https://${officeDomain}` : '', mintCheck });
   // The books as NFTs, for grown-ups with a pass code and MetaMask, one per wallet: server/book-nfts.js.
-  const bookNfts = createBookNftApi({ office, send, bodyOf, tooMany, domain: officeDomain, site: officeDomain ? `https://${officeDomain}` : '', now,
+  const bookNfts = createBookNftApi({ office, send, bodyOf: adultBody, tooMany, domain: officeDomain, site: officeDomain ? `https://${officeDomain}` : '', now,
     passes: bookPasses, daoEditions: readBookEditions(), contract: bookNftContract, dailyCap: mintsDailyCap });
   // Finding or making the account behind a sign-in (Google, MetaMask or a name). The first time: the player's tag
   // (made here, never taken from the browser), a new player number, and the bot-check verdict with its time.
   // A bot-check verdict counts for one registration: handed in again, it counts for nothing.
   /** @param {string} subHash @param {unknown} humanProof @param {string} mfa @returns {Promise<{ account: import('./types.js').Account, created: boolean }>} */
   const enterAccount = async (subHash, humanProof, mfa) => {
+    let account = await theStore.accountBySub(subHash), created = false;
+    if (!accountMethodAllowed(mfa, account?.mfa)) throw new Error('Sign-in method does not match.');
     let human = verdicts.open(humanProof, now().getTime());
     if (human) {
       const key = sha(String(humanProof));
@@ -437,7 +449,6 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
       else usedVerdicts.set(key, now().getTime() + 25 * 60 * 60_000);
     }
     const at = now().toISOString();
-    let account = await theStore.accountBySub(subHash), created = false;
     if (account) {
       account = { ...account, lastAt: at, ...(human ? { human: human.verdict, humanAt: human.at } : {}) };
     } else {
@@ -462,9 +473,9 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
   const otherVoice = forumVoice ? createOtherVoice({ ...forumVoice, purse: office.purse, send, now }) : null;
   // MetaMask and name-and-password sign-in: server/sign-in.js.
   const signIns = createSignIn({ office, subHash: accounts.subHash, enter: enterAccount, startSession: accounts.startSession, fromRequest: accounts.fromRequest,
-    endSessions: (accountId, keep) => theStore.deleteSessionsOf(accountId, keep), send, bodyOf, tooMany, domain: officeDomain, now });
+    endSessions: (accountId, keep) => theStore.deleteSessionsOf(accountId, keep), send, bodyOf: adultBody, tooMany, domain: officeDomain, now });
   // The Android app's sign-in through the phone's browser, and the files that let its links open it: server/app-link.js.
-  const appLink = createAppLink({ fromRequest: accounts.fromRequest, getAccount: (id) => theStore.getAccount(id), startSession: accounts.startSession, send, bodyOf, tooMany, now, host: officeDomain });
+  const appLink = createAppLink({ fromRequest: accounts.fromRequest, getAccount: (id) => theStore.getAccount(id), startSession: accounts.startSession, send, bodyOf: adultBody, tooMany, now, host: officeDomain });
   /** What the reporter is told: the receipt number, when it came, and where it stands. @param {Report} r */
   const receipt = (r) => ({ ref: r.id, status: r.status, receivedAt: r.createdAt, decidedAt: r.decidedAt });
 
@@ -514,6 +525,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
     const parts = url.pathname.split('/').filter(Boolean); // ['api', 'mosaics', id?]
     // Only the app's own origins may call the API from elsewhere. No cookies are used, so none are allowed.
     const origin = String(req.headers.origin || '');
+    if (!adultSurface(req, parts)) return send(res, 403, { error: 'Use the adult game to sign in.' });
     if (APP_ORIGINS.has(origin)) {
       res.setHeader('access-control-allow-origin', origin);
       res.setHeader('vary', 'Origin');
@@ -535,7 +547,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
 
     if (parts[1] === 'mosaics' && parts.length === 2 && req.method === 'POST') {
       if (tooMany(req)) return send(res, 429, { error: 'Too many games at once. Try again in a minute.' });
-      const body = await bodyOf(req, res);
+      const body = await adultBody(req, res);
       if (!body) return;
       // Who is asking comes first, and what they sent second. Only then is any work done.
       // Only registered players' games are kept (requireAccount). Their tag, number and team come from the account, not the browser.
@@ -593,11 +605,10 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
       };
       game.proof = gameProof(game);
       // Share is a per-result action in the adult game. An age answer is optional.
-      // Do not retain extra facts for anonymous uploads or a legacy youth age band.
+      // Explicitly non-adult submissions were refused before any account or game work.
       const facts = worldFacts(run, start);
       const site = adultOrigin(req.headers.host);
-      if (signedIn && site && (origin === site || APP_ORIGINS.has(origin)) &&
-          (answers.ageGroup === undefined || (game.ageGroup && game.ageGroup !== '16-17'))) {
+      if (signedIn && site && (origin === site || APP_ORIGINS.has(origin))) {
         game.worldFacts = { schema: 1, ...facts };
       }
       try { await store.saveGame(/** @type {Game} */ (game)); } catch { return send(res, 503, { error: 'The game could not be saved right now. It is kept on your device.' }); }
@@ -610,7 +621,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
           pip = await pipWriter({
             guess: game.guess, right: game.right, generations: run.gen, ending: run.ending,
             startPopulation: run.startPopulation, population: run.population,
-            ageGroup: game.ageGroup, language: typeof body.language === 'string' && Object.hasOwn(LANGUAGES, body.language) ? body.language : 'en',
+            ageGroup: null, language: typeof body.language === 'string' && Object.hasOwn(LANGUAGES, body.language) ? body.language : 'en',
           }, pipAllowed); // the second check of Pip's words counts in the same daily allowance
         } catch { pip = null; }
       }
@@ -679,7 +690,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
         return send(res, 400, { error: 'Chat does not need account details.' });
       }
       if (tooMany(req)) return send(res, 429, { error: 'Too many messages at once. Try again in a minute.' });
-      const body = await bodyOf(req, res);
+      const body = await adultBody(req, res);
       if (!body) return;
       return pip.handle(parts[2], req, res, body);
     }
@@ -693,7 +704,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
     // the verdict comes back signed, and the browser hands it in at registration.
     if (parts[1] === 'human' && parts[2] === 'check' && parts.length === 3 && req.method === 'POST') {
       if (tooMany(req)) return send(res, 429, { error: 'Too many requests. Try again in a minute.' });
-      const body = await bodyOf(req, res);
+      const body = await adultBody(req, res);
       if (!body) return;
       const verdict = body.ai === true ? 'ai' : !turnstile ? 'unchecked' : (await turnstile.passes(body.token)) ? 'possibly-human' : 'unverified';
       return send(res, 200, { verdict, proof: verdicts.seal(verdict, now().getTime()) });
@@ -707,7 +718,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
       }
       if (!/^application\/json(?:;|$)/i.test(req.headers['content-type'] || '')) return send(res, 415, { error: 'Expected JSON.' });
       if (tooMany(req)) return send(res, 429, { error: 'Too many requests. Try again in a minute.' });
-      const body = await bodyOf(req, res);
+      const body = await adultBody(req, res);
       if (!body) return;
       if (body.adult !== true) return send(res, 403, { error: 'For adults only.' });
       const settings = url.pathname.endsWith('/config');
@@ -747,7 +758,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
     if (parts[1] === 'account' && parts[2] === 'google' && parts.length === 3 && req.method === 'POST') {
       if (tooMany(req)) return send(res, 429, { error: 'Too many requests. Try again in a minute.' });
       if (!google) return send(res, 503, { error: 'Sign-in is not switched on yet.' });
-      const body = await bodyOf(req, res);
+      const body = await adultBody(req, res);
       if (!body) return;
       const claims = await google.verify(body.credential);
       if (!claims) return send(res, 401, { error: 'Google could not confirm this sign-in. Try again.' });
@@ -830,7 +841,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
     // Is this nickname friendly? The rules first, then ChatGPT when it is switched on. Nothing is stored.
     if (parts[1] === 'nickname' && parts[2] === 'check' && parts.length === 3 && req.method === 'POST') {
       if (tooMany(req)) return send(res, 429, { error: 'Too many requests. Try again in a minute.' });
-      const body = await bodyOf(req, res);
+      const body = await adultBody(req, res);
       if (!body) return;
       const verdict = await nicknames.check(body.name);
       // A nickname that reports hid, or the owner removed, is not approved again while it stays so.
@@ -987,7 +998,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
       // 2. The browser sends back the wallet's signature. The challenge is used up either way.
       /** @type {(address: string, action: string) => Promise<{ challenge: Challenge, publicKey: string } | null>} */
       const signed = async (address, action) => {
-        const body = await bodyOf(req, res);
+        const body = await adultBody(req, res);
         if (!body) return null;
         const challenge = challenges.get(String(body.nonce || ''));
         challenges.delete(String(body.nonce || ''));
