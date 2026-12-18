@@ -10,8 +10,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRun, createWorld, mosaic, newGameId, place, placeContinued, sizes, MAX_LEVEL, TEAMS, colorOf, endState, fromDigits, shrinkLevels } from '../public/life.js';
 import { gamingProfile } from './gaming-profile.js';
-import { worldPreview } from './world-preview.js';
-import { measureWorld } from './world-measurements.js';
+import { accountWorlds, exportGames } from './account-games.js';
+import { galleryPage, pagePosition } from './game-pages.js';
 import { worldFacts } from '../public/traits.js';
 import { accessPolicy, firebaseAccess } from './firebase-access.js';
 import { APP_ORIGINS, adultOrigin, adultSurface } from './adult-origin.js';
@@ -649,12 +649,14 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
     }
 
     // The gallery, newest first. ?kinds=crypto,public shows only games from wallet players, public profiles, or either.
-    // Worlds hidden by reports are left out; the next page still starts after the last game read.
+    // Never use a hidden game as a public pagination marker.
     if (parts[1] === 'mosaics' && parts.length === 2 && req.method === 'GET') {
-      const before = url.searchParams.get('before') || '9999';
-      const kinds = String(url.searchParams.get('kinds') || '').split(',').filter((k) => k === 'crypto' || k === 'public');
-      const games = await store.listGames({ before, limit: 24, kinds }), h = await hiddenNow();
-      return send(res, 200, { mosaics: games.filter((g) => !h.worlds.has(g.id)).map((g) => listed(g, h)), next: games.length === 24 ? games[23].createdAt : null });
+      const position = pagePosition(url.searchParams.get('before'));
+      if (!position) return send(res, 400, { error: 'Invalid gallery position.' });
+      const kinds = [...new Set((url.searchParams.get('kinds') || '').split(',').filter(k => k === 'crypto' || k === 'public'))];
+      const h = await hiddenNow();
+      const { games, next } = await galleryPage(store, { ...position, kinds }, h.worlds, () => res.destroyed);
+      return send(res, 200, { mosaics: games.map(g => listed(g, h)), next });
     }
 
     if (parts[1] === 'mosaics' && parts.length === 3) {
@@ -837,33 +839,15 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
       const linked = !!(requireAccount && a.wallet && profile?.address === a.wallet);
       const summary = gamingProfile(a.gamingTotals, linked);
       if (parts[2] === 'profile') return send(res, 200, summary);
-      // A damaged optional record must never enter a preview or hide a
-      // player's original exportable game. Never expose a different tag's row.
-      /** @type {Map<string, NonNullable<ReturnType<typeof measureWorld>>>} */
-      const measurements = new Map();
-      const rows = (await store.gamesOf(a.tag)).filter(g => g.tag === a.tag).map(g => {
-        if (!g.worldFacts) return g;
-        const metrics = measureWorld(g);
-        if (!metrics) return { ...g, worldFacts: undefined };
-        measurements.set(g.id, metrics);
-        return g;
-      });
-      const preview = linked && profile ? worldPreview(rows, profile.address) : null;
+      const owner = { store, tag: a.tag, wallet: linked && profile ? profile.address : null, stopped: () => res.destroyed };
       if (parts[2] === 'worlds') {
-        // Only the fields used on the private player screen. Do not fetch an account
-        // download just to read a badge. One proof can appear in at most one history.
-        const roots = new Map(preview?.worlds.flatMap(w => w.metadata.history.map(proof => [proof, w.id])));
-        return send(res, 200, { worlds: rows.flatMap(g => g.worldFacts
-          ? [{ id: g.id, facts: g.worldFacts, root: roots.get(g.proof) ?? null }] : []) });
+        const position = pagePosition(url.searchParams.get('before'));
+        if (!position || position.before) return send(res, 400, { error: 'Invalid world position.' });
+        return send(res, 200, await accountWorlds(owner, position.after));
       }
-      const games = rows.map((g) => ({ id: g.id, createdAt: g.createdAt, small: g.small, big: g.big, guess: g.guess, alive: g.alive, right: g.right,
-        generations: g.generations, levels: g.levels, team: g.team, level: g.level, size: g.size, parent: g.parentId, ageGroup: g.ageGroup, value: g.value,
-        wallet: g.wallet, public: g.isPublic, name: g.publicName, proof: g.proof,
-        ...(g.worldFacts ? { worldFacts: g.worldFacts, measurements: measurements.get(g.id) } : {}), ...(g.profileVersion ? { profileVersion: g.profileVersion } : {}) }));
-      return send(res, 200, { format: 'violent-night-account/v1', exportedAt: now().toISOString(), pipAllowance: pip.balance(a.id), gamingProfile: summary,
+      return exportGames(res, owner, { format: 'violent-night-account/v1', exportedAt: now().toISOString(), pipAllowance: pip.balance(a.id), gamingProfile: summary,
         account: { userId: a.userId, human: a.human, humanAt: a.humanAt, signsInWith: a.mfa, team: a.team ?? null, wallet: a.wallet ?? null, createdAt: a.createdAt, lastAt: a.lastAt },
-        ...(preview ? { worldPreview: preview } : {}),
-        games, dao: profile ? { address: profile.address, handle: profile.handle, name: profile.name, publicKey: profile.publicKey, joinedAt: profile.joinedAt } : null,
+        dao: profile ? { address: profile.address, handle: profile.handle, name: profile.name, publicKey: profile.publicKey, joinedAt: profile.joinedAt } : null,
         privacy: PRIVACY_CONTACT });
     }
     if (parts[1] === 'session' && parts.length === 2 && req.method === 'DELETE') {

@@ -24,37 +24,53 @@ function eligible(g, wallet) {
     g.proof === gameProof(g);
 }
 
-/** Charter VIII. Keep one board per root and only the unambiguous prefix of its history.
- * @param {readonly Game[]} games @param {string | null} wallet */
-export function worldPreview(games, wallet) {
-  /** @type {{ id: string, metadata: ReturnType<typeof boardMetadata> }[]} */
-  const worlds = [];
-  const preview = { format: 'violet-night-world-preview/v1', network: 'off-chain', minted: false, worlds };
-  if (!wallet || !isCosmosAddress(wallet)) return preview;
+/** @typedef {Pick<Game, 'id' | 'level' | 'createdAt' | 'generations' | 'proof'>} Step */
 
-  // Index before filtering. A duplicate ID or a second child makes the next step ambiguous
-  // even when one of the competing games is ineligible. Never promote a child to a new board.
-  /** @type {Map<string, Game | null>} */
+/** Charter VIII. Keep enough to resolve forks across batches, without retaining
+ * drawings, mosaics or wallet addresses from every game in a download.
+ * @param {string | null} wallet */
+export function worldHistory(wallet) {
+  const valid = wallet && isCosmosAddress(wallet) ? wallet : null;
+  /** @type {Map<string, Step | null>} */
   const records = new Map();
-  /** @type {Map<string, Game | null>} */
+  /** @type {Map<string, Step | null>} */
   const children = new Map();
-  for (const g of games) {
-    records.set(g.id, records.has(g.id) ? null : g);
-    if (g.parentId !== null) children.set(g.parentId, children.has(g.parentId) ? null : g);
+
+  /** @param {Game} g */
+  function add(g) {
+    if (!valid) return;
+    const { id, parentId, level, createdAt, generations, proof } = g;
+    const step = eligible(g, valid) ? { id, level, createdAt, generations, proof } : null;
+    // Ineligible rows still count towards duplicate IDs and competing children.
+    records.set(id, records.has(id) ? null : step);
+    if (parentId !== null) children.set(parentId, children.has(parentId) ? null : step);
   }
-  const roots = [...records.values()].filter(g => g !== null).filter(g => g.level === 0 && eligible(g, wallet));
-  roots.sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
-  for (const root of roots) {
-    let g = root;
-    let board = newBoard({ id: g.id, proof: g.proof, generations: g.generations, at: Date.parse(g.createdAt) });
-    while (g.level < MAX_LEVEL) {
-      const next = children.get(g.id);
-      if (!next || records.get(next.id) !== next || next.level !== g.level + 1 || !eligible(next, wallet) ||
-          next.generations <= g.generations || next.createdAt < g.createdAt) break;
-      board = growBoard(board, { prev: g.proof, proof: next.proof, generations: next.generations, at: Date.parse(next.createdAt) });
-      g = next;
+
+  function preview() {
+    /** @type {{ id: string, metadata: ReturnType<typeof boardMetadata> }[]} */
+    const worlds = [];
+    const roots = [...records.values()].filter(g => g !== null).filter(g => g.level === 0);
+    roots.sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+    for (const root of roots) {
+      let g = root;
+      let board = newBoard({ id: g.id, proof: g.proof, generations: g.generations, at: Date.parse(g.createdAt) });
+      while (g.level < MAX_LEVEL) {
+        const next = children.get(g.id);
+        if (!next || records.get(next.id) !== next || next.level !== g.level + 1 ||
+            next.generations <= g.generations || next.createdAt < g.createdAt) break;
+        board = growBoard(board, { prev: g.proof, proof: next.proof, generations: next.generations, at: Date.parse(next.createdAt) });
+        g = next;
+      }
+      worlds.push({ id: root.id, metadata: boardMetadata(board) });
     }
-    worlds.push({ id: root.id, metadata: boardMetadata(board) });
+    return { format: 'violet-night-world-preview/v1', network: 'off-chain', minted: false, worlds };
   }
-  return preview;
+  return { add, preview };
+}
+
+/** @param {readonly Game[]} games @param {string | null} wallet */
+export function worldPreview(games, wallet) {
+  const history = worldHistory(wallet);
+  for (const game of games) history.add(game);
+  return history.preview();
 }
