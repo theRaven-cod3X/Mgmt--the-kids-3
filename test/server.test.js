@@ -54,9 +54,9 @@ test('the site is served and paths cannot escape public/', async () => {
 
 test('Pip replies with facts about the game only, and a failing AI service does not break the game', async () => {
   asked.length = 0;
-  const lost = await (await post({ small: block, big: '0'.repeat(256), guess: 'dies', language: 'cs', answers: { ageGroup: '16-17' }, wallet: 'cosmos1' + 'a'.repeat(38) })).json();
+  const lost = await (await post({ small: block, big: '0'.repeat(256), guess: 'dies', language: 'cs', answers: { ageGroup: '25-44' }, wallet: 'cosmos1' + 'a'.repeat(38) })).json();
   assert.equal(lost.pip, 'I bet on the dark, and your block just sat there glowing.');
-  assert.deepEqual(asked[0], { guess: 'dies', right: false, generations: 1, ending: 'still', startPopulation: 4, population: 4, ageGroup: '16-17', language: 'cs' });
+  assert.deepEqual(asked[0], { guess: 'dies', right: false, generations: 1, ending: 'still', startPopulation: 4, population: 4, ageGroup: null, language: 'cs' });
 
   const res = await post({ small: block, big: '0'.repeat(256), guess: 'lives' });
   assert.equal(res.status, 201);
