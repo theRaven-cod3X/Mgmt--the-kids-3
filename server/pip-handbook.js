@@ -8,6 +8,7 @@ import { PIP_FAQ } from '../public/pip-chat.js';
 
 // Section 2 of docs/MANUAL.md. Read the bounds from the game so a change
 // to the board size cannot leave the narrator counting the wrong generations.
+const { small, big, hints } = sizes();
 const limits = Array.from({ length: MAX_LEVEL + 1 }, (_, level) => {
   const { board, cap } = sizes(level);
   return `${board} × ${board}: ${cap} generations`;
@@ -16,7 +17,8 @@ const core = new Set(['nav.play', 'start.practice', 'bar.prophecy', 'pip.talk', 
 export const handbookBasics = [
   'VIOLET NIGHT handbook', HANDBOOK.find(c => c.id === 'start')?.intro,
   ...Array.from(core, handbookText),
-  'Game manual §2. The board wraps around. Life continues if any cell is alive at the limit. ' + limits.join(', '),
+  `Wake it up. Preview limits for a new world. ${small} × ${small}: ${hints[0]} generations, ${big} × ${big}: ${hints[1]} generations. Growing the world doubles both limits.`,
+  'Game manual §2. The board wraps around. Life continues if any cell is alive at the limit. A run can end early if the board empties, freezes or repeats. Prophecy limits by board size. ' + limits.join(', '),
   'Approved FAQ', ...PIP_FAQ.map(({ question, answer }) => question + ' ' + answer),
 ].join('\n');
 

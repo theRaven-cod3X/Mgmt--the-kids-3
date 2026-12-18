@@ -27,14 +27,14 @@ test('a continued world grows from where the other one ended, and anyone can che
   assert.deepEqual([first.level, first.size, first.team, first.end.length], [0, 32, 'red', 1024]);
   assert.match(first.end, /^[01]+$/, 'red cells are 1');
 
-  // Level 1: drawings of 16 x 16 and 32 x 32, a 64 x 64 board, 66 generations.
+  // Level 1: drawings of 16 x 16 and 32 x 32, a 64 x 64 board, 48 generations.
   const { small, big, board, cap } = sizes(1);
-  assert.deepEqual([small, big, board, cap], [16, 32, 64, 66]);
+  assert.deepEqual([small, big, board, cap], [16, 32, 64, 48]);
   const s = square(16, [[5, 5], [6, 5], [7, 5]]), b = square(32, [[3, 3], [4, 3], [3, 4], [4, 4]]);
   const grown = await (await post({ parent: red.id, small: s, big: b, guess: 'dies', team: 'blue' })).json();
   assert.deepEqual([grown.level, grown.size, grown.parent, grown.team, grown.levels.length], [1, 64, red.id, 'blue', 4096]);
   // The same game, played here: the server decided it from the drawings and how the earlier world ended.
-  const run = createWorld(placeContinued(fromDigits(first.end), fromDigits(s), fromDigits(b), 1, 3), 64, 66).finish();
+  const run = createWorld(placeContinued(fromDigits(first.end), fromDigits(s), fromDigits(b), 1, 3), board, cap).finish();
   assert.deepEqual([grown.alive, grown.generations, grown.levels], [run.alive, run.gen, mosaic(run)]);
   const detail = await (await fetch(`${base}/mosaics/${grown.id}`)).json();
   assert.equal(gameProof({ ...detail, parentId: detail.parent }), grown.proof, 'the fingerprint covers the parent and level too');
@@ -86,4 +86,25 @@ test('the classic game keeps its exact results', () => {
   const small = new Uint8Array(64); [9, 10, 11].forEach((i) => (small[i] = 1));
   const run = createRun(small, new Uint8Array(256), 2).finish();
   assert.deepEqual([run.alive, run.ending, run.gen], [true, 'loop', 2]);
+});
+
+test('a shared glider starts at 24 and doubles through both continuations, regardless of client limits', async () => {
+  // A separate store keeps these boards out of the team standings tested above.
+  const instance = createServer({ dbPath: ':memory:', pipWriter: null });
+  await new Promise(resolve => instance.listen(0, '127.0.0.1', resolve));
+  try {
+    let parent;
+    for (const [level, generations] of [24, 48, 96].entries()) {
+      const { small, big } = sizes(level);
+      const response = await fetch('http://127.0.0.1:' + instance.address().port + '/api/mosaics', {
+        method: 'POST', body: JSON.stringify({ parent, small: square(small, []),
+          big: square(big, [[1, 0], [2, 1], [0, 2], [1, 2], [2, 2]]),
+          guess: 'lives', cap: 33, generations: 33 }),
+      });
+      assert.equal(response.status, 201);
+      const result = await response.json();
+      assert.equal(result.generations, generations);
+      parent = result.id;
+    }
+  } finally { instance.close(); }
 });

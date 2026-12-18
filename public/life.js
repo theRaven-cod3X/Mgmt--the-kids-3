@@ -2,7 +2,7 @@
 // two drawings (8 x 8 and 16 x 16) are placed side by side on a 32 x 32 board and run to their end.
 //
 // Worlds can grow: a player may continue someone else's world. Each time, the board doubles in width,
-// the drawings double, and so does the number of generations the world may run (level 1: 64 x 64 and 66).
+// the drawings double, and so does the number of generations the world may run (level 1: 64 x 64 and 48).
 //
 // Cells carry a team colour: 0 is empty, 1 red, 2 green, 3 blue. Colour never changes who lives or dies,
 // so a game's outcome is the same as in black and white. A surviving cell keeps its colour; a new cell takes
@@ -41,13 +41,29 @@
  * @property {() => Preview} tick
  */
 export const N = 32;
-export const CAP = 33; // the generation at which the prophecy is decided: any cell still alive then means "life continues"
+// The two drawings and the combined board use the same rule. A board twice
+// as wide gets twice the generations, starting with six on the 8 × 8 drawing.
+/** @param {number} side */
+export const generationLimit = side => 6 * (side / 8);
+export const CAP = generationLimit(N);
 export const MAX_LEVEL = 2; // in Alpha a world can grow to 128 x 128
 export const TEAMS = ['red', 'green', 'blue'];
 /** @param {string | null | undefined} team @returns {1 | 2 | 3} */
 export const colorOf = (team) => (team === 'red' ? 1 : team === 'green' ? 2 : 3); // games from before teams were blue
 /** @param {number} [level] @returns {{ board: number, small: number, big: number, cap: number, hints: [number, number] }} */
-export const sizes = (level = 0) => ({ board: N << level, small: 8 << level, big: 16 << level, cap: CAP << level, hints: [CAP << level, CAP << level] }); // each drawing alone runs as long as the game itself
+export const sizes = (level = 0) => {
+  const board = N << level, small = board / 4, big = board / 2;
+  return { board, small, big, cap: generationLimit(board), hints: [generationLimit(small), generationLimit(big)] };
+};
+
+// Only for records that already exist. Older boards ran for up to 33, 66 or
+// 132 generations. An earlier extinction or repeat is identical under either
+// rule. Never let a stored count set an arbitrary amount of replay work.
+/** @param {number} level @param {number} [generations] */
+export function replayCap(level, generations = 0) {
+  const current = sizes(level).cap, previous = 33 << level;
+  return Number.isInteger(generations) && generations > current && generations <= previous ? previous : current;
+}
 
 /** @param {Cells} g @param {number} [n] @returns {Uint8Array} */
 export function step(g, n = N) {
@@ -127,7 +143,7 @@ function shapeKey(board, exact) {
 
 // A run that can be advanced one generation at a time (for the animation) or all at once.
 /** @param {Uint8Array} board @param {number} [size] @param {number} [cap] @returns {World} */
-export function createWorld(board, size = N, cap = CAP) {
+export function createWorld(board, size = N, cap = generationLimit(size)) {
   const run = /** @type {World} */ ({ // tick and finish are added just below
     board, size, cap,
     counts: new Uint16Array(size * size), // how many generations each cell was alive
@@ -207,14 +223,13 @@ export function newGameId() {
 }
 
 // A drawing run on its own small wrapping board: the hint shown between the rounds.
-/** @param {Cells} cells @param {number} size @param {number} cap @returns {Preview} */
-export function createPreview(cells, size, cap) {
+/** @param {Cells} cells @param {number} size @param {number} [cap] @returns {Preview} */
+export function createPreview(cells, size, cap = generationLimit(size)) {
   // tick is added just below
   const preview = /** @type {Preview} */ ({ board: Uint8Array.from(cells), gen: 0, done: false, alive: null, population: population(cells), seen: new Set() });
   preview.tick = () => {
     if (preview.done) return preview;
     const key = shapeKey(preview.board, false);
-    preview.population = population(preview.board);
     if (preview.population === 0 || preview.seen.has(key) || preview.gen >= cap) {
       preview.done = true;
       preview.alive = preview.population > 0;
@@ -222,6 +237,7 @@ export function createPreview(cells, size, cap) {
     }
     preview.seen.add(key);
     preview.board = step(preview.board, size);
+    preview.population = population(preview.board);
     preview.gen++;
     return preview;
   };

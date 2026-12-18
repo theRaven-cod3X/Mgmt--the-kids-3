@@ -216,3 +216,11 @@ test('an unpublished or unknown parent can never be sent as part of a larger wor
     assert.deepEqual(calls, []);
   }
 });
+
+test('a stored game longer than the current rules cannot be shared as a new result', async () => {
+  const { player, game, calls, open } = fixture();
+  game.generations = 33;
+  assert.equal(eligible(player, game), false);
+  assert.equal((await open().confirm()).state, 'cancelled');
+  assert.deepEqual(calls, []);
+});

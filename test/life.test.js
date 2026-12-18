@@ -92,3 +92,41 @@ test('the music board follows the rules of Life on its own small wrapping grid',
   assert.deepEqual([...next].flatMap((v, i) => (v ? [i] : [])), [1 * 16 + 2, 2 * 16 + 2, 3 * 16 + 2]);
   assert.deepEqual([...lifeStep(next)], [...cells]);
 });
+
+test('Wake it up doubles both hints and the scored run at each board size', async () => {
+  const { sizes, createWorld } = await import('../public/life.js');
+  const limits = [[6, 12, 24], [12, 24, 48], [24, 48, 96]];
+  for (const [level, expected] of limits.entries()) {
+    const { small, big, board, hints, cap } = sizes(level);
+    assert.deepEqual([...hints, cap], expected);
+    for (const [i, n] of [small, big, board].entries()) {
+      // A moving glider never reaches an early ending during these short runs.
+      const cells = new Uint8Array(n * n);
+      for (const index of [1, n + 2, 2 * n, 2 * n + 1, 2 * n + 2]) cells[index] = 1;
+      const run = i === 2 ? createWorld(cells, n) : createPreview(cells, n);
+      let expectedBoard = cells;
+      for (let gen = 1; gen <= expected[i]; gen++) {
+        run.tick();
+        expectedBoard = step(expectedBoard, n);
+        assert.equal(run.gen, gen);
+        assert.deepEqual(run.board, expectedBoard);
+        if (i !== 2) assert.equal(run.population, population(run.board));
+      }
+      run.tick();
+      assert.equal(run.done, true);
+      assert.equal(run.gen, expected[i]);
+      assert.equal(run.alive, true);
+    }
+  }
+});
+
+test('a changing preview counts the displayed cells rather than the previous generation', () => {
+  const one = new Uint8Array(64);
+  one[0] = 1;
+  const run = createPreview(one, 8);
+  run.tick();
+  assert.equal(run.population, 0);
+  run.tick();
+  assert.equal(run.gen, 1);
+  assert.equal(run.alive, false);
+});

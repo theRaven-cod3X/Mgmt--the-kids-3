@@ -36,10 +36,10 @@ test('the patterns left at the end are named: blocks, blinkers in either phase, 
   assert.equal(shapeKey(groups(edge, N)[0]), shapeKey([[0, 0], [1, 0], [0, 1], [1, 1]]));
 });
 
-test('five cells, a long story: the R-pentomino is a Methuselah and a boom, still changing when the 33 generations are up', () => {
+test('five cells, a long story: the R-pentomino is a Methuselah and a boom, still changing when the 24 generations are up', () => {
   const f = worldFacts(createWorld(boardWith([[1, 0], [2, 0], [0, 1], [1, 1], [1, 2]], [14, 14]), SIDE, CAP).finish(), boardWith([[1, 0], [2, 0], [0, 1], [1, 1], [1, 2]], [14, 14]));
   assert.equal(f.startCells, 5);
-  assert.equal(f.generations, 33);
+  assert.equal(f.generations, 24);
   assert.equal(f.ending, 'restless');
   for (const badge of ['methuselah', 'boom']) assert.ok(f.badges.includes(/** @type {any} */ (badge)), badge);
   // Run longer, it settles into a zoo: and then it is no Methuselah, because it is no longer changing.
