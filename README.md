@@ -64,7 +64,7 @@ Everything here is built around **one game: the Game of Life**.
 
 ## 🎮 How to play, in pictures
 
-A game takes about one minute. It has **three levels**.
+A game takes about one minute. It has **three levels**. When you tap *Wake it up*, your first drawing runs for up to **6 generations** and your second for up to **12**. Then the two drawings meet and run for up to **24**. Each generation is one step on the board.
 
 | **Level 1** · Draw | **Then** · Wake it up | **Level 3** · Your prophecy |
 |:-:|:-:|:-:|
