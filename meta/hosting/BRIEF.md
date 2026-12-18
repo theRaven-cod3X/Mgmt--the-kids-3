@@ -4,20 +4,22 @@ Paste this into Hostinger's AI assistant (or give it to whoever sets up the serv
 
 ---
 
-Hello. Please set up my project on my Hostinger VPS. Everything you need is public in
-https://github.com/theRaven-cod3X/Mgmt--the-kids-3, in `meta/hosting/README.md` (the plan) and
-`deploy/HOSTINGER.md` (the detailed guide).
+Please prepare my Hostinger VPS using the approved release of
+https://github.com/theRaven-cod3X/Mgmt--the-kids-3. Follow trusted copies of `meta/hosting/README.md`
+and `deploy/HOSTINGER.md`. Stop and report missing prerequisites. Keep production unchanged during review.
 
-1. **DNS.** For each of gameoflife.digital, malign.io, malign.me, malign.tech and malign.shop, set an `A @` and an
-   `A *` record to my VPS's IPv4 address (and AAAA if the VPS has IPv6). Remove parking records that point elsewhere.
-2. **Firewall.** If the VPS firewall in hPanel is on, allow TCP 22, 80, 443 and UDP 443.
-3. **Server.** As root on the VPS:
-   `apt-get update && apt-get install -y git python3 && git clone https://github.com/theRaven-cod3X/Mgmt--the-kids-3 /root/game-setup && cd /root/game-setup && bash deploy/handover.sh check && bash deploy/handover.sh plan`
-   Show me the plan's output, then run `sudo bash deploy/handover.sh go`.
-4. **Report back** the output of `bash deploy/handover.sh check` and which sites open with HTTPS.
+1. **DNS.** Check the apex and wildcard records for gameoflife.digital, malign.io, malign.me, malign.tech
+   and malign.shop against the VPS's IPv4 and optional IPv6 addresses. Flag conflicting parking records.
+2. **Firewall.** If the VPS firewall in hPanel is on, check access for TCP 22, 80, 443 and UDP 443.
+3. **Server.** Follow `deploy/HOSTINGER.md#verified-setup` on every run. Use a fresh root-owned clone under
+   `/root` and the independently approved full SHA. Before checkout or running repository files, use
+   `git verify-commit` with the administrator's trusted SSH keys in `/etc/game/allowed_signers`.
+   In that verified checkout run `bash deploy/handover.sh check` and `bash deploy/handover.sh plan`.
+4. **Release.** Wait for approval of the plan, signed DAO approval for that exact SHA, backups, verified
+   private EU book restore and all release checks before `bash deploy/handover.sh go` or any live change.
+5. **Report** check results, blockers and HTTPS status only. Keep addresses and raw logs private.
 
-Please do not ask me for passwords, API keys, wallet words or private keys, and do not store any. I add those
-myself to `/etc/game/game.env` and `/etc/game/community.env`. Visitors must stay anonymous: please switch on no
-access logs or analytics.
+Never ask for secrets or wallet addresses in chat. I provision service credentials privately. Wallet recovery
+words and private signing keys stay offline. Keep access logs and analytics off.
 
 Thank you. RTPP 🙏❤️
