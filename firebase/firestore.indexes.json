@@ -7,11 +7,13 @@
     { "collectionGroup": "reports", "queryScope": "COLLECTION", "fields": [ { "fieldPath": "status", "order": "ASCENDING" }, { "fieldPath": "created_at", "order": "DESCENDING" } ] }
   ],
   "fieldOverrides": [
+    { "collectionGroup": "accounts", "fieldPath": "gaming_profile", "indexes": [] },
+    { "collectionGroup": "mosaics", "fieldPath": "profile_version", "indexes": [] },
     { "collectionGroup": "mosaics", "fieldPath": "small", "indexes": [] },
     { "collectionGroup": "mosaics", "fieldPath": "big", "indexes": [] },
     { "collectionGroup": "mosaics", "fieldPath": "levels", "indexes": [] },
     { "collectionGroup": "mosaics", "fieldPath": "delete_hash", "indexes": [] },
-    { "collectionGroup": "mosaics", "fieldPath": "wallet", "indexes": [] },
+    { "collectionGroup": "mosaics", "fieldPath": "wallet", "indexes": [{ "queryScope": "COLLECTION", "order": "ASCENDING" }] },
     { "collectionGroup": "mosaics", "fieldPath": "proof", "indexes": [] },
     { "collectionGroup": "mosaics", "fieldPath": "end_state", "indexes": [] }
   ]

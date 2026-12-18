@@ -136,6 +136,8 @@ async function scenario(store) {
   await store.saveAccount(holder);
   await store.forgetWallet(gone);
   assert.equal((await store.getGame(withWallet.id))?.wallet, null);
+  assert.equal((await store.getGame(withWallet.id))?.crypto, false);
+  assert.ok(!(await store.listGames({ kinds: ['crypto'] })).some(g => g.id === withWallet.id));
   assert.equal((await store.getAccount('acc-w'))?.wallet, null);
 
   // Sessions: ending an account's others keeps the one named, and touches no other account.
@@ -224,6 +226,8 @@ test('Firestore store over the REST API: signs in with a service account and ret
     await scenario(createFirestoreStore({ client }));
     assert.equal(fake.seen.tokens, 1, 'the access token is reused');
     assert.equal(fake.seen.aborted, 1, 'one transaction was aborted and tried again');
+    assert.ok(fake.seen.requests.some(r => r.method === 'POST' && r.path.endsWith(':batchGet') &&
+      JSON.parse(r.body).transaction), 'transactional reads use the emulator-compatible request body');
     assert.equal(memory.docs.has('players/' + A), false, 'an erased player leaves no document behind');
     // The browser-facing secrets never reach Firestore: no request carries the delete token, only its hash.
     assert.equal(fake.seen.requests.some((r) => r.body.includes('deleteToken')), false);
