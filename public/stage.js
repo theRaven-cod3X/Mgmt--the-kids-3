@@ -25,6 +25,7 @@ function label(text) {
 export function locationLabel(route) {
   /** @type {Record<string, string>} */
   const labels = {
+    play: t('Play'),
     practice: t('Practice'), who: t('Choose player'), new: t('New player'), human: t('New player'), pin: t('PIN'),
     about: t('About'), hero: t('My hero'), friends: t('Unsung Heroes'), language: t('Language'), manual: t('The little book'),
     gallery: t('Gallery'), players: t('Your player'), credits: t('Credits'), finale: t('Credits'), settings: t('Settings'),

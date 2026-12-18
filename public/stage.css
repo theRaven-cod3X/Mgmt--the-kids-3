@@ -1,5 +1,11 @@
 /* One place to hear music, choose a player or find a way home. */
 .page { --edge: max(16px, calc((100% - 1240px) / 2)); }
+#skip-view {
+  position: absolute; z-index: 8; inset-inline-start: var(--edge);
+  padding: .7em 1em; max-width: 90%; border: 0; border-radius: 12px;
+  background: var(--ink); color: var(--marble); font: inherit; font-weight: 800;
+}
+#skip-view:not(:focus) { clip-path: inset(50%); pointer-events: none; }
 .page > .top {
   padding: max(10px, env(safe-area-inset-top)) max(var(--edge), env(safe-area-inset-right)) 10px max(var(--edge), env(safe-area-inset-left));
   gap: 8px; z-index: 15; background: var(--marble); border-bottom: 1px solid var(--line); min-height: 66px;

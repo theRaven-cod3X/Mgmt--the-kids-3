@@ -2,6 +2,7 @@
 /** @type {Record<string, Record<string, string>>} each language's sentences, keyed by the English sentence */
 const WORDS = {
  "cs": {
+  "Skip to content": "Přejít k obsahu",
   "Shared world details": "Podrobnosti o sdílených světech",
   "No saved world details yet.": "Zatím nejsou uložené žádné podrobnosti o světech.",
   "Wallet preview only. Nothing was minted.": "Pouze náhled pro peněženku. Nic se nevyrazilo.",
@@ -1018,6 +1019,7 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat s Pip Botem"
  },
  "sk": {
+  "Skip to content": "Prejsť na obsah",
   "Shared world details": "Podrobnosti o zdieľaných svetoch",
   "No saved world details yet.": "Zatiaľ nie sú uložené žiadne podrobnosti o svetoch.",
   "Wallet preview only. Nothing was minted.": "Iba náhľad pre peňaženku. Nič sa nevyrazilo.",
@@ -2034,6 +2036,7 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat s Pip Botom"
  },
  "pl": {
+  "Skip to content": "Przejdź do treści",
   "Shared world details": "Szczegóły udostępnionych światów",
   "No saved world details yet.": "Nie zapisano jeszcze szczegółów żadnego świata.",
   "Wallet preview only. Nothing was minted.": "To tylko podgląd dla portfela. Niczego nie wybito.",
@@ -3050,6 +3053,7 @@ const WORDS = {
   "Chat with Pip the Bot": "Czat z Pip Botem"
  },
  "uk": {
+  "Skip to content": "Перейти до вмісту",
   "Shared world details": "Відомості про опубліковані світи",
   "No saved world details yet.": "Відомостей про світи ще не збережено.",
   "Wallet preview only. Nothing was minted.": "Це лише попередній перегляд для гаманця. Нічого не викарбувано.",
@@ -4066,6 +4070,7 @@ const WORDS = {
   "Chat with Pip the Bot": "Чат із Піп-ботом"
  },
  "ru": {
+  "Skip to content": "Перейти к содержимому",
   "Shared world details": "Сведения об опубликованных мирах",
   "No saved world details yet.": "Сведения о мирах пока не сохранены.",
   "Wallet preview only. Nothing was minted.": "Это только предварительный просмотр для кошелька. Ничего не отчеканено.",
@@ -5082,6 +5087,7 @@ const WORDS = {
   "Chat with Pip the Bot": "Чат с Пип-ботом"
  },
  "de": {
+  "Skip to content": "Zum Inhalt springen",
   "Shared world details": "Details zu geteilten Welten",
   "No saved world details yet.": "Noch keine Weltdetails gespeichert.",
   "Wallet preview only. Nothing was minted.": "Nur eine Vorschau für die Wallet. Es wurde nichts geprägt.",
@@ -6098,6 +6104,7 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat mit Pip dem Bot"
  },
  "nl": {
+  "Skip to content": "Ga naar de inhoud",
   "Shared world details": "Details van gedeelde werelden",
   "No saved world details yet.": "Er zijn nog geen details van werelden opgeslagen.",
   "Wallet preview only. Nothing was minted.": "Alleen een voorbeeld voor je wallet. Er zijn geen tokens aangemaakt.",
@@ -7114,6 +7121,7 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat met Pip de Bot"
  },
  "da": {
+  "Skip to content": "Gå til indhold",
   "Shared world details": "Detaljer om delte verdener",
   "No saved world details yet.": "Der er endnu ikke gemt oplysninger om nogen verdener.",
   "Wallet preview only. Nothing was minted.": "Kun en forhåndsvisning til din wallet. Der er ikke præget noget.",
@@ -8130,6 +8138,7 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat med Pip Botten"
  },
  "sv": {
+  "Skip to content": "Hoppa till innehållet",
   "Shared world details": "Detaljer om delade världar",
   "No saved world details yet.": "Inga uppgifter om världar har sparats ännu.",
   "Wallet preview only. Nothing was minted.": "Bara en förhandsvisning för plånboken. Inget har präglats.",
@@ -9146,6 +9155,7 @@ const WORDS = {
   "Chat with Pip the Bot": "Chatta med Pip Botten"
  },
  "es": {
+  "Skip to content": "Saltar al contenido",
   "Shared world details": "Detalles de los mundos compartidos",
   "No saved world details yet.": "Aún no se han guardado detalles de ningún mundo.",
   "Wallet preview only. Nothing was minted.": "Solo es una vista previa para la cartera. No se ha acuñado nada.",
@@ -10162,6 +10172,7 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat con Pip el Bot"
  },
  "fr": {
+  "Skip to content": "Aller au contenu",
   "Shared world details": "Détails des mondes partagés",
   "No saved world details yet.": "Aucun détail sur les mondes n’a encore été enregistré.",
   "Wallet preview only. Nothing was minted.": "Aperçu pour le portefeuille uniquement. Aucun jeton n’a été créé.",
@@ -11178,6 +11189,7 @@ const WORDS = {
   "Chat with Pip the Bot": "Discuter avec Pip le Bot"
  },
  "it": {
+  "Skip to content": "Vai al contenuto",
   "Shared world details": "Dettagli dei mondi condivisi",
   "No saved world details yet.": "Non ci sono ancora dettagli salvati sui mondi.",
   "Wallet preview only. Nothing was minted.": "Solo un’anteprima per il portafoglio. Non è stato coniato nulla.",
@@ -12194,6 +12206,7 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat con Pip il Bot"
  },
  "pt": {
+  "Skip to content": "Saltar para o conteúdo",
   "Shared world details": "Detalhes dos mundos partilhados",
   "No saved world details yet.": "Ainda não foram guardados detalhes de nenhum mundo.",
   "Wallet preview only. Nothing was minted.": "É apenas uma pré-visualização para a carteira. Nada foi cunhado.",
@@ -13210,6 +13223,7 @@ const WORDS = {
   "Chat with Pip the Bot": "Conversar com o Pip, o Bot"
  },
  "zh": {
+  "Skip to content": "跳到正文",
   "Shared world details": "已分享的世界详情",
   "No saved world details yet.": "尚未保存任何世界的详情。",
   "Wallet preview only. Nothing was minted.": "仅供钱包预览，未铸造任何代币。",
@@ -14226,6 +14240,7 @@ const WORDS = {
   "Chat with Pip the Bot": "和机器人 Pip 聊天"
  },
  "ja": {
+  "Skip to content": "本文へ移動",
   "Shared world details": "共有した世界の詳細",
   "No saved world details yet.": "世界の詳細はまだ保存されていません。",
   "Wallet preview only. Nothing was minted.": "ウォレット用のプレビューです。ミントは行われていません。",
@@ -15242,6 +15257,7 @@ const WORDS = {
   "Chat with Pip the Bot": "ボットのピップとチャット"
  },
  "ar": {
+  "Skip to content": "تخطّ إلى المحتوى",
   "Shared world details": "تفاصيل العوالم التي شاركتها",
   "No saved world details yet.": "لم تُحفظ تفاصيل أي عالم بعد.",
   "Wallet preview only. Nothing was minted.": "هذه معاينة للمحفظة فقط. لم يُسكّ أي شيء.",
@@ -16258,6 +16274,7 @@ const WORDS = {
   "Chat with Pip the Bot": "الدردشة مع بيب الروبوت"
  },
  "he": {
+  "Skip to content": "דילוג לתוכן",
   "Shared world details": "פרטי העולמות ששותפו",
   "No saved world details yet.": "עדיין לא נשמרו פרטים על עולמות.",
   "Wallet preview only. Nothing was minted.": "זוהי תצוגה מקדימה לארנק בלבד. לא הוטבעו אסימונים.",
@@ -17274,6 +17291,7 @@ const WORDS = {
   "Chat with Pip the Bot": "צ׳אט עם פיפ הבוט"
  },
  "vi": {
+  "Skip to content": "Chuyển đến nội dung",
   "Shared world details": "Chi tiết các thế giới đã chia sẻ",
   "No saved world details yet.": "Chưa có thông tin chi tiết nào về các thế giới được lưu.",
   "Wallet preview only. Nothing was minted.": "Đây chỉ là bản xem trước cho ví. Chưa có gì được đúc.",
@@ -18290,6 +18308,7 @@ const WORDS = {
   "Chat with Pip the Bot": "Trò chuyện với Pip Bot"
  },
  "id": {
+  "Skip to content": "Langsung ke konten",
   "Shared world details": "Detail dunia yang dibagikan",
   "No saved world details yet.": "Belum ada detail dunia yang disimpan.",
   "Wallet preview only. Nothing was minted.": "Hanya pratinjau untuk dompet. Tidak ada token yang dicetak.",
@@ -19306,6 +19325,7 @@ const WORDS = {
   "Chat with Pip the Bot": "Ngobrol dengan Pip si Bot"
  },
  "tr": {
+  "Skip to content": "İçeriğe geç",
   "Shared world details": "Paylaşılan dünyaların ayrıntıları",
   "No saved world details yet.": "Henüz hiçbir dünyanın ayrıntıları kaydedilmedi.",
   "Wallet preview only. Nothing was minted.": "Bu yalnızca cüzdan için bir önizlemedir. Hiçbir token basılmadı.",
@@ -20322,6 +20342,7 @@ const WORDS = {
   "Chat with Pip the Bot": "Pip Bot ile sohbet"
  },
  "el": {
+  "Skip to content": "Μετάβαση στο περιεχόμενο",
   "Shared world details": "Λεπτομέρειες για τους κόσμους που μοιράστηκες",
   "No saved world details yet.": "Δεν έχουν αποθηκευτεί ακόμη λεπτομέρειες για κανέναν κόσμο.",
   "Wallet preview only. Nothing was minted.": "Μόνο προεπισκόπηση για το πορτοφόλι. Δεν εκδόθηκε κανένα ψηφιακό διακριτικό.",
@@ -21338,6 +21359,7 @@ const WORDS = {
   "Chat with Pip the Bot": "Συνομιλία με τον Pip το Bot"
  },
  "ro": {
+  "Skip to content": "Sari la conținut",
   "Shared world details": "Detalii despre lumile distribuite",
   "No saved world details yet.": "Nu s-au salvat încă detalii despre nicio lume.",
   "Wallet preview only. Nothing was minted.": "Doar o previzualizare pentru portofel. Nu a fost emis niciun token.",
@@ -22354,6 +22376,7 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat cu Pip Botul"
  },
  "hu": {
+  "Skip to content": "Ugrás a tartalomra",
   "Shared world details": "Megosztott világok részletei",
   "No saved world details yet.": "Még egyetlen világ részletei sincsenek mentve.",
   "Wallet preview only. Nothing was minted.": "Ez csak a tárcához készült előnézet. Nem jött létre token.",
@@ -23370,6 +23393,7 @@ const WORDS = {
   "Chat with Pip the Bot": "Csevegés Pippel, a bottal"
  },
  "fi": {
+  "Skip to content": "Siirry sisältöön",
   "Shared world details": "Jaettujen maailmojen tiedot",
   "No saved world details yet.": "Maailmoista ei ole vielä tallennettu tietoja.",
   "Wallet preview only. Nothing was minted.": "Tämä on vain lompakon esikatselu. Yhtään tokenia ei luotu.",
@@ -24386,6 +24410,7 @@ const WORDS = {
   "Chat with Pip the Bot": "Juttele Pip-botin kanssa"
  },
  "ko": {
+  "Skip to content": "본문 바로가기",
   "Shared world details": "공유한 세계의 세부 정보",
   "No saved world details yet.": "아직 저장된 세계 세부 정보가 없습니다.",
   "Wallet preview only. Nothing was minted.": "지갑용 미리보기입니다. 발행된 토큰은 없습니다.",
@@ -25402,6 +25427,7 @@ const WORDS = {
   "Chat with Pip the Bot": "봇 핍과 채팅"
  },
  "hi": {
+  "Skip to content": "सीधे सामग्री पर जाएँ",
   "Shared world details": "साझा की गई दुनियाओं का विवरण",
   "No saved world details yet.": "अभी तक किसी दुनिया का विवरण नहीं सहेजा गया है।",
   "Wallet preview only. Nothing was minted.": "यह सिर्फ़ वॉलेट के लिए एक पूर्वावलोकन है। कोई टोकन मिंट नहीं किया गया।",
@@ -26418,6 +26444,7 @@ const WORDS = {
   "Chat with Pip the Bot": "पिप बॉट से चैट"
  },
  "bn": {
+  "Skip to content": "সরাসরি মূল বিষয়বস্তুতে যান",
   "Shared world details": "শেয়ার করা জগৎগুলোর বিবরণ",
   "No saved world details yet.": "এখনও কোনো জগতের বিবরণ সংরক্ষণ করা হয়নি।",
   "Wallet preview only. Nothing was minted.": "এটি শুধু ওয়ালেটের জন্য একটি প্রিভিউ। কোনো টোকেন মিন্ট করা হয়নি।",
@@ -27434,6 +27461,7 @@ const WORDS = {
   "Chat with Pip the Bot": "পিপ বটের সঙ্গে চ্যাট"
  },
  "sw": {
+  "Skip to content": "Nenda kwenye maudhui",
   "Shared world details": "Maelezo ya dunia ulizoshiriki",
   "No saved world details yet.": "Bado hakuna maelezo ya dunia yaliyohifadhiwa.",
   "Wallet preview only. Nothing was minted.": "Huu ni mwonekano wa awali tu wa pochi. Hakuna tokeni iliyoundwa.",
@@ -28450,6 +28478,7 @@ const WORDS = {
   "Chat with Pip the Bot": "Ongea na Pip Roboti"
  },
  "no": {
+  "Skip to content": "Gå til innholdet",
   "Shared world details": "Detaljer om delte verdener",
   "No saved world details yet.": "Ingen detaljer om verdener er lagret ennå.",
   "Wallet preview only. Nothing was minted.": "Bare en forhåndsvisning for lommeboken. Ingen tokener ble opprettet.",
@@ -29466,6 +29495,7 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat med Pip Boten"
  },
  "tl": {
+  "Skip to content": "Lumaktaw sa nilalaman",
   "Shared world details": "Mga detalye ng mga ibinahaging mundo",
   "No saved world details yet.": "Wala pang naka-save na detalye ng anumang mundo.",
   "Wallet preview only. Nothing was minted.": "Preview lang ito para sa wallet. Walang na-mint na token.",
@@ -30482,6 +30512,7 @@ const WORDS = {
   "Chat with Pip the Bot": "Makipag-chat kay Pip na Bot"
  },
  "th": {
+  "Skip to content": "ข้ามไปที่เนื้อหา",
   "Shared world details": "รายละเอียดของโลกที่แชร์",
   "No saved world details yet.": "ยังไม่ได้บันทึกรายละเอียดของโลกใดเลย",
   "Wallet preview only. Nothing was minted.": "เป็นเพียงตัวอย่างสำหรับกระเป๋าเงิน ยังไม่มีการสร้างโทเคน",
@@ -31498,6 +31529,7 @@ const WORDS = {
   "Chat with Pip the Bot": "แชตกับ Pip บอท"
  },
  "fa": {
+  "Skip to content": "رفتن به محتوا",
   "Shared world details": "جزئیات جهان‌های به‌اشتراک‌گذاشته‌شده",
   "No saved world details yet.": "هنوز جزئیات هیچ جهانی ذخیره نشده است.",
   "Wallet preview only. Nothing was minted.": "این فقط پیش‌نمایشی برای کیف پول است. هیچ توکنی ضرب نشد.",
@@ -32514,6 +32546,7 @@ const WORDS = {
   "Chat with Pip the Bot": "گفت‌وگو با پیپ ربات"
  },
  "ur": {
+  "Skip to content": "براہ راست مواد پر جائیں",
   "Shared world details": "شیئر کی گئی دنیاؤں کی تفصیلات",
   "No saved world details yet.": "ابھی تک کسی دنیا کی تفصیلات محفوظ نہیں کی گئیں۔",
   "Wallet preview only. Nothing was minted.": "یہ صرف والیٹ کے لیے ایک پیش منظر ہے۔ کوئی ٹوکن منٹ نہیں کیا گیا۔",
@@ -33530,6 +33563,7 @@ const WORDS = {
   "Chat with Pip the Bot": "پِپ بوٹ سے چیٹ"
  },
  "ms": {
+  "Skip to content": "Langkau ke kandungan",
   "Shared world details": "Butiran dunia yang dikongsi",
   "No saved world details yet.": "Belum ada butiran dunia yang disimpan.",
   "Wallet preview only. Nothing was minted.": "Ini hanya pratonton untuk dompet. Tiada token dicetak.",
