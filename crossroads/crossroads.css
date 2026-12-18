@@ -91,7 +91,7 @@ button { cursor: pointer; font: inherit; }
 .path:is(:hover, :focus-visible, .waiting, .chosen) { background: var(--c); color: var(--deep); }
 .path:is(:hover, :focus-visible, .waiting, .chosen) :is(.path-who,.arrow) { color: var(--deep); }
 .foot { padding: clamp(13px,2.3vh,28px) 0 7px; color: #BBCBEB; font-size: .85rem; display: flex; align-items: center; gap: 8px 16px; flex-wrap: wrap; }
-.foot a { color: #E1E9FD; padding: 10px 0; text-underline-offset: 3px; }
+.foot a { display: inline-flex; align-items: center; min-height: 44px; color: #E1E9FD; text-underline-offset: 3px; }
 .foot .sign { display: inline-flex; align-items: center; gap: 7px; }
 .foot img { width: 26px; height: 26px; }
 .season { flex: 1; text-align: center; margin: 0; }
