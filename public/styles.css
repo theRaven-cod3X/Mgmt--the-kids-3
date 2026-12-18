@@ -719,21 +719,64 @@ details.more { margin-top: 4px; } details.more summary { cursor: pointer; font-w
 
 /* ---------- Tour, tips, toast ---------- */
 /* Pop-ups (popups.js). The veil catches taps; when one thing is lit, the ring's own shadow dims everything else, so the thing itself stays bright. */
-.tour-veil { position: fixed; inset: 0; z-index: 50; background: rgba(15, 27, 61, 0.55); }
+.tour-veil { position: fixed; inset: 0; z-index: 110; background: #070927ae; touch-action: pinch-zoom; }
 .tour-veil.lit { background: transparent; }
-.tour-ring { position: fixed; z-index: 51; border: 3px solid var(--gold); border-radius: 14px; box-shadow: 0 0 0 9999px rgba(15, 27, 61, 0.55); pointer-events: none; }
-@media (prefers-reduced-motion: no-preference) { .tour-ring { transition: left .2s ease, top .2s ease, width .2s ease, height .2s ease; } }
+.tour-ring {
+  position: fixed; z-index: 111; border: 3px solid #ffdb8d; border-radius: 20px; pointer-events: none;
+  box-shadow: 0 0 0 9999px #070927ae, 0 0 22px 4px #fbc98455;
+}
 /* The little arrow of a pop-up: it points at what the pop-up explains. popups.js sets the side and the place. */
 .pop::after { content: ''; position: absolute; left: calc(var(--arrow, 50%) - 8px); width: 14px; height: 14px; background: inherit; border: inherit; transform: rotate(45deg); }
 .pop[data-side="above"]::after { bottom: -8px; border-left-color: transparent; border-top-color: transparent; }
 .pop[data-side="below"]::after { top: -8px; border-right-color: transparent; border-bottom-color: transparent; }
 .pop:not([data-side])::after { display: none; }
 button[data-tip] { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; } /* holding a button asks what it does */
-.tour-card { position: fixed; z-index: 52; width: min(360px, calc(100vw - 16px)); padding: 18px; border-radius: 16px; background: var(--paper); color: var(--ink); border: 2px solid var(--ink); box-shadow: 0 12px 32px rgba(15, 27, 61, 0.35); display: flex; flex-direction: column; gap: 8px; }
-.tour-card h2 { font-size: 20px; } .tour-card p { font-size: 16px; } .tour-card small { color: var(--muted); }
-.tour-row { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; } .tour-row .btn { min-height: 44px; padding: 0 16px; }
-.tour-row .btn.quiet { border-color: transparent; margin-inline-end: auto; }
-.tour-link { font-weight: 800; color: var(--sea); }
+.tour-card {
+  position: fixed; z-index: 112; width: min(390px, calc(100vw - 20px)); border: 1px solid #ffdf9a;
+  border-radius: 22px; background: var(--paper); color: var(--ink); box-shadow: 0 14px 40px #09092670;
+}
+.tour-panel {
+  display: grid; gap: 12px; padding: 18px; border-radius: inherit; overflow: auto; overscroll-behavior: contain;
+  max-height: min(var(--room, 100vh), calc(100dvh - 20px)); overflow-wrap: anywhere;
+}
+.tour-head { display: flex; align-items: center; gap: 12px; }
+.tour-pip {
+  flex: none; width: 48px; height: 48px; display: grid; place-items: center; border-radius: 50%;
+  background: radial-gradient(circle at 75% 22%, #ffe9ae 1px, transparent 2px),
+    radial-gradient(circle at 15% 50%, #fff 1px, transparent 2px), linear-gradient(#1b1b50, #5d4d95);
+}
+.tour-pip svg { width: 78%; }
+.tour-card h2 { font-size: 1.33rem; line-height: 1.14; outline: none; }
+.tour-card p { color: var(--soft); font-size: 1.04rem; line-height: 1.42; }
+.tour-card small { margin-inline-start: auto; color: var(--soft); font-size: .91rem; font-weight: 750; white-space: nowrap; }
+.tour-track { display: flex; gap: 5px; }
+.tour-track span { flex: 1; background: var(--line); height: 5px; border-radius: 9px; }
+.tour-track .passed { background: #cb8024; }
+.tour-row { display: flex; gap: 8px; align-items: stretch; flex-wrap: wrap; }
+.tour-row .btn { flex: 1 1 auto; min-height: 46px; padding: 4px 10px; font-size: 1rem; line-height: 1.2; }
+.tour-row .btn.primary { flex-grow: 2; }
+.tour-link { font-weight: 800; color: var(--sea); text-underline-offset: .15em; }
+html.slow .tour-card p { font-size: 1.25rem; }
+html.slow .tour-card h2 { font-size: 1.5rem; }
+@media (max-height: 480px), (max-width: 364px) {
+  .tour-panel { gap: 8px; padding: 12px; }
+  .tour-pip { width: 36px; height: 36px; }
+  .tour-head { gap: 8px; }
+  .tour-row .btn { padding-inline: 8px; }
+}
+@media (max-height: 420px) {
+  .tour-card { width: min(520px, calc(100vw - 20px)); }
+  .tour-panel { gap: 5px; padding-block: 8px; }
+  .tour-card p { line-height: 1.28; }
+  .tour-link { font-size: 1rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root:not(.calm) .tour-ring { transition: left .22s ease, top .22s ease, width .22s ease, height .22s ease; }
+  :root:not(.calm) .tour-card, :root:not(.calm) .tour-head { animation: tour-hello .22s ease-out; }
+  :root:not(.calm) .tour-pip svg { animation: tour-wave .52s ease-in-out; }
+}
+@keyframes tour-hello { from { opacity: 0; transform: translateY(6px) scale(.98); } }
+@keyframes tour-wave { 40% { transform: translateY(-2px) rotate(10deg); } 75% { transform: rotate(-6deg); } }
 .tip { position: fixed; z-index: 60; padding: 9px 13px; border-radius: 12px; border: 0 solid var(--ink); background: var(--ink); color: var(--marble); font-size: 15px; font-weight: 700; line-height: 1.35; pointer-events: none; box-shadow: 0 6px 16px rgba(15, 27, 61, 0.3); }
 .tip[hidden] { display: none; }
 .toast { position: fixed; z-index: 40; left: 50%; transform: translateX(-50%); bottom: calc(var(--hud-h, 120px) + 90px); display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center;

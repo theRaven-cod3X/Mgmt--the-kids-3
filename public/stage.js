@@ -6,6 +6,8 @@ import { handbookText } from './handbook.js';
 
 const paths = {
   menu: 'M3 6h18M3 12h18M3 18h18',
+  external: 'M15 4h5v5M20 4l-9 9M9 5H5v14h14v-4',
+  compass: 'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M16 8l-2.5 5.5L8 16l2.5-5.5z',
   film: 'M3 5h18v14H3zM10 9l5 3-5 3z',
   note: 'M9 17V5l11-2v12M9 9l11-2M9 17c0 4-7 5-7 1s7-5 7-1M20 15c0 4-7 5-7 1s7-5 7-1',
   close: 'M6 6l12 12M6 18L18 6',
@@ -24,7 +26,7 @@ export function locationLabel(route) {
   /** @type {Record<string, string>} */
   const labels = {
     practice: t('Practice'), who: t('Choose player'), new: t('New player'), human: t('New player'), pin: t('PIN'),
-    about: t('About'), hero: t('My hero'), friends: t('Pip’s heroes'), language: t('Language'), manual: t('The little book'),
+    about: t('About'), hero: t('My hero'), friends: t('Unsung Heroes'), language: t('Language'), manual: t('The little book'),
     gallery: t('Gallery'), players: t('Your player'), credits: t('Credits'), finale: t('Credits'), settings: t('Settings'),
     leaderboard: t('Leaderboard'), howto: t('How to play'), games: t('Pip’s games'), invite: t('Invite'), inbox: t('Inbox'),
     wallet: t('Wallet'), matters: t('Your answer'), stations: t('Pip’s twelve stations'), donate: t('Donate'),
