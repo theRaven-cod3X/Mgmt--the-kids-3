@@ -35,7 +35,9 @@ export interface Game {
   profileVersion?: 1; // counted by the private profile, never supplied by a client
 }
 
-export interface GameQuery { before?: string; limit?: number; kinds?: string[] }
+/** Exclusive position in newest-first order. A timestamp alone can match many games. */
+export interface GameCursor { createdAt: string; id: string }
+export interface GameQuery { before?: string; after?: GameCursor; limit?: number; kinds?: string[] }
 
 // ---------- the ledger ----------
 export interface LedgerEntry { id: string; proof: string }
@@ -52,8 +54,13 @@ export type GamingTotals = {
   schema: 1; sharedGames: number; correctPredictions: number; continuations: number; generations: number;
   endings: Record<StoredWorldFacts['ending'], number>; badges: Record<string, number>; linkedGames: number;
 };
+/** One opt-in, unverified local summary. Never counted in public, chain or server-verified results. */
+export type DeviceSummary = {
+  games: number; wins: number; generations: number; badges: Record<string, number>;
+};
 export interface Account {
   gamingTotals?: GamingTotals; // read-only to account operations, changed by game transactions
+  deviceSummary?: DeviceSummary | null;
   id: string; subHash: string; tag: string; userId: string | null;
   human: string; humanAt: string | null; mfa: string; createdAt: string; lastAt: string;
   team?: string | null; // fixed by the account's first shared game, so nobody plays for every team
@@ -106,9 +113,13 @@ export interface Store {
   getGame(id: string): Promise<Game | null>;
   listGames(query?: GameQuery): Promise<Game[]>;
   /** One player's own games, newest first: for their copy of what is kept (GDPR Art. 15 and 20). */
-  gamesOf(tag: string, limit?: number): Promise<Game[]>;
+  gamesOf(tag: string, limit?: number, after?: GameCursor): Promise<Game[]>;
   deleteGame(id: string): Promise<boolean>;
-  erasePlayer(tag: string): Promise<number>;
+  erasePlayer(tag: string, keepNumber?: boolean): Promise<number>;
+  /** Clear all optional links on the account's games while preserving gameplay and membership. */
+  withdrawGameDetails(accountId: string, tag: string): Promise<number>;
+  /** Replace the private device snapshot for this account, or clear it with null. */
+  saveDeviceSummary(accountId: string, tag: string, summary: DeviceSummary | null): Promise<void>;
   reserveUserId(at: string): Promise<string>;
   bindUserId(id: string, tag: string): Promise<boolean>;
   leaderboard(limit?: number): Promise<LeaderRow[]>;
@@ -120,6 +131,10 @@ export interface Store {
   getAnchor(day: string): Promise<Anchor | null>;
   listAnchors(limit?: number): Promise<Anchor[]>;
   saveProfile(p: Profile): Promise<void>;
+  /** Atomically save a signed membership and bind it to a single registered account. */
+  saveLinkedProfile(accountId: string, p: Profile): Promise<boolean>;
+  /** Older databases may link a signed membership to more than one account. */
+  hasOtherWalletOwner(accountId: string, address: string): Promise<boolean>;
   getProfile(address: string): Promise<Profile | null>;
   deleteProfile(address: string, options?: { at?: string; remember?: boolean }): Promise<boolean>;
   listProfiles(): Promise<Profile[]>;
@@ -157,7 +172,11 @@ export type DocData = { [field: string]: FirestoreValue };
 export interface FirestoreDoc<T = DocData> { id: string; data: T }
 // ['field', '==', value], or { or: [...] }
 export type Condition = ([string, string, FirestoreValue] & { or?: undefined }) | { or: Condition[] };
-export interface FirestoreQuery { collection: string; where?: Condition[]; orderBy?: [string, string][]; limit?: number }
+export interface FirestoreQuery {
+  collection: string; where?: Condition[]; orderBy?: [string, string][]; limit?: number;
+  /** One value per orderBy field. Supply the document ID for __name__. */
+  startAfter?: FirestoreValue[];
+}
 export interface FirestoreWrite {
   path: string;
   set?: { [field: string]: FirestoreValue | undefined };
@@ -171,13 +190,15 @@ export interface ServiceAccount { client_email: string; private_key: string; pri
 
 // The documents the Firestore store writes, collection by collection (see storage/firestore.js).
 export type GameDoc = {
+  // Retired fields, recognized only so withdrawal can clear old values.
+  gender?: string | null; country?: string | null;
   id: string; small: string; big: string; guess: string; alive: boolean; right: boolean; generations: number; levels: string;
   age_group?: string | null; wallet?: string | null; delete_hash: string; created_at: string; day: string;
   player_tag?: string | null; value?: string | null; is_crypto: boolean; is_public: boolean; public_name?: string | null; proof: string;
   parent_id?: string | null; level?: number; size?: number; team?: string | null; user_id?: string | null; end_state?: string | null;
   world_facts?: StoredWorldFacts; profile_version?: 1;
 };
-export type PlayerDoc = { value?: string | null; public_name?: string | null; last_at?: string; user_id?: string; games?: number; wins?: number };
+export type PlayerDoc = { value?: string | null; public_name?: string | null; is_public?: boolean; last_at?: string; user_id?: string; games?: number; wins?: number };
 export type PlayerIdDoc = { series: number; created_at: string; tag: string | null };
 export type LedgerDoc = { day: string; proof: string };
 export type AnchorDoc = { day: string; root: string; games: number; chain_id: string; tx_hash: string; height?: number | null; at: string };
@@ -185,6 +206,7 @@ export type ProfileDoc = { address: string; handle: string; name?: string | null
 export type LeaverDoc = { address: string; left_at: string };
 export type AccountDoc = {
   gaming_profile?: GamingTotals | null;
+  device_summary?: DeviceSummary | null;
   id: string; sub_hash: string; tag: string; user_id?: string | null; human: string; human_at?: string | null; mfa: string; created_at: string; last_at: string;
   team?: string | null; wallet?: string | null;
 };
