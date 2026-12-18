@@ -578,7 +578,8 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
       // A wallet is kept with a registered player's game only when the account proved it with a signature (by joining
       // the DAO). Typing someone else's address proves nothing.
       const claimed = account(body.wallet);
-      const wallet = requireAccount ? (signedIn && signedIn.account.wallet && signedIn.account.wallet === claimed ? claimed : null) : claimed;
+      const wallet = requireAccount && claimed && signedIn?.account.wallet === claimed &&
+        (await store.getProfile(claimed))?.address === claimed ? claimed : null;
       const tag = signedIn ? signedIn.account.tag : typeof body.tag === 'string' && TAG.test(body.tag) ? body.tag : null;
       // A nickname is kept only for a public profile, and only with the approval the nickname check gave it.
       const publicName = body.public === true ? nicknames.approved(body.name, body.nameToken) : null;
@@ -772,7 +773,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
         try {
           const erased = await store.erasePlayer(a.tag);
           let dao = false;
-          if (a.wallet && await store.getProfile(a.wallet)) {
+          if (a.wallet) {
             dao = await store.deleteProfile(a.wallet, { at: now().toISOString(), remember: !!(chain && chain.syncsMembers) });
             await store.forgetWallet(a.wallet);
             if (chain) chain.nudge();

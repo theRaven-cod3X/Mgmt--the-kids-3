@@ -287,10 +287,14 @@ export function createFirestoreStore({ client }) {
     async forgetWallet(address) {
       for (const collection of ['mosaics', 'accounts']) {
         for (;;) {
-          const docs = await client.query({ collection, where: [['wallet', '==', address]], limit: 200 });
-          if (!docs.length) break;
-          await client.commit(docs.map((d) => ({ path: `${collection}/${d.id}`, set: { wallet: null }, merge: true })));
-          if (docs.length < 200) break;
+          // A concurrent erase or wallet change must never be undone by this cleanup.
+          const count = await transaction(async (tx, out) => {
+            const docs = await client.query({ collection, where: [['wallet', '==', address]], limit: 200, tx });
+            for (const d of docs) out.push({ path: `${collection}/${d.id}`, exists: true, merge: true,
+              set: collection === 'mosaics' ? { wallet: null, is_crypto: false } : { wallet: null } });
+            return docs.length;
+          });
+          if (count < 200) break;
         }
       }
     },
