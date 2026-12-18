@@ -6,7 +6,7 @@
 //   node scripts/dao-book.mjs --check     only says whether the newest edition matches the sources
 //
 // The edition is the first 12 hexadecimal characters of the SHA-256 of the three sources together, so the same
-// text always makes the same edition, and a change makes a new one. Older editions stay in public/dao/.
+// text always makes the same edition. A new cover, date or change note cannot replace an existing edition.
 // It prints with Playwright's Chromium (present in the project's cloud workspace; elsewhere: npx playwright install
 // chromium). The game never needs it: the PDF is built once and served as a plain file.
 import { createHash } from 'node:crypto';
@@ -135,7 +135,7 @@ export function bookHtml({ texts, edition, date }) {
   </style></head><body>
   <section class="cover"><svg viewBox="0 0 87 87" width="96" height="96" aria-hidden="true">${glider}</svg>
     <h1>${TITLE}</h1><p class="sub">The Charter, the dukát and its tokenomics, the validators, honours and grants, and the chain</p>
-    <div class="line"></div><p>Violent Night, gameoflife.digital</p>
+    <div class="line"></div><p>VIOLET NIGHT, gameoflife.digital</p>
     <div class="foot"><p>A draft for the beta. Nothing in it runs on a chain yet, and the dukát is worth nothing.<br>Long live democracy. Long live the play. Long live Cosmos.</p>
     <p>Edition ${edition}, ${date}, built from ${SOURCES.join(', ')}</p><p class="sign">RTPP ❤</p></div></section>
   <section class="notice"><h1>A notice to every member</h1><p class="stamp">Edition ${edition}, ${date}</p>${NOTICE.map((p, k) => (k ? `<p>${inline(p)}</p>` : `<h2>${inline(p)}</h2>`)).join('')}
@@ -149,10 +149,18 @@ async function main(argv) {
   const texts = SOURCES.map((f) => readFileSync(path.join(ROOT, f), 'utf8'));
   const edition = editionOf(texts), date = new Date().toISOString().slice(0, 10);
   const listFile = path.join(OUT, 'editions.json');
-  const list = existsSync(listFile) ? /** @type {{ latest: string, editions: { edition: string }[] }} */ (JSON.parse(readFileSync(listFile, 'utf8'))) : { latest: '', editions: [] };
+  const list = existsSync(listFile) ? /** @type {{ latest: string, editions: { edition: string, file: string }[] }} */ (JSON.parse(readFileSync(listFile, 'utf8'))) : { latest: '', editions: [] };
   if (argv.includes('--check')) {
     console.log(list.latest === edition ? `The newest edition, ${edition}, matches the sources.` : `The sources make edition ${edition}; the newest built is ${list.latest || 'none'}. Run node scripts/dao-book.mjs`);
     process.exitCode = list.latest === edition ? 0 : 1;
+    return;
+  }
+  const file = `the-dao-book-${edition}.pdf`;
+  const target = path.join(OUT, file);
+  // A published ID stays reserved even when a file or index entry is missing. Check before loading Playwright.
+  if (list.latest === edition || list.editions.some((e) => e.edition === edition || e.file === file) || existsSync(target)) {
+    console.error(`Edition ${edition} already exists. Keep its original PDF and fingerprint. Use --check to compare the sources.`);
+    process.exitCode = 1;
     return;
   }
   const changes = argv[argv.indexOf('--changes') + 1] && argv.includes('--changes') ? argv[argv.indexOf('--changes') + 1] : 'A new edition.';
@@ -165,12 +173,11 @@ async function main(argv) {
     margin: { top: '20mm', bottom: '22mm', left: '0', right: '0' } });
   await browser.close();
   mkdirSync(OUT, { recursive: true });
-  const file = `the-dao-book-${edition}.pdf`;
-  writeFileSync(path.join(OUT, file), pdf);
-  copyFileSync(path.join(OUT, file), path.join(OUT, 'the-dao-book.pdf'));
+  writeFileSync(target, pdf, { flag: 'wx' }); // another run may have created it while Chromium was printing
+  copyFileSync(target, path.join(OUT, 'the-dao-book.pdf'));
   const pages = (pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length;
   const entry = { edition, date, file, sha256: createHash('sha256').update(pdf).digest('hex'), pages, sources: SOURCES, changes };
-  const editions = [entry, ...list.editions.filter((e) => e.edition !== edition)];
+  const editions = [entry, ...list.editions];
   writeFileSync(listFile, JSON.stringify({ latest: edition, editions }, null, 2) + '\n');
   console.log(`Edition ${edition}: ${file}, ${pages} pages, SHA-256 ${entry.sha256}`);
 }

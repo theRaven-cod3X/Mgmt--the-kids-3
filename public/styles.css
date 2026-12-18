@@ -92,6 +92,10 @@ body.night .wave { background-image: radial-gradient(circle at 12px 14px, #F4F1E
 .stats div { display: flex; flex-direction: column; gap: 2px; }
 .stats span:first-child { font-size: 13px; letter-spacing: 0.06em; color: var(--muted); text-transform: uppercase; }
 /* what the world did: badges like stickers, measured from the run (traits.js), never about the player */
+.shared-worlds { margin-block: 1em; border: 2px solid var(--ink); border-radius: 16px; background: var(--paper); padding: 0 1em; }
+.shared-worlds summary { cursor: pointer; min-height: 46px; padding-block: .8em; font-weight: 800; }
+.shared-worlds[open] { padding-bottom: 1em; }
+.shared-worlds .progress { margin-top: 0; }
 .world-facts .badges { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
 .world-facts .badges li { padding: 3px 10px; border: 2px solid var(--ink); border-radius: 999px; font-size: 13.5px; font-weight: 800; background: var(--paper); }
 .world-facts .badges li.badge-methuselah, .world-facts .badges li.badge-glider, .world-facts .badges li.badge-zoo { background: #F5D547; color: #1E2A44; border-color: #1E2A44; }
@@ -797,7 +801,7 @@ html.standalone, html.standalone body { overscroll-behavior: none; -webkit-tap-h
 @media (max-width: 420px) { .inbox-badge { top: 8px; inset-inline-end: -4px; min-width: 0; width: 10px; height: 10px; padding: 0; font-size: 0; } } /* a dot where the menu is tight; Pip's own badge shows the number */
 .inbox-badge[hidden] { display: none; }
 
-.pipchat { position: fixed; z-index: 30; inset-inline-end: clamp(8px, 3vw, 40px); bottom: calc(var(--hud-h, 120px) + 86px); width: min(380px, calc(100vw - 16px)); max-height: min(560px, calc(100dvh - var(--hud-h, 120px) - 110px));
+.pipchat { position: fixed; z-index: 30; inset-inline-end: clamp(8px, 3vw, 40px); bottom: calc(var(--hud-h, 120px) + 86px); width: min(380px, calc(100vw - 16px)); max-height: min(660px, calc(100dvh - var(--hud-h, 120px) - 102px)); overflow: auto; overscroll-behavior: contain;
   display: flex; flex-direction: column; gap: 8px; padding: 14px; box-shadow: 0 12px 32px rgba(30, 42, 68, 0.3); }
 .chat-head { display: flex; align-items: center; gap: 10px; }
 .chat-face { width: 48px; height: 48px; flex: none; padding: 4px; }
@@ -812,6 +816,21 @@ html.standalone, html.standalone body { overscroll-behavior: none; -webkit-tap-h
 .msg.from-you { align-self: flex-end; background: var(--sea); color: #fff; border-end-end-radius: 4px; }
 .msg.thinking p { font-style: italic; color: var(--busy); }
 .chat-note { margin: 0; font-size: 12px; color: var(--muted); }
+.chat-suggestion { width: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; text-align: start; padding: 9px 12px; min-height: 46px; border: 2px solid currentColor; border-radius: 14px; background: var(--paper); color: var(--ink); font: inherit; cursor: pointer; }
+.chat-suggestion span { font-size: .85em; }
+.chat-suggestion strong { flex: 1 1 10em; overflow-wrap: anywhere; }
+.chat-suggestion:is(:focus-visible,:hover) { outline: 3px solid var(--gold); outline-offset: 1px; }
+.chat-suggestion[aria-disabled] { cursor: progress; }
+.pipchat > :not(.chat-list) { flex-shrink: 0; }
+@media (max-width: 480px), (max-height: 700px) {
+  .pipchat { bottom: 8px; max-height: calc(100dvh - 16px); }
+}
+.chat-balance { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 10px; font-size: .9em; line-height: 1.4; overflow-wrap: anywhere; }
+.chat-balance > details { width: 100%; }
+.chat-balance summary { cursor: pointer; color: var(--sea); font-weight: 800; padding-block: 8px; }
+.chat-balance p { margin: 0 0 6px; }
+.chat-wallets { display: flex; flex-wrap: wrap; gap: 8px; }
+.chat-balance .btn { flex: 1 1 auto; min-height: 44px; padding: 6px 12px; }
 .chat-form { display: flex; gap: 8px; }
 .chat-form input { flex: 1; min-width: 0; min-height: 48px; font: inherit; font-size: 16px; padding: 0 12px; border-radius: 12px; border: 2px solid var(--ink); background: var(--paper); color: var(--ink); }
 .chat-form .btn { min-height: 48px; padding: 0 16px; }
@@ -871,7 +890,6 @@ main#view::after { content: ''; flex: none; height: 104px; }
 @keyframes pad-nudge { 25% { transform: translateX(-6px) rotate(-8deg); } 75% { transform: translateX(6px) rotate(8deg); } }
 @media (prefers-reduced-motion: no-preference) {
   .playpad.go .pad-icon { animation: fab-breathe 2.2s ease-in-out infinite; }
-  .btn.arrow.next.ready { animation: fab-breathe 1.8s ease-in-out infinite; }
   .playpad.nudge .pad-icon { animation: pad-nudge 0.45s ease-in-out 2; }
 }
 @media (max-width: 359px) { /* the smallest phones */
@@ -1109,7 +1127,6 @@ main#view::after { content: ''; flex: none; height: 104px; }
 .btn.go.big svg { width: 30px; height: 30px; flex: none; }
 .btn.go.big:active { transform: translateY(3px); box-shadow: 0 3px 0 rgba(30, 42, 68, 0.2); }
 [dir="rtl"] .btn.go.big svg { transform: scaleX(-1); }
-@media (prefers-reduced-motion: no-preference) { .btn.go.big { animation: fab-breathe 2.4s ease-in-out infinite; } .btn.go.big:active { animation: none; } }
 .hero .card.start { align-items: stretch; text-align: center; gap: 12px; }
 .hero .card.start .guides { display: flex; flex-direction: column; gap: 6px; align-items: center; margin-top: 4px; }
 
@@ -1527,5 +1544,74 @@ html.calm *, html.calm *::before, html.calm *::after { animation-duration: 0.01m
 #nav .nav-age[aria-pressed="true"] { background: var(--ink); color: var(--marble); }
 #nav .nav-age:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 .nav-age-icon { font-size: 20px; line-height: 1; }
+#nav, .usermenu {
+  max-height: calc(100vh - 106px);
+  max-height: calc(100dvh - 106px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  overflow: auto;
+  overscroll-behavior: contain;
+  scroll-padding: 10px;
+}
+#nav > *, .usermenu > * { flex: none; }
+#nav .nav-age { min-width: 0; padding-block: 5px; overflow-wrap: anywhere; white-space: normal; }
+#nav .nav-age span:last-child { min-width: 0; }
+#nav .nav-ages { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#nav a:focus-visible, .usermenu a:focus-visible { outline: 3px solid var(--gold); outline-offset: -3px; }
+@media (min-width: 761px) { #nav { width: min(420px, 85vw); } }
 :root[data-theme="night"] .nav-ages { border-top-color: var(--ink); }
 :root[data-theme="night"] #nav .nav-age[aria-pressed="true"] { color: #0F1B3D; }
+
+/* The ship on the way between sites. The forum and guide stay script-free. */
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  html:not(.slow, .calm) body:is(.flight-ready, .demo-body#seniors:not(:target))::after {
+    content: "";
+    position: fixed;
+    pointer-events: none;
+    z-index: 2101;
+    top: 50%;
+    left: 50%;
+    width: clamp(92px, 16vmin, 156px);
+    aspect-ratio: 1 / 2;
+    opacity: 0;
+    background:
+      url("flight.svg") center 4% / 80% auto no-repeat,
+      linear-gradient(#ffe69d, transparent) 48% 100% / 3px 34% no-repeat,
+      linear-gradient(#ffe69d, transparent) 19% 87% / 2px 27% no-repeat,
+      linear-gradient(#fffbeb, transparent) 83% 72% / 2px 18% no-repeat;
+  }
+  html:not(.slow, .calm) body:is(.flight-in, .demo-body#seniors:not(:target))::after {
+    top: 0;
+    left: auto;
+    right: 0;
+    width: clamp(52px, 9vmin, 86px);
+    animation: ship-arrives 450ms ease-out;
+  }
+  html:not(.slow, .calm) body.flight-out::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 2100;
+    pointer-events: none;
+    background:
+      radial-gradient(circle at 21% 31%, #fff8df 1px, transparent 2px) 0 0 / 193px 251px,
+      radial-gradient(circle at 74% 77%, #f6c46c 1.5px, transparent 2.5px) 0 0 / 317px 283px,
+      radial-gradient(circle at 86% 22%, #87ccff 1px, transparent 2px) 0 0 / 239px 177px,
+      radial-gradient(circle at 58% 71%, #fffbeb99 1px, transparent 1.5px) 0 0 / 139px 197px,
+      radial-gradient(circle at 52% 46%, #294e76, #0f1b3d 68%);
+    animation: flight-sky 330ms ease-out both;
+  }
+  html:not(.slow, .calm) body.flight-out::after { animation: ship-leaves 330ms cubic-bezier(.5,0,.72,.56); }
+}
+@keyframes flight-sky {
+  from, to { opacity: 0; }
+  24%, 68% { opacity: 1; }
+}
+@keyframes ship-leaves {
+  from { opacity: .8; transform: translate(-50%, -40%) translate(-12vmin, 8vmin) rotate(55deg); }
+  24%, 78% { opacity: 1; }
+  to { opacity: 0; transform: translate(-50%, -40%) translate(54vmin, -38vmin) rotate(55deg); }
+}
+@keyframes ship-arrives {
+  from { opacity: 0; transform: translate(-135%, 45%) rotate(55deg); }
+  24%, 54% { opacity: .95; }
+  to { opacity: 0; transform: translate(35%, -15%) rotate(55deg); }
+}

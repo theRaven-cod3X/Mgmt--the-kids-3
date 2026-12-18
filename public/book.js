@@ -1,5 +1,5 @@
 // The little book: the whole game and the idea behind it, one short page at a time, ending with the road ahead.
-// Written for curious kids who know what a blockchain is. Kept in English for now; the translation pass covers it later.
+// The app looks up each title and sentence with plain(), including in the animal languages.
 // The handbook's pages (every button, explained) come from handbook.js, right after 'How to play'.
 import { HANDBOOK } from './handbook.js';
 
@@ -16,7 +16,7 @@ const GUIDE = HANDBOOK.map((c) => ({ id: 'guide-' + c.id, art: c.art, title: c.t
 
 /** @type {BookPage[]} */
 export const BOOK = [
-  { id: 'cover', art: '🐍', title: 'Violent Night', lines: [
+  { id: 'cover', art: '🐍', title: 'Violet Night', lines: [
     'A little book about a game where the world decides.',
     'For players 18 and over. Made with love, RTPP 🙏❤️',
   ] },
@@ -25,9 +25,9 @@ export const BOOK = [
     'From a few dots come gliders, flowers and whole worlds. Nobody can change the rules. You can only start a world and guess where it goes.',
   ] },
   { id: 'play', art: '✏️', title: 'How to play', list: [
-    'Draw on the small square, then on the bigger one. Wake each one up to see what it does alone.',
-    'Make your prophecy: does life go on, or die out? Beep always bets the other way.',
-    'Watch the world play itself out. The mosaic remembers where life was.',
+    'Draw on the small square, then on the bigger one, and wake each up. Then make your prophecy: does life go on, or die out? Beep always bets the other way.',
+    'Choose a prediction, then press Play.',
+    'The mosaic shows where cells lived, darkest where they are still alive.',
   ] },
   ...GUIDE,
   { id: 'idea', art: '🏛️', title: 'The idea', lines: [
@@ -41,8 +41,8 @@ export const BOOK = [
     'This round’s question: which colour is the best colour?',
   ] },
   { id: 'grow', art: '🌍', title: 'Worlds that grow', lines: [
-    'Like a world in the gallery? Continue it. The board doubles, your drawings double, and the world gets twice as long to live.',
-    'Pinch with two fingers to zoom, drag to draw. Squares stay the same size on every screen.',
+    'Open a world in the gallery and press Continue this world. The board doubles, and so do the drawings and the time it may live.',
+    'Tap squares to bring them to life. On big boards, drag to draw and pinch with two fingers to zoom.',
     'In Alpha a world can grow to 128 by 128.',
   ] },
   { id: 'faces', art: '🤩', title: 'Faces and moods', lines: [
@@ -59,9 +59,12 @@ export const BOOK = [
     'Your wallet signs a message. That costs nothing and moves nothing. We only ever see your public address.',
     'Your crypto wallet, your funds, your fun. Crypto is not for kids or beginners.',
   ] },
-  { id: 'privacy', art: '🔒', title: 'What stays with you', lines: [
-    'Your players, nicknames and age stay on your device. Games are shared only if you say so.',
-    'A public nickname is checked first, so it is kind. You can erase a player at any time.',
+  { id: 'privacy', art: '🔒', title: 'Keep private', lines: [
+    'Nothing is published automatically.',
+    'Only the worlds you share go to the public gallery.',
+    'The gallery shows your public nickname. With a private profile the leaderboard uses a generated name.',
+    'Our server checks the game. Pip may use AI to comment on the result.',
+    'We do not fingerprint devices and we set no tracking cookies.',
   ] },
   { id: 'road', art: '🛤️', title: 'The road ahead', road: [
     { key: 'alpha', mark: 'α', name: 'Alpha', when: '0.1 on Christmas Day 2026; 0.3, the official Alpha, after the Lunar New Year', text: 'The seed. Pip has come a long way from Mars, and he is nearly on Earth. On Christmas Day the five sites open to everyone and the first players are heard. After the Lunar New Year, each day’s fingerprint is written on the main Cosmos chain.' },

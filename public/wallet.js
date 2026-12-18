@@ -1,5 +1,7 @@
 /// <reference path="./types.d.ts" />
 import { COSMOS_CHAIN_ID } from './config.js';
+import { isAccountAddress } from './bech32.js';
+import { pipGrantMessage } from './pip-proof.js';
 
 // We only ever read the public address. Secret words stay inside the wallet app; this site never sees them.
 /** @type {{ id: string, name: string, find: () => CosmosWalletProvider | undefined, site: string }[]} */
@@ -38,3 +40,32 @@ export async function signMessage(id, address, message) {
 
 /** @param {string} address */
 export const shortAddress = (address) => address.slice(0, 10) + '…' + address.slice(-4);
+
+// A separate, short-lived testnet proof. Never use a saved Cosmos address, request a
+// transaction, or ask to sign server-provided words without checking them locally.
+/** @param {string} id @param {() => boolean} current */
+export async function pipWallet(id, current) {
+  const chain = 'pion-1';
+  const provider = WALLETS.find(w => w.id === id)?.find();
+  if (!current() || !provider?.signArbitrary) throw new Error('Testnet wallet unavailable');
+  await provider.enable(chain);
+  if (!current()) return null;
+  const { bech32Address: address } = await provider.getKey(chain);
+  if (!current()) return null;
+  if (!isAccountAddress(address, ['neutron'])) throw new Error('Invalid testnet address');
+
+  /** @param {{ nonce: string, message: string, expiresAt: string }} challenge */
+  async function prove({ nonce, message, expiresAt }) {
+    const expires = Date.parse(expiresAt);
+    if (!current() || !provider?.signArbitrary || !/^[0-9a-f]{32}$/.test(nonce) ||
+        !Number.isFinite(expires) || expires <= Date.now() || expires > Date.now() + 330000 ||
+        message !== pipGrantMessage({ address, nonce, expiresAt })) throw new Error('Invalid testnet proof request');
+    const { pub_key, signature } = await provider.signArbitrary(chain, address, message);
+    if (!current() || expires <= Date.now()) return null;
+    const publicKey = pub_key.value;
+    if (typeof publicKey !== 'string' || !/^[A-Za-z0-9+/]{44}$/.test(publicKey) || ![2, 3].includes(atob(publicKey).charCodeAt(0)) ||
+        typeof signature !== 'string' || !/^[A-Za-z0-9+/]{86}==$/.test(signature)) throw new Error('Invalid wallet signature');
+    return { nonce, publicKey, signature };
+  }
+  return { address, prove };
+}

@@ -85,7 +85,7 @@ function returnPage(host, url) {
 <body class="office-body">
 <main class="office">
   <header class="office-head">
-    <a class="office-home" href="/">← Violent Night</a>
+    <a class="office-home" href="/">← Violet Night</a>
     <svg class="office-purse" viewBox="0 0 64 64" aria-hidden="true"><rect x="16" y="4" width="32" height="56" rx="7" fill="#FBF6EA" stroke="#1E2A44" stroke-width="4"/><path d="M26 34h14M34 27l7 7-7 7" fill="none" stroke="#1F7A45" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="52" r="2.5" fill="#1E2A44"/></svg>
     <h1>Back to the app</h1>
     <p class="soft">${esc(lead)}</p>

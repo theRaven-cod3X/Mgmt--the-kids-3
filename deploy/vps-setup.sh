@@ -20,7 +20,7 @@
 #                 Both pages keep nothing and send nothing, and the server tells the browser to allow no sending.
 #   REDIRECTS     Optional. Extra names that send every visitor on to the first CROSSROADS name (malign.io).
 #   SHOP_KIDS, SHOP_TEENS, SHOP_ADULTS  Optional. The shop on each age's own site (shop.malign.me, shop.malign.tech,
-#                 shop.gameoflife.digital): the same page, showing only that age's shelf.
+#                 shop.gameoflife.digital): the idea box on youth sites and the catalogue on the adult site.
 #   AGE_LINKS     Optional. name>https://address pairs: short names that forward each age to its own site,
 #                 e.g. "kids.malign.io>https://malign.me adults.malign.shop>https://shop.gameoflife.digital".
 #   REPO_URL      Where the game's code is. Default: the public repository on GitHub.
@@ -97,6 +97,50 @@ valid_domain() {
   [[ "$1" =~ ^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+([a-z]{2,63}|xn--[a-z0-9-]{2,59})$ ]]
 }
 
+# Validate both new and remembered forwards against the currently configured roles.
+# Custom non-age names can still point to a specific HTTPS page.
+valid_age_link() {
+  local source="${1%%>*}" target="${1#*>}" host age base sites shops
+  valid_domain "$source" || return 1
+  [[ "$target" =~ ^https://([A-Za-z0-9.-]+)([/?][A-Za-z0-9./?=_-]*)?$ ]] || return 1
+  host="${BASH_REMATCH[1],,}"
+  valid_domain "$host" || return 1
+  source="${source#www.}"
+  age="${source%%.*}"
+  base="${source#*.}"
+  case "$age" in
+    kids) sites="${KIDS:-}"; shops="${SHOP_KIDS:-}" ;;
+    teens) sites="${TEENS:-}"; shops="${SHOP_TEENS:-}" ;;
+    adults|seniors) sites="${DOMAINS:-}"; shops="${SHOP_ADULTS:-}" ;;
+    *) return 0 ;;
+  esac
+  # Age shortcuts point at a site root. Only senior links add the reading preference.
+  if [ "$age" = seniors ]; then
+    [[ "$target" = "https://$host/?slow=1" ]] || return 1
+  else
+    [[ "${target%/}" = "https://$host" ]] || return 1
+  fi
+  if [[ " ${SHOP:-} " = *" $base "* ]]; then
+    [[ " $shops " = *" $host "* ]]
+  elif [[ " ${CROSSROADS:-} ${DOMAINS:-} " = *" $base "* ]]; then
+    [[ " $sites " = *" $host "* ]]
+  else
+    [[ " $sites $shops " = *" $host "* ]]
+  fi
+}
+
+read_age_links() {
+  AGE_LINKS="${AGE_LINKS:-$(read_setting "$CONF" AGE_LINKS)}"
+  AGE_LINKS="$(printf '%s' "$AGE_LINKS" | tr -s ' ' | sed 's/^ //; s/ $//')"
+  AGE_LINK_NAMES=""
+  local link
+  for link in $AGE_LINKS; do
+    valid_age_link "$link" || die 'Invalid AGE_LINKS. Use name>https://address. Each age must lead to its configured site or shop, with /?slow=1 for seniors.'
+    AGE_LINK_NAMES="$AGE_LINK_NAMES ${link%%>*}"
+  done
+  AGE_LINK_NAMES="${AGE_LINK_NAMES# }"
+}
+
 # Reads one setting from a file of KEY=VALUE lines, without running the file as a script.
 # (The same small reader as in game-deploy.sh: each script is one file that stands alone.)
 read_setting() {
@@ -116,10 +160,97 @@ read_setting() {
   printf '%s' "$value"
 }
 
+# The installer also runs from a standalone copy of deploy/. The deploy tests compare these
+# exact, case-sensitive names with tools/library/published.json. Never infer them from the cache.
+render_library_route() {
+  local IFS='|'
+  local -a books=(
+    Buku-kecil-tentang-Pip-ID
+    Cartea-mica-a-lui-Pip-RO
+    Cuon-sach-nho-cua-Pip-VI
+    Das-kleine-Buch-von-Pip-DE
+    El-librito-de-Pip-ES
+    Hasefer-hakatan-shel-Pip-HE
+    Het-kleine-boek-van-Pip-NL
+    Il-piccolo-libro-di-Pip-IT
+    Ketab-e-kuchak-e-Pip-FA
+    Kitab-Pip-assaghir-AR
+    Kitabu-kidogo-cha-Pip-SW
+    Le-petit-livre-de-Pip-FR
+    Lilla-boken-om-Pip-SV
+    Mala-knizka-o-Pipovi-CS
+    Mala-knizka-o-Pipovi-SK
+    Mala-ksiazeczka-o-Pipie-PL
+    Malenka-knyzhka-pro-Pipa-UK
+    Malenkaya-knizhka-pro-Pipa-RU
+    Mazoji-Pipo-knygele-LT
+    Nangsue-lem-lek-khong-Pip-TH
+    O-livrinho-do-Pip-PT
+    Pip-for-Cats-and-Dogs-EN
+    Pip-ki-chhoti-kitab-HI
+    Pip-kis-konyve-HU
+    Pip-ui-jageun-chaek-KO
+    Piper-chhotto-boi-BN
+    Pipin-kucuk-kitabi-TR
+    Pipin-pieni-kirja-FI
+    Pippin-chinna-puthagam-TA
+    Pippu-no-chiisana-hon-JA
+    Pipu-de-xiao-shu-ZH
+    The-Little-Book-of-Pip-EN
+    To-mikro-vivlio-tou-Pip-EL
+  )
+  cat << EOF
+	@library path_regexp library ^/books/(${books[*]})[.]pdf$
+	handle @library {
+		root * /var/lib/game-library/published
+		file_server
+	}
+EOF
+}
+
+# A fixed page can open a matching destination on another host. Keep redirects
+# read-only. Only the larger reading mode may change an adult destination.
+render_stop() {
+  local key="$1" standard="$2" large="${3:-}"
+  if [ -n "$large" ]; then
+    cat << EOF_SLOW
+	@${key}_large {
+		method GET HEAD
+		path /$key.html
+		query slow=1
+	}
+	redir @${key}_large "$large" 302
+EOF_SLOW
+  fi
+  cat << EOF_STOP
+	@go_${key} {
+		method GET HEAD
+		path /$key.html
+	}
+	redir @go_${key} "$standard" 302
+EOF_STOP
+}
+
+# These pages live only on the crossroads. A shortcut first resolves to its
+# own host, so a child's URL cannot select an adult view via a query or hash.
+render_shared_stops() {
+  local cross="$1" age="$2" key tag large
+  [ -n "$cross" ] || return 0
+  for key in map music roadmap heroes muses; do
+    tag=""; large=""
+    if [ -n "$age" ]; then
+      if [ "$key" = map ]; then tag="#$age"; else tag="#view-$age"; fi
+    fi
+    if [ "$age" = adults ]; then large="https://$cross/$key.html${tag/adults/seniors}"; fi
+    render_stop "$key" "https://$cross/$key.html$tag" "$large"
+  done
+}
+
 # Prints the Caddy configuration for the given names ("a.example www.a.example") and the game's port.
 # Keep it the same as the example in deploy/Caddyfile: test/deploy.test.js compares the two.
 render_caddyfile() {
-  local names
+  local names game="${1%% *}" hub="${3:-}" entrance="${7:-}" catalogue="${10:-}"
+  hub="${hub%% *}"; entrance="${entrance%% *}"; catalogue="${catalogue%% *}"
   names="$(printf '%s' "$1" | tr -s ' ' | sed 's/^ //; s/ $//; s/ /, /g')"
   cat << EOF
 # Caddy in front of the game: it gets the HTTPS certificate by itself and passes every request to the Node server.
@@ -142,6 +273,15 @@ $names {
 	header Strict-Transport-Security "max-age=31536000"
 	# Do not tell the world which web server this is.
 	header -Server
+EOF
+  if [ -n "$hub$catalogue" ]; then
+    printf '\theader Referrer-Policy no-referrer\n'
+    render_shared_stops "$hub" adults
+    if [ -n "$catalogue" ]; then
+      render_stop shop "https://$catalogue/" "https://$catalogue/?slow=1"
+    fi
+  fi
+  cat << EOF
 	# The game listens on this machine only. While it restarts after a deploy (about a second), Caddy holds
 	# the request and tries again for up to 5 seconds, instead of showing the visitor an error.
 	reverse_proxy 127.0.0.1:$2 {
@@ -163,6 +303,12 @@ $cross {
 	header X-Content-Type-Options nosniff
 	header Referrer-Policy no-referrer
 	header Content-Security-Policy "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+EOF
+    if [ -n "$entrance" ]; then render_stop shop "https://$entrance/"; fi
+    render_stop books "https://$hub/#books"
+    render_stop forum "https://$hub/community.html"
+    render_stop wiki "https://$hub/map.html"
+    cat << EOF
 	root * /opt/game/current/crossroads
 	file_server
 }
@@ -176,22 +322,43 @@ EOF
 $forward {
 	header -Server
 	header Strict-Transport-Security "max-age=31536000"
-	redir https://${3%% *}{uri} 302
+	header Referrer-Policy no-referrer
+	@visit {
+		method GET HEAD
+		# Only forward published path characters. Caddy decodes the path before substitution.
+		path_regexp ^/[A-Za-z0-9._/-]*$
+	}
+	redir @visit https://$hub{path} 302
+	respond 404
 }
 EOF
     fi
   fi
-  # Pip's garden (kids) and Pip's workshop (teenagers): the same folder of plain files, each name opening its own page.
-  local page names site
-  local file
+  # Only the listed files are public on each host. A path or fragment never chooses an age.
+  local page site file extra home shop_target permitted age school key
+  local shared="/playground.css /shell.js /shell.css /navigation.js /pip-help.js /pip-help.css /ring.svg /wolf.svg /flight.svg /season.js /life-toy.js"
+  local community="/community.html /community.js /community-page.js"
   for page in kids teens shop shop-kids shop-teens shop-adults; do
-    case "$page" in kids) names="${5:-}" ;; teens) names="${6:-}" ;; shop) names="${7:-}" ;; shop-kids) names="${8:-}" ;; shop-teens) names="${9:-}" ;; shop-adults) names="${10:-}" ;; esac
-    file="${page%%-*}" # the three age shops are the same page; it opens the shelf for its own site's age
+    home="/ /index.html"
+    shop_target=""
+    case "$page" in
+      kids)
+        names="${5:-}"; file=kids; shop_target="${8:-}"
+        extra="/kids-talk.html /pip-books.html /animals.js /world.js /garden-board.js /garden-saves.js" ;;
+      teens)
+        names="${6:-}"; file=teens; shop_target="${9:-}"
+        extra="/teens-talk.html /stations.js" ;;
+      shop) names="${7:-}"; file=shop; extra="" ;;
+      shop-kids|shop-teens)
+        if [ "$page" = shop-kids ]; then names="${8:-}"; else names="${9:-}"; fi
+        file=ideas; extra="/animals.js"; home+=" /shop.html" ;;
+      shop-adults) names="${10:-}"; file=catalogue; extra=""; home+=" /shop.html" ;;
+    esac
     [ -n "$names" ] || continue
     site="$(printf '%s' "$names" | tr -s ' ' | sed 's/^ //; s/ $//; s/ /, /g')"
     cat << EOF
 
-# The $page page: plain files only. Nothing is kept, and the browser is told to allow no sending at all (connect-src 'none').
+# The $page page: plain files only. No backend, and the browser is told to allow no sending (connect-src 'none').
 $site {
 	encode zstd gzip
 	header Strict-Transport-Security "max-age=31536000"
@@ -200,22 +367,90 @@ $site {
 	header Referrer-Policy no-referrer
 	header Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
 	header Content-Security-Policy "default-src 'self'; img-src 'self' data:; style-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
-	root * /opt/game/current/playground
-	@home path /
+	@home path $home
 	rewrite @home /$file.html
-	file_server
+EOF
+    age="${page#shop-}"
+    if [ "$page" = shop ]; then
+      age=""
+      if [ -n "$hub" ]; then
+        render_stop books "https://$hub/#books"
+        render_stop forum "https://$hub/community.html"
+        render_stop wiki "https://$hub/map.html"
+      fi
+    fi
+    render_shared_stops "$hub" "$age"
+    if [ "$age" = kids ] || [ "$age" = teens ]; then
+      if [ "$age" = kids ]; then school="${5:-}"; else school="${6:-}"; fi
+      school="${school%% *}"
+      if [ -n "$school" ]; then
+        render_stop forum "https://$school/$age-talk.html"
+        if [ "$age" = kids ]; then render_stop books "https://$school/pip-books.html"
+        else render_stop books "https://$school/"; fi
+      fi
+      if [ -n "$hub" ]; then render_stop wiki "https://$hub/map.html#$age"; fi
+    fi
+    # The previous Caddy configuration exposed the entire playground directory. Even during an
+    # out-of-order upgrade, these two files must be outside every one of its static roots.
+    permitted="/$file.html /$file.js $shared $community${extra:+ $extra}"
+    if [ "$page" = shop-adults ]; then
+      # The catalogue uses the game's adult pages. Neither the live community
+      # services nor the playground's community template are served on this host.
+      for key in community books forum wiki; do
+        render_stop "$key" "https://$game/$key.html" "https://$game/$key.html?slow=1"
+      done
+      permitted="/shop.js $shared"
+      cat << 'EOF'
+	@catalogue path /catalogue.html /catalogue.js
+	handle @catalogue {
+		root * /opt/game/current/shop-adults
+		file_server
+	}
+EOF
+    fi
+    cat << EOF
+	@permitted path $permitted
+	handle @permitted {
+		root * /opt/game/current/playground
+		file_server
+	}
+EOF
+    if [ "$page" = kids ]; then
+      render_library_route
+    fi
+    if [ -n "$shop_target" ]; then
+      # Old bookmarks on a child's site stay on the corresponding idea box.
+      render_stop shop "https://${shop_target%% *}"
+    fi
+    cat << 'EOF'
+	handle {
+		respond 404
+	}
 }
 EOF
   done
-  # Each age's short names (kids.malign.io, adults.malign.shop, …): a plain forward to that age's own site.
-  local link
+  # Each short name lands on its own host. Keep deep links, discard query data and retain the senior preference.
+  local link to
   for link in ${11:-}; do
+    to="${link#*>}"
+    if [[ "$to" =~ ^(https://[a-z0-9.-]+)/\?slow=1$ ]]; then
+      to="${BASH_REMATCH[1]}{path}?slow=1"
+    elif [[ "$to" =~ ^https://[a-z0-9.-]+/?$ ]]; then
+      to="${to%/}{path}"
+    fi
     cat << EOF
 
 ${link%%>*} {
 	header -Server
 	header Strict-Transport-Security "max-age=31536000"
-	redir ${link#*>} 302
+	header Referrer-Policy no-referrer
+	@visit {
+		method GET HEAD
+		# Only forward published path characters. Caddy decodes the path before substitution.
+		path_regexp ^/[A-Za-z0-9._/-]*$
+	}
+	redir @visit $to 302
+	respond 404
 }
 EOF
   done
@@ -324,15 +559,7 @@ preflight() {
   SHOP_TEENS="$(printf '%s' "$SHOP_TEENS" | tr 'A-Z,' 'a-z ' | tr -s ' ' | sed 's/^ //; s/ $//')"
   SHOP_ADULTS="${SHOP_ADULTS:-$(read_setting "$CONF" SHOP_ADULTS)}"
   SHOP_ADULTS="$(printf '%s' "$SHOP_ADULTS" | tr 'A-Z,' 'a-z ' | tr -s ' ' | sed 's/^ //; s/ $//')"
-  AGE_LINKS="${AGE_LINKS:-$(read_setting "$CONF" AGE_LINKS)}"
-  AGE_LINKS="$(printf '%s' "$AGE_LINKS" | tr -s ' ' | sed 's/^ //; s/ $//')"
-  AGE_LINK_NAMES=""
-  local link
-  for link in $AGE_LINKS; do
-    [[ "$link" =~ ^([a-z0-9.-]+)'>'https://[A-Za-z0-9./?=_-]+$ ]] || die "\"$link\" in AGE_LINKS is not name>https://address (for example kids.malign.io>https://malign.me)."
-    AGE_LINK_NAMES="$AGE_LINK_NAMES ${link%%>*}"
-  done
-  AGE_LINK_NAMES="${AGE_LINK_NAMES# }"
+  read_age_links
   for name in $CROSSROADS $REDIRECTS $KIDS $TEENS $SHOP $SHOP_KIDS $SHOP_TEENS $SHOP_ADULTS $AGE_LINK_NAMES; do
     valid_domain "$name" || die "\"$name\" in CROSSROADS, REDIRECTS, KIDS, TEENS or SHOP is not a site name. Use plain names with spaces between them, no https:// and no slashes."
   done
@@ -536,9 +763,20 @@ NICKNAME_SECRET=$nickname
 ACCOUNT_SECRET=$account
 
 # ---------- Optional: remove the "# " in front of a line and fill it in ----------
-# Pip's AI replies and Pip the Bot. Without a key Pip uses his built-in lines.
+# Pip's AI replies. Read deploy/HOSTINGER.md, Part 2, before enabling paid calls.
 # OPENAI_API_KEY=
 # OPENAI_MODEL=
+# PIP_REVIEW_MODEL=
+# PIP_MEMORY_MODEL=
+# OPENAI_PRICES=
+# PIP_VOICE_MONTHLY_USD=20
+# PIP_DAILY_CAP=500
+# PIP_CHAT_DAILY_CAP=1000
+# PIP_CHAT_VISITOR_CAP=100
+# Approved FAQ entries only. Configure all three together for the separate Firestore database.
+# PIP_MEMORY_PROJECT_ID=
+# PIP_MEMORY_DATABASE=pip-memory
+# PIP_MEMORY_CREDENTIALS=/etc/game/pip-memory.json
 
 # Google sign-in. Client ID from Google Cloud console > Credentials.
 # GOOGLE_CLIENT_ID=

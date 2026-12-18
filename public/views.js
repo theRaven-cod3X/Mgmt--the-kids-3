@@ -1,0 +1,110 @@
+// Only presentation travels with a link. Never copy player IDs, invites or a fragment into another origin.
+import { SITES } from './config.js';
+
+/** @param {string} route @param {'kids' | 'teens'} age */
+export function youthDestination(route, age) {
+  const home = SITES[age];
+  if (route === 'inbox') return home + '/' + age + '-talk.html';
+  if (route === 'manual' && age === 'kids') return home + '/pip-books.html';
+  if (route === 'donate') return age === 'kids' ? 'https://shop.malign.me' : 'https://shop.malign.tech';
+  return home;
+}
+
+/** Carry the larger view only to another presentation page. Leave downloads, external sites,
+ * the current section and explicit view choices alone.
+ * @param {URL} to @param {string} origin */
+export function seniorLink(to, origin) {
+  if (to.origin === SITES.crossroads && !to.hash) {
+    to.hash = ['/', '/map.html'].includes(to.pathname) ? 'seniors' : 'view-seniors';
+  } else if (to.href === 'https://shop.gameoflife.digital/') {
+    to.search = '?slow=1';
+  } else if (to.origin === origin) {
+    if (/^\/(forum|wiki)\.html$/.test(to.pathname)) {
+      to.searchParams.set('slow', '1');
+      if (!to.hash) to.hash = 'seniors';
+    }
+    if (/^\/(?:index\.html|books\.html|community\.html|patrons?(-[a-z]+)?\.html)?$/.test(to.pathname)) to.searchParams.set('slow', '1');
+  }
+  return to.href;
+}
+
+// Decoration only. The original anchor still handles the destination, referrer policy and history.
+const flightSites = new Set([SITES.crossroads, SITES.kids, SITES.teens, SITES.shop,
+  'https://shop.gameoflife.digital', 'https://shop.malign.me', 'https://shop.malign.tech']);
+/** @param {URL} from @param {URL} to */
+export function flightDestination(from, to) {
+  if (to.username || to.password || to.search || /^(?:#seniors|#view-seniors)$/.test(to.hash)) return false;
+  if (to.origin === from.origin || to.origin === SITES.crypto || to.origin === 'https://www.gameoflife.digital') {
+    return (from.origin !== to.origin || from.pathname !== to.pathname) &&
+      /^\/(?:(?:index|books|codes|community|forum|wiki|patrons)\.html)?$/.test(to.pathname);
+  }
+  if (to.origin === SITES.wiki || to.origin === SITES.forum) return to.pathname === '/' || (to.origin === SITES.wiki && to.pathname === '/wiki/Charter');
+  return flightSites.has(to.origin) && /^\/(?:[a-z0-9-]+\.html)?$/.test(to.pathname);
+}
+
+/** Leave native navigation and the game's own pagehide lock untouched, even on a slow connection.
+ * @param {boolean} [arriving] */
+export function setupFlights(arriving = false) {
+  const body = document.body;
+  const calm = () => document.hidden || document.documentElement.matches('.calm, .slow') ||
+    new URLSearchParams(location.search).get('slow') === '1' ||
+    matchMedia('(prefers-reduced-motion: reduce), (forced-colors: active)').matches;
+  body.classList.add('flight-ready');
+  if (arriving && !calm()) {
+    const entry = /** @type {PerformanceNavigationTiming | undefined} */ (performance.getEntriesByType('navigation')[0]);
+    if (!entry || entry.type === 'navigate') body.classList.add('flight-in');
+  }
+  /** @param {AnimationEvent} event */
+  const finish = event => {
+    if (event.target !== body) return;
+    if (event.animationName === 'ship-leaves') body.classList.remove('flight-out');
+    if (event.animationName === 'ship-arrives') body.classList.remove('flight-in');
+  };
+  body.addEventListener('animationend', finish);
+  body.addEventListener('animationcancel', finish);
+  addEventListener('pagehide', () => body.classList.remove('flight-in', 'flight-out'));
+  document.addEventListener('click', event => {
+    if (event.defaultPrevented || event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    const link = event.target instanceof Element ? event.target.closest('a[href]') : null;
+    if (!(link instanceof HTMLAnchorElement) || (link.target && link.target !== '_self') ||
+        link.hasAttribute('download') || link.relList.contains('external') || calm()) return;
+    if (!link.hostname || !flightDestination(new URL(location.href), new URL(link.href))) return;
+    body.classList.remove('flight-in');
+    body.classList.add('flight-out');
+  });
+}
+
+// The static links remain usable without scripting. On pages with a script, preserve the
+// current book, patron or other section when following either adult view in a new tab.
+export function setupViews() {
+  const drawer = document.querySelector('details.views');
+  if (!(drawer instanceof HTMLDetailsElement)) return;
+  const slow = new URLSearchParams(location.search).get('slow') === '1';
+  if (slow) {
+    document.documentElement.classList.add('slow', 'calm');
+    for (const link of document.querySelectorAll('a[href]')) {
+      if (!(link instanceof HTMLAnchorElement) || link.closest('.views') || link.getAttribute('href')?.startsWith('#')) continue;
+      link.href = seniorLink(new URL(link.href), location.origin);
+    }
+  }
+  setupFlights(true);
+  const mark = () => {
+    for (const link of drawer.querySelectorAll('a[data-slow]')) {
+      if (!(link instanceof HTMLAnchorElement)) continue;
+      link.hash = location.hash;
+      if (link.dataset.slow === (slow ? '1' : '0')) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
+    }
+  };
+  mark();
+  addEventListener('hashchange', mark);
+  drawer.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && drawer.open) {
+      drawer.open = false;
+      drawer.querySelector('summary')?.focus();
+    }
+  });
+  document.addEventListener('click', (event) => {
+    if (event.target instanceof Node && !drawer.contains(event.target)) drawer.open = false;
+  });
+}

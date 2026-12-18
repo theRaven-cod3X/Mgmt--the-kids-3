@@ -3,35 +3,297 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Pip on Mars · the crossroads</title>
-<meta name="claude:search" content="An animated night-sky page: a little ghost named Pip sits alone on Mars playing a tiny Game of Life and wants to fly to Earth, but he cannot land on his own. The visitor picks one of four dotted flight paths (kids, teenagers, adults, seniors); Pip flies nearly all the way and asks for help, and that path's site opens. A signpost or landing page in a storybook space style.">
-<meta name="description" content="Pip is alone on Mars, playing the Game of Life. He wants to fly to Earth, but he can’t land on his own. Choose his flight path and help him: kids, teenagers, adults or seniors.">
+<title>Pip on Mars · Violet Night</title>
+<meta name="description" content="Help Pip the Bot build a rocket on Mars. Pick a flight to Earth for kids, teenagers, adults or seniors.">
 <meta name="author" content="RTPP">
 <meta name="theme-color" content="#0F1B3D">
+<meta name="referrer" content="no-referrer">
 <link rel="icon" href="wolf.svg" type="image/svg+xml">
+<link rel="preload" href="fredoka.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="crossroads.css">
+<link rel="stylesheet" href="arcade.css">
 <link rel="stylesheet" href="shell.css">
 </head>
 <body>
-<noscript><main class="plain"><h1>Pip is on Mars</h1><p>He wants to fly to Earth. Choose where he lands: <a href="https://malign.me">Pip's garden, for kids</a>, <a href="https://malign.tech">Pip's workshop, for teenagers</a>, <a href="https://gameoflife.digital">the Game of Life, for adults</a>, or <a href="https://gameoflife.digital/?slow=1">the Game of Life, slow and big, for seniors</a>.</p></main></noscript>
 <main class="sky" id="sky">
-  <svg class="space" id="space" viewBox="0 0 400 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
-  <div class="words" id="words">
-    <p class="season" id="season"></p>
-    <h1>Pip is on Mars</h1>
-    <p class="lead">He plays the Game of Life all alone. He wants to fly to Earth and play with you, but he can’t land on his own.</p>
-    <p class="ask">Help him: which way should he fly?</p>
+  <header class="words" id="words">
+    <h1>Pip the Bot is coming.</h1>
+    <p class="lead">Help Pip fly the <strong>Nikolai Tesla</strong> from Mars to Earth.</p>
+  </header>
+  <noscript>
+    <section class="plain" aria-label="Flight paths">
+      <a href="https://malign.me">Pip’s garden for kids</a>
+      <a href="https://malign.tech">Pip’s workshop for teens</a>
+      <details>
+        <summary>Show paths for adults and seniors (18+)</summary>
+        <a href="https://gameoflife.digital">The Game of Life for adults</a>
+        <a href="https://gameoflife.digital/?slow=1">Bigger and slower for seniors</a>
+      </details>
+    </section>
+  </noscript>
+  <div class="stage" id="stage">
+    <svg class="space" id="space" aria-hidden="true" focusable="false" fill="none">
+      <defs>
+        <linearGradient id="ocean" x2=".4" y2="1">
+          <stop stop-color="#6AEEFA"/><stop offset=".45" stop-color="#369FE9"/><stop offset="1" stop-color="#4750CC"/>
+        </linearGradient>
+        <radialGradient id="atmosphere">
+          <stop stop-color="#85CCFC" stop-opacity=".7"/><stop offset=".68" stop-color="#4DB7FF" stop-opacity=".35"/>
+          <stop offset="1" stop-color="#3687FF" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="rock-shadow" x1="0" x2="0" y2="1"><stop offset=".35" stop-color="white"/><stop offset=".56" stop-color="white" stop-opacity="0"/></linearGradient>
+        <mask id="fade-rock"><rect x="-500" y="-75" width="800" height="340" fill="url(#rock-shadow)"/></mask>
+        <linearGradient id="rock" x2=".27" y2="1">
+          <stop stop-color="#FFBA76"/><stop offset=".2" stop-color="#F47756"/>
+          <stop offset=".63" stop-color="#BA4060"/><stop offset="1" stop-color="#612E69"/>
+        </linearGradient>
+        <linearGradient id="metal" x2=".3" y2="1">
+          <stop stop-color="#FFFDEE"/><stop offset=".68" stop-color="#FFFDEE"/><stop offset="1" stop-color="#BADCF7"/>
+        </linearGradient>
+        <path id="glint" fill="currentColor" d="M0-12Q1-1 10 0Q1 1 0 12Q-1 1-10 0Q-1-1 0-12"/>
+        <g id="globe">
+          <circle r="149" fill="url(#atmosphere)"/>
+          <circle r="95" fill="url(#ocean)" stroke="#76E5F8" stroke-width="4"/>
+          <g fill="#72D897">
+            <path d="M-91-22Q-77-68-33-86L-25-77-36-68-17-70-5-62-22-47-10-37-23-23-38-26-44-11-55-8-53 4-43 11-56 13-65-5-80-9Z"/>
+            <path d="M-42 9L-22 8-10 18 2 21 3 35-12 44-16 58-25 64-29 81-38 70-35 45-48 34-51 20Z"/>
+            <path d="M-4-89L22-88 13-73-1-72-9-82ZM29-69L44-81Q84-58 92-17L76-4 60-7 58-17 45-9 29-20 15-19 19-30 37-41 22-50Z"/>
+            <path d="M25-7L44-8 54 4 76 8 68 20 57 29 55 46 36 61 29 51 24 30 10 25 6 8ZM70 36L74 44 66 54 63 48Z"/>
+          </g>
+          <path d="M60-73A95 95 0 1 1-86 40Q-35 82 30 42Q85 8 60-73Z" fill="#24358B" opacity=".32"/>
+          <path d="M-88-22Q-56-54-16-52L-30-63Q-49-69-62-53L-74-55Z M-21-26Q12-36 39-35Q24-47 10-39Q-2-45-21-26Z M-78 20Q-51 7-14 8Q-28-3-39 1Q-53-8-66 9Z M12 54Q46 40 77 40Q63 30 50 36Q30 30 12 54Z M65-21Q79-26 93-20L88-32Q73-33 65-21Z" fill="#F2FEFF" opacity=".87"/>
+          <path d="M-78-47A91 91 0 0 1 33-85" stroke="#E3FFF9" stroke-width="5" stroke-linecap="round"/>
+          <path d="M-91 4C-183 89 107 27 119-31Q122-44 91-38" stroke="#FFF4BD" stroke-width="3.5" stroke-linecap="round"/>
+          <circle cx="97" cy="-6" r="6" fill="#FFCF61" stroke="#FFF4BD" stroke-width="2"/>
+          <use href="#glint" x="97" y="-6" color="white"/>
+          <g transform="translate(-101 -81)">
+            <circle r="17" fill="#B5BFEB"/><path d="M7-15A17 17 0 0 1-12 12Q10 10 7-15" fill="#848CC1"/>
+            <circle cx="-5" cy="-5" r="4" fill="#8896CB"/><circle cx="2" cy="3" r="2" fill="#8A97CD"/>
+          </g>
+        </g>
+        <g id="crater">
+          <ellipse rx="23" ry="7" fill="#FFAF74"/><ellipse cy="-2" rx="22" ry="6" fill="#B04552"/>
+          <path d="M-20 0Q-16-7 15-5Q-19-14-20 0" fill="#892F4B"/>
+        </g>
+        <g id="ridge" stroke-linejoin="round">
+          <path d="M-470 100Q-334-1-210-4L-182-36-167-41-143-72-120-71-94-35-66-30-46-8 19 9 23 10 77-37 99-33 116-17 141-13 203 86Z" fill="#AE455E"/>
+          <path d="M-214 3L-182-36-167-41-143-72-120-71-132-59-144-60-155-30-179-23-189-9ZM19 9L77-37 99-33 116-17 91-22 76-13 80-25 68-17 61-4Z" fill="#FF9969"/>
+          <path d="M-478 116Q-90-104 248 100L336 262H-535Z" fill="url(#rock)" stroke="#FFBE78" stroke-width="4"/>
+          <path d="M-360 78Q-259-9-161 6Q-226 5-246 23Q-154 8-58 30Q-258 16-324 106ZM-113-4Q24-20 147 51Q33 12-61 18Q38 6-113-4" fill="#FFE2A0" opacity=".33"/>
+          <path d="M-388 104Q-258 18-100 61Q-179 45-345 127ZM-139 82Q120 9 247 126L258 255H-245Z" fill="#9E3257" opacity=".46"/>
+          <use href="#crater" transform="translate(-210 37) scale(1.3) rotate(-8)"/>
+          <use href="#crater" transform="translate(-150 68) scale(.6)"/>
+          <use href="#crater" transform="translate(88 56) rotate(12)"/>
+          <use href="#crater" transform="translate(35 77) scale(.5)"/>
+          <path d="M-296 34l9-13 22-4 13 13zM-187 7l4-7 13-2 5 7zM56 31l9-8 11 2 6 11z" fill="#BB4250"/>
+          <path d="M-296 34l9-13 22-4-12 10zM-187 7l4-7 13-2-10 6zM56 31l9-8 11 2-9 3z" fill="#FFD295"/>
+        </g>
+        <g id="ghost" stroke="#101D3F" stroke-width="4.3" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M-14-27L-22-46M14-27L22-46"/>
+          <g fill="#74EDAF"><circle cx="-22" cy="-46" r="6"/><circle cx="22" cy="-46" r="6"/></g>
+          <path d="M-37 32V-3A37 37 0 0 1 37-3V32Q37 44 26 37L19 32 9 39Q5 42 0 37L-5 33-15 39Q-18 41-24 36L-28 33-33 37Q-37 39-37 32Z" fill="url(#metal)"/>
+          <g fill="#122245" stroke="none">
+            <ellipse cx="-10" cy="-3" rx="5.6" ry="8"/><ellipse cx="16" cy="-3" rx="5.6" ry="8"/>
+            <g fill="white"><circle cx="-8" cy="-6" r="1.8"/><circle cx="18" cy="-6" r="1.8"/></g>
+            <g fill="#FFABA3"><ellipse cx="-22" cy="8" rx="6" ry="3.5"/><ellipse cx="26" cy="8" rx="6" ry="3.5"/></g>
+          </g>
+          <path d="M-4 10Q3 19 11 10" stroke-width="3.6"/>
+          <path d="M-36 4Q-51-7-51 5Q-50 17-38 19" fill="#FFFEF9"/>
+        </g>
+      </defs>
+      <g id="stars"></g>
+      <g id="tracks"></g>
+      <g id="earth"><use href="#globe"/></g>
+      <g id="base" mask="url(#fade-rock)">
+        <use href="#ridge"/>
+        <g class="board" transform="translate(-211 -40) rotate(-8)">
+          <path d="M0 41V-7" stroke="#101D3F" stroke-width="5" stroke-linecap="round"/>
+          <rect x="-2" y="-3" width="36" height="36" rx="4" fill="#223061" stroke="#101D3F" stroke-width="3"/>
+          <g id="board"></g>
+        </g>
+        <ellipse cx="0" cy="14" rx="75" ry="10" fill="#542648" opacity=".55"/>
+        <g stroke="#101D3F" stroke-width="4" stroke-linejoin="round">
+          <path d="M-65 14L-57 0H57L65 14Z" fill="#536191"/>
+          <rect x="-66" y="-4" width="132" height="10" rx="5" fill="#B7D6E8"/>
+          <path d="M-50 10h12m11 0h12m11 0h12m11 0h12m11 0h12" stroke="#FFD075"/>
+        </g>
+        <ellipse cx="-113" cy="1" rx="39" ry="6" fill="#812E48" opacity=".58"/>
+        <g id="vapor" fill="#FFE2BF">
+          <circle cx="-26" cy="-7" r="11"/><circle cx="21" cy="-8" r="11"/>
+          <circle cx="-11" cy="-10" r="15"/><circle cx="5" cy="-6" r="16"/>
+        </g>
+      </g>
+      <g id="rocket" fill="none">
+        <g transform="translate(-60 -77)">
+          <use href="flight.svg#jet" id="jetpack"/>
+          <use href="flight.svg#engine" class="part" id="fins"/>
+          <use href="flight.svg#cabin" class="part" id="hull"/>
+          <use href="flight.svg#nose" class="part" id="cap"/>
+          <use href="flight.svg#pilot" id="captain"/>
+        </g>
+      </g>
+      <g id="builder">
+        <g id="pip">
+          <use href="#ghost"/>
+          <g id="tool" stroke="#101D3F" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M32 17L51-15Q47-30 64-31L58-20 66-15 72-26Q80-10 62-7L43 24Z" fill="#FBC053"/>
+            <path d="M30 7Q41 2 45 12T32 22" fill="#FFFEF9"/>
+          </g>
+        </g>
+      </g>
+      <g id="countdown" opacity="0">
+        <circle r="39" fill="#121E46" stroke="#FFCF64" stroke-width="4"/>
+        <circle r="31" stroke="#FFCF64" stroke-dasharray="1 9" stroke-linecap="round" stroke-width="3"/>
+        <path d="M-14 37L-9 49 2 38" fill="#FFCF64"/>
+        <text id="count" fill="#FFF5D0" y="16" text-anchor="middle"></text>
+      </g>
+      <g id="sparks" color="#FFDF75">
+        <use href="#glint" x="-14" y="-8"/><use href="#glint" x="9" y="12"/>
+        <use href="#glint" x="17" y="-16" color="#FFFDEF"/>
+      </g>
+    </svg>
+  </div>
+  <div class="tools">
+    <button class="build" id="build" type="button" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8.5 8.5 0 1 1 1 7M4 4v6h6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span id="part">Build again</span>
+      <span class="bolts" aria-hidden="true"><i></i><i></i><i></i></span>
+    </button>
+    <button type="button" class="play" id="play" aria-pressed="false" aria-describedby="hint" hidden>
+      <svg viewBox="0 0 30 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M10 5Q5 3 3 11L2 17Q1 24 10 17H20Q29 24 28 17L27 11Q25 3 20 5Z"/>
+        <path d="M8 11h5m-2.5-2.5v5M19 12h.2M22 9h.2"/>
+      </svg>
+      <span>Flappy Rocket Bird</span>
+      <svg class="check" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13l5 5L20 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+    </button>
+    <span class="spoken" id="hint">Choose a route below to play on the way. Three hearts, one for each crash.</span>
+    <span class="spoken" id="built" role="status"></span>
+  </div>
+  <div class="dispatch">
+    <p class="ask" role="status">Who’s flying with Pip?</p>
+    <div id="landing" hidden>
+      <span id="message" role="status"></span>
+      <a id="skip">Skip flight</a>
+      <button type="button" id="cancel">Cancel</button>
+    </div>
   </div>
   <nav class="paths" id="paths" aria-label="Flight paths to Earth"></nav>
-  <p class="landing" id="landing" role="status" hidden></p>
   <footer class="foot">
     <a href="roadmap.html">Pip’s journey</a>
     <a href="community.html">Community</a>
     <a href="https://malign.shop">Pip's shop</a>
-    <a href="https://github.com/theRaven-cod3X/mgmt--the-kids-3">The code</a>
+    <a href="music.html">Music</a>
+    <a href="heroes.html">Unsung Heroes</a>
+    <a class="family-link" href="family.html">♥ Balanced Family</a>
+    <p class="season" id="season"></p>
     <span class="sign"><img class="wolf" src="wolf.svg" width="28" height="28" alt="A wolf’s head drawn in square cells, RTPP’s mark"> RTPP 🙏❤️</span>
   </footer>
 </main>
+<dialog id="arcade" aria-labelledby="game-title" aria-describedby="radio">
+  <header class="cockpit">
+    <h2 id="game-title">Flappy Rocket Bird</h2>
+    <div id="lives" role="img"></div>
+    <span id="passed" role="img"></span>
+  </header>
+  <div id="screen">
+    <svg id="course" aria-hidden="true" focusable="false" fill="none">
+      <defs>
+        <g id="meteor" stroke-linejoin="round">
+          <path d="M-29-24L-7-39 21-32 37-11 34 15 13 36-12 37-34 20-39-5Z" fill="#9E5A67" stroke="#2B1E4F" stroke-width="4"/>
+          <path d="M-26-23L-6-36 19-29 34-10 21 9-6 15-31 6-36-5Z" fill="#E38B6D"/>
+          <path d="M-33-8L-26-23-6-36 19-29-4-27-23-16Z" fill="#FFD096"/>
+          <path d="M-14-1Q-22-12-11-18Q1-24 6-13T-14-1M10 19Q3 11 12 6Q22 4 22 13Q21 20 10 19" fill="#A25460"/>
+          <path d="M-16 0Q-7 5 5-6M11 20Q20 21 23 14" stroke="#FFBE85" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="-16" cy="21" r="5" fill="#743D5C"/>
+        </g>
+        <linearGradient id="dusk" x2="0" y2="1">
+          <stop stop-color="#293872"/><stop offset=".46" stop-color="#8665A3"/>
+          <stop offset=".83" stop-color="#FFB995"/><stop offset="1" stop-color="#FFF1A9"/>
+        </linearGradient>
+        <g id="cloud">
+          <path d="M-83 0Q-69-16-53-14Q-41-34-15-26Q3-63 30-45Q46-37 47-18Q68-23 82 0Z" fill="#FFD0B6"/>
+          <path d="M-11-25Q3-63 30-45Q43-38 46-23Q17-45 2-23Z" fill="#FFF6C8"/>
+        </g>
+        <linearGradient id="meadow" x2="0" y2="1">
+          <stop stop-color="#8AE3BB"/><stop offset="1" stop-color="#16877F"/>
+        </linearGradient>
+      </defs>
+      <rect id="sunset" width="100%" height="400" fill="url(#dusk)"/>
+      <g id="stardust"></g>
+      <g id="blue"><use href="#globe"/></g>
+      <g id="rocks"></g>
+      <g id="meadow-scene">
+        <path d="M79-324A32 32 0 1 0 111-277A39 39 0 0 1 79-324" fill="#FFF3AD"/>
+        <g color="#FFE99C">
+          <use href="#glint" x="-14" y="-256"/><use href="#glint" x="-97" y="-304"/>
+          <use href="#glint" x="125" y="-317"/>
+        </g>
+        <use href="#cloud" transform="translate(-141 -178) scale(1.45)"/>
+        <use href="#cloud" transform="translate(152 -217) scale(.93)"/>
+        <use href="#cloud" transform="translate(-286 -241) scale(.78)"/>
+        <use href="#cloud" transform="translate(270 -130) scale(1.8)"/>
+        <path d="M-305-18L-104-164-46-101-17-114 34-65 154-157 400-5V28H-305Z" fill="#7367A3"/>
+        <path d="M-163-121L-104-164-62-118-92-127-99-119-110-136ZM111-124L154-157 201-128 158-135 150-128 142-140Z" fill="#FFE3C4"/>
+        <path d="M-450-20Q-274-180-104-73T174-80Q281-173 455-81V112H-450Z" fill="#506896"/>
+        <path d="M-490 157Q-327-177-121-60T157-62Q363-173 492 128Z" fill="#4584A3"/>
+        <path d="M-480 70Q-340-124-174-62T183-56Q326-130 472 77Z" fill="#5AC6AF"/>
+        <ellipse rx="493" ry="112" cy="87" fill="url(#meadow)" stroke="#AEFDD4" stroke-width="6"/>
+        <g stroke="#0F796F" stroke-width="4" stroke-linecap="round">
+          <path d="M-133 19l8 13 3-10m-3 11 11-13M113 8l5 8 8-11M64 37l4 4 8-10"/>
+        </g>
+        <g color="#FFE179"><use href="#glint" x="-85" y="12"/><use href="#glint" x="85" y="14"/></g>
+        <ellipse rx="75" ry="10" cy="-19" fill="#268D80" opacity=".6"/>
+      </g>
+      <g id="runner">
+        <circle id="shield" r="41" fill="#70F3FF33" stroke="#72F8FF" stroke-width="3"/>
+        <g transform="scale(.34) translate(-60 -82)">
+          <use href="flight.svg#jet" id="runner-jet"/>
+          <use href="flight.svg#engine"/><use href="flight.svg#cabin"/>
+          <use href="flight.svg#nose"/><use href="flight.svg#pilot" id="runner-pilot"/>
+        </g>
+      </g>
+      <g id="survivor">
+        <use href="#ghost"/>
+        <path id="wave" d="M37 5Q53-11 53 0Q52 15 37 19" fill="#FFF9ED" stroke="#101D3F" stroke-width="4"/>
+      </g>
+      <g id="bonk" color="#FFCE63">
+        <use href="#glint" x="-30" y="-25"/><use href="#glint" x="16" y="-36"/><use href="#glint" x="34" y="8"/>
+      </g>
+    </svg>
+    <button id="flap" type="button" aria-label="Tap to boost the rocket">
+      <span id="callout">Tap to fly</span>
+    </button>
+  </div>
+  <section id="alignment" hidden aria-labelledby="check-title">
+    <div class="quiz-orbit" aria-hidden="true">
+      <svg viewBox="0 0 310 116" fill="none">
+        <path d="M18 86Q98 125 165 61T301 23" stroke="#96C1E8" stroke-dasharray="2 8" stroke-linecap="round" stroke-width="3"/>
+        <g color="#FFE287"><use href="#glint" x="30" y="36"/><use href="#glint" x="99" y="67"/><use href="#glint" x="208" y="22"/></g>
+        <use href="#globe" transform="translate(254 62) scale(.37)"/>
+        <use href="#ghost" transform="translate(151 66) rotate(-8)"/>
+        <path d="M173 51Q161 38 171 31Q177 26 185 33Q191 22 200 27Q213 35 189 54Z" fill="#FF7886" stroke="#101E42" stroke-width="3"/>
+        <use href="flight.svg" x="51" y="17" width="36" height="70" transform="rotate(32 69 52)"/>
+      </svg>
+    </div>
+    <div class="quiz-heading"><span id="check-title">Pip’s AI alignment quiz</span><span id="stage-number"></span></div>
+    <div class="quiz-steps" aria-hidden="true"><i></i><i></i><i></i></div>
+    <h3 id="check-question" tabindex="-1" aria-describedby="stage-number"></h3>
+    <div id="options"></div>
+    <p id="reply" tabindex="-1" hidden></p>
+    <button id="next-check" type="button" hidden>Next question</button>
+    <button id="skip-check" type="button">Skip quiz and land</button>
+  </section>
+  <p id="radio" role="status"></p>
+  <footer class="flight-actions">
+    <div id="lanes"><button type="button" id="up">Fly high</button><button type="button" id="down">Fly low</button></div>
+    <button type="button" id="pause">Pause</button>
+    <button type="button" id="steady">Step by step</button>
+    <button type="button" id="again">Play again</button>
+    <button type="button" id="return">Back to Mars</button>
+    <a id="open-stop">Skip flight</a>
+  </footer>
+</dialog>
 <script type="module" src="shell.js"></script>
 <script type="module" src="crossroads.js"></script>
 </body>

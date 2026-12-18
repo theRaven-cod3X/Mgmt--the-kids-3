@@ -4,6 +4,7 @@ import { qrCode, qrSvg } from './qr.js';
 import { newTag, tagLink, readTag, priceText, checkSignature, PRINT_LEVELS, SIGNED_EDITION, levelOf , titleOf } from './tags.js';
 import { SITES, SIGN_PUBLIC_KEY, BOOKS } from './config.js';
 import { mountHelp } from './pip-help.js';
+import { setupFlights } from './views.js';
 
 /** @typedef {import('./tags.js').Tag} Tag */
 /** @typedef {string | number | boolean | null | undefined | ((event: Event) => unknown)} Attr text, an attribute, or an on… listener */
@@ -147,5 +148,6 @@ async function showRead() {
 }
 addEventListener('hashchange', showRead);
 showRead();
+setupFlights(!location.hash);
 // Pip, nearly on Earth, asks for help here too: the adults' list, with the game on this very site.
 mountHelp({ audience: 'adults', links: { life: './' } });

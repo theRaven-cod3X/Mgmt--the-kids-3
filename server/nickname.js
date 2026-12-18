@@ -12,7 +12,7 @@ import { createOpenAiCall } from './openai.js';
 export function nicknamePrompt(name) {
   return [
     { role: 'system', content: [
-      'You check player nicknames for Violent Night, a friendly online game for players aged 18 and over.',
+      'You check player nicknames for Violet Night, a friendly online game for players aged 18 and over.',
       'A nickname is not OK if, in any language or spelling, even disguised with numbers, symbols, spaces or accents, it is rude, insulting,',
       'sexual, hateful, a slur, violent, about drugs or self-harm, or pretends to be the game, its characters or its staff (Beep, Pip, admin, moderator, support).',
       'Made-up words, random letters and numbers, and ordinary names are OK.',

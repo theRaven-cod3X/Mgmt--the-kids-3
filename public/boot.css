@@ -1,0 +1,36 @@
+/* A still, legible first frame before the application modules arrive. */
+#boot {
+  position: fixed; inset: 0; z-index: 210; display: flex; flex-direction: column;
+  align-items: center; justify-content: safe center; gap: .75rem; overflow: auto;
+  padding: 20px; text-align: center; color: #fff3da; color-scheme: dark;
+  background: radial-gradient(ellipse at 50% 40%, #3b2d72, #191837 62%, #0c1027);
+  font: 1.125rem/1.45 ui-rounded, 'Segoe UI', system-ui, sans-serif;
+}
+#boot svg { width: min(216px, 74vw); height: auto; flex: none; }
+#boot strong { font-size: clamp(2rem, 6vw, 3.25rem); line-height: 1.15; }
+#boot p { color: #e0e1fc; max-width: 29em; margin: 0; overflow-wrap: anywhere; }
+#boot a {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 48px;
+  max-width: 100%; padding: 8px 22px; background: #9ce8ca; color: #14213e;
+  border-radius: 15px; font-weight: 750; text-decoration: none; overflow-wrap: anywhere;
+}
+#boot a:focus-visible { outline: 3px solid #ffe2a1; outline-offset: 4px; }
+#boot a[hidden] { display: none; }
+#boot ~ .page { visibility: hidden; }
+body:has(noscript > main) #boot { display: none; }
+@media (scripting: none) { #boot { display: none; } }
+
+/* Only the current connection state. No probe or background polling. */
+.connection-note {
+  position: fixed; z-index: 80; top: var(--connection-top); inset-inline: 8px;
+  margin: auto; box-sizing: border-box; width: fit-content; max-width: min(31em, calc(100vw - 16px));
+  padding: .55em .9em; border: 1px solid #d3cbff; border-radius: .9em;
+  font-size: 1rem; text-align: center; color: #fff; background: #242046;
+  box-shadow: 0 6px 16px #0e15222e; pointer-events: none; overflow-wrap: anywhere;
+}
+.device-offline .page .top .brand .name { position: relative; padding-inline-end: 18px; }
+.device-offline .top .brand .name::after {
+  content: ''; position: absolute; inset-block-start: 50%; inset-inline-end: 0; transform: translateY(-50%);
+  width: 10px; height: 10px; border-radius: 50%; background: #ffba42;
+  border: 2px solid #231c46; box-shadow: 0 0 0 1px white;
+}

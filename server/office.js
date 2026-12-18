@@ -12,6 +12,7 @@ import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { createHash, randomBytes } from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
+import { createPipCredits } from './pip-credits.js';
 
 /** @typedef {'voice' | 'guardian'} Purse */
 /** One book NFT as the office keeps it. @typedef {{ token: string, book: string, edition: string, parent: string | null, address: string, kind: string, askedAt: string, status: string, tx: string | null, mintedAt: string | null }} BookMint */
@@ -19,6 +20,7 @@ export const PURSES = /** @type {const} */ (['voice', 'guardian']);
 // What each purse pays for. Money is counted in nano-dollars (a billionth of a US dollar), so every sum is exact.
 export const NANO = 1_000_000_000;
 export const DEFAULT_CAPS = Object.freeze({ voice: 20, guardian: 10 }); // US dollars a month: $30 in all, under €30
+export const MONTHLY_CAP_USD = 50; // Both purses together, including reservations. Settings can never lift this ceiling.
 // An NFT request the owner's chain has not minted within a year is erased: the wallet asks again if it still wants one.
 export const MINT_KEEP_DAYS = 365;
 // A branch of a branch of a branch…: at most this many generations from an original book NFT, the game's own 33.
@@ -44,30 +46,33 @@ export const PRICES = Object.freeze({
   'gpt-4o-mini': { in: 0.15, out: 0.60 },
 });
 
+/** Round up to nano-dollars per token. A small positive price must never become free. @param {number} usdPerMillion */
+const perToken = (usdPerMillion) => Math.ceil(usdPerMillion * 1000);
+/** @param {unknown} n @returns {n is number} */
+const countable = (n) => typeof n === 'number' && Number.isSafeInteger(n) && n >= 0;
+/** @param {unknown} value @returns {value is Price} */
+function validPrice(value) {
+  const price = /** @type {Partial<Price> | null} */ (value);
+  return !!price && [price.in, price.out].every((n) => typeof n === 'number' && n > 0 && countable(perToken(n)));
+}
 /** A model's price: its own name, or its name with a date (gpt-4o-mini-2024-07-18). @param {string} model @param {Record<string, Price>} prices @returns {Price | null} */
 export function priceOf(model, prices = PRICES) {
-  if (Object.hasOwn(prices, model)) return prices[model];
-  const base = model.replace(/-\d{4}-\d{2}-\d{2}$/, '');
-  return Object.hasOwn(prices, base) ? prices[base] : null;
+  const key = Object.hasOwn(prices, model) ? model : model.replace(/-\d{4}-\d{2}-\d{2}$/, '');
+  return Object.hasOwn(prices, key) && validPrice(prices[key]) ? prices[key] : null;
 }
-/** Prices from OPENAI_PRICES, laid over the built-in ones; a bad value is ignored. @param {string | undefined} text @returns {Record<string, Price>} */
+/** A broken override could mean the built-in rate is too low. Disable calls until the price file is fixed.
+ * @param {string | undefined} text @returns {Record<string, Price>} */
 export function pricesFrom(text) {
-  /** @type {Record<string, Price>} */
-  const out = { ...PRICES };
-  if (!text) return out;
+  if (!text) return { ...PRICES };
   try {
     const given = /** @type {unknown} */ (JSON.parse(text));
-    if (given && typeof given === 'object') {
-      for (const [model, p] of Object.entries(/** @type {Record<string, unknown>} */ (given))) {
-        const price = /** @type {{ in?: unknown, out?: unknown }} */ (p);
-        if (price && typeof price.in === 'number' && typeof price.out === 'number' && price.in >= 0 && price.out >= 0) out[model] = { in: price.in, out: price.out };
-      }
+    if (!given || typeof given !== 'object' || Array.isArray(given)) return {};
+    for (const [model, price] of Object.entries(given)) {
+      if (!/^[a-zA-Z0-9][a-zA-Z0-9:_.-]*$/.test(model) || !validPrice(price)) return {};
     }
-  } catch { /* the built-in prices stay */ }
-  return out;
+    return { ...PRICES, ...given };
+  } catch { return {}; }
 }
-/** Nano-dollars per token, from dollars per million tokens. @param {number} usdPerMillion */
-const perToken = (usdPerMillion) => Math.round(usdPerMillion * 1000);
 /** The most a call could cost, in nano-dollars. @param {Price} price @param {{ bodyBytes: number, images?: number, maxOutput: number }} call */
 export const worstCase = (price, { bodyBytes, images = 0, maxOutput }) =>
   (bodyBytes + ROOM_TOKENS + images * IMAGE_TOKENS) * perToken(price.in) + maxOutput * perToken(price.out);
@@ -105,7 +110,8 @@ export const WALLET = /^(0x[0-9a-f]{40}|cosmos1[02-9ac-hj-np-z]{38,58})$/;
  * @property {Record<string, Price>} [prices]
  * @property {() => Date} [now]
  */
-/** @typedef {{ ok: true, id: number, purse: Purse, reserved: number, price: Price, month: string, day: string } | { ok: false, why: 'month' | 'day' | 'price', until: string | null }} Ticket */
+/** @typedef {{ ok: false, why: 'month' | 'day' | 'price', until: string | null }} Refusal */
+/** @typedef {{ ok: true, id: number, purse: Purse, reserved: number, price: Price, month: string, day: string } | Refusal} Ticket */
 /** @typedef {{ prompt_tokens?: unknown, completion_tokens?: unknown, input_tokens?: unknown, output_tokens?: unknown }} Usage */
 
 /** @param {OfficeOptions} options */
@@ -125,7 +131,8 @@ export function createOffice({ dbPath, caps = {}, prices = PRICES, now = () => n
       outcome TEXT NOT NULL -- running, ok, error (not charged), timeout or lost (charged as reserved), refused (no money left), free
     );
     CREATE INDEX IF NOT EXISTS ai_calls_month ON ai_calls (month, purse);
-    -- The meta-database: running totals by month and by day, so the money check is one read.
+    CREATE INDEX IF NOT EXISTS ai_calls_overrun ON ai_calls (month) WHERE cost > reserved;
+    -- Running totals by month and by day keep checks independent of the number of calls.
     CREATE TABLE IF NOT EXISTS purse_months (month TEXT, purse TEXT, spent INTEGER NOT NULL DEFAULT 0, held INTEGER NOT NULL DEFAULT 0,
       calls INTEGER NOT NULL DEFAULT 0, refused INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (month, purse));
     CREATE TABLE IF NOT EXISTS purse_days (day TEXT, purse TEXT, spent INTEGER NOT NULL DEFAULT 0, held INTEGER NOT NULL DEFAULT 0,
@@ -170,7 +177,10 @@ export function createOffice({ dbPath, caps = {}, prices = PRICES, now = () => n
     const give = db.prepare('UPDATE book_mints SET token = ? WHERE rowid = ?');
     for (const r of bare) give.run(newToken(), Number(/** @type {{ rowid: unknown }} */ (r).rowid));
   }
-  const capOf = /** @param {Purse} p */ (p) => Math.round((caps[p] ?? DEFAULT_CAPS[p]) * NANO);
+  const capOf = /** @param {Purse} p */ (p) => {
+    const usd = caps[p] === undefined ? DEFAULT_CAPS[p] : caps[p];
+    return Number.isFinite(usd) && usd > 0 ? Math.floor(Math.min(usd, MONTHLY_CAP_USD) * NANO) : 0;
+  };
   const iso = () => now().toISOString();
   /** @param {string} month YYYY-MM */
   const daysIn = (month) => new Date(Date.UTC(Number(month.slice(0, 4)), Number(month.slice(5, 7)), 0)).getUTCDate();
@@ -181,9 +191,9 @@ export function createOffice({ dbPath, caps = {}, prices = PRICES, now = () => n
   /** @param {string} day */
   const nextDay = (day) => new Date(Date.parse(day) + DAY_MS).toISOString().slice(0, 10);
 
-  const tx = /** @param {() => void} work */ (work) => {
+  const tx = /** @template T @param {() => T} work */ (work) => {
     db.exec('BEGIN IMMEDIATE');
-    try { work(); db.exec('COMMIT'); } catch (error) { db.exec('ROLLBACK'); throw error; }
+    try { const result = work(); db.exec('COMMIT'); return result; } catch (error) { db.exec('ROLLBACK'); throw error; }
   };
   const ensure = db.prepare('INSERT OR IGNORE INTO purse_months (month, purse) VALUES (?, ?)');
   const ensureDay = db.prepare('INSERT OR IGNORE INTO purse_days (day, purse) VALUES (?, ?)');
@@ -201,7 +211,46 @@ export function createOffice({ dbPath, caps = {}, prices = PRICES, now = () => n
   };
   /** @typedef {{ spent: number, held: number, calls: number, refused: number }} Totals */
   /** @param {unknown} row @returns {Totals} */
-  const totals = (row) => { const r = /** @type {Totals | undefined} */ (row); return { spent: r ? Number(r.spent) : 0, held: r ? Number(r.held) : 0, calls: r ? Number(r.calls) : 0, refused: r ? Number(r.refused) : 0 }; };
+  const totals = (row) => {
+    const r = /** @type {Totals | undefined} */ (row);
+    if (!r) return { spent: 0, held: 0, calls: 0, refused: 0 };
+    if (![r.spent, r.held, r.calls, r.refused].every(countable)) throw new Error('Invalid OpenAI purse totals');
+    return r;
+  };
+  // An actual cost above the reservation invalidates the estimate for further calls this month.
+  const overrun = db.prepare('SELECT 1 FROM ai_calls WHERE month = ? AND cost > reserved LIMIT 1');
+  /** @param {string} month @param {Totals[]} rows */
+  const combined = (month, rows) => {
+    const cap = MONTHLY_CAP_USD * NANO;
+    const spent = rows.reduce((sum, r) => sum + r.spent, 0), held = rows.reduce((sum, r) => sum + r.held, 0);
+    if (!countable(spent + held)) throw new Error('Invalid OpenAI purse totals');
+    return { cap, spent, held, left: overrun.get(month) ? 0 : Math.max(0, cap - spent - held) };
+  };
+  /** @param {Purse} p @param {string} month @param {string} day */
+  const statusAt = (p, month, day) => {
+    const rows = PURSES.map((key) => totals(monthRow.get(month, key)));
+    const m = rows[PURSES.indexOf(p)], d = totals(dayRow.get(day, p)), cap = capOf(p), dayCap = dayCapOf(p, month);
+    if (!m || m.spent < d.spent || m.held < d.held) throw new Error('Invalid OpenAI purse totals');
+    const left = Math.max(0, Math.min(cap - m.spent - m.held, combined(month, rows).left));
+    return { purse: p, month, cap, ...m, left, day, dayCap, daySpent: d.spent, dayLeft: Math.max(0, Math.min(dayCap - d.spent - d.held, left)) };
+  };
+  // Compare both ledgers before admitting a call. At most 31 days per purse, regardless of traffic.
+  const recorded = db.prepare(`SELECT COALESCE(SUM(spent), 0) AS spent, COALESCE(SUM(held), 0) AS held
+    FROM purse_days WHERE day BETWEEN ? AND ? AND purse = ?`);
+  // Always inside the same BEGIN IMMEDIATE as the reservation, including for different VPS processes.
+  /** @param {Purse} p @param {string} month @param {string} day @param {number} required @returns {Refusal | null} */
+  const check = (p, month, day, required) => {
+    if (!countable(required) || !required) return { ok: false, why: 'price', until: null };
+    for (const key of PURSES) {
+      const m = totals(monthRow.get(month, key));
+      const days = recorded.get(month + '-01', month + '-31', key);
+      if (days?.spent !== m.spent || days.held !== m.held) throw new Error('Invalid OpenAI purse totals');
+    }
+    const { left, dayLeft } = statusAt(p, month, day);
+    if (required > left) return { ok: false, why: 'month', until: nextMonth(month) };
+    if (required > dayLeft) return { ok: false, why: 'day', until: nextDay(day) };
+    return null;
+  };
 
   // A call that was running when the server stopped is counted as spent, at its worst case.
   tx(() => {
@@ -218,25 +267,20 @@ export function createOffice({ dbPath, caps = {}, prices = PRICES, now = () => n
      * @returns {Ticket}
      */
     open(p, call) {
-      const at = iso(), month = at.slice(0, 7), day = at.slice(0, 10), price = priceOf(call.model, prices);
-      /** @type {Ticket} */
-      let ticket = { ok: false, why: 'price', until: null };
-      tx(() => {
-        const refuse = /** @param {'month' | 'day' | 'price'} why @param {string | null} until */ (why, until) => {
+      return tx(() => {
+        const at = iso(), month = at.slice(0, 7), day = at.slice(0, 10), price = priceOf(call.model, prices);
+        const worst = price && countable(call.bodyBytes) && countable(call.images ?? 0) && countable(call.maxOutput) && call.maxOutput > 0
+          ? worstCase(price, call) : 0;
+        const refused = check(p, month, day, worst);
+        if (refused || !price) {
           insertCall.run(at, month, day, p, call.purpose, call.model, call.audience ?? null, 0, 0, 'refused');
           count(month, day, p, 0, 0, 0, 1);
-          ticket = { ok: false, why, until };
-        };
-        if (!price) return refuse('price', null);
-        const worst = worstCase(price, call);
-        const m = totals(monthRow.get(month, p)), d = totals(dayRow.get(day, p));
-        if (m.spent + m.held + worst > capOf(p)) return refuse('month', nextMonth(month));
-        if (d.spent + d.held + worst > dayCapOf(p, month)) return refuse('day', nextDay(day));
+          return refused ?? { ok: false, why: 'price', until: null };
+        }
         const id = Number(insertCall.run(at, month, day, p, call.purpose, call.model, call.audience ?? null, worst, null, 'running').lastInsertRowid);
         count(month, day, p, 0, worst, 1, 0);
-        ticket = { ok: true, id, purse: p, reserved: worst, price, month, day };
+        return { ok: true, id, purse: p, reserved: worst, price: { ...price }, month, day };
       });
-      return ticket;
     },
     /**
      * Puts the real cost in place of what was set aside. usage from OpenAI's answer; without it, 'error' (OpenAI
@@ -245,26 +289,33 @@ export function createOffice({ dbPath, caps = {}, prices = PRICES, now = () => n
      */
     close(ticket, { outcome, usage = null }) {
       if (!ticket.ok) return;
-      const input = Number(usage?.prompt_tokens ?? usage?.input_tokens), output = Number(usage?.completion_tokens ?? usage?.output_tokens);
-      const known = Number.isInteger(input) && Number.isInteger(output) && input >= 0 && output >= 0;
+      const input = usage?.prompt_tokens ?? usage?.input_tokens, output = usage?.completion_tokens ?? usage?.output_tokens;
+      const known = outcome === 'ok' && countable(input) && input > 0 && countable(output) && countable(costOf(ticket.price, input, output));
       const cost = known ? costOf(ticket.price, input, output) : outcome === 'error' ? 0 : ticket.reserved;
       tx(() => {
-        db.prepare('UPDATE ai_calls SET cost = ?, input_tokens = ?, output_tokens = ?, outcome = ? WHERE id = ? AND outcome = \'running\'')
-          .run(cost, known ? input : null, known ? output : null, outcome, ticket.id);
-        count(ticket.month, ticket.day, ticket.purse, cost, -ticket.reserved, 0, 0);
+        // A retry or late answer after restart must never release the same reservation twice.
+        const result = db.prepare(`UPDATE ai_calls SET cost = ?, input_tokens = ?, output_tokens = ?, outcome = ?
+          WHERE id = ? AND outcome = 'running' AND purse = ? AND month = ? AND day = ? AND reserved = ?`)
+          .run(cost, known ? input : null, known ? output : null, outcome, ticket.id, ticket.purse, ticket.month, ticket.day, ticket.reserved);
+        if (result.changes) count(ticket.month, ticket.day, ticket.purse, cost, -ticket.reserved, 0, 0);
       });
     },
     /** A call that costs nothing (OpenAI's moderation check), counted for the record. @param {Purse} p @param {string} purpose @param {string} model @param {string | null} [audience] */
     free(p, purpose, model, audience = null) {
-      const at = iso();
-      insertCall.run(at, at.slice(0, 7), at.slice(0, 10), p, purpose, model, audience, 0, 0, 'free');
+      return tx(() => {
+        const at = iso(), month = at.slice(0, 7), day = at.slice(0, 10);
+        // Free moderation still requires positive headroom, and only the known free model is permitted.
+        const free = model === 'omni-moderation-latest' && !Object.hasOwn(prices, model) && Object.values(prices).some(validPrice);
+        const refused = check(p, month, day, free ? 1 : 0);
+        insertCall.run(at, month, day, p, purpose, model, audience, 0, 0, refused ? 'refused' : 'free');
+        if (refused) count(month, day, p, 0, 0, 0, 1);
+        return refused;
+      });
     },
     /** Where a purse stands now. @param {Purse} p */
     status(p) {
-      const at = iso(), month = at.slice(0, 7), day = at.slice(0, 10);
-      const m = totals(monthRow.get(month, p)), d = totals(dayRow.get(day, p)), cap = capOf(p), dayCap = dayCapOf(p, month);
-      return { purse: p, month, cap, spent: m.spent, held: m.held, left: Math.max(0, cap - m.spent - m.held), calls: m.calls, refused: m.refused,
-        day, dayCap, daySpent: d.spent, dayLeft: Math.max(0, Math.min(dayCap - d.spent - d.held, cap - m.spent - m.held)) };
+      const at = iso();
+      return statusAt(p, at.slice(0, 7), at.slice(0, 10));
     },
   };
 
@@ -281,7 +332,7 @@ export function createOffice({ dbPath, caps = {}, prices = PRICES, now = () => n
         db.prepare('SELECT month, purse, spent, calls, refused FROM purse_months ORDER BY month DESC LIMIT 24').all()));
       const outcomes = /** @type {{ key: string, calls: number }[]} */ (/** @type {unknown} */ (
         db.prepare('SELECT outcome AS key, COUNT(*) AS calls FROM ai_calls WHERE month = ? GROUP BY outcome').all(month)));
-      return { month, nano: NANO, pricesChecked: PRICES_CHECKED, purses, byPurpose: group('purpose'), byModel: group('model'), byAudience: group('audience'), outcomes, days, months };
+      return { month, nano: NANO, pricesChecked: PRICES_CHECKED, purses, combined: combined(month, purses), byPurpose: group('purpose'), byModel: group('model'), byAudience: group('audience'), outcomes, days, months };
     },
     /** The month's calls, newest first. @param {{ month?: string, limit?: number }} [q] */
     calls({ month = iso().slice(0, 7), limit = 200 } = {}) {
@@ -512,6 +563,6 @@ export function createOffice({ dbPath, caps = {}, prices = PRICES, now = () => n
     perBook() { return Object.fromEntries(db.prepare('SELECT book, COUNT(*) AS n FROM book_mints GROUP BY book').all().map((r) => [String(/** @type {any} */ (r).book), Number(/** @type {any} */ (r).n)])); },
   };
 
-  return { purse, usage, wallets, tagsOf, sessions, postcards, credentials, forumErasures, mints, capOf, close: () => db.close() };
+  return { pipCredits: createPipCredits(db, now), purse, usage, wallets, tagsOf, sessions, postcards, credentials, forumErasures, mints, capOf, close: () => db.close() };
 }
 /** @typedef {ReturnType<typeof createOffice>} Office */

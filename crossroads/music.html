@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Saul: the muse and the music · malign.io</title>
-<meta name="description" content="The muse and the music of Violent Night, a shrine dedicated to Saul, the owner’s favourite Slovak artist: a playlist of tunes played live by a tiny Game of Life, every column a beat and every living cell a note. Nothing is kept and nothing is sent.">
+<title>Music for SAUL · VIOLET NIGHT</title>
+<meta name="description" content="A shrine to SAUL, the maker’s favourite Slovak artist. Choose a tune and hear Pip the Bot play a tiny Game of Life on your device.">
 <meta name="author" content="RTPP">
 <meta name="theme-color" content="#0F1B3D">
 <link rel="icon" href="wolf.svg" type="image/svg+xml">
@@ -15,47 +15,94 @@
 <body class="journey music">
 <div class="j-page j-single">
   <main class="j-main">
-    <header class="j-top">
-      <p class="m-kicker">A shrine for Saul</p>
-      <h1>The muse and the music</h1>
-      <p class="season" id="season"></p>
-    </header>
-    <section class="m-muse" aria-labelledby="muse-title">
-      <figure class="m-shrine" id="shrine"><span class="m-shrine-fallback" aria-hidden="true">🎵</span></figure>
+    <header class="m-muse">
+      <figure class="m-shrine" id="shrine"><span aria-hidden="true">🎵</span></figure>
       <div>
-        <h2 id="muse-title">The muse: Saul</h2>
-        <p class="m-office">Slovak artist</p>
-        <p>This page is Saul’s shrine, as Pip’s heroes have theirs. Every tune here is played for my favourite Slovak artist.</p>
-        <p class="m-also"><a href="muses.html">✨ All the muses</a><a href="heroes.html">⭐ Pip’s heroes</a><a href="https://gameoflife.digital/patron-music.html">🏛️ Euterpe, patron of music</a></p>
-        <p class="m-note">A dedication from the maker of the game. Nobody named here takes part in it or stands behind it. <span class="sign">RTPP 🙏❤️</span></p>
+        <h1>Music for SAUL</h1>
+        <p>Every tune here is played for my favourite Slovak artist. <span class="sign">RTPP 🙏❤️</span></p>
+      </div>
+    </header>
+    <section class="m-player" id="player" aria-labelledby="playlist-title" hidden>
+      <div class="m-console">
+        <p class="m-kicker" id="number"></p>
+        <h2 id="now"></h2>
+        <div class="m-grid" id="grid" aria-hidden="true"></div>
+        <div class="m-bar">
+          <button class="m-prev" id="prev" type="button" aria-label="Previous tune" data-tip="Select the previous tune"><span aria-hidden="true">‹</span> Previous</button>
+          <button class="m-play" id="play" type="button" aria-label="Play the music" data-tip="Play the selected tune">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4 L20 12 L7 20 Z"/><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
+          </button>
+          <button class="m-next" id="next" type="button" aria-label="Next tune" data-tip="Select the next tune">Next <span aria-hidden="true">›</span></button>
+        </div>
+        <p id="said" role="status">Choose a tune, then press Play.</p>
+      </div>
+      <div class="m-library">
+        <h2 id="playlist-title">Pip the Bot’s tunes</h2>
+        <ol class="m-list" id="playlist" aria-labelledby="playlist-title"></ol>
       </div>
     </section>
-    <section class="m-player" aria-labelledby="player-title">
-      <h2 id="player-title">The music</h2>
-      <p class="soft">Played live by a tiny Game of Life: every column of the board is a beat, every living cell a note. When the board has been played, the rules of Life make the next one, so no tune is ever quite the same twice.</p>
-      <div class="m-grid" id="grid" aria-hidden="true"></div>
-      <p class="m-now" id="now"></p>
-      <div class="m-bar">
-        <button class="m-prev" id="prev" type="button"><span aria-hidden="true">‹</span> Previous tune</button>
-        <button class="m-play" id="play" type="button" aria-pressed="false" aria-label="Play the music"></button>
-        <button class="m-next" id="next" type="button">Next tune <span aria-hidden="true">›</span></button>
+    <noscript><p>These tunes need JavaScript to play on your device.</p></noscript>
+    <p class="m-how">Pip the Bot plays a tiny Game of Life on your device. Each column is a beat. The bright cells pick the notes. After sixteen beats the cells change, and so does the tune.</p>
+    <details class="m-signal" id="signal">
+      <summary>
+        <svg viewBox="0 0 48 48" width="48" height="48" aria-hidden="true">
+          <circle cx="24" cy="24" r="20" fill="#C8553D"/>
+          <path d="M5 30 39 12M11 39l33-18" stroke="#A8442F" stroke-width="4"/>
+          <path d="M3 32a22 5-24 0 0 40-17" stroke="currentColor" stroke-width="2" fill="none"/>
+          <path d="M16 19h4v-4h8v4h4v8h-4v4h-8v-4h-4z" fill="#fff"/>
+          <path d="M19 21h10v5H19z" fill="#0F1B3D"/>
+          <path d="M21 22v2m6-2v2" stroke="#fff" stroke-width="2"/>
+        </svg>
+        <span>Pip’s signal from Mars<small>Can you predict the next pattern?</small></span>
+      </summary>
+      <div class="m-experiment" id="experiment" hidden>
+        <label class="m-track">Tune <select id="signal-tune" aria-label="Tune for the signal"></select></label>
+        <div class="m-pair">
+          <figure>
+            <figcaption>At the start <b id="before-count"></b></figcaption>
+            <div class="m-grid" id="before" aria-hidden="true"></div>
+          </figure>
+          <figure>
+            <figcaption>After 16 beats <b id="after-count"></b></figcaption>
+            <div class="m-grid" id="after" aria-hidden="true"></div>
+          </figure>
+        </div>
+        <fieldset id="prediction">
+          <legend id="question"></legend>
+          <div class="m-choices">
+            <label><input type="radio" name="prediction" value="more"> More</label>
+            <label><input type="radio" name="prediction" value="fewer"> Fewer</label>
+            <label><input type="radio" name="prediction" value="same"> Same</label>
+          </div>
+        </fieldset>
+        <div class="m-actions">
+          <button type="button" id="reveal" data-tip="Compare the two patterns without sound">Reveal</button>
+          <button type="button" id="hear" data-tip="Play the two patterns once" hidden>Hear both</button>
+        </div>
+        <p id="result" role="status" aria-atomic="true"></p>
+        <p id="signal-sound" class="soft" aria-hidden="true"></p>
       </div>
-      <p class="sr" id="said" role="status"></p>
-      <h3 id="playlist-title">The playlist</h3>
-      <ol class="m-list" id="playlist" aria-labelledby="playlist-title"></ol>
-      <noscript><p>The music is made in the browser, so it needs JavaScript.</p></noscript>
+      <p id="signal-example">In Pip’s lullaby, three little rows of three bright cells turn into three columns. Nine cells still shine. Can you tap three notes in a row, then clap once for all three together?</p>
+    </details>
+    <section class="m-dedication" aria-labelledby="muse-title">
+      <h2 id="muse-title">SAUL’s shrine</h2>
+      <p>SAUL is the muse of the music. The maker’s playlist of SAUL’s songs is still to come.</p>
+      <p class="soft">A dedication from the maker of the game. Nobody named here takes part in it or stands behind it.</p>
     </section>
-    <section class="m-memes" aria-labelledby="songs-title">
-      <h2 id="songs-title">Saul’s songs</h2>
-      <p class="soft">Coming soon: the maker’s own playlist of Saul’s songs, as plain links. Nothing here plays or loads them; a link opens only when you choose it.</p>
-    </section>
+    <nav class="m-also" aria-label="More dedications">
+      <a href="heroes.html">⭐ Unsung Heroes</a>
+      <a href="muses.html">✨ The muses</a>
+      <a href="./#adults-music">Euterpe, the DAO’s patron of music · 18+ via Mars</a>
+    </nav>
     <section class="m-memes" aria-labelledby="memes-title">
       <h2 id="memes-title">Memes</h2>
-      <p class="soft">Coming soon: the memes of the music, chosen by the maker of the game.</p>
+      <p class="soft">The maker’s music memes are coming soon.</p>
     </section>
     <footer class="j-foot">
       <img class="wolf" src="wolf.svg" width="56" height="56" alt="A wolf’s head drawn in square cells, RTPP’s mark">
-      <p class="soft">No sound files, nothing fetched, nothing kept. Nothing sounds until you press play.</p>
+      <p>Pip the Bot is coming.</p>
+      <p class="season" id="season"></p>
+      <p class="soft">This page keeps nothing and sends nothing.</p>
     </footer>
   </main>
 </div>

@@ -15,6 +15,7 @@ import { createChainWorker } from '../server/chain.js';
 import { privateKeyFromSecret } from '../server/cosmos/keys.js';
 import { addressFromPublicKey, adr036SignDoc } from '../server/dao.js';
 import { startFakeChain } from './support/fake-chain.js';
+import { pipOptions, pipPost, pipSession } from './support/pip-session.js';
 import { checkNickname } from '../public/nickname.js';
 
 const CLIENT = 'game-client.apps.googleusercontent.com';
@@ -268,13 +269,14 @@ test('the player’s device cannot put words in Pip’s mouth, and Pip’s own w
 
 test('one visitor cannot use up everybody’s chat for the day', async () => {
   let calls = 0;
-  const server = createServer({ dbPath: ':memory:', pipWriter: null, pipChat: async () => { calls++; return { reply: 'ok' }; }, chatVisitorCap: 2, chatDailyCap: 100 });
-  await new Promise((resolve) => server.listen(0, resolve));
-  const say = () => fetch(`http://localhost:${server.address().port}/api/pip/chat`, { method: 'POST', body: JSON.stringify({ messages: [{ from: 'you', text: 'hi' }] }) });
+  const server = createServer({ dbPath: ':memory:', pipWriter: null, pipChat: async () => { calls++; return { reply: 'ok' }; }, chatVisitorCap: 2, chatDailyCap: 100, ...pipOptions() });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   try {
+    const base = `http://127.0.0.1:${server.address().port}/api`, session = await pipSession(base);
+    const say = () => pipPost(base, '/pip/chat', { adult: true, messages: [{ from: 'you', text: 'hi' }] }, session);
     const replies = [];
-    for (let i = 0; i < 3; i++) replies.push((await (await say()).json()).reply);
-    assert.deepEqual(replies, ['ok', 'ok', null]);
+    for (let i = 0; i < 3; i++) replies.push(await (await say()).json());
+    assert.deepEqual(replies, [{ reply: 'ok', remaining: 4 }, { reply: 'ok', remaining: 3 }, { reply: null, remaining: 3 }]);
     assert.equal(calls, 2);
   } finally { server.close(); }
 });

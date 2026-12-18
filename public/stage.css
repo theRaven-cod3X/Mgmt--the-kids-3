@@ -1,0 +1,114 @@
+/* One place to hear music, choose a player or find a way home. */
+.page { --edge: max(16px, calc((100% - 1240px) / 2)); }
+.page > .top {
+  padding: max(10px, env(safe-area-inset-top)) max(var(--edge), env(safe-area-inset-right)) 10px max(var(--edge), env(safe-area-inset-left));
+  gap: 8px; z-index: 15; background: var(--marble); border-bottom: 1px solid var(--line); min-height: 66px;
+}
+.page > .top .brand { display: grid; align-items: center; gap: 0 11px; grid-template-columns: auto minmax(0,1fr); min-height: 44px; max-width: 100%; }
+.page .top .brand .name, .page .top .brand .status {
+  position: static; height: auto; width: auto; clip: auto; max-width: 100%;
+  white-space: normal; overflow-wrap: anywhere; text-align: start; color: inherit; margin: 0;
+}
+.page .top .brand .name { font-size: 1.18em; line-height: 1.15; font-weight: 850; letter-spacing: -.025em; }
+.page .top .brand .status { color: var(--soft); font-size: .79em; font-weight: 600; }
+.page .top .brand .status:not(:empty) { display: block; }
+.page .top .brand .status:empty { display: none; }
+.page .top .brand .mini { width: 36px; height: 36px; }
+.page .top .brand .mini svg { width: 100%; height: 100%; }
+.page > .wave { display: none; }
+.page { grid-template-rows: auto minmax(0, 1fr) auto; }
+.page > .top { grid-row: 1; }
+.page > #view { grid-row: 2; }
+.page > #hud { grid-row: 3; }
+.page > #soup { opacity: .14; }
+.page:has(.view-home,.view-play,.view-practice) > #soup { visibility: hidden; }
+#user { gap: 10px; align-items: center; display: flex; }
+#user .theme {
+  display: inline-flex; gap: 8px; padding: 8px 14px; align-items: center; justify-content: center;
+  font: inherit; font-size: .91em; font-weight: 750; line-height: 1.25; border: 1px solid var(--line);
+  background: var(--paper); color: var(--ink); width: auto; min-width: 46px; height: auto; min-height: 46px; border-radius: 15px;
+}
+#user .theme svg { width: 22px; height: 22px; flex: none; }
+#user .theme:hover, #user .theme[aria-expanded=true] { border-color: var(--sea); color: var(--sea); }
+#user .listen[aria-pressed=true] { color: #2a1c4f; background: #ffe2a1; border-color: #efc776; }
+#user #pipbot { position: relative; inset: auto; padding: 0; width: 46px; height: 46px; filter: none; }
+#user #pipbot::before { inset: -2px; }
+#usermenu { max-width: min(94vw, 23rem); width: max-content; }
+#usermenu > button:not(.usermenu-out) {
+  display: flex; align-items: center; justify-content: flex-start; min-height: 48px; padding: 7px 14px;
+  font: inherit; font-weight: 750; text-align: start; color: var(--ink); background: transparent;
+  cursor: pointer; border: 0; border-radius: 10px; overflow-wrap: anywhere;
+}
+#usermenu > button:not(.usermenu-out):hover { background: var(--sand); }
+#usermenu > a, #usermenu .usermenu-name { overflow-wrap: anywhere; }
+#nav { --gap: 16px; }
+.page > .top:has(#nav.open)::before {
+  content: ''; position: fixed; inset: 0; z-index: 6; background: #0c0b255c;
+}
+.page #nav {
+  position: fixed; inset: auto 0 0; margin: auto; display: grid; grid-template-columns: repeat(2, minmax(0,1fr));
+  width: min(100%, 800px); max-height: min(90vh, 880px); max-height: min(90dvh, 880px);
+  align-content: start; gap: 14px 20px; overflow: auto; overscroll-behavior: contain;
+  color: var(--ink); background: var(--marble); border: 1px solid var(--line);
+  box-shadow: 0 -12px 52px #0f10384d; border-radius: 26px 26px 0 0;
+  padding: 0 max(var(--gap), env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(var(--gap), env(safe-area-inset-left));
+  transform: translateY(20px); transition: opacity .16s ease, transform .2s ease-out, visibility 0s linear .2s;
+}
+.page #nav.open { transform: none; transition-delay: 0s; }
+#nav .drawer-head { position: sticky; top: 0; z-index: 3; display: flex; align-items: center; justify-content: space-between;
+  background: var(--marble); font-weight: 850; font-size: 1.26em; padding-block: 10px; border-bottom: 1px solid var(--line); }
+#nav .drawer-close { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line);
+  background: var(--paper); color: var(--ink); cursor: pointer; }
+#nav .drawer-section { min-width: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; align-content: start; }
+#nav .drawer-section h2 { font-size: .9em; line-height: 1.3; color: var(--soft); padding: 0 8px 4px; }
+#nav .drawer-section h2, #nav .drawer-head, #nav .drawer-section:has(.nav-tools), #nav .nav-ages { grid-column: 1/-1; }
+#nav .drawer-section a {
+  display: flex; align-items: center; gap: 8px; justify-content: start;
+  border: 1px solid transparent; font-size: .94em; line-height: 1.23; padding: 7px 10px; text-align: start;
+  color: var(--ink); background: var(--paper); overflow-wrap: anywhere; white-space: normal; margin: 0;
+}
+#nav .drawer-section a:hover { border-color: var(--sea); }
+#nav .drawer-section a[aria-current=page] { color: var(--marble); background: var(--ink); }
+#nav .nav-tools { padding: 0; margin: 0; border: 0; align-self: center; }
+#nav .nav-tools :is(.theme,summary) { min-width: 44px; min-height: 44px; }
+#nav .nav-tools .lang-list { width: min(86vw, 340px); inset-inline: auto 0; background: var(--paper); }
+#nav .nav-ages { margin: 0; }
+#nav .nav-icon { display: none; }
+#nav .nav-age { color: var(--ink); }
+#nav .nav-age[aria-pressed=true] { color: var(--marble); }
+.top .save-warning {
+  order: 3; flex: 1 1 100%; display: flex; align-items: center; justify-content: center; gap: .75em; padding: 3px 8px;
+  border-radius: 10px; background: #ffebc8; color: #4a2d0b; font-size: .93em; line-height: 1.3;
+}
+.top .save-warning button { flex-shrink: 0; max-width: 40%; font: inherit; font-weight: bold; color: inherit; text-decoration: underline;
+  min-height: 44px; border: 0; background: transparent; padding: 0 6px; cursor: pointer; overflow-wrap: anywhere; }
+.top:has(.save-warning) { flex-wrap: wrap; }
+/* When storage and the network fail together, the persistent action takes priority.
+   Keep the offline dot and screen-reader status without covering the save or retry. */
+.unsaved .storage-hint, .unsaved .connection-note { display: none; }
+.page :focus-visible { outline: 3px solid var(--sea); outline-offset: 3px; }
+#view:focus { outline: none; }
+@media (max-width: 760px) {
+  .page > .top { min-height: 62px; padding: max(8px, env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 8px max(12px,env(safe-area-inset-left)); }
+  #user { gap: 6px; }
+  #user .theme { min-width: 44px; min-height: 44px; padding: 8px; border-radius: 13px; }
+  #user .theme span { display: none; }
+  .page .top .brand .name { font-size: 1.05em; }
+  .page .top .brand .mini { width: 31px; height: 31px; }
+  .page > .top .brand { gap: 0 7px; }
+  .page #nav { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  #nav .nav-tools { grid-column: 1/-1; }
+  #nav .nav-tools .lang-list { inset-inline: 0 auto; }
+}
+@media (max-width: 430px) {
+  .page .top .brand:has(.status:not(:empty)) .mini { display: none; }
+  .page .top .brand:has(.status:not(:empty)) :is(.status,.name) { grid-column: 1/-1; }
+  #user:has(#pipbot) .listen { display: none; }
+}
+@media (max-width: 360px) {
+  .page .top .brand .mini { display: none; }
+  .page .top .brand :is(.status,.name) { grid-column: 1/-1; }
+}
+:root.calm .page #nav { transition: none; transform: none; }
+/* Reduced-motion visibility transitions postpone keyboard focus even for a fraction of a frame. */
+:root.calm .page :is(#nav,#usermenu), :root.calm .page :is(#nav,#usermenu) * { transition-duration: 0s !important; }

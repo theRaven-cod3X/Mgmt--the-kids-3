@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Balanced Family · Violet Night</title>
+<meta name="description" content="Play Pip’s 2 + 1 family game together. Share hearts for small acts of kindness on one screen.">
+<meta name="theme-color" content="#0F1B3D">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="wolf.svg" type="image/svg+xml">
+<link rel="preload" href="fredoka.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="family.css">
+<link rel="stylesheet" href="shell.css">
+</head>
+<body class="family vn-night">
+<main class="family-game">
+  <header class="family-title">
+    <h1><span>2 + 1</span> Balanced Family</h1>
+    <div class="group-choice">
+      <span>Two guardians and <span id="companion">a child</span></span>
+      <button type="button" id="switch-group" aria-describedby="forget" hidden>New pet group</button>
+    </div>
+  </header>
+
+  <noscript>Turn on JavaScript to play together on one screen. <a href="/">Back to Mars</a></noscript>
+  <div id="family-play" hidden>
+    <div class="family-table">
+      <section id="family-board" aria-label="Hearts given and received">
+        <svg class="orbits" viewBox="0 0 400 320" preserveAspectRatio="none" aria-hidden="true">
+          <g class="constellation" fill="none" stroke="#9DAFE8" stroke-width="2.5" stroke-dasharray="2 8" stroke-linecap="round">
+            <path d="M200 49Q41 55 74 208Q200 151 326 208Q359 55 200 49Z"/>
+          </g>
+          <path id="heart-path" stroke="#FFCE63" fill="none" stroke-width="3.5" stroke-linecap="round"/>
+          <path id="heart-arrow" fill="#FFCE63" d="M-9-8L10 0-9 8-5 0Z"/>
+          <g fill="#FFDA86">
+            <path d="M62 18q3 14 12 15-9 2-12 15-2-13-12-15 10-1 12-15M346 82q2 9 10 11-8 1-10 11-2-10-10-11 8-2 10-11M119 125q1 7 8 9-7 1-8 9-1-8-8-9 7-2 8-9M273 19l3 8 7 3-7 2-3 9-3-9-7-2 7-3Z"/>
+            <circle cx="95" cy="8" r="2"/><circle cx="289" cy="93" r="2.5"/><circle cx="135" cy="100" r="2.5"/>
+          </g>
+          <path fill="#C5E6FF" d="M22 133l2 7 6 2-6 2-2 7-2-7-6-2 6-2ZM318 15l2 7 6 2-6 2-2 7-2-7-6-2 6-2ZM365 128l2 7 6 2-6 2-2 7-2-7-6-2 6-2Z"/>
+        </svg>
+        <div class="member sun">
+          <svg viewBox="0 0 100 100" aria-hidden="true">
+            <g stroke="#202643" stroke-width="3.4" stroke-linejoin="round">
+              <path d="M48 4Q50 0 53 5L61 15 74 10Q79 9 79 15L78 28 92 32Q97 34 94 39L86 50 95 62Q97 66 92 68L78 72 79 86Q79 91 74 90L61 85 53 96Q50 100 47 96L39 85 26 90Q21 91 21 86L22 72 8 68Q3 66 5 62L14 50 6 39Q3 34 8 32L22 28 21 15Q21 9 27 10L39 15Z" fill="#FF953E"/>
+              <circle cx="50" cy="50" r="33" fill="#FFDA67"/>
+              <path d="M22 56Q45 97 78 49Q74 76 51 79Q27 79 22 56Z" fill="#FFB842" stroke="none"/>
+              <path d="M28 34Q33 26 42 25" stroke="#FFF1AA" stroke-width="5" stroke-linecap="round" fill="none"/>
+            </g>
+            <use href="#sweet-face"/>
+          </svg>
+          <h2>Guardian 1</h2>
+          <p>Gave <b>0</b> <span>·</span> Got <b>0</b></p>
+        </div>
+        <div class="member moon">
+          <svg viewBox="0 0 100 100" aria-hidden="true">
+            <path d="M68 8A45 45 0 1 0 95 63Q60 81 53 47Q47 27 68 8Z" fill="#D5C6FF" stroke="#202643" stroke-width="3.4" stroke-linejoin="round"/>
+            <path d="M12 61Q37 100 89 70Q73 96 45 93Q19 89 12 61" fill="#AA97EA"/>
+            <path d="M20 33Q24 23 37 18" stroke="#F2EBFF" stroke-width="5" stroke-linecap="round" fill="none"/>
+            <path d="M77 20L82 31 94 33 85 42 87 54 77 48 66 54 68 42 59 33 72 31Z" fill="#FFDC78" stroke="#202643" stroke-width="3" stroke-linejoin="round"/>
+            <use href="#sweet-face" transform="translate(-1 15) scale(.8)"/>
+          </svg>
+          <h2>Guardian 2</h2>
+          <p>Gave <b>0</b> <span>·</span> Got <b>0</b></p>
+        </div>
+        <div class="member little">
+          <svg viewBox="0 0 100 100" aria-hidden="true">
+            <defs>
+              <g id="sweet-face">
+                <ellipse cx="32" cy="56" rx="6" ry="3.8" fill="#FF9073"/>
+                <ellipse cx="68" cy="56" rx="6" ry="3.8" fill="#FF9073"/>
+                <g fill="#202643"><ellipse cx="39" cy="47" rx="3.4" ry="5"/><ellipse cx="61" cy="47" rx="3.4" ry="5"/></g>
+                <path d="M44 57Q50 64 56 57" fill="none" stroke="#202643" stroke-width="3.5" stroke-linecap="round"/>
+              </g>
+            </defs>
+            <g id="star-child">
+              <path d="M44 10Q50-1 56 10L67 31 88 34Q101 36 92 46L76 62 80 84Q81 96 70 91L50 81 30 91Q19 96 20 84L24 62 8 46Q-1 36 12 34L33 31Z" fill="#76E7CF" stroke="#202643" stroke-width="3.4" stroke-linejoin="round"/>
+              <path d="M15 49L28 58 26 80Q68 75 84 39L92 40 73 61 77 86 50 77 25 89Q22 89 22 85L26 61Z" fill="#3DC9B6"/>
+              <path d="M41 30L49 16" stroke="#D3FFF6" stroke-width="6" stroke-linecap="round" fill="none"/>
+              <use href="#sweet-face"/>
+            </g>
+            <g id="pup" fill="#F4B867" stroke="#202643" stroke-width="3.5" stroke-linejoin="round">
+              <path d="M26 70L50 94 74 70Z" fill="#76E7CF"/>
+              <path d="M16 53Q11 12 47 13Q85 9 84 52Q92 82 50 82Q9 82 16 53Z" fill="#FFF2D6"/>
+              <path d="M32 17Q18 4 9 24Q-2 55 12 61Q21 64 25 44ZM68 17Q82 4 91 24Q102 55 88 61Q79 64 75 44Z" fill="#BD6852"/>
+              <ellipse cx="36" cy="42" rx="12" ry="17" stroke="none"/>
+              <ellipse cx="37" cy="42" rx="2" ry="3" fill="#202643"/><ellipse cx="63" cy="42" rx="2" ry="3" fill="#202643"/>
+              <path d="M45 62V69Q50 78 55 69V62" fill="#FF8793"/>
+              <path d="M38 61Q44 68 50 59Q57 68 63 61" fill="none" stroke-linecap="round"/>
+              <path d="M44 54Q50 51 56 54L50 60Z" fill="#202643"/>
+            </g>
+          </svg>
+          <h2>Child</h2>
+          <p>Gave <b>0</b> <span>·</span> Got <b>0</b></p>
+        </div>
+        <svg class="gift" viewBox="0 0 100 100" aria-hidden="true">
+          <g id="red-heart">
+            <path d="M50 89C38 81 5 60 5 34C5 6 35 1 50 22C65 1 95 6 95 34C95 60 62 81 50 89Z" fill="#FF6F80" stroke="#241B49" stroke-width="5"/>
+            <path d="M13 44Q56 92 91 26C96 46 78 67 50 85Q16 57 13 44" fill="#DC3D67"/>
+            <path d="M18 34Q19 24 30 22" fill="none" stroke="#FFF1DB" stroke-width="7" stroke-linecap="round"/>
+          </g>
+        </svg>
+      </section>
+      <section class="share-heart" aria-labelledby="turn-title">
+        <div class="prompt" role="status" aria-atomic="true">
+          <svg viewBox="0 0 76 94" aria-hidden="true">
+            <g stroke="#1E2A44" stroke-width="5" stroke-linejoin="round">
+              <path d="M6 88V50A32 32 0 0 1 70 50V88L59 80 49 88 38 80 27 88 17 80Z" fill="#FFFAEE"/>
+              <path d="M24 21L18 6M52 21L58 6" fill="none"/><circle cx="18" cy="6" r="4" fill="#54CE9C"/><circle cx="58" cy="6" r="4" fill="#54CE9C"/>
+            </g>
+            <use href="#sweet-face" transform="translate(-12 3)"/>
+          </svg>
+          <div>
+            <h2 id="turn-title">Share a heart</h2>
+            <p id="turn-note"></p>
+          </div>
+        </div>
+        <div class="choice" id="giver" role="group" aria-label="Who gives the heart?"><strong>From</strong></div>
+        <div class="choice" id="receiver" role="group" aria-label="Who receives the heart?"><strong>To</strong></div>
+        <div class="heart-actions">
+          <button type="button" id="give-heart"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#red-heart"/></svg>Give a heart</button>
+          <button type="button" id="undo-heart" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5L3 11 9 17M3 11H15Q21 11 21 20" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Undo</button>
+        </div>
+        <p class="gift-note">Every heart is a gift. Nobody owes one back.</p>
+      </section>
+    </div>
+
+    <div class="family-log">
+      <details id="heart-log">
+        <summary>Heart log <span id="heart-count">0</span><span id="last-gift"></span></summary>
+        <ol id="entries" reversed></ol>
+      </details>
+      <button type="button" id="clear-round" disabled>Clear log</button>
+    </div>
+    <div class="family-footer">
+      <a href="/" id="back-mars">← Back to Mars</a>
+      <p id="forget">Nothing is saved. Leaving or changing groups clears the log.</p>
+    </div>
+  </div>
+</main>
+<script type="module" src="shell.js"></script>
+<script type="module" src="family.js"></script>
+</body>
+</html>

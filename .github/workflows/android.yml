@@ -1,6 +1,6 @@
 # Builds the Android app (Tauri) on GitHub: an APK to try on a phone and an AAB for Google Play.
 # Runs when started by hand (Actions > Android > Run workflow, on any branch) or when a tag such as v0.1.0 is pushed.
-# Signed for Google Play when the repository has these secrets (see docs/MANUAL.md, "The Android app"):
+# Review branches always use a throwaway key. Only main and v* release tag pushes can use these secrets:
 #   ANDROID_KEY_BASE64 (base64 of the upload keystore), ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD
 # Without them: one optimised APK for 64-bit ARM phones, signed with this run's throwaway key. It installs on a phone;
 # Google Play refuses it. The run's summary shows the signing certificate's SHA-256 (for ANDROID_CERT_SHA256).
@@ -20,10 +20,12 @@ jobs:
     timeout-minutes: 120
     env:
       NDK_VERSION: 27.0.12077973
-      SIGNED: ${{ secrets.ANDROID_KEY_BASE64 != '' }}
+      SIGNED: ${{ (github.ref == 'refs/heads/main' || (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v'))) && secrets.ANDROID_KEY_BASE64 != '' }}
       OUT: src-tauri/gen/android/app/build/outputs
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -66,7 +68,7 @@ jobs:
             echo "storeFile=$RUNNER_TEMP/keystore.jks"
           } > src-tauri/gen/android/keystore.properties
           node scripts/android-signing.mjs
-      - name: Set up signing (a throwaway key, no upload key yet)
+      - name: Set up a throwaway key for this test build
         if: env.SIGNED != 'true'
         run: node scripts/android-signing.mjs --throwaway
       - name: Build the APK and the AAB (signed for Google Play)
@@ -75,22 +77,35 @@ jobs:
       - name: Build an APK to try on a phone
         if: env.SIGNED != 'true'
         run: npx --yes @tauri-apps/cli@2 android build --apk --target aarch64
-      - name: Check the APK (App Link, signature) and write the summary
+      - name: Check the APK identity, native library, App Link and signature
         run: |
           tools="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
           apk="$(find "$OUT/apk" -name '*.apk' | head -1)"
           test -n "$apk" || { echo "::error::No APK was built."; exit 1; }
+          "$tools/aapt2" dump badging "$apk" > "$RUNNER_TEMP/package.txt"
+          grep -Fq "package: name='digital.gameoflife.violentnight'" "$RUNNER_TEMP/package.txt"
+          grep -Fq "application-label:'Silent Night X'" "$RUNNER_TEMP/package.txt"
+          if [ "$SIGNED" != true ]; then
+            unzip -Z1 "$apk" > "$RUNNER_TEMP/entries.txt"
+            grep -Fxq 'lib/arm64-v8a/libviolent_night_lib.so' "$RUNNER_TEMP/entries.txt"
+            test ! -f src-tauri/gen/android/keystore.properties
+            test -z "$(find "$OUT" -name '*.aab' -print -quit)"
+          fi
           "$tools/aapt2" dump xmltree --file AndroidManifest.xml "$apk" > "$RUNNER_TEMP/manifest.txt"
-          if ! grep -q 'autoVerify' "$RUNNER_TEMP/manifest.txt" || ! grep -q '/app/return' "$RUNNER_TEMP/manifest.txt"; then
+          if ! grep -q 'autoVerify' "$RUNNER_TEMP/manifest.txt" || ! grep -Fq 'gameoflife.digital' "$RUNNER_TEMP/manifest.txt" || ! grep -q '/app/return' "$RUNNER_TEMP/manifest.txt"; then
             cat "$RUNNER_TEMP/manifest.txt"; echo "::error::The App Link for /app/return is missing from the manifest."; exit 1
           fi
           "$tools/apksigner" verify --print-certs "$apk" > "$RUNNER_TEMP/certs.txt"
+          if [ "$SIGNED" != true ]; then
+            grep -Fq 'CN=Android Debug' "$RUNNER_TEMP/certs.txt"
+          fi
           sha="$(sed -n 's/.*certificate SHA-256 digest: //p' "$RUNNER_TEMP/certs.txt" | head -1 | tr 'a-f' 'A-F' | sed 's/../&:/g; s/:$//')"
           key="$([ "$SIGNED" = true ] && echo 'the upload key' || echo 'a throwaway key of this run (installs on a phone; Google Play refuses it)')"
           {
             echo "Silent Night X, $(sed -n 's/^ *"version": "\(.*\)",$/\1/p' src-tauri/tauri.conf.json | head -1), commit $GITHUB_SHA"
             echo "Signed with: $key"
             echo "Signing certificate SHA-256: $sha"
+            echo "APK SHA-256: $(sha256sum "$apk" | cut -d' ' -f1)"
             echo
             find "$OUT" \( -name '*.apk' -o -name '*.aab' \) -printf '%s bytes  %p\n'
           } | tee "$OUT/build-info.txt"
