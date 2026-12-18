@@ -223,3 +223,16 @@ This branch includes the private profile work from #24. Verify new exports again
 `server/WORLD-MEASUREMENTS.md`. A world checksum is independent of the historical
 game proof and never goes to the chain. Retest both storage paths and the official
 loopback emulator before release. Do not infer cloud permissions from emulator tests.
+
+## Navigation across Pip’s sites
+
+Keep the two copies of shell.js and shell.css identical. Family has no breadcrumb
+row, so its return link must follow the selected view on its own. Age fragments
+only choose a presentation. Game tab titles follow the screen after routing,
+without player information. The Books to Codes shortcut uses a fixed catalogue
+key and leaves scanned signatures on their existing verification path.
+
+Run scripts/check-flight.cjs, scripts/check-arrival.cjs and scripts/check-offline.cjs
+with Chromium to cover those paths. Small phones can still require scrolling for
+secondary controls. Check the drawer with a real screen reader and confirm live
+host routing separately. The forum and guide in the app remain local previews.
