@@ -286,3 +286,19 @@ without paid calls. Do not send private text to workers. The Qwen trial misclass
 of the fifteen. The exact local table is the cheaper, reliable path for these questions.
 Before a larger trial verify actual independent machines, energy costs, key provisioning,
 membership provenance, model licensing and the economics with DAO and legal review.
+
+## Proof of Game of Life workshop
+
+Follow docs/LIFE-CHAIN.md. Each synthetic world generation is independently
+checked with the game engine. Licensed operators vote with the previous
+block's stake. Life and voter count never earn Beeps. One scoped compute
+certificate may credit a new public catalogue item. The separate lab journal
+and this chain cannot exchange credit. A closed-month grant is a preview only.
+
+Run node scripts/life-chain.mjs demo 186 > demo.json, verify-demo on the
+same file and node scripts/life-view.mjs --from demo.json > replay.html
+in a private scratch directory using absolute script paths when needed.
+The JSON contains signed public simulation blocks. Never share validator
+homes or roll back vote locks. Real consensus, chain provenance, key rotation,
+recovery, independent operators and DAO review remain separate launch work.
+No change to the live chain design, player data, game rewards or wallets.
