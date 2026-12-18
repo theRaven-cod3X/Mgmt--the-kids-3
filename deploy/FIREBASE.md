@@ -123,7 +123,7 @@ of this migration. Flight, family and quiz actions have no database path.
 summary. `GET /api/account/export` includes the same shape as `gamingProfile`. Both require
 the game session. The compact route reads the account and checks current DAO membership when
 linked. It never needs a gallery scan. The result count covers eligible new Share actions,
-including results past the private game list’s 5,000-row limit.
+including results past the first 5,000-row page. The account export streams all pages.
 
 SQLite remains the default. Firestore is an alternative store. Neither a second write nor a
 new environment variable is required. A game transaction stores `mosaics.profile_version = 1`
@@ -133,12 +133,23 @@ as JSON. Firestore uses a map and the existing collection query capability on `a
 Migrate both fields together, preserving numbers, wallet links and game proofs. Never copy
 these records into Pip memory, the public DAO profile or a token.
 
-Verify with `node --test test/gaming-profile.test.js test/firestore-indexes.test.js`.
+A separate nullable `accounts.device_summary` map holds a single optional adult backup of solo game
+totals and counts of world badges. Apply the index exemption in `firebase/firestore.indexes.json`
+alongside the existing gaming profile exemption. SQLite adds a nullable JSON column on startup.
+No backfill or new credentials are needed. Never derive verified counters from this backup.
+
+Before cutover, check for duplicate player tags and mismatched account documents on an isolated
+restore. The game refuses ambiguous ownership. Confirm a signed leave removes wallet links and
+badge consent. A failed batched withdrawal can be retried. The public ledger proof stays stable.
+Private wallet drafts use `GET /api/account/nft-profile`. The app requests these independently
+of the full account export. Never send that export to a wallet or put it on chain.
+
+Verify with `node --test test/gaming-profile.test.js test/profile-storage.test.js test/profile-boundaries.test.js test/firestore-indexes.test.js`.
 For a second run with the official emulator, use the following from the repository root with
 the Firebase CLI and Java installed. The fixture accepts only loopback and the demo project.
 
 ```sh
-npx -y firebase-tools@latest emulators:exec --config firebase/firebase.json --only firestore --project demo-profile 'node --test test/gaming-profile.test.js'
+npx -y firebase-tools@latest emulators:exec --config firebase/firebase.json --only firestore --project demo-profile 'node --test test/profile-boundaries.test.js && node --test test/gaming-profile.test.js'
 ```
 
 On a disposable adult account compare the two endpoints, delete a result, leave and rejoin the

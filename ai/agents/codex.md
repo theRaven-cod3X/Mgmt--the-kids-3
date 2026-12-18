@@ -235,3 +235,23 @@ Use the current limits for new scores and server validation. Only saved worlds a
 `replayCap`. A historical run that went past today's limit needs its old 33, 66 or 132 cap to
 reconstruct its final cells. Earlier endings replay identically. Do not rewrite game digests, ledger
 entries or previous DAO book editions. The new DAO book edition updates the chain's replay budget.
+
+## Adult profile privacy and game history
+
+Keep the unlocked local player, private device snapshot, verified Share totals and wallet
+draft distinct. Local play never starts an upload. Only an explicit backup saves the latest
+solo counts and world badges, with no drawings, identifiers or play history in its payload.
+No score, receipt, DAO state or NFT preview can consume this self-reported snapshot.
+
+The server resolves ownership through the game session. SQLite and Firestore reject
+conflicting account bindings. Use a single account erase request. Removing optional details
+keeps published worlds and proofs, clears nicknames, private answers, wallet links and game
+activity, and leaves separately signed DAO membership intact. The website requests a
+generated DAO handle. A confirmed game only links to a verified wallet with explicit consent.
+The forum and wiki use separate generated aliases with unchanged per-client subjects.
+
+Keep the new private maps out of Firestore indexes. Test restores on disposable data, including
+historic duplicate wallet links, erasure retries, long histories and interrupted DAO departures.
+Use scripts/check-profile.cjs alongside the sharing, offline and shared-device browser checks.
+Live provider access, index activation, native-language review and the approved release are
+separate from local checks. The NFT profile is an off-chain preview only.
