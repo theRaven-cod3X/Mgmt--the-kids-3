@@ -41,20 +41,30 @@ test('no secret, real mnemonic or personal e-mail in any tracked file', () => {
   try { terms = privateTerms(process.env.PUBLICATION_DENYLIST, REPO); }
   catch { assert.fail('Private publication policy could not be loaded securely.'); }
   for (const file of files) {
-    if (!allowedGuide(file, '') || (/^ai\//i.test(file) && !lstatSync(REPO + file).isFile())) {
+    if (!allowedGuide(file, '')) {
       found.push('Unapproved agent file');
       continue;
     }
-    if (BINARY.test(file) || file === WORDLIST) continue;
+    if (unsafeText(file) || terms.some(term => file.toLowerCase().includes(term))) found.push('Private filename');
     let text;
-    try { text = readFileSync(`${REPO}${file}`, 'utf8'); } catch { continue; }
+    try {
+      if (!lstatSync(REPO + file).isFile()) {
+        found.push('Non-regular file in publication tree');
+        continue;
+      }
+      if (BINARY.test(file) || file === WORDLIST) continue;
+      text = readFileSync(REPO + file, 'utf8');
+    } catch {
+      found.push('Publication tree could not be fully inspected');
+      continue;
+    }
     if (!allowedGuide(file, text) || (file.startsWith('ai/') && text.includes('\0'))) found.push('Private material in public instructions');
-    if (text.includes('\0')) continue;
     if (unsafeText(text)) found.push('Private attribution, personal contact or referral');
     if (terms.length) {
-      const lower = (file + '\n' + text).toLowerCase();
+      const lower = text.toLowerCase();
       if (terms.some(term => lower.includes(term))) found.push('Private policy match');
     }
+    if (text.includes('\0')) continue;
     for (const [what, re] of PATTERNS) if (re.test(text)) found.push(what);
     // twelve or more BIP-39 words in a row, apart from the public test vectors
     const tokens = text.toLowerCase().match(/[a-z]+/g) || [];

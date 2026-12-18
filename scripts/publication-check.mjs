@@ -66,7 +66,7 @@ function branches() {
   for (const id of refs) {
     if (!sha.test(id)) throw new Error('invalid ref');
     try {
-      git(['grep', '-IqiE', 'referral_?code[[:space:]]*(=|%3d)', id, '--']);
+      git(['grep', '-IqiE', '(referral_?code|ref_?code|aff(iliate)?_?(id|code))[[:space:]]*(=|%3d)', id, '--']);
       count++;
     } catch (e) {
       if (/** @type {{status?: number}} */ (e).status !== 1) throw e;

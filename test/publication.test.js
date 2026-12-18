@@ -88,3 +88,34 @@ test('commit checks catch transient additions, author, committer and both time z
   writeFileSync(env.GITHUB_EVENT_PATH, JSON.stringify({ issue: { pull_request: {} }, comment: { body: sessionLink } }));
   assert.equal(run('--event'), 1);
 });
+
+test('GitHub review reaches later comment pages, refuses partial reads and only reports counts', t => {
+  const cwd = temp(t);
+  const fake = join(cwd, 'fake.mjs');
+  writeFileSync(fake, `
+    globalThis.fetch = async (url, opts) => {
+      if (url.origin !== 'https://api.github.com' || (opts.method || 'GET') !== 'GET' ||
+          opts.redirect !== 'error' || opts.headers.authorization !== 'Bearer synthetic-marker' ||
+          url.searchParams.get('per_page') !== '100') throw new Error('bad request');
+      const path = url.pathname.replace('/repos/test/private/', '');
+      const page = url.searchParams.get('page');
+      if (path === 'pulls' && url.searchParams.get('state') === 'all') return Response.json([{ number: 7 }]);
+      if (path === 'issues/7/comments') return Response.json([]);
+      if (path === 'pulls/7/reviews') return Response.json([{ body: null }]);
+      if (path !== 'pulls/7/comments') throw new Error('unexpected path');
+      if (page === '1') return Response.json(Array(100).fill({ body: 'ok' }));
+      if (page !== '2') throw new Error('unexpected page');
+      if (process.env.DENIED) return new Response('synthetic-marker', { status: 403 });
+      return Response.json([{ body: ${JSON.stringify(sessionLink)} }]);
+    };
+  `);
+  for (const denied of ['', '1']) {
+    const r = spawnSync(process.execPath, ['--import', fake, script, '--github', 'test/private'], {
+      cwd, env: { GH_TOKEN: 'synthetic-marker', DENIED: denied }, encoding: 'utf8',
+    });
+    assert.doesNotMatch(r.stdout + r.stderr, /synthetic-marker|session_fake/);
+    assert.equal(r.status, denied ? 2 : 1);
+    if (denied) assert.match(r.stderr, /audit incomplete/);
+    else assert.match(r.stdout, /PR #7 has 1 flagged entries/);
+  }
+});
