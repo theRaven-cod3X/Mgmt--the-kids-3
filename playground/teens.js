@@ -16,10 +16,31 @@ const board = createBoard({ mount: $('board'), size: SIZE, label: 'The board: si
   play.textContent = playing ? 'Pause' : 'Wake it up';
   play.classList.toggle('is-playing', playing);
   $('generation').textContent = String(generation);
-  $('alive').textContent = String(living(cells));
+  const count = living(cells);
+  $('alive').textContent = String(count);
+  if (count) $('board-hint').textContent = '';
 } });
-play.addEventListener('click', () => (board.playing ? board.pause() : board.play()));
-$('step').addEventListener('click', () => board.stepOnce());
+function ready() {
+  if (living(board.cells)) return true;
+  $('board-hint').textContent = 'Tap a square or choose Random start first.';
+  return false;
+}
+play.addEventListener('click', () => {
+  if (board.playing) board.pause();
+  else if (ready()) board.play();
+});
+$('step').addEventListener('click', () => { if (ready()) board.stepOnce(); });
+function backToBoard() {
+  const grid = $('board');
+  const square = grid.querySelector('[tabindex="0"]');
+  if (square instanceof HTMLElement) square.focus({ preventScroll: true });
+  grid.scrollIntoView({ block: 'center' });
+}
+for (const link of document.querySelectorAll('a[href="#board"]')) link.addEventListener('click', (event) => {
+  if (event instanceof MouseEvent && (event.ctrlKey || event.shiftKey || event.metaKey || event.altKey)) return;
+  event.preventDefault();
+  backToBoard();
+});
 $('surprise').addEventListener('click', () => board.surprise(0.3));
 $('clear').addEventListener('click', () => board.clear());
 speed.addEventListener('input', () => board.setPace(PACE[Number(speed.value) - 1] || PACE[2]));
@@ -27,7 +48,7 @@ for (const [key, shape] of Object.entries(SHAPES)) {
   const b = document.createElement('button');
   b.type = 'button'; b.className = 'btn shape';
   b.append(shape.name, Object.assign(document.createElement('small'), { textContent: shape.about }));
-  b.addEventListener('click', () => board.stamp(key));
+  b.addEventListener('click', () => { board.stamp(key); backToBoard(); });
   $('shapes').append(b);
 }
 
@@ -89,6 +110,7 @@ function choose(s, focus = true) {
   $('goal-hint').textContent = s.hint;
   /** @type {HTMLDetailsElement} */ (goal.querySelector('details')).open = false;
   said.textContent = solved.has(s.id) ? 'Solved already. Try another way, or another station.' : 'Make it on the board above, then check it.';
+  said.classList.toggle('is-solved', solved.has(s.id));
   if (focus) $('goal-title').focus();
 }
 choose(STATIONS[0], false);

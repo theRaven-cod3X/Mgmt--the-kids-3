@@ -45,13 +45,15 @@ const generationsWord = (/** @type {number} */ n) => `${n} ${n === 1 ? 'generati
 function show() {
   const { generations } = STAGES[world.stage];
   board.show(world.size, world.cells, mosaic(world), `The garden: ${sizeWords(world.size)}, step ${world.stage + 1} of ${STAGES.length}`);
-  progress.textContent = `Step ${world.stage + 1} of ${STAGES.length} · ${sizeWords(world.size)} · generation ${world.gen} of ${generations}`;
+  progress.textContent = `Step ${world.stage + 1} of ${STAGES.length} · ${world.size} × ${world.size} · generation ${world.gen} of ${generations}`;
   play.textContent = timer ? 'Pause' : 'Wake it up';
   play.classList.toggle('is-playing', !!timer);
+  const finish = world.done && (document.activeElement === play || document.activeElement === $('step'));
   play.hidden = world.done;
   /** @type {HTMLButtonElement} */ ($('step')).disabled = world.done;
   /** @type {HTMLButtonElement} */ ($('surprise')).disabled = world.done;
   growButton.hidden = !world.done || world.stage >= LAST;
+  if (finish) (growButton.hidden ? $('board') : growButton).focus();
   paintPlayers();
   paintStickers();
 }
@@ -110,13 +112,24 @@ $('clear').addEventListener('click', () => {
   if (timer) pause();
   world = newWorld(world.players); planter = 0; plantedNow = new Set(); keptId = null;
   says.textContent = 'A new world! Tap the squares to plant seeds. Then wake it up.';
-  paintKept(); show();
+  paintKept(); showGarden();
 });
+
+// A seed or a shape can be several screens away from the board.
+function showGarden() {
+  show();
+  $('board').focus({ preventScroll: true });
+  $('board').scrollIntoView({ block: 'center' });
+}
 
 /** Plants a drawing for the friend whose turn it is. @param {[number, number][]} shape */
 function plantShape(shape) {
   if (timer) pause();
-  if (!plant(world, shape, planter + 1)) { says.textContent = 'This step is over. Grow the world to plant more!'; return false; }
+  if (!plant(world, shape, planter + 1)) {
+    says.textContent = world.stage < LAST ? 'This step is over. Grow the world to plant more!' : 'Your world is finished. Start a new one to plant again!';
+    showGarden();
+    return false;
+  }
   world.gen = 0;
   return true;
 }
@@ -124,13 +137,18 @@ for (const key of ['block', 'blinker', 'glider', 'toad']) {
   const b = document.createElement('button');
   b.type = 'button'; b.className = 'btn shape';
   b.append(SHAPES[key].name, Object.assign(document.createElement('small'), { textContent: SHAPES[key].about }));
-  b.addEventListener('click', () => { if (plantShape(SHAPES[key].cells)) { says.textContent = `A ${SHAPES[key].name.toLowerCase()} is planted. Wake it up!`; show(); } });
+  b.addEventListener('click', () => { if (plantShape(SHAPES[key].cells)) { says.textContent = `A ${SHAPES[key].name.toLowerCase()} is planted. Wake it up!`; showGarden(); } });
   $('shapes').append(b);
 }
 
 // ---------- the friends: each an animal with a colour, taking turns on this device ----------
 const playersBox = $('players');
+let lastTurn = '';
 function paintPlayers() {
+  const turn = world.players.join(',') + ':' + planter;
+  if (turn === lastTurn) return;
+  lastTurn = turn;
+  const choosing = playersBox.contains(document.activeElement);
   playersBox.replaceChildren(...world.players.map((key, i) => {
     const animal = byKey(key), b = document.createElement('button');
     b.type = 'button'; b.className = 'player';
@@ -156,6 +174,7 @@ function paintPlayers() {
     });
     playersBox.append(add);
   }
+  if (choosing) playersBox.getElementsByTagName('button')[planter]?.focus();
 }
 
 // ---------- the animal seeds ----------
@@ -169,7 +188,7 @@ seeds.forEach((animal, i) => {
     if (!plantShape(cellsOf(animal.rows))) return;
     plantedNow.add(animal.key);
     says.textContent = i === 0 && year ? `The ${animal.name} is this year’s animal! Wake it up to see it grow.` : `A ${animal.name} seed! Wake it up to see it grow.`;
-    show();
+    showGarden();
   });
   $('seeds').append(b);
 });
@@ -238,7 +257,7 @@ function paintKept() {
 function load(w, id) {
   world = w; keptId = id; planter = 0; plantedNow = new Set();
   if (!world.players.length) world.players.push(seeds[0].key);
-  paintKept(); show();
+  paintKept(); showGarden();
 }
 
 // ---------- a world file for a friend's device: made here, saved where the child saves it, opened here ----------

@@ -17,25 +17,32 @@
   <header class="top">
     <div class="pip" id="pip"></div>
     <h1>Pip's workshop</h1>
+    <p class="vn-note"><span>Pip the Bot is coming.</span></p>
   </header>
-  <p class="vn-note">Pip the Bot is coming.</p>
-  <p class="season" id="season"></p>
-  <p class="lead">The Game of Life has three rules and no players. You choose how it starts. The rules do the rest.</p>
+  <p class="lead">Tap squares or try a random start.</p>
   <noscript><p class="verdict">The workshop needs JavaScript to run the rules.</p></noscript>
   <div class="split">
     <section aria-label="The board">
-      <div id="board"></div>
+      <div id="board" aria-describedby="board-keys"></div>
+      <p class="sr" id="board-keys">Use the arrow keys to move. Press Space or Enter to change a square.</p>
       <p class="facts"><span>Generation</span> <b id="generation">0</b> <span>Alive</span> <b id="alive">0</b></p>
-      <div class="controls">
+      <p class="soft" id="board-hint" role="status"></p>
+      <div class="controls board-actions">
         <button class="btn go has-icon icon-play" id="play" type="button">Wake it up</button>
         <button class="btn" id="step" type="button">One step</button>
         <button class="btn" id="surprise" type="button">Random start</button>
         <button class="btn cancel" id="clear" type="button">Clear</button>
       </div>
       <label class="speed">Speed <input id="speed" type="range" min="1" max="5" value="3" step="1"></label>
-      <!-- The puzzles come right under the board: pick a station, read its riddle, make the shape, check it. -->
-      <h2 id="stations-title"><span aria-hidden="true">🧩</span> Twelve stations</h2>
-      <p>Twelve stations on Pip’s way from Mars to Earth, one for each animal of the zodiac, and a puzzle waits at each. Pick a station, make its shape on the board, and check it. The rules decide, and every puzzle you solve helps him land.</p>
+      <nav class="workshop-links" aria-label="Workshop activities">
+        <a href="#predict">Predict</a>
+        <a href="#stations-title">Puzzles</a>
+        <a href="#patterns">Patterns</a>
+        <a href="#goal-title">My puzzle</a>
+      </nav>
+      <h2 id="stations-title" tabindex="-1"><span aria-hidden="true">🧩</span> Twelve stations</h2>
+      <p class="season" id="season"></p>
+      <p>Pick an animal and read its puzzle. Make the shape on the board, then come back to check it.</p>
       <ol class="stations" id="stations" aria-labelledby="stations-title"></ol>
       <p class="soft">Your stamps stay only until you close the page. Nothing is kept.</p>
       <div class="goal" id="goal">
@@ -43,18 +50,19 @@
         <p class="goal-myth" id="goal-myth"></p>
         <p class="goal-task" id="goal-task"></p>
         <details class="goal-hint"><summary>A hint</summary><p id="goal-hint"></p></details>
-        <div class="controls"><button class="btn check" id="check" type="button">Check my board</button></div>
+        <div class="controls"><a class="btn" href="#board">Back to board</a><button class="btn check" id="check" type="button">Check my board</button></div>
         <p class="verdict" id="goal-said" role="status"></p>
       </div>
     </section>
     <section>
-      <h2><span aria-hidden="true">🔮</span> Make a prophecy</h2>
-      <p>Draw a start, or pick a pattern. Then say how it ends. This is the game Pip plays with adults.</p>
+      <h2 id="predict" tabindex="-1"><span aria-hidden="true">🔮</span> Make a prophecy</h2>
+      <p>Draw a start or choose a pattern. Will any squares stay alive?</p>
       <div class="controls">
         <button class="btn" id="lives" type="button">Life goes on</button>
         <button class="btn" id="dies" type="button">It dies out</button>
       </div>
       <p class="verdict" id="verdict" role="status">No prophecy yet.</p>
+      <a class="board-return" href="#board">Back to board</a>
       <h2>The three rules</h2>
       <ol class="rules">
         <li>A living square with two or three living neighbours stays alive.</li>
@@ -62,7 +70,7 @@
         <li>Every other square is empty in the next generation.</li>
       </ol>
       <p>Each square has eight neighbours. This board wraps: what leaves on one side comes back on the other.</p>
-      <h2>Patterns to try</h2>
+      <h2 id="patterns" tabindex="-1">Patterns to try</h2>
       <div class="shapes" id="shapes"></div>
       <h2>Why it matters</h2>
       <p>John Conway invented the game in 1970. Nobody steers it, yet people have built clocks, spaceships and even working computers inside it. Simple rules can make very complicated worlds.</p>
