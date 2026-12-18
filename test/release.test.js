@@ -111,7 +111,7 @@ test('erasing an account takes the DAO profile of its proven wallet with it, and
     const mine = wallet(), theirs = wallet();
     assert.equal((await t.join(mine, me.session)).status, 201);
     assert.equal((await t.join(theirs, other.session)).status, 201);
-    await t.call('POST', '/mosaics', { ...GAME, wallet: mine.address }, me.session);
+    await t.call('POST', '/mosaics', { ...GAME, linkWallet: true, wallet: mine.address }, me.session);
     const gone = await (await t.call('DELETE', '/account', undefined, me.session)).json();
     assert.deepEqual([gone.erased, gone.dao], [1, true]);
     assert.equal((await fetch(`${t.base}/dao/profiles/${mine.address}`)).status, 404, 'the erased player is no longer listed');
@@ -130,7 +130,7 @@ test('a signed-in player can download everything kept about them, and nobody els
     const me = await t.signUp('g-1'), other = await t.signUp('g-2');
     const w = wallet();
     assert.equal((await t.join(w, me.session)).status, 201);
-    await t.call('POST', '/mosaics', { ...GAME, wallet: w.address, answers: { ageGroup: '25-44' } }, me.session);
+    await t.call('POST', '/mosaics', { ...GAME, linkWallet: true, wallet: w.address, answers: { ageGroup: '25-44' } }, me.session);
     await t.call('POST', '/mosaics', GAME, me.session);
     await t.call('POST', '/mosaics', GAME, other.session);
     assert.equal((await t.call('GET', '/account/export')).status, 401);
@@ -179,14 +179,14 @@ for (const [name, makeStore] of [['SQLite', () => createSqliteStore({ dbPath: ':
     try {
       const me = await t.signUp('g-1'), mine = wallet(), second = wallet(), someoneElses = wallet();
       // typing an address proves nothing: the game is kept without it
-      const claimed = await (await t.call('POST', '/mosaics', { ...GAME, wallet: someoneElses.address }, me.session)).json();
+      const claimed = await (await t.call('POST', '/mosaics', { ...GAME, linkWallet: true, wallet: someoneElses.address }, me.session)).json();
       assert.equal(claimed.crypto, false);
       // joining the DAO takes a signature from the wallet, and a session
       assert.equal((await t.join(mine)).status, 401);
       assert.equal((await t.join(mine, me.session)).status, 201);
-      const proven = await (await t.call('POST', '/mosaics', { ...GAME, wallet: mine.address }, me.session)).json();
+      const proven = await (await t.call('POST', '/mosaics', { ...GAME, linkWallet: true, wallet: mine.address }, me.session)).json();
       assert.equal(proven.crypto, true);
-      assert.equal((await (await t.call('POST', '/mosaics', { ...GAME, wallet: someoneElses.address }, me.session)).json()).crypto, false);
+      assert.equal((await (await t.call('POST', '/mosaics', { ...GAME, linkWallet: true, wallet: someoneElses.address }, me.session)).json()).crypto, false);
       // one wallet per player: a second one is refused until the first has left
       const refused = await t.join(second, me.session);
       assert.equal(refused.status, 409);
