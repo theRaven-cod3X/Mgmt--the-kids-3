@@ -11,7 +11,7 @@
     { "collectionGroup": "mosaics", "fieldPath": "big", "indexes": [] },
     { "collectionGroup": "mosaics", "fieldPath": "levels", "indexes": [] },
     { "collectionGroup": "mosaics", "fieldPath": "delete_hash", "indexes": [] },
-    { "collectionGroup": "mosaics", "fieldPath": "wallet", "indexes": [] },
+    { "collectionGroup": "mosaics", "fieldPath": "wallet", "indexes": [{ "queryScope": "COLLECTION", "order": "ASCENDING" }] },
     { "collectionGroup": "mosaics", "fieldPath": "proof", "indexes": [] },
     { "collectionGroup": "mosaics", "fieldPath": "end_state", "indexes": [] }
   ]
