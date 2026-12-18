@@ -30,7 +30,11 @@ test('a private export previews only games shared under a currently proven DAO w
   await sign('join');
   assert.deepEqual((await download()).worldPreview.worlds, []);
   const shared = await (await pipPost(api, '/mosaics', body, session)).json();
-  const { worldPreview } = await download();
+  const { worldPreview, dao } = await download();
+  assert.match(dao.joinedAt, /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/);
+  assert.equal(dao.joinedAt, (await store.getProfile(dao.address)).joinedAt);
+  const profile = await (await fetch(api + '/dao/profiles/' + wallet.address)).json();
+  assert.equal(profile.joinedAt, dao.joinedAt.slice(0, 10));
   assert.equal(worldPreview.minted, false);
   assert.equal(worldPreview.network, 'off-chain');
   assert.deepEqual(worldPreview.worlds.map(w => w.id), [shared.id]);

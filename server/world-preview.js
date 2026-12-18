@@ -3,7 +3,7 @@
 import { isCosmosAddress } from '../public/bech32.js';
 import { boardMetadata, growBoard, newBoard } from '../public/governance.js';
 import { MAX_LEVEL, sizes } from '../public/life.js';
-import { gameProof } from './dao.js';
+import { validGameProof } from './dao.js';
 
 /** @typedef {import('./types.js').Game} Game */
 const gameId = /^L-[A-Z2-9]{6}$/;
@@ -21,7 +21,7 @@ function eligible(g, wallet) {
     typeof g.alive === 'boolean' && (g.guess === 'lives' || g.guess === 'dies') &&
     typeof g.small === 'string' && g.small.length === small * small && !/[^01]/.test(g.small) &&
     typeof g.big === 'string' && g.big.length === big * big && !/[^01]/.test(g.big) &&
-    g.proof === gameProof(g);
+    validGameProof(g);
 }
 
 /** Charter VIII. Keep one board per root and only the unambiguous prefix of its history.

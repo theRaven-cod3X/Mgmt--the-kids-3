@@ -6,7 +6,7 @@ import path from 'node:path';
 import { randomInt } from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
 import { changeTotals, readTotals } from '../gaming-profile.js';
-import { gameProof } from '../dao.js';
+import { dayProof, gameProof } from '../dao.js';
 
 /** @typedef {import('../types.js').Game} Game */
 /** @typedef {import('../types.js').Profile} Profile */
@@ -136,7 +136,10 @@ export function createSqliteStore({ dbPath }) {
   for (const name of ['team', 'wallet', 'gaming_profile']) if (!accountColumns.includes(name)) db.exec(`ALTER TABLE accounts ADD COLUMN ${name} TEXT`);
   // Games saved before fingerprints existed get theirs now, once.
   for (const r of /** @type {GameRow[]} */ (db.prepare('SELECT * FROM mosaics WHERE proof IS NULL').all())) {
-    const proof = gameProof(/** @type {Game} */ (toGame(r)));
+    const game = /** @type {Game} */ (toGame(r));
+    // A restore might already include the original receipt in the ledger.
+    const entry = db.prepare('SELECT proof FROM ledger WHERE id = ?').get(r.id);
+    const proof = entry && entry.proof === gameProof(game) ? entry.proof : dayProof(game);
     db.prepare('UPDATE mosaics SET proof = ? WHERE id = ?').run(proof, r.id);
     db.prepare('INSERT OR IGNORE INTO ledger (id, day, proof) VALUES (?, ?, ?)').run(r.id, r.created_at.slice(0, 10), proof);
   }
@@ -184,12 +187,17 @@ export function createSqliteStore({ dbPath }) {
       });
     },
     async getGame(id) { return toGame(/** @type {GameRow | undefined} */ (db.prepare('SELECT * FROM mosaics WHERE id = ?').get(id))); },
-    async listGames({ before = '9999', limit = 24, kinds = [] } = {}) {
-      const rows = /** @type {GameRow[]} */ (db.prepare(`SELECT * FROM mosaics WHERE created_at < ?${kindFilter(kinds)} ORDER BY created_at DESC, id DESC LIMIT ?`).all(before, limit));
+    async listGames({ before = '9999', after, limit = 24, kinds = [] } = {}) {
+      const cursor = after ? '(created_at, id) < (?, ?) AND ' : '';
+      const rows = /** @type {GameRow[]} */ (db.prepare(`SELECT * FROM mosaics WHERE ${cursor}created_at < ?${kindFilter(kinds)} ORDER BY created_at DESC, id DESC LIMIT ?`)
+        .all(...(after ? [after.createdAt, after.id] : []), before, limit));
       return /** @type {Game[]} */ (rows.map(toGame));
     },
-    async gamesOf(tag, limit = 5000) {
-      return /** @type {Game[]} */ ((/** @type {GameRow[]} */ (db.prepare('SELECT * FROM mosaics WHERE player_tag = ? ORDER BY created_at DESC, id DESC LIMIT ?').all(tag, limit))).map(toGame));
+    async gamesOf(tag, limit = 5000, after) {
+      const cursor = after ? ' AND (created_at, id) < (?, ?)' : '';
+      const rows = /** @type {GameRow[]} */ (db.prepare(`SELECT * FROM mosaics WHERE player_tag = ?${cursor} ORDER BY created_at DESC, id DESC LIMIT ?`)
+        .all(tag, ...(after ? [after.createdAt, after.id] : []), limit));
+      return /** @type {Game[]} */ (rows.map(toGame));
     },
     async deleteGame(id) {
       return tx(() => {

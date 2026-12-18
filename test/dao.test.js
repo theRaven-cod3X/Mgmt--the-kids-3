@@ -109,11 +109,14 @@ test('the ledger: each game’s fingerprint can be recomputed from the gallery a
   try {
     const games = [];
     for (const guess of ['lives', 'dies', 'lives']) games.push(await (await fetch(base + '/mosaics', { method: 'POST', body: JSON.stringify({ small: block, big: '0'.repeat(256), guess }) })).json());
-    const day = games[0].createdAt.slice(0, 10);
+    const day = games[0].createdAt;
+    assert.match(day, /^\d{4}-\d\d-\d\d$/);
     const ledger = await (await fetch(`${base}/ledger/${day}`)).json();
     assert.deepEqual([ledger.day, ledger.games, ledger.closed, ledger.algorithm], [day, 3, false, 'violent-night/merkle/v1']);
     for (const g of games) {
       const shown = await (await fetch(`${base}/mosaics/${g.id}`)).json();
+      assert.equal(shown.createdAt, day);
+      assert.equal(shown.legacyProof, undefined);
       assert.equal(gameProof(shown), g.proof, 'anyone can recompute the fingerprint from what the gallery shows');
       const proof = await (await fetch(`${base}/ledger/proof/${g.id}`)).json();
       assert.equal(proof.root, ledger.root);
@@ -155,7 +158,7 @@ test('joining and leaving the DAO takes a fresh wallet signature, and only publi
     assert.equal(joined.status, 201);
     const profile = await joined.json();
     assert.deepEqual(Object.keys(profile).sort(), ['address', 'handle', 'joinedAt', 'name']);
-    assert.deepEqual([profile.address, profile.name, profile.joinedAt], [ada.address, 'Ada', '2026-12-13T10:00:00.000Z']);
+    assert.deepEqual([profile.address, profile.name, profile.joinedAt], [ada.address, 'Ada', '2026-12-13']);
     assert.match(profile.handle, /^[A-Z][a-z]+ [A-Z][a-z]+ \d\d$/);
     assert.deepEqual(await (await fetch(`${base}/dao/profiles/${ada.address}`)).json(), profile);
 
@@ -170,11 +173,12 @@ test('joining and leaving the DAO takes a fresh wallet signature, and only publi
     const again = await challenge(ada.address, 'join');
     const rejoined = await put(ada.address, { nonce: again.nonce, publicKey: ada.publicKey, signature: ada.sign(again.message) });
     assert.equal(rejoined.status, 200);
-    assert.deepEqual([(await rejoined.json()).joinedAt], ['2026-12-13T10:00:00.000Z']);
+    assert.equal((await rejoined.json()).joinedAt, '2026-12-13');
 
     const exported = await (await fetch(`${base}/dao/export`)).json();
     assert.equal(exported.format, 'violent-night-dao/v1');
-    assert.deepEqual(exported.profiles.map((p) => [p.address, p.publicKey]), [[ada.address, ada.publicKey]]);
+    assert.equal(exported.exportedAt, '2026-12-13');
+    assert.deepEqual(exported.profiles.map((p) => [p.address, p.publicKey, p.joinedAt]), [[ada.address, ada.publicKey, '2026-12-13']]);
 
     // Leaving needs its own signature, for the leave words.
     const leave = await challenge(ada.address, 'leave');

@@ -35,7 +35,9 @@ export interface Game {
   profileVersion?: 1; // counted by the private profile, never supplied by a client
 }
 
-export interface GameQuery { before?: string; limit?: number; kinds?: string[] }
+/** Exclusive position in newest-first order. A timestamp alone can match many games. */
+export interface GameCursor { createdAt: string; id: string }
+export interface GameQuery { before?: string; after?: GameCursor; limit?: number; kinds?: string[] }
 
 // ---------- the ledger ----------
 export interface LedgerEntry { id: string; proof: string }
@@ -106,7 +108,7 @@ export interface Store {
   getGame(id: string): Promise<Game | null>;
   listGames(query?: GameQuery): Promise<Game[]>;
   /** One player's own games, newest first: for their copy of what is kept (GDPR Art. 15 and 20). */
-  gamesOf(tag: string, limit?: number): Promise<Game[]>;
+  gamesOf(tag: string, limit?: number, after?: GameCursor): Promise<Game[]>;
   deleteGame(id: string): Promise<boolean>;
   erasePlayer(tag: string): Promise<number>;
   reserveUserId(at: string): Promise<string>;
@@ -157,7 +159,11 @@ export type DocData = { [field: string]: FirestoreValue };
 export interface FirestoreDoc<T = DocData> { id: string; data: T }
 // ['field', '==', value], or { or: [...] }
 export type Condition = ([string, string, FirestoreValue] & { or?: undefined }) | { or: Condition[] };
-export interface FirestoreQuery { collection: string; where?: Condition[]; orderBy?: [string, string][]; limit?: number }
+export interface FirestoreQuery {
+  collection: string; where?: Condition[]; orderBy?: [string, string][]; limit?: number;
+  /** One value per orderBy field. Supply the document ID for __name__. */
+  startAfter?: FirestoreValue[];
+}
 export interface FirestoreWrite {
   path: string;
   set?: { [field: string]: FirestoreValue | undefined };

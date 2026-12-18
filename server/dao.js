@@ -62,7 +62,8 @@ export function daoMessage({ action, address, nonce, name, uri, issuedAt, expire
 }
 
 // ---------- game fingerprints and the daily ledger ----------
-// A game's fingerprint covers everything public about it. Anyone can recompute it from the gallery and replay the game.
+// The v1/v2 field order is unchanged. For new games the final field is a public UTC day.
+// Historical ledger entries used a precise time, still available to the player in a private export.
 // A continued world (level 1 and up) also names the world it grew from, which has its own fingerprint.
 /** @typedef {Pick<import('./types.js').Game, 'id' | 'parentId' | 'level' | 'small' | 'big' | 'guess' | 'alive' | 'generations' | 'createdAt'>} ProvenGame */
 /** @param {ProvenGame} game @returns {string} */
@@ -71,6 +72,20 @@ export function gameProof(game) {
     ? ['violent-night/game/v2', game.id, game.parentId, game.level, game.small, game.big, game.guess, game.alive ? 1 : 0, game.generations, game.createdAt]
     : ['violent-night/game/v1', game.id, game.small, game.big, game.guess, game.alive ? 1 : 0, game.generations, game.createdAt];
   return sha256(lines.join('\n')).toString('hex');
+}
+
+/** @param {ProvenGame} game */
+export function dayProof(game) {
+  return gameProof({ ...game, createdAt: game.createdAt.slice(0, 10) });
+}
+
+/** Accept original receipts without rewriting their Merkle roots.
+ * @param {ProvenGame & { proof: string }} game */
+export function validGameProof(game) {
+  if (typeof game.createdAt !== 'string') return false;
+  const at = Date.parse(game.createdAt);
+  return Number.isFinite(at) && new Date(at).toISOString() === game.createdAt &&
+    (game.proof === dayProof(game) || game.proof === gameProof(game));
 }
 
 // Check the original spelling before decoding. Buffer.from(..., 'hex') silently

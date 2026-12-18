@@ -17,6 +17,7 @@ import { REPORT_REF, REPORT_STATUSES } from './reports.js';
  * @property {number} generations
  * @property {string} levels one digit per cell, 0 to 4
  * @property {string} createdAt
+ * @property {boolean} [legacyProof] The original proof requires a private timestamp.
  * @property {string} proof
  * @property {boolean} crypto
  * @property {string | null} name
@@ -81,7 +82,7 @@ const pipCount = (v) => typeof v === 'number' && count(v) && v <= 5;
 /** @param {unknown} v */
 const pipDay = (v) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && Number.isFinite(Date.parse(v)) && new Date(v).toISOString().slice(0, 10) === v;
 /** One game as anyone may see it. @param {unknown} m */
-const isMosaic = (m) => isObject(m) && text(m.id) && GAME_ID.test(/** @type {string} */ (m.id)) && (m.guess === 'lives' || m.guess === 'dies') && typeof m.alive === 'boolean'
+const isMosaic = (m) => isObject(m) && (m.legacyProof === undefined || m.legacyProof === true) && text(m.id) && GAME_ID.test(/** @type {string} */ (m.id)) && (m.guess === 'lives' || m.guess === 'dies') && typeof m.alive === 'boolean'
   && m.right === ((m.guess === 'lives') === m.alive) && count(m.generations) && text(m.levels, 20_000) && LEVELS.test(/** @type {string} */ (m.levels))
   && text(m.proof) && HEX64.test(/** @type {string} */ (m.proof)) && typeof m.crypto === 'boolean' && textOrNull(m.name, 40) && textOrNull(m.userId, 20) && textOrNull(m.team, 10) && textOrNull(m.parent, 20);
 /** @type {Record<string, (answer: unknown) => boolean>} */
@@ -91,7 +92,7 @@ export const SHAPES = {
     isObject(w) && typeof w.id === 'string' && GAME_ID.test(w.id) && isFacts(w.facts) && isObject(w.facts) && w.facts.schema === 1 &&
     (w.root === null || (typeof w.root === 'string' && GAME_ID.test(w.root)))),
   saved: (a) => isMosaic(a) && isObject(a) && text(a.deleteToken) && TOKEN.test(/** @type {string} */ (a.deleteToken)) && textOrNull(a.pip, 400) && (a.facts === undefined || isFacts(a.facts)),
-  page: (a) => isObject(a) && Array.isArray(a.mosaics) && a.mosaics.length <= 50 && a.mosaics.every(isMosaic) && textOrNull(a.next, 40),
+  page: (a) => isObject(a) && Array.isArray(a.mosaics) && a.mosaics.length <= 50 && a.mosaics.every(isMosaic) && textOrNull(a.next, 64),
   config: (a) => isObject(a) && textOrNull(a.turnstileSiteKey, 200) && textOrNull(a.googleClientId, 200) && typeof a.accountsRequired === 'boolean' && (a.firebaseAuth === undefined || a.firebaseAuth === true),
   verdict: (a) => isObject(a) && ['possibly-human', 'unverified', 'ai', 'unchecked'].includes(/** @type {string} */ (a.verdict)) && textOrNull(a.proof, 200),
   signIn: (a) => isObject(a) && text(a.session) && SESSION.test(/** @type {string} */ (a.session)) && text(a.expiresAt, 40) && text(a.tag) && PLAYER_TAG.test(/** @type {string} */ (a.tag))

@@ -1,3 +1,4 @@
+import { checkGame } from './fair-play.js';
 import { N, step, place, population, createWorld, createPreview, mosaic, newGameId, placeContinued, sizes, MAX_LEVEL, colorOf, fromDigits, endState, shrinkLevels } from './life.js';
 import { nextSquare, zoomBoard } from './zoomboard.js';
 import { MOODS, moodOf, faceEl } from './faces.js';
@@ -79,6 +80,7 @@ function voiceDay(day) {
  * @property {boolean} [shared]
  * @property {string | null} [end]
  * @property {string} [proof]
+ * @property {boolean} [legacyProof]
  * @property {boolean} [alive]
  * @property {boolean} [crypto]
  * @property {boolean} [versus]
@@ -2300,8 +2302,9 @@ const pages = {
         /** @type {HTMLButtonElement} */ (check).disabled = true; verdict.textContent = t('Checking…');
         try {
           const ok = await checkGame(full);
-          verdict.className = ok ? 'hint alive' : 'error';
-          verdict.textContent = ok ? t('Fair: replayed on this device with the same outcome, and found in the ledger for {day}.', { day: ok.day }) : t('This game did not check out.');
+          verdict.className = ok ? (ok.limited ? 'soft' : 'hint alive') : 'error';
+          verdict.textContent = ok && ok.limited ? t('Replay and ledger match. An older fingerprint cannot be verified.')
+            : ok ? t('Fair: replayed on this device with the same outcome, and found in the ledger for {day}.', { day: ok.day }) : t('This game did not check out.');
           if (ok && ok.anchor) verdict.append(' ' + t('That day is written on {chain}.', { chain: ok.anchor.chainId }) + ' ', ok.anchor.url ? el('a', { href: ok.anchor.url, target: '_blank', rel: 'noopener', text: t('See it on the chain') }) : '');
         } catch { verdict.className = 'soft'; verdict.textContent = t('The check could not run right now. Try again later.'); }
         /** @type {HTMLButtonElement} */ (check).disabled = false;
@@ -2944,41 +2947,6 @@ function daoBook() {
   return box;
 }
 
-// ---------- fair play ----------
-// Anyone can check a game: its fingerprint is recomputed here, the game is replayed here, and the fingerprint is followed
-// up the day's Merkle tree to the root the server publishes (and the DAO chain can anchor). Returns the ledger entry, or false.
-/** @param {Uint8Array} bytes */
-const hex = (bytes) => [...bytes].map((x) => x.toString(16).padStart(2, '0')).join('');
-/** @param {string} h */
-const fromHex = (h) => Uint8Array.from(/** @type {RegExpMatchArray} */ (h.match(/../g)), (x) => parseInt(x, 16));
-/** @param {Uint8Array<ArrayBuffer>} bytes */
-const sha256 = async (bytes) => new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
-// Replays a game exactly as it was played, following a continued world back to the first one.
-// Returns the finished run when the fingerprint and the outcome match, otherwise null.
-/** @param {Mosaic} m @param {number} [depth] @returns {Promise<World | null>} */
-async function replayChecked(m, depth = 0) {
-  if (depth > MAX_LEVEL) return null;
-  const lines = m.level ? ['violent-night/game/v2', m.id, m.parent, m.level, m.small, m.big, m.guess, m.alive ? 1 : 0, m.generations, m.createdAt]
-    : ['violent-night/game/v1', m.id, m.small, m.big, m.guess, m.alive ? 1 : 0, m.generations, m.createdAt];
-  if (hex(await sha256(new TextEncoder().encode(lines.join('\n')))) !== m.proof) return null;
-  let start;
-  if (m.level) {
-    const parent = await api.getMosaic(/** @type {string} */ (m.parent)), parentRun = await replayChecked(parent, depth + 1);
-    if (!parentRun || endState(parentRun) !== parent.end) return null;
-    start = placeContinued(parentRun.board, fromDigits(/** @type {string} */ (m.small)), fromDigits(/** @type {string} */ (m.big)), m.level, colorOf(m.team));
-  } else start = place(fromDigits(/** @type {string} */ (m.small)), fromDigits(/** @type {string} */ (m.big)), colorOf(m.team));
-  const { board: size, cap } = sizes(m.level || 0);
-  const run = createWorld(start, size, cap).finish();
-  return run.alive === m.alive && run.gen === m.generations && ((m.guess === 'lives') === run.alive) === m.right ? run : null;
-}
-/** @param {Mosaic} m @returns {Promise<import('./api.js').LedgerProof | false>} */
-async function checkGame(m) {
-  if (!(await replayChecked(m))) return false;
-  const entry = await api.ledgerProof(m.id);
-  let node = await sha256(Uint8Array.from([0, ...fromHex(/** @type {string} */ (m.proof))]));
-  for (const step_ of entry.path) node = await sha256(Uint8Array.from([1, ...(step_.side === 'left' ? [...fromHex(step_.hash), ...node] : [...node, ...fromHex(step_.hash)])]));
-  return hex(node) === entry.root ? entry : false;
-}
 // The play button in a gallery game: runs the game from its start on the detail board, and pauses it.
 /** @param {BoardView} view @param {Uint8Array | null} grid @param {number} size @param {number} level */
 function galleryPlayer(view, grid, size, level) {

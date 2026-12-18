@@ -12,6 +12,8 @@ import { createRun, createWorld, mosaic, newGameId, place, placeContinued, sizes
 import { gamingProfile } from './gaming-profile.js';
 import { worldPreview } from './world-preview.js';
 import { measureWorld } from './world-measurements.js';
+import { galleryPage } from './game-pages.js';
+import { galleryCursor } from './gallery-cursor.js';
 import { worldFacts } from '../public/traits.js';
 import { accessPolicy, firebaseAccess } from './firebase-access.js';
 import { APP_ORIGINS, adultOrigin, adultSurface } from './adult-origin.js';
@@ -37,7 +39,7 @@ import { addressBytes, withPrefix } from '../public/bech32.js';
 import { createSqliteStore } from './storage/sqlite.js';
 import { createNicknameAi, createNicknameGate } from './nickname.js';
 import { createAccounts, createGoogleVerifier, createTurnstile, verdictSigner } from './auth.js';
-import { daoMessage, dayLedger, gameProof, merklePath, verifyMerklePath, verifyWalletSignature } from './dao.js';
+import { daoMessage, dayLedger, dayProof, gameProof, merklePath, verifyMerklePath, verifyWalletSignature } from './dao.js';
 
 /** @typedef {import('node:http').IncomingMessage} ServerRequest */
 /** @typedef {import('node:http').ServerResponse} ServerReply */
@@ -230,6 +232,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
   if (pipGrant && !lastingSecret) throw new Error('Testnet chat grants require a lasting ACCOUNT_SECRET.');
   if (firebase && !lastingSecret) throw new Error('Firebase Auth requires a lasting ACCOUNT_SECRET.');
   const accountSecret = lastingSecret ? givenSecret : randomBytes(32).toString('hex');
+  const cursor = galleryCursor(accountSecret);
   const verdicts = verdictSigner(accountSecret);
   const accounts = createAccounts({ store, secret: accountSecret, now });
   // Request limiting keeps addresses in memory for a minute. They are never written to storage or a log.
@@ -489,7 +492,8 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
   /** @param {string | null | undefined} name @param {Hidden} h @returns {string | null} */
   const shownName = (name, h) => (name && !h.names.has(nameKey(name)) ? name : null);
   /** @param {Game} g @param {Hidden} h */
-  const publicRow = (g, h) => ({ id: g.id, guess: g.guess, alive: g.alive, right: g.right, generations: g.generations, levels: g.levels, createdAt: g.createdAt,
+  const publicRow = (g, h) => ({ id: g.id, guess: g.guess, alive: g.alive, right: g.right, generations: g.generations, levels: g.levels, createdAt: g.createdAt.slice(0, 10),
+    ...(g.createdAt.length > 10 && g.proof === gameProof(g) ? { legacyProof: true } : {}),
     proof: g.proof, crypto: g.crypto, name: g.isPublic ? shownName(g.publicName, h) : null, userId: g.isPublic ? g.userId : null,
     level: g.level, size: g.size, parent: g.parentId, team: g.team });
   // The gallery: big worlds come shrunk to 32 x 32 and without their drawings; one game in full comes with both, and how it ended.
@@ -616,7 +620,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
         tag, value: oneOf(VALUES, answers.value), crypto: !!wallet, isPublic: !!publicName, publicName,
         parentId: parent ? parent.id : null, level, size, team, userId, end: endState(run),
       };
-      game.proof = gameProof(game);
+      game.proof = dayProof(game);
       // Share is a per-result action in the adult game. An age answer is optional.
       const facts = worldFacts(run, start);
       if (signedIn && site && (origin === site || APP_ORIGINS.has(origin))) {
@@ -649,12 +653,16 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
     }
 
     // The gallery, newest first. ?kinds=crypto,public shows only games from wallet players, public profiles, or either.
-    // Worlds hidden by reports are left out; the next page still starts after the last game read.
+    // A precise, user-selected cutoff would let callers narrow down a game's time.
+    // Only whole days and authenticated cursors are valid public positions.
     if (parts[1] === 'mosaics' && parts.length === 2 && req.method === 'GET') {
-      const before = url.searchParams.get('before') || '9999';
-      const kinds = String(url.searchParams.get('kinds') || '').split(',').filter((k) => k === 'crypto' || k === 'public');
-      const games = await store.listGames({ before, limit: 24, kinds }), h = await hiddenNow();
-      return send(res, 200, { mosaics: games.filter((g) => !h.worlds.has(g.id)).map((g) => listed(g, h)), next: games.length === 24 ? games[23].createdAt : null });
+      const before = url.searchParams.get('before');
+      const position = !before || before === '9999' ? {} : calendarDay(before) ? { before } : cursor.open(before);
+      if (!position) return send(res, 400, { error: 'Invalid gallery position.' });
+      const kinds = [...new Set((url.searchParams.get('kinds') || '').split(',').filter(k => k === 'crypto' || k === 'public'))];
+      const h = await hiddenNow();
+      const { games, next } = await galleryPage(store, { ...position, kinds }, h.worlds, () => res.destroyed);
+      return send(res, 200, { mosaics: games.map(g => listed(g, h)), next: cursor.seal(next) });
     }
 
     if (parts[1] === 'mosaics' && parts.length === 3) {
@@ -1061,7 +1069,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
       };
       const h = await hiddenNow();
       /** @param {import('./types.js').Profile} p */
-      const shown = (p) => ({ address: p.address, handle: p.handle, name: shownName(p.name, h), joinedAt: p.joinedAt });
+      const shown = (p) => ({ address: p.address, handle: p.handle, name: shownName(p.name, h), joinedAt: p.joinedAt.slice(0, 10) });
       // Join (PUT) or leave (DELETE). The address in the path must be the one the signed challenge was made for.
       if (parts[2] === 'profiles' && parts.length === 4) {
         const address = parts[3], canonical = account(address);
@@ -1111,7 +1119,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
           const admin = url.searchParams.get('admin');
           return send(res, 200, { admin: admin && addressBytes(admin) ? admin : null, members: profiles.map((p) => ({ addr: withPrefix(p.address, prefix), weight: 1 })) });
         }
-        return send(res, 200, { format: 'violent-night-dao/v1', exportedAt: now().toISOString(), profiles: profiles.map((p) => ({ ...shown(p), publicKey: p.publicKey })) });
+        return send(res, 200, { format: 'violent-night-dao/v1', exportedAt: now().toISOString().slice(0, 10), profiles: profiles.map((p) => ({ ...shown(p), publicKey: p.publicKey })) });
       }
       return send(res, 404, { error: 'Not found.' });
     }
