@@ -130,6 +130,15 @@ async function run() {
       await drawer.getByRole('link', { name: 'Books', exact: true }).press('Enter');
       await page.locator('html.slow .codes-links').waitFor();
       assert.equal(page.url(), base + '/books.html?slow=1');
+      await page.locator('.book-index summary').press('Enter');
+      await page.locator('.book-index a[href="#tayo"]').press('Enter');
+      await page.locator('#tayo:focus').waitFor();
+      await page.locator('#tayo a[href*="codes.html"]').press('Enter');
+      await page.locator('html.slow.calm input[name="book"][value="tayo"]:checked').waitFor({ state: 'attached' });
+      assert.equal(page.url(), base + '/codes.html?slow=1#book=tayo');
+      await page.locator('#book-return').press('Enter');
+      await page.locator('html.slow #tayo:target').waitFor();
+      assert.equal(page.url(), base + '/books.html?slow=1#tayo');
       await page.locator('.codes-links').getByRole('link', { name: 'Community', exact: true }).click();
       await page.locator('html.slow .codes-links').waitFor();
       assert.equal(page.url(), base + '/community.html?slow=1');
