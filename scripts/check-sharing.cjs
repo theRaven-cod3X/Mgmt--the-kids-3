@@ -54,7 +54,11 @@ async function check(browser, scenario) {
           requests++;
           const facts = { schema: 1, ending: 'still', generations: 1, period: 1, startCells: 4, endCells: 4,
             peakCells: 4, peakAt: 0, territory: 4, territoryShare: 0, symmetry: 'mirror', badges: ['still-life'], patterns: {} };
-          return route.fulfill({ json: { worlds: [{ id, facts, root: id }, { id: 'L-XYZ999', facts, root: null }] } });
+          const next = '2026-12-17T14:00:00.001Z~L-XYZ999';
+          if (requests === 1) return route.fulfill({ json: { worlds: [{ id, facts, root: id }, { id: 'L-XYZ999', facts, root: null }], next } });
+          if (url.searchParams.get('before') !== next) errors.push('wrong world cursor');
+          if (requests === 2) return route.fulfill({ status: 503, json: { error: 'Test interruption' } });
+          return route.fulfill({ json: { worlds: [{ id: 'L-ABC222', facts, root: null }] } });
         }
         if (path === '/api/nickname/check' && request.method() === 'POST') {
           approvals.push(request.postDataJSON());
@@ -114,6 +118,17 @@ async function check(browser, scenario) {
       await pane.getByRole('button', { name: 'Next' }).click();
       assert.match(await pane.innerText(), /L-XYZ999/);
       assert.doesNotMatch(await pane.innerText(), /minted/);
+      assert.equal(requests, 1);
+      await pane.getByRole('button', { name: 'Next' }).click();
+      const retry = pane.getByRole('button', { name: 'Try again' });
+      await retry.waitFor();
+      assert.match(await pane.innerText(), /L-XYZ999/);
+      await retry.click();
+      await pane.getByText('L-ABC222', { exact: false }).waitFor();
+      assert.ok(await pane.getByRole('button', { name: 'Next' }).isDisabled());
+      await pane.getByRole('button', { name: 'Back' }).click();
+      assert.match(await pane.innerText(), /L-XYZ999/);
+      assert.equal(requests, 3);
       await pane.locator('summary').click();
       await pane.locator('.world-facts').waitFor({ state: 'detached' });
       assert.deepEqual(errors, []);

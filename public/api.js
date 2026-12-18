@@ -87,7 +87,9 @@ const isMosaic = (m) => isObject(m) && text(m.id) && GAME_ID.test(/** @type {str
 /** @type {Record<string, (answer: unknown) => boolean>} */
 export const SHAPES = {
   mosaic: isMosaic,
-  accountWorlds: (a) => isObject(a) && Array.isArray(a.worlds) && a.worlds.length <= 5000 && a.worlds.every((w) =>
+  accountWorlds: (a) => isObject(a) && Array.isArray(a.worlds) && a.worlds.length <= 5000 &&
+    (a.next === undefined || (a.worlds.length > 0 && typeof a.next === 'string' &&
+      /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z~L-[A-Z2-9]{6}$/.test(a.next) && a.next.endsWith('~' + a.worlds.at(-1)?.id))) && a.worlds.every((w) =>
     isObject(w) && typeof w.id === 'string' && GAME_ID.test(w.id) && isFacts(w.facts) && isObject(w.facts) && w.facts.schema === 1 &&
     (w.root === null || (typeof w.root === 'string' && GAME_ID.test(w.root)))),
   saved: (a) => isMosaic(a) && isObject(a) && text(a.deleteToken) && TOKEN.test(/** @type {string} */ (a.deleteToken)) && textOrNull(a.pip, 400) && (a.facts === undefined || isFacts(a.facts)),
@@ -136,24 +138,32 @@ async function checked(answer, shape) {
 /** @param {string | null | undefined} session @returns {Record<string, string>} */
 const bearer = (session) => (session ? { authorization: `Bearer ${session}` } : {});
 
-// Send only the fields of the current operation to the game. No cookies or redirected requests.
-/** @template T @param {string} action @param {string} shape @param {Record<string, unknown>} data @param {string} [session] @param {AbortSignal} [view] @returns {Promise<T>} */
-async function pipRequest(action, shape, data, session, view) {
+// Cancel a private read or chat on either a deadline or leaving the view.
+/** @template T @param {string} path @param {string | undefined} session @param {number} ms
+ * @param {AbortSignal} [view] @param {Record<string, unknown>} [data] @returns {Promise<T>} */
+async function privateCall(path, session, ms, view, data) {
   // Keep the request deadline independent of the open view, including on
   // older WebViews without AbortSignal.any.
   const request = new AbortController(), cancel = () => request.abort();
-  const timer = setTimeout(cancel, action === 'chat' && session ? 32000 : 15000);
+  const timer = setTimeout(cancel, ms);
   if (view?.aborted) cancel();
   else view?.addEventListener('abort', cancel, { once: true });
   try {
-    return await checked(call('/pip/' + action, {
-      method: 'POST', credentials: 'omit', redirect: 'error', referrerPolicy: 'no-referrer', cache: 'no-store',
-      signal: request.signal, headers: bearer(session), body: JSON.stringify({ adult: true, ...data }),
-    }), shape);
+    return await call(path, {
+      credentials: 'omit', redirect: 'error', referrerPolicy: 'no-referrer', cache: 'no-store',
+      signal: request.signal, headers: bearer(session),
+      ...(data ? { method: 'POST', body: JSON.stringify(data) } : {}),
+    });
   } finally {
     clearTimeout(timer);
     view?.removeEventListener('abort', cancel);
   }
+}
+
+/** @template T @param {string} action @param {string} shape @param {Record<string, unknown>} data @param {string} [session] @param {AbortSignal} [view] @returns {Promise<T>} */
+function pipRequest(action, shape, data, session, view) {
+  const ms = action === 'chat' && session ? 32000 : 15000;
+  return checked(privateCall('/pip/' + action, session, ms, view, { adult: true, ...data }), shape);
 }
 
 // Each function throws when the server cannot be reached; callers fall back to this device.
@@ -198,11 +208,12 @@ export const api = {
   appRedeem: (code, verifier) => checked(call('/app/redeem', { method: 'POST', body: JSON.stringify({ code, verifier }) }), 'signIn'),
   /** @type {(session: string) => Promise<Account>} */
   account: (session) => call('/account', { headers: bearer(session) }),
-  /** @type {(session: string) => Promise<{ worlds: { id: string, facts: import('./traits.js').Facts, root: string | null }[] }>} */
-  accountWorlds: (session) => checked(call('/account/worlds', { headers: bearer(session) }), 'accountWorlds'),
+  /** @type {(session: string, before?: string, view?: AbortSignal) => Promise<{ worlds: { id: string, facts: import('./traits.js').Facts, root: string | null }[], next?: string }>} */
+  accountWorlds: (session, before, view) => checked(privateCall('/account/worlds' +
+    (before ? '?before=' + encodeURIComponent(before) : ''), session, 60000, view), 'accountWorlds'),
   // A copy of everything kept about the signed-in player, as one JSON file (GDPR Art. 15 and 20).
-  /** @type {(session: string) => Promise<Record<string, unknown>>} */
-  accountExport: (session) => call('/account/export', { headers: bearer(session) }),
+  /** @type {(session: string, view?: AbortSignal) => Promise<Record<string, unknown>>} */
+  accountExport: (session, view) => privateCall('/account/export', session, 300000, view),
   /** @type {(session: string) => Promise<Erased>} */
   deleteAccount: (session) => checked(call('/account', { method: 'DELETE', headers: bearer(session) }), 'erased'),
   /** @type {(session: string) => Promise<null>} */

@@ -84,6 +84,9 @@ test('one private JSON export includes every game beyond 5,000 and the older wor
   assert.equal(first.worlds.length, 5000);
   assert.equal(first.worlds.at(-1).id, id(2));
   assert.ok(SHAPES.accountWorlds(first));
+  assert.ok(!SHAPES.accountWorlds({ ...first, next: 'not-a-cursor' }));
+  assert.ok(!SHAPES.accountWorlds({ ...first, next: at + '~' + id(1) }));
+  assert.ok(!SHAPES.accountWorlds({ worlds: [], next: first.next }));
   const url = base + '/account/worlds?before=' + encodeURIComponent(first.next);
   const older = await (await fetch(url, { headers })).json();
   assert.ok(SHAPES.accountWorlds(older));
