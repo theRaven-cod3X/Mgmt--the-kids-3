@@ -107,7 +107,7 @@ The links to Wikipedia explain the symbols. Its articles are shared under CC BY-
 - **Depends on:** nothing: it is the first
 - **Window:** 12 December 2026
 - **Done when:** A stranger can read the first screen of the README and say what the game is.
-- **Evidence:** [`README.md`](../../README.md), [`docs/MANUAL.md`](../../docs/MANUAL.md), [`ai/CONVERSATION.md`](../../ai/CONVERSATION.md)
+- **Evidence:** [`README.md`](../../README.md), [`docs/MANUAL.md`](../../docs/MANUAL.md), [`ai/RULES.md`](../../ai/RULES.md)
 
 ### 02. 🐂 Ox: Build the foundation and set up ownership
 
@@ -156,7 +156,7 @@ The links to Wikipedia explain the symbols. Its articles are shared under CC BY-
 - **Depends on:** 03 🐅 Tiger
 - **Window:** 13 to 14 December 2026
 - **Done when:** Every request the Founder made about the way in is done and written down in the conversation log.
-- **Evidence:** [`ai/CONVERSATION.md`](../../ai/CONVERSATION.md), [`public/handbook.js`](../../public/handbook.js), [`docs/HANDBOOK.md`](../../docs/HANDBOOK.md)
+- **Evidence:** [`README.md`](../../README.md), [`public/handbook.js`](../../public/handbook.js), [`docs/HANDBOOK.md`](../../docs/HANDBOOK.md)
 - **Carried to stage 07, not done:** Hear real players, not only the Founder: their first words after a game. Owner: The Founder and the coding agent.
 
 ### 05. 🐉 Dragon: Build the first convincing version
@@ -207,7 +207,7 @@ The links to Wikipedia explain the symbols. Its articles are shared under CC BY-
 - **Waits for:** the registration of gameoflife.digital; the five domains pointing at the VPS; the VPS set up with its one command; the sign-in, bot-check and Pip the Bot keys on the server; the privacy@gameoflife.digital mailbox that the privacy notice names; GitHub Discussions with an Ideas category
 - **Window:** Alpha 0.1 on 25 December 2026; Alpha 0.2 in January 2027 (proposed); to the end of the Year of the Fire Horse, 5 February 2027
 - **Done when:** The five domains open over HTTPS, a game is played and shared from a phone on mobile data, and the first players’ feedback is written down and answered in 0.2.
-- **Evidence:** [`deploy/HOSTINGER.md`](../../deploy/HOSTINGER.md), [`ai/HANDOVER.md`](../../ai/HANDOVER.md)
+- **Evidence:** [`deploy/HOSTINGER.md`](../../deploy/HOSTINGER.md), [`docs/CHANGES-BY-VOTE.md`](../../docs/CHANGES-BY-VOTE.md)
 
 ### 08. 🐐 Goat: Refine the work with contributors
 

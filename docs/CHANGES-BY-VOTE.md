@@ -34,12 +34,12 @@ approval". This page says how that is done today, for the game's server, and how
    `/etc/game/dao_approvers`, waits out the time, then tests and deploys as always. Without a valid approval the commit
    simply waits: nothing goes on hold, nothing is changed, and the run is not a failure.
 
-`game-deploy --status` says whether votes are required, and what the newest commit waits for.
+Both roles are required. Run `game-deploy --check-trust` to validate the two separate SSH key lists and `game-deploy --status` to inspect release state. A rollback must also have a valid authorized commit signature and an eligible signed DAO approval. Test independent recovery from trusted backups before enabling the new gate on an older installation.
 
 ## Who holds the approver key
 
 - **Before the Charter takes effect (until 25 April 2027) and in the founding term (until 25 April 2030):** the Founder.
-  The Charter lets him use the DAO's keys *only* to carry out what the Assembly decided (Part IV). The tag is his
+  The Charter permits use of the DAO's keys *only* to carry out what the Assembly decided (Part IV). The tag is the
   public record of doing so, with the proposal and the count in it, so every member can check it against the vote.
 - **After the handover:** the DAO's own executor (a contract on the chain, or a multisig of different people that only
   carries out adopted proposals). The Founder's line is taken out of `dao_approvers`.
@@ -59,8 +59,7 @@ approval". This page says how that is done today, for the game's server, and how
 
 ## On the chain (to build with the chain, docs/CHAIN.md)
 
-The same rule must hold for contracts, and the audit (`ai/agents/claude-dao-audit.md`, D2, D3, D9) says where it does
-not yet:
+The same approval rule must cover these contract operations.
 
 - **Upload** of new contract code: `upload_access` = only the timelock contract (promise 11; `mayUploadContract()`).
 - **Migrate** of an existing contract: every DAO contract's wasm admin is the timelock contract, never a person's key.

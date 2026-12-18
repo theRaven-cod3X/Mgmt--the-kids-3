@@ -342,7 +342,7 @@ The game is plain web files and one small server. No build step, no outside libr
 - 🤝 **Taking part.** [Contributing](CONTRIBUTING.md) · [How we decide](GOVERNANCE.md) · [The DAO's Charter](docs/CHARTER.md) · [The chain](docs/CHAIN.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [Security](SECURITY.md) · [Licence](LICENSING.md)
 - 🖥️ **Running your own server.** [A Hostinger VPS, step by step](deploy/HOSTINGER.md).
 - 🗣️ **Community.** The forum and the guide (the wiki with the Charter) are for adults. Until they run, every Community page says *opening soon*.
-- 📊 **Business and product.** The analysis of each site, readiness scores, the gaps and a SWOT live in [`meta/`](meta/README.md).
+- **Operations.** See the [hosting and release guides](meta/README.md).
 - 🤖 **For AI helpers.** Start with [README-AI.md](README-AI.md) and the [`ai/`](ai/) folder.
 
 ---

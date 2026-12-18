@@ -17,7 +17,7 @@ Welcome! 👋 This game belongs to everyone who plays it. You do not need to kno
 
 ## 🤓 If you code
 - No dependencies, no build step: `git clone`, then `npm start` (Node 22.13+), open <http://localhost:8080>. `npm test` must stay green.
-- Read `docs/MANUAL.md` (sections 6 to 9) and `ai/ARCHITECTURE.md` for the map, and `ai/RULES.md` for the rules that never change (privacy, children, crypto, colours).
+- Read `docs/MANUAL.md` (sections 6 to 9) for the map, and `ai/RULES.md` for the rules that never change (privacy, children, crypto, colours).
 - Small pull requests, one thing each, with a test when you change rules, the API or anything about security. Change what is stored? Update docs/MANUAL.md section 5 in the same pull request: players are promised exactly what is written there.
 - `public/nickname.js` and its test list rude words on purpose (the nickname filter); do not open them with small children.
 - Look for `good first issue`, `help wanted`, `translation`, `accessibility`.

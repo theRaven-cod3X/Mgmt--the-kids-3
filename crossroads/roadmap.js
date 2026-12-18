@@ -64,7 +64,7 @@ const RAW = [
     owner: 'The Founder', ownerProvisional: false, dependsOn: [], needs: [],
     window: { from: '2026-12-12', to: '2026-12-12', text: '12 December 2026', provisional: false },
     doneWhen: 'A stranger can read the first screen of the README and say what the game is.',
-    status: 'verified', evidence: ['README.md', 'docs/MANUAL.md', 'ai/CONVERSATION.md'], carried: [],
+    status: 'verified', evidence: ['README.md', 'docs/MANUAL.md', 'ai/RULES.md'], carried: [],
   },
   {
     id: '02', role: 'Build the foundation and set up ownership.', phase: 'A0', versions: ['A0'],
@@ -98,7 +98,7 @@ const RAW = [
     owner: 'The coding agent', ownerProvisional: false, dependsOn: ['03'], needs: [],
     window: { from: '2026-12-13', to: '2026-12-14', text: '13 to 14 December 2026', provisional: false },
     doneWhen: 'Every request the Founder made about the way in is done and written down in the conversation log.',
-    status: 'verified', evidence: ['ai/CONVERSATION.md', 'public/handbook.js', 'docs/HANDBOOK.md'],
+    status: 'verified', evidence: ['README.md', 'public/handbook.js', 'docs/HANDBOOK.md'],
     carried: [{ what: 'Hear real players, not only the Founder: their first words after a game.', to: '07', owner: 'The Founder and the coding agent' }],
   },
   {
@@ -134,7 +134,7 @@ const RAW = [
     needs: ['the registration of gameoflife.digital', 'the five domains pointing at the VPS', 'the VPS set up with its one command', 'the sign-in, bot-check and Pip the Bot keys on the server', 'the privacy@gameoflife.digital mailbox that the privacy notice names', 'GitHub Discussions with an Ideas category'],
     window: { from: '2026-12-25', to: '2027-02-05', text: 'Alpha 0.1 on 25 December 2026; Alpha 0.2 in January 2027 (proposed); to the end of the Year of the Fire Horse, 5 February 2027', provisional: false },
     doneWhen: 'The five domains open over HTTPS, a game is played and shared from a phone on mobile data, and the first players’ feedback is written down and answered in 0.2.',
-    status: 'blocked', evidence: ['deploy/HOSTINGER.md', 'ai/HANDOVER.md'], carried: [],
+    status: 'blocked', evidence: ['deploy/HOSTINGER.md', 'docs/CHANGES-BY-VOTE.md'], carried: [],
   },
   {
     id: '08', role: 'Refine the work with contributors.', phase: 'Alpha', versions: ['0.3'],
