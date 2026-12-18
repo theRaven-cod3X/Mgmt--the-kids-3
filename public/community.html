@@ -4,46 +4,70 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Community · Violet Night</title>
-<meta name="description" content="The community of the Game of Life: the forum, and the guide (the wiki, where the Charter of the DAO lives and changes over time). For adults, 18 and over.">
+<meta name="description" content="Browse shared worlds, compare players’ predictions with Beep’s and explore the forum, guide and DAO. For adults aged 18 and over.">
 <meta name="author" content="RTPP">
 <meta name="theme-color" content="#1F5FA8">
 <link rel="icon" href="icons/favicon-32.png" type="image/png">
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="views.css">
 <link rel="stylesheet" href="codes.css">
+<link rel="stylesheet" href="demo.css">
 <link rel="stylesheet" href="pip-help.css">
 </head>
 <body class="codes-body">
 <main class="codes" id="community">
-  <header class="codes-head">
-    <nav class="codes-links" aria-label="Violet Night sites">
-      <a href="./" aria-label="Violet Night home">Violet Night</a>
-      <a href="books.html">Books</a>
-      <a href="https://shop.gameoflife.digital/" rel="noreferrer">Bookshop</a>
-      <a class="views-regular" href="https://malign.io/map.html#adults" rel="noreferrer">Map</a>
-      <a class="views-large" href="https://malign.io/map.html#seniors" rel="noreferrer">Map</a>
-    </nav>
-    <p class="kicker">For grown-ups</p>
-    <h1>Community</h1>
-    <p class="soft">Two places to build the game together, both for adults, 18 and over. Anyone may read; joining needs an e-mail and the promise that you are 18 or older.</p>
-  </header>
-  <!-- The doors to the forum and the guide are made by community.js, and only while COMMUNITY_OPEN is true
-       (public/config.js). Until then this card is the page: nothing here links to them. -->
-  <div id="doors">
-    <section class="card community-soon">
-      <h2>Opening soon</h2>
-      <p class="soft">The forum and the guide are being set up. They open here as soon as they are ready: for adults, 18 and over.</p>
+  <nav class="codes-links" aria-label="Violet Night sites">
+    <a class="community-home" href="./" aria-label="Violet Night home"><img src="wolf.svg" alt="" width="40" height="40">Violet Night</a>
+    <a href="books.html">Books</a>
+    <a href="https://shop.gameoflife.digital/" rel="noreferrer">Bookshop</a>
+    <a class="views-regular" href="https://malign.io/map.html#adults" rel="noreferrer">Map</a>
+    <a class="views-large" href="https://malign.io/map.html#seniors" rel="noreferrer">Map</a>
+  </nav>
+
+  <div class="community-pair">
+    <header class="community-welcome">
+      <p class="kicker">Game of Life · Adults 18+</p>
+      <h1>Community</h1>
+      <p class="soft">Explore the worlds players have shared. Replay their patterns or see whose predictions came true.</p>
+      <nav class="actions" aria-label="Shared games">
+        <a class="btn primary" href="./#gallery" data-tip="Replay shared worlds">Open gallery</a>
+        <a class="btn" href="./#leaderboard" data-tip="Compare predictions">Leaderboard</a>
+      </nav>
+    </header>
+
+    <section class="community-score" aria-labelledby="score-title">
+      <img src="flight.svg" alt="" width="72" height="120">
+      <h2 id="score-title">Players vs Beep</h2>
+      <p>Shared games linked to a player count here.</p>
+      <div id="community-totals" role="status" aria-atomic="true"></div>
+      <button type="button" class="btn" id="community-refresh" aria-controls="community-totals" data-tip="Get the latest shared game totals" hidden>Show totals</button>
+      <noscript>Turn on JavaScript to check the score.</noscript>
     </section>
   </div>
-  <!-- Until the forum and the guide run, their demos show what they will hold: sample posts and a sample article that
-       explain the project. Plain pages on this site; nothing on them is sent. -->
-  <section class="card community-demo" aria-labelledby="demo-title">
-    <h2 id="demo-title">Look around the demo</h2>
-    <p class="soft">A preview of both places, filled with sample posts and a sample article that explain the project in detail.</p>
-    <p class="actions"><a class="btn" href="forum.html">💬 The forum (demo)</a> <a class="btn" href="wiki.html">📖 The guide (demo)</a> <a class="btn" href="patrons.html">🏛️ The patrons</a></p>
-  </section>
+
+  <div class="community-pair community-library">
+    <section aria-labelledby="discussion-title">
+      <h2 id="discussion-title">Forum and guide</h2>
+      <div id="doors">
+        <p class="community-soon"><strong>Opening soon</strong> · For now, explore the sample discussions and articles.</p>
+      </div>
+      <nav class="community-links" aria-label="Read-only previews">
+        <a href="forum.html">Preview the forum</a> <a href="wiki.html">Preview the guide</a>
+      </nav>
+    </section>
+
+    <section aria-labelledby="dao-title">
+      <h2 id="dao-title">Inside the DAO</h2>
+      <p class="soft">Read the community’s Charter and meet the mythical patrons of the Senate.</p>
+      <nav class="community-links" aria-label="DAO resources">
+        <a href="dao/the-dao-book.pdf" data-tip="Read the DAO book as a PDF">The DAO book <span>PDF</span></a>
+        <a href="patrons.html">Senate patrons</a>
+        <a href="office.html" data-tip="Confirm your age before wallet sign-in">DAO office <span>Wallet sign-in</span></a>
+      </nav>
+    </section>
+  </div>
   <footer class="codes-foot">
-    <p class="soft">Nothing on this page is sent anywhere. The forum and the wiki have their own privacy notice.</p>
+    <p class="soft">Checking the totals sends no player details. <a href="./#privacy" data-tip="Read the game’s privacy notice">How privacy works</a></p>
     <p class="codes-sign"><img class="wolf" src="wolf.svg" width="44" height="44" alt="A wolf’s head drawn in square cells, RTPP’s mark"> RTPP 🙏❤️</p>
   </footer>
 </main>

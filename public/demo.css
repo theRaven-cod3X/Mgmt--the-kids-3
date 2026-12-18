@@ -107,3 +107,67 @@ body.demo-body { height: auto; min-height: 100%; overflow: visible; }
 .p-crumbs ol { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; font-size: 15px; font-weight: 800; }
 .p-crumbs li + li::before { content: '›'; margin: 0 8px; opacity: 0.6; }
 .p-crumbs a { color: var(--ink); text-underline-offset: 3px; }
+
+/* Adult community home. The game scoreboard and the forum have independent availability. */
+#community.codes { max-width: 1032px; gap: clamp(24px, 4vw, 42px); overflow-wrap: anywhere; }
+#community.codes :is(a, button) { scroll-margin-block: 16px 98px; }
+#community.codes :is(a, button):focus-visible { outline: 3px solid var(--sea); outline-offset: 3px; border-radius: 8px; }
+#community.codes .codes-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0 clamp(16px, 3vw, 30px); border-bottom: 2px solid var(--ink); padding-bottom: 8px; }
+:where(#community.codes .codes-links) > a { display: inline-flex; align-items: center; gap: 10px; min-height: 46px; text-underline-offset: .2em; font-weight: 750; }
+#community.codes .codes-links .community-home { margin-inline-end: auto; font-size: 1.26em; color: var(--ink); text-decoration: none; }
+#community.codes .community-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 364px), 1fr)); gap: clamp(24px, 4vw, 42px); }
+#community.codes .community-welcome { align-self: center; display: grid; gap: 14px; }
+#community.codes .kicker { font-weight: 800; color: var(--sea); }
+#community.codes h1 { font-size: clamp(36px, 7vw, 60px); letter-spacing: -.035em; }
+#community.codes h2 { font-size: 1.42em; line-height: 1.16; }
+#community.codes .btn { padding: .48em 1em; text-align: center; }
+#community.codes .community-welcome .btn { flex: 1 1 auto; }
+#community.codes .community-score {
+  position: relative; isolation: isolate; display: flex; flex-direction: column; justify-content: center;
+  align-items: flex-start; background: radial-gradient(ellipse at 98% 20%, #245a98, transparent 70%), var(--night);
+  color: #fff; padding: clamp(20px, 3vw, 30px); border: 2px solid var(--ink); border-radius: 24px;
+  box-shadow: 0 5px 0 var(--ink);
+}
+#community.codes .community-score img { position: absolute; z-index: -1; width: clamp(52px, 6vw, 64px); height: auto; top: 10px; inset-inline-end: 8%; transform: rotate(28deg); }
+#community.codes .community-score :is(h2, p) { width: 74%; }
+#community.codes .community-score p { margin-top: 6px; color: #d7ecff; }
+#community.codes .community-score .btn { margin-top: 20px; min-height: 2.8em; background: #ffcf65; color: #131f40; border: 2px solid #131f40; }
+#community.codes .community-score .btn:focus-visible { outline-color: #fff; }
+#community.codes .community-score .btn[aria-disabled] { cursor: progress; }
+#community-totals { width: 100%; }
+#community-totals:not(:empty) { margin-top: 18px; padding-top: 12px; border-top: 1px solid #a6cafe88; }
+#community-totals dl { display: flex; flex-wrap: wrap; gap: 12px; margin: 0; }
+#community-totals dl > div { flex: 1 1 max-content; }
+#community-totals dt { color: #d7ecff; font-size: .9em; }
+#community-totals dd { margin: 0; font-weight: 800; font-size: 1.45em; font-variant-numeric: tabular-nums; }
+#community.codes .community-library > section { display: flex; flex-direction: column; gap: 12px; border-top: 2px solid var(--ink); padding-top: 18px; }
+#community.codes .community-soon { color: var(--soft); }
+#community.codes .community-soon strong { color: var(--busy); }
+#community.codes .community-links { display: grid; }
+#community.codes .community-links a { min-height: 54px; display: flex; align-items: center; gap: .6em; border-bottom: 1px solid var(--line); padding-block: 10px; font-weight: 750; text-decoration: none; }
+#community.codes .community-links a::after { content: ''; margin-inline-start: auto; margin-inline-end: 5px; width: .43em; height: .43em; border: solid currentColor; border-width: 2px 2px 0 0; transform: rotate(45deg); flex: none; }
+#community.codes .community-links a:hover { text-decoration: underline; text-underline-offset: .2em; }
+#community.codes .community-links span { font-size: .85em; font-weight: 600; color: var(--soft); }
+#community.codes .codes-foot { font-size: .9em; flex-flow: row wrap; justify-content: space-between; align-items: center; }
+#community.codes .codes-foot a { display: inline-flex; align-items: center; min-height: 44px; }
+@media (max-width: 555px) {
+  #community.codes .codes-links { justify-content: space-between; }
+  #community.codes .community-home { width: 100%; }
+  #community.codes .community-score img { width: 51px; }
+}
+@media (max-width: 425px) {
+  #community-totals dl { flex-direction: column; gap: 4px; }
+  #community-totals dl > div { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+  #community-totals dd { font-size: 1.12em; }
+}
+/* Keep the two fixed controls visually separate from links behind them. */
+#community.codes::after {
+  content: ''; position: fixed; inset-inline: 0; bottom: 0; z-index: 20; background: var(--marble);
+  height: calc(76px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line);
+}
+#community.codes ~ .pip-help-ship { display: flex; align-items: center; gap: 10px; }
+#community.codes ~ .pip-help-ship .pip-help-picture { width: 59px; }
+#community.codes ~ .pip-help-ship .pip-help-bubble { margin: 0; }
+@media (forced-colors: active) {
+  #community.codes .community-score { border-color: CanvasText; }
+}
