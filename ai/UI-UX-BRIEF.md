@@ -57,7 +57,7 @@ pages, journeys and readiness.
 | Address | Who it is for | Role | Served from |
 | --- | --- | --- | --- |
 | **malign.io**, www. | Everyone | **Mars, the crossroads.** Four dotted flight paths to Earth: Kids, Teens, Adults, Seniors. Also Pip's map (`map.html`, one island per age), Pip's journey (`roadmap.html`), Pip's heroes (`heroes.html`, `hero-*.html`), the muses (`muses.html`, `muse-*.html`), the music page (`music.html`, Saul's shrine), community | `crossroads/` |
-| **malign.me**, www. | Kids under 13 | **Pip's garden**: plant seeds and animals, watch them grow in steps (3, 6, 9, 18, 36 generations on a board that doubles), keep a world on the device, play with friends by turns. Kids' talk corner: `kids-talk.html` | `playground/kids.html` |
+| **malign.me**, www. | Kids under 13 | **Pip's garden**: plant seeds and animals, watch them grow in steps (up to 6, 12, 24, 48 and 96 generations as the board doubles), keep a world on the device, play with friends by turns. Kids' talk corner: `kids-talk.html` | `playground/kids.html` |
 | **malign.tech**, www. | Teenagers 13 to 17 | **Pip's workshop**: a 16 by 16 board, prophecy on the device, twelve station puzzles, *Look inside* the code. Teens' talk corner: `teens-talk.html` | `playground/teens.html` |
 | **malign.shop**, www. | The shop's door | *I'm a kid* / *I'm a grown-up* | `playground/shop.html` |
 | shop.malign.me, shop.malign.tech | Kids, teens | The shop with the **idea box only**: a postcard on the device, no price, no money word, no link to adults | `playground/shop.html` |

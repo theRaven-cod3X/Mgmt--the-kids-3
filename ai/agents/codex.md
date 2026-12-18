@@ -223,3 +223,15 @@ This branch includes the private profile work from #24. Verify new exports again
 `server/WORLD-MEASUREMENTS.md`. A world checksum is independent of the historical
 game proof and never goes to the chain. Retest both storage paths and the official
 loopback emulator before release. Do not infer cloud permissions from emulator tests.
+
+## Wake it up and the prediction
+
+The three screens in a new game use 6, 12 and 24 generations on the 8, 16 and 32 cell boards.
+The 64 and 128 cell worlds use 48 and 96. Practice uses six. The garden follows the same sequence
+on its own host. It still saves only on request. Extinction and the existing repeat checks can end a
+run early. The separate teen workshop remains a free-running sandbox.
+
+Use the current limits for new scores and server validation. Only saved worlds and rematches use
+`replayCap`. A historical run that went past today's limit needs its old 33, 66 or 132 cap to
+reconstruct its final cells. Earlier endings replay identically. Do not rewrite game digests, ledger
+entries or previous DAO book editions. The new DAO book edition updates the chain's replay budget.
