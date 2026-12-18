@@ -1,5 +1,7 @@
 # Pip compute lab
 
+For a version that finalizes each job alongside a signed world generation, see [Proof of Game of Life](LIFE-CHAIN.md). The two experiments keep separate journals and use distinct signatures. Their balances cannot be combined.
+
 This workshop runs public FAQ tasks on adult operators’ machines. A requesting validator sends a signed order, a worker returns a model or a topic ID, and independent validators check the result. The requester reconstructs the answer from Pip’s five approved FAQs. Only that requester operates the test ledger.
 
 **Start here** with Node 22.13 or newer, from the repository root.
