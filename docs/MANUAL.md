@@ -98,7 +98,7 @@ It takes ten small questions, one on a screen, each answered with a tap or four 
 1. **Who is this player?** A human, or a family animal: cat, dog, snake or mouse (their human answers for them).
 2. **What year were you born?** The year stays in memory. Someone who turns 13 or 18 this year also answers whether the birthday has passed. Only adults continue with these questions.
 3. **What is your favourite colour?** Red, green or blue: the player's team.
-4. **How should this player be remembered?** Anonymous (picked to begin with), public, or, for adults, crypto; more than one may be picked. The `?*!` button explains the three.
+4. **How should this player be remembered?** The default uses a generated ID. Choose a public nickname if you prefer. Either choice works with a crypto profile. Linking a wallet to a shared result takes a separate opt-in.
 5. **Pick a nickname.** It has to be kind: rude, disguised or pretend names are refused, and the game offers a friendly made-up one instead, such as *Brave Owl 42*. It may be left empty unless the profile is public.
 6. **Are you a person?** *I am a person* or *I am an AI*. Where the server has Cloudflare Turnstile switched on, the check runs under the first card.
 7. **Choose your PIN.** Four squares, typed twice. Easy ones such as 1111 and 1234 are refused. The page moves on by itself at the last digit.
@@ -262,7 +262,7 @@ The game saves each scored result locally first. **Publishing takes a separate c
 
 1. **Check the save.** *Gallery → This device* shows only the unlocked player’s local games against Beep. Clearing browser or app data can erase these copies. If the game warns that changes could not be saved or will last only until you leave, keep the page open, check available space and storage permission, then press *Try again*. The game withholds Share until the local save succeeds.
 2. **Enable the choice.** Sign in to an adult account and turn on *Allow sharing* in *Your player* or under *Keep your player → An account*. A game against Beep needs at least three live cells across its two drawings. If the earlier world was private, its continuation stays local too. For a public continuation, the server must still be able to find the shared parent. Practice and games against a human stay local.
-3. **Review the result.** Press *Share* on the result screen. The preview names the public game details and shows your player name. A public profile can show your approved nickname and number alongside the game. With a private profile the leaderboard uses a generated name, which can still link your results. If you see *Crypto profile*, that status is visible publicly. Read *Also sent privately* for the language and any verified wallet address, answer and age group included with this result. See [What the game knows about you](#5-what-the-game-knows-about-you).
+3. **Review the result.** Press *Share* on the result screen. Check the drawings, public nickname or generated leaderboard handle and number. A handle can link your results. If you enabled wallet linking, anyone can see the game’s crypto status. The gallery hides the address. Check the private section for the language and any verified wallet address, answer and age group included with this result. See [What the game knows about you](#5-what-the-game-knows-about-you).
 4. **Decide.** *Keep private* has focus first. Choose it or press Escape to cancel. Press *Share* in the dialog to publish this result. The server checks the game and can ask AI for Pip’s comment. Only shared games count on the public leaderboard.
 
 Look for *Mosaic saved to the gallery*. If the connection breaks after sending, the game may be unable to confirm publication. **Check the gallery before trying again.** There is no automatic retry. Turning off *Allow sharing* leaves earlier publications in place.
@@ -324,7 +324,14 @@ Age is self-declared. A link or a view preference cannot prove age. The check cr
 
 Sessions last 30 days and only their hash is stored. Changing the password, or using the recovery code, signs out every other session. Nobody is fingerprinted.
 
-**The forum and the wiki** can sign a player in with this account (OpenID Connect). When the player says yes, the site learns the player's public name as the leaderboard shows it, a number that means this player to that site only, and an e-mail address that is not real (Discourse needs one). The two sites see the same public name, so they could tell it is the same player.
+**The forum and the wiki** can use your game sign-in with your permission. Each site receives its own stable ID. A site requesting a profile receives its own generated alias. If an address is required, the game supplies a synthetic one. Your game nickname, player number, wallet, contact details and provider name stay out of these claims. The optional DAO membership box starts unchecked.
+
+**Your private gaming profile**
+
+- Open *Your player → Private gaming profile → This device* for totals from solo results in the last 50 saved games, including offline play. The game skips two-player results. Older boards may have no measured badges. Practice leaves no history.
+- *Private backup* lets a signed-in adult review and save a single snapshot of games, wins, generations and counts of world badges. It contains no drawings, identifiers or play dates. Saving replaces any earlier snapshot on this account, including one from another device. Anyone with access to this game account can read it. You can erase it separately.
+- *An account · Gallery* shows the server’s totals for verified Share actions. Never add these to the backup. A result can appear in both. The backup has no effect on standings or wallet activity.
+- *Crypto profile · NFT* shows an off-chain draft for eligible shared boards. It contains world IDs, proof history, revision counts, rank and measured game facts, with no account fields, addresses or timestamps. IDs and proofs still point to public worlds. Keep this preview private. Nothing here mints, pays or signs a transaction.
 
 **What happens when you confirm Share**
 
@@ -339,14 +346,14 @@ Sessions last 30 days and only their hash is stored. Changing the password, or u
 **Sent only if you choose to give it**
 
 - What matters to you most, together with your age group (18-24, 25-44 and so on), if you chose *Share my answer* (keeping it to yourself is what is picked to begin with)
-- Your wallet address, if you connected one and proved it by joining the DAO (players of 18 and over). When the wallet leaves the DAO, no account and no shared game keeps it
-- Your nickname if you chose a public profile. The server checks a public nickname for suitability, including when you choose it. Confirming a share refreshes the approval for that name. A nickname kept private is checked on this device.
+- A verified wallet address when you turn on *Link future shares to my verified wallet* and confirm the result. Joining the DAO alone leaves this switch off. Leaving the DAO removes the wallet link from stored games.
+- Your nickname if you chose a public profile. The server checks a public nickname for suitability, when you confirm a share. A nickname alone can identify you. Never use your real name, email or phone number. A nickname kept private is checked on this device.
 
 The gallery leaves out your answer, age group and wallet address. The public totals list an answer only after at least five players choose it. If you change your answer preference, the next game you share updates the totals. A DAO member’s wallet can also appear on the separate public membership list.
 
 **Optional AI commentary on a shared result**
 
-- If the server has AI enabled and available, it can send OpenAI the prediction, result, ending, number of generations, starting and ending cell counts, language and any age group included with the game.
+- If the server has AI enabled and available, it can send OpenAI the prediction, result, ending, number of generations, starting and ending cell counts and language.
 
 The commentary request excludes the drawings, nickname, wallet address and free text. Chat and public nickname checks work separately.
 
@@ -368,12 +375,12 @@ The commentary request excludes the drawings, nickname, wallet address and free 
 
 **Public only if you join the DAO**
 
-- Your wallet address, a made-up name (or your nickname, for a public profile), your wallet's public key and the date you joined. Joining and leaving each take a signature from your wallet; no funds move and no key ever leaves it
+- Your wallet address, a generated handle, your wallet's public key and the date you joined. The app never copies your gallery nickname into a new DAO membership. A separately signed older DAO nickname may still be public. Joining and leaving each take a signature from your wallet; no funds move and no key ever leaves it
 - From Beta on, members are also written to a Cosmos blockchain. A blockchain never forgets: after you leave, the game no longer lists you, but the chain's history still shows that your address was a member
 
 **The back office and the book NFTs**
 
-- For a wallet that joined the DAO: the time of its last shared game, so the back office can tell an active member from a sleeping one. It is erased when the wallet leaves the DAO or the player is erased
+- For a wallet that joined the DAO: the time of its last explicitly wallet-linked game, so the back office can tell an active member from a sleeping one. It is erased when the wallet leaves the DAO or the player is erased
 - Tags the owner gives a wallet (such as *funder*), with a log of who gave or took each and when, so every decision can be checked. Kept while the wallet has a place in the back office; after that the log keeps only a one-way hash in place of the address
 - A wallet that generated a book NFT: its address, the book, the edition, the NFT's number (token), the NFT it branches from if any, and the time. Kept until the NFT is minted (the chain then shows it anyway, and the record keeps the transaction), and erased after a year if it never is, unless another NFT branches from it. The address is never shown in the NFT's public record, its metadata, its bookplate or its QR code
 - Access codes for book NFTs: only each code's SHA-256, its book and how many times it was used. Which wallet used which code is not kept
@@ -387,10 +394,10 @@ The commentary request excludes the drawings, nickname, wallet address and free 
 
 **The forum, once it opens**
 
-- The forum (Discourse) and the wiki (MediaWiki) sign you in with your game account. They learn your public name and a number that means you to that site only (a different one on each, so they cannot match their records). Nothing else: no e-mail (the forum gets an address that is not real, because it needs one), no wallet, no Google account
+- The forum (Discourse) and wiki (MediaWiki) get separate site aliases and IDs when you approve sign-in. Sites that have saved an older alias may keep it until they refresh their records.
 - **DAO members, only if you say so.** When you sign in, the game's yes page has a box, off unless you tick it: *Show that I am a DAO member*. With it, and while your wallet is in the DAO, the forum shows you in its group *DAO members* and the wiki puts you in its own. Your wallet's address is never sent. Leave the DAO, or sign in without the tick, and you are out of the group at the next sign-in
 - The forum keeps your posts and your network address (IP), as forum software does, to stop spam and abuse; the wiki keeps your edits, which are public, like every wiki's. Both run on the same server and have their own privacy notice
-- Erasing your game account makes your forum account anonymous: its name becomes a number, its profile is emptied and its network addresses are overwritten; the posts stay, without your name. If the forum does not answer at that moment, the game keeps only the forum's number for you and asks again every hour for up to 30 days, then drops it. Your wiki edits stay under your public name, which says nothing about who you are; to have it changed, write to the contact above
+- Erasing your game account makes your forum account anonymous: its name becomes a number, its profile is emptied and its network addresses are overwritten; the posts stay, without your name. If the forum does not answer at that moment, the game keeps only the forum's number for you and asks again every hour for up to 30 days, then drops it. Your wiki edits stay under your wiki alias; to have it changed, write to the contact above
 
 **Fingerprints**
 
@@ -411,7 +418,7 @@ The commentary request excludes the drawings, nickname, wallet address and free 
 
 **Your rights**
 
-- To see what is kept about you, have it corrected or erased, take it with you, and object. Erasing a player is under *Players*. A signed-in player's copy of everything kept about them (the account, every shared game with its private answers, and the DAO profile) is one file from `GET /api/account/export`; anything else, write to the contact above. You may also complain to the Czech data protection authority, **ÚOOÚ** (Úřad pro ochranu osobních údajů, uoou.gov.cz)
+- To see what is kept about you, have it corrected or erased, take it with you, and object. Erasing a player is under *Players*. A signed-in player's copy of everything kept about them (the account, any private backup, every shared game with its private answers, and the DAO profile) is one file from `GET /api/account/export`; anything else, write to the contact above. You may also complain to the Czech data protection authority, **ÚOOÚ** (Úřad pro ochranu osobních údajů, uoou.gov.cz)
 - Why it is kept: to run the game you chose to play and share (your games, your account) and, for reports, because the law asks us to act on them
 
 **Data boundaries**
@@ -422,7 +429,9 @@ The commentary request excludes the drawings, nickname, wallet address and free 
 
 **Fonts.** The game serves its own fonts. Optional sign-in and bot checks can load software from Google and Cloudflare.
 
-**Your controls.** In *Player → Your player* you can turn off *Allow sharing* for future results or erase your player. Turning off sharing leaves previous gallery entries public. Erasing removes every game that player ever sent from the server, and their player number, as well as the player from the device. For a signed-in player it also erases the account and any associated DAO profile. A DAO kept on a chain removes the member at its next update. The chain’s history still shows the earlier membership. A day's fingerprint keeps counting an erased game, but it no longer leads to anything. A server set up with `deploy/HOSTINGER.md` keeps nightly copies of its database for 14 days and then deletes them, so an erased game can remain in those copies for up to 14 days. The operator should explain the retention period in their privacy notice. The Christmas page still allows removal of youth profiles created by older releases. This release creates none.
+**Your controls.** In *Player → Your player*, turn off *Allow sharing* to stop future shares from this device. Earlier posts stay public. To remove their nicknames, private answers, age groups and wallet links together, choose *Remove details from shared games*. This keeps the drawings, scores, team, generated leaderboard ID, private backup and DAO membership. The server cannot recall copies others already made. Check your choices on other devices before sharing again.
+
+**Erasure.** Sign in to erase the game account, private backup and shared games together. The game also removes the associated DAO profile unless another legacy account shares that wallet. A local-only erase clears just this device. Firebase sign-in deletion is separate. A DAO kept on a chain removes the member at its next update. The chain’s history still shows the earlier membership. A day's fingerprint keeps counting an erased game, but it no longer leads to anything. A server set up with `deploy/HOSTINGER.md` keeps nightly copies of its database for 14 days and then deletes them, so an erased game can remain in those copies for up to 14 days. The operator should explain the retention period in their privacy notice. The Christmas page still allows removal of youth profiles created by older releases. This release creates none.
 
 **Deleting a Firebase sign-in.** First erase the signed-in game account in Players. Then open *About → Delete Firebase sign-in*, verify the same login and confirm. This removes that identity and all linked methods across this Firebase project. Your underlying Google account remains. Signing out, deleting a local player and resetting a Firebase password do not automatically end game sessions on other devices. Game sessions expire after 30 days.
 
@@ -654,11 +663,11 @@ Every view is one of two kinds (`SCENES` in `public/app.js`). A **scene** is one
 
 | Call | What it does |
 | --- | --- |
-| `POST /api/mosaics` | Send `{ small, big, guess, team?, parent?, tag?, userId?, language?, answers?: { value, ageGroup }, wallet?, public?, name?, nameToken? }`. `small` is 64 characters of `0` and `1`, `big` is 256, `guess` is `lives` or `dies`, `team` is `red`, `green` or `blue`. With `parent`, the ID of a shared game, the game continues that world, and each drawing is twice as wide as on the world before (256 and 1,024 characters for a 64 by 64 world, 1,024 and 4,096 for 128 by 128). `name` is kept only with `public: true` and the `nameToken` the nickname check gave it. Returns the game ID, outcome, mosaic, its `proof` (fingerprint), a one-time `deleteToken`, and `pip`, Pip's reply (or `null`) |
-| `GET /api/mosaics?before=&kinds=` | 24 games, newest first, each with `proof`, `crypto` (true for a wallet player), `name` (only for public profiles), `userId` (only for public profiles), `team`, `level`, `size` and `parent`. Classic games carry their two drawings; bigger worlds carry a mosaic shrunk to 32 by 32 and `preview: true`. `before` pages backwards; `kinds=crypto`, `public` or `crypto,public` filters |
+| `POST /api/mosaics` | Send `{ small, big, guess, team?, parent?, tag?, userId?, language?, answers?: { value, ageGroup }, wallet?, linkWallet?, public?, name?, nameToken? }`. `small` is 64 characters of `0` and `1`, `big` is 256, `guess` is `lives` or `dies`, `team` is `red`, `green` or `blue`. With `parent`, the ID of a shared game, the game continues that world, and each drawing is twice as wide as on the world before (256 and 1,024 characters for a 64 by 64 world, 1,024 and 4,096 for 128 by 128). `name` is kept only with `public: true` and the `nameToken` the nickname check gave it. Wallet linking requires both `linkWallet: true` and an address currently proven by this account. Returns the game ID, outcome, mosaic, its `proof` (fingerprint), a one-time `deleteToken`, and `pip`, Pip's reply (or `null`) |
+| `GET /api/mosaics?before=&kinds=` | 24 games, newest first, each with `proof`, `crypto` (true for a wallet-linked game), `name` (only for public profiles), `userId` (only for public profiles), `team`, `level`, `size` and `parent`. Classic games carry their two drawings; bigger worlds carry a mosaic shrunk to 32 by 32 and `preview: true`. Pass the previous response’s `next` cursor unchanged as `before`. Set `kinds=crypto`, `public` or `crypto,public` filters |
 | `GET /api/mosaics/:id` | One game, including its two drawings, its full mosaic and how it ended. A world hidden by reports answers 451 (except to the owner's token) and is left out of the list |
 | `DELETE /api/mosaics/:id` | Erases a game. Needs the `x-delete-token` header |
-| `DELETE /api/players` | Erases every game sent under the player tag given in the `x-player-tag` header. The tag is known only to that player's device |
+| `DELETE /api/players` | On the registered game server, a session erases its shared games and private backup while preserving the account and its reserved number. Only legacy anonymous mode accepts an `x-player-tag` header. |
 | `GET /api/world` | Every game counted for the world or for Beep, the red, green and blue teams' games and wins, and how many players chose each answer to what matters most (answers with fewer than five players are left out) |
 | `GET /api/leaderboard` | The 20 players with the most wins, each as `{ handle, named, wins, games }`. `handle` is *name_number* once the player has a number. `named` is true when the name is the player's own public nickname |
 | `POST /api/player-ids` | A new player number, `{ id: "0_483268" }`, never handed out before |
@@ -669,7 +678,12 @@ Every view is one of two kinds (`SCENES` in `public/app.js`). A **scene** is one
 | `POST /api/human/check` | `{ token }` from Turnstile, or `{ ai: true }`. Returns `{ verdict, proof }`, the verdict signed for 24 hours. Nothing is stored |
 | `POST /api/account/google` | `{ credential, human, tag }`: Google's ID token, the signed verdict and the device's tag. Makes the account the first time; returns `{ session, expiresAt, tag, userId, human, created }` |
 | `GET /api/account`, `DELETE /api/account` | With `Authorization: Bearer <session>`: what is kept about the account, or erase it with every game it shared and the DAO profile of its proven wallet |
-| `GET /api/account/export` | With `Authorization: Bearer <session>`: one JSON file with the account, every game it shared (with the private answers) and its DAO profile |
+| `GET /api/account/export` | Private streaming JSON download of the signed-in account, private backup, all shared games including private answers and DAO profile. Never use the full download as NFT metadata. |
+| `GET /api/account/profile` | Server-verified gaming totals for the signed-in adult. |
+| `GET /api/account/worlds` | Signed-in player’s measured worlds. Pass the optional `next` cursor as `before` for older entries. |
+| `GET /api/account/nft-profile` | Owner-only off-chain board draft. Unlinked accounts receive an empty world list. |
+| `GET`, `PUT`, `DELETE /api/account/device-summary` | Read, replace or erase the owner’s private snapshot. PUT accepts exactly `{ games, wins, generations, badges }`. The response is `{ summary }` with null for no backup. |
+| `DELETE /api/account/game-details` | Remove optional details from the signed-in account’s earlier shares. Returns `{ changed }`. Safe to retry after an interruption. |
 | `DELETE /api/session` | Sign out this device |
 | `POST /api/app/handoff` | For the page `app-sign-in.html`, signed in (`Authorization: Bearer <session>`): `{ challenge }`, the Android app's PKCE challenge (S256, 43 characters). Returns `{ code, expiresAt }`: 32 random bytes that work once, for two minutes, for that challenge only |
 | `POST /api/app/redeem` | For the Android app: `{ code, verifier }`. Returns a session of the app's own, `{ session, expiresAt, tag, userId, human, created, method }` like every sign-in. The first try uses the code up, right or wrong |
@@ -688,7 +702,7 @@ Every view is one of two kinds (`SCENES` in `public/app.js`). A **scene** is one
 | `POST /api/reports/decisions` | The owner's decision (header `x-admin-token`): `{ kind, target, decision: 'keep' \| 'remove', statement? }`. Closes the item's open reports with the decision and records it |
 | `GET /api/ledger/:day` | The day's ledger root, e.g. `/api/ledger/2026-12-13` → `{ day, games, root, closed, anchor }`. A day is closed once it is over in UTC. `anchor` says where the root was written on a chain (`chainId`, `txHash`, `height`, `url`), or is `null` |
 | `GET /api/ledger/proof/:id` | One game's path to its day's root: `{ id, day, proof, root, path, anchor }` |
-| `GET /api/dao/challenge?address=&action=join\|leave&name=&nameToken=` | The exact words a wallet must sign, with a one-time nonce valid for five minutes. A name is included only with its nickname approval |
+| `POST /api/dao/challenge` | Send `{ address, action }` for a signed join or leave. Keep approvals out of URLs. Legacy GET uses a generated handle. |
 | `PUT /api/dao/profiles/:address` | Join the DAO: `{ nonce, publicKey, signature }` from the wallet's `signArbitrary` |
 | `DELETE /api/dao/profiles/:address` | Leave the DAO: the same, signed for `leave` |
 | `GET /api/dao/profiles/:address` | One member's public profile: `{ address, handle, name, joinedAt }` |
@@ -980,7 +994,7 @@ Tags say what a wallet is to the project: *The first stone* (the Founder), *Fund
 
 ## One account everywhere
 
-A player signs in with **Google**, **MetaMask** (Sign-In with Ethereum; only a keyed hash of the address is kept) or a **name and a password** (no e-mail; a recovery code, shown once, is the only way back; ten wrong tries and the name waits a quarter of an hour). All three make the same kind of account. The forum and the wiki sign players in through the game (OpenID Connect, `server/oidc.js`): the player says yes on `sso.html`, and the site learns the public name and a number that means the player to that site only. deploy/COMMUNITY.md, "One account", sets it up.
+A player signs in with **Firebase**, **Google**, **MetaMask** (Sign-In with Ethereum; only a keyed hash of the address is kept) or a **name and a password** (no e-mail; a recovery code, shown once, is the only way back; ten wrong tries and the name waits a quarter of an hour). All four use the same permission checks. Each sign-in identity keeps its own records. The forum and the wiki sign players in through the game (OpenID Connect, `server/oidc.js`): the player says yes on `sso.html`, and the site learns its own generated alias and site-specific ID. deploy/COMMUNITY.md, "One account", sets it up.
 
 ## The book of the DAO
 
