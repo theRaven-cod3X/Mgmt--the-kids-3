@@ -181,3 +181,14 @@ and the account export require a session. Only an active DAO wallet can see its 
 previews. The metadata uses the existing governance model. No user identity, quiz, heart log or
 voice transcript belongs there. Publication would require a separately approved world contract,
 Assembly rules for the facts and wallet authorization. Never use the book contract for game worlds.
+
+## Guided arrival and dedications
+
+The first home visit uses the existing opening preference, then a language choice and four
+guide steps. The first drawing lesson has its own flag. Direct links bypass the introduction.
+Completed credits and the family farewell replace their own history entry with `#friends`.
+The gallery waits for selection or explicit playback. The seven messages are Pip’s wishes.
+Keep `public/hero-art.js` and `crossroads/heroes.js` identical for the independent offline root.
+The private player note stays under `#hero`. Run `node scripts/check-arrival.cjs` with
+Playwright and Chromium to exercise this path. Shared site credits offer a link only when
+the gallery is already a permitted destination. Keep the youth hosts isolated.
