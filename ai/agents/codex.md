@@ -209,3 +209,17 @@ Ordinary account writes must preserve the counters. Leaving the DAO clears linke
 counts and crypto flags. Verify wallet indexes on the actual database before cutover.
 Use a disposable local Firestore emulator for the REST transaction checks. Keep the
 game, private account summary and public world proofs separate.
+
+## Adult access and private receipts
+
+Keep local youth activities anonymous. No device identification or guardian contact store.
+Adult sign-ins remain separate for password, legacy Google, MetaMask and Firebase.
+The native handoff reuses a session. An origin check and a declaration can reject
+requests but cannot verify age. An under-16 declaration returns `ask-parent` and
+cannot unlock an account. Any future parental authorization flow needs its own review
+before any child data is processed. No new age field is required from existing clients.
+
+This branch includes the private profile work from #24. Verify new exports against
+`server/WORLD-MEASUREMENTS.md`. A world checksum is independent of the historical
+game proof and never goes to the chain. Retest both storage paths and the official
+loopback emulator before release. Do not infer cloud permissions from emulator tests.
