@@ -1,14 +1,14 @@
 /* Pip comes in over the city. Keep the sky calm behind text in both colour themes. */
-.page:has(:is(.view-home,.view-friends,.view-credits,.view-finale,.first-language)) > .top { background: #101432; color: #fffbf6; border-bottom: 1px solid #bbb3ff30; }
-.page:has(:is(.view-home,.view-friends,.view-credits,.view-finale,.first-language)) .brand { color: #fffbf6; }
-.page:has(:is(.view-home,.view-friends,.view-credits,.view-finale,.first-language)) .brand .name { font-weight: 750; }
-.page:has(:is(.view-home,.view-friends,.view-credits,.view-finale,.first-language)) #user .theme {
+.page:has(:is(.view-home,.view-friends,.view-games,.view-credits,.view-finale,.first-language)) > .top { background: #101432; color: #fffbf6; border-bottom: 1px solid #bbb3ff30; }
+.page:has(:is(.view-home,.view-friends,.view-games,.view-credits,.view-finale,.first-language)) .brand { color: #fffbf6; }
+.page:has(:is(.view-home,.view-friends,.view-games,.view-credits,.view-finale,.first-language)) .brand .name { font-weight: 750; }
+.page:has(:is(.view-home,.view-friends,.view-games,.view-credits,.view-finale,.first-language)) #user .theme {
   background: #ffffff0d; color: #f4f3ff; border-color: #757cab80;
 }
-.page:has(:is(.view-home,.view-friends,.view-credits,.view-finale,.first-language)) #user .theme:is(:hover,[aria-expanded=true]) { border-color: #ffe3a3; color: #ffe3a3; }
-.page:has(:is(.view-home,.view-friends,.view-credits,.view-finale,.first-language)) #user .listen svg { color: #ffd684; }
-.page:has(:is(.view-home,.view-friends,.view-credits,.view-finale,.first-language)) #user .listen[aria-pressed=true] { background: #4e387e; border-color: #ffd684; }
-.page:has(:is(.view-home,.view-friends,.view-credits,.view-finale,.first-language)) .top :is(.brand,#user button):focus-visible { outline-color: #ffdf97; }
+.page:has(:is(.view-home,.view-friends,.view-games,.view-credits,.view-finale,.first-language)) #user .theme:is(:hover,[aria-expanded=true]) { border-color: #ffe3a3; color: #ffe3a3; }
+.page:has(:is(.view-home,.view-friends,.view-games,.view-credits,.view-finale,.first-language)) #user .listen svg { color: #ffd684; }
+.page:has(:is(.view-home,.view-friends,.view-games,.view-credits,.view-finale,.first-language)) #user .listen[aria-pressed=true] { background: #4e387e; border-color: #ffd684; }
+.page:has(:is(.view-home,.view-friends,.view-games,.view-credits,.view-finale,.first-language)) .top :is(.brand,#user button):focus-visible { outline-color: #ffdf97; }
 main#view.view-home { padding: 0; scrollbar-gutter: auto; }
 #view .arrival { width: 100%; margin: 0; text-align: center; overflow-wrap: anywhere; }
 .home-sky {
@@ -117,7 +117,7 @@ main#view.view-home { padding: 0; scrollbar-gutter: auto; }
 #view .first-language .language-continue.btn.primary { background: var(--go-fill); color: white; border: 2px solid #80d5a5; }
 .first-languages { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(126px,100%),1fr)); gap: 9px; }
 .first-languages button.person { width: 100%; font-size: 1.02rem; min-height: 48px; padding: 8px; overflow-wrap: anywhere; }
-.page:has(:is(.view-home,.view-friends,.view-credits,.view-finale,.first-language)) .top .brand .status { color: #d3d4f0; }
+.page:has(:is(.view-home,.view-friends,.view-games,.view-credits,.view-finale,.first-language)) .top .brand .status { color: #d3d4f0; }
 .language-welcome button:focus-visible { outline-color: #ffe2a1; }
 .home-caption .home-tour { color: #ffe4a8; border-color: #ffd393b0; }
 .home-caption > span { flex-basis: 100%; text-align: end; }

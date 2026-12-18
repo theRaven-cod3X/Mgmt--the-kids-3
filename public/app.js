@@ -10,6 +10,7 @@ import { snakeRing } from './snakes.js';
 import { ageDestination, ageGroupFor, ageRoute, isAdult, setupRoute } from './gate.js';
 import { setupFlights, youthDestination } from './views.js';
 import { store } from './store.js';
+import { gameShelf } from './scene-games.js';
 import { mountFilm } from './film.js';
 import { HEROES, artSvg } from './hero-art.js';
 import { filmArt } from './film-art.js';
@@ -900,6 +901,7 @@ function runTour(route, { brief = false } = {}) {
       guide('.arrival .guides', t('Discover'), 'start.discover'),
       guide('.theme.gear', t('Menu'), 'corner.gear'),
     ],
+    games: [guide('.scene-card', t('Pip’s games'), 'scene.play'), guide('.scene-card[data-game="life"]', t('The Game of Life'), 'start.practice')],
     friends: [guide('.hero-row', t('Unsung Heroes'), 'hero.row'), guide('.playpad', t('Show them again'), 'hero.pad')],
     who: [step('.picks', t('Who is playing?'), t('Pick your player, or make a new one. Several people can share one device.'))],
     play: game.screen === 'opponent' ? [step('.picks', t('Who do you play against?'), t('Beep, the AI, always bets against you. Or take on a board another player drew.'))]
@@ -1609,10 +1611,8 @@ const pages = {
     ]);
   },
 
-  // What all of this is: a game. One main game, the Game of Life, that every player plays against Beep; the same
-  // game online against other people and AI players, for players who register along the way; Pip's small games, each
-  // on its own site; and the quiz before crypto. Pip is nearly on Earth and asks for help: this is the page he sends
-  // people to (the chat with Pip the Bot links here, and his help card on the other sites lists the same games).
+  // The same numbered activities as the film, plus the age-gated game and
+  // the existing doors to Pip's other sites. No unlocks or remembered scores.
   games() {
     const me = store.current();
     /** @param {string} art @param {string} tag @param {string} title @param {string} text @param {Child} [more] */
@@ -1621,13 +1621,23 @@ const pages = {
     /** A door to one of Pip's other sites. @param {string} href @param {string} label */
     const door = (href, label) => el('a', { class: 'btn', href, text: label });
     stepBar({ back: () => go(me ? 'play' : 'home'), next: newGame, nextLabel: t('New game'), nextIcon: 'play' });
-    return question({ kicker: t('Pip’s games'), title: t('One main game'), help: t('Everything here is built around one game: the Game of Life.'), body: [
-      el('div', { class: 'pip-asks' }, [
-        el('span', { class: 'pip-asks-face pip-ring look-rainbow', 'aria-hidden': 'true' }, el('span', { class: 'pipbot-face', html: pipFace('', '#FFFFFF') })),
-        el('p', {}, [t('Pip is nearly on Earth, but he can’t land on his own. Play with him: every game here helps him find the way.') + ' ',
-          el('a', { href: SITES.crossroads + '/roadmap.html#view-' + (store.slow() ? 'seniors' : 'adults'), text: t('See Pip’s journey') })]),
+    const { shelf, dispose } = gameShelf(newGame);
+    disposePage = dispose;
+    const mode = store.slow() ? 'seniors' : 'adults';
+    return column([
+      el('section', { class: 'games-sky', 'aria-labelledby': 'games-title' }, [
+        el('div', { class: 'games-heading' }, [
+          el('span', { class: 'games-pip', html: pipFace('', '#FFFFFF'), 'aria-hidden': 'true' }),
+          el('div', {}, [el('h1', { id: 'games-title', text: t('Pip’s games') }),
+            el('p', { text: t('Games') + ' \u20661–7\u2069 · ' + t('Nothing is saved.') })]),
+        ]),
+        shelf,
+        el('nav', { class: 'games-films', 'aria-label': t('Discover') }, [
+          el('button', { type: 'button', text: t('Opening film'), 'data-tip': t(handbookText('start.film')), onclick: () => openFilm(false) }),
+          el('a', { href: '#credits', text: t('Credits') }),
+          el('a', { href: '#friends', text: t('Unsung Heroes') }),
+        ]),
       ]),
-      el('p', { class: 'season' }, seasonWords()),
       el('div', { class: 'options games' }, [
         card('beep', t('The main game'), t('The Game of Life'), t('Draw two patterns, make your prophecy, and play against {ai}, the game’s own AI. Every player can play it, and it stays on this device.', { ai: AI_NAME }),
           // Pip's twelve stations: the sticker book along his journey, filled by the worlds a player makes.
@@ -1635,14 +1645,20 @@ const pages = {
         card('versus', '', t('Other people and AI bots'), t('The same game, online: boards from the whole world, drawn by other people or by AI players. For players who register along the way and agree to share their games.'),
           me && me.gate === 'ok' && !playsOnline(me) ? el('div', { class: 'actions' }, link(t('Keep your player'), '#wallet')) : null),
         card('earth', '', t('Pip’s other games'), t('Small games Pip made on the side, each on its own site. They keep nothing and send nothing.'),
-          el('div', { class: 'actions' }, [door(SITES.kids, t('Pip’s garden, for kids')), door(SITES.teens, t('Pip’s workshop, for teenagers')), door(SITES.shop, t('Pip’s idea box'))])),
+          el('div', { class: 'actions' }, [
+            door(SITES.crossroads + '/#' + mode, t('Help Pip land on Earth')),
+            door(SITES.crossroads + '/family.html#view-' + mode, '2+1 · ' + t('Family')),
+            door(SITES.kids, t('Pip’s garden, for kids')), door(SITES.teens, t('Pip’s workshop, for teenagers')),
+            door(SITES.shop, t('Pip’s idea box')), door(SITES.crossroads + '/roadmap.html#view-' + mode, t('See Pip’s journey')),
+          ])),
         // The community home, for adults only: the forum and the wiki, where the Charter lives.
         COMMUNITY_OPEN && me && isAdult(me) ? card('share', '', t('The community'), t('The forum and the wiki, for adults: talk about the game, and read the Charter of the DAO.'),
           el('div', { class: 'actions' }, [door(SITES.forum, t('Forum')), door(SITES.wiki + '/wiki/Charter', t('Wiki: the Charter'))])) : null,
         card('crypto', '', t('The crypto quiz'), t('Four careful questions before a wallet, one a screen. For adults, in Keep your player.'),
           me && isAdult(me) && !me.cryptoReady && !me.wallet ? el('div', { class: 'actions' }, link(t('Take the quiz'), '#wallet')) : null),
       ]),
-    ] });
+      el('p', { class: 'season' }, seasonWords()),
+    ], 'games-hub');
   },
 
   // Pip's twelve stations: a sticker book along Pip's journey, one station for each stage of the roadmap and its animal.
@@ -3856,7 +3872,7 @@ addEventListener('pagehide', () => {
   }
 });
 addEventListener('pageshow', (e) => {
-  if (e.persisted && ['credits', 'finale', 'friends'].includes(shown)) render();
+  if (e.persisted && ['credits', 'finale', 'friends', 'games'].includes(shown)) render();
 });
 addEventListener('hashchange', () => {
   endTour(); dismissScene();

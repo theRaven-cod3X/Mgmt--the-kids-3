@@ -61,9 +61,9 @@ export function groupNavigation(nav, route, close) {
     }
     return group;
   }
-  const play = section(t('Play'), ['home','play','practice','gallery','leaderboard']);
+  const play = section(t('Play'), ['home','play','practice','games','gallery','leaderboard']);
   if (route === 'practice') play.querySelector('[href="#practice"]')?.setAttribute('aria-current','page');
-  const discover = section(t('Discover'), ['howto','games','friends','stations']);
+  const discover = section(t('Discover'), ['howto','friends','stations']);
   // Use real destinations for keyboard navigation, copied links and new tabs.
   // Never reuse the current player's URL, fragment or invitation.
   const large = store.slow();

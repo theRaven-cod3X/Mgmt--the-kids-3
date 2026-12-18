@@ -2,6 +2,7 @@
 import { CREDITS, PIP_FRIENDS, LANGUAGES } from './config.js';
 import { baseLanguage, inEveryLanguage, t, plain } from './i18n.js';
 import { handbookText } from './handbook.js';
+import { gameForShot, gameBadge, openSceneGame } from './scene-games.js';
 import { filmArt } from './film-art.js';
 import { createFilmScore } from './film-score.js';
 import { sound } from './sound.js';
@@ -115,8 +116,58 @@ export function mountFilm(host, kind, calm, leave, complete = leave) {
   const prev = control('back', t('Back'), () => move(index - 1, false));
   const replay = control('replay', t('Replay'), () => move(0, !calm));
   const pause = control('pause', t('Pause'), () => { if (running) { freeze(); silence(); } else run(); });
-  const next = control('next', t('Next'), () => index === last ? finish() : move(index + 1, false));
-  actions.append(prev, replay, pause, next);
+  const next = control('next', t('Next'), () => {
+    if (index === last) return finish();
+    move(index + 1, false);
+    main.scrollIntoView({ block: 'start' });
+  });
+  // A chapter can finish without a game. Selecting one holds this exact frame
+  // until the visitor returns, asks for the next scene or leaves the page.
+  let closeGame = () => {};
+  const completed = new Set();
+  const playGame = control('game', '', () => {
+    freeze(); silence();
+    const chapter = index;
+    const game = gameForShot(list[chapter].shot);
+    const variant = list.slice(0, chapter).filter(c => c.shot === game.shot).length;
+    closeGame = openSceneGame(game, {
+      variant,
+      scene: {
+        label: next.textContent || t('Next scene'),
+        advance: () => {
+          if (scope.signal.aborted || chapter !== index) return;
+          if (index === last) finish();
+          else {
+            move(index + 1, false);
+            main.scrollIntoView({ block: 'start' });
+            playGame.focus({ preventScroll: true });
+          }
+        },
+      },
+      solved: () => { completed.add(chapter); paintGame(); },
+    });
+  });
+  playGame.setAttribute('aria-haspopup', 'dialog');
+  // Hold a timed frame under a finger. Expanding the paused credits on
+  // pointerdown would move the button before the browser delivers the click.
+  let choosing = false;
+  playGame.addEventListener('pointerdown', () => { choosing = true; });
+  for (const event of ['pointerup', 'pointercancel']) {
+    document.addEventListener(event, () => { choosing = false; }, { signal: scope.signal, capture: true });
+  }
+  playGame.addEventListener('focus', () => { if (!choosing && playGame.matches(':focus-visible')) freeze(); });
+  function paintGame() {
+    const game = gameForShot(list[index].shot);
+    const label = t('Play game {n}', { n: game.n });
+    const text = element('span', 'film-game-label');
+    text.append(element('strong', '', (completed.has(index) ? '✓ ' : '') + label), element('span', '', game.title));
+    playGame.replaceChildren(gameBadge(game.id), text);
+    playGame.dataset.game = game.id;
+    playGame.dataset.tip = t(handbookText('scene.play'));
+  }
+  const route = element('div', 'film-route');
+  route.append(playGame, next);
+  actions.append(prev, replay, pause);
   const script = document.createElement('details');
   script.className = 'film-script';
   script.append(element('summary', '', t('Watch the film or read the credits at your own pace.')));
@@ -139,7 +190,8 @@ export function mountFilm(host, kind, calm, leave, complete = leave) {
   extra.className = 'film-script';
   extra.append(element('summary', '', t('After the credits')), element('p', '', 'Pip  ·  ' + t('There is always a next generation.')), element('p', '', 'Beep  ·  ' + t('I bet the other way.')));
   extra.addEventListener('toggle', () => { if (extra.open) freeze(); });
-  main.append(top, error, pane, steps, actions);
+  main.append(top, error, pane, steps, route,
+    element('p', 'film-later', t('Play now or find these games later in Pip’s games.')), actions);
   if (!opening) main.append(heroes);
   main.append(script, narration);
   if (!opening) main.append(extra);
@@ -160,6 +212,7 @@ export function mountFilm(host, kind, calm, leave, complete = leave) {
   }
   function tick() {
     if (!running || scope.signal.aborted) return;
+    if (choosing) { frame = requestAnimationFrame(tick); return; }
     const progress = (performance.now() - since + elapsed) / (list[index].seconds * 1000);
     bars[index].style.setProperty('--played', String(Math.min(progress, 1)));
     // Give each name time on screen. Touch, wheel, keyboard and reduced motion leave scrolling to the reader.
@@ -220,7 +273,8 @@ export function mountFilm(host, kind, calm, leave, complete = leave) {
     });
     prev.disabled = index === 0;
     heroes.hidden = index === last;
-    next.textContent = next.dataset.tip = index < last ? t('Next') : opening ? t('Continue') : t('Unsung Heroes');
+    next.textContent = next.dataset.tip = index < last ? t('Next scene') : opening ? t('Continue') : t('Unsung Heroes');
+    paintGame();
     extra.hidden = index !== last;
     if (extra.hidden) extra.open = false;
     if (advance) run();
@@ -250,5 +304,5 @@ export function mountFilm(host, kind, calm, leave, complete = leave) {
     copy.addEventListener('pointerdown', freeze, options);
     copy.addEventListener('wheel', freeze, options);
   }
-  return () => { scope.abort(); cancelAnimationFrame(frame); silence(); host.replaceChildren(); };
+  return () => { scope.abort(); closeGame(); cancelAnimationFrame(frame); silence(); host.replaceChildren(); };
 }
