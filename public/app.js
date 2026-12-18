@@ -1,4 +1,4 @@
-import { N, step, place, population, createWorld, createPreview, mosaic, newGameId, placeContinued, sizes, generationLimit, replayCap, MAX_LEVEL, colorOf, fromDigits, endState, shrinkLevels } from './life.js';
+import { N, TEAMS, step, place, population, createWorld, createPreview, mosaic, newGameId, placeContinued, sizes, generationLimit, replayCap, MAX_LEVEL, colorOf, fromDigits, endState, shrinkLevels } from './life.js';
 import { nextSquare, zoomBoard } from './zoomboard.js';
 import { MOODS, moodOf, faceEl } from './faces.js';
 import { startTour, endTour, installTips, say, unsay, setAside, touring } from './popups.js';
@@ -78,6 +78,7 @@ function voiceDay(day) {
  * @property {string | null} [parent]
  * @property {boolean} [parentPublic]
  * @property {boolean} [shared]
+ * @property {boolean} [preview] a public thumbnail without its full drawings
  * @property {string | null} [end]
  * @property {string} [proof]
  * @property {boolean} [alive]
@@ -1263,7 +1264,7 @@ const game = { screen: 'opponent', versus: null, lead: null, small: new Uint8Arr
 // versus: the other player's finished game when playing against a human, otherwise null (playing Pip) // hint: what each drawing did on its own; preview: the one running now
 let boardTab = 'teams'; // which of the four leaderboards is showing
 /** @type {string[]} */
-let galleryKinds = []; // the gallery's filters: 'crypto', 'public', 'device'; none means everyone
+let galleryKinds = []; // The gallery and scoreboard share the selected source for this visit.
 let firstRun = false; // true while a first-time visitor is choosing a language
 /** @type {string | null} */
 let langGroup = null; // the language group the visitor has opened on the language page
@@ -1788,12 +1789,81 @@ function ageQuestion(d, leave, back, adult, practice = false) {
 function leavePlayer() {
   if (store.current()) { settleRun(); resetGame(); }
   store.signOut();
+  galleryKinds = []; boardTab = 'teams';
   draft = null; answer = null; keepOpen = null; welcoming = null;
 }
 function choosePlayer() {
   if (youngDoor) return;
   shutMenus(); shutPin(); closeChat(); leavePlayer();
   choosing = true; go('who');
+}
+
+// Resolve each game against the team it was played for. Never aggregate the
+// other local players or the private questions they answered.
+/** @param {Player} me @returns {import('./api.js').World} */
+function deviceStandings(me) {
+  const games = againstPip(me);
+  const teams = Object.fromEntries(TEAMS.map(k => [k, { games: 0, wins: 0 }]));
+  const pip = { betContinues: { games: 0, wins: 0 }, betDiesOut: { games: 0, wins: 0 } };
+  let wins = 0;
+  for (const game of games) {
+    const bet = game.guess === 'dies' ? pip.betContinues : pip.betDiesOut;
+    bet.games++;
+    if (game.right) wins++;
+    else bet.wins++;
+    if (game.team && Object.hasOwn(teams, game.team)) {
+      teams[game.team].games++;
+      if (game.right) teams[game.team].wins++;
+    }
+  }
+  return { games: games.length, worldWins: wins, pipWins: games.length - wins, teams, pip, values: [] };
+}
+
+/** @param {number} count @param {number} total @param {string} [color] */
+function scoreBar(count, total, color = 'var(--sea)') {
+  return el('div', { class: 'bar', 'aria-hidden': 'true' },
+    el('div', { style: 'background:' + color + ';width:' + (total ? 100 * count / total : 0) + '%' }));
+}
+
+// Sort existing rows, keeping the server rank and the focused heading intact.
+/** @param {import('./api.js').LeaderboardRow[]} players @param {string | null} mine */
+function rankings(players, mine) {
+  const cols = [['rank', t('Rank')], ['handle', t('Player')], ['wins', t('Wins')], ['losses', t('Losses')], ['games', t('Games')]];
+  let sort = 'rank', direction = 1;
+  const body = el('tbody');
+  const headers = cols.map(([key, label]) => {
+    const control = el('button', { type: 'button', class: 'linklike quiet', text: label, onclick: () => {
+      direction = key === sort ? -direction : (key === 'rank' || key === 'handle' ? 1 : -1);
+      sort = key;
+      draw();
+    } });
+    return el('th', { scope: 'col' }, control);
+  });
+  const rows = players.map((r, i) => {
+    const self = mine === r.handle;
+    const losses = r.games - r.wins;
+    const row = el('tr', { class: (self ? 'me ' : '') + 'align-' + alignment(r.wins, r.games) }, [
+      el('td', { text: String(i + 1) }),
+      el('td', {}, [faceEl(moodOf(r.wins, r.games), n => t('Mood: {m}', { m: t(n) })),
+        ' ', el('bdi', { text: r.handle }), self ? ' (' + t('You') + ')' : '',
+        r.named && !self ? el('button', { class: 'report-flag', type: 'button', 'aria-label': t('Report the nickname {name}', { name: r.handle }),
+          'data-tip': t(handbookText('world.report')), text: '⚑', onclick: () => openReport({ handle: r.handle }) }) : null]),
+      ...[r.wins, losses, r.games].map(n => el('td', { text: String(n) })),
+    ]);
+    return { row, rank: i + 1, losses, ...r };
+  });
+  function draw() {
+    headers.forEach((th, i) => th.setAttribute('aria-sort', cols[i][0] === sort ? direction > 0 ? 'ascending' : 'descending' : 'none'));
+    rows.sort((a, b) => {
+      const field = sort === 'games' || sort === 'wins' || sort === 'losses' ? sort : 'rank';
+      const compare = sort === 'handle' ? a.handle.localeCompare(b.handle) : a[field] - b[field];
+      return compare * direction || a.rank - b.rank;
+    });
+    body.replaceChildren(...rows.map(entry => entry.row));
+  }
+  draw();
+  const table = el('table', { class: 'board-table', 'aria-label': t('Leaderboard') }, [el('thead', {}, el('tr', {}, headers)), body]);
+  return el('div', { class: 'table-scroll', role: 'region', tabindex: '0', 'aria-label': t('Humans') }, table);
 }
 
 // ---------- pages ----------
@@ -2527,33 +2597,86 @@ const pages = {
     ], board);
   },
 
-  // Everyone's past games, newest first. Filters: wallet players, public profiles, this device; any mix, or none for everyone.
-  // Falls back to this device when the server cannot be reached.
+  // A device gallery never shares a grid or a pagination cursor with the world's gallery.
   gallery() {
-    const grid = el('div', { class: 'gallery' }), detail = el('div', { class: 'detail', hidden: true });
-    const note = el('p', { class: 'soft', role: 'status', text: t('Loading the gallery…') });
-    const more = button(t('Show more'), () => load(more.dataset.next)); more.hidden = true;
-    const serverKinds = galleryKinds.filter((k) => k !== 'device'), deviceToo = galleryKinds.includes('device');
-    const localGames = () => { const player = unlockedPlayer(); return player ? againstPip(player) : []; };
-    /** @param {Mosaic} m */
-    const open = async (m) => {
+    const device = galleryKinds.includes('device'), serverKinds = galleryKinds.filter(k => k !== 'device');
+    const grid = el('div', { class: 'gallery' }), detail = el('section', { class: 'detail', hidden: true, tabindex: -1 });
+    const note = el('p', { class: 'soft gallery-status', role: 'status', tabindex: -1 });
+    const unavailable = () => navigator.onLine ? t('That did not work. Try again.') : t('Offline. You can still play on this device.');
+    const clearDetail = () => {
+      clearInterval(galleryTimer); setPlayer(null);
+      detail.hidden = true; detail.replaceChildren();
+    };
+    /** @param {Mosaic} m @returns {HTMLElement} */
+    const tileFor = (m) => {
+      const tile = galleryTile(m, () => open(m, tile));
+      return tile;
+    };
+    /** @param {Mosaic} m @param {HTMLElement} tile */
+    const open = async (m, tile) => {
+      tileStop?.(); clearDetail();
+      const close = () => { clearDetail(); tile.querySelector('button')?.focus(); };
+      const dismiss = button(t('Close'), close);
+      dismiss.dataset.tip = t('Close');
+      detail.onkeydown = e => { if (e.key === 'Escape') close(); };
+      const title = t('The world {id}', { id: m.id });
+      detail.setAttribute('aria-label', title);
+      const heading = el('div', { class: 'gallery-heading' }, [el('h2', { text: title }), dismiss]);
+      // Replacing this node invalidates the previous request, including an in-flight parent lookup.
+      const loading = el('p', { role: 'status', text: t('Loading the gallery…') });
+      detail.replaceChildren(heading, loading); detail.hidden = false;
+      detail.focus({ preventScroll: true });
+      detail.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'nearest' });
       let full = m;
-      const fromServer = !m.at; // games kept on this device carry 'at'; the gallery's carry 'createdAt'
-      if (fromServer) { try { full = await api.getMosaic(m.id); } catch { full = m; } }
-      const size = full.size || N, level = full.level || 0;
-      const startView = worldView(size, t('The two drawings at the start')), start = startView.el;
+      if (!device) {
+        try {
+          const game = await api.getMosaic(m.id);
+          if (!loading.isConnected) return;
+          // A thumbnail cannot stand in for the full board of a larger world.
+          const size = sizes(levelOf(game)).board;
+          if (game.id !== m.id || game.preview || game.size !== size || game.levels.length !== size * size) throw Error();
+          full = game;
+          if (m.name !== full.name || m.crypto !== full.crypto) {
+            const updated = tileFor(full);
+            tile.replaceWith(updated); tile = updated;
+          }
+        } catch (error) {
+          const code = /** @type {import('./api.js').ApiError} */ (error).status;
+          const removed = code === 404 || code === 451;
+          if (removed && tile.isConnected) {
+            if (tile.querySelector('.tile-play.playing')) tileStop?.();
+            tile.remove();
+          }
+          if (!loading.isConnected) return;
+          if (removed) {
+            clearDetail();
+            note.textContent = title + ' · ' + t('no longer on record');
+            note.focus(); return;
+          }
+          const retry = button(t('Try again'), () => open(m, tile), 'primary');
+          retry.dataset.tip = title;
+          loading.textContent = unavailable();
+          detail.append(retry);
+          if (document.activeElement === detail) retry.focus();
+          return;
+        }
+      }
+      const level = levelOf(full), size = sizes(level).board;
       let startGrid = null;
-      try { startGrid = await startOf(full); } catch { startGrid = null; }
-      if (!detail.isConnected) return;
+      try { startGrid = await startOf(full, 0, device); } catch { startGrid = null; }
+      if (!loading.isConnected) return;
+      const startView = worldView(size, t('The two drawings at the start')), start = startView.el;
       if (startGrid) startView.show(startGrid);
-      const endView = worldView(size, t('Mosaic'));
-      endView.mosaic(/** @type {string} */ (full.levels || m.levels), m.right); // only games with a mosaic are in the gallery
+      // Larger local saves intentionally keep only a 32 × 32 picture.
+      const endView = worldView(device ? N : size, t('Mosaic'));
+      endView.mosaic(/** @type {string} */ (full.levels), full.right);
       galleryPlayer(startView, startGrid, size, level, full.generations);
       const verdict = el('p', { class: 'soft', role: 'status' });
       // Any finished world can grow, shared or kept on this device, as long as it is not at its biggest yet.
-      const grow = full.small && level < MAX_LEVEL ? button(t('Continue this world'), async () => {
-        /** @type {HTMLButtonElement} */ (grow).disabled = true;
-        if (!(await growWorld(full, detail))) { /** @type {HTMLButtonElement} */ (grow).disabled = false; verdict.className = 'soft'; verdict.textContent = t('The check could not run right now. Try again later.'); }
+      const grow = (startGrid || full.end) && level < MAX_LEVEL ? button(t('Continue this world'), async (event) => {
+        const pressed = /** @type {HTMLButtonElement} */ (event.currentTarget);
+        pressed.disabled = true;
+        if (!(await growWorld(full, pressed))) { pressed.disabled = false; verdict.className = 'soft'; verdict.textContent = t('The check could not run right now. Try again later.'); }
       }, 'primary') : null;
       if (grow) grow.setAttribute('data-tip', t(handbookText('world.grow')));
       const check = full.proof ? button(t('Check this game'), async () => {
@@ -2566,51 +2689,108 @@ const pages = {
         } catch { verdict.className = 'soft'; verdict.textContent = t('The check could not run right now. Try again later.'); }
         /** @type {HTMLButtonElement} */ (check).disabled = false;
       }) : null;
-      detail.replaceChildren(
+      if (check) check.dataset.tip = t(handbookText('world.check'));
+      loading.replaceWith(
         el('div', { class: 'pair' }, [startGrid ? el('figure', {}, [start, el('figcaption', { text: t('Start') })]) : null,
           el('figure', {}, [endView.el, el('figcaption', { text: t('Mosaic') })])]),
         el('div', { class: 'stats' }, [
-          el('div', {}, [el('span', { text: t('Game ID') }), el('span', { text: m.id })]),
-          m.name ? el('div', {}, [el('span', { text: t('Player') }), el('span', { text: m.name })]) : null,
-          el('div', {}, [el('span', { text: t('Prophecy') }), el('span', { text: m.guess === 'lives' ? t('Continues') : t('Dies out') })]),
-          el('div', {}, [el('span', { text: t('Winner') }), el('span', { text: outcomeLabel(m) })]),
-          el('div', {}, [el('span', { text: t('Generations') }), el('span', { text: String(m.generations) })]),
+          full.name ? el('div', {}, [el('span', { text: t('Player') }), el('span', { text: full.name })]) : null,
+          el('div', {}, [el('span', { text: t('Prophecy') }), el('span', { text: full.guess === 'lives' ? t('Continues') : t('Dies out') })]),
+          el('div', {}, [el('span', { text: t('Winner') }), el('span', { text: outcomeLabel(full) })]),
+          el('div', {}, [el('span', { text: t('Generations') }), el('span', { text: String(full.generations) })]),
           size > N ? el('div', {}, [el('span', { text: t('World') }), el('span', { text: `${size} × ${size}` })]) : null,
         ]),
-        el('div', { class: 'actions' }, [grow, check, button(t('Close'), () => { detail.hidden = true; setPlayer(null); }),
+        el('div', { class: 'actions' }, [grow, check,
           // Anything in the public gallery can be reported: the world, and the nickname shown with it.
-          fromServer ? el('button', { class: 'btn report', type: 'button', 'data-tip': t(handbookText('world.report')), onclick: () => openReport({ world: m.id, name: full.name || m.name || null }) },
+          !device ? el('button', { class: 'btn report', type: 'button', 'data-tip': t(handbookText('world.report')), onclick: () => openReport({ world: full.id, name: full.name || null }) },
             [el('span', { 'aria-hidden': 'true', text: '⚑' }), el('span', { text: t('Report') })]) : null]), verdict,
       );
-      detail.hidden = false; detail.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'nearest' });
+      if (document.activeElement === detail) detail.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
     };
     /** @type {Set<string>} */
     const seen = new Set();
     /** @param {Mosaic[]} list */
-    const add = (list) => list.filter((m) => m.levels && !seen.has(m.id) && seen.add(m.id)).forEach((m) => grid.append(galleryTile(m, open))); // a game without its mosaic has no picture to show
-    /** @param {string} [before] */
-    const load = async (before) => {
-      if (deviceToo && !before) add(localGames());
-      if (deviceToo && !serverKinds.length) { note.textContent = grid.children.length ? t('Games played on this device.') : t('No games on this device yet.'); return; }
-      try {
-        const page = await api.listMosaics(before, serverKinds);
-        add(page.mosaics);
-        note.textContent = !grid.children.length ? t('No games yet. Be the first.') : galleryKinds.length ? t('The games you picked, newest first.') : t('Games from all players, newest first.');
-        more.hidden = !page.next; more.dataset.next = page.next || '';
-      } catch {
-        if (!deviceToo) add(localGames());
-        note.textContent = grid.children.length ? t('The gallery server cannot be reached, so these are the games played on this device.') : t('The gallery server cannot be reached, and no games have been played on this device yet.');
+    const add = (list) => {
+      for (const m of list) {
+        if (!m.levels || seen.has(m.id)) continue;
+        grid.append(tileFor(m)); seen.add(m.id);
       }
     };
-    load();
+    const source = el('div', { class: 'result-scope', role: 'group', 'aria-label': t('Show games from') },
+      [false, true].map(local => el('button', {
+        type: 'button', text: local ? t('This device') : t('The world'), 'aria-pressed': String(local === device),
+        'data-focus': local ? 'gallery-device' : 'gallery-world',
+        'data-tip': local ? t('Games played on this device.') : t('Only the worlds you share go to the public gallery.'),
+        onclick: () => {
+          if (local === device) return;
+          galleryKinds = local ? [...serverKinds, 'device'] : serverKinds; render();
+        },
+      })));
     /** @param {string} k @param {string} label */
-    const chip = (k, label) => el('button', { class: 'person', type: 'button', 'aria-pressed': String(galleryKinds.includes(k)), text: label,
-      onclick: () => { galleryKinds = galleryKinds.includes(k) ? galleryKinds.filter((x) => x !== k) : [...galleryKinds, k]; render(); } });
-    const filters = el('div', { class: 'people tabs filters', role: 'group', 'aria-label': t('Show games from') }, [
-      chip('crypto', t('Crypto profile')), chip('public', t('Public profile')), chip('device', t('This device'))]);
+    const chip = (k, label) => el('button', { class: 'person', type: 'button', 'aria-pressed': String(serverKinds.includes(k)), text: label,
+      'data-focus': 'gallery-' + k, 'data-tip': t('Show games from wallet players, public profiles or this device.'),
+      onclick: () => { galleryKinds = serverKinds.includes(k) ? serverKinds.filter(x => x !== k) : [...serverKinds, k]; render(); } });
+    const tools = device ? null : el('div', { class: 'people gallery-filters', role: 'group', 'aria-label': t('Filters') }, [
+      el('span', { text: t('Filters') }), chip('public', t('Public profile')), chip('crypto', t('Crypto profile'))]);
+    const footer = el('div', { class: 'gallery-more' });
+    const progress = el('p', { class: 'soft', role: 'status' });
+    const more = /** @type {HTMLButtonElement} */ (button(t('Show more'), () => load(), 'primary'));
+    more.hidden = true;
+    footer.append(progress, more);
+    /** @type {string | null} */
+    let before = null;
+    const load = async () => {
+      if (more.disabled) return;
+      const state = before ? progress : note;
+      const focused = document.activeElement === more;
+      state.textContent = t('Loading the gallery…');
+      grid.setAttribute('aria-busy', 'true');
+      more.disabled = true;
+      try {
+        const page = await api.listMosaics(before, serverKinds);
+        if (!grid.isConnected) return;
+        const index = grid.children.length;
+        add(page.mosaics);
+        progress.textContent = '';
+        note.textContent = !grid.children.length ? t('No boards here yet.') : serverKinds.length ? t('The games you picked, newest first.') : t('Games from all players, newest first.');
+        before = page.next;
+        more.hidden = !before;
+        more.textContent = more.dataset.tip = t('Show more');
+        if (!grid.children.length && !before && !serverKinds.length) footer.append(link(t('Play'), unlockedPlayer() ? '#play' : '#practice', 'primary'));
+        if (focused && document.activeElement === document.body) {
+          const first = grid.children[index]?.querySelector('button');
+          (first || note).focus();
+        }
+      } catch {
+        if (!grid.isConnected) return;
+        // Keep the cursor, filter selection and existing public results intact for a retry.
+        state.textContent = unavailable();
+        more.hidden = false;
+        more.textContent = more.dataset.tip = t('Try again');
+      } finally {
+        more.disabled = false;
+        if (focused && more.isConnected && !more.hidden && document.activeElement === document.body) more.focus();
+        grid.setAttribute('aria-busy', 'false');
+      }
+    };
+    if (device) {
+      const me = unlockedPlayer();
+      if (me) add(againstPip(me));
+      note.textContent = !me ? t('Try a round without saving, or choose a player and enter your PIN.')
+        : grid.children.length ? t('Games played on this device.') : t('No games on this device yet.');
+      if (!grid.children.length) footer.append(me ? link(t('Play'), '#play', 'primary') : button(t('Choose player'), choosePlayer, 'primary'));
+    } else load();
     // While the gallery has no picture yet, a drawing of a world on its way keeps the page from looking empty.
     const empty = el('div', { class: 'gallery-empty', 'aria-hidden': 'true', html: sketch('watch') });
-    return column([kicker(t('Gallery')), el('h1', { text: t('Every mosaic tells how a game went') }), filters, note, detail, grid, empty, more]);
+    return column([
+      el('header', { class: 'score-head filters' }, [el('h1', { text: t('Gallery') }), source]),
+      tools, note, detail, grid, footer, empty,
+      el('nav', { class: 'score-links', 'aria-label': t('Discover') }, [
+        el('a', { href: '#leaderboard', text: t('Leaderboard'), 'data-tip': t(handbookText('nav.leaderboard')) }),
+        el('a', { href: '#games', text: t('Pip’s games') }),
+        el('a', { href: 'community.html' + (store.slow() ? '?slow=1' : ''), text: t('Community') }),
+      ]),
+    ], 'score-page');
   },
 
   invite() {
@@ -2707,131 +2887,175 @@ const pages = {
     ], el('div', { class: 'saved' }, me.games.slice(0, 12).map((g) => mosaicCanvas(g.levels, g.right, `${t('Game')} ${g.id}`))));
   },
 
-  // The world's best random guessers. Falls back to the players on this device when the server cannot be reached.
+  // A device view never makes a public request. A failed public read never supplies a local score.
   leaderboard() {
-    const me = store.current(), myHandle = me ? boardName(me) : null;
-    const note = el('p', { class: 'soft', role: 'status', text: t('Loading the gallery…') });
-    const table = el('table', { class: 'board-table' });
-    // Click a heading to sort. The rank column is the default order, the order the server gives.
-    const cols = [['rank', t('Rank')], ['handle', t('Player')], ['wins', t('Wins')], ['losses', t('Losses')], ['games', t('Games')]];
-    /** @typedef {{ handle: string, wins: number, games: number, named?: boolean }} BoardRow */
-    /** @type {BoardRow[]} */
-    let shown = [], sortKey = 'rank', sortDir = 1;
-    /** @param {BoardRow} r @param {string} key */
-    const valueOf = (r, key) => (key === 'handle' ? r.handle : key === 'losses' ? r.games - r.wins : key === 'games' ? r.games : r.wins);
-    const draw = () => {
-      const order = shown.map((r, i) => ({ r, i }));
-      if (sortKey !== 'rank') order.sort((a, b) => { const x = valueOf(a.r, sortKey), y = valueOf(b.r, sortKey); const c = typeof x === 'string' ? x.localeCompare(/** @type {string} */ (y)) : x - /** @type {number} */ (y); return c * sortDir || a.i - b.i; });
-      table.replaceChildren(
-        el('thead', {}, el('tr', {}, cols.map(([key, label]) => el('th', { scope: 'col', 'aria-sort': sortKey === key ? (sortDir === 1 ? 'ascending' : 'descending') : 'none' },
-          el('button', { class: 'linklike quiet', type: 'button', text: label + (sortKey === key ? (sortDir === 1 ? ' ▲' : ' ▼') : ''), onclick: () => { if (sortKey === key) sortDir = -sortDir; else { sortKey = key; sortDir = key === 'handle' ? 1 : -1; } draw(); } }))))),
-        el('tbody', {}, order.map(({ r }, i) => el('tr', { class: (r.handle === myHandle ? 'me ' : '') + 'align-' + alignment(r.wins, r.games) }, [
-          el('td', { text: String(i + 1) }), el('td', {}, [faceEl(moodOf(r.wins, r.games), (n) => t('Mood: {m}', { m: t(n) })), ' ' + r.handle + (r.handle === myHandle ? ` (${t('You')})` : ''),
-            // A nickname a player chose to show can be reported; made-up names cannot (the game made them).
-            r.named && r.handle !== myHandle ? el('button', { class: 'report-flag', type: 'button', 'aria-label': t('Report the nickname {name}', { name: r.handle }), 'data-tip': t(handbookText('world.report')), text: '⚑',
-              onclick: () => openReport({ handle: r.handle }) }) : null]), el('td', { text: String(r.wins) }), el('td', { text: String(r.games - r.wins) }), el('td', { text: String(r.games) })]))),
-      );
-    };
-    /** @param {BoardRow[]} rows */
-    const fill = (rows) => { shown = rows; draw(); };
-    const locals = me && me === unlockedPlayer() ? [me] : [];
-    api.leaderboard().then(({ players }) => {
-      fill(players);
-      note.textContent = players.length ? t('Players appear on the board under a made-up name, unless they chose a public profile.') : t('Nobody is on the board yet. Be the first.');
-    }).catch(() => {
-      fill(locals.filter((p) => p.games.length).map((p) => ({ handle: handleFor(p.tag), ...score(p) })).sort((a, b) => b.wins - a.wins || a.games - b.games));
-      note.textContent = t('The leaderboard server cannot be reached, so these are the players on this device.');
-    });
-
-    // The game's own scoreboard: everyone on one side, Pip on the other.
-    const tally = el('div', { class: 'tally' }), values = el('div', { class: 'values' });
-    /** @typedef {Omit<import('./api.js').World, 'games'>} WorldTotals the world's totals; the offline ones have no game count, and none is needed */
-    /** @param {WorldTotals} totals */
-    const showWorld = ({ worldWins, pipWins, values: counts }) => {
-      const total = worldWins + pipWins, share = total ? Math.round((worldWins / total) * 100) : 50;
-      tally.replaceChildren(
-        el('div', { class: 'sides' }, [el('span', { text: `${t('The world')} ${worldWins}` }), el('span', { text: `${AI_NAME} ${pipWins}` })]),
-        el('div', { class: 'sides small' }, [el('span', { text: t('Won {w}, lost {l}', { w: worldWins, l: pipWins }) }), el('span', { text: t('Won {w}, lost {l}', { w: pipWins, l: worldWins }) })]),
-        el('div', { class: 'balance', role: 'img', 'aria-label': `${t('The world')} ${worldWins}, ${AI_NAME} ${pipWins}` }, el('div', { style: `width:${share}%` })),
-      );
-      const most = Math.max(1, ...counts.map((c) => c.players));
-      values.replaceChildren(...(counts.length ? counts.map((c) => el('div', { class: 'value-row' }, [el('span', { text: valueLabel(c.value) }), el('div', { class: 'bar' }, el('div', { style: `width:${(c.players / most) * 100}%` })), el('span', { text: String(c.players) })]))
-        : [el('p', { class: 'soft', text: t('No answers yet.') })]));
-    };
-    const world = api.world().catch(() => { // offline: only the unlocked player's data
-      const games = locals.flatMap((p) => againstPip(p)), counts = /** @type {Record<string, number>} */ ({});
-      locals.forEach((p) => { if (p.value) counts[p.value] = (counts[p.value] || 0) + 1; });
-      /** @param {string} g */
-      const side = (g) => { const mine = games.filter((x) => x.guess === g); return { games: mine.length, wins: mine.filter((x) => !x.right).length }; };
-      /** @type {Record<string, { games: number, wins: number }>} */
-      const teams = { red: { games: 0, wins: 0 }, green: { games: 0, wins: 0 }, blue: { games: 0, wins: 0 } };
-      locals.forEach((p) => { if (p.team) for (const g of againstPip(p)) { teams[p.team].games++; if (g.right) teams[p.team].wins++; } });
-      return ({ teams, pip: { betContinues: side('dies'), betDiesOut: side('lives') }, worldWins: games.filter((g) => g.right).length, pipWins: games.filter((g) => !g.right).length, values: Object.entries(counts).map(([value, players]) => ({ value, players })).sort((a, b) => b.players - a.players) });
-    });
-
-    // Pip's own record and the game's own standing come from the same totals.
-    const pipRecord = el('div', { class: 'values' }), standing = el('p', { class: 'display standing' });
-    /** @param {WorldTotals} totals */
-    const showRest = ({ worldWins, pipWins, pip }) => {
-      const total = worldWins + pipWins;
-      /** @param {string} label @param {{ games: number, wins: number }} r */
-      const row = (label, r) => el('div', { class: 'value-row' }, [el('span', { text: label }), el('div', { class: 'bar' }, el('div', { style: `width:${r.games ? (r.wins / r.games) * 100 : 0}%` })), el('span', { text: t('Won {w}, lost {l}', { w: r.wins, l: r.games - r.wins }) })]);
-      pipRecord.replaceChildren(
-        el('p', { class: 'hint', text: t('{ai} has won {w} of {n} games.', { ai: AI_NAME, w: pipWins, n: total }) }),
-        ...(pip ? [row(t('When {ai} bet that life continues', { ai: AI_NAME }), pip.betContinues), row(t('When {ai} bet that life dies out', { ai: AI_NAME }), pip.betDiesOut)] : []),
-      );
-      const gap = total ? (worldWins - pipWins) / total : 0;
-      standing.textContent = Math.abs(gap) < 0.1 ? t('In balance') : gap > 0 ? t('The world is ahead') : t('{ai} is ahead', { ai: AI_NAME });
-    };
-    // This round's question: which colour is the best colour? Wins against Beep, by team.
-    const teamsBox = el('div', { class: 'team-race' });
-    /** @param {WorldTotals} w */
-    const showTeams = (w) => {
-      const teams = w.teams || { red: { games: 0, wins: 0 }, green: { games: 0, wins: 0 }, blue: { games: 0, wins: 0 } };
-      const most = Math.max(1, ...Object.values(teams).map((x) => x.wins)), top = Math.max(...Object.values(teams).map((x) => x.wins));
-      /** @type {Record<string, string>} */
-      const names = { red: t('Red'), green: t('Green'), blue: t('Blue') };
-      teamsBox.replaceChildren(...['red', 'green', 'blue'].map((k) => el('div', { class: 'team-row' + (me && me.team === k ? ' mine' : '') + (top > 0 && teams[k].wins === top ? ' leading' : '') }, [
-        faceEl(moodOf(teams[k].wins, teams[k].games), (n) => t('Mood: {m}', { m: t(n) })),
-        el('span', { class: 'team-name', text: names[k] + (me && me.team === k ? ` (${t('You')})` : '') }),
-        el('div', { class: 'bar' }, el('div', { style: `width:${(teams[k].wins / most) * 100}%;background:${TEAM_COLORS[k]}` })),
-        el('span', { class: 'team-score', text: t('Won {w}, lost {l}', { w: teams[k].wins, l: teams[k].games - teams[k].wins }) })])));
-    };
-    world.then((w) => { showWorld(w); showRest(w); showTeams(w); });
-
-    const stars = el('div', { class: 'stars', role: 'img', 'aria-label': t('{n} of 5 stars', { n: GAME_STARS }) },
-      [1, 2, 3, 4, 5].map((i) => el('span', { class: i <= GAME_STARS ? 'star-on' : 'star-off', html: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.2 6.6.8-4.9 4.6 1.3 6.6L12 17.4l-5.9 3.3 1.3-6.6L2.5 9.5l6.6-.8Z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>' })));
+    const me = unlockedPlayer(), myHandle = me ? boardName(me) : null;
     const tabs = [['teams', t('Teams')], ['humans', t('Humans')], ['ai', t('The AI')], ['game', t('The game')]];
-    const panels = /** @type {Record<string, Child[]>} */ ({
-      teams: [
-        el('h2', { class: 'section', text: t('Which colour is the best colour?') }),
-        el('p', { class: 'soft', text: t('Every win against {ai} counts for the winner’s team. Red, green or blue: which one wins this round?', { ai: AI_NAME }) }), teamsBox,
-        me && !me.team ? link(t('Pick your colour'), '#you', 'primary') : null,
-      ],
-      humans: [
-        el('h2', { class: 'section', text: t('The best random guessers in the world') }), note, el('div', { class: 'table-scroll' }, table),
-        el('h2', { class: 'section', text: t('What matters most to players') }), values,
-      ],
-      ai: [
-        el('h2', { class: 'section', text: t('The world against {ai}', { ai: AI_NAME }) }),
-        el('p', { class: 'soft', text: t('Every game anyone plays counts. The world and {ai} have to stay in balance.', { ai: AI_NAME }) }), tally,
-        el('h2', { class: 'section', text: t('{ai}’s record', { ai: AI_NAME }) }), pipRecord,
-      ],
-      game: [
-        el('h2', { class: 'section', text: t('The game’s own rating') }), stars,
-        el('p', { class: 'soft', text: t('Our own rating so far: {n} of 5 stars.', { n: GAME_STARS }) }),
-        el('h2', { class: 'section', text: t('Standing') }), standing,
-        el('h2', { class: 'section', text: t('The prize') }),
-        el('div', { class: 'medals' }, [el('span', { class: 'medal bronze', text: t('Bronze') }), el('span', { class: 'medal silver progress', text: t('Silver') }), el('span', { class: 'medal gold progress', text: t('Gold') })]),
-        el('p', { class: 'progress', text: t('Coming soon') }),
-        el('p', { class: 'soft', text: t('The medal starts as bronze. When enough of the world has played, it turns gold and we announce the winners of the Game of Life.') }),
-      ],
-    });
+    const scope = el('div', { class: 'result-scope', role: 'group', 'aria-label': t('Show games from') });
+    const panel = el('section', { class: 'score-panel', 'aria-labelledby': 'score-title' });
+    const note = el('p', { class: 'soft score-note', role: 'status' });
+    const choices = el('div', { class: 'people tabs score-tabs', role: 'group', 'aria-label': t('Leaderboard') });
+    let device = galleryKinds.includes('device'), disposed = false;
+    /** @type {import('./api.js').World | undefined} */
+    let world;
+    /** @type {import('./api.js').LeaderboardRow[] | undefined} */
+    let players;
+    let loadingWorld = false, loadingPlayers = false, worldFailed = false, playersFailed = false;
+    disposePage = () => { disposed = true; };
+
+    // Keep at most one read of each resource in flight. Its completion may no
+    // longer be relevant if the visitor moved between tabs or locked the game.
+    async function read(ranking = false) {
+      if (ranking) { loadingPlayers = true; playersFailed = false; }
+      else { loadingWorld = true; worldFailed = false; }
+      try {
+        if (ranking) players = (await api.leaderboard()).players;
+        else world = await api.world();
+      } catch {
+        if (ranking) playersFailed = true;
+        else worldFailed = true;
+      } finally {
+        if (ranking) loadingPlayers = false;
+        else loadingWorld = false;
+        if (!disposed && !device && ranking === (boardTab === 'humans')) paint();
+      }
+    }
+
+    /** @param {string} title @param {Child[]} children */
+    function show(title, children) {
+      panel.replaceChildren(el('h2', { id: 'score-title', text: title }), el('div', { class: 'score-body' }, children));
+    }
+    function paint() {
+      if (disposed) return;
+      const ranking = boardTab === 'humans';
+      for (const child of choices.children) child.setAttribute('aria-pressed', String(child.getAttribute('data-board') === boardTab));
+      for (const child of scope.children) child.setAttribute('aria-pressed', String(child.hasAttribute('data-device') === device));
+      panel.setAttribute('aria-busy', 'false');
+      note.textContent = device ? t('Games played on this device.') : plain('Only shared games count on the public leaderboard.');
+      if (device && (!me || me !== unlockedPlayer())) {
+        show(t('Your player'), [button(t('Choose player'), choosePlayer, 'primary')]);
+        return;
+      }
+      if (!device && !(ranking ? players : world)) {
+        const failed = ranking ? playersFailed : worldFailed;
+        const loading = ranking ? loadingPlayers : loadingWorld;
+        if (failed) {
+          note.textContent = t('That did not work. Try again.');
+          show(t('The world'), [button(t('Try again'), () => {
+            if (ranking) playersFailed = false;
+            else worldFailed = false;
+            paint();
+            const active = choices.querySelector('button[aria-pressed=true]');
+            if (active instanceof HTMLElement) active.focus({ preventScroll: true });
+          })]);
+        } else {
+          panel.setAttribute('aria-busy', 'true');
+          note.textContent = t('Checking…');
+          panel.replaceChildren(el('h2', { id: 'score-title', text: ranking ? t('Humans') : t('The world') }));
+          if (!loading) void read(ranking);
+        }
+        return;
+      }
+      if (ranking && !device && players) {
+        show(t('The best random guessers in the world'), players.length ? [
+          el('p', { class: 'soft', text: t('Players appear on the board under a made-up name, unless they chose a public profile.') }),
+          rankings(players, myHandle),
+        ] : [el('p', { text: t('Nobody is on the board yet. Be the first.') })]);
+        return;
+      }
+
+      const totals = device && me ? deviceStandings(me) : world;
+      if (!totals) return;
+      const { worldWins, pipWins, games, teams, pip, values } = totals;
+      if (!games) {
+        show(device ? t('No games on this device yet.') : t('No games yet. Be the first.'), [
+          el('div', { class: 'score-empty', 'aria-hidden': 'true', html: sketch('prophecy') }),
+        ]);
+        return;
+      }
+
+      const who = device ? t('You') : t('The world');
+      const versus = device ? t('The score') : t('The world against {ai}', { ai: AI_NAME });
+      const tally = el('div', { class: 'tally' }, [
+        el('div', { class: 'sides' }, [el('span', { text: who + ' ' + worldWins }), el('span', { text: AI_NAME + ' ' + pipWins })]),
+        el('div', { class: 'balance', role: 'img', 'aria-label': who + ' ' + worldWins + ', ' + AI_NAME + ' ' + pipWins },
+          el('div', { style: 'width:' + 100 * worldWins / games + '%' })),
+      ]);
+      if (boardTab === 'teams') {
+        const top = Math.max(...TEAMS.map(k => teams[k].wins));
+        /** @type {Record<string, string>} */
+        const names = { red: t('Red'), green: t('Green'), blue: t('Blue') };
+        show(device ? t('Teams') : t('Which colour is the best colour?'), [
+          el('div', { class: 'team-race' }, TEAMS.map(k => {
+            const row = teams[k], mine = me?.team === k;
+            return el('div', { class: 'team-row' + (mine ? ' mine' : '') + (top && row.wins === top ? ' leading' : '') }, [
+              faceEl(moodOf(row.wins, row.games), n => t('Mood: {m}', { m: t(n) })),
+              el('span', { class: 'team-name', text: names[k] + (mine ? ' (' + t('You') + ')' : '') }),
+              scoreBar(row.wins, top, TEAM_COLORS[k]),
+              el('span', { class: 'team-score', text: t('Won {w}, lost {l}', { w: row.wins, l: row.games - row.wins }) }),
+            ]);
+          })),
+          me && !me.team ? link(t('Pick your colour'), '#you', 'primary') : null,
+        ]);
+      } else if (boardTab === 'ai') {
+        /** @param {string} label @param {import('./api.js').Tally} r */
+        const row = (label, r) => el('div', { class: 'value-row' }, [
+          el('span', { text: label }), scoreBar(r.wins, r.games),
+          el('span', { text: t('Won {w}, lost {l}', { w: r.wins, l: r.games - r.wins }) }),
+        ]);
+        show(t('{ai}’s record', { ai: AI_NAME }), [
+          el('p', { text: t('{ai} has won {w} of {n} games.', { ai: AI_NAME, w: pipWins, n: games }) }),
+          el('div', { class: 'values' }, [
+            row(t('When {ai} bet that life continues', { ai: AI_NAME }), pip.betContinues),
+            row(t('When {ai} bet that life dies out', { ai: AI_NAME }), pip.betDiesOut),
+          ]),
+        ]);
+      } else if (ranking) {
+        show(t('Your player'), [
+          el('div', { class: 'personal-score' }, [
+            faceEl(moodOf(worldWins, games), n => t('Mood: {m}', { m: t(n) })),
+            t('Wins against {ai}: {w} of {n} games.', { ai: AI_NAME, w: worldWins, n: games }),
+          ]), tally, link(t('Your player'), '#players'),
+        ]);
+      } else {
+        const most = Math.max(1, ...values.map(v => v.players));
+        const gap = (worldWins - pipWins) / games;
+        show(versus, [
+          tally,
+          device ? el('p', { text: t('Won {w}, lost {l}', { w: worldWins, l: pipWins }) }) :
+            el('p', { class: 'standing', text: Math.abs(gap) < .1 ? t('In balance') : gap > 0 ? t('The world is ahead') : t('{ai} is ahead', { ai: AI_NAME }) }),
+          device ? null : el('details', { class: 'rating-guide' }, [
+            el('summary', { text: t('The game’s own rating') }),
+            el('p', { text: t('Our own rating so far: {n} of 5 stars.', { n: GAME_STARS }) }),
+            el('p', { text: t('The medal starts as bronze. When enough of the world has played, it turns gold and we announce the winners of the Game of Life.') }),
+          ]),
+          device ? null : el('h3', { text: t('What matters most to players') }),
+          device ? null : el('div', { class: 'values' }, values.length ? values.map(v => el('div', { class: 'value-row' }, [
+            el('span', { text: valueLabel(v.value) }), scoreBar(v.players, most), el('span', { text: String(v.players) }),
+          ])) : [el('p', { class: 'soft', text: t('No answers yet.') })]),
+        ]);
+      }
+    }
+    for (const local of [false, true]) scope.append(el('button', { type: 'button', text: local ? t('This device') : t('The world'),
+      'data-device': local, onclick: () => {
+        if (device === local) return;
+        device = local;
+        const filters = galleryKinds.filter(k => k !== 'device');
+        galleryKinds = local ? [...filters, 'device'] : filters;
+        paint();
+      } }));
+    for (const [id, label] of tabs) choices.append(el('button', { class: 'person', type: 'button', text: label,
+      'data-board': id, onclick: () => { if (boardTab !== id) { boardTab = id; paint(); } } }));
+    paint();
     return column([
-      kicker(t('Leaderboard')),
-      el('div', { class: 'people tabs', role: 'group', 'aria-label': t('Leaderboard') }, tabs.map(([id, label]) => el('button', { class: 'person', type: 'button', 'aria-pressed': String(id === boardTab), text: label, onclick: () => { boardTab = id; render(); } }))),
-      ...panels[boardTab],
-    ]);
+      el('header', { class: 'score-head' }, [el('h1', { text: t('Leaderboard') }), scope]),
+      choices, note, panel,
+      el('nav', { class: 'score-links', 'aria-label': t('Discover') }, [
+        el('a', { href: '#gallery', text: t('Gallery') }),
+        el('a', { href: '#games', text: t('Pip’s games') }),
+        el('a', { href: 'community.html' + (store.slow() ? '?slow=1' : ''), text: t('Community') }),
+      ]),
+    ], 'score-page');
   },
 
   language() {
@@ -3330,23 +3554,24 @@ function unlockedPlayer() {
 /** @param {string} id @returns {GameRecord | null} */
 const deviceGame = (id) => unlockedPlayer()?.games.find(g => g.id === id) || null;
 // Where a game started: its drawings, and for a continued world, the world it grew from as it ended.
-/** @param {Mosaic} g @param {number} [depth] @returns {Promise<Uint8Array | null>} */
-async function startOf(g, depth = 0) {
+/** @param {Mosaic} g @param {number} [depth] @param {boolean} [deviceOnly] @returns {Promise<Uint8Array | null>} */
+async function startOf(g, depth = 0, deviceOnly = false) {
   if (!g.small) return null;
   if (!g.level) return place(fromDigits(g.small), fromDigits(/** @type {string} */ (g.big)), colorOf(g.team));
   if (!g.parent) return null;
   // Never look up a missing private parent on the server, including after history rolls over.
-  const online = g.parentPublic === true || g.shared === true || !!g.createdAt;
-  const parent = deviceGame(g.parent) || (online ? await api.getMosaic(g.parent) : null);
-  const end = parent ? await endOf(parent, depth + 1) : null;
+  const online = !deviceOnly && (g.parentPublic === true || g.shared === true || !!g.createdAt);
+  const saved = g.createdAt ? null : deviceGame(g.parent);
+  const parent = saved || (online ? await api.getMosaic(g.parent) : null);
+  const end = parent?.id === g.parent ? await endOf(parent, depth + 1, deviceOnly) : null;
   return end ? placeContinued(fromDigits(end), fromDigits(g.small), fromDigits(/** @type {string} */ (g.big)), g.level, colorOf(g.team)) : null;
 }
 // How a world ended, cell by cell. The server keeps that for shared games; a game kept on this device is played again here.
-/** @param {Mosaic} g @param {number} [depth] @returns {Promise<string | null>} */
-async function endOf(g, depth = 0) {
+/** @param {Mosaic} g @param {number} [depth] @param {boolean} [deviceOnly] @returns {Promise<string | null>} */
+async function endOf(g, depth = 0, deviceOnly = false) {
   if (g.end) return g.end;
   if (depth > MAX_LEVEL) return null;
-  const start = await startOf(g, depth);
+  const start = await startOf(g, depth, deviceOnly);
   if (!start) return null;
   const level = levelOf(g), size = sizes(level).board, cap = replayCap(level, g.generations);
   return endState(createWorld(start, size, cap).finish());
@@ -3354,11 +3579,12 @@ async function endOf(g, depth = 0) {
 // Start growing a world: how it ended is looked up (or played again here), then a game begins on a board twice as wide.
 /** @param {Mosaic} g @param {HTMLElement} source */
 async function growWorld(g, source) {
-  const me = unlockedPlayer(), local = deviceGame(g.id);
+  const me = unlockedPlayer(), local = g.at ? deviceGame(g.id) : null;
   if (g.at && !local) return false;
   if ((g.level || 0) >= MAX_LEVEL) return false;
   let full = g, end = /** @type {string | null} */ (null);
-  try { if (!g.end && !local) full = await api.getMosaic(g.id); } catch { full = g; }
+  try { if (!g.end && !local) full = await api.getMosaic(g.id); } catch { return false; }
+  if (full.id !== g.id || full.preview || levelOf(full) !== levelOf(g)) return false;
   try { end = await endOf(full); } catch { end = null; }
   if (!end || !source.isConnected || me !== unlockedPlayer()) return false;
   const owner = local ? me : null;
@@ -3523,9 +3749,9 @@ function galleryTile(m, open) {
     playing = true; tileStop = pause; paint();
     if (!run || run.done) {
       let start = null;
-      try { start = await startOf(m); } catch { start = null; }
+      try { start = await startOf(m, 0, !!m.at); } catch { start = null; }
+      if (!playing || tileStop !== pause || !toggle.isConnected) return;
       if (!start) { pause(); toggle.disabled = true; return; } // nothing to play from: the picture stays a picture
-      if (!playing) return; // paused while the start was being fetched
       run = createWorld(start, size, cap);
     }
     paintWorld(canvas, run.board, size);
@@ -3536,15 +3762,19 @@ function galleryTile(m, open) {
   paint();
   if (!m.small) toggle.hidden = true; // very old games kept no drawings
   return el('div', { class: 'tile tile-wrap' + (m.crypto ? ' crypto' : '') }, [
-    el('button', { class: 'tile-open', type: 'button', onclick: () => open(m), 'aria-label': `${t('Game')} ${m.id}, ${outcomeLabel(m)}${m.name ? ', ' + m.name : ''}` },
-      [canvas, el('span', { text: m.name ? `${m.name} · ${m.id}` : m.id })]),
+    el('button', { class: 'tile-open', type: 'button', onclick: () => open(m), 'data-tip': t(handbookText('tile.open')),
+      'aria-label': `${t('Game')} ${m.id}, ${outcomeLabel(m)}${m.name ? ', ' + m.name : ''}${m.crypto ? ', ' + t('Crypto profile') : ''}` },
+      [canvas, el('span', { class: 'gallery-caption' }, [
+        m.name ? el('bdi', { text: m.name }) : null,
+        el('bdi', { class: 'tile-id', dir: 'ltr', text: m.id }),
+      ])]),
     toggle]);
 }
 // Worlds to grow, in one list: the games on this device first, then the world's gallery. The picture is the mosaic of
 // how a world went; choosing it starts a game on a board twice as wide, with that world in one corner.
 function pickWorld() {
   /** @param {Mosaic} g */
-  const growable = (g) => g.small && g.big && g.levels && !g.versus && (g.level || 0) < MAX_LEVEL;
+  const growable = (g) => (g.preview || (g.small && g.big)) && g.levels && !g.versus && (g.level || 0) < MAX_LEVEL;
   const note = el('p', { class: 'progress', role: 'status', text: t('Loading the gallery…') });
   const grid = el('div', { class: 'gallery' }), seen = new Set();
   /** @param {Mosaic} g @param {string} from @param {string} face */
@@ -4196,7 +4426,7 @@ addEventListener('pagehide', () => {
   }
 });
 addEventListener('pageshow', (e) => {
-  if (e.persisted && ['credits', 'finale', 'friends', 'games'].includes(shown)) render();
+  if (e.persisted && ['credits', 'finale', 'friends', 'games', 'gallery', 'leaderboard'].includes(shown)) render();
 });
 addEventListener('hashchange', () => {
   endTour(); dismissScene();

@@ -255,3 +255,20 @@ historic duplicate wallet links, erasure retries, long histories and interrupted
 Use scripts/check-profile.cjs alongside the sharing, offline and shared-device browser checks.
 Live provider access, index activation, native-language review and the approved release are
 separate from local checks. The NFT profile is an off-chain preview only.
+
+## Home, map and shared results
+
+Home groups illustrated instructions, games and discovery links. Keep the senior reading
+preference on the way to Community. The map shows one island at a time and keeps youth
+activities on the appropriate hosts. The forum and guide stay behind COMMUNITY_OPEN.
+
+The gallery and standings share a source selector for the visit. Locking clears it. Device
+views use only the unlocked player's games. A failed public request must never substitute
+device data. Public standings reuse /api/world and read /api/leaderboard only for Humans.
+Community reads shared totals on request. Check a public thumbnail again before continuing it.
+
+Run scripts/check-gallery.cjs, scripts/check-standings.cjs and scripts/check-community.cjs
+with the shared-device, offline and installed checks. Review found two regressions now covered
+by browser checks. Guest Play starts age-checked practice, and Back restores the controls
+after a cached page returns. Standings were tested against disposable SQLite. Live provider,
+real device and assistive technology verification remain separate release checks.
