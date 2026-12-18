@@ -3,10 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Pip’s map · every place of Violet Night</title>
-<meta name="description" content="Pip’s map: every place of Violet Night on one page, by who it is for. Kids, teenagers, adults and seniors each have their own island; Mars, the journey and the community are for everyone. Nothing is kept and nothing is sent.">
+<title>Pip’s map · Violet Night</title>
+<meta name="description" content="Find your way around Violet Night. Pick an island for games, music, stories and places to explore with Pip.">
 <meta name="author" content="RTPP">
 <meta name="theme-color" content="#0F1B3D">
+<meta name="referrer" content="no-referrer">
 <link rel="icon" href="wolf.svg" type="image/svg+xml">
 <link rel="stylesheet" href="journey.css">
 <link rel="stylesheet" href="map.css">
@@ -16,84 +17,187 @@
 <div class="j-page j-single">
   <main class="j-main">
     <header class="j-top">
-      <h1>Pip’s map</h1>
-      <p class="season" id="season"></p>
-      <p class="lead">Choose an island to see where you can go. Adults and seniors confirm their route on Mars.</p>
+      <div>
+        <h1>Pip’s map</h1>
+        <p class="lead">Choose your next stop.</p>
+      </div>
+      <svg class="m-flight" viewBox="0 0 310 96" aria-hidden="true" focusable="false">
+        <path d="M37 74C64 8 103 11 140 38S225 102 278 38" fill="none" stroke="#C9D2EA" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 9"/>
+        <g transform="translate(30 65) rotate(-17)">
+          <circle r="26" fill="#FC9864"/>
+          <path d="M-25 -5Q-13 12 0 6T26 1A26 26 0 0 1-25 -5" fill="#DE5653"/>
+          <ellipse cx="-8" cy="-12" rx="8" ry="4" fill="#C64F45"/>
+          <ellipse cx="9" cy="12" rx="11" ry="4" fill="#A53651"/>
+        </g>
+        <g transform="translate(277 35)">
+          <circle r="30" fill="#5AC6EE"/>
+          <path d="M-30 0Q-16 15 0 11T30 0A30 30 0 0 1-30 0" fill="#347FCC"/>
+          <path d="M-26 -14Q-16 -32 -2 -23L-6 -15 -15 -12 -12 -3 -20 1ZM3 -3L10 -15 20 -13 26 -6 15 -2 17 9 10 18 7 11 8 3ZM-15 10L0 15 -10 26Z" fill="#8DF0A4"/>
+        </g>
+        <path d="M35 2l2 9 9 2-9 2-2 9-2-9-9-2 9-2ZM210 19l2 7 7 2-7 2-2 7-2-7-7-2 7-2ZM98 66l2 7 7 2-7 2-2 7-2-7-7-2 7-2Z" fill="#FFD175"/>
+        <image href="flight.svg" x="125" y="0" width="56" height="94" transform="rotate(118 153 47)"/>
+      </svg>
     </header>
-    <nav class="m-pick" aria-label="Show the island for">
-      <a href="#everyone">🪐 Everyone</a><a href="#kids">🌱 Kids</a><a href="#teens">🔧 Teens</a><a href="#adults">🎮 Adults</a><a href="#seniors">🫖 Seniors</a>
+    <nav class="m-pick" aria-label="Choose an island">
+      <a href="#everyone" data-tip="Show shared places"><span aria-hidden="true">🪐</span> Everyone</a>
+      <a href="#kids" data-tip="Show places for kids under 13"><span aria-hidden="true">🌱</span> Kids</a>
+      <a href="#teens" data-tip="Show places for ages 13 to 17"><span aria-hidden="true">🔧</span> Teens</a>
+      <a href="#adults" data-tip="Show places for adults aged 18 and over"><span aria-hidden="true">🎮</span> Adults</a>
+      <a href="#seniors" data-tip="Use bigger text and less motion"><span aria-hidden="true">🫖</span> Seniors</a>
     </nav>
     <div class="m-islands">
-      <section class="m-island" id="everyone" aria-labelledby="everyone-title" style="--c: #F5D547">
-        <h2 id="everyone-title"><span aria-hidden="true">🪐</span> Everyone</h2>
-        <p class="m-who">Where every flight starts</p>
-        <ol class="m-stops">
-          <li><a href="./"><b>Mars, the crossroads</b><small>Pip alone on Mars, and four flight paths to Earth</small></a></li>
-          <li><a href="music.html"><b>Music for SAUL</b><small>Five pieces played by a tiny Game of Life</small></a></li>
-          <li><a href="roadmap.html"><b>Pip’s journey</b><small>The roadmap: twelve stations, from Mars to Earth</small></a></li>
-          <li><a href="community.html"><b>Pip’s community</b><small>The forum and the guide, behind a grown-up’s question</small></a></li>
-          <li><a href="heroes.html"><b>Unsung Heroes</b><small>Seven dedications, each with a symbol drawn in cells</small></a></li>
-          <li><a href="muses.html"><b>The muses</b><small>Who and what inspires the game, a page each</small></a></li>
-          <li><a href="https://malign.shop"><b>Pip’s shop</b><small>Find your idea box or visit the shop entrance</small></a></li>
-        </ol>
+      <section class="m-island" id="everyone" tabindex="-1" aria-labelledby="everyone-title" aria-describedby="everyone-who">
+        <h2 id="everyone-title">Everyone</h2>
+        <p class="m-who" id="everyone-who">Explore together, at any age.</p>
+        <div class="m-groups">
+          <div>
+            <h3>Play together</h3>
+            <ul class="m-stops">
+              <li><a href="./"><b>Mars, the crossroads</b><small>Fly Flappy Rocket Bird and answer Pip’s questions about AI.</small></a></li>
+              <li><a href="family.html" data-tip="Play on one screen"><b>Balanced Family</b><small>Give hearts for small acts of kindness in the 2 + 1 game.</small></a></li>
+            </ul>
+          </div>
+          <div>
+            <h3>Music and stories</h3>
+            <ul class="m-stops">
+              <li><a href="music.html"><b>Music for SAUL</b><small>Hear five pieces played by a tiny Game of Life.</small></a></li>
+              <li><a href="heroes.html"><b>Unsung Heroes</b><small>Meet the seven people and groups we thank.</small></a></li>
+              <li><a href="muses.html"><b>The muses</b><small>Discover who and what inspired the game.</small></a></li>
+            </ul>
+          </div>
+          <div>
+            <h3>Explore</h3>
+            <ul class="m-stops">
+              <li><a href="roadmap.html"><b>Pip’s journey</b><small>Follow twelve stations from Mars to Earth.</small></a></li>
+              <li><a href="community.html"><b>Pip’s community</b><small>Find questions to discuss with someone beside you.</small></a></li>
+              <li><a href="https://malign.shop"><b>Pip’s shop</b><small>Choose an idea box or the bookshop.</small></a></li>
+            </ul>
+          </div>
+        </div>
       </section>
-      <section class="m-island" id="kids" aria-labelledby="kids-title" style="--c: #F2A33A">
-        <h2 id="kids-title"><span aria-hidden="true">🌱</span> Kids</h2>
-        <p class="m-who">Under 13 · saved worlds stay on your device</p>
-        <ol class="m-stops">
-          <li><a href="https://malign.me"><b>Pip’s garden</b><small>Plant seeds and animals, and watch them grow</small></a></li>
-          <li><a href="https://malign.me/pip-books.html"><b>Pip’s little books</b><small>Read, draw and sing with Pip</small></a></li>
-          <li><a href="https://shop.malign.me"><b>The kids’ shop</b><small>Bring Pip an idea on a postcard. Nobody pays</small></a></li>
-          <li><a href="https://malign.me/kids-talk.html"><b>Pip’s talk corner</b><small>A question for every corner, to talk about with a grown-up</small></a></li>
-          <li><a href="music.html#view-kids"><b>Music for SAUL</b><small>Pick a tune and press Play</small></a></li>
-          <li><a href="roadmap.html#kids-title"><b>Which animal comes next?</b><small>The twelve animals of Pip’s journey</small></a></li>
-        </ol>
+      <section class="m-island" id="kids" tabindex="-1" aria-labelledby="kids-title" aria-describedby="kids-who">
+        <h2 id="kids-title">Kids</h2>
+        <p class="m-who" id="kids-who">Under 13 · Worlds you keep stay on this device.</p>
+        <div class="m-groups">
+          <div>
+            <h3>Play and grow</h3>
+            <ul class="m-stops">
+              <li><a href="https://malign.me"><b>Pip’s garden</b><small>Plant seeds and watch your world grow.</small></a></li>
+              <li><a href="roadmap.html#kids-title"><b>Which animal comes next?</b><small>Guess the next animal on Pip’s journey.</small></a></li>
+              <li><a href="family.html#view-kids" data-tip="Play on one screen"><b>Balanced Family</b><small>Give a heart for a kind thing someone did.</small></a></li>
+            </ul>
+          </div>
+          <div>
+            <h3>Read and listen</h3>
+            <ul class="m-stops">
+              <li><a href="https://malign.me/pip-books.html"><b>Pip’s little books</b><small>Read, draw and sing with Pip.</small></a></li>
+              <li><a href="music.html#view-kids"><b>Music for SAUL</b><small>Pick a tune and press Play.</small></a></li>
+            </ul>
+          </div>
+          <div>
+            <h3>Talk and make</h3>
+            <ul class="m-stops">
+              <li><a href="https://malign.me/kids-talk.html"><b>Pip’s talk corner</b><small>Pick a question to ask a grown-up.</small></a></li>
+              <li><a href="https://shop.malign.me"><b>Kids’ idea box</b><small>Draw a postcard and add a sticker.</small></a></li>
+              <li><a href="https://malign.me/community.html" data-tip="Find more things to do together"><b>Pip’s community</b><small>Find things to do with your family.</small></a></li>
+            </ul>
+          </div>
+        </div>
       </section>
-      <section class="m-island" id="teens" aria-labelledby="teens-title" style="--c: #3E9B5F">
-        <h2 id="teens-title"><span aria-hidden="true">🔧</span> Teens</h2>
-        <p class="m-who">13 to 17 · nothing is kept, nothing is sent</p>
-        <ol class="m-stops">
-          <li><a href="https://malign.tech"><b>Pip’s workshop</b><small>Twelve station puzzles and a prophecy</small></a></li>
-          <li><a href="https://malign.tech/teens-talk.html"><b>Pip’s talk corner</b><small>A room for each field, and the other side</small></a></li>
-          <li><a href="https://shop.malign.tech"><b>The teens’ shop</b><small>An idea box. Nobody pays</small></a></li>
-          <li><a href="music.html#view-teens"><b>Music for SAUL</b><small>Hear five patterns played as music</small></a></li>
-          <li><a href="roadmap.html#view-teens"><b>Pip’s journey</b><small>Where the project is going, station by station</small></a></li>
-        </ol>
+      <section class="m-island" id="teens" tabindex="-1" aria-labelledby="teens-title" aria-describedby="teens-who">
+        <h2 id="teens-title">Teens</h2>
+        <p class="m-who" id="teens-who">Ages 13 to 17 · Discuss your answers offline.</p>
+        <div class="m-groups">
+          <div>
+            <h3>Play and solve</h3>
+            <ul class="m-stops">
+              <li><a href="https://malign.tech"><b>Pip’s workshop</b><small>Try twelve puzzles and predict what happens next.</small></a></li>
+              <li><a href="family.html#view-teens" data-tip="Play on one screen"><b>Balanced Family</b><small>Give and receive hearts in the 2 + 1 game.</small></a></li>
+            </ul>
+          </div>
+          <div>
+            <h3>Music and stories</h3>
+            <ul class="m-stops">
+              <li><a href="music.html#view-teens"><b>Music for SAUL</b><small>Hear five patterns played as music.</small></a></li>
+              <li><a href="roadmap.html#view-teens"><b>Pip’s journey</b><small>See where the project is going, station by station.</small></a></li>
+            </ul>
+          </div>
+          <div>
+            <h3>Talk and make</h3>
+            <ul class="m-stops">
+              <li><a href="https://malign.tech/teens-talk.html"><b>Pip’s talk corner</b><small>Try the other side of a debate.</small></a></li>
+              <li><a href="https://shop.malign.tech"><b>Teens’ idea box</b><small>Make a postcard to show a friend.</small></a></li>
+              <li><a href="https://malign.tech/community.html" data-tip="Find more things to do together"><b>Pip’s community</b><small>Find questions for all ages.</small></a></li>
+            </ul>
+          </div>
+        </div>
       </section>
-      <section class="m-island" id="adults" aria-labelledby="adults-title" style="--c: #7FAEDD">
-        <h2 id="adults-title"><span aria-hidden="true">🎮</span> Adults</h2>
-        <p class="m-who">18 and over</p>
-        <ol class="m-stops">
-          <li><a href="./#adults"><b>The Game of Life</b><small>Draw, make a prophecy, and beat Beep</small></a></li>
-          <li><a href="./#adults-books"><b>The books</b><small>Gaia’s book, Tayo’s book and the DAO’s book</small></a></li>
-          <li><a href="./#adults-shop"><b>The grown-ups’ shop</b><small>Printed books and their codes</small></a></li>
-          <li><a href="music.html#view-adults"><b>Music for SAUL</b><small>Choose a tune to play</small></a></li>
-          <li><a href="heroes.html#view-adults"><b>Unsung Heroes</b><small>The dedication: a page for each hero, a symbol drawn in cells</small></a></li>
-          <li><a href="./#adults-community"><b>Community</b><small>Explore the project’s shared spaces</small></a></li>
-          <li><a href="./#adults-talk"><b>Forum preview</b><small>Read sample conversations</small></a></li>
-          <li><a href="./#adults-guide"><b>Guide preview</b><small>Read how the game works</small></a></li>
-        </ol>
+      <section class="m-island" id="adults" tabindex="-1" aria-labelledby="adults-title" aria-describedby="adults-who">
+        <h2 id="adults-title">Adults</h2>
+        <p class="m-who" id="adults-who">18 and over · Confirm your route to adult places on Mars.</p>
+        <div class="m-groups">
+          <div>
+            <h3>Play and read</h3>
+            <ul class="m-stops">
+              <li><a href="./#adults"><b>The Game of Life</b><small>Draw a world and make a prediction against Beep.</small></a></li>
+              <li><a href="./#adults-books"><b>The books</b><small>Read Gaia’s book, Tayo’s book and the DAO’s book.</small></a></li>
+              <li><a href="./#adults-shop"><b>The bookshop</b><small>Browse print editions and their codes.</small></a></li>
+            </ul>
+          </div>
+          <div>
+            <h3>Music and stories</h3>
+            <ul class="m-stops">
+              <li><a href="music.html#view-adults"><b>Music for SAUL</b><small>Choose a tune and watch its pattern evolve.</small></a></li>
+              <li><a href="heroes.html#view-adults"><b>Unsung Heroes</b><small>Explore seven dedications drawn in cells.</small></a></li>
+              <li><a href="muses.html#view-adults" data-tip="Read about the muses"><b>The muses</b><small>Discover what inspired the game.</small></a></li>
+            </ul>
+          </div>
+          <div>
+            <h3>Community</h3>
+            <ul class="m-stops">
+              <li><a href="./#adults-community"><b>Community home</b><small>Explore the project’s shared spaces.</small></a></li>
+              <li><a href="./#adults-talk"><b>Forum preview</b><small>Read sample conversations.</small></a></li>
+              <li><a href="./#adults-guide"><b>Guide preview</b><small>Read how the game works.</small></a></li>
+            </ul>
+          </div>
+        </div>
       </section>
-      <section class="m-island" id="seniors" aria-labelledby="seniors-title" style="--c: #E9E3F7">
-        <h2 id="seniors-title"><span aria-hidden="true">🫖</span> Seniors</h2>
-        <p class="m-who">With time to play</p>
-        <ol class="m-stops">
-          <li><a href="./#seniors"><b>The Game of Life, slow and big</b><small>Bigger words and squares, slower worlds, calm</small></a></li>
-          <li><a href="./#seniors-books"><b>The books</b><small>To read at your own pace</small></a></li>
-          <li><a href="./#seniors-shop"><b>The bookshop</b><small>Browse print editions in larger type</small></a></li>
-          <li><a href="./#seniors-community"><b>Community</b><small>Explore the project’s shared spaces</small></a></li>
-          <li><a href="heroes.html#view-seniors"><b>Unsung Heroes</b><small>Seven dedications, each with a symbol drawn in cells</small></a></li>
-          <li><a href="muses.html#view-seniors"><b>The muses</b><small>Who and what inspires the game, one calm page each</small></a></li>
-          <li><a href="music.html#view-seniors"><b>Music for SAUL</b><small>Five gentle tunes, played only when you press play</small></a></li>
-          <li><a href="./#seniors-talk"><b>Forum preview</b><small>Read sample conversations</small></a></li>
-          <li><a href="./#seniors-guide"><b>Guide preview</b><small>Read how the game works</small></a></li>
-        </ol>
+      <section class="m-island" id="seniors" tabindex="-1" aria-labelledby="seniors-title" aria-describedby="seniors-who">
+        <h2 id="seniors-title">Seniors</h2>
+        <p class="m-who" id="seniors-who">18+ · Larger text. Confirm adult routes on Mars.</p>
+        <div class="m-groups">
+          <div>
+            <h3>Play and read</h3>
+            <ul class="m-stops">
+              <li><a href="./#seniors"><b>The Game of Life</b><small>Play with bigger squares and slower worlds.</small></a></li>
+              <li><a href="./#seniors-books"><b>The books</b><small>Read at your own pace.</small></a></li>
+              <li><a href="./#seniors-shop"><b>The bookshop</b><small>Browse print editions in larger type.</small></a></li>
+            </ul>
+          </div>
+          <div>
+            <h3>Music and stories</h3>
+            <ul class="m-stops">
+              <li><a href="music.html#view-seniors"><b>Music for SAUL</b><small>Choose one of five tunes to play.</small></a></li>
+              <li><a href="heroes.html#view-seniors"><b>Unsung Heroes</b><small>Visit seven dedications one by one.</small></a></li>
+              <li><a href="muses.html#view-seniors"><b>The muses</b><small>Discover who inspired the game.</small></a></li>
+            </ul>
+          </div>
+          <div>
+            <h3>Community</h3>
+            <ul class="m-stops">
+              <li><a href="./#seniors-community"><b>Community home</b><small>Explore the project’s shared spaces.</small></a></li>
+              <li><a href="./#seniors-talk"><b>Forum preview</b><small>Read sample conversations.</small></a></li>
+              <li><a href="./#seniors-guide"><b>Guide preview</b><small>Read how the game works.</small></a></li>
+            </ul>
+          </div>
+        </div>
       </section>
     </div>
     <footer class="j-foot">
       <img class="wolf" src="wolf.svg" width="56" height="56" alt="A wolf’s head drawn in square cells, RTPP’s mark">
       <p><span class="sign">RTPP 🙏❤️</span> <a href="./">Back to Mars</a></p>
       <p class="soft">This page keeps nothing and sends nothing.</p>
+      <p class="season" id="season"></p>
     </footer>
   </main>
 </div>

@@ -65,7 +65,9 @@ test('these pages keep nothing and send nothing', () => {
     // nothing is loaded from anywhere else: no outside script, stylesheet, picture or font
     for (const m of text.matchAll(/(?:src|href)="([^"]+)"/g)) {
       const address = m[1];
-      if (/^https?:/.test(address)) assert.ok(ALLOWED.includes(address), `${name} points at ${address}`);
+      // The map also links directly to the two static, account-free community pages.
+      const community = name === 'crossroads/map.html' && ['https://malign.me/community.html', 'https://malign.tech/community.html'].includes(address);
+      if (/^https?:/.test(address)) assert.ok(community || ALLOWED.includes(address), `${name} points at ${address}`);
       else assert.doesNotMatch(address, /^\/\/|^data:text|^javascript:/i, `${name}: ${address}`);
     }
     assert.doesNotMatch(text, /<script(?![^>]*\bsrc=")[^>]*>[^<]/, `${name} has an inline script`);
