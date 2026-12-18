@@ -1,7 +1,8 @@
 // Nicknames: the shared rules, the server's check (with ChatGPT when switched on), and approvals for public names.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { checkNickname, suggestNickname } from '../public/nickname.js';
+import { checkNickname, safeNickname, suggestNickname } from '../public/nickname.js';
+import { handleFor, leaderboardHandle, safePlayerNumber } from '../public/handle.js';
 import { createNicknameAi, createNicknameGate, nicknamePrompt } from '../server/nickname.js';
 import { createServer } from '../server/server.js';
 
@@ -43,6 +44,43 @@ test('the gate signs approvals, and asks ChatGPT once per name when it is switch
   assert.equal((await gate.check('Boom')).checkedBy, 'rules', 'when ChatGPT fails, the rules decide');
   assert.equal((await gate.check('kokot')).reason, 'rude');
   assert.equal(asked.includes('kokot'), false, 'the rules answer first, without asking ChatGPT');
+});
+
+test('contact details never reach the nickname reviewer or receive public approvals', async () => {
+  const reviewed = [];
+  const gate = createNicknameGate({ ai: async name => { reviewed.push(name); return { ok: true, suggestion: null }; } });
+  for (const text of [
+    'owl@example.test', 'owl＠example.test', 'owl﹫example.test', 'owl[at]example',
+    'www.example.test', 'https://x.test', 'owl' + 'x'.repeat(20) + '@x.test',
+    '+000 000-0000', '۱۲٣-٤٥٦-٧٨٩', '１２３４５６７', '000.000.000',
+    '1234abcd1234abcd', '0xaaaaaaaaaaaaaaa', 'cosmos1aaaaaaaaaaa',
+  ]) {
+    assert.equal(checkNickname(text).reason, 'contact');
+    assert.equal(safeNickname(text), null);
+    const r = await gate.check(text);
+    assert.equal(r.ok, false);
+    assert.equal(r.reason, 'contact');
+    assert.equal(r.name, undefined);
+    assert.equal(r.token, undefined);
+    assert.ok(safeNickname(r.suggestion));
+  }
+  assert.deepEqual(reviewed, []);
+  const { token } = await gate.check('Amber Fern');
+  assert.equal(gate.approved('Amber Fern', token), 'Amber Fern');
+  assert.equal(gate.approved('Amber\u200b Fern', token), null, 'noncanonical alias cannot reuse an approval');
+});
+
+test('public aliases exclude malformed legacy nicknames and player numbers', () => {
+  const tag = '1234abcd1234abcd';
+  for (const name of [undefined, '', null, {}, ['Finch'], 'Olive  Owl', 'Owl\u200b', 'X'.repeat(21), 'Admin']) {
+    assert.equal(safeNickname(name), null);
+  }
+  for (const number of [undefined, null, {}, ['2_000001'], 'x@example.test', '1_1111111']) {
+    assert.equal(safePlayerNumber(number), null);
+    assert.equal(leaderboardHandle(tag, number, null), handleFor(tag));
+  }
+  assert.equal(leaderboardHandle(tag, '2_000001', safeNickname('Amber Fern')), 'AmberFern_2_000001');
+  assert.equal(leaderboardHandle(tag, '2_000001', null), handleFor(tag).split(' ').slice(0, 2).join('') + '_2_000001');
 });
 
 test('the ChatGPT call sends only the nickname and asks for JSON', async () => {

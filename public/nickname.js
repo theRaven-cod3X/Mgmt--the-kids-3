@@ -64,11 +64,22 @@ const ROOTS = ANYWHERE.map(fold), WORDS = WHOLE.map(fold), KEEP = RESERVED.map(f
 /** @param {string} root */
 const plain = (root) => root === runsOf(root, 1); // no double letters: safe to compare with every repeat squeezed out
 
-// { ok, name, reason }: reason is 'short' (under 2 letters or digits), 'reserved' or 'rude'. An empty name is fine: it stays private.
-/** @param {unknown} text @returns {{ ok: boolean, name: string, reason: 'short' | 'reserved' | 'rude' | null }} */
+// Reject obvious contact details before a nickname can reach moderation. Check the original
+// input, including full-width punctuation and digits in every script, before truncation.
+// A nickname can still resemble a person's name. It always needs an explicit sharing choice.
+/** @param {string} text */
+function containsContact(text) {
+  const plain = text.normalize('NFKC').replace(/[\p{C}\s]/gu, '');
+  return /@|:\/\/|www\.|mailto:|tel:|\[at\]|\(at\)/i.test(plain)
+    || (plain.match(/\p{Nd}/gu) || []).length >= 7
+    || /^(?:[a-f0-9]{16}|0x[a-f0-9]{10,}|(?:cosmos|neutron|osmo)1[a-z0-9]{10,})$/i.test(plain);
+}
+
+/** @param {unknown} text @returns {{ ok: boolean, name: string, reason: 'short' | 'reserved' | 'rude' | 'contact' | null }} */
 export function checkNickname(text) {
   const name = cleanNickname(text);
   if (!name) return { ok: true, name: '', reason: null };
+  if (typeof text === 'string' && containsContact(text)) return { ok: false, name, reason: 'contact' };
   if ((name.match(/[\p{L}\p{N}]/gu) || []).length < 2) return { ok: false, name, reason: 'short' };
   // Checked twice: as written, and with look-alike letters of other alphabets read as the Latin ones they imitate.
   const plainFold = fold(name), twinFold = twins(plainFold);
@@ -80,6 +91,14 @@ export function checkNickname(text) {
     if (found) reason = found;
   }
   return reason ? { ok: false, name, reason } : { ok: true, name, reason: null };
+}
+// Shared by the preview and the public API. Old or malformed records must pass today's
+// rules verbatim. Normalising a stored name here could display an unapproved variant.
+/** @param {unknown} value @returns {string | null} */
+export function safeNickname(value) {
+  if (typeof value !== 'string' || !value || value.length > NICKNAME_MAX) return null;
+  const verdict = checkNickname(value);
+  return verdict.ok && value === verdict.name ? value : null;
 }
 /** @param {string} foldedName @param {string} name @returns {'reserved' | 'rude' | null} */
 function verdictOn(foldedName, name) {

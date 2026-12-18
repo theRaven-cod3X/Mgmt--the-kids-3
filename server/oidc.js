@@ -3,11 +3,9 @@
 // with OpenIDConnect) send the player here; the player is signed in to the game however they like (Google,
 // MetaMask, a name and a password), says yes on /sso.html, and comes back signed in.
 //
-// What the forum and the wiki learn: a number that means this player to that site only (a different one for each
-// site), the player's public name as the leaderboard shows it (the same on both sites, so the two could still tell
-// it is the same player: the name is public anyway), and an e-mail
-// address that is not real (…@users.<game>), because Discourse needs one. Nothing else: no Google account, no wallet,
-// no real e-mail, no age. Codes and access tokens live in memory for a minute and ten minutes.
+// Each site has its own stable subject. The profile scope adds an alias derived from that subject only.
+// The email scope adds the synthetic address Discourse needs. Game nicknames, leaderboard handles,
+// player numbers, credentials and contact details never travel to a community site.
 //
 // One thing more, only when the player asks for it on /sso.html: `groups: ["dao-member"]` while the account's wallet
 // is in the DAO, so the forum and the wiki can put the player in their DAO members' group. The wallet's address is
@@ -21,7 +19,8 @@ import { handleFor } from '../public/handle.js';
 /** @typedef {import('node:http').IncomingMessage} ServerRequest */
 /** @typedef {import('node:http').ServerResponse} ServerReply */
 /** @typedef {{ id: string, secret: string, name: string, redirects: string[] }} OidcClient */
-/** @typedef {{ accountId: string, clientId: string, redirectUri: string, nonce: string | null, challenge: string | null, showDao: boolean, expires: number, authTime: number }} Code */
+/** @typedef {{ accountId: string, clientId: string, scope: string[], showDao: boolean, expires: number }} Grant */
+/** @typedef {Grant & { redirectUri: string, nonce: string | null, challenge: string | null, authTime: number }} Code */
 
 /** The one group a site can learn, and only when the player asked for it. */
 export const DAO_GROUP = 'dao-member';
@@ -65,20 +64,25 @@ export function createOidc({ issuer, clients, privateKeyPem, secret, fromRequest
   const host = new URL(issuer).host;
   /** @type {Map<string, Code>} */
   const codes = new Map();
-  /** @type {Map<string, { accountId: string, clientId: string, showDao: boolean, expires: number }>} */
+  /** @type {Map<string, Grant>} */
   const tokens = new Map();
   /** @param {unknown} id */
   const clientOf = (id) => clients.find((c) => c.id === id) || null;
   /** The number that means this player to this site only. @param {string} clientId @param {string} accountId */
   const subjectFor = (clientId, accountId) => createHmac('sha256', secret).update(`oidc:v1:${clientId}:${accountId}`).digest('hex').slice(0, 32);
   /** Membership is looked up when the site asks, so a player who left the DAO is no longer shown in it.
-   * @param {import('./types.js').Account} account @param {string} clientId @param {boolean} showDao */
-  const claimsFor = async (account, clientId, showDao) => {
+   * @param {import('./types.js').Account} account @param {Grant} grant */
+  const claimsFor = async (account, { clientId, scope, showDao }) => {
     const sub = subjectFor(clientId, account.id);
-    const name = handleFor(account.tag).replace(/\s+\d+$/, '').replace(/\s+/g, '');
-    const username = account.userId ? `${name}_${account.userId}` : name;
-    const groups = showDao && await isDaoMember(account) ? [DAO_GROUP] : [];
-    return { sub, preferred_username: username, name: username, email: `${sub.slice(0, 20)}@users.${host}`, email_verified: true, groups };
+    const profile = scope.includes('profile');
+    const name = handleFor(sub.slice(0, 16)).replace(/\s+\d+$/, '').replace(/\s+/g, '');
+    const username = `${name}_${sub.slice(-12)}`;
+    const groups = profile && showDao && await isDaoMember(account) ? [DAO_GROUP] : [];
+    return {
+      sub,
+      ...(profile ? { preferred_username: username, name: username, groups } : {}),
+      ...(scope.includes('email') ? { email: `${sub.slice(0, 20)}@users.${host}`, email_verified: true } : {}),
+    };
   };
   const discovery = () => ({
     issuer, authorization_endpoint: `${issuer}/sso.html`, token_endpoint: `${issuer}/api/oidc/token`, userinfo_endpoint: `${issuer}/api/oidc/userinfo`,
@@ -114,16 +118,25 @@ export function createOidc({ issuer, clients, privateKeyPem, secret, fromRequest
     }
     // The player said yes on /sso.html, signed in to the game: a code for the site, good once, for a minute.
     if (parts[2] === 'authorize' && req.method === 'POST') {
-      const me = await fromRequest(req);
-      if (!me) { send(res, 401, { error: 'Sign in to the game first.' }); return true; }
       const body = await bodyOf(req, res);
       if (!body) return true;
+      const me = await fromRequest(req);
+      if (!me) { send(res, 401, { error: 'Sign in to the game first.' }); return true; }
       const c = clientOf(body.client_id), redirect = String(body.redirect_uri || '');
-      if (!c || !c.redirects.includes(redirect) || body.response_type !== 'code' || !String(body.scope || '').split(' ').includes('openid')) { send(res, 400, { error: 'This sign-in request is not one the game accepts.' }); return true; }
-      const challenge = typeof body.code_challenge === 'string' && /^[A-Za-z0-9_-]{43,128}$/.test(body.code_challenge) && body.code_challenge_method === 'S256' ? body.code_challenge : null;
+      const requested = typeof body.scope === 'string' ? body.scope.split(' ') : [];
+      const scope = discovery().scopes_supported.filter(s => requested.includes(s));
+      if (!c || !c.redirects.includes(redirect) || body.response_type !== 'code' || !scope.includes('openid')) { send(res, 400, { error: 'This sign-in request is not one the game accepts.' }); return true; }
+      // Optional for existing confidential clients. Never silently downgrade
+      // a request which did ask for PKCE to an unprotected authorization code.
+      const challenge = typeof body.code_challenge === 'string' && /^[A-Za-z0-9_-]{43}$/.test(body.code_challenge) &&
+        body.code_challenge_method === 'S256' ? body.code_challenge : null;
+      if (!challenge && (Object.hasOwn(body, 'code_challenge') || Object.hasOwn(body, 'code_challenge_method'))) {
+        send(res, 400, { error: 'Invalid authorization challenge.' });
+        return true;
+      }
       if (codes.size >= 10_000) codes.delete(/** @type {string} */ (codes.keys().next().value));
       const code = randomBytes(24).toString('base64url');
-      codes.set(code, { accountId: me.account.id, clientId: c.id, redirectUri: redirect, nonce: typeof body.nonce === 'string' ? body.nonce.slice(0, 200) : null, challenge, showDao: body.show_dao === true, expires: now().getTime() + CODE_MS,
+      codes.set(code, { accountId: me.account.id, clientId: c.id, scope, redirectUri: redirect, nonce: typeof body.nonce === 'string' ? body.nonce.slice(0, 200) : null, challenge, showDao: body.show_dao === true, expires: now().getTime() + CODE_MS,
         authTime: Math.floor(now().getTime() / 1000) });
       const back = new URL(redirect);
       back.searchParams.set('code', code);
@@ -149,7 +162,7 @@ export function createOidc({ issuer, clients, privateKeyPem, secret, fromRequest
       const entry = codes.get(String(form.get('code') || ''));
       codes.delete(String(form.get('code') || ''));
       const verifier = form.get('code_verifier');
-      const pkce = !entry || !entry.challenge || (!!verifier && createHash('sha256').update(verifier).digest('base64url') === entry.challenge);
+      const pkce = !entry || !entry.challenge || (!!verifier && /^[A-Za-z0-9._~-]{43,128}$/.test(verifier) && createHash('sha256').update(verifier).digest('base64url') === entry.challenge);
       if (form.get('grant_type') !== 'authorization_code' || !entry || entry.expires < now().getTime() || entry.clientId !== c.id || entry.redirectUri !== form.get('redirect_uri') || !pkce) {
         send(res, 400, { error: 'invalid_grant' });
         return true;
@@ -158,9 +171,9 @@ export function createOidc({ issuer, clients, privateKeyPem, secret, fromRequest
       if (!account) { send(res, 400, { error: 'invalid_grant' }); return true; }
       const access = randomBytes(32).toString('base64url'), seconds = Math.floor(now().getTime() / 1000);
       if (tokens.size >= 50_000) tokens.delete(/** @type {string} */ (tokens.keys().next().value));
-      tokens.set(access, { accountId: account.id, clientId: c.id, showDao: entry.showDao, expires: now().getTime() + TOKEN_MS });
-      const claims = await claimsFor(account, c.id, entry.showDao);
-      send(res, 200, { access_token: access, token_type: 'Bearer', expires_in: TOKEN_MS / 1000, scope: 'openid profile email',
+      tokens.set(access, { accountId: account.id, clientId: c.id, scope: entry.scope, showDao: entry.showDao, expires: now().getTime() + TOKEN_MS });
+      const claims = await claimsFor(account, entry);
+      send(res, 200, { access_token: access, token_type: 'Bearer', expires_in: TOKEN_MS / 1000, scope: entry.scope.join(' '),
         id_token: idToken({ iss: issuer, aud: c.id, iat: seconds, exp: seconds + ID_TOKEN_S, auth_time: entry.authTime, ...(entry.nonce ? { nonce: entry.nonce } : {}), ...claims }) });
       return true;
     }
@@ -169,7 +182,7 @@ export function createOidc({ issuer, clients, privateKeyPem, secret, fromRequest
       const t = m ? tokens.get(m[1]) : null;
       const account = t && t.expires > now().getTime() ? await getAccount(t.accountId) : null;
       if (!t || !account) { send(res, 401, { error: 'invalid_token' }); return true; }
-      send(res, 200, await claimsFor(account, t.clientId, t.showDao));
+      send(res, 200, await claimsFor(account, t));
       return true;
     }
     send(res, 404, { error: 'Not found.' });
