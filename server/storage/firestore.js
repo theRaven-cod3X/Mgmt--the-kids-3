@@ -109,27 +109,36 @@ export function createFirestoreStore({ client }) {
 
   // One owner per transaction. Read the current counters again on a Firestore retry.
   // Account tags are server-assigned. Only a marked adult Share can change this map.
-  /** @param {string} tx @param {FirestoreWrite[]} out @param {Game[]} games @param {1 | -1} sign */
-  async function countGames(tx, out, games, sign) {
+  /** @param {string} tx @param {FirestoreWrite[]} out @param {Game[]} games @param {1 | -1} sign @param {string} [accountId] */
+  async function countGames(tx, out, games, sign, accountId) {
     const counted = games.filter(g => g.profileVersion === 1);
-    if (!counted.length) return;
-    const { tag, wallet } = counted[0];
-    const owners = tag ? await client.query({ collection: 'accounts', where: [['tag', '==', tag]], limit: 2, tx }) : [];
-    if (owners.length !== 1 || counted.some(g => g.tag !== tag || g.userId !== owners[0].data.user_id)) {
+    if (!counted.length && !accountId) return;
+    const { tag, wallet, team } = games[0];
+    const owners = accountId ? [await client.get(`accounts/${accountId}`, { tx })]
+      : tag ? await client.query({ collection: 'accounts', where: [['tag', '==', tag]], limit: 2, tx }) : [];
+    const owner = owners.length === 1 && owners[0];
+    const owned = sign > 0 ? games : counted;
+    if (!owner || owned.some(g => g.tag !== owner.data.tag || g.userId !== (owner.data.user_id ?? null))) {
       if (sign < 0) return;
       throw new Error('The sharing account is unavailable.');
     }
-    const owner = owners[0];
     if (sign > 0 && wallet && (owner.data.wallet !== wallet ||
         !(await client.get(`dao_profiles/${wallet}`, { tx })))) throw new Error('Wallet link changed during Share.');
-    let totals = readTotals(owner.data.gaming_profile);
-    for (const g of counted) totals = changeTotals(totals, g, sign);
-    out.push({ path: `accounts/${owner.id}`, set: { gaming_profile: totals }, exists: true, merge: true });
+    if (sign > 0 && owner.data.team && owner.data.team !== team) throw new Error('The team changed during Share.');
+    /** @type {import('../types.js').DocData} */
+    const set = {};
+    if (sign > 0 && team && !owner.data.team) set.team = team;
+    if (counted.length) {
+      let totals = readTotals(owner.data.gaming_profile);
+      for (const g of counted) totals = changeTotals(totals, g, sign);
+      set.gaming_profile = totals;
+    }
+    if (Object.keys(set).length) out.push({ path: `accounts/${owner.id}`, set, exists: true, merge: true });
   }
 
   return {
     kind: 'firestore',
-    async saveGame(g) {
+    async saveGame(g, accountId) {
       const { stats, totals } = gameCounters(g, 1);
       /** @type {FirestoreWrite[]} */
       const writes = [
@@ -137,9 +146,10 @@ export function createFirestoreStore({ client }) {
         { path: `ledger/${g.id}`, set: { day: g.createdAt.slice(0, 10), proof: g.proof }, exists: false },
         counters('world/stats', stats),
       ];
-      if (!g.tag && !g.profileVersion) return client.commit(writes);
+      if (g.profileVersion && !accountId) throw new Error('A private Share requires an account.');
+      if (!g.tag && !accountId) return client.commit(writes);
       await transaction(async (tx, out) => {
-        await countGames(tx, out, [g], 1);
+        await countGames(tx, out, [g], 1, accountId);
         const player = await client.get(`players/${g.tag}`, { tx });
         out.push(...writes, counters('world/totals', totals),
           { path: `players/${g.tag}`, set: { value: g.value, public_name: g.publicName, last_at: g.createdAt, ...(g.userId ? { user_id: g.userId } : {}) }, merge: true, increment: { games: 1, wins: g.right ? 1 : 0 } });
@@ -301,7 +311,11 @@ export function createFirestoreStore({ client }) {
     },
     async clearLeaver(address) { await client.commit([{ path: `dao_leavers/${address}`, delete: true }]); },
     // ---------- registered players and their sessions ----------
-    async saveAccount(a) {
+    async saveAccount(a, update) {
+      if (update) {
+        const set = update === 'login' ? { last_at: a.lastAt, human: a.human, human_at: a.humanAt } : { wallet: a.wallet ?? null };
+        return client.commit([{ path: `accounts/${a.id}`, set, merge: true, exists: true }]);
+      }
       const doc = { id: a.id, sub_hash: a.subHash, tag: a.tag, user_id: a.userId ?? null, human: a.human, human_at: a.humanAt ?? null, mfa: a.mfa, created_at: a.createdAt, last_at: a.lastAt, team: a.team ?? null, wallet: a.wallet ?? null };
       // Do not write a stale copy of gaming_profile back during a login, team selection or DAO join.
       if (await client.get(`accounts/${a.id}`)) return client.commit([{ path: `accounts/${a.id}`, set: doc, merge: true, exists: true }]);
