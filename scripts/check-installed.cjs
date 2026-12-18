@@ -46,7 +46,17 @@ async function run() {
     await first.close();
     disconnected = true;
     const offline = await launch();
+    await offline.locator('.guides a[href="#games"]').click();
+    for (const [game, choice] of [['ai', '.sq-answer'], ['family', '.sq-companion']]) {
+      await offline.locator('.scene-card[data-game="' + game + '"]').click();
+      await offline.locator(choice).first().click();
+      await offline.locator('.scene-back').click();
+    }
+    await offline.locator('.brand').click();
     await offline.locator('.guides a[href="#credits"]').click();
+    await offline.locator('.film-game').click();
+    await offline.locator('.lm-star').first().click();
+    await offline.locator('.scene-back').click();
     await offline.locator('.film-heroes').click();
     await offline.locator('.hero-row').first().click();
     await offline.locator('.hero-reader[open] .hero-symbol').waitFor();
