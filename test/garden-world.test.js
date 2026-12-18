@@ -1,4 +1,4 @@
-// Pip's growing world (playground/world.js): steps of 3, 6, 9, 18 and 36 generations on a board that doubles each
+// Pip's growing world (playground/world.js): steps of 6, 12, 24, 48 and 96 generations on a board that doubles each
 // step, the garden kept in the middle with its mosaic, friends' colours, and a world on paper that is checked
 // before it is believed. And the promise: a world is kept only on the device, only when asked.
 import { test } from 'node:test';
@@ -7,17 +7,17 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { STAGES, LAST, newWorld, tick, grow, mosaic, plant, population, step, runs, unruns, toPaper, fromPaper, canRun } from '../playground/world.js';
-import { step as gameStep } from '../public/life.js';
+import { generationLimit, step as gameStep } from '../public/life.js';
 import { ANIMALS, cellsOf } from '../playground/animals.js';
 import { SHAPES } from '../playground/life-toy.js';
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const KEYS = ANIMALS.map((a) => a.key);
 
-test('the steps: 3, 6, 9, then doubling, on a board that doubles every step', () => {
-  assert.deepEqual(STAGES.map((s) => s.generations), [3, 6, 9, 18, 36]);
+test('the first step runs up to six generations, then the limit and width double together', () => {
+  assert.deepEqual(STAGES.map((s) => s.generations), [6, 12, 24, 48, 96]);
   assert.deepEqual(STAGES.map((s) => s.size), [8, 16, 32, 64, 128]);
-  for (let i = 1; i < STAGES.length; i++) assert.equal(STAGES[i].size, STAGES[i - 1].size * 2);
+  for (const stage of STAGES) assert.equal(stage.generations, generationLimit(stage.size));
   assert.equal(LAST, STAGES.length - 1);
 });
 
@@ -34,9 +34,8 @@ test('a world runs its step, grows with the garden in the middle, and its mosaic
   let w = newWorld(['tiger']);
   assert.equal(canRun(w), false, 'nothing planted, nothing to wake');
   assert.ok(plant(w, SHAPES.blinker.cells, 1));
-  const results = [];
-  while (!w.done) results.push(tick(w));
-  assert.deepEqual(results, ['running', 'running', 'done'], 'three generations in the first step');
+  for (let gen = 1; gen <= 6; gen++) assert.equal(tick(w), gen < 6 ? 'running' : 'done');
+  assert.equal(w.gen, 6);
   assert.equal(plant(w, SHAPES.block.cells, 1), false, 'a step that is over takes no seeds');
   const before = Array.from(w.cells), levels = mosaic(w);
   w = /** @type {NonNullable<ReturnType<typeof grow>>} */ (grow(w));
@@ -46,14 +45,38 @@ test('a world runs its step, grows with the garden in the middle, and its mosaic
     assert.equal(mosaic(w)[(y + 4) * 16 + x + 4], levels[y * 8 + x], 'and so does its mosaic');
   }
   assert.equal(population(w.cells), 3);
-  // all the way to the last step
-  while (w.stage < LAST) {
-    w.done = false;
-    while (!w.done) { if (tick(w) === 'empty') plant(w, SHAPES.blinker.cells, 1); }
+  // The blinker remains active all the way to the last generation of each step.
+  for (const limit of [12, 24, 48, 96]) {
+    for (let gen = 1; gen <= limit; gen++) assert.equal(tick(w), gen < limit ? 'running' : 'done');
+    assert.equal(w.gen, limit);
+    assert.deepEqual(fromPaper(toPaper(w), KEYS), w);
     if (w.stage < LAST) w = /** @type {NonNullable<ReturnType<typeof grow>>} */ (grow(w));
   }
   assert.equal(w.size, 128);
+  assert.equal(w.lived, 186);
   assert.equal(grow(w), null, 'the last step does not grow');
+});
+
+test('old saved gardens keep completed steps and can resume paused ones without resetting', () => {
+  let w = newWorld(['rat', 'dog']);
+  plant(w, SHAPES.blinker.cells, 2);
+  w.stickers.push('dog');
+  for (const oldLimit of [3, 6, 9, 18, 36]) {
+    for (let gen = 1; gen < oldLimit; gen++) tick(w);
+    const paused = fromPaper(toPaper(w), KEYS);
+    assert.deepEqual(paused, w);
+    assert.equal(tick(paused), 'running');
+    assert.equal(paused.gen, oldLimit);
+    tick(w);
+    w.done = true; // Simulate the finish flag written by an earlier release.
+    const completed = fromPaper(toPaper(w), KEYS);
+    assert.deepEqual(completed, w);
+    assert.equal(tick(completed), 'done');
+    assert.equal(completed.gen, oldLimit);
+    if (w.stage < LAST) w = grow(completed);
+  }
+  assert.equal(w.lived, 72);
+  assert.equal(grow(w), null);
 });
 
 test('a world that dies starts its step again; one that freezes is done early', () => {
@@ -87,7 +110,8 @@ test('a world on paper comes back exactly, and anything else is refused', () => 
   assert.deepEqual(Object.keys(paper).sort(), ['cells', 'counts', 'done', 'gen', 'lived', 'pipWorld', 'players', 'stage', 'stickers'], 'only the game: no name, no date, no place');
   assert.deepEqual(unruns(runs([0, 0, 0, 3, 1, 0]), 6, 4), [0, 0, 0, 3, 1, 0]);
   for (const bad of [null, 'world', { ...paper, pipWorld: 2 }, { ...paper, stage: 9 }, { ...paper, players: ['Anna'] }, { ...paper, players: ['rat', 'rat'] },
-    { ...paper, cells: paper.cells + '.1' }, { ...paper, cells: '7*1u' + paper.cells.slice(4) }, { ...paper, cells: '<script>' }, { ...paper, gen: -1 }, { ...paper, done: 'yes' }]) {
+    { ...paper, cells: paper.cells + '.1' }, { ...paper, cells: '7*1u' + paper.cells.slice(4) }, { ...paper, cells: '<script>' }, { ...paper, gen: -1 },
+    { ...paper, gen: 12, done: false }, { ...paper, gen: 13, done: true }, { ...paper, done: 'yes' }]) {
     assert.equal(fromPaper(bad, KEYS), null, JSON.stringify(bad)?.slice(0, 60));
   }
 });
