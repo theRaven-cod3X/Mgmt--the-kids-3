@@ -137,21 +137,31 @@ async function checked(answer, shape) {
 const bearer = (session) => (session ? { authorization: `Bearer ${session}` } : {});
 
 // Send only the fields of the current operation to the game. No cookies or redirected requests.
-/** @template T @param {string} action @param {string} shape @param {Record<string, unknown>} data @param {string} [session] @returns {Promise<T>} */
-function pipRequest(action, shape, data, session) {
-  return checked(call('/pip/' + action, {
-    method: 'POST', credentials: 'omit', redirect: 'error', referrerPolicy: 'no-referrer', cache: 'no-store',
-    signal: AbortSignal.timeout(action === 'chat' && session ? 32000 : 15000),
-    headers: bearer(session), body: JSON.stringify({ adult: true, ...data }),
-  }), shape);
+/** @template T @param {string} action @param {string} shape @param {Record<string, unknown>} data @param {string} [session] @param {AbortSignal} [view] @returns {Promise<T>} */
+async function pipRequest(action, shape, data, session, view) {
+  // Keep the request deadline independent of the open view, including on
+  // older WebViews without AbortSignal.any.
+  const request = new AbortController(), cancel = () => request.abort();
+  const timer = setTimeout(cancel, action === 'chat' && session ? 32000 : 15000);
+  if (view?.aborted) cancel();
+  else view?.addEventListener('abort', cancel, { once: true });
+  try {
+    return await checked(call('/pip/' + action, {
+      method: 'POST', credentials: 'omit', redirect: 'error', referrerPolicy: 'no-referrer', cache: 'no-store',
+      signal: request.signal, headers: bearer(session), body: JSON.stringify({ adult: true, ...data }),
+    }), shape);
+  } finally {
+    clearTimeout(timer);
+    view?.removeEventListener('abort', cancel);
+  }
 }
 
 // Each function throws when the server cannot be reached; callers fall back to this device.
 export const api = {
-  /** @type {(messages: { from: string, text: string }[], language: string, session?: string) => Promise<PipReply>} */
-  pipChat: (messages, language, session) => pipRequest('chat', 'chat', {
+  /** @type {(messages: { from: string, text: string }[], language: string, session?: string, view?: AbortSignal) => Promise<PipReply>} */
+  pipChat: (messages, language, session, view) => pipRequest('chat', 'chat', {
     messages: messages.slice(-12).map(({ from, text }) => ({ from, text })), language,
-  }, session),
+  }, session, view),
   /** @type {(session: string) => Promise<PipCredits>} */
   pipCredits: session => pipRequest('credits', 'pipCredits', {}, session),
   /** @type {(session: string, address: string) => Promise<DaoChallenge>} */

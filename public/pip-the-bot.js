@@ -18,7 +18,8 @@ const status = error => /** @type {import('./api.js').ApiError | null} */ (error
  */
 export function createPipClient(player, current) {
   const { session, pin } = player;
-  const open = () => current() && isAdult(player) && !!pin && player.pin === pin && player.session === session;
+  const view = new AbortController();
+  const open = () => !view.signal.aborted && current() && isAdult(player) && !!pin && player.pin === pin && player.session === session;
   const signed = () => open() && reusableSession(player)
     && (!player.sessionUntil || Date.parse(player.sessionUntil) > Date.now());
   const ready = () => signed() && player.cryptoReady === true;
@@ -87,7 +88,7 @@ export function createPipClient(player, current) {
     if (fixed) {
       // Show the published answer immediately. A narrator may later rotate just the
       // next public button. Never send the player's spelling, history or session.
-      const suggestion = api.pipChat([{ from: 'you', text: fixed.question }], language())
+      const suggestion = api.pipChat([{ from: 'you', text: fixed.question }], language(), undefined, view.signal)
         .then(r => open() && stillHere() && r.topic === fixed.id && r.next && r.next !== fixed.id ? r.next : fixed.next)
         .catch(() => fixed.next);
       return { answer: t(fixed.answer), next: fixed.next, suggestion };
@@ -98,7 +99,7 @@ export function createPipClient(player, current) {
     const turn = { from: 'you', text };
     talking = true;
     try {
-      const r = await api.pipChat([...context, turn], language(), session);
+      const r = await api.pipChat([...context, turn], language(), session, view.signal);
       if (!ready() || !stillHere()) return null;
       if (credits && r.remaining !== undefined) credits.remaining = r.remaining;
       else await refresh();
@@ -119,5 +120,6 @@ export function createPipClient(player, current) {
     } finally { talking = false; }
   }
 
-  return { ask, refresh, open, state, get remaining() { return credits?.remaining ?? 0; }, get notice() { return notice; } };
+  function dispose() { view.abort(); context = []; credits = null; }
+  return { ask, refresh, open, state, dispose, get remaining() { return credits?.remaining ?? 0; }, get notice() { return notice; } };
 }

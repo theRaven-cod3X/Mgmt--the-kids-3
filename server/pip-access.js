@@ -123,18 +123,31 @@ export function createPipAccess({ accounts, credits, grant, chat, library, now, 
       return status();
     }
 
+    if (res.destroyed) return;
     const balance = credits.balance(who);
     if (!balance.active) return fail(403, 'Verify a testnet grant first.');
     if (!balance.remaining) return fail(429, 'No new answers left today.');
     const settle = credits.reserve(who);
     if (!settle) return fail(409, 'Please wait for the previous answer.');
+    // A disconnected phone can retry immediately, even when the previous
+    // transport ignores cancellation. The reservation belongs to this turn.
+    const turn = new AbortController();
     let finished = false;
+    const release = () => {
+      if (finished) return;
+      finished = true;
+      try { settle(false); } catch { /* The lease expires without charge if the ledger is unavailable. */ }
+    };
+    const cancel = () => { turn.abort(); release(); };
+    res.once('close', cancel);
     try {
       if (!allow(req) || !budget()) return send(res, 200, { reply: null, remaining: balance.remaining });
       const language = typeof body.language === 'string' && Object.hasOwn(LANGUAGES, body.language) ? body.language : 'en';
       const safe = messages.filter(m => !needsCare(m.text) && !rudeText(m.text));
-      const result = await chat({ messages: safe, language, pipName: 'Pip', budget });
+      const result = await chat({ messages: safe, language, pipName: 'Pip', budget }, turn.signal);
+      if (turn.signal.aborted) return;
       if (!await current()) return fail(401, 'Sign in again.');
+      if (turn.signal.aborted || res.destroyed) return;
       const reply = 'reply' in result && typeof result.reply === 'string' ? result.reply.trim() : '';
       const prepared = PIP_FAQ.find(entry => entry.answer === reply);
       if (reply.length > 600 || ('topic' in result && (!prepared || prepared.id !== result.topic)) ||
@@ -154,8 +167,12 @@ export function createPipAccess({ accounts, credits, grant, chat, library, now, 
         }
       }
       return send(res, 200, { ...result, remaining });
-    } catch { return send(res, 200, { reply: null, remaining: balance.remaining }); }
-    finally { if (!finished) settle(false); }
+    } catch {
+      if (!res.destroyed) return send(res, 200, { reply: null, remaining: balance.remaining });
+    } finally {
+      res.off('close', cancel);
+      release();
+    }
   }
   return { handle, sweep, erase: (/** @type {string} */ id) => credits.erase(owner(id)),
     balance: (/** @type {string} */ id) => credits.balance(owner(id)) };
