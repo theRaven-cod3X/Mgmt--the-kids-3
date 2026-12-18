@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { generateKeyPairSync, sign } from 'node:crypto';
 import { createServer } from '../server/server.js';
 import { openStore } from '../server/storage/index.js';
-import { addressFromPublicKey, adr036SignDoc, gameProof, merklePath, merkleRoot, verifyMerklePath, verifyWalletSignature } from '../server/dao.js';
+import { addressFromPublicKey, adr036SignDoc, anchorMemo, dayLedger, gameProof, merklePath, merkleRoot, verifyMerklePath, verifyWalletSignature } from '../server/dao.js';
 import { decode, encode, isCosmosAddress } from '../public/bech32.js';
 import { memoryFirestore, startFakeFirestore } from './support/fake-firestore.js';
 
@@ -48,6 +48,52 @@ test('every game in a day can be proven against the day’s root, for any number
     if (n > 1) assert.equal(verifyMerklePath(proofs[0], merklePath(proofs, 1), root), false);
   }
   assert.equal(merkleRoot([]), null);
+});
+
+test('classic and continued fingerprints preserve the published odd-leaf tree and anchor memo', () => {
+  const first = { id: 'L-ABC234', small: '11000000'.repeat(2) + '0'.repeat(48), big: '0'.repeat(256),
+    guess: 'lives', alive: true, generations: 1, createdAt: '2026-12-14T01:02:03.456Z' };
+  const child = { ...first, id: 'L-ABC235', parentId: first.id, level: 1, small: '1100000000000000'.repeat(2) + '0'.repeat(224),
+    big: '0'.repeat(1024), guess: 'dies', createdAt: '2026-12-14T01:05:03.456Z' };
+  const last = { ...first, id: 'L-ABC236', guess: 'dies' };
+  const { entries, root } = dayLedger([child, last, first].map(g => ({ id: g.id, proof: gameProof(g) })));
+  const hashes = entries.map(e => e.proof);
+  assert.deepEqual(hashes, [
+    '60039f4ab80794e50bec4897199b9fde3423f196430896dab044ce1921aafc1d',
+    '28cd84fa608bf9a4200f480ea13b4d96096dbbbd5aa4f81d361ba9f1d3a52f21',
+    '7568737efa7018bdf9fbd1bf99f68c0aa2427112300e2eb43147b9cce7e76d70',
+  ]);
+  assert.equal(root, '0a5ec4a1d2a8f601fc985cf36503a6787f01972d4fd7f1f2017be3f14c5126b9');
+  assert.deepEqual(merklePath(hashes, 2), [{ side: 'left', hash: '8f6595290aa4b9a49bf0b6835b91631c2e66c9499978705ae3c61cbb40cdf453' }]);
+  assert.equal(anchorMemo('2026-12-14', root, 3), `violent-night/ledger/v1 2026-12-14 ${root} 3`);
+});
+
+test('only canonical 32-byte hashes, valid sibling positions and well-formed paths verify', () => {
+  const leaf = 'ab'.repeat(32), hashes = [leaf, 'cd'.repeat(32)];
+  const root = merkleRoot(hashes), path = merklePath(hashes, 0), [step] = path;
+  assert.equal(verifyMerklePath(leaf, path, root), true);
+  for (const bad of [null, 5, [leaf], '', leaf.toUpperCase(), leaf + '1', leaf + '!', leaf.slice(1)]) {
+    assert.equal(verifyMerklePath(bad, path, root), false);
+    assert.throws(() => merkleRoot([bad]), TypeError);
+    assert.throws(() => merklePath([leaf, bad], 0), TypeError);
+  }
+  for (const bad of [null, [root], root.toUpperCase(), root + '1']) {
+    assert.equal(verifyMerklePath(leaf, path, bad), false);
+  }
+  for (const bad of [null, {}, [null], new Array(1), [{ ...step, side: 'up' }], [{ hash: step.hash }],
+    [{ ...step, hash: step.hash + 'a' }], [{ ...step, hash: [step.hash] }], [{ ...step, other: 1 }]]) {
+    assert.equal(verifyMerklePath(leaf, bad, root), false);
+  }
+});
+
+test('invalid indices and ambiguous daily records never produce a receipt', () => {
+  const entry = { id: 'L-ABC234', proof: 'ab'.repeat(32) };
+  for (const index of [-1, 0.5, 1, NaN, '0']) assert.throws(() => merklePath([entry.proof], index), RangeError);
+  assert.throws(() => merklePath([], 0), RangeError);
+  assert.throws(() => dayLedger([entry, { ...entry, proof: 'cd'.repeat(32) }]), TypeError);
+  assert.throws(() => dayLedger([{ ...entry, id: null }]), TypeError);
+  assert.throws(() => dayLedger([{ ...entry, proof: 'ff' }]), TypeError);
+  assert.throws(() => merkleRoot(new Array(1)), TypeError);
 });
 
 async function serve(options = {}) {
