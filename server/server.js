@@ -9,6 +9,7 @@ import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypt
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRun, createWorld, mosaic, newGameId, place, placeContinued, sizes, MAX_LEVEL, TEAMS, colorOf, endState, fromDigits, shrinkLevels } from '../public/life.js';
+import { worldPreview } from './world-preview.js';
 import { worldFacts } from '../public/traits.js';
 import { accessPolicy, firebaseAccess } from './firebase-access.js';
 import { adultOrigin } from './adult-origin.js';
@@ -591,6 +592,14 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
         parentId: parent ? parent.id : null, level, size, team, userId, end: endState(run),
       };
       game.proof = gameProof(game);
+      // Share is a per-result action in the adult game. An age answer is optional.
+      // Do not retain extra facts for anonymous uploads or a legacy youth age band.
+      const facts = worldFacts(run, start);
+      const site = adultOrigin(req.headers.host);
+      if (signedIn && site && (origin === site || APP_ORIGINS.has(origin)) &&
+          (answers.ageGroup === undefined || (game.ageGroup && game.ageGroup !== '16-17'))) {
+        game.worldFacts = { schema: 1, ...facts };
+      }
       try { await store.saveGame(/** @type {Game} */ (game)); } catch { return send(res, 503, { error: 'The game could not be saved right now. It is kept on your device.' }); }
       // A wallet's last game is all the back office keeps about play: it tells an active member from a sleeping one.
       if (wallet) office.wallets.seen(wallet);
@@ -606,7 +615,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
         } catch { pip = null; }
       }
       // The world's own facts (how long, how crowded, what was left): measured from the run, never about the player.
-      return send(res, 201, { ...publicRow(/** @type {Game} */ (game), await hiddenNow()), deleteToken: token, pip, facts: worldFacts(run, start) });
+      return send(res, 201, { ...publicRow(/** @type {Game} */ (game), await hiddenNow()), deleteToken: token, pip, facts });
     }
 
     // The gallery, newest first. ?kinds=crypto,public shows only games from wallet players, public profiles, or either.
@@ -784,16 +793,30 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
     // A copy of everything kept about the signed-in player (GDPR Art. 15 and 20), as one JSON file: the account, every
     // game it shared with the private fields the gallery never shows, and its DAO profile. No hash of a password or of a
     // sign-in is in it: those prove nothing to anyone but this server.
-    if (parts[1] === 'account' && parts[2] === 'export' && parts.length === 3 && req.method === 'GET') {
+    if (parts[1] === 'account' && (parts[2] === 'export' || parts[2] === 'worlds') && parts.length === 3 && req.method === 'GET') {
       if (tooMany(req)) return send(res, 429, { error: 'Too many requests. Try again in a minute.' });
       const signedIn = await accounts.fromRequest(req);
       if (!signedIn) return send(res, 401, { error: 'Not signed in.' });
       const a = signedIn.account, profile = a.wallet ? await store.getProfile(a.wallet) : null;
-      const games = (await store.gamesOf(a.tag)).map((g) => ({ id: g.id, createdAt: g.createdAt, small: g.small, big: g.big, guess: g.guess, alive: g.alive, right: g.right,
+      const rows = await store.gamesOf(a.tag);
+      // A signed DAO link is separate from signing in, a Pip grant or a typed address.
+      // Keep this draft inside the player's private export. It cannot initiate a mint.
+      const linked = requireAccount && a.wallet && profile?.address === a.wallet;
+      const preview = linked ? worldPreview(rows, profile.address) : null;
+      if (parts[2] === 'worlds') {
+        // Only the fields used on the private player screen. Do not fetch an account
+        // download just to read a badge. One proof can appear in at most one history.
+        const roots = new Map(preview?.worlds.flatMap(w => w.metadata.history.map(proof => [proof, w.id])));
+        return send(res, 200, { worlds: rows.flatMap(g => g.worldFacts
+          ? [{ id: g.id, facts: g.worldFacts, root: roots.get(g.proof) ?? null }] : []) });
+      }
+      const games = rows.map((g) => ({ id: g.id, createdAt: g.createdAt, small: g.small, big: g.big, guess: g.guess, alive: g.alive, right: g.right,
         generations: g.generations, levels: g.levels, team: g.team, level: g.level, size: g.size, parent: g.parentId, ageGroup: g.ageGroup, value: g.value,
-        wallet: g.wallet, public: g.isPublic, name: g.publicName, proof: g.proof }));
+        wallet: g.wallet, public: g.isPublic, name: g.publicName, proof: g.proof,
+        ...(g.worldFacts ? { worldFacts: g.worldFacts } : {}) }));
       return send(res, 200, { format: 'violent-night-account/v1', exportedAt: now().toISOString(), pipAllowance: pip.balance(a.id),
         account: { userId: a.userId, human: a.human, humanAt: a.humanAt, signsInWith: a.mfa, team: a.team ?? null, wallet: a.wallet ?? null, createdAt: a.createdAt, lastAt: a.lastAt },
+        ...(preview ? { worldPreview: preview } : {}),
         games, dao: profile ? { address: profile.address, handle: profile.handle, name: profile.name, publicKey: profile.publicKey, joinedAt: profile.joinedAt } : null,
         privacy: PRIVACY_CONTACT });
     }

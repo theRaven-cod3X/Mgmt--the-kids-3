@@ -620,7 +620,7 @@ describe('the deploy scripts themselves', { skip: noBash }, () => {
     for (const entrance of ['malign.io', 'malign.shop, www.malign.shop']) {
       assert.match(blocks.get(entrance), /redir @go_books "https:\/\/malign\.io\/#books" 302/);
     }
-    const shared = ['playground.css', 'shell.js', 'shell.css', 'navigation.js', 'pip-help.js', 'pip-help.css', 'ring.svg', 'wolf.svg', 'season.js', 'life-toy.js'];
+    const shared = ['playground.css', 'shell.js', 'shell.css', 'navigation.js', 'pip-help.js', 'pip-help.css', 'ring.svg', 'wolf.svg', 'flight.svg', 'season.js', 'life-toy.js'];
     const hosts = {
       'malign.me, www.malign.me': ['kids', 'kids-talk.html', 'pip-books.html', 'animals.js', 'world.js', 'garden-board.js', 'garden-saves.js'],
       'malign.tech, www.malign.tech': ['teens', 'teens-talk.html', 'stations.js'],

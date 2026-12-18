@@ -1,5 +1,6 @@
 // Storage in one SQLite file on the server (the Hostinger VPS). Built into Node 22.13 and newer: no dependencies.
 // Every method is async, so this store and the Firestore store can be swapped without touching the server.
+import { isFacts } from '../../public/traits.js';
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { randomInt } from 'node:crypto';
@@ -16,7 +17,7 @@ import { gameProof } from '../dao.js';
  * @typedef {{ id: string, small: string, big: string, guess: string, alive: number, right: number, generations: number, levels: string,
  *   age_group: string | null, wallet: string | null, delete_hash: string, created_at: string, player_tag: string | null, value: string | null,
  *   is_crypto: number, is_public: number, public_name: string | null, proof: string, parent_id: string | null, level: number | null,
- *   size: number | null, team: string | null, user_id: string | null, end_state: string | null }} GameRow
+ *   size: number | null, team: string | null, user_id: string | null, end_state: string | null, world_facts: string | null }} GameRow
  */
 /** @typedef {{ address: string, handle: string, name: string | null, public_key: string, joined_at: string }} ProfileRow */
 /**
@@ -35,12 +36,24 @@ import { gameProof } from '../dao.js';
 
 export const SERIES_SIZE = 500_000; // player numbers per series: 0_000000 to 0_999999 holds at most this many, then 1_…
 
+// Keep old rows and games with unreadable optional metadata available for replay and erasure.
+/** @param {string | null} value @returns {Pick<Game, 'worldFacts'>} */
+function readWorldFacts(value) {
+  if (!value) return {};
+  try {
+    const facts = /** @type {Game['worldFacts']} */ (JSON.parse(value));
+    if (facts?.schema === 1 && isFacts(facts)) return { worldFacts: facts };
+  } catch { /* The game and its proof are independent of these facts. */ }
+  return {};
+}
+
 /** @type {(r: GameRow | undefined) => Game | null} */
 const toGame = (r) => (!r ? null : {
   id: r.id, small: r.small, big: r.big, guess: r.guess, alive: !!r.alive, right: !!r.right, generations: r.generations, levels: r.levels,
   ageGroup: r.age_group, wallet: r.wallet, deleteHash: r.delete_hash, createdAt: r.created_at, tag: r.player_tag, value: r.value,
   crypto: !!r.is_crypto, isPublic: !!r.is_public, publicName: r.public_name, proof: r.proof,
   parentId: r.parent_id ?? null, level: r.level ?? 0, size: r.size ?? 32, team: r.team ?? null, userId: r.user_id ?? null, end: r.end_state ?? null,
+  ...readWorldFacts(r.world_facts),
 });
 /** @type {(r: ProfileRow | undefined) => Profile | null} */
 const toProfile = (r) => (r ? { address: r.address, handle: r.handle, name: r.name, publicKey: r.public_key, joinedAt: r.joined_at } : null);
@@ -77,7 +90,8 @@ export function createSqliteStore({ dbPath }) {
   // Columns added after the first version. Older databases get them on start.
   const columns = () => db.prepare('PRAGMA table_info(mosaics)').all().map((c) => c.name);
   for (const [name, type] of [['player_tag', 'TEXT'], ['value', 'TEXT'], ['is_crypto', 'INTEGER NOT NULL DEFAULT 0'], ['is_public', 'INTEGER NOT NULL DEFAULT 0'], ['public_name', 'TEXT'], ['proof', 'TEXT'],
-    ['parent_id', 'TEXT'], ['level', 'INTEGER NOT NULL DEFAULT 0'], ['size', 'INTEGER NOT NULL DEFAULT 32'], ['team', 'TEXT'], ['user_id', 'TEXT'], ['end_state', 'TEXT']]) {
+    ['parent_id', 'TEXT'], ['level', 'INTEGER NOT NULL DEFAULT 0'], ['size', 'INTEGER NOT NULL DEFAULT 32'], ['team', 'TEXT'], ['user_id', 'TEXT'], ['end_state', 'TEXT'],
+    ['world_facts', 'TEXT']]) {
     if (!columns().includes(name)) db.exec(`ALTER TABLE mosaics ADD COLUMN ${name} ${type}`);
   }
   db.exec(`CREATE INDEX IF NOT EXISTS mosaics_created ON mosaics (created_at DESC);
@@ -122,8 +136,8 @@ export function createSqliteStore({ dbPath }) {
   }
 
   const insert = db.prepare(`INSERT INTO mosaics (id, small, big, guess, alive, right, generations, levels, age_group, gender, country, wallet, delete_hash, created_at,
-    player_tag, value, is_crypto, is_public, public_name, proof, parent_id, level, size, team, user_id, end_state)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, NULL, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`);
+    player_tag, value, is_crypto, is_public, public_name, proof, parent_id, level, size, team, user_id, end_state, world_facts)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, NULL, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`);
   /** @type {(kinds?: string[]) => string} */
   const kindFilter = (kinds = []) => {
     const parts = [kinds.includes('crypto') ? 'is_crypto = 1' : null, kinds.includes('public') ? 'is_public = 1' : null].filter(Boolean);
@@ -137,7 +151,8 @@ export function createSqliteStore({ dbPath }) {
     async saveGame(g) {
       tx(() => {
         insert.run(g.id, g.small, g.big, g.guess, g.alive ? 1 : 0, g.right ? 1 : 0, g.generations, g.levels, g.ageGroup, g.wallet, g.deleteHash, g.createdAt,
-          g.tag, g.value, g.crypto ? 1 : 0, g.isPublic ? 1 : 0, g.publicName, g.proof, g.parentId ?? null, g.level ?? 0, g.size ?? 32, g.team ?? null, g.userId ?? null, g.end ?? null);
+          g.tag, g.value, g.crypto ? 1 : 0, g.isPublic ? 1 : 0, g.publicName, g.proof, g.parentId ?? null, g.level ?? 0, g.size ?? 32, g.team ?? null, g.userId ?? null, g.end ?? null,
+          g.worldFacts ? JSON.stringify(g.worldFacts) : null);
         db.prepare('INSERT INTO ledger (id, day, proof) VALUES (?, ?, ?)').run(g.id, g.createdAt.slice(0, 10), g.proof);
       });
     },

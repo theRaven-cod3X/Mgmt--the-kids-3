@@ -1,0 +1,193 @@
+// Pip and his workshop use one 400-unit sky on every screen. The ship is the same
+// illustration shown between sites, assembled here from its individual SVG parts.
+const ns = 'http://www.w3.org/2000/svg';
+/** @param {string} id */
+export function byId(id) { return /** @type {HTMLElement} */ (document.getElementById(id)); }
+/** @param {string} tag @param {Record<string, string|number>} attrs */
+export function svg(tag, attrs = {}) {
+  const shape = document.createElementNS(ns, tag);
+  for (const [k,v] of Object.entries(attrs)) shape.setAttribute(k, String(v));
+  return shape;
+}
+/** @param {Element} el @param {string} pose */
+export function move(el, pose) { el.setAttribute('transform', pose); }
+/** @param {number} v */
+const clamp = v => Math.min(1, Math.max(0, v));
+/** @param {number} v */
+const smooth = v => clamp(v) ** 2 * (3 - 2 * clamp(v));
+
+/** @param {{key:string, colour:string}[]} paths */
+export function launchpad(paths) {
+  const stage = byId('stage'), space = byId('space'), stars = byId('stars');
+  const rocket = byId('rocket'), pip = byId('builder'), sparks = byId('sparks'), vapor = byId('vapor');
+  const pieces = [byId('fins'), byId('hull'), byId('cap')];
+  const button = byId('build'), bolts = [...button.querySelectorAll('i')];
+  const labels = ['Fit the fins', 'Add the cabin', 'Fit the nose', 'Build again'];
+  const routes = paths.map(p => {
+    const track = svg('g', { class:'track', color:p.colour });
+    const path = /** @type {SVGPathElement} */ (svg('path', {class:'route', stroke:p.colour, 'data-key':p.key}));
+    const beacon = svg('g', {class:'beacon'});
+    beacon.append(svg('circle',{r:12,fill:'#142653',stroke:p.colour,'stroke-width':2.5}),svg('use',{href:'#glint',transform:'scale(.71)'}));
+    track.append(path, beacon);
+    byId('tracks').append(track);
+    return {path, track, beacon, length:0};
+  });
+  // A tiny wrapping Game of Life flag animates while Pip assembles the rocket.
+  let cells = Array.from({length:36}, (_,i) => Number([2,9,13,14,15].includes(i)));
+  const pixels = cells.map((_,i) => svg('rect',{x:1+i%6*5,y:Math.floor(i/6)*5,width:4,height:4,rx:1}));
+  byId('board').append(...pixels);
+  function paint() { pixels.forEach((rect,i) => rect.classList.toggle('on',!!cells[i])); }
+  function tick() {
+    cells = cells.map((alive,i) => {
+      let n = 0;
+      for(let y=-1;y<2;y++) for(let x=-1;x<2;x++) {
+        if (x || y) n += cells[(Math.floor(i/6)+y+6)%6*6 + (i%6+x+6)%6];
+      }
+      return Number(n === 3 || (alive && n === 2));
+    });
+    paint();
+  }
+  paint();
+
+  let x=0, y=0, k=1, ready=3, building=0, manual=false;
+  let flight = -1, phase=0, calm=false;
+  /** @param {number} index */
+  function light(index) {
+    routes.forEach(({track},i) => track.classList.toggle('lit', index===i));
+  }
+  function layout() {
+    const box = stage.getBoundingClientRect();
+    if (!box.height || !box.width) return;
+    const w=400*box.width/box.height;
+    space.setAttribute('viewBox', '0 0 '+w+' 400');
+    // Keep the flag on screen, even on a narrow phone. On desktops make the
+    // horizon a broad diagonal so the four routes can spread out like a fan.
+    k = Math.min(1.23,w/518);
+    x = Math.max(221*k,w*.289);
+    y = w < 640 ? 318 : 307;
+    const r = Math.min(105,w*.156), ex = w-Math.max(r*1.35,w*.205), ey = Math.max(r+11,w<640?86:129);
+    move(byId('earth'), `translate(${ex} ${ey}) scale(${r/95})`);
+    move(byId('base'), `translate(${x} ${y}) scale(${k})`);
+    const from = y-91*k, dx=ex-x, narrow=clamp((790-w)/365);
+    routes.forEach(({path,beacon},i) => {
+      const t=i/3;
+      const bx=ex-r*(.97-.74*t), by=ey+r*(.03+.94*t);
+      const c1x=x+dx*(.08+t*.39)-narrow*(83-102*t), c1y=from-169+t*243;
+      const c2x=bx-dx*(.24-.12*t)-narrow*(80-95*t), c2y=by-86+t*201;
+      path.setAttribute('d',`M${x} ${from}C${c1x} ${c1y} ${c2x} ${c2y} ${bx} ${by}`);
+      const length = path.getTotalLength(), pos = path.getPointAtLength(length*(.4+i*.06));
+      routes[i].length=length;
+      move(beacon,`translate(${pos.x} ${pos.y}) scale(${Math.min(1.1,k)})`);
+    });
+    // The sky is repeatable and contains no device-derived seed.
+    let seed=13;
+    const rand = () => (seed=seed*16807%2147483647)/2147483647;
+    stars.replaceChildren(...Array.from({length:Math.min(180,Math.floor(w/6))},(_,i) => {
+      const sx=rand()*w, sy=rand()*380;
+      return i%11===0 ? svg('use',{href:'#glint',color:i%3?'#FFE9A7':'#CCE4FF',class:'spark',transform:`translate(${sx} ${sy}) scale(${.35+rand()*.45})`})
+        : svg('circle',{cx:sx, cy:sy, r:.6+rand()*1.5, opacity:.22+rand()*.65});
+    }));
+    if (flight>=0) fly(flight,phase);
+    else home();
+  }
+  // The number sits above the mechanic, clear of the rocket and the four routes.
+  function count(/** @type {number} */ remaining) {
+    const dial=byId('countdown'), n=Math.ceil(remaining);
+    dial.style.opacity=n>0?'1':'0';
+    if (n<=0) return;
+    if (byId('count').textContent!==String(n)) byId('count').textContent=String(n);
+    const pop=.85+.15*Math.sin((n-remaining)*Math.PI);
+    move(dial,`translate(${x-123*k} ${y-180*k}) scale(${k*pop})`);
+  }
+  function home() {
+    move(rocket,`translate(${x} ${y-91*k}) scale(${k})`);
+    move(pip,`translate(${x-119*k} ${y-62*k}) scale(${k*1.09})`);
+  }
+
+  /** @param {number} n */
+  function assembled(n) {
+    ready=n;
+    byId('part').textContent=labels[n];
+    bolts.forEach((el,i) => el.classList.toggle('set',i<n));
+    pieces.forEach((el,i) => { el.style.opacity=i<n?'1':'0'; el.removeAttribute('transform'); });
+    byId('tool').removeAttribute('transform');
+    byId('pip').removeAttribute('transform');
+    sparks.style.opacity='0';
+    if (manual) byId('built').textContent = ['Three parts to fit.', 'Fins in place.','Cabin ready.','Nikolai Tesla is ready for takeoff!'][n];
+  }
+  // The first pass is automatic. Replay lets the pilot fit each part at their
+  // own pace. Choosing a route at any point finishes the rocket immediately.
+  function fit() {
+    if (flight>=0 || ready>=3) return;
+    const n=ready, part=pieces[n], start=performance.now();
+    const duration=manual?455:780;
+    function frame(/** @type {number} */ now) {
+      const t=calm?1:clamp((now-start)/duration), pull=1-smooth(t/.68);
+      part.style.opacity=String(clamp(t*5));
+      const bounce = t<.68 ? 0 : Math.sin((t-.68)*Math.PI/.32)*4;
+      const dy = [-50,-105,-90][n]*pull+bounce;
+      move(part,`translate(${[85,55,30][n]*pull} ${dy}) rotate(${pull*[28,-15,28][n]} 60 80)`);
+      const reach=Math.sin(t*Math.PI);
+      move(byId('pip'),`translate(${reach*14} ${-reach*(n*39+6)}) rotate(${reach*7})`);
+      move(byId('tool'),`rotate(${-35*reach+55*smooth(t*6-3)} 36 11)`);
+      move(sparks,`translate(${x-[42,29,24][n]*k} ${y-[26,74,128][n]*k}) scale(${k*smooth(t*4-2)})`);
+      sparks.style.opacity = String(clamp(1-Math.abs(t-.76)*4.5));
+      if (t<1) { building=requestAnimationFrame(frame); return; }
+      building=0;
+      tick();
+      assembled(n+1);
+      if (!manual && !calm) fit();
+    }
+    frame(start);
+  }
+  button.addEventListener('click', () => {
+    cancelAnimationFrame(building);
+    manual=true;
+    assembled(ready===3?0:ready);
+    fit();
+  });
+
+  /** @param {number} index @param {number} t */
+  function fly(index,t) {
+    flight=index;
+    phase=t;
+    const {path,length}=routes[index];
+    const hop=smooth(t/.23), turn=smooth((t-.18)/.21), distance=smooth((t-.22)/.78)*length;
+    const a=path.getPointAtLength(distance), b=path.getPointAtLength(distance+2);
+    const angle=(Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI+90)*turn;
+    const lift=k*(1-.64*smooth(t));
+    move(pip,`translate(${x-119*k*(1-hop)} ${y-k*(62+29*hop+Math.sin(hop*Math.PI)*89)}) scale(${1.09*k*(1-.79*hop)})`);
+    pip.style.opacity=hop>.97?'0':'1';
+    byId('tool').style.opacity=hop>.12?'0':'1';
+    rocket.classList.toggle('boarded',hop>.97);
+    rocket.classList.toggle('boost',t>.21);
+    move(rocket,`translate(${a.x} ${a.y}) rotate(${angle}) scale(${lift})`);
+    const puff=clamp((t-.19)*3);
+    move(vapor,`translate(0 ${-24*puff}) scale(${1+2.4*puff} ${1+puff})`);
+    vapor.style.opacity=String(.85*Math.sin(puff*Math.PI));
+  }
+  /** @param {boolean} still @param {boolean} [intro] */
+  function reset(still,intro=false) {
+    calm=still;
+    cancelAnimationFrame(building);
+    flight=-1;
+    count(0);
+    manual=false;
+    light(-1);
+    byId('built').textContent='';
+    byId('tool').style.opacity=pip.style.opacity='1';
+    vapor.style.opacity='0';
+    rocket.classList.remove('boarded','boost');
+    button.hidden=false;
+    assembled(intro&&!calm ? 0:3);
+    layout();
+    if (!ready) fit();
+  }
+  new ResizeObserver(layout).observe(stage);
+  return {reset, light, fly, count, start(/** @type {number} */ index) {
+    cancelAnimationFrame(building);
+    assembled(3);
+    light(index);
+    fly(index,0);
+  }};
+}
