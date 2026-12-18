@@ -110,7 +110,7 @@ for (const kind of ['sqlite', 'firestore']) {
       // Keep the user's own game exportable and drop rows from a different owner.
       store.gamesOf = async () => [
         { ...row, worldFacts: { ...row.worldFacts, unwanted: 'discard' } },
-        { ...row, tag: 'another-owner', id: 'L-CCCCCC' },
+        { ...row, tag: 'another-owner', id: 'L-CCCCCC', createdAt: '2020-01-01T00:00:00.000Z' },
       ];
       const damaged = await (await fetch(api + '/account/export', { headers: headers(session) })).json();
       assert.deepEqual(damaged.games.map(g => g.id), [first.id]);

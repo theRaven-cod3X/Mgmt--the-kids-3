@@ -1,5 +1,7 @@
 // SQLite and Firestore both sort by time, then by game ID, newest first.
 // A cursor is a position, never a permission. It need not refer to a game that still exists.
+import { setImmediate } from 'node:timers/promises';
+
 /** @typedef {import('./types.js').Game} Game */
 /** @typedef {import('./types.js').GameCursor} GameCursor */
 /** @typedef {import('./types.js').Store} Store */
@@ -31,11 +33,18 @@ export async function* gamePages(read, size, stopped, after) {
   while (!stopped()) {
     const rows = await read(after);
     if (stopped() || !rows.length) return;
+    if (rows.length > size) throw new Error('Invalid game page.');
+    let previous = after;
+    for (const row of rows) {
+      if (previous && !older(row, previous)) throw new Error('Invalid game page.');
+      previous = row;
+    }
     const last = rows[rows.length - 1];
-    if (rows.length > size || (after && (!older(rows[0], after) || !older(last, after)))) throw new Error('Invalid game page.');
     after = { createdAt: last.createdAt, id: last.id };
     yield rows;
     if (rows.length < size) return;
+    // SQLite resolves immediately. Let socket close events and other requests run.
+    await setImmediate();
   }
 }
 
