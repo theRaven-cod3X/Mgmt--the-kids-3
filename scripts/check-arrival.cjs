@@ -44,6 +44,42 @@ async function arrival(page, base) {
   await page.locator('.hero-all').click();
 }
 
+async function navigation(page, base) {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto(base + '?slow=1#howto');
+  await page.locator('.view-manual').waitFor();
+  assert.equal(await page.title(), 'How to play · Violet Night');
+  await page.keyboard.press('Tab');
+  assert.equal(await page.locator('#skip-view:focus').count(), 1);
+  await page.keyboard.press('Enter');
+  assert.equal(await page.locator('#view:focus').count(), 1);
+  assert.equal(new URL(page.url()).hash, '#howto');
+  await page.locator('.gear').press('Enter');
+  const drawer = page.locator('#nav.open');
+  assert.equal(await drawer.locator('[aria-current=page]').getAttribute('href'), '#howto');
+  assert.equal(await drawer.locator('a[href^="community.html"]').getAttribute('href'), 'community.html?slow=1');
+  assert.equal(await drawer.locator('a[href^="community.html"]').getAttribute('data-tip'), (await import('../public/handbook.js')).handbookText('nav.community'));
+  assert.equal(await drawer.locator('.nav-age').count(), 4);
+  assert.ok(await drawer.locator('.nav-ages').evaluate(n => n.getBoundingClientRect().bottom <= innerHeight));
+  assert.ok(await drawer.evaluate(n => n.scrollWidth <= n.clientWidth + 1));
+  await drawer.locator('.lang-menu summary').press('Enter');
+  await page.keyboard.press('Escape');
+  await drawer.locator('summary:focus').waitFor();
+  await page.keyboard.press('Escape');
+  await page.locator('.gear:focus').waitFor();
+  assert.ok(await page.locator('#tip').isHidden());
+  await page.keyboard.press('Enter');
+  await drawer.locator('.tune').press('Enter');
+  await page.locator('#slow-toggle').focus();
+  assert.match(await page.locator('#slow-toggle').getAttribute('aria-describedby'), /\bslow-note\b/);
+  await page.keyboard.press('Tab');
+  assert.equal(await page.locator('#slow-toggle').getAttribute('aria-describedby'), 'slow-note');
+  await page.keyboard.press('Escape');
+  await page.goto(base + '?slow=1#pip');
+  await page.locator('.view-pip').waitFor();
+  assert.equal(await page.locator('#nav a, .gear, #skip-view:visible').count(), 0);
+}
+
 async function timed(page, base) {
   await page.clock.install();
   for (const kind of ['credits', 'finale']) {
@@ -101,8 +137,8 @@ async function run() {
   try {
     await new Promise((resolve, reject) => game.once('error', reject).listen(0, '127.0.0.1', resolve));
     const base = 'http://localhost:' + game.address().port + '/';
-    for (const check of [arrival, timed]) {
-      const phone = check === arrival, errors = [];
+    for (const check of [arrival, navigation, timed]) {
+      const phone = check !== timed, errors = [];
       const page = await browser.newPage({ locale: 'en', serviceWorkers: 'block',
         reducedMotion: phone ? 'reduce' : 'no-preference', viewport: phone ? { width: 390, height: 844 } : { width: 1280, height: 800 } });
       await page.route('**/*', route => {
@@ -116,7 +152,7 @@ async function run() {
       assert.deepEqual(errors, []);
       await page.close();
     }
-    console.log('Passed first arrival, guide replay, manual and timed credits, history and seven dedications.');
+    console.log('Passed first arrival, guide replay, keyboard navigation, manual and timed credits, history and seven dedications.');
   } finally { await browser.close(); game.close(); }
 }
 run().catch(error => { console.error(error); process.exitCode = 1; });

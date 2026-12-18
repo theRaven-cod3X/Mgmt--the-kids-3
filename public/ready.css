@@ -121,12 +121,19 @@ main#view.view-home { padding: 0; scrollbar-gutter: auto; }
 .language-welcome button:focus-visible { outline-color: #ffe2a1; }
 .home-caption .home-tour { color: #ffe4a8; border-color: #ffd393b0; }
 .home-caption > span { flex-basis: 100%; text-align: end; }
-#view .arrival .guides { align-self: stretch; gap: .3em clamp(10px,2.4vw,36px); border-bottom: 1px solid var(--line); padding-bottom: .85em; }
-#view .arrival .guides .how { font-weight: 750; line-height: 1.2; text-underline-offset: .26em; text-decoration-thickness: 1px; }
+#view .arrival .guides { align-self: stretch; display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 10px; }
+#view .arrival .guides .how {
+  gap: .5em; padding: 10px; min-height: 54px; font-weight: 750; line-height: 1.2; overflow-wrap: anywhere;
+  justify-content: center; text-align: start; text-decoration: none; color: var(--ink);
+  border: 1px solid var(--line); border-radius: 15px; background: var(--paper);
+}
+#view .arrival .guides .how:hover { border-color: var(--sea); color: var(--sea); }
+.arrival .guides .how span:first-child { display: flex; flex: none; color: var(--sea); }
+.arrival .guides .install { grid-column: 1/-1; }
 @media (max-width: 740px) {
   .home-caption > span { text-align: center; }
-  #view .arrival .guides { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: .25em; }
-  #view .arrival .guides .how { justify-content: center; }
+  #view .arrival .guides { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; }
+  #view .arrival .guides .how { justify-content: start; }
 }
 @media (prefers-reduced-motion:no-preference) {
   :root:not(.calm) .language-welcome, :root:not(.calm) .home-words > *, :root:not(.calm) .home-caption {

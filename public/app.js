@@ -1161,16 +1161,6 @@ function chrome(route) {
     return;
   }
 
-  const items = [['play', t('Play')], ['games', t('Pip’s games')], ['inbox', t('Inbox')], ['gallery', t('Gallery')], ['leaderboard', t('Leaderboard')], ['invite', t('Invite')], ['donate', t('Donate')], ['about', t('About')]];
-  // A little picture before every page's name, so the menu reads at a glance.
-  /** @type {Record<string, string>} */
-  const NAV_ICON = { play: '🎲', games: '🎮', inbox: '💬', gallery: '🖼️', leaderboard: '🏆', invite: '💌', donate: '☕', about: '🔒' };
-  const playRoute = me ? 'play' : 'practice';
-  $('nav').replaceChildren(...items.filter(([r]) => isAdult(me) || !['inbox', 'donate'].includes(r)).map(([r, label]) => el('a', { href: '#' + (r === 'play' ? playRoute : r), 'aria-current': r === route ? 'page' : null, 'data-tip': t(handbookText('nav.' + r)) }, [el('span', { class: 'nav-icon', 'aria-hidden': 'true', text: NAV_ICON[r] }), label,
-    r === 'inbox' ? el('span', { class: 'inbox-badge', hidden: true, 'aria-label': t('new messages') }) : null])),
-    // The community: the forum and the guide, on their own page for adults (community.html), with their demos until they run.
-    el('a', { href: 'community.html', 'data-tip': t(handbookText('nav.community')) }, [el('span', { class: 'nav-icon', 'aria-hidden': 'true', text: '🏛️' }), t('Community')]));
-  drawPipBot();
   const night = document.documentElement.dataset.theme === 'night';
   const themeButton = el('button', { class: 'theme', type: 'button', 'aria-label': night ? t('Switch to day') : t('Switch to night'), title: night ? t('Switch to day') : t('Switch to night'),
     html: night ? '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z" fill="currentColor"/></svg>',
@@ -1198,11 +1188,6 @@ function chrome(route) {
   // Who is playing? The same four ages as the switch on Pip's other sites. Kids and teenagers have their own sites
   // (the game never links the other way); adults and seniors are both here, and Seniors is Bigger and slower.
   const slowNow = store.slow();
-  const community = nav.querySelector('a[href="community.html"]');
-  if (slowNow) community?.setAttribute('href', 'community.html?slow=1');
-  const music = el('a', { href: SITES.crossroads + '/music.html#view-' + (slowNow ? 'seniors' : 'adults') },
-    [el('span', { class: 'nav-icon', 'aria-hidden': 'true', text: '🎵' }), t('Music')]);
-  nav.insertBefore(music, community);
   /** @param {string} icon @param {string} label */
   const ageFace = (icon, label) => [el('span', { class: 'nav-age-icon', 'aria-hidden': 'true', text: icon }), el('span', { text: label })];
   /** @param {boolean} wantSlow */
@@ -1218,10 +1203,12 @@ function chrome(route) {
     el('button', { class: 'nav-age', type: 'button', 'aria-pressed': String(!slowNow), onclick: () => setAge(false) }, ageFace('🎮', t('Adults'))),
     el('button', { class: 'nav-age', type: 'button', 'aria-pressed': String(slowNow), onclick: () => setAge(true) }, ageFace('🫖', t('Seniors'))),
   ]);
-  nav.append(ages, el('div', { class: 'nav-tools' }, [languageMenu, soundButton, themeButton, help, tune]));
+  const tools = el('div', { class: 'nav-tools' }, [languageMenu, soundButton, themeButton, help, tune]);
   const gear = el('button', { class: 'theme gear', type: 'button', 'data-tip': t(handbookText('corner.gear')), 'aria-label': t('Menu'), 'aria-expanded': 'false', 'aria-controls': 'nav', html: icon('menu'),
     onclick: (e) => { e.stopPropagation(); const open = !nav.classList.contains('open'); shutMenus(); nav.classList.toggle('open', open); gear.setAttribute('aria-expanded', String(open)); if (open) { nav.scrollTop = 0; nav.querySelector('button')?.focus({ preventScroll: true }); } } });
-  groupNavigation(nav, place, () => { shutMenus(); gear.focus({ preventScroll: true }); });
+  groupNavigation(nav, place, { signedIn: !!me, adult: isAdult(me), tools, ages,
+    close: () => { shutMenus(); gear.focus({ preventScroll: true }); } });
+  drawPipBot();
   const caption = el('span', { class: 'control-label', text: t('Menu') });
   gear.append(caption);
   let userMenu = $('usermenu');
@@ -1473,7 +1460,12 @@ let guideOnArrival = false;
 /** @param {string} code */
 function chooseLanguage(code) {
   setLanguage(code); store.setLanguage(code);
-  if (!firstRun) return render();
+  if (!firstRun) {
+    const fromMenu = $('nav').classList.contains('open');
+    render();
+    if (fromMenu) gearButton()?.focus({ preventScroll: true });
+    return;
+  }
   firstRun = false; guideOnArrival = true;
   replacePage('home');
 }
@@ -1589,12 +1581,15 @@ const pages = {
     // How a game goes, in four pictures, for someone who has never played: the whole of "How to play" at a glance.
     // The little book opens at its own "How to play" page for more; every button is explained there too.
     const steps = /** @type {[string, string][]} */ ([['draw', t('Draw on the small square')], ['wake', t('Wake it up')], ['prophecy', t('Make your prophecy')], ['watch', t('Watching it play out')]]);
+    /** @param {string} href @param {Parameters<typeof icon>[0]} art @param {string} text */
+    const guide = (href, art, text) => el('a', { class: 'how', href, rel: href.startsWith('https:') ? 'noreferrer' : null },
+      [el('span', { html: icon(art), 'aria-hidden': 'true' }), el('span', { text })]);
     const howto = el('section', { class: 'howto', 'aria-labelledby': 'howto-title' }, [
       el('nav', { class: 'guides', 'aria-label': t('Discover') }, [
-        el('a', { class: 'how', href: SITES.crossroads + '/music.html#view-' + (store.slow() ? 'seniors' : 'adults'), text: t('Pip’s music') }),
-        el('a', { class: 'how', href: '#credits', text: t('Credits') }),
-        el('a', { class: 'how', href: '#friends', text: t('Unsung Heroes') }),
-        el('a', { class: 'how', href: '#games', text: t('Pip’s games') }),
+        guide(SITES.crossroads + '/music.html#view-' + (store.slow() ? 'seniors' : 'adults'), 'note', t('Pip’s music')),
+        guide('#credits', 'film', t('Credits')),
+        guide('#friends', 'star', t('Unsung Heroes')),
+        guide('#games', 'games', t('Pip’s games')),
         installKind() === 'prompt' ? el('button', { class: 'how install', type: 'button', text: t('Install the game'), onclick: async () => { await install(); render(); } }) : null,
       ]),
       el('h2', { id: 'howto-title' }, el('a', { href: '#howto', text: t('How to play') })),
@@ -3925,6 +3920,12 @@ document.addEventListener('click', (e) => {
 });
 document.addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;
+  const languageMenu = document.querySelector('#nav.open .lang-menu[open]');
+  if (languageMenu) {
+    languageMenu.removeAttribute('open');
+    languageMenu.querySelector('summary')?.focus();
+    return;
+  }
   const opener = /** @type {HTMLElement | null} */ (document.querySelector('.gear[aria-expanded="true"], .beep[aria-expanded="true"]'));
   shutMenus();
   opener?.focus({ preventScroll: true });
