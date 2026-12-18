@@ -44,6 +44,11 @@ cover Pip, Beep, how to play, teams and the rules of Life. The browser recognize
 prompt. The same answers work offline. To refresh suggestions it can send the prepared English
 question and language without a session or the device name.
 
+The [compute lab](COMPUTE.md) checks fifteen additional English ways of asking those five questions.
+The game uses a small reviewed lookup table and the existing translations. A whole match uses
+no generation, review or planning calls. The game never sends a conversation to validators.
+The separate operator tools process only fixed public examples and have no access to the voice purse.
+
 Open questions require a signed-in adult and a linked wallet with a confirmed grant of one test
 dukát. That unlocks five new handbook answers for the UTC day. Prepared answers, failures and
 refusals use none. The [operator guide](../deploy/PIP.md) explains the testnet check and privacy limits.

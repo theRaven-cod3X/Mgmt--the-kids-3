@@ -272,3 +272,17 @@ with the shared-device, offline and installed checks. Review found two regressio
 by browser checks. Guest Play starts age-checked practice, and Back restores the controls
 after a cached page returns. Standings were tested against disposable SQLite. Live provider,
 real device and assistive technology verification remain separate release checks.
+
+## Pip compute workshop
+
+See docs/COMPUTE.md. Keep the existing chain proofs, genesis and entrenched no-sale,
+no-pay-for-play rules. The 666/777 share applies to one million monthly test Beeps only.
+There is one requester journal. Signed reviews and a reproducible output do not establish
+physical GPU use. Never turn public exercises into automatic claims on real funds.
+
+Check node scripts/pip-compute.mjs demo, test/compute-*.test.js and the optional WebGPU
+smoke test. The browser and game API recognize fifteen additional whole English questions
+without paid calls. Do not send private text to workers. The Qwen trial misclassified one
+of the fifteen. The exact local table is the cheaper, reliable path for these questions.
+Before a larger trial verify actual independent machines, energy costs, key provisioning,
+membership provenance, model licensing and the economics with DAO and legal review.
