@@ -13,15 +13,19 @@ const $ = (/** @type {string} */ id) => /** @type {HTMLElement} */ (document.get
 const el = (tag, attrs = {}, children = []) => { const n = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v); n.append(...children); return n; };
 
 const SHELVES = /** @type {const} */ ([['muses', 'The muses’ books'], ['children', 'Children’s books, read by a grown-up'], ['project', 'The books of the Game of Life'], ['p', 'Project P: where it all began']]);
+$('book-list').append(el('details', { class: 'book-index', id: 'titles' }, [
+  el('summary', {}, [`Browse all ${BOOKS.length} titles`]),
+  el('nav', { 'aria-label': 'Book titles' }, BOOKS.map(b => el('a', { href: '#' + b.key }, [b.title]))),
+]));
 for (const [shelf, name] of SHELVES) {
   $('book-list').append(el('h2', { class: 'shelf' }, [name]));
   for (const b of BOOKS.filter((x) => x.shelf === shelf)) {
     if (b.key === 'dao') { $('book-list').append(daoCard()); continue; }
-    $('book-list').append(el('section', { class: 'card book', id: b.key }, [
-      el('h2', {}, [b.title]),
+    $('book-list').append(el('section', { class: 'card book', id: b.key, tabindex: '-1', 'aria-labelledby': 'title-' + b.key }, [
+      el('h3', { id: 'title-' + b.key }, [b.title]),
       b.read ? el('p', { class: 'actions' }, [el('a', { class: 'btn primary', href: b.read }, ['Read it'])])
         : el('p', { class: 'soft' }, ['The book itself comes here soon: to read online, and to print.']),
-      el('p', { class: 'actions' }, [el('a', { class: 'btn', href: `codes.html` }, ['Make a code for a printed copy']), el('a', { class: 'btn', href: `#nft-get`, 'data-book': b.key }, ['Get it as an NFT'])]),
+      el('p', { class: 'actions' }, [el('a', { class: 'btn', href: `codes.html#book=${b.key}`, 'aria-label': 'Make a code for a printed copy of ' + b.title }, ['Make a code for a printed copy']), el('a', { class: 'btn', href: `#nft-get`, 'data-book': b.key }, ['Get it as an NFT'])]),
     ]));
   }
 }
@@ -47,8 +51,8 @@ function daoCard() {
       el('a', { class: 'btn', href: `dao/${now.file}`, target: '_blank', rel: 'noopener' }, ['Read it here']));
     editions.replaceChildren(...list.editions.map((e) => el('li', {}, [el('a', { href: `dao/${e.file}`, download: `the-dao-book-${e.edition}.pdf` }, [`Edition ${e.edition}`]), ` · ${e.date} · ${e.pages} pages`, ...(e.changes ? [el('br'), el('small', { class: 'soft' }, [e.changes])] : [])])));
   }).catch(() => say('The editions could not be loaded. Try again later.', true));
-  return el('section', { class: 'card book', id: 'dao' }, [
-    el('h2', {}, ['The book of the Game of Life DAO']),
+  return el('section', { class: 'card book', id: 'dao', tabindex: '-1', 'aria-labelledby': 'title-dao' }, [
+    el('h3', { id: 'title-dao' }, ['The book of the Game of Life DAO']),
     el('p', { class: 'soft' }, ['The Charter, the dukát and the chain in one book. Free for everyone, without an account. Once every seat of the Senate is filled, the Assembly votes on each new edition.']),
     download, el('details', {}, [el('summary', {}, ['Every edition']), editions]),
     note, el('p', { class: 'actions' }, [el('a', { class: 'btn', href: '#nft-get', 'data-book': 'dao' }, ['Get it as an NFT'])]),

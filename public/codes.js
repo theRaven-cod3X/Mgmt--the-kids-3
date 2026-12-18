@@ -4,7 +4,7 @@ import { qrCode, qrSvg } from './qr.js';
 import { newTag, tagLink, readTag, priceText, checkSignature, PRINT_LEVELS, SIGNED_EDITION, levelOf , titleOf } from './tags.js';
 import { SITES, SIGN_PUBLIC_KEY, BOOKS } from './config.js';
 import { mountHelp } from './pip-help.js';
-import { setupFlights } from './views.js';
+import { seniorLink, setupFlights } from './views.js';
 
 /** @typedef {import('./tags.js').Tag} Tag */
 /** @typedef {string | number | boolean | null | undefined | ((event: Event) => unknown)} Attr text, an attribute, or an on… listener */
@@ -13,6 +13,11 @@ import { setupFlights } from './views.js';
 // Every element this page asks for by id is in codes.html.
 /** @param {string} id @returns {HTMLElement} */
 const $ = (id) => /** @type {HTMLElement} */ (document.getElementById(id));
+const slow = new URLSearchParams(location.search).get('slow') === '1';
+if (slow) {
+  document.documentElement.classList.add('slow', 'calm');
+  for (const link of document.links) link.href = seniorLink(new URL(link.href), location.origin);
+}
 /**
  * @template {keyof HTMLElementTagNameMap} K
  * @param {K} tag
@@ -133,7 +138,16 @@ const SEAL = {
 };
 async function showRead() {
   const box = $('read');
-  if (!location.hash || location.hash === '#') { box.hidden = true; return; }
+  // A shelf link selects a catalogue title only. Keep scanned tags on their own verification path.
+  const selection = BOOKS.find(book => location.hash === '#book=' + book.key);
+  const back = /** @type {HTMLAnchorElement} */ ($('book-return'));
+  back.hash = selection?.key || '';
+  back.textContent = selection ? '← ' + selection.title : 'Books';
+  if (selection) {
+    const choice = /** @type {HTMLInputElement} */ (books.querySelector('input[value="' + selection.key + '"]'));
+    choice.checked = true;
+  }
+  if (selection || !location.hash || location.hash === '#') { box.hidden = true; return; }
   const tag = readTag(location.hash), asked = location.hash;
   const seal = tag ? await checkSignature(tag, SIGN_PUBLIC_KEY) : null;
   if (location.hash !== asked) return; // another code was opened meanwhile
@@ -150,4 +164,4 @@ addEventListener('hashchange', showRead);
 showRead();
 setupFlights(!location.hash);
 // Pip, nearly on Earth, asks for help here too: the adults' list, with the game on this very site.
-mountHelp({ audience: 'adults', links: { life: './' } });
+mountHelp({ audience: 'adults', links: { life: slow ? './?slow=1' : './' } });
