@@ -1,7 +1,7 @@
 import { N, step, place, population, createWorld, createPreview, mosaic, newGameId, placeContinued, sizes, MAX_LEVEL, colorOf, fromDigits, endState, shrinkLevels } from './life.js';
 import { nextSquare, zoomBoard } from './zoomboard.js';
 import { MOODS, moodOf, faceEl } from './faces.js';
-import { startTour, installTips, say, unsay, setAside, touring } from './popups.js';
+import { startTour, endTour, installTips, say, unsay, setAside, touring } from './popups.js';
 import { handbookText } from './handbook.js';
 import { BOOK } from './book.js';
 import { startPlatform, installKind, install, onInstallChange } from './platform.js';
@@ -10,7 +10,9 @@ import { snakeRing } from './snakes.js';
 import { ageDestination, ageGroupFor, ageRoute, isAdult, setupRoute } from './gate.js';
 import { setupFlights, youthDestination } from './views.js';
 import { store } from './store.js';
+import { gameShelf } from './scene-games.js';
 import { mountFilm } from './film.js';
+import { HEROES, artSvg } from './hero-art.js';
 import { filmArt } from './film-art.js';
 import { icon, groupNavigation, locationLabel, paintMusic, showPersistence, trapTab } from './stage.js';
 import { mountPractice } from './practice.js';
@@ -893,7 +895,14 @@ function runTour(route, { brief = false } = {}) {
   ];
   const round = route === 'play' && !['opponent', 'pick', 'worlds'].includes(game.screen); // a round explains its own bar, button by button
   const page = /** @type {Record<string, TourStep[]>} */ ({
-    home: [step('.btn.go', t('New game'), t('Start here. The game asks who is playing, or helps you make a player.')), step('.howto', t('How to play'), t('Short guides: the rules, every button explained, and Pip’s friends.'))],
+    home: [
+      guide('.home-sky .btn.go', t('Play') + ' · ' + t('Practice'), 'start.practice'),
+      step('.home-players', t('Choose player'), t('Pick your player, or make a new one. Several people can share one device.')),
+      guide('.arrival .guides', t('Discover'), 'start.discover'),
+      guide('.theme.gear', t('Menu'), 'corner.gear'),
+    ],
+    games: [guide('.scene-card', t('Pip’s games'), 'scene.play'), guide('.scene-card[data-game="life"]', t('The Game of Life'), 'start.practice')],
+    friends: [guide('.hero-row', t('Unsung Heroes'), 'hero.row'), guide('.playpad', t('Show them again'), 'hero.pad')],
     who: [step('.picks', t('Who is playing?'), t('Pick your player, or make a new one. Several people can share one device.'))],
     play: game.screen === 'opponent' ? [step('.picks', t('Who do you play against?'), t('Beep, the AI, always bets against you. Or take on a board another player drew.'))]
       : game.screen === 'predict' ? [step('.forecast-choices', t('Your prophecy'), t('Choose a prediction, then press Play.')), guide('.btn.arrow.prev', t('Previous level'), 'bar.prev'), guide('.quit', t('End game'), 'bar.end')]
@@ -904,7 +913,7 @@ function runTour(route, { brief = false } = {}) {
     gallery: [step('.filters', t('Filters'), t('Show games from wallet players, public profiles or this device.')), guide('.tile-play', t('Play'), 'tile.play'), guide('.tile-open', t('Mosaics'), 'tile.open')],
   })[route] || [];
   const pip = guide('#pipbot', t('Pip the Bot'), 'pip.talk');
-  const steps = /** @type {TourStep[]} */ (brief ? [drawing[0], drawing[2], drawing[3], pip] : [
+  const steps = /** @type {TourStep[]} */ (route === 'home' ? page : brief ? [drawing[0], drawing[2], drawing[3], pip] : [
     step('.theme.gear', t('Menu'), t(handbookText('corner.gear'))),
     step('.theme.beep', t('Your player'), t(handbookText('corner.beep'))),
     ...page,
@@ -915,8 +924,14 @@ function runTour(route, { brief = false } = {}) {
         : $('hud').classList.contains('arrows') ? step('#hud', t('The bottom bar'), t('The orange arrow goes back and the green arrow goes on. A padlock means “not yet”: tap it and it tells you what to do first.'))
           : step('#hud', t('The bottom bar'), t('The main step is the big button. Hold a button, or rest the mouse on it, to see what it does.')),
   ].filter(Boolean));
-  steps[steps.length - 1].popover.link = { label: plain('Every button, explained 📖'), href: '#handbook' };
-  startTour(steps, { done: t('Done'), next: t('Next'), back: t('Back'), close: t('Close'), onEnd: () => { try { localStorage.setItem('gol.toured', '1'); } catch {} } });
+  steps[steps.length - 1].popover.link = route === 'home'
+    ? { label: t('How to play'), href: '#howto' }
+    : { label: t('Help'), href: '#handbook' };
+  startTour(steps, { done: t('Done'), next: t('Next'), back: t('Back'), close: route === 'home' ? t('Skip') : t('Close'),
+    onEnd: () => {
+      // The welcome tour is part of the opening. It must not consume the first drawing lesson.
+      if (route === 'play') { try { localStorage.setItem('gol.toured', '1'); } catch {} }
+    } });
 }
 // A player's very first drawing gets the short tour by itself, once per device.
 let tourQueued = false;
@@ -1008,7 +1023,6 @@ const game = { screen: 'opponent', versus: null, lead: null, small: new Uint8Arr
   hint: { draw8: null, draw16: null }, preview: null, played: 0, replaying: false, paused: false,
   level: 0, parent: null, rival: 'beep' }; // level: 0 for a new world, 1 and up for a continued one; parent: the world it grows from; rival: the opponent last chosen
 // versus: the other player's finished game when playing against a human, otherwise null (playing Pip) // hint: what each drawing did on its own; preview: the one running now
-let showTimer = /** @type {Timer | undefined} */ (undefined); // the heroes' presentation
 let boardTab = 'teams'; // which of the four leaderboards is showing
 /** @type {string[]} */
 let galleryKinds = []; // the gallery's filters: 'crypto', 'public', 'device'; none means everyone
@@ -1044,7 +1058,7 @@ let answer = null; // "what matters to you most" while it is being answered: the
 let keepOpen = null; // which way of keeping a player is unfolded on the last question
 /** @type {'kids' | 'teens' | 'both' | null} */
 let youngDoor = null; // Pip's place for a player just found too young: the garden under 13, the workshop from 13 to 17. Memory only
-const stopTimers = () => { clearTimeout(showTimer); clearInterval(galleryTimer); clearInterval(tileTimer); tileStop = null; };
+const stopTimers = () => { clearInterval(galleryTimer); clearInterval(tileTimer); tileStop = null; };
 
 // ---------- mosaics ----------
 /** @param {HTMLCanvasElement} canvas @param {string | null | undefined} levels @param {boolean} right */
@@ -1156,12 +1170,10 @@ function chrome(route) {
       : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z" fill="currentColor"/><path d="M17 9.5l5 5M22 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
     onclick: toggleMusic });
   // The language switch: shows the language in use and opens a short menu to change it, from any page, at any time.
-  /** @param {string} code */
-  const pickLanguage = (code) => { setLanguage(code); store.setLanguage(code); if (firstRun) { firstRun = false; go('home'); } else render(); };
   const languageMenu = /** @type {HTMLDetailsElement} */ (el('details', { class: 'lang-menu' }, [
     el('summary', { 'aria-label': t('Language') + ': ' + LANGUAGES[language()], title: t('Language') }, [el('span', { class: 'full', text: LANGUAGES[language()] }), el('span', { class: 'short', 'aria-hidden': 'true', text: (isAnimal(language()) ? LANGUAGES[language()] : language()).slice(0, 3).toUpperCase() })]),
     el('div', { class: 'lang-list' }, [
-      ...Object.entries(LANGUAGES).map(([code, name]) => el('button', { type: 'button', lang: isAnimal(code) ? 'en' : code, 'aria-pressed': String(code === language()), text: name, onclick: () => pickLanguage(code) })),
+      ...Object.entries(LANGUAGES).map(([code, name]) => el('button', { type: 'button', lang: isAnimal(code) ? 'en' : code, 'aria-pressed': String(code === language()), text: name, onclick: () => chooseLanguage(code) })),
       el('a', { href: '#language', text: t('All languages'), onclick: () => { languageMenu.open = false; } }),
     ]),
   ]));
@@ -1426,6 +1438,7 @@ function present(title, start, done) {
   };
   dismissScene = finish;
   stop = start(node, () => finish(true));
+  trapTab(node);
   const initial = node.querySelector('.film-exit') || node.querySelector('button');
   if (initial instanceof HTMLElement) initial.focus({ preventScroll: true });
 }
@@ -1439,8 +1452,19 @@ function openFilm(first = false) {
       return;
     }
     store.markCreditsSeen();
-    if (!store.language()) { firstRun = true; go('language'); }
+    if (!store.language()) { firstRun = true; replacePage('language'); }
+    else if (shown === 'home') runTour('home');
   });
+}
+// The film and the first language choice form a single history entry. Returning here
+// must never replay them or put an overlay in front of a deep link.
+let guideOnArrival = false;
+/** @param {string} code */
+function chooseLanguage(code) {
+  setLanguage(code); store.setLanguage(code);
+  if (!firstRun) return render();
+  firstRun = false; guideOnArrival = true;
+  replacePage('home');
 }
 /** @param {Player} me */
 function welcomePlayer(me) {
@@ -1461,7 +1485,9 @@ function welcomePlayer(me) {
 /** @param {'credits' | 'finale'} kind */
 function cinemaPage(kind) {
   const page = el('div', { class: 'cinema' });
-  disposePage = mountFilm(page, kind, calm, () => { head('jump'); go('home'); });
+  disposePage = mountFilm(page, kind, calm,
+    () => { head('back'); replacePage(store.current() ? 'play' : 'home'); },
+    () => { if (currentRoute() === kind && page.isConnected) replacePage('friends'); });
   return page;
 }
 
@@ -1553,16 +1579,18 @@ const pages = {
     // The little book opens at its own "How to play" page for more; every button is explained there too.
     const steps = /** @type {[string, string][]} */ ([['draw', t('Draw on the small square')], ['wake', t('Wake it up')], ['prophecy', t('Make your prophecy')], ['watch', t('Watching it play out')]]);
     const howto = el('section', { class: 'howto', 'aria-labelledby': 'howto-title' }, [
-      el('h2', { id: 'howto-title' }, el('a', { href: '#howto', text: t('How to play') })),
-      el('ol', { class: 'howto-steps' }, steps.map(([art, words], i) => el('li', {}, [el('span', { class: 'howto-no', 'aria-hidden': 'true', text: String(i + 1) }), el('span', { class: 'howto-art', html: sketch(art) }), el('span', { class: 'howto-words', text: words })]))),
       el('nav', { class: 'guides', 'aria-label': t('Discover') }, [
         el('a', { class: 'how', href: SITES.crossroads + '/music.html#view-' + (store.slow() ? 'seniors' : 'adults'), text: t('Pip’s music') }),
         el('a', { class: 'how', href: '#credits', text: t('Credits') }),
+        el('a', { class: 'how', href: '#friends', text: t('Unsung Heroes') }),
         el('a', { class: 'how', href: '#games', text: t('Pip’s games') }),
-        el('a', { class: 'how', href: '#friends', text: t('Pip’s heroes') }),
         installKind() === 'prompt' ? el('button', { class: 'how install', type: 'button', text: t('Install the game'), onclick: async () => { await install(); render(); } }) : null,
       ]),
+      el('h2', { id: 'howto-title' }, el('a', { href: '#howto', text: t('How to play') })),
+      el('ol', { class: 'howto-steps' }, steps.map(([art, words], i) => el('li', {}, [el('span', { class: 'howto-no', 'aria-hidden': 'true', text: String(i + 1) }), el('span', { class: 'howto-art', html: sketch(art) }), el('span', { class: 'howto-words', text: words })]))),
     ]);
+    const tour = el('button', { type: 'button', class: 'home-tour', 'data-tip': t(handbookText('start.tour')), onclick: () => runTour('home') },
+      [el('span', { html: icon('compass'), 'aria-hidden': 'true' }), t('Take a tour')]);
     const film = el('button', { type: 'button', class: 'home-replay', 'data-tip': t(handbookText('start.film')), onclick: () => openFilm(false) },
       [el('span', { html: icon('film'), 'aria-hidden': 'true' }), t('Opening film')]);
     return el('div', { class: 'arrival' + (returning ? ' again' : '') }, [
@@ -1575,7 +1603,7 @@ const pages = {
           start,
         ]),
         el('div', { class: 'home-caption' }, [
-          returning ? el('span', { text: t('Pip the Bot is coming.') }) : null, film,
+          returning ? el('span', { text: t('Pip the Bot is coming.') }) : null, tour, film,
         ]),
       ]),
       howto,
@@ -1583,10 +1611,8 @@ const pages = {
     ]);
   },
 
-  // What all of this is: a game. One main game, the Game of Life, that every player plays against Beep; the same
-  // game online against other people and AI players, for players who register along the way; Pip's small games, each
-  // on its own site; and the quiz before crypto. Pip is nearly on Earth and asks for help: this is the page he sends
-  // people to (the chat with Pip the Bot links here, and his help card on the other sites lists the same games).
+  // The same numbered activities as the film, plus the age-gated game and
+  // the existing doors to Pip's other sites. No unlocks or remembered scores.
   games() {
     const me = store.current();
     /** @param {string} art @param {string} tag @param {string} title @param {string} text @param {Child} [more] */
@@ -1595,13 +1621,23 @@ const pages = {
     /** A door to one of Pip's other sites. @param {string} href @param {string} label */
     const door = (href, label) => el('a', { class: 'btn', href, text: label });
     stepBar({ back: () => go(me ? 'play' : 'home'), next: newGame, nextLabel: t('New game'), nextIcon: 'play' });
-    return question({ kicker: t('Pip’s games'), title: t('One main game'), help: t('Everything here is built around one game: the Game of Life.'), body: [
-      el('div', { class: 'pip-asks' }, [
-        el('span', { class: 'pip-asks-face pip-ring look-rainbow', 'aria-hidden': 'true' }, el('span', { class: 'pipbot-face', html: pipFace('', '#FFFFFF') })),
-        el('p', {}, [t('Pip is nearly on Earth, but he can’t land on his own. Play with him: every game here helps him find the way.') + ' ',
-          el('a', { href: SITES.crossroads + '/roadmap.html#view-' + (store.slow() ? 'seniors' : 'adults'), text: t('See Pip’s journey') })]),
+    const { shelf, dispose } = gameShelf(newGame);
+    disposePage = dispose;
+    const mode = store.slow() ? 'seniors' : 'adults';
+    return column([
+      el('section', { class: 'games-sky', 'aria-labelledby': 'games-title' }, [
+        el('div', { class: 'games-heading' }, [
+          el('span', { class: 'games-pip', html: pipFace('', '#FFFFFF'), 'aria-hidden': 'true' }),
+          el('div', {}, [el('h1', { id: 'games-title', text: t('Pip’s games') }),
+            el('p', { text: t('Games') + ' \u20661–7\u2069 · ' + t('Nothing is saved.') })]),
+        ]),
+        shelf,
+        el('nav', { class: 'games-films', 'aria-label': t('Discover') }, [
+          el('button', { type: 'button', text: t('Opening film'), 'data-tip': t(handbookText('start.film')), onclick: () => openFilm(false) }),
+          el('a', { href: '#credits', text: t('Credits') }),
+          el('a', { href: '#friends', text: t('Unsung Heroes') }),
+        ]),
       ]),
-      el('p', { class: 'season' }, seasonWords()),
       el('div', { class: 'options games' }, [
         card('beep', t('The main game'), t('The Game of Life'), t('Draw two patterns, make your prophecy, and play against {ai}, the game’s own AI. Every player can play it, and it stays on this device.', { ai: AI_NAME }),
           // Pip's twelve stations: the sticker book along his journey, filled by the worlds a player makes.
@@ -1609,14 +1645,20 @@ const pages = {
         card('versus', '', t('Other people and AI bots'), t('The same game, online: boards from the whole world, drawn by other people or by AI players. For players who register along the way and agree to share their games.'),
           me && me.gate === 'ok' && !playsOnline(me) ? el('div', { class: 'actions' }, link(t('Keep your player'), '#wallet')) : null),
         card('earth', '', t('Pip’s other games'), t('Small games Pip made on the side, each on its own site. They keep nothing and send nothing.'),
-          el('div', { class: 'actions' }, [door(SITES.kids, t('Pip’s garden, for kids')), door(SITES.teens, t('Pip’s workshop, for teenagers')), door(SITES.shop, t('Pip’s idea box'))])),
+          el('div', { class: 'actions' }, [
+            door(SITES.crossroads + '/#' + mode, t('Help Pip land on Earth')),
+            door(SITES.crossroads + '/family.html#view-' + mode, '2+1 · ' + t('Family')),
+            door(SITES.kids, t('Pip’s garden, for kids')), door(SITES.teens, t('Pip’s workshop, for teenagers')),
+            door(SITES.shop, t('Pip’s idea box')), door(SITES.crossroads + '/roadmap.html#view-' + mode, t('See Pip’s journey')),
+          ])),
         // The community home, for adults only: the forum and the wiki, where the Charter lives.
         COMMUNITY_OPEN && me && isAdult(me) ? card('share', '', t('The community'), t('The forum and the wiki, for adults: talk about the game, and read the Charter of the DAO.'),
           el('div', { class: 'actions' }, [door(SITES.forum, t('Forum')), door(SITES.wiki + '/wiki/Charter', t('Wiki: the Charter'))])) : null,
         card('crypto', '', t('The crypto quiz'), t('Four careful questions before a wallet, one a screen. For adults, in Keep your player.'),
           me && isAdult(me) && !me.cryptoReady && !me.wallet ? el('div', { class: 'actions' }, link(t('Take the quiz'), '#wallet')) : null),
       ]),
-    ] });
+      el('p', { class: 'season' }, seasonWords()),
+    ], 'games-hub');
   },
 
   // Pip's twelve stations: a sticker book along Pip's journey, one station for each stage of the roadmap and its animal.
@@ -2497,13 +2539,23 @@ const pages = {
   },
 
   language() {
-    /** @param {string} code */
-    const choose = (code) => {
-      setLanguage(code); store.setLanguage(code);
-      if (firstRun) { firstRun = false; go('home'); } else render();
-    };
     // Two levels: the group first (Germanic, Slavic, … Animal), then the languages inside the one group that is open.
     const current = language();
+    /** @param {string} code */
+    const languageChoice = code => el('button', { class: 'person', type: 'button', lang: isAnimal(code) ? 'en' : code,
+      dir: 'auto', 'data-tip': LANGUAGES[code], 'aria-pressed': String(code === current), onclick: () => chooseLanguage(code) }, LANGUAGES[code]);
+    // On the first visit a language must be recognisable without knowing the name of its family.
+    const title = el('h1', { text: t('Choose your language') });
+    if (firstRun) return column([
+      el('div', { class: 'language-welcome' }, [
+        el('div', { class: 'language-sky' + (calm ? ' film-still' : ''), 'aria-hidden': 'true', html: filmArt('city') }),
+        title,
+        el('button', { type: 'button', class: 'btn primary language-continue', 'data-tip': t(handbookText('start.language')), onclick: () => chooseLanguage(current) },
+          [el('bdi', { text: LANGUAGES[current] }), el('span', { 'aria-hidden': 'true', text: '·' }), t('Continue')]),
+      ]),
+      el('div', { class: 'first-languages', role: 'group', 'aria-label': t('All languages') },
+        Object.keys(LANGUAGES).map(languageChoice)),
+    ], 'narrow first-language');
     const open = langGroup || (LANGUAGE_GROUPS.find(([, codes]) => codes.includes(current)) || LANGUAGE_GROUPS[0])[0];
     /** @param {string} name */
     const pickGroup = (name) => { langGroup = name; render(); const again = /** @type {HTMLElement | null} */ (document.querySelector(`[data-group="${name}"]`)); if (again) again.focus(); };
@@ -2511,9 +2563,9 @@ const pages = {
     const [, codes] = /** @type {[string, string[]]} */ (LANGUAGE_GROUPS.find(([name]) => name === open));
     const sub = el('section', { class: 'lang-group' }, [
       el('h2', { text: t(open) }),
-      el('div', { class: 'people' }, codes.map((code) => el('button', { class: 'person', type: 'button', lang: isAnimal(code) ? 'en' : code, 'aria-pressed': String(code === current), onclick: () => choose(code) }, LANGUAGES[code])).concat(open === 'Animal' ? [soonChip(t('Planet Earth'))] : [])),
+      el('div', { class: 'people' }, codes.map(languageChoice).concat(open === 'Animal' ? [soonChip(t('Planet Earth'))] : [])),
     ]);
-    return column([kicker(t('Language')), el('h1', { text: t('Choose your language') }), tabs, sub,
+    return column([kicker(t('Language')), title, tabs, sub,
       el('h2', { class: 'section small', text: t('Not translated yet') }),
       el('p', { class: 'soft' }, [t('These languages are waiting for a translator.') + ' ', el('a', { href: REPO_URL, target: '_blank', rel: 'noopener', text: t('Help translate') })]),
       ...LANGUAGES_WANTED.map(([family, names]) => el('details', { class: 'waiting' }, [el('summary', { text: `${t(family)} (${names.length})` }), el('ul', {}, names.map((n) => el('li', { text: n })))])),
@@ -2527,78 +2579,127 @@ const pages = {
   credits: () => cinemaPage('credits'),
   finale: () => cinemaPage('finale'),
 
-  // Pip's heroes: the owner's dedication, and the goal of the whole game: the people it is made to reach.
-  // One screen. The list is the page; over it runs one small presentation that shows the heroes one at a time, each
-  // with the heart Pip keeps for them, and then gives the list back. The round button pauses it or plays it again.
-  // A heart that is on its way is orange (in progress); it turns green the day `reached` is set in config.js.
+  // The credits end here. Never start the slideshow on arrival. The seven messages
+  // are Pip's wishes, not quotations. The private My hero screen is a separate route.
   friends() {
     const me = store.current();
-    /** @typedef {(typeof PIP_FRIENDS)[number]} Hero */
-    /** @param {Hero} f */
-    const stateOf = (f) => (f.memory ? 'memory' : f.reached ? 'reached' : 'way');
     /** @type {Record<string, string>} */
-    const STATE = { memory: t('In memory'), way: t('On the way'), reached: t('Reached') };
-    /** @param {Hero} f */
-    const who = (f) => (f.office ? t(f.who) : plain(f.who));
-    const living = PIP_FRIENDS.filter((f) => !f.memory), reached = living.filter((f) => f.reached).length;
-    /** @param {Hero} f */
-    const mark = (f) => el('span', { class: 'hero-mark', 'aria-hidden': 'true', html: stateOf(f) === 'memory' ? HERO_STAR : HERO_HEART });
-    /** @param {Hero} f @param {boolean} [big] */
-    const badge = (f, big = false) => el('span', { class: `hero-badge ${stateOf(f)}` + (big ? ' big' : ''), 'aria-hidden': 'true' },
-      [el('span', { class: 'hero-emblem', text: f.icon }), big ? el('span', { class: 'hero-orbit' }, el('span', { class: 'hero-orbit-mark', html: stateOf(f) === 'memory' ? HERO_STAR : HERO_HEART })) : null]);
-    const poster = el('div', { class: 'hero-poster', 'aria-hidden': 'true', hidden: true });
-    let at = -1, playing = false;
-    const rows = PIP_FRIENDS.map((f, i) => el('button', { class: `hero-row ${stateOf(f)}`, type: 'button', 'data-tip': t(handbookText('hero.row')), onclick: () => { pause(); spot(at === i ? -1 : i); } }, [
-      badge(f), el('span', { class: 'hero-words' }, [el('span', { class: 'hero-who', text: who(f) }), el('span', { class: 'hero-title', text: t(f.title) })]),
-      mark(f), el('span', { class: 'sr-only', text: STATE[stateOf(f)] })]));
-    const list = el('ol', { class: 'hero-list' }, rows.map((r) => el('li', {}, r)));
-    // The spotlight: one hero, large, in front of the list.
-    /** @param {number} i */
-    const spot = (i) => {
-      at = i;
-      rows.forEach((r, k) => r.setAttribute('aria-pressed', String(k === i)));
-      list.classList.toggle('dim', i >= 0);
-      if (i < 0) { poster.hidden = true; return; }
-      const f = PIP_FRIENDS[i];
-      poster.className = `hero-poster ${stateOf(f)}`;
-      poster.replaceChildren(badge(f, true), el('p', { class: 'hero-poster-who', text: who(f) }), el('p', { class: 'hero-poster-title', text: t(f.title) }),
-        el('p', { class: 'hero-chip' }, [el('span', { html: stateOf(f) === 'memory' ? HERO_STAR : HERO_HEART }), el('span', { text: STATE[stateOf(f)] })]));
-      poster.hidden = false;
-      poster.style.animation = 'none'; void poster.offsetWidth; poster.style.animation = ''; // the next hero arrives the way the first did
+    const wishes = {
+      tesla: t('A spark in the night. I keep this star lit for you.'),
+      musk: t('I brought a heart from Mars. Can we make room for kindness on every flight?'),
+      zelenskyy: t('I wish for a quiet sky where children can play again.'),
+      trump: t('I wish for a table where everyone gets a turn to speak.'),
+      un: t('A hundred languages, one little heart. Who can we listen to today?'),
+      eu: t('I drew a path between the stars so neighbours could find each other.'),
+      cz: t('A little light in a window can help a traveller find home.'),
     };
-    poster.addEventListener('click', () => { pause(); spot(-1); });
-    // The round button pauses the presentation or shows it again. Only its face changes; the bar is never rebuilt
-    // for it, so an open menu stays open and the keyboard keeps its place.
-    const pad = playPad({ icon: 'pause', label: t('Pause'), kind: 'busy', onclick: () => (playing ? pause() : play()) });
-    const bar = () => { pad.set(playing ? { icon: 'pause', label: t('Pause'), kind: 'busy' } : { icon: 'play', label: t('Show them again'), kind: 'quiet' }); pad.setAttribute('data-tip', t(handbookText('hero.pad'))); };
+    const note = t('A dedication from the maker of the game. Nobody named here takes part in it or stands behind it.');
+    const people = PIP_FRIENDS.map((f, i) => ({
+      name: f.office ? t(f.who) : plain(f.who), title: t(f.title), key: HEROES[i].key,
+      state: f.memory ? 'memory' : f.reached ? 'reached' : 'way',
+      status: f.memory ? t('In memory') : f.reached ? t('Reached') : t('On the way'),
+      mark: f.memory ? HERO_STAR : HERO_HEART, art: artSvg(HEROES[i], 'hero-symbol', true),
+    }));
+    const total = people.length;
+    const living = PIP_FRIENDS.filter(f => !f.memory), reached = living.filter(f => f.reached).length;
+    const reader = /** @type {HTMLDialogElement} */ (el('dialog', { class: 'hero-reader', 'aria-labelledby': 'hero-name' }));
+    const sheet = el('article', { class: 'hero-page', 'aria-live': 'polite', 'aria-atomic': 'true' });
+    const position = el('span', { class: 'hero-position', dir: 'ltr' });
+    const counter = el('div', { class: 'hero-sequence', 'aria-hidden': 'true' }, people.map(() => el('span')));
+    const all = button(t('All heroes'), () => reader.close(), 'hero-all');
+    const prev = button(t('Back'), () => select(at - 1), 'hero-prev');
+    const next = button(t('Next'), () => select(at + 1), 'hero-next');
+    const watch = button(t('Play'), () => playing ? pause() : play(), 'hero-watch');
+    all.dataset.tip = t(handbookText('hero.all'));
+    prev.dataset.tip = t(handbookText('hero.prev'));
+    next.dataset.tip = t(handbookText('hero.next'));
+    watch.dataset.tip = t(handbookText('hero.pad'));
+    const more = el('a', { class: 'hero-site', rel: 'noreferrer' }, ['malign.io', el('span', { html: icon('external') })]);
+    reader.append(el('div', { class: 'hero-tools' }, [all, position, more]), counter, sheet,
+      el('div', { class: 'hero-controls' }, [prev, watch, next]), el('p', { class: 'heroes-note', text: note }));
+    let at = 0, playing = false;
+    /** @type {Timer | undefined} */
+    let timer;
+    function pause() {
+      clearTimeout(timer);
+      playing = false;
+      watch.textContent = t('Play');
+      sheet.setAttribute('aria-live', 'polite');
+    }
+    function play() {
+      pause(); playing = true;
+      watch.textContent = t('Pause');
+      sheet.setAttribute('aria-live', 'off');
+      timer = setTimeout(() => {
+        if (!reader.open) return;
+        if (at + 1 === total) reader.close();
+        else { select(at + 1); play(); }
+      }, 8500);
+    }
+    /** @param {number} index */
+    function select(index) {
+      pause();
+      at = (index + total) % total;
+      const person = people[at];
+      position.textContent = (at + 1) + ' / ' + total;
+      [...counter.children].forEach((item, i) => item.classList.toggle('lit', i === at));
+      more.setAttribute('href', SITES.crossroads + '/hero-' + person.key + '.html#view-' + (store.slow() ? 'seniors' : 'adults'));
+      more.setAttribute('aria-label', person.name + ' · malign.io');
+      const mark = el('span', { class: 'hero-mark', html: person.mark, 'aria-hidden': 'true' });
+      sheet.replaceChildren(
+        el('div', { class: 'hero-medal', 'aria-hidden': 'true', html: person.art }),
+        el('p', { class: 'hero-state ' + person.state }, [mark, person.status]),
+        el('h2', { id: 'hero-name', class: 'hero-name', dir: 'auto', text: person.name }),
+        el('p', { class: 'hero-role', text: person.title }),
+        el('div', { class: 'hero-wish' }, [el('strong', { text: t('Pip the Bot') }), el('p', { text: wishes[person.key] })]));
+      if (!reader.open) reader.showModal();
+      reader.scrollTop = 0;
+    }
+    reader.addEventListener('keydown', event => {
+      if (event.altKey || event.ctrlKey || event.metaKey) return;
+      if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+        event.preventDefault();
+        select(at + ((event.key === 'ArrowRight') !== (document.dir === 'rtl') ? 1 : -1));
+      } else if (event.key === 'Tab') pause();
+    });
+    reader.addEventListener('close', pause);
+    reader.addEventListener('wheel', pause, { passive: true });
+    reader.addEventListener('touchmove', pause, { passive: true });
+    const hide = () => { if (document.hidden) pause(); };
+    document.addEventListener('visibilitychange', hide);
+    disposePage = () => {
+      pause();
+      if (reader.open) reader.close();
+      document.removeEventListener('visibilitychange', hide);
+    };
+    const rows = people.map((person, i) => el('li', { style: '--order:' + i }, [
+      el('button', { type: 'button', class: 'hero-row ' + person.state, 'data-tip': person.name, 'aria-haspopup': 'dialog', onclick: () => select(i) }, [
+        el('span', { class: 'hero-badge', html: person.art, 'aria-hidden': 'true' }),
+        el('span', { class: 'hero-words' }, [el('bdi', { class: 'hero-who', text: person.name }), el('span', { class: 'hero-role', text: person.title })]),
+        el('span', { class: 'hero-mark', html: person.mark, 'aria-hidden': 'true' }),
+        el('span', { class: 'sr-only', text: person.status }),
+      ]),
+    ]));
+    const pad = playPad({ icon: 'play', label: t('Play'), kind: 'quiet', onclick: () => { select(0); play(); } });
+    pad.setAttribute('aria-label', t('Play') + ' · ' + t('Unsung Heroes'));
+    pad.setAttribute('data-tip', t(handbookText('hero.pad')));
     setHud([
-      arrow('prev', t('Back'), () => go(me ? 'play' : 'home')),
+      arrow('prev', me ? t('Back') : t('Home'), () => go(me ? 'play' : 'home')),
       pad,
       me ? arrow('next', t('My hero'), () => go('hero'), { ready: true, where: t('Who is your hero, and why?') }) : arrow('next', t('New game'), newGame, { ready: true }),
     ]);
-    const step = () => {
-      if (!view.contains(list)) return; // the player has left
-      if (at + 1 >= PIP_FRIENDS.length) { playing = false; spot(-1); bar(); return; }
-      spot(at + 1);
-      showTimer = setTimeout(step, 2600);
-    };
-    const play = () => { clearTimeout(showTimer); playing = true; at = -1; bar(); step(); };
-    const pause = () => { clearTimeout(showTimer); if (playing) { playing = false; bar(); } };
-    playing = !calm; // without motion the list simply stands; the round button still plays the show on request
-    bar();
-    if (playing) showTimer = setTimeout(step, 900);
     return column([
       el('div', { class: 'heroes-head' }, [
-        el('div', { class: 'heroes-pip pip-ring look-rainbow' }, el('span', { class: 'pipbot-face', html: pipFace(t('Pip, a little ghost with antennae'), '#FFFFFF') })),
-        el('div', {}, [kicker(t('The goal')), el('h1', { text: t('Pip’s heroes') })]),
+        el('div', { class: 'heroes-pip', html: pipFace(t('Pip, a little ghost with antennae'), '#FFFFFF'), 'aria-hidden': 'true' }),
+        el('div', {}, [el('h1', { text: t('Unsung Heroes') }), el('p', { text: t('This game is made to reach them. Pip keeps a heart for each one.') })]),
       ]),
-      el('p', { class: 'soft heroes-lead', text: t('This game is made to reach them. Pip keeps a heart for each one.') }),
-      el('div', { class: 'heroes-stage' }, [list, poster]),
-      el('div', { class: 'heroes-count' }, [el('strong', { text: t('Reached: {n} of {m}', { n: reached, m: living.length }) }),
-        el('span', { class: 'hero-track', 'aria-hidden': 'true' }, living.map((f) => el('span', { class: f.reached ? 'done' : '' })))]),
-      el('p', { class: 'hint heroes-line', text: t('The more friends Pip has, the nicer the world is.') }),
-      el('small', { class: 'soft heroes-note', text: t('A dedication from the maker of the game. Nobody named here takes part in it or stands behind it.') + ' RTPP 🙏❤️' }),
-    ], 'narrow heroes');
+      el('ol', { class: 'hero-list' }, rows),
+      el('div', { class: 'heroes-links' }, [
+        link(t('Credits'), '#credits'), el('span', { text: t('Reached: {n} of {m}', { n: reached, m: living.length }) }),
+        link(t('Pip’s music'), SITES.crossroads + '/music.html#view-' + (store.slow() ? 'seniors' : 'adults')),
+      ]),
+      el('small', { class: 'heroes-note', text: note + ' RTPP 🙏❤️' }), reader,
+    ], 'heroes');
   },
 
   hero() {
@@ -3631,6 +3732,11 @@ const currentRoute = () => {
 };
 /** @param {string} route */
 function go(route) { if (currentRoute() === route) turnPage(); else location.hash = route; }
+/** Replace a finished scene so Back doesn't play it again. @param {string} route */
+function replacePage(route) {
+  try { history.replaceState(history.state, '', '#' + route); } catch { go(route); return; }
+  turnPage();
+}
 
 // ---------- turning the page ----------
 // Every screen is one of two kinds. A scene is one screen: a question, a round of the game, the heroes. A long page
@@ -3694,6 +3800,7 @@ const markEntry = (i) => { try { history.replaceState({ i }, ''); } catch { /* n
 let here = entryNumber() ?? 0;
 if (entryNumber() === null) markEntry(here);
 function render() {
+  endTour();
   disposePage(); disposePage = () => {};
   stopTimers();
   hudActions = []; player = null;
@@ -3724,6 +3831,12 @@ function render() {
   shown = route;
   chrome(route);
   view.replaceChildren(page);
+  if (guideOnArrival) {
+    guideOnArrival = false;
+    queueMicrotask(() => {
+      if (route === 'home' && page.isConnected && currentRoute() === 'home' && !youngDoor && $('intro').hidden) runTour('home');
+    });
+  }
   if (route === 'play' && me && me === welcoming && !signingUp(me)) {
     welcoming = null;
     queueMicrotask(() => { if (page.isConnected && store.current() === me && !youngDoor) welcomePlayer(me); });
@@ -3746,7 +3859,7 @@ store.onLock(() => {
 // The back/forward cache preserves DOM and memory. Leave a locked screen behind before it takes its snapshot.
 // A normal tab switch does not fire pagehide.
 addEventListener('pagehide', () => {
-  dismissScene();
+  endTour(); dismissScene();
   closeSettings(false); shutMenus(); shutPin(); closeReport(false); closeChat();
   disposePage(); disposePage = () => {};
   sound.turnOff();
@@ -3759,10 +3872,10 @@ addEventListener('pagehide', () => {
   }
 });
 addEventListener('pageshow', (e) => {
-  if (e.persisted && ['credits', 'finale'].includes(shown)) render();
+  if (e.persisted && ['credits', 'finale', 'friends', 'games'].includes(shown)) render();
 });
 addEventListener('hashchange', () => {
-  dismissScene();
+  endTour(); dismissScene();
   // Leaving in the middle of a run: the game is settled quietly so it still counts. A replay is only dropped.
   if (game.replaying) { game.replaying = false; clearInterval(game.timer); }
   else if (game.run && !game.run.done && store.current()) { game.run.finish(); finish(); }
@@ -3782,7 +3895,7 @@ startPlatform();
 // A returning visitor on the plain home page only. The first film and app returns keep their own opening.
 setupFlights(!youngDoor && !location.hash && !location.search && store.creditsSeen());
 inbox.onChange(drawPipBot);
-onInstallChange(() => { paintSettings(); if (currentRoute() === 'home') render(); });
+onInstallChange(() => { paintSettings(); if (currentRoute() === 'home' && !touring() && $('intro').hidden) render(); });
 // Only a first home visit starts the film. Settings can replay it without changing the saved language.
 installTips();
 document.addEventListener('click', (e) => { if (!/** @type {Element} */ (e.target).closest('#nav, #usermenu')) shutMenus(); });
