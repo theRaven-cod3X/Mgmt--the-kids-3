@@ -136,6 +136,22 @@ test('only approved open replies supply context and the last answer leaves free 
   assert.equal((await client.ask(fixed.question)).answer, fixed.answer);
 });
 
+test('leaving a chat cancels its request without refreshing or delivering a late answer', async t => {
+  const deferred = Promise.withResolvers();
+  const calls = mock(t, path => path === 'credits' ? balance(true) : deferred.promise);
+  const client = createPipClient(adult(), () => true);
+  await client.refresh();
+  const pending = client.ask('Can you help me draw a shape?');
+  const signal = calls.at(-1).options.signal;
+  assert.equal(signal.aborted, false);
+  client.dispose();
+  assert.equal(signal.aborted, true);
+  deferred.resolve({ reply: 'Late answer', remaining: 4 });
+  assert.equal(await pending, null);
+  assert.equal(await client.ask('Another question'), null);
+  assert.deepEqual(calls.map(c => c.path), ['credits', 'chat']);
+});
+
 test('the client discards late answers and fails closed on a malformed allowance', async t => {
   const player = adult();
   mock(t, path => {
