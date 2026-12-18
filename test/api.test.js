@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { SHAPES, api } from '../public/api.js';
+import { PIP_FAQ } from '../public/pip-chat.js';
 import { createServer } from '../server/server.js';
 
 const MOSAIC = { id: 'L-ABC234', guess: 'lives', alive: true, right: true, generations: 12, levels: '0123401234', createdAt: '2026-12-14T10:00:00.000Z',
@@ -53,7 +54,7 @@ test('every answer the real server gives passes the browser’s checks, and a wr
   await new Promise((resolve) => server.listen(0, resolve));
   const base = `http://localhost:${server.address().port}/api`, realFetch = globalThis.fetch;
   // the browser's api calls a relative address; here they are sent to the test server
-  globalThis.fetch = (url, init) => realFetch(String(url).startsWith('http') ? url : base + String(url).replace(/^\/api/, ''), init);
+  globalThis.fetch = (url, init) => realFetch(String(url).startsWith('http') ? url : base + String(url).replace(/^\/api/, ''), { ...init, headers: { origin: new URL(base).origin, ...init?.headers } });
   try {
     const cells = (n, k) => { const c = Array(n * n).fill(0); for (let i = 0; i < k; i++) c[i] = 1; return c.join(''); };
     const saved = await api.saveGame({ small: cells(8, 4), big: cells(16, 0), guess: 'lives', tag: '0123456789abcdef', team: 'green' });
@@ -68,7 +69,8 @@ test('every answer the real server gives passes the browser’s checks, and a wr
     assert.equal((await api.humanCheck({ ai: true })).verdict, 'ai');
     assert.equal((await api.checkNickname('Brave Owl')).ok, true);
     assert.match((await api.reservePlayerId()).id, /^\d+_\d{6}$/);
-    assert.deepEqual(await api.pipChat([{ from: 'you', text: 'hi' }], 'en', 'Pip', true), { reply: null });
+    const topic = PIP_FAQ[0];
+    assert.deepEqual(await api.pipChat([{ from: 'you', text: topic.question }], 'en'), { reply: topic.answer, topic: topic.id, next: topic.next });
     assert.equal((await api.erasePlayer('0123456789abcdef')).erased, 1);
     // a server (or anything in between) that answers with a wrong game is not believed
     globalThis.fetch = async () => new Response(JSON.stringify({ id: saved.id, guess: 'lives', alive: false, right: true, generations: 3, levels: '0', proof: 'a'.repeat(64), crypto: false }), { status: 200 });

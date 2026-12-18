@@ -309,7 +309,8 @@ Age is self-declared. A link or a view preference cannot prove age. The check cr
 
 **Signing in online is optional.** The PIN opens a player on this device. The device keeps a PBKDF2 hash with a random salt for each four-digit PIN. Locking a player and signing out of an online account are separate actions. Where enabled, Cloudflare Turnstile checks new players. We keep the verdict and time only for a registered account. Registration also records a random player tag and number, sign-in method and the dates of creation and last sign-in. Each sign-in method has its own safeguards.
 
-- **Google:** Google checks the password and two-step verification; we keep a keyed hash of the Google account number. Never the email, name or photo.
+- **Original Google sign-in.** Google checks the password and two-step verification. The game saves a keyed hash of the Google account number. Continue with this button for existing games.
+- **Firebase Authentication for adults.** This optional sign-in opens a separate window. Confirm you are 18 or older before connecting to Google. Choose a verified email and password, Google, or a phone number and SMS code. Google stores sign-in details, including the email address or number you use, and uses phone numbers for abuse prevention. Message and data rates may apply. The game checks a signed proof that can contain contact details. It keeps a keyed hash of the Firebase user ID. Using Google through Firebase opens a separate game account. No accounts are linked by email.
 - **MetaMask:** the wallet signs a plain message (Sign-In with Ethereum); we keep a keyed hash of the address, never the address itself.
 - **A name and a password:** we keep a keyed hash of the name, and one-way (scrypt) hashes of the password and of a recovery code that is shown once. No e-mail is asked, so the recovery code is the only way back. Ten wrong passwords for one name make it wait a quarter of an hour; that count is kept in memory only.
 
@@ -321,6 +322,8 @@ Sessions last 30 days and only their hash is stored. Changing the password, or u
 
 - The game uses your signed-in session to send the two drawings, your prediction, language, team and, for a continued world, the earlier world’s ID. A local PIN stays on the device.
 - The server gets your tag and player number from your account. It checks the drawings, runs the rules, calculates the result and mosaic, and records the time. It uses the team from your account’s first shared game for the public standings.
+- After you share, the server also keeps measurements of that board with the game. Open **Keep your player → An account → Shared world details** to see your published boards’ badges and how they grew. Only your session can open your list. When you delete a shared game, its measurements go with it. Older games may have none.
+- A signed DAO wallet linked to your account can give you a private preview of an eligible world’s history. One starting board has one history. The preview stops when a continuation is missing, branches or fails the growth checks. It does not publish to a blockchain, mint a token or charge a fee. The private account export includes the preview separately from your account details.
 - Anyone can see your shared drawings, prediction, outcome, mosaic, team, any parent world’s ID and whether the result has crypto status. A public profile can show an approved nickname and number. With a private profile the leaderboard uses a generated name and player number. The private tag ties games to the account.
 - The public gallery and standings contain only published results. The *This device* filter and offline leaderboard fallback show only the unlocked adult player’s local records.
 
@@ -338,10 +341,16 @@ The gallery leaves out your answer, age group and wallet address. The public tot
 
 The commentary request excludes the drawings, nickname, wallet address and free text. Chat and public nickname checks work separately.
 
+**Optional live questions for adults**
+
+- Prepared questions are free. To ask new questions, use your existing adult sign-in and prove a Neutron testnet wallet in the game. A confirmed grant of one test dukát unlocks five new handbook answers that UTC day. Unused answers expire at midnight UTC. The signature sends no funds. Refusals, failures and prepared answers use none of the five.
+- The server receives your public address and signature. After verification, the configured testnet service receives the address. Transfers are public and permanent. The server keeps keyed daily references to your account, wallet and grant with an answer count until the day ends. Deleting your account breaks the account link and leaves anti-replay references until rollover. A public transfer cannot be erased.
+- The game session, grant and wallet proof stay out of the model calls and Pip's shared memory. Your local inbox can be cleared in the game.
+
 **Sent to an AI service, only when you write to Pip the Bot**
 
-- For open questions, up to twelve lines from the current chat (500 characters per line), your language and Pip’s made-up name go through the game server to OpenAI. Pip’s reply is moderated and independently reviewed. A third call can match a prepared question and suggest the next one. Your inbox stays on your device. The game server stores no conversation.
-- A prepared question uses fixed words and needs no OpenAI call. The game may save the approved English question and answer in a separate EU Firebase database. It receives no visitor messages, names or identifiers. Children and teens can open local questions without sending anything.
+- For open questions, up to twelve lines from the current chat (500 characters per line), and your language go through the game server to OpenAI. Pip’s local name stays on the device. Pip’s reply is moderated and independently reviewed. A third call can match a prepared question and suggest the next one. Your inbox stays on your device. The game server stores no conversation.
+- A prepared question uses fixed words and needs no OpenAI call. The game may save the approved English question, answer and next-question ID in a separate EU Firebase database. It receives no visitor messages, names or identifiers. Children and teens can open local questions without sending anything.
 - Before anything leaves the device, a message with unkind words is answered by Pip right there, and so is one that sounds like someone needs help, with a reminder to talk to someone they trust or call 112
 
 **Sent to an AI service, to check a public nickname**
@@ -380,9 +389,9 @@ The commentary request excludes the drawings, nickname, wallet address and free 
 
 **Where it is kept, and who else is involved**
 
-- On our own server, in its own database or in Google Firebase (Firestore) in an EU location. Your browser only ever talks to our server, except the Cloudflare bot check and the Google sign-in screen, when the person running the server has switched them on
+- Game records are held on the Hostinger server or in an EU Firestore database. The game server alone accesses Firestore. The EU database location applies to game records. Firebase Authentication is a separate Google service.
 - **Hostinger** hosts the server, in a data centre in the EU
-- **Google**: the sign-in screen, only for players who sign in (it sees the network address and browser, and checks the password); and Firestore, when the server keeps its data there
+- **Google** handles Google sign-in, Firebase Authentication and reCAPTCHA for SMS. Google receives network and browser information. The Firebase SDK may store technical details and dates in the browser. The sign-in window keeps the Firebase session in memory. The game uses its own session after sign-in.
 - **Cloudflare**: the Turnstile bot check for new players (it sees the network address and browser while it checks)
 - **OpenAI** (United States), when it is switched on: Pip's replies, the check of nicknames that will be shown, and the chat with Pip the Bot, with exactly what is listed above. The transfer rests on OpenAI's data processing terms with the EU's standard contractual clauses, which the owner accepts before he sets the key
 - **The forum's e-mail provider**, once the forum opens: it sends the forum's e-mails to the people who run it. Members who sign in with their game account have no real e-mail address there, so it receives none of theirs
@@ -402,9 +411,11 @@ The commentary request excludes the drawings, nickname, wallet address and free 
 - The server handles network addresses to deliver requests and limit traffic. The game uses no device fingerprint or tracking cookie.
 - An under-18 answer opens the youth choices without creating a player profile or sending the answer to the server.
 
-**Fonts.** The game loads no fonts or anything else from other companies' servers, except the Cloudflare bot check and the Google sign-in screen, when the person running the server has switched them on, so otherwise no third party learns that you visited.
+**Fonts.** The game serves its own fonts. Optional sign-in and bot checks can load software from Google and Cloudflare.
 
 **Your controls.** In *Player → Your player* you can turn off *Allow sharing* for future results or erase your player. Turning off sharing leaves previous gallery entries public. Erasing removes every game that player ever sent from the server, and their player number, as well as the player from the device. For a signed-in player it also erases the account and any associated DAO profile. A DAO kept on a chain removes the member at its next update. The chain’s history still shows the earlier membership. A day's fingerprint keeps counting an erased game, but it no longer leads to anything. A server set up with `deploy/HOSTINGER.md` keeps nightly copies of its database for 14 days and then deletes them, so an erased game can remain in those copies for up to 14 days. The operator should explain the retention period in their privacy notice. The Christmas page still allows removal of youth profiles created by older releases. This release creates none.
+
+**Deleting a Firebase sign-in.** First erase the signed-in game account in Players. Then open *About → Delete Firebase sign-in*, verify the same login and confirm. This removes that identity and all linked methods across this Firebase project. Your underlying Google account remains. Signing out, deleting a local player and resetting a Firebase password do not automatically end game sessions on other devices. Game sessions expire after 30 days.
 
 ---
 
@@ -438,6 +449,8 @@ npm test
 | `PIP_DAILY_CAP` | How many AI replies Pip may ask for in one UTC day | `500` |
 | `PIP_REVIEW_MODEL`, `PIP_MEMORY_MODEL` | Independent reviewer and question planner. Both use Structured Outputs | `OPENAI_MODEL` |
 | `PIP_MEMORY_PROJECT_ID`, `PIP_MEMORY_DATABASE`, `PIP_MEMORY_CREDENTIALS` | Together select a private EU `pip-memory` database and an external credential file. See [Hostinger setup](../deploy/HOSTINGER.md#optional-shared-memory-in-firebase) | off |
+| `PIP_FIREBASE_APP_ID` | Separate PIP-THE-BOT web registration for the FAQ database | off |
+| `PIP_GRANT_REST_URL`, `PIP_GRANT_CONTRACT`, `PIP_GRANT_FAUCET` | [Testnet grant verifier](../deploy/PIP.md) for live chat, set all three together | off |
 | `PIP_CHAT_DAILY_CAP` | Maximum paid chat model calls per UTC day. Open chat can use three per answer | `1000` |
 | `PIP_CHAT_VISITOR_CAP` | How many of those one visitor may use in a day, so one visitor cannot use up everybody's | `100` |
 | `GAMES_DAILY_CAP` | How many games one registered player may share in one UTC day; more stay on their device | `200` |
@@ -446,8 +459,10 @@ npm test
 | `BOOK_NFT_CONTRACT` | The book NFTs' contract once it exists, such as `cw721:<chain-id>:<address>`; shown in each NFT's record. Once set, the back office marks an NFT minted only after the chain shows the transaction succeeded and the contract has the token (`server/book-chain.js`); the game will not start with a value in another shape | off |
 | `BOOK_NFT_REST_URL` | The REST address (https) of the chain the book NFTs' contract is on; without it `CHAIN_REST_URL` is used when `CHAIN_ID` is that chain | off |
 | `DAO_MAX_JOINS_PER_DAY` | The most new DAO members written to the chain in a day (each costs the operator a fee); the rest wait for the next day | `200` |
-| `GOOGLE_CLIENT_ID` | Switches on Google sign-in (registration). Without it nobody can register, so no games are kept | off |
-| `ACCOUNT_SECRET` | Keys the hash of every account (Google, MetaMask, a name) and signs bot-check verdicts. At least 32 characters; required with `GOOGLE_CLIENT_ID`, and without it the MetaMask and name-and-password sign-ins stay off. Never change it once accounts exist | none |
+| `GOOGLE_CLIENT_ID` | Enables the original Google sign-in independently of Firebase | off |
+| `FIREBASE_AUTH_PROJECT_ID`, `FIREBASE_AUTH_APP_ID`, `FIREBASE_AUTH_WEB_API_KEY` | [Adult Firebase sign-in](../deploy/FIREBASE.md). Set the three web app values together | off |
+| `FIREBASE_AUTH_SERVER_API_KEY` | Server-only API key for account lookup and deletion | web API key |
+| `ACCOUNT_SECRET` | Signs bot-check verdicts and keys the hash of each account. Required for Google and Firebase. Without it, name and MetaMask sign-in stay off. Keep the same secret of at least 32 characters once accounts exist | none |
 | `ANDROID_CERT_SHA256` | The SHA-256 fingerprints of the keys the Android app is signed with, comma-separated: the upload key's and Google Play's app-signing key's. The server answers `/.well-known/assetlinks.json` from them, so Android opens the app for its link `/app/return`. Unset: that file answers 404 | none |
 | `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | Cloudflare Turnstile, the bot check for new players. Without them the check is skipped and marked *not checked* | off |
 | `ALLOW_ANONYMOUS_GAMES` | Legacy API option. Setting `1` permits unauthenticated submissions and relaxes wallet verification. The game’s Share control still requires sign-in. | off |
@@ -455,11 +470,10 @@ npm test
 | `NICKNAME_SECRET` | Signs nickname approvals. A long random string; without it a new one is made at each start, and players' public nicknames are simply checked again | random |
 | `STORAGE` | Where games are kept: `sqlite` (one file on this server) or `firestore` (Google Firebase) | `sqlite` |
 | `SQLITE_PATH` | The SQLite file | `data/life.db` |
-| `FIREBASE_PROJECT_ID` | The Firebase project, for `STORAGE=firestore` | from the key file |
+| `FIREBASE_PROJECT_ID` | The Firebase project for game records. Must match the project in the service account file | from the key file |
 | `FIREBASE_CREDENTIALS_FILE` | Path to the service-account key file, for `STORAGE=firestore`. Keep it outside the repository | none |
-| `FIRESTORE_DATABASE` | The Firestore database name | `(default)` |
-| `FIRESTORE_EMULATOR_HOST` | Use the local Firebase emulator instead (no key needed), e.g. `127.0.0.1:8085` | off |
-| `FIRESTORE_ALLOW_LOCATION` | The game refuses to start on a Firestore database outside the EU. Name a location here to accept it on purpose | none |
+| `FIRESTORE_DATABASE` | The database for game records. The separate `pip-memory` database is reserved for approved questions and answers | `(default)` |
+| `FIRESTORE_EMULATOR_HOST` | Local development only. Set a loopback host and port such as `127.0.0.1:8789` and omit the credentials file | off |
 | `DAO_PREFIXES` | The address prefixes the DAO accepts signatures from, comma-separated, e.g. `cosmos,yourchain` | `cosmos` |
 | `CHAIN_ENABLED` | `1` links the game to a Cosmos chain: day roots are anchored there and DAO members kept in a contract. See [The chain](#the-chain) | off |
 | `CHAIN_NETWORK` | What the chain is, shown to players: `testnet` or `mainnet` | `testnet` |
@@ -525,6 +539,8 @@ public/          the game, as the browser loads it
   platform.js    installing the game, offline play, and running inside the Android app
   app-bridge.js  the Android app's sign-in through the phone's browser; app-sign-in.html (and .js) is the page it opens there
   inbox.js       the messages between the player and Pip the Bot, on the device
+  pip-the-bot.js Adult session, allowance and current conversation
+  pip-proof.js   Exact message for a daily testnet wallet signature
   pip-chat.js    Pip's own answers in the chat, for when ChatGPT is off
   sw.js          offline copies of a fixed list of public game files
   manifest.webmanifest  name, colours and icons for installing; icons/ holds them
@@ -637,7 +653,10 @@ Every view is one of two kinds (`SCENES` in `public/app.js`). A **scene** is one
 | `GET /api/world` | Every game counted for the world or for Beep, the red, green and blue teams' games and wins, and how many players chose each answer to what matters most (answers with fewer than five players are left out) |
 | `GET /api/leaderboard` | The 20 players with the most wins, each as `{ handle, named, wins, games }`. `handle` is *name_number* once the player has a number. `named` is true when the name is the player's own public nickname |
 | `POST /api/player-ids` | A new player number, `{ id: "0_483268" }`, never handed out before |
-| `GET /api/config` | The public keys for the bot check and Google sign-in, and whether accounts are required |
+| `GET /api/config` | Public settings for bot checks and original Google sign-in, account requirement and optional `firebaseAuth` flag on adult hosts |
+| `POST /api/account/firebase/config` | After `{ adult: true }`, returns public Firebase web settings on the same adult origin |
+| `POST /api/account/firebase` | A fresh Firebase ID token in `credential`, `adult: true` and optional signed `human` proof. Returns the game session and player record |
+| `POST /api/account/firebase/delete` | Requires `adult: true`, fresh `credential` and `confirm: true`. Refuses deletion while a game account exists. Removes the Firebase sign-in only |
 | `POST /api/human/check` | `{ token }` from Turnstile, or `{ ai: true }`. Returns `{ verdict, proof }`, the verdict signed for 24 hours. Nothing is stored |
 | `POST /api/account/google` | `{ credential, human, tag }`: Google's ID token, the signed verdict and the device's tag. Makes the account the first time; returns `{ session, expiresAt, tag, userId, human, created }` |
 | `GET /api/account`, `DELETE /api/account` | With `Authorization: Bearer <session>`: what is kept about the account, or erase it with every game it shared and the DAO profile of its proven wallet |
@@ -647,7 +666,10 @@ Every view is one of two kinds (`SCENES` in `public/app.js`). A **scene** is one
 | `POST /api/app/redeem` | For the Android app: `{ code, verifier }`. Returns a session of the app's own, `{ session, expiresAt, tag, userId, human, created, method }` like every sign-in. The first try uses the code up, right or wrong |
 | `GET /.well-known/assetlinks.json` | Android's proof that the app may open this site's link `/app/return`: the app's ID and the fingerprints in `ANDROID_CERT_SHA256`. 404 without them |
 | `GET /app/return` | The App Link back into the app. Opened in a browser (no app, or Chrome kept it), a small page with a button that opens the app and a link to Google Play |
-| `POST /api/pip/chat` | Requires `adult: true`, an array of `messages` with `from` and `text`, `language` and `pipName`. Returns a reply with optional approved `topic` and `next` IDs, a moderation result, or a null reply for local fallback. No transcript is retained by the game server |
+| `POST /api/pip/credits` | Adult game session and `adult: true`. Returns `enabled`, UTC `day`, `active` and `remaining` |
+| `POST /api/pip/challenge` | Same session and declaration with a Neutron `address`. Returns a one-use `nonce`, `message` and `expiresAt` |
+| `POST /api/pip/grant` | Same session and declaration with `nonce`, `publicKey`, `signature`. Returns the allowance after verifying the indexed grant |
+| `POST /api/pip/chat` | Adult game origin, `adult: true`, `messages` with `from` and `text`, and `language`. Prepared questions need no session. New answers require a bearer game session and active allowance. Returns reply, approved topic or next ID, moderation or fallback and remaining count where applicable |
 | `POST /api/nickname/check` | Send `{ name }`. Returns `{ ok, name, token }` for a kind nickname, or `{ ok: false, reason, suggestion }`. Nothing is stored |
 | `GET /api/chain` | The milestone (`alpha` for now) and, when the chain is on, the network, chain ID, operator address, cw4 contract, member count and last anchor |
 | `GET /api/stats` | Totals by age group and by what matters most. Needs the `x-admin-token` header |
@@ -677,14 +699,16 @@ The server keeps games in one of two places, chosen with `STORAGE`. Both give ex
 
 **SQLite** (`STORAGE=sqlite`, the default) is one file on the server. Table `mosaics` has one row per published game. The row contains the two drawings, the prophecy, the outcome, the number of generations, the mosaic, the optional shared answer and age group, the optional wallet address, the optional player tag, whether the player was a wallet player or a public profile (with the public nickname), the fingerprint, the date, a hash of the delete token, the team and the player number, and for a continued world the game it continues, its level, its board size and how it ended. Two older columns, `gender` and `country`, remain but are always empty. Table `ledger` keeps each game's fingerprint and day, and `ledger_anchors` where each closed day was written on a chain. Table `player_ids` keeps every player number handed out and the player tag it belongs to. Table `dao_profiles` keeps the DAO members, and `dao_leavers` remembers who left, only while the chain keeps members and only until the chain no longer lists them. Table `reports` keeps reports without addresses. Table `moderation` records decisions, dates and reasons for each reported item. Older databases get both tables when the server starts.
 
-**Firebase Firestore** (`STORAGE=firestore`) keeps the same data in collections: `mosaics`, `ledger`, `ledger_anchors`, `player_ids` (each number is created only if it does not exist yet, so none is handed out twice), `dao_profiles`, `dao_leavers`, `players` (each player's running totals for the leaderboard), `world` (counters for the world scoreboard, the teams and the owner's totals), `reports` and `moderation` (named by a hash of the item, since a nickname may hold any letter; `firebase/firestore.indexes.json` has the one index the owner's list needs). The counters change with atomic increments in the same commit as the game, so no page ever has to read every game. Only the server talks to Firestore, with a service account, through Firestore's REST API: no Google code is ever sent to a browser, and the security rules refuse every browser and app.
+For eligible signed-in adult shares, `mosaics.world_facts` holds the measured result in SQLite and the corresponding `world_facts` map lives on the game document in Firestore. Schema 1 includes the ending, generations, period, start and end populations, peak and when it occurred, board coverage, known patterns, symmetry and badges. The server computes these from the drawings. Existing records keep their original fingerprints. No flight, quiz or family record goes to either store.
+
+**Firebase Firestore** (`STORAGE=firestore`) keeps the same data in collections: `mosaics`, `ledger`, `ledger_anchors`, `player_ids` (each number is created only if it does not exist yet, so none is handed out twice), `dao_profiles`, `dao_leavers`, `players` (each player's running totals for the leaderboard), `world` (counters for the world scoreboard, the teams and the owner's totals), `reports` and `moderation` (named by a hash of the item, since a nickname may hold any letter; `firebase/firestore.indexes.json` has the one index the owner's list needs). The counters change with atomic increments in the same commit as the game, so no page ever has to read every game. Only the server talks to Firestore through its REST API with a service account. The security rules deny all direct browser and app access to the database, including for players signed in through Firebase Authentication.
 
 To set it up:
 
-1. Create a Firebase project with Google Analytics **off**, and a Firestore database in an EU location (`eur3`, or one region such as `europe-west3`). The location cannot be changed later, and the game checks it at every start: it refuses to run on a database outside the EU.
-2. Deploy the rules and indexes in `firebase/`: `cd firebase && firebase deploy --only firestore --project <your-project-id>`.
+1. Select the existing project `pip-the-bot-dbd88` with Google Analytics **off**. Verify the database name, edition and EU location before deployment. The game checks the database identity and location at every start. Startup stops if the service account cannot read the metadata or the location is outside the approved EU list. Remove any old `FIRESTORE_ALLOW_LOCATION` or `FIRESTORE_BASE_URL` override.
+2. After approval, deploy the game rules and indexes with `(cd firebase && firebase deploy --only firestore --project pip-the-bot-dbd88)`. The configuration in `firebase/firebase.json` targets the default game database. Confirm the target first and stop if the CLI proposes creating a database.
 3. In the Firebase console, under Project settings > Service accounts, create a private key. Put the file on the server outside the repository, for example `/etc/game/firebase-service-account.json`, readable only by root and the game user.
-4. In `/etc/game/game.env` set `STORAGE=firestore`, `FIREBASE_PROJECT_ID` and `FIREBASE_CREDENTIALS_FILE`, then restart the game.
+4. Switching storage does not migrate existing SQLite records. Before switching, back up and migrate those records, verify the result and prepare rollback. Set `STORAGE=firestore`, `FIREBASE_PROJECT_ID` and `FIREBASE_CREDENTIALS_FILE` in `/etc/game/game.env` during the approved cutover, then restart the game.
 5. Make Firestore keep its own nightly copies, for 14 days like the server's, so the privacy notice still holds: `gcloud firestore backups schedules create --project=<your-project-id> --database='(default)' --recurrence=daily --retention=14d`. The server's nightly job then copies only the back office's database (`office.db`), which stays a file on the server whatever `STORAGE` says.
 
 For development, the Firebase emulator works too: set `FIRESTORE_EMULATOR_HOST` and no key is needed.
@@ -740,6 +764,11 @@ To link a testnet (the Cosmos Hub's is chain ID `provider`):
 Every page here shows **the season** quietly near its title: the zodiac year and where Pip is on his journey (*🐎 The Year of the Fire Horse. Pip is at station 6 of 12, the Snake 🐍.*), from `season.js`, one file copied to every site. The year changes at the Lunar New Year, not on 1 January.
 
 - **malign.io** is the crossroads. The four paths lead to the garden for children under 13, the workshop for teenagers aged 13 to 17, the adult game, and the larger, slower adult experience. On Mars, a link such as `#adults-shop` highlights a path. You still choose whether to follow it. A fragment changes the presentation and cannot prove age.
+- **Build again** lets you fit the fins, cabin and nose of Pip’s rocket, the **Nikolai Tesla**. You can choose a path at any time. Watch Pip count down from three as he boards. **Skip flight** goes straight there. **Cancel** or Escape returns you to the launchpad.
+- **Flappy Rocket Bird** is optional. Choose it before picking a path or during takeoff. Tap the sky or press Space, Enter or ↑ to boost through seven groups of meteors. Hitting a rock or the edge of the sky costs one heart. Pip puts up a brief shield after each of the first two bumps. On the third he takes the controls, tumbles onto a hill and pops out safe. You can play again, go back or open your destination. Nothing is saved.
+- **Pip’s AI alignment quiz** is the last part of the optional game. Pip takes over after the last group of meteors or the third bump. Three questions explore how an AI can help someone play, what Beep can see and what matters to you. You can skip the questions and land. The replies are written in advance. No answer leaves the page or affects the landing.
+- **Balanced Family** is also on Mars. Choose **Explore → Family**. Two guardians and one child or pet share a screen. Pick a giver and receiver, then tap **Give a heart** for a moment of care. A smile or a wag counts. The circle lights up when everyone has given and received the same positive number of hearts. You can stop whenever you like. Nobody owes a heart. Undo removes the last gift. Clearing, switching groups or leaving the page removes the log.
+- **Step by step** gives you the same three hearts with no time limit. If the meteor is high, fly low. If it’s low, fly high. This is the default for seniors and people who prefer reduced motion. Ordinary navigation in those views skips the animations.
 - **Pip's journey** (`crossroads/roadmap.html`): the map, then **For kids**: Pip, the parade of the twelve animals with Pip at his station, a link to the garden, and a little game, *Which animal comes next?* (three animals in the zodiac's order and three to choose from; a right answer lights the animal in the parade for this visit; no score, no timer; `next-animal.js`). Then **For grown-ups**: everything the roadmap says. The kids' part has no word about money, coins or chains (a test checks).
 - **malign.me** (`playground/kids.html`): *Pip's garden*, a world that grows in steps (`world.js`, `STAGES`): 8 by 8 squares for 3 generations, then 16 by 16 for 6, 32 by 32 for 9, 64 by 64 for 18 and 128 by 128 for 36. The board doubles each step and the generations go 3, 6, 9, then double; to add a step, add a line to `STAGES`. Each step the child plants and wakes the world; when the step is over, *Grow the world* puts the garden, as it ended, in the middle of a board twice as wide, with its mosaic (light greens wherever life has been, as in the adults' game). It is the adults' *Continue this world*, sized for small hands, on one canvas (`garden-board.js`) that the arrow keys, Space and Enter also play. **Animal seeds**: the twelve animals of the zodiac drawn in cells (`animals.js`), this year's first, planted on free ground in the colour of the friend whose turn it is. **Friends** take turns on the same device, up to four, each an animal with a colour (never a name); new cells take their parents' colour by the game's rule. **The garden's stickers** belong to the world. **Keep this world on this device** keeps it in this browser only (`garden-saves.js`, at most six worlds, *Forget* takes one away); after that tap, the same world is kept up to date at each step. **Save a world file** / **Open a world file** carry a world to a friend's device through a grown-up: the file holds only the board, the mosaic, the step, the animals and the stickers, and is checked piece by piece before it is played. **Save a picture of my garden** draws the world and the sticker sheet on a canvas, like the shop's postcard. No reading is needed to play: the seeds, the stickers and the buttons are pictures, with names for screen readers.
 - **malign.tech** hosts *Pip’s workshop* for ages 13–17. Experiment with a 16 by 16 board, speed and seven patterns. Each of the twelve stations has a puzzle checked on the device. Stamps last until the page closes. There is no direct link to the adult game.
@@ -927,7 +956,7 @@ The game's licence is the **AI GPL**, a first draft written for this project and
 
 ## Pip's voice
 
-Pip the Bot speaks through ChatGPT for now, says so, and every reply is checked twice before anyone reads it. His voice has $20 a month and never runs over; the guardian of kids' pictures has $10. His persona, the checks, the money, the guardian and the forum's other voice are in [docs/PIP.md](PIP.md).
+Pip the Bot speaks through ChatGPT for now, says so, and every reply is checked twice before anyone reads it. The defaults are $20 for voice, review and memory and $10 for the guardian. Both share a $50 UTC monthly ceiling in the game’s OpenAI ledger. Postcard uploads stay disabled. His persona, the checks, the money, the guardian and the forum's other voice are in [docs/PIP.md](PIP.md).
 
 ## The back office
 
@@ -965,7 +994,7 @@ Only two dates follow the calendar, because the owner set them: Christmas Day an
 
 ### Pip needs help
 
-Pip is nearly on Earth, but he cannot land on his own. On every page around the game he flies towards Earth in a corner of the screen, stops short, and asks for help (`pip-help.js` and `pip-help.css`: the same two files in `crossroads/`, `playground/` and `public/`, checked by `test/roadmap.test.js`). Tapping him opens a short list of games for the people the page is for. Kids’ pages list only Pip’s own places (the garden, the idea box, the workshop), never the adults’ game and never the roadmap; the books and codes pages put the Game of Life first. The card keeps nothing, sends nothing, and always has *Not now*. In the game itself Pip the Bot is the one who asks: his chat links to *Pip’s games* (`#games`), where every game is listed, with Pip asking at the top. On the crossroads Pip flies most of the way (`NEAR` in `crossroads.js`) and asks for help before the visitor’s place opens.
+Pip is nearly on Earth, but he cannot land on his own. On every page around the game he flies towards Earth in a corner of the screen, stops short, and asks for help (`pip-help.js` and `pip-help.css`: the same two files in `crossroads/`, `playground/` and `public/`, checked by `test/roadmap.test.js`). Tapping him opens a short list of games for the people the page is for. Kids’ pages list only Pip’s own places (the garden, the idea box, the workshop), never the adults’ game and never the roadmap; the books and codes pages put the Game of Life first. The card keeps nothing, sends nothing, and always has *Not now*. In the game itself Pip the Bot is the one who asks: his chat links to *Pip’s games* (`#games`), where every game is listed, with Pip asking at the top. The crossroads has a separate launch scene. On the short flight the next page takes over just before Earth. Playing a round leaves the choice of when to continue with the visitor.
 
 ### World facts
 

@@ -2,13 +2,13 @@
 // reports, API calls and unfamiliar URLs never use this worker's Cache Storage.
 /// <reference path="./types.d.ts" />
 const scope = /** @type {ServiceWorkerGlobalScope} */ (/** @type {unknown} */ (self));
-const CACHE = 'violet-night-v16';
+const CACHE = 'violet-night-v19';
 const SHELL = [
   './', 'index.html', 'boot.css', 'boot.js', 'styles.css', 'welcome.css', 'practice.css', 'practice.js',
   'stage.css', 'stage.js', 'ready.css', 'gameplay.css', 'share.js', 'share.css',
-  'film.js', 'film-art.js', 'film-art.css', 'film.css', 'film-score.js', 'views.js', 'views.css',
+  'film.js', 'film-art.js', 'film-art.css', 'film.css', 'film-score.js', 'views.js', 'views.css', 'flight.svg',
   'app.js', 'app-bridge.js', 'api.js', 'bech32.js', 'book.js', 'config.js', 'faces.js', 'gate.js', 'handle.js',
-  'i18n.js', 'inbox.js', 'security.js', 'life.js', 'nickname.js', 'pip-chat.js', 'pip-lines.js', 'platform.js',
+  'i18n.js', 'inbox.js', 'security.js', 'life.js', 'nickname.js', 'pip-chat.js', 'pip-the-bot.js', 'pip-proof.js', 'pip-lines.js', 'platform.js',
   'scenes.js', 'snakes.js', 'sound.js', 'store.js', 'popups.js', 'handbook.js', 'wallet.js', 'zoomboard.js',
   'qr.js', 'tags.js', 'traits.js', 'reports.js', 'stations.js', 'season.js', 'codes.html', 'codes.css',
   'codes.js', 'books.html', 'books.js', 'pip-help.js', 'pip-help.css', 'wolf.svg', 'community.html', 'community.js',

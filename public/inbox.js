@@ -16,7 +16,7 @@ const listeners = new Set();
 const changed = () => listeners.forEach((f) => { try { f(); } catch {} });
 
 // Pip's name on this device: "Pip #7K3Q". Four random characters made here once. It is not a device fingerprint:
-// nothing about the device goes into it, and it never leaves the device except as the name Pip uses in the chat.
+// nothing about the device goes into it, and it is for display here only.
 /** @returns {string} */
 export function pipName() {
   try {
@@ -53,7 +53,12 @@ export const inbox = {
   },
   // Pip leaves a message only once for each key, so a welcome is not repeated.
   /** @param {string} owner @param {string} key @param {string} text */
-  once(owner, key, text) { if (!(read()[owner] || []).some((m) => m.key === key)) this.add(owner, 'pip', text, { key }); },
+  once(owner, key, text) {
+    const all = read(), prior = all[owner]?.find(m => m.key === key);
+    if (!prior) this.add(owner, 'pip', text, { key });
+    // Retire outdated privacy wording in an existing welcome, without changing its read state.
+    else if (key === 'welcome' && prior.text !== text) { prior.text = text; write(all); changed(); }
+  },
   /** @param {string} owner */
   markRead(owner) { const all = read(); if (!all[owner]) return; let any = false; all[owner].forEach((m) => { if (!m.read) { m.read = true; any = true; } }); if (any) { write(all); changed(); } },
   /** @param {string} owner */

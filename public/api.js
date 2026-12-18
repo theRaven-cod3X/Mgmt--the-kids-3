@@ -31,8 +31,9 @@ import { REPORT_REF, REPORT_STATUSES } from './reports.js';
  * @property {boolean} [preview] a big world shrunk to 32 x 32, without its drawings
  * @typedef {Mosaic & { deleteToken: string, pip: string | null, facts?: import('./traits.js').Facts }} SavedMosaic
  * @typedef {{ mosaics: Mosaic[], next: string | null }} MosaicPage
- * @typedef {{ moderated?: 'care' | 'unkind', reply?: string | null, topic?: string, next?: string, voiceless?: { until: string | null } }} PipReply
- * @typedef {{ turnstileSiteKey: string | null, googleClientId: string | null, accountsRequired: boolean }} ServerConfig
+ * @typedef {{ enabled: boolean, active: boolean, day: string, remaining: number }} PipCredits
+ * @typedef {{ remaining?: number, fallback?: boolean, moderated?: 'care' | 'unkind', reply?: string | null, topic?: string, next?: string, voiceless?: { until: string | null } }} PipReply
+ * @typedef {{ turnstileSiteKey: string | null, googleClientId: string | null, accountsRequired: boolean, firebaseAuth?: boolean }} ServerConfig
  * @typedef {{ verdict: string, proof: string | null }} HumanVerdict
  * @typedef {{ session: string, expiresAt: string, tag: string, userId: string, human: string, created: boolean, method?: string }} SignIn method: how the account signs in (the app's sign-in through the browser says it)
  * @typedef {{ code: string, expiresAt: string }} AppCode A one-time code for the Android app (server/app-link.js)
@@ -75,6 +76,10 @@ const text = (v, max = 400) => typeof v === 'string' && v.length <= max;
 const textOrNull = (v, max = 400) => v === null || v === undefined || text(v, max);
 /** @param {unknown} v */
 const count = (v) => Number.isInteger(v) && /** @type {number} */ (v) >= 0;
+/** @param {unknown} v */
+const pipCount = (v) => typeof v === 'number' && count(v) && v <= 5;
+/** @param {unknown} v */
+const pipDay = (v) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && Number.isFinite(Date.parse(v)) && new Date(v).toISOString().slice(0, 10) === v;
 /** One game as anyone may see it. @param {unknown} m */
 const isMosaic = (m) => isObject(m) && text(m.id) && GAME_ID.test(/** @type {string} */ (m.id)) && (m.guess === 'lives' || m.guess === 'dies') && typeof m.alive === 'boolean'
   && m.right === ((m.guess === 'lives') === m.alive) && count(m.generations) && text(m.levels, 20_000) && LEVELS.test(/** @type {string} */ (m.levels))
@@ -82,19 +87,28 @@ const isMosaic = (m) => isObject(m) && text(m.id) && GAME_ID.test(/** @type {str
 /** @type {Record<string, (answer: unknown) => boolean>} */
 export const SHAPES = {
   mosaic: isMosaic,
+  accountWorlds: (a) => isObject(a) && Array.isArray(a.worlds) && a.worlds.length <= 5000 && a.worlds.every((w) =>
+    isObject(w) && typeof w.id === 'string' && GAME_ID.test(w.id) && isFacts(w.facts) && isObject(w.facts) && w.facts.schema === 1 &&
+    (w.root === null || (typeof w.root === 'string' && GAME_ID.test(w.root)))),
   saved: (a) => isMosaic(a) && isObject(a) && text(a.deleteToken) && TOKEN.test(/** @type {string} */ (a.deleteToken)) && textOrNull(a.pip, 400) && (a.facts === undefined || isFacts(a.facts)),
   page: (a) => isObject(a) && Array.isArray(a.mosaics) && a.mosaics.length <= 50 && a.mosaics.every(isMosaic) && textOrNull(a.next, 40),
-  config: (a) => isObject(a) && textOrNull(a.turnstileSiteKey, 200) && textOrNull(a.googleClientId, 200) && typeof a.accountsRequired === 'boolean',
+  config: (a) => isObject(a) && textOrNull(a.turnstileSiteKey, 200) && textOrNull(a.googleClientId, 200) && typeof a.accountsRequired === 'boolean' && (a.firebaseAuth === undefined || a.firebaseAuth === true),
   verdict: (a) => isObject(a) && ['possibly-human', 'unverified', 'ai', 'unchecked'].includes(/** @type {string} */ (a.verdict)) && textOrNull(a.proof, 200),
   signIn: (a) => isObject(a) && text(a.session) && SESSION.test(/** @type {string} */ (a.session)) && text(a.expiresAt, 40) && text(a.tag) && PLAYER_TAG.test(/** @type {string} */ (a.tag))
     && text(a.userId) && PLAYER_NUMBER.test(/** @type {string} */ (a.userId)) && text(a.human, 20) && typeof a.created === 'boolean'
     && (a.recoveryCode === undefined || (text(a.recoveryCode, 30) && /^[A-Z2-9-]{23}$/.test(/** @type {string} */ (a.recoveryCode)))),
   erased: (a) => isObject(a) && count(a.erased),
   appCode: (a) => isObject(a) && text(a.code, 43) && /^[A-Za-z0-9_-]{43}$/.test(/** @type {string} */ (a.code)) && text(a.expiresAt, 40) && !Number.isNaN(Date.parse(/** @type {string} */ (a.expiresAt))),
-  chat: (a) => isObject(a) && (a.moderated === undefined || a.moderated === 'care' || a.moderated === 'unkind') && textOrNull(a.reply, 600)
+  pipCredits: (a) => isObject(a) && typeof a.enabled === 'boolean' && typeof a.active === 'boolean'
+    && pipDay(a.day) && pipCount(a.remaining) && (a.active || a.remaining === 0),
+  pipChallenge: (a) => isObject(a) && typeof a.nonce === 'string' && TOKEN.test(a.nonce) && text(a.message, 800)
+    && typeof a.expiresAt === 'string' && Number.isFinite(Date.parse(a.expiresAt)) && new Date(a.expiresAt).toISOString() === a.expiresAt,
+  chat: (a) => isObject(a) && (a.reply !== undefined || a.moderated !== undefined)
+    && (a.remaining === undefined || pipCount(a.remaining)) && (a.fallback === undefined || typeof a.fallback === 'boolean')
+    && (a.moderated === undefined || a.moderated === 'care' || a.moderated === 'unkind') && textOrNull(a.reply, 600)
     && (a.topic === undefined || (!!pipTopic(a.topic) && pipTopic(a.topic)?.answer === a.reply))
     && (a.next === undefined || !!pipTopic(a.next))
-    && (a.voiceless === undefined || (isObject(a.voiceless) && (a.voiceless.until === null || (text(a.voiceless.until, 10) && /^\d{4}-\d{2}-\d{2}$/.test(/** @type {string} */ (a.voiceless.until)))))),
+    && (a.voiceless === undefined || (isObject(a.voiceless) && (a.voiceless.until === null || pipDay(a.voiceless.until)))),
   nickname: (a) => isObject(a) && typeof a.ok === 'boolean' && textOrNull(a.name, 40) && textOrNull(a.token, 100) && textOrNull(a.suggestion, 40),
   challenge: (a) => isObject(a) && text(a.nonce, 64) && text(a.message, 800) && text(a.expiresAt, 40),
   profile: (a) => isObject(a) && text(a.address, 100) && text(a.handle, 40) && textOrNull(a.name, 40) && text(a.joinedAt, 40),
@@ -122,11 +136,28 @@ async function checked(answer, shape) {
 /** @param {string | null | undefined} session @returns {Record<string, string>} */
 const bearer = (session) => (session ? { authorization: `Bearer ${session}` } : {});
 
+// Send only the fields of the current operation to the game. No cookies or redirected requests.
+/** @template T @param {string} action @param {string} shape @param {Record<string, unknown>} data @param {string} [session] @returns {Promise<T>} */
+function pipRequest(action, shape, data, session) {
+  return checked(call('/pip/' + action, {
+    method: 'POST', credentials: 'omit', redirect: 'error', referrerPolicy: 'no-referrer', cache: 'no-store',
+    signal: AbortSignal.timeout(action === 'chat' && session ? 32000 : 15000),
+    headers: bearer(session), body: JSON.stringify({ adult: true, ...data }),
+  }), shape);
+}
+
 // Each function throws when the server cannot be reached; callers fall back to this device.
 export const api = {
-  // Pip the Bot's chat: the last messages, the language and Pip's name; nothing is kept on the server.
-  /** @type {(messages: { from: string, text: string }[], language: string, pipName: string, adult: boolean) => Promise<PipReply>} */
-  pipChat: (messages, language, pipName, adult) => checked(call('/pip/chat', { method: 'POST', signal: AbortSignal.timeout(32000), body: JSON.stringify({ messages, language, pipName, adult }) }), 'chat'),
+  /** @type {(messages: { from: string, text: string }[], language: string, session?: string) => Promise<PipReply>} */
+  pipChat: (messages, language, session) => pipRequest('chat', 'chat', {
+    messages: messages.slice(-12).map(({ from, text }) => ({ from, text })), language,
+  }, session),
+  /** @type {(session: string) => Promise<PipCredits>} */
+  pipCredits: session => pipRequest('credits', 'pipCredits', {}, session),
+  /** @type {(session: string, address: string) => Promise<DaoChallenge>} */
+  pipChallenge: (session, address) => pipRequest('challenge', 'pipChallenge', { address }, session),
+  /** @type {(session: string, proof: DaoSigned) => Promise<PipCredits>} */
+  pipGrant: (session, { nonce, publicKey, signature }) => pipRequest('grant', 'pipCredits', { nonce, publicKey, signature }, session),
   /** @type {(game: Record<string, unknown>, session?: string | null) => Promise<SavedMosaic>} */
   saveGame: (game, session) => checked(call('/mosaics', { method: 'POST', headers: bearer(session), body: JSON.stringify(game) }), 'saved'),
   // Registration: the public keys for the bot check and Google sign-in, the bot check itself, and the account.
@@ -137,6 +168,8 @@ export const api = {
   // The player's tag is made by the server and comes back in the answer: the browser does not choose it.
   /** @type {(credential: string, human: string | null | undefined) => Promise<SignIn>} */
   signInWithGoogle: (credential, human) => checked(call('/account/google', { method: 'POST', body: JSON.stringify({ credential, human }) }), 'signIn'),
+  /** @type {(credential: string, human: string | null | undefined) => Promise<SignIn>} */
+  signInWithFirebase: (credential, human) => checked(call('/account/firebase', { method: 'POST', cache: 'no-store', body: JSON.stringify({ adult: true, credential, human }) }), 'signIn'),
   // MetaMask: the words to sign (Sign-In with Ethereum), then the signature. Only a keyed hash of the address is kept.
   /** @type {(address: string) => Promise<{ nonce: string, message: string, expiresAt: string }>} */
   walletChallenge: (address) => checked(call('/account/wallet/challenge', { method: 'POST', body: JSON.stringify({ address }) }), 'challenge'),
@@ -155,6 +188,8 @@ export const api = {
   appRedeem: (code, verifier) => checked(call('/app/redeem', { method: 'POST', body: JSON.stringify({ code, verifier }) }), 'signIn'),
   /** @type {(session: string) => Promise<Account>} */
   account: (session) => call('/account', { headers: bearer(session) }),
+  /** @type {(session: string) => Promise<{ worlds: { id: string, facts: import('./traits.js').Facts, root: string | null }[] }>} */
+  accountWorlds: (session) => checked(call('/account/worlds', { headers: bearer(session) }), 'accountWorlds'),
   // A copy of everything kept about the signed-in player, as one JSON file (GDPR Art. 15 and 20).
   /** @type {(session: string) => Promise<Record<string, unknown>>} */
   accountExport: (session) => call('/account/export', { headers: bearer(session) }),

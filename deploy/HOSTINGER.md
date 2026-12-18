@@ -351,6 +351,8 @@ as a shell script. Use [the example](game.env.example) only as a reference.
 First approve API costs, accept OpenAI’s data processing terms including the EU standard contractual
 clauses, and check the player privacy notice. The OpenAI API requires its own project and billing.
 Leave the key and model unset for built-in replies only. Youth sites make no chat requests.
+Live questions also require a signed-in adult and a confirmed grant. Follow the [Pip setup](PIP.md)
+for testnet verification, FAQ population and the combined monthly ceiling of USD 50.
 
 | Setting | What to enter |
 | --- | --- |
@@ -369,6 +371,12 @@ format in the example with real model IDs and USD per million input and output t
 block paid calls. The planner is optional and uses the voice budget only when there is room after the
 required checks. Daily limits reset at UTC midnight. Configure project budget alerts too.
 
+### Firebase sign-in and game storage
+
+Follow [Firebase for VIOLET NIGHT](FIREBASE.md) to verify both registrations, enable adult sign-in and check
+the EU game database. Each feature has its own settings. Preserve the existing account secret and keep
+the current game store until migration and restore have been verified.
+
 ### Optional shared memory in Firebase
 
 Pip can suggest questions without Firebase. A separate **Cloud Firestore** database can remember the
@@ -386,7 +394,7 @@ book files and player records out of this database. Leave `STORAGE` and the game
    ```
 
    Stop if the CLI proposes creating a database or targeting any other one. Verify that guest and
-   signed-in clients cannot list, read or write `faq`. This step does not deploy the book bucket rules.
+   signed-in clients cannot list, read or write `faq` or `suggestions`. This step does not deploy the book bucket rules.
 2. Use a dedicated service account in the chosen project. Limit its IAM permissions to reading the database
    location and reading, creating and updating documents in that database. Server permissions bypass
    client rules. Check inherited grants and review Google Cloud costs separately.
@@ -402,10 +410,14 @@ runuser -u game -- test -r /etc/game/pip-memory.json
    an absolute file path. Leave all three entries commented out to disable Firebase memory.
 
 ```ini
-PIP_MEMORY_PROJECT_ID=your-approved-project-id
+PIP_MEMORY_PROJECT_ID=pip-the-bot-dbd88
 PIP_MEMORY_DATABASE=pip-memory
 PIP_MEMORY_CREDENTIALS=/etc/game/pip-memory.json
 ```
+
+5. Use the separate `PIP_FIREBASE_APP_ID` exported in [Firebase setup](FIREBASE.md). Check
+   the [reviewed FAQ plan](PIP.md#populate-the-reviewed-questions) from the exact release copy.
+   The game service does not need to restart to run the seed tool.
 
 ### Edit, apply and verify
 
@@ -429,7 +441,8 @@ game-deploy --status
 
 Expect `active`, `The game:    running` and `It answers:  yes`. This checks the service only.
 On an approved adult test profile, ask “What’s your name?” twice and check for the same answer and
-a suggested question. Then try a new game question and check the back office for model calls.
+a suggested question. Verify that an open question is blocked without a grant. With a confirmed
+test grant, try a handbook question and check the back office for model calls.
 If Firebase is enabled, verify that `faq` contains only the prepared entries. If startup fails, remove the
 new settings as a group, restore the previous settings and restart the service. Never share raw logs.
 
