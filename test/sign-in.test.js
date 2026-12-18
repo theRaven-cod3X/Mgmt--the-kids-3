@@ -135,6 +135,11 @@ test('the forum and the wiki sign in through the game: a code, a signed ID token
     const ask = (client, extra = {}) => ({ client_id: client.id, redirect_uri: client.redirects[0], response_type: 'code', scope: 'openid profile email', state: 's1', nonce: 'n1', ...extra });
     assert.equal((await t.call('POST', '/oidc/authorize', ask(FORUM))).status, 401, 'signed in to the game first');
     const verifier = randomBytes(32).toString('base64url'), challenge = createHash('sha256').update(verifier).digest('base64url');
+    assert.equal((await t.call('POST', '/oidc/authorize', ask(FORUM, { ageGroup: '16-17' }), player.session)).status, 403);
+    for (const change of [{ code_challenge: challenge }, { code_challenge_method: 'S256' },
+      { code_challenge: challenge, code_challenge_method: 'plain' }, { code_challenge: challenge + '0', code_challenge_method: 'S256' }]) {
+      assert.equal((await t.call('POST', '/oidc/authorize', ask(FORUM, change), player.session)).status, 400);
+    }
     const a = await t.call('POST', '/oidc/authorize', ask(FORUM, { code_challenge: challenge, code_challenge_method: 'S256' }), player.session);
     const back = new URL(a.body.redirect);
     assert.equal(back.origin + back.pathname, FORUM.redirects[0]);
@@ -158,17 +163,40 @@ test('the forum and the wiki sign in through the game: a code, a signed ID token
     assert.equal(claims.iss, 'https://gameoflife.digital');
     assert.equal(claims.aud, 'forum');
     assert.equal(claims.nonce, 'n1');
-    assert.match(claims.preferred_username, /^[A-Za-z]+_\d{1,6}_\d{6}$/);
+    assert.match(claims.preferred_username, /^[A-Za-z]+_[a-f0-9]{12}$/);
+    assert.equal(claims.name, claims.preferred_username);
+    assert.ok(!claims.preferred_username.includes(player.userId));
+    assert.ok(!claims.preferred_username.includes('Kind.Owl'));
     assert.match(claims.email, /^[0-9a-f]{20}@users\.gameoflife\.digital$/, 'an address that is not real');
     assert.equal((await token({ grant_type: 'authorization_code', code: code3, redirect_uri: FORUM.redirects[0], code_verifier: verifier }, basic(FORUM))).status, 400, 'a code works once');
     const info = await (await fetch(`${t.base}/oidc/userinfo`, { headers: { authorization: `Bearer ${ok.access_token}` } })).json();
     assert.equal(info.sub, claims.sub);
+    assert.equal(info.preferred_username, claims.preferred_username);
     // The wiki, by client_secret_post and without PKCE: the same player is another number there.
     const w = await t.call('POST', '/oidc/authorize', ask(WIKI), player.session);
     const wiki = await (await token({ grant_type: 'authorization_code', code: new URL(w.body.redirect).searchParams.get('code'), redirect_uri: WIKI.redirects[0], client_id: 'wiki', client_secret: WIKI.secret })).json();
     const wikiClaims = JSON.parse(Buffer.from(wiki.id_token.split('.')[1], 'base64url'));
     assert.notEqual(wikiClaims.sub, claims.sub, 'the forum and the wiki cannot match their records by it');
-    assert.equal(wikiClaims.preferred_username, claims.preferred_username);
+    assert.notEqual(wikiClaims.preferred_username, claims.preferred_username);
+    assert.notEqual(wikiClaims.email, claims.email);
+    // Same-client sign-ins keep their alias. An OpenID-only request receives just the pairwise subject.
+    for (const [scope, keys] of [
+      ['openid', ['sub']],
+      ['openid email', ['email', 'email_verified', 'sub']],
+      ['openid profile', ['groups', 'name', 'preferred_username', 'sub']],
+    ]) {
+      const request = await t.call('POST', '/oidc/authorize', ask(FORUM, { scope }), player.session);
+      const code = new URL(request.body.redirect).searchParams.get('code');
+      const session = await (await token({ grant_type: 'authorization_code', code, redirect_uri: FORUM.redirects[0] }, basic(FORUM))).json();
+      assert.equal(session.scope, scope);
+      const data = await (await fetch(`${t.base}/oidc/userinfo`, { headers: { authorization: `Bearer ${session.access_token}` } })).json();
+      assert.deepEqual(Object.keys(data).sort(), keys);
+      const signed = JSON.parse(Buffer.from(session.id_token.split('.')[1], 'base64url'));
+      for (const field of Object.keys(info)) {
+        assert.deepEqual(signed[field], data[field]);
+        if (keys.includes(field)) assert.deepEqual(data[field], info[field]);
+      }
+    }
     // A code for the forum is no good to the wiki.
     const f2 = await t.call('POST', '/oidc/authorize', ask(FORUM), player.session);
     assert.equal((await token({ grant_type: 'authorization_code', code: new URL(f2.body.redirect).searchParams.get('code'), redirect_uri: WIKI.redirects[0] }, basic(WIKI))).status, 400);

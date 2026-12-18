@@ -170,7 +170,7 @@ runuser -u wiki -- php /opt/wiki/current/maintenance/rebuildrecentchanges.php
 
 ## One account
 
-Players sign in to the game with Google, MetaMask, or a name and a password, and the forum and the wiki sign them in **through the game** (OpenID Connect). Nobody needs a second account, and neither site learns more than the player's public name and a number that means them to that site only (a different number on each, so the two cannot match their records). The address they get is not a real one (`…@users.gameoflife.digital`), because Discourse needs one.
+Adult players can approve forum and wiki sign-in through the game using OpenID Connect. Each site receives a stable per-client subject. The `profile` scope adds a separate generated alias per site. The `email` scope supplies the synthetic address that Discourse needs. Showing DAO membership requires the profile scope and the player’s explicit choice. Keep the existing signing setup and account secret stable. Check returning accounts by subject when enabling this version, since a site may still display an older cached alias.
 
 What the script does by itself (it needs the game set up on the same server, with `/etc/game/game.env`; `GAME=` names it, `gameoflife.digital` by default):
 
@@ -233,8 +233,7 @@ it on, in the forum: Admin > API keys > New key, for the user `system`, allowed 
 Copy it once into `/etc/game/game.env` as `FORUM_ERASE_API_KEY=` (with `FORUM_URL=https://forum.gameoflife.digital`),
 then `sudo systemctl restart game`. Try it with a test account first: its profile should read *anon…* afterwards.
 
-Wiki edits stay under the player's public name, which says nothing about who they are (it is the leaderboard's
-made-up name). If someone asks for it to be changed, an administrator renames the account (Special:RenameUser).
+Wiki edits stay under the wiki alias. If someone asks for it to be changed, an administrator renames the account (Special:RenameUser).
 
 ## Opening day, in order
 

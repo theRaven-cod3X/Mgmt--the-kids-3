@@ -12,7 +12,7 @@ export function adultOrigin(host) {
   return 'http://' + host.replace(/:80$/, '');
 }
 
-const privateRoutes = new Set(['account', 'app', 'human', 'session', 'players', 'player-ids', 'nickname', 'pip']);
+const privateRoutes = new Set(['account', 'app', 'human', 'session', 'players', 'player-ids', 'nickname', 'pip', 'office']);
 const protectedWrites = new Set(['mosaics', 'dao', 'books']);
 
 // Keep foreign pages and misrouted youth hosts out before parsing data or
@@ -22,7 +22,7 @@ const protectedWrites = new Set(['mosaics', 'dao', 'books']);
 export function adultSurface(req, parts) {
   const route = parts[1];
   const read = req.method === 'GET' || req.method === 'HEAD';
-  const restricted = privateRoutes.has(route) || (route === 'dao' && parts[2] === 'challenge') ||
+  const restricted = privateRoutes.has(route) || (route === 'oidc' && ['authorize', 'client'].includes(parts[2])) || (route === 'dao' && parts[2] === 'challenge') ||
     (!read && protectedWrites.has(route));
   if (!restricted) return true;
 
