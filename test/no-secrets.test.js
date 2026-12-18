@@ -1,9 +1,12 @@
-// No secret is ever committed: every tracked text file is searched for private keys, API keys, tokens, real
+// Tree only. Check Git identities, original dates, all fetched branches and GitHub discussions separately
+// with scripts/publication-check.mjs. Search tracked text files for private keys, API keys, tokens, real
 // mnemonics and personal e-mail addresses. The only keys and words allowed are the published test vectors.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { readFileSync, readdirSync } from 'node:fs';
+import { allowedGuide, privateTerms } from '../scripts/publication-policy.mjs';
+import { unsafeText } from '../scripts/publication-check.mjs';
+import { readFileSync, readdirSync, lstatSync } from 'node:fs';
 
 const REPO = new URL('..', import.meta.url).pathname;
 // The tracked files; on the server a release is a plain copy of one commit (git archive), so every file is tracked.
@@ -34,12 +37,25 @@ const PUBLIC_WORDS = /^(?:(?:abandon )+\w+|(?:zoo )+\w+|(?:legal winner thank ye
 
 test('no secret, real mnemonic or personal e-mail in any tracked file', () => {
   const found = [];
+  let terms;
+  try { terms = privateTerms(process.env.PUBLICATION_DENYLIST, REPO); }
+  catch { assert.fail('Private publication policy could not be loaded securely.'); }
   for (const file of files) {
+    if (!allowedGuide(file, '') || (/^ai\//i.test(file) && !lstatSync(REPO + file).isFile())) {
+      found.push('Unapproved agent file');
+      continue;
+    }
     if (BINARY.test(file) || file === WORDLIST) continue;
     let text;
     try { text = readFileSync(`${REPO}${file}`, 'utf8'); } catch { continue; }
+    if (!allowedGuide(file, text) || (file.startsWith('ai/') && text.includes('\0'))) found.push('Private material in public instructions');
     if (text.includes('\0')) continue;
-    for (const [what, re] of PATTERNS) if (re.test(text)) found.push(`${file}: ${what}`);
+    if (unsafeText(text)) found.push('Private attribution, personal contact or referral');
+    if (terms.length) {
+      const lower = (file + '\n' + text).toLowerCase();
+      if (terms.some(term => lower.includes(term))) found.push('Private policy match');
+    }
+    for (const [what, re] of PATTERNS) if (re.test(text)) found.push(what);
     // twelve or more BIP-39 words in a row, apart from the public test vectors
     const tokens = text.toLowerCase().match(/[a-z]+/g) || [];
     for (let i = 0, run = 0; i < tokens.length; i++) {
@@ -47,7 +63,7 @@ test('no secret, real mnemonic or personal e-mail in any tracked file', () => {
       if (run >= 12) {
         const seq = tokens.slice(i - 11, i + 1).join(' ');
         // code and prose also make runs of common words: only a run with no word repeated looks like a mnemonic
-        if (!PUBLIC_WORDS.test(seq) && new Set(seq.split(' ')).size === 12) found.push(`${file}: twelve wallet words in a row ("${seq.split(' ').slice(0, 3).join(' ')} …")`);
+        if (!PUBLIC_WORDS.test(seq) && new Set(seq.split(' ')).size === 12) found.push('Unreviewed sequence of wallet words');
         run = 0;
       }
     }
