@@ -97,6 +97,21 @@ async function run() {
     } finally { await page.close(); }
   }
   try {
+    await check({ reducedMotion: 'reduce' }, async page => {
+      await page.goto(mars + '#seniors');
+      await page.locator('.vn-larger .path-name').first().waitFor();
+      await page.evaluate(() => document.fonts.ready);
+      for (const width of [320, 390, 401, 430, 431, 911, 1024, 1280]) {
+        await page.setViewportSize({ width, height: 740 });
+        const fit = await page.locator('.path-name').evaluateAll(names => names.length === 4 && names.every(name => {
+          const text = document.createRange();
+          text.selectNodeContents(name);
+          const box = text.getBoundingClientRect(), slot = name.getBoundingClientRect();
+          return box.left >= slot.left - 1 && box.right <= slot.right + 1;
+        }));
+        assert.ok(fit, 'each enlarged flight label fits its space at ' + width);
+      }
+    });
     await check({ javaScriptEnabled: false }, async page => {
       const plain = page.locator('noscript .plain');
       assert.deepEqual(await plain.locator('a').evaluateAll(links => links.map(a => a.href)), stops);

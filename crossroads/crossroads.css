@@ -155,6 +155,14 @@ button { cursor: pointer; font: inherit; }
 }
 .vn-larger .path-name { font-size: 1.45rem; }
 .vn-larger .path-who { font-size: 1.05rem; }
+/* Give large labels their own line when the icon and arrow would crowd the name. */
+@media (max-width: 430px), (min-width: 911px) and (max-width: 1024px) {
+  .vn-larger .path { grid-template-columns: auto auto; justify-content: center; }
+  .vn-larger .path-name { grid-column: 1 / -1; text-align: center; }
+  .vn-larger .path .picture { grid-row: 2; justify-self: end; width: 24px; }
+  .vn-larger .path .arrow { display: none; }
+  .vn-larger .path-who { padding-top: 0; }
+}
 @media (prefers-reduced-motion: no-preference) {
   body:not(.vn-larger) .path { transition: transform .18s, background .2s, color .2s; }
   body:not(.vn-larger) .path:hover { transform: translateY(-4px); }
