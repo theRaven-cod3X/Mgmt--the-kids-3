@@ -41,6 +41,24 @@ Hold your finger on a button, or rest the mouse on it, and a little note says wh
 | 🫖 | **Who is playing?** | In the menu: four ages, as on Pip’s other sites. Kids and Teens open Pip’s garden and workshop; Adults and Seniors stay here, and Seniors turns on Bigger and slower. |
 | 🔍 | **Bigger and slower** | In Settings: bigger words and squares, worlds that run slower, and calm mode. It stays on this device until you turn it off. |
 
+## 🎮 Pip’s games
+
+Choose any game. Nothing is saved.
+
+| | Button | What it does |
+|:-:|---|---|
+| ▶️ | **Play** | Play now or find these games later in Pip’s games. |
+| ➡️ | **Next scene** | Watch the film or read the credits at your own pace. |
+| ↩️ | **Back to scene** | Back |
+| ↻ | **Replay** | Try again |
+| 1 | **Star trail** | Connect the stars in number order. |
+| 2 | **Rocket workshop** | Build the rocket from the bottom up. |
+| 3 | **Meteor flight** | Choose a clear path to Earth. |
+| 4 | **AI alignment quiz** | How should I help a child who loves rockets? |
+| 5 | **Window melody** | Watch the windows, then repeat the tune. |
+| 6 | **2+1 family alignment quiz** | Give and receive one heart each. |
+| 7 | **Matching pairs** | Find three matching pairs. |
+
 ## 🚪 Choose player
 
 <img src="images/screen-step-who.png" width="230" alt="Step 1 of 10, Who is this player? Six picture tiles: a person, a cat, a dog, a snake, a mouse, and Planet Earth marked coming soon. An orange Back arrow and a green Next arrow at the bottom.">

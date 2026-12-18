@@ -44,6 +44,12 @@ test('the game limits and selected guide pages stay grounded in the rules and ha
   const facts = handbookFor('Does the game use tracking cookies?', 'en');
   assert.ok(privacy.lines.every(line => facts.includes(line)));
   assert.equal(handbookFor('How do I play chess?', 'en'), null);
+  assert.equal(handbookFor('How do I replay chess?', 'en'), null);
+  for (const [title, key] of [['AI alignment quiz', 'scene.ai'], ['2+1 family alignment quiz', 'scene.family']]) {
+    const guide = handbookFor('How do I play the ' + title + '?', 'en');
+    assert.ok(guide?.includes(handbookText(key)));
+    assert.ok(!guide?.includes(handbookText('scene.play')));
+  }
 });
 
 test('the speaker and independent reviewer share only selected public evidence', async () => {
