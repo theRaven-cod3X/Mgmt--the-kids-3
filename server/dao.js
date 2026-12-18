@@ -28,15 +28,37 @@ export function adr036SignDoc(signer, message) {
   }));
 }
 
+// Buffer.from accepts ignored characters, alternate alphabets and trailing data.
+// Require the exact wallet encoding before storing a key in a public membership record.
+/** @param {unknown} value @param {string} [address] */
+function walletKey(value, address) {
+  if (typeof value !== 'string' || value.length !== 44) return null;
+  const key = Buffer.from(value, 'base64');
+  if (key.length !== 33 || (key[0] !== 2 && key[0] !== 3) || key.toString('base64') !== value) return null;
+  if (address !== undefined) {
+    const account = addressBytes(address);
+    if (!account || addressFromPublicKey(key, account.prefix) !== address) return null;
+  }
+  try {
+    return createPublicKey({ key: Buffer.concat([SPKI_SECP256K1, key]), format: 'der', type: 'spki' });
+  } catch { return null; }
+}
+
+/** Recheck older keys at the export boundary, too.
+ * @param {unknown} value @param {string} [address] @returns {string | null} */
+export function safePublicKey(value, address) {
+  return typeof value === 'string' && walletKey(value, address) ? value : null;
+}
+
 // True only when the public key belongs to the address and the signature over the message is valid.
 /** @param {{ address: string, message: string, publicKey: unknown, signature: unknown }} signed publicKey and signature as the browser sent them (base64) */
 export function verifyWalletSignature({ address, message, publicKey, signature }) {
+  if (typeof address !== 'string' || typeof signature !== 'string' || signature.length !== 88) return false;
+  const sig = Buffer.from(signature, 'base64');
+  if (sig.length !== 64 || sig.toString('base64') !== signature) return false;
+  const spki = walletKey(publicKey, address);
+  if (!spki) return false;
   try {
-    const key = Buffer.from(String(publicKey), 'base64'), sig = Buffer.from(String(signature), 'base64');
-    if (key.length !== 33 || (key[0] !== 2 && key[0] !== 3) || sig.length !== 64) return false;
-    const account = addressBytes(address);
-    if (!account || addressFromPublicKey(key, account.prefix) !== address) return false; // the key must belong to the address, on whatever chain
-    const spki = createPublicKey({ key: Buffer.concat([SPKI_SECP256K1, key]), format: 'der', type: 'spki' });
     return verify('sha256', adr036SignDoc(address, message), { key: spki, dsaEncoding: 'ieee-p1363' }, sig);
   } catch { return false; }
 }
