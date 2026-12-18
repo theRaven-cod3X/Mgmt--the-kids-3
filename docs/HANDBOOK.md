@@ -41,6 +41,24 @@ Hold your finger on a button, or rest the mouse on it, and a little note says wh
 | 🫖 | **Who is playing?** | In the menu: four ages, as on Pip’s other sites. Kids and Teens open Pip’s garden and workshop; Adults and Seniors stay here, and Seniors turns on Bigger and slower. |
 | 🔍 | **Bigger and slower** | In Settings: bigger words and squares, worlds that run slower, and calm mode. It stays on this device until you turn it off. |
 
+## 🎮 Pip’s games
+
+Choose any game. Nothing is saved.
+
+| | Button | What it does |
+|:-:|---|---|
+| ▶️ | **Play** | Play now or find these games later in Pip’s games. |
+| ➡️ | **Next scene** | Watch the film or read the credits at your own pace. |
+| ↩️ | **Back to scene** | Back |
+| ↻ | **Replay** | Try again |
+| 1 | **Star trail** | Connect the stars in number order. |
+| 2 | **Rocket workshop** | Build the rocket from the bottom up. |
+| 3 | **Meteor flight** | Choose a clear path to Earth. |
+| 4 | **AI alignment quiz** | How should I help a child who loves rockets? |
+| 5 | **Window melody** | Watch the windows, then repeat the tune. |
+| 6 | **2+1 family alignment quiz** | Give and receive one heart each. |
+| 7 | **Matching pairs** | Find three matching pairs. |
+
 ## 🚪 Choose player
 
 <img src="images/screen-step-who.png" width="230" alt="Step 1 of 10, Who is this player? Six picture tiles: a person, a cat, a dog, a snake, a mouse, and Planet Earth marked coming soon. An orange Back arrow and a green Next arrow at the bottom.">
@@ -52,6 +70,10 @@ The game is for ages 18 and over.
 | | Button | What it does |
 |:-:|---|---|
 | 🎬 | **Opening film** | Watch the film or read the credits at your own pace. |
+| 🌐 | **Continue** | Choose the language the game speaks. |
+| 🧭 | **Take a tour** | Come back here to replay the tour or the opening film. |
+| 🎞️ | **Credits** | Choose a chapter to see it again. |
+| ⭐ | **Discover** | Find music, credits, the seven heroes and more games here. |
 | ▶️ | **Play** | Try a round without saving, or choose a player and enter your PIN. |
 | ➕ | **New player** | Create a new player on this device. |
 | 🙂 | **Who is playing?** | Every player on this device has a face: a person, a family animal, or a robot for an AI. Tap yours. |
@@ -135,16 +157,19 @@ Only the worlds you share go to the public gallery.
 | 🐀 | **Pip’s twelve stations** | A sticker book along Pip’s journey: one challenge for each animal of the zodiac. The worlds you make earn the stickers. They stay on this device and are worth nothing. |
 | 🚪 | **Boards from the whole world** | For players who register and agree to share their games. |
 
-## 🤝 Pip’s heroes
+## 🤝 Unsung Heroes
 
 <img src="images/screen-friends.png" width="230" alt="Pip’s heroes, the goal: seven rows, each with a round badge, a name and a line under it, and at the end of each row a gold star or a small heart drawn in orange dashes. Under the list: Reached, 0 of 6">
 <img src="images/screen-hero.png" width="230" alt="One hero shown large in front of the list: a big round badge inside a ring of orange dashes, a pink heart travelling round it, the name in big letters and a small label, On the way">
 
-The people this game is made to reach. Pip keeps a heart for each one. When the page opens, a short presentation shows them one at a time and then gives the list back.
+This game is made to reach them. Pip keeps a heart for each one.
 
 | | Button | What it does |
 |:-:|---|---|
-| 👆 | **A hero’s row** | Tap a name to see that hero large. Tap again to close. |
+| 👆 | **Unsung Heroes** | Choose a name to read a wish from Pip. The slideshow only starts when you press Play. |
+| ◀️ | **Back** | Go back one dedication. |
+| ▶️ | **Next** | Read the next dedication. |
+| ⭐ | **All heroes** | Return to the list of seven heroes. |
 | ⏯️ | **The round button** | Pauses the presentation, or shows the heroes again. |
 | 🧡 | **The hearts** | An orange heart is on its way. It becomes whole on the day that hero has seen the game. A gold star is for a hero we remember. |
 | 💛 | **My hero** | The green arrow asks who your own hero is. Your answer stays on your device. |

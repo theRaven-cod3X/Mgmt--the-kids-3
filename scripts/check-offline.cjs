@@ -124,6 +124,7 @@ async function run() {
       await page.locator('#view .person[lang="en"]').first().click();
       await page.locator('.view-home').waitFor();
       await page.locator('html.slow.device-offline').waitFor({ state: 'attached' });
+      await page.locator('.tour-row .quiet').click();
       await page.locator('.gear').press('Enter');
       assert.equal(await drawer.getByRole('link', { name: 'Map', exact: true }).getAttribute('href'), 'https://malign.io/map.html#seniors');
       await drawer.getByRole('link', { name: 'Books', exact: true }).press('Enter');
