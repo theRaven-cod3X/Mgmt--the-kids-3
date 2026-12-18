@@ -681,36 +681,61 @@ function sharedWorlds(me) {
   const panel = el('details', { class: 'shared-worlds' }, el('summary', { text: t('Shared world details') }));
   const body = el('div', {});
   panel.append(body);
-  let request = 0;
+  let reading = new AbortController();
+  disposePage = () => reading.abort();
   const load = async () => {
-    const id = ++request, session = me.session;
-    const active = () => id === request && panel.isConnected && panel.hasAttribute('open') &&
+    reading.abort();
+    reading = new AbortController();
+    const { signal } = reading, session = me.session;
+    const active = () => !signal.aborted && panel.isConnected && panel.hasAttribute('open') &&
       store.current() === me && me.session === session && !youngDoor && isAdult(me);
     body.replaceChildren();
     if (!session || !active()) return;
     body.append(el('p', { role: 'status', text: t('Loading the gallery…') }));
     try {
-      const { worlds } = await api.accountWorlds(session);
+      const page = await api.accountWorlds(session, undefined, signal);
+      const { worlds } = page;
       if (!active()) return;
       if (!worlds.length) {
         body.replaceChildren(el('p', { role: 'status', text: t('No saved world details yet.') }));
         return;
       }
-      let at = 0;
+      let at = 0, cursor = page.next;
       const card = el('div', { 'aria-live': 'polite', 'aria-atomic': 'true' });
       const back = button(t('Back'), () => show(at - 1));
-      const next = button(t('Next'), () => show(at + 1));
+      const next = button(t('Next'), async () => {
+        if (!active() || next.hasAttribute('disabled')) return;
+        if (at + 1 < worlds.length) return show(at + 1);
+        if (!cursor) return;
+        // Read older facts only on request. Leave the current world in place on failure.
+        next.setAttribute('disabled', '');
+        back.setAttribute('disabled', '');
+        next.textContent = t('Loading the gallery…');
+        try {
+          const older = await api.accountWorlds(session, cursor, signal);
+          if (!active()) return;
+          if (older.next && older.next >= cursor) throw new Error('Invalid continuation.');
+          cursor = older.next;
+          worlds.push(...older.worlds);
+          show(Math.min(at + 1, worlds.length - 1));
+        } catch {
+          if (!active()) return;
+          show(at);
+          next.textContent = t('Try again');
+        }
+      });
       function show(/** @type {number} */ n) {
         if (!active() || n < 0 || n >= worlds.length) return;
         at = n;
         const { id, facts, root } = worlds[at];
-        card.replaceChildren(el('p', { class: 'progress', text: id + ' · ' + (at + 1) + ' / ' + worlds.length }), factsView(facts));
+        card.replaceChildren(el('p', { class: 'progress', text: id + ' · ' + (at + 1) + ' / ' + worlds.length + (cursor ? '+' : '') }), factsView(facts));
         if (root) card.append(el('p', { class: 'soft', text: '◈ ' + root + ' · ' + t('Wallet preview only. Nothing was minted.') }));
         back.toggleAttribute('disabled', at === 0);
-        next.toggleAttribute('disabled', at + 1 === worlds.length);
+        next.textContent = t('Next');
+        next.toggleAttribute('disabled', at + 1 === worlds.length && !cursor);
       }
       body.replaceChildren(card);
-      if (worlds.length > 1) body.append(el('div', { class: 'actions' }, [back, next]));
+      if (worlds.length > 1 || cursor) body.append(el('div', { class: 'actions' }, [back, next]));
       show(0);
     } catch { if (active()) body.replaceChildren(button(t('Try again'), load)); }
   };
