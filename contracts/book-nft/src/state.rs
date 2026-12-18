@@ -1,6 +1,6 @@
 use cw_storage_plus::Map;
 
-/// NFTs waiting for a MetaMask holder: token → SHA-256 of the holder's 20-byte address (not the address itself).
+/// Escrow lookup by token uses a labelled hash. The mint transaction publishes the full address.
 pub const ESCROW: Map<&str, [u8; 32]> = Map::new("escrow");
 /// Every MetaMask wallet that was ever minted to (by the same hash): one NFT per wallet, ever.
 pub const ETH_WALLETS: Map<&[u8], String> = Map::new("eth_wallets");

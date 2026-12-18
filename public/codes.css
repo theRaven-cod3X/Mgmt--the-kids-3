@@ -54,6 +54,8 @@ body.codes-body { height: auto; min-height: 100%; overflow: visible; }
 .codes .book h3 { margin: 6px 0 0; font-family: 'Fredoka', ui-rounded, sans-serif; font-size: 20px; }
 .codes .editions { margin: 8px 0 0; padding-inline-start: 1.2em; display: grid; gap: 6px; }
 .codes .book .bad { color: var(--stop); font-weight: 800; }
+#nft-privacy { margin-block: 16px; }
+#nft-get :is(button, input, select) { scroll-margin-block-end: 104px; }
 .codes .small { font-size: 14px; }
 /* the book NFTs: the shelves, and the card that asks for a pass code and MetaMask */
 .codes .shelf { margin: 10px 0 -6px; font-family: 'Fredoka', ui-rounded, sans-serif; font-size: 22px; }

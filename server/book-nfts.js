@@ -22,8 +22,8 @@
 // token is the NFT's id on the chain (cw721 token_id, ERC-721 tokenId as the same 128-bit number), so the code finds the
 // same NFT on the chain once the contract exists. The contract does not exist yet: BOOK_NFT_CONTRACT names it then.
 //
-// What is kept about a person: the wallet's public address, where the NFT goes, as for the DAO book before (MANUAL
-// section 5). It is never in a public answer, a log or the QR code. Nothing is logged at all.
+// The back office keeps the requesting address (MANUAL section 5). The public record, metadata and QR omit it,
+// but the mint transaction publishes it in full. A token or transaction ID links those views.
 import { createHash, randomBytes } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { checksumAddress, siweMessage, verifyEthSignature } from './eth.js';
@@ -127,7 +127,7 @@ export function recordOf(m, { lineage, below, contract, site }) {
     book: m.book,
     title: book ? book.title : m.book,
     edition: m.edition,
-    content: book && book.sha256 ? { sha256: book.sha256, pages: book.pages ?? null } : null, // the copy the NFT is made of; the file is not public
+    content: book && book.sha256 ? { sha256: book.sha256, pages: book.pages ?? null } : null, // public fingerprint, matchable against any identical copy
     parent: m.parent,
     lineage, // the parent first, then its parent, up to the original
     original: lineage.length ? lineage[lineage.length - 1] : m.token,
@@ -241,7 +241,7 @@ export function createBookNftApi({ office, send, bodyOf, tooMany, domain, site, 
         if (challenges.size >= 2000) challenges.delete(/** @type {string} */ (challenges.keys().next().value));
         const nonce = randomBytes(12).toString('hex'), at = now(), expires = at.getTime() + CHALLENGE_MS;
         const what = book.key === 'dao' ? `${book.title}, edition ${edition}` : book.title;
-        const statement = `I want ${what} as my one book NFT of the Game of Life${parent ? `, branched from NFT ${parent}` : ''}, sent to this wallet. This wallet gets no other. Signing costs nothing and moves no funds.`;
+        const statement = `I want ${what} as my one book NFT of the Game of Life${parent ? `, branched from NFT ${parent}` : ''}, sent to this wallet. This wallet gets no other. The site stores my address. Minting permanently publishes my full wallet address and book choice on the blockchain. Claiming links my Cosmos address. Signing costs nothing and moves no funds.`;
         const message = siweMessage({ domain, address: eth, statement, uri: `https://${domain}/books.html`, nonce, issuedAt: at.toISOString(), expiresAt: new Date(expires).toISOString() });
         challenges.set(nonce, { address, book: book.key, edition, parent, message, expires });
         return send(res, 200, { nonce, message, expiresAt: new Date(expires).toISOString() });

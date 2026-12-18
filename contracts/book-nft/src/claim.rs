@@ -21,7 +21,7 @@ pub fn decode_hex(hex: &str) -> Option<Vec<u8>> {
         .collect()
 }
 
-/// What the contract keeps of a MetaMask wallet: SHA-256 of a fixed label and its 20 bytes.
+/// Deterministic lookup key. Anyone can hash a known wallet. Mint publishes the full address.
 pub fn eth_key(address: &[u8; 20]) -> [u8; 32] {
     let mut data = b"violent-night-book-nft/eth:v1:".to_vec();
     data.extend_from_slice(address);

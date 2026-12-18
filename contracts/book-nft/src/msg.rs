@@ -11,7 +11,7 @@ pub struct InstantiateMsg {
     pub minter: String,
 }
 
-/// What every book NFT carries on the chain. No address and nothing about a person: only the book and its line.
+/// Metadata omits the wallet field. The public mint transaction links the book and token to the wallet.
 #[cw_serde]
 pub struct BookMeta {
     /// The book's key in the catalogue (BOOKS in public/config.js).
@@ -21,7 +21,7 @@ pub struct BookMeta {
     pub parent: Option<String>,
     /// 0 for an original, the parent's generation plus one for a branch. Worked out by the contract, never typed.
     pub generation: u32,
-    /// The SHA-256 of the copy the NFT is made of, when the catalogue has it.
+    /// A public SHA-256 fingerprint, matchable against any identical copy of the book.
     pub content_sha256: Option<String>,
 }
 
@@ -29,7 +29,7 @@ pub struct BookMeta {
 #[cw_serde]
 pub enum ExecuteMsg {
     /// The minter only. Exactly one of `owner` (a Cosmos address, which gets the NFT) or `eth_owner` (a MetaMask
-    /// 0x address: the NFT waits in the contract until that wallet claims it).
+    /// 0x address: the NFT waits in the contract until that wallet claims it). Either address is public.
     Mint {
         token_id: String,
         owner: Option<String>,
