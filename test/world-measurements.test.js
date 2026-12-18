@@ -38,3 +38,27 @@ test('unexpected fields and inconsistent measurements do not transfer into priva
     assert.equal(measureWorld({ ...g, ...change }), null);
   }
 });
+
+test('historic proof, parent position and private measurements survive the shorter game rule', async () => {
+  const { endOf } = await import('../server/server.js');
+  const { endState, replayCap } = await import('../public/life.js');
+  const { proveGame } = await import('../public/consensus.js');
+  const drawing = '010000000010000011100000'.padEnd(64, '0');
+  const cells = place(fromDigits(drawing), fromDigits(big), 1);
+  const old = createWorld(cells, 32, 33).finish();
+  const prior = { ...g, small: drawing, team: 'red', generations: old.gen, levels: mosaic(old),
+    worldFacts: { schema: 1, ...worldFacts(old, cells) } };
+  prior.proof = gameProof(prior);
+  assert.equal(old.gen, 33);
+  assert.notDeepEqual(endState(old), endState(createWorld(cells).finish()));
+  assert.equal(endOf(prior), endState(old));
+  assert.ok(measureWorld(prior));
+  assert.equal(proveGame({ small: drawing, big, claimed: { generations: 33, alive: true } }).ok, false);
+  for (const level of [0, 1, 2]) {
+    const now = 24 << level, then = 33 << level;
+    assert.equal(replayCap(level, now), now);
+    assert.equal(replayCap(level, now + 1), then);
+    assert.equal(replayCap(level, then), then);
+    assert.equal(replayCap(level, then + 1), now);
+  }
+});

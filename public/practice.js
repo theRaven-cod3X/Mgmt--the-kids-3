@@ -1,5 +1,5 @@
 // One unsaved drawing. Only the preview engine knows when it has ended.
-import { CAP, createPreview, population } from './life.js';
+import { generationLimit, createPreview, population } from './life.js';
 import { t } from './i18n.js';
 
 const SIZE = 8;
@@ -32,7 +32,7 @@ export class PracticeRound {
     if (!this.run) this.guess = this.guess === lives ? null : lives;
   }
   play() {
-    if (this.guess !== null && !this.run) this.run = createPreview(this.drawing, SIZE, CAP);
+    if (this.guess !== null && !this.run) this.run = createPreview(this.drawing, SIZE);
     return this.run;
   }
   retry() {
@@ -144,7 +144,7 @@ export function mountPractice(host, { choose, create, home }) {
     // On a short screen the drawing may have scrolled away while the player was deciding.
     play.scrollIntoView({ block: 'end' });
   }, 'btn practice-play');
-  const instruction = element('p', 'practice-instruction', t('Draw on the {n} by {n} square', { n: SIZE }));
+  const instruction = element('p', 'practice-instruction', t('Draw on the {n} by {n} square', { n: SIZE }) + ' · ' + t('Up to {n} generations', { n: generationLimit(SIZE) }));
   controls.append(instruction, result, choices, counter, play);
   const actions = element('div', 'practice-actions');
   actions.append(button(t('Choose player'), choose), button(t('New player'), create), button(t('Home'), home));

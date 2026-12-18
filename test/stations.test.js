@@ -44,7 +44,7 @@ test('every challenge can be met by a real world, measured like any other', () =
     '07': board(['###']), // a blinker
     '08': merge(board(['##', '##'], [2, 2]), board(['.##.', '#..#', '.##.'], [12, 2]), board(['###'], [22, 20])), // block, beehive, blinker
     '09': board(['.##', '##.', '.#.'], [14, 14]),
-    // a big, busy drawing touches a quarter of the board within the 33 generations
+    // a big, busy drawing touches a quarter of the board within the 24 generations
     '10': board(['#.##.#..##.#.###', '##..#.##..#.#..#', '.#.##..#.##..##.', '#..#.##.#..##.#.', '.##..#.#.##..#.#', '#.#.##..#..#.##.', '..##.#.##.#..#.#', '#.#..##..#.##..#',
       '.#.##.#.#..#.##.', '##..#..##.#.#..#', '.#.#.##..#.##.#.', '#..##.#.##..#.##', '.##.#..#..##.#..', '#.#..##.#.#..##.', '.#.##..#.##.#..#', '#..#.##.#..#.##.'], [8, 8]),
   };

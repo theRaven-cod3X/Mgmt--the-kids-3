@@ -125,7 +125,7 @@ const EMPTY16 = '0'.repeat(256);
 const truth = (small) => { const run = createRun(fromDigits(small), fromDigits(EMPTY16)).finish(); return { alive: run.alive === true, generations: run.gen, ending: run.ending }; };
 const BLOCK = drawing([[3, 3], [4, 3], [3, 4], [4, 4]]); // still at once
 const BLINKER = drawing([[2, 3], [3, 3], [4, 3]]); // repeats after two
-const TEE = drawing([[2, 2], [3, 2], [4, 2], [3, 3]]); // a T of four: it grows into a traffic light of four blinkers, and settles last within the 33 generations
+const TEE = drawing([[2, 2], [3, 2], [4, 2], [3, 3]]); // a T of four: it grows into a traffic light of four blinkers, and settles last within the 24 generations
 
 test('the long life: the chain replays every entry; the longest life that settles wins, and a lie counts for nothing', () => {
   const w = gamesWindow(GENESIS, 0), at = w.opens + DAY;

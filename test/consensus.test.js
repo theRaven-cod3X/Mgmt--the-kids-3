@@ -133,11 +133,11 @@ test('proof of game for a continued world: the earlier world’s end is part of 
 
 test('big worlds cost more to replay, so fewer fit in a block', () => {
   assert.equal(replayWork(0), CLASSIC_WORK);
-  assert.equal(replayWork(0), 33_792, '1,024 cells for 33 generations');
+  assert.equal(replayWork(0), 24_576, '1,024 cells for 24 generations');
   assert.equal(replayWork(1), 8 * replayWork(0));
   assert.equal(replayWork(2), 64 * replayWork(0));
-  assert.equal(fitsBlock(Array(2959).fill(0)), true);
-  assert.equal(fitsBlock(Array(2960).fill(0)), false);
-  assert.equal(fitsBlock(Array(46).fill(2)), true);
-  assert.equal(fitsBlock(Array(47).fill(2)), false);
+  assert.equal(fitsBlock(Array(4069).fill(0)), true);
+  assert.equal(fitsBlock(Array(4070).fill(0)), false);
+  assert.equal(fitsBlock(Array(63).fill(2)), true);
+  assert.equal(fitsBlock(Array(64).fill(2)), false);
 });
