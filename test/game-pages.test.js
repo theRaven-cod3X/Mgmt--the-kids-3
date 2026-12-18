@@ -135,4 +135,16 @@ test('a stopped reader requests no more batches and a stale cursor fails closed'
   await assert.rejects(pages.next(), /Invalid game page/);
   const overlap = gamePages(async () => [first, { ...first, id: id(0) }], 2, () => false, first);
   await assert.rejects(overlap.next(), /Invalid game page/);
+  const shuffled = gamePages(async () => [4, 2, 3, 1].map(n => ({ id: id(n), createdAt: at })), 4, () => false);
+  await assert.rejects(shuffled.next(), /Invalid game page/);
+});
+
+test('a fast store lets a disconnect interrupt a long scan between batches', async () => {
+  let stopped = false, reads = 0;
+  const read = async () => {
+    if (++reads === 1) setImmediate(() => { stopped = true; });
+    return reads <= 100 ? [{ id: id(101 - reads), createdAt: at }] : [];
+  };
+  for await (const batch of gamePages(read, 1, () => stopped)) assert.equal(batch.length, 1);
+  assert.equal(reads, 1);
 });
