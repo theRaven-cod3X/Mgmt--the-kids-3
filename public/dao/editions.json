@@ -1,6 +1,19 @@
 {
-  "latest": "ef57faa0b8df",
+  "latest": "bf76441c002e",
   "editions": [
+    {
+      "edition": "bf76441c002e",
+      "date": "2026-12-18",
+      "file": "the-dao-book-bf76441c002e.pdf",
+      "sha256": "820d46b0cb88e715395943699ababd8006cb46ee60e7d4aa81ac3fdcf8ce5a02",
+      "pages": 24,
+      "sources": [
+        "docs/CHARTER.md",
+        "docs/TOKENOMICS.md",
+        "docs/CHAIN.md"
+      ],
+      "changes": "Update the replay budget for the new doubling rule. The two previews run for up to 6 and 12 generations. The combined board runs for up to 24, then 48 and 96 on larger boards. Existing game proofs and past editions stay unchanged."
+    },
     {
       "edition": "ef57faa0b8df",
       "date": "2026-12-16",
