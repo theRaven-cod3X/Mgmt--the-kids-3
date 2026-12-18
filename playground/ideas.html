@@ -17,9 +17,8 @@
   <header class="top">
     <div class="pip" id="pip"></div>
     <h1>Pip’s idea box</h1>
+    <p class="vn-note"><span>Pip the Bot is coming.</span></p>
   </header>
-  <p class="vn-note">Pip the Bot is coming.</p>
-  <p class="season" id="season"></p>
   <p class="says" id="says" role="status">Welcome! What would you like Pip to try?</p>
   <noscript><p>Try it on paper. Draw your idea for Pip and add your favourite animal. You can show it to a grown-up.</p></noscript>
   <section id="kids-shelf" hidden aria-labelledby="kids-title">
@@ -33,9 +32,9 @@
     </fieldset>
     <p class="hint">Draw your idea: tap the squares.</p>
     <div id="sketch"></div>
-    <label class="idea-words" for="idea-words">My idea in a few words</label>
+    <label class="idea-words" for="idea-words">My idea in a few words <span id="idea-count" aria-hidden="true"></span></label>
     <textarea id="idea-words" maxlength="140" rows="3" autocomplete="off" spellcheck="false" autocorrect="off" aria-describedby="idea-safe"></textarea>
-    <p class="soft" id="idea-safe">Please don't write your name, your school or where you live. Pip only needs the idea.</p>
+    <p class="soft" id="idea-safe"><span class="sr">Up to 140 characters. </span>Please don't write your name, your school or where you live. Pip only needs the idea.</p>
     <div class="controls">
       <button class="btn go" id="make-card" data-tip="Turn your drawing and sticker into a postcard." type="button">Make my postcard</button>
       <button class="btn cancel" id="new-idea" data-tip="Clear your drawing and words." type="button">Start again</button>
@@ -48,6 +47,7 @@
       <p><b>Show it to a grown-up.</b> Your postcard stays on this device.</p>
     </div>
   </section>
+  <p class="season" id="season"></p>
   <nav class="map" aria-label="Pip's places">
     <a href="https://malign.io">Mars</a>
     <a href="https://malign.me">Garden</a>
