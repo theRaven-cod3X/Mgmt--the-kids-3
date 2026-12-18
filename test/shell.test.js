@@ -79,7 +79,7 @@ test('credits keep their order and can be read, paused, replayed or closed witho
   const js = read('playground/shell.js'), css = read('playground/shell.css');
   const roll = js.slice(js.indexOf('const ROLL'));
   assert.match(roll, /John Conway, 1970[\s\S]*SAUL[\s\S]*RTPP 🙏❤️[\s\S]*After the credits[\s\S]*Beep: …I bet the other way\./);
-  assert.doesNotMatch(roll, /https?:|gameoflife/, 'the credits link nowhere');
+  assert.doesNotMatch(roll, /https?:|gameoflife|location\.assign|\.click\(/, 'no independent URLs or automatic departures in the credits');
   assert.match(css, /\.vn-roll-window \{[^}]*overflow-y: auto/);
   assert.match(roll, /'vn-roll-window', role: 'region', tabindex: '0'/);
   assert.match(roll, /'pointerdown', 'wheel', 'focus', 'keydown'.*reader\.addEventListener\(event, pause/);
@@ -87,6 +87,18 @@ test('credits keep their order and can be read, paused, replayed or closed witho
   assert.match(roll, /cancelAnimationFrame\(frame\)/);
   assert.match(roll, /'Back to top' : 'Replay'/);
   assert.match(roll, /creditsButton\.focus\(/);
+});
+
+test('the last credit invites readers to an existing Heroes stop and keeps youth credits link-free', () => {
+  const js = read('crossroads/shell.js'), css = read('crossroads/shell.css');
+  assert.match(js, /const GALLERY = 'https:\/\/malign\.io\/heroes\.html'/);
+  assert.match(js, /const heroStop = !native && links\.find\(a => a\.href === GALLERY\)/);
+  const roll = js.slice(js.indexOf('const ROLL'));
+  assert.match(roll, /Beep: …I bet the other way\.[\s\S]*const invitation = heroStop && el\('a'/);
+  assert.match(roll, /age === 'kids' \|\| age === 'teens'[\s\S]*invitation\.remove\(\)[\s\S]*else \{\s*invitation\.setAttribute\('href', heroStop\.href\)/);
+  assert.match(roll, /addEventListener\('hashchange', syncMotion\)/);
+  assert.match(roll, /removeEventListener\('hashchange', syncMotion\)/);
+  assert.match(css, /prefers-reduced-motion: no-preference[^{}]*\{\s*body:not\(\.vn-larger\) \.vn-lit \.vn-roll-stars/);
 });
 
 test('Pip’s map: one island for each age, and the kids’ and teens’ islands lead only to their own places', () => {
