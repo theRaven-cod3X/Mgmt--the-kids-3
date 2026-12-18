@@ -100,10 +100,14 @@ test('anonymous shares, other origins and legacy youth answers cannot save addit
     [session, undefined, '16-17'], [session, undefined, 'unknown'],
   ]) {
     const result = await pipPost(api, '/mosaics', { ...block, answers: { ageGroup } }, token, origin);
-    if (result.status === 403) continue;
+    if (token) {
+      assert.equal(result.status, 403);
+      continue;
+    }
     assert.equal(result.status, 201);
     assert.equal(Object.hasOwn(await store.getGame((await result.json()).id), 'worldFacts'), false);
   }
+  assert.equal((await store.listGames()).length, 1, 'only the adult anonymous fixture was stored');
 });
 
 test('SQLite opens legacy games without backfilling metadata or altering fingerprints', async t => {

@@ -537,7 +537,15 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
       if (tooMany(req)) return send(res, 429, { error: 'Too many games at once. Try again in a minute.' });
       const body = await bodyOf(req, res);
       if (!body) return;
-      // Who is asking comes first, and what they sent second. Only then is any work done.
+      const answers = /** @type {Body} */ (body.answers && typeof body.answers === 'object' ? body.answers : {});
+      const site = adultOrigin(req.headers.host);
+      const ageGroup = oneOf(AGE_GROUPS, answers.ageGroup);
+      // A youth origin or explicit youth answer ends the request before any write or AI call.
+      // Older API clients may omit Origin. Their games cannot add profile measurements.
+      if (!site || (origin && origin !== site && !APP_ORIGINS.has(origin)) ||
+          (answers.ageGroup !== undefined && (!ageGroup || ageGroup === '16-17'))) {
+        return send(res, 403, { error: 'Sharing is for players aged 18 or over in the adult game.' });
+      }
       // Only registered players' games are kept (requireAccount). Their tag, number and team come from the account, not the browser.
       const signedIn = await accounts.fromRequest(req);
       if (requireAccount && !signedIn) return send(res, 401, { error: 'Sign in to share your games. Without an account they stay on your device.' });
@@ -574,7 +582,6 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
       const start = parent ? placeContinued(fromDigits(/** @type {string} */ (endOf(parent))), fromDigits(body.small), fromDigits(body.big), level, color)
         : place(fromDigits(body.small), fromDigits(body.big), color);
       const run = /** @type {FinishedWorld} */ (createWorld(start, size, cap).finish());
-      const answers = /** @type {Body} */ (body.answers && typeof body.answers === 'object' ? body.answers : {});
       // A wallet is kept with a registered player's game only when the account proved it with a signature (by joining
       // the DAO). Typing someone else's address proves nothing.
       const claimed = account(body.wallet);
@@ -588,17 +595,14 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
       /** @type {Omit<Game, 'proof'> & { proof?: string }} */
       const game = {
         id: newGameId(), small: body.small, big: body.big, guess: /** @type {string} */ (body.guess), alive: run.alive, right: (body.guess === 'lives') === run.alive,
-        generations: run.gen, levels: mosaic(run), ageGroup: oneOf(AGE_GROUPS, answers.ageGroup), wallet, deleteHash: sha(token), createdAt: now().toISOString(),
+        generations: run.gen, levels: mosaic(run), ageGroup, wallet, deleteHash: sha(token), createdAt: now().toISOString(),
         tag, value: oneOf(VALUES, answers.value), crypto: !!wallet, isPublic: !!publicName, publicName,
         parentId: parent ? parent.id : null, level, size, team, userId, end: endState(run),
       };
       game.proof = gameProof(game);
       // Share is a per-result action in the adult game. An age answer is optional.
-      // Do not retain extra facts for anonymous uploads or a legacy youth age band.
       const facts = worldFacts(run, start);
-      const site = adultOrigin(req.headers.host);
-      if (signedIn && site && (origin === site || APP_ORIGINS.has(origin)) &&
-          (answers.ageGroup === undefined || (game.ageGroup && game.ageGroup !== '16-17'))) {
+      if (signedIn && (origin === site || APP_ORIGINS.has(origin))) {
         game.worldFacts = { schema: 1, ...facts };
       }
       try { await store.saveGame(/** @type {Game} */ (game)); } catch { return send(res, 503, { error: 'The game could not be saved right now. It is kept on your device.' }); }
