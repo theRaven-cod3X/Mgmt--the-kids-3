@@ -92,7 +92,7 @@ test('the forum’s and the guide’s demos: plain pages for adults that say the
     assert.doesNotMatch(html, /href="https:\/\/(forum|wiki)\.gameoflife\.digital/, `${f}: no link to the real places until they run`);
   }
   assert.match(read('public/community.html'), /href="forum\.html".*href="wiki\.html"/);
-  assert.match(read('public/app.js'), /el\('a', \{ href: 'community\.html', 'data-tip': t\(handbookText\('nav\.community'\)\) \}/);
+  assert.ok(read('public/app.js').includes("href: 'community.html' + (store.slow() ? '?slow=1' : ''), 'data-tip': t(handbookText('nav.community'))"));
   assert.match(read('crossroads/music.html'), /<h2 id="memes-title">Memes<\/h2>/);
 });
 

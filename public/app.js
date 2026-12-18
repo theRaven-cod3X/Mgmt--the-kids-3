@@ -1396,7 +1396,7 @@ function chrome(route) {
   $('nav').replaceChildren(...items.filter(([r]) => isAdult(me) || !['inbox', 'donate'].includes(r)).map(([r, label]) => el('a', { href: '#' + (r === 'play' ? playRoute : r), 'aria-current': r === route ? 'page' : null, 'data-tip': t(handbookText('nav.' + r)) }, [el('span', { class: 'nav-icon', 'aria-hidden': 'true', text: NAV_ICON[r] }), label,
     r === 'inbox' ? el('span', { class: 'inbox-badge', hidden: true, 'aria-label': t('new messages') }) : null])),
     // The community: the forum and the guide, on their own page for adults (community.html), with their demos until they run.
-    el('a', { href: 'community.html', 'data-tip': t(handbookText('nav.community')) }, [el('span', { class: 'nav-icon', 'aria-hidden': 'true', text: '🏛️' }), t('Community')]));
+    el('a', { href: 'community.html' + (store.slow() ? '?slow=1' : ''), 'data-tip': t(handbookText('nav.community')) }, [el('span', { class: 'nav-icon', 'aria-hidden': 'true', text: '🏛️' }), t('Community')]));
   drawPipBot();
   const night = document.documentElement.dataset.theme === 'night';
   const themeButton = el('button', { class: 'theme', type: 'button', 'aria-label': night ? t('Switch to day') : t('Switch to night'), title: night ? t('Switch to day') : t('Switch to night'),
@@ -1817,15 +1817,28 @@ const pages = {
     // The little book opens at its own "How to play" page for more; every button is explained there too.
     const steps = /** @type {[string, string][]} */ ([['draw', t('Draw on the small square')], ['wake', t('Wake it up')], ['prophecy', t('Make your prophecy')], ['watch', t('Watching it play out')]]);
     const howto = el('section', { class: 'howto', 'aria-labelledby': 'howto-title' }, [
-      el('nav', { class: 'guides', 'aria-label': t('Discover') }, [
-        el('a', { class: 'how', href: SITES.crossroads + '/music.html#view-' + (store.slow() ? 'seniors' : 'adults'), text: t('Pip’s music') }),
-        el('a', { class: 'how', href: '#credits', text: t('Credits') }),
-        el('a', { class: 'how', href: '#friends', text: t('Unsung Heroes') }),
-        el('a', { class: 'how', href: '#games', text: t('Pip’s games') }),
-        installKind() === 'prompt' ? el('button', { class: 'how install', type: 'button', text: t('Install the game'), onclick: async () => { await install(); render(); } }) : null,
-      ]),
       el('h2', { id: 'howto-title' }, el('a', { href: '#howto', text: t('How to play') })),
       el('ol', { class: 'howto-steps' }, steps.map(([art, words], i) => el('li', {}, [el('span', { class: 'howto-no', 'aria-hidden': 'true', text: String(i + 1) }), el('span', { class: 'howto-art', html: sketch(art) }), el('span', { class: 'howto-words', text: words })]))),
+    ]);
+    const age = store.slow() ? 'seniors' : 'adults', reading = store.slow() ? '?slow=1' : '';
+    /** @param {Parameters<typeof icon>[0]} art @param {string} label @param {string} href */
+    const destination = (art, label, href) => el('a', { class: 'how', href, rel: 'noreferrer', 'data-tip': label },
+      [el('span', { html: icon(art), 'aria-hidden': 'true' }), label]);
+    const guides = el('nav', { class: 'guides', 'aria-label': t('Discover') }, [
+      el('section', {}, [
+        el('h2', { text: t('Games') }),
+        destination('gamepad', t('Pip’s games'), '#games'),
+        destination('gallery', t('Gallery'), '#gallery'),
+        destination('scores', t('Leaderboard'), '#leaderboard'),
+        destination('people', t('Community'), 'community.html' + reading),
+      ]),
+      el('section', {}, [
+        el('h2', { text: t('Discover') }),
+        destination('note', t('Pip’s music'), SITES.crossroads + '/music.html#view-' + age),
+        destination('heart', t('Unsung Heroes'), '#friends'),
+        destination('film', t('Credits'), '#credits'),
+        destination('compass', t('Map'), SITES.crossroads + '/map.html#' + age),
+      ]),
     ]);
     const tour = el('button', { type: 'button', class: 'home-tour', 'data-tip': t(handbookText('start.tour')), onclick: () => runTour('home') },
       [el('span', { html: icon('compass'), 'aria-hidden': 'true' }), t('Take a tour')]);
@@ -1844,7 +1857,8 @@ const pages = {
           returning ? el('span', { text: t('Pip the Bot is coming.') }) : null, tour, film,
         ]),
       ]),
-      howto,
+      el('div', { class: 'home-library' }, [howto, guides]),
+      installKind() === 'prompt' ? el('button', { class: 'btn install', type: 'button', text: t('Install the game'), onclick: async () => { await install(); render(); } }) : null,
       el('p', { class: 'season' }, seasonWords()),
     ]);
   },

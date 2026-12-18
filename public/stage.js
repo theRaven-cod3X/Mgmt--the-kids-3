@@ -12,6 +12,11 @@ const paths = {
   note: 'M9 17V5l11-2v12M9 9l11-2M9 17c0 4-7 5-7 1s7-5 7-1M20 15c0 4-7 5-7 1s7-5 7-1',
   close: 'M6 6l12 12M6 18L18 6',
   home: 'M3 11l9-8 9 8v10h-6v-7H9v7H3z',
+  gallery: 'M4 4h16v16H4zM4 16l5-5 4 4 3-3 4 4M15 8h.1',
+  scores: 'M3 20h18M5 16v-6h3v6m3 0V4h3v12m3 0v-3h3v3',
+  people: 'M13 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0M2 20c0-7 14-7 14 0M17 5a4 4 0 0 1 0 7m1 3q4 1 4 5',
+  gamepad: 'M6 6h12c2 0 3 3 4 10 0 4-3 4-6-1H8c-3 5-6 5-6 1 1-7 2-10 4-10M6 10h4m-2-2v4m7-1h.1M18 9h.1',
+  heart: 'M12 20 4 12C-2 5 7 0 12 7c5-7 14-2 8 5z',
 };
 /** @param {keyof typeof paths} key */
 export const icon = key => '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + paths[key] + '"/></svg>';
