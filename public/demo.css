@@ -1,8 +1,8 @@
 /* The forum's and the guide's demos (forum.html, wiki.html): what the community will look like, filled with sample
    posts and a sample article that explain the project, until the real forum and wiki run (COMMUNITY_OPEN). Pages for
    grown-ups on the adults' site, outside the game's frame, so they scroll like any page. Nothing here is sent. */
-html:has(.demo-body) { height: auto; }
-body.demo-body { height: auto; min-height: 100%; overflow: visible; }
+html:has(.demo-body) { height: auto; scroll-padding-block: 12px calc(80px + env(safe-area-inset-bottom)); }
+body.demo-body { height: auto; min-height: 100%; overflow: visible; overflow-wrap: anywhere; }
 .demo { max-width: 980px; margin: 0 auto; padding: calc(16px + env(safe-area-inset-top)) clamp(14px, 4vw, 32px) calc(40px + env(safe-area-inset-bottom)); }
 .demo-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding-bottom: 12px; border-bottom: 2px solid var(--ink); }
 .demo-brand { display: flex; align-items: center; gap: 10px; font-family: 'Fredoka', ui-rounded, sans-serif; font-weight: 600; font-size: 24px; color: var(--ink); text-decoration: none; }
@@ -15,10 +15,21 @@ body.demo-body { height: auto; min-height: 100%; overflow: visible; }
 .demo h1 { font-size: clamp(30px, 7vw, 44px); line-height: 1.1; margin: 8px 0; }
 .demo a { color: var(--sea); }
 .demo .demo-tabs a, .demo .demo-brand { color: var(--ink); }
+.demo .demo-skip { position: absolute; inset-inline-start: 16px; top: 0; transform: translateY(-150%); z-index: 2; padding: 10px 16px; border-radius: 12px; background: var(--paper); font-weight: 800; }
+.demo .demo-skip:focus { transform: translateY(12px); }
 .demo .demo-tabs a[aria-current="page"] { color: var(--marble); }
-.demo :focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.demo :focus-visible { outline: 3px solid var(--sea-deep); outline-offset: 3px; }
+/* Long pages keep their index close. Leave short screens and zoomed text room to scroll freely. */
+.demo-jumps { display: flex; flex-wrap: wrap; gap: 2px; padding: 4px; background: var(--ink); border-radius: 14px; }
+.demo .demo-jumps a { flex: 1 1 auto; min-height: 44px; padding: 0 6px; display: grid; place-items: center; border-radius: 10px; color: var(--marble); font-weight: 800; text-underline-offset: .2em; }
+.demo-jumps a:is(:hover, :focus-visible) { background: var(--sand); color: var(--ink); outline-offset: -3px; }
+@media (min-height: 540px) and (min-width: 320px) {
+  .demo-jumps { position: sticky; inset-block-start: env(safe-area-inset-top); z-index: 1; }
+  html:has(.demo-jumps) { scroll-padding-block-start: calc(68px + env(safe-area-inset-top)); }
+}
 /* the forum */
-.f-cats { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; margin: 14px 0; padding: 0; list-style: none; }
+#adults > h2:not(.f-age-title) { margin: 24px 0 12px; }
+.f-cats { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 10px; margin: 14px 0; padding: 0; list-style: none; }
 .f-cats li { padding: 10px 12px; border: 2px solid var(--ink); border-inline-start-width: 8px; border-radius: 12px; background: var(--paper); }
 .f-cats b { display: block; } .f-cats small { color: var(--soft); }
 .f-cat-news { border-inline-start-color: #E39B1C !important; } .f-cat-game { border-inline-start-color: #1F7A45 !important; } .f-cat-places { border-inline-start-color: #F2A33A !important; }
@@ -30,6 +41,9 @@ body.demo-body { height: auto; min-height: 100%; overflow: visible; }
 .f-topic > summary b { font-size: 18px; }
 .f-topic > summary small { grid-column: 1; color: var(--soft); }
 .f-topic > summary .f-replies { grid-row: 1 / 3; grid-column: 2; font-weight: 800; color: var(--soft); text-align: center; }
+.f-replies::after { content: ''; display: block; width: 9px; height: 9px; margin: 3px auto 6px; border: solid var(--sea); border-width: 0 3px 3px 0; transform: rotate(45deg); }
+.f-topic[open] .f-replies::after { transform: translateY(4px) rotate(225deg); }
+.f-topic > summary:hover { background: var(--sand); border-radius: 12px; }
 .f-topic[open] > summary { border-bottom: 2px solid var(--line); }
 .f-post { display: grid; grid-template-columns: 44px 1fr; gap: 10px; padding: 12px 14px; }
 .f-post + .f-post { border-top: 1px solid var(--line); }
@@ -41,10 +55,7 @@ body.demo-body { height: auto; min-height: 100%; overflow: visible; }
 .w-layout { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 24px; margin-top: 12px; }
 .w-side { font-size: 15px; } .w-side h2 { font-size: 15px; margin: 14px 0 4px; color: var(--soft); text-transform: uppercase; letter-spacing: 0.06em; }
 .w-side ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
-.w-tabs { display: flex; gap: 2px; border-bottom: 2px solid var(--ink); }
-.w-tabs span { padding: 6px 12px; border: 2px solid var(--ink); border-bottom: 0; border-radius: 10px 10px 0 0; font-weight: 800; font-size: 14px; background: var(--sand); }
-.w-tabs span.on { background: var(--paper); }
-.w-article { padding: 14px 18px 18px; border: 2px solid var(--ink); border-top: 0; border-radius: 0 0 14px 14px; background: var(--paper); line-height: 1.55; }
+.w-article { padding: 14px 18px 18px; margin-top: 10px; border: 2px solid var(--ink); border-radius: 14px; background: var(--paper); line-height: 1.55; }
 .w-article h2 { font-size: 26px; margin: 26px 0 6px; padding-bottom: 4px; border-bottom: 1px solid var(--line); }
 .w-article h3 { font-size: 20px; margin: 18px 0 4px; }
 .w-from { color: var(--soft); font-size: 14px; margin: 0 0 10px; }
@@ -52,11 +63,17 @@ body.demo-body { height: auto; min-height: 100%; overflow: visible; }
 .w-box p { margin: 0; padding: 8px 12px; background: var(--ink); color: var(--marble); font-weight: 800; text-align: center; }
 .w-box dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 10px; margin: 0; padding: 10px 12px; }
 .w-box dt { font-weight: 800; } .w-box dd { margin: 0; }
-.w-toc { display: inline-block; margin: 6px 0 10px; padding: 10px 16px; border: 2px solid var(--line); border-radius: 12px; background: var(--marble); }
+.w-toc { display: inline-block; max-width: 100%; margin: 10px 0; padding: 10px 16px; border: 2px solid var(--line); border-radius: 12px; background: var(--marble); }
 .w-toc b { display: block; margin-bottom: 4px; } .w-toc ol { margin: 0; padding-inline-start: 22px; }
-.w-article table { border-collapse: collapse; margin: 8px 0; } .w-article th, .w-article td { border: 1px solid var(--line); padding: 4px 10px; text-align: start; }
+.w-table { overflow-x: auto; margin: 8px 0; }
+.w-table table { overflow-wrap: normal; border-collapse: collapse; }
+.w-table th, .w-table td { border: 1px solid var(--line); padding: 4px 10px; text-align: start; }
+.w-table th { background: var(--sand); }
+.w-table tr:focus-within { background: var(--marble); }
+.w-table a { display: inline-flex; align-items: center; min-height: 44px; }
+.w-article h2:target, .demo > section > h2:target { text-decoration: underline var(--gold) 3px; text-underline-offset: .16em; }
 .demo-foot { margin-top: 24px; font-size: 14px; color: var(--soft); }
-@media (max-width: 720px) { .w-layout { grid-template-columns: 1fr; } .w-side { order: 2; } .w-box { float: none; margin: 0 0 12px; width: 100%; } }
+@media (max-width: 900px) { .w-layout { grid-template-columns: minmax(0, 1fr); } .w-side { order: 2; } .w-box { float: none; margin: 0 0 12px; width: 100%; } }
 .codes-sign { font-family: 'Fredoka', ui-rounded, sans-serif; font-style: italic; font-size: 22px; display: flex; align-items: center; gap: 12px; margin: 0; }
 .codes-sign .wolf { width: 44px; height: 44px; display: block; flex: none; }
 .f-ages { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 6px; }
@@ -87,21 +104,25 @@ body.demo-body { height: auto; min-height: 100%; overflow: visible; }
 .p-next { background: #1F7A45; border: 2px solid #14532F; color: #FFFFFF !important; }
 .p-all { width: 64px; height: 64px; padding: 0 !important; border-radius: 50% !important; border: 3px solid var(--ink); background: var(--paper); font-size: 28px; }
 .f-patron { font-size: 15px; font-weight: 700; }
-@media (max-width: 480px) { .p-hero { flex-direction: column; align-items: flex-start; } }
+@media (max-width: 480px) {
+  .p-hero { flex-direction: column; align-items: flex-start; }
+  .p-bar { grid-template-columns: auto 48px auto; gap: 6px; }
+  .p-bar a { padding: 6px 4px; gap: 3px; }
+  .p-bar .p-all { width: 48px; min-height: 48px; height: 48px; }
+  .f-post { display: block; }
+  .f-post .f-face { float: inline-start; margin-inline-end: 10px; }
+  .f-post :is(ul,ol), .w-article :is(ul,ol) { padding-inline-start: 1.15em; }
+  .w-words { grid-template-columns: 1fr; }
+  .w-words dd { margin-block-end: 10px; }
+}
 .p-grid + .actions { margin-top: 16px; }
 /* the field rooms' index: every room one tap away, and the room you jumped to stands out */
 .f-jump { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 14px; }
-.f-jump a { min-height: 40px; display: inline-flex; align-items: center; padding: 0 10px; border: 2px solid var(--ink); border-radius: 999px; background: var(--paper); color: var(--ink) !important; font-size: 14px; font-weight: 700; text-decoration: none; }
+.f-jump a { min-height: 44px; display: inline-flex; align-items: center; padding: 0 10px; border: 2px solid var(--ink); border-radius: 999px; background: var(--paper); color: var(--ink) !important; font-size: 14px; font-weight: 700; text-decoration: none; }
 .f-jump a:hover { background: var(--sand); }
 .f-rooms li { scroll-margin-top: 16px; }
 .f-rooms li:target .f-topic { box-shadow: 0 0 0 4px var(--gold); }
-/* the guide on a phone: the article never runs off the screen (a wide table scrolls inside itself), and the side
-   links are big enough to tap */
-@media (max-width: 720px) {
-  .w-layout { grid-template-columns: minmax(0, 1fr); }
-  .w-seats, .w-stations, .w-layout table { display: block; max-width: 100%; overflow-x: auto; }
-  .w-side a, .w-toc a { display: inline-flex; align-items: center; min-height: 40px; }
-}
+.w-side a, .w-toc a { display: inline-flex; align-items: center; min-height: 44px; }
 /* the patrons' trail of crumbs */
 .p-crumbs ol { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; font-size: 15px; font-weight: 800; }
 .p-crumbs li + li::before { content: '›'; margin: 0 8px; opacity: 0.6; }
