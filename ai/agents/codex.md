@@ -302,3 +302,19 @@ The JSON contains signed public simulation blocks. Never share validator
 homes or roll back vote locks. Real consensus, chain provenance, key rotation,
 recovery, independent operators and DAO review remain separate launch work.
 No change to the live chain design, player data, game rewards or wallets.
+
+## Validator rehearsal follow-up
+
+Read docs/VALIDATOR-REHEARSAL.md. tools/life-consensus is an optional,
+test-only Go module. It runs four CometBFT peers on one machine with Node
+applications over pipes. Voting power changes at H+2 there and H+1 in
+the workshop. Align these with SDK staking before any real integration.
+The work certificates are precomputed, so the outage test covers consensus
+and replay only. Never reuse the mock validator or load private data.
+
+The presence check identifies responding keys at a checkpoint. Physical
+devices and independent control need separate confirmation. The benchmark
+checks arithmetic and timings only. The ledger simulation shows extreme
+issuance relative to low bonded stake. Model alternative funding, get
+independent economic and legal review and a distinct Assembly decision.
+No chain launch is authorized by the game's deployment tag.

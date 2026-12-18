@@ -1,5 +1,7 @@
 # Proof of Game of Life
 
+See the [validator rehearsal](VALIDATOR-REHEARSAL.md) for a separate four-peer CometBFT test, operator challenges, WebGPU timing, economic checks and the remaining conditions for an independent testnet.
+
 **A private development network for VIOLET NIGHT.** One block advances one synthetic Conway world by one generation. You can run four validators locally and replay what each one signed. Everything in this workshop uses test balances. It has no connection to wallets, production, player profiles, Firebase or the game's web server.
 
 ## See a chain in two minutes
