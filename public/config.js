@@ -11,7 +11,7 @@ export const FUNDING = { trees: 20, founder: 80 };
 export const IN_APP = typeof location !== 'undefined' && (location.protocol === 'tauri:' || location.hostname === 'tauri.localhost');
 export const API_URL = IN_APP ? SITE_URL + '/api' : '/api'; // otherwise the same server as the site
 // The opening credits, shown once to a first-time visitor.
-export const CREDITS = { presenter: 'RTPP', makers: 'Life and RTPP', lastWord: 'Rrrr!!', signature: 'RTPP 🙏❤️', endName: 'Fangoria' }; // endName appears only in the end credits
+export const CREDITS = { presenter: 'RTPP', makers: 'Life and RTPP', lastWord: 'Rrrr!!', signature: 'RTPP 🙏❤️', endName: 'RTPP' };
 // The makers' own rating of the game so far, out of 5. Raise it as the game grows up.
 export const GAME_STARS = 3;
 export const MIN_AGE = 18; // adults only: the game sits beside a wallet, a coin and a DAO
@@ -24,7 +24,7 @@ export const AI_NAME = 'Beep';
  */
 /** @type {PresetGame[]} */
 export const AI_BOARDS = [];
-// The owner's own music. When this is a file address, it plays on a loop at the chosen volume instead of the synth tune.
+// Optional project music. When this is a file address, it plays on a loop at the chosen volume instead of the synth tune.
 // Leave it null until the file exists: no request is made for a missing file.
 /** @type {string | null} */
 export const MUSIC_TRACK_URL = null;

@@ -63,3 +63,9 @@ test('the offline hero reader uses the published symbols in canonical order', ()
     'Keep both independent site roots in sync when changing a dedication');
   assert.ok(read('../public/sw.js').includes("'hero-art.js'"));
 });
+
+
+test('the final title uses the same public signature as the opening', () => {
+  assert.equal(CREDITS.endName, CREDITS.presenter);
+  assert.equal(CREDITS.presenter, 'RTPP');
+});
