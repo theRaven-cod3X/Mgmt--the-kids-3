@@ -35,7 +35,7 @@ import { addressBytes, withPrefix } from '../public/bech32.js';
 import { createSqliteStore } from './storage/sqlite.js';
 import { createNicknameAi, createNicknameGate } from './nickname.js';
 import { createAccounts, createGoogleVerifier, createTurnstile, verdictSigner } from './auth.js';
-import { daoMessage, dayLedger, gameProof, merklePath, verifyWalletSignature } from './dao.js';
+import { daoMessage, dayLedger, gameProof, merklePath, verifyMerklePath, verifyWalletSignature } from './dao.js';
 
 /** @typedef {import('node:http').IncomingMessage} ServerRequest */
 /** @typedef {import('node:http').ServerResponse} ServerReply */
@@ -142,6 +142,9 @@ const sha = (text) => createHash('sha256').update(text).digest('hex');
  */
 const oneOf = (list, value) => (list.includes(/** @type {T} */ (value)) ? /** @type {T} */ (value) : null);
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
+/** @param {string} day */
+const calendarDay = day => typeof day === 'string' && DAY.test(day) && Number.isFinite(Date.parse(day)) &&
+  new Date(day).toISOString().slice(0, 10) === day;
 const USER_ID = /^\d{1,6}_\d{6}$/; // a player number: series, underscore, six digits
 const GAME_ID = /^L-[A-Z2-9]{6}$/; // a game's ID as newGameId() makes it. Anything else never reaches the storage.
 const MIN_CELLS = 3; // a shared game needs this many living squares: an empty board "dies" every time, which is no prophecy
@@ -513,10 +516,20 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
     if (result.closed) { closedDays.set(day, result); if (closedDays.size > 400) closedDays.delete(/** @type {string} */ (closedDays.keys().next().value)); }
     return result;
   };
-  /** @param {string} day */
+  /** Only attach a matching closed-day record. Do not send a visitor to
+   * another chain's explorer after a network change. @param {DayLedger} day */
   const anchorOf = async (day) => {
-    const a = await store.getAnchor(day);
-    return a && { chainId: a.chainId, txHash: a.txHash, height: a.height, url: chain ? chain.explorer(a.txHash) : null };
+    const a = await store.getAnchor(day.day);
+    if (!a) return null;
+    if (!day.closed || !day.root || a.day !== day.day || a.root !== day.root || a.games !== day.games ||
+        typeof a.txHash !== 'string' || !/^[0-9a-f]{64}$/i.test(a.txHash) ||
+        typeof a.chainId !== 'string' || !/^[a-zA-Z0-9_.-]{1,64}$/.test(a.chainId) ||
+        (a.height !== null && (!Number.isSafeInteger(a.height) || a.height <= 0))) {
+      closedDays.delete(day.day);
+      throw new Error('Ledger and anchor disagree.');
+    }
+    const url = chain && chain.status().chainId === a.chainId ? chain.explorer(a.txHash) : null;
+    return { chainId: a.chainId, txHash: a.txHash, height: a.height, url };
   };
 
   // A function expression, not a declaration, so the store chosen above is known to be set inside it.
@@ -955,17 +968,29 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
     // GET /api/ledger/2026-12-13 → the day's Merkle root (and where it was written on a chain, once it was).
     // GET /api/ledger/proof/L-ABC234 → the path from one game to its day's root.
     if (parts[1] === 'ledger' && req.method === 'GET') {
-      if (parts.length === 3 && DAY.test(parts[2]) && !Number.isNaN(Date.parse(parts[2]))) {
-        const { entries, ...day } = await ledgerFor(parts[2]);
-        return send(res, 200, { ...day, algorithm: 'violent-night/merkle/v1', anchor: await anchorOf(parts[2]) });
-      }
-      if (parts.length === 4 && parts[2] === 'proof') {
-        const entry = GAME_ID.test(parts[3]) ? await store.ledgerEntry(parts[3]) : null;
-        if (!entry) return send(res, 404, { error: 'No such game in the ledger.' });
-        const day = await ledgerFor(entry.day);
-        const index = day.entries.findIndex((e) => e.id === entry.id);
-        return send(res, 200, { id: entry.id, day: entry.day, proof: entry.proof, root: day.root, closed: day.closed,
-          path: merklePath(day.entries.map((e) => e.proof), index), anchor: await anchorOf(entry.day) });
+      try {
+        if (parts.length === 3 && calendarDay(parts[2])) {
+          const ledger = await ledgerFor(parts[2]);
+          const { entries, ...day } = ledger;
+          return send(res, 200, { ...day, algorithm: 'violent-night/merkle/v1', anchor: await anchorOf(ledger) });
+        }
+        if (parts.length === 4 && parts[2] === 'proof') {
+          const entry = GAME_ID.test(parts[3]) ? await store.ledgerEntry(parts[3]) : null;
+          if (!entry) return send(res, 404, { error: 'No such game in the ledger.' });
+          if (entry.id !== parts[3] || !calendarDay(entry.day)) throw new Error('Invalid ledger entry.');
+          const day = await ledgerFor(entry.day);
+          const index = day.entries.findIndex(e => e.id === entry.id);
+          if (index < 0 || day.entries[index].proof !== entry.proof) {
+            closedDays.delete(entry.day);
+            throw new Error('Ledger entry changed.');
+          }
+          const path = merklePath(day.entries.map(e => e.proof), index);
+          if (!verifyMerklePath(entry.proof, path, day.root)) throw new Error('Invalid receipt.');
+          return send(res, 200, { id: entry.id, day: entry.day, proof: entry.proof, root: day.root,
+            closed: day.closed, path, anchor: await anchorOf(day) });
+        }
+      } catch {
+        return send(res, 503, { error: 'The ledger could not be verified.' });
       }
       return send(res, 404, { error: 'Not found.' });
     }
