@@ -32,7 +32,7 @@ p { margin: 10px 0 0; }
 /* the page: on a phone the map comes first; on a wide screen it stays beside the reading */
 .j-page { max-width: 1180px; margin: 0 auto; padding: calc(14px + env(safe-area-inset-top)) clamp(14px, 4vw, 32px) 24px; }
 .j-mapside { display: grid; justify-items: center; }
-.j-back { justify-self: start; font-weight: 800; }
+.j-back { justify-self: start; display: inline-flex; align-items: center; min-height: 44px; font-weight: 800; }
 .j-map { display: block; width: 100%; max-width: 440px; height: auto; margin-top: 6px; }
 .j-ask { display: grid; justify-items: center; gap: 10px; margin-top: 4px; }
 .j-bubble { margin: 0; max-width: 22em; padding: 10px 16px; border: 2px solid #1E2A44; border-radius: 16px 16px 16px 4px; background: #FFFFFF; color: #0F1B3D; font-weight: 800; text-align: center; }
@@ -139,7 +139,8 @@ a.wiki:hover { text-decoration-style: solid; }
 .j-calendar li.has-lantern::marker { content: '🏮 '; }
 .j-foot { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--line); display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; align-items: center; }
 .j-foot .wolf { grid-row: span 2; width: 56px; height: 56px; }
-.j-foot p { margin: 0; display: flex; flex-wrap: wrap; gap: 6px 18px; }
+.j-foot p { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; }
+.j-foot a { display: inline-flex; align-items: center; min-height: 44px; }
 .sign { font-weight: 800; }
 @media (prefers-reduced-motion: no-preference) {
   .way.flown { animation: march 2.4s linear infinite; }
