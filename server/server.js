@@ -10,6 +10,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRun, createWorld, mosaic, newGameId, place, placeContinued, sizes, MAX_LEVEL, TEAMS, colorOf, endState, fromDigits, shrinkLevels } from '../public/life.js';
 import { worldPreview } from './world-preview.js';
+import { measureWorld } from './world-measurements.js';
 import { worldFacts } from '../public/traits.js';
 import { accessPolicy, firebaseAccess } from './firebase-access.js';
 import { APP_ORIGINS, adultOrigin, adultSurface } from './adult-origin.js';
@@ -822,7 +823,17 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
       const signedIn = await accounts.fromRequest(req);
       if (!signedIn) return send(res, 401, { error: 'Not signed in.' });
       const a = signedIn.account, profile = a.wallet ? await store.getProfile(a.wallet) : null;
-      const rows = await store.gamesOf(a.tag);
+      // A damaged optional record must never enter a preview or hide a
+      // player's original exportable game. Never expose a different tag's row.
+      /** @type {Map<string, NonNullable<ReturnType<typeof measureWorld>>>} */
+      const measurements = new Map();
+      const rows = (await store.gamesOf(a.tag)).filter(g => g.tag === a.tag).map(g => {
+        if (!g.worldFacts) return g;
+        const metrics = measureWorld(g);
+        if (!metrics) return { ...g, worldFacts: undefined };
+        measurements.set(g.id, metrics);
+        return g;
+      });
       // A signed DAO link is separate from signing in, a Pip grant or a typed address.
       // Keep this draft inside the player's private export. It cannot initiate a mint.
       const linked = requireAccount && a.wallet && profile?.address === a.wallet;
@@ -837,7 +848,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
       const games = rows.map((g) => ({ id: g.id, createdAt: g.createdAt, small: g.small, big: g.big, guess: g.guess, alive: g.alive, right: g.right,
         generations: g.generations, levels: g.levels, team: g.team, level: g.level, size: g.size, parent: g.parentId, ageGroup: g.ageGroup, value: g.value,
         wallet: g.wallet, public: g.isPublic, name: g.publicName, proof: g.proof,
-        ...(g.worldFacts ? { worldFacts: g.worldFacts } : {}) }));
+        ...(g.worldFacts ? { worldFacts: g.worldFacts, measurements: measurements.get(g.id) } : {}) }));
       return send(res, 200, { format: 'violent-night-account/v1', exportedAt: now().toISOString(), pipAllowance: pip.balance(a.id),
         account: { userId: a.userId, human: a.human, humanAt: a.humanAt, signsInWith: a.mfa, team: a.team ?? null, wallet: a.wallet ?? null, createdAt: a.createdAt, lastAt: a.lastAt },
         ...(preview ? { worldPreview: preview } : {}),

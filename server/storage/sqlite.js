@@ -1,6 +1,6 @@
 // Storage in one SQLite file on the server (the Hostinger VPS). Built into Node 22.13 and newer: no dependencies.
 // Every method is async, so this store and the Firestore store can be swapped without touching the server.
-import { isFacts } from '../../public/traits.js';
+import { storedFacts } from '../world-measurements.js';
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { randomInt } from 'node:crypto';
@@ -42,7 +42,7 @@ function readWorldFacts(value) {
   if (!value) return {};
   try {
     const facts = /** @type {Game['worldFacts']} */ (JSON.parse(value));
-    if (facts?.schema === 1 && isFacts(facts)) return { worldFacts: facts };
+    if (storedFacts(facts)) return { worldFacts: facts };
   } catch { /* The game and its proof are independent of these facts. */ }
   return {};
 }
@@ -152,7 +152,7 @@ export function createSqliteStore({ dbPath }) {
       tx(() => {
         insert.run(g.id, g.small, g.big, g.guess, g.alive ? 1 : 0, g.right ? 1 : 0, g.generations, g.levels, g.ageGroup, g.wallet, g.deleteHash, g.createdAt,
           g.tag, g.value, g.crypto ? 1 : 0, g.isPublic ? 1 : 0, g.publicName, g.proof, g.parentId ?? null, g.level ?? 0, g.size ?? 32, g.team ?? null, g.userId ?? null, g.end ?? null,
-          g.worldFacts ? JSON.stringify(g.worldFacts) : null);
+          storedFacts(g.worldFacts) ? JSON.stringify(g.worldFacts) : null);
         db.prepare('INSERT INTO ledger (id, day, proof) VALUES (?, ?, ?)').run(g.id, g.createdAt.slice(0, 10), g.proof);
       });
     },

@@ -15,7 +15,7 @@
 //   reports/{R-ABCD2345}     reports of a world or a nickname (the DSA's notice and action); no network address, ever
 //   moderation/{kind-hash}   what happened to a reported item: hidden by reports, or kept or removed by the owner
 // Counters change with atomic increments inside the same commit as the game, so totals never need a full scan.
-import { isFacts } from '../../public/traits.js';
+import { storedFacts } from '../world-measurements.js';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { createHash, randomInt } from 'node:crypto';
 import { AGE_GROUPS, VALUES } from '../../public/config.js';
@@ -40,7 +40,7 @@ const toDoc = (g) => ({
   age_group: g.ageGroup, wallet: g.wallet, delete_hash: g.deleteHash, created_at: g.createdAt, day: g.createdAt.slice(0, 10),
   player_tag: g.tag, value: g.value, is_crypto: g.crypto, is_public: g.isPublic, public_name: g.publicName, proof: g.proof,
   parent_id: g.parentId ?? null, level: g.level ?? 0, size: g.size ?? 32, team: g.team ?? null, user_id: g.userId ?? null, end_state: g.end ?? null,
-  ...(g.worldFacts ? { world_facts: g.worldFacts } : {}),
+  ...(storedFacts(g.worldFacts) ? { world_facts: g.worldFacts } : {}),
 });
 /** @type {(d: GameDoc) => Game} */
 const toGame = (d) => d && ({
@@ -48,7 +48,7 @@ const toGame = (d) => d && ({
   ageGroup: d.age_group ?? null, wallet: d.wallet ?? null, deleteHash: d.delete_hash, createdAt: d.created_at, tag: d.player_tag ?? null, value: d.value ?? null,
   crypto: !!d.is_crypto, isPublic: !!d.is_public, publicName: d.public_name ?? null, proof: d.proof,
   parentId: d.parent_id ?? null, level: d.level ?? 0, size: d.size ?? 32, team: d.team ?? null, userId: d.user_id ?? null, end: d.end_state ?? null,
-  ...(d.world_facts?.schema === 1 && isFacts(d.world_facts) ? { worldFacts: d.world_facts } : {}),
+  ...(storedFacts(d.world_facts) ? { worldFacts: d.world_facts } : {}),
 });
 /** @type {(d: ProfileDoc) => import('../types.js').Profile} */
 const toProfile = (d) => d && ({ address: d.address, handle: d.handle, name: d.name ?? null, publicKey: d.public_key, joinedAt: d.joined_at });
