@@ -3,7 +3,7 @@
 //
 // The client speaks in plain objects:
 //   get('players/abc', { tx })                                   → { id, data } or null
-//   query({ collection, where, orderBy, limit, tx })             → [{ id, data }]
+//   query({ collection, where, orderBy, startAfter, limit, tx }) → [{ id, data }]
 //        where:   [['field', '==' | '<' | '<=' | '>' | '>=' | '!=', value], { or: [[...], [...]] }]
 //        orderBy: [['field', 'asc' | 'desc'], ['__name__', 'asc']]
 //   commit(writes, { tx })  writes: { path, set, merge, increment: { field: n }, exists } or { path, delete: true, exists }
@@ -28,7 +28,7 @@ import { createSign } from 'node:crypto';
 /** @typedef {{ fieldFilter: { field: { fieldPath: string }, op: string, value: RestValue } } | { compositeFilter: { op: string, filters: RestFilter[] } }} RestFilter */
 /**
  * @typedef {{ from: { collectionId: string }[], where?: RestFilter,
- *   orderBy?: { field: { fieldPath: string }, direction: string }[], limit?: number }} RestQuery
+ *   orderBy?: { field: { fieldPath: string }, direction: string }[], startAt?: { values: RestValue[], before: boolean }, limit?: number }} RestQuery
  */
 /**
  * @typedef {{ delete?: string, update?: { name: string, fields: RestFields }, currentDocument?: { exists: boolean },
@@ -77,14 +77,24 @@ export function toRestFilter(condition) {
   if (!OPS[op]) throw new Error(`Unknown operator ${op}`);
   return { fieldFilter: { field: { fieldPath: field }, op: OPS[op], value: encodeValue(value) } };
 }
-/** @param {FirestoreQuery} query @returns {RestQuery} */
-export function toStructuredQuery({ collection, where = [], orderBy = [], limit }) {
+/** @param {FirestoreQuery} query @param {string} [root] @returns {RestQuery} */
+export function toStructuredQuery({ collection, where = [], orderBy = [], startAfter, limit }, root) {
   /** @type {RestQuery} */
   const query = { from: [{ collectionId: collection }] };
   const filters = where.map(toRestFilter);
   if (filters.length === 1) query.where = filters[0];
   if (filters.length > 1) query.where = { compositeFilter: { op: 'AND', filters } };
   if (orderBy.length) query.orderBy = orderBy.map(([field, dir]) => ({ field: { fieldPath: field }, direction: dir === 'desc' ? 'DESCENDING' : 'ASCENDING' }));
+  if (startAfter) {
+    if (!startAfter.length || startAfter.length !== orderBy.length) throw new Error('Invalid Firestore cursor length.');
+    // A reference identifies the boundary even when its document has since been erased.
+    const values = startAfter.map((value, i) => {
+      if (orderBy[i][0] !== '__name__') return encodeValue(value);
+      if (!root || typeof value !== 'string' || !value || value.includes('/')) throw new Error('Invalid Firestore cursor ID.');
+      return { referenceValue: `${root}/${collection}/${value}` };
+    });
+    query.startAt = { values, before: false };
+  }
   if (limit) query.limit = limit;
   return query;
 }
@@ -178,8 +188,15 @@ export function createFirestoreClient({ projectId, database = '(default)', appId
     },
     /** @template [T=DocData] @param {FirestoreQuery & { tx?: string }} q @returns {Promise<FirestoreDoc<T>[]>} */
     async query({ tx, ...query }) {
-      const rows = /** @type {{ document?: RestDoc }[] | null} */ (await call('POST', ':runQuery', { structuredQuery: toStructuredQuery(query), ...(tx ? { transaction: tx } : {}) }));
-      return (Array.isArray(rows) ? rows : []).filter((r) => r.document).map((r) => ({ id: idOf(/** @type {RestDoc} */ (r.document).name), data: /** @type {T} */ (decodeFields(/** @type {RestDoc} */ (r.document).fields)) }));
+      const rows = /** @type {{ document?: RestDoc, readTime?: string }[] | null} */ (await call('POST', ':runQuery', { structuredQuery: toStructuredQuery(query, root), ...(tx ? { transaction: tx } : {}) }));
+      // A broken response must never look like the last page of a player's export.
+      if (!Array.isArray(rows)) throw new Error('Invalid Firestore query response.');
+      return rows.flatMap(row => {
+        const doc = row?.document;
+        if (doc === undefined && typeof row?.readTime === 'string') return [];
+        if (!doc?.name?.startsWith(`${root}/${query.collection}/`)) throw new Error('Invalid Firestore query result.');
+        return [{ id: idOf(doc.name), data: /** @type {T} */ (decodeFields(doc.fields)) }];
+      });
     },
     /** @param {FirestoreWrite[]} writes @param {{ tx?: string }} [options] @returns {Promise<void>} */
     async commit(writes, { tx } = {}) {

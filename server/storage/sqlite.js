@@ -184,12 +184,17 @@ export function createSqliteStore({ dbPath }) {
       });
     },
     async getGame(id) { return toGame(/** @type {GameRow | undefined} */ (db.prepare('SELECT * FROM mosaics WHERE id = ?').get(id))); },
-    async listGames({ before = '9999', limit = 24, kinds = [] } = {}) {
-      const rows = /** @type {GameRow[]} */ (db.prepare(`SELECT * FROM mosaics WHERE created_at < ?${kindFilter(kinds)} ORDER BY created_at DESC, id DESC LIMIT ?`).all(before, limit));
+    async listGames({ before = '9999', after, limit = 24, kinds = [] } = {}) {
+      const cursor = after ? '(created_at, id) < (?, ?) AND ' : '';
+      const rows = /** @type {GameRow[]} */ (db.prepare(`SELECT * FROM mosaics WHERE ${cursor}created_at < ?${kindFilter(kinds)} ORDER BY created_at DESC, id DESC LIMIT ?`)
+        .all(...(after ? [after.createdAt, after.id] : []), before, limit));
       return /** @type {Game[]} */ (rows.map(toGame));
     },
-    async gamesOf(tag, limit = 5000) {
-      return /** @type {Game[]} */ ((/** @type {GameRow[]} */ (db.prepare('SELECT * FROM mosaics WHERE player_tag = ? ORDER BY created_at DESC, id DESC LIMIT ?').all(tag, limit))).map(toGame));
+    async gamesOf(tag, limit = 5000, after) {
+      const cursor = after ? ' AND (created_at, id) < (?, ?)' : '';
+      const rows = /** @type {GameRow[]} */ (db.prepare(`SELECT * FROM mosaics WHERE player_tag = ?${cursor} ORDER BY created_at DESC, id DESC LIMIT ?`)
+        .all(tag, ...(after ? [after.createdAt, after.id] : []), limit));
+      return /** @type {Game[]} */ (rows.map(toGame));
     },
     async deleteGame(id) {
       return tx(() => {
