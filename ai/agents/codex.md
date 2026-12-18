@@ -223,3 +223,12 @@ This branch includes the private profile work from #24. Verify new exports again
 `server/WORLD-MEASUREMENTS.md`. A world checksum is independent of the historical
 game proof and never goes to the chain. Retest both storage paths and the official
 loopback emulator before release. Do not infer cloud permissions from emulator tests.
+
+## DAO explainer for GitHub Pages
+
+The independent static guide is in `pages/`. Only that tree belongs at the root of `gh-pages`, with
+`.nojekyll`. Keep the rest of the repository, the game deploy and its signed approvals separate.
+Check the sample tally against `public/governance.js` and all 27 fields against `SEATS` on edits.
+The Assembly must confirm the draft Charter. The suggested four-year Imperátor office is a proposal
+separate from the draft’s three-year founding period. The text files in the static site include
+the font licences and a GitHub-readable explanation. Neither version changes DAO rules.
