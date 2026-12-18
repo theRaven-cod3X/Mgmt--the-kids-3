@@ -119,6 +119,7 @@ const invite = new URLSearchParams(location.search).get('invite');
 /** @param {string} id @returns {HTMLElement} */
 const $ = (id) => /** @type {HTMLElement} */ (document.getElementById(id));
 const view = $('view');
+$('skip-view').onclick = () => view.focus({ preventScroll: true });
 /**
  * @param {string} tag
  * @param {Record<string, AttrValue>} [attrs]
@@ -1126,8 +1127,18 @@ function status(route) {
 function chrome(route) {
   const active = store.current();
   const me = active?.pin ? active : null;
+  // Describe the rendered screen, including safe redirects. Never copy a hash,
+  // a player name, an invitation or a live score into tab titles or history.
+  const place = route === 'manual' ? bookLocation() : route;
+  const name = locationLabel(place);
+  const title = t('Violet Night');
+  document.title = name ? name + ' · ' + title : title;
+  view.setAttribute('aria-label', name || title);
+  const skip = $('skip-view');
+  skip.hidden = route === 'pip';
+  skip.textContent = skip.dataset.tip = t(handbookText('nav.skip'));
   ringFraction = null; // the language may have changed
-  status(route);
+  status(place);
   paintStorage();
   const brand = document.querySelector('.top .brand');
   const label = brand?.querySelector('.name');
@@ -1210,7 +1221,7 @@ function chrome(route) {
   nav.append(ages, el('div', { class: 'nav-tools' }, [languageMenu, soundButton, themeButton, help, tune]));
   const gear = el('button', { class: 'theme gear', type: 'button', 'data-tip': t(handbookText('corner.gear')), 'aria-label': t('Menu'), 'aria-expanded': 'false', 'aria-controls': 'nav', html: icon('menu'),
     onclick: (e) => { e.stopPropagation(); const open = !nav.classList.contains('open'); shutMenus(); nav.classList.toggle('open', open); gear.setAttribute('aria-expanded', String(open)); if (open) { nav.scrollTop = 0; nav.querySelector('button')?.focus({ preventScroll: true }); } } });
-  groupNavigation(nav, route, () => { shutMenus(); gear.focus({ preventScroll: true }); });
+  groupNavigation(nav, place, () => { shutMenus(); gear.focus({ preventScroll: true }); });
   const caption = el('span', { class: 'control-label', text: t('Menu') });
   gear.append(caption);
   let userMenu = $('usermenu');
@@ -3725,6 +3736,7 @@ function endGame() { settleRun(); game.screen = 'opponent'; game.versus = null; 
 const OLD_ROUTES = { privacy: 'about', licence: 'about', roadmap: 'manual', handbook: 'manual', howto: 'manual' }; // addresses that used to exist, or open the little book at a page
 /** @type {Record<string, string>} */
 const BOOK_AT = { roadmap: 'road', handbook: 'guide-top', howto: 'play' };
+const bookLocation = () => Object.keys(BOOK_AT).find(key => BOOK_AT[key] === BOOK[bookPage]?.id) || 'manual';
 const currentRoute = () => {
   const r = location.hash.slice(1);
   if (Object.hasOwn(BOOK_AT, r)) bookPage = BOOK.findIndex((p) => p.id === BOOK_AT[r]);

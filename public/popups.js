@@ -85,26 +85,40 @@ export function installTips({ holdMs = 450, lingerMs = 2600 } = {}) {
   /** @type {number[]} */
   let from = [];
   let byHold = false;
+  // A control may already have instructions (for example Bigger and slower).
+  // The transient hint owns only its own ID in that list.
+  function detach() {
+    if (!owner) return;
+    const keep = (owner.getAttribute('aria-describedby') || '').split(/\s+/).filter(id => id && id !== tip.id);
+    if (keep.length) owner.setAttribute('aria-describedby', keep.join(' '));
+    else owner.removeAttribute('aria-describedby');
+    owner = null;
+  }
   /** @param {Element} target */
   const show = (target) => {
     const text = target.getAttribute('data-tip');
-    if (!text || touring() || !target.isConnected || target.closest('[inert]')) return;
+    if (!text || text === target.textContent?.trim() || touring() || !target.isConnected || target.closest('[inert]')) return;
     // A native dialog sits in the browser's top layer. Its hints need to live there too.
     const host = target.closest('dialog[open]') || document.body;
     if (tip.parentNode !== host) host.append(tip);
     clearTimeout(hideTimer);
-    if (owner && owner !== target) owner.removeAttribute('aria-describedby');
+    detach();
     owner = target; tip.textContent = text; tip.hidden = false;
-    target.setAttribute('aria-describedby', 'tip');
+    target.setAttribute('aria-describedby', [target.getAttribute('aria-describedby'), tip.id].filter(Boolean).join(' '));
     tip.style.maxWidth = `${Math.min(280, screenBox().width - 16)}px`;
     put(tip, target.getBoundingClientRect(), { gap: 12 });
   };
-  const hide = () => { clearTimeout(hideTimer); if (owner) owner.removeAttribute('aria-describedby'); owner = null; byHold = false; tip.hidden = true; };
+  const hide = () => { clearTimeout(hideTimer); detach(); byHold = false; tip.hidden = true; };
   /** @param {EventTarget | null} node @param {string} [selector] @returns {Element | null} */
   const tipped = (node, selector = '[data-tip]') => (node && /** @type {Element} */ (node).closest ? /** @type {Element} */ (node).closest(selector) : null);
 
   // Let the pointer cross the controls (or the guide close under it) without a trail of tips.
   let hover = 0;
+  // Escape can move focus to the menu opener in the document handler.
+  // Dismiss its hint too, after focus returns, without swallowing the key.
+  const dismiss = () => { clearTimeout(hover); hide(); };
+  window.addEventListener('keydown', e => { if (e.key === 'Escape') dismiss(); });
+  window.addEventListener('hashchange', dismiss);
   document.addEventListener('pointerover', (e) => {
     if (e.pointerType !== 'mouse') return;
     clearTimeout(hover);
