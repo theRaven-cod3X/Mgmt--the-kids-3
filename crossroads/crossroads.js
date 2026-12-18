@@ -7,7 +7,7 @@ import { MATCH, marsTopic, viewFor } from './navigation.js';
 /** @type {{ key: string, name: string, who: string, colour: string, to: string, place: string }[]} */
 export const PATHS = [
   { key: 'kids', name: 'Kids', who: 'Under 13', colour: '#FFC85F', to: 'https://malign.me', place: 'Pip’s garden' },
-  { key: 'teens', name: 'Teenagers', who: '13 to 17', colour: '#73E3B2', to: 'https://malign.tech', place: 'Pip’s workshop' },
+  { key: 'teens', name: 'Teens', who: '13 to 17', colour: '#73E3B2', to: 'https://malign.tech', place: 'Pip’s workshop' },
   { key: 'adults', name: 'Adults', who: '18 and over', colour: '#86CEFF', to: 'https://gameoflife.digital', place: 'the Game of Life' },
   { key: 'seniors', name: 'Seniors', who: '18+ · Slower', colour: '#D3B4FF', to: 'https://gameoflife.digital/?slow=1', place: 'the Game of Life, slow and big' },
 ];
@@ -51,6 +51,11 @@ function prompt() {
     : age ? `Ready for ${aim[age.key][1]}?` : location.hash==='#books' ? 'Which path to the books?' : question;
 }
 
+function setPlaying(/** @type {boolean} */ enabled) {
+  playing=enabled;
+  play.setAttribute('aria-pressed',String(enabled));
+  prompt();
+}
 function stop() {
   ++generation;
   cancelAnimationFrame(frame);
@@ -68,9 +73,7 @@ function reset() {
   for(const a of paths.children) a.classList.remove('chosen');
   pad.reset(calm());
   pad.light(waiting);
-  playing=false;
-  play.setAttribute('aria-pressed','false');
-  prompt();
+  setPlaying(false);
 }
 function cancel() {
   const origin=paths.children[current];
@@ -127,13 +130,18 @@ function fly(index) {
 play.hidden=false;
 play.addEventListener('click', () => {
   if (current>=0) { game(); return; }
-  playing=!playing;
-  play.setAttribute('aria-pressed',String(playing));
-  prompt();
+  setPlaying(!playing);
 });
 $('cancel').addEventListener('click',cancel);
 skip.addEventListener('click',e=>{ if (!e.metaKey && !e.shiftKey && !e.ctrlKey && !e.altKey) stop(); });
-addEventListener('keydown',e=>{ if (e.key==='Escape' && current>=0 && !stopRound) cancel(); });
+addEventListener('keydown',e=>{
+  if (e.key!=='Escape' || e.defaultPrevented || stopRound) return;
+  if (current>=0) cancel();
+  else if (playing && e.target instanceof Element && e.target.closest('.sky')) {
+    setPlaying(false);
+    play.focus();
+  }
+});
 addEventListener('pagehide',stop);
 addEventListener('pageshow',e=>{ if(e.persisted) { reset(); waitOn(); } });
 reduced.addEventListener('change',()=> { reset(); waitOn(); });
@@ -149,7 +157,7 @@ PATHS.forEach((p,i)=>{
   a.href=p.to;
   a.style.setProperty('--c',p.colour);
   a.innerHTML=`<svg class="picture" viewBox="0 0 60 60" aria-hidden="true" fill="none" stroke="#101F40" stroke-linecap="round" stroke-linejoin="round" stroke-width="3">${icons[i]}</svg>
-    <span class="path-name"></span><span class="path-who"></span>
+    <span class="path-name"></span><span class="path-who"></span><span class="path-stop"></span>
     <svg class="arrow" viewBox="0 0 20 24" aria-hidden="true"><path d="M6 4l8 8-8 8" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/></svg>`;
   a.children[1].textContent=p.name;
   for (const event of ['pointerenter','focus']) a.addEventListener(event,()=>{ if (current<0) pad.light(i); });
@@ -175,8 +183,11 @@ function waitOn() {
     const local=where[0].startsWith('#');
     a.href=where[0];
     a.classList.toggle('waiting',j===waiting);
-    a.children[2].textContent=p.who + (stops?' · '+where[1]:'');
-    a.setAttribute('aria-label',p.name+', '+p.who+'. '+(local?'Choose ':'Fly to ')+where[1]);
+    a.children[2].textContent=p.who;
+    // Keep the landing visible on touchscreens too. A local choice stays on Mars.
+    const place=where[1]===p.place && p.key==='seniors' ? 'Game of Life' : where[1].replace(/^the /,'');
+    a.children[3].textContent=local?'Choose on Mars':place;
+    a.setAttribute('aria-label',p.name+', '+p.who+'. '+(local?'Choose on Mars':'Fly to '+where[1]));
   };
   PATHS.forEach((p,j)=>{
     if ((key==='kids'||key==='teens') && (p.key==='adults'||p.key==='seniors')) {
@@ -186,7 +197,10 @@ function waitOn() {
   pad.light(waiting);
   prompt();
   const a=paths.children[waiting];
-  if(a instanceof HTMLElement) a.focus({preventScroll:true});
+  if(a instanceof HTMLElement) {
+    a.focus({preventScroll:true});
+    a.scrollIntoView({block:'nearest'});
+  }
 }
 addEventListener('hashchange', () => {
   // A new view can also change the motion preference during construction.
