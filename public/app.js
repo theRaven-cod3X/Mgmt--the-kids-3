@@ -11,6 +11,7 @@ import { ageDestination, ageGroupFor, ageRoute, isAdult, setupRoute } from './ga
 import { setupFlights, youthDestination } from './views.js';
 import { store } from './store.js';
 import { mountFilm } from './film.js';
+import { HEROES, artSvg } from './hero-art.js';
 import { filmArt } from './film-art.js';
 import { icon, groupNavigation, locationLabel, paintMusic, showPersistence, trapTab } from './stage.js';
 import { mountPractice } from './practice.js';
@@ -1020,7 +1021,6 @@ const game = { screen: 'opponent', versus: null, lead: null, small: new Uint8Arr
   hint: { draw8: null, draw16: null }, preview: null, played: 0, replaying: false, paused: false,
   level: 0, parent: null, rival: 'beep' }; // level: 0 for a new world, 1 and up for a continued one; parent: the world it grows from; rival: the opponent last chosen
 // versus: the other player's finished game when playing against a human, otherwise null (playing Pip) // hint: what each drawing did on its own; preview: the one running now
-let showTimer = /** @type {Timer | undefined} */ (undefined); // the heroes' presentation
 let boardTab = 'teams'; // which of the four leaderboards is showing
 /** @type {string[]} */
 let galleryKinds = []; // the gallery's filters: 'crypto', 'public', 'device'; none means everyone
@@ -1056,7 +1056,7 @@ let answer = null; // "what matters to you most" while it is being answered: the
 let keepOpen = null; // which way of keeping a player is unfolded on the last question
 /** @type {'kids' | 'teens' | 'both' | null} */
 let youngDoor = null; // Pip's place for a player just found too young: the garden under 13, the workshop from 13 to 17. Memory only
-const stopTimers = () => { clearTimeout(showTimer); clearInterval(galleryTimer); clearInterval(tileTimer); tileStop = null; };
+const stopTimers = () => { clearInterval(galleryTimer); clearInterval(tileTimer); tileStop = null; };
 
 // ---------- mosaics ----------
 /** @param {HTMLCanvasElement} canvas @param {string | null | undefined} levels @param {boolean} right */
@@ -1483,7 +1483,9 @@ function welcomePlayer(me) {
 /** @param {'credits' | 'finale'} kind */
 function cinemaPage(kind) {
   const page = el('div', { class: 'cinema' });
-  disposePage = mountFilm(page, kind, calm, () => { head('jump'); go('home'); });
+  disposePage = mountFilm(page, kind, calm,
+    () => { head('back'); replacePage(store.current() ? 'play' : 'home'); },
+    () => { if (currentRoute() === kind && page.isConnected) replacePage('friends'); });
   return page;
 }
 
@@ -2561,78 +2563,127 @@ const pages = {
   credits: () => cinemaPage('credits'),
   finale: () => cinemaPage('finale'),
 
-  // Pip's heroes: the owner's dedication, and the goal of the whole game: the people it is made to reach.
-  // One screen. The list is the page; over it runs one small presentation that shows the heroes one at a time, each
-  // with the heart Pip keeps for them, and then gives the list back. The round button pauses it or plays it again.
-  // A heart that is on its way is orange (in progress); it turns green the day `reached` is set in config.js.
+  // The credits end here. Never start the slideshow on arrival. The seven messages
+  // are Pip's wishes, not quotations. The private My hero screen is a separate route.
   friends() {
     const me = store.current();
-    /** @typedef {(typeof PIP_FRIENDS)[number]} Hero */
-    /** @param {Hero} f */
-    const stateOf = (f) => (f.memory ? 'memory' : f.reached ? 'reached' : 'way');
     /** @type {Record<string, string>} */
-    const STATE = { memory: t('In memory'), way: t('On the way'), reached: t('Reached') };
-    /** @param {Hero} f */
-    const who = (f) => (f.office ? t(f.who) : plain(f.who));
-    const living = PIP_FRIENDS.filter((f) => !f.memory), reached = living.filter((f) => f.reached).length;
-    /** @param {Hero} f */
-    const mark = (f) => el('span', { class: 'hero-mark', 'aria-hidden': 'true', html: stateOf(f) === 'memory' ? HERO_STAR : HERO_HEART });
-    /** @param {Hero} f @param {boolean} [big] */
-    const badge = (f, big = false) => el('span', { class: `hero-badge ${stateOf(f)}` + (big ? ' big' : ''), 'aria-hidden': 'true' },
-      [el('span', { class: 'hero-emblem', text: f.icon }), big ? el('span', { class: 'hero-orbit' }, el('span', { class: 'hero-orbit-mark', html: stateOf(f) === 'memory' ? HERO_STAR : HERO_HEART })) : null]);
-    const poster = el('div', { class: 'hero-poster', 'aria-hidden': 'true', hidden: true });
-    let at = -1, playing = false;
-    const rows = PIP_FRIENDS.map((f, i) => el('button', { class: `hero-row ${stateOf(f)}`, type: 'button', 'data-tip': t(handbookText('hero.row')), onclick: () => { pause(); spot(at === i ? -1 : i); } }, [
-      badge(f), el('span', { class: 'hero-words' }, [el('span', { class: 'hero-who', text: who(f) }), el('span', { class: 'hero-title', text: t(f.title) })]),
-      mark(f), el('span', { class: 'sr-only', text: STATE[stateOf(f)] })]));
-    const list = el('ol', { class: 'hero-list' }, rows.map((r) => el('li', {}, r)));
-    // The spotlight: one hero, large, in front of the list.
-    /** @param {number} i */
-    const spot = (i) => {
-      at = i;
-      rows.forEach((r, k) => r.setAttribute('aria-pressed', String(k === i)));
-      list.classList.toggle('dim', i >= 0);
-      if (i < 0) { poster.hidden = true; return; }
-      const f = PIP_FRIENDS[i];
-      poster.className = `hero-poster ${stateOf(f)}`;
-      poster.replaceChildren(badge(f, true), el('p', { class: 'hero-poster-who', text: who(f) }), el('p', { class: 'hero-poster-title', text: t(f.title) }),
-        el('p', { class: 'hero-chip' }, [el('span', { html: stateOf(f) === 'memory' ? HERO_STAR : HERO_HEART }), el('span', { text: STATE[stateOf(f)] })]));
-      poster.hidden = false;
-      poster.style.animation = 'none'; void poster.offsetWidth; poster.style.animation = ''; // the next hero arrives the way the first did
+    const wishes = {
+      tesla: t('A spark in the night. I keep this star lit for you.'),
+      musk: t('I brought a heart from Mars. Can we make room for kindness on every flight?'),
+      zelenskyy: t('I wish for a quiet sky where children can play again.'),
+      trump: t('I wish for a table where everyone gets a turn to speak.'),
+      un: t('A hundred languages, one little heart. Who can we listen to today?'),
+      eu: t('I drew a path between the stars so neighbours could find each other.'),
+      cz: t('A little light in a window can help a traveller find home.'),
     };
-    poster.addEventListener('click', () => { pause(); spot(-1); });
-    // The round button pauses the presentation or shows it again. Only its face changes; the bar is never rebuilt
-    // for it, so an open menu stays open and the keyboard keeps its place.
-    const pad = playPad({ icon: 'pause', label: t('Pause'), kind: 'busy', onclick: () => (playing ? pause() : play()) });
-    const bar = () => { pad.set(playing ? { icon: 'pause', label: t('Pause'), kind: 'busy' } : { icon: 'play', label: t('Show them again'), kind: 'quiet' }); pad.setAttribute('data-tip', t(handbookText('hero.pad'))); };
+    const note = t('A dedication from the maker of the game. Nobody named here takes part in it or stands behind it.');
+    const people = PIP_FRIENDS.map((f, i) => ({
+      name: f.office ? t(f.who) : plain(f.who), title: t(f.title), key: HEROES[i].key,
+      state: f.memory ? 'memory' : f.reached ? 'reached' : 'way',
+      status: f.memory ? t('In memory') : f.reached ? t('Reached') : t('On the way'),
+      mark: f.memory ? HERO_STAR : HERO_HEART, art: artSvg(HEROES[i], 'hero-symbol', true),
+    }));
+    const total = people.length;
+    const living = PIP_FRIENDS.filter(f => !f.memory), reached = living.filter(f => f.reached).length;
+    const reader = /** @type {HTMLDialogElement} */ (el('dialog', { class: 'hero-reader', 'aria-labelledby': 'hero-name' }));
+    const sheet = el('article', { class: 'hero-page', 'aria-live': 'polite', 'aria-atomic': 'true' });
+    const position = el('span', { class: 'hero-position', dir: 'ltr' });
+    const counter = el('div', { class: 'hero-sequence', 'aria-hidden': 'true' }, people.map(() => el('span')));
+    const all = button(t('All heroes'), () => reader.close(), 'hero-all');
+    const prev = button(t('Back'), () => select(at - 1), 'hero-prev');
+    const next = button(t('Next'), () => select(at + 1), 'hero-next');
+    const watch = button(t('Play'), () => playing ? pause() : play(), 'hero-watch');
+    all.dataset.tip = t(handbookText('hero.all'));
+    prev.dataset.tip = t(handbookText('hero.prev'));
+    next.dataset.tip = t(handbookText('hero.next'));
+    watch.dataset.tip = t(handbookText('hero.pad'));
+    const more = el('a', { class: 'hero-site', rel: 'noreferrer' }, ['malign.io', el('span', { html: icon('external') })]);
+    reader.append(el('div', { class: 'hero-tools' }, [all, position, more]), counter, sheet,
+      el('div', { class: 'hero-controls' }, [prev, watch, next]), el('p', { class: 'heroes-note', text: note }));
+    let at = 0, playing = false;
+    /** @type {Timer | undefined} */
+    let timer;
+    function pause() {
+      clearTimeout(timer);
+      playing = false;
+      watch.textContent = t('Play');
+      sheet.setAttribute('aria-live', 'polite');
+    }
+    function play() {
+      pause(); playing = true;
+      watch.textContent = t('Pause');
+      sheet.setAttribute('aria-live', 'off');
+      timer = setTimeout(() => {
+        if (!reader.open) return;
+        if (at + 1 === total) reader.close();
+        else { select(at + 1); play(); }
+      }, 8500);
+    }
+    /** @param {number} index */
+    function select(index) {
+      pause();
+      at = (index + total) % total;
+      const person = people[at];
+      position.textContent = (at + 1) + ' / ' + total;
+      [...counter.children].forEach((item, i) => item.classList.toggle('lit', i === at));
+      more.setAttribute('href', SITES.crossroads + '/hero-' + person.key + '.html#view-' + (store.slow() ? 'seniors' : 'adults'));
+      more.setAttribute('aria-label', person.name + ' · malign.io');
+      const mark = el('span', { class: 'hero-mark', html: person.mark, 'aria-hidden': 'true' });
+      sheet.replaceChildren(
+        el('div', { class: 'hero-medal', 'aria-hidden': 'true', html: person.art }),
+        el('p', { class: 'hero-state ' + person.state }, [mark, person.status]),
+        el('h2', { id: 'hero-name', class: 'hero-name', dir: 'auto', text: person.name }),
+        el('p', { class: 'hero-role', text: person.title }),
+        el('div', { class: 'hero-wish' }, [el('strong', { text: t('Pip the Bot') }), el('p', { text: wishes[person.key] })]));
+      if (!reader.open) reader.showModal();
+      reader.scrollTop = 0;
+    }
+    reader.addEventListener('keydown', event => {
+      if (event.altKey || event.ctrlKey || event.metaKey) return;
+      if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+        event.preventDefault();
+        select(at + ((event.key === 'ArrowRight') !== (document.dir === 'rtl') ? 1 : -1));
+      } else if (event.key === 'Tab') pause();
+    });
+    reader.addEventListener('close', pause);
+    reader.addEventListener('wheel', pause, { passive: true });
+    reader.addEventListener('touchmove', pause, { passive: true });
+    const hide = () => { if (document.hidden) pause(); };
+    document.addEventListener('visibilitychange', hide);
+    disposePage = () => {
+      pause();
+      if (reader.open) reader.close();
+      document.removeEventListener('visibilitychange', hide);
+    };
+    const rows = people.map((person, i) => el('li', { style: '--order:' + i }, [
+      el('button', { type: 'button', class: 'hero-row ' + person.state, 'data-tip': person.name, 'aria-haspopup': 'dialog', onclick: () => select(i) }, [
+        el('span', { class: 'hero-badge', html: person.art, 'aria-hidden': 'true' }),
+        el('span', { class: 'hero-words' }, [el('bdi', { class: 'hero-who', text: person.name }), el('span', { class: 'hero-role', text: person.title })]),
+        el('span', { class: 'hero-mark', html: person.mark, 'aria-hidden': 'true' }),
+        el('span', { class: 'sr-only', text: person.status }),
+      ]),
+    ]));
+    const pad = playPad({ icon: 'play', label: t('Play'), kind: 'quiet', onclick: () => { select(0); play(); } });
+    pad.setAttribute('aria-label', t('Play') + ' · ' + t('Unsung Heroes'));
+    pad.setAttribute('data-tip', t(handbookText('hero.pad')));
     setHud([
-      arrow('prev', t('Back'), () => go(me ? 'play' : 'home')),
+      arrow('prev', me ? t('Back') : t('Home'), () => go(me ? 'play' : 'home')),
       pad,
       me ? arrow('next', t('My hero'), () => go('hero'), { ready: true, where: t('Who is your hero, and why?') }) : arrow('next', t('New game'), newGame, { ready: true }),
     ]);
-    const step = () => {
-      if (!view.contains(list)) return; // the player has left
-      if (at + 1 >= PIP_FRIENDS.length) { playing = false; spot(-1); bar(); return; }
-      spot(at + 1);
-      showTimer = setTimeout(step, 2600);
-    };
-    const play = () => { clearTimeout(showTimer); playing = true; at = -1; bar(); step(); };
-    const pause = () => { clearTimeout(showTimer); if (playing) { playing = false; bar(); } };
-    playing = !calm; // without motion the list simply stands; the round button still plays the show on request
-    bar();
-    if (playing) showTimer = setTimeout(step, 900);
     return column([
       el('div', { class: 'heroes-head' }, [
-        el('div', { class: 'heroes-pip pip-ring look-rainbow' }, el('span', { class: 'pipbot-face', html: pipFace(t('Pip, a little ghost with antennae'), '#FFFFFF') })),
-        el('div', {}, [kicker(t('The goal')), el('h1', { text: t('Pip’s heroes') })]),
+        el('div', { class: 'heroes-pip', html: pipFace(t('Pip, a little ghost with antennae'), '#FFFFFF'), 'aria-hidden': 'true' }),
+        el('div', {}, [el('h1', { text: t('Unsung Heroes') }), el('p', { text: t('This game is made to reach them. Pip keeps a heart for each one.') })]),
       ]),
-      el('p', { class: 'soft heroes-lead', text: t('This game is made to reach them. Pip keeps a heart for each one.') }),
-      el('div', { class: 'heroes-stage' }, [list, poster]),
-      el('div', { class: 'heroes-count' }, [el('strong', { text: t('Reached: {n} of {m}', { n: reached, m: living.length }) }),
-        el('span', { class: 'hero-track', 'aria-hidden': 'true' }, living.map((f) => el('span', { class: f.reached ? 'done' : '' })))]),
-      el('p', { class: 'hint heroes-line', text: t('The more friends Pip has, the nicer the world is.') }),
-      el('small', { class: 'soft heroes-note', text: t('A dedication from the maker of the game. Nobody named here takes part in it or stands behind it.') + ' RTPP 🙏❤️' }),
-    ], 'narrow heroes');
+      el('ol', { class: 'hero-list' }, rows),
+      el('div', { class: 'heroes-links' }, [
+        link(t('Credits'), '#credits'), el('span', { text: t('Reached: {n} of {m}', { n: reached, m: living.length }) }),
+        link(t('Pip’s music'), SITES.crossroads + '/music.html#view-' + (store.slow() ? 'seniors' : 'adults')),
+      ]),
+      el('small', { class: 'heroes-note', text: note + ' RTPP 🙏❤️' }), reader,
+    ], 'heroes');
   },
 
   hero() {
