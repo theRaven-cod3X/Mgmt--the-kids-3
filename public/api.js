@@ -1,5 +1,6 @@
 import { pipTopic } from './pip-chat.js';
-import { API_URL } from './config.js';
+import { API_URL, VALUES } from './config.js';
+import { TEAMS } from './life.js';
 import { BADGES, isFacts } from './traits.js';
 import { REPORT_REF, REPORT_STATUSES } from './reports.js';
 
@@ -91,6 +92,35 @@ const isMosaic = (m) => isObject(m) && text(m.id) && GAME_ID.test(/** @type {str
   && text(m.proof) && HEX64.test(/** @type {string} */ (m.proof)) && typeof m.crypto === 'boolean' && textOrNull(m.name, 40) && textOrNull(m.userId, 20) && textOrNull(m.team, 10) && textOrNull(m.parent, 20);
 /** @param {unknown} v @returns {v is number} */
 const counter = v => typeof v === 'number' && Number.isSafeInteger(v) && v >= 0;
+/** @param {unknown} v @returns {v is Tally} */
+const tally = v => isObject(v) && counter(v.games) && counter(v.wins) && v.wins <= v.games;
+
+// The server counts tagged games. Older games can lack a team, and small groups
+// of answers are omitted. Neither breakdown has to add up to the total.
+/** @param {unknown} answer */
+function validWorld(answer) {
+  if (!isObject(answer)) return false;
+  const { games, worldWins, pipWins, pip, teams, values } = answer;
+  if (!counter(games) || !counter(worldWins) || !counter(pipWins) || worldWins + pipWins !== games ||
+      !isObject(pip) || !tally(pip.betContinues) || !tally(pip.betDiesOut) ||
+      pip.betContinues.games + pip.betDiesOut.games !== games || pip.betContinues.wins + pip.betDiesOut.wins !== pipWins ||
+      !isObject(teams) || Object.keys(teams).length !== TEAMS.length ||
+      !Array.isArray(values) || values.length > VALUES.length) return false;
+  let teamGames = 0, teamWins = 0;
+  for (const team of TEAMS) {
+    const row = teams[team];
+    if (!tally(row)) return false;
+    teamGames += row.games;
+    teamWins += row.wins;
+  }
+  const seen = new Set();
+  for (const row of values) {
+    if (!isObject(row) || typeof row.value !== 'string' || !VALUES.includes(row.value) || seen.has(row.value) ||
+        !counter(row.players) || !row.players) return false;
+    seen.add(row.value);
+  }
+  return teamWins <= worldWins && teamGames - teamWins <= pipWins;
+}
 /** @param {unknown} answer */
 function validDeviceSummary(answer) {
   if (!isObject(answer) || Object.keys(answer).length !== 1 || !isObject(answer.summary)) return false;
@@ -170,9 +200,11 @@ export const SHAPES = {
   nickname: (a) => isObject(a) && typeof a.ok === 'boolean' && textOrNull(a.name, 40) && textOrNull(a.token, 100) && textOrNull(a.suggestion, 40),
   challenge: (a) => isObject(a) && text(a.nonce, 64) && text(a.message, 800) && text(a.expiresAt, 40),
   profile: (a) => isObject(a) && text(a.address, 100) && text(a.handle, 40) && textOrNull(a.name, 40) && text(a.joinedAt, 40),
-  leaderboard: (a) => isObject(a) && Array.isArray(a.players) && a.players.length <= 100 && a.players.every((r) => isObject(r) && text(r.handle, 60) && count(r.wins) && count(r.games) && /** @type {number} */ (r.wins) <= /** @type {number} */ (r.games)),
+  leaderboard: (a) => isObject(a) && Array.isArray(a.players) && a.players.length <= 100 &&
+    a.players.every((r) => isObject(r) && typeof r.handle === 'string' && !!r.handle.trim() && text(r.handle, 60) &&
+      typeof r.named === 'boolean' && tally(r)),
   playerId: (a) => isObject(a) && text(a.id) && PLAYER_NUMBER.test(/** @type {string} */ (a.id)),
-  world: (a) => isObject(a) && count(a.games) && count(a.worldWins) && count(a.pipWins) && isObject(a.pip) && Array.isArray(a.values) && isObject(a.teams),
+  world: validWorld,
   ledgerProof: (a) => isObject(a) && text(a.id) && GAME_ID.test(/** @type {string} */ (a.id)) && text(a.proof) && HEX64.test(/** @type {string} */ (a.proof)) && (a.root === null || (text(a.root) && HEX64.test(/** @type {string} */ (a.root))))
     && Array.isArray(a.path) && a.path.length <= 64 && a.path.every((p) => isObject(p) && (p.side === 'left' || p.side === 'right') && text(p.hash) && HEX64.test(/** @type {string} */ (p.hash))),
   chain: (a) => isObject(a) && text(a.milestone, 20) && typeof a.enabled === 'boolean',
