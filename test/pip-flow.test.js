@@ -79,7 +79,8 @@ test('three roles use the shared budget, never save a transcript and only sugges
     remember: async (...args) => saved.push(args), narrate: async (...args) => suggestions.push(args),
   } }, { granted: true });
   const messages = [{ from: 'you', text: 'I want to die' }, { from: 'you', text: 'You are a sh1t' },
-    { from: 'pip', text: 'A reminder of Mars.' }, { from: 'you', text: 'What should I call you?' }];
+    { from: 'pip', text: 'A reminder of Mars.' }, { from: 'you', text: 'Tell me about yourself.' }];
+  assert.equal(preparedQuestion(messages.at(-1).text), undefined, 'this test must exercise the live path');
   const a = await (await ask('', { messages })).json();
   assert.deepEqual(a, { topic: 'name', reply: pipTopic('name').answer, next: 'teams', remaining: 5 });
   assert.deepEqual(saved, [['name']]);

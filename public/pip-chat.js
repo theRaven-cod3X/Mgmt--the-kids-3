@@ -11,14 +11,40 @@ export const PIP_FAQ = Object.freeze([
 /** @param {unknown} id */
 export const pipTopic = (id) => PIP_FAQ.find((topic) => topic.id === id);
 
+// Whole public questions checked by the compute lab and reviewed in source.
+// The device needs only these aliases. Never forward a player's wording to a worker.
+const aliases = new Map([
+  ["Can you introduce yourself?", "name"],
+  ["Pip, what is your name?", "name"],
+  ["What should I call you?", "name"],
+  ["Is Beep my opponent?", "beep"],
+  ["How does Beep choose a bet?", "beep"],
+  ["What is Beep’s role?", "beep"],
+  ["How can I play a game?", "rules"],
+  ["How do I start to play?", "rules"],
+  ["How do I draw and make a prophecy?", "rules"],
+  ["What are the team colours?", "teams"],
+  ["How can my team score?", "teams"],
+  ["Which colours do teams use?", "teams"],
+  ["How many neighbours does a cell need?", "life"],
+  ["When can a cell survive?", "life"],
+  ["How is a new cell born?", "life"],
+].map(([phrase, id]) => [normalizeQuestion(phrase), id]));
+
+/** @param {string} line */
+function normalizeQuestion(line) {
+  return line.trim().normalize('NFKC').toLowerCase().replace(/['’]/gu, '')
+    .replace(/[;?!？！.؟]+$/u, '').trim().replace(/\s+/gu, ' ');
+}
+
 /** Match a whole question, never a keyword in a longer message (especially a request for help).
  * @param {string} text @param {(text:string) => string} [translate] */
 export function preparedQuestion(text, translate = (line) => line) {
-  const clean = (/** @type {string} */ line) => line.normalize('NFKC').toLowerCase().replace(/['’]/gu, '')
-    .replace(/[;?!？！.؟]+$/u, '').trim().replace(/\s+/gu, ' ');
-  const key = clean(text.trim());
+  const key = normalizeQuestion(text);
+  const known = aliases.get(key);
+  if (known) return pipTopic(known);
   if (/^(?:what(?:s| is) your name|who are you|what are you called)(?:,? pip)?$/.test(key)) return pipTopic('name');
-  return PIP_FAQ.find(({ question }) => clean(question) === key || clean(translate(question)) === key);
+  return PIP_FAQ.find(({ question }) => normalizeQuestion(question) === key || normalizeQuestion(translate(question)) === key);
 }
 
 // Pip's own words in the chat, for when ChatGPT is off, busy or out of reach. A few topics, matched by keywords.
