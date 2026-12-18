@@ -26,6 +26,7 @@ const COLORS = ['#1F5FA8', '#B5462F', '#3E9B5F', '#E39B1C', '#7A4FA3', '#12305C'
  * @property {number} generations
  * @property {string} levels the mosaic, one digit per cell
  * @property {string} at when it was played
+ * @property {import('./traits.js').Facts} [worldFacts] locally measured facts about the world
  * @property {boolean} shared
  * @property {string | null} deleteToken
  * @property {number} level
@@ -52,6 +53,7 @@ const COLORS = ['#1F5FA8', '#B5462F', '#3E9B5F', '#E39B1C', '#7A4FA3', '#12305C'
  * @property {string | null} ageGroup
  * @property {string | null} value
  * @property {boolean} valueAsked
+ * @property {boolean} [linkWallet] explicit permission for future shares only
  * @property {boolean} shareValue
  * @property {GameRecord[]} games
  * @property {string | null} [walletApp]
@@ -137,7 +139,7 @@ let snapshot = '[]'; // last readable or successfully saved list, never an attem
 // Other tabs share the same list, never the active player. A storage event can arrive *after*
 // the next click. Read again before every write and PIN check, even when no event has arrived.
 // The saved list decides membership. Keep the objects held by open screens and local edits to
-// fields the other tab did not change. A changed PIN invalidates the old player reference.
+// fields the other tab did not change. A changed PIN or session invalidates the old player reference.
 function refresh() {
   let latest;
   /** @type {Player[]} */
@@ -158,7 +160,7 @@ function refresh() {
   const merged = [];
   for (const next of saved) {
     const old = before.get(next.id), player = local.get(next.id);
-    if (!next.id || !old || JSON.stringify(old.pin) !== JSON.stringify(next.pin)) {
+    if (!next.id || !old || old.session !== next.session || old.userId !== next.userId || old.tag !== next.tag || JSON.stringify(old.pin) !== JSON.stringify(next.pin)) {
       merged.push(next);
       continue;
     }

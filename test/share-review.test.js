@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
+import { withPrefix } from '../public/bech32.js';
+import { pipWallet } from './support/pip-session.js';
 import { handleFor } from '../public/handle.js';
 import { eligible, publication, publicIdentity, review, shareMessage } from '../public/share.js';
 
@@ -52,9 +54,10 @@ test('a private nickname, typed wallet, local answers and identifiers stay off t
 
 test('a public nickname requires fresh approval and only reviewed options are sent', async () => {
   const { player, game, approval, saved, calls, open } = fixture();
+  const wallet = withPrefix(pipWallet().address, 'cosmos');
   Object.assign(player, {
-    profileTypes: ['public'], shareValue: true, values: ['family', 'friends'],
-    wallet: 'joined-wallet', walletCustom: false, dao: { address: 'joined-wallet' },
+    profileTypes: ['public', 'crypto'], linkWallet: true, shareValue: true, values: ['family', 'friends'],
+    wallet, cryptoReady: true, walletCustom: false, dao: { address: wallet },
   });
   game.parent = 'L-PQR567';
   game.parentPublic = true;
@@ -62,7 +65,7 @@ test('a public nickname requires fresh approval and only reviewed options are se
   const request = open();
   const body = {
     ...drawing, parent: game.parent, public: true, name: player.name,
-    answers: { value: 'family', ageGroup: '25-44' }, wallet: player.wallet,
+    answers: { value: 'family', ageGroup: '25-44' }, wallet: player.wallet, linkWallet: true,
   };
   assert.deepEqual(request.preview, { handle: 'AmberFern_4_123456', body });
   assert.deepEqual(calls, [], 'even nickname approval waits for consent');
@@ -83,7 +86,7 @@ test('old single profile types still work, but the latest choice takes precedenc
 
 test('malformed local preferences cannot disclose a nickname or send arbitrary answers', async () => {
   for (const change of [
-    { profileTypes: 'public' }, { profileTypes: { public: true } }, { shareValue: 'false' },
+    { profileTypes: 'public' }, { profileTypes: ['public', null] }, { profileTypes: { public: true } }, { shareValue: 'false' },
     { shareValue: true, value: 'unrecognised answer' }, { shareValue: true, value: { text: 'private' } },
   ]) {
     const { player, open, calls } = fixture();
@@ -223,4 +226,22 @@ test('a stored game longer than the current rules cannot be shared as a new resu
   assert.equal(eligible(player, game), false);
   assert.equal((await open().confirm()).state, 'cancelled');
   assert.deepEqual(calls, []);
+});
+
+test('wallet disclosure is independent of the nickname, opt-in and bound to the reviewed game', async () => {
+  const { player, game, calls, open } = fixture();
+  const wallet = withPrefix(pipWallet().address, 'cosmos');
+  Object.assign(player, { profileTypes: ['anonymous', 'public', 'crypto'], wallet, cryptoReady: true, walletCustom: false, dao: { address: wallet } });
+  for (const linkWallet of [undefined, false, 'true', 1]) {
+    player.linkWallet = linkWallet;
+    assert.deepEqual(review(player, game, 'en').body, drawing);
+  }
+  player.linkWallet = true;
+  const request = open();
+  assert.deepEqual(request.preview.body, { ...drawing, wallet, linkWallet: true });
+  player.linkWallet = false;
+  assert.equal((await request.confirm()).state, 'cancelled');
+  assert.deepEqual(calls, []);
+  Object.assign(player, { profileTypes: ['public'], linkWallet: true, name: 'me@example.test', userId: 'private' });
+  assert.deepEqual(review(player, game, 'en'), { handle: handleFor(player.tag), body: drawing });
 });

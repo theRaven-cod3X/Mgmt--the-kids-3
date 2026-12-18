@@ -5,11 +5,12 @@ import { startTour, endTour, installTips, say, unsay, setAside, touring } from '
 import { handbookText } from './handbook.js';
 import { BOOK } from './book.js';
 import { startPlatform, installKind, install, onInstallChange } from './platform.js';
-import { checkNickname, suggestNickname } from './nickname.js';
+import { checkNickname, suggestNickname, safeNickname } from './nickname.js';
 import { snakeRing } from './snakes.js';
-import { ageDestination, ageGroupFor, ageRoute, isAdult, setupRoute } from './gate.js';
+import { ageDestination, ageGroupFor, ageRoute, isAdult, reusableSession, setupRoute } from './gate.js';
 import { setupFlights, youthDestination } from './views.js';
 import { store } from './store.js';
+import { profileKinds, disclosure, canLinkWallet, revokeSharing, bindAccount, endSession, deviceTotals } from './player-profile.js';
 import { gameShelf } from './scene-games.js';
 import { mountFilm } from './film.js';
 import { HEROES, artSvg } from './hero-art.js';
@@ -244,7 +245,7 @@ function pickCard({ value, art, picture, emoji, title, text = '', note = '', tag
 // third red. `tiles` lays them out as a grid of pictures instead of a list.
 /**
  * @typedef {{ label: string, options: PickOption[], tiles?: boolean }} PickSettings
- * @typedef {HTMLElement & { pick: (v: string | null) => void }} PickGroup
+ * @typedef {HTMLElement & { pick: (v: string | string[] | null) => void }} PickGroup
  */
 /**
  * One answer: `onChange` gets the value picked.
@@ -636,7 +637,7 @@ function unlock(player, then) {
   const veil = el('div', { class: 'pin-veil', role: 'dialog', 'aria-modal': 'true', 'aria-label': t('Enter your PIN'), onkeydown: (e) => { if (/** @type {KeyboardEvent} */ (e).key === 'Escape') close(); } },
     el('form', { class: 'card pin-card', onsubmit: (e) => { e.preventDefault(); if (boxes.value().length === 4) tryIt(boxes.value()); } }, [
       el('span', { class: 'pin-face', style: `--team:${player.color}`, html: sketch(faceOf(player)) }),
-      el('h2', { text: t('Hi {name}, enter your PIN', { name: player.name || t('Player') }) }),
+      el('h2', { text: t('Hi {name}, enter your PIN', { name: playerLabel(player) }) }),
       boxes.el, note,
       el('button', { class: 'quit', type: 'button', onclick: close }, [el('span', { 'aria-hidden': 'true', text: '✕' }), el('span', { text: t('Cancel') })]),
       el('details', {}, [el('summary', { text: t('Forgot it?') }),
@@ -664,16 +665,37 @@ const enterAs = (p) => unlock(p, () => {
 // verification), MetaMask (the wallet signs a plain message), or a name and a password with no e-mail. The server
 // keeps a keyed hash of the Google number, the address or the name, the player's tag and number, and the bot-check
 // verdict. Never an e-mail, a real name or a photo. The same account opens the forum and the wiki (sso.html).
-/** @param {Player} me @param {import('./api.js').SignIn} r @param {'google' | 'metamask' | 'password' | 'firebase'} how */
-function signedIn(me, r, how) {
-  if (store.current() !== me || !isAdult(me) || !me.pin || youngDoor) return;
-  // Signing in shares nothing by itself: the sharing box stays as the player left it, unticked for a new player.
-  Object.assign(me, { session: r.session, sessionUntil: r.expiresAt, tag: r.tag, userId: r.userId, signedInWith: how });
+/**
+ * Reject late provider callbacks and revoke the unused session. One local
+ * player cannot silently become another account by selecting another provider.
+ * @param {Player} me @param {import('./api.js').SignIn} r
+ * @param {NonNullable<Player['signedInWith']>} how @param {HTMLElement} [origin]
+ * @param {boolean} [showCode] */
+function signedIn(me, r, how, origin, showCode = false) {
+  const active = (!origin || origin.isConnected) && store.list().includes(me) && unlockedPlayer() === me && !youngDoor;
+  if (!active || !bindAccount(me, r, how)) {
+    if (r.session !== me.session) void api.signOut(r.session).catch(() => {});
+    if (active && !me.session) say(plain('This account belongs to another player. Choose a different player or create one.'));
+    return false;
+  }
   store.save();
+  if (!showCode) finishSignIn();
+  return true;
+}
+function finishSignIn() {
   // Sent here by the forum or the wiki to sign in first: back to where they asked.
   const back = sessionStorage.getItem('sso.return');
   if (back && back.startsWith(location.origin + '/sso.html')) { sessionStorage.removeItem('sso.return'); location.href = back; return; }
   render();
+}
+/** A failed request may belong to a closed panel or even a previous login.
+ * @param {Player} me @param {Player['session']} session @param {unknown} error */
+function expiredLogin(me, session, error) {
+  if (/** @type {import('./api.js').ApiError} */ (error).status !== 401 || !session ||
+      me.session !== session || unlockedPlayer() !== me || youngDoor) return false;
+  endSession(me); store.save(); render();
+  say(plain('Your session ended. Sign in again to share.'));
+  return true;
 }
 // No fetch until an unlocked adult opens the panel. Discard both the view and
 // any pending response when the person closes it or hands the device over.
@@ -682,38 +704,63 @@ function sharedWorlds(me) {
   const panel = el('details', { class: 'shared-worlds' }, el('summary', { text: t('Shared world details') }));
   const body = el('div', {});
   panel.append(body);
-  let request = 0;
+  let reading = new AbortController();
+  disposePage = () => reading.abort();
   const load = async () => {
-    const id = ++request, session = me.session;
-    const active = () => id === request && panel.isConnected && panel.hasAttribute('open') &&
+    reading.abort();
+    reading = new AbortController();
+    const { signal } = reading, session = me.session;
+    const active = () => !signal.aborted && panel.isConnected && panel.hasAttribute('open') &&
       store.current() === me && me.session === session && !youngDoor && isAdult(me);
     body.replaceChildren();
     if (!session || !active()) return;
     body.append(el('p', { role: 'status', text: t('Loading the gallery…') }));
     try {
-      const { worlds } = await api.accountWorlds(session);
+      const page = await api.accountWorlds(session, undefined, signal);
+      const { worlds } = page;
       if (!active()) return;
       if (!worlds.length) {
         body.replaceChildren(el('p', { role: 'status', text: t('No saved world details yet.') }));
         return;
       }
-      let at = 0;
+      let at = 0, cursor = page.next;
       const card = el('div', { 'aria-live': 'polite', 'aria-atomic': 'true' });
       const back = button(t('Back'), () => show(at - 1));
-      const next = button(t('Next'), () => show(at + 1));
+      const next = button(t('Next'), async () => {
+        if (!active() || next.hasAttribute('disabled')) return;
+        if (at + 1 < worlds.length) return show(at + 1);
+        if (!cursor) return;
+        // Read older facts only on request. Leave the current world in place on failure.
+        next.setAttribute('disabled', '');
+        back.setAttribute('disabled', '');
+        next.textContent = t('Loading the gallery…');
+        try {
+          const older = await api.accountWorlds(session, cursor, signal);
+          if (!active()) return;
+          if (older.next && older.next >= cursor) throw new Error('Invalid continuation.');
+          cursor = older.next;
+          worlds.push(...older.worlds);
+          show(Math.min(at + 1, worlds.length - 1));
+        } catch (error) {
+          if (!active() || expiredLogin(me, session, error)) return;
+          show(at);
+          next.textContent = t('Try again');
+        }
+      });
       function show(/** @type {number} */ n) {
         if (!active() || n < 0 || n >= worlds.length) return;
         at = n;
         const { id, facts, root } = worlds[at];
-        card.replaceChildren(el('p', { class: 'progress', text: id + ' · ' + (at + 1) + ' / ' + worlds.length }), factsView(facts));
+        card.replaceChildren(el('p', { class: 'progress', text: id + ' · ' + (at + 1) + ' / ' + worlds.length + (cursor ? '+' : '') }), factsView(facts));
         if (root) card.append(el('p', { class: 'soft', text: '◈ ' + root + ' · ' + t('Wallet preview only. Nothing was minted.') }));
         back.toggleAttribute('disabled', at === 0);
-        next.toggleAttribute('disabled', at + 1 === worlds.length);
+        next.textContent = t('Next');
+        next.toggleAttribute('disabled', at + 1 === worlds.length && !cursor);
       }
       body.replaceChildren(card);
-      if (worlds.length > 1) body.append(el('div', { class: 'actions' }, [back, next]));
+      if (worlds.length > 1 || cursor) body.append(el('div', { class: 'actions' }, [back, next]));
       show(0);
-    } catch { if (active()) body.replaceChildren(button(t('Try again'), load)); }
+    } catch (error) { if (active() && !expiredLogin(me, session, error)) body.replaceChildren(button(t('Try again'), load)); }
   };
   panel.addEventListener('toggle', load);
   return panel;
@@ -722,12 +769,17 @@ function sharedWorlds(me) {
 /** @param {Player} me */
 function accountOptions(me) {
   if (me.session) {
+    const session = me.session;
     const google = !me.signedInWith || me.signedInWith === 'google';
     return [el('p', { class: 'unlocked', 'aria-hidden': 'true' }, [el('span', { class: 'key-art', html: keyArt(KEY_COLOURS[me.signedInWith || 'google']) }), el('span', { class: 'stamp', text: t('Unlocked!') })]),
       el('p', { class: 'hint', text: google ? t('Signed in with Google. Your shared games are kept as player {id}.', { id: me.userId || '…' }) : t('Signed in. Your shared games are kept as player {id}.', { id: me.userId || '…' }) }),
       el('p', { class: 'soft', text: t('Bot check: {v}.', { v: VERDICT_TEXT()[(me.humanCheck && me.humanCheck.verdict) || 'unchecked'] }) }),
       sharedWorlds(me),
-      el('div', { class: 'actions' }, button(google ? t('Sign out of Google') : t('Sign out'), async () => { try { await api.signOut(/** @type {string} */ (me.session)); } catch {} me.session = null; me.share = false; me.signedInWith = null; store.save(); render(); }, 'clay'))];
+      el('div', { class: 'actions' }, button(google ? t('Sign out of Google') : t('Sign out'), () => {
+        if (unlockedPlayer() !== me || me.session !== session) return;
+        endSession(me); store.save(); render();
+        void api.signOut(session).catch(() => {});
+      }, 'clay'))];
   }
   const human = () => me.humanCheck && me.humanCheck.proof;
   const firebase = el('div', { hidden: true });
@@ -742,14 +794,13 @@ function accountOptions(me) {
       try {
         if (inApp()) {
           const result = await signInThroughBrowser({ human: human(), playerId: me.id });
-          if (current()) signedIn(me, result, howSignedIn(result));
+          signedIn(me, result, howSignedIn(result), firebase);
           return;
         }
         const token = await firebaseCredential(current, store.slow());
         if (!token || !current()) { message.textContent = ''; return; }
         const result = await api.signInWithFirebase(token, human());
-        if (current()) signedIn(me, result, 'firebase');
-        else await api.signOut(result.session).catch(() => {});
+        signedIn(me, result, 'firebase', firebase);
       } catch {
         message.textContent = t('Sign-in was cancelled or failed. Try again.');
       } finally { sign.removeAttribute('disabled'); }
@@ -764,7 +815,7 @@ function accountOptions(me) {
     // a one-time code (public/app-bridge.js, server/app-link.js). The browser page also offers a name and a password.
     box.append(button(t('Sign in with Google'), async () => {
       note.textContent = t('Signing in…');
-      try { const r = await signInThroughBrowser({ human: human(), playerId: me.id }); signedIn(me, r, howSignedIn(r)); }
+      try { const r = await signInThroughBrowser({ human: human(), playerId: me.id }); signedIn(me, r, howSignedIn(r), box); }
       catch (error) { note.textContent = /** @type {{ reason?: string }} */ (error).reason === 'cancelled' ? '' : t('Google sign-in did not work. Try again later.'); }
     }, 'primary'));
   } else remoteConfig().then((c) => {
@@ -772,7 +823,8 @@ function accountOptions(me) {
     if (!c.googleClientId) { note.textContent = t('Coming soon'); return; }
     googleButton(box, c.googleClientId, async (credential) => {
       note.textContent = t('Signing in…');
-      try { signedIn(me, await api.signInWithGoogle(credential, human()), 'google'); } catch { note.textContent = t('Google sign-in did not work. Try again later.'); }
+      if (!current()) return;
+      try { signedIn(me, await api.signInWithGoogle(credential, human()), 'google', box); } catch { note.textContent = t('Google sign-in did not work. Try again later.'); }
     }, { language: baseLanguage() }).catch(() => { note.textContent = t('Google sign-in could not load here.'); });
   });
   // MetaMask: Sign-In with Ethereum. Nothing is paid, nothing moves; the wallet shows the words before it signs.
@@ -783,10 +835,12 @@ function accountOptions(me) {
     try {
       walletNote.textContent = t('Signing in…');
       const [address] = /** @type {string[]} */ (await eth.request({ method: 'eth_requestAccounts' }));
+      if (!current()) return;
       const c = await api.walletChallenge(address);
+      if (!current()) return;
       const hex = '0x' + [...new TextEncoder().encode(c.message)].map((b) => b.toString(16).padStart(2, '0')).join('');
       const signature = /** @type {string} */ (await eth.request({ method: 'personal_sign', params: [hex, address] }));
-      signedIn(me, await api.signInWithWallet(c.nonce, signature, human()), 'metamask');
+      if (current()) signedIn(me, await api.signInWithWallet(c.nonce, signature, human()), 'metamask', walletNote);
     } catch { walletNote.textContent = t('That did not work. Try again.'); }
   };
   // A name and a password. The name is for signing in only: nobody else ever sees it.
@@ -800,21 +854,21 @@ function accountOptions(me) {
   const check = () => (!/^[\p{L}\p{N}][\p{L}\p{N}._-]{1,30}[\p{L}\p{N}]$/u.test(name.value.normalize('NFKC').trim()) ? t('A name of 3 to 32 letters or digits.') : password.value.length < 10 ? t('A password of at least 10 characters.') : null);
   /** @param {import('./api.js').SignIn & { recoveryCode?: string }} r */
   const withCode = (r) => {
-    if (!r.recoveryCode) return signedIn(me, r, 'password');
-    // The recovery code is shown once, before anything else: it is the only way back to a forgotten password.
-    Object.assign(me, { session: r.session, sessionUntil: r.expiresAt, tag: r.tag, userId: r.userId, signedInWith: 'password' });
-    store.save();
+    if (!signedIn(me, r, 'password', passNote, !!r.recoveryCode) || !r.recoveryCode) return;
+    // Show the recovery code only on the initiating player's still-open form.
     passNote.replaceChildren(el('strong', { text: t('Your recovery code: {code}. Write it down: it is the only way to set a new password, because we keep no e-mail.', { code: r.recoveryCode }) }), ' ',
-      button(t('Done'), () => signedIn(me, r, 'password'), 'primary'));
+      button(t('Done'), () => { if (unlockedPlayer() === me && me.session === r.session) finishSignIn(); }, 'primary'));
   };
   /** @param {boolean} create */
   const usePassword = async (create) => {
+    if (!current()) return;
     const wrong = check();
     if (wrong) { passNote.textContent = wrong; return; }
     passNote.textContent = t('Signing in…');
     try { withCode(await api.signInWithPassword(name.value.normalize('NFKC').trim(), password.value, create, human())); } catch (error) { passNote.textContent = why(error); }
   };
   const recover = async () => {
+    if (!current()) return;
     const wrong = check();
     if (wrong) { passNote.textContent = wrong; return; }
     try { withCode(await api.recoverPassword(name.value.normalize('NFKC').trim(), code.value, password.value, human())); } catch (error) { passNote.textContent = why(error); }
@@ -835,8 +889,8 @@ function accountOptions(me) {
       [el('span', { class: 'key-art', html: keyArt(KEY_COLOURS[k]) }), el('span', { text: k === 'google' ? 'Google' : k === 'metamask' ? 'MetaMask' : t('Name') })])));
   panels.password.append(
     el('div', { class: 'account-password' }, [el('p', { class: 'soft', text: t('Or a name and a password, with no e-mail') }),
-      el('label', { for: 'account-name', text: t('Name') }), name, el('label', { for: 'account-password', text: t('Password') }), password,
-      el('div', { class: 'actions' }, [button(t('Sign in'), () => usePassword(false)), button(t('Make an account'), () => usePassword(true))]),
+      el('label', { for: 'account-name', text: t('Nickname') }), name, el('label', { for: 'account-password', text: t('Password') }), password,
+      el('div', { class: 'actions' }, [button(t('Sign in'), () => usePassword(false)), me.userId ? null : button(t('Make an account'), () => usePassword(true))]),
       el('details', {}, [el('summary', { text: t('Forgot the password?') }), el('label', { for: 'account-code', text: t('Recovery code') }), code,
         el('p', { class: 'soft', text: t('Type the new password in the box above.') }), el('div', { class: 'actions' }, button(t('Set the new password'), recover))]),
       passNote]));
@@ -952,9 +1006,6 @@ const score = (p) => ({ wins: againstPip(p).filter((g) => g.right).length, games
 const twoColumns = (words, side) => el('div', { class: 'stage' }, [el('div', { class: 'words' }, words), el('div', { class: 'boardwrap' }, side)]);
 /** @param {Child[]} children @param {string} [cls] */
 const column = (children, cls = '') => el('div', { class: `column ${cls}` }, children);
-// How a player is remembered: any of three kinds, picked in order like every question (first green, second orange,
-// third red and green). Crypto is for adults only.
-const PROFILE_KINDS = [['anonymous', 'Anonymous profile'], ['crypto', 'Crypto profile'], ['public', 'Public profile']];
 // The translations were written when the game was for 16 and over. The age in a sentence follows MIN_AGE, in each
 // language's own digits, so the 35 translations stay true without being written again.
 /** @param {string} text */
@@ -963,29 +1014,216 @@ const withAge = (text) => {
   const inDigits = (digits) => [...String(MIN_AGE)].map((d) => digits[Number(d)]).join('');
   return text.replace(/16/g, String(MIN_AGE)).replace(/১৬/g, inDigits('০১২৩৪৫৬৭৮৯')).replace(/۱۶/g, inDigits('۰۱۲۳۴۵۶۷۸۹')).replace(/١٦/g, inDigits('٠١٢٣٤٥٦٧٨٩'));
 };
-/** @param {Player | null} p @returns {string[]} */
-const kindsOf = (p) => (p && (p.profileTypes || (p.profileType ? [p.profileType] : []))) || [];
-/** @param {string[]} initial @param {(picks: string[]) => void} onChange @param {{ allowCrypto?: boolean }} [options] */
-function kindPicker(initial, onChange, { allowCrypto = true } = {}) {
-  let picks = initial.filter((k) => allowCrypto || k !== 'crypto');
-  const group = el('div', { class: 'people', role: 'group', 'aria-label': t('How should this player be remembered?') });
-  const paint = () => /** @type {NodeListOf<HTMLElement>} */ (group.querySelectorAll('[data-kind]')).forEach((b) => {
-    const at = picks.indexOf(/** @type {string} */ (b.dataset.kind));
-    b.className = 'person' + (at >= 0 ? ` pick-${at + 1}` : '');
-    b.setAttribute('aria-pressed', String(at !== -1));
+/** @param {Player} me */
+function profileControls(me) {
+  const section = el('section', { class: 'player-privacy', 'aria-labelledby': 'privacy-title' });
+  const session = me.session, name = me.name, wallet = me.wallet, pin = me.pin;
+  const active = () => section.isConnected && store.list().includes(me) && unlockedPlayer() === me &&
+    !youngDoor && session === me.session && me.pin === pin && me.name === name && me.wallet === wallet;
+  const preview = el('p', { class: 'sharing-preview', role: 'status' });
+  const status = el('p', { class: 'soft', role: 'status' });
+  /** @param {string} id @param {string} label @param {(value: boolean) => void} change */
+  const toggle = (id, label, change) => {
+    const input = document.createElement('input');
+    input.type = 'checkbox'; input.id = id; input.dataset.tip = label;
+    section.append(el('label', { class: 'check' }, [input, el('span', { text: label })]));
+    input.onchange = () => {
+      if (!active()) return render();
+      change(input.checked); store.save(); sync();
+    };
+    return input;
+  };
+  section.append(el('h2', { id: 'privacy-title', text: plain('How you are remembered') }));
+  const share = toggle('share', plain('Allow sharing') + ' · ' + plain('Review each result before sharing it.'), enabled => {
+    if (enabled && reusableSession(me)) me.share = true;
+    else revokeSharing(me);
   });
-  for (const [k, label] of PROFILE_KINDS) {
-    group.append(el('button', { class: 'person', type: 'button', 'data-kind': k, 'aria-pressed': 'false', text: t(label), disabled: !allowCrypto && k === 'crypto',
-      title: !allowCrypto && k === 'crypto' ? t('Crypto is for players of 18 and over.') : null,
-      onclick: () => { picks = picks.includes(k) ? picks.filter((x) => x !== k) : [...picks, k]; paint(); onChange(picks); } }));
+  const nickname = toggle('share-nickname', plain('Show my nickname on future shares'), enabled =>
+    disclosure(me, enabled && !!safeNickname(me.name), me.linkWallet === true && canLinkWallet(me)));
+  section.append(preview, el('p', { class: 'soft', text: plain('Use a nickname only. Never enter your real name, email or phone number.') }));
+  if (!safeNickname(me.name)) section.append(link(plain('Nickname and colour'), '#you'));
+  const answer = toggle('share-answer', plain('Also sent privately') + ' · ' + plain('Your answer and age group'), enabled => {
+    me.shareValue = enabled && !!me.value;
+  });
+  const walletLink = toggle('link-wallet', plain('Link future shares to my verified wallet'), enabled =>
+    disclosure(me, !!publicIdentity(me).nickname, enabled && canLinkWallet(me)));
+  const help = el('p', { class: 'soft' }, link(plain('Connect a wallet'), '#wallet'));
+  section.append(help, el('p', { class: 'soft', text: plain('Past shares stay public.') }));
+  function sync() {
+    share.checked = me.share === true && reusableSession(me);
+    share.disabled = !reusableSession(me);
+    nickname.checked = !!publicIdentity(me).nickname;
+    nickname.disabled = !safeNickname(me.name);
+    answer.checked = me.shareValue === true && !!me.value;
+    answer.disabled = !me.value;
+    walletLink.checked = me.linkWallet === true && canLinkWallet(me) && profileKinds(me).includes('crypto');
+    walletLink.disabled = !canLinkWallet(me);
+    help.hidden = !walletLink.disabled;
+    preview.textContent = plain('Shown as {name}', { name: '\u2068' + boardName(me) + '\u2069' });
   }
-  paint();
-  return group;
+  sync();
+  if (!session || !reusableSession(me)) {
+    section.append(el('p', { class: 'soft', text: plain('Only signed-in players can share games. Without it, everything stays on this device.') }),
+      link(plain('Sign in'), '#wallet'));
+    return section;
+  }
+  const label = plain('Remove details from shared games');
+  const remove = button(label, () => {
+    if (!active() || !reusableSession(me)) return;
+    const dialog = /** @type {HTMLDialogElement} */ (el('dialog', { class: 'share-review', 'aria-labelledby': 'remove-title', 'aria-describedby': 'remove-description' }));
+    const cancel = button(plain('Cancel'), () => dialog.close());
+    cancel.autofocus = true;
+    const confirm = button(label, async () => {
+      if (!active() || !reusableSession(me) || !dialog.open) return;
+      dialog.close();
+      remove.setAttribute('disabled', '');
+      // Stop offering these details on this device even if the server is unreachable.
+      revokeSharing(me); store.save(); sync();
+      status.textContent = plain('Erasing…');
+      try {
+        const { changed } = await api.removeGameDetails(session);
+        if (!active()) return;
+        // Discard any pending or open private wallet preview, too.
+        section.parentElement?.querySelectorAll('details.shared-worlds').forEach(p => p.removeAttribute('open'));
+        status.textContent = plain('Details removed.') + ' · ' + changed;
+      } catch (error) {
+        if (active() && !expiredLogin(me, session, error)) status.textContent = plain('That did not work. Try again.');
+      } finally {
+        remove.removeAttribute('disabled');
+      }
+    }, 'clay');
+    dialog.append(el('h2', { id: 'remove-title', text: label }),
+      el('p', { id: 'remove-description', text: plain('Remove nicknames, private answers and wallet links from all shared games? Drawings, scores and DAO membership stay.') }),
+      el('div', { class: 'share-actions' }, [cancel, confirm]));
+    dialog.onclose = () => dialog.remove();
+    section.append(dialog); dialog.showModal();
+  });
+  remove.dataset.tip = label;
+  section.append(remove, status);
+  return section;
+}
+
+/** Separate local, account and NFT projections. Read each remote panel only
+ * when opened and dispose the response on close, navigation or handoff.
+ * @param {Player} me */
+function privateProfiles(me) {
+  const box = el('section', { class: 'private-profiles', 'aria-labelledby': 'gaming-title' },
+    el('h2', { id: 'gaming-title', text: plain('Private gaming profile') }));
+  const session = me.session;
+  /** @param {ReturnType<typeof deviceTotals>} totals */
+  const stats = ({ games, wins, generations, badges }) => el('div', { class: 'profile-stats' }, [
+    el('p', { text: t('Wins against {ai}: {w} of {n} games.', { ai: AI_NAME, w: wins, n: games }) }),
+    el('p', { text: t('Generations') + ' · ' + generations }),
+    ...Object.entries(badges).map(([id, n]) => el('span', { text: t(BADGES[/** @type {import('./traits.js').Badge} */ (id)]) + ' × ' + n })),
+  ]);
+  box.append(el('details', { class: 'shared-worlds' }, [el('summary', { text: plain('This device') }),
+    el('p', { class: 'soft', text: t('Games played on this device.') }), stats(deviceTotals(me.games))]));
+  if (!session || !reusableSession(me)) return box;
+  /** @param {string} label @param {(session: string, signal: AbortSignal) => Promise<HTMLElement>} read */
+  function panel(label, read) {
+    const details = el('details', { class: 'shared-worlds' }, el('summary', { text: label }));
+    const body = el('div', { role: 'status' });
+    details.append(body); box.append(details);
+    let reading = new AbortController();
+    const previous = disposePage;
+    disposePage = () => { reading.abort(); previous(); };
+    const load = async () => {
+      reading.abort();
+      reading = new AbortController();
+      const { signal } = reading;
+      const active = () => !signal.aborted && details.isConnected && details.hasAttribute('open') &&
+        store.list().includes(me) && unlockedPlayer() === me && me.session === session && !youngDoor && reusableSession(me);
+      body.replaceChildren();
+      if (!session || !active()) return;
+      body.textContent = t('Loading the gallery…');
+      try {
+        const content = await read(session, signal);
+        if (active()) body.replaceChildren(content);
+      } catch (error) { if (active() && !expiredLogin(me, session, error)) body.replaceChildren(button(t('Try again'), load)); }
+    };
+    details.addEventListener('toggle', load);
+  }
+  panel(plain('An account') + ' · ' + plain('Gallery'), async (session, signal) => {
+    const p = await api.gamingProfile(session, signal);
+    const result = stats({ games: p.sharedGames, wins: p.correctPredictions, generations: p.generations, badges: p.badges });
+    result.prepend(el('p', { class: 'soft', text: plain('Only shared games count on the public leaderboard.') }));
+    if (p.crypto.linked) result.append(el('p', { text: plain('Crypto profile') + ' · ' + p.crypto.linkedGames }));
+    return result;
+  });
+  panel(plain('Private backup'), async (session, signal) => {
+    const { summary } = await api.deviceSummary(session, signal);
+    const local = deviceTotals(me.games);
+    const result = el('div', {}, el('p', { class: 'soft', text: plain('A private backup saves only your totals and badges on your account. You can replace or delete it at any time.') }));
+    const saved = el('div', {});
+    const message = el('p', { role: 'status' });
+    const save = button(plain('Save'), () => change(true), 'primary');
+    const erase = button(plain('Erase'), () => change(false), 'clay');
+    save.dataset.tip = plain('Replace the private backup with the totals and badges shown here? Only you can see them.');
+    erase.dataset.tip = plain('Delete the private backup? Your games stay on this device.');
+    const active = () => !signal.aborted && result.isConnected && !!result.closest('details[open]') &&
+      store.list().includes(me) && unlockedPlayer() === me && me.session === session && !youngDoor && reusableSession(me);
+    /** @param {ReturnType<typeof deviceTotals> | null} summary */
+    function paint(summary) {
+      erase.hidden = !summary;
+      save.hidden = !local.games;
+      saved.replaceChildren(el('strong', { text: plain('An account') }),
+        summary ? stats(summary) : el('p', { text: plain('No saved world details yet.') }));
+    }
+    async function change(/** @type {boolean} */ replace) {
+      if (!active() || save.hasAttribute('disabled') ||
+          !window.confirm(String((replace ? save : erase).dataset.tip)) || !active()) return;
+      save.setAttribute('disabled', ''); erase.setAttribute('disabled', '');
+      message.textContent = '';
+      try {
+        const updated = replace ? await api.saveDeviceSummary(session, local) : await api.deleteDeviceSummary(session);
+        if (!active()) return;
+        paint(updated.summary);
+        message.textContent = plain('Done');
+      } catch (error) {
+        if (active() && !expiredLogin(me, session, error)) message.textContent = plain('That did not work. Try again.');
+      } finally {
+        save.removeAttribute('disabled'); erase.removeAttribute('disabled');
+      }
+    }
+    paint(summary);
+    result.append(saved, el('strong', { text: plain('This device') }), stats(local), el('div', { class: 'actions' }, [save, erase]), message);
+    return result;
+  });
+  panel(plain('Crypto profile') + ' · NFT', async (session, signal) => {
+    const { worlds } = await api.nftProfile(session, signal);
+    const result = el('div', {}, el('p', { class: 'soft', text: plain('Wallet preview only. Nothing was minted.') }));
+    if (!worlds.length) result.append(el('p', { text: plain('No saved world details yet.') }));
+    // Show one world at a time even for accounts with a long play history.
+    else {
+      let at = 0;
+      const card = el('div', { class: 'profile-stats' });
+      const back = button(t('Back'), () => show(at - 1)), next = button(t('Next'), () => show(at + 1));
+      function show(/** @type {number} */ n) {
+        if (n < 0 || n >= worlds.length) return;
+        at = n;
+        const { id, metadata, measurements } = worlds[at];
+        const [generations, , rank] = metadata.attributes;
+        card.replaceChildren(el('strong', { text: id + ' · ' + (at + 1) + ' / ' + worlds.length }),
+          el('p', { text: measurements.size + ' × ' + measurements.size + ' · ' + t('Generations') + ' ' + generations.value + ' · ' + t('Rank') + ' ' + rank.value }),
+          ...measurements.badges.map(b => el('span', { text: t(BADGES[b]) })));
+        back.toggleAttribute('disabled', at === 0);
+        next.toggleAttribute('disabled', at + 1 === worlds.length);
+      }
+      result.append(card);
+      if (worlds.length > 1) result.append(el('div', { class: 'actions' }, [back, next]));
+      show(0);
+    }
+    return result;
+  });
+  return box;
 }
 
 // How a player appears on the leaderboard: their public nickname or made-up name, then their player number.
 /** @param {Player} me */
 const boardName = (me) => publicIdentity(me).handle;
+/** Older local profiles may contain contact details that should never be displayed.
+ * @param {Player} p */
+const playerLabel = p => safeNickname(p.name) || handleFor(p.tag);
 // ---------- state ----------
 /**
  * A board on the screen that a running world or drawing is shown on.
@@ -1219,13 +1457,13 @@ function chrome(route) {
   /** @param {string} href @param {string} label @param {Record<string, AttrValue>} [extra] */
   const link = (href, label, extra = {}) => el('a', { href, text: label, onclick: shutMenus, ...extra });
   userMenu.replaceChildren(...(me ? [
-    el('p', { class: 'usermenu-name' }, [el('span', { class: 'dot', style: `background:${me.color}`, 'aria-hidden': 'true' }), el('span', { text: me.name || t('Player') })]),
+    el('p', { class: 'usermenu-name' }, [el('span', { class: 'dot', style: `background:${me.color}`, 'aria-hidden': 'true' }), el('span', { text: playerLabel(me) })]),
     link('#players', t('Your player'), { 'aria-current': route === 'players' ? 'page' : null }),
     link('#inbox', t('Inbox')),
     el('button', { type: 'button', text: t('Switch player'), 'data-tip': t('Choose player'), onclick: choosePlayer }),
     el('button', { type: 'button', class: 'usermenu-out', text: t('Log out'), onclick: () => { shutMenus(); endGame(); } }),
   ] : [el('button', { type: 'button', text: t('Choose player'), 'data-tip': t('Choose player'), onclick: choosePlayer }), link('#new', t('New player'))]));
-  const avatar = el('button', { class: 'theme beep', type: 'button', 'aria-label': me ? `${t('Your player')}: ${me.name || t('Player')}` : t('Player'), 'aria-expanded': 'false', 'aria-controls': 'usermenu',
+  const avatar = el('button', { class: 'theme beep', type: 'button', 'aria-label': me ? `${t('Your player')}: ${playerLabel(me)}` : t('Player'), 'aria-expanded': 'false', 'aria-controls': 'usermenu',
     'data-tip': me ? t(handbookText('corner.player')) : t('Pick or make a player'), html: beepFace(me ? me.color : ''),
     onclick: (e) => { e.stopPropagation(); const open = !userMenu.classList.contains('open'); shutMenus(); userMenu.classList.toggle('open', open); avatar.setAttribute('aria-expanded', String(open)); if (open) /** @type {HTMLElement} */ (userMenu.querySelector('a, button')).focus({ preventScroll: true }); } });
   avatar.append(el('span', { class: 'control-label', text: t('Player') }));
@@ -1468,7 +1706,7 @@ function chooseLanguage(code) {
 }
 /** @param {Player} me */
 function welcomePlayer(me) {
-  const title = t('Welcome, {name}!', { name: me.name || t('Player') });
+  const title = t('Welcome, {name}!', { name: playerLabel(me) });
   present(title, (host, close) => {
     const play = button(t('Play'), close, 'primary');
     play.dataset.tip = t('Play');
@@ -1719,7 +1957,7 @@ const pages = {
   who() {
     /** @param {Player} p */
     const tile = (p) => {
-      const card = pickCard({ value: p.id, art: faceOf(p), title: p.name || t('Player'), text: p.declaredAi ? 'AI' : p.kind && p.kind !== 'human' ? kindLabel(p.kind) : '' });
+      const card = pickCard({ value: p.id, art: faceOf(p), title: playerLabel(p), text: p.declaredAi ? 'AI' : p.kind && p.kind !== 'human' ? kindLabel(p.kind) : '' });
       card.style.setProperty('--team', p.color);
       card.addEventListener('click', () => enterAs(p));
       return card;
@@ -1784,7 +2022,14 @@ const pages = {
         { value: 'anonymous', art: 'anonymous', title: t('Anonymous profile'), text: t('No name. Only a random number on this device.') },
         { value: 'public', art: 'public', title: t('Public profile'), text: t('Your nickname is shown with the games you share.') },
         { value: 'crypto', art: 'crypto', title: t('Crypto profile'), text: t('Crypto is for players of 18 and over.'), disabled: !adult },
-      ], onChange: (v) => { d.kinds = v; live(); } });
+      ], onChange: (v) => {
+        if (v.includes('anonymous') && v.includes('public')) {
+          // A player can combine either identity with crypto, never both identities.
+          v = v.filter(kind => kind !== (v.at(-1) === 'public' ? 'anonymous' : 'public'));
+          ways.pick(v);
+        }
+        d.kinds = v; live();
+      } });
       bar = () => stepBar({ back: () => turn('colour'), next: () => turn('name'), locked: d.kinds.length ? '' : t('Choose one first.') });
       bar();
       return question({ step: 'remember', leave, title: t('How should this player be remembered?'), help: t('You can pick more than one.'), body: [ways,
@@ -1792,12 +2037,12 @@ const pages = {
     }
 
     // The fifth question: a nickname. A kind one, or a made-up one nobody can read anything rude into. A public one
-    // is also checked by the server. Then the player is made.
+    // is checked on the server only after the player confirms Share.
     const isPublic = d.kinds.includes('public');
     const name = /** @type {HTMLInputElement} */ (el('input', { id: 'name', type: 'text', maxlength: 20, autocomplete: 'off', enterkeyhint: 'next', placeholder: t('Nickname'), 'aria-label': t('Pick a nickname'), value: d.name, 'data-first': '' }));
     const note = el('p', { class: 'error', role: 'alert', hidden: true }), offer = el('div', { class: 'actions' });
     const lock = () => (isPublic && !name.value.trim() ? t('A public profile needs a nickname.') : '');
-    let locked = lock(), busy = false;
+    let locked = lock();
     const fresh = () => { d.name = name.value; note.hidden = true; offer.replaceChildren(); if (lock() !== locked) { locked = lock(); live(); } };
     /** @param {string | null | undefined} suggestion @param {string} [text] */
     const problem = (suggestion, text = t('Please choose a kinder nickname.')) => {
@@ -1816,24 +2061,17 @@ const pages = {
       store.save();
       return me;
     };
-    const next = async () => {
-      if (busy) return;
+    const next = () => {
       const local = checkNickname(name.value);
       if (!local.ok) return problem(suggestNickname());
       name.value = d.name = local.name; d.nameToken = null;
-      if (isPublic) {
-        busy = true;
-        try { const r = await api.checkNickname(local.name); if (!r.ok) { busy = false; return problem(r.suggestion); } d.nameToken = r.token; }
-        catch { /* offline: checked again before a game is shared */ }
-        busy = false;
-      }
       if (draft === d && name.isConnected && !youngDoor) go(onward(makePlayer()));
     };
     name.addEventListener('input', fresh);
     name.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); if (lock()) say(lock()); else next(); } });
     bar = () => stepBar({ back: () => turn('remember'), next, locked: lock() });
     bar();
-    return question({ step: 'name', leave, art: 'public', title: t('Pick a nickname'), help: isPublic ? t('Your nickname is shown with the games you share.') : t('It stays on this device. Leave it empty if you like.'),
+    return question({ step: 'name', leave, art: 'public', title: t('Pick a nickname'), help: (isPublic ? plain('Your nickname is shown with the games you share.') : plain('It stays on this device. Leave it empty if you like.')) + ' ' + plain('Use a nickname only. Never enter your real name, email or phone number.'),
       body: [el('div', { class: 'name-row' }, [name, el('button', { class: 'btn tool', type: 'button', onclick: () => { name.value = suggestNickname(); fresh(); } }, [el('span', { 'aria-hidden': 'true', text: '🎲' }), el('span', { text: t('Random') })])]), note, offer] });
   },
 
@@ -1841,23 +2079,21 @@ const pages = {
   you() {
     const me = /** @type {Player} */ (store.current()); // render() opens this page only for a player
     let team = me.team || null;
-    const name = /** @type {HTMLInputElement} */ (el('input', { id: 'nick', type: 'text', maxlength: 20, autocomplete: 'off', value: me.nameRejected ? '' : me.name || '' }));
+    const name = /** @type {HTMLInputElement} */ (el('input', { id: 'nick', type: 'text', maxlength: 20, autocomplete: 'off', value: me.nameRejected ? '' : safeNickname(me.name) || '' }));
     const note = el('p', { class: 'error', role: 'alert', hidden: true }), offer = el('div', { class: 'actions' });
     /** @param {string | null | undefined} suggestion @param {string} [text] */
     const problem = (suggestion, text = t('Please choose a kinder nickname.')) => {
       note.textContent = text; note.hidden = false;
       offer.replaceChildren(...(suggestion ? [button(t('Use “{s}”', { s: suggestion }), () => { name.value = suggestion; note.hidden = true; offer.replaceChildren(); })] : []));
     };
-    if (me.nameRejected) problem(me.nameRejected, t('Your nickname was not accepted. Here is a friendlier one, or type your own.'));
+    if (me.nameRejected) problem(safeNickname(me.nameRejected) || suggestNickname(), t('Your nickname was not accepted. Here is a friendlier one, or type your own.'));
     else if (me.name && !checkNickname(me.name).ok) problem(suggestNickname(), t('Your nickname was not accepted. Here is a friendlier one, or type your own.'));
-    const isPublic = kindsOf(me).includes('public');
-    const save = async () => {
+    const isPublic = profileKinds(me).includes('public');
+    const save = () => {
       if (!team) return problem(null, t('Pick your favourite colour first.'));
       const local = checkNickname(name.value);
       if (!local.ok) return problem(suggestNickname());
-      let token = null;
-      if (isPublic && local.name) { try { const r = await api.checkNickname(local.name); if (!r.ok) return problem(r.suggestion); token = r.token; } catch { token = null; } }
-      Object.assign(me, { name: local.name || null, nameToken: token, nameRejected: null, team, color: TEAM_COLORS[team] });
+      Object.assign(me, { name: local.name || null, nameToken: null, nameRejected: null, team, color: TEAM_COLORS[team] });
       store.save(); go('play');
     };
     /** @type {Record<string, string>} */
@@ -1868,7 +2104,7 @@ const pages = {
     return question({ kicker: t('You'), title: t('Your nickname and colour'), body: [
       el('p', { class: 'label', text: t('What is your favourite colour?') }), teams,
       el('label', { class: 'label', for: 'nick', text: t('Pick a nickname') }), el('div', { class: 'name-row' }, name),
-      el('small', { text: isPublic ? t('Your nickname is shown with the games you share.') : t('It stays on this device. Leave it empty if you like.') }),
+      el('small', { text: (isPublic ? plain('Your nickname is shown with the games you share.') : plain('It stays on this device. Leave it empty if you like.')) + ' ' + plain('Use a nickname only. Never enter your real name, email or phone number.') }),
       note, offer,
     ] });
   },
@@ -2037,7 +2273,7 @@ const pages = {
     }
     const cards = pickGroup({ label: t('Share your answer?'), value: a.share ? 'share' : 'keep', options: [
       { value: 'keep', art: 'keep', title: t('Keep it to myself') },
-      { value: 'share', art: 'share', title: t('Share my answer'), text: t('If you share, your answer and your age group join the world’s results. No name, ever.') },
+      { value: 'share', art: 'share', title: t('Share my answer'), text: plain('Also sent privately') + ' · ' + plain('Your answer and age group') + '. ' + plain('Only the totals are public. If you also share a nickname, it appears on the game.') },
     ], onChange: (v) => { a.share = v === 'share'; } });
     stepBar({ back: () => turn('pick'), next: () => done(a.share) });
     return question({ step: making ? 'share' : null, kicker: t('Your player'), title: t('Share your answer?'), help: a.picks.map(valueLabel).join(' · '), body: [cards] });
@@ -2070,7 +2306,12 @@ const pages = {
     const message = el('p', { class: 'error', role: 'alert', hidden: true });
     /** @param {string} id */
     const connect = async (id) => {
-      try { me.wallet = await connectWallet(id); me.walletApp = id; me.walletCustom = false; store.save(); render(); }
+      try {
+        const address = await connectWallet(id);
+        if (!message.isConnected || unlockedPlayer() !== me || me.wallet || !me.cryptoReady || youngDoor) return;
+        me.wallet = address; me.walletApp = id; me.walletCustom = false;
+        me.dao = null; me.linkWallet = false; store.save(); render();
+      }
       catch { message.textContent = t('The wallet did not connect. You can try again or skip.'); message.hidden = false; }
     };
     const customInput = /** @type {HTMLInputElement} */ (el('input', { id: 'wallet-custom', type: 'text', autocomplete: 'off', spellcheck: 'false', placeholder: 'cosmos1…', 'aria-describedby': 'wallet-custom-help' }));
@@ -2078,7 +2319,7 @@ const pages = {
     const useCustom = () => {
       const address = customInput.value.trim();
       if (!isCosmosAddress(address)) { customError.hidden = false; return; }
-      me.wallet = address; me.walletCustom = true; me.walletApp = null; store.save(); render();
+      me.dao = null; me.linkWallet = false; me.wallet = address; me.walletCustom = true; me.walletApp = null; store.save(); render();
     };
     // Crypto is for adults, and only after a short set of questions: one answer per screen, so it is a slower, careful path.
     const QUIZ = [
@@ -2112,7 +2353,7 @@ const pages = {
     ]);
     const walletBody = !me.cryptoReady && !me.wallet ? cryptoQuiz()
       : me.wallet
-      ? [...(!me.cryptoReady ? cryptoQuiz() : []), el('p', { class: 'address', text: shortAddress(me.wallet) + (me.walletCustom ? ' · ' + t('custom') : '') }), el('div', { class: 'actions' }, button(t('Disconnect'), () => { me.wallet = null; me.walletCustom = false; me.walletApp = null; me.dao = null; store.save(); render(); }, 'clay')), daoPanel(/** @type {Player & { wallet: string }} */ (me))]
+      ? [...(!me.cryptoReady ? cryptoQuiz() : []), el('p', { class: 'address', text: shortAddress(me.wallet) + (me.walletCustom ? ' · ' + t('custom') : '') }), el('div', { class: 'actions' }, button(t('Disconnect'), () => { me.wallet = null; me.walletCustom = false; me.walletApp = null; me.dao = null; me.linkWallet = false; store.save(); render(); }, 'clay')), ...(me.cryptoReady && reusableSession(me) ? [daoPanel(/** @type {Player & { wallet: string }} */ (me))] : [el('p', { class: 'soft', text: plain('Only signed-in players can share games. Without it, everything stays on this device.') })])]
       : [el('p', { class: 'hint', text: t('Your crypto wallet, your funds, your fun.') }),
         el('p', { class: 'soft', text: t('New to crypto? You do not need it to play. Skip this step.') }),
         el('p', { class: 'soft', text: plain("A wallet address is public. To stay private, use one you don't use anywhere else.") + ' ' + plain('We never ask for your secret words.') }),
@@ -2125,8 +2366,13 @@ const pages = {
         message];
     // Sharing is opt-in: the box starts unticked for a new player, and an unticked player's games are never sent.
     const googleBody = [...(adult && me.pin ? accountOptions(me) : []),
-      el('label', { class: 'check' }, [el('input', { id: 'share', type: 'checkbox', checked: !!me.share && !!me.session, disabled: !me.session, onchange: (e) => { me.share = /** @type {HTMLInputElement} */ (e.target).checked; store.save(); } }), el('span', { text: t('Allow sharing') + ' · ' + t('Review each result before sharing it.') })]),
-      me.session ? null : el('small', { class: 'soft', text: t('Only on this device until you share it.') })];
+      el('label', { class: 'check' }, [el('input', { id: 'share', type: 'checkbox', checked: me.share === true && reusableSession(me), disabled: !reusableSession(me), onchange: (e) => {
+        if (unlockedPlayer() !== me || !reusableSession(me)) return;
+        if (/** @type {HTMLInputElement} */ (e.target).checked) me.share = true;
+        else revokeSharing(me);
+        store.save();
+      } }), el('span', { text: t('Allow sharing') + ' · ' + t('Review each result before sharing it.') })]),
+      me.session ? link(plain('My data'), '#players') : el('small', { class: 'soft', text: t('Only on this device until you share it.') })];
     // One way of keeping a player: a drawing, a name, one line. With a `body` it unfolds when tapped.
     /** @param {string} key @param {string} art @param {string} title @param {string} line @param {Child[] | null} body @param {boolean} chosen */
     const way = (key, art, title, line, body, chosen) => {
@@ -2378,35 +2624,71 @@ const pages = {
   players() {
     const me = /** @type {Player} */ (store.current());
     const status = el('p', { class: 'soft', role: 'status' });
-    const erase = async () => {
-      status.textContent = t('Erasing…');
-      /** @param {Promise<unknown>} job */
-      const gone = (job) => job.then(() => true, (/** @type {import('./api.js').ApiError} */ error) => error.status === 404);
-      // Without a session there is nothing of this player on the server to erase by tag (401): only registered players' games are kept.
-      /** @param {Promise<unknown>} job */
-      const goneOrNoAccount = (job) => job.then(() => true, (/** @type {import('./api.js').ApiError} */ error) => error.status === 404 || (error.status === 401 && !me.session));
-      const results = await Promise.all([goneOrNoAccount(api.erasePlayer(me.tag, me.session)), ...(me.session ? [gone(api.deleteAccount(me.session))] : []), ...me.games.filter((g) => g.deleteToken).map((g) => gone(api.deleteGame(g.id, /** @type {string} */ (g.deleteToken))))]);
-      const failed = results.filter((ok) => !ok).length;
-      if (failed) { status.textContent = t('{n} games could not be erased from the gallery. Try again when you are online.', { n: failed }); return; }
-      (inbox.clear(me.id), store.remove(me.id)); go('home');
+    const session = me.session, pin = me.pin;
+    let erasing = false;
+    const active = () => status.isConnected && store.list().includes(me) && unlockedPlayer() === me &&
+      me.session === session && me.pin === pin && !youngDoor;
+    const localOnly = plain('Erase only from this device. Any online data will remain.');
+    const removeLocal = () => {
+      if (!active()) return;
+      inbox.clear(me.id); store.remove(me.id); go('home');
     };
-    const shareBox = /** @type {HTMLInputElement} */ (el('input', { id: 'share', type: 'checkbox', checked: me.share, onchange: (e) => { me.share = /** @type {HTMLInputElement} */ (e.target).checked; store.save(); } }));
+    const reauthenticate = () => {
+      if (session) {
+        endSession(me); store.save(); render();
+        say(plain('Sign in again to erase your account and shared games.'));
+        return;
+      }
+      // A revoked session cannot tell us whether the account still exists.
+      // Someone who already erased it elsewhere can still clear this device.
+      const local = button(localOnly, () => { if (active() && window.confirm(localOnly)) removeLocal(); }, 'clay');
+      local.dataset.tip = localOnly;
+      status.replaceChildren(plain('Sign in again to erase your account and shared games.'),
+        el('span', { class: 'actions' }, [link(plain('Sign in'), '#wallet', 'primary'), local]));
+    };
+    const erase = async () => {
+      if (!active() || erasing) return;
+      if (session && !reusableSession(me) || !session && me.userId) return reauthenticate();
+      const confirmation = session
+        ? plain('Erase this player, online account, shared games and private backup? This cannot be undone.')
+        : plain('Erase this player and their games') + '?';
+      if (!window.confirm(confirmation) || !active()) return;
+      erasing = true;
+      status.textContent = plain('Erasing…');
+      try {
+        if (session) {
+          // A single authenticated operation erases shared games, DAO and backup together.
+          await api.deleteAccount(session);
+        } else {
+          // Only legacy, never-registered players can have public game receipts
+          // without an account. New offline players never make a network call.
+          for (const game of me.games) {
+            if (!game.deleteToken || !active()) continue;
+            try { await api.deleteGame(game.id, game.deleteToken); }
+            catch (error) { if (/** @type {import('./api.js').ApiError} */ (error).status !== 404) throw error; }
+          }
+        }
+        removeLocal();
+      } catch (error) {
+        if (!active()) return;
+        if (session && /** @type {import('./api.js').ApiError} */ (error).status === 401) reauthenticate();
+        else status.textContent = plain('That did not work. Try again.');
+      } finally { erasing = false; }
+    };
     const mine = score(me);
     return twoColumns([
-      kicker(t('Players')), el('h1', { text: me.name || t('Player') }),
-      el('p', { text: t('Wins against {ai}: {w} of {n} games.', { ai: AI_NAME, w: mine.wins, n: mine.games }) + ' ' + t('On the board you appear as {handle}.', { handle: boardName(me) }) }),
+      kicker(t('Players')), el('h1', { text: playerLabel(me) }),
+      el('p', { text: t('Wins against {ai}: {w} of {n} games.', { ai: AI_NAME, w: mine.wins, n: mine.games }) }),
       el('p', { class: 'alignment align-' + alignment(mine.wins, mine.games) }, [faceEl(moodOf(mine.wins, mine.games), (n) => t('Mood: {m}', { m: t(n) })), ' ' + t('Your alignment against {ai}: {a}.', { ai: AI_NAME, a: { good: t('good'), neutral: t('neutral'), evil: t('evil') }[alignment(mine.wins, mine.games)] }) + ' ' + t('Beep is the opposite of you: {ai} is {b}.', { ai: AI_NAME, b: { good: t('evil'), neutral: t('neutral'), evil: t('good') }[alignment(mine.wins, mine.games)] })]),
       el('div', { class: 'actions' }, [link(t('Nickname and colour'), '#you'), link(me.pin ? t('Change PIN') : t('Choose your PIN'), '#pin'), link(t('Add a friend'), '#new', 'primary'), link(t('Community board'), '#leaderboard'), link(t('Share the game'), '#invite')]),
       el('p', { class: 'soft' }, [t('What matters to you most?') + ' ' + (me.value ? valueLabel(me.value) : '…') + '. ', el('a', { href: '#matters', text: t('Change my answer') })]),
       ...(me.signedInWith === 'firebase' ? [el('p', { class: 'soft', text: t('Firebase keeps the email address or phone number you use to sign in. Delete your game account first, then delete the sign-in separately in Firebase.') })] : []),
-      el('h2', { class: 'section small', text: t('How you are remembered') }),
-      kindPicker(kindsOf(me), (picks) => { me.profileTypes = picks; me.profileType = picks[0] || null; store.save(); }, { allowCrypto: isAdult(me) }),
+      profileControls(me), privateProfiles(me),
       el('h2', { class: 'section small', text: t('Friends') }),
       button(t('Switch player'), choosePlayer),
       el('h2', { class: 'section small', text: t('Messages') }),
       el('p', { class: 'progress', text: t('Messages are coming soon.') }),
       el('h2', { class: 'section small', text: t('My data') }),
-      el('label', { class: 'check' }, [shareBox, el('span', { text: t('Allow sharing') + ' · ' + t('Review each result before sharing it.') })]),
       el('div', { class: 'actions' }, [link(me.wallet ? t('Wallet') + ': ' + shortAddress(me.wallet) : t('Connect a wallet'), '#wallet'), button(t('Erase this player and their games'), erase, 'clay')]), status,
     ], el('div', { class: 'saved' }, me.games.slice(0, 12).map((g) => mosaicCanvas(g.levels, g.right, `${t('Game')} ${g.id}`))));
   },
@@ -2763,15 +3045,17 @@ const pages = {
       t('The game is for ages 18 and over.'),
       plain('Your games stay on this device unless you sign in and choose to add your mosaics to the public gallery. Only then do we save the two drawings, the prophecy and the mosaic. Switch on Allow sharing under Players to see the Share button. Review and confirm each result separately.'),
       t('Firebase keeps the email address or phone number you use to sign in. Delete your game account first, then delete the sign-in separately in Firebase.'),
+      plain('A private backup saves only your totals and badges on your account. You can replace or delete it at any time.'),
       plain('Each player sets a 4-digit PIN. It stays on this device as a scrambled code, never the digits.'),
       plain('New players take a quick bot check from Cloudflare (Turnstile). Its answer (possibly human, not verified, or an AI by its own word) is kept only if you sign in.'),
       plain('The original Google sign-in opens a different game account from Google through Firebase. Google checks your password and two-step verification. We keep a scrambled form of your Google account number, your random player tag and number, and the bot-check answer with its date. Never your email, name or photo.'),
       plain('Signing in with MetaMask: your wallet signs a plain message. We keep a scrambled form of the address, never the address itself. Signing in with a name and a password: we keep a scrambled form of the name and a one-way hash of the password and of your recovery code. No e-mail is asked, so the recovery code is the only way back.'),
-      plain('The forum and the wiki can sign you in with this account. When you say yes, the site learns your public name and a number that means you to that site only, nothing else.'),
-      plain('A wallet is saved with your games only once you have proven it is yours with a signature, by joining the DAO. If you choose to share what matters to you most and your age group, those are saved with your games too. The gallery never shows any of them.'),
+      plain('The forum and wiki each get a different generated alias. Neither receives your game nickname or player number.'),
+      plain('Only games you choose to link use your verified DAO wallet. The gallery shows a wallet badge and hides the address.'),
+      plain('Your answer and age group') + ' · ' + plain('Only the totals are public. If you also share a nickname, it appears on the game.'),
       plain('The back office keeps, for a wallet in the DAO, the time of its last shared game (until it leaves), the tags the owner gave it with a log of each change, and, for a wallet that asked for the DAO book as an NFT, its address and the edition until the NFT is minted, a year at most.'),
       plain('If you choose a public profile, your nickname is sent with the games you share and shown with them in the gallery and on the leaderboard. Change your profile under Players to stop.'),
-      plain('Wallet players of 18 and over can join the DAO. Joining lists your public wallet address and a made-up name (your nickname, if your profile is public) until you leave. Joining and leaving each take a signature from your wallet: no funds move, and we never see your keys or secret words.'),
+      plain('Join to appear on the DAO members list with your public address and a made-up name. Your wallet signs a message: it costs nothing and moves no funds. You can leave at any time.'),
       plain('Every shared game gets a fingerprint: a hash of its drawings, prophecy and outcome. A day\'s fingerprints are combined into one published number, so anyone can check that a game was played fairly. When you erase a game, its fingerprint stays in that day\'s record, but it no longer leads to anything.'),
       plain('Shared games are kept by our own server, in its own database or in Google Firebase (Firestore) in an EU location. Apart from the sign-in screen and the bot check, your browser only ever talks to our server.'),
       plain('A public nickname is checked before it is shown: by our rules and, when it is switched on, by OpenAI’s ChatGPT. Only the nickname is sent, and the check keeps nothing.'),
@@ -2780,10 +3064,10 @@ const pages = {
       plain('The game keeps coded account, wallet and transfer references with your answer count until the day ends in UTC.'),
       plain('Your inbox stays on this device. When you write to Pip, the game can send your question and recent accepted messages from this open chat to OpenAI for an answer, review and suggested question. The game server keeps no transcript.'),
       plain('A prepared question gets the same answer without an OpenAI call. Pip can keep the public English questions and answers in a separate EU Firebase database. It receives no visitor messages, names or identifiers.'),
-      plain("Pip's reply is written by an AI service. It is given only the facts of the game: your prophecy, how the board ended, your language and, if you gave it, your age group."),
-      plain('To count wins for the leaderboard, your games carry a random player tag. It is not your nickname, and the board shows only a made-up name.'),
+      plain('For comments on shared results, Pip can send your prediction, board statistics and language to OpenAI.'),
+      plain('Players appear on the board under a made-up name, unless they chose a public profile.'),
       plain('If you report a world or a nickname, we keep what you reported, your reason, your own words and the date. Never your name or your network address: only a code made from the address with a key that is thrown away at midnight, so that one person counts once. Decided reports are erased after six months; the decision itself is kept.'),
-      plain('The forum and the wiki, once they open, sign you in with this account. They learn your public name and a number that means you to that site only, and that you are a DAO member only if you tick it when you sign in: never your e-mail, wallet or Google account. The forum keeps your posts and your network address (IP), as forum software does, to stop spam and abuse; the wiki keeps your edits, which are public. Erasing your account here makes your forum account anonymous; your wiki edits stay under your public name. Each has its own privacy notice.'),
+      plain('Only share DAO membership if you want to. The forum keeps posts and IP addresses for moderation. Wiki edits stay public under your wiki alias. Each site has its own privacy notice.'),
       plain('You can erase a player and all of their games at any time under Players.'),
     ];
     // Who else handles data for the game (processors and other companies), and for how long anything is kept.
@@ -2861,24 +3145,35 @@ const pages = {
 function daoPanel(me) {
   const status = el('p', { class: 'soft', role: 'status' });
   const box = el('div', { class: 'dao' }, [el('h3', { text: t('The Violet Night DAO') }), status]);
-  const canSign = !!me.walletApp && availableWallets().some((w) => w.id === me.walletApp);
+  const { wallet, walletApp, session } = me;
+  const canSign = !!walletApp && !me.walletCustom && availableWallets().some(w => w.id === walletApp);
+  const current = () => box.isConnected && store.list().includes(me) && unlockedPlayer() === me && !youngDoor &&
+    me.wallet === wallet && me.walletApp === walletApp && me.session === session && reusableSession(me);
+  let busy = false;
   /** @param {'join' | 'leave'} action */
   const act = async (action) => {
+    if (!canSign || busy || !session || !current()) return;
+    busy = true;
     status.textContent = t('Waiting for your wallet…');
     try {
-      const name = action === 'join' && kindsOf(me).includes('public') && me.nameToken ? me.name || '' : '';
-      const challenge = await api.daoChallenge(me.wallet, action, name, me.nameToken || '', me.session || '');
-      const body = { nonce: challenge.nonce, ...(await signMessage(me.walletApp, me.wallet, challenge.message)) };
-      if (action === 'join') me.dao = await api.daoJoin(me.wallet, body, me.session);
-      else { await api.daoLeave(me.wallet, body, me.session); me.dao = null; }
+      // DAO membership always uses the generated handle, independently of gallery consent.
+      const challenge = await api.daoChallenge(wallet, action, session);
+      if (!current()) return;
+      const body = { nonce: challenge.nonce, ...(await signMessage(walletApp, wallet, challenge.message)) };
+      if (!current()) return;
+      const joined = action === 'join' ? await api.daoJoin(wallet, body, session) : null;
+      if (action === 'leave') await api.daoLeave(wallet, body, session);
+      if (!current() || (joined && joined.address !== wallet)) return;
+      me.dao = joined; me.linkWallet = false;
       store.save(); show();
-    } catch { status.textContent = t('The wallet did not sign. Nothing changed.'); }
+    } catch (error) { if (current() && !expiredLogin(me, session, error)) status.textContent = t('The wallet did not sign. Nothing changed.'); }
+    finally { busy = false; }
   };
   const show = () => {
     box.querySelectorAll('.actions, .dao-member').forEach((n) => n.remove());
     if (me.dao) {
       status.textContent = '';
-      box.append(el('p', { class: 'dao-member', text: t('You are a member as {name}, since {date}.', { name: me.dao.name || me.dao.handle, date: me.dao.joinedAt.slice(0, 10) }) }),
+      box.append(el('p', { class: 'dao-member', text: t('You are a member as {name}, since {date}.', { name: safeNickname(me.dao.name) || safeNickname(me.dao.handle) || t('Player'), date: me.dao.joinedAt.slice(0, 10) }) }),
         ...(canSign ? [el('div', { class: 'actions' }, button(t('Leave the DAO'), () => act('leave'), 'clay'))] : []));
       return;
     }
@@ -2896,7 +3191,19 @@ function daoPanel(me) {
     else where.replaceChildren(t('We are in {m}: the members list lives on our server. In Beta it moves to a Cosmos testnet.', { m: c.milestone === 'alpha' ? 'Alpha' : c.milestone }) + ' ', el('a', { href: '#roadmap', text: t('See the road') }));
   }).catch(() => {});
   // The server knows best: the profile may have been removed from another device.
-  if (me.dao) api.daoProfile(me.wallet).then((p) => { me.dao = p; store.save(); show(); }).catch((e) => { if (e.status === 404) { me.dao = null; store.save(); show(); } });
+  const previous = me.dao;
+  if (previous && previous.address === wallet) queueMicrotask(() => {
+    if (!current() || busy || me.dao !== previous) return;
+    api.daoProfile(wallet).then(p => {
+      if (!current() || busy || me.dao !== previous || p.address !== wallet) return;
+      me.dao = p; store.save(); show();
+    }).catch(e => {
+      if (!current() || busy || me.dao !== previous || expiredLogin(me, session, e)) return;
+      if (e.status === 404) {
+        me.dao = null; me.linkWallet = false; store.save(); show();
+      }
+    });
+  });
   return box;
 }
 
@@ -3041,7 +3348,7 @@ async function growWorld(g, source) {
   try { end = await endOf(full); } catch { end = null; }
   if (!end || !source.isConnected || me !== unlockedPlayer()) return false;
   const owner = local ? me : null;
-  continueWorld({ id: full.id, isPublic: local ? local.shared === true : !g.at, end, level: full.level || 0, size: full.size || N, team: full.team, name: full.name || (owner && owner.name) || null });
+  continueWorld({ id: full.id, isPublic: local ? local.shared === true : !g.at, end, level: full.level || 0, size: full.size || N, team: full.team, name: safeNickname(full.name) || (owner && playerLabel(owner)) || null });
   return true;
 }
 
@@ -3237,7 +3544,7 @@ function pickWorld() {
   /** @param {Mosaic[]} games @param {(g: Mosaic) => string} from @param {string} face */
   const add = (games, from, face) => games.filter((g) => growable(g) && !seen.has(g.id) && seen.add(g.id)).slice(0, 24).forEach((g) => grid.append(tile(g, from(g), face)));
   const p = unlockedPlayer();
-  if (p) add(p.games, () => p.name || t('Player'), faceOf(p));
+  if (p) add(p.games, () => playerLabel(p), faceOf(p));
   const settle = () => { note.className = 'soft'; note.textContent = grid.children.length ? '' : t('No boards here yet.'); };
   api.listMosaics().then(({ mosaics }) => { add(mosaics, (g) => g.name || t('The world'), 'earth'); settle(); }).catch(settle);
   setHud(arrow('prev', t('Back'), () => screen('opponent'), { where: t('Who do you play against?') }));
@@ -3632,13 +3939,13 @@ function finish() {
     at: new Date().toISOString(), shared: false, deleteToken: null, level: game.level, size: run.size, parent: game.parent ? game.parent.id : null, ...(game.parent ? { parentPublic: game.parent.isPublic } : {}), team: teamOf(me) };
   if (game.versus) record.versus = true; // against a human: kept on the device, never sent
   const reply = { record, pip: null }; // The disclosure and pending request belong to this round only.
-  // The world's facts, measured on this device: shown with the result and stored on the server only after Share.
+  // Board facts stay with this result. The optional backup contains only totals and badges.
   let facts = null;
   try { facts = worldFacts(run, startBoard()); } catch { facts = null; }
   // Pip's twelve stations: the stickers this world earned, kept with the player on this device.
   /** @type {string[]} */
   let stickers = [];
-  if (facts && !game.versus) { me.stickers = me.stickers || {}; stickers = addToBook(me.stickers, record.id, stationsMet(facts, record)); measured.add(`${me.id}:${record.id}`); }
+  if (facts && !game.versus) { record.worldFacts = facts; me.stickers = me.stickers || {}; stickers = addToBook(me.stickers, record.id, stationsMet(facts, record)); measured.add(`${me.id}:${record.id}`); }
   game.last = Object.assign(Object.create(record), reply, { fullLevels: levels, facts, stickers });
   const shown = /** @type {LastGame} */ (game.last);
   const before = score(me);
@@ -3685,7 +3992,7 @@ function shareControls(me, last) {
           last.pip = saved.pip;
           store.save();
         } else if (result.state === 'expired' && me.session === session) {
-          me.session = null; store.save();
+          endSession(me); store.save();
         }
         if (sameResult()) {
           render();
@@ -3808,6 +4115,9 @@ function render() {
   // Drawn again under the keyboard (a square switched, a drawing woken up): the same control keeps the keyboard.
   const active = document.activeElement, keep = active instanceof HTMLElement && active.dataset.focus ? active.dataset.focus : null;
   const me = store.current();
+  if (me?.session && me.pin && isAdult(me) && !reusableSession(me)) {
+    endSession(me); store.save();
+  }
   let route = setupRoute(ageRoute(currentRoute(), me, !!youngDoor), me);
   if (route !== 'who') choosing = false;
   if (route !== 'language') firstRun = false;

@@ -148,3 +148,19 @@ test('a visit can still use its own in-memory player when browser storage and lo
   assert.equal(store.current(), player);
   assert.equal(data.size, 0);
 });
+
+test('a provider, session or player number change locks an open profile in another tab', async (t) => {
+  const { notify } = device(t);
+  const a = await open(), first = adult(a, 'Fern');
+  const b = await open();
+  let locked = 0;
+  b.onLock(() => locked++);
+  for (const patch of [{ session: 'sample' }, { userId: '1_123456' }, { tag: 'b'.repeat(16) }, { session: null }]) {
+    const old = b.signIn(first.id);
+    Object.assign(first, patch);
+    a.save(); notify();
+    assert.equal(b.current(), null);
+    assert.equal(b.signIn(first.id, old), null);
+  }
+  assert.equal(locked, 4);
+});
