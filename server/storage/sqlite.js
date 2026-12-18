@@ -153,11 +153,11 @@ export function createSqliteStore({ dbPath }) {
   const tx = (work) => { db.exec('BEGIN'); try { const out = work(); db.exec('COMMIT'); return out; } catch (error) { db.exec('ROLLBACK'); throw error; } };
 
   // Only game transactions own these counters. A concurrent login cannot overwrite them.
-  /** @param {Game} g @param {1 | -1} sign */
-  function countGame(g, sign) {
-    if (g.profileVersion !== 1) return;
+  /** @param {Game} g @param {1 | -1} sign @param {string} [accountId] */
+  function countGame(g, sign, accountId) {
+    if (g.profileVersion !== 1 && !accountId) return;
     const owner = toAccount(/** @type {AccountRow | undefined} */ (db.prepare('SELECT * FROM accounts WHERE tag = ?').get(g.tag)));
-    if (!owner || owner.userId !== g.userId) {
+    if (!owner || owner.userId !== g.userId || (sign > 0 && owner.id !== accountId)) {
       if (sign < 0) return;
       throw new Error('The sharing account is unavailable.');
     }
@@ -165,18 +165,21 @@ export function createSqliteStore({ dbPath }) {
         !db.prepare('SELECT 1 FROM dao_profiles WHERE address = ?').get(g.wallet))) {
       throw new Error('Wallet link changed during Share.');
     }
+    if (sign > 0 && owner.team && owner.team !== g.team) throw new Error('The team changed during Share.');
+    if (sign > 0 && g.team && !owner.team) db.prepare('UPDATE accounts SET team = ? WHERE id = ?').run(g.team, owner.id);
+    if (g.profileVersion !== 1) return;
     const next = changeTotals(owner.gamingTotals, g, sign);
     db.prepare('UPDATE accounts SET gaming_profile = ? WHERE id = ?').run(next ? JSON.stringify(next) : null, owner.id);
   }
 
   return {
     kind: 'sqlite',
-    async saveGame(g) {
+    async saveGame(g, accountId) {
       tx(() => {
         insert.run(g.id, g.small, g.big, g.guess, g.alive ? 1 : 0, g.right ? 1 : 0, g.generations, g.levels, g.ageGroup, g.wallet, g.deleteHash, g.createdAt,
           g.tag, g.value, g.crypto ? 1 : 0, g.isPublic ? 1 : 0, g.publicName, g.proof, g.parentId ?? null, g.level ?? 0, g.size ?? 32, g.team ?? null, g.userId ?? null, g.end ?? null,
           g.worldFacts ? JSON.stringify(g.worldFacts) : null, g.profileVersion ?? null);
-        countGame(g, 1);
+        countGame(g, 1, accountId);
         db.prepare('INSERT INTO ledger (id, day, proof) VALUES (?, ?, ?)').run(g.id, g.createdAt.slice(0, 10), g.proof);
       });
     },
@@ -286,7 +289,14 @@ export function createSqliteStore({ dbPath }) {
     async listLeavers() { return /** @type {{ address: string, left_at: string }[]} */ (db.prepare('SELECT address, left_at FROM dao_leavers ORDER BY left_at ASC').all()).map((r) => ({ address: r.address, leftAt: r.left_at })); },
     async clearLeaver(address) { db.prepare('DELETE FROM dao_leavers WHERE address = ?').run(address); },
     // ---------- registered players and their sessions ----------
-    async saveAccount(a) {
+    async saveAccount(a, update) {
+      if (update) {
+        const result = update === 'login'
+          ? db.prepare('UPDATE accounts SET last_at = ?, human = ?, human_at = ? WHERE id = ?').run(a.lastAt, a.human, a.humanAt, a.id)
+          : db.prepare('UPDATE accounts SET wallet = ? WHERE id = ?').run(a.wallet ?? null, a.id);
+        if (!result.changes) throw new Error('Account no longer exists.');
+        return;
+      }
       db.prepare(`INSERT INTO accounts (id, sub_hash, tag, user_id, human, human_at, mfa, created_at, last_at, team, wallet) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         ON CONFLICT(id) DO UPDATE SET user_id = excluded.user_id, human = excluded.human, human_at = excluded.human_at, last_at = excluded.last_at, team = excluded.team, wallet = excluded.wallet`)
         .run(a.id, a.subHash, a.tag, a.userId ?? null, a.human, a.humanAt ?? null, a.mfa, a.createdAt, a.lastAt, a.team ?? null, a.wallet ?? null);

@@ -448,7 +448,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
       account = { id: randomBytes(12).toString('hex'), subHash, tag, userId, human: human ? human.verdict : 'unverified', humanAt: human ? human.at : null, mfa, createdAt: at, lastAt: at };
       created = true;
     }
-    await theStore.saveAccount(account);
+    await theStore.saveAccount(account, created ? undefined : 'login');
     return { account, created };
   };
   // The forum's and the wiki's sign-in through the game: server/oidc.js.
@@ -572,11 +572,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
         if (!heavyAllowed(units)) return send(res, 503, { error: 'Many big worlds are growing right now. Try again in a minute.' });
       }
       // A registered player has one team: the one of their first shared game. Nobody can add wins to every team.
-      let team = oneOf(TEAMS, body.team);
-      if (signedIn) {
-        if (signedIn.account.team) team = oneOf(TEAMS, signedIn.account.team);
-        else if (team) { signedIn.account.team = team; await store.saveAccount(signedIn.account); }
-      }
+      const team = oneOf(TEAMS, signedIn?.account.team || body.team);
       // The outcome is decided here, on the server, from the drawings alone (and, for a continued world, how the earlier one ended).
       const color = colorOf(team);
       // A continued world (level 1 and up) always has its end stored, so endOf gives a board here.
@@ -607,7 +603,14 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
         game.worldFacts = { schema: 1, ...facts };
         if (requireAccount) game.profileVersion = 1;
       }
-      try { await store.saveGame(/** @type {Game} */ (game)); } catch { return send(res, 503, { error: 'The game could not be saved right now. It is kept on your device.' }); }
+      const subject = signedIn?.account.subHash;
+      if (subject && changing.has(subject)) return send(res, 423, { error: 'Please wait and try again.' });
+      if (subject) changing.add(subject);
+      try {
+        await store.saveGame(/** @type {Game} */ (game), signedIn?.account.id);
+      } catch {
+        return send(res, 503, { error: 'The game could not be saved right now. It is kept on your device.' });
+      } finally { if (subject) changing.delete(subject); }
       // A wallet's last game is all the back office keeps about play: it tells an active member from a sleeping one.
       if (wallet) office.wallets.seen(wallet);
       // Pip's words are optional: if the AI service is off, slow or failing, the browser uses Pip's built-in lines.
@@ -658,7 +661,11 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
       if (requireAccount) {
         const signedIn = await accounts.fromRequest(req);
         if (!signedIn) return send(res, 401, { error: 'Sign in to erase the games you shared.' });
-        return send(res, 200, { erased: await store.erasePlayer(signedIn.account.tag) });
+        const { subHash, tag } = signedIn.account;
+        if (changing.has(subHash)) return send(res, 423, { error: 'Please wait and try again.' });
+        changing.add(subHash);
+        try { return send(res, 200, { erased: await store.erasePlayer(tag) }); }
+        finally { changing.delete(subHash); }
       }
       const tag = String(req.headers['x-player-tag'] || '');
       if (!TAG.test(tag)) return send(res, 400, { error: 'Not a player tag.' });
@@ -1024,18 +1031,26 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
         if (req.method === 'PUT') {
           const member = await accounts.fromRequest(req);
           if (requireAccount && !member) return send(res, 401, { error: 'Sign in before joining the DAO.' });
-          // One wallet per registered player, so one person cannot fill the DAO (and the chain's member list) with wallets.
-          if (member && member.account.wallet && member.account.wallet !== canonical && await store.getProfile(member.account.wallet)) {
-            return send(res, 409, { error: 'One wallet per player. Leave the DAO with your other wallet first.' });
-          }
           const ok = await signed(address, 'join');
           if (!ok) return;
-          const before = await store.getProfile(canonical);
-          const profile = { address: canonical, handle: handleFor(sha(canonical).slice(0, 16)), name: ok.challenge.name, publicKey: ok.publicKey, joinedAt: before ? before.joinedAt : now().toISOString() };
-          await store.saveProfile(profile);
-          if (member) { member.account.wallet = canonical; await store.saveAccount(member.account); } // proven by the signature just checked
-          if (chain) chain.nudge();
-          return send(res, before ? 200 : 201, shown(profile));
+          const subject = member?.account.subHash;
+          if (subject && changing.has(subject)) return send(res, 423, { error: 'Please wait and try again.' });
+          if (subject) changing.add(subject);
+          try {
+            // Wait for forgetWallet to finish before accepting a different wallet. A removed
+            // public DAO profile alone does not mean the private game links have been erased.
+            const current = member ? await store.getAccount(member.account.id) : null;
+            if (member && !current) return send(res, 401, { error: 'Not signed in.' });
+            if (current?.wallet && current.wallet !== canonical) {
+              return send(res, 409, { error: 'One wallet per player. Leave the DAO with your other wallet first.' });
+            }
+            const before = await store.getProfile(canonical);
+            const profile = { address: canonical, handle: handleFor(sha(canonical).slice(0, 16)), name: ok.challenge.name, publicKey: ok.publicKey, joinedAt: before ? before.joinedAt : now().toISOString() };
+            await store.saveProfile(profile);
+            if (current) await store.saveAccount({ ...current, wallet: canonical }, 'wallet');
+            if (chain) chain.nudge();
+            return send(res, before ? 200 : 201, shown(profile));
+          } finally { if (subject) changing.delete(subject); }
         }
         if (req.method === 'DELETE') {
           const ok = await signed(address, 'leave');
