@@ -10,8 +10,8 @@ import { MUSES } from '../crossroads/muses.js';
 
 /** @param {string} s */
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-/** @param {{ title: string, description: string, collection: 'heroes' | 'muses', body: string }} page */
-const page = ({ title, description, collection, body }) => `<!doctype html>
+/** @param {{ title: string, description: string, collection: 'heroes' | 'muses', gallery?: boolean, body: string }} page */
+const page = ({ title, description, collection, gallery, body }) => `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -26,7 +26,7 @@ const page = ({ title, description, collection, body }) => `<!doctype html>
 <link rel="stylesheet" href="shell.css">
 </head>
 <!-- Written by node scripts/heroes.mjs from heroes.js: do not edit by hand. -->
-<body class="journey heroes">
+<body class="journey heroes${collection === 'heroes' ? (gallery ? ' h-gallery' : ' h-reader') : ''}">
 <div class="j-page j-single">
   <main class="j-main">
 ${body}
@@ -47,31 +47,29 @@ ${body}
 </html>
 `;
 
-/** @param {'hero' | 'muse'} kind @param {{key: string, who: string}} prev @param {{key: string, who: string}} next */
-const turn = (kind, prev, next) => {
-  const heroes = kind === 'hero', collection = heroes ? 'Unsung Heroes' : 'The muses';
-  return `<nav class="h-bar" aria-label="${collection}">
-      <a class="h-prev" href="${kind}-${prev.key}.html" aria-label="Previous · ${esc(prev.who)}"><span aria-hidden="true">‹</span> <b>${esc(prev.who)}</b><small>Previous</small></a>
-      <a class="h-all" href="${heroes ? 'heroes' : 'muses'}.html" aria-label="${heroes ? 'All Unsung Heroes' : 'All the muses'}"><span aria-hidden="true">${heroes ? '★' : '✨'}</span></a>
-      <a class="h-next" href="${kind}-${next.key}.html" aria-label="Next · ${esc(next.who)}"><b>${esc(next.who)}</b><small>Next</small> <span aria-hidden="true">›</span></a>
-    </nav>`;
-};
+// A star for each dedication. The words beside it give the same position without the drawing.
+const stars = HEROES.map((_, i) => `${10 + i * 22},${[14, 8, 18, 12, 21, 6, 12][i]}`);
+const constellation = (current = -1) => `<svg class="h-stars" viewBox="0 0 152 28" aria-hidden="true">
+        <polyline fill="none" stroke="currentColor" points="${stars.join(' ')}"/>
+        ${stars.map((point, i) => `<path transform="translate(${point})" class="${i === current ? 'lit' : ''}" style="--i:${i}" d="M0 -5 1.4 -1.4 5 0 1.4 1.4 0 5 -1.4 1.4 -5 0 -1.4 -1.4Z"/>`).join('')}
+      </svg>`;
 
 const living = HEROES.filter((h) => !h.memory), reached = living.filter((h) => h.reached).length;
 /** @type {Record<string, string>} */
 export const PAGES = {};
 PAGES['heroes.html'] = page({
-  collection: 'heroes', title: 'Unsung Heroes',
+  collection: 'heroes', gallery: true, title: 'Unsung Heroes',
   description: 'Seven dedications from the maker of VIOLET NIGHT. Nobody named here takes part in the game or stands behind it.',
   body: `    <header class="j-top">
-      <p class="h-kicker">Seven dedications</p>
+      <p class="h-kicker">Seven dedications ${constellation()}</p>
       <h1>Unsung Heroes</h1>
       <p class="lead">${esc(LEAD)}</p>
+      <a class="h-start" href="hero-${HEROES[0].key}.html">Read in order <span aria-hidden="true">→</span></a>
     </header>
-    <ol class="h-grid">
-${HEROES.map((h, i) => `      <li><a class="h-card ${stateOf(h)}" href="hero-${h.key}.html" style="--i:${i}">${artSvg(h, 'h-art small', true)}<b>${esc(h.who)}</b><small>${esc(h.title)}</small><span class="h-state">${STATE[stateOf(h)]}</span></a></li>`).join('\n')}
+    <ol class="h-grid" role="list" aria-label="Choose a dedication">
+${HEROES.map((h, i) => `      <li><a class="h-card ${stateOf(h)}" href="hero-${h.key}.html" style="--i:${i}"><span class="h-number" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span>${artSvg(h, 'h-art small', true)}<b>${esc(h.who)}</b><small>${esc(h.title)}</small><span class="h-state">${STATE[stateOf(h)]}</span><span class="h-arrow" aria-hidden="true">›</span></a></li>`).join('\n')}
     </ol>
-    <p class="h-count"><strong>Reached: ${reached} of ${living.length}</strong> <span class="h-track" aria-hidden="true">${living.map((h) => `<span${h.reached ? ' class="done"' : ''}></span>`).join('')}</span></p>
+    <p class="h-count"><strong>Hearts delivered · ${reached} of ${living.length}</strong> <span class="h-track" aria-hidden="true">${living.map((h) => `<span${h.reached ? ' class="done"' : ''}></span>`).join('')}</span></p>
     <p class="soft">The more friends Pip has, the nicer the world is.</p>`,
 });
 HEROES.forEach((h, i) => {
@@ -80,13 +78,13 @@ HEROES.forEach((h, i) => {
     collection: 'heroes', title: `${h.who} · Unsung Heroes`,
     description: `Pip’s dedication to ${h.who}, ${h.title}. ${NOTE}`,
     body: `    <header class="j-top h-top">
-      <p class="h-kicker">Unsung Heroes · ${i + 1} of ${HEROES.length}</p>
+      <p class="h-kicker">Unsung Heroes · ${i + 1} of ${HEROES.length} ${constellation(i)}</p>
       <h1>${esc(h.who)}</h1>
       <p class="h-title">${esc(h.title)}</p>
     </header>
     <div class="h-profile">
     <figure class="h-stage ${stateOf(h)}">
-      ${artSvg(h)}
+      ${artSvg(h, 'h-art', true)}
       <figcaption>${esc(h.drawn)}, drawn in cells by Pip the Bot.</figcaption>
     </figure>
     <section class="h-dedication" aria-labelledby="dedication-title">
@@ -95,7 +93,11 @@ HEROES.forEach((h, i) => {
       <p class="h-state big">${STATE[stateOf(h)]}</p>
     </section>
     </div>
-    ${turn('hero', prev, next)}`,
+    <nav class="h-bar" aria-label="Unsung Heroes">
+      <a class="h-prev" href="hero-${prev.key}.html" rel="prev" aria-label="Previous · ${esc(prev.who)}"><span aria-hidden="true">‹</span> <strong>Previous<b>${esc(prev.who)}</b></strong></a>
+      <a class="h-index" href="heroes.html">All heroes</a>
+      <a class="h-next" href="hero-${next.key}.html" rel="next" aria-label="Next · ${esc(next.who)}"><strong>Next<b>${esc(next.who)}</b></strong> <span aria-hidden="true">›</span></a>
+    </nav>`,
   });
 });
 
@@ -141,7 +143,11 @@ own.forEach((m) => {
       <h2 id="dedication-title">${m.mythic ? 'A letter, from one myth to another' : 'The dedication'}</h2>
       <p>${esc(m.letter)}</p>\n      <p class="h-from">${m.mythic ? '— the Raven, RTPP 🙏❤️' : '— RTPP 🙏❤️'}</p>
     </section>
-${m.also ? `    <p class="h-also"><a href="${m.also[0]}">🏛️ ${esc(m.also[1])}</a></p>\n` : ''}    ${turn('muse', prev, next)}`,
+${m.also ? `    <p class="h-also"><a href="${m.also[0]}">🏛️ ${esc(m.also[1])}</a></p>\n` : ''}    <nav class="h-bar" aria-label="The muses">
+      <a class="h-prev" href="muse-${prev.key}.html" aria-label="Previous · ${esc(prev.who)}"><span aria-hidden="true">‹</span> <b>${esc(prev.who)}</b><small>Previous</small></a>
+      <a class="h-all" href="muses.html" aria-label="All the muses"><span aria-hidden="true">✨</span></a>
+      <a class="h-next" href="muse-${next.key}.html" aria-label="Next · ${esc(next.who)}"><b>${esc(next.who)}</b><small>Next</small> <span aria-hidden="true">›</span></a>
+    </nav>`,
   });
 });
 
