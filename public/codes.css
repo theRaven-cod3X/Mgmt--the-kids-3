@@ -84,3 +84,10 @@ body.codes-body { height: auto; min-height: 100%; overflow: visible; }
   #community .card { padding: 16px; gap: 12px; }
   #community .actions .btn { flex: 1 1 100%; }
 }
+
+/* On a narrow discussion page, give Pip his own space after the sample. */
+html:has(.codes-body #community) { scroll-padding-block-end: calc(84px + env(safe-area-inset-bottom)); }
+@media (max-width: 900px) {
+  .codes-body:has(#community) .pip-help-ship { position: relative; inset: auto; margin: 0 32px 4px auto; }
+  .codes-body:has(#community) .pip-help-ship .pip-help-bubble { position: static; visibility: visible; animation: none; margin-block-end: 4px; }
+}
