@@ -54,21 +54,29 @@ funds trace back to a personal KYC account, assume the link is permanent. Review
 
 ## 2. Build the contract and know its checksum
 
+Use Rust 1.81.0, `cosmwasm-check` 1.5.11 and the game checkout root. Install the Wasm target for that toolchain. Keep `CARGO_TARGET_DIR` unset or absolute.
+
 ```sh
-cd contracts && cargo +1.81 test --locked
-RUSTFLAGS='-C link-arg=-s' cargo +1.81 build --release --locked --lib --target wasm32-unknown-unknown
-sha256sum target/wasm32-unknown-unknown/release/book_nft.wasm
+BOOK_WASM="${CARGO_TARGET_DIR:-contracts/target}/wasm32-unknown-unknown/release/book_nft.wasm"
+(
+  rustup target add wasm32-unknown-unknown --toolchain 1.81.0 &&
+  cd contracts &&
+  cargo +1.81.0 test --locked -p book-nft &&
+  RUSTFLAGS='-C link-arg=-s' cargo +1.81.0 build --release --locked --lib -p book-nft --target wasm32-unknown-unknown
+) && cosmwasm-check "$BOOK_WASM" && sha256sum "$BOOK_WASM"
 ```
 
-Or on GitHub: Actions > Contracts > Run workflow; the run shows the checksum and offers the file.
+Stop on any failure. A passing local build is a rehearsal. For an approved artifact compare the independent [Contracts workflow](../.github/workflows/contracts.yml) checksum before continuing.
 
-## 3. Store and instantiate (the Founder's key)
+## 3. Store and instantiate on the approved testnet
+
+Only the authorized test operator continues past this point. These are command templates. Check the operator’s current network instructions, account, endpoint, chain ID, fee and code checksum before signing. Keep all generated transaction files outside the checkout in a private working directory. Use an absolute path for `TRIAL_DIR` and create `init.json` only if it does not exist.
 
 ```sh
-$CLI tx wasm store book_nft.wasm --from founder --chain-id $CHAIN_ID --node $RPC --gas auto --gas-adjustment 1.4 --fees …
+$CLI tx wasm store "$BOOK_WASM" --from founder --chain-id $CHAIN_ID --node $RPC --gas auto --gas-adjustment 1.4 --fees …
 $CLI query wasm code-info <code id> --node $RPC         # its data_hash must be the checksum from step 2
-node scripts/book-mint.mjs instantiate --minter <founder address> > init.json
-$CLI tx wasm instantiate <code id> "$(cat init.json)" --label "Game of Life books" --admin <founder address> \
+(set -C; node scripts/book-mint.mjs instantiate --minter "$FOUNDER_ADDRESS" > "$TRIAL_DIR/init.json")
+$CLI tx wasm instantiate <code id> "$(cat "$TRIAL_DIR/init.json")" --label "Game of Life books" --admin <founder address> \
   --from founder --chain-id $CHAIN_ID --node $RPC --gas auto --gas-adjustment 1.4 --fees …
 ```
 
@@ -78,7 +86,7 @@ must accept it).
 
 ## 4. Tell the game
 
-In `/etc/game/game.env`, then restart the game:
+Use the dedicated test instance’s private environment. Keep the production service and `/etc/game/game.env` unchanged. Apply settings only to the isolated test instance and check its startup before doing anything with a batch.
 
 ```sh
 BOOK_NFT_CONTRACT=cw721:<chain id>:<contract address>
@@ -97,7 +105,7 @@ Keep real requests out of test batches. See the [book privacy checks](../contrac
    minted) and save it as `mints.json` on his machine.
 2. `node scripts/book-mint.mjs plan --mints mints.json --contract <address> --chain-id $CHAIN_ID --minter <founder address> --denom $DENOM`
    writes `mint-batches/mint-001.json`, … : unsigned, originals first, at most 20 NFTs each. A branch whose parent is
-   not minted yet waits for the next round. These files hold wallet addresses: they stay on his machine.
+   not minted yet waits for the next round. These files hold wallet addresses and must stay on the test machine.
 3. For each file, in order: `$CLI tx sign mint-batches/mint-001.json --from founder --chain-id $CHAIN_ID --node $RPC > signed.json`
    then `$CLI tx broadcast signed.json --node $RPC`. Wait for it to be in a block before the next file.
 4. Mark each NFT minted: `POST /api/office/mints` with `token` and `tx`. The server asks the chain first and answers 409
