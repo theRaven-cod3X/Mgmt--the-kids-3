@@ -8,39 +8,65 @@
 
 **The test results cover local code.** The five Neutron contracts can be instantiated in a Rust test environment. A separate reader checks their recorded replies. The bridge has an offline accounting example. This review has no observation of a live network, independent custody, a production service or a public bridge.
 
-| Finding | Evidence in the game checkout | Next decision or test |
+## Review register
+
+The [historical audit](https://github.com/theRaven-cod3X/Mgmt--the-kids-3/blob/main/ai/agents/claude-dao-audit.md) records earlier conditions. The references below name parts of the [draft Charter](https://github.com/theRaven-cod3X/Mgmt--the-kids-3/blob/main/docs/CHARTER.md) or the separate operating rule. Each **check** refers to a command below. The roles in the last column are suggested reviewers. Listing a role grants no authority.
+
+| Finding and affected rule | Evidence that can be repeated locally | What remains open and who should decide |
 | --- | --- | --- |
-| D1 · Equal votes | `dao-members` returns weight one. `test/chain.test.js` covers the legacy member writer. | Membership reviewers must test the actual registration path. Seven active days and sleeping-member turnout still require a chain design. |
-| D2 · Contract admins | `dao-timelock` and `test/dao-deploy.test.js` check timelock authority and the initial migration list. | Confirm each code, creator, admin and approval at a single verified height before relying on a trial. |
-| D3 · Bounds | Rust rules, `test/governance.test.js` and `test/timelock.test.js` cover limits and waits. | Cross-check the selected chain modules separately. A contract test cannot enforce independent validator settings. |
-| D4 · Treasury | The allocation tool requires a holder for a final plan and refuses known Cosmos vault accounts from the input. The trial sends 51% to the timelock. | Verify the actual controller, voting constraints, recovery and legal basis. Address syntax cannot establish custody. A marked single-key draft cannot authorize launch. |
-| D5 · Releases | `deploy/game-deploy.sh` checks separate release and DAO authorities and the public wait, including rollback. | A release steward must verify live trust files, backups, exact commit and release eligibility. Missing approval blocks the switch. |
-| D6 · Registrar | `server/chain.js` checks the narrow legacy grant. The contract has a capped registrar. | Exercise the integration and revocation path before switching writers. Avoid running two writers. |
-| D7 · Locked pools | The plan prohibits delegation. The three trial pools are held in a vesting contract. | Independent chain reviewers must establish the same protection on the actual staking chain. |
-| D8 · Late starts | `dukat-vesting` starts at the later of founding and genesis in normal mode. Both clock fixtures exercise the reader. | Verify each recipient, amount, start, end and release independently. Calendar vesting and the minute rehearsal differ. |
-| D9 · Electorate | The trial timelock administers membership. The Founder proposes during the founding window. | Reconcile the Charter’s founding admin language, registrar pause and post-handover authority. Senate elections and juries are still open. |
-| D10 · Supply | The initial 11,666,667 DKT is split 51/49. The configured 2% rate has a 5% ceiling. The trial starts without an issuance recipient. | Publish actual supply evidence separately from policy. A projected value is never a balance. |
-| D11 · Administrative access | The project still distinguishes restricted administration from role-based office access. | Decide how individual operators are authorized and revoked. Do not share an administrator credential. |
-| D12 · Book requests | `server/book-nfts.js` now checks one generation per wallet and a daily cap. The separate edition queue needs its own review. | Check both flows, eligibility and bounded operating cost. Retain manual approval and historical fingerprints. |
-| D13 · Directory access | `server/office-api.js` restricts the wallet directory to the owner. Viewer access is aggregate only. The session policy still uses eight hours. | Decide whether to shorten privileged sessions or require recent verification. Never export member lists to public notes. |
+| D1 · Equal votes · I.1, I.7, II, V | **Votes, chain, Rust.** The model checks maturity, seven distinct days, waking and equal weight. The trial returns weight one. | **Membership reviewers and Assembly.** Establish one adult per membership. Check the actual registration path and sleeping-member denominator. Trial maturity alone cannot show both. |
+| D2 · Contract admins · I.11, IV, V | **Trial, Rust.** The plan names the timelock as admin on all five contracts. The migration test rejects an unapproved code change. | **Assembly and independent contract reviewer.** Compare the exact approved code, admin, creator and checksum at one verified height. Rehearse a successful approved migration and recovery before relying on it. |
+| D3 · Bounds · V, IX, X, XIII | **Votes, economics, Rust.** Check quorum, majority, issuance, treasury and delay limits. | **Module reviewers and Assembly.** Verify that the selected network enforces the same bounds, including the independent validator set. A client rule cannot constrain a running chain. |
+| D4 · Treasury · V, IX | **Economics, trial, Rust.** The allocation tool separates the final holder from listed roles. The trial assigns 51% to the timelock. | **Treasury reviewers and Assembly.** Independently verify the controller, voting constraints, recovery and legal basis. A different address or a marked draft cannot establish shared custody. |
+| D5 · Releases · V and the release procedure | **Votes, release.** Compare the 3-day ordinary and 14-day Charter waits. The release clock starts at the later of the count and first verified observation of the signed approval. | **Release steward and independent approver.** Confirm the two trust lists, exact signed revision, eligible approval and restored backup for both rollout and rollback. A merge supplies none of these. |
+| D6 · Registrar · I.1, I.5, II, XII | **Chain, Rust.** The legacy writer checks a narrow grant. The contract uses a capped registrar. | **Membership operators.** Exercise revocation, exit and cutover with a single writer. Evidence for one writer cannot establish the other’s permissions. |
+| D7 · Locked pools · IX, X | **Economics, Rust.** The allocation plan forbids delegation. The trial holds three pools in a vesting contract. | **Validator and treasury reviewers.** Check actual staking and delegation restrictions on the intended independent chain. The Neutron trial cannot establish this. |
+| D8 · Late starts · IV, IX, XIV | **Trial, economics, office, Rust.** Compare Grab, Take and Give separately. Normal trial vesting starts at the later of founding and instantiation. Whole contract days, a minute rehearsal and the office’s fixed calendar projection differ. | **Genesis reviewers.** Record actual start and end, rounding, recipients and claims. Never treat a model projection as a withdrawable balance. |
+| D9 · Electorate · I, II, IV, V, XII | **Votes, Rust.** The trial uses timelock administration. The Founder proposes and relays adopted actions during the founding window. Member initiatives have a separate path. | **Assembly.** Reconcile the draft founding admin language, pauses, handover, juries and Senate elections. Do not silently give one person both approval and custody. |
+| D10 · Supply · IX, X | **Trial, economics, Rust.** The 11,666,667 genesis supply is split 51/49. The configured 2% rate has a 5% ceiling. The trial starts without an issuance recipient. | **Assembly and treasury reviewers.** Resolve the working symbol below. Publish any actual supply observation with its network, denom and height. Neither a model nor a ticker identifies a live asset. |
+| D11 · Administrative access · operating policy | **Office, operators.** Restricted administration is independent of wallet roles. Removing a role is different from ending one session. | **Service owner.** Decide how to authorize and revoke each operator and record accountability. Do not share administrator credentials. |
+| D12 · Book requests · I.6–7 and edition policy | **Books.** New legacy DAO edition requests return HTTP 410. Old records remain available for owner settlement. The current book flow checks an adult affirmation, pass, signature and one retained generation per wallet. | **Edition custodian.** Verify settlement and cost controls across restarts. The default 500 requests per UTC day is an in-process cap. Preserve historical editions and require independent approval before any mint. |
+| D13 · Directory access · I.6, II and office policy | **Office.** Owner-only directory and exports. The two-count summary contains no addresses. The full viewer report includes published DAO wallets and addresses whose holders opt into public badges. Self-service controls and sign-out are separate. | **Service owner and privacy reviewer.** Check visibility before and after withdrawal. Decide whether an eight-hour office session needs a shorter life or fresh verification. Earlier copies cannot be recalled by hiding a badge. |
 
 ## Save evidence for a decision
 
-Run from the game checkout. Each command is local. The Rust suite needs its locked development dependencies.
+Run from the same game checkout with Node 22 or later. Each line is a separate local check. Use disposable fixtures. Record any skipped prerequisites. The contract suite requires the locked Rust dependencies. The release suite uses a temporary repository and a local stand-in for the service.
 
 ```sh
+# Votes
+node scripts/dao-proposal.mjs
+node --test test/dao-proposal.test.js test/governance.test.js test/timelock.test.js
+# Trial
 node scripts/dao-rehearsal.mjs
-node scripts/check-bridge.mjs bridge/example.json
-node --test test/dao-deploy.test.js test/governance.test.js test/timelock.test.js test/chain.test.js
-node --test test/office.test.js test/book-nfts.test.js test/deploy.test.js
+node --test test/dao-plan.test.js test/dao-deploy.test.js
+# Chain
+node --test test/chain.test.js test/release.test.js
+# Economics
+node --test test/economy.test.js test/consensus.test.js test/wallets.test.js
+node scripts/bridge-rehearsal.mjs
+# Rust
 (cd contracts && cargo +1.81.0 test --locked)
+# Release
+node --test test/deploy.test.js
+# Office
+node --test test/office-view.test.js test/analytics.test.js test/office.test.js test/storage.test.js
+# Operators
+node --test test/security.test.js test/reports.test.js
+# Books
+node --test test/book-nfts.test.js test/office.test.js
 ```
 
-Record the **reviewed commit**, command, outcome, scope, unresolved question and responsible role. Use totals or synthetic examples. Leave private operational evidence with the designated reviewers. A reviewer should be able to repeat the checks without accessing an account.
+Record the **reviewed commit**, command, outcome, scope, unresolved question and responsible role. Use totals or synthetic examples. Leave private operational evidence with the designated reviewers. A reviewer should be able to repeat the checks without accessing an account. [Compare the two dates in the worked example](https://github.com/theRaven-cod3X/Mgmt--the-kids-3/blob/main/docs/DAO.md#two-dates-to-compare).
+
+### Question for the community
+
+**Draft for review · D5.** Suppose a fictional ordinary proposal was counted on 5 February and its valid approval first reached the server on 7 February. Which two UTC times should a reviewer publish so a reader can explain why a release must still wait on 8 February?
+
+An answer should show the count and first verified observation, then explain the earliest possible time after both waits. Use invented dates and a link to the public rule. Keep identities, signatures, operational logs and visitor conversations out of the example. [Return to the community worksheet](https://github.com/theRaven-cod3X/The-forum/blob/main/PROPOSALS.md). This is an invitation to review the explanation, with no poll or vote created.
 
 ### Still a decision for people
 
-- **Symbol.** The economy model, token policy and Neutron trial use `DKT`. The draft Charter still calls `DUK` a working symbol. Resolve that difference before any registry submission, and identify assets by network and denom throughout. Keep historical book editions unchanged.
+- **Symbol · open before listing.** The economy model, token policy and Neutron trial use `DKT`. The draft Charter still calls `DUK` a working symbol. The Assembly should record a single approved symbol and edition before any registry submission. Check the approved spelling against the model, token metadata, documentation and any proposed route. Identify assets by network and denom throughout. Keep historical book editions unchanged.
 
 - A no-sale promise and proposed exchange liquidity need qualified legal and governance review before any offer. No bridge or market is authorized.
 - Confirm the difference between the draft founding text and the trial timelock. Resolve who may pause, resume and migrate, including independent recovery.
