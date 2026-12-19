@@ -1,5 +1,7 @@
 # Private world measurements
 
+[Game manual](../docs/MANUAL.md) · [Privacy review](../docs/IDENTITY.md) · [Project guide](../docs/README.md)
+
 An adult can play without sharing. Only an explicit Share can create a world record.
 The user's authenticated `GET /api/account/export` adds `measurements` to each eligible
 game. The server computes these fields on demand from the stored mosaic and facts.

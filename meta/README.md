@@ -21,6 +21,9 @@ This folder holds the business and product analysis of PIP THE BOT LLM and its s
 | [analysis/BUSINESS.md](analysis/BUSINESS.md) | Value, positioning, revenue and cost lines, launch plan, KPIs, risks, the legal map. |
 | [analysis/PRODUCT.md](analysis/PRODUCT.md) | Personas, jobs, journeys, feature inventory, gamification by stage, metrics, backlog. |
 | [analysis/READINESS.md](analysis/READINESS.md) | The scorecard per site, what 10 / 10 means, and what each step adds. |
+| [analysis/DAO-REVIEW.md](analysis/DAO-REVIEW.md) | D1–D13 evidence, unresolved governance decisions and the dated product review. |
+| [hosting/README.md](hosting/README.md) | Deployment responsibilities and service boundaries. |
+| [hosting/BRIEF.md](hosting/BRIEF.md) | Operator handoff and release prerequisites. |
 | [future-project-x/README.md](future-project-x/README.md) | The coordinator's list of worries and future promises. Kept by the coordinator; not part of this analysis. |
 
 ## How to keep it current

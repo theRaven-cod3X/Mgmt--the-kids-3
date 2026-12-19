@@ -1,5 +1,13 @@
 # How the game is shaped
 
+## From a discussion to an approved change
+
+This is the public contribution guide for adults. Children and teenagers get local activity prompts in their own spaces. Keep accounts, voting, payments and fundraising out of those journeys.
+
+[Community desk](https://github.com/theRaven-cod3X/The-forum) → [DAO worked example](docs/DAO.md) → [Review evidence](meta/analysis/DAO-REVIEW.md) → [Signed release process](docs/CHANGES-BY-VOTE.md) → [Project guide](docs/README.md).
+
+A forum reaction or poll helps decide what to work on. Maintainers can schedule and review changes. Publishing code to the server requires the separate approval and waiting period for that exact commit. An office role does not grant a vote.
+
 The community shapes the game in three ways: **questions**, **polls** and **issues**. As the project grows up, more of the deciding moves to the community and, at Omega, to the DAO.
 
 ## 1. Questions (Discussions → Q&A)

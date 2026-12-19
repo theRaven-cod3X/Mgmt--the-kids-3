@@ -333,6 +333,8 @@ The game is plain web files and one small server. No build step, no outside libr
 
 ## 🎓 Grown-ups' corner
 
+**[Open the maintainer guide](docs/README.md)** for an eight-step tour. Begin with [wallet verification](tools/wallets/README.md), try [testnet exercises](docs/TESTNET.md), balance the [bridge example](bridge/README.md), follow [a DAO decision](docs/DAO.md) and [review its evidence](meta/analysis/DAO-REVIEW.md). Finish with [community proposals](GOVERNANCE.md) and [Pip’s local language experiment](docs/PIP-LLM.md). These exercises need no real funds.
+
 - 📘 **[The manual](docs/MANUAL.md)**: how the game works, what it keeps, how to run it, how it is built.
 - 📖 **[The handbook](docs/HANDBOOK.md)**: every button, explained.
 - 🔒 **Privacy.** **R.P.T.P** makes the game and answers for its data; write to **privacy@gameoflife.digital** (the About page says the same, with every company involved and your rights). No adverts and no tracking. Players and ages stay on the device unless a player chooses a public profile or shares an answer. Games are shared only by players who choose to sign in. A few outside services are optional and off unless the person running the server turns them on: a Cloudflare bot check, Google sign-in, ChatGPT for Pip's words and nickname checks, and optionally Google Firestore storage and a Cosmos chain. The details are in [the manual, section 5](docs/MANUAL.md#5-what-the-game-knows-about-you).

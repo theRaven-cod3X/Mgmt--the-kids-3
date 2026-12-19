@@ -1,5 +1,7 @@
 # Hosting: the baseline
 
+[Operator brief](BRIEF.md) · [Community](../sites/community.md) · [Review register](../analysis/DAO-REVIEW.md) · [Analysis index](../README.md)
+
 How the whole project goes onto one Hostinger VPS, which names go where, and who does what. This is the plan the
 hosting assistant (Hostinger's AI assistant, or a person) follows; the owner only hands over what is marked *owner*.
 The deep step-by-step guide is `deploy/HOSTINGER.md`; this page is the map above it.

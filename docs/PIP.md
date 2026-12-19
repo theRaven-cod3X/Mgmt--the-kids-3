@@ -1,5 +1,7 @@
 # Pip: his story, how he asks for help, and his voice
 
+[Five-question experiment](PIP-LLM.md) · [Operator guide](../deploy/PIP.md) · [Community](../GOVERNANCE.md) · [Project guide](README.md)
+
 ## The story
 
 Pip is a little ghost from Mars. Mars is his home. On [Mars](https://malign.io) he fits the fins, cabin and nose to a rocket named **Nikolai Tesla**, with a little globe on its side. A visitor can take the short flight or help him dodge meteors in **Flappy Rocket Bird**. If all three hearts run out, Pip takes the controls, spins down to a hill and pops out waving. A safe landing is for everyone. His little glass-domed saucer still hovers over Earth on the other pages, asking for help. He is at the station of the roadmap where the project is (`STATION` in `pip-help.js`, checked against `crossroads/roadmap.js`). His ship waits in a corner of every page around the game, and on the map of [Pip's journey](https://malign.io/roadmap.html).

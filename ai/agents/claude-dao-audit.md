@@ -1,5 +1,7 @@
 # Audit: the DAO, the dukát and its minting (Claude, 16 December 2026)
 
+> Historical review. For the 19 December follow-up, see the [finding register](../../meta/analysis/DAO-REVIEW.md), [five-contract tests](../../contracts/README.md) and [signed release requirements](../../docs/CHANGES-BY-VOTE.md). The implementation and deployment gate have changed since this audit. Preserve the dated findings below.
+
 Asked by the owner on 16 December 2026: scrutinise the security of the DAO and the token and minting contracts, build a
 backend from which the admin or a viewer key can read analytical data, and make sure no change to contracts or code
 happens without the DAO's approval. Findings first; nothing here is fixed without the owner's yes, one change per

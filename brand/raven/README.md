@@ -1,5 +1,7 @@
 # The Raven: profile picture
 
+[Design notes](NOTES.md) · [Profile guide](PROFILE.md) · [Wolf artwork](../wolf/README.md) · [Dukát artwork](../dukat/README.md) · [Project guide](../../docs/README.md)
+
 A round navy raven in front of a big moon, looking up at one gold star.
 The star is a square cell, the same kind of cell as in the game. Five faint squares on the moon make a Game of Life glider flying toward it.
 

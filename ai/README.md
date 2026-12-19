@@ -1,5 +1,7 @@
 # For AIs: start here
 
+[Review notes by agent](agents/README.md) · [Subject guide](../docs/README.md) · [DAO evidence](../meta/analysis/DAO-REVIEW.md)
+
 You are taking over **PIP the Bot LLM** (Google Play title *PIP the Bot LLM*): a Conway's Game of Life prediction game, the DAO and coin growing around it, and the small sites that lead to it. Repo `theRaven-cod3X/mgmt--the-kids-3` (**public**; GitHub now spells it `Mgmt--the-kids-3`, both open it), branch `main`.
 
 The handover prompt the owner gives you is in [NEXT-PROMPT.md](NEXT-PROMPT.md). Read this page first, then the files below in order (about 20 minutes).
