@@ -35,8 +35,8 @@ discussed" was taken from: the Charter (docs/CHARTER.md), the model `public/gove
   Assembly names a recipient by vote. *The owner chose this on 16 December 2026.*
 - **No validators, licences or proof of game.** Those belong to our own chain. Here the DAO tries its governance and
   its money: membership, votes, the timelock, the treasury, the lock.
-- **Contracts by vote.** On our chain only the Assembly may store code. On Neutron anyone with coins can store code;
-  what the DAO controls is that its own contracts migrate only to code it approved by checksum.
+- **Contracts by vote.** On our chain only the Assembly may store code. On Neutron the network sets upload rights.
+  A separate DAO vote controls which code checksums its contracts may migrate to.
 - **The token factory's admin powers.** The coin's admin (the `dukat-token` contract itself) could in principle burn
   from anyone or force a transfer. The contract has no message that does either, and its code changes only by vote.
 
@@ -45,6 +45,17 @@ discussed" was taken from: the Charter (docs/CHARTER.md), the model `public/gove
 Stop after the offline exercise unless a trial and its inputs have independent approval. Keep operator files outside Git. Use separate test accounts, never a funded vault, office login or player wallet.
 
 ### 0. Confirm the network
+
+**19 December 2026 · offline rehearsal only.** The [Cosmos registry snapshot](https://github.com/cosmos/chain-registry/blob/1272e2600e84517771b3b64b3e8e6b1599e1a8a8/testnets/neutrontestnet/chain.json) lists `pion-1` as `live` with fee token `untrn`. The [Neutron archive notice](https://github.com/neutron-org/neutron/blob/9195772be6266b309739e09bfd28780c411b5e96/README.md) directs maintainers to [Solva](https://github.com/solva-solutions/neutron/blob/fe2818f988d66a80f75a28f89ed693730f6e3b6c/README.md). These records identify the intended chain and software source. Neither confirms that an operator supports this trial today.
+
+Keep a dated record outside Git. For each item, have a second operator check a separate source and mark **confirmed**, **unknown** or **conflict**. Until every item is confirmed, limit network work to authorized read-only checks. Keep the exercise local and unsigned. Recheck after a network reset, software change or fee change.
+
+| Before preparing a network trial | What to compare on the day |
+| --- | --- |
+| Chain and software | Current operator notice, chain ID, genesis fingerprint, supported release and reviewed CLI version. Compare the block ID at a common recent height through independent providers. |
+| Queries | Working HTTPS RPC and REST services, advancing heights and a REST provider that serves the exact height requested. Two names for the same provider count once. |
+| Permissions | Whether the trial account can upload and instantiate all five builds, including `MsgInstantiateContract2`. Check Wasm capabilities, token factory support and the current upload policy. |
+| Fees | Accepted fee token, gas estimate and price, and a separate token creation fee decision. Record an explicit zero if creation is free. Missing information cannot justify omitting a fee. |
 
 Verify the current chain ID, independent HTTPS RPC and REST endpoints, gas policy, upload rights and creation fee in Neutron’s documentation. The planner accepts **pion-1** and **untrn** only. This records the intended trial. It makes no claim that an endpoint or faucet is running. Stop and review the configuration if either identifier has changed. A prefix cannot establish network identity.
 
@@ -97,6 +108,20 @@ Confirm both files exist. The output directory and two files are private on Linu
 
 - `addresses.json` records the intended network, plan, beneficiaries and predicted contract addresses.
 - `genesis-tx.json` has five unsigned messages. Inspect the sender, every payload, treasury and vesting roles, token metadata, admin, funds and gas separately. Each contract’s wasm admin must be the timelock. Only the token contract receives the approved creation fee.
+
+#### Read the five messages in order
+
+Compare each [planner message](../scripts/dao-deploy.mjs) with the separately reviewed inputs. Use the same clock in all five. For each row, check the exact build checksum, code ID, sender, salt and predicted address before checking the links below. The operator should retain the result for each row privately.
+
+| Order | Contract | Check before signing is considered |
+| --- | --- | --- |
+| 1 | `dao_timelock` | Names the intended Assembly, membership, token and vesting contracts. The timelock is its own Wasm admin. |
+| 2 | `dao_members` | Names the creator as Founder. Voters are distinct and separate from the three pools and any registrar. Verify the registrar choice and daily limit. |
+| 3 | `dao_assembly` | Uses the same Founder, membership and timelock. A shortened handover applies only to the rehearsal Assembly. |
+| 4 | `dukat_vesting` | Points to the token. Match Grab, Take and Give to their individual beneficiaries, including the two equal pools. |
+| 5 | `dukat_token` | Points to the timelock and vesting contract. Check the symbol, metadata and any creation fee. The asset is identified by the network and full `factory/<contract>/udukat` denom. |
+
+The [three-of-five example](../tools/wallets/README.md#rehearse-a-time-lock-with-three-of-five-signers) is a separate proposal. These five contracts do **not** require those confirmations. A favourable tally in a fictional example cannot authorize a prohibited action. The [Rust trial](../contracts/dao-tests/tests/founding_term.rs) can reject an over-budget proposal before voting even starts.
 
 #### Verify the unsigned files offline
 
