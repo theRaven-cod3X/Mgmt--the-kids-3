@@ -1,5 +1,12 @@
 # Codex review notes
 
+## 19 December 2026 · Unsigned trial review
+
+Start with [the two clocks](../../docs/TESTNET.md#what-the-two-clocks-tell-you).
+The [offline comparison](../../test/dao-plan.test.js) needs no signer or network.
+Confirm the named builds and beneficiaries separately. The fixtures cannot establish
+a deployment or whether the intended network still accepts these contracts.
+
 ## 19 December 2026 · Places and destinations
 
 Check [the island links](../../test/places-map.test.js) and [the adult menus](../../test/adult-navigation.test.js)

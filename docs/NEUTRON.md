@@ -98,6 +98,21 @@ Confirm both files exist. The output directory and two files are private on Linu
 - `addresses.json` records the intended network, plan, beneficiaries and predicted contract addresses.
 - `genesis-tx.json` has five unsigned messages. Inspect the sender, every payload, treasury and vesting roles, token metadata, admin, funds and gas separately. Each contract’s wasm admin must be the timelock. Only the token contract receives the approved creation fee.
 
+#### Verify the unsigned files offline
+
+A second reviewer should start from the independently reviewed code list, build directory, public trial accounts and fee decision. Never fill them in from the two files being checked. From the repository root, set `WASM_DIR` to the directory printed or inspected in step 2. With the default Cargo target it is `contracts/target/wasm32-unknown-unknown/release`. Use the same reviewed options as in step 4, including every optional setting. Omit `--rehearsal` for a calendar plan.
+
+```sh
+node scripts/dao-deploy.mjs verify-plan --chain-id pion-1 --codes "$CODES" \
+  --creator "$CREATOR" --grab "$GRAB" --take "$TAKE" --give "$GIVE" \
+  --gas "$GAS" --gas-price "$GAS_PRICE" --creation-fee "$CREATION_FEE" \
+  --initial "$VOTERS" --rehearsal --out "$PLAN" --wasm-dir "$WASM_DIR"
+```
+
+This reads the SHA-256 of each named `.wasm` file and rebuilds both unsigned files in memory for a byte-for-byte comparison, including the final newline. Supply regular files for verification. Use plain decimal integers and exactly `code_id` and `checksum` per code. No files are repaired or written. Exit 0 means the supplied inputs agree, 1 means a difference, and 2 means the review could not run with these inputs. Stop on either failure. Check the original decision and artifact, then prepare a fresh pair in a new directory if appropriate.
+
+Both commands share the planner. Agreement cannot establish correct operator choices, valid Wasm, a live code ID, a deployed contract or permission to sign. Keep the independent payload review, `cosmwasm-check` and [the two-clock comparison](TESTNET.md#what-the-two-clocks-tell-you).
+
 ### 5. Compare the initial state
 
 An authorized operator separately reviews, signs and broadcasts the exact trial transaction with the correct account, sequence and chain. Do not rely on the addresses file to authenticate the transaction or the network. The five instantiations form one transaction. Check the execution result through a second operator before proceeding.
