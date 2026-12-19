@@ -94,6 +94,23 @@ describe('community-setup.sh', { skip: noBash }, () => {
     assert.equal(enough('lots'), false);
   });
 
+  test('the Raven shortcut is optional on each installed service and limited to the two Pip hosts', () => {
+    for (const [fn, site, args, section] of [['render_forum_caddy','forum.gameoflife.digital',['8090'],'community'],
+        ['render_wiki_caddy','wiki.gameoflife.digital',['/opt/wiki','/run/php/wiki-fpm.sock'],'guide']]) {
+      assert.doesNotMatch(call(fn,site,...args).stdout, /raven/);
+      assert.doesNotMatch(call(fn,'other.example',...args,'1').stdout, /raven/);
+      const on = call(fn,site,...args,'1');
+      assert.equal(on.status,0,on.stderr);
+      for (const prefix of ['', 'seniors.']) assert.ok(on.stdout.includes('"https://raven.' + prefix + 'gameoflife.digital/#' + section + '" 302'));
+    }
+    const args = [TEMPLATE,'wiki.gameoflife.digital',HEX64,'0123456789abcdef','','',''];
+    const enabled = call('render_localsettings',...args,'1');
+    assert.equal(enabled.status,0);
+    assert.ok(enabled.stdout.includes("if ( 'true' === 'true' )"));
+    assert.ok(enabled.stdout.includes("'href' => '/raven.html', 'rel' => 'noreferrer'"));
+    assert.ok(call('render_localsettings',...args).stdout.includes("if ( 'false' === 'true' )"));
+  });
+
   test('the Caddy blocks carry the same security headers as the rest, keep no log, and hide the wiki\'s insides', () => {
     const forum = call('render_forum_caddy', 'forum.gameoflife.digital', '8090');
     assert.equal(forum.status, 0, forum.stderr);
@@ -557,7 +574,10 @@ describe('the community looks like Pip\'s pages', () => {
     assert.doesNotMatch(footer.stdout, /@@|<!-- wolf -->/);
     const noWiki = call('render_forum_footer', template, path.join(REPO, 'public', 'wolf.svg'), '');
     assert.equal(noWiki.status, 0, noWiki.stderr);
-    assert.doesNotMatch(noWiki.stdout, /gol-wiki|@@/);
+    assert.doesNotMatch(noWiki.stdout, /gol-wiki|gol-raven|@@/);
+    const raven = call('render_forum_footer',template,path.join(REPO,'public','wolf.svg'),'','1');
+    assert.equal(raven.status,0);
+    assert.ok(raven.stdout.includes('href="/raven.html" rel="noreferrer"'));
     assert.notEqual(call('render_forum_footer', template, path.join(REPO, 'public', 'wolf.svg'), 'wiki.example"><script>').status, 0);
     assert.notEqual(call('render_forum_footer', template, path.join(REPO, 'nothing.svg'), '').status, 0);
   });

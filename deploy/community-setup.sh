@@ -44,6 +44,8 @@ umask 022
 SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)" # the deploy/ directory this script is in
 REPO_DIR="$(dirname "$SRC")"
 CONF=/etc/game/community.conf
+RAVEN_FORUM=0
+RAVEN_WIKI=0
 ENV_FILE=/etc/game/community.env
 GAME_ENV=/etc/game/game.env # the game's own settings: the forum and the wiki sign in through it
 GAME="${GAME:-gameoflife.digital}"
@@ -149,6 +151,36 @@ meminfo_kb() {
 
 # ---------- What is written: each piece is a function, so test/community.test.js can check it ----------
 
+# These short links are written only for an installed community service. The
+# browser receives a fixed public destination. No account or return URL follows.
+render_community_raven() {
+  local section
+  case "$1:${2:-0}" in
+    forum.gameoflife.digital:1) section=community ;;
+    wiki.gameoflife.digital:1) section=guide ;;
+    *) printf '\theader {\n\t\tReferrer-Policy strict-origin-when-cross-origin\n\t\tdefer\n\t}\n'; return 0 ;;
+  esac
+  cat << EOF
+	@other_pages not path /raven.html
+	header @other_pages {
+		Referrer-Policy strict-origin-when-cross-origin
+		defer
+	}
+	header /raven.html Referrer-Policy no-referrer
+	@raven_large {
+		method GET HEAD
+		path /raven.html
+		query slow=1
+	}
+	redir @raven_large "https://raven.seniors.gameoflife.digital/#$section" 302
+	@raven {
+		method GET HEAD
+		path /raven.html
+	}
+	redir @raven "https://raven.gameoflife.digital/#$section" 302
+EOF
+}
+
 # The Caddy block for the forum: HTTPS here, everything passed to Discourse's container on this machine.
 render_forum_caddy() {
   cat << EOF
@@ -160,12 +192,14 @@ $1 {
 	header {
 		Strict-Transport-Security "max-age=31536000"
 		X-Content-Type-Options nosniff
-		Referrer-Policy strict-origin-when-cross-origin
 		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
 		-Server
 		-X-Powered-By
 		defer
 	}
+EOF
+  render_community_raven "$1" "${3:-0}"
+  cat << EOF
 	reverse_proxy 127.0.0.1:$2 {
 		lb_try_duration 5s
 		lb_try_interval 250ms
@@ -185,9 +219,11 @@ $1 {
 	header -Server
 	header -X-Powered-By
 	header X-Content-Type-Options nosniff
-	header Referrer-Policy strict-origin-when-cross-origin
 	header Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
 	header Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+EOF
+  render_community_raven "$1" "${4:-0}"
+  cat << EOF
 	root * $2/current
 	# Never shown: the settings file, the database folder, and MediaWiki's inner folders.
 	@hidden path /LocalSettings.php /data /data/* /cache /cache/* /includes/* /maintenance/* /languages/* /tests/* /vendor/* /docs/* /mw-config /mw-config/* /serialized/* /composer.* *.sqlite /.*
@@ -376,6 +412,7 @@ render_forum_footer() {
   [[ "$text" == *"$mark"* ]] && [[ "$wolf" == '<svg '* ]] || return 1
   text="${text%%"$mark"*}$wolf${text#*"$mark"}"
   while IFS= read -r line || [ -n "$line" ]; do
+    if [[ "$line" == *'class="gol-raven"'* ]] && [ "${4:-0}" != 1 ]; then continue; fi
     if [[ "$line" == *@@WIKI_HOST@@* ]]; then
       [ -n "$wiki" ] || continue
       line="${line//@@WIKI_HOST@@/$wiki}"
@@ -461,7 +498,9 @@ render_localsettings() {
   [ -z "$forum" ] || [[ "$forum" =~ ^https://[a-z0-9.-]+$ ]] || return 1
   [ -z "$issuer" ] || [[ "$issuer" =~ ^https://[a-z0-9.-]+$ ]] || return 1
   [ -z "$sign_in" ] || [[ "$sign_in" =~ ^[0-9a-f]{64}$ ]] || return 1
-  sed -e "s|@@WIKI_HOST@@|$host|g" -e "s|@@SECRET_KEY@@|$secret|g" -e "s|@@UPGRADE_KEY@@|$upgrade|g" \
+  local show_map=false
+  if [ "${8:-0}" = 1 ] && [ "$host" = wiki.gameoflife.digital ]; then show_map=true; fi
+  sed -e "s|@@RAVEN_MAP@@|$show_map|g" -e "s|@@WIKI_HOST@@|$host|g" -e "s|@@SECRET_KEY@@|$secret|g" -e "s|@@UPGRADE_KEY@@|$upgrade|g" \
     -e "s|@@FORUM_URL@@|$forum|g" -e "s|@@GAME_ISSUER@@|$issuer|g" -e "s|@@OIDC_WIKI_SECRET@@|$sign_in|g" "$template"
 }
 
@@ -562,6 +601,10 @@ preflight() {
   WIKI="${WIKI:-$(read_setting "$CONF" WIKI)}"
   FORUM="$(printf '%s' "$FORUM" | tr 'A-Z' 'a-z' | tr -d ' ')"
   WIKI="$(printf '%s' "$WIKI" | tr 'A-Z' 'a-z' | tr -d ' ')"
+  if [ "$(read_setting /etc/game/deploy.conf RAVEN)" = 1 ]; then
+    if [ "$FORUM" = forum.gameoflife.digital ]; then RAVEN_FORUM=1; fi
+    if [ "$WIKI" = wiki.gameoflife.digital ]; then RAVEN_WIKI=1; fi
+  fi
   if { [ -z "$FORUM" ] || [ "$FORUM" = off ]; } && { [ -z "$WIKI" ] || [ "$WIKI" = off ]; }; then
     die 'FORUM and WIKI are not set, so there is nothing to do. Give the two names, like this:
   FORUM="forum.gameoflife.digital" WIKI="wiki.gameoflife.digital" bash '"$SRC"'/community-setup.sh'
@@ -761,7 +804,7 @@ write_wiki_settings() {
   new="$(mktemp "$WIKI_ETC/.LocalSettings.XXXXXX")"
   local issuer="" sign_in=""
   if [ -f "$GAME_ENV" ]; then issuer="https://$GAME"; sign_in="$(read_setting "$ENV_FILE" OIDC_WIKI_SECRET)"; fi
-  render_localsettings "$SRC/wiki/LocalSettings.template.php" "$WIKI" "$secret" "$upgrade" "$forum_url" "$issuer" "$sign_in" > "$new" \
+  render_localsettings "$SRC/wiki/LocalSettings.template.php" "$WIKI" "$secret" "$upgrade" "$forum_url" "$issuer" "$sign_in" "$RAVEN_WIKI" > "$new" \
     || { rm -f "$new"; die "Could not write LocalSettings.php: a wiki secret in $ENV_FILE has the wrong form. Delete that line and run this again."; }
   chown root:wiki "$new"
   chmod 640 "$new"
@@ -1239,7 +1282,7 @@ install_forum_theme() {
   install -m 644 "$theme/about.json" "$stage/about.json"
   install -m 644 "$theme/common/common.scss" "$stage/common/common.scss"
   install -m 644 "$theme/common/header.html" "$stage/common/header.html"
-  render_forum_footer "$theme/common/footer.html" "$WOLF_SVG" "$wiki" > "$stage/common/footer.html" \
+  render_forum_footer "$theme/common/footer.html" "$WOLF_SVG" "$wiki" "$RAVEN_FORUM" > "$stage/common/footer.html" \
     || { warn "Could not draw the forum's footer (is $WOLF_SVG there?). The forum keeps Discourse's own look."; return 0; }
   chmod 644 "$stage/common/footer.html"
   render_forum_theme > "$DISCOURSE_DIR/shared/standalone/community-theme.rb"
@@ -1260,8 +1303,8 @@ configure_caddy() {
   log="$(mktemp)"
   {
     printf '# Written by deploy/community-setup.sh. Running it again writes this file again. Read by /etc/caddy/Caddyfile (import).\n'
-    if [ "$FORUM_READY" = 1 ]; then printf '\n'; render_forum_caddy "$FORUM" "$FORUM_PORT"; fi
-    if [ "$WIKI_READY" = 1 ]; then printf '\n'; render_wiki_caddy "$WIKI" "$WIKI_ROOT" "$WIKI_SOCKET_READY"; fi
+    if [ "$FORUM_READY" = 1 ]; then printf '\n'; render_forum_caddy "$FORUM" "$FORUM_PORT" "$RAVEN_FORUM"; fi
+    if [ "$WIKI_READY" = 1 ]; then printf '\n'; render_wiki_caddy "$WIKI" "$WIKI_ROOT" "$WIKI_SOCKET_READY" "$RAVEN_WIKI"; fi
   } > "$new"
   chmod 644 "$new"
   # Older Caddyfiles (written before vps-setup.sh knew about the community) lack the one line that reads this.

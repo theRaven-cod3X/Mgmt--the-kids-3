@@ -6,5 +6,6 @@
   "shop": "malign.shop www.malign.shop",
   "forum": "forum.gameoflife.digital",
   "wiki": "wiki.gameoflife.digital",
-  "age_subdomains": true
+  "age_subdomains": true,
+  "raven": true
 }
