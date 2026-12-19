@@ -3,11 +3,11 @@
 // plants or picks, and a quiet line tells a screen reader where the frame is. Keeps nothing and sends nothing.
 
 // The friends' colours, in turn: green (the garden's own), blue, orange, purple. Living squares also carry a light
-// dot while they are big enough to see one, so life is not told by colour alone.
-export const COLOURS = ['#2E9D5B', '#1F5FA8', '#C9661A', '#7D3C98'];
+// sprout or dot while they are big enough to see one, so life is not told by colour alone.
+export const COLOURS = ['#398806', '#1F5FA8', '#B95411', '#7D3C98'];
 export const COLOUR_NAMES = ['green', 'blue', 'orange', 'purple'];
 // The mosaic under the living squares: sand where life never came, then deeper greens where it stayed longer.
-const MOSAIC = ['#EFE6D2', '#E2EBD3', '#C8DFBC', '#A5CF9E'];
+const MOSAIC = ['#F5E6C7', '#E2EBD3', '#C8DFBC', '#A5CF9E'];
 
 /**
  * @param {{ canvas: HTMLCanvasElement, status: HTMLElement, onTap: (i: number) => void }} options
@@ -21,17 +21,29 @@ export function createGardenBoard({ canvas, status, onTap }) {
   let levels = [];
   canvas.tabIndex = 0;
   canvas.setAttribute('role', 'application');
+  const sprout = new Path2D('M50 61Q21 61 19 34Q45 32 50 55Q55 32 81 34Q79 61 52 61L52 76H48L48 61Z');
 
   const draw = () => {
     const css = canvas.clientWidth || 320, ratio = Math.min(3, window.devicePixelRatio || 1), px = Math.round(css * ratio);
     if (canvas.width !== px) { canvas.width = px; canvas.height = px; }
-    const cell = px / size, gap = cell >= 10 ? Math.max(1, Math.round(cell * 0.1)) : 0;
-    g.fillStyle = '#FBF6EA'; g.fillRect(0, 0, px, px);
+    const cell = px / size, gap = css / size >= 8 ? Math.max(1, Math.round(cell * 0.08)) : 0;
+    g.fillStyle = '#FFFCF6'; g.fillRect(0, 0, px, px);
     for (let i = 0; i < size * size; i++) {
       const x = (i % size) * cell, y = Math.floor(i / size) * cell, s = cell - gap;
       g.fillStyle = cells[i] ? COLOURS[cells[i] - 1] : MOSAIC[Math.min(3, levels[i] || 0)];
-      g.fillRect(x + gap / 2, y + gap / 2, s, s);
-      if (cells[i] && cell >= 14) { g.fillStyle = '#FBF6EA'; g.beginPath(); g.arc(x + cell / 2, y + cell / 2, cell * 0.14, 0, Math.PI * 2); g.fill(); }
+      if (css / size >= 16 && g.roundRect) {
+        g.beginPath();
+        g.roundRect(x + gap / 2, y + gap / 2, s, s, s * (cells[i] ? .13 : .055));
+        g.fill();
+      } else g.fillRect(x + gap / 2, y + gap / 2, s, s);
+      if (cells[i] && css / size >= 18) {
+        g.save();
+        g.translate(x, y); g.scale(cell / 100, cell / 100);
+        g.fillStyle = '#E9FFB6'; g.fill(sprout);
+        g.restore();
+      } else if (cells[i] && css / size >= 8) {
+        g.fillStyle = '#FBF6EA'; g.beginPath(); g.arc(x + cell / 2, y + cell / 2, cell * .14, 0, Math.PI * 2); g.fill();
+      }
     }
     if (focused) {
       const x = (at % size) * cell, y = Math.floor(at / size) * cell, line = Math.max(2, ratio * 2);
@@ -41,14 +53,17 @@ export function createGardenBoard({ canvas, status, onTap }) {
   };
   const say = () => { status.textContent = `Row ${Math.floor(at / size) + 1}, square ${(at % size) + 1}: ${cells[at] ? `alive, ${COLOUR_NAMES[cells[at] - 1]}` : 'empty'}`; };
 
-  canvas.addEventListener('pointerdown', (event) => {
+  // Wait for a completed tap. A finger scrolling past the garden must not plant a seed.
+  canvas.addEventListener('click', (event) => {
+    if (!event.detail) { onTap(at); say(); return; }
     const box = canvas.getBoundingClientRect();
     const x = Math.floor(((event.clientX - box.left) / box.width) * size), y = Math.floor(((event.clientY - box.top) / box.height) * size);
     if (x < 0 || y < 0 || x >= size || y >= size) return;
-    at = y * size + x;
+    focused = false; at = y * size + x;
     onTap(at);
   });
   canvas.addEventListener('keydown', (event) => {
+    focused = true;
     const move = /** @type {Record<string, [number, number]>} */ ({ ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowDown: [0, 1], ArrowUp: [0, -1] })[event.key];
     if (move) {
       event.preventDefault();
@@ -56,7 +71,7 @@ export function createGardenBoard({ canvas, status, onTap }) {
       draw(); say();
     } else if (event.key === ' ' || event.key === 'Enter') { event.preventDefault(); onTap(at); say(); }
   });
-  canvas.addEventListener('focus', () => { focused = true; draw(); say(); });
+  canvas.addEventListener('focus', () => { focused = canvas.matches(':focus-visible'); draw(); say(); });
   canvas.addEventListener('blur', () => { focused = false; draw(); });
   new ResizeObserver(() => draw()).observe(canvas);
 

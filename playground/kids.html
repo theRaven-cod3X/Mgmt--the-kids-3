@@ -6,68 +6,113 @@
 <title>Pip's garden</title>
 <meta name="description" content="Pip flew from Mars in his little spaceship. He is nearly on Earth, and he can’t land on his own. Plant seeds in his garden, watch them grow by the rules of the Game of Life, and grow the world step by step. Nothing is sent.">
 <meta name="author" content="RTPP">
-<meta name="theme-color" content="#F4F1E6">
+<meta name="theme-color" content="#FFF8E9">
 <link rel="stylesheet" href="playground.css">
 <link rel="stylesheet" href="shell.css">
 <link rel="stylesheet" href="pip-help.css">
 <link rel="icon" href="wolf.svg" type="image/svg+xml">
 </head>
-<body class="kids">
+<body class="kids garden">
 <main class="page">
   <header class="top">
     <div class="pip" id="pip"></div>
-    <h1>Pip's garden</h1>
+    <div>
+      <h1>Pip’s garden</h1>
+      <p id="says" role="status">Tap a square to plant a seed!</p>
+    </div>
   </header>
-  <p class="vn-note">Pip the Bot is coming.</p>
-  <p class="season" id="season"></p>
-  <p class="says" id="says" role="status">Tap the squares to plant seeds. Then wake it up.</p>
-  <noscript><p class="says">Pip's garden needs JavaScript to grow. Ask a grown-up to switch it on.</p></noscript>
-  <p class="progress" id="progress"></p>
-  <canvas class="world" id="board" width="520" height="520"></canvas>
-  <p class="sr" id="square-says" aria-live="polite"></p>
-  <div class="controls">
+  <section class="garden-game" aria-label="Your garden">
+    <noscript><p class="says">Pip's garden needs JavaScript to grow. Ask a grown-up to switch it on.</p></noscript>
+    <div class="progress" id="progress">
+      <svg viewBox="0 0 48 40" aria-hidden="true" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.4"><path d="M24 33V20" stroke="#1b5b13" stroke-width="4"/><path d="M24 22Q7 24 5 8Q21 5 24 22Q25 4 43 4Q40 22 24 22Z" fill="#87c32a" stroke="#1b5b13"/><path stroke="#498511" d="m15 15 9 7 9-10" fill="none"/></svg>
+      <span id="garden-no"></span><span id="generation-no"></span>
+    </div>
+    <div class="garden-bed">
+      <canvas class="world" id="board" width="520" height="520" aria-describedby="plant-keys"></canvas>
+      <svg class="bloom" viewBox="0 0 56 78" aria-hidden="true">
+        <g id="daisy">
+          <path d="M22 73Q20 44 11 15M35 77l-1-26" stroke="#477f1e" fill="none" stroke-width="2.5"/>
+          <path d="M13 21Q3 16 7 2Q17 8 13 21M17 38Q4 35 2 21Q13 24 17 38M20 55Q4 52 3 39Q14 41 20 55M22 74Q5 73 3 60Q15 60 22 74M38 76Q42 63 55 65Q51 76 38 76M33 76Q23 76 21 65Q30 66 33 76" fill="#448d12"/>
+          <path d="M28 46C27 34 41 34 40 46C52 42 54 56 43 56C50 66 36 70 34 60C31 71 18 64 25 56C13 56 17 42 28 46Z" fill="#ffbe00" stroke="white" stroke-width="2"/>
+          <circle cx="34" cy="52" r="4" fill="#44270e"/>
+        </g>
+      </svg>
+      <svg class="bloom" viewBox="0 0 56 78" aria-hidden="true"><use href="#daisy"/></svg>
+    </div>
+    <p class="sr" id="plant-keys">Move with the arrow keys. Press Space or Enter to plant or pick a seed.</p>
+    <p class="sr" id="square-says" aria-live="polite"></p>
+    <div class="controls garden-tools">
     <button class="btn go has-icon icon-play" id="play" type="button">Wake it up</button>
     <button class="btn go has-icon" id="grow" type="button" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="2" y="2" width="8" height="8" rx="1"/><rect x="14" y="2" width="8" height="8" rx="1"/><rect x="2" y="14" width="8" height="8" rx="1"/><rect x="14" y="14" width="8" height="8" rx="1"/></svg>Grow the world</button>
     <button class="btn has-icon" id="step" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 5 L15 12 L5 19 Z"/><rect x="16" y="5" width="3" height="14" rx="1"/></svg>One step</button>
-    <button class="btn has-icon" id="surprise" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2 L14.2 9.8 L22 12 L14.2 14.2 L12 22 L9.8 14.2 L2 12 L9.8 9.8 Z"/></svg>Surprise me</button>
-    <button class="btn cancel has-icon" id="clear" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4 A8 8 0 1 1 4.5 9.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M2 4 L9 5 L4 11 Z"/></svg>Start a new world</button>
-  </div>
-  <h2 id="players-title">Who is planting?</h2>
-  <p class="soft">Friends take turns on this device. Each friend is an animal with a colour. Tap who plants now.</p>
-  <div class="players" id="players" role="group" aria-labelledby="players-title"></div>
-  <h2 id="seeds-title">Animal seeds</h2>
-  <p class="soft">Plant an animal. Then wake it up and watch it grow.</p>
-  <div class="seeds" id="seeds" role="group" aria-labelledby="seeds-title"></div>
-  <h2 id="stickers-title">The garden’s stickers</h2>
-  <p class="soft">Every animal that grows here puts its sticker on the sheet. The stickers belong to this world.</p>
-  <ul class="stickers" id="stickers" aria-labelledby="stickers-title"></ul>
-  <h2>Shapes to try</h2>
-  <div class="shapes" id="shapes"></div>
-  <h2 id="kept-title">Your worlds on this device</h2>
-  <p class="soft" id="kept-note">Keep your world here and play on later, with friends too. It stays on this device only.</p>
-  <div class="controls">
-    <button class="btn go has-icon" id="keep" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 3 H20 V21 L12 16 L4 21 Z"/></svg>Keep this world on this device</button>
-  </div>
-  <ul class="kept" id="kept" aria-labelledby="kept-title"></ul>
-  <h2>A friend on another device</h2>
-  <p class="soft">Save a world file, and a grown-up can give it to your friend. Your friend opens it here and plays on.</p>
-  <div class="controls">
-    <button class="btn has-icon" id="save-file" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M11 3 H13 V13 L16 10 L17.5 11.5 L12 17 L6.5 11.5 L8 10 L11 13 Z"/><rect x="4" y="19" width="16" height="2.5" rx="1"/></svg>Save a world file</button>
-    <label class="btn has-icon file-pick"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M11 21 H13 V11 L16 14 L17.5 12.5 L12 7 L6.5 12.5 L8 14 L11 11 Z"/><rect x="4" y="2.5" width="16" height="2.5" rx="1"/></svg>Open a world file<input class="sr" id="open-file" type="file" accept=".json,application/json"></label>
-  </div>
-  <div class="controls">
-    <button class="btn has-icon" id="save-picture" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="2" y="6" width="20" height="15" rx="3"/><rect x="8" y="3" width="8" height="4" rx="1"/><circle cx="12" cy="13.5" r="4.5" fill="#FFFFFF"/><circle cx="12" cy="13.5" r="2.5"/></svg>Save a picture of my garden</button>
-  </div>
-  <h2>How the world grows</h2>
-  <ol class="rules" id="steps"></ol>
-  <p class="soft">Each time you grow your world, the board gets twice as wide and you get twice as many generations. Your garden stays in the middle. Pale green shows where life has been.</p>
-  <h2>How the garden grows</h2>
-  <ul class="rules">
-    <li>A seed with 2 or 3 neighbours stays.</li>
-    <li>An empty square with exactly 3 neighbours grows a new seed.</li>
-    <li>All the other seeds go to sleep.</li>
-  </ul>
-  <p class="grown">For grown-ups: this page sends nothing. There is nothing to sign up for and nothing to buy. A world is kept only when your child taps “Keep this world”, and then only in this browser, on this device: the board, the friends’ animals and the stickers, never a name. “Forget” takes it away. Pictures and world files are made on this device and saved only where your child saves them.</p>
+      <button class="btn go" id="finish" type="button" hidden>My worlds</button>
+    </div>
+  </section>
+  <section class="garden-drawer" aria-label="Garden activities">
+    <details name="garden-tools" id="patterns">
+      <summary><svg viewBox="0 0 48 40" aria-hidden="true" stroke="#101c40" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#9a570f" stroke="#472c13" d="M7 36Q10 29 15 30Q23 22 32 30Q39 29 41 36Z"/><path d="M24 33V20" stroke="#1b5b13" stroke-width="4"/><path d="M24 22Q7 24 5 8Q21 5 24 22Q25 4 43 4Q40 22 24 22Z" fill="#87c32a" stroke="#1b5b13"/><path stroke="#498511" d="m15 15 9 7 9-10" fill="none"/></svg>Seeds &amp; shapes</summary>
+      <div class="garden-panel">
+        <p id="full-garden" hidden></p>
+        <div class="controls">
+          <button class="btn has-icon" id="surprise" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2 L14.2 9.8 L22 12 L14.2 14.2 L12 22 L9.8 14.2 L2 12 L9.8 9.8 Z"/></svg>Surprise me</button>
+          <button class="btn" id="blank" type="button">Clear seeds</button>
+        </div>
+        <h2>Shapes to try</h2>
+        <div class="shapes" id="shapes"></div>
+        <h2 id="seeds-title">Animal seeds</h2>
+        <p class="soft">Plant an animal. Then wake it up and watch it grow.</p>
+        <div class="seeds" id="seeds" role="group" aria-labelledby="seeds-title"></div>
+        <h2 id="players-title">Who is planting?</h2>
+        <p class="soft">Tap a friend to take turns. Each animal plants in its own colour.</p>
+        <div class="players" id="players" role="group" aria-labelledby="players-title"></div>
+      </div>
+    </details>
+    <details name="garden-tools" id="worlds">
+      <summary><svg viewBox="0 0 48 40" aria-hidden="true" stroke="#101c40" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><g transform="rotate(-22 24 20)"><circle cx="24" cy="20" r="15" fill="#bb8ee8"/><path fill="#9651bb" stroke="none" d="M10 24q18 5 28-7Q38 32 24 34Q14 34 10 24"/><circle cx="20" cy="13" r="3" fill="#8752b5" stroke="none"/><path fill="#ffbd13" d="M9 15C-23 32 71 32 39 15v4C52 22-4 22 9 19Z"/></g><path stroke="#ffb400" d="M6 4v7m-3-3h6m30 22v6m-3-3h6"/></svg>My worlds</summary>
+      <div class="garden-panel">
+        <h2 id="kept-title">Your worlds on this device</h2>
+        <p class="soft" id="kept-note" role="status">Keep your world here and play on later, with friends too. It stays on this device only.</p>
+        <div class="controls">
+          <button class="btn go has-icon" id="keep" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 3 H20 V21 L12 16 L4 21 Z"/></svg>Keep this world on this device</button>
+        </div>
+        <ul class="kept" id="kept" aria-labelledby="kept-title"></ul>
+        <div class="controls">
+          <button class="btn cancel has-icon" id="clear" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4 A8 8 0 1 1 4.5 9.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M2 4 L9 5 L4 11 Z"/></svg>Start a new world</button>
+        </div>
+        <h2 id="stickers-title">The garden’s stickers</h2>
+        <p class="soft">Every animal that grows here puts its sticker on the sheet. The stickers belong to this world.</p>
+        <ul class="stickers" id="stickers" aria-labelledby="stickers-title"></ul>
+        <h2>A friend on another device</h2>
+        <p class="soft" id="file-note" role="status">Save a world file, and a grown-up can give it to your friend. Your friend opens it here and plays on.</p>
+        <div class="controls">
+          <button class="btn has-icon" id="save-file" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M11 3 H13 V13 L16 10 L17.5 11.5 L12 17 L6.5 11.5 L8 10 L11 13 Z"/><rect x="4" y="19" width="16" height="2.5" rx="1"/></svg>Save a world file</button>
+          <label class="btn has-icon file-pick"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M11 21 H13 V11 L16 14 L17.5 12.5 L12 7 L6.5 12.5 L8 14 L11 11 Z"/><rect x="4" y="2.5" width="16" height="2.5" rx="1"/></svg>Open a world file<input class="sr" id="open-file" type="file" accept=".json,application/json"></label>
+        </div>
+        <div class="controls">
+          <button class="btn has-icon" id="save-picture" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="2" y="6" width="20" height="15" rx="3"/><rect x="8" y="3" width="8" height="4" rx="1"/><circle cx="12" cy="13.5" r="4.5" fill="#FFFFFF"/><circle cx="12" cy="13.5" r="2.5"/></svg>Save a picture of my garden</button>
+        </div>
+      </div>
+    </details>
+    <details name="garden-tools" id="how-to-play">
+      <summary><svg viewBox="0 0 48 40" aria-hidden="true" stroke="#101c40" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#e99619" stroke="#512e0b" d="M4 13Q13 9 24 15Q35 9 44 13L46 36Q34 34 24 38Q14 34 2 36Z"/><path fill="#fff0b0" stroke="#673b00" d="M7 9Q16 7 24 12Q32 7 41 9L43 31Q32 29 24 34Q16 29 5 31Z"/><path stroke="#e69800" fill="none" d="M24 12v21M11 16q5-1 9 1m-9 5q5-1 9 1m8-6q4-2 9-1m-9 7q4-2 9-1M24 3v3m-6-2 1 2m10 0 1-2"/></svg>How to play</summary>
+      <div class="garden-panel">
+        <p>Tap an empty square to plant. Tap a sprout to pick it up. Choose <b>One step</b> to see one change, or <b>Wake it up</b> to watch them all.</p>
+        <p>When the garden settles or runs out of steps, grow a bigger one. If every seed goes to sleep, plant again.</p>
+        <h2>How the garden grows</h2>
+        <ul class="rules">
+          <li>A seed with 2 or 3 neighbours stays.</li>
+          <li>An empty square with exactly 3 neighbours grows a new seed.</li>
+          <li>All the other seeds go to sleep.</li>
+        </ul>
+        <h2>How the world grows</h2>
+        <ol class="rules" id="steps"></ol>
+        <p class="soft">Each time you grow your world, the board gets twice as wide and you get twice as many generations. Your garden stays in the middle. Pale green shows where life has been.</p>
+        <p class="vn-note">Pip the Bot is coming.</p>
+        <p class="season" id="season"></p>
+        <p class="grown">For grown-ups: this page sends nothing. There is nothing to sign up for and nothing to buy. A world is kept only when your child taps “Keep this world”, and then only in this browser, on this device: the board, the friends’ animals and the stickers, never a name. “Forget” takes it away. Pictures and world files are made on this device and saved only where your child saves them.</p>
+      </div>
+    </details>
+  </section>
   <nav class="map" aria-label="Pip's places">
     <a href="https://malign.io">Mars</a>
     <a href="https://malign.me" aria-current="page">Garden</a>

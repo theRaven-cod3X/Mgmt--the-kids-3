@@ -6,73 +6,130 @@
 <title>Pip's workshop</title>
 <meta name="description" content="The Game of Life has three rules and no players. Draw a start, make a prophecy, and watch what the rules do. Nothing is kept and nothing is sent.">
 <meta name="author" content="RTPP">
-<meta name="theme-color" content="#F4F1E6">
+<meta name="theme-color" content="#fff8e9">
 <link rel="stylesheet" href="playground.css">
 <link rel="stylesheet" href="shell.css">
 <link rel="stylesheet" href="pip-help.css">
 <link rel="icon" href="wolf.svg" type="image/svg+xml">
 </head>
-<body class="teens">
+<body class="teens workshop">
 <main class="page">
-  <header class="top">
-    <div class="pip" id="pip"></div>
-    <h1>Pip's workshop</h1>
-  </header>
-  <p class="vn-note">Pip the Bot is coming.</p>
-  <p class="season" id="season"></p>
-  <p class="lead">The Game of Life has three rules and no players. You choose how it starts. The rules do the rest.</p>
   <noscript><p class="verdict">The workshop needs JavaScript to run the rules.</p></noscript>
   <div class="split">
-    <section aria-label="The board">
+    <section id="workbench" aria-label="The board">
+      <header class="top">
+        <div class="pip" id="pip"></div>
+        <div>
+          <h1>Pip’s workshop</h1>
+          <p id="says" role="status">Try the glider or tap to draw.</p>
+        </div>
+      </header>
+      <p class="facts">
+        <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 0 1 14-3l2 3m0-6v6h-6m6 4a8 8 0 0 1-14 3l-2-3m0 6v-6h6"/></svg>Generation <b id="generation">0</b></span>
+        <span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#89d6a5" d="M12 21C9 18 2 14 2 8a5.5 5.5 0 0 1 10-3 5.5 5.5 0 0 1 10 3c0 6-7 10-10 13Z"/></svg>Alive <b id="alive">0</b></span>
+      </p>
       <div id="board"></div>
-      <p class="facts"><span>Generation</span> <b id="generation">0</b> <span>Alive</span> <b id="alive">0</b></p>
       <div class="controls">
         <button class="btn go has-icon icon-play" id="play" type="button">Wake it up</button>
-        <button class="btn" id="step" type="button">One step</button>
-        <button class="btn" id="surprise" type="button">Random start</button>
-        <button class="btn cancel" id="clear" type="button">Clear</button>
+        <button class="btn has-icon" id="step" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 4l12 8-12 8Z"/><path d="M20 4v16"/></svg>One step
+        </button>
       </div>
-      <label class="speed">Speed <input id="speed" type="range" min="1" max="5" value="3" step="1"></label>
-      <!-- The puzzles come right under the board: pick a station, read its riddle, make the shape, check it. -->
-      <h2 id="stations-title"><span aria-hidden="true">🧩</span> Twelve stations</h2>
-      <p>Twelve stations on Pip’s way from Mars to Earth, one for each animal of the zodiac, and a puzzle waits at each. Pick a station, make its shape on the board, and check it. The rules decide, and every puzzle you solve helps him land.</p>
-      <ol class="stations" id="stations" aria-labelledby="stations-title"></ol>
-      <p class="soft">Your stamps stay only until you close the page. Nothing is kept.</p>
-      <div class="goal" id="goal">
-        <h3 class="goal-title" id="goal-title" tabindex="-1"></h3>
-        <p class="goal-myth" id="goal-myth"></p>
-        <p class="goal-task" id="goal-task"></p>
-        <details class="goal-hint"><summary>A hint</summary><p id="goal-hint"></p></details>
-        <div class="controls"><button class="btn check" id="check" type="button">Check my board</button></div>
-        <p class="verdict" id="goal-said" role="status"></p>
+      <div class="adjust">
+        <label class="speed">Speed <input id="speed" type="range" min="1" max="5" value="3" step="1"></label>
+        <button class="btn has-icon" id="clear" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 13 10-10q1-1 2 0l6 6q1 1 0 2l-10 10H9l-6-6q-1-1 0-2Zm4-4 8 8m-4 4h10"/></svg>Clear
+        </button>
       </div>
+      <button class="btn" type="button" id="return-puzzle" hidden>Back to puzzle ↓</button>
     </section>
-    <section>
-      <h2><span aria-hidden="true">🔮</span> Make a prophecy</h2>
-      <p>Draw a start, or pick a pattern. Then say how it ends. This is the game Pip plays with adults.</p>
-      <div class="controls">
-        <button class="btn" id="lives" type="button">Life goes on</button>
-        <button class="btn" id="dies" type="button">It dies out</button>
-      </div>
-      <p class="verdict" id="verdict" role="status">No prophecy yet.</p>
-      <h2>The three rules</h2>
-      <ol class="rules">
-        <li>A living square with two or three living neighbours stays alive.</li>
-        <li>An empty square with exactly three living neighbours comes alive.</li>
-        <li>Every other square is empty in the next generation.</li>
-      </ol>
-      <p>Each square has eight neighbours. This board wraps: what leaves on one side comes back on the other.</p>
-      <h2>Patterns to try</h2>
-      <div class="shapes" id="shapes"></div>
-      <h2>Why it matters</h2>
-      <p>John Conway invented the game in 1970. Nobody steers it, yet people have built clocks, spaceships and even working computers inside it. Simple rules can make very complicated worlds.</p>
-      <section class="turn-18" aria-labelledby="turn-18-title">
-        <h2 id="turn-18-title">When you turn 18</h2>
-        <p>The Game of Life against Beep, the game Pip plays with adults, opens to you on your 18th birthday: draw two patterns, make your prophecy, and let the rules decide. What you practise here is the real thing.</p>
-        <p>Until then, this workshop is yours. There is no account, and nothing you do here is kept or carried over.</p>
-      </section>
-      <h2>Look inside</h2>
-      <p>The workshop is open source. <a href="life-toy.js">Read the code</a> that makes the squares come alive.</p>
+
+    <section class="projects" aria-label="Workshop activities">
+      <details id="patterns">
+        <summary>
+          <svg viewBox="0 0 32 32" aria-hidden="true" fill="#89d6a5"><rect x="3" y="12" width="8" height="8" rx="2"/><rect x="12" y="3" width="8" height="8" rx="2"/><rect x="12" y="21" width="8" height="8" rx="2"/><path fill="#ffc94e" d="M22 8h8v8h-8z" transform="rotate(15 26 12)"/></svg>
+          Patterns
+        </summary>
+        <div class="project-body">
+          <p>Pick a pattern to replace the board.</p>
+          <div class="shapes" id="shapes">
+            <button class="btn shape" id="surprise" type="button">
+              <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="3" width="26" height="26" rx="5" fill="#FFE3A0"/><path stroke-width="4" d="M10 10h0M22 10h0M16 16h0M10 22h0M22 22h0"/></svg>Random start
+            </button>
+          </div>
+        </div>
+      </details>
+
+      <details id="puzzles">
+        <summary id="stations-title">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#ffca59" d="M3 9h7a4 4 0 1 1 7 0h6v6a4 4 0 1 1 0 7v7h-7a4 4 0 1 0-7 0H3v-7a4 4 0 1 0 0-7Z"/></svg>
+          Station puzzles <span class="tally"><span class="sr">Solved </span><span id="solved">0</span> / 12</span>
+        </summary>
+        <div class="project-body">
+          <div class="goal" id="goal">
+            <h2 class="goal-title" id="goal-title" tabindex="-1"></h2>
+            <p class="goal-task" id="goal-task"></p>
+            <details class="goal-hint" id="hint"><summary>A hint</summary><p id="goal-hint"></p></details>
+            <div class="controls">
+              <button class="btn" type="button" id="draw">Draw</button>
+              <button class="btn go" id="check" type="button">Check my board</button>
+            </div>
+            <p class="verdict" id="goal-said" role="status"></p>
+            <button class="btn" id="next-station" type="button" hidden>Next puzzle →</button>
+          </div>
+          <details id="station-list">
+            <summary>Choose a station</summary>
+            <p>Follow Pip from Mars to Earth. Solve each animal’s puzzle to collect a stamp.</p>
+            <ol class="stations" id="stations" aria-labelledby="stations-title"></ol>
+            <p class="season" id="season"></p>
+            <p class="soft">Your stamps stay only until you close the page. Nothing is kept.</p>
+          </details>
+          <details id="story"><summary>The story behind this station</summary><p class="goal-myth" id="goal-myth"></p></details>
+        </div>
+      </details>
+
+      <details id="prediction">
+        <summary>
+          <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="14" r="12" fill="#c6b7ff"/><path fill="#ffca59" d="M8 24h16l3 5H5Z"/><path fill="#fff" d="m17 6 2 5 5 2-5 2-2 5-2-5-5-2 5-2Z"/></svg>
+          Make a prophecy
+        </summary>
+        <div class="project-body">
+          <p>Will there still be life after 400 generations?</p>
+          <div class="controls">
+            <button class="btn" id="lives" type="button">Life goes on</button>
+            <button class="btn" id="dies" type="button">It dies out</button>
+          </div>
+          <p class="verdict" id="verdict" role="status"></p>
+          <button type="button" class="btn" id="watch" hidden>Back to the board ↑</button>
+        </div>
+      </details>
+
+      <details id="how-to-play">
+        <summary>
+          <svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#acdafa" d="M16 8Q10 4 2 6v20q8-2 14 2 6-4 14-2V6Q22 4 16 8Z"/><path d="M16 8v20M6 12l6 1M6 17l6 1m8-5 6-1m-6 6 6-1"/></svg>
+          How to play
+        </summary>
+        <div class="project-body">
+          <p>Tap squares to turn them on or off. With a keyboard, use the arrows to move and Space to flip a square.</p>
+          <p><b>Wake it up</b> runs Conway’s Game of Life. <b>One step</b> moves one generation at a time. Tap a square to pause and edit.</p>
+          <h2>The three rules</h2>
+          <ol class="rules">
+            <li>A living square with two or three living neighbours stays alive.</li>
+            <li>An empty square with exactly three living neighbours comes alive.</li>
+            <li>Every other square goes dark.</li>
+          </ol>
+          <p>Each square has eight neighbours. What leaves one side of the board comes back on the other.</p>
+          <h2>Why it matters</h2>
+          <p>John Conway invented the game in 1970. Nobody steers it, yet people have built clocks, spaceships and even working computers inside it.</p>
+          <p><a href="life-toy.js">Read the code</a> that makes the squares come alive.</p>
+          <section class="turn-18" aria-labelledby="turn-18-title">
+            <h2 id="turn-18-title">When you turn 18</h2>
+            <p>The Game of Life against Beep opens to you on your 18th birthday. Draw two patterns, make your prophecy and let the rules decide.</p>
+            <p>Until then, this workshop is yours. There is no account, and nothing you do here is kept or carried over.</p>
+          </section>
+          <p class="vn-note">Pip the Bot is coming.</p>
+        </div>
+      </details>
     </section>
   </div>
   <p class="grown">This page keeps nothing and sends nothing. Your score lives only until you close the page.</p>

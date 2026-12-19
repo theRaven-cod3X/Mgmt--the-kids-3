@@ -272,3 +272,18 @@ with the shared-device, offline and installed checks. Review found two regressio
 by browser checks. Guest Play starts age-checked practice, and Back restores the controls
 after a cached page returns. Standings were tested against disposable SQLite. Live provider,
 real device and assistive technology verification remain separate release checks.
+
+## Garden and games navigation
+
+The youth boards share a three-button navigation bar. Their audio is synthesized locally,
+starts off and uses no saved preference. Explore carries the existing age and credits
+controls. The flight shortcuts on Mars preselect play and still require an explicit path.
+The garden starts with an editable heart. The first stamp replaces the untouched example.
+Keeping a world is still an explicit choice on this device. The workshop starts with
+a paused glider and keeps its station progress in memory.
+
+Run `node scripts/check-garden.cjs`, `node scripts/check-flight.cjs` and
+`node scripts/check-scene-games.cjs` with local Chromium and Playwright. Check both
+landscape and portrait. The two youth hosts need the Fredoka and Nunito files listed
+in the Caddy generator. The adult app refreshes its offline cache on the next release.
+Real assistive technology and physical phones remain release checks.
