@@ -1,5 +1,12 @@
 # Codex review notes
 
+## 19 December 2026 · Caption Replay
+
+[Check the proposed caption control](../../docs/DAO.md#a-worked-example)
+against the community worksheet and the [offline example](../../test/dao-proposal.test.js).
+Only the adult tutorial is in scope. Count the Assembly decision and the separate server
+wait from the right starting times. The example grants no authority.
+
 ## 19 December 2026 · Bridge exercise
 
 Run the [six-card exercise](../../bridge/README.md#count-six-cards-once)
