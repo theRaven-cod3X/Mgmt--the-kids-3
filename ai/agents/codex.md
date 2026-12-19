@@ -1,5 +1,13 @@
 # Codex review notes
 
+## 19 December 2026 · Maps in the reading menus
+
+Check [each reading header](../../test/adult-navigation.test.js) against the current
+view. Map returns to the age island. Project map opens Raven, and Roadmap goes
+to the journey ahead. Rebuild the static discussions and patron pages with
+`node scripts/community-demo.mjs`. The forum and guide also support larger
+type without JavaScript. Keep the two preview modes in the offline checks.
+
 ## 19 December 2026 · Returning to a page after language choice
 
 Run [the keyboard and language checks](../../scripts/check-languages.cjs)

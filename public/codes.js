@@ -146,9 +146,9 @@ async function showRead() {
   ] : [el('h2', { text: 'Not one of our codes' }), el('p', { class: 'soft', text: 'This address does not hold a tag this page can read.' })]));
   box.hidden = false;
 }
-applyReadingView();
+const larger = applyReadingView();
 addEventListener('hashchange', showRead);
 showRead();
 setupFlights(!location.hash);
 // Pip, nearly on Earth, asks for help here too: the adults' list, with the game on this very site.
-mountHelp({ audience: 'adults', links: { life: './' } });
+mountHelp({ audience: 'adults', links: { life: larger ? './?slow=1' : './' } });

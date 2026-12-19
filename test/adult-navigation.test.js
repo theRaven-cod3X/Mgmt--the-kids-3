@@ -5,6 +5,8 @@ import { seniorLink, roadmapUrl } from '../public/views.js';
 
 const read = (file) => readFileSync(new URL('../' + file, import.meta.url), 'utf8');
 const bookshop = 'https://shop.gameoflife.digital/';
+const project = slow => 'https://raven.' + (slow ? 'seniors.' : '') + 'gameoflife.digital/';
+const island = slow => 'https://malign.io/map.html#' + (slow ? 'seniors' : 'adults');
 
 test('Books and Community link both ways, with a return from the adult bookshop and the right map island', () => {
   const catalogue = read('shop-adults/catalogue.html');
@@ -26,8 +28,9 @@ test('Books and Community link both ways, with a return from the adult bookshop 
         });
         const query = slow ? '?slow=1' : '';
         assert.deepEqual(destinations, [origin + '/' + query, origin + '/' + other + '.html' + query,
-          bookshop + query, 'https://malign.io/map.html#' + (slow ? 'seniors' : 'adults'),
-          'https://raven.' + (slow ? 'seniors.' : '') + 'gameoflife.digital/' + (page === 'books' ? 'author.html' : '#community'), roadmapUrl(slow)]);
+          bookshop + query, island(slow),
+          ...(page === 'books' ? [project(slow) + 'author.html', project(slow)] : [project(slow) + '#community']),
+          roadmapUrl(slow)]);
       }
     }
   }
@@ -73,25 +76,43 @@ test('Roadmap goes straight to Raven, distinct from Map, Project map, and the of
   assert.match(game, /roadmap\.href = roadmapUrl\(slow\)/);
 });
 
-test('both no-script demo headers and every generated patron menu have a direct roadmap link', async () => {
+test('the two no-script headers keep the map island, Raven topic and roadmap in the same reading view', () => {
   for (const page of ['forum', 'wiki']) {
-    const headers = [...read('public/' + page + '.html').matchAll(/<header class="demo-top views-(regular|large)">([\s\S]*?)<\/header>/g)];
+    const source = read('public/' + page + '.html');
+    const headers = [...source.matchAll(/<header class="demo-top views-(regular|large)">([\s\S]*?)<\/header>/g)];
     assert.equal(headers.length, 2);
+    assert.ok(!source.includes('href="https://malign.io/map.html"'), 'the guide side links retain the island too');
     for (const [, mode, html] of headers) {
-      assert.ok(html.includes('href="' + roadmapUrl(mode === 'large') + '" rel="noreferrer">Roadmap</a>'));
-      assert.ok(html.includes('Pip’s map'));
+      const slow = mode === 'large', topic = page === 'forum' ? '#community' : '#guide';
+      assert.ok(html.includes('href="' + island(slow) + '" rel="noreferrer">🗺️ Pip’s map</a>'));
+      assert.ok(html.includes('href="' + project(slow) + topic + '" rel="noreferrer">Raven map</a>'));
+      assert.ok(html.includes('href="' + roadmapUrl(slow) + '" rel="noreferrer">Roadmap</a>'));
       assert.equal(html.match(/aria-current="page"/g).length, 1);
     }
   }
+});
+
+test('Codes, Office and all generated patron menus separate both maps from the roadmap in each view', async () => {
   const { demos } = await import('../scripts/community-demo.mjs');
-  const tools = ['codes.html', 'office.html'];
-  const patrons = Object.keys(demos()).filter(file => file.startsWith('patron'));
+  const generated = demos();
+  const patrons = Object.keys(generated).filter(file => file.startsWith('patron'));
   assert.ok(patrons.length > 1);
-  for (const file of [...tools, ...patrons]) {
+  for (const file of ['codes.html', 'office.html', ...patrons]) {
     const html = read('public/' + file);
+    if (file.startsWith('patron')) assert.equal(html, generated[file], file);
+    assert.match(html, /href="views\.css"/, file);
     const nav = html.match(/<nav [^>]+>([\s\S]*?)<\/nav>/)?.[1];
-    assert.ok(nav?.includes('href="' + roadmapUrl(false) + '" rel="noreferrer">Roadmap</a>'), file);
-    assert.ok(nav?.includes('https://malign.io/map.html'), file);
+    assert.ok(nav, file);
+    const links = [...nav.matchAll(/<a\b[^>]*href="(https:[^"]+)"[^>]*>([^<]+)<\/a>/g)];
+    for (const slow of [false, true]) {
+      const visible = links.filter(([tag]) => !tag.includes(slow ? 'views-regular' : 'views-large'));
+      for (const [tag] of visible) assert.match(tag, /rel="noreferrer"/, file);
+      assert.deepEqual(visible.map(([, href, title]) => [href, title]), [
+        [island(slow), file.startsWith('patron') ? '🗺️ Pip’s map' : 'Map'],
+        [project(slow), 'Project map'],
+        [roadmapUrl(slow), 'Roadmap'],
+      ], file);
+    }
   }
 });
 
