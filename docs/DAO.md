@@ -68,7 +68,9 @@ Abstentions count toward turnout only. The draft protects election, recall and c
 
 ## The money has a separate path
 
-The contract exercise creates 11,666,667 DKT at genesis. The draft Charter still calls DUK a working symbol. That [decision remains open](../meta/analysis/DAO-REVIEW.md#still-a-decision-for-people). A timelock holds 51%. A vesting contract holds 49% across Grab (9.8%), Take (29.4%) and Give (9.8%). The initial annual rate is 2% with a 5% ceiling. The Neutron trial starts without an issuance recipient. The genesis figure is an initial supply. No coin is awarded for playing. There is no live bridge or sale here.
+The contract exercise creates 11,666,667 DKT at genesis. The draft Charter still calls DUK a working symbol. The [draft motion for DKT](../meta/analysis/DAO-REVIEW.md#draft-motion-for-dkt) compares pages 10 and 17 of the book and walks through two fictional ballots. That [decision remains open](../meta/analysis/DAO-REVIEW.md#still-a-decision-for-people).
+
+A timelock holds 51%. A vesting contract holds 49% across Grab (9.8%), Take (29.4%) and Give (9.8%). The initial annual rate is 2% with a 5% ceiling. The Neutron trial starts without an issuance recipient. The genesis figure is an initial supply. No coin is awarded for playing. There is no live bridge or sale here.
 
 [Verify the wallet roles](WALLETS.md) · [Run the contract rehearsal](../contracts/README.md) · [Reconcile the bridge](../bridge/README.md) · [Read token policy](TOKENOMICS.md)
 

@@ -66,12 +66,38 @@ An answer should show the count and first verified observation, then explain the
 
 ### Still a decision for people
 
-- **Symbol · open before listing.** The economy model, token policy and Neutron trial use `DKT`. The draft Charter still calls `DUK` a working symbol. The Assembly should record a single approved symbol and edition before any registry submission. Check the approved spelling against the model, token metadata, documentation and any proposed route. Identify assets by network and denom throughout. Keep historical book editions unchanged.
+- **Symbol · open before listing.** The economy model, token policy and Neutron trial use `DKT`. The draft Charter still calls `DUK` a working symbol. The [draft motion for DKT](#draft-motion-for-dkt) leaves the decision with the Assembly. Record a single approved symbol and edition before any registry submission. Check the approved spelling against the model, token metadata, documentation and any proposed route. Identify assets by network and denom throughout. Keep historical book editions unchanged.
 
 - A no-sale promise and proposed exchange liquidity need qualified legal and governance review before any offer. No bridge or market is authorized.
 - Confirm the difference between the draft founding text and the trial timelock. Resolve who may pause, resume and migrate, including independent recovery.
 - Reconcile real voter eligibility, jury review, elections and emergency powers before calling the full DAO operational.
 - Recheck domain isolation and data erasure before the forum and wiki open. Keep children and teenagers outside accounts and governance.
+
+### Draft motion for DKT
+
+**D10 · For discussion.** The Charter is a draft. This wording assumes it is first confirmed as written. No ballot has opened.
+
+> In the **Units** line of [Part IX](../../docs/CHARTER.md#part-ix-the-dukát), replace only the working symbol `DUK` with `DKT` in the next approved edition. Keep the name **dukát** and six decimal places. One dukát remains 1,000,000 micro-dukáty (`udukat`).
+
+**Why propose DKT?** [Edition `1866d0487f43`](../../public/dao/the-dao-book-1866d0487f43.pdf) says DUK on page 10 and DKT on page 17. DKT matches the [token policy](../../docs/TOKENOMICS.md#the-coin), [game model](../../public/economy.js) and [Neutron exercise](../../docs/NEUTRON.md). Keeping DUK would preserve the draft wording and require a separate review of those other labels. Neither choice changes balances, supply, voting power or custody.
+
+**Check the symbol separately from the denomination.** Across 523 `assetlist.json` files in the [Cosmos registry snapshot](https://github.com/cosmos/chain-registry/tree/1272e2600e84517771b3b64b3e8e6b1599e1a8a8), none of 3,050 asset entries had `DKT` or `DUK` as its exact symbol after Unicode NFKC normalization, trimming and case folding. [TerraClassicDKK](https://github.com/cosmos/chain-registry/blob/1272e2600e84517771b3b64b3e8e6b1599e1a8a8/terra/assetlist.json#L5116-L5126) uses `dkt` as a display unit with symbol `DKTC`. Repeat the check before any registry request. A snapshot cannot establish global availability. Verify the network and full denomination, including the issuing contract in `factory/<contract>/udukat` for Neutron.
+
+#### How the decision would work
+
+Follow [Parts II, V and XIII](../../docs/CHARTER.md) and the [Assembly thresholds](../../docs/DAO.md#roles-and-thresholds). Publish the proposal, reasoned opinion and results in every game language, marking machine translations. The original governs. Keep review by lot available for Part I objections. These dates use the trial’s default voting periods.
+
+| Fictional dates in 2031 at midnight UTC | What a reviewer would need |
+| --- | --- |
+| 1 to 22 January | Submission and up to 21 days for the Senate’s opinion. Voting opens even without an opinion. |
+| 22 January to 5 February | First 14-day Assembly ballot. Record eligible awake members and yes, no and abstaining counts. |
+| 5 February to 7 March | Allow the 30-day gap. A panel of 99 members drawn by lot studies the wording and publishes its advice. |
+| 7 to 21 March | Second 14-day ballot on the same text. Check the electorate and both thresholds again. |
+| 4 April | Earliest end of the 14-day Charter wait after a successful second count, subject to review. |
+
+**Test each count.** Each ballot needs at least 20% turnout among eligible, awake members and at least two thirds yes among yes and no votes. With 200 members, 26 yes, 13 no and one abstention meet both thresholds exactly. Without that abstention, 39 of 200 take part and the vote fails. Both rounds must pass. If either fails, leave the draft and trial labels distinct and the listing on hold.
+
+**After adoption and review.** Link the decision, both counts and panel advice to a new edition and publish its fingerprint. Retain every [previous edition](../../public/dao/editions.json). A [text-only decision](../../contracts/dao-assembly/src/lib.rs) has no action for the timelock. A release needs its own [signed approval](../../docs/CHANGES-BY-VOTE.md) and wait. This motion grants no permission to list, sell, mint or bridge an asset.
 
 ## Historical product review · 15 December 2026
 
