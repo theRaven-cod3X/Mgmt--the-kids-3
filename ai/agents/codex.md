@@ -1,5 +1,26 @@
 # Codex review notes
 
+## 19 December 2026 · Connected project review
+
+The [eight subjects](../../docs/README.md) lead from the wallet reader through the testnet,
+bridge, DAO, open decisions and community to the local Pip experiment and back to the guides.
+The [review register](../../meta/analysis/DAO-REVIEW.md) is the source to copy into the planning
+workspace. Keep its historical table separate from the numbered engineering findings.
+
+- Compare the public manifest in both readers. Genesis rejects known Cosmos vault accounts
+  as holders. A different account is only a candidate until custody is independently verified.
+- Run `node scripts/dao-rehearsal.mjs`, the locked Rust tests and the [bridge exercise](../../bridge/README.md).
+  The recorded responses cover both clock modes. Check contract and reader changes together.
+- The [testnet guide](../../docs/TESTNET.md) separates the book trial from the five DAO contracts
+  and the proposed independent chain. No trial funds, operator accounts or bridge were activated.
+- The [language lab](../../docs/PIP-LLM.md) uses five fixed public lessons and synthetic examples.
+  Keep it offline and separate from the youth sites. The adult forum and guide stay previews
+  until their own readiness checks pass.
+
+Local review covered the Node suite, strict types, translations, 37 Rust tests and six Wasm files.
+Resolve the DUK and DKT wording through the edition process. Leave history, signed documents,
+wallet pinning, live approvals, private credentials and release selection to separate review.
+
 ## 19 December 2026 · Rename and privacy follow-up
 
 Start from the rewritten history in a fresh clone. Preserve the current project guides, seven dedications,
