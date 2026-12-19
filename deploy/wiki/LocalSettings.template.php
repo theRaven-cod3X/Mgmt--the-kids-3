@@ -121,7 +121,7 @@ $wgRightsUrl = '';
 $wgRightsText = '';
 $wgRightsIcon = '';
 
-## Two links at the bottom of every page: where to report a problem (EU Digital Services Act), and the forum.
+## Reporting, the forum and the optional public project map.
 $golForumUrl = '@@FORUM_URL@@';
 $wgHooks['SkinAddFooterLinks'][] = static function ( $skin, string $key, array &$footerItems ) use ( $golForumUrl ) {
 	if ( $key !== 'places' ) {
@@ -133,6 +133,9 @@ $wgHooks['SkinAddFooterLinks'][] = static function ( $skin, string $key, array &
 	}
 	if ( $golForumUrl !== '' ) {
 		$footerItems['gol-forum'] = \MediaWiki\Html\Html::element( 'a', [ 'href' => $golForumUrl ], 'Forum' );
+	}
+	if ( '@@RAVEN_MAP@@' === 'true' ) {
+		$footerItems['gol-raven'] = \MediaWiki\Html\Html::element( 'a', [ 'href' => '/raven.html', 'rel' => 'noreferrer' ], 'Raven project map' );
 	}
 	# R.P.T.P's sign; Common.css draws the wolf next to it.
 	$footerItems['gol-sign'] = \MediaWiki\Html\Html::element( 'span', [ 'class' => 'gol-sign' ], 'R.P.T.P 🙏❤️' );

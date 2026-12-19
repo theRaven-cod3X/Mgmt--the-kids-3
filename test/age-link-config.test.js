@@ -36,6 +36,15 @@ describe('VPS age shortcuts', { skip: !bash && 'needs bash 4 or newer' }, () => 
     const result = check(settings);
     assert.equal(result.status, 0, result.stderr);
     assert.equal(result.stdout, names.join(' '));
+    const raven = (env) => run('bash', ['-c', 'source deploy/vps-setup.sh; CONF=/dev/null; read_raven; echo "$RAVEN_NAMES"'], env);
+    assert.equal(settings.RAVEN, '1');
+    const printed = raven(settings);
+    assert.equal(printed.status, 0, printed.stderr);
+    assert.equal(printed.stdout.trim().split(' ').length, 6);
+    assert.equal(raven({ ...settings, RAVEN:'0' }).stdout.trim(), '');
+    assert.equal(raven({ ...settings, RAVEN:'2' }).status, 1);
+    assert.equal(raven({ ...settings, SHOP_KIDS:settings.SHOP_ADULTS }).status, 1);
+    assert.equal(raven({ ...settings, KIDS:settings.TEENS }).status, 1);
   });
 
   test('optional roles, configured secondary names and non-age redirects remain usable', () => {

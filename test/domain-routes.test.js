@@ -4,13 +4,16 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
 import { once } from 'node:events';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer as listener, request } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { setTimeout as pause } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { createServer } from '../server/server.js';
+
+import { sites } from '../scripts/raven/places.mjs';
+import { verifyRaven, publicAssets } from '../scripts/check-raven.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url)).replace(/\/$/, '');
 const run = (binary, args) => spawnSync(binary, args, { cwd: root, encoding: 'utf8', env: { PATH: process.env.PATH || '' } });
@@ -35,14 +38,28 @@ test('age and shop links reach the right final page through real Caddy and Node'
   const plan = run('python3', ['deploy/setup.py', '--dry-run', '--config', 'deploy/hosting.json']);
   assert.equal(plan.status, 0, plan.stdout + plan.stderr);
   const c = Object.fromEntries([...plan.stdout.matchAll(/([A-Z_]+)="([^"]*)"/g)].map(([, key, value]) => [key, value]));
+  assert.equal(c.RAVEN, '1');
   const generated = run('bash', ['-c', 'source deploy/vps-setup.sh; render_caddyfile "$@"', 'render',
     c.DOMAINS, String(await port(game)), c.CROSSROADS, 'spare.example', c.KIDS, c.TEENS, c.SHOP,
-    c.SHOP_KIDS, c.SHOP_TEENS, c.SHOP_ADULTS, c.AGE_LINKS]);
+    c.SHOP_KIDS, c.SHOP_TEENS, c.SHOP_ADULTS, c.AGE_LINKS, c.RAVEN]);
   assert.equal(generated.status, 0, generated.stderr);
+  const snippet = run('bash', ['deploy/handover.sh','raven']);
+  assert.equal(snippet.status, 0, snippet.stderr);
+  assert.ok(snippet.stdout.startsWith('\n# Raven'));
+  assert.ok(generated.stdout.includes(snippet.stdout));
   const probe = listener(), edge = await port(probe);
   await new Promise(resolve => probe.close(resolve));
+  // Only test the stock community redirects. No installation, PHP, Docker or live service.
+  mkdirSync(join(temp,'current'));
+  writeFileSync(join(temp,'current','index.html'), '<title>Wiki test</title>');
+  const community = run('bash', ['-c', [
+    'source deploy/community-setup.sh',
+    'render_forum_caddy forum.gameoflife.digital "$1" 1',
+    'render_wiki_caddy wiki.gameoflife.digital "$2" "$2/no-socket" 1'
+  ].join('; '), 'community', String(game.address().port), temp]);
+  assert.equal(community.status,0,community.stderr);
   const config = generated.stdout.replace('\n{\n', '\n{\n\tadmin off\n\tauto_https off\n')
-    .replace('import /etc/caddy/community.d/*.caddy', '').replaceAll('/opt/game/current', root)
+    .replace('import /etc/caddy/community.d/*.caddy', community.stdout).replaceAll('/opt/game/current', root)
     .replaceAll('/var/lib/game-library/published', temp)
     .replace(/^([a-z0-9., -]+) \{$/gm, (_, names) =>
       names.split(', ').map(name => 'http://' + name + ':' + edge).join(', ') + ' {\n\tbind 127.0.0.1');
@@ -53,8 +70,9 @@ test('age and shop links reach the right final page through real Caddy and Node'
   // Even the second hop uses the loopback socket. Never fetch a remote Location.
   const send = (url, method = 'GET') => new Promise((resolve, reject) => {
     const req = request({ host: '127.0.0.1', port: edge, method, path: url.pathname + url.search, headers: { Host: url.hostname } }, res => {
-      res.resume();
-      res.once('end', () => resolve(res));
+      const chunks = [];
+      res.on('data', chunk => chunks.push(chunk));
+      res.once('end', () => resolve({ statusCode: res.statusCode, headers: res.headers, body: Buffer.concat(chunks) }));
     });
     req.on('error', reject);
     req.end();
@@ -94,6 +112,8 @@ test('age and shop links reach the right final page through real Caddy and Node'
       for (const page of ['map', 'music', 'roadmap', 'heroes', 'muses']) {
         await check(alias, page, 'https://malign.io/' + page + '.html#' + (page === 'map' ? age : 'view-' + age));
       }
+      const raven = 'raven.' + (slow ? 'seniors.' : '') + home;
+      await check(alias, 'raven', 'https://' + raven + '/' + (young && shop ? '#ideas' : ''));
       await check(alias, 'community', 'https://' + (young ? native : home) + '/community.html' + slow);
       await check(alias, 'forum', 'https://' + home + '/' + (young ? age + '-talk.html' : 'forum.html' + slow));
       await check(alias, 'wiki', young ? 'https://malign.io/map.html#' + age : 'https://' + home + '/wiki.html' + slow);
@@ -128,5 +148,83 @@ test('age and shop links reach the right final page through real Caddy and Node'
       assert.equal(result.headers.location, undefined);
     }
   }
+  for (const host of ['malign.me', 'malign.tech', 'malign.io', 'malign.shop', 'gameoflife.digital']) {
+    await check(host, 'raven', 'https://raven.' + host + '/');
+    await check('www.' + host, 'raven', 'https://raven.' + host + '/', 'HEAD');
+  }
+  await check('seniors.gameoflife.digital', 'raven', 'https://raven.seniors.gameoflife.digital/');
+  await check('shop.malign.me', 'raven', 'https://raven.malign.me/#ideas');
+  await check('shop.malign.tech', 'raven', 'https://raven.malign.tech/#ideas');
+  await check('shop.gameoflife.digital', 'raven', 'https://raven.gameoflife.digital/');
+  for (const [host,section] of [['forum.gameoflife.digital','community'], ['wiki.gameoflife.digital','guide']]) {
+    await check(host,'raven','https://raven.gameoflife.digital/#' + section);
+    const res = await send(new URL('https://' + host + '/raven.html?slow=1&discard=1'),'HEAD');
+    assert.equal(res.statusCode,302);
+    assert.equal(res.headers.location,'https://raven.seniors.gameoflife.digital/#' + section);
+    assert.equal(res.headers['referrer-policy'],'no-referrer');
+    const other = await send(new URL('https://' + host + '/'));
+    assert.equal(other.statusCode,200,host);
+    assert.equal(other.headers['referrer-policy'],'strict-origin-when-cross-origin',host);
+    assert.equal(res.headers['set-cookie'],undefined);
+  }
+  let files = 0;
+  for (const {key, host} of sites) {
+    const base = 'https://' + host + '/';
+    const common = publicAssets;
+    for (const file of ['', 'author.html', 'roadmap.html', ...common]) {
+      const url = new URL(base + file + '?use=unused#view-adults');
+      const disk = readFileSync(join(root, 'raven', common.includes(file) ? 'common' : key, file || 'index.html'));
+      for (const method of ['GET','HEAD']) {
+        const {statusCode,headers,body} = await send(url, method);
+        assert.equal(statusCode, 200, method + ' ' + url);
+        assert.equal(headers['set-cookie'], undefined);
+        assert.equal(headers['referrer-policy'], 'no-referrer');
+        assert.equal(headers['x-content-type-options'], 'nosniff');
+        assert.equal(headers['content-security-policy'], "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'");
+        assert.ok(method === 'HEAD' ? !body.length : body.equals(disk), url.href);
+        files++;
+      }
+    }
+    for (const [from,to] of Object.entries({about:'author.html','about/':'author.html',author:'author.html','about.html':'author.html',
+        'about-the-author':'author.html',roadmap:'roadmap.html','roadmap/':'roadmap.html',map:'','project-map':''})) {
+      const r = await send(new URL(base + from + '?discard=1'));
+      assert.equal(r.statusCode,302);
+      assert.equal(r.headers.location, '/' + to);
+      if (key === 'adults') {
+        const large = await send(new URL(base + from + '?slow=1&discard=1'));
+        assert.equal(large.statusCode,302);
+        assert.equal(large.headers.location,'https://raven.seniors.gameoflife.digital/' + from);
+      }
+    }
+    for (const path of ['api/config', 'api/pip/chat', 'api/postcards', 'adults/index.html', 'garden/index.html', 'common/pip.svg',
+      'wallet.html', 'catalogue.html', 'Raven.html', 'Local-sources.md', 'Raven.canvas', 'Map/01-Wallets.md', 'unknown']) {
+      const r = await send(new URL(base + path + '?slow=1'));
+      assert.equal(r.statusCode, 404, base + path);
+      assert.equal(r.headers.location, undefined);
+    }
+    for (const path of ['', 'about', 'roadmap.html', 'raven.js']) {
+      assert.equal((await send(new URL(base + path), 'POST')).statusCode,404);
+    }
+    for (const path of ['', 'author.html', 'roadmap.html']) {
+      const r = await send(new URL(base + path + '?slow=1&discard=1'));
+      if (key === 'adults') {
+        assert.equal(r.statusCode,302);
+        assert.equal(r.headers.location, 'https://raven.seniors.gameoflife.digital/' + path);
+      } else {
+        assert.equal(r.statusCode,200);
+        assert.ok(r.body.includes('data-edition="' + key + '"'));
+      }
+    }
+  }
+  // Exercise the post-deploy checker on real Caddy responses without leaving loopback.
+  const smoke = await verifyRaven(async (url, init) => {
+    assert.equal(init.redirect, 'manual');
+    assert.equal(init.credentials, 'omit');
+    const { statusCode, headers, body } = await send(new URL(url));
+    return new Response(body, { status:statusCode, headers });
+  });
+  assert.equal(smoke.length,72);
+  assert.deepEqual(smoke.filter(r => r.result !== 'ok'),[]);
+  t.diagnostic(files + ' Raven file responses verified against the release');
   t.diagnostic(journeys + ' navigation paths reached their intended final page');
 });

@@ -61,3 +61,21 @@ test('the hand-over plan reads deploy/hosting.json and changes nothing', { skip:
   assert.equal(r.status, 0, r.stdout + r.stderr);
   for (const must of ['DRY RUN', 'SHOP_KIDS="shop.malign.me"', 'FORUM="forum.gameoflife.digital"']) assert.ok(r.stdout.includes(must), must);
 });
+
+test('Raven is opt-in and requires its real destinations', { skip: !hasPython && 'needs python3' }, () => {
+  const ordinary = setup('--list-hosts', '--domains', 'play.example');
+  assert.equal(ordinary.status,0);
+  assert.equal(ordinary.stdout.trim(),'play.example');
+  const other = setup('--raven', '--list-hosts', '--domains', 'play.example');
+  assert.equal(other.status,1);
+  assert.match(other.stdout,/Raven needs/);
+  const flag = setup('--list-hosts', '--config', write('raven.json', {domains:'play.example', raven:'false'}));
+  assert.equal(flag.status,1);
+  assert.match(flag.stdout,/true or false/);
+  const disabled = setup('--dry-run','--config',write('raven-off.json', {domains:'play.example',raven:false}));
+  assert.equal(disabled.status,0);
+  assert.match(disabled.stdout,/RAVEN="0"/);
+  const duplicate = setup('--list-hosts', '--config', 'deploy/hosting.json', '--redirects', 'raven.malign.me');
+  assert.equal(duplicate.status,1);
+  assert.match(duplicate.stdout,/more than one role/);
+});

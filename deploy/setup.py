@@ -262,10 +262,12 @@ def main(argv=None):
     p.add_argument('--age-subdomains', action='store_true',
                    help='give each age its own subdomains: shop.<kids>, shop.<teens>, shop.<game>, seniors.<game>, and '
                         'kids./teens./adults./seniors. on the crossroads and the shop that forward to each age\'s own site')
+    p.add_argument('--raven', action='store_true', help="add the six fixed Raven sites from deploy/hosting.json")
     p.add_argument('--harden-ssh', action='store_true', help='allow SSH keys only (once key login works for you)')
     p.add_argument('--dry-run', action='store_true', help='show every step and change nothing')
     p.add_argument('--list-hosts', action='store_true', help='print just the configured DNS names, including all age aliases')
     a = p.parse_args(argv)
+    given = {}
     if a.config:
         try:
             with open(a.config, encoding='utf-8') as f:
@@ -292,6 +294,15 @@ def main(argv=None):
         names.extend((setting or '').replace(',', ' ').lower().split())
     names.extend(ages[key] for key in ('SHOP_KIDS', 'SHOP_TEENS', 'SHOP_ADULTS') if ages.get(key))
     names.extend(link.split('>', 1)[0] for link in ages.get('AGE_LINKS', '').split())
+    if not isinstance(a.raven, bool):
+        die('The raven setting must be true or false.')
+    if a.raven:
+        roots = ['malign.io', 'malign.me', 'malign.tech', 'malign.shop', 'gameoflife.digital']
+        main_sites = [((s or '').replace(',', ' ').lower().split() or [''])[0]
+                      for s in (a.crossroads, a.kids, a.teens, a.shop, domains)]
+        if a.age_subdomains is not True or main_sites != roots:
+            die('Raven needs Pip’s five primary sites and age shops. See deploy/hosting.json.')
+        names.extend('raven.' + host for host in roots + ['seniors.gameoflife.digital'])
     for name in names:
         if not SITE_NAME.fullmatch(name):
             die(f'"{name}" is not a site name: plain names, no https:// and no slashes.')
@@ -328,6 +339,15 @@ def main(argv=None):
                 say(f'      {ages[key]}  (the shop, {key[5:].lower()} only)')
         for link in ages.get('AGE_LINKS', '').split():
             say(f'      {link.replace(">", "  ->  ")}')
+
+    if a.raven:
+        say('    Raven maps and letters (static only):')
+        for host in names:
+            if host.startswith('raven.'):
+                say(f'      {host}')
+        ages['RAVEN'] = '1'
+    elif 'raven' in given:
+        ages['RAVEN'] = '0'
 
     step(2, 'The server, the game and Pip\'s sites (deploy/vps-setup.sh)')
     run(['bash', 'deploy/vps-setup.sh'], {'DOMAINS': domains, 'CROSSROADS': a.crossroads or '', 'KIDS': a.kids or '', 'TEENS': a.teens or '',

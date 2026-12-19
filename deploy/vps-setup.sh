@@ -24,6 +24,7 @@
 #                 shop.gameoflife.digital): the idea box on youth sites and the catalogue on the adult site.
 #   AGE_LINKS     Optional. name>https://address pairs: short names that forward each age to its own site,
 #                 e.g. "kids.malign.io>https://malign.me adults.malign.shop>https://shop.gameoflife.digital".
+#   RAVEN         Optional. 1 adds Pip’s six fixed Raven editions. Off by default. See deploy/HOSTINGER.md.
 #   REPO_URL      Where the game's code is. Default: the public repository on GitHub.
 #   BRANCH        The branch that goes live. Default: main.
 #   AUTO_DEPLOY   1 (default): look at GitHub every 5 minutes and make new commits live.
@@ -247,9 +248,116 @@ render_shared_stops() {
   done
 }
 
+# Raven is six small sites. The host chooses the edition before any JavaScript
+# runs. Only these public pages and shared assets live under their document roots.
+RAVEN_SITES=(
+  raven.malign.io:crossroads raven.malign.me:garden raven.malign.tech:workshop
+  raven.malign.shop:ideas raven.gameoflife.digital:adults raven.seniors.gameoflife.digital:seniors
+)
+
+read_raven() {
+  RAVEN="${RAVEN:-$(read_setting "$CONF" RAVEN)}"
+  RAVEN="${RAVEN:-0}"
+  RAVEN_NAMES=""
+  case "$RAVEN" in
+    0) return 0 ;;
+    1) ;;
+    *) die 'RAVEN must be 0 or 1.' ;;
+  esac
+  # The public letters use fixed home and shop addresses. A different installation
+  # must choose its own destinations before publishing its own edition.
+  [[ "${DOMAINS%% *} ${CROSSROADS%% *} ${KIDS%% *} ${TEENS%% *} ${SHOP%% *}" = "gameoflife.digital malign.io malign.me malign.tech malign.shop" &&
+     "${SHOP_KIDS%% *} ${SHOP_TEENS%% *} ${SHOP_ADULTS%% *}" = "shop.malign.me shop.malign.tech shop.gameoflife.digital" ]] \
+    || die 'RAVEN=1 needs Pip’s five primary sites and age shops. See deploy/hosting.json.'
+  local site
+  for site in "${RAVEN_SITES[@]}"; do RAVEN_NAMES+=" ${site%:*}"; done
+}
+
+# Safe to print in isolation. No global options, server credentials, or site edits.
+render_raven_hosts() {
+  local pair edition host
+  for pair in "${RAVEN_SITES[@]}"; do
+    host="${pair%:*}"; edition="${pair#*:}"
+    cat << EOF_RAVEN
+
+# Raven · $edition
+$host {
+	encode zstd gzip
+	header -Server
+	header Strict-Transport-Security "max-age=31536000"
+	header X-Content-Type-Options nosniff
+	header Referrer-Policy no-referrer
+	header Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+	header Content-Security-Policy "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+EOF_RAVEN
+    if [ "$edition" = adults ]; then
+      cat << 'EOF_SENIORS'
+	@large {
+		method GET HEAD
+		path / /index.html /author.html /roadmap.html /author /author/ /about /about/ /about.html /about-the-author /about-the-author/ /roadmap /roadmap/ /map /map/ /map.html /project-map /project-map/
+		query slow=1
+	}
+	redir @large https://raven.seniors.gameoflife.digital{path} 302
+EOF_SENIORS
+    fi
+    cat << EOF_RAVEN
+	@author {
+		method GET HEAD
+		path /author /author/ /about /about/ /about.html /about-the-author /about-the-author/
+	}
+	redir @author /author.html 302
+	@roadmap {
+		method GET HEAD
+		path /roadmap /roadmap/
+	}
+	redir @roadmap /roadmap.html 302
+	@map {
+		method GET HEAD
+		path /map /map/ /map.html /project-map /project-map/
+	}
+	redir @map / 302
+	@pages {
+		method GET HEAD
+		path / /index.html /author.html /roadmap.html
+	}
+	handle @pages {
+		root * /opt/game/current/raven/$edition
+		file_server
+	}
+	@art {
+		method GET HEAD
+		path /raven.css /index.css /author.css /roadmap.css /raven.js /raven.svg /pip.svg /orbit.svg /winter.svg
+	}
+	handle @art {
+		root * /opt/game/current/raven/common
+		file_server
+	}
+	handle {
+		respond 404
+	}
+}
+EOF_RAVEN
+  done
+}
+
+# A short /raven.html link belongs to the site that serves it. No arbitrary
+# hostname, return URL, age or visitor data is accepted from a request.
+render_raven_stop() {
+  case "$1" in
+    adults|shop-adults) render_stop raven https://raven.gameoflife.digital/ https://raven.seniors.gameoflife.digital/ ;;
+    crossroads) render_stop raven https://raven.malign.io/ ;;
+    shop) render_stop raven https://raven.malign.shop/ ;;
+    kids) render_stop raven https://raven.malign.me/ ;;
+    teens) render_stop raven https://raven.malign.tech/ ;;
+    shop-kids) render_stop raven 'https://raven.malign.me/#ideas' ;;
+    shop-teens) render_stop raven 'https://raven.malign.tech/#ideas' ;;
+  esac
+}
+
 # Prints the Caddy configuration for the given names ("a.example www.a.example") and the game's port.
 # Keep it the same as the example in deploy/Caddyfile: test/deploy.test.js compares the two.
 render_caddyfile() {
+  local raven="${12:-0}"
   local names game="${1%% *}" hub="${3:-}" entrance="${7:-}" catalogue="${10:-}"
   hub="${hub%% *}"; entrance="${entrance%% *}"; catalogue="${catalogue%% *}"
   names="$(printf '%s' "$1" | tr -s ' ' | sed 's/^ //; s/ $//; s/ /, /g')"
@@ -275,6 +383,7 @@ $names {
 	# Do not tell the world which web server this is.
 	header -Server
 EOF
+  if [ "$raven" = 1 ]; then render_raven_stop adults; fi
   if [ -n "$hub$catalogue" ]; then
     printf '\theader Referrer-Policy no-referrer\n'
     render_shared_stops "$hub" adults
@@ -305,6 +414,7 @@ $cross {
 	header Referrer-Policy no-referrer
 	header Content-Security-Policy "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
 EOF
+    if [ "$raven" = 1 ]; then render_raven_stop crossroads; fi
     if [ -n "$entrance" ]; then render_stop shop "https://$entrance/"; fi
     render_stop books "https://$hub/#books"
     render_stop forum "https://$hub/community.html"
@@ -371,6 +481,7 @@ $site {
 	@home path $home
 	rewrite @home /$file.html
 EOF
+    if [ "$raven" = 1 ]; then render_raven_stop "$page"; fi
     age="${page#shop-}"
     if [ "$page" = shop ]; then
       age=""
@@ -455,6 +566,7 @@ ${link%%>*} {
 }
 EOF
   done
+  if [ "$raven" = 1 ]; then render_raven_hosts; fi
   cat << 'EOF'
 
 # The forum and the wiki (adults only), written by deploy/community-setup.sh. No such file: nothing happens.
@@ -622,12 +734,13 @@ preflight() {
   SHOP_ADULTS="${SHOP_ADULTS:-$(read_setting "$CONF" SHOP_ADULTS)}"
   SHOP_ADULTS="$(printf '%s' "$SHOP_ADULTS" | tr 'A-Z,' 'a-z ' | tr -s ' ' | sed 's/^ //; s/ $//')"
   read_age_links
-  for name in $CROSSROADS $REDIRECTS $KIDS $TEENS $SHOP $SHOP_KIDS $SHOP_TEENS $SHOP_ADULTS $AGE_LINK_NAMES; do
+  read_raven
+  for name in $CROSSROADS $REDIRECTS $KIDS $TEENS $SHOP $SHOP_KIDS $SHOP_TEENS $SHOP_ADULTS $AGE_LINK_NAMES $RAVEN_NAMES; do
     valid_domain "$name" || die "\"$name\" in CROSSROADS, REDIRECTS, KIDS, TEENS or SHOP is not a site name. Use plain names with spaces between them, no https:// and no slashes."
   done
   # One name, one job: a name cannot both forward and serve a page.
   local seen_names=" "
-  for name in $DOMAINS $CROSSROADS $REDIRECTS $KIDS $TEENS $SHOP $SHOP_KIDS $SHOP_TEENS $SHOP_ADULTS $AGE_LINK_NAMES; do
+  for name in $DOMAINS $CROSSROADS $REDIRECTS $KIDS $TEENS $SHOP $SHOP_KIDS $SHOP_TEENS $SHOP_ADULTS $AGE_LINK_NAMES $RAVEN_NAMES; do
     case "$seen_names" in *" $name "*) die "\"$name\" is listed twice. Each site name goes in one setting only (DOMAINS, CROSSROADS, KIDS, TEENS, SHOP or REDIRECTS).";; esac
     seen_names="$seen_names$name "
   done
@@ -905,6 +1018,8 @@ SHOP_TEENS=$SHOP_TEENS
 SHOP_ADULTS=$SHOP_ADULTS
 # Short names that send each age on to its own site: name>https://address, with spaces between them.
 AGE_LINKS=$AGE_LINKS
+# Fixed Raven sites with an age-specific map, roadmap and author letter.
+RAVEN=${RAVEN:-0}
 EOF
   chmod 644 "$CONF.new"
   mv "$CONF.new" "$CONF"
@@ -934,7 +1049,7 @@ configure_caddy() {
   install -d -m 755 /etc/caddy
   new="$(mktemp /etc/caddy/Caddyfile.new.XXXXXX)"
   log="$(mktemp)"
-  render_caddyfile "$DOMAINS" "$port" "$CROSSROADS" "$REDIRECTS" "$KIDS" "$TEENS" "$SHOP" "$SHOP_KIDS" "$SHOP_TEENS" "$SHOP_ADULTS" "$AGE_LINKS" > "$new"
+  render_caddyfile "$DOMAINS" "$port" "$CROSSROADS" "$REDIRECTS" "$KIDS" "$TEENS" "$SHOP" "$SHOP_KIDS" "$SHOP_TEENS" "$SHOP_ADULTS" "$AGE_LINKS" "${RAVEN:-0}" > "$new"
   chmod 644 "$new"
   # Caddy checks the new file before it replaces the old one. A mistake never reaches the live site.
   if ! caddy validate --config "$new" --adapter caddyfile > "$log" 2>&1; then
