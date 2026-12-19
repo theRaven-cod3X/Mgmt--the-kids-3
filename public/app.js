@@ -11,8 +11,8 @@ import { ageDestination, ageGroupFor, ageRoute, isAdult, reusableSession, setupR
 import { setupFlights, youthDestination } from './views.js';
 import { store } from './store.js';
 import { profileKinds, disclosure, canLinkWallet, revokeSharing, bindAccount, endSession, deviceTotals } from './player-profile.js';
-import { gameShelf } from './scene-games.js';
-import { launchArcade, closeArcade, resetArcade } from './arcade-profile.js';
+import { gameShelf, sceneGames, openSceneGame } from './scene-games.js';
+import { launchArcade, closeArcade, resetArcade, launchInvitedRound } from './arcade-profile.js';
 import { mountFilm } from './film.js';
 import { HEROES, artSvg } from './hero-art.js';
 import { filmArt } from './film-art.js';
@@ -20,13 +20,14 @@ import { icon, groupNavigation, locationLabel, paintMusic, showPersistence, trap
 import { mountPractice } from './practice.js';
 import { sound } from './sound.js';
 import { publicIdentity, eligible, publication, shareMessage, reviewDialog } from './share.js';
-import { handleFor } from './handle.js';
+import { handleFor, safePlayerNumber } from './handle.js';
 import { api } from './api.js';
 import { availableWallets, connectWallet, shortAddress, signMessage, WALLETS } from './wallet.js';
 import { isCosmosAddress } from './bech32.js';
 import { pipLine } from './pip-lines.js';
 import { christmasScene, pipFace, planetScene, sketch, paintBlob } from './scenes.js';
-import { qrSvg } from './qr.js';
+import { invitePage } from './invite.js';
+import { invitationFromHash, inviteBoard, seededGame } from './invite-code.js';
 import { worldFacts, BADGES } from './traits.js';
 import { inbox, pipName } from './inbox.js';
 import { makePin, turnstile, googleButton, firebaseCredential } from './security.js';
@@ -116,6 +117,22 @@ const applySlow = () => {
 applySlow();
 motion.addEventListener('change', applySlow);
 const invite = new URLSearchParams(location.search).get('invite');
+/** @typedef {import('./invite-code.js').InviteBoard} InviteBoard */
+/** @typedef {import('./invite-code.js').Invitation} Invitation */
+/** @type {{board?:InviteBoard,incoming?:Invitation|'invalid',showPip?:boolean,createPrivate?:boolean}|null} */
+let nextInvite=null;
+/** @type {typeof nextInvite | {board:InviteBoard,createPrivate:boolean,incoming?:Invitation}} */
+let afterInviteLogin=null;
+
+// Keep the incoming fragment out of subsequent history entries, reports, and account URLs.
+// It supplies neither a player nor an age, and opening it makes no invitation API request.
+function takeInvite() {
+  if (!location.hash.startsWith('#join-')) return;
+  afterInviteLogin=null;
+  nextInvite={incoming:invitationFromHash(location.hash) || 'invalid'};
+  try { history.replaceState(history.state,'','#invite'); }
+  catch { nextInvite=null; }
+}
 
 // The page's own elements (index.html) are always there. The few made later (Pip, the play button, the player's menu)
 // are checked where they are looked up.
@@ -548,6 +565,7 @@ function openChat() {
     ...box.el,
     el('p', { class: 'chat-links' }, [
       el('a', { class: 'chat-all', href: '#games', text: t('Help Pip land on Earth') + ' 🎮', onclick: () => closeChat() }),
+      el('button', { type:'button', class:'chat-all', text:t('Share Pip'), onclick:()=>{closeChat();inviteToGame('pip');} }),
       el('a', { class: 'chat-all', href: '#inbox', text: t('All messages'), onclick: () => closeChat() }),
     ]),
   ]);
@@ -660,6 +678,10 @@ const enterAs = (p) => unlock(p, () => {
     resumeSignIn(p.id).then((r) => { if (r) signedIn(p, r, howSignedIn(r)); }).catch(() => {});
   }
   if (isAdult(p) && signingUp(p)) welcoming = p;
+  if (afterInviteLogin && p.pin && isAdult(p) && !signingUp(p)) {
+    if (reusableSession(p)) return resumeInvite();
+    keepOpen='google'; go('wallet'); return;
+  }
   go(isAdult(p) ? 'play' : 'pip');
 });
 // Each provider has its own identity. An existing Google account is never silently linked by e-mail.
@@ -688,6 +710,7 @@ function finishSignIn() {
   // Sent here by the forum or the wiki to sign in first: back to where they asked.
   const back = sessionStorage.getItem('sso.return');
   if (back && back.startsWith(location.origin + '/sso.html')) { sessionStorage.removeItem('sso.return'); location.href = back; return; }
+  if (afterInviteLogin && unlockedPlayer()) return resumeInvite();
   render();
 }
 /** A failed request may belong to a closed panel or even a previous login.
@@ -1506,7 +1529,7 @@ function chrome(route) {
   const solo = left.length === 1 && !middle.length && !right.length;
   $('hud').className = 'hud' + (solo ? ' solo' : '');
   $('hud').replaceChildren(el('div', { class: 'hud-left' }, left), el('div', { class: 'hud-actions' }, middle), el('div', { class: 'hud-right' }, right));
-  $('hud').hidden = ['home', 'credits', 'finale', 'practice'].includes(route) || (route === 'language' && firstRun);
+  $('hud').hidden = ['home', 'credits', 'finale', 'practice', 'invite'].includes(route) || (route === 'language' && firstRun);
   tipHud(); drawFab();
   document.documentElement.lang = baseLanguage();
   document.documentElement.dir = RTL_LANGUAGES.includes(baseLanguage()) ? 'rtl' : 'ltr';
@@ -1787,6 +1810,32 @@ function ageQuestion(d, leave, back, adult, practice = false) {
     el('small', { text: practice ? t('Nothing is saved.') : t("We don't keep your birth year. This device only remembers your age group and whether you can play.") })] });
 }
 
+function resumeInvite() {
+  nextInvite=afterInviteLogin; afterInviteLogin=null;
+  go('invite');
+}
+/** @param {string} game @param {number} [seed] */
+function inviteToGame(game,seed) {
+  nextInvite={board:inviteBoard(game,seed)};
+  go('invite');
+}
+/** @param {InviteBoard} board @param {boolean} pass */
+function openInvitedBoard(board,pass) {
+  if (youngDoor) return;
+  // A shared phone must have nothing personal behind the invited activity.
+  shutMenus(); shutPin(); closeChat(); leavePlayer(); sound.turnOff();
+  if (board.game==='life') return go('practice');
+  if (board.game==='games') return go('games');
+  nextInvite={board,showPip:board.game==='pip'};
+  render();
+  if (seededGame(board.game)) { launchInvitedRound(board.game,board.seed,pass); return; }
+  const scene=sceneGames().find(item=>item.id===board.game);
+  if (scene) {
+    const cleanup=disposePage;
+    const stop=openSceneGame(scene,{record:false});
+    disposePage=()=>{stop();cleanup();};
+  }
+}
 /** @param {'games'|'scores'} view */
 function openGamesArcade(view) {
   const mainScores = () => go('leaderboard');
@@ -1794,7 +1843,7 @@ function openGamesArcade(view) {
     // Drop the unlocked profile and its entire view before passing the device.
     leavePlayer(); render();
     launchArcade('games', mainScores, undefined, {game, duet});
-  });
+  },undefined,inviteToGame);
 }
 function leavePlayer() {
   resetArcade();
@@ -1882,6 +1931,7 @@ const pages = {
   // The first screen. Nobody is signed in when the page opens, so friends can share one device, and no player's
   // name is shown here. One green button starts everything; under it, the short guides.
   home() {
+    afterInviteLogin=null;nextInvite=null;
     leavePlayer();
     const title = el('h1', { class: 'title', text: t('Violet Night') });
     const start = el('div', { class: 'start' }, [
@@ -1970,6 +2020,7 @@ const pages = {
         ]),
         shelf,
         el('nav', { class: 'games-films', 'aria-label': t('Discover') }, [
+          el('a', { href: '#invite', text: t('Invite a friend') }),
           el('button', { type: 'button', text: t('Opening film'), 'data-tip': t(handbookText('start.film')), onclick: () => openFilm(false) }),
           el('a', { href: '#credits', text: t('Credits') }),
           el('a', { href: '#friends', text: t('Unsung Heroes') }),
@@ -2809,24 +2860,25 @@ const pages = {
   },
 
   invite() {
-    const me = store.current();
-    const lastGame = me && me.games[0];
-    const url = SITE_URL + '/' + (lastGame && lastGame.shared ? '?invite=' + lastGame.id : '');
-    const field = el('input', { id: 'invite-link', type: 'text', readonly: true, value: url, onfocus: (e) => /** @type {HTMLInputElement} */ (e.target).select() });
-    const done = el('p', { class: 'soft', role: 'status' });
-    const copy = async () => { try { await navigator.clipboard.writeText(mine ? words + ' ' + url : url); done.textContent = t('Link copied.'); } catch { field.focus(); done.textContent = t('Select the link and copy it.'); } };
-    const mine = me && me.games.length ? score(me) : null;
-    const words = mine ? t('My score against {ai} in Violet Night: {w} wins in {n} games. Can you beat it?', { ai: AI_NAME, w: mine.wins, n: mine.games }) : t('Can you beat {ai}?', { ai: AI_NAME });
-    const share = navigator.share ? button(t('Share…'), () => navigator.share({ title: t('Violet Night'), text: words, url }).catch(() => {})) : null;
-    return twoColumns([
-      kicker(t('Invite')), el('h1', { text: t('Bring a friend to play {ai}', { ai: AI_NAME }) }),
-      el('p', { text: t('Send this link. Your friend gets their own player on their own device.') }),
-      mine ? el('p', { class: 'hint', text: words }) : null,
-      el('label', { for: 'invite-link', text: t('Invite link') }), field,
-      el('div', { class: 'actions' }, [button(t('Copy link'), copy, 'primary'), share]), done,
-      // The same link as a code a friend can scan from this screen. Made on the device; nothing is sent to draw it.
-      el('div', { class: 'invite-qr', html: qrSvg(url, { label: t('Invite link') + ' (QR)' }) }),
-    ], lastGame ? el('figure', {}, [mosaicCanvas(lastGame.levels, lastGame.right, t('Your latest mosaic'), 'large'), el('figcaption', { text: t('Your latest mosaic') })]) : el('div', { class: 'ring big', html: snakeRing(1) }));
+    const me=unlockedPlayer();
+    const settings=nextInvite;
+    nextInvite=null;
+    const token=me?.session;
+    const {root,dispose}=invitePage({
+      ...settings, unlocked:!!me, playerNumber:safePlayerNumber(me?.userId),
+      session:()=>me && !youngDoor && store.list().includes(me) && unlockedPlayer()===me &&
+        me.session===token && reusableSession(me) ? token || null : null,
+      play:openInvitedBoard,
+      signIn:(code,action,board)=>{
+        if (youngDoor) return;
+        afterInviteLogin={board,createPrivate:!code,incoming:code ? {kind:'private',code} : undefined};
+        if (me && action==='login') { keepOpen='google';go('wallet'); }
+        else if (action==='new') go('new');
+        else choosePlayer();
+      },
+    });
+    disposePage=dispose;
+    return root;
   },
 
   // Behind the avatar: friends, the community board and (one day) messages. Leaving is in the bar at the bottom.
@@ -2889,7 +2941,7 @@ const pages = {
       kicker(t('Players')), el('h1', { text: playerLabel(me) }),
       el('p', { text: t('Wins against {ai}: {w} of {n} games.', { ai: AI_NAME, w: mine.wins, n: mine.games }) }),
       el('p', { class: 'alignment align-' + alignment(mine.wins, mine.games) }, [faceEl(moodOf(mine.wins, mine.games), (n) => t('Mood: {m}', { m: t(n) })), ' ' + t('Your alignment against {ai}: {a}.', { ai: AI_NAME, a: { good: t('good'), neutral: t('neutral'), evil: t('evil') }[alignment(mine.wins, mine.games)] }) + ' ' + t('Beep is the opposite of you: {ai} is {b}.', { ai: AI_NAME, b: { good: t('evil'), neutral: t('neutral'), evil: t('good') }[alignment(mine.wins, mine.games)] })]),
-      el('div', { class: 'actions' }, [link(t('Nickname and colour'), '#you'), link(me.pin ? t('Change PIN') : t('Choose your PIN'), '#pin'), link(t('Add a friend'), '#new', 'primary'), link(t('Community board'), '#leaderboard'), link(t('Share the game'), '#invite')]),
+      el('div', { class: 'actions' }, [link(t('Nickname and colour'), '#you'), link(me.pin ? t('Change PIN') : t('Choose your PIN'), '#pin'), link(t('Invite a friend'), '#invite', 'primary'), link(t('New player'), '#new'), link(t('Community board'), '#leaderboard')]),
       el('p', { class: 'soft' }, [t('What matters to you most?') + ' ' + (me.value ? valueLabel(me.value) : '…') + '. ', el('a', { href: '#matters', text: t('Change my answer') })]),
       ...(me.signedInWith === 'firebase' ? [el('p', { class: 'soft', text: t('Firebase keeps the email address or phone number you use to sign in. Delete your game account first, then delete the sign-in separately in Firebase.') })] : []),
       profileControls(me), privateProfiles(me),
@@ -3301,6 +3353,7 @@ const pages = {
       plain('Your games stay on this device unless you sign in and choose to add your mosaics to the public gallery. Only then do we save the two drawings, the prophecy and the mosaic. Switch on Allow sharing under Players to see the Share button. Review and confirm each result separately.'),
       t('Firebase keeps the email address or phone number you use to sign in. Delete your game account first, then delete the sign-in separately in Firebase.'),
       plain('A private backup saves only your totals and badges on your account. You can replace or delete it at any time.'),
+      plain('A private invite stores both player IDs, the board, a code digest and an expiry time. It expires after 24 hours. Daily cleanup removes expired invites.'),
       plain('Each player sets a 4-digit PIN. It stays on this device as a scrambled code, never the digits.'),
       plain('New players take a quick bot check from Cloudflare (Turnstile). Its answer (possibly human, not verified, or an AI by its own word) is kept only if you sign in.'),
       plain('The original Google sign-in opens a different game account from Google through Firebase. Google checks your password and two-step verification. We keep a scrambled form of your Google account number, your random player tag and number, and the bot-check answer with its date. Never your email, name or photo.'),
@@ -4381,6 +4434,8 @@ function render() {
     endSession(me); store.save();
   }
   let route = setupRoute(ageRoute(currentRoute(), me, !!youngDoor), me);
+  if (route!=='invite') nextInvite=null;
+  if (!['who','wallet','new','human','pin','matters'].includes(route)) afterInviteLogin=null;
   if (route !== 'who') choosing = false;
   if (route !== 'language') firstRun = false;
   if (route !== 'practice') practiceAllowed = false;
@@ -4431,13 +4486,14 @@ store.onLock(() => {
 // The back/forward cache preserves DOM and memory. Leave a locked screen behind before it takes its snapshot.
 // A normal tab switch does not fire pagehide.
 addEventListener('pagehide', () => {
+  nextInvite=null;afterInviteLogin=null;
   resetArcade();
   endTour(); dismissScene();
   closeSettings(false); shutMenus(); shutPin(); closeReport(false); closeChat();
   disposePage(); disposePage = () => {};
   sound.turnOff();
   if (youngDoor) return;
-  if (store.current() || choosing || draft || shown === 'practice') {
+  if (store.current() || choosing || draft || shown === 'practice' || shown === 'invite') {
     resetGame(); store.signOut(); draft = null; answer = null; welcoming = null;
     choosing = false; practiceAllowed = false;
     try { history.replaceState(history.state, '', '#home'); } catch { /* embedded */ }
@@ -4448,6 +4504,7 @@ addEventListener('pageshow', (e) => {
   if (e.persisted && ['credits', 'finale', 'friends', 'games', 'gallery', 'leaderboard'].includes(shown)) render();
 });
 addEventListener('hashchange', () => {
+  takeInvite();
   endTour(); dismissScene();
   // Leaving in the middle of a run: the game is settled quietly so it still counts. A replay is only dropped.
   if (game.replaying) { game.replaying = false; clearInterval(game.timer); }
@@ -4496,6 +4553,7 @@ setLanguage(store.language() || (navigator.language || 'en').slice(0, 2));
 setTheme(store.theme() || (matchMedia('(prefers-color-scheme: dark)').matches ? 'night' : 'day'));
 sound.setVolume(store.musicVolume());
 startSoup();
+takeInvite();
 render();
 // Skip deep links (including the youth landing and Android returns). Preferences describe the browser only.
 if (!youngDoor && (!location.hash || location.hash === '#home') && !invite && !store.creditsSeen()) openFilm(true);

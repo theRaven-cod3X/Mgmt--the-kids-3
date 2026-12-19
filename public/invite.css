@@ -1,0 +1,110 @@
+/* One invitation at a time, framed in the same night colours as Pip's games. */
+#view.view-invite {
+  padding: clamp(10px,1.7vh,20px) clamp(10px,3vw,34px);
+  background: radial-gradient(ellipse at 30% 0%, #493372 0%,transparent 61%), #101532;
+  scrollbar-color:#91abae #101532;
+}
+/* Allow space only when Pip's floating chat shortcut is present. */
+body:not(:has(#pipbot)) main#view.view-invite::after { height:env(safe-area-inset-bottom,0px); }
+#view.view-invite > .iv-panel { flex:none; }
+.iv-panel {
+  --iv-paper:#fff9e9; --iv-muted:#cbd4f5; --iv-teal:#8fe8d5; --iv-gold:#ffdf83;
+  color-scheme:dark; color:var(--iv-paper); width:min(100%,670px); margin:auto; flex:none;
+  padding-block-end:6px; font-size:clamp(1rem,1.8vw,1.18rem); line-height:1.35;
+  overflow-wrap:anywhere; text-align:start;
+}
+.iv-panel *, .iv-panel { box-sizing:border-box; }
+.iv-panel :is(h1,p,label,strong,summary) { color:inherit; margin:0; text-align:start; line-height:1.3; }
+.iv-panel .iv-head,.iv-panel .iv-brand,.iv-panel .iv-actions,.iv-panel .iv-tabs { display:flex; align-items:center; gap:10px; }
+.iv-panel .iv-head { flex-wrap:wrap; justify-content:space-between; margin-block-end:16px; }
+.iv-panel .iv-brand { flex:1 1 11em; min-width:0; }
+.iv-panel .iv-tabs { max-width:100%; min-width:0; }
+.iv-panel .iv-ghost { width:46px; flex:none; display:grid; place-items:center; }
+.iv-panel .iv-ghost svg,.iv-panel .pa-art svg { width:100%; height:auto; display:block; }
+.iv-panel h1 { font-size:clamp(1.55rem,4vw,2.1rem); line-height:1.1; color:var(--iv-paper); }
+.iv-panel h1:focus { outline:none; }
+.iv-panel .iv-content, .iv-panel .iv-ticket-info { display:grid; gap:12px; grid-template-columns:minmax(0,1fr); min-width:0; }
+.iv-panel .iv-btn,.iv-panel summary,.iv-panel :is(input:not([type=file]),textarea,select) {
+  font:inherit; font-weight:800; letter-spacing:normal; line-height:1.25; padding:11px 16px;
+  min-height:46px; cursor:pointer; color:var(--iv-paper); background:#28315a;
+  border:1.5px solid #939bcf; border-radius:15px; touch-action:manipulation; min-width:0;
+}
+.iv-panel .iv-btn { display:flex; align-items:center; justify-content:center; gap:7px; text-align:center; white-space:normal; }
+.iv-panel .iv-back span,.iv-panel .iv-forward { font:600 1.65em/.65 system-ui,sans-serif; }
+[dir=rtl] .iv-panel :is(.iv-back span,.iv-forward) { transform:scaleX(-1); }
+.iv-panel .iv-actions { flex-wrap:wrap; gap:8px; }
+.iv-panel .iv-actions .iv-btn { flex:1 1 auto; }
+.iv-panel .iv-primary,.iv-panel .iv-join {
+  background:var(--iv-teal); color:#15213d; border-color:#c3ffea; box-shadow:0 3px #439f94;
+}
+.iv-panel .iv-join svg { width:24px; height:24px; }
+.iv-panel .iv-danger { background:#7f2a4d; border-color:#ffaabe; }
+.iv-panel .iv-text { background:transparent; color:var(--iv-teal); border-color:#56668d; }
+.iv-panel .iv-mark { display:grid; place-items:center; flex:none; }
+.iv-panel .iv-board {
+  background:linear-gradient(115deg,#313f75,#30275a); border:1.5px solid #8997ce; border-radius:20px;
+  padding:13px 15px; display:flex; gap:14px; align-items:center;
+}
+.iv-panel .iv-info { display:grid; gap:5px; flex:1; min-width:0; }
+.iv-panel .iv-info strong, .iv-panel .iv-ticket-info strong { font-size:1.32em; line-height:1.2; color:var(--iv-gold); }
+.iv-panel .iv-info label { color:#f8e095; font-size:.88em; font-weight:800; }
+.iv-panel .iv-art { width:25%; display:grid; place-items:center; }
+.iv-panel .iv-art .iv-ghost { width:min(100%,66px); }
+.iv-panel .iv-art .scene-badge { --game-wash:#575089; }
+.iv-panel .iv-art .pa-art { width:100%; }
+.iv-panel :is(input:not([type=file]),textarea,select) { width:100%; border-color:#838dc3; background:#141c40; padding-inline:11px; }
+.iv-panel textarea[readonly] { cursor:text; font-size:1em; font-weight:600; resize:vertical; word-break:break-all; field-sizing:content; }
+.iv-panel input:not([type=file]) { cursor:text; font-size:1em; }
+.iv-panel input[readonly] { font-weight:650; font-size:.93em; }
+.iv-panel input.iv-local-code { font:800 1.1em/1.2 monospace; text-align:center; color:var(--iv-gold); }
+.iv-panel input[aria-invalid=true] { border-color:#ffb5ad; }
+.iv-panel .iv-mode {
+  --accent:var(--iv-teal); --tint:#1f494e;
+  display:grid; grid-template-columns:auto 1fr auto; gap:14px; text-align:start; padding:16px; border-radius:20px;
+  border-color:color-mix(in srgb,var(--accent),#192343 35%); background:linear-gradient(110deg,var(--tint),#1a2143);
+}
+.iv-panel .iv-mode[data-invite-mode=private] { --accent:#ffcfdd; --tint:#553153; }
+.iv-panel .iv-mode[data-invite-mode=offline] { --accent:var(--iv-gold); --tint:#48364d; }
+.iv-panel .iv-mode .iv-mark { color:var(--accent); background:#1017377a; width:54px; aspect-ratio:1; border-radius:16px; }
+.iv-panel .iv-mode :is(strong,.iv-forward) { color:var(--accent); }
+.iv-panel .iv-desc { display:grid; gap:4px; font-weight:600; }
+.iv-panel .iv-desc strong { font-weight:850; font-size:1.07em; }
+.iv-panel .iv-desc span { font-size:.94em; }
+.iv-panel .iv-note,.iv-panel .iv-status { color:var(--iv-muted); font-weight:650; font-size:.94em; }
+.iv-panel .iv-status:not(:empty) { position:sticky; bottom:0; padding:8px; background:#101532; border-radius:12px; margin-top:10px; text-align:center; color:var(--iv-gold); }
+.iv-panel .iv-ticket {
+  display:grid; grid-template-columns:minmax(0, .85fr) minmax(0, 1fr); gap:22px; align-items:center;
+  padding:20px; background:#212949; border:1.5px solid #868ec5; border-radius:22px;
+}
+.iv-panel .iv-qr { width:min(100%,285px); margin:auto; line-height:0; padding:6px; border-radius:16px; background:white; }
+.iv-panel .iv-qr svg { display:block; width:100%; height:auto; }
+.iv-panel .iv-ticket label { font-size:.9em; margin-bottom:-5px; }
+.iv-panel .iv-speech { border-radius:20px 20px 20px 3px; padding:15px 19px; background:var(--iv-paper); color:#181d40; font-weight:750; }
+.iv-panel .iv-tips { display:grid; gap:9px; }
+.iv-panel .iv-tips p { padding:10px; }
+.iv-panel .iv-tips summary { font-size:.96em; }
+.iv-panel :is(input,textarea,summary,button,select):focus-visible { outline:3px solid var(--iv-gold); outline-offset:3px; }
+@media (hover:hover) { .iv-panel :is(button,summary):hover { filter:brightness(1.14); border-color:var(--iv-paper); } }
+@media (prefers-reduced-motion:no-preference) {
+  html:not(.calm) .iv-panel .iv-content { animation:iv-appear .23s ease-out; }
+  html:not(.calm) .iv-panel button { transition:filter .15s,transform .15s; }
+  html:not(.calm) .iv-panel button:active { transform:scale(.986); }
+  @keyframes iv-appear { from { opacity:.2; transform:translateY(6px); } }
+}
+@media (max-width:620px) {
+  .iv-panel .iv-head { gap:8px; margin-bottom:13px; }
+  .iv-panel .iv-brand { flex-basis:9em; gap:7px; }
+  .iv-panel .iv-ghost { width:34px; }
+  .iv-panel .iv-ticket { grid-template-columns:minmax(0,1fr); gap:11px; padding:14px; }
+  .iv-panel .iv-qr { width:min(100%,max(172px,22svh),240px); }
+  .iv-panel .iv-ticket-info { gap:9px; }
+  .iv-panel .iv-content { gap:10px; }
+  .iv-panel .iv-board { padding:10px; gap:9px; }
+  .iv-panel .iv-btn { padding-inline:11px; }
+  .iv-panel .iv-mode { gap:10px; padding:12px 10px; }
+  .iv-panel .iv-mode .iv-mark { width:42px; border-radius:12px; }
+  .iv-panel .iv-mode svg { width:27px; height:27px; }
+}
+@media (forced-colors:active) {
+  .iv-panel .iv-qr, .iv-panel .iv-qr * { forced-color-adjust:none; }
+}

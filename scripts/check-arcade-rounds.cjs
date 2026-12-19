@@ -43,8 +43,10 @@ async function run() {
       });
       const erased = [];
       const account = { id: '1_555555', restore: async () => completed, erase: async game => { erased.push(game); } };
-      const arcade = createArcade({t, book, account});
-      window.fixture = { book, arcade, erased };
+      const invites = [];
+      const invite = (...args) => invites.push(args);
+      const arcade = createArcade({t, book, account, invite});
+      window.fixture = { book, arcade, erased, invites, invite };
       arcade.open();
     });
     const dialog = page.locator('.pa-dialog[open]');
@@ -105,9 +107,110 @@ async function run() {
     assert.equal(await dialog.locator('.pa-result .pa-stat').filter({ hasText:'Beep' }).locator('strong').innerText(), String(target));
     await click('Play again');
     assert.ok((await dialog.locator('.pa-play-info').innerText()).includes('Beep · ' + target));
+    for (let shot = 0; shot < 5; shot++) await click('Launch');
+    const seed = await page.evaluate(() => window.fixture.book.last.comet.round.seed);
+    await click('Invite');
+    await dialog.waitFor({state:'detached'});
+    assert.deepEqual(await page.evaluate(() => window.fixture.invites), [['comet',seed]], 'only the completed board identity');
+
+    await checkInvitations(page,dialog,click);
     assert.deepEqual(errors, []);
-    console.log('Paused rounds, replay replacement, completed restore, classic erase and rival score checks passed.');
+    console.log('Paused rounds, replay, restore, classic erase, rivals and invited solo/pass isolation passed.');
   } finally { await browser.close(); }
+}
+
+async function checkInvitations(page, dialog, click) {
+  const {simulate} = await import('../public/arcade-comet.js');
+  const shots = () => dialog.locator('.comet-count [aria-current=step]').innerText();
+  const launch = async n => { for (let i=0; i<n; i++) await click('Launch'); };
+  const noAccount = async () => {
+    assert.equal(await dialog.locator('.pa-best,.pa-invite,.pa-tabs,.pa-options,.pa-pending').count(),0);
+    assert.doesNotMatch(await dialog.innerText(), /Personal best|Save privately|Share score|Leaderboard|Passport|Your last game/);
+  };
+  assert.equal(await page.evaluate(async () => {
+    const profile = await import('./arcade-profile.js');
+    const {store} = await import('./store.js');
+    const {createArcade} = await import('./arcade.js');
+    const fixture = window.fixture;
+    fixture.arcade.dispose();
+    fixture.profile = profile;
+    const host = store.create('Test pilot','ok','human','25-44');
+    host.arcade = fixture.book;
+    store.save();
+    const lockedOut = !profile.launchInvitedRound('comet',123,false);
+    store.signOut();
+    fixture.guest = () => profile.launchArcade('games',()=>{},undefined,undefined,fixture.invite);
+    fixture.youth = createArcade({youth:true,invite:fixture.invite});
+    fixture.youth.open();
+    return lockedOut;
+  }),true);
+  await dialog.locator('[data-game=comet]').click();
+  assert.equal(await dialog.locator('.pa-invite').count(),0,'no youth invites');
+  await page.evaluate(()=>{window.fixture.youth.dispose();window.fixture.guest();});
+  await dialog.locator('[data-game=comet]').click();
+  await click('Invite');
+  assert.deepEqual(await page.evaluate(()=>window.fixture.invites.slice(1)),[['comet']],'setup passes no previous seed');
+
+  // Leave an ordinary guest round unfinished. An invitation must neither resume
+  // it nor move it to the passport when an invited guest reaches the end.
+  await page.evaluate(()=>window.fixture.guest());
+  await dialog.locator('[data-game=comet]').click();
+  await dialog.locator('[data-mode=solo]').click();
+  await launch(1);
+  await click('Pause');
+  await click('Close');
+  const snapshot = () => page.evaluate(()=>JSON.stringify([localStorage,sessionStorage,window.fixture.book,window.fixture.invites]));
+  const before = await snapshot();
+  const open = (game,seed,pass) => page.evaluate(args=>window.fixture.profile.launchInvitedRound(...args),[game,seed,pass]);
+  for (const bad of [['stars',1,false],['ai',1,true],['comet',-1,false],['comet',2**32,true],['comet',1.25,false],['comet',0,1]]) {
+    assert.equal(await open(...bad),false);
+  }
+  assert.equal(await dialog.count(),0);
+  for (const game of ['falling','beat','seed','mail']) {
+    assert.equal(await open(game,0,false),true);
+    await dialog.locator('.pa-stage > *').first().waitFor();
+    await noAccount();
+    await page.evaluate(()=>window.fixture.profile.closeArcade());
+  }
+  for (const [seed,pass] of [[0,false],[0xffffffff,true]]) {
+    assert.equal(await open('comet',seed,pass),true);
+    assert.equal(await shots(),'1');
+    const board = await dialog.locator('.comet-field').innerText();
+    if (pass) assert.match(await dialog.locator('.pa-play-info').innerText(),/Player 1/);
+    await launch(1);
+    await click('Pause');
+    await noAccount();
+    await dialog.locator('.pa-go').click();
+    assert.equal(await shots(),'2');
+    await launch(4);
+    if (pass) {
+      await dialog.getByText('Pass the device',{exact:true}).waitFor();
+      await noAccount();
+      await click('Play');
+      assert.match(await dialog.locator('.pa-play-info').innerText(),/Player 2/);
+      assert.equal(await shots(),'1');
+      assert.equal(await dialog.locator('.comet-field').innerText(),board);
+      await launch(5);
+    }
+    await dialog.locator('.pa-result').waitFor();
+    await noAccount();
+    // Five default shots (power 70, aim 0) score against the exact invited course.
+    const expected = String(simulate(seed,Array(5).fill(70*201+100),false).score);
+    if (pass) assert.deepEqual(await dialog.locator('.pa-result .pa-stat strong').allInnerTexts(),[expected,expected]);
+    else assert.equal(await dialog.locator('.pa-total').innerText(),expected);
+    await click('Play again');
+    assert.equal(await shots(),'1');
+    assert.equal(await dialog.locator('.comet-field').innerText(),board);
+    await page.keyboard.press('Escape');
+    await dialog.locator('.pa-bar').getByRole('button',{name:'Close'}).click();
+  }
+  assert.equal(before===await snapshot(),true,'no writes to storage or the owner book');
+  await page.evaluate(()=>window.fixture.guest());
+  await dialog.locator('[data-game=comet]').click();
+  assert.equal(await dialog.getByText('Your last game').count(),0);
+  await dialog.locator('.pa-go').click();
+  assert.equal(await shots(),'2','the original guest round is untouched');
+  await page.evaluate(()=>window.fixture.profile.closeArcade());
 }
 
 run().catch(error => { console.error(error); process.exitCode = 1; });

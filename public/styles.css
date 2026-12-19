@@ -126,7 +126,7 @@ body.night .status { color: #AEB8D6; }
 .card { width: 100%; max-width: 520px; display: flex; flex-direction: column; gap: 14px; padding: 24px; background: var(--marble); border: 2px solid var(--ink); border-radius: 18px; text-align: start; }
 .card ul, ul.plain { margin: 0; padding-inline-start: 22px; display: flex; flex-direction: column; gap: 12px; color: var(--soft); }
 .card small, .column small { font-size: 15px; color: var(--muted); }
-.card.form select, #invite-link { min-height: 52px; padding: 0 16px; font: inherit; border: 2px solid var(--ink); border-radius: 14px; background: var(--paper); color: var(--ink); width: 100%; }
+.card.form select { min-height: 52px; padding: 0 16px; font: inherit; border: 2px solid var(--ink); border-radius: 14px; background: var(--paper); color: var(--ink); width: 100%; }
 .card.form label, .words > label { font-weight: 800; }
 .invited { font-weight: 800; color: var(--sea); }
 .people { display: flex; flex-wrap: wrap; gap: 10px; }
@@ -878,6 +878,7 @@ html.standalone, html.standalone body { overscroll-behavior: none; -webkit-tap-h
 .chat-form input { flex: 1; min-width: 0; min-height: 48px; font: inherit; font-size: 16px; padding: 0 12px; border-radius: 12px; border: 2px solid var(--ink); background: var(--paper); color: var(--ink); }
 .chat-form .btn { min-height: 48px; padding: 0 16px; }
 .chat-all { font-size: 14px; font-weight: 800; color: var(--sea); }
+button.chat-all { background:none; padding:0; border:0; cursor:pointer; text-decoration:underline; }
 .chat-links { margin: 0; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; }
 .chat-page { display: flex; flex-direction: column; gap: 10px; }
 /* Seven places in the top menu: on phones one row that scrolls sideways if it must, never two rows. */
@@ -1434,10 +1435,6 @@ main#view.view-friends {
 }
 @keyframes hero-rise { from { opacity: 0; transform: translateY(10px); } }
 @keyframes hero-cell { from { opacity: 0; transform: scale(.2); } }
-
-/* ---------- The invite link as a code to scan: always dark on white, the way cameras read best ---------- */
-.invite-qr { width: 176px; max-width: 100%; border: 2px solid var(--ink); border-radius: 12px; overflow: hidden; background: #fff; line-height: 0; }
-.invite-qr svg { width: 100%; height: auto; display: block; }
 
 /* ---------- The season: one small, quiet line (stations.js, seasonWords) ---------- */
 .season { font-size: 14px; color: var(--muted); max-width: 36em; }
