@@ -69,7 +69,7 @@ export function languagePicker({ firstRun, calm, choose }) {
     panel.replaceChildren(bar);
     if (!initial) queueMicrotask(() => {
       if (!title.isConnected) return;
-      const view = panel.closest('main');
+      const view = panel.closest('.language-overlay, main');
       if (view) view.scrollTop = 0;
       title.focus({ preventScroll: true });
     });

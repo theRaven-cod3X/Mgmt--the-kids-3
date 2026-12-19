@@ -65,11 +65,23 @@ async function visit(browser, base, locale, width, height, slow = false) {
     await locate('.view-home').waitFor();
     assert.equal(await locate('html').getAttribute('lang'), 'sk');
     assert.equal(await locate('.lingo-dialog,.first-language,#intro:not([hidden])').count(), 0);
-    await page.goto(base + '#language');
+    async function settingsIn(title, road) {
+      await locate('.gear').click();
+      await locate('#nav .tune').click();
+      assert.equal(await locate('#settings-title').innerText(), title);
+      assert.equal(await locate('.settings-roadmap').innerText(), road);
+      assert.equal(await locate('.settings-roadmap').getAttribute('href'),
+        'https://raven.' + (slow ? 'seniors.' : '') + 'gameoflife.digital/roadmap.html');
+    }
+    await settingsIn('Nastavenia', 'Cesta');
+    await locate('.setting-links a[href="#language"]').click();
     await locate('[data-group="Semitic"]').click();
     await locate('[data-language=ar]').click();
     assert.equal(await locate('html').getAttribute('dir'), 'rtl');
     await fit();
+    await locate('#language-title:focus').waitFor();
+    await settingsIn('الإعدادات', 'خارطة الطريق');
+    await page.keyboard.press('Escape');
     assert.deepEqual(errors, []);
   } finally { await page.close(); }
 }

@@ -85,3 +85,10 @@
   #view .lingo-tile[aria-pressed=true] { outline: 2px solid Highlight; }
   .lingo-steps i.passed { background: Highlight; forced-color-adjust: none; }
 }
+.language-overlay {
+  width: min(94vw,860px); max-height: 90dvh; margin: auto; overflow: auto; overscroll-behavior: contain;
+  background: var(--marble); color: var(--ink); border: 1px solid var(--line); border-radius: 20px;
+  padding: clamp(.85rem, 3vw, 1.6rem);
+}
+.language-overlay::backdrop { background: #070d27c9; }
+.language-overlay > .btn { display: flex; margin-inline-start: auto; min-height: 44px; margin-bottom: .6rem; }
