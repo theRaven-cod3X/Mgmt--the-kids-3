@@ -190,6 +190,8 @@ a.wiki:hover { text-decoration-style: solid; }
 .parade-animal.is-found .parade-name { color: var(--ink); }
 .parade-pip { position: absolute; top: -30px; width: 30px; }
 .parade-pip svg { display: block; width: 100%; height: auto; }
+#zodiac { max-width: 560px; }
+#zodiac p { margin-bottom: 12px; }
 .next-game { margin-top: 18px; padding: 14px 16px; border: 2px solid var(--line); border-radius: 16px; background: rgba(15, 27, 61, 0.55); }
 .next-game h3 { margin-top: 0; font-size: 24px; }
 .next-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }

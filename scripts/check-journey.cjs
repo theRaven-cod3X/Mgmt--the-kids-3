@@ -70,6 +70,19 @@ async function run() {
       return route.abort();
     });
     for (const [w, h] of [[320, 568], [390, 844], [844, 390], [960, 450], [1280, 720], [1440, 1024]]) await check(page, w, h);
+    await page.goto('https://malign.io/roadmap.html#zodiac');
+    await page.locator('#zodiac .z-card').click();
+    assert.match(await page.locator('.z-intro').textContent(), /flight date/);
+    await page.locator('.z-random').click();
+    assert.match(await page.locator('.z-year').inputValue(), /^\d{4}$/);
+    await page.locator('.z-find').click();
+    await page.locator('.z-choice').last().click();
+    await page.locator('.z-wear').click();
+    await page.locator('.z-done').click();
+    await page.locator('#zodiac .z-mark').waitFor();
+    assert.equal(await page.evaluate(() => localStorage.length + sessionStorage.length), 0);
+    await page.evaluate(() => dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true })));
+    assert.equal(await page.locator('#zodiac .z-mark').count(), 0, 'history clears the shared journey badge');
     assert.deepEqual(errors, []);
   } finally { await browser.close(); }
 }

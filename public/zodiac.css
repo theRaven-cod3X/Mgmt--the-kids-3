@@ -1,0 +1,130 @@
+/* A little night sky on both the journey and Pip's games shelf. */
+.z-card, .z-game {
+  --z-moon: #ffe3a2; --z-ink: #fff7ea; --z-quiet: #d3dcff; --z-mint: #a4f3d9; --z-line: #756aa7;
+  background: radial-gradient(ellipse at 68% 0, #523479, transparent 75%), #181d44;
+  color: var(--z-ink); border: 1px solid var(--z-line); box-sizing: border-box;
+  font: inherit; line-height: 1.35; overflow-wrap: anywhere;
+}
+.z-card {
+  display: flex; align-items: center; gap: clamp(9px, 2vw, 18px); width: 100%; margin-block: 16px;
+  padding: 12px clamp(10px, 2vw, 20px); text-align: start; border-radius: 20px;
+  cursor: pointer; box-shadow: inset 0 1px #ffffff18, 0 4px 0 #101330;
+}
+.z-card:hover { border-color: var(--z-moon); }
+.z-card .z-label { display: grid; gap: 3px; flex: 1; min-width: 0; }
+.z-card strong { color: var(--z-moon); font-size: 1.1em; }
+.z-card .z-label span { color: var(--z-quiet); font-size: .88em; }
+.z-card > .z-icon { color: var(--z-mint); font-size: 1.15em; }
+[dir=rtl] .z-card > .z-icon { transform: scaleX(-1); }
+.z-seal { flex: none; display: grid; place-items: center; width: clamp(42px, 9vw, 62px); }
+.z-seal svg { display: block; width: 100%; filter: drop-shadow(0 3px 6px #b4a1ff60); }
+.z-mark {
+  display: inline-flex; vertical-align: middle; justify-content: center; align-items: center; flex: none;
+  gap: 2px; padding: 3px 6px; border: 1px solid #e8c67a; font: 20px/1.26 system-ui, sans-serif;
+  background: radial-gradient(ellipse at 40% 15%, #604482, #171942); border-radius: 32px;
+  color: #ffe3a2; box-shadow: inset 0 0 0 2px #1a1747; white-space: nowrap;
+}
+.z-mark .z-icon + .z-icon { font-size: .84em; }
+.station .z-mark { margin-inline-start: .4em; }
+.z-card .z-mark { font-size: clamp(15px, 3.9vw, 21px); padding: 5px 4px; }
+.z-game {
+  color-scheme: dark; width: min(94vw, 480px); max-width: none; max-height: 94vh; max-height: 94dvh;
+  overflow: auto; overscroll-behavior: contain; border-radius: 26px; padding: 16px clamp(14px, 4vw, 28px) 20px;
+  margin: auto; text-align: center; box-shadow: 0 15px 64px #08082899, inset 0 1px #fff3;
+}
+.z-game::backdrop { background: #070921c9; }
+.z-game :is(button,input,select) {
+  box-sizing: border-box; max-width: 100%; min-width: 0; min-height: 46px; border-radius: 14px;
+  border: 1px solid #a798df; margin: 0; padding: 9px 12px; font: inherit; font-weight: 750;
+  line-height: 1.25; color: var(--z-ink); background: #322c61; text-align: center;
+}
+.z-game :is(input,select) { width: 100%; font-size: max(16px,1em); padding-inline: 5px; background: #17193d; }
+.z-game input::placeholder { color: #b7b4d7; opacity: 1; }
+.z-game button { cursor: pointer; }
+.z-game button:hover { border-color: var(--z-moon); filter: brightness(1.12); }
+.z-game :is(button,input,select):focus-visible, .z-card:focus-visible {
+  outline: 3px solid var(--z-moon); outline-offset: 3px; box-shadow: 0 0 0 6px #1e224c;
+}
+.z-game button.z-close {
+  position: absolute; inset-block-start: 9px; inset-inline-end: 9px; z-index: 1;
+  background: #141839; border: 1px solid #9a92c9; font-size: 26px; line-height: 1;
+  width: 46px; height: 46px; padding: 0; border-radius: 50%;
+}
+.z-game .z-title { font: 700 clamp(1.45em, 5vw, 1.95em)/1.1 Georgia, serif; margin: 10px auto; color: var(--z-moon); text-wrap: balance; }
+.z-game .z-intro, .z-game .z-prompt { color: var(--z-ink); margin: 10px auto; font-size: 1em; text-wrap: balance; }
+.z-sky {
+  position: relative; width: min(100% - 60px, 290px); height: 150px; margin: 4px auto 0;
+  display: grid; place-items: center; isolation: isolate;
+}
+.z-sky::before {
+  content: ''; position: absolute; inset: 12px 0; border: 1px dashed #c9a8ff91; border-radius: 50%;
+  background: radial-gradient(ellipse, #bba8ff55, #957aff1a 52%, transparent 70%);
+}
+.z-sky::after { content: '✦   ·   ✧'; position: absolute; top: 36%; color: var(--z-moon); font-size: 1.3em; word-spacing: 1.4em; z-index: -1; }
+.z-pip { width: 68px; display: block; position: relative; }
+.z-pip svg { display: block; width: 100%; }
+.z-sky > .z-icon {
+  position: absolute; font-size: clamp(18px, 5vw, 24px); transform: translate(-50%, -50%);
+  left: var(--x); top: var(--y); line-height: 1; filter: drop-shadow(0 3px 3px #160f40);
+}
+.z-sky > :nth-child(2) { --x: 50%; --y: 8%; }
+.z-sky > :nth-child(3) { --x: 75%; --y: 14%; }
+.z-sky > :nth-child(4) { --x: 93%; --y: 29%; }
+.z-sky > :nth-child(5) { --x: 100%; --y: 50%; }
+.z-sky > :nth-child(6) { --x: 93%; --y: 71%; }
+.z-sky > :nth-child(7) { --x: 75%; --y: 86%; }
+.z-sky > :nth-child(8) { --x: 50%; --y: 92%; }
+.z-sky > :nth-child(9) { --x: 25%; --y: 86%; }
+.z-sky > :nth-child(10) { --x: 7%; --y: 71%; }
+.z-sky > :nth-child(11) { --x: 0%; --y: 50%; }
+.z-sky > :nth-child(12) { --x: 7%; --y: 29%; }
+.z-sky > :nth-child(13) { --x: 25%; --y: 14%; }
+.z-fields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.55fr) minmax(0, .85fr); gap: 9px; margin: 16px 0; }
+.z-fields label { min-width: 0; color: var(--z-quiet); display: flex; flex-direction: column; justify-content: space-between; gap: 6px; font-weight: 700; }
+.z-game .z-error { color: #ffcdca; font-weight: 700; margin: 8px 0; }
+.z-game .z-error:empty { display: none; }
+.z-game .z-primary { width: 100%; padding: 11px; background: var(--z-mint); color: #102446; border-color: #e6fff6; }
+.z-game .z-random, .z-game .z-restart { background: transparent; text-decoration: underline; text-underline-offset: 4px; border-color: transparent; }
+.z-game .z-done { margin-inline-start: 6px; }
+.z-private { display: block; font-size: .9em; margin: 6px 0 0; color: var(--z-quiet); }
+.z-question { color: var(--z-mint); font-size: 1.12em; margin: 18px 0 10px; }
+.z-choices, .z-answers { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; margin-block: 12px; }
+.z-game .z-choice, .z-game .z-animal { display: grid; gap: 5px; align-content: center; padding: 10px 4px; }
+.z-game .z-choice .z-icon, .z-game .z-animal .z-icon { font-size: 1.8em; }
+.z-choice span:last-child { color: var(--z-quiet); font-weight: 500; font-size: .9em; }
+.z-revealed .z-sky { height: 46px; }
+.z-revealed .z-sky::before, .z-revealed .z-sky > .z-icon { display: none; }
+.z-revealed .z-pip { width: 44px; }
+.z-revealed .z-title { font-size: 1.26em; }
+.z-result { display: grid; justify-items: center; gap: 6px; margin: 14px 0; }
+.z-result .z-mark { font-size: 38px; padding: 4px 16px; gap: 8px; border-radius: 60px; }
+.z-name { margin: 0; font-size: 1.35em; line-height: 1.25; color: var(--z-ink); }
+.z-game .z-worn { background: #292951; border-color: #a1e4d1; color: var(--z-mint); }
+.z-challenge { border-block: 1px solid var(--z-line); margin: 12px 0 8px; padding: 8px 0; }
+.z-progress { display: flex; gap: 9px; justify-content: center; color: var(--z-moon); font-size: 1.38em; line-height: 1; }
+.z-answers { grid-template-columns: repeat(3, minmax(0,1fr)); margin-block: 6px; }
+.z-answers .z-replay { grid-column: 1 / -1; }
+.z-game .z-miss { border-style: dashed; color: var(--z-quiet); }
+.z-feedback { font-size: .96em; color: var(--z-mint); font-weight: 700; }
+.slow .z-game, .slow .z-card { font-size: 1.17rem; }
+@media (max-width: 390px) {
+  .z-game { padding-inline: 12px; }
+  .z-fields { grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 10px; }
+  .z-fields label:first-child { grid-column: 1 / -1; }
+  .z-game .z-fields label { display: grid; grid-template-columns: minmax(0,1fr); grid-template-rows: 1fr auto; }
+  .z-game .z-fields label:first-child { grid-template-columns: auto 1fr; grid-template-rows: auto; align-items: center; }
+}
+@media (max-height: 650px) {
+  .z-sky { height: 106px; }
+  .z-pip { width: 48px; }
+  .z-sky > .z-icon { font-size: 18px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.calm):not(.slow) .z-pip { animation: z-float 3s ease-in-out 2; }
+  html:not(.calm):not(.slow) .z-result .z-mark { animation: z-arrive .42s ease-out; }
+}
+@keyframes z-float { 50% { transform: translateY(-4px) rotate(4deg); } }
+@keyframes z-arrive { from { opacity: 0; transform: scale(.85); } }
+@media (forced-colors: active) {
+  .z-game, .z-card, .z-mark, .z-game :is(button,input,select) { border: 2px solid ButtonText; }
+}

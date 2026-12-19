@@ -11,6 +11,7 @@ import { ageDestination, ageGroupFor, ageRoute, isAdult, setupRoute } from './ga
 import { setupFlights, youthDestination } from './views.js';
 import { store } from './store.js';
 import { gameShelf } from './scene-games.js';
+import { closeZodiac, safeBadge, zodiacCard, zodiacMark } from './zodiac-game.js';
 import { mountFilm } from './film.js';
 import { HEROES, artSvg } from './hero-art.js';
 import { filmArt } from './film-art.js';
@@ -196,7 +197,39 @@ const nudgePad = () => { const pad = /** @type {HTMLElement | null} */ (document
 // Leaving a game is one small red button at the top of every round, away from the thumbs.
 const quitButton = () => el('button', { class: 'quit', type: 'button', 'data-tip': HUD_TIPS()[t('End game')], onclick: endGame }, [el('span', { 'aria-hidden': 'true', text: '✕' }), el('span', { text: t('End game') })]);
 /** @param {Node} first */
-const roundHead = (first) => el('div', { class: 'round-head' }, [first, quitButton()]);
+const roundHead = (first) => el('div', { class: 'round-head' }, [first, playerBadge(), quitButton()]);
+
+// Keep a visitor's badge separate from every PIN profile. Never use these choices for the age gate.
+/** @type {import('./zodiac-game.js').ZodiacBadge | null} */
+let visitBadge = null;
+const zodiacAnimals = () => STATIONS.map(st => ({ emoji: st.emoji, name: stationWords(st.id).animal }));
+/** @param {number} [station] One-based station number in Pip's sticker book. */
+function playerBadge(station) {
+  const me = store.current();
+  const badge = safeBadge(me ? me.zodiac : visitBadge);
+  if (station && badge?.animal !== station - 1) return null;
+  return badge ? zodiacMark(badge, zodiacAnimals(), t) : null;
+}
+/** @param {() => void} [onChange] */
+function playZodiac(onChange) {
+  const me = store.current();
+  const persistent = !!me?.pin && isAdult(me);
+  return zodiacCard({ animals: zodiacAnimals(), pip: pipFace(''), t, locale: baseLanguage(),
+    current: me ? me.zodiac : visitBadge, persistent,
+    wear(badge) {
+      if (youngDoor || store.current() !== me) return;
+      if (me && persistent) {
+        if (badge) me.zodiac = badge;
+        else delete me.zodiac;
+        store.save();
+      } else if (!me) visitBadge = badge;
+      if (store.current() === me) {
+        chrome(shown);
+        onChange?.();
+      }
+    },
+  });
+}
 // The drawing tools sit right under the board they change.
 /** @param {string} icon @param {string} label @param {Listener} onclick @param {string} [focus] a name that keeps the keyboard on it when the page is drawn again */
 const toolButton = (icon, label, onclick, focus) => el('button', { class: 'btn tool', type: 'button', 'data-tip': HUD_TIPS()[label] || label, 'data-focus': focus, onclick }, [el('span', { 'aria-hidden': 'true', text: icon }), el('span', { text: label })]);
@@ -1219,7 +1252,7 @@ function chrome(route) {
   /** @param {string} href @param {string} label @param {Record<string, AttrValue>} [extra] */
   const link = (href, label, extra = {}) => el('a', { href, text: label, onclick: shutMenus, ...extra });
   userMenu.replaceChildren(...(me ? [
-    el('p', { class: 'usermenu-name' }, [el('span', { class: 'dot', style: `background:${me.color}`, 'aria-hidden': 'true' }), el('span', { text: me.name || t('Player') })]),
+    el('p', { class: 'usermenu-name' }, [el('span', { class: 'dot', style: `background:${me.color}`, 'aria-hidden': 'true' }), el('span', { text: me.name || t('Player') }), playerBadge()]),
     link('#players', t('Your player'), { 'aria-current': route === 'players' ? 'page' : null }),
     link('#inbox', t('Inbox')),
     el('button', { type: 'button', text: t('Switch player'), 'data-tip': t('Choose player'), onclick: choosePlayer }),
@@ -1629,8 +1662,9 @@ const pages = {
         el('div', { class: 'games-heading' }, [
           el('span', { class: 'games-pip', html: pipFace('', '#FFFFFF'), 'aria-hidden': 'true' }),
           el('div', {}, [el('h1', { id: 'games-title', text: t('Pip’s games') }),
-            el('p', { text: t('Games') + ' \u20661–7\u2069 · ' + t('Nothing is saved.') })]),
+            el('p', { text: t('Games') + ' \u20661–7\u2069' + (me ? '' : ' · ' + t('Nothing is saved.')) })]),
         ]),
+        playZodiac(),
         shelf,
         el('nav', { class: 'games-films', 'aria-label': t('Discover') }, [
           el('button', { type: 'button', text: t('Opening film'), 'data-tip': t(handbookText('start.film')), onclick: () => openFilm(false) }),
@@ -1674,7 +1708,7 @@ const pages = {
       return el('article', { class: 'station' + (world ? ' earned' : '') + (here ? ' station-now' : '') }, [
         el('div', { class: 'station-top' }, [el('span', { class: 'station-emoji', 'aria-hidden': 'true', text: st.emoji }),
           el('span', { class: 'station-no', text: t('Station {n}', { n: Number(st.id) }) }), el('span', { class: 'station-phase', text: phaseOf(st) })]),
-        el('h2', { text: w.animal }),
+        el('h2', {}, [w.animal, playerBadge(Number(st.id))]),
         el('p', { class: 'station-challenge', text: w.challenge }),
         el('p', { class: 'station-pip' }, [el('span', { class: 'sr-only', text: t('Pip says') + ': ' }), w.pip]),
         el('p', { class: 'station-world' + (world ? '' : ' soft'), text: world ? `✓ ${t('Sticker earned by world {id}.', { id: world })}` : t('No sticker yet.') }),
@@ -1695,7 +1729,7 @@ const pages = {
       kicker(t('Pip’s games')), el('h1', { text: t('Pip’s twelve stations') }),
       el('p', { class: 'season' }, seasonWords()),
       el('p', { text: t('Pip’s journey has twelve stations, one for each animal of the zodiac. Each station has a challenge for a world. The worlds you make earn the stickers.') }),
-      track,
+      playZodiac(paint), track,
       mine ? count : el('p', { class: 'soft' }, [t('Choose your player to see your stickers.') + ' ', button(t('Choose player'), choosePlayer)]),
       grid,
       el('p', { class: 'soft small', text: t('Stickers belong to worlds you made on this device, and stay here. They are worth nothing, never run out, and nothing is sent.') }),
@@ -1711,6 +1745,8 @@ const pages = {
     }, true);
     const host = el('div', { class: 'practice-host' });
     disposePage = mountPractice(host, { choose: choosePlayer, create: () => go('new'), home });
+    const badge = playerBadge();
+    if (badge) host.querySelector('.practice-heading')?.append(badge);
     return host;
   },
 
@@ -2394,6 +2430,7 @@ const pages = {
     const mine = score(me);
     return twoColumns([
       kicker(t('Players')), el('h1', { text: me.name || t('Player') }),
+      playZodiac(),
       el('p', { text: t('Wins against {ai}: {w} of {n} games.', { ai: AI_NAME, w: mine.wins, n: mine.games }) + ' ' + t('On the board you appear as {handle}.', { handle: boardName(me) }) }),
       el('p', { class: 'alignment align-' + alignment(mine.wins, mine.games) }, [faceEl(moodOf(mine.wins, mine.games), (n) => t('Mood: {m}', { m: t(n) })), ' ' + t('Your alignment against {ai}: {a}.', { ai: AI_NAME, a: { good: t('good'), neutral: t('neutral'), evil: t('evil') }[alignment(mine.wins, mine.games)] }) + ' ' + t('Beep is the opposite of you: {ai} is {b}.', { ai: AI_NAME, b: { good: t('evil'), neutral: t('neutral'), evil: t('good') }[alignment(mine.wins, mine.games)] })]),
       el('div', { class: 'actions' }, [link(t('Nickname and colour'), '#you'), link(me.pin ? t('Change PIN') : t('Choose your PIN'), '#pin'), link(t('Add a friend'), '#new', 'primary'), link(t('Community board'), '#leaderboard'), link(t('Share the game'), '#invite')]),
@@ -3800,6 +3837,7 @@ const markEntry = (i) => { try { history.replaceState({ i }, ''); } catch { /* n
 let here = entryNumber() ?? 0;
 if (entryNumber() === null) markEntry(here);
 function render() {
+  closeZodiac();
   endTour();
   disposePage(); disposePage = () => {};
   stopTimers();
@@ -3809,6 +3847,7 @@ function render() {
   const active = document.activeElement, keep = active instanceof HTMLElement && active.dataset.focus ? active.dataset.focus : null;
   const me = store.current();
   let route = setupRoute(ageRoute(currentRoute(), me, !!youngDoor), me);
+  if (me || !['games', 'practice', 'stations'].includes(route)) visitBadge = null;
   if (route !== 'who') choosing = false;
   if (route !== 'language') firstRun = false;
   if (route !== 'practice') practiceAllowed = false;
@@ -3859,6 +3898,12 @@ store.onLock(() => {
 // The back/forward cache preserves DOM and memory. Leave a locked screen behind before it takes its snapshot.
 // A normal tab switch does not fire pagehide.
 addEventListener('pagehide', () => {
+  closeZodiac();
+  if (visitBadge) {
+    visitBadge = null;
+    view.querySelector('.z-card')?.remove();
+    view.querySelector('.station .z-mark')?.remove();
+  }
   endTour(); dismissScene();
   closeSettings(false); shutMenus(); shutPin(); closeReport(false); closeChat();
   disposePage(); disposePage = () => {};
@@ -3872,7 +3917,7 @@ addEventListener('pagehide', () => {
   }
 });
 addEventListener('pageshow', (e) => {
-  if (e.persisted && ['credits', 'finale', 'friends', 'games'].includes(shown)) render();
+  if (e.persisted && ['credits', 'finale', 'friends', 'games', 'stations'].includes(shown)) render();
 });
 addEventListener('hashchange', () => {
   endTour(); dismissScene();

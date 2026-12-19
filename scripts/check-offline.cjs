@@ -117,6 +117,13 @@ async function run() {
         return true;
       });
       assert.ok(refused);
+      await page.goto(base + '/#games');
+      await page.locator('.z-card').click();
+      await page.locator('.z-year').fill('2024');
+      await page.locator('.z-find').click();
+      await page.locator('.z-choice').last().click();
+      assert.equal(await page.locator('.z-name').textContent(), 'Dragon');
+      await page.keyboard.press('Escape');
       await page.goto(base + '/forum.html?slow=1#seniors');
       await page.locator('html.slow.calm').waitFor({ state: 'attached' });
       await page.goto(base + '/?slow=1#home');

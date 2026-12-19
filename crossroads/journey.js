@@ -7,6 +7,7 @@ import { STAGES, STATUS_MEANS, VERSIONS, NOW, NEXT_ACTIONS, BLOCKERS, DECISIONS,
 import { STATION, openHelp, mountHelp, saucer, waysList } from './pip-help.js';
 import { seasonLine } from './season.js';
 import { nextQuestion } from './next-animal.js';
+import { zodiacCard } from './zodiac-game.js';
 
 const REPO = 'https://github.com/theRaven-cod3X/mgmt--the-kids-3/blob/main/';
 const NS = 'http://www.w3.org/2000/svg';
@@ -119,22 +120,25 @@ $('kids-help').append(waysList('kids'));
 $('grown-help').append(waysList('everyone', { heading: 'h4' }));
 const kidsWays = $('grown-help').querySelector('.pip-help-group.is-kids');
 if (kidsWays) kidsWays.replaceWith(el('p', { class: 'pip-help-note j-see-kids' }, ['For kids: a drawing, a song or an idea, as in ', el('a', { href: '#kids-help-title' }, ['Help Pip land']), ' above.']));
+const pipPortrait = `<svg viewBox="356 204 88 104" aria-hidden="true" focusable="false">${PIP}</svg>`;
 /** @type {HTMLElement[]} */
 const parade = stations.map(({ stage, label }) => {
   const li = el('li', { class: `parade-animal${stage.id === current.id ? ' is-here' : ''}` }, [
     el('span', { class: 'parade-emoji', 'aria-hidden': 'true' }, [label.emoji]), el('span', { class: 'parade-name' }, [label.name])]);
   if (stage.id === current.id) {
     const pipThere = el('span', { class: 'parade-pip' });
-    pipThere.innerHTML = `<svg viewBox="356 204 88 104" aria-hidden="true" focusable="false">${PIP}</svg>`;
+    pipThere.innerHTML = pipPortrait;
     li.prepend(pipThere);
     li.append(el('span', { class: 'sr' }, [': Pip is here']));
   }
   $('parade').append(li);
   return li;
 });
+const animals = stations.map((s) => s.label);
+$('zodiac').append(zodiacCard({ animals, pip: pipPortrait }));
+
 // The game: three animals in their order, a question mark, and three to choose from. A right answer lights the
 // animal in the parade for this visit; a wrong one just says try again. No score, no timer.
-const animals = stations.map((s) => s.label);
 const row = $('next-row'), choices = $('next-choices'), nextSaid = $('next-said'), again = /** @type {HTMLButtonElement} */ ($('next-again'));
 let asked = nextQuestion(animals);
 /** Put a question on the page. @param {boolean} focus move the keyboard to the first answer */
