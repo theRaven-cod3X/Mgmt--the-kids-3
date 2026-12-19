@@ -5,8 +5,10 @@
 //   owner   a wallet named in OFFICE_OWNER_WALLETS: everything.
 //   funder  a wallet the owner gave the 'funder' tag, that belongs to a DAO member (its own profile, or the member's
 //           Cosmos address the owner linked it to): the money and the usage, nothing about any person or child.
-//   viewer  a wallet named in OFFICE_VIEWER_WALLETS: the analytics (counts only, server/analytics.js), nothing else.
-//   member  any other DAO member, or a wallet with tags: its own tags, and its choice to show them on the chain.
+//   viewer  a wallet named in OFFICE_VIEWER_WALLETS: read-only analytics, including published DAO wallets and
+//           the addresses of holders who chose to show badges. The private directory and export stay owner-only.
+//   member  any other DAO member, or a wallet with tags: self-service only.
+// Every role can read its own tags, change its own badge visibility and sign out.
 // The role is worked out again on every request, so taking a tag away takes effect at once.
 import { randomBytes } from 'node:crypto';
 import { createReadStream } from 'node:fs';
@@ -16,7 +18,7 @@ import { checksumAddress, siweMessage, verifyEthSignature } from './eth.js';
 import { verifyWalletSignature, whereAndWhen } from './dao.js';
 import { MINT_KEEP_DAYS, TAGS, TAG_NAMES, WALLET } from './office.js';
 import { POSTCARD } from './guardian.js';
-import { buildAnalytics } from './analytics.js';
+import { buildAnalytics, shown } from './analytics.js';
 
 /** @typedef {import('node:http').IncomingMessage} ServerRequest */
 /** @typedef {import('node:http').ServerResponse} ServerReply */
@@ -50,7 +52,7 @@ export const officeMessage = (address, nonce, at = {}) => ['PIP the Bot LLM back
  * @param {(key: string) => boolean} o.postcardsFromVisitor a visitor's daily allowance of postcards
  * @param {(req: ServerRequest) => string} o.visitor
  * @param {string[]} o.owners wallet addresses, as kept here (lower-case 0x…, or cosmos1…)
- * @param {string[]} [o.viewers] wallets that read the analytics only (OFFICE_VIEWER_WALLETS), kept the same way
+ * @param {string[]} [o.viewers] wallets with read-only analytics access (OFFICE_VIEWER_WALLETS), kept the same way
  * @param {{ status(): Record<string, unknown> } | null} [o.chain] the chain worker, for its status in the analytics
  * @param {string} o.domain the site's host name, as MetaMask sees it
  * @param {number} o.minGroup a count is shown publicly only from this many
@@ -247,7 +249,8 @@ export function createOfficeApi({ office, store, guardian, send, bodyOf, tooMany
       send(res, 200, { address: me.address, role: me.role, expiresAt: me.expiresAt, tags: await tagsOf(me.address), badgesPublic: w.badgesPublic, tagInfo: TAGS });
       return true;
     }
-    // A member's own choice: show my badges on the chain (and at /api/dao/badges/<address>), or not.
+    // Each holder chooses whether to share badges via the public endpoint, office analytics and owner export.
+    // This setting changes the next response. It never writes to the chain.
     if (parts[2] === 'badges' && parts.length === 3 && req.method === 'PUT') {
       const body = await bodyOf(req, res);
       if (!body) return true;
@@ -257,9 +260,16 @@ export function createOfficeApi({ office, store, guardian, send, bodyOf, tooMany
       return true;
     }
 
-    // ---------- analytics: the owner and viewers, read-only, counts only (server/analytics.js) ----------
-    if (parts[2] === 'analytics' && parts.length === 3 && req.method === 'GET') {
+    // The viewer desk needs just two totals. Keep this response independent of the full report,
+    // which also includes published DAO wallets and opt-in badge addresses.
+    const summary = parts.length === 4 && parts[3] === 'summary';
+    if (parts[2] === 'analytics' && (parts.length === 3 || summary) && req.method === 'GET') {
       if (me.role !== 'owner' && me.role !== 'viewer') { send(res, 403, { error: 'Only the owner and the viewers he named see the analytics.' }); return true; }
+      if (summary) {
+        const { games, members } = await store.officeCounts();
+        send(res, 200, { games, members: shown(members, minGroup) });
+        return true;
+      }
       const shownBadges = office.wallets.list().filter((w) => w.badgesPublic).map((w) => w.address);
       send(res, 200, await buildAnalytics({ store, office, chain, wallets, bookEditions, tagCounts, shownBadges, minGroup, now: now(), days: Number(url.searchParams.get('days')) || 30 }));
       return true;

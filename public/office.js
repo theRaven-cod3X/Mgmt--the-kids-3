@@ -2,6 +2,7 @@
 // /api/office, which checks the role again on every request; this page only shows what the server sends.
 import { applyReadingView } from './views.js';
 import { adultVisit } from './gate.js';
+import { officeView, officeCounts } from './office-view.js';
 import { connectWallet, signMessage, availableWallets } from './wallet.js';
 
 /** @typedef {{ request: (args: { method: string, params?: unknown[] }) => Promise<unknown> }} EthereumProvider */
@@ -10,7 +11,7 @@ import { connectWallet, signMessage, availableWallets } from './wallet.js';
 /** @typedef {{ key: string | null, purse: string, calls: number, cost: number }} Group */
 /** @typedef {{ month: string, pricesChecked: string, purses: PurseMonth[], byPurpose: Group[], byModel: Group[], byAudience: Group[], outcomes: { key: string, calls: number }[], days: { day: string, purse: string, spent: number, calls: number, refused: number }[], months: { month: string, purse: string, spent: number, calls: number, refused: number }[], status: PurseNow[] }} Money */
 /** @typedef {{ label: string, given: string, means: string }} TagInfo */
-/** @typedef {{ address: string, role: 'owner' | 'funder' | 'member', expiresAt: string, tags: string[], badgesPublic: boolean, tagInfo: Record<string, TagInfo> }} Me */
+/** @typedef {{ address: string, role: 'owner' | 'viewer' | 'funder' | 'member', expiresAt: string, tags: string[], badgesPublic: boolean, tagInfo: Record<string, TagInfo> }} Me */
 
 const KEY = 'office.session';
 /** @param {string} id */
@@ -32,7 +33,7 @@ function h(tag, attrs = {}, kids = []) {
 /** Dollars from nano-dollars: two decimals, or four for small sums. @param {number} nano */
 const usd = (nano) => `$${(nano / 1e9).toFixed(nano > 0 && nano < 1e7 ? 4 : 2)}`;
 const PURSE_NAMES = /** @type {Record<string, string>} */ ({ voice: 'Pip’s voice', guardian: 'The guardian' });
-const PURSE_SAYS = /** @type {Record<string, string>} */ ({ voice: 'The chat, Pip’s words after a game, the nickname check, and the second check of each.', guardian: 'Looking at every picture or film a child sends, before anything is kept.' });
+const PURSE_SAYS = /** @type {Record<string, string>} */ ({ voice: 'The chat, Pip’s words after a game, the nickname check, and the second check of each.', guardian: 'Postcard uploads are closed. Earlier usage may still appear here.' });
 const REASONS = /** @type {Record<string, string>} */ ({ 'not-kind': 'not kind for children', people: 'a person in it', personal: 'a name or a place', unclear: 'could not tell', serious: 'flagged as sexual content involving a minor' });
 
 let token = '';
@@ -101,29 +102,138 @@ async function show() {
     signIn();
     return;
   }
+  const view = officeView(me.role);
+  if (!view) {
+    forget();
+    signIn();
+    note('This role is unavailable. Check your access before trying again.', true);
+    return;
+  }
   byId('signin').hidden = true;
   byId('desk').hidden = false;
-  paintMe(me);
-  const staff = me.role !== 'member';
-  for (const id of ['money', 'calls']) byId(id).hidden = !staff;
-  for (const id of ['postcards', 'wallets']) byId(id).hidden = me.role !== 'owner';
-  if (staff) { await paintMoney(new Date().toISOString().slice(0, 7)); await paintCalls(); }
-  if (me.role === 'owner') { await paintPostcards(); await paintWallets(me.tagInfo); }
+  paintMe(me, view.title);
+  byId('summary').hidden = !view.summary;
+  if (view.summary) paintSummary();
+  for (const id of ['money', 'calls']) byId(id).hidden = !view.spending;
+  for (const id of ['postcards', 'wallets']) byId(id).hidden = !view.directory;
+  byId('office-title').focus();
+  await Promise.all([
+    view.spending && spendingPanels(),
+    view.directory && panel('postcards', 'Postcards', paintPostcards),
+    view.directory && panel('wallets', 'Wallet directory', () => paintWallets(me.tagInfo)),
+  ]);
 }
-/** @param {Me} me */
-function paintMe(me) {
-  const roleWords = { owner: 'the owner: everything', funder: 'a funder: the money and the usage', member: 'a member: your own badges' }[me.role];
-  const toggle = /** @type {HTMLInputElement} */ (h('input', { type: 'checkbox', id: 'show-badges' }));
-  toggle.checked = me.badgesPublic;
-  toggle.addEventListener('change', async () => {
-    try { await call('PUT', '/office/badges', { show: toggle.checked }); } catch (error) { toggle.checked = !toggle.checked; alertIn(byId('me'), error); }
+
+/** A missing section must not interrupt the other sections or expose a server diagnostic.
+ * @param {string} id @param {string} label @param {() => Promise<void | HTMLElement[]>} render */
+async function panel(id, label, render) {
+  const signal = currentVisit();
+  if (!signal) return;
+  const section = byId(id);
+  const restore = section.contains(document.activeElement);
+  const placeholder = h('p', { role: 'status', text: 'Loading ' + label.toLowerCase() + '…' });
+  section.replaceChildren(placeholder);
+  try {
+    const content = await render();
+    // A newer month replaces the placeholder. Discard both stale data and stale errors.
+    if (signal.aborted || (content && !placeholder.isConnected)) return;
+    if (content) section.replaceChildren(...content);
+  } catch {
+    if (signal.aborted || !placeholder.isConnected) return;
+    section.replaceChildren(h('h2', { text: label }),
+      h('p', { role: 'status', text: 'This section is unavailable. Try again or check your access.' }),
+      h('button', { type: 'button', class: 'btn', text: 'Retry ' + label.toLowerCase(), onclick: () => panel(id, label, render) }));
+  }
+  if (restore && document.activeElement === document.body) {
+    const heading = section.querySelector('h2');
+    if (heading) { heading.tabIndex = -1; heading.focus(); }
+  }
+}
+
+/** @param {string} [month] */
+async function spendingPanels(month) {
+  await Promise.all([
+    panel('money', 'Money', () => paintMoney(month || new Date().toISOString().slice(0, 7))),
+    panel('calls', 'Calls', () => paintCalls(month)),
+  ]);
+}
+
+function paintSummary() {
+  const load = /** @type {HTMLButtonElement} */ (h('button', { type: 'button', class: 'btn', text: 'Show counts' }));
+  const result = h('div', { role: 'status', 'aria-atomic': 'true' });
+  load.addEventListener('click', async () => {
+    if (load.hasAttribute('aria-disabled')) return;
+    load.setAttribute('aria-disabled', 'true');
+    result.textContent = 'Checking counts…';
+    try {
+      const counts = officeCounts(await call('GET', '/office/analytics/summary'));
+      result.replaceChildren(h('dl', { class: 'office-counts' }, [
+        h('div', {}, [h('dt', { text: 'Games' }), h('dd', { text: counts.games })]),
+        h('div', {}, [h('dt', { text: 'DAO profiles' }), h('dd', { text: counts.members })]),
+      ]));
+      load.textContent = 'Refresh counts';
+    } catch {
+      result.textContent = 'Counts unavailable. Try again or check your access.';
+    } finally { load.removeAttribute('aria-disabled'); }
+  });
+  byId('summary').replaceChildren(
+    h('h2', { text: 'Community counts' }),
+    h('p', { text: 'Small groups stay hidden. The profile count does not establish who can vote.' }),
+    load, result,
+  );
+}
+
+/** @param {Me} me @param {string} title */
+function paintMe(me, title) {
+  const toggle = /** @type {HTMLInputElement} */ (h('input', { type: 'checkbox', id: 'show-badges', 'aria-describedby': 'badge-scope' }));
+  const save = /** @type {HTMLButtonElement} */ (h('button', { type: 'button', class: 'btn', id: 'badge-save' }));
+  const state = h('p', { class: 'office-note', role: 'status', id: 'badge-state' });
+  let published = me.badgesPublic;
+  toggle.checked = published;
+  function describe() {
+    const changed = toggle.checked !== published;
+    save.disabled = !changed;
+    save.textContent = changed ? (toggle.checked ? 'Publish badges' : 'Hide badges') : 'Save choice';
+    state.textContent = changed ? 'Your change has not been saved.' : published ? 'Your badges are public.' : 'Your badges are hidden.';
+  }
+  describe();
+  toggle.addEventListener('change', describe);
+  save.addEventListener('click', async () => {
+    if (save.disabled || !save.isConnected) return;
+    const hadFocus = document.activeElement === save;
+    toggle.disabled = save.disabled = true;
+    state.textContent = 'Saving…';
+    try {
+      const data = await call('PUT', '/office/badges', { show: toggle.checked });
+      if (data.badgesPublic !== toggle.checked) throw Error();
+      published = toggle.checked;
+      toggle.disabled = false;
+      describe();
+    } catch {
+      if (!toggle.isConnected) return;
+      // The write may have succeeded even if its response was lost.
+      try {
+        const current = await call('GET', '/office/me');
+        if (current.address !== me.address || typeof current.badgesPublic !== 'boolean') throw Error();
+        published = current.badgesPublic;
+        toggle.disabled = false;
+        describe();
+        if (toggle.checked !== published) state.textContent = 'The change was not saved. Your badges are still ' + (published ? 'public.' : 'hidden.');
+      } catch {
+        toggle.indeterminate = true;
+        state.textContent = 'Visibility unknown. Reload and check your badges before leaving.';
+      }
+    }
+    if (hadFocus && document.activeElement === document.body && toggle.isConnected && !toggle.disabled) toggle.focus();
   });
   byId('me').replaceChildren(
-    h('h2', { text: 'You' }),
+    h('h2', { text: title, id: 'office-title', tabindex: '-1' }),
     h('p', { class: 'mono', text: me.address }),
-    h('p', { text: `Signed in as ${roleWords}, until ${new Date(me.expiresAt).toLocaleTimeString()}.` }),
+    h('p', { text: `Signed in until ${new Date(me.expiresAt).toLocaleTimeString()}.` }),
     h('ul', { class: 'tags', 'aria-label': 'Your badges' }, me.tags.length ? me.tags.map((t) => h('li', { class: me.tagInfo[t].given === 'auto' ? 'auto' : '', title: me.tagInfo[t].means, text: me.tagInfo[t].label })) : [h('li', { text: 'No badges yet' })]),
-    h('label', { class: 'office-row' }, [toggle, ' Show my badges on the chain and at /api/dao/badges (as NFT metadata). A badge is an honour, not money.']),
+    h('label', { class: 'office-row' }, [toggle, ' Show my badges publicly']),
+    h('p', { id: 'badge-scope', class: 'soft', text: 'Anyone could look up your badges by wallet address. Your address would also appear in the full owner and viewer report and the DAO export. Public badges can be used as NFT metadata on a blockchain. They are honours with no cash value. Hiding badges later cannot erase copies already made.' }),
+    h('div', { class: 'office-row' }, [save, state]),
   );
 }
 /** @param {HTMLElement} where @param {unknown} error */
@@ -133,7 +243,7 @@ const alertIn = (where, error) => where.append(h('p', { class: 'office-note bad'
 async function paintMoney(month) {
   const m = /** @type {Money} */ (/** @type {unknown} */ (await call('GET', `/office/money?month=${month}`)));
   const picker = /** @type {HTMLInputElement} */ (h('input', { type: 'text', value: month, pattern: '\\d{4}-\\d{2}', 'aria-label': 'Month, as YYYY-MM', size: '8' }));
-  picker.addEventListener('change', () => { if (/^\d{4}-\d{2}$/.test(picker.value)) paintMoney(picker.value).then(() => paintCalls(picker.value)); });
+  picker.addEventListener('change', () => { if (/^\d{4}-\d{2}$/.test(picker.value)) spendingPanels(picker.value); });
   const purses = m.purses.map((p) => {
     const now = m.status.find((s) => s.purse === p.purse && s.month === m.month);
     const used = p.spent + p.held, share = p.cap ? Math.min(100, (used / p.cap) * 100) : 100;
@@ -158,7 +268,7 @@ async function paintMoney(month) {
     h('tbody', {}, rows.length ? rows.map((r) => h('tr', {}, [h('td', { text: r.key ?? '—' }), h('td', { text: PURSE_NAMES[r.purse] || r.purse }), h('td', { class: 'num', text: String(r.calls) }), h('td', { class: 'num', text: usd(r.cost) })]))
       : [h('tr', {}, [h('td', { colspan: '4', text: 'Nothing this month.' })])]),
   ])]);
-  byId('money').replaceChildren(
+  return [
     h('h2', { text: 'Money' }),
     h('p', { class: 'office-row' }, [h('span', { text: 'Month' }), picker, h('span', { class: 'soft', text: `Prices as checked on ${m.pricesChecked}. A call is made only after its worst cost was set aside, so a month never runs over.` })]),
     h('div', { class: 'purses' }, purses),
@@ -169,17 +279,17 @@ async function paintMoney(month) {
       h('thead', {}, [h('tr', {}, [h('th', { text: 'Month' }), h('th', { text: 'Purse' }), h('th', { class: 'num', text: 'Spent' }), h('th', { class: 'num', text: 'Calls' }), h('th', { class: 'num', text: 'Refused' })])]),
       h('tbody', {}, m.months.map((r) => h('tr', {}, [h('td', { text: r.month }), h('td', { text: PURSE_NAMES[r.purse] || r.purse }), h('td', { class: 'num', text: usd(r.spent) }), h('td', { class: 'num', text: String(r.calls) }), h('td', { class: 'num', text: String(r.refused) })]))),
     ])]),
-  );
+  ];
 }
 /** @param {string} [month] */
 async function paintCalls(month) {
   const r = await call('GET', `/office/calls?limit=60${month ? `&month=${month}` : ''}`);
   const calls = /** @type {{ at: string, purse: string, purpose: string, model: string, audience: string | null, reserved: number, cost: number | null, inputTokens: number | null, outputTokens: number | null, outcome: string }[]} */ (r.calls);
-  byId('calls').replaceChildren(h('h2', { text: 'The latest calls' }), h('p', { class: 'soft', text: 'One line per call to OpenAI. What was said is never kept.' }), h('div', { class: 'table-wrap' }, [h('table', {}, [
+  return [h('h2', { text: 'The latest calls' }), h('p', { class: 'soft', text: 'One line per call to OpenAI. What was said is never kept.' }), h('div', { class: 'table-wrap' }, [h('table', {}, [
     h('thead', {}, [h('tr', {}, ['When', 'Purse', 'What for', 'Model', 'Tokens in / out', 'Cost', 'Outcome'].map((t, i) => h('th', { class: i === 4 || i === 5 ? 'num' : '', text: t })))]),
     h('tbody', {}, calls.map((c) => h('tr', {}, [h('td', { text: c.at.replace('T', ' ').slice(0, 19) }), h('td', { text: PURSE_NAMES[c.purse] || c.purse }), h('td', { text: c.purpose }), h('td', { text: c.model }),
       h('td', { class: 'num', text: c.inputTokens === null ? '—' : `${c.inputTokens} / ${c.outputTokens}` }), h('td', { class: 'num', text: usd(c.cost ?? c.reserved) }), h('td', { text: c.outcome })]))),
-  ])]));
+  ])])];
 }
 async function paintPostcards() {
   const signal = currentVisit();
@@ -271,6 +381,6 @@ const currentVisit = adultVisit(byId('office-adult'), (signal) => {
   byId('access').hidden = false;
   byId('signin').hidden = true;
   byId('desk').hidden = true;
-  for (const id of ['me', 'money', 'calls', 'postcards', 'wallets']) byId(id).replaceChildren();
+  for (const id of ['me', 'summary', 'money', 'calls', 'postcards', 'wallets']) byId(id).replaceChildren();
   note('');
 });

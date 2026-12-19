@@ -37,7 +37,7 @@
 .postcard { display: flex; flex-direction: column; gap: 8px; padding: 10px; border: 2px solid var(--ink); border-radius: 16px; background: var(--paper, #fff); }
 .postcard img, .postcard video { width: 100%; aspect-ratio: 4 / 3; object-fit: contain; background: var(--sand); border-radius: 10px; }
 .postcard .btn { min-height: 44px; padding: 0 16px; }
-.office select, .office input[type="text"] { min-height: 44px; padding: 0 12px; font: inherit; border: 2px solid var(--ink); border-radius: 12px; background: var(--paper, #fff); color: var(--ink); }
+.office select, .office input[type="text"] { min-width: 0; max-width: 100%; min-height: 44px; padding: 0 12px; font: inherit; border: 2px solid var(--ink); border-radius: 12px; background: var(--paper, #fff); color: var(--ink); }
 .mono { font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace; font-size: 14px; overflow-wrap: anywhere; }
 @media (max-width: 560px) { .office-head { grid-template-columns: 1fr; } .office-purse { grid-row: auto; } .office-head .soft { grid-column: 1; } }
 .office .tags { align-self: flex-start; }
@@ -56,3 +56,20 @@
 .app-steps li.done::before { content: '✓'; }
 #app-sign-in .mono.big { font-size: 24px; letter-spacing: 0.06em; }
 #app-sign-in .account-password input { min-height: 48px; padding: 0 12px; font: inherit; border: 2px solid var(--ink); border-radius: 12px; background: var(--paper, #fff); color: var(--ink); }
+
+/* The adult summary has no wallet list. Both totals fit a narrow reading view. */
+.office #desk { display: grid; gap: 18px; min-width: 0; grid-template-columns: minmax(0, 1fr); }
+.office .card { min-width: 0; }
+.office .btn { max-width: 100%; padding-inline: 16px; }
+.office .btn:disabled, .office .btn[aria-disabled="true"] { cursor: default; opacity: .68; }
+.office .office-summary > button { align-self: flex-start; }
+.office-counts { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr)); gap: 12px; }
+.office-counts > div { background: var(--paper); border-inline-start: 4px solid var(--ink); padding: 14px; border-radius: 12px; }
+.office-counts dt { font-weight: 700; }
+.office-counts dd { margin: 6px 0 0; font-size: 1.5em; font-weight: 800; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+#badge-scope { max-width: 62ch; }
+@media (max-width: 560px) {
+  .office .card { padding: 16px; }
+  .office .purses { grid-template-columns: minmax(0, 1fr); }
+  .office .office-head, .office .facts { grid-template-columns: minmax(0, 1fr); }
+}
