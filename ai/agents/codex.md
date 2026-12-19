@@ -287,3 +287,23 @@ Run `node scripts/check-garden.cjs`, `node scripts/check-flight.cjs` and
 landscape and portrait. The two youth hosts need the Fredoka and Nunito files listed
 in the Caddy generator. The adult app refreshes its offline cache on the next release.
 Real assistive technology and physical phones remain release checks.
+
+## Pip’s arcade
+
+Games 8–12 have shared deterministic rules. The two alignment games only contribute a
+completion stamp. Never pass answers to the score API. Server replay checks legal moves
+and arithmetic. It cannot certify physical timing or unaided play. Yesterday’s Pip is
+the local bot on the previous UTC challenge. Friends compare scores on the same board,
+and their list only lasts until the profile locks or the page closes.
+
+The youth hosts need the arcade allowlist in the Caddy generator. Their arcade holds
+only an in-memory book and receives no account adapter. Pass and duet lock a signed-in
+player before the round. The adult app keeps ordinary solo progress in the unlocked
+profile. Private backup, public score and wallet sharing are separate. Arcade has no
+wallet or chain publication.
+
+Check the server suite with the demo emulator as described in deploy/FIREBASE.md.
+Use check-arcade-account.cjs, check-arcade-rounds.cjs, check-offline.cjs and
+check-garden.cjs in scripts for real browser checks. Run strict types and the translation
+scanner. Native language review, hardware and assistive technology checks, live indexes,
+the approved Caddy update and release approval remain separate.

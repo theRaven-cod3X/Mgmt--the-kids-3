@@ -43,7 +43,7 @@ Hold your finger on a button, or rest the mouse on it, and a little note says wh
 
 ## 🎮 Pip’s games
 
-Choose any game. Nothing is saved.
+Nothing is published automatically.
 
 | | Button | What it does |
 |:-:|---|---|
@@ -58,6 +58,21 @@ Choose any game. Nothing is saved.
 | 5 | **Window melody** | Watch the windows, then repeat the tune. |
 | 6 | **2+1 family alignment quiz** | Give and receive one heart each. |
 | 7 | **Matching pairs** | Find three matching pairs. |
+| 8 | **Falling Garden** | Match four seeds. Plant 24 pairs. |
+| 9 | **Bonnie’s Beat** | Tap the glowing paw |
+| 10 | **Mars Mail** | Turn the paths to connect Mars and Earth. |
+| 11 | **Comet Curling** | Pull back and release |
+| 12 | **One Seed of Life** | Plant one seed to keep life going. |
+| 🌱 | **Lane** | Tap a lane to plant both seeds. |
+| ↕ | **Flip** | Seeds |
+| ☀ | **Daily challenge** | Play the same challenge as this player. |
+| ↔ | **Pass the device** | Use the same device |
+| ♫ | **Duet** | Tap the glowing paw |
+| ★ | **Passport** | Games played |
+| 🏆 | **Leaderboard** | Only shared games count on the public leaderboard. |
+| 🔒 | **Save privately** | Save these moves to your private account? |
+| 🌍 | **Share score** | Use your game number, score and round stats on the public leaderboard? |
+| ↩ | **Remove score** | Remove this game from the public leaderboard? |
 
 ## 🚪 Choose player
 
