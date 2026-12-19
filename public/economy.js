@@ -189,6 +189,10 @@ export const CHAIN_ROUTE = Object.freeze(['cosmos', 'ethereum', 'bnb', 'solana']
  * @returns {{ ok: boolean, outside: bigint, missing: bigint }}
  */
 export function bridgeBalanced(lockedAtHome, outside) {
+  if (typeof lockedAtHome !== 'bigint' || lockedAtHome < 0n ||
+      Object.values(outside).some(v => typeof v !== 'bigint' || v < 0n)) {
+    throw new RangeError('Bridge balances must be non-negative whole micro-dukáty.');
+  }
   const total = Object.values(outside).reduce((s, v) => s + v, 0n);
   return { ok: total <= lockedAtHome, outside: total, missing: total > lockedAtHome ? total - lockedAtHome : 0n };
 }

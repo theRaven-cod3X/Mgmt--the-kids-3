@@ -1,0 +1,23 @@
+{
+  "format": "dkt-bridge-review/v1",
+  "unit": "udukat",
+  "cutoff": "2026-12-19T13:00:00Z",
+  "home": { "chain": "cosmos", "height": "101", "locked": "10000000" },
+  "routes": [
+    {
+      "chain": "ethereum", "height": "221", "day": "2026-12-19", "paused": false,
+      "outside": "5000000", "pendingMint": "250000", "pendingRelease": "0",
+      "outToday": "500000", "backToday": "125000", "limit": "1000000"
+    },
+    {
+      "chain": "bnb", "height": "372", "day": "2026-12-19", "paused": false,
+      "outside": "3000000", "pendingMint": "0", "pendingRelease": "750000",
+      "outToday": "0", "backToday": "750000", "limit": "1000000"
+    },
+    {
+      "chain": "solana", "height": "428", "day": "2026-12-19", "paused": false,
+      "outside": "1000000", "pendingMint": "0", "pendingRelease": "0",
+      "outToday": "0", "backToday": "0", "limit": "1000000"
+    }
+  ]
+}
