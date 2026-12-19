@@ -89,6 +89,7 @@ import { daoMessage, dayLedger, dayProof, gameProof, merklePath, verifyMerklePat
  * @property {string[]} [viewers] wallets that read the back office's analytics only (OFFICE_VIEWER_WALLETS)
  * @property {number} [mintsDailyCap] new book NFTs a UTC day (MINTS_DAILY_CAP, 500)
  * @property {Map<string, import('./book-nfts.js').Pass> | null} [bookPasses] the book NFTs' access codes, as SHA-256 (BOOK_PASSES_FILE)
+ * @property {string | null} [booksDir] the books' private files, <key>.pdf (BOOKS_DIR, /var/lib/game/books)
  * @property {string | null} [bookNftContract] the book NFTs' contract once it exists (BOOK_NFT_CONTRACT)
  * @property {import('./book-chain.js').MintCheck | null} [mintCheck] checks a mint against the chain before the back office records it (BOOK_NFT_CONTRACT)
  * @property {string} [officeDomain] the site's host name, for Sign-In with Ethereum (OFFICE_DOMAIN)
@@ -211,7 +212,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
   turnstile = createTurnstile(), google = createGoogleVerifier(), firebase = null, accountSecret: givenSecret = process.env.ACCOUNT_SECRET || '', requireAccount = false, pipLibrary = null, pipGrant = null, pipChat = createPipChat({ purse: office.purse }), chatDailyCap = capFrom(process.env.PIP_CHAT_DAILY_CAP ?? '1000'),
   prefixes = (process.env.DAO_PREFIXES || 'cosmos').split(',').map((p) => p.trim()).filter(Boolean),
   trackedAddresses = TRACKED_ADDRESSES, gamesDailyCap = capFrom(process.env.GAMES_DAILY_CAP ?? '200'), chatVisitorCap = capFrom(process.env.PIP_CHAT_VISITOR_CAP ?? '100'),
-  reportVisitorCap = 20, reportDailyCap = 5000, guardian = null, owners = [], viewers = [], officeDomain = process.env.OFFICE_DOMAIN || 'gameoflife.digital', mintsDailyCap = Number(process.env.MINTS_DAILY_CAP) || 500, bookPasses = null, bookNftContract = process.env.BOOK_NFT_CONTRACT || null,
+  reportVisitorCap = 20, reportDailyCap = 5000, guardian = null, owners = [], viewers = [], officeDomain = process.env.OFFICE_DOMAIN || 'gameoflife.digital', mintsDailyCap = Number(process.env.MINTS_DAILY_CAP) || 500, bookPasses = null, bookNftContract = process.env.BOOK_NFT_CONTRACT || null, booksDir = process.env.BOOKS_DIR || null,
   postcardDir = path.join(ROOT, 'data', 'postcards'), postcardsOpen = false, postcardVisitorCap = 5, oidc = null, forumVoice = null, forumErase = null, wallets = null, mintCheck = null } = {}) {
   store = store || createSqliteStore({ dbPath });
   const theStore = store;
@@ -441,7 +442,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
     cosmosAccount: account, postcardDir, postcardsOpen, wallets, bookEditions: readBookEditions(), site: officeDomain ? `https://${officeDomain}` : '', mintCheck });
   // The books as NFTs, for grown-ups with a pass code and MetaMask, one per wallet: server/book-nfts.js.
   const bookNfts = createBookNftApi({ office, send, bodyOf: adultBody, tooMany, domain: officeDomain, site: officeDomain ? `https://${officeDomain}` : '', now,
-    passes: bookPasses, daoEditions: readBookEditions(), contract: bookNftContract, dailyCap: mintsDailyCap });
+    passes: bookPasses, daoEditions: readBookEditions(), contract: bookNftContract, dailyCap: mintsDailyCap, booksDir });
   // Finding or making the account behind a sign-in (Google, MetaMask or a name). The first time: the player's tag
   // (made here, never taken from the browser), a new player number, and the bot-check verdict with its time.
   // A bot-check verdict counts for one registration: handed in again, it counts for nothing.
@@ -1200,7 +1201,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const forumEraseKey = process.env.FORUM_ERASE_API_KEY || '';
   const forumErase = forumEraseKey && /^https:\/\/[a-z0-9.-]+$/.test(forumUrl) ? { forumUrl, key: forumEraseKey } : null;
   const pipLibrary = await openPipLibrary();
-  createServer({ store, chain, adminToken, pipLibrary, pipGrant: createPipGrant(process.env), firebase: firebaseAccess(process.env), requireAccount: process.env.ALLOW_ANONYMOUS_GAMES !== '1', office, owners, viewers, guardian: null, postcardsOpen: false, oidc, forumVoice, forumErase, wallets, bookPasses, mintCheck,
+  createServer({ store, chain, adminToken, pipLibrary, pipGrant: createPipGrant(process.env), firebase: firebaseAccess(process.env), requireAccount: process.env.ALLOW_ANONYMOUS_GAMES !== '1', office, owners, viewers, guardian: null, postcardsOpen: false, oidc, forumVoice, forumErase, wallets, bookPasses, mintCheck, booksDir: process.env.BOOKS_DIR || '/var/lib/game/books',
     postcardDir: process.env.POSTCARD_DIR || path.join(ROOT, 'data', 'postcards') }).listen(port, '127.0.0.1', () => {
     console.log(`PIP the Bot LLM is running on http://localhost:${port} (storage: ${store.kind}${chain ? `, chain: ${chain.status().chainId}` : ''})`);
     if (chain) chain.start();
