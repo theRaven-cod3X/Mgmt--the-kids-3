@@ -6,7 +6,7 @@
 
 ## Who they are
 
-Older adults, roughly 65 and over, "with time to play", as the Seniors path on Mars says. The owner asked for four paths on the crossroads: adult, youngster, teenager and senior (`ai/CONVERSATION.md`). Seniors are likely to:
+Older adults, roughly 65 and over, "with time to play", as the Seniors path on Mars says. The owner asked for four paths on the crossroads: adult, youngster, teenager and senior . Seniors are likely to:
 
 - play on a tablet or a large phone, sometimes with reading glasses or shaky hands;
 - prefer a calm pace, large text and clear words over animation and slang;

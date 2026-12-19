@@ -12,8 +12,8 @@ You are taking over **PIP the Bot LLM**, a Conway's Game of Life prediction game
 1. `ai/README.md`: the map of the whole project (which folder holds what, and which domain serves it) and ten facts to keep in mind.
 2. `ai/RULES.md`: the rules that must never break (privacy, kids, adults-only crypto, no private keys on the server, no veto, colours).
 3. `ai/HANDOVER.md`: what was built, the decisions already made (do not reopen them without the owner), and **Next steps (in order)**.
-4. The end of `ai/CONVERSATION.md`: the owner's latest requests in his own words.
-5. `ai/OWNER.md`: how to work with him.
+4. `ai/HANDOVER.md`: the latest decisions.
+5. `ai/OWNER.md`: how to work with the owner.
 Then skim `docs/MANUAL.md`, `docs/CHARTER.md` and `docs/CHAIN.md`.
 
 **Where things are, in short:**
@@ -29,8 +29,8 @@ Then skim `docs/MANUAL.md`, `docs/CHARTER.md` and `docs/CHAIN.md`.
 - **Testing:** run the game (`npm start`, then open http://localhost:8080) and look at what you change in a real browser at phone and desktop sizes.
 - **Docs and translations:** keep the docs in step with the code. Add each new English sentence to the 34 other languages in `public/i18n.js`, or list it as untranslated.
 - **Commits:** end every commit message with the co-author line the earlier commits use. Push when the owner asks; he usually does.
-- **Conversation log:** add each of his requests to `ai/CONVERSATION.md` in his words, with what you did.
-- **Talking to him:** he dictates, so expect slips. Read for meaning. Ask one short question only when a wrong guess would be costly.
+- **Decision log:** add each decision to `ai/HANDOVER.md` in neutral words (no verbatim messages, no personal details), with what you did.
+- **Talking to the owner:** read for meaning. Ask one short question only when a wrong guess would be costly.
 
 **Your own memory:** before you change anything, write what you learned into `ai/agents/<your-name>.md` (see `AGENTS.md`), and keep it current as you work.
 

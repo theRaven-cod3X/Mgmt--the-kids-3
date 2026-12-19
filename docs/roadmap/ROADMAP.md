@@ -107,7 +107,7 @@ The links to Wikipedia explain the symbols. Its articles are shared under CC BY-
 - **Depends on:** nothing: it is the first
 - **Window:** 12 December 2026
 - **Done when:** A stranger can read the first screen of the README and say what the game is.
-- **Evidence:** [`README.md`](../../README.md), [`docs/MANUAL.md`](../../docs/MANUAL.md), [`ai/CONVERSATION.md`](../../ai/CONVERSATION.md)
+- **Evidence:** [`README.md`](../../README.md), [`docs/MANUAL.md`](../../docs/MANUAL.md), [`ai/HANDOVER.md`](../../ai/HANDOVER.md)
 
 ### 02. 🐂 Ox: Build the foundation and set up ownership
 
@@ -156,7 +156,7 @@ The links to Wikipedia explain the symbols. Its articles are shared under CC BY-
 - **Depends on:** 03 🐅 Tiger
 - **Window:** 13 to 14 December 2026
 - **Done when:** Every request the Founder made about the way in is done and written down in the conversation log.
-- **Evidence:** [`ai/CONVERSATION.md`](../../ai/CONVERSATION.md), [`public/handbook.js`](../../public/handbook.js), [`docs/HANDBOOK.md`](../../docs/HANDBOOK.md)
+- **Evidence:** [`ai/HANDOVER.md`](../../ai/HANDOVER.md), [`public/handbook.js`](../../public/handbook.js), [`docs/HANDBOOK.md`](../../docs/HANDBOOK.md)
 - **Carried to stage 07, not done:** Hear real players, not only the Founder: their first words after a game. Owner: The Founder and the coding agent.
 
 ### 05. 🐉 Dragon: Build the first convincing version

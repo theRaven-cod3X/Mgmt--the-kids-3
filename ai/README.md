@@ -6,10 +6,10 @@ The handover prompt the owner gives you is in [NEXT-PROMPT.md](NEXT-PROMPT.md). 
 
 | File | What it gives you |
 | --- | --- |
-| [OWNER.md](OWNER.md) | Who you work for, how he talks, what he cares about (democracy, EU law, kids, crypto) |
+| [OWNER.md](OWNER.md) | How to work with the owner, and what the project cares about (democracy, EU law, kids, crypto) |
 | [RULES.md](RULES.md) | Hard rules that must never break, and the EU law checklist |
 | [HANDOVER.md](HANDOVER.md) | What was built, in what order, the decisions already made, and **the next steps** |
-| [CONVERSATION.md](CONVERSATION.md) | Every request the owner made, in his words, with what was done (newest at the end) |
+| [CONVERSATION.md](CONVERSATION.md) | Where the conversation log went (kept privately) |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Code map, data flows, API, storage, chain, app, tests |
 | [SECURITY.md](SECURITY.md) | What protects the game, the review of 14 Dec 2026 and what is still open |
 | [FUTURE.md](FUTURE.md) | Prompts for later: things asked for but not built |
@@ -65,4 +65,4 @@ Then `../docs/MANUAL.md` (the human manual). Its section 5 is the privacy promis
 7. **No veto for anyone; one member, one vote.** Change the Charter's text and its code together; never touch Part I.
 8. **Colours:** continue = bold solid green with white words; cancel, end or leave = wine background, dark red border, white words. Orange = in progress.
 9. **Secrets** only in `/etc/game/game.env` on the server. Never in git, never in chat. Never ask for passwords.
-10. **The owner:** never write or guess his real name; sign for him as **R.P.T.P 🙏❤️**. He writes in English with dictation slips: read for meaning, and ask one short question when a wrong guess would cost much. Commit and push only when he asks (he usually does).
+10. **The owner:** never write or guess the owner's real name or any personal detail; sign for the owner as **R.P.T.P 🙏❤️**. Read requests for meaning, and ask one short question when a wrong guess would cost much. Commit and push only when the owner asks.

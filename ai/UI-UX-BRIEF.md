@@ -30,8 +30,8 @@ What the documents mention besides it, said plainly:
 | Name | What it is | Can you reach it? |
 | --- | --- | --- |
 | `theRaven-cod3X/Mgmt--the-kids-3` | Everything: the game, the server, Pip's four sites, the shop, the forum and wiki set-up, the docs, the Android shell (`src-tauri/`) | Yes. Work here. |
-| The earlier **private archive** | Where the project lived before 13 Dec 2026. Commit hashes in `ai/HANDOVER.md` and `ai/CONVERSATION.md` point there (their first lines say so). | No. Its name is not written in this repository; do not look for it. |
-| The owner's **other pages** | Pages that live as pages in Claude and have no repository (`ai/CONVERSATION.md`, entry 49). | No. Not your concern. |
+| The earlier **private archive** | Where the project lived before 13 Dec 2026. Commit hashes in `ai/HANDOVER.md` point there (their first lines say so). | No. Its name is not written in this repository; do not look for it. |
+| The owner's **other pages** | Pages that live as pages in Claude and have no repository (the private log, entry 49). | No. Not your concern. |
 | `cosmos/interchain-security`, `CosmWasm/cw-plus`, `verana-labs/verana-node` | Outside projects the chain docs refer to (`docs/CHAIN.md`); built upon, never forked | Not ours. Do not edit. |
 
 `meta/future-project-x/README.md` says it is kept "in every repository of the project": today that is this one.
@@ -277,7 +277,7 @@ looks up to on his way to Earth. Keep their spirit and their wording; polish how
 
 **Step 1. Read**, in this order: `AGENTS.md`, `ai/README.md`, `ai/RULES.md`, `ai/HANDOVER.md` (the entries *One way
 around every site* and *Pages, patrons and navigation across the sites*), `ai/agents/claude.md`, the end of
-`ai/CONVERSATION.md`, `meta/hosting/README.md`, `meta/sites/*.md`. Then the code: `crossroads/shell.js`,
+`meta/hosting/README.md`, `meta/sites/*.md`. Then the code: `crossroads/shell.js`,
 `crossroads/shell.css`, `crossroads/crossroads.js`, `crossroads/map.html`, `scripts/heroes.mjs`,
 `scripts/community-demo.mjs`, `public/views.css`, `public/turn.js`, `test/shell.test.js`, `test/heroes.test.js`,
 `test/playground.test.js`.
@@ -324,7 +324,7 @@ how severe it is, and the fix you propose. **Report them to the owner before fix
 - **Translations:** every new English sentence in the game goes into all 34 other languages.
 - **One change per commit**, authored under your own agent identity (Claude: `Claude <noreply@anthropic.com>`) with a
   `Co-Authored-By:` line. **Commit and push only when the owner asks.**
-- **Report before fixing** what the owner has not approved. The owner dictates, so expect slips: read for meaning, and
+- **Report before fixing** what the owner has not approved. Read the owner's requests for meaning, and
   ask one short question only when a wrong guess would cost a lot.
 - **Merge as the agent, never with the GitHub merge button** or the API merge on the owner's account: those write the
   account's personal e-mail into the public history. Instead, merge `main` into your branch under your agent identity,

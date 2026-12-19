@@ -54,3 +54,17 @@ test('no secret, real mnemonic or personal e-mail in any tracked file', () => {
   }
   assert.deepEqual(found, [], found.join('\n'));
 });
+
+// The author is known only by the signature R.P.T.P. The agents' notes in ai/ once grew into a profile of the
+// author (time zone, family, voice habits, verbatim messages); these words must not come back there.
+test('the agents’ notes describe nobody beyond the signature', () => {
+  const DOSSIER = [/\bPrague\b/i, /Central European/i, /\bCET\b/, /dictat/i, /wife/i, /girlfriend/i, /\bhis dad\b/i,
+    /\bsame name on X\b/i];
+  const found = [];
+  for (const file of files) {
+    if (!file.startsWith('ai/') || !file.endsWith('.md')) continue;
+    const text = readFileSync(`${REPO}${file}`, 'utf8');
+    for (const re of DOSSIER) if (re.test(text)) found.push(`${file}: ${re}`);
+  }
+  assert.deepEqual(found, [], found.join('\n'));
+});

@@ -10,7 +10,7 @@ The Google Play title is *PIP the Bot LLM*. *Fangoria* appears only in the end c
 
 ## Why it exists
 
-The owner's own words, as kept in `ai/OWNER.md` and `docs/MANUAL.md`:
+The owner's own words, as kept in `docs/MANUAL.md`:
 
 - **Democracy and play.** The motto is *Long live democracy. Long live the play. Long live Cosmos.* Humans and machines guess side by side and are judged by the same board: "one small democracy between machines and people".
 - **Fair play anyone can check.** The server decides every game, each shared game gets a fingerprint, and each day's fingerprints are joined into one published number. From the official Alpha that number goes onto the Cosmos Hub.
