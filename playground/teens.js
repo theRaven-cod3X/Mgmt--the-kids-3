@@ -30,6 +30,49 @@ const board = createBoard({ mount: boardEl, size: SIZE, label: 'The board: sixte
 mountPlayBar('teens', () => { if (board.playing) board.pause(); });
 board.stamp('glider');
 
+// Magnify the real board, so panning never paints a square or copies a second game.
+const bench = $('workbench'), windowMark = $('board-window');
+const middle = boardEl.getElementsByTagName('button')[(SIZE / 2 - 1) * (SIZE + 1)];
+let cursor = middle;
+boardEl.addEventListener('focusin', ({ target }) => {
+  if (target instanceof HTMLButtonElement) cursor = target;
+});
+function locate() {
+  if (!bench.classList.contains('zoomed')) return;
+  const { scrollLeft, scrollTop, scrollWidth, scrollHeight, clientWidth, clientHeight } = boardEl;
+  if (!scrollWidth || !scrollHeight) return;
+  windowMark.setAttribute('x', String(2 + 28 * scrollLeft / scrollWidth));
+  windowMark.setAttribute('y', String(2 + 28 * scrollTop / scrollHeight));
+  windowMark.setAttribute('width', String(28 * clientWidth / scrollWidth));
+  windowMark.setAttribute('height', String(28 * clientHeight / scrollHeight));
+}
+boardEl.addEventListener('scroll', locate, { passive: true });
+new ResizeObserver(locate).observe(boardEl);
+function centerCursor() {
+  cursor.focus({ preventScroll: true });
+  if (!bench.classList.contains('zoomed')) return;
+  const cell = cursor.getBoundingClientRect(), view = boardEl.getBoundingClientRect();
+  boardEl.scrollBy(cell.left + cell.width / 2 - view.left - view.width / 2,
+    cell.top + cell.height / 2 - view.top - view.height / 2);
+  locate();
+}
+const panHint = 'Swipe or use the arrow keys.';
+let previousHint = '';
+function toggleZoom() {
+  const zoomed = bench.classList.toggle('zoomed');
+  $('zoom-label').textContent = zoomed ? 'Fit all' : 'Zoom in';
+  if (zoomed) {
+    previousHint = says.textContent || '';
+    says.textContent = panHint;
+    centerCursor();
+    cursor.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  } else if (says.textContent === panHint) says.textContent = previousHint;
+}
+$('zoom').addEventListener('click', toggleZoom);
+boardEl.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && bench.classList.contains('zoomed')) toggleZoom();
+});
+
 function focusBoard() {
   const current = boardEl.querySelector('.square[tabindex="0"]');
   if (current instanceof HTMLButtonElement) current.focus({ preventScroll: true });
@@ -87,6 +130,8 @@ function showPattern(cue) {
   newRound();
   says.textContent = cue;
   details('patterns').open = false;
+  cursor = middle;
+  centerCursor();
   focusBoard();
 }
 $('surprise').addEventListener('click', () => {

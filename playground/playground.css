@@ -329,14 +329,27 @@ h1 { font-size: clamp(28px, 7vw, 40px); }
 .workshop .square { border-radius: 18%; }
 .workshop .square.on { background: var(--go); }
 .workshop .square.on::after { background: #d3f4b4; inset: 34%; }
+/* Keep the board's outer size and the same 256 keyboard cells in both views. */
+.workshop .zoomed .board {
+  --cell: 48px;
+  grid-auto-rows: var(--cell); grid-template-columns: max-content;
+  overflow: auto; overscroll-behavior: contain; scroll-padding: 5px;
+  scrollbar-color: var(--sea) var(--paper);
+}
+.workshop .zoomed .board-row { grid-template-columns: repeat(var(--n), var(--cell)); }
+.workshop #board-map { display: none; width: 23px; height: 23px; color: var(--sea); }
+.workshop .zoomed #board-map { display: block; }
+.workshop .zoomed #zoom .plus { display: none; }
 .workshop .controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .workshop .btn { display: inline-flex; align-items: center; justify-content: center; min-width: 0; padding: 7px 10px; gap: 7px; line-height: 1.2; box-shadow: 0 2px var(--line); }
 .workshop .btn[hidden] { display: none; }
 .workshop .btn:active { transform: translateY(2px); box-shadow: none; }
 .workshop .btn.go { border-color: var(--line); }
-.workshop .adjust { display: flex; gap: 14px; align-items: center; margin-top: 10px; }
-.workshop .speed { margin: 0; flex: 1; min-width: 0; font-size: .94em; }
+.workshop .adjust { display: flex; gap: clamp(6px, 2vw, 14px); align-items: center; margin-top: 10px; }
+.workshop .speed { margin: 0; flex: 1; min-width: 0; font-size: .94em; gap: 6px; }
 .workshop .speed input { min-width: 0; max-width: none; min-height: 44px; margin: 0; cursor: pointer; }
+.workshop #zoom { background: #dcefff; box-shadow: none; min-height: 44px; min-width: 98px; border-width: 2px; padding-inline: 5px; font-size: .94em; }
+.workshop .zoomed #zoom { background: var(--sea); color: white; }
 .workshop #clear { background: transparent; color: var(--wine); border-color: transparent; box-shadow: none; min-height: 44px; padding-inline: 5px; font-size: .94em; }
 .workshop #return-puzzle { width: 100%; margin-top: 6px; }
 .workshop .projects { background: var(--card); border: 2px solid var(--line); border-radius: 18px; box-shadow: 0 2px var(--line); }
@@ -373,6 +386,7 @@ h1 { font-size: clamp(28px, 7vw, 40px); }
 .workshop .verdict.is-solved { background: #e4f4e7; }
 .workshop .verdict:empty { margin: 0; padding: 0; }
 @media (hover: hover) {
+  .workshop #zoom:hover { border-color: var(--sea); box-shadow: 0 2px var(--ink); }
   .workshop .projects summary:hover, .workshop .btn:not(.go):hover, .workshop #clear:hover { background: #fff3cc; }
   .workshop .btn.go:hover { background: var(--go-edge); }
   .workshop .square:hover { box-shadow: inset 0 0 0 2px var(--sea); }
@@ -381,6 +395,9 @@ h1 { font-size: clamp(28px, 7vw, 40px); }
   .workshop .projects > details > summary { padding-inline: 10px; gap: 8px; }
   .workshop .project-body { padding-inline: 10px; }
   .workshop .btn { padding-inline: 5px; gap: 5px; }
+  /* Stack the caption over the slider without shrinking the slider's hit area. */
+  .workshop .speed { position: relative; display: block; height: 44px; text-align: center; font-size: .88em; line-height: 1.2; }
+  .workshop .speed input { position: absolute; top: 6px; left: 0; width: 100%; }
   .workshop .station-emoji { font-size: 1.3em; }
 }
 @media (max-width: 420px) and (max-height: 700px) {

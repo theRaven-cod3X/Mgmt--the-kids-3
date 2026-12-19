@@ -32,6 +32,10 @@
       </header>
       <p class="facts">
         <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 0 1 14-3l2 3m0-6v6h-6m6 4a8 8 0 0 1-14 3l-2-3m0 6v-6h6"/></svg>Generation <b id="generation">0</b></span>
+        <svg id="board-map" viewBox="0 0 32 32" aria-hidden="true">
+          <rect x="1" y="1" width="30" height="30" rx="4" fill="white"/>
+          <rect id="board-window" rx="2" fill="currentColor" stroke="none"/>
+        </svg>
         <span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#89d6a5" d="M12 21C9 18 2 14 2 8a5.5 5.5 0 0 1 10-3 5.5 5.5 0 0 1 10 3c0 6-7 10-10 13Z"/></svg>Alive <b id="alive">0</b></span>
       </p>
       <div id="board"></div>
@@ -43,6 +47,10 @@
       </div>
       <div class="adjust">
         <label class="speed">Speed <input id="speed" type="range" min="1" max="5" value="3" step="1"></label>
+        <button class="btn" id="zoom" type="button" aria-controls="board">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6"/><path class="plus" d="M10 7v6"/></svg>
+          <span id="zoom-label">Zoom in</span>
+        </button>
         <button class="btn has-icon" id="clear" type="button">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 13 10-10q1-1 2 0l6 6q1 1 0 2l-10 10H9l-6-6q-1-1 0-2Zm4-4 8 8m-4 4h10"/></svg>Clear
         </button>
@@ -117,6 +125,7 @@
         </summary>
         <div class="project-body">
           <p>Tap squares to turn them on or off. With a keyboard, use the arrows to move and Space to flip a square.</p>
+          <p>Choose <b>Zoom in</b> for bigger squares. Swipe or scroll to move around. The little map shows where you are. Choose <b>Fit all</b> or press Escape on the board to see all 16 rows again.</p>
           <p><b>Wake it up</b> runs Conway’s Game of Life. <b>One step</b> moves one generation at a time. Tap a square to pause and edit.</p>
           <h2>The three rules</h2>
           <ol class="rules">
