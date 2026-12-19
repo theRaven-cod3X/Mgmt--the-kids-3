@@ -412,7 +412,8 @@ $cross {
 	header -Server
 	header X-Content-Type-Options nosniff
 	header Referrer-Policy no-referrer
-	header Content-Security-Policy "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+	header Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+	header Content-Security-Policy "default-src 'self'; img-src 'self' data:; style-src 'self'; style-src-attr 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
 EOF
     if [ "$raven" = 1 ]; then render_raven_stop crossroads; fi
     if [ -n "$entrance" ]; then render_stop shop "https://$entrance/"; fi
@@ -784,9 +785,9 @@ update_system() {
   apt_get update
   # --with-new-pkgs lets a new kernel in, and still never removes anything.
   apt_get --with-new-pkgs upgrade
-  # git fetches the code, curl asks the game if it is well, sqlite3 copies the database, ufw is the firewall,
+  # git fetches the code, curl asks the game if it is well, sqlite3 copies the database, ufw is the firewall, fail2ban stops password guessers,
   # gnupg and ca-certificates check downloads, openssl makes the secrets, nano is the editor the guide uses.
-  apt_get install ca-certificates curl gnupg git ufw unattended-upgrades sqlite3 openssl nano ffmpeg  # ffmpeg: the guardian's fresh copy of kids' postcards
+  apt_get install ca-certificates curl gnupg git ufw fail2ban unattended-upgrades sqlite3 openssl nano ffmpeg  # ffmpeg: the guardian's fresh copy of kids' postcards
 }
 
 # ---------- Step 3 ----------
@@ -1110,6 +1111,40 @@ configure_firewall() {
   ufw default allow outgoing > /dev/null
   ufw --force enable > /dev/null
   note "On. Open: SSH (port ${ports% }), 80 and 443. Everything else is closed."
+  configure_fail2ban "$ports"
+}
+
+# Bans an address for an hour after 5 failed SSH logins in 10 minutes, longer each time it comes back.
+# It matters most while SSH still accepts passwords. It changes no SSH setting and no key.
+render_fail2ban() {
+  cat << EOF
+# Written by deploy/vps-setup.sh. See who is banned:  fail2ban-client status sshd
+# Let an address back in:  fail2ban-client set sshd unbanip ADDRESS
+[sshd]
+enabled = true
+backend = systemd
+port = $1
+maxretry = 5
+findtime = 10m
+bantime = 1h
+bantime.increment = true
+bantime.maxtime = 1d
+EOF
+}
+
+configure_fail2ban() {
+  local ports file=/etc/fail2ban/jail.d/zz-game-sshd.local
+  ports="$(printf '%s' "$1" | tr -s ' ' ',' | sed 's/^,//; s/,$//')"
+  render_fail2ban "$ports" > "$file.new"
+  chmod 644 "$file.new"
+  mv "$file.new" "$file"
+  if fail2ban-client -t > /dev/null 2>&1 && systemctl --quiet enable fail2ban && systemctl restart fail2ban; then
+    note "fail2ban: on. Five failed SSH logins in ten minutes shut an address out for an hour."
+  else
+    rm -f "$file"
+    systemctl restart fail2ban > /dev/null 2>&1 || true
+    warn "fail2ban did not accept its settings, so they were taken out again. SSH still has the firewall's own limit."
+  fi
 }
 
 # ---------- Step 10 ----------
