@@ -2,7 +2,7 @@
 // reports, API calls and unfamiliar URLs never use this worker's Cache Storage.
 /// <reference path="./types.d.ts" />
 const scope = /** @type {ServiceWorkerGlobalScope} */ (/** @type {unknown} */ (self));
-const CACHE = 'violet-night-v27';
+const CACHE = 'violet-night-v28';
 const SHELL = [
   './', 'index.html', 'boot.css', 'boot.js', 'elements.js', 'language-options.js', 'language-icons.js', 'language-picker.js', 'languages.css', 'styles.css', 'welcome.css', 'practice.css', 'practice.js',
   'stage.css', 'stage.js', 'ready.css', 'gameplay.css', 'share.js', 'share.css',
@@ -14,6 +14,9 @@ const SHELL = [
   'scenes.js', 'snakes.js', 'sound.js', 'store.js', 'popups.js', 'handbook.js', 'wallet.js', 'zoomboard.js',
   'qr.js', 'tags.js', 'traits.js', 'reports.js', 'stations.js', 'season.js', 'codes.html', 'codes.css',
   'codes.js', 'books.html', 'books.js', 'pip-help.js', 'pip-help.css', 'wolf.svg', 'community.html', 'community.js',
+  // A first visit may be a deep link (#seats, ?slow=0#rooms). Save both public versions
+  // on install so a fragment or private URL never needs to become a cached response.
+  'forum.html', 'forum.html?slow=1', 'wiki.html', 'wiki.html?slow=1',
   'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-192.png',
   'icons/maskable-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-32.png',
 ];
