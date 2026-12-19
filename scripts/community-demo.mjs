@@ -38,8 +38,8 @@ ${SEATS.map((seat, i) => {
 }).join('\n')}
   </ol>`;
 
-const seats = () => `        <table class="w-seats"><tr><th>#</th><th>Seat</th><th>Patron</th><th>Room</th></tr>
-${SEATS.map((seat, i) => `          <tr><td>${i + 1}</td><td>${ROOMS[seat.key].icon} ${esc(seat.name)}</td><td>${seat.patron ? `<a href="patron-${seat.key}.html">${esc(seat.patron)}</a>` : '—'}</td><td><a href="forum.html#room-${seat.key}" aria-label="Talk about ${esc(seat.name)}">Talk</a></td></tr>`).join('\n')}
+const seats = () => `        <table class="w-seats"><tr><th scope="col">Seat and room</th><th scope="col">Patron</th></tr>
+${SEATS.map((seat, i) => `          <tr><th scope="row">${i + 1}. <span aria-hidden="true">${ROOMS[seat.key].icon}</span> <a href="forum.html#room-${seat.key}" aria-label="Talk about ${esc(seat.name)}">${esc(seat.name)}</a></th><td>${seat.patron ? `<a href="patron-${seat.key}.html">${esc(seat.patron)}</a>` : '—'}</td></tr>`).join('\n')}
         </table>`;
 
 const labels = labelsFor();

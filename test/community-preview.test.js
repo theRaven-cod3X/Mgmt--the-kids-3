@@ -68,7 +68,8 @@ test('the music example, the room and the rule make a round trip without a submi
   assert.equal(rooms.length, SEATS.length);
   for (const [i, [, key, room]] of rooms.entries()) {
     assert.equal(key, SEATS[i].key);
-    assert.ok(guide.includes('href="forum.html#room-' + key + '" aria-label="Talk about '));
+    const name = SEATS[i].name.replaceAll('&', '&amp;');
+    assert.ok(guide.includes('href="forum.html#room-' + key + '" aria-label="Talk about ' + name + '">' + name + '</a></th>'));
     assert.match(room, /href="#rooms"/);
     assert.match(room, /href="wiki\.html#seats"/);
     if (key === 'music') assert.match(room, /href="community\.html#proposal"/);

@@ -101,6 +101,15 @@ body.demo-body { height: auto; min-height: 100%; overflow: visible; }
 .f-rooms li { scroll-margin-top: 16px; }
 .f-rooms li:target .f-topic { box-shadow: 0 0 0 4px var(--gold); }
 .w-table { max-width: 100%; overflow-x: auto; }
+.w-seats { width: 100%; table-layout: fixed; overflow-wrap: anywhere; }
+.w-seats th:first-child { width: 58%; }
+.w-seats a { display: inline-block; vertical-align: middle; max-width: 100%; min-height: 44px; align-content: center; }
+@media (max-width: 480px) {
+  .w-article { padding-inline: 12px; }
+  .w-seats th:first-child { width: 54%; }
+  .w-article .w-seats :is(th, td) { padding-inline: 4px; }
+  .w-seats th[scope="row"] a { display: block; }
+}
 .w-table:focus-visible { outline: 3px solid var(--sea); outline-offset: 3px; border-radius: 6px; }
 html:has(.demo-views) { scroll-padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
 /* the guide on a phone: the article never runs off the screen (a wide table scrolls inside itself), and the side
