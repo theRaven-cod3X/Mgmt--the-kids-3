@@ -344,10 +344,10 @@ EOF
     case "$page" in
       kids)
         names="${5:-}"; file=kids; shop_target="${8:-}"
-        extra="/kids-talk.html /pip-books.html /animals.js /world.js /garden-board.js /garden-saves.js /fredoka.woff2 /nunito.woff2" ;;
+        extra="/kids-talk.html /pip-books.html /animals.js /world.js /garden-board.js /garden-saves.js /youth-arcade.js /fredoka.woff2 /nunito.woff2" ;;
       teens)
         names="${6:-}"; file=teens; shop_target="${9:-}"
-        extra="/teens-talk.html /stations.js /fredoka.woff2 /nunito.woff2" ;;
+        extra="/teens-talk.html /stations.js /youth-arcade.js /fredoka.woff2 /nunito.woff2" ;;
       shop) names="${7:-}"; file=shop; extra="" ;;
       shop-kids|shop-teens)
         if [ "$page" = shop-kids ]; then names="${8:-}"; else names="${9:-}"; fi
@@ -415,6 +415,17 @@ EOF
 		file_server
 	}
 EOF
+    # Only the two boards share the five local games. No other public file is
+    # reachable here, including the adult entry, account client and service worker.
+    if [ "$page" = kids ] || [ "$page" = teens ]; then
+      cat << 'EOF'
+	@arcade path /arcade.js /arcade.css /arcade-rules.js /arcade-progress.js /arcade-art.js /arcade-classics.js /arcade-falling.js /arcade-falling.css /arcade-beat.js /arcade-beat.css /arcade-mail.js /arcade-mail.css /arcade-comet.js /arcade-comet.css /arcade-seed.js /arcade-seed.css
+	handle @arcade {
+		root * /opt/game/current/public
+		file_server
+	}
+EOF
+    fi
     if [ "$page" = kids ]; then
       render_library_route
     fi

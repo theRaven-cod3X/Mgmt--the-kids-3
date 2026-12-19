@@ -4,6 +4,8 @@ const assert = require('node:assert/strict');
 const { existsSync } = require('node:fs');
 const { join } = require('node:path');
 const { chromium } = require('playwright');
+// Same exact files Caddy shares with the two boards, never the adult entry point.
+const arcadeAsset = /^\/arcade(?:(?:-(?:falling|beat|mail|comet|seed))?\.(?:css|js)|-(?:rules|art|classics|progress)\.js)$/;
 
 const mars = 'https://malign.io/';
 const stops = ['https://malign.me/', 'https://malign.tech/', 'https://gameoflife.digital/', 'https://gameoflife.digital/?slow=1'];
@@ -78,7 +80,8 @@ async function run() {
       const youth = url.origin === 'https://malign.me' || url.origin === 'https://malign.tech';
       if ((main || youth) && request.method() === 'GET' && /^\/(?:[\w.-]+\.(?:html|css|js|woff2|svg))?$/.test(url.pathname)) {
         const home = main ? 'index.html' : url.hostname === 'malign.me' ? 'kids.html' : 'teens.html';
-        const file = join(__dirname, '..', main ? 'crossroads' : 'playground', url.pathname.slice(1) || home);
+        const base = main ? 'crossroads' : arcadeAsset.test(url.pathname) ? 'public' : 'playground';
+        const file = join(__dirname, '..', base, url.pathname.slice(1) || home);
         if (existsSync(file)) return route.fulfill({ path: file });
       }
       if (request.isNavigationRequest() && stops.slice(2).includes(url.href)) {
