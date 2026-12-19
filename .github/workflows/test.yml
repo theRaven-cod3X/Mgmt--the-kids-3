@@ -1,20 +1,46 @@
-# Check code on every pull request and push to main. Deployment also needs separate release approval.
+# Check code on every pull request and branch push. Deployment also needs separate release approval.
 name: Tests
 on:
   push:
-    branches: [main]
+    branches: ['**']
   pull_request:
+    types: [opened, edited, synchronize, reopened, ready_for_review]
+  issue_comment:
+    types: [created, edited]
+  pull_request_review:
+    types: [submitted, edited]
+  pull_request_review_comment:
+    types: [created, edited]
 permissions:
   contents: read
 jobs:
+  privacy:
+    name: Publication privacy
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    if: github.event.deleted != true && (github.event_name != 'issue_comment' || github.event.issue.pull_request)
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 22
+      - run: node scripts/publication-check.mjs --event
+      - if: github.event_name == 'push' || github.event_name == 'pull_request'
+        run: node --test test/no-secrets.test.js test/publication.test.js
   test:
     # Node 22 is what the server runs. This job has to pass.
     name: Tests (Node 22)
+    if: github.event_name == 'pull_request' || (github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/release-candidate/')))
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: 22
       - name: Check all 34 translations
@@ -26,11 +52,14 @@ jobs:
     # comments (JSDoc), so nothing is compiled and players download the same files. Tooling only: no runtime
     # dependency.
     name: Types (strict TypeScript, no build)
+    if: github.event_name == 'pull_request' || (github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/release-candidate/')))
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: 22
       - run: npm install --no-save --no-audit --no-fund typescript@6 @types/node@22
@@ -38,11 +67,14 @@ jobs:
         run: npm run typecheck
   node24:
     name: Tests (Node 24)
+    if: github.event_name == 'pull_request' || (github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/release-candidate/')))
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: 24
       - name: Test the game on the next Node

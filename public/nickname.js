@@ -56,7 +56,9 @@ const WHOLE = `ass fuk sex sexy anal anus tits boobs cock dick cum horny nude nu
   pula muie amk malaka γαμω puki gago puke lund malaya کیر کونی זונה сука đit đeo đu`.split(/\s+/).filter(Boolean);
 // Names that would pretend to be the game, its characters or its staff.
 const RESERVED = ['beep', 'pip', 'admin', 'administrator', 'moderator', 'mod', 'staff', 'support', 'official', 'system', 'root',
-  'violentnight', 'violent night', 'violetnight', 'violet night', 'fangoria', 'rtpp', 'chatgpt', 'openai', 'gameoflife'];
+  'violentnight', 'violent night', 'violetnight', 'violet night', 'fangoria', 'rtpp',
+  // verdictOn also matches the joined letters of dotted signatures and spaced titles.
+  'rptp', 'pipthebotllm', 'silentnightx', 'chatgpt', 'openai', 'gameoflife'];
 
 // Real words and places that happen to contain a root.
 const ALLOW = ['scunthorpe', 'penistone', 'matsushita', 'shitake', 'shiitake', 'pussycat', 'pussywillow'];

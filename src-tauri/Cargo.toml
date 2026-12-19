@@ -1,8 +1,8 @@
 [package]
 name = "violent-night"
 version = "0.1.0"
-description = "Violet Night: a prediction game built on Conway's Game of Life"
-authors = ["RTPP"]
+description = "PIP the Bot LLM: a prediction game built on Conway's Game of Life"
+authors = ["R.P.T.P"]
 license-file = "../LICENSING.md"
 repository = "https://github.com/theRaven-cod3X/mgmt--the-kids-3"
 edition = "2021"

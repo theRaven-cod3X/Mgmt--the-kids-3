@@ -3,7 +3,7 @@
 #   Now, by hand:   game-backup
 #   What it did:    journalctl -u game-backup -n 20
 [Unit]
-Description=Violent Night: save a copy of the database
+Description=PIP the Bot LLM: save a copy of the database
 
 [Service]
 Type=oneshot

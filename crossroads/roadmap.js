@@ -64,7 +64,7 @@ const RAW = [
     owner: 'The Founder', ownerProvisional: false, dependsOn: [], needs: [],
     window: { from: '2026-12-12', to: '2026-12-12', text: '12 December 2026', provisional: false },
     doneWhen: 'A stranger can read the first screen of the README and say what the game is.',
-    status: 'verified', evidence: ['README.md', 'docs/MANUAL.md', 'ai/CONVERSATION.md'], carried: [],
+    status: 'verified', evidence: ['README.md', 'docs/MANUAL.md', 'ai/HANDOVER.md'], carried: [],
   },
   {
     id: '02', role: 'Build the foundation and set up ownership.', phase: 'A0', versions: ['A0'],
@@ -76,7 +76,7 @@ const RAW = [
     window: { from: '2026-12-12', to: '2026-12-14', text: '12 to 14 December 2026', provisional: false },
     doneWhen: 'The whole game runs from a fresh copy of the code with one command, and every role (player, member, senator, Founder) is written down.',
     status: 'verified', evidence: ['package.json', 'server/server.js', 'deploy/vps-setup.sh', 'GOVERNANCE.md', 'LICENSING.md', 'docs/CHARTER.md'],
-    carried: [{ what: 'Create the privacy@gameoflife.digital mailbox and read it: the privacy notice already names RTPP and that address.', to: '07', owner: 'The Founder' }],
+    carried: [{ what: 'Create the privacy@gameoflife.digital mailbox and read it: the privacy notice already names R.P.T.P and that address.', to: '07', owner: 'The Founder' }],
   },
   {
     id: '03', role: 'Test the riskiest assumption.', phase: 'A0', versions: ['A0'],
@@ -98,7 +98,7 @@ const RAW = [
     owner: 'The coding agent', ownerProvisional: false, dependsOn: ['03'], needs: [],
     window: { from: '2026-12-13', to: '2026-12-14', text: '13 to 14 December 2026', provisional: false },
     doneWhen: 'Every request the Founder made about the way in is done and written down in the conversation log.',
-    status: 'verified', evidence: ['ai/CONVERSATION.md', 'public/handbook.js', 'docs/HANDBOOK.md'],
+    status: 'verified', evidence: ['ai/HANDOVER.md', 'public/handbook.js', 'docs/HANDBOOK.md'],
     carried: [{ what: 'Hear real players, not only the Founder: their first words after a game.', to: '07', owner: 'The Founder and the coding agent' }],
   },
   {
@@ -251,7 +251,7 @@ export const NEXT_ACTIONS = Object.freeze(ACTIONS.map((a) => Object.freeze(a)));
 const BLOCKING = [
   { what: 'The registration of gameoflife.digital is not finished.', blocks: '07', owner: 'The Founder' },
   { what: 'The VPS is not set up yet, so no site is live.', blocks: '07', owner: 'The Founder' },
-  { what: 'The privacy notice names RTPP and privacy@gameoflife.digital, as the GDPR asks (Article 13), but the mailbox does not exist yet. The owner must create it before launch.', blocks: '07', owner: 'The Founder' },
+  { what: 'The privacy notice names R.P.T.P and privacy@gameoflife.digital, as the GDPR asks (Article 13), but the mailbox does not exist yet. The owner must create it before launch.', blocks: '07', owner: 'The Founder' },
   { what: 'GitHub Discussions is off, so the ideas corner that Pip’s shop sends grown-ups to does not exist yet. The owner must switch it on (Settings, General, Features, Discussions); the coding session could not.', blocks: '07', owner: 'The Founder' },
 ];
 export const BLOCKERS = Object.freeze(BLOCKING.map((b) => Object.freeze(b)));

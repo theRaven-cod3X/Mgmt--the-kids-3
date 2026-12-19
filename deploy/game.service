@@ -5,7 +5,7 @@
 # The code is in /opt/game/current, a link that game-deploy points at the live release. The code belongs to
 # root, so the game can read its own code but can never change it.
 [Unit]
-Description=VIOLET NIGHT, the game server
+Description=PIP THE BOT LLM, the game server
 After=network.target
 # Nothing deployed yet? Then wait quietly instead of failing every two seconds.
 ConditionPathExists=/opt/game/current/server/server.js

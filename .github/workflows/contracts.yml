@@ -21,7 +21,9 @@ jobs:
       run:
         working-directory: contracts
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
       - name: Rust 1.81 with the wasm target
         run: rustup toolchain install 1.81 --profile minimal --target wasm32-unknown-unknown && rustup default 1.81
       - name: Test the contracts
@@ -37,7 +39,7 @@ jobs:
       - name: Check it as a chain would
         if: github.event_name == 'workflow_dispatch'
         run: cargo install cosmwasm-check --version 1.5.11 --locked && cosmwasm-check artifacts/*.wasm
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: github.event_name == 'workflow_dispatch'
         with:
           name: contracts-wasm

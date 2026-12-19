@@ -6,7 +6,7 @@ The aim of this project is to be as open as open source can be. Rather than pick
 
 ## The grant
 
-Copyright (c) 2026 Violent Night contributors.
+Copyright (c) 2026 PIP the Bot LLM contributors.
 
 You may use, copy, modify, publish and distribute this software, in whole or in part, under the terms of **any licence that the Open Source Initiative lists as approved** at <https://opensource.org/licenses>, whichever you choose.
 
@@ -26,7 +26,7 @@ The software is provided "as is", without warranty of any kind, to the extent th
 
 - It makes the code compatible with almost any open-source project, because the person combining the code can choose a licence that fits.
 - It does **not** keep changes open. Someone may choose a permissive licence such as MIT and keep their changed version to themselves. A copyleft licence alone, such as the AGPL, is the way to prevent that; this project has chosen the widest freedom instead.
-- It covers everything in this repository: the code, the texts, the translations and the drawings (which are part of the code files). It does not give anyone the right to use the names "Violent Night" and "Fangoria" or the character Pip as their own brand.
+- It covers everything in this repository: the code, the texts, the translations and the drawings (which are part of the code files). It does not give anyone the right to use the names "PIP the Bot LLM" and "Fangoria" or the character Pip as their own brand.
 
 ## Open questions for a lawyer
 

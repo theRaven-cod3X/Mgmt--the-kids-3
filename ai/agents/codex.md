@@ -1,6 +1,28 @@
 # Codex review notes
 
-16 December 2026. Baseline main at bdc1186. VIOLET NIGHT is the public name. Preserve Silent Night X on Play,
+## 19 December 2026 · Rename and privacy follow-up
+
+Start from the rewritten history in a fresh clone. Preserve the current project guides, seven dedications,
+art, signature, published editions, package ID and protocol labels. The earlier privacy proposal also
+removed entire directories. Only its applicable controls belong in this review.
+
+The review combines publication checks, reserved names, signed release checks, a separate DAO approval,
+forum retention, public day precision, book disclosures and isolated Android signing. Use synthetic
+players for handbook screenshots. Keep credentials, backup bundles and personal search terms outside Git.
+Check [publication privacy](../../docs/IDENTITY.md) locally before any public activity. Historical commit
+messages still include session links. Keep automated PRs off. Do not copy URLs into reports or mix old
+checkouts with the rewritten one. Host configuration, a private library restore and formal release approval
+are separate operator steps. No deployment took place.
+
+Public dates use UTC days. Installed apps that expect short page links can use an in-memory
+handle for up to 15 minutes. Keep exact times in the signed-in download, which now streams
+all the player's games. Keep the 5,000-game cap on badge previews. Run all CI checks on a
+protected release-candidate branch before publishing the reviewed SHA to main. A forced
+deployment retry requires that full SHA, both approvals and the Charter wait.
+
+## Earlier reviews
+
+16 December 2026. Baseline main at bdc1186. PIP THE BOT LLM is the public name. Preserve PIP the Bot LLM on Play,
 the app identifier, signing formats, DAO editions and book fingerprints. Keep the game and accounts on the
 adult site. No uploads from youth sites, tracking, paid features for youth, or external media on their pages.
 
@@ -125,7 +147,7 @@ With Chromium and Playwright installed outside the project, run each of the opti
 with Node: `scripts/check-sharing.cjs`, `scripts/check-shared-device.cjs`, `scripts/check-offline.cjs` and
 `scripts/check-installed.cjs`. The install check needs Chromium with the PWA automation API.
 They use synthetic profiles or a local server. Run the normal Node suites, strict TypeScript and
-`node scripts/untranslated.mjs --check` as well. A review build of Silent Night X uses a separate
+`node scripts/untranslated.mjs --check` as well. A review build of PIP the Bot LLM uses a separate
 test certificate. It cannot update a production installation. Test on a separate ARM64 device or
 emulator without a production profile. The release hold and DAO procedure above remain in effect.
 

@@ -21,6 +21,7 @@ Welcome! 👋 This game belongs to everyone who plays it. You do not need to kno
 - Small pull requests, one thing each, with a test when you change rules, the API or anything about security. Change what is stored? Update docs/MANUAL.md section 5 in the same pull request: players are promised exactly what is written there.
 - `public/nickname.js` and its test list rude words on purpose (the nickname filter); do not open them with small children.
 - Look for `good first issue`, `help wanted`, `translation`, `accessibility`.
+- Run the [publication checks](docs/IDENTITY.md) locally before sharing anything. Use a project-only identity, a GitHub no-reply address and UTC dates. Review the raw Markdown for hidden attribution, private comments and session links. Keep automated public PR creation off.
 - Security problems go **privately** to the maintainers: see `SECURITY.md`. Never in a public issue.
 
 ## How decisions are made

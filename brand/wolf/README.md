@@ -1,8 +1,8 @@
-# The wolf: RTPP's mark
+# The wolf: R.P.T.P's mark
 
 A wolf's head, front on, drawn in square cells: the same cells the Game of Life is made of. Grey fur in three
 shades, a white ruff and muzzle, amber eyes, and the night blue of Pip's sky behind it. It is the mark in the footer
-of Pip's pages, next to the signature RTPP 🙏❤️.
+of Pip's pages, next to the signature R.P.T.P 🙏❤️.
 
 The drawing lives as rows of letters in [`scripts/wolf.mjs`](../../scripts/wolf.mjs): one letter a cell, the left
 half and the middle drawn, the right half its mirror. The script writes the picture.
@@ -40,4 +40,4 @@ that checks every promise.
 The drawing is original and was made for this project, cell by cell. It does not copy any team, brand, film, book
 or game wolf.
 
-RTPP 🙏❤️
+R.P.T.P 🙏❤️

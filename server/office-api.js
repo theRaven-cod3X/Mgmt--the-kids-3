@@ -36,7 +36,7 @@ const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
  * The words a Cosmos wallet signs to open the back office: which site, and until when.
  * @param {string} address @param {string} nonce @param {{ uri?: string, issuedAt?: string, expiresAt?: string }} [at]
  */
-export const officeMessage = (address, nonce, at = {}) => ['Violent Night back office', 'I want to sign in to the back office with this wallet.', `Address: ${address}`, `Nonce: ${nonce}`,
+export const officeMessage = (address, nonce, at = {}) => ['PIP the Bot LLM back office', 'I want to sign in to the back office with this wallet.', `Address: ${address}`, `Nonce: ${nonce}`,
   ...whereAndWhen(at), 'Signing this costs nothing and moves no funds.'].join('\n');
 
 /**
@@ -215,7 +215,7 @@ export function createOfficeApi({ office, store, guardian, send, bodyOf, tooMany
       if (challenges.size >= 2000) challenges.delete(/** @type {string} */ (challenges.keys().next().value));
       const nonce = randomBytes(12).toString('hex'), at = now(), expires = at.getTime() + CHALLENGE_MS;
       const message = w.kind === 'eth'
-        ? siweMessage({ domain, address: /** @type {string} */ (checksumAddress(w.address)), statement: 'Sign in to the Violent Night back office. Signing costs nothing and moves no funds.',
+        ? siweMessage({ domain, address: /** @type {string} */ (checksumAddress(w.address)), statement: 'Sign in to the PIP the Bot LLM back office. Signing costs nothing and moves no funds.',
           uri: `https://${domain}/office.html`, nonce, issuedAt: at.toISOString(), expiresAt: new Date(expires).toISOString() })
         : officeMessage(w.address, nonce, { uri: `https://${domain}/office.html`, issuedAt: at.toISOString(), expiresAt: new Date(expires).toISOString() });
       challenges.set(nonce, { address: w.address, kind: w.kind, message, expires });

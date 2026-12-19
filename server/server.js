@@ -10,8 +10,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRun, createWorld, mosaic, newGameId, place, placeContinued, sizes, MAX_LEVEL, TEAMS, colorOf, endState, fromDigits, shrinkLevels } from '../public/life.js';
 import { gamingProfile } from './gaming-profile.js';
-import { worldPreview } from './world-preview.js';
-import { measureWorld } from './world-measurements.js';
+import { accountWorlds, downloadAccount } from './account-export.js';
+import { galleryPage } from './game-pages.js';
+import { galleryCursor } from './gallery-cursor.js';
 import { worldFacts } from '../public/traits.js';
 import { accessPolicy, firebaseAccess } from './firebase-access.js';
 import { APP_ORIGINS, adultOrigin, adultSurface } from './adult-origin.js';
@@ -37,7 +38,7 @@ import { addressBytes, withPrefix } from '../public/bech32.js';
 import { createSqliteStore } from './storage/sqlite.js';
 import { createNicknameAi, createNicknameGate } from './nickname.js';
 import { createAccounts, createGoogleVerifier, createTurnstile, verdictSigner } from './auth.js';
-import { daoMessage, dayLedger, gameProof, merklePath, verifyMerklePath, verifyWalletSignature } from './dao.js';
+import { daoMessage, dayLedger, dayProof, gameProof, merklePath, verifyMerklePath, verifyWalletSignature } from './dao.js';
 
 /** @typedef {import('node:http').IncomingMessage} ServerRequest */
 /** @typedef {import('node:http').ServerResponse} ServerReply */
@@ -230,6 +231,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
   if (pipGrant && !lastingSecret) throw new Error('Testnet chat grants require a lasting ACCOUNT_SECRET.');
   if (firebase && !lastingSecret) throw new Error('Firebase Auth requires a lasting ACCOUNT_SECRET.');
   const accountSecret = lastingSecret ? givenSecret : randomBytes(32).toString('hex');
+  const cursor = galleryCursor(accountSecret);
   const verdicts = verdictSigner(accountSecret);
   const accounts = createAccounts({ store, secret: accountSecret, now });
   // Request limiting keeps addresses in memory for a minute. They are never written to storage or a log.
@@ -489,7 +491,8 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
   /** @param {string | null | undefined} name @param {Hidden} h @returns {string | null} */
   const shownName = (name, h) => (name && !h.names.has(nameKey(name)) ? name : null);
   /** @param {Game} g @param {Hidden} h */
-  const publicRow = (g, h) => ({ id: g.id, guess: g.guess, alive: g.alive, right: g.right, generations: g.generations, levels: g.levels, createdAt: g.createdAt,
+  const publicRow = (g, h) => ({ id: g.id, guess: g.guess, alive: g.alive, right: g.right, generations: g.generations, levels: g.levels, createdAt: g.createdAt.slice(0, 10),
+    ...(g.createdAt.length > 10 && g.proof === gameProof(g) ? { legacyProof: true } : {}),
     proof: g.proof, crypto: g.crypto, name: g.isPublic ? shownName(g.publicName, h) : null, userId: g.isPublic ? g.userId : null,
     level: g.level, size: g.size, parent: g.parentId, team: g.team });
   // The gallery: big worlds come shrunk to 32 x 32 and without their drawings; one game in full comes with both, and how it ended.
@@ -616,7 +619,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
         tag, value: oneOf(VALUES, answers.value), crypto: !!wallet, isPublic: !!publicName, publicName,
         parentId: parent ? parent.id : null, level, size, team, userId, end: endState(run),
       };
-      game.proof = gameProof(game);
+      game.proof = dayProof(game);
       // Share is a per-result action in the adult game. An age answer is optional.
       const facts = worldFacts(run, start);
       if (signedIn && site && (origin === site || APP_ORIGINS.has(origin))) {
@@ -649,12 +652,16 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
     }
 
     // The gallery, newest first. ?kinds=crypto,public shows only games from wallet players, public profiles, or either.
-    // Worlds hidden by reports are left out; the next page still starts after the last game read.
+    // A precise, user-selected cutoff would let callers narrow down a game's time.
+    // Only whole days and authenticated cursors are valid public positions.
     if (parts[1] === 'mosaics' && parts.length === 2 && req.method === 'GET') {
-      const before = url.searchParams.get('before') || '9999';
-      const kinds = String(url.searchParams.get('kinds') || '').split(',').filter((k) => k === 'crypto' || k === 'public');
-      const games = await store.listGames({ before, limit: 24, kinds }), h = await hiddenNow();
-      return send(res, 200, { mosaics: games.filter((g) => !h.worlds.has(g.id)).map((g) => listed(g, h)), next: games.length === 24 ? games[23].createdAt : null });
+      const before = url.searchParams.get('before');
+      const position = !before || before === '9999' ? {} : calendarDay(before) ? { before } : cursor.open(before);
+      if (!position) return send(res, 400, { error: 'Invalid gallery position.' });
+      const kinds = [...new Set((url.searchParams.get('kinds') || '').split(',').filter(k => k === 'crypto' || k === 'public'))];
+      const h = await hiddenNow();
+      const { games, next } = await galleryPage(store, { ...position, kinds }, h.worlds, () => res.destroyed);
+      return send(res, 200, { mosaics: games.map(g => listed(g, h)), next: cursor.seal(next, url.searchParams.get('paging') !== '2') });
     }
 
     if (parts[1] === 'mosaics' && parts.length === 3) {
@@ -837,33 +844,11 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
       const linked = !!(requireAccount && a.wallet && profile?.address === a.wallet);
       const summary = gamingProfile(a.gamingTotals, linked);
       if (parts[2] === 'profile') return send(res, 200, summary);
-      // A damaged optional record must never enter a preview or hide a
-      // player's original exportable game. Never expose a different tag's row.
-      /** @type {Map<string, NonNullable<ReturnType<typeof measureWorld>>>} */
-      const measurements = new Map();
-      const rows = (await store.gamesOf(a.tag)).filter(g => g.tag === a.tag).map(g => {
-        if (!g.worldFacts) return g;
-        const metrics = measureWorld(g);
-        if (!metrics) return { ...g, worldFacts: undefined };
-        measurements.set(g.id, metrics);
-        return g;
-      });
-      const preview = linked && profile ? worldPreview(rows, profile.address) : null;
-      if (parts[2] === 'worlds') {
-        // Only the fields used on the private player screen. Do not fetch an account
-        // download just to read a badge. One proof can appear in at most one history.
-        const roots = new Map(preview?.worlds.flatMap(w => w.metadata.history.map(proof => [proof, w.id])));
-        return send(res, 200, { worlds: rows.flatMap(g => g.worldFacts
-          ? [{ id: g.id, facts: g.worldFacts, root: roots.get(g.proof) ?? null }] : []) });
-      }
-      const games = rows.map((g) => ({ id: g.id, createdAt: g.createdAt, small: g.small, big: g.big, guess: g.guess, alive: g.alive, right: g.right,
-        generations: g.generations, levels: g.levels, team: g.team, level: g.level, size: g.size, parent: g.parentId, ageGroup: g.ageGroup, value: g.value,
-        wallet: g.wallet, public: g.isPublic, name: g.publicName, proof: g.proof,
-        ...(g.worldFacts ? { worldFacts: g.worldFacts, measurements: measurements.get(g.id) } : {}), ...(g.profileVersion ? { profileVersion: g.profileVersion } : {}) }));
-      return send(res, 200, { format: 'violent-night-account/v1', exportedAt: now().toISOString(), pipAllowance: pip.balance(a.id), gamingProfile: summary,
+      const wallet = linked && profile ? profile.address : null;
+      if (parts[2] === 'worlds') return send(res, 200, await accountWorlds(store, a.tag, wallet));
+      return downloadAccount(res, store, a.tag, wallet, { format: 'violent-night-account/v1', exportedAt: now().toISOString(), pipAllowance: pip.balance(a.id), gamingProfile: summary,
         account: { userId: a.userId, human: a.human, humanAt: a.humanAt, signsInWith: a.mfa, team: a.team ?? null, wallet: a.wallet ?? null, createdAt: a.createdAt, lastAt: a.lastAt },
-        ...(preview ? { worldPreview: preview } : {}),
-        games, dao: profile ? { address: profile.address, handle: profile.handle, name: profile.name, publicKey: profile.publicKey, joinedAt: profile.joinedAt } : null,
+        dao: profile ? { address: profile.address, handle: profile.handle, name: profile.name, publicKey: profile.publicKey, joinedAt: profile.joinedAt } : null,
         privacy: PRIVACY_CONTACT });
     }
     if (parts[1] === 'session' && parts.length === 2 && req.method === 'DELETE') {
@@ -1061,7 +1046,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
       };
       const h = await hiddenNow();
       /** @param {import('./types.js').Profile} p */
-      const shown = (p) => ({ address: p.address, handle: p.handle, name: shownName(p.name, h), joinedAt: p.joinedAt });
+      const shown = (p) => ({ address: p.address, handle: p.handle, name: shownName(p.name, h), joinedAt: p.joinedAt.slice(0, 10) });
       // Join (PUT) or leave (DELETE). The address in the path must be the one the signed challenge was made for.
       if (parts[2] === 'profiles' && parts.length === 4) {
         const address = parts[3], canonical = account(address);
@@ -1111,7 +1096,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
           const admin = url.searchParams.get('admin');
           return send(res, 200, { admin: admin && addressBytes(admin) ? admin : null, members: profiles.map((p) => ({ addr: withPrefix(p.address, prefix), weight: 1 })) });
         }
-        return send(res, 200, { format: 'violent-night-dao/v1', exportedAt: now().toISOString(), profiles: profiles.map((p) => ({ ...shown(p), publicKey: p.publicKey })) });
+        return send(res, 200, { format: 'violent-night-dao/v1', exportedAt: now().toISOString().slice(0, 10), profiles: profiles.map((p) => ({ ...shown(p), publicKey: p.publicKey })) });
       }
       return send(res, 404, { error: 'Not found.' });
     }
@@ -1217,7 +1202,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const pipLibrary = await openPipLibrary();
   createServer({ store, chain, adminToken, pipLibrary, pipGrant: createPipGrant(process.env), firebase: firebaseAccess(process.env), requireAccount: process.env.ALLOW_ANONYMOUS_GAMES !== '1', office, owners, viewers, guardian: null, postcardsOpen: false, oidc, forumVoice, forumErase, wallets, bookPasses, mintCheck,
     postcardDir: process.env.POSTCARD_DIR || path.join(ROOT, 'data', 'postcards') }).listen(port, '127.0.0.1', () => {
-    console.log(`Violet Night is running on http://localhost:${port} (storage: ${store.kind}${chain ? `, chain: ${chain.status().chainId}` : ''})`);
+    console.log(`PIP the Bot LLM is running on http://localhost:${port} (storage: ${store.kind}${chain ? `, chain: ${chain.status().chainId}` : ''})`);
     if (chain) chain.start();
   });
 }

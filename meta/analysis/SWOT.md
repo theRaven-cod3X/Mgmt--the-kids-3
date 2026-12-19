@@ -15,13 +15,13 @@ Strengths and weaknesses are about the project as it is. Opportunities and threa
 | A complete, written governance model (Charter as text and as tested code) with entrenched promises and guards against a captured vote. | Translations are AI-written, with no native review; the game's 332 waiting sentences are being translated into all 34 languages (in progress, merged before the commit), and Pip's places are English only. |
 | Zero runtime dependencies, one server, strict types, 279 tests, pull-based deploys with rollback. | The leaderboard is a toy: Life can be computed in advance, so prediction skill cannot be proven. |
 | A warm, consistent story (Pip, Beep, Mars to Earth, the zodiac journey) across five sites. | Revenue lines are all "coming soon": no books' text, no store, no confirmed prices. |
-| Open source, public from the start, with contribution forms ready. | The names carry risk (see threats), and the project has many names: Violent Night, Silent Night X, Fangoria, the Game of Life, malign. |
-| The EU's launch minimums are in the code: a DSA report path with receipts, a privacy notice naming RTPP, privacy@gameoflife.digital and every processor, keyboard play. | The DSA's statement of reasons to the maker (Art. 17) is not built, and the owner's review of reports is API-only. |
+| Open source, public from the start, with contribution forms ready. | Visitors may struggle to tell the project name, the game and the individual sites apart. Use *PIP the Bot LLM* for the project and app, and *Pip* for the character. |
+| The EU's launch minimums are in the code: a DSA report path with receipts, a privacy notice naming R.P.T.P, privacy@gameoflife.digital and every processor, keyboard play. | The DSA's statement of reasons to the maker (Art. 17) is not built, and the owner's review of reports is API-only. |
 | Play everywhere that breaks no rule: the season line, *Pip's twelve stations*, animal seeds and stickers, station puzzles, *Which animal comes next?*; no streaks (the result's streak badge was removed). | |
 
 | Opportunities | Threats |
 | --- | --- |
-| Christmas launch and the Lunar New Year give two natural moments to be talked about. | Trademark clashes (general knowledge, needs a search by a lawyer): "Violent Night" is also the title of a 2022 Hollywood film; "Fangoria" is a long-running horror magazine brand; "The Game of Life" is a well-known board game brand. |
+| Christmas launch and the Lunar New Year give two natural moments to be talked about. | The names used on the sites could conflict with existing trademarks. Ask a lawyer to review them before printing books or promoting the app. |
 | Conway's Game of Life has a lasting hobby and teaching community (general knowledge): forums, wikis of patterns, school maths and computing classes. | EU crypto rules (MiCA): the dukát, NFTs or any sale of signed copies as tokens could need a white paper or a licence. Legal advice is planned but not taken. |
 | Growing interest in privacy-respecting, ad-free games for families (general knowledge, not measured here). | DSA duties for user content (gallery drawings, nicknames, forum posts): the game's report path is built, but a person must answer it, the statement of reasons is missing, and the forum needs its own flags handled. |
 | The Cosmos ecosystem values app-chains and DAOs; a playable, fair-play app could be a showcase there. | The heroes page names living politicians; even as a dedication it can be read as political, in a project that wants to stay neutral. |
@@ -43,7 +43,7 @@ Strengths and weaknesses are about the project as it is. Opportunities and threa
 | --- | --- |
 | More play without tracking: soft optional sound, print-and-play paper quests. | Pressure to add "engagement" features that break the rules (streaks, rewards for coming back); one already slipped into the adults' game and was removed on 15 Dec. |
 | Schools and families looking for safe screen time (general knowledge). | A child following *Community* past the guardian's question. |
-| Paper quests from the README extend play off-screen. | The project's name ("Violent") may put parents off a children's site. |
+| Paper quests from the README extend play off-screen. | The letters LLM in the project name may suggest that children can start a live AI chat. Explain that Pip uses prepared answers on the children’s site. |
 
 ## Teenagers (malign.tech)
 
@@ -112,4 +112,4 @@ Strengths and weaknesses are about the project as it is. Opportunities and threa
 | Printed books and postcards as Christmas gifts that carry the game (general knowledge of gift seasons). | Consumer law, VAT and returns once selling starts. |
 | Signed copies as collectors' items tied to the founding story. | A 5,000,000 USD price per signed copy may be read as a joke or as speculation, and an NFT tie-in brings MiCA questions. |
 
-RTPP 🙏❤️
+R.P.T.P 🙏❤️

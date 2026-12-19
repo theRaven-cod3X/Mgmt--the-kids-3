@@ -14,7 +14,7 @@ const limits = Array.from({ length: MAX_LEVEL + 1 }, (_, level) => {
 });
 const core = new Set(['nav.play', 'start.practice', 'bar.prophecy', 'pip.talk', 'world.stations']);
 export const handbookBasics = [
-  'VIOLET NIGHT handbook', HANDBOOK.find(c => c.id === 'start')?.intro,
+  'PIP THE BOT LLM handbook', HANDBOOK.find(c => c.id === 'start')?.intro,
   ...Array.from(core, handbookText),
   'Game manual §2. The board wraps around. Life continues if any cell is alive at the limit. ' + limits.join(', '),
   'Approved FAQ', ...PIP_FAQ.map(({ question, answer }) => question + ' ' + answer),
@@ -67,7 +67,7 @@ const pages = [
 ].map(({ id, matches }) => ({ page: BOOK.find(p => p.id === id), matches }));
 const faq = PIP_FAQ.map(({ question }) => inEveryLanguage(question));
 const greetings = /^(?:hi|hello|hey|ahoj|čau|hallo|hola|salut|ciao|cześć|привет|where are you|what should i call you|what did you just say|who are you|are you an ai|tell me about yourself)(?: pip| \d+)?$/u;
-const basics = /\b(?:beep|violet night|gliders?|cells?|neighbours?|neighbors?|generations?|board size|game rules|rules of life)\b|^(?:what are the rules|rules|how (?:do i |to )?play(?: the game)?)$/u;
+const basics = /\b(?:beep|violet night|pip the bot llm|gliders?|cells?|neighbours?|neighbors?|generations?|board size|game rules|rules of life)\b|^(?:what are the rules|rules|how (?:do i |to )?play(?: the game)?)$/u;
 const generic = new Set(['nav.about', 'step.next', 'step.back', 'corner.close', 'corner.help', 'nav.play', 'start.practice', 'scene.play', 'scene.retry']);
 
 /** Extra matching excerpts, an empty string for a basic topic, or null when there is no source.

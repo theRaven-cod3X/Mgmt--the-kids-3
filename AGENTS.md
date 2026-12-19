@@ -3,11 +3,11 @@
 Instructions for every AI coding agent (Codex, Claude, Gemini, ChatGPT, Cursor and others). This file is the shared
 entry point; `CLAUDE.md` and `GEMINI.md` point here.
 
-**Violet Night** (Google Play: *Silent Night X*): a Conway's Game of Life prediction game, a DAO with its own coin (the
+**PIP the Bot LLM** (Google Play: *PIP the Bot LLM*): a Conway's Game of Life prediction game, a DAO with its own coin (the
 dukát), and Pip's sites for every age. Live since 15 December 2026 on one Hostinger VPS.
 
 ## Read first
-1. `ai/README.md`: the map, then `ai/RULES.md` (never break these), `ai/HANDOVER.md` (decisions and next steps), the end of `ai/CONVERSATION.md` (the owner's latest words), `ai/SECURITY.md`.
+1. `ai/README.md`: the map, then `ai/RULES.md` (never break these), `ai/HANDOVER.md` (decisions and next steps), `ai/SECURITY.md`.
 2. For crypto: `docs/WALLETS.md`, `docs/TOKENOMICS.md`, `docs/BRIDGE.md`, `docs/CHAIN.md`. For privacy: `docs/MANUAL.md` section 5 and `ai/RULES.md`.
 3. For hosting: `meta/hosting/README.md`.
 
@@ -24,7 +24,7 @@ before changing the existing project. Keep the youth sites account-free and offl
 - After changing `docs/CHARTER.md`, `docs/TOKENOMICS.md` or `docs/CHAIN.md`: `node scripts/dao-book.mjs` (a new DAO book edition), then write its change note in `public/dao/editions.json`.
 
 ## Never
-- Write, guess or ask for the owner's real name, e-mail or birth year. He signs as **RTPP 🙏❤️**.
+- Write, guess or ask for the owner's real name, e-mail, birth year, location, family or time zone, or copy the owner's messages verbatim into the repository. The owner signs as **R.P.T.P 🙏❤️**.
 - Put a private key, seed phrase, share, password or API key in the repository, a test, a log or a chat. Secrets live only in `/etc/game/*.env` on the server and on the owner's offline media. `test/no-secrets.test.js` enforces part of this.
 - Add a way to make, type or store a private key in the browser, the app or the server.
 - Track people: no fingerprinting, analytics, tracking cookies or access logs; no real-name fields. Only the optional 18+ Firebase sign-in window may ask for an e-mail address or phone number. Never store either in game records or logs.
@@ -33,7 +33,7 @@ before changing the existing project. Keep the youth sites account-free and offl
 - Add runtime npm dependencies or a build step.
 
 ## Commits
-Author `Claude <noreply@anthropic.com>` for Claude; other agents use their own bot identity, never a person's. End
+Author `Claude <noreply@anthropic.com>` for Claude; other agents use their own bot identity, never a person's. Commit with `TZ=UTC`. End
 messages with a `Co-Authored-By:` line naming the agent. Commit and push only when the owner asks.
 
 ## Your own notes

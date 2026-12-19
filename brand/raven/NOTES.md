@@ -3,7 +3,7 @@
 For the next round. Written by the worker who drew it ("Odin").
 
 ## Brief in one breath
-Profile picture for `theRaven-cod3X` on GitHub and X. Same world as Pip in VIOLET NIGHT: thick navy outlines (#1E2A44), flat fills, round friendly shapes, few colours. Shown in a circle, often at 40 and 20 px, on white, #0d1117 and black. Original, no text, no Pip, no protected symbols.
+Profile picture for `theRaven-cod3X` on GitHub and X. Same world as Pip in PIP THE BOT LLM: thick navy outlines (#1E2A44), flat fills, round friendly shapes, few colours. Shown in a circle, often at 40 and 20 px, on white, #0d1117 and black. Original, no text, no Pip, no protected symbols.
 
 ## Concepts tried (see `concepts.png`)
 1. **c1 stargazer bust**: big head in profile in front of a moon, looking up at a gold cell star. **Chosen.**

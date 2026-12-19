@@ -1,6 +1,6 @@
 # Putting the game on a Hostinger VPS
 
-This guide takes you from "I have a Hostinger account" to "I push to GitHub and the game is live a few minutes later".
+This guide covers a new server and later updates. Releases need an SSH-signed commit, a separate signed DAO adoption of that exact commit, and the Charter's waiting period.
 
 > **Read this first.** Nothing in this guide has been run on a real Hostinger VPS yet. The scripts were tested
 > on a computer that stands in for the server: the deploy script from start to finish, and the setup script
@@ -14,7 +14,10 @@ This guide takes you from "I have a Hostinger account" to "I push to GitHub and 
 you push to GitHub (branch main)
         |
         v   within about 5 minutes
-the server fetches the new commit
+the server fetches the new commit and DAO approval tags
+        |
+        v
+it checks both SSH signatures and the 3 or 14 day wait
         |
         v
 it runs the game's tests, as a user with no rights     -- tests fail: nothing changes, the game stays as it is
@@ -35,10 +38,9 @@ copy of the database every night.
 One rule holds everywhere: **nothing that arrives by a push ever runs as root.** The game runs as the user
 `game`, its tests run as the user `nobody`, and neither can change the code or read the secrets file.
 
-Be clear about what that rule does not cover: a commit that passes its own tests **is** the game a few minutes
-later, and the running game holds the secrets and the database. So whoever can push to `main` can reach the
-players' data. Protect the GitHub account as carefully as the Hostinger account: two-factor sign-in, a branch
-rule on `main`, and nobody else with write access.
+The live game holds secrets and player data. Protect GitHub and Hostinger with two-factor sign-in.
+Protect `main` against force pushes and require reviewed pull requests and signed commits. Protect the
+commit-signing and DAO keys separately. Root access can change the checks themselves.
 
 ## Before you start
 
@@ -96,22 +98,63 @@ On first login, compare the SSH host key fingerprint with the one from the Hosti
 
 *What you should see:* a line that ends in `#`, such as `root@srv123456:~#`. Everything below is typed there.
 
-### Step 4. Get the setup files, and read the script
+### Verified setup
 
+**Step 4 applies before every installation and update**, including `handover.sh`, `setup.py` and their
+dry runs as root. Start in a trusted administrator session outside the repository. Use a copy of these
+instructions reviewed independently of the checkout. Never give an assistant a private key or the root
+password. A self-check inside an untrusted script would already be too late.
+
+1. Obtain the exact 40-character commit ID from the independently reviewed release record. Confirm the
+   DAO decision for that commit and review all changes to privileged scripts and service units.
+2. Follow [Only signed commits go live](#only-signed-commits-go-live) to create the two public trust
+   lists off the server. Transfer them privately and compare public key fingerprints over an independent
+   trusted channel. Install `/etc/game/allowed_signers` and `/etc/game/dao_approvers` as regular root-owned
+   files, mode `0600`. On a new machine create `/etc/game` as root, mode `0700`. Preserve an existing
+   protected directory and lists. Setup later permits group `game` to traverse this directory.
+3. On a fresh VPS, install `git` (2.34+), `openssh-client` and `python3` from the system packages.
+   Keep the timer paused on upgrades. Preserve the old `/root/game-setup` under a separate backup name.
+   The following check requires a fresh destination every time. Run it from a trusted root shell.
+
+```bash
+(
+  set -euo pipefail
+  cd /root
+  umask 077
+  read -r -p 'Reviewed full commit ID: ' sha
+  [[ "$sha" =~ ^[0-9a-f]{40}$ ]]
+  [[ ! -e game-setup && ! -L game-setup ]]
+  for item in /etc/game /etc/game/allowed_signers /etc/game/dao_approvers; do
+    [[ -O "$item" && ! -L "$item" && "$(stat -c %a "$item")" =~ ^[0-7]*[0145][0145]$ ]]
+  done
+  for file in /etc/game/allowed_signers /etc/game/dao_approvers; do
+    [[ -f "$file" && -s "$file" ]]
+  done
+  clean_git=(env -i PATH=/usr/bin:/bin HOME=/nonexistent GIT_CONFIG_GLOBAL=/dev/null
+    GIT_CONFIG_NOSYSTEM=1 GIT_NO_REPLACE_OBJECTS=1 GIT_TERMINAL_PROMPT=0 /usr/bin/git
+    -c core.hooksPath=/dev/null)
+  "${clean_git[@]}" clone --no-checkout https://github.com/theRaven-cod3X/Mgmt--the-kids-3 game-setup
+  cd game-setup
+  "${clean_git[@]}" -c gpg.format=ssh -c gpg.ssh.program=/usr/bin/ssh-keygen \
+    -c gpg.openpgp.program=/bin/false -c gpg.x509.program=/bin/false \
+    -c gpg.ssh.allowedSignersFile=/etc/game/allowed_signers verify-commit "$sha" >/dev/null 2>&1
+  "${clean_git[@]}" checkout --quiet --detach "$sha"
+  [[ "$("${clean_git[@]}" rev-parse HEAD)" == "$sha" ]]
+  "${clean_git[@]}" diff --quiet --no-ext-diff "$sha" --
+  extra="$("${clean_git[@]}" ls-files --others)"
+  [[ -z "$extra" ]]
+  printf 'Verified setup checkout %s\n' "$sha"
+)
 ```
-apt-get update && apt-get install -y git
-git clone https://github.com/theRaven-cod3X/mgmt--the-kids-3 /root/game-setup
-```
 
-*What you should see:* `Cloning into '/root/game-setup'...` and no error.
-
-Now read the script you are about to run as root. It is long, but it is written to be read:
-
-```
-less /root/game-setup/deploy/vps-setup.sh
-```
-
-(Space goes down a page, `q` leaves.) It should do what this guide says and nothing else.
+**Stop unless the final line confirms the exact reviewed ID.** Keep the checkout root-only, untouched
+and separate from settings, keys and generated files. Run
+`bash /root/game-setup/deploy/game-deploy.sh --check-trust` to check both lists before continuing. `vps-setup.sh` checks the signature and rebuilds
+a temporary Git index to check the tree again, including ignored extras. Setup changes the host and may
+restart services even with `AUTO_DEPLOY=0`. That setting controls the timer only. Confirm the maintenance
+window, rollback and the verified library restore before Step 5. Test key login in a second session
+before setup enables [SSH hardening](#log-in-with-a-key-not-a-password). When recovering from
+[rewritten history](#recovery-after-a-history-rewrite), follow the extra checks below.
 
 ### Step 5. Run the setup
 
@@ -124,15 +167,22 @@ sudo python3 /root/game-setup/deploy/setup.py --dry-run \
   --crossroads "malign.io www.malign.io" --kids "malign.me www.malign.me" \
   --teens "malign.tech www.malign.tech" --shop "malign.shop www.malign.shop" \
   --forum forum.gameoflife.digital --wiki wiki.gameoflife.digital \
-  --wallets /root/wallets-public.json --owner-wallets 0xYourMetaMaskAddress
+  --wallets /root/wallets-public.json
 ```
 
-Then the same line without `--dry-run`. The same settings can live in a JSON file (`--config settings.json`, the
+After approval, repeat without `--dry-run`. On an existing server with automatic deployment paused,
+start the command with `sudo AUTO_DEPLOY=0 HARDEN_SSH=0 python3` to preserve the pause and SSH access.
+The same settings can live in a JSON file (`--config settings.json`, the
 names without the dashes). `--wallets` takes only the public file that `tools/wallets/wallets.py` made on your own
 offline computer (docs/WALLETS.md); the script refuses a file with anything that looks like a secret in it, checks
 every address and proof twice (Python and Node), and installs it as `/etc/game/wallets.json`. Leave out what you do
 not want yet and run it again later. It calls the two scripts below, so the rest of this guide still describes what
 happens.
+
+Optional owner sign-in uses `--install-owner-wallets` only when explicitly requested. Privately provision
+`/etc/game/owner-wallets` as a regular root-owned file, mode `0600`, with one line of comma-separated
+public addresses for dedicated, never funded signing keys. Keep the addresses out of chat, Git, command
+arguments and setup JSON. Omit the flag to preserve existing settings.
 
 **Step by step** (only the game and, with the extra names, Pip's sites):
 
@@ -152,7 +202,7 @@ It takes a few minutes and tells you what it is doing in 12 steps:
 8. the Caddy configuration for your names
 9. the firewall: only SSH and the web get in
 10. automatic security updates
-11. SSH login (left alone, see Part 5)
+11. SSH login (keys only by default when a personal key is installed, see Part 5)
 12. the first deploy, and everything switched on
 
 *What you should see at the end:*
@@ -163,7 +213,9 @@ The setup is done and the game is running on this server.
 ============================================================
 ```
 
-followed by your site's addresses and a short list of commands.
+Check the exact live commit in Step 6. An older release can still be healthy while the new commit waits
+for a signed vote or the Charter's delay. On a new server this wait can leave the game offline until
+the next eligible deployment. A successful fetch alone does not confirm a release.
 
 If it stops with `STOPPED`, read the lines just above it: it says which step and which command failed. Nothing
 is lost. Fix the cause and run the same command again. **The script is safe to run twice**: it never
@@ -181,7 +233,7 @@ game-deploy --status
 
 ```
 Live:        1a2b3c4d...           (a long row of letters and digits: the commit that is live)
-Auto-deploy: on. A push to 'main' goes live by itself within about 5 minutes.
+Auto-deploy: on. Checks for an eligible release every 5 minutes.
 The game:    running
 It answers:  yes (http://127.0.0.1:8080/api/config)
 ```
@@ -235,7 +287,7 @@ One VPS carries everything: the game with its backend, the crossroads page, and 
 | malign.tech (and www) | Pip's workshop: the Game of Life for teenagers. Plain files, nothing kept or sent | `TEENS` |
 | malign.shop (and www) | Pip’s shop entrance. Kids and teens go to their own idea boxes. Adults and seniors go through Mars. | `SHOP` |
 
-In the DNS of each domain (at Hostinger or wherever the domain is kept) add an `A` record for the name and for `www`, both pointing at the server’s address. Review the full list and setup plan with the following commands.
+In the DNS of each domain (at Hostinger or wherever the domain is kept) add an `A` record for the name and for `www`, both pointing at the server’s address. Use the [verified setup](#verified-setup) checkout to review the full list and setup plan.
 
 ```
 cd /root/game-setup
@@ -317,7 +369,7 @@ can still reach their idea boxes at `/ideas.html`.
 3. Check both youth shop roots and their `/shop.html` bookmarks with scripts off. They should show only the
    idea box. Check that `/catalogue.html` and `/catalogue.js` both return 404 on the kids’ and teens’ sites,
    both youth shops and the neutral entrance. On the adult shop, both files should load and `/ideas.html`
-   should return 404. Verify the garden downloads, then restore the previous timer setting.
+   should return 404. Verify the garden downloads. Keep the timer off pending separate operational approval.
 4. If a rollback is needed, keep the restrictive Caddy rules active. An older release may leave the shops
    unavailable. Restoring the previous unrestricted file server would expose the mixed shop again.
 
@@ -373,7 +425,7 @@ required checks. Daily limits reset at UTC midnight. Configure project budget al
 
 ### Firebase sign-in and game storage
 
-Follow [Firebase for VIOLET NIGHT](FIREBASE.md) to verify both registrations, enable adult sign-in and check
+Follow [Firebase for PIP THE BOT LLM](FIREBASE.md) to verify both registrations, enable adult sign-in and check
 the EU game database. Each feature has its own settings. Preserve the existing account secret and keep
 the current game store until migration and restore have been verified.
 
@@ -457,24 +509,25 @@ curl -s -H @<(printf 'x-admin-token: %s' "$(grep '^ADMIN_TOKEN=' /etc/game/game.
 
 ## Part 3: Day to day
 
-**Push to GitHub, branch `main`. That is all.** Within about 5 minutes the server has fetched the commit,
-run the tests, and made it live. The GitHub page of the repository shows a green tick or a red cross next to
-the commit: the same tests, run by GitHub.
+When enabled, the server checks `main` and the DAO tags every five minutes. It waits for the required
+signatures and the Charter's delay before running release tests. Check the live SHA after each change.
 
 | What you want | Type this on the server |
 | --- | --- |
 | What is live, and is it well? | `game-deploy --status` |
-| Make the newest commit live now, without waiting | `game-deploy` |
+| Check the newest commit now and deploy if eligible | `game-deploy` |
 | Go back to the version before | `game-deploy --rollback` |
 | What did the game say? | `journalctl -u game -n 50` |
 | What did the deploys do? | `journalctl -u game-deploy -n 50` |
 | Restart the game | `systemctl restart game` |
 | Switch auto-deploy off | `systemctl disable --now game-deploy.timer` |
-| Switch auto-deploy on | `systemctl enable --now game-deploy.timer` |
+| Switch auto-deploy on after separate approval | `systemctl enable --now game-deploy.timer` |
 
 ### When a commit does not go live
 
-The server refuses a commit in three cases. In each of them the game keeps running as it was.
+Missing or unsafe trust files block releases. An unsigned commit goes on hold. Missing DAO approval
+or an unfinished wait leaves the candidate pending. `--force` cannot skip these checks. Other causes
+of a hold include the following.
 
 - **Its tests fail.** `journalctl -u game-deploy -n 60` shows the end of the test output; all of it is in
   `/var/lib/game-deploy/last-test.log`.
@@ -486,8 +539,35 @@ The server refuses a commit in three cases. In each of them the game keeps runni
 The refused commit is put **on hold**: the server does not try it again every 5 minutes. `game-deploy --status`
 shows it. Then either:
 
-- push a new commit with the fix, and it goes live by itself, or
-- run `game-deploy --force` to try the very same commit again (also the way to say yes to a rewritten history).
+- sign a new commit with the fix and obtain approval for its exact ID, or
+- retry a reviewed, held release with `game-deploy --force --expect="${sha:?Set the reviewed release ID}"` after fixing the cause.
+  Supply the exact 40-character ID from the approved release record. If the branch has moved, stop.
+
+### Recovery after a history rewrite
+
+1. Keep automatic deployment disabled and confirm the deploy service is idle. Use a fresh clone for
+   each contributor and administrator. Never push, merge or rebase a pre-rewrite clone. A server fetch
+   updates its bare mirror and may leave old objects, release directories and backups on disk. Keep
+   those private and retain the independent recovery copy until restoration has been tested.
+2. Verify backups, the [private book restore](../tools/library/README.md), Caddy routing and the exact
+   new signed `main` release with its own signed DAO adoption. Old approvals cannot transfer to a new
+   commit. During the approved maintenance window use [Verified setup](#verified-setup) to install
+   reviewed tools with `AUTO_DEPLOY=0 HARDEN_SSH=0`. Setup pins its deployment attempt to the verified
+   checkout. A divergence hold can stop setup before later steps. Inspect `game-deploy --status`.
+3. Before accepting divergent history, confirm the installed tool supports `--expect`,
+   `game-deploy --check-trust` succeeds, `RUN_TESTS=1` is set and the hold is understood. In a trusted
+   administrator shell set `sha` to the approved full ID. The next command **can switch production**.
+
+   ```bash
+   game-deploy --force --expect="${sha:?Set the reviewed release ID}"
+   game-deploy --status
+   ```
+
+4. The ancestry check precedes the vote check. This authorized attempt may record the first sight
+   of the tag and exit successfully while the previous game is still live. The hold remains.
+   After the full 3- or 14-day wait, recheck all prerequisites and repeat the pinned attempt during
+   an authorized window. Confirm the full live ID, health and rollback readiness before resuming
+   any remaining setup. Re-enable the timer only with separate operational approval.
 
 ### Going back
 
@@ -497,7 +577,7 @@ game-deploy --rollback
 
 *What you should see:* `Live now: 9f8e7d6c. The game answers.`
 
-The server stays on that older version until you push a new commit. Typing the same command again takes you
+Rollback rechecks the previous commit and approval against the local mirror and current trust files. A legacy unsigned release cannot be selected. Typing the same command again takes you
 forward again. The server keeps the last 5 versions; `--rollback` always goes to the one that was live before.
 
 A rollback changes the code, not the data. Games played in the meantime stay.
@@ -581,7 +661,7 @@ Robots try passwords on every server on the internet, all day. A key cannot be g
 1. On **your computer**, make a key. Hostinger accepts only the Ed25519 and ECDSA kinds, so:
 
    ```
-   ssh-keygen -t ed25519
+   ssh-keygen -t ed25519 -C game-login
    ```
 
    Press Enter to accept the place it offers. Give it a passphrase when it asks.
@@ -615,7 +695,13 @@ Robots try passwords on every server on the internet, all day. A key cannot be g
    Paste the line from point 2 on a line of its own, save, then `chmod 600 /root/.ssh/authorized_keys` and
    test again.
 
-5. Only when the test works, switch passwords off. On the server:
+5. After a successful test, use the [verified setup](#verified-setup) procedure before running setup.
+   A valid unrestricted personal key in root's authorized keys enables key-only SSH by default
+   (`PermitRootLogin prohibit-password`). Hostinger temporary keys, restricted entries and malformed keys
+   do not count. Existing hardening files and nonstandard authentication policies are left alone.
+   A working Tailscale session as a non-root user does not verify a root OpenSSH login.
+   Until direct login and the recovery console are tested, use `HARDEN_SSH=0` with `vps-setup.sh`
+   or `HARDEN_SSH=0 AUTO_DEPLOY=0 bash deploy/handover.sh go` in an approved setup session.
 
    ```
    HARDEN_SSH=1 bash /root/game-setup/deploy/vps-setup.sh
@@ -624,6 +710,9 @@ Robots try passwords on every server on the internet, all day. A key cannot be g
    *What you should see* near the end: `SSH login: keys only, no passwords`. If you have no key of your own on
    the server, the script changes nothing and says so. Keep the window open and try one more new login
    from your computer.
+
+Rotate the root password privately after setup, revoke temporary assistant access, and keep recovery
+access available. Confirm a fresh key login before closing the original session.
 
 Locked out anyway? The **Terminal** button in the Hostinger dashboard should still get you in. Undo it there:
 
@@ -642,49 +731,64 @@ rm /etc/ssh/sshd_config.d/00-game-hardening.conf && systemctl reload ssh
 
 ### Only signed commits go live
 
-By default, every commit pushed to `main` goes live within 5 minutes, by whoever pushed it. The game's user can
-read `/etc/game/game.env`, so a bad commit could read every secret in it. Several agents push to this repository,
-so it is worth closing: with a list of allowed signing keys, `game-deploy` makes a commit live only when it is
-signed by one of them. A push alone, by anyone, then changes nothing on the server.
+The signing key belongs on a trusted local machine. Use separate keys for login, releases and DAO
+approvals, with non-identifying key comments. On the respective authorized machines, create any missing
+keys once. Keep existing keys. Use passphrases and load signing keys into the local SSH agent when needed.
 
-1. **On your own computer, once:** make a signing key (or use the SSH key you already log in with) and tell git
-   to sign with it:
-   ```
-   ssh-keygen -t ed25519 -C "signing" -f ~/.ssh/signing_key
-   git config --global gpg.format ssh
-   git config --global user.signingkey ~/.ssh/signing_key.pub
-   git config --global commit.gpgsign true
-   ```
-2. **On the server, as root:** put the **public** half in the list (one line, nothing secret):
-   ```
-   echo "owner namespaces=\"git\" $(cat signing_key.pub)" > /etc/game/allowed_signers
-   chmod 644 /etc/game/allowed_signers
-   ```
-   Copy `signing_key.pub` there by hand (never the file without `.pub`). `game-deploy --status` now says
-   *Signatures: required*.
-3. **From then on,** the last commit on `main` must be yours, signed. Agents' work arrives in pull requests;
-   you merge them on your own computer with a signed merge commit (`git merge --no-ff -S <branch>`, then
-   `git push`). A merge made with GitHub's button is signed by GitHub, not by you, so it waits: the server says
-   *not signed by a key in /etc/game/allowed_signers* and puts it on hold until a signed commit comes.
+```bash
+ssh-keygen -t ed25519 -C game-release -f ~/.ssh/signing_key
+ssh-keygen -t ed25519 -C dao-approval -f ~/.ssh/dao_approver
+```
 
-`--force` does not skip the signature. To stop requiring it, delete `/etc/game/allowed_signers`. This check is
-in `game-deploy`, which a push never updates: run `vps-setup.sh` again by hand to install it (below).
+Create the public trust files in a private directory outside the clone. Each line contains a neutral role, `namespaces="git"`, key type
+and public key. Send only these files to the server using [Verified setup](#verified-setup).
+
+```bash
+umask 077
+awk '{print "release namespaces=\"git\"", $1, $2}' ~/.ssh/signing_key.pub > allowed_signers
+awk '{print "assembly namespaces=\"git\"", $1, $2}' ~/.ssh/dao_approver.pub > dao_approvers
+```
+
+In each fresh checkout set a public pseudonym and the corresponding GitHub no-reply address locally.
+Configure GitHub to keep e-mail private and block pushes exposing personal e-mail. Check the effective
+author, committer and tagger identity privately, including any shell overrides. Use UTC for every commit
+and tag. Keep the release and approval keys separate from everyday SSH access.
+After reviewing the pull request, merge locally from an up-to-date `main` with the signed release key.
+Replace the branch with the exact reviewed ref. Respect the protected branch's review and push rules.
+
+```bash
+git config --local user.name "${public_alias:?Set a public project alias}"
+git config --local user.email "${noreply:?Set the GitHub no-reply address}"
+git config --local gpg.format ssh
+git config --local user.signingkey ~/.ssh/signing_key.pub
+TZ=UTC git merge --no-ff -S origin/reviewed-branch
+git rev-parse HEAD
+```
+
+Review the signed merge locally with the [publication checklist](../docs/IDENTITY.md). After owner
+approval for publication, push the signed commit to a protected `release-candidate/` branch and
+verify the publication, Node 22, Node 24 and strict type checks against that exact SHA. A pull
+request test run can refer to a different merge commit. If the base moves, repeat the review and
+checks on the new signed merge. Submit the verified commit for the vote. Publish it unchanged through the
+protected workflow. If protection blocks the push, stop and resolve the workflow with the administrator.
+GitHub's merge button produces a different signature. There is no `ALLOW_UNSIGNED` override. Missing, empty, writable or overlapping trust lists block deployment.
 
 ### Only code the DAO approved goes live
 
-A signature says *who* made a change; it does not say the DAO wanted it. With a list of approver keys, `game-deploy`
-also asks for a **DAO approval**: a tag `dao/<proposal>` on the commit, signed by an approver key, and then waits the
-Charter's time after the vote (3 days for an ordinary decision, 14 for a change to the Charter), counted from when
-the server first saw the tag. The whole road, and how to write an approval, is in
-[docs/CHANGES-BY-VOTE.md](../docs/CHANGES-BY-VOTE.md).
+After adoption, the authorized approver follows [Changes by vote](../docs/CHANGES-BY-VOTE.md) with the
+separate approver key. Sign an annotated tag `dao/<proposal>` on the exact signed commit, using the
+documented six-line message including the blank line and `Result: adopted` with optional vote counts.
+Preserve the protocol's historical identifier. Keep the message file outside the repository.
 
-1. **On your own computer:** an approver key, kept apart from your commit-signing key (`ssh-keygen -t ed25519 -C
-   "dao-approver" -f ~/.ssh/dao_approver`).
-2. **On the server, as root:** `echo "assembly namespaces=\"git\" $(cat dao_approver.pub)" > /etc/game/dao_approvers`,
-   `chmod 644 /etc/game/dao_approvers`, then run `vps-setup.sh` again so the new `game-deploy` is installed.
-   `game-deploy --status` now says *DAO votes: required*.
+```bash
+TZ=UTC git -c gpg.format=ssh -c user.signingkey="$HOME/.ssh/dao_approver.pub" \
+  tag -s "dao/$proposal" "$sha" -F "$HOME/approval.txt"
+git push origin "refs/tags/dao/$proposal"
+```
 
-`--force` does not skip the vote. `--rollback` still works: it goes back to a release that was live before.
+Use the approved proposal ID and the exact reviewed commit ID for `proposal` and `sha`. The 3-day
+ordinary or 14-day Charter wait starts at the later of the UTC vote count and the server's first sight
+of that signed tag. Keep the vote and tag available. `game-deploy --status` reports pending votes.
 
 ### The Hostinger account
 
@@ -699,13 +803,9 @@ A push to GitHub updates **the game**. It never updates the tools that run as ro
 `game-backup`, the service files, the Caddy configuration. That is on purpose: otherwise anyone who could
 change the repository could run commands as root on the server.
 
-When files in `deploy/` have changed and you want them on the server: look at the changes on GitHub first,
-then, on the server:
-
-```
-cd /root/game-setup && git pull
-bash /root/game-setup/deploy/vps-setup.sh
-```
+When privileged tools change, independently review the changes and repeat
+[Verified setup](#verified-setup) with the new signed ID. Use the freshly verified checkout in Step 5
+after the maintenance and release gates pass. Keep the prior checkout and backups available for recovery.
 
 It remembers your domain names and leaves the secrets file and auto-deploy as they are. It also installs
 every waiting update, so running it every few months is a good habit.
@@ -730,7 +830,8 @@ Fix the cause and run the same command again.
 `game-deploy` by hand to see what it says. See "When a commit does not go live" in Part 3.
 
 **The tests pass on GitHub but fail on the server.** The whole output is in
-`/var/lib/game-deploy/last-test.log`. If it was a one-time hiccup: `game-deploy --force`.
+`/var/lib/game-deploy/last-test.log`. If the problem was temporary, follow the
+[held release instructions](#when-a-commit-does-not-go-live) with the full reviewed commit ID.
 
 **The game does not start after I changed `game.env`.** `journalctl -u game -n 30` usually names the line.
 A common slip is a space around the `=`, or a missing `# ` in front of a line that should stay off.

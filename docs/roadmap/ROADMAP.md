@@ -45,7 +45,7 @@ Station 6 of 12. 5 stages verified.
 
 - The registration of gameoflife.digital is not finished. Blocks stage 07. Owner: The Founder.
 - The VPS is not set up yet, so no site is live. Blocks stage 07. Owner: The Founder.
-- The privacy notice names RTPP and privacy@gameoflife.digital, as the GDPR asks (Article 13), but the mailbox does not exist yet. The owner must create it before launch. Blocks stage 07. Owner: The Founder.
+- The privacy notice names R.P.T.P and privacy@gameoflife.digital, as the GDPR asks (Article 13), but the mailbox does not exist yet. The owner must create it before launch. Blocks stage 07. Owner: The Founder.
 - GitHub Discussions is off, so the ideas corner that Pip’s shop sends grown-ups to does not exist yet. The owner must switch it on (Settings, General, Features, Discussions); the coding session could not. Blocks stage 07. Owner: The Founder.
 
 ## Decisions only the Founder can make
@@ -107,7 +107,7 @@ The links to Wikipedia explain the symbols. Its articles are shared under CC BY-
 - **Depends on:** nothing: it is the first
 - **Window:** 12 December 2026
 - **Done when:** A stranger can read the first screen of the README and say what the game is.
-- **Evidence:** [`README.md`](../../README.md), [`docs/MANUAL.md`](../../docs/MANUAL.md), [`ai/CONVERSATION.md`](../../ai/CONVERSATION.md)
+- **Evidence:** [`README.md`](../../README.md), [`docs/MANUAL.md`](../../docs/MANUAL.md), [`ai/HANDOVER.md`](../../ai/HANDOVER.md)
 
 ### 02. 🐂 Ox: Build the foundation and set up ownership
 
@@ -124,7 +124,7 @@ The links to Wikipedia explain the symbols. Its articles are shared under CC BY-
 - **Window:** 12 to 14 December 2026
 - **Done when:** The whole game runs from a fresh copy of the code with one command, and every role (player, member, senator, Founder) is written down.
 - **Evidence:** [`package.json`](../../package.json), [`server/server.js`](../../server/server.js), [`deploy/vps-setup.sh`](../../deploy/vps-setup.sh), [`GOVERNANCE.md`](../../GOVERNANCE.md), [`LICENSING.md`](../../LICENSING.md), [`docs/CHARTER.md`](../../docs/CHARTER.md)
-- **Carried to stage 07, not done:** Create the privacy@gameoflife.digital mailbox and read it: the privacy notice already names RTPP and that address. Owner: The Founder.
+- **Carried to stage 07, not done:** Create the privacy@gameoflife.digital mailbox and read it: the privacy notice already names R.P.T.P and that address. Owner: The Founder.
 
 ### 03. 🐅 Tiger: Test the riskiest assumption
 
@@ -156,7 +156,7 @@ The links to Wikipedia explain the symbols. Its articles are shared under CC BY-
 - **Depends on:** 03 🐅 Tiger
 - **Window:** 13 to 14 December 2026
 - **Done when:** Every request the Founder made about the way in is done and written down in the conversation log.
-- **Evidence:** [`ai/CONVERSATION.md`](../../ai/CONVERSATION.md), [`public/handbook.js`](../../public/handbook.js), [`docs/HANDBOOK.md`](../../docs/HANDBOOK.md)
+- **Evidence:** [`ai/HANDOVER.md`](../../ai/HANDOVER.md), [`public/handbook.js`](../../public/handbook.js), [`docs/HANDBOOK.md`](../../docs/HANDBOOK.md)
 - **Carried to stage 07, not done:** Hear real players, not only the Founder: their first words after a game. Owner: The Founder and the coding agent.
 
 ### 05. 🐉 Dragon: Build the first convincing version
@@ -318,4 +318,4 @@ Cultural reference points, not deadlines and not predictions. The zodiac year ch
 - [Kyoto National Museum: Boars Galore, celebrating the Year of the Wild Boar](https://www.kyohaku.go.jp/old/eng/project/inosisi_2018.html)
 - [USC Digital Folklore Archives: Wear red during your zodiac year](https://folklore.usc.edu/wear-red-during-your-zodiac-year/)
 
-RTPP 🙏❤️
+R.P.T.P 🙏❤️

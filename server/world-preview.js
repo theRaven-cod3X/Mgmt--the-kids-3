@@ -3,7 +3,7 @@
 import { isCosmosAddress } from '../public/bech32.js';
 import { boardMetadata, growBoard, newBoard } from '../public/governance.js';
 import { MAX_LEVEL, sizes } from '../public/life.js';
-import { gameProof } from './dao.js';
+import { validGameProof } from './dao.js';
 
 /** @typedef {import('./types.js').Game} Game */
 const gameId = /^L-[A-Z2-9]{6}$/;
@@ -21,40 +21,56 @@ function eligible(g, wallet) {
     typeof g.alive === 'boolean' && (g.guess === 'lives' || g.guess === 'dies') &&
     typeof g.small === 'string' && g.small.length === small * small && !/[^01]/.test(g.small) &&
     typeof g.big === 'string' && g.big.length === big * big && !/[^01]/.test(g.big) &&
-    g.proof === gameProof(g);
+    validGameProof(g);
 }
 
 /** Charter VIII. Keep one board per root and only the unambiguous prefix of its history.
- * @param {readonly Game[]} games @param {string | null} wallet */
-export function worldPreview(games, wallet) {
-  /** @type {{ id: string, metadata: ReturnType<typeof boardMetadata> }[]} */
-  const worlds = [];
-  const preview = { format: 'violet-night-world-preview/v1', network: 'off-chain', minted: false, worlds };
-  if (!wallet || !isCosmosAddress(wallet)) return preview;
-
-  // Index before filtering. A duplicate ID or a second child makes the next step ambiguous
-  // even when one of the competing games is ineligible. Never promote a child to a new board.
-  /** @type {Map<string, Game | null>} */
+ * An account download can span thousands of large mosaics. Keep only the fields
+ * needed for continuity after verifying a row, never its drawings or private answers.
+ * @param {string | null} wallet */
+export function previewIndex(wallet) {
+  /** @typedef {Pick<Game, 'id' | 'level' | 'proof' | 'generations' | 'createdAt'>} Revision */
+  /** @type {Map<string, Revision | null>} */
   const records = new Map();
-  /** @type {Map<string, Game | null>} */
+  /** @type {Map<string, Revision | null>} */
   const children = new Map();
-  for (const g of games) {
-    records.set(g.id, records.has(g.id) ? null : g);
-    if (g.parentId !== null) children.set(g.parentId, children.has(g.parentId) ? null : g);
+  const address = wallet && isCosmosAddress(wallet) ? wallet : null;
+  /** @param {Game} g */
+  function add(g) {
+    if (!address) return;
+    // A duplicate ID or second child makes the next step ambiguous, even
+    // when one game is ineligible or arrives on another page.
+    const revision = eligible(g, address)
+      ? { id: g.id, level: g.level, proof: g.proof, generations: g.generations, createdAt: g.createdAt } : null;
+    records.set(g.id, records.has(g.id) ? null : revision);
+    if (g.parentId !== null) children.set(g.parentId, children.has(g.parentId) ? null : revision);
   }
-  const roots = [...records.values()].filter(g => g !== null).filter(g => g.level === 0 && eligible(g, wallet));
-  roots.sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
-  for (const root of roots) {
-    let g = root;
-    let board = newBoard({ id: g.id, proof: g.proof, generations: g.generations, at: Date.parse(g.createdAt) });
-    while (g.level < MAX_LEVEL) {
-      const next = children.get(g.id);
-      if (!next || records.get(next.id) !== next || next.level !== g.level + 1 || !eligible(next, wallet) ||
-          next.generations <= g.generations || next.createdAt < g.createdAt) break;
-      board = growBoard(board, { prev: g.proof, proof: next.proof, generations: next.generations, at: Date.parse(next.createdAt) });
-      g = next;
+
+  function finish() {
+    /** @type {{ id: string, metadata: ReturnType<typeof boardMetadata> }[]} */
+    const worlds = [];
+    const roots = [...records.values()].filter(g => g !== null).filter(g => g.level === 0);
+    roots.sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+    for (const root of roots) {
+      let g = root;
+      let board = newBoard({ id: g.id, proof: g.proof, generations: g.generations, at: Date.parse(g.createdAt) });
+      while (g.level < MAX_LEVEL) {
+        const next = children.get(g.id);
+        if (!next || records.get(next.id) !== next || next.level !== g.level + 1 ||
+            next.generations <= g.generations || next.createdAt < g.createdAt) break;
+        board = growBoard(board, { prev: g.proof, proof: next.proof, generations: next.generations, at: Date.parse(next.createdAt) });
+        g = next;
+      }
+      worlds.push({ id: root.id, metadata: boardMetadata(board) });
     }
-    worlds.push({ id: root.id, metadata: boardMetadata(board) });
+    return { format: 'violet-night-world-preview/v1', network: 'off-chain', minted: false, worlds };
   }
-  return preview;
+  return { add, finish };
+}
+
+/** @param {readonly Game[]} games @param {string | null} wallet */
+export function worldPreview(games, wallet) {
+  const index = previewIndex(wallet);
+  for (const g of games) index.add(g);
+  return index.finish();
 }

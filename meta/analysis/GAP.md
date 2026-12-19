@@ -16,7 +16,7 @@
 ## Priority and status words
 
 - **P0**: blocks the launch on 25 December. **P1**: before the official Alpha. **P2**: before the Beta. **P3**: before Gamma or the handover.
-- **Owner**: *Founder* (only he can do it: accounts, money, keys, people, legal choices) or *Coding agents*. "Founder, agents" means he decides or provides, agents build.
+- **Owner** identifies who is responsible. The *Founder* manages accounts, money, keys, staffing and legal choices. On shared tasks the Founder makes the decision or provides access, then coding agents implement it.
 - **Status**: *verified* (done, with evidence in the repository), *in progress* (another thread is on it today), *proposed* (planned, not started), *blocked* (waits for something outside the code).
 
 ## Product
@@ -47,7 +47,7 @@
 | Daily chat limit per visitor | Built (`PIP_CHAT_VISITOR_CAP`, 100 a day), but `ai/SECURITY.md` still lists it as open | Confirm it live, and tidy the open list | Agents | P1 | verified (code); tidy the doc |
 | Signed-books ledger location | Writable by the game's user | Root-only folder, backed up, with a lock | Agents | P1 (before the first signed copy) | proposed |
 | Chain anchoring live | Written and unit-tested, off | Seven days of fingerprints on the Hub | Founder (ATOM), agents | P1 | blocked |
-| Android app | Never built | First workflow run, native Google sign-in plugin | Agents, Founder (signing key) | P2 | proposed |
+| Android app | The Android workflow checks the app label and original package ID | Verify the signed build on a phone and the PIP the Bot LLM listing in Play Console | Agents, Founder (signing key) | P2 | proposed (`.github/workflows/android.yml`) |
 | The app-chain, contracts, randomness for lots | Model and tests only | Testnet with four validators; a public randomness design | Agents, four volunteer operators | P2 | proposed |
 | The DAO's own contract as admin | Founder's key is admin | cw3-style contract ready before the handover | Agents | P3 | proposed |
 
@@ -67,14 +67,14 @@
 
 | Gap | Now | Target | Owner | Priority | Status |
 | --- | --- | --- | --- | --- | --- |
-| Privacy notice contact (GDPR Art. 13) | RTPP and privacy@gameoflife.digital named (`PRIVACY_CONTACT` in `public/config.js`, the About page) | The mailbox exists and is read; a lawyer confirms the pseudonym is enough | Founder | P0 | verified (text); blocked (mailbox) |
+| Privacy notice contact (GDPR Art. 13) | R.P.T.P and privacy@gameoflife.digital named (`PRIVACY_CONTACT` in `public/config.js`, the About page) | The mailbox exists and is read; a lawyer confirms the pseudonym is enough | Founder | P0 | verified (text); blocked (mailbox) |
 | Processors named | Hostinger, Google, Cloudflare, OpenAI (with the EU's standard contractual clauses) and the forum's e-mail provider named, with keeping times and rights | OpenAI's DPA and SCCs accepted before `OPENAI_API_KEY` is set | Founder | P0 | verified (text); blocked (DPA) |
 | DSA notice and action | Report button for gallery worlds and public nicknames, receipts, hidden after 3 different reporters, the owner's decision with reasons (`public/reports.js`, `test/reports.test.js`) | The statement of reasons to the maker (Art. 17); a person who answers | Agents (after asking the owner), Founder | P0 (Art. 16), P1 (Art. 17) | verified (Art. 16); proposed (Art. 17) |
 | Accessibility (EAA) | 7 / 10: keyboard and screen-reader play built, *Bigger and slower* | WCAG 2.1 AA as the working target; a real screen-reader pass | Agents | P1 | in progress |
 | Backups and erasure | Erased data stays in backups up to 14 days | Said in the privacy notice | Agents | P0 | verified (the About page: *Copies of the database: 14 days*) |
 | Forum and wiki legal settings | Empty | Name, place for disputes, wiki text licence, privacy notice for the forum | Founder | P1 | blocked |
 | Licence | AI GPL first draft, not reviewed | Lawyer's view; root `LICENSE` file; possibly a new name | Founder | P2 | proposed |
-| Trademarks | Not searched | A search for Violent Night, Silent Night X, Fangoria, the Game of Life, dukát and DUK | Founder | P1 | proposed |
+| Trademarks | Not searched | A search for PIP the Bot LLM, Fangoria, the Game of Life, dukát and DUK | Founder | P1 | proposed |
 | Olympic words | Avoided ("the Games of Life") | Lawyer's view if the owner wants more | Founder | P3 | verified (avoided) |
 | MiCA | Nothing of value exists | Advice before the dukát, any NFT or any token sale has value; white paper in Gamma 0.8 | Founder | P2 (advice), P3 (white paper) | proposed |
 | Selling books | Not open | Consumer law, VAT and returns reviewed first | Founder | P2 | proposed |
@@ -83,7 +83,7 @@
 
 | Gap | Now | Target | Owner | Priority | Status |
 | --- | --- | --- | --- | --- | --- |
-| A place for ideas and questions | GitHub Discussions off; the owner said yes on 15 Dec, but this session cannot change repository settings | Discussions on with Q&A, Ideas, Polls (Settings, General, Features, Discussions) | Founder | P0 | blocked |
+| A place for ideas and questions | Verify the current GitHub Discussions setting | Enable Q&A, Ideas and Polls in Settings → General → Features → Discussions | Founder | P0 | blocked |
 | Forum and wiki | Not running | Running, styled, with moderators | Founder, agents | P1 | blocked |
 | Moderators | None | Two or three adults with a written flag process | Founder | P1 | proposed |
 | Charter's start | Draft says founding term starts 25 April 2027 | The Assembly's first vote confirms it | Founder, then Assembly | P2 | proposed |
@@ -97,7 +97,7 @@
 | The books' text | Not in the repository | Gaia's book and Tayo's book readable, titles confirmed | Founder | P1 | blocked |
 | Prices and levels | Readings not confirmed | The ladder, the level names and what each level is, and the signed price confirmed | Founder | P1 | proposed |
 | Preset world | Mom, Dad and Doggy with no boards | Their recorded games, or the entries removed | Founder | P2 | blocked |
-| The owner's music | Synth tune | His track, if he sends it (`MUSIC_TRACK_URL`) | Founder | P3 | blocked |
+| The owner's music | Synth tune | A supplied track configured through `MUSIC_TRACK_URL` | Founder | P3 | blocked |
 | The project's book as one PDF | Asked, not built | A script that rebuilds it from `docs/` | Agents | P2 | proposed |
 | Heroes reached | 0 of 6 | Set by hand on the day a hero has seen the game | Founder | P3 | proposed |
 
@@ -121,4 +121,4 @@
 | Gendered address | Czech, Slovak and Spanish address the player in the masculine | Neutral forms | Translators | P2 | proposed |
 | Every language for the DAO | Required by the Charter | All proposals and results in every game language | Agents, translators | P3 | proposed |
 
-RTPP 🙏❤️
+R.P.T.P 🙏❤️

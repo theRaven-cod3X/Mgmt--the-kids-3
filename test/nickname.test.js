@@ -9,7 +9,8 @@ test('the rules block rude, disguised and pretend names, and let friendly or mad
   for (const name of ['fuck', 'F u c k', 'fuuuuck', 'f.u.c.k', 'Fvck', 'sh1t', 'B1tch', 'kurva', 'kokot', 'píča', 'hovno', 'Arschloch', 'hijo de puta', 'Сука', 'хуй', 'putain', 'cazzo', 'ass', 'nazi', '1488', 'kys', '傻逼', '씨발', 'madarchod', 'S E X', 'N1gg3r']) {
     assert.equal(checkNickname(name).reason, 'rude', name);
   }
-  for (const name of ['Beep', 'Pip', 'admin', 'Beep Official', 'Violent Night', 'Violet Night']) assert.equal(checkNickname(name).reason, 'reserved', name);
+  for (const name of ['Beep', 'Pip', 'admin', 'Beep Official', 'PIP the Bot LLM', 'PIPtheBotLLM', 'PIP-the-Bot-LLM',
+    'R.P.T.P', 'rptp', 'R. P. T. P.', 'R.P.T.P 🙏❤️', 'ＲＰＴＰ', 'RTPP', 'Violet Night', 'Violent Night', 'Silent Night X']) assert.equal(checkNickname(name).reason, 'reserved', name);
   for (const name of ['Robin', 'Ada Lovelace', 'Cassandra', 'Sussex Fan', 'Peacock', 'Scunthorpe', 'Therapist Tom', 'Grasshopper', 'Arsenal', 'Matsushita', 'Picasso', 'Merdeka', 'Suka Kucing', 'Nazir', 'xQ7vTz9', 'Kočka Míša', 'Пётр', '王小明', 'さくら', '김민준', 'राहुल']) {
     assert.equal(checkNickname(name).ok, true, name);
   }
@@ -36,6 +37,10 @@ test('the gate signs approvals, and asks ChatGPT once per name when it is switch
   const ai = async (name) => { asked.push(name); if (name === 'Sneaky Word') return { ok: false, suggestion: 'Sunny Star' }; if (name === 'Odd One') return { ok: false, suggestion: 'kurva' }; if (name === 'Boom') throw new Error('down'); return { ok: true }; };
   const gate = createNicknameGate({ ai, secret: 's' });
   assert.deepEqual(await gate.check('Sneaky Word'), { ok: false, reason: 'rude', suggestion: 'Sunny Star', checkedBy: 'ai' });
+  for (const name of ['R.P.T.P', 'pipthebotllm']) {
+    assert.equal((await gate.check(name)).reason, 'reserved');
+    assert.ok(!asked.includes(name), 'reserved names stay local');
+  }
   await gate.check('Sneaky Word');
   assert.equal(asked.filter((n) => n === 'Sneaky Word').length, 1, 'ChatGPT is asked once per name');
   const odd = await gate.check('Odd One');

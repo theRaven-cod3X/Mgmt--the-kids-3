@@ -31,12 +31,24 @@ export function memoryFirestore() {
   return {
     docs,
     async get(path) { return docs.has(path) ? { id: path.split('/').pop(), data: copy(docs.get(path)) } : null; },
-    async query({ collection, where = [], orderBy = [], limit }) {
+    async query({ collection, where = [], orderBy = [], startAfter, limit }) {
       let rows = [...docs].filter(([path]) => path.split('/').length === 2 && path.startsWith(collection + '/')).map(([path, data]) => ({ id: path.split('/').pop(), data: copy(data) }));
       rows = rows.filter((doc) => where.every((c) => matches(doc, c)));
       rows = rows.filter((doc) => orderBy.every(([field]) => fieldOf(doc, field) !== undefined));
       const order = [...orderBy, ...(orderBy.some(([f]) => f === '__name__') ? [] : [['__name__', (orderBy.at(-1) || [])[1] || 'asc']])];
-      rows.sort((a, b) => { for (const [field, dir] of order) { const c = compare(fieldOf(a, field), fieldOf(b, field)); if (c) return dir === 'desc' ? -c : c; } return 0; });
+      const compareRow = (a, b) => {
+        for (const [field, dir] of order) {
+          const c = compare(fieldOf(a, field), fieldOf(b, field));
+          if (c) return dir === 'desc' ? -c : c;
+        }
+        return 0;
+      };
+      if (startAfter) {
+        const boundary = { data: Object.fromEntries(order.map(([field], i) => [field, startAfter[i]])) };
+        boundary.id = boundary.data.__name__;
+        rows = rows.filter(doc => compareRow(doc, boundary) > 0);
+      }
+      rows.sort(compareRow);
       return limit ? rows.slice(0, limit) : rows;
     },
     async commit(writes) {
@@ -108,8 +120,16 @@ export async function startFakeFirestore(memory, { projectId = 'demo', publicKey
       }
       if (rest === ':runQuery') {
         const q = body.structuredQuery;
+        const collection = q.from[0].collectionId;
+        const startAfter = q.startAt?.values.map((value, i) => {
+          if (q.startAt.before !== false) throw new Error('Expected an exclusive start.');
+          if (q.orderBy[i].field.fieldPath !== '__name__') return decodeValue(value);
+          const prefix = `${root}/${collection}/`;
+          if (!value.referenceValue?.startsWith(prefix)) throw new Error('Expected a document reference.');
+          return value.referenceValue.slice(prefix.length);
+        });
         const rows = await memory.query({
-          collection: q.from[0].collectionId, where: q.where ? fromFilter(q.where) : [],
+          collection, startAfter, where: q.where ? fromFilter(q.where) : [],
           orderBy: (q.orderBy || []).map((o) => [o.field.fieldPath, o.direction === 'DESCENDING' ? 'desc' : 'asc']), limit: q.limit,
         });
         return json(res, 200, rows.length ? rows.map((r) => ({ document: { name: `${root}/${q.from[0].collectionId}/${r.id}`, fields: encodeFields(r.data) }, readTime: 'now' })) : [{ readTime: 'now' }]);

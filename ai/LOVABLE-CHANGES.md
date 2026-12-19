@@ -37,7 +37,7 @@ asked not to publish one, so the owner may want to unpublish it in Lovable.
 6. **Pattern guide** on Community (`src/components/PatternGuide.tsx`, `src/lib/life.ts`,
    `src/data/pattern-guide.json`): six Life patterns with play/stop, one step, start again; the wording
    was drafted once offline and ships as fixed text, so pages make no AI calls.
-7. **Rename**: every mention now reads "Silent Night Violent Night" (titles, social preview, header,
+7. **Rename**: every mention now reads "Silent Night X" (since renamed to PIP the Bot LLM) (titles, social preview, header,
    homepage letters, Community back link).
 8. **Design studio for porting by hand**: `port-src/*.html` + `src/vn.css`, built by
    `node scripts/build-port.mjs` into `public/port/` (never edited by hand). Screens: style sheet, view

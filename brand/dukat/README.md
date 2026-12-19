@@ -8,4 +8,4 @@ A gold ducat with a beaded edge, painted in the manner of Slovácko's folk ornam
 
 Colours: tulip and heart red `#C8102E`, leaves `#2E8B57`, rosettes `#1F5FA8`, gold `#E3A82B` with `#7A4E0F` edges, field `#FBF6EA`.
 
-RTPP 🙏❤️
+R.P.T.P 🙏❤️

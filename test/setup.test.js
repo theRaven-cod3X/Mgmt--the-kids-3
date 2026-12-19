@@ -15,10 +15,12 @@ const PUBLIC = { format: 'violent-night-wallets/v1', made: '2026-12-15', stateme
 
 test('a dry run shows the five steps and changes nothing', { skip: !hasPython && 'needs python3' }, () => {
   const r = setup('--dry-run', '--domains', 'gameoflife.digital www.gameoflife.digital', '--kids', 'malign.me', '--forum', 'forum.gameoflife.digital', '--wiki', 'wiki.gameoflife.digital',
-    '--wallets', write('public.json', PUBLIC), '--owner-wallets', '0x9858EfFD232B4033E47d90003D41EC34EcaEda94');
+    '--wallets', write('public.json', PUBLIC));
   assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.doesNotMatch(r.stdout, /OFFICE_OWNER_WALLETS/);
+  assert.match(r.stdout, /python3 -I -B tools\/wallets\/wallets\.py verify/);
   for (const must of ['DRY RUN', '1. The wallet file', '1 public wallets, nothing secret', 'DOMAINS="gameoflife.digital www.gameoflife.digital"', 'KIDS="malign.me"', 'bash deploy/vps-setup.sh',
-    'node scripts/check-wallets.mjs', '/etc/game/wallets.json', 'OFFICE_OWNER_WALLETS', 'FORUM="forum.gameoflife.digital"', 'bash deploy/community-setup.sh', 'Done.']) assert.ok(r.stdout.includes(must), must);
+    'node scripts/check-wallets.mjs', '/etc/game/wallets.json', 'FORUM="forum.gameoflife.digital"', 'bash deploy/community-setup.sh', 'Done.']) assert.ok(r.stdout.includes(must), must);
 });
 
 test('secrets, wrong names and wrong wallets stop it at once', { skip: !hasPython && 'needs python3' }, () => {

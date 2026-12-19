@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """One step from a fresh VPS to the whole project running: the game, Pip's sites, the forum and the wiki with one
 account, and the DAO's public wallets. Python 3.8+ standard library only. Run it once, as root, from a copy of the
-repository (deploy/HOSTINGER.md says how to get one there):
+repository verified using deploy/HOSTINGER.md#verified-setup on every run:
 
   sudo python3 deploy/setup.py --domains "gameoflife.digital www.gameoflife.digital" \\
       --crossroads malign.io --kids malign.me --teens malign.tech --shop malign.shop \\
       --forum forum.gameoflife.digital --wiki wiki.gameoflife.digital \\
-      --wallets /root/wallets-public.json --owner-wallets 0xYourMetaMaskAddress
+      --wallets /root/wallets-public.json
+
+Only add --install-owner-wallets after privately provisioning /etc/game/owner-wallets (root, mode 0600).
 
 Or put the same settings in a JSON file and run  sudo python3 deploy/setup.py --config /root/setup.json
 Add --dry-run to see every step without changing anything (no root needed).
@@ -28,6 +30,7 @@ import json
 import os
 import re
 import shutil
+import stat
 import subprocess
 import sys
 import tempfile
@@ -39,6 +42,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
 GAME_ENV = '/etc/game/game.env'
 WALLETS_TARGET = '/etc/game/wallets.json'
+OWNER_FILE = '/etc/game/owner-wallets'
+ROOT_UID = 0
 SITE_NAME = re.compile(r'^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$')
 WALLET = re.compile(r'^(0x[0-9a-fA-F]{40}|cosmos1[02-9ac-hj-np-z]{38,58})$')
 
@@ -63,6 +68,42 @@ def step(n, text):
 def die(text):
     say(f'\nStopped: {text}')
     sys.exit(1)
+
+
+class SetupParser(argparse.ArgumentParser):
+    def error(self, message):
+        # argparse echoes unknown arguments, which can include addresses from the retired CLI.
+        die('Invalid setup arguments. See --help. Back-office addresses belong only in the root-only owner file.')
+
+
+def read_owner_wallets():
+    """Only read the privately provisioned file. Check the same descriptors used for the read."""
+    try:
+        directory = os.open(os.path.dirname(OWNER_FILE), os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+        try:
+            parent = os.fstat(directory)
+            if parent.st_uid != ROOT_UID or parent.st_mode & 0o022:
+                die('The owner file directory must belong to root and be writable only by root.')
+            fd = os.open(os.path.basename(OWNER_FILE), os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=directory)
+        finally:
+            os.close(directory)
+        try:
+            info = os.fstat(fd)
+            if (not stat.S_ISREG(info.st_mode) or info.st_uid != ROOT_UID or stat.S_IMODE(info.st_mode) != 0o600
+                    or info.st_nlink != 1):
+                die(f'{OWNER_FILE} must be a regular file owned by root with mode 0600 and no other links.')
+            raw = os.read(fd, 4097)
+        finally:
+            os.close(fd)
+    except OSError:
+        die(f'Cannot open {OWNER_FILE} safely. Check ownership and permissions.')
+    line = raw[:-1] if raw.endswith(b'\n') else raw
+    if len(raw) != info.st_size or len(raw) > 4096 or not line.isascii() or b'\n' in line:
+        die(f'{OWNER_FILE} must contain one ASCII line of up to 4096 bytes.')
+    owners = [address.strip(' ') for address in line.decode('ascii').split(',')]
+    if not all(WALLET.fullmatch(address) for address in owners):
+        die(f'{OWNER_FILE} must contain only comma-separated 0x or cosmos1 public addresses.')
+    return owners
 
 
 def secret_in(node, path='file'):
@@ -207,7 +248,9 @@ def age_subdomains(domains, a):
 
 
 def main(argv=None):
-    p = argparse.ArgumentParser(description='One step from a fresh VPS to the whole project running.')
+    if 'OWNER_WALLETS' in os.environ or 'OFFICE_OWNER_WALLETS' in os.environ:
+        die('Keep back-office addresses out of the setup environment.')
+    p = SetupParser(description='One step from a fresh VPS to the whole project running.', allow_abbrev=False)
     p.add_argument('--config', help='a JSON file with the settings below (names without the dashes, e.g. "domains")')
     p.add_argument('--domains', help='the game\'s names, e.g. "gameoflife.digital www.gameoflife.digital"')
     for site in ('crossroads', 'kids', 'teens', 'shop', 'redirects'):
@@ -215,7 +258,7 @@ def main(argv=None):
     p.add_argument('--forum', help='the forum\'s name, e.g. forum.gameoflife.digital (needs about 4 GB of memory and SMTP)')
     p.add_argument('--wiki', help='the wiki\'s name, e.g. wiki.gameoflife.digital')
     p.add_argument('--wallets', help='the PUBLIC wallet file made offline by tools/wallets/wallets.py')
-    p.add_argument('--owner-wallets', help='your back-office wallets, comma-separated (0x… and/or cosmos1…)')
+    p.add_argument('--install-owner-wallets', action='store_true', help=f'install back-office addresses from {OWNER_FILE} (root, 0600)')
     p.add_argument('--age-subdomains', action='store_true',
                    help='give each age its own subdomains: shop.<kids>, shop.<teens>, shop.<game>, seniors.<game>, and '
                         'kids./teens./adults./seniors. on the crossroads and the shop that forward to each age\'s own site')
@@ -234,6 +277,8 @@ def main(argv=None):
             die(f'{a.config} holds {found}. No secret belongs in the setup file.')
         for key, value in given.items():
             name = key.replace('-', '_')
+            if name.lower() in ('owner_wallets', 'office_owner_wallets', 'install_owner_wallets'):
+                die('Back-office settings are not allowed in setup JSON. See --help.')
             if hasattr(a, name) and getattr(a, name) in (None, False):
                 setattr(a, name, value)
     dry = a.dry_run
@@ -255,10 +300,7 @@ def main(argv=None):
     if a.list_hosts:
         print('\n'.join(names))
         return
-    owners = [w.strip() for w in (a.owner_wallets or '').split(',') if w.strip()]
-    for w in owners:
-        if not WALLET.match(w):
-            die(f'"{w}" is not an 0x… or cosmos1… address.')
+    owners = read_owner_wallets() if a.install_owner_wallets else []
     if not dry:
         if os.geteuid() != 0:
             die('Run it as root: sudo python3 deploy/setup.py …  (or add --dry-run to look first).')
@@ -295,7 +337,8 @@ def main(argv=None):
     step(3, 'The DAO\'s wallets and your back office')
     if wallets:
         # Two separate checks of every address and proof: the offline tool's own (Python) and the server's (Node).
-        run(['python3', '-I', 'tools/wallets/wallets.py', 'verify', a.wallets], {}, dry)
+        # A later community step rechecks the signed tree, so keep it free of bytecode caches.
+        run(['python3', '-I', '-B', 'tools/wallets/wallets.py', 'verify', a.wallets], {}, dry)
         run(['node', 'scripts/check-wallets.mjs', a.wallets], {}, dry)
         install_wallets(a.wallets, dry)
         set_setting(GAME_ENV, 'WALLETS_FILE', WALLETS_TARGET, dry)
@@ -319,7 +362,7 @@ def main(argv=None):
     say('\nDone. Still yours to do, once:')
     say('  - DNS: every name above points at this server (Caddy then gets the HTTPS certificates by itself).')
     if not owners:
-        say('  - The back office: run again with --owner-wallets <your MetaMask address>.')
+        say('  - Back-office access unchanged. See deploy/HOSTINGER.md before adding --install-owner-wallets.')
     say('  - OpenAI: accept its data processing terms, then set OPENAI_API_KEY and OPENAI_MODEL in /etc/game/game.env.')
     say('    Review both model prices and spending limits first. See deploy/HOSTINGER.md, Part 2, for Pip and optional Firebase memory.')
     if a.forum:

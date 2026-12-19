@@ -1,8 +1,8 @@
 # UI and UX brief for the polishing agent
 
 Written by Claude on 16 December 2026 at the owner's request, for the next agent who polishes the look and the
-journeys of Violent Night. It is meant to be enough on its own: read it top to bottom before you open a file. Every
-fact here comes from this repository; where a file says more, the file wins. The owner signs as **RTPP 🙏❤️**.
+journeys of PIP the Bot LLM. It is meant to be enough on its own: read it top to bottom before you open a file. Every
+fact here comes from this repository; where a file says more, the file wins. The owner signs as **R.P.T.P 🙏❤️**.
 Never write, guess or ask for the owner's real name, e-mail or birth year, and never ask for passwords, keys or seed
 words.
 
@@ -10,7 +10,7 @@ words.
 
 ## 0. The project in one paragraph
 
-**Violent Night** (on Google Play: *Silent Night X*) is a Conway's Game of Life prediction game: you draw a tiny world,
+**PIP the Bot LLM** (on Google Play: *PIP the Bot LLM*) is a Conway's Game of Life prediction game: you draw a tiny world,
 prophesy whether life goes on or dies out, and play against **Beep**, the game's AI. Around it are a DAO with its own
 coin (the dukát) for adults, and **Pip's places** for every age: a garden for kids, a workshop for teenagers, a shop
 where kids bring ideas and never money, and Mars, the crossroads where everyone starts. **Pip** is a little white ghost
@@ -30,8 +30,8 @@ What the documents mention besides it, said plainly:
 | Name | What it is | Can you reach it? |
 | --- | --- | --- |
 | `theRaven-cod3X/Mgmt--the-kids-3` | Everything: the game, the server, Pip's four sites, the shop, the forum and wiki set-up, the docs, the Android shell (`src-tauri/`) | Yes. Work here. |
-| The earlier **private archive** | Where the project lived before 13 Dec 2026. Commit hashes in `ai/HANDOVER.md` and `ai/CONVERSATION.md` point there (their first lines say so). | No. Its name is not written in this repository; do not look for it. |
-| The owner's **other pages** | Pages that live as pages in Claude and have no repository (`ai/CONVERSATION.md`, entry 49). | No. Not your concern. |
+| The earlier **private archive** | Where the project lived before 13 Dec 2026. Commit hashes in `ai/HANDOVER.md` point there (their first lines say so). | No. Its name is not written in this repository; do not look for it. |
+| The owner's **other pages** | Pages that live as pages in Claude and have no repository (the private log, entry 49). | No. Not your concern. |
 | `cosmos/interchain-security`, `CosmWasm/cw-plus`, `verana-labs/verana-node` | Outside projects the chain docs refer to (`docs/CHAIN.md`); built upon, never forked | Not ours. Do not edit. |
 
 `meta/future-project-x/README.md` says it is kept "in every repository of the project": today that is this one.
@@ -45,7 +45,7 @@ Inside the repository, the parts a UI agent touches:
 | `playground/` | malign.me (garden), malign.tech (workshop), malign.shop and `shop.*` (shop), the talk corners | English only, keeps and sends nothing (the garden's *Keep this world* is the one exception) |
 | `scripts/` | Generators: `heroes.mjs` (hero and muse pages), `community-demo.mjs` (forum rooms, guide tables, patron pages, every `<details class="views">`), `roadmap.mjs`, `handbook.mjs`, `wolf.mjs` | Generated pages are never edited by hand |
 | `deploy/forum-theme/`, `deploy/wiki/` | The hand-drawn look of the forum and the wiki | Never run on a real Discourse or MediaWiki yet |
-| `brand/` | The wolf (RTPP's mark, drawn in cells), the raven, the dukát | Written by scripts; never redraw by hand |
+| `brand/` | The wolf (R.P.T.P's mark, drawn in cells), the raven, the dukát | Written by scripts; never redraw by hand |
 
 ---
 
@@ -75,7 +75,7 @@ pages, journeys and readiness.
   aimed at the matching page (`AIMS` in `crossroads/crossroads.js`); **nothing flies until a grown-up taps it**. On a
   kids' or teens' page those two ages wear a padlock 🔒.
 - **The shell** (`crossroads/shell.js`, copied byte for byte to `playground/shell.js`; a test checks they match) builds
-  on every one of Pip's pages: the top bar (ring logo, *Violent Night*, where you are, *Who's flying?*), the wave, and
+  on every one of Pip's pages: the top bar (ring logo, *PIP the Bot LLM*, where you are, *Who's flying?*), the wave, and
   the bottom bar as a flight map with Pip's ship on your stop. It must **never contain "gameoflife.digital"**.
 - **The view drawer** in every bottom bar lists the four ages, each saying where it leads from here. `MATCH` sends
   each age to the matching page: talk corner to talk corner, shop to that age's shop, a map island to the other island,
@@ -127,7 +127,7 @@ Rules to hold in every design (from `ai/RULES.md` and `AGENTS.md`):
   He is kind, curious, a bit chaotic, honest about his ups and downs. When he speaks through ChatGPT he says he is an AI.
 - **Beep** is the game's AI opponent: a robot. **A robot always means an AI**, anywhere in the UI.
 - **The Raven** is the owner's voice in the mythic letters (to Odin, Gaia and the patrons). **The wolf**, drawn in
-  cells by `scripts/wolf.mjs`, is RTPP's mark in the footers.
+  cells by `scripts/wolf.mjs`, is R.P.T.P's mark in the footers.
 
 ### Colours (the game's own, `public/styles.css`; Pip's sites copy them in `playground.css` and `shell.css`)
 
@@ -174,7 +174,7 @@ wide green *Next* on the right, and a locked arrow says what it waits for.
 
 ### The openings and the credits
 
-- Every one of Pip's sites opens with a title card: **"RTPP presents · Violent Night · the place"**, with Pip's ship.
+- Every one of Pip's sites opens with a title card: **"R.P.T.P presents · PIP the Bot LLM · the place"**, with Pip's ship.
   A tap ends it. After a flight between places, a short **landing card** shows the trip instead (`#landed-<n>`).
   Nothing remembers whether the opening was seen, so it plays on every direct visit (a reading of Claude's that the
   owner may change).
@@ -277,7 +277,7 @@ looks up to on his way to Earth. Keep their spirit and their wording; polish how
 
 **Step 1. Read**, in this order: `AGENTS.md`, `ai/README.md`, `ai/RULES.md`, `ai/HANDOVER.md` (the entries *One way
 around every site* and *Pages, patrons and navigation across the sites*), `ai/agents/claude.md`, the end of
-`ai/CONVERSATION.md`, `meta/hosting/README.md`, `meta/sites/*.md`. Then the code: `crossroads/shell.js`,
+`meta/hosting/README.md`, `meta/sites/*.md`. Then the code: `crossroads/shell.js`,
 `crossroads/shell.css`, `crossroads/crossroads.js`, `crossroads/map.html`, `scripts/heroes.mjs`,
 `scripts/community-demo.mjs`, `public/views.css`, `public/turn.js`, `test/shell.test.js`, `test/heroes.test.js`,
 `test/playground.test.js`.
@@ -324,7 +324,7 @@ how severe it is, and the fix you propose. **Report them to the owner before fix
 - **Translations:** every new English sentence in the game goes into all 34 other languages.
 - **One change per commit**, authored under your own agent identity (Claude: `Claude <noreply@anthropic.com>`) with a
   `Co-Authored-By:` line. **Commit and push only when the owner asks.**
-- **Report before fixing** what the owner has not approved. The owner dictates, so expect slips: read for meaning, and
+- **Report before fixing** what the owner has not approved. Read the owner's requests for meaning, and
   ask one short question only when a wrong guess would cost a lot.
 - **Merge as the agent, never with the GitHub merge button** or the API merge on the owner's account: those write the
   account's personal e-mail into the public history. Instead, merge `main` into your branch under your agent identity,
@@ -334,4 +334,4 @@ how severe it is, and the fix you propose. **Report them to the owner before fix
   any kind; anything sent from the kids' or teens' pages; a likeness of a real person; the words Olympic, Olympiad,
   torch, flame or rings.
 
-*Signed for the owner: RTPP 🙏❤️*
+*Signed for the owner: R.P.T.P 🙏❤️*

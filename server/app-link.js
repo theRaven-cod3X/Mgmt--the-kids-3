@@ -66,16 +66,16 @@ function returnPage(host, url) {
   const code = url.searchParams.get('code') || '', state = url.searchParams.get('state') || '', error = url.searchParams.get('error');
   const valid = STATE.test(state) && (CODE.test(code) || error === 'cancelled');
   const query = valid ? new URLSearchParams(error === 'cancelled' ? { error: 'cancelled', state } : { code, state }).toString() : '';
-  const lead = !valid ? 'This link belongs to the Silent Night X app. Open the app and choose Sign in there.'
+  const lead = !valid ? 'This link belongs to the PIP the Bot LLM app. Open the app and choose Sign in there.'
     : error ? 'Sign-in was cancelled. Go back to the app to try again.'
-    : 'You are signed in. Open Silent Night X to carry on: this link works once, for two minutes.';
-  const button = valid ? `<p class="office-row"><a class="btn go big" href="${esc(intentLink(host, query, PLAY_URL))}">Open Silent Night X</a></p>` : '';
+    : 'You are signed in. Open PIP the Bot LLM to carry on: this link works once, for two minutes.';
+  const button = valid ? `<p class="office-row"><a class="btn go big" href="${esc(intentLink(host, query, PLAY_URL))}">Open PIP the Bot LLM</a></p>` : '';
   return `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Back to Silent Night X</title>
+<title>Back to PIP the Bot LLM</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#1E2A44">
 <link rel="icon" href="/icons/favicon-32.png" type="image/png">
@@ -85,14 +85,14 @@ function returnPage(host, url) {
 <body class="office-body">
 <main class="office">
   <header class="office-head">
-    <a class="office-home" href="/">← Violet Night</a>
+    <a class="office-home" href="/">← PIP the Bot LLM</a>
     <svg class="office-purse" viewBox="0 0 64 64" aria-hidden="true"><rect x="16" y="4" width="32" height="56" rx="7" fill="#FBF6EA" stroke="#1E2A44" stroke-width="4"/><path d="M26 34h14M34 27l7 7-7 7" fill="none" stroke="#1F7A45" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="52" r="2.5" fill="#1E2A44"/></svg>
     <h1>Back to the app</h1>
     <p class="soft">${esc(lead)}</p>
   </header>
   <section class="card">
     ${button}
-    <p>No app on this phone? <a href="${PLAY_URL}">Get Silent Night X on Google Play</a>, or <a href="/">play in the browser</a>.</p>
+    <p>No app on this phone? <a href="${PLAY_URL}">Get PIP the Bot LLM on Google Play</a>, or <a href="/">play in the browser</a>.</p>
   </section>
 </main>
 </body>

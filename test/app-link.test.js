@@ -146,7 +146,7 @@ test('/app/return, opened in a browser, offers to open the app', async () => {
     assert.doesNotMatch(html, /<script/);
     const odd = await (await fetch(`${t.root}${RETURN_PATH}?code=%22%3E%3Cscript%3E&state=${state}`)).text();
     assert.doesNotMatch(odd, /intent:|<script/, 'nothing odd is written into the page');
-    assert.match(odd, /belongs to the Silent Night X app/);
+    assert.match(odd, /belongs to the PIP the Bot LLM app/);
     assert.match(await (await fetch(`${t.root}${RETURN_PATH}?error=cancelled&state=${state}`)).text(), /cancelled/);
   } finally { await t.close(); }
 });

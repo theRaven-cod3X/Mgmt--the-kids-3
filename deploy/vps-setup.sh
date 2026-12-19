@@ -1,5 +1,6 @@
 #!/bin/bash
-# vps-setup: turns a fresh Hostinger VPS into the home of the game. Run it once, as root:
+# Start with deploy/HOSTINGER.md#verified-setup. Before any repository script runs as root, verify the
+# exact reviewed commit from outside the checkout with the independently installed SSH trust list.
 #
 #   DOMAINS="gameoflife.digital www.gameoflife.digital" bash /root/game-setup/deploy/vps-setup.sh
 #
@@ -27,8 +28,8 @@
 #   BRANCH        The branch that goes live. Default: main.
 #   AUTO_DEPLOY   1 (default): look at GitHub every 5 minutes and make new commits live.
 #                 0: only when you run "game-deploy" yourself. Not given on a later run: it stays as it is.
-#   HARDEN_SSH    0 (default): leave SSH login as it is.
-#                 1: allow login with an SSH key only, no passwords. Do this after key login works for you.
+#   HARDEN_SSH    Default 1 with a usable personal SSH key, otherwise 0. Test a new login first.
+#                 0: keep current SSH settings. 1: allow only key login if a personal key is installed.
 #
 # Written for Ubuntu 22.04, 24.04, 26.04 and Debian 12, 13.
 
@@ -489,13 +490,69 @@ download() {
 # (marked "hostinger-managed-key"), and keys tied to one fixed command. Neither lets you log in from your computer.
 own_ssh_keys() {
   local file="${1:-/root/.ssh/authorized_keys}"
-  if [ ! -r "$file" ]; then
+  local parent
+  parent="$(dirname "$file")"
+  if [[ ! -f "$file" || ! -r "$file" || ! -O "$file" || ! -O "$parent" || -L "$file" || -L "$parent" ]] ||
+     [[ ! "$(stat -c %a "$file")" =~ ^[0-7]*[0145][0145]$ || ! "$(stat -c %a "$parent")" =~ ^[0-7]*[0145][0145]$ ]]; then
     echo 0
     return 0
   fi
-  grep -Ev '^[[:space:]]*(#|$)' "$file" | grep -v 'hostinger-managed-key' | grep -v 'command=' \
-    | grep -Ec '(ssh-ed25519|ssh-rsa|ecdsa-sha2-nistp(256|384|521)|sk-ssh-ed25519@openssh\.com|sk-ecdsa-sha2-nistp256@openssh\.com)[[:space:]]+AAAA' || true
+  # Be conservative about lockout. Ignore restricted entries, comments and malformed public keys.
+  local line count=0
+  while IFS= read -r line || [ -n "$line" ]; do
+    [[ "$line" != *hostinger-managed-key* ]] || continue
+    [[ "$line" =~ ^[[:space:]]*(ssh-ed25519|ssh-rsa|ecdsa-sha2-nistp(256|384|521)|sk-ssh-ed25519@openssh\.com|sk-ecdsa-sha2-nistp256@openssh\.com)[[:space:]] ]] || continue
+    if ssh-keygen -lf - <<< "$line" >/dev/null 2>&1; then count=$((count + 1)); fi
+  done < "$file"
+  echo "$count"
 }
+
+ssh_default() {
+  if [ "$(own_ssh_keys "$@")" -gt 0 ]; then echo 1; else echo 0; fi
+}
+
+# A Tailscale login or a key in a different account does not establish a working root OpenSSH path.
+root_key_login_enabled() {
+  grep -Eqi '^permitrootlogin (yes|without-password|prohibit-password)$' <<< "$1" &&
+    grep -qi '^pubkeyauthentication yes$' <<< "$1" &&
+    grep -Eqi '^authenticationmethods (any|publickey)$' <<< "$1" &&
+    grep -Eqi '^authorizedkeysfile (.* )?(\.ssh|/root/\.ssh|%h/\.ssh)/authorized_keys( |$)' <<< "$1"
+}
+
+# A second check for a stale or edited setup tree. The first MUST be external. A script cannot
+# authenticate itself once it is executing as root. No signing key or trust file comes from Git.
+verify_setup_checkout() (
+  local repo="$1" trust="$2" item head tmp
+  [[ -d "$repo/.git" && ! -L "$repo/.git" && -f "$trust/allowed_signers" && -f "$trust/dao_approvers" ]] || return 1
+  for item in "$repo" "$trust" "$trust/allowed_signers" "$trust/dao_approvers"; do
+    [[ ! -L "$item" && -O "$item" && -r "$item" ]] || return 1
+    [[ "$(stat -c %a "$item")" =~ ^[0-7]*[0145][0145]$ ]] || return 1
+  done
+  # The checkout must remain private throughout setup, including the Git directory and service files.
+  local unsafe
+  unsafe="$(find "$repo" \( ! -uid "$EUID" -o -perm /022 -o ! \( -type f -o -type d \) \) -print -quit)" || return 1
+  [[ -z "$unsafe" ]] || return 1
+  grep -Eq '^[[:space:]]*[^#[:space:]]+[[:space:]]+namespaces="git"[[:space:]]+' "$trust/dao_approvers" || return 1
+  local -a git=(env -i PATH=/usr/bin:/bin HOME=/nonexistent GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
+    GIT_NO_REPLACE_OBJECTS=1 /usr/bin/git -C "$repo" -c core.hooksPath=/dev/null -c core.fsmonitor=false
+    -c core.fileMode=true -c core.ignoreStat=false -c core.sparseCheckout=false)
+  head="$("${git[@]}" rev-parse --verify HEAD)" || return 1
+  "${git[@]}" -c gpg.format=ssh -c gpg.ssh.program=/usr/bin/ssh-keygen \
+    -c gpg.openpgp.program=/bin/false -c gpg.x509.program=/bin/false \
+    -c gpg.ssh.allowedSignersFile="$trust/allowed_signers" verify-commit "$head" >/dev/null 2>&1 || return 1
+  "${git[@]}" diff-index --quiet --cached "$head" -- || return 1
+  # Rebuild from the signed tree. Even assume-unchanged or skip-worktree bits in the local index
+  # cannot conceal edits. Include all extra files, even those hidden by .gitignore.
+  tmp="$(mktemp -d)" || return 1
+  trap 'rm -f -- "$tmp/index" "$tmp/index.lock" "$tmp/extra"; rmdir "$tmp"' EXIT
+  local -a fresh=("${git[@]:0:2}" "GIT_INDEX_FILE=$tmp/index" "${git[@]:2}")
+  "${fresh[@]}" read-tree "$head" || return 1
+  "${fresh[@]}" update-index --really-refresh >/dev/null || return 1
+  "${fresh[@]}" diff-files --quiet --no-ext-diff -- || return 1
+  "${fresh[@]}" ls-files --others -z > "$tmp/extra" || return 1
+  [[ ! -s "$tmp/extra" ]] || return 1
+  printf '%s\n' "$head"
+)
 
 usage() {
   cat << 'EOF'
@@ -508,7 +565,7 @@ Settings, written in front of the command:
   REPO_URL      Where the game's code is. Default: the public repository on GitHub.
   BRANCH        The branch that goes live. Default: main.
   AUTO_DEPLOY   1 (default): make new commits live by themselves. 0: only when you run game-deploy.
-  HARDEN_SSH    1: allow SSH login with a key only, no passwords. Default 0: leave SSH as it is.
+  HARDEN_SSH    1: keys only (default with a personal key). 0: leave SSH as it is (default otherwise).
 
 It is safe to run again. The guide: deploy/HOSTINGER.md
 EOF
@@ -518,6 +575,11 @@ EOF
 preflight() {
   step "Checks, before anything is changed"
   [ "$(id -u)" -eq 0 ] || die "This must run as root. Log in as root (the Terminal button in the Hostinger dashboard does) and run it again."
+  SETUP_SHA="$(verify_setup_checkout "$(dirname "$SRC")" /etc/game)" \
+    || die "Setup blocked. Verify the signed checkout, both trust lists and file permissions per deploy/HOSTINGER.md#verified-setup."
+  [[ "$SETUP_SHA" =~ ^[0-9a-f]{40}$ ]] || die "Setup blocked. Could not identify the signed release."
+  # Only run a second repository tool after the entire checkout has passed verification.
+  bash "$SRC/game-deploy.sh" --check-trust || die "Fix the administrator's trust lists before setup."
   command -v apt-get > /dev/null 2>&1 || die "This script is for Ubuntu and Debian servers (it uses apt). This server has no apt, so it did nothing."
   [ -r /etc/os-release ] || die "Cannot tell which system this is (/etc/os-release is missing). It did nothing."
   local os_id os_version os_name
@@ -536,7 +598,7 @@ preflight() {
   esac
   local file
   for file in game-deploy.sh game-backup.sh game.service game-deploy.service game-deploy.timer game-backup.service game-backup.timer; do
-    [ -f "$SRC/$file" ] || die "$SRC/$file is missing. Run this script from a full copy of the repository: git clone $DEFAULT_REPO_URL /root/game-setup"
+    [ -f "$SRC/$file" ] || die "$SRC/$file is missing. Follow deploy/HOSTINGER.md#verified-setup for a fresh verified copy."
   done
 
   # Settings: what was given now wins, then what an earlier run wrote down, then the default.
@@ -591,7 +653,7 @@ preflight() {
       AUTO_DEPLOY=1
     fi
   fi
-  HARDEN_SSH="${HARDEN_SSH:-0}"
+  HARDEN_SSH="${HARDEN_SSH:-$(ssh_default)}"
   case "$AUTO_DEPLOY" in 0 | 1) ;; *) die "AUTO_DEPLOY must be 0 or 1." ;; esac
   case "$HARDEN_SSH" in 0 | 1) ;; *) die "HARDEN_SSH must be 0 or 1." ;; esac
   note "Site names:  $DOMAINS"
@@ -964,21 +1026,15 @@ EOF
 }
 
 # ---------- Step 11 ----------
-SSH_RESULT="not changed (passwords still work)"
+SSH_RESULT="current SSH settings preserved"
 
 harden_ssh() {
   step "SSH login"
   local file=/etc/ssh/sshd_config.d/00-game-hardening.conf keys effective
   keys="$(own_ssh_keys)"
   [[ "$keys" =~ ^[0-9]+$ ]] || keys=0
-  if [ "$HARDEN_SSH" != 1 ]; then
-    if [ -f "$file" ]; then
-      SSH_RESULT="keys only, no passwords (set by an earlier run)"
-      note "Keys only, no passwords: an earlier run set this, and it stays."
-    else
-      note "Not changed. Passwords still work."
-      note "Safer: add an SSH key (deploy/HOSTINGER.md, \"Make the login safer\"), then run this again with HARDEN_SSH=1."
-    fi
+  if [ "$HARDEN_SSH" != 1 ] || [ -e "$file" ] || [ -L "$file" ]; then
+    note "Existing SSH settings preserved. Confirm key access separately before changing login methods."
     return 0
   fi
   if [ "$keys" -lt 1 ]; then
@@ -989,6 +1045,10 @@ harden_ssh() {
   if ! grep -Eiq '^[[:space:]]*Include[[:space:]]+/etc/ssh/sshd_config\.d/\*\.conf' /etc/ssh/sshd_config 2> /dev/null; then
     SSH_RESULT="not changed: this server's sshd_config does not read /etc/ssh/sshd_config.d"
     warn "This server's /etc/ssh/sshd_config does not include /etc/ssh/sshd_config.d/*.conf, so the SSH settings were not changed."
+    return 0
+  fi
+  if ! effective="$(sshd -T 2>/dev/null)" || ! root_key_login_enabled "$effective"; then
+    warn "Could not confirm a standard root key login in the existing OpenSSH policy. SSH settings preserved."
     return 0
   fi
   install -d -m 755 /etc/ssh/sshd_config.d
@@ -1003,24 +1063,23 @@ PermitRootLogin prohibit-password
 EOF
   chmod 644 "$file"
   mkdir -p /run/sshd # sshd's self-check wants this directory, and it is missing until sshd has run once
-  if ! sshd -t; then
+  if ! sshd -t || ! effective="$(sshd -T 2>/dev/null)" || ! root_key_login_enabled "$effective" ||
+     ! grep -qi '^passwordauthentication no$' <<< "$effective" ||
+     ! grep -qi '^kbdinteractiveauthentication no$' <<< "$effective" ||
+     ! grep -Eqi '^permitrootlogin (without-password|prohibit-password)$' <<< "$effective"; then
     rm -f "$file"
     SSH_RESULT="not changed: sshd did not accept the new settings"
     warn "sshd did not accept the new settings (its own words are above), so they were taken out again. SSH login is unchanged."
     return 0
   fi
-  if ! { systemctl reload ssh || systemctl restart ssh || systemctl restart sshd; } 2> /dev/null; then
-    warn "Could not tell sshd to read its new settings. They apply after: systemctl restart ssh"
-  fi
-  # What sshd really uses now, all files taken together.
-  effective="$(sshd -T 2> /dev/null || true)"
-  if grep -qi '^passwordauthentication no$' <<< "$effective"; then
+  if { systemctl reload ssh || systemctl reload sshd; } 2> /dev/null; then
     SSH_RESULT="keys only, no passwords"
     note "Done: login with an SSH key only ($keys key(s) of yours found). Passwords no longer work."
     note "Keep this window open and try a new login from your computer now, to be sure."
   else
-    SSH_RESULT="asked for keys only, but another settings file still allows passwords"
-    warn "The new SSH settings are in place, but passwords still seem to be allowed: another file sets it first. Look with: grep -ri passwordauthentication /etc/ssh/sshd_config /etc/ssh/sshd_config.d/"
+    rm -f "$file"
+    SSH_RESULT="SSH reload failed, check the running service"
+    warn "The new drop-in was removed. Keep the existing session open and verify access before continuing."
   fi
 }
 
@@ -1033,8 +1092,11 @@ first_deploy() {
   note "Running game-deploy. The first time it downloads the code and runs all the tests: about a minute or two."
   # Its own lines are shown as they come. A failure here does not stop the setup: the rest is still switched on,
   # and the summary says what to do.
-  if /usr/local/sbin/game-deploy; then
-    note "game-deploy finished without a problem."
+  if /usr/local/sbin/game-deploy "--expect=$SETUP_SHA"; then
+    if [[ "$(readlink -f /opt/game/current)" != "/opt/game/releases/$SETUP_SHA" ]] || ! systemctl is-active --quiet game; then
+      DEPLOY_OK=0
+      warn "The requested release is not live. Check signatures, the DAO approval and the wait with game-deploy --status."
+    fi
   else
     DEPLOY_OK=0
     warn "The first deploy did not succeed (its own words are above). See \"If something is wrong\" in deploy/HOSTINGER.md."
@@ -1077,10 +1139,10 @@ summary() {
   if [ "$DEPLOY_OK" = 1 ]; then
     say "The setup is done and the game is running on this server."
   else
-    say "The setup is done, but the game is NOT live yet: the first deploy failed."
+    say "The setup is done. The requested release could not be confirmed live."
     say "Why: read what game-deploy said in step 12 above, and:  game-deploy --status"
     say "If the game started and fell over:  journalctl -u game -n 50"
-    say "Then push a fix to GitHub (it is picked up by itself), or try the same commit again:  game-deploy --force"
+    say "Keep the deployment timer paused during recovery. Follow deploy/HOSTINGER.md for a held release."
   fi
   printf '============================================================\n\n'
   say "Your site:"
@@ -1102,7 +1164,7 @@ summary() {
   say "  journalctl -u game-deploy -n 50   what the deploys did"
   say ""
   if [ "$AUTO_DEPLOY" = 1 ]; then
-    say "Auto-deploy is ON: a push to '$BRANCH' on GitHub is tested here and goes live within about 5 minutes."
+    say "Auto-deploy is ON: checking '$BRANCH' every 5 minutes. Signatures, DAO approval and the wait are required."
     say "  Turn it off:  systemctl disable --now game-deploy.timer"
   else
     say "Auto-deploy is OFF: after a push, run game-deploy yourself."

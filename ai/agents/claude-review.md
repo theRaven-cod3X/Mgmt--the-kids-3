@@ -94,7 +94,7 @@ Baseline: `node --test` 357 tests, 355 pass, 2 skipped; `npx tsc -p .` 0 errors;
   and Leap get a message with no domain, no URI and no time. Keplr shows the requesting site, but nothing in the signed
   text says which site it is for.
 - **Case that fails:** the owner's Keplr address is in `OFFICE_OWNER_WALLETS`. A lookalike office page fetches a real
-  challenge for that address and asks him to sign "Violent Night back office … I want to sign in". The signature opens
+  challenge for that address and asks him to sign "PIP the Bot LLM back office … I want to sign in". The signature opens
   an owner session (8 h): every wallet, tag, postcard and the mint list.
 - **Fix proposed:** add `URI: https://<OFFICE_DOMAIN>/office.html` (or the DAO page), `Issued At` and `Expiration Time`
   lines, in the same shape as the SIWE message; teach the office and DAO pages to show the address the browser is on

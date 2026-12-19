@@ -114,7 +114,7 @@ export const HANDBOOK = [
       { key: 'tile.open', icon: '🔍', name: 'Tap a picture', text: 'Open the game: where it started, its mosaic and its numbers.' },
       { key: 'world.grow', icon: '🌱', name: 'Continue this world', text: 'Grow it: the board becomes twice as wide, the old world sits in one corner, and you add two new drawings.' },
       { key: 'world.start', icon: '🗺️', name: 'A bigger world', text: 'Starting a game? Choose “A bigger world” and pick any finished world to grow, even as a brand-new player.' },
-      { key: 'world.check', icon: '✅', name: 'Check this game', text: 'Your own device plays the game again to prove that nobody cheated.' },
+      { key: 'world.check', icon: '✅', name: 'Check this game', text: 'Your device replays the game and checks the daily record.' },
       { key: 'world.report', icon: '⚑', name: 'Report', text: 'A world in the gallery, or a nickname shown to others, that breaks the law or the rules: tell us why. Reports from three different people hide it until we have looked. You get a number to ask what was decided.' },
       { key: 'world.stations', icon: '🐀', name: 'Pip’s twelve stations', text: 'A sticker book along Pip’s journey: one challenge for each animal of the zodiac. The worlds you make earn the stickers. They stay on this device and are worth nothing.' },
       { key: 'world.door', icon: '🚪', name: 'Boards from the whole world', text: 'For players who register and agree to share their games.' },

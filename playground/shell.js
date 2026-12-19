@@ -68,9 +68,9 @@ const ages = el('nav', { class: 'vn-ages', 'aria-label': 'Who’s flying? Choose
 const compact = el('button', { type: 'button', class: 'vn-choose', 'data-tip': 'Change the age view', 'aria-haspopup': 'dialog', 'aria-expanded': 'false', 'aria-controls': 'vn-view' });
 
 cls.add('has-shell'); if (night) cls.add('vn-night');
-const names = el('span', { class: 'vn-names' }, [el('span', { class: 'vn-name' }, ['Violet Night']), el('span', { class: 'vn-status' }, [where[0]])]);
+const names = el('span', { class: 'vn-names' }, [el('span', { class: 'vn-name' }, ['PIP the Bot LLM']), el('span', { class: 'vn-status' }, [where[0]])]);
 const top = el('header', { class: 'vn-top' }, [el('div', { class: 'vn-bar' }, [
-  el('a', { class: 'vn-brand', href: 'https://malign.io', 'aria-label': `Violet Night, ${where[0]}. To the crossroads` }, [el('img', { src: 'ring.svg', alt: '', width: '48', height: '48' }), names]),
+  el('a', { class: 'vn-brand', href: 'https://malign.io', 'aria-label': `PIP the Bot LLM, ${where[0]}. To the crossroads` }, [el('img', { src: 'ring.svg', alt: '', width: '48', height: '48' }), names]),
   ages, compact]),
   el('div', { class: 'vn-wave', 'aria-hidden': 'true' })]);
 
@@ -489,8 +489,8 @@ function openScene() {
   const card = /** @type {HTMLDialogElement} */ (el('dialog', {
     class: 'vn-intro', 'aria-labelledby': 'vn-opening-title', 'aria-describedby': 'vn-coming',
   }, [
-    el('p', { class: 'vn-intro-kicker' }, ['RTPP presents']),
-    el('h2', { id: 'vn-opening-title', class: 'vn-intro-title' }, ['Violet Night']),
+    el('p', { class: 'vn-intro-kicker' }, ['R.P.T.P presents']),
+    el('h2', { id: 'vn-opening-title', class: 'vn-intro-title' }, ['PIP the Bot LLM']),
     skyline(),
     el('p', { id: 'vn-coming', class: 'vn-intro-line' }, ['Pip the Bot is coming.']),
     el('p', { class: 'vn-intro-place' }, [where[0]]),
@@ -528,18 +528,18 @@ if (!home && !calm() && !document.hidden && (!entry || entry.type === 'navigate'
 // who stars in it, and thanks. An optional invitation follows the last line on the crossroads.
 /** @type {[string, string[]][]} */
 const ROLL = [
-  ['', ['Violet Night']],
-  ['Presented by', ['RTPP']],
-  ['Created by', ['Life and RTPP']],
+  ['', ['PIP the Bot LLM']],
+  ['Presented by', ['R.P.T.P']],
+  ['Created by', ['Life and R.P.T.P']],
   ['Starring', ['Pip, a little ghost from Mars', 'Beep, the robot who always bets the other way', 'The twelve animals of Pip’s journey']],
   ['Rules of life', ['John Conway, 1970']],
   ['Pip’s places', ['🪐 Mars, the crossroads', '🌱 Pip’s garden, for kids', '🔧 Pip’s workshop, for teenagers', '🛍️ Pip’s shop, for ideas', '🧭 Pip’s journey', '🗺️ Pip’s map', '💬 Pip’s talk corners and community']],
   ['The muses', ['SAUL, the maker’s favourite Slovak artist', 'John Conway', 'The Ghost', 'The Mentalist', 'Odin, the All-Father', 'Slovácko', 'Gaia, Mother Earth', 'Tayo, a childhood friend']],
   ['Music', ['Tunes played by a tiny Game of Life, for SAUL']],
-  ['Drawn in cells', ['RTPP’s wolf', 'Pip’s ship', 'A symbol for every hero and every muse']],
+  ['Drawn in cells', ['R.P.T.P’s wolf', 'Pip’s ship', 'A symbol for every hero and every muse']],
   ['Built with help from', ['Claude, Codex, Gemini, ChatGPT and other AI helpers']],
   ['Thanks to', ['Everyone who helps Pip land']],
-  ['', ['Nothing kept. Nothing sent.', 'Made with love, RTPP 🙏❤️']],
+  ['', ['Nothing kept. Nothing sent.', 'Made with love, R.P.T.P 🙏❤️']],
 ];
 // The text stays in normal reading order. Moving the scroll position leaves everything available
 // to the scrollbar, a finger, keyboard navigation and a screen reader, even after the last line.

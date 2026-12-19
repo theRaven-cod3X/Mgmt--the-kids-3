@@ -43,7 +43,8 @@ if (action === 'apps:list') {
     case 'lookalike-game': apps.push({ ...game, displayName: ' Violet-Night ' }); break;
     case 'lookalike-pip': apps.push({ ...pip, displayName: 'PiP   the_Bot' }); break;
     case 'duplicate-pip': apps.push({ ...pip, displayName: 'Pip the Bot' }); break;
-    case 'wrong-case': game.displayName = 'Violet Night'; break;
+    case 'wrong-case': game.displayName = game.displayName.toLowerCase(); break;
+    case 'public-title': game.displayName = 'PIP the Bot LLM'; break;
     case 'wrong-project': game.projectId = 'other'; break;
     case 'foreign-pip': pip.projectId = 'other'; break;
     case 'deleted': game.state = 'DELETED'; break;
@@ -118,7 +119,7 @@ test('export uses the adult SDK settings and the separate Pip ID without overwri
 
 test('neither missing nor ambiguous apps ever cause registration or configuration retrieval', t => {
   for (const key of ['empty', 'missing-game', 'missing-pip', 'duplicate', 'duplicate-pip', 'lookalike-game', 'lookalike-pip',
-    'wrong-case', 'wrong-project', 'foreign-pip', 'inactive', 'deleted', 'native', 'bad-id', 'same-id', 'mixed', 'unsafe', 'auth-failed']) {
+    'wrong-case', 'public-title', 'wrong-project', 'foreign-pip', 'inactive', 'deleted', 'native', 'bad-id', 'same-id', 'mixed', 'unsafe', 'auth-failed']) {
     const { run, calls, file } = fixture(t);
     assert.equal(run(key).status, 1, key);
     assert.equal(existsSync(file), false, key);

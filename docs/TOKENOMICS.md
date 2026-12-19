@@ -72,4 +72,4 @@ These are open, and they are the Founder's to decide before the Charter takes ef
 
 - [MiCA, Article 4: offers to the public of crypto-assets other than asset-referenced tokens or e-money tokens (ESMA)](https://www.esma.europa.eu/publications-and-data/interactive-single-rulebook/mica/article-4-offers-public-crypto-assets-other)
 
-Signed for the founding: RTPP 🙏❤️
+Signed for the founding: R.P.T.P 🙏❤️

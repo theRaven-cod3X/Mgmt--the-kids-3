@@ -1,3 +1,4 @@
+import { checkGame } from './fair-play.js';
 import { N, step, place, population, createWorld, createPreview, mosaic, newGameId, placeContinued, sizes, MAX_LEVEL, colorOf, fromDigits, endState, shrinkLevels } from './life.js';
 import { nextSquare, zoomBoard } from './zoomboard.js';
 import { MOODS, moodOf, faceEl } from './faces.js';
@@ -79,6 +80,7 @@ function voiceDay(day) {
  * @property {boolean} [shared]
  * @property {string | null} [end]
  * @property {string} [proof]
+ * @property {boolean} [legacyProof]
  * @property {boolean} [alive]
  * @property {boolean} [crypto]
  * @property {boolean} [versus]
@@ -1131,10 +1133,10 @@ function chrome(route) {
   paintStorage();
   const brand = document.querySelector('.top .brand');
   const label = brand?.querySelector('.name');
-  if (label) label.textContent = route === 'home' || route === 'pip' ? t('Violet Night') : t('Home');
+  if (label) label.textContent = route === 'home' || route === 'pip' ? t('PIP the Bot LLM') : t('Home');
   if (route !== 'pip') {
     brand?.setAttribute('href', '#home');
-    brand?.setAttribute('aria-label', route === 'home' ? t('Violet Night') : t('Back to Home'));
+    brand?.setAttribute('aria-label', route === 'home' ? t('PIP the Bot LLM') : t('Back to Home'));
   }
   if (route === 'pip') {
     brand?.removeAttribute('aria-label');
@@ -1564,7 +1566,7 @@ const pages = {
   // name is shown here. One green button starts everything; under it, the short guides.
   home() {
     leavePlayer();
-    const title = el('h1', { class: 'title', text: t('Violet Night') });
+    const title = el('h1', { class: 'title', text: t('PIP the Bot LLM') });
     const start = el('div', { class: 'start' }, [
       invite ? el('p', { class: 'invited', text: t('A friend invited you to beat {ai}.', { ai: AI_NAME }) }) : null,
       el('button', { class: 'btn go big', type: 'button', 'data-tip': t(handbookText('start.practice')), onclick: newGame }, [el('span', { 'aria-hidden': 'true', html: ARROW_ICON.play }), el('span', { text: t('Play') })]),
@@ -2053,7 +2055,7 @@ const pages = {
       el('div', { class: 'words' }, [
         kicker(t('A gift is on its way')),
         el('h1', { text: t('Pip the Bot is coming.') }),
-        el('p', { text: withAge(t("Violet Night is for players 16 and over. But Santa is flying Pip down to Earth right now, and Pip's place was made for you.")) }),
+        el('p', { text: withAge(t("PIP the Bot LLM is for players 16 and over. But Santa is flying Pip down to Earth right now, and Pip's place was made for you.")) }),
         el('div', { class: 'actions young-doors' }, doors),
         old && !isAdult(old) ? el('p', {}, el('button', { class: 'linklike quiet', type: 'button', text: t('Erase this player and their games'),
           onclick: () => { inbox.clear(old.id); store.remove(old.id); render(); } })) : null,
@@ -2300,8 +2302,9 @@ const pages = {
         /** @type {HTMLButtonElement} */ (check).disabled = true; verdict.textContent = t('Checking…');
         try {
           const ok = await checkGame(full);
-          verdict.className = ok ? 'hint alive' : 'error';
-          verdict.textContent = ok ? t('Fair: replayed on this device with the same outcome, and found in the ledger for {day}.', { day: ok.day }) : t('This game did not check out.');
+          verdict.className = ok ? (ok.limited ? 'soft' : 'hint alive') : 'error';
+          verdict.textContent = ok && ok.limited ? t('Replay and ledger match. An older fingerprint cannot be verified.')
+            : ok ? t('Fair: replayed on this device with the same outcome, and found in the ledger for {day}.', { day: ok.day }) : t('This game did not check out.');
           if (ok && ok.anchor) verdict.append(' ' + t('That day is written on {chain}.', { chain: ok.anchor.chainId }) + ' ', ok.anchor.url ? el('a', { href: ok.anchor.url, target: '_blank', rel: 'noopener', text: t('See it on the chain') }) : '');
         } catch { verdict.className = 'soft'; verdict.textContent = t('The check could not run right now. Try again later.'); }
         /** @type {HTMLButtonElement} */ (check).disabled = false;
@@ -2361,8 +2364,8 @@ const pages = {
     const done = el('p', { class: 'soft', role: 'status' });
     const copy = async () => { try { await navigator.clipboard.writeText(mine ? words + ' ' + url : url); done.textContent = t('Link copied.'); } catch { field.focus(); done.textContent = t('Select the link and copy it.'); } };
     const mine = me && me.games.length ? score(me) : null;
-    const words = mine ? t('My score against {ai} in Violet Night: {w} wins in {n} games. Can you beat it?', { ai: AI_NAME, w: mine.wins, n: mine.games }) : t('Can you beat {ai}?', { ai: AI_NAME });
-    const share = navigator.share ? button(t('Share…'), () => navigator.share({ title: t('Violet Night'), text: words, url }).catch(() => {})) : null;
+    const words = mine ? t('My score against {ai} in PIP the Bot LLM: {w} wins in {n} games. Can you beat it?', { ai: AI_NAME, w: mine.wins, n: mine.games }) : t('Can you beat {ai}?', { ai: AI_NAME });
+    const share = navigator.share ? button(t('Share…'), () => navigator.share({ title: t('PIP the Bot LLM'), text: words, url }).catch(() => {})) : null;
     return twoColumns([
       kicker(t('Invite')), el('h1', { text: t('Bring a friend to play {ai}', { ai: AI_NAME }) }),
       el('p', { text: t('Send this link. Your friend gets their own player on their own device.') }),
@@ -2698,7 +2701,7 @@ const pages = {
         link(t('Credits'), '#credits'), el('span', { text: t('Reached: {n} of {m}', { n: reached, m: living.length }) }),
         link(t('Pip’s music'), SITES.crossroads + '/music.html#view-' + (store.slow() ? 'seniors' : 'adults')),
       ]),
-      el('small', { class: 'heroes-note', text: note + ' RTPP 🙏❤️' }), reader,
+      el('small', { class: 'heroes-note', text: note + ' R.P.T.P 🙏❤️' }), reader,
     ], 'heroes');
   },
 
@@ -2767,12 +2770,13 @@ const pages = {
       plain('New players take a quick bot check from Cloudflare (Turnstile). Its answer (possibly human, not verified, or an AI by its own word) is kept only if you sign in.'),
       plain('The original Google sign-in opens a different game account from Google through Firebase. Google checks your password and two-step verification. We keep a scrambled form of your Google account number, your random player tag and number, and the bot-check answer with its date. Never your email, name or photo.'),
       plain('Signing in with MetaMask: your wallet signs a plain message. We keep a scrambled form of the address, never the address itself. Signing in with a name and a password: we keep a scrambled form of the name and a one-way hash of the password and of your recovery code. No e-mail is asked, so the recovery code is the only way back.'),
-      plain('The forum and the wiki can sign you in with this account. When you say yes, the site learns your public name and a number that means you to that site only, nothing else.'),
       plain('A wallet is saved with your games only once you have proven it is yours with a signature, by joining the DAO. If you choose to share what matters to you most and your age group, those are saved with your games too. The gallery never shows any of them.'),
-      plain('The back office keeps, for a wallet in the DAO, the time of its last shared game (until it leaves), the tags the owner gave it with a log of each change, and, for a wallet that asked for the DAO book as an NFT, its address and the edition until the NFT is minted, a year at most.'),
+      plain('For each DAO wallet, the back office keeps the time of its last shared game until it leaves, the tags the owner gave it and a log of each change.'),
+      plain('If you request a book NFT, we store your wallet address and the book and edition you chose. Minting permanently publishes your full wallet address and book choice on the blockchain. A claim also links your Cosmos address.'),
       plain('If you choose a public profile, your nickname is sent with the games you share and shown with them in the gallery and on the leaderboard. Change your profile under Players to stop.'),
       plain('Wallet players of 18 and over can join the DAO. Joining lists your public wallet address and a made-up name (your nickname, if your profile is public) until you leave. Joining and leaving each take a signature from your wallet: no funds move, and we never see your keys or secret words.'),
-      plain('Every shared game gets a fingerprint: a hash of its drawings, prophecy and outcome. A day\'s fingerprints are combined into one published number, so anyone can check that a game was played fairly. When you erase a game, its fingerprint stays in that day\'s record, but it no longer leads to anything.'),
+      plain('Shared games and DAO memberships show the UTC day. The server keeps the exact time. Each shared game leaves a fingerprint in the daily record, even after you erase the game. Someone with an earlier copy may still recognise it.'),
+      plain('Choose “Check this game” to replay the moves and check the daily record. For older games that used an exact time, the browser can only check part of the proof.'),
       plain('Shared games are kept by our own server, in its own database or in Google Firebase (Firestore) in an EU location. Apart from the sign-in screen and the bot check, your browser only ever talks to our server.'),
       plain('A public nickname is checked before it is shown: by our rules and, when it is switched on, by OpenAI’s ChatGPT. Only the nickname is sent, and the check keeps nothing.'),
       plain('From Beta on, each day’s fingerprint number and the DAO members list are also written on a Cosmos blockchain. A blockchain never forgets: after you leave the DAO, its history still shows that your address was a member.'),
@@ -2781,9 +2785,10 @@ const pages = {
       plain('Your inbox stays on this device. When you write to Pip, the game can send your question and recent accepted messages from this open chat to OpenAI for an answer, review and suggested question. The game server keeps no transcript.'),
       plain('A prepared question gets the same answer without an OpenAI call. Pip can keep the public English questions and answers in a separate EU Firebase database. It receives no visitor messages, names or identifiers.'),
       plain("Pip's reply is written by an AI service. It is given only the facts of the game: your prophecy, how the board ended, your language and, if you gave it, your age group."),
-      plain('To count wins for the leaderboard, your games carry a random player tag. It is not your nickname, and the board shows only a made-up name.'),
+      plain('The server counts wins using a private player tag. The leaderboard shows a generated name and player number unless you share an approved nickname.'),
       plain('If you report a world or a nickname, we keep what you reported, your reason, your own words and the date. Never your name or your network address: only a code made from the address with a key that is thrown away at midnight, so that one person counts once. Decided reports are erased after six months; the decision itself is kept.'),
-      plain('The forum and the wiki, once they open, sign you in with this account. They learn your public name and a number that means you to that site only, and that you are a DAO member only if you tick it when you sign in: never your e-mail, wallet or Google account. The forum keeps your posts and your network address (IP), as forum software does, to stop spam and abuse; the wiki keeps your edits, which are public. Erasing your account here makes your forum account anonymous; your wiki edits stay under your public name. Each has its own privacy notice.'),
+      plain('Once the forum and wiki open, you can use your game account to sign in. Each site receives your public name and a number specific to that site. You can also choose to share your DAO membership. We never send them your email, wallet or Google account.'),
+      plain('The forum keeps posts and uses IP addresses to prevent abuse. Daily cleanup removes covered addresses after 24 hours, normally within 48 hours. Seven daily backups may retain copies. Failed runs can delay deletion. Critical diagnostics, mail and abuse records have separate retention. Erasing your game account makes your forum account anonymous. Wiki edits stay under your public name. Each site has its own privacy notice.'),
       plain('You can erase a player and all of their games at any time under Players.'),
     ];
     // Who else handles data for the game (processors and other companies), and for how long anything is kept.
@@ -2796,6 +2801,7 @@ const pages = {
     ];
     const kept = [
       plain('Shared games and your account: until you erase them. Sign-in sessions: 30 days. Copies of the database: 14 days.'),
+      plain('We remove waiting book NFT requests after 365 days unless another NFT branches from them. We keep minted records indefinitely.'),
       plain('Reports: six months after the decision. Request counts and the key for reports: in memory only, for a minute or a day.'),
       plain('Everything on your device stays until you erase it there.'),
     ];
@@ -2860,7 +2866,7 @@ const pages = {
 /** @param {Player & { wallet: string }} me */
 function daoPanel(me) {
   const status = el('p', { class: 'soft', role: 'status' });
-  const box = el('div', { class: 'dao' }, [el('h3', { text: t('The Violet Night DAO') }), status]);
+  const box = el('div', { class: 'dao' }, [el('h3', { text: t('The PIP the Bot LLM DAO') }), status]);
   const canSign = !!me.walletApp && availableWallets().some((w) => w.id === me.walletApp);
   /** @param {'join' | 'leave'} action */
   const act = async (action) => {
@@ -2943,41 +2949,6 @@ function daoBook() {
   return box;
 }
 
-// ---------- fair play ----------
-// Anyone can check a game: its fingerprint is recomputed here, the game is replayed here, and the fingerprint is followed
-// up the day's Merkle tree to the root the server publishes (and the DAO chain can anchor). Returns the ledger entry, or false.
-/** @param {Uint8Array} bytes */
-const hex = (bytes) => [...bytes].map((x) => x.toString(16).padStart(2, '0')).join('');
-/** @param {string} h */
-const fromHex = (h) => Uint8Array.from(/** @type {RegExpMatchArray} */ (h.match(/../g)), (x) => parseInt(x, 16));
-/** @param {Uint8Array<ArrayBuffer>} bytes */
-const sha256 = async (bytes) => new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
-// Replays a game exactly as it was played, following a continued world back to the first one.
-// Returns the finished run when the fingerprint and the outcome match, otherwise null.
-/** @param {Mosaic} m @param {number} [depth] @returns {Promise<World | null>} */
-async function replayChecked(m, depth = 0) {
-  if (depth > MAX_LEVEL) return null;
-  const lines = m.level ? ['violent-night/game/v2', m.id, m.parent, m.level, m.small, m.big, m.guess, m.alive ? 1 : 0, m.generations, m.createdAt]
-    : ['violent-night/game/v1', m.id, m.small, m.big, m.guess, m.alive ? 1 : 0, m.generations, m.createdAt];
-  if (hex(await sha256(new TextEncoder().encode(lines.join('\n')))) !== m.proof) return null;
-  let start;
-  if (m.level) {
-    const parent = await api.getMosaic(/** @type {string} */ (m.parent)), parentRun = await replayChecked(parent, depth + 1);
-    if (!parentRun || endState(parentRun) !== parent.end) return null;
-    start = placeContinued(parentRun.board, fromDigits(/** @type {string} */ (m.small)), fromDigits(/** @type {string} */ (m.big)), m.level, colorOf(m.team));
-  } else start = place(fromDigits(/** @type {string} */ (m.small)), fromDigits(/** @type {string} */ (m.big)), colorOf(m.team));
-  const { board: size, cap } = sizes(m.level || 0);
-  const run = createWorld(start, size, cap).finish();
-  return run.alive === m.alive && run.gen === m.generations && ((m.guess === 'lives') === run.alive) === m.right ? run : null;
-}
-/** @param {Mosaic} m @returns {Promise<import('./api.js').LedgerProof | false>} */
-async function checkGame(m) {
-  if (!(await replayChecked(m))) return false;
-  const entry = await api.ledgerProof(m.id);
-  let node = await sha256(Uint8Array.from([0, ...fromHex(/** @type {string} */ (m.proof))]));
-  for (const step_ of entry.path) node = await sha256(Uint8Array.from([1, ...(step_.side === 'left' ? [...fromHex(step_.hash), ...node] : [...node, ...fromHex(step_.hash)])]));
-  return hex(node) === entry.root ? entry : false;
-}
 // The play button in a gallery game: runs the game from its start on the detail board, and pauses it.
 /** @param {BoardView} view @param {Uint8Array | null} grid @param {number} size @param {number} level */
 function galleryPlayer(view, grid, size, level) {

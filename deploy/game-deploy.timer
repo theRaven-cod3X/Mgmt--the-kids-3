@@ -3,7 +3,7 @@
 #   Turn on:     systemctl enable --now game-deploy.timer
 #   Next run:    systemctl list-timers game-deploy.timer
 [Unit]
-Description=Violent Night: look at GitHub for a new commit every 5 minutes
+Description=PIP the Bot LLM: look at GitHub for a new commit every 5 minutes
 
 [Timer]
 # First two minutes after the server starts, then 5 minutes after each run began.

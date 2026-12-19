@@ -26,7 +26,7 @@ const fail = (text) => { byId('sso-lead').textContent = text; card.replaceChildr
 async function main() {
   const client = await fetch(`/api/oidc/client?${new URLSearchParams({ client_id: ask.get('client_id') || '', redirect_uri: ask.get('redirect_uri') || '' })}`).then((r) => (r.ok ? r.json() : null), () => null);
   if (!client) return fail('This sign-in request did not come from one of the game’s own sites, so nothing happens.');
-  byId('sso-lead').textContent = `${client.name} (${client.host}) asks to sign you in with your Violet Night account. It learns your public name and a number that means you to that site only, and that you are a DAO member only if you tick it. Nothing else: no e-mail, no wallet, no Google account.`;
+  byId('sso-lead').textContent = `${client.name} (${client.host}) asks to sign you in with your PIP the Bot LLM account. It learns your public name and a number that means you to that site only, and that you are a DAO member only if you tick it. Nothing else: no e-mail, no wallet, no Google account.`;
   card.replaceChildren(h('p', { class: 'office-row' }, [
     h('button', { type: 'button', class: 'btn primary', text: 'Choose player', onclick: showPlayers }), cancel(),
   ]));

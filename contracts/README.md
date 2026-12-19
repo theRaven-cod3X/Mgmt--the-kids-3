@@ -26,18 +26,21 @@ use cw-plus's `cw4-group` as the member list: one that weighs everyone 1 by cons
   minted to once, ever (by a hash of its address).
 - **Branches.** `parent` must have been minted here (a burnt parent still counts); `generation` is worked out by the
   contract; 33 generations at most, as `BRANCH_DEPTH` in `server/office.js`.
-- **MetaMask holders.** A Cosmos chain cannot send to a 0x address, so such an NFT is minted into the contract under
-  SHA-256(`violent-night-book-nft/eth:v1:` + the 20 address bytes), not the address itself. The holder signs the text
+- **MetaMask holders.** The mint transaction permanently publishes the full MetaMask address in `eth_owner`.
+  The contract holds the NFT in escrow and uses SHA-256(`violent-night-book-nft/eth:v1:` + the 20 address bytes)
+  for lookup and duplicate checks. Anyone with a known address can compute the same hash. The holder signs the text
   that the query `{"extension":{"msg":{"claim_text":{"token_id":…,"recipient":…}}}}` gives (MetaMask personal_sign),
   and anyone sends `{"claim":{"token_id","recipient","signature"}}`; the contract recovers the signer and moves the NFT.
   The text names the chain and the contract, so a signature works nowhere else. Until claimed, nobody can move or burn it.
 - **Shapes.** Token ids are the game's 32 hex signs; `token_uri` is `https://` or `ipfs://`; book keys and editions are
-  short slugs. Nothing about a person is in the NFT's data.
+  short slugs. The token links the book and its edition to the wallet in the public transaction history.
 - **Upgrades.** `migrate` only to a newer version of this same contract, and only the chain's wasm admin can call it.
 
-Honest limits: the hash of a 0x address can be matched by anyone who already knows that address (there are not that
-many active ones); it keeps the address out of plain view, not secret. One per wallet also means a marketplace contract
-can hold at most one book NFT at a time. **No outside audit yet**: needed before a chain with value (docs/BRIDGE.md).
+A claim links the MetaMask and Cosmos addresses publicly. A published `content_sha256` lets anyone verify an
+identical file, even for an unpublished book. Follow the [offline edition checks](book-nft/README.md) before
+publishing a new fingerprint.
+
+One per wallet also means a marketplace contract can hold at most one book NFT at a time. **No outside audit yet**: needed before a chain with value (docs/BRIDGE.md).
 
 ## Build and test
 

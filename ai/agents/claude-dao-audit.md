@@ -120,7 +120,7 @@ are kept as hashes, which is good. A shorter session for the owner (1 hour) woul
 - **I1. Randomness for juries and lots** (`byLot` with a seed) is not designed for the chain yet; CHAIN.md says so.
 - **I2. The bridge** has no code; its plan (3-of-5 multisig, daily limits, lock-at-home) is sound. `bridgeBalanced()`
   should become an invariant checked every block, not a report.
-- **I3. Root on the VPS** can always run `game-deploy --force` or change files. No gate in the deploy script can stop
+- **I3. Root on the VPS** can replace the trusted files or the script itself. No gate in the deploy script can stop
   the machine's own administrator. The approval gate protects against a push, a stolen GitHub account and a careless
   merge, not against root.
 - **I4. Emergency pause.** The SDK's circuit module is unmaintained (CHAIN.md). The pause must be a contract function
@@ -140,7 +140,7 @@ are kept as hashes, which is good. A shorter session for the owner (1 hour) woul
 
 ## Status (16 December 2026)
 
-The owner said "Agree with d1-d10 start implementing". Done, one commit each (D6 and D1 share one, D3's genesis part rides with D10):
+The approved D1–D10 implementation is recorded below. D6 and D1 shared a commit. The genesis part of D3 shipped with D10.
 
 | Finding | What was done |
 |---|---|
@@ -157,4 +157,4 @@ The owner said "Agree with d1-d10 start implementing". Done, one commit each (D6
 
 D11 to D13 (low) are not fixed: the owner approved D1 to D10.
 
-Signed for the review: Claude, for RTPP 🙏❤️
+Signed for the review: Claude, for R.P.T.P 🙏❤️

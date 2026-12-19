@@ -1,18 +1,18 @@
 # The project as a whole
 
-*The 15 December 2026 baseline used commit `bb643ce` and work in progress. The 16 December review includes proposed routing and library changes and the DKT model from `00436a7`. It does not confirm deployment or change readiness scores.*
+*The 15 December 2026 baseline includes work in progress. The 16 December review covers proposed routing and library changes and the DKT model. The 19 December update reflects the new public name. Deployment and readiness scores need separate verification.*
 
 ## In one paragraph
 
-**VIOLET NIGHT** is a small prediction game built on Conway's Game of Life. You draw two tiny patterns, you prophesy whether life on a shared board will go on or die out, and **Beep**, the game's AI, always bets the other way. Then the rules decide, and you keep a mosaic of the run. Around the game sit four small sites, a forum and a wiki (planned), and a DAO with its own Charter. The plan is to open on Christmas Day 2026 and to hand the whole project to its community on 25 April 2030.
+**PIP THE BOT LLM** is a small prediction game built on Conway's Game of Life. You draw two tiny patterns, you prophesy whether life on a shared board will go on or die out, and **Beep**, the game's AI, always bets the other way. Then the rules decide, and you keep a mosaic of the run. Around the game sit four small sites, a forum and a wiki (planned), and a DAO with its own Charter. The plan is to open on Christmas Day 2026 and to hand the whole project to its community on 25 April 2030.
 
-The Google Play title is *Silent Night X*. *Fangoria* appears only in the end credits. The owner signs as **RTPP 🙏❤️**.
+The Android app uses the title *PIP the Bot LLM*. Confirm the same title in Google Play Console. The owner signs as **R.P.T.P 🙏❤️**.
 
 ## Why it exists
 
-The owner's own words, as kept in `ai/OWNER.md` and `docs/MANUAL.md`:
+The [manual](../../docs/MANUAL.md) explains the principles behind the game.
 
-- **Democracy and play.** The motto is *Long live democracy. Long live the play. Long live Cosmos.* Humans and machines guess side by side and are judged by the same board: "one small democracy between machines and people".
+- **Democracy and play.** Humans and machines make predictions side by side. The same rules decide the outcome for both.
 - **Fair play anyone can check.** The server decides every game, each shared game gets a fingerprint, and each day's fingerprints are joined into one published number. From the official Alpha that number goes onto the Cosmos Hub.
 - **European values.** Privacy by design, no tracking, plain-language notices, and a DAO modelled on Athens and on the institutions of the European Union.
 - **Kind to children.** Children and teens have separate sites without accounts, tracking or payments. Children can choose to keep a world on their own device.
@@ -26,7 +26,7 @@ The owner's own words, as kept in `ai/OWNER.md` and `docs/MANUAL.md`:
 | **Beep** | A square-eyed robot, the game's AI. Whatever you predict, Beep predicts the opposite. | The adults' game. |
 | **Santa** | Brings Pip down to children who are too young for the game. | The game's page for under-18s. |
 | **The two snakes** | The logo: a smooth green snake and a golden one made of squares, each biting the other's tail. | The game's top bar. |
-| **The wolf** | RTPP's mark, drawn in the game's own cells. | Every footer. |
+| **The wolf** | R.P.T.P's mark, drawn in the game's own cells. | Every footer. |
 | **Mom, Dad and Bonnie the dog** | The family Pip finds when he flies in through a window. Only "Mom", "Dad" and the dog's name on her bowl are ever shown. | The game's first screen and the end credits. |
 
 The journey from **Mars to Earth** is also the roadmap: twelve stations, one for each animal of the Chinese zodiac, each with a Greek myth beside it. Pip is at station 6, the Snake. Each site is a place where he can land, and playing is how a visitor "helps" him. Helping is never paid and never counted.
@@ -62,7 +62,7 @@ The DAO is the community's future government. Its constitution is `docs/CHARTER.
 | Promises no vote can change (Part I) | One member, one vote. No veto for anyone. No personal data on the chain. Members are adults. Democracy is free. No coins for children, no sale, no pay for play. No senator runs a validator. New contracts only by vote. |
 | The Assembly | Every member. It votes on everything. Members can put a question on the ballot with 1% of signatures (at least 10). A new member votes after 30 days and 7 days of shared games. |
 | The Senate | 27 seats, one per field of human life, elected every three years. It proposes and explains; it cannot pass or block anything. |
-| The Founder | Steers in the Senate's place during the founding term (25 April 2027 to 25 April 2030), with no veto and one vote. On the last day the admin key passes to the DAO's own contract. He keeps an honorary chair. |
+| The Founder | Steers in the Senate's place during the founding term (25 April 2027 to 25 April 2030), with no veto and one vote. On the last day the admin key passes to the DAO's own contract. The Founder keeps an honorary chair. |
 | Worlds and facts | Every shared world can become one NFT that grows. Juries of 25 members drawn by lot decide facts about worlds: true, false or contested. A world's rank is an honour, never money. |
 | The dukát | DKT starts at 11,666,667 units. The treasury receives 51% and the Founder’s 49% vests over the founding term. The model sets annual inflation at 2% with a 5% ceiling (`public/economy.js`). Testnet minting requires an approved recipient. No sale, play rewards or distribution to children. |
 | Validators | Three proofs with separate jobs: stake (what can be lost), a licence NFT granted by vote (who may), and replaying every game (what is checked). At least 4, at most 99. |
@@ -147,4 +147,4 @@ One file, `crossroads/roadmap.js`, writes `docs/roadmap/ROADMAP.md`, `docs/roadm
 | Open worries and promises | [future-project-x/README.md](../future-project-x/README.md) |
 | This analysis | [SWOT](../analysis/SWOT.md), [gaps](../analysis/GAP.md), [business](../analysis/BUSINESS.md), [product](../analysis/PRODUCT.md), [readiness](../analysis/READINESS.md) |
 
-RTPP 🙏❤️
+R.P.T.P 🙏❤️

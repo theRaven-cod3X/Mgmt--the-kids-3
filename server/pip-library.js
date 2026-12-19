@@ -163,7 +163,7 @@ export async function openPipLibrary(env = process.env) {
     throw new Error('Pip memory requires a valid project ID, its own pip-memory database and an absolute credential path.');
   }
   // The registration identifies the app making an FAQ request. Only the dedicated service account authorizes it.
-  // Never borrow VIOLET NIGHT's ID or web key, even if a legacy standalone library has no app ID.
+  // Never borrow PIP THE BOT LLM's ID or web key, even if a legacy standalone library has no app ID.
   const appId = env.PIP_FIREBASE_APP_ID;
   const game = env.FIREBASE_AUTH_APP_ID;
   if (appId && (!/^1:\d+:web:[\w-]+$/.test(appId) || projectId !== PIP_SEED_PROJECT ||
