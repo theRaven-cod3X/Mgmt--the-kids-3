@@ -34,6 +34,8 @@ body:not(:has(#pipbot)) main#view.view-invite::after { height:env(safe-area-inse
 [dir=rtl] .iv-panel :is(.iv-back span,.iv-forward) { transform:scaleX(-1); }
 .iv-panel .iv-actions { flex-wrap:wrap; gap:8px; }
 .iv-panel .iv-actions .iv-btn { flex:1 1 auto; }
+.iv-panel a.iv-btn { text-decoration:none; }
+.iv-panel button:disabled { cursor:wait; opacity:.72; }
 .iv-panel .iv-primary,.iv-panel .iv-join {
   background:var(--iv-teal); color:#15213d; border-color:#c3ffea; box-shadow:0 3px #439f94;
 }
@@ -83,7 +85,7 @@ body:not(:has(#pipbot)) main#view.view-invite::after { height:env(safe-area-inse
 .iv-panel .iv-tips { display:grid; gap:9px; }
 .iv-panel .iv-tips p { padding:10px; }
 .iv-panel .iv-tips summary { font-size:.96em; }
-.iv-panel :is(input,textarea,summary,button,select):focus-visible { outline:3px solid var(--iv-gold); outline-offset:3px; }
+.iv-panel :is(input,textarea,summary,button,select,a):focus-visible { outline:3px solid var(--iv-gold); outline-offset:3px; }
 @media (hover:hover) { .iv-panel :is(button,summary):hover { filter:brightness(1.14); border-color:var(--iv-paper); } }
 @media (prefers-reduced-motion:no-preference) {
   html:not(.calm) .iv-panel .iv-content { animation:iv-appear .23s ease-out; }

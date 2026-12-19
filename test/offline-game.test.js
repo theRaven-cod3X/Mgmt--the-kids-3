@@ -4,6 +4,8 @@ import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import { startup } from '../public/boot.js';
 import { inEveryLanguage } from '../public/i18n.js';
+import { readInvitation } from '../public/invite-code.js';
+import { qrSvg } from '../public/qr.js';
 
 const read = file => readFileSync(new URL('../public/' + file, import.meta.url), 'utf8');
 const origin = 'https://gameoflife.digital';
@@ -36,7 +38,7 @@ function worker() {
       async skipWaiting() { active = true; }, clients: { async claim() {} },
     },
     caches: {
-      async keys() { return ['violent-night-v10', 'violet-night-v14', 'violet-night-v15', 'violet-night-v16', 'violet-night-v17', 'violet-night-v18', 'violet-night-v19', 'violet-night-v20', 'violet-night-v21', 'violet-night-v22', 'violet-night-v23', 'violet-night-v24', 'violet-night-v25', 'violet-night-v26', 'violet-night-v27', 'violet-night-v28', 'other-app', 'violet-night-library']; },
+      async keys() { return ['violent-night-v10', 'violet-night-v14', 'violet-night-v15', 'violet-night-v16', 'violet-night-v17', 'violet-night-v18', 'violet-night-v19', 'violet-night-v20', 'violet-night-v21', 'violet-night-v22', 'violet-night-v23', 'violet-night-v24', 'violet-night-v25', 'violet-night-v26', 'violet-night-v27', 'violet-night-v28', 'violet-night-v29', 'other-app', 'violet-night-library']; },
       async open() { return cache; }, async delete(id) { removed.push(id); },
     },
     fetch: async request => {
@@ -77,7 +79,7 @@ test('the offline installation covers the complete game module graph and stylesh
   }
   for (const icon of JSON.parse(read('manifest.webmanifest')).icons) assert.ok(entries.has('/' + icon.src), icon.src);
   await trigger('activate');
-  assert.deepEqual(removed, ['violent-night-v10', 'violet-night-v14', 'violet-night-v15', 'violet-night-v16', 'violet-night-v17', 'violet-night-v18', 'violet-night-v19', 'violet-night-v20', 'violet-night-v21', 'violet-night-v22', 'violet-night-v23', 'violet-night-v24', 'violet-night-v25', 'violet-night-v26', 'violet-night-v27']);
+  assert.deepEqual(removed, ['violent-night-v10', 'violet-night-v14', 'violet-night-v15', 'violet-night-v16', 'violet-night-v17', 'violet-night-v18', 'violet-night-v19', 'violet-night-v20', 'violet-night-v21', 'violet-night-v22', 'violet-night-v23', 'violet-night-v24', 'violet-night-v25', 'violet-night-v26', 'violet-night-v27', 'violet-night-v28']);
 });
 
 test('a failed or private installation leaves the previous version active', async () => {
@@ -88,6 +90,22 @@ test('a failed or private installation leaves the previous version active', asyn
     assert.equal(activated(), false);
     assert.deepEqual(removed, []);
   }
+});
+
+test('the offline sheet contains six local invitations and no client scripts', () => {
+  const sheet = read('invite-cards.html');
+  assert.doesNotMatch(sheet, /<(?:script|iframe|style)\b|\s(?:on\w+|style)=/i);
+  const cards = Array.from(sheet.matchAll(/<article\b[^>]*>([\s\S]*?)<\/article>/g), match => match[1]);
+  assert.equal(cards.length, 6);
+  const destinations = cards.map(card => {
+    const code = card.match(/<code[^>]*>([^<]+)<\/code>/)?.[1];
+    const invitation = readInvitation(code);
+    assert.equal(invitation?.kind, 'offline');
+    const pixels = qrSvg(code, {level:'Q'}).match(/<path d="[^"]+"/)?.[0];
+    assert.ok(card.includes(pixels), 'QR and printed code disagree');
+    return invitation.board.game;
+  });
+  assert.deepEqual(destinations, ['falling', 'beat', 'mail', 'comet', 'seed', 'pip']);
 });
 
 test('only public paths are handled and no private queries or responses enter the cache', async () => {

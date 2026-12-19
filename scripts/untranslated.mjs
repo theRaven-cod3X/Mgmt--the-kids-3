@@ -10,7 +10,12 @@ import { HANDBOOK } from '../public/handbook.js';
 import { PIP_SENTENCES } from '../public/pip-chat.js';
 
 const dir = new URL('../public/', import.meta.url);
-const source = readdirSync(dir).filter((f) => f.endsWith('.js') && f !== 'i18n.js').map((f) => readFileSync(new URL(f, dir), 'utf8')).join('\n');
+const components = new URL('../ui/src/lib/', import.meta.url);
+// Read the actual call sites. Vite renames imports in the generated panel.
+const source = [
+  ...readdirSync(dir).filter(f => f.endsWith('.js') && f !== 'i18n.js' && f !== 'invite-view.js').map(f => new URL(f, dir)),
+  ...readdirSync(components).filter(f => /\.(svelte|ts)$/.test(f)).map(f => new URL(f, components)),
+].map(file => readFileSync(file, 'utf8')).join('\n');
 const sentences = new Set([...HANDBOOK.flatMap((c) => c.items.map((i) => i.text)), ...PIP_SENTENCES]);
 const call = /\bt\(\s*(?:'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)"|`((?:[^`\\$]|\\.)*)`)/g;
 for (let m; (m = call.exec(source));) sentences.add((m[1] ?? m[2] ?? m[3]).replace(/\\(['"`])/g, '$1').replace(/\\n/g, '\n'));

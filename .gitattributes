@@ -1,0 +1,5 @@
+# The UI verification job compares these files byte for byte with their sources.
+public/invite-view.js text eol=lf linguist-generated=true
+public/invite-cards.html text eol=lf linguist-generated=true
+public/invite-cards.css text eol=lf linguist-generated=true
+ui/static/invite-cards.css text eol=lf

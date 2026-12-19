@@ -52,6 +52,19 @@ async function check(context, origin, disconnect) {
   assert.equal(link, publicLink(board));
   const code = await ticket(page, 'offline');
   assert.equal(code, offlineCode(board));
+  // The static print sheet must work from the same closed cache as the game.
+  await page.locator('[data-invite-mode="offline"]').click();
+  const printLink = page.locator('a[href="/invite-cards.html"]');
+  await printLink.waitFor();
+  const sheet = await context.newPage();
+  assert.ok((await sheet.goto(origin + await printLink.getAttribute('href'))).fromServiceWorker());
+  assert.equal(await sheet.locator('script').count(), 0);
+  assert.equal(await sheet.locator('article .qr svg').count(), 6);
+  assert.equal(await sheet.evaluate(() => document.styleSheets[0]?.cssRules.length > 0), true);
+  const codes = await sheet.locator('article code').allTextContents();
+  assert.deepEqual(codes.map(code => readInvitation(code).board.game), ['falling', 'beat', 'mail', 'comet', 'seed', 'pip']);
+  await sheet.close();
+  await page.locator('.iv-back').click();
 
   // A fresh tab uses only the fragment of the generated URL. Never follow
   // the production hostname or an arbitrary address pasted as a code.
