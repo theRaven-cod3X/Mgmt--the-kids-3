@@ -11,7 +11,7 @@ import { chmodSync, cpSync, existsSync, mkdtempSync, mkdirSync, readFileSync, re
 import { hostname, tmpdir } from 'node:os';
 import net from 'node:net';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { checkWallets } from '../server/wallets.js';
 import { derivePath, publicKeyOf, seedFromWords } from '../server/cosmos/keys.js';
 import { addressFromPublicKey, verifyWalletSignature } from '../server/dao.js';
@@ -310,7 +310,16 @@ print(json.dumps([chains.address_of("tron", chains.derive(seed, "tron", a).publi
     const changed = path.join(dir, 'reformatted.json');
     writeFileSync(changed, Buffer.concat([bytes, Buffer.from('\n')]));
     const flag = '--expected-sha256';
-    const web = args => spawnSync(process.execPath, ['scripts/check-wallets.mjs', ...args], { encoding: 'utf8' });
+    // Exercise both release configurations without depending on the real deployment pin.
+    const desk = path.join(dir, 'reader');
+    for (const sub of ['scripts', 'server', 'public']) mkdirSync(path.join(desk, sub), { recursive: true });
+    writeFileSync(path.join(desk, 'package.json'), '{"type":"module"}');
+    cpSync(path.join(REPO, 'scripts/check-wallets.mjs'), path.join(desk, 'scripts/check-wallets.mjs'));
+    const reader = pathToFileURL(path.join(REPO, 'server/wallets.js'));
+    writeFileSync(path.join(desk, 'server/wallets.js'), `export * from ${JSON.stringify(reader.href)};`);
+    const fixturePin = value => writeFileSync(path.join(desk, 'public/config.js'), `export const WALLETS_SHA256 = ${JSON.stringify(value)};`);
+    fixturePin(null);
+    const web = args => spawnSync(process.execPath, ['scripts/check-wallets.mjs', ...args], { cwd: desk, encoding: 'utf8' });
     for (const read of [args => run(['verify', ...args]), web]) {
       const match = read([file, flag, digest.toUpperCase()]);
       ok(match);
@@ -332,6 +341,13 @@ print(json.dumps([chains.address_of("tron", chains.derive(seed, "tron", a).publi
     assert.equal(report.status, 1);
     assert.match(report.stdout, /16 proofs verified\. 4 address only/);
     assert.match(report.stdout, /Unpinned\. Publication is disabled/);
+    fixturePin(digest);
+    const pinned = web([file, flag, digest, '--require-pin']);
+    ok(pinned);
+    assert.match(pinned.stdout, /repository pin matches/);
+    const mismatch = web([changed, flag, sha256(readFileSync(changed)).toString('hex'), '--require-pin']);
+    assert.equal(mismatch.status, 1);
+    assert.match(mismatch.stderr, /differs from the repository pin/);
     const both = run(['verify', file, changed]);
     ok(both);
     assert.ok(both.stdout.includes(digest) && both.stdout.includes(sha256(readFileSync(changed)).toString('hex')));
