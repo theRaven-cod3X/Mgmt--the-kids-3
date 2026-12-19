@@ -58,7 +58,12 @@ body.codes-body { height: auto; min-height: 100%; overflow: visible; }
 #nft-privacy strong { display: block; margin-top: 8px; }
 #nft-get label { display: block; margin: 14px 0 4px; font-weight: 700; }
 #nft-get [role="status"]:not(:empty) { margin-block: 10px; }
-#nft-get :is(button, input, select) { scroll-margin-block-end: 104px; }
+#nft-get :is(button, input, select), #books #read :is(button, input, select, a), #read-action a { scroll-margin-block-end: 104px; }
+#books #read button[aria-disabled="true"] { cursor: progress; }
+@media (max-width: 430px), (max-height: 640px) {
+  #books #read { padding: 16px; gap: 8px; }
+}
+#books #read :is(a, button, input, select):focus-visible, #read-action a:focus-visible { outline: 3px solid var(--sea); outline-offset: 3px; }
 .codes .small { font-size: 14px; }
 /* the book NFTs: the shelves, and the card that asks for a pass code and MetaMask */
 .codes .shelf { margin: 10px 0 -6px; font-family: 'Fredoka', ui-rounded, sans-serif; font-size: 22px; }

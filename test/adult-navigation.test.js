@@ -128,3 +128,18 @@ test('larger print follows the Books link through Codes and on to Raven without 
     assert.equal(to(roadmapUrl(false)), roadmapUrl(true));
   }
 });
+
+test('Books offers the reading shortcut once ready, separately from the adult wallet choice', () => {
+  const page = read('public/books.html'), code = read('public/books.js');
+  const header = page.match(/<header[^>]*>([\s\S]*?)<\/header>/)?.[1];
+  assert.match(header, /id="read-action" hidden><a [^>]*href="#read">Read with an access code<\/a>/);
+  assert.ok(header.indexOf('#read') < header.indexOf('without a wallet'), 'offer reading before the longer explanation');
+  assert.match(page, /id="book-list" tabindex="-1"/);
+  assert.match(code, /append\(readCard\(\)\);\s*\$\('read-action'\)\.hidden = false/);
+  const form = code.slice(code.indexOf('function readCard()'), code.indexOf('append(readCard())'));
+  assert.match(form, /el\('form', .*id: 'read'.*'aria-labelledby': 'read-title'/);
+  assert.match(form, /href: '#book-list'/);
+  assert.match(form, /'submit', async \(event\) => \{\s*event\.preventDefault\(\)/);
+  assert.match(form, /'\/api\/books\/read', \{.*method: 'POST'/);
+  assert.doesNotMatch(form, /ethereum|[Ss]torage|location\.|name: |nftCard/);
+});

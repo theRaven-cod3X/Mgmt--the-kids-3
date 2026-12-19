@@ -1,5 +1,13 @@
 # Codex review notes
 
+## 19 December 2026 · Open a book from the first screen
+
+On [Books](../../public/books.html), try the reading shortcut with the keyboard,
+submit an empty field with Enter and return to the shelves. Check the focus ring
+above both floating controls in larger type. Test a download with a synthetic
+response only. Leaving the page clears the form and stops the pending request.
+The separate NFT prompt still requires an adult choice.
+
 ## 19 December 2026 · Maps in the reading menus
 
 Check [each reading header](../../test/adult-navigation.test.js) against the current
