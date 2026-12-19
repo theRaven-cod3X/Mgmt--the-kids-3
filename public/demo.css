@@ -42,9 +42,13 @@ body.demo-body { height: auto; min-height: 100%; overflow: visible; }
 .w-side { font-size: 15px; } .w-side h2 { font-size: 15px; margin: 14px 0 4px; color: var(--soft); text-transform: uppercase; letter-spacing: 0.06em; }
 .w-side ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
 .w-side a { display: inline-flex; align-items: center; min-height: 28px; }
-.w-tabs { display: flex; gap: 2px; border-bottom: 2px solid var(--ink); }
-.w-tabs span { padding: 6px 12px; border: 2px solid var(--ink); border-bottom: 0; border-radius: 10px 10px 0 0; font-weight: 800; font-size: 14px; background: var(--sand); }
-.w-tabs span.on { background: var(--paper); }
+.w-tabs, .room-returns { display: flex; flex-wrap: wrap; gap: 0 18px; }
+.w-tabs { padding-inline: 8px; border-bottom: 2px solid var(--ink); }
+.room-returns { padding: 4px 14px; border-top: 1px solid var(--line); }
+.w-tabs a, .room-returns a { min-height: 44px; display: inline-flex; align-items: center; font-size: 16px; font-weight: 800; text-underline-offset: .2em; }
+.demo :is(a, summary):focus-visible { outline: 3px solid var(--sea); outline-offset: 3px; border-radius: 6px; }
+.demo .f-topic summary b::before { content: "▸ "; }
+.demo .f-topic[open] summary b::before { content: "▾ "; }
 .w-article { padding: 14px 18px 18px; border: 2px solid var(--ink); border-top: 0; border-radius: 0 0 14px 14px; background: var(--paper); line-height: 1.55; }
 .w-article h2 { font-size: 26px; margin: 26px 0 6px; padding-bottom: 4px; border-bottom: 1px solid var(--line); }
 .w-article h3 { font-size: 20px; margin: 18px 0 4px; }
@@ -96,11 +100,13 @@ body.demo-body { height: auto; min-height: 100%; overflow: visible; }
 .f-jump a:hover { background: var(--sand); }
 .f-rooms li { scroll-margin-top: 16px; }
 .f-rooms li:target .f-topic { box-shadow: 0 0 0 4px var(--gold); }
+.w-table { max-width: 100%; overflow-x: auto; }
+.w-table:focus-visible { outline: 3px solid var(--sea); outline-offset: 3px; border-radius: 6px; }
+html:has(.demo-views) { scroll-padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
 /* the guide on a phone: the article never runs off the screen (a wide table scrolls inside itself), and the side
    links are big enough to tap */
 @media (max-width: 720px) {
   .w-layout { grid-template-columns: minmax(0, 1fr); }
-  .w-seats, .w-stations, .w-layout table { display: block; max-width: 100%; overflow-x: auto; }
   .w-side a, .w-toc a { display: inline-flex; align-items: center; min-height: 44px; }
 }
 /* the patrons' trail of crumbs */

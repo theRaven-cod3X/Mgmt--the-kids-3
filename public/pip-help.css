@@ -97,3 +97,14 @@ a.pip-help-way:hover, button.pip-help-way:hover { background: #FFF3C4; }
 @media (forced-colors: active) {
   .pip-help-bubble, .pip-help-game, .pip-help-way, .pip-help-close, .pip-help-dialog { border-color: CanvasText; }
 }
+
+/* On a narrow discussion page, give Pip his own space after the sample. */
+html:has(.codes-body #community) { scroll-padding-block-end: calc(84px + env(safe-area-inset-bottom)); }
+@media (max-width: 900px) {
+  .codes-body:has(#community) .pip-help-ship { position: relative; inset: auto; margin: 0 32px 4px auto; }
+  .codes-body:has(#community) .pip-help-bubble { position: static; animation: none; margin-block-end: 4px; }
+}
+html.calm :is(.pip-help-bubble, .pip-help-pip, .pip-help-trail) { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .pip-help-bubble { animation: none; }
+}

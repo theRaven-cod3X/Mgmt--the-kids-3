@@ -1,6 +1,6 @@
 // The community page on gameoflife.digital (adults): the forum and the guide (the wiki, where the Charter of the DAO
-// lives). Hidden until it runs: while COMMUNITY_OPEN is false (public/config.js) the page says it opens soon and links
-// nowhere; once deploy/community-setup.sh has run and both answer, the same switch shows their doors here and in the
+// lives). Hidden until it runs: while COMMUNITY_OPEN is false (public/config.js) the page offers only local discussion samples
+// and the proposal example. Once deploy/community-setup.sh has run and both answer, the same switch shows their doors here and in the
 // game. Pip asks for help here too.
 import { mountHelp } from './pip-help.js';
 import { COMMUNITY_OPEN, SITES } from './config.js';

@@ -2,6 +2,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { seniorLink } from '../public/views.js';
+import { step } from '../public/life.js';
 import { SEATS } from '../public/governance.js';
 
 const read = file => readFileSync(new URL('../public/' + file, import.meta.url), 'utf8');
@@ -37,4 +39,62 @@ test('only named sections can appear in the no-script reading switch', () => {
   for (const id of ['game', 'seats', 'community', 'privacy']) assert.ok(sections.has(id));
   assert.equal(css.match(/data-section="/g).length, sections.size);
   assert.match(read('sw.js'), /'demo\.css', 'demo-topics\.css'/, 'both stylesheets must be available offline');
+});
+
+test('the music example, the room and the rule make a round trip without a submission', () => {
+  const community = read('community.html');
+  const lesson = community.match(/<section id="proposal"[\s\S]+?<\/section>/)?.[0];
+  assert.ok(lesson);
+  assert.match(lesson, /fictional proposal/i);
+  assert.match(lesson, /a person check the wording/);
+  assert.match(lesson, /No answer is collected or saved/);
+  assert.equal(lesson.match(/<summary>/g).length, 2);
+  assert.doesNotMatch(community, /<form|<input|<textarea|mailto:|joining needs|contenteditable/i);
+  const origin = 'https://gameoflife.digital';
+  for (const [file, section] of [['forum.html', 'room-music'], ['wiki.html', 'game']]) {
+    const preview = read(file);
+    assert.match(preview, /Read-only for adults/);
+    assert.doesNotMatch(preview, /sign in once|Start a topic here/i);
+    assert.ok(lesson.includes('href="' + file + '#' + section + '"'));
+    assert.ok(preview.includes('id="' + section + '"'));
+    assert.match(preview, /href="community\.html#proposal"/);
+    assert.equal(seniorLink(new URL(file + '#' + section, origin), origin), origin + '/' + file + '?slow=1#' + section);
+    assert.equal(seniorLink(new URL('community.html#proposal', origin), origin), origin + '/community.html?slow=1#proposal');
+  }
+  const guide = read('wiki.html');
+  assert.match(guide, /<nav class="w-tabs"[^>]+>.*href="forum\.html#rooms"/);
+  const forum = read('forum.html');
+  const rooms = [...forum.matchAll(/<li id="room-([a-z]+)">([\s\S]*?)<\/details><\/li>/g)];
+  assert.equal(rooms.length, SEATS.length);
+  for (const [i, [, key, room]] of rooms.entries()) {
+    assert.equal(key, SEATS[i].key);
+    assert.ok(guide.includes('href="forum.html#room-' + key + '" aria-label="Talk about '));
+    assert.match(room, /href="#rooms"/);
+    assert.match(room, /href="wiki\.html#seats"/);
+    if (key === 'music') assert.match(room, /href="community\.html#proposal"/);
+  }
+  assert.match(guide, /An empty square with exactly three living neighbours comes alive/);
+  for (const id of ['places', 'dukat', 'seats', 'stations', 'community']) {
+    assert.ok(guide.includes('class="w-table" role="region" aria-labelledby="' + id + '" tabindex="0"'));
+  }
+  assert.equal(guide.match(/<table\b/g).length, guide.match(/class="w-table"/g).length);
+  assert.match(read('pip-help.js'), /'aria-label', 'Help me land!/);
+});
+
+test('the three squares in the music illustration wake exactly the square marked with a note', () => {
+  const illustration = read('community.html').match(/<div class="lesson-example">[\s\S]*?<\/svg>/)?.[0];
+  assert.ok(illustration);
+  // Locate the four drawn cells in the 3×3 detail of a larger, otherwise empty board.
+  const cells = [...illustration.matchAll(/<rect x="(\d+)" y="(\d+)"/g)].map(([, x, y]) => {
+    const col = (Number(x) - 3) / 32, row = (Number(y) - 3) / 32;
+    assert.ok([col, row].every(v => [0, 1, 2].includes(v)));
+    return (row + 1) * 5 + col + 1;
+  });
+  assert.equal(cells.length, 4);
+  const mark = cells.pop();
+  assert.equal(mark, 12);
+  const before = new Uint8Array(25);
+  for (const cell of cells) before[cell] = 1;
+  const after = step(before, 5);
+  assert.deepEqual([...after.keys()].filter(i => after[i] && !before[i]), [mark]);
 });
