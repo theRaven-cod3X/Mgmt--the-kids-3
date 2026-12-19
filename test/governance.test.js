@@ -90,6 +90,58 @@ test('counting: one member one vote, quorum by everyone who took part, majority 
   assert.equal(MAJORITY_OF.recall, 'recall');
 });
 
+test('a failed quorum reports the exact turnout and smallest passing count', () => {
+  const short = tally('charter', { yes: 26, no: 13 }, 200);
+  assert.equal(short.passed, false);
+  assert.equal(short.turnout, 0.195);
+  assert.equal(short.why, '39 of 200 eligible members voted. Quorum required 40 ballots.');
+  assert.equal(tally('charter', { yes: 26, no: 13, abstain: 1 }, 200).passed, true);
+  assert.equal(tally('censure', { yes: 150, no: 50 }, 1001).why,
+    '200 of 1001 eligible members voted. Quorum required 201 ballots.');
+  assert.equal(tally('ordinary', { yes: 0, no: 0 }, 0).why, 'No eligible members.');
+  assert.equal(tally('ordinary', { yes: 0, no: 0 }, 1).why,
+    'The only eligible member did not vote. Quorum required 1 ballot.');
+  assert.equal(tally('ordinary', { yes: 0, no: 1 }, 1).why,
+    'The only decisive ballot was no. The motion needed 1 yes vote.');
+  assert.equal(tally('ordinary', { yes: 0, no: 0, abstain: 20 }, 20).why, 'No yes or no votes.');
+});
+
+test('count yes against no without a rounding allowance at the majority threshold', () => {
+  const close = tally('charter', { yes: 200, no: 101 }, 1000);
+  assert.equal(close.why, '200 of 301 decisive ballots were yes. The motion needed 201.');
+  assert.equal(tally('ordinary', { yes: 50, no: 50, abstain: 2 }, 200).why,
+    '50 of 100 decisive ballots were yes. The motion needed 51.');
+  // Even an extra fraction in the approved threshold matters to a small electorate.
+  const tighter = changeRules(RULES, { majority: { charter: 0.666666666667 } });
+  const a = { yes: 26, no: 13, abstain: 1 };
+  assert.equal(tally('charter', a, 200, tighter).passed, false);
+  assert.equal(tally('charter', { ...a, yes: 27 }, 200, tighter).passed, true);
+  const first = { votes: { yes: 27, no: 13 }, at: 0, members: 200 };
+  const failed = charterAdopted(first, { ...first, votes: a, at: 44 * DAY }, 'charter', tighter);
+  assert.equal(failed.passed, false);
+  assert.match(failed.why, /Second vote.*26 of 39.*needed 27/);
+});
+
+test('decimal cutoffs give whole ballot counts even when multiplication would round', () => {
+  const rules = changeRules(RULES, { quorum: { ordinary: 0.14 }, majority: { ordinary: 0.58 } });
+  assert.equal(tally('ordinary', { yes: 14, no: 0 }, 100, rules).passed, true);
+  assert.equal(tally('ordinary', { yes: 58, no: 42 }, 100, rules).passed, false);
+  assert.equal(tally('ordinary', { yes: 59, no: 41 }, 100, rules).passed, true);
+  assert.throws(() => changeRules(RULES, { quorum: { ordinary: NaN } }), /between/);
+  assert.throws(() => tally('charter', { yes: 1, no: 0 }, 10,
+    { ...RULES, quorum: { ...RULES.quorum, charter: 1.01 } }), /bounds/);
+  assert.throws(() => tally('ordinary', { yes: 1, no: 0 }, 2 ** 53), /whole/);
+  assert.throws(() => tally('ordinary', { yes: 2 ** 53, no: 0 }, 2 ** 53), /whole/);
+});
+
+test('large electorates still need the full two thirds in every applicable motion', () => {
+  const no = 2 ** 50;
+  for (const kind of ['charter', 'dissolution', 'recall', 'censure']) {
+    assert.equal(tally(kind, { yes: 2 * no, no }, 3 * no).passed, true);
+    assert.equal(tally(kind, { yes: 2 * no - 1, no }, 3 * no).passed, false);
+  }
+});
+
 test('the Charter changes only by two thirds, twice, at least 30 days apart', () => {
   const yes = { yes: 300, no: 100 }, members = 1000;
   assert.equal(charterAdopted({ at: 0, votes: yes, members }, { at: 30 * DAY, votes: yes, members }).passed, true);
