@@ -45,6 +45,41 @@ To check custody, independently compare the proposed holder with the reviewed ti
 
 `cosmos` and `dukat` identify two permitted encodings of one Cosmos account. With both prefixes the complete offline example contains 20 rows, 16 with a proof. A subset can be valid. Check that the **intended** roles are all present before considering the file complete. Bitcoin and Tron entries verify the public key and address only. A matching pair cannot show that someone controls the key.
 
+## Rehearse a time lock with three of five signers
+
+**For discussion only.** Run `node scripts/treasury-review.mjs` from the repository root.
+The [example](../../scripts/treasury-review.mjs) accepts no arguments. It compares two and
+three confirmations from five fictional seats, without keys, files from an operator or network access.
+The [Neutron trial](../../docs/NEUTRON.md) enforces an Assembly decision and a time lock.
+It has no three-of-five requirement today.
+
+The proposal would require three independent signers to confirm the same queued decision
+under the current roster for **every** treasury outflow, including money sent with a contract call.
+It would also cover replacing a signer, changing control rules and approving or applying an upgrade.
+The Assembly decides. A signer checks the exact action and cannot rewrite the recipient, amount,
+code or delay. The example uses two Charter ballots for control changes as a conservative
+assumption for discussion. The timelock remains administrator.
+
+| Fictional case | What to check |
+| --- | --- |
+| Spend 50 of 1,000 | The ordinary vote closes on 5 February 2031. The item enters the queue on 7 February. The seven-day spend wait ends on 14 February at 00:00 UTC. |
+| Add one micro-dukát in a contract call | The combined spend exceeds 5%. Two Charter ballots are required. The later count is 5 February and the queue date is 7 February. The fourteen-day wait ends on 21 February. |
+| Replace a signer or upgrade | The existing roster confirms. A new roster cannot approve its own appointment. A different build or a transfer of administration to a person remains outside the rules. |
+| Lose contact with three signers | The ballot result stands. The exercise stops. It never falls back to one signer or releases money automatically. |
+
+The wait and confirmation checks run in parallel after queueing. Three confirmations
+cannot make a failed ballot pass, shorten a wait or raise the yearly spending limit.
+[Replay the tests](../../test/treasury-review.test.js) with `node --test test/treasury-review.test.js`.
+
+**Unresolved before adoption.** The [Charter](../../docs/CHARTER.md) bars a veto. If three
+signers become unavailable, requiring that same group to confirm replacement could stall a
+valid decision indefinitely. The Assembly and independent custodians must resolve recovery,
+conflicts of interest and removal before adoption. Review every way to change or upgrade control.
+A backup share, a bridge seat and a treasury confirmation serve different purposes.
+
+Keep the independently approved file fingerprint and actual custody evidence as separate checks.
+The five letters in the exercise prove neither independence nor who controls the real 51%.
+
 ## Before anything becomes public
 
 1. Rebuild the public file offline from each intended backup method. Compare all roles. The restore check reads prefixes and date from the manifest. Retain the same passphrase choice as at creation.
