@@ -118,8 +118,10 @@ Leap must support `pion-1`. The game checks the exact ADR-036 message before pro
 challenge is single use, bound to the session and expires after three minutes or at midnight UTC.
 Signing links the wallet for that day and moves no funds. The receipt unlocks five new handbook
 answers once per wallet and account per UTC day. There is no separate token burn or transfer.
-Prepared answers, refusals, moderation and errors cost no answers. The server counts a reviewed
-answer when it commits the result. Losing the connection after that point can hide a counted reply.
+Prepared answers, refusals, moderation and errors cost no answers. Closing chat or leaving the Inbox
+cancels a pending question. When the server sees a disconnect before it commits the answer, it
+releases the player's reservation. Losing the connection after that point can hide a counted reply.
+An upstream request already sent can still incur provider costs and remains in the spending ledger.
 
 The game keeps daily keyed references for account, wallet and receipt alongside the answer count.
 One pending answer per account expires after two minutes. Account deletion clears the link and leaves

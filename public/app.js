@@ -440,7 +440,7 @@ function drawPipBot() {
   let bot = $('pipbot');
   const me = store.current();
   if (!me || !canChat() || ['credits', 'finale'].includes(currentRoute())) { closeChat(); bot?.remove(); return; }
-  if (!bot) { bot = el('button', { id: 'pipbot', class: 'pipbot', type: 'button', onclick: () => (chat ? closeChat() : openChat()) }); document.body.append(bot); }
+  if (!bot) { bot = el('button', { id: 'pipbot', class: 'pipbot', type: 'button', onclick: () => (disposeChat ? closeChat() : openChat()) }); document.body.append(bot); }
   const { look, why } = pipLook(), unread = inbox.unread(me.id);
   bot.className = `pipbot pip-ring look-${look}`;
   const team = look === 'colour' && me && TEAM_COLORS[/** @type {string} */ (me.team)] ? me.team : null; // only this look wears the team's colours
@@ -467,9 +467,7 @@ function chatBox(who, page = false) {
     list.scrollTop = list.scrollHeight;
     inbox.markRead(who);
   };
-  // Repaint on every change while the list is on screen; stop listening once it has been shown and then removed.
-  let shown = false;
-  const stop = inbox.onChange(() => { if (list.isConnected) { shown = true; paint(); } else if (shown) stop(); });
+  const stop = inbox.onChange(() => { if (list.isConnected) paint(); });
   const input = /** @type {HTMLInputElement} */ (el('input', { type: 'text', maxlength: 500, autocomplete: 'off', enterkeyhint: 'send', placeholder: t('Write to Pip…'), 'aria-label': t('Your message to Pip') }));
   const client = createPipClient(me, () => list.isConnected && canChat() && store.current() === me && me.id === who);
   const balance = el('div', { class: 'chat-balance', role: 'status', 'aria-atomic': 'true' });
@@ -507,7 +505,8 @@ function chatBox(who, page = false) {
       ]), client.notice);
     } else balance.replaceChildren(t('New answers left today: {n}', { n: client.remaining }), state === 'empty' ? handbook : '');
   }
-  queueMicrotask(() => { shown = list.isConnected; if (shown) void refresh(); else stop(); });
+  const dispose = () => { stop(); client.dispose(); };
+  queueMicrotask(() => { if (list.isConnected) void refresh(); else dispose(); });
   const suggestion = el('button', { type: 'button', class: 'chat-suggestion' });
   const suggest = (/** @type {unknown} */ id) => {
     const topic = pipTopic(id) || PIP_FAQ[0];
@@ -547,10 +546,10 @@ function chatBox(who, page = false) {
   // Pip says who speaks for him before anyone writes to him (the AI Act's transparency, Art. 50).
   return { el: [el('p', { class: 'chat-note chat-ai', text: t('Pip speaks through ChatGPT for now; one day he hopes to have his own voice, trained on the DAO’s nodes.') }), list,
     suggestion, balance,
-    el('p', { class: 'chat-note', text: t('ChatGPT answers through OpenAI. Your recent messages may be sent there. Pip remembers only prepared questions and answers in Firebase. Never share personal details.') }), form], focus: () => suggestion.focus() };
+    el('p', { class: 'chat-note', text: t('ChatGPT answers through OpenAI. Your recent messages may be sent there. Pip remembers only prepared questions and answers in Firebase. Never share personal details.') }), form], focus: () => suggestion.focus(), dispose };
 }
-/** @type {HTMLElement | null} */
-let chat = null;
+/** @type {(() => void) | null} */
+let disposeChat = null;
 function openChat() {
   closeChat();
   const me = store.current();
@@ -570,13 +569,13 @@ function openChat() {
     ]),
   ]);
   document.body.append(sheet);
-  chat = sheet;
+  disposeChat = () => { box.dispose(); sheet.remove(); };
   $('pipbot')?.setAttribute('aria-expanded', 'true');
   box.focus();
 }
 function closeChat(returnFocus = false) {
-  if (!chat) return;
-  chat.remove(); chat = null;
+  if (!disposeChat) return;
+  disposeChat(); disposeChat = null;
   const bot = $('pipbot');
   bot?.setAttribute('aria-expanded', 'false');
   if (returnFocus) bot?.focus();
@@ -2279,6 +2278,7 @@ const pages = {
   // The inbox shows a local copy of this player's conversation.
   inbox() {
     const who = /** @type {Player} */ (store.current()).id, box = chatBox(who, true);
+    disposePage = box.dispose;
     return column([
       kicker(t('Inbox')), el('h1', { text: t('Messages with {name}', { name: pipName() }) }),
       el('div', { class: 'card chat-page' }, box.el),
