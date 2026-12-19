@@ -27,21 +27,21 @@ everything else behind it on the same machine.
 | shop.malign.tech | teenagers | the idea box only (`playground/ideas.html`), no link to adults |
 | malign.shop, www. | the shop's door | an entrance for each age, with adult destinations through Mars |
 | kids. / teens. / adults. / seniors. on malign.io and malign.shop | short names | forward to that age's own site; no kid's or teen's name ever forwards to the adults' site |
+| raven. on the five domains, plus raven.seniors.gameoflife.digital | Public project maps, roadmap and author | Three static pages per host and nine shared assets, no proxy |
 
 ## 2. DNS in Hostinger (assistant)
 
-For each of the five domains, hPanel → **Domains** → the domain → **DNS / Nameservers** → **DNS records**:
+Use the authoritative DNS zone for each of the five domains. In hPanel, save the existing
+records privately and compare each configured name with the VPS before changing anything.
+Keep working records. Add missing, approved A records and only use AAAA with verified IPv6.
+Do not change nameservers, unrelated aliases or mail records to add a site.
 
-| Type | Name | Points to | TTL |
-| --- | --- | --- | --- |
-| A | `@` | the VPS's IPv4 address | 3600 |
-| A | `*` | the VPS's IPv4 address | 3600 |
-| AAAA | `@` and `*` | the VPS's IPv6 address, only if the VPS has one | 3600 |
+For the public map, check `raven` in each of `malign.io`, `malign.me`, `malign.tech`,
+`malign.shop` and `gameoflife.digital`. Also check `raven.seniors` in `gameoflife.digital`
+explicitly. A wildcard at the apex may miss this deeper name. Follow the
+[Raven activation guide](../../deploy/HOSTINGER.md#raven-project-map-and-author).
+Caddy issues individual certificates. No DNS API credential is needed.
 
-The `*` record covers www., shop., forum., wiki., kids., teens., adults., seniors. Remove Hostinger's default
-parking records (an old `A @` or a `CNAME www`) if they point elsewhere. Caddy gets one certificate per name by
-itself over port 80, so no wildcard certificate and no DNS API key are needed. For the forum's e-mail, also add the
-SPF/DKIM records the SMTP provider gives (owner chooses the provider).
 
 ## 3. The server (assistant)
 
@@ -55,7 +55,8 @@ unverified signature or change to the checked-out files.
 In the verified checkout on the VPS, first inspect the plan as root.
 
 ```
-bash deploy/handover.sh names    # all configured names including age aliases, offline
+bash deploy/handover.sh names    # 30 configured hostnames, offline
+bash deploy/handover.sh raven    # print only the six public Raven site blocks
 bash deploy/handover.sh check    # server, memory and configured DNS names
 bash deploy/handover.sh plan     # every step as a dry run
 ```
@@ -107,6 +108,7 @@ Private keys, the 24 words and their Shamir shares never go onto the VPS, into a
 - `bash deploy/handover.sh check` shows every name ok, or the administrator verified any flagged DNS records in hPanel.
 - https://gameoflife.digital/api/chain answers, and each site in the table opens with a padlock.
 - shop.malign.me and shop.malign.tech show the idea box, with no adult catalogue, prices or game links.
+- After approval and activation, `node scripts/check-raven.mjs --live` matches all 72 public files across six editions. Keep the private vault offline.
 - On the kids’ and teens’ sites, both youth shops and the neutral entrance, `/catalogue.html` and `/catalogue.js` return 404. On the adult shop, `/ideas.html` returns 404.
 - Verify a book from malign.me and its www address. Its path returns 404 on all other playground hosts.
 - `systemctl status game caddy` is active; `game-deploy --status` names the live commit.
