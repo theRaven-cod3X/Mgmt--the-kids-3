@@ -49,6 +49,8 @@
   position: fixed; inset: auto 0 0; margin: auto; display: grid; grid-template-columns: repeat(2, minmax(0,1fr));
   width: min(100%, 800px); max-height: min(90vh, 880px); max-height: min(90dvh, 880px);
   align-content: start; gap: 14px 20px; overflow: auto; overscroll-behavior: contain;
+  /* Keep reverse keyboard navigation clear of the sticky title and its close button. */
+  scroll-padding-block: max(72px, 4.5em) 8px;
   color: var(--ink); background: var(--marble); border: 1px solid var(--line);
   box-shadow: 0 -12px 52px #0f10384d; border-radius: 26px 26px 0 0;
   padding: 0 max(var(--gap), env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(var(--gap), env(safe-area-inset-left));
