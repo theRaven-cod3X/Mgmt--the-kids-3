@@ -200,7 +200,7 @@ It takes a few minutes and tells you what it is doing in 12 steps:
 6. the secrets file, with three fresh secrets in it (they are not shown)
 7. the deploy tools and the services
 8. the Caddy configuration for your names
-9. the firewall: only SSH and the web get in
+9. the firewall: only SSH and the web get in, and fail2ban shuts out password guessers
 10. automatic security updates
 11. SSH login (keys only by default when a personal key is installed, see Part 5)
 12. the first deploy, and everything switched on
@@ -683,14 +683,15 @@ A backup on the same server does not help when the server itself is lost. Two th
 
 1. **Hostinger's own snapshot.** The VPS dashboard can save the whole server (look for Snapshots or Backups).
    Take one now that everything works, and again before big changes.
-2. **A copy on your computer.** Type this on **your computer**, not on the server, with the right date:
+2. **An encrypted copy on your computer.** Run this on **your computer**, not on the server, once a week or more:
 
    ```
-   scp root@YOUR_SERVER_IP:/var/backups/game/life-2026-12-13.db.gz root@YOUR_SERVER_IP:/var/backups/game/office-2026-12-13.db.gz .
+   bash deploy/fetch-backup.sh root@YOUR_SERVER_IP
    ```
 
-   Keep these files as carefully as the server keeps them: they hold players' games. Delete the ones older
-   than two weeks.
+   It uses your own login, asks for a passphrase and saves one encrypted file in `~/game-backups`. Keep the
+   passphrase in your password manager: without it the copy cannot be opened. Copies older than two weeks are
+   deleted at the next run. It stops with a message when the nightly backup on the server is more than two days old.
 
 ### Save the secrets file. This matters more than it looks.
 
@@ -915,7 +916,8 @@ A common slip is a space around the `=`, or a missing `# ` in front of a line th
 **The disk is full.** `df -h /` shows how full. Old versions and old backups are deleted by themselves.
 Old logs can go with `journalctl --vacuum-time=30d`.
 
-**I cannot log in with SSH any more.** Use the Terminal button in the Hostinger dashboard, and see the end
+**I cannot log in with SSH any more.** After five wrong passwords fail2ban shuts your address out for an hour
+(`fail2ban-client set sshd unbanip YOUR_ADDRESS` lets it back in). Use the Terminal button in the Hostinger dashboard, and see the end
 of "Log in with a key" in Part 5.
 
 ---
@@ -942,7 +944,7 @@ of "Log in with a key" in Part 5.
 - **The game** writes nothing personal to its log.
 - **Caddy** keeps no access log, and the lines it would write for failed requests are switched off. No
   visitor's address is written down.
-- **SSH and the firewall** do write down the addresses of machines that try to log in or that knock on a
+- **SSH, fail2ban and the firewall** do write down the addresses of machines that try to log in or that knock on a
   closed port. Those are not players, and the system needs these lines to protect itself.
 - **Backups** hold what the database holds, for at most 14 days.
 
@@ -952,8 +954,8 @@ of "Log in with a key" in Part 5.
   particular, nobody has yet seen, on a real server: the package installs, Caddy fetching a certificate, the
   firewall, the systemd services and timers, the game's "cage" in `game.service`, and the nightly backup with
   the real `sqlite3` program.
-- **Nobody is told when something breaks.** There are no alerts. If the site is down or a deploy fails, you
-  find out by looking. A free uptime checker that mails you is a good next step.
+- **Nobody is told when something breaks.** There are no alerts yet. `node scripts/check-live.mjs` looks at the public
+  sites from any computer: the answer, the security headers and the certificate. Run it now and then, or on a schedule.
 - **Backups stay on the server** unless you copy them away (Part 4).
 - **Firestore.** If you ever switch the storage to Firebase, the nightly backup has nothing to copy: the data
   is with Google then, and so are its backups.
