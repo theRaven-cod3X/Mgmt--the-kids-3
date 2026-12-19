@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { seniorLink } from '../public/views.js';
+import { seniorLink, roadmapUrl } from '../public/views.js';
 
 const read = (file) => readFileSync(new URL('../' + file, import.meta.url), 'utf8');
 const bookshop = 'https://shop.gameoflife.digital/';
@@ -27,7 +27,7 @@ test('Books and Community link both ways, with a return from the adult bookshop 
         const query = slow ? '?slow=1' : '';
         assert.deepEqual(destinations, [origin + '/' + query, origin + '/' + other + '.html' + query,
           bookshop + query, 'https://malign.io/map.html#' + (slow ? 'seniors' : 'adults'),
-          'https://raven.' + (slow ? 'seniors.' : '') + 'gameoflife.digital/' + (page === 'books' ? 'author.html' : '#community')]);
+          'https://raven.' + (slow ? 'seniors.' : '') + 'gameoflife.digital/' + (page === 'books' ? 'author.html' : '#community'), roadmapUrl(slow)]);
       }
     }
   }
@@ -52,4 +52,45 @@ test('the game sends only a reading preference to the senior map, letter and roa
   const drawer = read('public/stage.js');
   assert.match(drawer,/project\.href = \(large \? SITES\.ravenLarge : SITES\.raven\) \+ '\/'/);
   assert.match(drawer,/project\.rel = 'noreferrer'/);
+});
+
+test('Roadmap goes straight to Raven, distinct from Map, Project map, and the offline book', () => {
+  assert.equal(roadmapUrl(false), 'https://raven.gameoflife.digital/roadmap.html');
+  assert.equal(roadmapUrl(true), 'https://raven.seniors.gameoflife.digital/roadmap.html');
+  const drawer = read('public/stage.js'), game = read('public/app.js');
+  assert.match(drawer, /discover\.append\(map, books\)/);
+  assert.match(drawer, /section\('Raven', \[\]\)/);
+  assert.match(drawer, /const road = roadmapLink\(\)/);
+  assert.match(drawer, /raven\.append\(project, road\)/);
+  assert.match(drawer, /link\.href = roadmapUrl\(store\.slow\(\)\)/);
+  assert.match(drawer, /link\.rel = 'noreferrer';\s+link\.textContent = t\('Roadmap'\)/);
+  assert.match(game, /roadmap: 'manual'/);
+  assert.match(game, /roadmap: 'road'/);
+  for (const area of ['setting-links', 'guides', 'games-films']) {
+    const row = game.split("class: '" + area + "'")[1].split(']),')[0];
+    assert.match(row, /roadmapLink\(/, area);
+  }
+  assert.match(game, /roadmap\.href = roadmapUrl\(slow\)/);
+});
+
+test('both no-script demo headers and every generated patron menu have a direct roadmap link', async () => {
+  for (const page of ['forum', 'wiki']) {
+    const headers = [...read('public/' + page + '.html').matchAll(/<header class="demo-top views-(regular|large)">([\s\S]*?)<\/header>/g)];
+    assert.equal(headers.length, 2);
+    for (const [, mode, html] of headers) {
+      assert.ok(html.includes('href="' + roadmapUrl(mode === 'large') + '" rel="noreferrer">Roadmap</a>'));
+      assert.ok(html.includes('Pip’s map'));
+      assert.equal(html.match(/aria-current="page"/g).length, 1);
+    }
+  }
+  const { demos } = await import('../scripts/community-demo.mjs');
+  const tools = ['codes.html', 'office.html'];
+  const patrons = Object.keys(demos()).filter(file => file.startsWith('patron'));
+  assert.ok(patrons.length > 1);
+  for (const file of [...tools, ...patrons]) {
+    const html = read('public/' + file);
+    const nav = html.match(/<nav [^>]+>([\s\S]*?)<\/nav>/)?.[1];
+    assert.ok(nav?.includes('href="' + roadmapUrl(false) + '" rel="noreferrer">Roadmap</a>'), file);
+    assert.ok(nav?.includes('https://malign.io/map.html'), file);
+  }
 });

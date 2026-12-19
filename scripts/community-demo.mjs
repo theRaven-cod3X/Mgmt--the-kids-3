@@ -103,7 +103,7 @@ const patronPage = (p) => `<!doctype html>
   <header class="demo-top">
     <a class="demo-brand" href="./"><img src="wolf.svg" alt="" width="40" height="40"> PIP the Bot LLM</a>
     <nav class="demo-tabs" aria-label="The community">
-      <a href="community.html">Community</a><a href="forum.html">💬 Forum</a><a href="wiki.html">📖 Guide</a><a href="patrons.html"${p.title.startsWith('The patrons') ? ' aria-current="page"' : ''}>🏛️ Patrons</a><a href="${PIP}/map.html">🗺️ Pip’s map</a>
+      <a href="community.html">Community</a><a href="forum.html">💬 Forum</a><a href="wiki.html">📖 Guide</a><a href="patrons.html"${p.title.startsWith('The patrons') ? ' aria-current="page"' : ''}>🏛️ Patrons</a><a href="${PIP}/map.html">🗺️ Pip’s map</a><a href="https://raven.gameoflife.digital/roadmap.html" rel="noreferrer">Roadmap</a>
     </nav>
   </header>
   <nav class="p-crumbs" aria-label="You are here"><ol><li><a href="community.html">💬 Community</a></li>${p.crumbs ? `<li><a href="patrons.html">🏛️ The patrons</a></li><li><span aria-current="page">${esc(p.crumbs)}</span></li>` : '<li><span aria-current="page">🏛️ The patrons</span></li>'}</ol></nav>

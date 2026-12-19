@@ -12,13 +12,13 @@ import { startPlatform, installKind, install, onInstallChange } from './platform
 import { checkNickname, suggestNickname } from './nickname.js';
 import { snakeRing } from './snakes.js';
 import { ageDestination, ageGroupFor, ageRoute, isAdult, setupRoute } from './gate.js';
-import { setupFlights, youthDestination } from './views.js';
+import { setupFlights, roadmapUrl, youthDestination } from './views.js';
 import { store } from './store.js';
 import { gameShelf } from './scene-games.js';
 import { mountFilm } from './film.js';
 import { HEROES, artSvg } from './hero-art.js';
 import { filmArt } from './film-art.js';
-import { icon, groupNavigation, locationLabel, paintMusic, showPersistence, trapTab } from './stage.js';
+import { icon, groupNavigation, roadmapLink, locationLabel, paintMusic, showPersistence, trapTab } from './stage.js';
 import { mountPractice } from './practice.js';
 import { sound } from './sound.js';
 import { publicIdentity, eligible, publication, shareMessage, reviewDialog } from './share.js';
@@ -1104,6 +1104,20 @@ function status(route) {
   if ($('status').textContent !== text) $('status').textContent = text;
 }
 
+// A same-page language link does not fire hashchange. Open the list even when the
+// visitor is still on the first suggestion or has already selected a group.
+/** @param {Event} event */
+function reopenLanguages(event) {
+  if (event instanceof MouseEvent && (event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)) return;
+  const picker = view.querySelector('.lingo');
+  if (picker) {
+    event.preventDefault();
+    event.stopPropagation();
+    shutMenus();
+    picker.dispatchEvent(new Event('browse-languages'));
+  }
+}
+
 // The two bars. Rebuilt when the page changes, never while a board is running, so a press is never lost.
 /** @param {string} route */
 function chrome(route) {
@@ -1153,12 +1167,15 @@ function chrome(route) {
       : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z" fill="currentColor"/><path d="M17 9.5l5 5M22 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
     onclick: toggleMusic });
   // The language switch: shows the language in use and opens a short menu to change it, from any page, at any time.
+  // Keep the drawer short. Every group, sample and native name is searchable one level down.
+  const quickLanguages = [...new Set([language(), 'en', ...preferredLanguages(navigator.languages, navigator.language)])].slice(0, 4);
   const languageMenu = /** @type {HTMLDetailsElement} */ (el('details', { class: 'lang-menu' }, [
     el('summary', { 'aria-label': t('Language') + ': ' + LANGUAGES[language()], title: t('Language') }, [el('span', { class: 'full', text: LANGUAGES[language()] }), el('span', { class: 'short', 'aria-hidden': 'true', text: (isAnimal(language()) ? LANGUAGES[language()] : language()).slice(0, 3).toUpperCase() })]),
     el('div', { class: 'lang-list' }, [
-      ...Object.entries(LANGUAGES).map(([code, name]) => el('button', { type: 'button', lang: isAnimal(code) ? 'en' : code,
-        'aria-pressed': String(code === language()), onclick: () => chooseLanguage(code) }, [languageMark(code), el('bdi', { text: name })])),
-      el('a', { href: '#language', text: t('All languages'), onclick: () => { languageMenu.open = false; } }),
+      ...quickLanguages.map(code => el('button', { type: 'button', lang: isAnimal(code) ? 'en' : code,
+        'aria-pressed': String(code === language()), onclick: () => chooseLanguage(code) },
+        [languageMark(code), el('bdi', { text: LANGUAGES[code] })])),
+      el('a', { href: '#language', text: t('All languages'), onclick: reopenLanguages }),
     ]),
   ]));
   const help = el('button', { class: 'theme help', type: 'button', 'aria-label': t('Help: a short tour of this page'), 'data-tip': t(handbookText('corner.help')), text: '?', onclick: () => { shutMenus(); runTour(route); } });
@@ -1206,9 +1223,10 @@ function chrome(route) {
     el('p', { class: 'usermenu-name' }, [el('span', { class: 'dot', style: `background:${me.color}`, 'aria-hidden': 'true' }), el('span', { text: me.name || t('Player') })]),
     link('#players', t('Your player'), { 'aria-current': route === 'players' ? 'page' : null }),
     link('#inbox', t('Inbox')),
+    roadmapLink('', shutMenus),
     el('button', { type: 'button', text: t('Switch player'), 'data-tip': t('Choose player'), onclick: choosePlayer }),
     el('button', { type: 'button', class: 'usermenu-out', text: t('Log out'), onclick: () => { shutMenus(); endGame(); } }),
-  ] : [el('button', { type: 'button', text: t('Choose player'), 'data-tip': t('Choose player'), onclick: choosePlayer }), link('#new', t('New player'))]));
+  ] : [el('button', { type: 'button', text: t('Choose player'), 'data-tip': t('Choose player'), onclick: choosePlayer }), link('#new', t('New player')), roadmapLink('', shutMenus)]));
   const avatar = el('button', { class: 'theme beep', type: 'button', 'aria-label': me ? `${t('Your player')}: ${me.name || t('Player')}` : t('Player'), 'aria-expanded': 'false', 'aria-controls': 'usermenu',
     'data-tip': me ? t(handbookText('corner.player')) : t('Pick or make a player'), html: beepFace(me ? me.color : ''),
     onclick: (e) => { e.stopPropagation(); const open = !userMenu.classList.contains('open'); shutMenus(); userMenu.classList.toggle('open', open); avatar.setAttribute('aria-expanded', String(open)); if (open) /** @type {HTMLElement} */ (userMenu.querySelector('a, button')).focus({ preventScroll: true }); } });
@@ -1300,11 +1318,12 @@ function settingsCard() {
       el('small', { id: 'slow-note', text: t('Bigger words and squares, slower worlds, and calm mode. Kept on this device.') })]),
     el('div', { class: 'setting install-row', id: 'install-row', hidden: true }),
     el('p', { class: 'setting-links' }, [
-      el('a', { href: '#language', text: t('Language'), onclick: () => closeSettings(false) }),
+      el('a', { href: '#language', text: t('Language'), onclick: (event) => { closeSettings(false); reopenLanguages(event); } }),
       el('button', { type: 'button', text: t('Opening film'), 'data-tip': t(handbookText('start.film')), onclick: () => { closeSettings(false); openFilm(false); } }),
       el('a', { href: '#credits', text: t('Credits'), onclick: () => closeSettings(false) }),
       el('a', { href: '#manual', text: t('The little book'), onclick: () => closeSettings(false) }),
-      el('a', { href: '#roadmap', text: t('Roadmap'), onclick: () => closeSettings(false) }),
+      el('a', { href: '#roadmap', text: t('See the road'), onclick: () => closeSettings(false) }),
+      roadmapLink('settings-roadmap', () => closeSettings(false)),
     ]),
     el('div', { class: 'actions' }, button(t('Close'), () => closeSettings(true))),
   ]);
@@ -1320,6 +1339,8 @@ function paintSettings() {
   const slow = store.slow(), slowToggle = /** @type {HTMLElement} */ (settings.querySelector('#slow-toggle'));
   slowToggle.textContent = slow ? t('Turn it off') : t('Turn it on');
   slowToggle.setAttribute('aria-pressed', String(slow));
+  const roadmap = settings.querySelector('.settings-roadmap');
+  if (roadmap instanceof HTMLAnchorElement) roadmap.href = roadmapUrl(slow);
   /** @type {HTMLInputElement} */ (settings.querySelector('#music-volume')).value = String(sound.volume());
   /** @type {HTMLElement} */ (settings.querySelector('#music-volume-value')).textContent = `${sound.volume()}%`;
   const row = /** @type {HTMLElement} */ (settings.querySelector('#install-row')), kind = installKind();
@@ -1565,6 +1586,7 @@ const pages = {
         el('a', { class: 'how', href: '#credits', text: t('Credits') }),
         el('a', { class: 'how', href: '#friends', text: t('Unsung Heroes') }),
         el('a', { class: 'how', href: '#games', text: t('Pip’s games') }),
+        roadmapLink('how'),
         installKind() === 'prompt' ? el('button', { class: 'how install', type: 'button', text: t('Install the game'), onclick: async () => { await install(); render(); } }) : null,
       ]),
       el('h2', { id: 'howto-title' }, el('a', { href: '#howto', text: t('How to play') })),
@@ -1617,6 +1639,7 @@ const pages = {
           el('button', { type: 'button', text: t('Opening film'), 'data-tip': t(handbookText('start.film')), onclick: () => openFilm(false) }),
           el('a', { href: '#credits', text: t('Credits') }),
           el('a', { href: '#friends', text: t('Unsung Heroes') }),
+          roadmapLink(),
         ]),
       ]),
       el('div', { class: 'options games' }, [
@@ -1877,7 +1900,7 @@ const pages = {
       ? el('ol', { class: 'road' }, page.road.map((m) => el('li', { class: 'road-step road-' + m.key + (m.key === MILESTONE ? ' now' : '') }, [
         el('span', { class: 'road-mark', 'aria-hidden': 'true', text: m.mark }),
         el('div', {}, [el('h2', { text: plain(m.name) }), el('p', { class: 'when', text: plain(m.when) }), el('p', { text: plain(m.text) }), m.key === MILESTONE ? el('span', { class: 'here', text: plain('You are here') }) : null]),
-      ])).concat(el('li', { class: 'road-journey' }, el('a', { href: SITES.crossroads + '/roadmap.html#view-' + (store.slow() ? 'seniors' : 'adults'), text: plain('Pip’s journey: the twelve stations of the roadmap, one for each animal of the zodiac') }))))
+      ])).concat(el('li', { class: 'road-journey' }, [roadmapLink(), ' · ', el('a', { href: SITES.crossroads + '/roadmap.html#view-' + (store.slow() ? 'seniors' : 'adults'), text: plain('Pip’s journey: the twelve stations of the roadmap, one for each animal of the zodiac') })])))
       : page.guide ? el('div', { class: 'book-guide' }, [el('p', { class: 'book-intro', text: plain(/** @type {string} */ (page.intro)) }),
         el('dl', {}, page.guide.map((x) => el('div', { class: 'guide-item' }, [el('dt', {}, [el('span', { class: 'guide-icon', 'aria-hidden': 'true', text: x.icon }), el('span', { text: plain(x.name) })]), el('dd', { text: plain(x.text) })])))])
       : page.list ? el('ol', { class: 'book-list' }, page.list.map((x) => el('li', { text: plain(x) })))
@@ -2781,7 +2804,7 @@ const pages = {
     const list = (points) => el('ul', { class: 'plain' }, points.map((p) => el('li', { text: p })));
     return column([
       kicker(t('About')), el('h1', { text: plain('What we keep, and what we never see') }),
-      el('div', { class: 'actions' }, [link(t('The little book'), '#manual', 'primary'), link(t('Roadmap'), '#roadmap')]),
+      el('div', { class: 'actions' }, [link(t('The little book'), '#manual', 'primary'), link(t('See the road'), '#roadmap'), roadmapLink('btn')]),
       list(privacy.slice(0, 3)), removeLogin,
       // Who answers for the data, and where to write (the GDPR's Art. 13): one setting, PRIVACY_CONTACT in config.js.
       el('p', { class: 'privacy-contact' }, [plain('{controller} makes this game and answers for your data (the controller). Write to', { controller: PRIVACY_CONTACT.controller }) + ' ',

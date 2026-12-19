@@ -1,5 +1,6 @@
 import { t } from './i18n.js';
 import { SITES } from './config.js';
+import { roadmapUrl } from './views.js';
 import { sound } from './sound.js';
 import { store } from './store.js';
 import { handbookText } from './handbook.js';
@@ -11,6 +12,7 @@ const paths = {
   film: 'M3 5h18v14H3zM10 9l5 3-5 3z',
   note: 'M9 17V5l11-2v12M9 9l11-2M9 17c0 4-7 5-7 1s7-5 7-1M20 15c0 4-7 5-7 1s7-5 7-1',
   close: 'M6 6l12 12M6 18L18 6',
+  route: 'M6 4a2 2 0 1 1-4 0 2 2 0 1 1 4 0M18 20a2 2 0 1 0 4 0 2 2 0 1 0-4 0M6 4h10a4 4 0 0 1 0 8H8a4 4 0 0 0 0 8h10',
   home: 'M3 11l9-8 9 8v10h-6v-7H9v7H3z',
 };
 /** @param {keyof typeof paths} key */
@@ -33,6 +35,19 @@ export function locationLabel(route) {
     you: t('Nickname and colour'), profiles: t('Players'), handbook: t('Help'), roadmap: t('Roadmap'),
   };
   return labels[route] || '';
+}
+
+// Map shows Pip’s places. The Raven roadmap explains the twelve milestones.
+/** @param {string} [className] @param {() => void} [onFollow] */
+export function roadmapLink(className = '', onFollow) {
+  const link = document.createElement('a');
+  link.href = roadmapUrl(store.slow());
+  link.rel = 'noreferrer';
+  link.textContent = t('Roadmap');
+  link.dataset.tip = 'Raven · ' + link.textContent;
+  if (className) link.className = className;
+  if (onFollow) link.addEventListener('click', onFollow);
+  return link;
 }
 
 /** @param {HTMLElement} nav @param {string} route @param {() => void} close */
@@ -74,12 +89,22 @@ export function groupNavigation(nav, route, close) {
   const project = document.createElement('a');
   project.href = (large ? SITES.ravenLarge : SITES.raven) + '/';
   project.rel = 'noreferrer'; project.textContent = t('Project map');
-  discover.append(map, books, project);
+  discover.append(map, books);
+  const raven = section('Raven', []);
+  raven.classList.add('drawer-raven');
+  const road = roadmapLink();
+  const badge = document.createElement('span');
+  badge.innerHTML = icon('compass');
+  project.prepend(badge);
+  const way = document.createElement('span');
+  way.innerHTML = icon('route');
+  road.prepend(way);
+  raven.append(project, road);
   const music = section(t('Music'), ['music','credits']);
   const community = section(t('Community'), ['community','inbox','invite','donate']);
   const settings = section(t('Settings'), ['about']);
   if (tools) settings.append(tools);
-  nav.replaceChildren(heading, play, discover, music, community, settings);
+  nav.replaceChildren(heading, play, discover, raven, music, community, settings);
   if (ages) nav.append(ages);
   // A page jump closes the drawer. An already-current link must also restore focus.
   nav.onclick = (event) => {

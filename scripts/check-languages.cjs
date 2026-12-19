@@ -35,7 +35,12 @@ async function visit(browser, base, locale, width, height, slow = false) {
     if (locale === 'en-SK') assert.equal(await locate('[data-language=sk]').count(), 1);
     await fit();
     await locate('.lingo-prev').click();
-    await locate('.lingo-browse').click();
+    if (slow) {
+      await locate('.gear').click();
+      await locate('#nav .lang-menu summary').click();
+      assert.ok(await locate('#nav .lang-list button').count() <= 4);
+      await locate('#nav .lang-list a[href="#language"]').click();
+    } else await locate('.lingo-browse').click();
     await locate('#language-title:focus').waitFor();
     assert.equal(await locate('[data-group] .lingo-icon svg').count(), 13);
     await fit();

@@ -112,3 +112,28 @@
 :root.calm .page #nav { transition: none; transform: none; }
 /* Reduced-motion visibility transitions postpone keyboard focus even for a fraction of a frame. */
 :root.calm .page :is(#nav,#usermenu), :root.calm .page :is(#nav,#usermenu) * { transition-duration: 0s !important; }
+
+/* The two Raven destinations sit together, apart from the map of places. */
+#nav .drawer-raven {
+  grid-column: 1/-1; grid-template-columns: auto repeat(2, minmax(0,1fr));
+  padding: .5em; gap: .45em; border-radius: 18px; color: #ffdda0;
+  background: radial-gradient(ellipse at 10% 110%,#473877,transparent 58%), #141939;
+}
+#nav .drawer-raven h2 { grid-column: auto; color: inherit; align-self: center; padding: 0 .45em; font-size: 1.05em; }
+#nav .drawer-raven a { background: #ffffff10; border-color: #bdb8f65e; color: #fffaf0; }
+#nav .drawer-raven a:hover { background: #443875; border-color: #ffdda0; }
+#nav .drawer-raven a:focus-visible { outline: 3px solid #ffdda0; outline-offset: 1px; }
+#nav .drawer-raven a span { color: #ffdda0; display: flex; flex: none; }
+#nav .nav-tools .lang-list { grid-template-columns: minmax(0,1fr); gap: .18em; }
+#nav .nav-tools .lang-list a { color: var(--sea); border-block-start: 1px solid var(--line); }
+@media (max-width: 580px) {
+  #nav .drawer-raven { grid-template-columns: repeat(2,minmax(0,1fr)); gap: .32em; }
+  #nav .drawer-raven h2 { grid-column: 1/-1; padding-inline: .25em; font-size: .92em; }
+  #nav .drawer-raven a { padding-inline: .38em; gap: .4em; }
+}
+@media (max-width: 365px) {
+  #nav .drawer-raven a span { display: none; }
+}
+@media (forced-colors: active) {
+  #nav .drawer-raven a { border-color: LinkText; }
+}

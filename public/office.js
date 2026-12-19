@@ -1,5 +1,6 @@
 // The back office page (office.html): sign in with a wallet, then see what the role allows. Everything comes from
 // /api/office, which checks the role again on every request; this page only shows what the server sends.
+import { applyReadingView } from './views.js';
 import { adultVisit } from './gate.js';
 import { connectWallet, signMessage, availableWallets } from './wallet.js';
 
@@ -251,6 +252,7 @@ function signIn() {
   byId('metamask').focus();
 }
 
+applyReadingView();
 // Never inspect a stored office session or ask a wallet before this visit's explicit choice.
 const currentVisit = adultVisit(byId('office-adult'), (signal) => {
   byId('access').hidden = true;

@@ -1,5 +1,12 @@
 # Codex review notes
 
+## 19 December 2026 · Places and destinations
+
+Check [the island links](../../test/places-map.test.js) and [the adult menus](../../test/adult-navigation.test.js)
+alongside the youth and Raven checks. The adult game and its catalogue have their own
+Raven links. Shared pages keep neutral destinations even when an adult presentation
+is requested. Set the route on the anchor, before a visitor copies it or opens a new tab.
+
 ## 19 December 2026 · Language choice
 
 Use `node scripts/check-languages.cjs --all` in the optional browser test environment.
