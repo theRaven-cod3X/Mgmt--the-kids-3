@@ -38,11 +38,28 @@ export const startup = {
   ms: ["Pip the Bot sedang dalam perjalanan.","Permainan tidak dapat dibuka. Semak sambungan anda dan cuba lagi.","Cuba lagi"],
 };
 
+// Match whole language subtags. A locale like ca-ES is never the playful cat voice.
+// Keep this independent of the full dictionary so even a failed download has the right retry text.
+/** @param {readonly string[] | undefined} languages @param {string} primary */
+export function preferredLanguages(languages, primary) {
+  /** @type {Set<string>} */
+  const found = new Set();
+  for (const tag of [...(languages ?? []), primary]) {
+    if (!tag) continue;
+    try {
+      const language = new Intl.Locale(tag).language;
+      const code = language === 'fil' ? 'tl' : ['nb', 'nn'].includes(language) ? 'no' : language;
+      if (Object.hasOwn(startup, code)) found.add(code);
+    } catch { /* Skip malformed language tags and try the next preference. */ }
+  }
+  return found.size ? [...found] : ['en'];
+}
+
 function start() {
   const panel = document.getElementById('boot');
   const message = panel?.querySelector('p'), retry = panel?.querySelector('a');
   if (!panel || !message || !retry) return;
-  let code = (navigator.language || 'en').slice(0, 2);
+  let code = preferredLanguages(navigator.languages, navigator.language)[0];
   // Only the existing language preference. Never load a player just to open the game.
   if (location.hash !== '#pip') {
     try {

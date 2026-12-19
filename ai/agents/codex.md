@@ -1,5 +1,13 @@
 # Codex review notes
 
+## 19 December 2026 · Language choice
+
+Use `node scripts/check-languages.cjs --all` in the optional browser test environment.
+The first screen offers the first supported language. Region suggestions require a separate
+choice and use only an explicit browser locale region. Keep location permissions disabled.
+Regional badges are language marks, never claims about a visitor’s country. Retest the
+offline shell after changing any module used by the selector.
+
 ## 19 December 2026 · Independent wallet comparison
 
 Use the [two read-only checks](../../tools/wallets/README.md#match-an-independent-fingerprint)

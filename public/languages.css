@@ -1,0 +1,87 @@
+/* One short decision per screen. A native name and a sample stay together even in mixed scripts. */
+#view .column.lingo { max-width: 800px; gap: 1rem; padding-bottom: 1.25rem; }
+.lingo-panel { display: grid; align-content: start; gap: 1rem; min-width: 0; grid-template-columns: minmax(0,1fr); }
+.lingo-panel[data-step="suggest"] { width: min(100%, 590px); margin-inline: auto; }
+.lingo-bar, .lingo-steps, .lingo-heading, .lingo-prev, .lingo-browse, .lingo-actions {
+  display: flex; align-items: center; gap: .6rem; flex-wrap: wrap;
+}
+.lingo-bar { justify-content: space-between; }
+.lingo-steps { margin-inline-start: auto; color: var(--soft); gap: .35rem; font-size: .88em; font-weight: 750; }
+.lingo-steps span { margin-inline-end: .35rem; }
+.lingo-steps i { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid var(--soft); }
+.lingo-steps i.passed { background: var(--sea); border-color: var(--sea); }
+.lingo-heading { flex-wrap: nowrap; gap: .9rem; }
+#view .lingo-panel > h1, #view .lingo-heading h1 { font-size: clamp(1.7rem, 5vw, 2.45rem); overflow-wrap: anywhere; }
+.lingo-panel h1:focus { outline: none; }
+.lingo-panel .language-welcome { background-color: #171839; }
+.lingo-panel .language-sky { height: clamp(82px, 20dvh, 185px); }
+#view .lingo-panel .language-welcome h1 { margin-block-end: .25em; }
+.language-welcome .lingo-phrase { display: block; color: #dedffa; margin: 0 1.1em 1.15em; }
+.lingo button { min-block-size: 46px; cursor: pointer; }
+.lingo :is(button,input,summary):focus-visible { outline: 3px solid var(--sea); outline-offset: 3px; }
+.lingo .language-welcome button:focus-visible { outline-color: #ffdf97; }
+#view .lingo .language-continue { align-items: center; padding: .5em .95em; justify-content: center; font-size: 1.1em; }
+.lingo-icon { display: inline-flex; flex: none; width: 2.65em; height: 2.65em; align-items: center; justify-content: center; }
+.lingo-browse .lingo-icon { width: 1.65em; height: 1.65em; }
+#view .lingo .language-continue { flex-wrap: nowrap; gap: .65em; }
+.lingo-default { display: grid; text-align: start; line-height: 1.3; overflow-wrap: anywhere; min-width: 0; }
+.lingo-default span { font-size: .82em; font-weight: 600; }
+:is(.lang-list,.lingo) bdi { font-family: system-ui, "Noto Sans CJK SC", "Noto Sans CJK JP", "Noto Sans CJK KR", "Noto Sans Devanagari", "Noto Sans Bengali", "Noto Sans Thai", sans-serif; }
+.lingo-copy { display: grid; gap: .22em; min-width: 0; line-height: 1.32; }
+.lingo-copy > bdi { text-align: start; }
+.lingo-copy :is(bdi, span), .lingo-phrase { overflow-wrap: anywhere; }
+.lingo-copy :is(.lingo-phrase, .lingo-names) { font-size: .84em; color: var(--soft); font-weight: 500; line-height: 1.45; }
+.lingo-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(224px,100%),1fr)); gap: .75rem; }
+#view .lingo-tile, .lingo-browse, .lingo-search {
+  font: inherit; color: var(--ink); background: var(--paper); border: 1.5px solid var(--line); padding: .8rem 1rem;
+  border-radius: 1rem; display: flex; align-items: center; gap: .8em; text-align: start; font-weight: 750;
+}
+#view .lingo-tile { box-shadow: 0 2px 0 var(--line); }
+#view .lingo-tile[aria-pressed=true] { border-color: var(--sea); box-shadow: 0 2px 0 var(--sea); }
+#view .lingo-tile:hover, .lingo-browse:hover { background: var(--sand); border-color: var(--sea); }
+.lingo-field { display: flex; flex-wrap: wrap; gap: .45em; }
+.lingo-field input { flex: 1 1 14rem; }
+.lingo-search { width: 100%; min-width: 0; border-color: var(--soft); font-weight: 500; }
+.lingo-search::-webkit-search-cancel-button { display: none; }
+.lingo-search::placeholder { opacity: 1; color: var(--soft); }
+.lingo-count:empty { display: none; }
+.lingo-count { color: var(--soft); }
+.lingo-browse { flex-wrap: nowrap; justify-content: center; border: 2px solid var(--sea); color: var(--sea); }
+.lingo-prev, .lingo-region { background: transparent; padding: .35em .5em; border: 0; color: var(--sea); font: inherit; font-weight: 700; }
+.lingo-prev:hover, .lingo-region:hover, .lingo-region:focus-visible { text-decoration: underline; }
+.lingo-region { justify-self: center; font-size: .95em; }
+.lingo-prev span, .lingo-forward { font-size: 1.3em; line-height: 1; }
+[dir=rtl] :is(.lingo-prev span,.lingo-forward) { transform: scaleX(-1); }
+.lingo-dialog {
+  font: inherit; background: var(--paper); color: var(--ink); border: 2px solid var(--line); border-radius: 1.3rem;
+  margin: auto; width: min(440px,92vw); max-height: 90dvh; padding: clamp(1rem, 4vw, 1.65rem); overflow-wrap: anywhere;
+}
+.lingo-dialog::backdrop { background: #070d27b8; }
+.lingo-dialog h2 { font-size: 1.45em; line-height: 1.2; }
+.lingo-dialog p { margin-block: 1rem; }
+.lingo-actions .btn { flex: 1 1 8rem; height: auto; padding: .6rem; white-space: normal; font-size: 1em; }
+.lingo-translations > summary { cursor: pointer; padding-block: .8em; font-weight: 750; }
+.lingo-translations p { margin-bottom: .6em; }
+.lang-list button .lingo-icon { width: 1.75em; height: 1.75em; }
+.lang-list button bdi { overflow-wrap: anywhere; }
+.lang-list button { gap: .45em; }
+@media (max-width: 490px) {
+  #view .lingo-panel { gap: .75rem; }
+  .lingo-grid { gap: .6rem; }
+  #view .lingo-tile { padding: .63rem .8rem; gap: .67em; }
+  .lang-list button { padding: .3em; }
+}
+@media (max-height: 640px) {
+  .lingo-panel .language-sky { height: 74px; }
+  .language-welcome .lingo-phrase { margin-bottom: .7em; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root:not(.calm):not(.slow) .lingo-panel:is([data-step="group"],[data-step="browse"]) > :not(.lingo-bar) {
+    animation: lingo-in .23s ease-out both;
+  }
+}
+@keyframes lingo-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (forced-colors: active) {
+  #view .lingo-tile[aria-pressed=true] { outline: 2px solid Highlight; }
+  .lingo-steps i.passed { background: Highlight; forced-color-adjust: none; }
+}
