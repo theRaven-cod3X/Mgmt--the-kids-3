@@ -37,4 +37,6 @@ The first command catches offline format and proof mistakes. The second applies 
 3. Review the [privacy checklist](../../docs/IDENTITY.md), [DAO decisions](../../docs/DAO.md) and [approval procedure](../../docs/CHANGES-BY-VOTE.md). Leave the pin empty throughout rehearsal. A wallet change needs a separate reviewed release.
 4. An absent, unpinned or mismatched file must leave `/api/dao/wallets` unavailable. Stop on any malformed entry. Do not remove the failing proof, change a role or repin a replacement to make a check pass.
 
+The genesis tool refuses a holder matching any Cosmos vault account present in the input, even if its address uses a different prefix. Use the complete reviewed manifest. The program can rule out a known overlap. It cannot certify who controls an unknown account or enforce the Assembly’s vote. Keep a single-key rehearsal draft out of every launch plan.
+
 For the next exercise, follow the [testnet guide](../../docs/TESTNET.md). Use unrelated, disposable test accounts. Keep the treasury, donation, back-office login and test identities separate.

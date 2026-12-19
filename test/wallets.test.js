@@ -300,6 +300,28 @@ print(json.dumps([chains.address_of("tron", chains.derive(seed, "tron", a).publi
     assert.match(same.stderr, /each vault needs its own words/);
   });
 
+  test('genesis keeps treasury custody independent of every listed public role and separates draft mode', () => {
+    const file = path.join(out, 'wallets-public.json');
+    const args = ['genesis', file, '--prefix', 'dukat', '--treasury-holder'];
+    const roles = made.wallets.filter(w => w.chain === 'cosmos' && w.address.startsWith('dukat1'));
+    assert.equal(roles.length, 5);
+    for (const w of roles) {
+      const result = run([...args, w.address]);
+      assert.notEqual(result.status, 0);
+      assert.match(result.stderr, /independent of all listed vault accounts/);
+      assert.equal(result.stdout, '');
+    }
+    const alias = run([...args, roles[0].address.toUpperCase()]);
+    assert.match(alias.stderr, /independent of all listed vault accounts/);
+    const independent = bech32Encode('dukat', new Array(32).fill(11));
+    const separate = run([...args, independent]);
+    ok(separate);
+    assert.equal(JSON.parse(separate.stdout).allocations[0].address, independent);
+    assert.notEqual(run([...args, independent, '--single-key-treasury']).status, 0);
+    // A valid checksum around the wrong number of payload bits is not a valid account.
+    assert.notEqual(run([...args, bech32Encode('dukat', new Array(33).fill(0))]).status, 0);
+  });
+
   test("genesis-allocations.json: the dukát's pools exactly as public/economy.js genesisPools() gives them", () => {
     const pools = genesisPools();
     assert.equal(genesis.denom, COIN.denom);

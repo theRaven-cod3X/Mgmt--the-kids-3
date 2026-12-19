@@ -9,7 +9,7 @@ import json
 import re
 
 from . import FORMAT
-from .encoding import EncodingError, bech32_decode
+from .encoding import EncodingError, bech32_payload
 from .chains import CHAINS, ChainError, address_of, check_proof, cosmos_prefix_of, derive, path_for, prove, statement_for, statement_template, with_prefix
 
 # The vaults, their roles and each role's account index. Two seeds, so the community's money and the Founder's
@@ -212,17 +212,16 @@ def _unix(iso):
 
 
 def check_holder(address, prefix):
-    """The treasury's holder at genesis: a bech32 account (20 bytes, a multisig) or contract (32 bytes, the timelock)
-    address with the app-chain's prefix."""
+    """Require a canonical account or contract address. Its length cannot establish custody."""
     try:
-        hrp, data = bech32_decode(address)
+        hrp, data = bech32_payload(address)
     except EncodingError:
         raise ManifestError("the treasury holder is not a bech32 address") from None
     if hrp != prefix:
         raise ManifestError("the treasury holder's address must start with " + prefix + "1")
-    if len(data) * 5 // 8 not in (20, 32):
+    if len(data) not in (20, 32):
         raise ManifestError("the treasury holder is neither an account nor a contract address")
-    return address
+    return address.lower()
 
 
 def genesis(manifest, prefix="cosmos", treasury_holder=None, genesis_time=None):
@@ -244,8 +243,14 @@ def genesis(manifest, prefix="cosmos", treasury_holder=None, genesis_time=None):
         raise ManifestError("the manifest does not verify: " + "; ".join(bad))
     by_role = {}
     for w in manifest["wallets"]:
-        if w["chain"] == "cosmos" and w["role"] in dict(SHARES):
-            by_role.setdefault(w["role"], with_prefix(w["address"], prefix))
+        if w["chain"] != "cosmos":
+            continue
+        account = with_prefix(w["address"], prefix)
+        # Compare account bytes under one prefix, including the non-vesting fundraiser.
+        if treasury_holder == account:
+            raise ManifestError("the treasury holder must be independent of all listed vault accounts")
+        if w["role"] in dict(SHARES):
+            by_role.setdefault(w["role"], account)
     missing = [name for name, _ in SHARES if name not in by_role]
     if missing:
         raise ManifestError("the manifest has no cosmos address for: " + ", ".join(missing) + " (make both vaults)")
