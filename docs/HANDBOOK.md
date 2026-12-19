@@ -2,7 +2,7 @@
 
 <!-- Written by scripts/handbook.mjs from public/handbook.js. Do not edit this page by hand: change the words there and run the script. -->
 
-Violet Night has few buttons, and every one of them can explain itself:
+PIP the Bot LLM has few buttons, and every one of them can explain itself:
 
 - 👆 **Hold** your finger on a button (or rest the mouse on it) and a little note pops up. Holding never presses the button.
 - ❓ Open **Menu** and choose **Help** for a short tour of the current page.
@@ -61,9 +61,9 @@ Choose any game. Nothing is saved.
 
 ## 🚪 Choose player
 
-<img src="images/screen-step-who.png" width="230" alt="Step 1 of 10, Who is this player? Six picture tiles: a person, a cat, a dog, a snake, a mouse, and Planet Earth marked coming soon. An orange Back arrow and a green Next arrow at the bottom.">
-<img src="images/screen-step-pin.png" width="230" alt="Step 7 of 10, Choose your PIN: a padlock drawing and four empty squares, one for each digit. The green arrow shows a padlock until the PIN is typed.">
-<img src="images/screen-chooser.png" width="230" alt="Who is playing? Round faces of the players on this device: a person, a dog and a robot for an AI, and a tile with a plus for a new player.">
+<img src="images/screen-step-who.png" width="230" alt="Step 1 of 10. Choose a picture for the player. A person is selected and Planet Earth is marked coming soon.">
+<img src="images/screen-step-pin.png" width="230" alt="Step 7 of 10. Two of four PIN digits are filled and masked.">
+<img src="images/screen-chooser.png" width="230" alt="Who is playing? A person, a dog, a robot and the New player button.">
 
 The game is for ages 18 and over.
 
@@ -87,8 +87,8 @@ The game is for ages 18 and over.
 
 ## 🎛️ The board
 
-<img src="images/screen-draw.png" width="230" alt="A drawing level: the board, and under it the orange arrow, the round green play button and a green arrow with a padlock">
-<img src="images/screen-ready.png" width="230" alt="The same level after the drawing was watched: the green arrow is open">
+<img src="images/screen-draw.png" width="230" alt="A green heart drawn on the small board. Wake it up is ready and Next level is locked.">
+<img src="images/screen-ready.png" width="230" alt="After two generations the heart has faded and Next level is available.">
 
 Tap squares to bring them to life. On big boards, drag to draw and pinch with two fingers to zoom.
 
@@ -121,9 +121,9 @@ Nothing is published automatically.
 
 ## 👻 Pip the Bot and the pop-ups
 
-<img src="images/screen-pip-chat.png" width="230" alt="The chat with Pip the Bot, open above the bottom bar">
-<img src="images/screen-tip.png" width="230" alt="A finger holds the round button, and a dark note above it says what the button does">
-<img src="images/screen-tour.png" width="230" alt="The tour: the page is dimmed, the round button is lit, and a card explains it">
+<img src="images/screen-pip-chat.png" width="230" alt="Pip introduces himself as an AI from Mars and suggests asking who Beep is.">
+<img src="images/screen-tip.png" width="230" alt="A note above Wake it up explains how to run the drawing on its own.">
+<img src="images/screen-tour.png" width="230" alt="Step two of the tour highlights Wake it up. Back, Next and Close are available.">
 
 Pip floats in the corner of every page. Pip himself is always white. The ring around him tells you how the game is going.
 
@@ -141,8 +141,8 @@ Pip floats in the corner of every page. Pip himself is always white. The ring ar
 
 ## 🌍 Gallery
 
-<img src="images/screen-gallery.png" width="230" alt="The gallery: a grid of mosaics, each with a small round play button; one of them is playing">
-<img src="images/screen-worlds.png" width="230" alt="Choose a board: finished worlds, each marked 32 to 64, ready to grow">
+<img src="images/screen-gallery.png" width="230" alt="Blue and red mosaics, each with a replay button, below three gallery filters.">
+<img src="images/screen-worlds.png" width="230" alt="Choose a finished world to grow from 32 to 64 squares across.">
 
 Only the worlds you share go to the public gallery.
 
@@ -152,15 +152,15 @@ Only the worlds you share go to the public gallery.
 | 🔍 | **Tap a picture** | Open the game: where it started, its mosaic and its numbers. |
 | 🌱 | **Continue this world** | Grow it: the board becomes twice as wide, the old world sits in one corner, and you add two new drawings. |
 | 🗺️ | **A bigger world** | Starting a game? Choose “A bigger world” and pick any finished world to grow, even as a brand-new player. |
-| ✅ | **Check this game** | Your own device plays the game again to prove that nobody cheated. |
+| ✅ | **Check this game** | Your device replays the game and checks the daily record. |
 | ⚑ | **Report** | A world in the gallery, or a nickname shown to others, that breaks the law or the rules: tell us why. Reports from three different people hide it until we have looked. You get a number to ask what was decided. |
 | 🐀 | **Pip’s twelve stations** | A sticker book along Pip’s journey: one challenge for each animal of the zodiac. The worlds you make earn the stickers. They stay on this device and are worth nothing. |
 | 🚪 | **Boards from the whole world** | For players who register and agree to share their games. |
 
 ## 🤝 Unsung Heroes
 
-<img src="images/screen-friends.png" width="230" alt="Pip’s heroes, the goal: seven rows, each with a round badge, a name and a line under it, and at the end of each row a gold star or a small heart drawn in orange dashes. Under the list: Reached, 0 of 6">
-<img src="images/screen-hero.png" width="230" alt="One hero shown large in front of the list: a big round badge inside a ring of orange dashes, a pink heart travelling round it, the name in big letters and a small label, On the way">
+<img src="images/screen-friends.png" width="230" alt="The seven Unsung Heroes, each with a symbol, a name or office and a star or heart.">
+<img src="images/screen-hero.png" width="230" alt="The first dedication shows a lightning bolt for Nikola Tesla and offers Back, Play and Next.">
 
 This game is made to reach them. Pip keeps a heart for each one.
 
@@ -188,4 +188,4 @@ Every pop-up comes from one small file with no outside library, [`public/popups.
 
 The words of this handbook live in [`public/handbook.js`](../public/handbook.js). The game’s little book, the button tips and this page all read them from there.
 
-RTPP 🙏❤️
+R.P.T.P 🙏❤️

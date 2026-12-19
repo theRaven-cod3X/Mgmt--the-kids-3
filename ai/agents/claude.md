@@ -5,7 +5,7 @@ and privacy. The findings are in [claude-review.md](claude-review.md). No person
 
 ## The project, in my words
 
-Violent Night (Google Play: *Silent Night X*) is Conway's Game of Life as a prediction game: an adult draws two
+PIP the Bot LLM (Google Play: *PIP the Bot LLM*) is Conway's Game of Life as a prediction game: an adult draws two
 patterns, prophesies whether the world lives or dies after 33 generations, and plays against Beep. The server decides
 every game; the browser replays and checks the server. Around it grow a DAO (Charter, Senate, one member one vote),
 a coin (the dukát, 11,666,667, treasury 51%, the Founder's 49% locked), a chain plan (own Cosmos SDK chain, bridges
@@ -15,7 +15,7 @@ pulls `main` from the public GitHub repository every five minutes.
 
 ## Rules I keep (from AGENTS.md and ai/RULES.md)
 
-- The owner signs as RTPP 🙏❤️. Never write, guess or ask for his real name, e-mail or birth year. Never ask for a
+- The owner signs as R.P.T.P 🙏❤️. Never write, guess or ask for his real name, e-mail or birth year. Never ask for a
   password, key or seed words.
 - No private key in the browser, the app, the server, the repository, a test, a log or a chat. The server holds
   public data only; the owner signs offline.
@@ -188,3 +188,10 @@ the patrons' turning bar running 9 px off a 320 px screen, and targets under 44 
 Mars and the journey footers, Mars's foot links, the forum's room links, the guide's side links, the codes and books
 links). Left open: the roadmap's twelve station marks in the SVG are 27 to 30 px; the workshop's 16 by 16 board is
 16 px a square at 320 px (the board itself would need a zoom); nobody has tried a real phone or screen reader yet.
+
+## 19 December 2026: PIP the Bot LLM, R.P.T.P and the history rewrite
+
+The owner renamed the project (PIP the Bot LLM) and the signature (R.P.T.P), asked that nothing about the author
+leak, and chose to rewrite the public history in place. Done on branch `claude/project-thread-lau5jx` and on every
+branch's history. Everything, including what was kept on purpose and what is left for the owner, is in
+[../HANDOVER-2026-12-19-RENAME-AND-PRIVACY.md](../HANDOVER-2026-12-19-RENAME-AND-PRIVACY.md).

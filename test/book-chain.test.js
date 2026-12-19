@@ -57,6 +57,11 @@ test('a mint message: MetaMask wallets wait in the contract, Cosmos wallets get 
   const forEth = mintMsg({ token: tok(1), book: 'pip-omega', edition: '1', parent: null, address: eth, kind: 'eth', status: 'waiting' }, { site: 'https://gameoflife.digital', prefix: 'neutron' });
   assert.deepEqual(forEth.mint, { token_id: tok(1), owner: null, eth_owner: eth, token_uri: `https://gameoflife.digital/api/books/nft/${tok(1)}/metadata`,
     book: 'pip-omega', edition: '1', parent: null, content_sha256: 'c92855ec0ea8b934b947b7c8d3191973734b6ca8e320cefcebd7c4488279c511' });
+  // Escrow's address lookup hash cannot conceal the transaction payload.
+  const tx = unsignedTx({ minter: FOUNDER, contract: CONTRACT, msgs: [forEth], gas: 350000, fee: '8750', denom: 'untrn' });
+  const published = JSON.parse(JSON.stringify(tx.body.messages[0].msg)).mint;
+  assert.equal(published.eth_owner, eth);
+  assert.equal(published.content_sha256, forEth.mint.content_sha256);
   const forCosmos = mintMsg({ token: tok(2), book: 'dao', edition: '6f3b714a39aa', parent: tok(1), address: PLAYER, kind: 'cosmos', status: 'waiting' }, { site: 'https://gameoflife.digital', prefix: 'neutron' });
   assert.equal(forCosmos.mint.owner, address('neutron', 20));
   assert.equal(forCosmos.mint.eth_owner, null);

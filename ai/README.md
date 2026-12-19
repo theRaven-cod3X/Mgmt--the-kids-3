@@ -1,15 +1,16 @@
 # For AIs: start here
 
-You are taking over **Violet Night** (Google Play title *Silent Night X*): a Conway's Game of Life prediction game, the DAO and coin growing around it, and the small sites that lead to it. Repo `theRaven-cod3X/mgmt--the-kids-3` (**public**; GitHub now spells it `Mgmt--the-kids-3`, both open it), branch `main`.
+You are taking over **PIP the Bot LLM** (Google Play title *PIP the Bot LLM*): a Conway's Game of Life prediction game, the DAO and coin growing around it, and the small sites that lead to it. Repo `theRaven-cod3X/mgmt--the-kids-3` (**public**; GitHub now spells it `Mgmt--the-kids-3`, both open it), branch `main`.
 
 The handover prompt the owner gives you is in [NEXT-PROMPT.md](NEXT-PROMPT.md). Read this page first, then the files below in order (about 20 minutes).
 
 | File | What it gives you |
 | --- | --- |
-| [OWNER.md](OWNER.md) | Who you work for, how he talks, what he cares about (democracy, EU law, kids, crypto) |
+| [OWNER.md](OWNER.md) | How to work with the owner, and what the project cares about (democracy, EU law, kids, crypto) |
 | [RULES.md](RULES.md) | Hard rules that must never break, and the EU law checklist |
 | [HANDOVER.md](HANDOVER.md) | What was built, in what order, the decisions already made, and **the next steps** |
-| [CONVERSATION.md](CONVERSATION.md) | Every request the owner made, in his words, with what was done (newest at the end) |
+| [CONVERSATION.md](CONVERSATION.md) | Where the conversation log went (kept privately) |
+| [HANDOVER-2026-12-19-RENAME-AND-PRIVACY.md](HANDOVER-2026-12-19-RENAME-AND-PRIVACY.md) | The rename to PIP the Bot LLM, the R.P.T.P signature, the history rewrite: what changed, what was kept on purpose, what is open |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Code map, data flows, API, storage, chain, app, tests |
 | [SECURITY.md](SECURITY.md) | What protects the game, the review of 14 Dec 2026 and what is still open |
 | [FUTURE.md](FUTURE.md) | Prompts for later: things asked for but not built |
@@ -40,7 +41,7 @@ Then `../docs/MANUAL.md` (the human manual). Its section 5 is the privacy promis
 | `deploy/` | The VPS: `vps-setup.sh` (one command for all five domains), `HOSTINGER.md` (the guide), deploy and backup tools, `game.env.example` | |
 | `scripts/` | `sign-tags.mjs` (signed books: prepare and record on the server, sign offline), `tags.mjs` (batch codes), `site.mjs` (move the site address), `handbook.mjs`, `untranslated.mjs` | |
 | `brand/raven/` | The Raven's profile picture, Odin's notes, a ready GitHub profile page | |
-| `brand/wolf/`, `scripts/wolf.mjs` | RTPP's wolf, drawn in cells: the mark in every footer (the script writes all its copies) | |
+| `brand/wolf/`, `scripts/wolf.mjs` | R.P.T.P's wolf, drawn in cells: the mark in every footer (the script writes all its copies) | |
 | `public/traits.js` | World facts: what a finished world did (generations, ending, peak, territory, patterns, badges). About worlds, never people | |
 | `public/stations.js` | *Pip's twelve stations* (`#stations`): the sticker book, one station per roadmap stage, earned by a world's facts; stickers stay on the device, no streaks. Also `seasonWords()`, the season line translated | gameoflife.digital |
 | `public/reports.js` | Reports (DSA Art. 16): the reasons, limits and receipt format (`R-XXXXXXXX`) shared by the server (`/api/reports`, owner review with `ADMIN_TOKEN`, hiding after 3 different reporters) and the game's report card | gameoflife.digital |
@@ -65,4 +66,4 @@ Then `../docs/MANUAL.md` (the human manual). Its section 5 is the privacy promis
 7. **No veto for anyone; one member, one vote.** Change the Charter's text and its code together; never touch Part I.
 8. **Colours:** continue = bold solid green with white words; cancel, end or leave = wine background, dark red border, white words. Orange = in progress.
 9. **Secrets** only in `/etc/game/game.env` on the server. Never in git, never in chat. Never ask for passwords.
-10. **The owner:** never write or guess his real name; sign for him as **RTPP 🙏❤️**. He writes in English with dictation slips: read for meaning, and ask one short question when a wrong guess would cost much. Commit and push only when he asks (he usually does).
+10. **The owner:** never write or guess the owner's real name or any personal detail; sign for the owner as **R.P.T.P 🙏❤️**. Read requests for meaning, and ask one short question when a wrong guess would cost much. Commit and push only when the owner asks.

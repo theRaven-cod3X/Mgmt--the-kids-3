@@ -1,7 +1,7 @@
 # Changes by vote: no code goes live without the DAO
 
-*The owner's words, 16 December 2026: "for any change DAO is behind consensus so no changes to code without DAO
-approval". This page says how that is done today, for the game's server, and how it must be done on the chain.*
+The Assembly must approve every code change. This guide describes the server release process
+and the checks that still need to be implemented on the chain.
 
 ## The road of a change
 
@@ -10,10 +10,13 @@ approval". This page says how that is done today, for the game's server, and how
    (`proposalStage()` in `public/governance.js`).
 2. **The Assembly votes.** One member, one vote. A change to how the game works is an *ordinary* decision; a change that
    touches the Charter's rules is a *charter* change (two thirds, twice).
-3. **The approval is written.** The approver signs a tag on the exact commit that was voted on:
-   ```
-   git tag -s dao/P-2027-014 <commit> -F approval.txt
-   git push origin dao/P-2027-014
+3. **The approval is written.** Use the [separate SSH keys and public Git identity](../deploy/HOSTINGER.md#only-signed-commits-go-live).
+   Set `sha` to the full ID of the signed commit that the Assembly approved. Use the actual proposal ID
+   in the tag name and file. The approval file stays outside Git. Its contents and tagger details become public.
+   ```bash
+   TZ=UTC git -c gpg.format=ssh -c user.signingkey="$HOME/.ssh/dao_approver.pub" \
+     tag -s dao/P-2027-014 "${sha:?Set the approved release ID}" -F "$HOME/approval.txt"
+   git push origin refs/tags/dao/P-2027-014
    ```
    with `approval.txt`:
    ```
@@ -34,12 +37,12 @@ approval". This page says how that is done today, for the game's server, and how
    `/etc/game/dao_approvers`, waits out the time, then tests and deploys as always. Without a valid approval the commit
    simply waits: nothing goes on hold, nothing is changed, and the run is not a failure.
 
-`game-deploy --status` says whether votes are required, and what the newest commit waits for.
+Both roles are required. Run `game-deploy --check-trust` to validate the two separate SSH key lists and `game-deploy --status` to inspect release state. A rollback must also have a valid authorized commit signature and an eligible signed DAO approval. Test independent recovery from trusted backups before enabling the new gate on an older installation.
 
 ## Who holds the approver key
 
 - **Before the Charter takes effect (until 25 April 2027) and in the founding term (until 25 April 2030):** the Founder.
-  The Charter lets him use the DAO's keys *only* to carry out what the Assembly decided (Part IV). The tag is his
+  The Charter permits use of the DAO's keys *only* to carry out what the Assembly decided (Part IV). The tag is the
   public record of doing so, with the proposal and the count in it, so every member can check it against the vote.
 - **After the handover:** the DAO's own executor (a contract on the chain, or a multisig of different people that only
   carries out adopted proposals). The Founder's line is taken out of `dao_approvers`.
@@ -59,8 +62,7 @@ approval". This page says how that is done today, for the game's server, and how
 
 ## On the chain (to build with the chain, docs/CHAIN.md)
 
-The same rule must hold for contracts, and the audit (`ai/agents/claude-dao-audit.md`, D2, D3, D9) says where it does
-not yet:
+The same approval rule must cover these contract operations.
 
 - **Upload** of new contract code: `upload_access` = only the timelock contract (promise 11; `mayUploadContract()`).
 - **Migrate** of an existing contract: every DAO contract's wasm admin is the timelock contract, never a person's key.
@@ -70,4 +72,4 @@ not yet:
 - **The timelock** carries out only adopted proposals, after `executionAt()`; in the founding term the Founder is its
   only proposer, and every queued action is public for the whole wait.
 
-Written by Claude for RTPP 🙏❤️
+Written by Claude for R.P.T.P 🙏❤️

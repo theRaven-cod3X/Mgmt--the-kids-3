@@ -41,7 +41,7 @@ The project is **not** funded by ads, tracking, selling data, selling coins, or 
 | --- | --- | --- | --- | --- |
 | **Printed books** with their own QR code: Bronze 0.50 EUR, Silver 5 EUR, Gold 50 EUR | `public/tags.js`, `books.html`, `codes.html`, the shop's grown-ups' shelf | Adults | **Blocked**: no book text, buying not open, prices not confirmed | 0.50 EUR cannot cover printing a book; what each level is must be settled |
 | **99 signed copies**, signed offline by the owner, at 5,000,000 USD each | `SIGNED_EDITION`, `scripts/sign-tags.mjs` | Adults | **Blocked**: no signing key yet, ledger to move, price is a reading to confirm | A symbolic collector's line rather than a plan to rely on; an NFT tie-in needs MiCA advice |
-| **Hosting referral** (Hostinger), "a roof for Pip" | `HOSTING_REFERRAL`, Donate page | Adults, said out loud, `rel="sponsored"` | **Paused**: waiting for a referral code without the owner's name | Reward depends on the programme's terms *(general knowledge: such programmes pay per qualifying purchase)* |
+| **Hosting referral** (Hostinger) | `HOSTING_REFERRAL`, Donate page | Adults only, with disclosure and `rel="sponsored"` | **Paused** until a non-identifying referral code is approved | Rewards depend on the terms of the referral programme |
 | **Donations**: "a latte" (money) through a store on its own site | `STORE_URL` (empty), Donate page | Adults only | **Coming soon** | 20% plants trees, 80% goes to the founder. Needs a payment provider, a tree partner and public reporting |
 | **Crypto gift or minting a picture**: "a coffee" | Donate page | Adults only | **Not built**; only after MiCA advice | |
 | **Non-money gifts**: "a coffee bean" (an idea, a game with someone, sharing the game) | Donate page, the shop's idea box | Everyone, including kids | **Ready** (ideas go to GitHub Issues today; Discussions is off) | The most valuable line at launch |
@@ -75,7 +75,7 @@ The project is **not** funded by ads, tracking, selling data, selling coins, or 
 
 ## 6. Go-to-market for the Christmas launch (privacy-friendly)
 
-**The message:** *You draw a tiny world. You guess: will it live? Then the world decides.* A Christmas wink (*Silent Night*), a little ghost who needs help to land, no ads, no tracking.
+**The message:** *You draw a tiny world. You guess: will it live? Then the world decides.* A little ghost who needs help to land, no ads, no tracking.
 
 **Channels: owned and earned only.**
 
@@ -130,7 +130,7 @@ All of these come from data the project already publishes, or from public counts
 | --- | --- | --- | --- | --- |
 | Launch slips because the domain, DNS or server is not ready | Medium | High | Do the owner-only steps by 20 December; keep a short checklist; launch the static sites first if the game server lags | Founder |
 | The first real server run breaks something | Medium | Medium | Step-by-step guide with "What you should see"; a coding agent on hand; rollback built in | Founder, agents |
-| Privacy notice incomplete at launch | Low (the text is done) | High | RTPP, privacy@gameoflife.digital and every processor named (`PRIVACY_CONTACT`, the About page); the mailbox must exist and be read; OpenAI's DPA accepted before its key | Founder |
+| Privacy notice incomplete at launch | Low (the text is done) | High | R.P.T.P, privacy@gameoflife.digital and every processor named (`PRIVACY_CONTACT`, the About page); the mailbox must exist and be read; OpenAI's DPA accepted before its key | Founder |
 | Illegal or hurtful drawings or names in the gallery | Low at first | Medium | Report button and removal built (`public/reports.js`, `test/reports.test.js`); kind-nickname rules exist; the owner must answer, and the maker is not told why yet (Art. 17) | Agents, Founder |
 | Children on the adults' site | Medium | Medium | Self-declared age, Santa's page, nothing about them sent; never market to children | Founder |
 | Name clash with existing brands *(general knowledge)* | Medium | High | Trademark search before spending on print or app-store listings | Founder |
@@ -147,7 +147,7 @@ All of these come from data the project already publishes, or from public counts
 
 | Law or rule | What it asks, in short | Where it touches the project | Status | Next step |
 | --- | --- | --- | --- | --- |
-| **GDPR** | Minimum data, a lawful purpose, clear information (Art. 13), erasure (Art. 17), contracts with processors (Art. 28), safe transfers outside the EU (Chapter V) | Shared games, Google sign-in, Turnstile, OpenAI, the forum's e-mail and network addresses | Minimisation and erasure built; the notice names RTPP, privacy@gameoflife.digital and the processors (Hostinger, Google, Cloudflare, OpenAI with SCCs, the forum's e-mail provider) | The mailbox; OpenAI's DPA and the SMTP provider's DPA; a lawyer's look at the pseudonym |
+| **GDPR** | Minimum data, a lawful purpose, clear information (Art. 13), erasure (Art. 17), contracts with processors (Art. 28), safe transfers outside the EU (Chapter V) | Shared games, Google sign-in, Turnstile, OpenAI, the forum's e-mail and network addresses | Minimisation and erasure built; the notice names R.P.T.P, privacy@gameoflife.digital and the processors (Hostinger, Google, Cloudflare, OpenAI with SCCs, the forum's e-mail provider) | The mailbox; OpenAI's DPA and the SMTP provider's DPA; a lawyer's look at the pseudonym |
 | **GDPR Art. 8 and national ages of digital consent** | Under a national age (13 to 16; in Czechia 15 *(general knowledge)*), a parent consents for information society services | The adults' game | Game is 18+; nothing about younger players processed | Keep |
 | **ePrivacy (cookie rule)** | Consent for storage that is not strictly needed | Browser storage | No cookies; storage only for what the player asked for | Keep |
 | **Digital Services Act** | Notice and action for hosted content; clear terms; no deceptive design (Art. 25) on platforms; extra care for minors on platforms they use (Art. 28) | Gallery drawings, public nicknames, the forum, the wiki | Report button, receipts and hiding after three reporters built (Art. 16); forum flags and `Wiki:Report` exist but need a real person; "Games, not traps" rules written; the streak badge removed | The statement of reasons to the maker (Art. 17), a person who answers, terms of use |
@@ -158,9 +158,9 @@ All of these come from data the project already publishes, or from public counts
 | **Czech Act 60/2000** (Olympic symbols) | Protects the Olympic words and symbols | The DAO's games | Avoided: *the Games of Life*, no torch, flame or rings | Keep |
 | **Gambling rules** *(general knowledge)* | Stakes plus chance plus a prize can make a game gambling | Predictions | No stakes, no prizes of value, honours only | Keep: never attach a prize of value to a prediction |
 | **Children's protection** (EU Charter of Fundamental Rights Art. 24; GDPR Art. 8; DSA Art. 28) | Children's best interests; no profiling of minors | Kids' and teens' sites, the shop's idea box | Nothing kept or sent (tested); no money asked; guardian's question before adult places | Keep; real-device checks |
-| **Advertising disclosure** | Say when a link earns money | The Hostinger referral | Said out loud; `rel="sponsored"`; adults only | Keep |
+| **Advertising disclosure** | Say when a link earns money | The Hostinger referral | Disabled in `public/config.js` | Verify the adult-only disclosure and `rel="sponsored"` before activation |
 | **Copyright and licences** | Respect others' licences | Wikipedia links (linked, not copied), Discourse and MediaWiki (used as shipped), the AI GPL draft | Done for links; AI GPL unreviewed | Lawyer's view on the AI GPL |
-| **Trademarks** *(general knowledge)* | Do not use a name already protected for similar goods | Violent Night, Silent Night X, Fangoria, the Game of Life, dukát and DUK | Not searched | Search before print and app-store listing |
-| **App store rules** (Google Play) | Data safety form, age rating, content rules | *Silent Night X* | Not submitted; app never built | Before the first upload; the app ID cannot change later |
+| **Trademarks** *(general knowledge)* | Check for names protected for similar goods | PIP the Bot LLM, Fangoria, the Game of Life, dukát and DUK | Not searched | Search before print and app-store listing |
+| **App store rules** (Google Play) | Data safety form, age rating, content rules | *PIP the Bot LLM* | The Android label is set in `src-tauri/tauri.conf.json`. The store listing needs separate verification. | Check the title in Play Console and keep the existing application ID |
 
-RTPP 🙏❤️
+R.P.T.P 🙏❤️

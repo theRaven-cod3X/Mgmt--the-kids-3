@@ -135,9 +135,9 @@ export function bookHtml({ texts, edition, date }) {
   </style></head><body>
   <section class="cover"><svg viewBox="0 0 87 87" width="96" height="96" aria-hidden="true">${glider}</svg>
     <h1>${TITLE}</h1><p class="sub">The Charter, the dukát and its tokenomics, the validators, honours and grants, and the chain</p>
-    <div class="line"></div><p>VIOLET NIGHT, gameoflife.digital</p>
+    <div class="line"></div><p>PIP THE BOT LLM, gameoflife.digital</p>
     <div class="foot"><p>A draft for the beta. Nothing in it runs on a chain yet, and the dukát is worth nothing.<br>Long live democracy. Long live the play. Long live Cosmos.</p>
-    <p>Edition ${edition}, ${date}, built from ${SOURCES.join(', ')}</p><p class="sign">RTPP ❤</p></div></section>
+    <p>Edition ${edition}, ${date}, built from ${SOURCES.join(', ')}</p><p class="sign">R.P.T.P ❤</p></div></section>
   <section class="notice"><h1>A notice to every member</h1><p class="stamp">Edition ${edition}, ${date}</p>${NOTICE.map((p, k) => (k ? `<p>${inline(p)}</p>` : `<h2>${inline(p)}</h2>`)).join('')}
     <div class="toc"><h1 style="break-before: avoid">Contents</h1><ul>${toc}</ul></div></section>
   ${parts.map((p) => `<section>${p.html}</section>`).join('\n')}

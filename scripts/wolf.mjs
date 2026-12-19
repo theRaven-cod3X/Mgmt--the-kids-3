@@ -1,4 +1,4 @@
-// RTPP's wolf: a wolf's head drawn in square cells, the same cells the Game of Life is made of. It is the mark in the
+// R.P.T.P's wolf: a wolf's head drawn in square cells, the same cells the Game of Life is made of. It is the mark in the
 // footer of Pip's pages. The drawing lives here, as rows of letters; this script writes the picture.
 //
 //   node scripts/wolf.mjs

@@ -286,4 +286,4 @@ Once in every term the members meet to compete. The Games open at the **middle o
 
 ---
 
-*Signed for the founding: RTPP 🙏❤️*
+*Signed for the founding: R.P.T.P 🙏❤️*

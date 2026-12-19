@@ -16,9 +16,9 @@ const GUIDE = HANDBOOK.map((c) => ({ id: 'guide-' + c.id, art: c.art, title: c.t
 
 /** @type {BookPage[]} */
 export const BOOK = [
-  { id: 'cover', art: '🐍', title: 'Violet Night', lines: [
+  { id: 'cover', art: '🐍', title: 'PIP the Bot LLM', lines: [
     'A little book about a game where the world decides.',
-    'For players 18 and over. Made with love, RTPP 🙏❤️',
+    'For players 18 and over. Made with love, R.P.T.P 🙏❤️',
   ] },
   { id: 'chaos', art: '✨', title: 'Order from chaos', lines: [
     'In 1970 John Conway found a game that plays itself. Squares live, die and are born by three simple rules.',
@@ -49,10 +49,10 @@ export const BOOK = [
     'Scores are faces: from 🤩 when you win almost every game, down to 😭 when Beep keeps winning.',
     'In the middle sits the little angel alien. That is where everyone starts.',
   ] },
-  { id: 'fair', art: '🧾', title: 'Nobody can cheat', lines: [
+  { id: 'fair', art: '🧾', title: 'Check this game', lines: [
     'Every shared game gets a fingerprint. Each day, all the fingerprints are folded into one number.',
     'From Beta on, that number goes onto a blockchain: a notebook everyone can read and nobody can erase.',
-    'Tap “Check this game” and your own phone replays it to prove it.',
+    'Choose “Check this game” to replay the moves and check the daily record. For older games that used an exact time, the browser can only check part of the proof.',
   ] },
   { id: 'dao', art: '🗳️', title: 'The DAO', lines: [
     'A DAO is a club whose rules live on a blockchain. Players of 18 and over can join with a crypto wallet.',

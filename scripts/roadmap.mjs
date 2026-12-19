@@ -130,7 +130,7 @@ export function renderRoadmap() {
     '',
     ...SOURCES.map(([title, url]) => `- [${title}](${url})`),
     '',
-    'RTPP 🙏❤️',
+    'R.P.T.P 🙏❤️',
     '',
   );
   return out.join('\n');
@@ -203,7 +203,7 @@ export function renderPresets() {
     '',
     ...SOURCES.map(([title, url]) => `- [${title}](${url})`),
     '',
-    'RTPP 🙏❤️',
+    'R.P.T.P 🙏❤️',
     '',
   ];
   return out.join('\n');

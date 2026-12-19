@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import { isAdult } from '../public/gate.js';
 import { MAX_LEVEL, sizes } from '../public/life.js';
 import { isFacts } from '../public/traits.js';
-import { gameProof } from './dao.js';
+import { validGameProof } from './dao.js';
 
 /** @typedef {import('./types.js').StoredWorldFacts} Facts */
 /** @typedef {import('./types.js').Game} Game */
@@ -38,7 +38,7 @@ export function measureWorld(g) {
       f.peakAt > f.generations || f.peakCells > f.territory || f.peakCells < Math.max(f.startCells, f.endCells) ||
       f.territoryShare !== Math.round(100 * f.territory / area) || g.alive !== (f.endCells > 0) ||
       (g.guess !== 'lives' && g.guess !== 'dies') || g.right !== (g.alive === (g.guess === 'lives')) ||
-      g.proof !== gameProof(g)) return null;
+      !validGameProof(g)) return null;
   const ending = !f.endCells ? 'empty' : f.period === 1 ? 'still' : f.period > 1 ? 'loop' : 'restless';
   const patterns = Object.keys(f.patterns).sort().map(k => [k, f.patterns[k]]);
   const groups = Object.values(f.patterns).reduce((sum, n) => sum + n, 0);

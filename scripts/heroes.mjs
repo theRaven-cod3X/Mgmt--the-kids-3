@@ -16,9 +16,9 @@ const page = ({ title, description, collection, gallery, body }) => `<!doctype h
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>${esc(title)} · VIOLET NIGHT</title>
+<title>${esc(title)} · PIP THE BOT LLM</title>
 <meta name="description" content="${esc(description)}">
-<meta name="author" content="RTPP">
+<meta name="author" content="R.P.T.P">
 <meta name="theme-color" content="#0F1B3D">
 <link rel="icon" href="wolf.svg" type="image/svg+xml">
 <link rel="stylesheet" href="journey.css">
@@ -30,14 +30,14 @@ const page = ({ title, description, collection, gallery, body }) => `<!doctype h
 <div class="j-page j-single">
   <main class="j-main">
 ${body}
-    <p class="h-note">${esc(NOTE)} <span class="sign">RTPP 🙏❤️</span></p>
+    <p class="h-note">${esc(NOTE)} <span class="sign">R.P.T.P 🙏❤️</span></p>
     <nav class="h-also" aria-label="Also in Pip’s sky">
       <a href="music.html">🎵 Music for SAUL</a>
       ${collection === 'muses' ? '<a href="heroes.html">⭐ Unsung Heroes</a>' : '<a href="muses.html">✨ The muses</a>'}
       <a href="map.html">🗺️ Pip’s map</a>
     </nav>
     <footer class="j-foot">
-      <img class="wolf" src="wolf.svg" width="56" height="56" alt="A wolf’s head drawn in square cells, RTPP’s mark">
+      <img class="wolf" src="wolf.svg" width="56" height="56" alt="A wolf’s head drawn in square cells, R.P.T.P’s mark">
       <p class="soft">This page keeps nothing and sends nothing.</p>
     </footer>
   </main>
@@ -59,7 +59,7 @@ const living = HEROES.filter((h) => !h.memory), reached = living.filter((h) => h
 export const PAGES = {};
 PAGES['heroes.html'] = page({
   collection: 'heroes', gallery: true, title: 'Unsung Heroes',
-  description: 'Seven dedications from the maker of VIOLET NIGHT. Nobody named here takes part in the game or stands behind it.',
+  description: 'Seven dedications from the maker of PIP THE BOT LLM. Nobody named here takes part in the game or stands behind it.',
   body: `    <header class="j-top">
       <p class="h-kicker">Seven dedications ${constellation()}</p>
       <h1>Unsung Heroes</h1>
@@ -108,11 +108,11 @@ const own = MUSES.filter((m) => !m.page);
 const museHref = (m) => m.page || `muse-${m.key}.html`;
 PAGES['muses.html'] = page({
   collection: 'muses', title: 'The muses',
-  description: 'Meet the muses who inspired VIOLET NIGHT. Each has a dedication and a symbol drawn in cells.',
+  description: 'Meet the muses who inspired PIP THE BOT LLM. Each has a dedication and a symbol drawn in cells.',
   body: `    <header class="j-top">
       <p class="h-kicker">Who inspires the game</p>
       <h1>The muses</h1>
-      <p class="lead">Meet the people, stories and places that gave the maker of VIOLET NIGHT the idea for the game.</p>
+      <p class="lead">Meet the people, stories and places that gave the maker of PIP THE BOT LLM the idea for the game.</p>
     </header>
     <ol class="h-grid">
 ${MUSES.map((m, i) => `      <li><a class="h-card${m.mythic ? ' mythic' : ''}" href="${museHref(m)}" style="--i:${i}">${artSvg(m, 'h-art small', true)}<b>${esc(m.who)}</b><small>${esc(m.title)}</small><span class="h-state">${m.mythic ? '✨ A myth' : `${m.icon} A muse`}</span></a></li>`).join('\n')}
@@ -123,7 +123,7 @@ own.forEach((m) => {
   const i = own.indexOf(m), prev = own[(i + own.length - 1) % own.length], next = own[(i + 1) % own.length];
   PAGES[`muse-${m.key}.html`] = page({
     collection: 'muses', title: `${m.who} · The muses`,
-    description: `${m.who}, a muse of VIOLET NIGHT. ${m.why}`,
+    description: `${m.who}, a muse of PIP THE BOT LLM. ${m.why}`,
     body: `    <header class="j-top h-top">
       <p class="h-kicker">The muses · ${i + 1} of ${own.length}</p>
       <h1>${esc(m.who)}</h1>
@@ -141,7 +141,7 @@ own.forEach((m) => {
     </div>
     <section class="h-dedication${m.mythic ? ' h-letter' : ''}" aria-labelledby="dedication-title">
       <h2 id="dedication-title">${m.mythic ? 'A letter, from one myth to another' : 'The dedication'}</h2>
-      <p>${esc(m.letter)}</p>\n      <p class="h-from">${m.mythic ? '— the Raven, RTPP 🙏❤️' : '— RTPP 🙏❤️'}</p>
+      <p>${esc(m.letter)}</p>\n      <p class="h-from">${m.mythic ? '— the Raven, R.P.T.P 🙏❤️' : '— R.P.T.P 🙏❤️'}</p>
     </section>
 ${m.also ? `    <p class="h-also"><a href="${m.also[0]}">🏛️ ${esc(m.also[1])}</a></p>\n` : ''}    <nav class="h-bar" aria-label="The muses">
       <a class="h-prev" href="muse-${prev.key}.html" aria-label="Previous · ${esc(prev.who)}"><span aria-hidden="true">‹</span> <b>${esc(prev.who)}</b><small>Previous</small></a>

@@ -46,7 +46,7 @@ const cancel = () => h('a', { class: 'btn clay', href: back({ error: 'cancelled'
 function main() {
   if (!valid) {
     byId('app-steps').hidden = true;
-    lead.textContent = 'This page is opened by the Silent Night X app. Open the app and choose Sign in there.';
+    lead.textContent = 'This page is opened by the PIP the Bot LLM app. Open the app and choose Sign in there.';
     card.replaceChildren(h('p', { class: 'office-row' }, [h('a', { class: 'btn primary', href: './', text: 'Play in the browser instead' })]));
     return;
   }
@@ -183,7 +183,7 @@ async function finish(r, ours) {
   step(2);
   lead.textContent = 'You are signed in. One tap takes you back to the app.';
   const left = h('p', { class: 'soft', role: 'timer' });
-  const go = h('a', { class: 'btn go big', href: back({ code: key.code }), text: 'Open Silent Night X' });
+  const go = h('a', { class: 'btn go big', href: back({ code: key.code }), text: 'Open PIP the Bot LLM' });
   card.replaceChildren(h('h2', { text: 'Back to the app' }), go, left, h('p', { class: 'office-row' }, [cancel()]));
   const until = Date.parse(key.expiresAt);
   const tick = () => {

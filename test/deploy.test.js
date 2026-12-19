@@ -11,7 +11,7 @@
 import { describe, test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, readlinkSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, readlinkSync, rmSync, symlinkSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import net from 'node:net';
 import path from 'node:path';
@@ -27,7 +27,7 @@ const has = (tool) => process.platform !== 'win32' && spawnSync('bash', ['-c', `
 // The scripts are written for the bash on the server (5.x). An old bash, such as the 3.2 that macOS ships, lacks what they use.
 const newBash = process.platform !== 'win32' && spawnSync('bash', ['-c', '(( BASH_VERSINFO[0] > 4 || (BASH_VERSINFO[0] == 4 && BASH_VERSINFO[1] >= 4) ))'], { stdio: 'ignore' }).status === 0;
 const noBash = newBash ? false : 'needs bash 4.4 or newer';
-const missing = ['git', 'flock', 'curl', 'tar', 'timeout'].filter((tool) => !has(tool));
+const missing = ['git', 'flock', 'curl', 'tar', 'timeout', 'ssh-keygen'].filter((tool) => !has(tool));
 const skip = noBash || (missing.length ? `needs ${missing.join(', ')}` : false);
 
 // Git must not pick up this machine's own settings (a signing key, a different default branch).
@@ -56,25 +56,45 @@ const days = (n) => new Date(Date.now() - n * 86_400_000);
 describe('game-deploy.sh, in a sandbox', { skip }, () => {
   let dir, origin, root, state, data, envFile, bin, run, port, env;
   const commits = {};
+  let signer, approver, signers, approvers, fixture;
+  const T = 1_800_000_000;
+  const keyOf = (name) => {
+    const file = path.join(dir, name);
+    const made = spawnSync('ssh-keygen', ['-q', '-t', 'ed25519', '-N', '', '-C', name, '-f', file], { encoding: 'utf8' });
+    assert.equal(made.status, 0, made.stderr);
+    return file;
+  };
+  const entry = (key) => `test namespaces="git" ${readFileSync(`${key}.pub`, 'utf8').trim()}\n`;
 
   const git = (...args) => {
     const done = spawnSync('git', ['-C', origin, ...args], { env: { ...process.env, ...GIT_ENV }, encoding: 'utf8' });
     assert.equal(done.status, 0, `git ${args.join(' ')}: ${done.stderr}`);
     return done.stdout.trim();
   };
+  const approve = (tag, sha, key, { proposal = tag.slice(4), kind = 'ordinary', counted = '2026-12-01T12:00:00Z', result = 'adopted' } = {}) =>
+    git('-c', 'gpg.format=ssh', '-c', `user.signingkey=${key}`, 'tag', '-s', tag, sha, '-m',
+      `violent-night/approval/v1\n\nProposal: ${proposal}\nKind: ${kind}\nCounted: ${counted}\nResult: ${result}`);
   // One commit in the fake repository. mood: how its server behaves. tests: whether its own test passes.
   // key: an SSH private key file that signs the commit.
-  const commit = (name, { mood = 'well', tests = 'pass', key = '' } = {}) => {
+  const commit = (name, { mood = 'well', tests = 'pass', key = signer, approved = true } = {}) => {
     writeFileSync(path.join(origin, 'mood.txt'), mood + '\n');
     writeFileSync(path.join(origin, 'tests-should.txt'), tests + '\n');
     writeFileSync(path.join(origin, 'version.txt'), name + '\n');
     git('add', '-A');
     if (key) git('-c', 'gpg.format=ssh', '-c', `user.signingkey=${key}`, 'commit', '--quiet', '-S', '-m', name);
     else git('commit', '--quiet', '-m', name);
-    return (commits[name] = git('rev-parse', 'HEAD'));
+    const sha = git('rev-parse', 'HEAD');
+    if (approved) {
+      // Ordinary fixtures already waited three days. The voting test below exercises the whole clock.
+      approve(`dao/${name}`, sha, approver);
+      const tag = git('rev-parse', `refs/tags/dao/${name}`);
+      mkdirSync(path.join(state, 'approvals'), { recursive: true });
+      writeFileSync(path.join(state, 'approvals', `${name}.${tag}`), String(T - 3 * 86400));
+    }
+    return (commits[name] = sha);
   };
   const deploy = (args = [], extra = {}) => {
-    const done = spawnSync('bash', [DEPLOY, ...args], { env: { ...env, ...extra }, encoding: 'utf8', timeout: 180_000 });
+    const done = spawnSync('bash', [fixture, ...args], { env: { ...env, ...extra }, encoding: 'utf8', timeout: 180_000 });
     return { code: done.status, out: `${done.stdout}${done.stderr}`, said: done.stdout };
   };
   const linkOf = (name) => { try { return path.basename(readlinkSync(path.join(root, name))); } catch { return null; } };
@@ -161,13 +181,23 @@ test('the fake game is fine', () => {
     const init = spawnSync('git', ['init', '--quiet', '--initial-branch=main', origin], { env: { ...process.env, ...GIT_ENV }, encoding: 'utf8' });
     assert.equal(init.status, 0, init.stderr);
 
+    // Relocate the two fixed trust roots (files and clock) only in this throwaway installation.
+    // The production tool has no environment switch for either.
+    fixture = path.join(bin, 'game-deploy');
+    script(fixture, readFileSync(DEPLOY, 'utf8').replace('readonly TRUST_DIR=/etc/game', 'readonly TRUST_DIR="$FIXTURE_TRUST"')
+      .replace('epoch_now() { /usr/bin/date -u +%s; }', 'epoch_now() { echo "$FIXTURE_CLOCK"; }'));
+    signer = keyOf('commit-key');
+    approver = keyOf('approval-key');
+    signers = path.join(dir, 'allowed_signers');
+    approvers = path.join(dir, 'dao_approvers');
+    writeFileSync(signers, entry(signer));
+    writeFileSync(approvers, entry(approver));
     env = { ...cleanEnv(), ...GIT_ENV, PATH: `${bin}${path.delimiter}${process.env.PATH}`,
       GAME_ROOT: root, STATE_DIR: state, DATA_DIR: data, ENV_FILE: envFile, CONF_FILE: path.join(dir, 'deploy.conf'),
       NODE_BIN: process.execPath, SQLITE3: path.join(bin, 'fake-sqlite3'),
       HEALTH_SECONDS: '30', HEALTH_PAUSE: '0.1', TEST_TIMEOUT: '120', LOCK_WAIT: '60',
       FAKE_RUN: run, FAKE_NODE: process.execPath, FAKE_ENV: envFile, LEAK_CHECK: 'this must not reach the tests',
-      // Never the server's own list of signing keys: these runs choose for themselves whether commits must be signed.
-      SIGNERS_FILE: path.join(dir, 'no-allowed-signers') };
+      FIXTURE_TRUST: dir, FIXTURE_CLOCK: String(T) };
   });
   after(stopFakeGame);
 
@@ -177,6 +207,44 @@ test('the fake game is fine', () => {
     assert.match(help.out, /--rollback/);
     assert.equal(deploy(['--nonsense']).code, 2);
     assert.equal(existsSync(path.join(root, 'releases')), false); // neither of them deployed anything
+  });
+
+  test('both trust lists are mandatory and protected, including for --force and rollback', () => {
+    const spoof = { ALLOW_UNSIGNED: '1', SIGNERS_FILE: approvers, APPROVERS_FILE: signers, GIT: '/bin/true', SSH_KEYGEN: '/bin/true' };
+    const blocked = () => {
+      for (const arg of ['--force', '--rollback', '--check-trust']) {
+        const denied = deploy(arg === '--force' ? [arg, '--expect=' + 'a'.repeat(40)] : [arg], spoof);
+        assert.equal(denied.code, 1, denied.out);
+        assert.match(denied.out, /Deployment blocked/);
+      }
+    };
+    for (const file of [signers, approvers]) {
+      const original = readFileSync(file, 'utf8');
+      rmSync(file);
+      blocked();
+      assert.match(deploy(['--status']).out, /BLOCKED/);
+      writeFileSync(file, '');
+      blocked();
+      writeFileSync(file, '  \n # no keys\n');
+      blocked();
+      writeFileSync(file, 'fixture namespaces="git" ssh-ed25519 AAAAinvalid\n');
+      blocked();
+      writeFileSync(file, original);
+      chmodSync(file, 0o666);
+      blocked();
+      rmSync(file);
+      const target = file + '.link-target';
+      writeFileSync(target, original);
+      symlinkSync(target, file);
+      blocked();
+      rmSync(file);
+      writeFileSync(file, original, { mode: 0o600 });
+    }
+    writeFileSync(approvers, entry(signer));
+    blocked();
+    writeFileSync(approvers, entry(approver));
+    assert.equal(deploy(['--check-trust']).code, 0);
+    assert.equal(existsSync(path.join(root, 'repo.git')), false);
   });
 
   test('the first deploy goes live and is healthy', async () => {
@@ -243,7 +311,11 @@ test('the fake game is fine', () => {
     assert.match(done.out, /on hold/);
     assert.equal(done.out.trim().split('\n').length, 1); // one line, every 5 minutes, is enough
     assert.equal(lines('runuser.log').length, testRuns); // the tests did not run again
-    const forced = deploy(['--force']);
+    const unpinned = deploy(['--force']);
+    assert.equal(unpinned.code, 1);
+    assert.match(unpinned.out, /requires --expect/);
+    assert.equal(lines('runuser.log').length, testRuns);
+    const forced = deploy(['--force', '--expect=' + commits.three]);
     assert.equal(forced.code, 1, forced.out); // it is tried again, and still fails
     assert.ok(lines('runuser.log').length > testRuns);
     assert.deepEqual(held(), [commits.three]); // still one line for it, not two
@@ -312,9 +384,9 @@ test('the fake game is fine', () => {
     assert.deepEqual(releases(), [commits.two, commits.five, six].sort());
   });
 
-  test('a rewritten history is refused without --force', async () => {
+  test('a rewritten history requires explicit acceptance, the same reviewed tip and the full DAO wait', async () => {
     git('reset', '--quiet', '--hard', commits.five);
-    const seven = commit('seven'); // comes after five, so it does not contain the live commit, six
+    const seven = commit('seven', { approved: false }); // comes after five and does not contain six
     const done = deploy();
     assert.equal(done.code, 1, done.out);
     assert.match(done.out, /history on GitHub was rewritten/);
@@ -324,7 +396,21 @@ test('the fake game is fine', () => {
     const again = deploy(); // the timer does not keep failing on it
     assert.equal(again.code, 0, again.out);
     assert.match(again.out, /on hold/);
-    const forced = deploy(['--force']);
+    const args = ['--force', '--expect=' + seven];
+    for (const invalid of ['--expect=', '--expect=' + seven.slice(0, 7), '--expect=' + commits.six]) {
+      assert.equal(deploy(['--force', invalid]).code, 1);
+    }
+    assert.equal(deploy([...args, '--expect=' + seven]).code, 1);
+    assert.equal(deploy(['--rollback', '--expect=' + seven]).code, 1);
+    const before = { FIXTURE_CLOCK: String(T - 3 * 86400) };
+    assert.match(deploy(args, before).out, /waits for a DAO approval/);
+    approve('dao/seven', seven, approver);
+    assert.match(deploy(args, before).out, /after the Charter's wait/);
+    assert.equal(deploy(args, { FIXTURE_CLOCK: String(T - 1) }).code, 0);
+    assert.match(deploy(['--status']).out, /after the Charter's wait/);
+    assert.match(deploy().out, /on hold/);
+    assert.equal(await serving(), commits.six);
+    const forced = deploy(args);
     assert.equal(forced.code, 0, forced.out);
     assert.equal(await serving(), seven);
     assert.equal(linkOf('previous'), commits.six);
@@ -339,7 +425,7 @@ test('the fake game is fine', () => {
         assert.ok(waited < 100, 'the lock was never taken');
         await new Promise((resolve) => setTimeout(resolve, 50));
       }
-      commit('eight');
+      commit('eight', { key: '' });
       const done = deploy([], { LOCK_WAIT: '1' });
       assert.equal(done.code, 1, done.out);
       assert.match(done.out, /Another deploy is running/);
@@ -349,23 +435,16 @@ test('the fake game is fine', () => {
     }
   });
 
-  test('with allowed_signers, only a commit signed by a listed key goes live, even with --force', { skip: has('ssh-keygen') ? false : 'needs ssh-keygen' }, async () => {
-    const keyOf = (name) => {
-      const file = path.join(dir, name);
-      const made = spawnSync('ssh-keygen', ['-q', '-t', 'ed25519', '-N', '', '-C', name, '-f', file], { encoding: 'utf8' });
-      assert.equal(made.status, 0, made.stderr);
-      return file;
-    };
-    const owner = keyOf('owner-key'), stranger = keyOf('stranger-key'), signers = path.join(dir, 'allowed_signers');
-    writeFileSync(signers, `owner namespaces="git" ${readFileSync(`${owner}.pub`, 'utf8').trim()}\n`);
-    const signed = { SIGNERS_FILE: signers };
+  test('only a commit signed by a listed key goes live, even with --force', async () => {
+    const stranger = keyOf('stranger-key');
+    const signed = { ALLOW_UNSIGNED: '1', SSH_KEYGEN: '/bin/true', GIT: '/bin/true' };
     // "eight" (from the test before) is not signed at all.
     const unsigned = deploy([], signed);
     assert.equal(unsigned.code, 1, unsigned.out);
     assert.match(unsigned.out, /not signed by a key in/);
     assert.equal(await serving(), commits.seven);
     assert.deepEqual(held(), [commits.eight]);
-    const forced = deploy(['--force'], signed);
+    const forced = deploy(['--force', '--expect=' + commits.eight], signed);
     assert.equal(forced.code, 1, forced.out);
     assert.equal(await serving(), commits.seven, '--force does not skip the signature');
     // Signed, but by a key that is not on the list.
@@ -375,32 +454,20 @@ test('the fake game is fine', () => {
     assert.equal(await serving(), commits.seven);
     assert.ok(held().includes(nine));
     // Signed by the owner's key: live.
-    const ten = commit('ten', { key: owner });
+    const ten = commit('ten');
     const good = deploy([], signed);
     assert.equal(good.code, 0, good.out);
     assert.match(good.out, /signed by an allowed key/);
     assert.equal(await serving(), ten);
     assert.match(deploy(['--status'], signed).out, /Signatures:\s+required/);
-    assert.match(deploy(['--status']).out, /Signatures:\s+NOT checked/);
+    assert.doesNotMatch(deploy(['--status']).out, /NOT checked|BLOCKED/);
   });
 
-  test('with dao_approvers, a commit goes live only with a signed DAO approval, after the Charter\'s wait', { skip: has('ssh-keygen') ? false : 'needs ssh-keygen' }, async () => {
-    const keyOf = (name) => {
-      const file = path.join(dir, name);
-      const made = spawnSync('ssh-keygen', ['-q', '-t', 'ed25519', '-N', '', '-C', name, '-f', file], { encoding: 'utf8' });
-      assert.equal(made.status, 0, made.stderr);
-      return file;
-    };
-    const dao = keyOf('dao-key'), other = keyOf('other-key'), approvers = path.join(dir, 'dao_approvers');
-    writeFileSync(approvers, `assembly namespaces="git" ${readFileSync(`${dao}.pub`, 'utf8').trim()}\n`);
-    // An approval: an SSH-signed tag dao/<proposal> on the commit, saying which proposal, its kind and when it was counted.
-    const approve = (tag, sha, key, { proposal = tag.slice(4), kind = 'ordinary', counted = '2026-12-01T12:00:00Z' } = {}) =>
-      git('-c', 'gpg.format=ssh', '-c', `user.signingkey=${key}`, 'tag', '-s', tag, sha, '-m',
-        `violent-night/approval/v1\n\nProposal: ${proposal}\nKind: ${kind}\nCounted: ${counted}\nResult: adopted`);
-    const T = 1_800_000_000; // the moment the server first sees the approval, in seconds (January 2027, after every vote below was counted)
-    const at = (seconds) => ({ APPROVERS_FILE: approvers, NOW_EPOCH: String(seconds) });
+  test('a commit goes live only with a signed DAO approval, after the Charter’s wait', async () => {
+    const dao = approver, other = keyOf('other-key');
+    const at = (seconds) => ({ FIXTURE_CLOCK: String(seconds), NOW_EPOCH: String(T + 500 * 86400) });
     const live = await serving();
-    const eleven = commit('eleven');
+    const eleven = commit('eleven', { approved: false });
     // No approval yet: the game is untouched, nothing goes on hold, and the run is not a failure.
     const none = deploy([], at(T));
     assert.equal(none.code, 0, none.out);
@@ -408,18 +475,21 @@ test('the fake game is fine', () => {
     assert.equal(await serving(), live);
     assert.ok(!held().includes(eleven));
     assert.equal(deploy([], at(T)).said, '', 'the timer says it once, not every five minutes');
-    assert.equal(deploy(['--force'], at(T)).code, 0);
+    assert.equal(deploy(['--force', '--expect=' + eleven], at(T)).code, 0);
     assert.equal(await serving(), live, '--force does not skip the vote');
     // Approvals that do not count: signed by another key, a name that is not its proposal, a kind that cannot change code.
     approve('dao/P-1', eleven, other);
     approve('dao/P-2', eleven, dao, { proposal: 'P-9' });
     approve('dao/P-3', eleven, dao, { kind: 'recall' });
     approve('dao/P-4', eleven, dao, { counted: '' });
+    approve('dao/P-7', eleven, dao, { result: 'rejected' });
+    approve('dao/P-8', eleven, dao, { result: 'adopted\nResult: rejected' });
+    approve('dao/P-9', eleven, signer);
     assert.equal(deploy([], at(T)).code, 0);
     assert.match(deploy(['--status'], at(T)).out, /waits for a DAO approval/);
     assert.equal(await serving(), live);
     // A good approval, dated back a year: the three days still count from when the server first saw it.
-    approve('dao/P-5', eleven, dao, { counted: '2026-05-01T12:00:00Z' });
+    approve('dao/P-5', eleven, dao, { counted: '2026-05-01T12:00:00Z', result: 'adopted, 41 yes, 3 no' });
     const early = deploy([], at(T));
     assert.equal(early.code, 0, early.out);
     assert.match(early.out, /approved by dao\/P-5 \(ordinary\)\. It goes live after the Charter's wait/);
@@ -432,14 +502,21 @@ test('the fake game is fine', () => {
     assert.match(ready.out, /approved by dao\/P-5 \(ordinary\), and the wait after the vote is over/);
     assert.equal(await serving(), eleven);
     // A change to the Charter waits fourteen days.
-    const twelve = commit('twelve');
+    const twelve = commit('twelve', { approved: false });
     approve('dao/P-6', twelve, dao, { kind: 'charter' });
     deploy([], at(T + 10 * 86400));
     assert.equal(deploy([], at(T + 23 * 86400)).code, 0);
     assert.equal(await serving(), eleven, 'ten days after it was first seen, a charter change still waits');
     assert.equal(deploy([], at(T + 24 * 86400)).code, 0);
     assert.equal(await serving(), twelve);
-    assert.match(deploy(['--status']).out, /DAO votes:\s+NOT checked/);
+    assert.doesNotMatch(deploy(['--status']).out, /NOT checked|BLOCKED/);
+    // A previous release may predate the gate or its approval may have been withdrawn.
+    git('tag', '-d', 'dao/P-5');
+    assert.equal(deploy([], at(T + 25 * 86400)).code, 0);
+    const rollback = deploy(['--rollback'], at(T + 25 * 86400));
+    assert.equal(rollback.code, 1, rollback.out);
+    assert.match(rollback.out, /Rollback blocked/);
+    assert.equal(await serving(), twelve);
   });
 });
 
@@ -699,15 +776,95 @@ describe('the deploy scripts themselves', { skip: noBash }, () => {
     no('valid_domain https://gameoflife.digital'); no('valid_domain "gameoflife.digital {"'); no('valid_domain localhost'); no('valid_domain 1.2.3.4');
   });
 
-  test('vps-setup does not count Hostinger\'s own short-lived key as the owner\'s SSH key', () => {
+  test('SSH hardening defaults on only with a valid, unrestricted personal key', { skip: !has('ssh-keygen') }, () => {
     const dir = newSandbox('keys');
     const file = path.join(dir, 'authorized_keys');
-    const count = () => helper(`own_ssh_keys "${file}"`).stdout.trim();
-    assert.equal(count(), '0'); // no file at all
-    writeFileSync(file, '# a comment\nssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIexample #hostinger-managed-key\n');
-    assert.equal(count(), '0');
-    writeFileSync(file, 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIexample #hostinger-managed-key\nssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIother laptop\n');
-    assert.equal(count(), '1');
+    const setting = () => helper(`ssh_default "${file}"`).stdout.trim();
+    assert.equal(setting(), '0');
+    const key = path.join(dir, 'login');
+    const made = spawnSync('ssh-keygen', ['-q', '-t', 'ed25519', '-N', '', '-C', 'fixture', '-f', key]);
+    assert.equal(made.status, 0);
+    const pub = readFileSync(key + '.pub', 'utf8').trim();
+    writeFileSync(file, `# comment\n${pub} #hostinger-managed-key\ncommand="false" ${pub}\nssh-ed25519 AAAAinvalid\n`);
+    assert.equal(setting(), '0');
+    writeFileSync(file, pub); // valid even without a final newline
+    assert.equal(setting(), '1');
+    assert.equal(helper(`HARDEN_SSH=0; echo "\${HARDEN_SSH:-$(ssh_default "${file}")}"`).stdout.trim(), '0');
+    chmodSync(file, 0o666);
+    assert.equal(setting(), '0');
+    chmodSync(file, 0o600);
+    chmodSync(dir, 0o770);
+    assert.equal(setting(), '0');
+  });
+
+  test('SSH hardening preserves recovery paths when OpenSSH cannot use the root key by itself', () => {
+    const config = 'permitrootlogin without-password\npubkeyauthentication yes\nauthenticationmethods any\nauthorizedkeysfile .ssh/authorized_keys .ssh/authorized_keys2';
+    const allowed = value => helper(`root_key_login_enabled '${value}'`).status === 0;
+    assert.ok(allowed(config));
+    assert.ok(allowed(config.replace('without-password', 'yes').replace('any', 'publickey')));
+    assert.ok(!allowed(config.replace('without-password', 'no')));
+    assert.ok(!allowed(config.replace('yes', 'no')));
+    assert.ok(!allowed(config.replace('any', 'publickey,password')));
+    assert.ok(!allowed(config.replace('.ssh/authorized_keys ', '')));
+  });
+
+  test('setup verifies the exact signed checkout, independent of Git index flags and ignores', { skip }, () => {
+    const dir = newSandbox('setup-trust');
+    const repo = path.join(dir, 'repo');
+    const git = (...args) => {
+      const result = spawnSync('git', args, { cwd: repo, env: { ...process.env, ...GIT_ENV }, encoding: 'utf8' });
+      assert.equal(result.status, 0, result.stderr);
+    };
+    mkdirSync(repo);
+    git('init', '--quiet', '--initial-branch=main');
+    const signer = path.join(dir, 'signer');
+    const allowed = path.join(dir, 'allowed_signers');
+    const dao = path.join(dir, 'dao_approvers');
+    for (const [key, file] of [[signer, allowed], [path.join(dir, 'approver'), dao]]) {
+      const made = spawnSync('ssh-keygen', ['-q', '-t', 'ed25519', '-N', '', '-C', 'fixture', '-f', key]);
+      assert.equal(made.status, 0);
+      writeFileSync(file, `fixture namespaces="git" ${readFileSync(`${key}.pub`, 'utf8')}`);
+    }
+    const check = (status) => {
+      const result = helper(`verify_setup_checkout "${repo}" "${dir}"`);
+      assert.equal(result.status, status, result.stderr);
+      if (status === 0) assert.match(result.stdout, /^[a-f0-9]{40}\n$/);
+    };
+    const tool = path.join(repo, 'game-deploy.sh');
+    writeFileSync(tool, 'echo safe\n');
+    writeFileSync(path.join(repo, '.gitignore'), 'extra\n');
+    git('add', '-A');
+    git('commit', '--quiet', '-m', 'unsigned');
+    check(1);
+    git('-c', 'gpg.format=ssh', '-c', `user.signingkey=${signer}`, 'commit', '--quiet', '-S', '--allow-empty', '-m', 'verified');
+    check(0);
+    chmodSync(allowed, 0o666);
+    check(1);
+    chmodSync(allowed, 0o600);
+    writeFileSync(tool, 'echo edit\n');
+    check(1);
+    git('add', '-A');
+    check(1);
+    git('reset', '--quiet', '--hard');
+    git('update-index', '--assume-unchanged', 'game-deploy.sh');
+    writeFileSync(tool, 'echo edit\n');
+    check(1);
+    writeFileSync(tool, 'echo safe\n');
+    check(0);
+    const extra = path.join(repo, 'extra');
+    writeFileSync(extra, 'ignored extra');
+    check(1);
+    rmSync(extra);
+    chmodSync(tool, 0o755);
+    check(1);
+    rmSync(tool);
+    symlinkSync(dao, tool);
+    check(1);
+    rmSync(tool);
+    writeFileSync(tool, 'echo safe\n');
+    check(0);
+    writeFileSync(allowed, readFileSync(dao));
+    check(1);
   });
 });
 

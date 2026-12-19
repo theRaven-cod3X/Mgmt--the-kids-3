@@ -1,6 +1,5 @@
-// The books as NFTs: only with a pass code, a MetaMask signature and a grown-up's yes; one generation per wallet;
-// branches that raise the lineage weight of what they grew from; a QR code that leads to the NFT's record; no wallet
-// address in anything public.
+// The books as NFTs: only with a pass code, a MetaMask signature and a grown-up's yes. One generation per wallet.
+// The public API and QR omit the wallet. The chain transaction publishes it (book-chain.test.js).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
@@ -71,6 +70,22 @@ test('the catalogue: Gaia’s two books, Tayo’s book, the children’s books, 
     const list = await t.call('GET', '/books');
     assert.equal(list.body.open, true);
     assert.deepEqual(list.body.books.map((/** @type {{ key: string }} */ b) => b.key), keys);
+  } finally { await t.close(); }
+});
+
+test('the publication notice is part of the signed request, including for a branch', async () => {
+  const t = await bookServer();
+  try {
+    const parent = (await t.generate(ethWallet())).body.nft.token;
+    const w = ethWallet();
+    const ask = { pass: FAMILY, adult: true };
+    const c = (await t.call('POST', '/books/challenge', { ...ask, address: w.address, book: 'gaia', parent })).body;
+    const warning = 'Minting permanently publishes my full wallet address and book choice on the blockchain.';
+    assert.ok(c.message.includes(warning));
+    assert.match(c.message, /Claiming links my Cosmos address/);
+    const signature = w.sign(c.message.replace(warning, ''));
+    assert.equal((await t.call('POST', '/books/generate', { ...ask, nonce: c.nonce, signature })).status, 403);
+    assert.equal(t.office.mints.ofWallet(w.address.toLowerCase()), null);
   } finally { await t.close(); }
 });
 
@@ -161,7 +176,7 @@ test('branches raise the lineage weight of what they grew from, the original mos
   } finally { await t.close(); }
 });
 
-test('the QR code on the bookplate leads to the NFT’s record; nothing public names the wallet', async () => {
+test('the QR code leads to the record and the API omits the wallet, even after minting', async () => {
   const t = await bookServer();
   try {
     const w = ethWallet();
@@ -170,6 +185,11 @@ test('the QR code on the bookplate leads to the NFT’s record; nothing public n
     assert.equal(nft.chain.tokenId, nft.token);
     assert.equal(nft.chain.tokenIdNumber, BigInt(`0x${nft.token}`).toString());
     assert.equal(nft.chain.contract, null, 'no contract yet');
+    const tx = 'a'.repeat(64);
+    assert.ok(t.office.mints.mintedToken(nft.token, tx));
+    assert.equal((await t.call('GET', `/books/nft/${nft.token}`)).body.chain.tx, tx);
+    assert.equal(t.office.mints.prune('2999-01-01T00:00:00.000Z'), 0, 'minted records do not expire');
+    assert.equal(t.office.mints.byToken(nft.token)?.address, w.address.toLowerCase(), 'the back office retains the address');
     const plate = await t.call('GET', `/books/nft/${nft.token}/plate.svg`);
     assert.equal(plate.status, 200);
     assert.match(plate.type, /^image\/svg\+xml/);
@@ -243,6 +263,13 @@ test('kids’ and teenagers’ pages never reach the book NFTs', () => {
   }
   const page = readFileSync(path.join(ROOT, 'public', 'books.js'), 'utf8');
   assert.match(page, /I am 18 or older/);
+  const html = readFileSync(path.join(ROOT, 'public', 'books.html'), 'utf8');
+  assert.match(html, /MetaMask address and book choice permanently public/);
+  assert.match(html, /identical book file.*published fingerprint/);
+  assert.match(page, /'aria-describedby': 'nft-privacy'/);
+  assert.match(page, /We keep minted records indefinitely/);
+  assert.match(page, /Your crypto wallet, your funds, your fun\./);
+  assert.match(page, /id: 'nft-privacy'[\s\S]*?permanently publishes your full MetaMask address[\s\S]*?\[go\]/);
   assert.doesNotMatch(page, /gol\.profiles|localStorage|sessionStorage/);
   assert.match(page, /adultVisit\(confirmAge, \(signal\) => \{\s+walletBox\.replaceChildren\(nftCard\(signal\)\)/);
   assert.ok(!/seed phrase|private key|mnemonic/i.test(page.replace(/never ask for your keys or seed words/i, '')), 'never asks for keys or seeds');

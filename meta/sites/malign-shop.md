@@ -9,7 +9,7 @@
 - **Kids and teenagers** draw and save ideas on their own device.
 - **Grown-ups**, who see the books and what each print quality costs. Buying is not open.
 
-The owner's words (14 December 2026): "kids can go also to the store but they are not asked for money, just the ideas."
+The youth shops offer idea boxes only. Children and teenagers never see payment requests.
 
 ## The pages
 
@@ -33,7 +33,7 @@ Adults select the bookshop through Mars. The choice is self-declared. A fragment
 - **Built on 15 December, verified:** the animal sticker on the kids' postcard, still with nothing to buy for kids and one green button at a time (`playground/shop.js`, `playground/animals.js`, `test/places.test.js`); the season line.
 - The 15 December proposal to forward postcards to Discussions is superseded. Postcards stay on the device.
 - The catalogue lists books and print qualities. Inclusion in the catalogue grants no access to private drafts.
-- **Prices to confirm:** the owner set "the print quality decides the price", 0.50 EUR at the bottom and ten times per level. The names Bronze, Silver and Gold, and the reading of "5 million" as 5,000,000 USD **each** signed copy, are a coding agent's readings that he has not confirmed (`ai/HANDOVER.md`).
+- **Prices to confirm.** The proposed print tiers start at 0.50 EUR and increase tenfold per level. The Founder still needs to confirm the names Bronze, Silver and Gold and the proposed 5,000,000 USD per signed copy (`ai/HANDOVER.md`).
 - **Price versus cost:** a printed book at 0.50 EUR cannot cover printing and postage. The levels may describe something other than a full print (a card, a sticker, a digital copy); this needs the owner's answer before anything is sold.
 - English only.
 
@@ -51,4 +51,4 @@ Adults select the bookshop through Mars. The choice is self-declared. A fragment
 
 Hard limits that stay: kids never see a price or a money word; nothing a child writes is sent by the page; the shop's catalogue always matches the game's.
 
-RTPP 🙏❤️
+R.P.T.P 🙏❤️

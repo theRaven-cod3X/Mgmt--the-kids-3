@@ -43,6 +43,9 @@ test('the game limits and selected guide pages stay grounded in the rules and ha
   const privacy = BOOK.find(page => page.id === 'privacy');
   const facts = handbookFor('Does the game use tracking cookies?', 'en');
   assert.ok(privacy.lines.every(line => facts.includes(line)));
+  for (const title of ['PIP the Bot LLM', 'Violet Night']) {
+    assert.notEqual(handbookFor('What is ' + title + '?', 'en'), null);
+  }
   assert.equal(handbookFor('How do I play chess?', 'en'), null);
   assert.equal(handbookFor('How do I replay chess?', 'en'), null);
   for (const [title, key] of [['AI alignment quiz', 'scene.ai'], ['2+1 family alignment quiz', 'scene.family']]) {
@@ -73,7 +76,7 @@ test('the speaker and independent reviewer share only selected public evidence',
 });
 
 test('an unrelated question or a request for wallet advice never triggers a paid call, even after a supported turn', async () => {
-  for (const question of ['What is the weather tomorrow?', 'How do I buy crypto with a wallet in Violet Night?', 'Invent a new planet']) {
+  for (const question of ['What is the weather tomorrow?', 'How do I buy crypto with a wallet in PIP the Bot LLM?', 'Invent a new planet']) {
     const { ask, calls } = fixture();
     let reservations = 0;
     assert.deepEqual(await ask(question, () => ++reservations), { reply: PIP_RETHINK, fallback: true });

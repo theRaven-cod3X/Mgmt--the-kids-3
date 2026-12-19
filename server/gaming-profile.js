@@ -2,7 +2,7 @@
 // Only the Share transaction can mark a game as counted. Deletion reverses the same
 // contribution, including after a wallet has been detached.
 import { BADGES, isFacts } from '../public/traits.js';
-import { gameProof } from './dao.js';
+import { validGameProof } from './dao.js';
 
 /** @typedef {import('./types.js').Game} Game */
 /** @typedef {import('./types.js').GamingTotals} GamingTotals */
@@ -44,7 +44,7 @@ export function readTotals(value) {
 export function changeTotals(previous, g, sign) {
   const f = g.worldFacts;
   if (g.profileVersion !== 1 || !g.tag || f?.schema !== 1 || !isFacts(f) ||
-      f.generations !== g.generations || g.proof !== gameProof(g) ||
+      f.generations !== g.generations || !validGameProof(g) ||
       (g.ageGroup !== null && !['18-24', '25-44', '45-64', '65+'].includes(g.ageGroup))) {
     // A damaged record must still be erasable. Discard its unreliable summary.
     if (sign < 0) return null;

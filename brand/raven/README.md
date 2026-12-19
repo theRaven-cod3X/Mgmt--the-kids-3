@@ -27,6 +27,6 @@ Both sites cut the picture into a circle. The drawing is made for that: nothing 
 
 The drawing is original and was made for this project. It does not copy any team, brand, film, book or game raven.
 
-RTPP 🙏❤️
+R.P.T.P 🙏❤️
 
 - `PROFILE.md`: the bio and a profile page for GitHub, ready to put up, with the steps.

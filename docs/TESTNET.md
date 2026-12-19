@@ -10,8 +10,8 @@ Nothing here needs a private key, a seed phrase or a password in the repository,
 
 ## 0. Choose the testnet
 
-Any public Cosmos testnet with CosmWasm that lets anyone store code and uses the usual Cosmos key (coin type 118, so a
-DAO member's cosmos1… key is the same account there). Check, on the day, in the chain's own documentation:
+Choose a public Cosmos testnet with CosmWasm that allows open code uploads and uses Cosmos coin type 118.
+Check the chain's current documentation for the following.
 
 - that uploads are open to anyone (some chains allow only listed addresses, or a vote; the Cosmos Hub was voting on
   this in December 2026, docs/CHAIN.md);
@@ -23,8 +23,16 @@ Neutron's and Juno's testnets have been such chains. Write down: `CHAIN_ID`, `RE
 
 ## 1. The Founder's key and coins
 
-On his own machine, with the chain's CLI or a hardware wallet: a key called `founder` (Ledger: `--ledger`). It will be
-the contract's minter and its wasm admin. Fill it from the faucet. Never put its words anywhere but his offline media.
+Create a fresh, testnet-only `founder` key on a dedicated device with the chain's CLI or a hardware wallet
+(`--ledger`). It serves as the test contract's minter and wasm admin. Keep recovery words offline.
+Reusing a key across `cosmos1…` and `neutron1…` prefixes exposes the same account bytes. Never reuse
+personal MetaMask, mainnet, DAO or operator keys. Keep the `OFFICE_OWNER_WALLETS` key solely for signing
+back-office challenges and never fund it.
+
+Use the testnet faucet for test fees. Use a separate test key for any operator. A public faucet request,
+exchange withdrawal or even a tiny fee transfer can link a wallet to a person. If founder or operator
+funds trace back to a personal KYC account, assume the link is permanent. Review
+[wallet privacy](WALLETS.md#privacy) before any funding.
 
 ## 2. Build the contract and know its checksum
 
@@ -63,7 +71,11 @@ The game refuses to start if `BOOK_NFT_CONTRACT` is in another shape or has no R
 
 ## 5. Mint, in batches, offline
 
-1. In the back office, download the list: `GET /api/office/mints` (all of them: a branch needs to know its parent was
+**Use synthetic wallets and books only on a testnet.** Broadcasting publishes each full wallet address,
+book choice and any file fingerprint. A claim links the Cosmos recipient to the MetaMask address.
+Keep real requests out of test batches. See the [book privacy checks](../contracts/book-nft/README.md).
+
+1. In a separate test back office, download the synthetic list with `GET /api/office/mints` (all of them: a branch needs to know its parent was
    minted) and save it as `mints.json` on his machine.
 2. `node scripts/book-mint.mjs plan --mints mints.json --contract <address> --chain-id $CHAIN_ID --minter <founder address> --denom $DENOM`
    writes `mint-batches/mint-001.json`, … : unsigned, originals first, at most 20 NFTs each. A branch whose parent is

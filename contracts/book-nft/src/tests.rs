@@ -131,7 +131,7 @@ fn a_metamask_holder_claims_with_their_signature() {
     assert_eq!(owner_of(&deps, &token(1)), CONTRACT);
     let escrowed: EscrowedResponse = from_json(query(deps.as_ref(), mock_env(), QueryMsg::Extension { msg: BookQuery::Escrowed { token_id: token(1) } }).unwrap()).unwrap();
     assert!(escrowed.escrowed);
-    // The address is not on the chain in the clear: not in the token, not in the answer.
+    // AllNftInfo omits the escrow holder's address. The public Mint message includes it in full.
     let info = String::from_utf8(query(deps.as_ref(), mock_env(), QueryMsg::AllNftInfo { token_id: token(1), include_expired: None }).unwrap().0).unwrap();
     assert!(!info.contains(&holder.address[2..]));
     // The same MetaMask wallet never gets a second one.

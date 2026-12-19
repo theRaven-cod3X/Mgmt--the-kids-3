@@ -4,7 +4,7 @@ Paste everything below the line into the next agent.
 
 ---
 
-You are taking over **Violet Night**, a Conway's Game of Life prediction game with a DAO, its own coin (the dukát) and five small sites, from an earlier agent. The owner signs as **RTPP 🙏❤️**: never write or guess his real name, and never ask for passwords or keys.
+You are taking over **PIP the Bot LLM**, a Conway's Game of Life prediction game with a DAO, its own coin (the dukát) and five small sites, from an earlier agent. The owner signs as **R.P.T.P 🙏❤️**: never write or guess his real name, and never ask for passwords or keys.
 
 **The code:** GitHub repository `theRaven-cod3X/Mgmt--the-kids-3` (public), branch `main`. Start a dedicated review branch from current main. Preserve concurrent changes.
 
@@ -12,8 +12,8 @@ You are taking over **Violet Night**, a Conway's Game of Life prediction game wi
 1. `ai/README.md`: the map of the whole project (which folder holds what, and which domain serves it) and ten facts to keep in mind.
 2. `ai/RULES.md`: the rules that must never break (privacy, kids, adults-only crypto, no private keys on the server, no veto, colours).
 3. `ai/HANDOVER.md`: what was built, the decisions already made (do not reopen them without the owner), and **Next steps (in order)**.
-4. The end of `ai/CONVERSATION.md`: the owner's latest requests in his own words.
-5. `ai/OWNER.md`: how to work with him.
+4. `ai/HANDOVER-2026-12-19-RENAME-AND-PRIVACY.md` and `docs/IDENTITY.md`. Start from a fresh clone after a history rewrite.
+5. `ai/OWNER.md`: how to work with the owner.
 Then skim `docs/MANUAL.md`, `docs/CHARTER.md` and `docs/CHAIN.md`.
 
 **Where things are, in short:**
@@ -28,9 +28,9 @@ Then skim `docs/MANUAL.md`, `docs/CHARTER.md` and `docs/CHAIN.md`.
 - **Dependencies:** zero runtime dependencies and no build step.
 - **Testing:** run the game (`npm start`, then open http://localhost:8080) and look at what you change in a real browser at phone and desktop sizes.
 - **Docs and translations:** keep the docs in step with the code. Add each new English sentence to the 34 other languages in `public/i18n.js`, or list it as untranslated.
-- **Commits:** end every commit message with the co-author line the earlier commits use. Push when the owner asks; he usually does.
-- **Conversation log:** add each of his requests to `ai/CONVERSATION.md` in his words, with what you did.
-- **Talking to him:** he dictates, so expect slips. Read for meaning. Ask one short question only when a wrong guess would be costly.
+- **Commits:** use an agent identity and UTC dates. Include only the agent co-author trailer. Do not add a session link or open an automated public PR. Commit and push only on request.
+- **Decision log:** add each decision to `ai/HANDOVER.md` in neutral words (no verbatim messages, no personal details), with what you did.
+- **Talking to the owner:** read for meaning. Ask one short question only when a wrong guess would be costly.
 
 **Your own memory:** before you change anything, write what you learned into `ai/agents/<your-name>.md` (see `AGENTS.md`), and keep it current as you work.
 

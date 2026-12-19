@@ -46,3 +46,9 @@ dao-deploy/
 # CosmWasm contracts: build output
 contracts/target/
 contracts/artifacts/
+# Private notes, archive backups and local publication review files
+/private/
+*.bundle
+*.bundle.*
+*.mirror/
+.publication-denylist

@@ -4,7 +4,7 @@ How the whole project goes onto one Hostinger VPS, which names go where, and who
 hosting assistant (Hostinger's AI assistant, or a person) follows; the owner only hands over what is marked *owner*.
 The deep step-by-step guide is `deploy/HOSTINGER.md`; this page is the map above it.
 
-Signed: RTPP 🙏❤️
+Signed: R.P.T.P 🙏❤️
 
 ## 1. What runs where
 
@@ -43,31 +43,41 @@ SPF/DKIM records the SMTP provider gives (owner chooses the provider).
 
 ## 3. The server (assistant)
 
-Review `deploy/HOSTINGER.md` before installing the configuration. The garden serves approved PDFs from
-`/var/lib/game-library/published/books/`. Verify those files and release approval before applying any changes.
+**Before every setup or rerun**, follow [Verified setup](../../deploy/HOSTINGER.md#verified-setup)
+from a trusted copy. The administrator provisions `/etc/game/allowed_signers` and `/etc/game/dao_approvers`
+privately (root-owned, mode 0600), and supplies the full reviewed commit ID independently.
+Use a fresh root-owned clone under `/root`. Verify the pinned commit with `git verify-commit` against
+the trusted SSH signers **before checkout or running any repository file**. Stop on any mismatch,
+unverified signature or change to the checked-out files.
 
-As root on the VPS:
+In the verified checkout on the VPS, first inspect the plan as root.
 
 ```
-apt-get update && apt-get install -y git python3
-git clone https://github.com/theRaven-cod3X/Mgmt--the-kids-3 /root/game-setup
-cd /root/game-setup
 bash deploy/handover.sh names    # all configured names including age aliases, offline
-bash deploy/handover.sh check    # server, memory, DNS: changes nothing
+bash deploy/handover.sh check    # server, memory and configured DNS names
 bash deploy/handover.sh plan     # every step as a dry run
-sudo bash deploy/handover.sh go  # the real setup, then the checks again
 ```
 
-`go` runs `deploy/setup.py` with the names in `deploy/hosting.json`: the game, the four Pip sites, each age's
-subdomains, the forum and the wiki, the firewall, automatic security updates, nightly backups, and the timer that
-takes every new commit on `main` live once its tests pass on the server. It is safe to run again. If the hPanel VPS
-firewall is switched on, open TCP 22, 80, 443 and UDP 443 there first (deploy/HOSTINGER.md, step 7).
+`check` compares configured DNS names with the kernel's local IPv4 route or a local interface address.
+With NAT, multiple addresses or no local IPv4, verify records manually against the public address in hPanel.
+The script makes no request to a public IP lookup service.
 
-When the owner hands over the public wallet file or his back-office addresses, run `go` again with them:
+Verify the approved private EU book restore and published files under `/var/lib/game-library/published/books/`,
+backups, SSH key access and signed DAO approval for the exact release before applying changes.
+If hPanel's VPS firewall is on, allow TCP 22, 80, 443 and UDP 443 there first.
+Once the plan and production switch are approved, run `HARDEN_SSH=0 AUTO_DEPLOY=0 bash deploy/handover.sh go`
+in the verified checkout to preserve SSH and keep automatic deployment paused. This command can switch the
+live release. Follow [history recovery](../../deploy/HOSTINGER.md#recovery-after-a-history-rewrite) on divergence.
+This runs `deploy/setup.py` with `deploy/hosting.json` for the game, Pip sites and age subdomains,
+forum, wiki, firewall, security updates, backups and deployment timer.
 
-```
-WALLETS=/root/wallets-public.json OWNER_WALLETS=0x…,cosmos1… sudo -E bash deploy/handover.sh go
-```
+For the optional DAO public manifest, set `WALLETS=/root/wallets-public.json` for both `plan` and `go`.
+For back-office access, the administrator privately creates `/etc/game/owner-wallets`, a root-owned
+regular file with mode 0600 and no links. Use one line of comma-separated public `0x…` or `cosmos1…`
+addresses for dedicated, never funded signing keys. Keep addresses out of chat, shell history,
+environment variables, command arguments and setup JSON. Append `--install-owner-wallets` to both
+`plan` and the approved `go` only when intentionally replacing the back-office list. Omitting the flag
+leaves existing access unchanged. See [wallet privacy](../../docs/WALLETS.md#privacy).
 
 ## 4. What only the owner gives (owner)
 
@@ -82,7 +92,7 @@ The assistant never asks for these in a chat and never writes them anywhere but 
 | Cloudflare Turnstile keys (optional) | `/etc/game/game.env` | the game's own bot check only |
 | An SMTP account (`SMTP_*`) and an admin e-mail | `/etc/game/community.env` | no forum (the wiki still runs) |
 | The DAO's **public** wallet file, made offline (`tools/wallets/wallets.py`, docs/WALLETS.md) | `WALLETS=…` above | the DAO's wallets stay unpublished |
-| His back-office addresses (public) | `OWNER_WALLETS=…` above | the back office stays closed |
+| Back-office signing addresses | Private file and opt-in flag above | Closed on fresh installs |
 | Android signing secrets and `ANDROID_CERT_SHA256` | GitHub secrets, `/etc/game/game.env` | no Play Store build |
 
 Use Hostinger’s VPS terminal or SSH. Keep settings out of site code and shell history. Follow `deploy/HOSTINGER.md` in the game repository for permission checks, prices and rollback. Only approved questions and answers may enter Firebase. The book bucket and player database remain separate. Kids and teens get on-page answers with no chat transmission.
@@ -92,7 +102,7 @@ Private keys, the 24 words and their Shamir shares never go onto the VPS, into a
 
 ## 5. Done when
 
-- `bash deploy/handover.sh check` shows every name ok.
+- `bash deploy/handover.sh check` shows every name ok, or the administrator verified any flagged DNS records in hPanel.
 - https://gameoflife.digital/api/chain answers, and each site in the table opens with a padlock.
 - shop.malign.me and shop.malign.tech show the idea box, with no adult catalogue, prices or game links.
 - On the kids’ and teens’ sites, both youth shops and the neutral entrance, `/catalogue.html` and `/catalogue.js` return 404. On the adult shop, `/ideas.html` returns 404.
@@ -105,4 +115,4 @@ Private keys, the 24 words and their Shamir shares never go onto the VPS, into a
 - Kids' and teenagers' pages keep nothing and send nothing (their CSP has `connect-src 'none'`).
 - The adults' game, the forum, the wiki and crypto are 18+ only. Never ask kids or teens for money.
 - Secrets only in `/etc/game/game.env` and `/etc/game/community.env` (root only).
-- The owner is RTPP. His name is never written anywhere.
+- The project signature is R.P.T.P. Keep personal identities private.

@@ -125,7 +125,7 @@ export function createSignIn({ office, subHash, enter, startSession, fromRequest
       if (!address) { send(res, 400, { error: 'Not an Ethereum address.' }); return true; }
       if (challenges.size >= 5000) challenges.delete(/** @type {string} */ (challenges.keys().next().value));
       const nonce = randomBytes(12).toString('hex'), at = now(), expires = at.getTime() + CHALLENGE_MS;
-      const message = siweMessage({ domain, address, statement: 'Sign in to Violent Night. Signing costs nothing and moves no funds.', uri: `https://${domain}/`,
+      const message = siweMessage({ domain, address, statement: 'Sign in to PIP the Bot LLM. Signing costs nothing and moves no funds.', uri: `https://${domain}/`,
         nonce, issuedAt: at.toISOString(), expiresAt: new Date(expires).toISOString() });
       challenges.set(nonce, { address: address.toLowerCase(), message, expires });
       send(res, 200, { nonce, message, expiresAt: new Date(expires).toISOString() });

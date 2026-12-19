@@ -70,4 +70,4 @@ The links to Wikipedia explain the symbols. Its articles are shared under CC BY-
 - [Kyoto National Museum: Boars Galore, celebrating the Year of the Wild Boar](https://www.kyohaku.go.jp/old/eng/project/inosisi_2018.html)
 - [USC Digital Folklore Archives: Wear red during your zodiac year](https://folklore.usc.edu/wear-red-during-your-zodiac-year/)
 
-RTPP 🙏❤️
+R.P.T.P 🙏❤️

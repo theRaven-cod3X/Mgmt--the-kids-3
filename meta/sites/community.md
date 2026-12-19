@@ -15,7 +15,7 @@ The forum and wiki are for adults aged 18 and over. The proposed sign-in uses an
 
 Both are styled like Pip's hand-drawn pages (`deploy/forum-theme/`, `deploy/wiki/Common.css`) without changing their code, so security updates apply as shipped.
 
-Until they run, **GitHub** is the community: Issues (bug, translation and accessibility forms exist) and Discussions (Q&A, Ideas, Polls; forms exist, but Discussions is switched off: the owner said yes on 15 December, and only he can switch it on, under Settings, General, Features, Discussions).
+Until those services open, GitHub Issues provides forms for bugs, translations and accessibility. An administrator can enable Discussions for Q&A, Ideas and Polls under Settings → General → Features → Discussions.
 
 ## The pages that lead here
 
@@ -57,4 +57,4 @@ Until they run, **GitHub** is the community: Issues (bug, translation and access
 | Two or three adult moderators, a written flag process with reasons | Founder, then the community | Before opening sign-ups |
 | Move MediaWiki to the next long-term line | Coding agents | Before December 2027 |
 
-RTPP 🙏❤️
+R.P.T.P 🙏❤️

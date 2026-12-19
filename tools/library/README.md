@@ -3,7 +3,7 @@
 Keep originals, drafts and the inventory private. The game database and the Android app do not change.
 The site requests only its existing same-origin URLs. No Firebase client, download token, public bucket,
 redirect or visitor request to Google is involved. Only the exact bytes in [published.json](published.json)
-may reach the kids' site. The list pins the 33 previously published downloads at bdc1186. Other books,
+may reach the kids' site. The list pins the 33 previously published downloads in the rewritten history at `14a3b36`. Other books,
 including sketches and translations awaiting review, stay private even if their directory says Pip.
 
 ## Prepare offline
@@ -23,10 +23,13 @@ PIP_DOWNLOADS="$FRESH_BOOKS" node --test test/library.test.js
 ```
 
 `OLD_BOOKS` is the published books directory from the prior release. To recover it during the transition,
-use a new empty directory outside Git and run the following command at the repository root.
+use a new empty directory outside Git and run these commands from a fresh full clone of the rewritten
+history. Stop unless all 33 files match. This only recovers the import source. The private upload,
+restore and cache checks below are still required for release.
 
 ```sh
-git archive bdc11868b7b8a0e8cdd6e933d720b646515c83ca playground/books | tar -x --strip-components=2 -C "$OLD_BOOKS"
+git archive 14a3b36dd2f768b2ae795b19138f90071f159a80 playground/books | tar -x --strip-components=2 -C "${OLD_BOOKS:?Use a fresh private destination}"
+PIP_DOWNLOADS="$OLD_BOOKS" node --test test/library.test.js
 ```
 
 Omit `--existing` for incremental private imports. The archive notes and non-PDF folders are excluded.

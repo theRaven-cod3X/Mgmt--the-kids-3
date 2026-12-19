@@ -3,8 +3,31 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { chapters } from '../public/film.js';
 import { filmArt } from '../public/film-art.js';
-import { CREDITS, PIP_FRIENDS, LANGUAGES } from '../public/config.js';
-import { setLanguage } from '../public/i18n.js';
+import { CREDITS, PIP_FRIENDS, LANGUAGES, PRIVACY_CONTACT, STORE_TITLE } from '../public/config.js';
+import { setLanguage, inEveryLanguage } from '../public/i18n.js';
+
+test('public credits, translated titles and installed apps agree while Android retains its package ID', () => {
+  const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
+  assert.equal(CREDITS.presenter, 'R.P.T.P');
+  assert.equal(CREDITS.signature, 'R.P.T.P 🙏❤️');
+  assert.equal(PRIVACY_CONTACT.controller, CREDITS.presenter);
+  assert.equal(STORE_TITLE, 'PIP the Bot LLM');
+  const languages = Object.keys(LANGUAGES).filter(code => code.length === 2).sort();
+  assert.equal(languages.length, 35);
+  for (const key of [STORE_TITLE, 'The PIP the Bot LLM DAO']) {
+    const titles = inEveryLanguage(key);
+    assert.deepEqual(Object.keys(titles).sort(), languages);
+    for (const [code, title] of Object.entries(titles)) assert.ok(title.includes(STORE_TITLE), code);
+  }
+  const manifest = JSON.parse(read('public/manifest.webmanifest'));
+  const metadata = JSON.parse(read('public/index.html').match(/<script type="application\/ld\+json">(.+?)<\/script>/s)[1]);
+  const android = JSON.parse(read('src-tauri/tauri.conf.json'));
+  for (const name of [manifest.name, manifest.short_name, metadata.name, android.productName, android.app.windows[0].title]) {
+    assert.equal(name, STORE_TITLE);
+  }
+  assert.deepEqual(metadata.inLanguage.sort(), languages);
+  assert.equal(android.identifier, 'digital.gameoflife.violentnight');
+});
 
 test('a single 18-second flight from Mars to a light in the city, in each language', () => {
   try {

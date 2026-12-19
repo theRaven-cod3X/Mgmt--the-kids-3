@@ -2,7 +2,7 @@
    it. Thick dark ink lines, round "sticker" cards, the game's marble, sea and gold, and the rounded fonts already on the
    reader's device (none is loaded from anywhere).
 
-   deploy/community-setup.sh copies this file and RTPP's wolf (public/wolf.svg) to /opt/wiki/look/. LocalSettings.php
+   deploy/community-setup.sh copies this file and R.P.T.P's wolf (public/wolf.svg) to /opt/wiki/look/. LocalSettings.php
    loads it as the style module "ext.golLook" on every page, the log-in pages included. MediaWiki's code is not
    changed. MediaWiki:Common.css stays free for the wiki's administrators.
 
@@ -205,7 +205,7 @@ html body.skin-vector-2022,
 .skin-vector-2022 pre,
 .skin-vector-2022 code { border-radius: 8px; }
 
-/* ---------- the bottom: an ink line, and RTPP's wolf next to his sign ---------- */
+/* ---------- the bottom: an ink line, and R.P.T.P's wolf next to his sign ---------- */
 .skin-vector-2022 .mw-footer {
 	border-top: 3px solid var( --gol-ink );
 	color: var( --gol-soft );

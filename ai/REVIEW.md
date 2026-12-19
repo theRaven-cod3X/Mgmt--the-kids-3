@@ -31,7 +31,7 @@ On 15 Dec keyboard play of every board, the polite live region and *Bigger and s
 - Run the security tests and add a test for each fix.
 
 ## Then the rest (to bring every area to 10)
-- **Privacy and EU law:** the privacy-notice contact is in (15 Dec: RTPP and privacy@gameoflife.digital, the owner's choice; never his personal name), with every processor named. Left: the owner creates the mailbox and accepts OpenAI's DPA/SCCs before setting the key; the DSA statement of reasons (Art. 17).
+- **Privacy and EU law:** the privacy-notice contact is in (15 Dec: R.P.T.P and privacy@gameoflife.digital, the owner's choice; never his personal name), with every processor named. Left: the owner creates the mailbox and accepts OpenAI's DPA/SCCs before setting the key; the DSA statement of reasons (Art. 17).
 - **Backend and blockchain:** first real runs (Firebase project, Cosmos testnet, OpenAI) with the owner's keys; fix what they show.
 - **Mobile and app:** run `.github/workflows/android.yml`, fix the build, add signing secrets with the owner.
 - **UX:** tidy what testing with real players reveals; keep the green / orange / red language.

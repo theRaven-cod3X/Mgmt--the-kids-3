@@ -1,4 +1,4 @@
-# Firebase for VIOLET NIGHT
+# Firebase for PIP THE BOT LLM
 
 Use the existing project [pip-the-bot-dbd88](https://console.firebase.google.com/project/pip-the-bot-dbd88/overview).
 The web game, installed web game and Android browser handoff use one web app. The Android package,

@@ -6,14 +6,14 @@
 
 ## Who they are
 
-Older adults, roughly 65 and over, "with time to play", as the Seniors path on Mars says. The owner asked for four paths on the crossroads: adult, youngster, teenager and senior (`ai/CONVERSATION.md`). Seniors are likely to:
+The seniors’ path on Mars gives older adults more time to play. To make the game easier to use, test these options with older players.
 
-- play on a tablet or a large phone, sometimes with reading glasses or shaky hands;
-- prefer a calm pace, large text and clear words over animation and slang;
-- be new to crypto and wary of sign-ins;
-- enjoy puzzles, patience and sharing with grandchildren.
+- Offer large tap targets on phones and tablets.
+- Use clear language, large text and a calm pace.
+- Let visitors play without signing in or connecting a wallet.
+- Make it easy to pause and resume a puzzle.
 
-These traits are general knowledge about older players, not research done for this project.
+These are design proposals. User research is still needed.
 
 ## Where they go today
 
@@ -43,11 +43,11 @@ These traits are general knowledge about older players, not research done for th
 | Slow play: a calmer speed for hints and the big board, chosen once and remembered on the device | Coding agents (verified, 15 Dec: *Bigger and slower*) | 4 to 5 |
 | Larger text and bigger targets, one switch in the settings | Coding agents (verified, 15 Dec: the same switch) | 5 to 6 |
 | A seniors' welcome: the Seniors path already opens the game with calm mode on (`?slow=1`); a short, calm greeting of its own is still to come (nothing about the person kept or sent) | Coding agents (greeting proposed) | 6 to 7 |
-| A plain number pad beside the seven-bar digits, for the birth year and the PIN | Coding agents (proposed; ask the owner, since he asked for drawn digits) | 7 to 8 |
+| A plain number pad beside the seven-bar digits, for the birth year and the PIN | Coding agents, pending approval to offer both input methods | 7 to 8 |
 | Translations of the tips, the tour and the little book | Coding agents, then translators (next) | 8 to 9 |
 | Tried by three to five older adults on their own tablets and phones, and fixed after | Founder (owner-only: people and devices), then coding agents | 9 to 10 |
 | A one-page large-print guide to print and keep by the tablet | Coding agents (proposed) | Confidence away from the screen |
 
 Hard limits that stay: no extra data about older players (only the age band they already give), no pressure to sign in, no crypto unless they choose it after the quiz.
 
-RTPP 🙏❤️
+R.P.T.P 🙏❤️

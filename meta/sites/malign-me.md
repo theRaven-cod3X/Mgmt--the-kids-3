@@ -55,4 +55,4 @@ Children under 13, often with a parent beside them. Pip’s garden offers local 
 
 Hard limits that stay: no streaks, no rewards for coming back, no counting, no accounts, nothing sent.
 
-RTPP 🙏❤️
+R.P.T.P 🙏❤️

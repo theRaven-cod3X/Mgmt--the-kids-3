@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { createServer } from '../server/server.js';
 import { withPrefix } from '../public/bech32.js';
-import { gameProof } from '../server/dao.js';
+import { dayProof, gameProof, validGameProof } from '../server/dao.js';
 import { openStore } from '../server/storage/index.js';
 import { createSqliteStore } from '../server/storage/sqlite.js';
 import { memoryFirestore, startFakeFirestore } from './support/fake-firestore.js';
@@ -50,14 +50,23 @@ for (const kind of ['sqlite', 'firestore']) {
     const row = await store.getGame(game.id);
     assert.deepEqual(row.worldFacts, expected);
     assert.deepEqual(row.worldFacts, { schema: 1, ...game.facts });
-    assert.equal(game.proof, gameProof(row));
+    assert.match(row.createdAt, /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/);
+    assert.equal(game.createdAt, row.createdAt.slice(0, 10));
+    assert.equal(game.proof, dayProof(row));
+    assert.notEqual(game.proof, gameProof(row), 'the public hash does not commit to a guessable sub-day time');
+    assert.ok(validGameProof(row));
+    assert.equal(validGameProof({ ...row, createdAt: game.createdAt + 'Tinvalid' }), false);
+    assert.equal(validGameProof({ ...row, createdAt: '2000-01-01T00:00:00.000Z' }), false);
     const { worldFacts, ...without } = row;
-    assert.equal(game.proof, gameProof(without), 'facts do not change game fingerprints');
+    assert.equal(game.proof, dayProof(without), 'facts do not change game fingerprints');
     if (kind === 'firestore') {
       assert.deepEqual(memory.docs.get('mosaics/' + game.id).world_facts, worldFacts);
       assert.equal(JSON.stringify([...memory.docs.values()]).includes('discard this'), false);
     }
-    assert.deepEqual((await copy(session)).games[0].worldFacts, expected);
+    const personal = (await copy(session)).games[0];
+    assert.deepEqual(personal.worldFacts, expected);
+    assert.equal(personal.createdAt, row.createdAt);
+    assert.equal(personal.proof, game.proof);
     assert.deepEqual((await copy(await pipSignIn(api))).games, []);
     for (const path of ['/mosaics', '/mosaics/' + game.id]) {
       const result = await fetch(api + path);
@@ -76,7 +85,7 @@ for (const kind of ['sqlite', 'firestore']) {
     const stored = await store.getGame(child.id);
     assert.equal(stored.worldFacts.startCells, 8);
     assert.equal(stored.worldFacts.ending, child.facts.ending);
-    assert.equal(stored.proof, gameProof(stored));
+    assert.equal(stored.proof, dayProof(stored));
     assert.equal((await fetch(api + '/mosaics/' + child.id, {
       method: 'DELETE', headers: { 'x-delete-token': child.deleteToken },
     })).status, 204);
@@ -124,6 +133,12 @@ test('SQLite opens legacy games without backfilling metadata or altering fingerp
     db.prepare(`INSERT INTO mosaics (id,small,big,guess,alive,right,generations,levels,delete_hash,created_at,proof)
       VALUES (?,?,?,?,1,1,1,?,?,?,?)`).run('L-AAAAAA', block.small, block.big, block.guess, '0'.repeat(1024),
       'h'.repeat(64), '2026-12-16T10:00:00.000Z', 'a'.repeat(64));
+    for (const id of ['L-BBBBBB', 'L-CCCCCC']) {
+      db.prepare(`INSERT INTO mosaics (id,small,big,guess,alive,right,generations,levels,delete_hash,created_at)
+        SELECT ?,small,big,guess,alive,right,generations,levels,delete_hash,created_at FROM mosaics WHERE id='L-AAAAAA'`).run(id);
+    }
+    db.prepare('INSERT INTO ledger (id,day,proof) VALUES (?,?,?)').run('L-BBBBBB', '2026-12-16',
+      gameProof({ ...block, id: 'L-BBBBBB', alive: true, generations: 1, createdAt: '2026-12-16T10:00:00.000Z' }));
   } finally { db.close(); }
   const reopened = createSqliteStore({ dbPath });
   t.after(() => reopened.close());
@@ -131,6 +146,10 @@ test('SQLite opens legacy games without backfilling metadata or altering fingerp
   assert.equal(game.proof, 'a'.repeat(64));
   assert.equal(Object.hasOwn(game, 'worldFacts'), false);
   assert.equal(Object.hasOwn(game, 'profileVersion'), false);
+  const restored = await reopened.getGame('L-BBBBBB'), unissued = await reopened.getGame('L-CCCCCC');
+  assert.equal(restored.proof, gameProof(restored));
+  assert.equal(unissued.proof, dayProof(unissued));
+  for (const row of [restored, unissued]) assert.equal((await reopened.ledgerEntry(row.id)).proof, row.proof);
   const api = await gameServer(t, reopened);
   const session = await pipSignIn(api);
   assert.equal((await pipPost(api, '/mosaics', block, session)).status, 201);

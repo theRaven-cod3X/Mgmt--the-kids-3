@@ -16,7 +16,7 @@ Everyone, of any age, who arrives without knowing where to go. It is the signpos
 | **Pip's journey** (the roadmap) | `crossroads/roadmap.html`, `journey.js`, made from `roadmap.js` | The roadmap drawn as a map from Mars to Earth with twelve stations. Then **For kids**: Pip, the parade of the twelve animals with Pip at his station, a link to the garden, and *Which animal comes next?* (`next-animal.js`: three animals in the zodiac's order and three to choose from; no score, no timer; no money or chain words). Then **For grown-ups**: where we are, the next three actions, what blocks the way, a card per stage (goal, owner, window, test for done, evidence), the versions, the calendar, and the Founder's decisions. A *Help Pip land* button. |
 | **Community** | `crossroads/community.html`, `community.js` | Explains the forum and the guide (wiki) are for adults. The doors open only after a guardian's question in words (for example *What is seven times eight?*). The answer is checked on the page and forgotten. While `OPEN` is `false` (until the forum runs), the right answer says *opening soon*, with no link. |
 
-Footer on Mars: *Pip's journey*, *Community*, *Pip's shop*, *The code* (GitHub), and RTPP's wolf.
+Footer on Mars: *Pip's journey*, *Community*, *Pip's shop*, *The code* (GitHub), and R.P.T.P's wolf.
 
 ## The user journey
 
@@ -50,4 +50,4 @@ Footer on Mars: *Pip's journey*, *Community*, *Pip's shop*, *The code* (GitHub),
 | A translation system for Pip's places, then Mars, the journey and Community in the 34 game languages | Coding agents, then translators | Reaches non-English visitors |
 | Move the roadmap's statuses only with evidence after launch (07 Horse to in progress, then verified) | Founder and coding agents | The map stays honest |
 
-RTPP 🙏❤️
+R.P.T.P 🙏❤️

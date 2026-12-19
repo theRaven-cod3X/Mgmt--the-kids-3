@@ -136,6 +136,17 @@ export function createFirestoreStore({ client }) {
     if (Object.keys(set).length) out.push({ path: `accounts/${owner.id}`, set, exists: true, merge: true });
   }
 
+  /** @param {Condition[]} where @param {number} limit @param {import('../types.js').GameCursor} [after] */
+  async function gamePage(where, limit, after) {
+    const docs = await client.query({ collection: 'mosaics', where, orderBy: [['created_at', 'desc'], ['__name__', 'desc']],
+      startAfter: after && [after.createdAt, after.id], limit });
+    return docs.map(doc => {
+      // Reusing a mismatched stored ID as the next cursor would skip or repeat rows.
+      if (!doc.id || doc.id !== doc.data.id) throw new Error('Invalid Firestore game ID.');
+      return toGame(doc.data);
+    });
+  }
+
   return {
     kind: 'firestore',
     async saveGame(g, accountId) {
@@ -160,18 +171,16 @@ export function createFirestoreStore({ client }) {
 
     async getGame(id) { const d = await client.get(`mosaics/${id}`); return d ? toGame(d.data) : null; },
 
-    async listGames({ before = '9999', limit = 24, kinds = [] } = {}) {
+    async listGames({ before = '9999', after, limit = 24, kinds = [] } = {}) {
       /** @type {Condition[]} */
       const where = [['created_at', '<', before]];
       if (kinds.length === 1) where.push([kinds[0] === 'crypto' ? 'is_crypto' : 'is_public', '==', true]);
       if (kinds.length === 2) where.push({ or: [['is_crypto', '==', true], ['is_public', '==', true]] });
-      const docs = await client.query({ collection: 'mosaics', where, orderBy: [['created_at', 'desc'], ['__name__', 'desc']], limit });
-      return docs.map((d) => toGame(d.data));
+      return gamePage(where, limit, after);
     },
 
-    async gamesOf(tag, limit = 5000) {
-      const docs = await client.query({ collection: 'mosaics', where: [['player_tag', '==', tag]], orderBy: [['created_at', 'desc'], ['__name__', 'desc']], limit });
-      return docs.map((d) => toGame(d.data));
+    async gamesOf(tag, limit = 5000, after) {
+      return gamePage([['player_tag', '==', tag]], limit, after);
     },
 
     async deleteGame(id) {

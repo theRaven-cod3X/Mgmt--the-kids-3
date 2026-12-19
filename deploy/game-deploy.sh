@@ -5,12 +5,8 @@
 # as root, and you can run it by hand. One run does this:
 #   1. Fetch the branch from GitHub into a private copy on this server (the "mirror").
 #   2. Nothing new? Stop, and say nothing.
-#   3. Unpack the new commit into a directory of its own (a "release").
-#   3a. When /etc/game/allowed_signers exists: refuse the commit unless it is signed (SSH signature) by a key listed
-#      there. Then a push alone, by anyone, cannot make code live: only a commit the owner signed can.
-#   3b. When /etc/game/dao_approvers exists: refuse the commit unless a DAO approval names it (a tag dao/<proposal>
-#      signed by a key listed there) and the Charter's wait after the vote has passed (docs/CHANGES-BY-VOTE.md).
-#      Then no code goes live without the Assembly's decision, and everyone sees it coming days before.
+#   3. Require the commit SSH signature, a separate signed DAO adoption of this commit and the Charter's
+#      wait (docs/CHANGES-BY-VOTE.md). Only then unpack it into a directory of its own (a "release").
 #   4. Run its tests as the powerless user "nobody". If they fail, stop: the live game is untouched.
 #   5. Save a copy of the database.
 #   6. Point "current" at the new release, restart the game, and ask it three times whether it is well.
@@ -23,7 +19,7 @@
 #   game-deploy              make the newest commit live
 #   game-deploy --status     show what is live
 #   game-deploy --rollback   go back to the release before this one
-#   game-deploy --force      try again a commit that is on hold, or accept a rewritten history
+#   game-deploy --force --expect=SHA  retry a held commit or accept reviewed history
 set -euo pipefail
 umask 022
 
@@ -32,26 +28,21 @@ umask 022
 PATH="$PATH:/usr/local/sbin:/usr/sbin:/sbin"
 
 # ---------- Settings ----------
-# Each one can be replaced through the environment. That is how test/deploy.test.js runs this script in a
-# throwaway directory, without root and without systemd.
+# Runtime paths can be replaced for test/deploy.test.js. Trust anchors are fixed in the installed tool.
 GAME_ROOT="${GAME_ROOT:-/opt/game}"                 # the mirror, the releases and the "current" link
 STATE_DIR="${STATE_DIR:-/var/lib/game-deploy}"      # what happened last time, and database copies
 DATA_DIR="${DATA_DIR:-/var/lib/game}"               # where the game keeps its database
 ENV_FILE="${ENV_FILE:-/etc/game/game.env}"          # the game's settings (read here only for PORT, STORAGE, SQLITE_PATH)
 CONF_FILE="${CONF_FILE:-/etc/game/deploy.conf}"     # REPO_URL, BRANCH, KEEP_RELEASES, RUN_TESTS
-# The public SSH keys whose signed commits may go live, one "name namespaces=\"git\" ssh-ed25519 AAAA..." line each
-# (the format of ssh-keygen's allowed signers). Root's file, public keys only. Missing: commits are not checked.
-SIGNERS_FILE="${SIGNERS_FILE:-/etc/game/allowed_signers}"
-SSH_KEYGEN="${SSH_KEYGEN:-ssh-keygen}"
-# The public SSH keys that may sign a DAO approval (a tag dao/<proposal>), in the same format. In the founding term
-# the Founder's key, used only to record what the Assembly decided; after the handover, the DAO's own executor.
-# Missing or empty: approvals are not checked. docs/CHANGES-BY-VOTE.md explains the whole road.
-APPROVERS_FILE="${APPROVERS_FILE:-/etc/game/dao_approvers}"
-NOW_EPOCH="${NOW_EPOCH:-}"                          # for the tests only: the time, in seconds since 1970
+readonly TRUST_DIR=/etc/game
+readonly SIGNERS_FILE="$TRUST_DIR/allowed_signers"
+readonly APPROVERS_FILE="$TRUST_DIR/dao_approvers"
 SERVICE="${SERVICE:-game}"                          # the systemd service to restart
 TIMER="${TIMER:-game-deploy.timer}"                 # the timer that runs this script
 SYSTEMCTL="${SYSTEMCTL:-systemctl}"
-GIT="${GIT:-git}"
+readonly GIT=/usr/bin/git
+unset GIT_CONFIG_PARAMETERS GIT_CONFIG_COUNT GIT_DIR GIT_WORK_TREE GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES
+export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 GIT_NO_REPLACE_OBJECTS=1
 CURL="${CURL:-curl}"
 SQLITE3="${SQLITE3:-sqlite3}"
 NODE_BIN="${NODE_BIN:-/usr/bin/node}"               # the same Node the service uses, so the tests test what will run
@@ -85,8 +76,9 @@ game-deploy: makes the newest commit on GitHub the live game.
   game-deploy              Fetch the newest commit, test it, and make it live.
   game-deploy --status     Show which commit is live, the one before, and the last result.
   game-deploy --rollback   Go back to the release that was live before this one.
-  game-deploy --force      Also try a commit that is on hold (it failed or was rolled back),
-                           and accept a history that was rewritten on GitHub.
+  game-deploy --force --expect=SHA  Retry this held commit or accept its rewritten history.
+  game-deploy --expect=SHA Require the branch tip to match this full reviewed ID.
+  game-deploy --check-trust  Check the two SSH key lists without fetching or changing anything.
   game-deploy --help       Show this text.
 
 Logs:      journalctl -u game-deploy -n 50     (the deploys)
@@ -132,56 +124,79 @@ point_link() {
 
 record_last() { printf '%s %s %s\n' "$1" "$(now)" "$2" > "$STATE_DIR/last"; }
 
-# Whether commits must be signed: allowed_signers exists and lists at least one key.
-signatures_required() { [ -r "$SIGNERS_FILE" ] && grep -q '[^[:space:]]' "$SIGNERS_FILE"; }
-# True when the commit carries a good SSH signature by a key in allowed_signers. Git asks ssh-keygen to check it:
-# nothing from the repository runs, and this machine's own git settings are not read.
-signed_by_allowed_key() {
-  GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 "$GIT" --git-dir="$REPO_DIR" \
-    -c gpg.format=ssh -c gpg.ssh.program="$SSH_KEYGEN" -c gpg.ssh.allowedSignersFile="$SIGNERS_FILE" \
-    verify-commit "$1" >/dev/null 2>&1
+# Both roles need distinct keys before even the first fetch. Only the administrator may change the
+# directory or either file. Use the simple allowed-signers layout documented in deploy/HOSTINGER.md.
+trust_ready() {
+  local item
+  for item in "$TRUST_DIR" "$SIGNERS_FILE" "$APPROVERS_FILE"; do
+    [[ ! -L "$item" && -O "$item" && -r "$item" ]] || return 1
+    [[ "$(stat -c %a "$item")" =~ ^[0-7]*[0145][0145]$ ]] || return 1
+  done
+  [[ -f "$SIGNERS_FILE" && -f "$APPROVERS_FILE" ]] || return 1
+  local file role namespace type blob comment fingerprint approved=0
+  local -A commits=()
+  for file in "$SIGNERS_FILE" "$APPROVERS_FILE"; do
+    while read -r role namespace type blob comment || [[ -n "$role" ]]; do
+      [[ -n "$role" && "$role" != \#* ]] || continue
+      [[ "$namespace" == 'namespaces="git"' && "$blob" =~ ^AAAA[A-Za-z0-9+/]+=*$ ]] || return 1
+      fingerprint="$(/usr/bin/ssh-keygen -lf - <<< "$type $blob" 2>/dev/null | awk '{print $2}')" || return 1
+      [[ "$fingerprint" == SHA256:* ]] || return 1
+      if [[ "$file" == "$SIGNERS_FILE" ]]; then
+        commits["$fingerprint"]=1
+      else
+        [[ -z "${commits[$fingerprint]:-}" ]] || return 1
+        approved=1
+      fi
+    done < "$file"
+  done
+  [[ ${#commits[@]} -gt 0 && "$approved" == 1 ]]
+}
+
+# Git auto-detects the signature format on verification. Refuse other trust stores, including GitHub's
+# web-flow OpenPGP signature. A successful verification must use the SSH list for this role.
+verify_ssh() {
+  "$GIT" --git-dir="$REPO_DIR" -c gpg.format=ssh -c gpg.ssh.program=/usr/bin/ssh-keygen \
+    -c gpg.openpgp.program=/bin/false -c gpg.x509.program=/bin/false -c gpg.ssh.allowedSignersFile="$1" \
+    "$2" "$3" >/dev/null 2>&1
 }
 
 # ---------- changes by vote ----------
-# Whether a DAO approval is needed: dao_approvers exists and lists at least one key.
-approvals_required() { [ -r "$APPROVERS_FILE" ] && grep -q '[^[:space:]]' "$APPROVERS_FILE"; }
 # Days the Charter waits between counting a vote and carrying it out (executionDelayDays in public/governance.js).
 # Only these two kinds can change the code: an ordinary decision, or a change to the Charter.
 delay_days_for() { case "$1" in ordinary) printf '3' ;; charter) printf '14' ;; *) return 1 ;; esac; }
-epoch_now() { if [ -n "$NOW_EPOCH" ]; then printf '%s' "$NOW_EPOCH"; else date -u +%s; fi; }
-# One "Key: value" line of a tag's text (given as the first argument).
-tag_field() { printf '%s\n' "$1" | sed -n "s/^$2: //p" | sed -n 1p; }
-# True when the tag carries a good SSH signature by a key in dao_approvers. As with commits, nothing from the
-# repository runs and this machine's own git settings are not read.
-approval_signed() {
-  GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 "$GIT" --git-dir="$REPO_DIR" \
-    -c gpg.format=ssh -c gpg.ssh.program="$SSH_KEYGEN" -c gpg.ssh.allowedSignersFile="$APPROVERS_FILE" \
-    verify-tag "$1" >/dev/null 2>&1
-}
+epoch_now() { /usr/bin/date -u +%s; }
 # The approval of a commit: "<ready> <tag> <kind>", where ready is the moment (seconds) it may go live, or nothing
 # when no valid approval names it. Of several, the one that is ready first counts.
 # The wait counts from the later of two moments: when the vote was counted (the tag says), and when this server first
 # saw the tag. So a tag cannot be dated back to skip the wait: it is public on GitHub for the whole wait.
 approval_for() {
   local sha="$1" ref name body proposal kind counted delay counted_s object seen_file seen start ready best="" best_name="" best_kind=""
-  mkdir -p "$STATE_DIR/approvals"
+  local -a fields
+  mkdir -p "$STATE_DIR/approvals" || return 1
   while read -r ref; do
     [ -n "$ref" ] || continue
     name="${ref#refs/tags/}"
-    [ "$("$GIT" --git-dir="$REPO_DIR" cat-file -t "$ref" 2>/dev/null)" = tag ] || continue
-    approval_signed "$ref" || continue
+    verify_ssh "$APPROVERS_FILE" verify-tag "$ref" || continue
     body="$("$GIT" --git-dir="$REPO_DIR" cat-file tag "$ref" 2>/dev/null)" || continue
-    grep -qx 'violent-night/approval/v1' <<< "$body" || continue
-    proposal="$(tag_field "$body" Proposal)"; kind="$(tag_field "$body" Kind)"; counted="$(tag_field "$body" Counted)"
-    case "$proposal" in ''|*[!A-Za-z0-9._-]*) continue ;; esac
-    [ "${#proposal}" -le 64 ] && [ "$name" = "dao/$proposal" ] || continue
+    [[ "$body" == "object $sha"$'\ntype commit\ntag '"$name"$'\n'* ]] || continue
+    # Match the signed message, with exactly one of each field and an affirmative result.
+    body="${body#*$'\n\n'}"
+    mapfile -t fields <<< "${body%%$'\n-----BEGIN SSH SIGNATURE-----'*}"
+    [[ ${#fields[@]} == 6 && ${fields[0]} == violent-night/approval/v1 && -z ${fields[1]} ]] || continue
+    proposal="${name#dao/}"
+    [[ "$proposal" =~ ^[A-Za-z0-9._-]{1,64}$ && ${fields[2]} == "Proposal: $proposal" ]] || continue
+    [[ ${fields[3]} == "Kind: "* && ${fields[4]} == "Counted: "* ]] || continue
+    [[ ${fields[5]} == "Result: adopted" || ${fields[5]} == "Result: adopted, "* ]] || continue
+    kind="${fields[3]#Kind: }"
+    counted="${fields[4]#Counted: }"
     delay="$(delay_days_for "$kind")" || continue
-    case "$counted" in [0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T*Z) ;; *) continue ;; esac
+    [[ "$counted" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$ ]] || continue
     counted_s="$(date -u -d "$counted" +%s 2>/dev/null)" || continue
     object="$("$GIT" --git-dir="$REPO_DIR" rev-parse "$ref" 2>/dev/null)" || continue
     seen_file="$STATE_DIR/approvals/$proposal.$object"
-    [ -s "$seen_file" ] || epoch_now > "$seen_file"
-    seen="$(cat "$seen_file")"
+    [ -s "$seen_file" ] || epoch_now > "$seen_file" || continue
+    seen="$(cat "$seen_file")" || continue
+    [[ "$seen" =~ ^[1-9][0-9]{0,11}$ ]] || continue
     start="$counted_s"; [ "$seen" -gt "$start" ] && start="$seen"
     ready=$((start + delay * 86400))
     if [ -z "$best" ] || [ "$ready" -lt "$best" ]; then best="$ready"; best_name="$name"; best_kind="$kind"; fi
@@ -375,24 +390,17 @@ show_status() {
     while read -r sha when result; do
       say "On hold:     $(short "$sha") since $when ($result)"
     done < "$HOLD_FILE"
-    say "             A commit on hold is not tried again. Push a new commit, or run: game-deploy --force"
+    say "             A commit on hold is not tried again. Push a new commit, or retry after review with game-deploy --force --expect=FULL_REVIEWED_SHA"
   fi
   if [ -r "$STATE_DIR/checked" ] && read -r when result < "$STATE_DIR/checked"; then
     say "Last look at GitHub: $when ($result)"
   fi
-  if signatures_required; then
-    say "Signatures:  required. Only commits signed by a key in $SIGNERS_FILE go live."
-  else
-    say "Signatures:  NOT checked. Any commit pushed to '$BRANCH' can go live. To require signed commits, see deploy/HOSTINGER.md."
-  fi
-  if approvals_required; then
-    say "DAO votes:   required. A commit goes live only with an approval tag signed by a key in $APPROVERS_FILE, after the Charter's wait."
-    if [ -r "$STATE_DIR/waiting" ]; then say "             $(cat "$STATE_DIR/waiting")"; fi
-  else
-    say "DAO votes:   NOT checked. See docs/CHANGES-BY-VOTE.md."
-  fi
+  say "Signatures:  required. Commit keys in $SIGNERS_FILE."
+  say "DAO votes:   required. Approval keys in $APPROVERS_FILE, then the Charter's wait."
+  if ! trust_ready; then say "BLOCKED:     check the ownership, permissions and distinct keys of both trust files."; fi
+  if [ -r "$STATE_DIR/waiting" ]; then say "             $(cat "$STATE_DIR/waiting")"; fi
   if "$SYSTEMCTL" is-enabled "$TIMER" >/dev/null 2>&1 && "$SYSTEMCTL" is-active "$TIMER" >/dev/null 2>&1; then
-    say "Auto-deploy: on. A push to '$BRANCH' goes live by itself within about 5 minutes."
+    say "Auto-deploy: on. Checks for an eligible release every 5 minutes."
   else
     say "Auto-deploy: off. After a push, run: game-deploy    (to turn it on: systemctl enable --now $TIMER)"
   fi
@@ -417,6 +425,14 @@ rollback() {
   live="$(sha_of_link "$CURRENT")"
   prev="$(sha_of_link "$PREVIOUS")"
   if [ -z "$prev" ] || [ "$prev" = "$live" ]; then fail "There is no earlier release to go back to."; fi
+  # No network needed for an emergency rollback. Check the last fetched evidence before moving the link,
+  # including for releases installed before these checks became mandatory.
+  local approval ready
+  [[ "$prev" =~ ^[0-9a-f]{40}$ ]] && verify_ssh "$SIGNERS_FILE" verify-commit "$prev" \
+    || fail "Rollback blocked: previous release lacks an allowed signature."
+  approval="$(approval_for "$prev")" || fail "Rollback blocked: previous release lacks a verified DAO approval."
+  ready="${approval%% *}"
+  [ "$(epoch_now)" -ge "$ready" ] || fail "Rollback blocked: the Charter's wait has not passed."
   say "Going back from $(short "${live:-nothing}") to $(short "$prev")."
   if ! snapshot_db "$prev"; then
     fail "Could not save a copy of the database first, so nothing was changed. Try again in a minute."
@@ -433,7 +449,7 @@ rollback() {
   if restart_game && healthy; then
     record_last "$prev" "ok, switched by hand from $(short "${live:-nothing}") with --rollback"
     say "Live now: $(short "$prev"). The game answers."
-    say "It stays on this release until you push a new commit, or run: game-deploy --force"
+    say "It stays on this release until you push a new commit, or retry after review with game-deploy --force --expect=FULL_REVIEWED_SHA"
   else
     record_last "$prev" "rolled back by hand, but the game does not answer"
     fail "Went back to $(short "$prev"), but the game does not answer. Read: journalctl -u $SERVICE -n 50"
@@ -461,9 +477,8 @@ deploy() {
   "$GIT" --git-dir="$REPO_DIR" config remote.origin.url "$REPO_URL"
   # Git never asks for a password here (it would wait for ever), and a stalled download is cut off.
   # The "+" lets the mirror follow a rewritten history; whether to deploy one is decided further down.
-  # With changes by vote, the DAO's approval tags come too (only those: dao/…). A tag taken away on GitHub goes here too.
-  local refspecs=("+refs/heads/$BRANCH:refs/heads/$BRANCH")
-  if approvals_required; then refspecs+=("+refs/tags/dao/*:refs/tags/dao/*"); fi
+  # Prune withdrawn approval tags too.
+  local refspecs=("+refs/heads/$BRANCH:refs/heads/$BRANCH" "+refs/tags/dao/*:refs/tags/dao/*")
   if ! GIT_TERMINAL_PROMPT=0 timeout "$FETCH_TIMEOUT" "$GIT" --git-dir="$REPO_DIR" \
     -c credential.helper= -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=60 \
     fetch --quiet --prune --no-tags origin "${refspecs[@]}"; then
@@ -473,6 +488,9 @@ deploy() {
   printf '%s %s\n' "$(now)" "ok" > "$STATE_DIR/checked"
   NEW="$("$GIT" --git-dir="$REPO_DIR" rev-parse --verify --quiet "refs/heads/$BRANCH^{commit}")" \
     || fail "The branch '$BRANCH' was fetched but has no commit. Check BRANCH in $CONF_FILE."
+  if [ -n "$EXPECTED" ] && [ "$NEW" != "$EXPECTED" ]; then
+    fail "Deployment blocked. The fetched branch tip differs from the reviewed commit. The live game is untouched."
+  fi
   live="$(sha_of_link "$CURRENT")"
 
   if [ "$NEW" = "$live" ]; then
@@ -482,7 +500,7 @@ deploy() {
   fi
 
   if [ "$FORCE" != 1 ] && why="$(hold_reason "$NEW")"; then
-    say "Commit $(short "$NEW") is on hold ($why). Push a new commit, or run: game-deploy --force"
+    say "Commit $(short "$NEW") is on hold ($why). Push a new commit, or retry after review with game-deploy --force --expect=FULL_REVIEWED_SHA"
     return 0
   fi
 
@@ -491,37 +509,36 @@ deploy() {
   if [ -n "$live" ] && [ "$FORCE" != 1 ] && ! "$GIT" --git-dir="$REPO_DIR" merge-base --is-ancestor "$live" "$NEW" 2>/dev/null; then
     put_on_hold "$NEW" "refused: it does not continue from the live commit"
     record_last "$NEW" "refused: the history was rewritten"
-    fail "Commit $(short "$NEW") does not continue from the live commit $(short "$live"): the history on GitHub was rewritten. Nothing was changed. If you meant to do that, run: game-deploy --force"
+    fail "Commit $(short "$NEW") does not continue from the live commit $(short "$live"): the history on GitHub was rewritten. Release held. See deploy/HOSTINGER.md before accepting a new history."
   fi
 
   # Signed by an allowed key, or not made live. --force does not change this: it is about holds and history only.
-  if signatures_required; then
-    if ! signed_by_allowed_key "$NEW"; then
-      put_on_hold "$NEW" "refused: not signed by a key in $SIGNERS_FILE"
-      record_last "$NEW" "refused: not signed by an allowed key"
-      fail "Commit $(short "$NEW") is not signed by a key in $SIGNERS_FILE, so it was NOT made live. The game is untouched. Sign it (git commit -S, or a signed merge commit) and push again."
-    fi
-    say "Commit $(short "$NEW") is signed by an allowed key."
+  if ! verify_ssh "$SIGNERS_FILE" verify-commit "$NEW"; then
+    put_on_hold "$NEW" "refused: not signed by a key in $SIGNERS_FILE"
+    record_last "$NEW" "refused: not signed by an allowed key"
+    fail "Commit $(short "$NEW") is not signed by a key in $SIGNERS_FILE, so it was NOT made live. The game is untouched. Sign it (git commit -S, or a signed merge commit) and push again."
   fi
 
   # Approved by the DAO, and the wait after the vote is over, or not made live. Not put on hold: the approval, or
   # the end of the wait, may come later, and then the next run goes on by itself. --force does not change this.
-  if approvals_required; then
-    local approval ready tag kind
-    if ! approval="$(approval_for "$NEW")"; then
-      record_last "$NEW" "waiting: no DAO approval names it"
-      say_waiting "Commit $(short "$NEW") waits for a DAO approval (a tag dao/<proposal> signed by a key in $APPROVERS_FILE). The game is untouched."
-      return 0
-    fi
-    read -r ready tag kind <<< "$approval"
-    if [ "$(epoch_now)" -lt "$ready" ]; then
-      record_last "$NEW" "waiting: approved by $tag, live after the Charter's wait"
-      say_waiting "Commit $(short "$NEW") is approved by $tag ($kind). It goes live after the Charter's wait, at $(date -u -d "@$ready" '+%Y-%m-%d %H:%M UTC'). The game is untouched."
-      return 0
-    fi
-    rm -f -- "$STATE_DIR/waiting"
-    say "Commit $(short "$NEW") is approved by $tag ($kind), and the wait after the vote is over."
+  local approval ready tag kind
+  if ! approval="$(approval_for "$NEW")"; then
+    record_last "$NEW" "waiting: no DAO approval names it"
+    say_waiting "Commit $(short "$NEW") waits for a DAO approval (a tag dao/<proposal> signed by a key in $APPROVERS_FILE). The game is untouched."
+    return 0
   fi
+  read -r ready tag kind <<< "$approval"
+  local current_epoch
+  current_epoch="$(epoch_now)" || fail "Could not check the Charter's wait."
+  [[ "$current_epoch" =~ ^[1-9][0-9]{0,11}$ ]] || fail "Could not check the Charter's wait."
+  if [ "$current_epoch" -lt "$ready" ]; then
+    record_last "$NEW" "waiting: approved by $tag, live after the Charter's wait"
+    say_waiting "Commit $(short "$NEW") is approved by $tag ($kind). It goes live after the Charter's wait, at $(date -u -d "@$ready" '+%Y-%m-%d %H:%M UTC'). The game is untouched."
+    return 0
+  fi
+  rm -f -- "$STATE_DIR/waiting"
+  say "Commit $(short "$NEW") is signed by an allowed key."
+  say "Commit $(short "$NEW") is approved by $tag ($kind), and the wait after the vote is over."
 
   say "New commit $(short "$NEW") on '$BRANCH'. Unpacking it."
   mkdir -p "$RELEASES_DIR"
@@ -605,13 +622,23 @@ deploy() {
 }
 
 # ---------- start here ----------
+if [[ $# == 1 && "$1" == --check-trust ]]; then
+  trust_ready || fail "Deployment blocked. Check both SSH lists and their permissions in $TRUST_DIR."
+  say "Both SSH lists are ready, with separate keys."
+  exit 0
+fi
 MODE=deploy
 FORCE=0
+EXPECTED=""
 for arg in "$@"; do
   case "$arg" in
     --status) MODE=status ;;
     --rollback) MODE=rollback ;;
     --force) FORCE=1 ;;
+    --expect=*)
+      [[ -z "$EXPECTED" && "${arg#--expect=}" =~ ^[0-9a-f]{40}$ ]] || fail "Specify one full reviewed commit ID."
+      EXPECTED="${arg#--expect=}"
+      ;;
     --help | -h)
       usage
       exit 0
@@ -623,6 +650,8 @@ for arg in "$@"; do
       ;;
   esac
 done
+[[ "$FORCE" == 0 || ( -n "$EXPECTED" && "$MODE" == deploy ) ]] || fail "Deployment blocked. A forced retry requires --expect with the full reviewed commit ID."
+[[ -z "$EXPECTED" || "$MODE" == deploy ]] || fail "--expect applies only to a deployment."
 
 # What to deploy. A value given in the environment wins over the file, and the file over the built-in default.
 REPO_URL="${REPO_URL:-$(read_setting "$CONF_FILE" REPO_URL)}"
@@ -669,6 +698,7 @@ trap clean_up EXIT
 # next run starts again from the top.
 trap 'say "Interrupted. Run game-deploy --status to see what is live."; exit 130' INT TERM
 
+trust_ready || fail "Deployment blocked. Install separate, protected SSH lists in $SIGNERS_FILE and $APPROVERS_FILE. See deploy/HOSTINGER.md."
 if [ "$MODE" = rollback ]; then
   rollback
   exit 0

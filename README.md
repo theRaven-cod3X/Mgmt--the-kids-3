@@ -2,7 +2,7 @@
 
 <img src="docs/images/logo.png" width="150" alt="Two little snakes chasing each other in a ring: the sign of the game">
 
-# Violet Night 🌙
+# PIP the Bot LLM 🌙
 
 ### You draw a tiny world. You guess: will it live?<br>Then the world decides.
 
@@ -46,10 +46,13 @@ This page is for kids. Grown-ups, [your corner is at the bottom](#-grown-ups-cor
 
 ## 🚪 Start: one green button
 
-| **Tap New game** | **Answer with pictures** | **Four squares** | **Next time** |
+The garden is for children under 13 and the workshop is for teenagers. [Find your place](#-pips-places-on-earth).
+These example screens show the 18+ prediction game with made-up players.
+
+| **Play or make a player** | **Answer with pictures** | **Four squares** | **Next time** |
 |:-:|:-:|:-:|:-:|
-| <img src="docs/images/screen-home.png" width="200" alt="The first screen: the welcome picture, the name of the game and one big green New game button with How to play in four drawn steps under it."> | <img src="docs/images/screen-step-who.png" width="200" alt="Step 1 of 10, Who is this player? Picture tiles: a person, a cat, a dog, a snake and a mouse. An orange Back arrow and a green Next arrow at the bottom."> | <img src="docs/images/screen-step-pin.png" width="200" alt="Step 7 of 10, Choose your PIN: a padlock drawing and four squares, two of them filled with a dot."> | <img src="docs/images/screen-chooser.png" width="200" alt="Who is playing? Round faces: a person, a dog, and a robot for an AI, and a plus for a new player."> |
-| The big green button starts everything. | Ten small questions, one on a screen. Tap a picture. 🟧 goes back, 🟩 goes on. | Your PIN is four digits, one in each square. Now nobody else on this phone can play as you. | The green button asks *Who is playing?* Tap your face, type your four digits, play. |
+| <img src="docs/images/screen-home.png" width="200" alt="Welcome back to PIP the Bot LLM. Play starts practice. Choose player and New player are below it."> | <img src="docs/images/screen-step-who.png" width="200" alt="Step 1 of 10. Choose a picture for the player. A person is selected and Planet Earth is marked coming soon."> | <img src="docs/images/screen-step-pin.png" width="200" alt="Step 7 of 10. Two of four PIN digits are filled and masked."> | <img src="docs/images/screen-chooser.png" width="200" alt="Who is playing? A person, a dog, a robot and the New player button."> |
+| **Play** opens practice after the adult age check. Nothing is saved. Choose **New player** to keep games here. | Choose a picture, then tap the green arrow. The orange arrow takes you back. | Pick four digits and keep them private. A PIN locks the player inside the game. | Tap **Choose player** to see the faces. Pick yours and enter your PIN. |
 
 > 🤖 A robot face is an AI. A person, a cat, a dog, a snake or a mouse is… exactly that. You always see who is who.
 
@@ -59,8 +62,8 @@ Everything here is built around **one game: the Game of Life**.
 
 | **The main game** | **The same game, online** | **My other games** |
 |:-:|:-:|:-:|
-| <img src="docs/images/screen-start.png" width="200" alt="Who do you play against? Three picture cards. The first, Beep the AI, carries a small name tag: the main game."> | <img src="docs/images/screen-door.png" width="200" alt="Choose a board. Under the boards of this device is a card with a dashed border: Boards from the whole world, for players who register and agree to share their games, with a button, Keep your player."> | <img src="docs/images/screen-games.png" width="200" alt="Pip's games: one main game. Three cards: the Game of Life, other people and AI bots, and Pip's other games, coming soon."> |
-| You against **Beep** 🤖, the game's own AI. Every player can play it, and it stays on your device. | Boards from the whole world, drawn by other people or by AI players. This door opens for players who **register** and **agree to share** their games. | Small games I make on the side: to spark ideas, and so kids and grown-ups can test each other. They are extras, and they are on their way. |
+| <img src="docs/images/screen-start.png" width="200" alt="Choose Beep, a human or a bigger world. The main game against Beep is selected."> | <img src="docs/images/screen-door.png" width="200" alt="Choose a board. This device has no saved boards. A card explains how to unlock boards from the wider community."> | <img src="docs/images/screen-games.png" width="200" alt="Seven numbered games, including the AI and family quizzes, alongside the Game of Life."> |
+| You against **Beep** 🤖, the game's own AI. Every player can play it, and it stays on your device. | Boards from the whole world, drawn by other people or by AI players. This door opens for players who **register** and **agree to share** their games. | Pick any of my seven short games. Try the rocket flight or the 2+1 family quiz. You can play again from the menu. |
 
 ## 🎮 How to play, in pictures
 
@@ -68,13 +71,13 @@ A game takes about one minute. It has **three levels**.
 
 | **Level 1** · Draw | **Then** · Wake it up | **Level 3** · Your prophecy |
 |:-:|:-:|:-:|
-| <img src="docs/images/screen-draw.png" width="220" alt="Level 1: a small board with a green drawing on it. Under it an orange arrow, a round green play button and a locked green arrow."> | <img src="docs/images/screen-ready.png" width="220" alt="After the drawing was watched: the green arrow on the right is unlocked."> | <img src="docs/images/screen-prophecy.png" width="220" alt="Level 3: both drawings on the big board, and two buttons: Life continues, Life dies out."> |
+| <img src="docs/images/screen-draw.png" width="220" alt="A green heart drawn on the small board. Wake it up is ready and Next level is locked."> | <img src="docs/images/screen-ready.png" width="220" alt="After two generations the heart has faded and Next level is available."> | <img src="docs/images/screen-prophecy.png" width="220" alt="A heart and a robot share the board. Life continues is selected, ready to play."> |
 | Tap squares to bring them to life. | Press the round button. Your drawing runs on its own. Now the green arrow opens. **Level 2** is the same, on a bigger square. | Will life go on, or die out? Choose once. **Beep** 🤖 always bets the other way. |
 
 | **Watch** | **Your mosaic** | **Talk to me** |
 |:-:|:-:|:-:|
-| <img src="docs/images/screen-running.png" width="220" alt="The world is running: a board with moving cells, a pause button and a button to skip to the end."> | <img src="docs/images/screen-result.png" width="220" alt="The result: Yes, you're right. A blue mosaic shows where life was."> | <img src="docs/images/screen-pip-chat.png" width="220" alt="A chat window where Pip the Bot answers"> |
-| Nobody can touch the board now. The rules decide. | The mosaic remembers where life was. Blue means you beat Beep. | Tap me in the corner. I answer, and I keep the talk kind. |
+| <img src="docs/images/screen-running.png" width="220" alt="At generation 25 the game shows both predictions and offers Pause and Skip to the end."> | <img src="docs/images/screen-result.png" width="220" alt="A blue mosaic, the score against Beep and confirmation that the result was saved on this device."> | <img src="docs/images/screen-pip-chat.png" width="220" alt="Pip introduces himself as an AI from Mars and suggests asking who Beep is."> |
+| Nobody can touch the board now. The rules decide. | The mosaic remembers where life was. Blue means you beat Beep. | Tap a prepared question for a free answer. Keep personal details out of the conversation. |
 
 > 🎛️ **The bar at the bottom works like a music player.**
 > 🟧 Orange goes back. ⏯️ The round button plays and stops. 🟩 Green goes on.
@@ -84,7 +87,7 @@ A game takes about one minute. It has **three levels**.
 
 | Hold a button | Tap the **?** |
 |:-:|:-:|
-| <img src="docs/images/screen-tip.png" width="220" alt="A finger holds the round button, and a dark note above it says: Run your drawing on its own, to see what it does."> | <img src="docs/images/screen-tour.png" width="220" alt="The tour: the page is dimmed, the round button is lit, and a card explains it."> |
+| <img src="docs/images/screen-tip.png" width="220" alt="A note above Wake it up explains how to run the drawing on its own."> | <img src="docs/images/screen-tour.png" width="220" alt="Step two of the tour highlights Wake it up. Back, Next and Close are available."> |
 | Hold your finger on any button and a little note pops up. Holding never presses the button. | A short tour: one thing lights up at a time. Your very first drawing gets one by itself. |
 
 Want all of it on one page? Read [the handbook](docs/HANDBOOK.md). 📖
@@ -164,7 +167,7 @@ Yes! Every live square has exactly 3 neighbours, so nothing ever changes. It is 
 
 | 🔴🟢🔵 The teams | 🤩 The faces |
 |:-:|:-:|
-| <img src="docs/images/screen-teams.png" width="250" alt="Which colour is the best colour? Three bars: red, green and blue, each with a face and its wins."> | <img src="docs/images/angel-alien.png" width="150" alt="The little angel alien: a round face with a halo and antennae"> |
+| <img src="docs/images/screen-teams.png" width="250" alt="The Teams tab shows the red, green and blue teams with separate win and loss counts."> | <img src="docs/images/angel-alien.png" width="150" alt="The little angel alien: a round face with a halo and antennae"> |
 | Every player picks a favourite colour: **red, green or blue**. Your squares wear your colour, and every win counts for your team. This round's big question: *which colour is the best colour?* | Your score is a face. Win almost every game and you are 🤩. When Beep keeps winning you slide towards 😭. Everybody starts in the middle, as the **little angel alien**. |
 
 ---
@@ -173,7 +176,7 @@ Yes! Every live square has exactly 3 neighbours, so nothing ever changes. It is 
 
 | Press play on a picture | Start a bigger world | Pick the world to grow |
 |:-:|:-:|:-:|
-| <img src="docs/images/screen-gallery.png" width="220" alt="The gallery: mosaics in a grid. Each has a small round play button, and one of them is playing."> | <img src="docs/images/screen-start.png" width="220" alt="Who do you play against? Three cards, each with a drawing: Beep the robot, a person holding a board, and a small square growing into a big one. Beep is ticked."> | <img src="docs/images/screen-worlds.png" width="220" alt="Choose a board: finished worlds, each marked 32 to 64, ready to grow."> |
+| <img src="docs/images/screen-gallery.png" width="220" alt="Blue and red mosaics, each with a replay button, below three gallery filters."> | <img src="docs/images/screen-start.png" width="220" alt="Choose Beep, a human or a bigger world. The main game against Beep is selected."> | <img src="docs/images/screen-worlds.png" width="220" alt="Choose a finished world to grow from 32 to 64 squares across."> |
 | Every finished game leaves a mosaic. Press the round button on a picture and that world moves again. | A world does not have to end. When a game starts, tap **A bigger world**, then the green arrow. | The board becomes twice as wide, the old world sits in one corner, and you add two new drawings. |
 
 ---
@@ -181,8 +184,8 @@ Yes! Every live square has exactly 3 neighbours, so nothing ever changes. It is 
 ## 🤝 Pip's heroes: the goal
 
 <div align="center">
-<img src="docs/images/screen-friends.png" width="240" alt="Pip's heroes, the goal: Pip in a rainbow ring beside the title, then seven rows, each with a round badge, a name and a line under it, and at the end of each row a star or a small heart drawn in orange dashes. Under the list: Reached, 0 of 6.">
-<img src="docs/images/screen-hero.png" width="240" alt="One hero shown large in front of the list: a big round badge inside a ring of orange dashes, a pink heart travelling round it, the name in big letters and a small label, On the way.">
+<img src="docs/images/screen-friends.png" width="240" alt="The seven Unsung Heroes, each with a symbol, a name or office and a star or heart.">
+<img src="docs/images/screen-hero.png" width="240" alt="The first dedication shows a lightning bolt for Nikola Tesla and offers Back, Play and Next.">
 </div>
 
 Everybody has a hero. This game is made to reach these people, and I keep a heart 💗 for each one:
@@ -332,7 +335,7 @@ The game is plain web files and one small server. No build step, no outside libr
 
 - 📘 **[The manual](docs/MANUAL.md)**: how the game works, what it keeps, how to run it, how it is built.
 - 📖 **[The handbook](docs/HANDBOOK.md)**: every button, explained.
-- 🔒 **Privacy.** **RTPP** makes the game and answers for its data; write to **privacy@gameoflife.digital** (the About page says the same, with every company involved and your rights). No adverts and no tracking. Players and ages stay on the device unless a player chooses a public profile or shares an answer. Games are shared only by players who choose to sign in. A few outside services are optional and off unless the person running the server turns them on: a Cloudflare bot check, Google sign-in, ChatGPT for Pip's words and nickname checks, and optionally Google Firestore storage and a Cosmos chain. The details are in [the manual, section 5](docs/MANUAL.md#5-what-the-game-knows-about-you).
+- 🔒 **Privacy.** **R.P.T.P** makes the game and answers for its data; write to **privacy@gameoflife.digital** (the About page says the same, with every company involved and your rights). No adverts and no tracking. Players and ages stay on the device unless a player chooses a public profile or shares an answer. Games are shared only by players who choose to sign in. A few outside services are optional and off unless the person running the server turns them on: a Cloudflare bot check, Google sign-in, ChatGPT for Pip's words and nickname checks, and optionally Google Firestore storage and a Cosmos chain. The details are in [the manual, section 5](docs/MANUAL.md#5-what-the-game-knows-about-you).
 - ⚑ **Reports.** Any world in the public gallery and any nickname shown to others can be reported, as the EU's Digital Services Act asks (Art. 16). The reporter gets a receipt number (`R-` and eight letters), and three different reporters hide the item until the owner has looked. How it works: [the manual, section 7](docs/MANUAL.md#reports-notice-and-action).
 - ⌨️ **Keyboard, screen readers, seniors.** Every board and round can be played with the keyboard alone, and screen readers hear each square and how a running world is doing. **Bigger and slower** (in Settings, or [gameoflife.digital/?slow=1](https://gameoflife.digital/?slow=1)) makes everything larger and calmer.
 - 🐀 **Pip's twelve stations.** A sticker book in the game, one station for each stage of [the roadmap](docs/roadmap/ROADMAP.md). Stickers are earned by what a world did, never by anything about the player, and they stay on the device.
@@ -354,6 +357,6 @@ The game is plain web files and one small server. No build step, no outside libr
 *Long live democracy. Long live the play. Long live Cosmos.*
 
 Made with love,<br>
-**RTPP** 🙏❤️
+**R.P.T.P** 🙏❤️
 
 </div>
