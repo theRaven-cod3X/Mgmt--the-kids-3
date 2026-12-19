@@ -344,10 +344,10 @@ EOF
     case "$page" in
       kids)
         names="${5:-}"; file=kids; shop_target="${8:-}"
-        extra="/kids-talk.html /pip-books.html /animals.js /world.js /garden-board.js /garden-saves.js" ;;
+        extra="/kids-talk.html /pip-books.html /animals.js /world.js /garden-board.js /garden-saves.js /fredoka.woff2 /nunito.woff2" ;;
       teens)
         names="${6:-}"; file=teens; shop_target="${9:-}"
-        extra="/teens-talk.html /stations.js" ;;
+        extra="/teens-talk.html /stations.js /fredoka.woff2 /nunito.woff2" ;;
       shop) names="${7:-}"; file=shop; extra="" ;;
       shop-kids|shop-teens)
         if [ "$page" = shop-kids ]; then names="${8:-}"; else names="${9:-}"; fi
