@@ -58,7 +58,7 @@ export function render() {
     '',
     'The words of this handbook live in [`public/handbook.js`](../public/handbook.js). The game’s little book, the button tips and this page all read them from there.',
     '',
-    'RTPP 🙏❤️',
+    'R.P.T.P 🙏❤️',
     '',
   );
   return out.join('\n');

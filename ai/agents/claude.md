@@ -15,7 +15,7 @@ pulls `main` from the public GitHub repository every five minutes.
 
 ## Rules I keep (from AGENTS.md and ai/RULES.md)
 
-- The owner signs as RTPP 🙏❤️. Never write, guess or ask for his real name, e-mail or birth year. Never ask for a
+- The owner signs as R.P.T.P 🙏❤️. Never write, guess or ask for his real name, e-mail or birth year. Never ask for a
   password, key or seed words.
 - No private key in the browser, the app, the server, the repository, a test, a log or a chat. The server holds
   public data only; the owner signs offline.

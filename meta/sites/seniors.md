@@ -50,4 +50,4 @@ These traits are general knowledge about older players, not research done for th
 
 Hard limits that stay: no extra data about older players (only the age band they already give), no pressure to sign in, no crypto unless they choose it after the quiz.
 
-RTPP 🙏❤️
+R.P.T.P 🙏❤️

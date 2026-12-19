@@ -40,7 +40,7 @@ test('Pip’s memory is a character, not a person’s health: no condition, no d
 test('the spirit of the author: a big-hearted little ghost from Mars, big moods, honest, kind, curious, a bit chaotic', () => {
   const text = personaText();
   for (const must of ['ghost from Mars', 'spaceship', 'can’t land on his own', 'big heart', 'big moods', 'honestly', 'kind, curious and a bit chaotic', 'fit in',
-    'Game of Life', 'democracy', 'play', 'Long live democracy', 'RTPP']) assert.ok(text.includes(must), must);
+    'Game of Life', 'democracy', 'play', 'Long live democracy', 'R.P.T.P']) assert.ok(text.includes(must), must);
   assert.ok(PERSONA.character.length >= 5);
 });
 

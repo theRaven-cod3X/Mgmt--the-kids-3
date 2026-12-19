@@ -4,7 +4,7 @@ How the whole project goes onto one Hostinger VPS, which names go where, and who
 hosting assistant (Hostinger's AI assistant, or a person) follows; the owner only hands over what is marked *owner*.
 The deep step-by-step guide is `deploy/HOSTINGER.md`; this page is the map above it.
 
-Signed: RTPP 🙏❤️
+Signed: R.P.T.P 🙏❤️
 
 ## 1. What runs where
 
@@ -105,4 +105,4 @@ Private keys, the 24 words and their Shamir shares never go onto the VPS, into a
 - Kids' and teenagers' pages keep nothing and send nothing (their CSP has `connect-src 'none'`).
 - The adults' game, the forum, the wiki and crypto are 18+ only. Never ask kids or teens for money.
 - Secrets only in `/etc/game/game.env` and `/etc/game/community.env` (root only).
-- The owner is RTPP. His name is never written anywhere.
+- The owner is R.P.T.P. His name is never written anywhere.

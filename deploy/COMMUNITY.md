@@ -127,7 +127,7 @@ on every run, from the repository, without fetching anything:
 
 - **Forum**: the theme *Pip's paper* in `deploy/forum-theme/` (`about.json` with two colour schemes, *Pip's day*
   and *Pip's night*; `common/common.scss`; `common/header.html` with Pip's strip; `common/footer.html` with the
-  link to the wiki's Charter and RTPP's wolf, drawn in from `public/wolf.svg`). The script copies them into
+  link to the wiki's Charter and R.P.T.P's wolf, drawn in from `public/wolf.svg`). The script copies them into
   `/var/discourse/shared/standalone/forum-theme/` and runs `rails runner` inside the container: it makes or
   updates the theme and its colour schemes and makes it the default. Admin > Customize > Themes shows it. To
   change the look, change these files and run the script again (a change made in the admin page is overwritten).
@@ -336,6 +336,6 @@ then `systemctl start php*-fpm`.
 | `/opt/wiki/current` | MediaWiki's code (the version that is live) |
 | `/etc/wiki/LocalSettings.php` | the wiki's settings, made from `deploy/wiki/LocalSettings.template.php` |
 | `/var/lib/wiki/data/` | the wiki's database |
-| `/opt/wiki/look/` | the wiki's look (`Common.css`) and RTPP's wolf, copied from the repository |
+| `/opt/wiki/look/` | the wiki's look (`Common.css`) and R.P.T.P's wolf, copied from the repository |
 | `/var/discourse/shared/standalone/forum-theme/` | the forum's theme, copied from `deploy/forum-theme/` |
 | `/var/backups/community/` | the wiki's nightly copies |

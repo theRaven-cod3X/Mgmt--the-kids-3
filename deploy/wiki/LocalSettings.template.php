@@ -99,7 +99,7 @@ $wgCaptchaTriggers['badlogin'] = true;
 wfLoadSkin( 'Vector' );
 $wgDefaultSkin = 'vector-2022';
 # Pip's paper: deploy/wiki/Common.css, the wiki dressed like the rest of Pip's pages. community-setup.sh copies it
-# and RTPP's wolf to /opt/wiki/look/ (outside what the web server shows). It is loaded as a style module on every
+# and R.P.T.P's wolf to /opt/wiki/look/ (outside what the web server shows). It is loaded as a style module on every
 # page, the log-in pages too, so MediaWiki's code stays as shipped and MediaWiki:Common.css stays free.
 if ( is_readable( '/opt/wiki/look/Common.css' ) ) {
 	$wgResourceModules['ext.golLook'] = [
@@ -134,8 +134,8 @@ $wgHooks['SkinAddFooterLinks'][] = static function ( $skin, string $key, array &
 	if ( $golForumUrl !== '' ) {
 		$footerItems['gol-forum'] = \MediaWiki\Html\Html::element( 'a', [ 'href' => $golForumUrl ], 'Forum' );
 	}
-	# RTPP's sign; Common.css draws the wolf next to it.
-	$footerItems['gol-sign'] = \MediaWiki\Html\Html::element( 'span', [ 'class' => 'gol-sign' ], 'RTPP 🙏❤️' );
+	# R.P.T.P's sign; Common.css draws the wolf next to it.
+	$footerItems['gol-sign'] = \MediaWiki\Html\Html::element( 'span', [ 'class' => 'gol-sign' ], 'R.P.T.P 🙏❤️' );
 };
 
 ## One account for the game, the forum and the wiki: the wiki signs in through the game (Google, MetaMask, or a

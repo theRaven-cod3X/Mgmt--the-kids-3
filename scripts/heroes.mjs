@@ -18,7 +18,7 @@ const page = ({ title, description, collection, gallery, body }) => `<!doctype h
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${esc(title)} · VIOLET NIGHT</title>
 <meta name="description" content="${esc(description)}">
-<meta name="author" content="RTPP">
+<meta name="author" content="R.P.T.P">
 <meta name="theme-color" content="#0F1B3D">
 <link rel="icon" href="wolf.svg" type="image/svg+xml">
 <link rel="stylesheet" href="journey.css">
@@ -30,14 +30,14 @@ const page = ({ title, description, collection, gallery, body }) => `<!doctype h
 <div class="j-page j-single">
   <main class="j-main">
 ${body}
-    <p class="h-note">${esc(NOTE)} <span class="sign">RTPP 🙏❤️</span></p>
+    <p class="h-note">${esc(NOTE)} <span class="sign">R.P.T.P 🙏❤️</span></p>
     <nav class="h-also" aria-label="Also in Pip’s sky">
       <a href="music.html">🎵 Music for SAUL</a>
       ${collection === 'muses' ? '<a href="heroes.html">⭐ Unsung Heroes</a>' : '<a href="muses.html">✨ The muses</a>'}
       <a href="map.html">🗺️ Pip’s map</a>
     </nav>
     <footer class="j-foot">
-      <img class="wolf" src="wolf.svg" width="56" height="56" alt="A wolf’s head drawn in square cells, RTPP’s mark">
+      <img class="wolf" src="wolf.svg" width="56" height="56" alt="A wolf’s head drawn in square cells, R.P.T.P’s mark">
       <p class="soft">This page keeps nothing and sends nothing.</p>
     </footer>
   </main>
@@ -141,7 +141,7 @@ own.forEach((m) => {
     </div>
     <section class="h-dedication${m.mythic ? ' h-letter' : ''}" aria-labelledby="dedication-title">
       <h2 id="dedication-title">${m.mythic ? 'A letter, from one myth to another' : 'The dedication'}</h2>
-      <p>${esc(m.letter)}</p>\n      <p class="h-from">${m.mythic ? '— the Raven, RTPP 🙏❤️' : '— RTPP 🙏❤️'}</p>
+      <p>${esc(m.letter)}</p>\n      <p class="h-from">${m.mythic ? '— the Raven, R.P.T.P 🙏❤️' : '— R.P.T.P 🙏❤️'}</p>
     </section>
 ${m.also ? `    <p class="h-also"><a href="${m.also[0]}">🏛️ ${esc(m.also[1])}</a></p>\n` : ''}    <nav class="h-bar" aria-label="The muses">
       <a class="h-prev" href="muse-${prev.key}.html" aria-label="Previous · ${esc(prev.who)}"><span aria-hidden="true">‹</span> <b>${esc(prev.who)}</b><small>Previous</small></a>

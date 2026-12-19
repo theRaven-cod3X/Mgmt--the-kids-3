@@ -67,7 +67,7 @@
 
 | Gap | Now | Target | Owner | Priority | Status |
 | --- | --- | --- | --- | --- | --- |
-| Privacy notice contact (GDPR Art. 13) | RTPP and privacy@gameoflife.digital named (`PRIVACY_CONTACT` in `public/config.js`, the About page) | The mailbox exists and is read; a lawyer confirms the pseudonym is enough | Founder | P0 | verified (text); blocked (mailbox) |
+| Privacy notice contact (GDPR Art. 13) | R.P.T.P and privacy@gameoflife.digital named (`PRIVACY_CONTACT` in `public/config.js`, the About page) | The mailbox exists and is read; a lawyer confirms the pseudonym is enough | Founder | P0 | verified (text); blocked (mailbox) |
 | Processors named | Hostinger, Google, Cloudflare, OpenAI (with the EU's standard contractual clauses) and the forum's e-mail provider named, with keeping times and rights | OpenAI's DPA and SCCs accepted before `OPENAI_API_KEY` is set | Founder | P0 | verified (text); blocked (DPA) |
 | DSA notice and action | Report button for gallery worlds and public nicknames, receipts, hidden after 3 different reporters, the owner's decision with reasons (`public/reports.js`, `test/reports.test.js`) | The statement of reasons to the maker (Art. 17); a person who answers | Agents (after asking the owner), Founder | P0 (Art. 16), P1 (Art. 17) | verified (Art. 16); proposed (Art. 17) |
 | Accessibility (EAA) | 7 / 10: keyboard and screen-reader play built, *Bigger and slower* | WCAG 2.1 AA as the working target; a real screen-reader pass | Agents | P1 | in progress |
@@ -121,4 +121,4 @@
 | Gendered address | Czech, Slovak and Spanish address the player in the masculine | Neutral forms | Translators | P2 | proposed |
 | Every language for the DAO | Required by the Charter | All proposals and results in every game language | Agents, translators | P3 | proposed |
 
-RTPP 🙏❤️
+R.P.T.P 🙏❤️

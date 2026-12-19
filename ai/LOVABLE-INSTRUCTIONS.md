@@ -2,7 +2,7 @@
 
 Written by Claude on 16 December 2026 at the owner's request. It turns `ai/UI-UX-BRIEF.md`, `ai/RULES.md`,
 `ai/HANDOVER.md` and `AGENTS.md` into something a person can paste into **Lovable** (the AI web-app builder at
-lovable.dev). Where this file and those disagree, those win. The owner signs as **RTPP 🙏❤️**.
+lovable.dev). Where this file and those disagree, those win. The owner signs as **R.P.T.P 🙏❤️**.
 
 The file has four parts:
 
@@ -15,7 +15,7 @@ The file has four parts:
 
 Nothing in Parts B and C is private: it all comes from the public repository. Keep it that way. Never paste into
 Lovable a key, a password, a seed word, a wallet address, a server address, an `.env` file, or anything about the
-owner beyond the signature RTPP.
+owner beyond the signature R.P.T.P.
 
 ---
 
@@ -49,7 +49,7 @@ The block below is 9,707 characters, under Lovable's 10,000-character limit. Pas
 YOU ARE A DESIGN STUDIO FOR "VIOLENT NIGHT". YOU MAKE PROTOTYPES, NOT THE PRODUCT.
 
 1. PROJECT
-Violent Night is a Conway's Game of Life prediction game: draw a tiny world of square cells, prophesy whether life goes on or dies out, play against Beep, the game's AI. Pip is a little white ghost from Mars who flew his saucer to Earth to play with us; he hovers just above it and cannot land alone. The maker signs as RTPP. All sites are plain HTML, CSS and JS: no framework, no build step.
+Violent Night is a Conway's Game of Life prediction game: draw a tiny world of square cells, prophesy whether life goes on or dies out, play against Beep, the game's AI. Pip is a little white ghost from Mars who flew his saucer to Earth to play with us; he hovers just above it and cannot land alone. The maker signs as R.P.T.P. All sites are plain HTML, CSS and JS: no framework, no build step.
 - malign.io: Mars, the crossroads, for everyone. Four dotted flight paths: Kids, Teens, Adults, Seniors. Pip's map, journey, heroes, muses, music page. Always night. Column 560 px.
 - malign.me: Pip's garden, kids under 13. Plant seeds and zodiac animals in cells, watch them grow. Column 620 px.
 - malign.tech: Pip's workshop, teens 13-17. 16x16 board, prophecy, station puzzles, "Look inside" the code. 980 px.
@@ -64,7 +64,7 @@ Violent Night is a Conway's Game of Life prediction game: draw a tiny world of s
 - Lovable defaults to switch off: React and Vite as the product (preview only), Tailwind and shadcn in anything ported, Supabase and Lovable Cloud, sign-in, analytics, remote fonts and images.
 
 2. CHARACTERS
-Pip is ALWAYS white; only his ring changes colour. He rides a saucer with a glass dome in a corner of every page: kind, curious, a bit chaotic. Beep is a robot, and a robot ALWAYS means an AI. The Raven is the maker's voice in mythic letters. RTPP's wolf mark: leave a 48 px placeholder, never draw it.
+Pip is ALWAYS white; only his ring changes colour. He rides a saucer with a glass dome in a corner of every page: kind, curious, a bit chaotic. Beep is a robot, and a robot ALWAYS means an AI. The Raven is the maker's voice in mythic letters. R.P.T.P's wolf mark: leave a 48 px placeholder, never draw it.
 
 3. COLOURS (CSS custom properties; day / night)
 --marble #FBF6EA/#0F1B3D page; --sand #EFE6D2/#22305C panels, empty cells; --ink #1E2A44/#F4F1E6 text, outlines; --soft #46506A/#C9D1E6 secondary; --sea #1F5FA8/#8DB9E6 links, focus; --gold #E39B1C/#F3B552 highlights, view switch; --go #1F7A45/#6FD49A continue (edge #14532F); --busy #A35400/#F3B552 in progress; --wine #7A1F3D/#F08A72 cancel, leave (edge #4A0E22). Mars sky #0F1B3D to #17254D. Night = prefers-color-scheme: dark. WCAG AA contrast in both.
@@ -73,7 +73,7 @@ Buttons: continue = bold solid green; cancel/end/leave = wine background, dark r
 4. TYPE, SHAPE, MOTION
 Headings "Fredoka", ui-rounded, system-ui, 600. Body "Nunito", system-ui, 17-18 px, line-height 1.4-1.5. NAME fonts only, never download them (no Google Fonts, no font links or packages).
 Narrow centred columns; padding clamp(14px,4vw,28px) plus safe-area insets. Hand-drawn: 2-3 px ink borders, radius 12-20 px, pills 999 px, button shadow 0 4px 0 var(--ink). Targets at least 44 px. Top bar 92 px (ring logo, "Violent Night", where you are, "Who's flying?"), bottom bar 78 px = a flight map with Pip's ship on your stop. Crumbs (Mars > The muses > Odin), "Back one step up", skip link.
-Turns slide in the direction of travel, a jump fades, max 250 ms. Heroes, muses, patrons turn like a book (arrows, swipe), mirrored right to left. prefers-reduced-motion: no opening, no flight, credits become a scrolling page. Openings: "RTPP presents · Violent Night · <place>" with Pip's ship, a tap ends it.
+Turns slide in the direction of travel, a jump fades, max 250 ms. Heroes, muses, patrons turn like a book (arrows, swipe), mirrored right to left. prefers-reduced-motion: no opening, no flight, credits become a scrolling page. Openings: "R.P.T.P presents · Violent Night · <place>" with Pip's ship, a tap ends it.
 
 5. EMBLEMS IN CELLS
 Each hero, muse and patron is a SYMBOL in square cells on a 16x16 grid that comes alive cell by cell (CSS grid or SVG rects): Tesla's bolt, a rocket, flags, one planet for the UN, twelve gold stars for the EU, a note in a shrine for Saul, a glider for Conway, a raven under the moon for Odin, a red tulip for Slovácko, an open book for Tayo. NEVER a photo, drawing, cartoon, AI picture or any likeness of a real person. Never translate a person's name; name an office by its title.
@@ -147,7 +147,7 @@ focus returns to the button) and in calm mode.
 `public/views.css`). The same four ages as a plain `<details class="views">` with links only, no JavaScript, looking
 like the drawer from task 1. Show it left to right and with `dir="rtl"`, day and night, at 320 px.
 
-**3. The opening and the landing card** (`crossroads/shell.js`). The title card "RTPP presents · Violent Night ·
+**3. The opening and the landing card** (`crossroads/shell.js`). The title card "R.P.T.P presents · Violent Night ·
 Pip's garden" with Pip's ship; a tap or any key ends it, and it ends by itself after a short time. A shorter version
 for a visitor who arrives from another of Pip's pages, decided only from the address (the page gets `#landed-2`
 style fragments after a flight) because **nothing may be remembered**: no storage of any kind. A landing card that
@@ -240,4 +240,4 @@ Lovable's output never goes into the repository as it is. It is a design to copy
    again, then fast-forward `main` to the branch. Only after the owner says yes. Every push to `main` goes live within
    minutes.
 
-*Signed for the owner: RTPP 🙏❤️*
+*Signed for the owner: R.P.T.P 🙏❤️*

@@ -130,7 +130,7 @@ All of these come from data the project already publishes, or from public counts
 | --- | --- | --- | --- | --- |
 | Launch slips because the domain, DNS or server is not ready | Medium | High | Do the owner-only steps by 20 December; keep a short checklist; launch the static sites first if the game server lags | Founder |
 | The first real server run breaks something | Medium | Medium | Step-by-step guide with "What you should see"; a coding agent on hand; rollback built in | Founder, agents |
-| Privacy notice incomplete at launch | Low (the text is done) | High | RTPP, privacy@gameoflife.digital and every processor named (`PRIVACY_CONTACT`, the About page); the mailbox must exist and be read; OpenAI's DPA accepted before its key | Founder |
+| Privacy notice incomplete at launch | Low (the text is done) | High | R.P.T.P, privacy@gameoflife.digital and every processor named (`PRIVACY_CONTACT`, the About page); the mailbox must exist and be read; OpenAI's DPA accepted before its key | Founder |
 | Illegal or hurtful drawings or names in the gallery | Low at first | Medium | Report button and removal built (`public/reports.js`, `test/reports.test.js`); kind-nickname rules exist; the owner must answer, and the maker is not told why yet (Art. 17) | Agents, Founder |
 | Children on the adults' site | Medium | Medium | Self-declared age, Santa's page, nothing about them sent; never market to children | Founder |
 | Name clash with existing brands *(general knowledge)* | Medium | High | Trademark search before spending on print or app-store listings | Founder |
@@ -147,7 +147,7 @@ All of these come from data the project already publishes, or from public counts
 
 | Law or rule | What it asks, in short | Where it touches the project | Status | Next step |
 | --- | --- | --- | --- | --- |
-| **GDPR** | Minimum data, a lawful purpose, clear information (Art. 13), erasure (Art. 17), contracts with processors (Art. 28), safe transfers outside the EU (Chapter V) | Shared games, Google sign-in, Turnstile, OpenAI, the forum's e-mail and network addresses | Minimisation and erasure built; the notice names RTPP, privacy@gameoflife.digital and the processors (Hostinger, Google, Cloudflare, OpenAI with SCCs, the forum's e-mail provider) | The mailbox; OpenAI's DPA and the SMTP provider's DPA; a lawyer's look at the pseudonym |
+| **GDPR** | Minimum data, a lawful purpose, clear information (Art. 13), erasure (Art. 17), contracts with processors (Art. 28), safe transfers outside the EU (Chapter V) | Shared games, Google sign-in, Turnstile, OpenAI, the forum's e-mail and network addresses | Minimisation and erasure built; the notice names R.P.T.P, privacy@gameoflife.digital and the processors (Hostinger, Google, Cloudflare, OpenAI with SCCs, the forum's e-mail provider) | The mailbox; OpenAI's DPA and the SMTP provider's DPA; a lawyer's look at the pseudonym |
 | **GDPR Art. 8 and national ages of digital consent** | Under a national age (13 to 16; in Czechia 15 *(general knowledge)*), a parent consents for information society services | The adults' game | Game is 18+; nothing about younger players processed | Keep |
 | **ePrivacy (cookie rule)** | Consent for storage that is not strictly needed | Browser storage | No cookies; storage only for what the player asked for | Keep |
 | **Digital Services Act** | Notice and action for hosted content; clear terms; no deceptive design (Art. 25) on platforms; extra care for minors on platforms they use (Art. 28) | Gallery drawings, public nicknames, the forum, the wiki | Report button, receipts and hiding after three reporters built (Art. 16); forum flags and `Wiki:Report` exist but need a real person; "Games, not traps" rules written; the streak badge removed | The statement of reasons to the maker (Art. 17), a person who answers, terms of use |
@@ -163,4 +163,4 @@ All of these come from data the project already publishes, or from public counts
 | **Trademarks** *(general knowledge)* | Do not use a name already protected for similar goods | Violent Night, Silent Night X, Fangoria, the Game of Life, dukát and DUK | Not searched | Search before print and app-store listing |
 | **App store rules** (Google Play) | Data safety form, age rating, content rules | *Silent Night X* | Not submitted; app never built | Before the first upload; the app ID cannot change later |
 
-RTPP 🙏❤️
+R.P.T.P 🙏❤️

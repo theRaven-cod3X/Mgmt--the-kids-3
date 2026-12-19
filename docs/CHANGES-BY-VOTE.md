@@ -70,4 +70,4 @@ not yet:
 - **The timelock** carries out only adopted proposals, after `executionAt()`; in the founding term the Founder is its
   only proposer, and every queued action is public for the whole wait.
 
-Written by Claude for RTPP 🙏❤️
+Written by Claude for R.P.T.P 🙏❤️

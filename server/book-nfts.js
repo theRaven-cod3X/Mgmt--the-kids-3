@@ -112,7 +112,7 @@ export function plateSvg(r, site) {
     + `<text x="300" y="212" text-anchor="middle" font-family="monospace" font-size="15" fill="#12305C">${xml(r.token)}</text>`
     + qr
     + '<text x="300" y="480" text-anchor="middle" font-family="Georgia, serif" font-size="16" fill="#12305C">Scan to find this NFT and its line on the chain</text>'
-    + '<text x="300" y="540" text-anchor="middle" font-family="Georgia, serif" font-size="18" fill="#12305C">The Game of Life · RTPP</text></svg>';
+    + '<text x="300" y="540" text-anchor="middle" font-family="Georgia, serif" font-size="18" fill="#12305C">The Game of Life · R.P.T.P</text></svg>';
 }
 
 /**

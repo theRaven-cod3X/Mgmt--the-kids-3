@@ -16,4 +16,4 @@
 | 10 | Children | The give pool and every grant go to adults with a wallet only; DAO membership is adults only. | Checked | Charter Parts I, II and IX; `public/economy.js` mayReceive. | None. |
 | 11 | One member, one vote | Untouched by the tokenomics: dukáty, badges and honours never weigh in a vote. | Checked | Tests in test/governance.test.js and test/civic.test.js. | None. |
 
-RTPP 🙏❤️
+R.P.T.P 🙏❤️

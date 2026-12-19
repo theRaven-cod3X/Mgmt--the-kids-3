@@ -104,7 +104,7 @@ function nftCard(signal) {
   });
   const label = (/** @type {string} */ id, /** @type {string} */ text) => el('label', { for: id }, [text]);
   return el('div', {}, [
-    el('p', { class: 'soft' }, ['Every book here is also an NFT. You need the book’s access code from RTPP and MetaMask. One NFT per wallet, ever: an original, or a branch of someone’s NFT. Every branch raises the lineage weight of the NFTs it grew from, the original most. Signing costs nothing and moves no funds. We never ask for your keys or seed words.']),
+    el('p', { class: 'soft' }, ['Every book here is also an NFT. You need the book’s access code from R.P.T.P and MetaMask. One NFT per wallet, ever: an original, or a branch of someone’s NFT. Every branch raises the lineage weight of the NFTs it grew from, the original most. Signing costs nothing and moves no funds. We never ask for your keys or seed words.']),
     label('nft-book', 'Which book'), choose,
     label('nft-pass', 'Access code (it opens its own book)'), pass,
     label('nft-parent', 'Branch from NFT (optional)'), parent,

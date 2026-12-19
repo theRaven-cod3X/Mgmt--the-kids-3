@@ -6,7 +6,7 @@
 
 **VIOLET NIGHT** is a small prediction game built on Conway's Game of Life. You draw two tiny patterns, you prophesy whether life on a shared board will go on or die out, and **Beep**, the game's AI, always bets the other way. Then the rules decide, and you keep a mosaic of the run. Around the game sit four small sites, a forum and a wiki (planned), and a DAO with its own Charter. The plan is to open on Christmas Day 2026 and to hand the whole project to its community on 25 April 2030.
 
-The Google Play title is *Silent Night X*. *Fangoria* appears only in the end credits. The owner signs as **RTPP 🙏❤️**.
+The Google Play title is *Silent Night X*. *Fangoria* appears only in the end credits. The owner signs as **R.P.T.P 🙏❤️**.
 
 ## Why it exists
 
@@ -26,7 +26,7 @@ The owner's own words, as kept in `ai/OWNER.md` and `docs/MANUAL.md`:
 | **Beep** | A square-eyed robot, the game's AI. Whatever you predict, Beep predicts the opposite. | The adults' game. |
 | **Santa** | Brings Pip down to children who are too young for the game. | The game's page for under-18s. |
 | **The two snakes** | The logo: a smooth green snake and a golden one made of squares, each biting the other's tail. | The game's top bar. |
-| **The wolf** | RTPP's mark, drawn in the game's own cells. | Every footer. |
+| **The wolf** | R.P.T.P's mark, drawn in the game's own cells. | Every footer. |
 | **Mom, Dad and Bonnie the dog** | The family Pip finds when he flies in through a window. Only "Mom", "Dad" and the dog's name on her bowl are ever shown. | The game's first screen and the end credits. |
 
 The journey from **Mars to Earth** is also the roadmap: twelve stations, one for each animal of the Chinese zodiac, each with a Greek myth beside it. Pip is at station 6, the Snake. Each site is a place where he can land, and playing is how a visitor "helps" him. Helping is never paid and never counted.
@@ -147,4 +147,4 @@ One file, `crossroads/roadmap.js`, writes `docs/roadmap/ROADMAP.md`, `docs/roadm
 | Open worries and promises | [future-project-x/README.md](../future-project-x/README.md) |
 | This analysis | [SWOT](../analysis/SWOT.md), [gaps](../analysis/GAP.md), [business](../analysis/BUSINESS.md), [product](../analysis/PRODUCT.md), [readiness](../analysis/READINESS.md) |
 
-RTPP 🙏❤️
+R.P.T.P 🙏❤️

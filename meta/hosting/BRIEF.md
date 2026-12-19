@@ -20,4 +20,4 @@ Please do not ask me for passwords, API keys, wallet words or private keys, and 
 myself to `/etc/game/game.env` and `/etc/game/community.env`. Visitors must stay anonymous: please switch on no
 access logs or analytics.
 
-Thank you. RTPP 🙏❤️
+Thank you. R.P.T.P 🙏❤️

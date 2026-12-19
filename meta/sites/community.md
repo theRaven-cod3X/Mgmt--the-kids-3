@@ -57,4 +57,4 @@ Until they run, **GitHub** is the community: Issues (bug, translation and access
 | Two or three adult moderators, a written flag process with reasons | Founder, then the community | Before opening sign-ups |
 | Move MediaWiki to the next long-term line | Coding agents | Before December 2027 |
 
-RTPP 🙏❤️
+R.P.T.P 🙏❤️

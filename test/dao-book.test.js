@@ -67,7 +67,7 @@ test('the notice: the book changes through the DAO once the Senate’s seats are
   assert.match(html.split('</section>')[0], /<p>VIOLET NIGHT, gameoflife\.digital<\/p>/);
   assert.ok(html.includes('A notice to every member'));
   assert.ok(html.includes('grab, take, give'));
-  assert.ok(html.includes('RTPP'));
+  assert.ok(html.includes('R.P.T.P'));
   assert.doesNotMatch(html, /olympi/i, 'the protected words stay out');
 });
 

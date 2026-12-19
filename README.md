@@ -332,7 +332,7 @@ The game is plain web files and one small server. No build step, no outside libr
 
 - 📘 **[The manual](docs/MANUAL.md)**: how the game works, what it keeps, how to run it, how it is built.
 - 📖 **[The handbook](docs/HANDBOOK.md)**: every button, explained.
-- 🔒 **Privacy.** **RTPP** makes the game and answers for its data; write to **privacy@gameoflife.digital** (the About page says the same, with every company involved and your rights). No adverts and no tracking. Players and ages stay on the device unless a player chooses a public profile or shares an answer. Games are shared only by players who choose to sign in. A few outside services are optional and off unless the person running the server turns them on: a Cloudflare bot check, Google sign-in, ChatGPT for Pip's words and nickname checks, and optionally Google Firestore storage and a Cosmos chain. The details are in [the manual, section 5](docs/MANUAL.md#5-what-the-game-knows-about-you).
+- 🔒 **Privacy.** **R.P.T.P** makes the game and answers for its data; write to **privacy@gameoflife.digital** (the About page says the same, with every company involved and your rights). No adverts and no tracking. Players and ages stay on the device unless a player chooses a public profile or shares an answer. Games are shared only by players who choose to sign in. A few outside services are optional and off unless the person running the server turns them on: a Cloudflare bot check, Google sign-in, ChatGPT for Pip's words and nickname checks, and optionally Google Firestore storage and a Cosmos chain. The details are in [the manual, section 5](docs/MANUAL.md#5-what-the-game-knows-about-you).
 - ⚑ **Reports.** Any world in the public gallery and any nickname shown to others can be reported, as the EU's Digital Services Act asks (Art. 16). The reporter gets a receipt number (`R-` and eight letters), and three different reporters hide the item until the owner has looked. How it works: [the manual, section 7](docs/MANUAL.md#reports-notice-and-action).
 - ⌨️ **Keyboard, screen readers, seniors.** Every board and round can be played with the keyboard alone, and screen readers hear each square and how a running world is doing. **Bigger and slower** (in Settings, or [gameoflife.digital/?slow=1](https://gameoflife.digital/?slow=1)) makes everything larger and calmer.
 - 🐀 **Pip's twelve stations.** A sticker book in the game, one station for each stage of [the roadmap](docs/roadmap/ROADMAP.md). Stickers are earned by what a world did, never by anything about the player, and they stay on the device.
@@ -354,6 +354,6 @@ The game is plain web files and one small server. No build step, no outside libr
 *Long live democracy. Long live the play. Long live Cosmos.*
 
 Made with love,<br>
-**RTPP** 🙏❤️
+**R.P.T.P** 🙏❤️
 
 </div>

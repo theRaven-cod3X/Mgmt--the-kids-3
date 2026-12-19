@@ -48,4 +48,4 @@ Teenagers, 13 to 17. They are too young for the adults' game (crypto, DAO), but 
 
 Hard limits that stay: no accounts, no leaderboard, no data sent, no crypto, no links to the adults' game from the teenagers' card.
 
-RTPP 🙏❤️
+R.P.T.P 🙏❤️

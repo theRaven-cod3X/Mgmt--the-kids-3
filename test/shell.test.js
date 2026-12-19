@@ -55,7 +55,7 @@ test('Mars opens directly into the scene, arrivals keep the page interactive and
   assert.match(js, /opening\.addEventListener\('click', [^\n]+openScene\(\)/);
   assert.match(js, /card\.showModal\(\)/);
   assert.match(js, /'vn-intro-skip', autofocus: '' .*'Close' : 'Skip'/);
-  assert.match(js, /RTPP presents/); assert.match(js, /Pip the Bot is coming\./);
+  assert.match(js, /R.P.T.P presents/); assert.match(js, /Pip the Bot is coming\./);
   assert.match(js, /reduced\.addEventListener\('change', close\)/);
   assert.match(js, /addEventListener\('pagehide', cancelDeparture\)/);
   assert.match(css, /@media \(prefers-reduced-motion: no-preference\) \{\s+body:not\(\.vn-larger\) \.vn-pilot/);
@@ -78,7 +78,7 @@ test('the shell respects native and scene-owned links, and a pending departure c
 test('credits keep their order and can be read, paused, replayed or closed without leaving the page', () => {
   const js = read('playground/shell.js'), css = read('playground/shell.css');
   const roll = js.slice(js.indexOf('const ROLL'));
-  assert.match(roll, /John Conway, 1970[\s\S]*SAUL[\s\S]*RTPP 🙏❤️[\s\S]*After the credits[\s\S]*Beep: …I bet the other way\./);
+  assert.match(roll, /John Conway, 1970[\s\S]*SAUL[\s\S]*R.P.T.P 🙏❤️[\s\S]*After the credits[\s\S]*Beep: …I bet the other way\./);
   assert.doesNotMatch(roll, /https?:|gameoflife|location\.assign|\.click\(/, 'no independent URLs or automatic departures in the credits');
   assert.match(css, /\.vn-roll-window \{[^}]*overflow-y: auto/);
   assert.match(roll, /'vn-roll-window', role: 'region', tabindex: '0'/);

@@ -1,6 +1,6 @@
 # Backend, database and Firebase review (Claude, 16 Dec 2026)
 
-Asked by the owner (RTPP): review the security and database setups, and check that the backend is fully implemented,
+Asked by the owner (R.P.T.P): review the security and database setups, and check that the backend is fully implemented,
 for the crypto side and for Firebase. This is a report only: nothing is fixed until the owner approves a finding.
 Baseline on `main` (a5d7a1d): `node --test` 418 tests, 414 pass, 4 skipped, 0 failed.
 

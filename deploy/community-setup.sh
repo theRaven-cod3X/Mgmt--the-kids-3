@@ -67,8 +67,8 @@ WIKI_SOCKET=/run/php/wiki-fpm.sock
 MW_BRANCH="${MW_BRANCH:-1.43}"
 MW_RELEASES=https://releases.wikimedia.org/mediawiki
 MW_KEYS=https://www.mediawiki.org/keys/keys.txt
-WIKI_LOOK=/opt/wiki/look       # Pip's paper for the wiki (deploy/wiki/Common.css) and RTPP's wolf: root's, readable by all
-WOLF_SVG="$REPO_DIR/public/wolf.svg" # RTPP's mark, drawn by scripts/wolf.mjs
+WIKI_LOOK=/opt/wiki/look       # Pip's paper for the wiki (deploy/wiki/Common.css) and R.P.T.P's wolf: root's, readable by all
+WOLF_SVG="$REPO_DIR/public/wolf.svg" # R.P.T.P's mark, drawn by scripts/wolf.mjs
 CADDY_DIR=/etc/caddy/community.d
 CADDY_IMPORT='import /etc/caddy/community.d/*.caddy'
 BACKUP_DIR=/var/backups/community
@@ -348,7 +348,7 @@ end
 EOF
 }
 
-# The forum's footer (deploy/forum-theme/common/footer.html) with RTPP's wolf drawn in, inline (no outside address),
+# The forum's footer (deploy/forum-theme/common/footer.html) with R.P.T.P's wolf drawn in, inline (no outside address),
 # and the link to the wiki's Charter. Arguments: footer template, wolf.svg, the wiki's name (empty: no wiki link).
 render_forum_footer() {
   local template="$1" wolf_file="$2" wiki="${3:-}" text wolf mark='<!-- wolf -->' line out=""
@@ -765,7 +765,7 @@ write_wiki_settings() {
   fi
 }
 
-# Pip's paper for the wiki: deploy/wiki/Common.css and RTPP's wolf, copied to /opt/wiki/look/ (outside what the web
+# Pip's paper for the wiki: deploy/wiki/Common.css and R.P.T.P's wolf, copied to /opt/wiki/look/ (outside what the web
 # server shows). LocalSettings.php loads the CSS as a style module; ResourceLoader draws the wolf into it.
 install_wiki_look() {
   local file target copied=0
@@ -892,7 +892,7 @@ If something on this wiki is illegal, hurts someone, or breaks the rules (EU Dig
 
 We look at every report, act on it as quickly as we can, and tell you what we decided and why."
   wiki_page_once "Project:Privacy policy" "Privacy notice (draft)" \
-"'''Draft.''' Questions about privacy: '''privacy@gameoflife.digital''' (RTPP, who runs the game, the forum and this wiki).
+"'''Draft.''' Questions about privacy: '''privacy@gameoflife.digital''' (R.P.T.P, who runs the game, the forum and this wiki).
 
 * Anyone may read without an account. We keep no record of readers: the web server writes no access log.
 * You write with your game account (Google, MetaMask, or a name and a password). The wiki learns your public name from the game and a number that means you to this wiki only; never your e-mail, wallet or Google account.

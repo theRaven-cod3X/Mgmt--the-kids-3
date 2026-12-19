@@ -11,7 +11,7 @@ export const FUNDING = { trees: 20, founder: 80 };
 export const IN_APP = typeof location !== 'undefined' && (location.protocol === 'tauri:' || location.hostname === 'tauri.localhost');
 export const API_URL = IN_APP ? SITE_URL + '/api' : '/api'; // otherwise the same server as the site
 // The opening credits, shown once to a first-time visitor.
-export const CREDITS = { presenter: 'RTPP', makers: 'Life and RTPP', lastWord: 'Rrrr!!', signature: 'RTPP 🙏❤️', endName: 'Fangoria' }; // endName appears only in the end credits
+export const CREDITS = { presenter: 'R.P.T.P', makers: 'Life and R.P.T.P', lastWord: 'Rrrr!!', signature: 'R.P.T.P 🙏❤️', endName: 'Fangoria' }; // endName appears only in the end credits
 // The makers' own rating of the game so far, out of 5. Raise it as the game grows up.
 export const GAME_STARS = 3;
 export const MIN_AGE = 18; // adults only: the game sits beside a wallet, a coin and a DAO
@@ -81,7 +81,7 @@ export const COMMUNITY_OPEN = false;
 // Who answers for the players' data (the GDPR's controller) and where to write: privacy questions, the rights of access
 // and erasure, and reports that need an answer by e-mail. The owner chose these on 15 Dec 2026. The mailbox must exist
 // before the game goes live. Shown on the About page and in the report card.
-export const PRIVACY_CONTACT = Object.freeze({ controller: 'RTPP', email: 'privacy@gameoflife.digital' });
+export const PRIVACY_CONTACT = Object.freeze({ controller: 'R.P.T.P', email: 'privacy@gameoflife.digital' });
 // The owner's public key, for checking the signed books (Ed25519, base64url). Its private half is never on the
 // server or in the repository: the owner keeps it on his own machine (or a hardware device). Empty until he makes
 // the key with  node scripts/sign-tags.mjs new-key --key <file on his machine>  and pastes the printed line here.

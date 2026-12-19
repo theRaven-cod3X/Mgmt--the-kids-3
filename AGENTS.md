@@ -24,7 +24,7 @@ before changing the existing project. Keep the youth sites account-free and offl
 - After changing `docs/CHARTER.md`, `docs/TOKENOMICS.md` or `docs/CHAIN.md`: `node scripts/dao-book.mjs` (a new DAO book edition), then write its change note in `public/dao/editions.json`.
 
 ## Never
-- Write, guess or ask for the owner's real name, e-mail or birth year. He signs as **RTPP 🙏❤️**.
+- Write, guess or ask for the owner's real name, e-mail or birth year. He signs as **R.P.T.P 🙏❤️**.
 - Put a private key, seed phrase, share, password or API key in the repository, a test, a log or a chat. Secrets live only in `/etc/game/*.env` on the server and on the owner's offline media. `test/no-secrets.test.js` enforces part of this.
 - Add a way to make, type or store a private key in the browser, the app or the server.
 - Track people: no fingerprinting, analytics, tracking cookies or access logs; no real-name fields. Only the optional 18+ Firebase sign-in window may ask for an e-mail address or phone number. Never store either in game records or logs.

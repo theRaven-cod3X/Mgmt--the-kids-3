@@ -188,4 +188,4 @@ Every pop-up comes from one small file with no outside library, [`public/popups.
 
 The words of this handbook live in [`public/handbook.js`](../public/handbook.js). The game’s little book, the button tips and this page all read them from there.
 
-RTPP 🙏❤️
+R.P.T.P 🙏❤️

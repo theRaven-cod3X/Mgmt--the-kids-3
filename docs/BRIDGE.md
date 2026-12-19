@@ -61,4 +61,4 @@ names a Cosmos address. The metadata is already public in the shape both cw721 a
 - **Liquidity costs money.** A pool needs both dukáty and the other coin (USDT, WBNB). Where that comes from is a DAO vote.
 - **Not built:** the chain, the contracts, the multisig, the bridge, the pools. Each needs its own tests and an outside review before mainnet.
 
-Signed for the founding: RTPP 🙏❤️
+Signed for the founding: R.P.T.P 🙏❤️

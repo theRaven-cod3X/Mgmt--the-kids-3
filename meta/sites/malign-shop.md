@@ -51,4 +51,4 @@ Adults select the bookshop through Mars. The choice is self-declared. A fragment
 
 Hard limits that stay: kids never see a price or a money word; nothing a child writes is sent by the page; the shop's catalogue always matches the game's.
 
-RTPP 🙏❤️
+R.P.T.P 🙏❤️

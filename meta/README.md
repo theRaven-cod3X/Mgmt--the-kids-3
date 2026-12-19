@@ -30,7 +30,7 @@ This folder holds the business and product analysis of VIOLET NIGHT and its site
 - **After each release** (0.1, 0.2, 0.3 and on), re-score every site, refresh the SWOT's weaknesses, and move done items out of `analysis/GAP.md`.
 - **Worries and promises** go in `future-project-x/README.md`, which the coordinator keeps. Link to it; do not copy it here.
 - **Market and legal statements** stay marked as general knowledge or estimates until someone checks them. Never present a guess as a statistic.
-- **Never write the owner's real name, birth year, home city or any other personal detail.** Sign as RTPP 🙏❤️.
+- **Never write the owner's real name, birth year, home city or any other personal detail.** Sign as R.P.T.P 🙏❤️.
 - **The second repository** (the-home) keeps a copy of this folder. After changing a file here, copy it there and keep the one-line note at its top.
 
-RTPP 🙏❤️
+R.P.T.P 🙏❤️

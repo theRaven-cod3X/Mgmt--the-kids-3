@@ -485,7 +485,7 @@ describe('the community looks like Pip\'s pages', () => {
     }
   });
 
-  test('Pip is drawn as in the game, and the footer gets RTPP\'s own wolf, inline', { skip: noBash }, () => {
+  test('Pip is drawn as in the game, and the footer gets R.P.T.P\'s own wolf, inline', { skip: noBash }, () => {
     const header = read(path.join(THEME, 'common', 'header.html'));
     assert.ok(header.includes('M368 300 V262 A32 32 0 0 1 432 262 V300 L421.3 292 L410.7 300 L400 292 L389.3 300 L378.7 292 Z" fill="#F4F6FA"'));
     assert.ok(read(path.join(REPO, 'playground', 'life-toy.js')).includes('M368 300 V262 A32 32 0 0 1 432 262 V300'));
@@ -493,7 +493,7 @@ describe('the community looks like Pip\'s pages', () => {
     const template = path.join(THEME, 'common', 'footer.html');
     const footer = call('render_forum_footer', template, path.join(REPO, 'public', 'wolf.svg'), 'wiki.gameoflife.digital');
     assert.equal(footer.status, 0, footer.stderr);
-    assert.ok(footer.stdout.includes(`<span class="gol-sign">${wolf} RTPP 🙏❤️</span>`));
+    assert.ok(footer.stdout.includes(`<span class="gol-sign">${wolf} R.P.T.P 🙏❤️</span>`));
     assert.match(footer.stdout, /href="https:\/\/wiki\.gameoflife\.digital\/wiki\/Charter"/);
     assert.doesNotMatch(footer.stdout, /@@|<!-- wolf -->/);
     const noWiki = call('render_forum_footer', template, path.join(REPO, 'public', 'wolf.svg'), '');
@@ -531,7 +531,7 @@ describe('the community looks like Pip\'s pages', () => {
     assert.match(php, /'localBasePath' => '\/opt\/wiki\/look'/);
     assert.match(php, /'styles' => \[ 'Common\.css' \]/);
     assert.match(php, /\$out->addModuleStyles\( \[ 'ext\.golLook' \] \)/);
-    assert.match(php, /'class' => 'gol-sign' \], 'RTPP 🙏❤️'/);
+    assert.match(php, /'class' => 'gol-sign' \], 'R.P.T.P 🙏❤️'/);
     // the wolf reaches the wiki as a data: picture inside the CSS, which the wiki's Content-Security-Policy allows
     const caddy = call('render_wiki_caddy', 'wiki.gameoflife.digital', '/opt/wiki', '/run/php/wiki-fpm.sock').stdout;
     assert.match(caddy, /img-src 'self' data:/);

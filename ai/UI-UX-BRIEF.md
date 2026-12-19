@@ -2,7 +2,7 @@
 
 Written by Claude on 16 December 2026 at the owner's request, for the next agent who polishes the look and the
 journeys of Violent Night. It is meant to be enough on its own: read it top to bottom before you open a file. Every
-fact here comes from this repository; where a file says more, the file wins. The owner signs as **RTPP 🙏❤️**.
+fact here comes from this repository; where a file says more, the file wins. The owner signs as **R.P.T.P 🙏❤️**.
 Never write, guess or ask for the owner's real name, e-mail or birth year, and never ask for passwords, keys or seed
 words.
 
@@ -45,7 +45,7 @@ Inside the repository, the parts a UI agent touches:
 | `playground/` | malign.me (garden), malign.tech (workshop), malign.shop and `shop.*` (shop), the talk corners | English only, keeps and sends nothing (the garden's *Keep this world* is the one exception) |
 | `scripts/` | Generators: `heroes.mjs` (hero and muse pages), `community-demo.mjs` (forum rooms, guide tables, patron pages, every `<details class="views">`), `roadmap.mjs`, `handbook.mjs`, `wolf.mjs` | Generated pages are never edited by hand |
 | `deploy/forum-theme/`, `deploy/wiki/` | The hand-drawn look of the forum and the wiki | Never run on a real Discourse or MediaWiki yet |
-| `brand/` | The wolf (RTPP's mark, drawn in cells), the raven, the dukát | Written by scripts; never redraw by hand |
+| `brand/` | The wolf (R.P.T.P's mark, drawn in cells), the raven, the dukát | Written by scripts; never redraw by hand |
 
 ---
 
@@ -127,7 +127,7 @@ Rules to hold in every design (from `ai/RULES.md` and `AGENTS.md`):
   He is kind, curious, a bit chaotic, honest about his ups and downs. When he speaks through ChatGPT he says he is an AI.
 - **Beep** is the game's AI opponent: a robot. **A robot always means an AI**, anywhere in the UI.
 - **The Raven** is the owner's voice in the mythic letters (to Odin, Gaia and the patrons). **The wolf**, drawn in
-  cells by `scripts/wolf.mjs`, is RTPP's mark in the footers.
+  cells by `scripts/wolf.mjs`, is R.P.T.P's mark in the footers.
 
 ### Colours (the game's own, `public/styles.css`; Pip's sites copy them in `playground.css` and `shell.css`)
 
@@ -174,7 +174,7 @@ wide green *Next* on the right, and a locked arrow says what it waits for.
 
 ### The openings and the credits
 
-- Every one of Pip's sites opens with a title card: **"RTPP presents · Violent Night · the place"**, with Pip's ship.
+- Every one of Pip's sites opens with a title card: **"R.P.T.P presents · Violent Night · the place"**, with Pip's ship.
   A tap ends it. After a flight between places, a short **landing card** shows the trip instead (`#landed-<n>`).
   Nothing remembers whether the opening was seen, so it plays on every direct visit (a reading of Claude's that the
   owner may change).
@@ -334,4 +334,4 @@ how severe it is, and the fix you propose. **Report them to the owner before fix
   any kind; anything sent from the kids' or teens' pages; a likeness of a real person; the words Olympic, Olympiad,
   torch, flame or rings.
 
-*Signed for the owner: RTPP 🙏❤️*
+*Signed for the owner: R.P.T.P 🙏❤️*

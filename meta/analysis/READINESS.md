@@ -11,10 +11,10 @@ Only the owner can do these. Each is marked **(owner-only: ...)** below. **No si
 | **DNS** | Finish registering gameoflife.digital; A records (and www) for gameoflife.digital, malign.io, malign.me, malign.tech, malign.shop; later `forum` and `wiki`. |
 | **Server** | An EU VPS (4 GB or more once the forum comes); run `deploy/vps-setup.sh`; put the Google sign-in, Turnstile and OpenAI keys in `/etc/game/game.env`, with an `ADMIN_TOKEN` of 24+ characters (the setup script makes one; without it the review of reports stays off). Accept OpenAI's DPA with the standard contractual clauses before setting `OPENAI_API_KEY`. If Firestore is used, deploy `firebase/firestore.indexes.json`. |
 | **Phones** | Walk the release checklist on real phones and tablets; bring real testers (children with guardians, teenagers, older adults, a screen-reader user). |
-| **Privacy mailbox** | Create privacy@gameoflife.digital and read it. The notice already names RTPP and that address. |
+| **Privacy mailbox** | Create privacy@gameoflife.digital and read it. The notice already names R.P.T.P and that address. |
 | **Discussions switch** | Turn on GitHub Discussions with Q&A, Ideas and Polls (Settings, General, Features, Discussions). This session could not. |
 | **Forum server** | An SMTP account with a signed data processing agreement, DNS for forum and wiki, the first run of `deploy/community-setup.sh`, the forum's legal settings and the wiki's text licence; then `COMMUNITY_OPEN` and both `OPEN` switches set to `true`. |
-| **Legal checks** | A lawyer's look at the privacy notice (is the pseudonym RTPP enough as the controller's name?), the reports flow, the licence and the names (trademarks); MiCA before anything has value. |
+| **Legal checks** | A lawyer's look at the privacy notice (is the pseudonym R.P.T.P enough as the controller's name?), the reports flow, the licence and the names (trademarks); MiCA before anything has value. |
 
 ## Summary
 
@@ -38,7 +38,7 @@ Only the owner can do these. Each is marked **(owner-only: ...)** below. **No si
 | *Bigger and slower* (`?slow=1`), and the Seniors path to it | `public/app.js`, `public/styles.css` (`html.slow`), `test/playground.test.js` |
 | The season line on every site | `season.js` in `public/`, `crossroads/`, `playground/`; `test/season.test.js`, `test/places.test.js` |
 | *Pip's twelve stations*, a sticker book for worlds; the result's streak badge removed | `public/stations.js`, `test/stations.test.js`; `public/app.js` |
-| The privacy notice naming RTPP and privacy@gameoflife.digital, the processors, keeping times and rights | `PRIVACY_CONTACT` in `public/config.js`, the About page in `public/app.js`, `docs/MANUAL.md` section 5 |
+| The privacy notice naming R.P.T.P and privacy@gameoflife.digital, the processors, keeping times and rights | `PRIVACY_CONTACT` in `public/config.js`, the About page in `public/app.js`, `docs/MANUAL.md` section 5 |
 | Community pages say *opening soon* until the forum runs | `COMMUNITY_OPEN` and `OPEN` set to `false`; `test/community-pages.test.js`, `test/places.test.js` |
 | Under 13 sent to Pip's garden, 13 to 17 to the workshop | `public/app.js`, `docs/MANUAL.md` section 4 |
 | Garden: animal seeds and sticker sheet; workshop: twelve station puzzles; shop: sticker picker; journey: *Which animal comes next?*; crossroads: small-phone layout | `playground/animals.js`, `playground/stations.js`, `playground/shop.js`, `crossroads/next-animal.js`, `crossroads/crossroads.css`; `test/places.test.js` |
@@ -52,7 +52,7 @@ Only the owner can do these. Each is marked **(owner-only: ...)** below. **No si
 **10 / 10 means:**
 - Live over HTTPS; a game played and shared from two real phones on mobile data.
 - Google sign-in, Turnstile and OpenAI each tried live and working; OpenAI's DPA accepted first.
-- The privacy notice names RTPP and privacy@gameoflife.digital, every processor, and the 14-day backups; the mailbox is read.
+- The privacy notice names R.P.T.P and privacy@gameoflife.digital, every processor, and the 14-day backups; the mailbox is read.
 - A report button and removal for gallery drawings and public names, with a person who answers, and the maker told why (DSA Art. 17).
 - WCAG 2.1 AA: keyboard play everywhere, a real screen-reader pass, contrast and target sizes checked.
 - Every sentence in all 34 languages, with a test that fails on a missing one.
@@ -65,7 +65,7 @@ Only the owner can do these. Each is marked **(owner-only: ...)** below. **No si
 | --- | --- | --- | --- |
 | Report button and removal | +0.25 | Coding agents | verified (`test/reports.test.js`) |
 | Keyboard play of the rounds | +0.25, to 7.5 | Coding agents | verified (`docs/MANUAL.md` section 1) |
-| Privacy notice with RTPP and privacy@gameoflife.digital, processors named | (needed for going live) | Coding agents (text); mailbox (owner-only: privacy mailbox) | verified (text); blocked (mailbox) |
+| Privacy notice with R.P.T.P and privacy@gameoflife.digital, processors named | (needed for going live) | Coding agents (text); mailbox (owner-only: privacy mailbox) | verified (text); blocked (mailbox) |
 | Translation pass in 34 languages | +0.5, to 8 | Coding agents | in progress (merged before the commit) |
 | Live with keys, two real phones | +0.5, to 8.5 | Founder (owner-only: DNS, server, phones), coding agent on hand | blocked |
 | Screen-reader pass, contrast, targets | +0.5, to 9 | Coding agents, a screen-reader user (owner-only: phones) | proposed |
@@ -163,4 +163,4 @@ The kids' sticker picker was built on 15 December (`test/places.test.js`); it ma
 2. Write the new score in the summary table and in the site's file under `sites/`.
 3. Carry any step not done to the next release with an owner, as the roadmap does. Never mark unfinished work done.
 
-RTPP 🙏❤️
+R.P.T.P 🙏❤️

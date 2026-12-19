@@ -40,7 +40,7 @@ Then `../docs/MANUAL.md` (the human manual). Its section 5 is the privacy promis
 | `deploy/` | The VPS: `vps-setup.sh` (one command for all five domains), `HOSTINGER.md` (the guide), deploy and backup tools, `game.env.example` | |
 | `scripts/` | `sign-tags.mjs` (signed books: prepare and record on the server, sign offline), `tags.mjs` (batch codes), `site.mjs` (move the site address), `handbook.mjs`, `untranslated.mjs` | |
 | `brand/raven/` | The Raven's profile picture, Odin's notes, a ready GitHub profile page | |
-| `brand/wolf/`, `scripts/wolf.mjs` | RTPP's wolf, drawn in cells: the mark in every footer (the script writes all its copies) | |
+| `brand/wolf/`, `scripts/wolf.mjs` | R.P.T.P's wolf, drawn in cells: the mark in every footer (the script writes all its copies) | |
 | `public/traits.js` | World facts: what a finished world did (generations, ending, peak, territory, patterns, badges). About worlds, never people | |
 | `public/stations.js` | *Pip's twelve stations* (`#stations`): the sticker book, one station per roadmap stage, earned by a world's facts; stickers stay on the device, no streaks. Also `seasonWords()`, the season line translated | gameoflife.digital |
 | `public/reports.js` | Reports (DSA Art. 16): the reasons, limits and receipt format (`R-XXXXXXXX`) shared by the server (`/api/reports`, owner review with `ADMIN_TOKEN`, hiding after 3 different reporters) and the game's report card | gameoflife.digital |
@@ -65,4 +65,4 @@ Then `../docs/MANUAL.md` (the human manual). Its section 5 is the privacy promis
 7. **No veto for anyone; one member, one vote.** Change the Charter's text and its code together; never touch Part I.
 8. **Colours:** continue = bold solid green with white words; cancel, end or leave = wine background, dark red border, white words. Orange = in progress.
 9. **Secrets** only in `/etc/game/game.env` on the server. Never in git, never in chat. Never ask for passwords.
-10. **The owner:** never write or guess his real name; sign for him as **RTPP 🙏❤️**. He writes in English with dictation slips: read for meaning, and ask one short question when a wrong guess would cost much. Commit and push only when he asks (he usually does).
+10. **The owner:** never write or guess his real name; sign for him as **R.P.T.P 🙏❤️**. He writes in English with dictation slips: read for meaning, and ask one short question when a wrong guess would cost much. Commit and push only when he asks (he usually does).

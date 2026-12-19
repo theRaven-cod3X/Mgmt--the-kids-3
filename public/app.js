@@ -2698,7 +2698,7 @@ const pages = {
         link(t('Credits'), '#credits'), el('span', { text: t('Reached: {n} of {m}', { n: reached, m: living.length }) }),
         link(t('Pip’s music'), SITES.crossroads + '/music.html#view-' + (store.slow() ? 'seniors' : 'adults')),
       ]),
-      el('small', { class: 'heroes-note', text: note + ' RTPP 🙏❤️' }), reader,
+      el('small', { class: 'heroes-note', text: note + ' R.P.T.P 🙏❤️' }), reader,
     ], 'heroes');
   },
 

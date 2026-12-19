@@ -86,7 +86,7 @@ Status words: **verified** (built, with tests or recorded checks in the reposito
 | Season line on every page | verified | `season.js` (one file in `public/`, `crossroads/`, `playground/`), `test/season.test.js` |
 | *Pip's twelve stations*, a sticker book for worlds (`#stations`) | verified | `public/stations.js`, `test/stations.test.js`: earned by a world's facts, on the device, no streaks, no timers |
 | The result's ×N streak badge | removed (15 Dec) | It broke the "no streaks" rule (`ai/RULES.md`) |
-| Privacy notice: RTPP and privacy@gameoflife.digital, processors, keeping times, rights | verified (text) | `PRIVACY_CONTACT` in `public/config.js`, the About page in `public/app.js`, `docs/MANUAL.md` section 5. The mailbox is owner-only: blocked |
+| Privacy notice: R.P.T.P and privacy@gameoflife.digital, processors, keeping times, rights | verified (text) | `PRIVACY_CONTACT` in `public/config.js`, the About page in `public/app.js`, `docs/MANUAL.md` section 5. The mailbox is owner-only: blocked |
 | Community card shows *opening soon* until the forum runs | verified | `COMMUNITY_OPEN = false` in `public/config.js`, `test/community-pages.test.js` |
 | Translation pass (all 34 languages) | in progress | 332 sentences; merged before the commit; machine-quality, wants native review |
 | Way out for a forgotten PIN | proposed | Owner decides first |
@@ -180,7 +180,7 @@ Priority: **P0** before 25 December; **P1** before 6 February; **P2** before the
 | P0 | all | Domain registration, DNS for all domains and www *(F)* | Founder | blocked |
 | P0 | all | VPS setup run, keys on the server *(F)* | Founder, agent | blocked |
 | P0 | gameoflife.digital | DSA report button and removal | Agents | verified |
-| P0 | gameoflife.digital | Privacy notice: RTPP and privacy@gameoflife.digital; processors named; backups line | Agents | verified |
+| P0 | gameoflife.digital | Privacy notice: R.P.T.P and privacy@gameoflife.digital; processors named; backups line | Agents | verified |
 | P0 | gameoflife.digital | The privacy@gameoflife.digital mailbox, read *(F)* | Founder | blocked |
 | P0 | gameoflife.digital | `ADMIN_TOKEN` of 24+ characters in `/etc/game/game.env` *(F)* | Founder | blocked (with the server) |
 | P0 | gameoflife.digital | OpenAI's DPA with SCCs accepted before `OPENAI_API_KEY` is set *(F)* | Founder | blocked |
@@ -213,4 +213,4 @@ Priority: **P0** before 25 December; **P1** before 6 February; **P2** before the
 | P2 | gameoflife.digital | Minimum drawing size; reward for hard calls; medal rules | Agents, community | proposed |
 | P2 | all | Native-speaker review of the main languages *(F finds reviewers)* | Founder, translators | proposed |
 
-RTPP 🙏❤️
+R.P.T.P 🙏❤️

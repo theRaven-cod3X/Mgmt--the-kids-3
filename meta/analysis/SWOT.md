@@ -16,7 +16,7 @@ Strengths and weaknesses are about the project as it is. Opportunities and threa
 | Zero runtime dependencies, one server, strict types, 279 tests, pull-based deploys with rollback. | The leaderboard is a toy: Life can be computed in advance, so prediction skill cannot be proven. |
 | A warm, consistent story (Pip, Beep, Mars to Earth, the zodiac journey) across five sites. | Revenue lines are all "coming soon": no books' text, no store, no confirmed prices. |
 | Open source, public from the start, with contribution forms ready. | The names carry risk (see threats), and the project has many names: Violent Night, Silent Night X, Fangoria, the Game of Life, malign. |
-| The EU's launch minimums are in the code: a DSA report path with receipts, a privacy notice naming RTPP, privacy@gameoflife.digital and every processor, keyboard play. | The DSA's statement of reasons to the maker (Art. 17) is not built, and the owner's review of reports is API-only. |
+| The EU's launch minimums are in the code: a DSA report path with receipts, a privacy notice naming R.P.T.P, privacy@gameoflife.digital and every processor, keyboard play. | The DSA's statement of reasons to the maker (Art. 17) is not built, and the owner's review of reports is API-only. |
 | Play everywhere that breaks no rule: the season line, *Pip's twelve stations*, animal seeds and stickers, station puzzles, *Which animal comes next?*; no streaks (the result's streak badge was removed). | |
 
 | Opportunities | Threats |
@@ -112,4 +112,4 @@ Strengths and weaknesses are about the project as it is. Opportunities and threa
 | Printed books and postcards as Christmas gifts that carry the game (general knowledge of gift seasons). | Consumer law, VAT and returns once selling starts. |
 | Signed copies as collectors' items tied to the founding story. | A 5,000,000 USD price per signed copy may be read as a joke or as speculation, and an NFT tie-in brings MiCA questions. |
 
-RTPP 🙏❤️
+R.P.T.P 🙏❤️

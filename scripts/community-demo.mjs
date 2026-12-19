@@ -90,7 +90,7 @@ const patronPage = (p) => `<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${esc(p.title)}</title>
 <meta name="description" content="${esc(p.description)}">
-<meta name="author" content="RTPP">
+<meta name="author" content="R.P.T.P">
 <meta name="theme-color" content="#1F5FA8">
 <link rel="icon" href="icons/favicon-32.png" type="image/png">
 <link rel="stylesheet" href="styles.css">
@@ -110,7 +110,7 @@ const patronPage = (p) => `<!doctype html>
 ${p.body}
   <footer class="demo-foot">
     <p>The patrons are figures of the old Greek stories, chosen in the DAO’s Charter to watch over a field. A patron is a story, not a member: no patron has a vote. Nothing on this page is sent anywhere.</p>
-    <p class="codes-sign"><img class="wolf" src="wolf.svg" width="44" height="44" alt="A wolf’s head drawn in square cells, RTPP’s mark"> RTPP 🙏❤️</p>
+    <p class="codes-sign"><img class="wolf" src="wolf.svg" width="44" height="44" alt="A wolf’s head drawn in square cells, R.P.T.P’s mark"> R.P.T.P 🙏❤️</p>
   </footer>
 </main>
 ${views('guide')}
@@ -150,7 +150,7 @@ const onePatron = (seat, i) => {
   <section class="p-box p-letter" aria-labelledby="letter-title">
     <h2 id="letter-title">A letter, from one myth to another</h2>
     <p>${esc(pat.letter)}</p>
-    <p class="p-from">— the Raven, RTPP 🙏❤️</p>
+    <p class="p-from">— the Raven, R.P.T.P 🙏❤️</p>
   </section>
   <section class="p-box" aria-labelledby="room-title">
     <h2 id="room-title">${room.icon} The room</h2>

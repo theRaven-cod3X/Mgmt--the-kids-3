@@ -4,7 +4,7 @@
 
 *Long live democracy. Long live the play. Long live Cosmos.*
 
-*Made with love, RTPP* 🙏❤️
+*Made with love, R.P.T.P* 🙏❤️
 
 A small game about guessing the future. You draw, you make a prophecy, and Beep, the game's AI, bets the other way. Then the board plays itself out, and Pip, a little ghost with antennae, tells you how your world went. Whatever happens, you walk away with a mosaic that nobody else has.
 
@@ -295,7 +295,7 @@ Age is self-declared. A link or a view preference cannot prove age. The check cr
 
 ## 5. What the game knows about you
 
-**Who answers for your data.** The controller is **RTPP**, who makes this game. Write to **privacy@gameoflife.digital** about your data, your rights or a report. Both are one setting, `PRIVACY_CONTACT` in `public/config.js`, which the About page shows.
+**Who answers for your data.** The controller is **R.P.T.P**, who makes this game. Write to **privacy@gameoflife.digital** about your data, your rights or a report. Both are one setting, `PRIVACY_CONTACT` in `public/config.js`, which the About page shows.
 
 **Kept on your device only**
 
@@ -564,7 +564,7 @@ public/          the game, as the browser loads it
   codes.html     the page for grown-ups that makes and reads tags (codes.js, codes.css); it stands outside the game
   traits.js      world facts: what a finished world did, measured from its run (also used by the server)
   pip-help.js    Pip needs help: Pip in the corner, nearly on Earth, and the card of games (the same file in crossroads/ and playground/)
-  wolf.svg       RTPP's wolf in cells, written by scripts/wolf.mjs
+  wolf.svg       R.P.T.P's wolf in cells, written by scripts/wolf.mjs
   styles.css     the look
 server/
   server.js      the site and the API
@@ -589,7 +589,7 @@ playground/      malign.me, malign.tech, malign.shop: Pip's garden, workshop and
                  animals.js (the twelve animals drawn in cells) and stations.js (the workshop's puzzles); world.js, garden-board.js
                  and garden-saves.js are the garden's growing world. They send nothing; only a world the child keeps stays
                  on the device
-brand/           the Raven's profile picture, and RTPP's wolf
+brand/           the Raven's profile picture, and R.P.T.P's wolf
 docs/            this manual, HANDBOOK.md (every button, explained), CHARTER.md, CHAIN.md, roadmap/ (the roadmap and the zodiac
                  presets) and the README's pictures
 .github/workflows/android.yml   builds the APK and the Google Play bundle on GitHub

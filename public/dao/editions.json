@@ -1,6 +1,19 @@
 {
-  "latest": "ef57faa0b8df",
+  "latest": "1866d0487f43",
   "editions": [
+    {
+      "edition": "1866d0487f43",
+      "date": "2026-12-19",
+      "file": "the-dao-book-1866d0487f43.pdf",
+      "sha256": "21fb5f2f5d49fe434d27ff082e6d4d3a2cd4e552f13d10e1a56c51926b254131",
+      "pages": 24,
+      "sources": [
+        "docs/CHARTER.md",
+        "docs/TOKENOMICS.md",
+        "docs/CHAIN.md"
+      ],
+      "changes": "The founder's signature now reads R.P.T.P, and the project is called PIP the Bot LLM (19 December 2026). Nothing else changed."
+    },
     {
       "edition": "ef57faa0b8df",
       "date": "2026-12-16",
