@@ -10,6 +10,7 @@ The handover prompt the owner gives you is in [NEXT-PROMPT.md](NEXT-PROMPT.md). 
 | [RULES.md](RULES.md) | Hard rules that must never break, and the EU law checklist |
 | [HANDOVER.md](HANDOVER.md) | What was built, in what order, the decisions already made, and **the next steps** |
 | [CONVERSATION.md](CONVERSATION.md) | Where the conversation log went (kept privately) |
+| [HANDOVER-2026-12-19-RENAME-AND-PRIVACY.md](HANDOVER-2026-12-19-RENAME-AND-PRIVACY.md) | The rename to PIP the Bot LLM, the R.P.T.P signature, the history rewrite: what changed, what was kept on purpose, what is open |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Code map, data flows, API, storage, chain, app, tests |
 | [SECURITY.md](SECURITY.md) | What protects the game, the review of 14 Dec 2026 and what is still open |
 | [FUTURE.md](FUTURE.md) | Prompts for later: things asked for but not built |

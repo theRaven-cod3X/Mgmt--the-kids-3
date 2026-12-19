@@ -5470,7 +5470,7 @@ const WORDS = {
   "no longer on record": "nicht mehr verzeichnet",
   "cannot be asked right now": "kann gerade nicht abgefragt werden",
   "Reports sent from this device": "Meldungen von diesem Gerät",
-  "The PIP the Bot LLM DAO": "Die Violet-Night-DAO",
+  "The PIP the Bot LLM DAO": "Die PIP-the-Bot-LLM-DAO",
   "Waiting for your wallet…": "Warte auf deine Wallet…",
   "The wallet did not sign. Nothing changed.": "Die Wallet hat nicht unterschrieben. Nichts hat sich geändert.",
   "You are a member as {name}, since {date}.": "Du bist Mitglied als {name}, seit {date}.",

@@ -188,3 +188,10 @@ the patrons' turning bar running 9 px off a 320 px screen, and targets under 44 
 Mars and the journey footers, Mars's foot links, the forum's room links, the guide's side links, the codes and books
 links). Left open: the roadmap's twelve station marks in the SVG are 27 to 30 px; the workshop's 16 by 16 board is
 16 px a square at 320 px (the board itself would need a zoom); nobody has tried a real phone or screen reader yet.
+
+## 19 December 2026: PIP the Bot LLM, R.P.T.P and the history rewrite
+
+The owner renamed the project (PIP the Bot LLM) and the signature (R.P.T.P), asked that nothing about the author
+leak, and chose to rewrite the public history in place. Done on branch `claude/project-thread-lau5jx` and on every
+branch's history. Everything, including what was kept on purpose and what is left for the owner, is in
+[../HANDOVER-2026-12-19-RENAME-AND-PRIVACY.md](../HANDOVER-2026-12-19-RENAME-AND-PRIVACY.md).

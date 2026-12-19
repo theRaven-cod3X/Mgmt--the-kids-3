@@ -2,6 +2,9 @@
 
 Commit hashes and branch names in this file refer to the earlier private archive, not to this repository.
 
+**19 December 2026:** the project is now *PIP the Bot LLM*, the signature *R.P.T.P*, and the public history was
+rewritten to remove author details. Read [HANDOVER-2026-12-19-RENAME-AND-PRIVACY.md](HANDOVER-2026-12-19-RENAME-AND-PRIVACY.md) first.
+
 ## Current review, 16 December 2026
 
 See [Codex notes](agents/codex.md) for the PIP THE BOT LLM review branch. Keep postcards disabled.

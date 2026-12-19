@@ -46,7 +46,7 @@ runtime dependencies, no build step, and the kids' and teens' pages keep and sen
 The block below is 9,707 characters, under Lovable's 10,000-character limit. Paste only what is inside the box.
 
 ````text
-YOU ARE A DESIGN STUDIO FOR "VIOLENT NIGHT". YOU MAKE PROTOTYPES, NOT THE PRODUCT.
+YOU ARE A DESIGN STUDIO FOR "PIP THE BOT LLM". YOU MAKE PROTOTYPES, NOT THE PRODUCT.
 
 1. PROJECT
 PIP the Bot LLM is a Conway's Game of Life prediction game: draw a tiny world of square cells, prophesy whether life goes on or dies out, play against Beep, the game's AI. Pip is a little white ghost from Mars who flew his saucer to Earth to play with us; he hovers just above it and cannot land alone. The maker signs as R.P.T.P. All sites are plain HTML, CSS and JS: no framework, no build step.
