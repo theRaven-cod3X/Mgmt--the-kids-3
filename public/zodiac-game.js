@@ -1,12 +1,12 @@
 // Pip's portable zodiac game. The calendar input lives only in the open picker.
-// Only a pair of small indices can leave this module, on a deliberate button press.
+// Wearing a badge sends two small indices to its owner. Finishing the wheel reports only its score.
 import { animalIndex, lunarNewYear, signIndex, validDate } from './zodiac-calendar.js';
 
 /** @typedef {{ animal: number, sign: number | null }} ZodiacBadge */
 /** @typedef {{ name: string, emoji: string }} Animal */
 /** @typedef {(s: string, values?: Record<string, unknown>) => string} Translate */
 /** @typedef {{ animals: Animal[], pip: string, t?: Translate, locale?: string, current?: ZodiacBadge | null,
- * persistent?: boolean, wear?: (badge: ZodiacBadge | null) => void }} Options */
+ * persistent?: boolean, wear?: (badge: ZodiacBadge | null) => void, onScore?: (game: string, score: number) => void }} Options */
 
 /** @param {unknown} value @returns {ZodiacBadge | null} */
 export function safeBadge(value) {
@@ -63,7 +63,7 @@ let dismiss = () => {};
 export function closeZodiac() { dismiss(); }
 
 /** @param {Options} options */
-export function zodiacCard({ animals, pip, t = english, locale = 'en', current, persistent, wear }) {
+export function zodiacCard({ animals, pip, t = english, locale = 'en', current, persistent, wear, onScore }) {
   const title = t('Which zodiac animal are you?');
   let badge = safeBadge(current);
   const card = button('z-card', title, open);
@@ -232,7 +232,7 @@ export function zodiacCard({ animals, pip, t = english, locale = 'en', current, 
       const challenge = el('div', 'z-challenge');
       panel.replaceChildren(result, toggle, el('small', 'z-private', persistent ? t('Only on this device') : t('Only for this visit')),
         challenge, button('z-restart', t('Try again'), picker), button('z-done', t('Done'), end));
-      play(challenge, animals, animal, t);
+      play(challenge, animals, animal, t, onScore);
       focus(reveal);
     }
     if (badge) show(badge);
@@ -242,9 +242,10 @@ export function zodiacCard({ animals, pip, t = english, locale = 'en', current, 
 }
 
 /** Walk three steps around the wheel, starting with the player's own animal.
- * @param {HTMLElement} host @param {Animal[]} animals @param {number} start @param {Translate} t */
-function play(host, animals, start, t) {
-  let wins = 0;
+ * @param {HTMLElement} host @param {Animal[]} animals @param {number} start @param {Translate} t
+ * @param {Options['onScore']} [onScore] */
+function play(host, animals, start, t, onScore) {
+  let wins = 0, mistakes = 0;
   const progress = el('div', 'z-progress');
   const question = el('p', 'z-prompt');
   const answers = el('div', 'z-answers');
@@ -255,8 +256,10 @@ function play(host, animals, start, t) {
     progress.replaceChildren(...[0, 1, 2].map(n => icon(n < wins ? '★' : '☆')));
     const from = (start + wins) % 12;
     if (wins === 3) {
-      question.textContent = t('You won');
-      answers.replaceChildren(button('z-replay', t('Replay'), () => { wins = 0; round(); }));
+      const score = Math.max(10, 100 - mistakes * 10);
+      question.textContent = t('You won') + ' · ' + t('Score') + ' ' + score;
+      answers.replaceChildren(button('z-replay', t('Replay'), () => { wins = mistakes = 0; round(); }));
+      onScore?.('zodiac', score);
     } else {
       const current = animals[from];
       question.textContent = current.emoji + ' ' + current.name + ' · ' + t('Which animal comes next?');
@@ -268,7 +271,9 @@ function play(host, animals, start, t) {
       }
       answers.replaceChildren(...options.map(i => {
         const choice = button('z-animal', animals[i].name, () => {
+          if (!choice.isConnected || wins === 3) return;
           if (i !== next) {
+            mistakes++;
             const hint = animals[next];
             status.textContent = t('Try again') + ' · ' + hint.emoji + ' ' + hint.name;
             choice.classList.add('z-miss');

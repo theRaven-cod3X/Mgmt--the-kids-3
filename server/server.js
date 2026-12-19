@@ -33,6 +33,7 @@ import { createOtherVoice } from './other-voice.js';
 import { suggestNickname } from '../public/nickname.js';
 import { REPORT_KINDS, REPORT_REASONS, REPORT_REF, REPORT_STATUSES, REPORTS_TO_HIDE, REPORT_KEEP_DAYS, REPORT_STATEMENT_MAX, cleanWords, nameKey } from '../public/reports.js';
 import { handleFor, TAG } from '../public/handle.js';
+import { isScoreGame, scoreFromEntry, validScore } from '../public/game-scores.js';
 import { addressBytes, withPrefix } from '../public/bech32.js';
 import { createSqliteStore } from './storage/sqlite.js';
 import { createNicknameAi, createNicknameGate } from './nickname.js';
@@ -689,7 +690,8 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
       }
       const tag = String(req.headers['x-player-tag'] || '');
       if (!TAG.test(tag)) return send(res, 400, { error: 'Not a player tag.' });
-      return send(res, 200, { erased: await store.erasePlayer(tag) });
+      // The legacy tag-only request may erase Life games, never an account's arcade scores.
+      return send(res, 200, { erased: await store.erasePlayer(tag, false) });
     }
 
     // A player number, handed out before the player is made: 0_123456. Never the same twice.
@@ -860,7 +862,9 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
         generations: g.generations, levels: g.levels, team: g.team, level: g.level, size: g.size, parent: g.parentId, ageGroup: g.ageGroup, value: g.value,
         wallet: g.wallet, public: g.isPublic, name: g.publicName, proof: g.proof,
         ...(g.worldFacts ? { worldFacts: g.worldFacts, measurements: measurements.get(g.id) } : {}), ...(g.profileVersion ? { profileVersion: g.profileVersion } : {}) }));
-      return send(res, 200, { format: 'violent-night-account/v1', exportedAt: now().toISOString(), pipAllowance: pip.balance(a.id), gamingProfile: summary,
+      const scores = await store.arcadeScoresOf(a.id);
+      const arcadeScores = Object.fromEntries(Object.entries(scores).filter(([game, score]) => validScore(game, score)));
+      return send(res, 200, { format: 'violent-night-account/v1', exportedAt: now().toISOString(), pipAllowance: pip.balance(a.id), gamingProfile: summary, arcadeScores,
         account: { userId: a.userId, human: a.human, humanAt: a.humanAt, signsInWith: a.mfa, team: a.team ?? null, wallet: a.wallet ?? null, createdAt: a.createdAt, lastAt: a.lastAt },
         ...(preview ? { worldPreview: preview } : {}),
         games, dao: profile ? { address: profile.address, handle: profile.handle, name: profile.name, publicKey: profile.publicKey, joinedAt: profile.joinedAt } : null,
@@ -882,6 +886,52 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
       // A nickname that reports hid, or the owner removed, is not approved again while it stays so.
       if (verdict.ok && verdict.name && (await hiddenNow()).names.has(nameKey(verdict.name))) return send(res, 200, { ok: false, reason: 'reported', suggestion: suggestNickname() });
       return send(res, 200, verdict);
+    }
+
+    // Pip's games have separate, opt-in personal bests. Only a generated handle and score leave the server.
+    if (parts[1] === 'scores') {
+      const game = parts[2];
+      if (!isScoreGame(game) || url.pathname !== '/api/scores/' + game) return send(res, 404, { error: 'Not found.' });
+      if (url.search || req.headers['x-player-tag'] !== undefined || req.headers['x-delete-token'] !== undefined) {
+        return send(res, 400, { error: 'Scores do not need player details.' });
+      }
+      if (req.method === 'GET') {
+        // Stores order by best score first, then by tag so ties remain stable.
+        const rows = await store.arcadeLeaders(game, 20);
+        const players = rows.filter(r => typeof r.tag === 'string' && TAG.test(r.tag) && validScore(game, r.score))
+          .slice(0, 20).map(r => ({ handle: handleFor(r.tag), score: r.score }));
+        return send(res, 200, { players });
+      }
+      if (req.method !== 'POST' && req.method !== 'DELETE') return send(res, 405, { error: 'Method not allowed.' });
+      // adultSurface already verified any supplied Origin. Even local tools must send one for these writes.
+      if (!origin) return send(res, 403, { error: 'Use the adult game to share scores.' });
+      if (tooMany(req)) return send(res, 429, { error: 'Too many requests. Try again in a minute.' });
+      if (!req.headers.authorization) return send(res, 401, { error: 'Not signed in.' });
+      let body;
+      if (req.method === 'POST') {
+        if (!/^application\/json(?:;|$)/i.test(req.headers['content-type'] || '')) return send(res, 415, { error: 'Expected JSON.' });
+        body = await adultBody(req, res);
+        if (!body) return;
+      } else if (req.headers['transfer-encoding'] || (req.headers['content-length'] || '0') !== '0') {
+        return send(res, 400, { error: 'Remove a score without sending any data.' });
+      }
+      // Resolve the session after reading the body so a slow upload cannot outlive sign-out.
+      const signedIn = await accounts.fromRequest(req);
+      if (!signedIn || !accountMethodAllowed(signedIn.account.mfa)) return send(res, 401, { error: 'Not signed in.' });
+      const { id, subHash } = signedIn.account;
+      if (changing.has(subHash)) return send(res, 423, { error: 'Please wait and try again.' });
+      changing.add(subHash);
+      try {
+        if (req.method === 'DELETE') {
+          await store.removeArcadeScore(id, game);
+          return send(res, 204);
+        }
+        // Flaps are replayed in memory. Persist only the resulting score.
+        const score = scoreFromEntry(game, body);
+        if (score === null || !validScore(game, score)) return send(res, 400, { error: 'Invalid score.' });
+        const improved = await store.saveArcadeScore(id, game, score);
+        return send(res, 200, { improved });
+      } finally { changing.delete(subHash); }
     }
 
     // The world's best guessers: most wins first, then fewest games. Players appear as name_number: their nickname if their

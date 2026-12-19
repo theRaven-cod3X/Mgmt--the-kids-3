@@ -1,9 +1,15 @@
 import { byId as $, move, svg } from './launchpad.js';
 import { finalCheck } from './alignment.js';
 import { createRun } from './meteor-run.js';
+import { flightResult } from './flight-result.js';
+
+// Keep just one anonymous result while this page is open, including replays.
+/** @type {ReturnType<typeof flightResult> | undefined} */
+let visitBest;
+window.addEventListener('pagehide',()=>{ visitBest=undefined; });
 
 // The only way out of the round is the player's chosen link or Back to Mars.
-// It never consults a URL fragment, a profile, a score table or a remote service.
+// The flight never changes the destination.
 /** @param {number} index @param {string} place @param {string} href @param {boolean} still @param {() => void} back */
 export function playRound(index, place, href, still, back) {
   const box=/** @type {HTMLDialogElement} */ ($('arcade'));
@@ -13,6 +19,8 @@ export function playRound(index, place, href, still, back) {
   const sunset=$('sunset'), dust=$('stardust');
   const pause=$('pause'), steady=$('steady'), lanes=$('lanes'), again=$('again');
   const flap=$('flap'), callout=$('callout'), radio=$('radio');
+  const level=$('flight-level'), distance=$('flight-distance'), fill=$('flight-fill');
+  const points=$('flight-points'), best=$('visit-best'), record=$('best-flight');
   const go=/** @type {HTMLAnchorElement} */ ($('open-stop'));
   go.href=href;
   const width=Math.min(720, Math.max(335, Math.round(innerWidth*.94)));
@@ -28,6 +36,19 @@ export function playRound(index, place, href, still, back) {
   let run=createRun(index,width), frame=0, last=0, assisted=still;
   /** @type {'ready' | 'paused' | 'running' | 'ending' | 'done'} */
   let mode='ready';
+
+  // The meter is deliberately quiet. Read the final numbers with the landing link.
+  function meter() {
+    const result=flightResult(run.state);
+    const km=result.distance+' km', stage='Level '+result.level;
+    if (level.textContent!==stage) level.textContent=stage;
+    if (distance.textContent!==km) distance.textContent=km;
+    fill.style.transform='scaleX('+run.state.progress+')';
+  }
+  function showBest() {
+    best.hidden=assisted || !visitBest;
+    record.textContent=!best.hidden && visitBest ? 'Level '+visitBest.level+' · '+visitBest.distance+' km · '+visitBest.score+' points' : '';
+  }
 
   function score() {
     const {lives,passed,total}=run.state;
@@ -64,6 +85,14 @@ export function playRound(index, place, href, still, back) {
     mode='done';
     again.hidden=false;
     const won=run.state.status==='won';
+    if (!assisted) {
+      const result=flightResult(run.state);
+      points.textContent=result.score+' points';
+      points.hidden=false;
+      if (!visitBest || result.score>visitBest.score) visitBest=result;
+      showBest();
+    }
+    go.setAttribute('aria-describedby',assisted?'flight-meter':'flight-meter visit-best');
     radio.textContent=won?'You guided the Nikolai Tesla home. Pip says thank you!':'Boing! A very bumpy landing. Pip is safe!';
     if (box.open && document.activeElement!==$('return')) go.focus({preventScroll:true});
   }
@@ -115,6 +144,7 @@ export function playRound(index, place, href, still, back) {
     run.step(Math.min(.075,Math.max(0,(now-last)/1000)));
     last=now;
     draw();
+    meter();
     const s=run.state;
     if (s.lives!==before || s.passed!==cleared) score();
     if (s.status!=='playing') { checkIn(); return; }
@@ -163,6 +193,8 @@ export function playRound(index, place, href, still, back) {
     const hit=high===obstacle();
     if (hit) s.lives--;
     else s.passed++;
+    s.progress=s.passed/s.total;
+    meter();
     score();
     if (!s.lives || s.passed===s.total) {
       s.status=s.lives?'won':'crashed';
@@ -180,6 +212,11 @@ export function playRound(index, place, href, still, back) {
     rocks.style.opacity=$('runner-jet').style.opacity=$('runner-pilot').style.opacity='1';
     dust.style.opacity=earth.style.opacity='1';
     sunset.style.opacity=ground.style.opacity=pip.style.opacity=puff.style.opacity='0';
+    go.removeAttribute('aria-describedby');
+    points.hidden=!assisted;
+    points.textContent=assisted?'Step by step · No score':'';
+    showBest();
+    meter();
     score();
     draw();
     pause.hidden=again.hidden=true;
@@ -217,6 +254,8 @@ export function playRound(index, place, href, still, back) {
   return () => {
     cancelAnimationFrame(frame);
     controls.abort();
+    record.textContent=points.textContent='';
+    best.hidden=points.hidden=true;
     box.close();
   };
 }

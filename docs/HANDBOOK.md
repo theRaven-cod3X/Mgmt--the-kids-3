@@ -25,7 +25,7 @@ Hold your finger on a button, or rest the mouse on it, and a little note says wh
 | 🎮 | **Pip’s games** | One main game, the Game of Life, and a shelf for the small games Pip makes on the side. |
 | 📬 | **Inbox** | Notes from Pip the Bot, and everything you wrote to him. |
 | 🖼️ | **Gallery** | Mosaics of finished games. Press play on one to watch its world move. |
-| 🏆 | **Leaderboard** | Only shared games count on the public leaderboard. |
+| 🏆 | **Leaderboard** | Choose a game, then switch between your local scores and the global board. |
 | 🧭 | **Discover** | How to play |
 | 🎬 | **Credits** | Watch the film or read the credits at your own pace. |
 | 💌 | **Invite** | A link to send to a friend, so they can play too. |
@@ -43,7 +43,7 @@ Hold your finger on a button, or rest the mouse on it, and a little note says wh
 
 ## 🎮 Pip’s games
 
-Choose any game. Nothing is saved.
+Scores stay on this device until you share one.
 
 | | Button | What it does |
 |:-:|---|---|

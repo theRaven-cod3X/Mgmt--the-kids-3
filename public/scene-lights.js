@@ -14,7 +14,7 @@ function key(cls, label, click, signal) {
 }
 
 /** @param {HTMLElement} host @param {'stars'|'music'|'pairs'} id @param {number} variant
- * @param {() => void} done @param {AbortSignal} signal */
+ * @param {(mistakes: number) => void} done @param {AbortSignal} signal */
 export function mountLights(host, id, variant, done, signal) {
   if (signal.aborted) return;
   const game = document.createElement('section'), task = document.createElement('p');
@@ -26,12 +26,13 @@ export function mountLights(host, id, variant, done, signal) {
   status.setAttribute('role', 'status');
   game.append(task, board, status);
   host.replaceChildren(game);
+  let mistakes = 0;
   /** @param {number} count @param {number} total @param {string} [message] */
   function update(count, total, message = '') {
     status.textContent = (message ? message + ' · ' : '') + count + ' / ' + total;
     if (count === total) {
       game.querySelectorAll('button').forEach(button => { button.disabled = true; });
-      done();
+      done(mistakes);
     }
   }
 
@@ -54,7 +55,10 @@ export function mountLights(host, id, variant, done, signal) {
     points.forEach(([x, y], i) => {
       const star = key('lm-star', t('Star') + ' ' + (i + 1), () => {
         if (i < at) return;
-        if (at !== i) return update(at, points.length, t('Try again') + ' · ' + t('Star') + ' ' + (at + 1));
+        if (at !== i) {
+          mistakes++;
+          return update(at, points.length, t('Try again') + ' · ' + t('Star') + ' ' + (at + 1));
+        }
         if (at) {
           const line = document.createElementNS(sky.namespaceURI, 'path');
           line.setAttribute('d', 'M' + points[i - 1].join(' ') + ' L' + x + ' ' + y);
@@ -104,7 +108,10 @@ export function mountLights(host, id, variant, done, signal) {
         tile.setAttribute('aria-pressed', 'true');
         open.push(tile);
         if (open.length === 1) return update(matched, names.length, names[face]);
-        if (tiles[Number(open[0].value) - 1] !== face) return update(matched, names.length, names[face] + ' · ' + t('Try again'));
+        if (tiles[Number(open[0].value) - 1] !== face) {
+          mistakes++;
+          return update(matched, names.length, names[face] + ' · ' + t('Try again'));
+        }
         open.splice(0).forEach(card => card.setAttribute('aria-disabled', 'true'));
         update(++matched, names.length, names[face]);
       }, signal);
@@ -165,6 +172,7 @@ export function mountLights(host, id, variant, done, signal) {
       play(number);
       const right = tune[progress] === number;
       if (right) progress++;
+      else mistakes++;
       const part = tune.slice(0, progress).join(' · ');
       update(progress, tune.length, right ? part : t('Try again'));
     }, signal);

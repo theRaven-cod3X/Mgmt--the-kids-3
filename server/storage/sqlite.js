@@ -7,6 +7,7 @@ import { randomInt } from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
 import { changeTotals, readTotals } from '../gaming-profile.js';
 import { gameProof } from '../dao.js';
+import { isScoreGame, validScore } from '../../public/game-scores.js';
 
 /** @typedef {import('../types.js').Game} Game */
 /** @typedef {import('../types.js').Profile} Profile */
@@ -118,6 +119,11 @@ export function createSqliteStore({ dbPath }) {
     -- sub_hash is a keyed hash of Google's account number; no email, name or photo is ever kept.
     CREATE TABLE IF NOT EXISTS accounts (id TEXT PRIMARY KEY, sub_hash TEXT NOT NULL UNIQUE, tag TEXT NOT NULL UNIQUE, user_id TEXT,
       human TEXT NOT NULL, human_at TEXT, mfa TEXT NOT NULL, created_at TEXT NOT NULL, last_at TEXT NOT NULL);
+    -- One opt-in best per player and mini-game. No history, timestamps or session details.
+    CREATE TABLE IF NOT EXISTS arcade_scores (
+      tag TEXT NOT NULL REFERENCES accounts(tag) ON DELETE CASCADE,
+      game TEXT NOT NULL, score INTEGER NOT NULL CHECK(score >= 0), PRIMARY KEY(tag, game));
+    CREATE INDEX IF NOT EXISTS arcade_leaders ON arcade_scores (game, score DESC, tag DESC);
     -- Sign-in sessions: only a hash of each session token, with its expiry.
     CREATE TABLE IF NOT EXISTS sessions (hash TEXT PRIMARY KEY, account_id TEXT NOT NULL, expires_at TEXT NOT NULL);
     CREATE INDEX IF NOT EXISTS sessions_account ON sessions (account_id);
@@ -200,9 +206,10 @@ export function createSqliteStore({ dbPath }) {
       });
     },
     // A player's games, their place on the board, and their player number all go.
-    async erasePlayer(tag) {
+    async erasePlayer(tag, eraseArcade = true) {
       return tx(() => {
         const erased = Number(db.prepare('DELETE FROM mosaics WHERE player_tag = ?').run(tag).changes);
+        if (eraseArcade) db.prepare('DELETE FROM arcade_scores WHERE tag = ?').run(tag);
         db.prepare('DELETE FROM player_ids WHERE tag = ?').run(tag);
         db.prepare('UPDATE accounts SET gaming_profile = NULL WHERE tag = ?').run(tag);
         return erased;
@@ -237,6 +244,30 @@ export function createSqliteStore({ dbPath }) {
           (SELECT id FROM player_ids p WHERE p.tag = m.player_tag) AS userId
         FROM mosaics m WHERE player_tag IS NOT NULL GROUP BY player_tag ORDER BY wins DESC, games ASC, player_tag ASC LIMIT ?`).all(limit));
       return rows.map((r) => ({ tag: r.tag, wins: r.wins, games: r.games, publicName: r.publicName || null, userId: r.userId || null }));
+    },
+    async saveArcadeScore(accountId, game, score) {
+      if (!validScore(game, score)) return false;
+      // One statement checks ownership and compares the previous best at write time.
+      const saved = db.prepare(`INSERT INTO arcade_scores (tag, game, score)
+        SELECT tag, ?, ? FROM accounts WHERE id = ?
+        ON CONFLICT(tag, game) DO UPDATE SET score = excluded.score WHERE excluded.score > arcade_scores.score`)
+        .run(game, score, accountId);
+      return Number(saved.changes) > 0;
+    },
+    async arcadeLeaders(game, limit = 20) {
+      if (!isScoreGame(game) || !Number.isSafeInteger(limit) || limit < 1) return [];
+      const rows = /** @type {{ tag: string, score: number }[]} */ (db.prepare(
+        'SELECT tag, score FROM arcade_scores WHERE game = ? ORDER BY score DESC, tag DESC LIMIT ?').all(game, Math.min(20, limit)));
+      return rows.filter(r => validScore(game, r.score)).map(({ tag, score }) => ({ tag, score }));
+    },
+    async arcadeScoresOf(accountId) {
+      const rows = /** @type {{ game: string, score: number }[]} */ (db.prepare(
+        'SELECT game, score FROM arcade_scores WHERE tag = (SELECT tag FROM accounts WHERE id = ?)').all(accountId));
+      return Object.fromEntries(rows.filter(r => validScore(r.game, r.score)).map(r => [r.game, r.score]));
+    },
+    async removeArcadeScore(accountId, game) {
+      if (!isScoreGame(game)) return;
+      db.prepare('DELETE FROM arcade_scores WHERE tag = (SELECT tag FROM accounts WHERE id = ?) AND game = ?').run(accountId, game);
     },
     // Only games that carry a player tag count, the same games as the leaderboard. Each player's answer counts once, by their latest game.
     async world() {

@@ -8,6 +8,7 @@ import { mountQuiz } from './scene-quiz.js';
 /** @typedef {'stars'|'rocket'|'flight'|'ai'|'music'|'family'|'pairs'} GameId */
 /** @typedef {Parameters<typeof import('./film-art.js').filmArt>[0]} Shot */
 /** @typedef {{id: GameId, shot: Shot, title: string, n: number}} SceneGame */
+/** @typedef {(game: string, score: number) => void} OnScore */
 /** @returns {SceneGame[]} */
 export function sceneGames() {
   return [
@@ -70,9 +71,9 @@ export function gameBadge(id) {
  * Games have no account, saved answers, URL changes or requests. A film owns its
  * continuation. A shelf launch, by contrast, can play all seven in order.
  * @param {SceneGame} first
- * @param {{variant?: number, scene?: {label: string, advance: () => void}, solved?: (game: SceneGame) => void}} [options]
+ * @param {{variant?: number, scene?: {label: string, advance: () => void}, solved?: (game: SceneGame) => void, onScore?: OnScore}} [options]
  */
-export function openSceneGame(first, { variant = 0, scene, solved } = {}) {
+export function openSceneGame(first, { variant = 0, scene, solved, onScore } = {}) {
   const dialog = document.createElement('dialog');
   dialog.className = 'scene-game';
   dialog.setAttribute('aria-labelledby', 'scene-title');
@@ -126,14 +127,17 @@ export function openSceneGame(first, { variant = 0, scene, solved } = {}) {
     outcome.textContent = '';
     next.textContent = next.dataset.tip = scene ? scene.label :
       n === games.length ? t('Pip’s games') : t('Play game {n}', { n: n + 1 });
-    const done = () => {
-      if (signal.aborted || dialog.classList.contains('is-done')) return;
+    /** @param {number} mistakes */
+    const done = mistakes => {
+      if (signal.aborted || !dialog.open || dialog.classList.contains('is-done')) return;
+      const score = Math.max(10, 100 - mistakes * 10);
       dialog.classList.add('is-done');
-      outcome.textContent = '✓ ' + t('Done');
+      outcome.textContent = '✓ ' + t('Done') + ' · ' + t('Score') + ' ' + score;
       solved?.(game);
       // A solved puzzle may have disabled its last key. Keep keyboard focus
       // in the dialog, while respecting quizzes that focus their feedback.
       if (document.activeElement === document.body || document.activeElement?.matches(':disabled')) next.focus();
+      onScore?.(id, score);
     };
     if (id === 'ai' || id === 'family') mountQuiz(stage, id, variant, done, signal);
     else if (id === 'rocket' || id === 'flight') mountFlightGame(stage, id, variant, done, signal);
@@ -147,8 +151,8 @@ export function openSceneGame(first, { variant = 0, scene, solved } = {}) {
   return close;
 }
 
-/** @param {() => void} mainGame */
-export function gameShelf(mainGame) {
+/** @param {() => void} mainGame @param {OnScore} [onScore] */
+export function gameShelf(mainGame, onScore) {
   const shelf = element('div', 'scene-shelf');
   /** @type {Map<GameId, HTMLButtonElement>} */
   const cards = new Map();
@@ -160,7 +164,7 @@ export function gameShelf(mainGame) {
     card?.querySelector('.scene-card-number')?.replaceChildren('✓ ' + t('Game {n}', { n: game.n }));
   };
   for (const game of sceneGames()) {
-    const card = control('scene-card', '', () => { dispose(); dispose = openSceneGame(game, { solved }); });
+    const card = control('scene-card', '', () => { dispose(); dispose = openSceneGame(game, { solved, onScore }); });
     card.dataset.game = game.id;
     card.setAttribute('aria-haspopup', 'dialog');
     card.dataset.tip = t('Play game {n}', { n: game.n });

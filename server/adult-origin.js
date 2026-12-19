@@ -12,7 +12,7 @@ export function adultOrigin(host) {
   return 'http://' + host.replace(/:80$/, '');
 }
 
-const privateRoutes = new Set(['account', 'app', 'human', 'session', 'players', 'player-ids', 'nickname', 'pip']);
+const privateRoutes = new Set(['account', 'app', 'human', 'session', 'players', 'player-ids', 'nickname', 'pip', 'scores']);
 const protectedWrites = new Set(['mosaics', 'dao', 'books']);
 
 // Keep foreign pages and misrouted youth hosts out before parsing data or

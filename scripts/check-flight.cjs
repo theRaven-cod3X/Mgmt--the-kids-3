@@ -25,6 +25,9 @@ async function play(page, age, destination) {
   await page.locator('#arcade[open]').waitFor();
   assert.equal(await href(page.locator('#open-stop')), destination);
   assert.equal(await page.locator('#lives i:not(.lost)').count(), 3);
+  assert.equal(await page.locator('#flight-level').textContent(), 'Level 1');
+  assert.equal(await page.locator('#flight-distance').textContent(), '0 km');
+  assert.equal(await page.locator('#visit-best').isVisible(), false);
 }
 
 async function quiz(page, skip = false) {
@@ -48,7 +51,10 @@ async function quiz(page, skip = false) {
 
 async function calmWin(page) {
   assert.equal(await page.locator('#flap').isVisible(), false);
+  assert.match(await page.locator('#flight-points').textContent(), /Step by step.*No score/);
   for (let turn = 1; turn <= 7; turn++) {
+    assert.equal(await page.locator('#flight-level').textContent(), 'Level ' + turn);
+    assert.equal(await page.locator('#flight-distance').textContent(), (turn - 1) * 100 + ' km');
     // Choose from the spoken instruction alone.
     const clue = await page.locator('#radio').textContent();
     assert.ok(clue.includes('Meteor ' + turn + ' of 7'), clue);
@@ -57,6 +63,10 @@ async function calmWin(page) {
   }
   await quiz(page);
   assert.equal(await page.locator('#passed').textContent(), '7 / 7');
+  assert.equal(await page.locator('#flight-level').textContent(), 'Level 7');
+  assert.equal(await page.locator('#flight-distance').textContent(), '700 km');
+  assert.equal(await page.locator('#visit-best').isVisible(), false);
+  assert.match(await page.locator('#flight-points').textContent(), /No score/);
   assert.equal(await page.locator('#lives .lost').count(), 0);
   assert.match(await page.locator('#radio').textContent(), /thank you/i);
 }
@@ -135,8 +145,12 @@ async function run() {
       assert.equal(await page.locator('#pause').textContent(), 'Resume');
       const pose = () => page.locator('#runner').getAttribute('transform');
       const paused = await pose();
+      const km = () => page.locator('#flight-distance').textContent();
+      const held = await km();
+      assert.ok(parseInt(held, 10) > 0);
       await page.clock.fastForward(9000);
       assert.equal(await pose(), paused);
+      assert.equal(await km(), held);
       await page.locator('#pause').press('Enter');
       for (let crashes = 1; crashes <= 3; crashes++) {
         await page.clock.runFor(crashes === 1 ? 1650 : 2300);
@@ -146,7 +160,16 @@ async function run() {
       await page.clock.runFor(2400);
       assert.match(await page.locator('#radio').textContent(), /Pip is safe/);
       assert.equal(await page.locator('#survivor').evaluate(el => getComputedStyle(el).opacity), '1');
+      const best = () => page.locator('#best-flight').textContent();
+      const crash = parseInt(await km(), 10);
+      assert.ok(crash > 0 && crash < 700);
+      const first = 'Level ' + (1 + Math.floor(crash / 100)) + ' · ' + crash + ' km · ' + crash * 10 + ' points';
+      assert.equal(await best(), first);
+      assert.equal(await page.locator('#open-stop').getAttribute('aria-describedby'), 'flight-meter visit-best');
       await page.locator('#again').tap();
+      assert.equal(await km(), '0 km');
+      assert.equal(await best(), first);
+      assert.equal(await page.locator('#flight-points').isVisible(), false);
       assert.equal(await page.locator('#lives .lost').count(), 0);
       assert.equal(await page.locator('#passed').textContent(), '0 / 7');
       // One boost every 44 animation frames clears the first course.
@@ -158,6 +181,18 @@ async function run() {
       await page.clock.runFor(1600);
       assert.equal(await page.locator('#passed').textContent(), '7 / 7');
       assert.match(await page.locator('#radio').textContent(), /thank you/i);
+      const points = 7000 + await page.locator('#lives i:not(.lost)').count();
+      assert.equal(await best(), 'Level 7 · 700 km · ' + points + ' points', 'skipping the quiz does not change a completed flight');
+      assert.equal(await page.locator('#flight-points').textContent(), points + ' points');
+      assert.equal(await href(page.locator('#open-stop')), stops[0] + '#landed-0');
+      await page.locator('#again').tap();
+      await page.locator('#steady').tap();
+      await calmWin(page);
+      assert.equal(await best(), '', 'step-by-step flights have no score table');
+      await page.locator('#return').tap();
+      await page.reload();
+      await play(page, 'kids', stops[0] + '#landed-0');
+      assert.equal(await best(), '', 'the visit ends on reload');
       assert.equal(await page.evaluate(() => localStorage.length + sessionStorage.length), 0);
       await page.locator('#open-stop').tap();
       await page.locator('body.kids.has-shell').waitFor();

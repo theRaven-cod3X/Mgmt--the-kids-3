@@ -2,6 +2,7 @@ import { pipTopic } from './pip-chat.js';
 import { API_URL } from './config.js';
 import { isFacts } from './traits.js';
 import { REPORT_REF, REPORT_STATUSES } from './reports.js';
+import { validScore, isScoreGame, scoreFromEntry } from './game-scores.js';
 
 // What the server sends back, as server/server.js writes it. The checking goes both ways: the server checks
 // everything the browser sends, and the browser checks every answer here before the game uses it. An answer that
@@ -136,6 +137,17 @@ async function checked(answer, shape) {
 /** @param {string | null | undefined} session @returns {Record<string, string>} */
 const bearer = (session) => (session ? { authorization: `Bearer ${session}` } : {});
 
+/** @param {string} game @param {string} [session] @param {Record<string,unknown>} [entry] @returns {Promise<unknown>} */
+const scoreRequest = (game, session, entry) => {
+  if (!isScoreGame(game) || (session !== undefined && !session) ||
+      (entry && (!session || scoreFromEntry(game, entry) === null))) throw new Error('Invalid score request');
+  return call('/scores/' + game, {
+    method: entry ? 'POST' : session ? 'DELETE' : 'GET', headers: bearer(session),
+    credentials: 'omit', redirect: 'error', referrerPolicy: 'no-referrer', cache: 'no-store',
+    ...(entry ? { body: JSON.stringify(entry) } : {}),
+  });
+};
+
 // Send only the fields of the current operation to the game. No cookies or redirected requests.
 /** @template T @param {string} action @param {string} shape @param {Record<string, unknown>} data @param {string} [session] @returns {Promise<T>} */
 function pipRequest(action, shape, data, session) {
@@ -148,6 +160,28 @@ function pipRequest(action, shape, data, session) {
 
 // Each function throws when the server cannot be reached; callers fall back to this device.
 export const api = {
+  /** @param {string} game @returns {Promise<{handle:string,score:number}[]>} */
+  async scores(game) {
+    const data = await scoreRequest(game);
+    if (!isObject(data) || !Array.isArray(data.players) || data.players.length > 20) throw new Error('Invalid board');
+    let last = Infinity;
+    return data.players.map(row => {
+      if (!isObject(row) || typeof row.handle !== 'string' || !row.handle || row.handle.length > 60 ||
+          !validScore(game, row.score) || row.score > last) throw new Error('Invalid score');
+      last = row.score;
+      return { handle: row.handle, score: row.score };
+    });
+  },
+  /** @param {string} game @param {string} session @param {{flaps:number[]}|{score:number}} entry */
+  async shareScore(game, session, entry) {
+    const data = await scoreRequest(game, session, entry);
+    if (!isObject(data) || typeof data.improved !== 'boolean') throw new Error('Invalid score receipt');
+    return data.improved;
+  },
+  /** @param {string} game @param {string} session */
+  async removeScore(game, session) {
+    if (!session || await scoreRequest(game, session) !== null) throw new Error('Invalid score receipt');
+  },
   /** @type {(messages: { from: string, text: string }[], language: string, session?: string) => Promise<PipReply>} */
   pipChat: (messages, language, session) => pipRequest('chat', 'chat', {
     messages: messages.slice(-12).map(({ from, text }) => ({ from, text })), language,

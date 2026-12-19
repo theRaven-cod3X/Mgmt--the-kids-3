@@ -156,7 +156,13 @@ Everything here is built around one game: **the Game of Life, against Beep**. Th
 
 To play **online** against boards drawn by other players, sign in under *Keep your player* and select *Allow sharing*. This makes individual results eligible for review. You still decide which games to publish. Your own earlier boards remain available to you after you unlock your profile. Browsing the public gallery and replaying its worlds require no publication.
 
-**Pip's other games** are small extras, to spark ideas and so kids and grown-ups can test each other. None exists yet; the page *Pip's games* (`#games`, in the menu and on the first screen) says so, and is where they will appear.
+**Pip’s games** (`#games`) includes Flappy Rocket, the zodiac challenge and seven games from the film. Open *Leaderboard → Pip’s games* (`#leaderboard`) and use the selector or arrows to switch games. *Local* shows the current player’s ten highest scores per mini-game. Each unlocked adult player has a separate collection. Guest scores last only for the current visit. Home, switching players and leaving the page clear the guest collection.
+
+**Flappy Rocket** has seven levels over 700 game kilometres. Each whole kilometre earns ten points. Remaining hearts break ties. A crash ends the flight at the distance reached. The turn-based Meteor flight puzzle is a separate game. At the all-ages crossroads only the best manual flight of the visit is remembered, with no transfer to an adult profile.
+
+**Scoring** starts at 100 for the puzzles and drops by 10 per mistake to a minimum of 10. Both alignment quizzes award 100 for completing a round, regardless of the answers. The main Game of Life keeps its existing standings for wins against Beep. Practice rounds remain unscored.
+
+**Global** shows up to twenty shared results per game. A signed-in adult with *Allow sharing* can review a score and choose *Share*. Only the best shared score for each mini-game appears, under a generated name. For Flappy Rocket, only the latest flight of this visit can be shared. The server checks its moves by replaying the flight and discards the moves. The other mini-games send only a score, checked against that game’s scoring rules. No quiz answers, zodiac details or player names go with these scores. Choose *Global → Remove my score* to withdraw a result while keeping the local score. The main game uses its separate gallery sharing controls.
 
 ### Against a human
 

@@ -57,7 +57,7 @@ const gap = picture('0 0 64 72', `
 
 /**
  * @param {HTMLElement} host @param {'rocket'|'flight'} id @param {number} variant
- * @param {() => void} done @param {AbortSignal} signal
+ * @param {(mistakes: number) => void} done @param {AbortSignal} signal
  */
 export function mountFlightGame(host, id, variant, done, signal) {
   if (signal.aborted) return;
@@ -78,7 +78,7 @@ export function mountFlightGame(host, id, variant, done, signal) {
     const rocket = block('sf-craft', picture('0 0 120 200', PARTS.map(piece).join('') + piece('pilot')));
     const parts = rocket.querySelectorAll('use');
     const order = ORDERS[variant % ORDERS.length];
-    let stage = 0;
+    let stage = 0, mistakes = 0;
     count.textContent = '0 / 3';
     scene.append(block('sf-hills', hills), rocket);
     panel.insertBefore(controls, message);
@@ -86,6 +86,7 @@ export function mountFlightGame(host, id, variant, done, signal) {
       const key = button(picture(VIEWS[part], piece(PARTS[part])), () => {
         if (part < stage) return;
         if (part !== stage) {
+          mistakes++;
           message.textContent = t('Try again') + ' · ' + labels[stage];
           buttons[order.indexOf(stage)].classList.add('sf-hint');
           return;
@@ -97,7 +98,7 @@ export function mountFlightGame(host, id, variant, done, signal) {
         message.textContent = stage === 3 ? t('Done') : t('Next') + ' · ' + labels[stage];
         if (stage === 3) {
           parts[3].classList.add('sf-built');
-          done();
+          done(mistakes);
         }
       }, signal);
       key.dataset.part = PARTS[part];
@@ -133,7 +134,7 @@ export function mountFlightGame(host, id, variant, done, signal) {
         }
         scene.classList.add('sf-landed');
         craft.style.left = '50%';
-        done();
+        done(3 - lives);
       } else {
         scene.classList.toggle('sf-hit', hit);
         craft.style.left = ((lane + .5) * 100 / 3) + '%';

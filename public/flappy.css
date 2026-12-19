@@ -1,0 +1,72 @@
+/* Flappy Rocket shares one 720 × 400 flight path on phones and desktops. */
+dialog.flappy {
+  width: min(94vw, 820px, max(510px, (100dvh - 230px) * 1.8));
+  max-width: none; max-height: 96dvh; margin: auto; padding: clamp(10px, 2vw, 20px);
+  border: 2px solid #8384bc; border-radius: 24px; color: #fff9ec;
+  background: linear-gradient(155deg, #302a62, #15163a 72%);
+  box-shadow: 0 20px 70px #0808288c; font: inherit; overflow: auto; overscroll-behavior: contain;
+}
+dialog.flappy::backdrop { background: #070a21c9; }
+.flappy button {
+  min-height: 48px; min-width: 46px; padding: 8px 14px; border: 2px solid #aeb8eb;
+  border-radius: 15px; background: #2a3368; color: inherit; font: inherit; font-weight: 800;
+  line-height: 1.2; cursor: pointer; touch-action: manipulation; user-select: none; overflow-wrap: anywhere;
+}
+.flappy button:focus-visible { outline: 3px solid #ffda7c; outline-offset: 3px; }
+.flappy button:enabled:active { filter: brightness(1.18); }
+.flappy-header { display: flex; align-items: center; gap: .6em; }
+.flappy-title { margin: 0; flex: 1; font: 700 clamp(20px, 4vw, 30px)/1.08 'Fredoka', ui-rounded, system-ui, sans-serif; overflow-wrap: anywhere; }
+.flappy-hearts { color: #ff91a2; font-size: 1.34em; line-height: 1; letter-spacing: .04em; }
+.flappy .flappy-close { padding: 0; font-size: 29px; line-height: 1; background: transparent; border-radius: 50%; }
+.flappy-stats { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); margin: 10px 0; text-align: center; }
+.flappy-stat { padding-inline: 4px; display: flex; flex-direction: column; justify-content: space-between; overflow-wrap: anywhere; line-height: 1.25; }
+.flappy-stat + .flappy-stat { border-inline-start: 1px solid #676d9d; }
+.flappy-label { color: #ced7ff; font-size: .85em; font-weight: 700; }
+.flappy-stat dd { margin: 1px 0 0; font-weight: 850; font-size: 1.16em; font-variant-numeric: tabular-nums; }
+.flappy-score { color: #ffda7c; }
+.flappy-progress { height: 7px; background: #454879; overflow: hidden; border-radius: 6px; margin-block-end: 10px; }
+.flappy-fill { height: 100%; background: #72edcf; transform-origin: left center; }
+.flappy .flappy-sky {
+  display: block; position: relative; width: 100%; padding: 0; border: 0;
+  background: radial-gradient(ellipse at 18% 110%, #774ea0, transparent 62%),
+              radial-gradient(ellipse at 95% 0%, #255098, transparent 60%), #10132e;
+  box-shadow: inset 0 0 0 1px #b4c6ff55; overflow: hidden; direction: ltr; touch-action: none;
+}
+.flappy .flappy-sky:active { filter: none; }
+.flappy .flappy-sky:disabled { opacity: 1; cursor: default; }
+.flappy-sky svg { display: block; width: 100%; height: auto; }
+.flappy-overlay {
+  position: absolute; inset: 50% auto auto 50%; transform: translate(-50%,-50%);
+  padding: .5em .9em; border: 2px solid #ffda7c; border-radius: 16px;
+  max-width: 44%; background: #121635eb; color: #ffda7c; font-size: clamp(17px, 3.8vw, 30px);
+}
+.flappy-live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.flappy-buttons { display: flex; gap: 10px; margin-top: 14px; }
+.flappy-buttons > button { flex: 1 1 0; min-height: 54px; }
+.flappy-buttons .flappy-pause { flex: 0 1 auto; max-width: 42%; }
+.flappy-buttons :is(.flappy-action,.flappy-replay) { background: #8aefd5; border-color: #b6ffea; color: #0e3041; }
+.flappy-pause:disabled { opacity: .65; cursor: default; }
+.flappy:is([data-state="ready"], [data-state="running"]) .flappy-action::before { content: '\2191\a0'; }
+@media (max-width: 400px) {
+  .flappy-header { gap: 6px; }
+  .flappy-hearts { font-size: 1.08em; letter-spacing: 0; }
+  .flappy-buttons > button { padding-inline: 7px; }
+  .flappy-stat dd { font-size: 1em; }
+}
+@media (orientation: landscape) and (min-width: 520px) and (max-height: 485px) {
+  dialog.flappy[open] {
+    width: min(97vw, 860px, 155dvh + 200px); display: grid;
+    grid-template-columns: minmax(0,1fr) clamp(224px, 33vw, 260px);
+    grid-template-rows: auto auto auto auto; column-gap: 12px; align-content: safe center;
+    font-size: 16px; padding: 10px;
+  }
+  .flappy-sky { grid-area: 1 / 1 / -1 / 2; align-self: center; }
+  .flappy-header { gap: 4px; }
+  .flappy-stats { margin: 4px 0; }
+  .flappy-title { font-size: 19px; }
+  .flappy-hearts { font-size: 1em; letter-spacing: 0; }
+  .flappy-stat dd { font-size: 1em; }
+  .flappy-buttons { margin-top: 0; flex-direction: column; gap: 6px; }
+  .flappy .flappy-buttons > button { flex: 1 0 auto; max-width: none; padding: 6px; min-height: 44px; }
+  .flappy-overlay { font-size: 18px; }
+}

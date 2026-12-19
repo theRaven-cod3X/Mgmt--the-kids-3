@@ -11,6 +11,9 @@ import { ageDestination, ageGroupFor, ageRoute, isAdult, setupRoute } from './ga
 import { setupFlights, youthDestination } from './views.js';
 import { store } from './store.js';
 import { gameShelf } from './scene-games.js';
+import { createScoreBook } from './score-book.js';
+import { scoreBoard, jet } from './score-board.js';
+import { openFlappy } from './flappy.js';
 import { closeZodiac, safeBadge, zodiacCard, zodiacMark } from './zodiac-game.js';
 import { mountFilm } from './film.js';
 import { HEROES, artSvg } from './hero-art.js';
@@ -210,12 +213,14 @@ function playerBadge(station) {
   if (station && badge?.animal !== station - 1) return null;
   return badge ? zodiacMark(badge, zodiacAnimals(), t) : null;
 }
-/** @param {() => void} [onChange] */
-function playZodiac(onChange) {
+/** @param {() => void} [onChange] @param {() => void} [complete] */
+function playZodiac(onChange, complete) {
   const me = store.current();
+  const seat = scores.bind();
   const persistent = !!me?.pin && isAdult(me);
   return zodiacCard({ animals: zodiacAnimals(), pip: pipFace(''), t, locale: baseLanguage(),
     current: me ? me.zodiac : visitBadge, persistent,
+    onScore(id, value) { seat.onScore(id, value); complete?.(); },
     wear(badge) {
       if (youngDoor || store.current() !== me) return;
       if (me && persistent) {
@@ -942,7 +947,7 @@ function runTour(route, { brief = false } = {}) {
         : game.screen === 'result' && game.run && !game.run.done ? [step('.playpad', t('Pause'), t('Stop the world for a moment, and let it run again.')), guide('.btn.arrow.next', t('Skip to the end'), 'bar.skip'), guide('.quit', t('End game'), 'bar.end')]
           : game.screen === 'result' ? [step('.scoreline, .stats', t('The score'), t('Your wins against Beep, and a face for how it is going.')), guide('#hud', t('After the game'), 'bar.after')]
             : round ? drawing : [],
-    leaderboard: [step('.tabs', t('Four boards'), t('Teams, humans, the AI and the game itself. Tap a heading in the table to sort it.'))],
+    leaderboard: [step('.tabs', t('Leaderboard'), t('Choose a game, then switch between your local scores and the global board.'))],
     gallery: [step('.filters', t('Filters'), t('Show games from wallet players, public profiles or this device.')), guide('.tile-play', t('Play'), 'tile.play'), guide('.tile-open', t('Mosaics'), 'tile.open')],
   })[route] || [];
   const pip = guide('#pipbot', t('Pip the Bot'), 'pip.talk');
@@ -1056,7 +1061,8 @@ const game = { screen: 'opponent', versus: null, lead: null, small: new Uint8Arr
   hint: { draw8: null, draw16: null }, preview: null, played: 0, replaying: false, paused: false,
   level: 0, parent: null, rival: 'beep' }; // level: 0 for a new world, 1 and up for a continued one; parent: the world it grows from; rival: the opponent last chosen
 // versus: the other player's finished game when playing against a human, otherwise null (playing Pip) // hint: what each drawing did on its own; preview: the one running now
-let boardTab = 'teams'; // which of the four leaderboards is showing
+let boardTab = 'arcade';
+const scores = createScoreBook(unlockedPlayer, () => store.save());
 /** @type {string[]} */
 let galleryKinds = []; // the gallery's filters: 'crypto', 'public', 'device'; none means everyone
 let firstRun = false; // true while a first-time visitor is choosing a language
@@ -1293,7 +1299,8 @@ function chrome(route) {
     repaintSoup();
     return;
   }
-  const left = [button(t('New game'), newGame, 'primary'), ...hudActions.filter((n) => has(n, 'primary'))];
+  const left = [route === 'leaderboard' ? button(t('Pip’s games'), () => go('games'), 'primary') :
+    button(t('New game'), newGame, 'primary'), ...hudActions.filter((n) => has(n, 'primary'))];
   const middle = hudActions.filter((n) => !has(n, 'primary') && !has(n, 'clay'));
   const right = [...hudActions.filter((n) => has(n, 'clay')), me ? button(route === 'play' ? t('End game') : t('Log out'), endGame, 'clay') : null].filter(Boolean);
   const solo = left.length === 1 && !middle.length && !right.length;
@@ -1479,7 +1486,7 @@ function openFilm(first = false) {
   // Avoid running a second soundtrack or presentation behind a replay.
   if (shown === 'credits' || shown === 'finale') disposePage();
   if (player?.playing()) player.pause();
-  present(t('Opening film'), (host, close) => mountFilm(host, 'opening', calm, close), () => {
+  present(t('Opening film'), (host, close) => mountFilm(host, 'opening', calm, close, close, scores.bind()), () => {
     if (!first) {
       if (shown === 'credits' || shown === 'finale') render();
       return;
@@ -1520,7 +1527,7 @@ function cinemaPage(kind) {
   const page = el('div', { class: 'cinema' });
   disposePage = mountFilm(page, kind, calm,
     () => { head('back'); replacePage(store.current() ? 'play' : 'home'); },
-    () => { if (currentRoute() === kind && page.isConnected) replacePage('friends'); });
+    () => { if (currentRoute() === kind && page.isConnected) replacePage('friends'); }, scores.bind());
   return page;
 }
 
@@ -1583,6 +1590,8 @@ function ageQuestion(d, leave, back, adult, practice = false) {
 function leavePlayer() {
   if (store.current()) { settleRun(); resetGame(); }
   store.signOut();
+  scores.reset();
+  boardTab = 'arcade';
   draft = null; answer = null; keepOpen = null; welcoming = null;
 }
 function choosePlayer() {
@@ -1644,8 +1653,7 @@ const pages = {
     ]);
   },
 
-  // The same numbered activities as the film, plus the age-gated game and
-  // the existing doors to Pip's other sites. No unlocks or remembered scores.
+  // The numbered film activities plus Pip's other games. Sharing is always separate.
   games() {
     const me = store.current();
     /** @param {string} art @param {string} tag @param {string} title @param {string} text @param {Child} [more] */
@@ -1654,17 +1662,28 @@ const pages = {
     /** A door to one of Pip's other sites. @param {string} href @param {string} label */
     const door = (href, label) => el('a', { class: 'btn', href, text: label });
     stepBar({ back: () => go(me ? 'play' : 'home'), next: newGame, nextLabel: t('New game'), nextIcon: 'play' });
-    const { shelf, dispose } = gameShelf(newGame);
-    disposePage = dispose;
+    const seat = scores.bind();
+    const { shelf, dispose } = gameShelf(newGame, seat.onScore);
+    const rankings = () => { boardTab = 'arcade'; go('leaderboard'); };
+    let closeFlight = () => {};
+    const fly = () => { closeFlight(); closeFlight = openFlappy(seat.finishFlight, rankings); };
+    disposePage = () => { dispose(); closeFlight(); };
     const mode = store.slow() ? 'seniors' : 'adults';
     return column([
       el('section', { class: 'games-sky', 'aria-labelledby': 'games-title' }, [
         el('div', { class: 'games-heading' }, [
           el('span', { class: 'games-pip', html: pipFace('', '#FFFFFF'), 'aria-hidden': 'true' }),
           el('div', {}, [el('h1', { id: 'games-title', text: t('Pip’s games') }),
-            el('p', { text: t('Games') + ' \u20661–7\u2069' + (me ? '' : ' · ' + t('Nothing is saved.')) })]),
+            el('p', { text: me ? t('Scores stay on this device until you share one.') : t('Only for this visit') })]),
+          el('button', { type: 'button', class: 'games-ranks', onclick: rankings, 'data-tip': t('Leaderboard') },
+            [el('span', { 'aria-hidden': 'true', text: '🏆' }), t('Leaderboard')]),
         ]),
-        playZodiac(),
+        el('div', { class: 'games-special' }, [
+          el('button', { type: 'button', class: 'launch-flappy', 'aria-haspopup': 'dialog', 'data-tip': t('Flappy Rocket'), onclick: fly }, [
+            jet(), el('span', {}, [el('strong', { text: t('Flappy Rocket') }), el('small', { text: '700 km · ' + t('Level') + ' 1–7' })]),
+            el('span', { class: 'launch-arrow', 'aria-hidden': 'true', html: ARROW_ICON.play }),
+          ]), playZodiac(),
+        ]),
         shelf,
         el('nav', { class: 'games-films', 'aria-label': t('Discover') }, [
           el('button', { type: 'button', text: t('Opening film'), 'data-tip': t(handbookText('start.film')), onclick: () => openFilm(false) }),
@@ -2450,6 +2469,17 @@ const pages = {
 
   // The world's best random guessers. Falls back to the players on this device when the server cannot be reached.
   leaderboard() {
+    const tabs = [['arcade', t('Pip’s games')], ['teams', t('Teams')], ['humans', t('Humans')], ['ai', t('The AI')], ['game', t('The game')]];
+    const nav = el('div', { class: 'people tabs', role: 'group', 'aria-label': t('Leaderboard') }, tabs.map(([id, label]) =>
+      el('button', { class: 'person', type: 'button', 'aria-pressed': String(id === boardTab), 'data-focus': 'board-' + id,
+        text: label, onclick: () => { boardTab = id; render(); } })));
+    if (boardTab === 'arcade') {
+      const owner = unlockedPlayer();
+      const board = scoreBoard({ book: scores.bind(), me: owner, life: owner ? score(owner) : { wins: 0, games: 0 },
+        playLife: newGame, zodiac: complete => playZodiac(undefined, complete), report: handle => openReport({ handle }) });
+      disposePage = board.dispose;
+      return column([kicker(t('Leaderboard')), nav, board.host], 'rank-page');
+    }
     const me = store.current(), myHandle = me ? boardName(me) : null;
     const note = el('p', { class: 'soft', role: 'status', text: t('Loading the gallery…') });
     const table = el('table', { class: 'board-table' });
@@ -2542,7 +2572,6 @@ const pages = {
 
     const stars = el('div', { class: 'stars', role: 'img', 'aria-label': t('{n} of 5 stars', { n: GAME_STARS }) },
       [1, 2, 3, 4, 5].map((i) => el('span', { class: i <= GAME_STARS ? 'star-on' : 'star-off', html: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.2 6.6.8-4.9 4.6 1.3 6.6L12 17.4l-5.9 3.3 1.3-6.6L2.5 9.5l6.6-.8Z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>' })));
-    const tabs = [['teams', t('Teams')], ['humans', t('Humans')], ['ai', t('The AI')], ['game', t('The game')]];
     const panels = /** @type {Record<string, Child[]>} */ ({
       teams: [
         el('h2', { class: 'section', text: t('Which colour is the best colour?') }),
@@ -2570,7 +2599,7 @@ const pages = {
     });
     return column([
       kicker(t('Leaderboard')),
-      el('div', { class: 'people tabs', role: 'group', 'aria-label': t('Leaderboard') }, tabs.map(([id, label]) => el('button', { class: 'person', type: 'button', 'aria-pressed': String(id === boardTab), text: label, onclick: () => { boardTab = id; render(); } }))),
+      nav,
       ...panels[boardTab],
     ]);
   },
@@ -3847,7 +3876,8 @@ function render() {
   const active = document.activeElement, keep = active instanceof HTMLElement && active.dataset.focus ? active.dataset.focus : null;
   const me = store.current();
   let route = setupRoute(ageRoute(currentRoute(), me, !!youngDoor), me);
-  if (me || !['games', 'practice', 'stations'].includes(route)) visitBadge = null;
+  if (me || !['games', 'practice', 'stations', 'leaderboard'].includes(route)) visitBadge = null;
+  if (route === 'pip' || route === 'who') scores.reset();
   if (route !== 'who') choosing = false;
   if (route !== 'language') firstRun = false;
   if (route !== 'practice') practiceAllowed = false;
@@ -3898,6 +3928,7 @@ store.onLock(() => {
 // The back/forward cache preserves DOM and memory. Leave a locked screen behind before it takes its snapshot.
 // A normal tab switch does not fire pagehide.
 addEventListener('pagehide', () => {
+  scores.reset();
   closeZodiac();
   if (visitBadge) {
     visitBadge = null;
@@ -3909,7 +3940,7 @@ addEventListener('pagehide', () => {
   disposePage(); disposePage = () => {};
   sound.turnOff();
   if (youngDoor) return;
-  if (store.current() || choosing || draft || shown === 'practice') {
+  if (store.current() || choosing || draft || shown === 'practice' || shown === 'leaderboard') {
     resetGame(); store.signOut(); draft = null; answer = null; welcoming = null;
     choosing = false; practiceAllowed = false;
     try { history.replaceState(history.state, '', '#home'); } catch { /* embedded */ }

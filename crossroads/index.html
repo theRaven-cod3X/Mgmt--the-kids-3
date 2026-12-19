@@ -195,6 +195,13 @@
     <h2 id="game-title">Flappy Rocket Bird</h2>
     <div id="lives" role="img"></div>
     <span id="passed" role="img"></span>
+    <div id="flight-meter">
+      <span id="flight-level">Level 1</span>
+      <span class="flight-track" aria-hidden="true"><i id="flight-fill"></i></span>
+      <span id="flight-distance">0 km</span>
+      <strong id="flight-points" hidden></strong>
+    </div>
+    <p id="visit-best" hidden>Best this visit <span id="best-flight"></span></p>
   </header>
   <div id="screen">
     <svg id="course" aria-hidden="true" focusable="false" fill="none">

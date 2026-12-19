@@ -19,7 +19,7 @@ export const HANDBOOK = [
       { key: 'nav.games', icon: '🎮', name: 'Pip’s games', text: 'One main game, the Game of Life, and a shelf for the small games Pip makes on the side.' },
       { key: 'nav.inbox', icon: '📬', name: 'Inbox', text: 'Notes from Pip the Bot, and everything you wrote to him.' },
       { key: 'nav.gallery', icon: '🖼️', name: 'Gallery', text: 'Mosaics of finished games. Press play on one to watch its world move.' },
-      { key: 'nav.leaderboard', icon: '🏆', name: 'Leaderboard', text: 'Only shared games count on the public leaderboard.' },
+      { key: 'nav.leaderboard', icon: '🏆', name: 'Leaderboard', text: 'Choose a game, then switch between your local scores and the global board.' },
       { key: 'nav.discover', icon: '🧭', name: 'Discover', text: 'How to play' },
       { key: 'nav.credits', icon: '🎬', name: 'Credits', text: 'Watch the film or read the credits at your own pace.' },
       { key: 'nav.invite', icon: '💌', name: 'Invite', text: 'A link to send to a friend, so they can play too.' },
@@ -36,7 +36,7 @@ export const HANDBOOK = [
       { key: 'corner.slow', icon: '🔍', name: 'Bigger and slower', text: 'In Settings: bigger words and squares, worlds that run slower, and calm mode. It stays on this device until you turn it off.' },
     ] },
   { id: 'scenes', art: '🎮', title: 'Pip’s games', pictures: [],
-    intro: 'Choose any game. Nothing is saved.',
+    intro: 'Scores stay on this device until you share one.',
     items: [
       { key: 'scene.play', icon: '▶️', name: 'Play', text: 'Play now or find these games later in Pip’s games.' },
       { key: 'scene.advance', icon: '➡️', name: 'Next scene', text: 'Watch the film or read the credits at your own pace.' },
