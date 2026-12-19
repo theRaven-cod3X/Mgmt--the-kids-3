@@ -71,9 +71,9 @@ export function gameBadge(id) {
  * Games have no account, saved answers, URL changes or requests. A film owns its
  * continuation. A shelf launch, by contrast, can play all seven in order.
  * @param {SceneGame} first
- * @param {{variant?: number, scene?: {label: string, advance: () => void}, solved?: (game: SceneGame) => void}} [options]
+ * @param {{variant?: number, scene?: {label: string, advance: () => void}, solved?: (game: SceneGame) => void, record?:boolean}} [options]
  */
-export function openSceneGame(first, { variant = 0, scene, solved } = {}) {
+export function openSceneGame(first, { variant = 0, scene, solved, record = true } = {}) {
   const dialog = document.createElement('dialog');
   dialog.className = 'scene-game';
   dialog.setAttribute('aria-labelledby', 'scene-title');
@@ -151,7 +151,7 @@ export function openSceneGame(first, { variant = 0, scene, solved } = {}) {
       const relaxed = !competitiveClassic(id);
       /** @type {import('./arcade-types.js').Round} */
       const detail = { version: 1, game: id, seed, actions: relaxed ? [] : [...moves], relaxed };
-      if (verifyClassic(id, seed, detail.actions, relaxed)?.done) {
+      if (record && verifyClassic(id, seed, detail.actions, relaxed)?.done) {
         window.dispatchEvent(new CustomEvent('pip-arcade-finish', { detail }));
       }
     };

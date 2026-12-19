@@ -49,11 +49,14 @@ function duration(seconds) { return Math.floor(seconds/60) + '∶' + String(seco
 /** @param {import('./arcade-types.js').ArcadeOptions} options */
 export function createArcade(options = {}) {
   const youth = options.youth === true;
-  const book = (!youth && options.book) || emptyBook();
-  const account = youth ? undefined : options.account;
-  const publicBoard = youth ? undefined : options.publicBoard;
-  const persist = youth ? undefined : options.persist;
-  const friends = options.friends || new Set();
+  const invited = youth ? undefined : options.invited;
+  const isolated = youth || !!invited;
+  const book = (!isolated && options.book) || emptyBook();
+  const account = isolated ? undefined : options.account;
+  const publicBoard = isolated ? undefined : options.publicBoard;
+  const persist = isolated ? undefined : options.persist;
+  const invite = isolated ? undefined : options.invite;
+  const friends = (!isolated && options.friends) || new Set();
   const t = options.t || (x => x);
   const games = youth ? EXTRA : [...EXTRA, ...CLASSICS];
   const dialog = el('dialog','pa-dialog');
@@ -100,6 +103,9 @@ export function createArcade(options = {}) {
   }
   function close() {
     reset(); dialog.close(); dialog.remove(); main.replaceChildren();
+    bar.replaceChildren(); back = close;
+    document.removeEventListener('visibilitychange',visibility);
+    window.removeEventListener('pagehide',hide);
     audioOn = false; speaker.setAttribute('aria-pressed','false');
     if (audio) { void audio.close(); audio = undefined; }
   }
@@ -158,6 +164,17 @@ export function createArcade(options = {}) {
   }
   /** @param {string} id */
   function choose(id) { current = id; setup(); }
+  /** Only a board choice may cross into the invitation composer.
+   * @param {HTMLElement} host @param {string} game @param {number} [seed] */
+  function addInvite(host, game, seed) {
+    if (!invite || !isNewGame(game)) return;
+    host.append(button(t('Invite'), () => {
+      if (!dialog.open || disposed) return;
+      close();
+      if (seed === undefined) invite(game);
+      else invite(game,seed);
+    },'pa-invite'));
+  }
   function shelf() {
     page(t('Pip’s games')); tabs(t('Games'));
     const tools = el('div','pa-shelf-tools');
@@ -200,6 +217,7 @@ export function createArcade(options = {}) {
     pass.dataset.mode = 'pass'; choices.append(pass);
     if (game === 'beat') choices.append(button(t('Duet'),()=>start('solo',false,true)));
     choices.append(button(t('Leaderboard'),()=>scores()));
+    addInvite(choices,game);
     main.append(choices);
     if (book.last[game]) main.append(button(t('Your last game')+' · '+book.last[game].round.actions.length+' '+t('Moves'),()=>last(game),'pa-wide'));
     if (account) {
@@ -236,6 +254,7 @@ export function createArcade(options = {}) {
   /** @param {Run} run */
   function play(run) {
     const {round,mode,pass,duet} = run, {game,seed,relaxed} = round;
+    const record = !invited && !pass && !duet;
     if (!isNewGame(game)) return;
     let state = verifyRound(round);
     if (!state || state.done) return;
@@ -253,7 +272,7 @@ export function createArcade(options = {}) {
     let ended = false, finishTimer = 0;
     function remember() {
       run.seconds = before + Math.floor((performance.now()-started)/1000);
-      if (!pass && !duet) {
+      if (record) {
         book.pending[game] = {round:movesOf(round),mode,seconds:run.seconds,target:run.target};
         checkpoint();
       }
@@ -262,8 +281,8 @@ export function createArcade(options = {}) {
       page(t('Paused'), () => play(run));
       const box = el('section','pa-question');
       box.append(cover(game), el('h3','',t(titles[game])), el('p','',label+' · '+duration(run.seconds)),
-        button('▶ '+t('Continue'),()=>play(run),'pa-go'),button(t('Games'),shelf));
-      if (account && !pass && !duet) box.append(button(t('Save privately'),()=>backup(round,showPause)));
+        button('▶ '+t('Continue'),()=>play(run),'pa-go'),invited ? button(t('Close'),close) : button(t('Games'),shelf));
+      if (account && record) box.append(button(t('Save privately'),()=>backup(round,showPause)));
       box.append(el('p','pa-fine',!persist || pass || duet ? t('Nothing is saved.') : failed ? t('Not saved') : t('Saved on this device')));
       main.append(box);
     };
@@ -275,7 +294,7 @@ export function createArcade(options = {}) {
       if (!state?.done) return;
       if (pass && !run.first) {
         const first = state;
-        page(t('Pass the device'),shelf);
+        page(t('Pass the device'),invited ? close : shelf);
         const box = el('section','pa-question');
         box.append(cover(game),el('h3','',t('Player 2')+' · '+t('Your turn')),
           button(t('Play'),()=>play({round:{...round,actions:[]},first,pass:true,mode,seconds:0}),'pa-go'),
@@ -297,7 +316,7 @@ export function createArcade(options = {}) {
       if (next.done) {
         ended = true;
         run.seconds = before + Math.floor((performance.now()-started)/1000);
-        if (!pass && !duet) { improved = finish(book,next,mode,run.seconds,run.target); checkpoint(); }
+        if (record) { improved = finish(book,next,mode,run.seconds,run.target); checkpoint(); }
         finishTimer = window.setTimeout(completed, game==='seed' ? 1200 : 680);
       } else remember();
       return true;
@@ -320,7 +339,7 @@ export function createArcade(options = {}) {
   function result(run,r,improved) {
     current=r.game;
     const again = () => result(run,r,false);
-    page(t(titles[current]),shelf);
+    page(t(titles[current]),invited ? close : shelf);
     const hasStats = canPublish(current), group = run.duet || run.pass;
     const hero = el('section','pa-result');
     const title = run.duet ? t('Duet') : !hasStats ? t('Done') : improved ? t('Personal best') : t('Score');
@@ -345,7 +364,9 @@ export function createArcade(options = {}) {
       if (!group && book.pending[current]) confirmAction('Replace your unfinished round?',replay,again);
       else replay();
     },'pa-go'));
-    actions.append(button(t('Games'),shelf), button(t('Leaderboard'),()=>scores()));
+    if (invited) actions.append(button(t('Close'),close));
+    else actions.append(button(t('Games'),shelf), button(t('Leaderboard'),()=>scores()));
+    if (!group) addInvite(actions,current,r.seed);
     if (account && hasStats && !group) {
       actions.append(button(t('Save privately'),()=>backup(run.round,again)));
       if (!r.relaxed && (!isNewGame(current) || r.seed===challengeDay())) {
@@ -534,15 +555,17 @@ export function createArcade(options = {}) {
       dialog.showModal();
       document.addEventListener('visibilitychange',visibility);
       window.addEventListener('pagehide',hide);
-      if (group && isNewGame(group.game) && !persist && !account) {
+      if (invited) {
+        const {game, seed, pass} = invited;
+        current = game;
+        play({round:{version:1,game,seed,actions:[],relaxed:false}, mode:'solo', pass, seconds:0});
+      } else if (group && isNewGame(group.game) && !persist && !account) {
         current=group.game;
         start('solo',!group.duet,group.duet);
       } else if (view==='scores') scores(); else shelf();
     },
     dispose() {
       disposed = true; close();
-      document.removeEventListener('visibilitychange',visibility);
-      window.removeEventListener('pagehide',hide);
     },
   };
 }

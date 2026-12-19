@@ -24,5 +24,7 @@ export {};
  * mainScores?: () => void,
  * classic?: (game:string) => void,
  * handoff?: (game:string, duet:boolean) => void,
+ * invite?: (game:string, seed?:number) => void,
+ * invited?: {game:string, seed:number, pass:boolean},
  * friends?: Set<string>,
  * }} ArcadeOptions */

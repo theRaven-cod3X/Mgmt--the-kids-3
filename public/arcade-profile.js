@@ -7,7 +7,7 @@ import { arcadeAccount, arcadeRankingPublic } from './api.js';
 import { t } from './i18n.js';
 import { createArcade } from './arcade.js';
 import { emptyBook, finish, readBook } from './arcade-progress.js';
-import { CLASSICS, verifyRound } from './arcade-rules.js';
+import { CLASSICS, isNewGame, verifyRound } from './arcade-rules.js';
 import { sceneGames, openSceneGame } from './scene-games.js';
 
 let guest = emptyBook();
@@ -23,8 +23,11 @@ function unlocked() {
   const player=store.current();
   return player?.pin && isAdult(player) ? player : null;
 }
-/** @param {() => void} mainScores @param {(game:string,duet:boolean)=>void} [handoff] */
-function attach(mainScores,handoff) {
+/** @param {string} key */
+const translate = key => t(key,{g:'{g}',n:'{n}'});
+/** @param {() => void} mainScores @param {(game:string,duet:boolean)=>void} [handoff]
+ * @param {(game:string,seed?:number)=>void} [invite] */
+function attach(mainScores,handoff,invite) {
   const me=unlocked(), book=me ? readBook(me.arcade) : guest;
   const abort = new AbortController();
   const valid = () => !abort.signal.aborted && me===unlocked();
@@ -33,7 +36,7 @@ function attach(mainScores,handoff) {
   const account = userId && session() ? arcadeAccount(session,userId,abort.signal) : undefined;
   let endScene = () => {};
   const arcade = createArcade({
-    t:key=>t(key,{g:'{g}',n:'{n}'}), book, friends, mainScores, account,
+    t:translate, book, friends, mainScores, account, invite,
     classic: id => {
       const scene = sceneGames().find(item => item.id === id);
       if (scene && valid()) endScene = openSceneGame(scene);
@@ -49,12 +52,25 @@ function attach(mainScores,handoff) {
   return {open:arcade.open, dispose:()=>{abort.abort();endScene();arcade.dispose();}};
 }
 /** @param {'games'|'scores'} view @param {() => void} mainScores
- * @param {(game:string,duet:boolean)=>void} [handoff] @param {{game:string,duet:boolean}} [group] */
-export function launchArcade(view,mainScores,handoff,group) {
+ * @param {(game:string,duet:boolean)=>void} [handoff] @param {{game:string,duet:boolean}} [group]
+ * @param {(game:string,seed?:number)=>void} [invite] */
+export function launchArcade(view,mainScores,handoff,group,invite) {
   closeArcade();
   if (group && store.current()) return;
-  active=attach(mainScores,handoff);
+  active=attach(mainScores,handoff,invite);
   active.open(view,group);
+}
+
+/** An invitation has its own disposable round, separate even from ordinary guest play.
+ * The application must first remove the unlocked player's view.
+ * @param {string} game @param {number} seed @param {boolean} pass */
+export function launchInvitedRound(game,seed,pass) {
+  if (typeof game !== 'string' || !isNewGame(game) || !Number.isInteger(seed) || seed < 0 ||
+      seed > 0xffffffff || typeof pass !== 'boolean' || store.current()) return false;
+  closeArcade();
+  active = createArcade({t:translate, invited:{game,seed,pass}});
+  active.open();
+  return true;
 }
 
 window.addEventListener('pip-arcade-finish',e=>{
