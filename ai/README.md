@@ -56,7 +56,7 @@ Then `../docs/MANUAL.md` (the human manual). Its section 5 is the privacy promis
 | `README.md` | The front page, written for kids | |
 
 ## Ten facts to keep in your head
-1. **Zero runtime dependencies.** Node ≥ 22.13 built-ins only. No build step. Vanilla ES modules. Strict TypeScript checks the JavaScript (`npm run typecheck`, or `tsc -p tsconfig.json`): keep it at 0 errors, no `any`, no `@ts-ignore`.
+1. **Zero runtime npm installs.** Node ≥ 22.13 built-ins only. The game ships ES modules, including a local Svelte 5 invitation panel. See [ui/README.md](../ui/README.md) before editing the panel or the static SvelteKit cards. Keep strict TypeScript and Svelte checks clean, with no `any` or `@ts-ignore`. Deploy the checked-in assets without a build.
 2. **Before every commit:** `node --test` (414 pass, 4 skipped without `sqlite3` or `ssh-keygen`) and the type check. Regenerate `docs/HANDBOOK.md` when `public/handbook.js` changes, and `docs/roadmap/` when `crossroads/roadmap.js` changes (tests fail otherwise).
 3. **The server decides every game**; the browser replays it and checks the server's answer. A shared game needs 3 living squares.
 4. **Adults only (18+)** on gameoflife.digital (`MIN_AGE`). Under-18s see Santa bringing Pip, with a door to Pip's garden (malign.me, under 13) or workshop (malign.tech, 13 to 17); nothing about them leaves the device. The kids' and teenagers' pages are separate sites that keep and send nothing.
