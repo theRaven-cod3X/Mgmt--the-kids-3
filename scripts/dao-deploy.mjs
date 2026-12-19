@@ -13,8 +13,7 @@
 //     Writes dao-deploy/addresses.json and dao-deploy/genesis-tx.json (unsigned).
 //
 //   node scripts/dao-deploy.mjs check --rest https://<a Neutron REST address> --addresses dao-deploy/addresses.json
-//     Asks the chain: every contract exists with the expected code, its wasm admin is the timelock, they point at
-//     each other, the coin's split is the Charter's. Prints what is wrong, or "All as the Charter wants".
+//     Initial-state checks only. The operator must independently verify the endpoint and approved inputs.
 //
 // The five addresses are known before anything is sent: each contract is made with MsgInstantiateContract2, whose
 // address depends only on the code's checksum, the creator and a salt (wasmd's BuildContractAddressPredictable). So
@@ -24,10 +23,14 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { addressBytes, convertBits, encode } from '../public/bech32.js';
-import { genesisPools } from '../public/economy.js';
+import { isDeepStrictEqual } from 'node:util';
+import { checkInitialState, restClient, endpoint } from './dao-state.mjs';
+export { restClient };
+import { genesisPools, COIN } from '../public/economy.js';
 
 /** In the order they are made: the timelock first, so the coins minted last land in contracts that exist. */
-export const CONTRACTS = Object.freeze(['dao_timelock', 'dao_members', 'dao_assembly', 'dukat_vesting', 'dukat_token']);
+export const CONTRACTS = Object.freeze(/** @type {const} */ (['dao_timelock', 'dao_members', 'dao_assembly', 'dukat_vesting', 'dukat_token']));
+export const TRIAL_CHAIN = 'pion-1';
 const SALT_VERSION = 'v1';
 
 const sha256 = (/** @type {Uint8Array} */ b) => createHash('sha256').update(b).digest();
@@ -60,7 +63,9 @@ export const saltOf = (name) => `game-of-life/${name}/${SALT_VERSION}`;
 
 /**
  * @typedef {{ dao_timelock: string, dao_members: string, dao_assembly: string, dukat_vesting: string, dukat_token: string,
- *   denom: string, founder: string, rehearsal: boolean, checksums: Record<string, string>,
+ *   denom: string, founder: string, rehearsal: boolean, checksums: Record<string, string>, chainId: string,
+ *   codeIds: Record<string, string>, beneficiaries: {grab: string, take: string, give: string},
+ *   initial: string[], registrar: string | null, dailyCap: number, foundingUntil: number, symbol: string,
  *   genesis: { treasury: string, locked: string } }} Addresses
  */
 
@@ -69,32 +74,47 @@ export const saltOf = (name) => `game-of-life/${name}/${SALT_VERSION}`;
  * @param {PlanOptions} o
  */
 export function genesisPlan(o) {
+  if (o.chainId !== TRIAL_CHAIN) throw Error('This review is limited to the approved Neutron trial network.');
   const creator = addressBytes(o.creator);
-  if (!creator) throw new Error('--creator is the Founder\'s own account address on the chain.');
+  if (!creator || creator.prefix !== 'neutron') throw Error('--creator needs a Neutron account.');
   const prefix = creator.prefix;
-  for (const k of ['grab', 'take', 'give']) {
-    const a = addressBytes(/** @type {Record<string, unknown>} */ (o)[k]);
-    if (!a || a.prefix !== prefix) throw new Error(`--${k} is an account address on the same chain (${prefix}1…).`);
+  const roles = [o.creator, o.grab, o.take, o.give];
+  if (o.registrar != null) roles.push(o.registrar);
+  if (!roles.every(a => addressBytes(a)?.prefix === prefix)) throw Error('Every role requires an account on the same chain.');
+  if (new Set(roles).size !== roles.length) throw Error('Use different accounts for the creator, pools and registrar.');
+  const initial = o.initial === undefined ? [o.creator] : o.initial;
+  if (!Array.isArray(initial) || !initial.length || !initial.every(m => addressBytes(m)?.prefix === prefix) ||
+      new Set(initial).size !== initial.length || initial.some(a => roles.slice(1).includes(a))) {
+    throw Error('Use distinct initial Neutron voters, separate from vesting and registrar accounts.');
   }
-  const initial = o.initial?.length ? o.initial : [o.creator];
-  for (const m of initial) if (addressBytes(m)?.prefix !== prefix) throw new Error(`Not an account on this chain: ${m}`);
-  if (o.registrar && addressBytes(o.registrar)?.prefix !== prefix) throw new Error('--registrar is an account address on the same chain.');
-  if (!o.rehearsal && o.foundingUntil) throw new Error('--founding-until is for rehearsals: the founding term ends on 25 April 2030.');
+  if (o.dailyCap !== undefined && (!Number.isSafeInteger(o.dailyCap) || o.dailyCap < 1 || o.dailyCap > 0xffffffff)) throw Error('Invalid registrar limit.');
+  if (o.rehearsal !== undefined && typeof o.rehearsal !== 'boolean') throw Error('Invalid rehearsal mode.');
+  if (!o.rehearsal && o.foundingUntil != null) throw Error('--founding-until is for rehearsals only.');
+  if (o.foundingUntil != null && (!Number.isSafeInteger(o.foundingUntil) || o.foundingUntil <= 0)) throw Error('Invalid handover time.');
+  if (o.symbol !== undefined && (typeof o.symbol !== 'string' || !/^[A-Z]{2,8}$/.test(o.symbol))) throw Error('Invalid token symbol.');
+  if (o.uri !== undefined && (typeof o.uri !== 'string' || Buffer.byteLength(o.uri) > 300 || !endpoint(o.uri))) throw Error('Invalid metadata URI.');
+  if (o.creationFee != null && (o.creationFee.denom !== 'untrn' || typeof o.creationFee.amount !== 'string' ||
+      !/^[1-9]\d{0,38}$/.test(o.creationFee.amount) || BigInt(o.creationFee.amount) >= (1n << 128n))) throw Error('Invalid creation fee.');
+  if (!o.codes || Object.keys(o.codes).length !== CONTRACTS.length) throw Error('Provide exactly five code entries.');
   /** @type {Record<string, string>} */
   const at = {};
+  const ids = new Set(), hashes = new Set();
   for (const name of CONTRACTS) {
     const code = o.codes[name];
-    if (!code || !Number.isInteger(code.code_id)) throw new Error(`codes.json has no code_id for ${name}.`);
+    if (!code || !Number.isSafeInteger(code.code_id) || code.code_id < 1 || ids.has(code.code_id)) throw Error('Expected five different positive code IDs.');
+    if (typeof code.checksum !== 'string' || hashes.has(code.checksum)) throw Error('Expected five different code checksums.');
+    ids.add(code.code_id);
+    hashes.add(code.checksum);
     at[name] = predictAddress(code.checksum, creator.bytes, saltOf(name), prefix);
   }
   const rehearsal = !!o.rehearsal;
   /** @type {Record<string, unknown>} */
   const msgs = {
     dao_timelock: { assembly: at.dao_assembly, members: at.dao_members, token: at.dukat_token, vesting: at.dukat_vesting, rules: null, rehearsal },
-    dao_members: { timelock: at.dao_timelock, founder: o.creator, initial, registrar: o.registrar || null, daily_cap: o.dailyCap ?? 50, maturity_days: null, rehearsal },
+    dao_members: { timelock: at.dao_timelock, founder: o.creator, initial: [...initial], registrar: o.registrar || null, daily_cap: o.dailyCap ?? 50, maturity_days: null, rehearsal },
     dao_assembly: { members: at.dao_members, timelock: at.dao_timelock, founder: o.creator, rules: null, founding_until: o.foundingUntil ?? null, rehearsal },
     dukat_vesting: { token: at.dukat_token, grab: o.grab, take: o.take, give: o.give, start: null, end: null, rehearsal },
-    dukat_token: { timelock: at.dao_timelock, vesting: at.dukat_vesting, symbol: o.symbol || 'DKT', uri: o.uri || null, inflation: null, rehearsal },
+    dukat_token: { timelock: at.dao_timelock, vesting: at.dukat_vesting, symbol: o.symbol ?? COIN.symbol, uri: o.uri || null, inflation: null, rehearsal },
   };
   const labels = { dao_timelock: 'timelock', dao_members: 'members', dao_assembly: 'assembly', dukat_vesting: 'founder vesting', dukat_token: 'dukat (DKT)' };
   const messages = CONTRACTS.map((name) => ({
@@ -104,7 +124,7 @@ export function genesisPlan(o) {
     code_id: String(o.codes[name].code_id),
     label: `Game of Life DAO: ${/** @type {Record<string, string>} */ (labels)[name]}`,
     msg: msgs[name],
-    funds: name === 'dukat_token' && o.creationFee ? [o.creationFee] : [],
+    funds: name === 'dukat_token' && o.creationFee ? [{ amount: o.creationFee.amount, denom: o.creationFee.denom }] : [],
     salt: Buffer.from(saltOf(name)).toString('base64'),
     fix_msg: false,
   }));
@@ -112,6 +132,9 @@ export function genesisPlan(o) {
   return {
     chainId: o.chainId,
     addresses: /** @type {Addresses} */ (/** @type {unknown} */ ({ ...at, denom: `factory/${at.dukat_token}/udukat`, founder: o.creator, rehearsal,
+      chainId: o.chainId, codeIds: Object.fromEntries(CONTRACTS.map(n => [n, String(o.codes[n].code_id)])),
+      beneficiaries: { grab: o.grab, take: o.take, give: o.give }, initial: [...initial], registrar: o.registrar ?? null,
+      dailyCap: o.dailyCap ?? 50, foundingUntil: o.foundingUntil ?? 1_903_305_600, symbol: o.symbol ?? COIN.symbol,
       checksums: Object.fromEntries(CONTRACTS.map((n) => [n, o.codes[n].checksum])),
       genesis: { treasury: String(pools.treasury), locked: String(pools.grab + pools.take + pools.give) } })),
     messages,
@@ -128,106 +151,113 @@ export const unsignedTx = (messages, { gas, fee, denom }) => ({
   signatures: [],
 });
 
-/**
- * What is wrong on the chain, as a list of sentences (empty: all as the Charter wants).
- * @param {{ contract: (addr: string) => Promise<{ code_id: string, admin: string }>, code: (id: string) => Promise<{ data_hash: string }>,
- *   smart: (addr: string, query: unknown) => Promise<any>, balance: (addr: string, denom: string) => Promise<string> }} client
- * @param {Addresses} a
- */
+/** Rebuild the public plan before letting any saved field reach a network request.
+ * @param {Addresses} a */
+function matchesPlan(a) {
+  const codes = Object.fromEntries(CONTRACTS.map(k => [k, { code_id: Number(a.codeIds[k]), checksum: a.checksums[k] }]));
+  const plan = genesisPlan({ codes, creator: a.founder, chainId: a.chainId, grab: a.beneficiaries.grab,
+    take: a.beneficiaries.take, give: a.beneficiaries.give, initial: a.initial, registrar: a.registrar,
+    dailyCap: a.dailyCap, foundingUntil: a.rehearsal ? a.foundingUntil : null, rehearsal: a.rehearsal, symbol: a.symbol });
+  return isDeepStrictEqual(plan.addresses, a);
+}
+
+/** @param {import('./dao-state.mjs').Reader} client @param {Addresses} a @returns {Promise<string[]>} */
 export async function checkDao(client, a) {
-  /** @type {string[]} */
-  const wrong = [];
-  for (const name of CONTRACTS) {
-    const addr = /** @type {Record<string, string>} */ (/** @type {unknown} */ (a))[name];
-    try {
-      const info = await client.contract(addr);
-      if (info.admin !== a.dao_timelock) wrong.push(`${name}: its wasm admin is ${info.admin || 'nobody'}, not the timelock.`);
-      const code = await client.code(info.code_id);
-      if (String(code.data_hash).toLowerCase() !== a.checksums[name]) wrong.push(`${name}: its code is not the checksum you built.`);
-    } catch (e) {
-      wrong.push(`${name}: not found at ${addr} (${/** @type {Error} */ (e).message}).`);
+  try {
+    if (!matchesPlan(a)) return ['Saved plan disagrees with the five-contract genesis. Rebuild and compare it offline.'];
+  } catch { return ['Invalid or obsolete plan. Rebuild it with the reviewed testnet tool.']; }
+  try {
+    const header = await client.network();
+    if (header.chainId !== TRIAL_CHAIN || !Number.isSafeInteger(header.at) || !/^[1-9]\d{0,19}$/.test(header.height)) return ['The network does not match the reviewed trial chain.'];
+    const wrong = [];
+    for (const name of CONTRACTS) {
+      const info = await client.contract(a[name]);
+      if (info.admin !== a.dao_timelock) wrong.push(name + ': its wasm admin is not the timelock.');
+      if (info.creator !== a.founder) wrong.push(name + ': unexpected creator.');
+      if (info.code_id !== a.codeIds[name]) { wrong.push(name + ': unexpected code ID.'); continue; }
+      const hash = (await client.code(a.codeIds[name])).data_hash;
+      const expected = a.checksums[name];
+      if (typeof hash !== 'string' || (hash.toLowerCase() !== expected && hash !== Buffer.from(expected, 'hex').toString('base64'))) {
+        wrong.push(name + ': unexpected checksum.');
+      }
     }
+    return wrong.length ? wrong : await checkInitialState(client, a, header.at);
+  } catch {
+    return ['Incomplete network or contract response. No initial state verified.'];
   }
-  if (wrong.length) return wrong;
-  const tl = await client.smart(a.dao_timelock, { config: {} });
-  if (tl.assembly !== a.dao_assembly || tl.members !== a.dao_members || tl.token !== a.dukat_token || tl.vesting !== a.dukat_vesting) wrong.push('The timelock points at other contracts.');
-  const mb = await client.smart(a.dao_members, { config: {} });
-  if (mb.timelock !== a.dao_timelock) wrong.push('The member list\'s admin is not the timelock.');
-  const as = await client.smart(a.dao_assembly, { config: {} });
-  if (as.timelock !== a.dao_timelock || as.members !== a.dao_members) wrong.push('The Assembly points at other contracts.');
-  const tk = await client.smart(a.dukat_token, { token: {} });
-  if (tk.denom !== a.denom) wrong.push(`The coin is ${tk.denom}, not ${a.denom}.`);
-  if (tk.timelock !== a.dao_timelock || tk.vesting !== a.dukat_vesting) wrong.push('The coin points at other contracts.');
-  if (await client.balance(a.dao_timelock, a.denom) !== a.genesis.treasury) wrong.push('The treasury does not hold the Charter\'s 51%.');
-  if (await client.balance(a.dukat_vesting, a.denom) !== a.genesis.locked) wrong.push('The vesting contract does not hold the Founder\'s 49%.');
-  const vs = await client.smart(a.dukat_vesting, { pools: {} });
-  if (vs.denom !== a.denom) wrong.push('The vesting contract locks another coin.');
-  for (const [name, d] of [['timelock', tl], ['members', mb], ['assembly', as]]) {
-    if ((d.day_secs === 60) !== !!a.rehearsal) wrong.push(`The ${name} ${d.day_secs === 60 ? 'is' : 'is not'} in rehearsal mode.`);
-  }
-  return wrong;
 }
 
-/** A client for a Cosmos REST (LCD) address. @param {string} rest */
-export function restClient(rest) {
-  const base = rest.replace(/\/+$/, '');
-  const get = async (/** @type {string} */ p) => {
-    const res = await fetch(base + p, { signal: AbortSignal.timeout(15_000) });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    return res.json();
-  };
-  return {
-    contract: async (/** @type {string} */ addr) => (await get(`/cosmwasm/wasm/v1/contract/${addr}`)).contract_info,
-    code: async (/** @type {string} */ id) => (await get(`/cosmwasm/wasm/v1/code/${id}`)).code_info,
-    smart: async (/** @type {string} */ addr, /** @type {unknown} */ q) => (await get(`/cosmwasm/wasm/v1/contract/${addr}/smart/${Buffer.from(JSON.stringify(q)).toString('base64')}`)).data,
-    balance: async (/** @type {string} */ addr, /** @type {string} */ denom) => (await get(`/cosmos/bank/v1beta1/balances/${addr}/by_denom?denom=${encodeURIComponent(denom)}`)).balance?.amount ?? '0',
-  };
+/** Gas price is decimal text. Round up once, using integer arithmetic only.
+ * @param {string} gas @param {string} price */
+export function feeFor(gas, price) {
+  if (!/^[1-9]\d{0,15}$/.test(gas) || !Number.isSafeInteger(Number(gas)) ||
+      !/^(?:0|[1-9]\d{0,15})(?:\.\d{1,18})?$/.test(price)) throw Error('Invalid gas or price.');
+  const [whole, fraction = ''] = price.split('.');
+  const unit = 10n ** BigInt(fraction.length);
+  const cost = BigInt(gas) * BigInt(whole + fraction);
+  if (!cost) throw Error('No fee specified.');
+  return String((cost + unit - 1n) / unit);
 }
 
-/** @param {string[]} argv */
-function options(argv) {
+/** @param {string[]} argv @param {string[]} allowed */
+function options(argv, allowed) {
   /** @type {Record<string, string>} */
   const o = {};
-  for (let i = 0; i < argv.length; i++) { const a = argv[i]; if (a.startsWith('--')) o[a.slice(2)] = argv[i + 1]?.startsWith('--') || i + 1 >= argv.length ? 'yes' : argv[++i]; }
+  for (let i = 0; i < argv.length; i++) {
+    const key = argv[i].slice(2);
+    if (!argv[i].startsWith('--') || !allowed.includes(key) || Object.hasOwn(o, key)) throw Error();
+    if (key === 'rehearsal') o[key] = 'yes';
+    else {
+      const value = argv[++i];
+      if (!value || value.startsWith('--')) throw Error();
+      o[key] = value;
+    }
+  }
   return o;
 }
-/** @param {string} text @returns {never} */
-const fail = (text) => { console.error(text); process.exit(2); };
+
+async function run() {
+  const [command, ...argv] = process.argv.slice(2);
+  if (command === 'plan') {
+    const o = options(argv, ['creator', 'chain-id', 'codes', 'grab', 'take', 'give', 'initial', 'registrar', 'daily-cap',
+      'symbol', 'uri', 'rehearsal', 'founding-until', 'creation-fee', 'fee-denom', 'gas', 'gas-price', 'out']);
+    const fee = o['creation-fee'] ? /^([1-9]\d{0,38})(untrn)$/.exec(o['creation-fee']) : null;
+    if (o['creation-fee'] && !fee) throw Error();
+    for (const option of ['daily-cap', 'founding-until']) if (o[option] && !/^[1-9]\d*$/.test(o[option])) throw Error();
+    const plan = genesisPlan({
+      creator: o.creator, chainId: o['chain-id'], codes: JSON.parse(readFileSync(o.codes, 'utf8')), grab: o.grab, take: o.take, give: o.give,
+      initial: o.initial?.split(','), registrar: o.registrar ?? null, dailyCap: o['daily-cap'] ? Number(o['daily-cap']) : undefined,
+      symbol: o.symbol, uri: o.uri, rehearsal: o.rehearsal === 'yes', foundingUntil: o['founding-until'] ? Number(o['founding-until']) : null,
+      creationFee: fee ? { denom: fee[2], amount: fee[1] } : null,
+    });
+    const gas = o.gas ?? '8000000', denom = o['fee-denom'] ?? 'untrn';
+    if (denom !== 'untrn') throw Error();
+    const tx = unsignedTx(plan.messages, { gas: Number(gas), fee: feeFor(gas, o['gas-price'] ?? '0.01'), denom });
+    const out = o.out ?? 'dao-deploy';
+    mkdirSync(out, { mode: 0o700 });
+    for (const [file, value] of [['addresses.json', plan.addresses], ['genesis-tx.json', tx]]) {
+      writeFileSync(path.join(out, String(file)), JSON.stringify(value, null, 2) + '\n', { flag: 'wx', mode: 0o600 });
+    }
+    console.log('Prepared a private unsigned testnet plan. Check the five contracts, network and beneficiaries independently.');
+    console.log(plan.addresses.rehearsal ? 'Rehearsal clock, 60 seconds per day.' : 'Standard clock, 86400 seconds per day.');
+    return;
+  }
+  if (command === 'check') {
+    const o = options(argv, ['rest', 'addresses']);
+    const wrong = await checkDao(restClient(o.rest), JSON.parse(readFileSync(o.addresses, 'utf8')));
+    if (wrong.length) {
+      for (const finding of wrong) console.error(finding);
+      process.exitCode = 1;
+    } else console.log('Initial testnet checks passed at one height. Independent verification and release approval remain separate.');
+    return;
+  }
+  throw Error();
+}
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const [command] = process.argv.slice(2);
-  const o = options(process.argv.slice(3));
-  if (command === 'plan') {
-    for (const need of ['creator', 'chain-id', 'codes', 'grab', 'take', 'give']) if (!o[need]) fail(`plan needs --${need}. See the top of this file.`);
-    const fee = o['creation-fee'] ? /^(\d+)([a-z][a-z0-9/]*)$/.exec(o['creation-fee']) : null;
-    if (o['creation-fee'] && !fee) fail('--creation-fee is an amount and a denom, such as 1000000untrn (the token factory\'s denom_creation_fee).');
-    let plan;
-    try {
-      plan = genesisPlan({
-        creator: o.creator, chainId: o['chain-id'], codes: JSON.parse(readFileSync(o.codes, 'utf8')), grab: o.grab, take: o.take, give: o.give,
-        initial: o.initial ? o.initial.split(',') : undefined, registrar: o.registrar || null, dailyCap: o['daily-cap'] ? Number(o['daily-cap']) : undefined,
-        symbol: o.symbol, uri: o.uri, rehearsal: o.rehearsal === 'yes', foundingUntil: o['founding-until'] ? Number(o['founding-until']) : null,
-        creationFee: fee ? { denom: fee[2], amount: fee[1] } : null,
-      });
-    } catch (e) { fail(/** @type {Error} */ (e).message); }
-    const gas = Number(o.gas || 8_000_000), price = Number(o['gas-price'] || 0.01), denom = o['fee-denom'] || 'untrn';
-    const out = o.out || 'dao-deploy';
-    mkdirSync(out, { recursive: true, mode: 0o700 });
-    writeFileSync(path.join(out, 'addresses.json'), `${JSON.stringify(plan.addresses, null, 2)}\n`);
-    writeFileSync(path.join(out, 'genesis-tx.json'), `${JSON.stringify(unsignedTx(plan.messages, { gas, fee: String(Math.ceil(gas * price)), denom }), null, 2)}\n`, { mode: 0o600 });
-    console.log('The DAO will be at:');
-    for (const name of CONTRACTS) console.log(`  ${name.padEnd(14)} ${/** @type {Record<string, unknown>} */ (/** @type {unknown} */ (plan.addresses))[name]}`);
-    console.log(`  coin           ${plan.addresses.denom}${plan.addresses.rehearsal ? '   (REHEARSAL: a Charter day lasts a minute)' : ''}`);
-    console.log(`\nSign and send it with the Founder's key (one transaction makes all five, or none):`);
-    console.log(`  neutrond tx sign ${out}/genesis-tx.json --from founder --chain-id ${plan.chainId} --node <rpc> > ${out}/signed.json`);
-    console.log(`  neutrond tx broadcast ${out}/signed.json --node <rpc>`);
-    console.log(`Then: node scripts/dao-deploy.mjs check --rest <rest> --addresses ${out}/addresses.json`);
-  } else if (command === 'check') {
-    if (!o.rest || !/^https:\/\//.test(o.rest) || !o.addresses) fail('check needs --rest https://… and --addresses dao-deploy/addresses.json');
-    const wrong = await checkDao(restClient(o.rest), JSON.parse(readFileSync(o.addresses, 'utf8')));
-    if (wrong.length) { for (const w of wrong) console.log(`✗ ${w}`); process.exit(1); }
-    console.log('✓ All as the Charter wants: five contracts, the timelock their admin, the coin split 51/49.');
-  } else {
-    fail('node scripts/dao-deploy.mjs plan|check … (see the top of this file)');
+  try { await run(); }
+  catch {
+    console.error('Incomplete DAO review. Check plan|check inputs, network and a new output directory against docs/NEUTRON.md.');
+    process.exitCode = 2;
   }
 }

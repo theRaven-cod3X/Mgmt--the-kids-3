@@ -1,8 +1,26 @@
-# Minting the book NFTs on a Cosmos testnet
+# Testnet setup · choose one exercise
+
+**For adult operators.** All three starting points below run locally from the game repository with Node 22 or later. Each uses disposable data. They need no account, faucet, wallet or network endpoint.
+
+| Goal | Start here | What a pass establishes |
+| --- | --- | --- |
+| Review the five DAO contracts | `node scripts/dao-rehearsal.mjs` | The two clock modes match the recorded Rust smart-query results, including the three vesting pools. |
+| Check a proposed bridge | `node scripts/check-bridge.mjs bridge/example.json` | The fictional escrow reconciles to ten DKT. [Inspect the arithmetic](../bridge/README.md). |
+| Check book records | `node --test test/book-chain.test.js test/dao-book.test.js` | The local checks for a chain response and historical editions work. No NFT was minted. |
+
+## What to do next
+
+- **Governance.** Use the [Neutron checklist](NEUTRON.md) for the five-contract trial on `pion-1`. Run the [Rust contract tests](../contracts/README.md) independently. Verify the actual network through its operator before planning anything online.
+- **Books.** The steps below concern a separate cw721 contract. Use a test-only signer and fictional, consented test material. Keep the public catalogue and all [historical edition fingerprints](../contracts/book-nft/README.md) intact.
+- **Independent validators.** The [chain plan](CHAIN.md) requires its own setup, independent machines and evidence. Neither of the other trials demonstrates a functioning validator network.
+
+Keep the test and public identities separate. Use the [wallet checks](WALLETS.md) and [review record](../meta/analysis/DAO-REVIEW.md). Do not fund, publish, activate a service or represent a rehearsal as a release. [Back to the project guide](README.md).
+
+## Minting the book NFTs on a Cosmos testnet
 
 *The road from the back office's list to book NFTs on a testnet. Nothing here has value: testnet coins come from a
 faucet. The game's own chain and its testnet come later (docs/CHAIN.md, "The road"); this is the first, small step:
-the contract tried for real, with the Founder's key, before anything depends on it.*
+the contract exercised on a test network, with a dedicated test-only key, before anything depends on it.*
 
 **Who does what.** The Founder does every step that needs a key, on his own machine. The game server holds no key
 for the contract: it keeps the list, shows each NFT's record and checks the chain before it says "minted".

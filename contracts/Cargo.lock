@@ -466,6 +466,7 @@ dependencies = [
  "dao-timelock",
  "dukat-token",
  "dukat-vesting",
+ "serde_json",
 ]
 
 [[package]]

@@ -2,8 +2,12 @@
 // tested in Rust (contracts/, cargo test), with the same numbers as public/economy.js and public/governance.js.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { CONTRACTS, checkDao, genesisPlan, predictAddress, unsignedTx } from '../scripts/dao-deploy.mjs';
+import { readFileSync, mkdtempSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
+import { spawnSync } from 'node:child_process';
+import { exercise } from '../scripts/dao-rehearsal.mjs';
+import { CONTRACTS, checkDao, feeFor, genesisPlan, predictAddress, restClient, unsignedTx } from '../scripts/dao-deploy.mjs';
 import { convertBits, encode } from '../public/bech32.js';
 import { genesisPools } from '../public/economy.js';
 
@@ -51,28 +55,131 @@ test('the plan refuses what would break the Charter or the chain', () => {
   assert.equal(plan({ rehearsal: true, foundingUntil: 1 }).addresses.rehearsal, true);
 });
 
-test('the chain check catches a wrong admin, a wrong code and a wrong split', async () => {
-  const a = plan().addresses;
-  const configs = {
-    [a.dao_timelock]: { assembly: a.dao_assembly, members: a.dao_members, token: a.dukat_token, vesting: a.dukat_vesting, day_secs: 86400 },
-    [a.dao_members]: { timelock: a.dao_timelock, day_secs: 86400 },
-    [a.dao_assembly]: { timelock: a.dao_timelock, members: a.dao_members, day_secs: 86400 },
-  };
-  /** @type {Record<string, string>} */
-  const admins = {};
-  const balances = { [a.dao_timelock]: a.genesis.treasury, [a.dukat_vesting]: a.genesis.locked };
-  const client = {
-    contract: async (/** @type {string} */ addr) => ({ code_id: String(100 + CONTRACTS.findIndex((n) => /** @type {any} */ (a)[n] === addr)), admin: admins[addr] ?? a.dao_timelock }),
-    code: async (/** @type {string} */ id) => ({ data_hash: codes[CONTRACTS[Number(id) - 100]].checksum.toUpperCase() }),
-    smart: async (/** @type {string} */ addr, /** @type {any} */ q) => q.token ? { denom: a.denom, timelock: a.dao_timelock, vesting: a.dukat_vesting } : q.pools ? { denom: a.denom } : configs[addr],
-    balance: async (/** @type {string} */ addr) => balances[addr] ?? '0',
-  };
-  assert.deepEqual(await checkDao(client, a), []);
-  admins[a.dao_members] = FOUNDER;
-  assert.match((await checkDao(client, a)).join(' '), /dao_members: its wasm admin/);
-  delete admins[a.dao_members];
-  balances[a.dao_timelock] = '1';
-  assert.match((await checkDao(client, a)).join(' '), /51%/);
+test('both Rust fixtures match the exact Node plan, voter, clocks and balances', async () => {
+  for (const minute of [true, false]) {
+    const { client, plan: p } = exercise(minute);
+    const a = p.addresses;
+    assert.deepEqual(await checkDao(client, a), []);
+    const encoded = { ...client, code: async id => ({
+      data_hash: Buffer.from((await client.code(id)).data_hash, 'hex').toString('base64'),
+    }) };
+    assert.deepEqual(await checkDao(encoded, a), []);
+    const check = patch => checkDao({ ...client, ...patch }, a).then(errors => errors.join(' '));
+    assert.match(await check({ contract: async addr => ({ ...await client.contract(addr), admin: FOUNDER }) }), /dao_members: its wasm admin/);
+    assert.match(await check({ contract: async addr => ({ ...await client.contract(addr), creator: account(27) }) }), /creator/);
+    assert.match(await check({ contract: async addr => ({ ...await client.contract(addr), code_id: '98' }) }), /code ID/);
+    assert.match(await check({ code: async () => ({ data_hash: '0'.repeat(64) }) }), /checksum/);
+    assert.match(await check({ balance: async () => '1' }), /51%.*49%/);
+    assert.match(await check({ network: async () => ({ ...await client.network(), chainId: 'other' }) }), /network/);
+    const failure = await check({ smart: async () => { throw Error('private-detail'); } });
+    assert.match(failure, /Incomplete/);
+    assert.doesNotMatch(failure, /private-detail/);
+  }
+});
+
+test('rejects a bad chain plan offline, including substituted roles, dates, fees and code identities', async () => {
+  for (const patch of [
+    { chainId: 'neutron-1' }, { chainId: '' }, { rehearsal: 'false' }, { rehearsal: true, foundingUntil: -1 },
+    { grab: FOUNDER }, { take: account(3) }, { registrar: account(1) }, { registrar: FOUNDER },
+    { initial: [] }, { initial: [account(1)] }, { initial: [FOUNDER, FOUNDER] }, { initial: [account(4)], registrar: account(4) },
+    { symbol: 'bad' }, { uri: 'http://example.org' }, { dailyCap: 1.5 }, { dailyCap: 2 ** 32 },
+    { creationFee: { amount: '-1', denom: 'untrn' } }, { creationFee: { amount: '2', denom: 'udukat' } },
+    { codes: { ...codes, dao_members: { ...codes.dao_members, code_id: 0 } } },
+    { codes: { ...codes, dao_members: { ...codes.dao_members, code_id: Number.MAX_SAFE_INTEGER + 1 } } },
+    { codes: { ...codes, dao_members: { ...codes.dao_members, code_id: codes.dao_assembly.code_id } } },
+    { codes: { ...codes, dao_members: { ...codes.dao_members, checksum: codes.dukat_token.checksum } } },
+    { codes: { ...codes, dao_members: { ...codes.dao_members, checksum: 'invalid' } } },
+  ]) assert.throws(() => plan(patch));
+  const { plan: p, client } = exercise(true);
+  for (const patch of [{ chainId: undefined }, { codeIds: null }, { genesis: { locked: '1', treasury: '1' } },
+    { dao_members: 'other' }, { denom: 'fake' }, { beneficiaries: null }]) {
+    let calls = 0;
+    const err = await checkDao({ ...client, network: async () => { calls++; return client.network(); } },
+      { ...p.addresses, ...patch });
+    assert.ok(err.length);
+    assert.equal(calls, 0, 'a stale or invalid file gets no network request');
+  }
+  assert.equal(feeFor('100', '0.07'), '7');
+  assert.equal(feeFor('10', '0.000000000000000001'), '1');
+  for (const bad of ['', 'NaN', '1e5', '-2', '0']) assert.throws(() => feeFor('100', bad));
+});
+
+test('a correct total cannot hide a wrong pool, extra migration, voter, clock or issuance setting', async () => {
+  for (const [index, edit, expected, query = 0] of [
+    [0, x => { x.approved_code = ['new']; }, /Timelock/],
+    [0, x => { x.rules.spend_delay_days = 0; }, /Timelock/],
+    [1, x => { x.registrar = account(23); }, /Member/],
+    [1, x => { x.maturity_days = 1; }, /Member/],
+    [1, x => { x.weight = 2; }, /voter/, 1],
+    [1, x => { x.by_registrar = true; }, /voter/, 2],
+    [2, x => { x.rules.voting_days = 1; }, /Assembly/],
+    [2, x => { x.founding_until++; }, /Assembly/],
+    [2, x => { x.day_secs = 100; }, /clock/],
+    [3, x => { x.pools[0].beneficiary = x.pools[1].beneficiary; }, /grab/],
+    [3, x => { x.pools[0].name = 'take'; }, /grab/],
+    [3, x => { x.pools[1].total = '0'; }, /take/],
+    [3, x => { x.pools[2].claimed = '1'; }, /give/],
+    [3, x => { x.pools[2].vested = '0'; }, /give/],
+    [3, x => { x.end++; }, /vesting/],
+    [4, x => { x.supply = '1'; }, /Token/],
+    [4, x => { x.issue_recipient = account(23); }, /Token/],
+    [4, x => { x.next_issue_at--; }, /Token/],
+  ]) {
+    const { client, fixture, plan: p } = exercise(true);
+    edit(fixture.contracts[index].reads[query].answer);
+    assert.match((await checkDao(client, p.addresses)).join(' '), expected);
+  }
+});
+
+test('the REST reader confirms the node, header and the same queried block without following redirects', async t => {
+  for (const bad of ['http://example.org', 'https://example.org/?q=data', 'https://example.org/#x', 'https://sample@example.org']) {
+    assert.throws(() => restClient(bad));
+  }
+  let height = '77', chainId = 'pion-1';
+  const client = restClient('https://example.org/');
+  t.mock.method(globalThis, 'fetch', async (url, opts) => {
+    assert.equal(opts.redirect, 'error');
+    if (url.endsWith('node_info')) return Response.json({ default_node_info: { network: 'pion-1' } });
+    if (url.endsWith('blocks/latest')) return Response.json({ block: { header: { time: '2027-01-15T00:00:00Z', height: '77', chain_id: chainId } } });
+    assert.equal(opts.headers['x-cosmos-block-height'], '77');
+    return Response.json({ data: { ok: true }, balance: { denom: 'udukat', amount: '1' } }, { headers: { 'x-cosmos-block-height': height } });
+  });
+  await assert.rejects(client.code('1'));
+  assert.equal((await client.network()).height, '77');
+  assert.deepEqual(await client.smart('a', { config: {} }), { ok: true });
+  assert.equal(await client.balance('a', 'udukat'), '1');
+  await assert.rejects(client.balance('a', 'other'));
+  height = '78';
+  await assert.rejects(client.smart('a', { config: {} }));
+  chainId = 'other';
+  await assert.rejects(client.network());
+});
+
+test('the planner writes one private, unsigned pair and never overwrites an earlier plan', t => {
+  const parent = mkdtempSync(join(tmpdir(), 'trial-'));
+  t.after(() => rmSync(parent, { recursive: true, force: true }));
+  const file = join(parent, 'codes.json'), dest = join(parent, 'review');
+  writeFileSync(file, JSON.stringify(codes));
+  const run = (...extra) => spawnSync(process.execPath, ['scripts/dao-deploy.mjs', 'plan', '--chain-id', 'pion-1',
+    '--creator', FOUNDER, '--grab', account(1), '--take', account(2), '--give', account(3), '--codes', file,
+    '--out', dest, '--rehearsal', ...extra], { encoding: 'utf8' });
+  for (const args of [['--rehearsal'], ['--creator', account(4)], ['--daily-cap', '-1'], ['--gas', '0'], ['--typo'], ['false']]) {
+    assert.equal(run(...args).status, 2);
+  }
+  const created = run('--gas-price', '0.07', '--gas', '100');
+  assert.equal(created.status, 0);
+  assert.ok(!created.stdout.includes(FOUNDER));
+  const read = name => readFileSync(join(dest, name), 'utf8');
+  const before = read('genesis-tx.json');
+  const tx = JSON.parse(before);
+  assert.equal(tx.auth_info.fee.amount[0].amount, '7');
+  assert.deepEqual(tx.signatures, []);
+  assert.equal(JSON.parse(read('addresses.json')).chainId, 'pion-1');
+  if (process.platform !== 'win32') {
+    for (const name of ['', 'genesis-tx.json', 'addresses.json']) assert.equal(statSync(join(dest, name)).mode & 0o077, 0);
+  }
+  assert.equal(run().status, 2);
+  assert.equal(read('genesis-tx.json'), before);
 });
 
 test('the contracts carry the same numbers as the model', () => {
