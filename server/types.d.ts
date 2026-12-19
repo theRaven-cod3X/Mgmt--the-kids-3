@@ -45,6 +45,7 @@ export interface Anchor { day: string; root: string; games: number; chainId: str
 
 // ---------- the DAO ----------
 export interface Profile { address: string; handle: string; name: string | null; publicKey: string; joinedAt: string }
+export interface MemberStanding { address: string; handle: string; joinedAt: string; playDays: number }
 export interface Leaver { address: string; leftAt: string }
 
 // ---------- registered players ----------
@@ -126,9 +127,12 @@ export interface Store {
   getAnchor(day: string): Promise<Anchor | null>;
   listAnchors(limit?: number): Promise<Anchor[]>;
   saveProfile(p: Profile): Promise<void>;
+  /** Current unambiguous signed membership, with up to seven distinct UTC play days. */
+  memberStanding(accountId: string, at?: number): Promise<MemberStanding | null>;
   getProfile(address: string): Promise<Profile | null>;
   deleteProfile(address: string, options?: { at?: string; remember?: boolean }): Promise<boolean>;
   listProfiles(): Promise<Profile[]>;
+  countProfiles(): Promise<number>;
   listLeavers(): Promise<Leaver[]>;
   clearLeaver(address: string): Promise<void>;
   saveAccount(a: Account, update?: 'login' | 'wallet'): Promise<void>;
@@ -215,6 +219,7 @@ export type DocOfPath<P extends string> = P extends `${infer C}/${string}` ? Doc
 
 // The Firestore client as the store uses it: each read comes back in the shape the store wrote to that collection.
 export interface StoreClient {
+  count(collection: string): Promise<number>;
   get<P extends string>(path: P, options?: { tx?: string }): Promise<FirestoreDoc<DocOfPath<P>> | null>;
   query<C extends string>(query: FirestoreQuery & { collection: C; tx?: string }): Promise<FirestoreDoc<DocOfCollection<C>>[]>;
   commit(writes: FirestoreWrite[], options?: { tx?: string }): Promise<void>;

@@ -13,6 +13,7 @@ import path from 'node:path';
 import { createHash, randomBytes } from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
 import { createPipCredits } from './pip-credits.js';
+import { createChamber } from './chamber.js';
 
 /** @typedef {'voice' | 'guardian'} Purse */
 /** One book NFT as the office keeps it. @typedef {{ token: string, book: string, edition: string, parent: string | null, address: string, kind: string, askedAt: string, status: string, tx: string | null, mintedAt: string | null }} BookMint */
@@ -563,6 +564,14 @@ export function createOffice({ dbPath, caps = {}, prices = PRICES, now = () => n
     perBook() { return Object.fromEntries(db.prepare('SELECT book, COUNT(*) AS n FROM book_mints GROUP BY book').all().map((r) => [String(/** @type {any} */ (r).book), Number(/** @type {any} */ (r).n)])); },
   };
 
-  return { pipCredits: createPipCredits(db, now), purse, usage, wallets, tagsOf, sessions, postcards, credentials, forumErasures, mints, capOf, close: () => db.close() };
+  /** @param {import('./chamber.js').Options} options */
+  const openChamber = options => {
+    try { return createChamber(db, options); }
+    catch (error) {
+      if (error instanceof Error && error.message === 'Election configuration changed.') return null;
+      throw error;
+    }
+  };
+  return { openChamber, pipCredits: createPipCredits(db, now), purse, usage, wallets, tagsOf, sessions, postcards, credentials, forumErasures, mints, capOf, close: () => db.close() };
 }
 /** @typedef {ReturnType<typeof createOffice>} Office */

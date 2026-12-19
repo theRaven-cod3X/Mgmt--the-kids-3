@@ -1,5 +1,5 @@
 // Test doubles for Firestore, because tests must run offline and without a Google account.
-//   memoryFirestore()           the client interface (get, query, commit, begin, rollback) over an in-memory map,
+//   memoryFirestore()           the client interface (get, query, count, commit, begin, rollback) over an in-memory map,
 //                               following Firestore's rules: missing fields drop out of filters and orderBy, commits are all or nothing.
 //   startFakeFirestore(memory)  an HTTP server that speaks the parts of the Firestore REST API the real client uses,
 //                               plus a token endpoint that checks the service account's signed JSON Web Token.
@@ -30,6 +30,11 @@ export function memoryFirestore() {
   const copy = (data) => JSON.parse(JSON.stringify(data));
   return {
     docs,
+    async count(collection) {
+      let total = 0;
+      for (const path of docs.keys()) if (path.startsWith(collection + '/') && path.split('/').length === 2) total++;
+      return total;
+    },
     async get(path) { return docs.has(path) ? { id: path.split('/').pop(), data: copy(docs.get(path)) } : null; },
     async query({ collection, where = [], orderBy = [], limit }) {
       let rows = [...docs].filter(([path]) => path.split('/').length === 2 && path.startsWith(collection + '/')).map(([path, data]) => ({ id: path.split('/').pop(), data: copy(data) }));
@@ -105,6 +110,15 @@ export async function startFakeFirestore(memory, { projectId = 'demo', publicKey
         const [name] = body.documents;
         const doc = await memory.get(pathOf(name));
         return json(res, 200, [doc ? { found: { name, fields: encodeFields(doc.data) } } : { missing: name }]);
+      }
+      if (rest === ':runAggregationQuery') {
+        const { structuredQuery: q, aggregations } = body.structuredAggregationQuery;
+        const [agg] = aggregations;
+        if (aggregations.length !== 1 || !agg.count || !agg.alias || q.from.length !== 1 || q.limit || q.where || q.orderBy) {
+          return json(res, 400, {});
+        }
+        const total = await memory.count(q.from[0].collectionId);
+        return json(res, 200, [{ result: { aggregateFields: { [agg.alias]: { integerValue: String(total) } } }, readTime: 'now' }]);
       }
       if (rest === ':runQuery') {
         const q = body.structuredQuery;

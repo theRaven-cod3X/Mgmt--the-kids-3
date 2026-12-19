@@ -23,6 +23,8 @@
 #                 shop.gameoflife.digital): the idea box on youth sites and the catalogue on the adult site.
 #   AGE_LINKS     Optional. name>https://address pairs: short names that forward each age to its own site,
 #                 e.g. "kids.malign.io>https://malign.me adults.malign.shop>https://shop.gameoflife.digital".
+#   DAO_DOMAINS   Optional. Explicit adult DAO redirect hosts, after DNS is ready (deploy/DAO-DOMAINS.md).
+#                 Omit to keep the previous list. An explicitly empty list removes the aliases.
 #   REPO_URL      Where the game's code is. Default: the public repository on GitHub.
 #   BRANCH        The branch that goes live. Default: main.
 #   AUTO_DEPLOY   1 (default): look at GitHub every 5 minutes and make new commits live.
@@ -141,6 +143,23 @@ read_age_links() {
   AGE_LINK_NAMES="${AGE_LINK_NAMES# }"
 }
 
+# DAO entrances have exactly one destination origin. Never infer them from an arbitrary game domain.
+check_dao_domains() {
+  local games="$1" aliases="$2" name
+  [ -n "$aliases" ] || return 0
+  [[ " $games " = *" gameoflife.digital "* ]] || die 'DAO_DOMAINS requires gameoflife.digital in DOMAINS.'
+  [[ "$aliases" =~ ^[a-z.\ ]+$ ]] || die 'Use plain DAO_DOMAINS names separated by spaces.'
+  for name in $aliases; do
+    [[ "$name" =~ ^(www\.)?(dao|community|senate)\.gameoflife\.digital$ ]] || die 'Invalid DAO_DOMAINS name. See deploy/DAO-DOMAINS.md.'
+  done
+}
+
+read_dao_domains() {
+  DAO_DOMAINS="${DAO_DOMAINS-$(read_setting "$CONF" DAO_DOMAINS)}"
+  DAO_DOMAINS="$(printf '%s' "$DAO_DOMAINS" | tr 'A-Z,' 'a-z ' | tr -s ' ' | sed 's/^ //; s/ $//')"
+  check_dao_domains "$DOMAINS" "$DAO_DOMAINS"
+}
+
 # Reads one setting from a file of KEY=VALUE lines, without running the file as a script.
 # (The same small reader as in game-deploy.sh: each script is one file that stands alone.)
 read_setting() {
@@ -246,9 +265,49 @@ render_shared_stops() {
   done
 }
 
+# Route only named rooms. Keep /dao/*.pdf and the book manifest on the existing game server.
+# No source URL, query value, request body or credential is interpolated into a destination.
+render_dao_routes() {
+  local alias="${1:-}" room paths="/dao /dao/"
+  if [ -n "$alias" ]; then paths+=" / /dao.html"; fi
+  for room in desk motions senate assembly imperator account; do
+    paths+=" /dao/$room /dao/$room/"
+    if [ -n "$alias" ]; then paths+=" /$room /$room/"; fi
+  done
+  printf '\t@dao {\n'
+  if [ -z "$alias" ]; then printf '\t\thost gameoflife.digital www.gameoflife.digital\n'; fi
+  cat << EOF
+		path $paths
+	}
+	handle @dao {
+		header Referrer-Policy no-referrer
+		header Cache-Control no-store
+		map {path} {dao_room} {
+EOF
+  if [ "${alias#www.}" = senate.gameoflife.digital ]; then printf '\t\t\t/ senate\n'; fi
+  for room in motions senate assembly imperator account; do
+    printf '\t\t\t~^/(dao/)?%s/?$ %s\n' "$room" "$room"
+  done
+  cat << 'EOF'
+			default desk
+		}
+		@dao_large {
+			method GET HEAD
+			query slow=1
+		}
+		@dao_read method GET HEAD
+		redir @dao_large "https://gameoflife.digital/dao.html?slow=1#{dao_room}" 302
+		redir @dao_read "https://gameoflife.digital/dao.html#{dao_room}" 302
+		respond 404
+	}
+EOF
+}
+
 # Prints the Caddy configuration for the given names ("a.example www.a.example") and the game's port.
 # Keep it the same as the example in deploy/Caddyfile: test/deploy.test.js compares the two.
 render_caddyfile() {
+  local alias
+  check_dao_domains "$1" "${12:-}"
   local names game="${1%% *}" hub="${3:-}" entrance="${7:-}" catalogue="${10:-}"
   hub="${hub%% *}"; entrance="${entrance%% *}"; catalogue="${catalogue%% *}"
   names="$(printf '%s' "$1" | tr -s ' ' | sed 's/^ //; s/ $//; s/ /, /g')"
@@ -274,6 +333,7 @@ $names {
 	# Do not tell the world which web server this is.
 	header -Server
 EOF
+  if [[ " $1 " = *" gameoflife.digital "* ]]; then render_dao_routes; fi
   if [ -n "$hub$catalogue" ]; then
     printf '\theader Referrer-Policy no-referrer\n'
     render_shared_stops "$hub" adults
@@ -290,6 +350,22 @@ EOF
 	}
 }
 EOF
+  # Explicit HTTP as well as HTTPS prevents an automatic 308 replaying a POST or query.
+  for alias in ${12:-}; do
+    cat << EOF
+
+http://$alias, $alias {
+	header -Server
+	header Strict-Transport-Security "max-age=31536000"
+EOF
+    render_dao_routes "$alias"
+    cat << 'EOF'
+	handle {
+		respond 404
+	}
+}
+EOF
+  done
   if [ -n "${3:-}" ]; then
     local cross
     cross="$(printf '%s' "$3" | tr -s ' ' | sed 's/^ //; s/ $//; s/ /, /g')"
@@ -505,6 +581,7 @@ vps-setup: turns a fresh Ubuntu or Debian server into the home of the game. Run 
 
 Settings, written in front of the command:
   DOMAINS       The site's names, with spaces between them. Needed the first time; remembered after that.
+  DAO_DOMAINS   Optional adult-only redirect names, as described in deploy/DAO-DOMAINS.md.
   REPO_URL      Where the game's code is. Default: the public repository on GitHub.
   BRANCH        The branch that goes live. Default: main.
   AUTO_DEPLOY   1 (default): make new commits live by themselves. 0: only when you run game-deploy.
@@ -560,12 +637,13 @@ preflight() {
   SHOP_ADULTS="${SHOP_ADULTS:-$(read_setting "$CONF" SHOP_ADULTS)}"
   SHOP_ADULTS="$(printf '%s' "$SHOP_ADULTS" | tr 'A-Z,' 'a-z ' | tr -s ' ' | sed 's/^ //; s/ $//')"
   read_age_links
+  read_dao_domains
   for name in $CROSSROADS $REDIRECTS $KIDS $TEENS $SHOP $SHOP_KIDS $SHOP_TEENS $SHOP_ADULTS $AGE_LINK_NAMES; do
     valid_domain "$name" || die "\"$name\" in CROSSROADS, REDIRECTS, KIDS, TEENS or SHOP is not a site name. Use plain names with spaces between them, no https:// and no slashes."
   done
   # One name, one job: a name cannot both forward and serve a page.
   local seen_names=" "
-  for name in $DOMAINS $CROSSROADS $REDIRECTS $KIDS $TEENS $SHOP $SHOP_KIDS $SHOP_TEENS $SHOP_ADULTS $AGE_LINK_NAMES; do
+  for name in $DOMAINS $CROSSROADS $REDIRECTS $KIDS $TEENS $SHOP $SHOP_KIDS $SHOP_TEENS $SHOP_ADULTS $AGE_LINK_NAMES $DAO_DOMAINS; do
     case "$seen_names" in *" $name "*) die "\"$name\" is listed twice. Each site name goes in one setting only (DOMAINS, CROSSROADS, KIDS, TEENS, SHOP or REDIRECTS).";; esac
     seen_names="$seen_names$name "
   done
@@ -843,6 +921,8 @@ SHOP_TEENS=$SHOP_TEENS
 SHOP_ADULTS=$SHOP_ADULTS
 # Short names that send each age on to its own site: name>https://address, with spaces between them.
 AGE_LINKS=$AGE_LINKS
+# Optional adult desk entrances. These serve redirects only.
+DAO_DOMAINS=$DAO_DOMAINS
 EOF
   chmod 644 "$CONF.new"
   mv "$CONF.new" "$CONF"
@@ -872,7 +952,7 @@ configure_caddy() {
   install -d -m 755 /etc/caddy
   new="$(mktemp /etc/caddy/Caddyfile.new.XXXXXX)"
   log="$(mktemp)"
-  render_caddyfile "$DOMAINS" "$port" "$CROSSROADS" "$REDIRECTS" "$KIDS" "$TEENS" "$SHOP" "$SHOP_KIDS" "$SHOP_TEENS" "$SHOP_ADULTS" "$AGE_LINKS" > "$new"
+  render_caddyfile "$DOMAINS" "$port" "$CROSSROADS" "$REDIRECTS" "$KIDS" "$TEENS" "$SHOP" "$SHOP_KIDS" "$SHOP_TEENS" "$SHOP_ADULTS" "$AGE_LINKS" "$DAO_DOMAINS" > "$new"
   chmod 644 "$new"
   # Caddy checks the new file before it replaces the old one. A mistake never reaches the live site.
   if ! caddy validate --config "$new" --adapter caddyfile > "$log" 2>&1; then
@@ -1057,7 +1137,7 @@ first_deploy() {
 dns_hints() {
   local name theirs mine address hit
   mine=" $(ip -o addr show scope global 2> /dev/null | awk '{print $4}' | cut -d/ -f1 | tr '\n' ' ' || true)"
-  for name in $DOMAINS $CROSSROADS $KIDS $TEENS $SHOP $SHOP_KIDS $SHOP_TEENS $SHOP_ADULTS $REDIRECTS $AGE_LINK_NAMES; do
+  for name in $DOMAINS $CROSSROADS $KIDS $TEENS $SHOP $SHOP_KIDS $SHOP_TEENS $SHOP_ADULTS $REDIRECTS $AGE_LINK_NAMES $DAO_DOMAINS; do
     theirs="$(getent ahosts "$name" 2> /dev/null | awk '{print $1}' | sort -u | tr '\n' ' ' || true)"
     if [ -z "$theirs" ]; then
       say "  - $name has no DNS record yet (or it has not spread yet)."
@@ -1084,7 +1164,7 @@ summary() {
   fi
   printf '============================================================\n\n'
   say "Your site:"
-  for name in $DOMAINS $CROSSROADS $KIDS $TEENS $SHOP $SHOP_KIDS $SHOP_TEENS $SHOP_ADULTS $REDIRECTS $AGE_LINK_NAMES; do say "  https://$name"; done
+  for name in $DOMAINS $CROSSROADS $KIDS $TEENS $SHOP $SHOP_KIDS $SHOP_TEENS $SHOP_ADULTS $REDIRECTS $AGE_LINK_NAMES $DAO_DOMAINS; do say "  https://$name"; done
   say ""
   say "The HTTPS certificate arrives by itself, but only once the names above point at this server (DNS)."
   hints="$(dns_hints)"

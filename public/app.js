@@ -1226,6 +1226,8 @@ function chrome(route) {
   // Who is playing? The same four ages as the switch on Pip's other sites. Kids and teenagers have their own sites
   // (the game never links the other way); adults and seniors are both here, and Seniors is Bigger and slower.
   const slowNow = store.slow();
+  if (!youngDoor && (!me || isAdult(me))) nav.append(el('a', { href: (API_URL === '/api' ? '' : SITE_URL + '/') + 'dao.html' + (slowNow ? '?slow=1' : '') + '#desk' },
+    [el('span', { class: 'nav-icon', 'aria-hidden': 'true', text: '✦' }), t('DAO chamber')]));
   const community = nav.querySelector('a[href="community.html"]');
   if (slowNow) community?.setAttribute('href', 'community.html?slow=1');
   const music = el('a', { href: SITES.crossroads + '/music.html#view-' + (slowNow ? 'seniors' : 'adults') },

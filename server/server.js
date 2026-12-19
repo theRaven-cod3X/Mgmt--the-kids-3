@@ -92,6 +92,9 @@ import { daoMessage, dayLedger, gameProof, merklePath, verifyMerklePath, verifyW
  * @property {string | null} [bookNftContract] the book NFTs' contract once it exists (BOOK_NFT_CONTRACT)
  * @property {import('./book-chain.js').MintCheck | null} [mintCheck] checks a mint against the chain before the back office records it (BOOK_NFT_CONTRACT)
  * @property {string} [officeDomain] the site's host name, for Sign-In with Ethereum (OFFICE_DOMAIN)
+ * @property {number} [chamberGenesis] Test clock origin. Production follows Part XIV.
+ * @property {boolean} [chamberRehearsal] Non-binding, off-chain practices only.
+ * @property {string} [chamberAuthor] Private binding to one verified sign-in.
  * @property {string} [postcardDir] where kept postcards live
  * @property {boolean} [postcardsOpen] isolated guardian tests only
  * @property {number} [postcardVisitorCap] postcards one visitor may send in a UTC day
@@ -205,6 +208,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
   // The office comes first: every call to OpenAI below is paid from its purses. Tests get one in memory; the server's
   // start (at the end of this file) opens data/office.db, so the month's spending survives a restart.
   office = createOffice({ dbPath: ':memory:', now }),
+  chamberGenesis = Date.UTC(2027, 3, 25), chamberRehearsal = false, chamberAuthor = '',
   adminToken = process.env.ADMIN_TOKEN || '', pipWriter = createPipWriter({ purse: office.purse }),
   trustProxy = process.env.TRUST_PROXY === '1', minGroup = 5, pipDailyCap = capFrom(process.env.PIP_DAILY_CAP),
   nicknames = createNicknameGate({ ai: createNicknameAi({ purse: office.purse }) }), chain = null,
@@ -233,6 +237,9 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
   const accountSecret = lastingSecret ? givenSecret : randomBytes(32).toString('hex');
   const verdicts = verdictSigner(accountSecret);
   const accounts = createAccounts({ store, secret: accountSecret, now });
+  // This can never confer an office administrator session or access the deploy signing keys.
+  const chamber = lastingSecret ? office.openChamber({ secret: accountSecret, genesis: chamberGenesis,
+    rehearsal: chamberRehearsal, author: chamberAuthor }) : null;
   // Request limiting keeps addresses in memory for a minute. They are never written to storage or a log.
   /** @type {(req: ServerRequest) => string} */
   const visitor = (req) => {
@@ -551,6 +558,37 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
       }
     }
     if (reads.over(req)) return send(res, 429, { error: 'Too many requests. Try again in a minute.' });
+    if (parts[1] === 'chamber') {
+      if (url.pathname !== '/api/chamber' || url.search) return send(res, 404, { error: 'Not found.' });
+      if (req.method !== 'POST') return send(res, 405, { error: 'Method not allowed.' });
+      if (!origin || origin !== adultOrigin(req.headers.host)) return send(res, 403, { error: 'Adult site required.' });
+      if (!chamber) return send(res, 503, { error: 'Desk unavailable.' });
+      if (!/^application\/json(?:;|$)/i.test(req.headers['content-type'] || '')) return send(res, 415, { error: 'Expected JSON.' });
+      const body = await adultBody(req, res);
+      if (!body) return;
+      const { adult, ...action } = body;
+      if (adult !== true || typeof action.type !== 'string') return send(res, 403, { error: 'Adults only.' });
+      if (action.type !== 'view' && tooMany(req)) return send(res, 429, { error: 'Please wait.' });
+      const who = await accounts.fromRequest(req);
+      if ((!who && (action.type !== 'view' || req.headers.authorization)) ||
+          (who && !['firebase', 'metamask'].includes(who.account.mfa))) {
+        return send(res, 401, { error: 'Sign in again.' });
+      }
+      const a = who?.account;
+      if (a && changing.has(a.subHash)) return send(res, 423, { error: 'Please wait.' });
+      if (a) changing.add(a.subHash);
+      try {
+        const members = await store.countProfiles();
+        const standing = a?.wallet ? await store.memberStanding(a.id, now().getTime()) : null;
+        if (who) {
+          const current = await accounts.fromRequest(req);
+          if (!current || current.sessionHash !== who.sessionHash || current.account.wallet !== who.account.wallet ||
+              current.account.id !== who.account.id) return send(res, 401, { error: 'Sign in again.' });
+        }
+        const result = chamber.run(a ?? null, standing, now().getTime(), members, action);
+        return result ? send(res, 200, result) : send(res, 409, { error: 'Check the current round and eligibility.' });
+      } finally { if (a) changing.delete(a.subHash); }
+    }
     if (oidcApi && await oidcApi.handle(req, res, url)) return;
     if (otherVoice && await otherVoice.handle(req, res, parts)) return;
     if (parts[1] === 'books') return bookNfts(req, res, parts);
@@ -807,6 +845,8 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
         changing.add(a.subHash);
         try {
           const erased = await store.erasePlayer(a.tag);
+          chamber?.forgetAccount(a.id);
+          if (a.wallet) chamber?.forgetWallet(a.wallet, now().getTime());
           let dao = false;
           if (a.wallet) {
             dao = await store.deleteProfile(a.wallet, { at: now().toISOString(), remember: !!(chain && chain.syncsMembers) });
@@ -1147,6 +1187,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
           await store.deleteProfile(canonical, { at: now().toISOString(), remember: !!(chain && chain.syncsMembers) });
           await store.forgetWallet(canonical); // every account and shared game that named it lets go of it
           office.wallets.forget(canonical); // the back office forgets when this wallet last played
+          chamber?.forgetWallet(canonical, now().getTime());
           if (chain) chain.nudge();
           return send(res, 204);
         }
@@ -1174,6 +1215,9 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
     let file;
     try { file = path.normalize(decodeURIComponent(url.pathname)); } catch { res.writeHead(400, { 'content-type': 'text/plain' }); return res.end('Bad request'); }
     if (file.endsWith(path.sep)) file += 'index.html';
+    if ((file === '/dao.html' || /^\/chamber[.-]/.test(file)) && !adultOrigin(req.headers.host)) {
+      return send(res, 404, { error: 'Not found.' });
+    }
     if (file === '/firebase-access.html') {
       if (!firebase || !adultOrigin(req.headers.host) || url.search ||
           (req.method !== 'GET' && req.method !== 'HEAD')) return send(res, 404, { error: 'Not found.' });
@@ -1266,6 +1310,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const forumErase = forumEraseKey && /^https:\/\/[a-z0-9.-]+$/.test(forumUrl) ? { forumUrl, key: forumEraseKey } : null;
   const pipLibrary = await openPipLibrary();
   createServer({ store, chain, adminToken, pipLibrary, pipGrant: createPipGrant(process.env), firebase: firebaseAccess(process.env), requireAccount: process.env.ALLOW_ANONYMOUS_GAMES !== '1', office, owners, viewers, guardian: null, postcardsOpen: false, oidc, forumVoice, forumErase, wallets, bookPasses, mintCheck,
+    chamberRehearsal: process.env.DAO_REHEARSAL === '1', chamberAuthor: process.env.DAO_AUTHOR_BINDING || '',
     postcardDir: process.env.POSTCARD_DIR || path.join(ROOT, 'data', 'postcards') }).listen(port, '127.0.0.1', () => {
     console.log(`Violet Night is running on http://localhost:${port} (storage: ${store.kind}${chain ? `, chain: ${chain.status().chainId}` : ''})`);
     if (chain) chain.start();

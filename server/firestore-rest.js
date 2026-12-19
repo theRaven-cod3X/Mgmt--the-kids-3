@@ -3,6 +3,7 @@
 //
 // The client speaks in plain objects:
 //   get('players/abc', { tx })                                   → { id, data } or null
+//   count('dao_profiles')                                      → number, no document contents
 //   query({ collection, where, orderBy, limit, tx })             → [{ id, data }]
 //        where:   [['field', '==' | '<' | '<=' | '>' | '>=' | '!=', value], { or: [[...], [...]] }]
 //        orderBy: [['field', 'asc' | 'desc'], ['__name__', 'asc']]
@@ -180,6 +181,22 @@ export function createFirestoreClient({ projectId, database = '(default)', appId
     async query({ tx, ...query }) {
       const rows = /** @type {{ document?: RestDoc }[] | null} */ (await call('POST', ':runQuery', { structuredQuery: toStructuredQuery(query), ...(tx ? { transaction: tx } : {}) }));
       return (Array.isArray(rows) ? rows : []).filter((r) => r.document).map((r) => ({ id: idOf(/** @type {RestDoc} */ (r.document).name), data: /** @type {T} */ (decodeFields(/** @type {RestDoc} */ (r.document).fields)) }));
+    },
+    // A quorum must never use a capped list, a rounded int64 or a guessed zero.
+    /** @param {string} collection @returns {Promise<number>} */
+    async count(collection) {
+      const rows = /** @type {{ result?: { aggregateFields?: RestFields }, error?: unknown }[] | null} */ (
+        await call('POST', ':runAggregationQuery', { structuredAggregationQuery: {
+          structuredQuery: toStructuredQuery({ collection }), aggregations: [{ alias: 'total', count: {} }],
+        } }));
+      const row = Array.isArray(rows) && rows.length === 1 ? rows[0] : null;
+      const fields = row?.result?.aggregateFields;
+      const total = fields?.total;
+      if (!row || typeof row !== 'object' || 'error' in row || !fields || Object.keys(fields).length !== 1 ||
+          !total || typeof total !== 'object' || Object.keys(total).length !== 1 || !('integerValue' in total) ||
+          typeof total.integerValue !== 'string' || !/^(0|[1-9]\d*)$/.test(total.integerValue) ||
+          !Number.isSafeInteger(Number(total.integerValue))) throw new Error('Invalid Firestore count.');
+      return Number(total.integerValue);
     },
     /** @param {FirestoreWrite[]} writes @param {{ tx?: string }} [options] @returns {Promise<void>} */
     async commit(writes, { tx } = {}) {

@@ -6,7 +6,7 @@ import path from 'node:path';
 import { randomInt } from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
 import { changeTotals, readTotals } from '../gaming-profile.js';
-import { gameProof } from '../dao.js';
+import { addressFromPublicKey, gameProof } from '../dao.js';
 import { isScoreGame, validScore } from '../../public/game-scores.js';
 
 /** @typedef {import('../types.js').Game} Game */
@@ -37,6 +37,44 @@ import { isScoreGame, validScore } from '../../public/game-scores.js';
 /** @typedef {import('../types.js').Moderation} Moderation */
 
 export const SERIES_SIZE = 500_000; // player numbers per series: 0_000000 to 0_999999 holds at most this many, then 1_…
+
+/** @typedef {{ tag: string, user_id?: string | null, wallet?: string | null }} MemberAccount */
+/** @typedef {{ player_tag?: string | null, user_id?: string | null, created_at: string, wallet?: string | null, is_crypto: boolean | number, profile_version?: number | null }} MemberGame */
+/** @param {string} timestamp */
+function serverTime(timestamp) {
+  return typeof timestamp === 'string' && Number.isFinite(Date.parse(timestamp)) && new Date(timestamp).toISOString() === timestamp;
+}
+
+// Both stores use the signed join's retained key. The server verifies the
+// challenge on join and stores neither it nor the signature. Recheck that the
+// key still derives the canonical wallet before attributing play to a member.
+/** @param {MemberAccount} owner @param {Profile | null} profile @param {number} at */
+export function memberHistory(owner, profile, at) {
+  if (!profile || typeof owner.tag !== 'string' || !owner.tag || profile.address !== owner.wallet ||
+      typeof profile.handle !== 'string' || !profile.handle.trim() || typeof profile.publicKey !== 'string' ||
+      profile.publicKey.length !== 44 || !serverTime(profile.joinedAt) ||
+      !Number.isSafeInteger(at) || at > 8.64e15 || Date.parse(profile.joinedAt) > at) return null;
+  const key = Buffer.from(profile.publicKey, 'base64');
+  if (key.length !== 33 || ![2, 3].includes(key[0]) || addressFromPublicKey(key) !== owner.wallet) return null;
+  const { address, handle, joinedAt } = profile;
+  const through = new Date(at).toISOString();
+  /** @type {Set<string>} */
+  const days = new Set();
+  return {
+    joinedAt, through, days,
+    /** @param {MemberGame} g */
+    count(g) {
+      if (days.size >= 7 || g.player_tag !== owner.tag || (g.user_id ?? null) !== (owner.user_id ?? null) ||
+          !serverTime(g.created_at) || g.created_at <= joinedAt || g.created_at > through) return;
+      // Older anonymous games allowed client-supplied tags and player numbers.
+      // Count only server-marked adult shares or a matching verified wallet.
+      const verified = g.wallet === address && (g.is_crypto === true || g.is_crypto === 1);
+      if (!verified && (g.profile_version !== 1 || g.wallet != null || g.is_crypto)) return;
+      days.add(g.created_at.slice(0, 10));
+    },
+    result() { return { address, handle, joinedAt, playDays: days.size }; },
+  };
+}
 
 // Keep old rows and games with unreadable optional metadata available for replay and erasure.
 /** @param {string | null} value @returns {Pick<Game, 'worldFacts'>} */
@@ -300,6 +338,24 @@ export function createSqliteStore({ dbPath }) {
     async getAnchor(day) { return toAnchor(/** @type {AnchorRow | undefined} */ (db.prepare('SELECT * FROM ledger_anchors WHERE day = ?').get(day))); },
     async listAnchors(limit = 30) { return /** @type {Anchor[]} */ ((/** @type {AnchorRow[]} */ (db.prepare('SELECT * FROM ledger_anchors ORDER BY day DESC LIMIT ?').all(limit))).map(toAnchor)); },
 
+    async memberStanding(accountId, at = Date.now()) {
+      return tx(() => {
+        const owner = /** @type {MemberAccount | undefined} */ (db.prepare(
+          'SELECT tag, user_id, wallet FROM accounts WHERE id = ?').get(accountId));
+        if (!owner?.wallet || db.prepare('SELECT 1 FROM accounts WHERE wallet = ? AND id <> ? LIMIT 1').get(owner.wallet, accountId)) return null;
+        const profile = toProfile(/** @type {ProfileRow | undefined} */ (db.prepare('SELECT * FROM dao_profiles WHERE address = ?').get(owner.wallet)));
+        const history = memberHistory(owner, profile, at);
+        if (!history) return null;
+        const rows = db.prepare(`SELECT player_tag, user_id, created_at, wallet, is_crypto, profile_version
+          FROM mosaics WHERE player_tag = ? AND created_at > ? AND created_at <= ? ORDER BY created_at DESC`)
+          .iterate(owner.tag, history.joinedAt, history.through);
+        for (const row of rows) {
+          history.count(/** @type {MemberGame} */ (row));
+          if (history.days.size === 7) break;
+        }
+        return history.result();
+      });
+    },
     async saveProfile(p) {
       tx(() => {
         db.prepare(`INSERT INTO dao_profiles (address, handle, name, public_key, joined_at) VALUES (?, ?, ?, ?, ?)
@@ -316,6 +372,7 @@ export function createSqliteStore({ dbPath }) {
         return gone;
       });
     },
+    async countProfiles() { return Number(/** @type {CountRow} */ (db.prepare('SELECT COUNT(*) AS n FROM dao_profiles').get()).n); },
     async listProfiles() { return /** @type {Profile[]} */ ((/** @type {ProfileRow[]} */ (db.prepare('SELECT * FROM dao_profiles ORDER BY joined_at ASC, address ASC').all())).map(toProfile)); },
     async listLeavers() { return /** @type {{ address: string, left_at: string }[]} */ (db.prepare('SELECT address, left_at FROM dao_leavers ORDER BY left_at ASC').all()).map((r) => ({ address: r.address, leftAt: r.left_at })); },
     async clearLeaver(address) { db.prepare('DELETE FROM dao_leavers WHERE address = ?').run(address); },
