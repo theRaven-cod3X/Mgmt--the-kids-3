@@ -31,6 +31,7 @@ export function memoryFirestore() {
   return {
     docs,
     async get(path) { return docs.has(path) ? { id: path.split('/').pop(), data: copy(docs.get(path)) } : null; },
+    async countProfiles() { return [...docs.keys()].filter(path => /^dao_profiles\/[^/]+$/.test(path)).length; },
     async query({ collection, where = [], orderBy = [], startAfter, limit }) {
       let rows = [...docs].filter(([path]) => path.split('/').length === 2 && path.startsWith(collection + '/')).map(([path, data]) => ({ id: path.split('/').pop(), data: copy(data) }));
       rows = rows.filter((doc) => where.every((c) => matches(doc, c)));
@@ -117,6 +118,13 @@ export async function startFakeFirestore(memory, { projectId = 'demo', publicKey
         const [name] = body.documents;
         const doc = await memory.get(pathOf(name));
         return json(res, 200, [doc ? { found: { name, fields: encodeFields(doc.data) } } : { missing: name }]);
+      }
+      if (rest === ':runAggregationQuery') {
+        const q = body.structuredAggregationQuery;
+        if (q?.structuredQuery?.from?.[0]?.collectionId !== 'dao_profiles' ||
+            q.aggregations?.[0]?.alias !== 'total' || !q.aggregations[0].count) return json(res, 400, {});
+        const integerValue = String(await memory.countProfiles());
+        return json(res, 200, [{ result: { aggregateFields: { total: { integerValue } } } }]);
       }
       if (rest === ':runQuery') {
         const q = body.structuredQuery;
