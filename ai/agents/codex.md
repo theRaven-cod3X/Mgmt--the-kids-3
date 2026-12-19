@@ -307,3 +307,15 @@ Use check-arcade-account.cjs, check-arcade-rounds.cjs, check-offline.cjs and
 check-garden.cjs in scripts for real browser checks. Run strict types and the translation
 scanner. Native language review, hardware and assistive technology checks, live indexes,
 the approved Caddy update and release approval remain separate.
+
+## Sharing games and Pip
+
+The invitation page uses three options. Only private online invitations call the adult game API.
+Each one is scoped to the signed-in recipient and expires after 24 hours. Never place the
+invitation code in a query string, account record, log or database export. Offline codes
+transfer only an activity and an optional starting number, with a check digit for typing.
+Keep the version-one order in public/invite-code.js stable. Passing a phone locks its player.
+Invited rounds have disposable state and do not publish results. Sharing Pip opens prepared
+questions. See deploy/PIP.md for the optional nine game tips and deploy/FIREBASE.md for checks.
+Run both scripts/check-invite-account.cjs and scripts/check-invite-offline.cjs in the review
+copy. Live Firebase seeding, indexes and release approval remain separate.

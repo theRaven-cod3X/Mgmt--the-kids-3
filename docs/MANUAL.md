@@ -271,7 +271,15 @@ Look for *Mosaic saved to the gallery*. If the connection breaks after sending, 
 
 **Reporting.** Anything in the public gallery can be reported: open a world and press *Report* (⚑), and choose whether you report the world or the nickname shown with it. On the leaderboard, a nickname that a player chose to show has a small ⚑ beside it. The card asks one reason (illegal, hateful, sexual, personal data, spam, something else), up to 300 characters of your own words if you like, and your word that you report in good faith. It asks for no name and no e-mail: you get a report number such as `R-ABCD2345`, which stays on your device, and the About page can ask later what was decided. Once three different people have reported the same world or nickname, it is hidden from everyone until the owner has looked; he then keeps it (it is shown again) or removes it, and the decision is written down. A hidden nickname is not shown anywhere (the leaderboard falls back to the made-up name) and is not approved again while it stays hidden. For an answer by e-mail, write to the contact in section 5 with the report number. This is the notice and action the EU's Digital Services Act asks of a service that keeps what people share (Art. 16).
 
-**Inviting a friend.** The Invite page gives you a link to send, along with your score against Beep, and the same link as a QR code a friend can scan straight from your screen. The code is drawn on your device; nothing is sent to make it. Your friend gets their own player on their own device.
+**Inviting a friend.** Open *Menu → Invite* and choose an activity. For the five arcade games, the invitation lets your friend start on the same board. Each person plays their own round. There is no live multiplayer. Invitations do not send your profile, moves, score or chat to your friend, and nothing is published automatically.
+
+- **Public online.** Copy the link or show its QR code. Anyone with the link can reuse it. It carries the activity and, for the five arcade games, the number that sets the starting board.
+- **Private online.** On the web, both adults sign in. Enter your friend’s player number, press *Create invite* and send them the link. It contains only a random code. Only that player can accept it, once, within 24 hours. Before they accept, you can choose *Cancel invite*. Creating another private invitation replaces the previous one.
+- **Private offline.** To take turns on one device, choose *Play on this device*. Starting the game locks the current player and opens an unsaved guest round. For a second device with the game already installed, share the short *Offline code*. No account is needed. Anyone with that code can play the board, so share it only with people you choose.
+
+**Joining a game.** Follow the link or open *Invite → Join a game*, paste the link or enter the code and press *Open invite*. Where available, *Choose a QR image* reads a saved QR code on your device. For a private online invitation, sign in as the intended player and press *Open invite* to use it. On a shared device, *Play together · Pass the device* lets two people take turns in the five arcade games.
+
+**Sharing Pip.** *Share Pip* selects Pip’s prepared questions for the invitation. Your conversation stays out of the invitation. *Pip’s game tips* opens an English guide to the five arcade games and the three ways to invite someone.
 
 **The leaderboards.** There are four, and you switch between them at the top of the page. *Teams* is this round's race: red, green and blue, each with its wins and losses against Beep and a face for how it is going. *Humans* ranks the world's best random guessers by wins, each with a face, and shows what matters most to players. *The AI* is Beep's record: the world against Beep, and how Beep fared when betting that life continues and when betting that it dies out. *The game* is the game's own standing: the makers' own rating in stars (three out of five for now), whether the world or Beep is ahead or the two are in balance, and the prize, a medal that starts as bronze; when enough of the world has played it turns gold and the winners are announced. That part is coming soon. Below it come the answers to what matters most.
 
@@ -637,7 +645,7 @@ The site is one page. The part of the address after `#` chooses the view. The ba
 | `#wallet` | Question 10, local player, optional account, sharing preference and Cosmos wallet |
 | `#play` | Scored rounds for an unlocked adult player. Choose a prediction, then press Play. |
 | `#gallery` | Shared results and a separate *This device* filter for the unlocked adult player’s own boards |
-| `#invite` | The invite link, and the same link as a QR code |
+| `#invite` | Create or join a game with a reusable public link, a one-use private web invitation or an offline board code. Share Pip’s prepared questions or pass the device. |
 | `#players` | The unlocked player’s settings, data and sign-in choices |
 | `#leaderboard` | Four boards: teams, humans, the AI, and the game itself |
 | `#language` | Every language, grouped by family, and the ones still waiting for a translator |
