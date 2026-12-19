@@ -18,7 +18,7 @@ test('loading and retry are available in every language even when the main catal
 });
 
 // A fresh browser with another application on the same origin. No network or browser dependency.
-const previous = ['violent-night-v10', 'violet-night-v14', 'violet-night-v24', 'violet-night-v25'];
+const previous = ['violent-night-v10', 'violet-night-v14', 'violet-night-v24', 'violet-night-v25', 'violet-night-v26', 'violet-night-v27'];
 function worker() {
   const handlers = {}, entries = new Map(), removed = [];
   let active = false;
@@ -83,8 +83,34 @@ test('the offline installation covers the complete game module graph and stylesh
   assert.deepEqual(removed, previous);
 });
 
+test('a fresh installation can open and resize either discussion at a section while offline', async () => {
+  const { entries, trigger, visit, state } = worker();
+  await trigger('install');
+  await trigger('activate');
+  state.offline = true;
+  const before = [...entries];
+  const pages = [['/wiki.html', '#seats'], ['/forum.html', '#room-music']];
+  for (const [file, section] of pages) {
+    for (const mode of ['?slow=1', '?slow=0', '']) {
+      const expected = origin + file + (mode === '?slow=1' ? mode : '');
+      assert.equal(await visit(file + mode + section), expected);
+    }
+  }
+
+  state.offline = false;
+  for (const [file, section] of pages) {
+    for (const mode of ['?slow=1', '?slow=0', '', '?slow=1&extra=fixture']) {
+      const path = file + mode + section;
+      assert.equal((await visit(path)).url, origin + path);
+    }
+  }
+  assert.deepEqual([...entries], before);
+  const versions = pages.flatMap(([file]) => [file, file + '?slow=1']).sort();
+  assert.deepEqual([...entries.keys()].filter(k => /\/(forum|wiki)\.html/.test(k)).sort(), versions);
+});
+
 test('a failed or private installation leaves the previous version active', async () => {
-  for (const fault of [{ blocked: '/index.html' }, { redirect: '/app.js' }, { full: true }, { offline: true }]) {
+  for (const fault of [{ blocked: '/index.html' }, { blocked: '/wiki.html' }, { redirect: '/app.js' }, { full: true }, { offline: true }]) {
     const { state, trigger, activated, removed } = worker();
     Object.assign(state, fault);
     await assert.rejects(trigger('install'));

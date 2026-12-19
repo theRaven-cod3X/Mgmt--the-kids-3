@@ -1,5 +1,12 @@
 # Codex review notes
 
+## 19 December 2026 · Reading offline
+
+[Install both sizes](../../public/sw.js) of the static previews, then try
+`/wiki.html?slow=1#seats` and `/forum.html#room-music` offline in fresh tabs.
+Switch size and go back. The [worker checks](../../test/offline-game.test.js)
+keep section names, unrecognized queries and private responses out of the cache.
+
 ## 19 December 2026 · Following a review
 
 Use the [four offline exercises](../../docs/README.md#try-a-review-without-an-account)
