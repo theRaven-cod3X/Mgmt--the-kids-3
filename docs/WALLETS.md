@@ -1,5 +1,9 @@
 # The wallets: two offline vaults, one public manifest
 
+**18+ · Your crypto wallet, your funds, your fun.** A game profile can stay entirely local. Start with the [public verification exercise](../tools/wallets/README.md) before considering custody. [Testnet setup](TESTNET.md) uses separate accounts. [DAO review](../meta/analysis/DAO-REVIEW.md) tracks the unresolved custody decisions. [Back to the project guide](README.md).
+
+The web manifest accepts Cosmos accounts with the Cosmos or dukat prefix. If both appear for the same role, the key must match. The publication gate checks a fixed statement and field set, role paths, unique network slots, Gregorian dates, key/address correspondence and the required non-empty proofs. The server verifies Bitcoin and Tron address derivation without asserting proof of ownership. The historical format identifier and signed message stay unchanged.
+
 *The design and the key ceremony for the community's and the Founder's wallets. The tool is `tools/wallets/` (Python 3.9+, standard library only, no network); `test/wallets.test.js` proves it against the published vectors and against the repository's own JavaScript. Nothing here is financial or legal advice.*
 
 ## The rule

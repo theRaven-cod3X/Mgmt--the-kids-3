@@ -12,11 +12,11 @@
 // mistyped. It cannot show who published the address: anyone can make a key and sign the statement with it. That is
 // what WALLETS_SHA256 in public/config.js is for: the fingerprint of the whole file, in the repository, where the server
 // alone cannot change it. A file without that fingerprint is not published.
-import { createHash, createPublicKey, verify } from 'node:crypto';
+import { createHash, createPublicKey, ECDH, verify } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { checksumAddress, verifyEthSignature } from './eth.js';
+import { addressOf, checksumAddress, verifyEthSignature } from './eth.js';
 import { verifyWalletSignature } from './dao.js';
-import { addressBytes } from '../public/bech32.js';
+import { addressBytes, convertBits, encode } from '../public/bech32.js';
 import { WALLETS_SHA256 } from '../public/config.js';
 
 export const WALLET_FORMAT = 'violent-night-wallets/v1';
@@ -55,8 +55,8 @@ export function secretIn(data) {
   let found = null;
   walk(data, (k, v) => {
     if (found) return;
-    if (SECRET_NAMES.test(k)) found = `a field named "${k}"`;
-    else if (k !== 'publicKey' && k !== 'proof' && looksSecret(v)) found = `a value under "${k}" that looks like a secret`;
+    if (SECRET_NAMES.test(k)) found = 'a restricted field';
+    else if (k !== 'publicKey' && k !== 'proof' && looksSecret(v)) found = 'a value that looks like a secret';
   });
   return found;
 }
@@ -64,7 +64,7 @@ export function secretIn(data) {
 /** Whether an address is valid for its chain. @param {Chain} chain @param {string} address */
 export function validAddress(chain, address) {
   if (chain === 'ethereum' || chain === 'bnb') return !!checksumAddress(address) && checksumAddress(address) === address;
-  if (chain === 'cosmos') { const a = addressBytes(address); return !!a && a.prefix === 'cosmos'; }
+  if (chain === 'cosmos') { const a = addressBytes(address); return !!a && (a.prefix === 'cosmos' || a.prefix === 'dukat'); }
   if (chain === 'solana') return B58.test(address) && address.length >= 32 && address.length <= 44;
   if (chain === 'bitcoin') return /^bc1q[02-9ac-hj-np-z]{38,58}$/.test(address);
   if (chain === 'tron') return /^T[1-9A-HJ-NP-Za-km-z]{33}$/.test(address);
@@ -92,35 +92,113 @@ export function proven(made, w) {
   return false;
 }
 
+/** @param {object} row @param {string[]} keys */
+function exactly(row, keys) {
+  return Object.keys(row).length === keys.length && keys.every(k => Object.hasOwn(row, k));
+}
+
+/** The account index for each role matches tools/wallets/manifest.py.
+ * @param {Chain} chain @param {string} role */
+function pathFor(chain, role) {
+  const account = ['treasury', 'fundraiser'].includes(role) ? 0 : ['grab', 'take', 'give'].indexOf(role) + 1;
+  if (account && chain !== 'cosmos') return null;
+  switch (chain) {
+    case 'cosmos': return `m/44'/118'/0'/0/${account}`;
+    case 'ethereum': case 'bnb': return "m/44'/60'/0'/0/0";
+    case 'solana': return "m/44'/501'/0'/0'";
+    case 'bitcoin': return "m/84'/0'/0'/0/0";
+    case 'tron': return "m/44'/195'/0'/0/0";
+  }
+}
+
+/** Fixed-size public address bytes only. @param {Buffer} bytes */
+function base58(bytes) {
+  let n = BigInt('0x' + bytes.toString('hex')), result = '';
+  while (n > 0n) {
+    result = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz'[Number(n % 58n)] + result;
+    n /= 58n;
+  }
+  for (const byte of bytes) { if (byte) break; result = '1' + result; }
+  return result;
+}
+
+/** The signer AND the published public key have to agree with the address.
+ * Bitcoin and Tron can only demonstrate this second property.
+ * @param {Chain} chain @param {string} address @param {string} publicKey */
+function matchesKey(chain, address, publicKey) {
+  if (publicKey.length !== 44) return false;
+  const raw = Buffer.from(publicKey, 'base64');
+  if (raw.toString('base64') !== publicKey) return false;
+  if (chain === 'solana') return raw.length === 32 && base58(raw) === address;
+  if (raw.length !== 33 || ![2, 3].includes(raw[0])) return false;
+  try {
+    const key = ECDH.convertKey(raw, 'secp256k1', undefined, undefined, 'uncompressed');
+    if (!Buffer.isBuffer(key)) return false;
+    if (chain === 'cosmos') return true; // verifyWalletSignature also binds this key to the account.
+    if (chain === 'bitcoin') {
+      const hash = createHash('ripemd160').update(createHash('sha256').update(raw).digest()).digest();
+      const words = convertBits([...hash], 8, 5, true);
+      return !!words && encode('bc', [0, ...words]) === address;
+    }
+    const evm = addressOf(key.subarray(1));
+    if (chain !== 'tron') return evm === address;
+    const payload = Buffer.from('41' + evm.slice(2), 'hex');
+    const checksum = createHash('sha256').update(createHash('sha256').update(payload).digest()).digest();
+    return base58(Buffer.concat([payload, checksum.subarray(0, 4)])) === address;
+  } catch { return false; }
+}
+
+/** @param {string} made */
+export const statementTemplate = made =>
+  `Game of Life DAO wallets, made ${made}. <vault>/<role> on <chain>: <address>. Public addresses only; the keys stay offline.`;
+
 /**
- * The manifest, checked: { made, wallets } or an error saying why it is refused.
+ * Check the same fixed fields as the offline writer. Diagnostics never quote file contents.
  * @param {unknown} data @returns {{ ok: true, made: string, statement: string, wallets: PublicWallet[] } | { ok: false, why: string }}
  */
 export function checkWallets(data) {
-  const secret = secretIn(data);
-  if (secret) return { ok: false, why: `It holds ${secret}. Only public addresses belong on the server.` };
   const d = /** @type {{ format?: unknown, made?: unknown, statement?: unknown, wallets?: unknown }} */ (data || {});
-  if (d.format !== WALLET_FORMAT) return { ok: false, why: `Not a ${WALLET_FORMAT} file.` };
-  if (typeof d.made !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(d.made)) return { ok: false, why: 'made is not a date.' };
-  if (!Array.isArray(d.wallets) || !d.wallets.length || d.wallets.length > 200) return { ok: false, why: 'No wallets.' };
+  if (d.format !== WALLET_FORMAT || !exactly(d, ['format', 'made', 'statement', 'wallets'])) return { ok: false, why: 'Unexpected public manifest fields or format.' };
+  if (typeof d.made !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(d.made) || d.made.startsWith('0000') ||
+      !Number.isFinite(Date.parse(d.made)) || new Date(d.made).toISOString().slice(0, 10) !== d.made) return { ok: false, why: 'Invalid calendar date.' };
+  if (d.statement !== statementTemplate(d.made)) return { ok: false, why: 'Unexpected statement template.' };
+  if (!Array.isArray(d.wallets) || !d.wallets.length || d.wallets.length > 200) return { ok: false, why: 'Invalid wallet count.' };
   /** @type {PublicWallet[]} */
   const wallets = [];
+  const slots = new Set(), owners = new Map(), cosmosKeys = new Map();
   for (const raw of d.wallets) {
     const w = /** @type {Record<string, unknown>} */ (raw || {});
+    if (!exactly(w, ['vault', 'role', 'chain', 'address', 'path', 'publicKey', 'proof'])) return { ok: false, why: 'Unexpected wallet fields.' };
     const vault = w.vault === 'community' || w.vault === 'founder' ? w.vault : null;
     const chain = /** @type {Chain | null} */ (CHAINS.includes(/** @type {Chain} */ (w.chain)) ? w.chain : null);
-    if (!vault || !chain || typeof w.role !== 'string' || !ROLES[vault].includes(w.role)) return { ok: false, why: 'A wallet with an unknown vault, role or chain.' };
-    if (typeof w.address !== 'string' || !validAddress(chain, w.address)) return { ok: false, why: `Not a valid ${chain} address: ${String(w.address).slice(0, 60)}` };
-    if (typeof w.path !== 'string' || !/^m(\/\d+'?){3,6}$/.test(w.path) || typeof w.publicKey !== 'string' || w.publicKey.length > 100) return { ok: false, why: `A wallet without its path or public key: ${w.address}` };
-    if (w.proof !== null && (typeof w.proof !== 'string' || w.proof.length > 300)) return { ok: false, why: `A malformed proof: ${w.address}` };
-    if (w.proof === null && PROVEN_CHAINS.includes(chain)) return { ok: false, why: `${chain} ${w.address} has no proof. Make the file again with tools/wallets/wallets.py.` };
-    const wallet = /** @type {PublicWallet} */ ({ vault, role: w.role, chain, address: w.address, path: w.path, publicKey: w.publicKey, proof: /** @type {string | null} */ (w.proof), proven: false });
+    if (!vault || !chain || typeof w.role !== 'string' || !ROLES[vault].includes(w.role)) return { ok: false, why: 'Unknown vault, role or chain.' };
+    if (typeof w.path !== 'string' || w.path !== pathFor(chain, w.role)) return { ok: false, why: 'Unexpected path or chain for this role.' };
+    if (typeof w.address !== 'string' || !validAddress(chain, w.address)) return { ok: false, why: `Invalid ${chain} address.` };
+    if (typeof w.publicKey !== 'string' || !matchesKey(chain, w.address, w.publicKey)) return { ok: false, why: 'The public key does not match the address.' };
+    const role = vault + '/' + w.role;
+    const network = chain === 'cosmos' ? addressBytes(w.address)?.prefix : chain;
+    const slot = role + '/' + network;
+    if (slots.has(slot)) return { ok: false, why: 'Repeated role on the same network.' };
+    slots.add(slot);
+    if (chain === 'cosmos') {
+      if (cosmosKeys.has(role) && cosmosKeys.get(role) !== w.publicKey) return { ok: false, why: 'Cosmos aliases disagree.' };
+      cosmosKeys.set(role, w.publicKey);
+    }
+    if (owners.has(w.publicKey) && owners.get(w.publicKey) !== role) return { ok: false, why: 'Key reused across roles.' };
+    owners.set(w.publicKey, role);
+    const required = PROVEN_CHAINS.includes(chain);
+    if (required && !w.proof) return { ok: false, why: `${chain} has no proof.` };
+    if (required ? typeof w.proof !== 'string' || w.proof.length > 132 : w.proof !== null) return { ok: false, why: 'Unexpected proof format.' };
+    if (typeof w.proof === 'string' && (chain === 'cosmos' || chain === 'solana') &&
+        (w.proof.length !== 88 || Buffer.from(w.proof, 'base64').toString('base64') !== w.proof)) return { ok: false, why: 'Invalid proof encoding.' };
+    const wallet = /** @type {PublicWallet} */ ({ vault, role: w.role, chain, address: w.address, path: w.path, publicKey: w.publicKey, proof: w.proof, proven: false });
     wallet.proven = proven(d.made, wallet);
-    // A proof that is there but wrong means the file was changed after it was signed: refused whole.
-    if (wallet.proof && !wallet.proven) return { ok: false, why: `The proof of ${chain} ${w.address} does not match. Make the file again with tools/wallets/wallets.py.` };
+    if (required && !wallet.proven) return { ok: false, why: `The proof of ${chain} does not match.` };
     wallets.push(wallet);
   }
-  return { ok: true, made: d.made, statement: typeof d.statement === 'string' ? d.statement.slice(0, 400) : '', wallets };
+  // At this point only fixed and scalar fields remain, even on untrusted input.
+  if (secretIn(data)) return { ok: false, why: 'A restricted field or value is present.' };
+  return { ok: true, made: d.made, statement: d.statement, wallets };
 }
 
 /**
@@ -135,11 +213,11 @@ export function loadWallets(file, { pin = WALLETS_SHA256, warn = (m) => console.
   try { bytes = readFileSync(file); } catch { return null; }
   /** @type {unknown} */
   let data;
-  try { data = JSON.parse(bytes.toString('utf8')); } catch { throw new Error(`${file} is not JSON.`); }
+  try { data = JSON.parse(bytes.toString('utf8')); } catch { throw new Error('Wallet file is not JSON.'); }
   const r = checkWallets(data);
-  if (!r.ok) throw new Error(`${file} was refused: ${r.why}`);
+  if (!r.ok) throw new Error(`Wallet file was refused: ${r.why}`);
   const sha256 = fingerprintOf(bytes);
-  if (!pin) { warn(`${file} is not published: WALLETS_SHA256 in public/config.js is empty. Put  export const WALLETS_SHA256 = '${sha256}';  there and commit it.`); return null; }
-  if (pin.toLowerCase() !== sha256) { warn(`${file} is not published: its SHA-256 is ${sha256}, but WALLETS_SHA256 in public/config.js says ${pin}. A changed file is never shown to donors.`); return null; }
+  if (!pin) { warn(`Wallet file is not published: WALLETS_SHA256 in public/config.js is empty. Put  export const WALLETS_SHA256 = '${sha256}';  there and commit it.`); return null; }
+  if (pin.toLowerCase() !== sha256) { warn('Wallet file is not published: its digest differs from WALLETS_SHA256.'); return null; }
   return { ...r, sha256 };
 }
