@@ -1,5 +1,7 @@
 # For AIs: start here
 
+The [shared instructions](../AGENTS.md) apply to every tool. [Claude](../CLAUDE.md) and [Gemini](../GEMINI.md) use the same starting point.
+
 [Review notes by agent](agents/README.md) · [Subject guide](../docs/README.md) · [DAO evidence](../meta/analysis/DAO-REVIEW.md)
 
 You are taking over **PIP the Bot LLM** (Google Play title *PIP the Bot LLM*): a Conway's Game of Life prediction game, the DAO and coin growing around it, and the small sites that lead to it. Repo `theRaven-cod3X/mgmt--the-kids-3` (**public**; GitHub now spells it `Mgmt--the-kids-3`, both open it), branch `main`.
