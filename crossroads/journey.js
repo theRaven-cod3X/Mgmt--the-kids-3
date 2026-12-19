@@ -69,6 +69,11 @@ stations.forEach(({ stage, label }, i) => {
   const { x, y } = points[i], right = x >= MID;
   const link = /** @type {SVGAElement} */ (svgEl('a', { href: `#stage-${stage.id}`, class: `station is-${stage.status.replace(' ', '-')}` }));
   link.append(Object.assign(svgEl('title'), { textContent: `${stage.id} ${label.name}: ${stage.status}. ${stage.role}` }));
+  // A 72-unit circle is 48 CSS pixels on a 320px phone. Ease the invisible centres
+  // apart by six units each so even the closest pair (62 across, 38 down) cannot overlap.
+  const outer = Math.abs(x - MID) === 100;
+  const hitX = x + (outer === right ? 6 : -6);
+  link.append(svgEl('circle', { class: 'station-hit', cx: hitX, cy: y, r: 36, opacity: 0, 'pointer-events': 'all', 'aria-hidden': 'true' }));
   if (stage.id === current.id) link.append(svgEl('circle', { class: 'halo', cx: x, cy: y, r: 27 }));
   link.append(svgEl('circle', { class: 'ring', cx: x, cy: y, r: 20 }));
   link.append(Object.assign(svgEl('text', { class: 'emoji', x, y: y + 1 }), { textContent: label.emoji }));
@@ -96,7 +101,8 @@ stations.forEach(({ stage, label }, i) => {
 // ---------- Pip asks ----------
 $('bubble').textContent = `I flew from Mars, my home, in my little spaceship. I’m at station ${STATION.at} of ${STATION.of}, and I can’t land on my own. Help me land!`;
 $('help').addEventListener('click', () => openHelp('everyone'));
-mountHelp({ audience: 'everyone', hideWhileSeen: $('ask') });
+// Keep the corner shortcut off the station links, even before the map's own Help button scrolls into view.
+mountHelp({ audience: 'everyone', hideWhileSeen: map.closest('.j-mapside') });
 
 // ---------- the season ----------
 $('season').textContent = seasonLine();

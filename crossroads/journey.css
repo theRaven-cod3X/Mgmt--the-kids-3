@@ -57,6 +57,7 @@ p { margin: 10px 0 0; }
 .way { fill: none; stroke-width: 3; stroke-linecap: round; }
 .way.ahead { stroke: var(--soft); opacity: 0.45; stroke-dasharray: 1 9; }
 .way.flown { stroke: var(--gold); stroke-dasharray: 1 7; }
+.j-map :is(.lantern, .lantern-day, .pip) { pointer-events: none; }
 .station .ring { fill: var(--sky); stroke: var(--soft); stroke-width: 2; }
 .station.is-verified .ring { stroke: var(--gold); stroke-width: 3; fill: #2A2160; }
 .station.is-in-progress .ring { stroke: var(--orange); stroke-width: 4; fill: #3A2A6E; }
