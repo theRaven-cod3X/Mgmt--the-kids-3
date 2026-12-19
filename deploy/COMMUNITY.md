@@ -13,12 +13,9 @@ This guide puts the game's community on the same Hostinger VPS as the game:
 | `https://forum.gameoflife.digital` | The forum: talk, proposals, polls, flags | **Discourse** |
 | `https://wiki.gameoflife.digital` | The wiki: the Charter, and everything the community writes down | **MediaWiki**, the software Wikipedia runs on |
 
-**Both are for adults only (18+).** Every site has a page called *Community* (the owner's wish, 15 Dec 2026). On the
-garden (malign.me), the workshop (malign.tech), the shop (malign.shop) and the crossroads (malign.io), its doors open
-only after a guardian's question, written in words (`community.js`); nothing else on those sites links here, and a test
-(`test/community.test.js`) checks it. The adults' game links here on its own Community page and on *Pip's games*, for a
-player who said they are an adult. Until the forum and wiki run, every Community page says *opening soon* (one switch
-each: `COMMUNITY_OPEN` in `public/config.js`, `OPEN` in `community.js`).
+**The live forum and wiki are for adults aged 18 and over.** The garden, workshop and youth idea boxes use local questions and drawings only. No multiplication question, URL fragment or display preference authorizes entry. The shared community module can offer adult shortcuts only on the two crossroads hosts. The shortcuts return to an explicit choice on Mars. The adult services and back end must enforce their own eligibility and authorization requirements.
+
+While the services are unavailable, leave both switches closed. Verify the [preview paths](https://github.com/theRaven-cod3X/The-forum) and [operating checklist](wiki/SETTINGS.md) independently.
 
 Both programs are open source and are used **exactly as their makers ship them**: no fork, no change to their
 code. So every security update they publish applies here as it is. The script only installs and configures them.
@@ -254,8 +251,7 @@ made-up name). If someone asks for it to be changed, an administrator renames th
 6. The forum's legal settings, the wiki's licence, `FORUM_ERASE_API_KEY` (above), Pip's other voice if wanted.
 7. Look at a room, the DAO members' group, the wiki's Main Page and a *Players* page, by day and by night.
 8. Complete the [forum privacy checks](#forum-address-retention) and verify the first cleanup before opening traffic.
-9. After release approval, set `COMMUNITY_OPEN = true` in `public/config.js`, `OPEN = true` in `crossroads/community.js`
-   and `playground/community.js`.
+9. Include any change to `COMMUNITY_OPEN` or the two identical `OPEN` files in the exact release under review. Keep both switches false until independent readiness, domain isolation, signature and approval checks pass. Never mount the guardian control on youth pages. Test both direct and redirected paths on the adult and larger adult views.
 
 ## Pip's other voice
 

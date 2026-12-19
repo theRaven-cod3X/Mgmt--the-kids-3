@@ -158,8 +158,9 @@ test('the community gate while the forum is not open: the question still works, 
   assert.equal(source, read('crossroads/community.js'), 'one file, two copies');
   const gate = await import('../playground/community.js');
   assert.equal(gate.OPEN, false, 'hidden until the forum runs');
-  const answer = async (/** @type {typeof gate} */ mod, /** @type {boolean} */ rightly) => {
+  const answer = async (/** @type {typeof gate} */ mod, /** @type {boolean} */ rightly, hostname = 'malign.io') => {
     const box = new Node('div');
+    box.ownerDocument = { location: { hostname, hash: '#adults-guide' } };
     mod.guardianGate(/** @type {any} */ (box), 0);
     const buttons = box.children[1].children, q = mod.GATE[0];
     assert.match(box.children[0].textContent, /^For grown-ups: What is seven times eight\?$/);
@@ -178,7 +179,16 @@ test('the community gate while the forum is not open: the question still works, 
   assert.equal(/** @type {any} */ (globalThis).document.activeElement, soon.children[0]);
   // even when switched on, both doors lead through the crossroads
   const open = await import(`data:text/javascript,${encodeURIComponent(source.replace('export const OPEN = false;', 'export const OPEN = true;'))}`);
+  for (const host of ['malign.me', 'www.malign.me', 'malign.tech', 'shop.malign.tech', 'shop.malign.me', 'malign.shop', 'unknown', '']) {
+    const box = await answer(open, true, host);
+    assert.equal(box.all().filter(n => n.tagName === 'A').length, 0, host);
+    assert.doesNotMatch(words(box), /adults|forum|wiki/i);
+    assert.equal(globalThis.document.activeElement, box.children[0]);
+  }
+  const www = await answer(open, true, 'www.malign.io');
+  assert.equal(www.all().filter(n => n.tagName === 'A').length, 2);
   const doors = await answer(open, true);
+  assert.equal(globalThis.document.activeElement, doors.children[0]);
   assert.deepEqual(doors.all().filter((n) => n.tagName === 'A').map((a) => a.href), [gate.COMMUNITY.forum, gate.COMMUNITY.wiki]);
 });
 

@@ -33,7 +33,7 @@ test('the guardian’s gate: one copy, three questions in words, always return t
     assert.equal(q.answers[q.right], words[/** @type {keyof typeof words} */ (key)]);
     for (const a of q.answers) assert.doesNotMatch(a, /\d/, 'answers in words, not digits');
   }
-  assert.deepEqual(COMMUNITY, { forum: 'https://malign.io/#adults-talk', wiki: 'https://malign.io/#adults-community' });
+  assert.deepEqual(COMMUNITY, { forum: 'https://malign.io/#adults-talk', wiki: 'https://malign.io/#adults-guide' });
   // the doors are made only in the function the right answer calls, never in a page's markup
   for (const page of ['playground/community.html', 'crossroads/community.html']) assert.doesNotMatch(read(page), /forum\.|wiki\./, page);
   assert.match(read('playground/community.js'), /if \(i === q\.right\) doors\(box\)/);
