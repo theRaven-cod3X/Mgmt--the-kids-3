@@ -47,12 +47,17 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: src-tauri
+      - name: Install the locked Tauri CLI and check the native dependency graph
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run tauri -- --version
+          cargo tree --locked --manifest-path src-tauri/Cargo.toml --target aarch64-linux-android > /dev/null
       - name: Test the game
         run: npm test
       - name: Create the Android project
         run: |
-          npx --yes @tauri-apps/cli@2 android init --ci
-          npx --yes @tauri-apps/cli@2 icon src-tauri/app-icon.png
+          npm run tauri -- android init --ci
+          npm run tauri -- icon src-tauri/app-icon.png
           node scripts/android-app-links.mjs
       - name: Set up signing (the upload key)
         env:
@@ -73,10 +78,12 @@ jobs:
         run: node scripts/android-signing.mjs --throwaway
       - name: Build the APK and the AAB (signed for Google Play)
         if: env.SIGNED == 'true'
-        run: npx --yes @tauri-apps/cli@2 android build --apk --aab --target aarch64 armv7 x86_64
+        run: npm run tauri -- android build --apk --aab --target aarch64 armv7 x86_64
       - name: Build an APK to try on a phone
         if: env.SIGNED != 'true'
-        run: npx --yes @tauri-apps/cli@2 android build --apk --target aarch64
+        run: npm run tauri -- android build --apk --target aarch64
+      - name: Confirm packaging kept the reviewed lockfiles
+        run: git diff --exit-code HEAD -- package-lock.json src-tauri/Cargo.lock
       - name: Check the APK identity, native library, App Link and signature
         run: |
           tools="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
