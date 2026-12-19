@@ -110,6 +110,24 @@ async function run() {
       await page.locator('.arrow.next').click();
       await page.locator('.practice-board').waitFor();
       assert.equal(await page.locator('.practice-cell').count(), 64);
+      // The practice drawing and prediction live only for this visit to the board.
+      const firstCell = page.locator('.practice-cell').first();
+      await firstCell.click();
+      await page.locator('.practice-choices button').first().click();
+      const selected = await firstCell.getAttribute('aria-pressed');
+      await page.locator('.gear').click();
+      await page.locator('#nav .lang-menu summary').click();
+      await page.locator('#nav .lang-list a[href="#language"]').click();
+      await page.locator('.language-overlay [data-group="Slavic"]').click();
+      await page.locator('.language-overlay [data-language="sk"]').click();
+      assert.equal(new URL(page.url()).hash, '#practice');
+      assert.equal(await firstCell.getAttribute('aria-pressed'), selected);
+      assert.equal(await page.locator('.practice-choices button').first().getAttribute('aria-pressed'), 'true');
+      await page.locator('.gear').click();
+      await page.locator('#nav .lang-menu summary').click();
+      await page.locator('#nav .lang-list button[lang="en"]').click();
+      assert.equal(await page.locator('.practice-play').isEnabled(), true);
+      await page.evaluate(() => localStorage.removeItem('gol.lang'));
       const refused = await page.evaluate(async () => {
         for (const url of ['/app/return', '/sso.html', '/app-sign-in.html', '/api/config', '/unknown']) {
           try { await fetch(url); return false; } catch { /* network-only */ }
@@ -130,6 +148,13 @@ async function run() {
       await drawer.getByRole('link', { name: 'Books', exact: true }).press('Enter');
       await page.locator('html.slow .codes-links').waitFor();
       assert.equal(page.url(), base + '/books.html?slow=1');
+      await page.locator('a[href$="/codes.html?slow=1"]').first().click();
+      await page.locator('html.slow .codes-links').waitFor();
+      assert.equal(page.url(), base + '/codes.html?slow=1');
+      assert.equal(await page.locator('.codes-links a[href*="://raven."]').getAttribute('href'),
+        'https://raven.seniors.gameoflife.digital/roadmap.html');
+      await page.goBack();
+      await page.locator('html.slow .codes-links').waitFor();
       await page.locator('.codes-links').getByRole('link', { name: 'Community', exact: true }).click();
       await page.locator('html.slow .codes-links').waitFor();
       assert.equal(page.url(), base + '/community.html?slow=1');

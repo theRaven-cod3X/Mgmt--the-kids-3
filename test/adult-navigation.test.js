@@ -94,3 +94,16 @@ test('both no-script demo headers and every generated patron menu have a direct 
     assert.ok(nav?.includes('https://malign.io/map.html'), file);
   }
 });
+
+test('larger print follows the Books link through Codes and on to Raven without changing QR data', () => {
+  for (const host of ['https://gameoflife.digital', 'https://www.gameoflife.digital']) {
+    const book = host + '/books.html?slow=1#title';
+    const to = path => seniorLink(new URL(path, book), host);
+    assert.equal(to('codes.html'), host + '/codes.html?slow=1');
+    assert.equal(to('codes.html?slow=0'), host + '/codes.html?slow=0');
+    assert.equal(to('codes.html#sample'), host + '/codes.html#sample');
+    assert.equal(to('https://malign.me/codes.html'), 'https://malign.me/codes.html');
+    assert.equal(seniorLink(new URL('./', to('codes.html')), host), host + '/?slow=1');
+    assert.equal(to(roadmapUrl(false)), roadmapUrl(true));
+  }
+});
