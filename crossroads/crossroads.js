@@ -28,6 +28,7 @@ const aim = Object.fromEntries(PATHS.map((p) => [p.key, [p.to, p.place]]));
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const NEAR = 0.91; // Pip hovers just off Earth until a visitor helps him.
 const paths=$('paths'), landing=$('landing'), ask=/** @type {HTMLElement} */ (document.querySelector('.ask'));
+const plain=$('plain-paths');
 const play=$('play'), skip=/** @type {HTMLAnchorElement} */ ($('skip'));
 const pad=launchpad(PATHS);
 const calm=() => reduced.matches || document.body.classList.contains('vn-larger');
@@ -72,10 +73,23 @@ function reset() {
   play.setAttribute('aria-pressed','false');
   prompt();
 }
+// The header and bottom bar reserve their height in the document's scroll padding.
+// Reveal the selected control without moving a ticket that is already in view.
+function revealChoice() {
+  const active=document.activeElement;
+  if (active && (paths.contains(active) || landing.contains(active))) {
+    active.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
+  }
+}
+/** @param {HTMLElement} control */
+function focusChoice(control) {
+  control.focus({preventScroll:true});
+  revealChoice();
+}
 function cancel() {
   const origin=paths.children[current];
   reset();
-  if (origin instanceof HTMLElement) origin.focus({preventScroll:true});
+  if (origin instanceof HTMLElement) focusChoice(origin);
 }
 /** @param {number} index */
 function destination(index) {
@@ -104,7 +118,7 @@ function fly(index) {
   $('message').textContent='Flying to '+aim[p.key][1];
   pad.start(index);
   if (still) { game(); return; }
-  skip.focus({preventScroll:true});
+  focusChoice(skip);
   // Even if animation frames stop, a normal trip has a real destination and
   // a bounded wait. An optional game, unlike the crossing, waits for input.
   const begin=performance.now(), beat=playing?485:350, countdown=3*beat, trip=playing?760:1360;
@@ -188,8 +202,14 @@ function waitOn() {
   });
   pad.light(waiting);
   prompt();
+  // A slow connection may leave someone already using the plain links.
+  if (plain.isConnected) {
+    if (plain.contains(document.activeElement)) return;
+    $('sky').classList.add('ready');
+    plain.remove();
+  }
   const a=paths.children[waiting];
-  if(a instanceof HTMLElement) a.focus({preventScroll:true});
+  if(a instanceof HTMLElement) focusChoice(a);
 }
 addEventListener('hashchange', () => {
   // A new view can also change the motion preference during construction.
@@ -199,3 +219,5 @@ addEventListener('hashchange', () => {
 const entry=/** @type {PerformanceNavigationTiming | undefined} */ (performance.getEntriesByType('navigation')[0]);
 pad.reset(calm(),!location.hash && (!entry || entry.type==='navigate'));
 waitOn();
+// The shell remeasures both bars after fonts, orientation or larger text change.
+new ResizeObserver(revealChoice).observe(document.body);

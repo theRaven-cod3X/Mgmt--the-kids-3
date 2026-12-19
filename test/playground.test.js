@@ -83,7 +83,7 @@ test('every path of the crossroads lands: kids on malign.me, teenagers on malign
   assert.match(source, /to: 'https:\/\/gameoflife\.digital\/\?slow=1', place: 'the Game of Life, slow and big' \}/);
   // and with scripts off, the same four places are plain links
   const page = readFileSync(path.join(ROOT, 'crossroads', 'index.html'), 'utf8');
-  const plain = page.slice(page.indexOf('<noscript>'), page.indexOf('</noscript>'));
+  const plain = page.split('id="plain-paths"')[1].split('</nav>')[0];
   for (const address of ['https://malign.me', 'https://malign.tech', 'https://gameoflife.digital', 'https://gameoflife.digital/?slow=1']) assert.ok(plain.includes(`href="${address}"`), address);
   // a page that comes back from the browser's memory puts Pip back on Mars
   assert.match(source, /addEventListener\('pageshow'/);

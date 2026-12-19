@@ -306,7 +306,9 @@ test('one visible Pip announcement per entrance and useful local options on the 
 });
 
 test('the script-free crossroads starts with youth links and a closed adult disclosure', () => {
-  const block = read('crossroads/index.html').split('<noscript>')[1].split('</noscript>')[0];
+  const html = read('crossroads/index.html');
+  assert.doesNotMatch(html, /<noscript>[\s\S]*id="plain-paths"/, 'paths also survive a script download failure');
+  const block = html.split('id="plain-paths"')[1].split('</nav>')[0];
   const [first, more] = block.split('<details>');
   assert.ok(first.includes('https://malign.me') && first.includes('https://malign.tech'));
   assert.doesNotMatch(first, /gameoflife\.digital/);

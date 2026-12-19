@@ -393,6 +393,14 @@ function showView() {
   age = viewFor(native || shopView, page, location.hash);
   cls.toggle('vn-larger', age === 'seniors');
   const young = age === 'kids' || age === 'teens';
+  // If the launchpad is slow or missing, keep the same age boundary as the
+  // animated tickets. Without either script the two choices lead to the map.
+  if (home && !native) {
+    for (const link of document.querySelectorAll('#plain-paths [data-map][data-arrival]')) {
+      const href = link.getAttribute(young ? 'data-map' : 'data-arrival');
+      if (href) link.setAttribute('href', href);
+    }
+  }
   const shop = route.querySelector('.vn-shop-label');
   if (shop) shop.textContent = young ? 'Idea box' : 'Shop';
   const now = AGES.find((a) => a.key === age);

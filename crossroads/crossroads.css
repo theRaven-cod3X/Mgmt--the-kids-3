@@ -95,11 +95,15 @@ button { cursor: pointer; font: inherit; }
 .foot .sign { display: inline-flex; align-items: center; gap: 7px; }
 .foot img { width: 26px; height: 26px; }
 .season { flex: 1; text-align: center; margin: 0; }
-.sky:has(.plain) { display: block; padding: 5vw; }
-.sky:has(.plain) :is(.stage,.paths,.dispatch,.tools,.season) { display: none; }
-.plain { margin-top: 30px; }
-.plain a, .plain summary { padding: 16px; cursor: pointer; }
+.sky:not(.ready) { display: block; padding-inline: var(--side); }
+.sky:not(.ready) :is(.stage,.paths,.dispatch,.tools,.season) { display: none; }
+.plain { display: grid; gap: 12px; max-width: 34rem; margin: 24px auto; }
+.plain a, .plain summary { padding: 16px; border: 2px solid #7591C6; border-radius: 16px; background: #101F48; cursor: pointer; }
 .plain a { display: block; }
+.plain > a:first-child { border-color: var(--gold); }
+.plain > a:nth-child(2) { border-color: #73E3B2; }
+.plain details a { margin-top: 10px; }
+.plain details:has(noscript a) [data-map] { display: none; }
 @media (max-width: 910px) {
   .paths { grid-template-columns: 1fr 1fr; gap: 13px; }
   .path { padding: 10px 16px; min-height: 75px; border-radius: 18px; }
@@ -145,14 +149,6 @@ button { cursor: pointer; font: inherit; }
   .dispatch { margin-block: 7px; }
   .foot { padding-top: 6px; }
 }
-@media (max-height: 485px) and (min-width: 610px) {
-  .paths { grid-template-columns: repeat(4, minmax(0,1fr)); }
-  .path { grid-template-columns: minmax(0,1fr); padding: 5px 9px; text-align: center; }
-  .path-name { font-size: 1.05rem; }
-  .path :is(.picture,.arrow), .words .lead { display:none; }
-  .path-who { font-size: .8rem; }
-  .stage { min-height: 160px; }
-}
 .vn-larger .path-name { font-size: 1.45rem; }
 .vn-larger .path-who { font-size: 1.05rem; }
 @media (prefers-reduced-motion: no-preference) {
@@ -177,6 +173,12 @@ button { cursor: pointer; font: inherit; }
   .path-who { font-size: .8rem; }
   .path-name { font-size: 1rem; }
 }
+@media (max-width: 412px) {
+  .vn-larger .path { grid-template-columns: minmax(0,1fr); text-align: center; }
+  .vn-larger .path :is(.picture,.arrow) { display:none; }
+  .vn-larger .path-name { font-size: 1.3rem; }
+  .vn-larger .path-who { font-size: 1rem; }
+}
 @media (max-height: 656px) and (max-width: 610px) {
   .sky { grid-template-rows: auto minmax(160px, 1fr) auto auto auto auto; }
   .stage { min-height: 160px; }
@@ -185,6 +187,46 @@ button { cursor: pointer; font: inherit; }
   .dispatch { min-height: 21px; margin-block: 6px; }
   .ask { font-size: 1.07rem; }
   .words .lead { font-size: .85rem; margin-top: .13rem; }
+}
+@media (max-height: 600px) and (max-width: 539px) {
+  .words .lead { display:none; }
+}
+/* A landscape phone has room alongside Mars, but very little below it. */
+@media (min-width: 540px) and (max-height: 485px) {
+  .sky.ready {
+    --side: max(12px, env(safe-area-inset-left), env(safe-area-inset-right));
+    padding-inline: var(--side);
+    grid-template-columns: minmax(0, 9fr) minmax(0,11fr);
+    grid-template-areas: "title tools" "flight dispatch" "flight tickets" "foot foot";
+    grid-template-rows: auto auto 1fr auto;
+    column-gap: 12px;
+  }
+  .words { grid-area: title; align-self: center; padding: 6px 0 0; }
+  .words h1 { font-size: clamp(1.25rem, 3.6vw, 1.8rem); }
+  .words h1::before, .words h1::after, .words .lead, .path .arrow, .bolts { display: none; }
+  .stage { grid-area: flight; min-height: 126px; }
+  .tools, .dispatch, .paths { width: 100%; }
+  .tools { grid-area: tools; gap: 6px; margin-top: 7px; }
+  .tools button, #landing a, #landing button { min-height: 44px; padding: 6px 9px; gap: 5px; font-size: .9rem; }
+  .dispatch { grid-area: dispatch; min-height: 25px; margin-block: 7px; }
+  .ask { font-size: 1.1rem; gap: 6px; }
+  .ask::before, .ask::after { width: 3vw; }
+  #landing { gap: 6px; font-size: .88rem; }
+  .paths { grid-area: tickets; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 9px; }
+  .path { grid-template-columns: auto minmax(0,1fr); padding: 3px 8px; min-height: 46px; border-radius: 15px; gap: 0 7px; }
+  .path .picture { width: 30px; }
+  .path-name { font-size: 1.05rem; }
+  .path-who { font-size: .85rem; padding-top: 2px; }
+  .vn-larger .path-name { font-size: 1.2rem; }
+  .vn-larger .path-who { font-size: 1rem; }
+  .foot { grid-area: foot; width: 100%; padding-top: 8px; }
+  /* Let the footer links continue below the fold. Leave the ticket outlines visible. */
+  .has-shell .sky.ready { min-height: calc(100dvh - var(--vn-top) - var(--vn-hud) + 48px); }
+}
+@media (min-width: 540px) and (max-width: 680px) and (max-height: 485px) {
+  .path { grid-template-columns: minmax(0,1fr); text-align: center; }
+  .path .picture, .play[aria-pressed=true] svg:first-child { display: none; }
+  .tools button { padding-inline: 5px; font-size: .82rem; }
 }
 
 #count { font: 600 50px/1 var(--display); }

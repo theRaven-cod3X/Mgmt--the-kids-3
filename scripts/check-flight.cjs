@@ -12,6 +12,25 @@ const stops = ['https://malign.me/', 'https://malign.tech/', 'https://gameoflife
 const path = (page, age) => page.locator('#paths a[data-key="' + age + '"]');
 const href = link => link.evaluate(a => a.href);
 
+// A visible element can still be covered by either of Pip's fixed navigation bars.
+async function inReach(page, selector) {
+  const visible = await page.locator(selector).evaluate(node => {
+    const box = node.getBoundingClientRect();
+    const top = document.querySelector('.vn-top').getBoundingClientRect().bottom;
+    const bottom = document.querySelector('.vn-hud').getBoundingClientRect().top;
+    return box.top >= top && box.bottom <= bottom && box.left >= 0 && box.right <= innerWidth &&
+      node.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2));
+  });
+  assert.ok(visible, selector + ' stays between both navigation bars');
+}
+
+async function plainChoices(page) {
+  const plain = page.locator('#plain-paths');
+  assert.equal(await plain.locator('a:visible').count(), 2);
+  await plain.locator('summary').press('Enter');
+  assert.deepEqual(await plain.locator('a:visible').evaluateAll(links => links.map(a => a.href)), stops);
+}
+
 async function play(page, age, destination) {
   await page.locator('#play').press('Enter');
   assert.equal(await page.locator('#play').getAttribute('aria-pressed'), 'true');
@@ -100,13 +119,50 @@ async function run() {
     } finally { await page.close(); }
   }
   try {
-    await check({ javaScriptEnabled: false }, async page => {
-      const plain = page.locator('noscript .plain');
-      assert.deepEqual(await plain.locator('a').evaluateAll(links => links.map(a => a.href)), stops);
-      assert.equal(await plain.locator('a:visible').count(), 2);
-      await plain.locator('summary').press('Enter');
-      assert.equal(await plain.locator('a:visible').count(), 4);
+    await check({ javaScriptEnabled: false }, plainChoices);
+    await check({}, async page => {
+      await page.route('**/launchpad.js', route => route.abort());
+      await page.reload();
+      await plainChoices(page);
+      assert.equal(await page.locator('#play').isVisible(), false);
+      for (const age of ['kids-flight', 'teens', 'view-kids']) {
+        await page.goto(mars + '#' + age);
+        const links = page.locator('#plain-paths details a');
+        await page.waitForFunction(() => document.querySelector('#plain-paths details a')?.getAttribute('href') === 'map.html#adults');
+        assert.deepEqual(await links.evaluateAll(items => items.map(a => a.href)), [mars + 'map.html#adults', mars + 'map.html#seniors']);
+        assert.equal(await page.locator('#plain-paths a[href*="gameoflife.digital"]').count(), 0);
+        await page.goto(mars + '#seniors');
+        await page.waitForFunction(() => document.querySelector('#plain-paths details a')?.hostname === 'gameoflife.digital');
+      }
     });
+    await check({ viewport: { width: 740, height: 360 } }, async page => {
+      await page.goto(mars + '#kids-flight');
+      await page.evaluate(() => document.fonts.ready);
+      await page.clock.runFor(250);
+      assert.equal(await page.locator('#plain-paths').count(), 0);
+      assert.equal(await page.locator('#paths a:focus').getAttribute('data-key'), 'kids');
+      for (const selector of ['#play', '#build', '#paths']) await inReach(page, selector);
+      await page.keyboard.press('Enter');
+      await inReach(page, '#skip:focus');
+      await inReach(page, '#cancel');
+      await page.keyboard.press('Tab');
+      await inReach(page, '#cancel:focus');
+      await page.keyboard.press('Escape');
+      await inReach(page, '#paths a:focus');
+      await page.clock.runFor(2600);
+      assert.equal(page.url(), mars + '#kids-flight');
+      assert.equal(await page.locator('#arcade').isVisible(), false);
+      await page.setViewportSize({ width: 320, height: 568 });
+      await page.goto(mars + '#seniors');
+      await page.clock.runFor(250);
+      await inReach(page, '#paths [data-key=seniors]:focus');
+      assert.equal(page.url(), mars + '#seniors');
+      await page.goto(mars + '#seniors-shop');
+      await page.clock.runFor(250);
+      await inReach(page, '#paths [data-key=seniors]:focus');
+      assert.equal(await href(path(page, 'seniors')), 'https://shop.gameoflife.digital/?slow=1');
+    });
+    console.log('Missing script fallback, small-screen focus, cancellation and keyboard controls passed.');
     await check({}, async page => {
       assert.deepEqual(await page.locator('#paths a').evaluateAll(links => links.map(a => a.href)), stops);
       await page.clock.runFor(2600);

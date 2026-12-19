@@ -20,17 +20,20 @@
     <h1>Pip the Bot is coming.</h1>
     <p class="lead">Help Pip fly the <strong>Nikolai Tesla</strong> from Mars to Earth.</p>
   </header>
-  <noscript>
-    <section class="plain" aria-label="Flight paths">
-      <a href="https://malign.me">Pip’s garden for kids</a>
-      <a href="https://malign.tech">Pip’s workshop for teens</a>
-      <details>
-        <summary>Show paths for adults and seniors (18+)</summary>
+  <!-- Keep real paths until the launchpad and all four interactive tickets are ready. -->
+  <nav class="plain" id="plain-paths" aria-label="Flight paths">
+    <a href="https://malign.me">Pip’s garden for kids</a>
+    <a href="https://malign.tech">Pip’s workshop for teens</a>
+    <details>
+      <summary>Show paths for adults and seniors (18+)</summary>
+      <a href="map.html#adults" data-map="map.html#adults" data-arrival="https://gameoflife.digital">Adults · 18 and over</a>
+      <a href="map.html#seniors" data-map="map.html#seniors" data-arrival="https://gameoflife.digital/?slow=1">Seniors · Bigger and slower</a>
+      <noscript>
         <a href="https://gameoflife.digital">The Game of Life for adults</a>
         <a href="https://gameoflife.digital/?slow=1">Bigger and slower for seniors</a>
-      </details>
-    </section>
-  </noscript>
+      </noscript>
+    </details>
+  </nav>
   <div class="stage" id="stage">
     <svg class="space" id="space" aria-hidden="true" focusable="false" fill="none">
       <defs>
