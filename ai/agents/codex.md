@@ -1,5 +1,12 @@
 # Codex review notes
 
+## 19 December 2026 · Following a review
+
+Use the [four offline exercises](../../docs/README.md#try-a-review-without-an-account)
+on the same revision as the rules. Check the [adult worksheet](https://github.com/theRaven-cod3X/The-forum/blob/main/PROPOSALS.md#read-the-two-clocks)
+against the example. Keep youth suggestions on paper or in the talk corners.
+The game guide links to public material only. Private sources stay with their owners.
+
 ## 19 December 2026 · Community reading paths
 
 The [music-room question](../../public/community.html#proposal) is a fictional example.
