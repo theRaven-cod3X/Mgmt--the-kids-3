@@ -10,6 +10,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { N, replayCap, createWorld, mosaic, newGameId, place, placeContinued, sizes, MAX_LEVEL, TEAMS, colorOf, endState, fromDigits, shrinkLevels } from '../public/life.js';
 import { readDeviceSummary } from './device-summary.js';
+import { createArcadeApi, exportArcade } from './arcade-api.js';
 import { gamingProfile } from './gaming-profile.js';
 import { accountWorlds, exportGames, accountNftProfile } from './account-games.js';
 import { galleryPage, pagePosition } from './game-pages.js';
@@ -386,6 +387,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
   };
   // A registered player may share only so many games a day, so one account cannot flood the gallery or the leaderboard.
   const gamesAllowed = daily(gamesDailyCap);
+  const arcade = createArcadeApi({ store, accounts, now, changing, tooMany, allowed: gamesAllowed, adultBody, send });
   // One visitor may ask the chat AI only so often a day, so one visitor cannot use up everybody's allowance.
   const chatVisitorAllowed = daily(chatVisitorCap);
   // A bot-check verdict is used for one registration only. Remembered (as a hash) until it would have run out anyway.
@@ -571,6 +573,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
       }
     }
     if (reads.over(req)) return send(res, 429, { error: 'Too many requests. Try again in a minute.' });
+    if (parts[1] === 'arcade') return arcade(req, res, url);
     if (oidcApi && await oidcApi.handle(req, res, url)) return;
     if (otherVoice && await otherVoice.handle(req, res, parts)) return;
     if (parts[1] === 'books') return bookNfts(req, res, parts);
@@ -710,8 +713,9 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
     // The tag comes in a header, so it does not end up in address logs.
     if (parts[1] === 'players' && parts.length === 2 && req.method === 'DELETE') {
       if (tooMany(req)) return send(res, 429, { error: 'Too many requests. Try again in a minute.' });
-      // Where only registered players' games are kept, only the signed-in player erases them: a tag alone opens nothing.
-      if (requireAccount) {
+      // Registration is optional in development, but even there a tag alone may
+      // only erase unregistered results. Check ownership in the erase transaction.
+      if (requireAccount || req.headers.authorization !== undefined) {
         const signedIn = await accounts.fromRequest(req);
         if (!signedIn) return send(res, 401, { error: 'Sign in to erase the games you shared.' });
         const { subHash, tag } = signedIn.account;
@@ -726,7 +730,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
       }
       const tag = String(req.headers['x-player-tag'] || '');
       if (!TAG.test(tag)) return send(res, 400, { error: 'Not a player tag.' });
-      return send(res, 200, { erased: await store.erasePlayer(tag) });
+      return send(res, 200, { erased: await store.erasePlayer(tag, false, true) });
     }
 
     // A player number, handed out before the player is made: 0_123456. Never the same twice.
@@ -932,7 +936,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
         return send(res, 200, await accountWorlds(owner, position.after));
       }
       return exportGames(res, owner, { format: 'violent-night-account/v1', exportedAt: now().toISOString(), pipAllowance: pip.balance(a.id), gamingProfile: summary,
-        deviceSummary: readDeviceSummary(a.deviceSummary),
+        deviceSummary: readDeviceSummary(a.deviceSummary), ...await exportArcade(store, a),
         account: { userId: a.userId, human: a.human, humanAt: a.humanAt, signsInWith: a.mfa, team: a.team ?? null, wallet: a.wallet ?? null, createdAt: a.createdAt, lastAt: a.lastAt },
         dao: profile && profile.address === a.wallet ? { address: profile.address, handle: handleFor(sha(profile.address).slice(0, 16)),
           name: safeNickname(profile.name), publicKey: safePublicKey(profile.publicKey, profile.address), joinedAt: profile.joinedAt } : null,

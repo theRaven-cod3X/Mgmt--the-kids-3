@@ -156,3 +156,30 @@ On a disposable adult account compare the two endpoints, delete a result, leave 
 DAO and erase all games. Verify the count returns to zero and the public ledger proof remains
 unchanged. A linked game is a Share with a verified DAO wallet. This is separate from preview
 eligibility, a testnet grant and on-chain ownership. No signing key is needed.
+
+## Pip’s arcade
+
+Arcade uses the existing game store, either SQLite or the game Firestore database.
+No data goes to Pip memory. There is no second write or new credential. For Firestore,
+keep client access denied. Keep automatic single-field indexes on `arcade.tag` for account
+operations and `arcade.rank` for the public board. The checked-in exemptions exclude
+`arcade.round` and `arcade.result` from indexing. Verify the approved database edition,
+location and index configuration before rollout.
+
+A signed-in adult can replace or erase one private move list per competitive game.
+Sharing is a separate choice. The server checks the move list and stores only the best
+public result for each UTC period, with an internal ownership tag. The board returns a
+generated player number, score, outcome, game counters and publication time. It never
+returns the tag or moves. Profile export includes both kinds of data. Withdrawing one
+game removes all its public periods. Removing public game details keeps private saves.
+Clearing all games or deleting the account removes both.
+
+Use a fresh loopback emulator with the current client rules for each run.
+
+```sh
+npx -y firebase-tools@latest emulators:exec --config firebase/firebase.json --only firestore --project demo-arcade 'node --test test/arcade-server.test.js'
+```
+
+Check that direct client reads and writes to `arcade` are denied. On a disposable
+account, run `node scripts/check-arcade-account.cjs` with local Chromium and Playwright
+to exercise the UI against disposable SQLite. This does not confirm production IAM or indexes.
