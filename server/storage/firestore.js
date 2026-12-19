@@ -12,11 +12,13 @@
 //   accounts/{id}            registered players (Google sign-in): keyed hash of Google's account number, tag, number, human check
 //   account_subs/{subHash}   one account per Google account, created once
 //   sessions/{hash}          sign-in sessions, by the hash of the token
+//   arcade/{id}              one private save or one period best per player/game, never both
 //   reports/{R-ABCD2345}     reports of a world or a nickname (the DSA's notice and action); no network address, ever
 //   moderation/{kind-hash}   what happened to a reported item: hidden by reports, or kept or removed by the owner
 // Counters change with atomic increments inside the same commit as the game, so totals never need a full scan.
 import { changeTotals, readTotals } from '../gaming-profile.js';
 import { readDeviceSummary } from '../device-summary.js';
+import { applyChange } from '../arcade-ranks.js';
 import { storedFacts } from '../world-measurements.js';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { createHash, randomInt } from 'node:crypto';
@@ -97,6 +99,19 @@ const gameCounters = (g, sign) => ({
 
 /** @param {{ client: StoreClient }} options @returns {Store} */
 export function createFirestoreStore({ client }) {
+  /** @param {string} id */
+  const arcadePath = id => {
+    if (!/^[\w.-]+$/.test(id)) throw new Error('Invalid arcade reference.');
+    return /** @type {const} */ (`arcade/${id}`);
+  };
+  // Four slots per game. Changes are serialized with the player's erase/export operations.
+  /** @param {string} tag @param {string} tx @param {FirestoreWrite[]} out @param {boolean} [sharedOnly] */
+  const clearArcade = async (tag, tx, out, sharedOnly = false) => {
+    const records = await client.query({ collection: 'arcade', where: [['tag', '==', tag]], tx });
+    for (const { id, data } of records) {
+      if (!sharedOnly || data.slot !== 'save') out.push({ path: arcadePath(id), delete: true });
+    }
+  };
   // Read, then write in one commit. Firestore aborts a transaction when another one touched the same documents; it is tried again.
   /** @template T @param {(tx: string, writes: FirestoreWrite[]) => Promise<T>} work @returns {Promise<T>} */
   async function transaction(work) {
@@ -243,11 +258,13 @@ export function createFirestoreStore({ client }) {
 
     // Each batch removes its public and private contributions in the same commit.
     // Keep the tag-only scan so even a restored game missing created_at can be erased.
-    async erasePlayer(tag, keepNumber = false) {
+    async erasePlayer(tag, keepNumber = false, anonymousOnly = false) {
       const batch = 100;
       let erased = 0;
       for (;;) {
         const { count, more } = await transaction(async (tx, out) => {
+          if (anonymousOnly && (await client.query({ collection: 'accounts', where: [['tag', '==', tag]], limit: 1, tx })).length)
+            return { count: 0, more: false };
           const found = await client.query({ collection: 'mosaics', where: [['player_tag', '==', tag]], limit: batch + 1, tx });
           const docs = found.slice(0, batch);
           const games = docs.map(d => toGame(d.data));
@@ -275,6 +292,7 @@ export function createFirestoreStore({ client }) {
           }
           if (more) await countGames(tx, out, games, -1);
           else {
+            await clearArcade(tag, tx, out);
             // Clear orphaned totals and player numbers even after a partial restore.
             // Bound these writes too, in case the tag has duplicate bindings.
             const owners = (await client.query({ collection: 'accounts', where: [['tag', '==', tag]], tx }))
@@ -293,6 +311,34 @@ export function createFirestoreStore({ client }) {
       }
     },
 
+    async changeArcade(owner, changes) {
+      await transaction(async (tx, out) => {
+        const current = await uniqueOwner(owner.id, owner.tag, tx);
+        if ((current.user_id ?? null) !== owner.userId) throw new Error('The sharing account is unavailable.');
+        for (const change of changes) {
+          const path = arcadePath(change.id);
+          const old = await client.get(path, { tx });
+          if (!applyChange(owner.tag, old?.data ?? null, change)) continue;
+          out.push(change.doc ? { path, set: change.doc } : { path, delete: true });
+        }
+      });
+    },
+    async arcadeSave(id) {
+      return (await client.get(arcadePath(id)))?.data ?? null;
+    },
+    async arcadeOf(tag) {
+      return (await client.query({ collection: 'arcade', where: [['tag', '==', tag]] })).map(d => d.data);
+    },
+    async arcadeBoard(prefix, ids) {
+      if (ids) {
+        // A friend outside the global top 50 must still appear. IDs are public player numbers only.
+        const docs = await Promise.all(ids.map(id => client.get(arcadePath(id))));
+        return docs.flatMap(d => d && d.data.slot !== 'save' && d.data.rank.startsWith(prefix) ? [d.data] : []);
+      }
+      const docs = await client.query({ collection: 'arcade', where: [['rank', '>=', prefix], ['rank', '<', prefix + '~']],
+        orderBy: [['rank', 'asc']], limit: 50 });
+      return docs.map(doc => doc.data);
+    },
     async saveDeviceSummary(accountId, tag, summary) {
       const clean = readDeviceSummary(summary);
       if (summary !== null && !clean) throw new Error('Invalid device summary.');
@@ -314,6 +360,7 @@ export function createFirestoreStore({ client }) {
       for (;;) {
         const page = await transaction(async (tx, out) => {
           const owner = await uniqueOwner(accountId, tag, tx);
+          if (!after) await clearArcade(tag, tx, out, true);
           // A document ID cursor includes older rows that predate timestamp ordering.
           const found = await client.query({ collection: 'mosaics', where: [['player_tag', '==', tag]],
             orderBy: [['__name__', 'asc']], startAfter: after ? [after] : undefined, limit: batch + 1, tx });
@@ -493,6 +540,7 @@ export function createFirestoreStore({ client }) {
       await this.deleteSessionsOf(id, null);
       await transaction(async (tx, out) => {
         const link = await client.get(`account_subs/${a.subHash}`, { tx });
+        await clearArcade(a.tag, tx, out);
         if (link?.data.account_id === id) out.push({ path: `account_subs/${a.subHash}`, delete: true });
         out.push({ path: `accounts/${id}`, delete: true });
       });

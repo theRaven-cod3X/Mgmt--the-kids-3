@@ -7,6 +7,7 @@ import { randomInt } from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
 import { changeTotals, readTotals } from '../gaming-profile.js';
 import { readDeviceSummary } from '../device-summary.js';
+import { applyChange } from '../arcade-ranks.js';
 import { gameProof } from '../dao.js';
 
 /** @typedef {import('../types.js').Game} Game */
@@ -14,6 +15,9 @@ import { gameProof } from '../dao.js';
 /** @typedef {import('../types.js').Account} Account */
 /** @typedef {import('../types.js').Anchor} Anchor */
 /** @typedef {import('../types.js').Store} Store */
+/** @typedef {import('../types.js').ArcadeDoc} ArcadeDoc */
+/** @param {{data: string}} r @returns {ArcadeDoc} */
+const readArcade = r => JSON.parse(r.data);
 // Rows as SQLite gives them back, table by table.
 /**
  * @typedef {{ id: string, small: string, big: string, guess: string, alive: number, right: number, generations: number, levels: string,
@@ -124,6 +128,9 @@ export function createSqliteStore({ dbPath }) {
     -- sub_hash is a keyed hash of Google's account number; no email, name or photo is ever kept.
     CREATE TABLE IF NOT EXISTS accounts (id TEXT PRIMARY KEY, sub_hash TEXT NOT NULL UNIQUE, tag TEXT NOT NULL UNIQUE, user_id TEXT,
       human TEXT NOT NULL, human_at TEXT, mfa TEXT NOT NULL, created_at TEXT NOT NULL, last_at TEXT NOT NULL);
+    CREATE TABLE IF NOT EXISTS arcade (id TEXT PRIMARY KEY, tag TEXT NOT NULL, rank TEXT, data TEXT NOT NULL);
+    CREATE INDEX IF NOT EXISTS arcade_player ON arcade (tag);
+    CREATE INDEX IF NOT EXISTS arcade_board ON arcade (rank) WHERE rank IS NOT NULL;
     -- Sign-in sessions: only a hash of each session token, with its expiry.
     CREATE TABLE IF NOT EXISTS sessions (hash TEXT PRIMARY KEY, account_id TEXT NOT NULL, expires_at TEXT NOT NULL);
     CREATE INDEX IF NOT EXISTS sessions_account ON sessions (account_id);
@@ -222,15 +229,43 @@ export function createSqliteStore({ dbPath }) {
       });
     },
     // Erasing results alone preserves the registered account's reserved player number.
-    async erasePlayer(tag, keepNumber = false) {
+    async erasePlayer(tag, keepNumber = false, anonymousOnly = false) {
       return tx(() => {
+        if (anonymousOnly && db.prepare('SELECT 1 FROM accounts WHERE tag = ?').get(tag)) return 0;
         const erased = Number(db.prepare('DELETE FROM mosaics WHERE player_tag = ?').run(tag).changes);
+        db.prepare('DELETE FROM arcade WHERE tag = ?').run(tag);
         if (!keepNumber) db.prepare('DELETE FROM player_ids WHERE tag = ?').run(tag);
         db.prepare('UPDATE accounts SET gaming_profile = NULL, device_summary = NULL WHERE tag = ?').run(tag);
         return erased;
       });
     },
 
+    async changeArcade(owner, changes) {
+      tx(() => {
+        if (!db.prepare('SELECT 1 FROM accounts WHERE id = ? AND tag = ? AND user_id IS ?').get(owner.id, owner.tag, owner.userId))
+          throw new Error('The sharing account is unavailable.');
+        for (const change of changes) {
+          const { id, doc } = change;
+          const old = /** @type {{data: string} | undefined} */ (db.prepare('SELECT data FROM arcade WHERE id = ?').get(id));
+          if (!applyChange(owner.tag, old ? readArcade(old) : null, change)) continue;
+          if (doc) db.prepare('INSERT OR REPLACE INTO arcade (id, tag, rank, data) VALUES (?, ?, ?, ?)')
+            .run(id, owner.tag, doc.slot === 'save' ? null : doc.rank, JSON.stringify(doc));
+          else db.prepare('DELETE FROM arcade WHERE id = ?').run(id);
+        }
+      });
+    },
+    async arcadeSave(id) {
+      const row = /** @type {{data: string} | undefined} */ (db.prepare('SELECT data FROM arcade WHERE id = ?').get(id));
+      return row ? readArcade(row) : null;
+    },
+    async arcadeOf(tag) {
+      return /** @type {{data: string}[]} */ (db.prepare('SELECT data FROM arcade WHERE tag = ?').all(tag)).map(readArcade);
+    },
+    async arcadeBoard(prefix, ids) {
+      const filter = ids ? ' AND id IN (' + ids.map(() => '?').join(',') + ')' : '';
+      return /** @type {{data: string}[]} */ (db.prepare('SELECT data FROM arcade WHERE rank >= ? AND rank < ?' + filter + ' ORDER BY rank LIMIT 50')
+        .all(prefix, prefix + '~', ...(ids || []))).map(readArcade);
+    },
     async saveDeviceSummary(accountId, tag, summary) {
       const clean = readDeviceSummary(summary);
       if (summary !== null && !clean) throw new Error('Invalid device summary.');
@@ -243,6 +278,7 @@ export function createSqliteStore({ dbPath }) {
         const owner = toAccount(/** @type {AccountRow | undefined} */ (db.prepare('SELECT * FROM accounts WHERE id = ? AND tag = ?').get(accountId, tag)));
         if (!owner) throw new Error('The sharing account is unavailable.');
         // The leaderboard and survey totals are computed from these rows. Leave the ledger intact.
+        db.prepare('DELETE FROM arcade WHERE tag = ? AND rank IS NOT NULL').run(tag);
         const changed = db.prepare(`UPDATE mosaics SET public_name = NULL, is_public = 0, age_group = NULL,
             gender = NULL, country = NULL, value = NULL, wallet = NULL, is_crypto = 0
           WHERE player_tag = ? AND (public_name IS NOT NULL OR is_public <> 0 OR age_group IS NOT NULL
@@ -355,7 +391,11 @@ export function createSqliteStore({ dbPath }) {
     async accountBySub(subHash) { return toAccount(/** @type {AccountRow | undefined} */ (db.prepare('SELECT * FROM accounts WHERE sub_hash = ?').get(subHash))); },
     async getAccount(id) { return toAccount(/** @type {AccountRow | undefined} */ (db.prepare('SELECT * FROM accounts WHERE id = ?').get(id))); },
     async deleteAccount(id) {
-      return tx(() => { db.prepare('DELETE FROM sessions WHERE account_id = ?').run(id); return Number(db.prepare('DELETE FROM accounts WHERE id = ?').run(id).changes) > 0; });
+      return tx(() => {
+        db.prepare('DELETE FROM arcade WHERE tag = (SELECT tag FROM accounts WHERE id = ?)').run(id);
+        db.prepare('DELETE FROM sessions WHERE account_id = ?').run(id);
+        return Number(db.prepare('DELETE FROM accounts WHERE id = ?').run(id).changes) > 0;
+      });
     },
     async saveSession(s) { db.prepare('INSERT INTO sessions (hash, account_id, expires_at) VALUES (?, ?, ?)').run(s.hash, s.accountId, s.expiresAt); },
     async getSession(hash) { const r = /** @type {{ hash: string, account_id: string, expires_at: string } | undefined} */ (db.prepare('SELECT * FROM sessions WHERE hash = ?').get(hash)); return r ? { hash: r.hash, accountId: r.account_id, expiresAt: r.expires_at } : null; },

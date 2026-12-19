@@ -106,6 +106,15 @@ export interface World {
 export interface Count { value: string | null; games: number }
 export interface Stats { games: number; ageGroup: Count[]; value: Count[] }
 
+export type ArcadeRound = import('../public/arcade-types.js').Round;
+export type ArcadeSlot = 'today' | 'week' | 'all';
+export type ArcadeScore = import('../public/arcade-types.js').Rank;
+// A checkpoint has no sortable rank. A public score has no input sequence or private metadata.
+export type ArcadeDoc = { tag: string; game: string } & (
+  { slot: 'save'; round: ArcadeRound } | { slot: ArcadeSlot; rank: string; result: ArcadeScore }
+);
+export type ArcadeChange = { id: string; doc: ArcadeDoc | null };
+
 // ---------- a store: SQLite or Firestore, with the same methods and answers ----------
 export interface Store {
   kind: 'sqlite' | 'firestore';
@@ -115,11 +124,15 @@ export interface Store {
   /** One player's own games, newest first: for their copy of what is kept (GDPR Art. 15 and 20). */
   gamesOf(tag: string, limit?: number, after?: GameCursor): Promise<Game[]>;
   deleteGame(id: string): Promise<boolean>;
-  erasePlayer(tag: string, keepNumber?: boolean): Promise<number>;
+  erasePlayer(tag: string, keepNumber?: boolean, anonymousOnly?: boolean): Promise<number>;
   /** Clear all optional links on the account's games while preserving gameplay and membership. */
   withdrawGameDetails(accountId: string, tag: string): Promise<number>;
   /** Replace the private device snapshot for this account, or clear it with null. */
   saveDeviceSummary(accountId: string, tag: string, summary: DeviceSummary | null): Promise<void>;
+  changeArcade(owner: Account, changes: ArcadeChange[]): Promise<void>;
+  arcadeSave(id: string): Promise<ArcadeDoc | null>;
+  arcadeOf(tag: string): Promise<ArcadeDoc[]>;
+  arcadeBoard(prefix: string, ids?: string[]): Promise<ArcadeDoc[]>;
   reserveUserId(at: string): Promise<string>;
   bindUserId(id: string, tag: string): Promise<boolean>;
   leaderboard(limit?: number): Promise<LeaderRow[]>;
@@ -220,6 +233,7 @@ export type ReportDoc = {
 export type ModerationDoc = { kind: string; target: string; state: string; since: string; statement?: string | null };
 
 export interface Collections {
+  arcade: ArcadeDoc;
   mosaics: GameDoc; players: PlayerDoc; player_ids: PlayerIdDoc; ledger: LedgerDoc; ledger_anchors: AnchorDoc; world: CounterDoc;
   dao_profiles: ProfileDoc; dao_leavers: LeaverDoc; accounts: AccountDoc; account_subs: AccountSubDoc; sessions: SessionDoc;
   reports: ReportDoc; moderation: ModerationDoc;
