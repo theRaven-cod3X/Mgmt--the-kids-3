@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Pip’s map · every place of PIP the Bot LLM</title>
-<meta name="description" content="Pip’s map: every place of PIP the Bot LLM on one page, by who it is for. Kids, teenagers, adults and seniors each have their own island; Mars, the journey and the community are for everyone. Nothing is kept and nothing is sent.">
+<meta name="description" content="Fly with Pip from Mars to the garden, the workshop or the Game of Life. Choose an island to find music, stories, games and the Raven roadmap.">
+<meta name="referrer" content="no-referrer">
 <meta name="author" content="R.P.T.P">
 <meta name="theme-color" content="#0F1B3D">
 <link rel="icon" href="wolf.svg" type="image/svg+xml">
@@ -15,32 +16,122 @@
 <body class="journey">
 <div class="j-page j-single">
   <main class="j-main">
-    <header class="j-top">
-      <h1>Pip’s map</h1>
+    <div class="m-atlas">
+      <header class="j-top">
+        <h1>Pip’s map</h1>
+        <p class="lead">Pick an island. Where shall we fly?</p>
+      </header>
+      <nav class="m-pick" id="islands" aria-label="Choose an island">
+        <svg class="m-sky" viewBox="0 0 400 320" preserveAspectRatio="none" aria-hidden="true">
+          <g fill="#B5CDFF">
+            <path d="M47 13l2 7 6 2-6 2-2 7-2-7-6-2 6-2ZM230 45l3 9 8 3-8 3-3 9-3-9-8-3 8-3ZM357 107l2 7 6 2-6 2-2 7-2-7-6-2 6-2ZM35 191l2 6 6 2-6 2-2 6-2-6-6-2 6-2ZM214 262l2 7 6 2-6 2-2 7-2-7-6-2 6-2Z"/>
+            <circle cx="157" cy="22" r="2"/><circle cx="319" cy="157" r="2"/><circle cx="56" cy="146" r="2"/>
+            <circle cx="373" cy="275" r="2.5"/><circle cx="174" cy="303" r="2"/><circle cx="157" cy="243" r="2.5"/>
+          </g>
+          <g fill="none" stroke="#A3B4EB" stroke-width="2.6" stroke-dasharray="1 9" stroke-linecap="round">
+            <path class="m-kids" d="M200 144Q174 49 94 42"/>
+            <path class="m-teens" d="M200 144Q227 49 306 42"/>
+            <path class="m-adults" d="M200 144Q-11 138 86 259"/>
+            <path class="m-seniors" d="M200 144Q411 138 314 259"/>
+          </g>
+        </svg>
+        <a href="#everyone">
+          <span class="m-mars">
+            <svg viewBox="0 0 112 86" aria-hidden="true">
+              <circle cx="54" cy="46" r="37" fill="#F58258" stroke="#152149" stroke-width="3"/>
+              <path d="M19 48Q26 26 41 22T70 14Q46 1 27 23Q19 33 19 48" fill="#FFB776"/>
+              <path d="M20 53Q59 88 88 36Q95 74 59 81Q28 84 20 53" fill="#CD4551"/>
+              <g fill="#AE3B41"><ellipse cx="38" cy="44" rx="8" ry="6"/><ellipse cx="47" cy="64" rx="4" ry="3"/><ellipse cx="53" cy="28" rx="5" ry="3"/></g>
+              <path d="M19 43Q-9 58 13 65Q39 73 91 47Q121 30 88 28" fill="none" stroke="#FFC96B" stroke-width="4" stroke-linecap="round"/>
+            </svg>
+            <img src="flight.svg" alt="" width="42" height="70">
+          </span>
+          <span class="m-label">Everyone</span>
+        </a>
+        <a href="#kids">
+          <svg viewBox="0 0 112 86" aria-hidden="true">
+            <g stroke="#142147" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+              <path fill="#E79054" d="M14 54L41 80H65L95 54Z"/>
+              <path fill="#F9C46A" d="M14 54L41 80L39 59M95 54L65 80L66 59"/>
+              <ellipse cx="55" cy="53" rx="42" ry="12" fill="#AACF67"/>
+              <path d="M54 51Q49 22 17 20Q23 50 53 44M54 50Q47 11 86 6Q90 42 55 37" fill="#5DCF87"/>
+              <path d="M54 51Q56 38 72 22M54 50Q49 40 33 33" fill="none"/>
+              <path d="M79 51V38" fill="none"/><circle cx="79" cy="38" r="7" fill="#FFE26E"/>
+            </g>
+          </svg>
+          <span class="m-label">Kids</span>
+        </a>
+        <a href="#teens">
+          <svg viewBox="0 0 112 86" aria-hidden="true">
+            <g stroke="#142147" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+              <path fill="#4BAB9B" d="M14 54L41 80H65L95 54Z"/>
+              <path fill="#72DDB0" d="M14 54L41 80L39 59M95 54L65 80L66 59"/>
+              <ellipse cx="55" cy="53" rx="42" ry="12" fill="#A2E9DA"/>
+              <path d="M31 49L52 28Q50 10 69 8L61 19L70 27L81 16Q85 38 63 39L44 57Q31 62 31 49Z" fill="#D6E4FF"/>
+              <circle cx="40" cy="50" r="3" fill="#7188B5" stroke="none"/>
+              <path d="M76 44L79 36L83 44L91 47L83 50L79 58L76 50L68 47Z" fill="#FFE26E"/>
+            </g>
+          </svg>
+          <span class="m-label">Teens</span>
+        </a>
+        <a href="#adults">
+          <svg viewBox="0 0 112 86" aria-hidden="true">
+            <g stroke="#142147" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+              <path fill="#5C75C4" d="M14 54L41 80H65L95 54Z"/>
+              <path fill="#92C2FF" d="M14 54L41 80L39 59M95 54L65 80L66 59"/>
+              <ellipse cx="55" cy="53" rx="42" ry="12" fill="#9FE3FF"/>
+              <path d="M55 22Q51 10 66 8" fill="none"/>
+              <path d="M26 30Q28 17 41 18L68 18Q82 16 84 30L90 48Q90 63 76 54L65 44H45L34 54Q19 62 20 48Z" fill="#F2F1FF"/>
+              <path d="M32 33H46M39 26V40" stroke-width="5"/>
+              <circle cx="65" cy="35" r="5" fill="#F39469"/><circle cx="74" cy="26" r="5" fill="#62C797"/>
+            </g>
+          </svg>
+          <span class="m-label">Adults</span>
+        </a>
+        <a href="#seniors">
+          <svg viewBox="0 0 112 86" aria-hidden="true">
+            <g stroke="#142147" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+              <path fill="#8671CA" d="M14 54L41 80H65L95 54Z"/>
+              <path fill="#BFADF6" d="M14 54L41 80L39 59M95 54L65 80L66 59"/>
+              <ellipse cx="55" cy="53" rx="42" ry="12" fill="#D5C9FF"/>
+              <path d="M31 25Q32 61 58 56Q78 55 78 25Z" fill="#FFF2CD"/>
+              <path d="M77 26Q103 27 76 44" fill="none" stroke="#FFF2CD" stroke-width="6"/>
+              <path d="M74 25Q100 19 90 37Q83 48 73 47M77 32Q91 29 76 40" fill="#FFF2CD"/>
+              <path d="M46 35Q39 27 39 39Q39 42 46 45Q53 42 53 39Q53 27 46 35" fill="#FF8A76" stroke="none"/>
+              <path d="M45 17Q51 12 45 7M58 16Q64 11 58 6" fill="none" stroke="#DCCFFF" stroke-width="4"/>
+            </g>
+          </svg>
+          <span class="m-label">Seniors</span>
+        </a>
+      </nav>
       <p class="season" id="season"></p>
-      <p class="lead">Choose an island to see where you can go. Adults and seniors confirm their route on Mars.</p>
-    </header>
-    <nav class="m-pick" aria-label="Show the island for">
-      <a href="#everyone">🪐 Everyone</a><a href="#kids">🌱 Kids</a><a href="#teens">🔧 Teens</a><a href="#adults">🎮 Adults</a><a href="#seniors">🫖 Seniors</a>
-    </nav>
+    </div>
     <div class="m-islands">
-      <section class="m-island" id="everyone" aria-labelledby="everyone-title" style="--c: #F5D547">
-        <h2 id="everyone-title"><span aria-hidden="true">🪐</span> Everyone</h2>
+      <section class="m-island" id="everyone" tabindex="-1" aria-labelledby="everyone-title">
+        <div class="m-head">
+          <h2 id="everyone-title" tabindex="-1">Everyone</h2>
+          <a class="m-back" href="#islands">Islands <span aria-hidden="true">↑</span></a>
+        </div>
         <p class="m-who">Where every flight starts</p>
         <ol class="m-stops">
           <li><a href="./"><b>Mars, the crossroads</b><small>Pip alone on Mars, and four flight paths to Earth</small></a></li>
           <li><a href="music.html"><b>Music for SAUL</b><small>Five pieces played by a tiny Game of Life</small></a></li>
-          <li><a href="roadmap.html"><b>Pip’s journey</b><small>The roadmap: twelve stations, from Mars to Earth</small></a></li>
+          <li><a href="roadmap.html"><b>Pip’s journey</b><small>Play along at twelve stations from Mars to Earth</small></a></li>
           <li><a href="https://raven.malign.io/" rel="noreferrer"><b>Raven project map</b><small>Eight stops around Pip, starting with a song</small></a></li>
+          <li><a href="https://raven.malign.io/roadmap.html" data-raven-roadmap rel="noreferrer"><b>Raven roadmap</b><small>Read the story of each animal on Pip’s route</small></a></li>
           <li><a href="https://raven.malign.io/author.html" data-raven-letter rel="noreferrer"><b>About the author</b><small>A letter, a lullaby and seven stars</small></a></li>
+          <li><a href="family.html"><b>Balanced Family</b><small>Share hearts in Pip’s 2 + 1 game on one screen</small></a></li>
           <li><a href="community.html"><b>Pip’s community</b><small>The forum and the guide, behind a grown-up’s question</small></a></li>
           <li><a href="heroes.html"><b>Unsung Heroes</b><small>Seven dedications, each with a symbol drawn in cells</small></a></li>
           <li><a href="muses.html"><b>The muses</b><small>Who and what inspires the game, a page each</small></a></li>
           <li><a href="https://malign.shop"><b>Pip’s shop</b><small>Find your idea box or visit the shop entrance</small></a></li>
         </ol>
       </section>
-      <section class="m-island" id="kids" aria-labelledby="kids-title" style="--c: #F2A33A">
-        <h2 id="kids-title"><span aria-hidden="true">🌱</span> Kids</h2>
+      <section class="m-island" id="kids" tabindex="-1" aria-labelledby="kids-title">
+        <div class="m-head">
+          <h2 id="kids-title" tabindex="-1">Kids</h2>
+          <a class="m-back" href="#islands">Islands <span aria-hidden="true">↑</span></a>
+        </div>
         <p class="m-who">Under 13 · saved worlds stay on your device</p>
         <ol class="m-stops">
           <li><a href="https://malign.me"><b>Pip’s garden</b><small>Plant seeds and animals, and watch them grow</small></a></li>
@@ -50,10 +141,14 @@
           <li><a href="music.html#view-kids"><b>Music for SAUL</b><small>Pick a tune and press Play</small></a></li>
           <li><a href="https://raven.malign.me/" rel="noreferrer"><b>The garden map</b><small>Follow eight lights around Pip</small></a></li>
           <li><a href="roadmap.html#kids-title"><b>Which animal comes next?</b><small>The twelve animals of Pip’s journey</small></a></li>
+          <li><a href="https://raven.malign.me/roadmap.html" rel="noreferrer"><b>Raven roadmap</b><small>Pick an animal and read its story</small></a></li>
         </ol>
       </section>
-      <section class="m-island" id="teens" aria-labelledby="teens-title" style="--c: #3E9B5F">
-        <h2 id="teens-title"><span aria-hidden="true">🔧</span> Teens</h2>
+      <section class="m-island" id="teens" tabindex="-1" aria-labelledby="teens-title">
+        <div class="m-head">
+          <h2 id="teens-title" tabindex="-1">Teens</h2>
+          <a class="m-back" href="#islands">Islands <span aria-hidden="true">↑</span></a>
+        </div>
         <p class="m-who">13 to 17 · nothing is kept, nothing is sent</p>
         <ol class="m-stops">
           <li><a href="https://malign.tech"><b>Pip’s workshop</b><small>Twelve station puzzles and a prophecy</small></a></li>
@@ -62,25 +157,33 @@
           <li><a href="music.html#view-teens"><b>Music for SAUL</b><small>Hear five patterns played as music</small></a></li>
           <li><a href="https://raven.malign.tech/" rel="noreferrer"><b>The workshop map</b><small>Explore eight projects and puzzles</small></a></li>
           <li><a href="roadmap.html#view-teens"><b>Pip’s journey</b><small>Where the project is going, station by station</small></a></li>
+          <li><a href="https://raven.malign.tech/roadmap.html" rel="noreferrer"><b>Raven roadmap</b><small>See the story behind each station</small></a></li>
         </ol>
       </section>
-      <section class="m-island" id="adults" aria-labelledby="adults-title" style="--c: #7FAEDD">
-        <h2 id="adults-title"><span aria-hidden="true">🎮</span> Adults</h2>
-        <p class="m-who">18 and over</p>
+      <section class="m-island" id="adults" tabindex="-1" aria-labelledby="adults-title">
+        <div class="m-head">
+          <h2 id="adults-title" tabindex="-1">Adults</h2>
+          <a class="m-back" href="#islands">Islands <span aria-hidden="true">↑</span></a>
+        </div>
+        <p class="m-who">18 and over · confirm your route on Mars</p>
         <ol class="m-stops">
           <li><a href="./#adults"><b>The Game of Life</b><small>Draw, make a prophecy, and beat Beep</small></a></li>
           <li><a href="./#adults-books"><b>The books</b><small>Gaia’s book, Tayo’s book and the DAO’s book</small></a></li>
           <li><a href="./#adults-shop"><b>The grown-ups’ shop</b><small>Printed books and their codes</small></a></li>
           <li><a href="music.html#view-adults"><b>Music for SAUL</b><small>Choose a tune to play</small></a></li>
-          <li><a href="heroes.html#view-adults"><b>Unsung Heroes</b><small>The dedication: a page for each hero, a symbol drawn in cells</small></a></li>
+          <li><a href="heroes.html#view-adults"><b>Unsung Heroes</b><small>A page for each hero, a symbol drawn in cells</small></a></li>
           <li><a href="./#adults-community"><b>Community</b><small>Explore the project’s shared spaces</small></a></li>
           <li><a href="./#adults-talk"><b>Forum preview</b><small>Read sample conversations</small></a></li>
           <li><a href="./#adults-guide"><b>Guide preview</b><small>Read how the game works</small></a></li>
+          <li><a href="https://raven.malign.io/roadmap.html" rel="noreferrer"><b>Raven roadmap</b><small>Read the twelve stories from Mars to Earth</small></a></li>
         </ol>
       </section>
-      <section class="m-island" id="seniors" aria-labelledby="seniors-title" style="--c: #E9E3F7">
-        <h2 id="seniors-title"><span aria-hidden="true">🫖</span> Seniors</h2>
-        <p class="m-who">With time to play</p>
+      <section class="m-island" id="seniors" tabindex="-1" aria-labelledby="seniors-title">
+        <div class="m-head">
+          <h2 id="seniors-title" tabindex="-1">Seniors</h2>
+          <a class="m-back" href="#islands">Islands <span aria-hidden="true">↑</span></a>
+        </div>
+        <p class="m-who">18 and over · confirm your route on Mars for a bigger, slower game</p>
         <ol class="m-stops">
           <li><a href="./#seniors"><b>The Game of Life, slow and big</b><small>Bigger words and squares, slower worlds, calm</small></a></li>
           <li><a href="./#seniors-books"><b>The books</b><small>To read at your own pace</small></a></li>
@@ -91,12 +194,13 @@
           <li><a href="music.html#view-seniors"><b>Music for SAUL</b><small>Five gentle tunes, played only when you press play</small></a></li>
           <li><a href="./#seniors-talk"><b>Forum preview</b><small>Read sample conversations</small></a></li>
           <li><a href="./#seniors-guide"><b>Guide preview</b><small>Read how the game works</small></a></li>
+          <li><a href="https://raven.malign.io/roadmap.html" rel="noreferrer"><b>Raven roadmap</b><small>Read one station at a time</small></a></li>
         </ol>
       </section>
     </div>
     <footer class="j-foot">
       <img class="wolf" src="wolf.svg" width="56" height="56" alt="A wolf’s head drawn in square cells, R.P.T.P’s mark">
-      <p><span class="sign">R.P.T.P 🙏❤️</span> <a href="./">Back to Mars</a></p>
+      <p><span class="sign">R.P.T.P 🙏❤️</span> <a href="./">Back to Mars</a> <a class="m-back" href="#islands">Choose an island <span aria-hidden="true">↑</span></a></p>
       <p class="soft">This page keeps nothing and sends nothing.</p>
     </footer>
   </main>

@@ -78,11 +78,13 @@ test('the dedications all lead to music and patron links wait for an adult choic
   for (const [file, html] of Object.entries({ ...PAGES, 'music.html': music })) {
     assert.match(html, /PIP THE BOT LLM<\/title>/, file);
     if (file !== 'music.html') assert.match(html, /href="music\.html"/, file);
-    // Only the two gallery links may return to the corresponding chapter of the public letter.
+    // All gallery pages have a fixed, all-ages Raven roadmap. Only two link to a chapter of the public letter.
+    const roadmap = '<a href="https://raven.malign.io/roadmap.html" data-raven-roadmap rel="noreferrer">Roadmap</a>';
+    assert.ok(html.includes(roadmap), file);
     const chapter = file === 'heroes.html' ? 'dedications' : file === 'music.html' ? 'listen' : '';
     const anchor = '<a href="https://raven.malign.io/author.html#' + chapter + '" data-raven-letter rel="noreferrer">';
     if (chapter) assert.ok(html.includes(anchor),file);
-    assert.doesNotMatch(chapter ? html.replace(anchor, '') : html, /gameoflife\.digital|autoplay|<iframe|<audio|<video|<embed|(?:src|href)="(?:https?:)?\/\//i, file);
+    assert.doesNotMatch((chapter ? html.replace(anchor, '') : html).replace(roadmap, ''), /gameoflife\.digital|autoplay|<iframe|<audio|<video|<embed|(?:src|href)="(?:https?:)?\/\//i, file);
   }
   assert.match(music, /href="\.\/#adults-music"/);
   assert.match(PAGES['muse-gaia.html'], /href="\.\/#adults-earth"/);

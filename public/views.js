@@ -31,6 +31,10 @@ export function seniorLink(to, origin) {
   return to.href;
 }
 
+/** A dedicated public path, independent of the current game URL, invitation or section.
+ * @param {boolean} large */
+export const roadmapUrl = large => (large ? SITES.ravenLarge : SITES.raven) + '/roadmap.html';
+
 // Decoration only. The original anchor still handles the destination, referrer policy and history.
 const flightSites = new Set([SITES.raven, SITES.crossroads, SITES.kids, SITES.teens, SITES.shop,
   'https://shop.gameoflife.digital', 'https://shop.malign.me', 'https://shop.malign.tech']);
@@ -77,11 +81,8 @@ export function setupFlights(arriving = false) {
   });
 }
 
-// The static links remain usable without scripting. On pages with a script, preserve the
-// current book, patron or other section when following either adult view in a new tab.
-export function setupViews() {
-  const drawer = document.querySelector('details.views');
-  if (!(drawer instanceof HTMLDetailsElement)) return;
+// The books, community and standalone tools use the same presentation preference.
+export function applyReadingView() {
   const slow = new URLSearchParams(location.search).get('slow') === '1';
   if (slow) {
     document.documentElement.classList.add('slow', 'calm');
@@ -90,6 +91,15 @@ export function setupViews() {
       link.href = seniorLink(new URL(link.href), location.origin);
     }
   }
+  return slow;
+}
+
+// The static links remain usable without scripting. On pages with a script, preserve the
+// current book, patron or other section when following either adult view in a new tab.
+export function setupViews() {
+  const drawer = document.querySelector('details.views');
+  if (!(drawer instanceof HTMLDetailsElement)) return;
+  const slow = applyReadingView();
   setupFlights(true);
   const mark = () => {
     for (const link of drawer.querySelectorAll('a[data-slow]')) {

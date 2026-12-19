@@ -68,9 +68,9 @@ const ages = el('nav', { class: 'vn-ages', 'aria-label': 'Who’s flying? Choose
 const compact = el('button', { type: 'button', class: 'vn-choose', 'data-tip': 'Change the age view', 'aria-haspopup': 'dialog', 'aria-expanded': 'false', 'aria-controls': 'vn-view' });
 
 cls.add('has-shell'); if (night) cls.add('vn-night');
-const names = el('span', { class: 'vn-names' }, [el('span', { class: 'vn-name' }, ['PIP the Bot LLM']), el('span', { class: 'vn-status' }, [where[0]])]);
+const names = el('span', { class: 'vn-names' }, [el('span', { class: 'vn-name' }, ['PIP the Bot LLM']), ' ', el('span', { class: 'vn-status' }, [where[0]])]);
 const top = el('header', { class: 'vn-top' }, [el('div', { class: 'vn-bar' }, [
-  el('a', { class: 'vn-brand', href: 'https://malign.io', 'aria-label': `PIP the Bot LLM, ${where[0]}. To the crossroads` }, [el('img', { src: 'ring.svg', alt: '', width: '48', height: '48' }), names]),
+  el('a', { class: 'vn-brand', href: 'https://malign.io', title: 'To the crossroads' }, [el('img', { src: 'ring.svg', alt: '', width: '48', height: '48' }), names]),
   ages, compact]),
   el('div', { class: 'vn-wave', 'aria-hidden': 'true' })]);
 
@@ -93,7 +93,12 @@ if (ownMap) {
 // Only the separately served adult catalogue supplies a map with adult topics.
 const raven = bookshop ? null : el('a', { href: ravenMap(location.hostname, age), rel: 'noreferrer',
   title: 'Raven project map, roadmap and author' }, ['Raven map']);
-if (raven) route.append(raven);
+if (raven) {
+  route.append(raven);
+  if (!route.querySelector('a[data-raven-roadmap]')) {
+    route.append(el('a', { 'data-raven-roadmap': '', rel: 'noreferrer' }, ['Roadmap']));
+  }
+}
 // Keep the page's actual anchors, including their host-specific destinations and later updates.
 // Only this presentation changes. The drawer never generates a destination from a label or fragment.
 const links = [...route.querySelectorAll('a')];
@@ -103,11 +108,11 @@ const heroStop = !native && links.find(a => a.href === GALLERY);
 const groups = [
   ['Play & create', ['Garden', 'Workshop', 'Game', 'Family', 'Shop', 'Books']],
   ['Meet & listen', ['Music', 'Heroes', 'Muses', 'Talk corner', 'Community']],
-  ['Find your way', ['Mars', 'Map', 'Journey', 'Raven map']],
+  ['Find your way', ['Mars', 'Map', 'Journey', 'Raven map', 'Roadmap']],
 ];
 /** @type {Record<string, string>} */
 const pictures = { ...Object.fromEntries(PLACES.map(([, icon, name]) => [name, icon])),
-  Books: '📚', 'Talk corner': '💬', Game: '🎮', 'Raven map': '🌌' };
+  Books: '📚', 'Talk corner': '💬', Game: '🎮', 'Raven map': '🌌', Roadmap: '🛤️' };
 for (const [heading, labels] of groups) {
   const section = el('div', { class: 'vn-stops' }, [el('h3', {}, [heading])]);
   for (const name of labels) {
@@ -397,6 +402,10 @@ function showView() {
   age = viewFor(native || shopView, page, location.hash);
   const mapURL = ravenMap(location.hostname, age);
   raven?.setAttribute('href', mapURL);
+  // A shop map can point at #ideas. Resolve the roadmap from the same fixed edition without that fragment.
+  for (const link of document.querySelectorAll('a[data-raven-roadmap]')) {
+    if (link instanceof HTMLAnchorElement) link.href = new URL('roadmap.html', mapURL).href;
+  }
   for (const link of document.querySelectorAll('a[data-raven-letter]')) {
     if (link instanceof HTMLAnchorElement) link.href = new URL('author.html' + link.hash, mapURL).href;
   }

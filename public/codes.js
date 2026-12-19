@@ -4,7 +4,7 @@ import { qrCode, qrSvg } from './qr.js';
 import { newTag, tagLink, readTag, priceText, checkSignature, PRINT_LEVELS, SIGNED_EDITION, levelOf , titleOf } from './tags.js';
 import { SITES, SIGN_PUBLIC_KEY, BOOKS } from './config.js';
 import { mountHelp } from './pip-help.js';
-import { setupFlights } from './views.js';
+import { applyReadingView, setupFlights } from './views.js';
 
 /** @typedef {import('./tags.js').Tag} Tag */
 /** @typedef {string | number | boolean | null | undefined | ((event: Event) => unknown)} Attr text, an attribute, or an on… listener */
@@ -146,6 +146,7 @@ async function showRead() {
   ] : [el('h2', { text: 'Not one of our codes' }), el('p', { class: 'soft', text: 'This address does not hold a tag this page can read.' })]));
   box.hidden = false;
 }
+applyReadingView();
 addEventListener('hashchange', showRead);
 showRead();
 setupFlights(!location.hash);

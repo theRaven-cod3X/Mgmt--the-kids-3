@@ -34,7 +34,8 @@ ${body}
     <nav class="h-also" aria-label="Also in Pip’s sky">
       <a href="music.html">🎵 Music for SAUL</a>
       ${collection === 'muses' ? '<a href="heroes.html">⭐ Unsung Heroes</a>' : '<a href="muses.html">✨ The muses</a>'}
-      <a href="map.html">🗺️ Pip’s map</a>${collection === 'heroes' && gallery ? '\n      <a href="https://raven.malign.io/author.html#dedications" data-raven-letter rel="noreferrer">A letter from the author</a>' : ''}
+      <a href="map.html">🗺️ Pip’s map</a>
+      <a href="https://raven.malign.io/roadmap.html" data-raven-roadmap rel="noreferrer">Roadmap</a>${collection === 'heroes' && gallery ? '\n      <a href="https://raven.malign.io/author.html#dedications" data-raven-letter rel="noreferrer">A letter from the author</a>' : ''}
     </nav>
     <footer class="j-foot">
       <img class="wolf" src="wolf.svg" width="56" height="56" alt="A wolf’s head drawn in square cells, R.P.T.P’s mark">

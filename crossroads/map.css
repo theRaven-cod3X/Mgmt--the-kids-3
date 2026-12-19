@@ -1,28 +1,113 @@
-/* Pip's map: every place of PIP the Bot LLM, one island for each age, on the journey's night sky (journey.css).
-   Each island has its own colour, the crossroads' flight paths' colours, and its places are stops on a dotted route. */
-.m-pick { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
-.m-pick a { min-height: 48px; display: inline-flex; align-items: center; padding: 6px 14px; border: 2px solid var(--ink); border-radius: 14px; background: rgba(15, 27, 61, 0.7); color: var(--ink); font-weight: 800; text-decoration: none; }
-.m-pick a:hover, .m-pick a[aria-current="true"] { background: var(--ink); color: var(--sky); }
-.m-islands { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-top: 22px; }
-.m-island { padding: 16px 16px 12px; border: 3px solid var(--c); border-radius: 22px; background: rgba(15, 27, 61, 0.72); scroll-margin-top: calc(var(--vn-top, 92px) + 12px); transition: transform 0.2s ease, box-shadow 0.2s ease; }
-/* The shell already reserves both fixed bars. Keep the two youth islands and two adult
-   islands side by side, with the shared destinations across the first row. */
-.has-shell .m-island { scroll-margin-block-start: 12px; }
-#everyone { grid-column: 1 / -1; }
-@media (min-width: 640px) {
-  #everyone .m-stops { padding-inline-start: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  #everyone .m-stops::before, #everyone .m-stops li::before { display: none; }
-  #everyone .m-stops a { height: 100%; }
+/* A map of places on the same night sky as Pip’s journey. */
+@font-face { font-family: Fredoka; src: url(fredoka.woff2) format('woff2'); font-weight: 300 700; font-display: swap; }
+@font-face { font-family: Nunito; src: url(nunito.woff2) format('woff2'); font-weight: 200 1000; font-display: swap; }
+
+.j-single { max-width: 1180px; }
+.j-main { margin: auto; overflow-wrap: anywhere; }
+.m-atlas { text-align: center; }
+.j-top { margin: 0; }
+.j-top h1 { font-size: clamp(2.125rem, 5vw, 3.125rem); }
+.lead { margin: 4px auto 0; font-weight: 700; }
+.season { max-width: 25em; margin: 8px auto 0; }
+.season:empty { display: none; }
+.j-foot { margin-top: 24px; }
+
+@media (min-width: 60em) {
+  .j-main { max-width: none; display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); column-gap: clamp(24px, 3.75vw, 52px); align-items: start; }
+  .vn-crumbs, .j-foot { grid-column: 1 / -1; }
+  .m-atlas { padding-top: 6px; }
 }
-.m-island h2 { margin: 0; font-size: 26px; color: var(--c); }
-.m-who { margin: 2px 0 10px; font-size: 14px; font-weight: 700; color: var(--soft); }
-.m-island.lit { box-shadow: 0 0 0 4px var(--c), 0 0 32px -4px var(--c); transform: translateY(-3px); }
-.m-stops { list-style: none; margin: 0; padding: 0 0 0 18px; position: relative; display: grid; gap: 10px; }
-.m-stops::before { content: ''; position: absolute; inset-inline-start: 6px; top: 12px; bottom: 12px; border-inline-start: 3px dotted var(--c); }
-.m-stops li { position: relative; }
-.m-stops li::before { content: ''; position: absolute; inset-inline-start: -17px; top: 16px; width: 11px; height: 11px; border-radius: 50%; background: var(--c); border: 2px solid var(--sky); }
-.m-stops a { display: grid; gap: 1px; padding: 8px 12px; border: 2px solid var(--line); border-radius: 14px; color: var(--ink); text-decoration: none; }
-.m-stops a:hover { border-color: var(--c); background: rgba(255, 255, 255, 0.05); }
-.m-stops b { font-size: 17px; }
-.m-stops small { font-size: 14px; color: var(--soft); }
-@media (prefers-reduced-motion: reduce) { .m-island { transition: none; } }
+@media (min-width: 60em) and (min-height: 48em) {
+  .m-atlas { position: sticky; top: calc(var(--vn-top, 0px) + 10px); }
+}
+
+/* Every island is a real fragment link. The routes sit behind the illustrated links. */
+:is([href="#everyone"], #everyone) { --c: #FFD46A; }
+:is([href="#kids"], #kids) { --c: #FFB970; }
+:is([href="#teens"], #teens) { --c: #7DE5BE; }
+:is([href="#adults"], #adults) { --c: #94CDFF; }
+:is([href="#seniors"], #seniors) { --c: #D8C8FF; }
+.m-pick {
+  --art: clamp(62px, 18vw, 88px);
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: 'kids teens' 'all all' 'adults seniors';
+  position: relative; isolation: isolate; max-width: 460px; margin: 8px auto 0; align-items: center; justify-items: center;
+  background: radial-gradient(ellipse, #5D539C50, transparent 70%);
+}
+.m-sky { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
+.m-pick:has([href="#kids"][aria-current="true"]) .m-kids,
+.m-pick:has([href="#teens"][aria-current="true"]) .m-teens,
+.m-pick:has([href="#adults"][aria-current="true"]) .m-adults,
+.m-pick:has([href="#seniors"][aria-current="true"]) .m-seniors { stroke: #FFE299; stroke-width: 4; stroke-dasharray: 4 7; }
+.m-pick a { display: grid; justify-items: center; max-width: 100%; border-radius: 28px; text-decoration: none; }
+.m-pick [href="#everyone"] { grid-area: all; }
+.m-pick [href="#kids"] { grid-area: kids; }
+.m-pick [href="#teens"] { grid-area: teens; }
+.m-pick [href="#adults"] { grid-area: adults; }
+.m-pick [href="#seniors"] { grid-area: seniors; }
+.m-pick a > svg, .m-mars { width: var(--art); display: block; }
+.m-mars { position: relative; }
+.m-mars svg { display: block; }
+.m-mars img { position: absolute; right: 3%; top: -12%; width: 42%; height: auto; transform: rotate(30deg); }
+.m-label {
+  min-width: min(100%, 5em); padding: 5px 12px; border: 2px solid var(--c); border-radius: 24px;
+  font: 600 1.0625rem/1.1 'Fredoka', ui-rounded, system-ui, sans-serif; color: var(--c); background: #192752;
+}
+.m-pick a:hover .m-label { text-decoration: underline; text-underline-offset: 3px; }
+.m-pick [aria-current="true"] .m-label { background: var(--c); color: var(--sky); box-shadow: 0 0 24px -8px var(--c); }
+.m-pick [aria-current="true"] .m-label::before { content: ''; display: inline-block; width: .3em; height: .6em; margin-right: .55em; border: solid currentColor; border-width: 0 3px 3px 0; transform: rotate(45deg); }
+.vn-larger .m-label { font-size: clamp(1rem, 5.5vw, 1.25rem); }
+@media (max-width: 23em) {
+  .m-label { padding-inline: 8px; }
+  .m-pick [aria-current="true"] .m-label::before { width: .26em; height: .54em; margin-right: .38em; }
+}
+.vn-larger .season { font-size: 1.125rem; }
+@media (min-width: 60em) {
+  .m-pick { --art: clamp(90px, 8.5vw, 112px); margin-block: 14px; row-gap: 6px; }
+  .m-label { font-size: 1.1875rem; padding: 8px 18px; }
+  .m-head .m-back span { order: -1; transform: rotate(-90deg); }
+  .j-foot a.m-back { display: none; }
+}
+
+/* All five lists work as ordinary named sections when the module cannot run. */
+.m-islands { display: grid; gap: 26px; }
+.m-island { scroll-margin-top: 6px; }
+/* Keep deep links stable when a browser scrolls to the fragment before the modules run. */
+@media (scripting: enabled) {
+  .m-islands:has(> .m-island:target) > .m-island:not(:target) { display: none; }
+}
+.m-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 8px; }
+.m-head h2 { margin: 0; color: var(--c); font-size: 2rem; }
+.m-back { display: inline-flex; gap: 8px; align-items: center; min-height: 44px; padding-inline: 8px; font-size: .9375em; font-weight: 800; text-underline-offset: 3px; }
+.m-who { margin: 0 0 12px; color: var(--soft); font-weight: 700; }
+.m-stops { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.m-stops a {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 10px; align-content: start; height: 100%; padding: 12px 16px;
+  border: 1px solid var(--line); border-radius: 16px; background: #26366485; text-decoration: none; line-height: 1.32;
+}
+.m-stops a::after {
+  content: ''; grid-area: 1 / 2; align-self: center; width: 8px; height: 8px;
+  border: solid var(--c); border-width: 2px 2px 0 0; transform: rotate(45deg);
+}
+.m-stops b { font-size: 1.06em; font-weight: 800; }
+.m-stops small { grid-column: 1 / -1; color: var(--soft); font-size: .9375rem; }
+.m-stops li:first-child a { background: linear-gradient(115deg, #324777, #262E5A); border-color: var(--c); }
+.m-stops li:first-child b { color: var(--c); font-size: 1.2em; }
+.m-stops a:is(:hover, :focus-visible) { background: #364D86; border-color: var(--c); }
+.m-stops a:hover b { text-decoration: underline; text-underline-offset: 3px; }
+@media (min-width: 39em) {
+  .m-stops { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .m-stops li:first-child:nth-last-child(odd) { grid-column: 1 / -1; }
+}
+@media (max-width: 59.99em) {
+  .m-islands { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 12px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.vn-larger) .m-pick a > :first-child { transition: transform .2s ease-out; }
+  body:not(.vn-larger) .m-pick a:is(:hover, :focus-visible) > :first-child { transform: translateY(-4px); }
+  body:not(.vn-larger) .m-island.lit { animation: m-arrive .22s ease-out; }
+  @keyframes m-arrive { from { opacity: .7; transform: translateY(4px); } }
+}
+@media (forced-colors: active) {
+  .m-pick [aria-current="true"] .m-label { border: 3px double Highlight; }
+  .m-stops a { border-color: LinkText; }
+}

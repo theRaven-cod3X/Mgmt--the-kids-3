@@ -194,6 +194,7 @@ export function languagePicker({ firstRun, calm, choose }) {
     if (typeof HTMLDialogElement !== 'undefined' && typeof HTMLDialogElement.prototype.showModal === 'function') panel.append(regional);
   }
 
+  root.addEventListener('browse-languages', browse);
   if (firstRun) suggest();
   else browse();
   return root;

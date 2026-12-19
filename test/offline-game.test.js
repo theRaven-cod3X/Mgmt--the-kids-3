@@ -18,6 +18,7 @@ test('loading and retry are available in every language even when the main catal
 });
 
 // A fresh browser with another application on the same origin. No network or browser dependency.
+const previous = ['violent-night-v10', 'violet-night-v14', 'violet-night-v24', 'violet-night-v25'];
 function worker() {
   const handlers = {}, entries = new Map(), removed = [];
   let active = false;
@@ -36,8 +37,8 @@ function worker() {
       async skipWaiting() { active = true; }, clients: { async claim() {} },
     },
     caches: {
-      async keys() { return ['violent-night-v10', 'violet-night-v14', 'violet-night-v15', 'violet-night-v16', 'violet-night-v17', 'violet-night-v18', 'violet-night-v19', 'violet-night-v20', 'violet-night-v21', 'violet-night-v22', 'violet-night-v23', 'violet-night-v24', 'violet-night-v25', 'other-app', 'violet-night-library']; },
-      async open() { return cache; }, async delete(id) { removed.push(id); },
+      async keys() { return [...previous, state.installed, 'other-app', 'violet-night-library']; },
+      async open(name) { state.installed = name; return cache; }, async delete(id) { removed.push(id); },
     },
     fetch: async request => {
       if (state.offline) throw new Error('Offline');
@@ -64,7 +65,7 @@ function worker() {
 }
 
 test('the offline installation covers the complete game module graph and stylesheet list', async () => {
-  const { entries, trigger, activated, removed } = worker();
+  const { entries, trigger, activated, removed, state } = worker();
   await trigger('install');
   assert.ok(activated());
   for (const path of ['/', '/index.html', '/boot.js', '/app.js', '/app-bridge.js']) assert.ok(entries.has(path), path);
@@ -77,7 +78,9 @@ test('the offline installation covers the complete game module graph and stylesh
   }
   for (const icon of JSON.parse(read('manifest.webmanifest')).icons) assert.ok(entries.has('/' + icon.src), icon.src);
   await trigger('activate');
-  assert.deepEqual(removed, ['violent-night-v10', 'violet-night-v14', 'violet-night-v15', 'violet-night-v16', 'violet-night-v17', 'violet-night-v18', 'violet-night-v19', 'violet-night-v20', 'violet-night-v21', 'violet-night-v22', 'violet-night-v23', 'violet-night-v24']);
+  assert.match(state.installed, /^violet-night-v[0-9]+$/);
+  assert.ok(!previous.includes(state.installed));
+  assert.deepEqual(removed, previous);
 });
 
 test('a failed or private installation leaves the previous version active', async () => {

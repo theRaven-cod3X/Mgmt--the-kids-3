@@ -6,6 +6,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { step, living, settle, stamp, SHAPES } from '../playground/life-toy.js';
+import { PAGES as dedications } from '../scripts/heroes.mjs';
 import { step as gameStep } from '../public/life.js';
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
@@ -55,13 +56,41 @@ const ALLOWED = ['https://malign.io', 'https://malign.io/#adults-shop', 'https:/
   'https://malign.me/pip-books.html', 'https://shop.malign.me', 'https://shop.malign.tech', 'https://shop.malign.me/ideas.html', 'https://shop.malign.tech/ideas.html', 'https://shop.gameoflife.digital', 'https://gameoflife.digital/community.html', 'https://malign.me/kids-talk.html', 'https://malign.tech/teens-talk.html', 'https://gameoflife.digital/patron-earth.html', 'https://gameoflife.digital/patron-music.html', // Pip's map: each age's own shop
   'https://github.com/theRaven-cod3X/mgmt--the-kids-3/blob/main/docs/roadmap/ROADMAP.md', 'https://github.com/theRaven-cod3X/mgmt--the-kids-3/blob/main/docs/roadmap/ZODIAC_PRESETS.md'];
 
+const sharedRoad = 'https://raven.malign.io/roadmap.html';
+const gardenRoad = 'https://raven.malign.me/roadmap.html';
+const workshopRoad = 'https://raven.malign.tech/roadmap.html';
 const mapLinks = {
-  'shop-adults/catalogue.html': ['https://raven.gameoflife.digital/'],
-  'crossroads/map.html': ['https://raven.malign.io/', 'https://raven.malign.io/author.html', 'https://raven.malign.me/', 'https://raven.malign.tech/'],
-  'crossroads/heroes.html': ['https://raven.malign.io/author.html#dedications'],
-  'crossroads/music.html': ['https://raven.malign.io/author.html#listen'],
-  'crossroads/roadmap.html': ['https://raven.malign.io/roadmap.html', 'https://raven.malign.io/author.html']
+  ...Object.fromEntries(Object.keys(dedications).map(name => ['crossroads/' + name, [sharedRoad]])),
+  'crossroads/index.html': [sharedRoad],
+  'crossroads/community.html': [sharedRoad],
+  'crossroads/family.html': [sharedRoad],
+  'playground/index.html': [sharedRoad],
+  'playground/community.html': [sharedRoad],
+  'playground/ideas.html': [sharedRoad],
+  'playground/kids.html': [gardenRoad],
+  'playground/kids-talk.html': [gardenRoad],
+  'playground/pip-books.html': [gardenRoad],
+  'playground/teens.html': [workshopRoad],
+  'playground/teens-talk.html': [workshopRoad],
+  'playground/shop.html': ['https://raven.malign.shop/roadmap.html'],
+  'shop-adults/catalogue.html': ['https://raven.gameoflife.digital/', 'https://raven.gameoflife.digital/roadmap.html'],
+  'crossroads/map.html': [sharedRoad, gardenRoad, workshopRoad, 'https://raven.malign.io/', 'https://raven.malign.io/author.html', 'https://raven.malign.me/', 'https://raven.malign.tech/'],
+  'crossroads/heroes.html': [sharedRoad, 'https://raven.malign.io/author.html#dedications'],
+  'crossroads/music.html': [sharedRoad, 'https://raven.malign.io/author.html#listen'],
+  'crossroads/roadmap.html': [sharedRoad, 'https://raven.malign.io/author.html']
 };
+
+test('the playground and static catalogues have a single safe roadmap before any JavaScript runs', () => {
+  for (const [file, links] of Object.entries(mapLinks)) {
+    if (!file.startsWith('playground/') && file !== 'shop-adults/catalogue.html') continue;
+    const html = readFileSync(path.join(ROOT, file), 'utf8');
+    const roads = [...html.matchAll(/<a href="([^"]+)"([^>]*)>Roadmap<\/a>/g)];
+    assert.deepEqual(roads.map(m => m[1]), links.filter(url => url.endsWith('/roadmap.html')), file);
+    const attrs = roads[0][2];
+    assert.match(attrs, /rel="noreferrer"/, file);
+    assert.equal(attrs.includes('data-raven-roadmap'), html.includes('src="shell.js"') && file.startsWith('playground/'), file);
+  }
+});
 
 test('these pages keep nothing and send nothing', () => {
   for (const [name, text] of [...files('playground'), ...files('shop-adults'), ...files('crossroads')]) {
@@ -102,9 +131,9 @@ test('the kids’ page is small and plain: few words, big buttons, nothing to bu
   const page = readFileSync(path.join(ROOT, 'playground', 'kids.html'), 'utf8');
   const words = page.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
   for (const never of ['wallet', 'crypto', 'coin', 'dukát', 'DAO', 'sign in', 'price', 'pay ', 'gameoflife.digital', 'github']) assert.equal(words.toLowerCase().includes(never.toLowerCase()), false, never);
-  // links only to Pip's own places: Mars, the garden, the workshop and the shop. Never straight to the adults' game.
+  // The child’s roadmap is the garden edition. Never link to the adults’ game.
   const links = [...page.matchAll(/<a [^>]*href="([^"]+)"/g)].map((m) => m[1]);
-  assert.deepEqual(links, ['https://malign.io', 'https://malign.me', 'https://malign.tech', 'https://shop.malign.me', 'kids-talk.html', 'pip-books.html', 'community.html']);
+  assert.deepEqual(links, ['https://malign.io', 'https://malign.me', 'https://malign.tech', 'https://shop.malign.me', 'kids-talk.html', 'pip-books.html', 'community.html', gardenRoad]);
   assert.match(page, /this page sends nothing/);
   assert.match(page, /A world is kept only when your child taps “Keep this world”, and then only in this browser, on this device/);
 });
