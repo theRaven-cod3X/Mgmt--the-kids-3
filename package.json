@@ -9,14 +9,15 @@
   "scripts": {
     "start": "node server/server.js",
     "test": "node --test",
-    "tauri": "npx --yes @tauri-apps/cli@2",
-    "android:init": "npx --yes @tauri-apps/cli@2 android init",
-    "android:dev": "npx --yes @tauri-apps/cli@2 android dev",
-    "android:build": "npx --yes @tauri-apps/cli@2 android build --aab --apk",
+    "tauri": "tauri",
+    "android:init": "npm run tauri -- android init",
+    "android:dev": "npm run tauri -- android dev",
+    "android:build": "npm run tauri -- android build --aab --apk",
     "typecheck": "tsc -p tsconfig.json"
   },
   "devDependencies": {
-    "typescript": "^6.0.3",
-    "@types/node": "^22.0.0"
+    "@tauri-apps/cli": "2.13.1",
+    "@types/node": "22.20.8",
+    "typescript": "7.1.2"
   }
 }

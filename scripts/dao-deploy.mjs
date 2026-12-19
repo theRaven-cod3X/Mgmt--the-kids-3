@@ -192,7 +192,7 @@ function options(argv) {
   return o;
 }
 /** @param {string} text @returns {never} */
-const fail = (text) => { console.error(text); process.exit(2); };
+function fail(text) { console.error(text); process.exit(2); }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const [command] = process.argv.slice(2);
