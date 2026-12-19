@@ -107,6 +107,6 @@ test('across chains: Cosmos first, then Ethereum, BNB Chain and Solana; every br
   assert.equal(bridgeBalanced(0n, {}).ok, true);
   const { readFileSync } = await import('node:fs');
   const plan = readFileSync(new URL('../docs/BRIDGE.md', import.meta.url), 'utf8');
-  for (const words of ['Ethereum', 'BNB Chain', 'Solana', 'PancakeSwap', 'flow limit', 'multisig', 'cw721', 'Nothing of it is built']) assert.ok(plan.includes(words), words);
+  for (const words of ['Ethereum', 'BNB Chain', 'Solana', 'PancakeSwap', 'flow limit', 'multisig', 'cw721', 'There is no live bridge or transfer service', 'DKT', 'working symbol']) assert.ok(plan.includes(words), words);
   assert.ok(plan.indexOf('**Ethereum**') < plan.indexOf('**BNB Chain**') && plan.indexOf('**BNB Chain**') < plan.indexOf('**Solana**'), 'the order the Founder chose');
 });

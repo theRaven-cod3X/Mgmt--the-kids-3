@@ -1,12 +1,12 @@
 # The dukát across chains
 
-**Design for adult review.** The proposed route is Cosmos → Ethereum → BNB Chain → Solana. Nothing of it is built as a live transfer service here. There is a [working offline balance exercise](../bridge/README.md), a [five-contract DAO rehearsal](NEUTRON.md) and separate [book NFT code](../contracts/book-nft/README.md). Each has a different purpose.
+**Design for adult review.** The proposed route is Cosmos → Ethereum → BNB Chain → Solana. There is no live bridge or transfer service. There is a [working offline balance exercise](../bridge/README.md), a [five-contract DAO rehearsal](NEUTRON.md) and separate [book NFT code](../contracts/book-nft/README.md). Each has a different purpose.
 
 [Wallet checks](WALLETS.md) · [Testnet paths](TESTNET.md) · [DAO and oversight](DAO.md) · [Project guide](README.md)
 
 ## What would travel
 
-The [economic model](../public/economy.js) uses **DKT**, six decimals and 11,666,667 DKT at genesis. The planned home denom is `udukat`. The Neutron trial uses its own `factory/<token-contract>/udukat`. Matching symbols, address prefixes or decimals cannot identify a chain or asset. Trial units have no value or claim on future units.
+The [economic model](../public/economy.js) uses **DKT**, six decimals and 11,666,667 DKT at genesis. Part IX of the [draft Charter](CHARTER.md) still gives DUK as a working symbol. Resolve the name through governance before any listing. The planned home denom is `udukat`. The Neutron trial uses its own `factory/<token-contract>/udukat`. Matching symbols, address prefixes or decimals cannot identify a chain or asset. Trial units have no value or claim on future units.
 
 | Order | Network | What must be demonstrated first |
 | --- | --- | --- |

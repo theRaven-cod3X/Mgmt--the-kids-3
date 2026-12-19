@@ -13,7 +13,7 @@
 | D1 · Equal votes | `dao-members` returns weight one. `test/chain.test.js` covers the legacy member writer. | Membership reviewers must test the actual registration path. Seven active days and sleeping-member turnout still require a chain design. |
 | D2 · Contract admins | `dao-timelock` and `test/dao-deploy.test.js` check timelock authority and the initial migration list. | Confirm each code, creator, admin and approval at a single verified height before relying on a trial. |
 | D3 · Bounds | Rust rules, `test/governance.test.js` and `test/timelock.test.js` cover limits and waits. | Cross-check the selected chain modules separately. A contract test cannot enforce independent validator settings. |
-| D4 · Treasury | The allocation tool requires a treasury holder for a final plan. The trial sends 51% to the timelock. | Establish independent custody, recovery and legal review. A marked single-key draft cannot authorize launch. |
+| D4 · Treasury | The allocation tool requires a holder for a final plan and refuses known Cosmos vault accounts from the input. The trial sends 51% to the timelock. | Verify the actual controller, voting constraints, recovery and legal basis. Address syntax cannot establish custody. A marked single-key draft cannot authorize launch. |
 | D5 · Releases | `deploy/game-deploy.sh` checks separate release and DAO authorities and the public wait, including rollback. | A release steward must verify live trust files, backups, exact commit and release eligibility. Missing approval blocks the switch. |
 | D6 · Registrar | `server/chain.js` checks the narrow legacy grant. The contract has a capped registrar. | Exercise the integration and revocation path before switching writers. Avoid running two writers. |
 | D7 · Locked pools | The plan prohibits delegation. The three trial pools are held in a vesting contract. | Independent chain reviewers must establish the same protection on the actual staking chain. |
@@ -39,6 +39,8 @@ node --test test/office.test.js test/book-nfts.test.js test/deploy.test.js
 Record the **reviewed commit**, command, outcome, scope, unresolved question and responsible role. Use totals or synthetic examples. Leave private operational evidence with the designated reviewers. A reviewer should be able to repeat the checks without accessing an account.
 
 ### Still a decision for people
+
+- **Symbol.** The economy model, token policy and Neutron trial use `DKT`. The draft Charter still calls `DUK` a working symbol. Resolve that difference before any registry submission, and identify assets by network and denom throughout. Keep historical book editions unchanged.
 
 - A no-sale promise and proposed exchange liquidity need qualified legal and governance review before any offer. No bridge or market is authorized.
 - Confirm the difference between the draft founding text and the trial timelock. Resolve who may pause, resume and migrate, including independent recovery.
