@@ -9,7 +9,7 @@ const file = process.argv[2];
 if (!file) { console.error('Usage: node scripts/check-wallets.mjs <wallets-public.json>'); process.exit(2); }
 /** @type {unknown} */
 let data, bytes;
-try { bytes = readFileSync(file); data = JSON.parse(bytes.toString('utf8')); } catch (error) { console.error(`${file}: ${error instanceof Error ? error.message : 'unreadable'}`); process.exit(1); }
+try { bytes = readFileSync(file); data = JSON.parse(bytes.toString('utf8')); } catch { console.error('Cannot read the public manifest as JSON.'); process.exit(1); }
 const r = checkWallets(data);
 if (!r.ok) { console.error(`Refused: ${r.why}`); process.exit(1); }
 const proven = r.wallets.filter((w) => w.proven).length;

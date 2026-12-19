@@ -12,6 +12,7 @@ import { hostname, tmpdir } from 'node:os';
 import net from 'node:net';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { checkWallets } from '../server/wallets.js';
 import { derivePath, publicKeyOf, seedFromWords } from '../server/cosmos/keys.js';
 import { addressFromPublicKey, verifyWalletSignature } from '../server/dao.js';
 import { addressOf, keccak256, publicKeyFor, verifyEthSignature } from '../server/eth.js';
@@ -202,6 +203,10 @@ print(json.dumps([chains.address_of("tron", chains.derive(seed, "tron", a).publi
   });
 
   test('the public manifest: exactly the agreed shape, one key per role, nothing secret', () => {
+    const checked = checkWallets(made);
+    assert.ok(checked.ok, checked.why);
+    assert.equal(checked.wallets.length, 20, 'the server accepts cosmos and dukat aliases from the writer');
+    assert.equal(checked.wallets.filter(w => w.proven).length, 16);
     assert.deepEqual(Object.keys(made), ['format', 'made', 'statement', 'wallets']);
     assert.equal(made.format, 'violent-night-wallets/v1');
     assert.equal(made.made, DATE);
