@@ -146,8 +146,20 @@ async function check(browser) {
     await page.locator('#nav .lang-list button[lang="en"]').click();
     await view.getByText('Paused', { exact: true }).waitFor();
     assert.equal(await page.evaluate(async () => (await import('./store.js')).store.current().games.length), before);
-    await page.locator('#hud .playpad').click();
+    // Resume and open a language group before the next timer tick. The world may
+    // finish normally behind the dialog, without dismissing or refocusing it.
+    await page.evaluate(() => {
+      document.querySelector('#hud .playpad').click();
+      document.querySelector('.gear').click();
+      document.querySelector('#nav .lang-menu summary').click();
+      document.querySelector('#nav .lang-list a[href="#language"]').click();
+      document.querySelector('.language-overlay [data-group="Slavic"]').click();
+    });
     await view.locator('.round-outcome').waitFor();
+    await view.locator('.language-overlay[open] #language-title:focus').waitFor();
+    assert.equal(await view.locator('.language-overlay [data-language="sk"]').count(), 1);
+    await page.keyboard.press('Escape');
+    await page.locator('.gear:focus').waitFor();
     assert.equal(await view.locator('.share-open').count(), 0);
     const result = await page.evaluate(async () => {
       const { store } = await import('./store.js'), { eligible, publication } = await import('./share.js');
