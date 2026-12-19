@@ -195,3 +195,6 @@ The owner renamed the project (PIP the Bot LLM) and the signature (R.P.T.P), ask
 leak, and chose to rewrite the public history in place. Done on branch `claude/project-thread-lau5jx` and on every
 branch's history. Everything, including what was kept on purpose and what is left for the owner, is in
 [../HANDOVER-2026-12-19-RENAME-AND-PRIVACY.md](../HANDOVER-2026-12-19-RENAME-AND-PRIVACY.md).
+- 19 Dec: the owner chose that an access code also opens the book itself, from a private store. `POST /api/books/read`
+  serves `<key>.pdf` from `BOOKS_DIR` (/var/lib/game/books, made by vps-setup, filled by the owner by hand), only for the
+  book's code, only when the file matches its `sha256`; nothing about the reader is kept; reading uses no NFT uses.

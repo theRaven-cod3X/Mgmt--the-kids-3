@@ -888,6 +888,8 @@ make_user_and_dirs() {
   install -d -m 755 -o root -g root /opt/game /opt/game/releases
   # The database: the game's, closed to other users.
   install -d -m 750 -o game -g game /var/lib/game
+  # The books' own files (BOOKS_DIR): the owner copies them in by hand; the game only reads them.
+  install -d -m 750 -o root -g game /var/lib/game/books
   # Settings: root's. The group "game" may enter, so the game can read a key file put here for it
   # (mode 640, owner root, group game). The secrets file itself stays root-only.
   install -d -m 750 -o root -g game /etc/game
