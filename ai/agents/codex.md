@@ -1,5 +1,12 @@
 # Codex review notes
 
+## 19 December 2026 · Neutron evidence
+
+The [network record](../../docs/NEUTRON.md#0-confirm-the-network) separates the registry
+and software handover from current operator confirmation. Check each of the five
+messages against its Rust inputs. Keep the two clock replays and local build
+checks separate from evidence of uploaded code or live treasury control.
+
 ## 19 December 2026 · Independent treasury review
 
 Run the [three-of-five example](../../tools/wallets/README.md#rehearse-a-time-lock-with-three-of-five-signers)
