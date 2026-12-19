@@ -34,7 +34,7 @@ async function visit(browser, base, locale, width, height, slow = false) {
     await locate('.lingo-dialog .primary').click();
     if (locale === 'en-SK') assert.equal(await locate('[data-language=sk]').count(), 1);
     await fit();
-    await locate('.lingo-prev').click();
+    await locate('.lingo-bar .lingo-prev').click();
     if (slow) {
       await locate('.gear').click();
       await locate('#nav .lang-menu summary').click();
@@ -48,7 +48,7 @@ async function visit(browser, base, locale, width, height, slow = false) {
     await locate('#language-title:focus').waitFor();
     await fit();
     assert.equal(await locate('[data-language="sk"] bdi[lang="sk"]').first().innerText(), 'Slovenčina');
-    await locate('.lingo-prev').click();
+    await locate('.lingo-bar .lingo-prev').click();
     await locate('.lingo-search').fill('zz_unavailable');
     await locate('.lingo-field button').click();
     assert.equal(await locate('.lingo-search:focus').count(), 1);
@@ -73,13 +73,54 @@ async function visit(browser, base, locale, width, height, slow = false) {
       assert.equal(await locate('.settings-roadmap').getAttribute('href'),
         'https://raven.' + (slow ? 'seniors.' : '') + 'gameoflife.digital/roadmap.html');
     }
+    await locate('.gear').click();
+    const close = locate('#nav .drawer-close');
+    await close.focus();
+    let reachedRaven = false;
+    for (let n = 0; n < 48; n++) {
+      await page.keyboard.press('Shift+Tab');
+      const current = await page.evaluate(() => {
+        const node = document.activeElement;
+        const box = node.getBoundingClientRect();
+        const middle = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
+        return { close: node.matches('#nav .drawer-close'), inMenu: !!node.closest('#nav'),
+          raven: !!node.closest('.drawer-raven'), visible: node.contains(middle) };
+      });
+      if (current.close) break;
+      assert.ok(current.inMenu && current.visible, 'focused menu item must clear the sticky header');
+      reachedRaven ||= current.raven;
+    }
+    assert.ok(reachedRaven, 'reverse Tab reaches Raven');
+    await page.keyboard.press('Escape');
+    await locate('.gear:focus').waitFor();
+    async function allLanguages() {
+      await locate('.gear').click();
+      await locate('#nav .lang-menu summary').click();
+      await locate('#nav a[href="#language"]').click();
+      await locate('.language-overlay [data-step="browse"]').waitFor();
+    }
+    await allLanguages();
+    await page.keyboard.press('Escape');
+    await locate('.gear:focus').waitFor();
+    await allLanguages();
+    await locate('.lingo-bar .lingo-prev').click();
+    await locate('.language-continue').click();
+    await locate('.gear:focus').waitFor();
+    assert.equal(new URL(page.url()).hash, '#home');
+    await allLanguages();
+    await locate('[data-group="Slavic"]').click();
+    await locate('[data-language="sk"]').click();
+    await locate('.gear:focus').waitFor();
+    assert.equal(await locate('.language-overlay').count(), 0);
     await settingsIn('Nastavenia', 'Cesta');
     await locate('.setting-links a[href="#language"]').click();
     await locate('[data-group="Semitic"]').click();
     await locate('[data-language=ar]').click();
     assert.equal(await locate('html').getAttribute('dir'), 'rtl');
     await fit();
-    await locate('#language-title:focus').waitFor();
+    await locate('.gear:focus').waitFor();
+    assert.equal(new URL(page.url()).hash, '#home');
+    assert.equal(await locate('.language-overlay').count(), 0);
     await settingsIn('الإعدادات', 'خارطة الطريق');
     await page.keyboard.press('Escape');
     assert.deepEqual(errors, []);
