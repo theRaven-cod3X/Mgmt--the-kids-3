@@ -123,3 +123,21 @@ test('save fails cleanly when drawing or PNG export is unavailable', async t => 
   canvas.toBlob = cb => cb(null);
   await assert.rejects(saveInviteQr('local'), /image unavailable/);
 });
+
+test('leaving a ticket while its PNG is encoding prevents a later download', async t => {
+  const controller = new AbortController();
+  const created = [];
+  let finish;
+  const canvas = {
+    getContext: () => ({ fillRect() {} }),
+    toBlob(done) { finish = done; }
+  };
+  globalThis.document = { createElement: name => { created.push(name); return canvas; } };
+  t.after(() => { delete globalThis.document; });
+  const saving = saveInviteQr('local', controller.signal);
+  controller.abort();
+  finish(new Blob());
+  await saving;
+  await saveInviteQr('closed', controller.signal);
+  assert.deepEqual(created, ['canvas']);
+});

@@ -2,8 +2,9 @@
 // The game disables the camera, so the reader accepts a user-chosen image only.
 import { qrCode } from './qr.js';
 
-/** @param {string} payload @returns {Promise<void>} */
-export async function saveInviteQr(payload) {
+/** @param {string} payload @param {AbortSignal} [signal] @returns {Promise<void>} */
+export async function saveInviteQr(payload,signal) {
+  if (signal?.aborted) return;
   const code = qrCode(payload);
   const border = 4;
   const scale = Math.max(4, Math.floor(640 / (code.size + 2 * border)));
@@ -20,6 +21,7 @@ export async function saveInviteQr(payload) {
 
   /** @type {Blob | null} */
   const png = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+  if (signal?.aborted) return;
   if (!png) throw Error('QR image unavailable');
   const link = document.createElement('a');
   const url = URL.createObjectURL(png);
