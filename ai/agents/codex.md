@@ -1,5 +1,13 @@
 # Codex review notes
 
+## 19 December 2026 · Independent treasury review
+
+Run the [three-of-five example](../../tools/wallets/README.md#rehearse-a-time-lock-with-three-of-five-signers)
+and check the exact five percent boundary. The Assembly result, overlapping waits and
+fictional confirmations are independent. The Rust trial has no signer threshold.
+Only a separate decision can resolve recovery without a veto. Keep the public
+file unpinned until the independent file and custody checks have passed.
+
 ## 19 December 2026 · Open a book from the first screen
 
 On [Books](../../public/books.html), try the reading shortcut with the keyboard,
