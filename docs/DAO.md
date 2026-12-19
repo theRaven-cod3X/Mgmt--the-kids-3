@@ -6,16 +6,45 @@
 
 ## A worked example
 
-Imagine a reader proposes larger captions in a game tutorial. The change needs no new account information and leaves existing profiles private.
+**Can I replay a caption?** A line in the adult tutorial disappears before a reader finishes it. The [community worksheet](https://github.com/theRaven-cod3X/The-forum/blob/main/PROPOSALS.md) asks for one button to show those same words again. A poll can help phrase that request. Only the Assembly can adopt it under the draft.
 
-1. **Describe the problem.** Explain which screen is hard to read, show a fictional example, give an acceptance test and explain how to undo the change. A community poll helps shape the proposal.
-2. **Choose the decision route.** The Senate can propose it. Members may bring an initiative with at least 1% of members and at least ten endorsements. Part I promises are protected even from a majority.
-3. **Deliberate.** The Senate has up to 21 days to publish its reasoning. It can suggest changes. It cannot stop the Assembly from voting. During the founding term the Founder carries out this work.
-4. **Vote.** A proposal ballot lasts 14 days. In this example 200 members are eligible and awake. Twelve vote yes, eight vote no and two abstain. Turnout is 22 of 200, or 11%. Twelve of 20 decisive votes support it. That passes the ordinary thresholds. A tie would fail.
-5. **Verify and wait.** Record the exact text, eligible count, result and commit under review. An ordinary decision waits three days. Spending has additional limits and a minimum seven-day wait. A release must also satisfy the [signed approval procedure](CHANGES-BY-VOTE.md).
-6. **Report back.** After a separately authorized rollout, recheck captions on a phone, with keyboard zoom and with assistive technology. Publish a short result and any remaining gap. Return to the original question.
+**Try it privately.** Run `node scripts/dao-proposal.mjs` from the repository root. The [exercise](../scripts/dao-proposal.mjs) uses fictional participants and dates. It creates no proposal, ballot, approval or release. Check the [tests](../test/dao-proposal.test.js) against the [draft voting rules](CHARTER.md).
 
-The numbers above are fictional. They cannot supply a vote record.
+### Before the vote
+
+- **Write down one test and a way back.** In the adult and larger views, mute sound, zoom to 200% and use Tab and Enter to replay the same caption twice. Keep focus on Replay and the tutorial on the current step. If it advances or focus disappears, hold the change. To restore the previous controls after publication, roll back only to a signed revision whose separate DAO approval is still valid and eligible.
+- **Read Part I.** Replay must work without measuring reading speed, linking accounts or recording anyone’s actions. It gives no voting or financial advantage. It changes no seat, term, right to leave, age rule, fee or authority to run or update the chain. No majority can remove a protected promise.
+- **Resolve an objection first.** A jury of 25 drawn by lot considers a claim that Part I would be broken. A true claim stops the ballot. A contested claim takes the Charter route, including both votes and the citizens’ panel. A false claim leaves the original route in place. The code can model an outcome. People must consider the actual words.
+- **Submit the exact text.** The Senate may propose it. A members’ initiative needs 1% of all members rounded up, with at least ten endorsements. The Senate has up to 21 days to explain its view. Even without an opinion, the Assembly vote opens. During the founding term the Founder performs the Senate’s work.
+
+### Count the members
+
+The exercise starts with 203 fictional members. One joined fewer than 30 days ago and one has only six qualifying play days. Another has been inactive for a year and stays asleep throughout this example. That leaves **200 eligible, awake members**. A sleeping member keeps their rights and wakes by playing or voting. The exercise assumes distinct participants. A local count cannot establish real membership or uniqueness.
+
+Count each person once. Abstentions help meet quorum. Only yes and no decide the majority. These are three alternative outcomes for the same ordinary question.
+
+| Yes | No | Abstain | Turnout | Why |
+| ---: | ---: | ---: | ---: | --- |
+| 12 | 8 | 2 | 22 / 200 · 11% | Passes. Yes has 12 of 20 decisive votes, or 60%. |
+| 10 | 10 | 2 | 22 / 200 · 11% | Fails. A tie is insufficient. |
+| 10 | 6 | 2 | 18 / 200 · 9% | Fails. A majority cannot make up for missing quorum. |
+
+### Two dates to compare
+
+For the passing example, all dates below are at **00:00 UTC in 2031**. The first observation is hypothetical.
+
+| Date | What a reviewer can check |
+| --- | --- |
+| 1 January | The submitted wording, reason, acceptance test and rollback plan are fixed. |
+| 22 January | Deliberation ends. The Assembly ballot opens for 14 days. |
+| 5 February | Voting closes. Record the count, electorate and reasons. A review by lot can still be requested during the wait. |
+| 7 February | Suppose the release server first sees a valid, separately signed adoption tag for the exact signed revision. |
+| 8 February | Three days after the count, the ordinary decision’s observation period ends. The server still waits. |
+| 10 February | Three days after the later of the count and first observation, the **earliest** release window opens if all other checks hold. |
+
+A new commit needs its own approval. A merged pull request, a passing test or a date alone cannot switch the game. Compare the [signed approval procedure](CHANGES-BY-VOTE.md) with the [isolated release tests](../test/deploy.test.js). Treasury spending has separate limits and a minimum seven-day wait.
+
+**Return to the reader.** After a separately authorized release, repeat the test with keyboard and assistive technology. Report the exact revision, what worked, what remains untested and how to get back. Leave a failed or incomplete check open. Never attach a player’s reading history.
 
 ## Roles and thresholds
 
@@ -39,7 +68,7 @@ Abstentions count toward turnout only. The draft protects election, recall and c
 
 ## The money has a separate path
 
-The trial creates 11,666,667 DKT at genesis. A timelock holds 51%. A vesting contract holds 49% across Grab (9.8%), Take (29.4%) and Give (9.8%). The initial annual rate is 2% with a 5% ceiling. The Neutron trial starts without an issuance recipient. The genesis figure is an initial supply. No coin is awarded for playing. There is no live bridge or sale here.
+The contract exercise creates 11,666,667 DKT at genesis. The draft Charter still calls DUK a working symbol. That [decision remains open](../meta/analysis/DAO-REVIEW.md#still-a-decision-for-people). A timelock holds 51%. A vesting contract holds 49% across Grab (9.8%), Take (29.4%) and Give (9.8%). The initial annual rate is 2% with a 5% ceiling. The Neutron trial starts without an issuance recipient. The genesis figure is an initial supply. No coin is awarded for playing. There is no live bridge or sale here.
 
 [Verify the wallet roles](WALLETS.md) · [Run the contract rehearsal](../contracts/README.md) · [Reconcile the bridge](../bridge/README.md) · [Read token policy](TOKENOMICS.md)
 
