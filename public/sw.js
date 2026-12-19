@@ -2,7 +2,7 @@
 // reports, API calls and unfamiliar URLs never use this worker's Cache Storage.
 /// <reference path="./types.d.ts" />
 const scope = /** @type {ServiceWorkerGlobalScope} */ (/** @type {unknown} */ (self));
-const CACHE = 'violet-night-v24';
+const CACHE = 'violet-night-v26';
 const SHELL = [
   './', 'index.html', 'boot.css', 'boot.js', 'styles.css', 'welcome.css', 'practice.css', 'practice.js',
   'stage.css', 'stage.js', 'ready.css', 'gameplay.css', 'share.js', 'player-profile.js', 'share.css',

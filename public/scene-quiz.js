@@ -50,10 +50,20 @@ function choice(cls, label, art) {
 function prompt(step, words) {
   const heading = part('h3', 'sq-question');
   const progress = part('span', 'sq-progress', (step + 1) + ' / 3');
+  progress.dataset.step = String(step + 1);
   progress.dir = 'ltr';
   heading.tabIndex = -1;
   heading.append(progress, part('span', 'sq-words', words));
   return heading;
+}
+
+/** Keep focus and the answer area together when a longer translation changes the panel height.
+ * @param {HTMLElement} panel @param {HTMLElement} target */
+function focusQuestion(panel, target) {
+  target.focus({ preventScroll: true });
+  const dialog = panel.closest('dialog');
+  if (dialog && panel.offsetHeight > dialog.clientHeight) target.scrollIntoView({ block: 'nearest' });
+  else panel.scrollIntoView({ block: 'nearest' });
 }
 
 /** @param {number} variant */
@@ -105,6 +115,8 @@ function askPip(panel, variant, done, signal) {
         chosen.append(picture(art), part('span', 'sq-label', label));
         words.removeAttribute('aria-hidden');
         words.replaceChildren(part('strong', 'sq-speaker', t('Pip says')), answer || t('Thank you'));
+        chat.setAttribute('role', 'group');
+        chat.setAttribute('aria-label', label + '. ' + t('Pip says') + '. ' + (answer || t('Thank you')));
         if (!last) {
           const next = document.createElement('button');
           next.type = 'button';
@@ -114,13 +126,13 @@ function askPip(panel, variant, done, signal) {
           panel.append(next);
         }
         chat.before(chosen);
-        chat.focus({ preventScroll: true });
+        focusQuestion(panel, chat);
         if (last) done();
       }, { signal });
       answers.append(pick);
     }
     panel.replaceChildren(heading, chat, answers);
-    if (index) heading.focus({ preventScroll: true });
+    if (index) focusQuestion(panel, heading);
   }
   show(0);
 }
@@ -158,7 +170,10 @@ function balanceHearts(panel, variant, done, signal) {
       labels.forEach((name, to) => {
         const art = to === 2 ? (companion === 'child' ? 'child' : 'dog') : 'human';
         const seat = choice('sq-seat', name, art);
-        if (received[to]) seat.classList.add('received');
+        if (received[to]) {
+          seat.classList.add('received');
+          seat.setAttribute('aria-description', t('Already received a heart. Try another friend.'));
+        }
         seat.dataset.seat = String(to);
         seat.disabled = from === to;
         if (seat.disabled) seat.setAttribute('aria-disabled', 'true');
@@ -176,7 +191,7 @@ function balanceHearts(panel, variant, done, signal) {
             const ending = part('h3', 'sq-goal sq-balanced', t('Everyone gave and received a heart.'));
             ending.tabIndex = -1;
             panel.replaceChildren(ending, log);
-            ending.focus({ preventScroll: true });
+            focusQuestion(panel, ending);
             done();
             return;
           }
@@ -187,7 +202,7 @@ function balanceHearts(panel, variant, done, signal) {
       });
       notice.textContent = goal.textContent;
       panel.replaceChildren(heading, seats, notice, log);
-      heading.focus({ preventScroll: true });
+      focusQuestion(panel, heading);
     }
     turn(variant % 2);
   }
