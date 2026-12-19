@@ -4,6 +4,8 @@ const assert = require('node:assert/strict');
 const { existsSync } = require('node:fs');
 const { join } = require('node:path');
 const { chromium } = require('playwright');
+// Same exact files Caddy shares with the two boards, never the adult entry point.
+const arcadeAsset = /^\/arcade(?:(?:-(?:falling|beat|mail|comet|seed))?\.(?:css|js)|-(?:rules|art|classics|progress)\.js)$/;
 
 const sites = {
   'malign.me': ['playground', 'kids.html'],
@@ -15,12 +17,21 @@ async function check(board, audience) {
   const page = await board.newPage({ viewport: {width: 390, height: 844}, hasTouch: true, reducedMotion: 'reduce', serviceWorkers: 'block' });
   page.setDefaultTimeout(5000);
   const errors = [];
+  let oldRoutes = false;
+  page.on('console', message => { if (/content security policy/i.test(message.text())) errors.push(message.text()); });
   page.on('pageerror', err => errors.push(err.message));
   await page.route('**/*', route => {
     const req = route.request(), url = new URL(req.url()), dir = sites[url.hostname];
     if (dir && req.method() === 'GET' && /^\/(?:[\w.-]+\.(?:html|css|js|woff2|svg))?$/.test(url.pathname)) {
-      const file = join(__dirname, '..', dir[0], url.pathname.slice(1) || dir[1]);
-      if (existsSync(file)) return route.fulfill({ path: file });
+      if (oldRoutes && (arcadeAsset.test(url.pathname) || url.pathname === '/youth-arcade.js')) return route.fulfill({ status: 404 });
+      const base = dir[0] === 'playground' && arcadeAsset.test(url.pathname) ? 'public' : dir[0];
+      const file = join(__dirname, '..', base, url.pathname.slice(1) || dir[1]);
+      if (existsSync(file)) {
+        const headers = base === 'playground' && file.endsWith('.html') ? {
+          'Content-Security-Policy': "default-src 'self'; img-src 'self' data:; style-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+        } : {};
+        return route.fulfill({ path: file, headers });
+      }
     }
     errors.push('Unexpected request to ' + url.origin + url.pathname);
     return route.abort();
@@ -66,6 +77,52 @@ async function check(board, audience) {
   await page.locator('.vn-credits-close').click();
   await focus('.vn-explore');
   assert.deepEqual(await storage(), [0,0,'']);
+  // A local arcade score survives closing the dialog, but never a page reload.
+  const shelf = page.locator('[data-arcade="games"]'), scores = page.locator('[data-arcade="scores"]');
+  const closeArcade = page.locator('.pa-dialog [aria-label="Close"]');
+  const music = page.locator('.play-sound[aria-label="Music"]');
+  await music.tap();
+  await games.tap();
+  await shelf.tap();
+  assert.equal(await music.getAttribute('aria-pressed'), 'false');
+  const ids = ['falling', 'beat', 'mail', 'comet', 'seed'];
+  assert.deepEqual(await page.locator('.pa-cover').evaluateAll(cards => cards.map(c => c.dataset.game)), ids);
+  await page.locator('.pa-cover[data-game="falling"]').tap();
+  await page.locator('[data-mode="solo"]').tap();
+  await page.locator('.fg-flip').press('Enter');
+  await page.locator('.fg-lane').first().press('Enter');
+  await page.locator('.pa-pause').tap();
+  await closeArcade.tap();
+  await focus('.vn-hud button:nth-child(2)');
+  await games.tap();
+  await shelf.tap();
+  await page.locator('.pa-cover[data-game="falling"]').tap();
+  await page.locator('.pa-go.pa-wide').tap();
+  assert.match(await text('.fg-stats'), /1\/24/);
+  await page.evaluate(() => {
+    for (let i=1; i<24; i++) document.querySelector('.fg-lane[aria-disabled=false]')?.click();
+  });
+  const result = await text('.pa-total');
+  await closeArcade.tap();
+  await games.tap();
+  await scores.tap();
+  assert.equal(await text('.pa-row summary strong'), result);
+  assert.deepEqual(await page.locator('.pa-select option').evaluateAll(options => options.map(o => o.value)), ids);
+  assert.equal(await page.locator('.pa-dialog input, .pa-dialog [data-source], .pa-dialog a, .pa-options').count(), 0);
+  assert.deepEqual(await storage(), [0,0,'']);
+  await page.reload();
+  await games.tap();
+  await scores.tap();
+  assert.equal(await page.locator('.pa-row').count(), 0);
+  await closeArcade.tap();
+  // An older Caddy allowlist must not prevent planting or opening the original menu.
+  oldRoutes = true;
+  await page.reload();
+  await page.locator('#step').tap();
+  await games.tap();
+  assert.equal(await shelf.count(), 0);
+  assert.equal(await page.locator('.play-menu a').count(), 2);
+  oldRoutes = false;
   await page.reload();
   if (kids) {
     // All six steps are playable with no setup. Focus follows the active control at the transition.

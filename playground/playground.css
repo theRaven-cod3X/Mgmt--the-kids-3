@@ -44,6 +44,14 @@
 .play-menu > a { background: #f2e7ff; }
 .play-menu > :is(button,a)::after { content: ""; flex: none; width: 9px; height: 9px; margin-right: 4px; border: solid currentColor; border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }
 .play-menu > a::after { transform: rotate(-45deg); }
+.play-arcade { display: flex; gap: 7px; margin-top: 12px; }
+.play-arcade button { flex: 1 1 auto; background: #dcefff; padding-inline: 8px; gap: 5px; font-size: 1.05rem; }
+.play-arcade [data-arcade=games] { background: #ffda7c; }
+.play-arcade svg { width: 25px; flex: none; }
+@media (max-width: 360px) {
+  .play-arcade button { font-size: 1rem; padding-inline: 5px; }
+  .play-arcade svg { width: 21px; }
+}
 .play-menu p { font-size: 1rem; color: var(--soft); }
 .play-space .vn-note { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .play-space .vn-note .pip-help-ship { position: static; display: flex; min-height: 48px; align-items: center; background: white; border: 2px solid var(--ink); border-radius: 12px; }

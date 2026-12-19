@@ -11,7 +11,7 @@
 import { describe, test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, readlinkSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, readlinkSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import net from 'node:net';
 import path from 'node:path';
@@ -555,6 +555,29 @@ describe('game-backup.sh', { skip: noBash }, () => {
   });
 });
 
+const arcadeFiles = ['arcade.js', 'arcade.css', 'arcade-art.js', 'arcade-rules.js', 'arcade-classics.js', 'arcade-progress.js',
+  ...['falling', 'beat', 'mail', 'comet', 'seed'].flatMap(id => ['arcade-' + id + '.js', 'arcade-' + id + '.css'])];
+
+test('the youth arcade shares only self-contained games and styles', () => {
+  const sources = [...arcadeFiles.map(name => 'public/' + name), 'playground/youth-arcade.js'];
+  for (const name of sources) {
+    const file = path.join(REPO, name);
+    assert.ok(lstatSync(file).isFile(), name + ' must be a regular file');
+    const source = readFileSync(file, 'utf8').replace(/\/\*\*[\s\S]*?\*\//g, ''); // type-only imports are comments
+    assert.doesNotMatch(source, /localStorage|sessionStorage|indexedDB|document\.cookie|fetch\s*\(|XMLHttpRequest|sendBeacon|WebSocket|EventSource|serviceWorker|navigator\.geolocation|getUserMedia|\bimport\s*\(/, name);
+    assert.doesNotMatch(source, /gameoflife\.digital|\/api\/|@import|url\(\s*['"]?https?:/i, name);
+    for (const [, target] of source.matchAll(/^(?:import|export)\s+(?:[^;'"]*?\bfrom\s*)?['"]([^'"]+)['"]/gm)) {
+      assert.ok(arcadeFiles.some(asset => './' + asset === target), name + ' imports ' + target);
+    }
+  }
+  for (const age of ['kids', 'teens']) {
+    const source = readFileSync(path.join(REPO, 'playground', age + '.html'), 'utf8');
+    assert.match(source, /<script type="module" src="youth-arcade\.js"><\/script>/);
+    const styles = [...source.matchAll(/<link rel="stylesheet" href="(arcade[^"]*\.css)">/g)].map(m => m[1]);
+    assert.deepEqual(styles.sort(), arcadeFiles.filter(file => file.endsWith('.css')).sort());
+  }
+});
+
 describe('the deploy scripts themselves', { skip: noBash }, () => {
   // Reads vps-setup.sh in without running it, then calls one of its small helpers.
   // "$0" is deliberately not the script: the script runs its main part only when $0 is the script itself.
@@ -622,8 +645,8 @@ describe('the deploy scripts themselves', { skip: noBash }, () => {
     }
     const shared = ['playground.css', 'shell.js', 'shell.css', 'navigation.js', 'pip-help.js', 'pip-help.css', 'ring.svg', 'wolf.svg', 'flight.svg', 'season.js', 'life-toy.js'];
     const hosts = {
-      'malign.me, www.malign.me': ['kids', 'kids-talk.html', 'pip-books.html', 'animals.js', 'world.js', 'garden-board.js', 'garden-saves.js', 'fredoka.woff2', 'nunito.woff2'],
-      'malign.tech, www.malign.tech': ['teens', 'teens-talk.html', 'stations.js', 'fredoka.woff2', 'nunito.woff2'],
+      'malign.me, www.malign.me': ['kids', 'kids-talk.html', 'pip-books.html', 'animals.js', 'world.js', 'garden-board.js', 'garden-saves.js', 'youth-arcade.js', 'fredoka.woff2', 'nunito.woff2'],
+      'malign.tech, www.malign.tech': ['teens', 'teens-talk.html', 'stations.js', 'youth-arcade.js', 'fredoka.woff2', 'nunito.woff2'],
       'malign.shop, www.malign.shop': ['shop'],
       'shop.malign.me': ['ideas', 'animals.js'],
       'shop.malign.tech': ['ideas', 'animals.js'],
@@ -667,7 +690,15 @@ describe('the deploy scripts themselves', { skip: noBash }, () => {
           '/books/The-Little-Book-of-Pip-EN.pdf.bak', '/books/The-Little-Book-of-Pip-ENxpdf',
         ]) assert.doesNotMatch(bad, pdf);
       } else assert.doesNotMatch(block, /@library|game-library/);
-      assert.equal((block.match(/\bfile_server\b/g) || []).length, page === 'kids' || page === 'catalogue' ? 2 : 1, 'no unrestricted file server');
+      const board = page === 'kids' || page === 'teens';
+      if (board) {
+        const games = block.match(/@arcade path (.+)/)[1].split(' ');
+        assert.deepEqual(games.sort(), arcadeFiles.map(name => '/' + name).sort(), host);
+        assert.match(block, /handle @arcade \{\s+root \* \/opt\/game\/current\/public\s+file_server\s+\}/);
+        assert.equal((block.match(/\/opt\/game\/current\/public/g) || []).length, 1);
+      } else assert.doesNotMatch(block, /arcade|\/opt\/game\/current\/public/);
+      const count = 1 + Number(board) + Number(page === 'kids' || page === 'catalogue');
+      assert.equal((block.match(/\bfile_server\b/g) || []).length, count, 'no unrestricted file server');
       if (page === 'kids' || page === 'teens') assert.ok(block.includes(`redir @go_shop "https://shop.${host.split(',')[0]}" 302`));
     }
     for (const alias of ['kids.malign.io', 'seniors.gameoflife.digital']) {
