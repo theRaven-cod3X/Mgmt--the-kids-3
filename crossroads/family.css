@@ -7,9 +7,9 @@ body.family {
 }
 .family-game, .family-game * { box-sizing: border-box; }
 .family-game {
-  display: grid; align-content: center; justify-items: center; gap: clamp(12px, 2vh, 24px);
+  display: grid; align-content: center; justify-items: center; gap: clamp(8px, 1.6vh, 20px);
   position: relative; isolation: isolate; min-height: calc(100dvh - var(--vn-top) - var(--vn-hud));
-  padding: clamp(18px, 3vh, 38px) max(16px, env(safe-area-inset-left), env(safe-area-inset-right));
+  padding: clamp(10px, 2vh, 30px) max(16px, env(safe-area-inset-left), env(safe-area-inset-right));
   background: radial-gradient(ellipse 42% 60% at 33% 44%, #57468DB0, transparent),
     radial-gradient(ellipse 80% 75% at 70% 40%, #23447499, transparent), linear-gradient(#0F1B3D, #17285B 56%, #0F1B3D);
 }
@@ -30,25 +30,25 @@ body.family {
 .family-game :is(button,a) { display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
 .family-game a { text-underline-offset: .22em; }
 .family-title { text-align: center; }
-.family-title h1 { font: 600 clamp(2.4rem, 5vw, 4.1rem)/1.07 var(--display); letter-spacing: -.025em; }
+.family-title h1 { font: 600 clamp(2.2rem, 4vw, 3.5rem)/1.07 var(--display); letter-spacing: -.025em; }
 .family-title h1 span {
   display: inline-block; vertical-align: middle; margin: -.25em .25em 0 0; padding: .2em .48em .24em; border-radius: .55em;
   font: 650 .56em/1 var(--display); letter-spacing: 0; color: #1E2A44; background: var(--gold);
   border: 2px solid #111937; box-shadow: 0 3px #A86B1F; transform: rotate(-6deg);
 }
-.group-choice { margin-top: .5em; display: flex; justify-content: center; align-items: center; gap: .75em; color: var(--faint); }
+.group-choice { display: flex; justify-content: center; align-items: center; gap: .75em; color: var(--faint); text-align: center; }
 .family-game #switch-group { font-size: .94em; color: var(--gold); border-color: #687FAE; padding: 4px 10px; }
 .family-game #switch-group[hidden] { display: none; }
-#family-play { width: min(100%, 990px); }
-.family-table { display: grid; grid-template-columns: 1fr 1.05fr; align-items: center; gap: clamp(18px, 4vw, 62px); }
-#family-board { width: 100%; aspect-ratio: 400/320; position: relative; }
+#family-play { width: min(100%, 990px); min-width: 0; }
+.family-table { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); align-items: center; gap: clamp(18px, 4vw, 62px); }
+#family-board { width: 100%; aspect-ratio: 400/320; max-height: 48dvh; position: relative; }
 .orbits, .passing { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
 .passing { height: auto; width: 10%; z-index: 1; }
 .member { position: absolute; width: 37%; text-align: center; top: 50%; }
 .member.sun { left: 0; --tone: #FFDA67; }
 .member.moon { right: 0; --tone: #D5C6FF; }
 .member.little { left: 31.5%; top: .3%; --tone: #8CEFDA; }
-.member svg { display: block; width: 65%; margin: auto; overflow: visible; filter: drop-shadow(0 5px 0 #111C4599); }
+.member svg { display: block; width: min(65%, 14dvh); margin: auto; overflow: visible; filter: drop-shadow(0 5px 0 #111C4599); }
 .member h2 { font: 550 clamp(1.2rem, 2.45vw, 1.59rem)/1.12 var(--display); margin-top: .13em; color: var(--tone); }
 .member p { white-space: nowrap; font-size: .9em; margin-top: .12em; color: var(--faint); font-variant-numeric: tabular-nums; }
 .member b { color: #FFFBEE; font-weight: 900; }
@@ -58,7 +58,7 @@ body.family {
 .balanced .gift { filter: drop-shadow(0 0 10px #FF9186AF); }
 .balanced .constellation { stroke: var(--gold); }
 .share-heart {
-  min-width: 0; padding: clamp(18px, 2.3vw, 30px); border: 3px solid #101C3F; border-radius: 30px;
+  min-width: 0; padding: clamp(16px, 2.8vh, 28px); border: 3px solid #101C3F; border-radius: 30px;
   color: var(--ink); background: #FBF6EA; box-shadow: 0 6px 0 #0D1735;
 }
 .share-heart :focus-visible { outline-color: #1F5FA8; }
@@ -81,21 +81,22 @@ body.family {
 #undo-heart { padding-inline: 14px; }
 .gift-note { text-align: center; color: #495470; font-size: .9em; }
 .share-heart .gift-note { margin-top: 16px; text-wrap: balance; }
-.family-log {
-  display: flex; align-items: start; gap: 8px; border: 2px solid #566F9F; background: #17254D;
-  margin-top: clamp(12px, 2vh, 22px); border-radius: 18px; padding: 6px 10px;
-}
-#heart-log { flex: 1; min-width: 0; }
-.family-game summary { line-height: 46px; padding-inline: 6px; }
-.family-game summary::marker { color: var(--gold); }
+.family-log { display: grid; grid-template-columns: auto 1fr 1.6fr; gap: 12px; align-items: start; margin-top: 20px; }
+.family-log details { min-width: 0; border: 2px solid #566F9F; background: #17254D; border-radius: 16px; }
+.family-game summary { line-height: 1.3; padding: 11px 14px; }
+.family-game summary::marker, .family-log li::marker { color: var(--gold); }
+.family-log ol { padding-inline: 2em .85em; }
+#family-help ol { margin: 10px 0 .6em; }
+#family-help li + li { margin-top: .5em; }
+#family-help strong { color: var(--gold); }
+#family-help p { color: var(--faint); padding: 0 14px 14px; }
 #heart-count { display: inline-block; background: var(--gold); color: #101C3F; border-radius: 20px; font-size: .91em; font-weight: 900; min-width: 1.8em; padding-inline: .45em; line-height: 1.62; text-align: center; }
-#last-gift { margin-left: 1em; color: var(--faint); }
-#heart-log[open] #last-gift { display: none; }
-#entries { margin: 6px 0; max-height: 10em; overflow-y: auto; line-height: 1.8; }
+#last-gift { margin-left: .55em; color: var(--faint); }
+#heart-log[open] #last-gift, .vn-larger #last-gift { display: none; }
+#entries { margin: 10px 0; max-height: 10em; overflow-y: auto; line-height: 1.8; }
 #entries:empty::after { content: 'No hearts yet.'; color: var(--faint); }
-#entries li::marker { color: var(--gold); }
-.family-game #clear-round { color: #FFD5DC; border-color: transparent; }
-.family-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 10px 0 4px; }
+.family-game #clear-round { color: #FFD5DC; border-color: #9B536E; margin: 4px 14px 14px; }
+.family-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 6px; }
 .family-footer a { color: var(--gold); text-decoration: none; }
 .family-footer a { flex: none; }
 #forget { text-align: end; font-size: .92em; color: var(--faint); text-wrap: balance; }
@@ -108,39 +109,68 @@ body.family {
   .family:not(.vn-larger) .family-game button:enabled:active { transform: translateY(2px); }
 }
 @keyframes family-beat { 35% { transform: scale(1.28); } 70% { transform: scale(.94); } }
-@media (max-width: 840px) {
-  .family-game { align-content: start; gap: 12px; padding: 18px max(12px, env(safe-area-inset-left), env(safe-area-inset-right)); }
+@media (max-width: 900px), (max-height: 680px) {
+  .family-game { gap: 8px; padding: 10px max(12px, env(safe-area-inset-left), env(safe-area-inset-right)); }
   .family-title h1 { font-size: clamp(1.65rem, 7.8vw, 2.45rem); }
   .group-choice { font-size: .92em; }
-  #family-play { max-width: 500px; }
-  .family-table { grid-template-columns: 1fr; gap: 12px; }
-  #family-board { margin: auto; max-width: 340px; }
-  .member h2 { font-size: 1.18rem; }
-  .member p { font-size: .81rem; }
+  .family-table { gap: 10px; }
+  .member h2 { font-size: 1.12rem; }
+  .member p { font-size: .84rem; }
   .prompt { gap: 10px; }
   .prompt svg { width: 43px; }
   .prompt h2 { font-size: 1.42rem; }
   .prompt p { font-size: .91em; }
-  .share-heart { padding: 14px; border-radius: 23px; }
-  .choice { margin-top: 9px; gap: 5px; grid-template-columns: 2.55em 1.15fr 1.15fr .8fr; font-size: .92em; }
-  .heart-actions { margin-top: 15px; }
+  .share-heart { padding: 12px 14px; border-radius: 23px; }
+  .choice { margin-top: 8px; gap: 5px; grid-template-columns: 2.55em 1.15fr 1.15fr .8fr; font-size: .92em; }
+  .heart-actions { margin-top: 12px; }
   #give-heart { font-size: 1.15em; min-height: 48px; }
   #undo-heart { padding-inline: 9px; font-size: .92em; }
-  .share-heart .gift-note { font-size: .83em; margin-top: 12px; }
-  #last-gift { display: none; }
+  .share-heart .gift-note { font-size: .83em; margin-top: 10px; }
   .family-footer { font-size: .94em; }
-  #forget { font-size: .83em; }
+  #forget { font-size: .87em; }
+}
+@media (min-width: 901px) {
+  .family-log:has(#family-help[open]) { grid-template-columns: auto 1.6fr 1fr; }
+  #family-help[open] + #heart-log #last-gift { display: none; }
+}
+@media (max-width: 900px) {
+  .family-log { margin-top: 12px; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .group-choice { grid-column: 1/-1; }
+  #last-gift { display: none; }
+}
+@media (max-width: 739px) and (min-height: 481px), (max-width: 649px) {
+  .family-game { align-content: start; }
+  #family-play { max-width: 500px; }
+  .family-table { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  #family-board { margin: auto; max-width: 360px; height: clamp(174px, 24dvh, 270px); max-height: none; }
+  .member svg { width: clamp(42px, calc(12dvh - 45px), 84px); }
+  .gift { width: 11%; left: 44.5%; }
+  .family-game summary { padding-inline: 8px; font-size: .94em; }
+  .family-log:has([open]) { grid-template-columns: 1fr; }
+  .family-footer { margin-top: 2px; }
 }
 @media (max-width: 365px) {
   .group-choice { font-size: .85em; gap: 6px; }
-  .family-log { padding-inline: 6px; gap: 0; }
-  .family-game #clear-round { padding-inline: 5px; font-size: .89em; }
-  .family-game summary { padding-inline: 4px; }
   .family-game #switch-group { padding-inline: 5px; }
   .member p span { padding-inline: 0; }
   .family-game .choice button { font-size: .85em; }
   .heart-actions { gap: 6px; }
   #undo-heart { padding: 5px 8px; }
+}
+/* The shared header already names the game on short screens. */
+@media (max-height: 640px) {
+  .family-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .family-game { padding-block: 6px; }
+  .family-table { gap: 8px; }
+  .share-heart { padding: 9px 10px; }
+  .prompt { gap: 6px; }
+  .prompt svg { width: 36px; }
+  .choice { margin-top: 6px; }
+  .heart-actions { margin-top: 9px; }
+}
+@media (min-width: 650px) and (max-height: 480px) {
+  .family-table { align-items: start; }
+  #family-board { margin-top: 12px; height: 210px; max-height: none; }
 }
 .family.vn-larger .family-game { font-size: 1.25rem; }
 .vn-larger .family-game :is(button,a,summary) { min-height: 52px; }
