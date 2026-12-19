@@ -7,6 +7,12 @@
 .office-head h1 { font-size: clamp(28px, 4vw, 40px); }
 .office-head .soft { grid-column: 2; max-width: 62ch; }
 .office-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+nav.office-home { min-width: 0; gap: 4px 18px; }
+.office-home a { display: inline-flex; align-items: center; min-height: 46px; min-width: 44px; overflow-wrap: anywhere; text-underline-offset: .2em; }
+.office-home a:focus-visible { outline: 3px solid var(--sea); outline-offset: 2px; border-radius: 6px; }
+@media (max-width: 510px) {
+  nav.office-home { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 12px; justify-items: start; }
+}
 .office-note { min-height: 1.4em; color: var(--soft); }
 .office-note.bad { color: var(--wine, #7A1F3D); font-weight: 800; }
 .office .card { max-width: none; }
