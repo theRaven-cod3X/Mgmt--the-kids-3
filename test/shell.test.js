@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { AGES, MATCH, marsTopic, siteView, topicFor, viewFor, viewLink, returnStop } from '../crossroads/navigation.js';
+import { AGES, MATCH, marsTopic, siteView, topicFor, viewFor, viewLink, returnStop, ravenMap } from '../crossroads/navigation.js';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 const PAGES = ['crossroads/index.html', 'crossroads/roadmap.html', 'crossroads/map.html', 'crossroads/community.html', 'playground/kids.html', 'playground/teens.html', 'playground/shop.html', 'playground/community.html'];
@@ -352,4 +352,21 @@ test('Mars keeps the chosen topic across adult views and offers age-appropriate 
     '#seniors-constructor', '#adults-__proto__', '#adults-talk?to=elsewhere', '#seniors-shop/more']) {
     assert.equal(marsTopic(hash), '', hash);
   }
+});
+
+test('Raven stays on the native youth edition and only the catalogue supplies an adult project map', () => {
+  for (const age of ['', 'adults', 'seniors', 'constructor', 'kids', 'teens']) {
+    for (const base of ['malign.me', 'malign.tech']) {
+      assert.equal(ravenMap(base,age),'https://raven.' + base + '/');
+      assert.equal(ravenMap('www.' + base,age),'https://raven.' + base + '/');
+      assert.equal(ravenMap('shop.' + base,age),'https://raven.' + base + '/#ideas');
+    }
+    const youth = age === 'kids' ? 'me' : age === 'teens' ? 'tech' : '';
+    assert.equal(ravenMap('malign.io',age),'https://raven.malign.' + (youth || 'io') + '/');
+    assert.equal(ravenMap('malign.shop',age),'https://raven.malign.' + (youth || 'shop') + '/');
+    assert.equal(ravenMap('unknown.example',age),'https://raven.malign.' + (youth || 'io') + '/');
+  }
+  assert.ok(read('shop-adults/catalogue.html').includes('href="https://raven.gameoflife.digital/"'));
+  assert.ok(read('shop-adults/catalogue.js').includes("'raven.seniors.gameoflife.digital'"));
+  assert.match(read('playground/shell.js'),/const raven = bookshop \? null/);
 });

@@ -4,7 +4,7 @@
 // On top of that, the same for every site: the age switch (who's flying?), a short flight
 // between places, a flight map with Pip's ship where you are, and the credits.
 import { saucer } from './pip-help.js';
-import { AGES, MATCH, marsTopic, siteView, topicFor, viewFor, viewLink, returnStop } from './navigation.js';
+import { AGES, MATCH, marsTopic, siteView, topicFor, viewFor, viewLink, returnStop, ravenMap } from './navigation.js';
 
 const FAMILY = 'https://malign.io/family.html';
 const MUSIC = 'https://malign.io/music.html';
@@ -90,6 +90,10 @@ if (ownMap) {
     route.append(link);
   }
 }
+// Only the separately served adult catalogue supplies a map with adult topics.
+const raven = bookshop ? null : el('a', { href: ravenMap(location.hostname, age), rel: 'noreferrer',
+  title: 'Raven project map, roadmap and author' }, ['Raven map']);
+if (raven) route.append(raven);
 // Keep the page's actual anchors, including their host-specific destinations and later updates.
 // Only this presentation changes. The drawer never generates a destination from a label or fragment.
 const links = [...route.querySelectorAll('a')];
@@ -99,11 +103,11 @@ const heroStop = !native && links.find(a => a.href === GALLERY);
 const groups = [
   ['Play & create', ['Garden', 'Workshop', 'Game', 'Family', 'Shop', 'Books']],
   ['Meet & listen', ['Music', 'Heroes', 'Muses', 'Talk corner', 'Community']],
-  ['Find your way', ['Mars', 'Map', 'Journey']],
+  ['Find your way', ['Mars', 'Map', 'Journey', 'Raven map']],
 ];
 /** @type {Record<string, string>} */
 const pictures = { ...Object.fromEntries(PLACES.map(([, icon, name]) => [name, icon])),
-  Books: '📚', 'Talk corner': '💬', Game: '🎮' };
+  Books: '📚', 'Talk corner': '💬', Game: '🎮', 'Raven map': '🌌' };
 for (const [heading, labels] of groups) {
   const section = el('div', { class: 'vn-stops' }, [el('h3', {}, [heading])]);
   for (const name of labels) {
@@ -391,6 +395,11 @@ function showView() {
   // On Mars a change of view keeps the pending stop. Recompute it after Back and fragment changes.
   const topic = (home && marsTopic(location.hash)) || pageTopic;
   age = viewFor(native || shopView, page, location.hash);
+  const mapURL = ravenMap(location.hostname, age);
+  raven?.setAttribute('href', mapURL);
+  for (const link of document.querySelectorAll('a[data-raven-letter]')) {
+    if (link instanceof HTMLAnchorElement) link.href = new URL('author.html' + link.hash, mapURL).href;
+  }
   cls.toggle('vn-larger', age === 'seniors');
   const young = age === 'kids' || age === 'teens';
   const shop = route.querySelector('.vn-shop-label');
