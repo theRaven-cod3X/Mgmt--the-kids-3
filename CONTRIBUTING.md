@@ -2,20 +2,22 @@
 
 Welcome! 👋 This game belongs to everyone who plays it. You do not need to know how to code to help. Pick the path that fits you.
 
-## 🧒 If you are young (or new to all of this)
-- **Play, then tell us what you felt.** Was something confusing? Too easy? Lovely? Say it in **Discussions → Q&A**, in your own words.
-- **Vote in the polls** (Discussions → Polls). Every vote counts the same.
-- **Share a world you made** in Discussions → Show and tell (a screenshot of your mosaic).
-- If you are under 13, ask a grown-up to post for you: GitHub accounts are for 13 and over.
-- **Never post your real name, school, address, phone, photos or passwords.** Not even in a screenshot. Your nickname is enough.
+## Garden and workshop
 
-## 🙂 If you like helping but do not code
+Under 18? Try a puzzle in the [garden or workshop](README.md#-pips-places-on-earth). Draw where you expected a button to be. See if someone beside you can find it. The talk corners have questions you can choose without typing. Leave names, photos and screenshots off the internet. There is no need to create an account or post for someone else.
+
+## Adults
+
+To practise, [follow the example in the music room](https://github.com/theRaven-cod3X/The-forum/blob/main/COMMUNITY.md#from-the-music-room-to-a-useful-answer). It starts with a caption someone missed. Try describing the problem in one sentence, using a fictional example. Keep any reports free of player names, account details and private conversations.
+
+Use the following options where the GitHub features are available.
+
 - **Found a bug?** Open an issue with the *Something is broken* form. Say what you did, what you expected and what happened.
 - **Have an idea?** Start in Discussions → Ideas. Ideas that many people like become a poll, and then an issue.
-- **Speak a language?** The game speaks 35. None were written by native speakers. Open a *Translation fix* issue with the sentence and a better version. Missing sentences are listed by `node scripts/untranslated.mjs`.
+- **Speak a language?** The game speaks 35. Open a *Translation fix* issue with the sentence and a better version. Missing sentences are listed by `node scripts/untranslated.mjs`.
 - **Use a screen reader or a keyboard only?** Tell us where you get stuck: that is one of the most valuable reports we can get.
 
-## 🤓 If you code
+## 🤓 Adult developers
 - No dependencies, no build step: `git clone`, then `npm start` (Node 22.13+), open <http://localhost:8080>. `npm test` must stay green.
 - Read `docs/MANUAL.md` (sections 6 to 9) and `ai/ARCHITECTURE.md` for the map, and `ai/RULES.md` for the rules that never change (privacy, children, crypto, colours).
 - Small pull requests, one thing each, with a test when you change rules, the API or anything about security. Change what is stored? Update docs/MANUAL.md section 5 in the same pull request: players are promised exactly what is written there.
@@ -25,7 +27,8 @@ Welcome! 👋 This game belongs to everyone who plays it. You do not need to kno
 - Security problems go **privately** to the maintainers: see `SECURITY.md`. Never in a public issue.
 
 ## How decisions are made
-Questions, polls and flagged issues: see [GOVERNANCE.md](GOVERNANCE.md).
+
+[Follow the decision process](GOVERNANCE.md) · [Check the game rules](docs/README.md) · [Back to Pip](README.md#-help-pip)
 
 ## The licence
 By contributing you agree that your work is offered under the project's **AI GPL** draft ([LICENSING.md](LICENSING.md)): anyone may use it under any OSI-approved open-source licence, and the AGPL-3.0 applies when none is named.

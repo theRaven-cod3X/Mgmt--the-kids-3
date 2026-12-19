@@ -6,14 +6,32 @@ If you want to draw a world, start at [How to play](../README.md). If you are re
 
 | Step | Question | Open next |
 | --- | --- | --- |
-| 01 · Wallets | What does an address prove? | [Public wallet checks](../tools/wallets/README.md) and [custody](WALLETS.md) |
-| 02 · Testnet | What can I rehearse without a key? | [Three local exercises](TESTNET.md), [Neutron](NEUTRON.md) and [contract checks](../contracts/README.md) |
-| 03 · Bridge | Do the circulating and pending amounts add up? | [Ten-DKT example](../bridge/README.md) and [route decisions](BRIDGE.md) |
-| 04 · DAO | Who can propose, deliberate, vote and execute? | [Worked decision](DAO.md), [Charter](CHARTER.md) and [chain plan](CHAIN.md) |
-| 05 · Review | Which promises still need evidence? | [DAO review register](../meta/analysis/DAO-REVIEW.md) and [release approval](CHANGES-BY-VOTE.md) |
-| 06 · Community | How does an idea reach the right people? | [Participation](../GOVERNANCE.md), [community operations](../deploy/COMMUNITY.md) and [forum guide](https://github.com/theRaven-cod3X/The-forum) |
-| 07 · Pip | What happens after a prepared answer? | [Local language experiment](PIP-LLM.md), [voice and safety](PIP.md) and [operator guide](../deploy/PIP.md) |
-| 08 · READMEs | Where should a change be recorded? | [Repository front page](../README.md), [analysis index](../meta/README.md) and [agent reviews](../ai/agents/README.md). Return to [Wallets](WALLETS.md) for a change involving custody. |
+| 01 · Wallets | Who controls this address? | [Compare a role, address, chain and proof](../tools/wallets/README.md). Check [custody](WALLETS.md) separately. |
+| 02 · Testnet | What can we rehearse without value? | Start with the [local fixtures](TESTNET.md). Compare the [five contracts](../contracts/README.md) and [verify an unsigned plan](NEUTRON.md#verify-the-unsigned-files-offline) if the reviewed inputs are available. |
+| 03 · Bridge | Is every obligation covered? | [Count six cards once](../bridge/README.md#count-six-cards-once) and check what a [paused route](BRIDGE.md) still owes. |
+| 04 · DAO | Who decides? | Try the [caption proposal](DAO.md#a-worked-example). Compare the [Charter](CHARTER.md) with the [chain plan](CHAIN.md). |
+| 05 · DAO review | What is still unproven? | Check the [review register](../meta/analysis/DAO-REVIEW.md) and [release approval](CHANGES-BY-VOTE.md). Which decision needs a human? |
+| 06 · Community | Where does a question belong? | Follow the [music room example](https://github.com/theRaven-cod3X/The-forum/blob/main/COMMUNITY.md#from-the-music-room-to-a-useful-answer), [participation rules](../GOVERNANCE.md) and [operating guide](../deploy/COMMUNITY.md). |
+| 07 · Pip’s local model | Can Pip learn a safe follow-up? | [Read the five prepared cards](PIP-LLM.md#what-a-reader-can-try). Keep the experiment separate from [Pip’s public voice](PIP.md) and the [service](../deploy/PIP.md). |
+| 08 · READMEs | How does the next reader find their way? | Start at [the game](../README.md#-grown-ups-corner), check the [analysis index](../meta/README.md) and [agent reviews](../ai/agents/README.md), then [return to Wallets](WALLETS.md). |
+
+## Try a review without an account
+
+Use the repository root, Node.js 22.13 or newer and Python 3 for the wallet self-test. All four commands work offline with public examples. Stop at a discrepancy and record the step, what you expected and what you saw.
+
+```sh
+python3 -I -B tools/wallets/wallets.py selftest
+node scripts/dao-rehearsal.mjs
+node scripts/bridge-rehearsal.mjs
+node scripts/dao-proposal.mjs
+```
+
+1. Check that the wallet self-test passes. A real manifest still needs both readers, a separately approved fingerprint and independent evidence of who controls the treasury.
+2. Compare the two clocks for the same five contracts. The exercise uses recorded responses.
+3. Pause one bridge route in the example. Ten DKT remain due. A shortfall of one base unit must also stop the route.
+4. In the caption example, 12 yes, 8 no and 2 abstentions give 60% support. Compare that with the tie and low turnout. Take the fictional count to the [two clocks on the community worksheet](https://github.com/theRaven-cod3X/The-forum/blob/main/PROPOSALS.md#read-the-two-clocks).
+
+For a wording change, check the [public answer sequence](PIP-LLM.md) before trying the lesson in an authorized research workspace. The public game works on its own. Keep lab results and draft media private. Finish by [checking which wallet claims need proof](../tools/wallets/README.md).
 
 ## Other ways in
 

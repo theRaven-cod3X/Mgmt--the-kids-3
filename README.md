@@ -39,7 +39,7 @@ This page is for kids. Grown-ups, [your corner is at the bottom](#-grown-ups-cor
 | 🤝 meet my heroes | [Pip's heroes: the goal](#-pips-heroes-the-goal) |
 | 🌱 play in my garden or my workshop | [Pip's places on Earth](#-pips-places-on-earth) |
 | 🏅 collect quests | [Your quests](#-your-quests) |
-| 💡 share an idea or fix something | [Help Pip](#-help-pip) |
+| 💡 try an idea with someone beside me | [Help Pip](#-help-pip) |
 | 🤓 run the game on my computer | [For geeks](#-for-geeks-three-commands) |
 
 ---
@@ -63,7 +63,7 @@ Everything here is built around **one game: the Game of Life**.
 | **The main game** | **The same game, online** | **My other games** |
 |:-:|:-:|:-:|
 | <img src="docs/images/screen-start.png" width="200" alt="Choose Beep, a human or a bigger world. The main game against Beep is selected."> | <img src="docs/images/screen-door.png" width="200" alt="Choose a board. This device has no saved boards. A card explains how to unlock boards from the wider community."> | <img src="docs/images/screen-games.png" width="200" alt="Seven numbered games, including the AI and family quizzes, alongside the Game of Life."> |
-| You against **Beep** 🤖, the game's own AI. Every player can play it, and it stays on your device. | Boards from the whole world, drawn by other people or by AI players. This door opens for players who **register** and **agree to share** their games. | Pick any of my seven short games. Try the rocket flight or the 2+1 family quiz. You can play again from the menu. |
+| You against **Beep** 🤖, the game's own AI. Adults can play a private practice round on this device. | Boards from around the world, drawn by people or by AI players. This door opens for adults who **register** and **agree to share** their games. | Pick a short game. Try the rocket flight or the 2+1 family quiz. You can play again from the menu. |
 
 ## 🎮 How to play, in pictures
 
@@ -210,7 +210,7 @@ I hope they will all play together one day: draw a world, make a prophecy, and s
 
 ## 🌱 Pip's places on Earth
 
-Grown-ups play the game. Kids and teenagers have places of their own. They open on Christmas Day, keep nothing and send nothing.
+Grown-ups play the prediction game. Kids and teenagers have places of their own. Try a puzzle there without signing up.
 
 | Place | For | What you do there |
 |---|---|---|
@@ -220,9 +220,11 @@ Grown-ups play the game. Kids and teenagers have places of their own. They open 
 | 🛍️ **Pip's shop** · malign.shop | everyone | The shop's door. Each age has its own shop: **shop.malign.me** (kids) and **shop.malign.tech** (teenagers), where nobody pays and you turn an idea into a postcard, and **shop.gameoflife.digital** (grown-ups), with the books. |
 | 🐢 **Bigger and slower** · seniors.gameoflife.digital | seniors | The game with bigger words and squares and slower worlds. |
 
+**Looking for a place?** Open **Map** (*Mapa*). For the journey ahead, choose **Roadmap** (*Cesta*). For the ideas that connect us, look for **Project map** (*Mapa projektu*) or **Raven map**. The words in parentheses are Slovak.
+
 Short names lead each age home: **kids.**, **teens.**, **adults.** and **seniors.** in front of malign.io or malign.shop. A kid's or a teenager's name never leads to the grown-ups' site.
 
-The stickers belong to the garden and last until you close the page. Nobody counts them, and nothing asks you to come back. The forum and the guide for grown-ups say *opening soon* until they really run.
+The stickers belong to the garden and last until you close the page. Nobody counts them, and nothing asks you to come back. Grown-ups can read examples in the forum and the guide.
 
 ---
 
@@ -249,7 +251,7 @@ The game will live at **gameoflife.digital**. It speaks 35 languages and works o
 
 ## 🏅 Your quests
 
-Copy this list and tick what you have done. No prizes, just glory. ✨
+Pick any quest that fits you. You can skip the adult ones. Tick your favourites on paper. ✨
 
 **Level 1 · Hatchling 🥚**
 - [ ] I read this page to the end.
@@ -263,12 +265,12 @@ Copy this list and tick what you have done. No prizes, just glory. ✨
 - [ ] I held my finger on a button and read what it does.
 
 **Level 3 · Helper 🧹**
-- [ ] I found a spelling mistake and told Pip.
-- [ ] I checked the game in my own language.
-- [ ] I voted in a poll or asked a question.
+- [ ] I read a button out loud and drew a clearer one.
+- [ ] I checked a puzzle in my own language.
+- [ ] I tried a prepared question in my talk corner and guessed the next one.
 
-**Level 4 · Builder 🛠️**
-- [ ] I ran the game on a computer, with a grown-up.
+**Level 4 · Builder 🛠️** *(adult contributors, 18+)*
+- [ ] I ran the game on my computer.
 - [ ] I changed one colour and saw it change.
 - [ ] I sent my first pull request.
 
@@ -290,8 +292,8 @@ Draw this on the small square and wake it up. It walks! It is called a **glider*
 ## 🛡️ Stay safe
 
 > **How old do you need to be?**
-> - 🎮 **The game** is for players of **18 and over**. If you are younger, the game shows Santa flying me down to Earth and opens a door to my garden (under 13) or my workshop (13 to 17), and you can still do everything on this page with paper and a pencil.
-> - 🐙 **A GitHub account** is for people of **13 and over**. That is GitHub's rule. If you are younger, look and write here together with a grown-up, on their account.
+> - 🎮 **The game** is for players of **18 and over**. Under 13, visit my garden. At 13–17, try my workshop. You can also try the three rules on paper.
+> - 🐙 **Under 18?** Keep your ideas beside you. Draw on paper or try a prepared question. You do not need a GitHub account. Leave posts, polls and uploads to adults.
 
 > **Five promises** 🤞
 > 1. I never share my real name, my school, my address, my phone number or a photo of me. Not here, not in the game, not with Pip.
@@ -304,20 +306,17 @@ Draw this on the small square and wake it up. It walks! It is called a **glider*
 
 ## 💡 Help Pip
 
-You do not have to write code to help.
+Imagine Pip can’t find the way home. Draw a sign. Can someone beside you guess where it leads? Try a picture instead of a word. Keep your drawing with you.
 
-- 🗳️ **Polls and questions.** Big choices are made together. See [how we decide](GOVERNANCE.md).
-- 🐞 **Found something broken?** [Tell us](../../issues/new/choose). Pick the form that fits: a bug, a translation, or something that is hard to use.
-- 🌍 **Speak another language?** Many sentences still wait for a translation. Run `node scripts/untranslated.mjs` to see which.
-- 🎨 **Like drawing?** Draw a new friend for me on paper and describe it in an idea.
-
-Everything about helping is in [CONTRIBUTING](CONTRIBUTING.md). Kids are always welcome.
+- **Under 13** · [Choose a question in the garden](https://malign.me/kids-talk.html).
+- **13–17** · [Try both sides of an idea in the workshop](https://malign.tech/teens-talk.html).
+- **18+** · [Report a problem, improve a translation or suggest a change](CONTRIBUTING.md#adults). Use made-up examples and leave private details out.
 
 ---
 
 ## 🤓 For geeks: three commands
 
-You need [Node.js](https://nodejs.org) 22.13 or newer. Nothing else to install.
+**Adult contributors** · You need [Node.js](https://nodejs.org) 22.13 or newer. Nothing else to install.
 
 ```bash
 git clone https://github.com/theRaven-cod3X/mgmt--the-kids-3.git
@@ -333,7 +332,7 @@ The game is plain web files and one small server. No build step, no outside libr
 
 ## 🎓 Grown-ups' corner
 
-**[Open the maintainer guide](docs/README.md)** for an eight-step tour. Begin with [wallet verification](tools/wallets/README.md), try [testnet exercises](docs/TESTNET.md), balance the [bridge example](bridge/README.md), follow [a DAO decision](docs/DAO.md) and [review its evidence](meta/analysis/DAO-REVIEW.md). Finish with [community proposals](GOVERNANCE.md) and [Pip’s local language experiment](docs/PIP-LLM.md). These exercises need no real funds.
+**[Follow the eight stops in the maintainer guide](docs/README.md#follow-one-complete-review).** This repository holds the game rules, the code that runs them and the tests. For a five-minute exercise, run `node scripts/dao-proposal.mjs` here. Try explaining why the same question can pass, tie or miss turnout. Compare the [worked example](docs/DAO.md#a-worked-example) with the [adult discussion worksheet](https://github.com/theRaven-cod3X/The-forum/blob/main/PROPOSALS.md#read-the-two-clocks). No login, funds or actual ballot are involved.
 
 - 📘 **[The manual](docs/MANUAL.md)**: how the game works, what it keeps, how to run it, how it is built.
 - 📖 **[The handbook](docs/HANDBOOK.md)**: every button, explained.
@@ -341,12 +340,12 @@ The game is plain web files and one small server. No build step, no outside libr
 - ⚑ **Reports.** Any world in the public gallery and any nickname shown to others can be reported, as the EU's Digital Services Act asks (Art. 16). The reporter gets a receipt number (`R-` and eight letters), and three different reporters hide the item until the owner has looked. How it works: [the manual, section 7](docs/MANUAL.md#reports-notice-and-action).
 - ⌨️ **Keyboard, screen readers, seniors.** Every board and round can be played with the keyboard alone, and screen readers hear each square and how a running world is doing. **Bigger and slower** (in Settings, or [gameoflife.digital/?slow=1](https://gameoflife.digital/?slow=1)) makes everything larger and calmer.
 - 🐀 **Pip's twelve stations.** A sticker book in the game, one station for each stage of [the roadmap](docs/roadmap/ROADMAP.md). Stickers are earned by what a world did, never by anything about the player, and they stay on the device.
-- 🎯 **One main game.** The Game of Life against Beep is the main game: every player can play it and it stays on the device. Playing against boards from the whole world, drawn by other people or by AI players, is for players who signed in and agreed to share their games. Boards made on the same device stay open to everyone on it. The other small games are extras.
+- 🎯 **One main game.** Adults can play the Game of Life against Beep on their own device. Playing against boards from the whole world, drawn by other people or by AI players, is for players who signed in and agreed to share their games. Boards made on the same device stay open to everyone on it. The other small games are extras.
 - 🔲 **Codes.** The page [`/codes.html`](public/codes.html) makes a QR code that carries its own identifier, which book it is (chosen from the catalogue, never a typed title), place, quality and the price the quality sets, and reads one back. Nothing is sent anywhere and no database is asked; the place is whatever you type, never where the device is. For many at once: `node scripts/tags.mjs --count 10 --book gaia`. A code can be copied, so it says what a thing is, not who owns it. It is a tool for grown-ups and nothing can be bought with it.
 - 🧒 **Age.** The game is for adults: 18 and over. So are its crypto features: *your crypto wallet, your funds, your fun. Don't use crypto if you are a newbie or a kid.*
 - 🤝 **Taking part.** [Contributing](CONTRIBUTING.md) · [How we decide](GOVERNANCE.md) · [The DAO's Charter](docs/CHARTER.md) · [The chain](docs/CHAIN.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [Security](SECURITY.md) · [Licence](LICENSING.md)
 - 🖥️ **Running your own server.** [A Hostinger VPS, step by step](deploy/HOSTINGER.md).
-- 🗣️ **Community.** The forum and the guide (the wiki with the Charter) are for adults. Until they run, every Community page says *opening soon*.
+- 🗣️ **Community.** The [forum and guide previews](public/community.html#proposal) are for adults. The sample discussions have no live posts or votes.
 - 📊 **Business and product.** The analysis of each site, readiness scores, the gaps and a SWOT live in [`meta/`](meta/README.md).
 - 🤖 **For AI helpers.** Start with [README-AI.md](README-AI.md) and the [`ai/`](ai/) folder.
 
