@@ -19,7 +19,7 @@ import { mountFilm } from './film.js';
 import { HEROES, artSvg } from './hero-art.js';
 import { filmArt } from './film-art.js';
 import { icon, groupNavigation, roadmapLink, locationLabel, paintMusic, showPersistence, trapTab } from './stage.js';
-import { mountPractice } from './practice.js';
+import { mountPractice, PracticeRound } from './practice.js';
 import { sound } from './sound.js';
 import { publicIdentity, eligible, publication, shareMessage, reviewDialog } from './share.js';
 import { handleFor } from './handle.js';
@@ -1014,6 +1014,8 @@ let galleryKinds = []; // the gallery's filters: 'crypto', 'public', 'device'; n
 let firstRun = false; // true while a first-time visitor is choosing a language
 let choosing = false; // a fragment or a new tab cannot open the list of local players
 let practiceAllowed = false; // valid only while this practice page stays open
+/** @type {PracticeRound | null} Retain the drawing during presentation changes on the same page. */
+let practiceRound = null;
 let disposePage = () => {};
 const returning = store.creditsSeen(); // completing the film does not make this a return visit
 let bookPage = 0; // the page open in the little book
@@ -1109,6 +1111,27 @@ function status(route) {
 /** @param {Event} event */
 function reopenLanguages(event) {
   if (event instanceof MouseEvent && (event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)) return;
+  // A hash change settles an active world. Keep the picker on the current board.
+  if (shown === 'play' || shown === 'practice' && practiceAllowed) {
+    event.preventDefault();
+    event.stopPropagation();
+    shutMenus();
+    const dialog = document.createElement('dialog');
+    dialog.className = 'language-overlay';
+    dialog.setAttribute('aria-labelledby', 'language-title');
+    dialog.addEventListener('close', () => {
+      dialog.remove();
+      gearButton()?.focus({ preventScroll: true });
+    }, { once: true });
+    const picker = languagePicker({ firstRun: false, calm, choose: code => {
+      dialog.close();
+      chooseLanguage(code);
+    } });
+    dialog.append(button(t('Close'), () => dialog.close()), picker);
+    view.append(dialog);
+    dialog.showModal();
+    return;
+  }
   const picker = view.querySelector('.lingo');
   if (picker) {
     event.preventDefault();
@@ -1295,7 +1318,7 @@ function toggleSlow() {
   paintSettings();
   announce(store.slow() ? t('Bigger and slower is on.') : t('Bigger and slower is off.'));
 }
-// The settings card is built once and sits outside the bar, so redrawing the bar never closes it.
+// Keep the card while the bar redraws. Its labels belong to one language only.
 /** @type {HTMLElement | null} */
 let settings = null;
 function settingsCard() {
@@ -1466,8 +1489,19 @@ function openFilm(first = false) {
 let guideOnArrival = false;
 /** @param {string} code */
 function chooseLanguage(code) {
+  if (code !== language()) {
+    settings?.remove();
+    settings = null;
+  }
   setLanguage(code); store.setLanguage(code);
-  if (!firstRun) return render();
+  if (!firstRun) {
+    shutMenus();
+    render();
+    const heading = document.getElementById('language-title');
+    if (heading) { view.scrollTop = 0; heading.focus({ preventScroll: true }); }
+    else gearButton()?.focus({ preventScroll: true });
+    return;
+  }
   firstRun = false; guideOnArrival = true;
   replacePage('home');
 }
@@ -1714,7 +1748,8 @@ const pages = {
       practiceAllowed = true; turnPage();
     }, true);
     const host = el('div', { class: 'practice-host' });
-    disposePage = mountPractice(host, { choose: choosePlayer, create: () => go('new'), home });
+    practiceRound ??= new PracticeRound();
+    disposePage = mountPractice(host, { choose: choosePlayer, create: () => go('new'), home }, practiceRound);
     return host;
   },
 
@@ -3751,7 +3786,7 @@ function render() {
   if (route !== 'who') choosing = false;
   if (route !== 'language') firstRun = false;
   else if (!store.language() && store.creditsSeen()) firstRun = true;
-  if (route !== 'practice') practiceAllowed = false;
+  if (route !== 'practice') { practiceAllowed = false; practiceRound = null; }
   if (route === 'pip') {
     youngDoor ||= 'both';
     draft = null; answer = null; welcoming = null;

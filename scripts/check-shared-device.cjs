@@ -125,7 +125,28 @@ async function check(browser) {
       await page.locator('#hud .arrow.next.ready').click();
     }
     await view.locator('.forecast-choice').last().click();
-    await page.locator('#hud .forecast-play').click();
+    // Pause before a short-lived pattern can finish. Picking a language must never
+    // settle the game by leaving #play, even when the choice is outside the quick list.
+    await page.locator('#hud .forecast-play').evaluate(play => {
+      play.click();
+      document.querySelector('#hud .playpad').click();
+    });
+    await view.getByText('Paused', { exact: true }).waitFor();
+    const before = await page.evaluate(async () => (await import('./store.js')).store.current().games.length);
+    await page.locator('.gear').click();
+    await page.locator('#nav .lang-menu summary').click();
+    await page.locator('#nav .lang-list a[href="#language"]').click();
+    await view.locator('dialog[open] [data-group="Slavic"]').click();
+    await view.locator('dialog[open] [data-language="sk"]').click();
+    assert.equal(new URL(page.url()).hash, '#play');
+    assert.equal(await page.locator('html').getAttribute('lang'), 'sk');
+    assert.equal(await view.locator('.run-stats').count(), 1);
+    await page.locator('.gear').click();
+    await page.locator('#nav .lang-menu summary').click();
+    await page.locator('#nav .lang-list button[lang="en"]').click();
+    await view.getByText('Paused', { exact: true }).waitFor();
+    assert.equal(await page.evaluate(async () => (await import('./store.js')).store.current().games.length), before);
+    await page.locator('#hud .playpad').click();
     await view.locator('.round-outcome').waitFor();
     assert.equal(await view.locator('.share-open').count(), 0);
     const result = await page.evaluate(async () => {

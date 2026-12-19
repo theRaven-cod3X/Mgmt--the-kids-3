@@ -55,9 +55,9 @@ function element(tag, style, text = '') {
 /**
  * @param {HTMLElement} host
  * @param {{choose: () => void, create: () => void, home: () => void}} exits
+ * @param {PracticeRound} [round] Only reused for a redraw of this same practice page.
  */
-export function mountPractice(host, { choose, create, home }) {
-  const round = new PracticeRound();
+export function mountPractice(host, { choose, create, home }, round = new PracticeRound()) {
   const events = new AbortController();
   const { signal } = events;
   let cursor = 0, timer = 0;
@@ -133,13 +133,6 @@ export function mountPractice(host, { choose, create, home }) {
     }
     const run = round.play();
     if (!run) return;
-    const advance = () => {
-      if (document.documentElement.matches('.calm, .slow') || matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        while (!run.done) run.tick();
-      }
-      paint();
-      if (!run.done) timer = window.setTimeout(() => { run.tick(); advance(); }, 180);
-    };
     advance();
     // On a short screen the drawing may have scrolled away while the player was deciding.
     play.scrollIntoView({ block: 'end' });
@@ -148,6 +141,15 @@ export function mountPractice(host, { choose, create, home }) {
   controls.append(instruction, result, choices, counter, play);
   const actions = element('div', 'practice-actions');
   actions.append(button(t('Choose player'), choose), button(t('New player'), create), button(t('Home'), home));
+
+  function advance() {
+    const run = round.run;
+    if (run && (document.documentElement.matches('.calm, .slow') || matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+      while (!run.done) run.tick();
+    }
+    paint();
+    if (run && !run.done) timer = window.setTimeout(() => { run.tick(); advance(); }, 180);
+  }
 
   function paint() {
     const { run, guess, drawing } = round;
@@ -172,7 +174,7 @@ export function mountPractice(host, { choose, create, home }) {
     }
   }
 
-  paint();
+  advance();
   section.append(header, picture, controls, actions);
   host.replaceChildren(section);
   return () => {
