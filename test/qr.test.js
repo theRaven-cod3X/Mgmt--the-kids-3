@@ -5,6 +5,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { qrCode, qrSvg, capacity, errorCorrection, formatBits, versionBits } from '../public/qr.js';
+import { saveInviteQr } from '../public/invite-qr.js';
+import { publicLink } from '../public/invite-code.js';
 import { newId, newTag, cleanTag, packTag, tagLink, readTag, nftMetadata, priceText, checkSignature, signedText, PRINT_LEVELS, SIGNED_EDITION, TAG_LIMITS } from '../public/tags.js';
 import { parseNumbers, prepareBatch, signBatch, recordBatch } from '../scripts/sign-tags.mjs';
 // One signed book, the three steps in one go: the owner signs (his key), the server records (public key only).
@@ -139,6 +141,43 @@ test('every version at every level reads back to the text that went in', () => {
     const back = read(code);
     assert.deepEqual([back.version, back.level, back.mask, back.text], [version, level, code.mask, text]);
   }
+});
+
+test('the invitation canvas reads back as the same board with a four-module border', async t => {
+  const payload = publicLink({ game: 'comet', seed: 42 });
+  const dark = new Set();
+  let scale = 0, clicked = false, removed = false;
+  const paint = {
+    fillRect(x, y, w, h) {
+      if (this.fillStyle === '#fff') {
+        assert.deepEqual([x, y, w, h], [0, 0, canvas.width, canvas.height]);
+        return;
+      }
+      assert.equal(this.fillStyle, '#000');
+      scale ||= w;
+      assert.ok(scale > 0 && w === scale && h === scale && !(x % scale || y % scale));
+      assert.ok(x >= 4 * scale && y >= 4 * scale && x + w <= canvas.width - 4 * scale && y + h <= canvas.height - 4 * scale);
+      dark.add((x / scale - 4) + ',' + (y / scale - 4));
+    },
+  };
+  const canvas = {
+    getContext: () => paint,
+    toBlob(done, type) { assert.equal(type, 'image/png'); done(new Blob([], {type})); },
+  };
+  const link = { click() { clicked = true; }, remove() { removed = true; } };
+  globalThis.document = { createElement: name => ({canvas, a:link})[name], body: { append(a) { assert.equal(a, link); } } };
+  t.after(() => { delete globalThis.document; });
+  t.mock.method(URL, 'createObjectURL', () => 'blob:local');
+  const revoke = t.mock.method(URL, 'revokeObjectURL', () => {});
+  const later = t.mock.method(globalThis, 'setTimeout', () => {});
+  await saveInviteQr(payload);
+  assert.ok(clicked && removed && scale);
+  assert.equal(link.download, 'pip-invitation.png');
+  assert.equal(canvas.width, canvas.height);
+  const size = canvas.width / scale - 8;
+  assert.equal(read({size, dark: (x, y) => dark.has(x + ',' + y)}).text, payload);
+  later.mock.calls[0].arguments[0]();
+  assert.deepEqual(revoke.mock.calls[0].arguments, [link.href]);
 });
 
 test('all eight masks, any language, and the empty text', () => {
