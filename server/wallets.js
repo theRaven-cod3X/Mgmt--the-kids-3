@@ -217,7 +217,7 @@ export function loadWallets(file, { pin = WALLETS_SHA256, warn = (m) => console.
   const r = checkWallets(data);
   if (!r.ok) throw new Error(`Wallet file was refused: ${r.why}`);
   const sha256 = fingerprintOf(bytes);
-  if (!pin) { warn(`Wallet file is not published: WALLETS_SHA256 in public/config.js is empty. Put  export const WALLETS_SHA256 = '${sha256}';  there and commit it.`); return null; }
+  if (!pin) { warn('Wallet file is not published: WALLETS_SHA256 is empty. Independent review is required.'); return null; }
   if (pin.toLowerCase() !== sha256) { warn('Wallet file is not published: its digest differs from WALLETS_SHA256.'); return null; }
   return { ...r, sha256 };
 }

@@ -303,6 +303,41 @@ print(json.dumps([chains.address_of("tron", chains.derive(seed, "tron", a).publi
     assert.match(same.stderr, /each vault needs its own words/);
   });
 
+  test('both public readers compare the exact bytes without installing or authorizing a pin', () => {
+    const file = path.join(out, 'wallets-public.json');
+    const bytes = readFileSync(file);
+    const digest = sha256(bytes).toString('hex');
+    const changed = path.join(dir, 'reformatted.json');
+    writeFileSync(changed, Buffer.concat([bytes, Buffer.from('\n')]));
+    const flag = '--expected-sha256';
+    const web = args => spawnSync(process.execPath, ['scripts/check-wallets.mjs', ...args], { encoding: 'utf8' });
+    for (const read of [args => run(['verify', ...args]), web]) {
+      const match = read([file, flag, digest.toUpperCase()]);
+      ok(match);
+      assert.match(match.stdout, /Expected SHA-256 matches/);
+      assert.match(match.stdout, /Treasury custody requires independent evidence/);
+      assert.ok(match.stdout.includes(digest));
+      assert.doesNotMatch(match.stdout, /export const WALLETS_SHA256/);
+      const wrong = read([changed, flag, digest]);
+      assert.equal(wrong.status, 1);
+      assert.match(wrong.stderr, /differs from the expected SHA-256/);
+      assert.equal(wrong.stdout, '');
+      for (const bad of ['', 'a'.repeat(63), 'z'.repeat(64), digest + '\n']) {
+        assert.equal(read([file, flag, bad]).status, 2);
+      }
+      assert.equal(read([file, flag, digest, flag, digest]).status, 2);
+      assert.equal(read([file, changed, flag, digest]).status, 2);
+    }
+    const report = web([file, flag, digest, '--require-pin']);
+    assert.equal(report.status, 1);
+    assert.match(report.stdout, /16 proofs verified\. 4 address only/);
+    assert.match(report.stdout, /Unpinned\. Publication is disabled/);
+    const both = run(['verify', file, changed]);
+    ok(both);
+    assert.ok(both.stdout.includes(digest) && both.stdout.includes(sha256(readFileSync(changed)).toString('hex')));
+    assert.deepEqual(readFileSync(file), bytes);
+  });
+
   test('genesis keeps treasury custody independent of every listed public role and separates draft mode', () => {
     const file = path.join(out, 'wallets-public.json');
     const args = ['genesis', file, '--prefix', 'dukat', '--treasury-holder'];
@@ -319,6 +354,7 @@ print(json.dumps([chains.address_of("tron", chains.derive(seed, "tron", a).publi
     const independent = bech32Encode('dukat', new Array(32).fill(11));
     const separate = run([...args, independent]);
     ok(separate);
+    assert.match(separate.stderr, /custody is unverified/);
     assert.equal(JSON.parse(separate.stdout).allocations[0].address, independent);
     assert.notEqual(run([...args, independent, '--single-key-treasury']).status, 0);
     // A valid checksum around the wrong number of payload bits is not a valid account.

@@ -217,8 +217,8 @@ def wait_for_game(dry, wallets):
             say(f'    the game publishes {count} public wallets at /api/dao/wallets')
         except urllib.error.HTTPError:
             # The game publishes the file only when its SHA-256 is WALLETS_SHA256 in public/config.js (in the repository).
-            say('    the wallets are installed but not published yet: commit the WALLETS_SHA256 line that')
-            say('    scripts/check-wallets.mjs printed above, let it deploy, and they appear at /api/dao/wallets.')
+            say('    wallet publication was not confirmed. Check the reviewed WALLETS_SHA256 and the service.')
+            say('    Keep the pin unchanged pending independent review. See docs/WALLETS.md.')
 
 
 def first(names):

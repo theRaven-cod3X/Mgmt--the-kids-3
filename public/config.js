@@ -90,8 +90,8 @@ export const SIGN_PUBLIC_KEY = null;
 // The SHA-256 of the DAO's public wallet file (wallets-public.json, made offline by tools/wallets/wallets.py), as
 // sha256sum prints it. The server publishes the file only when its bytes have this fingerprint, so an address changed
 // on the server alone is never shown to donors: the proof inside each entry shows a key exists, this line shows the
-// project published it. Anyone can compare it with the file at /api/dao/wallets. Empty until the owner's ceremony;
-// then he pastes the line that  node scripts/check-wallets.mjs wallets-public.json  prints, and commits it.
+// project published it. Keep this empty until an independent fingerprint and custody review.
+// A separately approved release is required to publish a pin. See docs/WALLETS.md.
 /** @type {string | null} */
 export const WALLETS_SHA256 = null;
 export const COSMOS_CHAIN_ID = 'cosmoshub-4';

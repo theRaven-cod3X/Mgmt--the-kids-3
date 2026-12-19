@@ -173,12 +173,18 @@ def shared_keys(wallets):
     return [k for k, v in owners.items() if len(v) > 1]
 
 
-def load(path):
+def read_public(path):
+    """Keep the original bytes with the parsed copy so a check never reopens the file."""
     try:
-        with open(path, "r", encoding="utf-8") as f:
-            return json.load(f)
+        with open(path, "rb") as f:
+            raw = f.read()
+        return json.loads(raw.decode("utf-8")), raw
     except (OSError, ValueError):
-        raise ManifestError("cannot read " + path + " as JSON") from None
+        raise ManifestError("cannot read the public manifest as JSON") from None
+
+
+def load(path):
+    return read_public(path)[0]
 
 
 def merge(manifests):

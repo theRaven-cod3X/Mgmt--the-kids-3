@@ -22,6 +22,21 @@ node scripts/check-wallets.mjs "$PUBLIC_MANIFEST"
 
 The first command catches offline format and proof mistakes. The second applies the narrower web publication policy. Stop if either check fails. A successful check alone cannot authorize publication.
 
+### Match an independent fingerprint
+
+Ask a second custodian to provide the reviewed public file’s SHA-256 through the agreed independent channel. Put that public digest in `EXPECTED_SHA256`. Computing an expected digest from the candidate itself only rehearses the comparison.
+
+```sh
+python3 -I -B tools/wallets/wallets.py verify "$PUBLIC_MANIFEST" --expected-sha256 "$EXPECTED_SHA256"
+node scripts/check-wallets.mjs "$PUBLIC_MANIFEST" --expected-sha256 "$EXPECTED_SHA256"
+```
+
+Each command checks one file and uses the same bytes for the fingerprint and the proofs. A changed newline matters. A wrong digest fails even if the addresses and signatures are valid. Both tools still support a rehearsal without that option. Python also accepts multiple files when comparing no external digest.
+
+For a **publication check**, add `--require-pin` to the Node command. It fails unless the reviewed repository already pins these exact bytes. A supplied digest cannot substitute for the pin. Neither command changes the file, the repository or a service.
+
+To check custody, independently compare the proposed holder with the reviewed timelock configuration and its sole execution authority, or verify the actual multisig membership and threshold. Record the network, height, approved policy and result in the private review record. A different prefix, a proof or a match with the supplied digest cannot establish who controls a holder. Treat `timelock-or-multisig` in a draft allocation as the intended role until that review is complete.
+
 | Role | Allowed routes | Review question |
 | --- | --- | --- |
 | Community treasury | Cosmos, Ethereum, BNB, Solana, Bitcoin, Tron | Who controls changes independently of the founder? |
