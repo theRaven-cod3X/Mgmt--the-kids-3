@@ -22,6 +22,8 @@ export function seniorLink(to, origin) {
   } else if (to.href === 'https://shop.gameoflife.digital/') {
     to.search = '?slow=1';
   } else if (to.origin === origin) {
+    // Change the reading link, never a printed code, existing query or signed destination.
+    if (to.pathname === '/codes.html' && !to.search && !to.hash) to.search = '?slow=1';
     if (/^\/(forum|wiki)\.html$/.test(to.pathname)) {
       to.searchParams.set('slow', '1');
       if (!to.hash) to.hash = 'seniors';
