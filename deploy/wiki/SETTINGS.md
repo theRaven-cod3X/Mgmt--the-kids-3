@@ -1,5 +1,7 @@
 # The wiki's settings, in plain words
 
+[Community operations](../COMMUNITY.md) · [Adult participation](../../GOVERNANCE.md) · [Project guide](../../docs/README.md)
+
 `LocalSettings.template.php` in this folder is the wiki's whole configuration. `deploy/community-setup.sh` fills in
 the secrets on the server and writes `/etc/wiki/LocalSettings.php`. Change the template here, then run the script
 again. The guide for the whole community home is `deploy/COMMUNITY.md`.

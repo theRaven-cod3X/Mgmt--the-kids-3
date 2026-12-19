@@ -1,5 +1,11 @@
 # The community home: forum and wiki
 
+## Review path · 19 December 2026
+
+The public community guide explains how to turn an adult discussion into a proposal. A sample or poll does not authorize implementation. Keep the youth talk pages local, the adult preview clearly marked, and real services closed until independently verified. Before enabling any service, confirm that the larger adult view, keyboard return path, account erasure and rollback work.
+
+[DAO review](../analysis/DAO-REVIEW.md) · [Hosting brief](../hosting/BRIEF.md) · [Analysis index](../README.md)
+
 *The 16 December 2026 review describes proposed changes. The 15 December assessment below stands pending live verification.*
 
 **Readiness on 15 December: 3.5 / 10** (3 in the morning; *opening soon* on every Community page is built). Criteria for 10 are in [READINESS.md](../analysis/READINESS.md).

@@ -1,5 +1,11 @@
 # The community home: a forum and a wiki, next to the game
 
+## Before anyone follows a live link
+
+Keep public previews available separately from the adult forum and guide. An age shortcut chooses a presentation. It provides no authorization. Test the youth garden and workshop as direct paths and from the shop, a new tab, history and refresh. Each stays local, including its prepared questions. Keep uploads disabled. Check adult account erasure, session expiry, moderation, retention and restore before opening either service.
+
+[Public participation](../GOVERNANCE.md) · [DAO roles](../docs/DAO.md) · [Wiki configuration](wiki/SETTINGS.md) · [Privacy checks](../docs/IDENTITY.md) · [Return to project guide](../docs/README.md)
+
 This guide puts the game's community on the same Hostinger VPS as the game:
 
 | Address | What | Software |

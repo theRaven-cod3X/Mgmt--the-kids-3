@@ -1,5 +1,7 @@
 # Brief for the hosting assistant
 
+[Hosting baseline](README.md) · [DAO review](../analysis/DAO-REVIEW.md) · [Analysis index](../README.md)
+
 Paste this into Hostinger's AI assistant (or give it to whoever sets up the server). It does not hold a secret.
 
 ---
