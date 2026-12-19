@@ -22,9 +22,9 @@ function ethWallet() {
 }
 const ONE = newPass(), FAMILY = newPass(), TAYO = newPass(), owner = ethWallet();
 
-async function bookServer({ passes = new Map([[passHash(ONE), { uses: 1, book: null }], [passHash(FAMILY), { uses: 50, book: null }], [passHash(TAYO), { uses: 0, book: 'tayo' }]]), mintsDailyCap = 500, office = createOffice({ dbPath: ':memory:' }), mintCheck = /** @type {import('../server/book-chain.js').MintCheck | null} */ (null) } = {}) {
+async function bookServer({ passes = new Map([[passHash(ONE), { uses: 1, book: null }], [passHash(FAMILY), { uses: 50, book: null }], [passHash(TAYO), { uses: 0, book: 'tayo' }]]), mintsDailyCap = 500, office = createOffice({ dbPath: ':memory:' }), mintCheck = /** @type {import('../server/book-chain.js').MintCheck | null} */ (null), booksDir = /** @type {string | null} */ (null) } = {}) {
   const store = createSqliteStore({ dbPath: ':memory:' });
-  const server = createServer({ store, pipWriter: null, pipChat: null, nicknames: undefined, officeDomain: 'gameoflife.digital', owners: [owner.address], bookPasses: passes, mintsDailyCap, office, mintCheck });
+  const server = createServer({ store, pipWriter: null, pipChat: null, nicknames: undefined, officeDomain: 'gameoflife.digital', owners: [owner.address], bookPasses: passes, mintsDailyCap, office, mintCheck, booksDir });
   await new Promise((resolve) => server.listen(0, () => resolve(null)));
   const base = `http://localhost:${/** @type {import('node:net').AddressInfo} */ (server.address()).port}/api`;
   /** @param {string} method @param {string} p @param {unknown} [body] @param {string} [token] */
@@ -273,4 +273,30 @@ test('kids’ and teenagers’ pages never reach the book NFTs', () => {
   assert.doesNotMatch(page, /gol\.profiles|localStorage|sessionStorage/);
   assert.match(page, /adultVisit\(confirmAge, \(signal\) => \{\s+walletBox\.replaceChildren\(nftCard\(signal\)\)/);
   assert.ok(!/seed phrase|private key|mnemonic/i.test(page.replace(/never ask for your keys or seed words/i, '')), 'never asks for keys or seeds');
+});
+
+test('an access code opens its own book as a PDF from the private folder; a copy that does not match its fingerprint is held back', async () => {
+  const dir = mkdtempSync(path.join(os.tmpdir(), 'books-'));
+  const pdf = Buffer.from('%PDF-1.4\n% a stand-in book for this test\n%%EOF\n');
+  writeFileSync(path.join(dir, 'tayo.pdf'), pdf);
+  writeFileSync(path.join(dir, 'pip-christmas.pdf'), pdf); // not the fingerprinted copy
+  const t = await bookServer({ booksDir: dir });
+  const base = (await t.call('GET', '/books')).body;
+  try {
+    assert.equal(base.books.find((/** @type {{ key: string }} */ b) => b.key === 'tayo').readable, true);
+    assert.equal(base.books.find((/** @type {{ key: string }} */ b) => b.key === 'gaia').readable, false);
+    const read = (/** @type {unknown} */ body) => t.call('POST', '/books/read', body);
+    const ok = await read({ pass: TAYO.toLowerCase(), book: 'gaia' });
+    assert.equal(ok.status, 200, 'the code opens its own book, whichever was picked');
+    assert.match(ok.type, /^application\/pdf/);
+    assert.equal(ok.text, pdf.toString());
+    assert.equal((await read({ pass: 'AAAAA-BBBBB-CCCCC-DDDDD' })).status, 403);
+    assert.equal((await read({ pass: FAMILY })).status, 400, 'an any-book code needs a book chosen');
+    assert.equal((await read({ pass: FAMILY, book: 'gaia' })).status, 404, 'a book whose file is not on the server');
+    assert.equal((await read({ pass: FAMILY, book: '../etc/passwd' })).status, 400, 'only a key from the catalogue names a file');
+    assert.equal((await read({ pass: FAMILY, book: 'pip-christmas' })).status, 503, 'a copy that is not the fingerprinted one is held back');
+    assert.equal(t.office.mints.passUsed(passHash(TAYO)), 0, 'reading uses none of the code’s NFT uses');
+  } finally { await t.close(); }
+  const none = await bookServer();
+  try { assert.equal((await none.call('POST', '/books/read', { pass: TAYO })).status, 404, 'no private folder: nothing to read'); } finally { await none.close(); }
 });

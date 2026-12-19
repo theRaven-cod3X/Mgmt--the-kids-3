@@ -16,12 +16,13 @@ import { tmpdir } from 'node:os';
 import net from 'node:net';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { gunzipSync } from 'node:zlib';
+import { gunzipSync, gzipSync } from 'node:zlib';
 
 const REPO = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const DEPLOY = path.join(REPO, 'deploy', 'game-deploy.sh');
 const BACKUP = path.join(REPO, 'deploy', 'game-backup.sh');
 const SETUP = path.join(REPO, 'deploy', 'vps-setup.sh');
+const FETCH = path.join(REPO, 'deploy', 'fetch-backup.sh');
 
 const has = (tool) => process.platform !== 'win32' && spawnSync('bash', ['-c', `command -v ${tool}`], { stdio: 'ignore' }).status === 0;
 // The scripts are written for the bash on the server (5.x). An old bash, such as the 3.2 that macOS ships, lacks what they use.
@@ -639,10 +640,17 @@ describe('the deploy scripts themselves', { skip: noBash }, () => {
   const meaningful = (text) => text.split('\n').filter((line) => line.trim() && !line.trim().startsWith('#'));
 
   test('every script is valid bash', () => {
-    for (const file of [DEPLOY, BACKUP, SETUP]) {
+    for (const file of [DEPLOY, BACKUP, SETUP, FETCH]) {
       const done = spawnSync('bash', ['-n', file], { encoding: 'utf8' });
       assert.equal(done.status, 0, `${file}: ${done.stderr}`);
     }
+  });
+
+  test('fail2ban watches every SSH port and changes no SSH setting', () => {
+    const done = helper('render_fail2ban 22,2222');
+    assert.equal(done.status, 0, done.stderr);
+    assert.match(done.stdout, /^\[sshd\]\nenabled = true\nbackend = systemd\nport = 22,2222\nmaxretry = 5$/m);
+    assert.doesNotMatch(done.stdout, /PasswordAuthentication|PermitRootLogin|bantime = -1/);
   });
 
   test('vps-setup writes the same Caddy configuration as the example in deploy/Caddyfile', () => {
@@ -667,6 +675,10 @@ describe('the deploy scripts themselves', { skip: noBash }, () => {
     assert.match(both.stdout, /frame-ancestors 'none'/);
     // the crossroads block has no proxy to the game and no log
     const block = both.stdout.slice(both.stdout.indexOf('malign.io, www.malign.io {'));
+    // Style attributes move the drawings; inline style sheets and inline scripts stay refused.
+    assert.match(block, /style-src 'self'; style-src-attr 'unsafe-inline';/);
+    assert.equal(block.match(/unsafe-inline/g)?.length, 1);
+    assert.match(block, /Permissions-Policy "camera=\(\), microphone=\(\), geolocation=\(\), payment=\(\)"/);
     assert.doesNotMatch(block, /reverse_proxy|^\s*log\b/m);
     const fwd = helper('render_caddyfile "gameoflife.digital" 8080 "malign.io www.malign.io" "malign.me malign.shop malign.tech"');
     assert.match(fwd.stdout, /^malign\.me, malign\.shop, malign\.tech \{$/m);
@@ -870,3 +882,56 @@ describe('the deploy scripts themselves', { skip: noBash }, () => {
 
 // A last safety net: whatever happened above, leave no directory behind.
 process.on('exit', () => { for (const dir of sandboxes) rmSync(dir, { recursive: true, force: true }); });
+
+describe('fetch-backup.sh, with stand-ins for ssh and gpg', { skip: noBash || (['tar', 'gzip'].every(has) ? false : 'needs tar and gzip') }, () => {
+  const setup = () => {
+    const dir = newSandbox('fetch');
+    const server = path.join(dir, 'server');
+    const bin = path.join(dir, 'bin');
+    const dest = path.join(dir, 'dest');
+    for (const made of [server, bin]) mkdirSync(made);
+    // "ssh" runs the same remote command against a local directory.
+    script(path.join(bin, 'ssh'), '#!/bin/bash\ncd "$FAKE_SERVER" && exec bash -c "${@: -1:1}"\n');
+    // "gpg" copies; the last two arguments are the output and the input.
+    script(path.join(bin, 'gpg'), '#!/bin/bash\n[[ " $* " == *" --symmetric "* ]] || exit 1\ncp -- "${@: -1:1}" "${@: -2:1}"\n');
+    const fetchIt = (extra = {}) => {
+      const body = readFileSync(FETCH, 'utf8').replace('cd /var/backups/game\n', 'cd "$FAKE_SERVER"\n');
+      const copy = path.join(dir, 'fetch.sh');
+      writeFileSync(copy, body);
+      const done = spawnSync('bash', [copy, 'root@server.example'], { encoding: 'utf8',
+        env: { ...cleanEnv(), PATH: `${bin}:${process.env.PATH || '/usr/bin:/bin'}`, FAKE_SERVER: server, DEST: dest, XDG_RUNTIME_DIR: dir, KNOWN_HOSTS: '', ...extra } });
+      return { code: done.status, out: done.stdout + done.stderr };
+    };
+    const put = (name) => writeFileSync(path.join(server, name), gzipSync(name));
+    return { dir, dest, fetchIt, put };
+  };
+  const day = (n) => days(n).toISOString().slice(0, 10);
+
+  test('saves one encrypted file with the newest copy of each database, and forgets copies older than two weeks', () => {
+    const { dir, dest, fetchIt, put } = setup();
+    for (const n of [0, 1]) { put(`life-${day(n)}.db.gz`); put(`office-${day(n)}.db.gz`); }
+    mkdirSync(dest);
+    const old = path.join(dest, 'game-2020-01-01.tar.gpg');
+    writeFileSync(old, 'old');
+    utimesSync(old, days(20), days(20));
+    const done = fetchIt();
+    assert.equal(done.code, 0, done.out);
+    assert.deepEqual(readdirSync(dest), [`game-${day(0)}.tar.gpg`]);
+    assert.match(done.out, new RegExp(`life-${day(0)}.*office-${day(0)}`));
+    assert.deepEqual(readdirSync(dir).filter((name) => name.startsWith('game-backup.')), []); // no open copy stays behind
+  });
+
+  test('fails when the nightly backup has stopped, is damaged or is missing', () => {
+    const stopped = setup();
+    stopped.put(`life-${day(5)}.db.gz`);
+    const late = stopped.fetchIt();
+    assert.equal(late.code, 1, late.out);
+    assert.match(late.out, /nightly backup has stopped/);
+    const broken = setup();
+    writeFileSync(path.join(broken.dir, 'server', `life-${day(0)}.db.gz`), 'not gzip');
+    assert.match(broken.fetchIt().out, /is damaged/);
+    const none = setup().fetchIt();
+    assert.equal(none.code, 1, none.out);
+    assert.match(none.out, /There is no backup on the server/);
+  });
+});
