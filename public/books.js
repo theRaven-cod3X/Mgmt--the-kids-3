@@ -131,35 +131,69 @@ async function showNft(token) {
 // ---------- reading a book with its access code ----------
 // The code opens its own book: the server hands the PDF over from a private folder and keeps nothing about the reader.
 function readCard() {
-  const note = el('p', { class: 'soft', role: 'status' });
+  const note = el('p', { id: 'read-status', class: 'soft', role: 'status' });
   /** @param {string} text @param {boolean} [bad] */
   const say = (text, bad = false) => { note.textContent = text; note.classList.toggle('bad', bad); };
-  const code = /** @type {HTMLInputElement} */ (el('input', { id: 'read-pass', autocomplete: 'off', spellcheck: 'false', maxlength: '40' }));
-  const pick = /** @type {HTMLSelectElement} */ (el('select', { id: 'read-book' }, [el('option', { value: '' }, ['The book the code opens']), ...BOOKS.map((b) => el('option', { value: b.key }, [b.title]))]));
-  const go = el('button', { class: 'btn primary', type: 'button' }, ['Open the book']);
-  go.addEventListener('click', async () => {
-    if (!code.value.trim()) return say('Type the access code you were given.', true);
+  const code = /** @type {HTMLInputElement} */ (el('input', { id: 'read-pass', 'aria-describedby': 'read-status', autocomplete: 'off', spellcheck: 'false', maxlength: '40' }));
+  const pick = /** @type {HTMLSelectElement} */ (el('select', { id: 'read-book' }, [el('option', { value: '' }, ['Use my code']), ...BOOKS.map((b) => el('option', { value: b.key }, [b.title]))]));
+  const go = el('button', { class: 'btn primary', type: 'submit' }, ['Open the book']);
+  // A real form supports Enter. The inputs have no names and never go into a URL.
+  const form = el('form', { class: 'card book codes-form', id: 'read', tabindex: '-1', 'aria-labelledby': 'read-title', autocomplete: 'off' }, [
+    el('h2', { id: 'read-title' }, ['Open a PDF']),
+    el('p', { class: 'soft' }, ['Pick a title only if your code opens several books.']),
+    el('label', { for: 'read-pass' }, ['Access code']), code,
+    el('label', { for: 'read-book' }, ['Book (optional)']), pick,
+    el('p', { class: 'actions' }, [go]), note,
+    el('a', { class: 'codes-home', href: '#book-list' }, ['Back to the books']),
+  ]);
+  let pending = /** @type {AbortController | null} */ (null);
+  const clear = () => { code.value = ''; pick.value = ''; };
+  /** @param {AbortController | null} request */
+  function busy(request) {
+    pending = request;
+    code.readOnly = !!request;
+    pick.disabled = !!request;
+    if (request) go.setAttribute('aria-disabled', 'true');
+    else go.removeAttribute('aria-disabled');
+  }
+  window.addEventListener('pagehide', () => {
+    pending?.abort();
+    busy(null);
+    clear();
+    say('');
+  });
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (pending) return;
+    if (!code.value.trim()) {
+      code.focus();
+      return say('Type the access code you were given.', true);
+    }
+    const request = new AbortController();
+    busy(request);
     say('Opening…');
     try {
-      const r = await fetch('/api/books/read', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ pass: code.value, book: pick.value || undefined }) });
+      const r = await fetch('/api/books/read', { signal: request.signal, method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ pass: code.value, book: pick.value || undefined }) });
       if (!r.ok) { const data = /** @type {{ error?: string }} */ (await r.json().catch(() => ({}))); throw new Error(data.error || `The server answered ${r.status}.`); }
       const key = (/filename="([a-z0-9-]+)\.pdf"/.exec(r.headers.get('content-disposition') || '') || [])[1] || 'book';
-      const url = URL.createObjectURL(await r.blob());
+      const pdf = await r.blob();
+      if (request.signal.aborted) return;
+      const url = URL.createObjectURL(pdf);
       const a = el('a', { href: url, download: `${key}.pdf` });
       document.body.append(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 60_000);
+      clear();
       say(`${decodeURIComponent(r.headers.get('x-book-title') || 'The book')} is downloading. Enjoy reading.`);
-    } catch (error) { say(error instanceof Error ? error.message : 'That did not work. Try again.', true); }
+    } catch (error) {
+      if (!request.signal.aborted) say(error instanceof Error ? error.message : 'That did not work. Try again.', true);
+    } finally {
+      if (pending === request) busy(null);
+    }
   });
-  return el('section', { class: 'card book codes-form', id: 'read' }, [
-    el('h2', {}, ['Read a book with its access code']),
-    el('p', { class: 'soft' }, ['Each book has its own access code from RTPP. The code opens that book as a PDF; nothing about you is kept. The same code also lets a grown-up make the book’s NFT below.']),
-    el('label', { for: 'read-pass' }, ['Access code']), code,
-    el('label', { for: 'read-book' }, ['Which book (only for a code that opens any book)']), pick,
-    el('p', { class: 'actions' }, [go]), note,
-  ]);
+  return form;
 }
 $('book-list').append(readCard());
+$('read-action').hidden = false;
 // Keep one stable target for book links and QR branches, including before the wallet form exists.
 const confirmAge = el('button', { type: 'button', class: 'btn', id: 'nft-adult' }, ['I am 18 or older']);
 const prompt = el('div', {}, [
