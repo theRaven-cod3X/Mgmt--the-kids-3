@@ -17,6 +17,12 @@
 // it may serve (0: no limit), and the book it opens. It counts the uses by that hash; which wallet used which code is
 // never kept. A real code is never written in this repository, a test or a document.
 //
+// Reading a book: an access code also opens the book itself (the owner's choice, 19 Dec 2026). The books are the
+// owner's own files, several of them private drafts, so they are never in this repository or under public/: he copies
+// each one to a folder on the server only (BOOKS_DIR, /var/lib/game/books), as <key>.pdf. POST /api/books/read with
+// the code hands that book over; nothing is kept about who read it, and reading uses none of the code's NFT uses. A
+// file whose SHA-256 is not the book's fingerprint in BOOKS is not served, so a wrong or changed copy never goes out.
+//
 // The QR code: every NFT carries one, on its bookplate (the NFT's picture). It holds the NFT's page,
 // https://<site>/books.html#nft=<token>, which shows the record below and, once minted, the chain transaction. The
 // token is the NFT's id on the chain (cw721 token_id, ERC-721 tokenId as the same 128-bit number), so the code finds the
@@ -26,6 +32,8 @@
 // but the mint transaction publishes it in full. A token or transaction ID links those views.
 import { createHash, randomBytes } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import { readFile, stat } from 'node:fs/promises';
+import path from 'node:path';
 import { checksumAddress, siweMessage, verifyEthSignature } from './eth.js';
 import { BRANCH_DEPTH } from './office.js';
 import { BOOKS } from '../public/config.js';
@@ -171,8 +179,9 @@ export const metadataOf = (r) => ({
  * @param {{ latest: string, editions: BookEdition[] } | null} o.daoEditions the DAO book's editions
  * @param {string | null} [o.contract] the NFT contract once it exists (BOOK_NFT_CONTRACT), e.g. cw721:<chain-id>:<address>
  * @param {number} [o.dailyCap] new NFTs the whole server takes in a UTC day
+ * @param {string | null} [o.booksDir] the private folder of the books' files (BOOKS_DIR), or null: no book can be read
  */
-export function createBookNftApi({ office, send, bodyOf, tooMany, domain, site, now, passes, daoEditions, contract = null, dailyCap = 500 }) {
+export function createBookNftApi({ office, send, bodyOf, tooMany, domain, site, now, passes, daoEditions, contract = null, dailyCap = 500, booksDir = null }) {
   /** @type {Map<string, { address: string, book: string, edition: string, parent: string | null, message: string, expires: number }>} */
   const challenges = new Map();
   const today = { day: '', count: 0 };
@@ -196,12 +205,41 @@ export function createBookNftApi({ office, send, bodyOf, tooMany, domain, site, 
   /** @type {Record<'closed' | 'unknown' | 'used', [number, string]>} */
   const PASS_ERRORS = { closed: [503, 'Book NFTs open once the owner gives out access codes.'], unknown: [403, 'That access code is not one we know. Check it and try again.'], used: [403, 'That access code has been used as often as it may be.'] };
 
+  /** The book's file in the private folder, or null. Only keys from the catalogue name a file. @param {string} key */
+  const fileOf = async (key) => {
+    if (!booksDir || !BOOKS.some((b) => b.key === key)) return null;
+    const file = path.join(booksDir, `${key}.pdf`);
+    try { return (await stat(file)).isFile() ? file : null; } catch { return null; }
+  };
+
   /** /api/books…  @param {ServerRequest} req @param {ServerReply} res @param {string[]} parts @returns {Promise<void>} */
   return async function books(req, res, parts) {
     // The catalogue, with how many NFTs each book has.
     if (parts.length === 2 && req.method === 'GET') {
       const per = office.mints.perBook();
-      return send(res, 200, { open: !!(passes && passes.size), contract, books: BOOKS.map((b) => ({ key: b.key, title: b.title, shelf: b.shelf, nfts: per[b.key] || 0 })) });
+      const readable = await Promise.all(BOOKS.map(async (b) => !!(await fileOf(b.key))));
+      return send(res, 200, { open: !!(passes && passes.size), contract, books: BOOKS.map((b, i) => ({ key: b.key, title: b.title, shelf: b.shelf, nfts: per[b.key] || 0, readable: readable[i] })) });
+    }
+    // The book itself, for its access code. A POST, so the code is never in an address.
+    if (parts[2] === 'read' && parts.length === 3 && req.method === 'POST') {
+      if (tooMany(req)) return send(res, 429, { error: 'Too many requests. Try again in a minute.' });
+      const body = await bodyOf(req, res);
+      if (!body) return;
+      if (!passes || !passes.size) return send(res, 503, { error: 'Books open once the owner gives out access codes.', reason: 'closed' });
+      const known = passes.get(passHash(body.pass));
+      if (!plainPass(body.pass) || !known) return send(res, 403, { error: PASS_ERRORS.unknown[1], reason: 'unknown' });
+      const book = BOOKS.find((b) => b.key === (known.book || body.book));
+      if (!book) return send(res, 400, { error: 'This code opens any book: choose one from the list.', reason: 'choose' });
+      const file = await fileOf(book.key);
+      if (!file) return send(res, 404, { error: `${book.title} is not here to read yet.`, reason: 'missing' });
+      const bytes = await readFile(file);
+      if (book.sha256 && createHash('sha256').update(bytes).digest('hex') !== book.sha256) {
+        return send(res, 503, { error: `${book.title} is being updated. Try again later.`, reason: 'fingerprint' });
+      }
+      res.writeHead(200, { 'content-type': 'application/pdf', 'content-length': bytes.length, 'content-disposition': `attachment; filename="${book.key}.pdf"`,
+        'cache-control': 'no-store', 'x-content-type-options': 'nosniff', 'content-security-policy': "default-src 'none'", 'x-book-title': encodeURIComponent(book.title) });
+      res.end(bytes);
+      return;
     }
     // One NFT's record, metadata and bookplate: public, no address.
     if (parts[2] === 'nft' && TOKEN.test(parts[3] || '') && req.method === 'GET' && parts.length <= 5) {

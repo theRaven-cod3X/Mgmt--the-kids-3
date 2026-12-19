@@ -195,3 +195,15 @@ The owner renamed the project (PIP the Bot LLM) and the signature (R.P.T.P), ask
 leak, and chose to rewrite the public history in place. Done on branch `claude/project-thread-lau5jx` and on every
 branch's history. Everything, including what was kept on purpose and what is left for the owner, is in
 [../HANDOVER-2026-12-19-RENAME-AND-PRIVACY.md](../HANDOVER-2026-12-19-RENAME-AND-PRIVACY.md).
+- 19 Dec: the owner chose that an access code also opens the book itself, from a private store. `POST /api/books/read`
+  serves `<key>.pdf` from `BOOKS_DIR` (/var/lib/game/books, made by vps-setup, filled by the owner by hand), only for the
+  book's code, only when the file matches its `sha256`; nothing about the reader is kept; reading uses no NFT uses.
+
+## 19 December 2026: hardening before the public release
+
+On `claude/vps-hardening`, reviewed with the owner, nothing installed by it yet. fail2ban joins the setup's firewall step.
+malign.io refuses inline style sheets (only style attributes stay) and names a Permissions-Policy. `scripts/check-live.mjs`
+looks at the public sites from outside; its GitHub schedule waits for permission to add a workflow. `deploy/fetch-backup.sh` brings an encrypted copy of
+the nightly backup to the owner's computer. SSH passwords stay on until the last release, the owner's choice: run setup
+with `HARDEN_SSH=0`, because it turns them off by itself when root has a personal key. Agents' SSH access runs one fixed
+health report; server steps are the owner's. Open: the server's own audit, branch protection on `main`, and the release.
