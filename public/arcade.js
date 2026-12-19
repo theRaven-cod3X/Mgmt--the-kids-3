@@ -19,6 +19,12 @@ const instructions = {falling:'Match four seeds. Plant 24 pairs.', beat:'Tap the
 const measures = {flowers:'Flowers',chains:'Chains',turns:'Turns',accuracy:'Accuracy',streak:'Streak',perfect:'Perfect',precision:'Precision',
   longest:'Longest throw',points:'Points',moves:'Moves',deliveries:'Deliveries',difficulty:'Difficulty',rescued:'Rescued',
   generations:'Generations',population:'Population',mistakes:'Mistakes',hearts:'Hearts'};
+// Both the full games page and the arcade use the same order and localized titles.
+/** @param {(key:string)=>string} translate */
+export function arcadeChoices(translate) {
+  return EXTRA.map((id, i) => ({ id, n: CLASSICS.length + i + 1, title: translate(titles[id]) }));
+}
+
 const modes = {solo:'Solo',daily:'Daily challenge',pip:'Pip',beep:'Beep',yesterday:'Yesterday’s Pip',relaxed:'Relaxed',challenge:'Challenge a friend'};
 /** @template {keyof HTMLElementTagNameMap} K @param {K} tag @param {string} cls @param {string} [value] */
 function el(tag, cls, value = '') {
@@ -67,6 +73,7 @@ export function createArcade(options = {}) {
   const status = el('p','pa-status');
   status.setAttribute('role','status');
   dialog.append(bar, status, main);
+  let direct = false;
   let current = 'falling', audioOn = false, disposed = false, epoch = 0, failed = false;
   /** @type {Action} */
   let cleanup = () => {};
@@ -176,17 +183,20 @@ export function createArcade(options = {}) {
     },'pa-invite'));
   }
   function shelf() {
+    // When a cover was picked on the main shelf, returning there closes the
+    // dialog and restores focus to that cover instead of adding a second shelf.
+    if (direct) { close(); return; }
     page(t('Pip’s games')); tabs(t('Games'));
     const tools = el('div','pa-shelf-tools');
     tools.append(el('strong','',t('Arcade') + ' · 8–12'),
       button('⤨ ' + t('Random game'), () => choose(EXTRA[Math.floor(Math.random()*EXTRA.length)]), 'pa-quiet'));
     main.append(tools);
     const grid = el('div','pa-covers');
-    for (const [index, id] of EXTRA.entries()) {
-      const item = button(t(titles[id]),()=>choose(id),'pa-cover pa-tile-' + id);
+    for (const { id, n, title } of arcadeChoices(t)) {
+      const item = button(title,()=>choose(id),'pa-cover pa-tile-' + id);
       item.dataset.game = id;
       const label = el('span','pa-game-info');
-      label.append(el('small','',t('Game')+' '+(8+index)),el('strong','',t(titles[id])));
+      label.append(el('small','',t('Game')+' '+n),el('strong','',title));
       if (book.pending[id]) label.append(el('small','pa-pending','▶ '+t('Continue')));
       else if (book.best[id]) label.append(el('small','pa-pending','★ '+book.best[id].score));
       item.replaceChildren(cover(id),label);
@@ -206,19 +216,33 @@ export function createArcade(options = {}) {
     main.append(top);
     const pending = book.pending[game];
     if (pending) main.append(button('▶ '+t('Continue')+' · '+duration(pending.seconds),()=>play(pending),'pa-go pa-wide'));
-    const choices = el('div','pa-modes');
+    // Keep every mode one tap away. The group label distinguishes bot matches
+    // from two-person play before anyone has to pass an unlocked device.
+    /** @param {string} label */
+    const group = label => {
+      const row = el('div','pa-choices');
+      row.setAttribute('role','group');
+      row.setAttribute('aria-label', label);
+      return row;
+    };
+    const solo = group(t('Play alone'));
+    const opponent = group(t('Opponent'));
+    const together = group(t('Play together'));
     for (const mode of /** @type {Mode[]} */ (['solo','daily','relaxed','pip','beep','yesterday'])) {
       const label = mode==='pip' ? t('Play against Pip') : t(modes[mode]);
       const choice = button(label,()=>start(mode), !pending && mode==='solo'?'pa-go':'');
       choice.dataset.mode=mode;
-      choices.append(choice);
+      const row = mode === 'solo' || mode === 'daily' || mode === 'relaxed' ? solo : opponent;
+      row.append(choice);
     }
     const pass = button(t('Pass the device'),()=>start('solo',true));
-    pass.dataset.mode = 'pass'; choices.append(pass);
-    if (game === 'beat') choices.append(button(t('Duet'),()=>start('solo',false,true)));
-    choices.append(button(t('Leaderboard'),()=>scores()));
-    addInvite(choices,game);
-    main.append(choices);
+    pass.dataset.mode = 'pass';
+    together.append(pass);
+    if (game === 'beat') together.append(button(t('Duet'),()=>start('solo',false,true)));
+    addInvite(together,game);
+    main.append(solo, el('h3','pa-group-title',t('Opponent')), opponent,
+      el('h3','pa-group-title',t('Play together')), together,
+      button(t('Leaderboard'),()=>scores(),'pa-wide pa-rank-link'));
     if (book.last[game]) main.append(button(t('Your last game')+' · '+book.last[game].round.actions.length+' '+t('Moves'),()=>last(game),'pa-wide'));
     if (account) {
       const box = el('details','pa-options');
@@ -548,13 +572,14 @@ export function createArcade(options = {}) {
     }).catch(()=>{ if(id===epoch) status.textContent=t('That did not work. Try again.'); });
   }
   return {
-    /** @param {'games'|'scores'} [view] @param {{game:string,duet:boolean}} [group] */
+    /** @param {import('./arcade-types.js').ArcadeView} [view] @param {{game:string,duet:boolean}} [group] */
     open(view='games', group) {
       if (disposed || dialog.open) return;
       document.body.append(dialog);
       dialog.showModal();
       document.addEventListener('visibilitychange',visibility);
       window.addEventListener('pagehide',hide);
+      direct = false;
       if (invited) {
         const {game, seed, pass} = invited;
         current = game;
@@ -562,7 +587,12 @@ export function createArcade(options = {}) {
       } else if (group && isNewGame(group.game) && !persist && !account) {
         current=group.game;
         start('solo',!group.duet,group.duet);
-      } else if (view==='scores') scores(); else shelf();
+      } else if (typeof view === 'object' && view && isNewGame(view.game)) {
+        direct = true;
+        choose(view.game);
+      } else if (view === 'passport') passport();
+      else if (view === 'scores') scores();
+      else shelf();
     },
     dispose() {
       disposed = true; close();

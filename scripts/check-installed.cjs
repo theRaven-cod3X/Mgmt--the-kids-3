@@ -46,7 +46,14 @@ async function run() {
     await first.close();
     disconnected = true;
     const offline = await launch();
-    await offline.locator('.guides a[href="#games"]').click();
+    await offline.locator('.home-launch a[href="#games"]').click();
+    const extra = offline.locator('.scene-card[data-game="beat"]');
+    await extra.click();
+    await offline.locator('dialog[open] [data-mode="solo"]').click();
+    await offline.locator('.pa-dialog .pa-sound').waitFor();
+    await offline.keyboard.press('Escape');
+    await offline.locator('.pa-dialog .pa-bar button[aria-label="Close"]').click();
+    await extra.waitFor();
     for (const [game, choice] of [['ai', '.sq-answer'], ['family', '.sq-companion']]) {
       await offline.locator('.scene-card[data-game="' + game + '"]').click();
       await offline.locator(choice).first().click();

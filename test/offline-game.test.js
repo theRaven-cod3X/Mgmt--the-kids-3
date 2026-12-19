@@ -38,7 +38,7 @@ function worker() {
       async skipWaiting() { active = true; }, clients: { async claim() {} },
     },
     caches: {
-      async keys() { return ['violent-night-v10', 'violet-night-v14', 'violet-night-v15', 'violet-night-v16', 'violet-night-v17', 'violet-night-v18', 'violet-night-v19', 'violet-night-v20', 'violet-night-v21', 'violet-night-v22', 'violet-night-v23', 'violet-night-v24', 'violet-night-v25', 'violet-night-v26', 'violet-night-v27', 'violet-night-v28', 'violet-night-v29', 'other-app', 'violet-night-library']; },
+      async keys() { return ['violent-night-v10', 'violet-night-v14', 'violet-night-v15', 'violet-night-v16', 'violet-night-v17', 'violet-night-v18', 'violet-night-v19', 'violet-night-v20', 'violet-night-v21', 'violet-night-v22', 'violet-night-v23', 'violet-night-v24', 'violet-night-v25', 'violet-night-v26', 'violet-night-v27', 'violet-night-v28', 'violet-night-v29', 'violet-night-v30', 'other-app', 'violet-night-library']; },
       async open() { return cache; }, async delete(id) { removed.push(id); },
     },
     fetch: async request => {
@@ -79,7 +79,7 @@ test('the offline installation covers the complete game module graph and stylesh
   }
   for (const icon of JSON.parse(read('manifest.webmanifest')).icons) assert.ok(entries.has('/' + icon.src), icon.src);
   await trigger('activate');
-  assert.deepEqual(removed, ['violent-night-v10', 'violet-night-v14', 'violet-night-v15', 'violet-night-v16', 'violet-night-v17', 'violet-night-v18', 'violet-night-v19', 'violet-night-v20', 'violet-night-v21', 'violet-night-v22', 'violet-night-v23', 'violet-night-v24', 'violet-night-v25', 'violet-night-v26', 'violet-night-v27', 'violet-night-v28']);
+  assert.deepEqual(removed, ['violent-night-v10', 'violet-night-v14', 'violet-night-v15', 'violet-night-v16', 'violet-night-v17', 'violet-night-v18', 'violet-night-v19', 'violet-night-v20', 'violet-night-v21', 'violet-night-v22', 'violet-night-v23', 'violet-night-v24', 'violet-night-v25', 'violet-night-v26', 'violet-night-v27', 'violet-night-v28', 'violet-night-v29']);
 });
 
 test('a failed or private installation leaves the previous version active', async () => {

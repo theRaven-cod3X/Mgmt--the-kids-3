@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { arcadeChoices } from '../public/arcade.js';
 import { chapters } from '../public/film.js';
 import { gameForShot, sceneGames } from '../public/scene-games.js';
 import { LANGUAGES } from '../public/config.js';
@@ -21,8 +22,16 @@ test('one stable game number per setting across the opening, credits, finale and
   assert.throws(() => gameForShot('unknown'), RangeError);
 });
 
+test('the game shelf continues the seven film numbers in arcade order', () => {
+  const games = [...sceneGames(), ...arcadeChoices(key => key)];
+  assert.deepEqual(games.map(game => game.n), Array.from({ length: 12 }, (_, i) => i + 1));
+  assert.deepEqual(games.slice(7).map(game => game.id), ['falling', 'beat', 'mail', 'comet', 'seed']);
+});
+
 test('each menu title and scene action has a translation in every human language', () => {
-  const labels = ['Play game {n}', 'Game {n}', 'Next scene', 'Back to scene', ...sceneGames().map(g => g.title)];
+  const labels = ['Play game {n}', 'Game {n}', 'Next scene', 'Back to scene', ...sceneGames().map(g => g.title),
+    ...arcadeChoices(key => key).map(g => g.title), 'Pip’s games', 'Invite a friend', 'The Game of Life',
+    'Play alone', 'Opponent', 'Play together', 'Passport'];
   for (const label of labels) {
     const words = inEveryLanguage(label);
     for (const lang of Object.keys(LANGUAGES)) {

@@ -976,11 +976,15 @@ function runTour(route, { brief = false } = {}) {
   const page = /** @type {Record<string, TourStep[]>} */ ({
     home: [
       guide('.home-sky .btn.go', t('Play') + ' · ' + t('Practice'), 'start.practice'),
+      guide('.home-games', t('Pip’s games'), 'nav.games'),
       step('.home-players', t('Choose player'), t('Pick your player, or make a new one. Several people can share one device.')),
-      guide('.arrival .guides', t('Discover'), 'start.discover'),
       guide('.theme.gear', t('Menu'), 'corner.gear'),
     ],
-    games: [guide('.scene-card', t('Pip’s games'), 'scene.play'), guide('.scene-card[data-game="life"]', t('The Game of Life'), 'start.practice')],
+    games: [
+      guide('.scene-card', t('Pip’s games'), 'scene.play'),
+      step('#hud .arrow.next', t('The Game of Life'), store.current()
+        ? t('Start a new game from the beginning.') : t(handbookText('start.practice'))),
+    ],
     friends: [guide('.hero-row', t('Unsung Heroes'), 'hero.row'), guide('.playpad', t('Show them again'), 'hero.pad')],
     who: [step('.picks', t('Who is playing?'), t('Pick your player, or make a new one. Several people can share one device.'))],
     play: game.screen === 'opponent' ? [step('.picks', t('Who do you play against?'), t('Beep, the AI, always bets against you. Or take on a board another player drew.'))]
@@ -1836,7 +1840,7 @@ function openInvitedBoard(board,pass) {
     disposePage=()=>{stop();cleanup();};
   }
 }
-/** @param {'games'|'scores'} view */
+/** @param {import('./arcade-types.js').ArcadeView} view */
 function openGamesArcade(view) {
   const mainScores = () => go('leaderboard');
   launchArcade(view, mainScores, (game, duet) => {
@@ -1936,8 +1940,16 @@ const pages = {
     const title = el('h1', { class: 'title', text: t('Violet Night') });
     const start = el('div', { class: 'start' }, [
       invite ? el('p', { class: 'invited', text: t('A friend invited you to beat {ai}.', { ai: AI_NAME }) }) : null,
-      el('button', { class: 'btn go big', type: 'button', 'data-tip': t(handbookText('start.practice')), onclick: newGame }, [el('span', { 'aria-hidden': 'true', html: ARROW_ICON.play }), el('span', { text: t('Play') })]),
-      el('small', { class: 'practice-hint', text: t('Practice') + ' · ' + t('Nothing is saved.') }),
+      el('div', { class: 'home-launch' }, [
+        el('button', { class: 'btn go big', type: 'button', 'aria-describedby': 'practice-hint',
+          'data-tip': t(handbookText('start.practice')), onclick: newGame }, [
+          el('span', { 'aria-hidden': 'true', html: ARROW_ICON.play }), el('span', { text: t('Play') }),
+        ]),
+        el('a', { class: 'home-games', href: '#games', 'data-tip': t(handbookText('nav.games')) }, [
+          el('span', { html: icon('gamepad'), 'aria-hidden': 'true' }), t('Pip’s games'),
+        ]),
+      ]),
+      el('small', { class: 'practice-hint', id: 'practice-hint', text: t('Practice') + ' · ' + t('Nothing is saved.') }),
       el('div', { class: 'home-players' }, [
         el('button', { type: 'button', class: 'btn', 'data-tip': t('Choose player'), onclick: choosePlayer }, [el('span', { html: sketch('human'), 'aria-hidden': 'true' }), t('Choose player')]),
         el('button', { type: 'button', class: 'btn', 'data-tip': t(handbookText('start.new')), onclick: () => go('new') }, [el('span', { html: sketch('plus'), 'aria-hidden': 'true' }), t('New player')]),
@@ -1958,7 +1970,7 @@ const pages = {
     const guides = el('nav', { class: 'guides', 'aria-label': t('Discover') }, [
       el('section', {}, [
         el('h2', { text: t('Games') }),
-        destination('gamepad', t('Pip’s games'), '#games'),
+        destination('invite', t('Invite a friend'), '#invite'),
         destination('gallery', t('Gallery'), '#gallery'),
         destination('scores', t('Leaderboard'), '#leaderboard'),
         destination('people', t('Community'), 'community.html' + reading),
@@ -2003,12 +2015,8 @@ const pages = {
       el('div', {}, [tag ? el('span', { class: 'pick-tag', text: tag }) : null, el('h2', { text: title }), el('p', { class: 'soft', text }), more])]);
     /** A door to one of Pip's other sites. @param {string} href @param {string} label */
     const door = (href, label) => el('a', { class: 'btn', href, text: label });
-    stepBar({ back: () => go(me ? 'play' : 'home'), next: newGame, nextLabel: t('New game'), nextIcon: 'play' });
-    const { shelf, dispose } = gameShelf(newGame, {
-      arcade: () => openGamesArcade('games'),
-      leaderboard: () => openGamesArcade('scores'),
-      arcadeLabel: t('Arcade') + ' · 8–12', leaderboardLabel: t('Leaderboard'),
-    });
+    stepBar({ back: () => go(me ? 'play' : 'home'), next: newGame, nextLabel: t('The Game of Life'), nextIcon: 'play' });
+    const { shelf, dispose } = gameShelf(openGamesArcade);
     disposePage = dispose;
     const mode = store.slow() ? 'seniors' : 'adults';
     return column([
@@ -2019,8 +2027,16 @@ const pages = {
             el('p', { text: t('Games') + ' \u20661–12\u2069 · ' + (unlockedPlayer() ? t('Nothing is published automatically.') : t('Nothing is saved.')) })]),
         ]),
         shelf,
+        el('div', { class: 'games-actions' }, [
+          el('button', { type: 'button', class: 'games-passport', 'aria-haspopup': 'dialog',
+            'data-tip': t(handbookText('arcade.passport')), onclick: () => openGamesArcade('passport') }, [
+            el('span', { html: icon('passport'), 'aria-hidden': 'true' }), t('Passport'),
+          ]),
+          el('a', { class: 'games-invite', href: '#invite', 'data-tip': t(handbookText('nav.invite')) }, [
+            el('span', { html: icon('invite'), 'aria-hidden': 'true' }), t('Invite a friend'),
+          ]),
+        ]),
         el('nav', { class: 'games-films', 'aria-label': t('Discover') }, [
-          el('a', { href: '#invite', text: t('Invite a friend') }),
           el('button', { type: 'button', text: t('Opening film'), 'data-tip': t(handbookText('start.film')), onclick: () => openFilm(false) }),
           el('a', { href: '#credits', text: t('Credits') }),
           el('a', { href: '#friends', text: t('Unsung Heroes') }),

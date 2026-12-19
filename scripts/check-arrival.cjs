@@ -14,6 +14,7 @@ async function arrival(page, base) {
   const { width, height } = page.viewportSize();
   for (let i = 1; i <= 4; i++) {
     assert.equal(await page.locator('#tour-count').textContent(), i + ' / 4');
+    if (i === 2) assert.equal(await page.locator('#tour-title').textContent(), 'Pip’s games');
     const card = await page.locator('.tour-card').boundingBox();
     assert.ok(card.x >= 0 && card.y >= 0 && card.x + card.width <= width && card.y + card.height <= height);
     await page.locator('.tour-row .primary').click();

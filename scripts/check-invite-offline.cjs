@@ -44,6 +44,8 @@ async function check(context, origin, disconnect) {
   assert.ok((await page.reload()).fromServiceWorker());
   await page.locator('html.device-offline').waitFor({ state: 'attached' });
   const games = page.locator('#invite-game');
+  await games.selectOption('life');
+  await page.locator('.iv-art .scene-badge svg path').waitFor();
   await games.selectOption('comet');
   const link = await ticket(page, 'public');
   const { kind, board } = readInvitation(link);

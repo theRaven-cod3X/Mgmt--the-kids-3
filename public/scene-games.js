@@ -1,6 +1,8 @@
 // Seven film settings, seven short games. The shelf and the film share this order,
 // so the number on a scene always finds the same game later, in any language.
 import { t } from './i18n.js';
+import { arcadeChoices } from './arcade.js';
+import { cover } from './arcade-art.js';
 import { mountFlightGame } from './scene-flight.js';
 import { mountLights } from './scene-lights.js';
 import { mountQuiz } from './scene-quiz.js';
@@ -167,19 +169,18 @@ export function openSceneGame(first, { variant = 0, scene, solved, record = true
   return close;
 }
 
-/**
- * @param {() => void} mainGame
- * @param {{arcade?: () => void, leaderboard?: () => void, arcadeLabel?: string, leaderboardLabel?: string}} [options]
- */
-export function gameShelf(mainGame, { arcade, leaderboard, arcadeLabel, leaderboardLabel } = {}) {
+/** @param {(view:import('./arcade-types.js').ArcadeView) => void} openArcade */
+export function gameShelf(openArcade) {
   const shelf = element('div', 'scene-shelf');
-  if (arcade || leaderboard) {
-    const doors = element('nav', 'scene-doors');
-    doors.setAttribute('aria-label', t('Games'));
-    if (arcade) doors.append(control('scene-arcade', arcadeLabel || t('Pip’s other games'), arcade));
-    if (leaderboard) doors.append(control('scene-leaderboard', leaderboardLabel || t('Leaderboard'), leaderboard));
-    shelf.append(doors);
+  const doors = element('nav', 'scene-doors');
+  doors.setAttribute('aria-label', t('Games'));
+  const arcade = control('scene-arcade', t('Arcade') + ' · \u20668–12\u2069', () => openArcade('games'));
+  const leaderboard = control('scene-leaderboard', t('Leaderboard'), () => openArcade('scores'));
+  for (const door of [arcade, leaderboard]) {
+    door.setAttribute('aria-haspopup', 'dialog');
+    doors.append(door);
   }
+  shelf.append(doors);
   /** @type {Map<GameId, HTMLButtonElement>} */
   const cards = new Map();
   let dispose = () => {};
@@ -199,11 +200,16 @@ export function gameShelf(mainGame, { arcade, leaderboard, arcadeLabel, leaderbo
       element('span', 'scene-card-title', game.title));
     shelf.append(card);
   }
-  const life = control('scene-card', '', mainGame);
-  life.dataset.game = 'life';
-  life.dataset.tip = t('The main game');
-  life.append(gameBadge('life'), element('span', 'scene-card-number', t('The main game')),
-    element('span', 'scene-card-title', t('The Game of Life')));
-  shelf.append(life);
+  for (const { id, n, title } of arcadeChoices(t)) {
+    const card = control('scene-card scene-extra pa-tile-' + id, '', () => { dispose(); openArcade({ game: id }); });
+    card.dataset.game = id;
+    card.dataset.tip = t('Play game {n}', { n });
+    card.setAttribute('aria-haspopup', 'dialog');
+    const art = cover(id);
+    art.classList.add('scene-badge');
+    card.append(art, element('span', 'scene-card-number', t('Game {n}', { n })),
+      element('span', 'scene-card-title', title));
+    shelf.append(card);
+  }
   return { shelf, dispose: () => dispose() };
 }

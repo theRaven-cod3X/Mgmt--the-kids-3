@@ -51,7 +51,7 @@ function attach(mainScores,handoff,invite) {
   });
   return {open:arcade.open, dispose:()=>{abort.abort();endScene();arcade.dispose();}};
 }
-/** @param {'games'|'scores'} view @param {() => void} mainScores
+/** @param {import('./arcade-types.js').ArcadeView} view @param {() => void} mainScores
  * @param {(game:string,duet:boolean)=>void} [handoff] @param {{game:string,duet:boolean}} [group]
  * @param {(game:string,seed?:number)=>void} [invite] */
 export function launchArcade(view,mainScores,handoff,group,invite) {

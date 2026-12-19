@@ -4,6 +4,7 @@ const { existsSync } = require('node:fs');
 const { chromium } = require('playwright');
 
 const games = ['stars', 'rocket', 'flight', 'ai', 'music', 'family', 'pairs'];
+const extra = ['falling', 'beat', 'mail', 'comet', 'seed'];
 const modal = 'dialog.scene-game[open]';
 
 async function films(page, base) {
@@ -84,7 +85,8 @@ async function shelf(page, base) {
   await page.locator('.gear').click();
   await page.locator('#nav a[href="#games"]').click();
   await page.locator('.scene-card').first().waitFor();
-  assert.deepEqual(await page.locator('.scene-card').evaluateAll(cards => cards.map(c => c.dataset.game)), [...games, 'life']);
+  assert.deepEqual(await page.locator('.scene-card').evaluateAll(cards => cards.map(c => c.dataset.game)), [...games, ...extra]);
+  assert.equal(await page.locator('#hud .next .arrow-label').textContent(), 'The Game of Life');
   const storage = () => page.evaluate(() => JSON.stringify([localStorage, sessionStorage]));
   const before = await storage();
   for (const [index, id] of games.entries()) {
@@ -105,9 +107,39 @@ async function shelf(page, base) {
     await dialog.waitFor({ state: 'hidden' });
   }
   assert.equal(await page.locator('.scene-card.is-done').count(), games.length);
+  for (const [i, id] of extra.entries()) {
+    const card = page.locator('.scene-card[data-game=' + id + ']');
+    const title = await card.locator('.scene-card-title').textContent();
+    assert.equal(await card.locator('.scene-card-number').textContent(), 'Game ' + (8 + i));
+    await card.focus();
+    await page.keyboard.press('Enter');
+    const dialog = page.locator('.pa-dialog[open]');
+    await dialog.locator('[data-mode=solo]').waitFor();
+    assert.equal(await dialog.locator('.pa-title').textContent(), title);
+    assert.equal(await dialog.locator('.pa-sound').getAttribute('aria-pressed'), 'false');
+    assert.equal(await dialog.getByRole('group', { name: 'Play alone' }).locator('button').count(), 3);
+    assert.equal(await dialog.getByRole('group', { name: 'Opponent' }).locator('button').count(), 3);
+    const together = dialog.getByRole('group', { name: 'Play together' });
+    assert.equal(await together.locator('[data-mode=pass]').count(), 1);
+    assert.equal(await together.getByRole('button', { name: 'Duet' }).count(), id === 'beat' ? 1 : 0);
+    if (i % 2) await dialog.getByRole('button', { name: 'Back' }).click();
+    else await page.keyboard.press('Escape');
+    await dialog.waitFor({ state: 'hidden' });
+    assert.ok(await card.evaluate(node => document.activeElement === node), 'Closing returns to ' + id);
+  }
+  // The original arcade entry still has a separate shelf and passport.
+  await page.locator('.scene-arcade').click();
+  await page.locator('.pa-cover[data-game=beat]').click();
+  await page.keyboard.press('Escape');
+  await page.locator('.pa-cover[data-game=beat]').waitFor();
+  await page.keyboard.press('Escape');
+  await page.locator('.games-passport').click();
+  assert.equal(await page.locator('.pa-stamp').count(), 12);
+  await page.keyboard.press('Escape');
+  await page.locator('.games-passport:focus').waitFor();
   assert.ok(before === await storage(), 'no answers or activity saved');
   assert.equal((await page.context().cookies()).length, 0);
-  await page.locator('.scene-card[data-game=life]').click();
+  await page.locator('#hud .arrow.next').click();
   await page.locator('.view-practice #year').waitFor();
   assert.equal(await page.locator('.practice-board').count(), 0, 'side games cannot unlock the adult round');
 }
@@ -156,7 +188,7 @@ async function run() {
       assert.deepEqual(errors, []);
       await page.close();
     }
-    console.log('Passed scene navigation, pause, replay, all seven games, both quizzes and local privacy checks.');
+    console.log('Passed scene navigation, pause, replay, all twelve game doors, both quizzes and local privacy checks.');
   } finally { await browser.close(); game.close(); }
 }
 run().catch(error => { console.error(error); process.exitCode = 1; });

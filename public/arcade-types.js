@@ -3,6 +3,7 @@
 /** @typedef {{done:boolean,won:boolean,score:number,stats:Record<string,number>}} Outcome */
 /** @typedef {Round & Outcome} VerifiedRound */
 export {};
+/** @typedef {'games'|'scores'|'passport'|{game:string}} ArcadeView */
 /** @typedef {{userId:string,score:number,won:boolean,at:string,stats:Record<string,number>}} Rank */
 /** @typedef {{rows:Rank[],userId:string|null}} Rankings */
 /** @typedef {{
