@@ -1,23 +1,52 @@
-// Checks the DAO's public wallet file before it goes onto the server: the shape, every address, every proof, and
-// that nothing secret is in it. deploy/setup.py runs it; anyone can run it on their own copy.
-//   node scripts/check-wallets.mjs wallets-public.json
+// Read-only operator check. A supplied digest is independent evidence, never a new publication pin.
 import { readFileSync } from 'node:fs';
+import { parseArgs } from 'node:util';
 import { checkWallets, fingerprintOf } from '../server/wallets.js';
 import { WALLETS_SHA256 } from '../public/config.js';
 
-const file = process.argv[2];
-if (!file) { console.error('Usage: node scripts/check-wallets.mjs <wallets-public.json>'); process.exit(2); }
+/** @returns {never} */
+function usage() {
+  console.error('Usage: node scripts/check-wallets.mjs <wallets-public.json> [--expected-sha256 HEX] [--require-pin]');
+  process.exit(2);
+}
+
+function options() {
+  try {
+    const { values, positionals } = parseArgs({ allowPositionals: true, options: {
+      'expected-sha256': { type: 'string', multiple: true },
+      'require-pin': { type: 'boolean' }
+    } });
+    const fingerprints = values['expected-sha256'];
+    if (positionals.length !== 1 || (fingerprints && (fingerprints.length !== 1 || !/^[a-f0-9]{64}$/i.test(fingerprints[0])))) usage();
+    return { file: positionals[0], expected: fingerprints?.[0].toLowerCase(), requirePin: values['require-pin'] };
+  } catch { return usage(); }
+}
+
+const { file, expected, requirePin } = options();
+let bytes;
+try { bytes = readFileSync(file); } catch { console.error('Cannot read the public manifest.'); process.exit(1); }
+const digest = fingerprintOf(bytes);
+if (expected && expected !== digest) {
+  console.error('Refused: the file differs from the expected SHA-256.');
+  process.exit(1);
+}
 /** @type {unknown} */
-let data, bytes;
-try { bytes = readFileSync(file); data = JSON.parse(bytes.toString('utf8')); } catch { console.error('Cannot read the public manifest as JSON.'); process.exit(1); }
+let data;
+try { data = JSON.parse(new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes)); }
+catch { console.error('Cannot read the public manifest as JSON.'); process.exit(1); }
 const r = checkWallets(data);
-if (!r.ok) { console.error(`Refused: ${r.why}`); process.exit(1); }
-const proven = r.wallets.filter((w) => w.proven).length;
-console.log(`OK: ${r.wallets.length} public wallets made ${r.made}, ${proven} with a proof of control that checks out, ${r.wallets.length - proven} without one (Bitcoin, Tron).`);
-// The file is published only when its fingerprint is the one in the repository (public/config.js).
-const sha256 = fingerprintOf(/** @type {Buffer} */ (bytes));
-if (WALLETS_SHA256 === sha256) console.log(`Pinned: its SHA-256 ${sha256} is WALLETS_SHA256 in public/config.js.`);
-else {
-  console.log(`Not pinned yet. The server publishes it only once public/config.js says:\n  export const WALLETS_SHA256 = '${sha256}';\nCommit that line (signed), let it deploy, then install the file.`);
-  if (WALLETS_SHA256) { console.error(`public/config.js pins a different file: ${WALLETS_SHA256}.`); process.exit(1); }
+if (!r.ok) { console.error('Refused: ' + r.why); process.exit(1); }
+const proven = r.wallets.filter(w => w.proven).length;
+console.log('Checked %d entries. %d proofs verified. %d address only (Bitcoin or Tron).', r.wallets.length, proven, r.wallets.length - proven);
+console.log('SHA-256 %s', digest);
+console.log(expected ? 'Expected SHA-256 matches.' : 'No independent SHA-256 supplied.');
+console.log('Treasury custody requires independent evidence.');
+if (!WALLETS_SHA256) {
+  console.log('Unpinned. Publication is disabled.');
+  if (requirePin) process.exitCode = 1;
+} else if (WALLETS_SHA256.toLowerCase() !== digest) {
+  console.error('Refused: the file differs from the repository pin.');
+  process.exitCode = 1;
+} else {
+  console.log('The repository pin matches.');
 }

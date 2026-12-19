@@ -16,6 +16,7 @@ Python 3.9+, standard library only. docs/WALLETS.md is the ceremony.
 """
 import argparse
 import gc
+import hashlib
 import json
 import os
 import re
@@ -185,7 +186,6 @@ def new_entropy(dice=None):
     """32 bytes from the OS (secrets.token_bytes), XOR SHA-256 of the dice rolls if any: the dice can only add."""
     entropy = bytearray(secrets.token_bytes(32))
     if dice:
-        import hashlib
         mix = hashlib.sha256(dice.encode("ascii")).digest()
         for i in range(32):
             entropy[i] ^= mix[i]
@@ -441,41 +441,50 @@ def cmd_combine(args):
     return 0
 
 
-def _load_verified(paths, quiet=False):
-    loaded = []
+def _load_verified(paths, quiet=False, expected=None):
+    loaded, digests = [], []
     ok = True
     for path in paths:
-        m = manifest.load(path)
+        m, raw = manifest.read_public(path)
+        digest = hashlib.sha256(raw).hexdigest()
+        if expected and digest != expected:
+            sys.stderr.write("Refused: the file differs from the expected SHA-256.\n")
+            return [], False, []
+        digests.append(digest)
         try:
             results = manifest.verify(m)
         except (ManifestError, ValueError) as e:
-            raise WalletError(path + ": " + str(e)) from None
+            raise WalletError(str(e)) from None
         for label, good, reason in results:
             ok = ok and good
             if not quiet or not good:
                 sys.stdout.write("%s  %s  %s\n" % ("ok  " if good else "FAIL", label, reason))
         loaded.append(m)
-    return loaded, ok
+    return loaded, ok, digests
 
 
 def cmd_verify(args):
-    loaded, ok = _load_verified(args.manifest)
-    for path, m in zip(args.manifest, loaded):
+    expected = args.expected_sha256
+    if expected and (len(expected) != 1 or len(args.manifest) != 1 or not re.fullmatch(r"[a-fA-F0-9]{64}", expected[0])):
+        raise WalletError("provide one manifest and one expected SHA-256 of 64 hex digits")
+    loaded, ok, digests = _load_verified(args.manifest, expected=expected[0].lower() if expected else None)
+    if not loaded:
+        return 1
+    for number, (m, digest) in enumerate(zip(loaded, digests), start=1):
         have = {(w["vault"], w["role"], w["chain"]) for w in m["wallets"]}
         missing = ["%s/%s on %s" % (v, r, c) for v, roles in manifest.VAULTS.items() for r, _ in roles
                    for c in manifest.ROLE_CHAINS[r] if (v, r, c) not in have]
-        sys.stdout.write("%s: %d wallets, made %s; %s.\n" % (path, len(m["wallets"]), m["made"],
+        sys.stdout.write("File %d: %d wallets, made %s; %s.\n" % (number, len(m["wallets"]), m["made"],
                          "every role on every chain" if not missing else "not listed: " + ", ".join(missing)))
-        # The game publishes the file only when this is WALLETS_SHA256 in public/config.js (docs/WALLETS.md, step 8).
-        import hashlib
-        with open(path, "rb") as f:
-            sys.stdout.write("  SHA-256 %s\n" % hashlib.sha256(f.read()).hexdigest())
+        sys.stdout.write("  SHA-256 %s\n" % digest)
+    sys.stdout.write("Expected SHA-256 matches.\n" if expected else "No independent SHA-256 supplied.\n")
+    sys.stdout.write("Treasury custody requires independent evidence.\n")
     sys.stdout.write(("All proofs verify.\n" if ok else "Some entries do NOT verify.\n"))
     return 0 if ok else 1
 
 
 def cmd_merge(args):
-    loaded, ok = _load_verified(args.manifest, quiet=True)
+    loaded, ok, _ = _load_verified(args.manifest, quiet=True)
     if not ok:
         raise WalletError("a manifest does not verify; run verify on it")
     try:
@@ -488,7 +497,7 @@ def cmd_merge(args):
 
 
 def cmd_genesis(args):
-    loaded, ok = _load_verified(args.manifest, quiet=True)
+    loaded, ok, _ = _load_verified(args.manifest, quiet=True)
     if not ok:
         raise WalletError("a manifest does not verify; run verify on it")
     try:
@@ -498,6 +507,8 @@ def cmd_genesis(args):
         g = manifest.genesis(manifest.merge(loaded), args.prefix, args.treasury_holder, args.genesis_time)
     except ManifestError as e:
         raise WalletError(str(e)) from None
+    if args.treasury_holder:
+        sys.stderr.write("Treasury custody is unverified. Confirm the holder and control policy independently.\n")
     text = manifest.dumps(g)
     if args.out:
         write_public(args.out, text, args.force)
@@ -564,8 +575,10 @@ def build_parser():
     cb.add_argument("--allow-pipe", action="store_true")
     cb.set_defaults(func=cmd_combine)
 
-    vf = sub.add_parser("verify", help="check public manifests offline: shape, addresses, signatures (public data only)")
+    vf = sub.add_parser("verify", allow_abbrev=False, help="check public manifests offline: shape, addresses, signatures (public data only)")
     vf.add_argument("manifest", nargs="+")
+    vf.add_argument("--expected-sha256", action="append", metavar="HEX",
+                    help="compare one exact public file to an independently supplied SHA-256")
     vf.set_defaults(func=cmd_verify)
 
     mg = sub.add_parser("merge", help="one public manifest from several of the same date")

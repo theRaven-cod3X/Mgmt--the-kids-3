@@ -1,5 +1,12 @@
 # Codex review notes
 
+## 19 December 2026 · Independent wallet comparison
+
+Use the [two read-only checks](../../tools/wallets/README.md#match-an-independent-fingerprint)
+on the same file. A digest supplied for comparison never installs a pin. The repository pin,
+independent custody evidence and an adopted release are separate requirements. Keep all
+three outside the test exercise.
+
 ## 19 December 2026 · Raven public editions
 
 Use the [Raven activation guide](../../deploy/HOSTINGER.md#raven-project-map-and-author) for the six
