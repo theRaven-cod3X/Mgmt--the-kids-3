@@ -29,7 +29,7 @@ body.codes-body { height: auto; min-height: 100%; overflow: visible; }
 .codes-facts dt { color: var(--soft); }
 .codes-facts dd { margin: 0; font-weight: 800; overflow-wrap: anywhere; }
 .codes-link { font-size: 13px; color: var(--soft); overflow-wrap: anywhere; }
-.codes details summary { cursor: pointer; font-weight: 800; color: var(--sea); }
+.codes details summary { cursor: pointer; padding-block: 9px; font-weight: 800; color: var(--sea); }
 .codes pre { margin: 8px 0 0; padding: 12px; border-radius: 12px; background: var(--sand); font-size: 13px; overflow-x: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
 .codes-note { color: var(--go); font-weight: 800; min-height: 1.4em; }
 .codes-foot { display: flex; flex-direction: column; gap: 8px; font-size: 14px; }
