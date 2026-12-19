@@ -328,3 +328,19 @@ Vite server or an npm install to production. Keep the existing hash router, play
 and offline cache. Root TypeScript checks the host interface. The UI check covers the
 component source. The root lock now also pins the Tauri CLI. Check src-tauri/Cargo.lock
 against the Android target. A Rust check alone does not produce a tested APK.
+
+## Release navigation
+
+Pip’s games opens from Home. Film games keep numbers 1–7. The menu and the arcade
+share the order for 8–12. Opening a game directly and backing out returns focus to
+its card. The Game of Life stays on the bottom bar and uses the existing age check.
+Keep the Life illustration for invitations, including when offline.
+
+On Mars, keep the plain links usable until the animated tickets work. Test youth
+arrivals with the launchpad unavailable. The journey map has larger touch areas
+and the workshop magnifies the live board without saving a second copy.
+
+Run scripts/check-scene-games.cjs, scripts/check-arrival.cjs, scripts/check-flight.cjs,
+scripts/check-journey-stations.cjs and scripts/check-workshop-zoom.cjs with Chromium.
+Also check the installed app and offline invitations after a cache change. Test
+real phones and screen readers before release.
