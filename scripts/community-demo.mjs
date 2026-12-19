@@ -33,12 +33,13 @@ ${SEATS.map((seat, i) => {
         <p class="f-who">Beep <small>· the other side</small><span class="f-tag">AI · demo</span></p>
         <p>${esc(room.other)}</p>
       </div></article>
+      <p class="room-returns">${seat.key === 'music' ? '<a href="community.html#proposal">Try a note you can see</a> ' : ''}<a href="#rooms">All rooms</a> <a href="wiki.html#seats">Senate seats</a></p>
     </details></li>`;
 }).join('\n')}
   </ol>`;
 
 const seats = () => `        <table class="w-seats"><tr><th>#</th><th>Seat</th><th>Patron</th><th>Room</th></tr>
-${SEATS.map((seat, i) => `          <tr><td>${i + 1}</td><td>${ROOMS[seat.key].icon} ${esc(seat.name)}</td><td>${seat.patron ? `<a href="patron-${seat.key}.html">${esc(seat.patron)}</a>` : '—'}</td><td><a href="forum.html#room-${seat.key}">Talk</a></td></tr>`).join('\n')}
+${SEATS.map((seat, i) => `          <tr><td>${i + 1}</td><td>${ROOMS[seat.key].icon} ${esc(seat.name)}</td><td>${seat.patron ? `<a href="patron-${seat.key}.html">${esc(seat.patron)}</a>` : '—'}</td><td><a href="forum.html#room-${seat.key}" aria-label="Talk about ${esc(seat.name)}">Talk</a></td></tr>`).join('\n')}
         </table>`;
 
 const labels = labelsFor();

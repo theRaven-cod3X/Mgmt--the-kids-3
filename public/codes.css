@@ -63,3 +63,24 @@ body.codes-body { height: auto; min-height: 100%; overflow: visible; }
 /* the book NFTs: the shelves, and the card that asks for a pass code and MetaMask */
 .codes .shelf { margin: 10px 0 -6px; font-family: 'Fredoka', ui-rounded, sans-serif; font-size: 22px; }
 .codes-form select { min-height: 52px; padding: 0 14px; font: inherit; border: 2px solid var(--ink); border-radius: 14px; background: var(--paper); color: var(--ink); width: 100%; }
+
+/* The read-only community desk uses a short welcome and two optional reading steps. */
+#community .community-soon { border-inline-start: 4px solid var(--sea); padding: 2px 14px; }
+#community .community-soon h2 { font-size: 1.15em; margin: 0 0 4px; }
+#community .actions .btn { flex: 1 1 92px; padding-inline: 12px; }
+#community .quiet-note { border-block-start: 6px solid var(--gold); scroll-margin-top: 16px; }
+#community .quiet-note h2 { font: 600 clamp(28px, 6vw, 36px)/1.07 'Fredoka', ui-rounded, sans-serif; }
+#community .quiet-note details { padding-inline: 14px; background: var(--sand); border-radius: 12px; }
+#community .quiet-note summary { min-height: 48px; align-content: center; }
+#community .quiet-note details[open] { padding-block-end: 14px; }
+#community .quiet-note ol { padding-inline-start: 22px; display: grid; gap: 8px; }
+#community .lesson-example { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px; margin-block: 10px 16px; }
+#community .lesson-example p { flex: 1 1 195px; }
+#community .lesson-returns { display: flex; flex-wrap: wrap; gap: 0 20px; }
+#community :is(.lesson-link, .lesson-returns a) { display: inline-flex; gap: 8px; min-height: 44px; align-items: center; font-weight: 800; }
+#community :is(.quiet-note, .community-demo) a:not(.btn) { color: var(--sea); text-underline-offset: .2em; }
+#community :is(a, summary, .quiet-note):focus-visible { outline: 3px solid var(--sea); outline-offset: 3px; border-radius: 6px; }
+@media (max-width: 430px) {
+  #community .card { padding: 16px; gap: 12px; }
+  #community .actions .btn { flex: 1 1 100%; }
+}

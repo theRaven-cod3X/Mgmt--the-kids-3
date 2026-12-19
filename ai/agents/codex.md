@@ -1,5 +1,14 @@
 # Codex review notes
 
+## 19 December 2026 · Community reading paths
+
+The [music-room question](../../public/community.html#proposal) is a fictional example.
+Only a person can approve new wording. No conversation or answer is collected.
+Run `node scripts/community-demo.mjs` after editing room or guide targets. It
+also writes the topic stylesheet for the script-free views. Check the [reading
+paths](../../test/community-preview.test.js), keyboard and larger text before opening
+any live doors. Leave youth talk corners and their ideas on the device.
+
 ## 19 December 2026 · Review and the adult office
 
 Read the [D1–D13 evidence](../../meta/analysis/DAO-REVIEW.md) beside the historical audit.

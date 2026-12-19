@@ -89,9 +89,9 @@ test('links inside a larger demo keep their topic, room and reading mode without
       let expected = href;
       if (href === './' || /^(?:books|community|patrons|patron-[a-z]+)\.html$/.test(href)) expected += '?slow=1';
       if (/^(forum|wiki)\.html$/.test(href)) expected += '?slow=1#seniors';
-      if (href.startsWith('forum.html#room-')) expected = href.replace('#', '?slow=1#');
+      if (href.startsWith('forum.html#room-') || ['forum.html#rooms', 'wiki.html#seats', 'community.html#proposal'].includes(href)) expected = href.replace('#', '?slow=1#');
       if (href === 'https://malign.io/map.html') expected += '#seniors';
-      if (/^https:\/\/malign\.io\/(?:heroes|hero-[a-z]+|muse-[a-z]+|music)\.html$/.test(href)) expected += '#view-seniors';
+      if (/^https:\/\/malign\.io\/(?:heroes|hero-[a-z]+|muse-[a-z]+|music|roadmap)\.html$/.test(href)) expected += '#view-seniors';
       assert.equal(large[index], expected, file + ' → ' + href);
     }
     assert.ok(large.includes('patron-law.html?slow=1'));
