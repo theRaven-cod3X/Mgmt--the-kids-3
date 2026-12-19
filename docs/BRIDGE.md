@@ -19,6 +19,8 @@ The [economic model](../public/economy.js) uses **DKT**, six decimals and 11,666
 
 One unit outside requires one unit locked at home. The simple `bridgeBalanced` function checks outstanding copies. The [reconciliation exercise](../bridge/README.md) includes obligations waiting for mint or release. A paused route still owes its holders. Resolve unexpected reserves as carefully as missing ones.
 
+Try [counting six fictional cards](../bridge/README.md#count-six-cards-once). Two have the same value in different states. Repeating one and omitting the other would leave even the per-route totals unchanged. A reviewer needs separate evidence that each transfer was counted once at the common cutoff.
+
 A provider must support the canonical denom, verifiable escrow and burn events, retries without duplicate delivery, explicit destination identifiers, recovery from outages and a pause per route. Axelar ITS and IBC-based routes are research candidates only. Recheck current official support, finality, audits, operator powers and failure history before selecting any provider. Avoid two independently issued copies claiming the same supply.
 
 ## Who can decide

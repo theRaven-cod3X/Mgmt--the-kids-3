@@ -1,5 +1,11 @@
 # Codex review notes
 
+## 19 December 2026 · Bridge exercise
+
+Run the [six-card exercise](../../bridge/README.md#count-six-cards-once)
+beside the single-snapshot check. A successful lesson includes both expected
+holds. Keep individual examples fictional and the snapshot aggregate only.
+
 ## 19 December 2026 · Unsigned trial review
 
 Start with [the two clocks](../../docs/TESTNET.md#what-the-two-clocks-tell-you).
