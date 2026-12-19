@@ -14,12 +14,12 @@ Vault private keys exist only on an offline machine and on paper or steel. The V
 
 | Asset | Where it lives | What would take it |
 |---|---|---|
-| Community seed (treasury, 51% of the dukát) | Paper/steel shares in three places; RAM of the offline machine during the ceremony | Theft of 2 of 3 shares; malware on the ceremony machine; a weak RNG |
+| Community seed (public treasury reference and drafts only) | Paper/steel shares in three places; RAM of the offline machine during the ceremony | Theft of 2 of 3 shares; malware on the ceremony machine; a weak RNG |
 | Founder seed (fundraiser; grab, take, give: the locked 49%) | The same, kept apart from the community's | The same |
 | Public manifest | The VPS, the website, anyone's copy | Nothing to steal. An attacker who owns the VPS can *replace* the addresses shown to donors: that is what the fingerprint in the repository is for (below) |
 | The game's chain operator key (`CHAIN_OPERATOR_KEY_FILE`) | The VPS, hot | A VPS compromise. So it is **never a vault key** |
 
-- **The VPS is internet-facing** and assumed compromisable. It holds only public vault data. Each entry carries a signature by the key behind the address over a statement naming vault, role, chain, address and date: it shows the key exists and the address was not mistyped. It does **not** show who published the address: anyone can make a key and sign the same statement, so a swapped entry with the attacker's own proof verifies too. What anchors the file is its **fingerprint in the repository**: `WALLETS_SHA256` in `public/config.js`, the SHA-256 of the file's exact bytes. The server publishes the file only when it matches (`server/wallets.js`), `/api/dao/wallets` says the fingerprint, and anyone can compare it with GitHub. A change on the server alone is never shown; a change in the repository needs a commit that the server's deploy accepts (signed, see `deploy/HOSTINGER.md`). Cosmos, Ethereum, BNB and Solana entries without a proof are refused.
+- **The VPS is internet-facing** and assumed compromisable. It holds only public vault data. A Cosmos, Ethereum, BNB or Solana entry carries a signature over the vault, role, chain, address and date. Bitcoin and Tron entries carry no signature and can establish only that the public key matches the address. It does **not** show who published the address: anyone can make a key and sign the same statement, so a swapped entry with the attacker's own proof verifies too. What anchors the file is its **fingerprint in the repository**: `WALLETS_SHA256` in `public/config.js`, the SHA-256 of the file's exact bytes. The server publishes the file only when it matches (`server/wallets.js`), `/api/dao/wallets` says the fingerprint, and anyone can compare it with GitHub. A change on the server alone is never shown; a change in the repository needs a commit that the server's deploy accepts (signed, see `deploy/HOSTINGER.md`). Cosmos, Ethereum, BNB and Solana entries without a proof are refused.
 - **The operator key** is a separate hot key with a fee balance only. During the founding term the cw4 contract's admin (`DAO_FOUNDER_ADDRESS`) grants it one narrow authz permission (`update_members` on that contract, through `MsgExec`), revocable at any time. Give the admin a dedicated key independent of the five vault roles and fund the operator with fees only.
 - **The ceremony machine** is the weak point. Use an offline machine or, better, a live system booted from USB with no network and no swap (Tails, or any Debian live image), so nothing persists after power-off.
 - **Randomness** comes from `secrets.token_bytes` (the kernel's `getrandom`). `--dice` XORs in SHA-256 of dice rolls you type: XOR with independent input can only add entropy, so a backdoored RNG alone no longer decides the keys. 100 rolls of a fair d6 carry about 258 bits.
@@ -30,13 +30,13 @@ Vault private keys exist only on an offline machine and on paper or steel. The V
 
 | Vault | Account | Role | Chains | Purpose |
 |---|---:|---|---|---|
-| `community` | 0 | `treasury` | cosmos, ethereum, bnb, solana, bitcoin, tron | The project treasury: 51% of the dukát, held offline in the founding term, moved to the DAO's own contract at the handover on 25 April 2030 (Charter, Part IV) |
+| `community` | 0 | `treasury` | cosmos, ethereum, bnb, solana, bitcoin, tron | Treasury reference for the draft. The 51% launch allocation requires an independently checked timelock or multisig from block one. Only the Assembly can authorize spending. |
 | `founder` | 0 | `fundraiser` | cosmos, ethereum, bnb, solana, bitcoin, tron | Donations to the Founder |
 | `founder` | 1 | `grab` | cosmos | 9.8%: living and servers, vesting |
 | `founder` | 2 | `take` | cosmos | 29.4%: marketing and promotion, vesting |
 | `founder` | 3 | `give` | cosmos | 9.8%: gifts to adult members, vesting |
 
-Two BIP-39 seeds, so the community's money and the Founder's never share a key, a backup, or a fate: a lost or stolen founder backup does not touch the treasury, and at the handover the community seed is retired without touching the Founder's. `verify` refuses a manifest in which one key appears under two roles, and `make` refuses the same words for both vaults.
+The community and Founder use separate BIP-39 seeds and backups. Losing either one must leave the other recoverable. Both stay separate from the independent holder of the launch treasury. `verify` refuses a manifest in which one key appears under two roles, and `make` refuses the same words for both vaults.
 
 ## Paths (what each wallet app shows for the same words)
 
@@ -101,7 +101,7 @@ To re-make one vault later (rotation): `make --vault founder`, then rebuild one 
 
 ## Genesis allocations
 
-`make` (both vaults) also writes `genesis-allocations.json` as a **draft** (it says so in `warning`: the treasury is on the community key). The genesis to launch is `wallets.py genesis wallets-public.json --prefix dukat --treasury-holder <timelock or multisig address>`: the 51% belongs to the timelock contract (or a multisig of different people) from block one, and the community vault's own address is only recorded (`vaultAddress`). Without `--treasury-holder` the command refuses, unless `--single-key-treasury` says the file is a draft (Claude's DAO audit, D4). Amounts are exact integers in `udukat`, equal to `genesisPools()` in `public/economy.js` (a test proves it): treasury 5,950,000,170,000 liquid; grab 1,143,333,366,000, take 3,430,000,098,000 and give 1,143,333,366,000 as continuous vesting from 2027-04-25T00:00:00Z (`1808611200`), or from `--genesis-time` if the chain starts later, to 2030-04-25T00:00:00Z (`1903305600`). For the SDK:
+`make` (both vaults) also writes `genesis-allocations.json` as a **draft** (it says so in `warning`: the treasury is on the community key). Prepare a candidate allocation with `wallets.py genesis wallets-public.json --prefix dukat --treasury-holder <timelock or multisig address>`: the 51% belongs to the timelock contract (or a multisig of different people) from block one, and the community vault's own address is only recorded (`vaultAddress`). Without `--treasury-holder` the command refuses, unless `--single-key-treasury` says the file is a draft (Claude's DAO audit, D4). Amounts are exact integers in `udukat`, equal to `genesisPools()` in `public/economy.js` (a test proves it): treasury 5,950,000,170,000 liquid; grab 1,143,333,366,000, take 3,430,000,098,000 and give 1,143,333,366,000 as continuous vesting from 2027-04-25T00:00:00Z (`1808611200`), or from `--genesis-time` if the chain starts later, to 2030-04-25T00:00:00Z (`1903305600`). For the SDK:
 
 ```
 <appd> genesis add-genesis-account <address> <amount>udukat \
@@ -112,11 +112,11 @@ Continuous vesting unlocks per block; `founderVested` in `economy.js` unlocks pe
 
 ## The founding-term custody risk
 
-Until the handover, 51% of the supply sits behind **one seed** held by one person. Shamir protects against loss and single-site theft, not against that person, coercion, or a compromised ceremony. What would reduce it, in order of strength:
+A single-key draft leaves 51% of supply under one person’s control. Splitting a backup into shares improves recovery. It cannot enforce an Assembly vote. **Never launch the draft.**
 
-1. When the chain exists, put the treasury in a **multisig** (`<appd> keys add treasury --multisig k1,k2,k3 --multisig-threshold 2`) with keys on different devices held by different people, or under the chain's governance module / a DAO contract from genesis.
-2. On EVM chains, a Safe (2-of-3) for any treasury funds there; on Solana, a Squads multisig.
-3. Publish every movement of the treasury and the Founder's pools before it happens (the Charter's seven-day spend delay helps here).
+1. Select the reviewed timelock or an independently controlled multisig at genesis. Check its chain, authority, threshold, recovery process, authorized changes and enforcement of the Assembly’s seven-day spend delay. A multisig by itself cannot guarantee a vote.
+2. The allocation tool rejects a holder matching any of the five roles listed in the public Cosmos manifest, including the fundraiser and alternate prefixes. It also rejects combining a draft request with an explicit holder. An unlisted individual account can still have the same format as a multisig. The operator and an independent reviewer must verify custody from chain records. Stop if that evidence is missing.
+3. For an authorized trial, compare the [Neutron timelock and vesting evidence](NEUTRON.md) with the [open custody decisions](../meta/analysis/DAO-REVIEW.md). The [bridge plan](BRIDGE.md) needs separate controls for every route.
 
 ## Privacy
 
