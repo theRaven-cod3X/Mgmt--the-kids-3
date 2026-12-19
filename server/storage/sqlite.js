@@ -128,6 +128,13 @@ export function createSqliteStore({ dbPath }) {
     -- sub_hash is a keyed hash of Google's account number; no email, name or photo is ever kept.
     CREATE TABLE IF NOT EXISTS accounts (id TEXT PRIMARY KEY, sub_hash TEXT NOT NULL UNIQUE, tag TEXT NOT NULL UNIQUE, user_id TEXT,
       human TEXT NOT NULL, human_at TEXT, mfa TEXT NOT NULL, created_at TEXT NOT NULL, last_at TEXT NOT NULL);
+    CREATE INDEX IF NOT EXISTS accounts_number ON accounts (user_id);
+    CREATE TABLE IF NOT EXISTS invites (
+      sender TEXT PRIMARY KEY REFERENCES accounts(id) ON DELETE CASCADE,
+      recipient TEXT REFERENCES accounts(id) ON DELETE CASCADE, digest TEXT NOT NULL UNIQUE,
+      game TEXT NOT NULL, seed INTEGER NOT NULL, expires_at TEXT NOT NULL);
+    CREATE INDEX IF NOT EXISTS invites_recipient ON invites (recipient);
+    CREATE INDEX IF NOT EXISTS invites_expiry ON invites (expires_at);
     CREATE TABLE IF NOT EXISTS arcade (id TEXT PRIMARY KEY, tag TEXT NOT NULL, rank TEXT, data TEXT NOT NULL);
     CREATE INDEX IF NOT EXISTS arcade_player ON arcade (tag);
     CREATE INDEX IF NOT EXISTS arcade_board ON arcade (rank) WHERE rank IS NOT NULL;
@@ -240,6 +247,34 @@ export function createSqliteStore({ dbPath }) {
       });
     },
 
+    async issueInvite(owner, playerNumber, invite) {
+      // Unknown or ambiguous numbers produce an unredeemable board. The sender
+      // cannot use the response or their export as a directory of accounts.
+      tx(() => {
+        const targets = db.prepare('SELECT id FROM accounts WHERE user_id = ? LIMIT 2').all(playerNumber);
+        const recipient = targets.length === 1 && targets[0].id !== owner.id ? targets[0].id : null;
+        db.prepare(`INSERT INTO invites(sender, recipient, digest, game, seed, expires_at) VALUES (?, ?, ?, ?, ?, ?)
+          ON CONFLICT(sender) DO UPDATE SET recipient = excluded.recipient, digest = excluded.digest,
+          game = excluded.game, seed = excluded.seed, expires_at = excluded.expires_at`)
+          .run(owner.id, recipient, invite.digest, invite.game, invite.seed, invite.expiresAt);
+      });
+    },
+    async revokeInvite(owner, digest) {
+      if (digest === undefined) db.prepare('DELETE FROM invites WHERE sender = ?').run(owner.id);
+      else db.prepare('DELETE FROM invites WHERE sender = ? AND digest = ?').run(owner.id, digest);
+    },
+    async acceptInvite(owner, digest, now) {
+      const row = db.prepare(`DELETE FROM invites WHERE recipient = ? AND digest = ? AND expires_at > ?
+        RETURNING game, seed, expires_at AS expiresAt`).get(owner.id, digest, now().toISOString());
+      return /** @type {import('../types.js').Invite | undefined} */ (row) ?? null;
+    },
+    async outgoingInvite(owner) {
+      const row = db.prepare('SELECT game, seed, expires_at AS expiresAt FROM invites WHERE sender = ?').get(owner.id);
+      return /** @type {import('../types.js').Invite | undefined} */ (row) ?? null;
+    },
+    async pruneInvites(before) {
+      db.prepare('DELETE FROM invites WHERE expires_at <= ?').run(before);
+    },
     async changeArcade(owner, changes) {
       tx(() => {
         if (!db.prepare('SELECT 1 FROM accounts WHERE id = ? AND tag = ? AND user_id IS ?').get(owner.id, owner.tag, owner.userId))

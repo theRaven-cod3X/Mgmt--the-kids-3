@@ -13,6 +13,7 @@
 //   account_subs/{subHash}   one account per Google account, created once
 //   sessions/{hash}          sign-in sessions, by the hash of the token
 //   arcade/{id}              one private save or one period best per player/game, never both
+//   invites/{sender}         latest private invitation per account, code digest only
 //   reports/{R-ABCD2345}     reports of a world or a nickname (the DSA's notice and action); no network address, ever
 //   moderation/{kind-hash}   what happened to a reported item: hidden by reports, or kept or removed by the owner
 // Counters change with atomic increments inside the same commit as the game, so totals never need a full scan.
@@ -99,6 +100,11 @@ const gameCounters = (g, sign) => ({
 
 /** @param {{ client: StoreClient }} options @returns {Store} */
 export function createFirestoreStore({ client }) {
+  /** @param {string} sender */
+  const invitePath = sender => {
+    if (!/^[\w-]+$/.test(sender)) throw new Error('Invalid invite reference.');
+    return /** @type {const} */ (`invites/${sender}`);
+  };
   /** @param {string} id */
   const arcadePath = id => {
     if (!/^[\w.-]+$/.test(id)) throw new Error('Invalid arcade reference.');
@@ -311,6 +317,50 @@ export function createFirestoreStore({ client }) {
       }
     },
 
+    async issueInvite(owner, playerNumber, invite) {
+      await transaction(async (tx, out) => {
+        await uniqueOwner(owner.id, owner.tag, tx);
+        const targets = await client.query({ collection: 'accounts', where: [['user_id', '==', playerNumber]], limit: 2, tx });
+        const match = targets.length === 1 ? targets[0] : null;
+        // A missing number gets the same response and sender export, but nobody can redeem it.
+        const recipient = match && match.id === match.data.id && match.id !== owner.id ? match.id : null;
+        out.push({ path: invitePath(owner.id), set: { ...invite, recipient } });
+      });
+    },
+    async revokeInvite(owner, digest) {
+      const path = invitePath(owner.id);
+      await transaction(async (tx, out) => {
+        const doc = await client.get(path, { tx });
+        if (doc && (digest === undefined || digest === doc.data.digest)) out.push({ path, delete: true });
+      });
+    },
+    async acceptInvite(owner, digest, now) {
+      return transaction(async (tx, out) => {
+        const found = await client.query({ collection: 'invites', where: [['digest', '==', digest]], limit: 2, tx });
+        if (found.length !== 1) return null;
+        const { id, data } = found[0];
+        if (id === owner.id || data.recipient !== owner.id || !(Date.parse(data.expiresAt) > now().getTime())) return null;
+        out.push({ path: invitePath(id), delete: true, exists: true });
+        return { game: data.game, seed: data.seed, expiresAt: data.expiresAt };
+      });
+    },
+    async outgoingInvite(owner) {
+      const doc = await client.get(invitePath(owner.id));
+      if (!doc) return null;
+      const { game, seed, expiresAt } = doc.data;
+      return { game, seed, expiresAt };
+    },
+    async pruneInvites(before) {
+      // Recheck the expiry on each retry so a concurrent replacement survives.
+      for (;;) {
+        const count = await transaction(async (tx, out) => {
+          const expired = await client.query({ collection: 'invites', where: [['expiresAt', '<=', before]], limit: 200, tx });
+          for (const doc of expired) out.push({ path: invitePath(doc.id), delete: true });
+          return expired.length;
+        });
+        if (count < 200) break;
+      }
+    },
     async changeArcade(owner, changes) {
       await transaction(async (tx, out) => {
         const current = await uniqueOwner(owner.id, owner.tag, tx);
@@ -538,13 +588,21 @@ export function createFirestoreStore({ client }) {
       if (!a) return false;
       // Every session first, in batches (an account may have more than one commit can hold), then the account.
       await this.deleteSessionsOf(id, null);
-      await transaction(async (tx, out) => {
-        const link = await client.get(`account_subs/${a.subHash}`, { tx });
-        await clearArcade(a.tag, tx, out);
-        if (link?.data.account_id === id) out.push({ path: `account_subs/${a.subHash}`, delete: true });
-        out.push({ path: `accounts/${id}`, delete: true });
-      });
-      return true;
+      // The final batch and account removal commit together. Issuance checks the
+      // recipient account in its transaction, so deleting it cannot strand a link.
+      for (;;) {
+        const done = await transaction(async (tx, out) => {
+          const incoming = await client.query({ collection: 'invites', where: [['recipient', '==', id]], limit: 200, tx });
+          for (const doc of incoming) if (doc.id !== id) out.push({ path: invitePath(doc.id), delete: true });
+          if (incoming.length === 200) return false;
+          const link = await client.get(`account_subs/${a.subHash}`, { tx });
+          await clearArcade(a.tag, tx, out);
+          if (link?.data.account_id === id) out.push({ path: `account_subs/${a.subHash}`, delete: true });
+          out.push({ path: invitePath(id), delete: true }, { path: `accounts/${id}`, delete: true });
+          return true;
+        });
+        if (done) return true;
+      }
     },
     async saveSession(x) { await client.commit([{ path: `sessions/${x.hash}`, set: { account_id: x.accountId, expires_at: x.expiresAt }, exists: false }]); },
     async getSession(hash) { const d = await client.get(`sessions/${hash}`); return d ? { hash, accountId: d.data.account_id, expiresAt: d.data.expires_at } : null; },
