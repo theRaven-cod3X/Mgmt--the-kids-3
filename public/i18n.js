@@ -1,5 +1,6 @@
 // Translations. English text is the key; a missing entry falls back to English.
 import { arcadeWords } from './arcade-words.js';
+import { inviteWords } from './invite-words.js';
 
 /** @type {Record<string, Record<string, string>>} each language's sentences, keyed by the English sentence */
 const WORDS = {
@@ -35332,6 +35333,7 @@ const WORDS = {
 };
 
 for (const [code, labels] of Object.entries(arcadeWords)) Object.assign(WORDS[code], labels);
+for (const [code, labels] of Object.entries(inviteWords)) Object.assign(WORDS[code], labels);
 
 // Cat and Dog are English with a wag in it: a few swapped words, a sound now and then,
 // and some hand-written lines. Everything stays readable to the human holding the phone.
