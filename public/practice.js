@@ -106,9 +106,14 @@ export function mountPractice(host, { choose, create, home }) {
   const tools = element('div', 'practice-tools');
   const random = button(t('Random'), () => { round.edit('random'); paint(); });
   const erase = button(t('Erase'), () => { round.edit('erase'); paint(); });
+  random.dataset.tip = t('Fill the square with random cells.');
+  erase.dataset.tip = t('Clear every cell in this square.');
   const counter = element('p', 'practice-counter');
+  counter.id = 'practice-counter';
+  board.setAttribute('aria-describedby', counter.id);
+  const drawingHint = element('p', 'practice-instruction', t('Draw on the {n} by {n} square', { n: SIZE }));
   tools.append(random, erase);
-  picture.append(board, tools);
+  picture.append(drawingHint, board, tools);
 
   const controls = element('div', 'practice-controls');
   const choices = element('div', 'practice-choices');
@@ -128,7 +133,8 @@ export function mountPractice(host, { choose, create, home }) {
       window.clearTimeout(timer);
       round.retry();
       paint();
-      cells[cursor].focus();
+      cells[cursor].focus({ preventScroll: true });
+      board.scrollIntoView({ block: 'nearest' });
       return;
     }
     const run = round.play();
@@ -141,11 +147,11 @@ export function mountPractice(host, { choose, create, home }) {
       if (!run.done) timer = window.setTimeout(() => { run.tick(); advance(); }, 180);
     };
     advance();
-    // On a short screen the drawing may have scrolled away while the player was deciding.
-    play.scrollIntoView({ block: 'end' });
+    // When the controls collapse, bring the drawing back without jumping past it.
+    board.scrollIntoView({ block: 'nearest' });
   }, 'btn practice-play');
-  const instruction = element('p', 'practice-instruction', t('Draw on the {n} by {n} square', { n: SIZE }) + ' · ' + t('Up to {n} generations', { n: generationLimit(SIZE) }));
-  controls.append(instruction, result, choices, counter, play);
+  const instruction = element('p', 'practice-instruction', t('Up to {n} generations', { n: generationLimit(SIZE) }));
+  controls.append(instruction, counter, result, choices, play);
   const actions = element('div', 'practice-actions');
   actions.append(button(t('Choose player'), choose), button(t('New player'), create), button(t('Home'), home));
 
@@ -157,16 +163,18 @@ export function mountPractice(host, { choose, create, home }) {
       cell.disabled = !!run;
       cell.setAttribute('aria-pressed', String(!!shown[i]));
     });
-    instruction.hidden = choices.hidden = tools.hidden = !!run;
+    drawingHint.hidden = instruction.hidden = choices.hidden = tools.hidden = !!run;
     lives.setAttribute('aria-pressed', String(guess === true));
     dies.setAttribute('aria-pressed', String(guess === false));
     play.disabled = guess === null;
+    play.classList.toggle('is-playing', !!run && !run.done);
     play.textContent = run ? (run.done ? t('Back to drawing') : t('Stop')) : t('Play');
     counter.textContent = t('Generation {g}: {n} cells alive.', { g: run?.gen ?? 0, n: population(shown) });
     const message = !run ? t('Make your prophecy') : !run.done ? t('Watching it play out')
       : run.alive ? t('Life continues') : t('Life dies out');
     if (outcome.textContent !== message) {
       outcome.textContent = message;
+      result.classList.toggle('is-right', !!run?.done && run.alive === guess);
       prediction.textContent = run ? (run.alive === guess ? t('Yes, you’re right.') + ' ' : '') +
         (guess ? t('Your prophecy: life on the board goes on.') : t('Your prophecy: every cell will be gone.')) : '';
     }

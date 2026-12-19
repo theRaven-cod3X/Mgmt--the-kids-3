@@ -1,14 +1,15 @@
 /* Keep the board and its controls in one reading order, even when they stack on a phone. */
+main#view.view-practice:has(.practice) { scrollbar-gutter: auto; }
+main#view.view-practice:has(.practice)::after { display: none; }
 .practice {
   display: grid;
   grid-template: "heading heading" auto "picture controls" auto "actions actions" auto / minmax(0, 1fr) minmax(0, 1fr);
-  gap: 20px clamp(24px, 5vw, 64px);
+  gap: 16px clamp(18px, 4vw, 48px);
   align-items: center;
   align-content: center;
-  max-width: 930px;
-  min-height: 100%;
+  width: min(100%, 930px);
   margin: auto;
-  padding-bottom: 24px;
+  padding-bottom: max(24px, env(safe-area-inset-bottom));
   overflow-wrap: anywhere;
 }
 .practice-heading, .practice-tools, .practice-actions {
@@ -20,7 +21,7 @@
 }
 .practice-heading { grid-area: heading; justify-content: space-between; }
 .practice-heading h1 { font-size: clamp(2em, 4vw, 2.8em); }
-.practice-picture { grid-area: picture; justify-self: center; width: min(100%, clamp(300px, 49dvh, 420px)); }
+.practice-picture { grid-area: picture; justify-self: center; width: min(100%, clamp(256px, 47dvh, 420px)); }
 .practice-board {
   display: grid;
   grid-template-columns: repeat(8, minmax(0, 1fr));
@@ -55,12 +56,19 @@
   .practice-cell:enabled:hover { box-shadow: inset 0 0 0 2px var(--ink); }
 }
 .practice .btn { padding: 6px 16px; max-width: 100%; }
-.practice-tools { margin-top: 12px; }
-.practice-tools .btn { border-color: transparent; background: transparent; min-height: 44px; text-decoration: underline; }
-.practice-controls { grid-area: controls; display: grid; gap: 16px; }
+.practice-tools { margin-top: 12px; gap: 8px; }
+.practice-tools .btn {
+  flex: 1; min-height: 44px; gap: 6px; padding-inline: 5px;
+  line-height: 1.15; font-size: .94em; background: var(--paper); border-color: var(--line);
+}
+.practice-tools .btn:first-child::before { content: "🎲" / ""; }
+.practice-tools .btn:last-child::before { content: "🧽" / ""; }
+.practice-controls { grid-area: controls; display: grid; gap: 12px; text-align: center; }
 .practice-controls h2 { font-size: clamp(1.45em, 3vw, 2em); }
+.practice-result.is-right h2 { color: var(--go); }
+.practice-result.is-right h2::before { content: "✓ " / ""; }
 .practice-choices { display: grid; gap: 10px; }
-.practice-choices .btn { justify-content: start; gap: 12px; text-align: start; }
+.practice-choices .btn { justify-content: start; gap: 12px; text-align: start; line-height: 1.2; text-wrap: balance; }
 .practice-choices .btn::before {
   content: "";
   flex: 0 0 1em;
@@ -73,20 +81,56 @@
 .practice-choices .btn[aria-pressed="true"]::before { border-width: 0.37em; }
 .practice-choices .btn:disabled { cursor: default; opacity: 1; }
 .practice .practice-play { background: var(--go-fill); border-color: var(--go-edge); color: white; }
+.practice .practice-play.is-playing { background: var(--wine); border-color: var(--wine-edge); }
 .practice .practice-play:disabled { cursor: default; color: var(--soft); background: var(--sand); border-color: var(--line); }
-.practice-counter { font-variant-numeric: tabular-nums; color: var(--soft); }
-.practice-instruction { color: var(--sea-deep); }
+.practice-counter, .practice-instruction { font-size: .94em; text-wrap: balance; line-height: 1.25; }
+.practice-counter {
+  font-variant-numeric: tabular-nums; color: var(--sea-deep); background: var(--sand);
+  justify-self: center; border-radius: 14px; padding: 5px 12px; font-weight: 650;
+}
+.practice-instruction { color: var(--soft); text-align: center; }
+.practice-picture .practice-instruction { margin-bottom: 6px; }
 .practice-result p:not(:empty) { margin-top: 12px; }
 .practice-actions { grid-area: actions; border-block-start: 2px solid var(--line); padding-top: 16px; }
-@media (max-width: 680px) {
-  .practice { grid-template: "heading" auto "picture" auto "controls" auto "actions" auto / minmax(0, 1fr); gap: 12px; }
-  .practice-heading { justify-content: center; }
-  .practice-picture { width: min(100%, 340px); }
-  .practice-controls { gap: 10px; text-align: center; }
-  .practice-choices { grid-template-columns: repeat(auto-fit, minmax(min(100%, 8em), 1fr)); gap: 6px; }
+@media (max-width: 680px), (max-height: 540px) {
+  main#view.view-practice:has(.practice) {
+    padding: 10px max(12px, env(safe-area-inset-right)) 0 max(12px, env(safe-area-inset-left));
+  }
+  .practice { gap: 10px; padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+  .practice-heading { justify-content: center; column-gap: 12px; row-gap: 4px; }
+  .practice-heading h1 { font-size: 1.5em; }
+  .practice-heading p { font-size: .9em; }
+  .practice-controls { gap: 8px; }
+  .practice-controls h2 { font-size: 1.3em; }
+  .practice-choices { grid-template-columns: repeat(auto-fit, minmax(min(100%, 7em), 1fr)); gap: 6px; }
   .practice-choices .btn { padding-inline: 8px; gap: 6px; }
-  .practice-actions { gap: 8px; }
-  .practice-actions .btn { padding-inline: 12px; flex-grow: 1; }
+  .practice-actions { gap: 8px; padding-top: 10px; }
+  .practice-actions .btn { min-height: 44px; padding-inline: 8px; flex-grow: 1; font-size: .94em; }
+}
+@media (max-width: 680px) and (min-height: 541px), (max-width: 579px) {
+  .practice { grid-template: "heading" auto "picture" auto "controls" auto "actions" auto / minmax(0, 1fr); width: min(100%, 430px); }
+  .practice-picture { width: min(100%, clamp(232px, 100dvh - 444px, 348px)); }
+}
+@media (min-width: 580px) and (max-height: 540px) {
+  .practice { grid-template-areas: "picture heading" "picture controls" "actions actions"; }
+  .practice-picture { width: min(100%, clamp(232px, 100dvh - 160px, 336px)); }
+}
+@media (max-height: 710px) {
+  .practice, .practice-controls { gap: 6px; }
+  .practice-tools { margin-top: 8px; }
+  .practice-choices .btn { font-size: .94em; min-height: 46px; }
+  .practice .practice-play { min-height: 46px; }
+  .practice-counter, .practice-instruction { font-size: .9em; }
+  .practice-counter { padding-block: 3px; }
+}
+@media (min-width: 740px) and (max-height: 540px) {
+  .practice-picture:has(.practice-tools:not([hidden])) {
+    display: grid; align-items: center; column-gap: 8px;
+    grid-template-columns: minmax(0,1fr) 6.4em;
+    width: min(100%, clamp(232px, 100dvh - 160px, 336px) + 6.4em + 8px);
+  }
+  .practice-picture .practice-instruction { grid-column: 1 / -1; }
+  .practice-tools { flex-direction: column; align-items: stretch; margin: 0; }
 }
 @media (forced-colors: active) {
   .practice-cell { border: 1px solid ButtonText; }

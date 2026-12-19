@@ -89,6 +89,11 @@ export function openSceneGame(first, { variant = 0, scene, solved } = {}) {
   const stage = element('div', 'scene-board');
   const outcome = element('span', 'scene-outcome');
   outcome.setAttribute('role', 'status');
+  // Show the current stop, without implying that earlier games have been solved.
+  const trail = element('span', 'scene-trail');
+  trail.setAttribute('aria-hidden', 'true');
+  const stops = games.map(() => element('span', 'scene-stop'));
+  trail.append(...stops);
   const header = element('div', 'scene-toolbar');
   const back = control('scene-back', scene ? t('Back to scene') : t('Pip’s games'), close);
   const replay = control('scene-replay', t('Replay'), () => start(selected));
@@ -98,7 +103,7 @@ export function openSceneGame(first, { variant = 0, scene, solved } = {}) {
     else start(games[selected.n]);
   });
   const actions = element('div', 'scene-buttons');
-  header.append(back, outcome);
+  header.append(back, trail, outcome);
   actions.append(replay, next);
   dialog.append(header, banner, stage, actions);
   function close() {
@@ -117,15 +122,18 @@ export function openSceneGame(first, { variant = 0, scene, solved } = {}) {
     const { n, id, title } = game;
     dialog.dataset.game = id;
     dialog.classList.remove('is-done');
-    number.textContent = t('Game {n}', { n });
+    number.textContent = t('Game {n}', { n }) + ' / ' + games.length;
+    stops.forEach((stop, i) => stop.classList.toggle('is-current', i === n - 1));
     heading.textContent = title;
     const labels = element('div', 'scene-labels');
     labels.append(number, heading);
     banner.replaceChildren(gameBadge(id), labels);
     stage.replaceChildren();
     outcome.textContent = '';
-    next.textContent = next.dataset.tip = scene ? scene.label :
+    next.textContent = scene ? scene.label :
       n === games.length ? t('Pip’s games') : t('Play game {n}', { n: n + 1 });
+    next.dataset.tip = !scene && n < games.length ? next.textContent + ' · ' + games[n].title : next.textContent;
+    next.setAttribute('aria-label', next.dataset.tip);
     const done = () => {
       if (signal.aborted || dialog.classList.contains('is-done')) return;
       dialog.classList.add('is-done');
@@ -157,7 +165,7 @@ export function gameShelf(mainGame) {
   const solved = game => {
     const card = cards.get(game.id);
     card?.classList.add('is-done');
-    card?.querySelector('.scene-card-number')?.replaceChildren('✓ ' + t('Game {n}', { n: game.n }));
+    card?.querySelector('.scene-card-number')?.replaceChildren(t('Game {n}', { n: game.n }), element('span', 'sr-only', ' · ' + t('Done')));
   };
   for (const game of sceneGames()) {
     const card = control('scene-card', '', () => { dispose(); dispose = openSceneGame(game, { solved }); });
