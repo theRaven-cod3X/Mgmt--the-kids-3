@@ -114,6 +114,47 @@ async function check(browser, origin) {
   await status('No games yet.');
   expectCalls('GET /api/arcade/save');
 
+  // Compare today's score with another consenting adult in a separate account.
+  const signup = await fetch(origin + '/api/account/password', {
+    method:'POST', body: JSON.stringify({name:'Comet.Fern', password:randomBytes(24).toString('hex'), create:true}),
+  });
+  assert.equal(signup.status, 201);
+  const friend = await signup.json();
+  const { challengeDay, GAMES } = await import('../public/arcade-rules.js');
+  const seed = challengeDay();
+  const result = await fetch(origin + '/api/arcade/share', {
+    method:'POST', headers:{'content-type':'application/json', origin, authorization:'Bearer ' + friend.session},
+    body:JSON.stringify({adult:true, publish:true, round:{
+      version:1, game:'comet', seed, relaxed:false, actions:GAMES.comet.bot(seed,false,false),
+    }}),
+  });
+  assert.equal(result.status, 200);
+  const target = (await result.json()).score;
+  await click('Leaderboard');
+  await click('Friends');
+  const playerNumber = dialog.locator('.pa-friends input');
+  await playerNumber.fill('not-a-number');
+  await playerNumber.press('Enter');
+  assert.equal(await playerNumber.getAttribute('aria-invalid'), 'true');
+  expectCalls();
+  await playerNumber.fill(friend.userId);
+  await playerNumber.press('Enter');
+  assert.equal(await row.locator('.pa-id').innerText(), friend.userId);
+  expectCalls('GET /api/arcade');
+  await row.click();
+  await click('Challenge a friend');
+  await dialog.locator('.pa-play-info').getByText('Opponent · ' + target).waitFor();
+  for (let shot = 0; shot < 5; shot++) await click('Launch');
+  await dialog.locator('.pa-verdict').waitFor();
+  assert.equal(await dialog.locator('.pa-result .pa-stat').first().locator('strong').innerText(), String(target));
+  assert.equal(await page.evaluate(async () => {
+    const { store } = await import('./store.js');
+    return store.current().arcade.last.comet.round.seed;
+  }), seed);
+  expectCalls();
+  await click('Games');
+  await comet();
+
   // Cancelling keeps the owner in place. Confirming must lock before the first shot.
   const locked = () => page.evaluate(async () => !(await import('./store.js')).store.current());
   await click('Pass the device');
@@ -141,7 +182,7 @@ async function check(browser, origin) {
   await empty();
   expectCalls();
   assert.deepEqual(errors, []);
-  console.log('Daily Comet, private backup, restore, public ranking, withdrawal, erasure and guest handoff passed');
+  console.log('Daily Comet, private backup, restore, public ranking, withdrawal, erasure, friend challenge and guest handoff passed');
 }
 
 async function main() {
