@@ -66,6 +66,20 @@ An adult sign-in and a wallet challenge establish different facts. Neither alone
 
 Abstentions count toward turnout only. The draft protects election, recall and censure ballots. Its jury process, full activity checks and Senate elections still need implementation in the contract trial.
 
+## A fact about a world
+
+Imagine a member sees a bird in a mosaic. If the Assembly has approved *Myth*
+as a kind of fact, a jury can consider that interpretation. The jury has seven
+days. Count all 25 seats. If 14 say true, six say false and five stay silent,
+the verdict is **contested**. One more true answer would reach the required
+15. The same threshold applies to false. A contested verdict stands on its
+own. Any member may appeal through an initiative. The latest decision counts
+toward that world's rank and earlier decisions remain in its history.
+
+See [Part VIII](CHARTER.md#part-viii-worlds-and-their-facts) and the
+[vote examples](../test/governance.test.js). The local model cannot seat a
+real jury, publish a fact or mint a world.
+
 ## The money has a separate path
 
 The contract exercise creates 11,666,667 DKT at genesis. The draft Charter still calls DUK a working symbol. The [draft motion for DKT](../meta/analysis/DAO-REVIEW.md#draft-motion-for-dkt) compares pages 10 and 17 of the book and walks through two fictional ballots. That [decision remains open](../meta/analysis/DAO-REVIEW.md#still-a-decision-for-people).
