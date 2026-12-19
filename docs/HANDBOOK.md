@@ -28,7 +28,7 @@ Hold your finger on a button, or rest the mouse on it, and a little note says wh
 | 🏆 | **Leaderboard** | Only shared games count on the public leaderboard. |
 | 🧭 | **Discover** | How to play |
 | 🎬 | **Credits** | Watch the film or read the credits at your own pace. |
-| 💌 | **Invite** | A link to send to a friend, so they can play too. |
+| 💌 | **Invite** | Invite a friend |
 | 🎁 | **Donate** | For grown-ups: ways to help the game grow. |
 | ℹ️ | **About** | What the game keeps about you (very little) and the rules it follows. |
 | 🏛️ | **Community** | The forum and the guide, for adults: talk about the game, and read the Charter of the DAO. Until they open, a demo of both explains the project. |
@@ -133,6 +133,14 @@ Nothing is published automatically.
 | 🔐 | **Also sent privately** | If you connect a wallet, or choose to share what matters to you most and your age group, those are saved with your games. The gallery never shows them. |
 | 🔒 | **Keep private** | Only on this device until you share it. |
 | ↗ | **Share** | Send this result to the gallery only after checking the preview. |
+| 🌍 | **Public online** | Anyone with the link can play. No profile or score is included. |
+| 🔒 | **Private online** | One signed-in friend. One use. Expires in 24 hours. |
+| 💌 | **Create invite** | New invites replace your previous private invite. |
+| 📱 | **Private offline** | Play nearby without an account. Anyone with the code can play this board. |
+| ↔ | **Play on this device** | Opening the game locks your player. Nothing is saved. |
+| 🔢 | **Offline code** | Use the same board on another device with the game installed. |
+| ▶️ | **Join a game** | Paste a link or enter a code |
+| 👻 | **Share Pip** | No player details are shared. |
 
 ## 👻 Pip the Bot and the pop-ups
 
