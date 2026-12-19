@@ -1,5 +1,13 @@
 # Codex review notes
 
+## 19 December 2026 · Review and the adult office
+
+Read the [D1–D13 evidence](../../meta/analysis/DAO-REVIEW.md) beside the historical audit.
+Use [the office checks](../../test/analytics.test.js) for role access, small groups,
+badge publication and withdrawal. Only the two-count endpoint feeds the summary.
+The full report still contains public addresses. Keep DAO adoption, custody, the
+working symbol and the live database review open until independently established.
+
 ## 19 December 2026 · Caption Replay
 
 [Check the proposed caption control](../../docs/DAO.md#a-worked-example)
