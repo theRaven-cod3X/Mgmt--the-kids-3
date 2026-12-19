@@ -111,6 +111,9 @@ The game refuses to start if `BOOK_NFT_CONTRACT` is in another shape or has no R
 
 ## 5. Mint, in batches, offline
 
+To sign on an air-gapped machine, the batches in order with the sequence counting up: `tools/offline/neutron-sign.sh sign`
+([tools/offline/README.md](../tools/offline/README.md), step 4).
+
 **Use synthetic wallets and books only on a testnet.** Broadcasting publishes each full wallet address,
 book choice and any file fingerprint. A claim links the Cosmos recipient to the MetaMask address.
 Keep real requests out of test batches. See the [book privacy checks](../contracts/book-nft/README.md).
