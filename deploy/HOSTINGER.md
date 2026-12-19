@@ -299,6 +299,80 @@ These two commands only list the configured hosts and show the plan. Follow step
 
 Three things stay on the server: the secrets in `/etc/game/game.env`, the ledger of recorded signed numbers, and the public key. The owner's private signing key for the 99 signed books never goes to the server; he signs on his own machine. The server records and mints, and never signs. The first chain is a Cosmos testnet; the move to the new epoch (new NFTs, the DAO community) is a deliberate step later, not a side effect of a deploy. This is a beta.
 
+## Raven project map and author
+
+Raven is a small public site with six editions. Each has a circular map at `/`, Pip’s twelve stops at
+`/roadmap.html` and the author’s letter at `/author.html`. Short addresses include `/map`, `/roadmap`,
+`/author` and `/about`. Existing `malign.io/map.html` bookmarks still open the islands.
+The original `malign.io/roadmap.html` remains the longer journey.
+
+| Host | DNS name in its zone | What opens here |
+| --- | --- | --- |
+| `raven.malign.io` | `raven` in `malign.io` | Music, books and places for everyone |
+| `raven.malign.me` | `raven` in `malign.me` | Garden, animal seeds and the kids’ talk corner |
+| `raven.malign.tech` | `raven` in `malign.tech` | Workshop, puzzles and the teens’ talk corner |
+| `raven.malign.shop` | `raven` in `malign.shop` | Ideas for all ages |
+| `raven.gameoflife.digital` | `raven` in `gameoflife.digital` | Adult game guide, community and governance |
+| `raven.seniors.gameoflife.digital` | `raven.seniors` in `gameoflife.digital` | The same adult topics with larger type and calm motion |
+
+**Content boundary.** Only three prewritten pages and nine common files are available per host.
+Each audience has its own folder under `raven/`. No account handling, requests to the game API,
+visitor storage, external fonts or automatic audio belong here. The browser has ordinary links
+even with scripts off. The letter’s music and the three-square experiment start on request.
+Never serve a repository root, an Obsidian vault, an export of notes or a model directory.
+A fragment chooses only a stop that is already on this page. The neutral pages and both youth
+editions contain no adult destinations. A youth shop opens its own age’s idea stop.
+
+**Before a change.** Work from the [verified setup](#verified-setup) checkout as an unprivileged
+reviewer. Check the game and library gates, release signatures, exact DAO decision and applicable
+waiting periods separately. In a clean review checkout the following commands change no site.
+
+```sh
+bash deploy/handover.sh names
+bash deploy/handover.sh raven
+node --test test/raven.test.js test/domain-routes.test.js
+```
+
+The stock plan has **30 names** including the two optional community services. The second command
+prints the six site blocks only. The route test uses local sockets. Require a real pass with Caddy,
+Bash and Python 3 available. A skip needs a rerun in a prepared environment.
+
+**DNS.** In hPanel, confirm which nameservers are authoritative and save a private copy of the
+current zone records. Check the six exact names above against the VPS. Reuse an existing correct
+answer. A more specific DNS node such as `seniors` can prevent a wildcard at the apex from covering
+`raven.seniors`. Add only missing A records after approval. Use AAAA only for verified working IPv6.
+Stop on a conflicting record or delegation. Leave mail, verification TXT, unrelated names and
+nameservers alone. Caddy issues a certificate per name once DNS and ports 80 and 443 are ready.
+
+**Release window.** Back up the current Caddy configuration and release pointer. Preserve the
+deployment pause and the existing no-log policy. The reviewed installer reads `"raven": true` in
+`deploy/hosting.json` (or `--raven --age-subdomains` with the five primary domains) and remembers
+`RAVEN=1`. Other installations default to off. It adds the six hosts and `/raven.html` shortcuts.
+Installed forum and wiki services get optional links when their own configuration is next approved.
+Raven needs neither service running.
+
+For an existing site, the operator can also merge just the output of `bash deploy/handover.sh raven`
+into a private copy of the current Caddyfile. Do this once, preserving other hosts, global options and
+imports. This route adds the six sites only. The app’s links use the full addresses and work without
+the optional shortcuts. Never redirect that output over the live Caddyfile. Validate the entire candidate
+with `caddy validate --config "$candidate" --adapter caddyfile`. Confirm that the approved release
+contains `raven/`, that Caddy can read it, and that every gate above has passed before the operator
+activates it. A Caddy reload is sufficient for a routing-only change. The map needs no database,
+account settings or restart of the game.
+
+**After activation.** Run `node scripts/check-raven.mjs --live` from the same exact checkout. Expect
+**72 of 72** matching HTTPS responses, including the correct page bytes for every audience and the
+privacy headers. It sends fixed public GETs with no credentials, follows no redirects and prints no
+response bodies. Also open the letter, follow a star, try Back and check the large-print return path.
+The book, age and community checks still apply separately. For rollback, restore only the reviewed
+previous routes and matching application version. Validate before reloading. Preserve all restrictive
+youth rules and keep automatic deployment paused. Revert only DNS changes made in this window.
+
+**Editing.** Change the public copy in `scripts/raven.mjs` and `scripts/raven/places.mjs`. Update
+the shared hero, music or [roadmap source](../crossroads/roadmap.js) first when appropriate.
+Run `node scripts/raven.mjs` in the development checkout, review the regenerated HTML, and commit
+it with the source. There is no build on the VPS.
+
 ## Each age on its own site (subdomains)
 
 Each age has its own domain, and short subdomains lead there:
@@ -328,6 +402,7 @@ choices only. They never establish age or unlock a player.
 | `/wiki.html` | Garden map | Workshop map | Guide demo |
 | `/community.html` | Garden community | Workshop community | Adult community |
 | `/shop.html` | Kids’ idea box | Teens’ idea box | Bookshop |
+| `/raven.html` with Raven enabled | Garden map | Workshop map | Adult project map or large print |
 
 On the general entrances, `/books.html` offers a choice of paths on Mars, `/forum.html` opens the
 shared community and `/wiki.html` opens the map. Map, Music, Roadmap, Heroes and Muses live at
@@ -347,11 +422,10 @@ only uses its own site's `/books/` addresses. Follow the [library migration and 
 Check every download against its fingerprint before release. Install the external cache **before merging**
 where the server automatically follows main. The running deploy script may predate the new cache check.
 
-**In Hostinger** (hPanel → **Domains** → the domain → **DNS / Nameservers** → **DNS records**), for each of the five
-domains add one record: type **A**, name **`*`**, points to your VPS's IP address, TTL 3600. One such record covers
-every subdomain of that domain. (Records you add by name, like `forum`, win over it, so they stay as they are.)
-If the domain uses AAAA records for IPv6, add a `*` AAAA record too. Caddy still asks for one certificate per name,
-by itself, so no wildcard certificate is needed.
+**In Hostinger** use the authoritative DNS zone for each domain. Check each label from `bash deploy/handover.sh names`.
+Add explicit records for missing sites after approval. Keep existing correct records. The
+[Raven site table](#raven-project-map-and-author) includes one name below the senior subdomain.
+Avoid broad wildcard changes on a working zone. A certificate is issued per host.
 
 **On the server**, add `--age-subdomains` to the one-step command (step 5). It prints every name it adds; a dry run
 shows them first.

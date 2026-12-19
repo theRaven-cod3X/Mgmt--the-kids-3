@@ -1,5 +1,20 @@
 # Codex review notes
 
+## 19 December 2026 · Raven public editions
+
+Use the [Raven activation guide](../../deploy/HOSTINGER.md#raven-project-map-and-author) for the six
+`raven.` sites. Each gets a public project map, a short version of the twelve stages and the
+author’s letter. The letter is editorial copy signed R.P.T.P. Keep the existing music, seven
+dedications and disclaimer as the source. Never feed an export of private notes to the site.
+
+- Regenerate public HTML with `node scripts/raven.mjs` after editing sources. The public route
+  selects the edition before JavaScript, and only registered public assets are served.
+- The original island map, longer journey and old bookmarks keep their meaning. A view on Mars
+  can suggest a youth destination. The adult map is linked from the separate adult game and catalogue.
+- Use `bash deploy/handover.sh raven` for the six blocks only. Loopback and browser tests do
+  not check public DNS, certificate issuance, approvals or a real service. No live switch took place.
+  Follow the library and DAO checks separately. Keep the deployment pause in place.
+
 ## 19 December 2026 · Connected project review
 
 The [eight subjects](../../docs/README.md) lead from the wallet reader through the testnet,

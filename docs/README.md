@@ -17,6 +17,7 @@ If you want to draw a world, start at [How to play](../README.md). If you are re
 
 ## Other ways in
 
+- **Follow Pip’s story.** The [Raven site guide](../deploy/HOSTINGER.md#raven-project-map-and-author) lists each audience, its project map, the twelve stops and the author’s letter. Use only public copy on these sites.
 - **Review a game result.** Start with [world measurements](../server/WORLD-MEASUREMENTS.md), then read [the manual](MANUAL.md) before publishing anything. A public result must never imply consent to share a profile.
 - **Review a book.** Check [library provenance](../tools/library/README.md), then [the NFT edition checklist](../contracts/book-nft/README.md). A new edition cannot replace a historical fingerprint.
 - **Review artwork.** Use the [Raven](../brand/raven/README.md), [wolf](../brand/wolf/README.md) and [dukát](../brand/dukat/README.md) references. Preserve the existing dedications and attribution.
