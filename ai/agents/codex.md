@@ -1,5 +1,13 @@
 # Codex review notes
 
+## 19 December 2026 · Symbol discussion
+
+The [working draft](../../meta/analysis/DAO-REVIEW.md#draft-motion-for-dkt)
+compares pages 10 and 17 of edition `1866d0487f43`. Repeat the registry check
+by symbol, then inspect denominations separately. The example runs from
+January to April 2031. A text motion has no timelock action. Keep the
+Assembly decision and any later signed release separate.
+
 ## 19 December 2026 · Count whole ballots
 
 In the [local voting model](../../public/governance.js), 39 of 200 eligible
