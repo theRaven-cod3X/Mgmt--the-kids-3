@@ -3803,9 +3803,13 @@ function render() {
   // The result screen needs a world, and a finished world needs its result. Anything else starts a game afresh.
   if (route === 'play' && game.screen === 'result' && (!game.run || (game.run.done && !game.last))) { clearInterval(game.timer); game.run = null; game.replaying = false; game.screen = 'opponent'; }
   const page = /** @type {Record<string, () => HTMLElement>} */ (pages)[route](); // builds the page and, for game screens, sets this step's buttons
+  // A world can finish while its language picker is open. Redraw only the board
+  // on the same route, preserving the dialog, focused control and unfinished choice.
+  const behindPicker = shown === route && view.querySelector(':scope > .language-overlay[open]');
   shown = route;
   chrome(route);
-  view.replaceChildren(page);
+  if (behindPicker && view.firstElementChild !== behindPicker) view.firstElementChild?.replaceWith(page);
+  else view.replaceChildren(page);
   if (guideOnArrival) {
     guideOnArrival = false;
     queueMicrotask(() => {
