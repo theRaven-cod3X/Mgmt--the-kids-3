@@ -182,7 +182,7 @@ const openView = (/** @type {boolean} */ open) => {
     if (stop instanceof HTMLElement) stop.focus();
   } else {
     behind.length = 0;
-    (opener.offsetWidth ? opener : viewButton).focus();
+    (opener.offsetWidth ? opener : cls.contains('play-space') ? explore : viewButton).focus();
   }
 };
 for (const button of [compact, viewButton, explore]) button.addEventListener('click', () => { opener = button; openView(true); });
@@ -544,6 +544,7 @@ const ROLL = [
 // The text stays in normal reading order. Moving the scroll position leaves everything available
 // to the scrollbar, a finger, keyboard navigation and a screen reader, even after the last line.
 creditsButton.addEventListener('click', () => {
+  if (!scrim.hidden) openView(false);
   const roll = el('div', { class: 'vn-roll' }, [...ROLL.map(([role, lines]) => el('div', { class: 'vn-roll-block' }, [
     ...(role ? [el('h3', { class: 'vn-roll-role' }, [role])] : []), ...lines.map((line) => el('p', { class: role ? 'vn-roll-name' : 'vn-roll-big' }, [line]))])),
     el('div', { class: 'vn-roll-block vn-roll-end' }, [ship('vn-roll-ship'), el('p', { class: 'vn-roll-big' }, ['The end… nearly.']), el('p', { class: 'vn-roll-name' }, ['Pip still can’t land on his own.'])]),
@@ -626,7 +627,8 @@ creditsButton.addEventListener('click', () => {
     dialog.remove();
     const start = dialog.returnValue === 'gallery' && document.querySelector('.h-start');
     if (start instanceof HTMLElement) start.focus();
-    else creditsButton.focus({ preventScroll: true });
+    else if (creditsButton.offsetWidth) creditsButton.focus({ preventScroll: true });
+    else explore.focus({ preventScroll: true });
   });
   document.body.append(dialog);
   dialog.showModal();

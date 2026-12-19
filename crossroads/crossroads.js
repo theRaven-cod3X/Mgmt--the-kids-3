@@ -166,6 +166,9 @@ PATHS.forEach((p,i)=>{
 function waitOn() {
   if (current>=0) reset();
   const key=viewFor('',location.pathname,location.hash);
+  // From a board's games menu, preselect the game. A path still needs an explicit tap.
+  playing=/^#(kids|teens)-flight$/.test(location.hash);
+  play.setAttribute('aria-pressed',String(playing));
   const topic=marsTopic(location.hash);
   const stops=topic ? {...MATCH[topic],...AIMS[topic]} : null;
   waiting=PATHS.findIndex(p=>p.key===key);

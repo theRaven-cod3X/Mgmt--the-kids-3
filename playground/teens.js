@@ -1,7 +1,7 @@
 // Pip's workshop: the Game of Life for teenagers. A 16 by 16 board, the three rules, patterns, the prophecy that
 // the adults' game is built on, and twelve stations with a puzzle each (stations.js), one for every stage of Pip's
 // journey. The score and the stamps live in this page only. Nothing is kept and nothing is sent.
-import { createBoard, living, settle, SHAPES, PIP } from './life-toy.js';
+import { createBoard, living, settle, SHAPES, WAVING_PIP as PIP, mountPlayBar, shapePreview } from './life-toy.js';
 import { STATIONS } from './stations.js';
 import { seasonLine, STATION } from './season.js';
 import { mountHelp } from './pip-help.js';
@@ -12,23 +12,97 @@ $('pip').innerHTML = PIP;
 $('season').textContent = seasonLine();
 mountHelp({ audience: 'teens', here: 'workshop' }); // Pip, nearly on Earth, asks for help
 const play = $('play'), verdict = $('verdict'), speed = /** @type {HTMLInputElement} */ ($('speed'));
-const board = createBoard({ mount: $('board'), size: SIZE, label: 'The board: sixteen rows of sixteen squares', speed: PACE[2], onChange: ({ cells, generation, playing }) => {
-  play.textContent = playing ? 'Pause' : 'Wake it up';
-  play.classList.toggle('is-playing', playing);
+const says = $('says'), boardEl = $('board');
+const details = (/** @type {string} */ id) => /** @type {HTMLDetailsElement} */ ($(id));
+let wasPlaying = false;
+const board = createBoard({ mount: boardEl, size: SIZE, label: 'The board: sixteen rows of sixteen squares', speed: PACE[2], onChange: ({ cells, generation, playing }) => {
+  const alive = living(cells);
+  if (playing !== wasPlaying) {
+    play.textContent = playing ? 'Pause' : 'Wake it up';
+    play.classList.toggle('is-playing', playing);
+    says.textContent = playing ? 'Tap to pause and edit.' : 'Paused. Try one step.';
+    wasPlaying = playing;
+  }
+  if (generation && !alive) says.textContent = 'All gone! Draw a new start.';
   $('generation').textContent = String(generation);
-  $('alive').textContent = String(living(cells));
+  $('alive').textContent = String(alive);
 } });
-play.addEventListener('click', () => (board.playing ? board.pause() : board.play()));
-$('step').addEventListener('click', () => board.stepOnce());
-$('surprise').addEventListener('click', () => board.surprise(0.3));
-$('clear').addEventListener('click', () => board.clear());
+mountPlayBar('teens', () => { if (board.playing) board.pause(); });
+board.stamp('glider');
+
+function focusBoard() {
+  const current = boardEl.querySelector('.square[tabindex="0"]');
+  if (current instanceof HTMLButtonElement) current.focus({ preventScroll: true });
+  $('workbench').scrollIntoView({ block: 'center' });
+  current?.scrollIntoView({ block: 'nearest' });
+}
+// Keep an opened activity in view on a phone, even when its summary was just above the bottom bar.
+for (const section of document.querySelectorAll('.projects > details')) {
+  section.addEventListener('toggle', () => {
+    if (!(section instanceof HTMLDetailsElement && section.open)) return;
+    if (section.id === 'prediction' && board.playing) board.pause();
+    section.scrollIntoView({ block: 'nearest' });
+  });
+}
+function canStart() {
+  if (living(board.cells)) return true;
+  says.textContent = 'Tap or choose a pattern.';
+  return false;
+}
+// An edit starts a new round. Keep the score and stamps, but retire feedback about the old board.
+function newRound() {
+  if (!$('watch').hidden) {
+    $('watch').hidden = true;
+    verdict.textContent = score.all ? `Right so far: ${score.right} of ${score.all}.` : '';
+  }
+  if (said.textContent) said.textContent = '';
+}
+play.addEventListener('click', () => {
+  if (board.playing) board.pause();
+  else if (canStart()) board.play();
+});
+$('step').addEventListener('click', () => {
+  if (!canStart()) return;
+  const before = board.generation;
+  board.stepOnce();
+  if (before === board.generation) says.textContent = 'A still life! Nothing changes.';
+  else if (living(board.cells)) says.textContent = 'One generation ahead.';
+});
+boardEl.addEventListener('click', (event) => {
+  if (!(event.target instanceof Element && event.target.closest('.square'))) return;
+  if (board.playing) board.pause();
+  newRound();
+  says.textContent = 'Your board. Try one step.';
+}, true);
+$('clear').addEventListener('click', () => {
+  board.clear();
+  newRound();
+  says.textContent = 'Board cleared. Tap to draw.';
+});
 speed.addEventListener('input', () => board.setPace(PACE[Number(speed.value) - 1] || PACE[2]));
+
+// Keep each preview tied to the exact cells it places. Selecting one returns the keyboard to the board.
+/** @param {string} cue */
+function showPattern(cue) {
+  newRound();
+  says.textContent = cue;
+  details('patterns').open = false;
+  focusBoard();
+}
+$('surprise').addEventListener('click', () => {
+  board.surprise(0.3);
+  showPattern('Random start. What will survive?');
+});
 for (const [key, shape] of Object.entries(SHAPES)) {
   const b = document.createElement('button');
   b.type = 'button'; b.className = 'btn shape';
-  b.append(shape.name, Object.assign(document.createElement('small'), { textContent: shape.about }));
-  b.addEventListener('click', () => board.stamp(key));
-  $('shapes').append(b);
+  b.innerHTML = shapePreview(shape.cells);
+  b.append(shape.name);
+  b.addEventListener('click', () => {
+    board.stamp(key);
+    showPattern(`${shape.name} · ${shape.about}`);
+  });
+  $('shapes').insertBefore(b, $('surprise'));
 }
 
 // The prophecy: say how the board ends, then watch. Worked out here, on this device, by the same three rules.
@@ -37,14 +111,21 @@ const ENDING = { empty: 'everything died out', still: 'it froze into a still pic
 /** @param {boolean} saysAlive */
 function prophesy(saysAlive) {
   const cells = board.cells;
-  if (!living(cells)) { verdict.textContent = 'Draw something first, or pick a pattern.'; return; }
+  $('watch').hidden = false;
+  if (!living(cells)) {
+    verdict.textContent = 'Draw something first, or pick a pattern.';
+    $('watch').scrollIntoView({ block: 'nearest' });
+    return;
+  }
   const end = settle(cells, SIZE, CAP);
   const right = saysAlive === end.alive;
   score.all++; if (right) score.right++;
-  verdict.textContent = `You said ${saysAlive ? 'life goes on' : 'it dies out'}. ${right ? 'You were right' : 'Not this time'}: ${ENDING[end.ending]}${end.ending === 'restless' ? '' : ` after ${end.generations} ${end.generations === 1 ? 'generation' : 'generations'}`}. Right so far: ${score.right} of ${score.all}. Watch it happen.`;
+  verdict.textContent = `You said ${saysAlive ? 'life goes on' : 'it dies out'}. ${right ? 'You were right' : 'Not this time'}: ${ENDING[end.ending]}${end.ending === 'restless' ? '' : ` after ${end.generations} ${end.generations === 1 ? 'generation' : 'generations'}`}. Right so far: ${score.right} of ${score.all}.`;
+  $('watch').scrollIntoView({ block: 'nearest' });
   board.set(cells);
   board.play();
 }
+$('watch').addEventListener('click', focusBoard);
 $('lives').addEventListener('click', () => prophesy(true));
 $('dies').addEventListener('click', () => prophesy(false));
 
@@ -57,7 +138,7 @@ const solved = new Set();
 /** @type {Map<string, HTMLButtonElement>} */
 const buttons = new Map();
 let chosen = /** @type {(typeof STATIONS)[number] | null} */ (null);
-const goal = $('goal'), said = $('goal-said');
+const said = $('goal-said');
 
 /** The button's words for a screen reader: which station, and whether it is stamped. @param {(typeof STATIONS)[number]} s */
 const labelOf = (s) => `Station ${s.id}, the ${s.animal}${Number(s.id) === STATION.at ? ', where Pip is now' : ''}${solved.has(s.id) ? ', solved' : ''}`;
@@ -81,20 +162,38 @@ for (const s of STATIONS) {
 function choose(s, focus = true) {
   chosen = s;
   for (const [id, b] of buttons) b.setAttribute('aria-pressed', String(id === s.id));
-  $('goal-title').textContent = `Station ${s.id}: the ${s.animal} ${s.emoji}`;
+  $('goal-title').textContent = `Station ${s.id} · ${s.animal} ${s.emoji}`;
   const myth = $('goal-myth');
   myth.replaceChildren(Object.assign(document.createElement('i'), { textContent: `${s.myth.name}.` }), ` ${s.myth.line} `,
     Object.assign(document.createElement('span'), { className: 'goal-phase', textContent: s.phase }));
   $('goal-task').textContent = s.task;
   $('goal-hint').textContent = s.hint;
-  /** @type {HTMLDetailsElement} */ (goal.querySelector('details')).open = false;
-  said.textContent = solved.has(s.id) ? 'Solved already. Try another way, or another station.' : 'Make it on the board above, then check it.';
+  for (const id of ['hint', 'story', 'station-list']) details(id).open = false;
+  said.classList.toggle('is-solved', solved.has(s.id));
+  said.textContent = solved.has(s.id) ? 'Solved! Try another way, or another station.' : '';
+  $('next-station').hidden = !solved.has(s.id) || solved.size === STATIONS.length;
+  $('return-puzzle').textContent = `Back to the ${s.animal} puzzle ↓`;
   if (focus) $('goal-title').focus();
 }
 choose(STATIONS[0], false);
 
+details('puzzles').addEventListener('toggle', () => {
+  $('return-puzzle').hidden = !details('puzzles').open;
+});
+$('draw').addEventListener('click', () => {
+  if (board.playing) board.pause();
+  focusBoard();
+});
+$('return-puzzle').addEventListener('click', () => $('goal-title').focus());
+$('next-station').addEventListener('click', () => {
+  const start = STATIONS.findIndex(s => s === chosen) + 1;
+  const next = [...STATIONS.slice(start), ...STATIONS.slice(0, start)].find(s => !solved.has(s.id));
+  if (next) choose(next);
+});
+
 $('check').addEventListener('click', () => {
   if (!chosen) return;
+  if (board.playing) board.pause();
   const { ok, said: words } = chosen.check(board.cells, SIZE);
   if (ok) {
     solved.add(chosen.id);
@@ -103,6 +202,9 @@ $('check').addEventListener('click', () => {
     b.setAttribute('aria-label', labelOf(chosen));
   }
   const all = solved.size === STATIONS.length;
+  $('solved').textContent = String(solved.size);
+  $('next-station').hidden = !ok || all;
   said.textContent = ok ? `Solved! ${words}${all ? ' That is all twelve: the whole journey, from the Rat to the Pig.' : ''}` : `Not yet. ${words}`;
   said.classList.toggle('is-solved', ok);
+  said.scrollIntoView({ block: 'nearest' });
 });
