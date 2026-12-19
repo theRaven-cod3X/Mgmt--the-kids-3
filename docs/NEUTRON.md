@@ -4,6 +4,12 @@
 and this document is not about a chain with value: the Charter's promise 9 and the EU's crypto-asset rules (MiCA)
 come first (docs/TOKENOMICS.md, "What it still has to clear"). Claude is not a lawyer or a financial advisor.*
 
+## First run · no network
+
+Run `node scripts/dao-rehearsal.mjs` from the repository root. Expect two passing clock modes, five contracts, two synthetic founding voters and three vesting pools. Follow the [Rust reader test](../contracts/README.md) to independently replay the queries. Balances, block headers, code IDs and checksums are simulated. No installer, keys or remote calls are needed for the Node exercise.
+
+[All testnet exercises](TESTNET.md) · [DAO roles](DAO.md) · [Review notes](../meta/analysis/DAO-REVIEW.md) · [Wallet checks](WALLETS.md)
+
 ## What it is
 
 Five CosmWasm contracts in [`contracts/`](../contracts) carry the Charter's DAO and the dukát onto a real chain. They
@@ -34,87 +40,82 @@ discussed" was taken from: the Charter (docs/CHARTER.md), the model `public/gove
 - **The token factory's admin powers.** The coin's admin (the `dukat-token` contract itself) could in principle burn
   from anyone or force a transfer. The contract has no message that does either, and its code changes only by vote.
 
-## The road, step by step
+## Operator checklist for an authorized trial
 
-Every step that needs a key is the Founder's, on his own machine. Nothing here needs a private key, a seed phrase or a
-password in the repository, a chat or the server.
+Stop after the offline exercise unless a trial and its inputs have independent approval. Keep operator files outside Git. Use separate test accounts, never a funded vault, office login or player wallet.
 
-### 0. On the day, check Neutron's testnet
+### 0. Confirm the network
 
-In Neutron's own documentation: the chain id (`pion-1` in 2026; it may change), an RPC and a REST address over https,
-the fee coin (`untrn`) and the faucet. Then:
+Verify the current chain ID, independent HTTPS RPC and REST endpoints, gas policy, upload rights and creation fee in Neutron’s documentation. The planner accepts **pion-1** and **untrn** only. This records the intended trial. It makes no claim that an endpoint or faucet is running. Stop and review the configuration if either identifier has changed. A prefix cannot establish network identity.
 
 ```sh
-neutrond query tokenfactory params --node $RPC   # denom_creation_fee: the coins to send with the coin's contract
-neutrond query wasm params --node $RPC           # code_upload_access: must allow your address (on the testnet: everybody)
+neutrond query tokenfactory params --node "$RPC"
+neutrond query wasm params --node "$RPC"
 ```
 
-### 1. Addresses
+### 1. Assign roles
 
-- `founder`: the Founder's key (a Ledger works: `--ledger`). It creates the contracts, proposes in the founding term
-  and hands adopted proposals to the timelock. It is **not** an admin of anything.
-- The three pool addresses (grab, take, give): the founder vault's accounts 1, 2 and 3 (docs/WALLETS.md). They are
-  `cosmos1…` addresses there; on Neutron the same key has the same bytes with the prefix `neutron1…`
-  (`withPrefix()` in `public/bech32.js`, or `neutrond keys show … --bech acc`).
-- Optional: a registrar address for the game server (a new hot key with fees only, never a vault key).
+Use five separate test accounts if a registrar is needed. The creator, Grab, Take, Give and optional registrar must be distinct Neutron accounts. Initial voters must be unique and separate from registrar and pool accounts. The creator is the sole initial voter by default. Supply an explicit reviewed list to rehearse wider participation. A vote by a single test account cannot authorize the project.
 
-### 2. Build, and know the checksums
+### 2. Build the artifacts
+
+Install the matching WebAssembly target and a reviewed `cosmwasm-check` in the development environment. Build in a clean checkout.
 
 ```sh
-cd contracts && cargo +1.81 test --locked
-for p in dao-timelock dao-members dao-assembly dukat-vesting dukat-token; do
-  RUSTFLAGS='-C link-arg=-s' cargo +1.81 build --release --locked --lib -p $p --target wasm32-unknown-unknown
-done
-cosmwasm-check target/wasm32-unknown-unknown/release/{dao_timelock,dao_members,dao_assembly,dukat_vesting,dukat_token}.wasm
-sha256sum target/wasm32-unknown-unknown/release/*.wasm
+(
+  set -eu
+  cd contracts
+  for p in dao-timelock dao-members dao-assembly dukat-vesting dukat-token; do
+    RUSTFLAGS='-C link-arg=-s' cargo +1.81.0 build --release --locked --lib -p "$p" --target wasm32-unknown-unknown
+  done
+  dir="${CARGO_TARGET_DIR:-target}/wasm32-unknown-unknown/release"
+  for f in dao_timelock dao_members dao_assembly dukat_vesting dukat_token; do
+    cosmwasm-check "$dir/$f.wasm"
+    sha256sum "$dir/$f.wasm"
+  done
+)
 ```
 
-Or on GitHub: Actions > Contracts > Run workflow, which shows every checksum.
+### 3. Check all five codes
 
-### 3. Store the five codes
+Storing code is a separate operator action. Compare every on-chain code checksum with the exact artifact reviewed for upload. Keep a private JSON object in `CODES` with keys `dao_timelock`, `dao_members`, `dao_assembly`, `dukat_vesting` and `dukat_token`. Each value has a positive integer `code_id` and a 64-character lowercase hexadecimal `checksum`. Do not copy fixture hashes. Stop on any duplicate or discrepancy.
+
+### 4. Prepare an unsigned plan
+
+Set the named shell variables locally. `CODES` points to the reviewed JSON file. `PLAN` must name a **new** directory with an existing private parent. `CREATION_FEE` is an independently checked positive amount with the `untrn` suffix. Omit the option if the network explicitly requires no creation fee. Supply the verified gas, gas price and voter list. Keep key material out of arguments.
 
 ```sh
-for f in dao_timelock dao_members dao_assembly dukat_vesting dukat_token; do
-  neutrond tx wasm store $f.wasm --from founder --chain-id $CHAIN_ID --node $RPC --gas auto --gas-adjustment 1.4 --fees 50000untrn -y
-done
-neutrond query wasm code-info <code id> --node $RPC    # its checksum must be the one from step 2
+node scripts/dao-deploy.mjs plan --chain-id pion-1 --codes "$CODES" \
+  --creator "$CREATOR" --grab "$GRAB" --take "$TAKE" --give "$GIVE" \
+  --gas "$GAS" --gas-price "$GAS_PRICE" --creation-fee "$CREATION_FEE" \
+  --initial "$VOTERS" --rehearsal --out "$PLAN"
 ```
 
-Write `codes.json` with each code id and checksum:
+`VOTERS` is a comma-separated list of public test addresses. Optional `--registrar` and `--daily-cap` configure the trial registrar. The rehearsal clock turns a day into 60 seconds. Vesting spans 1,096 of those days. The calendar clock uses 86,400 seconds. Only the Assembly’s test handover can be shortened with `--founding-until`. The membership contract keeps the fixed handover. Omitting `--rehearsal` still selects the test network.
 
-```json
-{ "dao_timelock": { "code_id": 101, "checksum": "<64 hex>" }, "dao_members": { … }, "dao_assembly": { … },
-  "dukat_vesting": { … }, "dukat_token": { … } }
-```
+Confirm both files exist. The output directory and two files are private on Linux. An error may leave an incomplete directory. Inspect it privately and choose a new destination. Older address files lack required fields. Rebuild them from reviewed inputs.
 
-### 4. Plan the genesis: one transaction for all five
+- `addresses.json` records the intended network, plan, beneficiaries and predicted contract addresses.
+- `genesis-tx.json` has five unsigned messages. Inspect the sender, every payload, treasury and vesting roles, token metadata, admin, funds and gas separately. Each contract’s wasm admin must be the timelock. Only the token contract receives the approved creation fee.
+
+### 5. Compare the initial state
+
+An authorized operator separately reviews, signs and broadcasts the exact trial transaction with the correct account, sequence and chain. Do not rely on the addresses file to authenticate the transaction or the network. The five instantiations form one transaction. Check the execution result through a second operator before proceeding.
+
+Use the read-only check immediately after successful creation and **before** grants, claims, membership changes, migrations or votes change state.
 
 ```sh
-node scripts/dao-deploy.mjs plan --creator <founder neutron1…> --chain-id $CHAIN_ID --codes codes.json \
-  --grab <neutron1…> --take <neutron1…> --give <neutron1…> --creation-fee <amount>untrn --rehearsal
+node scripts/dao-deploy.mjs check --rest "$REST" --addresses "$PLAN/addresses.json"
 ```
 
-It prints the five addresses before anything exists (each is made with `MsgInstantiateContract2`, whose address
-depends only on the code, the creator and a salt), so every contract names the others and the timelock is every
-contract's wasm admin from its first block. It writes `dao-deploy/addresses.json` and the unsigned
-`dao-deploy/genesis-tx.json` (`dao-deploy/` is in `.gitignore`).
+The reader requires credential-free HTTPS, matching node and block network IDs, and a REST provider that returns the requested `x-cosmos-block-height` on every state query. It refuses redirects, missing evidence and mixed heights. It rebuilds the plan and verifies the creator, predicted addresses, code IDs and checksums, timelock admins and contract links, initial voters and weights, registration policy, governance thresholds, issuance, balances, three beneficiaries, individual vesting clocks and unclaimed amounts.
 
-**Rehearsal.** With `--rehearsal`, a Charter "day" lasts one minute: deliberation 21 minutes, voting 14, the wait 3
-(a spend 7), the lock 1,096 minutes. The whole road of a vote fits into an afternoon. The contracts refuse rehearsal
-on `neutron-1`. Leave it out to try the Charter's real calendar.
+Exit 0 establishes agreement with the **initial** state reported by one endpoint. Exit 1 means a discrepancy or incomplete network evidence. Exit 2 means invocation or input failure. Independent review still needs the actual code build, metadata, transaction fee and historical receipts. A later legitimate spend will change the balances. Do not repeat deployment to make a later state match this check.
 
-### 5. Sign and send
+### 6. Try a vote only on the approved trial
 
-```sh
-neutrond tx sign dao-deploy/genesis-tx.json --from founder --chain-id $CHAIN_ID --node $RPC > dao-deploy/signed.json
-neutrond tx broadcast dao-deploy/signed.json --node $RPC
-node scripts/dao-deploy.mjs check --rest $REST --addresses dao-deploy/addresses.json
-```
+These are abbreviated message examples. Confirm proposal and queue IDs, funded test accounts and current block times independently. The [local contract tests](../contracts/README.md) cover the flow without a broadcast.
 
-One transaction makes all five or none. `check` asks the chain that every contract has the code you built, the
-timelock as its admin, the right partners, and that the treasury holds 51% and the vesting contract 49%.
-
-### 6. Try a vote
 
 ```sh
 A=<assembly>; T=<timelock>

@@ -1,5 +1,21 @@
 # The game's contracts (CosmWasm)
 
+## Verify the plan against the contracts
+
+[DAO guide](../docs/DAO.md) · [Testnet choices](../docs/TESTNET.md) · [Neutron trial](../docs/NEUTRON.md) · [Book NFT](book-nft/README.md)
+
+From the repository root with Node 22+ and Rust 1.81.0, run
+
+```sh
+node scripts/dao-rehearsal.mjs
+node --test test/dao-deploy.test.js
+(cd contracts && cargo +1.81.0 test --locked)
+```
+
+The [reader test](dao-tests/tests/reader.rs) instantiates each Rust contract in a mock environment with the planner’s messages. It compares all recorded query replies for [regular days](dao-tests/fixtures/regular.json) and [minute days](dao-tests/fixtures/minute.json). The Node rehearsal checks the same inputs and response objects. The [founding-term tests](dao-tests/tests/founding_term.rs) separately exercise the contracts together.
+
+Accounts, checksums, code IDs, block headers, bank balances and token-factory execution are simulated. Never copy a fixture into a transaction. If a contract response changes, review the wire format against the rules before updating **both** fixtures and rechecking the reader.
+
 Contracts for the game's Cosmos chain and for the testnet before it ([docs/CHAIN.md](../docs/CHAIN.md),
 [docs/TESTNET.md](../docs/TESTNET.md)). They are Rust, built to WebAssembly, and live apart from the game: the Node
 server keeps no dependencies and no build step, and never holds a key for any of them.
