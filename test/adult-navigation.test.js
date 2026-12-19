@@ -26,7 +26,8 @@ test('Books and Community link both ways, with a return from the adult bookshop 
         });
         const query = slow ? '?slow=1' : '';
         assert.deepEqual(destinations, [origin + '/' + query, origin + '/' + other + '.html' + query,
-          bookshop + query, 'https://malign.io/map.html#' + (slow ? 'seniors' : 'adults')]);
+          bookshop + query, 'https://malign.io/map.html#' + (slow ? 'seniors' : 'adults'),
+          'https://raven.' + (slow ? 'seniors.' : '') + 'gameoflife.digital/' + (page === 'books' ? 'author.html' : '#community')]);
       }
     }
   }
@@ -37,4 +38,18 @@ test('the larger view leaves explicit shop choices, other shop paths and youth s
     'https://shop.malign.me/', 'https://shop.malign.tech/', 'https://shop.gameoflife.digital.example/']) {
     assert.equal(seniorLink(new URL(href), 'https://gameoflife.digital'), href);
   }
+});
+
+test('the game sends only a reading preference to the senior map, letter and roadmap', () => {
+  const view = (href) => seniorLink(new URL(href), 'https://gameoflife.digital');
+  for (const page of ['','#community','author.html#listen','roadmap.html#stage-03']) {
+    assert.equal(view('https://raven.gameoflife.digital/' + page), 'https://raven.seniors.gameoflife.digital/' + page);
+  }
+  for (const target of ['https://raven.gameoflife.digital/guide.html','https://raven.gameoflife.digital/?slow=0',
+    'https://raven.malign.tech/', 'https://raven.malign.me/', 'https://raven.gameoflife.digital.example/']) {
+    assert.equal(view(target), target);
+  }
+  const drawer = read('public/stage.js');
+  assert.match(drawer,/project\.href = \(large \? SITES\.ravenLarge : SITES\.raven\) \+ '\/'/);
+  assert.match(drawer,/project\.rel = 'noreferrer'/);
 });

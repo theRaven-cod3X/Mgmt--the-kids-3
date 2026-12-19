@@ -16,6 +16,9 @@ export function youthDestination(route, age) {
 export function seniorLink(to, origin) {
   if (to.origin === SITES.crossroads && !to.hash) {
     to.hash = ['/', '/map.html'].includes(to.pathname) ? 'seniors' : 'view-seniors';
+  } else if (to.origin === SITES.raven && !to.search && !to.username && !to.password &&
+             ['/', '/author.html', '/roadmap.html'].includes(to.pathname)) {
+    to.hostname = new URL(SITES.ravenLarge).hostname;
   } else if (to.href === 'https://shop.gameoflife.digital/') {
     to.search = '?slow=1';
   } else if (to.origin === origin) {
@@ -29,7 +32,7 @@ export function seniorLink(to, origin) {
 }
 
 // Decoration only. The original anchor still handles the destination, referrer policy and history.
-const flightSites = new Set([SITES.crossroads, SITES.kids, SITES.teens, SITES.shop,
+const flightSites = new Set([SITES.raven, SITES.crossroads, SITES.kids, SITES.teens, SITES.shop,
   'https://shop.gameoflife.digital', 'https://shop.malign.me', 'https://shop.malign.tech']);
 /** @param {URL} from @param {URL} to */
 export function flightDestination(from, to) {

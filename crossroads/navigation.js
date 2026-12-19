@@ -90,3 +90,17 @@ export function returnStop(view) {
   if (view === 'teens') return ['🔧 Pip’s workshop', MATCH.home.teens[0]];
   return ['🪐 Mars', viewLink('https://malign.io/', view)];
 }
+
+/** A shared page may suggest another all-ages map. Only the adult catalogue
+ * supplies its own separate adult link. A presentation hint cannot add one.
+ * @param {string} host @param {string} view */
+export function ravenMap(host, view) {
+  if (host === 'shop.malign.me') return 'https://raven.malign.me/#ideas';
+  if (host === 'shop.malign.tech') return 'https://raven.malign.tech/#ideas';
+  if (host === 'malign.me' || host === 'www.malign.me') return 'https://raven.malign.me/';
+  if (host === 'malign.tech' || host === 'www.malign.tech') return 'https://raven.malign.tech/';
+  if (view === 'kids') return 'https://raven.malign.me/';
+  if (view === 'teens') return 'https://raven.malign.tech/';
+  if (host === 'malign.shop' || host === 'www.malign.shop') return 'https://raven.malign.shop/';
+  return 'https://raven.malign.io/';
+}

@@ -18,6 +18,7 @@ for (const b of BOOKS) {
 const larger = new URLSearchParams(location.search).get('slow') === '1';
 if (larger) for (const a of document.links) {
   if (a.hostname === 'gameoflife.digital') a.search = '?slow=1';
+  if (a.hostname === 'raven.gameoflife.digital') a.hostname = 'raven.seniors.gameoflife.digital';
 }
 $('print-title').hidden = false;
 for (const l of LEVELS) {

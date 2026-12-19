@@ -71,7 +71,10 @@ export function groupNavigation(nav, route, close) {
   map.href = SITES.crossroads + '/map.html#' + (large ? 'seniors' : 'adults');
   map.rel = 'noreferrer'; map.textContent = t('Map');
   books.href = 'books.html' + (large ? '?slow=1' : ''); books.textContent = t('Books');
-  discover.append(map, books);
+  const project = document.createElement('a');
+  project.href = (large ? SITES.ravenLarge : SITES.raven) + '/';
+  project.rel = 'noreferrer'; project.textContent = t('Project map');
+  discover.append(map, books, project);
   const music = section(t('Music'), ['music','credits']);
   const community = section(t('Community'), ['community','inbox','invite','donate']);
   const settings = section(t('Settings'), ['about']);

@@ -55,6 +55,14 @@ const ALLOWED = ['https://malign.io', 'https://malign.io/#adults-shop', 'https:/
   'https://malign.me/pip-books.html', 'https://shop.malign.me', 'https://shop.malign.tech', 'https://shop.malign.me/ideas.html', 'https://shop.malign.tech/ideas.html', 'https://shop.gameoflife.digital', 'https://gameoflife.digital/community.html', 'https://malign.me/kids-talk.html', 'https://malign.tech/teens-talk.html', 'https://gameoflife.digital/patron-earth.html', 'https://gameoflife.digital/patron-music.html', // Pip's map: each age's own shop
   'https://github.com/theRaven-cod3X/mgmt--the-kids-3/blob/main/docs/roadmap/ROADMAP.md', 'https://github.com/theRaven-cod3X/mgmt--the-kids-3/blob/main/docs/roadmap/ZODIAC_PRESETS.md'];
 
+const mapLinks = {
+  'shop-adults/catalogue.html': ['https://raven.gameoflife.digital/'],
+  'crossroads/map.html': ['https://raven.malign.io/', 'https://raven.malign.io/author.html', 'https://raven.malign.me/', 'https://raven.malign.tech/'],
+  'crossroads/heroes.html': ['https://raven.malign.io/author.html#dedications'],
+  'crossroads/music.html': ['https://raven.malign.io/author.html#listen'],
+  'crossroads/roadmap.html': ['https://raven.malign.io/roadmap.html', 'https://raven.malign.io/author.html']
+};
+
 test('these pages keep nothing and send nothing', () => {
   for (const [name, text] of [...files('playground'), ...files('shop-adults'), ...files('crossroads')]) {
     // one exception: the garden keeps a world in this browser when the child taps "Keep this world" (garden-saves.js)
@@ -65,7 +73,10 @@ test('these pages keep nothing and send nothing', () => {
     // nothing is loaded from anywhere else: no outside script, stylesheet, picture or font
     for (const m of text.matchAll(/(?:src|href)="([^"]+)"/g)) {
       const address = m[1];
-      if (/^https?:/.test(address)) assert.ok(ALLOWED.includes(address), `${name} points at ${address}`);
+      if (mapLinks[name]?.includes(address)) {
+        assert.equal(text.slice(m.index - 3, m.index), '<a ', name);
+        assert.ok(text.slice(m.index).split('>')[0].includes('rel="noreferrer"'));
+      } else if (/^https?:/.test(address)) assert.ok(ALLOWED.includes(address), `${name} points at ${address}`);
       else assert.doesNotMatch(address, /^\/\/|^data:text|^javascript:/i, `${name}: ${address}`);
     }
     assert.doesNotMatch(text, /<script(?![^>]*\bsrc=")[^>]*>[^<]/, `${name} has an inline script`);
