@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="views.css">
 <link rel="stylesheet" href="demo.css">
+<link rel="stylesheet" href="demo-topics.css">
 </head>
 <body class="demo-body" id="seniors">
 <main class="demo" id="forum">
@@ -514,19 +515,93 @@
   </footer>
 </main>
 <!-- views: written by node scripts/community-demo.mjs: the view switch, kids, teens, adults, seniors -->
-<details class="views">
-  <summary><span class="views-regular"><span aria-hidden="true">🎮</span> Adults</span><span class="views-large"><span aria-hidden="true">🫖</span> Seniors</span> <span class="views-caret" aria-hidden="true">▴</span></summary>
-  <div class="views-panel">
+<nav class="views demo-views" aria-label="Choose a view">
+  <button type="button" class="view-trigger" popovertarget="reading-views"><span class="views-regular"><span aria-hidden="true">🎮</span> Adults</span><span class="views-large"><span aria-hidden="true">🫖</span> Seniors</span> <span class="views-caret" aria-hidden="true">▴</span></button>
+  <div class="views-panel" id="reading-views" popover="auto">
     <h2>Who’s looking?</h2>
     <p>These pages are for adults, 18 and over. Switch the view, and Pip takes you to the matching page:</p>
     <ul>
       <li><a class="views-age" href="https://malign.me/kids-talk.html"><span aria-hidden="true">🌱</span><b>Kids</b><small>under 13</small><span class="views-to">To their talk corner</span></a></li>
       <li><a class="views-age" href="https://malign.tech/teens-talk.html"><span aria-hidden="true">🔧</span><b>Teens</b><small>13 to 17</small><span class="views-to">To their talk corner</span></a></li>
-      <li><a class="views-age" href="?slow=0" data-slow="0"><span aria-hidden="true">🎮</span><b>Adults</b><small>18 and over</small><span class="views-to">Standard text</span></a></li>
-      <li><a class="views-age" href="?slow=1#seniors" data-slow="1"><span aria-hidden="true">🫖</span><b>Seniors</b><small>bigger and slower</small><span class="views-to">Larger text</span></a></li>
+      <li class="views-age view-choice" data-mode="0"><span aria-hidden="true">🎮</span><b>Adults</b><small>18 and over</small>
+        <a class="views-to" href="?slow=0" data-slow="0">Standard text</a>
+        <a class="views-to" href="?slow=0#forum" data-slow="0" data-section="forum">Standard text</a>
+        <a class="views-to" href="?slow=0#adults" data-slow="0" data-section="adults">Standard text</a>
+        <a class="views-to" href="?slow=0#adults-title" data-slow="0" data-section="adults-title">Standard text</a>
+        <a class="views-to" href="?slow=0#rooms" data-slow="0" data-section="rooms">Standard text</a>
+        <a class="views-to" href="?slow=0#room-mathematics" data-slow="0" data-section="room-mathematics">Standard text</a>
+        <a class="views-to" href="?slow=0#room-physics" data-slow="0" data-section="room-physics">Standard text</a>
+        <a class="views-to" href="?slow=0#room-chemistry" data-slow="0" data-section="room-chemistry">Standard text</a>
+        <a class="views-to" href="?slow=0#room-life" data-slow="0" data-section="room-life">Standard text</a>
+        <a class="views-to" href="?slow=0#room-earth" data-slow="0" data-section="room-earth">Standard text</a>
+        <a class="views-to" href="?slow=0#room-medicine" data-slow="0" data-section="room-medicine">Standard text</a>
+        <a class="views-to" href="?slow=0#room-computing" data-slow="0" data-section="room-computing">Standard text</a>
+        <a class="views-to" href="?slow=0#room-engineering" data-slow="0" data-section="room-engineering">Standard text</a>
+        <a class="views-to" href="?slow=0#room-economics" data-slow="0" data-section="room-economics">Standard text</a>
+        <a class="views-to" href="?slow=0#room-law" data-slow="0" data-section="room-law">Standard text</a>
+        <a class="views-to" href="?slow=0#room-politics" data-slow="0" data-section="room-politics">Standard text</a>
+        <a class="views-to" href="?slow=0#room-mind" data-slow="0" data-section="room-mind">Standard text</a>
+        <a class="views-to" href="?slow=0#room-society" data-slow="0" data-section="room-society">Standard text</a>
+        <a class="views-to" href="?slow=0#room-education" data-slow="0" data-section="room-education">Standard text</a>
+        <a class="views-to" href="?slow=0#room-philosophy" data-slow="0" data-section="room-philosophy">Standard text</a>
+        <a class="views-to" href="?slow=0#room-history" data-slow="0" data-section="room-history">Standard text</a>
+        <a class="views-to" href="?slow=0#room-languages" data-slow="0" data-section="room-languages">Standard text</a>
+        <a class="views-to" href="?slow=0#room-beliefs" data-slow="0" data-section="room-beliefs">Standard text</a>
+        <a class="views-to" href="?slow=0#room-literature" data-slow="0" data-section="room-literature">Standard text</a>
+        <a class="views-to" href="?slow=0#room-visual" data-slow="0" data-section="room-visual">Standard text</a>
+        <a class="views-to" href="?slow=0#room-music" data-slow="0" data-section="room-music">Standard text</a>
+        <a class="views-to" href="?slow=0#room-stage" data-slow="0" data-section="room-stage">Standard text</a>
+        <a class="views-to" href="?slow=0#room-architecture" data-slow="0" data-section="room-architecture">Standard text</a>
+        <a class="views-to" href="?slow=0#room-games" data-slow="0" data-section="room-games">Standard text</a>
+        <a class="views-to" href="?slow=0#room-food" data-slow="0" data-section="room-food">Standard text</a>
+        <a class="views-to" href="?slow=0#room-media" data-slow="0" data-section="room-media">Standard text</a>
+        <a class="views-to" href="?slow=0#room-future" data-slow="0" data-section="room-future">Standard text</a>
+        <a class="views-to" href="?slow=0#youngsters" data-slow="0" data-section="youngsters">Standard text</a>
+        <a class="views-to" href="?slow=0#youngsters-title" data-slow="0" data-section="youngsters-title">Standard text</a>
+        <a class="views-to" href="?slow=0#kids" data-slow="0" data-section="kids">Standard text</a>
+        <a class="views-to" href="?slow=0#kids-title" data-slow="0" data-section="kids-title">Standard text</a>
+      </li>
+      <li class="views-age view-choice" data-mode="1"><span aria-hidden="true">🫖</span><b>Seniors</b><small>bigger and slower</small>
+        <a class="views-to" href="?slow=1#seniors" data-slow="1">Larger text</a>
+        <a class="views-to" href="?slow=1#forum" data-slow="1" data-section="forum">Larger text</a>
+        <a class="views-to" href="?slow=1#adults" data-slow="1" data-section="adults">Larger text</a>
+        <a class="views-to" href="?slow=1#adults-title" data-slow="1" data-section="adults-title">Larger text</a>
+        <a class="views-to" href="?slow=1#rooms" data-slow="1" data-section="rooms">Larger text</a>
+        <a class="views-to" href="?slow=1#room-mathematics" data-slow="1" data-section="room-mathematics">Larger text</a>
+        <a class="views-to" href="?slow=1#room-physics" data-slow="1" data-section="room-physics">Larger text</a>
+        <a class="views-to" href="?slow=1#room-chemistry" data-slow="1" data-section="room-chemistry">Larger text</a>
+        <a class="views-to" href="?slow=1#room-life" data-slow="1" data-section="room-life">Larger text</a>
+        <a class="views-to" href="?slow=1#room-earth" data-slow="1" data-section="room-earth">Larger text</a>
+        <a class="views-to" href="?slow=1#room-medicine" data-slow="1" data-section="room-medicine">Larger text</a>
+        <a class="views-to" href="?slow=1#room-computing" data-slow="1" data-section="room-computing">Larger text</a>
+        <a class="views-to" href="?slow=1#room-engineering" data-slow="1" data-section="room-engineering">Larger text</a>
+        <a class="views-to" href="?slow=1#room-economics" data-slow="1" data-section="room-economics">Larger text</a>
+        <a class="views-to" href="?slow=1#room-law" data-slow="1" data-section="room-law">Larger text</a>
+        <a class="views-to" href="?slow=1#room-politics" data-slow="1" data-section="room-politics">Larger text</a>
+        <a class="views-to" href="?slow=1#room-mind" data-slow="1" data-section="room-mind">Larger text</a>
+        <a class="views-to" href="?slow=1#room-society" data-slow="1" data-section="room-society">Larger text</a>
+        <a class="views-to" href="?slow=1#room-education" data-slow="1" data-section="room-education">Larger text</a>
+        <a class="views-to" href="?slow=1#room-philosophy" data-slow="1" data-section="room-philosophy">Larger text</a>
+        <a class="views-to" href="?slow=1#room-history" data-slow="1" data-section="room-history">Larger text</a>
+        <a class="views-to" href="?slow=1#room-languages" data-slow="1" data-section="room-languages">Larger text</a>
+        <a class="views-to" href="?slow=1#room-beliefs" data-slow="1" data-section="room-beliefs">Larger text</a>
+        <a class="views-to" href="?slow=1#room-literature" data-slow="1" data-section="room-literature">Larger text</a>
+        <a class="views-to" href="?slow=1#room-visual" data-slow="1" data-section="room-visual">Larger text</a>
+        <a class="views-to" href="?slow=1#room-music" data-slow="1" data-section="room-music">Larger text</a>
+        <a class="views-to" href="?slow=1#room-stage" data-slow="1" data-section="room-stage">Larger text</a>
+        <a class="views-to" href="?slow=1#room-architecture" data-slow="1" data-section="room-architecture">Larger text</a>
+        <a class="views-to" href="?slow=1#room-games" data-slow="1" data-section="room-games">Larger text</a>
+        <a class="views-to" href="?slow=1#room-food" data-slow="1" data-section="room-food">Larger text</a>
+        <a class="views-to" href="?slow=1#room-media" data-slow="1" data-section="room-media">Larger text</a>
+        <a class="views-to" href="?slow=1#room-future" data-slow="1" data-section="room-future">Larger text</a>
+        <a class="views-to" href="?slow=1#youngsters" data-slow="1" data-section="youngsters">Larger text</a>
+        <a class="views-to" href="?slow=1#youngsters-title" data-slow="1" data-section="youngsters-title">Larger text</a>
+        <a class="views-to" href="?slow=1#kids" data-slow="1" data-section="kids">Larger text</a>
+        <a class="views-to" href="?slow=1#kids-title" data-slow="1" data-section="kids-title">Larger text</a>
+      </li>
     </ul>
   </div>
-</details>
+</nav>
 <!-- /views -->
 </body>
 </html>

@@ -181,7 +181,11 @@ test('Music is a real link in every view and returns to Play without starting a 
 test('the game site’s community pages: the same view switch, with no script, kids and teens sent to their own talk corners', () => {
   for (const f of ['public/forum.html', 'public/wiki.html', 'public/community.html', 'public/patrons.html', 'public/patron-law.html']) {
     const html = read(f);
-    assert.match(html, /<details class="views">/, f);
+    if (f === 'public/forum.html' || f === 'public/wiki.html') {
+      assert.match(html, /<nav class="views demo-views"/, f);
+      assert.match(html, /<button [^>]*popovertarget="reading-views"/, f);
+      assert.match(html, /id="reading-views" popover="auto"/, f);
+    } else assert.match(html, /<details class="views">/, f);
     assert.match(html, /href="views\.css"/, f);
   }
   const forum = read('public/forum.html');

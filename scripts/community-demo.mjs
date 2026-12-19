@@ -52,8 +52,8 @@ const people = () => `        <h3>Pip's heroes</h3>
         <ul class="w-people">${MUSES.map((m) => `<li><a href="${PIP}/${m.page || `muse-${m.key}.html`}">${m.icon} ${esc(m.who)}</a>, ${esc(m.title)}</li>`).join('')}</ul>`;
 
 // The view switch at the bottom of the game site's community pages: the same four ages as on Pip's sites, each leading
-// to the matching page for that age. Plain links in a <details>, so it needs no script: a talk page leads kids and
-// teenagers to their own talk corners (they never post in the forum), and the guide leads them to their island of
+// to the matching page for that age. The script-free demos use a native popover with a footer fallback. Kids and
+// teenagers go to their own talk corners from the forum. The guide leads them to their island of
 // Pip's map. The forum and guide also use a CSS target for copies served without the game's server.
 /** @type {Record<string, Record<string, [string, string]>>} */
 const VIEWS = {
@@ -62,23 +62,39 @@ const VIEWS = {
   guide: { kids: [`${PIP}/map.html#kids`, 'their island of Pip’s map'], teens: [`${PIP}/map.html#teens`, 'their island of Pip’s map'] },
 };
 const AGES = [['kids', '🌱', 'Kids', 'under 13'], ['teens', '🔧', 'Teens', '13 to 17'], ['adults', '🎮', 'Adults', '18 and over'], ['seniors', '🫖', 'Seniors', 'bigger and slower']];
-/** @param {'talk' | 'guide' | 'books'} kind @param {boolean} [plain] */
-const views = (kind, plain = false) => `<details class="views">
-  <summary><span class="views-regular"><span aria-hidden="true">🎮</span> Adults</span><span class="views-large"><span aria-hidden="true">🫖</span> Seniors</span> <span class="views-caret" aria-hidden="true">▴</span></summary>
-  <div class="views-panel">
+/** @param {'talk' | 'guide' | 'books'} kind @param {string[]} [topics] */
+const views = (kind, topics) => {
+  const title = `<span class="views-regular"><span aria-hidden="true">🎮</span> Adults</span><span class="views-large"><span aria-hidden="true">🫖</span> Seniors</span> <span class="views-caret" aria-hidden="true">▴</span>`;
+  const trigger = topics
+    ? `<nav class="views demo-views" aria-label="Choose a view">
+  <button type="button" class="view-trigger" popovertarget="reading-views">${title}</button>`
+    : `<details class="views">
+  <summary>${title}</summary>`;
+  return `${trigger}
+  <div class="views-panel"${topics ? ' id="reading-views" popover="auto"' : ''}>
     <h2>Who’s looking?</h2>
     <p>These pages are for adults, 18 and over. Switch the view, and Pip takes you to the matching page:</p>
     <ul>
 ${AGES.map(([key, icon, name, who]) => {
     const slow = key === 'seniors' ? '1' : '0';
-    const same = '?slow=' + slow + (plain && slow === '1' ? '#seniors' : '');
+    const same = '?slow=' + slow + (topics && slow === '1' ? '#seniors' : '');
     const [href, label] = VIEWS[kind][key] || [same, ''];
     const action = label ? 'To ' + label : slow === '1' ? 'Larger text' : 'Standard text';
+    if (topics && !label) {
+      // Only a published section can be carried into a fresh tab. The URL fragment is
+      // invisible to the server, so CSS exposes the one matching pair of plain links.
+      const option = (/** @type {string} */ id) => `<a class="views-to" href="?slow=${slow}#${id}" data-slow="${slow}" data-section="${id}">${action}</a>`;
+      return `      <li class="views-age view-choice" data-mode="${slow}"><span aria-hidden="true">${icon}</span><b>${name}</b><small>${who}</small>
+        <a class="views-to" href="${same}" data-slow="${slow}">${action}</a>
+        ${topics.map(option).join('\n        ')}
+      </li>`;
+    }
     return `      <li><a class="views-age" href="${href}"${label ? '' : ` data-slow="${slow}"`}><span aria-hidden="true">${icon}</span><b>${name}</b><small>${who}</small><span class="views-to">${action}</span></a></li>`;
   }).join('\n')}
     </ul>
   </div>
-</details>`;
+${topics ? '</nav>' : '</details>'}`;
+};
 
 // The patrons' pages: one for each seat that has a patron, and one page with all of them.
 const withPatron = SEATS.filter((seat) => seat.patron);
@@ -177,10 +193,22 @@ function fill(html, name, body) {
 /** The demos as they should be, from what is in the files now. @returns {Record<string, string>} */
 export function demos() {
   const read = (/** @type {string} */ f) => readFileSync(new URL(`../public/${f}`, import.meta.url), 'utf8');
+  const forum = fill(read('forum.html'), 'rooms', rooms());
+  const guide = fill(fill(fill(read('wiki.html'), 'seats', seats()), 'stations', stations()), 'people', people());
+  // Page sections are the single source for the script-free topic switch. Leave the
+  // fallback views and the body’s legacy #seniors target out of this list.
+  const sections = (/** @type {string} */ html) => [...html.slice(html.indexOf('<main'), html.indexOf('</main>')).matchAll(/ id="([a-z][a-z0-9-]*)"/g)].map(m => m[1]);
+  const roomsList = sections(forum), articles = sections(guide);
+  const rules = [...new Set([...roomsList, ...articles])].map(id =>
+    `body:has(#${id}:target) .view-choice [data-section="${id}"]`);
   return {
-    'forum.html': fill(fill(read('forum.html'), 'rooms', rooms()), 'views', views('talk', true)),
-    'wiki.html': fill(fill(fill(fill(read('wiki.html'), 'seats', seats()), 'stations', stations()), 'people', people()), 'views', views('guide', true)),
-    'community.html': fill(read('community.html'), 'views', views('talk', false)),
+    'forum.html': fill(forum, 'views', views('talk', roomsList)),
+    'wiki.html': fill(guide, 'views', views('guide', articles)),
+    'demo-topics.css': `/* Generated by node scripts/community-demo.mjs. Only known reading destinations. */
+body:has(.demo:target, .demo :target) .view-choice a:not([data-section]) { display: none; }
+${rules.join(',\n')} { display: block; }
+`,
+    'community.html': fill(read('community.html'), 'views', views('talk')),
     'books.html': fill(read('books.html'), 'views', views('books')),
     'patrons.html': patronIndex(),
     ...Object.fromEntries(withPatron.map((seat, i) => [`patron-${seat.key}.html`, onePatron(seat, i)])),
