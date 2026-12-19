@@ -2,7 +2,8 @@
 // No dependencies. Needs Node 22.13 or newer (for the built-in SQLite).
 // Storage is SQLite on this machine by default, or Firebase Firestore with STORAGE=firestore (see server/storage/).
 // The link to a Cosmos chain (anchoring and DAO members) is off unless CHAIN_ENABLED=1 (see server/chain.js).
-import http from 'node:http';
+import { createWebServer } from './web-server.js';
+import { bodyOf, send } from './http-json.js';
 import { readFile } from 'node:fs/promises';
 import { readFileSync } from 'node:fs';
 import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
@@ -16,11 +17,10 @@ import { gamingProfile } from './gaming-profile.js';
 import { accountWorlds, exportGames, accountNftProfile } from './account-games.js';
 import { galleryPage, pagePosition } from './game-pages.js';
 import { worldFacts } from '../public/traits.js';
-import { accessPolicy, firebaseAccess } from './firebase-access.js';
+import { firebaseAccess } from './firebase-access.js';
 import { APP_ORIGINS, adultOrigin, adultSurface } from './adult-origin.js';
 import { accountMethodAllowed, refusedDeclaration } from './adult-access.js';
-import { AGE_GROUPS, VALUES, LANGUAGES, MILESTONE, PRIVACY_CONTACT, SITES } from '../public/config.js';
-import { seniorLink } from '../public/views.js';
+import { AGE_GROUPS, VALUES, LANGUAGES, MILESTONE, PRIVACY_CONTACT } from '../public/config.js';
 import { createPipWriter, createPipChat } from './pip.js';
 import { openPipLibrary } from './pip-library.js';
 import { createPipAccess } from './pip-access.js';
@@ -52,7 +52,7 @@ import { daoMessage, dayLedger, gameProof, merklePath, verifyMerklePath, verifyW
 // Reported items that are not shown now, by kind: worlds by ID, nicknames by nameKey(). The value says why.
 /** @typedef {{ worlds: Map<string, Moderation['state']>, names: Map<string, Moderation['state']>, all: Map<string, Moderation> }} Hidden */
 // A request body: a JSON object, nothing in it checked yet.
-/** @typedef {Record<string, unknown>} Body */
+/** @typedef {import('./http-json.js').Body} Body */
 // A DAO sign-in challenge, kept in memory until it is used or runs out.
 /** @typedef {{ address: string, action: string, name: string | null, nonce: string, expires: number, accountId: string | null, uri: string, issuedAt: string, expiresAt: string }} Challenge */
 /** @typedef {{ day: string, games: number, root: string | null, closed: boolean, entries: LedgerEntry[] }} DayLedger */
@@ -104,35 +104,13 @@ import { daoMessage, dayLedger, gameProof, merklePath, verifyMerklePath, verifyW
  */
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
-const PUBLIC = path.join(ROOT, 'public');
 // The DAO book's editions (public/dao/editions.json, written by scripts/dao-book.mjs), or null without one.
 /** @returns {{ latest: string, editions: import('./office-api.js').BookEdition[] } | null} */
 function readBookEditions() {
   try {
-    const e = JSON.parse(readFileSync(path.join(PUBLIC, 'dao', 'editions.json'), 'utf8'));
+    const e = JSON.parse(readFileSync(new URL('../public/dao/editions.json', import.meta.url), 'utf8'));
     return e && typeof e.latest === 'string' && Array.isArray(e.editions) && e.editions.length ? e : null;
   } catch { return null; }
-}
-/** @type {Record<string, string>} */
-const TYPES = { '.pdf': 'application/pdf', '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.svg': 'image/svg+xml', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml; charset=utf-8', '.png': 'image/png', '.ico': 'image/x-icon', '.webmanifest': 'application/manifest+json' };
-const NO_CACHE = new Set(['.html', '.webmanifest']);
-
-// The forum and guide have no client script. Apply the same reading preference as setupViews
-// to their static page links. Leave section jumps, explicit choices and other sites untouched.
-// Relative links must stay on the visitor's host, including www. No request values enter the HTML.
-/** @param {string} html */
-function largerDemo(html) {
-  const base = SITES.crypto + '/';
-  /** @param {string} original @param {string} anchor @param {string} href */
-  function largerLink(original, anchor, href) {
-    const local = href === './' || /^[a-z-]+\.html(?:#[a-z-]+)?$/.test(href);
-    const crossroads = href.startsWith(SITES.crossroads + '/') && !href.includes('?') && href.endsWith('.html');
-    if (!local && !crossroads) return original;
-    const to = seniorLink(new URL(href, base), SITES.crypto);
-    return anchor + (local ? to.replace(base, href === './' ? './' : '') : to) + '"';
-  }
-  return html.replace('<html lang="en">', '<html lang="en" class="slow calm">')
-    .replace(/(<a\b[^>]*? href=")([^"]+)"/g, largerLink);
 }
 
 /** @type {(length: number) => RegExp} */
@@ -157,20 +135,6 @@ const REF_LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // a report's receipt nu
 /** A new receipt number for a report: R- and eight characters (40 random bits). */
 const newRef = () => 'R-' + [...randomBytes(8)].map((b) => REF_LETTERS[b % REF_LETTERS.length]).join('');
 
-// Sent with every response. The game loads only its own files: scripts and stylesheets from this server,
-// style attributes set by its own code, and data: addresses for the icon. Nothing may frame it.
-const SECURITY_HEADERS = {
-  // Two outside services, loaded only on the screens that need them: Cloudflare Turnstile (the bot check) and Google sign-in.
-  'content-security-policy': "default-src 'self'; script-src 'self' https://challenges.cloudflare.com https://accounts.google.com/gsi/client; style-src 'self' https://accounts.google.com/gsi/style; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://accounts.google.com/gsi/; frame-src https://challenges.cloudflare.com https://accounts.google.com/gsi/; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
-  'x-content-type-options': 'nosniff',
-  'referrer-policy': 'no-referrer',
-  'x-frame-options': 'DENY',
-  'cross-origin-opener-policy': 'same-origin-allow-popups', // Google sign-in opens a popup that must be able to answer
-  'cross-origin-resource-policy': 'same-origin',
-  'permissions-policy': 'accelerometer=(), camera=(), display-capture=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), midi=(), payment=(), usb=()',
-};
-const MAX_BODY = 64_000; // bytes; a classic game is under 1,000, the biggest continued world about 22,000
-const STATIC_MAX_AGE = 300; // seconds a browser may reuse a static file before asking again
 const CHALLENGE_MS = 5 * 60_000; // how long a wallet has to sign a DAO message
 const WRITES_PER_MINUTE = 30; // per address: games, player numbers, nickname checks, DAO and erasing
 const READS_PER_MINUTE = 300; // per address: every API call, reads included
@@ -325,38 +289,6 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
   }, 60_000);
   sweep.unref();
 
-  /** @type {(res: ServerReply, status: number, body?: unknown) => void} */
-  const send = (res, status, body) => {
-    res.writeHead(status, { 'content-type': 'application/json', 'cache-control': 'no-store' });
-    res.end(body === undefined ? '' : JSON.stringify(body));
-  };
-  // A body over the limit is refused with 413. What was sent is read and thrown away, up to a point, so the refusal
-  // reaches the sender; a body that keeps coming is cut off.
-  const tooLarge = () => Object.assign(new Error('too large'), { status: 413 });
-  /** @type {(req: ServerRequest) => Promise<unknown>} */
-  const readBody = (req) => new Promise((resolve, reject) => {
-    /** @type {Buffer[]} */
-    const chunks = [];
-    let size = 0;
-    req.on('data', (/** @type {Buffer} */ chunk) => {
-      size += chunk.length;
-      if (size <= MAX_BODY) chunks.push(chunk);
-      else if (size > 20 * MAX_BODY) { reject(tooLarge()); req.destroy(); }
-    });
-    req.on('end', () => {
-      if (size > MAX_BODY) return reject(tooLarge());
-      try { resolve(JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}')); } catch { reject(new Error('bad json')); }
-    });
-    req.on('error', reject);
-  });
-  /** @type {(req: ServerRequest, res: ServerReply) => Promise<Body | null>} */
-  const bodyOf = async (req, res) => {
-    try { const body = await readBody(req); if (body && typeof body === 'object' && !Array.isArray(body)) return /** @type {Body} */ (body); } catch (error) {
-      if (/** @type {{ status?: number }} */ (error).status === 413) { send(res, 413, { error: 'That is too much for one request.' }); return null; }
-    }
-    send(res, 400, { error: 'Could not read the request.' });
-    return null;
-  };
   /** @type {typeof bodyOf} */
   const adultBody = async (req, res) => {
     const body = await bodyOf(req, res);
@@ -1216,49 +1148,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
     return send(res, 404, { error: 'Not found.' });
   };
 
-  /** @param {ServerRequest} req @param {ServerReply} res @param {URL} url */
-  async function files(req, res, url) {
-    let file;
-    try { file = path.normalize(decodeURIComponent(url.pathname)); } catch { res.writeHead(400, { 'content-type': 'text/plain' }); return res.end('Bad request'); }
-    if (file.endsWith(path.sep)) file += 'index.html';
-    if (file === '/firebase-access.html') {
-      if (!firebase || !adultOrigin(req.headers.host) || url.search ||
-          (req.method !== 'GET' && req.method !== 'HEAD')) return send(res, 404, { error: 'Not found.' });
-      res.setHeader('content-security-policy', accessPolicy);
-    }
-    const full_ = path.join(PUBLIC, file);
-    if (!full_.startsWith(PUBLIC + path.sep)) { res.writeHead(403); return res.end(); }
-    let data;
-    try { data = await readFile(full_); } catch { res.writeHead(404, { 'content-type': 'text/plain', 'cache-control': 'no-cache' }); return res.end('Not found'); }
-    // Keep the larger reading style when a section replaces #seniors. The ETag covers the final bytes.
-    if ((url.pathname === '/forum.html' || url.pathname === '/wiki.html') && url.searchParams.get('slow') === '1') {
-      data = Buffer.from(largerDemo(data.toString('utf8')));
-    }
-    if (file === '/firebase-access.html') {
-      res.writeHead(200, { 'content-type': TYPES['.html'], 'cache-control': 'no-store' });
-      return res.end(req.method === 'HEAD' ? undefined : data);
-    }
-    // The page itself is checked with the server on every visit; its other files may be reused for a few minutes.
-    // Either way an unchanged file is answered with 304 and no body.
-    const etag = `"${createHash('sha256').update(data).digest('base64url').slice(0, 27)}"`;
-    const headers = { etag, 'cache-control': NO_CACHE.has(path.extname(full_)) || path.basename(full_) === 'sw.js' ? 'no-cache' : `public, max-age=${STATIC_MAX_AGE}` };
-    if (String(req.headers['if-none-match'] || '').split(',').some((tag) => tag.trim().replace(/^W\//, '') === etag)) { res.writeHead(304, headers); return res.end(); }
-    res.writeHead(200, { ...headers, 'content-type': TYPES[path.extname(full_)] || 'application/octet-stream' });
-    res.end(req.method === 'HEAD' ? undefined : data);
-  }
-
-  const server = http.createServer((req, res) => {
-    for (const [name, value] of Object.entries(SECURITY_HEADERS)) res.setHeader(name, value);
-    let url;
-    try { url = new URL(/** @type {string} */ (req.url), 'http://localhost'); } catch { res.writeHead(400, { 'content-type': 'text/plain' }); return res.end('Bad request'); }
-    if (appLink.page(req, res, url)) return;
-    const handler = url.pathname.startsWith('/api/') || url.pathname === '/.well-known/openid-configuration' ? api : files;
-    handler(req, res, url).catch(() => { if (!res.headersSent) send(res, 500, { error: 'Something went wrong.' }); });
-  });
-  // Slow senders cannot hold connections open: headers within 15 seconds, the whole request within 30.
-  server.headersTimeout = 15_000;
-  server.requestTimeout = 30_000;
-  server.keepAliveTimeout = 5_000;
+  const server = createWebServer({ api, appPage: appLink.page, firebaseEnabled: !!firebase });
   server.on('close', () => { clearInterval(sweep); if (chain) chain.stop(); store.close().catch(() => {}); office.close(); });
   return server;
 }
