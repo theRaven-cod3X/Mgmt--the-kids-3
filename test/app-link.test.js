@@ -177,6 +177,9 @@ test('the app side: its challenge, its sign-in page, and only its own link back'
 test('the Android app opens for its link and nothing else: settings, permissions and the manifest', () => {
   const conf = JSON.parse(read('src-tauri/tauri.conf.json')), host = new URL(SITE_URL).host;
   assert.equal(conf.identifier, APP_ID);
+  assert.equal(conf.productName, 'Silent Night X');
+  assert.equal(conf.build.frontendDist, '../public', 'ship the game with the app for offline play');
+  assert.equal(conf.app.withGlobalTauri, true, 'the browser handoff needs the two Tauri plugins');
   assert.deepEqual(linksOf(conf), [{ scheme: ['https'], host, pathPrefix: [RETURN_PATH], appLink: true }], 'the same host as the game');
   const csp = conf.app.security.csp;
   assert.ok(csp.includes(`connect-src 'self' ipc: http://ipc.localhost ${SITE_URL};`));

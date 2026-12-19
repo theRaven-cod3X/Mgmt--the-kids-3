@@ -6,7 +6,7 @@ authors = ["RTPP"]
 license-file = "../LICENSING.md"
 repository = "https://github.com/theRaven-cod3X/mgmt--the-kids-3"
 edition = "2021"
-rust-version = "1.77.2"
+rust-version = "1.92"
 
 # On Android and iOS the app is a library the system loads; on desktop main.rs calls the same run().
 [lib]
@@ -21,6 +21,7 @@ tauri = { version = "2", features = [] }
 tauri-plugin-opener = "2"
 # The App Link https://gameoflife.digital/app/return that brings the player back from signing in in the browser.
 tauri-plugin-deep-link = "2"
+# generate_context! expands to direct serde_json references for this app's plugin configuration.
 serde_json = "1"
 
 # Small, fast release builds: the APK carries one optimised native library.
