@@ -135,6 +135,24 @@ async function run() {
       assert.equal(page.url(), base + '/community.html?slow=1');
       await page.getByRole('link', { name: 'Violet Night home' }).click();
       await page.locator('.view-home').waitFor();
+      // The service worker must have every engine, translation and style before
+      // a first visit to the arcade. Keep both ends disconnected for this test.
+      await page.goto(base + '/?slow=1#games');
+      await page.locator('.scene-arcade').click();
+      const arcade = page.locator('.pa-dialog[open]');
+      for (const id of ['falling', 'beat', 'mail', 'comet', 'seed']) {
+        await arcade.locator('[data-game="' + id + '"]').click();
+        await arcade.locator('[data-mode="relaxed"]').click();
+        await arcade.locator('.pa-stage button:visible').first().waitFor();
+        await arcade.locator('.pa-pause').click();
+        await arcade.getByRole('button', {name:'Games', exact:true}).click();
+      }
+      await arcade.getByRole('button', {name:'Leaderboard', exact:true}).click();
+      await arcade.locator('select').selectOption('stars');
+      await arcade.getByRole('button', {name:'Play', exact:true}).click();
+      await page.locator('.scene-game[open] .scene-back').click();
+      await page.goto(base + '/?slow=1#home');
+      await page.locator('.view-home').waitFor();
       disconnected = false;
       await context.setOffline(false);
       await page.locator('.connection-note').filter({ hasText: 'Back online.' }).waitFor();

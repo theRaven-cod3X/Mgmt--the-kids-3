@@ -69,6 +69,26 @@ main#view.view-games { padding: 0; scrollbar-gutter: auto; }
 #view .games-heading h1 { margin: 0; color: #fff3d4; font: 500 clamp(2.15rem,4.6vw,3.8rem)/1.1 Georgia,serif; letter-spacing: -.03em; }
 .games-heading p { color: #dadcf5; line-height: 1.34; margin: .28em 0 0; font-size: 1rem; }
 .scene-shelf { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 16px; margin: 24px auto 10px; }
+.scene-doors { grid-column: 1 / -1; display: flex; gap: 10px; }
+.scene-doors button {
+  display: flex; flex: 1; align-items: center; justify-content: center; gap: .55em;
+  min-width: 0; min-height: 48px; padding: 7px; color: #ffdf97; background: #222347;
+  border: 1px solid #e4c185; border-radius: 15px; cursor: pointer;
+  font: inherit; font-weight: 750; line-height: 1.16; overflow-wrap: anywhere;
+}
+.scene-doors .scene-arcade { background: #a4f0ce; color: #14213e; border-color: #b7ffe3; }
+.scene-doors button:hover { border-color: #fff; box-shadow: inset 0 0 0 1px #fff; }
+.scene-arcade::before {
+  content: ''; flex: none; width: .44em; height: .44em; margin: 0 .58em .58em 0; border-radius: 25%;
+  background: currentColor; box-shadow: .58em 0, 0 .58em, .58em .58em;
+}
+.scene-leaderboard::before {
+  content: ''; flex: none; width: 1.16em; height: 1em;
+  background: linear-gradient(currentColor 0 0) left bottom / 26% 62%,
+              linear-gradient(currentColor 0 0) center bottom / 26% 100%,
+              linear-gradient(currentColor 0 0) right bottom / 26% 39%;
+  background-repeat: no-repeat;
+}
 .scene-card {
   display: grid; gap: .4em; align-items: center; grid-template-columns: auto 1fr;
   cursor: pointer; text-align: start; font: inherit; color: #fff; line-height: 1.25; position: relative;
@@ -103,6 +123,8 @@ main#view.view-games { padding: 0; scrollbar-gutter: auto; }
 .games-hub .season { text-align: center; padding-inline: 1rem; }
 @media (max-width: 880px) {
   .scene-shelf { gap: 10px; margin: 16px 0 4px; }
+  .scene-doors { gap: 7px; }
+  .scene-doors button { min-height: 44px; font-size: 1rem; }
   .scene-card { font-size: 1rem; padding: 12px; border-radius: 16px; gap: .36em .55em; }
   .scene-card::after { inset-inline-end: 12px; inset-block-start: 17px; }
   .scene-card .scene-badge { width: 2.52em; }
@@ -124,15 +146,34 @@ main#view.view-games { padding: 0; scrollbar-gutter: auto; }
   #view .games-heading h1 { font-size: 1.8rem; }
   .games-films { gap: 0 10px; }
 }
+@media (max-width: 370px) and (max-height: 690px) {
+  .scene-shelf:has(.scene-doors) { margin-top: 6px; row-gap: 5px; }
+  .scene-shelf:has(.scene-doors) .scene-card { padding-block: 5px; }
+  .scene-shelf:has(.scene-doors) .scene-badge { width: 1.6em; }
+  .scene-shelf:has(.scene-doors) .scene-card::after { inset-block-start: 10px; }
+  .scene-doors button { gap: .35em; padding-inline: 5px; }
+}
+/* On wider screens, the two routes fit next to the heading. The underlying
+   reading order stays the same as the stacked layout on a phone. */
+@media (min-width: 881px), (min-width: 620px) and (max-height: 540px) {
+  .games-sky:has(.scene-doors) {
+    display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 16px;
+  }
+  .scene-shelf:has(.scene-doors) { display: contents; }
+  .games-sky:has(.scene-doors) .games-heading { grid-column: span 2; }
+  .scene-doors { grid-column: span 2; align-self: center; }
+  .games-films { grid-column: 1 / -1; }
+}
 @media (min-width: 620px) and (max-height: 540px) {
   .view-games ~ #hud { padding-block: 6px max(6px,env(safe-area-inset-bottom)); justify-content: space-evenly; }
   .view-games ~ #hud .btn.arrow { flex-direction: row; gap: 8px; min-height: 52px; }
   .games-sky { padding: 6px max(12px,env(safe-area-inset-right)) 0 max(12px,env(safe-area-inset-left)); }
+  .games-sky:has(.scene-doors) { gap: 6px; }
   .games-pip { width: 34px; }
   .games-heading > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 16px; }
   #view .games-heading h1 { font-size: 1.55rem; }
   .scene-shelf { grid-template-columns: repeat(4,minmax(0,1fr)); gap: 7px; margin-top: 6px; }
-  .scene-card { padding: 7px; gap: .1em .45em; font-size: 1rem; }
+  .scene-card { padding: 5px 7px; gap: .1em .45em; font-size: 1rem; }
   .scene-card .scene-badge { grid-row: 1 / 3; width: 2em; }
   .scene-card-title { grid-column: 2; line-height: 1.15; }
   .scene-card::after { inset-inline-end: 9px; inset-block-start: 11px; }
@@ -176,7 +217,7 @@ main#view.view-games { padding: 0; scrollbar-gutter: auto; }
 .scene-buttons .scene-replay { flex: 1; }
 .scene-game button:hover:enabled { border-color: #fff; }
 .scene-game :is(button,a):focus-visible, .games-sky :is(button,a):focus-visible { outline: 3px solid #ffe29c; outline-offset: 3px; }
-.slow .scene-game, .slow .scene-card, .slow .games-heading p { font-size: 1.18rem; }
+.slow .scene-game, .slow .scene-card, .slow .scene-doors button, .slow .games-heading p { font-size: 1.18rem; }
 .slow .scene-game button { min-height: 54px; }
 @media (max-width:360px) {
   .scene-buttons { gap: 8px; }

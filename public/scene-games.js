@@ -4,6 +4,7 @@ import { t } from './i18n.js';
 import { mountFlightGame } from './scene-flight.js';
 import { mountLights } from './scene-lights.js';
 import { mountQuiz } from './scene-quiz.js';
+import { CLASSIC_TILES, CLASSIC_TUNES, competitiveClassic, verifyClassic } from './arcade-classics.js';
 
 /** @typedef {'stars'|'rocket'|'flight'|'ai'|'music'|'family'|'pairs'} GameId */
 /** @typedef {Parameters<typeof import('./film-art.js').filmArt>[0]} Shot */
@@ -134,7 +135,8 @@ export function openSceneGame(first, { variant = 0, scene, solved } = {}) {
       n === games.length ? t('Pip’s games') : t('Play game {n}', { n: n + 1 });
     next.dataset.tip = !scene && n < games.length ? next.textContent + ' · ' + games[n].title : next.textContent;
     next.setAttribute('aria-label', next.dataset.tip);
-    const done = () => {
+    /** @param {number[]} [moves] */
+    const done = (moves = []) => {
       if (signal.aborted || dialog.classList.contains('is-done')) return;
       dialog.classList.add('is-done');
       outcome.textContent = '✓ ' + t('Done');
@@ -142,6 +144,16 @@ export function openSceneGame(first, { variant = 0, scene, solved } = {}) {
       // A solved puzzle may have disabled its last key. Keep keyboard focus
       // in the dialog, while respecting quizzes that focus their feedback.
       if (document.activeElement === document.body || document.activeElement?.matches(':disabled')) next.focus();
+      // Only a completed game leaves the dialog. Quizzes never carry answers,
+      // family arrangements or even the film variant into the local passport.
+      const seed = id === 'music' ? variant % CLASSIC_TUNES.length :
+        id === 'pairs' ? variant % CLASSIC_TILES.length : id === 'flight' ? variant % 3 : 0;
+      const relaxed = !competitiveClassic(id);
+      /** @type {import('./arcade-types.js').Round} */
+      const detail = { version: 1, game: id, seed, actions: relaxed ? [] : [...moves], relaxed };
+      if (verifyClassic(id, seed, detail.actions, relaxed)?.done) {
+        window.dispatchEvent(new CustomEvent('pip-arcade-finish', { detail }));
+      }
     };
     if (id === 'ai' || id === 'family') mountQuiz(stage, id, variant, done, signal);
     else if (id === 'rocket' || id === 'flight') mountFlightGame(stage, id, variant, done, signal);
@@ -155,9 +167,19 @@ export function openSceneGame(first, { variant = 0, scene, solved } = {}) {
   return close;
 }
 
-/** @param {() => void} mainGame */
-export function gameShelf(mainGame) {
+/**
+ * @param {() => void} mainGame
+ * @param {{arcade?: () => void, leaderboard?: () => void, arcadeLabel?: string, leaderboardLabel?: string}} [options]
+ */
+export function gameShelf(mainGame, { arcade, leaderboard, arcadeLabel, leaderboardLabel } = {}) {
   const shelf = element('div', 'scene-shelf');
+  if (arcade || leaderboard) {
+    const doors = element('nav', 'scene-doors');
+    doors.setAttribute('aria-label', t('Games'));
+    if (arcade) doors.append(control('scene-arcade', arcadeLabel || t('Pip’s other games'), arcade));
+    if (leaderboard) doors.append(control('scene-leaderboard', leaderboardLabel || t('Leaderboard'), leaderboard));
+    shelf.append(doors);
+  }
   /** @type {Map<GameId, HTMLButtonElement>} */
   const cards = new Map();
   let dispose = () => {};

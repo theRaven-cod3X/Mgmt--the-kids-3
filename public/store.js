@@ -56,6 +56,7 @@ const COLORS = ['#1F5FA8', '#B5462F', '#3E9B5F', '#E39B1C', '#7A4FA3', '#12305C'
  * @property {boolean} [linkWallet] explicit permission for future shares only
  * @property {boolean} shareValue
  * @property {GameRecord[]} games
+ * @property {import('./arcade-progress.js').Book} [arcade] Private game moves, results and stamps on this device.
  * @property {string | null} [walletApp]
  * @property {boolean} [walletCustom]
  * @property {string | null} [session]
