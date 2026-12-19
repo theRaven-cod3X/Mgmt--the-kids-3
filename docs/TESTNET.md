@@ -16,6 +16,20 @@
 
 Keep the test and public identities separate. Use the [wallet checks](WALLETS.md) and [review record](../meta/analysis/DAO-REVIEW.md). Do not fund, publish, activate a service or represent a rehearsal as a release. [Back to the project guide](README.md).
 
+## What the two clocks tell you
+
+In the [five-contract exercise](../scripts/dao-rehearsal.mjs), compare both snapshots at synthetic height 207, 125 seconds after creation. Read all amounts as integer micro-dukáty. The timelock holds 5,950,000,170,000 and vesting holds 5,716,666,830,000. Together they account for the full initial 11,666,667,000,000.
+
+| Beneficiary role | Pool total | Vested at 86,400 seconds per day | Vested at 60 seconds per day | Claimed in either snapshot |
+| --- | ---: | ---: | ---: | ---: |
+| Grab | 1,143,333,366,000 | 0 | 2,086,374,755 | 0 |
+| Take | 3,430,000,098,000 | 0 | 6,259,124,266 | 0 |
+| Give | 1,143,333,366,000 | 0 | 2,086,374,755 | 0 |
+
+Each schedule lasts 1,096 days of its own clock. In this example the calendar start is still ahead. The rehearsal starts at creation, so two whole days have passed. For each pool, round `total × 2 ÷ 1,096` down separately. A vested amount stays in the contract until claimed. Compare the beneficiaries even when the totals match. Swapping Grab and Give leaves the arithmetic unchanged.
+
+Use `node --test test/dao-plan.test.js` for an offline comparison with disposable inputs. A reviewer with separately checked public trial inputs can [compare a specific unsigned pair and its five builds](NEUTRON.md#verify-the-unsigned-files-offline). Only a later, authorized initial-state check can supply evidence from an actual chain. Keep the edition exercise below separate.
+
 ## Minting the book NFTs on a Cosmos testnet
 
 *The road from the back office's list to book NFTs on a testnet. Nothing here has value: testnet coins come from a

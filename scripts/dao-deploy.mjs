@@ -12,6 +12,9 @@
 //     "dukat_vesting": …, "dukat_token": … } as `neutrond query wasm code-info <id>` shows them after storing.
 //     Writes dao-deploy/addresses.json and dao-deploy/genesis-tx.json (unsigned).
 //
+//   node scripts/dao-deploy.mjs verify-plan <same independently reviewed inputs> --out <existing plan> --wasm-dir <build>
+//     Read-only, offline. Compare both exact files and all five named Wasm artifacts before any signing.
+//
 //   node scripts/dao-deploy.mjs check --rest https://<a Neutron REST address> --addresses dao-deploy/addresses.json
 //     Initial-state checks only. The operator must independently verify the endpoint and approved inputs.
 //
@@ -19,7 +22,7 @@
 // address depends only on the code's checksum, the creator and a salt (wasmd's BuildContractAddressPredictable). So
 // every contract can name the others, and the timelock, from its first block, as its own wasm admin.
 import { createHash } from 'node:crypto';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { addressBytes, convertBits, encode } from '../public/bech32.js';
@@ -216,16 +219,48 @@ function options(argv, allowed) {
   return o;
 }
 
+/** Only regular files are evidence. Do not read a pipe or device as a plan or build.
+ * @param {string} file */
+function readEvidence(file) {
+  if (!statSync(file).isFile()) throw Error();
+  return readFileSync(file);
+}
+
+/** genesisPlan already validates the five names, roles, IDs and checksum values.
+ * No valid code entry contains spaces in a string. Comparing its compact JSON
+ * catches duplicate keys or rounded numbers that JSON.parse would otherwise hide.
+ * @param {string} source @param {Record<string, Code>} codes @param {string} wasmDir
+ * @param {{file:string, bytes:Buffer}[]} files */
+function verifyPlan(source, codes, wasmDir, files) {
+  if (source.replace(/[ \t\r\n]/g, '') !== JSON.stringify(codes) ||
+      CONTRACTS.some(name => Object.keys(codes[name]).length !== 2)) throw Error();
+  const issues = [];
+  for (const name of CONTRACTS) {
+    const bytes = readEvidence(path.join(wasmDir, name + '.wasm'));
+    if (sha256(bytes).toString('hex') !== codes[name].checksum) issues.push(name + ': Wasm checksum differs.');
+  }
+  for (const { file, bytes } of files) {
+    if (!readEvidence(file).equals(bytes)) issues.push(path.basename(file) + ' differs from the reviewed inputs.');
+  }
+  return issues;
+}
+
 async function run() {
   const [command, ...argv] = process.argv.slice(2);
-  if (command === 'plan') {
+  const verify = command === 'verify-plan';
+  if (command === 'plan' || verify) {
     const o = options(argv, ['creator', 'chain-id', 'codes', 'grab', 'take', 'give', 'initial', 'registrar', 'daily-cap',
-      'symbol', 'uri', 'rehearsal', 'founding-until', 'creation-fee', 'fee-denom', 'gas', 'gas-price', 'out']);
+      'symbol', 'uri', 'rehearsal', 'founding-until', 'creation-fee', 'fee-denom', 'gas', 'gas-price', 'out',
+      ...(verify ? ['wasm-dir'] : [])]);
+    if (verify && (!o.out || !o['wasm-dir'])) throw Error();
     const fee = o['creation-fee'] ? /^([1-9]\d{0,38})(untrn)$/.exec(o['creation-fee']) : null;
     if (o['creation-fee'] && !fee) throw Error();
     for (const option of ['daily-cap', 'founding-until']) if (o[option] && !/^[1-9]\d*$/.test(o[option])) throw Error();
+    const source = verify ? readEvidence(o.codes).toString('utf8') : readFileSync(o.codes, 'utf8');
+    /** @type {Record<string, Code>} */
+    const codes = JSON.parse(source);
     const plan = genesisPlan({
-      creator: o.creator, chainId: o['chain-id'], codes: JSON.parse(readFileSync(o.codes, 'utf8')), grab: o.grab, take: o.take, give: o.give,
+      creator: o.creator, chainId: o['chain-id'], codes, grab: o.grab, take: o.take, give: o.give,
       initial: o.initial?.split(','), registrar: o.registrar ?? null, dailyCap: o['daily-cap'] ? Number(o['daily-cap']) : undefined,
       symbol: o.symbol, uri: o.uri, rehearsal: o.rehearsal === 'yes', foundingUntil: o['founding-until'] ? Number(o['founding-until']) : null,
       creationFee: fee ? { denom: fee[2], amount: fee[1] } : null,
@@ -234,10 +269,21 @@ async function run() {
     if (denom !== 'untrn') throw Error();
     const tx = unsignedTx(plan.messages, { gas: Number(gas), fee: feeFor(gas, o['gas-price'] ?? '0.01'), denom });
     const out = o.out ?? 'dao-deploy';
-    mkdirSync(out, { mode: 0o700 });
-    for (const [file, value] of [['addresses.json', plan.addresses], ['genesis-tx.json', tx]]) {
-      writeFileSync(path.join(out, String(file)), JSON.stringify(value, null, 2) + '\n', { flag: 'wx', mode: 0o600 });
+    const files = Object.entries({ 'addresses.json': plan.addresses, 'genesis-tx.json': tx }).map(([name, value]) => ({
+      file: path.join(out, name), bytes: Buffer.from(JSON.stringify(value, null, 2) + '\n'),
+    }));
+    if (verify) {
+      const issues = verifyPlan(source, codes, o['wasm-dir'], files);
+      if (issues.length) {
+        for (const issue of issues) console.error(issue);
+        process.exitCode = 1;
+      } else {
+        console.log('Offline match for five Wasm checksums and both unsigned files. No signing, network check or approval.');
+      }
+      return;
     }
+    mkdirSync(out, { mode: 0o700 });
+    for (const { file, bytes } of files) writeFileSync(file, bytes, { flag: 'wx', mode: 0o600 });
     console.log('Prepared a private unsigned testnet plan. Check the five contracts, network and beneficiaries independently.');
     console.log(plan.addresses.rehearsal ? 'Rehearsal clock, 60 seconds per day.' : 'Standard clock, 86400 seconds per day.');
     return;
@@ -257,7 +303,7 @@ async function run() {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   try { await run(); }
   catch {
-    console.error('Incomplete DAO review. Check plan|check inputs, network and a new output directory against docs/NEUTRON.md.');
+    console.error('Incomplete DAO review. Check plan, verify-plan or check inputs against docs/NEUTRON.md.');
     process.exitCode = 2;
   }
 }
