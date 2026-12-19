@@ -2,6 +2,13 @@
 /** @type {Record<string, Record<string, string>>} each language's sentences, keyed by the English sentence */
 const WORDS = {
  "cs": {
+  "Use device region": "Použít oblast zařízení",
+  "Suggest languages for this region?": "Navrhnout jazyky pro tuto oblast?",
+  "Pip can use the region in your browser settings once. No GPS. Nothing is sent or saved.": "Pip může jednou použít oblast z nastavení tvého prohlížeče. GPS nepoužije. Nic se neodesílá ani neukládá.",
+  "Allow once": "Povolit jednou",
+  "No region found. Choose any language.": "Oblast se nepodařilo zjistit. Vyber si libovolný jazyk.",
+  "Suggested languages": "Navrhované jazyky",
+  "Find a language": "Najít jazyk",
   "Shared world details": "Podrobnosti o sdílených světech",
   "No saved world details yet.": "Zatím nejsou uložené žádné podrobnosti o světech.",
   "Wallet preview only. Nothing was minted.": "Pouze náhled pro peněženku. Nic se nevyrazilo.",
@@ -1020,6 +1027,13 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat s Pip Botem"
  },
  "sk": {
+  "Use device region": "Použiť oblasť zariadenia",
+  "Suggest languages for this region?": "Navrhnúť jazyky pre túto oblasť?",
+  "Pip can use the region in your browser settings once. No GPS. Nothing is sent or saved.": "Pip môže raz použiť oblasť z nastavení tvojho prehliadača. GPS nepoužije. Nič sa neodosiela ani neukladá.",
+  "Allow once": "Povoliť raz",
+  "No region found. Choose any language.": "Oblasť sa nepodarilo zistiť. Vyber si ľubovoľný jazyk.",
+  "Suggested languages": "Navrhované jazyky",
+  "Find a language": "Nájsť jazyk",
   "Shared world details": "Podrobnosti o zdieľaných svetoch",
   "No saved world details yet.": "Zatiaľ nie sú uložené žiadne podrobnosti o svetoch.",
   "Wallet preview only. Nothing was minted.": "Iba náhľad pre peňaženku. Nič sa nevyrazilo.",
@@ -1982,7 +1996,7 @@ const WORDS = {
   "A bigger world": "Väčší svet",
   "Continue a finished world. The board becomes twice as wide.": "Pokračuj v dohranom svete. Doska bude dvakrát širšia.",
   "The little book": "Malá kniha",
-  "Roadmap": "Plán cesty",
+  "Roadmap": "Cesta",
   "How to play": "Ako hrať",
   "Your nickname and colour": "Tvoja prezývka a farba",
   "What is your favourite colour?": "Aká je tvoja obľúbená farba?",
@@ -2038,6 +2052,13 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat s Pip Botom"
  },
  "pl": {
+  "Use device region": "Użyj regionu urządzenia",
+  "Suggest languages for this region?": "Zaproponować języki dla tego regionu?",
+  "Pip can use the region in your browser settings once. No GPS. Nothing is sent or saved.": "Pip może raz użyć regionu z ustawień twojej przeglądarki. Nie użyje GPS. Nic nie jest wysyłane ani zapisywane.",
+  "Allow once": "Zezwól raz",
+  "No region found. Choose any language.": "Nie znaleziono regionu. Wybierz dowolny język.",
+  "Suggested languages": "Proponowane języki",
+  "Find a language": "Znajdź język",
   "Shared world details": "Szczegóły udostępnionych światów",
   "No saved world details yet.": "Nie zapisano jeszcze szczegółów żadnego świata.",
   "Wallet preview only. Nothing was minted.": "To tylko podgląd dla portfela. Niczego nie wybito.",
@@ -3056,6 +3077,13 @@ const WORDS = {
   "Chat with Pip the Bot": "Czat z Pip Botem"
  },
  "uk": {
+  "Use device region": "Використати регіон пристрою",
+  "Suggest languages for this region?": "Запропонувати мови для цього регіону?",
+  "Pip can use the region in your browser settings once. No GPS. Nothing is sent or saved.": "Pip може один раз використати регіон із налаштувань вашого браузера. Без GPS. Нічого не надсилається й не зберігається.",
+  "Allow once": "Дозволити один раз",
+  "No region found. Choose any language.": "Регіон не знайдено. Оберіть будь-яку мову.",
+  "Suggested languages": "Запропоновані мови",
+  "Find a language": "Знайти мову",
   "Shared world details": "Відомості про опубліковані світи",
   "No saved world details yet.": "Відомостей про світи ще не збережено.",
   "Wallet preview only. Nothing was minted.": "Це лише попередній перегляд для гаманця. Нічого не викарбувано.",
@@ -4074,6 +4102,13 @@ const WORDS = {
   "Chat with Pip the Bot": "Чат із Піп-ботом"
  },
  "ru": {
+  "Use device region": "Использовать регион устройства",
+  "Suggest languages for this region?": "Предложить языки для этого региона?",
+  "Pip can use the region in your browser settings once. No GPS. Nothing is sent or saved.": "Pip может один раз использовать регион из настроек вашего браузера. Без GPS. Ничего не отправляется и не сохраняется.",
+  "Allow once": "Разрешить один раз",
+  "No region found. Choose any language.": "Регион не найден. Выберите любой язык.",
+  "Suggested languages": "Предлагаемые языки",
+  "Find a language": "Найти язык",
   "Shared world details": "Сведения об опубликованных мирах",
   "No saved world details yet.": "Сведения о мирах пока не сохранены.",
   "Wallet preview only. Nothing was minted.": "Это только предварительный просмотр для кошелька. Ничего не отчеканено.",
@@ -5092,6 +5127,13 @@ const WORDS = {
   "Chat with Pip the Bot": "Чат с Пип-ботом"
  },
  "de": {
+  "Use device region": "Geräteregion verwenden",
+  "Suggest languages for this region?": "Sprachen für diese Region vorschlagen?",
+  "Pip can use the region in your browser settings once. No GPS. Nothing is sent or saved.": "Pip kann die Region aus deinen Browsereinstellungen einmal verwenden. Ohne GPS. Es wird nichts gesendet oder gespeichert.",
+  "Allow once": "Einmal erlauben",
+  "No region found. Choose any language.": "Keine Region gefunden. Wähle eine beliebige Sprache.",
+  "Suggested languages": "Vorgeschlagene Sprachen",
+  "Find a language": "Sprache suchen",
   "Shared world details": "Details zu geteilten Welten",
   "No saved world details yet.": "Noch keine Weltdetails gespeichert.",
   "Wallet preview only. Nothing was minted.": "Nur eine Vorschau für die Wallet. Es wurde nichts geprägt.",
@@ -6110,6 +6152,13 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat mit Pip dem Bot"
  },
  "nl": {
+  "Use device region": "Regio van apparaat gebruiken",
+  "Suggest languages for this region?": "Talen voor deze regio voorstellen?",
+  "Pip can use the region in your browser settings once. No GPS. Nothing is sent or saved.": "Pip kan de regio uit je browserinstellingen één keer gebruiken. Zonder GPS. Er wordt niets verzonden of opgeslagen.",
+  "Allow once": "Eén keer toestaan",
+  "No region found. Choose any language.": "Geen regio gevonden. Kies zelf een taal.",
+  "Suggested languages": "Voorgestelde talen",
+  "Find a language": "Taal zoeken",
   "Shared world details": "Details van gedeelde werelden",
   "No saved world details yet.": "Er zijn nog geen details van werelden opgeslagen.",
   "Wallet preview only. Nothing was minted.": "Alleen een voorbeeld voor je wallet. Er zijn geen tokens aangemaakt.",
@@ -7128,6 +7177,13 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat met Pip de Bot"
  },
  "da": {
+  "Use device region": "Brug enhedens område",
+  "Suggest languages for this region?": "Foreslå sprog for dette område?",
+  "Pip can use the region in your browser settings once. No GPS. Nothing is sent or saved.": "Pip kan bruge området fra dine browserindstillinger én gang. Uden GPS. Intet sendes eller gemmes.",
+  "Allow once": "Tillad én gang",
+  "No region found. Choose any language.": "Der blev ikke fundet et område. Vælg et sprog, du vil bruge.",
+  "Suggested languages": "Foreslåede sprog",
+  "Find a language": "Find et sprog",
   "Shared world details": "Detaljer om delte verdener",
   "No saved world details yet.": "Der er endnu ikke gemt oplysninger om nogen verdener.",
   "Wallet preview only. Nothing was minted.": "Kun en forhåndsvisning til din wallet. Der er ikke præget noget.",
@@ -8146,6 +8202,13 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat med Pip Botten"
  },
  "sv": {
+  "Use device region": "Använd enhetens region",
+  "Suggest languages for this region?": "Föreslå språk för den här regionen?",
+  "Pip can use the region in your browser settings once. No GPS. Nothing is sent or saved.": "Pip kan använda regionen i dina webbläsarinställningar en gång. Utan GPS. Inget skickas eller sparas.",
+  "Allow once": "Tillåt en gång",
+  "No region found. Choose any language.": "Ingen region hittades. Välj valfritt språk.",
+  "Suggested languages": "Föreslagna språk",
+  "Find a language": "Hitta ett språk",
   "Shared world details": "Detaljer om delade världar",
   "No saved world details yet.": "Inga uppgifter om världar har sparats ännu.",
   "Wallet preview only. Nothing was minted.": "Bara en förhandsvisning för plånboken. Inget har präglats.",
@@ -9164,6 +9227,13 @@ const WORDS = {
   "Chat with Pip the Bot": "Chatta med Pip Botten"
  },
  "es": {
+  "Use device region": "Usar la región del dispositivo",
+  "Suggest languages for this region?": "¿Sugerir idiomas para esta región?",
+  "Pip can use the region in your browser settings once. No GPS. Nothing is sent or saved.": "Pip puede usar una vez la región que figura en los ajustes de tu navegador. Sin GPS. No se envía ni se guarda nada.",
+  "Allow once": "Permitir una vez",
+  "No region found. Choose any language.": "No se encontró la región. Elige el idioma que quieras.",
+  "Suggested languages": "Idiomas sugeridos",
+  "Find a language": "Buscar un idioma",
   "Shared world details": "Detalles de los mundos compartidos",
   "No saved world details yet.": "Aún no se han guardado detalles de ningún mundo.",
   "Wallet preview only. Nothing was minted.": "Solo es una vista previa para la cartera. No se ha acuñado nada.",
@@ -10182,6 +10252,13 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat con Pip el Bot"
  },
  "fr": {
+  "Use device region": "Utiliser la région de l’appareil",
+  "Suggest languages for this region?": "Proposer des langues pour cette région ?",
+  "Pip can use the region in your browser settings once. No GPS. Nothing is sent or saved.": "Pip peut utiliser une fois la région définie dans ton navigateur. Sans GPS. Rien n’est envoyé ni enregistré.",
+  "Allow once": "Autoriser une fois",
+  "No region found. Choose any language.": "Aucune région trouvée. Choisis la langue que tu veux.",
+  "Suggested languages": "Langues proposées",
+  "Find a language": "Chercher une langue",
   "Shared world details": "Détails des mondes partagés",
   "No saved world details yet.": "Aucun détail sur les mondes n’a encore été enregistré.",
   "Wallet preview only. Nothing was minted.": "Aperçu pour le portefeuille uniquement. Aucun jeton n’a été créé.",
@@ -11200,6 +11277,13 @@ const WORDS = {
   "Chat with Pip the Bot": "Discuter avec Pip le Bot"
  },
  "it": {
+  "Use device region": "Usa la regione del dispositivo",
+  "Suggest languages for this region?": "Vuoi suggerimenti sulle lingue di questa regione?",
+  "Pip can use the region in your browser settings once. No GPS. Nothing is sent or saved.": "Pip può usare una sola volta la regione indicata nelle impostazioni del tuo browser. Senza GPS. Non viene inviato né salvato nulla.",
+  "Allow once": "Consenti una volta",
+  "No region found. Choose any language.": "Nessuna regione trovata. Scegli la lingua che preferisci.",
+  "Suggested languages": "Lingue suggerite",
+  "Find a language": "Cerca una lingua",
   "Shared world details": "Dettagli dei mondi condivisi",
   "No saved world details yet.": "Non ci sono ancora dettagli salvati sui mondi.",
   "Wallet preview only. Nothing was minted.": "Solo un’anteprima per il portafoglio. Non è stato coniato nulla.",
@@ -12218,6 +12302,13 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat con Pip il Bot"
  },
  "pt": {
+  "Use device region": "Usar a região do dispositivo",
+  "Suggest languages for this region?": "Sugerir línguas para esta região?",
+  "Pip can use the region in your browser settings once. No GPS. Nothing is sent or saved.": "O Pip pode usar uma vez a região definida nas opções do teu navegador. Sem GPS. Nada é enviado nem guardado.",
+  "Allow once": "Permitir uma vez",
+  "No region found. Choose any language.": "Não foi encontrada nenhuma região. Escolhe a língua que quiseres.",
+  "Suggested languages": "Línguas sugeridas",
+  "Find a language": "Procurar uma língua",
   "Shared world details": "Detalhes dos mundos partilhados",
   "No saved world details yet.": "Ainda não foram guardados detalhes de nenhum mundo.",
   "Wallet preview only. Nothing was minted.": "É apenas uma pré-visualização para a carteira. Nada foi cunhado.",
@@ -13236,6 +13327,13 @@ const WORDS = {
   "Chat with Pip the Bot": "Conversar com o Pip, o Bot"
  },
  "zh": {
+  "Use device region": "使用设备地区",
+  "Suggest languages for this region?": "为此地区推荐语言吗？",
+  "Pip can use the region in your browser settings once. No GPS. Nothing is sent or saved.": "Pip 可以使用一次浏览器设置中的地区信息。不会使用 GPS，也不会发送或保存任何内容。",
+  "Allow once": "仅允许一次",
+  "No region found. Choose any language.": "未找到地区。请选择任意语言。",
+  "Suggested languages": "推荐语言",
+  "Find a language": "查找语言",
   "Shared world details": "已分享的世界详情",
   "No saved world details yet.": "尚未保存任何世界的详情。",
   "Wallet preview only. Nothing was minted.": "仅供钱包预览，未铸造任何代币。",
@@ -14254,6 +14352,13 @@ const WORDS = {
   "Chat with Pip the Bot": "和机器人 Pip 聊天"
  },
  "ja": {
+  "Use device region": "端末の地域設定を使う",
+  "Suggest languages for this region?": "この地域に合う言語を提案しますか？",
+  "Pip can use the region in your browser settings once. No GPS. Nothing is sent or saved.": "Pip はブラウザの地域設定を一度だけ使えます。GPS は使いません。何も送信・保存されません。",
+  "Allow once": "一度だけ許可",
+  "No region found. Choose any language.": "地域が見つかりません。好きな言語を選んでください。",
+  "Suggested languages": "おすすめの言語",
+  "Find a language": "言語を探す",
   "Shared world details": "共有した世界の詳細",
   "No saved world details yet.": "世界の詳細はまだ保存されていません。",
   "Wallet preview only. Nothing was minted.": "ウォレット用のプレビューです。ミントは行われていません。",
@@ -15272,6 +15377,13 @@ const WORDS = {
   "Chat with Pip the Bot": "ボットのピップとチャット"
  },
  "ar": {
+  "Use device region": "استخدام منطقة الجهاز",
+  "Suggest languages for this region?": "هل تريد اقتراحات للغات هذه المنطقة؟",
+  "Pip can use the region in your browser settings once. No GPS. Nothing is sent or saved.": "يمكن لـ Pip استخدام المنطقة المحددة في إعدادات متصفحك مرة واحدة. لا يستخدم GPS. لن يُرسل أو يُحفظ أي شيء.",
+  "Allow once": "السماح مرة واحدة",
+  "No region found. Choose any language.": "لم يتم العثور على المنطقة. اختر أي لغة تريدها.",
+  "Suggested languages": "اللغات المقترحة",
+  "Find a language": "البحث عن لغة",
   "Shared world details": "تفاصيل العوالم التي شاركتها",
   "No saved world details yet.": "لم تُحفظ تفاصيل أي عالم بعد.",
   "Wallet preview only. Nothing was minted.": "هذه معاينة للمحفظة فقط. لم يُسكّ أي شيء.",
@@ -16290,6 +16402,13 @@ const WORDS = {
   "Chat with Pip the Bot": "الدردشة مع بيب الروبوت"
  },
  "he": {
+  "Use device region": "שימוש באזור המכשיר",
+  "Suggest languages for this region?": "להציע שפות לאזור הזה?",
+  "Pip can use the region in your browser settings once. No GPS. Nothing is sent or saved.": "Pip יכול להשתמש פעם אחת באזור שמוגדר בדפדפן שלך. בלי GPS. שום דבר לא נשלח או נשמר.",
+  "Allow once": "לאפשר פעם אחת",
+  "No region found. Choose any language.": "לא נמצא אזור. אפשר לבחור כל שפה.",
+  "Suggested languages": "שפות מוצעות",
+  "Find a language": "חיפוש שפה",
   "Shared world details": "פרטי העולמות ששותפו",
   "No saved world details yet.": "עדיין לא נשמרו פרטים על עולמות.",
   "Wallet preview only. Nothing was minted.": "זוהי תצוגה מקדימה לארנק בלבד. לא הוטבעו אסימונים.",
@@ -17308,6 +17427,13 @@ const WORDS = {
   "Chat with Pip the Bot": "צ׳אט עם פיפ הבוט"
  },
  "vi": {
+  "Use device region": "Dùng khu vực của thiết bị",
+  "Suggest languages for this region?": "Gợi ý ngôn ngữ cho khu vực này?",
+  "Pip can use the region in your browser settings once. No GPS. Nothing is sent or saved.": "Pip có thể dùng khu vực trong phần cài đặt trình duyệt của bạn một lần. Không dùng GPS. Không gửi hay lưu bất cứ thứ gì.",
+  "Allow once": "Cho phép một lần",
+  "No region found. Choose any language.": "Không tìm thấy khu vực. Chọn ngôn ngữ bạn muốn.",
+  "Suggested languages": "Ngôn ngữ gợi ý",
+  "Find a language": "Tìm ngôn ngữ",
   "Shared world details": "Chi tiết các thế giới đã chia sẻ",
   "No saved world details yet.": "Chưa có thông tin chi tiết nào về các thế giới được lưu.",
   "Wallet preview only. Nothing was minted.": "Đây chỉ là bản xem trước cho ví. Chưa có gì được đúc.",
@@ -18326,6 +18452,13 @@ const WORDS = {
   "Chat with Pip the Bot": "Trò chuyện với Pip Bot"
  },
  "id": {
+  "Use device region": "Gunakan wilayah perangkat",
+  "Suggest languages for this region?": "Sarankan bahasa untuk wilayah ini?",
+  "Pip can use the region in your browser settings once. No GPS. Nothing is sent or saved.": "Pip bisa memakai wilayah di pengaturan perambanmu satu kali. Tanpa GPS. Tidak ada yang dikirim atau disimpan.",
+  "Allow once": "Izinkan sekali",
+  "No region found. Choose any language.": "Wilayah tidak ditemukan. Pilih bahasa apa saja.",
+  "Suggested languages": "Bahasa yang disarankan",
+  "Find a language": "Cari bahasa",
   "Shared world details": "Detail dunia yang dibagikan",
   "No saved world details yet.": "Belum ada detail dunia yang disimpan.",
   "Wallet preview only. Nothing was minted.": "Hanya pratinjau untuk dompet. Tidak ada token yang dicetak.",
@@ -19344,6 +19477,13 @@ const WORDS = {
   "Chat with Pip the Bot": "Ngobrol dengan Pip si Bot"
  },
  "tr": {
+  "Use device region": "Cihazın bölgesini kullan",
+  "Suggest languages for this region?": "Bu bölge için dil önerileri ister misin?",
+  "Pip can use the region in your browser settings once. No GPS. Nothing is sent or saved.": "Pip, tarayıcı ayarlarındaki bölgeyi bir kez kullanabilir. GPS kullanılmaz. Hiçbir şey gönderilmez veya kaydedilmez.",
+  "Allow once": "Bir kez izin ver",
+  "No region found. Choose any language.": "Bölge bulunamadı. İstediğin dili seç.",
+  "Suggested languages": "Önerilen diller",
+  "Find a language": "Dil ara",
   "Shared world details": "Paylaşılan dünyaların ayrıntıları",
   "No saved world details yet.": "Henüz hiçbir dünyanın ayrıntıları kaydedilmedi.",
   "Wallet preview only. Nothing was minted.": "Bu yalnızca cüzdan için bir önizlemedir. Hiçbir token basılmadı.",
@@ -20362,6 +20502,13 @@ const WORDS = {
   "Chat with Pip the Bot": "Pip Bot ile sohbet"
  },
  "el": {
+  "Use device region": "Χρήση περιοχής συσκευής",
+  "Suggest languages for this region?": "Να προτείνω γλώσσες για αυτή την περιοχή;",
+  "Pip can use the region in your browser settings once. No GPS. Nothing is sent or saved.": "Ο Pip μπορεί να χρησιμοποιήσει μία φορά την περιοχή από τις ρυθμίσεις του προγράμματος περιήγησής σου. Χωρίς GPS. Δεν στέλνεται ούτε αποθηκεύεται τίποτα.",
+  "Allow once": "Να επιτραπεί μία φορά",
+  "No region found. Choose any language.": "Δεν βρέθηκε περιοχή. Διάλεξε όποια γλώσσα θέλεις.",
+  "Suggested languages": "Προτεινόμενες γλώσσες",
+  "Find a language": "Αναζήτηση γλώσσας",
   "Shared world details": "Λεπτομέρειες για τους κόσμους που μοιράστηκες",
   "No saved world details yet.": "Δεν έχουν αποθηκευτεί ακόμη λεπτομέρειες για κανέναν κόσμο.",
   "Wallet preview only. Nothing was minted.": "Μόνο προεπισκόπηση για το πορτοφόλι. Δεν εκδόθηκε κανένα ψηφιακό διακριτικό.",
@@ -21380,6 +21527,13 @@ const WORDS = {
   "Chat with Pip the Bot": "Συνομιλία με τον Pip το Bot"
  },
  "ro": {
+  "Use device region": "Folosește regiunea dispozitivului",
+  "Suggest languages for this region?": "Vrei sugestii de limbi pentru această regiune?",
+  "Pip can use the region in your browser settings once. No GPS. Nothing is sent or saved.": "Pip poate folosi o singură dată regiunea din setările browserului tău. Fără GPS. Nu se trimite și nu se salvează nimic.",
+  "Allow once": "Permite o dată",
+  "No region found. Choose any language.": "Regiunea nu a fost găsită. Alege orice limbă dorești.",
+  "Suggested languages": "Limbi sugerate",
+  "Find a language": "Caută o limbă",
   "Shared world details": "Detalii despre lumile distribuite",
   "No saved world details yet.": "Nu s-au salvat încă detalii despre nicio lume.",
   "Wallet preview only. Nothing was minted.": "Doar o previzualizare pentru portofel. Nu a fost emis niciun token.",
@@ -22398,6 +22552,13 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat cu Pip Botul"
  },
  "hu": {
+  "Use device region": "Az eszköz régiójának használata",
+  "Suggest languages for this region?": "Ajánljak nyelveket ehhez a régióhoz?",
+  "Pip can use the region in your browser settings once. No GPS. Nothing is sent or saved.": "Pip egyszer használhatja a böngésződben beállított régiót. GPS nélkül. Semmit sem küldünk el, és semmit sem mentünk.",
+  "Allow once": "Egyszeri engedélyezés",
+  "No region found. Choose any language.": "Nem található régió. Válassz tetszőleges nyelvet.",
+  "Suggested languages": "Ajánlott nyelvek",
+  "Find a language": "Nyelv keresése",
   "Shared world details": "Megosztott világok részletei",
   "No saved world details yet.": "Még egyetlen világ részletei sincsenek mentve.",
   "Wallet preview only. Nothing was minted.": "Ez csak a tárcához készült előnézet. Nem jött létre token.",
@@ -23416,6 +23577,13 @@ const WORDS = {
   "Chat with Pip the Bot": "Csevegés Pippel, a bottal"
  },
  "fi": {
+  "Use device region": "Käytä laitteen aluetta",
+  "Suggest languages for this region?": "Ehdotetaanko tälle alueelle sopivia kieliä?",
+  "Pip can use the region in your browser settings once. No GPS. Nothing is sent or saved.": "Pip voi käyttää selaimesi asetuksissa valittua aluetta kerran. GPS:ää ei käytetä. Mitään ei lähetetä eikä tallenneta.",
+  "Allow once": "Salli kerran",
+  "No region found. Choose any language.": "Aluetta ei löytynyt. Valitse haluamasi kieli.",
+  "Suggested languages": "Ehdotetut kielet",
+  "Find a language": "Etsi kieli",
   "Shared world details": "Jaettujen maailmojen tiedot",
   "No saved world details yet.": "Maailmoista ei ole vielä tallennettu tietoja.",
   "Wallet preview only. Nothing was minted.": "Tämä on vain lompakon esikatselu. Yhtään tokenia ei luotu.",
@@ -24434,6 +24602,13 @@ const WORDS = {
   "Chat with Pip the Bot": "Juttele Pip-botin kanssa"
  },
  "ko": {
+  "Use device region": "기기의 지역 설정 사용",
+  "Suggest languages for this region?": "이 지역에 맞는 언어를 추천할까요?",
+  "Pip can use the region in your browser settings once. No GPS. Nothing is sent or saved.": "Pip이 브라우저에 설정된 지역을 한 번만 사용할 수 있어요. GPS는 사용하지 않아요. 아무것도 전송하거나 저장하지 않아요.",
+  "Allow once": "한 번만 허용",
+  "No region found. Choose any language.": "지역을 찾을 수 없어요. 원하는 언어를 선택하세요.",
+  "Suggested languages": "추천 언어",
+  "Find a language": "언어 찾기",
   "Shared world details": "공유한 세계의 세부 정보",
   "No saved world details yet.": "아직 저장된 세계 세부 정보가 없습니다.",
   "Wallet preview only. Nothing was minted.": "지갑용 미리보기입니다. 발행된 토큰은 없습니다.",
@@ -25452,6 +25627,13 @@ const WORDS = {
   "Chat with Pip the Bot": "봇 핍과 채팅"
  },
  "hi": {
+  "Use device region": "डिवाइस का क्षेत्र इस्तेमाल करें",
+  "Suggest languages for this region?": "क्या इस क्षेत्र के लिए भाषाएँ सुझाएँ?",
+  "Pip can use the region in your browser settings once. No GPS. Nothing is sent or saved.": "Pip आपके ब्राउज़र की सेटिंग में चुने गए क्षेत्र का एक बार इस्तेमाल कर सकता है। GPS का इस्तेमाल नहीं होता। कुछ भी भेजा या सेव नहीं किया जाता।",
+  "Allow once": "एक बार अनुमति दें",
+  "No region found. Choose any language.": "क्षेत्र नहीं मिला। अपनी पसंद की कोई भी भाषा चुनें।",
+  "Suggested languages": "सुझाई गई भाषाएँ",
+  "Find a language": "भाषा ढूँढें",
   "Shared world details": "साझा की गई दुनियाओं का विवरण",
   "No saved world details yet.": "अभी तक किसी दुनिया का विवरण नहीं सहेजा गया है।",
   "Wallet preview only. Nothing was minted.": "यह सिर्फ़ वॉलेट के लिए एक पूर्वावलोकन है। कोई टोकन मिंट नहीं किया गया।",
@@ -26470,6 +26652,13 @@ const WORDS = {
   "Chat with Pip the Bot": "पिप बॉट से चैट"
  },
  "bn": {
+  "Use device region": "ডিভাইসের অঞ্চল ব্যবহার করুন",
+  "Suggest languages for this region?": "এই অঞ্চলের জন্য ভাষার পরামর্শ চান?",
+  "Pip can use the region in your browser settings once. No GPS. Nothing is sent or saved.": "Pip আপনার ব্রাউজারের সেটিংসে থাকা অঞ্চলটি একবার ব্যবহার করতে পারে। GPS ব্যবহার করা হয় না। কিছুই পাঠানো বা সংরক্ষণ করা হয় না।",
+  "Allow once": "একবার অনুমতি দিন",
+  "No region found. Choose any language.": "অঞ্চল পাওয়া যায়নি। আপনার পছন্দের যেকোনো ভাষা বেছে নিন।",
+  "Suggested languages": "প্রস্তাবিত ভাষা",
+  "Find a language": "ভাষা খুঁজুন",
   "Shared world details": "শেয়ার করা জগৎগুলোর বিবরণ",
   "No saved world details yet.": "এখনও কোনো জগতের বিবরণ সংরক্ষণ করা হয়নি।",
   "Wallet preview only. Nothing was minted.": "এটি শুধু ওয়ালেটের জন্য একটি প্রিভিউ। কোনো টোকেন মিন্ট করা হয়নি।",
@@ -27488,6 +27677,13 @@ const WORDS = {
   "Chat with Pip the Bot": "পিপ বটের সঙ্গে চ্যাট"
  },
  "sw": {
+  "Use device region": "Tumia eneo la kifaa",
+  "Suggest languages for this region?": "Ungependa mapendekezo ya lugha za eneo hili?",
+  "Pip can use the region in your browser settings once. No GPS. Nothing is sent or saved.": "Pip anaweza kutumia eneo lililowekwa kwenye kivinjari chako mara moja. Bila GPS. Hakuna kinachotumwa wala kuhifadhiwa.",
+  "Allow once": "Ruhusu mara moja",
+  "No region found. Choose any language.": "Hakuna eneo lililopatikana. Chagua lugha yoyote.",
+  "Suggested languages": "Lugha zinazopendekezwa",
+  "Find a language": "Tafuta lugha",
   "Shared world details": "Maelezo ya dunia ulizoshiriki",
   "No saved world details yet.": "Bado hakuna maelezo ya dunia yaliyohifadhiwa.",
   "Wallet preview only. Nothing was minted.": "Huu ni mwonekano wa awali tu wa pochi. Hakuna tokeni iliyoundwa.",
@@ -28506,6 +28702,13 @@ const WORDS = {
   "Chat with Pip the Bot": "Ongea na Pip Roboti"
  },
  "no": {
+  "Use device region": "Bruk enhetens region",
+  "Suggest languages for this region?": "Foreslå språk for denne regionen?",
+  "Pip can use the region in your browser settings once. No GPS. Nothing is sent or saved.": "Pip kan bruke regionen i nettleserinnstillingene dine én gang. Uten GPS. Ingenting sendes eller lagres.",
+  "Allow once": "Tillat én gang",
+  "No region found. Choose any language.": "Fant ingen region. Velg det språket du vil.",
+  "Suggested languages": "Foreslåtte språk",
+  "Find a language": "Finn et språk",
   "Shared world details": "Detaljer om delte verdener",
   "No saved world details yet.": "Ingen detaljer om verdener er lagret ennå.",
   "Wallet preview only. Nothing was minted.": "Bare en forhåndsvisning for lommeboken. Ingen tokener ble opprettet.",
@@ -29524,6 +29727,13 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat med Pip Boten"
  },
  "tl": {
+  "Use device region": "Gamitin ang rehiyon ng device",
+  "Suggest languages for this region?": "Magmungkahi ng mga wika para sa rehiyong ito?",
+  "Pip can use the region in your browser settings once. No GPS. Nothing is sent or saved.": "Puwedeng gamitin ni Pip nang isang beses ang rehiyon sa mga setting ng browser mo. Walang GPS. Walang ipapadala o ise-save.",
+  "Allow once": "Payagan nang isang beses",
+  "No region found. Choose any language.": "Walang nakitang rehiyon. Pumili ng anumang wika.",
+  "Suggested languages": "Mga iminumungkahing wika",
+  "Find a language": "Maghanap ng wika",
   "Shared world details": "Mga detalye ng mga ibinahaging mundo",
   "No saved world details yet.": "Wala pang naka-save na detalye ng anumang mundo.",
   "Wallet preview only. Nothing was minted.": "Preview lang ito para sa wallet. Walang na-mint na token.",
@@ -30542,6 +30752,13 @@ const WORDS = {
   "Chat with Pip the Bot": "Makipag-chat kay Pip na Bot"
  },
  "th": {
+  "Use device region": "ใช้ภูมิภาคของอุปกรณ์",
+  "Suggest languages for this region?": "ให้แนะนำภาษาสำหรับภูมิภาคนี้ไหม",
+  "Pip can use the region in your browser settings once. No GPS. Nothing is sent or saved.": "Pip ใช้ภูมิภาคที่ตั้งไว้ในเบราว์เซอร์ของคุณได้หนึ่งครั้ง ไม่ใช้ GPS และไม่ส่งหรือบันทึกข้อมูลใด ๆ",
+  "Allow once": "อนุญาตครั้งเดียว",
+  "No region found. Choose any language.": "ไม่พบภูมิภาค เลือกภาษาใดก็ได้",
+  "Suggested languages": "ภาษาที่แนะนำ",
+  "Find a language": "ค้นหาภาษา",
   "Shared world details": "รายละเอียดของโลกที่แชร์",
   "No saved world details yet.": "ยังไม่ได้บันทึกรายละเอียดของโลกใดเลย",
   "Wallet preview only. Nothing was minted.": "เป็นเพียงตัวอย่างสำหรับกระเป๋าเงิน ยังไม่มีการสร้างโทเคน",
@@ -31560,6 +31777,13 @@ const WORDS = {
   "Chat with Pip the Bot": "แชตกับ Pip บอท"
  },
  "fa": {
+  "Use device region": "استفاده از منطقهٔ دستگاه",
+  "Suggest languages for this region?": "زبان‌های مناسب این منطقه را پیشنهاد کنم؟",
+  "Pip can use the region in your browser settings once. No GPS. Nothing is sent or saved.": "Pip می‌تواند یک بار از منطقه‌ای که در تنظیمات مرورگرتان مشخص شده استفاده کند. بدون GPS. چیزی ارسال یا ذخیره نمی‌شود.",
+  "Allow once": "فقط این بار اجازه دهید",
+  "No region found. Choose any language.": "منطقه پیدا نشد. هر زبانی را که می‌خواهید انتخاب کنید.",
+  "Suggested languages": "زبان‌های پیشنهادی",
+  "Find a language": "جستجوی زبان",
   "Shared world details": "جزئیات جهان‌های به‌اشتراک‌گذاشته‌شده",
   "No saved world details yet.": "هنوز جزئیات هیچ جهانی ذخیره نشده است.",
   "Wallet preview only. Nothing was minted.": "این فقط پیش‌نمایشی برای کیف پول است. هیچ توکنی ضرب نشد.",
@@ -32578,6 +32802,13 @@ const WORDS = {
   "Chat with Pip the Bot": "گفت‌وگو با پیپ ربات"
  },
  "ur": {
+  "Use device region": "آلے کا علاقہ استعمال کریں",
+  "Suggest languages for this region?": "کیا اس علاقے کے لیے زبانیں تجویز کریں؟",
+  "Pip can use the region in your browser settings once. No GPS. Nothing is sent or saved.": "Pip آپ کے براؤزر کی ترتیبات میں منتخب کیا گیا علاقہ ایک بار استعمال کر سکتا ہے۔ GPS استعمال نہیں ہوتا۔ کچھ بھی بھیجا یا محفوظ نہیں کیا جاتا۔",
+  "Allow once": "ایک بار اجازت دیں",
+  "No region found. Choose any language.": "علاقہ نہیں ملا۔ اپنی پسند کی کوئی بھی زبان چنیں۔",
+  "Suggested languages": "تجویز کردہ زبانیں",
+  "Find a language": "زبان تلاش کریں",
   "Shared world details": "شیئر کی گئی دنیاؤں کی تفصیلات",
   "No saved world details yet.": "ابھی تک کسی دنیا کی تفصیلات محفوظ نہیں کی گئیں۔",
   "Wallet preview only. Nothing was minted.": "یہ صرف والیٹ کے لیے ایک پیش منظر ہے۔ کوئی ٹوکن منٹ نہیں کیا گیا۔",
@@ -33596,6 +33827,13 @@ const WORDS = {
   "Chat with Pip the Bot": "پِپ بوٹ سے چیٹ"
  },
  "ms": {
+  "Use device region": "Gunakan rantau peranti",
+  "Suggest languages for this region?": "Cadangkan bahasa untuk rantau ini?",
+  "Pip can use the region in your browser settings once. No GPS. Nothing is sent or saved.": "Pip boleh menggunakan rantau dalam tetapan pelayar anda sekali sahaja. Tanpa GPS. Tiada apa-apa yang dihantar atau disimpan.",
+  "Allow once": "Benarkan sekali",
+  "No region found. Choose any language.": "Rantau tidak ditemui. Pilih mana-mana bahasa.",
+  "Suggested languages": "Bahasa yang dicadangkan",
+  "Find a language": "Cari bahasa",
   "Shared world details": "Butiran dunia yang dikongsi",
   "No saved world details yet.": "Belum ada butiran dunia yang disimpan.",
   "Wallet preview only. Nothing was minted.": "Ini hanya pratonton untuk dompet. Tiada token dicetak.",

@@ -1,3 +1,6 @@
+import { el } from './elements.js';
+import { preferredLanguages } from './boot.js';
+import { languagePicker, languageMark } from './language-picker.js';
 import { checkGame } from './fair-play.js';
 import { N, step, place, population, createWorld, createPreview, mosaic, newGameId, placeContinued, sizes, MAX_LEVEL, colorOf, fromDigits, endState, shrinkLevels } from './life.js';
 import { nextSquare, zoomBoard } from './zoomboard.js';
@@ -32,7 +35,7 @@ import { makePin, turnstile, googleButton, firebaseCredential } from './security
 import { pipTopic, PIP_FAQ, PIP_VOICELESS } from './pip-chat.js';
 import { createPipClient } from './pip-the-bot.js';
 import { t, plain, setLanguage, language, baseLanguage, isAnimal } from './i18n.js';
-import { API_URL, SITE_URL, REPO_URL, STORE_URL, FUNDING, GAME_STARS, LANGUAGES, LANGUAGE_GROUPS, LANGUAGES_WANTED, RTL_LANGUAGES, PLAYER_KINDS, VALUES, PRESET_WORLD, AI_NAME, AI_BOARDS, TEAM_COLORS, MILESTONE, PIP_FRIENDS, HOSTING_REFERRAL, MIN_AGE, SITES, COMMUNITY_OPEN, PRIVACY_CONTACT } from './config.js';
+import { API_URL, SITE_URL, REPO_URL, STORE_URL, FUNDING, GAME_STARS, LANGUAGES, RTL_LANGUAGES, PLAYER_KINDS, VALUES, PRESET_WORLD, AI_NAME, AI_BOARDS, TEAM_COLORS, MILESTONE, PIP_FRIENDS, HOSTING_REFERRAL, MIN_AGE, SITES, COMMUNITY_OPEN, PRIVACY_CONTACT } from './config.js';
 import { REPORT_REASONS, REPORT_NOTE_MAX } from './reports.js';
 import { STATIONS, phaseOf, stationWords, stationsMet, addToBook, seasonWords } from './stations.js';
 import { STATION } from './season.js';
@@ -85,12 +88,9 @@ function voiceDay(day) {
  * @property {boolean} [crypto]
  * @property {boolean} [versus]
  */
-/**
- * What el() takes. Attributes: `text` and `html` fill the element, `on…` are listeners, false and null are left out.
- * @typedef {Node | string | null | undefined | false} Child
- * @typedef {(event: Event) => unknown} Listener
- * @typedef {string | number | boolean | null | undefined | Listener} AttrValue
- */
+/** @typedef {import('./elements.js').Child} Child */
+/** @typedef {import('./elements.js').AttrValue} AttrValue */
+/** @typedef {import('./elements.js').Listener} Listener */
 
 const WIN = ['#EFE6D2', '#BFD6EE', '#7FAEDD', '#1F5FA8', '#12305C'];
 const LOSE = ['#EFE6D2', '#F1C9B8', '#E08E6F', '#C8553D', '#6E2415'];
@@ -121,23 +121,6 @@ const invite = new URLSearchParams(location.search).get('invite');
 /** @param {string} id @returns {HTMLElement} */
 const $ = (id) => /** @type {HTMLElement} */ (document.getElementById(id));
 const view = $('view');
-/**
- * @param {string} tag
- * @param {Record<string, AttrValue>} [attrs]
- * @param {Child | Child[]} [children]
- * @returns {HTMLElement}
- */
-const el = (tag, attrs = {}, children = []) => {
-  const node = document.createElement(tag);
-  for (const [k, v] of Object.entries(attrs)) {
-    if (k === 'text') node.textContent = /** @type {string} */ (v);
-    else if (k === 'html') node.innerHTML = /** @type {string} */ (v);
-    else if (k.startsWith('on')) node.addEventListener(k.slice(2), /** @type {Listener} */ (v));
-    else if (v !== false && v != null) node.setAttribute(k, v === true ? '' : /** @type {string} */ (v)); // numbers are written as text
-  }
-  node.append(.../** @type {(Node | string)[]} */ (/** @type {Child[]} */ ([]).concat(children).filter(Boolean)));
-  return node;
-};
 /** @param {string} label @param {Listener} onclick @param {string} [kind] */
 const button = (label, onclick, kind = '') => el('button', { class: `btn ${kind}`, type: 'button', text: label, onclick });
 /** @param {string} label @param {string} href @param {string} [kind] */
@@ -1029,8 +1012,6 @@ let boardTab = 'teams'; // which of the four leaderboards is showing
 /** @type {string[]} */
 let galleryKinds = []; // the gallery's filters: 'crypto', 'public', 'device'; none means everyone
 let firstRun = false; // true while a first-time visitor is choosing a language
-/** @type {string | null} */
-let langGroup = null; // the language group the visitor has opened on the language page
 let choosing = false; // a fragment or a new tab cannot open the list of local players
 let practiceAllowed = false; // valid only while this practice page stays open
 let disposePage = () => {};
@@ -1175,7 +1156,8 @@ function chrome(route) {
   const languageMenu = /** @type {HTMLDetailsElement} */ (el('details', { class: 'lang-menu' }, [
     el('summary', { 'aria-label': t('Language') + ': ' + LANGUAGES[language()], title: t('Language') }, [el('span', { class: 'full', text: LANGUAGES[language()] }), el('span', { class: 'short', 'aria-hidden': 'true', text: (isAnimal(language()) ? LANGUAGES[language()] : language()).slice(0, 3).toUpperCase() })]),
     el('div', { class: 'lang-list' }, [
-      ...Object.entries(LANGUAGES).map(([code, name]) => el('button', { type: 'button', lang: isAnimal(code) ? 'en' : code, 'aria-pressed': String(code === language()), text: name, onclick: () => chooseLanguage(code) })),
+      ...Object.entries(LANGUAGES).map(([code, name]) => el('button', { type: 'button', lang: isAnimal(code) ? 'en' : code,
+        'aria-pressed': String(code === language()), onclick: () => chooseLanguage(code) }, [languageMark(code), el('bdi', { text: name })])),
       el('a', { href: '#language', text: t('All languages'), onclick: () => { languageMenu.open = false; } }),
     ]),
   ]));
@@ -1495,9 +1477,6 @@ function cinemaPage(kind) {
 
 /** @param {string} v */
 const valueLabel = (v) => /** @type {Record<string, string>} */ ({ parents: t('Parents'), family: t('Family'), friends: t('Friends'), love: t('Love'), animals: t('Animals'), earth: t('Planet Earth'), peace: t('Peace'), health: t('Health'), freedom: t('Freedom'), knowledge: t('Knowledge'), fun: t('Fun'), money: t('Money') })[v];
-// Something that is on its way: a dashed orange chip with a big question mark.
-/** @param {string} label */
-const soonChip = (label) => el('span', { class: 'person soon', title: t('Coming soon') }, [el('span', { class: 'qmark', 'aria-hidden': 'true', text: '?' }), el('span', { text: label }), el('span', { class: 'progress', text: t('Coming soon') })]);
 /** @param {string} kind */
 const kindLabel = (kind) => /** @type {Record<string, string>} */ ({ human: t('Human'), cat: t('Cat'), dog: t('Dog'), snake: t('Snake'), mouse: t('Mouse') })[kind];
 
@@ -2542,41 +2521,7 @@ const pages = {
   },
 
   language() {
-    // Two levels: the group first (Germanic, Slavic, … Animal), then the languages inside the one group that is open.
-    const current = language();
-    /** @param {string} code */
-    const languageChoice = code => el('button', { class: 'person', type: 'button', lang: isAnimal(code) ? 'en' : code,
-      dir: 'auto', 'data-tip': LANGUAGES[code], 'aria-pressed': String(code === current), onclick: () => chooseLanguage(code) }, LANGUAGES[code]);
-    // On the first visit a language must be recognisable without knowing the name of its family.
-    const title = el('h1', { text: t('Choose your language') });
-    if (firstRun) return column([
-      el('div', { class: 'language-welcome' }, [
-        el('div', { class: 'language-sky' + (calm ? ' film-still' : ''), 'aria-hidden': 'true', html: filmArt('city') }),
-        title,
-        el('button', { type: 'button', class: 'btn primary language-continue', 'data-tip': t(handbookText('start.language')), onclick: () => chooseLanguage(current) },
-          [el('bdi', { text: LANGUAGES[current] }), el('span', { 'aria-hidden': 'true', text: '·' }), t('Continue')]),
-      ]),
-      el('div', { class: 'first-languages', role: 'group', 'aria-label': t('All languages') },
-        Object.keys(LANGUAGES).map(languageChoice)),
-    ], 'narrow first-language');
-    const open = langGroup || (LANGUAGE_GROUPS.find(([, codes]) => codes.includes(current)) || LANGUAGE_GROUPS[0])[0];
-    /** @param {string} name */
-    const pickGroup = (name) => { langGroup = name; render(); const again = /** @type {HTMLElement | null} */ (document.querySelector(`[data-group="${name}"]`)); if (again) again.focus(); };
-    const tabs = el('div', { class: 'people tabs', role: 'group', 'aria-label': t('Language groups') }, LANGUAGE_GROUPS.map(([name]) => el('button', { class: 'person', type: 'button', 'data-group': name, 'aria-pressed': String(name === open), text: t(name), onclick: () => pickGroup(name) })));
-    const [, codes] = /** @type {[string, string[]]} */ (LANGUAGE_GROUPS.find(([name]) => name === open));
-    const sub = el('section', { class: 'lang-group' }, [
-      el('h2', { text: t(open) }),
-      el('div', { class: 'people' }, codes.map(languageChoice).concat(open === 'Animal' ? [soonChip(t('Planet Earth'))] : [])),
-    ]);
-    return column([kicker(t('Language')), title, tabs, sub,
-      el('h2', { class: 'section small', text: t('Not translated yet') }),
-      el('p', { class: 'soft' }, [t('These languages are waiting for a translator.') + ' ', el('a', { href: REPO_URL, target: '_blank', rel: 'noopener', text: t('Help translate') })]),
-      ...LANGUAGES_WANTED.map(([family, names]) => el('details', { class: 'waiting' }, [el('summary', { text: `${t(family)} (${names.length})` }), el('ul', {}, names.map((n) => el('li', { text: n })))])),
-      el('div', { class: 'notice', role: 'note' }, [
-        el('p', { class: 'display', text: t('For players who cannot see the screen: coming soon.') }),
-        el('p', { text: t('This game is not ready for you yet. We are working on it.') }),
-      ]),
-    ], 'narrow');
+    return languagePicker({ firstRun, calm, choose: chooseLanguage });
   },
 
   credits: () => cinemaPage('credits'),
@@ -3782,6 +3727,7 @@ function render() {
   let route = setupRoute(ageRoute(currentRoute(), me, !!youngDoor), me);
   if (route !== 'who') choosing = false;
   if (route !== 'language') firstRun = false;
+  else if (!store.language() && store.creditsSeen()) firstRun = true;
   if (route !== 'practice') practiceAllowed = false;
   if (route === 'pip') {
     youngDoor ||= 'both';
@@ -3890,7 +3836,7 @@ document.addEventListener('keydown', (e) => {
 });
 // The play button floats just above the bottom bar, whatever its height.
 new ResizeObserver(() => document.documentElement.style.setProperty('--hud-h', `${$('hud').offsetHeight}px`)).observe($('hud'));
-setLanguage(store.language() || (navigator.language || 'en').slice(0, 2));
+setLanguage(store.language() || preferredLanguages(navigator.languages, navigator.language)[0]);
 setTheme(store.theme() || (matchMedia('(prefers-color-scheme: dark)').matches ? 'night' : 'day'));
 sound.setVolume(store.musicVolume());
 startSoup();

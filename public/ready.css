@@ -115,8 +115,6 @@ main#view.view-home { padding: 0; scrollbar-gutter: auto; }
 #view .language-welcome h1 { font: 500 clamp(1.7rem, 5vw, 2.4rem)/1.15 Georgia, serif; margin: .25em .6em .55em; color: inherit; }
 .language-welcome .language-continue { display: inline-flex; gap: .45em; box-shadow: none; flex-wrap: wrap; max-width: 90%; }
 #view .first-language .language-continue.btn.primary { background: var(--go-fill); color: white; border: 2px solid #80d5a5; }
-.first-languages { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(126px,100%),1fr)); gap: 9px; }
-.first-languages button.person { width: 100%; font-size: 1.02rem; min-height: 48px; padding: 8px; overflow-wrap: anywhere; }
 .page:has(:is(.view-home,.view-friends,.view-games,.view-credits,.view-finale,.first-language)) .top .brand .status { color: #d3d4f0; }
 .language-welcome button:focus-visible { outline-color: #ffe2a1; }
 .home-caption .home-tour { color: #ffe4a8; border-color: #ffd393b0; }
