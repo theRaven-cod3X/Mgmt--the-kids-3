@@ -1,6 +1,6 @@
 # Codex review notes
 
-16 December 2026. Baseline main at bdc1186. VIOLET NIGHT is the public name. Preserve Silent Night X on Play,
+16 December 2026. Baseline main at bdc1186. PIP THE BOT LLM is the public name. Preserve PIP the Bot LLM on Play,
 the app identifier, signing formats, DAO editions and book fingerprints. Keep the game and accounts on the
 adult site. No uploads from youth sites, tracking, paid features for youth, or external media on their pages.
 
@@ -125,7 +125,7 @@ With Chromium and Playwright installed outside the project, run each of the opti
 with Node: `scripts/check-sharing.cjs`, `scripts/check-shared-device.cjs`, `scripts/check-offline.cjs` and
 `scripts/check-installed.cjs`. The install check needs Chromium with the PWA automation API.
 They use synthetic profiles or a local server. Run the normal Node suites, strict TypeScript and
-`node scripts/untranslated.mjs --check` as well. A review build of Silent Night X uses a separate
+`node scripts/untranslated.mjs --check` as well. A review build of PIP the Bot LLM uses a separate
 test certificate. It cannot update a production installation. Test on a separate ARM64 device or
 emulator without a production profile. The release hold and DAO procedure above remain in effect.
 

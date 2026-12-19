@@ -29,7 +29,7 @@ body:
         - "Pip's workshop, teenagers 13 to 17 (malign.tech, shop.malign.tech)"
         - "The shop's door, or the grown-ups' shop (malign.shop, shop.gameoflife.digital)"
         - "The forum or the wiki (forum. / wiki.gameoflife.digital)"
-        - "The Android app (Silent Night X)"
+        - "The Android app (PIP the Bot LLM)"
     validations:
       required: true
   - type: dropdown

@@ -147,7 +147,7 @@ $golWikiSecret = '@@OIDC_WIKI_SECRET@@';
 if ( $golGameIssuer !== '' && $golWikiSecret !== '' && is_dir( "$IP/extensions/PluggableAuth" ) && is_dir( "$IP/extensions/OpenIDConnect" ) ) {
 	wfLoadExtension( 'PluggableAuth' );
 	wfLoadExtension( 'OpenIDConnect' );
-	$wgPluggableAuth_Config['Violet Night'] = [
+	$wgPluggableAuth_Config['PIP the Bot LLM'] = [
 		'plugin' => 'OpenIDConnect',
 		'data' => [ 'providerURL' => $golGameIssuer, 'clientID' => 'wiki', 'clientsecret' => $golWikiSecret, 'scope' => [ 'openid', 'profile', 'email' ] ],
 		# A DAO member who ticked "Show that I am a DAO member" on the game's yes page comes with groups: ["dao-member"]

@@ -1217,7 +1217,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const pipLibrary = await openPipLibrary();
   createServer({ store, chain, adminToken, pipLibrary, pipGrant: createPipGrant(process.env), firebase: firebaseAccess(process.env), requireAccount: process.env.ALLOW_ANONYMOUS_GAMES !== '1', office, owners, viewers, guardian: null, postcardsOpen: false, oidc, forumVoice, forumErase, wallets, bookPasses, mintCheck,
     postcardDir: process.env.POSTCARD_DIR || path.join(ROOT, 'data', 'postcards') }).listen(port, '127.0.0.1', () => {
-    console.log(`Violet Night is running on http://localhost:${port} (storage: ${store.kind}${chain ? `, chain: ${chain.status().chainId}` : ''})`);
+    console.log(`PIP the Bot LLM is running on http://localhost:${port} (storage: ${store.kind}${chain ? `, chain: ${chain.status().chainId}` : ''})`);
     if (chain) chain.start();
   });
 }

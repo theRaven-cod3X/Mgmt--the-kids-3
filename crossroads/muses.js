@@ -1,4 +1,4 @@
-// The muses of VIOLET NIGHT on malign.io: who and what inspires the game, each with a page of their own
+// The muses of PIP THE BOT LLM on malign.io: who and what inspires the game, each with a page of their own
 // (muse-<key>.html, written by scripts/heroes.mjs) and all of them on muses.html. SAUL, the muse of the music, has his
 // shrine on the music page. Why each is a muse comes only from what the project already says about them (the credits,
 // the owner's profile, the coin, the books, the Charter) or from the owner's own words (Tayo). Mythic muses get a letter from one myth to another: the
@@ -14,7 +14,7 @@ export const MUSES = Object.freeze([
     why: 'The maker’s favourite Slovak artist, and the muse of the music: the music page is his shrine.',
     letter: 'Every tune here is played for my favourite Slovak artist.' },
   { key: 'conway', icon: '🟩', who: 'John Conway', title: 'Mathematician, who made the Game of Life in 1970', drawn: 'A glider, the little shape that walks',
-    why: 'Every board in VIOLET NIGHT runs on the three rules he wrote: a living square with two or three neighbours stays, an empty square with exactly three comes alive, every other square sleeps. The game, Pip’s garden, the workshop and the music are all his rules at play. The credits name him under the rules of life.',
+    why: 'Every board in PIP THE BOT LLM runs on the three rules he wrote: a living square with two or three neighbours stays, an empty square with exactly three comes alive, every other square sleeps. The game, Pip’s garden, the workshop and the music are all his rules at play. The credits name him under the rules of life.',
     letter: 'For John Conway. Thank you for the three rules. Pip plays them every day, and they still surprise him.',
     art: `
 ................

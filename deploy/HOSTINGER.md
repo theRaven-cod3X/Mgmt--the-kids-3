@@ -373,7 +373,7 @@ required checks. Daily limits reset at UTC midnight. Configure project budget al
 
 ### Firebase sign-in and game storage
 
-Follow [Firebase for VIOLET NIGHT](FIREBASE.md) to verify both registrations, enable adult sign-in and check
+Follow [Firebase for PIP THE BOT LLM](FIREBASE.md) to verify both registrations, enable adult sign-in and check
 the EU game database. Each feature has its own settings. Preserve the existing account secret and keep
 the current game store until migration and restore have been verified.
 

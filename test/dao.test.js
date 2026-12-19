@@ -142,7 +142,7 @@ test('joining and leaving the DAO takes a fresh wallet signature, and only publi
   try {
     const ada = wallet(), eve = wallet();
     const c = await challenge(ada.address, 'join', 'Ada‮');
-    assert.match(c.message, /^Violent Night DAO\nI want to join the Violent Night DAO with this wallet\.\nAddress: cosmos1/);
+    assert.match(c.message, /^PIP the Bot LLM DAO\nI want to join the PIP the Bot LLM DAO with this wallet\.\nAddress: cosmos1/);
     assert.ok(c.message.includes(`Nonce: ${c.nonce}`) && c.message.includes('Name: Ada\n'), 'the direction-changing character is removed from the name');
     assert.ok(c.message.endsWith('Signing this costs nothing and moves no funds.'));
 
@@ -178,7 +178,7 @@ test('joining and leaving the DAO takes a fresh wallet signature, and only publi
 
     // Leaving needs its own signature, for the leave words.
     const leave = await challenge(ada.address, 'leave');
-    assert.ok(leave.message.includes('I want to leave the Violent Night DAO and erase my profile.'));
+    assert.ok(leave.message.includes('I want to leave the PIP the Bot LLM DAO and erase my profile.'));
     const del = (body) => fetch(`${base}/dao/profiles/${ada.address}`, { method: 'DELETE', body: JSON.stringify(body) });
     const join2 = await challenge(ada.address, 'join');
     assert.equal((await del({ nonce: join2.nonce, publicKey: ada.publicKey, signature: ada.sign(join2.message) })).status, 403, 'a join signature cannot erase');

@@ -133,7 +133,7 @@ async function run() {
       await page.locator('.codes-links').getByRole('link', { name: 'Community', exact: true }).click();
       await page.locator('html.slow .codes-links').waitFor();
       assert.equal(page.url(), base + '/community.html?slow=1');
-      await page.getByRole('link', { name: 'Violet Night home' }).click();
+      await page.getByRole('link', { name: 'PIP the Bot LLM home' }).click();
       await page.locator('.view-home').waitFor();
       disconnected = false;
       await context.setOffline(false);

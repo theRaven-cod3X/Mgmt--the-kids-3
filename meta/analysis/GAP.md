@@ -74,7 +74,7 @@
 | Backups and erasure | Erased data stays in backups up to 14 days | Said in the privacy notice | Agents | P0 | verified (the About page: *Copies of the database: 14 days*) |
 | Forum and wiki legal settings | Empty | Name, place for disputes, wiki text licence, privacy notice for the forum | Founder | P1 | blocked |
 | Licence | AI GPL first draft, not reviewed | Lawyer's view; root `LICENSE` file; possibly a new name | Founder | P2 | proposed |
-| Trademarks | Not searched | A search for Violent Night, Silent Night X, Fangoria, the Game of Life, dukát and DUK | Founder | P1 | proposed |
+| Trademarks | Not searched | A search for PIP the Bot LLM, PIP the Bot LLM, Fangoria, the Game of Life, dukát and DUK | Founder | P1 | proposed |
 | Olympic words | Avoided ("the Games of Life") | Lawyer's view if the owner wants more | Founder | P3 | verified (avoided) |
 | MiCA | Nothing of value exists | Advice before the dukát, any NFT or any token sale has value; white paper in Gamma 0.8 | Founder | P2 (advice), P3 (white paper) | proposed |
 | Selling books | Not open | Consumer law, VAT and returns reviewed first | Founder | P2 | proposed |

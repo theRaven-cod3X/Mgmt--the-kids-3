@@ -14,7 +14,7 @@ export function chapters(kind) {
   const love = t('Made with love,') + ' ' + CREDITS.signature;
   const note = t('A dedication from the maker of the game. Nobody named here takes part in it or stands behind it.');
   if (kind === 'opening') return [
-    { shot: 'title', title: t('Violet Night'), lines: [t('{name} presents', { name: CREDITS.presenter }), t('Created by {makers}', { makers: CREDITS.makers })], seconds: 3 },
+    { shot: 'title', title: t('PIP the Bot LLM'), lines: [t('{name} presents', { name: CREDITS.presenter }), t('Created by {makers}', { makers: CREDITS.makers })], seconds: 3 },
     { shot: 'mars', title: t('Pip the Bot is coming.'), lines: [CREDITS.lastWord], seconds: 3 },
     { shot: 'earth', title: t('Pip flies from Mars to Earth.'), lines: [t('Long live democracy.'), t('Long live the play.'), t('Long live Cosmos.')], seconds: 3 },
     { shot: 'city', title: t('A city at night'), lines: [t('The world is bringing gifts to children.')], seconds: 4 },
@@ -29,7 +29,7 @@ export function chapters(kind) {
   ];
   if (kind === 'finale') return ending;
   return [
-    { shot: 'title', title: t('Violet Night'), lines: [t('Presented by') + ' ' + CREDITS.presenter, t('Created by {makers}', { makers: CREDITS.makers })], seconds: 5 },
+    { shot: 'title', title: t('PIP the Bot LLM'), lines: [t('Presented by') + ' ' + CREDITS.presenter, t('Created by {makers}', { makers: CREDITS.makers })], seconds: 5 },
     { shot: 'mars', title: t('Starring'), lines: ['Pip  ·  Beep', t('The smooth snake'), t('The square snake'), t('The little planet')], seconds: 5 },
     { shot: 'earth', title: t('Rules of life'), lines: ['John Conway, 1970', t('Long live democracy.'), t('Long live the play.'), t('Long live Cosmos.')], seconds: 6 },
     { shot: 'city', title: t('Music'), lines: ['Pip  ·  ' + t('Dedicated to') + ' SAUL', note], seconds: 6 },

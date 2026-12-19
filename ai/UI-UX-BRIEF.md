@@ -1,7 +1,7 @@
 # UI and UX brief for the polishing agent
 
 Written by Claude on 16 December 2026 at the owner's request, for the next agent who polishes the look and the
-journeys of Violent Night. It is meant to be enough on its own: read it top to bottom before you open a file. Every
+journeys of PIP the Bot LLM. It is meant to be enough on its own: read it top to bottom before you open a file. Every
 fact here comes from this repository; where a file says more, the file wins. The owner signs as **R.P.T.P 🙏❤️**.
 Never write, guess or ask for the owner's real name, e-mail or birth year, and never ask for passwords, keys or seed
 words.
@@ -10,7 +10,7 @@ words.
 
 ## 0. The project in one paragraph
 
-**Violent Night** (on Google Play: *Silent Night X*) is a Conway's Game of Life prediction game: you draw a tiny world,
+**PIP the Bot LLM** (on Google Play: *PIP the Bot LLM*) is a Conway's Game of Life prediction game: you draw a tiny world,
 prophesy whether life goes on or dies out, and play against **Beep**, the game's AI. Around it are a DAO with its own
 coin (the dukát) for adults, and **Pip's places** for every age: a garden for kids, a workshop for teenagers, a shop
 where kids bring ideas and never money, and Mars, the crossroads where everyone starts. **Pip** is a little white ghost
@@ -75,7 +75,7 @@ pages, journeys and readiness.
   aimed at the matching page (`AIMS` in `crossroads/crossroads.js`); **nothing flies until a grown-up taps it**. On a
   kids' or teens' page those two ages wear a padlock 🔒.
 - **The shell** (`crossroads/shell.js`, copied byte for byte to `playground/shell.js`; a test checks they match) builds
-  on every one of Pip's pages: the top bar (ring logo, *Violent Night*, where you are, *Who's flying?*), the wave, and
+  on every one of Pip's pages: the top bar (ring logo, *PIP the Bot LLM*, where you are, *Who's flying?*), the wave, and
   the bottom bar as a flight map with Pip's ship on your stop. It must **never contain "gameoflife.digital"**.
 - **The view drawer** in every bottom bar lists the four ages, each saying where it leads from here. `MATCH` sends
   each age to the matching page: talk corner to talk corner, shop to that age's shop, a map island to the other island,
@@ -174,7 +174,7 @@ wide green *Next* on the right, and a locked arrow says what it waits for.
 
 ### The openings and the credits
 
-- Every one of Pip's sites opens with a title card: **"R.P.T.P presents · Violent Night · the place"**, with Pip's ship.
+- Every one of Pip's sites opens with a title card: **"R.P.T.P presents · PIP the Bot LLM · the place"**, with Pip's ship.
   A tap ends it. After a flight between places, a short **landing card** shows the trip instead (`#landed-<n>`).
   Nothing remembers whether the opening was seen, so it plays on every direct visit (a reading of Claude's that the
   owner may change).

@@ -43,7 +43,7 @@ if (action === 'apps:list') {
     case 'lookalike-game': apps.push({ ...game, displayName: ' Violet-Night ' }); break;
     case 'lookalike-pip': apps.push({ ...pip, displayName: 'PiP   the_Bot' }); break;
     case 'duplicate-pip': apps.push({ ...pip, displayName: 'Pip the Bot' }); break;
-    case 'wrong-case': game.displayName = 'Violet Night'; break;
+    case 'wrong-case': game.displayName = 'PIP the Bot LLM'; break;
     case 'wrong-project': game.projectId = 'other'; break;
     case 'foreign-pip': pip.projectId = 'other'; break;
     case 'deleted': game.state = 'DELETED'; break;

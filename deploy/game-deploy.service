@@ -3,7 +3,7 @@
 #   Now, by hand:   game-deploy          (or: systemctl start game-deploy)
 #   What it did:    journalctl -u game-deploy -n 50
 [Unit]
-Description=Violent Night: make the newest commit from GitHub live
+Description=PIP the Bot LLM: make the newest commit from GitHub live
 Wants=network-online.target
 After=network-online.target
 

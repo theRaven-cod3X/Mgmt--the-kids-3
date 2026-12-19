@@ -68,9 +68,9 @@ const ages = el('nav', { class: 'vn-ages', 'aria-label': 'Who’s flying? Choose
 const compact = el('button', { type: 'button', class: 'vn-choose', 'data-tip': 'Change the age view', 'aria-haspopup': 'dialog', 'aria-expanded': 'false', 'aria-controls': 'vn-view' });
 
 cls.add('has-shell'); if (night) cls.add('vn-night');
-const names = el('span', { class: 'vn-names' }, [el('span', { class: 'vn-name' }, ['Violet Night']), el('span', { class: 'vn-status' }, [where[0]])]);
+const names = el('span', { class: 'vn-names' }, [el('span', { class: 'vn-name' }, ['PIP the Bot LLM']), el('span', { class: 'vn-status' }, [where[0]])]);
 const top = el('header', { class: 'vn-top' }, [el('div', { class: 'vn-bar' }, [
-  el('a', { class: 'vn-brand', href: 'https://malign.io', 'aria-label': `Violet Night, ${where[0]}. To the crossroads` }, [el('img', { src: 'ring.svg', alt: '', width: '48', height: '48' }), names]),
+  el('a', { class: 'vn-brand', href: 'https://malign.io', 'aria-label': `PIP the Bot LLM, ${where[0]}. To the crossroads` }, [el('img', { src: 'ring.svg', alt: '', width: '48', height: '48' }), names]),
   ages, compact]),
   el('div', { class: 'vn-wave', 'aria-hidden': 'true' })]);
 
@@ -490,7 +490,7 @@ function openScene() {
     class: 'vn-intro', 'aria-labelledby': 'vn-opening-title', 'aria-describedby': 'vn-coming',
   }, [
     el('p', { class: 'vn-intro-kicker' }, ['R.P.T.P presents']),
-    el('h2', { id: 'vn-opening-title', class: 'vn-intro-title' }, ['Violet Night']),
+    el('h2', { id: 'vn-opening-title', class: 'vn-intro-title' }, ['PIP the Bot LLM']),
     skyline(),
     el('p', { id: 'vn-coming', class: 'vn-intro-line' }, ['Pip the Bot is coming.']),
     el('p', { class: 'vn-intro-place' }, [where[0]]),
@@ -528,7 +528,7 @@ if (!home && !calm() && !document.hidden && (!entry || entry.type === 'navigate'
 // who stars in it, and thanks. An optional invitation follows the last line on the crossroads.
 /** @type {[string, string[]][]} */
 const ROLL = [
-  ['', ['Violet Night']],
+  ['', ['PIP the Bot LLM']],
   ['Presented by', ['R.P.T.P']],
   ['Created by', ['Life and R.P.T.P']],
   ['Starring', ['Pip, a little ghost from Mars', 'Beep, the robot who always bets the other way', 'The twelve animals of Pip’s journey']],

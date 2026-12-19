@@ -4,9 +4,9 @@
 
 ## In one paragraph
 
-**VIOLET NIGHT** is a small prediction game built on Conway's Game of Life. You draw two tiny patterns, you prophesy whether life on a shared board will go on or die out, and **Beep**, the game's AI, always bets the other way. Then the rules decide, and you keep a mosaic of the run. Around the game sit four small sites, a forum and a wiki (planned), and a DAO with its own Charter. The plan is to open on Christmas Day 2026 and to hand the whole project to its community on 25 April 2030.
+**PIP THE BOT LLM** is a small prediction game built on Conway's Game of Life. You draw two tiny patterns, you prophesy whether life on a shared board will go on or die out, and **Beep**, the game's AI, always bets the other way. Then the rules decide, and you keep a mosaic of the run. Around the game sit four small sites, a forum and a wiki (planned), and a DAO with its own Charter. The plan is to open on Christmas Day 2026 and to hand the whole project to its community on 25 April 2030.
 
-The Google Play title is *Silent Night X*. *Fangoria* appears only in the end credits. The owner signs as **R.P.T.P 🙏❤️**.
+The Google Play title is *PIP the Bot LLM*. *Fangoria* appears only in the end credits. The owner signs as **R.P.T.P 🙏❤️**.
 
 ## Why it exists
 

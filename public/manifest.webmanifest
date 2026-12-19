@@ -1,7 +1,7 @@
 {
   "id": "/",
-  "name": "Violet Night",
-  "short_name": "Violet Night",
+  "name": "PIP the Bot LLM",
+  "short_name": "PIP the Bot LLM",
   "description": "Draw two patterns, make your prophecy, and see whether life goes on. A game for players 18 and over.",
   "lang": "en",
   "start_url": "/#home",

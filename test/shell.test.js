@@ -23,8 +23,8 @@ test('every page of Pip’s sites wears the game’s shell, and both folders hol
 test('the shell uses the game’s colours and name, and leads only to Pip’s own places', () => {
   const css = read('playground/shell.css'), js = read('playground/shell.js'), game = read('public/styles.css');
   for (const hex of ['#FBF6EA', '#1E2A44', '#1F5FA8', '#E39B1C', '#0F1B3D', '#17254D']) { assert.ok(css.includes(hex), hex); assert.ok(game.includes(hex), `${hex} is the game's`); }
-  assert.match(js, /Violet Night/);
-  assert.doesNotMatch(js, /Violent Night/);
+  assert.match(js, /PIP the Bot LLM/);
+  assert.doesNotMatch(js, /Violet Night|Violent Night/, 'the old names stay retired');
   assert.doesNotMatch(js, /gameoflife\.digital/, 'no link to the adults’ game from the shell');
   assert.doesNotMatch(js, /fetch\(|localStorage|sessionStorage|cookie/, 'the shell keeps nothing and sends nothing');
   assert.match(read('playground/playground.css'), /--paper: #FBF6EA; --ink: #1E2A44/);

@@ -27,7 +27,7 @@ export function render() {
     '',
     '<!-- Written by scripts/handbook.mjs from public/handbook.js. Do not edit this page by hand: change the words there and run the script. -->',
     '',
-    'Violet Night has few buttons, and every one of them can explain itself:',
+    'PIP the Bot LLM has few buttons, and every one of them can explain itself:',
     '',
     '- 👆 **Hold** your finger on a button (or rest the mouse on it) and a little note pops up. Holding never presses the button.',
     '- ❓ Open **Menu** and choose **Help** for a short tour of the current page.',

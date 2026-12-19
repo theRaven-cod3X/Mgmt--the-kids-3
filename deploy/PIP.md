@@ -7,7 +7,7 @@ cannot verify age.
 
 ## One adult sign-in
 
-Follow [Firebase setup](FIREBASE.md) to check both web apps in `pip-the-bot-dbd88`. VIOLET NIGHT
+Follow [Firebase setup](FIREBASE.md) to check both web apps in `pip-the-bot-dbd88`. PIP THE BOT LLM
 provides the adult login. The PIP-THE-BOT client runs inside the game and reuses an unlocked
 player’s server session. Existing game logins still work. There is no account merge or second prompt.
 Firebase identity deletion affects the whole project's linked sign-in methods.

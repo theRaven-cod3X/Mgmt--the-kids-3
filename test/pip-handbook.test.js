@@ -73,7 +73,7 @@ test('the speaker and independent reviewer share only selected public evidence',
 });
 
 test('an unrelated question or a request for wallet advice never triggers a paid call, even after a supported turn', async () => {
-  for (const question of ['What is the weather tomorrow?', 'How do I buy crypto with a wallet in Violet Night?', 'Invent a new planet']) {
+  for (const question of ['What is the weather tomorrow?', 'How do I buy crypto with a wallet in PIP the Bot LLM?', 'Invent a new planet']) {
     const { ask, calls } = fixture();
     let reservations = 0;
     assert.deepEqual(await ask(question, () => ++reservations), { reply: PIP_RETHINK, fallback: true });

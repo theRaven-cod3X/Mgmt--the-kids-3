@@ -14,7 +14,7 @@ const limits = Array.from({ length: MAX_LEVEL + 1 }, (_, level) => {
 });
 const core = new Set(['nav.play', 'start.practice', 'bar.prophecy', 'pip.talk', 'world.stations']);
 export const handbookBasics = [
-  'VIOLET NIGHT handbook', HANDBOOK.find(c => c.id === 'start')?.intro,
+  'PIP THE BOT LLM handbook', HANDBOOK.find(c => c.id === 'start')?.intro,
   ...Array.from(core, handbookText),
   'Game manual §2. The board wraps around. Life continues if any cell is alive at the limit. ' + limits.join(', '),
   'Approved FAQ', ...PIP_FAQ.map(({ question, answer }) => question + ' ' + answer),

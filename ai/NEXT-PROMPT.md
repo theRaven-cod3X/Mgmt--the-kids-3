@@ -4,7 +4,7 @@ Paste everything below the line into the next agent.
 
 ---
 
-You are taking over **Violet Night**, a Conway's Game of Life prediction game with a DAO, its own coin (the dukát) and five small sites, from an earlier agent. The owner signs as **R.P.T.P 🙏❤️**: never write or guess his real name, and never ask for passwords or keys.
+You are taking over **PIP the Bot LLM**, a Conway's Game of Life prediction game with a DAO, its own coin (the dukát) and five small sites, from an earlier agent. The owner signs as **R.P.T.P 🙏❤️**: never write or guess his real name, and never ask for passwords or keys.
 
 **The code:** GitHub repository `theRaven-cod3X/Mgmt--the-kids-3` (public), branch `main`. Start a dedicated review branch from current main. Preserve concurrent changes.
 

@@ -16,7 +16,7 @@ const page = ({ title, description, collection, gallery, body }) => `<!doctype h
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>${esc(title)} · VIOLET NIGHT</title>
+<title>${esc(title)} · PIP THE BOT LLM</title>
 <meta name="description" content="${esc(description)}">
 <meta name="author" content="R.P.T.P">
 <meta name="theme-color" content="#0F1B3D">
@@ -59,7 +59,7 @@ const living = HEROES.filter((h) => !h.memory), reached = living.filter((h) => h
 export const PAGES = {};
 PAGES['heroes.html'] = page({
   collection: 'heroes', gallery: true, title: 'Unsung Heroes',
-  description: 'Seven dedications from the maker of VIOLET NIGHT. Nobody named here takes part in the game or stands behind it.',
+  description: 'Seven dedications from the maker of PIP THE BOT LLM. Nobody named here takes part in the game or stands behind it.',
   body: `    <header class="j-top">
       <p class="h-kicker">Seven dedications ${constellation()}</p>
       <h1>Unsung Heroes</h1>
@@ -108,11 +108,11 @@ const own = MUSES.filter((m) => !m.page);
 const museHref = (m) => m.page || `muse-${m.key}.html`;
 PAGES['muses.html'] = page({
   collection: 'muses', title: 'The muses',
-  description: 'Meet the muses who inspired VIOLET NIGHT. Each has a dedication and a symbol drawn in cells.',
+  description: 'Meet the muses who inspired PIP THE BOT LLM. Each has a dedication and a symbol drawn in cells.',
   body: `    <header class="j-top">
       <p class="h-kicker">Who inspires the game</p>
       <h1>The muses</h1>
-      <p class="lead">Meet the people, stories and places that gave the maker of VIOLET NIGHT the idea for the game.</p>
+      <p class="lead">Meet the people, stories and places that gave the maker of PIP THE BOT LLM the idea for the game.</p>
     </header>
     <ol class="h-grid">
 ${MUSES.map((m, i) => `      <li><a class="h-card${m.mythic ? ' mythic' : ''}" href="${museHref(m)}" style="--i:${i}">${artSvg(m, 'h-art small', true)}<b>${esc(m.who)}</b><small>${esc(m.title)}</small><span class="h-state">${m.mythic ? '✨ A myth' : `${m.icon} A muse`}</span></a></li>`).join('\n')}
@@ -123,7 +123,7 @@ own.forEach((m) => {
   const i = own.indexOf(m), prev = own[(i + own.length - 1) % own.length], next = own[(i + 1) % own.length];
   PAGES[`muse-${m.key}.html`] = page({
     collection: 'muses', title: `${m.who} · The muses`,
-    description: `${m.who}, a muse of VIOLET NIGHT. ${m.why}`,
+    description: `${m.who}, a muse of PIP THE BOT LLM. ${m.why}`,
     body: `    <header class="j-top h-top">
       <p class="h-kicker">The muses · ${i + 1} of ${own.length}</p>
       <h1>${esc(m.who)}</h1>

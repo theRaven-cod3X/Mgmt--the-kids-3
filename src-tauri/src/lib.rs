@@ -1,4 +1,4 @@
-//! The app shell for Violet Night. The game itself is the web game in `public/`, carried inside the app,
+//! The app shell for PIP the Bot LLM. The game itself is the web game in `public/`, carried inside the app,
 //! so it starts instantly and plays offline; it talks to https://gameoflife.digital/api like the website does.
 //! The shell adds two things the web cannot: links out of the game open in the phone's browser (the opener plugin),
 //! and the App Link https://gameoflife.digital/app/return opens the app (the deep-link plugin). Signing in uses both:
@@ -13,5 +13,5 @@ pub fn run() {
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_deep_link::init())
         .run(tauri::generate_context!())
-        .expect("Violet Night could not start");
+        .expect("PIP the Bot LLM could not start");
 }

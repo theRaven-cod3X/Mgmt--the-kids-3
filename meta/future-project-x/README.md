@@ -38,7 +38,7 @@ Last updated: 15 December 2026, evening (after the dukát's wallets and the scre
 - **"Games of Life", not "Olympiad":** the Olympic words and symbols are protected by Czech law (Act 60/2000). A lawyer can say if more is possible. *Owner.*
 
 ### Found in the business review (15 Dec)
-- **Names to check with a lawyer:** "Violent Night" is also a 2022 film, and "The Game of Life" is a well-known board game brand. A trademark search before marketing. *Owner.*
+- **Names to check with a lawyer:** "PIP the Bot LLM" is also a 2022 film, and "The Game of Life" is a well-known board game brand. A trademark search before marketing. *Owner.*
 - **Print prices:** 0.50 EUR cannot cover a printed book; say what each print level is (a code, a print, a book). The 5,000,000 "each" for a signed copy is still an unconfirmed reading. *Owner.*
 - **Drawn digits take time:** clicking out a PIN is about 20 taps, twice when choosing it; seniors may find it slow. Typing still works with a keyboard; a plain number pad in slow play is possible if wanted. *Owner to decide.*
 

@@ -75,7 +75,7 @@ The project is **not** funded by ads, tracking, selling data, selling coins, or 
 
 ## 6. Go-to-market for the Christmas launch (privacy-friendly)
 
-**The message:** *You draw a tiny world. You guess: will it live? Then the world decides.* A Christmas wink (*Silent Night*), a little ghost who needs help to land, no ads, no tracking.
+**The message:** *You draw a tiny world. You guess: will it live? Then the world decides.* A little ghost who needs help to land, no ads, no tracking.
 
 **Channels: owned and earned only.**
 
@@ -160,7 +160,7 @@ All of these come from data the project already publishes, or from public counts
 | **Children's protection** (EU Charter of Fundamental Rights Art. 24; GDPR Art. 8; DSA Art. 28) | Children's best interests; no profiling of minors | Kids' and teens' sites, the shop's idea box | Nothing kept or sent (tested); no money asked; guardian's question before adult places | Keep; real-device checks |
 | **Advertising disclosure** | Say when a link earns money | The Hostinger referral | Said out loud; `rel="sponsored"`; adults only | Keep |
 | **Copyright and licences** | Respect others' licences | Wikipedia links (linked, not copied), Discourse and MediaWiki (used as shipped), the AI GPL draft | Done for links; AI GPL unreviewed | Lawyer's view on the AI GPL |
-| **Trademarks** *(general knowledge)* | Do not use a name already protected for similar goods | Violent Night, Silent Night X, Fangoria, the Game of Life, dukát and DUK | Not searched | Search before print and app-store listing |
-| **App store rules** (Google Play) | Data safety form, age rating, content rules | *Silent Night X* | Not submitted; app never built | Before the first upload; the app ID cannot change later |
+| **Trademarks** *(general knowledge)* | Do not use a name already protected for similar goods | PIP the Bot LLM, PIP the Bot LLM, Fangoria, the Game of Life, dukát and DUK | Not searched | Search before print and app-store listing |
+| **App store rules** (Google Play) | Data safety form, age rating, content rules | *PIP the Bot LLM* | Not submitted; app never built | Before the first upload; the app ID cannot change later |
 
 R.P.T.P 🙏❤️

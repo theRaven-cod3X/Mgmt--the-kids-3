@@ -64,7 +64,7 @@ test('the notice: the book changes through the DAO once the Senate’s seats are
   const words = NOTICE.join(' ');
   for (const must of ['will change', 'Senate’s seats are filled', 'one for each field of work, science and art', 'Assembly votes', 'one member, one vote', 'initiative', 'announced on the DAO page', 'older editions stay']) assert.ok(words.includes(must), must);
   const html = bookHtml({ texts: SOURCES.map(read), edition: 'abcdef123456', date: '2026-12-15' });
-  assert.match(html.split('</section>')[0], /<p>VIOLET NIGHT, gameoflife\.digital<\/p>/);
+  assert.match(html.split('</section>')[0], /<p>PIP THE BOT LLM, gameoflife\.digital<\/p>/);
   assert.ok(html.includes('A notice to every member'));
   assert.ok(html.includes('grab, take, give'));
   assert.ok(html.includes('R.P.T.P'));

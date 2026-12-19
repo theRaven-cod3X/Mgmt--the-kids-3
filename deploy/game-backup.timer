@@ -1,7 +1,7 @@
 # Starts game-backup every night at about half past three (the server's own clock), when few people play.
 #   Next run:    systemctl list-timers game-backup.timer
 [Unit]
-Description=Violent Night: save a copy of the database every night
+Description=PIP the Bot LLM: save a copy of the database every night
 
 [Timer]
 OnCalendar=*-*-* 03:30:00

@@ -1131,10 +1131,10 @@ function chrome(route) {
   paintStorage();
   const brand = document.querySelector('.top .brand');
   const label = brand?.querySelector('.name');
-  if (label) label.textContent = route === 'home' || route === 'pip' ? t('Violet Night') : t('Home');
+  if (label) label.textContent = route === 'home' || route === 'pip' ? t('PIP the Bot LLM') : t('Home');
   if (route !== 'pip') {
     brand?.setAttribute('href', '#home');
-    brand?.setAttribute('aria-label', route === 'home' ? t('Violet Night') : t('Back to Home'));
+    brand?.setAttribute('aria-label', route === 'home' ? t('PIP the Bot LLM') : t('Back to Home'));
   }
   if (route === 'pip') {
     brand?.removeAttribute('aria-label');
@@ -1564,7 +1564,7 @@ const pages = {
   // name is shown here. One green button starts everything; under it, the short guides.
   home() {
     leavePlayer();
-    const title = el('h1', { class: 'title', text: t('Violet Night') });
+    const title = el('h1', { class: 'title', text: t('PIP the Bot LLM') });
     const start = el('div', { class: 'start' }, [
       invite ? el('p', { class: 'invited', text: t('A friend invited you to beat {ai}.', { ai: AI_NAME }) }) : null,
       el('button', { class: 'btn go big', type: 'button', 'data-tip': t(handbookText('start.practice')), onclick: newGame }, [el('span', { 'aria-hidden': 'true', html: ARROW_ICON.play }), el('span', { text: t('Play') })]),
@@ -2053,7 +2053,7 @@ const pages = {
       el('div', { class: 'words' }, [
         kicker(t('A gift is on its way')),
         el('h1', { text: t('Pip the Bot is coming.') }),
-        el('p', { text: withAge(t("Violet Night is for players 16 and over. But Santa is flying Pip down to Earth right now, and Pip's place was made for you.")) }),
+        el('p', { text: withAge(t("PIP the Bot LLM is for players 16 and over. But Santa is flying Pip down to Earth right now, and Pip's place was made for you.")) }),
         el('div', { class: 'actions young-doors' }, doors),
         old && !isAdult(old) ? el('p', {}, el('button', { class: 'linklike quiet', type: 'button', text: t('Erase this player and their games'),
           onclick: () => { inbox.clear(old.id); store.remove(old.id); render(); } })) : null,
@@ -2361,8 +2361,8 @@ const pages = {
     const done = el('p', { class: 'soft', role: 'status' });
     const copy = async () => { try { await navigator.clipboard.writeText(mine ? words + ' ' + url : url); done.textContent = t('Link copied.'); } catch { field.focus(); done.textContent = t('Select the link and copy it.'); } };
     const mine = me && me.games.length ? score(me) : null;
-    const words = mine ? t('My score against {ai} in Violet Night: {w} wins in {n} games. Can you beat it?', { ai: AI_NAME, w: mine.wins, n: mine.games }) : t('Can you beat {ai}?', { ai: AI_NAME });
-    const share = navigator.share ? button(t('Share…'), () => navigator.share({ title: t('Violet Night'), text: words, url }).catch(() => {})) : null;
+    const words = mine ? t('My score against {ai} in PIP the Bot LLM: {w} wins in {n} games. Can you beat it?', { ai: AI_NAME, w: mine.wins, n: mine.games }) : t('Can you beat {ai}?', { ai: AI_NAME });
+    const share = navigator.share ? button(t('Share…'), () => navigator.share({ title: t('PIP the Bot LLM'), text: words, url }).catch(() => {})) : null;
     return twoColumns([
       kicker(t('Invite')), el('h1', { text: t('Bring a friend to play {ai}', { ai: AI_NAME }) }),
       el('p', { text: t('Send this link. Your friend gets their own player on their own device.') }),
@@ -2860,7 +2860,7 @@ const pages = {
 /** @param {Player & { wallet: string }} me */
 function daoPanel(me) {
   const status = el('p', { class: 'soft', role: 'status' });
-  const box = el('div', { class: 'dao' }, [el('h3', { text: t('The Violet Night DAO') }), status]);
+  const box = el('div', { class: 'dao' }, [el('h3', { text: t('The PIP the Bot LLM DAO') }), status]);
   const canSign = !!me.walletApp && availableWallets().some((w) => w.id === me.walletApp);
   /** @param {'join' | 'leave'} action */
   const act = async (action) => {

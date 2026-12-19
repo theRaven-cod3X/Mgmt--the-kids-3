@@ -2,7 +2,7 @@
 
 <img src="docs/images/logo.png" width="150" alt="Two little snakes chasing each other in a ring: the sign of the game">
 
-# Violet Night 🌙
+# PIP the Bot LLM 🌙
 
 ### You draw a tiny world. You guess: will it live?<br>Then the world decides.
 

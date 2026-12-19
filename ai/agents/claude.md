@@ -5,7 +5,7 @@ and privacy. The findings are in [claude-review.md](claude-review.md). No person
 
 ## The project, in my words
 
-Violent Night (Google Play: *Silent Night X*) is Conway's Game of Life as a prediction game: an adult draws two
+PIP the Bot LLM (Google Play: *PIP the Bot LLM*) is Conway's Game of Life as a prediction game: an adult draws two
 patterns, prophesies whether the world lives or dies after 33 generations, and plays against Beep. The server decides
 every game; the browser replays and checks the server. Around it grow a DAO (Charter, Senate, one member one vote),
 a coin (the dukát, 11,666,667, treasury 51%, the Founder's 49% locked), a chain plan (own Cosmos SDK chain, bridges

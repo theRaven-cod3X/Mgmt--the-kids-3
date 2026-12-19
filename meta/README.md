@@ -1,6 +1,6 @@
 # meta: the project seen from outside the code
 
-This folder holds the business and product analysis of VIOLET NIGHT and its sites: what the project is, who each part is for, where it stands, and what is left. It holds no code and changes nothing in the game.
+This folder holds the business and product analysis of PIP THE BOT LLM and its sites: what the project is, who each part is for, where it stands, and what is left. It holds no code and changes nothing in the game.
 
 *The 15 December 2026 analysis is the baseline. The 16 December review describes proposed changes to youth routes, books and the adult catalogue. Readiness scores are unchanged. Verify the deployed configuration separately.*
 
