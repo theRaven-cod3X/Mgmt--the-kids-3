@@ -271,7 +271,7 @@ export function mountHelp({ audience, here, links, hideWhileSeen = null }) {
   button.type = 'button';
   button.className = 'pip-help-ship';
   button.setAttribute('aria-haspopup', 'dialog');
-  button.setAttribute('aria-label', 'Pip flew from Mars, and he can’t land his spaceship on his own. See how you can help him.');
+  button.setAttribute('aria-label', 'Help me land! See how to help Pip bring his spaceship to Earth.');
   button.innerHTML = `${shipPicture()}<span class="pip-help-bubble" aria-hidden="true">Help me land!</span>`;
   button.addEventListener('click', () => openHelp(audience, { here, links }));
   document.body.append(button);
