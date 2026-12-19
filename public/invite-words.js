@@ -20,6 +20,7 @@ const labels = /** @type {const} */ ([
   "No player details are shared.", "Enter a different player number.", "Close invite",
   "For private invites, open gameoflife.digital in your browser.",
   "A private invite stores both player IDs, the board, a code digest and an expiry time. It expires after 24 hours. Daily cleanup removes expired invites.",
+  "Printable QR cards",
 ]);
 
 /** @type {Record<string, string[] & {length: typeof labels.length}>} */
@@ -45,6 +46,7 @@ const rows = {
     "Žádné údaje o hráči se nesdílejí.", "Zadej jiné hráčské číslo.", "Zavřít pozvánku",
     "Pro soukromé pozvánky otevři v prohlížeči gameoflife.digital.",
     "Soukromá pozvánka ukládá ID obou hráčů, herní desku, otisk kódu a čas vypršení platnosti. Platí 24 hodin. Denní úklid odstraní prošlé pozvánky.",
+    "Kartičky s QR kódy k tisku",
   ],
   sk: [
     "Verejne online", "Súkromne online", "Súkromne offline",
@@ -67,6 +69,7 @@ const rows = {
     "Žiadne údaje o hráčovi sa nezdieľajú.", "Zadaj iné hráčske číslo.", "Zavrieť pozvánku",
     "Pre súkromné pozvánky otvor v prehliadači gameoflife.digital.",
     "Súkromná pozvánka ukladá ID oboch hráčov, hernú dosku, odtlačok kódu a čas skončenia platnosti. Platí 24 hodín. Pozvánky po skončení platnosti sa mažú denne.",
+    "Kartičky s QR kódmi na tlač",
   ],
   pl: [
     "Publicznie online", "Prywatnie online", "Prywatnie offline",
@@ -89,6 +92,7 @@ const rows = {
     "Żadne dane gracza nie są udostępniane.", "Wpisz inny numer gracza.", "Zamknij zaproszenie",
     "Aby korzystać z prywatnych zaproszeń, otwórz gameoflife.digital w przeglądarce.",
     "Prywatne zaproszenie przechowuje identyfikatory obu graczy, planszę, skrót kodu i czas wygaśnięcia. Wygasa po 24 godzinach. Wygasłe zaproszenia są usuwane codziennie.",
+    "Karty z kodami QR do druku",
   ],
   uk: [
     "Публічно онлайн", "Приватно онлайн", "Приватно офлайн",
@@ -111,6 +115,7 @@ const rows = {
     "Дані гравця не передаються.", "Введи інший номер гравця.", "Закрити запрошення",
     "Для приватних запрошень відкрий gameoflife.digital у браузері.",
     "Приватне запрошення зберігає ідентифікатори обох гравців, поле, хеш коду й час завершення дії. Воно діє 24 години. Прострочені запрошення видаляються щодня.",
+    "Картки з QR-кодами для друку",
   ],
   ru: [
     "Публично онлайн", "Приватно онлайн", "Приватно офлайн",
@@ -133,6 +138,7 @@ const rows = {
     "Данные игрока не передаются.", "Введи другой номер игрока.", "Закрыть приглашение",
     "Для приватных приглашений открой gameoflife.digital в браузере.",
     "Приватное приглашение хранит идентификаторы обоих игроков, поле, хеш кода и время окончания действия. Оно действует 24 часа. Просроченные приглашения удаляются ежедневно.",
+    "Карточки с QR-кодами для печати",
   ],
   de: [
     "Öffentlich online", "Privat online", "Privat offline",
@@ -155,6 +161,7 @@ const rows = {
     "Es werden keine Spielerdaten geteilt.", "Gib eine andere Spielernummer ein.", "Einladung schließen",
     "Öffne für private Einladungen gameoflife.digital im Browser.",
     "Eine private Einladung speichert beide Spieler-IDs, das Spielfeld, den Hashwert des Codes und die Ablaufzeit. Sie gilt 24 Stunden. Abgelaufene Einladungen werden täglich gelöscht.",
+    "QR-Karten zum Ausdrucken",
   ],
   nl: [
     "Openbaar online", "Privé online", "Privé offline",
@@ -177,6 +184,7 @@ const rows = {
     "Er worden geen spelersgegevens gedeeld.", "Voer een ander spelernummer in.", "Uitnodiging sluiten",
     "Open voor privé-uitnodigingen gameoflife.digital in je browser.",
     "Een privé-uitnodiging bewaart beide speler-ID’s, het bord, een hash van de code en de vervaltijd. Ze verloopt na 24 uur. Verlopen uitnodigingen worden dagelijks verwijderd.",
+    "QR-kaarten om af te drukken",
   ],
   da: [
     "Offentligt online", "Privat online", "Privat offline",
@@ -199,6 +207,7 @@ const rows = {
     "Ingen spilleroplysninger deles.", "Indtast et andet spillernummer.", "Luk invitation",
     "Åbn gameoflife.digital i din browser for at bruge private invitationer.",
     "En privat invitation gemmer begge spilleres id’er, brættet, en hash af koden og udløbstidspunktet. Den udløber efter 24 timer. Udløbne invitationer slettes dagligt.",
+    "QR-kort til udskrivning",
   ],
   sv: [
     "Offentligt online", "Privat online", "Privat offline",
@@ -221,6 +230,7 @@ const rows = {
     "Inga spelaruppgifter delas.", "Ange ett annat spelarnummer.", "Stäng inbjudan",
     "Öppna gameoflife.digital i webbläsaren för privata inbjudningar.",
     "En privat inbjudan sparar båda spelarnas id:n, spelbrädet, kodens hashvärde och utgångstiden. Den gäller i 24 timmar. Utgångna inbjudningar raderas dagligen.",
+    "QR-kort för utskrift",
   ],
   es: [
     "Público en línea", "Privado en línea", "Privado sin conexión",
@@ -243,6 +253,7 @@ const rows = {
     "No se comparten datos del jugador.", "Escribe otro número de jugador.", "Cerrar invitación",
     "Para invitaciones privadas, abre gameoflife.digital en tu navegador.",
     "Una invitación privada guarda los identificadores de ambos jugadores, el tablero, una huella del código y la hora de caducidad. Caduca en 24 horas. Las invitaciones caducadas se eliminan a diario.",
+    "Tarjetas con códigos QR para imprimir",
   ],
   fr: [
     "Public en ligne", "Privé en ligne", "Privé hors ligne",
@@ -265,6 +276,7 @@ const rows = {
     "Aucune information sur le joueur n’est partagée.", "Saisis un autre numéro de joueur.", "Fermer l’invitation",
     "Pour les invitations privées, ouvre gameoflife.digital dans ton navigateur.",
     "Une invitation privée conserve les identifiants des deux joueurs, le plateau, une empreinte du code et l’heure d’expiration. Elle expire après 24 heures. Les invitations expirées sont supprimées chaque jour.",
+    "Cartes avec codes QR à imprimer",
   ],
   it: [
     "Pubblica online", "Privata online", "Privata offline",
@@ -287,6 +299,7 @@ const rows = {
     "Nessun dato del giocatore viene condiviso.", "Inserisci un altro numero giocatore.", "Chiudi invito",
     "Per gli inviti privati, apri gameoflife.digital nel browser.",
     "Un invito privato memorizza gli ID di entrambi i giocatori, la plancia, l’impronta del codice e l’ora di scadenza. Scade dopo 24 ore. Gli inviti scaduti vengono eliminati ogni giorno.",
+    "Schede con codici QR da stampare",
   ],
   pt: [
     "Público online", "Privado online", "Privado offline",
@@ -309,6 +322,7 @@ const rows = {
     "Nenhum dado do jogador é compartilhado.", "Digite outro número de jogador.", "Fechar convite",
     "Para convites privados, abra gameoflife.digital no navegador.",
     "Um convite privado armazena os IDs dos dois jogadores, o tabuleiro, um hash do código e a hora de expiração. Expira após 24 horas. Os convites expirados são excluídos diariamente.",
+    "Cartões com códigos QR para imprimir",
   ],
   zh: [
     "在线公开", "在线私密", "离线私密",
@@ -331,6 +345,7 @@ const rows = {
     "不会分享任何玩家资料。", "请输入其他玩家编号。", "关闭邀请",
     "如需使用私密邀请，请在浏览器中打开 gameoflife.digital。",
     "私密邀请会保存两位玩家的 ID、棋盘、邀请码摘要和到期时间。邀请在 24 小时后到期。系统每天清理已过期的邀请。",
+    "可打印的二维码卡片",
   ],
   ja: [
     "オンラインで公開", "オンラインで非公開", "オフラインで非公開",
@@ -353,6 +368,7 @@ const rows = {
     "プレイヤー情報は一切共有されません。", "別のプレイヤー番号を入力してください。", "招待を閉じる",
     "非公開の招待を使うには、ブラウザーで gameoflife.digital を開いてください。",
     "非公開の招待には、両プレイヤーのID、盤面、コードのハッシュ値、有効期限が保存されます。招待は24時間で失効します。期限切れの招待は毎日削除されます。",
+    "印刷用QRコードカード",
   ],
   ar: [
     "عام عبر الإنترنت", "خاص عبر الإنترنت", "خاص دون إنترنت",
@@ -375,6 +391,7 @@ const rows = {
     "لا تتم مشاركة أي تفاصيل عن اللاعب.", "أدخل رقم لاعب مختلفًا.", "إغلاق الدعوة",
     "للدعوات الخاصة، افتح gameoflife.digital في متصفحك.",
     "تُحفظ مع الدعوة الخاصة معرّفات كلا اللاعبين واللوحة وبصمة الرمز ووقت انتهاء الصلاحية. تنتهي صلاحيتها بعد 24 ساعة. تُحذف الدعوات المنتهية أثناء التنظيف اليومي.",
+    "بطاقات رموز QR للطباعة",
   ],
   he: [
     "ציבורי ברשת", "פרטי ברשת", "פרטי ללא חיבור",
@@ -397,6 +414,7 @@ const rows = {
     "פרטי השחקן אינם משותפים.", "יש להזין מספר שחקן אחר.", "סגירת ההזמנה",
     "להזמנות פרטיות יש לפתוח את gameoflife.digital בדפדפן.",
     "בהזמנה פרטית נשמרים המזהים של שני השחקנים, הלוח, ערך הגיבוב של הקוד ומועד התפוגה. תוקפה פג לאחר 24 שעות. הניקוי היומי מוחק הזמנות שפג תוקפן.",
+    "כרטיסי QR להדפסה",
   ],
   vi: [
     "Trực tuyến công khai", "Trực tuyến riêng tư", "Ngoại tuyến riêng tư",
@@ -419,6 +437,7 @@ const rows = {
     "Không chia sẻ thông tin người chơi.", "Nhập mã người chơi khác.", "Đóng lời mời",
     "Để dùng lời mời riêng tư, hãy mở gameoflife.digital trong trình duyệt.",
     "Lời mời riêng tư lưu mã của cả hai người chơi, bàn chơi, giá trị băm của mã mời và thời điểm hết hạn. Lời mời hết hạn sau 24 giờ. Hệ thống xóa lời mời hết hạn hằng ngày.",
+    "Thẻ mã QR để in",
   ],
   id: [
     "Daring publik", "Daring pribadi", "Luring pribadi",
@@ -441,6 +460,7 @@ const rows = {
     "Tidak ada data pemain yang dibagikan.", "Masukkan nomor pemain lain.", "Tutup undangan",
     "Untuk undangan pribadi, buka gameoflife.digital di peramban.",
     "Undangan pribadi menyimpan ID kedua pemain, papan, nilai hash kode, dan waktu kedaluwarsa. Undangan berlaku selama 24 jam. Undangan kedaluwarsa dihapus setiap hari.",
+    "Kartu kode QR untuk dicetak",
   ],
   tr: [
     "Herkese açık çevrimiçi", "Özel çevrimiçi", "Özel çevrimdışı",
@@ -463,6 +483,7 @@ const rows = {
     "Oyuncu bilgileri paylaşılmaz.", "Farklı bir oyuncu numarası gir.", "Daveti kapat",
     "Özel davetler için tarayıcında gameoflife.digital adresini aç.",
     "Özel davette her iki oyuncunun oyun kimlikleri, oyun tahtası, kodun özet değeri ve bitiş zamanı saklanır. Davet 24 saat sonra sona erer. Süresi dolan davetler her gün silinir.",
+    "Yazdırılabilir QR kodlu kartlar",
   ],
   el: [
     "Δημόσια online", "Ιδιωτικά online", "Ιδιωτικά εκτός σύνδεσης",
@@ -485,6 +506,7 @@ const rows = {
     "Δεν κοινοποιούνται στοιχεία παικτών.", "Γράψε διαφορετικό αριθμό παίκτη.", "Κλείσιμο πρόσκλησης",
     "Για ιδιωτικές προσκλήσεις, άνοιξε το gameoflife.digital στο πρόγραμμα περιήγησης.",
     "Η ιδιωτική πρόσκληση αποθηκεύει τα αναγνωριστικά των δύο παικτών, το ταμπλό, το ψηφιακό αποτύπωμα του κωδικού και την ώρα λήξης. Λήγει σε 24 ώρες. Οι ληγμένες προσκλήσεις διαγράφονται καθημερινά.",
+    "Κάρτες με κωδικούς QR για εκτύπωση",
   ],
   ro: [
     "Joc public online", "Joc privat online", "Joc privat offline",
@@ -507,6 +529,7 @@ const rows = {
     "Nu se distribuie datele jucătorului.", "Introdu alt număr de jucător.", "Închide invitația",
     "Pentru invitații private, deschide gameoflife.digital în browser.",
     "O invitație privată salvează ID-urile ambilor jucători, tabla, amprenta codului și ora expirării. Expiră după 24 de ore. Invitațiile expirate se șterg zilnic.",
+    "Cartonașe cu coduri QR de tipărit",
   ],
   hu: [
     "Nyilvános online", "Privát online", "Privát offline",
@@ -529,6 +552,7 @@ const rows = {
     "Nem osztunk meg játékosadatokat.", "Adj meg egy másik játékosszámot.", "Meghívó bezárása",
     "Privát meghívókhoz nyisd meg a gameoflife.digital oldalt a böngésződben.",
     "A privát meghívó mindkét játékos azonosítóját, a táblát, a kód lenyomatát és a lejárati időt tárolja. 24 óra múlva lejár. A lejárt meghívókat naponta töröljük.",
+    "Nyomtatható QR-kódos kártyák",
   ],
   fi: [
     "Julkinen verkossa", "Yksityinen verkossa", "Yksityinen ilman verkkoa",
@@ -551,6 +575,7 @@ const rows = {
     "Pelaajan tietoja ei jaeta.", "Anna toinen pelaajanumero.", "Sulje kutsu",
     "Avaa gameoflife.digital selaimessa yksityisiä kutsuja varten.",
     "Yksityiseen kutsuun tallennetaan molempien pelaajien tunnisteet, pelilauta, koodin tiiviste ja vanhenemisaika. Kutsu vanhenee 24 tunnissa. Vanhentuneet kutsut poistetaan päivittäin.",
+    "Tulostettavat QR-kortit",
   ],
   ko: [
     "온라인 공개", "온라인 비공개", "오프라인 비공개",
@@ -573,6 +598,7 @@ const rows = {
     "플레이어 정보는 공유되지 않아요.", "다른 플레이어 번호를 입력하세요.", "초대 닫기",
     "비공개 초대를 사용하려면 브라우저에서 gameoflife.digital을 여세요.",
     "비공개 초대에는 두 플레이어의 ID, 게임판, 코드 해시값과 만료 시간이 저장돼요. 초대는 24시간 후에 만료되며 만료된 초대는 매일 삭제돼요.",
+    "인쇄용 QR 코드 카드",
   ],
   hi: [
     "ऑनलाइन सार्वजनिक", "ऑनलाइन निजी", "ऑफ़लाइन निजी",
@@ -595,6 +621,7 @@ const rows = {
     "खिलाड़ी की कोई जानकारी साझा नहीं की जाती।", "कोई दूसरा खिलाड़ी नंबर डालें।", "निमंत्रण बंद करें",
     "निजी निमंत्रणों के लिए अपने ब्राउज़र में gameoflife.digital खोलें।",
     "निजी निमंत्रण में दोनों खिलाड़ियों की आईडी, बोर्ड, कोड का हैश और समय सीमा सुरक्षित रखे जाते हैं। निमंत्रण 24 घंटे बाद अमान्य हो जाता है। रोज़ की सफ़ाई में समय सीमा पार कर चुके निमंत्रण मिटा दिए जाते हैं।",
+    "प्रिंट करने योग्य QR कार्ड",
   ],
   bn: [
     "সর্বজনীন অনলাইন", "ব্যক্তিগত অনলাইন", "ব্যক্তিগত অফলাইন",
@@ -617,6 +644,7 @@ const rows = {
     "খেলোয়াড়ের কোনো তথ্য শেয়ার করা হয় না।", "অন্য খেলোয়াড় নম্বর লিখুন।", "আমন্ত্রণ বন্ধ করুন",
     "ব্যক্তিগত আমন্ত্রণের জন্য ব্রাউজারে gameoflife.digital খোলো।",
     "ব্যক্তিগত আমন্ত্রণে দুই খেলোয়াড়ের আইডি, বোর্ড, কোডের হ্যাশ ও মেয়াদ শেষের সময় সংরক্ষিত থাকে। 24 ঘণ্টা পর মেয়াদ শেষ হয়। প্রতিদিন পরিষ্কার করার সময় মেয়াদোত্তীর্ণ আমন্ত্রণগুলো মুছে ফেলা হয়।",
+    "প্রিন্ট করার জন্য QR কার্ড",
   ],
   sw: [
     "Wazi mtandaoni", "Faragha mtandaoni", "Faragha bila intaneti",
@@ -639,6 +667,7 @@ const rows = {
     "Hakuna maelezo ya mchezaji yanayoshirikiwa.", "Weka nambari tofauti ya mchezaji.", "Funga mwaliko",
     "Kwa mialiko ya faragha, fungua gameoflife.digital kwenye kivinjari chako.",
     "Mwaliko wa faragha huhifadhi vitambulisho vya wachezaji wote wawili, ubao, thamani ya hashi ya msimbo na muda wa mwisho wa matumizi. Mwaliko huisha baada ya saa 24. Mialiko iliyokwisha muda hufutwa kila siku.",
+    "Kadi za QR za kuchapisha",
   ],
   no: [
     "Offentlig på nett", "Privat på nett", "Privat uten nett",
@@ -661,6 +690,7 @@ const rows = {
     "Ingen spilleropplysninger deles.", "Skriv inn et annet spillernummer.", "Lukk invitasjon",
     "Åpne gameoflife.digital i nettleseren for private invitasjoner.",
     "En privat invitasjon lagrer begge spiller-ID-ene, brettet, en hashverdi av koden og utløpstiden. Den utløper etter 24 timer. Utløpte invitasjoner slettes daglig.",
+    "QR-kort til utskrift",
   ],
   tl: [
     "Pampubliko online", "Pribado online", "Pribado offline",
@@ -683,6 +713,7 @@ const rows = {
     "Walang ibinabahaging detalye ng manlalaro.", "Maglagay ng ibang numero ng manlalaro.", "Isara ang imbitasyon",
     "Para sa pribadong imbitasyon, buksan ang gameoflife.digital sa browser mo.",
     "Iniimbak ng pribadong imbitasyon ang ID ng dalawang manlalaro, ang pisara, ang hash ng code at ang oras ng pag-expire. Mag-e-expire ito pagkalipas ng 24 na oras. Araw-araw binubura ang mga nag-expire na imbitasyon.",
+    "Mga QR card na puwedeng i-print",
   ],
   th: [
     "สาธารณะออนไลน์", "ส่วนตัวออนไลน์", "ส่วนตัวออฟไลน์",
@@ -705,6 +736,7 @@ const rows = {
     "ไม่มีการแชร์ข้อมูลผู้เล่น", "ป้อนหมายเลขผู้เล่นอื่น", "ปิดคำเชิญ",
     "หากต้องการใช้คำเชิญส่วนตัว ให้เปิด gameoflife.digital ในเบราว์เซอร์",
     "คำเชิญส่วนตัวจะเก็บรหัสผู้เล่นทั้งสองคน กระดาน ค่าแฮชของรหัสเชิญ และเวลาหมดอายุ คำเชิญจะหมดอายุใน 24 ชั่วโมง ระบบลบคำเชิญที่หมดอายุทุกวัน",
+    "การ์ดคิวอาร์โค้ดสำหรับพิมพ์",
   ],
   fa: [
     "عمومی آنلاین", "خصوصی آنلاین", "خصوصی آفلاین",
@@ -727,6 +759,7 @@ const rows = {
     "هیچ اطلاعاتی از بازیکن به اشتراک گذاشته نمی‌شود.", "شماره بازیکن دیگری را وارد کن.", "بستن دعوت‌نامه",
     "برای دعوت‌نامه‌های خصوصی، gameoflife.digital را در مرورگرت باز کن.",
     "در دعوت‌نامه خصوصی، شناسه هر دو بازیکن، صفحه بازی، هش کد و زمان انقضا ذخیره می‌شود. دعوت‌نامه پس از 24 ساعت منقضی می‌شود. پاک‌سازی روزانه دعوت‌نامه‌های منقضی‌شده را حذف می‌کند.",
+    "کارت‌های QR برای چاپ",
   ],
   ur: [
     "عوامی آن لائن", "نجی آن لائن", "نجی آف لائن",
@@ -749,6 +782,7 @@ const rows = {
     "کھلاڑی کی کوئی تفصیل شیئر نہیں کی جاتی۔", "کوئی اور کھلاڑی نمبر درج کریں۔", "دعوت بند کریں",
     "نجی دعوتوں کے لیے اپنے براؤزر میں gameoflife.digital کھولیں۔",
     "نجی دعوت میں دونوں کھلاڑیوں کی آئی ڈیز، بورڈ، کوڈ کا ہیش اور میعاد ختم ہونے کا وقت محفوظ ہوتے ہیں۔ دعوت کی میعاد 24 گھنٹے بعد ختم ہو جاتی ہے۔ روزانہ صفائی کے دوران میعاد ختم ہونے والی دعوتیں حذف کر دی جاتی ہیں۔",
+    "پرنٹ کرنے کے لیے QR کارڈز",
   ],
   ms: [
     "Dalam talian awam", "Dalam talian peribadi", "Luar talian peribadi",
@@ -771,6 +805,7 @@ const rows = {
     "Tiada butiran pemain yang dikongsi.", "Masukkan nombor pemain lain.", "Tutup jemputan",
     "Untuk jemputan peribadi, buka gameoflife.digital dalam pelayar anda.",
     "Jemputan peribadi menyimpan ID kedua-dua pemain, papan permainan, nilai cincangan kod dan masa tamat tempoh. Jemputan sah selama 24 jam. Jemputan yang tamat tempoh dipadamkan setiap hari.",
+    "Kad kod QR untuk dicetak",
   ],
 };
 

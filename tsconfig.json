@@ -19,5 +19,5 @@
     "typeRoots": ["./node_modules/@types", "/opt/node-tools/node_modules/@types"]
   },
   "include": ["public/**/*.js", "server/**/*.js", "scripts/**/*.mjs", "crossroads/**/*.js", "playground/**/*.js", "shop-adults/**/*.js"],
-  "exclude": ["public/i18n.js", "node_modules"]
+  "exclude": ["public/i18n.js", "public/invite-view.js", "node_modules"]
 }
