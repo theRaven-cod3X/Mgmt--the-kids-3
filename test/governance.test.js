@@ -217,6 +217,36 @@ test('a world is one NFT that grows: revisions follow each other, only forward, 
   assert.throws(() => newBoard({ id: '', proof: 'p', generations: 1, at: 0 }), /id/);
 });
 
+test('a verdict needs 15 of the full 25 seats, including when some jurors do not answer', () => {
+  for (let yes = 0; yes <= 25; yes++) {
+    for (let no = 0; no <= 25 - yes; no++) {
+      for (let between = 0; between <= 25 - yes - no; between++) {
+        const votes = { true: yes, false: no, between };
+        assert.equal(verdictOf(votes), yes >= 15 ? 'true' : no >= 15 ? 'false' : 'contested');
+      }
+    }
+  }
+});
+
+test('jury rules count whole seats, including just above a threshold', () => {
+  const custom = changeRules(RULES, { jurySize: 10, verdictShare: 0.6000000000000001 });
+  assert.equal(verdictOf({ true: 6, false: 4 }, custom), 'contested');
+  assert.equal(verdictOf({ true: 3, false: 7 }, custom), 'false');
+  assert.equal(verdictOf({ true: 7, false: 0 }, custom), 'true');
+  assert.equal(verdictOf({ true: 6, false: 0 }, changeRules(RULES, { jurySize: 9, verdictShare: 2 / 3 })), 'true');
+  assert.throws(() => changeRules(RULES, { jurySize: 10.1 }), /jurySize/);
+});
+
+test('a juror has at most one answer and a partial count must fit the panel', () => {
+  for (const bad of [NaN, Infinity, -1, 0.5, '1', null, 26]) {
+    for (const field of ['true', 'false', 'between']) {
+      assert.throws(() => verdictOf({ true: 0, false: 0, [field]: bad }), /jury|jurors/i);
+    }
+  }
+  assert.throws(() => verdictOf({ true: 15, false: 10, between: 1 }), /jury|jurors/i);
+  assert.throws(() => verdictOf({ true: 1, false: 0 }, { ...RULES, jurySize: 0 }), /jury/i);
+});
+
 test('facts about a world: only kinds the DAO approved, decided true, false or in between, never erased', () => {
   assert.deepEqual([...STARTING_TRAITS], ['Pattern', 'Myth', 'Epoch']);
   assert.equal(verdictOf({ true: 15, false: 5 }), 'true');

@@ -1,5 +1,13 @@
 # Codex review notes
 
+## 19 December 2026 · Jury thresholds
+
+[Part VIII](../../docs/CHARTER.md#part-viii-worlds-and-their-facts) requires a
+share of every seat. Use `juryThreshold()` for displays and `verdictOf()` for
+final counts. The [tests](../../test/governance.test.js) cover all 3,276
+possible tallies for 25 seats including missing replies. Identifying jurors,
+collecting individual votes and enforcing the deadline are outside this model.
+
 ## 19 December 2026 · Symbol discussion
 
 The [working draft](../../meta/analysis/DAO-REVIEW.md#draft-motion-for-dkt)

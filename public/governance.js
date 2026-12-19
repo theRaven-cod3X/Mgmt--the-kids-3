@@ -118,6 +118,11 @@ export const RULES = Object.freeze({
   panelSize: 99,
 });
 
+/** @type {[number, number]} */
+const JURY_SEATS = [9, 501];
+/** @type {[number, number]} */
+const JURY_SHARE = [0.55, 0.9];
+
 // Rules the Assembly may change by an ordinary vote, within these bounds. The bounds themselves are entrenched:
 // no vote can make the Senate's term other than three years, let a minority pass a law, or a pause last for ever.
 /** @type {Partial<Record<keyof Rules, [number, number]>>} */
@@ -125,7 +130,7 @@ const BOUNDS = {
   termLimit: [1, 3], nominationsOpenDays: [60, 240], nominationsCloseDays: [30, 120], votingDays: [7, 42], runoffDays: [3, 21],
   endorsementsToStand: [1, 1000], initiativeShare: [0.001, 0.05], initiativeMinimum: [1, 10000], opinionDays: [7, 42],
   votingPeriodDays: [7, 42], charterGapDays: [30, 365], byElectionDays: [30, 365], censureElectionDays: [30, 90],
-  jurySize: [9, 501], juryDays: [3, 21], verdictShare: [0.55, 0.9], pauseDays: [1, 7], ratifiedPauseDays: [7, 60], pauseShare: [0.6, 1],
+  jurySize: JURY_SEATS, juryDays: [3, 21], verdictShare: JURY_SHARE, pauseDays: [1, 7], ratifiedPauseDays: [7, 60], pauseShare: [0.6, 1],
   // newcomers can be asked to wait and play a little, never locked out: at most 90 days and 30 days of play
   maturityDays: [0, 90], maturityPlayDays: [0, 30], sleepDays: [180, 1095], petitionAnswerDays: [7, 60], panelSize: [25, 999],
 };
@@ -168,6 +173,7 @@ export function changeRules(rules, changes) {
     }
     const range = BOUNDS[/** @type {keyof Rules} */ (key)];
     if (!range) throw new Error(`"${key}" is not a rule a vote can change.`);
+    if (key === 'jurySize' && !Number.isInteger(value)) throw new Error('jurySize must be a whole number.');
     if (typeof value !== 'number' || !Number.isFinite(value) || value < range[0] || value > range[1]) throw new Error(`${key} must be between ${range[0]} and ${range[1]}.`);
     /** @type {Record<string, unknown>} */ (/** @type {unknown} */ (next))[key] = value;
   }
@@ -313,7 +319,7 @@ export function executionAt(kind, countedAt, rules = RULES) {
 
 /**
  * How many whole ballots meet a share? The Charter's two thirds is a fraction.
- * Other approved shares are decimals between 0.05 and 0.8. Count them as written
+ * Other approved shares are decimals between 0.05 and 0.9. Count them as written
  * so, for example, 14% of 100 cannot round up to a requirement of 15.
  * @param {number} total @param {number} share @param {[number, number]} bounds @param {boolean} [strict]
  */
@@ -507,16 +513,24 @@ export const drawJury = (members, seed, rules = RULES) => byLot(members, seed).s
  */
 export const drawPanel = (members, seed, rules = RULES) => byLot(members, `panel:${seed}`).slice(0, rules.panelSize);
 
+/** Charter VIII counts the entire jury. Missing replies never lower the bar.
+ * @param {Readonly<Rules>} [rules] */
+export function juryThreshold(rules = RULES) {
+  const { jurySize, verdictShare } = rules;
+  if (!Number.isInteger(jurySize) || jurySize < JURY_SEATS[0] || jurySize > JURY_SEATS[1]) throw new Error('Invalid jury size.');
+  return ballotsNeeded(jurySize, verdictShare, JURY_SHARE);
+}
+
 /**
- * True, false, or in between. A verdict needs a clear share either way; anything less stays contested, and
- * contested is an honest answer, not a failure.
+ * Count a jury at the end of deliberation. A contested verdict is valid.
  * @param {{ true: number, false: number, between?: number }} votes @param {Readonly<Rules>} [rules] @returns {Verdict}
  */
-export function verdictOf(votes, rules = RULES) {
-  const all = votes.true + votes.false + (votes.between || 0);
-  if (!all) return 'contested';
-  if (votes.true / all >= rules.verdictShare - 1e-12) return 'true';
-  if (votes.false / all >= rules.verdictShare - 1e-12) return 'false';
+export function verdictOf({ true: yes, false: no, between = 0 }, rules = RULES) {
+  const threshold = juryThreshold(rules);
+  if (![yes, no, between].every(n => Number.isSafeInteger(n) && n >= 0)) throw new Error('Jury counts must be whole and nonnegative.');
+  if (yes + no + between > rules.jurySize) throw new Error('More answers than jurors.');
+  if (yes >= threshold) return 'true';
+  if (no >= threshold) return 'false';
   return 'contested';
 }
 
