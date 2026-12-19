@@ -252,6 +252,9 @@ test('Pip asks for help the same way on every site: one widget, copied as it is,
     const original = readFileSync(path.join(ROOT, 'crossroads', file), 'utf8');
     for (const site of ['playground', 'public']) assert.equal(readFileSync(path.join(ROOT, site, file), 'utf8'), original, `${site}/${file} is the same as crossroads/${file}`);
   }
+  const styles = readFileSync(path.join(ROOT, 'crossroads', 'pip-help.css'), 'utf8');
+  assert.match(styles, /:is\(html\.calm, body\.vn-larger\) :is\(\.pip-help-bubble, \.pip-help-pip, \.pip-help-trail\) \{ animation: none;/);
+  assert.doesNotMatch(styles, /#community/, 'the desk layout belongs to the adult page');
   assert.deepEqual(STATION, { at: progress().at, of: progress().total });
   // a kids' page lists only Pip's own places: never the adults' game, never the roadmap
   for (const key of AUDIENCES.kids) assert.ok(!['life', 'journey'].includes(key), key);

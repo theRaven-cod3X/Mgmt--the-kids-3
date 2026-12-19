@@ -98,9 +98,9 @@ a.pip-help-way:hover, button.pip-help-way:hover { background: #FFF3C4; }
   .pip-help-bubble, .pip-help-game, .pip-help-way, .pip-help-close, .pip-help-dialog { border-color: CanvasText; }
 }
 
-html.calm :is(.pip-help-bubble, .pip-help-pip, .pip-help-trail) { animation: none; }
+:is(html.calm, body.vn-larger) :is(.pip-help-bubble, .pip-help-pip, .pip-help-trail) { animation: none; }
 @media (max-width: 600px) {
-  html.calm .pip-help-ship:not(:focus-visible):not(:hover) .pip-help-bubble { visibility: hidden; }
+  :is(html.calm, body.vn-larger) .pip-help-ship:not(:focus-visible):not(:hover) .pip-help-bubble { visibility: hidden; }
 }
 @media (max-width: 600px) and (prefers-reduced-motion: reduce) {
   .pip-help-bubble { animation: none; }
