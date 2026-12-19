@@ -1,0 +1,72 @@
+.pa-comet {
+  display: grid;
+  width: min(100%, 465px);
+  margin: auto;
+  gap: 7px;
+  color: var(--pa-paper);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.pa-comet .comet-count { display: flex; gap: 6px; direction: ltr; font-size: .9rem; }
+.pa-comet .comet-count span {
+  flex: 1;
+  background: #2e335b;
+  color: #c9cce9;
+  border-radius: 12px;
+  padding: 4px 0;
+  white-space: nowrap;
+}
+.pa-comet .comet-count .hit { color: var(--pa-mint); }
+.pa-comet .comet-count .miss { color: #f9b594; }
+.pa-comet .comet-count span[aria-current] { color: var(--pa-ink); background: var(--pa-mint); font-weight: 900; }
+.pa-comet .comet-rink {
+  display: block;
+  width: 100%;
+  height: clamp(155px, min(30dvh, 58vw), 295px);
+  border-radius: 22px;
+  touch-action: none;
+  cursor: grab;
+  background: radial-gradient(ellipse at 70% 105%, #51499b, transparent 75%),
+    radial-gradient(ellipse at 0% 40%, #234879, transparent 65%), #272550;
+  user-select: none;
+}
+.pa-comet .comet-rink:active { cursor: grabbing; }
+.pa-comet .comet-rock { filter: drop-shadow(0 0 7px #ffcf79a8); }
+.pa-comet .comet-target { filter: drop-shadow(0 0 7px #fd769560); }
+.pa-comet .comet-settings { display: grid; align-content: center; gap: 1px; }
+.pa-comet .comet-field {
+  color: var(--pa-mint); font-size: .94rem; font-weight: 800;
+  white-space: pre-wrap; min-height: 1.4em; text-wrap: balance;
+}
+.pa-comet label {
+  display: grid;
+  grid-template-columns: minmax(4rem, auto) minmax(60px, 1fr) 3.2em;
+  gap: 7px; align-items: center;
+  font-size: .96rem;
+}
+.pa-comet label span { text-align: start; }
+.pa-comet label b { text-align: end; }
+.pa-comet input[type=range] {
+  direction: ltr; width: 100%; margin: 0; min-height: 40px;
+  accent-color: var(--pa-gold); cursor: pointer;
+}
+.pa-comet button {
+  background: var(--pa-gold);
+  color: var(--pa-ink);
+  font: inherit; font-weight: 900;
+  border: 2px solid #ffeab0; border-radius: 16px;
+  margin-top: 2px; min-height: 46px; cursor: pointer;
+  box-shadow: 0 3px #bb7e3c;
+}
+.pa-comet button[aria-disabled=true] { opacity: .7; cursor: default; }
+.pa-comet :is(input, button):focus-visible { outline: 3px solid var(--pa-paper); outline-offset: 3px; }
+.pa-comet small { margin-top: 7px; color: #d7d9ee; font-weight: 700; font-size: .86rem; }
+@media (max-height: 620px) {
+  .pa-comet .comet-rink { height: 155px; }
+  .pa-comet input[type=range] { min-height: 34px; }
+}
+@media (max-height: 480px) and (orientation: landscape) {
+  .pa-comet { width: min(100%, 770px); grid-template-columns: 1fr 1fr; gap: 6px 12px; }
+  .pa-comet .comet-count { grid-column: 1 / -1; }
+  .pa-comet .comet-rink { height: clamp(163px, 47dvh, 220px); align-self: center; }
+}

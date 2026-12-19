@@ -1,0 +1,78 @@
+.pa-beat {
+  --runway: clamp(44px, 11dvh, 85px);
+  display: grid;
+  width: min(100%, 430px);
+  margin: auto;
+  gap: 10px;
+  color: var(--pa-paper);
+  text-align: center;
+}
+.pa-beat .beat-cast {
+  display: block;
+  width: 100%;
+  height: clamp(90px, 18dvh, 155px);
+  border-radius: 23px;
+  background: radial-gradient(ellipse at 50% 140%, #8a5085, transparent 80%), linear-gradient(#292852, #393575);
+}
+.pa-beat .beat-steps { display: flex; gap: 3px; }
+.pa-beat .beat-steps i { flex: 1; background: #555986; height: 7px; border-radius: 6px; }
+.pa-beat .beat-steps i:nth-child(4n+5) { margin-inline-start: 5px; }
+.pa-beat .beat-steps .miss { background: #f19298; }
+.pa-beat .beat-steps .hit { background: var(--pa-mint); }
+.pa-beat .beat-steps .perfect { background: var(--pa-gold); }
+.pa-beat .beat-hud { display: flex; justify-content: space-between; align-items: center; gap: 4px; font-size: .94rem; font-variant-numeric: tabular-nums; }
+.pa-beat .beat-hud strong { color: var(--pa-gold); }
+.pa-beat .beat-pads { display: flex; gap: 7px; position: relative; direction: ltr; padding-top: var(--runway); }
+.pa-beat .beat-pads button {
+  --pad: var(--pa-gold);
+  flex: 1; position: relative; display: grid; place-items: center; gap: 4px;
+  min-height: 74px; padding: 8px 0; border-radius: 20px; font: inherit; font-size: 1rem;
+  color: var(--pad); background: #33345d; border: 2px solid #676691; box-shadow: 0 5px #090e27;
+  touch-action: manipulation; cursor: pointer; overflow: visible;
+}
+.pa-beat .beat-pads button:nth-child(n+3) { --pad: var(--pa-mint); }
+.pa-beat.beat-duet .beat-pads button:nth-child(3) { margin-left: 12px; }
+.pa-beat.beat-duet .beat-pads::after {
+  content: ''; position: absolute; inset: 3px auto 0 50%; border-inline-start: 2px dashed #73749a;
+}
+.pa-beat .beat-pads button::before {
+  content: ''; position: absolute; bottom: calc(100% + 6px); left: calc(50% - 1px);
+  height: calc(var(--runway) - 6px); width: 2px; background: linear-gradient(transparent, #999cc4);
+}
+.pa-beat .beat-pads button i {
+  position: absolute; pointer-events: none; width: 40%; height: 9px; top: calc((var(--cue, 0) - 1) * var(--runway) - 5px);
+  opacity: calc(var(--cue, 0) * 2); border-radius: 9px; background: var(--pad); box-shadow: 0 0 9px var(--pad);
+}
+.pa-beat .beat-pads svg { width: min(65%, 48px); display: block; }
+.pa-beat .beat-pads .beat-on {
+  background: var(--pad); border-color: #fffbe7; box-shadow: 0 5px #090e27, 0 0 21px var(--pad);
+  color: var(--pa-ink);
+}
+.pa-beat .beat-pads button:active { transform: translateY(3px); }
+.pa-beat .beat-pads button:focus-visible { outline: 3px dashed var(--pa-paper); outline-offset: 3px; }
+.pa-beat .beat-call { margin-block: 5px; font-weight: 800; line-height: 1.18; }
+.pa-beat .beat-call strong { color: var(--pa-gold); }
+.pa-beat .beat-bark { opacity: 0; }
+.pa-beat.beat-yapping .beat-bark { opacity: 1; }
+.pa-beat.beat-still { --runway: 6px; }
+@media (prefers-reduced-motion: no-preference) {
+  .pa-beat:not(.beat-still) :is(.beat-yap,.beat-pip) { transform-box: fill-box; transform-origin: 50% 95%; transition: transform .18s ease-out; }
+  .pa-beat.beat-left:not(.beat-still) .beat-yap { transform: translateY(-4px) rotate(-8deg); }
+  .pa-beat:not(.beat-still,.beat-left) .beat-pip { transform: translateY(-8px) rotate(10deg); }
+  .pa-beat:not(.beat-still,.beat-left) .beat-yap { transform: rotate(6deg); }
+  .pa-beat.beat-left:not(.beat-still) .beat-pip { transform: rotate(-8deg); }
+}
+@media (max-height: 620px) {
+  .pa-beat { gap: 7px; --runway: 40px; }
+  .pa-beat .beat-cast { height: 82px; }
+}
+@media (max-height: 460px) and (orientation: landscape) {
+  .pa-beat { width: min(100%, 670px); grid-template-columns: 35% 1fr; }
+  .pa-beat .beat-cast { grid-column: 1; grid-row: 3; align-self: center; }
+  .pa-beat .beat-pads { grid-column: 2; grid-row: 3; }
+  .pa-beat :is(.beat-steps,.beat-hud,.beat-call) { grid-column: 1 / -1; }
+}
+@media (forced-colors: active) {
+  .pa-beat .beat-pads .beat-on { outline: 4px double Highlight; }
+  .pa-beat .beat-pads .beat-on svg { color: Highlight; }
+}
