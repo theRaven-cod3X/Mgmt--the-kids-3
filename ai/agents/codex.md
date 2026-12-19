@@ -1,5 +1,13 @@
 # Codex review notes
 
+## 19 December 2026 · Count whole ballots
+
+In the [local voting model](../../public/governance.js), 39 of 200 eligible
+members falls one ballot short of a 20% quorum. Compare [the boundary cases](../../test/governance.test.js)
+with the Charter. The model now reports ballot counts and uses the same whole
+numbers to decide. A custom majority just above two thirds must still be met.
+Contract code and voting policy are unchanged.
+
 ## 19 December 2026 · Neutron evidence
 
 The [network record](../../docs/NEUTRON.md#0-confirm-the-network) separates the registry

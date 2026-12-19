@@ -153,7 +153,7 @@ export function changeRules(rules, changes) {
       const kinds = /** @type {Record<string, unknown>} */ (value);
       for (const [kind, share] of Object.entries(kinds || {})) {
         const range = VOTE_BOUNDS[/** @type {Majority} */ (kind)]?.[key];
-        if (!range || typeof share !== 'number' || share < range[0] || share > range[1]) throw new Error(`${key} for ${kind} must be between ${range?.[0]} and ${range?.[1]}.`);
+        if (!range || typeof share !== 'number' || !Number.isFinite(share) || share < range[0] || share > range[1]) throw new Error(`${key} for ${kind} must be between ${range?.[0]} and ${range?.[1]}.`);
         next[key][/** @type {Majority} */ (kind)] = share;
       }
       continue;
@@ -312,6 +312,22 @@ export function executionAt(kind, countedAt, rules = RULES) {
 }
 
 /**
+ * How many whole ballots meet a share? The Charter's two thirds is a fraction.
+ * Other approved shares are decimals between 0.05 and 0.8. Count them as written
+ * so, for example, 14% of 100 cannot round up to a requirement of 15.
+ * @param {number} total @param {number} share @param {[number, number]} bounds @param {boolean} [strict]
+ */
+function ballotsNeeded(total, share, bounds, strict = false) {
+  if (!Number.isFinite(share) || share < bounds[0] || share > bounds[1]) throw new Error('Voting share outside the approved bounds.');
+  const decimals = String(share).split('.')[1];
+  const [numerator, denominator] = share === 2 / 3
+    ? [2n, 3n] : [BigInt(decimals), 10n ** BigInt(decimals.length)];
+  const scaled = BigInt(total) * numerator;
+  // Ordinary decisions need more than the given share. All other cutoffs include equality.
+  return Number(strict ? scaled / denominator + 1n : (scaled + denominator - 1n) / denominator);
+}
+
+/**
  * Counts a vote of the Assembly. Every member's ballot weighs one, the Founder's and the senators' too.
  * Abstaining counts towards the quorum, not towards the majority.
  * @param {ProposalKind} kind @param {{ yes: number, no: number, abstain?: number }} votes @param {number} members
@@ -322,16 +338,27 @@ export function tally(kind, votes, members, rules = RULES) {
   const need = MAJORITY_OF[kind];
   if (!need) throw new Error(`Unknown kind of proposal: ${kind}`);
   const { yes, no, abstain = 0 } = votes;
-  for (const n of [yes, no, abstain, members]) if (!Number.isInteger(n) || n < 0) throw new Error('Votes and members are whole numbers.');
-  if (yes + no + abstain > members) throw new Error('More ballots than members.');
-  const turnout = members ? (yes + no + abstain) / members : 0;
-  const quorumMet = turnout >= rules.quorum[need];
-  const yesShare = yes + no ? yes / (yes + no) : 0;
-  // "more than half" for ordinary votes; "at least two thirds" for the Charter and recalls
-  const majority = need === 'ordinary' ? yesShare > rules.majority.ordinary : yesShare >= rules.majority[need] - 1e-12;
-  const passed = quorumMet && majority;
-  const why = !quorumMet ? `Too few took part: ${Math.round(turnout * 100)}% of members, ${Math.round(rules.quorum[need] * 100)}% needed.`
-    : !majority ? `Not enough yes: ${Math.round(yesShare * 100)}% of those who chose.` : 'Adopted.';
+  for (const n of [yes, no, abstain, members]) if (!Number.isSafeInteger(n) || n < 0) throw new Error('Votes and members must be safe whole numbers.');
+  const decisive = yes + no;
+  const ballots = decisive + abstain;
+  if (ballots > members) throw new Error('More ballots than members.');
+  const minimum = ballotsNeeded(members, rules.quorum[need], VOTE_BOUNDS[need].quorum);
+  const support = ballotsNeeded(decisive, rules.majority[need], VOTE_BOUNDS[need].majority, need === 'ordinary');
+  const quorumMet = members > 0 && ballots >= minimum;
+  const passed = quorumMet && decisive > 0 && yes >= support;
+  // Ratios remain available for display. Only counts decide the result.
+  const turnout = members ? ballots / members : 0;
+  const yesShare = decisive ? yes / decisive : 0;
+  let why = 'Adopted.';
+  if (!members) why = 'No eligible members.';
+  else if (!quorumMet) {
+    const count = members === 1 ? 'The only eligible member did not vote.' : `${ballots} of ${members} eligible members voted.`;
+    why = `${count} Quorum required ${minimum} ${minimum === 1 ? 'ballot' : 'ballots'}.`;
+  } else if (!decisive) why = 'No yes or no votes.';
+  else if (!passed) {
+    why = decisive === 1 ? 'The only decisive ballot was no. The motion needed 1 yes vote.'
+      : `${yes} of ${decisive} decisive ballots were yes. The motion needed ${support}.`;
+  }
   return { passed, turnout, quorumMet, yesShare, why };
 }
 
