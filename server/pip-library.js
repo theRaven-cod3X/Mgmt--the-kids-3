@@ -3,6 +3,7 @@ import { readFile, realpath, stat } from 'node:fs/promises';
 import { isAbsolute, sep } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import { PIP_FAQ } from '../public/pip-chat.js';
+import { PIP_GAME_TIPS } from '../public/pip-game-tips.js';
 import { createFirestoreClient } from './firestore-rest.js';
 
 const ids = new Set(['name', 'beep', 'rules', 'teams', 'life']);
@@ -25,6 +26,11 @@ const reviewed = [
   talkCopy('life', 'teens-life', 'teens-name'),
 ].map(entry => Object.freeze({ schema: 1, ...entry }));
 export const PIP_SEED_IDS = Object.freeze(reviewed.map(entry => entry.id));
+// Only the opt-in operator seed may create guide records. Never add them to the
+// chat lookup, automatic remember path or narrator suggestion vocabulary.
+const withGames = [...reviewed, ...PIP_GAME_TIPS.map(({ id, question, answer, next }) =>
+  Object.freeze({ schema: 1, id, question, answer, next }))];
+export const PIP_EXTENDED_SEED_IDS = Object.freeze(withGames.map(entry => entry.id));
 export const PIP_SEED_PROJECT = 'pip-the-bot-dbd88';
 
 /**
@@ -102,9 +108,10 @@ export async function createPipLibrary(client, expectedDatabase) {
 
   // Stop the whole seed on a mismatched record. Stage only missing entries
   // and create them atomically, guarded even when another operator wins a race after the reads.
-  async function missingEntries() {
+  /** @param {typeof reviewed} selection */
+  async function missingEntries(selection) {
     const missing = [];
-    for (const data of reviewed) {
+    for (const data of selection) {
       const path = `faq/${data.id}`;
       const doc = await client.get(path).catch(() => { throw new Error('Could not verify the reviewed FAQs.'); });
       if (doc === null) missing.push({ path, set: data, exists: false });
@@ -114,16 +121,17 @@ export async function createPipLibrary(client, expectedDatabase) {
     }
     return missing;
   }
-  /** @param {{ apply?: boolean }} [options] */
-  async function seed({ apply = false } = {}) {
+  /** @param {{ apply?: boolean, includeGames?: boolean }} [options] */
+  async function seed({ apply = false, includeGames = false } = {}) {
     if (expectedDatabase !== `projects/${PIP_SEED_PROJECT}/databases/pip-memory`) {
       throw new Error('Only the dedicated Pip database can receive the reviewed FAQs.');
     }
-    const missing = await missingEntries();
+    const selection = includeGames === true ? withGames : reviewed;
+    const missing = await missingEntries(selection);
     if (apply !== true || missing.length === 0) return { missing: missing.length, created: 0 };
     try { await client.commit(missing); }
     catch { throw new Error('Could not confirm FAQ creation. Check for concurrent changes before retrying.'); }
-    if ((await missingEntries()).length) throw new Error('FAQ verification after creation failed.');
+    if ((await missingEntries(selection)).length) throw new Error('FAQ verification after creation failed.');
     return { missing: 0, created: missing.length };
   }
   return { lookup, remember, suggest, narrate, seed };

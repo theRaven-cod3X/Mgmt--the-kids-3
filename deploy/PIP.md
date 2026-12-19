@@ -36,19 +36,48 @@ release. Use one game process with persistent `office.db`. These checks require 
 
 3. A missing count returns a nonzero exit. Continue only on a verified target with missing records
    and approved write access. Stop on any conflict or error. The seed creates missing documents in
-   one conditional commit, verifies all nine and refuses to replace existing content.
+   one conditional commit, verifies all selected records and refuses to replace existing content.
 
    ```sh
    node scripts/pip-faq.mjs --apply
    node scripts/pip-faq.mjs --check
    ```
 
-Expect nine verified records in `faq`, five game entries and two per youth page. Some approved
+The default selection covers nine records in `faq`, five game entries and two per youth page. Some approved
 answers recur across age groups. The youth pages continue to work from their own files. The narrator
 may change the next question for an adult topic in `suggestions` using reviewed IDs only. New text
 requires editorial review and translations. The server serves fixed answers immediately and refreshes
 suggestions in the background. No account data, wallet details, visitor text or model drafts belong
 in this database. Leave the three `PIP_MEMORY_*` entries unset for local answers without Firestore.
+
+### Optional arcade and invitation guide
+
+The adult Invite page serves [nine English questions](../public/pip-game-tips.js) directly from
+the app. Five explain the arcade games. Four cover public links, invitations for one adult,
+offline play and privacy. The guide works offline. Opening it does not write to Firebase or send
+Pip a message. The translated chat, narrator and youth pages keep their existing question sets.
+
+To include the guide in the operator seed, review the exact release text and use the same
+protected settings and checks above. The first command is offline. The second only reads.
+
+```sh
+node scripts/pip-faq.mjs --include-games
+node scripts/pip-faq.mjs --include-games --check
+```
+
+An installation with the original nine intact should report 9 of 18 verified and 9 missing.
+After content and write approval, create only the missing records and check the same selection.
+
+```sh
+node scripts/pip-faq.mjs --include-games --apply
+node scripts/pip-faq.mjs --include-games --check
+```
+
+Expect 18 verified and none missing. Running the same approved seed again creates zero records.
+A conflicting original or guide entry stops the whole batch. If another writer creates a missing
+entry first, run the read-only check again and review any difference. Never delete or replace
+records to force the check to pass. Invitation codes, player numbers, scores and game moves do
+not belong in Pip’s memory.
 
 ## Verify the testnet grant
 

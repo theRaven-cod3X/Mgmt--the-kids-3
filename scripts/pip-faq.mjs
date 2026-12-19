@@ -1,14 +1,18 @@
 // Operator command only. No arguments means no credentials, no Firestore connection and no writes.
-import { openPipLibrary, PIP_SEED_IDS, PIP_SEED_PROJECT } from '../server/pip-library.js';
+import { openPipLibrary, PIP_EXTENDED_SEED_IDS, PIP_SEED_IDS, PIP_SEED_PROJECT } from '../server/pip-library.js';
 
-const usage = 'Run node scripts/pip-faq.mjs for the offline plan, --check to read or --apply to create missing reviewed FAQs.';
+const usage = 'Run node scripts/pip-faq.mjs for the offline plan, --check to read or --apply to create missing reviewed FAQs. Add --include-games for the arcade and invitation guide.';
 let problem = usage;
 
 async function main() {
-  const args = process.argv.slice(2);
+  const flags = process.argv.slice(2);
+  if (new Set(flags).size !== flags.length) throw new Error();
+  const includeGames = flags.includes('--include-games');
+  const args = flags.filter(flag => flag !== '--include-games');
+  const ids = includeGames ? PIP_EXTENDED_SEED_IDS : PIP_SEED_IDS;
   if (!args.length) {
-    console.log(`Offline plan for ${PIP_SEED_PROJECT}/pip-memory. ${PIP_SEED_IDS.length} reviewed documents in faq. No updates or deletions.`);
-    console.log(PIP_SEED_IDS.join(', '));
+    console.log(`Offline plan for ${PIP_SEED_PROJECT}/pip-memory. ${ids.length} reviewed documents in faq. No updates or deletions.`);
+    console.log(ids.join(', '));
     console.log(usage);
     return;
   }
@@ -23,8 +27,8 @@ async function main() {
   const library = await openPipLibrary(env);
   if (!library) throw new Error();
   problem = 'Could not verify every reviewed FAQ. Check database access, mismatched records or concurrent changes. Never overwrite an existing entry.';
-  const { missing, created } = await library.seed({ apply });
-  console.log(`Verified ${PIP_SEED_IDS.length - missing} of ${PIP_SEED_IDS.length} reviewed FAQs. Created ${created}. Missing ${missing}.`);
+  const { missing, created } = await library.seed({ apply, includeGames });
+  console.log(`Verified ${ids.length - missing} of ${ids.length} reviewed FAQs. Created ${created}. Missing ${missing}.`);
   if (missing) process.exitCode = 1;
 }
 

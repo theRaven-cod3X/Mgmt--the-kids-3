@@ -6,8 +6,10 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Sign } from 'node:crypto';
-import { PIP_FAQ } from '../public/pip-chat.js';
-import { createPipLibrary, openPipLibrary, PIP_SEED_IDS } from '../server/pip-library.js';
+import { PIP_FAQ, pipTopic, preparedQuestion } from '../public/pip-chat.js';
+import { PIP_GAME_TIPS, pipGameTip } from '../public/pip-game-tips.js';
+import { EXTRA } from '../public/arcade-rules.js';
+import { createPipLibrary, openPipLibrary, PIP_EXTENDED_SEED_IDS, PIP_SEED_IDS } from '../server/pip-library.js';
 import { memoryFirestore } from './support/fake-firestore.js';
 
 const config = {
@@ -181,11 +183,90 @@ test('the offline plan and invalid seed arguments never request credentials or e
   assert.equal(plan.status, 0);
   assert.match(plan.stdout, /Offline plan.*9 reviewed documents/);
   assert.doesNotMatch(plan.stdout, /private-fixture/);
-  for (const args of [['--apply'], ['--check'], ['--apply', '--check'], ['--apply', 'private-fixture']]) {
+  const extended = run('--include-games');
+  assert.equal(extended.status, 0);
+  assert.match(extended.stdout, /Offline plan.*18 reviewed documents/);
+  assert.ok(extended.stdout.includes(PIP_EXTENDED_SEED_IDS.join(', ')));
+  assert.doesNotMatch(extended.stdout, /private-fixture/);
+  for (const args of [['--apply'], ['--check'], ['--apply', '--check'], ['--apply', 'private-fixture'],
+    ['--include-games', '--include-games'], ['--include-games', '--check', '--apply'],
+    ['--include-games', '--apply'], ['--check', '--include-games'], ['--include-games', 'private-fixture']]) {
     const attempt = run(...args);
     assert.equal(attempt.status, 1);
     assert.doesNotMatch(attempt.stdout + attempt.stderr, /private-fixture/);
   }
+});
+
+test('the offline invitation guide covers each arcade game and stays outside chat and narrator writes', async t => {
+  const ids = [...EXTRA.map(game => 'arcade-' + game), 'invite-public', 'invite-private', 'invite-offline', 'invite-privacy'];
+  assert.ok(Object.isFrozen(PIP_GAME_TIPS));
+  assert.deepEqual(PIP_GAME_TIPS.map(tip => tip.id), ids);
+  assert.deepEqual(PIP_EXTENDED_SEED_IDS, [...PIP_SEED_IDS, ...ids]);
+  assert.equal(new Set(PIP_EXTENDED_SEED_IDS).size, 18);
+  const client = seedClient(), library = await createPipLibrary(client, seedTarget);
+  const get = t.mock.method(client, 'get'), commit = t.mock.method(client, 'commit');
+  for (const [i, tip] of PIP_GAME_TIPS.entries()) {
+    assert.ok(Object.isFrozen(tip));
+    assert.deepEqual(Object.keys(tip).sort(), ['answer','id','next','question']);
+    assert.match(tip.question, /\?$/);
+    assert.ok(tip.answer.length > 0 && tip.answer.length <= 400);
+    assert.equal(pipGameTip(tip.id), tip);
+    assert.equal(tip.next, ids[(i + 1) % ids.length]);
+    assert.equal(pipTopic(tip.id), undefined);
+    assert.equal(preparedQuestion(tip.question), undefined);
+    assert.equal(await library.lookup(tip.id), null);
+    assert.equal(await library.suggest(tip.id), null);
+    await library.remember(tip.id);
+    await library.narrate(tip.id, 'name');
+    await library.narrate('name', tip.id);
+  }
+  assert.match(pipGameTip('invite-private').answer, /once within 24 hours/);
+  assert.match(pipGameTip('invite-offline').answer, /Anyone who knows that code/);
+  assert.match(pipGameTip('invite-privacy').answer, /Sharing a score is a separate choice/);
+  for (const id of ['name', 'kids-music', '../invite-private', {}, null]) assert.equal(pipGameTip(id), undefined);
+  assert.equal(get.mock.callCount() + commit.mock.callCount(), 0);
+});
+
+test('opting in on an existing nine-record database creates only missing guide entries, once', async t => {
+  const client = seedClient(), library = await createPipLibrary(client, seedTarget);
+  await library.seed({ apply: true });
+  const original = structuredClone(client.docs);
+  assert.equal(original.size, 9);
+  const commit = t.mock.method(client, 'commit');
+  const extend = { includeGames: true, apply: true };
+  await assert.rejects((await createPipLibrary(fake())).seed(extend), /dedicated/);
+  assert.deepEqual(await library.seed({ includeGames: true }), { missing: 9, created: 0 });
+  assert.deepEqual(await library.seed({ apply: true }), { missing: 0, created: 0 });
+  assert.equal(commit.mock.callCount(), 0);
+  assert.deepEqual(await library.seed(extend), { missing: 0, created: 9 });
+  assert.equal(client.docs.size, 18);
+  assert.deepEqual(commit.mock.calls[0].arguments[0], PIP_GAME_TIPS.map(tip =>
+    ({ path: 'faq/' + tip.id, set: { schema: 1, ...tip }, exists: false })));
+  for (const [path, data] of original) assert.deepEqual(client.docs.get(path), data);
+  const reopened = await createPipLibrary(client, seedTarget);
+  assert.deepEqual(await reopened.seed(extend), { missing: 0, created: 0 });
+  assert.equal(commit.mock.callCount(), 1);
+  client.docs.delete('faq/invite-offline');
+  assert.deepEqual(await reopened.seed(extend), { missing: 0, created: 1 });
+  assert.deepEqual(commit.mock.calls[1].arguments[0].map(w => w.path), ['faq/invite-offline']);
+});
+
+test('a conflict in either set or a concurrent guide creation stops the entire extended seed', async t => {
+  const client = seedClient(), library = await createPipLibrary(client, seedTarget);
+  const extend = { includeGames: true, apply: true }, changed = { schema: 1, answer: 'different' };
+  for (const path of ['faq/teens-name', 'faq/invite-privacy']) {
+    client.docs.set(path, changed);
+    await assert.rejects(library.seed(extend), /No replacement/);
+    assert.deepEqual([...client.docs], [[path, changed]]);
+    client.docs.clear();
+  }
+  const commit = client.commit.bind(client);
+  t.mock.method(client, 'commit', async writes => {
+    client.docs.set('faq/arcade-beat', changed);
+    await commit(writes);
+  });
+  await assert.rejects(library.seed(extend), /concurrent changes/);
+  assert.deepEqual([...client.docs], [['faq/arcade-beat', changed]]);
 });
 
 test('the reviewed seed keeps four local questions separate from the five adult topics', async t => {
