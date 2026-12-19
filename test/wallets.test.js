@@ -7,7 +7,7 @@ import { describe, test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
 import { createHash, createHmac, createPrivateKey, createPublicKey, verify as cryptoVerify } from 'node:crypto';
-import { cpSync, existsSync, mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { chmodSync, cpSync, existsSync, mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { hostname, tmpdir } from 'node:os';
 import net from 'node:net';
 import path from 'node:path';
@@ -123,7 +123,10 @@ describe('offline wallets (tools/wallets)', { skip }, () => {
   test('a changed word list is refused before anything else', () => {
     const copy = path.join(dir, 'tampered');
     cpSync(path.join(TOOLS, 'wallets'), path.join(copy, 'wallets'), { recursive: true, filter: (p) => !p.includes('__pycache__') });
+    // cpSync preserves read-only modes from a release archive. Only the disposable copy changes.
+    chmodSync(path.join(copy, 'wallets'), 0o700);
     const list = path.join(copy, 'wallets', 'bip39-english.txt');
+    chmodSync(list, 0o600);
     writeFileSync(list, readFileSync(list, 'utf8').replace('abandon\nability\n', 'ability\nabandon\n'));
     const r = run(['selftest'], { tool: path.join(copy, 'wallets', 'wallets.py') });
     assert.equal(r.status, 2);
