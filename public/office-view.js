@@ -1,0 +1,27 @@
+// An adult desk can display fewer fields than the role is allowed to read.
+// The server checks the current role on every call, including the two totals.
+const titles = Object.freeze({
+  owner: 'Owner', viewer: 'Viewer', funder: 'Funder', member: 'Member',
+});
+
+/** @param {unknown} role */
+export function officeView(role) {
+  if (typeof role !== 'string' || !Object.hasOwn(titles, role)) return null;
+  return {
+    title: titles[/** @type {keyof titles} */ (role)],
+    summary: role === 'owner' || role === 'viewer',
+    spending: role === 'owner' || role === 'funder',
+    directory: role === 'owner',
+  };
+}
+
+/** A small group is withheld. Keep zero visibly distinct from that state.
+ * @param {Record<string, unknown>} data */
+export function officeCounts(data) {
+  const { games, members } = data;
+  if (Object.keys(data).length !== 2 || typeof games !== 'number' || !Number.isSafeInteger(games) || games < 0 ||
+      (members !== null && (typeof members !== 'number' || !Number.isSafeInteger(members) || members < 0))) {
+    throw Error('Could not confirm the two counts.');
+  }
+  return { games: games.toLocaleString('en'), members: members === null ? 'Small group' : members.toLocaleString('en') };
+}

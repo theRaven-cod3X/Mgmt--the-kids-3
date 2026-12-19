@@ -1,5 +1,5 @@
-// The back office's analytics (server/analytics.js, GET /api/office/analytics): the owner and the viewers he named
-// read counts, never a person; a viewer reads nothing else; small counts about people are hidden.
+// Office analytics include counts, published DAO wallets and addresses that opted into public badges.
+// Small positive counts about people stay hidden. The owner alone can open the private directory and export.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
@@ -8,6 +8,7 @@ import { buildAnalytics, shown, FOUNDING_TERM } from '../server/analytics.js';
 import { createOffice } from '../server/office.js';
 import { createServer } from '../server/server.js';
 import { createSqliteStore } from '../server/storage/sqlite.js';
+import { encode } from '../public/bech32.js';
 import { GENESIS, founderShare } from '../public/economy.js';
 
 function ethWallet() {
@@ -20,9 +21,9 @@ function ethWallet() {
 async function officeServer(options) {
   const store = createSqliteStore({ dbPath: ':memory:' });
   const server = createServer({ store, pipWriter: null, pipChat: null, nicknames: undefined, ...options });
-  await new Promise((resolve) => server.listen(0, () => resolve(null)));
-  const base = `http://localhost:${/** @type {import('node:net').AddressInfo} */ (server.address()).port}/api`;
-  const call = async (/** @type {string} */ method, /** @type {string} */ p, /** @type {unknown} */ body, /** @type {string} */ token) => {
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', () => resolve(null)));
+  const base = `http://127.0.0.1:${/** @type {import('node:net').AddressInfo} */ (server.address()).port}/api`;
+  const call = async (/** @type {string} */ method, /** @type {string} */ p, /** @type {unknown} */ body = undefined, /** @type {string} */ token = '') => {
     const r = await fetch(base + p, { method, headers: token ? { authorization: `Bearer ${token}` } : {}, body: body === undefined ? undefined : JSON.stringify(body) });
     const text = await r.text();
     return { status: r.status, body: text ? JSON.parse(text) : null };
@@ -63,14 +64,14 @@ test('analytics: worlds as they are, people only from five up, the dukát from t
   assert.equal(a.token.founder.vestingStart, FOUNDING_TERM.start);
   assert.equal(a.chain.enabled, false);
   assert.equal(a.token.onChain, false);
-  // Nothing in it is a person: no handle, no network address, and only the shown badge's address.
+  // No handle or network address. Only the opted-in holder's wallet appears here.
   const text = JSON.stringify(a);
   assert.doesNotMatch(text, /Owl|Fox|cosmos1later|cosmos1member[12]/);
   assert.doesNotMatch(text, /\b\d{1,3}(\.\d{1,3}){3}\b/);
   office.close();
 });
 
-test('GET /api/office/analytics: the owner and viewers read it; a viewer reads nothing else; members and strangers nothing', async () => {
+test('office viewers can read analytics and manage their own session and badges', async () => {
   const owner = ethWallet(), viewer = ethWallet(), stranger = ethWallet();
   const t = await officeServer({ owners: [owner.address], viewers: [viewer.address], officeDomain: 'gameoflife.digital' });
   try {
@@ -87,11 +88,92 @@ test('GET /api/office/analytics: the owner and viewers read it; a viewer reads n
     assert.equal(theirs.status, 200);
     assert.equal(theirs.body.game.ledger.length, 30);
     assert.equal((await t.call('GET', '/office/analytics?days=9999', undefined, v.token)).body.game.ledger.length, 90, 'at most 90 days');
-    // A viewer reads, and only reads: no money details, no wallets, no postcards, no tags given, no export.
+    // Viewer access excludes the private directory, detailed calls, grants and exports.
     for (const p of ['/office/money', '/office/calls', '/office/wallets', '/office/postcards', '/office/export', '/office/mints']) {
       assert.equal((await t.call('GET', p, undefined, v.token)).status, 403, p);
     }
     assert.equal((await t.call('PUT', `/office/wallets/${stranger.address}/tags/funder`, {}, v.token)).status, 403);
     assert.equal((await t.call('GET', '/office/me', undefined, v.token)).body.role, 'viewer');
+    assert.equal((await t.call('PUT', '/office/badges', { show: true }, v.token)).status, 200);
+    assert.equal((await t.call('GET', '/office/me', undefined, v.token)).body.badgesPublic, true);
+    assert.equal((await t.call('DELETE', '/office/session', undefined, v.token)).status, 204);
+    assert.equal((await t.call('GET', '/office/analytics', undefined, v.token)).status, 401);
+    assert.equal((await t.call('GET', '/office/analytics/summary', undefined, v.token)).status, 401);
+  } finally { await t.close(); }
+});
+
+test('the office summary gives only game and protected member counts to the owner and viewer', async () => {
+  const owner = ethWallet(), viewer = ethWallet(), funder = ethWallet();
+  const t = await officeServer({ owners: [owner.address], viewers: [viewer.address], officeDomain: 'gameoflife.digital', minGroup: 2 });
+  const path = '/office/analytics/summary';
+  try {
+    assert.equal((await t.call('GET', path)).status, 401);
+    const o = (await t.signIn(owner)).body, v = (await t.signIn(viewer)).body;
+    const totals = async (/** @type {number} */ games, /** @type {number | null} */ members) => {
+      for (const token of [o.token, v.token]) {
+        assert.deepEqual(await t.call('GET', path, undefined, token), { status: 200, body: { games, members } });
+      }
+    };
+    await totals(0, 0);
+    const game = { small: '11000000'.repeat(2) + '0'.repeat(48), big: '0'.repeat(256), guess: 'lives' };
+    assert.equal((await t.call('POST', '/mosaics', game)).status, 201);
+    const profile = (/** @type {number} */ i) => ({ address: encode('cosmos', Array(32).fill(i)), handle: `Owl ${i}`, name: null, publicKey: 'x', joinedAt: '2027-05-01T00:00:00.000Z' });
+    const first = profile(1);
+    await t.store.saveProfile(first);
+    await totals(1, null);
+    assert.deepEqual((await t.call('GET', path + '?days=1&minGroup=1', undefined, v.token)).body, { games: 1, members: null });
+    await t.store.saveProfile(profile(2));
+    await totals(1, 2);
+
+    const wallet = `/office/wallets/${funder.address}`;
+    assert.equal((await t.call('PUT', wallet + '/tags/funder', {}, o.token)).status, 200);
+    assert.equal((await t.call('PUT', wallet + '/link', { linked: first.address }, o.token)).status, 200);
+    const f = (await t.signIn(funder)).body;
+    assert.equal(f.role, 'funder');
+    assert.equal((await t.call('GET', path, undefined, f.token)).status, 403);
+  } finally { await t.close(); }
+});
+
+test('badge consent controls which member addresses the owner and viewer see in analytics', async () => {
+  const owner = ethWallet(), viewer = ethWallet(), member = ethWallet();
+  const holder = member.address.toLowerCase(), hidden = ethWallet().address.toLowerCase();
+  const t = await officeServer({ owners: [owner.address], viewers: [viewer.address], officeDomain: 'gameoflife.digital' });
+  try {
+    const o = (await t.signIn(owner)).body, v = (await t.signIn(viewer)).body;
+    for (const address of [holder, hidden]) {
+      assert.equal((await t.call('PUT', `/office/wallets/${address}/tags/community`, {}, o.token)).status, 200);
+    }
+    const directory = await t.call('GET', '/office/wallets', undefined, o.token);
+    assert.equal(directory.status, 200);
+    assert.ok(directory.body.wallets.some((/** @type {{ address: string }} */ w) => w.address === hidden));
+    const m = (await t.signIn(member)).body;
+    assert.equal(m.role, 'member');
+    assert.equal((await t.call('GET', '/office/analytics', undefined, m.token)).status, 403);
+    assert.equal((await t.call('GET', '/office/analytics/summary', undefined, m.token)).status, 403);
+
+    const checkVisibility = async (/** @type {boolean} */ show) => {
+      const badge = await t.call('GET', `/dao/badges/${holder}`);
+      assert.equal(badge.status, show ? 200 : 404);
+      if (show) assert.equal(badge.body.wallet, holder);
+      assert.equal((await t.call('GET', `/dao/badges/${hidden}`)).status, 404);
+      const exported = await t.call('GET', '/office/export', undefined, o.token);
+      assert.equal(exported.status, 200);
+      assert.deepEqual(exported.body.badges, show ? [badge.body] : []);
+      for (const { token } of [o, v]) {
+        const stats = await t.call('GET', '/office/analytics', undefined, token);
+        assert.equal(stats.status, 200);
+        assert.equal(stats.body.dao.tags.community, null, 'small counts stay hidden even with a public badge');
+        assert.deepEqual(stats.body.dao.badgesShown, show ? [holder] : []);
+        const text = JSON.stringify(stats.body).toLowerCase();
+        assert.equal(text.includes(hidden), false);
+        assert.equal(text.includes(holder), show);
+        assert.deepEqual(await t.call('GET', '/office/analytics/summary', undefined, token), { status: 200, body: { games: 0, members: 0 } });
+      }
+    };
+    await checkVisibility(false);
+    for (const show of [true, false]) {
+      assert.equal((await t.call('PUT', '/office/badges', { show }, m.token)).status, 200);
+      await checkVisibility(show);
+    }
   } finally { await t.close(); }
 });
