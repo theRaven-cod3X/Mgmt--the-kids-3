@@ -28,8 +28,8 @@ Until those services open, GitHub Issues provides forms for bugs, translations a
 | Page | Where | Behaviour |
 | --- | --- | --- |
 | Community (adults' site) | `public/community.html` | Two cards. While `COMMUNITY_OPEN` is `false` (`public/config.js`) they say *opening soon* and link nowhere; then straight links to the forum and the wiki. |
-| Community (Pip’s places) | `playground/community.html` | The garden and workshop offer local talk prompts. The guardian’s question currently ends at *opening soon*. Once enabled, the links lead to Mars for a separate choice. |
-| Community (Mars) | `crossroads/community.html` | The same, with *Back to Mars*. |
+| Community (Pip’s places) | `playground/community.html` | Local talk cards and idea boxes. No adult forum entry, account or upload. |
+| Community (Mars) | `crossroads/community.html` | The guardian question leads to an availability notice. Future shortcuts still require an explicit choice on Mars. |
 | *Pip's games*, in the game | `public/app.js` (`games`) | A community card for adult players only, when `COMMUNITY_OPEN` is true. |
 
 ## Planned adult journey

@@ -1,14 +1,10 @@
-// Pip's community page, on every one of Pip's sites. The community itself (a forum and a wiki, where the Charter
-// lives) is for adults, so on these pages this question is a pause for a grown-up. It proves no age.
-// Even once open, both links lead to Mars, where the grown-up must choose a path. Nothing is kept and nothing is sent: the answer is checked here and forgotten.
-// One file, copied as it is into crossroads/ and playground/ (test/community-pages.test.js checks the copies).
-//
-// OPEN: false until the forum and the wiki really run (the owner switches them on, deploy/community-setup.sh). While
-// it is false the gate still asks its question, and the right answer says that the two places are opening soon, with
-// no link to anywhere. Set it to true, here and in the other copy, and the right answer opens the two doors again.
+// The guardian question is a pause on the public crossroads, never proof of age.
+// Keep the two source copies identical. Youth sites render their own local talk cards.
+// Even if this module is reused on another host, it cannot render adult shortcuts there.
+// OPEN stays false until both community services pass review.
 export const OPEN = false;
 
-export const COMMUNITY = Object.freeze({ forum: 'https://malign.io/#adults-talk', wiki: 'https://malign.io/#adults-community' });
+export const COMMUNITY = Object.freeze({ forum: 'https://malign.io/#adults-talk', wiki: 'https://malign.io/#adults-guide' });
 
 // Questions in words, so reading and multiplying are both needed. The right answer is always one of three.
 /** @type {readonly { ask: string, answers: readonly string[], right: number }[]} */
@@ -20,6 +16,13 @@ export const GATE = Object.freeze([
 
 /** What the right answer opens: the two doors, or, until they run, a line saying they are coming. @param {HTMLElement} box */
 function doors(box) {
+  const host = box.ownerDocument?.location?.hostname;
+  if (host !== 'malign.io' && host !== 'www.malign.io') {
+    const local = Object.assign(document.createElement('p'), { className: 'gate-soon', tabIndex: -1, textContent: 'Pick a question to discuss with someone beside you.' });
+    box.replaceChildren(local);
+    local.focus();
+    return;
+  }
   if (!OPEN) {
     const soon = Object.assign(document.createElement('p'), { className: 'gate-soon', tabIndex: -1, textContent: 'Thank you. The forum and the guide are opening soon. They will be for adults, 18 and over.' });
     box.replaceChildren(soon);
@@ -31,11 +34,13 @@ function doors(box) {
     a.append(Object.assign(document.createElement('b'), { textContent: title }), Object.assign(document.createElement('small'), { textContent: line }));
     return a;
   };
+  const message = Object.assign(document.createElement('p'), { tabIndex: -1, textContent: 'Thank you. These two places are for adults, 18 and over.' });
   box.replaceChildren(
-    Object.assign(document.createElement('p'), { textContent: 'Thank you. These two places are for adults, 18 and over.' }),
+    message,
     link(COMMUNITY.forum, 'Forum via Mars', 'Choose the adults’ path on Mars to talk about the game.'),
-    link(COMMUNITY.wiki, 'Community via Mars', 'Choose the adults’ path on Mars for the guide and the Charter.'),
+    link(COMMUNITY.wiki, 'Guide via Mars', 'Choose the adults’ path on Mars for the guide and the Charter.'),
   );
+  message.focus();
 }
 
 /** Ask the guardian's question in `box`; open the doors on the right answer. @param {HTMLElement} box @param {number} [pick] */
