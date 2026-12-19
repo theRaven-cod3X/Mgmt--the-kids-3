@@ -107,3 +107,28 @@ body.demo-body { height: auto; min-height: 100%; overflow: visible; }
 .p-crumbs ol { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; font-size: 15px; font-weight: 800; }
 .p-crumbs li + li::before { content: '›'; margin: 0 8px; opacity: 0.6; }
 .p-crumbs a { color: var(--ink); text-underline-offset: 3px; }
+
+/* With no popover support the same four links stay in reading order at the foot of the page. */
+.demo-views { position: static; align-items: center; margin-inline: auto; }
+.views .view-trigger { display: none; }
+.demo-views .views-panel { max-height: none; }
+.view-choice { position: relative; }
+.view-choice a { color: inherit; text-decoration: none; }
+.view-choice [data-section] { display: none; }
+.view-choice a::after { content: ""; position: absolute; inset: 0; border-radius: 12px; }
+.view-choice a:focus-visible::after { outline: 3px solid var(--v-sea); outline-offset: 6px; }
+html.slow .view-choice[data-mode="1"],
+#seniors:target .view-choice[data-mode="1"],
+html:not(.slow) #seniors:not(:target) .view-choice[data-mode="0"] { background: var(--v-gold); }
+html.slow .view-choice[data-mode="1"] small,
+#seniors:target .view-choice[data-mode="1"] small,
+html:not(.slow) #seniors:not(:target) .view-choice[data-mode="0"] small { color: var(--v-on-gold); }
+@supports selector(:popover-open) {
+  .demo-views { position: fixed; }
+  .views .view-trigger { display: inline-flex; }
+  .demo-views .views-panel {
+    position: fixed; margin: 0; inset: auto; inset-inline-start: max(12px, env(safe-area-inset-left));
+    bottom: calc(72px + env(safe-area-inset-bottom)); max-height: calc(100dvh - 90px - env(safe-area-inset-bottom));
+  }
+  .demo-views:has(:popover-open) .views-caret { transform: rotate(180deg); }
+}

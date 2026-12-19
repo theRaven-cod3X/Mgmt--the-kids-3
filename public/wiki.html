@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="views.css">
 <link rel="stylesheet" href="demo.css">
+<link rel="stylesheet" href="demo-topics.css">
 </head>
 <body class="demo-body" id="seniors">
 <main class="demo" id="guide">
@@ -196,19 +197,53 @@
   </footer>
 </main>
 <!-- views: written by node scripts/community-demo.mjs: the view switch, kids, teens, adults, seniors -->
-<details class="views">
-  <summary><span class="views-regular"><span aria-hidden="true">🎮</span> Adults</span><span class="views-large"><span aria-hidden="true">🫖</span> Seniors</span> <span class="views-caret" aria-hidden="true">▴</span></summary>
-  <div class="views-panel">
+<nav class="views demo-views" aria-label="Choose a view">
+  <button type="button" class="view-trigger" popovertarget="reading-views"><span class="views-regular"><span aria-hidden="true">🎮</span> Adults</span><span class="views-large"><span aria-hidden="true">🫖</span> Seniors</span> <span class="views-caret" aria-hidden="true">▴</span></button>
+  <div class="views-panel" id="reading-views" popover="auto">
     <h2>Who’s looking?</h2>
     <p>These pages are for adults, 18 and over. Switch the view, and Pip takes you to the matching page:</p>
     <ul>
       <li><a class="views-age" href="https://malign.io/map.html#kids"><span aria-hidden="true">🌱</span><b>Kids</b><small>under 13</small><span class="views-to">To their island of Pip’s map</span></a></li>
       <li><a class="views-age" href="https://malign.io/map.html#teens"><span aria-hidden="true">🔧</span><b>Teens</b><small>13 to 17</small><span class="views-to">To their island of Pip’s map</span></a></li>
-      <li><a class="views-age" href="?slow=0" data-slow="0"><span aria-hidden="true">🎮</span><b>Adults</b><small>18 and over</small><span class="views-to">Standard text</span></a></li>
-      <li><a class="views-age" href="?slow=1#seniors" data-slow="1"><span aria-hidden="true">🫖</span><b>Seniors</b><small>bigger and slower</small><span class="views-to">Larger text</span></a></li>
+      <li class="views-age view-choice" data-mode="0"><span aria-hidden="true">🎮</span><b>Adults</b><small>18 and over</small>
+        <a class="views-to" href="?slow=0" data-slow="0">Standard text</a>
+        <a class="views-to" href="?slow=0#guide" data-slow="0" data-section="guide">Standard text</a>
+        <a class="views-to" href="?slow=0#overview" data-slow="0" data-section="overview">Standard text</a>
+        <a class="views-to" href="?slow=0#game" data-slow="0" data-section="game">Standard text</a>
+        <a class="views-to" href="?slow=0#places" data-slow="0" data-section="places">Standard text</a>
+        <a class="views-to" href="?slow=0#charter" data-slow="0" data-section="charter">Standard text</a>
+        <a class="views-to" href="?slow=0#dukat" data-slow="0" data-section="dukat">Standard text</a>
+        <a class="views-to" href="?slow=0#validators" data-slow="0" data-section="validators">Standard text</a>
+        <a class="views-to" href="?slow=0#privacy" data-slow="0" data-section="privacy">Standard text</a>
+        <a class="views-to" href="?slow=0#roadmap" data-slow="0" data-section="roadmap">Standard text</a>
+        <a class="views-to" href="?slow=0#heroes" data-slow="0" data-section="heroes">Standard text</a>
+        <a class="views-to" href="?slow=0#seats" data-slow="0" data-section="seats">Standard text</a>
+        <a class="views-to" href="?slow=0#stations" data-slow="0" data-section="stations">Standard text</a>
+        <a class="views-to" href="?slow=0#community" data-slow="0" data-section="community">Standard text</a>
+        <a class="views-to" href="?slow=0#faq" data-slow="0" data-section="faq">Standard text</a>
+        <a class="views-to" href="?slow=0#glossary" data-slow="0" data-section="glossary">Standard text</a>
+      </li>
+      <li class="views-age view-choice" data-mode="1"><span aria-hidden="true">🫖</span><b>Seniors</b><small>bigger and slower</small>
+        <a class="views-to" href="?slow=1#seniors" data-slow="1">Larger text</a>
+        <a class="views-to" href="?slow=1#guide" data-slow="1" data-section="guide">Larger text</a>
+        <a class="views-to" href="?slow=1#overview" data-slow="1" data-section="overview">Larger text</a>
+        <a class="views-to" href="?slow=1#game" data-slow="1" data-section="game">Larger text</a>
+        <a class="views-to" href="?slow=1#places" data-slow="1" data-section="places">Larger text</a>
+        <a class="views-to" href="?slow=1#charter" data-slow="1" data-section="charter">Larger text</a>
+        <a class="views-to" href="?slow=1#dukat" data-slow="1" data-section="dukat">Larger text</a>
+        <a class="views-to" href="?slow=1#validators" data-slow="1" data-section="validators">Larger text</a>
+        <a class="views-to" href="?slow=1#privacy" data-slow="1" data-section="privacy">Larger text</a>
+        <a class="views-to" href="?slow=1#roadmap" data-slow="1" data-section="roadmap">Larger text</a>
+        <a class="views-to" href="?slow=1#heroes" data-slow="1" data-section="heroes">Larger text</a>
+        <a class="views-to" href="?slow=1#seats" data-slow="1" data-section="seats">Larger text</a>
+        <a class="views-to" href="?slow=1#stations" data-slow="1" data-section="stations">Larger text</a>
+        <a class="views-to" href="?slow=1#community" data-slow="1" data-section="community">Larger text</a>
+        <a class="views-to" href="?slow=1#faq" data-slow="1" data-section="faq">Larger text</a>
+        <a class="views-to" href="?slow=1#glossary" data-slow="1" data-section="glossary">Larger text</a>
+      </li>
     </ul>
   </div>
-</details>
+</nav>
 <!-- /views -->
 </body>
 </html>
