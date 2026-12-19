@@ -17,11 +17,17 @@ const pictures = {
     return '<rect width="14" height="14" rx="4" x="' + (21 + x*17) + '" y="' + (4+y*17) + '" fill="' + (on ? '#8de8b0' : '#c9ffe431') + '"/>';
   }).join('')).join('') + '<g transform="translate(79 45)"><circle r="21" fill="#fff7d9" stroke="#227056" stroke-width="3"/>' + leaf + '</g>',
 };
+/** Local artwork shared by the browser and the prerendered invitation cards.
+ * @param {string} game */
+export function coverSvg(game) {
+  return '<svg viewBox="0 0 160 90">' + shine + (pictures[game] || '') + '</svg>';
+}
+
 /** @param {string} game */
 export function cover(game) {
   const box = document.createElement('span');
   box.className = 'pa-art';
   box.setAttribute('aria-hidden', 'true');
-  box.innerHTML = '<svg viewBox="0 0 160 90">' + shine + (pictures[game] || '') + '</svg>';
+  box.innerHTML = coverSvg(game);
   return box;
 }
