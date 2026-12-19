@@ -2,12 +2,53 @@ import { byId as $, move, svg } from './launchpad.js';
 import { finalCheck } from './alignment.js';
 import { createRun } from './meteor-run.js';
 
+// Optional local chimes for passing, bumping and landing. A new flight always
+// starts silent, and leaving the dialog releases the audio device.
+/** @param {AbortSignal} signal */
+function flightSounds(signal) {
+  const sound=$('flight-sound');
+  /** @type {AudioContext | null} */
+  let audio=null;
+  function mute() {
+    sound.setAttribute('aria-pressed','false');
+    audio?.close().catch(()=>{});
+    audio=null;
+  }
+  function chime(/** @type {number[]} */ ...notes) {
+    if (!audio || document.hidden) return;
+    for (const [i,hz] of notes.entries()) {
+      const tone=audio.createOscillator(), gain=audio.createGain(), start=audio.currentTime+i*.105;
+      tone.frequency.value=hz;
+      gain.gain.setValueAtTime(0,start);
+      gain.gain.linearRampToValueAtTime(.055,start+.012);
+      gain.gain.exponentialRampToValueAtTime(.0001,start+.24);
+      tone.connect(gain).connect(audio.destination);
+      tone.start(start);
+      tone.stop(start+.25);
+    }
+  }
+  mute();
+  sound.hidden=typeof AudioContext==='undefined';
+  sound.addEventListener('click',()=>{
+    if (audio) { mute(); return; }
+    try {
+      audio=new AudioContext();
+      sound.setAttribute('aria-pressed','true');
+      chime(392,523);
+    } catch { mute(); sound.hidden=true; }
+  },{signal});
+  signal.addEventListener('abort',mute,{once:true});
+  window.addEventListener('pagehide',mute,{signal});
+  return chime;
+}
+
 // The only way out of the round is the player's chosen link or Back to Mars.
 // It never consults a URL fragment, a profile, a score table or a remote service.
 /** @param {number} index @param {string} place @param {string} href @param {boolean} still @param {() => void} back */
 export function playRound(index, place, href, still, back) {
   const box=/** @type {HTMLDialogElement} */ ($('arcade'));
   const controls=new AbortController(), options={signal:controls.signal};
+  const chime=flightSounds(controls.signal), gates=$('gates');
   const sky=$('screen'), field=$('course'), rocks=$('rocks'), ship=$('runner'), hearts=$('lives');
   const pip=$('survivor'), puff=$('bonk'), ground=$('meadow-scene'), earth=$('blue');
   const sunset=$('sunset'), dust=$('stardust');
@@ -26,12 +67,14 @@ export function playRound(index, place, href, still, back) {
   /** @type {Map<string,SVGElement>} */
   const art=new Map();
   let run=createRun(index,width), frame=0, last=0, assisted=still;
+  gates.replaceChildren(...Array.from({length:run.state.total},()=>document.createElement('i')));
   /** @type {'ready' | 'paused' | 'running' | 'ending' | 'done'} */
   let mode='ready';
 
   function score() {
     const {lives,passed,total}=run.state;
     [...hearts.children].forEach((el,i)=>el.classList.toggle('lost',i>=lives));
+    [...gates.children].forEach((el,i)=>el.classList.toggle('filled',i<passed));
     hearts.setAttribute('aria-label',lives+' of 3 hearts left');
     $('passed').textContent=passed+' / '+total;
     $('passed').setAttribute('aria-label',passed+' of '+total+' meteor groups passed');
@@ -62,6 +105,8 @@ export function playRound(index, place, href, still, back) {
 
   function finish() {
     mode='done';
+    chime(392,523,659);
+    go.classList.add('arrived');
     again.hidden=false;
     const won=run.state.status==='won';
     radio.textContent=won?'You guided the Nikolai Tesla home. Pip says thank you!':'Boing! A very bumpy landing. Pip is safe!';
@@ -69,6 +114,7 @@ export function playRound(index, place, href, still, back) {
   }
   function checkIn() {
     mode='ending';
+    box.setAttribute('aria-labelledby','check-title');
     pause.hidden=steady.hidden=flap.hidden=lanes.hidden=true;
     finalCheck(index<2,run.state.status==='crashed',controls.signal,descend);
   }
@@ -77,6 +123,7 @@ export function playRound(index, place, href, still, back) {
   // and springs out waving. A clean run gets a gentle glide to the same meadow.
   function descend() {
     const {x,y,status}=run.state, bumpy=status==='crashed';
+    box.setAttribute('aria-labelledby','game-title');
     radio.textContent=bumpy?'Pip spots a soft hill. “Hold on to your antennae!”':'Earth ahead! Pip is coming in to land.';
     go.textContent='Open '+place;
     $('shield').style.opacity='0';
@@ -116,7 +163,10 @@ export function playRound(index, place, href, still, back) {
     last=now;
     draw();
     const s=run.state;
-    if (s.lives!==before || s.passed!==cleared) score();
+    if (s.lives!==before || s.passed!==cleared) {
+      score();
+      chime(s.lives!==before?196:523);
+    }
     if (s.status!=='playing') { checkIn(); return; }
     if (s.lives!==before) radio.textContent=s.lives===2?'Bump! Two hearts left. Pip raises the shield.':'One heart left. Pip is still flying!';
     frame=requestAnimationFrame(advance);
@@ -127,7 +177,8 @@ export function playRound(index, place, href, still, back) {
     steady.hidden=true;
     pause.hidden=false;
     pause.textContent='Pause';
-    radio.textContent='Tap or press Space to boost. Fly between the meteors.';
+    flap.setAttribute('aria-label','Boost the rocket');
+    radio.textContent='Tap or press Space to climb. Dodge the meteors!';
     last=performance.now();
     frame=requestAnimationFrame(advance);
   }
@@ -137,6 +188,7 @@ export function playRound(index, place, href, still, back) {
     mode='paused';
     pause.textContent='Resume';
     callout.textContent='Paused';
+    flap.setAttribute('aria-label','Resume flight');
     callout.hidden=false;
     radio.textContent='Tap to continue when you’re ready.';
   }
@@ -164,6 +216,7 @@ export function playRound(index, place, href, still, back) {
     if (hit) s.lives--;
     else s.passed++;
     score();
+    chime(hit?196:523);
     if (!s.lives || s.passed===s.total) {
       s.status=s.lives?'won':'crashed';
       checkIn();
@@ -187,8 +240,10 @@ export function playRound(index, place, href, still, back) {
     lanes.hidden=!assisted;
     callout.hidden=false;
     callout.textContent='Tap to fly';
+    flap.setAttribute('aria-label','Tap to fly');
+    go.classList.remove('arrived');
     go.textContent='Skip to '+place;
-    radio.textContent='Tap or press Space to fly between meteors. Three hearts, three bumps.';
+    radio.textContent='Tap or press Space to climb. Dodge the meteors!';
     if (assisted) turn();
     (assisted?$('up'):flap).focus({preventScroll:true});
   }
@@ -202,6 +257,14 @@ export function playRound(index, place, href, still, back) {
   },options);
   $('up').addEventListener('click',()=>steer(true),options);
   $('down').addEventListener('click',()=>steer(false),options);
+  lanes.addEventListener('keydown',e=>{
+    if (e.key!=='ArrowUp' && e.key!=='ArrowDown') return;
+    e.preventDefault();
+    if (e.repeat) return;
+    const high=e.key==='ArrowUp';
+    $(high?'up':'down').focus({preventScroll:true});
+    steer(high);
+  },options);
   steady.addEventListener('click',()=>{ assisted=true; restart(); },options);
   pause.addEventListener('click',()=>{
     if (mode==='running') hold();
@@ -212,6 +275,7 @@ export function playRound(index, place, href, still, back) {
   box.addEventListener('cancel',e=>{ e.preventDefault(); back(); },options);
   $('return').addEventListener('click',back,options);
   again.addEventListener('click',restart,options);
+  box.setAttribute('aria-labelledby','game-title');
   box.showModal();
   restart();
   return () => {

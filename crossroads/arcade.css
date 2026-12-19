@@ -1,23 +1,48 @@
-/* A flight is entirely optional. Keep the chosen destination visible even during a rescue. */
+/* One instrument strip, a clear sky to tap and a separate row for leaving. */
 #arcade {
+  --pad: clamp(12px, 3.8vw, 26px);
+  --mint: #83EDD0;
   margin: auto; padding: 0; width: min(94vw, 880px); max-width: 100%; max-height: 98dvh;
-  background: #101E42; color: var(--ink); border: 2px solid #7693CD; border-radius: 25px;
+  background: linear-gradient(#1C3161, #101E42 65%); color: var(--ink);
+  border: 2px solid #7693CD; border-radius: 25px;
   box-shadow: 0 18px 80px #080B2ECC; overflow: auto; overscroll-behavior: contain;
 }
 #arcade::backdrop { background: #060E2DDD; }
-.cockpit, .flight-actions, #lanes { display: flex; align-items: center; justify-content: center; gap: 12px; }
-.cockpit { padding: 14px 20px; }
-.cockpit h2 { font: 600 clamp(1.05rem,3vw,1.5rem)/1.1 var(--display); margin: 0 auto 0 0; }
-#lives { display: flex; gap: 5px; }
+.cockpit, .flight-track, .flight-actions, .flight-nav, #lanes, #gates, .quiz-steps {
+  display: flex; align-items: center; gap: 10px;
+}
+.cockpit { padding: 8px var(--pad) 10px; flex-wrap: wrap; row-gap: 4px; }
+.cockpit h2 {
+  flex: 1; font: 600 clamp(1.16rem,4.9vw,1.56rem)/1.07 var(--display);
+  text-align: left; margin: 0;
+}
+#lives { display: flex; gap: 4px; }
 #lives i {
   background: #FF7979; display: block; width: 23px; height: 22px;
   clip-path: polygon(0 15%,13% 15%,13% 0,38% 0,38% 15%,62% 15%,62% 0,87% 0,87% 15%,100% 15%,100% 50%,87% 50%,87% 64%,73% 64%,73% 80%,61% 80%,61% 94%,39% 94%,39% 80%,27% 80%,27% 64%,13% 64%,13% 50%,0 50%);
 }
 #lives i.lost { background: #536891; }
-#passed { color: #FFE6A5; white-space: nowrap; font-variant-numeric: tabular-nums; }
-#screen { position: relative; margin-inline: auto;
-  max-width: min(100%, calc(var(--ratio) * 63dvh)); overflow: hidden;
-  background: radial-gradient(ellipse at 82% 50%, #315B99, transparent 70%), linear-gradient(#101943,#402E70); }
+#flight-sound {
+  display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%;
+  color: var(--soft); background: #142550; border: 1px solid #718FCC;
+}
+#flight-sound svg { width: 25px; height: 25px; }
+#flight-sound[aria-pressed=true] { color: var(--deep); background: var(--mint); }
+#flight-sound[aria-pressed=true] .muted, #flight-sound[aria-pressed=false] .playing { display: none; }
+.flight-track { width: 100%; gap: 8px; }
+.flight-track svg { width: 22px; height: 22px; fill: none; }
+.flight-track svg:last-child { width: 28px; height: 28px; }
+#passed, #stage-number { color: #FFE6A5; white-space: nowrap; font-size: .94rem; font-variant-numeric: tabular-nums; }
+#gates, .quiz-steps { gap: 5px; }
+#gates { flex: 1; }
+#gates i, .quiz-steps i { flex: 1; background: #496490; height: 7px; border-radius: 6px; }
+#gates .filled, .quiz-steps .filled { background: var(--mint); }
+
+#screen {
+  position: relative; margin-inline: auto; overflow: hidden;
+  max-width: min(100%, calc(var(--ratio) * max(185px, 98dvh - 287px)));
+  background: radial-gradient(ellipse at 82% 50%, #315B99, transparent 70%), linear-gradient(#101943,#402E70);
+}
 #course { width: 100%; height: 100%; display: block; }
 #flap {
   position: absolute; inset: 0; padding: 0; border: 0; background: transparent;
@@ -25,87 +50,123 @@
 }
 #arcade #flap:focus-visible { outline-offset: -5px; }
 #callout {
-  display: inline-block; font: 600 clamp(1.18rem,4vw,2rem)/1.2 var(--display); padding: .5em .9em;
+  position: absolute; left: 50%; top: 75%; transform: translate(-50%, -50%); white-space: nowrap;
+  font: 600 clamp(1.17rem, 3.4vw, 1.65rem)/1.2 var(--display); padding: .56em 1.1em;
   color: #122457; background: #FFD46A; border: 3px solid #0C1636; border-radius: 2rem;
   box-shadow: inset 0 3px #FFF7C8, 0 4px #0F173B;
 }
-#radio { text-wrap: balance; min-height: 1.5em; margin: .85em 1em .3em; text-align: center; color: #EFF5FF; }
-.flight-actions { flex-wrap: wrap; padding: .55em 1em 1em; }
-#lanes { width: 100%; }
-.flight-actions :is(a,button) {
-  background: #223862; border: 1px solid #8EACDD; color: #FFFBEF;
-  border-radius: 14px; padding: 9px 16px; font-size: 1rem; font-weight: 800; text-align: center;
-  text-decoration: none; min-height: 45px; display: inline-flex; align-items: center; justify-content: center;
+#radio {
+  text-wrap: balance; min-height: 2.7em; margin: 12px var(--pad) 10px; display: grid; place-items: center;
+  text-align: center; color: #EFF5FF;
 }
-.flight-actions :is(a,button):hover { background: #374F84; }
-.flight-actions #open-stop, #lanes button { color: #0F1B3D; background: #FFCE63; border: 2px solid #FFE19A; }
-#open-stop:hover, #lanes button:hover { background: #FFE5A8; }
-@media (max-width: 620px), (max-height: 550px) {
-  .flight-actions { gap: 9px; padding: 8px 8px 13px; }
-  .flight-actions :is(a,button) { font-size: .9rem; flex: 1 1 auto; padding: 6px 10px; }
-  .cockpit { gap: 8px; padding: 10px; font-size: .91rem; }
+.flight-actions { flex-direction: column; padding: 0 var(--pad) 7px; }
+#lanes, .flight-nav { width: 100%; }
+.flight-actions :is(a,button), #alignment button {
+  background: #263F70; border: 1px solid #8EACDD; color: #FFFBEF;
+  border-radius: 15px; padding: 9px 16px; font-size: 1rem; line-height: 1.22;
+  font-weight: 800; text-align: center; text-decoration: none; min-height: 46px;
+  display: inline-flex; gap: 8px; align-items: center; justify-content: center;
+  touch-action: manipulation;
+}
+.flight-actions :is(a,button):hover, #alignment #options button:hover { background: #375789; }
+.flight-actions > button { width: min(100%, 22rem); }
+#lanes { justify-content: center; }
+#lanes button, #alignment #next-check, #open-stop.arrived {
+  color: var(--deep); background: var(--gold); border-color: #FFE19A; box-shadow: 0 3px #B9884E;
+}
+#lanes button { flex: 1; max-width: 18rem; }
+#lanes button:hover, #alignment #next-check:hover, #open-stop.arrived:hover { background: #FFE5A8; }
+.flight-nav { justify-content: space-between; border-top: 1px solid #3B5182; padding-top: 5px; }
+.flight-nav :is(a,button), #alignment #skip-check {
+  background: transparent; color: var(--soft); border: 0; padding: 6px; font-size: .95rem;
+}
+#open-stop { color: #FFE39F; }
+#open-stop.arrived { padding-inline: 12px; }
+#lanes button::before, #return::before, #open-stop::after, #options button::after, #next-check::after {
+  content: ''; width: .44em; height: .44em; flex: none; border: solid currentColor; border-width: 2px 2px 0 0;
+  transform: rotate(45deg);
+}
+#return::before { transform: rotate(-135deg); }
+#lanes #up::before { transform: rotate(-45deg); }
+#lanes #down::before { transform: rotate(135deg); }
+
+/* Pip takes the controls. Keep the question, progress and an exit together. */
+#arcade:not(.checking) :is(#check-title, #stage-number),
+#arcade.checking :is(#screen, #game-title, #lives, .flight-track) { display: none; }
+#arcade.checking { width: min(94vw, 580px); }
+.checking .cockpit { padding-bottom: 4px; }
+#check-title { color: #FFE299; }
+#alignment { padding-inline: var(--pad); text-align: center; }
+.quiz-orbit { background: radial-gradient(ellipse at center, #394F8E, transparent 70%); }
+.quiz-orbit svg { display: block; width: 100%; height: clamp(68px, 14dvh, 132px); }
+.quiz-steps { margin: .55rem 0 1rem; }
+#check-question { font: 500 clamp(1.21rem, 4.7vw, 1.6rem)/1.2 var(--display); margin: .5em 0 .75em; text-wrap: balance; }
+#options { display: grid; gap: .65rem; }
+#alignment #options button {
+  justify-content: space-between; text-align: left; padding: 12px 18px;
+  border-color: #87B9EF; box-shadow: 0 3px #38598D;
+}
+#options button::after { color: var(--mint); }
+#reply {
+  border-radius: 18px; padding: .85em; background: #243963; color: #E1F7FF;
+  margin: .6em 0; text-wrap: balance; border: 1px solid #83EDD088;
+}
+#next-check { width: 100%; }
+#alignment #skip-check { text-decoration: underline; text-underline-offset: .22em; margin-top: .55em; }
+.checking #radio { margin: .2rem .5rem .65rem; min-height: 0; font-size: .93rem; color: var(--mint); }
+
+@media (max-width: 620px), (max-height: 620px) {
   #lives { gap: 3px; }
   #lives i { width: 18px; height: 18px; }
-  #radio { margin: .6em .5em .2em; font-size: .94rem; }
+  #radio { margin-block: 8px; font-size: .94rem; }
+  .flight-nav :is(a,button) { font-size: .9rem; padding-inline: 3px; }
 }
-@media (max-width: 620px) and (orientation:portrait) {
-  #screen { max-width: min(100%, calc(var(--ratio) * max(210px, 98dvh - 238px))); }
+@media (max-width: 365px), (max-height: 620px) {
+  .cockpit { padding-block: 4px; gap: 4px 7px; }
+  .cockpit h2 { font-size: 1.05rem; }
+  .flight-nav { gap: 4px; }
+  .flight-nav :is(a,button) { font-size: .86rem; }
+  #open-stop.arrived { padding-inline: 7px; }
+  .flight-actions { padding-bottom: 4px; gap: 7px; }
+  .flight-track svg:last-child { width: 23px; height: 23px; }
+  #screen { max-width: min(100%, calc(var(--ratio) * max(180px, 98dvh - 259px))); }
 }
-@media (max-height: 485px) and (orientation:landscape) {
-  #arcade[open] { display: grid; grid-template-columns: minmax(0,1fr) min(26vw,190px); align-items: center; }
-  .cockpit { grid-column: 1 / -1; padding-inline: 1.3em; }
-  #screen { grid-row: 2 / span 2; grid-column: 1; width: 100%; }
-  .flight-actions { padding: 4px 10px; gap: 6px; }
-  #lanes { gap: 4px; }
-  #radio { font-size: .82rem; margin: .35rem; }
+@media (max-height: 680px) {
+  .quiz-orbit { display: none; }
+  .quiz-steps { margin: .2rem 0 .7rem; }
+  #check-question { font-size: 1.1rem; }
+  #alignment #options button { padding: 8px 12px; }
+  #reply { padding: .5em; font-size: .93rem; }
+}
+@media (max-height: 530px) and (orientation: landscape) {
+  #arcade[open]:not(.checking) { display: grid; grid-template-columns: minmax(0,1fr) min(37vw,236px); align-items: center; }
+  .cockpit { grid-column: 1 / -1; }
+  .flight-track { width: 38%; order: -1; }
+  .cockpit h2 { text-align: center; }
+  #screen { grid-row: 2 / span 2; grid-column: 1; width: 100%; max-width: min(100%, calc(var(--ratio) * (98dvh - 62px))); }
+  .flight-actions { padding-inline: 9px; }
+  #steady { padding-inline: 5px; font-size: .9rem; }
+  #lanes { gap: 5px; }
+  #lanes button { padding: 5px; font-size: .9rem; }
+  #radio { font-size: .88rem; margin: .3rem; }
+  .flight-nav { flex-wrap: wrap; justify-content: center; }
+  #arcade.checking { width: 96vw; }
+  #alignment { display: grid; grid-template-columns: repeat(2, 1fr); align-items: center; }
+  #alignment > * { grid-column: 1 / -1; }
+  #options { display: flex; }
+  #options button { flex: 1; }
+  #alignment #skip-check { margin-top: 0; }
+  #alignment #next-check:not([hidden]), #alignment #next-check:not([hidden]) + #skip-check { grid-column: auto; }
+  #alignment #next-check:has(+ #skip-check[hidden]) { grid-column: 1 / -1; }
+  .checking #radio { margin-block: 4px; }
+  #reply { margin-block: .2rem .35rem; padding: .3em; font-size: .91rem; }
+  .checking .flight-nav { padding-top: 0; justify-content: space-between; }
+}
+@media (max-height: 360px) and (orientation: landscape) {
+  .quiz-steps { margin-block: 3px; }
+  #check-question { margin-block: .35em; }
 }
 @media (forced-colors: active) {
-  #lives i { forced-color-adjust: none; background: CanvasText; }
+  #lives i, #gates .filled, .quiz-steps .filled { forced-color-adjust: none; background: CanvasText; }
   #lives i.lost { background: GrayText; }
-}
-
-/* The flight is frozen while Pip asks. All choices remain keyboard reachable. */
-#arcade.checking { width: min(94vw, 600px); display: block; }
-.checking #screen { display: none; }
-.checking .cockpit { padding-bottom: 5px; }
-.checking .cockpit h2 { font-size: 1rem; color: var(--soft); }
-#alignment { padding: .2rem clamp(14px,4vw,36px) .3rem; text-align: center; }
-.quiz-orbit { background: radial-gradient(ellipse at center, #394F8E, transparent 70%); }
-.quiz-orbit svg { display: block; width: 100%; height: clamp(68px,14dvh,132px); }
-.quiz-heading { display: flex; align-items: center; justify-content: space-between; gap: .4em; color: #FFE299; }
-#check-title { font: 600 clamp(1.05rem,3.8vw,1.3rem)/1.15 var(--display); }
-#stage-number { white-space: nowrap; font-size: .86rem; }
-.quiz-steps { display: flex; gap: 6px; margin: .55rem 0 1rem; }
-.quiz-steps i { flex: 1; background: #394F81; height: 6px; border-radius: 6px; }
-.quiz-steps i.filled { background: #79E8BE; }
-#check-question { font: 500 clamp(1.21rem,4.7vw,1.6rem)/1.2 var(--display); margin: .5em 0 .75em; text-wrap: balance; }
-#options { display: flex; flex-wrap: wrap; gap: .55em; }
-#alignment button { font: 800 1rem/1.26 Nunito, sans-serif; min-height: 46px; }
-#options button, #next-check {
-  flex: 1 1 7em; color: var(--ink); background: #273E6F; border: 2px solid #92CAF6;
-  padding: .52em .75em; border-radius: 16px; box-shadow: 0 4px #497299;
-}
-#options button:nth-child(2) { border-color: #9AE6C6; box-shadow: 0 4px #308678; }
-#options button:nth-child(3) { border-color: #D7B5FF; box-shadow: 0 4px #8765B8; }
-#options button:hover { background: #3F598B; }
-#reply { border-radius: 18px; padding: .8em; background: #243963; color: #E1F7FF; margin: .6em 0; text-wrap: balance; }
-#next-check { background: var(--gold); color: var(--deep); border-color: #FFE6AC; box-shadow: 0 4px #B9884E; width: 100%; }
-#skip-check { border: 0; text-decoration: underline; text-underline-offset: .22em; color: var(--soft); background: none; margin-top: .55em; }
-.checking #radio { margin: .55rem .5rem .3rem; font-size: .93rem; color: #A8ECCA; }
-.checking .flight-actions { border-top: 1px solid #425784; }
-@media (max-height: 620px) {
-  .quiz-orbit { display: none; }
-  .quiz-steps { margin-bottom: .7rem; }
-  #check-question { font-size: 1.12rem; }
-  #alignment button { font-size: .92rem; }
-  .checking .cockpit { padding-top: 6px; }
-}
-@media (max-height: 480px) and (orientation:landscape) {
-  #arcade.checking { width: 96vw; }
-  .checking .cockpit { display: none; }
-  #alignment { padding-top: 10px; }
-  .checking #radio { margin-block: 0; }
-  .checking .flight-actions { padding: 5px; }
-  #alignment #skip-check { margin-top: 3px; }
-  #reply { padding: .3em; font-size: .91rem; }
 }
