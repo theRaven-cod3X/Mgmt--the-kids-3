@@ -193,8 +193,22 @@
 <dialog id="arcade" aria-labelledby="game-title" aria-describedby="radio">
   <header class="cockpit">
     <h2 id="game-title">Flappy Rocket Bird</h2>
+    <h2 id="check-title">Pip’s AI alignment quiz</h2>
     <div id="lives" role="img"></div>
-    <span id="passed" role="img"></span>
+    <span id="stage-number"></span>
+    <button id="flight-sound" type="button" aria-pressed="false" aria-label="Flight sounds" title="Flight sounds">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 9h4l5-4v14l-5-4H3z"/>
+        <path class="muted" d="m16 10 5 5m0-5-5 5"/>
+        <path class="playing" d="M16 9q3 3 0 6m3-9q6 6 0 12"/>
+      </svg>
+    </button>
+    <div class="flight-track">
+      <svg viewBox="-45 -45 90 90" aria-hidden="true"><use href="#meteor"/></svg>
+      <span id="passed" role="img"></span>
+      <div id="gates" aria-hidden="true"></div>
+      <svg viewBox="-125 -125 250 250" aria-hidden="true"><use href="#globe"/></svg>
+    </div>
   </header>
   <div id="screen">
     <svg id="course" aria-hidden="true" focusable="false" fill="none">
@@ -261,7 +275,7 @@
         <use href="#glint" x="-30" y="-25"/><use href="#glint" x="16" y="-36"/><use href="#glint" x="34" y="8"/>
       </g>
     </svg>
-    <button id="flap" type="button" aria-label="Tap to boost the rocket">
+    <button id="flap" type="button" aria-label="Tap to fly" aria-describedby="radio" aria-keyshortcuts="Space ArrowUp">
       <span id="callout">Tap to fly</span>
     </button>
   </div>
@@ -276,7 +290,6 @@
         <use href="flight.svg" x="51" y="17" width="36" height="70" transform="rotate(32 69 52)"/>
       </svg>
     </div>
-    <div class="quiz-heading"><span id="check-title">Pip’s AI alignment quiz</span><span id="stage-number"></span></div>
     <div class="quiz-steps" aria-hidden="true"><i></i><i></i><i></i></div>
     <h3 id="check-question" tabindex="-1" aria-describedby="stage-number"></h3>
     <div id="options"></div>
@@ -286,12 +299,17 @@
   </section>
   <p id="radio" role="status"></p>
   <footer class="flight-actions">
-    <div id="lanes"><button type="button" id="up">Fly high</button><button type="button" id="down">Fly low</button></div>
+    <div id="lanes">
+      <button type="button" id="up" aria-keyshortcuts="ArrowUp">Fly high</button>
+      <button type="button" id="down" aria-keyshortcuts="ArrowDown">Fly low</button>
+    </div>
     <button type="button" id="pause">Pause</button>
-    <button type="button" id="steady">Step by step</button>
+    <button type="button" id="steady">Step by step · No timer</button>
     <button type="button" id="again">Play again</button>
-    <button type="button" id="return">Back to Mars</button>
-    <a id="open-stop">Skip flight</a>
+    <div class="flight-nav">
+      <button type="button" id="return">Back to Mars</button>
+      <a id="open-stop">Skip flight</a>
+    </div>
   </footer>
 </dialog>
 <script type="module" src="shell.js"></script>
