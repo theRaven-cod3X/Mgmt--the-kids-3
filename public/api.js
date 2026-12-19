@@ -371,3 +371,71 @@ export const api = {
   /** @type {(ref: string) => Promise<ReportReceipt>} */
   reportStatus: (ref) => checked(call('/reports/' + encodeURIComponent(ref)), 'report'),
 };
+
+// The adult client is deliberately separate from the shared arcade modules.
+// Only an unlocked profile can supply the credentials for cloud operations.
+/** @param {() => string | null} getSession @param {string} id @param {AbortSignal} view
+ * @returns {import('./arcade-types.js').Account} */
+export function arcadeAccount(getSession, id, view) {
+  /** @param {string} path @param {string} method @param {object} [data] @returns {Promise<Record<string,unknown>>} */
+  async function send(path, method, data) {
+    const session = getSession();
+    if (view.aborted || !session) throw Error('Locked');
+    const cancel = new AbortController();
+    const abort = () => cancel.abort();
+    view.addEventListener('abort',abort,{ once:true });
+    const timer=setTimeout(abort,15000);
+    try {
+      const result = await call('/arcade'+path, {method, headers:bearer(session), signal:cancel.signal,
+        ...(data ? {body:JSON.stringify(data)} : {})});
+      if (view.aborted || session!==getSession() || !isObject(result)) throw Error('Unavailable');
+      return result;
+    } finally { clearTimeout(timer); view.removeEventListener('abort',abort); }
+  }
+  /** @param {string} name @param {string} game */
+  async function remove(name, game) {
+    const data=await send('/'+name+'?game='+encodeURIComponent(game),'DELETE');
+    if (data.deleted!==true) throw Error('Not removed');
+  }
+  return {
+    id,
+    async ranks(game,period,friends) {
+      const query=new URLSearchParams({game,period});
+      if (friends) query.set('friends',friends.join(','));
+      return arcadeRanking(await send('?'+query,'GET'),id);
+    },
+    async save(round) {
+      const data=await send('/save','PUT',{adult:true,round});
+      if (data.saved!==true) throw Error('Not saved');
+    },
+    async restore(game) {
+      const data=await send('/save?game='+encodeURIComponent(game),'GET');
+      // verifyRound checks all move fields before an imported replay may be used.
+      return /** @type {import('./arcade-types.js').Round|null} */ (data.round);
+    },
+    async publish(round) {
+      const data=await send('/share','POST',{adult:true,publish:true,round});
+      if (data.shared!==true || data.userId!==id || !counter(data.score)) throw Error('Not published');
+    },
+    erase: game => remove('save',game),
+    withdraw: game => remove('share',game),
+  };
+}
+
+/** @param {unknown} data @param {string|null} id @returns {import('./arcade-types.js').Rankings} */
+function arcadeRanking(data,id) {
+  if (!isObject(data) || data.userId!==id || !Array.isArray(data.rows) || data.rows.length>50) throw Error('Invalid ranking');
+  const rows=data.rows.map(r=>{
+    if (!isObject(r) || typeof r.userId!=='string' || !PLAYER_NUMBER.test(r.userId) || !counter(r.score) || r.score>1e6 ||
+        typeof r.won!=='boolean' || typeof r.at!=='string' || !Number.isFinite(Date.parse(r.at)) || !isObject(r.stats) ||
+        Object.keys(r.stats).length>12 || !Object.values(r.stats).every(counter)) throw Error('Invalid score');
+    return {userId:r.userId,at:r.at,won:r.won,score:r.score,stats:/** @type {Record<string,number>} */(r.stats)};
+  });
+  return {rows,userId:id};
+}
+
+/** @param {string} game @param {string} period @param {AbortSignal} signal */
+export async function arcadeRankingPublic(game, period, signal) {
+  const query=new URLSearchParams({game,period});
+  return arcadeRanking(await call('/arcade?'+query,{signal}),null);
+}

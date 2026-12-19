@@ -2,6 +2,7 @@
 // Play with light in three scenes. Nothing here outlives the round.
 import { t } from './i18n.js';
 import { createInstrument, sound } from './sound.js';
+import { CLASSIC_TILES, CLASSIC_TUNES } from './arcade-classics.js';
 
 /** @param {string} cls @param {string} label @param {() => void} click @param {AbortSignal} signal */
 function key(cls, label, click, signal) {
@@ -14,7 +15,7 @@ function key(cls, label, click, signal) {
 }
 
 /** @param {HTMLElement} host @param {'stars'|'music'|'pairs'} id @param {number} variant
- * @param {() => void} done @param {AbortSignal} signal */
+ * @param {(actions: number[]) => void} done @param {AbortSignal} signal */
 export function mountLights(host, id, variant, done, signal) {
   if (signal.aborted) return;
   const game = document.createElement('section'), task = document.createElement('p');
@@ -26,12 +27,21 @@ export function mountLights(host, id, variant, done, signal) {
   status.setAttribute('role', 'status');
   game.append(task, board, status);
   host.replaceChildren(game);
+  /** @type {number[]} */
+  const moves = [];
+  let retry = false;
+  // Only the first try and a correction affect a step's score.
+  /** @param {boolean} correct @param {...number} slots */
+  function record(correct, ...slots) {
+    if (!retry || correct) moves.push(...slots);
+    retry = !correct;
+  }
   /** @param {number} count @param {number} total @param {string} [message] */
   function update(count, total, message = '') {
     status.textContent = (message ? message + ' · ' : '') + count + ' / ' + total;
     if (count === total) {
       game.querySelectorAll('button').forEach(button => { button.disabled = true; });
-      done();
+      done(moves);
     }
   }
 
@@ -54,6 +64,7 @@ export function mountLights(host, id, variant, done, signal) {
     points.forEach(([x, y], i) => {
       const star = key('lm-star', t('Star') + ' ' + (i + 1), () => {
         if (i < at) return;
+        record(at === i, i);
         if (at !== i) return update(at, points.length, t('Try again') + ' · ' + t('Star') + ' ' + (at + 1));
         if (at) {
           const line = document.createElementNS(sky.namespaceURI, 'path');
@@ -82,8 +93,7 @@ export function mountLights(host, id, variant, done, signal) {
       '<path fill="#ff809c" d="M24 43C-18 17 11-7 24 12 37-7 66 17 24 43Z"/>',
       '<g transform="rotate(32 24 24)"><path fill="#ffb356" d="m18 34 6 13 6-13Z"/><path fill="#77c3f8" d="m17 20-6 7-2 12 10-6h10l10 6-2-12-6-7Z"/><path fill="#fff5da" d="M24 1Q11 10 18 34h12Q37 10 24 1"/><circle fill="#4664ae" cx="24" cy="18" r="5"/></g>',
     ];
-    const layouts = [[0,1,2,1,2,0],[1,2,0,0,1,2],[2,1,0,2,0,1]];
-    const tiles = layouts[variant % layouts.length];
+    const tiles = CLASSIC_TILES[variant % CLASSIC_TILES.length];
     let matched = 0;
     /** @type {HTMLButtonElement[]} */
     const open = [];
@@ -104,7 +114,9 @@ export function mountLights(host, id, variant, done, signal) {
         tile.setAttribute('aria-pressed', 'true');
         open.push(tile);
         if (open.length === 1) return update(matched, names.length, names[face]);
-        if (tiles[Number(open[0].value) - 1] !== face) return update(matched, names.length, names[face] + ' · ' + t('Try again'));
+        const first = Number(open[0].value) - 1;
+        record(tiles[first] === face, first, i);
+        if (tiles[first] !== face) return update(matched, names.length, names[face] + ' · ' + t('Try again'));
         open.splice(0).forEach(card => card.setAttribute('aria-disabled', 'true'));
         update(++matched, names.length, names[face]);
       }, signal);
@@ -116,8 +128,7 @@ export function mountLights(host, id, variant, done, signal) {
   }
 
   task.textContent = t('Watch the windows, then repeat the tune.');
-  const tunes = [[1,3,2,4],[4,2,3,1],[1,2,4,3],[2,3,1,4]];
-  const tune = tunes[variant % tunes.length];
+  const tune = CLASSIC_TUNES[variant % CLASSIC_TUNES.length];
   const notes = [261.63, 329.63, 392, 523.25];
   const demo = key('lm-listen', t('Show the tune'), show, signal);
   const music = key('lm-audio', t('Music'), toggle, signal);
@@ -164,6 +175,7 @@ export function mountLights(host, id, variant, done, signal) {
       stop();
       play(number);
       const right = tune[progress] === number;
+      record(right, i);
       if (right) progress++;
       const part = tune.slice(0, progress).join(' · ');
       update(progress, tune.length, right ? part : t('Try again'));
@@ -182,6 +194,8 @@ export function mountLights(host, id, variant, done, signal) {
   function show() {
     stop();
     progress = 0;
+    moves.length = 0;
+    retry = false;
     let index = 0;
     // In calm mode the whole phrase stays visible until the first tap.
     const calm = document.documentElement.classList.contains('calm') || matchMedia('(prefers-reduced-motion: reduce)').matches;

@@ -12,6 +12,7 @@ import { setupFlights, youthDestination } from './views.js';
 import { store } from './store.js';
 import { profileKinds, disclosure, canLinkWallet, revokeSharing, bindAccount, endSession, deviceTotals } from './player-profile.js';
 import { gameShelf } from './scene-games.js';
+import { launchArcade, closeArcade, resetArcade } from './arcade-profile.js';
 import { mountFilm } from './film.js';
 import { HEROES, artSvg } from './hero-art.js';
 import { filmArt } from './film-art.js';
@@ -1786,7 +1787,17 @@ function ageQuestion(d, leave, back, adult, practice = false) {
     el('small', { text: practice ? t('Nothing is saved.') : t("We don't keep your birth year. This device only remembers your age group and whether you can play.") })] });
 }
 
+/** @param {'games'|'scores'} view */
+function openGamesArcade(view) {
+  const mainScores = () => go('leaderboard');
+  launchArcade(view, mainScores, (game, duet) => {
+    // Drop the unlocked profile and its entire view before passing the device.
+    leavePlayer(); render();
+    launchArcade('games', mainScores, undefined, {game, duet});
+  });
+}
 function leavePlayer() {
+  resetArcade();
   if (store.current()) { settleRun(); resetGame(); }
   store.signOut();
   galleryKinds = []; boardTab = 'teams';
@@ -1934,7 +1945,7 @@ const pages = {
   },
 
   // The same numbered activities as the film, plus the age-gated game and
-  // the existing doors to Pip's other sites. No unlocks or remembered scores.
+  // the new arcade and the existing doors to Pip's other sites.
   games() {
     const me = store.current();
     /** @param {string} art @param {string} tag @param {string} title @param {string} text @param {Child} [more] */
@@ -1943,7 +1954,11 @@ const pages = {
     /** A door to one of Pip's other sites. @param {string} href @param {string} label */
     const door = (href, label) => el('a', { class: 'btn', href, text: label });
     stepBar({ back: () => go(me ? 'play' : 'home'), next: newGame, nextLabel: t('New game'), nextIcon: 'play' });
-    const { shelf, dispose } = gameShelf(newGame);
+    const { shelf, dispose } = gameShelf(newGame, {
+      arcade: () => openGamesArcade('games'),
+      leaderboard: () => openGamesArcade('scores'),
+      arcadeLabel: t('Arcade') + ' · 8–12', leaderboardLabel: t('Leaderboard'),
+    });
     disposePage = dispose;
     const mode = store.slow() ? 'seniors' : 'adults';
     return column([
@@ -1951,7 +1966,7 @@ const pages = {
         el('div', { class: 'games-heading' }, [
           el('span', { class: 'games-pip', html: pipFace('', '#FFFFFF'), 'aria-hidden': 'true' }),
           el('div', {}, [el('h1', { id: 'games-title', text: t('Pip’s games') }),
-            el('p', { text: t('Games') + ' \u20661–7\u2069 · ' + t('Nothing is saved.') })]),
+            el('p', { text: t('Games') + ' \u20661–12\u2069 · ' + (unlockedPlayer() ? t('Nothing is published automatically.') : t('Nothing is saved.')) })]),
         ]),
         shelf,
         el('nav', { class: 'games-films', 'aria-label': t('Discover') }, [
@@ -3049,6 +3064,8 @@ const pages = {
     paint();
     return column([
       el('header', { class: 'score-head' }, [el('h1', { text: t('Leaderboard') }), scope]),
+      el('button', { type:'button', class:'btn arcade-standings', text: t('Pip’s games') + ' · 1–12 ›',
+        'data-tip': t(handbookText('nav.leaderboard')), onclick: () => openGamesArcade('scores') }),
       choices, note, panel,
       el('nav', { class: 'score-links', 'aria-label': t('Discover') }, [
         el('a', { href: '#gallery', text: t('Gallery') }),
@@ -4351,6 +4368,7 @@ const markEntry = (i) => { try { history.replaceState({ i }, ''); } catch { /* n
 let here = entryNumber() ?? 0;
 if (entryNumber() === null) markEntry(here);
 function render() {
+  closeArcade();
   endTour();
   disposePage(); disposePage = () => {};
   stopTimers();
@@ -4413,6 +4431,7 @@ store.onLock(() => {
 // The back/forward cache preserves DOM and memory. Leave a locked screen behind before it takes its snapshot.
 // A normal tab switch does not fire pagehide.
 addEventListener('pagehide', () => {
+  resetArcade();
   endTour(); dismissScene();
   closeSettings(false); shutMenus(); shutPin(); closeReport(false); closeChat();
   disposePage(); disposePage = () => {};

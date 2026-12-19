@@ -2,12 +2,15 @@
 // reports, API calls and unfamiliar URLs never use this worker's Cache Storage.
 /// <reference path="./types.d.ts" />
 const scope = /** @type {ServiceWorkerGlobalScope} */ (/** @type {unknown} */ (self));
-const CACHE = 'violet-night-v26';
+const CACHE = 'violet-night-v27';
 const SHELL = [
   './', 'index.html', 'boot.css', 'boot.js', 'styles.css', 'welcome.css', 'practice.css', 'practice.js',
   'stage.css', 'stage.js', 'ready.css', 'gameplay.css', 'share.js', 'player-profile.js', 'share.css',
   'scene-games.js', 'scene-games.css', 'scene-lights.js', 'scene-lights.css', 'scene-flight.js', 'scene-flight.css',
   'scene-quiz.js', 'scene-quiz.css', 'family-round.js',
+  'arcade.js', 'arcade.css', 'arcade-art.js', 'arcade-rules.js', 'arcade-profile.js', 'arcade-progress.js',
+  'arcade-classics.js', 'arcade-types.js', 'arcade-words.js', 'arcade-falling.js', 'arcade-falling.css', 'arcade-beat.js', 'arcade-beat.css',
+  'arcade-mail.js', 'arcade-mail.css', 'arcade-comet.js', 'arcade-comet.css', 'arcade-seed.js', 'arcade-seed.css',
   'film.js', 'hero-art.js', 'film-art.js', 'film-art.css', 'film.css', 'film-score.js', 'views.js', 'views.css', 'flight.svg',
   'app.js', 'app-bridge.js', 'api.js', 'bech32.js', 'book.js', 'config.js', 'faces.js', 'gate.js', 'handle.js',
   'i18n.js', 'inbox.js', 'security.js', 'life.js', 'nickname.js', 'pip-chat.js', 'pip-the-bot.js', 'pip-proof.js', 'pip-lines.js', 'platform.js',

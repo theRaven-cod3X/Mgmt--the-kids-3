@@ -1,11 +1,11 @@
 // The same Nikolai Tesla flies on Mars and in the film. Here one choice advances
 // one turn, so a pause to read or use a keyboard never costs a heart.
 import { t } from './i18n.js';
+import { CLASSIC_COURSE as COURSE } from './arcade-classics.js';
 
 const PARTS = ['engine', 'cabin', 'nose'];
 const VIEWS = ['0 100 120 74', '18 37 84 120', '25 0 70 53'];
 const ORDERS = [[1, 2, 0], [2, 0, 1], [1, 0, 2], [2, 1, 0]];
-const COURSE = [0, 2, 1, 0, 1];
 
 /** @param {string} part */
 const piece = part => '<use href="flight.svg#' + part + '"/>';
@@ -57,10 +57,12 @@ const gap = picture('0 0 64 72', `
 
 /**
  * @param {HTMLElement} host @param {'rocket'|'flight'} id @param {number} variant
- * @param {() => void} done @param {AbortSignal} signal
+ * @param {(actions: number[]) => void} done @param {AbortSignal} signal
  */
 export function mountFlightGame(host, id, variant, done, signal) {
   if (signal.aborted) return;
+  /** @type {number[]} */
+  const moves = [];
   const build = id === 'rocket';
   const panel = block('sf-panel'), scene = block('sf-scene ' + (build ? 'sf-mars' : 'sf-orbit'));
   const prompt = block('sf-prompt'), controls = block('sf-controls'), count = block('sf-count');
@@ -78,13 +80,15 @@ export function mountFlightGame(host, id, variant, done, signal) {
     const rocket = block('sf-craft', picture('0 0 120 200', PARTS.map(piece).join('') + piece('pilot')));
     const parts = rocket.querySelectorAll('use');
     const order = ORDERS[variant % ORDERS.length];
-    let stage = 0;
+    let stage = 0, retry = false;
     count.textContent = '0 / 3';
     scene.append(block('sf-hills', hills), rocket);
     panel.insertBefore(controls, message);
     const buttons = order.map(part => {
       const key = button(picture(VIEWS[part], piece(PARTS[part])), () => {
         if (part < stage) return;
+        if (!retry || part === stage) moves.push(part);
+        retry = part !== stage;
         if (part !== stage) {
           message.textContent = t('Try again') + ' · ' + labels[stage];
           buttons[order.indexOf(stage)].classList.add('sf-hint');
@@ -97,7 +101,7 @@ export function mountFlightGame(host, id, variant, done, signal) {
         message.textContent = stage === 3 ? t('Done') : t('Next') + ' · ' + labels[stage];
         if (stage === 3) {
           parts[3].classList.add('sf-built');
-          done();
+          done(moves);
         }
       }, signal);
       key.dataset.part = PARTS[part];
@@ -121,6 +125,7 @@ export function mountFlightGame(host, id, variant, done, signal) {
   const lanes = [0, 1, 2].map(lane => {
     const key = button('', () => {
       if (landed()) return;
+      moves.push(lane);
       const hit = lane !== clearLane();
       if (hit) lives--;
       turn++;
@@ -133,7 +138,7 @@ export function mountFlightGame(host, id, variant, done, signal) {
         }
         scene.classList.add('sf-landed');
         craft.style.left = '50%';
-        done();
+        done(moves);
       } else {
         scene.classList.toggle('sf-hit', hit);
         craft.style.left = ((lane + .5) * 100 / 3) + '%';
