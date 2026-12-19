@@ -114,6 +114,8 @@ export type ArcadeDoc = { tag: string; game: string } & (
   { slot: 'save'; round: ArcadeRound } | { slot: ArcadeSlot; rank: string; result: ArcadeScore }
 );
 export type ArcadeChange = { id: string; doc: ArcadeDoc | null };
+export type Invite = { game: string; seed: number; expiresAt: string };
+export type InviteDoc = Invite & { digest: string; recipient: string | null };
 
 // ---------- a store: SQLite or Firestore, with the same methods and answers ----------
 export interface Store {
@@ -133,6 +135,11 @@ export interface Store {
   arcadeSave(id: string): Promise<ArcadeDoc | null>;
   arcadeOf(tag: string): Promise<ArcadeDoc[]>;
   arcadeBoard(prefix: string, ids?: string[]): Promise<ArcadeDoc[]>;
+  issueInvite(owner: Account, playerNumber: string, invite: Invite & { digest: string }): Promise<void>;
+  revokeInvite(owner: Account, digest?: string): Promise<void>;
+  acceptInvite(owner: Account, digest: string, now: () => Date): Promise<Invite | null>;
+  outgoingInvite(owner: Account): Promise<Invite | null>;
+  pruneInvites(before: string): Promise<void>;
   reserveUserId(at: string): Promise<string>;
   bindUserId(id: string, tag: string): Promise<boolean>;
   leaderboard(limit?: number): Promise<LeaderRow[]>;
@@ -233,6 +240,7 @@ export type ReportDoc = {
 export type ModerationDoc = { kind: string; target: string; state: string; since: string; statement?: string | null };
 
 export interface Collections {
+  invites: InviteDoc;
   arcade: ArcadeDoc;
   mosaics: GameDoc; players: PlayerDoc; player_ids: PlayerIdDoc; ledger: LedgerDoc; ledger_anchors: AnchorDoc; world: CounterDoc;
   dao_profiles: ProfileDoc; dao_leavers: LeaverDoc; accounts: AccountDoc; account_subs: AccountSubDoc; sessions: SessionDoc;

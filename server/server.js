@@ -11,6 +11,7 @@ import { fileURLToPath } from 'node:url';
 import { N, replayCap, createWorld, mosaic, newGameId, place, placeContinued, sizes, MAX_LEVEL, TEAMS, colorOf, endState, fromDigits, shrinkLevels } from '../public/life.js';
 import { readDeviceSummary } from './device-summary.js';
 import { createArcadeApi, exportArcade } from './arcade-api.js';
+import { createInviteApi, exportInvite } from './invite-api.js';
 import { gamingProfile } from './gaming-profile.js';
 import { accountWorlds, exportGames, accountNftProfile } from './account-games.js';
 import { galleryPage, pagePosition } from './game-pages.js';
@@ -313,6 +314,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
       store.pruneReports(new Date(now().getTime() - REPORT_KEEP_DAYS * 86_400_000).toISOString()).catch(() => { pruned = ''; });
       // Sign-in sessions last 30 days (the privacy notice says so): one that ran out goes, even if its device never comes back.
       store.pruneSessions(now().toISOString()).catch(() => { pruned = ''; });
+      store.pruneInvites(now().toISOString()).catch(() => { pruned = ''; });
     }
     officeApi.sweep().catch(() => {});
     signIns.sweep();
@@ -388,6 +390,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
   // A registered player may share only so many games a day, so one account cannot flood the gallery or the leaderboard.
   const gamesAllowed = daily(gamesDailyCap);
   const arcade = createArcadeApi({ store, accounts, now, changing, tooMany, allowed: gamesAllowed, adultBody, send });
+  const invites = createInviteApi({ store, accounts, now, changing, tooMany, issue: daily(20), accept: daily(60), adultBody, send });
   // One visitor may ask the chat AI only so often a day, so one visitor cannot use up everybody's allowance.
   const chatVisitorAllowed = daily(chatVisitorCap);
   // A bot-check verdict is used for one registration only. Remembered (as a hash) until it would have run out anyway.
@@ -574,6 +577,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
     }
     if (reads.over(req)) return send(res, 429, { error: 'Too many requests. Try again in a minute.' });
     if (parts[1] === 'arcade') return arcade(req, res, url);
+    if (parts[1] === 'invites') return invites(req, res, url);
     if (oidcApi && await oidcApi.handle(req, res, url)) return;
     if (otherVoice && await otherVoice.handle(req, res, parts)) return;
     if (parts[1] === 'books') return bookNfts(req, res, parts);
@@ -936,7 +940,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
         return send(res, 200, await accountWorlds(owner, position.after));
       }
       return exportGames(res, owner, { format: 'violent-night-account/v1', exportedAt: now().toISOString(), pipAllowance: pip.balance(a.id), gamingProfile: summary,
-        deviceSummary: readDeviceSummary(a.deviceSummary), ...await exportArcade(store, a),
+        deviceSummary: readDeviceSummary(a.deviceSummary), ...await exportArcade(store, a), ...await exportInvite(store, a, now()),
         account: { userId: a.userId, human: a.human, humanAt: a.humanAt, signsInWith: a.mfa, team: a.team ?? null, wallet: a.wallet ?? null, createdAt: a.createdAt, lastAt: a.lastAt },
         dao: profile && profile.address === a.wallet ? { address: profile.address, handle: handleFor(sha(profile.address).slice(0, 16)),
           name: safeNickname(profile.name), publicKey: safePublicKey(profile.publicKey, profile.address), joinedAt: profile.joinedAt } : null,

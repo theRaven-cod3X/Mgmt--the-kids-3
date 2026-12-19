@@ -12,6 +12,13 @@ test('Firestore keeps private account summaries out of indexes', () => {
   for (const path of ['round', 'result']) {
     assert.deepEqual(fieldOverrides.find(f => f.collectionGroup === 'arcade' && f.fieldPath === path)?.indexes, []);
   }
+  for (const path of ['game', 'seed']) {
+    assert.deepEqual(fieldOverrides.find(f => f.collectionGroup === 'invites' && f.fieldPath === path)?.indexes, []);
+  }
+  for (const [collection, path] of [['accounts','user_id'], ['invites','recipient'], ['invites','digest'], ['invites','expiresAt']]) {
+    assert.ok(!fieldOverrides.some(f => f.collectionGroup === collection && [path, '*'].includes(f.fieldPath)),
+      'Keep the default single-field indexes for invitations');
+  }
   for (const path of ['tag', 'rank']) {
     assert.ok(!fieldOverrides.some(f => f.collectionGroup === 'arcade' && [path, '*'].includes(f.fieldPath)),
       'Keep the default single-field indexes for arcade erasure and ranking');
