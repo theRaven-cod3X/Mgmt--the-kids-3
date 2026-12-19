@@ -1,0 +1,85 @@
+.index main { display: grid; align-items: center; }
+.disk { display: grid; grid-template-columns: minmax(0,1.17fr) minmax(410px,1fr); align-items: center; gap: clamp(16px,3vw,60px); padding: clamp(20px,4vh,58px) 0; }
+.orbit { position: relative; width: 100%; aspect-ratio: 1; margin: auto; isolation: isolate; container-type: inline-size; }
+.space, .pointer { width: 100%; height: 100%; position: absolute; inset: 0; pointer-events: none; }
+.pointer { fill: none; stroke: var(--accent); stroke-width: 3.2; stroke-linejoin: round; stroke-linecap: round; }
+.pointer path { transform-origin: 50% 47.97%; transform: rotate(var(--bearing,0deg)); }
+.planet { position: absolute; display: grid; place-items: center; left: 50%; top: 48%; width: 37%; transform: translate(-50%,-50%); }
+.planet img { width: 95%; height: auto; }
+.planet h1 { margin-top: -1%; font-weight: 720; font-size: clamp(1.05rem,4.7cqw,2.1rem); letter-spacing: -.047em; line-height: 1.22; text-align: center; }
+.planet a { display: flex; gap: 7px; align-items: center; justify-content: center; min-height: 44px; font-size: clamp(.74rem,2.45cqw,1rem); color: var(--mint); font-weight: 630; }
+.planet a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.stop {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  transform: translate(-50%,-50%);
+  display: grid;
+  place-items: center;
+  width: clamp(44px,11cqw,78px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #151c35;
+  border: 1px solid #424e76;
+  box-shadow: 0 0 0 6px #10172ddd, 0 6px 19px #0306197c;
+  color: var(--tone);
+}
+.stop:nth-of-type(1) { --x:50%; --y:10.3%; --tone:#85f0cd; }
+.stop:nth-of-type(2) { --x:76.63%; --y:21.34%; --tone:#90e2f5; }
+.stop:nth-of-type(3) { --x:87.66%; --y:48%; --tone:#99bdff; }
+.stop:nth-of-type(4) { --x:76.63%; --y:74.62%; --tone:#b3afff; }
+.stop:nth-of-type(5) { --x:50%; --y:85.65%; --tone:#cfa9ff; }
+.stop:nth-of-type(6) { --x:23.37%; --y:74.62%; --tone:#ffb1ba; }
+.stop:nth-of-type(7) { --x:12.34%; --y:48%; --tone:#ffbf91; }
+.stop:nth-of-type(8) { --x:23.37%; --y:21.34%; --tone:#ffdb91; }
+.stop .icon { width: 44%; height: 44%; stroke-width: 1.65; }
+.stop span { position: absolute; top: calc(100% + clamp(6px,1.55cqw,11px)); font-size: clamp(.76rem,2.65cqw,1.04rem); line-height: 1.25; color: #e3e7fb; font-weight: 620; letter-spacing: -.016em; white-space: nowrap; text-shadow: 0 1px 5px #090e1e,0 1px 15px #101532; }
+.stop:hover { border-color: var(--tone); background: #253154; }
+.stop[aria-current] { background: var(--tone); color: #111a2e; border-color: var(--tone); box-shadow: 0 0 0 5px #131c33,0 0 0 6px var(--tone),0 0 48px color-mix(in srgb, var(--tone) 23%,transparent); }
+.stop[aria-current] span { font-weight: 740; color: var(--tone); }
+.stop[aria-current]::after { content: ""; position: absolute; bottom: -4px; right: -4px; width: 22%; aspect-ratio: 1; border: 3px solid var(--night); border-radius: 50%; background: var(--tone); }
+@media (max-width: 1110px) and (min-width: 941px) { .disk { gap: 22px; } .story { padding: 23px; } }
+@media (max-width: 940px) {
+  .disk { width: min(94%, 660px); grid-template-columns: minmax(0,1fr); padding: 15px 0 22px; gap: 22px; }
+  .planet a { font-size: clamp(.71rem,3.55cqw,.95rem); }
+}
+@media (max-width: 510px) {
+  .disk { width: calc(100% - 28px); }
+  .planet { top: 49%; width: 39%; }
+  .planet h1 { font-size: clamp(1rem,5.25cqw,1.4rem); }
+  .planet a { margin-bottom: -12px; }
+  .planet a .icon { display: none; }
+  .stop span { font-size: clamp(.72rem,3.25cqw,.93rem); letter-spacing: -.028em; }
+  .stop { width: 12.5cqw; min-width: 44px; box-shadow: 0 0 0 4px #10172ddd; }
+  .stop[aria-current] { box-shadow: 0 0 0 3px #131c33,0 0 0 4px var(--tone); }
+  .stop[aria-current]::after { border-width: 2px; }
+  .large .stop span { font-size: clamp(.73rem,3.64cqw,1rem); }
+}
+@media (max-width: 360px) {
+  .planet img { width: 83%; }
+  .planet a { font-size: .73rem; }
+  .large .planet h1 { font-size: .88rem; }
+  .large .stop span { font-size: .68rem; }
+}
+/* Give text room when font magnification leaves too little space for an orbit.
+   The same eight links keep their reading order and keyboard controls. */
+.disk { container-type: inline-size; }
+@container (max-width: 14rem) {
+  .orbit { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; aspect-ratio: auto; }
+  .space, .pointer, .stop[aria-current]::after { display: none; }
+  .planet { position: static; transform: none; width: auto; grid-column: 1/-1; }
+  .planet img { max-width: 6rem; }
+  .planet a { margin-bottom: 4px; }
+  .stop { position: static; transform: none; width: 100%; aspect-ratio: auto; gap: .3em; border-radius: .65rem; padding: 14px 6px; }
+  .stop .icon { width: 1.2rem; height: 1.2rem; }
+  .stop span, .large .stop span { position: static; white-space: normal; font-size: .82rem; text-align: center; }
+  .stop[aria-current] span { color: inherit; text-shadow: none; }
+}
+@container (max-width: 11rem) { .orbit { grid-template-columns: minmax(0,1fr); } }
+@media (prefers-reduced-motion:no-preference) and (forced-colors:none) {
+  .regular .stop { transition: box-shadow .22s, background .24s, color .24s; }
+  .regular .pointer path { transition: transform .39s cubic-bezier(.27,.66,.28,1); }
+  .regular .planet img { animation: float 3.6s ease-in-out; }
+  @keyframes float { 50% { transform: translateY(-4%); } }
+}
+@media print { .index main, .disk { display: block; } .orbit { display: none; } }
