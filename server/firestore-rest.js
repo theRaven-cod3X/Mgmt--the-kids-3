@@ -186,6 +186,24 @@ export function createFirestoreClient({ projectId, database = '(default)', appId
       const json = /** @type {RestDoc | null} */ (await call('GET', `/${encodePath(path)}`));
       return json ? { id: idOf(json.name), data: /** @type {T} */ (decodeFields(json.fields)) } : null;
     },
+    /** Count the game database's top-level DAO profiles without transferring the documents. */
+    async countProfiles() {
+      const rows = /** @type {{result?: {aggregateFields?: {total?: {integerValue?: string}}}, readTime?: string}[] | null} */ (
+        await call('POST', ':runAggregationQuery', { structuredAggregationQuery: {
+          structuredQuery: { from: [{ collectionId: 'dao_profiles' }] },
+          aggregations: [{ alias: 'total', count: {} }],
+        } }));
+      // A stream may include progress timestamps. A missing or ambiguous total is never zero.
+      if (!Array.isArray(rows) || rows.some(row => !row?.result && typeof row?.readTime !== 'string')) {
+        throw Error('Invalid Firestore count response.');
+      }
+      const totals = rows.filter(row => row.result);
+      const n = totals[0]?.result?.aggregateFields?.total?.integerValue;
+      if (totals.length !== 1 || typeof n !== 'string' || !/^(?:0|[1-9]\d*)$/.test(n) || !Number.isSafeInteger(Number(n))) {
+        throw Error('Invalid Firestore profile count.');
+      }
+      return Number(n);
+    },
     /** @template [T=DocData] @param {FirestoreQuery & { tx?: string }} q @returns {Promise<FirestoreDoc<T>[]>} */
     async query({ tx, ...query }) {
       const rows = /** @type {{ document?: RestDoc, readTime?: string }[] | null} */ (await call('POST', ':runQuery', { structuredQuery: toStructuredQuery(query, root), ...(tx ? { transaction: tx } : {}) }));

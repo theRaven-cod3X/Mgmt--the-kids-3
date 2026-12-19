@@ -283,6 +283,15 @@ export function createFirestoreStore({ client }) {
       };
     },
 
+    async officeCounts() {
+      // The game counter is already maintained with each write. Count profiles in Firestore
+      // itself, without listing private rows or borrowing the directory's page limit.
+      const [stats, members] = await Promise.all([client.get('world/stats'), client.countProfiles()]);
+      const games = stats?.data.games ?? 0;
+      if (!Number.isSafeInteger(games) || games < 0) throw Error('Invalid game count.');
+      return { games, members };
+    },
+
     async stats() {
       const s = ((await client.get('world/stats')) || { data: /** @type {Record<string, number>} */ ({}) }).data;
       return {

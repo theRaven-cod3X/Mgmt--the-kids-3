@@ -111,7 +111,9 @@ async function scenario(store) {
   // DAO profiles, and leavers kept only while the chain still lists them.
   const p1 = { address: WALLET, handle: 'Brave Owl 01', name: null, publicKey: 'AtQaCqFnshaZQp6rIkvAPyzThvCvXSDO+9AzbxVErqJP', joinedAt: '2026-12-12T10:00:00.000Z' };
   const p2 = { address: 'cosmos19rl4cm2hmr8afy4kldpxz3fka4jguq0auqdal4', handle: 'Tiny Titan 02', name: 'Zed', publicKey: 'x', joinedAt: '2026-12-12T09:00:00.000Z' };
+  assert.deepEqual(await store.officeCounts(), { games: 4, members: 0 });
   await store.saveProfile(p1); await store.saveProfile(p2);
+  assert.deepEqual(await store.officeCounts(), { games: 4, members: 2 });
   assert.deepEqual((await store.listProfiles()).map((p) => p.address), [p2.address, p1.address]);
   await store.saveProfile({ ...p1, name: 'Ada' });
   assert.deepEqual(await store.getProfile(p1.address), { ...p1, name: 'Ada' });
@@ -126,6 +128,7 @@ async function scenario(store) {
   await store.clearLeaver(p2.address);
   assert.deepEqual(await store.listLeavers(), []);
   assert.equal(await store.getProfile(p1.address), null);
+  assert.deepEqual(await store.officeCounts(), { games: 4, members: 0 });
   assert.deepEqual(await store.listProfiles(), []);
 
   // A wallet that left the DAO: no game and no account names it any more.
@@ -244,6 +247,38 @@ test('SQLite store on disk: what is erased is overwritten in the file, not only 
     const bytes = readFileSync(file);
     assert.ok(!bytes.includes('Quokka-erase-me-7731') && !bytes.includes('cosmos1erasemewalletmarker'), 'an erased game leaves nothing readable behind');
   } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('the office counts profiles in Firestore without reading any names or the first 10,000 rows', async () => {
+  const client = memoryFirestore();
+  client.docs.set('world/stats', { games: 21 });
+  for (let i = 0; i < 10_001; i++) client.docs.set('dao_profiles/' + i, {});
+  client.docs.set('dao_profiles/0/other/one', {});
+  client.docs.set('other/dao_profiles', {});
+  const store = createFirestoreStore({ client: {
+    ...client, query: async () => assert.fail('summary requested a list'),
+    get: path => { assert.equal(path, 'world/stats'); return client.get(path); },
+  } });
+  assert.deepEqual(await store.officeCounts(), { games: 21, members: 10_001 });
+});
+
+test('the count query reads one unbounded aggregate and refuses missing or ambiguous totals', async () => {
+  const count = integerValue => ({ result: { aggregateFields: { total: { integerValue } } } });
+  const api = rows => createFirestoreClient({ projectId: 'demo', fetch: async (url, init) => {
+    assert.ok(String(url).endsWith('/databases/(default)/documents:runAggregationQuery'));
+    assert.equal(init.method, 'POST');
+    assert.deepEqual(JSON.parse(init.body), { structuredAggregationQuery: {
+      structuredQuery: { from: [{ collectionId: 'dao_profiles' }] },
+      aggregations: [{ alias: 'total', count: {} }],
+    } });
+    return new Response(JSON.stringify(rows));
+  } });
+  assert.equal(await api([count('0')]).countProfiles(), 0);
+  assert.equal(await api([{ readTime: '2026-01-01T00:00:00Z' }, count('12345')]).countProfiles(), 12345);
+  for (const rows of [null, {}, [], [null], [count('7'), {}], [count('7'), count('7')], [{ result: {} }],
+    ...[null, '01', '-1', '+4', '3.2', 'NaN', '1e3', '9007199254740992', 7].map(n => [count(n)])]) {
+    await assert.rejects(api(rows).countProfiles(), /Invalid Firestore/);
+  }
 });
 
 test('Firestore store, in memory', async () => {

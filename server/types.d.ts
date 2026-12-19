@@ -115,6 +115,8 @@ export interface Store {
   bindUserId(id: string, tag: string): Promise<boolean>;
   leaderboard(limit?: number): Promise<LeaderRow[]>;
   world(): Promise<World>;
+  /** Only aggregate fields reach the office summary. Suppress small membership counts in the API. */
+  officeCounts(): Promise<{ games: number; members: number }>;
   stats(): Promise<Stats>;
   ledgerDay(day: string): Promise<LedgerEntry[]>;
   ledgerEntry(id: string): Promise<LedgerRecord | null>;
@@ -215,6 +217,7 @@ export type DocOfPath<P extends string> = P extends `${infer C}/${string}` ? Doc
 // The Firestore client as the store uses it: each read comes back in the shape the store wrote to that collection.
 export interface StoreClient {
   get<P extends string>(path: P, options?: { tx?: string }): Promise<FirestoreDoc<DocOfPath<P>> | null>;
+  countProfiles(): Promise<number>;
   query<C extends string>(query: FirestoreQuery & { collection: C; tx?: string }): Promise<FirestoreDoc<DocOfCollection<C>>[]>;
   commit(writes: FirestoreWrite[], options?: { tx?: string }): Promise<void>;
   begin(): Promise<string>;

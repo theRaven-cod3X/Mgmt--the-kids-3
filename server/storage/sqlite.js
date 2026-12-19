@@ -261,6 +261,13 @@ export function createSqliteStore({ dbPath }) {
       for (const t of /** @type {{ team: string, games: number, wins: number }[]} */ (db.prepare('SELECT team, COUNT(*) AS games, COALESCE(SUM(right), 0) AS wins FROM mosaics WHERE player_tag IS NOT NULL AND team IS NOT NULL GROUP BY team').all())) teams[t.team] = { games: t.games, wins: t.wins };
       return { games: total.games, wins: total.wins, sides, values, teams };
     },
+    async officeCounts() {
+      const row = /** @type {{games: number, members: number}} */ (db.prepare(
+        'SELECT (SELECT COUNT(*) FROM mosaics) AS games, (SELECT COUNT(*) FROM dao_profiles) AS members'
+      ).get());
+      return { games: row.games, members: row.members };
+    },
+
     async stats() {
       /** @type {(column: string) => import('../types.js').Count[]} */
       const group = (column) => /** @type {{ value: string | null, games: number }[]} */ (db.prepare(`SELECT ${column} AS value, COUNT(*) AS games FROM mosaics GROUP BY ${column}`).all()).map((r) => ({ value: r.value, games: r.games }));
