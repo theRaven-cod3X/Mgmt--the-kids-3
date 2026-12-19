@@ -324,7 +324,7 @@ npm start
 
 Now open **http://localhost:8080**. To check that everything still works, run `npm test`.
 
-The game is plain web files and one small server. No build step, no outside libraries.
+The game runs from the files in `public/` and one Node server. Start it without installing or building anything. The invitation screen uses Svelte 5. See the [UI guide](ui/README.md) to edit the components or printable cards.
 
 ---
 

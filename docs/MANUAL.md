@@ -546,7 +546,7 @@ With SQLite, all data is in one file, `data/life.db`, created on first start. Ba
 
 ## 7. How it is built
 
-The game is deliberately plain: no framework, no build step, no dependencies. The browser loads the files in `public/` as they are, and one Node.js program serves both the site and the API.
+One Node.js program serves the public files and API using built-in modules. The web game, offline cache and Tauri wrapper use the same files from `public/`. The invitation panel loads a local Svelte 5 bundle on demand. SvelteKit prerenders the printable cards. Both outputs are checked in, so running the game and deploying a release require no JavaScript build. See the [UI guide](../ui/README.md) for regeneration and verification.
 
 ### Layout
 
@@ -555,6 +555,8 @@ public/          the game, as the browser loads it
   index.html     the single page
   boot.js        localised loading and recovery messages, then the game entry point
   app.js         game screens, routing and controls
+  invite.js      host adapter for one invitation visit
+  invite-view.js generated Svelte panel, with its typed boundary in invite-view.d.ts
   stage.js       menu groups, focus handling and storage warnings
   practice.js    an unsaved prediction round after the local adult check
   share.js       per-result review, publication request and status
@@ -591,8 +593,11 @@ public/          the game, as the browser loads it
   pip-help.js    Pip needs help: Pip in the corner, nearly on Earth, and the card of games (the same file in crossroads/ and playground/)
   wolf.svg       RTPP's wolf in cells, written by scripts/wolf.mjs
   styles.css     the look
+ui/              component source, Vite settings and SvelteKit print route
 server/
-  server.js      the site and the API
+  server.js      application services and API routes
+  web-server.js  HTTP dispatch, shared headers and static responses
+  http-json.js   bounded JSON requests and uncached replies
   app-link.js    the Android app's sign-in through the browser (one-time codes with PKCE), assetlinks.json and /app/return
   pip.js         asks OpenAI for Pip's reply
   nickname.js    the nickname check, with ChatGPT when it is switched on
@@ -880,7 +885,13 @@ Download the `violent-night-android` artifact for the reviewed commit. Match the
 3. Run the workflow. It writes `keystore.properties` from the secrets, adds release signing with `scripts/android-signing.mjs`, and uploads a signed APK and an `.aab` for Google Play (64-bit ARM, 32-bit ARM and x86_64) as the run's artifact, *violent-night-android*.
 4. Upload the `.aab` in the Play Console, let Google Play keep the app-signing key (Play App Signing), then put both fingerprints in `ANDROID_CERT_SHA256` as above.
 
-To build on your own computer you need Rust, Android Studio with the SDK and NDK, and Java 17, as the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/) describe. Then `npm run android:init` once (and `node scripts/android-app-links.mjs` after it), `npm run android:dev` to run it on a phone or emulator, and `npm run android:build` for the APK and AAB. `npm run tauri icon src-tauri/app-icon.png` regenerates every icon from one picture. Raise `version` in `src-tauri/tauri.conf.json` for each Play upload; the Android version code follows it.
+To build locally, use stable Rust 1.92 or newer, Android Studio with the SDK and NDK, and Java 17. See the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/). Keep the Android tools in the project root. The web server runs without them.
+
+1. Run `npm ci --ignore-scripts` at the repository root to install the locked CLI and TypeScript tools. Check the CLI with `npm run tauri -- --version`.
+2. Run `npm run android:init` once, followed by `npm run tauri -- icon src-tauri/app-icon.png` and `node scripts/android-app-links.mjs`.
+3. Use `npm run android:dev` on a phone or emulator. Use `npm run android:build` for the APK and AAB.
+
+When updating Tauri, review `package-lock.json` and `src-tauri/Cargo.lock` together. Keep the web bundle in `public/` and check sign-in on a real phone before release. Raise `version` in `src-tauri/tauri.conf.json` for each Play upload. The Android version code follows it.
 
 ### Pop-ups and the handbook
 

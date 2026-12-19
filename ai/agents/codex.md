@@ -319,3 +319,12 @@ Invited rounds have disposable state and do not publish results. Sharing Pip ope
 questions. See deploy/PIP.md for the optional nine game tips and deploy/FIREBASE.md for checks.
 Run both scripts/check-invite-account.cjs and scripts/check-invite-offline.cjs in the review
 copy. Live Firebase seeding, indexes and release approval remain separate.
+
+## Svelte invitation panel and native tools
+
+The first migrated screen is Invite. Its Svelte 5 components and the SvelteKit 3 print route
+live in ui/. Regenerate and verify the checked-in assets using ui/README.md. Never add a
+Vite server or an npm install to production. Keep the existing hash router, player boundaries
+and offline cache. Root TypeScript checks the host interface. The UI check covers the
+component source. The root lock now also pins the Tauri CLI. Check src-tauri/Cargo.lock
+against the Android target. A Rust check alone does not produce a tested APK.
