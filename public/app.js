@@ -1111,8 +1111,10 @@ function status(route) {
 /** @param {Event} event */
 function reopenLanguages(event) {
   if (event instanceof MouseEvent && (event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)) return;
-  // A hash change settles an active world. Keep the picker on the current board.
-  if (shown === 'play' || shown === 'practice' && practiceAllowed) {
+  // Let a returning visitor choose or cancel without leaving their page. This also
+  // avoids a hash change, which would settle an active world or discard practice.
+  if (shown !== 'language' && typeof HTMLDialogElement !== 'undefined' &&
+      typeof HTMLDialogElement.prototype.showModal === 'function') {
     event.preventDefault();
     event.stopPropagation();
     shutMenus();
@@ -1496,10 +1498,10 @@ function chooseLanguage(code) {
   setLanguage(code); store.setLanguage(code);
   if (!firstRun) {
     shutMenus();
+    // A standalone language bookmark has no underlying screen to reveal.
+    if (shown === 'language') { replacePage('home'); return; }
     render();
-    const heading = document.getElementById('language-title');
-    if (heading) { view.scrollTop = 0; heading.focus({ preventScroll: true }); }
-    else gearButton()?.focus({ preventScroll: true });
+    gearButton()?.focus({ preventScroll: true });
     return;
   }
   firstRun = false; guideOnArrival = true;
@@ -2579,7 +2581,9 @@ const pages = {
   },
 
   language() {
-    return languagePicker({ firstRun, calm, choose: chooseLanguage });
+    const picker = languagePicker({ firstRun, calm, choose: chooseLanguage });
+    if (!firstRun) picker.prepend(button(t('Back to Home'), () => replacePage('home')));
+    return picker;
   },
 
   credits: () => cinemaPage('credits'),

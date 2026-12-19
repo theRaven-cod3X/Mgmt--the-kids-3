@@ -1,5 +1,12 @@
 # Codex review notes
 
+## 19 December 2026 · Returning to a page after language choice
+
+Run [the keyboard and language checks](../../scripts/check-languages.cjs)
+on a narrow phone. From All languages, choose the current language, use Back
+and Continue, cancel, then try another script. Each path should restore the
+page and menu focus. A standalone language bookmark has a Home button.
+
 ## 19 December 2026 · Reading offline
 
 [Install both sizes](../../public/sw.js) of the static previews, then try
