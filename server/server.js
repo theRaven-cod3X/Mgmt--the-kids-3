@@ -10,6 +10,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRun, createWorld, mosaic, newGameId, place, placeContinued, sizes, MAX_LEVEL, TEAMS, colorOf, endState, fromDigits, shrinkLevels } from '../public/life.js';
 import { gamingProfile } from './gaming-profile.js';
+import { membershipProgress } from './dao-membership.js';
 import { accountWorlds, downloadAccount } from './account-export.js';
 import { galleryPage } from './game-pages.js';
 import { galleryCursor } from './gallery-cursor.js';
@@ -1014,6 +1015,22 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
     // ---------- the DAO: opt-in public profiles for wallet players ----------
     if (parts[1] === 'dao') {
       if (tooMany(req)) return send(res, 429, { error: 'Too many requests. Try again in a minute.' });
+      // Private read. The drawer address is only a consistency check, never a lookup key.
+      if (parts[2] === 'membership') {
+        if (parts.length !== 3 || req.method !== 'POST') return send(res, 404, { error: 'Not found.' });
+        const body = await adultBody(req, res);
+        if (!body) return;
+        if (body.adult !== true) return send(res, 403, { error: 'For adults only.' });
+        if (url.search || Object.keys(body).length !== 2 || !body.address || account(body.address) !== body.address) {
+          return send(res, 400, { error: 'Invalid membership request.' });
+        }
+        const current = async () => (await accounts.fromRequest(req))?.account;
+        const owner = await current();
+        if (!owner) return send(res, 401, { error: 'Not signed in.' });
+        const progress = requireAccount && owner.wallet === body.address &&
+          await membershipProgress(store, owner, now().getTime(), current);
+        return progress ? send(res, 200, progress) : send(res, 403, { error: 'Membership unavailable.' });
+      }
       // 1. The browser asks for the exact words its wallet will sign. A name is included only with its nickname approval.
       if (parts[2] === 'challenge' && parts.length === 3 && (req.method === 'POST' || req.method === 'GET')) {
         // Old installed clients still have the query route. The new app never
