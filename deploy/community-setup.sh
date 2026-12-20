@@ -1038,12 +1038,12 @@ import_guide() {
   while IFS= read -r title; do
     n=$((n + 1))
     if ! wiki_php "$ip/maintenance/getText.php" "$title" > /dev/null 2>&1; then
-      wiki_php "$ip/maintenance/edit.php" --user "$admin" --summary "The first words of a members' page (scripts/guide-to-wiki.mjs)" "$title" < "$dir/$n.txt" > /dev/null 2>&1 \
+      wiki_php "$ip/maintenance/edit.php" --createonly --user "$admin" --summary "The first words of a members' page (scripts/guide-to-wiki.mjs)" "$title" < "$dir/$n.txt" > /dev/null 2>&1 \
         || warn "Could not write the wiki page $title."
     fi
   done < "$dir/titles"
   rm -rf "$dir"
-  note "The members' pages are there: https://$WIKI/wiki/Players"
+  note "Check the editable pages at https://$WIKI/wiki/Players and https://$WIKI/wiki/Project"
 }
 
 # ---------- Step 5: the forum ----------
