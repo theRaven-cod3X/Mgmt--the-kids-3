@@ -1007,7 +1007,7 @@ html.standalone, html.standalone body { overscroll-behavior: none; -webkit-tap-h
 .chat-title { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.2; }
 .chat-title small { color: var(--muted); font-size: 13px; }
 .chat-list { list-style: none; margin: 0; padding: 4px 2px; flex: 1 1 auto; min-height: 120px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; overscroll-behavior: contain; }
-.chat-list.page { max-height: 55vh; }
+
 .msg { max-width: 86%; padding: 8px 12px; border-radius: 16px; font-size: 16px; line-height: 1.35; }
 .msg p { margin: 0; overflow-wrap: anywhere; }
 .msg .who { display: block; font-size: 11px; font-weight: 800; opacity: 0.7; margin-bottom: 2px; }
@@ -1558,8 +1558,6 @@ main#view.view-friends {
 @keyframes hero-cell { from { opacity: 0; transform: scale(.2); } }
 
 /* ---------- The invite link as a code to scan: always dark on white, the way cameras read best ---------- */
-.invite-qr { width: 176px; max-width: 100%; border: 2px solid var(--ink); border-radius: 12px; overflow: hidden; background: #fff; line-height: 0; }
-.invite-qr svg { width: 100%; height: auto; display: block; }
 
 /* ---------- The season: one small, quiet line (stations.js, seasonWords) ---------- */
 .season { font-size: 14px; color: var(--muted); max-width: 36em; }

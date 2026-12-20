@@ -39,7 +39,7 @@ import { availableWallets, connectWallet, shortAddress, WALLETS } from './wallet
 import { isCosmosAddress } from './bech32.js';
 import { pipLine } from './pip-lines.js';
 import { christmasScene, pipFace, planetScene, sketch, paintBlob } from './scenes.js';
-import { qrSvg } from './qr.js';
+import { invitation, invitationFor } from './invite.js';
 import { worldFacts, BADGES } from './traits.js';
 import { inbox, pipName } from './inbox.js';
 import { makePin, turnstile, googleButton, firebaseCredential } from './security.js';
@@ -437,7 +437,7 @@ function chatBox(who, page = false) {
   const me = /** @type {Player} */ (store.current());
   inbox.once(who, 'welcome', t('Hi! I am Pip the Bot. Ask me about the game, the teams or the rules of Life.'));
   let thinking = false;
-  const list = el('ol', { class: 'chat-list' + (page ? ' page' : ''), 'aria-live': 'polite', 'aria-label': t('Messages') });
+  const list = el('ol', { class: 'chat-list' + (page ? ' inbox-list' : ''), 'aria-live': 'polite', 'aria-label': t('Messages') });
   const paint = () => {
     list.replaceChildren(...inbox.thread(who).map((m) => el('li', { class: 'msg from-' + m.from }, [el('span', { class: 'who', text: m.from === 'pip' ? pipName() : t('You') }), el('p', { text: m.text })])),
       thinking ? el('li', { class: 'msg from-pip thinking' }, el('p', { text: t('Pip is thinking…') })) : '');
@@ -2526,23 +2526,13 @@ const pages = {
 
   invite() {
     const me = store.current();
-    const lastGame = me && me.games[0];
-    const url = SITE_URL + '/' + (lastGame && lastGame.shared ? '?invite=' + lastGame.id : '');
-    const field = el('input', { id: 'invite-link', type: 'text', readonly: true, value: url, onfocus: (e) => /** @type {HTMLInputElement} */ (e.target).select() });
-    const done = el('p', { class: 'soft', role: 'status' });
-    const copy = async () => { try { await navigator.clipboard.writeText(mine ? words + ' ' + url : url); done.textContent = t('Link copied.'); } catch { field.focus(); done.textContent = t('Select the link and copy it.'); } };
-    const mine = me && me.games.length ? score(me) : null;
-    const words = mine ? t('My score against {ai} in PIP the Bot LLM: {w} wins in {n} games. Can you beat it?', { ai: AI_NAME, w: mine.wins, n: mine.games }) : t('Can you beat {ai}?', { ai: AI_NAME });
-    const share = navigator.share ? button(t('Share…'), () => navigator.share({ title: t('PIP the Bot LLM'), text: words, url }).catch(() => {})) : null;
-    return twoColumns([
-      kicker(t('Invite')), el('h1', { text: t('Bring a friend to play {ai}', { ai: AI_NAME }) }),
-      el('p', { text: t('Send this link. Your friend gets their own player on their own device.') }),
-      mine ? el('p', { class: 'hint', text: words }) : null,
-      el('label', { for: 'invite-link', text: t('Invite link') }), field,
-      el('div', { class: 'actions' }, [button(t('Copy link'), copy, 'primary'), share]), done,
-      // The same link as a code a friend can scan from this screen. Made on the device; nothing is sent to draw it.
-      el('div', { class: 'invite-qr', html: qrSvg(url, { label: t('Invite link') + ' (QR)' }) }),
-    ], lastGame ? el('figure', {}, [mosaicCanvas(lastGame.levels, lastGame.right, t('Your latest mosaic'), 'large'), el('figcaption', { text: t('Your latest mosaic') })]) : el('div', { class: 'ring big', html: snakeRing(1) }));
+    const game = me?.games[0];
+    const { shared, url } = invitationFor(game);
+    return invitation({
+      url,
+      score: me && game ? score(me) : null,
+      mosaic: shared && game ? mosaicCanvas(game.levels, game.right, t('Your latest mosaic'), 'large') : null,
+    });
   },
 
   // Behind the avatar: friends, the community board and (one day) messages. Leaving is in the bar at the bottom.

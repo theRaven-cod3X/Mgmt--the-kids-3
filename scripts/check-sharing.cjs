@@ -30,6 +30,42 @@ async function play(page) {
   await page.locator('.round-outcome').waitFor();
 }
 
+async function invite(page, publishedId) {
+  // Use only local sinks. Opening the score is a separate choice and never
+  // changes what the QR, clipboard or main Share button contains.
+  await page.evaluate(() => {
+    window.writes = []; window.shares = [];
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: {
+      writeText: async value => window.writes.push(value),
+    } });
+    Object.defineProperty(navigator, 'share', { configurable: true, value: async data => window.shares.push(data) });
+    location.hash = 'invite';
+  });
+  const url = 'https://gameoflife.digital/' + (publishedId ? '?invite=' + publishedId : '');
+  const source = page.locator('#invite-link');
+  await source.waitFor();
+  assert.equal(await source.inputValue(), url);
+  assert.equal(await page.locator('.ticket-mosaic canvas').count(), publishedId ? 1 : 0);
+  assert.equal(await page.locator('.ticket-score p').isVisible(), false);
+  assert.equal(await page.evaluate(async url => {
+    const { qrSvg } = await import('/qr.js');
+    const template = document.createElement('template');
+    template.innerHTML = qrSvg(url);
+    return document.querySelector('.invite-qr path').getAttribute('d') === template.content.querySelector('path').getAttribute('d');
+  }, url), true);
+  await page.locator('.ticket-actions button').first().click();
+  await page.locator('.ticket-actions button').last().click();
+  await page.locator('.ticket-score summary').click();
+  await page.locator('.ticket-score button').click();
+  const output = await page.evaluate(() => ({ copies: window.writes, shares: window.shares }));
+  assert.deepEqual(output.copies, [url]);
+  assert.equal(output.shares.length, 2);
+  assert.deepEqual(output.shares.map(item => item.url), [url, url]);
+  assert.equal(output.shares[0].text, 'Can you beat Beep?');
+  assert.match(output.shares[1].text, /My score against Beep/);
+  assert.ok(!JSON.stringify(output).includes(name) && !JSON.stringify(output).includes(privateWallet));
+}
+
 async function check(browser, scenario) {
   const full = scenario === 'quota', delayed = scenario === 'leave', expired = scenario === 'expired';
   const sharing = scenario !== 'private', named = sharing && scenario !== 'alias';
@@ -212,6 +248,7 @@ async function check(browser, scenario) {
         }
       }
     }
+    if (['public', 'private'].includes(scenario)) await invite(page, sharing ? id : null);
     assert.equal(sent.length, !sharing || delayed || full ? 0 : 1);
     assert.deepEqual(approvals, named && !full ? [{ name }] : []);
     assert.deepEqual(errors, []);
