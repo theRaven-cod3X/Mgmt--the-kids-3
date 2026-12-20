@@ -373,6 +373,7 @@ const when = (s) => (s === null ? '—' : new Date(s * 1000).toISOString().slice
  *   timelock: { queued: { id: number | null, proposalId: number | null, kind: string | null, actions: (string | null)[], readyAt: number | null, done: boolean, ready: boolean }[] },
  *   members: { count: number | null, pausedUntil: number | null, dailyCap: number | null },
  *   assembly: { founding: boolean, foundingUntil: number | null, proposals: { id: number | null, title: string | null, kind: string | null, status: string | null, endorsements: number | null, endorsementsNeeded: number | null }[] },
+ *   rewards: { apr: string | null, yearlyBudget: string | null, reserve: string | null, contributors: string | null, promised: string | null, totalBonded: string | null, activeOperators: number | null, paidThisYear: string | null, yearlyNeed: string | null, runwayYears: number | null } | null,
  *   vesting: { locked: string, pools: { name: string | null, total: string | null, vested: string | null, claimed: string | null }[] } }} Contracts */
 async function paintContracts() {
   const c = /** @type {Contracts} */ (/** @type {unknown} */ (await call('GET', '/office/contracts')));
@@ -396,6 +397,14 @@ async function paintContracts() {
       ['Next issue', when(c.token.nextIssueAt)], ['Treasury', dkt(c.treasury.balance)],
       ['Spent this year', `${dkt(c.treasury.spent)} of at most ${dkt(c.treasury.ceiling)}`], ['Locked for the Founder', dkt(c.vesting.locked)]]),
     table(['Pool', 'Total', 'Released', 'Taken'], c.vesting.pools.map((p) => [p.name || '', dkt(p.total), dkt(p.vested), dkt(p.claimed)])),
+    h('h3', { text: 'Validators and contributors' }),
+    c.rewards ? facts([['Validators earn', c.rewards.apr === null ? '—' : `${(Number(c.rewards.apr) * 100).toFixed(2)}% a year`],
+      ['Bonded', dkt(c.rewards.totalBonded)], ['Active operators', String(c.rewards.activeOperators ?? '—')],
+      ['Reserve', dkt(c.rewards.reserve)], ['A year at today’s stake', dkt(c.rewards.yearlyNeed)],
+      ['Reserve lasts', c.rewards.runwayYears === null ? 'nothing bonded yet' : `${c.rewards.runwayYears} years`],
+      ['Paid this year', `${dkt(c.rewards.paidThisYear)} of at most ${dkt(c.rewards.yearlyBudget)}`],
+      ['Contributor pool', `${dkt(c.rewards.contributors)}, ${dkt(c.rewards.promised)} promised to open tasks`]])
+      : h('p', { text: 'The rewards contract is not made yet. docs/NEUTRON.md, “The rewards contract”, has the step.' }),
     h('h3', { text: 'Members and Assembly' }),
     facts([['Members', String(c.members.count ?? '—')], ['New members a day', String(c.members.dailyCap ?? '—')],
       ['Joining paused until', c.members.pausedUntil === null ? 'not paused' : when(c.members.pausedUntil)],

@@ -13,6 +13,7 @@ const A = {
   dukat_vesting: 'neutron1rsw3u8eqyy3zxfp9ycnjs2f29vkz6t30xqcnyve5x5mrwwpe8gas04ecae',
 };
 A.denom = `factory/${A.dukat_token}/udukat`;
+const REWARDS = 'neutron1f48y75z32ff4g42k2av9jkjmt3w4uhmqv93xxer9venks6t2ddkqcpuqa6';
 const HEIGHT = '4242';
 const AT = '2027-05-01T12:00:00Z';
 const atSecs = Date.parse(AT) / 1000;
@@ -21,7 +22,8 @@ const atSecs = Date.parse(AT) / 1000;
 function fakeChain(change = (/** @type {any} */ s) => s) {
   const state = change({
     chainId: 'pion-1',
-    admins: { dao_timelock: A.dao_timelock, dao_members: A.dao_timelock, dao_assembly: A.dao_timelock, dukat_token: A.dao_timelock, dukat_vesting: A.dao_timelock },
+    rewardsState: { reserve: '100000000000', contributors: '5000000', promised: '0', total_bonded: '3000000000000', active_operators: 4, year: 0, paid_this_year: '0', yearly_need: '150000000000', runway_years: 0 },
+    admins: { dukat_rewards: A.dao_timelock, dao_timelock: A.dao_timelock, dao_members: A.dao_timelock, dao_assembly: A.dao_timelock, dukat_token: A.dao_timelock, dukat_vesting: A.dao_timelock },
     token: { denom: A.denom, symbol: 'DKT', supply: '11666667000000', genesis: atSecs - 86_400, inflation: '0', issue_recipient: null, years_settled: 0, next_issue_at: atSecs + 364 * 86_400, timelock: A.dao_timelock, vesting: A.dukat_vesting },
     year: { year: 0, start_balance: '5950000170000', spent: '0', ceiling: '1487500042500' },
     queued: [{ id: 1, proposal_id: 3, kind: 'ordinary', actions: [{ set_inflation: {} }], queued_at: atSecs - 10, ready_at: atSecs - 5, done: false }],
@@ -46,7 +48,7 @@ function fakeChain(change = (/** @type {any} */ s) => s) {
       return json({ balance: { denom: u.searchParams.get('denom'), amount: owner === A.dao_timelock ? '5950000170000' : '5716666830000' } }, h);
     }
     if (!m) return new Response('{}', { status: 404 });
-    const name = Object.keys(A).find((k) => A[k] === m[1]);
+    const name = m[1] === REWARDS ? 'dukat_rewards' : Object.keys(A).find((k) => A[k] === m[1]);
     if (!m[2]) return json({ contract_info: { code_id: '7', admin: state.admins[name], label: name } }, h);
     const q = JSON.parse(Buffer.from(decodeURIComponent(m[2]), 'base64').toString());
     const answer = {
@@ -55,6 +57,7 @@ function fakeChain(change = (/** @type {any} */ s) => s) {
         : q.year ? state.year : state.queued),
       dao_members: () => (q.config ? { timelock: A.dao_timelock, founder: 'neutron1founder', registrar: null, daily_cap: 50, paused_until: state.pausedUntil } : { weight: 12 }),
       dao_assembly: () => (q.config ? { timelock: A.dao_timelock, members: A.dao_members, founding: true, founding_until: 1_903_305_600 } : state.proposals),
+      dukat_rewards: () => (q.config ? { timelock: A.dao_timelock, denom: A.denom, apr: '0.05', yearly_budget: '150000000000' } : state.rewardsState),
       dukat_vesting: () => ({ start: atSecs, end: 1_903_305_600, pools: [{ name: 'grab', total: '1143333366000', vested: '0', claimed: '0' }] }),
     }[name]();
     return json({ data: answer }, h);
@@ -133,4 +136,17 @@ test('the office shows contracts to the owner and viewers, and dukáty exactly',
   assert.equal(dkt('99999999999999999999999'), '99,999,999,999,999,999.999999 DKT');
   assert.equal(dkt(null), '—');
   assert.equal(dkt('-5'), '—');
+});
+
+test('the rewards contract, once made: its reserve, stake and runway, and a warning when the reserve runs low', async () => {
+  const chain = fakeChain();
+  assert.throws(() => parseDaoAddresses({ ...A, dukat_rewards: A.dao_timelock }), /sixth contract/);
+  const addresses = parseDaoAddresses({ ...A, dukat_rewards: REWARDS });
+  const s = await createDaoContracts({ addresses, restUrl: 'https://rest.example', fetch: chain.fetch }).snapshot();
+  assert.equal(s.rewards.apr, '0.05');
+  assert.equal(s.rewards.totalBonded, '3000000000000');
+  assert.equal(s.rewards.runwayYears, 0);
+  assert.match(s.warnings.join('\n'), /less than two years/);
+  const none = await createDaoContracts({ addresses: parseDaoAddresses(A), restUrl: 'https://rest.example', fetch: fakeChain().fetch }).snapshot();
+  assert.equal(none.rewards, null);
 });
