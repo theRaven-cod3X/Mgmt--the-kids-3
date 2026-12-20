@@ -36,13 +36,16 @@
 
   <form class="card form codes-form" id="make" novalidate>
     <h2>Make a code</h2>
-    <fieldset class="codes-levels" id="tag-books">
-      <legend>Which book</legend>
-      <!-- filled from BOOKS in config.js: a copy names one of the books, nobody types a title -->
-    </fieldset>
-    <label for="tag-location">Place</label>
+    <details class="tag-shelf" id="tag-shelf">
+      <summary>Which book? <strong id="tag-selection"></strong></summary>
+      <fieldset class="codes-levels" id="tag-books">
+        <legend>Choose a title</legend>
+      </fieldset>
+      <button type="button" class="btn" id="tag-use">Use this book</button>
+    </details>
+    <label for="tag-location">Place on the printed code</label>
     <input id="tag-location" type="text" maxlength="80" autocomplete="off" aria-describedby="tag-location-help">
-    <small id="tag-location-help">Where the thing is: a shop, a shelf, a web address. You type it; this page never asks your device where it is.</small>
+    <small id="tag-location-help">Anyone who scans the code can read this. Use a public place or shelf label. Leave out personal details.</small>
     <fieldset class="codes-levels" id="tag-levels">
       <legend>Print quality</legend>
       <!-- filled from PRINT_LEVELS in tags.js: each level costs ten times the one before -->
