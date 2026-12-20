@@ -1,4 +1,6 @@
 // The guide never opens a session or a wallet. A fragment selects reading material only.
+import { setupCouncil } from './council.js';
+import { setupPilot } from './pilot.js';
 import { SEATS, tally } from './governance.js';
 import { GENESIS, genesisPools, formatDukat } from './economy.js';
 import { ROOMS } from './rooms.js';
@@ -7,7 +9,7 @@ import { el } from './elements.js';
 import { applyReadingView, setupFlights } from './views.js';
 
 const music = SEATS.findIndex(s => s.key === 'music');
-const sections = ['overview', 'assembly', 'senate', 'founder', 'treasury', 'identity', 'wallet', 'membership', 'office', 'directory'];
+const sections = ['overview', 'assembly', 'senate', 'founder', 'treasury', 'validators', 'constitution', 'identity', 'wallet', 'membership', 'office', 'directory'];
 
 /** @param {string} fragment */
 export function pageFor(fragment) {
@@ -111,6 +113,12 @@ function guide() {
   }
   window.addEventListener('hashchange', show);
   show();
+  // Initial fragment scrolling can otherwise hide the mobile heading and controls.
+  if (location.hash) window.addEventListener('load', () => {
+    if (document.activeElement === head) window.scrollTo(0,0);
+  }, {once:true});
+  setupCouncil();
+  setupPilot();
 
   const ballot = node('ballot');
   ballot.hidden = false;

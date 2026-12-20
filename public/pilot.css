@@ -1,0 +1,82 @@
+/* Adult DAO pilot. The illustrations are local and the glider moves only on input. */
+.agenda,.lab-grid,.allocation,.world-stage {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.2rem}
+.agenda a {display:flex;align-items:center;gap:1rem;background:var(--panel);border:1px solid var(--edge);
+  padding:1.15rem;border-radius:1rem;text-decoration:none;color:var(--ink)}
+.agenda a:hover strong {text-decoration:underline}
+.agenda strong {font:500 1.42rem/1.3 var(--serif);display:block;margin:.2rem 0}
+.agenda img,.agenda .star {flex:none}
+.agenda .star {display:grid;place-items:center;width:58px;height:58px;background:#122e49;color:var(--sand);
+  border-radius:50%;font:2rem Georgia,serif;box-shadow:inset 0 0 0 4px #375675}
+.allocation,.world-stage {background:radial-gradient(ellipse at 2% 20%,#2d516c,transparent 58%),#0f263f;
+  border-radius:1.25rem;padding:clamp(1.25rem,3cqi,2.4rem);align-items:center;gap:clamp(1rem,4cqi,3rem);color:#fff7e2}
+.allocation {grid-template-columns:minmax(8rem,22%) minmax(0,1fr)}
+.coin-frame {width:100%;max-width:12rem;justify-self:center;padding:5%;border-radius:50%;
+  border:1px solid #d5b67270;box-shadow:0 0 0 7px #b8def709,0 0 0 8px #f4d18c26}
+.coin-frame img {display:block;width:100%;height:auto;filter:drop-shadow(0 .3rem .6rem #03102170)}
+.allocation .eyebrow,.world-stage .eyebrow,.world-stage summary,.world-stage code {color:var(--sand)}
+.allocation h2,.world-stage h2 {margin:.6rem 0 1.1rem;font-size:clamp(1.8rem,5.1cqi,3.8rem)}
+.allocation h2 span {font:750 1.15rem Nunito,sans-serif;color:var(--sand)}
+.ratio {height:.75rem;border-radius:.75rem;background:linear-gradient(to right,#71e1c4 0 79.6%,#102641 79.6% 80%,#ffc871 80%)}
+.split-label {display:flex;flex-wrap:wrap;justify-content:space-between;margin:.65rem 0 1rem;gap:.45rem}
+.split-label b,.split-label span {display:block}
+.split-label b {color:#81e7cd}
+.split-label div+div b {color:var(--sand)}
+.allocation p:last-child,.world-stage small {color:#d1dfed;font-size:.94rem}
+.lab-grid,.pilot-lead,.lab-grid + *,#treasury-work,#validator-work {margin-block:1.3rem}
+.lab-grid {align-items:start}
+.lab-grid .panel + .panel {margin:0}
+.lab-grid > *,.entry, .world-stage > * {min-width:0}
+.lab .entry,#count-view label {display:grid;gap:.35rem;font-weight:780}
+.entry input,.lab select {width:100%;min-width:0;color:var(--ink);font:inherit;font-weight:600;min-height:2.86rem;
+  background:var(--paper);border:1px solid var(--muted);padding:.52rem .7rem;border-radius:.65rem}
+.entry input[type=range],#world-action input {width:100%;height:2.1rem;padding:0;cursor:pointer}
+.figures {font-variant-numeric:tabular-nums;margin-block:.6rem}
+.figures div {display:flex;align-items:baseline;flex-wrap:wrap;gap:.12rem .65rem;justify-content:space-between;
+  padding:.58rem 0;border-bottom:1px solid var(--edge)}
+.figures dt,.figures dd {margin:0;padding:0}
+.figures dt {color:var(--muted);font:630 .94rem/1.45 Nunito,sans-serif}
+.figures dd {color:var(--ink);font-weight:820}
+.lab button,.pilot-lead button,#load-round,#round-view button,.world-stage button {font:770 1rem Nunito,sans-serif;cursor:pointer}
+.world-stage .action {border:1px solid var(--sand)}
+.pilot-lead .row {gap:.6rem}
+#count-view:empty,#round-view:empty {display:none}
+#count-view label,#count-view button {margin-top:1rem}
+#world-action {display:grid;gap:.9rem;margin:1.1rem 0}
+#world-action > button {justify-self:start}
+.world-stage {grid-template-columns: minmax(0,1.15fr) minmax(0,1fr)}
+.world-stage h2 {font-size:clamp(2rem,4.6cqi,3.25rem)}
+.world-stage .row {gap:.65rem}
+.world-stage .outline {color:white;border-color:#aec4d7}
+.world-stage .action {background:var(--sand);color:#0f263f}
+.world-stage :focus-visible {outline-color:#99ffe1}
+.world-stage details {border-color:#63809c}
+.world-stage summary {cursor:pointer}
+.world-stage details p {color:#f3f5fc}
+.world-stage code {font-size:.83rem}
+.world-stage input {accent-color:#ffc871}
+.world-stage canvas {display:block;width:100%;height:auto;border-radius:.9rem;box-shadow:0 0 0 1px #8ce2d56b;padding:.48rem;background:#091d32}
+.board-wrap {width:min(100%,24rem);justify-self:center;text-align:center}
+#world-stats {font-variant-numeric:tabular-nums;margin-top:.85rem;font-size:.95rem;color:var(--sand)}
+.sketch {display:grid;grid-template-columns:repeat(8,1fr);gap:3px;max-width:20rem;margin-block:1rem}
+.sketch button {padding:0;border:1px solid #859ab2;border-radius:3px;aspect-ratio:1;background:#0e2035}
+.sketch [aria-pressed=true] {border:3px double #10233f;background:#ffe19e}
+@container main (max-width: 46rem) {
+  .agenda,.lab-grid,.world-stage {grid-template-columns:minmax(0,1fr)}
+  .agenda {gap:.75rem}
+  .world-stage {gap:.6rem}
+  .world-instructions {display:contents}
+  .world-stage h2 {margin:.3rem 0}
+  .world-stage .board-wrap {grid-row:4;max-width:14rem}
+  .world-stage #world-action {gap:.5rem;margin:.5rem 0}
+  .world-stage details {padding-block:.5rem}
+  .world-stage .row button {padding:.58rem .85rem}
+}
+@container main (max-width: 35rem) {
+  .allocation {grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center}
+  .allocation>div:last-child {width:100%}
+  .coin-frame {width:6.25rem;padding:.38rem;margin:.5rem 0}
+  .split-label {text-align:left}
+  .agenda a {gap:.65rem;padding:1rem}
+  .agenda strong {font-size:1.2rem}
+  .agenda .star,.agenda img {width:45px;height:45px}
+}

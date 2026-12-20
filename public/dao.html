@@ -8,6 +8,8 @@
   <title>Pip DAO · PIP the Bot LLM</title>
   <link rel="icon" type="image/png" href="icons/favicon-32.png">
   <link rel="stylesheet" href="dao.css">
+  <link rel="stylesheet" href="council.css">
+  <link rel="stylesheet" href="pilot.css">
   <script type="module" src="dao.js"></script>
 </head>
 <body>
@@ -22,6 +24,8 @@
       <a href="#senate"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-6 10 6H2z M5 12v5m5-5v5m4-5v5m5-5v5M3 20h18"/></svg>Senate</a>
       <a href="#founder"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 22V3m0 1c5-4 7 4 14 0v10c-7 4-9-4-14 0"/></svg>Founder</a>
       <a href="#treasury"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6c0-4 13-4 13 0S3 10 3 6 M3 6v11q0 3 6 3M3 11q0 3 6 3M16 6v2 M22 16a5.5 5.5 0 1 1-11 0 5.5 5.5 0 1 1 11 0Z M16.5 14v4"/></svg>Treasury</a>
+      <a href="#validators"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14v12H5zM8 3v3m4-3v3m4-3v3M8 18v3m4-3v3m4-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3M9 10h6v4H9z"/></svg>Validators</a>
+      <a href="#constitution"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h16v18H4zM8 3v18m3-13h6m-6 4h6m-6 4h4"/></svg>Constitution</a>
       <span>Community</span>
       <a id="forum" href="forum.html#room-music"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12c0 5-4.1 8.5-9 8.5-1.6 0-3-.3-4.4-1L3 21l1.3-4C3.4 15.5 3 14.1 3 12c0-5 4-8.5 9-8.5s9 3.5 9 8.5Z M8 10h8m-8 4h5"/></svg>Forum</a>
       <a id="wiki" href="wiki.html#field-music"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></svg>Wiki</a>
@@ -65,14 +69,26 @@
           <a class="outline" href="#membership">Review membership →</a>
         </article>
       </div>
+      <h2 class="inside">On the agenda</h2>
+      <div class="agenda">
+        <a href="#treasury"><img alt="" width="58" height="58" src="dao-dukat.png"><div><small>Proposed amendment</small><strong>80% project · 20% team</strong><small>Try the three-year release calendar</small></div></a>
+        <a href="#validators"><span class="star" aria-hidden="true">✦</span><div><small>Training pilot</small><strong>Follow a living world</strong><small>Play through three linked boards</small></div></a>
+      </div>
       <h2 class="inside">Inside the DAO</h2>
       <div class="tiles">
-        <a href="#assembly">Assembly<small>Try a sample ballot</small></a>
+        <a href="#assembly">Assembly<small>Advisory ballots and practice</small></a>
         <a href="#senate">Senate<small>27 fields, one seat each</small></a>
-        <a href="#treasury">Treasury<small>Explore the initial supply</small></a>
+        <a href="#constitution">Constitution<small>Search the Charter</small></a>
       </div>
     </section>
     <section id="assembly" aria-label="Assembly">
+      <article class="panel pilot-lead">
+        <p class="eyebrow">Members · Signed advisory pilot</p><h2>One member, one vote</h2>
+        <p>Unlock an adult player to see the question, deadline and your eligibility in the game wallet. Keplr and Leap can sign one final advisory vote. Signing costs nothing and moves no funds.</p>
+        <p>Reviewers can see the signed choice until 30 days after closing. Only totals and receipt hashes can be published, with at least five ballots. Save your receipt privately.</p>
+        <div class="row"><a class="action" href="./#wallet">Review in my wallet →</a><button type="button" class="outline" id="load-count">Check closed results</button></div>
+        <div id="count-view" role="status"></div>
+      </article>
       <div class="columns">
         <article class="panel">
           <p class="eyebrow">Ordinary decision · Practice</p>
@@ -111,10 +127,15 @@
           <a href="wiki.html#seats">All 27 fields</a>
         </div>
       </article>
+      <div id="council-work"></div>
       <article class="panel"><h2>What senators do</h2>
         <p>Prepare proposals, declare conflicts and explain the reasons for their opinions. The Assembly elects each seat for three years, with a limit of two consecutive terms. Ten endorsements are required to stand.</p>
         <div class="row"><a href="#assembly">Assembly practice</a><a href="#founder">Founding term</a><a href="wiki.html#seats">All seats</a></div>
       </article>
+    </section>
+    <section id="constitution" aria-label="Constitution">
+      <div id="charter-work"></div>
+      <noscript><a href="books.html#dao">Read the draft Charter in the DAO book</a></noscript>
     </section>
     <section id="founder" aria-label="Founder">
       <article class="panel">
@@ -123,20 +144,31 @@
         <details open><summary>25 April 2027 · Founding term begins</summary><p>The Founder prepares proposals and publishes reasons. A pause of game writes expires after seven days unless the Assembly extends it. Voting and elections continue.</p></details>
         <details><summary>26 December 2029 · Nominations open</summary><p>Each candidate needs ten endorsements. Nominations close 24 February 2030. Members vote by secret ballot for 21 days, with a seven-day runoff if needed.</p></details>
         <details><summary>25 April 2030 · The elected Senate takes its seats</summary><p>The Charter calls for control to pass permanently to the DAO contract. The Founder keeps an honorary chair and one Assembly vote.</p></details>
-        <a href="#senate">Explore the Senate →</a>
+        <div class="row"><a href="#senate">Explore the Senate →</a><a href="#treasury">Review author eligibility</a></div>
       </article>
+      <div id="founder-work"></div>
     </section>
     <section id="treasury" aria-label="Treasury">
+      <article class="allocation">
+        <div class="coin-frame"><img src="dao-dukat.png" width="172" height="172" alt="The dukát with its red tulip and heart"></div>
+        <div><p class="eyebrow">Proposed genesis · Awaiting a Charter vote</p>
+          <h2>11,666,667 <span>DKT</span></h2>
+          <div class="ratio" aria-hidden="true"></div>
+          <div class="split-label"><div><b>80% · Project</b><span>9,333,333.60 DKT</span></div><div><b>20% · Team</b><span>2,333,333.40 DKT</span></div></div>
+          <p>Explore a proposed budget. No funds are held or transferred here.</p>
+        </div>
+      </article>
+      <div id="treasury-work"></div>
       <div class="columns">
-        <article class="panel"><p class="eyebrow">Genesis allocation · Design</p>
+        <article class="panel"><p class="eyebrow">Earlier draft · 51 / 49</p>
           <h2>11,666,667 dukáty</h2>
           <div id="pools"></div>
-          <p>The Assembly controls 51%. The Founder’s remaining 49% vests daily through the founding term. It cannot be staked and carries no extra votes.</p>
+          <p>In the current draft the Assembly would control 51%. The Founder’s 49% would vest daily through the founding term. It cannot be staked and carries no extra votes.</p>
           <p>Amounts use the trial symbol DKT. The Charter says DUK. The final choice needs a vote.</p>
           <a href="wiki.html#dukat">Read about the dukát →</a>
         </article>
         <article class="panel"><h2>Spending rules</h2>
-          <p>Up to 5% requires an ordinary decision. Larger amounts require two votes at least 30 days apart, each with 20% turnout and two-thirds support. Wait seven days before execution.</p>
+          <p>Up to 5% requires an ordinary decision. Larger amounts require two votes at least 30 days apart, each with 20% turnout and two-thirds support. Wait at least seven days for ordinary spending and fourteen for a Charter change.</p>
           <h3>Three of five signers</h3>
           <p>Proposed extra approval for all spending, control changes and upgrades after the vote and waiting period. The design still needs review.</p>
           <fieldset id="signers" hidden><legend>Try the threshold</legend></fieldset>
@@ -144,6 +176,25 @@
           <p>No signatures, transfers or live balances here.</p>
         </article>
       </div>
+    </section>
+    <section id="validators" aria-label="Validators">
+      <article class="world-stage">
+        <div class="world-instructions"><p class="eyebrow">Proof of Game · Local rehearsal</p>
+          <h2>A world becomes a block</h2>
+          <p>Pip pairs your drawing with a second one. The next world grows from this one’s final board. Can you predict what survives?</p>
+          <div id="world-action"></div>
+          <small>Only examples and the cells you draw here are used. This page sends no game to a chain or a trainer.</small>
+        </div>
+        <div class="board-wrap"><canvas id="life-proof" width="512" height="512" role="img" aria-label="Pip’s example world"></canvas><div id="world-stats" role="status"></div></div>
+      </article>
+      <div id="validator-work"></div>
+      <article class="panel">
+        <p class="eyebrow">Operator publication · Optional</p><h2>Last reviewed training round</h2>
+        <p>Only a hand-approved summary can appear here. No keys, chat messages, private books or player histories are part of the task.</p>
+        <button class="outline" type="button" id="load-round">Check for a published report</button>
+        <div id="round-view" role="status"></div>
+        <div class="row"><a href="project-guides.html#worldchain">Replay guide</a><a href="#treasury">Treasury</a><a href="#constitution">Charter</a><a href="https://crypto.gameoflife.digital/#wallets" rel="noreferrer">Crypto map ↗</a></div>
+      </article>
     </section>
     <section id="identity" aria-label="My identity">
       <article class="panel"><h2>Choose what people see</h2>
