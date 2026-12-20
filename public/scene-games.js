@@ -86,16 +86,16 @@ export function openSceneGame(first, { variant = 0, scene, solved } = {}) {
   const heading = element('h2', 'scene-title');
   heading.id = 'scene-title';
   heading.tabIndex = -1;
-  const banner = element('div', 'scene-banner');
+  const banner = element('div', 'scene-banner tw:flex tw:items-center tw:gap-3');
   // Mark the current chapter only. A visit does not mean someone solved a game.
-  const trail = element('div', 'scene-trail');
+  const trail = element('div', 'scene-trail tw:flex tw:gap-1.5 tw:mb-4');
   trail.setAttribute('aria-hidden', 'true');
   const stops = games.map(() => element('span', ''));
   trail.append(...stops);
   const stage = element('div', 'scene-board');
   const outcome = element('span', 'scene-outcome');
   outcome.setAttribute('role', 'status');
-  const header = element('div', 'scene-toolbar');
+  const header = element('div', 'scene-toolbar tw:flex tw:flex-wrap tw:items-center tw:justify-between tw:gap-2');
   const back = control('scene-back', scene ? t('Back to scene') : t('Pip’s games'), close);
   const replay = control('scene-replay', t('Replay'), () => start(selected));
   const next = control('scene-next', '', () => {
@@ -103,7 +103,7 @@ export function openSceneGame(first, { variant = 0, scene, solved } = {}) {
     else if (selected.n === games.length) close();
     else start(games[selected.n]);
   });
-  const actions = element('div', 'scene-buttons');
+  const actions = element('div', 'scene-buttons tw:flex tw:items-stretch tw:gap-2 tw:sm:gap-3 tw:mt-4');
   header.append(back, outcome);
   actions.append(replay, next);
   dialog.append(header, banner, trail, stage, actions);
@@ -123,10 +123,11 @@ export function openSceneGame(first, { variant = 0, scene, solved } = {}) {
     const { n, id, title } = game;
     dialog.dataset.game = id;
     dialog.classList.remove('is-done');
-    number.textContent = t('Game {n}', { n }) + ' / ' + games.length;
+    const progress = n + ' / ' + games.length;
+    number.textContent = t('Game {n}', { n: document.dir === 'rtl' ? '\u2066' + progress + '\u2069' : progress });
     stops.forEach((stop, index) => stop.classList.toggle('scene-current', index + 1 === n));
     heading.textContent = title;
-    const labels = element('div', 'scene-labels');
+    const labels = element('div', 'scene-labels tw:flex-1 tw:min-w-0');
     labels.append(number, heading);
     banner.replaceChildren(gameBadge(id), labels);
     stage.replaceChildren();
@@ -206,17 +207,18 @@ function lifeArt() {
 
 /** @param {() => void} mainGame */
 export function gameShelf(mainGame) {
-  const shelf = element('div', 'scene-shelf');
-  const life = control('scene-card scene-feature', '', mainGame);
+  const shelf = element('div', 'scene-shelf tw:grid tw:grid-cols-2 tw:md:grid-cols-12 tw:xl:grid-cols-7 tw:gap-2.5 tw:sm:gap-3 tw:my-4');
+  const life = control('scene-card scene-feature tw:col-span-full tw:grid tw:items-center tw:min-w-0', '', mainGame);
   life.dataset.game = 'life';
   life.dataset.tip = t('The main game');
-  const story = element('span', 'scene-story');
+  const story = element('span', 'scene-story tw:grid tw:justify-items-start tw:min-w-0 tw:gap-2');
   story.append(element('span', 'scene-card-number', t('The main game')),
     element('span', 'scene-card-title', t('The Game of Life')),
     element('span', 'scene-question', t('Draw two patterns. Will life continue?')),
-    element('span', 'scene-go', t('Play')));
+    element('span', 'scene-go tw:flex tw:items-center tw:justify-center tw:max-w-full', t('Play')));
   life.append(story, lifeArt());
-  const label = element('h2', 'scene-heading', t('Games') + ' \u20661–7\u2069');
+  const label = element('h2', 'scene-heading tw:col-span-full tw:flex tw:flex-wrap tw:items-baseline tw:gap-x-4 tw:gap-y-1',
+    t('Games') + ' \u20661–7\u2069');
   label.append(element('span', '', t('Nothing is saved.')));
   shelf.append(life, label);
   /** @type {Map<GameId, HTMLButtonElement>} */
@@ -229,12 +231,16 @@ export function gameShelf(mainGame) {
     card?.querySelector('.scene-card-number')?.replaceChildren('✓ ' + t('Game {n}', { n: game.n }));
   };
   for (const game of sceneGames()) {
-    const card = control('scene-card scene-small', '', () => { dispose(); dispose = openSceneGame(game, { solved }); });
+    const card = control('scene-card scene-small tw:grid tw:min-w-0 tw:gap-y-1.5 tw:xl:col-span-1',
+      '', () => { dispose(); dispose = openSceneGame(game, { solved }); });
+    // At tablet sizes give the last three games the whole second row.
+    card.classList.add(game.n <= 4 ? 'tw:md:col-span-3' : 'tw:md:col-span-4');
+    if (game.id === 'pairs') card.classList.add('tw:col-span-full');
     card.dataset.game = game.id;
     card.setAttribute('aria-haspopup', 'dialog');
     card.dataset.tip = t('Play game {n}', { n: game.n });
     cards.set(game.id, card);
-    card.append(gameBadge(game.id), element('span', 'scene-card-number', t('Game {n}', { n: game.n })),
+    card.append(gameBadge(game.id), element('span', 'scene-card-number tw:flex tw:items-center tw:justify-between tw:gap-1', t('Game {n}', { n: game.n })),
       element('span', 'scene-card-title', game.title));
     shelf.append(card);
   }

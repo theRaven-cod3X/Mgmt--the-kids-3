@@ -7,7 +7,7 @@ const read = file => readFileSync(new URL('../public/' + file, import.meta.url),
 const from = new URL('https://gameoflife.digital/?invite=sample#home');
 
 test('only presentation pages get a flight, and the original links are untouched', () => {
-  for (const href of ['community.html', 'dao.html#senate-music', 'project-guides.html#community', 'books.html#gaia', 'forum.html#rooms', 'wiki.html#seats',
+  for (const href of ['community.html', 'dao.html#senate-music', 'project-guides.html#community', 'books.html#gaia', 'patron-music.html', 'https://raven.gameoflife.digital/author.html', 'forum.html#rooms', 'wiki.html#seats',
     'https://malign.io/map.html#adults', 'https://malign.io/music.html#view-adults', 'https://malign.me',
     'https://shop.malign.tech', 'https://shop.gameoflife.digital/', 'https://wiki.gameoflife.digital/wiki/Charter']) {
     const link = new URL(href, from), original = link.href;

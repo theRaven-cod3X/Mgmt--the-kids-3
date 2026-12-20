@@ -8,6 +8,7 @@ import { handbookText } from './handbook.js';
 const paths = {
   menu: 'M3 6h18M3 12h18M3 18h18',
   external: 'M15 4h5v5M20 4l-9 9M9 5H5v14h14v-4',
+  letter: 'M3 5h18v14H3z M3 6l9 7 9-7',
   compass: 'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M16 8l-2.5 5.5L8 16l2.5-5.5z',
   film: 'M3 5h18v14H3zM10 9l5 3-5 3z',
   note: 'M9 17V5l11-2v12M9 9l11-2M9 17c0 4-7 5-7 1s7-5 7-1M20 15c0 4-7 5-7 1s7-5 7-1',
@@ -61,7 +62,7 @@ export function groupNavigation(nav, route, close) {
   /** @param {string} text @param {string[]} routes */
   function section(text, routes) {
     const group = document.createElement('section');
-    group.className = 'drawer-section'; group.setAttribute('aria-label', text);
+    group.className = 'drawer-section tw:grid tw:grid-cols-2 tw:gap-2 tw:min-w-0 tw:content-start'; group.setAttribute('aria-label', text);
     const title = document.createElement('h2'); title.textContent = text; group.append(title);
     for (const id of routes) {
       const match = id === 'music' ? 'a[href*="/music.html"]' : id === 'community' ? 'a[href^="community.html"]' : 'a[href="#' + id + '"]';
@@ -77,7 +78,15 @@ export function groupNavigation(nav, route, close) {
     }
     return group;
   }
+  // This link is supplied only by the unlocked adult view. Grouping the menu
+  // must neither discard it nor grant access based on a URL or large text.
+  const dao = nav.querySelector('a[href^="dao.html"]');
   const play = section(t('Play'), ['home','play','practice','games','gallery','leaderboard']);
+  const profile = document.createElement('a');
+  profile.href = dao ? '#players' : '#new';
+  profile.textContent = dao ? t('Your player') : t('New player');
+  if (profile.hash === '#' + route) profile.setAttribute('aria-current', 'page');
+  play.append(profile);
   if (route === 'practice') play.querySelector('[href="#practice"]')?.setAttribute('aria-current','page');
   const discover = section(t('Discover'), ['howto','friends','stations']);
   // Use real destinations for keyboard navigation, copied links and new tabs.
@@ -90,7 +99,16 @@ export function groupNavigation(nav, route, close) {
   const project = document.createElement('a');
   project.href = (large ? SITES.ravenLarge : SITES.raven) + '/';
   project.rel = 'noreferrer'; project.textContent = t('Project map');
+  const reading = large ? '?slow=1' : '';
+  /** Fixed destinations only. Never copy a page query, invitation or game id.
+   * @param {string} href @param {string} text */
+  const stop = (href, text) => {
+    const link = document.createElement('a');
+    link.href = href; link.rel = 'noreferrer'; link.textContent = text;
+    return link;
+  };
   discover.append(map, books);
+  discover.append(stop(SITES.crossroads + '/#' + (large ? 'seniors' : 'adults'), t('Mars')));
   const raven = section('Raven', []);
   raven.classList.add('drawer-raven');
   const road = roadmapLink();
@@ -101,12 +119,22 @@ export function groupNavigation(nav, route, close) {
   way.innerHTML = icon('route');
   road.prepend(way);
   raven.append(project, road);
+  const author = stop((large ? SITES.ravenLarge : SITES.raven) + '/author.html', t('Author'));
+  const pen = document.createElement('span');
+  pen.innerHTML = icon('letter');
+  author.prepend(pen);
+  raven.append(author);
   const music = section(t('Music'), ['music','credits']);
   const community = section(t('Community'), ['community','inbox','invite','donate']);
+  community.classList.add('drawer-community');
+  if (dao) community.append(dao, stop('forum.html' + reading + '#room-games', t('Forum')),
+    stop('wiki.html' + reading + '#charter', t('Wiki: the Charter')),
+    stop('https://shop.gameoflife.digital/' + reading, t('Bookshop')));
   const settings = section(t('Settings'), ['about']);
   if (tools) settings.append(tools);
-  nav.replaceChildren(heading, play, discover, raven, music, community, settings);
+  nav.replaceChildren(heading);
   if (ages) nav.append(ages);
+  nav.append(play, discover, raven, community, music, settings);
   // A page jump closes the drawer. An already-current link must also restore focus.
   nav.onclick = (event) => {
     const a = event.target instanceof Element && event.target.closest('a');

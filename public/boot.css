@@ -21,6 +21,8 @@ body:has(noscript > main) #boot { display: none; }
 @media (scripting: none) { #boot { display: none; } }
 
 /* Only the current connection state. No probe or background polling. */
+/* The live status and offline indicator remain available behind a menu. */
+body:has(#nav.open, #usermenu.open) .connection-note { display: none; }
 .connection-note {
   position: fixed; z-index: 80; top: var(--connection-top); inset-inline: 8px;
   margin: auto; box-sizing: border-box; width: fit-content; max-width: min(31em, calc(100vw - 16px));
@@ -29,6 +31,9 @@ body:has(noscript > main) #boot { display: none; }
   box-shadow: 0 6px 16px #0e15222e; pointer-events: none; overflow-wrap: anywhere;
 }
 .device-offline .page .top .brand .name { position: relative; padding-inline-end: 18px; }
+@media (max-width: 360px) {
+  .device-offline .page .top .brand .name { padding-inline-end: 14px; font-size: .95rem; }
+}
 .device-offline .top .brand .name::after {
   content: ''; position: absolute; inset-block-start: 50%; inset-inline-end: 0; transform: translateY(-50%);
   width: 10px; height: 10px; border-radius: 50%; background: #ffba42;

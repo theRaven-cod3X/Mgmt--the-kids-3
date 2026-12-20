@@ -4,6 +4,7 @@ import { SITES } from './config.js';
 /** @param {string} route @param {'kids' | 'teens'} age */
 export function youthDestination(route, age) {
   const home = SITES[age];
+  if (route === 'stations') return home + (age === 'kids' ? '/#seeds-title' : '/#stations-title');
   if (route === 'inbox') return home + '/' + age + '-talk.html';
   if (route === 'manual' && age === 'kids') return home + '/pip-books.html';
   if (route === 'donate') return age === 'kids' ? 'https://shop.malign.me' : 'https://shop.malign.tech';
@@ -46,7 +47,7 @@ export function flightDestination(from, to) {
   if (to.username || to.password || to.search || /^(?:#seniors|#view-seniors)$/.test(to.hash)) return false;
   if (to.origin === from.origin || to.origin === SITES.crypto || to.origin === 'https://www.gameoflife.digital') {
     return (from.origin !== to.origin || from.pathname !== to.pathname) &&
-      /^\/(?:(?:index|books|codes|community|dao|forum|wiki|patrons|project-guides)\.html)?$/.test(to.pathname);
+      /^\/(?:(?:index|books|codes|community|dao|forum|wiki|patrons|patron-[a-z-]+|project-guides)\.html)?$/.test(to.pathname);
   }
   if (to.origin === SITES.wiki || to.origin === SITES.forum) return to.pathname === '/' || (to.origin === SITES.wiki && to.pathname === '/wiki/Charter');
   return flightSites.has(to.origin) && /^\/(?:[a-z0-9-]+\.html)?$/.test(to.pathname);

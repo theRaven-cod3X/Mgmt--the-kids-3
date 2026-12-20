@@ -1203,10 +1203,10 @@ function chrome(route) {
   const slowNow = store.slow();
   const community = nav.querySelector('a[href="community.html"]');
   if (slowNow) community?.setAttribute('href', 'community.html?slow=1');
-  const music = el('a', { href: SITES.crossroads + '/music.html#view-' + (slowNow ? 'seniors' : 'adults') },
+  const music = el('a', { rel: 'noreferrer', href: SITES.crossroads + '/music.html#view-' + (slowNow ? 'seniors' : 'adults') },
     [el('span', { class: 'nav-icon', 'aria-hidden': 'true', text: '🎵' }), t('Music')]);
   nav.insertBefore(music, community);
-  if (isAdult(me)) nav.insertBefore(el('a', { href: 'dao.html' + (slowNow ? '?slow=1' : ''), 'data-tip': t(handbookText('nav.dao')) },
+  if (unlockedPlayer()) nav.insertBefore(el('a', { href: 'dao.html' + (slowNow ? '?slow=1' : ''), 'data-tip': t(handbookText('nav.dao')) },
     [el('span', { class: 'nav-icon', 'aria-hidden': 'true', text: '✦' }), 'DAO']), community);
   /** @param {string} icon @param {string} label */
   const ageFace = (icon, label) => [el('span', { class: 'nav-age-icon', 'aria-hidden': 'true', text: icon }), el('span', { text: label })];
@@ -1218,8 +1218,8 @@ function chrome(route) {
   };
   const ages = el('div', { class: 'nav-ages', role: 'group', 'aria-label': t('Who is playing?'), 'data-tip': t(handbookText('corner.ages')) }, [
     el('span', { class: 'nav-ages-ask', 'aria-hidden': 'true', text: t('Who is playing?') }),
-    el('a', { class: 'nav-age', href: youthDestination(route, 'kids') }, ageFace('🌱', t('Kids'))),
-    el('a', { class: 'nav-age', href: youthDestination(route, 'teens') }, ageFace('🔧', t('Teens'))),
+    el('a', { class: 'nav-age', href: youthDestination(route, 'kids'), rel: 'noreferrer' }, ageFace('🌱', t('Kids'))),
+    el('a', { class: 'nav-age', href: youthDestination(route, 'teens'), rel: 'noreferrer' }, ageFace('🔧', t('Teens'))),
     el('button', { class: 'nav-age', type: 'button', 'aria-pressed': String(!slowNow), onclick: () => setAge(false) }, ageFace('🎮', t('Adults'))),
     el('button', { class: 'nav-age', type: 'button', 'aria-pressed': String(slowNow), onclick: () => setAge(true) }, ageFace('🫖', t('Seniors'))),
   ]);
@@ -1676,7 +1676,7 @@ const pages = {
     const card = (art, tag, title, text, more) => el('div', { class: 'option with-art' + (tag ? ' main-game' : '') }, [el('span', { class: 'pick-art', html: sketch(art) }),
       el('div', {}, [tag ? el('span', { class: 'pick-tag', text: tag }) : null, el('h2', { text: title }), el('p', { class: 'soft', text }), more])]);
     /** A door to one of Pip's other sites. @param {string} href @param {string} label */
-    const door = (href, label) => el('a', { class: 'btn', href, text: label });
+    const door = (href, label) => el('a', { class: 'btn', href, rel: 'noreferrer', text: label });
     stepBar({ back: () => go(me ? 'play' : 'home'), next: newGame, nextLabel: t('New game'), nextIcon: 'play' });
     const { shelf, dispose } = gameShelf(newGame);
     disposePage = dispose;

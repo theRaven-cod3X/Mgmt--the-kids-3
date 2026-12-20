@@ -2,6 +2,9 @@
 /** @type {Record<string, Record<string, string>>} each language's sentences, keyed by the English sentence */
 const WORDS = {
  "cs": {
+  "Author": "Autor",
+  "Bookshop": "Knihkupectví",
+  "Mars": "Mars",
   "All games": "Všechny hry",
   "Played by me": "Moje hry",
   "Other players": "Ostatní hráči",
@@ -1251,6 +1254,9 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat s Pip Botem"
  },
  "sk": {
+  "Author": "Autor",
+  "Bookshop": "Kníhkupectvo",
+  "Mars": "Mars",
   "All games": "Všetky hry",
   "Played by me": "Moje hry",
   "Other players": "Ostatní hráči",
@@ -2500,6 +2506,9 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat s Pip Botom"
  },
  "pl": {
+  "Author": "Autor",
+  "Bookshop": "Księgarnia",
+  "Mars": "Mars",
   "All games": "Wszystkie gry",
   "Played by me": "Moje rozgrywki",
   "Other players": "Inni gracze",
@@ -3749,6 +3758,9 @@ const WORDS = {
   "Chat with Pip the Bot": "Czat z Pip Botem"
  },
  "uk": {
+  "Author": "Автор",
+  "Bookshop": "Книгарня",
+  "Mars": "Марс",
   "All games": "Усі ігри",
   "Played by me": "Мої ігри",
   "Other players": "Інші гравці",
@@ -4998,6 +5010,9 @@ const WORDS = {
   "Chat with Pip the Bot": "Чат із Піп-ботом"
  },
  "ru": {
+  "Author": "Автор",
+  "Bookshop": "Книжный магазин",
+  "Mars": "Марс",
   "All games": "Все игры",
   "Played by me": "Мои игры",
   "Other players": "Другие игроки",
@@ -6247,6 +6262,9 @@ const WORDS = {
   "Chat with Pip the Bot": "Чат с Пип-ботом"
  },
  "de": {
+  "Author": "Autor",
+  "Bookshop": "Buchhandlung",
+  "Mars": "Mars",
   "All games": "Alle Spiele",
   "Played by me": "Von mir gespielt",
   "Other players": "Andere Spieler",
@@ -7496,6 +7514,9 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat mit Pip dem Bot"
  },
  "nl": {
+  "Author": "Auteur",
+  "Bookshop": "Boekhandel",
+  "Mars": "Mars",
   "All games": "Alle spellen",
   "Played by me": "Door mij gespeeld",
   "Other players": "Andere spelers",
@@ -8745,6 +8766,9 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat met Pip de Bot"
  },
  "da": {
+  "Author": "Forfatter",
+  "Bookshop": "Boghandel",
+  "Mars": "Mars",
   "All games": "Alle spil",
   "Played by me": "Spillet af mig",
   "Other players": "Andre spillere",
@@ -9994,6 +10018,9 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat med Pip Botten"
  },
  "sv": {
+  "Author": "Författare",
+  "Bookshop": "Bokhandel",
+  "Mars": "Mars",
   "All games": "Alla spel",
   "Played by me": "Spelade av mig",
   "Other players": "Andra spelare",
@@ -11243,6 +11270,9 @@ const WORDS = {
   "Chat with Pip the Bot": "Chatta med Pip Botten"
  },
  "es": {
+  "Author": "Autor",
+  "Bookshop": "Librería",
+  "Mars": "Marte",
   "All games": "Todas las partidas",
   "Played by me": "Mis partidas",
   "Other players": "Otros jugadores",
@@ -12492,6 +12522,9 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat con Pip el Bot"
  },
  "fr": {
+  "Author": "Auteur",
+  "Bookshop": "Librairie",
+  "Mars": "Mars",
   "All games": "Toutes les parties",
   "Played by me": "Mes parties",
   "Other players": "Autres joueurs",
@@ -13741,6 +13774,9 @@ const WORDS = {
   "Chat with Pip the Bot": "Discuter avec Pip le Bot"
  },
  "it": {
+  "Author": "Autore",
+  "Bookshop": "Libreria",
+  "Mars": "Marte",
   "All games": "Tutte le partite",
   "Played by me": "Le mie partite",
   "Other players": "Altri giocatori",
@@ -14990,6 +15026,9 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat con Pip il Bot"
  },
  "pt": {
+  "Author": "Autor",
+  "Bookshop": "Livraria",
+  "Mars": "Marte",
   "All games": "Todos os jogos",
   "Played by me": "Os meus jogos",
   "Other players": "Outros jogadores",
@@ -16239,6 +16278,9 @@ const WORDS = {
   "Chat with Pip the Bot": "Conversar com o Pip, o Bot"
  },
  "zh": {
+  "Author": "作者",
+  "Bookshop": "书店",
+  "Mars": "火星",
   "All games": "全部对局",
   "Played by me": "我玩过的对局",
   "Other players": "其他玩家",
@@ -17488,6 +17530,9 @@ const WORDS = {
   "Chat with Pip the Bot": "和机器人 Pip 聊天"
  },
  "ja": {
+  "Author": "作者",
+  "Bookshop": "書店",
+  "Mars": "火星",
   "All games": "すべてのゲーム",
   "Played by me": "自分が遊んだゲーム",
   "Other players": "ほかのプレイヤー",
@@ -18737,6 +18782,9 @@ const WORDS = {
   "Chat with Pip the Bot": "ボットのピップとチャット"
  },
  "ar": {
+  "Author": "المؤلف",
+  "Bookshop": "متجر الكتب",
+  "Mars": "المريخ",
   "All games": "كل الألعاب",
   "Played by me": "ألعاب لعبتها",
   "Other players": "لاعبون آخرون",
@@ -19986,6 +20034,9 @@ const WORDS = {
   "Chat with Pip the Bot": "الدردشة مع بيب الروبوت"
  },
  "he": {
+  "Author": "מחבר",
+  "Bookshop": "חנות ספרים",
+  "Mars": "מאדים",
   "All games": "כל המשחקים",
   "Played by me": "משחקים ששיחקתי",
   "Other players": "שחקנים אחרים",
@@ -21235,6 +21286,9 @@ const WORDS = {
   "Chat with Pip the Bot": "צ׳אט עם פיפ הבוט"
  },
  "vi": {
+  "Author": "Tác giả",
+  "Bookshop": "Nhà sách",
+  "Mars": "Sao Hỏa",
   "All games": "Tất cả các ván",
   "Played by me": "Ván tôi đã chơi",
   "Other players": "Người chơi khác",
@@ -22484,6 +22538,9 @@ const WORDS = {
   "Chat with Pip the Bot": "Trò chuyện với Pip Bot"
  },
  "id": {
+  "Author": "Penulis",
+  "Bookshop": "Toko buku",
+  "Mars": "Mars",
   "All games": "Semua permainan",
   "Played by me": "Yang saya mainkan",
   "Other players": "Pemain lain",
@@ -23733,6 +23790,9 @@ const WORDS = {
   "Chat with Pip the Bot": "Ngobrol dengan Pip si Bot"
  },
  "tr": {
+  "Author": "Yazar",
+  "Bookshop": "Kitabevi",
+  "Mars": "Mars",
   "All games": "Tüm oyunlar",
   "Played by me": "Oynadığım oyunlar",
   "Other players": "Diğer oyuncular",
@@ -24982,6 +25042,9 @@ const WORDS = {
   "Chat with Pip the Bot": "Pip Bot ile sohbet"
  },
  "el": {
+  "Author": "Δημιουργός",
+  "Bookshop": "Βιβλιοπωλείο",
+  "Mars": "Άρης",
   "All games": "Όλα τα παιχνίδια",
   "Played by me": "Τα παιχνίδια που έπαιξα",
   "Other players": "Άλλοι παίκτες",
@@ -26231,6 +26294,9 @@ const WORDS = {
   "Chat with Pip the Bot": "Συνομιλία με τον Pip το Bot"
  },
  "ro": {
+  "Author": "Autor",
+  "Bookshop": "Librărie",
+  "Mars": "Marte",
   "All games": "Toate jocurile",
   "Played by me": "Jucate de mine",
   "Other players": "Alți jucători",
@@ -27480,6 +27546,9 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat cu Pip Botul"
  },
  "hu": {
+  "Author": "Szerző",
+  "Bookshop": "Könyvesbolt",
+  "Mars": "Mars",
   "All games": "Összes játék",
   "Played by me": "Saját játszmáim",
   "Other players": "Más játékosok",
@@ -28729,6 +28798,9 @@ const WORDS = {
   "Chat with Pip the Bot": "Csevegés Pippel, a bottal"
  },
  "fi": {
+  "Author": "Tekijä",
+  "Bookshop": "Kirjakauppa",
+  "Mars": "Mars",
   "All games": "Kaikki pelit",
   "Played by me": "Pelaamani pelit",
   "Other players": "Muut pelaajat",
@@ -29978,6 +30050,9 @@ const WORDS = {
   "Chat with Pip the Bot": "Juttele Pip-botin kanssa"
  },
  "ko": {
+  "Author": "작가",
+  "Bookshop": "서점",
+  "Mars": "화성",
   "All games": "모든 게임",
   "Played by me": "내가 플레이한 게임",
   "Other players": "다른 플레이어",
@@ -31227,6 +31302,9 @@ const WORDS = {
   "Chat with Pip the Bot": "봇 핍과 채팅"
  },
  "hi": {
+  "Author": "लेखक",
+  "Bookshop": "किताबों की दुकान",
+  "Mars": "मंगल ग्रह",
   "All games": "सभी गेम",
   "Played by me": "मेरे खेले हुए गेम",
   "Other players": "दूसरे खिलाड़ी",
@@ -32476,6 +32554,9 @@ const WORDS = {
   "Chat with Pip the Bot": "पिप बॉट से चैट"
  },
  "bn": {
+  "Author": "লেখক",
+  "Bookshop": "বইয়ের দোকান",
+  "Mars": "মঙ্গল গ্রহ",
   "All games": "সব গেম",
   "Played by me": "আমার খেলা গেম",
   "Other players": "অন্যান্য খেলোয়াড়",
@@ -33725,6 +33806,9 @@ const WORDS = {
   "Chat with Pip the Bot": "পিপ বটের সঙ্গে চ্যাট"
  },
  "sw": {
+  "Author": "Mwandishi",
+  "Bookshop": "Duka la vitabu",
+  "Mars": "Mirihi",
   "All games": "Michezo yote",
   "Played by me": "Michezo niliyocheza",
   "Other players": "Wachezaji wengine",
@@ -34974,6 +35058,9 @@ const WORDS = {
   "Chat with Pip the Bot": "Ongea na Pip Roboti"
  },
  "no": {
+  "Author": "Forfatter",
+  "Bookshop": "Bokhandel",
+  "Mars": "Mars",
   "All games": "Alle spill",
   "Played by me": "Spilt av meg",
   "Other players": "Andre spillere",
@@ -36223,6 +36310,9 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat med Pip Boten"
  },
  "tl": {
+  "Author": "May-akda",
+  "Bookshop": "Tindahan ng aklat",
+  "Mars": "Marte",
   "All games": "Lahat ng laro",
   "Played by me": "Mga nilaro ko",
   "Other players": "Ibang manlalaro",
@@ -37472,6 +37562,9 @@ const WORDS = {
   "Chat with Pip the Bot": "Makipag-chat kay Pip na Bot"
  },
  "th": {
+  "Author": "ผู้เขียน",
+  "Bookshop": "ร้านหนังสือ",
+  "Mars": "ดาวอังคาร",
   "All games": "เกมทั้งหมด",
   "Played by me": "เกมที่ฉันเล่น",
   "Other players": "ผู้เล่นคนอื่น",
@@ -38721,6 +38814,9 @@ const WORDS = {
   "Chat with Pip the Bot": "แชตกับ Pip บอท"
  },
  "fa": {
+  "Author": "نویسنده",
+  "Bookshop": "کتاب‌فروشی",
+  "Mars": "مریخ",
   "All games": "همهٔ بازی‌ها",
   "Played by me": "بازی‌هایی که انجام دادم",
   "Other players": "سایر بازیکنان",
@@ -39970,6 +40066,9 @@ const WORDS = {
   "Chat with Pip the Bot": "گفت‌وگو با پیپ ربات"
  },
  "ur": {
+  "Author": "مصنف",
+  "Bookshop": "کتابوں کی دکان",
+  "Mars": "مریخ",
   "All games": "تمام گیمز",
   "Played by me": "میرے کھیلے ہوئے گیمز",
   "Other players": "دوسرے کھلاڑی",
@@ -41219,6 +41318,9 @@ const WORDS = {
   "Chat with Pip the Bot": "پِپ بوٹ سے چیٹ"
  },
  "ms": {
+  "Author": "Penulis",
+  "Bookshop": "Kedai buku",
+  "Mars": "Marikh",
   "All games": "Semua permainan",
   "Played by me": "Permainan yang saya mainkan",
   "Other players": "Pemain lain",
