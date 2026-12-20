@@ -1,5 +1,17 @@
 # Codex review notes
 
+## 20 December 2026 · DAO membership review
+
+Keep the public lookup separate from signing. A returning wallet can already
+have a listing even when the current player has no signed link. Show the
+effect on its name before updating it. Use the [reviewed action](../../public/membership.js)
+and the unchanged [wallet wording](../../public/dao-words.js). MetaMask login
+uses a separate message and a shorter nonce. Test both. Older installed
+clients may still ask for a challenge by GET. New requests carry the
+nickname approval only in a POST body. An uncertain reply means the holder
+should check the public list. The local exercise never calls either route.
+No live signature or external database is needed for the [tests](../../test/dao.test.js).
+
 ## 20 December 2026 · Pip’s world jury
 
 For the [private exercise](../../docs/DAO.md#try-pips-world-jury), keep the

@@ -287,6 +287,15 @@ Players appear on the boards as *name_number*: a made-up name such as *GoldenHyd
 
 **A key or a sign-in, if you want one.** The game keeps no e-mail. If you want, you can sign in with Google, MetaMask, or a name and a password, which is optional and lets you share your games (section 5), or connect a Cosmos wallet (Keplr or Leap). A shared result may include a connected wallet after you have proved ownership by joining the DAO. You can also skip both and just play on your device.
 
+### Before signing for the DAO
+
+Open **Cosmos wallet → Review DAO membership** to see the full address
+and whether the game also publishes membership to a chain. A public entry
+includes the address, public key, display name and join date. **Check the
+public listing** only reads the list. The [membership guide](DAO.md#review-a-wallet-before-joining)
+explains the separate choices to join, reconnect or withdraw. The wallet
+signs a free message. You can play without signing.
+
 ### Pip’s world jury
 
 Unlock an adult player with a PIN. After the optional Cosmos wallet questions,
@@ -572,6 +581,9 @@ public/          the game, as the browser loads it
   store.js       players, kept on the device
   api.js         talks to the server
   wallet.js      reads a public address from Keplr or Leap, and signs the DAO message
+  dao-words.js   words and expiry shared by the membership client and server
+  membership.js  checks a reviewed action before asking a wallet or sending a signed request
+  membership-view.js  public listing, display name choice and withdrawal
   platform.js    installing the game, offline play, and running inside the Android app
   app-bridge.js  the Android app's sign-in through the phone's browser; app-sign-in.html (and .js) is the page it opens there
   inbox.js       the messages between the player and Pip the Bot, on the device
@@ -716,7 +728,8 @@ Every view is one of two kinds (`SCENES` in `public/app.js`). A **scene** is one
 | `POST /api/reports/decisions` | The owner's decision (header `x-admin-token`): `{ kind, target, decision: 'keep' \| 'remove', statement? }`. Closes the item's open reports with the decision and records it |
 | `GET /api/ledger/:day` | The day's ledger root, e.g. `/api/ledger/2026-12-13` → `{ day, games, root, closed, anchor }`. A day is closed once it is over in UTC. `anchor` says where the root was written on a chain (`chainId`, `txHash`, `height`, `url`), or is `null` |
 | `GET /api/ledger/proof/:id` | One game's path to its day's root: `{ id, day, proof, root, path, anchor }` |
-| `GET /api/dao/challenge?address=&action=join\|leave&name=&nameToken=` | The exact words a wallet must sign, with a one-time nonce valid for five minutes. A name is included only with its nickname approval |
+| `POST /api/dao/challenge` | Send `{ address, action }` with `join` or `leave`. Only a named join adds `name` and `nameToken`. Send the same account session on the challenge and signed join. The reply contains `{ nonce, message, expiresAt }` for five minutes. |
+| `GET /api/dao/challenge` | Compatibility for older installed clients. New clients use POST to keep nickname approvals out of URLs. |
 | `PUT /api/dao/profiles/:address` | Join the DAO: `{ nonce, publicKey, signature }` from the wallet's `signArbitrary` |
 | `DELETE /api/dao/profiles/:address` | Leave the DAO: the same, signed for `leave` |
 | `GET /api/dao/profiles/:address` | One member's public profile: `{ address, handle, name, joinedAt }` |
