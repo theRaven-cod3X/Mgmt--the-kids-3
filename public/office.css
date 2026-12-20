@@ -79,3 +79,30 @@ nav.office-home { min-width: 0; gap: 4px 18px; }
   .office .purses { grid-template-columns: minmax(0, 1fr); }
   .office .office-head, .office .facts { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* A clear handoff from the explanation to the separate adult confirmation. */
+#office .office-head { grid-template-columns: auto minmax(0,1fr); gap: .55rem 1rem; align-content: center; }
+#office .office-purse { width: clamp(44px,6vw,72px); height: auto; }
+#office .office-head h1 { font-size: clamp(1.7rem,3.8vw,2.55rem); line-height: 1.1; text-wrap: balance; }
+#office .office-head .soft { grid-column: 1 / -1; margin-block-start: .45rem; }
+#office .office-entry { margin-block: clamp(0px,2vw,1.5rem); }
+#office .office-entry:has(+ #desk:not([hidden])) { grid-template-columns: minmax(0,1fr); margin: 0; }
+#office .office-signin { background: var(--paper); border-top: 6px solid var(--gold); justify-content: center; }
+#office .office-signin h2 { font-size: clamp(1.45rem,3vw,1.85rem); }
+#office .office-signin .office-note:empty { display: none; }
+#office .office-signin .btn { min-height: 52px; }
+#office .btn { white-space: normal; text-align: center; overflow-wrap: anywhere; }
+#office #desk > *, #office .office-row > *, #office .facts > * { min-width: 0; max-width: 100%; }
+#office .office-foot { border-top: 1px solid var(--line); padding-block-start: .6rem; }
+#office .office-home { justify-content: space-between; font-size: 1rem; }
+#office .table-wrap { max-width: 100%; }
+#office .office-row :is(input[type=text],select) { width: auto; max-width: 100%; }
+#office :is(button,input,select,summary):focus-visible { outline: 3px solid var(--sea); outline-offset: 3px; }
+@media (min-width: 64rem) {
+  #office .office-entry { align-items: stretch; }
+}
+@media (max-width: 560px) {
+  #office .office-head { column-gap: .65rem; }
+  #office .office-purse { grid-row: span 2; }
+  #office .office-row :is(input[type=text],select) { width: 100%; }
+}
