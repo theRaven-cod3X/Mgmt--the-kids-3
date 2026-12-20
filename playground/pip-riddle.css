@@ -1,5 +1,5 @@
 /* The catalogue stays a plain list of links, with or without the puzzle. */
-#pip-riddle {
+#pip-riddle, #book-picker {
   margin-block-start: 1rem;
   padding: .3rem clamp(.6rem, 3vw, 1.1rem) .8rem;
   border: 2px solid var(--line);
@@ -9,6 +9,7 @@
 }
 .riddle-top { display: flex; align-items: center; justify-content: space-between; gap: .25rem; flex-wrap: wrap; }
 .riddle-top h2 { font-size: 1.25rem; margin: 0; }
+.riddle-top label { font-weight: 800; }
 .riddle-top a { display: inline-flex; gap: .25em; align-items: center; min-height: 44px; font-size: 1rem; font-weight: 700; color: var(--sea); }
 #pip-riddle svg { display: block; width: min(100%, 340px); margin-inline: auto; }
 .riddle-choices { margin-block-start: .7rem; display: flex; gap: .8rem; justify-content: center; }
@@ -16,11 +17,24 @@
 .riddle-choices [aria-pressed="true"] { background: #FFE6AD; color: var(--ink); transform: translateY(3px); box-shadow: none; }
 #pip-riddle.solved [aria-pressed="true"] { background: var(--go); border-color: var(--go-edge); color: white; }
 #riddle-hint { margin-top: .75rem; text-align: center; font-size: 1.05rem; font-weight: 700; }
-#riddle-book:not([hidden]) { display: flex; flex-wrap: wrap; gap: .65rem; margin-top: .75rem; }
-#riddle-book select { flex: 1 1 10rem; min-height: 50px; min-width: 0; max-width: 100%; font: inherit; background: var(--paper); color: var(--ink); padding: .35rem; border: 2px solid; border-radius: 14px; }
-#riddle-book a { flex: 1 1 auto; justify-content: center; }
-#pip-riddle :focus-visible, #book-shelf:focus-visible { outline: 3px solid var(--sea); outline-offset: 3px; }
+.book-actions:not([hidden]) { display: flex; align-items: center; flex-wrap: wrap; gap: .6rem; }
+#book-language { flex: 1 1 9rem; min-height: 52px; min-width: 0; max-width: 100%; font: inherit; background: var(--paper); color: var(--ink); padding: .35rem; border: 2px solid; border-radius: 14px; }
+.book-actions a { display: inline-flex; flex: 1 1 auto; justify-content: center; align-items: center; min-height: 48px; }
+.book-actions .btn { padding-inline: .65rem; min-height: 52px; }
+#riddle-book { margin-top: .75rem; }
+.special-edition { margin-block-start: 1rem; grid-template-columns: minmax(0, 1fr); }
+.book.pets { background: #fff3f9; border-color: #9e4877; }
+.book.pets svg { width: 2rem; flex: none; margin-inline-start: auto; color: #9e4877; }
+.book.pets small { display: block; font-size: .95rem; color: var(--soft); }
+.books .book span, .book-actions a { overflow-wrap: anywhere; }
+.books .book:not(.pets)::after { content: "↓" / ""; margin-inline-start: auto; color: var(--sea); }
+.books .book:hover, .books .book:focus-visible { background: #fff3c4; }
+#pip-riddle :focus-visible, #book-picker :focus-visible, #book-shelf:focus-visible { outline: 3px solid var(--sea); outline-offset: 3px; }
 @media (prefers-reduced-motion: no-preference) {
+  .books .book, .book-actions .btn, .riddle-choices .btn { transition: background-color .15s, transform .15s; }
+  .books .book:active, .book-actions .btn:active { transform: translateY(2px); }
+  #riddle-book:not([hidden]) { animation: book-open .2s ease-out; }
+  @keyframes book-open { from { opacity: .6; transform: translateY(.3rem); } }
   .solved #extra-star { transform-box: fill-box; transform-origin: center; animation: pip-star .48s ease-out; }
   @keyframes pip-star { 50% { transform: scale(1.45) rotate(12deg); } }
 }

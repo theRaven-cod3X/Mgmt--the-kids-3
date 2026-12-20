@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { constants } from 'node:fs';
 import { open, realpath } from 'node:fs/promises';
 import path from 'node:path';
-import { BOOKS } from '../public/config.js';
+import { BOOKS, LANGUAGES } from '../public/config.js';
 
 // This comparison is public. It can never act as an invitation for a private title.
 export const PIP_PUZZLE = '6<7';
@@ -17,11 +17,14 @@ export function readerAnswer(key) {
   return '';
 }
 const privateTitles = new Set(['maya', 'maya-2', 'tayo']);
+// Only configured two-letter reading languages. The animal voices are presentation choices.
+const locales = new Set(Object.keys(LANGUAGES).filter(code => code !== 'en' && /^[a-z]{2}$/.test(code)));
 /** @param {string} key */
 export const needsEdition = (key) => key === 'pip-little' || privateTitles.has(key);
 
 const flags = constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK;
 const limit = 32 * 1024 * 1024;
+const discoveryLimit = 128 * 1024 * 1024;
 const invalid = /** @type {const} */ ({ problem: 'fingerprint' });
 const absent = /** @type {const} */ ({ problem: 'missing' });
 
@@ -38,24 +41,36 @@ async function exactBytes(handle, size) {
 }
 
 /** One bad entry closes the private set. This manifest is never copied into the public catalogue.
- * @param {string} root @returns {Promise<{pins: Map<string, string>, quiz: Set<string>} | null>} */
+ * @param {string} root @returns {Promise<{pins: Map<string, Map<string, string>>, quiz: Set<string>} | null>} */
 async function approvals(root) {
   const handle = await open(path.join(root, 'book-editions.json'), flags);
   try {
     const s = await handle.stat();
-    if (!s.isFile() || s.nlink !== 1 || s.size > 4096 || (s.mode & 0o007)) return null;
+    if (!s.isFile() || s.nlink !== 1 || s.size > 16 * 1024 || (s.mode & 0o007)) return null;
     const bytes = await exactBytes(handle, s.size);
     if (!bytes) return null;
     const doc = JSON.parse(bytes.toString('utf8'));
-    if (!doc || doc.version !== 1 || Object.keys(doc).some(k => !['version', 'approved', 'quiz'].includes(k)) || !doc.approved ||
+    if (!doc || doc.version !== 1 || Object.keys(doc).some(k => !['version', 'approved', 'quiz', 'translations'].includes(k)) ||
+        (doc.translations === undefined && s.size > 4096) || !doc.approved ||
         Array.isArray(doc.approved) || typeof doc.approved !== 'object') return null;
-    /** @type {Map<string, string>} */
+    /** @type {Map<string, Map<string, string>>} */
     const pins = new Map();
     const seen = new Set(BOOKS.map((b) => b.sha256).filter(Boolean));
     for (const [key, pin] of Object.entries(doc.approved)) {
       if (!privateTitles.has(key) || typeof pin !== 'string' || !/^[0-9a-f]{64}$/.test(pin) || seen.has(pin)) return null;
-      pins.set(key, pin);
+      pins.set(key, new Map([['en', pin]]));
       seen.add(pin);
+    }
+    const translations = doc.translations === undefined ? {} : doc.translations;
+    if (!translations || Array.isArray(translations) || typeof translations !== 'object') return null;
+    for (const [key, editions] of Object.entries(translations)) {
+      const book = pins.get(key);
+      if (!book || !editions || Array.isArray(editions) || typeof editions !== 'object') return null;
+      for (const [language, pin] of Object.entries(editions)) {
+        if (!locales.has(language) || typeof pin !== 'string' || !/^[0-9a-f]{64}$/.test(pin) || seen.has(pin)) return null;
+        book.set(language, pin);
+        seen.add(pin);
+      }
     }
     const titles = doc.quiz === undefined ? [] : doc.quiz;
     if (!Array.isArray(titles) || titles.some((key) => !pins.has(key)) || new Set(titles).size !== titles.length) return null;
@@ -72,45 +87,89 @@ async function approvals(root) {
 export function createBookShelf(folder) {
   const root = folder && path.isAbsolute(folder) ? path.resolve(folder) : null;
   const approved = root ? realpath(root).then(p => p === root ? approvals(root) : null).catch(() => null) : null;
-  // Only metadata for catalogue display. No cached PDF can outlive a withdrawal or a changed file.
+  // Only metadata for availability checks. Never cache the PDF or a reader's choices.
   /** @type {Map<string, string>} */
   const checked = new Map();
 
-  /** @param {string} key @param {boolean} catalogue @param {boolean} quiz @returns {Promise<CheckedBook>} */
-  async function inspect(key, catalogue, quiz) {
+  /** Quiz releases apply to English alone. New approvals require a restart, withdrawals do not.
+   * @param {string} key @param {boolean} quiz @returns {Promise<Map<string, string> | null>} */
+  async function permitted(key, quiz) {
     const book = BOOKS.find((b) => b.key === key);
-    if (!root || !book) return absent;
+    if (!root || !book) return null;
     try {
-      if (await realpath(root) !== root) return absent;
-      let pin = book.sha256;
-      if (privateTitles.has(key)) {
-        const initial = await approved;
-        pin = initial?.pins.get(key);
-        if (!pin) return absent;
-        const current = await approvals(root);
-        if (!current || current.pins.get(key) !== pin || (quiz && !(initial?.quiz.has(key) && current.quiz.has(key)))) return absent;
+      if (await realpath(root) !== root) return null;
+      if (!privateTitles.has(key)) return book.sha256 ? new Map([['en', book.sha256]]) : null;
+      const initial = await approved;
+      const original = initial?.pins.get(key);
+      const english = original?.get('en');
+      if (!initial || !original || !english) return null;
+      const current = await approvals(root);
+      const live = current?.pins.get(key);
+      if (!live || live.get('en') !== english || (quiz && !(initial.quiz.has(key) && current?.quiz.has(key)))) return null;
+      const pins = new Map([['en', english]]);
+      if (!quiz) {
+        for (const [language, pin] of original) {
+          if (language !== 'en' && live.get(language) === pin) pins.set(language, pin);
+        }
       }
-      if (!pin) return absent;
-      const handle = await open(path.join(root, key + '.pdf'), flags);
+      return pins;
+    } catch { return null; }
+  }
+
+  /** A pin must exist for this exact catalogue key and language before building a filename.
+   * @param {string} key @param {Map<string, string> | null} pins @param {string} language
+   * @param {boolean} availability @param {{left: number}} [budget] @returns {Promise<CheckedBook>} */
+  async function inspect(key, pins, language, availability, budget) {
+    const pin = pins?.get(language);
+    if (!root || !pin) return absent;
+    const name = language === 'en' ? key : key + '.' + language;
+    try {
+      const handle = await open(path.join(root, name + '.pdf'), flags);
       try {
         const s = await handle.stat({ bigint: true });
         if (!s.isFile() || s.nlink !== 1n || s.size > limit || s.size < 10n ||
             (privateTitles.has(key) && (s.mode & 0o007n))) return invalid;
+        if (budget) {
+          budget.left -= Number(s.size);
+          if (budget.left < 0) return absent;
+        }
         const stamp = [s.dev, s.ino, s.ctimeNs, s.mtimeNs, s.size].join('/');
-        if (catalogue && checked.get(key) === stamp) return { bytes: Buffer.alloc(0) };
+        if (availability && checked.get(name) === stamp) return { bytes: Buffer.alloc(0) };
         const bytes = await exactBytes(handle, Number(s.size));
         if (!bytes || bytes.subarray(0, 5).toString('latin1') !== '%PDF-' ||
             createHash('sha256').update(bytes).digest('hex') !== pin) return invalid;
-        checked.set(key, stamp);
-        return { bytes };
+        checked.set(name, stamp);
+        return { bytes: availability ? Buffer.alloc(0) : bytes };
       } finally { await handle.close(); }
     } catch { return absent; }
   }
 
   return {
     /** @param {string} key */
-    read: (key, quiz = false) => inspect(key, false, quiz),
+    async read(key, quiz = false, language = 'en') {
+      const pins = await permitted(key, quiz);
+      if (!pins?.has(language)) return absent;
+      if (language !== 'en') {
+        const english = await inspect(key, pins, 'en', true);
+        if ('problem' in english) return english;
+      }
+      return inspect(key, pins, language, false);
+    },
+    /** Verify only this invitation's approved translations, one at a time. No public inventory.
+     * @param {string} key @returns {Promise<{readable: boolean, languages?: string[]}>} */
+    async unlock(key, quiz = false) {
+      const pins = await permitted(key, quiz);
+      if (!pins || 'problem' in await inspect(key, pins, 'en', true)) return { readable: false };
+      const languages = ['en'];
+      const budget = { left: discoveryLimit };
+      for (const language of pins.keys()) {
+        if (language === 'en') continue;
+        if ('bytes' in await inspect(key, pins, language, true, budget)) languages.push(language);
+        if (budget.left < 0) break;
+      }
+      return languages.length > 1 ? { readable: true, languages } : { readable: true };
+    },
     /** @param {string} key */
-    ready: async (key, quiz = false) => 'bytes' in await inspect(key, true, quiz),
+    ready: async (key, quiz = false) => 'bytes' in await inspect(key, await permitted(key, quiz), 'en', true),
   };
 }

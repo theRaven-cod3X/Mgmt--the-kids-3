@@ -14,7 +14,8 @@ Never point a static file server at this directory.
 **A quiz is public access.** Anyone can share a number. The protected mode needs a strong invitation.
 Start with that mode. Switch on a numbered quiz only for a separately cleared edition that may be
 redistributed by anyone. Never put a draft on the VPS. A quiz and a private invitation for the same
-title both deliver the single approved reader copy currently installed for that title.
+title both open the same approved English copy. Only a title-specific private invitation can also
+open a separately approved translation of a numbered book.
 
 ## Review and prepare
 
@@ -54,6 +55,36 @@ public line for every **selected numbered title**. Use a separate batch for titl
 Each limit is an integer from 1 to 1000. Reading never spends a use, including after the last mint request.
 Pip’s comparison alone may download the verified English PDF without a pass file.
 
+## Optional translations for invitation holders
+
+`editions.py` stages the English shelf. Leave it unchanged for English-only delivery.
+To add translations, work offline in a fresh private copy of that candidate.
+
+1. Review the final reader export for each title and language independently. Record the owner's
+   approval of that exact title, language, English edition and translated PDF fingerprint offline.
+   Verify each file against the approval independently. Keep the two Maya books distinct.
+   An English quiz release grants no permission to publish another file.
+2. Keep the approved `<key>.pdf` and its English pin. Copy each approved translation beside it
+   as `<key>.<language>.pdf`, for example `maya.sk.pdf`. Use a regular file with one link, mode
+   0600 offline. Use only lowercase two-letter codes from `LANGUAGES` in
+   [the configuration](../../public/config.js), excluding `en`. The limit is 32 MiB for each file.
+3. Add a `translations` field to the candidate's private `book-editions.json`. Preserve the existing
+   version, approved entries and any English quiz list. The example uses unusable placeholders.
+
+```json
+{
+  "version": 1,
+  "approved": { "maya": "<approved English digest>" },
+  "translations": { "maya": { "sk": "<separately approved Slovak digest>" } }
+}
+```
+
+Use distinct lowercase SHA-256 values, one per file, with no public or historical catalogue copies.
+The manifest with translations may be at most 16 KiB. Invalid entries close the private shelf.
+Keep translations within 128 MiB combined **per title**. Unlock checks translated files one at a
+time in manifest order and lists only verified languages up to that limit. The English file has its
+own 32 MiB allowance. No step translates, publishes or uploads a file automatically.
+
 ## Stage on the VPS
 
 Use an authenticated transfer and check the server identity. Keep `invitations.tsv` on the owner’s
@@ -75,8 +106,13 @@ Never transfer the source ZIP, original PDFs, owner approval file, private signi
   The server reads pins at startup and checks for withdrawal on each access. Restart through the
   approved release process to introduce new pins. Restore both previous paths together to roll back.
 - On the adult site send the quiz or invitation only in a same-origin POST body. `/api/books/unlock`
-  returns a title key and two availability flags. `/api/books/read` rechecks access and the actual bytes
-  and returns an attachment with caching disabled. Check all three filenames and approved digests locally.
+  returns a title key and two availability flags. An invitation with verified translations also returns
+  `languages`, for example `["en","sk"]`. The public catalogue and quiz responses omit this list.
+  `/api/books/read` accepts the same invitation and an optional `language`. Omit it or use `en` for
+  the original download. A request for `sk` must return the approved Slovak PDF with
+  `Content-Language: sk` and a filename ending in `-sk.pdf`, or fail without substituting English.
+  The original and the selected translation must both remain approved and readable. The server
+  checks the downloaded bytes again and disables caching. Check all filenames and digests locally.
   Keep the code, wallet and identity out of URLs and logs. Verify a wrong answer and withdrawn approval.
   Recheck every public download on both children’s hosts. No numbered file belongs at a static URL.
 

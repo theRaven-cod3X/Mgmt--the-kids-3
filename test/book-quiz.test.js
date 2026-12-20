@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { BOOKS, bookFilename } from '../public/config.js';
 import { inEveryLanguage, setLanguage } from '../public/i18n.js';
 import { BOOK_WORDS } from '../public/book-words.js';
-import { numberedQuiz, quizzes, readerProblem, typed, word } from '../public/book-quiz.js';
+import { matchReaderLocales, numberedQuiz, quizzes, readerLanguage, readerLanguageLink, readerLocales, readerProblem, typed, word } from '../public/book-quiz.js';
 import { PIP_PUZZLE, readerAnswer } from '../server/book-shelf.js';
 
 test('the numbered collection follows the attachment order and each clue fits its edition', () => {
@@ -51,6 +51,21 @@ test('each translated clue, download and wallet disclosure keeps its placeholder
       assert.deepEqual(fields(text), fields(line), lang + ' ' + line);
     }
   }
+});
+
+test('the bookshelf lists every human locale and keeps language links local to the page', () => {
+  assert.deepEqual([...readerLocales].sort(), Object.keys(inEveryLanguage('Play')).sort());
+  assert.deepEqual(readerLanguage('?lang=ar'), { lang: 'ar', dir: 'rtl' });
+  assert.deepEqual(readerLanguage('?lang=sk'), { lang: 'sk', dir: 'ltr' });
+  assert.deepEqual(readerLanguage('?lang=cat'), { lang: 'en', dir: 'ltr' });
+  assert.deepEqual(matchReaderLocales('slovencina', 'en'), ['sk']);
+  assert.deepEqual(matchReaderLocales('deutsch', 'sk'), ['de']);
+  assert.ok(matchReaderLocales('Japanese', 'en').includes('ja'));
+  assert.deepEqual(matchReaderLocales('日本語', 'en'), ['ja']);
+  assert.deepEqual(matchReaderLocales('**', 'ar'), []);
+  const source = new URL('https://gameoflife.digital/books.html?slow=1&lang=en&example=ignored#maya');
+  assert.equal(readerLanguageLink('sk', source), '?lang=sk&slow=1#maya');
+  setLanguage('en');
 });
 
 test('readers get actionable failures without raw server text, SQL or a wallet message', () => {
