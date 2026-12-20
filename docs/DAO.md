@@ -124,6 +124,12 @@ only. Ownership, signatures, verdicts and on-chain publication are outside
 the check. The [account collection](../public/collection.js) uses its own
 server-supplied roots. Neither preview can mint or move a token.
 
+After all three predictions, **Save a practice card** offers a picture of
+the last mosaic, score and rank. The house, heart and rocket are alternative
+illustrations of that same world. The [picture maker](../public/jury-card.js)
+works offline. A picture cannot establish ownership, voting rights or
+membership. The player chooses whether to download it.
+
 ## The money has a separate path
 
 The contract exercise creates 11,666,667 DKT at genesis. The draft Charter still calls DUK a working symbol. The [draft motion for DKT](../meta/analysis/DAO-REVIEW.md#draft-motion-for-dkt) compares pages 10 and 17 of the book and walks through two fictional ballots. That [decision remains open](../meta/analysis/DAO-REVIEW.md#still-a-decision-for-people).

@@ -2,6 +2,12 @@
 /** @type {Record<string, Record<string, string>>} each language's sentences, keyed by the English sentence */
 const WORDS = {
  "cs": {
+  "Save a practice card": "Uložit kartu z tréninku",
+  "Choose a picture for the final mosaic.": "Vyber obrázek pro závěrečnou mozaiku.",
+  "The card shows the mosaic and your score. Anyone with the picture can see both. Nothing is uploaded.": "Na kartě je mozaika a tvé skóre. Každý, kdo má obrázek, uvidí obojí. Nic se nikam neodesílá.",
+  "Download picture": "Stáhnout obrázek",
+  "Could not prepare the picture. Try again.": "Obrázek se nepodařilo připravit. Zkus to znovu.",
+  "Practice card": "Karta z tréninku",
   "Use this membership": "Použít toto členství",
   "Signing links this wallet to your signed-in account and replaces the public display name with your choice below.": "Podpisem zprávy propojíš tuto peněženku s právě přihlášeným účtem a veřejně zobrazované jméno nahradíš tím, které zvolíš níže.",
   "Signing replaces the public display name with your choice below.": "Podpisem zprávy nahradíš veřejně zobrazované jméno tím, které zvolíš níže.",
@@ -1104,6 +1110,12 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat s Pip Botem"
  },
  "sk": {
+  "Save a practice card": "Uložiť kartu z tréningu",
+  "Choose a picture for the final mosaic.": "Vyber obrázok pre záverečnú mozaiku.",
+  "The card shows the mosaic and your score. Anyone with the picture can see both. Nothing is uploaded.": "Na karte je mozaika a tvoje skóre. Každý, kto má obrázok, uvidí oboje. Nič sa nikam neodosiela.",
+  "Download picture": "Stiahnuť obrázok",
+  "Could not prepare the picture. Try again.": "Obrázok sa nepodarilo pripraviť. Skús to znova.",
+  "Practice card": "Karta z tréningu",
   "Use this membership": "Použiť toto členstvo",
   "Signing links this wallet to your signed-in account and replaces the public display name with your choice below.": "Podpisom správy prepojíš túto peňaženku s aktuálne prihláseným účtom a verejne zobrazované meno nahradíš tým, ktoré si vyberieš nižšie.",
   "Signing replaces the public display name with your choice below.": "Podpisom správy nahradíš verejne zobrazované meno tým, ktoré si vyberieš nižšie.",
@@ -2206,6 +2218,12 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat s Pip Botom"
  },
  "pl": {
+  "Save a practice card": "Zapisz kartę z treningu",
+  "Choose a picture for the final mosaic.": "Wybierz obrazek do końcowej mozaiki.",
+  "The card shows the mosaic and your score. Anyone with the picture can see both. Nothing is uploaded.": "Na karcie są mozaika i twój wynik. Każdy, kto ma obrazek, zobaczy jedno i drugie. Nic nie jest przesyłane.",
+  "Download picture": "Pobierz obrazek",
+  "Could not prepare the picture. Try again.": "Nie udało się przygotować obrazka. Spróbuj ponownie.",
+  "Practice card": "Karta z treningu",
   "Use this membership": "Użyj tego członkostwa",
   "Signing links this wallet to your signed-in account and replaces the public display name with your choice below.": "Podpisanie wiadomości połączy ten portfel z aktualnie zalogowanym kontem i zmieni publicznie wyświetlaną nazwę na tę wybraną poniżej.",
   "Signing replaces the public display name with your choice below.": "Podpisanie wiadomości zmieni publicznie wyświetlaną nazwę na tę wybraną poniżej.",
@@ -3308,6 +3326,12 @@ const WORDS = {
   "Chat with Pip the Bot": "Czat z Pip Botem"
  },
  "uk": {
+  "Save a practice card": "Зберегти картку з тренування",
+  "Choose a picture for the final mosaic.": "Вибери зображення для фінальної мозаїки.",
+  "The card shows the mosaic and your score. Anyone with the picture can see both. Nothing is uploaded.": "На картці є мозаїка й твій результат. Їх побачить кожен, хто має це зображення. На сервер нічого не надсилається.",
+  "Download picture": "Завантажити зображення",
+  "Could not prepare the picture. Try again.": "Не вдалося підготувати зображення. Спробуй ще раз.",
+  "Practice card": "Картка з тренування",
   "Use this membership": "Скористатися цим членством",
   "Signing links this wallet to your signed-in account and replaces the public display name with your choice below.": "Підписавши повідомлення, ти прив’яжеш цей гаманець до облікового запису, у який виконано вхід, і заміниш публічне ім’я на вибране нижче.",
   "Signing replaces the public display name with your choice below.": "Підписавши повідомлення, ти заміниш публічне ім’я на вибране нижче.",
@@ -4410,6 +4434,12 @@ const WORDS = {
   "Chat with Pip the Bot": "Чат із Піп-ботом"
  },
  "ru": {
+  "Save a practice card": "Сохранить карточку тренировки",
+  "Choose a picture for the final mosaic.": "Выбери картинку для итоговой мозаики.",
+  "The card shows the mosaic and your score. Anyone with the picture can see both. Nothing is uploaded.": "На карточке видны мозаика и твой результат. Их увидит каждый, у кого есть эта картинка. На сервер ничего не отправляется.",
+  "Download picture": "Скачать картинку",
+  "Could not prepare the picture. Try again.": "Не удалось подготовить картинку. Попробуй ещё раз.",
+  "Practice card": "Карточка тренировки",
   "Use this membership": "Использовать это членство",
   "Signing links this wallet to your signed-in account and replaces the public display name with your choice below.": "Подписав сообщение, ты привяжешь этот кошелёк к аккаунту, под которым выполнен вход, и заменишь публичное имя на то, которое выберешь ниже.",
   "Signing replaces the public display name with your choice below.": "Подписав сообщение, ты заменишь публичное имя на то, которое выберешь ниже.",
@@ -5512,6 +5542,12 @@ const WORDS = {
   "Chat with Pip the Bot": "Чат с Пип-ботом"
  },
  "de": {
+  "Save a practice card": "Karte zur Proberunde speichern",
+  "Choose a picture for the final mosaic.": "Wähle ein Bild für das fertige Mosaik.",
+  "The card shows the mosaic and your score. Anyone with the picture can see both. Nothing is uploaded.": "Die Karte zeigt das Mosaik und deinen Punktestand. Wer das Bild hat, kann beides sehen. Es wird nichts hochgeladen.",
+  "Download picture": "Bild herunterladen",
+  "Could not prepare the picture. Try again.": "Das Bild konnte nicht erstellt werden. Versuche es erneut.",
+  "Practice card": "Karte zur Proberunde",
   "Use this membership": "Diese Mitgliedschaft nutzen",
   "Signing links this wallet to your signed-in account and replaces the public display name with your choice below.": "Wenn du die Nachricht signierst, verknüpfst du diese Wallet mit dem Konto, bei dem du angemeldet bist, und ersetzt den öffentlichen Anzeigenamen durch den unten gewählten Namen.",
   "Signing replaces the public display name with your choice below.": "Wenn du die Nachricht signierst, ersetzt du den öffentlichen Anzeigenamen durch den unten gewählten Namen.",
@@ -6614,6 +6650,12 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat mit Pip dem Bot"
  },
  "nl": {
+  "Save a practice card": "Kaart van de oefenronde opslaan",
+  "Choose a picture for the final mosaic.": "Kies een afbeelding voor het uiteindelijke mozaïek.",
+  "The card shows the mosaic and your score. Anyone with the picture can see both. Nothing is uploaded.": "Op de kaart staan het mozaïek en je score. Iedereen met de afbeelding kan beide zien. Er wordt niets geüpload.",
+  "Download picture": "Afbeelding downloaden",
+  "Could not prepare the picture. Try again.": "De afbeelding kon niet worden gemaakt. Probeer het opnieuw.",
+  "Practice card": "Kaart van de oefenronde",
   "Use this membership": "Dit lidmaatschap gebruiken",
   "Signing links this wallet to your signed-in account and replaces the public display name with your choice below.": "Door het bericht te ondertekenen koppel je deze wallet aan het account waarmee je bent ingelogd en vervang je de openbare weergavenaam door de naam die je hieronder kiest.",
   "Signing replaces the public display name with your choice below.": "Door het bericht te ondertekenen vervang je de openbare weergavenaam door de naam die je hieronder kiest.",
@@ -7716,6 +7758,12 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat met Pip de Bot"
  },
  "da": {
+  "Save a practice card": "Gem kort fra øverunden",
+  "Choose a picture for the final mosaic.": "Vælg et billede til den færdige mosaik.",
+  "The card shows the mosaic and your score. Anyone with the picture can see both. Nothing is uploaded.": "Kortet viser mosaikken og din score. Alle, der har billedet, kan se begge dele. Der uploades ikke noget.",
+  "Download picture": "Hent billede",
+  "Could not prepare the picture. Try again.": "Billedet kunne ikke klargøres. Prøv igen.",
+  "Practice card": "Kort fra øverunden",
   "Use this membership": "Brug dette medlemskab",
   "Signing links this wallet to your signed-in account and replaces the public display name with your choice below.": "Når du underskriver beskeden, knytter du denne tegnebog til den konto, du er logget ind på, og erstatter dit offentligt viste navn med det navn, du vælger nedenfor.",
   "Signing replaces the public display name with your choice below.": "Når du underskriver beskeden, erstatter du dit offentligt viste navn med det navn, du vælger nedenfor.",
@@ -8818,6 +8866,12 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat med Pip Botten"
  },
  "sv": {
+  "Save a practice card": "Spara kort från övningsrundan",
+  "Choose a picture for the final mosaic.": "Välj en bild till den färdiga mosaiken.",
+  "The card shows the mosaic and your score. Anyone with the picture can see both. Nothing is uploaded.": "Kortet visar mosaiken och dina poäng. Alla som har bilden kan se båda. Inget laddas upp.",
+  "Download picture": "Ladda ner bild",
+  "Could not prepare the picture. Try again.": "Det gick inte att skapa bilden. Försök igen.",
+  "Practice card": "Kort från övningsrundan",
   "Use this membership": "Använd det här medlemskapet",
   "Signing links this wallet to your signed-in account and replaces the public display name with your choice below.": "När du signerar meddelandet kopplar du den här plånboken till kontot du är inloggad på och ersätter ditt offentliga visningsnamn med namnet du väljer nedan.",
   "Signing replaces the public display name with your choice below.": "När du signerar meddelandet ersätter du ditt offentliga visningsnamn med namnet du väljer nedan.",
@@ -9920,6 +9974,12 @@ const WORDS = {
   "Chat with Pip the Bot": "Chatta med Pip Botten"
  },
  "es": {
+  "Save a practice card": "Guardar tarjeta de práctica",
+  "Choose a picture for the final mosaic.": "Elige una imagen para el mosaico final.",
+  "The card shows the mosaic and your score. Anyone with the picture can see both. Nothing is uploaded.": "La tarjeta muestra el mosaico y tu puntuación. Cualquiera que tenga la imagen puede ver ambos. No se sube nada.",
+  "Download picture": "Descargar imagen",
+  "Could not prepare the picture. Try again.": "No se pudo preparar la imagen. Vuelve a intentarlo.",
+  "Practice card": "Tarjeta de práctica",
   "Use this membership": "Usar esta afiliación",
   "Signing links this wallet to your signed-in account and replaces the public display name with your choice below.": "Al firmar, vinculas esta cartera a la cuenta con la que has iniciado sesión y cambias tu nombre público por el que elijas abajo.",
   "Signing replaces the public display name with your choice below.": "Al firmar, cambias tu nombre público por el que elijas abajo.",
@@ -11022,6 +11082,12 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat con Pip el Bot"
  },
  "fr": {
+  "Save a practice card": "Garder une carte d’entraînement",
+  "Choose a picture for the final mosaic.": "Choisis une image pour la mosaïque finale.",
+  "The card shows the mosaic and your score. Anyone with the picture can see both. Nothing is uploaded.": "La carte montre la mosaïque et ton score. Toute personne qui a l’image peut voir les deux. Rien n’est envoyé.",
+  "Download picture": "Télécharger l’image",
+  "Could not prepare the picture. Try again.": "Impossible de préparer l’image. Réessaie.",
+  "Practice card": "Carte d’entraînement",
   "Use this membership": "Utiliser cette adhésion",
   "Signing links this wallet to your signed-in account and replaces the public display name with your choice below.": "En signant, tu associes ce portefeuille au compte utilisé pour cette session et tu remplaces ton nom public par celui que tu choisis ci-dessous.",
   "Signing replaces the public display name with your choice below.": "En signant, tu remplaces ton nom public par celui que tu choisis ci-dessous.",
@@ -12124,6 +12190,12 @@ const WORDS = {
   "Chat with Pip the Bot": "Discuter avec Pip le Bot"
  },
  "it": {
+  "Save a practice card": "Salva la figurina di prova",
+  "Choose a picture for the final mosaic.": "Scegli un’immagine per il mosaico finale.",
+  "The card shows the mosaic and your score. Anyone with the picture can see both. Nothing is uploaded.": "La figurina mostra il mosaico e il tuo punteggio. Chiunque abbia l’immagine può vedere entrambi. Non viene caricato nulla online.",
+  "Download picture": "Scarica immagine",
+  "Could not prepare the picture. Try again.": "Non è stato possibile preparare l’immagine. Riprova.",
+  "Practice card": "Figurina di prova",
   "Use this membership": "Usa questa adesione",
   "Signing links this wallet to your signed-in account and replaces the public display name with your choice below.": "Firmando, colleghi questo portafoglio all’account con cui hai effettuato l’accesso e sostituisci il tuo nome pubblico con quello che scegli qui sotto.",
   "Signing replaces the public display name with your choice below.": "Firmando, sostituisci il tuo nome pubblico con quello che scegli qui sotto.",
@@ -13226,6 +13298,12 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat con Pip il Bot"
  },
  "pt": {
+  "Save a practice card": "Guardar cartão de treino",
+  "Choose a picture for the final mosaic.": "Escolhe uma imagem para o mosaico final.",
+  "The card shows the mosaic and your score. Anyone with the picture can see both. Nothing is uploaded.": "O cartão mostra o mosaico e a tua pontuação. Quem tiver a imagem pode ver ambos. Nada é enviado.",
+  "Download picture": "Descarregar imagem",
+  "Could not prepare the picture. Try again.": "Não foi possível preparar a imagem. Tenta novamente.",
+  "Practice card": "Cartão de treino",
   "Use this membership": "Usar esta adesão",
   "Signing links this wallet to your signed-in account and replaces the public display name with your choice below.": "Ao assinares, ligas esta carteira à conta com que iniciaste sessão e substituis o teu nome público pelo que escolheres abaixo.",
   "Signing replaces the public display name with your choice below.": "Ao assinares, substituis o teu nome público pelo que escolheres abaixo.",
@@ -14328,6 +14406,12 @@ const WORDS = {
   "Chat with Pip the Bot": "Conversar com o Pip, o Bot"
  },
  "zh": {
+  "Save a practice card": "保存练习纪念卡",
+  "Choose a picture for the final mosaic.": "为最终的马赛克作品选一张图。",
+  "The card shows the mosaic and your score. Anyone with the picture can see both. Nothing is uploaded.": "卡片上有马赛克作品和你的得分。拿到图片的人都能看到这两项内容。不会上传任何数据。",
+  "Download picture": "下载图片",
+  "Could not prepare the picture. Try again.": "无法生成图片。请重试。",
+  "Practice card": "练习纪念卡",
   "Use this membership": "使用此成员身份",
   "Signing links this wallet to your signed-in account and replaces the public display name with your choice below.": "在钱包中签署消息后，此钱包将关联到你当前登录的账号，公开显示的名称也将改为你在下方选择的名称。",
   "Signing replaces the public display name with your choice below.": "在钱包中签署消息后，公开显示的名称将改为你在下方选择的名称。",
@@ -15430,6 +15514,12 @@ const WORDS = {
   "Chat with Pip the Bot": "和机器人 Pip 聊天"
  },
  "ja": {
+  "Save a practice card": "練習記念カードを保存",
+  "Choose a picture for the final mosaic.": "最後のモザイクに使う絵を選んでください。",
+  "The card shows the mosaic and your score. Anyone with the picture can see both. Nothing is uploaded.": "カードにはモザイクとあなたの得点が載ります。画像を持っている人はどちらも見られます。何もアップロードされません。",
+  "Download picture": "画像をダウンロード",
+  "Could not prepare the picture. Try again.": "画像を作成できませんでした。もう一度お試しください。",
+  "Practice card": "練習記念カード",
   "Use this membership": "この会員登録を使う",
   "Signing links this wallet to your signed-in account and replaces the public display name with your choice below.": "ウォレットでメッセージに署名すると、このウォレットがログイン中のアカウントに紐づき、公開される表示名が下で選んだ名前に変わります。",
   "Signing replaces the public display name with your choice below.": "ウォレットでメッセージに署名すると、公開される表示名が下で選んだ名前に変わります。",
@@ -16532,6 +16622,12 @@ const WORDS = {
   "Chat with Pip the Bot": "ボットのピップとチャット"
  },
  "ar": {
+  "Save a practice card": "حفظ بطاقة التدريب",
+  "Choose a picture for the final mosaic.": "اختر صورة للفسيفساء النهائية.",
+  "The card shows the mosaic and your score. Anyone with the picture can see both. Nothing is uploaded.": "تُظهر البطاقة الفسيفساء ونقاطك. يمكن لكل من لديه الصورة رؤية الاثنين. لا يُرفع أي شيء إلى الإنترنت.",
+  "Download picture": "تنزيل الصورة",
+  "Could not prepare the picture. Try again.": "تعذّر تجهيز الصورة. حاول مجددًا.",
+  "Practice card": "بطاقة التدريب",
   "Use this membership": "استخدام هذه العضوية",
   "Signing links this wallet to your signed-in account and replaces the public display name with your choice below.": "عند توقيع الرسالة في المحفظة، تُربط هذه المحفظة بالحساب الذي سجّلت الدخول إليه ويحلّ الاسم الذي تختاره أدناه محلّ الاسم المعروض للجميع.",
   "Signing replaces the public display name with your choice below.": "عند توقيع الرسالة في المحفظة، يحلّ الاسم الذي تختاره أدناه محلّ الاسم المعروض للجميع.",
@@ -17634,6 +17730,12 @@ const WORDS = {
   "Chat with Pip the Bot": "الدردشة مع بيب الروبوت"
  },
  "he": {
+  "Save a practice card": "שמירת כרטיס האימון",
+  "Choose a picture for the final mosaic.": "יש לבחור תמונה למוזאיקה הסופית.",
+  "The card shows the mosaic and your score. Anyone with the picture can see both. Nothing is uploaded.": "הכרטיס מציג את המוזאיקה ואת הניקוד שלך. כל מי שהתמונה בידיו יכול לראות את שניהם. שום דבר לא עולה לרשת.",
+  "Download picture": "הורדת התמונה",
+  "Could not prepare the picture. Try again.": "לא הצלחנו להכין את התמונה. אפשר לנסות שוב.",
+  "Practice card": "כרטיס אימון",
   "Use this membership": "להשתמש בחברות הזאת",
   "Signing links this wallet to your signed-in account and replaces the public display name with your choice below.": "חתימה על ההודעה בארנק תקשר את הארנק הזה לחשבון שנכנסת אליו ותחליף את שם התצוגה הציבורי בשם שייבחר למטה.",
   "Signing replaces the public display name with your choice below.": "חתימה על ההודעה בארנק תחליף את שם התצוגה הציבורי בשם שייבחר למטה.",
@@ -18736,6 +18838,12 @@ const WORDS = {
   "Chat with Pip the Bot": "צ׳אט עם פיפ הבוט"
  },
  "vi": {
+  "Save a practice card": "Lưu thẻ luyện tập",
+  "Choose a picture for the final mosaic.": "Chọn một hình cho bức tranh ghép cuối cùng.",
+  "The card shows the mosaic and your score. Anyone with the picture can see both. Nothing is uploaded.": "Thẻ có tranh ghép và điểm của bạn. Ai có ảnh này cũng có thể xem cả hai. Không có dữ liệu nào được tải lên.",
+  "Download picture": "Tải ảnh xuống",
+  "Could not prepare the picture. Try again.": "Không tạo được ảnh. Vui lòng thử lại.",
+  "Practice card": "Thẻ luyện tập",
   "Use this membership": "Dùng tư cách thành viên này",
   "Signing links this wallet to your signed-in account and replaces the public display name with your choice below.": "Khi bạn ký thông điệp trong ví, ví này sẽ được liên kết với tài khoản bạn đang đăng nhập và tên hiển thị công khai sẽ đổi thành tên bạn chọn bên dưới.",
   "Signing replaces the public display name with your choice below.": "Khi bạn ký thông điệp trong ví, tên hiển thị công khai sẽ đổi thành tên bạn chọn bên dưới.",
@@ -19838,6 +19946,12 @@ const WORDS = {
   "Chat with Pip the Bot": "Trò chuyện với Pip Bot"
  },
  "id": {
+  "Save a practice card": "Simpan kartu latihan",
+  "Choose a picture for the final mosaic.": "Pilih gambar untuk mosaik terakhir.",
+  "The card shows the mosaic and your score. Anyone with the picture can see both. Nothing is uploaded.": "Kartu ini menampilkan mosaik dan skormu. Siapa pun yang memiliki gambar ini bisa melihat keduanya. Tidak ada data yang diunggah.",
+  "Download picture": "Unduh gambar",
+  "Could not prepare the picture. Try again.": "Gambar tidak dapat dibuat. Coba lagi.",
+  "Practice card": "Kartu latihan",
   "Use this membership": "Gunakan keanggotaan ini",
   "Signing links this wallet to your signed-in account and replaces the public display name with your choice below.": "Saat kamu menandatangani pesan di dompet, dompet ini akan ditautkan ke akun yang kamu pakai untuk masuk dan nama tampilan publik akan diganti sesuai pilihanmu di bawah.",
   "Signing replaces the public display name with your choice below.": "Saat kamu menandatangani pesan di dompet, nama tampilan publik akan diganti sesuai pilihanmu di bawah.",
@@ -20940,6 +21054,12 @@ const WORDS = {
   "Chat with Pip the Bot": "Ngobrol dengan Pip si Bot"
  },
  "tr": {
+  "Save a practice card": "Alıştırma kartını kaydet",
+  "Choose a picture for the final mosaic.": "Son mozaik için bir resim seç.",
+  "The card shows the mosaic and your score. Anyone with the picture can see both. Nothing is uploaded.": "Kartta mozaik ve puanın yer alır. Resme sahip olan herkes ikisini de görebilir. İnternete hiçbir şey yüklenmez.",
+  "Download picture": "Resmi indir",
+  "Could not prepare the picture. Try again.": "Resim hazırlanamadı. Tekrar dene.",
+  "Practice card": "Alıştırma kartı",
   "Use this membership": "Bu üyeliği kullan",
   "Signing links this wallet to your signed-in account and replaces the public display name with your choice below.": "İmzaladığında bu cüzdanı oturum açtığın hesaba bağlarsın ve herkese açık adını aşağıda seçtiğin adla değiştirirsin.",
   "Signing replaces the public display name with your choice below.": "İmzaladığında herkese açık adını aşağıda seçtiğin adla değiştirirsin.",
@@ -22042,6 +22162,12 @@ const WORDS = {
   "Chat with Pip the Bot": "Pip Bot ile sohbet"
  },
  "el": {
+  "Save a practice card": "Αποθήκευση κάρτας εξάσκησης",
+  "Choose a picture for the final mosaic.": "Διάλεξε μια εικόνα για το τελικό ψηφιδωτό.",
+  "The card shows the mosaic and your score. Anyone with the picture can see both. Nothing is uploaded.": "Η κάρτα δείχνει το ψηφιδωτό και τη βαθμολογία σου. Όποιος έχει την εικόνα μπορεί να δει και τα δύο. Δεν ανεβαίνει τίποτα στο διαδίκτυο.",
+  "Download picture": "Λήψη εικόνας",
+  "Could not prepare the picture. Try again.": "Δεν ήταν δυνατή η προετοιμασία της εικόνας. Δοκίμασε ξανά.",
+  "Practice card": "Κάρτα εξάσκησης",
   "Use this membership": "Χρήση αυτής της συμμετοχής",
   "Signing links this wallet to your signed-in account and replaces the public display name with your choice below.": "Όταν υπογράφεις το μήνυμα, συνδέεις αυτό το πορτοφόλι με τον λογαριασμό στον οποίο έχεις συνδεθεί και αλλάζεις το όνομα που εμφανίζεται δημόσια σε αυτό που επιλέγεις παρακάτω.",
   "Signing replaces the public display name with your choice below.": "Όταν υπογράφεις το μήνυμα, αλλάζεις το όνομα που εμφανίζεται δημόσια σε αυτό που επιλέγεις παρακάτω.",
@@ -23144,6 +23270,12 @@ const WORDS = {
   "Chat with Pip the Bot": "Συνομιλία με τον Pip το Bot"
  },
  "ro": {
+  "Save a practice card": "Salvează cartonașul de antrenament",
+  "Choose a picture for the final mosaic.": "Alege o imagine pentru mozaicul final.",
+  "The card shows the mosaic and your score. Anyone with the picture can see both. Nothing is uploaded.": "Pe cartonaș apar mozaicul și scorul tău. Oricine are imaginea le poate vedea pe amândouă. Nu se încarcă nimic pe server.",
+  "Download picture": "Descarcă imaginea",
+  "Could not prepare the picture. Try again.": "Nu am putut pregăti imaginea. Încearcă din nou.",
+  "Practice card": "Cartonaș de antrenament",
   "Use this membership": "Folosește acest statut de membru",
   "Signing links this wallet to your signed-in account and replaces the public display name with your choice below.": "Prin semnarea mesajului asociezi acest portofel cu contul în care te-ai autentificat și înlocuiești numele afișat public cu cel ales mai jos.",
   "Signing replaces the public display name with your choice below.": "Prin semnarea mesajului înlocuiești numele afișat public cu cel ales mai jos.",
@@ -24246,6 +24378,12 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat cu Pip Botul"
  },
  "hu": {
+  "Save a practice card": "Gyakorlási emléklap mentése",
+  "Choose a picture for the final mosaic.": "Válassz képet a záró mozaikhoz.",
+  "The card shows the mosaic and your score. Anyone with the picture can see both. Nothing is uploaded.": "Az emléklapon a mozaik és a pontszámod látszik. Akinek megvan a kép, mindkettőt látja. Semmit sem töltünk fel.",
+  "Download picture": "Kép letöltése",
+  "Could not prepare the picture. Try again.": "Nem sikerült elkészíteni a képet. Próbáld újra.",
+  "Practice card": "A gyakorlás emléklapja",
   "Use this membership": "A tagság használata",
   "Signing links this wallet to your signed-in account and replaces the public display name with your choice below.": "Az üzenet aláírásával ezt a tárcát ahhoz a fiókhoz kapcsolod, amelybe bejelentkeztél, és a nyilvános nevedet az alább választott névre cseréled.",
   "Signing replaces the public display name with your choice below.": "Az üzenet aláírásával a nyilvános nevedet az alább választott névre cseréled.",
@@ -25348,6 +25486,12 @@ const WORDS = {
   "Chat with Pip the Bot": "Csevegés Pippel, a bottal"
  },
  "fi": {
+  "Save a practice card": "Tallenna harjoituskortti",
+  "Choose a picture for the final mosaic.": "Valitse kuva valmista mosaiikkia varten.",
+  "The card shows the mosaic and your score. Anyone with the picture can see both. Nothing is uploaded.": "Kortissa näkyvät mosaiikki ja pisteesi. Jokainen, jolla on kuva, näkee molemmat. Mitään ei lähetetä verkkoon.",
+  "Download picture": "Lataa kuva",
+  "Could not prepare the picture. Try again.": "Kuvan valmistelu epäonnistui. Yritä uudelleen.",
+  "Practice card": "Harjoituskortti",
   "Use this membership": "Käytä tätä jäsenyyttä",
   "Signing links this wallet to your signed-in account and replaces the public display name with your choice below.": "Kun allekirjoitat viestin, liität tämän lompakon tiliin, jolle olet kirjautunut, ja vaihdat julkisen näyttönimesi alla valitsemaasi nimeen.",
   "Signing replaces the public display name with your choice below.": "Kun allekirjoitat viestin, vaihdat julkisen näyttönimesi alla valitsemaasi nimeen.",
@@ -26450,6 +26594,12 @@ const WORDS = {
   "Chat with Pip the Bot": "Juttele Pip-botin kanssa"
  },
  "ko": {
+  "Save a practice card": "연습 기념 카드 저장",
+  "Choose a picture for the final mosaic.": "마지막 모자이크에 쓸 그림을 고르세요.",
+  "The card shows the mosaic and your score. Anyone with the picture can see both. Nothing is uploaded.": "카드에는 모자이크와 내 점수가 담겨요. 이 이미지를 가진 사람은 누구나 둘 다 볼 수 있어요. 아무것도 업로드되지 않아요.",
+  "Download picture": "이미지 다운로드",
+  "Could not prepare the picture. Try again.": "이미지를 만들 수 없었어요. 다시 시도해 주세요.",
+  "Practice card": "연습 기념 카드",
   "Use this membership": "이 회원 자격 사용",
   "Signing links this wallet to your signed-in account and replaces the public display name with your choice below.": "지갑에서 메시지에 서명하면 이 지갑이 현재 로그인한 계정에 연결되고 공개 표시 이름이 아래에서 선택한 이름으로 바뀌어요.",
   "Signing replaces the public display name with your choice below.": "지갑에서 메시지에 서명하면 공개 표시 이름이 아래에서 선택한 이름으로 바뀌어요.",
@@ -27552,6 +27702,12 @@ const WORDS = {
   "Chat with Pip the Bot": "봇 핍과 채팅"
  },
  "hi": {
+  "Save a practice card": "अभ्यास कार्ड सेव करें",
+  "Choose a picture for the final mosaic.": "अंतिम मोज़ेक के लिए एक तस्वीर चुनें।",
+  "The card shows the mosaic and your score. Anyone with the picture can see both. Nothing is uploaded.": "कार्ड पर मोज़ेक और आपका स्कोर दिखते हैं। जिसके पास भी तस्वीर होगी, वह दोनों देख सकेगा। कुछ भी अपलोड नहीं होता।",
+  "Download picture": "तस्वीर डाउनलोड करें",
+  "Could not prepare the picture. Try again.": "तस्वीर तैयार नहीं हो सकी। फिर कोशिश करें।",
+  "Practice card": "अभ्यास कार्ड",
   "Use this membership": "इस सदस्यता का इस्तेमाल करें",
   "Signing links this wallet to your signed-in account and replaces the public display name with your choice below.": "वॉलेट में संदेश पर हस्ताक्षर करने से यह वॉलेट उस खाते से जुड़ जाएगा जिसमें आपने साइन इन किया है। सार्वजनिक सूची में मौजूदा नाम की जगह नीचे चुना गया नाम दिखेगा।",
   "Signing replaces the public display name with your choice below.": "वॉलेट में संदेश पर हस्ताक्षर करने से सार्वजनिक सूची में मौजूदा नाम की जगह नीचे चुना गया नाम दिखेगा।",
@@ -28654,6 +28810,12 @@ const WORDS = {
   "Chat with Pip the Bot": "पिप बॉट से चैट"
  },
  "bn": {
+  "Save a practice card": "অনুশীলনের কার্ড রাখুন",
+  "Choose a picture for the final mosaic.": "চূড়ান্ত মোজাইকের জন্য একটি ছবি বেছে নিন।",
+  "The card shows the mosaic and your score. Anyone with the picture can see both. Nothing is uploaded.": "কার্ডে মোজাইক আর আপনার স্কোর দেখা যায়। ছবিটি যার কাছেই থাকবে, সে দুটোই দেখতে পাবে। কিছুই আপলোড করা হয় না।",
+  "Download picture": "ছবি ডাউনলোড করুন",
+  "Could not prepare the picture. Try again.": "ছবিটি তৈরি করা যায়নি। আবার চেষ্টা করুন।",
+  "Practice card": "অনুশীলনের কার্ড",
   "Use this membership": "এই সদস্যপদ ব্যবহার করুন",
   "Signing links this wallet to your signed-in account and replaces the public display name with your choice below.": "ওয়ালেটে বার্তায় স্বাক্ষর করলে এই ওয়ালেটটি আপনার সাইন ইন করা অ্যাকাউন্টের সঙ্গে যুক্ত হবে। প্রকাশ্য তালিকায় বর্তমান নামের বদলে নিচে আপনার বেছে নেওয়া নামটি দেখা যাবে।",
   "Signing replaces the public display name with your choice below.": "ওয়ালেটে বার্তায় স্বাক্ষর করলে প্রকাশ্য তালিকায় বর্তমান নামের বদলে নিচে আপনার বেছে নেওয়া নামটি দেখা যাবে।",
@@ -29756,6 +29918,12 @@ const WORDS = {
   "Chat with Pip the Bot": "পিপ বটের সঙ্গে চ্যাট"
  },
  "sw": {
+  "Save a practice card": "Hifadhi kadi ya mazoezi",
+  "Choose a picture for the final mosaic.": "Chagua picha ya mozaiki ya mwisho.",
+  "The card shows the mosaic and your score. Anyone with the picture can see both. Nothing is uploaded.": "Kadi inaonyesha mozaiki na alama zako. Yeyote aliye na picha anaweza kuona vyote viwili. Hakuna kinachopakiwa mtandaoni.",
+  "Download picture": "Pakua picha",
+  "Could not prepare the picture. Try again.": "Imeshindikana kuandaa picha. Jaribu tena.",
+  "Practice card": "Kadi ya mazoezi",
   "Use this membership": "Tumia uanachama huu",
   "Signing links this wallet to your signed-in account and replaces the public display name with your choice below.": "Ukitia sahihi, pochi hii itaunganishwa na akaunti uliyoingia nayo na jina lako la umma litabadilishwa kuwa lile utakalochagua hapa chini.",
   "Signing replaces the public display name with your choice below.": "Ukitia sahihi, jina lako la umma litabadilishwa kuwa lile utakalochagua hapa chini.",
@@ -30858,6 +31026,12 @@ const WORDS = {
   "Chat with Pip the Bot": "Ongea na Pip Roboti"
  },
  "no": {
+  "Save a practice card": "Lagre kort fra øvingsrunden",
+  "Choose a picture for the final mosaic.": "Velg et bilde til den ferdige mosaikken.",
+  "The card shows the mosaic and your score. Anyone with the picture can see both. Nothing is uploaded.": "Kortet viser mosaikken og poengsummen din. Alle som har bildet, kan se begge deler. Ingenting lastes opp.",
+  "Download picture": "Last ned bilde",
+  "Could not prepare the picture. Try again.": "Kunne ikke klargjøre bildet. Prøv igjen.",
+  "Practice card": "Kort fra øvingsrunden",
   "Use this membership": "Bruk dette medlemskapet",
   "Signing links this wallet to your signed-in account and replaces the public display name with your choice below.": "Når du signerer meldingen, kobler du denne lommeboken til kontoen du er logget inn på, og erstatter det offentlige visningsnavnet ditt med navnet du velger nedenfor.",
   "Signing replaces the public display name with your choice below.": "Når du signerer meldingen, erstatter du det offentlige visningsnavnet ditt med navnet du velger nedenfor.",
@@ -31960,6 +32134,12 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat med Pip Boten"
  },
  "tl": {
+  "Save a practice card": "I-save ang kard ng pagsasanay",
+  "Choose a picture for the final mosaic.": "Pumili ng larawan para sa huling mosaic.",
+  "The card shows the mosaic and your score. Anyone with the picture can see both. Nothing is uploaded.": "Nasa kard ang mosaic at ang puntos mo. Makikita ng sinumang may kopya ng larawan ang dalawa. Walang ina-upload.",
+  "Download picture": "I-download ang larawan",
+  "Could not prepare the picture. Try again.": "Hindi maihanda ang larawan. Subukan ulit.",
+  "Practice card": "Kard ng pagsasanay",
   "Use this membership": "Gamitin ang pagiging miyembrong ito",
   "Signing links this wallet to your signed-in account and replaces the public display name with your choice below.": "Kapag pumirma ka, iuugnay ang wallet na ito sa account na gamit mo sa pag-sign in at papalitan ang pampublikong pangalan mo ng pipiliin mo sa ibaba.",
   "Signing replaces the public display name with your choice below.": "Kapag pumirma ka, papalitan ang pampublikong pangalan mo ng pipiliin mo sa ibaba.",
@@ -33062,6 +33242,12 @@ const WORDS = {
   "Chat with Pip the Bot": "Makipag-chat kay Pip na Bot"
  },
  "th": {
+  "Save a practice card": "บันทึกการ์ดรอบฝึก",
+  "Choose a picture for the final mosaic.": "เลือกรูปสำหรับภาพโมเสกสุดท้าย",
+  "The card shows the mosaic and your score. Anyone with the picture can see both. Nothing is uploaded.": "การ์ดแสดงภาพโมเสกและคะแนนของคุณ ใครก็ตามที่มีรูปนี้จะเห็นทั้งสองอย่าง ไม่มีการอัปโหลดข้อมูลใด ๆ",
+  "Download picture": "ดาวน์โหลดรูป",
+  "Could not prepare the picture. Try again.": "สร้างรูปไม่ได้ โปรดลองอีกครั้ง",
+  "Practice card": "การ์ดรอบฝึก",
   "Use this membership": "ใช้สถานะสมาชิกนี้",
   "Signing links this wallet to your signed-in account and replaces the public display name with your choice below.": "เมื่อลงนามในข้อความผ่านกระเป๋าเงิน กระเป๋าเงินนี้จะเชื่อมกับบัญชีที่คุณเข้าสู่ระบบอยู่ และชื่อที่แสดงต่อสาธารณะจะเปลี่ยนเป็นชื่อที่คุณเลือกด้านล่าง",
   "Signing replaces the public display name with your choice below.": "เมื่อลงนามในข้อความผ่านกระเป๋าเงิน ชื่อที่แสดงต่อสาธารณะจะเปลี่ยนเป็นชื่อที่คุณเลือกด้านล่าง",
@@ -34164,6 +34350,12 @@ const WORDS = {
   "Chat with Pip the Bot": "แชตกับ Pip บอท"
  },
  "fa": {
+  "Save a practice card": "ذخیرهٔ کارت تمرین",
+  "Choose a picture for the final mosaic.": "برای موزاییک نهایی یک تصویر انتخاب کنید.",
+  "The card shows the mosaic and your score. Anyone with the picture can see both. Nothing is uploaded.": "کارت، موزاییک و امتیاز شما را نشان می‌دهد. هر کس تصویر را داشته باشد، هر دو را می‌بیند. چیزی بارگذاری نمی‌شود.",
+  "Download picture": "دانلود تصویر",
+  "Could not prepare the picture. Try again.": "تصویر آماده نشد. دوباره تلاش کنید.",
+  "Practice card": "کارت تمرین",
   "Use this membership": "استفاده از این عضویت",
   "Signing links this wallet to your signed-in account and replaces the public display name with your choice below.": "با امضای پیام در کیف پول، این کیف پول به حسابی که وارد آن شده‌اید وصل می‌شود و نامی که در زیر انتخاب می‌کنید جای نام نمایشی عمومی را می‌گیرد.",
   "Signing replaces the public display name with your choice below.": "با امضای پیام در کیف پول، نامی که در زیر انتخاب می‌کنید جای نام نمایشی عمومی را می‌گیرد.",
@@ -35266,6 +35458,12 @@ const WORDS = {
   "Chat with Pip the Bot": "گفت‌وگو با پیپ ربات"
  },
  "ur": {
+  "Save a practice card": "مشق کا کارڈ محفوظ کریں",
+  "Choose a picture for the final mosaic.": "آخری موزیک کے لیے تصویر چنیں۔",
+  "The card shows the mosaic and your score. Anyone with the picture can see both. Nothing is uploaded.": "کارڈ پر موزیک اور آپ کا اسکور دکھائی دیتے ہیں۔ جس کے پاس بھی تصویر ہو، وہ دونوں دیکھ سکتا ہے۔ کچھ بھی اپ لوڈ نہیں ہوتا۔",
+  "Download picture": "تصویر ڈاؤن لوڈ کریں",
+  "Could not prepare the picture. Try again.": "تصویر تیار نہیں ہو سکی۔ دوبارہ کوشش کریں۔",
+  "Practice card": "مشق کا کارڈ",
   "Use this membership": "یہ رکنیت استعمال کریں",
   "Signing links this wallet to your signed-in account and replaces the public display name with your choice below.": "والیٹ میں پیغام پر دستخط کرنے سے یہ والیٹ اس اکاؤنٹ سے جڑ جائے گا جس میں آپ نے سائن اِن کیا ہے۔ عوامی فہرست میں موجودہ نام کی جگہ آپ کا نیچے چنا ہوا نام دکھائی دے گا۔",
   "Signing replaces the public display name with your choice below.": "والیٹ میں پیغام پر دستخط کرنے سے عوامی فہرست میں موجودہ نام کی جگہ آپ کا نیچے چنا ہوا نام دکھائی دے گا۔",
@@ -36368,6 +36566,12 @@ const WORDS = {
   "Chat with Pip the Bot": "پِپ بوٹ سے چیٹ"
  },
  "ms": {
+  "Save a practice card": "Simpan kad latihan",
+  "Choose a picture for the final mosaic.": "Pilih gambar untuk mozek terakhir.",
+  "The card shows the mosaic and your score. Anyone with the picture can see both. Nothing is uploaded.": "Kad ini memaparkan mozek dan skor anda. Sesiapa yang memiliki gambar ini boleh melihat kedua-duanya. Tiada data dimuat naik.",
+  "Download picture": "Muat turun gambar",
+  "Could not prepare the picture. Try again.": "Gambar tidak dapat disediakan. Cuba lagi.",
+  "Practice card": "Kad latihan",
   "Use this membership": "Gunakan keahlian ini",
   "Signing links this wallet to your signed-in account and replaces the public display name with your choice below.": "Apabila anda menandatangani mesej dalam dompet, dompet ini dipautkan ke akaun yang anda log masuk sekarang dan nama paparan awam ditukar kepada nama pilihan anda di bawah.",
   "Signing replaces the public display name with your choice below.": "Apabila anda menandatangani mesej dalam dompet, nama paparan awam akan ditukar kepada nama pilihan anda di bawah.",

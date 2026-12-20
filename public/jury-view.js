@@ -5,6 +5,7 @@ import { handbookText } from './handbook.js';
 import { RULES, juryThreshold } from './governance.js';
 import { checkLinks } from './jury.js';
 import { juryArt } from './jury-art.js';
+import { picturePanel } from './jury-card.js';
 
 /** @typedef {import('./jury.js').Verdict} Verdict */
 /** @typedef {ReturnType<import('./jury.js').juryGame>} Match */
@@ -145,6 +146,7 @@ function finish(match, scene, restart) {
     ]))),
     el('p', { class: 'jury-rule', text: t('Rank belongs to the world. It gives no money or extra votes.') }),
     history(match, scene),
+    picturePanel(scene, stories()),
     el('button', { type: 'button', class: 'btn jury-replay', text: t('Replay'), onclick: restart,
       'data-tip': t(handbookText('world.jury')) }),
   ]);

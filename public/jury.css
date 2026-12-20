@@ -121,8 +121,21 @@
 .jury-results strong { width: 100%; }
 .jury-results span, .jury-results b { font-size: 1rem; color: var(--soft); }
 .jury-results b { color: var(--sea); }
-.jury-history { background: var(--paper); border: 2px solid var(--line); border-radius: 1rem; padding-inline: 1rem; }
-.jury-history summary { cursor: pointer; font-weight: 800; padding-block: .8rem; }
+.jury-history, .jury-souvenir { background: var(--paper); border: 2px solid var(--line); border-radius: 1rem; padding-inline: 1rem; }
+.jury-history summary, .jury-souvenir summary { cursor: pointer; font-weight: 800; padding-block: .8rem; }
+.jury-souvenir { scroll-margin-block: 1rem; }
+.jury-print { display: grid; gap: .85rem; padding-block-end: 1rem; }
+.jury-souvenir:not([open]) .jury-print { display: none; }
+.jury .jury-print legend { margin-bottom: .65rem; font-size: 1.05em; }
+.jury-covers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .45rem; }
+.jury-covers label { display: grid; justify-items: center; gap: .45rem; padding: 3px 3px .5rem; border-radius: .75rem; border: 2px solid var(--line); cursor: pointer; }
+.jury-covers input { margin: 0; width: 1.25rem; height: 1.25rem; accent-color: var(--sea); }
+.jury-covers label:has(:checked) { border-color: var(--sea); background: var(--marble); }
+.jury-covers label:focus-within { outline: 3px solid var(--sea); outline-offset: 2px; }
+.jury-covers img { order: -1; display: block; width: 100%; aspect-ratio: 384/206; border-radius: .48rem; }
+.jury-output { display: grid; gap: .85rem; justify-items: center; }
+.jury-output > .btn { text-align: center; }
+.jury-print-preview { width: min(100%, 16rem); height: auto; border-radius: 1rem; box-shadow: 0 .25rem .8rem #14244124; }
 .jury-history p, .jury-history ol { margin-block-end: 1rem; font-size: 1rem; }
 .jury-history [role="status"] { font-weight: 800; margin-block-start: .7rem; }
 .jury-history li { display: grid; gap: .2rem; }

@@ -165,6 +165,7 @@ Only the worlds you share go to the public gallery.
 | ✦ | **World collection** | Shared games are counted here. Local games stay on this device. |
 | ◇ | **Shared world details** | One world can grow through several revisions. |
 | ✦ | **Pip’s world jury** | Predict three verdicts and preview a world NFT. No wallet needed. |
+| 🖼️ | **Save a practice card** | The card shows the mosaic and your score. Anyone with the picture can see both. Nothing is uploaded. |
 | ✓ | **Verdict** | Choose a verdict, then press Play. |
 | 🔗 | **Check the links** | Check the fingerprints on this device. Nothing is sent. |
 | 🚪 | **Boards from the whole world** | For players who register and agree to share their games. |

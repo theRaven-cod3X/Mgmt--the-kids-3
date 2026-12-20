@@ -127,6 +127,7 @@ export const HANDBOOK = [
       { key: 'world.collection', icon: '✦', name: 'World collection', text: 'Shared games are counted here. Local games stay on this device.' },
       { key: 'world.revision', icon: '◇', name: 'Shared world details', text: 'One world can grow through several revisions.' },
       { key: 'world.jury', icon: '✦', name: 'Pip’s world jury', text: 'Predict three verdicts and preview a world NFT. No wallet needed.' },
+      { key: 'world.card', icon: '🖼️', name: 'Save a practice card', text: 'The card shows the mosaic and your score. Anyone with the picture can see both. Nothing is uploaded.' },
       { key: 'world.verdict', icon: '✓', name: 'Verdict', text: 'Choose a verdict, then press Play.' },
       { key: 'world.verify', icon: '🔗', name: 'Check the links', text: 'Check the fingerprints on this device. Nothing is sent.' },
       { key: 'world.door', icon: '🚪', name: 'Boards from the whole world', text: 'For players who register and agree to share their games.' },

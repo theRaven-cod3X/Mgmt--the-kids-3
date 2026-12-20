@@ -313,11 +313,18 @@ world** on the result screen or under **Your player**.
    latest generation count earns one point per generation. Each true story
    adds ten, each contested story five and each false story zero.
 4. Open **Revision history → Check the links** to check the thumbnails on your
-   device. **Replay** starts a fresh game. **Done** takes you back.
+   device.
+5. To take a picture home, open **Save a practice card**. Pick Pip’s house,
+   heart or rocket. Each cover uses the final mosaic and the same score.
+   Review the picture, then choose **Download picture** to keep a PNG on
+   your device. Anyone with access to that file can see the mosaic and
+   score. No picture goes to the game server. **Replay** starts a new game
+   and **Done** takes you back.
 
 Practice uses fictional juries. It casts no vote, creates no token and adds
 nothing to the leaderboard or a wallet. Leaving the exercise discards the
-answers and stars. A saved game stays where you left it. Read the
+answers and stars. Any picture you downloaded stays on the device until
+you remove it. A saved game stays where you left it. Read the
 [DAO example](DAO.md#try-pips-world-jury) for what the check covers.
 
 ---
