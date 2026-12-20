@@ -46,7 +46,11 @@ Stop after the offline exercise unless a trial and its inputs have independent a
 
 ### 0. Confirm the network
 
-**19 December 2026 · offline rehearsal only.** The [Cosmos registry snapshot](https://github.com/cosmos/chain-registry/blob/1272e2600e84517771b3b64b3e8e6b1599e1a8a8/testnets/neutrontestnet/chain.json) lists `pion-1` as `live` with fee token `untrn`. The [Neutron archive notice](https://github.com/neutron-org/neutron/blob/9195772be6266b309739e09bfd28780c411b5e96/README.md) directs maintainers to [Solva](https://github.com/solva-solutions/neutron/blob/fe2818f988d66a80f75a28f89ed693730f6e3b6c/README.md). These records identify the intended chain and software source. Neither confirms that an operator supports this trial today.
+**20 December 2026 · offline rehearsal only.** Public sources disagree on the software to use.
+
+- The [Cosmos registry](https://github.com/cosmos/chain-registry/blob/b2dcfe1b0f98d7c46047fa17d22535662e61e0fc/testnets/neutrontestnet/chain.json) lists `pion-1` as `live` with fee token `untrn` and version `v4.2.2-testnet`. Its old genesis link returned 404 during this review.
+- The [5 May upgrade guide](https://github.com/neutron-org/cosmos-testnets/blob/cdd3339f36f18299a99ce598f598d2b4824a9958/interchain-security/pion-1/v11.0.0_upgrade.md#L79) names [a retracted release](https://github.com/neutron-org/neutron/releases/tag/v11.0.0-testnet). The [6 May replacement](https://github.com/neutron-org/neutron/releases/tag/v11.0.1-testnet) concerned height 49,831,000. The [archive notice](https://github.com/neutron-org/neutron/blob/9195772be6266b309739e09bfd28780c411b5e96/README.md) points to Solva. Its [7 December release](https://github.com/solva-solutions/neutron/releases/tag/v11.5.0) gives no current Pion assignment.
+- The [historical genesis with CCV](https://github.com/cosmos/testnets/blob/e358332024f72ee9d6cace7d338ef5a40d74836f/interchain-security/pion-1/pion-1-genesis-with-ccv.json.gz) matched the [published check](https://github.com/neutron-org/cosmos-testnets/blob/cdd3339f36f18299a99ce598f598d2b4824a9958/interchain-security/pion-1/README.md#L19-L27). It records `pion-1` starting at height 1,912,979 on 29 June 2023. Decompress and pipe through `jq -S -c -M '.'` including the final newline before SHA-256. The resulting digest was `2cbb264125915270e5f2fccf3c8ef9578f432c4a5ba7c9b0c536ba80922678be`. The compressed archive and pre-CCV file have different digests. This historical match cannot establish that the chain is running today.
 
 Keep a dated record outside Git. For each item, have a second operator check a separate source and mark **confirmed**, **unknown** or **conflict**. Until every item is confirmed, limit network work to authorized read-only checks. Keep the exercise local and unsigned. Recheck after a network reset, software change or fee change.
 
@@ -59,10 +63,32 @@ Keep a dated record outside Git. For each item, have a second operator check a s
 
 Verify the current chain ID, independent HTTPS RPC and REST endpoints, gas policy, upload rights and creation fee in Neutron’s documentation. The planner accepts **pion-1** and **untrn** only. This records the intended trial. It makes no claim that an endpoint or faucet is running. Stop and review the configuration if either identifier has changed. A prefix cannot establish network identity.
 
+For an authorized read-only check, the operator can use `neutrond query tokenfactory params` and `neutrond query wasm params` against their approved source. Record missing replies as unknown.
+
+#### Compare two observations offline
+
+Two independent observers should record their findings separately. Once both have reviewed the local builds in step 2, transcribe the public facts into slots `A` and `B`. Use a new private file outside Git for `REPORT`. Keep source references separately. Leave out names, addresses, URLs, credentials and raw replies.
+
 ```sh
-neutrond query tokenfactory params --node "$RPC"
-neutrond query wasm params --node "$RPC"
+(umask 077 && set -C && node scripts/dao-network-review.mjs template > "$REPORT")
+# Complete both slots privately before comparing them.
+node scripts/dao-network-review.mjs compare < "$REPORT"
+# After step 2, also check the five files in the local build directory.
+dir="$(cd contracts && cd "${CARGO_TARGET_DIR:-target}/wasm32-unknown-unknown/release" && pwd)" || exit 1
+node scripts/dao-network-review.mjs compare --wasm-dir "$dir" < "$REPORT"
 ```
+
+Keep the template keys and use strings for every value. Leave gaps as `unknown` and record contradictions as `conflict`. Both stop the review.
+
+| Fields in each slot | What to enter |
+| --- | --- |
+| Sources | Assign distinct current operator notices `S1` and `S2` to `noticeSource`. Assign provider labels `P1` to `P4` consistently across both slots. One provider may serve both protocols for one observer. The two observers must use separate upstreams. Two copies of one notice count once. |
+| Chain and software | Record both chain IDs and the normalized with-CCV digest. Use exact `vX.Y.Z` release and CLI tags, including any `-testnet` or `-rcN` suffix. Mark `operatorSupport`, `rpcHttps` and `restHttps` as `confirmed` only with current evidence. |
+| Blocks | Choose the same two increasing heights for both observers. For each, enter the RPC height, block ID and block time plus the height and block ID actually returned by REST. Use lowercase hex for all hashes. Use UTC to whole seconds such as `YYYY-MM-DDTHH:MM:SSZ`. The blocks must advance in time, precede or coincide with `observedAt` and fall on the same UTC day as the comparison. |
+| Builds and permissions | Enter each local Wasm SHA-256 under its contract name. Use `confirmed` for `wasm`, `tokenFactory`, `upload` and `instantiate2` only if capabilities and the trial account’s permissions cover all five builds. |
+| Fees | Enter `untrn`, whole gas units, the exact decimal price per unit and the separate creation fee in whole `untrn` without a suffix. Use `"0"` only for confirmed free creation. Use identical decimal notation. |
+
+The [comparison](../scripts/dao-network-review.mjs) accepts up to 8 KiB of JSON. Exit 1 lists unresolved categories. Exit 2 means invalid input or unreadable files. Exit 0 means the observations agree. With `--wasm-dir` it also compares each named local build to both observations. This optional check reads regular Wasm files up to 16 MiB each and leaves them unchanged. Run `cosmwasm-check` separately. The comparison cannot authenticate the sources, verify their independence, query the network, approve a trial or change the planner. Stop for human review after any reset or mismatch.
 
 ### 1. Assign roles
 
@@ -70,14 +96,16 @@ Use five separate test accounts if a registrar is needed. The creator, Grab, Tak
 
 ### 2. Build the artifacts
 
-Install the matching WebAssembly target and a reviewed `cosmwasm-check` in the development environment. Build in a clean checkout.
+Install the matching WebAssembly target and a reviewed `cosmwasm-check` in the development environment. Build in a clean checkout. Use absolute paths without spaces for this shell example. Remap both source roots because stripping symbols can leave an operator’s local paths in Wasm error messages. Run in a second clean directory with the same locked sources, toolchain and flags. Compare all five files byte for byte before sharing any build. A change to compiler flags or optimization requires new checksums and a fresh review.
 
 ```sh
 (
   set -eu
   cd contracts
+  cargo_root="$(cd "${CARGO_HOME:-$HOME/.cargo}" && pwd -P)"
+  export RUSTFLAGS="-C link-arg=-s --remap-path-prefix=$cargo_root=/cargo --remap-path-prefix=$(pwd -P)=/contracts"
   for p in dao-timelock dao-members dao-assembly dukat-vesting dukat-token; do
-    RUSTFLAGS='-C link-arg=-s' cargo +1.81.0 build --release --locked --lib -p "$p" --target wasm32-unknown-unknown
+    cargo +1.81.0 build --release --locked --lib -p "$p" --target wasm32-unknown-unknown
   done
   dir="${CARGO_TARGET_DIR:-target}/wasm32-unknown-unknown/release"
   for f in dao_timelock dao_members dao_assembly dukat_vesting dukat_token; do

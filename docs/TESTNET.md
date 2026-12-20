@@ -10,6 +10,11 @@
 
 ## What to do next
 
+For the Neutron trial, [compare two independent observations](NEUTRON.md#compare-two-observations-offline)
+and the five local builds. The historical network instructions include a retracted
+software release. Keep the exercise offline until the current configuration,
+permissions and fees are independently confirmed.
+
 - **Governance.** After the local rehearsal, run the [Rust contract tests](../contracts/README.md) independently. The [network checks](NEUTRON.md#0-confirm-the-network) for `pion-1` are open. Compare [all five messages in order](NEUTRON.md#read-the-five-messages-in-order) before considering any authorized trial.
 - **Books.** The steps below concern a separate cw721 contract. Use a test-only signer and fictional, consented test material. Keep the public catalogue and all [historical edition fingerprints](../contracts/book-nft/README.md) intact.
 - **Independent validators.** The [chain plan](CHAIN.md) requires its own setup, independent machines and evidence. Neither of the other trials demonstrates a functioning validator network.
