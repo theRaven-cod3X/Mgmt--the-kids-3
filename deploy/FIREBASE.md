@@ -11,7 +11,7 @@ local, prepared conversations without an account, Firebase calls or saved chat h
 project’s Firebase Auth pool. The game passes its existing session only to its own adult API. Pip
 has no second login, Firebase refresh token or access to game records. The app ID identifies the
 Firestore client. Database access depends on IAM. See [Pip on Hostinger](PIP.md) for the adult
-wallet check and the nine reviewed seed entries.
+allowances, optional wallet check and 17 reviewed seed entries.
 
 Use a private terminal on a trusted workstation with Node 22 or newer. Complete the interactive login
 there. Keep codes, account details and settings out of chat, Git, screenshots and logs.
@@ -79,7 +79,11 @@ npx -y firebase-tools@latest firestore:databases:get '(default)' --project pip-t
   and test recovery. Enabling Authentication alone leaves the current store in place.
 - **Pip memory.** Follow [the separate database procedure](HOSTINGER.md#optional-shared-memory-in-firebase)
   with `PIP_MEMORY_PROJECT_ID=pip-the-bot-dbd88`, `PIP_MEMORY_DATABASE=pip-memory` and a dedicated
-  `PIP_MEMORY_CREDENTIALS` path. Only reviewed FAQ pairs and approved next-question IDs belong there. No visitor IDs or chat transcripts.
+  `PIP_MEMORY_CREDENTIALS` path. Only the 17 reviewed records and their editorial next-question
+  IDs belong there. The game reads the 13 adult copies at startup. The four reference copies for the
+  garden and workshop stay independent of the youth pages. Limit runtime IAM to database metadata
+  and document reads. Use a separate, explicitly authorized create-only seed operation after a
+  successful target review. No visitor records, transcripts or AI suggestions enter this database.
 
 ## Acceptance checks
 

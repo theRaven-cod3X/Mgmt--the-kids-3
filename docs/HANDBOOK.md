@@ -29,7 +29,7 @@ Hold your finger on a button, or rest the mouse on it, and a little note says wh
 | 🧭 | **Discover** | How to play |
 | 🎬 | **Credits** | Watch the film or read the credits at your own pace. |
 | 💌 | **Invite** | A link to send to a friend, so they can play too. |
-| 🎁 | **Donate** | For grown-ups: ways to help the game grow. |
+| ☕ | **Buy Pip a Coffee** | For grown-ups: ways to help the game grow. |
 | ℹ️ | **About** | What the game keeps about you (very little) and the rules it follows. |
 | ✦ | **DAO** | The PIP the Bot LLM DAO |
 | 🏛️ | **Community** | The forum and the guide, for adults: talk about the game, and read the Charter of the DAO. Until they open, a demo of both explains the project. |

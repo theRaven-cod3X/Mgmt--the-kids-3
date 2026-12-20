@@ -81,12 +81,13 @@ const people = () => `        <h3>Pip's heroes</h3>
 // Pip's map. The forum and guide also use a CSS target for copies served without the game's server.
 /** @type {Record<string, Record<string, [string, string]>>} */
 const VIEWS = {
+  support: { kids: ['https://shop.malign.me/', 'the idea box'], teens: ['https://shop.malign.tech/', 'the idea box'] },
   talk: { kids: ['https://malign.me/kids-talk.html', 'their talk corner'], teens: ['https://malign.tech/teens-talk.html', 'their talk corner'] },
   books: { kids: ['https://malign.me/pip-books.html', 'Pip’s little books'], teens: ['https://malign.tech', 'the workshop'] },
   guide: { kids: [`${PIP}/map.html#kids`, 'their island of Pip’s map'], teens: [`${PIP}/map.html#teens`, 'their island of Pip’s map'] },
 };
 const AGES = [['kids', '🌱', 'Kids', 'under 13'], ['teens', '🔧', 'Teens', '13 to 17'], ['adults', '🎮', 'Adults', '18 and over'], ['seniors', '🫖', 'Seniors', 'bigger and slower']];
-/** @param {'talk' | 'guide' | 'books'} kind @param {string[]} [topics] */
+/** @param {'talk' | 'guide' | 'books' | 'support'} kind @param {string[]} [topics] */
 const views = (kind, topics) => {
   const title = `<span class="views-regular"><span aria-hidden="true">🎮</span> Adults</span><span class="views-large"><span aria-hidden="true">🫖</span> Seniors</span> <span class="views-caret" aria-hidden="true">▴</span>`;
   const trigger = topics
@@ -244,6 +245,7 @@ ${rules.join(',\n')} { display: block; }
 `,
     'community.html': fill(read('community.html'), 'views', views('talk')),
     'books.html': fill(read('books.html'), 'views', views('books')),
+    'support.html': fill(read('support.html'), 'views', views('support')),
     'patrons.html': patronIndex(),
     ...Object.fromEntries(withPatron.map((seat, i) => [`patron-${seat.key}.html`, onePatron(seat, i)])),
   };

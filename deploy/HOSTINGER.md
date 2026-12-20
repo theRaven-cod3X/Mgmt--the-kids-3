@@ -525,8 +525,11 @@ as a shell script. Use [the example](game.env.example) only as a reference.
 First approve API costs, accept OpenAI’s data processing terms including the EU standard contractual
 clauses, and check the player privacy notice. The OpenAI API requires its own project and billing.
 Leave the key and model unset for built-in replies only. Youth sites make no chat requests.
-Live questions also require a signed-in adult and a confirmed grant. Follow the [Pip setup](PIP.md)
-for testnet verification, FAQ population and the combined monthly ceiling of USD 50.
+Live questions require a signed-in adult. Follow the [Pip setup](PIP.md) for daily limits,
+optional testnet verification, the 17 reviewed records and the combined ceiling of USD 40
+per UTC month. The [hPanel checklist](PIP.md#verify-running-costs) covers the public monthly
+inventory and the optional adult gift card. Leave bank transfers disabled pending independent
+privacy and account review.
 
 | Setting | What to enter |
 | --- | --- |
@@ -534,7 +537,9 @@ for testnet verification, FAQ population and the combined monthly ceiling of USD
 | `OPENAI_MODEL` | An available model ID for Pip’s voice. The same setting also enables other game AI features, including public nickname checks |
 | `PIP_REVIEW_MODEL` | Optional model ID for the independent safety and accuracy review. Defaults to `OPENAI_MODEL` |
 | `PIP_MEMORY_MODEL` | Optional model ID to select the next question from the approved list. Defaults to `OPENAI_MODEL` |
-| `PIP_VOICE_MONTHLY_USD` | Shared voice budget in USD, default 20. Set to 0 to stop paid voice calls |
+| `PIP_VOICE_MONTHLY_USD` | Shared voice budget in USD, default and maximum 16. Set to 0 to stop paid voice calls |
+| `PIP_FIREBASE_DAILY_ANSWERS` | Successful answers per verified Firebase adult per UTC day, defaults to 3, may be lowered |
+| `PIP_REGISTERED_DAILY_ANSWERS` | Successful answers per other registered adult per UTC day, defaults to 1, may be lowered |
 | `PIP_CHAT_DAILY_CAP` | Daily chat model allowance, default 1000. A reply can use multiple calls |
 | `PIP_CHAT_VISITOR_CAP` | Daily message limit per visitor, default 100 |
 | `PIP_DAILY_CAP` | Separate daily allowance for replies after games, default 500 |
@@ -570,7 +575,8 @@ book files and player records out of this database. Leave `STORAGE` and the game
    Stop if the CLI proposes creating a database or targeting any other one. Verify that guest and
    signed-in clients cannot list, read or write `faq` or `suggestions`. This step does not deploy the book bucket rules.
 2. Use a dedicated service account in the chosen project. Limit its IAM permissions to reading the database
-   location and reading, creating and updating documents in that database. Server permissions bypass
+   location and individual documents in that database. Only the separately authorized seed operator
+   needs temporary create permission. The game never writes the FAQ. Server permissions bypass
    client rules. Check inherited grants and review Google Cloud costs separately.
 3. Transfer its JSON credential privately to root’s directory on the VPS. Install it where only root and
    the service can read it, verify access, then remove the transfer copy.
@@ -615,8 +621,9 @@ game-deploy --status
 
 Expect `active`, `The game:    running` and `It answers:  yes`. This checks the service only.
 On an approved adult test profile, ask “What’s your name?” twice and check for the same answer and
-a suggested question. Verify that an open question is blocked without a grant. With a confirmed
-test grant, try a handbook question and check the back office for model calls.
+a suggested question with zero provider calls. An unsigned visitor gets prepared answers only.
+Check the adult allowances, then verify that a confirmed test grant raises the daily total to
+five including earlier answers. Check the back office for model calls.
 If Firebase is enabled, verify that `faq` contains only the prepared entries. If startup fails, remove the
 new settings as a group, restore the previous settings and restart the service. Never share raw logs.
 

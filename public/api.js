@@ -35,7 +35,7 @@ import { REPORT_REF, REPORT_STATUSES } from './reports.js';
  * @property {boolean} [preview] a big world shrunk to 32 x 32, without its drawings
  * @typedef {Mosaic & { deleteToken: string, pip: string | null, facts?: import('./traits.js').Facts }} SavedMosaic
  * @typedef {{ mosaics: Mosaic[], next: string | null }} MosaicPage
- * @typedef {{ enabled: boolean, active: boolean, day: string, remaining: number }} PipCredits
+ * @typedef {{ enabled: boolean, active: boolean, day: string, remaining: number, limit?: number, granted?: boolean, canGrant?: boolean }} PipCredits
  * @typedef {{ remaining?: number, fallback?: boolean, moderated?: 'care' | 'unkind', reply?: string | null, topic?: string, next?: string, voiceless?: { until: string | null } }} PipReply
  * @typedef {{ turnstileSiteKey: string | null, googleClientId: string | null, accountsRequired: boolean, firebaseAuth?: boolean }} ServerConfig
  * @typedef {{ verdict: string, proof: string | null }} HumanVerdict
@@ -136,7 +136,11 @@ export const SHAPES = {
   erased: (a) => isObject(a) && count(a.erased),
   appCode: (a) => isObject(a) && text(a.code, 43) && /^[A-Za-z0-9_-]{43}$/.test(/** @type {string} */ (a.code)) && text(a.expiresAt, 40) && !Number.isNaN(Date.parse(/** @type {string} */ (a.expiresAt))),
   pipCredits: (a) => isObject(a) && typeof a.enabled === 'boolean' && typeof a.active === 'boolean'
-    && pipDay(a.day) && pipCount(a.remaining) && (a.active || a.remaining === 0),
+    && pipDay(a.day) && pipCount(a.remaining) && (a.active || a.remaining === 0)
+    && ((a.limit === undefined && a.granted === undefined && a.canGrant === undefined)
+      || (typeof a.limit === 'number' && pipCount(a.limit) && typeof a.remaining === 'number' && a.remaining <= a.limit
+        && a.active === (a.limit > 0) && typeof a.granted === 'boolean' && typeof a.canGrant === 'boolean'
+        && (!a.canGrant || a.enabled) && (a.granted ? a.limit === 5 && !a.canGrant : a.limit <= 3))),
   pipChallenge: (a) => isObject(a) && typeof a.nonce === 'string' && TOKEN.test(a.nonce) && text(a.message, 800)
     && typeof a.expiresAt === 'string' && Number.isFinite(Date.parse(a.expiresAt)) && new Date(a.expiresAt).toISOString() === a.expiresAt,
   chat: (a) => isObject(a) && (a.reply !== undefined || a.moderated !== undefined)

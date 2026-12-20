@@ -91,13 +91,14 @@ async function run() {
       await page.keyboard.press('Escape');
       const urls = await page.evaluate(async () => {
         for (const url of ['/sso.html?state=sample', '/app-sign-in.html?state=sample', '/app/return?state=sample',
-          '/api/config', '/index.html?invite=sample', '/?slow=1', '/forum.html?slow=1', '/wiki.html?slow=1&extra=sample']) {
+          '/api/config', '/api/pip/love-pool', '/index.html?invite=sample', '/?slow=1', '/forum.html?slow=1', '/wiki.html?slow=1&extra=sample']) {
           await (await fetch(url)).text();
         }
         const [key] = await caches.keys(), cache = await caches.open(key);
         return (await Promise.all((await cache.keys()).map(async entry => [entry.url, (await cache.match(entry)).url]))).flat();
       });
       assert.ok(urls.includes(base + '/app-bridge.js'));
+      assert.ok(urls.includes(base + '/support.html'));
       assert.ok(urls.includes(base + '/forum.html?slow=1'));
       assert.ok(!urls.some(url => /sample|api\/|sso|app-sign-in|app\/return/.test(url)));
       // Disable both the page connection and the worker's server, including on Chromium
@@ -129,12 +130,26 @@ async function run() {
       assert.equal(await page.locator('.practice-play').isEnabled(), true);
       await page.evaluate(() => localStorage.removeItem('gol.lang'));
       const refused = await page.evaluate(async () => {
-        for (const url of ['/app/return', '/sso.html', '/app-sign-in.html', '/api/config', '/unknown']) {
+        for (const url of ['/app/return', '/sso.html', '/app-sign-in.html', '/api/config', '/api/pip/love-pool',
+          '/api/pip/openbank', '/api/dao/wallets', '/unknown']) {
           try { await fetch(url); return false; } catch { /* network-only */ }
         }
         return true;
       });
       assert.ok(refused);
+      // The public support page can open offline. It must not replay old
+      // availability, recipient information or the last visitor's age choice.
+      await page.goto(base + '/support.html?lang=en&slow=1');
+      await page.locator('html.slow #cup-enter').click();
+      await page.locator('.pool-refresh').getByText('Try again').waitFor();
+      assert.equal(await page.locator('.pool-status, .cup-methods code').count(), 0);
+      await page.locator('.cup-pool .ask-title').click();
+      assert.equal(await page.locator('.cup-pool .ask-read').count(), 13);
+      await page.locator('.ask-read[data-topic=pool] summary').click();
+      await page.locator('.ask-read[data-topic=pool] p:visible').waitFor();
+      await page.reload();
+      await page.locator('#cup-enter').waitFor();
+      assert.equal(await page.locator('.cup-room').count(), 0);
       await page.goto(base + '/forum.html?slow=1#seniors');
       await page.locator('html.slow.calm').waitFor({ state: 'attached' });
       await page.goto(base + '/?slow=1#home');

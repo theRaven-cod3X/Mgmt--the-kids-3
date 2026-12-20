@@ -43,10 +43,13 @@ import { invitation, invitationFor } from './invite.js';
 import { worldFacts, BADGES } from './traits.js';
 import { inbox, pipName } from './inbox.js';
 import { makePin, turnstile, googleButton, firebaseCredential } from './security.js';
-import { pipTopic, PIP_FAQ, PIP_VOICELESS } from './pip-chat.js';
+import { pipTopic, PIP_FAQ, PIP_VOICELESS, PIP_ANSWERS_LEFT, PIP_GRANT_NOTE, PIP_COUNT_NOTE, PIP_MEMORY_NOTE, PIP_SUPPORT_NOTE, PIP_LIVE_NOTE } from './pip-chat.js';
+import { supportRoom } from './support.js';
+import { SUPPORT_WORDS } from './support-words.js';
+import { freeQuestions, questionDoor } from './ask-pip.js';
 import { createPipClient } from './pip-the-bot.js';
 import { t, plain, setLanguage, language, baseLanguage, isAnimal } from './i18n.js';
-import { API_URL, SITE_URL, REPO_URL, STORE_URL, FUNDING, GAME_STARS, LANGUAGES, RTL_LANGUAGES, PLAYER_KINDS, VALUES, PRESET_WORLD, AI_NAME, AI_BOARDS, TEAM_COLORS, PIP_FRIENDS, HOSTING_REFERRAL, MIN_AGE, SITES, COMMUNITY_OPEN, PRIVACY_CONTACT } from './config.js';
+import { SITE_URL, REPO_URL, GAME_STARS, LANGUAGES, RTL_LANGUAGES, PLAYER_KINDS, VALUES, PRESET_WORLD, AI_NAME, AI_BOARDS, TEAM_COLORS, PIP_FRIENDS, MIN_AGE, SITES, COMMUNITY_OPEN, PRIVACY_CONTACT } from './config.js';
 import { REPORT_REASONS, REPORT_NOTE_MAX } from './reports.js';
 import { STATIONS, stationWords, stationsMet, addToBook, seasonWords } from './stations.js';
 import { stickerBook } from './sticker-book.js';
@@ -467,22 +470,37 @@ function chatBox(who, page = false) {
   function showBalance() {
     const state = client.state();
     const handbook = t('Pip can answer questions from the handbook. Try one of the prepared questions.');
+    const expanded = !!balance.querySelector('details[open]');
     if (state === 'sign-in') balance.replaceChildren(t('Sign in to ask Pip a new question. Prepared questions are always free.'), walletLink(false));
-    else if (state === 'quiz') balance.replaceChildren(handbook, walletLink(true));
     else if (state === 'checking') balance.replaceChildren(t('Pip is thinking…'));
     else if (state === 'unavailable') balance.replaceChildren(t('Live chat is unavailable. Try a prepared question.'), button(t('Try again'), () => refresh()));
-    else if (state === 'verify') {
+    else if (state === 'active' || state === 'empty') {
+      balance.replaceChildren(el('strong', { class: 'chat-today' }, [
+        plain(PIP_ANSWERS_LEFT, { n: client.remaining }), el('bdi', { text: '(UTC)' }),
+      ]));
+      if (state === 'empty') balance.append(el('p', { text: handbook }));
+    } else balance.replaceChildren(handbook);
+    if (!client.canGrant || state === 'checking') return;
+    const grant = el('details', { open: expanded || !!client.notice }, [
+      el('summary', { text: t('Verify testnet grant') + ' · Neutron' }),
+      el('p', { text: 'pion-1 · ' + plain(PIP_GRANT_NOTE) }),
+      el('p', { text: plain('The testnet service receives your public wallet address. The transfer is public and permanent.') }),
+      el('p', { text: plain('We never ask for your secret words.') }),
+    ]);
+    if (!me.cryptoReady) grant.append(walletLink(true));
+    else {
       const wallets = availableWallets();
       const controls = wallets.length ? wallets.map(w => button(w.name, () => refresh(w.id)))
         : [walletLink(true, t('Cosmos wallet'))];
-      balance.replaceChildren(el('details', { open: !!client.notice }, [
-        el('summary', { text: t('Verify testnet grant') + ' · Neutron' }),
-        el('p', { text: 'pion-1 · ' + plain('One test dukát unlocks five new answers today. Signing sends no funds.') }),
-        el('p', { text: plain('The testnet service receives your public wallet address. The transfer is public and permanent.') }),
-        el('p', { text: plain('We never ask for your secret words.') }),
-        el('div', { class: 'chat-wallets' }, controls),
-      ]), client.notice);
-    } else balance.replaceChildren(t('New answers left today: {n}', { n: client.remaining }), state === 'empty' ? handbook : '');
+      grant.append(el('div', { class: 'chat-wallets' }, controls));
+    }
+    grant.addEventListener('toggle', () => {
+      if (grant.hasAttribute('open') && grant.isConnected && grant.contains(document.activeElement)) {
+        grant.scrollIntoView({ block: 'nearest' });
+      }
+    });
+    balance.append(grant);
+    if (client.notice) balance.append(el('p', { text: client.notice }));
   }
   queueMicrotask(() => { shown = list.isConnected; if (shown) void refresh(); else stop(); });
   const suggestion = el('button', { type: 'button', class: 'chat-suggestion' });
@@ -490,18 +508,18 @@ function chatBox(who, page = false) {
     const topic = pipTopic(id) || PIP_FAQ[0];
     const question = t(topic.question);
     suggestion.replaceChildren(el('span', { text: t('Ask Pip') }), el('strong', { text: question }));
-    suggestion.onclick = () => { void talk(question); };
+    suggestion.onclick = () => { void talk(question, topic.id); };
   };
   suggest(inbox.thread(who).at(-1)?.next);
-  /** @param {string} raw */
-  const talk = async (raw) => {
+  /** @param {string} raw @param {string} [selected] */
+  const talk = async (raw, selected) => {
     if (thinking || !client.open()) return;
     const text = raw.replace(/\s+/g, ' ').trim().slice(0, 500);
     if (!text) return;
     const turn = inbox.add(who, 'you', text);
     const stillHere = () => inbox.thread(who).some(m => m.id === turn.id);
     thinking = true; sendButton.disabled = true; suggestion.setAttribute('aria-disabled', 'true'); paint();
-    const result = await client.ask(text, stillHere);
+    const result = await client.ask(text, stillHere, selected);
     thinking = false; sendButton.disabled = false; suggestion.removeAttribute('aria-disabled');
     if (!client.open()) return;
     if (!result || !stillHere()) { paint(); showBalance(); return; }
@@ -511,20 +529,28 @@ function chatBox(who, page = false) {
       inbox.add(who, 'pip', t(PIP_VOICELESS[voiceless.turn++ % PIP_VOICELESS.length], { date: voiceDay(resting) }));
     }
     suggest(next);
-    const reply = inbox.add(who, 'pip', answer, { next });
-    void result.suggestion?.then(id => {
-      if (client.open() && inbox.thread(who).at(-1)?.id === reply.id) suggest(id);
-    });
+    inbox.add(who, 'pip', answer, { next });
+    const door = selected && questionDoor(selected, store.slow());
+    if (door) {
+      list.lastElementChild?.append(door);
+      list.scrollTop = list.scrollHeight;
+    }
     showBalance();
   };
+  const free = freeQuestions(id => {
+    const topic = pipTopic(id);
+    if (!topic || thinking || !client.open()) return false;
+    void talk(t(topic.question), id);
+    return true;
+  });
   // While Pip is answering, Send waits; what you type stays in the box.
   const sendButton = /** @type {HTMLButtonElement} */ (el('button', { class: 'btn primary', type: 'submit', text: t('Send') }));
   const form = el('form', { class: 'chat-form', onsubmit: (e) => { e.preventDefault(); if (thinking) return; const v = input.value; input.value = ''; talk(v); } }, [input, sendButton]);
   paint();
   // Pip says who speaks for him before anyone writes to him (the AI Act's transparency, Art. 50).
-  return { el: [el('p', { class: 'chat-note chat-ai', text: t('Pip speaks through ChatGPT for now; one day he hopes to have his own voice, trained on the DAO’s nodes.') }), list,
+  return { el: [free.shelf, page && el('p', { class: 'chat-note chat-ai', text: t('Pip speaks through ChatGPT for now; one day he hopes to have his own voice, trained on the DAO’s nodes.') }), list,
     suggestion, balance,
-    el('p', { class: 'chat-note', text: t('ChatGPT answers through OpenAI. Your recent messages may be sent there. Pip remembers only prepared questions and answers in Firebase. Never share personal details.') }), form], focus: () => suggestion.focus() };
+    el('p', { class: 'chat-note', text: t('ChatGPT answers through OpenAI. Your recent messages may be sent there. Pip remembers only prepared questions and answers in Firebase. Never share personal details.') }), form], focus: () => free.title.focus() };
 }
 /** @type {HTMLElement | null} */
 let chat = null;
@@ -533,7 +559,7 @@ function openChat() {
   const me = store.current();
   if (!me || !canChat()) return;
   const { look } = pipLook(), box = chatBox(me.id);
-  const sheet = el('section', { class: 'card pipchat', role: 'dialog', 'aria-label': t('Chat with Pip the Bot'), onkeydown: (e) => { if (/** @type {KeyboardEvent} */ (e).key === 'Escape') closeChat(true); } }, [
+  const sheet = el('section', { class: 'card pipchat', role: 'dialog', 'aria-label': t('Chat with Pip the Bot') }, [
     el('header', { class: 'chat-head' }, [
       el('span', { class: `chat-face pip-ring look-${look}`, style: look === 'colour' && me && TEAM_COLORS[/** @type {string} */ (me.team)] ? `--ring-a:${TEAM_COLORS[/** @type {string} */ (me.team)]};--ring-b:${TEAM_TINTS[/** @type {string} */ (me.team)]}` : null }, el('span', { class: 'pipbot-face', html: pipFace(pipName(), '#FFFFFF') })),
       el('div', { class: 'chat-title' }, [el('strong', { text: pipName() }), el('small', { text: t('Pip the Bot is coming.') })]),
@@ -545,6 +571,10 @@ function openChat() {
       el('a', { class: 'chat-all', href: '#inbox', text: t('All messages'), onclick: () => closeChat() }),
     ]),
   ]);
+  sheet.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { e.stopPropagation(); closeChat(true); }
+  });
+  trapTab(sheet);
   document.body.append(sheet);
   chat = sheet;
   $('pipbot')?.setAttribute('aria-expanded', 'true');
@@ -1183,7 +1213,7 @@ function chrome(route) {
     return;
   }
 
-  const items = [['play', t('Play')], ['games', t('Pip’s games')], ['inbox', t('Inbox')], ['gallery', t('Gallery')], ['leaderboard', t('Leaderboard')], ['invite', t('Invite')], ['donate', t('Donate')], ['about', t('About')]];
+  const items = [['play', t('Play')], ['games', t('Pip’s games')], ['inbox', t('Inbox')], ['gallery', t('Gallery')], ['leaderboard', t('Leaderboard')], ['invite', t('Invite')], ['donate', plain(SUPPORT_WORDS.coffee)], ['about', t('About')]];
   // A little picture before every page's name, so the menu reads at a glance.
   /** @type {Record<string, string>} */
   const NAV_ICON = { play: '🎲', games: '🎮', inbox: '💬', gallery: '🖼️', leaderboard: '🏆', invite: '💌', donate: '☕', about: '🔒' };
@@ -1830,6 +1860,7 @@ const pages = {
     const host = el('div', { class: 'practice-host' });
     practiceRound ??= new PracticeRound();
     disposePage = mountPractice(host, { choose: choosePlayer, create: () => go('new'), home }, practiceRound);
+    host.append(freeQuestions().shelf);
     return host;
   },
 
@@ -2876,32 +2907,11 @@ const pages = {
 
   // Giving something back. Money is only ever asked of adults; younger players are asked for an idea.
   donate() {
-    const me = store.current();
-    const adult = isAdult(me);
-    /** @param {string} gift */
-    const store_ = (gift) => `${STORE_URL}?gift=${gift}&group=${adult ? 'adult' : 'young'}`;
-    const soon = () => el('p', { class: 'progress', text: t('Coming soon') });
-    const adultsOnly = () => el('p', { class: 'soft', text: t('Only for players of 18 and over.') });
-    /** @param {string} href @param {boolean} [outside] */
-    const give = (href, outside) => el('a', { class: 'btn primary', href, target: outside ? '_blank' : null, rel: outside ? 'noopener' : null, text: t('Give') });
-    /** @param {string} title @param {string} ask @param {string} text @param {Child} action */
-    const card = (title, ask, text, action) => el('div', { class: 'option' }, [el('p', { class: 'kicker', text: ask }), el('h2', { text: title }), el('p', { class: 'soft', text }), action]);
-    return column([
-      kicker(t('Donate')), el('h1', { text: t('Pip gave you a game. Would you give something back?') }),
-      el('div', { class: 'options' }, [
-        card(t('Ideas'), t('A coffee bean'), t('Tell us one idea for the game.'), STORE_URL ? give(store_('ideas'), true) : give(REPO_URL + '/issues/new', true)),
-        card(t('Kindness'), t('A coffee bean'), t('Play a game with someone today.'), STORE_URL ? give(store_('kindness'), true) : give('#new')),
-        card(t('Love'), t('A coffee bean'), t('Send the game to someone you love.'), STORE_URL ? give(store_('love'), true) : give('#invite')),
-        card('Cosmos', t('A coffee'), t('Give a coffee in crypto, or mint your own picture on Cosmos.'), adult ? fundraiserWallets(soon) : adultsOnly()),
-        card(t('Pip’s home'), t('A roof'), t('Pip lives on a small server at Hostinger. If you want a home like it, sign up through this link. It costs you the same, and the game may get a reward.'),
-          !adult ? adultsOnly() : !HOSTING_REFERRAL ? soon() : el('a', { class: 'btn primary', href: HOSTING_REFERRAL, target: '_blank', rel: 'noopener sponsored', text: t('See Pip’s home') })),
-        card(t('Money'), t('A latte'), t('Buy the game a latte, so it can keep going.'), !adult ? adultsOnly() : STORE_URL ? give(store_('money'), true) : soon()),
-      ]),
-      el('div', { class: 'tree-note' }, [
-        el('div', { class: 'tree', html: '<svg viewBox="0 0 80 100" aria-hidden="true"><path d="M40 96 V58" stroke="#A8703F" stroke-width="8" stroke-linecap="round"/><circle cx="40" cy="38" r="26" fill="#3E9B5F" stroke="#1E2A44" stroke-width="3"/><circle cx="26" cy="52" r="14" fill="#3E9B5F" stroke="#1E2A44" stroke-width="3"/><circle cx="54" cy="52" r="14" fill="#3E9B5F" stroke="#1E2A44" stroke-width="3"/><circle cx="40" cy="40" r="20" fill="#3E9B5F"/></svg>' }),
-        el('div', {}, [el('p', { class: 'hint', text: t('So a tree can grow.') }), el('p', { class: 'soft', text: t('Of everything given, {trees}% plants trees and {founder}% goes to the founder.', FUNDING) })]),
-      ]),
-    ]);
+    const me = unlockedPlayer();
+    if (!me || !isAdult(me) || !me.pin || youngDoor) return column([link(t('Home'), '#home')]);
+    const visit = new AbortController();
+    disposePage = () => visit.abort();
+    return column([supportRoom(visit.signal)], 'support-room');
   },
 
   // Everything that is not the game itself lives on this one page, so the top bar is the only navigation.
@@ -2934,9 +2944,10 @@ const pages = {
       plain('A public nickname is checked before it is shown: by our rules and, when it is switched on, by OpenAI’s ChatGPT. Only the nickname is sent, and the check keeps nothing.'),
       plain('From Beta on, each day’s fingerprint number and the DAO members list are also written on a Cosmos blockchain. A blockchain never forgets: after you leave the DAO, its history still shows that your address was a member.'),
       plain('The testnet service receives your public wallet address. The transfer is public and permanent.'),
-      plain('The game keeps coded account, wallet and transfer references with your answer count until the day ends in UTC.'),
-      plain('Your inbox stays on this device. When you write to Pip, the game can send your question and recent accepted messages from this open chat to OpenAI for an answer, review and suggested question. The game server keeps no transcript.'),
-      plain('A prepared question gets the same answer without an OpenAI call. Pip can keep the public English questions and answers in a separate EU Firebase database. It receives no visitor messages, names or identifiers.'),
+      plain(PIP_COUNT_NOTE),
+      plain(PIP_LIVE_NOTE),
+      plain(PIP_MEMORY_NOTE),
+      plain(PIP_SUPPORT_NOTE),
       plain("Pip's reply is written by an AI service. It is given only the facts of the game: your prophecy, how the board ended, your language and, if you gave it, your age group."),
       plain('The server counts wins using a private player tag. The leaderboard shows a generated name and player number unless you share an approved nickname.'),
       plain('If you report a world or a nickname, we keep what you reported, your reason, your own words and the date. Never your name or your network address: only a code made from the address with a key that is thrown away at midnight, so that one person counts once. Decided reports are erased after six months; the decision itself is kept.'),
@@ -3008,6 +3019,7 @@ const pages = {
         el('a', { class: 'btn primary', href: REPO_URL, target: '_blank', rel: 'noopener', text: plain('See the code') }),
         el('a', { class: 'btn', href: REPO_URL + '/blob/main/LICENSING.md', target: '_blank', rel: 'noopener', text: plain('Read the full licence') }),
         link(t('Credits'), '#credits'),
+        !youngDoor && isAdult(unlockedPlayer()) && link(plain(SUPPORT_WORDS.pool), '#donate'),
       ]),
     ], 'narrow');
   },
@@ -3056,29 +3068,6 @@ function daoPanel(me) {
   return box;
 }
 
-// The Founder's fundraiser wallets, one for each major chain, for adults on the Donate page: public addresses only,
-// made offline (tools/wallets/wallets.py), each with a proof of control the server has checked, and published only when
-// the file's SHA-256 is WALLETS_SHA256 in public/config.js, in the repository (/api/dao/wallets).
-const COPY_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.6" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M16 5.5V5a1.5 1.5 0 0 0-1.5-1.5H5A1.5 1.5 0 0 0 3.5 5v9.5A1.5 1.5 0 0 0 5 16h.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
-const CHAIN_NAMES = /** @type {Record<string, string>} */ ({ cosmos: 'Cosmos', ethereum: 'Ethereum', bnb: 'BNB Chain', solana: 'Solana', bitcoin: 'Bitcoin', tron: 'Tron' });
-/** @param {() => HTMLElement} otherwise shown until the wallets are published */
-function fundraiserWallets(otherwise) {
-  const box = el('div', { class: 'fundraiser' }, otherwise());
-  fetch(`${API_URL}/dao/wallets`).then((r) => (r.ok ? r.json() : null)).then((/** @type {unknown} */ data) => {
-    const list = data && typeof data === 'object' && Array.isArray(/** @type {{ wallets?: unknown }} */ (data).wallets) ? /** @type {{ wallets: Record<string, unknown>[] }} */ (data).wallets : [];
-    const mine = list.filter((w) => w.vault === 'founder' && w.role === 'fundraiser' && typeof w.address === 'string' && typeof w.chain === 'string' && Object.hasOwn(CHAIN_NAMES, w.chain));
-    if (!mine.length) return;
-    box.replaceChildren(el('p', { class: 'hint', text: t('Your crypto wallet, your funds, your fun.') }),
-      el('ul', { class: 'wallet-list' }, mine.map((w) => {
-        const address = /** @type {string} */ (w.address);
-        const chain = CHAIN_NAMES[/** @type {string} */ (w.chain)];
-        const copy = el('button', { class: 'wallet-copy', type: 'button', title: t('Copy address'), 'aria-label': `${t('Copy address')}: ${chain}`, html: COPY_ICON });
-        copy.onclick = () => { navigator.clipboard.writeText(address).then(() => { copy.innerHTML = ARROW_ICON.check; copy.classList.add('done'); }, () => {}); };
-        return el('li', {}, [el('strong', { text: chain }), copy, el('code', { class: 'wallet-address', text: address })]);
-      })));
-  }).catch(() => {});
-  return box;
-}
 
 // The book of the DAO (scripts/dao-book.mjs): the Charter, the dukát and the chain in one PDF, for every member.
 // public/dao/editions.json lists every edition, newest first. A device that saw an older edition says a new one is out.

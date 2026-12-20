@@ -9,7 +9,7 @@ import { connectWallet, signMessage, availableWallets } from './wallet.js';
 /** @typedef {{ purse: string, cap: number, dayCap: number, spent: number, held: number, calls: number, refused: number }} PurseMonth */
 /** @typedef {{ purse: string, month: string, cap: number, spent: number, held: number, left: number, calls: number, refused: number, day: string, dayCap: number, daySpent: number, dayLeft: number }} PurseNow */
 /** @typedef {{ key: string | null, purse: string, calls: number, cost: number }} Group */
-/** @typedef {{ month: string, pricesChecked: string, purses: PurseMonth[], byPurpose: Group[], byModel: Group[], byAudience: Group[], outcomes: { key: string, calls: number }[], days: { day: string, purse: string, spent: number, calls: number, refused: number }[], months: { month: string, purse: string, spent: number, calls: number, refused: number }[], status: PurseNow[] }} Money */
+/** @typedef {{ month: string, pricesChecked: string, combined: { cap: number, spent: number, held: number, left: number }, purses: PurseMonth[], byPurpose: Group[], byModel: Group[], byAudience: Group[], outcomes: { key: string, calls: number }[], days: { day: string, purse: string, spent: number, calls: number, refused: number }[], months: { month: string, purse: string, spent: number, calls: number, refused: number }[], status: PurseNow[] }} Money */
 /** @typedef {{ label: string, given: string, means: string }} TagInfo */
 /** @typedef {{ address: string, role: 'owner' | 'viewer' | 'funder' | 'member', expiresAt: string, tags: string[], badgesPublic: boolean, tagInfo: Record<string, TagInfo> }} Me */
 
@@ -33,7 +33,7 @@ function h(tag, attrs = {}, kids = []) {
 /** Dollars from nano-dollars: two decimals, or four for small sums. @param {number} nano */
 const usd = (nano) => `$${(nano / 1e9).toFixed(nano > 0 && nano < 1e7 ? 4 : 2)}`;
 const PURSE_NAMES = /** @type {Record<string, string>} */ ({ voice: 'Pip’s voice', guardian: 'The guardian' });
-const PURSE_SAYS = /** @type {Record<string, string>} */ ({ voice: 'The chat, Pip’s words after a game, the nickname check, and the second check of each.', guardian: 'Postcard uploads are closed. Earlier usage may still appear here.' });
+const PURSE_SAYS = /** @type {Record<string, string>} */ ({ voice: 'Live chat, game commentary, nickname checks, review and suggested questions.', guardian: 'Postcard uploads are closed. Earlier usage may still appear here.' });
 const REASONS = /** @type {Record<string, string>} */ ({ 'not-kind': 'not kind for children', people: 'a person in it', personal: 'a name or a place', unclear: 'could not tell', serious: 'flagged as sexual content involving a minor' });
 
 let token = '';
@@ -244,6 +244,14 @@ async function paintMoney(month) {
   const m = /** @type {Money} */ (/** @type {unknown} */ (await call('GET', `/office/money?month=${month}`)));
   const picker = /** @type {HTMLInputElement} */ (h('input', { type: 'text', value: month, pattern: '\\d{4}-\\d{2}', 'aria-label': 'Month, as YYYY-MM', size: '8' }));
   picker.addEventListener('change', () => { if (/^\d{4}-\d{2}$/.test(picker.value)) spendingPanels(picker.value); });
+  const current = m.status.some(s => s.month === m.month);
+  const overall = m.combined;
+  const figures = [
+    { label: 'Spent', value: overall.spent },
+    { label: 'Reserved', value: overall.held },
+    { label: 'Monthly ceiling', value: overall.cap },
+  ];
+  if (current) figures.push({ label: 'Left under the ceiling', value: overall.left });
   const purses = m.purses.map((p) => {
     const now = m.status.find((s) => s.purse === p.purse && s.month === m.month);
     const used = p.spent + p.held, share = p.cap ? Math.min(100, (used / p.cap) * 100) : 100;
@@ -270,7 +278,15 @@ async function paintMoney(month) {
   ])]);
   return [
     h('h2', { text: 'Money' }),
-    h('p', { class: 'office-row' }, [h('span', { text: 'Month' }), picker, h('span', { class: 'soft', text: `Prices as checked on ${m.pricesChecked}. A call is made only after its worst cost was set aside, so a month never runs over.` })]),
+    h('p', { class: 'office-row' }, [h('span', { text: 'Month (UTC)' }), picker, h('span', { class: 'soft', text: `Model prices last checked on ${m.pricesChecked}.` })]),
+    h('h3', { text: 'All AI services · USD' }),
+    h('dl', { class: 'office-counts office-budgets' }, figures.map(({ label, value }) =>
+      h('div', {}, [h('dt', { text: label }), h('dd', { text: usd(value) })]))),
+    h('p', { class: 'soft', text: current
+      ? 'Voice and guardian share this ceiling. Both have separate daily and monthly limits. Reservations count until settled.'
+      : 'Spending is historical. The ceilings shown here are the current limits for comparison.' }),
+    h('a', { class: 'office-pool-link', href: document.documentElement.classList.contains('slow') ? 'support.html?slow=1' : 'support.html',
+      rel: 'noreferrer', text: 'Pip’s Love Pool · public view' }),
     h('div', { class: 'purses' }, purses),
     h('div', { class: 'days', role: 'img', 'aria-label': 'What each day cost' }, m.days.filter((d) => d.purse === 'voice').map((d) => h('i', { class: d.refused ? 'refused' : '', title: `${d.day}: ${usd(d.spent)}, ${d.calls} calls, ${d.refused} refused`, style: `height:${Math.max(3, (d.spent / most) * 100)}%` }))),
     table('What for', m.byPurpose), table('Model', m.byModel), table('Who it spoke to', m.byAudience),

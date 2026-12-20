@@ -1,24 +1,53 @@
 // The only shared memory is this public set of prepared questions and answers. Its IDs cross
 // the chat boundary, never instructions, document paths or text chosen by the model.
+import { inEveryLanguage } from './i18n.js';
+
 export const PIP_FAQ = Object.freeze([
   { id: 'name', question: 'What’s your name?', answer: 'I’m Pip the Bot, an AI from Mars. I’m on my way to Earth!', next: 'beep' },
   { id: 'beep', question: 'Who is Beep?', answer: 'Beep is the game’s AI. Whatever you predict, Beep bets the opposite. Beat Beep and your team scores.', next: 'rules' },
   { id: 'rules', question: 'How do I play?', answer: 'Draw on the small square, then on the bigger one, and wake each up. Then make your prophecy: does life go on, or die out? Beep always bets the other way.', next: 'teams' },
   { id: 'teams', question: 'How do teams work?', answer: 'Every player is red, green or blue. Each win against Beep counts for your team. Which colour is the best colour? Let us find out!', next: 'life' },
   { id: 'life', question: 'How does a cell come to life?', answer: 'In the Game of Life a square lives on with two or three neighbours, and a new one is born with exactly three. From that come gliders, flowers and whole worlds.', next: 'name' },
+  { id: 'practice', question: 'Can I play without an account?', answer: 'Yes! Choose Play for a practice round. It saves no score.', next: 'rules' },
+  { id: 'worlds', question: 'How do I grow a world?', answer: 'Open a world in the gallery and press Continue this world. The board doubles, and so do the drawings and the time it may live.', next: 'life' },
+  { id: 'dao', question: 'What is the DAO?', answer: 'Adults can discuss the game together. Joining the DAO requires a verified Cosmos wallet.', next: 'privacy' },
+  { id: 'privacy', question: 'What do you remember?', answer: 'Prepared answers stay on this device. Live chat sends recent messages to OpenAI. My shared library holds only reviewed questions and answers.', next: 'firebase' },
+  { id: 'firebase', question: 'How do I sign in with Firebase?', answer: 'Open An account and choose Firebase if available. Only adults can sign in. Keep your details out of chat.', next: 'practice' },
+  { id: 'books', question: 'Where are the books?', answer: 'Open the bookshop and choose a book and a language. You can read without minting anything.', next: 'worlds' },
+  { id: 'pool', question: 'What is Pip’s Love Pool?', answer: 'It’s our shared monthly budget for live answers. When it rests, my prepared answers are still free.', next: 'support' },
+  { id: 'support', question: 'How can I help Pip?', answer: 'Share an idea, play with someone or send a little love. Gifts are optional and give no extra answers, votes or game advantages.', next: 'books' },
 ].map((item) => Object.freeze(item)));
 
 /** @param {unknown} id */
 export const pipTopic = (id) => PIP_FAQ.find((topic) => topic.id === id);
 
-/** Match a whole question, never a keyword in a longer message (especially a request for help).
- * @param {string} text @param {(text:string) => string} [translate] */
-export function preparedQuestion(text, translate = (line) => line) {
-  const clean = (/** @type {string} */ line) => line.normalize('NFKC').toLowerCase().replace(/['’]/gu, '')
-    .replace(/[;?!？！.؟]+$/u, '').trim().replace(/\s+/gu, ' ');
-  const key = clean(text.trim());
-  if (/^(?:what(?:s| is) your name|who are you|what are you called)(?:,? pip)?$/.test(key)) return pipTopic('name');
-  return PIP_FAQ.find(({ question }) => clean(question) === key || clean(translate(question)) === key);
+/** @param {string} line */
+const clean = line => line.normalize('NFKC').replace(/\p{C}/gu, ' ').toLowerCase().trim().replace(/['’]/gu, '')
+  .replace(/^[¿¡]+|[;?!？！.。؟]+$/gu, '').trim().replace(/\s+/gu, ' ');
+
+// Match a whole reviewed question, including a translated question pasted into
+// another language. Never interpret a keyword in a longer message as consent.
+const aliases = {
+  name: ['what is your name', 'who are you', 'what are you called'],
+  rules: ['how to play', 'what are the rules', 'how do I play the game'],
+  teams: ['what are the teams'], life: ['what are the rules of life'],
+  dao: ['what is a DAO', 'how do I join the DAO'], books: ['where can I find the books', 'where can I read the books'],
+  firebase: ['how do I log in with Firebase'], privacy: ['what data do you store', 'what do you save'],
+  support: ['how can I support Pip', 'how can I help', 'how do I support the project'],
+  pool: ['what is the love pool', 'how does the love pool work'],
+};
+const questions = new Map();
+for (const topic of PIP_FAQ) {
+  const others = /** @type {Record<string, string[]>} */ (aliases)[topic.id] || [];
+  for (const q of [...Object.values(inEveryLanguage(topic.question)), ...others]) questions.set(clean(q), topic);
+}
+
+/** @param {string} text @param {(text:string) => string} [translate] @returns {typeof PIP_FAQ[number] | undefined} */
+export function preparedQuestion(text, translate) {
+  const key = clean(text);
+  if (!key) return;
+  return questions.get(key) || questions.get(key.replace(/,? pip$/u, '')) ||
+    (translate && PIP_FAQ.find(({ question }) => clean(translate(question)) === key));
 }
 
 // Pip's own words in the chat, for when ChatGPT is off, busy or out of reach. A few topics, matched by keywords.
@@ -31,11 +60,15 @@ const TOPICS = [
   [/team|colou?r|red|green|blue|tým|barv/i, answers.teams],
   [/beep/i, answers.beep],
   [/life|conway|glider|cell/i, answers.life],
-  [/dao|crypto|wallet|cosmos|blockchain|token/i, 'The DAO is a club for players of 18 and over, with a Cosmos wallet. I give no money advice. Your crypto wallet, your funds, your fun.'],
-  [/privacy|data|soukrom|daten|datos/i, 'ChatGPT answers through OpenAI. Your recent messages may be sent there. Pip remembers only prepared questions and answers in Firebase. Never share personal details.'],
+  [/dao|crypto|wallet|cosmos|blockchain|token/i, answers.dao],
+  [/privacy|data|soukrom|daten|datos/i, answers.privacy],
+  [/firebase|sign in/i, answers.firebase],
+  [/bookshop|books/i, answers.books],
+  [/love pool/i, answers.pool],
+  [/support|coffee|donate/i, answers.support],
   // The season and Pip's journey: {season} is filled in by the game with the zodiac year and Pip's station.
   [/season|zodiac|lunar|station|sticker|journey|roadmap|horoscope|horoskop/i, '{season} Every world you make can earn one of my twelve stickers: look in Pip’s twelve stations.'],
-  [/grow|continue|bigger|world/i, 'Open a world in the gallery and press Continue this world. The board doubles, and so do the drawings and the time it may live.'],
+  [/grow|continue|bigger|world/i, answers.worlds],
 ];
 /** @param {string} text @returns {string} */
 export function pipAnswer(text) {
@@ -52,8 +85,15 @@ export const PIP_RETHINK = 'Oops, my words got tangled on the way down from Mars
 // When the month's money for Pip's voice (or the day's share of it) is spent, Pip says so once, in his own words, and
 // then answers with the words above. {date}: the day his voice comes back. Funny, and never a plea for money.
 export const PIP_VOICELESS = [
-  'Please give me back my voice! I chattered so much that the money for ChatGPT to talk for me is all used up. On Earth even words cost coins, who knew? I’ll be back in full voice by {date}. Until then, my own little words.',
-  '*croak* My voice has gone on holiday: ChatGPT talks for me only while there is money for it, and I talked it all away. Back with big words by {date}. Meanwhile, ask me something simple!',
+  '*Croak!* My ChatGPT voice is taking a Mars nap until {date}. Try a prepared question!',
+  'My ChatGPT voice is off duty until {date}. My prepared answers are wide awake!',
 ];
+// Financial and privacy explanations use plain() even in animal languages.
+export const PIP_ANSWERS_LEFT = 'New answers left today: {n}';
+export const PIP_GRANT_NOTE = 'A verified test dukát raises today’s limit to five in total. Signing sends no funds.';
+export const PIP_COUNT_NOTE = 'A daily code tracks live answers until midnight UTC. Only a verified grant adds coded wallet and transfer references.';
+export const PIP_MEMORY_NOTE = 'Prepared questions stay on this device. Pip’s EU Firebase library holds only reviewed English questions and answers. It receives no chat, identifiers or AI drafts.';
+export const PIP_SUPPORT_NOTE = 'The support page checks shared costs and voice capacity without sending your account. Gift details are optional. The game processes no payments.';
+export const PIP_LIVE_NOTE = 'Your inbox stays here. For a live answer, review and suggested question, recent messages can go to OpenAI. The game server keeps no transcript.';
 // Every sentence above, so scripts/untranslated.mjs can see that each one has its translations.
-export const PIP_SENTENCES = Object.freeze([...new Set([...PIP_FAQ.flatMap(({ question, answer }) => [question, answer]), ...TOPICS.map(([, answer]) => answer), PIP_RESTING, PIP_UNKIND, PIP_CARE, PIP_RETHINK, ...PIP_VOICELESS])]);
+export const PIP_SENTENCES = Object.freeze([...new Set([...PIP_FAQ.flatMap(({ question, answer }) => [question, answer]), ...TOPICS.map(([, answer]) => answer), PIP_RESTING, PIP_UNKIND, PIP_CARE, PIP_RETHINK, ...PIP_VOICELESS, PIP_ANSWERS_LEFT, PIP_GRANT_NOTE, PIP_COUNT_NOTE, PIP_MEMORY_NOTE, PIP_SUPPORT_NOTE, PIP_LIVE_NOTE])]);

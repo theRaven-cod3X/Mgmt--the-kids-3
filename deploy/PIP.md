@@ -36,23 +36,48 @@ release. Use one game process with persistent `office.db`. These checks require 
 
 3. A missing count returns a nonzero exit. Continue only on a verified target with missing records
    and approved write access. Stop on any conflict or error. The seed creates missing documents in
-   one conditional commit, verifies all nine and refuses to replace existing content.
+   one conditional commit, verifies all 17 and refuses to replace existing content.
 
    ```sh
    node scripts/pip-faq.mjs --apply
    node scripts/pip-faq.mjs --check
    ```
 
-Expect nine verified records in `faq`, five game entries and two per youth page. Some approved
-answers recur across age groups. The youth pages continue to work from their own files. The narrator
-may change the next question for an adult topic in `suggestions` using reviewed IDs only. New text
-requires editorial review and translations. The server serves fixed answers immediately and refreshes
-suggestions in the background. No account data, wallet details, visitor text or model drafts belong
-in this database. Leave the three `PIP_MEMORY_*` entries unset for local answers without Firestore.
+Expect **17 verified records** in `faq`, 13 game entries and two per youth page. A current
+nine-entry installation should have eight missing. Keep its nine original records unchanged.
+The youth pages serve their own files. The game reads only the 13 approved adult records
+during startup. No player interaction causes a Firestore write. The model's optional next
+question lasts for that response alone. Ignore any old `suggestions` records. Omit all three
+`PIP_MEMORY_*` settings to use local answers without Firestore.
+
+Separate the read-only service from the seed operator. The service needs database metadata
+and individual document reads on `pip-memory` alone. Only the operator needs temporary create
+permission, after a separate review of the target, ID list and missing count. Run the operator
+commands in an isolated process. Never give the running game the writer’s credentials.
+
+## Set daily answers
+
+An unlocked adult account, a valid server session, available model budgets and a successful
+review are required. The server reads the account’s verified sign-in method. Prepared questions
+stay on the device even if a live service is available. The personal limits reset at UTC midnight.
+
+| Private service setting | Default and maximum successful answers/day |
+| --- | --- |
+| `PIP_FIREBASE_DAILY_ANSWERS` | 3 for an account verified through Firebase |
+| `PIP_REGISTERED_DAILY_ANSWERS` | 1 for other registered adults |
+
+A single digit can lower a limit to zero. A larger digit is clamped, malformed settings disable
+the affected base allowance. To run prepared questions only, disable paid chat as well as the
+testnet flow. No per-person monthly history is needed. Changing client options cannot select
+an account tier. Profiles using the same account share one counter.
+
+Compare the public Love Pool state with the signed balance after a pause. A player may have
+unused answers even while the service is unavailable. The wallet offer must stay closed.
+Retrying checks availability without forwarding messages typed while the pool was resting.
 
 ## Verify the testnet grant
 
-Live questions require OpenAI and a confirmed grant. Leave all three settings below unset to disable
+The optional grant raises that day’s total to five. Leave all three settings below unset to disable
 the grant flow. Before any activation verify that the approved Neutron testnet is still `pion-1`,
 that the faucet holds valueless test coins and that the LCD returns the expected indexed transactions.
 Use a trusted HTTPS service. It receives the public address after the wallet proof. The verifier
@@ -87,12 +112,13 @@ inconsistent index blocks verification. Check the trusted index before retrying.
 In the adult game, complete the wallet safety quiz and choose **Verify testnet grant**. Keplr or
 Leap must support `pion-1`. The game checks the exact ADR-036 message before prompting. The
 challenge is single use, bound to the session and expires after three minutes or at midnight UTC.
-Signing links the wallet for that day and moves no funds. The receipt unlocks five new handbook
-answers once per wallet and account per UTC day. There is no separate token burn or transfer.
+Signing links the wallet for that day and moves no funds. The receipt raises the ceiling once
+per wallet and account per UTC day. An adult who already used two answers has three left. There is no separate token burn or transfer.
 Prepared answers, refusals, moderation and errors cost no answers. The server counts a reviewed
 answer when it commits the result. Losing the connection after that point can hide a counted reply.
 
-The game keeps daily keyed references for account, wallet and receipt alongside the answer count.
+SQLite keeps a keyed account reference and count for that day. A grant adds keyed references
+for the wallet and receipt. There is no email, Firebase UID, prompt or answer in this ledger.
 One pending answer per account expires after two minutes. Account deletion clears the link and leaves
 only replay protection until rollover. The active table drops previous days at startup, on use and
 during cleanup. Apply the existing backup retention policy to `office.db`. Public chain records persist.
@@ -100,14 +126,68 @@ during cleanup. Apply the existing backup retention policy to `office.db`. Publi
 ## Bound spending and verify
 
 Use [the model settings](HOSTINGER.md#enable-chatgpt-for-adult-chat) with reviewed prices. All
-OpenAI traffic through this ledger shares a USD 50 ceiling per UTC month, including outstanding
-reservations. The default limits of USD 20 for voice, review and memory together and USD 10 for
-the guardian remain in force. Daily limits also apply. A rejected answer may still incur provider
+OpenAI traffic through this ledger shares a USD 40 ceiling per UTC month, including outstanding
+reservations. Voice, review and memory share a maximum of USD 16. The guardian defaults to
+USD 10. A legacy voice setting above USD 16 is clamped. Daily limits also apply. A rejected answer may still incur provider
 cost. The ceiling depends on accurate prices and a single durable ledger. It cannot cap other API
 clients, Firebase, SMS, hosting or network fees. Check provider controls separately.
 
-Run `node --test test/pip*.test.js` and `npm run typecheck` in the review copy. Before any release
-verify the live provider and chain in a controlled test. Confirm unsigned visitors get prepared
-answers only, both sessions see the same allowance, the sixth new answer is blocked, refusal leaves
-the count unchanged, and tomorrow requires a fresh grant. Check the youth sites make no such requests.
+The EUR 20 voice and EUR 50 total targets assume an all-in rate of at most EUR 1.25 per USD.
+Confirm the provider’s rates, tax and card charges privately. These are USD ledger limits.
+If the conversion or fees could exceed the assumption, reduce the configured budgets below
+the safe amounts or stop paid calls. Do not promise a final bank charge in EUR.
+
+Run `node --test test/pip*.test.js test/love-pool.test.js test/office.test.js` and `npm run typecheck`
+in the review copy. Use `node scripts/check-support.cjs` with the optional browser test tools.
+In a controlled release, check a guest (zero), a registered adult (one), a Firebase adult (three)
+and a confirmed grant after one or more answers (five total). Check refusal, two concurrent
+sessions, UTC rollover and account deletion. Verify the youth sites make no such requests.
 Keep the existing release in place until the owner's release checks and DAO review are complete.
+
+## Verify running costs
+
+The [public inventory](../server/running-costs.json) starts with every amount and `lastVerified`
+set to `null`. Keep it that way until checked. In **hPanel → Billing → Subscriptions** open each
+renewal and compare with **Billing → Payment history**. Check prepaid periods, currency, tax,
+renewal dates and whether any line is already bundled.
+
+- [ ] EU Hostinger KVM VPS plan, current recurring term.
+- [ ] Domain renewals, one each for `gameoflife.digital`, `malign.io`, `malign.me`, `malign.tech`
+      and `malign.shop`. Subdomains have no separate registration line.
+- [ ] Optional forum mailbox and SMTP service, including separately billed seats.
+- [ ] VPS snapshots and backup add-ons, only if billed separately.
+
+Enter only whole monthly EUR cents in `monthlyEurCents`. Divide the recurring price including tax
+by the months covered, then round to the nearest cent. Leave unknown items `null`. Use zero only
+for a confirmed included, free or unused item. Record the date checked as `YYYY-MM-DD` in UTC.
+Recheck at renewal. Do not include an invoice, identity, billing reference or account URL.
+Review the diff, run `node --test test/love-pool.test.js` and load the file at the next approved
+service start. The page shows the current voice limit separately from infrastructure prices.
+The combined limit already includes voice. Neither limit is an invoice.
+
+## Adult support
+
+`/support.html` asks for a fresh adult declaration on each visit. The unlocked game has the
+same screen at `#donate`. A read of `/api/pip/love-pool` exposes only the UTC month, availability,
+a broad remaining band, USD limits and the public inventory. Check the no-store response and
+verify the two pages with the AI disabled as well. A gift never changes credits, gameplay,
+membership or votes. Keep the published 20% for trees and 80% for the founder. The founder
+may cover shared costs from that 80%. Confirm accounting for both shares before accepting gifts.
+
+Keep [wallets](../docs/WALLETS.md) unavailable until independent review and the matching
+`WALLETS_SHA256` pin. Only approved public founder fundraiser entries can appear.
+
+**OpenBank stays off.** SEPA payee verification can disclose a legal name, even if a page
+uses a pseudonym. Once enabled, the displayed payment instructions are public. An age
+declaration cannot make them confidential. Keep the feature off for a personal account or
+if the bank might reveal the founder. Require independent confirmation of a dedicated project
+organisation account, bank display name, approved 20/80 allocation and privacy review first.
+
+Only after approval, an administrator may set `PIP_OPENBANK_RECIPIENT` and `PIP_OPENBANK_IBAN`
+in the root-only service environment outside Git. Set `PIP_OPENBANK_REVIEW` to
+`verified-project-organisation` and `PIP_OPENBANK_ENABLED` to `1` only after those checks.
+Never enter bank login data, credentials or a natural person’s details. Never log or share
+configuration or response bodies. The checksum cannot establish ownership. Requesting the
+card’s availability returns a flag only. A second explicit choice requests the public transfer
+instructions. Clear the enable setting and restart through the approved maintenance process
+to switch the feature off. No part of this app submits, verifies or records a payment.

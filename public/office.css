@@ -106,3 +106,34 @@ nav.office-home { min-width: 0; gap: 4px 18px; }
   #office .office-purse { grid-row: span 2; }
   #office .office-row :is(input[type=text],select) { width: 100%; }
 }
+
+/* Summary prices stay inside their own column at large text sizes. */
+.office .office-budgets { grid-template-columns: repeat(auto-fit,minmax(min(100%,10.5rem),1fr)); margin-block: .8rem; }
+.office-budgets > div { background: var(--marble); border-inline-start-color: var(--sea); }
+.office-budgets dt { overflow-wrap: anywhere; }
+.office .office-budgets dd { font-size: 1.28em; }
+.office-pool-link { display: inline-flex; min-height: 46px; align-items: center; margin-bottom: .65rem; font-weight: 750; color: var(--sea); text-underline-offset: .2em; }
+
+/* Only the two browser handoffs. Keep the site name, handoff icon and
+   explanation together, even next to a larger keyboard. */
+:is(#app-sign-in,#sso).office {
+  width: 100%; max-width: 40rem; min-width: 0; gap: 1.2rem; overflow-wrap: anywhere;
+  padding: max(12px,env(safe-area-inset-top)) clamp(15px,4vw,36px) calc(2rem + env(safe-area-inset-bottom));
+}
+:is(#app-sign-in,#sso) .office-head { grid-template-columns: auto minmax(0,1fr); gap: .85rem 1rem; }
+:is(#app-sign-in,#sso) .office-home { min-height: 44px; width: fit-content; display: inline-flex; align-items: center; }
+:is(#app-sign-in,#sso) .office-head h1 { text-wrap: balance; line-height: 1.09; font-size: clamp(1.65rem,6vw,2.4rem); }
+:is(#app-sign-in,#sso) .office-purse {
+  width: clamp(3.35rem,14vw,4.6rem); height: auto; grid-row: auto; border: 2px solid var(--ink);
+  background: #ffe7a4; border-radius: 31% 45% 33% 44%; padding: 6px;
+}
+:is(#app-sign-in,#sso) .office-head .soft { grid-column: 1 / -1; line-height: 1.48; }
+:is(#app-sign-in,#sso) .card { padding: clamp(14px,4vw,24px); width: 100%; max-width: none; background: var(--paper); }
+:is(#app-sign-in,#sso) .card:empty { display: none; }
+:is(#app-sign-in,#sso) .card > .btn:only-child { width: 100%; justify-content: center; text-align: center; }
+:is(#app-sign-in,#sso) :focus-visible { outline: 3px solid var(--sea); outline-offset: 3px; }
+:is(#app-sign-in,#sso) .app-steps li { flex: 1 1 12rem; }
+:is(#app-sign-in,#sso) .app-steps li::before { flex: none; }
+@media (min-width: 45rem) and (min-height: 42rem) {
+  :is(#app-sign-in,#sso).office { padding-top: clamp(32px,9vh,115px); }
+}

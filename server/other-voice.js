@@ -4,7 +4,7 @@
 //
 // How: the forum (Discourse) sends a signed webhook for every new post to /api/community/hook. The server answers at
 // once, then, in the background: OpenAI's moderation reads the post (free), ChatGPT writes the other voice (paid from
-// Pip's voice purse, so it counts in his $20 a month), and two checks read the draft before it is posted: the
+// Pip's voice purse, so it counts in his shared monthly voice limit), and two checks read the draft before it is posted: the
 // moderation again, and a second ChatGPT call that answers in strict JSON whether it is safe and fair. Without two
 // yeses nothing is posted. The forum then gets the reply through its API, as the user "pip".
 //

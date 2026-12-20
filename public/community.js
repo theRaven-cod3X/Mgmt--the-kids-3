@@ -4,7 +4,7 @@
 // game. Pip asks for help here too.
 import { mountHelp } from './pip-help.js';
 import { COMMUNITY_OPEN, SITES } from './config.js';
-import { setupViews } from './views.js';
+import { adultHelpLinks, setupViews } from './views.js';
 
 /** @param {string} tag @param {Record<string, string>} [props] @param {(Node | string)[]} [children] */
 const make = (tag, props = {}, children = []) => { const node = Object.assign(document.createElement(tag), props); node.append(...children); return node; };
@@ -30,5 +30,5 @@ if (typeof document !== 'undefined') {
   const box = document.getElementById('doors');
   if (box) communityDoors(box);
   setupViews();
-  mountHelp({ audience: 'adults', links: { life: document.documentElement.classList.contains('slow') ? './?slow=1' : './' } });
+  mountHelp({ audience: 'adults', links: adultHelpLinks(document.documentElement.classList.contains('slow')) });
 }

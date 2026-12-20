@@ -593,3 +593,22 @@ Run scripts/check-place-links.cjs with local Chromium when changing Explore, vie
 Keep Games, DAO, Wallet, Forum, Wiki and Raven in the same order across adult pages. The public Wallet shortcut opens the DAO guide. Entering a player profile or using a wallet still needs the existing local checks and a deliberate action. Keep player shortcuts out of locked and registration views. Do not copy the adult menu into a youth edition.
 
 See CONTRIBUTING.md for the three refresh commands. Leave the utility rules out of views.css, which loads after styles.css on some pages. Check mobile section navigation, Escape, history, large print and keyboard focus with the fixed help controls present. The forum and wiki remain read-only examples until the live services open.
+
+## Arrivals, free questions and adult support
+
+Use `scripts/check-arrival.cjs`, `check-place-links.cjs`, `check-readers.cjs` and
+`check-workshop.cjs` with local Chromium. Test the first film, a returning device, an empty
+player list, practice, shared profiles, quiet mode, keyboard navigation and a large-print reader.
+Animate the incoming page only. A handoff must never show an image of the previous profile.
+The public sites keep their own editions. The game server also refuses requests for the
+separate crossroads, garden, workshop and shop domains.
+
+Use [deploy/PIP.md](../../deploy/PIP.md) for private operator checks and
+`scripts/check-support.cjs` for the two adult entrances. Free answers stay on the device.
+Only the operator can create missing reviewed FAQ documents. A revision of a previously
+seeded record requires review. The planner can suggest a topic for one turn only.
+A Firebase account has up to three live answers per UTC day. Other registered adults have one.
+A verified grant raises the daily total to five. Keep one daily counter across all sessions.
+Review voice and total provider limits together. Costs stay pending until checked. Keep OpenBank
+off until the project recipient, public name, privacy and allocation have independent approval.
+No live database, payment, model, provider or production changes were made in this review.

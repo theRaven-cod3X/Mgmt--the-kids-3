@@ -69,6 +69,11 @@ async function run() {
     await offline.locator('.arrow.next').click();
     await offline.locator('.practice-board').waitFor();
     assert.equal(await offline.locator('.practice-cell').count(), 64);
+    await offline.locator('.ask-title').click();
+    assert.equal(await offline.locator('.ask-read').count(), 13);
+    await offline.locator('.ask-read[data-topic=practice] summary').click();
+    await offline.locator('.ask-read[data-topic=practice] p:visible').waitFor();
+    assert.equal(await offline.locator('.ask-index a, .practice-host .chat-form').count(), 0);
     assert.equal(await offline.evaluate(() => localStorage.getItem('gol.profiles')), null);
     await browser.send('PWA.uninstall', { manifestId });
     console.log('Install, standalone launch, disconnected relaunch, practice, reload and uninstall passed.');

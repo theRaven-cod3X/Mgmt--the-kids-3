@@ -286,7 +286,7 @@ the account (Special:RenameUser).
 
 ## Pip's other voice
 
-In the forum, ChatGPT speaks for Pip to give each new topic, and anyone who writes **@pip**, the view or the reason the discussion has not heard yet (docs/PIP.md). It is paid from Pip's $20 a month and checked twice before it is posted. To switch it on, in the forum's admin pages:
+In the forum, ChatGPT speaks for Pip to give each new topic, and anyone who writes **@pip**, the view or the reason the discussion has not heard yet (docs/PIP.md). The forum shares [Pip’s monthly voice limit](PIP.md#bound-spending-and-verify) of at most USD 16. Each reply is checked twice before publication. To switch it on, in the forum's admin pages:
 
 1. **Users:** make the user `pip` (a plain user; tick that it is a bot if Discourse offers it).
 2. **API keys:** a new key for the user `pip`, scope *write* on posts. Copy it once.

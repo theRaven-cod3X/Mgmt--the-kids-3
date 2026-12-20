@@ -19,15 +19,18 @@ import { galleryPage } from './game-pages.js';
 import { galleryCursor } from './gallery-cursor.js';
 import { worldFacts } from '../public/traits.js';
 import { accessPolicy, firebaseAccess } from './firebase-access.js';
-import { APP_ORIGINS, adultOrigin, adultSurface } from './adult-origin.js';
+import { APP_ORIGINS, adultOrigin, adultSurface, separatePipSite } from './adult-origin.js';
 import { accountMethodAllowed, refusedDeclaration } from './adult-access.js';
 import { AGE_GROUPS, VALUES, LANGUAGES, MILESTONE, PRIVACY_CONTACT, SITES } from '../public/config.js';
 import { seniorLink } from '../public/views.js';
 import { createPipWriter, createPipChat } from './pip.js';
 import { openPipLibrary } from './pip-library.js';
 import { createPipAccess } from './pip-access.js';
+import { dailyAnswers } from './pip-credits.js';
+import { lovePool } from './love-pool.js';
+import { projectTransfer } from './project-transfer.js';
 import { createPipGrant } from './pip-grant.js';
-import { createOffice } from './office.js';
+import { createOffice, DEFAULT_CAPS } from './office.js';
 import { createOfficeApi } from './office-api.js';
 import { createBookNftApi, loadBookPasses } from './book-nfts.js';
 import { createSignIn } from './sign-in.js';
@@ -82,6 +85,8 @@ import { daoMessage, dayLedger, dayProof, gameProof, merklePath, verifyMerklePat
  * @property {Awaited<ReturnType<typeof openPipLibrary>>} [pipLibrary]
  * @property {ReturnType<typeof createPipChat>} [pipChat]
  * @property {ReturnType<typeof createPipGrant>} [pipGrant]
+ * @property {ReturnType<typeof dailyAnswers>} [pipAllowance]
+ * @property {ReturnType<typeof projectTransfer>} [transfer]
  * @property {number} [chatDailyCap]
  * @property {string[]} [prefixes] the wallet address prefixes accepted for the DAO
  * @property {number} [trackedAddresses] how many visitors' request counts are kept at once
@@ -214,7 +219,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
   adminToken = process.env.ADMIN_TOKEN || '', pipWriter = createPipWriter({ purse: office.purse }),
   trustProxy = process.env.TRUST_PROXY === '1', minGroup = 5, pipDailyCap = capFrom(process.env.PIP_DAILY_CAP),
   nicknames = createNicknameGate({ ai: createNicknameAi({ purse: office.purse }) }), chain = null,
-  turnstile = createTurnstile(), google = createGoogleVerifier(), firebase = null, accountSecret: givenSecret = process.env.ACCOUNT_SECRET || '', requireAccount = false, pipLibrary = null, pipGrant = null, pipChat = createPipChat({ purse: office.purse }), chatDailyCap = capFrom(process.env.PIP_CHAT_DAILY_CAP ?? '1000'),
+  turnstile = createTurnstile(), google = createGoogleVerifier(), firebase = null, accountSecret: givenSecret = process.env.ACCOUNT_SECRET || '', requireAccount = false, pipLibrary = null, pipGrant = null, pipAllowance = dailyAnswers(), transfer = null, pipChat = createPipChat({ purse: office.purse }), chatDailyCap = capFrom(process.env.PIP_CHAT_DAILY_CAP ?? '1000'),
   prefixes = (process.env.DAO_PREFIXES || 'cosmos').split(',').map((p) => p.trim()).filter(Boolean),
   trackedAddresses = TRACKED_ADDRESSES, gamesDailyCap = capFrom(process.env.GAMES_DAILY_CAP ?? '200'), chatVisitorCap = capFrom(process.env.PIP_CHAT_VISITOR_CAP ?? '100'),
   reportVisitorCap = 20, reportDailyCap = 5000, guardian = null, owners = [], viewers = [], officeDomain = process.env.OFFICE_DOMAIN || 'gameoflife.digital', mintsDailyCap = Number(process.env.MINTS_DAILY_CAP) || 500, bookPasses = null, bookNftContract = process.env.BOOK_NFT_CONTRACT || null, booksDir = process.env.BOOKS_DIR || null,
@@ -396,8 +401,15 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
     chatCalls.count++;
     return true;
   };
-  const pip = createPipAccess({ accounts, credits: office.pipCredits, grant: pipGrant, chat: pipChat, library: pipLibrary,
-    now, budget: chatAllowed, allow: req => chatVisitorAllowed(visitor(req)), send });
+  // The public gauge and the private wallet offer must agree. Neither a
+  // balance check nor a status request reserves a live answer or a call.
+  const currentPool = () => {
+    const voice = office.purse.status('voice');
+    const todayOpen = chatCalls.day !== voice.day || chatCalls.count < chatDailyCap;
+    return lovePool(voice, !!pipChat && chatDailyCap > 0 && chatVisitorCap > 0, todayOpen);
+  };
+  const pip = createPipAccess({ accounts, credits: office.pipCredits, grant: pipGrant, chat: pipChat, library: pipLibrary, allowance: pipAllowance,
+    available: () => currentPool().state === 'open', now, budget: chatAllowed, allow: req => chatVisitorAllowed(visitor(req)), send });
   // Pip's AI replies cost money, so only so many are asked for in one UTC day. The count is kept in memory:
   // it starts again at midnight UTC and when the server restarts. Past the cap the browser uses Pip's built-in lines.
   const pipCalls = { day: '', count: 0 };
@@ -715,8 +727,15 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
       return send(res, 201, { id: await store.reserveUserId(now().toISOString()) });
     }
 
-    // The local FAQ works without sign-in. Only authenticated adults with a verified testnet grant can use GPT.
-    if (parts[1] === 'pip' && ['chat', 'credits', 'challenge', 'grant'].includes(parts[2]) && parts.length === 3 && req.method === 'POST') {
+    // adultSurface already verified the destination and request origin. A plain
+    // GET reads only a coarse public view and never reserves a turn or money.
+    if (url.pathname === '/api/pip/love-pool' && req.method === 'GET') {
+      if (url.search) return send(res, 400, { error: 'Unexpected parameters.' });
+      return send(res, 200, currentPool());
+    }
+
+    // The local FAQ works without sign-in. Live questions require an adult account. A testnet grant is optional.
+    if (parts[1] === 'pip' && ['chat', 'credits', 'challenge', 'grant', 'openbank'].includes(parts[2]) && parts.length === 3 && req.method === 'POST') {
       // Check the destination as well as the browser. The Android app also uses this adult API.
       const site = adultOrigin(req.headers.host);
       if (!site || (origin !== site && !APP_ORIGINS.has(origin))) {
@@ -731,6 +750,13 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
       if (tooMany(req)) return send(res, 429, { error: 'Too many messages at once. Try again in a minute.' });
       const body = await adultBody(req, res);
       if (!body) return;
+      if (parts[2] === 'openbank') {
+        if (body.adult !== true) return send(res, 403, { error: 'Adults only.' });
+        if (typeof body.reveal !== 'boolean' || Object.keys(body).length !== 2 ||
+            req.headers.authorization || req.headers.cookie) return send(res, 400, { error: 'Unexpected details.' });
+        if (!transfer || !body.reveal) return send(res, 200, { available: !!transfer });
+        return send(res, 200, { available: true, recipient: transfer.recipient, account: transfer.account });
+      }
       return pip.handle(parts[2], req, res, body);
     }
 
@@ -858,7 +884,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
         const request = url.searchParams.getAll('receipts');
         return send(res, 200, await accountWorlds(store, a.tag, wallet, request.length === 1 && request[0] === '1'));
       }
-      return downloadAccount(res, store, a.tag, wallet, { format: 'violent-night-account/v1', exportedAt: now().toISOString(), pipAllowance: pip.balance(a.id), gamingProfile: summary,
+      return downloadAccount(res, store, a.tag, wallet, { format: 'violent-night-account/v1', exportedAt: now().toISOString(), pipAllowance: pip.balance(a.id, a.mfa), gamingProfile: summary,
         account: { userId: a.userId, human: a.human, humanAt: a.humanAt, signsInWith: a.mfa, team: a.team ?? null, wallet: a.wallet ?? null, createdAt: a.createdAt, lastAt: a.lastAt },
         dao: profile ? { address: profile.address, handle: profile.handle, name: profile.name, publicKey: profile.publicKey, joinedAt: profile.joinedAt } : null,
         privacy: PRIVACY_CONTACT });
@@ -1174,6 +1200,9 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
     let file;
     try { file = path.normalize(decodeURIComponent(url.pathname)); } catch { res.writeHead(400, { 'content-type': 'text/plain' }); return res.end('Bad request'); }
     if (file.endsWith(path.sep)) file += 'index.html';
+    if (/^\/support(?:[-a-z]*\.js|\.html|\.css)$/.test(file) && !adultOrigin(req.headers.host)) {
+      return send(res, 404, { error: 'Not found.' });
+    }
     if (file === '/firebase-access.html') {
       if (!firebase || !adultOrigin(req.headers.host) || url.search ||
           (req.method !== 'GET' && req.method !== 'HEAD')) return send(res, 404, { error: 'Not found.' });
@@ -1204,6 +1233,9 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
     for (const [name, value] of Object.entries(SECURITY_HEADERS)) res.setHeader(name, value);
     let url;
     try { url = new URL(/** @type {string} */ (req.url), 'http://localhost'); } catch { res.writeHead(400, { 'content-type': 'text/plain' }); return res.end('Bad request'); }
+    if (separatePipSite(req.headers.host)) {
+      return send(res, url.pathname.startsWith('/api/') ? 403 : 404, { error: 'Not found.' });
+    }
     if (appLink.page(req, res, url)) return;
     const handler = url.pathname.startsWith('/api/') || url.pathname === '/.well-known/openid-configuration' ? api : files;
     handler(req, res, url).catch(() => { if (!res.headersSent) send(res, 500, { error: 'Something went wrong.' }); });
@@ -1232,16 +1264,20 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   // The back office's database: the money for ChatGPT is counted here, so it must outlive restarts (see server/office.js).
   const { pricesFrom } = await import('./office.js');
   const dollars = (/** @type {string | undefined} */ text, /** @type {number} */ fallback) => { const n = Number(text); return text === undefined ? fallback : /^\d+(?:\.\d+)?$/.test(text) && Number.isFinite(n) ? n : 0; };
-  const office = createOffice({ dbPath: process.env.OFFICE_DB_PATH || path.join(ROOT, 'data', 'office.db'), prices: pricesFrom(process.env.OPENAI_PRICES),
-    caps: { voice: dollars(process.env.PIP_VOICE_MONTHLY_USD, 20), guardian: dollars(process.env.GUARDIAN_MONTHLY_USD, 10) } });
+  const prices = pricesFrom(process.env.OPENAI_PRICES);
+  const office = createOffice({ dbPath: process.env.OFFICE_DB_PATH || path.join(ROOT, 'data', 'office.db'), prices,
+    caps: { voice: dollars(process.env.PIP_VOICE_MONTHLY_USD, DEFAULT_CAPS.voice), guardian: dollars(process.env.GUARDIAN_MONTHLY_USD, DEFAULT_CAPS.guardian) } });
   const owners = (process.env.OFFICE_OWNER_WALLETS || '').split(',').map((w) => w.trim()).filter(Boolean);
   const viewers = (process.env.OFFICE_VIEWER_WALLETS || '').split(',').map((w) => w.trim()).filter(Boolean);
   // Leave the guardian disconnected until files can be erased reliably. The previous flag cannot reopen uploads.
   if (process.env.KIDS_POSTCARDS === '1') console.warn('Postcard uploads are disabled. The old KIDS_POSTCARDS setting is ignored.');
-  for (const model of [process.env.OPENAI_MODEL, process.env.PIP_REVIEW_MODEL, process.env.PIP_MEMORY_MODEL, process.env.GUARDIAN_MODEL].filter(Boolean)) {
-    const { priceOf } = await import('./office.js');
-    if (!priceOf(/** @type {string} */ (model), pricesFrom(process.env.OPENAI_PRICES))) console.warn(`An unpriced model is disabled. Check OPENAI_PRICES before enabling it.`);
+  const { priceOf } = await import('./office.js');
+  const chatModels = [process.env.OPENAI_MODEL, process.env.PIP_REVIEW_MODEL, process.env.PIP_MEMORY_MODEL];
+  const priced = chatModels.every(model => !model || priceOf(model, prices));
+  if (!priced || (process.env.GUARDIAN_MODEL && !priceOf(process.env.GUARDIAN_MODEL, prices))) {
+    console.warn('An unpriced model is disabled. Check OPENAI_PRICES before enabling it.');
   }
+  const pipChat = priced ? createPipChat({ purse: office.purse }) : null;
   // The forum's and the wiki's sign-in through the game (deploy/community-setup.sh writes these two settings).
   const { clientsFrom } = await import('./oidc.js');
   const oidcClients = clientsFrom(process.env.OIDC_CLIENTS);
@@ -1266,7 +1302,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const forumErase = forumEraseKey && /^https:\/\/[a-z0-9.-]+$/.test(forumUrl) ? { forumUrl, key: forumEraseKey } : null;
   const pipLibrary = await openPipLibrary();
   const ballotJournal = process.env.DAO_PILOT_DB ? openBallotJournal(process.env.DAO_PILOT_DB, () => new Date()) : null;
-  createServer({ store, chain, adminToken, pipLibrary, pipGrant: createPipGrant(process.env), firebase: firebaseAccess(process.env), requireAccount: process.env.ALLOW_ANONYMOUS_GAMES !== '1', office, owners, viewers, guardian: null, postcardsOpen: false, oidc, forumVoice, forumErase, wallets, bookPasses, mintCheck, booksDir: process.env.BOOKS_DIR || '/var/lib/game/books',
+  createServer({ store, chain, adminToken, pipLibrary, pipChat, transfer: projectTransfer(process.env),
+    pipGrant: createPipGrant(process.env), pipAllowance: dailyAnswers(process.env), firebase: firebaseAccess(process.env), requireAccount: process.env.ALLOW_ANONYMOUS_GAMES !== '1', office, owners, viewers, guardian: null, postcardsOpen: false, oidc, forumVoice, forumErase, wallets, bookPasses, mintCheck, booksDir: process.env.BOOKS_DIR || '/var/lib/game/books',
     ballotJournal, postcardDir: process.env.POSTCARD_DIR || path.join(ROOT, 'data', 'postcards') }).listen(port, '127.0.0.1', () => {
     console.log(`PIP the Bot LLM is running on http://localhost:${port} (storage: ${store.kind}${chain ? `, chain: ${chain.status().chainId}` : ''})`);
     if (chain) chain.start();
