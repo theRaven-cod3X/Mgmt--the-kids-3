@@ -4,7 +4,7 @@
 // On top of that, the same for every site: the age switch (who's flying?), a short flight
 // between places, a flight map with Pip's ship where you are, and the credits.
 import { saucer } from './pip-help.js';
-import { AGES, MATCH, marsTopic, siteView, topicFor, viewFor, viewLink, returnStop, ravenMap, ravenFlight } from './navigation.js';
+import { AGES, MATCH, marsTopic, siteView, topicFor, viewFor, viewLink, returnStop, ravenMap, ravenFlight, destination, stopPicture, sameBook } from './navigation.js';
 
 const FAMILY = 'https://malign.io/family.html';
 const MUSIC = 'https://malign.io/music.html';
@@ -281,17 +281,39 @@ if (main) {
 
 // ---------- turning the page ----------
 // Pages that come in a row (the heroes, the muses) turn like a book: the arrow keys, or a swipe to the side.
+const entry = /** @type {PerformanceNavigationTiming | undefined} */ (performance.getEntriesByType('navigation')[0]);
 const turn = document.querySelector('.h-bar');
 if (turn) {
+  // Match a preceding chapter only against this page’s own two links. Keep no
+  // history of the reader. A browser without activation data opens in place.
+  const activation = window.navigation?.activation;
+  if (!calm() && !document.hidden && activation?.navigationType === 'push' && (!location.hash || location.hash.startsWith('#view-'))) {
+    const previous = activation.from?.url;
+    const source = previous && new URL(previous);
+    const visited = (/** @type {string} */ selector) => {
+      const link = turn.querySelector(selector);
+      return link instanceof HTMLAnchorElement && source && source.origin === location.origin && source.pathname === link.pathname;
+    };
+    if (visited('.h-prev')) cls.add('vn-read-next');
+    else if (visited('.h-next')) cls.add('vn-read-prev');
+  }
   const go = (/** @type {string} */ which) => { const a = /** @type {HTMLAnchorElement | null} */ (turn.querySelector(which)); if (a) a.click(); };
   addEventListener('keydown', (e) => {
     const t = /** @type {Element} */ (e.target);
-    if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || t.closest('input, textarea, select, [contenteditable], dialog, .vn-view')) return;
+    if (e.defaultPrevented || e.repeat || !scrim.hidden || !(t instanceof Element) || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey ||
+        t.closest('input, textarea, select, [contenteditable], dialog, .vn-view, audio, video, [role=slider]')) return;
     if (e.key === 'ArrowLeft') go(document.dir === 'rtl' ? '.h-next' : '.h-prev'); else if (e.key === 'ArrowRight') go(document.dir === 'rtl' ? '.h-prev' : '.h-next');
   });
-  let x0 = 0, y0 = 0;
-  addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+  let x0 = 0, y0 = 0, single = false;
+  addEventListener('touchstart', (e) => {
+    single = e.touches.length === 1 && e.target instanceof Element && !!e.target.closest('main') &&
+      !e.target.closest('a,button,input,textarea,select,dialog,[contenteditable],audio,video');
+    if (single) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }
+  }, { passive: true });
+  addEventListener('touchcancel', () => { single = false; }, { passive: true });
   addEventListener('touchend', (e) => {
+    if (!single || !e.changedTouches.length) return;
+    single = false;
     const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
     if (e.defaultPrevented || !scrim.hidden || e.touches.length || !(e.target instanceof Element) || !e.target.closest('main')) return;
     if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 2) go((dx < 0) !== (document.dir === 'rtl') ? '.h-next' : '.h-prev');
@@ -307,6 +329,8 @@ const flight = /^#landed(?:-(\d+))?(?:-(?:kids|teens|adults|seniors))?$/.exec(lo
 const came = flight && flight[1] !== undefined ? Number(flight[1]) : -1;
 if (flight) history.replaceState(history.state, '', location.pathname + location.search + (age && !native && !bookshop ? `#view-${age}` : ''));
 
+const departed = el('span', { class: 'vn-port vn-port-start' });
+const arriving = el('span', { class: 'vn-port vn-port-end' });
 const routeName = el('strong', { class: 'vn-flight-name' });
 const originName = el('span', { class: 'vn-flight-from' });
 const warp = el('div', { class: 'vn-warp', 'aria-hidden': 'true' }, [
@@ -319,38 +343,12 @@ const warp = el('div', { class: 'vn-warp', 'aria-hidden': 'true' }, [
       </g>
       <path fill="#FFE89B" d="M89 18q2 12 11 13-9 2-11 13-2-11-11-13 9-1 11-13M287 50q2 10 10 11-8 2-10 11-2-9-10-11 8-1 10-11M354 90l2 7 6 2-6 2-2 7-2-7-6-2 6-2Z"/>
       <path stroke="#FFFCDA" stroke-linecap="round" stroke-width="4" d="M56 77h.1M355 32h.1M246 17h.1M135 65h.1M304 78h.1M118 131h.1"/>`, 'vn-trail'),
+    departed, arriving,
     el('img', { class: 'vn-warp-ship', src: 'flight.svg', alt: '', width: '120', height: '200' }),
   ]),
   el('div', { class: 'vn-flight-label' }, [originName, routeName]),
 ]);
 document.body.append(warp);
-
-// Labels come from the site's fixed vocabulary, never from a query string, fragment or the text of a link.
-/** @param {URL} to */
-function destination(to) {
-  const ravenLabel = ravenFlight(to);
-  if (ravenLabel) return ravenLabel;
-  const host = to.hostname.replace(/^www\./, '');
-  if (to.port || to.username || to.password || to.search || !/^(?:malign\.(?:io|me|tech|shop)|shop\.malign\.(?:me|tech))$/.test(host)) return '';
-  if (/^\/(?:index\.html)?$/.test(to.pathname)) {
-    if (host === 'malign.io') return 'Pip on Mars';
-    if (host === 'malign.me') return 'Pip’s garden';
-    if (host === 'malign.tech') return 'Pip’s workshop';
-    return host === 'malign.shop' ? 'Pip’s shop' : 'Pip’s idea box';
-  }
-  if (/^\/hero(?:es|-[a-z-]+)\.html$/.test(to.pathname)) return 'Unsung Heroes';
-  if (/^\/muse(?:s|-[a-z-]+)\.html$/.test(to.pathname)) return 'The muses';
-  if (/^\/(?:kids|teens)-talk\.html$/.test(to.pathname)) return 'Pip’s talk corner';
-  switch (to.pathname) {
-    case '/family.html': return 'Balanced Family';
-    case '/music.html': return 'Music for SAUL';
-    case '/roadmap.html': return 'Pip’s journey';
-    case '/pip-books.html': return 'Pip’s little books';
-    case '/map.html': return 'Pip’s map';
-    case '/community.html': return 'Pip’s community';
-    default: return '';
-  }
-}
 
 let departure = 0;
 const cancelDeparture = () => {
@@ -361,7 +359,9 @@ addEventListener('pagehide', cancelDeparture);
 addEventListener('hashchange', cancelDeparture);
 addEventListener('popstate', cancelDeparture);
 addEventListener('pageshow', event => { if (event.persisted) cancelDeparture(); });
-addEventListener('keydown', event => { if (event.key === 'Escape') cancelDeparture(); });
+addEventListener('keydown', event => { if (event.key === 'Tab' || event.key === 'Escape') cancelDeparture(); });
+addEventListener('wheel', cancelDeparture, { passive: true });
+document.addEventListener('visibilitychange', () => { if (document.hidden) cancelDeparture(); });
 reduced.addEventListener('change', cancelDeparture);
 // A second action (including a native or modified click) always wins over a pending departure.
 document.addEventListener('pointerdown', cancelDeparture, true);
@@ -387,6 +387,7 @@ addEventListener('click', e => {
   }
   const label = destination(to);
   const targetView = viewFor('', to.pathname, to.hash);
+  if (sameBook(new URL(location.href), to)) return;
   if (!label || calm() || targetView === 'seniors' || document.hidden || cls.contains('flying')) return;
   // Carry only a known display preference. Real anchors (including islands and a pending path on Mars) stay intact.
   if (!ravenFlight(to) && (!to.hash || /^#view-(kids|teens|adults|seniors)$/.test(to.hash))) {
@@ -396,6 +397,8 @@ addEventListener('click', e => {
   }
   e.preventDefault();
   const original = a.href, source = location.href;
+  departed.textContent = where[2];
+  arriving.textContent = stopPicture(label);
   routeName.textContent = label;
   originName.textContent = 'Flying to';
   cls.add('vn-warping');
@@ -403,8 +406,13 @@ addEventListener('click', e => {
     if (!a.isConnected || !canFly(a) || a.href !== original || location.href !== source || cls.contains('flying')) return cancelDeparture();
     // Keep the last frame through the navigation. A blocked or interrupted request must still clear it.
     departure = window.setTimeout(cancelDeparture, 650);
-    location.assign(to.href);
-  }, 340);
+    // The final hop is a native link, including the same referrer protection as
+    // the menu. A detached link cannot re-enter this document's click handler.
+    const next = document.createElement('a');
+    next.href = to.href;
+    next.rel = 'noreferrer';
+    next.click();
+  }, 250);
 });
 
 // Set real destinations before a click. Never rewrite a link from its previous view, especially after Back.
@@ -561,13 +569,14 @@ function openScene() {
 }
 
 // Arrivals never take focus or require dismissal. The scene on Mars always starts immediately.
-const entry = /** @type {PerformanceNavigationTiming | undefined} */ (performance.getEntriesByType('navigation')[0]);
 const entrance = /^\/(?:index\.html|kids\.html|teens\.html|ideas\.html|shop\.html|catalogue\.html)?$/.test(page);
 if (!home && !calm() && !document.hidden && (!entry || entry.type === 'navigate') && (flight || (entrance && !location.hash))) {
+  departed.textContent = FROM[came] || '✦';
+  arriving.textContent = where[2];
   routeName.textContent = where[0];
   originName.textContent = came >= 0 && came < FROM.length && FROM[came] !== where[2] ? `From ${FROM_NAME[came]}` : 'Welcome to';
   cls.add('vn-arriving');
-  departure = window.setTimeout(cancelDeparture, 540);
+  departure = window.setTimeout(cancelDeparture, 380);
 }
 
 // ---------- the credits ----------
