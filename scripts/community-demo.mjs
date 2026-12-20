@@ -33,7 +33,7 @@ ${SEATS.map((seat, i) => {
         <p class="f-who">Beep <small>· the other side</small><span class="f-tag">AI · demo</span></p>
         <p>${esc(room.other)}</p>
       </div></article>
-      <p class="room-returns"><a href="dao.html#senate-${seat.key}">Senate seat ${i + 1}</a> <a href="wiki.html#field-${seat.key}">${esc(seat.name)} in the guide</a> ${seat.key === 'music' ? '<a href="community.html#proposal">Try a note you can see</a> ' : ''}<a href="#rooms">All rooms</a> <a href="wiki.html#seats">Senate seats</a></p>
+      <p class="room-returns">${seat.key === 'games' ? '<a href="index.html#games">Pip’s games</a> <a href="index.html#gallery">Mosaic gallery</a> ' : ''}<a href="dao.html#senate-${seat.key}">Senate seat ${i + 1}</a> <a href="wiki.html#field-${seat.key}">${esc(seat.name)} in the guide</a> ${seat.key === 'music' ? '<a href="community.html#proposal">Try a note you can see</a> ' : ''}<a href="#rooms">All rooms</a> <a href="wiki.html#seats">Senate seats</a></p>
     </details></li>`;
 }).join('\n')}
   </ol>`;
