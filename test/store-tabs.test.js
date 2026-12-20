@@ -148,3 +148,29 @@ test('a visit can still use its own in-memory player when browser storage and lo
   assert.equal(store.current(), player);
   assert.equal(data.size, 0);
 });
+
+test('Saved public numbers belong only to the unlocked adult, including during PIN changes in another tab', async (t) => {
+  const {list,data} = device(t);
+  const a = await open(), first = adult(a,'Fern');
+  first.userId = '1_000001';
+  const id = '1_000002';
+  assert.equal(a.setFriend(first,id,true),false);
+  first.pin = await makePin(digits()); a.save();
+  assert.equal(a.setFriend(first,first.userId,true),false);
+  assert.equal(a.setFriend(first,'Fern',true),false);
+  assert.equal(a.setFriend(first,id,true),true);
+  assert.equal(a.setFriend(first,id,true),true);
+  const b = await open(), other = adult(b,'Cloud');
+  other.pin = await makePin(digits()); b.save();
+  assert.equal(b.setFriend(b.list()[0],id,false),false);
+  assert.deepEqual(list().map(p=>p.friendNumbers),[[id],undefined]);
+  assert.equal(a.setFriend(first,id,false),true);
+  assert.equal(list()[0].friendNumbers,undefined);
+  b.list()[0].pin = await makePin(digits()); b.save();
+  assert.equal(a.setFriend(first,id,true),false);
+  assert.equal(a.current(),null);
+  assert.deepEqual([...data.keys()],['gol.profiles']);
+  assert.equal(b.setFriend(other,id,true),true);
+  b.remove(other.id);
+  assert.ok(!JSON.stringify(list()).includes(id));
+});

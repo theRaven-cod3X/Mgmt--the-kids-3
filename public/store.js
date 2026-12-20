@@ -2,6 +2,7 @@
 // Several people can share one device: nobody is signed in when the page opens.
 import { isAdult } from './gate.js';
 import { checkPin } from './security.js';
+import { playerNumber, savedFriends } from './gallery-order.js';
 
 const KEY = 'gol.profiles';
 const LANG_KEY = 'gol.lang';
@@ -54,6 +55,7 @@ const COLORS = ['#1F5FA8', '#B5462F', '#3E9B5F', '#E39B1C', '#7A4FA3', '#12305C'
  * @property {boolean} valueAsked
  * @property {boolean} shareValue
  * @property {GameRecord[]} games
+ * @property {string[]} [friendNumbers] Public player numbers explicitly saved here. Never part of an account or game upload.
  * @property {string | null} [walletApp]
  * @property {boolean} [walletCustom]
  * @property {string | null} [session]
@@ -227,6 +229,24 @@ export const store = {
     return current;
   },
   signOut() { current = null; },
+  /** Save a public player number only on the current adult profile. Check again
+   * after reading concurrent changes, including a changed PIN or deleted player.
+   * @param {Player} owner @param {string} number @param {boolean} add */
+  setFriend(owner, number, add) {
+    if (!refresh() || current !== owner || !isAdult(owner) || !owner.pin || !playerNumber(number)) return false;
+    const before = owner.friendNumbers;
+    const friends = savedFriends(before);
+    if (add) {
+      if (number === owner.userId || (friends.size >= 256 && !friends.has(number))) return false;
+      friends.add(number);
+    } else friends.delete(number);
+    if (friends.size) owner.friendNumbers = [...friends];
+    else delete owner.friendNumbers;
+    if (persist()) return true;
+    if (before) owner.friendNumbers = before;
+    else delete owner.friendNumbers;
+    return false;
+  },
   // Hash against a copy. Never clear a newer lockout or accept a removed or changed player
   // when a slow check finishes. Where available, queue simultaneous checks across tabs.
   /** @param {Player} player @param {string} digits */
