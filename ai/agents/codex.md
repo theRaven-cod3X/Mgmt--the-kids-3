@@ -1,5 +1,15 @@
 # Codex review notes
 
+## 20 December 2026 · Assembly appeal rehearsal
+
+The [appeal](../../public/jury-appeal.js) uses the existing Assembly
+rules on three possible endings to one contested story. Two hundred
+eligible voters determine turnout. Abstentions count toward quorum.
+A tie or low turnout ends the vote on day 35. Only adoption reaches day 38.
+Keep the earlier jury card intact and return focus when leaving. This is
+offline practice with no wallet request, public vote, prize or effect on
+a treasury. Test all three paths with sound off and larger text.
+
 ## 20 December 2026 · Replaying a shared world
 
 In the [private collection](../../public/collection.js), open individual

@@ -1,15 +1,18 @@
 // The wallet, profile and sharing controls have no role in the exercise.
 import { el } from './elements.js';
-import { t } from './i18n.js';
+import { plain, t } from './i18n.js';
 import { handbookText } from './handbook.js';
 import { RULES, juryThreshold } from './governance.js';
 import { checkLinks } from './jury.js';
 import { juryArt } from './jury-art.js';
 import { picturePanel } from './jury-card.js';
+import { APPEAL_WORDS as words } from './jury-appeal.js';
 
 /** @typedef {import('./jury.js').Verdict} Verdict */
 /** @typedef {ReturnType<import('./jury.js').juryGame>} Match */
 /** @typedef {ReturnType<Match['read']>} Scene */
+/** @typedef {import('./jury-appeal.js').AppealOutcome} Outcome */
+/** @typedef {ReturnType<NonNullable<ReturnType<import('./jury-appeal.js').appealGame>>['read']>} Appeal */
 
 const stories = () => [t('Pip sees a little house.'), t('Pip sees a beating heart.'), t('Pip sees a rocket flying home.')];
 /** @param {Verdict} v */
@@ -20,22 +23,26 @@ const rule = () => t('At least {need} of {total} jurors must agree. Otherwise th
 const points = scene => t('Correct predictions: {n} of {total}.', { n: scene.score, total: scene.total });
 /** @param {number} n @param {number} total */
 const revision = (n, total) => t('Revision {n} of {total}', { n, total });
-/** @param {string} label @param {string | number} value @param {string} [cls] */
+/** @param {string} label @param {string | number | HTMLElement} value @param {string} [cls] */
 const metric = (label, value, cls = '') => el('div', { class: cls }, [
-  el('dt', { text: label }), el('dd', { text: value })]);
+  el('dt', { text: label }), el('dd', {}, value instanceof HTMLElement ? value : String(value))]);
 
 /** The grouped symbols repeat the three spoken counts, with no reliance on colour.
  * @param {Scene['count']} count */
 function tally(count) {
-  const groups = [
+  return voteMarks([
     { id: 'yes', n: count.true, mark: '✓', label: t('Yes') },
     { id: 'no', n: count.false, mark: '×', label: t('No') },
     { id: 'unsure', n: count.between, mark: '?', label: t('Not sure') },
-  ];
+  ]);
+}
+
+/** @param {{id: string, n: number, mark: string, label: string}[]} groups */
+function voteMarks(groups) {
   return el('div', { class: 'jury-tally' }, [
     el('div', { class: 'jury-seats', 'aria-hidden': 'true' }, groups.flatMap(({ id, n, mark }) =>
       Array.from({ length: n }, () => el('span', { class: id, text: mark })))),
-    el('dl', {}, groups.map(({ id, n, mark, label }) => el('div', { class: id }, [
+    el('dl', { id: 'jury-counts' }, groups.map(({ id, n, mark, label }) => el('div', { class: id }, [
       el('dt', {}, [el('span', { text: mark, 'aria-hidden': 'true' }), el('div', { text: label })]), el('dd', { text: n }),
     ]))),
   ]);
@@ -49,7 +56,7 @@ function question(scene, select) {
     el('label', {}, [el('input', { type: 'radio', name: 'world-verdict', value: choice,
       checked: scene.choice === choice, 'data-focus': 'jury-' + choice, 'data-tip': rule(),
       onchange: () => select(choice) }), el('span', { text: word(choice) })])));
-  return el('fieldset', { class: 'jury-question', 'aria-describedby': 'jury-rule' }, [
+  return el('fieldset', { class: 'jury-question', 'aria-describedby': 'jury-counts jury-rule' }, [
     el('legend', { text: t('What did the jury decide?') }), tally(scene.count),
     el('p', { class: 'jury-rule', id: 'jury-rule', text: rule() }), choices,
   ]);
@@ -135,8 +142,8 @@ function history(match, scene) {
   return panel;
 }
 
-/** @param {Match} match @param {Scene} scene @param {() => void} restart */
-function finish(match, scene, restart) {
+/** @param {Match} match @param {Scene} scene @param {() => void} restart @param {() => void} [openAppeal] */
+function finish(match, scene, restart, openAppeal) {
   return el('div', { class: 'jury-end' }, [
     el('h2', { text: points(scene) }),
     el('ol', { class: 'jury-results' }, scene.results.map(({ choice, verdict }, i) => el('li', {}, [
@@ -147,13 +154,19 @@ function finish(match, scene, restart) {
     el('p', { class: 'jury-rule', text: t('Rank belongs to the world. It gives no money or extra votes.') }),
     history(match, scene),
     picturePanel(scene, stories()),
+    openAppeal ? el('div', { class: 'appeal-invite' }, [
+      el('button', { type: 'button', class: 'btn jury-appeal', text: plain(words.title), onclick: openAppeal,
+        'data-tip': plain(handbookText('world.appeal')) }),
+      el('p', { class: 'small', text: plain(handbookText('world.appeal')) }),
+    ]) : null,
     el('button', { type: 'button', class: 'btn jury-replay', text: t('Replay'), onclick: restart,
       'data-tip': t(handbookText('world.jury')) }),
   ]);
 }
 
-/** @param {Match} match @param {Scene} scene @param {(choice: Verdict) => void} select @param {() => void} restart */
-export function juryView(match, scene, select, restart) {
+/** @param {Match} match @param {Scene} scene @param {(choice: Verdict) => void} select @param {() => void} restart
+ * @param {() => void} [openAppeal] */
+export function juryView(match, scene, select, restart, openAppeal) {
   const { round, total, revealed, complete } = scene;
   const title = t('Pip’s world jury');
   const step = complete ? points(scene) : t('Step {n} of {m}', { n: round + 1, m: total });
@@ -170,7 +183,86 @@ export function juryView(match, scene, select, restart) {
     el('p', { class: 'jury-private', text: t('Practice only. No vote is cast, nothing is minted and no funds move.') }),
     el('div', { class: 'jury-grid' }, [
       illustration(scene),
-      complete ? finish(match, scene, restart) : revealed ? feedback(scene) : question(scene, select),
+      complete ? finish(match, scene, restart, openAppeal) : revealed ? feedback(scene) : question(scene, select),
+    ]),
+  ]);
+}
+
+/** @param {Appeal} state @param {(v: Outcome) => void} select */
+function appealBallot(state, select) {
+  const { votes, quorum, eligible, choice, outcome, score, total } = state;
+  const minimum = plain(words.minimum, { n: quorum, total: eligible });
+  const marks = voteMarks([
+    { id: 'yes', n: votes.yes, mark: '✓', label: plain(words.yes) },
+    { id: 'no', n: votes.no, mark: '×', label: plain(words.no) },
+    { id: 'unsure', n: votes.abstain, mark: '–', label: plain(words.abstain) },
+  ]);
+  if (outcome && choice) {
+    const changed = outcome === 'passes';
+    const verdict = plain(changed ? 'True' : 'Contested');
+    const rank = changed ? state.before + ' → ' + state.after : String(state.after);
+    return el('div', { class: 'jury-feedback' }, [
+      el('dl', { class: 'jury-answer' }, [
+        metric(plain('Your answer'), plain(words[choice])),
+        metric(plain(words.question), plain(words[outcome]), 'jury-decision'),
+      ]),
+      el('p', { class: 'jury-score' }, [
+        el('span', { 'aria-hidden': 'true', text: choice === outcome ? '✓ ' : '↻ ' }),
+        plain('Correct predictions: {n} of {total}.', { n: score, total }),
+      ]),
+      el('div', { class: 'appeal-effect' }, [
+        el('strong', { text: plain(words.day, { n: state.resultDay }) + ' · ' + verdict }),
+        el('span', {}, [plain('World rank'), ' ', el('bdi', { dir: 'ltr', text: rank })]),
+        el('p', { text: plain(words.history) }),
+      ]),
+      marks,
+      el('p', { class: 'jury-rule', text: outcome === 'tie' ? plain(words.majority) : minimum }),
+    ]);
+  }
+  /** @type {Outcome[]} */
+  const options = ['passes', 'tie', 'turnout'];
+  return el('fieldset', { class: 'jury-question', 'aria-describedby': 'jury-counts appeal-rule' }, [
+    el('legend', { text: plain(words.question) }), marks,
+    el('p', { id: 'appeal-rule', class: 'jury-rule', text: minimum + ' ' + plain(words.majority) }),
+    el('div', { class: 'jury-choices' }, options.map(v =>
+      el('label', {}, [el('input', { type: 'radio', name: 'appeal', value: v, checked: choice === v,
+        'data-focus': 'appeal-' + v, 'data-tip': plain(handbookText('world.outcome')),
+        onchange: () => select(v) }), el('span', { text: plain(words[v]) })]))),
+  ]);
+}
+
+/** Three alternatives for the story the jury left contested. The original
+ * card, score, artwork and recorded verdict remain available on return.
+ * @param {Scene} scene @param {Appeal} state @param {(v: Outcome) => void} select */
+export function appealView(scene, state, select) {
+  const { round, total, story, outcome } = state;
+  const title = plain(words.title), step = plain('Step {n} of {m}', { n: round + 1, m: total });
+  const levels = scene.frames[Math.min(story, scene.frames.length - 1)].levels;
+  /** @param {number} n */
+  const day = n => plain(words.day, { n });
+  return el('section', { class: 'jury appeal' + (outcome ? ' revealed' : ''), 'aria-labelledby': 'jury-title' }, [
+    el('header', {}, [
+      el('h1', { id: 'jury-title', tabindex: '-1', 'data-first': true,
+        'aria-label': [title, step, outcome && plain(words[outcome])].filter(Boolean).join('. ') }, [
+        el('span', { text: title }), el('span', { class: 'jury-step', text: step }),
+      ]),
+    ]),
+    el('p', { class: 'jury-private', text: plain('Practice only. No vote is cast, nothing is minted and no funds move.') }),
+    el('div', { class: 'jury-grid' }, [
+      el('figure', { class: 'jury-card' }, [
+        el('div', { class: 'jury-picture', html: juryArt(story, levels) }),
+        el('figcaption', {}, [
+          el('strong', { text: stories()[story] }),
+          el('span', { text: plain(words.motion) }),
+        ]),
+        el('dl', { class: 'appeal-clock' }, [
+          metric(plain(words.signatures), el('bdi', { dir: 'ltr', text: state.signatures + ' / ' + state.members })),
+          metric(plain(words.opens), day(state.opens)),
+          metric(plain(words.closes), day(state.closes)),
+          !outcome || outcome === 'passes' ? metric(plain(words.effective), day(state.effective)) : null,
+        ]),
+      ]),
+      appealBallot(state, select),
     ]),
   ]);
 }

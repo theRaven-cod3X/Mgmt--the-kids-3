@@ -320,6 +320,12 @@ world** on the result screen or under **Your player**.
    your device. Anyone with access to that file can see the mosaic and
    score. No picture goes to the game server. **Replay** starts a new game
    and **Done** takes you back.
+6. Choose **Try an Assembly appeal** to see how the contested story could
+   change. Check the three ballot counts, choose an outcome and press
+   **Play**. Look for the round where a single abstention makes the
+   difference. The next round starts again from the jury’s original
+   decision. **Back** and the final **Done** return to your original
+   results. Your stars and practice card stay the same.
 
 Practice uses fictional juries. It casts no vote, creates no token and adds
 nothing to the leaderboard or a wallet. Leaving the exercise discards the
