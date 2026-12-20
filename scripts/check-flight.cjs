@@ -6,12 +6,12 @@ const { join } = require('node:path');
 const { chromium } = require('playwright');
 
 const mars = 'https://malign.io/';
-const stops = ['https://malign.me/', 'https://malign.tech/', 'https://gameoflife.digital/', 'https://gameoflife.digital/?slow=1'];
+const stops = ['https://malign.me/', 'https://malign.tech/', 'https://gameoflife.digital/#games', 'https://gameoflife.digital/?slow=1#games'];
 const path = (page, age) => page.locator('#paths a[data-key="' + age + '"]');
 const href = link => link.evaluate(a => a.href);
 
 async function play(page, age, destination) {
-  await page.locator('#play').press('Enter');
+  await page.locator('#paths').waitFor();
   assert.equal(await page.locator('#play').getAttribute('aria-pressed'), 'true');
   assert.equal(await page.locator('#arcade').isVisible(), false, 'still waiting for an age choice');
   await path(page, age).press('Enter');
@@ -24,6 +24,7 @@ async function play(page, age, destination) {
   } else await page.clock.runFor(2350);
   await page.locator('#arcade[open]').waitFor();
   assert.equal(await href(page.locator('#open-stop')), destination);
+  assert.match(await page.locator('#mission').textContent(), /3 of 4/);
   assert.equal(await page.locator('#lives i:not(.lost)').count(), 3);
 }
 
@@ -59,6 +60,7 @@ async function calmWin(page) {
   assert.equal(await page.locator('#passed').textContent(), '7 / 7');
   assert.equal(await page.locator('#lives .lost').count(), 0);
   assert.match(await page.locator('#radio').textContent(), /thank you/i);
+  assert.match(await page.locator('#mission').textContent(), /4 of 4/);
 }
 
 async function run() {
@@ -81,7 +83,7 @@ async function run() {
         const file = join(__dirname, '..', main ? 'crossroads' : 'playground', url.pathname.slice(1) || home);
         if (existsSync(file)) return route.fulfill({ path: file });
       }
-      if (request.isNavigationRequest() && stops.slice(2).includes(url.href)) {
+      if (request.isNavigationRequest() && stops.slice(2).includes(url.href+'#games')) {
         return route.fulfill({ contentType: 'text/html', body: '<title>Adult destination</title>' });
       }
       errors.push('Unexpected request to ' + url.origin + url.pathname);
@@ -107,11 +109,14 @@ async function run() {
     await check({}, async page => {
       assert.deepEqual(await page.locator('#paths a').evaluateAll(links => links.map(a => a.href)), stops);
       await page.clock.runFor(2600);
-      assert.equal(await page.locator('#build .set').count(), 3);
-      for (let part = 1; part <= 3; part++) {
-        await page.locator('#build').tap();
+      assert.equal(await page.locator('#paths').isVisible(), false, 'wait for the builder');
+      assert.equal(await page.locator('#build button:disabled').count(), 0);
+      await page.locator('[data-part="2"]').tap();
+      assert.match(await page.locator('#built').textContent(), /fins/);
+      for (let part = 0; part < 3; part++) {
+        await page.locator('[data-part="'+part+'"]').tap();
         await page.clock.runFor(550);
-        assert.equal(await page.locator('#build .set').count(), part);
+        assert.equal(await page.locator('#build button:disabled').count(), part+1);
       }
       await play(page, 'kids', stops[0] + '#landed-0');
       await page.locator('#flap').tap();
@@ -151,18 +156,26 @@ async function run() {
     console.log('Script-free routes, assembly, pause, three crashes, rescue, retry and touch flight passed.');
 
     await check({ viewport: { width: 1280, height: 820 } }, async page => {
+      await page.locator('#skip-build').press('Enter');
       await play(page, 'seniors', stops[3]);
       await calmWin(page);
       await page.locator('#open-stop').press('Enter');
       await page.waitForURL(stops[3]);
     });
     await check({ reducedMotion: 'reduce' }, async page => {
+      for (const part of [0,1,2]) await page.locator('[data-part="'+part+'"]').press('Enter');
+      await page.locator('#paths').waitFor();
+      await page.locator('#rebuild').press('Enter');
+      assert.equal(await page.locator('#build button:disabled').count(), 0);
+      await page.locator('#skip-build').press('Enter');
       await play(page, 'teens', stops[1] + '#landed-0');
       await calmWin(page);
       await page.keyboard.press('Escape');
       await page.locator('#arcade').waitFor({ state: 'hidden' });
       assert.equal(await page.evaluate(() => document.activeElement.dataset.key), 'teens');
       await page.goto(mars + '#kids');
+      await page.locator('#paths [href="#adults"]').first().waitFor();
+      assert.equal(await page.locator('a[href*="gameoflife.digital"]').count(), 0);
       await path(page, 'adults').press('Enter');
       await page.waitForURL(mars + '#adults');
       assert.equal(await page.locator('#arcade').isVisible(), false);
@@ -171,13 +184,14 @@ async function run() {
       await page.waitForURL(stops[2]);
     });
     await check({}, async page => {
+      await page.locator('#skip-build').click();
       await path(page, 'kids').click();
       await page.locator('#cancel').click();
       await page.clock.runFor(3000);
-      assert.equal(page.url(), mars);
+      assert.equal(page.url(), mars+'#crew');
       await path(page, 'teens').click();
       assert.equal(await href(page.locator('#skip')), stops[1] + '#landed-0');
-      await page.locator('#play').click();
+      await page.clock.runFor(2350);
       await page.locator('#steady').click();
       await calmWin(page);
       await page.locator('#return').click();
@@ -193,16 +207,24 @@ async function run() {
       assert.equal(page.url(), mars + '#adults-shop', 'a preferred path never starts a flight');
       assert.equal(await href(path(page, 'teens')), 'https://shop.malign.tech/');
       assert.equal(await href(path(page, 'seniors')), 'https://shop.gameoflife.digital/?slow=1');
+      assert.equal(await page.locator('#play').getAttribute('aria-pressed'),'false');
+      await page.locator('#play').click();
       await play(page, 'kids', 'https://shop.malign.me/#landed-0');
       await page.locator('#return').click();
       await page.goto(mars);
+      await page.locator('#skip-build').click();
+      await page.locator('#play').click();
       await path(page, 'kids').click();
       await page.clock.runFor(2600);
       await page.locator('body.kids.has-shell').waitFor();
       await page.goBack();
       await page.locator('#paths .path').first().waitFor();
       assert.equal(await page.locator('#landing').isVisible(), false);
-      assert.equal(await page.locator('#play').getAttribute('aria-pressed'), 'false');
+      assert.equal(await page.locator('#play').getAttribute('aria-pressed'), 'true');
+      await page.goBack();
+      await page.locator('#workshop').waitFor();
+      await page.goForward();
+      await page.locator('#crew-panel').waitFor();
     });
     await check({ reducedMotion: 'reduce' }, async page => {
       await page.goto(mars + '#kids');

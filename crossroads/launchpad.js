@@ -16,13 +16,14 @@ const clamp = v => Math.min(1, Math.max(0, v));
 /** @param {number} v */
 const smooth = v => clamp(v) ** 2 * (3 - 2 * clamp(v));
 
-/** @param {{key:string, colour:string}[]} paths */
-export function launchpad(paths) {
+/** @param {{key:string, colour:string}[]} paths @param {() => void} onReady */
+export function launchpad(paths, onReady) {
   const stage = byId('stage'), space = byId('space'), stars = byId('stars');
   const rocket = byId('rocket'), pip = byId('builder'), sparks = byId('sparks'), vapor = byId('vapor');
   const pieces = [byId('fins'), byId('hull'), byId('cap')];
-  const button = byId('build'), bolts = [...button.querySelectorAll('i')];
-  const labels = ['Fit the fins', 'Add the cabin', 'Fit the nose', 'Build again'];
+  const buttons = [...byId('build').querySelectorAll('button')];
+  const clues = ['Which wings keep the ship steady?', 'Where will Pip sit?', 'What fits on top?'];
+  const help = ['Fit the red fins first.', 'Add the cabin with the window.', 'The nose goes on top!'];
   const routes = paths.map(p => {
     const track = svg('g', { class:'track', color:p.colour });
     const path = /** @type {SVGPathElement} */ (svg('path', {class:'route', stroke:p.colour, 'data-key':p.key}));
@@ -49,7 +50,7 @@ export function launchpad(paths) {
   }
   paint();
 
-  let x=0, y=0, k=1, ready=3, building=0, manual=false;
+  let x=0, y=0, k=1, ready=3, building=0;
   let flight = -1, phase=0, calm=false;
   /** @param {number} index */
   function light(index) {
@@ -107,20 +108,29 @@ export function launchpad(paths) {
   /** @param {number} n */
   function assembled(n) {
     ready=n;
-    byId('part').textContent=labels[n];
-    bolts.forEach((el,i) => el.classList.toggle('set',i<n));
+    const installed = document.activeElement;
+    buttons.forEach(el => {
+      el.disabled = Number(el.dataset.part) < n;
+      el.classList.remove('hint');
+    });
+    byId('blueprint').style.opacity=n<3?'1':'0';
+    if (n<3 && buttons.some(el=>el===installed)) buttons.find(el=>!el.disabled)?.focus({preventScroll:true});
     pieces.forEach((el,i) => { el.style.opacity=i<n?'1':'0'; el.removeAttribute('transform'); });
     byId('tool').removeAttribute('transform');
     byId('pip').removeAttribute('transform');
     sparks.style.opacity='0';
-    if (manual) byId('built').textContent = ['Three parts to fit.', 'Fins in place.','Cabin ready.','Nikolai Tesla is ready for takeoff!'][n];
+    byId('built').textContent = n<3 ? (n+1)+' of 3 · '+clues[n] : 'Nikolai Tesla is ready for takeoff!';
   }
-  // The first pass is automatic. Replay lets the pilot fit each part at their
-  // own pace. Choosing a route at any point finishes the rocket immediately.
-  function fit() {
-    if (flight>=0 || ready>=3) return;
+  // Choose and fit one piece at a time. Never advance on a timer or penalise a guess.
+  function fit(/** @type {number} */ partNumber) {
+    if (flight>=0 || ready>=3 || building) return;
+    if (partNumber!==ready) {
+      buttons.find(el=>Number(el.dataset.part)===ready)?.classList.add('hint');
+      byId('built').textContent=(ready+1)+' of 3 · '+help[ready];
+      return;
+    }
     const n=ready, part=pieces[n], start=performance.now();
-    const duration=manual?455:780;
+    const duration=440;
     function frame(/** @type {number} */ now) {
       const t=calm?1:clamp((now-start)/duration), pull=1-smooth(t/.68);
       part.style.opacity=String(clamp(t*5));
@@ -136,16 +146,11 @@ export function launchpad(paths) {
       building=0;
       tick();
       assembled(n+1);
-      if (!manual && !calm) fit();
+      if (ready===3) onReady();
     }
     frame(start);
   }
-  button.addEventListener('click', () => {
-    cancelAnimationFrame(building);
-    manual=true;
-    assembled(ready===3?0:ready);
-    fit();
-  });
+  for (const button of buttons) button.addEventListener('click',()=>fit(Number(button.dataset.part)));
 
   /** @param {number} index @param {number} t */
   function fly(index,t) {
@@ -172,16 +177,15 @@ export function launchpad(paths) {
     cancelAnimationFrame(building);
     flight=-1;
     count(0);
-    manual=false;
+    building=0;
     light(-1);
     byId('built').textContent='';
     byId('tool').style.opacity=pip.style.opacity='1';
     vapor.style.opacity='0';
     rocket.classList.remove('boarded','boost');
-    button.hidden=false;
-    assembled(intro&&!calm ? 0:3);
+    assembled(intro ? 0:3);
     layout();
-    if (!ready) fit();
+
   }
   new ResizeObserver(layout).observe(stage);
   return {reset, light, fly, count, start(/** @type {number} */ index) {

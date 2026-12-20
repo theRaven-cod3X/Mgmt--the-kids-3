@@ -8,8 +8,8 @@ import { MATCH, marsTopic, viewFor } from './navigation.js';
 export const PATHS = [
   { key: 'kids', name: 'Kids', who: 'Under 13', colour: '#FFC85F', to: 'https://malign.me', place: 'Pip’s garden' },
   { key: 'teens', name: 'Teenagers', who: '13 to 17', colour: '#73E3B2', to: 'https://malign.tech', place: 'Pip’s workshop' },
-  { key: 'adults', name: 'Adults', who: '18 and over', colour: '#86CEFF', to: 'https://gameoflife.digital', place: 'the Game of Life' },
-  { key: 'seniors', name: 'Seniors', who: '18+ · Slower', colour: '#D3B4FF', to: 'https://gameoflife.digital/?slow=1', place: 'the Game of Life, slow and big' },
+  { key: 'adults', name: 'Adults', who: '18 and over', colour: '#86CEFF', to: 'https://gameoflife.digital/#games', place: 'Pip’s games' },
+  { key: 'seniors', name: 'Seniors', who: '18+ · Slower', colour: '#D3B4FF', to: 'https://gameoflife.digital/?slow=1#games', place: 'Pip’s games, slow and big' },
 ];
 // Where the grown-ups' paths lead when the view switch on another page asked for a matching page (#adults-talk, ...):
 // the forum instead of the game, or the grown-ups' shop. Pip still only waits on the path; a grown-up taps it.
@@ -27,9 +27,9 @@ export const AIMS = {
 const aim = Object.fromEntries(PATHS.map((p) => [p.key, [p.to, p.place]]));
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const NEAR = 0.91; // Pip hovers just off Earth until a visitor helps him.
-const paths=$('paths'), landing=$('landing'), ask=/** @type {HTMLElement} */ (document.querySelector('.ask'));
+const paths=$('paths'), landing=$('landing'), ask=$('crew-title');
 const play=$('play'), skip=/** @type {HTMLAnchorElement} */ ($('skip'));
-const pad=launchpad(PATHS);
+const pad=launchpad(PATHS,chooseCrew);
 const calm=() => reduced.matches || document.body.classList.contains('vn-larger');
 $('season').textContent = seasonLine();
 
@@ -40,17 +40,39 @@ const icons = [
   '<path d="M22 15Q8 10 5 35Q0 60 22 43H38Q60 60 55 35Q52 10 38 15Z" fill="#F9F4DB"/><path d="M13 29H25M19 23V35" stroke-width="4"/><circle cx="38" cy="32" r="3.8" fill="#FD976A"/><circle cx="46" cy="25" r="3.8" fill="#75DEAD"/>',
   '<path d="M8 23H44Q44 48 30 48H23Q8 46 8 23Z" fill="#FFF6E5"/><path d="M44 25Q59 21 54 33Q51 38 41 37M7 51H49" fill="none"/><path d="M20 17Q12 11 21 5M32 17Q24 11 33 5" stroke="#FFF1DA"/><path fill="#EC7A72" stroke="none" d="M26 40Q13 30 22 29L26 31 30 29Q39 30 26 40Z"/>',
 ];
-let current=-1, waiting=-1, playing=false, frame=0, timer=0, generation=0;
+let current=-1, waiting=-1, playing=true, frame=0, timer=0, generation=0;
 /** @type {(() => void) | undefined} */
 let stopRound;
 const question = ask.textContent;
 function prompt() {
   const i=waiting, age=PATHS[i];
   const matched=marsTopic(location.hash) && age && aim[age.key];
-  ask.textContent = playing ? 'Pick a path to play on the way!' : matched ? `Choose ${PATHS[i].name} for ${matched[1]}.`
+  ask.textContent = matched ? `Choose ${PATHS[i].name} for ${matched[1]}.`
     : age ? `Ready for ${aim[age.key][1]}?` : location.hash==='#books' ? 'Which path to the books?' : question;
 }
 
+// The workshop and crew picker are real steps. Only a presentation marker goes in history.
+// Returning to a particular topic preserves that destination even when rebuilding the ship.
+function stage(/** @type {number} */ n) {
+  $('workshop').hidden=n!==1;
+  $('crew-panel').hidden=n!==2;
+  landing.hidden=n!==3;
+  document.querySelectorAll('.journey li').forEach((el,i)=>{
+    el.classList.toggle('completed',i+1<n);
+    if(i+1===n) el.setAttribute('aria-current','step');
+    else el.removeAttribute('aria-current');
+  });
+}
+function chooseCrew() {
+  if (!location.hash) location.hash='crew';
+  else { reset(); ask.focus(); }
+}
+$('skip-build').addEventListener('click',chooseCrew);
+$('rebuild').addEventListener('click',()=>{
+  stage(1);
+  pad.reset(calm(),true);
+  $('plan').focus();
+});
 function stop() {
   ++generation;
   cancelAnimationFrame(frame);
@@ -59,17 +81,19 @@ function stop() {
   stopRound?.();
   stopRound=undefined;
 }
-function reset() {
+function reset(build=false) {
   stop();
   current=-1;
-  landing.hidden=true;
+  skip.removeAttribute('href');
+  $('open-stop').removeAttribute('href');
+  stage(build?1:2);
   $('message').textContent='';
   document.body.classList.remove('flying');
   for(const a of paths.children) a.classList.remove('chosen');
-  pad.reset(calm());
+  pad.reset(calm(),build);
   pad.light(waiting);
-  playing=false;
-  play.setAttribute('aria-pressed','false');
+  playing=!marsTopic(location.hash);
+  play.setAttribute('aria-pressed',String(playing));
   prompt();
 }
 function cancel() {
@@ -91,7 +115,7 @@ function game() {
 }
 /** @param {number} index */
 function fly(index) {
-  if (current===index) { stop(); location.assign(destination(index)); return; }
+  if (current>=0) return;
   stop();
   current=index;
   const id=generation, p=PATHS[index], href=destination(index);
@@ -100,7 +124,7 @@ function fly(index) {
   document.body.classList.add('flying');
   [...paths.children].forEach((a,i)=>a.classList.toggle('chosen',index===i));
   skip.href=href;
-  landing.hidden=false;
+  stage(3);
   $('message').textContent='Flying to '+aim[p.key][1];
   pad.start(index);
   if (still) { game(); return; }
@@ -124,9 +148,7 @@ function fly(index) {
     else location.assign(href);
   }, countdown+trip);
 }
-play.hidden=false;
 play.addEventListener('click', () => {
-  if (current>=0) { game(); return; }
   playing=!playing;
   play.setAttribute('aria-pressed',String(playing));
   prompt();
@@ -135,8 +157,8 @@ $('cancel').addEventListener('click',cancel);
 skip.addEventListener('click',e=>{ if (!e.metaKey && !e.shiftKey && !e.ctrlKey && !e.altKey) stop(); });
 addEventListener('keydown',e=>{ if (e.key==='Escape' && current>=0 && !stopRound) cancel(); });
 addEventListener('pagehide',stop);
-addEventListener('pageshow',e=>{ if(e.persisted) { reset(); waitOn(); } });
-reduced.addEventListener('change',()=> { reset(); waitOn(); });
+addEventListener('pageshow',e=>{ if(e.persisted) waitOn(); });
+reduced.addEventListener('change',()=>reset(!$('workshop').hidden));
 // An explicit change of destination or opening a menu supersedes a pending launch.
 document.addEventListener('click',e=>{
   if (current<0 || !(e.target instanceof Element) || e.target.closest('#paths, #play, #landing, #arcade')) return;
@@ -149,7 +171,7 @@ PATHS.forEach((p,i)=>{
   a.href=p.to;
   a.style.setProperty('--c',p.colour);
   a.innerHTML=`<svg class="picture" viewBox="0 0 60 60" aria-hidden="true" fill="none" stroke="#101F40" stroke-linecap="round" stroke-linejoin="round" stroke-width="3">${icons[i]}</svg>
-    <span class="path-name"></span><span class="path-who"></span>
+    <span class="path-name"></span> <span class="path-who"></span><span class="spoken"></span>
     <svg class="arrow" viewBox="0 0 20 24" aria-hidden="true"><path d="M6 4l8 8-8 8" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/></svg>`;
   a.children[1].textContent=p.name;
   for (const event of ['pointerenter','focus']) a.addEventListener(event,()=>{ if (current<0) pad.light(i); });
@@ -164,9 +186,10 @@ PATHS.forEach((p,i)=>{
 });
 // A view switch lights a route. It never gives permission to travel.
 function waitOn() {
-  if (current>=0) reset();
   const key=viewFor('',location.pathname,location.hash);
   const topic=marsTopic(location.hash);
+  const build=!key && !topic && location.hash!=='#crew';
+  reset(build);
   const stops=topic ? {...MATCH[topic],...AIMS[topic]} : null;
   waiting=PATHS.findIndex(p=>p.key===key);
   const aimAt=(/** @type {number} */ j, /** @type {[string,string]} */ where)=>{
@@ -176,7 +199,7 @@ function waitOn() {
     a.href=where[0];
     a.classList.toggle('waiting',j===waiting);
     a.children[2].textContent=p.who + (stops?' · '+where[1]:'');
-    a.setAttribute('aria-label',p.name+', '+p.who+'. '+(local?'Choose ':'Fly to ')+where[1]);
+    a.children[3].textContent=stops ? '' : '. '+(local?'Choose ':'Fly to ')+where[1];
   };
   PATHS.forEach((p,j)=>{
     if ((key==='kids'||key==='teens') && (p.key==='adults'||p.key==='seniors')) {
@@ -186,13 +209,8 @@ function waitOn() {
   pad.light(waiting);
   prompt();
   const a=paths.children[waiting];
-  if(a instanceof HTMLElement) a.focus({preventScroll:true});
+  if(a instanceof HTMLElement) a.focus();
+  else if (!build) ask.focus();
 }
-addEventListener('hashchange', () => {
-  // A new view can also change the motion preference during construction.
-  if (current<0) pad.reset(calm());
-  waitOn();
-});
-const entry=/** @type {PerformanceNavigationTiming | undefined} */ (performance.getEntriesByType('navigation')[0]);
-pad.reset(calm(),!location.hash && (!entry || entry.type==='navigate'));
+addEventListener('hashchange', waitOn);
 waitOn();
