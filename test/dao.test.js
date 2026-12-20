@@ -7,6 +7,9 @@ import { openStore } from '../server/storage/index.js';
 import { addressFromPublicKey, adr036SignDoc, anchorMemo, dayLedger, gameProof, merklePath, merkleRoot, verifyMerklePath, verifyWalletSignature } from '../server/dao.js';
 import { decode, encode, isCosmosAddress } from '../public/bech32.js';
 import { memoryFirestore, startFakeFirestore } from './support/fake-firestore.js';
+import { createFirestoreStore } from '../server/storage/firestore.js';
+import { pipOptions, pipPost, pipSignIn } from './support/pip-session.js';
+import { membershipRequest } from '../public/membership.js';
 
 // A wallet made here, signing the way Keplr and Leap do for signArbitrary.
 function wallet() {
@@ -98,8 +101,8 @@ test('invalid indices and ambiguous daily records never produce a receipt', () =
 
 async function serve(options = {}) {
   const server = createServer({ dbPath: ':memory:', pipWriter: null, ...options });
-  await new Promise((resolve) => server.listen(0, resolve));
-  const base = `http://localhost:${server.address().port}/api`;
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const base = `http://127.0.0.1:${server.address().port}/api`;
   return { base, close: () => server.close() };
 }
 const block = '11000000' + '11000000' + '0'.repeat(48);
@@ -210,3 +213,63 @@ test('the storage is chosen by the environment, and Firestore needs its key file
     assert.deepEqual(await store.leaderboard(5), []);
   } finally { await fake.close(); }
 });
+
+for (const backend of ['SQLite', 'Firestore']) {
+  test(backend + ' reviews a DAO membership, links one adult account and removes its links on leave', async t => {
+    const { accountSecret, google } = pipOptions();
+    const store = backend === 'SQLite' ? undefined : createFirestoreStore({ client: memoryFirestore() });
+    const { base, close } = await serve({ store, accountSecret, google, requireAccount: true, officeDomain: 'gameoflife.digital' });
+    t.after(close);
+    const holder = wallet(), address = holder.address;
+    const session = await pipSignIn(base);
+    const post = (body, path = '/dao/challenge') => pipPost(base, path, body, session);
+    const input = { address, action: 'join' };
+    assert.equal((await pipPost(base, '/dao/challenge', input)).status, 401);
+    assert.equal((await post({ ...input, age: 15 })).status, 403);
+    assert.equal((await post({ ...input, extra: true })).status, 400);
+    assert.equal((await post(input, '/dao/challenge?name=Alice')).status, 400);
+    const approval = await (await post({ name: 'Luna' }, '/nickname/check')).json();
+    assert.equal(approval.ok, true);
+    assert.equal((await post({ ...input, name: approval.name })).status, 400);
+    assert.equal((await post({ ...input, action: 'leave', name: approval.name, nameToken: approval.token })).status, 400);
+    const paths = [], network = globalThis.fetch;
+    t.mock.method(globalThis, 'fetch', (url, init) => {
+      assert.ok(url.startsWith('/api/dao/'));
+      assert.ok(!url.includes('?'));
+      assert.equal(init.redirect, 'error');
+      assert.equal(init.credentials, 'omit');
+      assert.equal(init.referrerPolicy, 'no-referrer');
+      assert.equal(init.cache, 'no-store');
+      paths.push([init.method, Object.keys(JSON.parse(init.body)).sort()]);
+      return network(new URL(url, base), init);
+    });
+    const signHere = async (provider, account, message) => {
+      assert.equal(provider, 'fixture');
+      assert.equal(account, address);
+      return { publicKey: holder.publicKey, signature: holder.sign(message) };
+    };
+    const decide = change => membershipRequest({ ...input, name: '', nameToken: '', session, provider: 'fixture', ...change },
+      () => true, undefined, signHere);
+    const profile = async () => (await (await network(base + '/account/profile',
+      { headers: { authorization: 'Bearer ' + session } })).json()).crypto;
+    const joined = await decide({ name: approval.name, nameToken: approval.token });
+    assert.equal(joined.state, 'confirmed');
+    assert.equal(joined.profile.name, 'Luna');
+    assert.equal((await profile()).linked, true);
+    const generated = await decide({});
+    assert.equal(generated.state, 'confirmed');
+    assert.equal(generated.profile.name, null);
+    assert.equal(generated.profile.joinedAt, joined.profile.joinedAt);
+    // A holder can withdraw even after the account session ends.
+    const left = await decide({ action: 'leave', session: null });
+    assert.deepEqual(left, { state: 'confirmed', profile: null });
+    assert.equal((await profile()).linked, false);
+    assert.equal((await network(base + '/dao/profiles/' + address)).status, 404);
+    const proof = ['nonce', 'publicKey', 'signature'];
+    assert.deepEqual(paths, [
+      ['POST', ['action', 'address', 'name', 'nameToken']], ['PUT', proof],
+      ['POST', ['action', 'address']], ['PUT', proof],
+      ['POST', ['action', 'address']], ['DELETE', proof],
+    ]);
+  });
+}

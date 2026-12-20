@@ -46,6 +46,28 @@ A new commit needs its own approval. A merged pull request, a passing test or a 
 
 **Return to the reader.** After a separately authorized release, repeat the test with keyboard and assistive technology. Report the exact revision, what worked, what remains untested and how to get back. Leave a failed or incomplete check open. Never attach a player’s reading history.
 
+## Review a wallet before joining
+
+On the adult game, open **Keep your player → Cosmos wallet** after the
+optional questions. Choose **Check the public listing** to read an address
+without attaching it to this player. Typing an address never grants control.
+
+With the wallet app connected, open **Review DAO membership**. Read the
+address, the public fields and where the list is kept. The game suggests a
+generated display name. Only a player with an approved public nickname can
+choose that nickname instead. A signed join links the wallet to the signed-in
+account. Sharing a game still takes its own review.
+
+If the address is already listed, **Use this membership** explains how a new
+signature changes the public display name. **Leave the DAO** removes the
+public entry and clears matching wallet links from accounts and shared games.
+Disconnecting a wallet only changes the local player. Public blockchain
+history survives withdrawal. If a signed request loses its reply, check the
+listing before doing anything else.
+
+For a private exercise, [play Pip’s world jury](#try-pips-world-jury). A
+practice score never establishes membership or changes voting power.
+
 ## Roles and thresholds
 
 | Body | Authority | Limit |

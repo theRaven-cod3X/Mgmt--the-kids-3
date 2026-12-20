@@ -135,7 +135,9 @@ export const SHAPES = {
     && (a.voiceless === undefined || (isObject(a.voiceless) && (a.voiceless.until === null || pipDay(a.voiceless.until)))),
   nickname: (a) => isObject(a) && typeof a.ok === 'boolean' && textOrNull(a.name, 40) && textOrNull(a.token, 100) && textOrNull(a.suggestion, 40),
   challenge: (a) => isObject(a) && text(a.nonce, 64) && text(a.message, 800) && text(a.expiresAt, 40),
-  profile: (a) => isObject(a) && text(a.address, 100) && text(a.handle, 40) && textOrNull(a.name, 40) && text(a.joinedAt, 40),
+  daoChallenge: (a) => isObject(a) && typeof a.nonce === 'string' && TOKEN.test(a.nonce) && text(a.message, 800) && text(a.expiresAt, 40),
+  profile: (a) => isObject(a) && Object.keys(a).length === 4 && text(a.address, 100) && text(a.handle, 40) &&
+    (a.name === null || text(a.name, 40)) && text(a.joinedAt, 40),
   leaderboard: (a) => isObject(a) && Array.isArray(a.players) && a.players.length <= 100 && a.players.every((r) => isObject(r) && text(r.handle, 60) && count(r.wins) && count(r.games) && /** @type {number} */ (r.wins) <= /** @type {number} */ (r.games)),
   playerId: (a) => isObject(a) && text(a.id) && PLAYER_NUMBER.test(/** @type {string} */ (a.id)),
   world: (a) => isObject(a) && count(a.games) && count(a.worldWins) && count(a.pipWins) && isObject(a.pip) && Array.isArray(a.values) && isObject(a.teams),
@@ -187,6 +189,9 @@ async function collectionRead(part, session, signal) {
     signal?.removeEventListener('abort', cancel);
   }
 }
+
+/** Keep the signed operation at its original endpoint. @type {Pick<RequestInit, 'credentials' | 'redirect' | 'referrerPolicy' | 'cache'>} */
+const membership = { credentials: 'omit', redirect: 'error', referrerPolicy: 'no-referrer', cache: 'no-store' };
 
 // Each function throws when the server cannot be reached; callers fall back to this device.
 export const api = {
@@ -251,13 +256,16 @@ export const api = {
   ledgerProof: (id) => checked(call('/ledger/proof/' + encodeURIComponent(id)), 'ledgerProof'),
   // The DAO: ask for the words to sign, then send the wallet's signature to join (PUT) or leave (DELETE).
   /** @type {(address: string, action: 'join' | 'leave', name?: string, nameToken?: string, session?: string | null) => Promise<DaoChallenge>} */
-  daoChallenge: (address, action, name = '', nameToken = '', session = '') => checked(call('/dao/challenge?' + new URLSearchParams({ address, action, ...(name ? { name, nameToken } : {}) }), { headers: bearer(session) }), 'challenge'),
+  daoChallenge: (address, action, name = '', nameToken = '', session = '') => checked(call('/dao/challenge', {
+    ...membership, method: 'POST', headers: bearer(session),
+    body: JSON.stringify({ address, action, ...(action === 'join' && name ? { name, nameToken } : {}) }),
+  }), 'daoChallenge'),
   /** @type {(address: string, signed: DaoSigned, session?: string | null) => Promise<DaoProfile>} */
-  daoJoin: (address, signed, session) => checked(call('/dao/profiles/' + encodeURIComponent(address), { method: 'PUT', headers: bearer(session), body: JSON.stringify(signed) }), 'profile'),
+  daoJoin: (address, signed, session) => checked(call('/dao/profiles/' + encodeURIComponent(address), { ...membership, method: 'PUT', headers: bearer(session), body: JSON.stringify(signed) }), 'profile'),
   /** @type {(address: string, signed: DaoSigned, session?: string | null) => Promise<null>} */
-  daoLeave: (address, signed, session) => call('/dao/profiles/' + encodeURIComponent(address), { method: 'DELETE', headers: bearer(session), body: JSON.stringify(signed) }),
+  daoLeave: (address, signed, session) => call('/dao/profiles/' + encodeURIComponent(address), { ...membership, method: 'DELETE', headers: bearer(session), body: JSON.stringify(signed) }),
   /** @type {(address: string) => Promise<DaoProfile>} */
-  daoProfile: (address) => checked(call('/dao/profiles/' + encodeURIComponent(address)), 'profile'),
+  daoProfile: (address) => checked(call('/dao/profiles/' + encodeURIComponent(address), membership), 'profile'),
   /** @type {() => Promise<{ players: LeaderboardRow[] }>} */
   leaderboard: () => checked(call('/leaderboard'), 'leaderboard'),
   /** @type {() => Promise<{ id: string }>} */
@@ -265,7 +273,7 @@ export const api = {
   /** @type {(name: string) => Promise<NicknameCheck>} */
   checkNickname: (name) => checked(call('/nickname/check', { method: 'POST', body: JSON.stringify({ name }) }), 'nickname'),
   /** @type {() => Promise<ChainStatus>} */
-  chainStatus: () => checked(call('/chain'), 'chain'),
+  chainStatus: () => checked(call('/chain', membership), 'chain'),
   /** @type {() => Promise<World>} */
   world: () => checked(call('/world'), 'world'),
   /** @type {(id: string) => Promise<Mosaic>} */

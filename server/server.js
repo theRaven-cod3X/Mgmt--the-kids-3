@@ -38,6 +38,7 @@ import { addressBytes, withPrefix } from '../public/bech32.js';
 import { createSqliteStore } from './storage/sqlite.js';
 import { createNicknameAi, createNicknameGate } from './nickname.js';
 import { createAccounts, createGoogleVerifier, createTurnstile, verdictSigner } from './auth.js';
+import { DAO_CHALLENGE_MS } from '../public/dao-words.js';
 import { daoMessage, dayLedger, dayProof, gameProof, merklePath, verifyMerklePath, verifyWalletSignature } from './dao.js';
 
 /** @typedef {import('node:http').IncomingMessage} ServerRequest */
@@ -170,7 +171,6 @@ const SECURITY_HEADERS = {
 };
 const MAX_BODY = 64_000; // bytes; a classic game is under 1,000, the biggest continued world about 22,000
 const STATIC_MAX_AGE = 300; // seconds a browser may reuse a static file before asking again
-const CHALLENGE_MS = 5 * 60_000; // how long a wallet has to sign a DAO message
 const WRITES_PER_MINUTE = 30; // per address: games, player numbers, nickname checks, DAO and erasing
 const READS_PER_MINUTE = 300; // per address: every API call, reads included
 const HEAVY_PER_MINUTE = 240; // for the whole server: units of work for continued worlds (a 64 x 64 world costs 4, 128 x 128 costs 16)
@@ -1012,17 +1012,36 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
     if (parts[1] === 'dao') {
       if (tooMany(req)) return send(res, 429, { error: 'Too many requests. Try again in a minute.' });
       // 1. The browser asks for the exact words its wallet will sign. A name is included only with its nickname approval.
-      if (parts[2] === 'challenge' && parts.length === 3 && req.method === 'GET') {
-        const address = url.searchParams.get('address'), action = url.searchParams.get('action');
-        if (!account(address) || !['join', 'leave'].includes(/** @type {string} */ (action))) return send(res, 400, { error: 'A challenge needs a wallet address and join or leave.' });
-        if (challenges.size >= 5000) challenges.delete(/** @type {string} */ (challenges.keys().next().value));
-        const nonce = randomBytes(16).toString('hex');
-        const name = action === 'join' ? nicknames.approved(url.searchParams.get('name') || '', url.searchParams.get('nameToken') || '') : null;
+      if (parts[2] === 'challenge' && parts.length === 3 && (req.method === 'POST' || req.method === 'GET')) {
+        // Old installed clients still have the query route. The new app never
+        // puts a nickname approval in a URL or retries a POST as a GET.
+        const post = req.method === 'POST';
+        const input = post ? await adultBody(req, res) : {
+          address: url.searchParams.get('address'), action: url.searchParams.get('action'),
+          name: url.searchParams.get('name'), nameToken: url.searchParams.get('nameToken'),
+        };
+        if (!input) return;
+        const { address, action } = input;
+        if (typeof address !== 'string' || !account(address) || (action !== 'join' && action !== 'leave')) {
+          return send(res, 400, { error: 'A challenge needs a wallet address and join or leave.' });
+        }
+        const named = Object.hasOwn(input, 'name') || Object.hasOwn(input, 'nameToken');
+        if (post && (url.search || Object.keys(input).some(k => !['action', 'address', 'name', 'nameToken'].includes(k)) ||
+            (named && (action !== 'join' || typeof input.name !== 'string' || typeof input.nameToken !== 'string')))) {
+          return send(res, 400, { error: 'Invalid membership request.' });
+        }
+        const name = action === 'join' ? nicknames.approved(input.name, input.nameToken) : null;
+        if (post && named && (!name || name !== input.name)) return send(res, 400, { error: 'Check the public nickname first.' });
         // The challenge belongs to the account that asked for it: only that account can use the signature, so a signature
         // someone was tricked into giving elsewhere cannot tie their wallet to another person's account.
         const asker = await accounts.fromRequest(req);
+        if (post && action === 'join' && !asker && (requireAccount || req.headers.authorization)) {
+          return send(res, 401, { error: 'Sign in before joining the DAO.' });
+        }
+        if (challenges.size >= 5000) challenges.delete(/** @type {string} */ (challenges.keys().next().value));
+        const nonce = randomBytes(16).toString('hex');
         // The address and the action were both checked just above.
-        const issued = now(), expires = issued.getTime() + CHALLENGE_MS;
+        const issued = now(), expires = issued.getTime() + DAO_CHALLENGE_MS;
         const challenge = /** @type {Challenge} */ ({ address, action, name, nonce, expires, accountId: asker ? asker.account.id : null,
           uri: `https://${officeDomain}/`, issuedAt: issued.toISOString(), expiresAt: new Date(expires).toISOString() });
         challenges.set(nonce, challenge);

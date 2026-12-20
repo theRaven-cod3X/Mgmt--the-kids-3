@@ -28,7 +28,8 @@ import { WALLET_WORDS, walletReady, walletQuestion, answerWalletQuestion } from 
 import { collection } from './collection.js';
 import { juryGame, practiceFrames } from './jury.js';
 import { juryView } from './jury-view.js';
-import { availableWallets, connectWallet, shortAddress, signMessage, WALLETS } from './wallet.js';
+import { membershipView } from './membership-view.js';
+import { availableWallets, connectWallet, shortAddress, WALLETS } from './wallet.js';
 import { isCosmosAddress } from './bech32.js';
 import { pipLine } from './pip-lines.js';
 import { christmasScene, pipFace, planetScene, sketch, paintBlob } from './scenes.js';
@@ -670,7 +671,8 @@ function sharedWorlds(me) {
   const session = me.session;
   if (!session || unlockedPlayer() !== me || youngDoor) return null;
   const life = new AbortController();
-  disposePage = () => life.abort();
+  const previous = disposePage;
+  disposePage = () => { life.abort(); previous(); };
   // A new local membership, address or game list invalidates a previous
   // reading. Only the server can decide which games actually have a root.
   const snapshot = () => {
@@ -2952,55 +2954,39 @@ const pages = {
 // Shown only for a player with a wallet.
 /** @param {Player & { wallet: string }} me */
 function daoPanel(me) {
-  const status = el('p', { class: 'soft', role: 'status' });
-  const box = el('div', { class: 'dao' }, [el('h3', { text: t('The PIP the Bot LLM DAO') }), status]);
-  const canSign = !!me.walletApp && availableWallets().some((w) => w.id === me.walletApp);
-  /** @param {'join' | 'leave'} action */
-  const act = async (action) => {
-    if (!box.isConnected || unlockedPlayer() !== me || youngDoor || (action === 'join' && !walletReady(me))) return;
-    status.textContent = t('Waiting for your wallet…');
-    try {
-      const name = action === 'join' && kindsOf(me).includes('public') && me.nameToken ? me.name || '' : '';
-      const challenge = await api.daoChallenge(me.wallet, action, name, me.nameToken || '', me.session || '');
-      const body = { nonce: challenge.nonce, ...(await signMessage(me.walletApp, me.wallet, challenge.message)) };
-      if (action === 'join') me.dao = await api.daoJoin(me.wallet, body, me.session);
-      else { await api.daoLeave(me.wallet, body, me.session); me.dao = null; }
-      store.save(); show();
+  const life = new AbortController(), previous = disposePage;
+  disposePage = () => { life.abort(); previous(); };
+  const { wallet: address, walletApp, walletCustom, session, nameToken, pin, cryptoReady } = me;
+  const nickname = publicIdentity(me).nickname, provider = walletApp || '';
+  let member = me.dao;
+  const current = () => {
+    store.list(); // Refresh even if the storage event has not arrived yet.
+    return !life.signal.aborted && unlockedPlayer() === me && !youngDoor && me.pin === pin && me.wallet === address &&
+      me.walletApp === walletApp && me.walletCustom === walletCustom && me.session === session && me.dao === member &&
+      me.cryptoReady === cryptoReady && me.nameToken === nameToken && publicIdentity(me).nickname === nickname;
+  };
+  const box = membershipView({
+    address, provider, session, member, nickname: nickname || '', nameToken: nameToken || '',
+    ready: walletReady(me), signal: life.signal, current,
+    canSign: () => !walletCustom && !!provider && availableWallets().some(w => w.id === provider),
+    login: () => {
+      if (!current()) return;
+      if (session) {
+        me.session = null; me.sessionUntil = null; me.share = false; me.signedInWith = null;
+        store.save();
+      }
+      keepOpen = 'google'; render();
+      document.querySelector('details.keep[open] > summary')?.scrollIntoView({ block: 'center' });
+    },
+    commit: profile => {
+      if (!current()) return;
+      member = me.dao = profile;
+      store.save();
       window.dispatchEvent(new Event('daochange'));
-    } catch { status.textContent = t('The wallet did not sign. Nothing changed.'); }
-  };
-  const show = () => {
-    box.querySelectorAll('.actions, .dao-member').forEach((n) => n.remove());
-    if (me.dao) {
-      status.textContent = '';
-      box.append(el('p', { class: 'dao-member', text: t('You are a member as {name}, since {date}.', { name: me.dao.name || me.dao.handle, date: me.dao.joinedAt.slice(0, 10) }) }),
-        ...(canSign ? [el('div', { class: 'actions' }, button(t('Leave the DAO'), () => act('leave'), 'clay'))] : []));
-      return;
-    }
-    status.textContent = canSign ? t('Join to appear on the DAO members list with your public address and a made-up name. Your wallet signs a message: it costs nothing and moves no funds. You can leave at any time.')
-      : t('To join the DAO, connect the wallet app that holds this address.');
-    if (!walletReady(me)) { status.textContent = ''; return; }
-    if (canSign) box.append(el('div', { class: 'actions' }, button(t('Join the DAO'), () => act('join'), 'primary')));
-  };
-  show();
+    },
+  });
+  window.addEventListener('storage', () => { if (box.isConnected && !current()) render(); }, { signal: life.signal });
   box.append(daoBook());
-  // Where the members list lives: on our server in Alpha; on a Cosmos chain from Beta on, where history is kept for ever.
-  const where = el('p', { class: 'soft small chain-note' });
-  box.append(where);
-  api.chainStatus().then((c) => {
-    if (c.enabled && c.contract) where.textContent = t('Members are also written to {chain}, a Cosmos blockchain. A blockchain never forgets: after you leave, its history still shows that you were a member.', { chain: /** @type {string} */ (c.chainId) });
-    else where.replaceChildren(t('We are in {m}: the members list lives on our server. In Beta it moves to a Cosmos testnet.', { m: c.milestone === 'alpha' ? 'Alpha' : c.milestone }) + ' ', el('a', { href: '#roadmap', text: t('See the road') }));
-  }).catch(() => {});
-  // The server knows best: the profile may have been removed from another device.
-  const member = me.dao, wallet = me.wallet;
-  /** @param {import('./api.js').DaoProfile | null} profile */
-  function refreshed(profile) {
-    if (!box.isConnected || unlockedPlayer() !== me || me.dao !== member || me.wallet !== wallet) return;
-    me.dao = profile;
-    store.save(); show();
-    window.dispatchEvent(new Event('daochange'));
-  }
-  if (member) api.daoProfile(wallet).then(refreshed).catch((e) => { if (e.status === 404) refreshed(null); });
   return box;
 }
 

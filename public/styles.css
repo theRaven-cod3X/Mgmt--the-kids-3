@@ -628,9 +628,23 @@ body.night .page > .top { background: var(--night); }
 
 /* Profiles, the DAO and the gallery filters */
 .person:disabled { opacity: 0.45; cursor: not-allowed; }
-.dao { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; padding-top: 12px; border-top: 1px solid var(--line); }
+.dao { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; padding-top: 12px; border-top: 1px solid var(--line); min-width: 0; overflow-wrap: anywhere; }
 .dao h3 { font-family: 'Fredoka', sans-serif; font-size: 18px; }
-.dao-member { font-weight: 800; color: var(--go); }
+.dao-member { font-weight: 800; color: var(--sea-deep); }
+.dao-member:empty, .dao-result:empty { margin: 0; }
+.dao .btn { min-width: 0; max-width: 100%; padding: .5em .9em; line-height: 1.25; white-space: normal; }
+.dao-review { background: var(--marble); border: 2px solid var(--line); border-radius: 16px; }
+.dao-review > summary { cursor: pointer; min-height: 48px; padding: 11px 14px; font-weight: 800; color: var(--sea-deep); }
+.dao-review > summary:focus-visible, .dao-names label:focus-within { outline: 3px solid var(--sea); border-radius: 12px; outline-offset: 2px; }
+.dao-body { display: flex; flex-direction: column; gap: .75em; padding: 0 14px 14px; }
+.dao-body p { margin: 0; }
+.dao-address { font: 700 .88em/1.5 ui-monospace, monospace; background: var(--sand); padding: .55em .75em; border-radius: 10px; text-align: left; }
+.dao-facts, .dao-names legend { font-weight: 800; }
+.dao-names { border: 0; padding: 0; margin: 0; min-inline-size: 0; }
+.dao-names legend { color: var(--sea-deep); padding: 0; margin-bottom: .3em; }
+.dao-names label { cursor: pointer; display: flex; gap: .55em; min-height: 48px; align-items: center; padding: .45em .6em; border-radius: 10px; border: 2px solid transparent; }
+.dao-names label:has(:checked) { background: var(--paper); border-color: var(--sea); }
+.dao-names input { width: 20px; height: 20px; flex: none; margin: 0; accent-color: var(--sea); }
 .gallery .tile.crypto span::before { content: '◆ '; color: var(--gold); }
 .filters { margin-top: -6px; }
 .detail .actions { margin-top: 4px; }

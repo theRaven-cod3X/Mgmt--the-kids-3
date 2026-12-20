@@ -78,6 +78,12 @@ The game is for ages 18 and over.
 | ➕ | **New player** | Create a new player on this device. |
 | 🙂 | **Who is playing?** | Every player on this device has a face: a person, a family animal, or a robot for an AI. Tap yours. |
 | 🧭 | **The crypto quiz** | Only Yes moves to the next question. Not sure shows help. You can skip the wallet and play. |
+| 📖 | **Review DAO membership** | Joining publishes your wallet address, public key, display name and join date. |
+| 🔎 | **Check the public listing** | View membership without linking a wallet to this player. |
+| 🎭 | **Use my public nickname** | Joining publishes your wallet address, public key, display name and join date. |
+| ✍️ | **Join the DAO** | Review the public details before you sign. Signing moves no funds. |
+| 🪪 | **Use this membership** | Signing replaces the public display name with your choice below. |
+| 🚪 | **Leave the DAO** | Leaving removes the listing and the wallet links to accounts and shared games. Blockchain history remains public. |
 | 🔢 | **PIN** | A PIN is four digits, one in each square. At the fourth digit the game checks it by itself. |
 | 🖼️ | **Picture cards** | Tap a card to choose it; a tick shows your choice. Where you may pick several, they are numbered 1, 2, 3. |
 | 🟩 | **Next** | The green arrow goes to the next question. A padlock means this question still wants an answer: tap it and it says which. |
