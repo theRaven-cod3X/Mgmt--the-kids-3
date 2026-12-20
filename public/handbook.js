@@ -5,6 +5,7 @@
 // Use the same English keys as the controls. The app translates them and the Markdown guide stays in English.
 /** @typedef {{ key: string, icon: string, name: string, text: string }} HandbookItem one button and what it does */
 /** @typedef {{ id: string, art: string, title: string, pictures: string[], intro: string, items: HandbookItem[] }} HandbookChapter */
+const LOAD_PATTERN = 'Load this pattern in place of your drawing, then make a new prediction.';
 /** @type {HandbookChapter[]} */
 export const HANDBOOK = [
   { id: 'top', art: '🧭', title: 'Menu', pictures: [],
@@ -82,6 +83,9 @@ export const HANDBOOK = [
       { key: 'bar.zoom', icon: '＋', name: 'Zoom in', text: 'Enlarge the board to edit small squares.' },
       { key: 'bar.fit', icon: '▢', name: 'Fit board', text: 'Zoom out' },
       { key: 'bar.keys', icon: '⌨️', name: 'The board', text: 'Arrow keys move, Space switches a square, plus and minus zoom.' },
+      { key: 'practice.pip', icon: '🤖', name: 'Pip the Bot', text: LOAD_PATTERN },
+      { key: 'practice.still', icon: '▦', name: 'Still life', text: LOAD_PATTERN },
+      { key: 'practice.glider', icon: '↘', name: 'Glider on the loose', text: LOAD_PATTERN },
       { key: 'bar.prev', icon: '🟧', name: 'Previous level', text: 'The orange arrow on the left goes back one level. A game has three levels: two drawings and a prophecy.' },
       { key: 'bar.pad', icon: '⏯️', name: 'The round button', text: 'Play, pause or stop. On a drawing it says “Wake it up”: your drawing runs on its own, so you see what it does.' },
       { key: 'bar.next', icon: '🟩', name: 'Next level', text: 'The green arrow on the right goes on. A padlock means “not yet”: tap it and it tells you what to do first.' },

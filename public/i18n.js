@@ -2,6 +2,7 @@
 /** @type {Record<string, Record<string, string>>} each language's sentences, keyed by the English sentence */
 const WORDS = {
  "cs": {
+  "Load this pattern in place of your drawing, then make a new prediction.": "Nahraď svou kresbu tímto vzorem a zkus znovu předpovědět výsledek.",
   "Reading language": "Jazyk čtení",
   "No matching languages.": "Žádný jazyk neodpovídá hledání.",
   "Page language": "Jazyk stránky",
@@ -1212,6 +1213,7 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat s Pip Botem"
  },
  "sk": {
+  "Load this pattern in place of your drawing, then make a new prediction.": "Nahraď svoju kresbu týmto vzorom a skús znova predpovedať výsledok.",
   "Reading language": "Jazyk čítania",
   "No matching languages.": "Hľadaniu nezodpovedá žiadny jazyk.",
   "Page language": "Jazyk stránky",
@@ -2422,6 +2424,7 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat s Pip Botom"
  },
  "pl": {
+  "Load this pattern in place of your drawing, then make a new prediction.": "Zastąp swój rysunek tym wzorem, a potem ponownie przewidź wynik.",
   "Reading language": "Język czytania",
   "No matching languages.": "Nie znaleziono pasujących języków.",
   "Page language": "Język strony",
@@ -3632,6 +3635,7 @@ const WORDS = {
   "Chat with Pip the Bot": "Czat z Pip Botem"
  },
  "uk": {
+  "Load this pattern in place of your drawing, then make a new prediction.": "Заміни свій малюнок цим візерунком і зроби новий прогноз.",
   "Reading language": "Мова читання",
   "No matching languages.": "За цим запитом не знайдено жодної мови.",
   "Page language": "Мова сторінки",
@@ -4842,6 +4846,7 @@ const WORDS = {
   "Chat with Pip the Bot": "Чат із Піп-ботом"
  },
  "ru": {
+  "Load this pattern in place of your drawing, then make a new prediction.": "Замени свой рисунок этим узором и сделай новый прогноз.",
   "Reading language": "Язык чтения",
   "No matching languages.": "Подходящих языков не найдено.",
   "Page language": "Язык страницы",
@@ -6052,6 +6057,7 @@ const WORDS = {
   "Chat with Pip the Bot": "Чат с Пип-ботом"
  },
  "de": {
+  "Load this pattern in place of your drawing, then make a new prediction.": "Ersetze deine Zeichnung durch dieses Muster und gib dann einen neuen Tipp ab.",
   "Reading language": "Lesesprache",
   "No matching languages.": "Keine passenden Sprachen gefunden.",
   "Page language": "Sprache der Seite",
@@ -7262,6 +7268,7 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat mit Pip dem Bot"
  },
  "nl": {
+  "Load this pattern in place of your drawing, then make a new prediction.": "Vervang je tekening door dit patroon en doe dan een nieuwe voorspelling.",
   "Reading language": "Leestaal",
   "No matching languages.": "Geen overeenkomende talen gevonden.",
   "Page language": "Taal van de pagina",
@@ -8472,6 +8479,7 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat met Pip de Bot"
  },
  "da": {
+  "Load this pattern in place of your drawing, then make a new prediction.": "Indlæs dette mønster i stedet for din tegning, og kom så med en ny forudsigelse.",
   "Reading language": "Læsesprog",
   "No matching languages.": "Ingen sprog matcher søgningen.",
   "Page language": "Sidens sprog",
@@ -9682,6 +9690,7 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat med Pip Botten"
  },
  "sv": {
+  "Load this pattern in place of your drawing, then make a new prediction.": "Ladda in det här mönstret i stället för din teckning och gör sedan en ny förutsägelse.",
   "Reading language": "Lässpråk",
   "No matching languages.": "Inga språk matchar sökningen.",
   "Page language": "Sidans språk",
@@ -10892,6 +10901,7 @@ const WORDS = {
   "Chat with Pip the Bot": "Chatta med Pip Botten"
  },
  "es": {
+  "Load this pattern in place of your drawing, then make a new prediction.": "Carga este patrón en lugar de tu dibujo y haz una nueva predicción.",
   "Reading language": "Idioma de lectura",
   "No matching languages.": "No se encontró ningún idioma.",
   "Page language": "Idioma de la página",
@@ -12102,6 +12112,7 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat con Pip el Bot"
  },
  "fr": {
+  "Load this pattern in place of your drawing, then make a new prediction.": "Charge ce motif à la place de ton dessin, puis fais une nouvelle prédiction.",
   "Reading language": "Langue de lecture",
   "No matching languages.": "Aucune langue ne correspond à la recherche.",
   "Page language": "Langue de la page",
@@ -13312,6 +13323,7 @@ const WORDS = {
   "Chat with Pip the Bot": "Discuter avec Pip le Bot"
  },
  "it": {
+  "Load this pattern in place of your drawing, then make a new prediction.": "Carica questo motivo al posto del tuo disegno, poi fai una nuova previsione.",
   "Reading language": "Lingua di lettura",
   "No matching languages.": "Nessuna lingua corrisponde alla ricerca.",
   "Page language": "Lingua della pagina",
@@ -14522,6 +14534,7 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat con Pip il Bot"
  },
  "pt": {
+  "Load this pattern in place of your drawing, then make a new prediction.": "Carrega este padrão no lugar do teu desenho e depois faz uma nova previsão.",
   "Reading language": "Idioma de leitura",
   "No matching languages.": "Nenhum idioma corresponde à pesquisa.",
   "Page language": "Idioma da página",
@@ -15732,6 +15745,7 @@ const WORDS = {
   "Chat with Pip the Bot": "Conversar com o Pip, o Bot"
  },
  "zh": {
+  "Load this pattern in place of your drawing, then make a new prediction.": "用这个图案替换你画的图，然后重新预测。",
   "Reading language": "阅读语言",
   "No matching languages.": "没有匹配的语言。",
   "Page language": "页面语言",
@@ -16942,6 +16956,7 @@ const WORDS = {
   "Chat with Pip the Bot": "和机器人 Pip 聊天"
  },
  "ja": {
+  "Load this pattern in place of your drawing, then make a new prediction.": "描いた絵の代わりにこのパターンを読み込んで、もう一度予想しよう。",
   "Reading language": "本を読む言語",
   "No matching languages.": "該当する言語がありません。",
   "Page language": "ページの表示言語",
@@ -18152,6 +18167,7 @@ const WORDS = {
   "Chat with Pip the Bot": "ボットのピップとチャット"
  },
  "ar": {
+  "Load this pattern in place of your drawing, then make a new prediction.": "حمّل هذا النمط مكان رسمتك، ثم قدّم توقعًا جديدًا.",
   "Reading language": "لغة القراءة",
   "No matching languages.": "لا توجد لغات مطابقة.",
   "Page language": "لغة الصفحة",
@@ -19362,6 +19378,7 @@ const WORDS = {
   "Chat with Pip the Bot": "الدردشة مع بيب الروبوت"
  },
  "he": {
+  "Load this pattern in place of your drawing, then make a new prediction.": "טענו את הדפוס הזה במקום הציור שלכם, ואז תנו תחזית חדשה.",
   "Reading language": "שפת הקריאה",
   "No matching languages.": "לא נמצאו שפות מתאימות.",
   "Page language": "שפת הדף",
@@ -20572,6 +20589,7 @@ const WORDS = {
   "Chat with Pip the Bot": "צ׳אט עם פיפ הבוט"
  },
  "vi": {
+  "Load this pattern in place of your drawing, then make a new prediction.": "Thay hình bạn vẽ bằng mẫu này rồi dự đoán lại.",
   "Reading language": "Ngôn ngữ đọc sách",
   "No matching languages.": "Không có ngôn ngữ nào phù hợp.",
   "Page language": "Ngôn ngữ hiển thị trên trang",
@@ -21782,6 +21800,7 @@ const WORDS = {
   "Chat with Pip the Bot": "Trò chuyện với Pip Bot"
  },
  "id": {
+  "Load this pattern in place of your drawing, then make a new prediction.": "Ganti gambarmu dengan pola ini, lalu buat prediksi baru.",
   "Reading language": "Bahasa bacaan",
   "No matching languages.": "Tidak ada bahasa yang cocok.",
   "Page language": "Bahasa halaman",
@@ -22992,6 +23011,7 @@ const WORDS = {
   "Chat with Pip the Bot": "Ngobrol dengan Pip si Bot"
  },
  "tr": {
+  "Load this pattern in place of your drawing, then make a new prediction.": "Çiziminin yerine bu deseni yükle, sonra yeni bir tahminde bulun.",
   "Reading language": "Okuma dili",
   "No matching languages.": "Eşleşen dil bulunamadı.",
   "Page language": "Sayfanın dili",
@@ -24202,6 +24222,7 @@ const WORDS = {
   "Chat with Pip the Bot": "Pip Bot ile sohbet"
  },
  "el": {
+  "Load this pattern in place of your drawing, then make a new prediction.": "Φόρτωσε αυτό το μοτίβο στη θέση του σχεδίου σου και μετά κάνε μια νέα πρόβλεψη.",
   "Reading language": "Γλώσσα ανάγνωσης",
   "No matching languages.": "Δεν βρέθηκαν γλώσσες που να ταιριάζουν.",
   "Page language": "Γλώσσα σελίδας",
@@ -25412,6 +25433,7 @@ const WORDS = {
   "Chat with Pip the Bot": "Συνομιλία με τον Pip το Bot"
  },
  "ro": {
+  "Load this pattern in place of your drawing, then make a new prediction.": "Încarcă acest model în locul desenului tău, apoi fă o nouă predicție.",
   "Reading language": "Limba de lectură",
   "No matching languages.": "Nicio limbă nu corespunde căutării.",
   "Page language": "Limba paginii",
@@ -26622,6 +26644,7 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat cu Pip Botul"
  },
  "hu": {
+  "Load this pattern in place of your drawing, then make a new prediction.": "Cseréld le a rajzodat erre a mintára, majd tippelj újra.",
   "Reading language": "Olvasás nyelve",
   "No matching languages.": "Nincs találat a keresett nyelvre.",
   "Page language": "Az oldal nyelve",
@@ -27832,6 +27855,7 @@ const WORDS = {
   "Chat with Pip the Bot": "Csevegés Pippel, a bottal"
  },
  "fi": {
+  "Load this pattern in place of your drawing, then make a new prediction.": "Lataa tämä kuvio piirroksesi tilalle ja tee sitten uusi ennuste.",
   "Reading language": "Lukukieli",
   "No matching languages.": "Hakua vastaavia kieliä ei löytynyt.",
   "Page language": "Sivun kieli",
@@ -29042,6 +29066,7 @@ const WORDS = {
   "Chat with Pip the Bot": "Juttele Pip-botin kanssa"
  },
  "ko": {
+  "Load this pattern in place of your drawing, then make a new prediction.": "그려 놓은 그림 대신 이 패턴을 불러온 다음 다시 예측해 보세요.",
   "Reading language": "책을 읽을 언어",
   "No matching languages.": "일치하는 언어가 없어요.",
   "Page language": "페이지 표시 언어",
@@ -30252,6 +30277,7 @@ const WORDS = {
   "Chat with Pip the Bot": "봇 핍과 채팅"
  },
  "hi": {
+  "Load this pattern in place of your drawing, then make a new prediction.": "अपने चित्र की जगह यह पैटर्न लोड करें, फिर नया अनुमान लगाएँ।",
   "Reading language": "पढ़ने की भाषा",
   "No matching languages.": "आपकी खोज से मेल खाती कोई भाषा नहीं मिली।",
   "Page language": "पेज की भाषा",
@@ -31462,6 +31488,7 @@ const WORDS = {
   "Chat with Pip the Bot": "पिप बॉट से चैट"
  },
  "bn": {
+  "Load this pattern in place of your drawing, then make a new prediction.": "আপনার আঁকা ছবির জায়গায় এই নকশাটি লোড করুন, তারপর নতুন করে অনুমান করুন।",
   "Reading language": "পড়ার ভাষা",
   "No matching languages.": "আপনার অনুসন্ধানের সঙ্গে মেলে এমন কোনো ভাষা পাওয়া যায়নি।",
   "Page language": "পাতার ভাষা",
@@ -32672,6 +32699,7 @@ const WORDS = {
   "Chat with Pip the Bot": "পিপ বটের সঙ্গে চ্যাট"
  },
  "sw": {
+  "Load this pattern in place of your drawing, then make a new prediction.": "Pakia ruwaza hii badala ya mchoro wako, kisha toa utabiri mpya.",
   "Reading language": "Lugha ya kusoma",
   "No matching languages.": "Hakuna lugha inayolingana na utafutaji wako.",
   "Page language": "Lugha ya ukurasa",
@@ -33882,6 +33910,7 @@ const WORDS = {
   "Chat with Pip the Bot": "Ongea na Pip Roboti"
  },
  "no": {
+  "Load this pattern in place of your drawing, then make a new prediction.": "Last inn dette mønsteret i stedet for tegningen din, og kom så med en ny spådom.",
   "Reading language": "Lesespråk",
   "No matching languages.": "Ingen språk passer til søket.",
   "Page language": "Språk på siden",
@@ -35092,6 +35121,7 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat med Pip Boten"
  },
  "tl": {
+  "Load this pattern in place of your drawing, then make a new prediction.": "Ipalit ang pattern na ito sa iginuhit mo, saka hulaan ulit ang mangyayari.",
   "Reading language": "Wika sa pagbabasa",
   "No matching languages.": "Walang katugmang wika.",
   "Page language": "Wika ng pahina",
@@ -36302,6 +36332,7 @@ const WORDS = {
   "Chat with Pip the Bot": "Makipag-chat kay Pip na Bot"
  },
  "th": {
+  "Load this pattern in place of your drawing, then make a new prediction.": "ใช้รูปแบบนี้แทนภาพที่วาดไว้ แล้วลองทายอีกครั้ง",
   "Reading language": "ภาษาที่ใช้อ่านหนังสือ",
   "No matching languages.": "ไม่พบภาษาที่ตรงกัน",
   "Page language": "ภาษาที่แสดงบนหน้าเว็บ",
@@ -37512,6 +37543,7 @@ const WORDS = {
   "Chat with Pip the Bot": "แชตกับ Pip บอท"
  },
  "fa": {
+  "Load this pattern in place of your drawing, then make a new prediction.": "این الگو را به جای نقاشی‌ات بارگذاری کن، سپس دوباره پیش‌بینی کن.",
   "Reading language": "زبان مطالعه",
   "No matching languages.": "زبانی مطابق با جست‌وجوی شما پیدا نشد.",
   "Page language": "زبان صفحه",
@@ -38722,6 +38754,7 @@ const WORDS = {
   "Chat with Pip the Bot": "گفت‌وگو با پیپ ربات"
  },
  "ur": {
+  "Load this pattern in place of your drawing, then make a new prediction.": "اپنی ڈرائنگ کی جگہ یہ نمونہ لوڈ کریں، پھر نیا اندازہ لگائیں۔",
   "Reading language": "پڑھنے کی زبان",
   "No matching languages.": "آپ کی تلاش سے ملتی ہوئی کوئی زبان نہیں ملی۔",
   "Page language": "صفحے کی زبان",
@@ -39932,6 +39965,7 @@ const WORDS = {
   "Chat with Pip the Bot": "پِپ بوٹ سے چیٹ"
  },
  "ms": {
+  "Load this pattern in place of your drawing, then make a new prediction.": "Gantikan lukisan anda dengan corak ini, kemudian buat ramalan baharu.",
   "Reading language": "Bahasa bacaan",
   "No matching languages.": "Tiada bahasa yang sepadan.",
   "Page language": "Bahasa halaman",

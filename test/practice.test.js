@@ -101,6 +101,6 @@ test('starter patterns stay editable and fast-forward uses the same generation r
 
 test('practice has no profile, persistence or network dependencies', () => {
   const source = readFileSync(new URL('../public/practice.js', import.meta.url), 'utf8');
-  assert.deepEqual([...source.matchAll(/from '([^']+)'/g)].map((m) => m[1]), ['./life.js', './i18n.js']);
+  assert.deepEqual([...source.matchAll(/from '([^']+)'/g)].map((m) => m[1]), ['./life.js', './i18n.js', './handbook.js']);
   assert.doesNotMatch(source, /localStorage|sessionStorage|indexedDB|document\.cookie|fetch\(|sendBeacon|XMLHttpRequest|WebSocket/);
 });
