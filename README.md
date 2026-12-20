@@ -316,6 +316,8 @@ Imagine Pip can’t find the way home. Draw a sign. Can someone beside you guess
 
 ## 🤓 For geeks: three commands
 
+**Adult community** · [DAO hub](public/dao.html) · [Project READMEs](public/project-guides.html) · [Wiki setup and editing](deploy/COMMUNITY.md#editable-project-library). The local guides work before the live community opens.
+
 **Adult contributors** · You need [Node.js](https://nodejs.org) 22.13 or newer. Nothing else to install.
 
 ```bash

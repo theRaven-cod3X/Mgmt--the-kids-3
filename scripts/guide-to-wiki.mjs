@@ -20,6 +20,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { pagesHash, toImportXml } from './charter-to-wiki.mjs';
+import { projectPages } from './project-to-wiki.mjs';
 import { SEATS } from '../public/governance.js';
 import { ROOMS } from '../public/rooms.js';
 import { REPO_URL } from '../public/config.js';
@@ -193,6 +194,8 @@ export function guidePages(html, options = {}) {
     '== The Charter and the community ==',
     `* [[Charter]]: the DAO's constitution, one page per Part.`,
     `* [[${ROOMS_PAGE}]]: a room on the forum for each of the Senate's 27 seats.`,
+    '* [[Project|Project library]] · Community editions of the public GitHub READMEs, organised by topic.',
+    `* [https://${game}/dao.html DAO hub] · Assembly, Senate, treasury and membership.`,
     `* [[Players]]: pages that the players write themselves. Sign in with your game account to write.`,
     `* [https://${game} The game] (18+), [https://${forum} the forum].`,
   ]) });
@@ -215,11 +218,12 @@ export function openPages() {
   const ask = "''Anyone signed in with a game account can change this page. Write in your own words; leave out anything personal about yourself or anyone else.''";
   return [
     { title: 'Players', text: tidy([ask, '', 'The pages the players write: what they learned, found and would like to explain better than the guide does.', '',
-      '* [[Players/Tips for prophecies]]', '* [[Players/Patterns we found]]', '* [[Players/Translations]]', '* [[Players/Questions]]', '', '[[Category:Players]]']) },
+      '* [[Project|Project library]]', '* [[Players/Tips for prophecies]]', '* [[Players/Patterns we found]]', '* [[Players/Translations]]', '* [[Players/Questions]]', '', '[[Category:Players]]']) },
     { title: 'Players/Tips for prophecies', text: tidy([ask, '', 'How do you tell, before you wake a world up, whether life will go on? Add what works for you, with a small drawing if you can.', '', '== Tips ==', '* ', '', '[[Category:Players]]']) },
     { title: 'Players/Patterns we found', text: tidy([ask, '', 'Still lifes, oscillators, gliders and stranger things that turned up in your worlds. Give each a name, say how many generations it takes, and link the world in the gallery if you shared it.', '', '{| class="wikitable"', '! Name !! Kind !! Period !! Found in', '|-', '| || || ||', '|}', '', '[[Category:Players]]']) },
     { title: 'Players/Translations', text: tidy([ask, '', 'The game speaks 35 languages, translated by machines for now. Write down a sentence that reads wrong in yours, and how it should read.', '', '{| class="wikitable"', '! Language !! What the game says !! What it should say', '|-', '| || ||', '|}', '', '[[Category:Players]]']) },
     { title: 'Players/Questions', text: tidy([ask, '', 'Questions the guide does not answer yet. Someone who knows answers below; when an answer settles, it can move into the guide through the forum.', '', '[[Category:Players]]']) },
+    ...projectPages(),
     // The name MediaWiki shows for the group the game puts DAO members in (only those who said so when signing in).
     { title: 'MediaWiki:Group-dao-member', text: 'DAO members' },
     { title: 'MediaWiki:Group-dao-member-member', text: 'DAO member' },

@@ -236,6 +236,29 @@ Like the Charter, they are imported when the text changed and protected: change 
 The members' pages, *Players* and a few below it (*Tips for prophecies*, *Patterns we found*, *Translations*,
 *Questions*), are written once, only when missing, and never protected: they belong to the people who write them.
 
+### Editable project library
+
+The protected Main Page links to **Project**. The first wiki setup creates the index
+and 17 editable articles in four topics. Signed-in adults can edit these pages
+without a DAO badge. Wiki edits remain in MediaWiki history. Each article links
+to the current GitHub README and to a separate GitHub edit proposal. There is
+no write-through between services.
+
+Run `node scripts/guide-to-wiki.mjs --open-out DIRECTORY` in a reviewed release
+to inspect the titles and numbered article bodies offline. Only missing pages are
+seeded. MediaWiki 1.43 also checks `--createonly` when writing. Keep the existing
+guide and Charter protections. Verify the library with a signed-in test reader and
+check that a second run preserves an edited paragraph before opening either service.
+
+The explicit reading list lives in `public/project-articles.js`. It includes the
+game’s public READMEs and a reviewed, offline copy of The-forum’s public README.
+To update the latter, compare its public main revision, replace
+`scripts/wiki-sources/forum.txt` and review the pinned revision and digest in
+`scripts/project-to-wiki.mjs` together. Existing articles are reconciled manually
+using page history and the source link. Never import a private repository or
+a working directory by discovery. Images become captions and contact details are
+omitted. Unrecognised Markdown may remain plain text.
+
 ## Erasing an account
 
 When a player erases their game account, the game also anonymises their forum account (`server/forum-erase.js`):
