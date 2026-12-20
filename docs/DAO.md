@@ -158,6 +158,33 @@ A timelock holds 51%. A vesting contract holds 49% across Grab (9.8%), Take (29.
 
 [Verify the wallet roles](WALLETS.md) · [Run the contract rehearsal](../contracts/README.md) · [Reconcile the bridge](../bridge/README.md) · [Read token policy](TOKENOMICS.md)
 
+### Try an Assembly appeal
+
+After the three jury predictions, choose **Try an Assembly appeal**.
+The [practice game](../public/jury-appeal.js) treats the appeal as an
+ordinary members’ initiative. The motion would change one contested
+story to True. It does not challenge a promise of Part I.
+
+The fictional Assembly has 203 members. It needs 10 endorsements to
+open this initiative. One new member, one member with six play days
+and one sleeping member count among the 203. The voting electorate has
+200 members, so 20 ballots meet the turnout threshold.
+
+| For | Against | Abstain | What happens |
+| ---: | ---: | ---: | --- |
+| 10 | 9 | 1 | All 20 count for turnout. Ten of the 19 decisive votes support the change. |
+| 10 | 10 | 0 | Turnout is sufficient. A tie leaves the verdict contested. |
+| 10 | 9 | 0 | Only 19 take part. The verdict stays contested. |
+
+These are three alternative results for the same motion. Day 0 is
+submission. Voting opens on day 21 and ends on day 35. In the first
+example the new verdict takes effect on day 38 after the ordinary wait.
+The two unsuccessful attempts end at the count on day 35.
+The original verdict remains in the history. The example world’s rank
+rises from 147 to 152 because True earns 10 story points and Contested
+earns 5. The board keeps all three revisions. Your predictions have no
+effect on that calculation. No appeal is filed.
+
 ## Review the difference between design and implementation
 
 The draft’s founding language discusses the Founder holding an admin key. The five-contract trial makes the timelock the wasm admin from the start. Treat the choice of custody and the scope of any emergency authority as an explicit review decision. Keep the signed text intact until the appropriate process approves an edition.

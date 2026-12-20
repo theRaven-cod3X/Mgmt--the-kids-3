@@ -168,6 +168,8 @@ Only the worlds you share go to the public gallery.
 | ✦ | **Pip’s world jury** | Predict three verdicts and preview a world NFT. No wallet needed. |
 | 🖼️ | **Save a practice card** | The card shows the mosaic and your score. Anyone with the picture can see both. Nothing is uploaded. |
 | ✓ | **Verdict** | Choose a verdict, then press Play. |
+| ⚖ | **Try an Assembly appeal** | Predict three votes on the same story. Your practice card stays the same. |
+| ✓ | **Does the proposal pass?** | Choose an outcome, then press Play. |
 | 🔗 | **Check the links** | Check the fingerprints on this device. Nothing is sent. |
 | 🚪 | **Boards from the whole world** | For players who register and agree to share their games. |
 

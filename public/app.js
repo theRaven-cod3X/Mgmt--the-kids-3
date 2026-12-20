@@ -27,7 +27,8 @@ import { api } from './api.js';
 import { WALLET_WORDS, walletReady, walletQuestion, answerWalletQuestion } from './wallet-quiz.js';
 import { collection } from './collection.js';
 import { juryGame, practiceFrames } from './jury.js';
-import { juryView } from './jury-view.js';
+import { juryView, appealView } from './jury-view.js';
+import { appealGame } from './jury-appeal.js';
 import { membershipView } from './membership-view.js';
 import { availableWallets, connectWallet, shortAddress, WALLETS } from './wallet.js';
 import { isCosmosAddress } from './bech32.js';
@@ -1586,7 +1587,8 @@ function choosePlayer() {
 // This exercise belongs to the current visit. No IDs, answers or selected
 // worlds in history entries, URLs, local preferences or requests.
 /** @typedef {'games' | 'wallet' | 'players' | 'play'} JuryDoor */
-/** @type {{ owner: Player, backTo: JuryDoor, origin: number | null, match: ReturnType<typeof juryGame> } | null} */
+/** @type {{ owner: Player, backTo: JuryDoor, origin: number | null, match: ReturnType<typeof juryGame>,
+ * appeal?: ReturnType<typeof appealGame> } | null} */
 let juryVisit = null;
 
 /** @param {Player} me @param {JuryDoor} backTo @param {GameRecord} [record] */
@@ -1721,7 +1723,7 @@ const pages = {
     const me = unlockedPlayer();
     if (!me || !walletReady(me) || youngDoor) return pages.games();
     if (!juryVisit || juryVisit.owner !== me) juryVisit = { owner: me, backTo: 'games', origin: null, match: juryGame() };
-    const visit = juryVisit, { match, backTo } = visit;
+    const visit = juryVisit, { match, backTo, appeal } = visit;
     const scene = match.read(), games = me.games;
     const current = () => juryVisit === visit && visit.match === match && unlockedPlayer() === me && walletReady(me) &&
       !youngDoor && (scene.example || games === me.games);
@@ -1729,7 +1731,45 @@ const pages = {
     window.addEventListener('storage', onChange);
     disposePage = () => window.removeEventListener('storage', onChange);
     let leaving = false;
-    const live = () => !leaving && current() && currentRoute() === 'jury' && page.isConnected && scene.page === match.page;
+    /** @type {HTMLElement} */
+    let page;
+    const live = () => !leaving && current() && currentRoute() === 'jury' && page.isConnected &&
+      scene.page === match.page && visit.appeal === appeal;
+    if (appeal && scene.complete) {
+      const state = appeal.read(), done = !!state.outcome && state.round + 1 === state.total;
+      const finish = () => {
+        if (!live()) return;
+        leaving = true;
+        visit.appeal = null;
+        turn(() => {
+          render();
+          if (current() && currentRoute() === 'jury') focusJuryControl(view.querySelector('.jury-appeal'));
+        });
+      };
+      const advance = () => {
+        if (!live()) return;
+        if (state.outcome ? !appeal.next(state.round) : !appeal.reveal(state.round)) return;
+        leaving = true;
+        if (!state.outcome) {
+          const result = appeal.read();
+          sound.verdict(result.choice === result.outcome);
+        }
+        turnPage();
+      };
+      const steps = () => stepBar({
+        back: finish, backWhere: plain('Pip’s world jury'), next: done ? finish : advance,
+        locked: !state.outcome && !appeal.read().choice ? plain(handbookText('world.outcome')) : '',
+        nextLabel: done ? plain('Done') : state.outcome ? plain('Next') : plain('Play'),
+        nextIcon: done ? 'check' : state.outcome ? 'next' : 'play',
+      });
+      page = appealView(scene, state, choice => {
+        if (!live() || !appeal.choose(state.round, choice)) return;
+        sound.tap(state.round, state.total);
+        steps(); chrome('jury');
+      });
+      steps();
+      return page;
+    }
     /** @param {1 | -1} direction */
     function move(direction) {
       if (!live()) return;
@@ -1754,13 +1794,20 @@ const pages = {
       nextLabel: scene.complete ? t('Done') : scene.revealed ? t('Next') : t('Play'),
       nextIcon: scene.complete ? 'check' : scene.revealed ? 'next' : 'play',
     });
-    const page = juryView(match, scene, choice => {
+    page = juryView(match, scene, choice => {
       if (!live() || !match.choose(choice)) return;
       sound.tap(scene.round, scene.total);
       bar(); chrome('jury');
     }, () => {
       if (!live()) return;
       visit.match = juryGame(scene.example ? null : scene.frames);
+      turnPage();
+    }, () => {
+      if (!live() || !scene.complete) return;
+      const practice = appealGame(scene);
+      if (!practice) return;
+      leaving = true;
+      visit.appeal = practice;
       turnPage();
     });
     bar();
@@ -3822,6 +3869,12 @@ function turn(draw) {
   moving.ready.catch(() => {}); // a turn overtaken by the next one is not an error
   moving.finished.catch(() => {}).then(() => { if (mine === turns) delete document.documentElement.dataset.turn; });
 }
+/** @param {Element | null} control */
+function focusJuryControl(control) {
+  if (!(control instanceof HTMLElement) || !control.isConnected) return;
+  control.focus({ preventScroll: true });
+  control.scrollIntoView({ block: 'nearest' });
+}
 // A new page, the next question on the same page, or the next round: draw it, start at its top (or where its reader
 // left it, `at`), and give the keyboard to its first field when it has one (the four squares, the nickname),
 // otherwise to the page itself so it is read from the start.
@@ -3894,11 +3947,7 @@ function render() {
   if (behindPicker && view.firstElementChild !== behindPicker) view.firstElementChild?.replaceWith(page);
   else view.replaceChildren(page);
   if (returning) requestAnimationFrame(() => {
-    const control = page.querySelector('.jury-open');
-    if (control instanceof HTMLElement && control.isConnected && me === unlockedPlayer()) {
-      control.focus({ preventScroll: true });
-      control.scrollIntoView({ block: 'nearest' });
-    }
+    if (me === unlockedPlayer()) focusJuryControl(page.querySelector('.jury-open'));
   });
   if (guideOnArrival) {
     guideOnArrival = false;

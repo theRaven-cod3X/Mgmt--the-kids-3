@@ -143,12 +143,52 @@
 .jury-history code { font-size: .9rem; text-align: left; }
 .jury .btn, .btn.jury-open { white-space: normal; max-inline-size: 100%; padding: .6rem .9rem; overflow-wrap: anywhere; }
 .jury .jury-replay { justify-self: start; }
+.appeal-invite {
+  display: grid; justify-items: start; gap: .55rem;
+  padding: .85rem; background: var(--marble);
+  border: 1px solid var(--line); border-inline-start: .3rem solid var(--sea); border-radius: 1rem;
+}
+.appeal-invite .btn { background: #19294e; color: #ffdf97; }
+.appeal-invite .btn::before { content: '⚖' / ''; margin-inline-end: .45rem; }
+.appeal .appeal-clock {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px;
+  border-block-start: 1px solid #536791; background: #536791; text-align: start;
+}
+.appeal-clock > div { background: #172548; padding: .55rem .85rem; }
+.appeal-clock dt { color: #dae6ff; font-size: .94rem; }
+.appeal-clock dd { color: #fff; font-weight: 850; font-variant-numeric: tabular-nums; }
+.appeal-clock div:last-child dd { color: #8dffdd; }
+.appeal-clock div:nth-child(3):last-child { grid-column: 1 / -1; }
+.appeal .jury-choices { grid-template-columns: repeat(3, minmax(0,1fr)); }
+.appeal .jury-seats:has(:nth-child(19):last-child)::after {
+  content: ''; border: 2px dashed var(--muted); border-radius: 40%;
+}
+.appeal.revealed .jury-seats .unsure { box-shadow: inset 0 0 0 2px #ffc455; }
+.appeal-effect {
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: .4rem 1rem;
+  padding: .85em 1em; background: #172548; color: #fff; border-radius: 1em; line-height: 1.3;
+}
+.appeal-effect bdi { color: #8dffdd; font-weight: 800; }
+.appeal-effect p { flex-basis: 100%; color: #ffdf97; }
+.slow .appeal-clock dt { font-size: 1.08rem; }
 .jury-thumb { flex: none; width: 2rem; height: 2rem; border-radius: .4rem; image-rendering: pixelated; }
 .btn.jury-open { gap: .5rem; }
 .btn.jury-open::before { content: '✦' / ''; color: var(--sea); }
 .jury-entry { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
 .jury-entry .soft { font-size: 1rem; }
 @media (max-width: 760px) {
+  .appeal h1 { gap: .1rem .75rem; }
+  .appeal h1 > span:first-child { font-size: 1.2rem; }
+  .appeal .jury-card { display: grid; grid-template-columns: minmax(0, 33%) minmax(0, 1fr); align-items: center; }
+  .appeal .jury-picture { margin: .45rem; border-radius: .6rem; }
+  .appeal .jury-art { height: auto; }
+  .appeal .jury-card figcaption { text-align: start; padding: .6rem .5rem; }
+  .appeal .appeal-clock { grid-column: 1 / -1; }
+  .appeal-clock > div { padding: .3rem .6rem; }
+  .appeal-clock dt { font-size: .88rem; }
+  .appeal-effect { padding: .55em .75em; gap: .18rem .8rem; }
+  .appeal.revealed .appeal-clock { display: none; }
+  .appeal .jury-choices { padding-bottom: .3rem; }
   #view > .jury { width: min(100%, 28rem); gap: .58rem; }
   .jury-grid { grid-template-columns: minmax(0, 1fr); gap: .93rem; }
   .jury-name { display: none; }
@@ -170,6 +210,8 @@
   .jury-private { padding-block-end: 0; border: 0; }
 }
 @media (max-width: 365px) {
+  .appeal .jury-choices { grid-template-columns: 1fr; }
+  .appeal .jury-choices label { flex-direction: row; }
   .jury-tally { padding-inline: .5rem; gap: .68rem; }
   .jury-seats span { font-size: .85rem; }
 }
@@ -178,6 +220,12 @@
 @media (prefers-reduced-motion: no-preference) {
   :root:not(.slow) body:not(.slow) .jury-myth { animation: jury-appear .24s ease-out; transform-origin: 50% 70%; }
   :root:not(.slow) body:not(.slow) .jury.revealed .jury-pip { animation: jury-hop .24s ease-out; }
+  :root:not(.slow) body:not(.slow) .appeal .jury-seats span { animation: count-seat .22s ease-out backwards; }
+  :root:not(.slow) body:not(.slow) .appeal .jury-seats span:nth-child(n+6) { animation-delay: .04s; }
+  :root:not(.slow) body:not(.slow) .appeal .jury-seats span:nth-child(n+11) { animation-delay: .08s; }
+  :root:not(.slow) body:not(.slow) .appeal .jury-seats span:nth-child(n+16) { animation-delay: .12s; }
+  :root:not(.slow) body:not(.slow) .appeal-effect { animation: jury-appear .28s ease-out; }
+  @keyframes count-seat { from { opacity: .6; transform: scale(.72); } }
   @keyframes jury-appear { from { opacity: .4; transform: translateY(6px) scale(.96); } }
   @keyframes jury-hop { 50% { transform: translateY(-7px); } }
 }
