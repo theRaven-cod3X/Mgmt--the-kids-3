@@ -239,7 +239,7 @@ The members' pages, *Players* and a few below it (*Tips for prophecies*, *Patter
 ### Editable project library
 
 The protected Main Page links to **Project**. The first wiki setup creates the index
-and 17 editable articles in four topics. Signed-in adults can edit these pages
+and 18 editable articles in four topics. Signed-in adults can edit these pages
 without a DAO badge. Wiki edits remain in MediaWiki history. Each article links
 to the current GitHub README and to a separate GitHub edit proposal. There is
 no write-through between services.
