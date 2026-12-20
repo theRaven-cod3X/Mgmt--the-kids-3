@@ -18,7 +18,7 @@ test('loading and retry are available in every language even when the main catal
 });
 
 // A fresh browser with another application on the same origin. No network or browser dependency.
-const previous = ['violent-night-v10', 'violet-night-v14', 'violet-night-v24', 'violet-night-v25', 'violet-night-v26', 'violet-night-v27', 'violet-night-v28', 'violet-night-v29', 'violet-night-v30', 'violet-night-v31', 'violet-night-v32', 'violet-night-v33', 'violet-night-v34', 'violet-night-v35', 'violet-night-v36', 'violet-night-v37', 'violet-night-v38', 'violet-night-v39', 'violet-night-v40', 'violet-night-v41', 'violet-night-v42', 'violet-night-v43', 'violet-night-v44'];
+const previous = ['violent-night-v10', 'violet-night-v14', 'violet-night-v24', 'violet-night-v25', 'violet-night-v26', 'violet-night-v27', 'violet-night-v28', 'violet-night-v29', 'violet-night-v30', 'violet-night-v31', 'violet-night-v32', 'violet-night-v33', 'violet-night-v34', 'violet-night-v35', 'violet-night-v36', 'violet-night-v37', 'violet-night-v38', 'violet-night-v39', 'violet-night-v40', 'violet-night-v41', 'violet-night-v42', 'violet-night-v43', 'violet-night-v44', 'violet-night-v45'];
 function worker() {
   const handlers = {}, entries = new Map(), removed = [];
   let active = false;

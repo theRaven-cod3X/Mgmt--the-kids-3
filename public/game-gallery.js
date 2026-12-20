@@ -29,7 +29,7 @@ export function gameLinks(me, page, choose, register) {
   /** @param {keyof typeof signs} id @param {string} label @param {string} href @param {()=>void} [onclick] */
   const item = (id, label, href, onclick) => el(href ? 'a' : 'button', { type: href ? null : 'button', href: href || null, onclick: onclick || null },
     [icon(id), el('span', { text: label })]);
-  return el('nav', { class: 'game-links', 'aria-label': t('The community') }, [
+  const links = el('nav', { class: 'game-links tw:grid tw:grid-cols-2 tw:gap-2 tw:items-stretch tw:min-w-0', 'aria-label': t('The community') }, [
     page === 'gallery' ? item('games', t('Pip’s games'), '#games') : item('gallery', t('Gallery'), '#gallery'),
     page === 'profile' ? null : me ? item('players', t('Your player'), '#players') : item('players', t('Choose player'), '', choose),
     !me ? item('new', t('New player'), '#new') : !reusableSession(me) ? item('login', t('Sign in or register'), '#wallet', register) : null,
@@ -37,6 +37,9 @@ export function gameLinks(me, page, choose, register) {
     me ? item('invite', t('Invite'), '#invite') : null,
     item('scores', t('Leaderboard'), '#leaderboard'),
   ]);
+  const count = links.childElementCount;
+  links.classList.add(count === 6 ? 'tw:md:grid-cols-6' : count === 5 ? 'tw:md:grid-cols-5' : 'tw:sm:grid-cols-4');
+  return links;
 }
 
 const friendNotice = () => plain('Friends are public player numbers you save on this device. Nobody is notified.');
@@ -110,7 +113,7 @@ export function gameGallery({ me, invite, links, detail, reset, stopTile, tile, 
     el('option', { value: 'generations', text: t('Most generations') }),
   ]));
   const more = /** @type {HTMLButtonElement} */ (el('button', { type: 'button', class: 'btn gallery-more', onclick: () => read(false) }));
-  const tabs = el('div', { class: 'gallery-tabs', role: 'group', 'aria-label': t('Show games from') });
+  const tabs = el('div', { class: 'gallery-tabs tw:grid tw:grid-cols-2 tw:md:grid-cols-4 tw:gap-1.5', role: 'group', 'aria-label': t('Show games from') });
   for (const key of /** @type {Scope[]} */ (Object.keys(options))) {
     tabs.append(el('button', {
       type: 'button', 'data-scope': key, onclick: () => {
@@ -130,7 +133,7 @@ export function gameGallery({ me, invite, links, detail, reset, stopTile, tile, 
     return btn;
   }
   const filters = el('div', { class: 'filters gallery-tools' }, [
-    tabs, el('div', { class: 'gallery-sources', role: 'group', 'aria-label': t('Filters') }, [
+    tabs, el('div', { class: 'gallery-sources tw:grid tw:grid-cols-3 tw:gap-2 tw:items-stretch', role: 'group', 'aria-label': t('Filters') }, [
       source('device', t('This device')), source('public', t('Public profile')), source('crypto', t('Crypto profile')),
       el('label', {}, [el('span', { text: t('Sort loaded games') }), sort])
     ])
@@ -243,7 +246,7 @@ export function gameGallery({ me, invite, links, detail, reset, stopTile, tile, 
     note.focus();
   }
   const page = el('div', { class: 'column game-gallery' }, [
-    el('header', { class: 'gallery-head' }, [el('div', {}, [el('p', { class: 'kicker', text: t('The Game of Life') }), el('h1', { text: t('Gallery') })]), links]),
+    el('header', { class: 'gallery-head tw:grid tw:items-center tw:gap-3 tw:sm:gap-4' }, [el('div', {}, [el('p', { class: 'kicker', text: t('The Game of Life') }), el('h1', { text: t('Gallery') })]), links]),
     invitation, filters, detail, note, grid, empty, more,
   ]);
   read(true);

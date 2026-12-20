@@ -10,6 +10,7 @@ const read = (file) => readFileSync(new URL('../public/' + file, import.meta.url
 test('changing audience inside the game keeps the topic without carrying player data', () => {
   for (const [age, site] of [['kids', 'malign.me'], ['teens', 'malign.tech']]) {
     assert.equal(youthDestination('inbox', age), `https://${site}/${age}-talk.html`);
+    assert.equal(youthDestination('stations', age), 'https://' + site + (age === 'kids' ? '/#seeds-title' : '/#stations-title'));
     assert.equal(youthDestination('donate', age), `https://shop.${site}`);
     for (const route of ['play', 'wallet', 'invite', 'players', 'unknown', 'constructor']) {
       assert.equal(youthDestination(route, age), `https://${site}`);

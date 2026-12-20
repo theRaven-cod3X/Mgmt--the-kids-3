@@ -57,19 +57,20 @@
 
 /* One featured world. The seven numbered games below it share their art with the film. */
 main#view.view-games { padding: 0; scrollbar-gutter: auto; }
+/* This shelf has no floating board controls. Both arrows live in the footer. */
+main#view.view-games::after { content: none; }
 #view .column.games-hub { max-width: none; padding: 0 0 1.6em; gap: clamp(18px,3vw,34px); }
 .games-sky {
   color: #fff9ec; background: radial-gradient(ellipse at 38% 0,#383161,transparent 65%), #141635;
-  padding: clamp(15px, 2vw, 26px) max(4vw,calc((100vw - 1100px)/2)) 8px;
+  padding: clamp(15px, 2vw, 26px) var(--edge) 8px;
   overflow-wrap: anywhere;
 }
 .games-heading { display: flex; align-items: center; gap: 12px; }
 .games-pip { width: clamp(40px,4.6vw,58px); flex: none; }
 .games-pip svg { display: block; width: 100%; }
 #view .games-heading h1 { margin: 0; color: #fff3d4; font: 500 clamp(2.1rem,4vw,3rem)/1.1 Georgia,serif; letter-spacing: -.03em; }
-.scene-shelf { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: 12px; margin: 18px auto 14px; }
 .scene-card {
-  display: grid; gap: .38em; min-width: 0; overflow: hidden;
+  overflow: hidden;
   cursor: pointer; touch-action: manipulation; text-align: start; font: inherit; color: #fff; line-height: 1.23;
   position: relative; border-radius: 20px; border: 1px solid #8383b8; padding: 0;
   box-shadow: inset 0 1px 0 #ffffff17, 0 4px 0 #0c0c289e;
@@ -80,38 +81,39 @@ main#view.view-games { padding: 0; scrollbar-gutter: auto; }
 }
 .scene-card-title { font-weight: 750; text-wrap: balance; hyphens: auto; }
 .scene-feature {
-  grid-column: 1 / -1; grid-template-columns: 1.25fr 1fr; align-items: center;
-  background: radial-gradient(ellipse at 80% 130%, #237585, transparent 62%),
-              radial-gradient(circle at 75% 0, #404292, transparent 41%), #18234a;
+  grid-template-columns: minmax(0,1.25fr) minmax(0,1fr);
+  background: radial-gradient(ellipse at var(--board-x, 78%) 130%, #237585, transparent 62%),
+              radial-gradient(circle at var(--board-x, 78%) 0, #404292, transparent 41%), #18234a;
   border-color: #87cbd1; border-radius: 26px;
 }
+[dir=rtl] .scene-feature { --board-x: 22%; }
 .scene-feature::before, .scene-small .scene-badge::before {
   content: ''; position: absolute; inset: 0; pointer-events: none;
   background: radial-gradient(circle,#ffefbb 1px, transparent 1.5px) 7px 5px / 89px 62px,
               radial-gradient(circle,#d1d6ff99 1px, transparent 1.4px) 20px 34px / 52px 63px;
 }
-.scene-feature::before { inset-inline-start: 52%; }
-.scene-story { position: relative; display: grid; justify-items: start; gap: .5em; padding: clamp(18px,2.4vw,30px); padding-inline-end: 0; }
+.scene-feature::before { inset-inline-start: 56%; }
+.scene-story { position: relative; padding: clamp(14px,2.4vw,30px); padding-inline-end: 0; }
+.scene-story > * { min-width: 0; hyphens: auto; }
 .scene-feature .scene-card-title { color: #fff9e9; font: 500 clamp(2rem,4vw,3.55rem)/1.06 Georgia,serif; letter-spacing: -.035em; }
 .scene-feature .scene-card-number::before { content: '✦' / ''; margin-inline-end: .48em; }
-.scene-question { color: #e2e8fc; line-height: 1.3; }
+.scene-question { color: #e2e8fc; line-height: 1.3; text-wrap: balance; }
 .scene-go {
-  display: flex; align-items: center; justify-content: center; font-weight: 850;
-  gap: .65em; color: #132048; min-width: min(8em,100%); background: #ffdc92;
-  border-radius: 2em; box-shadow: 0 3px 0 #945133; padding: .6em 1.4em; margin-top: .35em;
+  gap: .6em; color: #132048; min-width: min(8em,100%); background: #ffdc92;
+  font-weight: 850; text-align: center; min-height: 44px;
+  border-radius: 2em; box-shadow: 0 3px 0 #945133; padding: .56em min(1.4em,10%); margin-top: .25em;
 }
 .scene-go::before, .scene-small .scene-card-number::after {
   content: '' / ''; width: 0; height: 0; border-inline-start: .55em solid; border-block: .35em solid transparent;
 }
-.scene-world { display: block; justify-self: center; width: min(100%,436px); position: relative; }
+.scene-world { display: block; justify-self: center; width: min(100%,436px); padding-block: 6px; position: relative; }
 .scene-world svg { display: block; width: 100%; filter: drop-shadow(0 7px 8px #07103160); }
 .scene-frame + .scene-frame { opacity: 0; }
 #view .scene-heading {
-  grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; gap: .2em .8em;
-  color: #fff8e6; text-align: start; margin: .5em 0 0; font: 750 1.2rem/1.3 Nunito,sans-serif;
+  color: #fff8e6; text-align: start; margin: .55em 0 0; font: 750 1.2rem/1.3 Nunito,system-ui,sans-serif;
 }
 .scene-heading span { font-size: .96rem; font-weight: 500; color: #dadcf5; }
-.scene-small { grid-template-rows: auto auto 1fr; font-size: 1rem; padding-bottom: .85em; }
+.scene-small { grid-template: auto auto 1fr / minmax(0,1fr); font-size: 1rem; padding-bottom: .85em; }
 .scene-small .scene-badge {
   position: relative; width: 100%; aspect-ratio: auto; height: 4.65em; overflow: hidden;
   border-radius: 0; box-shadow: none; background: radial-gradient(ellipse at 50% 145%,var(--horizon),transparent 80%), var(--game-wash);
@@ -128,8 +130,8 @@ main#view.view-games { padding: 0; scrollbar-gutter: auto; }
 .scene-small[data-game="music"] { --horizon: #f587bc; }
 .scene-small[data-game="family"] { --horizon: #f7a576; }
 .scene-small[data-game="pairs"] { --horizon: #8884fb; }
-.scene-small .scene-card-number, .scene-small .scene-card-title { margin-inline: 12px; }
-.scene-small .scene-card-number { display: flex; justify-content: space-between; align-items: center; gap: 4px; margin-top: .22em; }
+.scene-small .scene-card-number, .scene-small .scene-card-title { margin-inline: clamp(9px, 3vw, 12px); }
+.scene-small .scene-card-number { margin-top: .22em; }
 .scene-card.is-done { border-color: #8edfc1; }
 .scene-card.is-done .scene-card-number { color: #abf2d5; }
 .scene-card:is(:hover,:focus-visible) { border-color: #ffe09f; background-color: #303763; }
@@ -140,35 +142,45 @@ main#view.view-games { padding: 0; scrollbar-gutter: auto; }
   font: inherit; font-size: .96rem; font-weight: 700; min-height: 44px; border: 0; background: none;
   cursor: pointer; display: inline-flex; align-items: center; color: #ffde9e; text-decoration: underline; text-underline-offset: .26em;
 }
-.games-hub .options.games { margin: 0 auto; width: min(92%,1100px); display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 14px; }
+.games-hub .options.games { margin: 0 auto; width: calc(100% - 2 * var(--edge)); display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 14px; }
 .games-hub .options.games .actions { display: flex; flex-wrap: wrap; gap: 8px; }
-.games-hub .options.games .btn { padding: .5em .8em; min-height: 44px; font-size: .96rem; }
-.games-hub .season { text-align: center; padding-inline: 1rem; }
-@media (max-width: 1080px) {
-  .scene-shelf { grid-template-columns: repeat(4,minmax(0,1fr)); }
-  .scene-small:last-child { grid-column: span 2; }
+.games-hub .options.games .btn { padding: .5em .8em; min-height: 44px; font-size: .96rem; text-align: center; white-space: normal; overflow-wrap: anywhere; min-width: 0; }
+.games-hub .options.games .option:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.games-hub .options.games .option > div { flex: 1; container-type: inline-size; }
+.games-hub .options.games .actions:has(> :nth-child(3)) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; }
+@container (width < 18rem) {
+  .games-hub .options.games .actions:has(> :nth-child(3)) { grid-template-columns: minmax(0, 1fr); }
 }
+@container (width >= 40rem) {
+  .games-hub .options.games .actions:has(> :nth-child(3)) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.games-hub .season { align-self: center; text-align: center; padding-inline: var(--gutter); }
 @media (max-width: 880px) {
-  .scene-shelf { gap: 10px; margin: 14px 0 12px; }
   .games-hub .options.games { grid-template-columns: minmax(0,1fr); }
   .games-heading { gap: 10px; }
   .games-films { gap: 2px 14px; }
   .scene-question { font-size: .96rem; }
 }
-@media (max-width: 650px) {
-  .scene-shelf { grid-template-columns: repeat(2,minmax(0,1fr)); }
+@media (width < 36rem) {
+  .games-films { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .games-films :is(button,a) { justify-content: center; text-align: center; }
+}
+@media (width < 48rem) {
   .scene-card { border-radius: 16px; }
-  .scene-feature { grid-template-columns: 1.22fr 1fr; font-size: 1rem; gap: 0; }
-  .scene-story { padding: 14px; padding-inline-end: 0; gap: .4em; }
-  .scene-feature .scene-card-title { font-size: 1.68rem; }
-  .scene-world { width: 105%; justify-self: end; }
-  .scene-go { margin-top: .22em; }
+  .scene-feature { font-size: 1rem; }
+  .scene-feature .scene-card-title { font-size: clamp(1.6rem,6.8vw,2.2rem); }
   .scene-small .scene-badge { height: 3.6em; }
   .scene-small .scene-badge svg { width: 2.65em; }
+  /* The odd last tile becomes a landscape illustration. Larger text gets that room on every tile. */
+  :is(.scene-small:last-child,.slow .scene-small) {
+    grid-column: 1 / -1; grid-template: auto auto / min(30%, 6em) minmax(0,1fr); padding-bottom: 0;
+  }
+  :is(.scene-small:last-child,.slow .scene-small) .scene-badge { grid-row: 1 / -1; height: 100%; min-height: 4.6em; }
+  :is(.scene-small:last-child,.slow .scene-small) .scene-card-number { margin-top: .8em; align-self: end; }
+  :is(.scene-small:last-child,.slow .scene-small) .scene-card-title { margin-bottom: .7em; }
 }
 @media (max-width: 370px) {
   .games-sky { padding-inline: 10px; }
-  .scene-small .scene-card-number, .scene-small .scene-card-title { margin-inline: 9px; }
   .scene-small .scene-card-title { font-size: .96em; }
 }
 
@@ -182,20 +194,16 @@ main#view.view-games { padding: 0; scrollbar-gutter: auto; }
   color-scheme: dark; font-size: 1.05rem; line-height: 1.3; overflow-wrap: anywhere; box-shadow: 0 16px 76px #070d27bf;
 }
 .scene-game::backdrop { background: #08091ec9; backdrop-filter: blur(5px); }
-.scene-toolbar, .scene-banner, .scene-buttons { display: flex; align-items: center; gap: 12px; }
-.scene-toolbar { justify-content: space-between; }
-.scene-banner { margin-block: 14px; }
-.scene-trail { display: flex; gap: 5px; margin-bottom: 16px; }
+.scene-toolbar button, .scene-buttons button { min-width: 0; max-width: 100%; overflow-wrap: anywhere; hyphens: auto; }
+.scene-banner { margin-block: clamp(10px,2dvh,16px); }
 .scene-trail span { flex: 1; background: #65668d; border-radius: 6px; height: 4px; }
 .scene-trail .scene-current { flex: 1.65; background: #ffde98; }
-.scene-labels { flex: 1; min-width: 0; }
 .scene-game .scene-title {
   color: #fff3d4; margin: .1em 0 0; font: 500 clamp(1.7rem,5vw,2.28rem)/1.1 Georgia,serif;
   letter-spacing: -.02em; text-wrap: balance; outline: none;
 }
 .scene-outcome { color: #9ff1cd; font-weight: 750; font-size: 1rem; }
 .scene-game.is-done .scene-badge { box-shadow: 0 0 0 2px #a1e9c5,0 0 24px #84ffb855; }
-.scene-buttons { margin-top: 20px; align-items: stretch; }
 .scene-buttons button, .scene-toolbar button {
   min-height: 46px; padding: 9px 14px; border: 1px solid #8d90c1; background: #303059;
   border-radius: 14px; color: inherit; cursor: pointer; font: inherit; font-weight: 750; line-height: 1.2;
@@ -209,8 +217,17 @@ main#view.view-games { padding: 0; scrollbar-gutter: auto; }
 .scene-game :is(button,a):focus-visible, .games-sky :is(button,a):focus-visible { outline: 3px solid #ffe29c; outline-offset: 3px; }
 .slow .scene-game, .slow .scene-card, .slow .scene-heading span, .slow .scene-question { font-size: 1.18rem; }
 .slow .scene-game button { min-height: 54px; }
+.slow .scene-small .scene-badge svg { width: 2.7em; }
+@media (width >= 48rem) {
+  .slow .scene-small .scene-badge { height: 3.65em; }
+}
+/* Keep the roomier tablet grid when the reader asks for larger text. */
+@media (width >= 80rem) {
+  .slow .scene-shelf { grid-template-columns: repeat(12,minmax(0,1fr)); }
+  .slow .scene-small { grid-column: span 3; }
+  .slow .scene-small:nth-last-child(-n+3) { grid-column: span 4; }
+}
 @media (max-width:360px) {
-  .scene-buttons { gap: 8px; }
   .scene-buttons button { padding-inline: 6px; }
   .scene-banner .scene-badge { width: 2.6em; }
 }

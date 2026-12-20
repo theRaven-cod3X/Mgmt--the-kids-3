@@ -115,9 +115,24 @@ async function check(browser, base, width) {
       store.save(); store.signOut();
     }, [first, second]);
 
+    const checkDrawer = async unlocked => {
+      const menu = page.locator('#user .gear');
+      await menu.press('Enter');
+      const drawer = page.locator('#nav.open');
+      await drawer.waitFor();
+      for (const href of ['dao.html', 'forum.html#room-games', 'wiki.html#charter', 'https://shop.gameoflife.digital/', '#players']) {
+        assert.equal(await drawer.locator('a[href="' + href + '"]').count(), unlocked ? 1 : 0, href);
+      }
+      for (const href of ['https://raven.gameoflife.digital/author.html', 'https://malign.io/#adults']) {
+        assert.equal(await drawer.locator('a[href="' + href + '"]').getAttribute('rel'), 'noreferrer');
+      }
+      await page.keyboard.press('Escape');
+      assert.ok(await menu.evaluate(node => node === document.activeElement));
+    };
     await page.goto(base + '/#games');
     const hub = view.locator('.games-sky');
     await hub.getByText('Choose player', { exact: true }).waitFor();
+    await checkDrawer(false);
     await hub.getByText('New player', { exact: true }).waitFor();
     assert.equal(await hub.locator('[href="#wallet"], [href*="forum.html"]').count(), 0);
     await hub.locator('[href="#gallery"]').click();
@@ -139,6 +154,7 @@ async function check(browser, base, width) {
     await visit('games');
     await hub.locator('[href="#players"]').waitFor();
     await hub.locator('[href="forum.html#room-games"]').waitFor();
+    await checkDrawer(true);
     await snapshot('hub');
     await hub.getByText('Sign in or register', { exact: true }).click();
     await page.locator('#view.view-wallet details.keep[open] [data-key="password"]').click();
