@@ -62,6 +62,9 @@ export function playRound(index, place, href, still, back) {
 
   function finish() {
     mode='done';
+    $('mission').textContent='4 of 4 · Landed';
+    $('game-title').textContent='Welcome to Earth!';
+    box.classList.add('landed');
     again.hidden=false;
     const won=run.state.status==='won';
     radio.textContent=won?'You guided the Nikolai Tesla home. Pip says thank you!':'Boing! A very bumpy landing. Pip is safe!';
@@ -176,6 +179,9 @@ export function playRound(index, place, href, still, back) {
     cancelAnimationFrame(frame);
     run=createRun(index,width);
     mode='ready';
+    $('mission').textContent='3 of 4 · Fly';
+    $('game-title').textContent='Flappy Rocket Bird';
+    box.classList.remove('landed');
     art.clear(); rocks.replaceChildren();
     rocks.style.opacity=$('runner-jet').style.opacity=$('runner-pilot').style.opacity='1';
     dust.style.opacity=earth.style.opacity='1';

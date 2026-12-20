@@ -18,7 +18,12 @@
 <main class="sky" id="sky">
   <header class="words" id="words">
     <h1>Pip the Bot is coming.</h1>
-    <p class="lead">Help Pip fly the <strong>Nikolai Tesla</strong> from Mars to Earth.</p>
+    <ol class="journey" aria-label="Mars to Earth">
+      <li aria-current="step"><b>1</b> Build</li>
+      <li><b>2</b> Crew</li>
+      <li><b>3</b> Fly</li>
+      <li><b>4</b> Land</li>
+    </ol>
   </header>
   <noscript>
     <section class="plain" aria-label="Flight paths">
@@ -26,8 +31,8 @@
       <a href="https://malign.tech">Pip’s workshop for teens</a>
       <details>
         <summary>Show paths for adults and seniors (18+)</summary>
-        <a href="https://gameoflife.digital">The Game of Life for adults</a>
-        <a href="https://gameoflife.digital/?slow=1">Bigger and slower for seniors</a>
+        <a href="https://gameoflife.digital/#games">Pip’s games for adults</a>
+        <a href="https://gameoflife.digital/?slow=1#games">Bigger and slower for seniors</a>
       </details>
     </section>
   </noscript>
@@ -125,6 +130,10 @@
       </g>
       <g id="rocket" fill="none">
         <g transform="translate(-60 -77)">
+          <g id="blueprint" stroke="#99EBFA" stroke-width="2.3" stroke-dasharray="5 5" stroke-linecap="round">
+            <path fill="#52C2EE" fill-opacity=".12" d="M60 4 Q22 40 26 109 Q4 120 5 168 L31 146 L40 151 L40 165 L80 165 L80 151 L89 146 L115 168 Q116 120 94 109 Q98 40 60 4Z"/>
+            <path d="M31 45Q60 52 89 45 M33 147Q60 158 87 147"/><circle cx="60" cy="77" r="24"/>
+          </g>
           <use href="flight.svg#jet" id="jetpack"/>
           <use href="flight.svg#engine" class="part" id="fins"/>
           <use href="flight.svg#cabin" class="part" id="hull"/>
@@ -153,32 +162,38 @@
       </g>
     </svg>
   </div>
-  <div class="tools">
-    <button class="build" id="build" type="button" hidden>
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8.5 8.5 0 1 1 1 7M4 4v6h6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <span id="part">Build again</span>
-      <span class="bolts" aria-hidden="true"><i></i><i></i><i></i></span>
-    </button>
-    <button type="button" class="play" id="play" aria-pressed="false" aria-describedby="hint" hidden>
-      <svg viewBox="0 0 30 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M10 5Q5 3 3 11L2 17Q1 24 10 17H20Q29 24 28 17L27 11Q25 3 20 5Z"/>
-        <path d="M8 11h5m-2.5-2.5v5M19 12h.2M22 9h.2"/>
-      </svg>
-      <span>Flappy Rocket Bird</span>
-      <svg class="check" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13l5 5L20 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
-    </button>
-    <span class="spoken" id="hint">Choose a route below to play on the way. Three hearts, one for each crash.</span>
-    <span class="spoken" id="built" role="status"></span>
-  </div>
-  <div class="dispatch">
-    <p class="ask" role="status">Who’s flying with Pip?</p>
-    <div id="landing" hidden>
-      <span id="message" role="status"></span>
-      <a id="skip">Skip flight</a>
-      <button type="button" id="cancel">Cancel</button>
+  <section class="workshop" id="workshop" aria-labelledby="plan" hidden>
+    <h2 class="ask" id="plan" tabindex="-1">Build the <strong>Nikolai Tesla</strong></h2>
+    <p id="built" role="status"></p>
+    <div id="build" role="group" aria-label="Choose a rocket part" aria-describedby="built">
+      <button type="button" data-part="1">
+        <svg viewBox="11 40 98 116" aria-hidden="true"><use href="flight.svg#cabin"/></svg>Cabin
+      </button>
+      <button type="button" data-part="0">
+        <svg viewBox="0 75 120 118" aria-hidden="true"><use href="flight.svg#engine"/></svg>Fins
+      </button>
+      <button type="button" data-part="2">
+        <svg viewBox="16 -18 88 88" aria-hidden="true"><use href="flight.svg#nose"/></svg>Nose
+      </button>
     </div>
+    <button class="text-action" type="button" id="skip-build">Skip build and choose an age →</button>
+  </section>
+  <section class="crew" id="crew-panel" aria-labelledby="crew-title" hidden>
+    <h2 class="ask" id="crew-title" tabindex="-1">Who’s flying with Pip?</h2>
+    <nav class="paths" id="paths" aria-label="Flight paths to Earth"></nav>
+    <div class="tools">
+      <button class="text-action" id="rebuild" type="button">← Build again</button>
+      <button type="button" class="play" id="play" aria-pressed="true" aria-describedby="hint">
+        <span class="switch" aria-hidden="true"></span>Play Flappy Rocket Bird
+      </button>
+      <span class="spoken" id="hint">Turn off to go directly to your destination. Choose your age to take off.</span>
+    </div>
+  </section>
+  <div id="landing" hidden>
+    <span id="message" role="status"></span>
+    <button type="button" id="cancel">Change crew</button>
+    <a id="skip">Skip flight</a>
   </div>
-  <nav class="paths" id="paths" aria-label="Flight paths to Earth"></nav>
   <footer class="foot">
     <a href="roadmap.html">Pip’s journey</a>
     <a href="https://raven.malign.io/roadmap.html" data-raven-roadmap rel="noreferrer">Roadmap</a>
@@ -193,7 +208,9 @@
 </main>
 <dialog id="arcade" aria-labelledby="game-title" aria-describedby="radio">
   <header class="cockpit">
-    <h2 id="game-title">Flappy Rocket Bird</h2>
+    <div class="flight-stage"><span id="mission">3 of 4 · Fly</span>
+      <h2 id="game-title">Flappy Rocket Bird</h2>
+    </div>
     <div id="lives" role="img"></div>
     <span id="passed" role="img"></span>
   </header>

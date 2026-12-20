@@ -38,8 +38,8 @@
   text-decoration: none; min-height: 45px; display: inline-flex; align-items: center; justify-content: center;
 }
 .flight-actions :is(a,button):hover { background: #374F84; }
-.flight-actions #open-stop, #lanes button { color: #0F1B3D; background: #FFCE63; border: 2px solid #FFE19A; }
-#open-stop:hover, #lanes button:hover { background: #FFE5A8; }
+.landed #open-stop, #lanes button { color: #0F1B3D; background: #FFCE63; border: 2px solid #FFE19A; }
+.landed #open-stop:hover, #lanes button:hover { background: #FFE5A8; }
 @media (max-width: 620px), (max-height: 550px) {
   .flight-actions { gap: 9px; padding: 8px 8px 13px; }
   .flight-actions :is(a,button) { font-size: .9rem; flex: 1 1 auto; padding: 6px 10px; }
@@ -108,4 +108,13 @@
   .checking .flight-actions { padding: 5px; }
   #alignment #skip-check { margin-top: 3px; }
   #reply { padding: .3em; font-size: .91rem; }
+}
+
+.flight-stage { margin-right:auto; }
+#mission { color:#FFD879; font-size:.86rem; }
+.landed #mission { color:#8BEBBD; }
+.landed #open-stop { font-weight:900; box-shadow:0 3px #B98645; }
+@media (max-width:620px) {
+  .landed #open-stop { flex-basis:100%; }
+  .flight-stage h2 { font-size:1rem; }
 }
