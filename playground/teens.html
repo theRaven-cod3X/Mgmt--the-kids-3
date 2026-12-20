@@ -24,7 +24,20 @@
   <noscript><p class="verdict">The workshop needs JavaScript to run the rules.</p></noscript>
   <div class="split">
     <section aria-label="The board">
-      <div id="board"></div>
+      <div class="board-tools">
+        <button class="btn" type="button" id="board-zoom" aria-controls="board-window" aria-describedby="zoom-hint" hidden>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
+            <circle cx="10" cy="10" r="7.5"/><path d="m16 16 6 6M7 10h6"/><path id="zoom-plus" d="M10 7v6"/>
+          </svg>
+          <span id="zoom-label">Zoom in</span>
+        </button>
+        <span id="zoom-hint"></span>
+        <span id="board-map" aria-hidden="true" hidden><span id="board-area"></span></span>
+      </div>
+      <span class="sr" id="board-keys">Move with the arrow keys. Press Space to draw or erase.</span>
+      <div class="board-window" id="board-window">
+        <div id="board" aria-describedby="board-keys"></div>
+      </div>
       <p class="facts"><span>Generation</span> <b id="generation">0</b> <span>Alive</span> <b id="alive">0</b></p>
       <div class="controls">
         <button class="btn go has-icon icon-play" id="play" type="button">Wake it up</button>
