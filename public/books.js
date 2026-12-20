@@ -4,8 +4,10 @@
 // as an original or as a branch of another NFT. An NFT's QR code opens this page at #nft=<token>, which shows its record.
 import { adultVisit } from './gate.js';
 import { setupViews } from './views.js';
-import { BOOKS, bookFilename } from './config.js';
-import { numberedQuiz, quizzes, readerLanguage, readerProblem, typed, word } from './book-quiz.js';
+import { BOOKS, LANGUAGES, bookFilename } from './config.js';
+import { plain } from './i18n.js';
+import { languageLabel, matchReaderLocales, numberedQuiz, quizzes, readerLanguage, readerLanguageLink, readerLocale,
+  readerLocales, readerProblem, typed, word } from './book-quiz.js';
 import { PRINT_LEVELS, SIGNED_EDITION, priceText } from './tags.js';
 import { mountHelp } from './pip-help.js';
 
@@ -14,11 +16,62 @@ const $ = (/** @type {string} */ id) => /** @type {HTMLElement} */ (document.get
 const el = (tag, attrs = {}, children = []) => { const n = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v); n.append(...children); return n; };
 
 const language = readerLanguage();
-for (const id of ['book-counter', 'shelf-heading', 'shelf-free', 'read-action']) Object.assign($(id), language);
+for (const id of ['book-counter', 'shelf-heading', 'shelf-free', 'read-action', 'shelf-options', 'shelf-menu-label']) {
+  Object.assign($(id), language);
+}
 $('shelf-heading').textContent = word('heading');
 $('shelf-free').textContent = word('free');
+$('shelf-menu-label').textContent = plain('Menu');
+for (const item of document.querySelectorAll('[data-shelf-copy]')) {
+  if (item instanceof HTMLElement) {
+    item.textContent = plain(item.textContent || '');
+    Object.assign(item, language);
+  }
+}
+$('shelf-pip-languages').textContent = word('pipLanguages');
+const pageLanguageControl = languageChooser();
+$('shelf-options').prepend(pageLanguageControl.picker);
 $('read-action').querySelector('a')?.replaceChildren(word('start'));
 $('book-list').setAttribute('aria-label', word('library'));
+
+function languageChooser() {
+  const search = /** @type {HTMLInputElement} */ (el('input', { id: 'shelf-language-search', type: 'search',
+    autocomplete: 'off', dir: 'auto', maxlength: '80' }));
+  const list = el('ul', { class: 'shelf-language-list' });
+  const empty = el('p', { class: 'soft', role: 'status' });
+  const summary = el('summary', {}, [word('pageLanguage'), ' · ', el('bdi', { lang: language.lang }, [LANGUAGES[language.lang]])]);
+  const picker = /** @type {HTMLDetailsElement} */ (el('details', { class: 'shelf-language', id: 'shelf-language' }, [
+    summary, el('div', { class: 'shelf-language-panel' }, [
+      el('label', { for: search.id }, [word('findLanguage')]), search, empty, list,
+    ]),
+  ]));
+  let chosen = '';
+  function showLanguages() {
+    const matches = matchReaderLocales(search.value, language.lang);
+    const current = new URL(location.href);
+    if (chosen && !/^#(?:nft|branch)=/.test(current.hash)) current.hash = chosen;
+    list.replaceChildren(...matches.map(code => {
+      const link = el('a', { href: readerLanguageLink(code, current), lang: code, dir: 'auto' }, [LANGUAGES[code]]);
+      if (code === language.lang) link.setAttribute('aria-current', 'page');
+      return el('li', {}, [link]);
+    }));
+    empty.textContent = matches.length ? '' : word('noLanguages');
+  }
+  picker.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && picker.open) { picker.open = false; summary.focus(); }
+  });
+  search.addEventListener('input', showLanguages);
+  window.addEventListener('hashchange', showLanguages);
+  showLanguages();
+  return {
+    picker,
+    /** @param {string} key Preserve only a visible puzzle choice. */
+    choose(key) {
+      chosen = quizzes.some(([id]) => id === key) ? key : '';
+      showLanguages();
+    },
+  };
+}
 
 const SHELVES = /** @type {const} */ ([['muses', 'The muses’ books'], ['children', 'Children’s books, read by a grown-up'], ['project', 'The books of the Game of Life'], ['p', 'Project P: where it all began']]);
 for (const [shelf, name] of SHELVES) {
@@ -220,22 +273,28 @@ function readCard() {
   const go = el('button', { class: 'btn primary', type: 'submit', 'data-tip': word('free'), id: 'read-go' }, [word('submit')]);
   const clue = el('p', { class: 'reader-clue', id: 'reader-clue', 'aria-live': 'polite' }, [word('cluesHelp')]);
   const marks = el('div', { class: 'reader-signs', role: 'group', 'aria-label': word('hint'), hidden: '', dir: 'ltr' });
-  const covers = el('div', { class: 'reader-covers', role: 'group', 'aria-label': word('clues') });
+  const covers = el('div', { class: 'reader-covers', role: 'group', 'aria-label': word('pickCover') });
+  const fileLanguage = /** @type {HTMLSelectElement} */ (el('select', { id: 'book-pdf-language', dir: 'auto' }));
+  const languageField = el('div', { class: 'reader-language-field' }, [
+    el('label', { for: fileLanguage.id }, [word('readingLanguage')]), fileLanguage,
+  ]);
+  const fileNote = el('p', { class: 'reader-file-note', role: 'status' });
   const download = el('button', { id: 'read-download', class: 'btn primary', type: 'button', 'data-tip': word('reading') }, [word('download')]);
   const mint = el('button', { id: 'read-mint', class: 'btn', type: 'button', 'data-tip': word('adultHint') }, [word('mint')]);
   const reset = el('button', { class: 'reader-reset', type: 'button', id: 'read-reset', 'data-tip': word('change') }, [word('reset')]);
   const label = el('h3', { id: 'reader-title', dir: 'auto', tabindex: '-1' });
   const actions = el('div', { class: 'reader-open', id: 'reader-actions', hidden: '' }, [
-    label, el('div', { class: 'actions' }, [download, mint]), reset,
+    label, languageField, fileNote, el('div', { class: 'actions' }, [download, mint]), reset,
   ]);
   const prompt = el('h2', { id: 'read-title' }, [word('lead')]);
+  const enterInvitation = el('button', { type: 'button', class: 'reader-reset', id: 'reader-invitation' }, [word('useInvitation')]);
   const inputs = el('div', { class: 'reader-inputs' }, [
     el('label', { for: 'read-book' }, [word('book')]), pick, clue, marks,
     el('label', { for: 'read-pass' }, [word('code')]), code, ageCheck, go,
   ]);
   // No input names and no GET, even if scripts are interrupted.
   const form = el('form', { class: 'card book codes-form', id: 'read', method: 'post', tabindex: '-1', 'aria-labelledby': 'read-title', autocomplete: 'off' }, [
-    prompt, covers, inputs, actions, note,
+    prompt, covers, enterInvitation, inputs, actions, note,
     el('a', { class: 'codes-home', href: '#book-list' }, [word('more')]),
   ]);
   let pending = /** @type {AbortController | null} */ (null);
@@ -247,7 +306,7 @@ function readCard() {
   function busy(request) {
     pending = request;
     code.readOnly = !!request;
-    pick.disabled = adult.disabled = !!request;
+    pick.disabled = adult.disabled = fileLanguage.disabled = !!request;
     for (const action of [go, download, mint]) {
       if (request) action.setAttribute('aria-disabled', 'true');
       else action.removeAttribute('aria-disabled');
@@ -270,11 +329,14 @@ function readCard() {
     adult.checked = false;
     age();
     actions.hidden = true;
+    fileNote.textContent = '';
+    fileLanguage.replaceChildren();
     prompt.textContent = word('lead');
     $('read-action').querySelector('a')?.replaceChildren(word('start'));
-    inputs.hidden = covers.hidden = false;
+    inputs.hidden = covers.hidden = enterInvitation.hidden = false;
     say('');
     const quiz = quizzes.find(([id]) => id === key);
+    pageLanguageControl.choose(key);
     // Personal invitations can contain letters even for books that also offer a number clue.
     code.inputMode = 'text';
     clue.textContent = quiz ? word(quiz[2]) : word('cluesHelp');
@@ -283,15 +345,24 @@ function readCard() {
     marks.hidden = key !== 'pip-little';
     for (const cover of covers.querySelectorAll('button')) cover.setAttribute('aria-pressed', String(cover.dataset.quiz === key));
     if (focus) {
-      (marks.hidden ? code : marks.querySelector('button'))?.focus({ preventScroll: true });
-      clue.scrollIntoView({ block: 'center' });
+      clue.tabIndex = -1;
+      const target = !key ? covers.querySelector('button') : marks.hidden ? clue : marks.querySelector('button');
+      if (target instanceof HTMLElement) {
+        target.focus({ preventScroll: true });
+        scrollReader(target);
+      }
     }
   }
+  enterInvitation.addEventListener('click', () => {
+    choose('', false);
+    code.focus({ preventScroll: true });
+    scrollReader(code);
+  });
   for (const [key, math, question] of quizzes) {
     const title = BOOKS.find(b => b.key === key)?.title || '';
     const button = el('button', { type: 'button', class: 'reader-cover', 'data-quiz': key, 'data-tip': word(question), 'aria-pressed': 'false' }, [
       el('span', { class: 'reader-math', dir: 'ltr' }, [math]),
-      el('b', { dir: 'auto' }, [key === 'pip-little' ? word('puzzle') : title]),
+      el('b', { dir: 'auto', lang: key === 'pip-little' ? language.lang : 'en' }, [key === 'pip-little' ? word('puzzle') : title]),
     ]);
     button.addEventListener('click', () => choose(key, true));
     covers.append(button);
@@ -308,13 +379,28 @@ function readCard() {
   }
   code.addEventListener('input', age);
   pick.addEventListener('change', () => choose(pick.value, false));
+  fileLanguage.addEventListener('change', showFileLanguage);
+  function showFileLanguage() {
+    const pdf = fileLanguage.value;
+    fileNote.replaceChildren();
+    if (!unlocked?.readable || !readerLocale(pdf) || !quizzes.some(([key]) => key === unlocked?.book)) return;
+    if (pdf === 'en' && language.lang !== 'en' && !Array.from(fileLanguage.options).some(o => o.value === language.lang)) {
+      fileNote.textContent = word('englishFallback', { language: languageLabel(language.lang, language.lang) });
+      return;
+    }
+    if (pdf === 'en' && fileLanguage.options.length === 1) {
+      fileNote.textContent = word('englishPdf');
+      return;
+    }
+    fileNote.append(word('pdfLanguage'), ' · ', el('bdi', { lang: pdf }, [LANGUAGES[pdf]]));
+  }
   reset.addEventListener('click', () => choose('', true));
   back.addEventListener('click', () => { closeMint(); label.focus(); });
   mint.addEventListener('click', () => {
     if (pending || !unlocked?.mintable) return;
     walletSection.hidden = false;
     (walletVisit() ? $('nft-book') : confirmAge).focus();
-    walletSection.scrollIntoView({ block: 'start' });
+    scrollReader(walletSection);
   });
   document.addEventListener('click', event => {
     const a = event.target instanceof Element ? event.target.closest('a[data-book]') : null;
@@ -346,7 +432,7 @@ function readCard() {
     try {
       const r = await fetch('/api/books/unlock', { signal: request.signal, method: 'POST', cache: 'no-store', credentials: 'omit',
         headers: { 'content-type': 'application/json' }, body: JSON.stringify({ pass, book: selected || undefined, adult: numbered || undefined }) });
-      const data = /** @type {{ book?: string, readable?: boolean, mintable?: boolean, reason?: string }} */ (await r.json());
+      const data = /** @type {{ book?: string, readable?: boolean, mintable?: boolean, reason?: string, languages?: unknown[] }} */ (await r.json());
       if (request.signal.aborted) return;
       if (!r.ok) {
         say(readerProblem(r.status, data.reason, numbered), true);
@@ -361,12 +447,18 @@ function readCard() {
       label.textContent = book.title;
       pick.value = book.key;
       adult.checked = false;
-      inputs.hidden = covers.hidden = true;
+      inputs.hidden = covers.hidden = enterInvitation.hidden = true;
       actions.hidden = false;
       prompt.textContent = word(data.readable ? 'ready' : 'review');
       $('read-action').querySelector('a')?.replaceChildren(word('change'));
       download.hidden = !unlocked.readable;
       mint.hidden = !unlocked.mintable;
+      const offered = Array.isArray(data.languages) ? data.languages.filter(readerLocale) : [];
+      const files = ['en', ...readerLocales.filter(code => code !== 'en' && offered.includes(code))];
+      fileLanguage.replaceChildren(...files.map(code => el('option', { value: code, lang: code }, [LANGUAGES[code]])));
+      fileLanguage.value = files.includes(language.lang) ? language.lang : 'en';
+      languageField.hidden = !unlocked.readable || files.length === 1;
+      showFileLanguage();
       say(!data.readable ? word('noFile') : data.mintable ? word('reading') : word('invitation'));
       label.focus();
     } catch { if (!request.signal.aborted) say(word('offline'), true); }
@@ -376,21 +468,25 @@ function readCard() {
     const selection = unlocked;
     if (pending || !selection?.readable) return;
     const { book, pass, adult } = selection;
+    const locale = fileLanguage.value;
+    if (!readerLocale(locale)) return;
     const request = new AbortController();
     busy(request);
     say(word('delivery'));
     try {
       const r = await fetch('/api/books/read', { signal: request.signal, method: 'POST', cache: 'no-store', credentials: 'omit',
-        headers: { 'content-type': 'application/json' }, body: JSON.stringify({ book, pass, adult }) });
+        headers: { 'content-type': 'application/json' }, body: JSON.stringify({ book, pass, adult, language: locale === 'en' ? undefined : locale }) });
       if (!r.ok) {
         const problem = /** @type {{ reason?: string }} */ (await r.json());
         if (!request.signal.aborted) say(readerProblem(r.status, problem.reason, !!adult), true);
         return;
       }
-      const file = bookFilename(book);
+      const original = bookFilename(book);
+      const file = locale === 'en' ? original : original.replace(/\.pdf$/, '-' + locale + '.pdf');
       if (request.signal.aborted || selection !== unlocked) return;
       if (!file || r.headers.get('content-disposition') !== 'attachment; filename="' + file + '"' ||
-          r.headers.get('content-type')?.split(';')[0] !== 'application/pdf') return say(word('missing'), true);
+          r.headers.get('content-type')?.split(';')[0] !== 'application/pdf' ||
+          (locale !== 'en' && r.headers.get('content-language') !== locale)) return say(word('missing'), true);
       const pdf = await r.blob();
       const header = await pdf.slice(0, 5).text();
       if (request.signal.aborted || selection !== unlocked) return;
@@ -407,6 +503,12 @@ function readCard() {
     finally { if (pending === request) busy(null); }
   });
   return form;
+}
+/** @param {HTMLElement} target */
+function scrollReader(target) {
+  const calm = document.documentElement.matches('.calm, .slow') ||
+    matchMedia('(prefers-reduced-motion: reduce), (forced-colors: active)').matches;
+  target.scrollIntoView({ block: 'nearest', behavior: calm ? 'instant' : 'smooth' });
 }
 $('book-counter').append(readCard());
 $('read-action').hidden = false;
@@ -429,4 +531,11 @@ destination();
 window.addEventListener('hashchange', destination);
 // Pip, nearly on Earth, asks for help here too: the adults' list, with the game on this very site.
 setupViews();
+for (const link of document.querySelectorAll('a[data-slow]')) {
+  if (link instanceof HTMLAnchorElement && new URLSearchParams(location.search).has('lang')) {
+    const url = new URL(link.href);
+    url.searchParams.set('lang', language.lang);
+    link.href = url.href;
+  }
+}
 mountHelp({ audience: 'adults', links: { life: document.documentElement.classList.contains('slow') ? './?slow=1' : './' } });

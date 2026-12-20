@@ -1,5 +1,18 @@
 # Codex review notes
 
+## Reader languages
+
+The bookshelf uses the game's 35 human locales. Language links carry only
+the page language, reading view and section. Changing language starts a new
+visit. An unlocked title separately shows the language of the actual file.
+Keep the English filenames and original numbered titles. Offer only
+independently approved PDF translations through the reader download flow.
+Do not treat translated button text as evidence of a translated PDF.
+
+Check short phone viewports, right-to-left labels, keyboard focus, the
+English fallback and reduced motion. Pip's public shelf keeps its direct
+PDF links and browses the published catalogue on the device.
+
 ## 20 December 2026 · Reader choices
 
 [The bookshelf](../../public/books.js) offers a separate download and

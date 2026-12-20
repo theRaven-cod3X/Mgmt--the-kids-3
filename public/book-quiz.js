@@ -1,15 +1,47 @@
 // Public reading puzzles. Only the server can decide whether a particular edition is available.
-import { inEveryLanguage, plain, setLanguage } from './i18n.js';
+import { plain, setLanguage } from './i18n.js';
 import { BOOK_WORDS } from './book-words.js';
+import { LANGUAGES, LANGUAGE_GROUPS, RTL_LANGUAGES } from './config.js';
 
-export function readerLanguage() {
-  let pref = 'en';
-  try {
-    const saved = JSON.parse(localStorage.getItem('gol.lang') ?? 'null');
-    if (typeof saved === 'string' && Object.hasOwn(inEveryLanguage('Play'), saved)) pref = saved;
-  } catch { /* Without a saved game language, the page stays in English. */ }
+export const readerLocales = LANGUAGE_GROUPS.filter(([name]) => name !== 'Animal').flatMap(([, codes]) => codes);
+/** @param {unknown} code @returns {code is string} */
+export const readerLocale = code => typeof code === 'string' && readerLocales.includes(code);
+
+/** @param {string} [search] */
+export function readerLanguage(search = globalThis.location?.search ?? '') {
+  let pref = new URLSearchParams(search).get('lang');
+  if (!readerLocale(pref)) {
+    pref = 'en';
+    try {
+      const saved = JSON.parse(localStorage.getItem('gol.lang') ?? 'null');
+      if (readerLocale(saved)) pref = saved;
+    } catch { /* Without a saved game language, the page stays in English. */ }
+  }
   setLanguage(pref);
-  return { lang: pref, dir: ['ar', 'fa', 'he', 'ur'].includes(pref) ? 'rtl' : 'ltr' };
+  return { lang: pref, dir: RTL_LANGUAGES.includes(pref) ? 'rtl' : 'ltr' };
+}
+
+/** @param {string} code @param {URL} current */
+export function readerLanguageLink(code, current) {
+  const params = new URLSearchParams({ lang: readerLocale(code) ? code : 'en' });
+  const slow = current.searchParams.get('slow');
+  if (slow === '0' || slow === '1') params.set('slow', slow);
+  return '?' + params + current.hash;
+}
+
+/** @param {string} code @param {string} inLocale */
+export function languageLabel(code, inLocale) {
+  try { return new Intl.DisplayNames(inLocale, { type: 'language' }).of(code) || LANGUAGES[code]; }
+  catch { return LANGUAGES[code]; }
+}
+
+/** @param {string} query @param {string} inLocale */
+export function matchReaderLocales(query, inLocale) {
+  const fold = (/** @type {string} */ name) => name.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+  const needle = fold(query.trim());
+  if (!needle) return readerLocales;
+  return readerLocales.filter(code => [code, LANGUAGES[code], languageLabel(code, inLocale), languageLabel(code, 'en')]
+    .some(name => fold(name).includes(needle)));
 }
 
 /** @param {keyof typeof BOOK_WORDS} key @param {Record<string, string>} [values] */

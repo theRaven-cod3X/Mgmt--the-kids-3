@@ -12,10 +12,13 @@ test('the six and seven star pages are optional and the whole shelf works withou
   assert.equal((intro.match(/<use href="#six-stars"/g) || []).length, 2);
   assert.match(intro, /id="extra-star" href="#little-star"/);
   assert.match(shelf, /id="book-shelf"/);
-  assert.equal((shelf.match(/href="books\/[^"]+\.pdf"/g) || []).length, 33);
+  assert.match(intro, /id="book-picker" hidden/);
+  assert.match(intro, /class="book pets" href="books\/Pip-for-Cats-and-Dogs-EN.pdf"/);
+  assert.equal((shelf.match(/href="books\/[^"]+\.pdf"/g) || []).length, 32);
+  assert.match(shelf, /<span lang="en">English<\/span>/);
 });
 
-test('trying a sign never opens a file, and solving offers the selected edition from the shelf', async t => {
+test('all editions are available before playing and the puzzle follows the language picker', async t => {
   class Element extends EventTarget {
     dataset = {};
     setAttribute(key, value) { this[key] = value; }
@@ -31,32 +34,42 @@ test('trying a sign never opens a file, and solving offers the selected edition 
   const hint = {}, sign = {}, download = new Element(), language = new Element(), options = new Map();
   language.add = option => options.set(option.value, option);
   Object.defineProperty(language, 'selectedOptions', { get: () => [options.get(language.value)] });
-  const book = { hidden: true, querySelector: selector => selector === 'select' ? language : download };
-  const ids = { 'pip-riddle': puzzle, 'riddle-sign': sign, 'riddle-hint': hint, 'riddle-book': book };
+  const picker = { hidden: true, querySelector: selector => selector === 'select' ? language : download };
+  const result = new Element();
+  const book = { hidden: true, querySelector: () => result };
+  const ids = { 'book-picker': picker, 'pip-riddle': puzzle, 'riddle-sign': sign, 'riddle-hint': hint, 'riddle-book': book };
   const document = { documentElement: { lang: 'en' }, getElementById: id => ids[id], querySelectorAll: () => links };
   const mocks = { document, HTMLElement: Element, HTMLAnchorElement: Element, Option };
   Object.assign(globalThis, mocks);
   t.after(() => { for (const key of Object.keys(mocks)) delete globalThis[key]; });
   await import('../playground/pip-riddle.js');
 
+  assert.equal(picker.hidden, false);
+  assert.equal(download.href, 'books/The-Little-Book-of-Pip-EN.pdf');
+  assert.equal(options.size, 32);
   assert.equal(puzzle.hidden, false);
+  language.value = 'sk';
+  language.dispatchEvent(new Event('change'));
+  assert.equal(download.href, 'books/Mala-knizka-o-Pipovi-SK.pdf');
   for (const button of [buttons[0], buttons[2]]) {
     button.dispatchEvent(new Event('click'));
     assert.equal(book.hidden, true);
-    assert.equal(download.href, undefined);
+    assert.equal(download.href, 'books/Mala-knizka-o-Pipovi-SK.pdf');
     assert.ok(hint.textContent);
   }
   buttons[1].dispatchEvent(new Event('click'));
   assert.equal(sign.textContent, '<');
   assert.deepEqual(buttons.map(b => b['aria-pressed']), ['false', 'true', 'false']);
   assert.equal(book.hidden, false);
-  assert.equal(download.href, 'books/The-Little-Book-of-Pip-EN.pdf');
-  assert.equal(options.size, 32);
+  assert.equal(result.href, download.href);
   for (const link of links) {
     const label = link.querySelector();
     language.value = label.lang;
     language.dispatchEvent(new Event('change'));
     assert.equal(download.href, link.href);
+    assert.equal(result.href, link.href);
+    assert.ok(result.textContent.includes(label.textContent));
+    assert.equal(language.lang, label.lang);
     assert.equal(language.dir, label.dir || 'ltr');
   }
 });

@@ -18,12 +18,25 @@
     <div class="pip" id="book-pip" hidden></div>
     <h1>Pip’s little books</h1>
   </header>
-  <p class="says">Pick your language for 65 pages of stories, games, songs and colouring.</p>
-  <p class="soft">Ask a grown-up before you download a book (PDF, 2–3 MB).</p>
+  <p class="says">65 pages to read, play, sing and colour!</p>
+  <p class="soft" id="book-size">Ask a grown-up before downloading a PDF (2–3 MB).</p>
+  <div id="book-picker" hidden>
+    <div class="riddle-top">
+      <label for="book-language">Pick a language</label>
+      <a href="#book-shelf" aria-label="All 32 languages" data-tip="Browse all 32 languages">All 32 <span aria-hidden="true">↓</span></a>
+    </div>
+    <div class="book-actions">
+      <select id="book-language" autocomplete="off" data-tip="Choose a language for The Little Book of Pip"></select>
+      <a class="btn go" aria-describedby="book-size" download>Get PDF</a>
+    </div>
+  </div>
+  <ul class="books special-edition">
+    <li><a class="book pets" href="books/Pip-for-Cats-and-Dogs-EN.pdf" data-tip="Download the joke book for cats and dogs (PDF, 65 pages)"><b>EN</b> <span>Pip for Cats and Dogs<small>Joke book · English PDF</small></span><svg viewBox="0 0 42 38" aria-hidden="true" focusable="false"><g fill="currentColor"><ellipse cx="6" cy="15" rx="4" ry="6"/><ellipse cx="16" cy="8" rx="4" ry="6"/><ellipse cx="27" cy="8" rx="4" ry="6"/><ellipse cx="36" cy="15" rx="4" ry="6"/><path d="M21 17c-8 0-19 18-8 18 5 0 5-2 8-2s3 2 8 2c11 0 0-18-8-18Z"/></g></svg></a></li>
+  </ul>
   <section id="pip-riddle" aria-labelledby="riddle-title" hidden>
     <div class="riddle-top">
       <h2 id="riddle-title">Which sign fits?</h2>
-      <a href="#book-shelf">All books <span aria-hidden="true">↓</span></a>
+      <a href="#book-shelf" data-tip="Browse the full language list">All books <span aria-hidden="true">↓</span></a>
     </div>
     <svg viewBox="0 0 320 100" dir="ltr" aria-hidden="true" focusable="false">
       <defs>
@@ -53,16 +66,17 @@
       <button class="btn" type="button" aria-label="Equal to" data-tip="Equal to" aria-pressed="false">=</button>
     </div>
     <p id="riddle-hint" role="status" aria-atomic="true">Count the stars on each page.</p>
-    <div id="riddle-book" hidden>
-      <select aria-label="Book language" autocomplete="off"></select>
-      <a class="btn go" download>Download PDF</a>
+    <div class="book-actions" id="riddle-book" hidden>
+      <a class="btn go" aria-describedby="book-size" download>Get PDF</a>
+      <a href="#book-language" data-tip="Return to the language picker">Change language</a>
     </div>
   </section>
-  <h2 id="book-shelf" tabindex="-1">One book in every language</h2>
+  <h2 id="book-shelf" tabindex="-1">All 32 languages</h2>
+  <p class="soft">Choose a language to open the PDF.</p>
   <ul class="books">
+    <li><a class="book" href="books/The-Little-Book-of-Pip-EN.pdf" data-tip="Download the EN book (PDF, 65 pages)"><b>EN</b> <span lang="en">English</span></a></li>
     <li><a class="book" href="books/Mala-knizka-o-Pipovi-SK.pdf" data-tip="Download the SK book (PDF, 65 pages)"><b>SK</b> <span lang="sk">Slovenčina</span></a></li>
     <li><a class="book" href="books/Mala-knizka-o-Pipovi-CS.pdf" data-tip="Download the CS book (PDF, 65 pages)"><b>CS</b> <span lang="cs">Čeština</span></a></li>
-    <li><a class="book" href="books/The-Little-Book-of-Pip-EN.pdf" data-tip="Download the EN book (PDF, 65 pages)"><b>EN</b> <span lang="en">English</span></a></li>
     <li><a class="book" href="books/Malenkaya-knizhka-pro-Pipa-RU.pdf" data-tip="Download the RU book (PDF, 65 pages)"><b>RU</b> <span lang="ru">Русский</span></a></li>
     <li><a class="book" href="books/Malenka-knyzhka-pro-Pipa-UK.pdf" data-tip="Download the UK book (PDF, 65 pages)"><b>UK</b> <span lang="uk">Українська</span></a></li>
     <li><a class="book" href="books/Das-kleine-Buch-von-Pip-DE.pdf" data-tip="Download the DE book (PDF, 65 pages)"><b>DE</b> <span lang="de">Deutsch</span></a></li>
@@ -90,12 +104,8 @@
     <li><a class="book" href="books/Pip-ui-jageun-chaek-KO.pdf" data-tip="Download the KO book (PDF, 65 pages)"><b>KO</b> <span lang="ko">한국어</span></a></li>
     <li><a class="book" href="books/Cuon-sach-nho-cua-Pip-VI.pdf" data-tip="Download the VI book (PDF, 65 pages)"><b>VI</b> <span lang="vi">Tiếng Việt</span></a></li>
     <li><a class="book" href="books/Nangsue-lem-lek-khong-Pip-TH.pdf" data-tip="Download the TH book (PDF, 65 pages)"><b>TH</b> <span lang="th">ไทย</span></a></li>
-    <li><a class="book" href="books/Buku-kecil-tentang-Pip-ID.pdf" data-tip="Download the ID book (PDF, 65 pages)"><b>ID</b> <span lang="id">Indonesia</span></a></li>
+    <li><a class="book" href="books/Buku-kecil-tentang-Pip-ID.pdf" data-tip="Download the ID book (PDF, 65 pages)"><b>ID</b> <span lang="id">Bahasa Indonesia</span></a></li>
     <li><a class="book" href="books/Kitabu-kidogo-cha-Pip-SW.pdf" data-tip="Download the SW book (PDF, 65 pages)"><b>SW</b> <span lang="sw">Kiswahili</span></a></li>
-  </ul>
-  <h2>Just for fun</h2>
-  <ul class="books">
-    <li><a class="book pets" href="books/Pip-for-Cats-and-Dogs-EN.pdf" data-tip="Download the joke book for cats and dogs (PDF, 65 pages)"><b>EN</b> <span>Pip for Cats and Dogs</span></a></li>
   </ul>
   <h2>For grown-ups</h2>
   <p class="grown">For grown-ups: Pip is a made-up character, not a living being and not advice. Chapters 6 to 9 talk gently about death; every page has an age badge (3+, 5+, 6+ with a grown-up, 8+, 13+, grown-ups only), and you know your child best. Every language was translated with AI help and still needs a native speaker’s read. Helpline numbers differ by country: check them before you print. The cats-and-dogs book has no sad pages. The books are free, signed only “Unsung”, and never sold. This page keeps nothing and sends nothing; every book is a plain file on this site.</p>

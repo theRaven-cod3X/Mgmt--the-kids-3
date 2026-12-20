@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash, randomBytes } from 'node:crypto';
-import { chmodSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { chmodSync, linkSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
@@ -14,7 +14,7 @@ import { createSqliteStore } from '../server/storage/sqlite.js';
 import { lineageWeight, loadBookPasses, newPass, passHash, plainPass, RECORD_FORMAT } from '../server/book-nfts.js';
 import { BOOKS } from '../public/config.js';
 import { BOOK_WORDS } from '../public/book-words.js';
-import { PIP_PUZZLE, readerAnswer } from '../server/book-shelf.js';
+import { createBookShelf, PIP_PUZZLE, readerAnswer } from '../server/book-shelf.js';
 
 const ROOT = path.join(import.meta.dirname, '..');
 function ethWallet() {
@@ -336,6 +336,137 @@ function publicReaders(ctx) {
   writeFileSync(shelf.manifest, JSON.stringify({ version: 1, approved: shelf.approved, quiz: readers }));
   return shelf;
 }
+
+function translation(dir, book, language) {
+  const file = path.join(dir, book + '.' + language + '.pdf');
+  const bytes = Buffer.from('%PDF-1.4\n% synthetic ' + book + ' in ' + language + '\n%%EOF\n');
+  writeFileSync(file, bytes, { mode: 0o600 });
+  return { file, bytes, pin: sha(bytes) };
+}
+
+test('only an invitation reveals translated readers, even when the English quiz is public', async ctx => {
+  const { dir, manifest, approved } = editions(ctx);
+  const translations = {}, tickets = {}, passes = quizPasses();
+  for (const book of readers) {
+    tickets[book] = newPass();
+    passes.set(passHash(tickets[book]), { book, uses: 1 });
+    translations[book] = { sk: translation(dir, book, 'sk').pin };
+  }
+  translations.maya.de = translation(dir, 'maya', 'de').pin;
+  writeFileSync(manifest, JSON.stringify({ version: 1, approved, translations, quiz: readers }));
+  const t = await bookServer({ passes, booksDir: dir });
+  try {
+    const catalogue = await t.call('GET', '/books');
+    assert.doesNotMatch(catalogue.text, /languages|translations|\.sk\.pdf|[a-f0-9]{64}/);
+    for (const book of readers) {
+      const base = { book, readable: true, mintable: true };
+      const args = { book, pass: tickets[book] };
+      const quiz = { book, pass: readerAnswer(book), adult: true };
+      const languages = book === 'maya' ? ['en', 'sk', 'de'] : ['en', 'sk'];
+      assert.deepEqual((await t.call('POST', '/books/unlock', args)).body, { ...base, languages });
+      assert.deepEqual((await t.call('POST', '/books/unlock', quiz)).body, base);
+      assert.equal((await t.call('POST', '/books/read', { ...quiz, language: 'sk' })).status, 404);
+      const title = BOOKS.find(b => b.key === book).title;
+      for (const language of [undefined, ...languages]) {
+        const pdf = await t.call('POST', '/books/read', { ...args, language });
+        const extra = language && language !== 'en';
+        assert.equal(pdf.status, 200);
+        assert.equal(pdf.digest, extra ? translations[book][language] : approved[book]);
+        assert.equal(pdf.headers.get('content-language'), extra ? language : null);
+        assert.equal(pdf.headers.get('content-disposition'), 'attachment; filename="' + title + (extra ? '-' + language : '') + '.pdf"');
+        assert.equal(pdf.headers.get('cache-control'), 'no-store');
+      }
+      assert.equal(t.office.mints.passUsed(passHash(args.pass)), 0);
+    }
+    assert.equal(t.office.mints.list().length, 0);
+  } finally { await t.close(); }
+});
+
+test('a language must be an exact approved code for the invitation, with no silent English fallback', async ctx => {
+  const { dir, manifest, approved } = editions(ctx);
+  const { pin } = translation(dir, 'maya', 'sk');
+  translation(dir, 'tayo', 'sk'); // Neither the file nor a pin under another title grants access.
+  writeFileSync(manifest, JSON.stringify({ version: 1, approved, translations: { maya: { sk: pin } } }));
+  const t = await bookServer({ booksDir: dir });
+  try {
+    assert.deepEqual((await t.call('POST', '/books/unlock', { pass: TAYO })).body, { book: 'tayo', readable: true, mintable: true });
+    for (const language of ['sk', 'en ', 'SK', 'sk-SK', '', 'de', 'cat', '../maya.sk', 'en\r\n', null, false, 1, ['en'], {}, '__proto__']) {
+      const response = await t.call('POST', '/books/read', { pass: TAYO, language });
+      assert.equal(response.status, 404);
+      assert.equal(response.body.reason, 'missing');
+      assert.equal(response.headers.has('content-disposition'), false);
+      assert.equal(response.text.includes(pin), false);
+    }
+    assert.equal((await t.call('POST', '/books/read', { book: 'maya', pass: FAMILY, language: 'sk' })).status, 403);
+  } finally { await t.close(); }
+});
+
+test('both the original and translation require unchanged startup and current pins and readable files', async ctx => {
+  const { dir, manifest, approved, files } = editions(ctx);
+  const sk = translation(dir, 'maya', 'sk'), de = translation(dir, 'maya', 'de');
+  const publish = (original, extras) => writeFileSync(manifest, JSON.stringify({
+    version: 1, approved: { maya: original }, translations: { maya: extras },
+  }));
+  publish(approved.maya, { sk: sk.pin });
+  const shelf = createBookShelf(dir);
+  const read = language => shelf.read('maya', false, language);
+  const allowed = async () => {
+    assert.deepEqual(await shelf.unlock('maya'), { readable: true, languages: ['en', 'sk'] });
+    assert.deepEqual(await read('sk'), { bytes: sk.bytes });
+  };
+  const held = async (english = true) => {
+    assert.deepEqual(await shelf.unlock('maya'), { readable: english });
+    assert.ok('problem' in await read('sk'));
+  };
+  await allowed();
+  publish(approved.maya, { sk: sk.pin, de: de.pin });
+  await allowed();
+  assert.ok('problem' in await read('de'));
+  publish(approved.maya, {});
+  await held();
+  writeFileSync(sk.file, de.bytes);
+  publish(approved.maya, { sk: de.pin });
+  await held();
+  publish(approved.maya, { sk: sk.pin });
+  await held();
+  writeFileSync(sk.file, sk.bytes);
+  await allowed();
+  const english = path.join(dir, 'maya.pdf');
+  writeFileSync(english, de.bytes);
+  await held(false);
+  publish(de.pin, { sk: sk.pin });
+  await held(false);
+  writeFileSync(english, files.maya);
+  publish(approved.maya, { sk: sk.pin });
+  await allowed();
+  chmodSync(sk.file, 0o644);
+  await held();
+  rmSync(sk.file);
+  await held();
+  writeFileSync(de.file, sk.bytes);
+  linkSync(de.file, sk.file);
+  await held();
+  rmSync(sk.file);
+  symlinkSync(de.file, sk.file);
+  await held();
+});
+
+test('a malformed translation manifest never authorizes a private edition', async ctx => {
+  const { dir, manifest, approved } = editions(ctx, ['maya']);
+  const { pin } = translation(dir, 'maya', 'sk');
+  const publicPin = BOOKS.find(b => b.key === 'pip-little').sha256;
+  for (const translations of [
+    [], null, { maya: [] }, { maya: null }, { tayo: { sk: pin } }, { 'pip-little': { sk: pin } },
+    { maya: { en: pin } }, { maya: { SK: pin } }, { maya: { zz: pin } }, { maya: { cat: pin } },
+    { maya: { sk: 'unverified' } }, { maya: { sk: approved.maya } }, { maya: { sk: publicPin } },
+    { maya: { sk: pin, de: pin } }, { maya: { sk: { pin, quiz: true } } },
+  ]) {
+    writeFileSync(manifest, JSON.stringify({ version: 1, approved, translations }));
+    const shelf = createBookShelf(dir);
+    assert.deepEqual(await shelf.unlock('maya'), { readable: false });
+    assert.ok('problem' in await shelf.read('maya', false, 'sk'));
+  }
+});
 
 test('a correct public answer does not say wrong when the edition is invitation-only', async (ctx) => {
   const { dir } = editions(ctx);

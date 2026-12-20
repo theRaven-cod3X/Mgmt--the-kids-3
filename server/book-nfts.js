@@ -266,15 +266,19 @@ export function createBookNftApi({ office, send, bodyOf, tooMany, domain, site, 
         return send(res, 403, { reason: 'adult-only', error: 'Reader quizzes are for adults.' });
       }
       if (parts[2] === 'unlock') {
-        const readable = await shelf.ready(book.key, known.quiz);
-        if (!readable && needsEdition(book.key)) return unavailable(res, book.title, 'missing');
+        const choice = await shelf.unlock(book.key, known.quiz);
+        if (!choice.readable && needsEdition(book.key)) return unavailable(res, book.title, 'missing');
         const mint = passOf(body.pass, true);
-        return send(res, 200, { book: book.key, readable, mintable: !('error' in mint) });
+        return send(res, 200, { book: book.key, ...choice, mintable: !('error' in mint) });
       }
-      const result = await shelf.read(book.key, known.quiz);
+      const language = body.language === undefined ? 'en' : body.language;
+      if (typeof language !== 'string') return unavailable(res, book.title, 'missing');
+      const result = await shelf.read(book.key, known.quiz, language);
       if ('problem' in result) return unavailable(res, book.title, result.problem);
       const { bytes } = result;
-      res.writeHead(200, { 'content-type': 'application/pdf', 'content-length': bytes.length, 'content-disposition': `attachment; filename="${bookFilename(book.key)}"`,
+      const filename = language === 'en' ? bookFilename(book.key) : bookFilename(book.key).replace(/\.pdf$/, '-' + language + '.pdf');
+      res.writeHead(200, { 'content-type': 'application/pdf', 'content-length': bytes.length, 'content-disposition': `attachment; filename="${filename}"`,
+        ...(language === 'en' ? {} : { 'content-language': language }),
         'cache-control': 'no-store', 'x-content-type-options': 'nosniff', 'content-security-policy': "default-src 'none'", 'x-book-title': encodeURIComponent(book.title) });
       res.end(bytes);
       return;
