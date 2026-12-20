@@ -55,7 +55,9 @@ export const HOSTING_REFERRAL = null;
 export const BOOKS = Object.freeze([
   Object.freeze({ key: 'gaia', title: 'Gaia’s book', shelf: 'muses' }),
   Object.freeze({ key: 'gaia-2', title: 'Gaia’s second book', shelf: 'muses' }),
-  Object.freeze({ key: 'tayo', title: 'Tayo’s book', shelf: 'muses' }),
+  Object.freeze({ key: 'maya', title: '1. Maya - Book III - Crypto and Covenant', shelf: 'muses' }),
+  Object.freeze({ key: 'maya-2', title: '2. Maya - TPoL Technical Companion', shelf: 'muses' }),
+  Object.freeze({ key: 'tayo', title: '3. Tayo - Book III Handbook', shelf: 'muses' }),
   Object.freeze({ key: 'pip-christmas', title: 'Pip and the Not-So-Scary AI', shelf: 'children', pages: 19, sha256: '690effe7bc7fd14ef415e679dd2d09e72c819c94031e00fce83af29a5ff89d13' }),
   Object.freeze({ key: 'draw-pip', title: 'Pip is coming: draw your own Pip', shelf: 'children', pages: 15, sha256: 'ec938a2162b44e6e6f0ff034400b5c49f7001dca037c130b557ca8dce2cbd3f7' }),
   // The little book of Conway's Game of Life as this game plays it, inside the game (#manual).
@@ -67,7 +69,17 @@ export const BOOKS = Object.freeze([
   Object.freeze({ key: 'last-sentence', title: 'From the last sentence', shelf: 'p', pages: 19, sha256: '75b2c5652e9f25888e443cda7c0c6940d7c3d962523d08b2df229b6c58e9b6c7' }),
   Object.freeze({ key: 'thank-you', title: 'Thank you, in every language', shelf: 'p', pages: 13, sha256: 'ea333df31a333535a9d19bdba65a505047366adc95aafe93e073105c268b5d8e' }),
   Object.freeze({ key: 'recipe-for-peace', title: 'A recipe for peace', shelf: 'p', pages: 17, sha256: '1d93b02b1be48becb213eac70af4b10672957a6af1c39d22ddcea0a243420ad6' }),
+  // Keep the historical identifiers and the in-game 'little' manual distinct. Private editions have no public digest.
+  Object.freeze({ key: 'pip-little', title: 'The Little Book of Pip', shelf: 'children', pages: 65, sha256: '457e6df95e518c81ee3c652ade69bc841a913039729229cf5bc3dd6e3a6bf1dc' }),
 ]);
+
+// Keep each reader's numbered filename identical on the server and in the saved download.
+/** @param {string} key */
+export function bookFilename(key) {
+  const book = BOOKS.find(b => b.key === key);
+  if (!book) return '';
+  return /^[123]\. [a-zA-Z0-9 -]+$/.test(book.title) ? book.title + '.pdf' : book.key + '.pdf';
+}
 // Pip's places, one site each, all on one server: the crossroads, the game (with crypto, for adults), the garden for
 // kids, the workshop for teenagers, and the shop where kids bring ideas.
 // forum and wiki: the community home (decided 15 Dec 2026), Discourse and MediaWiki on the same server, for adults

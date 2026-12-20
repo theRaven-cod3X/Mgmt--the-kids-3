@@ -1,12 +1,12 @@
 // Access codes (pass codes) for the book NFTs, made on the owner's own machine. A code lets a grown-up with MetaMask
 // generate a book NFT (one per wallet, server/book-nfts.js). Give the codes out yourself; put only the hash lines on
-// the server, in /etc/game/book_passes (BOOK_PASSES_FILE), and restart the game. The server never sees a code in plain.
+// the server, in /etc/game/book_passes (BOOK_PASSES_FILE), and restart the game. The server stores only hashes.
 //
 //   node scripts/book-pass.mjs --book gaia --uses 0 --own     your own code for one book: it asks you to type it
 //   node scripts/book-pass.mjs --book gaia --count 10         ten new random codes for that book, one wallet each
-//   node scripts/book-pass.mjs --count 10 --uses 3            codes that open any book, three wallets each
+//   node scripts/book-pass.mjs --count 10 --uses 3            codes that open any legacy book, three wallets each
 //
-// --book: the book the code opens (a key from BOOKS in public/config.js); without it, any book. --uses: how many
+// --book: the book the code opens (a key from BOOKS in public/config.js); without it, any legacy book. --uses: how many
 // wallets each code may serve (default 1; 0 for no limit, as for one code per book). --own: type your own code
 // instead of making random ones; it is read from the keyboard, so it stays out of your shell's history.
 // --out: where to write new random codes in plain; without it they are printed here.
@@ -17,17 +17,21 @@ import { writeFileSync } from 'node:fs';
 import { createInterface } from 'node:readline/promises';
 import { newPass, passHash, plainPass } from '../server/book-nfts.js';
 import { BOOKS } from '../public/config.js';
+import { needsEdition } from '../server/book-shelf.js';
+
+const legacy = BOOKS.filter(b => !needsEdition(b.key));
 
 /** @type {Record<string, string>} */
 const o = {};
 for (let i = 2; i < process.argv.length; i++) { const a = process.argv[i]; if (a.startsWith('--')) o[a.slice(2)] = process.argv[i + 1]?.startsWith('--') || i + 1 >= process.argv.length ? 'yes' : process.argv[++i]; }
-if (o.help) { console.log(`node scripts/book-pass.mjs [--book ${BOOKS.map((b) => b.key).join('|')}] [--uses 1] [--count 1 | --own] [--out codes.txt]`); process.exit(0); }
+if (o.help) { console.log(`node scripts/book-pass.mjs [--book ${legacy.map((b) => b.key).join('|')}] [--uses 1] [--count 1 | --own] [--out codes.txt]`); process.exit(0); }
 const count = Number(o.count || 1), uses = Number(o.uses ?? 1), book = o.book || '';
 if (!Number.isInteger(count) || count < 1 || count > 10000 || !Number.isInteger(uses) || uses < 0 || uses > 999999) {
   console.error('--count is 1 to 10000 and --uses is 0 (no limit) to 999999.');
   process.exit(2);
 }
-if (book && !BOOKS.some((b) => b.key === book)) { console.error(`No book has the key ${book}. The keys: ${BOOKS.map((b) => b.key).join(', ')}.`); process.exit(2); }
+if (needsEdition(book)) { console.error('Use node scripts/book-invites.mjs --help for this title.'); process.exit(2); }
+if (book && !legacy.some((b) => b.key === book)) { console.error(`No book has the key ${book}. The keys: ${legacy.map((b) => b.key).join(', ')}.`); process.exit(2); }
 /** @type {string[]} */
 let codes;
 if (o.own) {
@@ -38,7 +42,7 @@ if (o.own) {
   if (plainPass(typed).length < 10) console.log('Warning: a code this short can be guessed in time. Ten signs or more is safer.');
   codes = [typed];
 } else codes = Array.from({ length: count }, () => newPass());
-const what = `${book ? `opens ${book}` : 'opens any book'}, ${uses === 0 ? 'no limit of wallets' : `${uses} wallet${uses === 1 ? '' : 's'}`}`;
+const what = `${book ? `opens ${book}` : 'opens any legacy book'}, ${uses === 0 ? 'no limit of wallets' : `${uses} wallet${uses === 1 ? '' : 's'}`}`;
 const lines = [`# ${codes.length} code${codes.length === 1 ? '' : 's'}, ${what}, made ${new Date().toISOString().slice(0, 10)}`, ...codes.map((c) => `${passHash(c)} ${uses}${book ? ` ${book}` : ''}`)];
 if (!o.own) {
   if (o.out) { writeFileSync(o.out, codes.join('\n') + '\n', { mode: 0o600 }); console.log(`The codes in plain are in ${o.out} (only you can read it).`); }

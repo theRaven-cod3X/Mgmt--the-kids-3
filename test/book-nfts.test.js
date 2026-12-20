@@ -2,8 +2,8 @@
 // The public API and QR omit the wallet. The chain transaction publishes it (book-chain.test.js).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { randomBytes } from 'node:crypto';
-import { mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { createHash, randomBytes } from 'node:crypto';
+import { chmodSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
@@ -13,6 +13,7 @@ import { createServer } from '../server/server.js';
 import { createSqliteStore } from '../server/storage/sqlite.js';
 import { lineageWeight, loadBookPasses, newPass, passHash, plainPass, RECORD_FORMAT } from '../server/book-nfts.js';
 import { BOOKS } from '../public/config.js';
+import { PIP_PUZZLE, readerAnswer } from '../server/book-shelf.js';
 
 const ROOT = path.join(import.meta.dirname, '..');
 function ethWallet() {
@@ -22,6 +23,22 @@ function ethWallet() {
 }
 const ONE = newPass(), FAMILY = newPass(), TAYO = newPass(), owner = ethWallet();
 
+// Synthetic title pins live in the test's private directory, never in the catalogue or minted record.
+const sha = (bytes) => createHash('sha256').update(bytes).digest('hex');
+function editions(t, titles = ['maya', 'maya-2', 'tayo']) {
+  const dir = mkdtempSync(path.join(os.tmpdir(), 'shelf-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const files = {}, approved = {};
+  const manifest = path.join(dir, 'book-editions.json');
+  for (const key of titles) {
+    files[key] = Buffer.from('%PDF-1.4\n% synthetic ' + key + '\n%%EOF\n');
+    writeFileSync(path.join(dir, key + '.pdf'), files[key], { mode: 0o600 });
+    approved[key] = sha(files[key]);
+  }
+  writeFileSync(manifest, JSON.stringify({ version: 1, approved }), { mode: 0o600 });
+  return { dir, files, manifest, approved };
+}
+
 async function bookServer({ passes = new Map([[passHash(ONE), { uses: 1, book: null }], [passHash(FAMILY), { uses: 50, book: null }], [passHash(TAYO), { uses: 0, book: 'tayo' }]]), mintsDailyCap = 500, office = createOffice({ dbPath: ':memory:' }), mintCheck = /** @type {import('../server/book-chain.js').MintCheck | null} */ (null), booksDir = /** @type {string | null} */ (null) } = {}) {
   const store = createSqliteStore({ dbPath: ':memory:' });
   const server = createServer({ store, pipWriter: null, pipChat: null, nicknames: undefined, officeDomain: 'gameoflife.digital', owners: [owner.address], bookPasses: passes, mintsDailyCap, office, mintCheck, booksDir });
@@ -30,8 +47,10 @@ async function bookServer({ passes = new Map([[passHash(ONE), { uses: 1, book: n
   /** @param {string} method @param {string} p @param {unknown} [body] @param {string} [token] */
   const call = async (method, p, body, token) => {
     const r = await fetch(base + p, { method, headers: token ? { authorization: `Bearer ${token}` } : {}, body: body === undefined ? undefined : JSON.stringify(body) });
-    const text = await r.text();
-    return { status: r.status, type: r.headers.get('content-type') || '', text, body: text && text.startsWith('{') ? JSON.parse(text) : null };
+    const data = Buffer.from(await r.arrayBuffer());
+    const text = data.toString();
+    return { status: r.status, type: r.headers.get('content-type') || '', text, digest: sha(data), headers: r.headers,
+      body: text && text.startsWith('{') ? JSON.parse(text) : null };
   };
   /** @param {{ address: string, sign: (m: string) => string }} w @param {Record<string, unknown>} [o] */
   const generate = async (w, o = {}) => {
@@ -62,7 +81,7 @@ test('pass codes: four groups of five signs, typed any way, kept only as a hash;
 
 test('the catalogue: Gaia’s two books, Tayo’s book, the children’s books, the Game of Life’s and project P’s books are all NFTs', async () => {
   const keys = BOOKS.map((b) => b.key);
-  for (const k of ['gaia', 'gaia-2', 'tayo', 'pip-christmas', 'little', 'dao', 'pip-omega']) assert.ok(keys.includes(k), k);
+  for (const k of ['gaia', 'gaia-2', 'tayo', 'maya', 'maya-2', 'pip-little', 'pip-christmas', 'little', 'dao', 'pip-omega']) assert.ok(keys.includes(k), k);
   for (const shelf of ['muses', 'children', 'project', 'p']) assert.ok(BOOKS.some((b) => b.shelf === shelf), shelf);
   for (const b of BOOKS) if (b.sha256) assert.match(b.sha256, /^[0-9a-f]{64}$/, `${b.key}: a fingerprint, never the file`);
   const t = await bookServer();
@@ -89,10 +108,10 @@ test('the publication notice is part of the signed request, including for a bran
   } finally { await t.close(); }
 });
 
-test('no pass code, no grown-up’s yes, no MetaMask signature: no NFT', async () => {
+test('no pass code, no grown-up’s yes, no MetaMask signature: no NFT', async (ctx) => {
   const closed = await bookServer({ passes: new Map() });
   try { assert.equal((await closed.generate(ethWallet())).status, 503, 'no pass codes given out yet: closed'); } finally { await closed.close(); }
-  const t = await bookServer();
+  const t = await bookServer({ booksDir: editions(ctx).dir });
   try {
     const w = ethWallet(), other = ethWallet();
     assert.equal((await t.generate(w, { adult: false })).status, 403);
@@ -100,9 +119,9 @@ test('no pass code, no grown-up’s yes, no MetaMask signature: no NFT', async (
     assert.equal((await t.generate(w, { pass: '' })).status, 403);
     assert.equal((await t.call('POST', '/books/challenge', { address: 'cosmos1qyqszqgpqyqszqgpqyqszqgpqyqszqgp8apuk5', book: 'gaia', pass: FAMILY, adult: true })).status, 400, 'MetaMask only');
     assert.equal((await t.call('POST', '/books/challenge', { address: w.address, book: 'my own title', pass: FAMILY, adult: true })).status, 400, 'a book from the catalogue only');
-    const c = (await t.call('POST', '/books/challenge', { address: w.address, book: 'tayo', pass: FAMILY, adult: true })).body;
+    const c = (await t.call('POST', '/books/challenge', { address: w.address, book: 'tayo', pass: TAYO, adult: true })).body;
     assert.match(c.message, /^gameoflife\.digital wants you to sign in with your Ethereum account:/);
-    assert.match(c.message, /Tayo’s book as my one book NFT .* This wallet gets no other\./);
+    assert.match(c.message, /3\. Tayo - Book III Handbook as my one book NFT .* This wallet gets no other\./);
     assert.equal((await t.call('POST', '/books/generate', { pass: FAMILY, adult: true, nonce: c.nonce, signature: other.sign(c.message) })).status, 403, 'another wallet’s signature');
     assert.equal((await t.call('POST', '/books/generate', { pass: FAMILY, adult: true, nonce: c.nonce, signature: w.sign(c.message) })).status, 403, 'a challenge is used once');
     assert.equal(t.office.mints.list().length, 0);
@@ -117,7 +136,7 @@ test('one generation per wallet: asking again, for another book or as a branch, 
     assert.equal(first.status, 201);
     const token = first.body.nft.token;
     assert.match(token, /^[0-9a-f]{32}$/);
-    const again = await t.generate(a, { book: 'tayo' });
+    const again = await t.generate(a, { book: 'gaia-2' });
     assert.equal(again.status, 200);
     assert.equal(again.body.already, true);
     assert.equal(again.body.nft.token, token);
@@ -129,8 +148,8 @@ test('one generation per wallet: asking again, for another book or as a branch, 
   } finally { await t.close(); }
 });
 
-test('an access code opens its own book, for as many wallets as come, each once', async () => {
-  const t = await bookServer();
+test('an access code opens its own book, for as many wallets as come, each once', async (ctx) => {
+  const t = await bookServer({ booksDir: editions(ctx).dir });
   try {
     const a = await t.generate(ethWallet(), { pass: TAYO, book: 'gaia' });
     assert.equal(a.status, 201);
@@ -140,11 +159,11 @@ test('an access code opens its own book, for as many wallets as come, each once'
     // A challenge made with the Tayo code cannot be finished with a code for another book.
     const w = ethWallet();
     const c = (await t.call('POST', '/books/challenge', { address: w.address, book: 'gaia', pass: TAYO, adult: true })).body;
-    assert.equal((await t.call('POST', '/books/generate', { pass: FAMILY, adult: true, nonce: c.nonce, signature: w.sign(c.message) })).status, 201, 'an any-book code may finish it');
+    assert.equal((await t.call('POST', '/books/generate', { pass: FAMILY, adult: true, nonce: c.nonce, signature: w.sign(c.message) })).status, 403, 'a broad code cannot finish a private invitation');
     const v = ethWallet();
     const d = (await t.call('POST', '/books/challenge', { address: v.address, book: 'gaia', pass: FAMILY, adult: true })).body;
     assert.equal((await t.call('POST', '/books/generate', { pass: TAYO, adult: true, nonce: d.nonce, signature: v.sign(d.message) })).status, 403, 'the Tayo code does not finish a Gaia challenge');
-    assert.equal((await t.call('GET', `/books/nft/${a.body.nft.token}`)).body.content, null, 'Tayo’s book has no fingerprinted copy yet');
+    assert.equal((await t.call('GET', `/books/nft/${a.body.nft.token}`)).body.content, null, 'a private fingerprint never becomes public');
     const xmas = (await t.generate(ethWallet(), { book: 'pip-christmas' })).body.nft;
     assert.deepEqual(xmas.content, { sha256: BOOKS.find((b) => b.key === 'pip-christmas')?.sha256, pages: 19 });
   } finally { await t.close(); }
@@ -275,10 +294,9 @@ test('kids’ and teenagers’ pages never reach the book NFTs', () => {
   assert.ok(!/seed phrase|private key|mnemonic/i.test(page.replace(/never ask for your keys or seed words/i, '')), 'never asks for keys or seeds');
 });
 
-test('an access code opens its own book as a PDF from the private folder; a copy that does not match its fingerprint is held back', async () => {
-  const dir = mkdtempSync(path.join(os.tmpdir(), 'books-'));
-  const pdf = Buffer.from('%PDF-1.4\n% a stand-in book for this test\n%%EOF\n');
-  writeFileSync(path.join(dir, 'tayo.pdf'), pdf);
+test('an access code opens its own book as a PDF from the private folder; a copy that does not match its fingerprint is held back', async (ctx) => {
+  const { dir, files } = editions(ctx);
+  const pdf = files.tayo;
   writeFileSync(path.join(dir, 'pip-christmas.pdf'), pdf); // not the fingerprinted copy
   const t = await bookServer({ booksDir: dir });
   const base = (await t.call('GET', '/books')).body;
@@ -299,4 +317,216 @@ test('an access code opens its own book as a PDF from the private folder; a copy
   } finally { await t.close(); }
   const none = await bookServer();
   try { assert.equal((await none.call('POST', '/books/read', { pass: TAYO })).status, 404, 'no private folder: nothing to read'); } finally { await none.close(); }
+});
+
+const readers = ['maya', 'maya-2', 'tayo'];
+const quizPasses = () => new Map(readers.map(book => [passHash(readerAnswer(book)), { uses: 1, book }]));
+function publicReaders(ctx) {
+  const shelf = editions(ctx);
+  writeFileSync(shelf.manifest, JSON.stringify({ version: 1, approved: shelf.approved, quiz: readers }));
+  return shelf;
+}
+
+test('a different quiz answer never switches the selected title', async (ctx) => {
+  const { dir } = publicReaders(ctx);
+  const t = await bookServer({ booksDir: dir, passes: quizPasses() });
+  try {
+    for (const [i, book] of readers.entries()) {
+      const args = { book, pass: readerAnswer(book) };
+      for (const route of ['unlock', 'read', 'challenge']) {
+        const wrong = await t.call('POST', '/books/' + route, { ...args, book: readers[(i + 1) % readers.length],
+          adult: true, address: ethWallet().address });
+        assert.equal(wrong.status, 403);
+        assert.equal(wrong.body.reason, 'other-book');
+      }
+    }
+    assert.equal(t.office.mints.list().length, 0);
+  } finally { await t.close(); }
+});
+
+test('the three reader quizzes choose different approved editions, including numbered PDF filenames', async (ctx) => {
+  const { dir, files } = publicReaders(ctx);
+  const t = await bookServer({ booksDir: dir, passes: quizPasses() });
+  try {
+    assert.equal(new Set(readers.map(readerAnswer)).size, 3);
+    for (const [i, book] of readers.entries()) {
+      const pass = readerAnswer(book), args = { book, pass, adult: true };
+      const title = BOOKS.find(b => b.key === book).title;
+      assert.equal(title.slice(0, 3), (i + 1) + '. ');
+      const unlocked = await t.call('POST', '/books/unlock', args);
+      assert.deepEqual(unlocked.body, { book, readable: true, mintable: true });
+      assert.equal(unlocked.headers.get('cache-control'), 'no-store');
+      const pdf = await t.call('POST', '/books/read', args);
+      assert.equal(pdf.status, 200);
+      assert.equal(pdf.headers.get('content-disposition'), 'attachment; filename="' + title + '.pdf"');
+      assert.equal(pdf.headers.get('cache-control'), 'no-store');
+      assert.equal(pdf.headers.get('x-content-type-options'), 'nosniff');
+      assert.equal(pdf.digest, sha(files[book]));
+      assert.equal(t.office.mints.passUsed(passHash(pass)), 0);
+      assert.equal((await t.generate(ethWallet(), { ...args, adult: false })).status, 403);
+      const response = await t.generate(ethWallet(), args);
+      assert.equal(response.status, 201);
+      const { nft } = response.body;
+      assert.equal(nft.book, book);
+      assert.equal(nft.edition, book === 'tayo' ? '2' : '1');
+      assert.equal(nft.title, title);
+      assert.equal(nft.content, null);
+      assert.equal(nft.status, 'waiting');
+      assert.equal(t.office.mints.passUsed(passHash(pass)), 1);
+      const used = await t.call('POST', '/books/unlock', args);
+      assert.deepEqual(used.body, { book, readable: true, mintable: false });
+      assert.equal((await t.call('POST', '/books/read', args)).digest, pdf.digest);
+      assert.equal((await t.generate(ethWallet(), args)).status, 403);
+      for (const route of ['/books', '/books/nft/' + nft.token, '/books/nft/' + nft.token + '/metadata', '/books/nft/' + nft.token + '/plate.svg']) {
+        const response = await t.call('GET', route);
+        assert.equal(response.status, 200);
+        assert.equal(response.text.includes(pdf.digest), false);
+        assert.equal(response.text.includes(passHash(pass)), false);
+      }
+    }
+  } finally { await t.close(); }
+});
+
+test('a public answer cannot unlock a private-only edition, a wildcard cannot access any reader title', async (ctx) => {
+  const { dir, files } = editions(ctx);
+  const passes = quizPasses(), invitation = newPass();
+  passes.set(passHash(invitation), { uses: 1, book: 'maya' });
+  passes.set(passHash(FAMILY), { uses: 0, book: null });
+  const t = await bookServer({ booksDir: dir, passes });
+  try {
+    for (const book of readers) {
+      for (const path of ['/books/unlock', '/books/read', '/books/challenge']) {
+        const args = { book, adult: true, address: ethWallet().address };
+        assert.equal((await t.call('POST', path, { ...args, pass: FAMILY })).status, 403);
+        assert.equal((await t.call('POST', path, { ...args, pass: readerAnswer(book) })).status, 404);
+        assert.equal((await t.call('POST', path, { ...args, pass: [invitation] })).status, 403);
+      }
+    }
+    const dto = { pass: invitation, book: 'maya-2' };
+    assert.deepEqual((await t.call('POST', '/books/unlock', dto)).body, { book: 'maya', readable: true, mintable: true });
+    assert.equal((await t.call('POST', '/books/read', dto)).digest, sha(files.maya));
+    assert.equal((await t.call('POST', '/books/read', { pass: PIP_PUZZLE, book: 'tayo' })).status, 403);
+    assert.equal((await t.call('GET', '/books/read')).status, 404);
+    assert.equal((await t.call('GET', '/books/unlock')).status, 404);
+  } finally { await t.close(); }
+});
+
+test('changed or withdrawn bytes stop the download and a pending signature without spending a use', async (ctx) => {
+  const { dir, files, manifest, approved } = publicReaders(ctx);
+  const t = await bookServer({ booksDir: dir, passes: quizPasses() });
+  try {
+    const wallet = ethWallet();
+    const args = { adult: true, address: wallet.address, pass: readerAnswer('maya') };
+    const file = path.join(dir, 'maya.pdf');
+    for (const change of ['swap', 'revoke', 'remove']) {
+      writeFileSync(file, files.maya);
+      writeFileSync(manifest, JSON.stringify({ version: 1, approved, quiz: readers }));
+      const { nonce, message } = (await t.call('POST', '/books/challenge', args)).body;
+      assert.ok(nonce);
+      if (change === 'swap') writeFileSync(file, files.tayo);
+      if (change === 'revoke') writeFileSync(manifest, JSON.stringify({ version: 1, approved }));
+      if (change === 'remove') rmSync(manifest);
+      for (const route of ['read', 'unlock', 'generate']) {
+        const res = await t.call('POST', '/books/' + route, { ...args, nonce, signature: wallet.sign(message) });
+        assert.ok([403, 404, 503].includes(res.status), route);
+        assert.equal(res.text.includes(approved.maya), false);
+      }
+      assert.equal(t.office.mints.passUsed(passHash(args.pass)), 0);
+    }
+    assert.equal(t.office.mints.list().length, 0);
+  } finally { await t.close(); }
+});
+
+test('unverified, linked, duplicate and world-readable private files stay off the shelf', async (ctx) => {
+  const { dir, manifest, approved, files } = editions(ctx);
+  const file = path.join(dir, 'tayo.pdf');
+  const held = async () => {
+    const t = await bookServer({ booksDir: dir });
+    try {
+      assert.equal((await t.call('GET', '/books')).body.books.find(x => x.key === 'tayo').readable, false);
+      assert.ok([404, 503].includes((await t.call('POST', '/books/read', { pass: TAYO })).status));
+      assert.equal((await t.generate(ethWallet(), { pass: TAYO })).status, 404);
+    } finally { await t.close(); }
+  };
+  writeFileSync(manifest, JSON.stringify({ version: 1, approved: { ...approved, maya: approved.tayo } }));
+  await held();
+  writeFileSync(manifest, JSON.stringify({ version: 1, approved, quiz: ['tayo', 'tayo'] }));
+  await held();
+  writeFileSync(manifest, JSON.stringify({ version: 1, approved }));
+  chmodSync(file, 0o644);
+  await held();
+  rmSync(file);
+  writeFileSync(path.join(dir, 'other.pdf'), files.tayo, { mode: 0o600 });
+  symlinkSync('other.pdf', file);
+  await held();
+  rmSync(manifest);
+  await held();
+});
+
+test('the quiz invitation list rejects duplicates, unbounded use and mismatched books', (ctx) => {
+  const { dir } = editions(ctx);
+  const file = path.join(dir, 'invites');
+  for (const key of [...readers, 'pip-little']) {
+    const label = passHash(key === 'pip-little' ? PIP_PUZZLE : readerAnswer(key));
+    for (const bad of [label, label + ' 1 gaia', label + ' 0 ' + key, label + ' 1001 ' + key,
+      [label + ' 1 ' + key, label + ' 9 ' + key].join('\n')]) {
+      writeFileSync(file, bad);
+      assert.throws(() => loadBookPasses(file), /quiz|Duplicate/);
+    }
+  }
+});
+
+test('Pip’s comparison opens only the published book. Requesting a mint still needs a bounded invitation and an adult signature',
+  { skip: !process.env.PIP_DOWNLOADS && 'requires the previously published PDF cache' }, async (ctx) => {
+    const { dir } = editions(ctx);
+    const original = readFileSync(path.join(process.env.PIP_DOWNLOADS, 'The-Little-Book-of-Pip-EN.pdf'));
+    writeFileSync(path.join(dir, 'pip-little.pdf'), original);
+    const args = { pass: '6 < 7', book: 'pip-little' };
+    const expected = JSON.parse(readFileSync(path.join(ROOT, 'tools/library/published.json')))['The-Little-Book-of-Pip-EN.pdf'];
+    for (const mintable of [false, true]) {
+      const passes = mintable ? new Map([[passHash(PIP_PUZZLE), { uses: 1, book: 'pip-little' }]]) : null;
+      const t = await bookServer({ booksDir: dir, passes });
+      try {
+        const unlocked = await t.call('POST', '/books/unlock', args);
+        assert.deepEqual(unlocked.body, { book: 'pip-little', readable: true, mintable });
+        assert.equal((await t.call('POST', '/books/read', args)).digest, expected);
+        const result = await t.generate(ethWallet(), args);
+        assert.equal(result.status, mintable ? 201 : 503);
+        if (mintable) assert.equal(result.body.nft.content.sha256, expected);
+      } finally { await t.close(); }
+    }
+  });
+
+test('numbered quizzes need an adult declaration and per-title release. Invitations remain separate', async (ctx) => {
+  const { dir, manifest, approved } = editions(ctx);
+  writeFileSync(manifest, JSON.stringify({ version: 1, approved, quiz: ['maya-2'] }));
+  const passes = quizPasses(), personal = newPass();
+  passes.set(passHash(personal), { uses: 1, book: 'maya' });
+  const t = await bookServer({ passes, booksDir: dir });
+  try {
+    const quiz = { pass: readerAnswer('maya-2') };
+    for (const route of ['/books/unlock', '/books/read']) {
+      assert.equal((await t.call('POST', route, quiz)).status, 403);
+      assert.equal((await t.call('POST', route, { ...quiz, adult: true, gate: 'kids' })).status, 403);
+      assert.equal((await t.call('POST', route, { ...quiz, adult: true, ageGroup: '16-17' })).status, 403);
+      assert.equal((await t.call('POST', route, { ...quiz, adult: true })).status, 200);
+      assert.equal((await t.call('POST', route, { pass: readerAnswer('maya'), adult: true })).status, 404);
+      assert.equal((await t.call('POST', route, { pass: personal })).status, 200);
+    }
+    const challenge = await t.call('POST', '/books/challenge', { pass: readerAnswer('maya'), adult: true, address: ethWallet().address });
+    assert.equal(challenge.status, 404);
+  } finally { await t.close(); }
+});
+
+test('the first Tayo edition keeps its original bookplate alongside the numbered edition', async () => {
+  const t = await bookServer();
+  try {
+    const old = t.office.mints.generate({ book: 'tayo', edition: '1', address: ethWallet().address.toLowerCase(), kind: 'eth', parent: null,
+      pass: { hash: passHash(newPass()), uses: 1 } });
+    assert.ok('mint' in old);
+    const record = (await t.call('GET', '/books/nft/' + old.mint.token)).body;
+    assert.equal(record.title, 'Tayo’s book');
+    assert.equal(record.content, null);
+    assert.equal(record.edition, '1');
+  } finally { await t.close(); }
 });

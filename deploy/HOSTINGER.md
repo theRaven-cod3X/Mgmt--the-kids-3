@@ -422,6 +422,11 @@ only uses its own site's `/books/` addresses. Follow the [library migration and 
 Check every download against its fingerprint before release. Install the external cache **before merging**
 where the server automatically follows main. The running deploy script may predate the new cache check.
 
+The [numbered readers and invitation files](../tools/library/READERS.md) belong only to the
+adult game service. Keep `BOOKS_DIR` and `BOOK_PASSES_FILE` outside Caddy roots. Never add
+Maya or Tayo to the public cache. A public quiz requires separate approval of its exact reader
+copy. Stage and verify the combined invitation list before starting a reviewed release.
+
 **In Hostinger** use the authoritative DNS zone for each domain. Check each label from `bash deploy/handover.sh names`.
 Add explicit records for missing sites after approval. Keep existing correct records. The
 [Raven site table](#raven-project-map-and-author) includes one name below the senior subdomain.
