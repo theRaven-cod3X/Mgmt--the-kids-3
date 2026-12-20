@@ -33,6 +33,7 @@ export function stopFor(site, key) {
   const slow = site.key === 'seniors' ? '?slow=1' : '';
   const game = 'https://gameoflife.digital/';
   const wiki = game + 'wiki.html' + slow + '#';
+  const council = game + 'dao.html' + slow + '#';
   /** @type {Record<string, Stop>} */
   const cards = {
     music: {
@@ -112,7 +113,7 @@ export function stopFor(site, key) {
       name: 'Testnet', question: 'What can we rehearse?',
       line: 'A test network lets people try the rules with practice units. The first rehearsals use invented records on a local computer.',
       activity: 'Can two readers looking at the same block agree on who may vote?',
-      action: 'Meet the validators', href: wiki + 'validators'
+      action: 'Meet the validators', href: council + 'validators'
     },
     bridge: {
       name: 'Bridge', question: 'Where is the last dukát?',
@@ -124,13 +125,13 @@ export function stopFor(site, key) {
       name: 'DAO', question: 'Who decides?',
       line: 'The draft Charter gives each eligible adult member one vote. A bigger wallet or a higher game score brings no extra voice.',
       activity: 'A proposal asks for larger captions. Who could bring it forward? Who decides the result?',
-      action: 'Explore the Charter', href: wiki + 'charter'
+      action: 'Explore the Charter', href: council + 'constitution'
     },
     review: {
       name: 'DAO review', question: 'When is a vote enough?',
       line: 'Imagine 200 eligible members. Twelve say yes, eight say no and two abstain. That is 11% turnout, with 12 of 20 decisive votes in favour.',
       activity: 'A vote is one step. The approved text, waiting period and exact release still need separate checks.',
-      action: 'Explore the Senate', href: wiki + 'seats', icon: 'review'
+      action: 'Explore the Senate', href: council + 'senate', icon: 'review'
     },
     community: {
       name: 'Community', question: 'How can a small idea help?',

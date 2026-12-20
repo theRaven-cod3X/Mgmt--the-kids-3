@@ -162,3 +162,15 @@ test('the operator check reports incomplete, redirected and mismatched releases 
   assert.doesNotMatch(JSON.stringify(results),/untrusted|unused|elsewhere/);
   assert.equal(new Set(results.map(r=>r.url)).size,72);
 });
+
+test('adult project stops open the right DAO section in the selected reading view', () => {
+  const dao = read('public/dao.html');
+  for (const [stop, section] of [['dao', 'constitution'], ['review', 'senate'], ['testnet', 'validators']]) {
+    assert.ok(dao.includes('<section id="' + section + '"'));
+    for (const site of sites) {
+      if (!isGrown(site)) { assert.throws(() => stopFor(site, stop)); continue; }
+      const view = site.key === 'seniors' ? '?slow=1' : '';
+      assert.equal(stopFor(site, stop).href, 'https://gameoflife.digital/dao.html' + view + '#' + section);
+    }
+  }
+});
