@@ -1,6 +1,7 @@
 // One unsaved drawing. Only the preview engine knows when it has ended.
 import { CAP, createPreview, population } from './life.js';
 import { t } from './i18n.js';
+import { handbookText } from './handbook.js';
 
 const SIZE = 8;
 const PATTERNS = {
@@ -135,6 +136,7 @@ export function mountPractice(host, { choose, create, home }, round = new Practi
   presets.setAttribute('aria-labelledby', instruction.id);
   const patternButtons = (/** @type {Pattern[]} */ (Object.keys(PATTERNS))).map((pattern) => {
     const preset = button('', () => { round.edit(pattern); paint(); }, 'btn practice-preset');
+    preset.dataset.tip = t(handbookText('practice.' + pattern));
     const preview = element('span', 'practice-preview');
     preview.setAttribute('aria-hidden', 'true');
     patternCells(pattern).forEach((value, i) => {
@@ -221,6 +223,7 @@ export function mountPractice(host, { choose, create, home }, round = new Practi
     round.finish();
     paint();
   });
+  skip.dataset.tip = t(handbookText('bar.skip'));
   runControls.append(play, skip);
   const feedback = element('div', 'practice-feedback');
   feedback.append(result, counter);
