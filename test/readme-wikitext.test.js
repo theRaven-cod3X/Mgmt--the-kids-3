@@ -23,6 +23,9 @@ test('README headings sit below the page title and the useful structure survives
 test('README destinations resolve from the selected file and retain useful anchors', () => {
   const links = readmeText('[intro](#intro) [docs](../../docs/README.md#books) [local](files.md) [guide](https://example.org/read)', source);
   assert.equal(links, `[${source}#intro intro] [${game}docs/README.md#books docs] [${game}tools/library/files.md local] [https://example.org/read guide]`);
+  const tree = game.replace('/blob/', '/tree/');
+  assert.equal(readmeText('[folders](../../ai/#notes) [here](.) [file](LICENSE)', source),
+    `[${tree}ai/#notes folders] [${tree}tools/library/ here] [${game}tools/library/LICENSE file]`);
   const forum = ARTICLES.find(article => article.key === 'community').source;
   assert.equal(readmeText('[vote](PROPOSALS.md)', forum), `[${forum.replace('README.md', 'PROPOSALS.md')} vote]`);
   for (const article of ARTICLES) assert.equal(readmeText('A chapter', article.source), 'A chapter');

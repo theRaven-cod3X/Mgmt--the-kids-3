@@ -22,14 +22,14 @@ server keeps no dependencies and no build step, and never holds a key for any of
 
 | Contract | What it is | Who may change it |
 |---|---|---|
-| [`book-nft`](book-nft) | The book NFTs (cw721, on cw721-base 0.18): one per wallet, branches up to 33 generations, MetaMask holders claim theirs with one signature | Mints: the Founder's key (the minter), later the timelock. Code: the chain's wasm admin (the Founder's key, later the timelock) |
-| [`dukat-token`](dukat-token) | The dukát (DKT) on Neutron's token factory: the genesis split once (51% treasury, 49% locked), inflation 0% to 5% | Inflation and its recipient: the timelock, by vote. Code: the timelock, only to approved checksums |
-| [`dukat-vesting`](dukat-vesting) | The Founder's 49% (grab, take, give), released day by day to 25 April 2030, never staked | Nobody: each pool's beneficiary only claims what has vested, or moves the pool to a new key of theirs |
-| [`dao-members`](dao-members) | The member list (cw4 queries): weight 1 each, a registrar that can only add, the right to leave, 30 days before a vote counts | The timelock, by vote |
-| [`dao-assembly`](dao-assembly) | Proposals, initiatives, deliberation, ballots, the Charter's two votes | Its rules: the timelock, inside the bounds no vote moves |
-| [`dao-timelock`](dao-timelock) | The treasury and every admin key; carries out adopted proposals after the wait, inside the bounds | Itself, by vote |
-| [`dao-common`](dao-common) | The Charter's numbers and bounds, the timelock's actions, every message (a library, not a contract) | |
-| [`dao-tests`](dao-tests) | The five together on a simulated chain: a whole founding-term story | |
+| [`book-nft`](book-nft/) | The book NFTs (cw721, on cw721-base 0.18): one per wallet, branches up to 33 generations, MetaMask holders claim theirs with one signature | Mints: the Founder's key (the minter), later the timelock. Code: the chain's wasm admin (the Founder's key, later the timelock) |
+| [`dukat-token`](dukat-token/) | The dukát (DKT) on Neutron's token factory: the genesis split once (51% treasury, 49% locked), inflation 0% to 5% | Inflation and its recipient: the timelock, by vote. Code: the timelock, only to approved checksums |
+| [`dukat-vesting`](dukat-vesting/) | The Founder's 49% (grab, take, give), released day by day to 25 April 2030, never staked | Nobody: each pool's beneficiary only claims what has vested, or moves the pool to a new key of theirs |
+| [`dao-members`](dao-members/) | The member list (cw4 queries): weight 1 each, a registrar that can only add, the right to leave, 30 days before a vote counts | The timelock, by vote |
+| [`dao-assembly`](dao-assembly/) | Proposals, initiatives, deliberation, ballots, the Charter's two votes | Its rules: the timelock, inside the bounds no vote moves |
+| [`dao-timelock`](dao-timelock/) | The treasury and every admin key; carries out adopted proposals after the wait, inside the bounds | Itself, by vote |
+| [`dao-common`](dao-common/) | The Charter's numbers and bounds, the timelock's actions, every message (a library, not a contract) | |
+| [`dao-tests`](dao-tests/) | The five together on a simulated chain: a whole founding-term story | |
 
 The DAO's contracts and the road to Neutron's testnet: [docs/NEUTRON.md](../docs/NEUTRON.md). They replace the plan to
 use cw-plus's `cw4-group` as the member list: one that weighs everyone 1 by construction answers audit finding D1.
