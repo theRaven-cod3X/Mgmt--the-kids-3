@@ -678,7 +678,7 @@ function sharedWorlds(me) {
   const snapshot = () => {
     const { wallet, dao, cryptoReady, games } = me;
     return {
-      showWallet: cryptoReady === true,
+      showWallet: walletReady(me), games, mosaicCanvas,
       current: () => unlockedPlayer() === me && !youngDoor && me.session === session &&
         me.wallet === wallet && !!me.dao === !!dao && me.dao?.address === dao?.address &&
         me.dao?.joinedAt === dao?.joinedAt && me.cryptoReady === cryptoReady && me.games === games,

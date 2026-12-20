@@ -126,6 +126,7 @@ export const HANDBOOK = [
       { key: 'world.stations', icon: '🐀', name: 'Pip’s twelve stations', text: 'A sticker book along Pip’s journey: one challenge for each animal of the zodiac. The worlds you make earn the stickers. They stay on this device and are worth nothing.' },
       { key: 'world.collection', icon: '✦', name: 'World collection', text: 'Shared games are counted here. Local games stay on this device.' },
       { key: 'world.revision', icon: '◇', name: 'Shared world details', text: 'One world can grow through several revisions.' },
+      { key: 'world.replay', icon: '◈', name: 'Replay this history', text: 'Check each revision against your saved drawings. Nothing leaves this device.' },
       { key: 'world.jury', icon: '✦', name: 'Pip’s world jury', text: 'Predict three verdicts and preview a world NFT. No wallet needed.' },
       { key: 'world.card', icon: '🖼️', name: 'Save a practice card', text: 'The card shows the mosaic and your score. Anyone with the picture can see both. Nothing is uploaded.' },
       { key: 'world.verdict', icon: '✓', name: 'Verdict', text: 'Choose a verdict, then press Play.' },

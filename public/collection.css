@@ -53,7 +53,8 @@
 .collected:nth-child(3n+1) .collection-stamp { color: #ffda80; }
 .collected:nth-child(3n+2) .collection-stamp { color: #ffc0ad; }
 .collection-details { margin-top: 1rem; border-top: 2px solid var(--line); }
-.collection-game { display: grid; gap: .8rem; }
+.collection-game { display: grid; gap: .8rem; scroll-margin-block-start: .7rem; }
+.collection-path button { scroll-margin-block: .4rem; }
 .collection-game .progress { direction: ltr; text-align: start; }
 .collection-path-box {
   padding: .85rem; display: grid; gap: .65rem; background: var(--marble);
@@ -69,6 +70,26 @@
 .collection-path button bdi { font-weight: 800; }
 .collection-path button[aria-current] { border-color: var(--ink); color: #17264f; background: #ffe2a1; }
 .collection-path button[aria-current] bdi::before { content: '◆ ' / ''; }
+.collection-path.with-pictures button { align-content: start; }
+.collection-path button .collection-picture {
+  width: min(100%, 8rem); height: auto; aspect-ratio: 1;
+  margin: 0 auto .25em; image-rendering: pixelated; border-radius: .5em;
+  box-shadow: 0 0 0 1px var(--line);
+}
+.collection-replay { display: grid; justify-items: start; gap: .45rem; }
+.collection-replay .btn { max-width: 100%; white-space: normal; }
+.collection-replay p { scroll-margin-block-end: 8rem; }
+.collection-replay [aria-busy] { cursor: progress; }
+.collection-replay, .collection-path button { overflow-wrap: anywhere; }
+@container (max-width: 30rem) {
+  .collection-path.with-pictures { grid-template-columns: minmax(0, 1fr); }
+  .collection-path.with-pictures button {
+    grid-template-columns: minmax(0, min(29%, 4.5rem)) minmax(0, 1fr);
+    gap: .1em .75em; text-align: start; align-content: center;
+  }
+  .collection-path.with-pictures .collection-picture { grid-row: span 2; align-self: center; margin: 0; }
+  .collection-path.with-pictures bdi { align-self: end; }
+}
 .collection-details .actions { margin-block-start: 1rem; }
 .collection-details .btn[aria-disabled=true] { border-color: var(--line); color: var(--soft); cursor: default; }
 @container (max-width: 32rem) {
@@ -77,6 +98,12 @@
 @container (max-width: 15rem) {
   .collection-totals { grid-template-columns: 1fr; }
   .collection .btn { max-width: 100%; padding-inline: .5rem; }
+  .collection-path.with-pictures button { gap: .3em; padding: .5em .35em; }
+  .collection-path.with-pictures .collection-picture { grid-row: auto; }
+  .collection-path.with-pictures bdi { align-self: center; }
+  .collection-path.with-pictures button span { grid-column: 1 / -1; text-align: center; }
+  .collection-path.with-pictures button[aria-current] { outline: 1px solid var(--ink); }
+  .collection-path.with-pictures button[aria-current] bdi::before { content: none; }
 }
 @media (forced-colors: active) {
   .collection-path button[aria-current] { border: 3px double Highlight; }

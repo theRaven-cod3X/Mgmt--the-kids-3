@@ -2,6 +2,11 @@
 /** @type {Record<string, Record<string, string>>} each language's sentences, keyed by the English sentence */
 const WORDS = {
  "cs": {
+  "Replay this history": "Přehrát historii verzí",
+  "Check each revision against your saved drawings. Nothing leaves this device.": "Porovnej každou verzi se svými uloženými kresbami. Ze zařízení se nic neodesílá.",
+  "A drawing is missing from this device.": "Na tomto zařízení chybí kresba.",
+  "The boards match. Some game fingerprints could not be checked.": "Desky se shodují. Některé kontrolní součty her se nepodařilo ověřit.",
+  "The boards and game fingerprints match.": "Desky i kontrolní součty her se shodují.",
   "Save a practice card": "Uložit kartu z tréninku",
   "Choose a picture for the final mosaic.": "Vyber obrázek pro závěrečnou mozaiku.",
   "The card shows the mosaic and your score. Anyone with the picture can see both. Nothing is uploaded.": "Na kartě je mozaika a tvé skóre. Každý, kdo má obrázek, uvidí obojí. Nic se nikam neodesílá.",
@@ -1110,6 +1115,11 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat s Pip Botem"
  },
  "sk": {
+  "Replay this history": "Prehrať históriu verzií",
+  "Check each revision against your saved drawings. Nothing leaves this device.": "Porovnaj každú verziu so svojimi uloženými kresbami. Zo zariadenia sa nič neodosiela.",
+  "A drawing is missing from this device.": "Na tomto zariadení chýba kresba.",
+  "The boards match. Some game fingerprints could not be checked.": "Dosky sa zhodujú. Niektoré kontrolné súčty hier sa nepodarilo overiť.",
+  "The boards and game fingerprints match.": "Dosky aj kontrolné súčty hier sa zhodujú.",
   "Save a practice card": "Uložiť kartu z tréningu",
   "Choose a picture for the final mosaic.": "Vyber obrázok pre záverečnú mozaiku.",
   "The card shows the mosaic and your score. Anyone with the picture can see both. Nothing is uploaded.": "Na karte je mozaika a tvoje skóre. Každý, kto má obrázok, uvidí oboje. Nič sa nikam neodosiela.",
@@ -2218,6 +2228,11 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat s Pip Botom"
  },
  "pl": {
+  "Replay this history": "Odtwórz historię wersji",
+  "Check each revision against your saved drawings. Nothing leaves this device.": "Porównaj każdą wersję z zapisanymi rysunkami. Nic nie jest wysyłane z tego urządzenia.",
+  "A drawing is missing from this device.": "Na tym urządzeniu brakuje rysunku.",
+  "The boards match. Some game fingerprints could not be checked.": "Plansze się zgadzają. Nie udało się sprawdzić niektórych sum kontrolnych gier.",
+  "The boards and game fingerprints match.": "Plansze i sumy kontrolne gier się zgadzają.",
   "Save a practice card": "Zapisz kartę z treningu",
   "Choose a picture for the final mosaic.": "Wybierz obrazek do końcowej mozaiki.",
   "The card shows the mosaic and your score. Anyone with the picture can see both. Nothing is uploaded.": "Na karcie są mozaika i twój wynik. Każdy, kto ma obrazek, zobaczy jedno i drugie. Nic nie jest przesyłane.",
@@ -3326,6 +3341,11 @@ const WORDS = {
   "Chat with Pip the Bot": "Czat z Pip Botem"
  },
  "uk": {
+  "Replay this history": "Відтворити історію версій",
+  "Check each revision against your saved drawings. Nothing leaves this device.": "Зістав кожну версію зі збереженими малюнками. З цього пристрою нічого не надсилається.",
+  "A drawing is missing from this device.": "На цьому пристрої бракує малюнка.",
+  "The boards match. Some game fingerprints could not be checked.": "Дошки збігаються. Деякі контрольні суми ігор не вдалося перевірити.",
+  "The boards and game fingerprints match.": "Дошки й контрольні суми ігор збігаються.",
   "Save a practice card": "Зберегти картку з тренування",
   "Choose a picture for the final mosaic.": "Вибери зображення для фінальної мозаїки.",
   "The card shows the mosaic and your score. Anyone with the picture can see both. Nothing is uploaded.": "На картці є мозаїка й твій результат. Їх побачить кожен, хто має це зображення. На сервер нічого не надсилається.",
@@ -4434,6 +4454,11 @@ const WORDS = {
   "Chat with Pip the Bot": "Чат із Піп-ботом"
  },
  "ru": {
+  "Replay this history": "Воспроизвести историю версий",
+  "Check each revision against your saved drawings. Nothing leaves this device.": "Сравни каждую версию с сохранёнными рисунками. С этого устройства ничего не отправляется.",
+  "A drawing is missing from this device.": "На этом устройстве не хватает рисунка.",
+  "The boards match. Some game fingerprints could not be checked.": "Доски совпадают. Некоторые контрольные суммы игр не удалось проверить.",
+  "The boards and game fingerprints match.": "Доски и контрольные суммы игр совпадают.",
   "Save a practice card": "Сохранить карточку тренировки",
   "Choose a picture for the final mosaic.": "Выбери картинку для итоговой мозаики.",
   "The card shows the mosaic and your score. Anyone with the picture can see both. Nothing is uploaded.": "На карточке видны мозаика и твой результат. Их увидит каждый, у кого есть эта картинка. На сервер ничего не отправляется.",
@@ -5542,6 +5567,11 @@ const WORDS = {
   "Chat with Pip the Bot": "Чат с Пип-ботом"
  },
  "de": {
+  "Replay this history": "Versionsverlauf nachspielen",
+  "Check each revision against your saved drawings. Nothing leaves this device.": "Vergleiche jede Version mit deinen gespeicherten Zeichnungen. Nichts verlässt dieses Gerät.",
+  "A drawing is missing from this device.": "Auf diesem Gerät fehlt eine Zeichnung.",
+  "The boards match. Some game fingerprints could not be checked.": "Die Spielbretter stimmen überein. Einige Prüfsummen der Spiele ließen sich nicht prüfen.",
+  "The boards and game fingerprints match.": "Die Spielbretter und die Prüfsummen der Spiele stimmen überein.",
   "Save a practice card": "Karte zur Proberunde speichern",
   "Choose a picture for the final mosaic.": "Wähle ein Bild für das fertige Mosaik.",
   "The card shows the mosaic and your score. Anyone with the picture can see both. Nothing is uploaded.": "Die Karte zeigt das Mosaik und deinen Punktestand. Wer das Bild hat, kann beides sehen. Es wird nichts hochgeladen.",
@@ -6650,6 +6680,11 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat mit Pip dem Bot"
  },
  "nl": {
+  "Replay this history": "Versiegeschiedenis naspelen",
+  "Check each revision against your saved drawings. Nothing leaves this device.": "Vergelijk elke versie met je opgeslagen tekeningen. Niets verlaat dit apparaat.",
+  "A drawing is missing from this device.": "Er ontbreekt een tekening op dit apparaat.",
+  "The boards match. Some game fingerprints could not be checked.": "De borden komen overeen. Bij sommige spellen kon de controlesom niet worden geverifieerd.",
+  "The boards and game fingerprints match.": "De borden en de controlesommen van de spellen komen overeen.",
   "Save a practice card": "Kaart van de oefenronde opslaan",
   "Choose a picture for the final mosaic.": "Kies een afbeelding voor het uiteindelijke mozaïek.",
   "The card shows the mosaic and your score. Anyone with the picture can see both. Nothing is uploaded.": "Op de kaart staan het mozaïek en je score. Iedereen met de afbeelding kan beide zien. Er wordt niets geüpload.",
@@ -7758,6 +7793,11 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat met Pip de Bot"
  },
  "da": {
+  "Replay this history": "Afspil historikken",
+  "Check each revision against your saved drawings. Nothing leaves this device.": "Sammenlign hver version med dine gemte tegninger. Intet forlader denne enhed.",
+  "A drawing is missing from this device.": "Der mangler en tegning på denne enhed.",
+  "The boards match. Some game fingerprints could not be checked.": "Brætterne stemmer overens. Nogle af spillenes kontrolsummer kunne ikke bekræftes.",
+  "The boards and game fingerprints match.": "Brætterne og spillenes kontrolsummer stemmer overens.",
   "Save a practice card": "Gem kort fra øverunden",
   "Choose a picture for the final mosaic.": "Vælg et billede til den færdige mosaik.",
   "The card shows the mosaic and your score. Anyone with the picture can see both. Nothing is uploaded.": "Kortet viser mosaikken og din score. Alle, der har billedet, kan se begge dele. Der uploades ikke noget.",
@@ -8866,6 +8906,11 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat med Pip Botten"
  },
  "sv": {
+  "Replay this history": "Spela upp historiken",
+  "Check each revision against your saved drawings. Nothing leaves this device.": "Jämför varje version med dina sparade teckningar. Inget lämnar den här enheten.",
+  "A drawing is missing from this device.": "En teckning saknas på den här enheten.",
+  "The boards match. Some game fingerprints could not be checked.": "Brädena stämmer överens. Vissa av spelens kontrollsummor kunde inte verifieras.",
+  "The boards and game fingerprints match.": "Brädena och spelens kontrollsummor stämmer överens.",
   "Save a practice card": "Spara kort från övningsrundan",
   "Choose a picture for the final mosaic.": "Välj en bild till den färdiga mosaiken.",
   "The card shows the mosaic and your score. Anyone with the picture can see both. Nothing is uploaded.": "Kortet visar mosaiken och dina poäng. Alla som har bilden kan se båda. Inget laddas upp.",
@@ -9974,6 +10019,11 @@ const WORDS = {
   "Chat with Pip the Bot": "Chatta med Pip Botten"
  },
  "es": {
+  "Replay this history": "Reproducir el historial",
+  "Check each revision against your saved drawings. Nothing leaves this device.": "Compara cada versión con tus dibujos guardados. Nada sale de este dispositivo.",
+  "A drawing is missing from this device.": "Falta un dibujo en este dispositivo.",
+  "The boards match. Some game fingerprints could not be checked.": "Los tableros coinciden. No se pudieron verificar todas las huellas digitales de las partidas.",
+  "The boards and game fingerprints match.": "Los tableros y las huellas digitales de las partidas coinciden.",
   "Save a practice card": "Guardar tarjeta de práctica",
   "Choose a picture for the final mosaic.": "Elige una imagen para el mosaico final.",
   "The card shows the mosaic and your score. Anyone with the picture can see both. Nothing is uploaded.": "La tarjeta muestra el mosaico y tu puntuación. Cualquiera que tenga la imagen puede ver ambos. No se sube nada.",
@@ -11082,6 +11132,11 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat con Pip el Bot"
  },
  "fr": {
+  "Replay this history": "Rejouer l’historique",
+  "Check each revision against your saved drawings. Nothing leaves this device.": "Vérifie chaque version à partir de tes dessins enregistrés. Rien ne quitte cet appareil.",
+  "A drawing is missing from this device.": "Il manque un dessin sur cet appareil.",
+  "The boards match. Some game fingerprints could not be checked.": "Les plateaux correspondent. Certaines empreintes numériques des parties n’ont pas pu être vérifiées.",
+  "The boards and game fingerprints match.": "Les plateaux et les empreintes numériques des parties correspondent.",
   "Save a practice card": "Garder une carte d’entraînement",
   "Choose a picture for the final mosaic.": "Choisis une image pour la mosaïque finale.",
   "The card shows the mosaic and your score. Anyone with the picture can see both. Nothing is uploaded.": "La carte montre la mosaïque et ton score. Toute personne qui a l’image peut voir les deux. Rien n’est envoyé.",
@@ -12190,6 +12245,11 @@ const WORDS = {
   "Chat with Pip the Bot": "Discuter avec Pip le Bot"
  },
  "it": {
+  "Replay this history": "Riproduci la cronologia",
+  "Check each revision against your saved drawings. Nothing leaves this device.": "Confronta ogni versione con i tuoi disegni salvati. Nulla lascia questo dispositivo.",
+  "A drawing is missing from this device.": "Manca un disegno su questo dispositivo.",
+  "The boards match. Some game fingerprints could not be checked.": "I tabelloni corrispondono. Non è stato possibile verificare tutte le impronte digitali delle partite.",
+  "The boards and game fingerprints match.": "I tabelloni e le impronte digitali delle partite corrispondono.",
   "Save a practice card": "Salva la figurina di prova",
   "Choose a picture for the final mosaic.": "Scegli un’immagine per il mosaico finale.",
   "The card shows the mosaic and your score. Anyone with the picture can see both. Nothing is uploaded.": "La figurina mostra il mosaico e il tuo punteggio. Chiunque abbia l’immagine può vedere entrambi. Non viene caricato nulla online.",
@@ -13298,6 +13358,11 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat con Pip il Bot"
  },
  "pt": {
+  "Replay this history": "Reproduzir o histórico",
+  "Check each revision against your saved drawings. Nothing leaves this device.": "Compare cada versão com seus desenhos salvos. Nada sai deste dispositivo.",
+  "A drawing is missing from this device.": "Falta um desenho neste dispositivo.",
+  "The boards match. Some game fingerprints could not be checked.": "Os tabuleiros coincidem. Não foi possível verificar alguns hashes das partidas.",
+  "The boards and game fingerprints match.": "Os tabuleiros e os hashes das partidas coincidem.",
   "Save a practice card": "Guardar cartão de treino",
   "Choose a picture for the final mosaic.": "Escolhe uma imagem para o mosaico final.",
   "The card shows the mosaic and your score. Anyone with the picture can see both. Nothing is uploaded.": "O cartão mostra o mosaico e a tua pontuação. Quem tiver a imagem pode ver ambos. Nada é enviado.",
@@ -14406,6 +14471,11 @@ const WORDS = {
   "Chat with Pip the Bot": "Conversar com o Pip, o Bot"
  },
  "zh": {
+  "Replay this history": "回放版本历史",
+  "Check each revision against your saved drawings. Nothing leaves this device.": "用你保存的画核对每个版本。所有数据都留在本机。",
+  "A drawing is missing from this device.": "本机缺少一幅画。",
+  "The boards match. Some game fingerprints could not be checked.": "棋盘一致。部分游戏的数字指纹无法核对。",
+  "The boards and game fingerprints match.": "棋盘和游戏的数字指纹都一致。",
   "Save a practice card": "保存练习纪念卡",
   "Choose a picture for the final mosaic.": "为最终的马赛克作品选一张图。",
   "The card shows the mosaic and your score. Anyone with the picture can see both. Nothing is uploaded.": "卡片上有马赛克作品和你的得分。拿到图片的人都能看到这两项内容。不会上传任何数据。",
@@ -15514,6 +15584,11 @@ const WORDS = {
   "Chat with Pip the Bot": "和机器人 Pip 聊天"
  },
  "ja": {
+  "Replay this history": "版の履歴を再生",
+  "Check each revision against your saved drawings. Nothing leaves this device.": "保存した絵と各版を照合します。データはこの端末から送信されません。",
+  "A drawing is missing from this device.": "この端末では一部の絵が見つかりません。",
+  "The boards match. Some game fingerprints could not be checked.": "盤面は一致しました。一部のゲームのハッシュ値は照合できませんでした。",
+  "The boards and game fingerprints match.": "盤面とゲームのハッシュ値が一致しました。",
   "Save a practice card": "練習記念カードを保存",
   "Choose a picture for the final mosaic.": "最後のモザイクに使う絵を選んでください。",
   "The card shows the mosaic and your score. Anyone with the picture can see both. Nothing is uploaded.": "カードにはモザイクとあなたの得点が載ります。画像を持っている人はどちらも見られます。何もアップロードされません。",
@@ -16622,6 +16697,11 @@ const WORDS = {
   "Chat with Pip the Bot": "ボットのピップとチャット"
  },
  "ar": {
+  "Replay this history": "أعِد عرض سجلّ النسخ",
+  "Check each revision against your saved drawings. Nothing leaves this device.": "قارِن كل نسخة برسوماتك المحفوظة. لا يُرسَل شيء من هذا الجهاز.",
+  "A drawing is missing from this device.": "أحد الرسومات غير موجود على هذا الجهاز.",
+  "The boards match. Some game fingerprints could not be checked.": "اللوحات متطابقة. تعذّر التحقّق من بعض البصمات الرقمية للألعاب.",
+  "The boards and game fingerprints match.": "اللوحات والبصمات الرقمية للألعاب متطابقة.",
   "Save a practice card": "حفظ بطاقة التدريب",
   "Choose a picture for the final mosaic.": "اختر صورة للفسيفساء النهائية.",
   "The card shows the mosaic and your score. Anyone with the picture can see both. Nothing is uploaded.": "تُظهر البطاقة الفسيفساء ونقاطك. يمكن لكل من لديه الصورة رؤية الاثنين. لا يُرفع أي شيء إلى الإنترنت.",
@@ -17730,6 +17810,11 @@ const WORDS = {
   "Chat with Pip the Bot": "الدردشة مع بيب الروبوت"
  },
  "he": {
+  "Replay this history": "צפייה חוזרת בהיסטוריית הגרסאות",
+  "Check each revision against your saved drawings. Nothing leaves this device.": "כל גרסה נבדקת מול הציורים ששמרת. שום מידע לא יוצא מהמכשיר הזה.",
+  "A drawing is missing from this device.": "אחד הציורים חסר במכשיר הזה.",
+  "The boards match. Some game fingerprints could not be checked.": "הלוחות תואמים. לא ניתן לבדוק חלק מטביעות האצבע הדיגיטליות של המשחקים.",
+  "The boards and game fingerprints match.": "הלוחות וטביעות האצבע הדיגיטליות של המשחקים תואמים.",
   "Save a practice card": "שמירת כרטיס האימון",
   "Choose a picture for the final mosaic.": "יש לבחור תמונה למוזאיקה הסופית.",
   "The card shows the mosaic and your score. Anyone with the picture can see both. Nothing is uploaded.": "הכרטיס מציג את המוזאיקה ואת הניקוד שלך. כל מי שהתמונה בידיו יכול לראות את שניהם. שום דבר לא עולה לרשת.",
@@ -18838,6 +18923,11 @@ const WORDS = {
   "Chat with Pip the Bot": "צ׳אט עם פיפ הבוט"
  },
  "vi": {
+  "Replay this history": "Phát lại lịch sử phiên bản",
+  "Check each revision against your saved drawings. Nothing leaves this device.": "Đối chiếu từng phiên bản với hình vẽ bạn đã lưu. Không gửi dữ liệu ra khỏi thiết bị này.",
+  "A drawing is missing from this device.": "Thiết bị này thiếu một hình vẽ.",
+  "The boards match. Some game fingerprints could not be checked.": "Các bàn cờ trùng khớp. Không kiểm tra được mã băm của một số ván.",
+  "The boards and game fingerprints match.": "Các bàn cờ và mã băm của từng ván đều trùng khớp.",
   "Save a practice card": "Lưu thẻ luyện tập",
   "Choose a picture for the final mosaic.": "Chọn một hình cho bức tranh ghép cuối cùng.",
   "The card shows the mosaic and your score. Anyone with the picture can see both. Nothing is uploaded.": "Thẻ có tranh ghép và điểm của bạn. Ai có ảnh này cũng có thể xem cả hai. Không có dữ liệu nào được tải lên.",
@@ -19946,6 +20036,11 @@ const WORDS = {
   "Chat with Pip the Bot": "Trò chuyện với Pip Bot"
  },
  "id": {
+  "Replay this history": "Putar ulang riwayat versi",
+  "Check each revision against your saved drawings. Nothing leaves this device.": "Cocokkan setiap versi dengan gambar yang kamu simpan. Tidak ada data yang keluar dari perangkat ini.",
+  "A drawing is missing from this device.": "Ada gambar yang tidak ditemukan di perangkat ini.",
+  "The boards match. Some game fingerprints could not be checked.": "Semua papan cocok. Beberapa sidik digital permainan tidak dapat diperiksa.",
+  "The boards and game fingerprints match.": "Papan dan sidik digital permainan semuanya cocok.",
   "Save a practice card": "Simpan kartu latihan",
   "Choose a picture for the final mosaic.": "Pilih gambar untuk mosaik terakhir.",
   "The card shows the mosaic and your score. Anyone with the picture can see both. Nothing is uploaded.": "Kartu ini menampilkan mosaik dan skormu. Siapa pun yang memiliki gambar ini bisa melihat keduanya. Tidak ada data yang diunggah.",
@@ -21054,6 +21149,11 @@ const WORDS = {
   "Chat with Pip the Bot": "Ngobrol dengan Pip si Bot"
  },
  "tr": {
+  "Replay this history": "Sürüm geçmişini tekrar oynat",
+  "Check each revision against your saved drawings. Nothing leaves this device.": "Her sürümü kayıtlı çizimlerinle karşılaştır. Bu cihazdan hiçbir şey gönderilmez.",
+  "A drawing is missing from this device.": "Çizimlerden biri bu cihazda yok.",
+  "The boards match. Some game fingerprints could not be checked.": "Tahtalar eşleşiyor. Bazı oyunların dijital izleri doğrulanamadı.",
+  "The boards and game fingerprints match.": "Tahtalar ve oyunların dijital izleri eşleşiyor.",
   "Save a practice card": "Alıştırma kartını kaydet",
   "Choose a picture for the final mosaic.": "Son mozaik için bir resim seç.",
   "The card shows the mosaic and your score. Anyone with the picture can see both. Nothing is uploaded.": "Kartta mozaik ve puanın yer alır. Resme sahip olan herkes ikisini de görebilir. İnternete hiçbir şey yüklenmez.",
@@ -22162,6 +22262,11 @@ const WORDS = {
   "Chat with Pip the Bot": "Pip Bot ile sohbet"
  },
  "el": {
+  "Replay this history": "Δες ξανά το ιστορικό εκδόσεων",
+  "Check each revision against your saved drawings. Nothing leaves this device.": "Σύγκρινε κάθε έκδοση με τα αποθηκευμένα σχέδιά σου. Τίποτα δεν φεύγει από τη συσκευή.",
+  "A drawing is missing from this device.": "Ένα σχέδιο λείπει από αυτή τη συσκευή.",
+  "The boards match. Some game fingerprints could not be checked.": "Οι πίνακες ταιριάζουν. Δεν ήταν δυνατός ο έλεγχος ορισμένων ψηφιακών αποτυπωμάτων των παιχνιδιών.",
+  "The boards and game fingerprints match.": "Οι πίνακες και τα ψηφιακά αποτυπώματα των παιχνιδιών ταιριάζουν.",
   "Save a practice card": "Αποθήκευση κάρτας εξάσκησης",
   "Choose a picture for the final mosaic.": "Διάλεξε μια εικόνα για το τελικό ψηφιδωτό.",
   "The card shows the mosaic and your score. Anyone with the picture can see both. Nothing is uploaded.": "Η κάρτα δείχνει το ψηφιδωτό και τη βαθμολογία σου. Όποιος έχει την εικόνα μπορεί να δει και τα δύο. Δεν ανεβαίνει τίποτα στο διαδίκτυο.",
@@ -23270,6 +23375,11 @@ const WORDS = {
   "Chat with Pip the Bot": "Συνομιλία με τον Pip το Bot"
  },
  "ro": {
+  "Replay this history": "Redă istoricul",
+  "Check each revision against your saved drawings. Nothing leaves this device.": "Compară fiecare versiune cu desenele tale salvate. Nimic nu părăsește acest dispozitiv.",
+  "A drawing is missing from this device.": "Lipsește un desen de pe acest dispozitiv.",
+  "The boards match. Some game fingerprints could not be checked.": "Tablele de joc coincid. Unele sume de control ale jocurilor nu au putut fi verificate.",
+  "The boards and game fingerprints match.": "Tablele de joc și sumele de control ale jocurilor coincid.",
   "Save a practice card": "Salvează cartonașul de antrenament",
   "Choose a picture for the final mosaic.": "Alege o imagine pentru mozaicul final.",
   "The card shows the mosaic and your score. Anyone with the picture can see both. Nothing is uploaded.": "Pe cartonaș apar mozaicul și scorul tău. Oricine are imaginea le poate vedea pe amândouă. Nu se încarcă nimic pe server.",
@@ -24378,6 +24488,11 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat cu Pip Botul"
  },
  "hu": {
+  "Replay this history": "Verzióelőzmények visszajátszása",
+  "Check each revision against your saved drawings. Nothing leaves this device.": "Vesd össze az egyes változatokat a mentett rajzaiddal. Semmi sem hagyja el ezt az eszközt.",
+  "A drawing is missing from this device.": "Hiányzik egy rajz erről az eszközről.",
+  "The boards match. Some game fingerprints could not be checked.": "A táblák egyeznek. Néhány játék ellenőrzőösszegét nem sikerült ellenőrizni.",
+  "The boards and game fingerprints match.": "A táblák és a játékok ellenőrzőösszegei egyeznek.",
   "Save a practice card": "Gyakorlási emléklap mentése",
   "Choose a picture for the final mosaic.": "Válassz képet a záró mozaikhoz.",
   "The card shows the mosaic and your score. Anyone with the picture can see both. Nothing is uploaded.": "Az emléklapon a mozaik és a pontszámod látszik. Akinek megvan a kép, mindkettőt látja. Semmit sem töltünk fel.",
@@ -25486,6 +25601,11 @@ const WORDS = {
   "Chat with Pip the Bot": "Csevegés Pippel, a bottal"
  },
  "fi": {
+  "Replay this history": "Toista versiohistoria",
+  "Check each revision against your saved drawings. Nothing leaves this device.": "Vertaa jokaista versiota tallentamiisi piirroksiin. Mitään ei lähetetä tältä laitteelta.",
+  "A drawing is missing from this device.": "Tältä laitteelta puuttuu piirros.",
+  "The boards match. Some game fingerprints could not be checked.": "Laudat täsmäävät. Kaikkia pelien tarkistussummia ei voitu tarkistaa.",
+  "The boards and game fingerprints match.": "Laudat ja pelien tarkistussummat täsmäävät.",
   "Save a practice card": "Tallenna harjoituskortti",
   "Choose a picture for the final mosaic.": "Valitse kuva valmista mosaiikkia varten.",
   "The card shows the mosaic and your score. Anyone with the picture can see both. Nothing is uploaded.": "Kortissa näkyvät mosaiikki ja pisteesi. Jokainen, jolla on kuva, näkee molemmat. Mitään ei lähetetä verkkoon.",
@@ -26594,6 +26714,11 @@ const WORDS = {
   "Chat with Pip the Bot": "Juttele Pip-botin kanssa"
  },
  "ko": {
+  "Replay this history": "버전 기록 다시 보기",
+  "Check each revision against your saved drawings. Nothing leaves this device.": "저장한 그림과 각 버전을 대조해요. 이 기기 밖으로 데이터를 보내지 않아요.",
+  "A drawing is missing from this device.": "이 기기에 없는 그림이 있어요.",
+  "The boards match. Some game fingerprints could not be checked.": "보드는 일치해요. 일부 게임의 해시값은 확인할 수 없었어요.",
+  "The boards and game fingerprints match.": "보드와 게임의 해시값이 모두 일치해요.",
   "Save a practice card": "연습 기념 카드 저장",
   "Choose a picture for the final mosaic.": "마지막 모자이크에 쓸 그림을 고르세요.",
   "The card shows the mosaic and your score. Anyone with the picture can see both. Nothing is uploaded.": "카드에는 모자이크와 내 점수가 담겨요. 이 이미지를 가진 사람은 누구나 둘 다 볼 수 있어요. 아무것도 업로드되지 않아요.",
@@ -27702,6 +27827,11 @@ const WORDS = {
   "Chat with Pip the Bot": "봇 핍과 채팅"
  },
  "hi": {
+  "Replay this history": "संस्करणों का इतिहास फिर से देखें",
+  "Check each revision against your saved drawings. Nothing leaves this device.": "हर संस्करण का मिलान अपने सहेजे हुए चित्रों से करें। इस डिवाइस से कुछ भी बाहर नहीं जाता।",
+  "A drawing is missing from this device.": "इस डिवाइस पर एक चित्र नहीं मिला।",
+  "The boards match. Some game fingerprints could not be checked.": "बोर्ड मेल खाते हैं। कुछ खेलों के डिजिटल फ़िंगरप्रिंट जाँचे नहीं जा सके।",
+  "The boards and game fingerprints match.": "बोर्ड और खेलों के डिजिटल फ़िंगरप्रिंट मेल खाते हैं।",
   "Save a practice card": "अभ्यास कार्ड सेव करें",
   "Choose a picture for the final mosaic.": "अंतिम मोज़ेक के लिए एक तस्वीर चुनें।",
   "The card shows the mosaic and your score. Anyone with the picture can see both. Nothing is uploaded.": "कार्ड पर मोज़ेक और आपका स्कोर दिखते हैं। जिसके पास भी तस्वीर होगी, वह दोनों देख सकेगा। कुछ भी अपलोड नहीं होता।",
@@ -28810,6 +28940,11 @@ const WORDS = {
   "Chat with Pip the Bot": "पिप बॉट से चैट"
  },
  "bn": {
+  "Replay this history": "সংস্করণের ইতিহাস আবার দেখুন",
+  "Check each revision against your saved drawings. Nothing leaves this device.": "সংরক্ষিত ছবিগুলোর সঙ্গে প্রতিটি সংস্করণ মিলিয়ে দেখুন। এই ডিভাইস থেকে কিছুই বাইরে যায় না।",
+  "A drawing is missing from this device.": "এই ডিভাইসে একটি আঁকা ছবি পাওয়া যায়নি।",
+  "The boards match. Some game fingerprints could not be checked.": "বোর্ডগুলো মিলে গেছে। কয়েকটি খেলার ডিজিটাল ছাপ যাচাই করা যায়নি।",
+  "The boards and game fingerprints match.": "বোর্ড ও খেলার ডিজিটাল ছাপগুলো মিলে গেছে।",
   "Save a practice card": "অনুশীলনের কার্ড রাখুন",
   "Choose a picture for the final mosaic.": "চূড়ান্ত মোজাইকের জন্য একটি ছবি বেছে নিন।",
   "The card shows the mosaic and your score. Anyone with the picture can see both. Nothing is uploaded.": "কার্ডে মোজাইক আর আপনার স্কোর দেখা যায়। ছবিটি যার কাছেই থাকবে, সে দুটোই দেখতে পাবে। কিছুই আপলোড করা হয় না।",
@@ -29918,6 +30053,11 @@ const WORDS = {
   "Chat with Pip the Bot": "পিপ বটের সঙ্গে চ্যাট"
  },
  "sw": {
+  "Replay this history": "Tazama tena historia ya matoleo",
+  "Check each revision against your saved drawings. Nothing leaves this device.": "Linganisha kila toleo na michoro uliyohifadhi. Hakuna kinachotumwa kutoka kwenye kifaa hiki.",
+  "A drawing is missing from this device.": "Mchoro mmoja haupo kwenye kifaa hiki.",
+  "The boards match. Some game fingerprints could not be checked.": "Mbao za mchezo zinalingana. Baadhi ya alama za kidijitali za michezo hazikuweza kuthibitishwa.",
+  "The boards and game fingerprints match.": "Mbao za mchezo na alama za kidijitali za michezo zinalingana.",
   "Save a practice card": "Hifadhi kadi ya mazoezi",
   "Choose a picture for the final mosaic.": "Chagua picha ya mozaiki ya mwisho.",
   "The card shows the mosaic and your score. Anyone with the picture can see both. Nothing is uploaded.": "Kadi inaonyesha mozaiki na alama zako. Yeyote aliye na picha anaweza kuona vyote viwili. Hakuna kinachopakiwa mtandaoni.",
@@ -31026,6 +31166,11 @@ const WORDS = {
   "Chat with Pip the Bot": "Ongea na Pip Roboti"
  },
  "no": {
+  "Replay this history": "Spill av historikken",
+  "Check each revision against your saved drawings. Nothing leaves this device.": "Sammenlign hver versjon med de lagrede tegningene dine. Ingenting forlater denne enheten.",
+  "A drawing is missing from this device.": "Det mangler en tegning på denne enheten.",
+  "The boards match. Some game fingerprints could not be checked.": "Brettene stemmer overens. Noen av spillenes kontrollsummer kunne ikke bekreftes.",
+  "The boards and game fingerprints match.": "Brettene og spillenes kontrollsummer stemmer overens.",
   "Save a practice card": "Lagre kort fra øvingsrunden",
   "Choose a picture for the final mosaic.": "Velg et bilde til den ferdige mosaikken.",
   "The card shows the mosaic and your score. Anyone with the picture can see both. Nothing is uploaded.": "Kortet viser mosaikken og poengsummen din. Alle som har bildet, kan se begge deler. Ingenting lastes opp.",
@@ -32134,6 +32279,11 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat med Pip Boten"
  },
  "tl": {
+  "Replay this history": "Balikan ang mga bersiyon",
+  "Check each revision against your saved drawings. Nothing leaves this device.": "Ihambing ang bawat bersiyon sa mga drowing na na-save mo. Walang datos na lalabas sa device na ito.",
+  "A drawing is missing from this device.": "May nawawalang drowing sa device na ito.",
+  "The boards match. Some game fingerprints could not be checked.": "Tugma ang mga board. May ilang digital na fingerprint ng laro na hindi nasuri.",
+  "The boards and game fingerprints match.": "Tugma ang mga board at digital na fingerprint ng mga laro.",
   "Save a practice card": "I-save ang kard ng pagsasanay",
   "Choose a picture for the final mosaic.": "Pumili ng larawan para sa huling mosaic.",
   "The card shows the mosaic and your score. Anyone with the picture can see both. Nothing is uploaded.": "Nasa kard ang mosaic at ang puntos mo. Makikita ng sinumang may kopya ng larawan ang dalawa. Walang ina-upload.",
@@ -33242,6 +33392,11 @@ const WORDS = {
   "Chat with Pip the Bot": "Makipag-chat kay Pip na Bot"
  },
  "th": {
+  "Replay this history": "ดูประวัติเวอร์ชันย้อนหลัง",
+  "Check each revision against your saved drawings. Nothing leaves this device.": "เทียบแต่ละเวอร์ชันกับภาพวาดที่คุณบันทึกไว้ ไม่มีการส่งข้อมูลออกจากอุปกรณ์นี้",
+  "A drawing is missing from this device.": "มีภาพวาดที่หาไม่พบในอุปกรณ์นี้",
+  "The boards match. Some game fingerprints could not be checked.": "กระดานตรงกัน แต่ตรวจสอบค่าแฮชของบางเกมไม่ได้",
+  "The boards and game fingerprints match.": "ทั้งกระดานและค่าแฮชของเกมตรงกัน",
   "Save a practice card": "บันทึกการ์ดรอบฝึก",
   "Choose a picture for the final mosaic.": "เลือกรูปสำหรับภาพโมเสกสุดท้าย",
   "The card shows the mosaic and your score. Anyone with the picture can see both. Nothing is uploaded.": "การ์ดแสดงภาพโมเสกและคะแนนของคุณ ใครก็ตามที่มีรูปนี้จะเห็นทั้งสองอย่าง ไม่มีการอัปโหลดข้อมูลใด ๆ",
@@ -34350,6 +34505,11 @@ const WORDS = {
   "Chat with Pip the Bot": "แชตกับ Pip บอท"
  },
  "fa": {
+  "Replay this history": "پخش دوبارهٔ تاریخچهٔ نسخه‌ها",
+  "Check each revision against your saved drawings. Nothing leaves this device.": "هر نسخه را با نقاشی‌های ذخیره‌شدهٔ خود مقایسه کنید. چیزی از این دستگاه فرستاده نمی‌شود.",
+  "A drawing is missing from this device.": "یکی از نقاشی‌ها روی این دستگاه نیست.",
+  "The boards match. Some game fingerprints could not be checked.": "صفحه‌ها مطابقت دارند. بررسی برخی از اثر انگشت‌های دیجیتال بازی‌ها ممکن نبود.",
+  "The boards and game fingerprints match.": "صفحه‌ها و اثر انگشت‌های دیجیتال بازی‌ها مطابقت دارند.",
   "Save a practice card": "ذخیرهٔ کارت تمرین",
   "Choose a picture for the final mosaic.": "برای موزاییک نهایی یک تصویر انتخاب کنید.",
   "The card shows the mosaic and your score. Anyone with the picture can see both. Nothing is uploaded.": "کارت، موزاییک و امتیاز شما را نشان می‌دهد. هر کس تصویر را داشته باشد، هر دو را می‌بیند. چیزی بارگذاری نمی‌شود.",
@@ -35458,6 +35618,11 @@ const WORDS = {
   "Chat with Pip the Bot": "گفت‌وگو با پیپ ربات"
  },
  "ur": {
+  "Replay this history": "ورژنز کی تاریخ دوبارہ دیکھیں",
+  "Check each revision against your saved drawings. Nothing leaves this device.": "ہر ورژن کو اپنی محفوظ کردہ ڈرائنگ سے ملا کر دیکھیں۔ اس ڈیوائس سے کچھ بھی باہر نہیں بھیجا جاتا۔",
+  "A drawing is missing from this device.": "اس ڈیوائس پر ایک ڈرائنگ موجود نہیں ہے۔",
+  "The boards match. Some game fingerprints could not be checked.": "بورڈ آپس میں ملتے ہیں۔ کچھ کھیلوں کے ڈیجیٹل نشانات کی تصدیق نہیں ہو سکی۔",
+  "The boards and game fingerprints match.": "بورڈ اور کھیلوں کے ڈیجیٹل نشانات آپس میں ملتے ہیں۔",
   "Save a practice card": "مشق کا کارڈ محفوظ کریں",
   "Choose a picture for the final mosaic.": "آخری موزیک کے لیے تصویر چنیں۔",
   "The card shows the mosaic and your score. Anyone with the picture can see both. Nothing is uploaded.": "کارڈ پر موزیک اور آپ کا اسکور دکھائی دیتے ہیں۔ جس کے پاس بھی تصویر ہو، وہ دونوں دیکھ سکتا ہے۔ کچھ بھی اپ لوڈ نہیں ہوتا۔",
@@ -36566,6 +36731,11 @@ const WORDS = {
   "Chat with Pip the Bot": "پِپ بوٹ سے چیٹ"
  },
  "ms": {
+  "Replay this history": "Mainkan semula sejarah versi",
+  "Check each revision against your saved drawings. Nothing leaves this device.": "Bandingkan setiap versi dengan lukisan yang anda simpan. Tiada data dihantar keluar daripada peranti ini.",
+  "A drawing is missing from this device.": "Ada lukisan yang tidak ditemui pada peranti ini.",
+  "The boards match. Some game fingerprints could not be checked.": "Semua papan sepadan. Nilai cincang bagi beberapa permainan tidak dapat disemak.",
+  "The boards and game fingerprints match.": "Semua papan dan nilai cincang permainan sepadan.",
   "Save a practice card": "Simpan kad latihan",
   "Choose a picture for the final mosaic.": "Pilih gambar untuk mozek terakhir.",
   "The card shows the mosaic and your score. Anyone with the picture can see both. Nothing is uploaded.": "Kad ini memaparkan mozek dan skor anda. Sesiapa yang memiliki gambar ini boleh melihat kedua-duanya. Tiada data dimuat naik.",

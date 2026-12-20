@@ -7,7 +7,7 @@ import { createRun, fromDigits, mosaic, place } from '../public/life.js';
 import { worldFacts, BADGES } from '../public/traits.js';
 import { encode } from '../public/bech32.js';
 import { accountWorlds } from '../server/account-export.js';
-import { gameProof } from '../server/dao.js';
+import { dayProof, gameProof } from '../server/dao.js';
 import { gamingProfile } from '../server/gaming-profile.js';
 
 const totals = gamingProfile({ schema: 1, sharedGames: 3, correctPredictions: 2, continuations: 2, generations: 26,
@@ -49,6 +49,8 @@ test('both album reads require a separate request, use no cache and validate the
   assert.match(calls[0], /\/account\/profile$/);
   assert.deepEqual(await api.accountWorlds('example'), { worlds: [] });
   assert.match(calls[1], /\/account\/worlds$/);
+  assert.deepEqual(await api.accountWorlds('example', undefined, true), { worlds: [] });
+  assert.match(calls[2], /\/account\/worlds\?receipts=1$/);
   bad = true;
   await assert.rejects(api.gamingProfile('example'), { status: 502 });
   await assert.rejects(api.accountWorlds('example'), { status: 502 });
@@ -97,6 +99,21 @@ test('a bounded view cannot advertise a complete history when records fall outsi
   } };
   const read = () => accountWorlds(store, 'local', wallet);
   assert.deepEqual((await read()).worlds.map(w => w.root), [row.id]);
+  // The original, precise-time fingerprint never reveals its time.
+  const requested = () => accountWorlds(store, 'local', wallet, true);
+  assert.deepEqual(await requested(), await read());
+  row.proof = dayProof(game);
+  const shown = { id: row.id, root: row.id, facts };
+  const receipt = { day: '2027-01-02', proof: row.proof };
+  assert.deepEqual(await read(), { worlds: [shown] });
+  assert.deepEqual(await requested(), { worlds: [{ ...shown, receipt }] });
+  assert.deepEqual(await accountWorlds(store, 'local', null, true), { worlds: [{ ...shown, root: null }] });
+  const valid = world => SHAPES.accountWorlds({ worlds: [world] });
+  assert.ok(valid({ ...shown, receipt }));
+  assert.ok(!valid({ ...shown, root: null, receipt }));
+  for (const change of [{ day: '2027-02-29' }, { proof: 'g'.repeat(64) }, { day: game.createdAt },
+    { proof: 'a'.repeat(65) }, { full: game.createdAt }]) assert.ok(!valid({ ...shown, receipt: { ...receipt, ...change } }));
   records.push(row);
   assert.deepEqual((await read()).worlds, [{ id: row.id, root: null, facts }]);
+  assert.deepEqual(await requested(), await read());
 });

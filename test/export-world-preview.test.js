@@ -1,11 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { SHAPES } from '../public/api.js';
+import { verifyReplay } from '../public/world-replay.js';
+import { exampleFrames } from '../public/jury.js';
+import { revisionPaths } from '../public/collection.js';
 import { createServer } from '../server/server.js';
 import { createSqliteStore } from '../server/storage/sqlite.js';
 import { pipOptions, pipPost, pipSignIn, pipWallet } from './support/pip-session.js';
 
-test('a private export previews only games shared under a currently proven DAO wallet', async t => {
+async function signedAccount(t) {
   const store = createSqliteStore({ dbPath: ':memory:' });
   const { accountSecret, google } = pipOptions();
   const server = createServer({ store, accountSecret, google, requireAccount: true, prefixes: ['cosmos', 'neutron'], pipWriter: null, pipChat: null });
@@ -25,6 +28,12 @@ test('a private export previews only games shared under a currently proven DAO w
     });
     assert.ok(res.ok, action + ' ' + res.status);
   };
+  const readReceipts = () => fetch(api + '/account/worlds?receipts=1', { headers }).then(r => r.json());
+  return { store, api, session, wallet, headers, download, body, sign, readReceipts };
+}
+
+test('a private export previews only games shared under a currently proven DAO wallet', async t => {
+  const { store, api, session, wallet, headers, download, body, sign, readReceipts } = await signedAccount(t);
   assert.equal((await pipPost(api, '/mosaics', body, session)).status, 201);
   assert.equal((await download()).worldPreview, undefined);
   await sign('join');
@@ -49,6 +58,15 @@ test('a private export previews only games shared under a currently proven DAO w
   assert.equal(own.worlds.length, 2);
   assert.equal(own.worlds.filter(w => w.root).length, 1);
   assert.equal(own.worlds.find(w => w.id === shared.id).root, shared.id);
+  assert.equal((await fetch(api + '/account/worlds?receipts=1')).status, 401);
+  assert.ok(own.worlds.every(w => !('receipt' in w)));
+  const detailed = await readReceipts();
+  assert.ok(SHAPES.accountWorlds(detailed));
+  assert.deepEqual(detailed.worlds, own.worlds.map(w => w.root === shared.id
+    ? { ...w, receipt: { day: shared.createdAt, proof: shared.proof } } : w));
+  for (const query of ['receipts=0', 'receipts=1&receipts=0', 'receipts=true']) {
+    assert.deepEqual(await (await fetch(api + '/account/worlds?' + query, { headers })).json(), own);
+  }
   assert.doesNotMatch(JSON.stringify(own), /wallet|ageGroup|account|tag|userId|humanAt|profile|nonce/);
   const otherWorlds = await (await fetch(api + '/account/worlds', { headers: { authorization: 'Bearer ' + other } })).json();
   assert.deepEqual(otherWorlds, { worlds: [] });
@@ -56,6 +74,32 @@ test('a private export previews only games shared under a currently proven DAO w
   assert.equal(SHAPES.accountWorlds({ worlds: [{ ...own.worlds[0], facts: { schema: 1 } }] }), false);
   await sign('leave');
   assert.equal((await download()).worldPreview, undefined);
+  assert.ok((await readReceipts()).worlds.every(w => !w.root && !w.receipt));
+});
+
+test('a joined account can replay three revisions using the original drawing of each shared game', async t => {
+  const { api, session, body, sign, readReceipts } = await signedAccount(t);
+  await sign('join');
+  const shared = await (await pipPost(api, '/mosaics', body, session)).json();
+  // Continue the signed account's world to the 64 and 128 cell boards.
+  // Only 32 × 32 mosaics will be available on the player's device.
+  const frames = exampleFrames();
+  const local = [{ ...body, id: shared.id, team: null, level: 0, parent: null, size: 32, shared: true,
+    levels: frames[0].levels, generations: shared.generations, right: shared.right }];
+  for (const [i, points] of [[0, 1, 2], [1, 34, 64, 65, 66]].entries()) {
+    const level = i + 1, cells = Array((8 << level) ** 2).fill('0');
+    for (const p of points) cells[p] = '1';
+    const next = { ...body, small: cells.join(''), big: '0'.repeat((16 << level) ** 2), parent: local[i].id };
+    const response = await pipPost(api, '/mosaics', next, session);
+    assert.equal(response.status, 201);
+    const { id, generations, right } = await response.json();
+    local.push({ ...next, id, team: null, level, size: 32 << level, shared: true, parentPublic: true,
+      levels: frames[level].levels, generations, right });
+  }
+  const { worlds } = await readReceipts();
+  const chain = revisionPaths(worlds).get(shared.id).map(i => worlds[i]);
+  assert.deepEqual(chain.map(g => g.id), local.map(g => g.id));
+  assert.deepEqual(await verifyReplay(chain, local.reverse()), { status: 'matched', frames, confirmed: true });
 });
 
 test('private downloads go past 5,000 games, preserve ties and fail closed on a stalled page', async t => {

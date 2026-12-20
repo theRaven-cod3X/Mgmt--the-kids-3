@@ -46,7 +46,7 @@ import { REPORT_REF, REPORT_STATUSES } from './reports.js';
  * @typedef {{ nonce: string, message: string, expiresAt: string }} DaoChallenge
  * @typedef {{ nonce: string, publicKey: string, signature: string }} DaoSigned
  * @typedef {{ address: string, handle: string, name: string | null, joinedAt: string }} DaoProfile
- * @typedef {{ id: string, facts: import('./traits.js').Facts, root: string | null }} SharedWorld
+ * @typedef {{ id: string, facts: import('./traits.js').Facts, root: string | null, receipt?: { day: string, proof: string } }} SharedWorld
  * @typedef {{ sharedGames: number, correctPredictions: number, generations: number, badges: Record<string, number>,
  *   crypto: { linked: boolean, linkedGames: number, network: 'off-chain', minted: false } }} CollectionTotals
  * @typedef {{ handle: string, named: boolean, wins: number, games: number }} LeaderboardRow
@@ -107,13 +107,21 @@ const pipDay = (v) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && 
 const isMosaic = (m) => isObject(m) && (m.legacyProof === undefined || m.legacyProof === true) && text(m.id) && GAME_ID.test(/** @type {string} */ (m.id)) && (m.guess === 'lives' || m.guess === 'dies') && typeof m.alive === 'boolean'
   && m.right === ((m.guess === 'lives') === m.alive) && count(m.generations) && text(m.levels, 20_000) && LEVELS.test(/** @type {string} */ (m.levels))
   && text(m.proof) && HEX64.test(/** @type {string} */ (m.proof)) && typeof m.crypto === 'boolean' && textOrNull(m.name, 40) && textOrNull(m.userId, 20) && textOrNull(m.team, 10) && textOrNull(m.parent, 20);
+/** @param {unknown} value */
+function isDayReceipt(value) {
+  if (!isObject(value) || Object.keys(value).length !== 2 || typeof value.day !== 'string' ||
+      !/^\d{4}-\d\d-\d\d$/.test(value.day) || typeof value.proof !== 'string' || !HEX64.test(value.proof)) return false;
+  const date = new Date(value.day);
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value.day;
+}
 /** @type {Record<string, (answer: unknown) => boolean>} */
 export const SHAPES = {
   mosaic: isMosaic,
   gamingProfile: isCollection,
   accountWorlds: (a) => isObject(a) && Array.isArray(a.worlds) && a.worlds.length <= 5000 && a.worlds.every((w) =>
     isObject(w) && typeof w.id === 'string' && GAME_ID.test(w.id) && isFacts(w.facts) && isObject(w.facts) && w.facts.schema === 1 &&
-    (w.root === null || (typeof w.root === 'string' && GAME_ID.test(w.root)))),
+    (w.root === null || (typeof w.root === 'string' && GAME_ID.test(w.root))) &&
+    (w.receipt === undefined || (w.root !== null && isDayReceipt(w.receipt)))),
   saved: (a) => isMosaic(a) && isObject(a) && text(a.deleteToken) && TOKEN.test(/** @type {string} */ (a.deleteToken)) && textOrNull(a.pip, 400) && (a.facts === undefined || isFacts(a.facts)),
   page: (a) => isObject(a) && Array.isArray(a.mosaics) && a.mosaics.length <= 50 && a.mosaics.every(isMosaic) && textOrNull(a.next, 64),
   config: (a) => isObject(a) && textOrNull(a.turnstileSiteKey, 200) && textOrNull(a.googleClientId, 200) && typeof a.accountsRequired === 'boolean' && (a.firebaseAuth === undefined || a.firebaseAuth === true),
@@ -174,15 +182,17 @@ function pipRequest(action, shape, data, session) {
 
 /** Keep both the timeout and cancellation on older installed browsers.
  * @template T
- * @param {'profile' | 'worlds'} part @param {string} session @param {AbortSignal} [signal] @returns {Promise<T>} */
-async function collectionRead(part, session, signal) {
+ * @param {'profile' | 'worlds'} part @param {string} session @param {AbortSignal} [signal]
+ * @param {boolean} [receipts] @returns {Promise<T>} */
+async function collectionRead(part, session, signal, receipts = false) {
   const request = new AbortController();
   const cancel = () => request.abort();
   if (signal?.aborted) cancel();
   signal?.addEventListener('abort', cancel, { once: true });
   const timer = setTimeout(cancel, 15000);
   try {
-    return await checked(call('/account/' + part, { headers: bearer(session), credentials: 'omit', cache: 'no-store',
+    const path = '/account/' + part + (part === 'worlds' && receipts ? '?receipts=1' : '');
+    return await checked(call(path, { headers: bearer(session), credentials: 'omit', cache: 'no-store',
       redirect: 'error', referrerPolicy: 'no-referrer', signal: request.signal }), part === 'profile' ? 'gamingProfile' : 'accountWorlds');
   } finally {
     clearTimeout(timer);
@@ -237,8 +247,8 @@ export const api = {
   account: (session) => call('/account', { headers: bearer(session) }),
   /** @type {(session: string, signal?: AbortSignal) => Promise<CollectionTotals>} */
   gamingProfile: (session, signal) => collectionRead('profile', session, signal),
-  /** @type {(session: string, signal?: AbortSignal) => Promise<{ worlds: SharedWorld[] }>} */
-  accountWorlds: (session, signal) => collectionRead('worlds', session, signal),
+  /** @type {(session: string, signal?: AbortSignal, receipts?: boolean) => Promise<{ worlds: SharedWorld[] }>} */
+  accountWorlds: (session, signal, receipts) => collectionRead('worlds', session, signal, receipts),
   // A copy of everything kept about the signed-in player, as one JSON file (GDPR Art. 15 and 20).
   /** @type {(session: string) => Promise<Record<string, unknown>>} */
   accountExport: (session) => call('/account/export', { headers: bearer(session) }),

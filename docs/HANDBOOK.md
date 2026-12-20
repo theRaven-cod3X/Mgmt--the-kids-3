@@ -164,6 +164,7 @@ Only the worlds you share go to the public gallery.
 | 🐀 | **Pip’s twelve stations** | A sticker book along Pip’s journey: one challenge for each animal of the zodiac. The worlds you make earn the stickers. They stay on this device and are worth nothing. |
 | ✦ | **World collection** | Shared games are counted here. Local games stay on this device. |
 | ◇ | **Shared world details** | One world can grow through several revisions. |
+| ◈ | **Replay this history** | Check each revision against your saved drawings. Nothing leaves this device. |
 | ✦ | **Pip’s world jury** | Predict three verdicts and preview a world NFT. No wallet needed. |
 | 🖼️ | **Save a practice card** | The card shows the mosaic and your score. Anyone with the picture can see both. Nothing is uploaded. |
 | ✓ | **Verdict** | Choose a verdict, then press Play. |

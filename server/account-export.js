@@ -4,6 +4,7 @@ import { pipeline } from 'node:stream/promises';
 import { gamePages } from './game-pages.js';
 import { previewIndex } from './world-preview.js';
 import { measureWorld } from './world-measurements.js';
+import { dayProof } from './dao.js';
 
 /** @typedef {import('./types.js').Store} Store */
 /** @typedef {import('./types.js').Game} Game */
@@ -17,8 +18,8 @@ function inspect(game, preview) {
 }
 
 /** A bounded badge list for the player screen, without private answers.
- * @param {Store} store @param {string} tag @param {string | null} wallet */
-export async function accountWorlds(store, tag, wallet) {
+ * @param {Store} store @param {string} tag @param {string | null} wallet @param {boolean} [receipts] */
+export async function accountWorlds(store, tag, wallet, receipts = false) {
   // An older row outside the display window could change the history. Leave
   // ancestry to the paginated export in that case, while still showing badges.
   const limit = 5000;
@@ -26,7 +27,14 @@ export async function accountWorlds(store, tag, wallet) {
   const preview = wallet && games.length <= limit ? previewIndex(wallet) : null;
   const rows = games.slice(0, limit).filter(g => g.tag === tag && inspect(g, preview));
   const roots = new Map(preview?.finish().worlds.flatMap(w => w.metadata.history.map(proof => [proof, w.id])));
-  return { worlds: rows.map(g => ({ id: g.id, facts: g.worldFacts, root: roots.get(g.proof) ?? null })) };
+  return { worlds: rows.map(g => {
+    const root = roots.get(g.proof) ?? null;
+    const row = { id: g.id, facts: g.worldFacts, root };
+    // Older fingerprints include a private time. Never return it or replace
+    // their historic proof with a newly computed one.
+    if (!receipts || !root || g.proof !== dayProof(g)) return row;
+    return { ...row, receipt: { day: g.createdAt.slice(0, 10), proof: g.proof } };
+  }) };
 }
 
 /** @param {import('node:http').ServerResponse} res @param {Store} store
