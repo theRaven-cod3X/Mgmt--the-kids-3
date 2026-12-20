@@ -51,6 +51,8 @@ test('the published cache has exactly the approved books and their original fing
 const python = spawnSync('python3', ['-I', '-c', 'import sys; sys.exit(sys.version_info < (3, 9))']);
 test('private library staging and Storage access checks work offline',
   { skip: python.status !== 0 && 'needs Python 3.9+' }, () => {
-    const result = spawnSync('python3', ['-I', 'tools/library/test_library.py'], { cwd: root, encoding: 'utf8' });
-    assert.equal(result.status, 0, result.stderr);
+    for (const file of ['test_library.py', 'test_editions.py']) {
+      const result = spawnSync('python3', ['-I', '-B', 'tools/library/' + file], { cwd: root, encoding: 'utf8' });
+      assert.equal(result.status, 0, result.stderr);
+    }
   });

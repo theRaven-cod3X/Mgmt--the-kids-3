@@ -1,5 +1,19 @@
 # Codex review notes
 
+## 20 December 2026 · Numbered reader editions
+
+Keep [public quizzes and private invitations](../../tools/library/READERS.md)
+distinct. Solving a shared number is never proof of identity. Check the
+owner's release of each final reader separately. Withdrawn or changed files
+close the download and block a new mint request. Tayo's historical first
+edition stays distinct. Broad legacy invitations cannot open a numbered
+reader. Reissue older custom invitations privately if needed. No private pin
+belongs in a wallet message, public metadata, repository or screenshot.
+
+Test mismatched titles, a second wallet after the allowance, stale approval
+after signing, a private sibling edition and the exact attachment names.
+Publishing, the library restore and the release vote remain separate.
+
 ## 20 December 2026 · Assembly appeal rehearsal
 
 The [appeal](../../public/jury-appeal.js) uses the existing Assembly

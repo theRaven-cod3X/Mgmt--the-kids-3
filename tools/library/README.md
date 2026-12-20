@@ -1,5 +1,8 @@
 # Pip’s library
 
+For the three numbered books and the adult English Pip copy, use the separate
+[reader and invitation guide](READERS.md). No private reader belongs in this public cache.
+
 Keep originals, drafts and the inventory private. The game database and the Android app do not change.
 The site requests only its existing same-origin URLs. No Firebase client, download token, public bucket,
 redirect or visitor request to Google is involved. Only the exact bytes in [published.json](published.json)

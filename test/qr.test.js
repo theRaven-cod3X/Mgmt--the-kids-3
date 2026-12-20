@@ -279,8 +279,8 @@ test('a code made by a stranger is only ever text: anything that is not a tag re
 test('the same facts in the shape an NFT reads, for the maker’s server to mint', () => {
   const book = signBook({ number: 12, book: 'tayo', location: 'Gallery wall', privateKey: KEY, today: new Date('2026-12-14T10:00:00Z') });
   const meta = nftMetadata(book, { site: 'https://gameoflife.digital' });
-  assert.equal(meta.name, 'Tayo’s book · 12/99');
+  assert.equal(meta.name, '3. Tayo - Book III Handbook · 12/99');
   assert.equal(meta.external_url, tagLink(book, 'https://gameoflife.digital'));
-  assert.deepEqual(meta.attributes.map((a) => [a.trait_type, a.value]), [['Book', 'Tayo’s book'], ['Book key', 'tayo'], ['Book page', 'https://gameoflife.digital/books.html#tayo'], ['Identifier', book.id], ['Print quality', 'Signed'], ['Signed copy', 12], ['Location', 'Gallery wall'], ['Price', 5000000], ['Currency', 'USD'], ['Made', '2026-12-14']]);
+  assert.deepEqual(meta.attributes.map((a) => [a.trait_type, a.value]), [['Book', '3. Tayo - Book III Handbook'], ['Book key', 'tayo'], ['Book page', 'https://gameoflife.digital/books.html#tayo'], ['Identifier', book.id], ['Print quality', 'Signed'], ['Signed copy', 12], ['Location', 'Gallery wall'], ['Price', 5000000], ['Currency', 'USD'], ['Made', '2026-12-14']]);
   assert.equal(nftMetadata(cleanTag({ id: book.id, book: 'gaia', level: 'gold' })).attributes.find((a) => a.trait_type === 'Price').value, 50);
 });

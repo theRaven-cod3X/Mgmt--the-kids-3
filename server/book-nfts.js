@@ -11,7 +11,7 @@
 // below), which is what raises the value of the one first minted. A branch costs the new wallet its own one
 // generation and a pass code use, so branching never mints a second NFT to anyone.
 //
-// The access codes (pass codes): each opens one book, as the owner decided on 16 Dec 2026, or any book when its line
+// The access codes (pass codes): each opens one book, as the owner decided on 16 Dec 2026, or an older catalogue title when its line
 // names none. The owner chooses or makes them on his own machine (node scripts/book-pass.mjs) and gives them out. The
 // server only has their SHA-256 in BOOK_PASSES_FILE (/etc/game/book_passes), one per line: the hash, how many wallets
 // it may serve (0: no limit), and the book it opens. It counts the uses by that hash; which wallet used which code is
@@ -22,6 +22,9 @@
 // each one to a folder on the server only (BOOKS_DIR, /var/lib/game/books), as <key>.pdf. POST /api/books/read with
 // the code hands that book over; nothing is kept about who read it, and reading uses none of the code's NFT uses. A
 // file whose SHA-256 is not the book's fingerprint in BOOKS is not served, so a wrong or changed copy never goes out.
+// Maya and Tayo use separate server-only approvals. Public metadata never includes their private digests.
+// The public comparison opens only Pip’s published little book. An adult can use it for an NFT request only
+// with an explicit bounded entry in the operator’s list. The wallet signature and the age gate still apply.
 //
 // The QR code: every NFT carries one, on its bookplate (the NFT's picture). It holds the NFT's page,
 // https://<site>/books.html#nft=<token>, which shows the record below and, once minted, the chain transaction. The
@@ -32,11 +35,10 @@
 // but the mint transaction publishes it in full. A token or transaction ID links those views.
 import { createHash, randomBytes } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { readFile, stat } from 'node:fs/promises';
-import path from 'node:path';
+import { createBookShelf, needsEdition, PIP_PUZZLE, readerAnswer } from './book-shelf.js';
 import { checksumAddress, siweMessage, verifyEthSignature } from './eth.js';
 import { BRANCH_DEPTH } from './office.js';
-import { BOOKS } from '../public/config.js';
+import { BOOKS, bookFilename } from '../public/config.js';
 import { qrSvg } from '../public/qr.js';
 
 /** @typedef {import('node:http').IncomingMessage} ServerRequest */
@@ -54,6 +56,11 @@ const HASH_LINE = /^([0-9a-f]{64})(?:\s+(\d{1,6})(?:\s+([a-z0-9-]{1,40}))?)?\s*$
 export const plainPass = (text) => String(text ?? '').toUpperCase().replace(/[\s-]+/g, '').replace(/[IL]/g, '1').replace(/O/g, '0').replace(/U/g, 'V');
 /** What the server keeps of a pass code. @param {unknown} text */
 export const passHash = (text) => createHash('sha256').update(`violent-night-book-pass:v1:${plainPass(text)}`).digest('hex');
+// Quiz hashes are public labels. They can never be broad or unlimited invitations.
+const quizKeys = new Map(BOOKS.filter(b => needsEdition(b.key)).map(b =>
+  [passHash(b.key === 'pip-little' ? PIP_PUZZLE : readerAnswer(b.key)), b.key]));
+/** @param {string} hash @param {string | null} key @param {number} uses */
+const quizScope = (hash, key, uses) => quizKeys.get(hash) === key && Number.isInteger(uses) && uses > 0 && uses <= 1000;
 /** A new pass code: 100 random bits as four groups of five signs. For scripts/book-pass.mjs, on the owner's machine. */
 export function newPass(random = (/** @type {number} */ n) => randomBytes(n)) {
   const bytes = random(13);
@@ -84,6 +91,10 @@ export function loadBookPasses(file) {
     const m = HASH_LINE.exec(line);
     if (!m) throw new Error(`${file}: every line is an access code's SHA-256, how many wallets it serves and its book (node scripts/book-pass.mjs).`);
     if (m[3] && !BOOKS.some((b) => b.key === m[3])) throw new Error(`${file}: no book has the key ${m[3]} (BOOKS in public/config.js).`);
+    if (passes.has(m[1])) throw new Error('Duplicate book invitation. Check the operator list.');
+    if (quizKeys.has(m[1]) && !quizScope(m[1], m[3] || null, Number(m[2]))) {
+      throw new Error('A public quiz can only open a limited run of its own book.');
+    }
     passes.set(m[1], { uses: m[2] === undefined ? 1 : Number(m[2]), book: m[3] || null });
   }
   return passes;
@@ -114,7 +125,7 @@ export function plateSvg(r, site) {
   const line = r.generation === 0 ? 'An original' : `A branch, generation ${r.generation}`;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" role="img" aria-label="${xml(`Bookplate of ${r.title}, NFT ${r.token}`)}">`
     + '<rect width="600" height="600" fill="#FFF8EC"/><rect x="18" y="18" width="564" height="564" fill="none" stroke="#1F5FA8" stroke-width="6"/>'
-    + `<text x="300" y="90" text-anchor="middle" font-family="Georgia, serif" font-size="34" fill="#12305C">${xml(r.title)}</text>`
+    + `<text x="300" y="90" text-anchor="middle" font-family="Georgia, serif" font-size="${Math.min(34, Math.floor(850 / r.title.length))}" fill="#12305C">${xml(r.title)}</text>`
     + `<text x="300" y="134" text-anchor="middle" font-family="Georgia, serif" font-size="20" fill="#12305C">Edition ${xml(r.edition)} · ${xml(line)}</text>`
     + `<text x="300" y="168" text-anchor="middle" font-family="Georgia, serif" font-size="18" fill="#3E9B5F">Lineage weight ${r.weight} · ${r.branches} branch${r.branches === 1 ? '' : 'es'}</text>`
     + `<text x="300" y="212" text-anchor="middle" font-family="monospace" font-size="15" fill="#12305C">${xml(r.token)}</text>`
@@ -133,7 +144,7 @@ export function recordOf(m, { lineage, below, contract, site }) {
     format: RECORD_FORMAT,
     token: m.token,
     book: m.book,
-    title: book ? book.title : m.book,
+    title: m.book === 'tayo' && m.edition === '1' ? 'Tayo’s book' : book ? book.title : m.book,
     edition: m.edition,
     content: book && book.sha256 ? { sha256: book.sha256, pages: book.pages ?? null } : null, // public fingerprint, matchable against any identical copy
     parent: m.parent,
@@ -182,11 +193,12 @@ export const metadataOf = (r) => ({
  * @param {string | null} [o.booksDir] the private folder of the books' files (BOOKS_DIR), or null: no book can be read
  */
 export function createBookNftApi({ office, send, bodyOf, tooMany, domain, site, now, passes, daoEditions, contract = null, dailyCap = 500, booksDir = null }) {
-  /** @type {Map<string, { address: string, book: string, edition: string, parent: string | null, message: string, expires: number }>} */
+  /** @type {Map<string, { address: string, book: string, edition: string, parent: string | null, message: string, expires: number, invitation: string | null }>} */
   const challenges = new Map();
   const today = { day: '', count: 0 };
   /** The edition a book's NFT is made of: the DAO book has editions; the others are edition 1 until they have more. @param {string} book @param {unknown} asked */
   const editionFor = (book, asked) => {
+    if (book === 'tayo') return '2'; // Keep historical bookplates distinct from the newly numbered reader edition.
     if (book !== 'dao') return '1';
     const list = daoEditions ? daoEditions.editions : [];
     const e = list.find((x) => x.edition === String(asked || (daoEditions ? daoEditions.latest : '')));
@@ -194,49 +206,72 @@ export function createBookNftApi({ office, send, bodyOf, tooMany, domain, site, 
   };
   /** @param {BookMint} m */
   const record = (m) => recordOf(m, { lineage: office.mints.lineage(m.token), below: office.mints.below(m.token), contract, site });
-  /** A pass code that is known and has a use left, or a reason. @param {unknown} code */
-  const passOf = (code) => {
-    if (!passes || !passes.size) return { error: 'closed' };
-    const hash = passHash(code), known = passes.get(hash);
-    if (!plainPass(code) || !known) return { error: 'unknown' };
-    if (known.uses > 0 && office.mints.passUsed(hash) >= known.uses) return { error: 'used' };
-    return { hash, uses: known.uses, book: known.book };
+  const shelf = createBookShelf(booksDir);
+  /** Only strong, title-specific invitations open protected editions. No user-controlled title or filename.
+   * @param {unknown} code @param {boolean} forMint */
+  const passOf = (code, forMint) => {
+    if (typeof code !== 'string' || code.length > 64 || !plainPass(code)) return { error: 'unknown' };
+    const puzzle = code.replace(/\s+/g, '') === PIP_PUZZLE;
+    const hash = passHash(code);
+    if (puzzle && !forMint) return { hash, uses: 0, book: 'pip-little', quiz: true };
+    if (!passes?.size) return { error: 'closed' };
+    const known = passes.get(hash);
+    const quiz = quizKeys.has(hash);
+    if (!known || (quiz && (!quizScope(hash, known.book, known.uses) ||
+        !(puzzle || code.trim() === readerAnswer(known.book || ''))))) return { error: 'unknown' };
+    if (!quiz && known.book && needsEdition(known.book) && !/^[0-9A-HJKMNP-TV-Z]{20}$/.test(plainPass(code))) {
+      return { error: 'unknown' };
+    }
+    if (forMint && known.uses > 0 && office.mints.passUsed(hash) >= known.uses) return { error: 'used' };
+    return { hash, uses: known.uses, book: known.book, quiz };
   };
   /** @type {Record<'closed' | 'unknown' | 'used', [number, string]>} */
   const PASS_ERRORS = { closed: [503, 'Book NFTs open once the owner gives out access codes.'], unknown: [403, 'That access code is not one we know. Check it and try again.'], used: [403, 'That access code has been used as often as it may be.'] };
 
-  /** The book's file in the private folder, or null. Only keys from the catalogue name a file. @param {string} key */
-  const fileOf = async (key) => {
-    if (!booksDir || !BOOKS.some((b) => b.key === key)) return null;
-    const file = path.join(booksDir, `${key}.pdf`);
-    try { return (await stat(file)).isFile() ? file : null; } catch { return null; }
-  };
+  /** @param {ServerReply} res @param {string} title @param {'missing'|'fingerprint'} problem */
+  const unavailable = (res, title, problem) => problem === 'missing'
+    ? send(res, 404, { error: title + ' is not here to read yet.', reason: problem })
+    : send(res, 503, { error: title + ' is being updated. Try again later.', reason: problem });
+  const otherBook = { error: 'That access code opens another book.', reason: 'other-book' };
 
   /** /api/books…  @param {ServerRequest} req @param {ServerReply} res @param {string[]} parts @returns {Promise<void>} */
   return async function books(req, res, parts) {
     // The catalogue, with how many NFTs each book has.
     if (parts.length === 2 && req.method === 'GET') {
       const per = office.mints.perBook();
-      const readable = await Promise.all(BOOKS.map(async (b) => !!(await fileOf(b.key))));
+      // Verify one at a time. Avoid holding a whole shelf of PDF buffers at once.
+      /** @type {boolean[]} */
+      const readable = [];
+      for (const book of BOOKS) readable.push(await shelf.ready(book.key));
       return send(res, 200, { open: !!(passes && passes.size), contract, books: BOOKS.map((b, i) => ({ key: b.key, title: b.title, shelf: b.shelf, nfts: per[b.key] || 0, readable: readable[i] })) });
     }
-    // The book itself, for its access code. A POST, so the code is never in an address.
-    if (parts[2] === 'read' && parts.length === 3 && req.method === 'POST') {
+    // Unlock returns just the choice. Neither this response nor a prior download authorizes a later operation.
+    if ((parts[2] === 'read' || parts[2] === 'unlock') && parts.length === 3 && req.method === 'POST') {
       if (tooMany(req)) return send(res, 429, { error: 'Too many requests. Try again in a minute.' });
       const body = await bodyOf(req, res);
       if (!body) return;
-      if (!passes || !passes.size) return send(res, 503, { error: 'Books open once the owner gives out access codes.', reason: 'closed' });
-      const known = passes.get(passHash(body.pass));
-      if (!plainPass(body.pass) || !known) return send(res, 403, { error: PASS_ERRORS.unknown[1], reason: 'unknown' });
-      const book = BOOKS.find((b) => b.key === (known.book || body.book));
-      if (!book) return send(res, 400, { error: 'This code opens any book: choose one from the list.', reason: 'choose' });
-      const file = await fileOf(book.key);
-      if (!file) return send(res, 404, { error: `${book.title} is not here to read yet.`, reason: 'missing' });
-      const bytes = await readFile(file);
-      if (book.sha256 && createHash('sha256').update(bytes).digest('hex') !== book.sha256) {
-        return send(res, 503, { error: `${book.title} is being updated. Try again later.`, reason: 'fingerprint' });
+      const known = passOf(body.pass, false);
+      if ('error' in known) {
+        const [status, error] = PASS_ERRORS[/** @type {'closed' | 'unknown'} */ (known.error)];
+        return send(res, status, { error, reason: known.error });
       }
-      res.writeHead(200, { 'content-type': 'application/pdf', 'content-length': bytes.length, 'content-disposition': `attachment; filename="${book.key}.pdf"`,
+      const book = BOOKS.find((b) => b.key === (known.book || body.book));
+      if (!book) return send(res, 400, { error: 'This code opens several books. Choose one from the list.', reason: 'choose' });
+      if ((needsEdition(book.key) && known.book !== book.key) ||
+          (known.quiz && body.book && body.book !== book.key)) return send(res, 403, otherBook);
+      if (known.quiz && book.key !== 'pip-little' && body.adult !== true) {
+        return send(res, 403, { reason: 'adult-only', error: 'Reader quizzes are for adults.' });
+      }
+      if (parts[2] === 'unlock') {
+        const readable = await shelf.ready(book.key, known.quiz);
+        if (!readable && needsEdition(book.key)) return unavailable(res, book.title, 'missing');
+        const mint = passOf(body.pass, true);
+        return send(res, 200, { book: book.key, readable, mintable: !('error' in mint) });
+      }
+      const result = await shelf.read(book.key, known.quiz);
+      if ('problem' in result) return unavailable(res, book.title, result.problem);
+      const { bytes } = result;
+      res.writeHead(200, { 'content-type': 'application/pdf', 'content-length': bytes.length, 'content-disposition': `attachment; filename="${bookFilename(book.key)}"`,
         'cache-control': 'no-store', 'x-content-type-options': 'nosniff', 'content-security-policy': "default-src 'none'", 'x-book-title': encodeURIComponent(book.title) });
       res.end(bytes);
       return;
@@ -261,7 +296,7 @@ export function createBookNftApi({ office, send, bodyOf, tooMany, domain, site, 
       if (!body) return;
       // Grown-ups only: the page asks, and nobody who says no gets a message to sign.
       if (body.adult !== true) return send(res, 403, { error: 'Book NFTs are for grown-ups of 18 and over only.' });
-      const pass = passOf(body.pass);
+      const pass = passOf(body.pass, true);
       if ('error' in pass) { const [status, error] = PASS_ERRORS[/** @type {'closed' | 'unknown' | 'used'} */ (pass.error)]; return send(res, status, { error, reason: pass.error }); }
       if (parts[2] === 'challenge') {
         const eth = checksumAddress(body.address);
@@ -271,6 +306,10 @@ export function createBookNftApi({ office, send, bodyOf, tooMany, domain, site, 
         // An access code for one book opens that book, whichever was picked on the page.
         const book = BOOKS.find((b) => b.key === (pass.book || body.book));
         if (!book) return send(res, 400, { error: 'Choose a book from the list.' });
+        if (needsEdition(book.key)) {
+          if (pass.book !== book.key || (pass.quiz && body.book && body.book !== book.key)) return send(res, 403, otherBook);
+          if (!await shelf.ready(book.key, pass.quiz)) return unavailable(res, book.title, 'missing');
+        }
         const edition = editionFor(book.key, body.edition);
         if (!edition) return send(res, 404, { error: 'No such edition.' });
         const parent = body.parent ? String(body.parent).toLowerCase() : null;
@@ -281,15 +320,21 @@ export function createBookNftApi({ office, send, bodyOf, tooMany, domain, site, 
         const what = book.key === 'dao' ? `${book.title}, edition ${edition}` : book.title;
         const statement = `I want ${what} as my one book NFT of the Game of Life${parent ? `, branched from NFT ${parent}` : ''}, sent to this wallet. This wallet gets no other. The site stores my address. Minting permanently publishes my full wallet address and book choice on the blockchain. Claiming links my Cosmos address. Signing costs nothing and moves no funds.`;
         const message = siweMessage({ domain, address: eth, statement, uri: `https://${domain}/books.html`, nonce, issuedAt: at.toISOString(), expiresAt: new Date(expires).toISOString() });
-        challenges.set(nonce, { address, book: book.key, edition, parent, message, expires });
+        challenges.set(nonce, { address, book: book.key, edition, parent, message, expires,
+          invitation: needsEdition(book.key) ? pass.hash : null });
         return send(res, 200, { nonce, message, expiresAt: new Date(expires).toISOString() });
       }
       const c = challenges.get(String(body.nonce || ''));
       challenges.delete(String(body.nonce || ''));
-      if (!c || c.expires < now().getTime() || !verifyEthSignature({ address: c.address, message: c.message, signature: body.signature })) {
+      if (!c || c.expires <= now().getTime() || !verifyEthSignature({ address: c.address, message: c.message, signature: body.signature })) {
         return send(res, 403, { error: 'The signature did not match. Ask for a new message and sign again.' });
       }
-      if (pass.book && pass.book !== c.book) return send(res, 403, { error: 'That access code opens another book.', reason: 'other-book' });
+      if ((pass.book && pass.book !== c.book) || (c.invitation && c.invitation !== pass.hash)) return send(res, 403, otherBook);
+      if (needsEdition(c.book)) {
+        const result = await shelf.read(c.book, pass.quiz);
+        if ('problem' in result) return unavailable(res, 'This book', result.problem);
+        if (c.expires <= now().getTime()) return send(res, 403, { error: 'Ask for a new message and sign again.' });
+      }
       const day = now().toISOString().slice(0, 10);
       if (today.day !== day) { today.day = day; today.count = 0; }
       const had = office.mints.ofWallet(c.address);
