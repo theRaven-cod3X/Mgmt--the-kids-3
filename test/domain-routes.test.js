@@ -39,10 +39,15 @@ test('age and shop links reach the right final page through real Caddy and Node'
   assert.equal(plan.status, 0, plan.stdout + plan.stderr);
   const c = Object.fromEntries([...plan.stdout.matchAll(/([A-Z_]+)="([^"]*)"/g)].map(([, key, value]) => [key, value]));
   assert.equal(c.RAVEN, '1');
+  assert.equal(c.DAO_ALIAS, '1');
   const generated = run('bash', ['-c', 'source deploy/vps-setup.sh; render_caddyfile "$@"', 'render',
     c.DOMAINS, String(await port(game)), c.CROSSROADS, 'spare.example', c.KIDS, c.TEENS, c.SHOP,
-    c.SHOP_KIDS, c.SHOP_TEENS, c.SHOP_ADULTS, c.AGE_LINKS, c.RAVEN]);
+    c.SHOP_KIDS, c.SHOP_TEENS, c.SHOP_ADULTS, c.AGE_LINKS, c.RAVEN, c.DAO_ALIAS]);
   assert.equal(generated.status, 0, generated.stderr);
+  const dao = run('bash', ['deploy/handover.sh', 'dao']);
+  assert.equal(dao.status, 0, dao.stderr);
+  assert.ok(dao.stdout.startsWith('\ndao.gameoflife.digital {'));
+  assert.ok(generated.stdout.includes(dao.stdout));
   const snippet = run('bash', ['deploy/handover.sh','raven']);
   assert.equal(snippet.status, 0, snippet.stderr);
   assert.ok(snippet.stdout.startsWith('\n# Raven'));
@@ -103,6 +108,30 @@ test('age and shop links reach the right final page through real Caddy and Node'
     }
     assert.fail('Too many hops from ' + start);
   }
+  const daoHost = 'https://dao.gameoflife.digital';
+  const daoPage = 'https://gameoflife.digital/dao.html';
+  const daoBytes = readFileSync(join(root, 'public', 'dao.html'));
+  for (const [path, method, suffix] of [
+    ['/', 'GET', ''], ['/index.html?discard=1', 'HEAD', ''], ['/dao.html?slow=0', 'GET', ''],
+    ['/?discard=1&slow=1', 'GET', '?slow=1'], ['/dao.html?slow=1&unused=1', 'HEAD', '?slow=1'],
+  ]) {
+    const redirect = await send(new URL(daoHost + path), method);
+    assert.equal(redirect.statusCode, 302, method + ' ' + path);
+    assert.equal(redirect.headers.location, daoPage + suffix);
+    assert.equal(redirect.headers['referrer-policy'], 'no-referrer');
+    assert.equal(redirect.headers['set-cookie'], undefined);
+    const page = await send(new URL(redirect.headers.location), method);
+    assert.equal(page.statusCode, 200, method + ' ' + path);
+    assert.match(page.headers['content-type'], /^text\/html/);
+    assert.equal(page.headers['set-cookie'], undefined);
+    assert.ok(method === 'HEAD' ? !page.body.length : page.body.equals(daoBytes), method + ' ' + path);
+    journeys++;
+  }
+  for (const [path, method] of [['/', 'POST'], ['/dao.html?slow=1', 'POST'], ['/api/config', 'GET'], ['/books.html', 'HEAD']]) {
+    const refused = await send(new URL(daoHost + path), method);
+    assert.equal(refused.statusCode, 404, method + ' ' + path);
+    assert.equal(refused.headers.location, undefined);
+  }
   for (const age of ['kids', 'teens', 'adults', 'seniors']) {
     const young = age === 'kids' || age === 'teens', slow = age === 'seniors' ? '?slow=1' : '';
     const home = age === 'kids' ? 'malign.me' : age === 'teens' ? 'malign.tech' : 'gameoflife.digital';
@@ -112,7 +141,7 @@ test('age and shop links reach the right final page through real Caddy and Node'
       for (const page of ['map', 'music', 'roadmap', 'heroes', 'muses']) {
         await check(alias, page, 'https://malign.io/' + page + '.html#' + (page === 'map' ? age : 'view-' + age));
       }
-      const raven = 'raven.' + (slow ? 'seniors.' : '') + home;
+      const raven = (slow ? 'crypto.' : 'raven.') + home;
       await check(alias, 'raven', 'https://' + raven + '/' + (young && shop ? '#ideas' : ''));
       await check(alias, 'community', 'https://' + (young ? native : home) + '/community.html' + slow);
       await check(alias, 'forum', 'https://' + home + '/' + (young ? age + '-talk.html' : 'forum.html' + slow));
@@ -141,8 +170,9 @@ test('age and shop links reach the right final page through real Caddy and Node'
       assert.equal(result.headers.location, undefined);
     }
   }
-  for (const host of ['malign.me', 'malign.tech', 'shop.malign.me', 'shop.malign.tech']) {
-    for (const path of ['catalogue.html', 'wallet.html', 'api/pip/chat', 'api/postcards', 'missing.html']) {
+  for (const host of ['malign.me', 'www.malign.me', 'malign.tech', 'www.malign.tech', 'shop.malign.me', 'shop.malign.tech']) {
+    for (const path of ['catalogue.html', 'dao.html', 'project-guides.html', 'project-guides.js', 'wallet.html',
+      'api/pip/chat', 'api/postcards', 'missing.html']) {
       const result = await send(new URL('https://' + host + '/' + path + '?slow=1'));
       assert.equal(result.statusCode, 404, host + '/' + path);
       assert.equal(result.headers.location, undefined);
@@ -152,7 +182,11 @@ test('age and shop links reach the right final page through real Caddy and Node'
     await check(host, 'raven', 'https://raven.' + host + '/');
     await check('www.' + host, 'raven', 'https://raven.' + host + '/', 'HEAD');
   }
-  await check('seniors.gameoflife.digital', 'raven', 'https://raven.seniors.gameoflife.digital/');
+  await check('seniors.gameoflife.digital', 'raven', 'https://crypto.gameoflife.digital/');
+  await check('seniors.gameoflife.digital', 'dao', daoPage + '?slow=1');
+  const senior = await send(new URL('https://seniors.gameoflife.digital/?discard=1'));
+  assert.equal(senior.statusCode, 302);
+  assert.equal(senior.headers.location, 'https://gameoflife.digital/?slow=1');
   await check('shop.malign.me', 'raven', 'https://raven.malign.me/#ideas');
   await check('shop.malign.tech', 'raven', 'https://raven.malign.tech/#ideas');
   await check('shop.gameoflife.digital', 'raven', 'https://raven.gameoflife.digital/');
@@ -160,7 +194,7 @@ test('age and shop links reach the right final page through real Caddy and Node'
     await check(host,'raven','https://raven.gameoflife.digital/#' + section);
     const res = await send(new URL('https://' + host + '/raven.html?slow=1&discard=1'),'HEAD');
     assert.equal(res.statusCode,302);
-    assert.equal(res.headers.location,'https://raven.seniors.gameoflife.digital/#' + section);
+    assert.equal(res.headers.location,'https://crypto.gameoflife.digital/#' + section);
     assert.equal(res.headers['referrer-policy'],'no-referrer');
     const other = await send(new URL('https://' + host + '/'));
     assert.equal(other.statusCode,200,host);
@@ -193,10 +227,11 @@ test('age and shop links reach the right final page through real Caddy and Node'
       if (key === 'adults') {
         const large = await send(new URL(base + from + '?slow=1&discard=1'));
         assert.equal(large.statusCode,302);
-        assert.equal(large.headers.location,'https://raven.seniors.gameoflife.digital/' + from);
+        assert.equal(large.headers.location,'https://crypto.gameoflife.digital/' + from);
       }
     }
-    for (const path of ['api/config', 'api/pip/chat', 'api/postcards', 'adults/index.html', 'garden/index.html', 'common/pip.svg',
+    for (const path of ['api/config', 'api/pip/chat', 'api/postcards', 'api/dao/meta', 'adults/index.html', 'garden/index.html', 'common/pip.svg',
+      'dao.html', 'project-guides.html', 'project-guides.js', 'kids.html', 'teens.html', 'pip-books.html',
       'wallet.html', 'catalogue.html', 'Raven.html', 'Local-sources.md', 'Raven.canvas', 'Map/01-Wallets.md', 'unknown']) {
       const r = await send(new URL(base + path + '?slow=1'));
       assert.equal(r.statusCode, 404, base + path);
@@ -209,7 +244,7 @@ test('age and shop links reach the right final page through real Caddy and Node'
       const r = await send(new URL(base + path + '?slow=1&discard=1'));
       if (key === 'adults') {
         assert.equal(r.statusCode,302);
-        assert.equal(r.headers.location, 'https://raven.seniors.gameoflife.digital/' + path);
+        assert.equal(r.headers.location, 'https://crypto.gameoflife.digital/' + path);
       } else {
         assert.equal(r.statusCode,200);
         assert.ok(r.body.includes('data-edition="' + key + '"'));

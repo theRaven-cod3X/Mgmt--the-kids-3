@@ -771,8 +771,10 @@ describe('the deploy scripts themselves', { skip: noBash }, () => {
     const check = spawnSync('bash', ['deploy/handover.sh', 'names'], { cwd: REPO, encoding: 'utf8' });
     assert.equal(check.status, 0, check.stderr);
     const sites = ['malign.me', 'malign.tech', 'malign.io', 'malign.shop', 'gameoflife.digital'];
-    const hosts = [...sites, ...sites.map((site) => 'www.' + site), ...[...sites, 'seniors.gameoflife.digital'].map(site => 'raven.' + site), 'forum.gameoflife.digital', 'wiki.gameoflife.digital', 'shop.gameoflife.digital',
-      'shop.malign.me', 'shop.malign.tech', 'seniors.gameoflife.digital', ...['kids', 'teens', 'adults', 'seniors'].flatMap((a) => [a + '.malign.io', a + '.malign.shop'])];
+    const hosts = [...sites, ...sites.map(site => 'www.' + site), ...sites.map(site => 'raven.' + site),
+      'crypto.gameoflife.digital', 'forum.gameoflife.digital', 'wiki.gameoflife.digital', 'shop.gameoflife.digital',
+      'shop.malign.me', 'shop.malign.tech', 'seniors.gameoflife.digital', 'dao.gameoflife.digital',
+      ...['kids', 'teens', 'adults', 'seniors'].flatMap((a) => [a + '.malign.io', a + '.malign.shop'])];
     assert.deepEqual(check.stdout.trim().split('\n').sort(), hosts.sort());
     const conflict = spawnSync('python3', ['deploy/setup.py', '--list-hosts', '--domains', 'gameoflife.digital', '--kids', 'malign.me', '--forum', 'malign.me'], { cwd: REPO, encoding: 'utf8' });
     assert.equal(conflict.status, 1);

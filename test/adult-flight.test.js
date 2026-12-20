@@ -7,7 +7,7 @@ const read = file => readFileSync(new URL('../public/' + file, import.meta.url),
 const from = new URL('https://gameoflife.digital/?invite=sample#home');
 
 test('only presentation pages get a flight, and the original links are untouched', () => {
-  for (const href of ['community.html', 'books.html#gaia', 'forum.html#rooms', 'wiki.html#seats',
+  for (const href of ['community.html', 'dao.html#senate-music', 'project-guides.html#community', 'books.html#gaia', 'forum.html#rooms', 'wiki.html#seats',
     'https://malign.io/map.html#adults', 'https://malign.io/music.html#view-adults', 'https://malign.me',
     'https://shop.malign.tech', 'https://shop.gameoflife.digital/', 'https://wiki.gameoflife.digital/wiki/Charter']) {
     const link = new URL(href, from), original = link.href;
@@ -15,7 +15,7 @@ test('only presentation pages get a flight, and the original links are untouched
     assert.equal(link.href, original);
   }
   for (const href of ['#play', 'app-sign-in.html', 'firebase-access.html', '/sso.html', '/api/config', 'https://www.gameoflife.digital/sso.html',
-    'books.html?slow=1', 'https://malign.io/#seniors', 'https://malign.io/music.html#view-seniors',
+    'books.html?slow=1', 'dao.html?slow=1#senate-music', 'office.html', 'https://malign.io/#seniors', 'https://malign.io/music.html#view-seniors',
     'https://malign.io.example/', 'https://outside.example/', 'http://malign.io/', 'https://malign.io:8000/',
     'https://visitor@malign.io/', 'https://malign.me/book.pdf', 'https://malign.io/?invite=sample']) {
     assert.equal(flightDestination(from, new URL(href, from)), false, href);

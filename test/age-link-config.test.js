@@ -41,10 +41,40 @@ describe('VPS age shortcuts', { skip: !bash && 'needs bash 4 or newer' }, () => 
     const printed = raven(settings);
     assert.equal(printed.status, 0, printed.stderr);
     assert.equal(printed.stdout.trim().split(' ').length, 6);
+    assert.ok(printed.stdout.trim().split(' ').includes('crypto.gameoflife.digital'));
+    assert.match(plan.stdout, /^ +crypto\.gameoflife\.digital$/m);
     assert.equal(raven({ ...settings, RAVEN:'0' }).stdout.trim(), '');
     assert.equal(raven({ ...settings, RAVEN:'2' }).status, 1);
     assert.equal(raven({ ...settings, SHOP_KIDS:settings.SHOP_ADULTS }).status, 1);
     assert.equal(raven({ ...settings, KIDS:settings.TEENS }).status, 1);
+  });
+
+  test('the adult DAO shortcut is optional, tied to the game and has one role', {
+    skip: run('python3', ['--version']).status !== 0 && 'needs python3',
+  }, t => {
+    const list = (...args) => run('python3', ['deploy/setup.py', '--list-hosts', '--domains', 'gameoflife.digital', ...args]);
+    assert.equal(list().stdout.trim(), 'gameoflife.digital');
+    assert.equal(list('--dao-alias').stdout.trim(), 'gameoflife.digital\ndao.gameoflife.digital');
+    assert.equal(list('--dao-alias', '--forum', 'dao.gameoflife.digital').status, 1);
+    assert.equal(list('--dao-alias', '--domains', 'play.example').status, 1);
+
+    const dir = mkdtempSync(join(tmpdir(), 'pip-dao-route-'));
+    t.after(() => rmSync(dir, { recursive: true, force: true }));
+    const saved = join(dir, 'deploy.conf'), config = join(dir, 'sites.json');
+    writeFileSync(saved, 'DAO_ALIAS=1\n');
+    const readAlias = (settings) => run('bash', ['-c',
+      'source deploy/vps-setup.sh; CONF="$1"; read_dao_alias; printf "%s" "$DAO_ALIAS_NAME"', 'read', saved],
+    { DOMAINS: 'gameoflife.digital', ...settings });
+    assert.equal(readAlias({}).stdout, 'dao.gameoflife.digital');
+    assert.equal(readAlias({ DOMAINS: 'play.example' }).status, 1);
+    assert.equal(readAlias({ DAO_ALIAS: '2' }).status, 1);
+    assert.equal(readAlias({ DAO_ALIAS: '0' }).stdout, '');
+    writeFileSync(config, JSON.stringify({ domains: 'gameoflife.digital', dao_alias: false }));
+    const plan = run('python3', ['deploy/setup.py', '--dry-run', '--config', config]);
+    assert.equal(plan.status, 0, plan.stdout + plan.stderr);
+    assert.match(plan.stdout, /DAO_ALIAS="0"/);
+    writeFileSync(config, JSON.stringify({ dao_alias: 'false' }));
+    assert.equal(list('--config', config).status, 1);
   });
 
   test('optional roles, configured secondary names and non-age redirects remain usable', () => {

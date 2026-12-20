@@ -386,6 +386,6 @@ test('Raven stays on the native youth edition and only the catalogue supplies an
     assert.equal(ravenMap('unknown.example',age),'https://raven.malign.' + (youth || 'io') + '/');
   }
   assert.ok(read('shop-adults/catalogue.html').includes('href="https://raven.gameoflife.digital/"'));
-  assert.ok(read('shop-adults/catalogue.js').includes("'raven.seniors.gameoflife.digital'"));
+  assert.ok(read('shop-adults/catalogue.js').includes("'crypto.gameoflife.digital'"));
   assert.match(read('playground/shell.js'),/const raven = bookshop \? null/);
 });

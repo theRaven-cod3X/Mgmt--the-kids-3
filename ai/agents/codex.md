@@ -556,3 +556,16 @@ This branch includes the private profile work from #24. Verify new exports again
 `server/WORLD-MEASUREMENTS.md`. A world checksum is independent of the historical
 game proof and never goes to the chain. Retest both storage paths and the official
 loopback emulator before release. Do not infer cloud permissions from emulator tests.
+
+## Community and DAO handover
+
+Use the adult game origin for the DAO. The DAO shortcut redirects there and
+crypto.gameoflife.digital serves the adult Raven map. Keep the senior game on
+its own host. DNS, live routing and the service integrations need operator
+verification. Membership progress is private and advisory. The Senate exercise
+does not cast a ballot or grant office access.
+
+Check existing forum and wiki aliases with their administrators on upgrade.
+Use the reviewed public sources in public/project-articles.js for the editable
+wiki library. Follow deploy/COMMUNITY.md for the create-only import. Re-running
+it must preserve every community edit. Keep private repository material out.

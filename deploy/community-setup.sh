@@ -172,7 +172,7 @@ render_community_raven() {
 		path /raven.html
 		query slow=1
 	}
-	redir @raven_large "https://raven.seniors.gameoflife.digital/#$section" 302
+	redir @raven_large "https://crypto.gameoflife.digital/#$section" 302
 	@raven {
 		method GET HEAD
 		path /raven.html

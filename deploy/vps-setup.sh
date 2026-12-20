@@ -25,6 +25,7 @@
 #   AGE_LINKS     Optional. name>https://address pairs: short names that forward each age to its own site,
 #                 e.g. "kids.malign.io>https://malign.me adults.malign.shop>https://shop.gameoflife.digital".
 #   RAVEN         Optional. 1 adds Pip’s six fixed Raven editions. Off by default. See deploy/HOSTINGER.md.
+#   DAO_ALIAS     Optional. 1 enables the adult DAO shortcut on dao.gameoflife.digital. Off by default.
 #   REPO_URL      Where the game's code is. Default: the public repository on GitHub.
 #   BRANCH        The branch that goes live. Default: main.
 #   AUTO_DEPLOY   1 (default): look at GitHub every 5 minutes and make new commits live.
@@ -248,11 +249,48 @@ render_shared_stops() {
   done
 }
 
+read_dao_alias() {
+  DAO_ALIAS="${DAO_ALIAS:-$(read_setting "$CONF" DAO_ALIAS)}"
+  DAO_ALIAS="${DAO_ALIAS:-0}"
+  DAO_ALIAS_NAME=""
+  case "$DAO_ALIAS" in
+    0) return 0 ;;
+    1) ;;
+    *) die 'DAO_ALIAS must be 0 or 1.' ;;
+  esac
+  [[ "${DOMAINS%% *}" = gameoflife.digital ]] || die 'DAO_ALIAS=1 requires gameoflife.digital as the primary game domain.'
+  DAO_ALIAS_NAME=dao.gameoflife.digital
+}
+
+# Keep sign-in and the adult checks on one origin. No caller-supplied path or query is copied.
+render_dao_alias() {
+  cat << 'EOF_DAO'
+
+dao.gameoflife.digital {
+	header -Server
+	header Strict-Transport-Security "max-age=31536000"
+	header Referrer-Policy no-referrer
+	@large {
+		method GET HEAD
+		path / /index.html /dao.html
+		query slow=1
+	}
+	redir @large https://gameoflife.digital/dao.html?slow=1 302
+	@visit {
+		method GET HEAD
+		path / /index.html /dao.html
+	}
+	redir @visit https://gameoflife.digital/dao.html 302
+	respond 404
+}
+EOF_DAO
+}
+
 # Raven is six small sites. The host chooses the edition before any JavaScript
 # runs. Only these public pages and shared assets live under their document roots.
 RAVEN_SITES=(
   raven.malign.io:crossroads raven.malign.me:garden raven.malign.tech:workshop
-  raven.malign.shop:ideas raven.gameoflife.digital:adults raven.seniors.gameoflife.digital:seniors
+  raven.malign.shop:ideas raven.gameoflife.digital:adults crypto.gameoflife.digital:seniors
 )
 
 read_raven() {
@@ -297,7 +335,7 @@ EOF_RAVEN
 		path / /index.html /author.html /roadmap.html /author /author/ /about /about/ /about.html /about-the-author /about-the-author/ /roadmap /roadmap/ /map /map/ /map.html /project-map /project-map/
 		query slow=1
 	}
-	redir @large https://raven.seniors.gameoflife.digital{path} 302
+	redir @large https://crypto.gameoflife.digital{path} 302
 EOF_SENIORS
     fi
     cat << EOF_RAVEN
@@ -344,7 +382,7 @@ EOF_RAVEN
 # hostname, return URL, age or visitor data is accepted from a request.
 render_raven_stop() {
   case "$1" in
-    adults|shop-adults) render_stop raven https://raven.gameoflife.digital/ https://raven.seniors.gameoflife.digital/ ;;
+    adults|shop-adults) render_stop raven https://raven.gameoflife.digital/ https://crypto.gameoflife.digital/ ;;
     crossroads) render_stop raven https://raven.malign.io/ ;;
     shop) render_stop raven https://raven.malign.shop/ ;;
     kids) render_stop raven https://raven.malign.me/ ;;
@@ -357,7 +395,7 @@ render_raven_stop() {
 # Prints the Caddy configuration for the given names ("a.example www.a.example") and the game's port.
 # Keep it the same as the example in deploy/Caddyfile: test/deploy.test.js compares the two.
 render_caddyfile() {
-  local raven="${12:-0}"
+  local raven="${12:-0}" dao_alias="${13:-0}"
   local names game="${1%% *}" hub="${3:-}" entrance="${7:-}" catalogue="${10:-}"
   hub="${hub%% *}"; entrance="${entrance%% *}"; catalogue="${catalogue%% *}"
   names="$(printf '%s' "$1" | tr -s ' ' | sed 's/^ //; s/ $//; s/ /, /g')"
@@ -567,6 +605,7 @@ ${link%%>*} {
 }
 EOF
   done
+  if [ "$dao_alias" = 1 ]; then render_dao_alias; fi
   if [ "$raven" = 1 ]; then render_raven_hosts; fi
   cat << 'EOF'
 
@@ -736,12 +775,13 @@ preflight() {
   SHOP_ADULTS="$(printf '%s' "$SHOP_ADULTS" | tr 'A-Z,' 'a-z ' | tr -s ' ' | sed 's/^ //; s/ $//')"
   read_age_links
   read_raven
-  for name in $CROSSROADS $REDIRECTS $KIDS $TEENS $SHOP $SHOP_KIDS $SHOP_TEENS $SHOP_ADULTS $AGE_LINK_NAMES $RAVEN_NAMES; do
+  read_dao_alias
+  for name in $CROSSROADS $REDIRECTS $KIDS $TEENS $SHOP $SHOP_KIDS $SHOP_TEENS $SHOP_ADULTS $AGE_LINK_NAMES $RAVEN_NAMES $DAO_ALIAS_NAME; do
     valid_domain "$name" || die "\"$name\" in CROSSROADS, REDIRECTS, KIDS, TEENS or SHOP is not a site name. Use plain names with spaces between them, no https:// and no slashes."
   done
   # One name, one job: a name cannot both forward and serve a page.
   local seen_names=" "
-  for name in $DOMAINS $CROSSROADS $REDIRECTS $KIDS $TEENS $SHOP $SHOP_KIDS $SHOP_TEENS $SHOP_ADULTS $AGE_LINK_NAMES $RAVEN_NAMES; do
+  for name in $DOMAINS $CROSSROADS $REDIRECTS $KIDS $TEENS $SHOP $SHOP_KIDS $SHOP_TEENS $SHOP_ADULTS $AGE_LINK_NAMES $RAVEN_NAMES $DAO_ALIAS_NAME; do
     case "$seen_names" in *" $name "*) die "\"$name\" is listed twice. Each site name goes in one setting only (DOMAINS, CROSSROADS, KIDS, TEENS, SHOP or REDIRECTS).";; esac
     seen_names="$seen_names$name "
   done
@@ -1023,6 +1063,8 @@ SHOP_ADULTS=$SHOP_ADULTS
 AGE_LINKS=$AGE_LINKS
 # Fixed Raven sites with an age-specific map, roadmap and author letter.
 RAVEN=${RAVEN:-0}
+# Adult DAO shortcut to the game's canonical page.
+DAO_ALIAS=${DAO_ALIAS:-0}
 EOF
   chmod 644 "$CONF.new"
   mv "$CONF.new" "$CONF"
@@ -1052,7 +1094,7 @@ configure_caddy() {
   install -d -m 755 /etc/caddy
   new="$(mktemp /etc/caddy/Caddyfile.new.XXXXXX)"
   log="$(mktemp)"
-  render_caddyfile "$DOMAINS" "$port" "$CROSSROADS" "$REDIRECTS" "$KIDS" "$TEENS" "$SHOP" "$SHOP_KIDS" "$SHOP_TEENS" "$SHOP_ADULTS" "$AGE_LINKS" "${RAVEN:-0}" > "$new"
+  render_caddyfile "$DOMAINS" "$port" "$CROSSROADS" "$REDIRECTS" "$KIDS" "$TEENS" "$SHOP" "$SHOP_KIDS" "$SHOP_TEENS" "$SHOP_ADULTS" "$AGE_LINKS" "${RAVEN:-0}" "${DAO_ALIAS:-0}" > "$new"
   chmod 644 "$new"
   # Caddy checks the new file before it replaces the old one. A mistake never reaches the live site.
   if ! caddy validate --config "$new" --adapter caddyfile > "$log" 2>&1; then
@@ -1271,7 +1313,7 @@ first_deploy() {
 dns_hints() {
   local name theirs mine address hit
   mine=" $(ip -o addr show scope global 2> /dev/null | awk '{print $4}' | cut -d/ -f1 | tr '\n' ' ' || true)"
-  for name in $DOMAINS $CROSSROADS $KIDS $TEENS $SHOP $SHOP_KIDS $SHOP_TEENS $SHOP_ADULTS $REDIRECTS $AGE_LINK_NAMES; do
+  for name in $DOMAINS $CROSSROADS $KIDS $TEENS $SHOP $SHOP_KIDS $SHOP_TEENS $SHOP_ADULTS $REDIRECTS $AGE_LINK_NAMES $RAVEN_NAMES $DAO_ALIAS_NAME; do
     theirs="$(getent ahosts "$name" 2> /dev/null | awk '{print $1}' | sort -u | tr '\n' ' ' || true)"
     if [ -z "$theirs" ]; then
       say "  - $name has no DNS record yet (or it has not spread yet)."
@@ -1298,7 +1340,7 @@ summary() {
   fi
   printf '============================================================\n\n'
   say "Your site:"
-  for name in $DOMAINS $CROSSROADS $KIDS $TEENS $SHOP $SHOP_KIDS $SHOP_TEENS $SHOP_ADULTS $REDIRECTS $AGE_LINK_NAMES; do say "  https://$name"; done
+  for name in $DOMAINS $CROSSROADS $KIDS $TEENS $SHOP $SHOP_KIDS $SHOP_TEENS $SHOP_ADULTS $REDIRECTS $AGE_LINK_NAMES $RAVEN_NAMES $DAO_ALIAS_NAME; do say "  https://$name"; done
   say ""
   say "The HTTPS certificate arrives by itself, but only once the names above point at this server (DNS)."
   hints="$(dns_hints)"

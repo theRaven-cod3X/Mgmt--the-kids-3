@@ -16,6 +16,7 @@ everything else behind it on the same machine.
 | Site | Who it is for | What serves it |
 | --- | --- | --- |
 | gameoflife.digital, www. | adults (18+): the game, the DAO | the Node game server (`server/server.js`) |
+| dao.gameoflife.digital | adults (18+) | Caddy redirects to gameoflife.digital/dao.html, preserving only `?slow=1` |
 | seniors.gameoflife.digital | seniors | forwards to gameoflife.digital/?slow=1 (Bigger and slower) |
 | shop.gameoflife.digital | adults | the adult bookshop (`shop-adults/catalogue.html`) |
 | forum.gameoflife.digital | adults | Discourse (Docker), sign-in through the game |
@@ -27,7 +28,8 @@ everything else behind it on the same machine.
 | shop.malign.tech | teenagers | the idea box only (`playground/ideas.html`), no link to adults |
 | malign.shop, www. | the shop's door | an entrance for each age, with adult destinations through Mars |
 | kids. / teens. / adults. / seniors. on malign.io and malign.shop | short names | forward to that age's own site; no kid's or teen's name ever forwards to the adults' site |
-| raven. on the five domains, plus raven.seniors.gameoflife.digital | Public project maps, roadmap and author | Three static pages per host and nine shared assets, no proxy |
+| raven. on the five domains | Public project maps, roadmap and author | Three static pages per host and nine shared assets, no proxy |
+| crypto.gameoflife.digital | Adults, large-print edition of the map, roadmap and author | `raven/seniors/` and the same nine shared assets, no proxy |
 
 ## 2. DNS in Hostinger (assistant)
 
@@ -36,9 +38,12 @@ records privately and compare each configured name with the VPS before changing 
 Keep working records. Add missing, approved A records and only use AAAA with verified IPv6.
 Do not change nameservers, unrelated aliases or mail records to add a site.
 
+Check `dao` in the `gameoflife.digital` zone separately. This adult-only shortcut uses the
+[canonical game page](../../deploy/HOSTINGER.md#adult-dao-shortcut). The game handles sign-in.
+
 For the public map, check `raven` in each of `malign.io`, `malign.me`, `malign.tech`,
-`malign.shop` and `gameoflife.digital`. Also check `raven.seniors` in `gameoflife.digital`
-explicitly. A wildcard at the apex may miss this deeper name. Follow the
+`malign.shop` and `gameoflife.digital`. Check `crypto` in `gameoflife.digital` for the
+large-print map. Keep the separate `seniors` game shortcut in place. Follow the
 [Raven activation guide](../../deploy/HOSTINGER.md#raven-project-map-and-author).
 Caddy issues individual certificates. No DNS API credential is needed.
 
@@ -55,7 +60,8 @@ unverified signature or change to the checked-out files.
 In the verified checkout on the VPS, first inspect the plan as root.
 
 ```
-bash deploy/handover.sh names    # 30 configured hostnames, offline
+bash deploy/handover.sh names    # 31 configured hostnames, offline
+bash deploy/handover.sh dao      # print only the adult DAO shortcut
 bash deploy/handover.sh raven    # print only the six public Raven site blocks
 bash deploy/handover.sh check    # server, memory and configured DNS names
 bash deploy/handover.sh plan     # every step as a dry run
@@ -107,6 +113,8 @@ Private keys, the 24 words and their Shamir shares never go onto the VPS, into a
 
 - `bash deploy/handover.sh check` shows every name ok, or the administrator verified any flagged DNS records in hPanel.
 - https://gameoflife.digital/api/chain answers, and each site in the table opens with a padlock.
+- The DAO shortcut returns 302 to the adult page. `/?slow=1&unused=1` keeps only `?slow=1`. The final page opens with HTTP 200.
+- On the kids’ and teens’ sites and both youth shops, `/dao.html`, `/project-guides.html` and `/project-guides.js` return 404.
 - shop.malign.me and shop.malign.tech show the idea box, with no adult catalogue, prices or game links.
 - After approval and activation, `node scripts/check-raven.mjs --live` matches all 72 public files across six editions. Keep the private vault offline.
 - On the kids’ and teens’ sites, both youth shops and the neutral entrance, `/catalogue.html` and `/catalogue.js` return 404. On the adult shop, `/ideas.html` returns 404.
