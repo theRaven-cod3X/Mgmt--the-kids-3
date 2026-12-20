@@ -30,6 +30,7 @@ import { juryGame, practiceFrames } from './jury.js';
 import { juryView, appealView } from './jury-view.js';
 import { appealGame } from './jury-appeal.js';
 import { membershipView } from './membership-view.js';
+import { canExportWorld, exportWorld, WORLD_EXPORT_WORDS } from './world-export.js';
 import { availableWallets, connectWallet, shortAddress, WALLETS } from './wallet.js';
 import { isCosmosAddress } from './bech32.js';
 import { pipLine } from './pip-lines.js';
@@ -2427,6 +2428,7 @@ const pages = {
       el('p', { class: 'soft small', text: t('The mosaic shows where cells lived, darkest where they are still alive.') + ' ' + (last.right ? t('Blue means you beat {ai}.', { ai: AI_NAME }) : t('Terracotta means {ai} beat you.', { ai: AI_NAME })) }),
       el('div', { class: 'stats' }, [stat(t('You said'), said(game.guess === 'lives')), stat(t('{ai} said', { ai: AI_NAME }), said(game.guess !== 'lives')), stat(t('Generations'), String(run.gen)), stat(t('Game ID'), last.id)]),
       shareControls(me_, last),
+      exportControls(last.record, () => currentRoute() === 'play' && game.last === last && game.screen === 'result' && !game.replaying),
       last.facts ? factsView(last.facts) : null,
       // New stickers as their animals' pictures (their names are read out), and the way to the book.
       el('p', { class: 'stickers-line small' }, [...(last.stickers && last.stickers.length ? [
@@ -2477,6 +2479,7 @@ const pages = {
         } catch { verdict.className = 'soft'; verdict.textContent = t('The check could not run right now. Try again later.'); }
         /** @type {HTMLButtonElement} */ (check).disabled = false;
       }) : null;
+      const replay = fromServer ? null : exportControls(m, () => !detail.hidden && currentRoute() === 'gallery');
       detail.replaceChildren(
         el('div', { class: 'pair' }, [startGrid ? el('figure', {}, [start, el('figcaption', { text: t('Start') })]) : null,
           el('figure', {}, [endView.el, el('figcaption', { text: t('Mosaic') })])]),
@@ -2488,7 +2491,8 @@ const pages = {
           el('div', {}, [el('span', { text: t('Generations') }), el('span', { text: String(m.generations) })]),
           size > N ? el('div', {}, [el('span', { text: t('World') }), el('span', { text: `${size} × ${size}` })]) : null,
         ]),
-        el('div', { class: 'actions' }, [grow, check, button(t('Close'), () => { detail.hidden = true; setPlayer(null); }),
+        ...(replay ? [replay] : []),
+        el('div', { class: 'actions' }, [grow, check, button(t('Close'), () => { detail.replaceChildren(); detail.hidden = true; setPlayer(null); }),
           // Anything in the public gallery can be reported: the world, and the nickname shown with it.
           fromServer ? el('button', { class: 'btn report', type: 'button', 'data-tip': t(handbookText('world.report')), onclick: () => openReport({ world: m.id, name: full.name || m.name || null }) },
             [el('span', { 'aria-hidden': 'true', text: '⚑' }), el('span', { text: t('Report') })]) : null]), verdict,
@@ -3114,6 +3118,45 @@ function unlockedPlayer() {
 }
 /** @param {string} id @returns {GameRecord | null} */
 const deviceGame = (id) => unlockedPlayer()?.games.find(g => g.id === id) || null;
+
+/** Separate from sharing. Opening the disclosure never builds, downloads or sends a world.
+ * @param {Mosaic} shown @param {() => boolean} visible */
+function exportControls(shown, visible) {
+  const me = unlockedPlayer(), record = me?.games.find(g => g === shown);
+  if (!me || !record || youngDoor || !canExportWorld(me, record)) return null;
+  const pin = me.pin;
+  const summary = el('summary', { text: plain(WORLD_EXPORT_WORDS.title), 'data-tip': plain(WORLD_EXPORT_WORDS.disclosure) });
+  const note = el('p', { class: 'soft small', role: 'status' });
+  const review = /** @type {HTMLDetailsElement} */ (el('details', {class:'dao-review export-world'}, summary));
+  let turn = 0;
+  const close = () => { ++turn; review.open = false; summary.focus(); };
+  const save = button(plain('Save'), async () => {
+    const visit = ++turn;
+    const current = () => turn === visit && review.isConnected && review.open && visible() && !youngDoor &&
+      store.list().includes(me) && unlockedPlayer() === me && me.pin === pin && canExportWorld(me, record);
+    if (!current()) return;
+    save.setAttribute('disabled', '');
+    note.textContent = plain('Checking…');
+    const blocks = await exportWorld(me, record, current);
+    if (!current()) return;
+    save.removeAttribute('disabled');
+    if (!blocks) { note.textContent = plain('The history could not be verified.'); return; }
+    const url = URL.createObjectURL(new Blob([JSON.stringify(blocks)], { type:'application/json' }));
+    try { el('a', { href:url, download:'pip-world-replay.json' }).click(); }
+    finally { setTimeout(() => URL.revokeObjectURL(url), 1000); close(); }
+  }, 'primary');
+  review.addEventListener('toggle', () => {
+    if (review.open) return;
+    ++turn;
+    note.textContent = '';
+    save.removeAttribute('disabled');
+  });
+  review.append(el('div', {class:'dao-body'}, [
+    el('p', {text:plain(WORLD_EXPORT_WORDS.disclosure)}), note,
+    el('div', {class:'actions'}, [save, button(plain('Cancel'), close)]),
+  ]));
+  return review;
+}
 // Where a game started: its drawings, and for a continued world, the world it grew from as it ended.
 /** @param {Mosaic} g @param {number} [depth] @returns {Promise<Uint8Array | null>} */
 async function startOf(g, depth = 0) {
