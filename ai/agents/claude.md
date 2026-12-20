@@ -217,3 +217,13 @@ device and on the server, before any paid call. `server/gifts-received.json` (on
 until filled) shows on the Love Pool. Approved fundraiser wallets get a QR code and a check-every-character warning.
 Model answers are deliberately not cached: the server keeps no transcript. Open: the owner fills the costs and gifts
 files, the OpenAI key and, after review, the bank and wallet settings. Nothing deployed.
+
+## 20 December 2026: the Senate's pages
+
+`public/senate.html` (the chamber, 27 seats) and `public/senator-<seat>.html` (one per seat) are written by
+`node scripts/community-demo.mjs` from `public/senate.js`. That module describes each page once as a small tree: the
+generator writes it as static English, and `senate-page.js` draws the same tree again in the reader's language
+(`?lang=` or the browser; nothing stored). Every seat page links to its forum room, its wiki row, Charter Part III, the
+DAO hub seat and its patron; the live Discourse/MediaWiki addresses take over when `COMMUNITY_OPEN` turns true.
+All 35 sentences and the 27 seat names are in every language (`SENATE_WORDS` is listed by `scripts/untranslated.mjs`).
+Every seat shows as open: the Founder steers until 25 April 2030. Machine translations, worth a native read.
