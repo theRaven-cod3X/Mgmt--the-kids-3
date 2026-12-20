@@ -14,9 +14,10 @@
 </head>
 <body>
 <a class="skip" href="#overview">Skip to overview</a>
-<div class="frame">
-  <header class="side">
+<div class="frame tw:grid tw:min-w-0">
+  <header class="side tw:flex tw:flex-col">
     <a class="brand" href="#overview"><img src="dao-pip.svg" width="56" height="44" alt=""> Pip DAO</a>
+    <button type="button" id="browse" aria-controls="sections" aria-expanded="false" hidden>Sections</button>
     <nav aria-label="DAO sections" id="sections">
       <a href="#overview"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3 21 11 M5 10v10h5v-6h4v6h5V10"/></svg>Overview</a>
       <span>Governance</span>
@@ -40,22 +41,23 @@
     </nav>
     <a class="return" href="./">← Game</a>
   </header>
-  <main>
-    <div class="top">
+  <main class="tw:min-w-0 tw:w-full tw:justify-self-center">
+    <div class="top tw:flex tw:flex-wrap tw:items-center tw:justify-between tw:gap-4">
       <h1 tabindex="-1">Overview</h1>
       <div class="row"><span class="age">18+ · Adult guide</span>
         <a id="size" href="?slow=1">Larger text</a>
         <a href="community.html">Community</a>
       </div>
     </div>
+    <!-- pip-sites --><nav class="pip-sites tw:grid tw:grid-cols-3 tw:sm:grid-cols-6 tw:gap-1" aria-label="Pip’s places"><a href="index.html#games"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h12l2 3 2 9-3 1-4-4H9l-4 4-3-1 2-9z M6 11h4m-2-2v4m7-3h.1m2 2h.1"/></svg><span>Games</span></a><a href="#overview" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l9-6 9 6H3zm3 3v6m6-6v6m6-6v6M3 21h18"/></svg><span>DAO</span></a><a href="#wallet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7l13-4v4M5 7h15v13H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2m15 5h-5a2.5 2.5 0 0 0 0 5h5"/></svg><span>Wallet</span></a><a href="forum.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v13H9l-5 4zm4 5h8m-8 4h5"/></svg><span>Forum</span></a><a href="wiki.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg><span>Wiki</span></a><a href="https://raven.gameoflife.digital/#dao" rel="noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M16 8l-2.5 5.5L8 16l2.5-5.5z"/></svg><span>Raven</span></a></nav>
     <section id="overview" aria-label="Overview">
-      <div class="hero">
+      <div class="hero tw:flex tw:flex-col tw:justify-center">
         <div class="eyebrow">Music room &nbsp; ── &nbsp; Practice vote</div>
         <h2>Replay a caption</h2>
         <p>Let players replay Pip’s last tutorial line without losing their place on the board.</p>
         <div class="row"><a class="action" href="#assembly">Review proposal &nbsp; →</a><a href="forum.html#room-music">Discussion</a></div>
       </div>
-      <div class="columns">
+      <div class="columns tw:grid tw:gap-4 tw:lg:gap-6">
         <article class="panel">
           <h2>Follow a question</h2>
           <a class="story" href="forum.html#room-music"><span aria-hidden="true">♫</span><div><small>Forum · Music room</small><b>What if I miss a note?</b></div></a>
@@ -64,18 +66,18 @@
         </article>
         <article class="panel pass">
           <h2>My membership</h2>
-          <div class="mark"><span aria-hidden="true">✦</span><div><small>Assembly</small><h3>One member, one vote</h3></div></div>
+          <div class="mark tw:flex tw:items-center tw:gap-4"><span aria-hidden="true">✦</span><div><small>Assembly</small><h3>One member, one vote</h3></div></div>
           <p>Check progress privately after unlocking your player.</p>
           <a class="outline" href="#membership">Review membership →</a>
         </article>
       </div>
       <h2 class="inside">On the agenda</h2>
-      <div class="agenda">
+      <div class="agenda tw:grid tw:grid-cols-1 tw:md:grid-cols-2 tw:gap-4 tw:lg:gap-6">
         <a href="#treasury"><img alt="" width="58" height="58" src="dao-dukat.png"><div><small>Proposed amendment</small><strong>80% project · 20% team</strong><small>Try the three-year release calendar</small></div></a>
         <a href="#validators"><span class="star" aria-hidden="true">✦</span><div><small>Training pilot</small><strong>Follow a living world</strong><small>Play through three linked boards</small></div></a>
       </div>
       <h2 class="inside">Inside the DAO</h2>
-      <div class="tiles">
+      <div class="tiles tw:grid tw:grid-cols-1 tw:md:grid-cols-3 tw:gap-4 tw:lg:gap-6">
         <a href="#assembly">Assembly<small>Advisory ballots and practice</small></a>
         <a href="#senate">Senate<small>27 fields, one seat each</small></a>
         <a href="#constitution">Constitution<small>Search the Charter</small></a>
@@ -89,7 +91,7 @@
         <div class="row"><a class="action" href="./#wallet">Review in my wallet →</a><button type="button" class="outline" id="load-count">Check closed results</button></div>
         <div id="count-view" role="status"></div>
       </article>
-      <div class="columns">
+      <div class="columns tw:grid tw:gap-4 tw:lg:gap-6">
         <article class="panel">
           <p class="eyebrow">Ordinary decision · Practice</p>
           <h2>Replay a caption</h2>
@@ -116,7 +118,7 @@
       </div>
     </section>
     <section id="senate" aria-label="Senate">
-      <article class="panel chamber">
+      <article class="panel chamber tw:grid tw:grid-cols-1 tw:md:grid-cols-2 tw:gap-4 tw:lg:gap-6 tw:items-center">
         <div>
           <nav id="seats" aria-label="Senate fields"><strong aria-hidden="true">✦<br>27</strong></nav>
           <label class="picker" hidden>Find a field <select id="field"></select></label>
@@ -149,17 +151,17 @@
       <div id="founder-work"></div>
     </section>
     <section id="treasury" aria-label="Treasury">
-      <article class="allocation">
-        <div class="coin-frame"><img src="dao-dukat.png" width="172" height="172" alt="The dukát with its red tulip and heart"></div>
+      <article class="allocation tw:grid tw:items-center">
+        <div class="coin-frame tw:w-full tw:justify-self-center"><img src="dao-dukat.png" width="172" height="172" alt="The dukát with its red tulip and heart"></div>
         <div><p class="eyebrow">Proposed genesis · Awaiting a Charter vote</p>
           <h2>11,666,667 <span>DKT</span></h2>
           <div class="ratio" aria-hidden="true"></div>
-          <div class="split-label"><div><b>80% · Project</b><span>9,333,333.60 DKT</span></div><div><b>20% · Team</b><span>2,333,333.40 DKT</span></div></div>
+          <div class="split-label tw:flex tw:flex-wrap tw:justify-between tw:gap-2"><div><b>80% · Project</b><span>9,333,333.60 DKT</span></div><div><b>20% · Team</b><span>2,333,333.40 DKT</span></div></div>
           <p>Explore a proposed budget. No funds are held or transferred here.</p>
         </div>
       </article>
       <div id="treasury-work"></div>
-      <div class="columns">
+      <div class="columns tw:grid tw:gap-4 tw:lg:gap-6">
         <article class="panel"><p class="eyebrow">Earlier draft · 51 / 49</p>
           <h2>11,666,667 dukáty</h2>
           <div id="pools"></div>
@@ -178,14 +180,14 @@
       </div>
     </section>
     <section id="validators" aria-label="Validators">
-      <article class="world-stage">
-        <div class="world-instructions"><p class="eyebrow">Proof of Game · Local rehearsal</p>
+      <article class="world-stage tw:grid tw:items-center">
+        <div class="world-instructions tw:min-w-0"><p class="eyebrow">Proof of Game · Local rehearsal</p>
           <h2>A world becomes a block</h2>
           <p>Pip pairs your drawing with a second one. The next world grows from this one’s final board. Can you predict what survives?</p>
           <div id="world-action"></div>
           <small>Only examples and the cells you draw here are used. This page sends no game to a chain or a trainer.</small>
         </div>
-        <div class="board-wrap"><canvas id="life-proof" width="512" height="512" role="img" aria-label="Pip’s example world"></canvas><div id="world-stats" role="status"></div></div>
+        <div class="board-wrap tw:min-w-0 tw:justify-self-center tw:text-center"><canvas id="life-proof" width="512" height="512" role="img" aria-label="Pip’s example world"></canvas><div id="world-stats" role="status"></div></div>
       </article>
       <div id="validator-work"></div>
       <article class="panel">
@@ -208,7 +210,7 @@
     <section id="wallet" aria-label="Wallet">
       <article class="panel"><h2>Your wallet stays with you</h2>
         <p>Your crypto wallet, your funds, your fun.</p>
-        <ol><li>Unlock an adult player and complete the wallet questions in the game.</li>
+        <ol class="tw:grid tw:grid-cols-1 tw:md:grid-cols-3 tw:gap-3"><li>Unlock an adult player and complete the wallet questions in the game.</li>
         <li>Look up a public address or connect Keplr or Leap. A lookup alone cannot prove ownership.</li>
         <li>Check the destination, display name and public details before signing for membership. No funds move.</li></ol>
         <p>Disconnecting stops local wallet access. To withdraw your membership, use the same wallet to sign a separate request.</p>
@@ -216,7 +218,7 @@
       </article>
     </section>
     <section id="membership" aria-label="Membership">
-      <div class="columns">
+      <div class="columns tw:grid tw:gap-4 tw:lg:gap-6">
         <article class="panel"><h2>One adult, one membership</h2>
           <p>A signed-in adult links one Cosmos wallet with a separate signature. Joining publishes the address, public key, display name and UTC join day.</p>
           <p>Choose a generated name or an approved nickname. A reused nickname can connect profiles across sites.</p>
@@ -232,10 +234,10 @@
     <section id="office" aria-label="Back office">
       <article class="panel"><h2>A separate office sign-in</h2>
         <p>Use MetaMask, Keplr or Leap at the adult desk. The server checks your role. Signing in to the office cannot enroll you in the DAO.</p>
-        <dl><dt>Member</dt><dd>Review your own tags and choose whether to publish badges.</dd>
-        <dt>Viewer</dt><dd>Read aggregate activity, with small groups withheld.</dd>
-        <dt>Funder</dt><dd>Review usage and spending.</dd>
-        <dt>Owner</dt><dd>Review both summaries and manage directory tags.</dd></dl>
+        <dl class="tw:grid tw:grid-cols-1 tw:md:grid-cols-2 tw:gap-3"><div><dt>Member</dt><dd>Review your own tags and choose whether to publish badges.</dd></div>
+        <div><dt>Viewer</dt><dd>Read aggregate activity, with small groups withheld.</dd></div>
+        <div><dt>Funder</dt><dd>Review usage and spending.</dd></div>
+        <div><dt>Owner</dt><dd>Review both summaries and manage directory tags.</dd></div></dl>
         <a class="action" href="office.html">Open the back office →</a>
       </article>
     </section>
@@ -243,11 +245,12 @@
       <article class="panel">
         <h2>Find your place</h2>
         <p>Open the <a href="project-guides.html">project READMEs</a>, <a href="books.html#dao">DAO book</a> or <a href="community.html">community</a>. The forum and wiki examples stay available while the live services are closed.</p>
-        <div id="sites"></div>
+        <div id="sites" class="tw:grid tw:grid-cols-1 tw:md:grid-cols-2 tw:xl:grid-cols-3 tw:gap-3 tw:items-start"></div>
         <a href="https://malign.io/map.html" rel="noreferrer">All-ages map →</a>
       </article>
     </section>
-    <footer><a href="./">PIP the Bot LLM</a><a href="books.html#dao">DAO book</a><a href="#directory">Project directory</a><a href="https://raven.gameoflife.digital/roadmap.html" rel="noreferrer">Roadmap</a></footer>
+    <nav id="neighbors" aria-label="Browse DAO sections" class="tw:grid tw:grid-cols-2 tw:gap-3 tw:sm:gap-4"></nav>
+    <footer class="tw:flex tw:flex-wrap tw:items-center tw:justify-between tw:gap-4"><a href="./">PIP the Bot LLM</a><a href="books.html#dao">DAO book</a><a href="#directory">Project directory</a><a href="https://raven.gameoflife.digital/roadmap.html" rel="noreferrer">Roadmap</a></footer>
   </main>
 </div>
 </body></html>
