@@ -31,10 +31,27 @@ discussed" was taken from: the Charter (docs/CHARTER.md), the model `public/gove
 ## Where Neutron differs from our own chain (docs/CHAIN.md)
 
 - **The dukát is not Neutron's staking coin.** Neutron's validators stake NTRN. So the Charter's inflation "to those
-  who stake" has nobody to go to. The contract keeps the 2% setting (0% to 5%) but makes no new dukáty until the
-  Assembly names a recipient by vote. *The owner chose this on 16 December 2026.*
-- **No validators, licences or proof of game.** Those belong to our own chain. Here the DAO tries its governance and
-  its money: membership, votes, the timelock, the treasury, the lock.
+  who stake" has nobody to go to. The contract starts at 0% (the founding term's rate, 0% to 5% by vote) and makes no
+  new dukáty until the Assembly names a recipient by vote. *The owner chose this on 16 December 2026.*
+- **Validators and training work are modelled by a contract.** Neutron's own validators keep the blocks. The
+  `dukat-rewards` contract tries our rules: licences granted by the timelock, a 1,000-dukát self-bond, 5% a year
+  from the validators' reserve, at most 10% commission, equal weight from four operators, jail and a 5% slash, and
+  training tasks paid only when two or more trainers agree (*the owner chose "treasury now, inflation later" on
+  20 December 2026*, docs/REWARDS-PROPOSAL.md). It is made after the five contracts, see "The rewards contract" below.
+
+## The rewards contract
+
+Made after the five, by the same creator, with the timelock as its wasm admin, so only a vote can migrate it:
+
+    neutrond tx wasm instantiate <dukat_rewards code id> \
+      '{"timelock":"<dao_timelock>","denom":"factory/<dukat_token>/udukat","members":"<dao_members>","yearly_budget":"150000000000","rehearsal":false}' \
+      --label dukat-rewards --admin <dao_timelock> --from <creator> --chain-id pion-1 --generate-only > rewards-tx.json
+
+Sign `rewards-tx.json` offline like the genesis transaction. Then add `"dukat_rewards": "<address>"` to
+`addresses.json`: the back office's contracts panel shows its reserve, bonded stake and runway. Everything after that is
+an Assembly proposal carried out by the timelock as an `execute` action on the contract: `fund` (with the dukáty, a
+spend inside the yearly ceiling), `grant_licence`, `set_apr` (never above 5%), `set_yearly_budget`, `jail`, `slash`,
+`post_task`. Operators and members bond, unbond (21 days), claim and submit work from their own wallets.
 - **Contracts by vote.** On our chain only the Assembly may store code. On Neutron the network sets upload rights.
   A separate DAO vote controls which code checksums its contracts may migrate to.
 - **The token factory's admin powers.** The coin's admin (the `dukat-token` contract itself) could in principle burn

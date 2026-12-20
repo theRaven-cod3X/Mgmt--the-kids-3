@@ -21,7 +21,7 @@ const PAGES = 5;
 
 /**
  * @typedef {{ chainId: string, rehearsal: boolean, denom: string,
- *   dao_timelock: string, dao_members: string, dao_assembly: string, dukat_token: string, dukat_vesting: string }} DaoAddresses
+ *   dao_timelock: string, dao_members: string, dao_assembly: string, dukat_token: string, dukat_vesting: string, dukat_rewards?: string }} DaoAddresses
  * @typedef {Record<string, unknown>} Row
  */
 
@@ -53,6 +53,14 @@ export function parseDaoAddresses(json) {
     throw new Error('addresses.json: denom must be the token contract’s factory/<token>/udukat.');
   }
   out.denom = a.denom;
+  // The rewards contract is made after the five (docs/NEUTRON.md, "The rewards contract"), so it is optional here.
+  if (a.dukat_rewards !== undefined) {
+    if (typeof a.dukat_rewards !== 'string' || !ADDRESS.test(a.dukat_rewards) || CONTRACT_NAMES.some((n) => out[n] === a.dukat_rewards) ||
+        a.dukat_rewards.slice(0, a.dukat_rewards.lastIndexOf('1')) !== [...prefixes][0]) {
+      throw new Error('addresses.json: dukat_rewards is not a sixth contract on the same chain.');
+    }
+    out.dukat_rewards = a.dukat_rewards;
+  }
   return /** @type {DaoAddresses} */ (/** @type {unknown} */ (out));
 }
 
@@ -197,7 +205,25 @@ export function createDaoContracts({ addresses, restUrl, fetch = globalThis.fetc
     const vs = row(await chain.smart(a.dukat_vesting, { pools: {} }));
     const pools = (Array.isArray(vs.pools) ? vs.pools : []).map(row).map((p) => ({ name: text(p.name, 16), total: amount(p.total), vested: amount(p.vested), claimed: amount(p.claimed) }));
 
+    /** @type {Record<string, unknown> | null} */
+    let rewards = null;
+    if (a.dukat_rewards) {
+      const info = await chain.info(a.dukat_rewards);
+      if ((text(info.admin) || null) !== a.dao_timelock) warnings.push('dukat_rewards: its admin is not the timelock.');
+      const rc = row(await chain.smart(a.dukat_rewards, { config: {} }));
+      const rs = row(await chain.smart(a.dukat_rewards, { state: {} }));
+      const apr = Number(rc.apr);
+      if (rc.timelock !== a.dao_timelock || rc.denom !== a.denom) warnings.push('The rewards contract answers to another timelock or coin.');
+      if (!(apr >= 0 && apr <= MAX_INFLATION)) warnings.push('The validators’ rate is outside 0% to 5%.');
+      const runway = rs.runway_years === null ? null : count(rs.runway_years);
+      if (runway !== null && runway < 2) warnings.push('The validators’ reserve lasts less than two years: the Charter lets the Assembly start inflation early, or refill it.');
+      rewards = { address: a.dukat_rewards, apr: text(rc.apr, 40), yearlyBudget: amount(rc.yearly_budget), reserve: amount(rs.reserve),
+        contributors: amount(rs.contributors), promised: amount(rs.promised), totalBonded: amount(rs.total_bonded),
+        activeOperators: count(rs.active_operators), paidThisYear: amount(rs.paid_this_year), yearlyNeed: amount(rs.yearly_need), runwayYears: runway };
+    }
+
     return {
+      rewards,
       chainId: head.chainId, height: head.height, at: new Date(head.at * 1000).toISOString(), testnet: TESTNETS.includes(head.chainId),
       addresses: Object.fromEntries(CONTRACT_NAMES.map((n) => [n, a[n]])), contracts, token,
       treasury: { balance: treasury, year: count(year.year), spent, ceiling },
