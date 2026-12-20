@@ -173,3 +173,48 @@
 @media (forced-colors: active) {
   #nav .drawer-raven a { border-color: LinkText; }
 }
+
+/* Navigation shares its outer margin with the content it belongs to. */
+.page:has(.view-home) { --content-width: 1200px; }
+.page > #view { scroll-padding-block: 12px 20px; }
+.page > #view:not(.view-home,.view-play,.view-games,.view-gallery,.view-friends,.view-credits,.view-finale) {
+  padding-inline: var(--gutter);
+}
+.page:not(:has(.view-play,.view-jury)) > #hud {
+  padding-inline: var(--edge);
+  padding-block: 12px max(12px,env(safe-area-inset-bottom));
+}
+.page:has(#view > .column.narrow, .view-language, .view-who, .view-manual, .view-practice, .view-inbox) > #hud {
+  padding-inline: max(var(--gutter), calc((100% - 46rem) / 2));
+}
+.page:has(.view-credits,.view-finale,.view-home,.view-language,.view-pip) #view::after { display: none; }
+.page :is(.settings,#usermenu) {
+  max-height: min(81dvh,calc(100dvh - 82px - env(safe-area-inset-bottom)));
+  overflow: auto; overscroll-behavior: contain; scroll-padding-block: 12px;
+}
+.page .settings { inset-inline: auto max(16px,var(--gutter),calc((100vw - 1100px) / 2)); border-radius: 22px; background: var(--paper); }
+.page .settings .setting-links { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(7em,100%),1fr)); gap: .45em; }
+.page .settings .setting-links :is(button,a) {
+  font: inherit; font-weight: 720; font-size: .94em; line-height: 1.26; color: var(--sea-deep);
+  min-height: 46px; white-space: normal; overflow-wrap: anywhere; text-align: center;
+  border: 1px solid var(--line); background: var(--marble); border-radius: 12px; padding: 6px;
+  justify-content: center; cursor: pointer; text-decoration: none;
+}
+.page .settings .setting-links :is(button,a):hover { background: var(--sand); }
+@media (max-width: 660px) {
+  .page:not(:has(.view-play,.view-jury)) > #hud { padding-block: 9px max(9px, env(safe-area-inset-bottom)); gap: .5rem; }
+  .page:not(:has(.view-play,.view-jury)) > #hud .btn.arrow { min-height: 66px; padding-block: 5px; gap: 2px; }
+  .page:not(:has(.view-play,.view-jury)) > #hud .arrow-icon svg { width: 30px; height: 30px; }
+}
+@media (max-height: 525px) {
+  .page > .top { min-height: 54px; padding-block: max(4px, env(safe-area-inset-top)) 4px; }
+  .page:not(:has(.view-play,.view-jury)) > #hud { padding-block: 6px max(6px, env(safe-area-inset-bottom)); gap: .4rem; }
+  .page:not(:has(.view-play,.view-jury)) > #hud .btn.arrow { min-height: 48px; flex-direction: row; }
+  .page:not(:has(.view-play,.view-jury)) > #hud .arrow-icon svg { width: 24px; height: 24px; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  :root:not(.calm,.slow) .page :is(.settings:not([hidden]), #usermenu.open) { animation: menu-unfold .16s ease-out; }
+  :root:not(.calm,.slow) .page #nav .drawer-section a .nav-icon { transition: rotate .16s; }
+  :root:not(.calm,.slow) .page #nav .drawer-section a:hover .nav-icon { rotate: -8deg; }
+}
+@keyframes menu-unfold { from { opacity: .8; translate: 0 -6px; } }

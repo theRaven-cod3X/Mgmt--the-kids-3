@@ -56,6 +56,19 @@ async function arrival(page, base) {
   await page.locator('.guides a[href="#howto"]').click();
   await page.locator('[data-chapter=play]').waitFor();
   await chapters(page);
+  await page.goto(base + '#stations');
+  const stamps = page.locator('.station-jump');
+  await stamps.first().waitFor();
+  assert.equal(await stamps.count(), 12);
+  for (let i = 0; i < 12; i++) {
+    const stamp = stamps.nth(i);
+    const target = await stamp.getAttribute('aria-controls');
+    await stamp.press('Enter');
+    const card = page.locator('#' + target);
+    assert.ok(await card.evaluate(node => document.activeElement === node && node.getBoundingClientRect().top < innerHeight));
+    await card.locator('.station-return').press('Enter');
+    assert.ok(await stamp.evaluate(node => document.activeElement === node));
+  }
   await page.goto(base + '?slow=1#finale');
   await page.locator('.film-heroes').click();
   await page.locator('.hero-row').first().click();
@@ -164,7 +177,7 @@ async function run() {
       assert.deepEqual(errors, []);
       await page.close();
     }
-    console.log('Passed first arrival, guide replay, book chapters, manual and timed credits, history and seven dedications.');
+    console.log('Passed first arrival, guide replay, book chapters, sticker navigation, manual and timed credits, history and seven dedications.');
   } finally { await browser.close(); game.close(); }
 }
 run().catch(error => { console.error(error); process.exitCode = 1; });
