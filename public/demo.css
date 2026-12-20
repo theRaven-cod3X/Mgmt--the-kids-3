@@ -27,7 +27,8 @@ body.demo-body { height: auto; min-height: 100%; overflow: visible; }
 .demo-more a { display: flex; justify-content: center; align-items: center; min-height: 44px; font-size: 16px; font-weight: 700; }
 .demo-more[open] { flex: 1 1 100%; }
 .demo-more[open] nav { background: var(--paper); border: 2px solid var(--ink); border-radius: 12px; }
-.demo-skip { position: absolute; top: -20rem; inset-inline-start: 1rem; padding: 12px; background: var(--paper); color: var(--ink); z-index: 1; }
+/* A skip link must move as soon as focus changes, even with calm mode's short transitions. */
+.demo-skip { transition-property: none; position: absolute; top: -20rem; inset-inline-start: 1rem; padding: 12px; background: var(--paper); color: var(--ink); z-index: 1; }
 .demo-skip:focus { top: 1rem; }
 .demo .demo-back { display: inline-flex; align-items: center; min-height: 48px; color: var(--ink); font-weight: 800; }
 @supports selector(:popover-open) {
