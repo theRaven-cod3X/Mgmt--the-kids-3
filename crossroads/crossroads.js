@@ -25,7 +25,7 @@ export const AIMS = {
 };
 /** where each path leads now: its own place, or the page the view switch asked for @type {Record<string, [string, string]>} */
 const aim = Object.fromEntries(PATHS.map((p) => [p.key, [p.to, p.place]]));
-const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const reduced = matchMedia('(prefers-reduced-motion: reduce), (forced-colors: active)');
 const NEAR = 0.91; // Pip hovers just off Earth until a visitor helps him.
 const paths=$('paths'), landing=$('landing'), ask=$('crew-title');
 const play=$('play'), skip=/** @type {HTMLAnchorElement} */ ($('skip'));
@@ -41,6 +41,14 @@ const icons = [
   '<path d="M8 23H44Q44 48 30 48H23Q8 46 8 23Z" fill="#FFF6E5"/><path d="M44 25Q59 21 54 33Q51 38 41 37M7 51H49" fill="none"/><path d="M20 17Q12 11 21 5M32 17Q24 11 33 5" stroke="#FFF1DA"/><path fill="#EC7A72" stroke="none" d="M26 40Q13 30 22 29L26 31 30 29Q39 30 26 40Z"/>',
 ];
 let current=-1, waiting=-1, playing=true, frame=0, timer=0, generation=0;
+// A presentation choice lasts through Change crew, until a fresh arrival or another topic.
+function flightMode(/** @type {boolean} */ withGame) {
+  playing = withGame;
+  play.setAttribute('aria-pressed',String(playing));
+  $('mode-label').textContent = playing ? 'Play Flappy Rocket Bird' : 'Fly straight there';
+  $('hint').textContent = playing ? 'Turn off to go directly to your destination. Choose your age to take off.'
+    : 'Turn on to play on the way. Choose your age to take off.';
+}
 /** @type {(() => void) | undefined} */
 let stopRound;
 const question = ask.textContent;
@@ -53,15 +61,18 @@ function prompt() {
 
 // The workshop and crew picker are real steps. Only a presentation marker goes in history.
 // Returning to a particular topic preserves that destination even when rebuilding the ship.
-function stage(/** @type {number} */ n) {
-  $('workshop').hidden=n!==1;
-  $('crew-panel').hidden=n!==2;
-  landing.hidden=n!==3;
+function markStage(/** @type {number} */ n) {
   document.querySelectorAll('.journey li').forEach((el,i)=>{
     el.classList.toggle('completed',i+1<n);
     if(i+1===n) el.setAttribute('aria-current','step');
     else el.removeAttribute('aria-current');
   });
+}
+function stage(/** @type {number} */ n) {
+  $('workshop').hidden=n!==1;
+  $('crew-panel').hidden=n!==2;
+  landing.hidden=n!==3;
+  markStage(n);
 }
 function chooseCrew() {
   if (!location.hash) location.hash='crew';
@@ -81,7 +92,7 @@ function stop() {
   stopRound?.();
   stopRound=undefined;
 }
-function reset(build=false) {
+function reset(build=false, withGame=!marsTopic(location.hash)) {
   stop();
   current=-1;
   skip.removeAttribute('href');
@@ -92,14 +103,13 @@ function reset(build=false) {
   for(const a of paths.children) a.classList.remove('chosen');
   pad.reset(calm(),build);
   pad.light(waiting);
-  playing=!marsTopic(location.hash);
-  play.setAttribute('aria-pressed',String(playing));
+  flightMode(withGame);
   prompt();
 }
 function cancel() {
   const origin=paths.children[current];
-  reset();
-  if (origin instanceof HTMLElement) origin.focus({preventScroll:true});
+  reset(false,playing);
+  if (origin instanceof HTMLElement) origin.focus();
 }
 /** @param {number} index */
 function destination(index) {
@@ -111,7 +121,7 @@ function destination(index) {
 function game() {
   stop();
   const i=current;
-  stopRound=playRound(i, aim[PATHS[i].key][1], destination(i), calm() || PATHS[i].key==='seniors', cancel);
+  stopRound=playRound(i, aim[PATHS[i].key][1], destination(i), calm() || PATHS[i].key==='seniors', cancel, markStage);
 }
 /** @param {number} index */
 function fly(index) {
@@ -125,18 +135,19 @@ function fly(index) {
   [...paths.children].forEach((a,i)=>a.classList.toggle('chosen',index===i));
   skip.href=href;
   stage(3);
+  landing.style.setProperty('--route-tint',p.colour);
   $('message').textContent='Flying to '+aim[p.key][1];
   pad.start(index);
   if (still) { game(); return; }
-  skip.focus({preventScroll:true});
+  skip.focus();
   // Even if animation frames stop, a normal trip has a real destination and
   // a bounded wait. An optional game, unlike the crossing, waits for input.
-  const begin=performance.now(), beat=playing?485:350, countdown=3*beat, trip=playing?760:1360;
-  pad.count(3);
+  const begin=performance.now(), beat=485, countdown=playing?3*beat:0, trip=playing?760:600;
+  pad.count(playing?3:0);
   function step(/** @type {number} */ now) {
     if (generation!==id) return;
     const elapsed=Math.max(0,now-begin);
-    pad.count(Math.max(0,3-elapsed/beat));
+    pad.count(Math.max(0,(countdown-elapsed)/beat));
     const t=Math.max(0,Math.min(1,(elapsed-countdown)/trip));
     pad.fly(index,playing?t*.46:t*NEAR);
     if (t<1) frame=requestAnimationFrame(step);
@@ -149,8 +160,7 @@ function fly(index) {
   }, countdown+trip);
 }
 play.addEventListener('click', () => {
-  playing=!playing;
-  play.setAttribute('aria-pressed',String(playing));
+  flightMode(!playing);
   prompt();
 });
 $('cancel').addEventListener('click',cancel);
@@ -171,7 +181,8 @@ PATHS.forEach((p,i)=>{
   a.href=p.to;
   a.style.setProperty('--c',p.colour);
   a.innerHTML=`<svg class="picture" viewBox="0 0 60 60" aria-hidden="true" fill="none" stroke="#101F40" stroke-linecap="round" stroke-linejoin="round" stroke-width="3">${icons[i]}</svg>
-    <span class="path-name"></span> <span class="path-who"></span><span class="spoken"></span>
+    <span class="path-name"></span> <span class="path-who"></span>
+    <span class="path-place"><span class="spoken"></span><span></span></span>
     <svg class="arrow" viewBox="0 0 20 24" aria-hidden="true"><path d="M6 4l8 8-8 8" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/></svg>`;
   a.children[1].textContent=p.name;
   for (const event of ['pointerenter','focus']) a.addEventListener(event,()=>{ if (current<0) pad.light(i); });
@@ -198,8 +209,10 @@ function waitOn() {
     const local=where[0].startsWith('#');
     a.href=where[0];
     a.classList.toggle('waiting',j===waiting);
-    a.children[2].textContent=p.who + (stops?' · '+where[1]:'');
-    a.children[3].textContent=stops ? '' : '. '+(local?'Choose ':'Fly to ')+where[1];
+    a.children[2].textContent=p.who;
+    const place = a.children[3];
+    place.children[0].textContent=local ? '. ' : '. Fly to ';
+    place.children[1].textContent=local ? 'Choose on Mars' : (p.key==='seniors' && !stops ? 'Pip’s games' : where[1]);
   };
   PATHS.forEach((p,j)=>{
     if ((key==='kids'||key==='teens') && (p.key==='adults'||p.key==='seniors')) {

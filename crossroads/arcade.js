@@ -4,8 +4,9 @@ import { createRun } from './meteor-run.js';
 
 // The only way out of the round is the player's chosen link or Back to Mars.
 // It never consults a URL fragment, a profile, a score table or a remote service.
-/** @param {number} index @param {string} place @param {string} href @param {boolean} still @param {() => void} back */
-export function playRound(index, place, href, still, back) {
+/** @param {number} index @param {string} place @param {string} href @param {boolean} still @param {() => void} back
+ * @param {(step: 3 | 4) => void} markStage */
+export function playRound(index, place, href, still, back, markStage) {
   const box=/** @type {HTMLDialogElement} */ ($('arcade'));
   const controls=new AbortController(), options={signal:controls.signal};
   const sky=$('screen'), field=$('course'), rocks=$('rocks'), ship=$('runner'), hearts=$('lives');
@@ -62,13 +63,14 @@ export function playRound(index, place, href, still, back) {
 
   function finish() {
     mode='done';
+    markStage(4);
     $('mission').textContent='4 of 4 · Landed';
     $('game-title').textContent='Welcome to Earth!';
     box.classList.add('landed');
     again.hidden=false;
     const won=run.state.status==='won';
     radio.textContent=won?'You guided the Nikolai Tesla home. Pip says thank you!':'Boing! A very bumpy landing. Pip is safe!';
-    if (box.open && document.activeElement!==$('return')) go.focus({preventScroll:true});
+    if (box.open && document.activeElement!==$('return')) go.focus();
   }
   function checkIn() {
     mode='ending';
@@ -179,6 +181,8 @@ export function playRound(index, place, href, still, back) {
     cancelAnimationFrame(frame);
     run=createRun(index,width);
     mode='ready';
+    markStage(3);
+    box.classList.toggle('flight-still',assisted);
     $('mission').textContent='3 of 4 · Fly';
     $('game-title').textContent='Flappy Rocket Bird';
     box.classList.remove('landed');
@@ -196,7 +200,7 @@ export function playRound(index, place, href, still, back) {
     go.textContent='Skip to '+place;
     radio.textContent='Tap or press Space to fly between meteors. Three hearts, three bumps.';
     if (assisted) turn();
-    (assisted?$('up'):flap).focus({preventScroll:true});
+    (assisted?$('up'):flap).focus();
   }
 
   flap.addEventListener('click',boost,options);

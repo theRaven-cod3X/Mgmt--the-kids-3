@@ -124,3 +124,28 @@
   .landed #open-stop { flex-basis:100%; }
   .flight-stage h2 { font-size:1rem; }
 }
+
+/* The same little flight log through guiding, answering and landing. */
+#mission { font-weight: 850; font-variant-numeric: tabular-nums; }
+#check-question { border-radius: .55rem; }
+#reply, #check-question { overflow-wrap: anywhere; }
+#options:has(> :nth-child(2):last-child) { grid-template-columns: repeat(2, minmax(0,1fr)); }
+#lanes button, .landed #open-stop { gap: .38em; line-height: 1.2; }
+#lanes button::before { font: 900 1.12em/1 system-ui,sans-serif; }
+#up::before { content: "↑" / ""; }
+#down::before { content: "↓" / ""; }
+.landed #open-stop::after { content: "→" / ""; }
+@media (max-width: 440px) and (max-height: 715px) {
+  .checking .quiz-orbit { display:none; }
+  .checking #alignment { padding-inline:.9rem; }
+  #alignment .quiz-steps { margin:.6rem 0; }
+}
+@media (max-width: 520px) {
+  #options:has(> :nth-child(2):last-child) { grid-template-columns:minmax(0,1fr); }
+}
+@media (prefers-reduced-motion:no-preference) and (forced-colors:none) {
+  #arcade:not(.flight-still)[open] { animation: flight-rise .18s ease-out; }
+  #arcade:not(.flight-still) :is(#reply,#options:not([hidden])), #arcade.landed:not(.flight-still) #open-stop { animation: flight-rise .18s ease-out; }
+  #arcade:not(.flight-still) :is(.quiz-steps i, #lives i) { transition: background-color .18s; }
+  @keyframes flight-rise { from { opacity:.64; translate:0 6px; } }
+}

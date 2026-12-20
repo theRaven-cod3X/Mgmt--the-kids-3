@@ -22,6 +22,7 @@ export function launchpad(paths, onReady) {
   const rocket = byId('rocket'), pip = byId('builder'), sparks = byId('sparks'), vapor = byId('vapor');
   const pieces = [byId('fins'), byId('hull'), byId('cap')];
   const buttons = [...byId('build').querySelectorAll('button')];
+  const steps = [...byId('workshop').querySelectorAll('.assembly i')];
   const clues = ['Which wings keep the ship steady?', 'Where will Pip sit?', 'What fits on top?'];
   const help = ['Fit the red fins first.', 'Add the cabin with the window.', 'The nose goes on top!'];
   const routes = paths.map(p => {
@@ -112,6 +113,10 @@ export function launchpad(paths, onReady) {
     buttons.forEach(el => {
       el.disabled = Number(el.dataset.part) < n;
       el.classList.remove('hint');
+    });
+    steps.forEach((step,i) => {
+      step.classList.toggle('fitted',i<n);
+      step.classList.toggle('ready',i===n);
     });
     byId('blueprint').style.opacity=n<3?'1':'0';
     if (n<3 && buttons.some(el=>el===installed)) buttons.find(el=>!el.disabled)?.focus({preventScroll:true});
