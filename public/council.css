@@ -1,0 +1,37 @@
+/* The Charter, Senate and handover use the hub’s own panels, text size and palette. */
+#council-work, #founder-work, #council-work + .panel { margin-block-start: 1.3rem; }
+.council-panel { min-width: 0; }
+.council-panel > p:not(.eyebrow), .charter-list p { max-inline-size: 70ch; }
+.council-panel .row { gap: .6rem 1rem; }
+.council-panel .row a { display: inline-flex; align-items: center; min-height: 44px; }
+.council-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: .9rem; }
+.council-pick { display: grid; gap: .38rem; font-weight: 780; min-inline-size: 0; }
+.council-pick select, .council-pick input {
+  min-inline-size: 0; max-inline-size: 100%; width: 100%; min-height: 48px; padding: .65rem;
+  background: var(--paper); color: var(--ink); border: 1px solid var(--muted); border-radius: .65rem;
+  font: inherit; font-weight: 600;
+}
+.council-panel button {
+  min-height: 46px; max-inline-size: 100%; padding: .56rem 1rem; font: inherit; font-weight: 800;
+  border-radius: .75rem; border: 1px solid var(--green); color: var(--green);
+  background: var(--panel); cursor: pointer;
+}
+.council-panel > .row > button:first-child { color: #fff; background: #136657; }
+.council-panel button:hover { box-shadow: 0 0 0 2px var(--gold); }
+.council-panel :is(button, input, select, summary):focus-visible { outline: 3px solid var(--green); outline-offset: 3px; }
+.council-ballot { min-width: 0; padding: .6rem .8rem; }
+.council-ballot legend { padding-inline: .35rem; max-width: 100%; }
+.council-check:not([hidden]) { display: inline-flex; align-items: center; min-height: 46px; gap: .6rem; padding: .45rem .6rem; cursor: pointer; }
+.council-check input { flex: none; width: 1.2rem; height: 1.2rem; }
+.council-check:has(:disabled) { color: var(--muted); cursor: default; text-decoration: line-through; }
+.council-note:not(:empty) { background: var(--tint); padding: 1rem; border-inline-start: 3px solid var(--gold); border-radius: 0 .7rem .7rem 0; }
+.council-note:empty, .council-runoff:empty { margin: 0; }
+.council-note p, .council-runoff p { max-width: 70ch; }
+.council-note > * + *, .council-runoff > * + * { margin-top: .55rem; }
+.charter-list summary { min-height: 48px; font-size: 1.04rem; color: var(--ink); }
+.charter-list summary:hover { color: var(--green); text-decoration: underline; text-underline-offset: .2em; }
+.charter-list details[open] { background: var(--paper); padding-inline: 1rem; padding-bottom: .2rem; border-inline-start: 3px solid var(--gold); }
+@media (forced-colors: active) {
+  .council-panel button { border-color: ButtonText; }
+  .council-panel :focus-visible { outline-color: Highlight; }
+}

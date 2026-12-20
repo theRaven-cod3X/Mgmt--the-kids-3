@@ -2,7 +2,7 @@
 // reports, API calls and unfamiliar URLs never use this worker's Cache Storage.
 /// <reference path="./types.d.ts" />
 const scope = /** @type {ServiceWorkerGlobalScope} */ (/** @type {unknown} */ (self));
-const CACHE = 'violet-night-v43';
+const CACHE = 'violet-night-v44';
 const SHELL = [
   './', 'index.html', 'boot.css', 'boot.js', 'elements.js', 'language-options.js', 'language-icons.js', 'language-picker.js', 'languages.css', 'styles.css', 'welcome.css', 'practice.css', 'practice.js',
   'stage.css', 'stage.js', 'ready.css', 'gameplay.css', 'share.js', 'share.css',
@@ -10,6 +10,8 @@ const SHELL = [
   'governance.js', 'jury.js', 'jury-view.js', 'jury-art.js', 'jury-card.js', 'jury-appeal.js', 'jury.css',
   'dao.html', 'dao.js', 'dao.css', 'rooms.js', 'economy.js', 'dao-pip.svg', 'dao-coast.webp', 'nunito.woff2',
   'project-guides.html', 'project-guides.css', 'project-guides.js', 'project-articles.js',
+  'ballot-words.js', 'ballot-view.js', 'ballot.js', 'treasury-pilot.js', 'civic.js', 'consensus.js',
+  'dao-dukat.png', 'pilot.js', 'pilot-data.js', 'pilot.css', 'world-block.js', 'world-export.js', 'world-lab.js', 'council.js', 'council.css',
   'dao-words.js', 'membership.js', 'membership-view.js',
   'scene-games.js', 'scene-games.css', 'scene-lights.js', 'scene-lights.css', 'scene-flight.js', 'scene-flight.css',
   'scene-quiz.js', 'scene-quiz.css', 'family-round.js',
