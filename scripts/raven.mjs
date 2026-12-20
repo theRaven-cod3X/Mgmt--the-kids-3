@@ -143,10 +143,16 @@ export function authorPage(site) {
     </div>
   </section>
   <div class="letter frame">
+    <nav id="chapters" class="bookmark tw:grid tw:grid-cols-2 tw:lg:grid-cols-4" aria-label="In this letter" tabindex="-1">
+      <a href="#letter"><span>01</span> My dream</a>
+      <a href="#listen"><span>02</span> The music</a>
+      <a href="#dedications"><span>03</span> Unsung Heroes</a>
+      <a href="#last-line"><span>04</span> Your turn</a>
+    </nav>
     <section class="spread" aria-labelledby="letter">
       <div class="prose">
         <p class="overline">01 &nbsp; / &nbsp; My dream</p>
-        <h2 id="letter">Dear friend,</h2>
+        <h2 id="letter" tabindex="-1">Dear friend,</h2>
         <p>Imagine a child making a row of three green squares. A grandparent reaches over and presses <em>Wake it up</em>. The line tips on its side. One more press and it’s lying down again.</p>
         <p>“How did you do that?”</p>
         <p>For a moment, neither of them is the teacher. They are both curious. That is the moment I want to give you.</p>
@@ -160,23 +166,23 @@ export function authorPage(site) {
       </figure>
     </section>
     <section class="spread harmony" aria-labelledby="listen">
+      <div class="prose">
+        <p class="overline">02 &nbsp; / &nbsp; The music</p>
+        <h2 id="listen" tabindex="-1">Those squares can <em>sing.</em></h2>
+        <p>Read the board from left to right. Each column is a beat. Three bright squares in a row are three notes, one after another. Turn the line upright and the three notes sound together.</p>
+        <p>Music is the soul of this project. I wanted you to hear what you had drawn. That same little board plays five pieces for SAUL, a thank-you in Pip’s own language.</p>
+        <a class="story-link" rel="noreferrer" href="${mars(site, 'music')}">${icon('music')} Music for SAUL ${icon('go')}</a>
+      </div>
       <div class="score" data-beat="${track.beat}" data-score="${JSON.stringify(score)}">
         <div class="stave" aria-hidden="true">${[...before].map((x,i) => '<i' + (x ? ' class="lit"' : '') + (after[i] ? ' data-next' : '') + '></i>').join('')}</div>
         <p>Pip’s lullaby <span>Two boards of 16 beats</span></p>
         ${play}
         <p class="sound-state" role="status"></p>
       </div>
-      <div class="prose">
-        <p class="overline">02 &nbsp; / &nbsp; The music</p>
-        <h2 id="listen">Those squares can <em>sing.</em></h2>
-        <p>Read the board from left to right. Each column is a beat. Three bright squares in a row are three notes, one after another. Turn the line upright and the three notes sound together.</p>
-        <p>Music is the soul of this project. I wanted you to hear what you had drawn. That same little board plays five pieces for SAUL, a thank-you in Pip’s own language.</p>
-        <a class="story-link" rel="noreferrer" href="${mars(site, 'music')}">${icon('music')} Music for SAUL ${icon('go')}</a>
-      </div>
     </section>
     <section class="constellation" aria-labelledby="dedications">
       <p class="overline">03 &nbsp; / &nbsp; Unsung Heroes</p>
-      <h2 id="dedications">Seven stars <em>on the way.</em></h2>
+      <h2 id="dedications" tabindex="-1">Seven stars <em>on the way.</em></h2>
       <p>If a few squares can carry a tune, maybe they can carry a thank-you too. Each star opens a dedication, drawn in the same little cells you play with. In my dream, these are the lights Pip follows home.</p>
       <ol class="stars">
 ${hearts.join('\n')}
@@ -186,10 +192,11 @@ ${hearts.join('\n')}
     </section>
     <section class="closing" aria-labelledby="last-line">
       <img src="raven.svg" width="80" height="80" alt="">
-      <h2 id="last-line">Art is music <br><em>is God is love.</em></h2>
+      <h2 id="last-line" tabindex="-1">Art is music <br><em>is God is love.</em></h2>
       <p>I can offer you the first three squares. What happens after that belongs to you.</p>
       <p class="signed">${signature}</p>
       <div class="start tw:flex tw:flex-wrap tw:items-center"><a class="begin" href="${site.home}" rel="noreferrer">${site.view === 'seniors' ? 'Open the game in large print' : site.view === 'adults' ? 'Open the game' : site.key === 'ideas' ? 'Open the idea box' : site.key === 'garden' ? 'Go to the garden' : site.key === 'workshop' ? 'Go to the workshop' : 'Go to Mars'} ${icon('go')}</a><a href="roadmap.html">Follow Pip’s journey</a></div>
+      <a class="to-chapters" href="#chapters">↑ Back to the letter</a>
     </section>
   </div>`);
 }

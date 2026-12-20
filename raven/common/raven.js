@@ -27,7 +27,9 @@ function itinerary() {
   panel.classList.add('enhanced');
   const choose = (/** @type {number} */ i, /** @type {'read'|'pick'|'stay'} */ focus) => {
     const delta = i - active;
-    bearing += delta > 4 ? delta - 8 : delta < -4 ? delta + 8 : delta;
+    const turn = Math.abs(delta) > cards.length / 2 ? delta - Math.sign(delta) * cards.length : delta;
+    bearing += turn;
+    panel.dataset.turn = turn < 0 ? 'back' : turn > 0 ? 'forward' : 'start';
     active = i;
     const link = links[i];
     for (const [j, card] of cards.entries()) {
@@ -88,7 +90,9 @@ function itinerary() {
   });
   jump.addEventListener('click', () => {
     links[active].focus({preventScroll:true});
-    picker.scrollIntoView({block:'center'});
+    // Centre the chosen animal even when the whole trail is taller than the phone.
+    const target = picker.getBoundingClientRect().height <= innerHeight ? picker : links[active];
+    target.scrollIntoView({block:'center'});
   });
   steps.hidden = jump.hidden = false;
   choose(active, 'stay');
@@ -215,7 +219,7 @@ function lullaby() {
 function letterLinks() {
   if (!document.querySelector('.letter')) return;
   function keepChapter() {
-    const known = ['#letter', '#listen', '#dedications', '#last-line'];
+    const known = ['#chapters', '#letter', '#listen', '#dedications', '#last-line'];
     for (const link of document.querySelectorAll('a[data-sibling]')) {
       if (link instanceof HTMLAnchorElement) link.hash = known.includes(location.hash) ? location.hash : '';
     }
