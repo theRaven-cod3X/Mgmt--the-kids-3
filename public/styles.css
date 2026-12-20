@@ -1205,6 +1205,13 @@ main#view::after { content: ''; flex: none; height: 104px; }
 :root[data-theme="night"] .keep.chosen .keep-mark { color: #0F1B3D; }
 .keep > summary .keep-mark::before { content: '+'; } .keep[open] > summary .keep-mark::before { content: '–'; } .keep.chosen > summary .keep-mark::before, .keep.chosen > .keep-head .keep-mark::before { content: '✓'; }
 .keep-body { display: flex; flex-direction: column; gap: 12px; padding: 4px 14px 16px; border-top: 2px solid var(--line); margin-top: 2px; padding-top: 14px; }
+.wallet-question { font-weight: 800; font-size: 1.18em; line-height: 1.3; overflow-wrap: anywhere; }
+.wallet-help:not(:empty) { padding: .8rem; border-inline-start: .25rem solid var(--gold); background: var(--marble); }
+.wallet-help:empty { margin-block-start: -12px; }
+.keep-body .wallet-choices { display: grid; grid-template-columns: 1fr 1.8fr 1fr; gap: .48rem; }
+.keep-body .wallet-choices .btn { min-width: 0; padding: .5rem .3rem; line-height: 1.2; overflow-wrap: anywhere; }
+@media (max-width: 370px) { .keep-body .wallet-choices { grid-template-columns: 1fr; } }
+.slow .keep-body .wallet-choices { grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); }
 .keep-body input[type="text"], .keep-body input[type="password"] { min-height: 52px; padding: 0 16px; font: inherit; border: 2px solid var(--ink); border-radius: 14px; background: var(--paper); color: var(--ink); width: 100%; }
 .keep-body label:not(.check) { font-weight: 800; }
 .account-password, .account-password > details { display: flex; flex-direction: column; gap: 10px; }

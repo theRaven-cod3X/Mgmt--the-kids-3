@@ -24,6 +24,7 @@ import { sound } from './sound.js';
 import { publicIdentity, eligible, publication, shareMessage, reviewDialog } from './share.js';
 import { handleFor } from './handle.js';
 import { api } from './api.js';
+import { WALLET_WORDS, walletReady, walletQuestion, answerWalletQuestion } from './wallet-quiz.js';
 import { collection } from './collection.js';
 import { availableWallets, connectWallet, shortAddress, signMessage, WALLETS } from './wallet.js';
 import { isCosmosAddress } from './bech32.js';
@@ -2088,43 +2089,53 @@ const pages = {
   // and, for adults, a Cosmos wallet each unfold when tapped. Nothing has to be chosen: the green arrow starts playing.
   wallet() {
     const me = /** @type {Player} */ (store.current()), making = signingUp(me);
-    const found = availableWallets();
+    const ready = walletReady(me);
+    const found = ready && !me.wallet ? availableWallets() : [];
     const message = el('p', { class: 'error', role: 'alert', hidden: true });
     /** @param {string} id */
     const connect = async (id) => {
-      try { me.wallet = await connectWallet(id); me.walletApp = id; me.walletCustom = false; store.save(); render(); }
+      const active = () => message.isConnected && unlockedPlayer() === me && !youngDoor && walletReady(me) && !me.wallet;
+      if (!active()) return;
+      try {
+        const address = await connectWallet(id);
+        if (!active()) return;
+        me.wallet = address; me.walletApp = id; me.walletCustom = false; store.save(); render();
+      }
       catch { message.textContent = t('The wallet did not connect. You can try again or skip.'); message.hidden = false; }
     };
     const customInput = /** @type {HTMLInputElement} */ (el('input', { id: 'wallet-custom', type: 'text', autocomplete: 'off', spellcheck: 'false', placeholder: 'cosmos1…', 'aria-describedby': 'wallet-custom-help' }));
     const customError = el('p', { class: 'error', role: 'alert', hidden: true, text: t('That does not look like a Cosmos address. It starts with cosmos1.') });
     const useCustom = () => {
+      if (!customInput.isConnected || unlockedPlayer() !== me || youngDoor || !walletReady(me) || me.wallet) return;
       const address = customInput.value.trim();
       if (!isCosmosAddress(address)) { customError.hidden = false; return; }
       me.wallet = address; me.walletCustom = true; me.walletApp = null; store.save(); render();
     };
-    // Crypto is for adults, and only after a short set of questions: one answer per screen, so it is a slower, careful path.
-    const QUIZ = [
-      'Do you understand that crypto can lose value, and that you can lose all of it?',
-      'Will you write your secret words down, keep them offline, and never type them into a website?',
-      'Do you know that nobody, not even us, can recover a lost wallet?',
-      'Are you playing for fun, with money you can afford to lose?',
-    ];
+    // The local check is optional. Asking for an explanation never advances it.
     const cryptoQuiz = () => {
-      const quiz = me.cryptoQuiz || { step: 0, stopped: false };
-      if (quiz.stopped) return [el('p', { class: 'soft', text: t('Crypto is not for you right now. You can still play, and your player is safe. You can come back to this later.') }),
-        el('div', { class: 'actions' }, button(t('Start over later'), () => { me.cryptoQuiz = { step: 0, stopped: false }; store.save(); render(); }))];
-      /** @param {string} colour */
-      const reply = (colour) => {
-        if (colour === 'red') me.cryptoQuiz = { step: 0, stopped: true };
-        else { me.cryptoQuiz = { step: quiz.step + 1, stopped: false }; if (quiz.step + 1 >= QUIZ.length) me.cryptoReady = true; }
+      const quiz = walletQuestion(me.cryptoQuiz);
+      const note = el('p', { class: 'wallet-help', role: 'status' });
+      /** @param {'yes' | 'unsure' | 'no' | 'restart'} answer */
+      const reply = (answer) => {
+        if (!note.isConnected || unlockedPlayer() !== me || youngDoor) return;
+        if (answer === 'unsure') { note.textContent = quiz.help; return; }
+        if (!answerWalletQuestion(me, quiz.step, answer)) return;
+        keepOpen = 'wallet';
         store.save(); render();
+        const focus = view.querySelector('[data-wallet-focus]');
+        if (focus instanceof HTMLElement) { focus.scrollIntoView({ block: 'nearest' }); focus.focus({ preventScroll: true }); }
       };
-      return [el('p', { class: 'progress', text: t('Question {n} of {m}', { n: quiz.step + 1, m: QUIZ.length }) }), el('p', { class: 'display', text: t(QUIZ[quiz.step]) }),
-        el('div', { class: 'people', role: 'group', 'aria-label': t('Your answer') }, [
-          button(t('Yes'), () => reply('green'), 'primary'),
-          button(t('Not sure'), () => reply('orange')),
-          button(t('No'), () => reply('red'), 'clay'),
-        ])];
+      /** @param {'yes' | 'unsure' | 'no' | 'restart'} answer */
+      const option = (answer) => el('button', { type: 'button', text: plain(WALLET_WORDS[answer]), class: 'btn' + (answer === 'no' ? ' clay' : ''),
+        'data-tip': answer === 'unsure' ? quiz.help : plain(handbookText('wallet.quiz')), onclick: () => reply(answer) });
+      if (quiz.stopped) return [el('p', { class: 'soft', 'data-wallet-focus': true, tabindex: '-1',
+        text: plain(WALLET_WORDS.paused) }),
+        el('div', { class: 'actions' }, option('restart')), note];
+      return [el('p', { class: 'progress', text: plain(WALLET_WORDS.progress, { n: quiz.step + 1, m: quiz.total }) }),
+        el('p', { class: 'wallet-question', id: 'wallet-question', 'data-wallet-focus': true, tabindex: '-1', text: quiz.text }),
+        el('p', { class: 'soft', text: plain(handbookText('wallet.quiz')) }),
+        el('div', { class: 'people wallet-choices', role: 'group', 'aria-labelledby': 'wallet-question' },
+          [option('yes'), option('unsure'), option('no')]), note];
     };
     // We never hold keys: we read the public address, and new wallets are made in a wallet app.
     const adult = isAdult(me);
@@ -2132,10 +2143,11 @@ const pages = {
       el('p', { class: 'soft', text: t('Create a new wallet in a wallet app, not here. The app makes your keys on your device. Write down the secret words yourself and keep them offline. We never see them, and we can never recover them for you.') }),
       el('div', { class: 'actions' }, WALLETS.map((w) => el('a', { class: 'btn', href: w.site, target: '_blank', rel: 'noopener', text: t('Create with {name}', { name: w.name }) }))),
     ]);
-    const walletBody = !me.cryptoReady && !me.wallet ? cryptoQuiz()
+    const walletBody = !ready && !me.wallet ? cryptoQuiz()
       : me.wallet
-      ? [...(!me.cryptoReady ? cryptoQuiz() : []), el('p', { class: 'address', text: shortAddress(me.wallet) + (me.walletCustom ? ' · ' + t('custom') : '') }), el('div', { class: 'actions' }, button(t('Disconnect'), () => { me.wallet = null; me.walletCustom = false; me.walletApp = null; me.dao = null; store.save(); render(); }, 'clay')), daoPanel(/** @type {Player & { wallet: string }} */ (me))]
-      : [el('p', { class: 'hint', text: t('Your crypto wallet, your funds, your fun.') }),
+      ? [...(!ready ? cryptoQuiz() : []), el('p', { class: 'address', text: shortAddress(me.wallet) + (me.walletCustom ? ' · ' + t('custom') : '') }), el('div', { class: 'actions' }, button(t('Disconnect'), () => { me.wallet = null; me.walletCustom = false; me.walletApp = null; me.dao = null; store.save(); render(); }, 'clay')),
+        ready || me.dao ? daoPanel(/** @type {Player & { wallet: string }} */ (me)) : null]
+      : [
         el('p', { class: 'soft', text: t('New to crypto? You do not need it to play. Skip this step.') }),
         el('p', { class: 'soft', text: plain("A wallet address is public. To stay private, use one you don't use anywhere else.") + ' ' + plain('We never ask for your secret words.') }),
         createBody,
@@ -2145,6 +2157,7 @@ const pages = {
         el('small', { id: 'wallet-custom-help', text: t('Use an address you already have. We only read the public address.') }),
         el('div', { class: 'actions' }, button(t('Use this address'), useCustom)), customError,
         message];
+    walletBody.unshift(el('p', { class: 'hint', 'data-wallet-focus': ready, tabindex: '-1', text: plain(WALLET_WORDS.motto) }));
     // Sharing is opt-in: the box starts unticked for a new player, and an unticked player's games are never sent.
     const googleBody = [...(adult && me.pin ? accountOptions(me) : []),
       el('label', { class: 'check' }, [el('input', { id: 'share', type: 'checkbox', checked: !!me.share && !!me.session, disabled: !me.session, onchange: (e) => { me.share = /** @type {HTMLInputElement} */ (e.target).checked; store.save(); } }), el('span', { text: t('Allow sharing') + ' · ' + t('Review each result before sharing it.') })]),
@@ -2859,6 +2872,7 @@ function daoPanel(me) {
   const canSign = !!me.walletApp && availableWallets().some((w) => w.id === me.walletApp);
   /** @param {'join' | 'leave'} action */
   const act = async (action) => {
+    if (!box.isConnected || unlockedPlayer() !== me || youngDoor || (action === 'join' && !walletReady(me))) return;
     status.textContent = t('Waiting for your wallet…');
     try {
       const name = action === 'join' && kindsOf(me).includes('public') && me.nameToken ? me.name || '' : '';
@@ -2880,6 +2894,7 @@ function daoPanel(me) {
     }
     status.textContent = canSign ? t('Join to appear on the DAO members list with your public address and a made-up name. Your wallet signs a message: it costs nothing and moves no funds. You can leave at any time.')
       : t('To join the DAO, connect the wallet app that holds this address.');
+    if (!walletReady(me)) { status.textContent = ''; return; }
     if (canSign) box.append(el('div', { class: 'actions' }, button(t('Join the DAO'), () => act('join'), 'primary')));
   };
   show();

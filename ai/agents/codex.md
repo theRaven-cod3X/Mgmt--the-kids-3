@@ -1,5 +1,14 @@
 # Codex review notes
 
+## 20 December 2026 · Wallet questions
+
+The [wallet quiz](../../public/wallet-quiz.js) advances only on an explicit
+yes. Help stays on the current step. Existing completed profiles retain
+their local setting. A quiz flag cannot establish identity or a right to
+vote. The [translation check](../../scripts/untranslated.mjs) includes the
+questions, explanations and controls even when a playful language is selected.
+Test the skip path and returning from a wallet prompt with a locked profile.
+
 ## 20 December 2026 · Private world collection
 
 The [collection](../../public/collection.js) reads existing account totals and

@@ -305,6 +305,7 @@ Age is self-declared. A link or a view preference cannot prove age. The check cr
 
 **Kept on your device only**
 
+- The step reached in the optional adult Cosmos wallet quiz. **Yes** moves forward one question. **Not sure** shows an explanation and leaves the step unchanged. **No** stops the quiz. You can play without a wallet. These answers never sign anything or join the DAO.
 - Local profiles, including nickname, colour, age group and eligibility to play. Practice discards the age answer and the board when you leave it. The game uses no device fingerprint.
 - Your language choice (it is also sent with each shared game, so Pip can answer in it)
 - A local copy of your past scored games. The game shows your private results only while your profile is unlocked. The PIN guards access inside the game. Use separate operating system profiles for stronger protection of data on a shared device.
