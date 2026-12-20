@@ -4,7 +4,7 @@
 // On top of that, the same for every site: the age switch (who's flying?), a short flight
 // between places, a flight map with Pip's ship where you are, and the credits.
 import { saucer } from './pip-help.js';
-import { AGES, MATCH, marsTopic, siteView, topicFor, viewFor, viewLink, returnStop, ravenMap } from './navigation.js';
+import { AGES, MATCH, marsTopic, siteView, topicFor, viewFor, viewLink, returnStop, ravenMap, ravenFlight } from './navigation.js';
 
 const FAMILY = 'https://malign.io/family.html';
 const MUSIC = 'https://malign.io/music.html';
@@ -69,7 +69,7 @@ const compact = el('button', { type: 'button', class: 'vn-choose', 'data-tip': '
 
 cls.add('has-shell'); if (night) cls.add('vn-night');
 const names = el('span', { class: 'vn-names' }, [el('span', { class: 'vn-name' }, ['PIP the Bot LLM']), ' ', el('span', { class: 'vn-status' }, [where[0]])]);
-const top = el('header', { class: 'vn-top' }, [el('div', { class: 'vn-bar' }, [
+const top = el('header', { class: 'vn-top' }, [el('div', { class: 'vn-bar tw:flex tw:items-center tw:justify-between tw:gap-3 tw:mx-auto' }, [
   el('a', { class: 'vn-brand', href: 'https://malign.io', title: 'To the crossroads' }, [el('img', { src: 'ring.svg', alt: '', width: '48', height: '48' }), names]),
   ages, compact]),
   el('div', { class: 'vn-wave', 'aria-hidden': 'true' })]);
@@ -95,6 +95,7 @@ const raven = bookshop ? null : el('a', { href: ravenMap(location.hostname, age)
   title: 'Raven project map, roadmap and author' }, ['Raven map']);
 if (raven) {
   route.append(raven);
+  route.append(el('a', { 'data-raven-letter': '', rel: 'noreferrer' }, ['Author']));
   if (!route.querySelector('a[data-raven-roadmap]')) {
     route.append(el('a', { 'data-raven-roadmap': '', rel: 'noreferrer' }, ['Roadmap']));
   }
@@ -104,6 +105,11 @@ if (raven) {
 const extraBooks = !bookshop && native !== 'teens' && !route.querySelector('a[href$="pip-books.html"]')
   ? el('a', { href: MATCH.books.kids[0], rel: 'noreferrer', 'data-tip': 'Pip’s little books in 32 languages' }, ['Books']) : null;
 if (extraBooks) route.append(extraBooks);
+// Keep the talk stop in the current age's edition. An adult view on a
+// shared page still requires the separate, explicit choice on Mars.
+const extraTalk = !bookshop && !route.querySelector('a[href$="-talk.html"]')
+  ? el('a', { rel: 'noreferrer' }, ['Talk corner']) : null;
+if (extraTalk) route.append(extraTalk);
 // Keep the page's actual anchors, including their host-specific destinations and later updates.
 // Only this presentation changes. The drawer never generates a destination from a label or fragment.
 const links = [...route.querySelectorAll('a')];
@@ -113,13 +119,13 @@ const heroStop = !native && links.find(a => a.href === GALLERY);
 const groups = [
   ['Play & create', ['Garden', 'Workshop', 'Game', 'Family', 'Shop', 'Books']],
   ['Meet & listen', ['Music', 'Heroes', 'Muses', 'Talk corner', 'Community']],
-  ['Find your way', ['Mars', 'Map', 'Journey', 'Raven map', 'Roadmap']],
+  ['Find your way', ['Mars', 'Map', 'Journey', 'Raven map', 'Roadmap', 'Author']],
 ];
 /** @type {Record<string, string>} */
 const pictures = { ...Object.fromEntries(PLACES.map(([, icon, name]) => [name, icon])),
-  Books: '📚', 'Talk corner': '💬', Game: '🎮', 'Raven map': '🌌', Roadmap: '🛤️' };
+  Books: '📚', 'Talk corner': '💬', Game: '🎮', 'Raven map': '🌌', Roadmap: '🛤️', Author: '✉️' };
 for (const [heading, labels] of groups) {
-  const section = el('div', { class: 'vn-stops' }, [el('h3', {}, [heading])]);
+  const section = el('div', { class: 'vn-stops tw:grid tw:grid-cols-2 tw:sm:grid-cols-3 tw:gap-2 tw:sm:gap-3' }, [el('h3', {}, [heading])]);
   for (const name of labels) {
     const a = links.find((link) => link.textContent?.trim() === name);
     if (!a) continue;
@@ -133,6 +139,7 @@ for (const [heading, labels] of groups) {
   if (section.childElementCount > 1) route.append(section);
 }
 const booksGroup = extraBooks?.parentElement;
+const talkGroup = extraTalk?.parentElement;
 
 // Five labelled controls fit even when the map has many stops. The music link is live before
 // any click so a new tab carries the right view. On the music page it focuses Play without playing.
@@ -164,7 +171,7 @@ const viewButton = el('button', { class: 'vn-view-open', type: 'button', 'data-t
 // or teens' page one line that says why two of them wear a padlock.
 const why = el('p', { class: 'vn-view-why', id: 'vn-view-why' }, [el('span', { 'aria-hidden': 'true' }, ['🔒']), ' Grown-ups go through Mars first.']);
 const agePanel = el('div', { class: 'vn-age-panel' }, [
-  el('ul', { class: 'vn-view-list' }, AGES.map((a) => el('li', {}, [
+  el('ul', { class: 'vn-view-list tw:grid tw:grid-cols-2 tw:gap-3 tw:sm:gap-4' }, AGES.map((a) => el('li', {}, [
     el('a', { class: 'vn-view-age', 'data-age': a.key }, [
       el('span', { class: 'vn-view-age-icon', 'aria-hidden': 'true' }, [a.icon]), el('b', {}, [a.name]),
       el('small', {}, [a.who]), el('span', { class: 'vn-view-to' }),
@@ -321,6 +328,8 @@ document.body.append(warp);
 // Labels come from the site's fixed vocabulary, never from a query string, fragment or the text of a link.
 /** @param {URL} to */
 function destination(to) {
+  const ravenLabel = ravenFlight(to);
+  if (ravenLabel) return ravenLabel;
   const host = to.hostname.replace(/^www\./, '');
   if (to.port || to.username || to.password || to.search || !/^(?:malign\.(?:io|me|tech|shop)|shop\.malign\.(?:me|tech))$/.test(host)) return '';
   if (/^\/(?:index\.html)?$/.test(to.pathname)) {
@@ -380,7 +389,7 @@ addEventListener('click', e => {
   const targetView = viewFor('', to.pathname, to.hash);
   if (!label || calm() || targetView === 'seniors' || document.hidden || cls.contains('flying')) return;
   // Carry only a known display preference. Real anchors (including islands and a pending path on Mars) stay intact.
-  if (!to.hash || /^#view-(kids|teens|adults|seniors)$/.test(to.hash)) {
+  if (!ravenFlight(to) && (!to.hash || /^#view-(kids|teens|adults|seniors)$/.test(to.hash))) {
     const view = /(^|\.)malign\.(me|tech)$/.test(to.hostname) ? '' : targetView || age;
     to.hash = to.hostname === 'malign.io' && to.pathname === '/' && view ? view
       : `landed-${Math.max(0, FROM.indexOf(where[2]))}${view ? `-${view}` : ''}`;
@@ -411,6 +420,15 @@ function showView() {
     if (document.activeElement === extraBooks) drawer.querySelector('button')?.focus();
     extraBooks.remove();
   } else if (extraBooks && !extraBooks.parentElement) booksGroup?.append(extraBooks);
+  if (extraTalk) {
+    if (age) {
+      extraTalk.setAttribute('href', MATCH.talk[age][0]);
+      if (!extraTalk.parentElement) talkGroup?.append(extraTalk);
+    } else {
+      if (document.activeElement === extraTalk) drawer.querySelector('button')?.focus();
+      extraTalk.remove();
+    }
+  }
   const mapURL = ravenMap(location.hostname, age);
   raven?.setAttribute('href', mapURL);
   // A shop map can point at #ideas. Resolve the roadmap from the same fixed edition without that fragment.

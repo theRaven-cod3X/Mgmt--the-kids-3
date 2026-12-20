@@ -63,10 +63,10 @@ export function launchpad(paths, onReady) {
     space.setAttribute('viewBox', '0 0 '+w+' 400');
     // Keep the flag on screen, even on a narrow phone. On desktops make the
     // horizon a broad diagonal so the four routes can spread out like a fan.
-    k = Math.min(1.23,w/518);
-    x = Math.max(221*k,w*.289);
+    k = Math.min(1.23,w/552);
+    x = Math.max(237*k,w*.289);
     y = w < 640 ? 318 : 307;
-    const r = Math.min(105,w*.156), ex = w-Math.max(r*1.35,w*.205), ey = Math.max(r+11,w<640?86:129);
+    const r = Math.min(105,w*.156), ex = w-Math.max(r*1.5,w*.22), ey = Math.max(r+11,w<640?86:129);
     move(byId('earth'), `translate(${ex} ${ey}) scale(${r/95})`);
     move(byId('base'), `translate(${x} ${y}) scale(${k})`);
     const from = y-91*k, dx=ex-x, narrow=clamp((790-w)/365);

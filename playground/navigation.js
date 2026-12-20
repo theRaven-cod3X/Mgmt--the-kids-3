@@ -104,3 +104,15 @@ export function ravenMap(host, view) {
   if (host === 'malign.shop' || host === 'www.malign.shop') return 'https://raven.malign.shop/';
   return 'https://raven.malign.io/';
 }
+
+// Raven owns its fragment anchors and has no landing screen. Its pages can
+// share the departure animation without receiving any flight or age data.
+/** @param {URL} to */
+export function ravenFlight(to) {
+  if (!/^https:\/\/raven\.malign\.(io|me|tech|shop)$/.test(to.origin) ||
+      to.username || to.password || to.search) return '';
+  if (to.pathname === '/') return 'Raven map';
+  if (to.pathname === '/author.html') return 'About the author';
+  if (to.pathname === '/roadmap.html') return 'Roadmap';
+  return '';
+}

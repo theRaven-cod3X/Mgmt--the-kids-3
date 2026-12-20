@@ -15,10 +15,10 @@
 <link rel="stylesheet" href="shell.css">
 </head>
 <body>
-<main class="sky" id="sky">
+<main class="sky tw:relative tw:grid tw:grid-cols-1" id="sky">
   <header class="words" id="words">
     <h1>Pip the Bot is coming.</h1>
-    <ol class="journey" aria-label="Mars to Earth">
+    <ol class="journey tw:flex tw:items-center tw:justify-center" aria-label="Mars to Earth">
       <li aria-current="step"><b>1</b> Build</li>
       <li><b>2</b> Crew</li>
       <li><b>3</b> Fly</li>
@@ -36,7 +36,7 @@
       </details>
     </section>
   </noscript>
-  <div class="stage" id="stage">
+  <div class="stage tw:relative tw:w-full tw:justify-self-center" id="stage">
     <svg class="space" id="space" aria-hidden="true" focusable="false" fill="none">
       <defs>
         <linearGradient id="ocean" x2=".4" y2="1">
@@ -162,26 +162,26 @@
       </g>
     </svg>
   </div>
-  <section class="workshop" id="workshop" aria-labelledby="plan" hidden>
+  <section class="workshop tw:relative tw:justify-self-center tw:min-w-0" id="workshop" aria-labelledby="plan" hidden>
     <h2 class="ask" id="plan" tabindex="-1">Build the <strong>Nikolai Tesla</strong></h2>
     <p id="built" role="status"></p>
-    <div id="build" role="group" aria-label="Choose a rocket part" aria-describedby="built">
-      <button type="button" data-part="1">
+    <div id="build" class="tw:grid tw:grid-cols-3 tw:mx-auto tw:gap-3 tw:sm:gap-4 tw:lg:gap-5" role="group" aria-label="Choose a rocket part" aria-describedby="built">
+      <button class="tw:relative tw:flex tw:flex-col tw:sm:flex-row tw:items-center tw:justify-center tw:gap-1 tw:sm:gap-3 tw:min-w-0" type="button" data-part="1">
         <svg viewBox="11 40 98 116" aria-hidden="true"><use href="flight.svg#cabin"/></svg>Cabin
       </button>
-      <button type="button" data-part="0">
+      <button class="tw:relative tw:flex tw:flex-col tw:sm:flex-row tw:items-center tw:justify-center tw:gap-1 tw:sm:gap-3 tw:min-w-0" type="button" data-part="0">
         <svg viewBox="0 75 120 118" aria-hidden="true"><use href="flight.svg#engine"/></svg>Fins
       </button>
-      <button type="button" data-part="2">
+      <button class="tw:relative tw:flex tw:flex-col tw:sm:flex-row tw:items-center tw:justify-center tw:gap-1 tw:sm:gap-3 tw:min-w-0" type="button" data-part="2">
         <svg viewBox="16 -18 88 88" aria-hidden="true"><use href="flight.svg#nose"/></svg>Nose
       </button>
     </div>
     <button class="text-action" type="button" id="skip-build">Skip build and choose an age →</button>
   </section>
-  <section class="crew" id="crew-panel" aria-labelledby="crew-title" hidden>
+  <section class="crew tw:relative tw:justify-self-center tw:min-w-0" id="crew-panel" aria-labelledby="crew-title" hidden>
     <h2 class="ask" id="crew-title" tabindex="-1">Who’s flying with Pip?</h2>
-    <nav class="paths" id="paths" aria-label="Flight paths to Earth"></nav>
-    <div class="tools">
+    <nav class="paths tw:grid tw:grid-cols-2 tw:lg:grid-cols-4 tw:gap-3 tw:sm:gap-4 tw:lg:gap-5" id="paths" aria-label="Flight paths to Earth"></nav>
+    <div class="tools tw:flex tw:flex-wrap tw:items-center tw:justify-center tw:gap-2 tw:sm:gap-4">
       <button class="text-action" id="rebuild" type="button">← Build again</button>
       <button type="button" class="play" id="play" aria-pressed="true" aria-describedby="hint">
         <span class="switch" aria-hidden="true"></span>Play Flappy Rocket Bird
@@ -189,7 +189,7 @@
       <span class="spoken" id="hint">Turn off to go directly to your destination. Choose your age to take off.</span>
     </div>
   </section>
-  <div id="landing" hidden>
+  <div id="landing" class="tw:justify-self-center tw:flex tw:flex-wrap tw:items-center tw:justify-center tw:gap-3 tw:sm:gap-4" hidden>
     <span id="message" role="status"></span>
     <button type="button" id="cancel">Change crew</button>
     <a id="skip">Skip flight</a>
@@ -207,14 +207,14 @@
   </footer>
 </main>
 <dialog id="arcade" aria-labelledby="game-title" aria-describedby="radio">
-  <header class="cockpit">
-    <div class="flight-stage"><span id="mission">3 of 4 · Fly</span>
+  <header class="cockpit tw:flex tw:items-center tw:gap-2 tw:sm:gap-4">
+    <div class="flight-stage tw:min-w-0"><span id="mission">3 of 4 · Fly</span>
       <h2 id="game-title">Flappy Rocket Bird</h2>
     </div>
-    <div id="lives" role="img"></div>
+    <div id="lives" class="tw:flex tw:gap-1" role="img"></div>
     <span id="passed" role="img"></span>
   </header>
-  <div id="screen">
+  <div id="screen" class="tw:relative tw:mx-auto">
     <svg id="course" aria-hidden="true" focusable="false" fill="none">
       <defs>
         <g id="meteor" stroke-linejoin="round">
@@ -294,17 +294,17 @@
         <use href="flight.svg" x="51" y="17" width="36" height="70" transform="rotate(32 69 52)"/>
       </svg>
     </div>
-    <div class="quiz-heading"><span id="check-title">Pip’s AI alignment quiz</span><span id="stage-number"></span></div>
-    <div class="quiz-steps" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="quiz-heading tw:flex tw:items-center tw:gap-2"><span id="check-title">Pip’s AI alignment quiz</span><span id="stage-number"></span></div>
+    <div class="quiz-steps tw:grid tw:grid-cols-3 tw:gap-2" aria-hidden="true"><i></i><i></i><i></i></div>
     <h3 id="check-question" tabindex="-1" aria-describedby="stage-number"></h3>
-    <div id="options"></div>
+    <div id="options" class="tw:grid tw:grid-cols-1 tw:sm:grid-cols-3 tw:gap-3"></div>
     <p id="reply" tabindex="-1" hidden></p>
     <button id="next-check" type="button" hidden>Next question</button>
     <button id="skip-check" type="button">Skip quiz and land</button>
   </section>
   <p id="radio" role="status"></p>
-  <footer class="flight-actions">
-    <div id="lanes"><button type="button" id="up">Fly high</button><button type="button" id="down">Fly low</button></div>
+  <footer class="flight-actions tw:flex tw:flex-wrap tw:justify-center tw:items-center tw:gap-2 tw:sm:gap-4">
+    <div id="lanes" class="tw:grid tw:grid-cols-2 tw:gap-2 tw:sm:gap-4 tw:w-full"><button type="button" id="up">Fly high</button><button type="button" id="down">Fly low</button></div>
     <button type="button" id="pause">Pause</button>
     <button type="button" id="steady">Step by step</button>
     <button type="button" id="again">Play again</button>

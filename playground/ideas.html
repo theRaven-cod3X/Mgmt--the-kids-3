@@ -13,32 +13,42 @@
 <link rel="icon" href="wolf.svg" type="image/svg+xml">
 </head>
 <body class="shop">
-<main class="page">
-  <header class="top">
-    <div class="pip" id="pip"></div>
-    <h1>Pip’s idea box</h1>
-  </header>
-  <p class="vn-note">Pip the Bot is coming.</p>
-  <p class="season" id="season"></p>
+<main class="page play-page">
+  <div class="play-intro tw:grid tw:grid-cols-1 tw:lg:grid-cols-2 tw:items-center tw:lg:gap-8">
+    <header class="top">
+      <div class="pip" id="pip"></div>
+      <h1>Pip’s idea box</h1>
+    </header>
+    <div class="tw:min-w-0">
+      <p class="vn-note">Pip the Bot is coming.</p>
+      <p class="season" id="season"></p>
+    </div>
+  </div>
   <p class="says" id="says" role="status">Welcome! What would you like Pip to try?</p>
   <noscript><p>Try it on paper. Draw your idea for Pip and add your favourite animal. You can show it to a grown-up.</p></noscript>
   <section id="kids-shelf" hidden aria-labelledby="kids-title">
     <h2 id="kids-title">Make a postcard</h2>
     <p>Choose a sticker, draw your idea and add a few words if you like.</p>
-    <fieldset class="idea-kinds" id="idea-kinds">
-      <legend>My idea is…</legend>
-    </fieldset>
-    <fieldset class="sticker-pick" id="sticker-pick">
-      <legend>My sticker: pick an animal</legend>
-    </fieldset>
-    <p class="hint">Draw your idea: tap the squares.</p>
-    <div id="sketch"></div>
-    <label class="idea-words" for="idea-words">My idea in a few words</label>
-    <textarea id="idea-words" maxlength="140" rows="3" autocomplete="off" spellcheck="false" autocorrect="off" aria-describedby="idea-safe"></textarea>
-    <p class="soft" id="idea-safe">Please don't write your name, your school or where you live. Pip only needs the idea.</p>
-    <div class="controls">
-      <button class="btn go" id="make-card" data-tip="Turn your drawing and sticker into a postcard." type="button">Make my postcard</button>
-      <button class="btn cancel" id="new-idea" data-tip="Clear your drawing and words." type="button">Start again</button>
+    <div class="play-pair tw:grid tw:grid-cols-1 tw:lg:grid-cols-2 tw:items-start tw:gap-6 tw:lg:gap-8">
+      <div class="tw:min-w-0">
+        <fieldset class="idea-kinds tw:grid tw:grid-cols-2 tw:min-w-0 tw:gap-3" id="idea-kinds">
+          <legend>My idea is…</legend>
+        </fieldset>
+        <fieldset class="sticker-pick tw:grid tw:grid-cols-4 tw:sm:grid-cols-6 tw:min-w-0 tw:gap-3" id="sticker-pick">
+          <legend>My sticker: pick an animal</legend>
+        </fieldset>
+      </div>
+      <div class="tw:min-w-0">
+        <p class="hint">Draw your idea: tap the squares.</p>
+        <div id="sketch"></div>
+        <label class="idea-words" for="idea-words">My idea in a few words</label>
+        <textarea id="idea-words" maxlength="140" rows="3" autocomplete="off" spellcheck="false" autocorrect="off" aria-describedby="idea-safe"></textarea>
+        <p class="soft" id="idea-safe">Please don't write your name, your school or where you live. Pip only needs the idea.</p>
+        <div class="controls tw:grid tw:grid-cols-2 tw:gap-3">
+          <button class="btn go" id="make-card" data-tip="Turn your drawing and sticker into a postcard." type="button">Make my postcard</button>
+          <button class="btn cancel" id="new-idea" data-tip="Clear your drawing and words." type="button">Start again</button>
+        </div>
+      </div>
     </div>
     <div class="postcard-place" id="postcard-place" hidden>
       <canvas id="postcard" width="900" height="560" role="img" aria-label="Your postcard for Pip"></canvas>

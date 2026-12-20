@@ -3,8 +3,35 @@
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--paper); color: var(--ink); font-family: 'Nunito', ui-rounded, 'Segoe UI', system-ui, sans-serif; font-size: 18px; line-height: 1.45; }
-.page { max-width: 620px; margin: 0 auto; padding: calc(16px + env(safe-area-inset-top)) clamp(14px, 4vw, 28px) calc(24px + env(safe-area-inset-bottom)); }
-.teens .page { max-width: 980px; }
+.page { --gutter: clamp(14px, 4vw, 28px); max-width: 620px; margin: 0 auto; padding: calc(16px + env(safe-area-inset-top)) var(--gutter) calc(24px + env(safe-area-inset-bottom)); }
+/* Let boards, tools and notes share the same edges at every width. The
+   garden, workshop and postcard switch to two equal columns together. */
+.play-page { max-width: calc(520px + 2 * var(--gutter)); }
+.play-page .btn { min-width: 0; padding-inline: clamp(8px, 2.5vw, 16px); overflow-wrap: anywhere; }
+.play-page .controls .btn { text-align: center; justify-content: center; line-height: 1.25; text-wrap: balance; }
+.play-page .shape:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.play-page .lead { max-width: 48em; }
+.play-intro .vn-note { margin-top: 0; }
+.play-page .says { text-wrap: balance; }
+.play-pair > * > h2:first-child { margin-top: 0; }
+.play-pair + .play-pair { margin-top: 28px; padding-top: 24px; border-top: 2px solid #E3D8BF; }
+@media (min-width: 64rem) {
+  .play-page { max-width: 1128px; max-width: clamp(976px, 108svh, 1128px); }
+  .kids .play-intro + .play-pair { padding-top: 22px; }
+  .kids .play-pair .says { margin-top: 0; font-size: 1rem; }
+}
+@media (max-width: 40rem) {
+  .play-intro .top .pip { width: 40px; }
+  .play-intro .season { margin-top: 2px; }
+  .play-page .says { padding: 8px 12px; line-height: 1.3; }
+  .play-page .lead { font-size: 1rem; }
+}
+@media (max-width: 400px) {
+  .play-page .controls .btn, .play-page .idea-kind { font-size: 1rem; }
+  .play-page .idea-kind { gap: 6px; padding-inline: 8px; }
+  .play-page .station { padding-inline: 6px; column-gap: 6px; }
+  .play-page .progress { font-size: 1rem; }
+}
 h1, h2 { font-family: 'Fredoka', ui-rounded, sans-serif; font-weight: 600; line-height: 1.08; margin: 0; }
 h1 { font-size: clamp(32px, 8vw, 46px); }
 h2 { font-size: 24px; margin-top: 26px; }
@@ -27,36 +54,38 @@ a { color: var(--ink); }
 .teens .board-row { gap: 2px; }
 
 /* buttons: going on is bold green; starting again is wine with a dark red edge; the rest are plain */
-.controls, .shapes { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.controls { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.shapes { margin-top: 14px; }
 .btn { appearance: none; min-height: 52px; padding: 8px 18px; border-radius: 14px; border: 3px solid var(--line); background: var(--card); color: var(--ink); font: inherit; font-weight: 800; cursor: pointer; }
 a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 .btn.go { background: var(--go); border-color: var(--go-edge); color: #fff; }
 .btn.cancel { background: var(--wine); border-color: var(--wine-edge); color: #fff; }
 .btn:focus-visible { outline: 3px solid var(--sea); outline-offset: 2px; }
 .btn[aria-pressed="true"] { background: var(--ink); color: #fff; }
-.shape { text-align: start; min-width: 132px; flex: 1 1 132px; }
+.shape { text-align: start; }
 .shape small { display: block; font-weight: 600; color: var(--soft); line-height: 1.25; }
 .rules { margin: 10px 0 0; padding-inline-start: 1.3em; }
 .rules li { margin-top: 6px; }
-.facts { display: flex; gap: 22px; margin-top: 12px; font-weight: 800; }
+.facts { margin-top: 8px; font-size: 1rem; font-weight: 800; }
+.facts + .controls { margin-top: 8px; }
 .facts span { font-weight: 600; color: var(--soft); }
+.facts b { font-variant-numeric: tabular-nums; }
+.facts #generation { margin-inline-end: auto; }
 .speed { display: flex; align-items: center; gap: 10px; margin-top: 12px; font-weight: 700; }
-.speed input { flex: 1; max-width: 260px; accent-color: var(--go); min-height: 32px; }
+.speed input { flex: 1; max-width: 260px; accent-color: var(--go); min-height: 44px; }
 .verdict { margin-top: 12px; padding: 12px 16px; background: var(--card); border: 3px solid var(--line); border-radius: 14px; font-weight: 700; }
 .foot { margin-top: 30px; padding-top: 14px; border-top: 2px solid var(--line); display: flex; flex-wrap: wrap; gap: 8px 18px; justify-content: space-between; font-size: 15px; color: var(--soft); }
 .grown { margin-top: 18px; font-size: 15px; color: var(--soft); }
 .foot .sign { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; }
 .foot .wolf { width: 40px; height: 40px; display: block; }
-@media (min-width: 860px) {
-  .teens .split { display: grid; grid-template-columns: minmax(0, 520px) minmax(0, 1fr); gap: 34px; align-items: start; }
-  .teens .split h2:first-child { margin-top: 16px; }
-}
+.teens .play-pair { margin-top: 16px; }
+.teens .station { height: 100%; overflow-wrap: anywhere; }
 
 /* Pip's shop */
 .door .shelf { flex: 1 1 180px; font-size: 20px; min-height: 64px; }
-.idea-kinds { border: 0; padding: 0; margin: 14px 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.idea-kinds { border: 0; padding: 0; margin: 0; }
 .idea-kinds legend { font-weight: 800; margin-bottom: 8px; }
-.idea-kind { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 8px 12px; border: 3px solid var(--line); border-radius: 14px; background: var(--card); font-weight: 700; cursor: pointer; }
+.idea-kind { text-wrap: balance; overflow-wrap: anywhere; display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 8px 12px; border: 3px solid var(--line); border-radius: 14px; background: var(--card); font-weight: 700; cursor: pointer; }
 .idea-kind input { flex: none; margin: 0; width: 22px; height: 22px; accent-color: var(--go); }
 .idea-kind:has(input:checked) { background: #E3F1E8; }
 .idea-kind:has(input:focus-visible) { outline: 3px solid var(--sea); outline-offset: 2px; }
@@ -64,7 +93,9 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 textarea { width: 100%; margin-top: 6px; padding: 10px 12px; border: 3px solid var(--line); border-radius: 14px; font: inherit; background: var(--card); color: var(--ink); resize: vertical; }
 textarea:focus-visible { outline: 3px solid var(--sea); outline-offset: 2px; }
 .hint { font-weight: 700; margin-top: 16px; }
-.shop .board { max-width: 300px; }
+.shop .play-pair { margin-top: 16px; }
+.shop .hint { margin-top: 0; }
+.shop .board { margin-top: 8px; }
 .postcard-place { margin-top: 18px; }
 .postcard-place canvas { width: 100%; height: auto; border-radius: 12px; display: block; }
 .book-list, .level-list { margin: 10px 0 0; padding-inline-start: 1.3em; }
@@ -95,23 +126,22 @@ h3 { font-family: 'Fredoka', ui-rounded, sans-serif; font-weight: 600; line-heig
 .icon-play.is-playing::before { width: 5px; height: 18px; border-width: 0 5px; border-color: currentColor; }
 
 /* Pip's garden: the animal seeds and the garden's sticker sheet */
-.seeds { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 10px; margin-top: 12px; }
+.seeds { margin-top: 12px; }
 .seed { appearance: none; position: relative; min-height: 76px; display: grid; place-items: center; padding: 8px; border: 3px solid var(--line); border-radius: 16px; background: var(--card); color: var(--ink); font: inherit; cursor: pointer; }
 .seed:hover { background: #FFF3C4; }
 .seed:focus-visible { outline: 3px solid var(--sea); outline-offset: 2px; }
 .seed.is-year { background: #FFF3C4; border-width: 4px; }
 .seed.is-year::before { content: "★"; position: absolute; top: 2px; inset-inline-start: 6px; font-size: 16px; color: #8A5A00; }
-.seed-cells { width: 46px; height: auto; display: block; fill: var(--go); }
+.seed-cells { width: min(46px, 100%); height: auto; display: block; fill: var(--go); }
 .seed-emoji { position: absolute; top: 2px; inset-inline-end: 5px; font-size: 18px; line-height: 1; }
-.stickers { list-style: none; margin: 12px 0 0; padding: 12px; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; border: 3px solid var(--line); border-radius: 18px; background: #FFFDF7; }
+.stickers { list-style: none; margin: 12px 0 0; padding: 12px; border: 3px solid var(--line); border-radius: 18px; background: #FFFDF7; }
 .sticker-slot { aspect-ratio: 1; display: grid; place-items: center; border: 3px dashed #7A819C; border-radius: 50%; }
 .sticker-cells { width: 62%; height: auto; display: block; fill: #C3C7D4; }
 .sticker-slot.is-grown { border: 3px solid var(--line); background: var(--card); box-shadow: 0 3px 0 var(--line); }
 .sticker-slot.is-grown .sticker-cells { fill: var(--go); }
-@media (max-width: 520px) { .stickers { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 
 /* Pip's workshop: the twelve stations and the puzzle under the board */
-.stations { list-style: none; margin: 12px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.stations { list-style: none; margin: 12px 0 0; padding: 0; }
 .station { appearance: none; position: relative; width: 100%; min-height: 60px; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; align-content: center; gap: 0 10px; padding: 6px 12px; border: 3px solid var(--line); border-radius: 14px; background: var(--card); color: var(--ink); font: inherit; font-weight: 800; text-align: start; cursor: pointer; }
 .station:hover { background: #FFF3C4; }
 .station:focus-visible { outline: 3px solid var(--sea); outline-offset: 2px; }
@@ -140,7 +170,7 @@ h3 { font-family: 'Fredoka', ui-rounded, sans-serif; font-weight: 600; line-heig
 .turn-18 h2 { margin-top: 0; }
 
 /* Pip's shop: a sticker for the postcard */
-.sticker-pick { border: 0; padding: 0; margin: 16px 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 8px; }
+.sticker-pick { border: 0; padding: 0; margin: 20px 0 0; }
 .sticker-pick legend { font-weight: 800; margin-bottom: 8px; }
 .sticker-choice { position: relative; min-height: 64px; display: grid; place-items: center; border: 3px solid var(--line); border-radius: 50%; aspect-ratio: 1; background: var(--card); cursor: pointer; }
 .sticker-choice input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
@@ -198,7 +228,7 @@ h1 { font-size: clamp(28px, 7vw, 40px); }
 .square { background: var(--sand); border-radius: 12%; }
 .square.on { background: #2E9D5B; }
 .square.on::after { background: #FBF6EA; inset: 36%; }
-.teens .board-tools { display: flex; align-items: center; gap: 10px; margin: 16px 0 10px; max-width: 520px; color: var(--soft); font-size: .9em; line-height: 1.25; }
+.teens .board-tools { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; max-width: 520px; color: var(--soft); font-size: .9em; line-height: 1.25; }
 .teens #board-zoom:not([hidden]) { display: inline-flex; align-items: center; gap: 6px; min-height: 46px; padding: 8px 10px; flex: none; }
 .teens #board-zoom svg { color: var(--sea); }
 .teens #board-map {
@@ -238,10 +268,10 @@ h1 { font-size: clamp(28px, 7vw, 40px); }
 /* Pip's growing world (kids.html, world.js): one canvas that doubles each step, the friends taking turns, the worlds kept on this device */
 .world { display: block; width: 100%; max-width: 520px; aspect-ratio: 1; height: auto; margin-top: 12px; border: 3px solid var(--line); border-radius: 10px; background: var(--paper); touch-action: manipulation; cursor: pointer; }
 .world:focus-visible { outline: 3px solid var(--sea); outline-offset: 3px; }
-.progress { margin-top: 10px; font-weight: 800; color: var(--soft); font-variant-numeric: tabular-nums; }
+.progress { margin-top: 8px; font-weight: 800; color: var(--soft); font-variant-numeric: tabular-nums; }
 .btn[hidden] { display: none; }
 .btn:disabled { opacity: 0.45; cursor: default; }
-.players { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; align-items: center; }
+.players { margin-top: 16px; }
 .player { --colour: var(--go); appearance: none; position: relative; width: 76px; height: 76px; display: grid; place-items: center; border: 4px solid var(--colour); border-radius: 50%; background: var(--card); cursor: pointer; padding: 10px; }
 .player .seed-cells { fill: var(--colour); width: 40px; }
 .player[aria-pressed="true"] { box-shadow: 0 0 0 4px var(--paper), 0 0 0 7px var(--ink); }
