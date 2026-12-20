@@ -269,3 +269,8 @@ html:has(.patrons) { scroll-padding-bottom: calc(86px + env(safe-area-inset-bott
 @media (forced-colors: active) {
   .patrons .p-bar a, .patrons .p-hero { border: 2px solid CanvasText; }
 }
+/* The Senate's pages: the language picker sits in the header next to the brand. */
+.s-language { display: inline-flex; align-items: center; gap: 4px; font-weight: 800; }
+.s-language[hidden] { display: none; }
+.s-language select { min-height: 44px; max-width: 11rem; border: 2px solid var(--ink); border-radius: 12px; background: var(--paper); color: var(--ink); font: inherit; padding-inline: 8px; }
+.senate .p-box ul { margin: 6px 0 0; padding-inline-start: 1.2em; line-height: 1.55; max-width: 68ch; }

@@ -5,6 +5,7 @@
 //                      <!-- stations -->  the roadmap's twelve stages (crossroads/roadmap.js)
 //                      <!-- people -->    Pip's heroes and the muses (crossroads/heroes.js, crossroads/muses.js)
 //   public/patrons.html and public/patron-<seat>.html, whole pages: a page for each seat's patron (public/patrons.js)
+//   public/senate.html and public/senator-<seat>.html, whole pages: the Senate and each seat's senator (public/senate.js)
 // Run after changing any of them:  node scripts/community-demo.mjs   (test/heroes.test.js fails when a page is older.)
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -12,6 +13,7 @@ import { siteMenu } from './site-menu.mjs';
 import { SEATS } from '../public/governance.js';
 import { ROOMS } from '../public/rooms.js';
 import { PATRONS } from '../public/patrons.js';
+import { SENATE_WORDS, senateParts, senatorParts, senatorFile, toHtml } from '../public/senate.js';
 import { STAGES, labelsFor } from '../crossroads/roadmap.js';
 import { HEROES } from '../crossroads/heroes.js';
 import { MUSES } from '../crossroads/muses.js';
@@ -31,6 +33,7 @@ function headers(page) {
       <summary>More links</summary>
       <nav class="tw:grid tw:grid-cols-2 tw:md:grid-cols-4 tw:gap-2" aria-label="The community">
         <a href="community.html${query}">Community</a>
+        <a href="senate.html${query}">🏛️ Senate</a>
         <a href="patrons.html${query}">🏛️ Patrons</a>
         <a href="${PIP}/map.html#${large ? 'seniors' : 'adults'}" rel="noreferrer">🗺️ Pip’s map</a>
         <a href="${roadmap}/roadmap.html" rel="noreferrer">Roadmap</a>
@@ -56,13 +59,13 @@ ${SEATS.map((seat, i) => {
         <p class="f-who">Beep <small>· the other side</small><span class="f-tag">AI · demo</span></p>
         <p>${esc(room.other)}</p>
       </div></article>
-      <p class="room-returns">${seat.key === 'games' ? '<a href="index.html#games">Pip’s games</a> <a href="index.html#gallery">Mosaic gallery</a> ' : ''}<a href="dao.html#senate-${seat.key}">Senate seat ${i + 1}</a> <a href="wiki.html#field-${seat.key}">${esc(seat.name)} in the guide</a> ${seat.key === 'music' ? '<a href="community.html#proposal">Try a note you can see</a> ' : ''}<a href="#rooms">All rooms</a> <a href="wiki.html#seats">Senate seats</a></p>
+      <p class="room-returns">${seat.key === 'games' ? '<a href="index.html#games">Pip’s games</a> <a href="index.html#gallery">Mosaic gallery</a> ' : ''}<a href="dao.html#senate-${seat.key}">Senate seat ${i + 1}</a> <a href="${senatorFile(seat.key)}">The senator’s page</a> <a href="wiki.html#field-${seat.key}">${esc(seat.name)} in the guide</a> ${seat.key === 'music' ? '<a href="community.html#proposal">Try a note you can see</a> ' : ''}<a href="#rooms">All rooms</a> <a href="wiki.html#seats">Senate seats</a></p>
     </details></li>`;
 }).join('\n')}
   </ol>`;
 
 const seats = () => `        <table class="w-seats"><tr><th scope="col">Field room</th><th scope="col">Senate</th><th scope="col">Patron</th></tr>
-${SEATS.map((seat, i) => `          <tr id="field-${seat.key}" tabindex="-1"><th scope="row"><span aria-hidden="true">${ROOMS[seat.key].icon}</span> <a href="forum.html#room-${seat.key}" aria-label="Talk about ${esc(seat.name)}">${esc(seat.name)}</a></th><td><a href="dao.html#senate-${seat.key}" aria-label="Seat ${i + 1} in the Senate · ${esc(seat.name)}">Seat ${i + 1}</a></td><td>${seat.patron ? `<a href="patron-${seat.key}.html">${esc(seat.patron)}</a>` : '—'}</td></tr>`).join('\n')}
+${SEATS.map((seat, i) => `          <tr id="field-${seat.key}" tabindex="-1"><th scope="row"><span aria-hidden="true">${ROOMS[seat.key].icon}</span> <a href="forum.html#room-${seat.key}" aria-label="Talk about ${esc(seat.name)}">${esc(seat.name)}</a></th><td><a href="dao.html#senate-${seat.key}" aria-label="Seat ${i + 1} in the Senate · ${esc(seat.name)}">Seat ${i + 1}</a> · <a href="${senatorFile(seat.key)}" aria-label="The senator for ${esc(seat.name)}">senator</a></td><td>${seat.patron ? `<a href="patron-${seat.key}.html">${esc(seat.patron)}</a>` : '—'}</td></tr>`).join('\n')}
         </table>`;
 
 const labels = labelsFor();
@@ -146,7 +149,7 @@ const patronPage = (p) => `<!doctype html>
     <details class="demo-more">
       <summary>More links</summary>
       <nav class="demo-tabs" aria-label="The community">
-      <a href="community.html">Community</a><a href="forum.html">💬 Forum</a><a href="wiki.html">📖 Guide</a><a href="patrons.html"${p.title.startsWith('The patrons') ? ' aria-current="page"' : ''}>🏛️ Patrons</a>
+      <a href="community.html">Community</a><a href="forum.html">💬 Forum</a><a href="wiki.html">📖 Guide</a><a href="senate.html">🏛️ Senate</a><a href="patrons.html"${p.title.startsWith('The patrons') ? ' aria-current="page"' : ''}>🏛️ Patrons</a>
       <a class="views-regular" href="${PIP}/map.html#adults" rel="noreferrer">🗺️ Pip’s map</a>
       <a class="views-large" href="${PIP}/map.html#seniors" rel="noreferrer">🗺️ Pip’s map</a>
       <a class="views-regular" href="https://raven.gameoflife.digital/" rel="noreferrer">Project map</a>
@@ -217,6 +220,70 @@ const onePatron = (seat, i) => {
   });
 };
 
+// The Senate's pages: the chamber and one page for each seat's senator. The same parts as senate-page.js draws in the
+// reader's language (public/senate.js), here in English, so the pages work with no script.
+/** @param {{ title: string, description: string, seat?: string, body: string }} p */
+const senatePage = (p) => `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title>${esc(p.title)}</title>
+<meta name="description" content="${esc(p.description)}">
+<meta name="author" content="R.P.T.P">
+<meta name="theme-color" content="#1F5FA8">
+<link rel="icon" href="icons/favicon-32.png" type="image/png">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="views.css">
+<link rel="stylesheet" href="demo.css">
+</head>
+<!-- Written by node scripts/community-demo.mjs from public/senate.js and public/governance.js: do not edit by hand. -->
+<body class="demo-body"${p.seat ? ` data-seat="${p.seat}"` : ''}>
+<main class="demo patrons senate">
+  <header class="demo-top">
+    <a class="demo-brand" href="./"><img src="wolf.svg" alt="" width="40" height="40"> PIP the Bot LLM</a>
+    <label class="s-language" hidden><span aria-hidden="true">🌐</span> <select id="senate-language" aria-label="Language"></select></label>
+    <details class="demo-more">
+      <summary>More links</summary>
+      <nav class="demo-tabs" aria-label="The community">
+      <a href="community.html">Community</a><a href="forum.html">💬 Forum</a><a href="wiki.html">📖 Guide</a><a href="senate.html"${p.seat ? '' : ' aria-current="page"'}>🏛️ Senate</a><a href="patrons.html">🏛️ Patrons</a><a href="dao.html">DAO</a>
+      <a class="views-regular" href="${PIP}/map.html#adults" rel="noreferrer">🗺️ Pip’s map</a>
+      <a class="views-large" href="${PIP}/map.html#seniors" rel="noreferrer">🗺️ Pip’s map</a>
+      <a class="views-regular" href="https://raven.gameoflife.digital/roadmap.html" rel="noreferrer">Roadmap</a>
+      <a class="views-large" href="https://crypto.gameoflife.digital/roadmap.html" rel="noreferrer">Roadmap</a>
+      </nav>
+    </details>
+  </header>
+  <div id="senate-main">
+${p.body}
+  </div>
+  <footer class="demo-foot">
+    <p id="senate-foot">${esc(SENATE_WORDS.footer)}</p>
+    <p class="codes-sign"><img class="wolf" src="wolf.svg" width="44" height="44" alt="A wolf’s head drawn in square cells, R.P.T.P’s mark"> R.P.T.P 🙏❤️</p>
+  </footer>
+</main>
+${views('guide')}
+<script type="module" src="turn.js"></script>
+<script type="module" src="senate-page.js"></script>
+</body>
+</html>
+`;
+/** @param {import('../public/senate.js').Part[]} parts */
+const body = (parts) => parts.map((part) => `  ${toHtml(part)}`).join('\n');
+const senateIndex = () => senatePage({
+  title: 'The Senate · PIP the Bot LLM',
+  description: `The DAO's Senate: ${SEATS.length} seats, one for each field of human life. Each seat has a senator's page with its forum room and its place in the wiki.`,
+  body: body(senateParts()),
+});
+/** @param {(typeof SEATS)[number]} seat */
+const oneSenator = (seat) => senatePage({
+  seat: seat.key,
+  title: `${seat.name} · Senator · PIP the Bot LLM`,
+  description: `The Senate's seat for ${seat.name}: what its senator does, how to stand, and where the field talks.`,
+  body: body(senatorParts(seat.key)),
+});
+
 /** Put `body` between <!-- name... --> and <!-- /name --> in `html`. @param {string} html @param {string} name @param {string} body */
 function fill(html, name, body) {
   const open = html.indexOf(`<!-- ${name}:`), close = html.indexOf(`<!-- /${name} -->`);
@@ -248,9 +315,11 @@ ${rules.join(',\n')} { display: block; }
     'support.html': fill(read('support.html'), 'views', views('support')),
     'patrons.html': patronIndex(),
     ...Object.fromEntries(withPatron.map((seat, i) => [`patron-${seat.key}.html`, onePatron(seat, i)])),
+    'senate.html': senateIndex(),
+    ...Object.fromEntries(SEATS.map((seat) => [senatorFile(seat.key), oneSenator(seat)])),
   };
 }
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   for (const [name, html] of Object.entries(demos())) writeFileSync(new URL(`../public/${name}`, import.meta.url), html);
-  console.log('public/forum.html and public/wiki.html filled; the patrons\' pages written.');
+  console.log('public/forum.html and public/wiki.html filled; the patrons\' and the Senate\'s pages written.');
 }
