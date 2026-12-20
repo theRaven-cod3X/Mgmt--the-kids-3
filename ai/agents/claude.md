@@ -227,3 +227,16 @@ generator writes it as static English, and `senate-page.js` draws the same tree 
 DAO hub seat and its patron; the live Discourse/MediaWiki addresses take over when `COMMUNITY_OPEN` turns true.
 All 35 sentences and the 27 seat names are in every language (`SENATE_WORDS` is listed by `scripts/untranslated.mjs`).
 Every seat shows as open: the Founder steers until 25 April 2030. Machine translations, worth a native read.
+
+## 20 December 2026: rewards, the contracts panel and the rewards contract
+
+The owner asked for validator rewards (5% a year from the treasury), a lasting source after that, Ethereum-like fees,
+paid "proof of work" for training Pip, testnet contracts and better back-office controls. I wrote
+`docs/REWARDS-PROPOSAL.md`; the owner chose option A, *treasury now, inflation later*. The Charter (IX, X),
+TOKENOMICS, `public/economy.js` (inflation 0), the genesis `x/mint` (0) and the token contract's default (0) follow
+it; DAO book edition ee59ba6bcae8. Inflation stays one number (audit D3), set by the Assembly from the handover.
+`contracts/dukat-rewards` tries the rules on Neutron's testnet. `GET /api/office/contracts` and the office's
+Contracts panel read one block of the contracts, read-only, and warn when the Charter is broken. Finding: Leap's
+MetaMask Cosmos Snap (0.1.21) signs Amino and Direct but overwrites `chain_id` in ADR-036 documents, so it cannot sign
+our plain-message proofs. Open: MetaMask for transactions (the Snap, or `cosmos/evm` on our own chain), the senators'
+pages (another thread), Firebase, and an outside audit before anything is worth money.
