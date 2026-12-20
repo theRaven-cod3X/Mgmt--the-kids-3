@@ -3,41 +3,96 @@ import { CAP, createPreview, population } from './life.js';
 import { t } from './i18n.js';
 
 const SIZE = 8;
+const PATTERNS = {
+  pip: {
+    label: 'Pip the Bot',
+    rows: [
+      '01000010',
+      '00100100',
+      '01111110',
+      '01011010',
+      '01111110',
+      '00100100',
+      '01000010',
+      '00000000',
+    ],
+  },
+  still: {
+    label: 'Still life',
+    rows: [
+      '00000000',
+      '00000000',
+      '00000000',
+      '00011000',
+      '00011000',
+      '00000000',
+      '00000000',
+      '00000000',
+    ],
+  },
+  glider: {
+    label: 'Glider on the loose',
+    rows: [
+      '00000000',
+      '00000000',
+      '00010000',
+      '00001000',
+      '00111000',
+      '00000000',
+      '00000000',
+      '00000000',
+    ],
+  },
+};
+
+/** @typedef {keyof typeof PATTERNS} Pattern */
+/** @param {Pattern} pattern */
+const patternCells = (pattern) => Uint8Array.from(PATTERNS[pattern].rows.join(''), Number);
+
 export class PracticeRound {
-  drawing = Uint8Array.from([
-    '01000010',
-    '00100100',
-    '01111110',
-    '01011010',
-    '01111110',
-    '00100100',
-    '01000010',
-    '00000000',
-  ].join(''), Number);
+  drawing = patternCells('pip');
+  /** @type {Pattern | null} */
+  pattern = 'pip';
+  cursor = 0;
+  predictAgain = false;
   /** @type {boolean | null} */
   guess = null;
   /** @type {ReturnType<typeof createPreview> | null} */
   run = null;
 
-  /** @param {number | 'erase' | 'random'} change */
+  /** @param {number | 'erase' | 'random' | Pattern} change */
   edit(change) {
-    if (this.run) return;
+    if (this.run || change === this.pattern) return;
+    this.pattern = null;
     if (change === 'erase') this.drawing.fill(0);
     else if (change === 'random') this.drawing = this.drawing.map(() => Number(Math.random() < 0.3));
-    else this.drawing[change] ^= 1;
+    else if (typeof change === 'number') this.drawing[change] ^= 1;
+    else {
+      this.drawing = patternCells(change);
+      this.pattern = change;
+    }
+    this.predictAgain ||= this.guess !== null;
     this.guess = null;
   }
   /** @param {boolean} lives */
   predict(lives) {
-    if (!this.run) this.guess = this.guess === lives ? null : lives;
+    if (!this.run) {
+      this.guess = this.guess === lives ? null : lives;
+      this.predictAgain = false;
+    }
   }
   play() {
     if (this.guess !== null && !this.run) this.run = createPreview(this.drawing, SIZE, CAP);
     return this.run;
   }
+  finish() {
+    const run = this.run;
+    if (run) while (!run.done) run.tick();
+  }
   retry() {
     this.run = null;
     this.guess = null;
+    this.predictAgain = false;
   }
 }
 
@@ -60,7 +115,7 @@ function element(tag, style, text = '') {
 export function mountPractice(host, { choose, create, home }, round = new PracticeRound()) {
   const events = new AbortController();
   const { signal } = events;
-  let cursor = 0, timer = 0;
+  let timer = 0;
   /** @param {string} label @param {() => void} action @param {string} [style] */
   function button(label, action, style = 'btn') {
     const node = element('button', style, label);
@@ -73,26 +128,49 @@ export function mountPractice(host, { choose, create, home }, round = new Practi
   const header = element('header', 'practice-heading');
   header.append(element('h1', '', t('Practice')), element('p', 'soft', t('Nothing is saved.')));
   const picture = element('div', 'practice-picture');
+  const instruction = element('p', 'practice-instruction', t('Draw on the {n} by {n} square', { n: SIZE }));
+  instruction.id = 'practice-draw';
+  const presets = element('div', 'practice-presets');
+  presets.setAttribute('role', 'group');
+  presets.setAttribute('aria-labelledby', instruction.id);
+  const patternButtons = (/** @type {Pattern[]} */ (Object.keys(PATTERNS))).map((pattern) => {
+    const preset = button('', () => { round.edit(pattern); paint(); }, 'btn practice-preset');
+    const preview = element('span', 'practice-preview');
+    preview.setAttribute('aria-hidden', 'true');
+    patternCells(pattern).forEach((value, i) => {
+      if (!value) return;
+      const cell = element('span', '');
+      cell.style.gridColumn = String(i % SIZE + 1);
+      cell.style.gridRow = String(Math.floor(i / SIZE) + 1);
+      preview.append(cell);
+    });
+    preset.append(preview, element('span', '', t(PATTERNS[pattern].label)));
+    presets.append(preset);
+    return { preset, pattern };
+  });
   const board = element('div', 'practice-board');
   board.dir = 'ltr'; // The arrow keys follow the drawing, even when the words read right to left.
   board.setAttribute('role', 'group');
   const name = t('{n} by {n} drawing board', { n: SIZE });
-  const hint = t('Arrow keys move, Space switches a square.');
+  const hint = element('p', 'sr-only', t('Arrow keys move, Space switches a square.'));
+  hint.id = 'practice-keys';
   const cells = Array.from(round.drawing, (_, i) => {
     const square = button('', () => { move(i); round.edit(i); paint(); }, 'practice-cell');
-    square.tabIndex = i === cursor ? 0 : -1;
+    square.tabIndex = i === round.cursor ? 0 : -1;
     square.setAttribute('aria-label', t('Row {r}, column {c}', { r: Math.floor(i / SIZE) + 1, c: i % SIZE + 1 }));
+    square.setAttribute('aria-describedby', hint.id);
     square.addEventListener('focus', () => move(i), { signal });
     board.append(square);
     return square;
   });
   /** @param {number} index */
   function move(index) {
-    cells[cursor].tabIndex = -1;
-    cursor = index;
-    cells[cursor].tabIndex = 0;
+    cells[round.cursor].tabIndex = -1;
+    round.cursor = index;
+    cells[index].tabIndex = 0;
   }
   board.addEventListener('keydown', (event) => {
+    const { cursor } = round;
     const col = cursor % SIZE, last = cells.length - 1;
     const positions = /** @type {Record<string, number>} */ ({
       ArrowLeft: col ? cursor - 1 : cursor, ArrowRight: col < SIZE - 1 ? cursor + 1 : cursor,
@@ -108,44 +186,52 @@ export function mountPractice(host, { choose, create, home }, round = new Practi
   const erase = button(t('Erase'), () => { round.edit('erase'); paint(); });
   const counter = element('p', 'practice-counter');
   tools.append(random, erase);
-  picture.append(board, tools);
+  picture.append(instruction, presets, hint, board, tools);
 
   const controls = element('div', 'practice-controls');
+  const prophecy = element('h2', '', t('Make your prophecy'));
+  prophecy.id = 'practice-prophecy';
   const choices = element('div', 'practice-choices');
   choices.setAttribute('role', 'group');
-  choices.setAttribute('aria-label', t('Your prophecy'));
+  choices.setAttribute('aria-labelledby', prophecy.id);
   const lives = button(t('Life continues'), () => { round.predict(true); paint(); });
   const dies = button(t('Life dies out'), () => { round.predict(false); paint(); });
   choices.append(lives, dies);
   const result = element('div', 'practice-result');
   result.setAttribute('role', 'status');
   result.setAttribute('aria-atomic', 'true');
-  const outcome = element('h2', '');
+  const outcome = element('p', 'practice-outcome');
   const prediction = element('p', '');
   result.append(outcome, prediction);
+  const runControls = element('div', 'practice-run');
   const play = button(t('Play'), () => {
     if (round.run) {
       window.clearTimeout(timer);
       round.retry();
       paint();
-      cells[cursor].focus();
+      cells[round.cursor].focus();
       return;
     }
     const run = round.play();
     if (!run) return;
     advance();
-    // On a short screen the drawing may have scrolled away while the player was deciding.
-    play.scrollIntoView({ block: 'end' });
   }, 'btn practice-play');
-  const instruction = element('p', 'practice-instruction', t('Draw on the {n} by {n} square', { n: SIZE }));
-  controls.append(instruction, result, choices, counter, play);
+  const skip = button(t('Skip to the end'), () => {
+    window.clearTimeout(timer);
+    round.finish();
+    paint();
+  });
+  runControls.append(play, skip);
+  const feedback = element('div', 'practice-feedback');
+  feedback.append(result, counter);
+  controls.append(prophecy, choices, runControls, feedback);
   const actions = element('div', 'practice-actions');
   actions.append(button(t('Choose player'), choose), button(t('New player'), create), button(t('Home'), home));
 
   function advance() {
     const run = round.run;
     if (run && (document.documentElement.matches('.calm, .slow') || matchMedia('(prefers-reduced-motion: reduce)').matches)) {
-      while (!run.done) run.tick();
+      round.finish();
     }
     paint();
     if (run && !run.done) timer = window.setTimeout(() => { run.tick(); advance(); }, 180);
@@ -154,24 +240,31 @@ export function mountPractice(host, { choose, create, home }, round = new Practi
   function paint() {
     const { run, guess, drawing } = round;
     const shown = run?.board ?? drawing;
-    board.setAttribute('aria-label', run ? name : name + '. ' + hint);
+    board.setAttribute('aria-label', name);
     cells.forEach((cell, i) => {
       cell.disabled = !!run;
       cell.setAttribute('aria-pressed', String(!!shown[i]));
     });
-    instruction.hidden = choices.hidden = tools.hidden = !!run;
+    for (const { preset, pattern } of patternButtons) {
+      preset.disabled = !!run;
+      preset.setAttribute('aria-pressed', String(round.pattern === pattern));
+    }
+    random.disabled = erase.disabled = lives.disabled = dies.disabled = !!run;
     lives.setAttribute('aria-pressed', String(guess === true));
     dies.setAttribute('aria-pressed', String(guess === false));
     play.disabled = guess === null;
     play.textContent = run ? (run.done ? t('Back to drawing') : t('Stop')) : t('Play');
+    const skipping = !!run && !run.done;
+    if (!skipping && document.activeElement === skip) play.focus({ preventScroll: true });
+    skip.hidden = !skipping;
     counter.textContent = t('Generation {g}: {n} cells alive.', { g: run?.gen ?? 0, n: population(shown) });
-    const message = !run ? t('Make your prophecy') : !run.done ? t('Watching it play out')
+    const message = !run ? '' : !run.done ? t('Watching it play out')
       : run.alive ? t('Life continues') : t('Life dies out');
-    if (outcome.textContent !== message) {
-      outcome.textContent = message;
-      prediction.textContent = run ? (run.alive === guess ? t('Yes, you’re right.') + ' ' : '') +
-        (guess ? t('Your prophecy: life on the board goes on.') : t('Your prophecy: every cell will be gone.')) : '';
-    }
+    const detail = run ? (run.done && run.alive === guess ? t('Yes, you’re right.') + ' ' : '') +
+      (guess ? t('Your prophecy: life on the board goes on.') : t('Your prophecy: every cell will be gone.'))
+      : round.predictAgain ? t('Make your prophecy first.') : '';
+    if (outcome.textContent !== message) outcome.textContent = message;
+    if (prediction.textContent !== detail) prediction.textContent = detail;
   }
 
   advance();

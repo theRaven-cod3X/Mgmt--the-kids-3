@@ -71,6 +71,34 @@ test('stopping and retrying restores the drawing without carrying over the answe
   assert.deepEqual(new PracticeRound().drawing, initial);
 });
 
+test('starter patterns stay editable and fast-forward uses the same generation rules', () => {
+  const round = new PracticeRound();
+  const pip = round.drawing.slice();
+  round.edit('glider');
+  assert.equal(population(round.drawing), 5);
+  round.predict(true);
+  round.edit('glider');
+  assert.equal(round.guess, true, 'selecting the same pattern keeps the prediction');
+  round.edit('still');
+  assert.equal(round.guess, null, 'switching patterns clears the prediction');
+  assert.equal(round.predictAgain, true);
+  assert.equal(population(round.drawing), 4);
+  round.predict(false);
+  const run = round.play();
+  round.edit('pip');
+  assert.equal(round.pattern, 'still', 'a running board cannot be replaced');
+  assert.equal(run.alive, null);
+  round.finish();
+  assert.equal(run.alive, true);
+  assert.ok(run.done);
+  assert.deepEqual(run.board, round.drawing, 'the block holds its shape');
+  round.retry();
+  round.edit(27);
+  assert.equal(round.pattern, null);
+  round.edit('pip');
+  assert.deepEqual(round.drawing, pip);
+});
+
 test('practice has no profile, persistence or network dependencies', () => {
   const source = readFileSync(new URL('../public/practice.js', import.meta.url), 'utf8');
   assert.deepEqual([...source.matchAll(/from '([^']+)'/g)].map((m) => m[1]), ['./life.js', './i18n.js']);

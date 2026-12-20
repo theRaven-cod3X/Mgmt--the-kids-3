@@ -85,6 +85,13 @@ export function installTips({ holdMs = 450, lingerMs = 2600 } = {}) {
   /** @type {number[]} */
   let from = [];
   let byHold = false;
+  /** @param {Element} target @param {boolean} visible */
+  const describe = (target, visible) => {
+    const ids = (target.getAttribute('aria-describedby') || '').split(/\s+/).filter(id => id && id !== tip.id);
+    if (visible) ids.push(tip.id);
+    if (ids.length) target.setAttribute('aria-describedby', ids.join(' '));
+    else target.removeAttribute('aria-describedby');
+  };
   /** @param {Element} target */
   const show = (target) => {
     const text = target.getAttribute('data-tip');
@@ -93,13 +100,13 @@ export function installTips({ holdMs = 450, lingerMs = 2600 } = {}) {
     const host = target.closest('dialog[open]') || document.body;
     if (tip.parentNode !== host) host.append(tip);
     clearTimeout(hideTimer);
-    if (owner && owner !== target) owner.removeAttribute('aria-describedby');
+    if (owner && owner !== target) describe(owner, false);
     owner = target; tip.textContent = text; tip.hidden = false;
-    target.setAttribute('aria-describedby', 'tip');
+    describe(target, true);
     tip.style.maxWidth = `${Math.min(280, screenBox().width - 16)}px`;
     put(tip, target.getBoundingClientRect(), { gap: 12 });
   };
-  const hide = () => { clearTimeout(hideTimer); if (owner) owner.removeAttribute('aria-describedby'); owner = null; byHold = false; tip.hidden = true; };
+  const hide = () => { clearTimeout(hideTimer); if (owner) describe(owner, false); owner = null; byHold = false; tip.hidden = true; };
   /** @param {EventTarget | null} node @param {string} [selector] @returns {Element | null} */
   const tipped = (node, selector = '[data-tip]') => (node && /** @type {Element} */ (node).closest ? /** @type {Element} */ (node).closest(selector) : null);
 
