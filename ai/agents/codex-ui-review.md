@@ -99,3 +99,10 @@ The local survey covers 80 HTML documents, both idea boxes, the two youth commun
 | Test | `scripts/check-languages.cjs` around 73 still expects the retired larger-print Raven hostname. | Assert the approved crypto subdomain and retain the standard Raven check. |
 
 Exercise keyboard, normal and reduced motion, narrow and wide layouts, both colour schemes, translations and shared-device handoffs. A simulated phone does not establish hardware or screen-reader support.
+
+Additional presentation finding during the invitation walkthrough. The old
+Invite panel included the latest local board beside its QR even if the board
+had never been published. Its Copy link action also included the player's
+score. The new ticket uses the URL alone for the clipboard and QR, with a
+separate score disclosure. Only a published, non-versus mosaic is eligible
+for the optional preview. No change to publication, game IDs or the server.
