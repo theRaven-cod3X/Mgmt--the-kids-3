@@ -14,44 +14,61 @@
 <link rel="stylesheet" href="demo-topics.css">
 </head>
 <body class="demo-body" id="seniors">
+<a class="demo-skip" href="#browse">Skip to forum topics</a>
 <main class="demo" id="forum">
+<!-- header: written by node scripts/community-demo.mjs -->
   <header class="demo-top views-regular">
     <a class="demo-brand" href="./"><img src="wolf.svg" alt="" width="40" height="40"> PIP the Bot LLM</a>
-    <nav class="demo-tabs" aria-label="The community">
-      <a href="index.html#games">Pip’s games</a><a href="community.html">Community</a><a href="dao.html">DAO</a><a href="forum.html" aria-current="page">💬 Forum</a><a href="wiki.html">📖 Guide</a><a href="patrons.html">🏛️ Patrons</a><a href="https://malign.io/map.html#adults" rel="noreferrer">🗺️ Pip’s map</a><a href="https://raven.gameoflife.digital/#community" rel="noreferrer">Raven map</a><a href="https://raven.gameoflife.digital/roadmap.html" rel="noreferrer">Roadmap</a>
-    </nav>
+    <details class="demo-more">
+      <summary>More links</summary>
+      <nav class="tw:grid tw:grid-cols-2 tw:md:grid-cols-4 tw:gap-2" aria-label="The community">
+        <a href="community.html">Community</a>
+        <a href="patrons.html">🏛️ Patrons</a>
+        <a href="https://malign.io/map.html#adults" rel="noreferrer">🗺️ Pip’s map</a>
+        <a href="https://raven.gameoflife.digital/roadmap.html" rel="noreferrer">Roadmap</a>
+      </nav>
+    </details>
+    <nav class="pip-sites tw:grid tw:grid-cols-3 tw:sm:grid-cols-6 tw:gap-1" aria-label="Pip’s places"><a href="index.html#games"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h12l2 3 2 9-3 1-4-4H9l-4 4-3-1 2-9z M6 11h4m-2-2v4m7-3h.1m2 2h.1"/></svg><span>Games</span></a><a href="dao.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l9-6 9 6H3zm3 3v6m6-6v6m6-6v6M3 21h18"/></svg><span>DAO</span></a><a href="dao.html#wallet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7l13-4v4M5 7h15v13H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2m15 5h-5a2.5 2.5 0 0 0 0 5h5"/></svg><span>Wallet</span></a><a href="forum.html" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v13H9l-5 4zm4 5h8m-8 4h5"/></svg><span>Forum</span></a><a href="wiki.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg><span>Wiki</span></a><a href="https://raven.gameoflife.digital/#community" rel="noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M16 8l-2.5 5.5L8 16l2.5-5.5z"/></svg><span>Raven</span></a></nav>
   </header>
   <header class="demo-top views-large">
     <a class="demo-brand" href="./?slow=1"><img src="wolf.svg" alt="" width="40" height="40"> PIP the Bot LLM</a>
-    <nav class="demo-tabs" aria-label="The community">
-      <a href="index.html?slow=1#games">Pip’s games</a><a href="community.html?slow=1">Community</a><a href="dao.html?slow=1">DAO</a><a href="forum.html?slow=1#seniors" aria-current="page">💬 Forum</a><a href="wiki.html?slow=1#seniors">📖 Guide</a><a href="patrons.html?slow=1">🏛️ Patrons</a><a href="https://malign.io/map.html#seniors" rel="noreferrer">🗺️ Pip’s map</a><a href="https://crypto.gameoflife.digital/#community" rel="noreferrer">Raven map</a><a href="https://crypto.gameoflife.digital/roadmap.html" rel="noreferrer">Roadmap</a>
-    </nav>
+    <details class="demo-more">
+      <summary>More links</summary>
+      <nav class="tw:grid tw:grid-cols-2 tw:md:grid-cols-4 tw:gap-2" aria-label="The community">
+        <a href="community.html?slow=1">Community</a>
+        <a href="patrons.html?slow=1">🏛️ Patrons</a>
+        <a href="https://malign.io/map.html#seniors" rel="noreferrer">🗺️ Pip’s map</a>
+        <a href="https://crypto.gameoflife.digital/roadmap.html" rel="noreferrer">Roadmap</a>
+      </nav>
+    </details>
+    <nav class="pip-sites tw:grid tw:grid-cols-3 tw:sm:grid-cols-6 tw:gap-1" aria-label="Pip’s places"><a href="index.html?slow=1#games"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h12l2 3 2 9-3 1-4-4H9l-4 4-3-1 2-9z M6 11h4m-2-2v4m7-3h.1m2 2h.1"/></svg><span>Games</span></a><a href="dao.html?slow=1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l9-6 9 6H3zm3 3v6m6-6v6m6-6v6M3 21h18"/></svg><span>DAO</span></a><a href="dao.html?slow=1#wallet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7l13-4v4M5 7h15v13H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2m15 5h-5a2.5 2.5 0 0 0 0 5h5"/></svg><span>Wallet</span></a><a href="forum.html?slow=1#seniors" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v13H9l-5 4zm4 5h8m-8 4h5"/></svg><span>Forum</span></a><a href="wiki.html?slow=1#seniors"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg><span>Wiki</span></a><a href="https://crypto.gameoflife.digital/#community" rel="noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M16 8l-2.5 5.5L8 16l2.5-5.5z"/></svg><span>Raven</span></a></nav>
   </header>
+<!-- /header -->
   <p class="demo-banner"><b>Demo.</b> Read-only for adults, 18 and over. Pip and Beep are fictional. No account or post is needed. <a href="community.html#proposal">Try a sample proposal</a>.</p>
   <h1>The forum</h1>
-  <p class="soft">Pick a room and compare Pip’s question with Beep’s reply. Which point would you check first?</p>
-  <nav class="f-ages" aria-label="Who the rooms are for">
-    <a href="#adults">🎮 Adults, 18+</a><a href="#youngsters">🔧 Youngsters, 13 to 17</a><a href="#kids">🌱 Kids, under 13</a>
+  <nav id="browse" class="f-ages tw:grid tw:grid-cols-2 tw:md:grid-cols-4 tw:gap-2" aria-label="Browse the forum" tabindex="-1">
+    <a href="#adults">🎮 Adults, 18+</a><a href="#rooms">Field rooms</a><a href="#youngsters">🔧 Youngsters, 13 to 17</a><a href="#kids">🌱 Kids, under 13</a>
   </nav>
+  <p class="soft">Pick a room and compare Pip’s question with Beep’s reply. Which point would you check first?</p>
 
   <section id="adults" aria-labelledby="adults-title">
   <h2 id="adults-title" class="f-age-title">🎮 Adults, 18 and over</h2>
   <p class="soft">These sample topics show how a discussion could begin. Posting is closed.</p>
 
   <h2>Categories</h2>
-  <ul class="f-cats">
-    <li class="f-cat-news"><b>📣 News</b><small>What changed, and what comes next</small></li>
-    <li class="f-cat-game"><b>🎲 The game</b><small>Rules, prophecies, worlds and Beep</small></li>
-    <li class="f-cat-places"><b>🪐 Pip's places</b><small>The crossroads, the garden, the workshop, the shop</small></li>
-    <li class="f-cat-dao"><b>🏛️ The DAO and the Charter</b><small>One member, one vote; the Senate; the dukát</small></li>
-    <li class="f-cat-ideas"><b>💡 Ideas and polls</b><small>How the community shapes the game</small></li>
-    <li class="f-cat-help"><b>🛟 Help</b><small>Your player, your PIN, your device</small></li>
+  <ul class="f-cats tw:grid tw:grid-cols-1 tw:sm:grid-cols-2 tw:lg:grid-cols-3 tw:gap-3">
+    <li class="f-cat-news"><a href="#topic-news"><b>📣 News</b><small>What changed, and what comes next</small></a></li>
+    <li class="f-cat-game"><a href="#topic-game"><b>🎲 The game</b><small>Rules, prophecies, worlds and Beep</small></a></li>
+    <li class="f-cat-places"><a href="#topic-places"><b>🪐 Pip's places</b><small>The crossroads, the garden, the workshop, the shop</small></a></li>
+    <li class="f-cat-dao"><a href="#topic-dao"><b>🏛️ The DAO and the Charter</b><small>One member, one vote; the Senate; the dukát</small></a></li>
+    <li class="f-cat-ideas"><a href="#topic-ideas"><b>💡 Ideas and polls</b><small>How the community shapes the game</small></a></li>
+    <li class="f-cat-help"><a href="#topic-help"><b>🛟 Help</b><small>Your player, your PIN, your device</small></a></li>
   </ul>
 
   <h2>Topics</h2>
-  <ol class="f-topics">
+  <ol class="f-topics tw:grid tw:grid-cols-1 tw:gap-3">
     <li><details class="f-topic" open>
-      <summary><b>📌 Welcome: what is PIP the Bot LLM?</b><small>📣 News · pinned</small><span class="f-replies">2<br><small>replies</small></span></summary>
+      <summary id="topic-news"><b>📌 Welcome: what is PIP the Bot LLM?</b><small>📣 News · pinned</small><span class="f-replies">2<br><small>replies</small></span></summary>
       <article class="f-post"><span class="f-face" aria-hidden="true">👻</span><div>
         <p class="f-who">Pip <small>· the game's narrator</small><span class="f-tag">demo</span></p>
         <p>Hello from Mars! PIP the Bot LLM is a game built on Conway's Game of Life: a board of squares where each square lives or dies by three simple rules. You draw a start, you make a prophecy (does life go on, or does it die out?), and then you watch the rules decide.</p>
@@ -72,7 +89,7 @@
     </details></li>
 
     <li><details class="f-topic">
-      <summary><b>How a game works, step by step</b><small>🎲 The game</small><span class="f-replies">3<br><small>replies</small></span></summary>
+      <summary id="topic-game"><b>How a game works, step by step</b><small>🎲 The game</small><span class="f-replies">3<br><small>replies</small></span></summary>
       <article class="f-post"><span class="f-face" aria-hidden="true">👻</span><div>
         <p class="f-who">Pip<span class="f-tag">demo</span></p>
         <ol><li>Draw on the small square, then on the bigger one. A shared game needs at least 3 living squares.</li>
@@ -96,7 +113,7 @@
     </details></li>
 
     <li><details class="f-topic">
-      <summary><b>Who's flying? Kids, teens, adults and seniors</b><small>🪐 Pip's places</small><span class="f-replies">1<br><small>reply</small></span></summary>
+      <summary id="topic-places"><b>Who's flying? Kids, teens, adults and seniors</b><small>🪐 Pip's places</small><span class="f-replies">1<br><small>reply</small></span></summary>
       <article class="f-post"><span class="f-face" aria-hidden="true">👻</span><div>
         <p class="f-who">Pip<span class="f-tag">demo</span></p>
         <p>Every one of my sites has a switch in its top bar: <b>🌱 Kids</b>, <b>🔧 Teens</b>, <b>🎮 Adults</b>, <b>🫖 Seniors</b>. Kids and teenagers go straight to their own places, and those places keep nothing and send nothing. Adults and seniors start on Mars, the crossroads (malign.io), where a grown-up picks their flight path. On a kids' page those two wear a padlock.</p>
@@ -109,7 +126,7 @@
     </details></li>
 
     <li><details class="f-topic">
-      <summary><b>The DAO in one page: one member, one vote, no veto</b><small>🏛️ The DAO and the Charter</small><span class="f-replies">2<br><small>replies</small></span></summary>
+      <summary id="topic-dao"><b>The DAO in one page: one member, one vote, no veto</b><small>🏛️ The DAO and the Charter</small><span class="f-replies">2<br><small>replies</small></span></summary>
       <article class="f-post"><span class="f-face" aria-hidden="true">👻</span><div>
         <p class="f-who">Pip<span class="f-tag">demo</span></p>
         <p>The DAO is the community that will run the game together. Its rules are the Charter, written as text and as code, and the two must always say the same. Some promises can never be changed by any vote (Part I):</p>
@@ -144,7 +161,7 @@
     </details></li>
 
     <li><details class="f-topic">
-      <summary><b>Privacy: what stays on your device</b><small>🛟 Help</small><span class="f-replies">1<br><small>reply</small></span></summary>
+      <summary id="topic-help"><b>Privacy: what stays on your device</b><small>🛟 Help</small><span class="f-replies">1<br><small>reply</small></span></summary>
       <article class="f-post"><span class="f-face" aria-hidden="true">👻</span><div>
         <p class="f-who">Pip<span class="f-tag">demo</span></p>
         <ul><li>Your player lives on your device, locked with a 4-digit PIN.</li>
@@ -167,7 +184,7 @@
     </details></li>
 
     <li><details class="f-topic">
-      <summary><b>How to bring an idea</b><small>💡 Ideas and polls</small><span class="f-replies">0<br><small>replies</small></span></summary>
+      <summary id="topic-ideas"><b>How to bring an idea</b><small>💡 Ideas and polls</small><span class="f-replies">0<br><small>replies</small></span></summary>
       <article class="f-post"><span class="f-face" aria-hidden="true">👻</span><div>
         <p class="f-who">Pip<span class="f-tag">demo</span></p>
         <p>Begin with one change and say who it helps. <a href="community.html#proposal">Follow a fictional question</a> from the music room to a human reviewer. A sample or a poll gives no authority to change the game. Privacy, children and fairness stay protected.</p>
@@ -178,8 +195,8 @@
   <h2 id="rooms">The field rooms</h2>
   <p class="soft">One room for each field of human life: the 27 seats of the DAO's Senate. The people of a field find each other here, and the field's senator listens. A room for one field still hears every side: Beep always brings the view not yet heard, and the forum's other voice does the same for real posts.</p>
 <!-- rooms: written by node scripts/community-demo.mjs from public/rooms.js and the Charter's seats -->
-  <nav class="f-jump" aria-label="Go to a room"><a href="#room-mathematics">➗ Mathematics</a><a href="#room-physics">🔭 Physics and astronomy</a><a href="#room-chemistry">⚗️ Chemistry and materials</a><a href="#room-life">🧬 Life sciences</a><a href="#room-earth">🌍 Earth, climate and environment</a><a href="#room-medicine">🩺 Medicine and health</a><a href="#room-computing">🤖 Computing and artificial intelligence</a><a href="#room-engineering">🛠️ Engineering and technology</a><a href="#room-economics">⚖️ Economics and work</a><a href="#room-law">🏛️ Law and justice</a><a href="#room-politics">🗳️ Politics and public service</a><a href="#room-mind">🧠 Psychology and the mind</a><a href="#room-society">👥 Society and anthropology</a><a href="#room-education">🎒 Education and teaching</a><a href="#room-philosophy">🦉 Philosophy and ethics</a><a href="#room-history">📜 History and heritage</a><a href="#room-languages">🗣️ Languages and translation</a><a href="#room-beliefs">🕊️ Faiths and beliefs</a><a href="#room-literature">📖 Literature and poetry</a><a href="#room-visual">🎨 Visual arts</a><a href="#room-music">🎵 Music</a><a href="#room-stage">🎭 Stage, film and dance</a><a href="#room-architecture">📐 Architecture and design</a><a href="#room-games">🏅 Games and sport</a><a href="#room-food">🌾 Food, farming and crafts</a><a href="#room-media">📰 Journalism and media</a><a href="#room-future">🧒 Children and future generations</a></nav>
-  <ol class="f-topics f-rooms">
+  <nav class="f-jump tw:grid tw:grid-cols-2 tw:md:grid-cols-3 tw:gap-2" aria-label="Go to a room"><a href="#room-mathematics">➗ Mathematics</a><a href="#room-physics">🔭 Physics and astronomy</a><a href="#room-chemistry">⚗️ Chemistry and materials</a><a href="#room-life">🧬 Life sciences</a><a href="#room-earth">🌍 Earth, climate and environment</a><a href="#room-medicine">🩺 Medicine and health</a><a href="#room-computing">🤖 Computing and artificial intelligence</a><a href="#room-engineering">🛠️ Engineering and technology</a><a href="#room-economics">⚖️ Economics and work</a><a href="#room-law">🏛️ Law and justice</a><a href="#room-politics">🗳️ Politics and public service</a><a href="#room-mind">🧠 Psychology and the mind</a><a href="#room-society">👥 Society and anthropology</a><a href="#room-education">🎒 Education and teaching</a><a href="#room-philosophy">🦉 Philosophy and ethics</a><a href="#room-history">📜 History and heritage</a><a href="#room-languages">🗣️ Languages and translation</a><a href="#room-beliefs">🕊️ Faiths and beliefs</a><a href="#room-literature">📖 Literature and poetry</a><a href="#room-visual">🎨 Visual arts</a><a href="#room-music">🎵 Music</a><a href="#room-stage">🎭 Stage, film and dance</a><a href="#room-architecture">📐 Architecture and design</a><a href="#room-games">🏅 Games and sport</a><a href="#room-food">🌾 Food, farming and crafts</a><a href="#room-media">📰 Journalism and media</a><a href="#room-future">🧒 Children and future generations</a></nav>
+  <ol class="f-topics f-rooms tw:grid tw:grid-cols-1 tw:gap-3">
     <li id="room-mathematics"><details class="f-topic">
       <summary><b>➗ Mathematics</b><small>Seat 1 of 27</small><span class="f-replies">1<br><small>reply</small></span></summary>
       <article class="f-post"><span class="f-face" aria-hidden="true">👻</span><div>
@@ -540,6 +557,7 @@
     <p>Demo content, written to explain the project. Pip and Beep are the game's characters, not people. No discussion is collected here.</p>
     <p class="codes-sign"><img class="wolf" src="wolf.svg" width="44" height="44" alt="A wolf’s head drawn in square cells, R.P.T.P’s mark"> R.P.T.P 🙏❤️</p>
   </footer>
+  <a class="demo-back" href="#browse">Forum ↑</a>
 </main>
 <!-- views: written by node scripts/community-demo.mjs: the view switch, kids, teens, adults, seniors -->
 <nav class="views demo-views" aria-label="Choose a view">
@@ -553,8 +571,15 @@
       <li class="views-age view-choice" data-mode="0"><span aria-hidden="true">🎮</span><b>Adults</b><small>18 and over</small>
         <a class="views-to" href="?slow=0" data-slow="0">Standard text</a>
         <a class="views-to" href="?slow=0#forum" data-slow="0" data-section="forum">Standard text</a>
+        <a class="views-to" href="?slow=0#browse" data-slow="0" data-section="browse">Standard text</a>
         <a class="views-to" href="?slow=0#adults" data-slow="0" data-section="adults">Standard text</a>
         <a class="views-to" href="?slow=0#adults-title" data-slow="0" data-section="adults-title">Standard text</a>
+        <a class="views-to" href="?slow=0#topic-news" data-slow="0" data-section="topic-news">Standard text</a>
+        <a class="views-to" href="?slow=0#topic-game" data-slow="0" data-section="topic-game">Standard text</a>
+        <a class="views-to" href="?slow=0#topic-places" data-slow="0" data-section="topic-places">Standard text</a>
+        <a class="views-to" href="?slow=0#topic-dao" data-slow="0" data-section="topic-dao">Standard text</a>
+        <a class="views-to" href="?slow=0#topic-help" data-slow="0" data-section="topic-help">Standard text</a>
+        <a class="views-to" href="?slow=0#topic-ideas" data-slow="0" data-section="topic-ideas">Standard text</a>
         <a class="views-to" href="?slow=0#rooms" data-slow="0" data-section="rooms">Standard text</a>
         <a class="views-to" href="?slow=0#room-mathematics" data-slow="0" data-section="room-mathematics">Standard text</a>
         <a class="views-to" href="?slow=0#room-physics" data-slow="0" data-section="room-physics">Standard text</a>
@@ -591,8 +616,15 @@
       <li class="views-age view-choice" data-mode="1"><span aria-hidden="true">🫖</span><b>Seniors</b><small>bigger and slower</small>
         <a class="views-to" href="?slow=1#seniors" data-slow="1">Larger text</a>
         <a class="views-to" href="?slow=1#forum" data-slow="1" data-section="forum">Larger text</a>
+        <a class="views-to" href="?slow=1#browse" data-slow="1" data-section="browse">Larger text</a>
         <a class="views-to" href="?slow=1#adults" data-slow="1" data-section="adults">Larger text</a>
         <a class="views-to" href="?slow=1#adults-title" data-slow="1" data-section="adults-title">Larger text</a>
+        <a class="views-to" href="?slow=1#topic-news" data-slow="1" data-section="topic-news">Larger text</a>
+        <a class="views-to" href="?slow=1#topic-game" data-slow="1" data-section="topic-game">Larger text</a>
+        <a class="views-to" href="?slow=1#topic-places" data-slow="1" data-section="topic-places">Larger text</a>
+        <a class="views-to" href="?slow=1#topic-dao" data-slow="1" data-section="topic-dao">Larger text</a>
+        <a class="views-to" href="?slow=1#topic-help" data-slow="1" data-section="topic-help">Larger text</a>
+        <a class="views-to" href="?slow=1#topic-ideas" data-slow="1" data-section="topic-ideas">Larger text</a>
         <a class="views-to" href="?slow=1#rooms" data-slow="1" data-section="rooms">Larger text</a>
         <a class="views-to" href="?slow=1#room-mathematics" data-slow="1" data-section="room-mathematics">Larger text</a>
         <a class="views-to" href="?slow=1#room-physics" data-slow="1" data-section="room-physics">Larger text</a>

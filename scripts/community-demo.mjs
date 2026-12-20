@@ -1,4 +1,5 @@
 // Fills the generated parts of the community's demos from the project's own sources, so they never drift apart:
+//   forum and wiki    <!-- header -->    both reading modes use the same set of destinations (site-menu.mjs)
 //   public/forum.html  <!-- rooms -->     one room per Senate seat (public/governance.js SEATS, public/rooms.js ROOMS)
 //   public/wiki.html   <!-- seats -->     the 27 seats and their patrons
 //                      <!-- stations -->  the roadmap's twelve stages (crossroads/roadmap.js)
@@ -7,6 +8,7 @@
 // Run after changing any of them:  node scripts/community-demo.mjs   (test/heroes.test.js fails when a page is older.)
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { siteMenu } from './site-menu.mjs';
 import { SEATS } from '../public/governance.js';
 import { ROOMS } from '../public/rooms.js';
 import { PATRONS } from '../public/patrons.js';
@@ -18,8 +20,29 @@ import { MUSES } from '../crossroads/muses.js';
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const PIP = 'https://malign.io';
 
-const rooms = () => `  <nav class="f-jump" aria-label="Go to a room">${SEATS.map((seat) => `<a href="#room-${seat.key}">${ROOMS[seat.key].icon} ${esc(seat.name)}</a>`).join('')}</nav>
-  <ol class="f-topics f-rooms">
+/** @param {'wiki'|'forum'} page */
+function headers(page) {
+  return [false, true].map(large => {
+    const query = large ? '?slow=1' : '';
+    const roadmap = large ? 'https://crypto.gameoflife.digital' : 'https://raven.gameoflife.digital';
+    return `  <header class="demo-top views-${large ? 'large' : 'regular'}">
+    <a class="demo-brand" href="./${query}"><img src="wolf.svg" alt="" width="40" height="40"> PIP the Bot LLM</a>
+    <details class="demo-more">
+      <summary>More links</summary>
+      <nav class="tw:grid tw:grid-cols-2 tw:md:grid-cols-4 tw:gap-2" aria-label="The community">
+        <a href="community.html${query}">Community</a>
+        <a href="patrons.html${query}">🏛️ Patrons</a>
+        <a href="${PIP}/map.html#${large ? 'seniors' : 'adults'}" rel="noreferrer">🗺️ Pip’s map</a>
+        <a href="${roadmap}/roadmap.html" rel="noreferrer">Roadmap</a>
+      </nav>
+    </details>
+    ${siteMenu(page, large)}
+  </header>`;
+  }).join('\n');
+}
+
+const rooms = () => `  <nav class="f-jump tw:grid tw:grid-cols-2 tw:md:grid-cols-3 tw:gap-2" aria-label="Go to a room">${SEATS.map((seat) => `<a href="#room-${seat.key}">${ROOMS[seat.key].icon} ${esc(seat.name)}</a>`).join('')}</nav>
+  <ol class="f-topics f-rooms tw:grid tw:grid-cols-1 tw:gap-3">
 ${SEATS.map((seat, i) => {
   const room = ROOMS[seat.key];
   return `    <li id="room-${seat.key}"><details class="f-topic">
@@ -200,8 +223,9 @@ function fill(html, name, body) {
 /** The demos as they should be, from what is in the files now. @returns {Record<string, string>} */
 export function demos() {
   const read = (/** @type {string} */ f) => readFileSync(new URL(`../public/${f}`, import.meta.url), 'utf8');
-  const forum = fill(read('forum.html'), 'rooms', rooms());
-  const guide = fill(fill(fill(read('wiki.html'), 'seats', seats()), 'stations', stations()), 'people', people());
+  const forum = fill(fill(read('forum.html'), 'header', headers('forum')), 'rooms', rooms());
+  const wiki = fill(read('wiki.html'), 'header', headers('wiki'));
+  const guide = fill(fill(fill(wiki, 'seats', seats()), 'stations', stations()), 'people', people());
   // Page sections are the single source for the script-free topic switch. Leave the
   // fallback views and the body’s legacy #seniors target out of this list.
   const sections = (/** @type {string} */ html) => [...html.slice(html.indexOf('<main'), html.indexOf('</main>')).matchAll(/ id="([a-z][a-z0-9-]*)"/g)].map(m => m[1]);

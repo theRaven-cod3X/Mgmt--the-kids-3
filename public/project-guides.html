@@ -13,17 +13,16 @@
 </head>
 <body id="seniors">
 <a class="skip" href="#contents">Skip to topics</a>
-<header>
+<header class="tw:flex tw:flex-wrap tw:items-center tw:justify-between">
   <a class="brand" href="./" aria-label="PIP the Bot LLM home">PIP the Bot LLM</a>
-  <nav aria-label="Community pages">
-    <a href="dao.html">DAO</a>
+  <nav class="tw:flex tw:flex-wrap tw:items-center tw:gap-x-4" aria-label="Community pages">
     <a href="community.html">Community</a>
-    <a href="wiki.html">Guide</a>
     <a href="#top" aria-current="page">Project READMEs</a>
   </nav>
 </header>
+<!-- pip-sites --><nav class="pip-sites tw:grid tw:grid-cols-3 tw:sm:grid-cols-6 tw:gap-1" aria-label="Pip’s places"><a href="index.html#games"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h12l2 3 2 9-3 1-4-4H9l-4 4-3-1 2-9z M6 11h4m-2-2v4m7-3h.1m2 2h.1"/></svg><span>Games</span></a><a href="dao.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l9-6 9 6H3zm3 3v6m6-6v6m6-6v6M3 21h18"/></svg><span>DAO</span></a><a href="dao.html#wallet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7l13-4v4M5 7h15v13H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2m15 5h-5a2.5 2.5 0 0 0 0 5h5"/></svg><span>Wallet</span></a><a href="forum.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v13H9l-5 4zm4 5h8m-8 4h5"/></svg><span>Forum</span></a><a href="wiki.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg><span>Wiki</span></a><a href="https://raven.gameoflife.digital/#guide" rel="noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M16 8l-2.5 5.5L8 16l2.5-5.5z"/></svg><span>Raven</span></a></nav>
 <main id="top" tabindex="-1">
-  <div class="cover">
+  <div class="cover tw:flex tw:items-center tw:justify-between tw:gap-8">
     <div>
       <p class="label">Project library · Adults 18+</p>
       <h1>Project READMEs</h1>
@@ -44,8 +43,8 @@
       <path stroke="#8193a5" stroke-width="4" stroke-linecap="round" fill="none" d="M178 68h20m-20 13h20m-54 21q28-12 54-8m-54 21q14-6 28-7"/>
     </svg>
   </div>
-  <div class="library">
-    <aside aria-label="Library navigation">
+  <div class="library tw:grid tw:items-start">
+    <aside class="tw:grid tw:gap-2 tw:lg:gap-4" aria-label="Library navigation">
       <nav aria-labelledby="contents">
         <h2 id="contents" class="label" tabindex="-1">Browse by topic</h2>
         <a href="#play">Play and participate</a>
@@ -60,93 +59,101 @@
       </details>
       <p id="wiki-status">You can read all 18 sources on GitHub.</p>
     </aside>
-    <div class="shelves">
+    <div class="shelves tw:min-w-0">
     <section aria-labelledby="play">
       <h2 id="play" tabindex="-1">Play and participate</h2>
-      <article id="game" tabindex="-1">
-        <h3><a href="#game">Pip and the Game of Life</a></h3>
-        <div class="sources"><a href="https://github.com/theRaven-cod3X/Mgmt--the-kids-3/blob/main/README.md" rel="noreferrer" aria-label="Read on GitHub, Pip and the Game of Life">Read on GitHub</a></div>
-      </article>
-      <article id="community" tabindex="-1">
-        <h3><a href="#community">Community and discussion</a></h3>
-        <div class="sources"><a href="https://github.com/theRaven-cod3X/The-forum/blob/main/README.md" rel="noreferrer" aria-label="Read on GitHub, Community and discussion">Read on GitHub</a></div>
-      </article>
-      <article id="library" tabindex="-1">
-        <h3><a href="#library">Books and editions</a></h3>
-        <div class="sources"><a href="https://github.com/theRaven-cod3X/Mgmt--the-kids-3/blob/main/tools/library/README.md" rel="noreferrer" aria-label="Read on GitHub, Books and editions">Read on GitHub</a></div>
-      </article>
-      <article id="guide" tabindex="-1">
-        <h3><a href="#guide">Guide to the project</a></h3>
-        <div class="sources"><a href="https://github.com/theRaven-cod3X/Mgmt--the-kids-3/blob/main/docs/README.md" rel="noreferrer" aria-label="Read on GitHub, Guide to the project">Read on GitHub</a></div>
-      </article>
+      <div class="tw:grid tw:grid-cols-1 tw:lg:grid-cols-2 tw:gap-4">
+        <article id="game" tabindex="-1">
+          <h3><a href="#game">Pip and the Game of Life</a></h3>
+          <div class="sources"><a href="https://github.com/theRaven-cod3X/Mgmt--the-kids-3/blob/main/README.md" rel="noreferrer" aria-label="Read on GitHub, Pip and the Game of Life">Read on GitHub</a></div>
+        </article>
+        <article id="community" tabindex="-1">
+          <h3><a href="#community">Community and discussion</a></h3>
+          <div class="sources"><a href="https://github.com/theRaven-cod3X/The-forum/blob/main/README.md" rel="noreferrer" aria-label="Read on GitHub, Community and discussion">Read on GitHub</a></div>
+        </article>
+        <article id="library" tabindex="-1">
+          <h3><a href="#library">Books and editions</a></h3>
+          <div class="sources"><a href="https://github.com/theRaven-cod3X/Mgmt--the-kids-3/blob/main/tools/library/README.md" rel="noreferrer" aria-label="Read on GitHub, Books and editions">Read on GitHub</a></div>
+        </article>
+        <article id="guide" tabindex="-1">
+          <h3><a href="#guide">Guide to the project</a></h3>
+          <div class="sources"><a href="https://github.com/theRaven-cod3X/Mgmt--the-kids-3/blob/main/docs/README.md" rel="noreferrer" aria-label="Read on GitHub, Guide to the project">Read on GitHub</a></div>
+        </article>
+      </div>
       <a class="back" href="#contents">Back to topics ↑</a>
     </section>
     <section aria-labelledby="governance">
       <h2 id="governance" tabindex="-1">Governance and wallets</h2>
-      <article id="wallets" tabindex="-1">
-        <h3><a href="#wallets">Wallet checks</a></h3>
-        <div class="sources"><a href="https://github.com/theRaven-cod3X/Mgmt--the-kids-3/blob/main/tools/wallets/README.md" rel="noreferrer" aria-label="Read on GitHub, Wallet checks">Read on GitHub</a></div>
-      </article>
-      <article id="contracts" tabindex="-1">
-        <h3><a href="#contracts">DAO contracts</a></h3>
-        <div class="sources"><a href="https://github.com/theRaven-cod3X/Mgmt--the-kids-3/blob/main/contracts/README.md" rel="noreferrer" aria-label="Read on GitHub, DAO contracts">Read on GitHub</a></div>
-      </article>
-      <article id="worldchain" tabindex="-1">
-        <h3><a href="#worldchain">Proof of Game</a></h3>
-        <div class="sources"><a href="https://github.com/theRaven-cod3X/Mgmt--the-kids-3/blob/main/tools/worldchain/README.md" rel="noreferrer" aria-label="Read on GitHub, Proof of Game">Read on GitHub</a></div>
-      </article>
-      <article id="bridge" tabindex="-1">
-        <h3><a href="#bridge">Bridge accounting</a></h3>
-        <div class="sources"><a href="https://github.com/theRaven-cod3X/Mgmt--the-kids-3/blob/main/bridge/README.md" rel="noreferrer" aria-label="Read on GitHub, Bridge accounting">Read on GitHub</a></div>
-      </article>
-      <article id="book-nft" tabindex="-1">
-        <h3><a href="#book-nft">Book NFT privacy</a></h3>
-        <div class="sources"><a href="https://github.com/theRaven-cod3X/Mgmt--the-kids-3/blob/main/contracts/book-nft/README.md" rel="noreferrer" aria-label="Read on GitHub, Book NFT privacy">Read on GitHub</a></div>
-      </article>
+      <div class="tw:grid tw:grid-cols-1 tw:lg:grid-cols-2 tw:gap-4">
+        <article id="wallets" tabindex="-1">
+          <h3><a href="#wallets">Wallet checks</a></h3>
+          <div class="sources"><a href="https://github.com/theRaven-cod3X/Mgmt--the-kids-3/blob/main/tools/wallets/README.md" rel="noreferrer" aria-label="Read on GitHub, Wallet checks">Read on GitHub</a></div>
+        </article>
+        <article id="contracts" tabindex="-1">
+          <h3><a href="#contracts">DAO contracts</a></h3>
+          <div class="sources"><a href="https://github.com/theRaven-cod3X/Mgmt--the-kids-3/blob/main/contracts/README.md" rel="noreferrer" aria-label="Read on GitHub, DAO contracts">Read on GitHub</a></div>
+        </article>
+        <article id="worldchain" tabindex="-1">
+          <h3><a href="#worldchain">Proof of Game</a></h3>
+          <div class="sources"><a href="https://github.com/theRaven-cod3X/Mgmt--the-kids-3/blob/main/tools/worldchain/README.md" rel="noreferrer" aria-label="Read on GitHub, Proof of Game">Read on GitHub</a></div>
+        </article>
+        <article id="bridge" tabindex="-1">
+          <h3><a href="#bridge">Bridge accounting</a></h3>
+          <div class="sources"><a href="https://github.com/theRaven-cod3X/Mgmt--the-kids-3/blob/main/bridge/README.md" rel="noreferrer" aria-label="Read on GitHub, Bridge accounting">Read on GitHub</a></div>
+        </article>
+        <article id="book-nft" tabindex="-1">
+          <h3><a href="#book-nft">Book NFT privacy</a></h3>
+          <div class="sources"><a href="https://github.com/theRaven-cod3X/Mgmt--the-kids-3/blob/main/contracts/book-nft/README.md" rel="noreferrer" aria-label="Read on GitHub, Book NFT privacy">Read on GitHub</a></div>
+        </article>
+      </div>
       <a class="back" href="#contents">Back to topics ↑</a>
     </section>
     <section aria-labelledby="art">
       <h2 id="art" tabindex="-1">Art and identity</h2>
-      <article id="raven" tabindex="-1">
-        <h3><a href="#raven">The Raven</a></h3>
-        <div class="sources"><a href="https://github.com/theRaven-cod3X/Mgmt--the-kids-3/blob/main/brand/raven/README.md" rel="noreferrer" aria-label="Read on GitHub, The Raven">Read on GitHub</a></div>
-      </article>
-      <article id="wolf" tabindex="-1">
-        <h3><a href="#wolf">The wolf</a></h3>
-        <div class="sources"><a href="https://github.com/theRaven-cod3X/Mgmt--the-kids-3/blob/main/brand/wolf/README.md" rel="noreferrer" aria-label="Read on GitHub, The wolf">Read on GitHub</a></div>
-      </article>
-      <article id="coin" tabindex="-1">
-        <h3><a href="#coin">The dukát design</a></h3>
-        <div class="sources"><a href="https://github.com/theRaven-cod3X/Mgmt--the-kids-3/blob/main/brand/dukat/README.md" rel="noreferrer" aria-label="Read on GitHub, The dukát design">Read on GitHub</a></div>
-      </article>
+      <div class="tw:grid tw:grid-cols-1 tw:lg:grid-cols-2 tw:gap-4">
+        <article id="raven" tabindex="-1">
+          <h3><a href="#raven">The Raven</a></h3>
+          <div class="sources"><a href="https://github.com/theRaven-cod3X/Mgmt--the-kids-3/blob/main/brand/raven/README.md" rel="noreferrer" aria-label="Read on GitHub, The Raven">Read on GitHub</a></div>
+        </article>
+        <article id="wolf" tabindex="-1">
+          <h3><a href="#wolf">The wolf</a></h3>
+          <div class="sources"><a href="https://github.com/theRaven-cod3X/Mgmt--the-kids-3/blob/main/brand/wolf/README.md" rel="noreferrer" aria-label="Read on GitHub, The wolf">Read on GitHub</a></div>
+        </article>
+        <article id="coin" tabindex="-1">
+          <h3><a href="#coin">The dukát design</a></h3>
+          <div class="sources"><a href="https://github.com/theRaven-cod3X/Mgmt--the-kids-3/blob/main/brand/dukat/README.md" rel="noreferrer" aria-label="Read on GitHub, The dukát design">Read on GitHub</a></div>
+        </article>
+      </div>
       <a class="back" href="#contents">Back to topics ↑</a>
     </section>
     <section aria-labelledby="development">
       <h2 id="development" tabindex="-1">Development and stewardship</h2>
-      <article id="project" tabindex="-1">
-        <h3><a href="#project">Project planning</a></h3>
-        <div class="sources"><a href="https://github.com/theRaven-cod3X/Mgmt--the-kids-3/blob/main/meta/README.md" rel="noreferrer" aria-label="Read on GitHub, Project planning">Read on GitHub</a></div>
-      </article>
-      <article id="future" tabindex="-1">
-        <h3><a href="#future">Open questions</a></h3>
-        <div class="sources"><a href="https://github.com/theRaven-cod3X/Mgmt--the-kids-3/blob/main/meta/future-project-x/README.md" rel="noreferrer" aria-label="Read on GitHub, Open questions">Read on GitHub</a></div>
-      </article>
-      <article id="hosting" tabindex="-1">
-        <h3><a href="#hosting">Hosting and domains</a></h3>
-        <div class="sources"><a href="https://github.com/theRaven-cod3X/Mgmt--the-kids-3/blob/main/meta/hosting/README.md" rel="noreferrer" aria-label="Read on GitHub, Hosting and domains">Read on GitHub</a></div>
-      </article>
-      <article id="ai-start" tabindex="-1">
-        <h3><a href="#ai-start">Working with coding agents</a></h3>
-        <div class="sources"><a href="https://github.com/theRaven-cod3X/Mgmt--the-kids-3/blob/main/README-AI.md" rel="noreferrer" aria-label="Read on GitHub, Working with coding agents">Read on GitHub</a></div>
-      </article>
-      <article id="ai" tabindex="-1">
-        <h3><a href="#ai">Engineering handover</a></h3>
-        <div class="sources"><a href="https://github.com/theRaven-cod3X/Mgmt--the-kids-3/blob/main/ai/README.md" rel="noreferrer" aria-label="Read on GitHub, Engineering handover">Read on GitHub</a></div>
-      </article>
-      <article id="reviews" tabindex="-1">
-        <h3><a href="#reviews">Review notes</a></h3>
-        <div class="sources"><a href="https://github.com/theRaven-cod3X/Mgmt--the-kids-3/blob/main/ai/agents/README.md" rel="noreferrer" aria-label="Read on GitHub, Review notes">Read on GitHub</a></div>
-      </article>
+      <div class="tw:grid tw:grid-cols-1 tw:lg:grid-cols-2 tw:gap-4">
+        <article id="project" tabindex="-1">
+          <h3><a href="#project">Project planning</a></h3>
+          <div class="sources"><a href="https://github.com/theRaven-cod3X/Mgmt--the-kids-3/blob/main/meta/README.md" rel="noreferrer" aria-label="Read on GitHub, Project planning">Read on GitHub</a></div>
+        </article>
+        <article id="future" tabindex="-1">
+          <h3><a href="#future">Open questions</a></h3>
+          <div class="sources"><a href="https://github.com/theRaven-cod3X/Mgmt--the-kids-3/blob/main/meta/future-project-x/README.md" rel="noreferrer" aria-label="Read on GitHub, Open questions">Read on GitHub</a></div>
+        </article>
+        <article id="hosting" tabindex="-1">
+          <h3><a href="#hosting">Hosting and domains</a></h3>
+          <div class="sources"><a href="https://github.com/theRaven-cod3X/Mgmt--the-kids-3/blob/main/meta/hosting/README.md" rel="noreferrer" aria-label="Read on GitHub, Hosting and domains">Read on GitHub</a></div>
+        </article>
+        <article id="ai-start" tabindex="-1">
+          <h3><a href="#ai-start">Working with coding agents</a></h3>
+          <div class="sources"><a href="https://github.com/theRaven-cod3X/Mgmt--the-kids-3/blob/main/README-AI.md" rel="noreferrer" aria-label="Read on GitHub, Working with coding agents">Read on GitHub</a></div>
+        </article>
+        <article id="ai" tabindex="-1">
+          <h3><a href="#ai">Engineering handover</a></h3>
+          <div class="sources"><a href="https://github.com/theRaven-cod3X/Mgmt--the-kids-3/blob/main/ai/README.md" rel="noreferrer" aria-label="Read on GitHub, Engineering handover">Read on GitHub</a></div>
+        </article>
+        <article id="reviews" tabindex="-1">
+          <h3><a href="#reviews">Review notes</a></h3>
+          <div class="sources"><a href="https://github.com/theRaven-cod3X/Mgmt--the-kids-3/blob/main/ai/agents/README.md" rel="noreferrer" aria-label="Read on GitHub, Review notes">Read on GitHub</a></div>
+        </article>
+      </div>
       <a class="back" href="#contents">Back to topics ↑</a>
     </section>
     </div>
