@@ -1620,8 +1620,8 @@ const pages = {
     const title = el('h1', { class: 'title', text: t('PIP the Bot LLM') });
     const start = el('div', { class: 'start' }, [
       invite ? el('p', { class: 'invited', text: t('A friend invited you to beat {ai}.', { ai: AI_NAME }) }) : null,
-      el('button', { class: 'btn go big', type: 'button', 'data-tip': t(handbookText('start.practice')), onclick: newGame }, [el('span', { 'aria-hidden': 'true', html: ARROW_ICON.play }), el('span', { text: t('Play') })]),
-      el('small', { class: 'practice-hint', text: t('Practice') + ' · ' + t('Nothing is saved.') }),
+      el('button', { class: 'btn go big', type: 'button', 'data-tip': t(handbookText('start.practice')), 'aria-describedby': 'home-practice-hint', onclick: newGame }, [el('span', { 'aria-hidden': 'true', html: ARROW_ICON.play }), el('span', { text: t('Play') })]),
+      el('small', { class: 'practice-hint', id: 'home-practice-hint', text: t('Practice') + ' · ' + t('Nothing is saved.') + ' ' + t('The game is for ages 18 and over.') }),
       el('div', { class: 'home-players' }, [
         el('button', { type: 'button', class: 'btn', 'data-tip': t('Choose player'), onclick: choosePlayer }, [el('span', { html: sketch('human'), 'aria-hidden': 'true' }), t('Choose player')]),
         el('button', { type: 'button', class: 'btn', 'data-tip': t(handbookText('start.new')), onclick: () => go('new') }, [el('span', { html: sketch('plus'), 'aria-hidden': 'true' }), t('New player')]),
@@ -1653,7 +1653,7 @@ const pages = {
         el('div', { class: 'home-words' }, [
           el('p', { class: returning ? 'home-again' : 'home-kicker', text: returning ? t('Welcome back') : t('Pip the Bot is coming.') }),
           title,
-          el('p', { class: 'tagline', text: t('Draw two patterns. Will life continue?') }),
+          el('p', { class: 'tagline', text: t('The Game of Life') }),
           start,
         ]),
         el('div', { class: 'home-caption' }, [
