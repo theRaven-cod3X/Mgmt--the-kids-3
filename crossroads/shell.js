@@ -99,6 +99,11 @@ if (raven) {
     route.append(el('a', { 'data-raven-roadmap': '', rel: 'noreferrer' }, ['Roadmap']));
   }
 }
+// The garden, talk corner and bookshelf already supply their own link.
+// Shared stops and the kids’ idea box use the same fixed youth destination.
+const extraBooks = !bookshop && native !== 'teens' && !route.querySelector('a[href$="pip-books.html"]')
+  ? el('a', { href: MATCH.books.kids[0], rel: 'noreferrer', 'data-tip': 'Pip’s little books in 32 languages' }, ['Books']) : null;
+if (extraBooks) route.append(extraBooks);
 // Keep the page's actual anchors, including their host-specific destinations and later updates.
 // Only this presentation changes. The drawer never generates a destination from a label or fragment.
 const links = [...route.querySelectorAll('a')];
@@ -127,6 +132,7 @@ for (const [heading, labels] of groups) {
   }
   if (section.childElementCount > 1) route.append(section);
 }
+const booksGroup = extraBooks?.parentElement;
 
 // Five labelled controls fit even when the map has many stops. The music link is live before
 // any click so a new tab carries the right view. On the music page it focuses Play without playing.
@@ -400,6 +406,11 @@ function showView() {
   // On Mars a change of view keeps the pending stop. Recompute it after Back and fragment changes.
   const topic = (home && marsTopic(location.hash)) || pageTopic;
   age = viewFor(native || shopView, page, location.hash);
+  // Remove the shortcut from both the page and the tab order on a view change.
+  if (extraBooks && age !== 'kids') {
+    if (document.activeElement === extraBooks) drawer.querySelector('button')?.focus();
+    extraBooks.remove();
+  } else if (extraBooks && !extraBooks.parentElement) booksGroup?.append(extraBooks);
   const mapURL = ravenMap(location.hostname, age);
   raven?.setAttribute('href', mapURL);
   // A shop map can point at #ideas. Resolve the roadmap from the same fixed edition without that fragment.

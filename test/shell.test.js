@@ -166,6 +166,21 @@ test('Explore groups every existing map link once and keeps the age chooser out 
   assert.match(shell, /shop\.textContent = young \? 'Idea box' : 'Shop'/);
 });
 
+test('Explore offers the kids’ bookshelf once and removes the shortcut when the shared view changes', () => {
+  const shell = read('crossroads/shell.js');
+  assert.equal(MATCH.books.kids[0], 'https://malign.me/pip-books.html');
+  for (const page of ['kids', 'kids-talk', 'pip-books', 'ideas', 'community']) {
+    const map = read('playground/' + page + '.html').split('<nav class="map"')[1].split('</nav>')[0];
+    const builtIn = (map.match(/href="pip-books\.html"/g) || []).length;
+    assert.equal(builtIn, ['ideas', 'community'].includes(page) ? 0 : 1, page);
+  }
+  assert.ok(shell.includes(`!bookshop && native !== 'teens' && !route.querySelector('a[href$="pip-books.html"]')`));
+  assert.match(shell, /href: MATCH\.books\.kids\[0\]/);
+  const update = shell.slice(shell.indexOf('function showView()'), shell.indexOf('const mapURL ='));
+  assert.match(update, /age !== 'kids'[\s\S]*document\.activeElement === extraBooks[\s\S]*extraBooks\.remove\(\)/);
+  assert.match(update, /!extraBooks\.parentElement\) booksGroup\?\.append\(extraBooks\)/);
+});
+
 test('Music is a real link in every view and returns to Play without starting a tune', () => {
   const shell = read('crossroads/shell.js');
   assert.match(shell, /const MUSIC = 'https:\/\/malign\.io\/music\.html'/);
