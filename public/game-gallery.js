@@ -149,6 +149,11 @@ export function gameGallery({ me, invite, links, detail, reset, stopTile, tile, 
       tab.setAttribute('aria-pressed', String(scope === key));
       tab.replaceChildren(options[key], el('span', { 'aria-hidden': 'true', text: String(count) }));
     }
+    // A public page can arrive while a local tile or its replay button has
+    // focus. Remember the control at redraw time, even on a failed request.
+    const focused = document.activeElement;
+    const activeId = grid.contains(focused) ? [...items].find(([, item]) => item.contains(focused))?.[0] : null;
+    const replay = focused?.classList.contains('tile-play');
     stopTile();
     items.clear();
     grid.replaceChildren(plus, ...visible.map(row => {
@@ -162,11 +167,11 @@ export function gameGallery({ me, invite, links, detail, reset, stopTile, tile, 
     const help = scope === 'friends' && me && !friends.size;
     const message = locked ? t('Choose player') : help ? t('Open a public mosaic and choose Add a friend to see their games here.')
       : loading || failed || visible.length ? '' : cursor ? t('No matches in the games loaded so far.') : t('No games here yet.');
-    empty.replaceChildren();
+    // Keep the hint buttons in place if the same prompt is still visible.
     empty.hidden = !locked && !help;
-    if (locked) empty.append(el('button', { class: 'btn', type: 'button', onclick: choose, text: message }), el('a', { class: 'btn', href: '#new', text: t('New player') }));
-    else if (help) empty.append(el('p', { text: message }));
-    if (help) empty.append(el('button', {
+    if (empty.hidden) empty.replaceChildren();
+    else if (!empty.firstChild && locked) empty.append(el('button', { class: 'btn', type: 'button', onclick: choose, text: message }), el('a', { class: 'btn', href: '#new', text: t('New player') }));
+    else if (!empty.firstChild && help) empty.append(el('p', { text: message }), el('button', {
       type: 'button', class: 'btn', text: t('All games'), onclick: () => {
         const all = /** @type {HTMLElement} */ (tabs.firstElementChild);
         all.click();
@@ -179,6 +184,8 @@ export function gameGallery({ me, invite, links, detail, reset, stopTile, tile, 
     more.hidden = locked || !!help || (!cursor && !failed);
     more.setAttribute('aria-disabled', String(loading));
     more.textContent = failed ? t('Try again') : t('Show more');
+    if (focused === plus) plus.focus();
+    else if (activeId) refocus(activeId, false, replay);
   }
   /** @param {boolean} fresh */
   async function read(fresh) {
@@ -214,8 +221,8 @@ export function gameGallery({ me, invite, links, detail, reset, stopTile, tile, 
     onclick: () => open(invite)
   }) : null;
   /** @param {string} id @param {boolean} invited */
-  function refocus(id, invited) {
-    const target = invited ? invitation : items.get(id)?.querySelector('.tile-open');
+  function refocus(id, invited, replay = false) {
+    const target = invited ? invitation : items.get(id)?.querySelector(replay ? '.tile-play:not([hidden])' : '.tile-open');
     if (target instanceof HTMLElement) target.focus();
     else note.focus();
   }
