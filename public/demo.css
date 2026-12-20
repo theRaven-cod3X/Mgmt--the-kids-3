@@ -219,3 +219,53 @@ html:not(.slow) #seniors:not(:target) .view-choice[data-mode="0"] small { color:
   }
   .demo-views:has(:popover-open) .views-caret { transform: rotate(180deg); }
 }
+
+/* Read the letter first. The same compact menu as the guide sits above
+   the trail, and stays usable if the reader turns off scripting. */
+.patrons { overflow-wrap: anywhere; }
+.patrons .demo-brand { font-size: clamp(17px, 5vw, 23px); gap: 7px; }
+.patrons .demo-top { row-gap: 6px; padding-block-end: 6px; }
+.patrons .demo-more[open] .demo-tabs {
+  display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,9.25rem),1fr));
+  padding: .6rem; border-radius: 17px;
+}
+.patrons .demo-more .demo-tabs a { text-align: center; padding-inline: .5rem; }
+.p-crumbs a { display: inline-flex; min-height: 44px; align-items: center; }
+.p-crumbs li { max-width: 100%; }
+.p-crumbs + .p-kicker { margin-top: .6rem; }
+.patrons .p-hero { position: relative; padding: 1.15rem; background: var(--sand); border-radius: 20px; }
+.patrons .p-hero h1 { margin-top: 0; text-wrap: balance; }
+.patrons .p-hero .p-medal { background: var(--paper); }
+.patrons .p-box p { max-width: 68ch; line-height: 1.55; }
+.patrons .p-bar a { min-width: 0; line-height: 1.24; text-align: center; }
+.patrons :is(.p-card,.p-bar a,.demo-more summary,.p-crumbs a):focus-visible {
+  outline: 3px solid var(--sea); border-radius: 12px; outline-offset: 3px;
+}
+html:has(.patrons) { scroll-padding-bottom: calc(86px + env(safe-area-inset-bottom)); }
+@media (width < 31rem) {
+  .patrons .p-hero { flex-direction: row; padding: .9rem; gap: .75rem; align-items: center; }
+  .patrons .p-hero .p-medal { width: 3.75rem; height: 3.75rem; margin: 0; font-size: 1.92rem; }
+  .patrons .p-hero > div { min-width: 0; }
+  .patrons .p-hero h1 { font-size: clamp(1.45rem,6.7vw,2rem); }
+  .patrons .p-bar { gap: .45rem; }
+  .patrons .p-bar a { padding-inline: 5px; font-size: 1rem; }
+  .patrons .p-bar .p-all { width: 50px; height: 50px; min-height: 50px; font-size: 1.4rem; }
+}
+@media (width < 60rem) {
+  .demo-body .patrons::after {
+    content: ""; pointer-events: none; position: fixed; z-index: 1; inset: auto 0 0;
+    height: calc(74px + env(safe-area-inset-bottom)); background: var(--marble); border-top: 1px solid var(--line);
+  }
+  .demo-body:has(.patrons, .demo-views) { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+}
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  html:not(.slow,.calm) .p-card .p-medal { transition: transform .18s ease-out; }
+  html:not(.slow,.calm) .p-card:is(:hover,:focus-visible) .p-medal { transform: translateY(-2px) rotate(6deg); }
+  .p-forward { --page-shift: 12px; }
+  .p-back { --page-shift: -12px; }
+  html:not(.slow,.calm) :is(.p-forward,.p-back) .patrons > :is(.p-hero,.p-box) { animation: letter-in 190ms ease-out; }
+  @keyframes letter-in { from { opacity: .76; transform: translateX(var(--page-shift)); } }
+}
+@media (forced-colors: active) {
+  .patrons .p-bar a, .patrons .p-hero { border: 2px solid CanvasText; }
+}

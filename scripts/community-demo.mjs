@@ -142,7 +142,9 @@ const patronPage = (p) => `<!doctype html>
 <main class="demo patrons">
   <header class="demo-top">
     <a class="demo-brand" href="./"><img src="wolf.svg" alt="" width="40" height="40"> PIP the Bot LLM</a>
-    <nav class="demo-tabs" aria-label="The community">
+    <details class="demo-more">
+      <summary>More links</summary>
+      <nav class="demo-tabs" aria-label="The community">
       <a href="community.html">Community</a><a href="forum.html">💬 Forum</a><a href="wiki.html">📖 Guide</a><a href="patrons.html"${p.title.startsWith('The patrons') ? ' aria-current="page"' : ''}>🏛️ Patrons</a>
       <a class="views-regular" href="${PIP}/map.html#adults" rel="noreferrer">🗺️ Pip’s map</a>
       <a class="views-large" href="${PIP}/map.html#seniors" rel="noreferrer">🗺️ Pip’s map</a>
@@ -150,7 +152,8 @@ const patronPage = (p) => `<!doctype html>
       <a class="views-large" href="https://crypto.gameoflife.digital/" rel="noreferrer">Project map</a>
       <a class="views-regular" href="https://raven.gameoflife.digital/roadmap.html" rel="noreferrer">Roadmap</a>
       <a class="views-large" href="https://crypto.gameoflife.digital/roadmap.html" rel="noreferrer">Roadmap</a>
-    </nav>
+      </nav>
+    </details>
   </header>
   <nav class="p-crumbs" aria-label="You are here"><ol><li><a href="community.html">💬 Community</a></li>${p.crumbs ? `<li><a href="patrons.html">🏛️ The patrons</a></li><li><span aria-current="page">${esc(p.crumbs)}</span></li>` : '<li><span aria-current="page">🏛️ The patrons</span></li>'}</ol></nav>
 ${p.body}

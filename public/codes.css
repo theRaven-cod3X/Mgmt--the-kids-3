@@ -15,7 +15,7 @@ body.codes-body { height: auto; min-height: 100%; overflow: visible; }
 }
 .codes .card { max-width: none; background: var(--paper); }
 .codes .card h2 { font-size: 24px; }
-.codes-form input { min-height: 52px; padding: 0 14px; font: inherit; border: 2px solid var(--ink); border-radius: 14px; background: var(--paper); color: var(--ink); width: 100%; }
+.codes-form input:not([type="radio"]) { min-height: 52px; padding: 0 14px; font: inherit; border: 2px solid var(--ink); border-radius: 14px; background: var(--paper); color: var(--ink); width: 100%; }
 .codes-form input::placeholder { color: var(--muted); opacity: 0.8; }
 .codes-form label { margin-top: 4px; }
 .codes-form label .soft { font-weight: 400; }
@@ -38,8 +38,8 @@ body.codes-body { height: auto; min-height: 100%; overflow: visible; }
 .codes-levels { margin: 4px 0 0; padding: 0; border: 0; display: grid; gap: 8px; }
 .codes-levels legend { font-weight: 800; margin-bottom: 6px; padding: 0; }
 .codes-level { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 14px; border: 2px solid var(--line); border-radius: 14px; background: var(--paper); cursor: pointer; font-weight: 800; }
-.codes-level:has(input:checked) { border: 3px solid var(--go); }
-.codes-level input { width: 20px; height: 20px; accent-color: var(--go); margin: 0; }
+.codes-level:has(input:checked) { border-color: var(--go); box-shadow: inset 0 0 0 1px var(--go); }
+#codes .codes-level input { flex: none; padding: 0; width: 22px; height: 22px; min-height: 22px; accent-color: var(--go); margin: 0; }
 .codes-level-name { flex: 1; }
 .codes-level-price { font-variant-numeric: tabular-nums; color: var(--soft); }
 .codes-signed-note { font-size: 14px; }
@@ -144,3 +144,32 @@ html:has(.codes-body #community) { scroll-padding-block-end: calc(84px + env(saf
   #community .lesson-returns { margin-block-start: auto; }
 }
 body.codes-body:has(#community) { padding-bottom: max(1.5rem, env(safe-area-inset-bottom)); }
+
+/* The desktop and phone readers use the same local-only code maker. */
+#codes { max-width: 46rem; overflow-wrap: anywhere; }
+#codes .codes-form { gap: .75rem; min-width: 0; }
+#codes .codes-levels { min-width: 0; }
+#codes .codes-level { padding-block: .5rem; min-width: 0; margin-top: 0; gap: .7rem; }
+#codes .codes-level-name { min-width: 0; flex: 1 1 50%; text-align: start; line-height: 1.25; }
+#codes .codes-level-price { font-size: .95em; flex-shrink: 0; }
+#codes .codes-level:has(:focus-visible), #codes :is(#made,.tag-shelf summary):focus-visible {
+  outline: 3px solid var(--sea); outline-offset: 3px;
+}
+#codes #tag-location { min-width: 0; font-size: max(1rem,16px); }
+#codes #tag-location-help { font-size: .9em; line-height: 1.35; color: var(--soft); }
+.tag-shelf { background: var(--marble); border: 2px solid var(--ink); border-radius: 15px; padding: 0 .85rem; }
+.tag-shelf summary { min-height: 48px; padding-block: .65rem; cursor: pointer; font-weight: 800; border-radius: 8px; }
+.tag-shelf summary strong { color: var(--sea); display: block; font-size: 1.18em; line-height: 1.25; margin-top: .2em; }
+#tag-use { margin-block: .75rem; width: 100%; }
+#made { scroll-margin-block: 1rem; }
+@media (min-width: 40rem) {
+  #tag-books { grid-template-columns: repeat(2, minmax(0,1fr)); }
+}
+@media (max-width: 62rem) {
+  .codes-body:has(#codes) .pip-help-ship { position: relative; inset: auto; margin: 0 22px 4px auto; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.slow) #codes .codes-level { transition: border-color .14s, box-shadow .14s; }
+  html:not(.slow) #codes :is(#made:not([hidden]),.tag-shelf[open] fieldset) { animation: code-reveal .18s ease-out; }
+  @keyframes code-reveal { from { opacity: .7; transform: translateY(4px); } }
+}

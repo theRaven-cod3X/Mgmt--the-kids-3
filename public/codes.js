@@ -65,8 +65,27 @@ const facts = (tag, proven = true) => !proven ? el('dl', { class: 'codes-facts' 
   el('dt', { text: 'Price' }), el('dd', { text: priceText(tag) }),
   ...(tag.made ? [el('dt', { text: 'Made' }), el('dd', { text: tag.made })] : []),
 ]);
-// The books, as cards to choose from: a printed copy is always a copy of one of them.
+// Use ordinary radios for keyboard navigation. The folded shelf shows the
+// complete title, even when it needs two or three lines on a phone.
 const books = $('tag-books');
+const shelf = /** @type {HTMLDetailsElement} */ ($('tag-shelf'));
+const selectedTitle = () => {
+  const title = books.querySelector('input:checked + .codes-level-name');
+  $('tag-selection').textContent = title?.textContent || '';
+};
+books.addEventListener('change', selectedTitle);
+addEventListener('pageshow', selectedTitle);
+$('tag-use').addEventListener('click', () => {
+  shelf.open = false;
+  $('tag-location').focus();
+});
+shelf.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && shelf.open) {
+    event.stopPropagation();
+    shelf.open = false;
+    shelf.querySelector('summary')?.focus();
+  }
+});
 BOOKS.forEach((b, i) => books.append(el('label', { class: 'codes-level' }, [
   el('input', { type: 'radio', name: 'book', value: b.key, checked: i === 0 }),
   el('span', { class: 'codes-level-name', text: b.title }),
@@ -109,9 +128,18 @@ function showMade(tag) {
     el('p', { class: 'soft', text: 'The same form makes another code with a new identifier. Every identifier is made by chance on this device and is not kept anywhere: save the picture before you leave.' }),
   );
   made.hidden = false;
-  made.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  made.tabIndex = -1;
+  made.focus({ preventScroll: true });
+  made.scrollIntoView({ block: 'start', behavior: larger || matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 }
 
+// A changed title, location or print quality must never leave the old QR
+// visible as the result for a different book.
+$('make').addEventListener('input', () => {
+  const result = $('made');
+  result.hidden = true;
+  result.replaceChildren();
+});
 $('make').addEventListener('submit', (event) => {
   event.preventDefault();
   const problem = $('make-error');
@@ -146,6 +174,7 @@ async function showRead() {
   ] : [el('h2', { text: 'Not one of our codes' }), el('p', { class: 'soft', text: 'This address does not hold a tag this page can read.' })]));
   box.hidden = false;
 }
+selectedTitle();
 const larger = applyReadingView();
 addEventListener('hashchange', showRead);
 showRead();

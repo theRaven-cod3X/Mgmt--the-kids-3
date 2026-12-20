@@ -45,6 +45,9 @@ const flightSites = new Set([SITES.raven, SITES.crossroads, SITES.kids, SITES.te
 /** @param {URL} from @param {URL} to */
 export function flightDestination(from, to) {
   if (to.username || to.password || to.search || /^(?:#seniors|#view-seniors)$/.test(to.hash)) return false;
+  // Consecutive letters are pages in the same book.
+  const patron = /^\/patron-[a-z-]+\.html$/;
+  if (to.origin === from.origin && patron.test(from.pathname) && patron.test(to.pathname)) return false;
   if (to.origin === from.origin || to.origin === SITES.crypto || to.origin === 'https://www.gameoflife.digital') {
     return (from.origin !== to.origin || from.pathname !== to.pathname) &&
       /^\/(?:(?:index|books|codes|community|dao|forum|wiki|patrons|patron-[a-z-]+|project-guides)\.html)?$/.test(to.pathname);
@@ -100,11 +103,11 @@ export function applyReadingView() {
 
 // The static links remain usable without scripting. On pages with a script, preserve the
 // current book, patron or other section when following either adult view in a new tab.
-export function setupViews() {
+export function setupViews(arriving = true) {
   const drawer = document.querySelector('details.views');
   if (!(drawer instanceof HTMLDetailsElement)) return;
   const slow = applyReadingView();
-  setupFlights(true);
+  setupFlights(arriving);
   const mark = () => {
     for (const link of drawer.querySelectorAll('a[data-slow]')) {
       if (!(link instanceof HTMLAnchorElement)) continue;
