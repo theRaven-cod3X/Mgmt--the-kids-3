@@ -1,0 +1,84 @@
+/* Every page can be reached by name. The index folds away while reading. */
+#view .column.reader { max-width: 46rem; gap: 1.15rem; overflow-wrap: anywhere; padding-bottom: 2rem; }
+.book-index { border-radius: 18px; border: 1px solid var(--line); background: var(--paper); }
+.book-index summary {
+  display: flex; align-items: center; gap: .6em; min-height: 52px; padding: 10px 16px;
+  cursor: pointer; list-style: none; border-radius: inherit; color: var(--sea-deep); font-weight: 750;
+}
+.book-index summary::-webkit-details-marker { display: none; }
+.book-index summary::after {
+  content: ''; width: .56em; height: .56em; border: solid var(--sea); border-width: 0 2px 2px 0;
+  transform: translateY(-2px) rotate(45deg); flex: none;
+}
+.book-index[open] summary::after { transform: translateY(2px) rotate(225deg); }
+.book-index summary:hover, .book-chapter:hover { background: var(--sand); }
+.book-label { display: flex; align-items: center; gap: .54em; text-wrap: balance; }
+.book-label span { display: inline-flex; }
+.book-count { margin-inline-start: auto; font-size: .94em; color: var(--sea); text-align: end; }
+.book-count bdi { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.book-chapters {
+  display: grid; grid-template-columns: repeat(auto-fit,minmax(min(16rem,100%),1fr));
+  padding: 0 8px 8px; gap: 5px;
+}
+.book-chapter {
+  display: grid; grid-template-columns: 2em minmax(0,1fr) auto; gap: .6em; align-items: center;
+  font: inherit; font-size: .96em; font-weight: 690; text-align: start; color: var(--ink);
+  background: transparent; padding: 6px 10px; min-height: 48px; cursor: pointer;
+  border: 1px solid transparent; border-radius: 12px; line-height: 1.25;
+}
+.book-number { color: var(--soft); text-align: center; font-variant-numeric: tabular-nums; }
+.book-chapter[aria-current] { border-color: var(--sea); color: var(--sea-deep); background: var(--sand); }
+.book-chapter[aria-current] .book-number { font-weight: 850; color: inherit; }
+.book-chapter[aria-current] .book-number::before { content: '• ' / ''; }
+.book-page {
+  display: grid; grid-template-columns: minmax(0,1fr); align-content: start; gap: 1.3rem;
+  padding: clamp(18px,4.2vw,40px); border: 2px solid var(--ink); border-radius: 22px;
+  background: var(--paper); min-height: 300px; box-shadow: 0 4px var(--sand), 0 6px var(--line), 0 9px var(--paper), 0 11px var(--line);
+}
+.book-page header { display: flex; align-items: center; gap: 1rem; }
+.book-art { font-size: clamp(34px,6vw,54px); line-height: 1; flex: none; }
+.book-page h1 { font: 600 clamp(1.7rem,5vw,2.5rem)/1.13 Georgia,serif; text-wrap: balance; min-width: 0; }
+.book-page h1:focus-visible { outline: none; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: .15em; }
+.book-page[data-chapter="cover"] {
+  align-content: center; text-align: center; min-height: clamp(330px,49dvh,520px);
+  background: radial-gradient(circle at 85% 13%, #ffe195 1.4px,transparent 2.5px),
+    radial-gradient(circle at 11% 74%, #ffca9a 2px,transparent 2.5px),
+    radial-gradient(ellipse at 60% 0%, #443572, #161636 85%); color: #fffcf3;
+}
+.book-page[data-chapter="cover"] header { flex-direction: column; color: #ffe4a3; }
+.book-page[data-chapter="cover"] .book-art {
+  border-radius: 43% 54% 46% 56%; background: #fff3d4; color: #162043;
+  width: 1.9em; height: 1.9em; display: grid; place-items: center; rotate: -5deg;
+}
+.book-page[data-chapter="cover"] p { color: inherit; margin-inline: auto; max-width: 26em; }
+.book-lines p + p { margin-block-start: .72em; }
+.book-lines p, .book-list li, .book-intro { font-size: 1.12em; line-height: 1.55; max-width: 34em; }
+.book-list { padding-inline-start: 1.4em; display: flex; flex-direction: column; gap: 10px; }
+.book-guide dl { margin: 12px 0 0; display: grid; gap: 8px; }
+.guide-item { display: grid; gap: 3px; padding: 12px; border-radius: 14px; border: 1px solid var(--line); }
+.guide-item dt { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.07em; }
+.guide-icon { flex: none; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 10px; background: var(--sand); font-size: 19px; }
+.guide-item dd { margin: 0; padding-inline-start: 44px; line-height: 1.5; color: var(--ink); }
+.road { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.road-step { display: grid; grid-template-columns: auto minmax(0,1fr); gap: 12px; align-items: start; padding: 12px; border-radius: 16px; border: 2px solid var(--line); }
+.road .road-journey { display: grid; gap: 8px; font-weight: 800; }
+.road-journey a { display: flex; align-items: center; min-height: 48px; text-underline-offset: .18em; }
+.road-step.now { border-color: var(--go); background: color-mix(in srgb, var(--go) 8%, var(--paper)); }
+.road-mark { width: 50px; height: 50px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 1.55em; background: var(--sand); }
+.road-step.now .road-mark, .road-step .here { background: var(--go-fill); color: white; }
+.road-step h2 { font-size: 1.25em; }
+.road-step .when { font-size: .88em; color: var(--soft); text-transform: uppercase; letter-spacing: .05em; }
+.road-step .here { display: inline-block; margin-top: 6px; padding: 2px 10px; border-radius: 99px; font-size: .88em; font-weight: 800; }
+@media (max-width: 490px) {
+  .book-page header { flex-direction: column; align-items: start; gap: .7rem; }
+  .book-page[data-chapter="cover"] header { align-items: center; }
+  .book-index summary { padding-inline: 12px; font-size: .95em; }
+  .guide-item dd { padding-inline-start: 0; }
+  .book-page .road-step { grid-template-columns: minmax(0,1fr); gap: 8px; }
+  .road-mark { width: 38px; height: 38px; font-size: 1.16em; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  :root:not(.calm,.slow) .book-index summary::after { transition: transform .16s ease; }
+  :root:not(.calm,.slow) .book-index[open] .book-chapters { animation: book-open .16s ease-out; }
+}
+@keyframes book-open { from { opacity: .63; translate: 0 -4px; } }
