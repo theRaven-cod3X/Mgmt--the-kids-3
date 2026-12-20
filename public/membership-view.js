@@ -6,6 +6,7 @@ import { api } from './api.js';
 import { RULES } from './governance.js';
 import { handbookText } from './handbook.js';
 import { MEMBERSHIP_WORDS as words, membershipRequest, publicationTarget } from './membership.js';
+import { ballotView } from './ballot-view.js';
 
 /** @typedef {import('./api.js').DaoProfile} Profile */
 /** @typedef {ReturnType<typeof publicationTarget>} Destination */
@@ -45,6 +46,9 @@ export function membershipView(options) {
   const expires = options.sessionUntil ? Date.parse(options.sessionUntil) : Infinity;
   const available = () => ready && linked && !uncertain && active() && Date.now() < expires &&
     !box.closest('details:not([open])');
+  const ballot = session && ready && canSign() ? ballotView({address, provider, session, expires, signal, login:options.login,
+    active: () => !!available() && !busy && !review.open && canSign()}) : null;
+  if (ballot) box.append(ballot.box);
   function clearProgress() {
     reading?.abort();
     reading = null;
@@ -72,6 +76,10 @@ export function membershipView(options) {
     progress.hidden = false;
   }
   const describe = () => {
+    if (ballot) {
+      ballot.reset();
+      ballot.box.hidden = !linked || !canSign() || uncertain || Date.now() >= expires;
+    }
     member.textContent = linked ? plain('You are a member as {name}, since {date}.',
       { name: linked.name || linked.handle, date: linked.joinedAt.slice(0, 10) }) : '';
     review.hidden = !canSign() || (!linked && !ready);
@@ -82,6 +90,7 @@ export function membershipView(options) {
   /** @param {boolean} value */
   function pending(value) {
     busy = value;
+    if (value) ballot?.reset();
     check.toggleAttribute('disabled', value);
     body.querySelectorAll('button, input').forEach(node => node.toggleAttribute('disabled', value));
   }
@@ -241,6 +250,7 @@ export function membershipView(options) {
   }
 
   review.addEventListener('toggle', () => {
+    if (review.open) ballot?.reset();
     if (!review.open) {
       if (body.childElementCount) {
         if (busy) result.textContent = plain(uncertain ? words.unknown : words.unsigned);
@@ -258,7 +268,7 @@ export function membershipView(options) {
     const parent = box.closest('details');
     parent?.addEventListener('toggle', () => {
       if (parent.open) readProgress();
-      else clearProgress();
+      else { clearProgress(); ballot?.reset(); }
       if (!parent.open && review.open) {
         if (busy) result.textContent = plain(uncertain ? words.unknown : words.unsigned);
         closeReview();

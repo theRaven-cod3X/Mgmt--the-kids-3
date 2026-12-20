@@ -38,6 +38,20 @@ export async function signMessage(id, address, message) {
   return { publicKey: publicKey.value, signature };
 }
 
+/** Recheck the selected account on both sides of the wallet prompt.
+ * @param {string} id @param {string} address @param {string} message @param {() => boolean} current */
+export async function signBallot(id, address, message, current) {
+  const wallet = WALLETS.find(w => w.id === id);
+  const provider = wallet?.find();
+  if (!current() || !provider?.signArbitrary) throw new Error('Wallet unavailable');
+  const same = async () => current() && (await provider.getKey(COSMOS_CHAIN_ID)).bech32Address === address &&
+    wallet?.find() === provider && current();
+  if (!await same()) throw new Error('Wallet changed');
+  const signed = await provider.signArbitrary(COSMOS_CHAIN_ID, address, message);
+  if (!await same()) throw new Error('Wallet changed');
+  return { publicKey: signed.pub_key.value, signature: signed.signature };
+}
+
 /** @param {string} address */
 export const shortAddress = (address) => address.slice(0, 10) + '…' + address.slice(-4);
 

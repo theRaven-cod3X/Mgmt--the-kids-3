@@ -3009,13 +3009,13 @@ const pages = {
 function daoPanel(me) {
   const life = new AbortController(), previous = disposePage;
   disposePage = () => { life.abort(); previous(); };
-  const { wallet: address, walletApp, walletCustom, session, nameToken, pin, cryptoReady } = me;
+  const { wallet: address, walletApp, walletCustom, session, sessionUntil, nameToken, pin, cryptoReady } = me;
   const nickname = publicIdentity(me).nickname, provider = walletApp || '';
   let member = me.dao;
   const current = () => {
     store.list(); // Refresh even if the storage event has not arrived yet.
     return !life.signal.aborted && unlockedPlayer() === me && !youngDoor && me.pin === pin && me.wallet === address &&
-      me.walletApp === walletApp && me.walletCustom === walletCustom && me.session === session && me.dao === member &&
+      me.walletApp === walletApp && me.walletCustom === walletCustom && me.session === session && me.sessionUntil === sessionUntil && me.dao === member &&
       me.cryptoReady === cryptoReady && me.nameToken === nameToken && publicIdentity(me).nickname === nickname;
   };
   const box = membershipView({

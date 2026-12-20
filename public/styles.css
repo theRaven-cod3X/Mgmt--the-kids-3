@@ -638,6 +638,12 @@ body.night .page > .top { background: var(--night); }
 .dao-review > summary:focus-visible, .dao-names label:focus-within { outline: 3px solid var(--sea); border-radius: 12px; outline-offset: 2px; }
 .dao-body { display: flex; flex-direction: column; gap: .75em; padding: 0 14px 14px; }
 .dao-body p { margin: 0; }
+.advisory .ballot-action { display: grid; gap: .75em; grid-template-columns: minmax(0, 1fr); }
+.advisory .ballot-consent { display: flex; align-items: flex-start; gap: .7em; line-height: 1.45; min-height: 48px; cursor: pointer; }
+.advisory .ballot-consent input { flex: none; width: 23px; height: 23px; margin: .1em 0; accent-color: var(--sea-deep); }
+.advisory .ballot-counts { display: flex; gap: .5em; flex-wrap: wrap; }
+.advisory .ballot-counts span { padding: .45em .7em; border-radius: 12px; background: var(--sand); font-weight: 800; }
+.advisory .btn:disabled { opacity: .6; cursor: default; }
 .dao-address { font: 700 .88em/1.5 ui-monospace, monospace; background: var(--sand); padding: .55em .75em; border-radius: 10px; text-align: left; }
 .dao-facts, .dao-names legend { font-weight: 800; }
 .dao-names { border: 0; padding: 0; margin: 0; min-inline-size: 0; }

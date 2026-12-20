@@ -10,6 +10,7 @@ import { HANDBOOK } from '../public/handbook.js';
 import { PIP_SENTENCES } from '../public/pip-chat.js';
 import { WALLET_QUESTIONS, WALLET_WORDS } from '../public/wallet-quiz.js';
 import { MEMBERSHIP_WORDS } from '../public/membership.js';
+import { BALLOT_WORDS } from '../public/ballot-view.js';
 import { CARD_WORDS } from '../public/jury-card.js';
 import { BOOK_WORDS } from '../public/book-words.js';
 import { APPEAL_WORDS } from '../public/jury-appeal.js';
@@ -21,7 +22,7 @@ const dir = new URL('../public/', import.meta.url);
 const source = readdirSync(dir).filter((f) => f.endsWith('.js') && f !== 'i18n.js').map((f) => readFileSync(new URL(f, dir), 'utf8')).join('\n');
 const sentences = new Set([...HANDBOOK.flatMap((c) => c.items.map((i) => i.text)), ...PIP_SENTENCES,
   ...Object.values(WORLD_EXPORT_WORDS),
-  ...Object.values(BADGES), ...WALLET_QUESTIONS.flat(), ...Object.values(WALLET_WORDS),
+  ...Object.values(BADGES), ...WALLET_QUESTIONS.flat(), ...Object.values(WALLET_WORDS), ...Object.values(BALLOT_WORDS),
   ...Object.values(MEMBERSHIP_WORDS), ...Object.values(CARD_WORDS), ...Object.values(REPLAY_WORDS), ...Object.values(APPEAL_WORDS),
   ...Object.values(BOOK_WORDS)]);
 const call = /\bt\(\s*(?:'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)"|`((?:[^`\\$]|\\.)*)`)/g;
