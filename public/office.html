@@ -16,37 +16,36 @@
 <body class="office-body">
 <noscript><main class="office"><h1>Back office</h1><p>This page needs JavaScript and a wallet (MetaMask, Keplr or Leap).</p></main></noscript>
 <main class="office" id="office">
-  <header class="office-head">
-    <nav class="office-home office-row" aria-label="PIP the Bot LLM sites">
-      <a href="./">← PIP the Bot LLM</a>
-      <a href="dao.html">DAO</a>
-      <a class="views-regular" href="https://malign.io/map.html#adults" rel="noreferrer">Map</a>
-      <a class="views-large" href="https://malign.io/map.html#seniors" rel="noreferrer">Map</a>
-      <a class="views-regular" href="https://raven.gameoflife.digital/" rel="noreferrer">Project map</a>
-      <a class="views-large" href="https://crypto.gameoflife.digital/" rel="noreferrer">Project map</a>
-      <a class="views-regular" href="https://raven.gameoflife.digital/roadmap.html" rel="noreferrer">Roadmap</a>
-      <a class="views-large" href="https://crypto.gameoflife.digital/roadmap.html" rel="noreferrer">Roadmap</a>
-    </nav>
-    <svg class="office-purse" viewBox="0 0 64 64" aria-hidden="true"><path d="M14 24c0-8 8-14 18-14s18 6 18 14" fill="none" stroke="#1E2A44" stroke-width="4" stroke-linecap="round"/><rect x="8" y="22" width="48" height="34" rx="12" fill="#E39B1C" stroke="#1E2A44" stroke-width="4"/><circle cx="32" cy="39" r="7" fill="#FBF6EA" stroke="#1E2A44" stroke-width="3"/><path d="M29 39h6M32 36v6" stroke="#1E2A44" stroke-width="2.5" stroke-linecap="round"/></svg>
-    <h1>Pip’s purse and the DAO’s records</h1>
-    <p class="soft">Review your role and choose whether to share your badges. Signing in with a wallet costs nothing and moves no funds.</p>
-  </header>
+  <div class="adult-mast tw:flex tw:flex-wrap tw:items-center tw:justify-between tw:gap-2">
+    <a class="adult-home tw:flex tw:items-center tw:gap-2" href="./"><img src="wolf.svg" width="38" height="38" alt="">PIP the Bot LLM</a>
+    <a class="views-regular" href="?slow=1">Larger text</a>
+    <a class="views-large" href="?slow=0">Standard text</a>
+  </div>
+  <!-- pip-sites --><nav class="pip-sites tw:grid tw:grid-cols-3 tw:sm:grid-cols-6 tw:gap-1" aria-label="Pip’s places"><a href="index.html#games"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h12l2 3 2 9-3 1-4-4H9l-4 4-3-1 2-9z M6 11h4m-2-2v4m7-3h.1m2 2h.1"/></svg><span>Games</span></a><a href="dao.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l9-6 9 6H3zm3 3v6m6-6v6m6-6v6M3 21h18"/></svg><span>DAO</span></a><a href="dao.html#wallet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7l13-4v4M5 7h15v13H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2m15 5h-5a2.5 2.5 0 0 0 0 5h5"/></svg><span>Wallet</span></a><a href="forum.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v13H9l-5 4zm4 5h8m-8 4h5"/></svg><span>Forum</span></a><a href="wiki.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg><span>Wiki</span></a><a href="https://raven.gameoflife.digital/#wallets" rel="noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M16 8l-2.5 5.5L8 16l2.5-5.5z"/></svg><span>Raven</span></a></nav>
+  <div class="office-entry tw:grid tw:grid-cols-1 tw:lg:grid-cols-2 tw:gap-4 tw:lg:gap-6 tw:items-start">
+    <header class="office-head">
+      <svg class="office-purse" viewBox="0 0 64 64" aria-hidden="true"><path d="M14 24c0-8 8-14 18-14s18 6 18 14" fill="none" stroke="#1E2A44" stroke-width="4" stroke-linecap="round"/><rect x="8" y="22" width="48" height="34" rx="12" fill="#E39B1C" stroke="#1E2A44" stroke-width="4"/><circle cx="32" cy="39" r="7" fill="#FBF6EA" stroke="#1E2A44" stroke-width="3"/><path d="M29 39h6M32 36v6" stroke="#1E2A44" stroke-width="2.5" stroke-linecap="round"/></svg>
+      <p class="kicker">DAO · Back office</p>
+      <h1>Pip’s purse and the DAO’s records</h1>
+      <p class="soft">Review your role and choose whether to share your badges. Signing in with a wallet costs nothing and moves no funds.</p>
+    </header>
 
-  <section class="card office-signin" id="access">
-    <h2>For adults only</h2>
-    <p class="soft">Confirm your age to see wallet options or resume a session on this tab.</p>
-    <button class="btn" type="button" id="office-adult">I am 18 or older</button>
-  </section>
+    <section class="card office-signin" id="access">
+      <h2>For adults only</h2>
+      <p class="soft">Confirm your age to see wallet options or resume a session on this tab.</p>
+      <button class="btn" type="button" id="office-adult">I am 18 or older</button>
+    </section>
 
-  <section class="card office-signin" id="signin" hidden>
-    <h2>Sign in with your wallet</h2>
-    <p class="soft">Everyone here can manage their own badges. Viewers can read a summary. Funders can review spending and usage. Only the owner can open the private directory.</p>
-    <div class="office-row">
-      <button class="btn primary" type="button" id="metamask">Sign in with MetaMask</button>
-      <button class="btn" type="button" id="keplr">Keplr or Leap</button>
-    </div>
-    <p class="office-note" id="signin-note" role="status" aria-live="polite"></p>
-  </section>
+    <section class="card office-signin" id="signin" hidden>
+      <h2>Sign in with your wallet</h2>
+      <p class="soft">Everyone here can manage their own badges. Viewers can read a summary. Funders can review spending and usage. Only the owner can open the private directory.</p>
+      <div class="wallet-choices tw:grid tw:grid-cols-1 tw:gap-3">
+        <button class="btn primary" type="button" id="metamask">Sign in with MetaMask</button>
+        <button class="btn" type="button" id="keplr">Keplr or Leap</button>
+      </div>
+      <p class="office-note" id="signin-note" role="status" aria-live="polite"></p>
+    </section>
+  </div>
 
   <div id="desk" hidden>
     <section class="card office-me" id="me"></section>
@@ -57,6 +56,18 @@
     <section class="office-section" id="wallets" hidden></section>
     <p class="office-row"><button class="btn clay" type="button" id="signout">Sign out</button></p>
   </div>
+  <footer class="office-foot">
+    <nav class="office-home office-row" aria-label="PIP the Bot LLM sites">
+      <a href="community.html">Community</a>
+      <a href="dao.html#membership">Membership</a>
+      <a class="views-regular" href="https://malign.io/map.html#adults" rel="noreferrer">Map</a>
+      <a class="views-large" href="https://malign.io/map.html#seniors" rel="noreferrer">Map</a>
+      <a class="views-regular" href="https://raven.gameoflife.digital/" rel="noreferrer">Project map</a>
+      <a class="views-large" href="https://crypto.gameoflife.digital/" rel="noreferrer">Project map</a>
+      <a class="views-regular" href="https://raven.gameoflife.digital/roadmap.html" rel="noreferrer">Roadmap</a>
+      <a class="views-large" href="https://crypto.gameoflife.digital/roadmap.html" rel="noreferrer">Roadmap</a>
+    </nav>
+  </footer>
 </main>
 <script type="module" src="office.js"></script>
 </body>

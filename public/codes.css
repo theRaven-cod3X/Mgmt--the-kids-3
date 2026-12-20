@@ -96,3 +96,51 @@ html:has(.codes-body #community) { scroll-padding-block-end: calc(84px + env(saf
   .codes-body:has(#community) .pip-help-ship { position: relative; inset: auto; margin: 0 32px 4px auto; }
   .codes-body:has(#community) .pip-help-ship .pip-help-bubble { position: static; visibility: visible; animation: none; margin-block-end: 4px; }
 }
+
+#community .community-grid > *, #community .community-grid .card { min-width: 0; }
+#community .codes-head { gap: .55rem; }
+#community .codes-head p:not(.kicker) { max-width: 68ch; color: var(--soft); }
+#community .community-soon { padding: .8rem 1rem; background: var(--sand); border-radius: 0 1rem 1rem 0; }
+#community .community-soon p { color: var(--soft); }
+#community .community-paths { gap: 0; }
+#community .community-paths a {
+  display: flex; gap: .75rem; align-items: center; justify-content: space-between;
+  min-height: 48px; padding-block: .4rem; border-bottom: 1px solid var(--line); font-weight: 750;
+}
+#community .community-paths a::after { content: '→' / ''; color: var(--soft); }
+#community .community-paths a:not(:hover) { text-decoration: none; }
+#community .community-demo .actions { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .5rem; }
+#community .community-demo .actions .btn { min-width: 0; padding-inline: .25em; font-size: 1rem; }
+#community .lesson-returns { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .25rem 1rem; }
+#community .codes-foot { padding-block-start: .5rem; border-top: 1px solid var(--line); }
+#community .codes-links a { font-size: 1rem; }
+#community nav.pip-sites a:focus-visible { outline-color: white; outline-offset: 1px; }
+@media (width < 23rem) {
+  #community .community-demo .actions { grid-template-columns: minmax(0,1fr); }
+}
+@media (min-width: 901px) {
+  .codes-body:has(#community) .pip-help-ship { position: relative; inset: auto; margin: 0 max(4vw,calc((100vw - 1100px)/2)) 0 auto; }
+}
+
+/* The selector has its own slot in the mast, clear of the lesson links. */
+#community .adult-mast { position: relative; flex-wrap: nowrap; }
+#community .adult-mast .views { position: static; flex: none; }
+#community .views > summary { color: var(--v-on-gold); padding: 0 .75rem; min-height: 44px; }
+#community .views .views-caret { transform: rotate(180deg); }
+#community .views[open] .views-caret { transform: none; }
+#community .views-panel {
+  position: absolute; inset: calc(100% + .75rem) 0 auto auto;
+  width: min(100%, 28rem); box-shadow: 0 12px 28px #101c3c29;
+}
+#community .views-panel a { text-decoration: none; }
+#community .adult-home { min-width: 0; }
+@media (width < 23rem) {
+  #community .views > summary { padding-inline: .5rem; gap: .3rem; font-size: .94rem; }
+  #community .views-panel { padding: .65rem; }
+  #community .views-panel ul { gap: .5rem; }
+}
+@media (min-width: 64rem) {
+  #community .community-grid { align-items: stretch; }
+  #community .lesson-returns { margin-block-start: auto; }
+}
+body.codes-body:has(#community) { padding-bottom: max(1.5rem, env(safe-area-inset-bottom)); }
