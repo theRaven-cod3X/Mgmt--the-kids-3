@@ -1476,36 +1476,7 @@ main#view { min-height: 0; overflow: hidden auto; overscroll-behavior: contain; 
 /* A one-screen page with room to spare sits in the middle of its screen instead of hanging from the top. */
 #view.scene > .column.centred { justify-content: safe center; }
 
-/* ---------- Turning the page ----------
-   Only the screen moves; the two bars keep their place. The next step comes in from the end of the line, the step
-   before from its start, and a jump to another part of the game fades. People who asked their device for less
-   motion get the new screen at once (and so do browsers that cannot do this yet). */
-@media (prefers-reduced-motion: no-preference) {
-  .page > .top { view-transition-name: top; }
-  #view { view-transition-name: screen; }
-  #hud { view-transition-name: bar; }
-  /* What floats above the screen keeps floating above it while the screen turns. */
-  .pipbot { view-transition-name: pip; }
-  .fab { view-transition-name: fab; }
-  .pipchat { view-transition-name: chat; }
-  /* Short on purpose: taps wait while a screen turns (which also keeps a double tap from skipping a question). */
-  ::view-transition-group(screen) { animation-duration: 0.24s; animation-timing-function: cubic-bezier(.3, .7, .2, 1); }
-  ::view-transition-group(top), ::view-transition-group(bar), ::view-transition-group(pip), ::view-transition-group(fab), ::view-transition-group(chat) { animation-duration: 0.2s; }
-  ::view-transition-old(screen) { animation-name: turn-out; }
-  ::view-transition-new(screen) { animation-name: turn-in; }
-  html[data-turn="forward"]::view-transition-old(screen), html[dir="rtl"][data-turn="back"]::view-transition-old(screen) { animation-name: turn-out-left; }
-  html[data-turn="forward"]::view-transition-new(screen), html[dir="rtl"][data-turn="back"]::view-transition-new(screen) { animation-name: turn-in-right; }
-  html[data-turn="back"]::view-transition-old(screen), html[dir="rtl"][data-turn="forward"]::view-transition-old(screen) { animation-name: turn-out-right; }
-  html[data-turn="back"]::view-transition-new(screen), html[dir="rtl"][data-turn="forward"]::view-transition-new(screen) { animation-name: turn-in-left; }
-}
-/* The old screen is gone a third of the way in, so the two are never read on top of each other. */
-@keyframes turn-out { 0% { opacity: 1; } 35%, 100% { opacity: 0; } }
-@keyframes turn-in { 0%, 30% { opacity: 0; transform: scale(0.985); } 100% { opacity: 1; transform: none; } }
-@keyframes turn-out-left { 0% { opacity: 1; transform: none; } 35% { opacity: 0; } 100% { opacity: 0; transform: translateX(-34px); } }
-@keyframes turn-out-right { 0% { opacity: 1; transform: none; } 35% { opacity: 0; } 100% { opacity: 0; transform: translateX(34px); } }
-@keyframes turn-in-right { 0% { opacity: 0; transform: translateX(34px); } 30% { opacity: 0; } 100% { opacity: 1; transform: none; } }
-@keyframes turn-in-left { 0% { opacity: 0; transform: translateX(-34px); } 30% { opacity: 0; } 100% { opacity: 1; transform: none; } }
-
+/* New screens enter through page-turn.js. The header, HUD and focus stay live. */
 /* The seven lights at the end of the credits. A cell drawing, never a likeness. */
 main#view.view-friends {
   color: #fffaf1; scrollbar-gutter: auto; padding: 18px clamp(14px, 4vw, 52px) 28px;
