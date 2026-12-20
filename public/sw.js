@@ -2,11 +2,11 @@
 // reports, API calls and unfamiliar URLs never use this worker's Cache Storage.
 /// <reference path="./types.d.ts" />
 const scope = /** @type {ServiceWorkerGlobalScope} */ (/** @type {unknown} */ (self));
-const CACHE = 'violet-night-v36';
+const CACHE = 'violet-night-v37';
 const SHELL = [
   './', 'index.html', 'boot.css', 'boot.js', 'elements.js', 'language-options.js', 'language-icons.js', 'language-picker.js', 'languages.css', 'styles.css', 'welcome.css', 'practice.css', 'practice.js',
   'stage.css', 'stage.js', 'ready.css', 'gameplay.css', 'share.js', 'share.css',
-  'collection.js', 'collection.css',
+  'collection.js', 'collection.css', 'world-replay.js',
   'governance.js', 'jury.js', 'jury-view.js', 'jury-art.js', 'jury-card.js', 'jury.css',
   'dao-words.js', 'membership.js', 'membership-view.js',
   'scene-games.js', 'scene-games.css', 'scene-lights.js', 'scene-lights.css', 'scene-flight.js', 'scene-flight.css',

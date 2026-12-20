@@ -8,15 +8,22 @@ const hex = (bytes) => [...bytes].map((x) => x.toString(16).padStart(2, '0')).jo
 const fromHex = (h) => Uint8Array.from(/** @type {RegExpMatchArray} */ (h.match(/../g)), (x) => parseInt(x, 16));
 /** @param {Uint8Array<ArrayBuffer>} bytes */
 const sha256 = async (bytes) => new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
+/** Preserve both original field orders. A match checks these game fields
+ * only. Ledger inclusion and ownership are separate questions.
+ * @param {Pick<Mosaic, 'id'|'parent'|'level'|'small'|'big'|'guess'|'alive'|'generations'|'createdAt'|'proof'>} m */
+export async function matchesGameProof(m) {
+  if (!m.small || !m.big || !m.createdAt || !m.proof) return false;
+  const lines = m.level ? ['violent-night/game/v2', m.id, m.parent, m.level, m.small, m.big, m.guess, m.alive ? 1 : 0, m.generations, m.createdAt]
+    : ['violent-night/game/v1', m.id, m.small, m.big, m.guess, m.alive ? 1 : 0, m.generations, m.createdAt];
+  return hex(await sha256(new TextEncoder().encode(lines.join('\n')))) === m.proof;
+}
 // Replays a game exactly as it was played, following a continued world back to the first one.
 // An older parent also limits verification of a continued game.
 /** @param {Mosaic} m @param {number} [depth] @returns {Promise<{run: ReturnType<typeof createWorld>, limited: boolean} | null>} */
 async function replayChecked(m, depth = 0) {
   if (!m.createdAt || !m.proof || !m.small || !m.big || depth > MAX_LEVEL) return null;
-  const lines = m.level ? ['violent-night/game/v2', m.id, m.parent, m.level, m.small, m.big, m.guess, m.alive ? 1 : 0, m.generations, m.createdAt]
-    : ['violent-night/game/v1', m.id, m.small, m.big, m.guess, m.alive ? 1 : 0, m.generations, m.createdAt];
   let limited = m.legacyProof === true;
-  if (!limited && hex(await sha256(new TextEncoder().encode(lines.join('\n')))) !== m.proof) return null;
+  if (!limited && !await matchesGameProof(m)) return null;
   let start;
   if (m.level) {
     const parent = await api.getMosaic(/** @type {string} */ (m.parent)), checked = await replayChecked(parent, depth + 1);

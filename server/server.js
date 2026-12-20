@@ -846,7 +846,10 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
       const summary = gamingProfile(a.gamingTotals, linked);
       if (parts[2] === 'profile') return send(res, 200, summary);
       const wallet = linked && profile ? profile.address : null;
-      if (parts[2] === 'worlds') return send(res, 200, await accountWorlds(store, a.tag, wallet));
+      if (parts[2] === 'worlds') {
+        const request = url.searchParams.getAll('receipts');
+        return send(res, 200, await accountWorlds(store, a.tag, wallet, request.length === 1 && request[0] === '1'));
+      }
       return downloadAccount(res, store, a.tag, wallet, { format: 'violent-night-account/v1', exportedAt: now().toISOString(), pipAllowance: pip.balance(a.id), gamingProfile: summary,
         account: { userId: a.userId, human: a.human, humanAt: a.humanAt, signsInWith: a.mfa, team: a.team ?? null, wallet: a.wallet ?? null, createdAt: a.createdAt, lastAt: a.lastAt },
         dao: profile ? { address: profile.address, handle: profile.handle, name: profile.name, publicKey: profile.publicKey, joinedAt: profile.joinedAt } : null,

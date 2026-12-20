@@ -3,7 +3,8 @@
 import { api } from './api.js';
 import { el } from './elements.js';
 import { handbookText } from './handbook.js';
-import { t } from './i18n.js';
+import { plain, t } from './i18n.js';
+import { REPLAY_WORDS, verifyReplay } from './world-replay.js';
 import { MAX_LEVEL, sizes } from './life.js';
 import { stationWords } from './stations.js';
 import { BADGES } from './traits.js';
@@ -11,6 +12,9 @@ import { BADGES } from './traits.js';
 /** @typedef {import('./api.js').SharedWorld} SharedWorld */
 /** @typedef {import('./traits.js').Badge} Badge */
 /** @typedef {(facts: import('./traits.js').Facts) => HTMLElement} FactsView */
+/** @typedef {{ current: () => boolean, showWallet: boolean, games: readonly import('./store.js').GameRecord[],
+ * mosaicCanvas: (levels: string, right: boolean, label: string, cls: string) => HTMLCanvasElement }} CollectionView */
+/** @typedef {Awaited<ReturnType<typeof verifyReplay>>} Replay */
 
 /** Root IDs and a strictly increasing generation count are enough to order
  * the server's unbranched previews. Never infer a root from similar boards,
@@ -92,22 +96,70 @@ function summary(profile, wallet) {
   ]);
 }
 
-/** @param {SharedWorld[]} worlds @param {boolean} wallet @param {FactsView} factsView */
-function browse(worlds, wallet, factsView) {
+/** @param {SharedWorld[]} worlds @param {CollectionView} context @param {FactsView} factsView @param {AbortSignal} signal */
+function browse(worlds, context, factsView, signal) {
   if (!worlds.length) return el('p', { role: 'status', text: t('No saved world details yet.') });
-  const paths = wallet ? revisionPaths(worlds) : null;
+  const paths = context.showWallet ? revisionPaths(worlds) : null;
+  /** @type {{path: number[], result: Replay} | null} */
+  let last = null;
   let at = 0;
   const card = el('div', { class: 'collection-game', 'aria-live': 'polite', 'aria-atomic': 'true' });
   /** @param {string} text @param {number} direction */
   const move = (text, direction) => el('button', { type: 'button', class: 'btn', text, 'data-tip': t('Shared world details'),
     onclick: () => show(at + direction) });
   const back = move(t('Back'), -1), next = move(t('Next'), 1);
+  /** Only the current open card can display its local replay.
+   * @param {number[]} path @param {HTMLElement} revisions */
+  function replayControl(path, revisions) {
+    const tip = plain(handbookText('world.replay'));
+    const feedback = el('p', { class: 'small', text: tip });
+    const action = el('button', { type: 'button', class: 'btn', text: plain(REPLAY_WORDS.action),
+      'data-tip': tip, onclick: check });
+    const visible = () => action.isConnected && !action.closest('details:not([open])') &&
+      !signal.aborted && context.current();
+    async function check() {
+      if (!visible() || action.hasAttribute('aria-busy')) return;
+      action.setAttribute('aria-busy', 'true');
+      try {
+        const result = await verifyReplay(path.map(i => worlds[i]), context.games);
+        if (!visible()) return;
+        last = { path, result };
+        draw(result);
+      } catch {
+        if (visible()) feedback.textContent = plain(REPLAY_WORDS.mismatch);
+      } finally {
+        action.removeAttribute('aria-busy');
+        if (visible() && document.activeElement === action) feedback.scrollIntoView({ block: 'nearest' });
+      }
+    }
+    /** @param {Replay} result */
+    function draw(result) {
+      if (result.status !== 'matched') {
+        feedback.textContent = plain(REPLAY_WORDS[result.status]);
+        return;
+      }
+      const buttons = revisions.querySelectorAll('button');
+      const pictures = result.frames.map(({ levels }, i) => {
+        const right = context.games.find(g => g?.id === worlds[path[i]].id)?.right === true;
+        return context.mosaicCanvas(levels, right, plain('Your mosaic'), 'collection-picture');
+      });
+      buttons.forEach((button, i) => {
+        button.querySelector('canvas')?.remove();
+        button.prepend(pictures[i]);
+      });
+      revisions.classList.add('with-pictures');
+      feedback.textContent = plain(result.confirmed ? REPLAY_WORDS.confirmed : REPLAY_WORDS.limited);
+    }
+    if (last?.path === path) draw(last.result);
+    return el('div', { class: 'collection-replay' }, [action, feedback]);
+  }
   /** @param {number} index */
   function show(index) {
     if (index < 0 || index >= worlds.length) return;
     at = index;
     const { id, facts, root } = worlds[index];
     const path = root && paths?.get(root);
+    if (last?.path !== path) last = null;
     card.replaceChildren(el('bdi', { class: 'progress', dir: 'ltr', text: id+' · '+(index+1)+' / '+worlds.length }),
       factsView(facts));
     if (path) {
@@ -119,13 +171,18 @@ function browse(worlds, wallet, factsView) {
           'data-tip': t(handbookText('world.revision')), onclick: () => {
             show(i);
             const selected = card.querySelector('button[aria-current]');
-            if (selected instanceof HTMLElement) selected.focus({ preventScroll: true });
+            if (selected instanceof HTMLElement) {
+              selected.focus({ preventScroll: true });
+              card.scrollIntoView({ block: 'start' });
+              selected.scrollIntoView({ block: 'nearest' });
+            }
           } }, [el('bdi', { dir: 'ltr', text: id }), el('span', { text: t('Generations')+' · '+facts.generations })]);
         revisions.append(el('li', {}, control));
       }
       card.append(el('div', { class: 'collection-path-box' }, [
-        el('strong', { text: t('World NFT preview') }), el('span', { text: label }), revisions,
-        el('p', { class: 'small', text: t('Wallet preview only. Nothing was minted.') }),
+        el('strong', { text: plain('World NFT preview') }), el('span', { text: label }), revisions,
+        replayControl(path, revisions),
+        el('p', { class: 'small', text: plain('Wallet preview only. Nothing was minted.') }),
       ]));
     }
     // Keep focus on the last paging button for keyboard and switch users.
@@ -137,7 +194,7 @@ function browse(worlds, wallet, factsView) {
 }
 
 /** A read belongs to one open disclosure and one unlocked session.
- * @param {string} session @param {() => { current: () => boolean, showWallet: boolean }} snapshot @param {FactsView} factsView
+ * @param {string} session @param {() => CollectionView} snapshot @param {FactsView} factsView
  * @param {AbortSignal} life */
 export function collection(session, snapshot, factsView, life) {
   const panel = el('details', { class: 'shared-worlds collection' }, el('summary', {
@@ -180,7 +237,11 @@ export function collection(session, snapshot, factsView, life) {
     return clear;
   }
   const hideTotals = section(panel, counts, async signal => summary(await api.gamingProfile(session, signal), context.showWallet));
-  const hideGames = section(details, games, async signal => browse((await api.accountWorlds(session, signal)).worlds, context.showWallet, factsView));
+  const hideGames = section(details, games, async signal => {
+    const view = context;
+    const { worlds } = await api.accountWorlds(session, signal, view.showWallet);
+    return browse(worlds, view, factsView, signal);
+  });
   function clear() {
     panel.removeAttribute('open');
     details.removeAttribute('open');

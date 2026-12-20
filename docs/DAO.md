@@ -132,6 +132,18 @@ only. Ownership, signatures, verdicts and on-chain publication are outside
 the check. The [account collection](../public/collection.js) uses its own
 server-supplied roots. Neither preview can mint or move a token.
 
+The collection has a separate [replay check](../public/world-replay.js).
+Opening the individual games after the wallet quiz requests receipts for
+eligible histories under the account’s signed DAO link. A receipt contains
+only the public UTC day and the existing game fingerprint. No account
+timestamp or wallet address is needed. The player chooses when to replay.
+The device rebuilds each world from the saved drawings and the full end
+board of its predecessor. It compares all measurements, the displayed
+mosaic and each available v1 or v2 fingerprint, including the prediction.
+A missing drawing stops the replay. A legacy receipt or unavailable digest
+leaves the check partial. A mismatch stops the entire history. The check
+cannot establish ledger inclusion, identity or an asset’s ownership.
+
 After all three predictions, **Save a practice card** offers a picture of
 the last mosaic, score and rank. The house, heart and rocket are alternative
 illustrations of that same world. The [picture maker](../public/jury-card.js)

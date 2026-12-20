@@ -1,5 +1,17 @@
 # Codex review notes
 
+## 20 December 2026 · Replaying a shared world
+
+In the [private collection](../../public/collection.js), open individual
+results only on request. The signed link and validated history decide
+which games can have a day receipt. Keep earlier proofs intact and their
+timestamps private. Use only this unlocked player’s drawings for a
+[replay](../../public/world-replay.js). Check all available fingerprints,
+including on a mixed old and new path. A match covers game fields only.
+Test a missing parent, corrected guess, cancelled read, player switch,
+lost wallet eligibility and a reply that arrives after closing the card.
+Verify that Replay makes no request and stores no information.
+
 ## 20 December 2026 · Reviewing the five Neutron builds
 
 The [source comparison](../../docs/NEUTRON.md#0-confirm-the-network) leaves
