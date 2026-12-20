@@ -65,9 +65,10 @@ pub const HANDOVER: u64 = 1_903_305_600;
 pub fn inflation_ok(rate: Decimal) -> bool {
     rate <= Decimal::percent(5)
 }
-/// The Charter's inflation: 2% a year.
+/// The Charter's inflation in the founding term: none. The treasury pays the validators until the handover;
+/// then the Assembly sets the rate (docs/REWARDS-PROPOSAL.md).
 pub fn default_inflation() -> Decimal {
-    Decimal::percent(2)
+    Decimal::zero()
 }
 
 // ---------- votes (public/governance.js) ----------

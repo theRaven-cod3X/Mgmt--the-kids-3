@@ -1,6 +1,19 @@
 {
-  "latest": "1866d0487f43",
+  "latest": "ee59ba6bcae8",
   "editions": [
+    {
+      "edition": "ee59ba6bcae8",
+      "date": "2026-12-20",
+      "file": "the-dao-book-ee59ba6bcae8.pdf",
+      "sha256": "99cb99b0de57dd5a2840db18a566cd42fcefdf2460784ae806cff3856d3f1e79",
+      "pages": 25,
+      "sources": [
+        "docs/CHARTER.md",
+        "docs/TOKENOMICS.md",
+        "docs/CHAIN.md"
+      ],
+      "changes": "Rewards, the Founder's choice of 20 December 2026: validators earn 5% a year from a reserve the treasury fills (at most 3% of it a year); no new dukáty in the founding term, then one rate the Assembly sets between 0% and 5%, a fifth to the new contributor pool; Ethereum-style fees whose base fee is burned; training work paid only when independent trainers agree."
+    },
     {
       "edition": "1866d0487f43",
       "date": "2026-12-19",

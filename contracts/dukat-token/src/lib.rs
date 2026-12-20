@@ -4,7 +4,7 @@
 //! - **Genesis, once.** When the contract is made it creates the coin and mints exactly 11,666,667 dukáty: 51% to the
 //!   treasury (the timelock), the Founder's 49% (grab, take, give) to the vesting contract, where it is locked. The
 //!   amounts are fixed in code, not in the message, so nobody can instantiate it with another split.
-//! - **Inflation.** One number the Assembly sets, 0% to 5% a year (the Charter's 2% to start). After each full year
+//! - **Inflation.** One number the Assembly sets, 0% to 5% a year (the Charter's 0% in the founding term). After each full year
 //!   since genesis anyone may call `issue`: that year's new dukáty go to the recipient the Assembly named. With no
 //!   recipient, no new dukáty are made that year (on Neutron nobody stakes dukáty, so the Charter's "to those who
 //!   stake" needs the Assembly's decision first: docs/NEUTRON.md).
@@ -213,6 +213,11 @@ mod tests {
         assert!(execute(deps.as_mut(), env.clone(), mock_info("timelock", &[]), ExecuteMsg::SetInflation { rate: Decimal::percent(6) }).is_err());
         assert!(execute(deps.as_mut(), env.clone(), mock_info("founder", &[]), ExecuteMsg::SetIssueRecipient { recipient: Some("treasury".into()) }).is_err());
         execute(deps.as_mut(), env.clone(), mock_info("timelock", &[]), ExecuteMsg::SetIssueRecipient { recipient: Some("treasury".into()) }).unwrap();
+        // The founding term makes none, even with a recipient; then the Assembly turns inflation on.
+        env.block.time = env.block.time.plus_seconds(365 * 86_400);
+        let res = execute(deps.as_mut(), env.clone(), mock_info("anyone", &[]), ExecuteMsg::Issue {}).unwrap();
+        assert!(res.messages.is_empty());
+        execute(deps.as_mut(), env.clone(), mock_info("timelock", &[]), ExecuteMsg::SetInflation { rate: Decimal::percent(2) }).unwrap();
         env.block.time = env.block.time.plus_seconds(2 * 365 * 86_400);
         let res = execute(deps.as_mut(), env.clone(), mock_info("anyone", &[]), ExecuteMsg::Issue {}).unwrap();
         assert_eq!(res.messages.len(), 2);
@@ -221,6 +226,6 @@ mod tests {
         let y1 = GENESIS_SUPPLY * 2 / 100;
         let y2 = (GENESIS_SUPPLY + y1) * 2 / 100;
         assert_eq!(t.supply.u128(), GENESIS_SUPPLY + y1 + y2);
-        assert_eq!(t.years_settled, 3);
+        assert_eq!(t.years_settled, 4);
     }
 }
