@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { seniorLink, roadmapUrl } from '../public/views.js';
+import { siteMenu } from '../scripts/site-menu.mjs';
 
 const read = (file) => readFileSync(new URL('../' + file, import.meta.url), 'utf8');
 const bookshop = 'https://shop.gameoflife.digital/';
@@ -85,7 +86,8 @@ test('the two no-script headers keep the map island, Raven topic and roadmap in 
     for (const [, mode, html] of headers) {
       const slow = mode === 'large', topic = page === 'forum' ? '#community' : '#guide';
       assert.ok(html.includes('href="' + island(slow) + '" rel="noreferrer">🗺️ Pip’s map</a>'));
-      assert.ok(html.includes('href="' + project(slow) + topic + '" rel="noreferrer">Raven map</a>'));
+      const raven = html.match(/<a href="([^"]+)" rel="noreferrer"><svg[^>]*>[^]*?<\/svg><span>Raven<\/span><\/a>/);
+      assert.equal(raven?.[1], project(slow) + topic);
       assert.ok(html.includes('href="' + roadmapUrl(slow) + '" rel="noreferrer">Roadmap</a>'));
       assert.equal(html.match(/aria-current="page"/g).length, 1);
     }
@@ -101,7 +103,7 @@ test('Codes, Office and all generated patron menus separate both maps from the r
     const html = read('public/' + file);
     if (file.startsWith('patron')) assert.equal(html, generated[file], file);
     assert.match(html, /href="views\.css"/, file);
-    const nav = html.match(/<nav [^>]+>([\s\S]*?)<\/nav>/)?.[1];
+    const nav = html.match(/<nav (?!class="pip-sites )[^>]+>([\s\S]*?)<\/nav>/)?.[1];
     assert.ok(nav, file);
     const links = [...nav.matchAll(/<a\b[^>]*href="(https:[^"]+)"[^>]*>([^<]+)<\/a>/g)];
     for (const slow of [false, true]) {
@@ -142,4 +144,35 @@ test('Books offers the reading shortcut once ready, separately from the adult wa
   assert.match(form, /'submit', async \(event\) => \{\s*event\.preventDefault\(\)/);
   assert.match(form, /'\/api\/books\/read', \{.*method: 'POST'/);
   assert.doesNotMatch(form, /ethereum|[Ss]torage|location\.|name: |nftCard/);
+});
+
+test('six public shortcuts stay in order and retain only the selected reading view', () => {
+  const host = 'https://gameoflife.digital';
+  for (const [file, page, stop] of [
+    ['dao', 'dao', 'dao'], ['office', 'office', 'wallets'], ['community', 'community', 'community'],
+    ['project-guides', 'guides', 'guide'], ['forum', 'forum', 'community'], ['wiki', 'wiki', 'guide'],
+  ]) {
+    const html = read('public/' + file + '.html');
+    for (const slow of [false, true]) {
+      const printed = slow && (page === 'forum' || page === 'wiki');
+      const menu = siteMenu(page, printed);
+      assert.ok(html.includes(menu), file);
+      const query = slow ? '?slow=1' : '';
+      const origin = host + '/' + file + '.html' + query;
+      const anchors = [...menu.matchAll(/<a href="([^"]+)"([^>]*)>/g)];
+      const urls = anchors.map(([, href, attrs]) => {
+        const to = new URL(href, origin);
+        if (to.origin !== host) assert.match(attrs, /rel="noreferrer"/);
+        return slow && !printed ? seniorLink(to, host) : to.href;
+      });
+      const dao = host + '/dao.html' + query;
+      assert.deepEqual(urls, [
+        host + '/index.html' + query + '#games', dao + (page === 'dao' ? '#overview' : ''), dao + '#wallet',
+        ...['forum', 'wiki'].map(name => host + '/' + name + '.html' + query + (slow ? '#seniors' : '')),
+        project(slow) + '#' + stop,
+      ], origin);
+    }
+  }
+  const dao = read('public/dao.html');
+  for (const id of ['overview', 'wallet']) assert.ok(dao.includes('id="' + id + '"'));
 });

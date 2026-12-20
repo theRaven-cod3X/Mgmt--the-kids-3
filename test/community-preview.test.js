@@ -65,7 +65,7 @@ test('the music example, the room and the rule make a round trip without a submi
     assert.equal(seniorLink(new URL('community.html#proposal', origin), origin), origin + '/community.html?slow=1#proposal');
   }
   const guide = read('wiki.html');
-  assert.match(guide, /<nav class="w-tabs"[^>]+>.*href="forum\.html#rooms"/);
+  assert.match(guide, /<nav class="w-tabs(?: tw:[a-z0-9:-]+)*"[^>]+>.*href="forum\.html#rooms"/);
   const forum = read('forum.html');
   const rooms = [...forum.matchAll(/<li id="room-([a-z]+)">([\s\S]*?)<\/details><\/li>/g)];
   assert.equal(rooms.length, SEATS.length);
@@ -87,7 +87,7 @@ test('the music example, the room and the rule make a round trip without a submi
 
 test('the adult desk, public guides and office lead to the DAO, with one round trip per Senate field', () => {
   for (const page of ['community.html', 'forum.html', 'wiki.html', 'office.html']) {
-    const nav = read(page).match(/<header[^>]*>([\s\S]*?)<\/header>/)?.[1];
+    const nav = read(page).match(/<nav class="pip-sites [^>]*>([\s\S]*?)<\/nav>/)?.[1];
     assert.ok(nav?.includes('href="dao.html"'), page);
   }
   const forum = read('forum.html'), guide = read('wiki.html');
@@ -120,4 +120,20 @@ test('the three squares in the music illustration wake exactly the square marked
   for (const cell of cells) before[cell] = 1;
   const after = step(before, 5);
   assert.deepEqual([...after.keys()].filter(i => after[i] && !before[i]), [mark]);
+});
+
+test('forum category cards reach topics and both reading pages have working local shortcuts', () => {
+  const forum = read('forum.html');
+  const categories = [...forum.matchAll(/<li class="f-cat-([a-z]+)"><a href="#(topic-[a-z]+)">/g)];
+  assert.deepEqual(categories.map(m => m[1]), ['news', 'game', 'places', 'dao', 'ideas', 'help']);
+  for (const [, category, target] of categories) {
+    assert.equal(target, 'topic-' + category);
+    assert.ok(forum.includes('<summary id="' + target + '">'));
+  }
+  for (const [html, hub] of [[forum, 'browse'], [read('wiki.html'), 'contents']]) {
+    const ids = new Set([...html.matchAll(/ id="([^"]+)"/g)].map(m => m[1]));
+    for (const [, target] of html.matchAll(/href="#([^"]+)"/g)) assert.ok(ids.has(target), target);
+    for (const kind of ['skip', 'back']) assert.ok(html.includes('class="demo-' + kind + '" href="#' + hub + '"'));
+    assert.match(html, new RegExp('<nav id="' + hub + '"[^>]* tabindex="-1">'));
+  }
 });
