@@ -24,6 +24,7 @@ import { sound } from './sound.js';
 import { publicIdentity, eligible, publication, shareMessage, reviewDialog } from './share.js';
 import { handleFor } from './handle.js';
 import { api } from './api.js';
+import { collection } from './collection.js';
 import { availableWallets, connectWallet, shortAddress, signMessage, WALLETS } from './wallet.js';
 import { isCosmosAddress } from './bech32.js';
 import { pipLine } from './pip-lines.js';
@@ -660,48 +661,28 @@ function signedIn(me, r, how) {
   if (back && back.startsWith(location.origin + '/sso.html')) { sessionStorage.removeItem('sso.return'); location.href = back; return; }
   render();
 }
-// No fetch until an unlocked adult opens the panel. Discard both the view and
-// any pending response when the person closes it or hands the device over.
+// Tie the private summary and history to the player who opened them.
 /** @param {Player} me */
 function sharedWorlds(me) {
-  const panel = el('details', { class: 'shared-worlds' }, el('summary', { text: t('Shared world details') }));
-  const body = el('div', {});
-  panel.append(body);
-  let request = 0;
-  const load = async () => {
-    const id = ++request, session = me.session;
-    const active = () => id === request && panel.isConnected && panel.hasAttribute('open') &&
-      store.current() === me && me.session === session && !youngDoor && isAdult(me);
-    body.replaceChildren();
-    if (!session || !active()) return;
-    body.append(el('p', { role: 'status', text: t('Loading the gallery…') }));
-    try {
-      const { worlds } = await api.accountWorlds(session);
-      if (!active()) return;
-      if (!worlds.length) {
-        body.replaceChildren(el('p', { role: 'status', text: t('No saved world details yet.') }));
-        return;
-      }
-      let at = 0;
-      const card = el('div', { 'aria-live': 'polite', 'aria-atomic': 'true' });
-      const back = button(t('Back'), () => show(at - 1));
-      const next = button(t('Next'), () => show(at + 1));
-      function show(/** @type {number} */ n) {
-        if (!active() || n < 0 || n >= worlds.length) return;
-        at = n;
-        const { id, facts, root } = worlds[at];
-        card.replaceChildren(el('p', { class: 'progress', text: id + ' · ' + (at + 1) + ' / ' + worlds.length }), factsView(facts));
-        if (root) card.append(el('p', { class: 'soft', text: '◈ ' + root + ' · ' + t('Wallet preview only. Nothing was minted.') }));
-        back.toggleAttribute('disabled', at === 0);
-        next.toggleAttribute('disabled', at + 1 === worlds.length);
-      }
-      body.replaceChildren(card);
-      if (worlds.length > 1) body.append(el('div', { class: 'actions' }, [back, next]));
-      show(0);
-    } catch { if (active()) body.replaceChildren(button(t('Try again'), load)); }
+  const session = me.session;
+  if (!session || unlockedPlayer() !== me || youngDoor) return null;
+  const life = new AbortController();
+  disposePage = () => life.abort();
+  // A new local membership, address or game list invalidates a previous
+  // reading. Only the server can decide which games actually have a root.
+  const snapshot = () => {
+    const { wallet, dao, cryptoReady, games } = me;
+    return {
+      showWallet: cryptoReady === true,
+      current: () => unlockedPlayer() === me && !youngDoor && me.session === session &&
+        me.wallet === wallet && !!me.dao === !!dao && me.dao?.address === dao?.address &&
+        me.dao?.joinedAt === dao?.joinedAt && me.cryptoReady === cryptoReady && me.games === games,
+    };
   };
-  panel.addEventListener('toggle', load);
-  return panel;
+  window.addEventListener('storage', () => {
+    if (session !== me.session && unlockedPlayer() === me) render();
+  }, { signal: life.signal });
+  return collection(session, snapshot, factsView, life.signal);
 }
 
 /** @param {Player} me */
@@ -2436,6 +2417,7 @@ const pages = {
     const mine = score(me);
     return twoColumns([
       kicker(t('Players')), el('h1', { text: me.name || t('Player') }),
+      sharedWorlds(me),
       el('p', { text: t('Wins against {ai}: {w} of {n} games.', { ai: AI_NAME, w: mine.wins, n: mine.games }) + ' ' + t('On the board you appear as {handle}.', { handle: boardName(me) }) }),
       el('p', { class: 'alignment align-' + alignment(mine.wins, mine.games) }, [faceEl(moodOf(mine.wins, mine.games), (n) => t('Mood: {m}', { m: t(n) })), ' ' + t('Your alignment against {ai}: {a}.', { ai: AI_NAME, a: { good: t('good'), neutral: t('neutral'), evil: t('evil') }[alignment(mine.wins, mine.games)] }) + ' ' + t('Beep is the opposite of you: {ai} is {b}.', { ai: AI_NAME, b: { good: t('evil'), neutral: t('neutral'), evil: t('good') }[alignment(mine.wins, mine.games)] })]),
       el('div', { class: 'actions' }, [link(t('Nickname and colour'), '#you'), link(me.pin ? t('Change PIN') : t('Choose your PIN'), '#pin'), link(t('Add a friend'), '#new', 'primary'), link(t('Community board'), '#leaderboard'), link(t('Share the game'), '#invite')]),
@@ -2885,6 +2867,7 @@ function daoPanel(me) {
       if (action === 'join') me.dao = await api.daoJoin(me.wallet, body, me.session);
       else { await api.daoLeave(me.wallet, body, me.session); me.dao = null; }
       store.save(); show();
+      window.dispatchEvent(new Event('daochange'));
     } catch { status.textContent = t('The wallet did not sign. Nothing changed.'); }
   };
   const show = () => {
@@ -2909,7 +2892,15 @@ function daoPanel(me) {
     else where.replaceChildren(t('We are in {m}: the members list lives on our server. In Beta it moves to a Cosmos testnet.', { m: c.milestone === 'alpha' ? 'Alpha' : c.milestone }) + ' ', el('a', { href: '#roadmap', text: t('See the road') }));
   }).catch(() => {});
   // The server knows best: the profile may have been removed from another device.
-  if (me.dao) api.daoProfile(me.wallet).then((p) => { me.dao = p; store.save(); show(); }).catch((e) => { if (e.status === 404) { me.dao = null; store.save(); show(); } });
+  const member = me.dao, wallet = me.wallet;
+  /** @param {import('./api.js').DaoProfile | null} profile */
+  function refreshed(profile) {
+    if (!box.isConnected || unlockedPlayer() !== me || me.dao !== member || me.wallet !== wallet) return;
+    me.dao = profile;
+    store.save(); show();
+    window.dispatchEvent(new Event('daochange'));
+  }
+  if (member) api.daoProfile(wallet).then(refreshed).catch((e) => { if (e.status === 404) refreshed(null); });
   return box;
 }
 

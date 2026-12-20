@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash, randomUUID } from 'node:crypto';
+import { SHAPES } from '../public/api.js';
 import { createServer } from '../server/server.js';
 import { openStore } from '../server/storage/index.js';
 import { memoryFirestore, startFakeFirestore } from './support/fake-firestore.js';
@@ -45,7 +46,9 @@ async function fixture(t, kind) {
     const response = await fetch(api + '/account/profile', { headers: headers(token) });
     assert.equal(response.status, 200);
     assert.equal(response.headers.get('cache-control'), 'no-store');
-    return response.json();
+    const data = await response.json();
+    assert.ok(SHAPES.gamingProfile(data));
+    return data;
   };
   const share = async (changes = {}, token = session, origin) => {
     const response = await pipPost(api, '/mosaics', { ...block, ...changes }, token, origin);
