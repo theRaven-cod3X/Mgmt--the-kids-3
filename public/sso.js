@@ -31,17 +31,25 @@ async function main() {
     h('button', { type: 'button', class: 'btn primary', text: 'Choose player', onclick: showPlayers }), cancel(),
   ]));
 }
+// A shared device can have both signed-in and signed-out adults. Only an
+// explicit trip to the game should send a later sign-in back to this site.
+function gameSignIn() {
+  return h('button', { type: 'button', class: 'btn primary', text: 'Sign in to the game', onclick: () => {
+    sessionStorage.setItem('sso.return', location.href);
+    location.href = './#players';
+  } });
+}
 function showPlayers() {
   const players = store.list().filter(reusableSession);
   if (!players.length) {
-    sessionStorage.setItem('sso.return', location.href);
     card.replaceChildren(h('h2', { text: 'Sign in to the game first' }),
-      h('p', { text: 'Open the game, choose your player and sign in with Google, MetaMask, or a name and a password. You come back here by yourself afterwards.' }),
-      h('p', { class: 'office-row' }, [h('a', { class: 'btn primary', href: './#players', text: 'Sign in to the game' }), cancel()]));
+      h('p', { text: 'Choose your player in the game and sign in. You’ll come back here to review the request.' }),
+      h('p', { class: 'office-row' }, [gameSignIn(), cancel()]));
     return;
   }
   card.replaceChildren(h('h2', { text: 'Who are you?' }), h('div', { class: 'office-row' }, players.map((p) => h('button', { class: 'btn', type: 'button', text: p.name || 'Player', onclick: () => choose(p) }))),
-    h('p', { class: 'office-row' }, [cancel()]));
+    h('p', { text: 'If your player is missing, sign in to the game first.' }),
+    h('p', { class: 'office-row' }, [gameSignIn(), cancel()]));
   card.querySelector('button')?.focus();
 }
 /** The site hears that the player said no. */
@@ -49,7 +57,8 @@ function cancel() {
   const back = new URL(String(ask.get('redirect_uri')));
   back.searchParams.set('error', 'access_denied');
   if (ask.get('state')) back.searchParams.set('state', String(ask.get('state')));
-  return h('a', { class: 'btn clay', href: back.toString(), text: 'No, go back' });
+  return h('a', { class: 'btn clay', href: back.toString(), text: 'No, go back',
+    onclick: () => sessionStorage.removeItem('sso.return') });
 }
 /** @param {import('./store.js').Player} p */
 function choose(p) {
@@ -104,7 +113,10 @@ async function submit(p, badge) {
       } }), cancel(), h('button', { type: 'button', class: 'btn', text: 'Choose another player', onclick: showPlayers })]));
     heading.focus();
   } else if (!review && r.ok && typeof data.redirect === 'string') location.href = data.redirect;
-  else fail(r.status === 401 ? 'Your game sign-in has run out. Sign in to the game again, then come back.' : String(data.error || 'That did not work.'));
+  else if (r.status === 401) {
+    card.replaceChildren(h('p', { text: 'Your game sign-in has expired. If the game still shows you as signed in, sign out and sign in again.' }),
+      h('p', { class: 'office-row' }, [gameSignIn(), cancel()]));
+  } else fail(String(data.error || 'That did not work.'));
 }
 // Leave no names, PIN inputs or one-time return links in the back/forward cache.
 let leaving = false;

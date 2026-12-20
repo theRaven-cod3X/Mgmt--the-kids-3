@@ -20,12 +20,14 @@ async function check(browser, width, client) {
     client_id: client, redirect_uri: callback, response_type: 'code', scope: 'openid', show_dao: 'true', state: 'fixture',
   });
   const errors = [], actions = [];
+  let expired = false;
   try {
     await context.route('**/*', route => {
       const req = route.request(), target = new URL(req.url()), path = target.pathname;
       if (target.origin + path === callback) return route.fulfill({ contentType: 'text/html', body: '<title>Returned</title>' });
       if (target.origin === origin && req.method() === 'GET') {
         if (path === '/seed') return route.fulfill({ contentType: 'text/html', body: '<title>Test</title>' });
+        if (path === '/') return route.fulfill({ contentType: 'text/html', body: '<title>Game</title>' });
         if (path === '/api/oidc/client') return route.fulfill({ json: { id: client, host, name: client } });
         const file = resolve(assets, '.' + path);
         if (file.startsWith(assets + sep) && existsSync(file)) return route.fulfill({ path: file });
@@ -38,6 +40,7 @@ async function check(browser, width, client) {
           errors.push('Unexpected request fields or player');
         }
         actions.push([path.split('/').pop(), index, body.show_dao]);
+        if (expired) return route.fulfill({ status: 401, json: { error: 'Sign in to the game first.' } });
         return route.fulfill({ json: path.endsWith('preview') ? { alias: alias(index) } : { redirect: callback } });
       }
       errors.push('Unexpected request to ' + path);
@@ -46,7 +49,19 @@ async function check(browser, width, client) {
     const page = await context.newPage();
     page.setDefaultTimeout(10000);
     page.on('pageerror', () => errors.push('Unexpected script error'));
-    await page.goto(origin + '/seed');
+    const button = name => page.getByRole('button', { name, exact: true });
+    const pending = () => page.evaluate(() => sessionStorage.getItem('sso.return'));
+    const decline = async () => {
+      await page.getByRole('link', { name: 'No, go back' }).click();
+      await page.waitForURL(callback + '?error=access_denied&state=fixture');
+      await page.goto(origin + '/seed');
+      assert.equal(await pending(), null, 'a declined request cannot redirect the next game sign-in');
+    };
+    await page.goto(url);
+    await button('Choose player').click();
+    await button('Sign in to the game').waitFor();
+    assert.equal(await pending(), null, 'an empty player list must not initiate a return');
+    await decline();
     await page.evaluate(async players => {
       const { store } = await import('./store.js'), { makePin } = await import('./security.js');
       for (const { name, pin, session } of players) {
@@ -57,7 +72,6 @@ async function check(browser, width, client) {
       saved.push({ ...saved[0], id: 'legacy', name: 'Underage', ageGroup: '16-17' });
       localStorage.setItem('gol.profiles', JSON.stringify(saved));
     }, players);
-    const button = name => page.getByRole('button', { name, exact: true });
     const badge = page.getByRole('checkbox');
     const review = async index => {
       await button(players[index].name).click();
@@ -93,9 +107,25 @@ async function check(browser, width, client) {
     await button('Sign in').click();
     await button(players[0].name).waitFor();
     assert.equal(await button(players[1].name).count(), 0, 'a signed-out account must start over');
+    assert.equal(await pending(), null);
+    await button('Sign in to the game').click();
+    await page.waitForURL(origin + '/#players');
+    assert.equal(await pending(), url, 'the second player can explicitly start a game sign-in');
+    await page.goto(url);
+    await button('Choose player').click();
     await review(0);
-    await page.getByRole('link', { name: 'No, go back' }).click();
-    await page.waitForURL(callback + '?error=access_denied&state=fixture');
+    await decline();
+    // Older local sessions can lack an expiry. The server still has the last word.
+    expired = true;
+    await page.goto(url);
+    await button('Choose player').click();
+    await button(players[0].name).click();
+    await page.getByLabel('PIN').fill(players[0].pin);
+    await page.getByLabel('PIN').press('Enter');
+    await button('Sign in to the game').waitFor();
+    assert.equal(await badge.count(), 0);
+    assert.equal(await pending(), null);
+    await decline();
     assert.equal(actions.filter(([step]) => step === 'authorize').length, 1, 'declining grants no code');
     assert.deepEqual(errors, []);
   } finally { await context.close(); }
