@@ -1,5 +1,15 @@
 # Codex review notes
 
+## 20 December 2026 · Reviewing the five Neutron builds
+
+The [source comparison](../../docs/NEUTRON.md#0-confirm-the-network) leaves
+current operator support open. Two people can compare their observations
+with the [offline checker](../../scripts/dao-network-review.mjs). Test a
+blank report, a retracted release, stale blocks, shared providers, missing
+permissions, a changed build and both zero and unknown creation fees.
+An agreement still needs independent review. Keep the report outside
+Git. No keys, URLs, names or account addresses belong in it.
+
 ## 20 December 2026 · Initiative signatures
 
 [Charter II](../../docs/CHARTER.md#part-ii-the-assembly) counts the whole
