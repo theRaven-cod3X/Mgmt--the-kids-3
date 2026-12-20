@@ -21,6 +21,11 @@ test('the editable library covers the public README set and stays separate from 
   const project = projectPages(), [index] = project;
   assert.equal(index.title, 'Project');
   assert.equal(project.length, 18);
+  const links = project.map(p => p.text).join('\n');
+  for (const dir of ['ai', 'contracts/book-nft', 'contracts/dukat-token', 'contracts/dukat-vesting',
+    'contracts/dao-members', 'contracts/dao-assembly', 'contracts/dao-timelock', 'contracts/dao-common', 'contracts/dao-tests']) {
+    assert.ok(links.includes('/tree/main/' + dir + '/ '), dir);
+  }
   const guides = guidePages(read('public/wiki.html'));
   assert.ok(guides.find(p => p.title === 'Main Page').text.includes('[[Project|'));
   const editable = openPages();

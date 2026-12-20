@@ -39,6 +39,8 @@ function destination(target, source) {
   if (url.protocol !== 'https:' || url.username || url.password) return '';
   if (!absolute && !url.href.startsWith(source.slice(0, source.indexOf('/blob/main/') + '/blob/main/'.length))) return '';
   if ([...url.searchParams.keys()].some(key => /token|key|auth|secret|signature|session|password/i.test(key))) return '';
+  // README authors mark a folder with a trailing slash. GitHub uses a different route for it.
+  if (!absolute && url.pathname.endsWith('/')) url.pathname = url.pathname.replace('/blob/main/', '/tree/main/');
   return url.href.replace(/['!~]|_{2,}/g, group => [...group].map(c => '%' + c.charCodeAt(0).toString(16)).join(''));
 }
 
