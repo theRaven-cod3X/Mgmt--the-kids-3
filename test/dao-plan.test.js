@@ -4,13 +4,19 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, truncateSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { CONTRACTS } from '../scripts/dao-deploy.mjs';
+import { template } from '../scripts/dao-network-review.mjs';
 import { account } from '../scripts/dao-rehearsal.mjs';
 
-function fixture(t, rehearsal = true) {
+const reviewTime = Date.UTC(2040, 0, 3, 12);
+const clock = 'data:text/javascript,' + encodeURIComponent(
+  'globalThis.Date = class extends Date { constructor(...args) { super(...(args.length ? args : [' + reviewTime + '])); } };',
+);
+
+function fixture(t, rehearsal = true, creationFee = '15untrn') {
   const root = mkdtempSync(join(tmpdir(), 'trial-review-'));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const wasm = join(root, 'artifacts'), out = join(root, 'plan'), input = join(root, 'codes.json');
@@ -23,10 +29,10 @@ function fixture(t, rehearsal = true) {
   writeFileSync(input, JSON.stringify(codes, null, 2) + '\n');
   const args = ['--chain-id', 'pion-1', '--creator', account(7), '--codes', input, '--grab', account(1),
     '--take', account(2), '--give', account(3), '--initial', account(7) + ',' + account(8), '--registrar', account(9),
-    '--daily-cap', '10', '--gas', '100', '--gas-price', '0.07', '--creation-fee', '15untrn',
+    '--daily-cap', '10', '--gas', '100', '--gas-price', '0.07', ...(creationFee ? ['--creation-fee', creationFee] : []),
     '--uri', 'https://example.invalid/fixture', '--out', out, ...(rehearsal ? ['--rehearsal'] : [])];
   const run = (command, flags) => {
-    const result = spawnSync(process.execPath, ['scripts/dao-deploy.mjs', command, ...flags], { encoding: 'utf8' });
+    const result = spawnSync(process.execPath, ['--import', clock, 'scripts/dao-deploy.mjs', command, ...flags], { encoding: 'utf8' });
     const text = result.stdout + result.stderr;
     for (const value of [root, 'neutron1', 'example.invalid', codes.dao_members.checksum]) {
       assert.equal(text.includes(value), false, 'keep private inputs out of diagnostics');
@@ -38,6 +44,84 @@ function fixture(t, rehearsal = true) {
   const verify = (override = flags) => run('verify-plan', override);
   return { codes, input, out, wasm, flags, verify };
 }
+
+function reportFor(codes, creation) {
+  const report = template();
+  for (const [index, slot] of [report.A, report.B].entries()) {
+    const block = (height, digit, second) => ({
+      rpcHeight: height, rpcId: digit.repeat(64), rpcTime: '2040-01-03T11:58:0' + second + 'Z',
+      restHeight: height, restId: digit.repeat(64),
+    });
+    Object.assign(slot, {
+      observedAt: '2040-01-03T12:00:00Z', noticeSource: 'S' + (index + 1), operatorSupport: 'confirmed',
+      rpcProvider: 'P' + (index + 1), restProvider: 'P' + (index + 3), rpcHttps: 'confirmed', restHttps: 'confirmed',
+      rpcChainId: 'pion-1', restChainId: 'pion-1',
+      genesisSha256: '2cbb264125915270e5f2fccf3c8ef9578f432c4a5ba7c9b0c536ba80922678be',
+      release: 'v98.0.1-testnet', cli: 'v98.0.1-testnet', first: block('60001000', '6', 0), second: block('60001001', '7', 1),
+      builds: Object.fromEntries(CONTRACTS.map(name => [name, codes[name].checksum])),
+      wasm: 'confirmed', tokenFactory: 'confirmed', upload: 'confirmed', instantiate2: 'confirmed',
+      fees: { denomination: 'untrn', gas: '100', price: '0.07', creation },
+    });
+  }
+  return report;
+}
+
+test('network review binds both unsigned files to the five builds and exact fee terms', t => {
+  const { codes, flags, input, wasm, verify } = fixture(t);
+  const file = join(input, '..', 'observations.json');
+  const opts = [...flags, '--network-review', file];
+  const report = reportFor(codes, '15');
+  const save = data => writeFileSync(file, JSON.stringify(data));
+  save(report);
+  const before = readFileSync(file);
+  assert.match(verify(opts).text, /agree with the exact builds and fee terms/);
+  assert.equal(verify(opts).status, 0);
+  assert.deepEqual(readFileSync(file), before);
+  // Both prices round up to 7 untrn for 100 gas. Only the observations distinguish them.
+  const changePrice = args => args.with(args.indexOf('--gas-price') + 1, '0.061');
+  assert.equal(verify(changePrice(flags)).status, 0);
+  const otherPrice = verify(changePrice(opts));
+  assert.equal(otherPrice.status, 1);
+  assert.match(otherPrice.text, /plan and reviewed fee terms/);
+  for (const field of ['gas', 'creation']) {
+    const otherFee = reportFor(codes, '15');
+    for (const row of [otherFee.A, otherFee.B]) row.fees[field] = field === 'gas' ? '101' : '0';
+    save(otherFee);
+    assert.match(verify(opts).text, /plan and reviewed fee terms/);
+    assert.equal(verify(opts).status, 1);
+  }
+  for (const [change, detail] of [
+    [r => { r.A.observedAt = '2040-01-02T12:00:00Z'; }, /UTC day/],
+    [r => { r.B.upload = 'unknown'; }, /account permissions/],
+    [r => { r.A.builds.dao_timelock = r.B.builds.dao_timelock = 'a'.repeat(64); }, /local Wasm builds/],
+  ]) {
+    const edited = reportFor(codes, '15');
+    change(edited);
+    save(edited);
+    const result = verify(opts);
+    assert.equal(result.status, 1);
+    assert.match(result.text, detail);
+  }
+  writeFileSync(file, ' '.repeat(8193));
+  assert.equal(verify(opts).status, 2);
+  save(report);
+  truncateSync(join(wasm, 'dao_timelock.wasm'), 16 * 1024 * 1024 + 1);
+  const tooLarge = verify(opts);
+  assert.equal(tooLarge.status, 1);
+  assert.match(tooLarge.text, /local Wasm builds/);
+});
+
+test('an unsigned plan with no creation funds needs an explicitly reviewed zero', t => {
+  const { codes, flags, input, verify } = fixture(t, false, '');
+  const file = join(input, '..', 'observations.json');
+  const opts = [...flags, '--network-review', file];
+  writeFileSync(file, JSON.stringify(reportFor(codes, '0')));
+  assert.equal(verify(opts).status, 0);
+  writeFileSync(file, JSON.stringify(reportFor(codes, '15')));
+  assert.equal(verify(opts).status, 1);
+  writeFileSync(file, JSON.stringify(reportFor(codes, 'unknown')));
+  assert.equal(verify(opts).status, 1);
+});
 
 test('verify-plan checks the exact pair and the five matching files without writing, on either clock', t => {
   for (const rehearsal of [false, true]) {
