@@ -66,6 +66,9 @@ test('only forum and wiki select a larger script-free response with its own ETag
     assert.doesNotMatch(html, /<script|sample-value/);
     assert.match(html, /href="\?slow=0" data-slow="0"/);
     assert.match(html, /href="\?slow=1#seniors" data-slow="1"/);
+    if (file === 'forum.html') {
+      assert.match(html, /id="room-games"[\s\S]*?href="index\.html\?slow=1#games"[\s\S]*?href="index\.html\?slow=1#gallery"/);
+    }
     if (file === 'wiki.html') {
       assert.match(html, /href="forum\.html\?slow=1#room-/);
       assert.match(html, /href="project-guides\.html\?slow=1"/);
@@ -92,7 +95,7 @@ test('links inside a larger demo keep their topic, room and reading mode without
       let expected = href;
       if (href === './' || /^(?:books|community|dao|project-guides|patrons|patron-[a-z]+)\.html$/.test(href)) expected += '?slow=1';
       if (/^(forum|wiki)\.html$/.test(href)) expected += '?slow=1#seniors';
-      if (/^(?:forum\.html#room-|wiki\.html#field-|dao\.html#senate-)/.test(href) || ['forum.html#rooms', 'wiki.html#seats', 'community.html#proposal'].includes(href)) expected = href.replace('#', '?slow=1#');
+      if (/^(?:forum\.html#room-|wiki\.html#field-|dao\.html#senate-)/.test(href) || ['forum.html#rooms', 'wiki.html#seats', 'community.html#proposal', 'index.html#games', 'index.html#gallery'].includes(href)) expected = href.replace('#', '?slow=1#');
       if (href === 'https://malign.io/map.html') expected += '#seniors';
       if (/^https:\/\/malign\.io\/(?:heroes|hero-[a-z]+|muse-[a-z]+|music|roadmap)\.html$/.test(href)) expected += '#view-seniors';
       assert.equal(large[index], expected, file + ' → ' + href);
