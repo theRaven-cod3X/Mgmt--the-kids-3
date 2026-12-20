@@ -6,6 +6,7 @@ import { HEROES, NOTE } from '../crossroads/heroes.js';
 import { STAGES, labelsFor, progress } from '../crossroads/roadmap.js';
 import { TRACKS, signalFor } from '../crossroads/music.js';
 import { mars, otherMaps, sites, stopFor } from './raven/places.mjs';
+import { siteMenu } from './site-menu.mjs';
 
 /** @typedef {import('./raven/places.mjs').Site} Site */
 const icons = new Map([...readFileSync(new URL('./raven/icons.svg', import.meta.url), 'utf8')
@@ -22,6 +23,19 @@ const signature = 'R.P.T.P 🙏❤️';
 const pages = [
   ['index', 'Project map', './'], ['roadmap', 'Roadmap', 'roadmap.html'], ['author', 'About the author', 'author.html']
 ];
+
+/** Navigation is fixed at publication time, independently of any URL fragment.
+ * @param {Site} site */
+function places(site) {
+  if (site.key === 'adults' || site.key === 'seniors') return siteMenu('raven', site.key === 'seniors');
+  // Home and the journey already have dedicated links in the header.
+  const links = site.stops.filter(key => key !== site.key && key !== 'journey').slice(0, 6).map(key => {
+    const stop = stopFor(site, key);
+    return `<a href="${stop.href}" rel="noreferrer">${icon(stop.icon || key)}<span>${esc(stop.name)}</span></a>`;
+  });
+  return `<nav class="pip-sites tw:grid tw:grid-cols-3 tw:sm:grid-cols-6 tw:gap-1" aria-label="Pip’s places">${links.join('')}</nav>`;
+}
+
 /** @param {Site} site @param {string} key @param {string} title @param {string} description @param {string} content */
 function page(site, key, title, description, content) {
   const nav = pages.map(([k, label, href]) => `<a href="${href}"${k === key ? ' aria-current="page"' : ''}>${label}</a>`);
@@ -47,18 +61,19 @@ function page(site, key, title, description, content) {
 <body class="${key}" data-edition="${site.key}">
 <a class="skip" href="#content">Skip to content</a>
 <header class="mast">
-  <div class="frame bar">
-    <a class="brand" href="./" title="Raven project map"><img src="raven.svg" width="44" height="44" alt=""><b>Raven</b> <span>PIP the Bot LLM</span></a>
-    <nav aria-label="Raven">${nav.join('')}</nav>
-    <a class="home" href="${site.home}" rel="noreferrer">${icon('home')}${site.name}</a>
+  <div class="frame bar tw:flex tw:flex-wrap tw:items-center tw:justify-between">
+    <a class="brand tw:flex tw:items-center" href="./" title="Raven project map"><img src="raven.svg" width="44" height="44" alt=""><b>Raven</b> <span>PIP the Bot LLM</span></a>
+    <nav class="tw:grid tw:items-stretch" aria-label="Raven">${nav.join('')}</nav>
+    <a class="home tw:flex tw:items-center" href="${site.home}" rel="noreferrer">${icon('home')}${site.name}</a>
   </div>
 </header>
+<div class="frame">${places(site)}</div>
 <main id="content" tabindex="-1">
 ${content}
 </main>
-<footer class="frame">
+<footer class="frame tw:flex tw:flex-wrap tw:items-center tw:justify-between">
   <p>${signature} <span>Everything is a gift.</span></p>
-  <div class="neighbours" role="navigation" aria-label="Other Raven editions">${links.join('')}</div>
+  <div class="neighbours tw:flex tw:flex-wrap tw:items-center" role="navigation" aria-label="Other Raven editions">${links.join('')}</div>
 </footer>
 </body>
 </html>
@@ -87,7 +102,7 @@ ${stops.map((s, i) => `      <article id="${s.key}" aria-labelledby="heading-${s
         <div class="exercise">${icon('focus')}<p>${esc(s.activity)}</p></div>
         <a class="open" href="${s.href}" rel="noreferrer">${esc(s.action)} ${icon('go')}</a>
       </article>`).join('\n')}
-      <nav class="steps" aria-label="Move around the project map" hidden>
+      <nav class="steps tw:flex tw:flex-wrap tw:items-center tw:gap-3" aria-label="Move around the project map" hidden>
         <a class="back" href="#${stops.at(-1)?.key}">${icon('prev')} Back</a>
         <a class="next" href="#${stops[1].key}"><span>Next</span> ${icon('go')}</a>
       </nav>
@@ -120,7 +135,7 @@ export function authorPage(site) {
       <p class="overline">A letter from R.P.T.P</p>
       <h1 id="letter-title">A little light <br><em>for the way home.</em></h1>
       <p class="lead">I have a dream for this game. Two people, years apart, pull their chairs a little closer to see what three tiny squares will do.</p>
-      <div class="start">
+      <div class="start tw:flex tw:flex-wrap tw:items-center">
         ${play}
         <a href="#letter">Read the letter <span aria-hidden="true">↓</span></a>
       </div>
@@ -174,7 +189,7 @@ ${hearts.join('\n')}
       <h2 id="last-line">Art is music <br><em>is God is love.</em></h2>
       <p>I can offer you the first three squares. What happens after that belongs to you.</p>
       <p class="signed">${signature}</p>
-      <div class="start"><a class="begin" href="${site.home}" rel="noreferrer">${site.view === 'seniors' ? 'Open the game in large print' : site.view === 'adults' ? 'Open the game' : site.key === 'ideas' ? 'Open the idea box' : site.key === 'garden' ? 'Go to the garden' : site.key === 'workshop' ? 'Go to the workshop' : 'Go to Mars'} ${icon('go')}</a><a href="roadmap.html">Follow Pip’s journey</a></div>
+      <div class="start tw:flex tw:flex-wrap tw:items-center"><a class="begin" href="${site.home}" rel="noreferrer">${site.view === 'seniors' ? 'Open the game in large print' : site.view === 'adults' ? 'Open the game' : site.key === 'ideas' ? 'Open the idea box' : site.key === 'garden' ? 'Go to the garden' : site.key === 'workshop' ? 'Go to the workshop' : 'Go to Mars'} ${icon('go')}</a><a href="roadmap.html">Follow Pip’s journey</a></div>
     </section>
   </div>`);
 }
@@ -228,7 +243,7 @@ export function journeyPage(site) {
       </article>`);
   const here = landed ? 0 : at - 1;
   return page(site, 'roadmap', 'Pip’s roadmap', 'Follow the twelve animals on Pip’s way from Mars to Earth.', `  <div class="frame trail">
-    <header class="trail-start">
+    <header class="trail-start tw:flex tw:items-center tw:justify-between">
       <div><p class="eyebrow">Mars &nbsp; → &nbsp; Earth</p><h1>Pip’s roadmap</h1>
       <p class="intro">${simple ? 'Pip the Bot is coming. Pick an animal to follow the story.' : 'Every station has an animal, a job and a question for you.'}</p></div>
       <div class="progress"><b>${done} / ${total} verified</b><progress max="${total}" value="${done}" aria-label="Verified stages"></progress>
@@ -239,13 +254,13 @@ ${numbers.join('\n')}
     </nav>
     <div class="story">
 ${notes.join('\n')}
-      <nav class="steps" aria-label="Follow the twelve animals" hidden>
+      <nav class="steps tw:flex tw:flex-wrap tw:items-center tw:gap-3" aria-label="Follow the twelve animals" hidden>
         <a class="back" href="#stage-12">${icon('prev')} Back</a>
         <a class="next" href="#stage-02"><span>Next</span> ${icon('go')}</a>
       </nav>
     </div>
     <button class="jump" type="button" hidden>↑ &nbsp; All stations</button>
-    <div class="more"><a href="${mars(site, 'roadmap')}" rel="noreferrer">Full journey on Mars ${icon('go')}</a><a href="author.html">Meet the author ${icon('go')}</a></div>
+    <div class="more tw:flex tw:flex-wrap tw:items-center tw:justify-between tw:gap-2"><a href="${mars(site, 'roadmap')}" rel="noreferrer">Full journey on Mars ${icon('go')}</a><a href="author.html">Meet the author ${icon('go')}</a></div>
   </div>`);
 }
 
