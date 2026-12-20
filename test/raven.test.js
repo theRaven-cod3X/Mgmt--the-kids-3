@@ -21,7 +21,7 @@ const hrefs = html => Array.from(html.matchAll(/<a\b[^>]*\shref="([^"]+)"/g), m 
 
 test('Raven ships six fixed public editions, each with exactly three pages and local assets', () => {
   assert.deepEqual(sites.map(s => s.host), ['raven.malign.io','raven.malign.me','raven.malign.tech','raven.malign.shop',
-    'raven.gameoflife.digital','raven.seniors.gameoflife.digital']);
+    'raven.gameoflife.digital','crypto.gameoflife.digital']);
   assert.deepEqual(files(''), [...sites.map(s => s.key), 'common'].sort());
   assert.deepEqual(files('common'), [...assets].sort());
   assert.deepEqual([...publicAssets].sort(),files('common'));

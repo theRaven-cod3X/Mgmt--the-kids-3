@@ -5,7 +5,7 @@ import { seniorLink, roadmapUrl } from '../public/views.js';
 
 const read = (file) => readFileSync(new URL('../' + file, import.meta.url), 'utf8');
 const bookshop = 'https://shop.gameoflife.digital/';
-const project = slow => 'https://raven.' + (slow ? 'seniors.' : '') + 'gameoflife.digital/';
+const project = slow => 'https://' + (slow ? 'crypto.' : 'raven.') + 'gameoflife.digital/';
 const island = slow => 'https://malign.io/map.html#' + (slow ? 'seniors' : 'adults');
 
 test('Books and Community link both ways, with a return from the adult bookshop and the right map island', () => {
@@ -28,7 +28,7 @@ test('Books and Community link both ways, with a return from the adult bookshop 
         });
         const query = slow ? '?slow=1' : '';
         assert.deepEqual(destinations, [origin + '/' + query, origin + '/' + other + '.html' + query,
-          bookshop + query, island(slow),
+          ...(page === 'community' ? [origin + '/dao.html' + query] : []), bookshop + query, island(slow),
           ...(page === 'books' ? [project(slow) + 'author.html', project(slow)] : [project(slow) + '#community']),
           roadmapUrl(slow)]);
       }
@@ -46,7 +46,7 @@ test('the larger view leaves explicit shop choices, other shop paths and youth s
 test('the game sends only a reading preference to the senior map, letter and roadmap', () => {
   const view = (href) => seniorLink(new URL(href), 'https://gameoflife.digital');
   for (const page of ['','#community','author.html#listen','roadmap.html#stage-03']) {
-    assert.equal(view('https://raven.gameoflife.digital/' + page), 'https://raven.seniors.gameoflife.digital/' + page);
+    assert.equal(view('https://raven.gameoflife.digital/' + page), 'https://crypto.gameoflife.digital/' + page);
   }
   for (const target of ['https://raven.gameoflife.digital/guide.html','https://raven.gameoflife.digital/?slow=0',
     'https://raven.malign.tech/', 'https://raven.malign.me/', 'https://raven.gameoflife.digital.example/']) {
@@ -59,7 +59,7 @@ test('the game sends only a reading preference to the senior map, letter and roa
 
 test('Roadmap goes straight to Raven, distinct from Map, Project map, and the offline book', () => {
   assert.equal(roadmapUrl(false), 'https://raven.gameoflife.digital/roadmap.html');
-  assert.equal(roadmapUrl(true), 'https://raven.seniors.gameoflife.digital/roadmap.html');
+  assert.equal(roadmapUrl(true), 'https://crypto.gameoflife.digital/roadmap.html');
   const drawer = read('public/stage.js'), game = read('public/app.js');
   assert.match(drawer, /discover\.append\(map, books\)/);
   assert.match(drawer, /section\('Raven', \[\]\)/);

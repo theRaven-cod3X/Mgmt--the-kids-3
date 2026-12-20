@@ -24,6 +24,7 @@ export function seniorLink(to, origin) {
   } else if (to.origin === origin) {
     // Change the reading link, never a printed code, existing query or signed destination.
     if (to.pathname === '/codes.html' && !to.search && !to.hash) to.search = '?slow=1';
+    if (/^\/(dao|office|project-guides)\.html$/.test(to.pathname) && !to.search) to.search = '?slow=1';
     if (/^\/(forum|wiki)\.html$/.test(to.pathname)) {
       to.searchParams.set('slow', '1');
       if (!to.hash) to.hash = 'seniors';
@@ -45,7 +46,7 @@ export function flightDestination(from, to) {
   if (to.username || to.password || to.search || /^(?:#seniors|#view-seniors)$/.test(to.hash)) return false;
   if (to.origin === from.origin || to.origin === SITES.crypto || to.origin === 'https://www.gameoflife.digital') {
     return (from.origin !== to.origin || from.pathname !== to.pathname) &&
-      /^\/(?:(?:index|books|codes|community|forum|wiki|patrons)\.html)?$/.test(to.pathname);
+      /^\/(?:(?:index|books|codes|community|dao|forum|wiki|patrons|project-guides)\.html)?$/.test(to.pathname);
   }
   if (to.origin === SITES.wiki || to.origin === SITES.forum) return to.pathname === '/' || (to.origin === SITES.wiki && to.pathname === '/wiki/Charter');
   return flightSites.has(to.origin) && /^\/(?:[a-z0-9-]+\.html)?$/.test(to.pathname);

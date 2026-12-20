@@ -35,7 +35,10 @@ test('only named sections can appear in the no-script reading switch', () => {
     const current = [...html.matchAll(/<a href="([^"]+)" aria-current="page"/g)].map(m => m[1]);
     assert.deepEqual(current, [file, file + '?slow=1#seniors']);
   }
-  for (const seat of SEATS) assert.ok(sections.has('room-' + seat.key));
+  for (const seat of SEATS) {
+    assert.ok(sections.has('room-' + seat.key));
+    assert.ok(sections.has('field-' + seat.key));
+  }
   for (const id of ['game', 'seats', 'community', 'privacy']) assert.ok(sections.has(id));
   assert.equal(css.match(/data-section="/g).length, sections.size);
   assert.match(read('sw.js'), /'demo\.css', 'demo-topics\.css'/, 'both stylesheets must be available offline');
@@ -80,6 +83,25 @@ test('the music example, the room and the rule make a round trip without a submi
   }
   assert.equal(guide.match(/<table\b/g).length, guide.match(/class="w-table"/g).length);
   assert.match(read('pip-help.js'), /'aria-label', 'Help me land!/);
+});
+
+test('the adult desk, public guides and office lead to the DAO, with one round trip per Senate field', () => {
+  for (const page of ['community.html', 'forum.html', 'wiki.html', 'office.html']) {
+    const nav = read(page).match(/<header[^>]*>([\s\S]*?)<\/header>/)?.[1];
+    assert.ok(nav?.includes('href="dao.html"'), page);
+  }
+  const forum = read('forum.html'), guide = read('wiki.html');
+  for (const html of [forum, guide]) assert.match(html, /href="dao\.html\?slow=1"/);
+  const rows = [...guide.matchAll(/<tr id="field-([a-z]+)"[^>]*>(.*?)<\/tr>/g)];
+  const rooms = [...forum.matchAll(/<li id="room-([a-z]+)">([\s\S]*?)<\/details><\/li>/g)];
+  assert.deepEqual(rows.map(row => row[1]), SEATS.map(seat => seat.key));
+  assert.deepEqual(rooms.map(room => room[1]), SEATS.map(seat => seat.key));
+  const links = html => Array.from(html.matchAll(/href="((?:forum|wiki|dao)\.html#(?:room|field|senate)-[a-z]+)"/g), m => m[1]).sort();
+  for (const [index, { key }] of SEATS.entries()) {
+    const desk = 'dao.html#senate-' + key;
+    assert.deepEqual(links(rows[index][2]), [desk, 'forum.html#room-' + key]);
+    assert.deepEqual(links(rooms[index][2]), [desk, 'wiki.html#field-' + key]);
+  }
 });
 
 test('the three squares in the music illustration wake exactly the square marked with a note', () => {

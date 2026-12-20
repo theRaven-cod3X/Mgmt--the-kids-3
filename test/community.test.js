@@ -97,11 +97,11 @@ describe('community-setup.sh', { skip: noBash }, () => {
   test('the Raven shortcut is optional on each installed service and limited to the two Pip hosts', () => {
     for (const [fn, site, args, section] of [['render_forum_caddy','forum.gameoflife.digital',['8090'],'community'],
         ['render_wiki_caddy','wiki.gameoflife.digital',['/opt/wiki','/run/php/wiki-fpm.sock'],'guide']]) {
-      assert.doesNotMatch(call(fn,site,...args).stdout, /raven/);
-      assert.doesNotMatch(call(fn,'other.example',...args,'1').stdout, /raven/);
+      assert.doesNotMatch(call(fn,site,...args).stdout, /raven|crypto\.gameoflife\.digital/);
+      assert.doesNotMatch(call(fn,'other.example',...args,'1').stdout, /raven|crypto\.gameoflife\.digital/);
       const on = call(fn,site,...args,'1');
       assert.equal(on.status,0,on.stderr);
-      for (const prefix of ['', 'seniors.']) assert.ok(on.stdout.includes('"https://raven.' + prefix + 'gameoflife.digital/#' + section + '" 302'));
+      for (const prefix of ['raven', 'crypto']) assert.ok(on.stdout.includes('"https://' + prefix + '.gameoflife.digital/#' + section + '" 302'));
     }
     const args = [TEMPLATE,'wiki.gameoflife.digital',HEX64,'0123456789abcdef','','',''];
     const enabled = call('render_localsettings',...args,'1');

@@ -26,6 +26,7 @@ export const HANDBOOK = [
       { key: 'nav.invite', icon: '💌', name: 'Invite', text: 'A link to send to a friend, so they can play too.' },
       { key: 'nav.donate', icon: '🎁', name: 'Donate', text: 'For grown-ups: ways to help the game grow.' },
       { key: 'nav.about', icon: 'ℹ️', name: 'About', text: 'What the game keeps about you (very little) and the rules it follows.' },
+      { key: 'nav.dao', icon: '✦', name: 'DAO', text: 'The PIP the Bot LLM DAO' },
       { key: 'nav.community', icon: '🏛️', name: 'Community', text: 'The forum and the guide, for adults: talk about the game, and read the Charter of the DAO. Until they open, a demo of both explains the project.' },
       { key: 'corner.language', icon: '🌐', name: 'Language', text: 'Choose the language the game speaks.' },
       { key: 'corner.music', icon: '🔈', name: 'Pip’s music', text: 'Turn the music on or off.' },

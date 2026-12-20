@@ -33,13 +33,13 @@ ${SEATS.map((seat, i) => {
         <p class="f-who">Beep <small>· the other side</small><span class="f-tag">AI · demo</span></p>
         <p>${esc(room.other)}</p>
       </div></article>
-      <p class="room-returns">${seat.key === 'music' ? '<a href="community.html#proposal">Try a note you can see</a> ' : ''}<a href="#rooms">All rooms</a> <a href="wiki.html#seats">Senate seats</a></p>
+      <p class="room-returns"><a href="dao.html#senate-${seat.key}">Senate seat ${i + 1}</a> <a href="wiki.html#field-${seat.key}">${esc(seat.name)} in the guide</a> ${seat.key === 'music' ? '<a href="community.html#proposal">Try a note you can see</a> ' : ''}<a href="#rooms">All rooms</a> <a href="wiki.html#seats">Senate seats</a></p>
     </details></li>`;
 }).join('\n')}
   </ol>`;
 
-const seats = () => `        <table class="w-seats"><tr><th scope="col">Seat and room</th><th scope="col">Patron</th></tr>
-${SEATS.map((seat, i) => `          <tr><th scope="row">${i + 1}. <span aria-hidden="true">${ROOMS[seat.key].icon}</span> <a href="forum.html#room-${seat.key}" aria-label="Talk about ${esc(seat.name)}">${esc(seat.name)}</a></th><td>${seat.patron ? `<a href="patron-${seat.key}.html">${esc(seat.patron)}</a>` : '—'}</td></tr>`).join('\n')}
+const seats = () => `        <table class="w-seats"><tr><th scope="col">Field room</th><th scope="col">Senate</th><th scope="col">Patron</th></tr>
+${SEATS.map((seat, i) => `          <tr id="field-${seat.key}" tabindex="-1"><th scope="row"><span aria-hidden="true">${ROOMS[seat.key].icon}</span> <a href="forum.html#room-${seat.key}" aria-label="Talk about ${esc(seat.name)}">${esc(seat.name)}</a></th><td><a href="dao.html#senate-${seat.key}" aria-label="Seat ${i + 1} in the Senate · ${esc(seat.name)}">Seat ${i + 1}</a></td><td>${seat.patron ? `<a href="patron-${seat.key}.html">${esc(seat.patron)}</a>` : '—'}</td></tr>`).join('\n')}
         </table>`;
 
 const labels = labelsFor();
@@ -124,9 +124,9 @@ const patronPage = (p) => `<!doctype html>
       <a class="views-regular" href="${PIP}/map.html#adults" rel="noreferrer">🗺️ Pip’s map</a>
       <a class="views-large" href="${PIP}/map.html#seniors" rel="noreferrer">🗺️ Pip’s map</a>
       <a class="views-regular" href="https://raven.gameoflife.digital/" rel="noreferrer">Project map</a>
-      <a class="views-large" href="https://raven.seniors.gameoflife.digital/" rel="noreferrer">Project map</a>
+      <a class="views-large" href="https://crypto.gameoflife.digital/" rel="noreferrer">Project map</a>
       <a class="views-regular" href="https://raven.gameoflife.digital/roadmap.html" rel="noreferrer">Roadmap</a>
-      <a class="views-large" href="https://raven.seniors.gameoflife.digital/roadmap.html" rel="noreferrer">Roadmap</a>
+      <a class="views-large" href="https://crypto.gameoflife.digital/roadmap.html" rel="noreferrer">Roadmap</a>
     </nav>
   </header>
   <nav class="p-crumbs" aria-label="You are here"><ol><li><a href="community.html">💬 Community</a></li>${p.crumbs ? `<li><a href="patrons.html">🏛️ The patrons</a></li><li><span aria-current="page">${esc(p.crumbs)}</span></li>` : '<li><span aria-current="page">🏛️ The patrons</span></li>'}</ol></nav>

@@ -13,7 +13,7 @@ export const sites = [
   { key: 'ideas', host: 'raven.malign.shop', name: 'Idea box', home: 'https://malign.shop/', view: '',
     stops: ['ideas', 'garden', 'workshop', 'books', 'music', 'heroes', 'family', 'journey'] },
   { key: 'adults', host: 'raven.gameoflife.digital', name: 'Game', home: 'https://gameoflife.digital/', view: 'adults', stops: grown },
-  { key: 'seniors', host: 'raven.seniors.gameoflife.digital', name: 'Large print', home: 'https://gameoflife.digital/?slow=1', view: 'seniors', stops: grown }
+  { key: 'seniors', host: 'crypto.gameoflife.digital', name: 'Large print', home: 'https://gameoflife.digital/?slow=1', view: 'seniors', stops: grown }
 ];
 
 /** @param {Site} site @param {string} page */

@@ -1205,6 +1205,8 @@ function chrome(route) {
   const music = el('a', { href: SITES.crossroads + '/music.html#view-' + (slowNow ? 'seniors' : 'adults') },
     [el('span', { class: 'nav-icon', 'aria-hidden': 'true', text: '🎵' }), t('Music')]);
   nav.insertBefore(music, community);
+  if (isAdult(me)) nav.insertBefore(el('a', { href: 'dao.html' + (slowNow ? '?slow=1' : ''), 'data-tip': t(handbookText('nav.dao')) },
+    [el('span', { class: 'nav-icon', 'aria-hidden': 'true', text: '✦' }), 'DAO']), community);
   /** @param {string} icon @param {string} label */
   const ageFace = (icon, label) => [el('span', { class: 'nav-age-icon', 'aria-hidden': 'true', text: icon }), el('span', { text: label })];
   /** @param {boolean} wantSlow */
@@ -3033,6 +3035,8 @@ function daoPanel(me) {
     },
   });
   window.addEventListener('storage', () => { if (box.isConnected && !current()) render(); }, { signal: life.signal });
+  box.append(el('a', { class: 'btn', href: store.slow() ? 'dao.html?slow=1#membership' : 'dao.html#membership',
+    text: t('Review DAO membership'), 'data-tip': t(handbookText('nav.dao')) }));
   box.append(daoBook());
   return box;
 }

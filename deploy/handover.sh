@@ -4,6 +4,7 @@
 #
 #   bash deploy/handover.sh names    lists all configured names without contacting the network
 #   bash deploy/handover.sh raven    prints only the six Raven Caddy blocks for review, changes nothing
+#   bash deploy/handover.sh dao      prints only the adult DAO redirect for review, changes nothing
 #   bash deploy/handover.sh check    looks at the server and the DNS, changes nothing
 #   bash deploy/handover.sh plan     the whole setup as a dry run: every step, nothing changed
 #   bash deploy/handover.sh go       the real setup (as root), then the checks again
@@ -67,6 +68,7 @@ fi
 
 case "${1:-}" in
   names) names ;;
+  dao) (source deploy/vps-setup.sh; render_dao_alias) ;;
   raven) (source deploy/vps-setup.sh; render_raven_hosts) ;;
   check) check ;;
   plan) python3 deploy/setup.py --dry-run "${args[@]}" ;;
@@ -74,5 +76,5 @@ case "${1:-}" in
     [ "$(id -u)" = 0 ] || die "run it as root: sudo bash deploy/handover.sh go"
     python3 deploy/setup.py "${args[@]}"
     say ""; check ;;
-  *) say "usage: bash deploy/handover.sh names | raven | check | {plan,go} [--install-owner-wallets]   (read meta/hosting/README.md first)"; exit 2 ;;
+  *) say "usage: bash deploy/handover.sh names | dao | raven | check | {plan,go} [--install-owner-wallets]   (read meta/hosting/README.md first)"; exit 2 ;;
 esac

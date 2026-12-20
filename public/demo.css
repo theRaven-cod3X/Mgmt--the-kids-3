@@ -102,11 +102,14 @@ body.demo-body { height: auto; min-height: 100%; overflow: visible; }
 .f-rooms li:target .f-topic { box-shadow: 0 0 0 4px var(--gold); }
 .w-table { max-width: 100%; overflow-x: auto; }
 .w-seats { width: 100%; table-layout: fixed; overflow-wrap: anywhere; }
-.w-seats th:first-child { width: 58%; }
+.w-seats th:first-child { width: 44%; }
+.w-seats tr { scroll-margin-block: 16px; }
+.w-seats tr:target { background: var(--sand); outline: 3px solid var(--gold); outline-offset: -3px; }
+.w-seats tr:target a { text-decoration-thickness: 2px; }
 .w-seats a { display: inline-block; vertical-align: middle; max-width: 100%; min-height: 44px; align-content: center; }
 @media (max-width: 480px) {
   .w-article { padding-inline: 12px; }
-  .w-seats th:first-child { width: 54%; }
+  .w-seats th:first-child { width: 40%; }
   .w-article .w-seats :is(th, td) { padding-inline: 4px; }
   .w-seats th[scope="row"] a { display: block; }
 }

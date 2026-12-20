@@ -2,6 +2,8 @@
 #
 # This file is the example, for gameoflife.digital. On the server, deploy/vps-setup.sh writes the real
 # /etc/caddy/Caddyfile from the names you give it in DOMAINS, checks it and reloads Caddy.
+# The optional adult shortcut has its own block. Preview it with bash deploy/handover.sh dao.
+# Keep dao.gameoflife.digital out of the game proxy host list.
 # By hand: copy to /etc/caddy/Caddyfile, then:
 #   sudo caddy validate --config /etc/caddy/Caddyfile && sudo systemctl reload caddy
 {

@@ -282,6 +282,7 @@ One VPS carries everything: the game with its backend, the crossroads page, and 
 | Name | What it shows | Setting |
 | --- | --- | --- |
 | gameoflife.digital (and www) | The game, adults only, with the backend, the codes page, the DAO and the signed books | `DOMAINS` |
+| dao.gameoflife.digital | Adults only. Redirects to the DAO on the game’s origin | `DAO_ALIAS` |
 | malign.io (and www) | The crossroads: Pip on Mars chooses a flight path to Earth. Plain files only, no backend | `CROSSROADS` |
 | malign.me (and www) | Pip's garden: the Game of Life for kids. Plain files, nothing kept or sent | `KIDS` |
 | malign.tech (and www) | Pip's workshop: the Game of Life for teenagers. Plain files, nothing kept or sent | `TEENS` |
@@ -299,6 +300,43 @@ These two commands only list the configured hosts and show the plan. Follow step
 
 Three things stay on the server: the secrets in `/etc/game/game.env`, the ledger of recorded signed numbers, and the public key. The owner's private signing key for the 99 signed books never goes to the server; he signs on his own machine. The server records and mints, and never signs. The first chain is a Cosmos testnet; the move to the new epoch (new NFTs, the DAO community) is a deliberate step later, not a side effect of a deploy. This is a beta.
 
+## Adult DAO shortcut
+
+The public plan includes **31 hostnames**. The additional name `dao.gameoflife.digital`
+is a shortcut to the public adult guide at `https://gameoflife.digital/dao.html`.
+The game retains its age checks and sign-in on the game’s origin. Opening the guide
+grants no membership or voting rights. Keep the alias out of `DOMAINS`, the identity
+providers and the youth sites.
+
+The stock `deploy/hosting.json` sets `"dao_alias": true`. The equivalent setup option is
+`--dao-alias` with `gameoflife.digital` as the primary game domain. Other installations
+default to off. The installer remembers `DAO_ALIAS=1` in `deploy.conf`. Set the JSON
+option to `false` on an approved rerun to remove the block.
+
+Review the candidate offline from the verified checkout.
+
+```sh
+bash deploy/handover.sh names
+bash deploy/handover.sh dao
+node --test test/age-link-config.test.js test/domain-routes.test.js
+```
+
+The second command prints only the shortcut block. Keep existing hosts, imports and global
+settings when reviewing the full Caddyfile. Validate the candidate with
+`caddy validate --config "$candidate" --adapter caddyfile`. Wait for all release approvals
+and verify the canonical page is in the release before enabling the shortcut. During the
+approved change window, check the `dao` record in the authoritative `gameoflife.digital`
+zone. Save the previous record and Caddyfile privately. Reuse an existing correct record.
+Add an A record only if missing and approved, and AAAA only for verified working IPv6.
+Stop on a conflict. Caddy issues the certificate.
+
+After activation, check HTTPS with GET and HEAD. The paths `/`, `/index.html` and `/dao.html`
+must return 302 to the canonical page. A request to `/?slow=1&unused=1` must land on
+`https://gameoflife.digital/dao.html?slow=1`. Every other query parameter is discarded.
+Other paths and methods return 404. The alias serves no API and sets no cookies.
+The final page must return 200. If checks fail, restore the previous approved Caddyfile,
+validate before reload and revert only this window’s DNS change. Keep automatic deployment paused.
+
 ## Raven project map and author
 
 Raven is a small public site with six editions. Each has a circular map at `/`, Pip’s twelve stops at
@@ -313,7 +351,7 @@ The original `malign.io/roadmap.html` remains the longer journey.
 | `raven.malign.tech` | `raven` in `malign.tech` | Workshop, puzzles and the teens’ talk corner |
 | `raven.malign.shop` | `raven` in `malign.shop` | Ideas for all ages |
 | `raven.gameoflife.digital` | `raven` in `gameoflife.digital` | Adult game guide, community and governance |
-| `raven.seniors.gameoflife.digital` | `raven.seniors` in `gameoflife.digital` | The same adult topics with larger type and calm motion |
+| `crypto.gameoflife.digital` | `crypto` in `gameoflife.digital` | The same adult topics with larger type and calm motion |
 
 **Content boundary.** Only three prewritten pages and nine common files are available per host.
 Each audience has its own folder under `raven/`. No account handling, requests to the game API,
@@ -333,14 +371,14 @@ bash deploy/handover.sh raven
 node --test test/raven.test.js test/domain-routes.test.js
 ```
 
-The stock plan has **30 names** including the two optional community services. The second command
+The stock plan has **31 names** including the adult DAO shortcut and the two optional community services. The second command
 prints the six site blocks only. The route test uses local sockets. Require a real pass with Caddy,
 Bash and Python 3 available. A skip needs a rerun in a prepared environment.
 
 **DNS.** In hPanel, confirm which nameservers are authoritative and save a private copy of the
 current zone records. Check the six exact names above against the VPS. Reuse an existing correct
-answer. A more specific DNS node such as `seniors` can prevent a wildcard at the apex from covering
-`raven.seniors`. Add only missing A records after approval. Use AAAA only for verified working IPv6.
+answer. The `crypto` host serves the large-print static map from `raven/seniors/`. Keep the separate
+`seniors` game shortcut unchanged. Add only missing A records after approval. Use AAAA only for verified working IPv6.
 Stop on a conflicting record or delegation. Leave mail, verification TXT, unrelated names and
 nameservers alone. Caddy issues a certificate per name once DNS and ports 80 and 443 are ready.
 
@@ -350,6 +388,11 @@ deployment pause and the existing no-log policy. The reviewed installer reads `"
 `RAVEN=1`. Other installations default to off. It adds the six hosts and `/raven.html` shortcuts.
 Installed forum and wiki services get optional links when their own configuration is next approved.
 Raven needs neither service running.
+
+When replacing an earlier large-print host, review the six blocks together with the `/raven.html`
+shortcuts in the game, shop and any installed community services. Check that `?slow=1` leads to
+`crypto.gameoflife.digital` and that the forum and wiki keep their community and guide sections.
+On the game shortcut, `seniors.gameoflife.digital/` still leads to `gameoflife.digital/?slow=1`.
 
 For an existing site, the operator can also merge just the output of `bash deploy/handover.sh raven`
 into a private copy of the current Caddyfile. Do this once, preserving other hosts, global options and
@@ -429,7 +472,7 @@ copy. Stage and verify the combined invitation list before starting a reviewed r
 
 **In Hostinger** use the authoritative DNS zone for each domain. Check each label from `bash deploy/handover.sh names`.
 Add explicit records for missing sites after approval. Keep existing correct records. The
-[Raven site table](#raven-project-map-and-author) includes one name below the senior subdomain.
+[Raven site table](#raven-project-map-and-author) includes the large-print map on `crypto.gameoflife.digital`.
 Avoid broad wildcard changes on a working zone. A certificate is issued per host.
 
 **On the server**, add `--age-subdomains` to the one-step command (step 5). It prints every name it adds; a dry run

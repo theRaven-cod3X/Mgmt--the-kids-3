@@ -10,10 +10,12 @@ Please prepare my Hostinger VPS using the approved release of
 https://github.com/theRaven-cod3X/Mgmt--the-kids-3. Follow trusted copies of `meta/hosting/README.md`
 and `deploy/HOSTINGER.md`. Stop and report missing prerequisites. Keep production unchanged during review.
 
-1. **DNS.** Compare all 30 configured names with the approved VPS. Check `raven` on all five
-   domains and `raven.seniors` in gameoflife.digital. Save the current zone privately. Report
+1. **DNS.** Compare all 31 configured names with the approved VPS. Check `raven` on all five
+   domains and both `crypto` and `dao` in gameoflife.digital. Save the current zone privately. Report
    conflicts without changing mail records, TXT records or nameservers. Use
-   `bash deploy/handover.sh raven` for the six static site blocks. Keep the private notes offline.
+   `bash deploy/handover.sh raven` for the six static site blocks and `bash deploy/handover.sh dao`
+   for the adult shortcut. It redirects to `https://gameoflife.digital/dao.html` and preserves only
+   `?slow=1`. Keep the private notes offline.
 2. **Firewall.** If the VPS firewall in hPanel is on, check access for TCP 22, 80, 443 and UDP 443.
 3. **Server.** Follow `deploy/HOSTINGER.md#verified-setup` on every run. Use a fresh root-owned clone under
    `/root` and the independently approved full SHA. Before checkout or running repository files, use
