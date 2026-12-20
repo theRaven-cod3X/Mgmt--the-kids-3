@@ -73,7 +73,7 @@ const mapLinks = {
   'playground/teens.html': [workshopRoad],
   'playground/teens-talk.html': [workshopRoad],
   'playground/shop.html': ['https://raven.malign.shop/roadmap.html'],
-  'shop-adults/catalogue.html': ['https://raven.gameoflife.digital/', 'https://raven.gameoflife.digital/roadmap.html'],
+  'shop-adults/catalogue.html': ['https://raven.gameoflife.digital/', 'https://raven.gameoflife.digital/roadmap.html', 'https://raven.gameoflife.digital/author.html'],
   'crossroads/map.html': [sharedRoad, gardenRoad, workshopRoad, 'https://raven.malign.io/', 'https://raven.malign.io/author.html', 'https://raven.malign.me/', 'https://raven.malign.tech/'],
   'crossroads/heroes.html': [sharedRoad, 'https://raven.malign.io/author.html#dedications'],
   'crossroads/music.html': [sharedRoad, 'https://raven.malign.io/author.html#listen'],

@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { AGES, MATCH, marsTopic, siteView, topicFor, viewFor, viewLink, returnStop, ravenMap } from '../crossroads/navigation.js';
+import { AGES, MATCH, marsTopic, siteView, topicFor, viewFor, viewLink, returnStop, ravenMap, ravenFlight } from '../crossroads/navigation.js';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 const PAGES = ['crossroads/index.html', 'crossroads/roadmap.html', 'crossroads/map.html', 'crossroads/community.html', 'playground/kids.html', 'playground/teens.html', 'playground/shop.html', 'playground/community.html'];
@@ -388,4 +388,18 @@ test('Raven stays on the native youth edition and only the catalogue supplies an
   assert.ok(read('shop-adults/catalogue.html').includes('href="https://raven.gameoflife.digital/"'));
   assert.ok(read('shop-adults/catalogue.js').includes("'crypto.gameoflife.digital'"));
   assert.match(read('playground/shell.js'),/const raven = bookshop \? null/);
+});
+
+test('Raven departures use the selected public edition and leave real section anchors alone', () => {
+  for (const zone of ['io', 'me', 'tech', 'shop']) {
+    const base = 'https://raven.malign.' + zone;
+    for (const [path, title] of [['/#ideas', 'Raven map'], ['/author.html#listen', 'About the author'], ['/roadmap.html#stage-03', 'Roadmap']]) {
+      const url = new URL(path, base), original = url.href;
+      assert.equal(ravenFlight(url), title);
+      assert.equal(url.href, original);
+    }
+  }
+  for (const url of ['http://raven.malign.io/', 'https://raven.malign.io.example/', 'https://raven.malign.me:1234/',
+    'https://visitor@raven.malign.tech/', 'https://raven.malign.io/?view=kids', 'https://raven.malign.shop/unknown.html',
+    'https://raven.gameoflife.digital/']) assert.equal(ravenFlight(new URL(url)), '');
 });

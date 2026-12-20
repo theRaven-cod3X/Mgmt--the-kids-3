@@ -248,7 +248,7 @@ test('the workshop: no door to the adults’ game, a card for the 18th birthday,
 test('the shop: a sticker for the postcard, still nothing to buy for kids, and one green button at a time', () => {
   const page = read('playground/ideas.html'), script = read('playground/ideas.js');
   const kidsShelf = page.slice(page.indexOf('<section id="kids-shelf"'), page.indexOf('</section>', page.indexOf('<section id="kids-shelf"')));
-  assert.match(kidsShelf, /<fieldset class="sticker-pick" id="sticker-pick">/);
+  assert.match(kidsShelf, /<fieldset class="sticker-pick(?: tw:[a-z0-9:-]+)*" id="sticker-pick">/);
   assert.match(script, /drawSticker\(g, sticker\(\)/);
   assert.match(script, /make\.classList\.remove\('go'\)/);
   assert.doesNotMatch(page, /gameoflife\.digital|Buying is not open yet/);
