@@ -4,9 +4,9 @@ import { once } from 'node:events';
 import { readFileSync } from 'node:fs';
 import { createOffice, NANO } from '../server/office.js';
 import { get as httpGet } from 'node:http';
-import { monthlyCosts } from '../public/support-costs.js';
+import { giftsCounted, monthlyCosts } from '../public/support-costs.js';
 import { fundraiserRows } from '../public/support-data.js';
-import { readMonthlyCosts } from '../server/running-costs.js';
+import { readGiftsCounted, readMonthlyCosts } from '../server/running-costs.js';
 import { lovePool } from '../server/love-pool.js';
 import { projectTransfer } from '../server/project-transfer.js';
 import { createServer } from '../server/server.js';
@@ -40,7 +40,7 @@ test('coarse bands include held money, pauses, the combined ceiling and disabled
   for (const [left, expected] of [[16, 4], [15.99, 4], [12, 3], [8, 2], [4, 1], [0, 0]]) {
     const pool = lovePool({ ...voice, left: left * NANO }, true, true);
     assert.deepEqual(pool, { state: left ? 'open' : 'month', quarter: expected, month: voice.month,
-      voiceUsd: 16, maxVoiceUsd: 16, maxTotalUsd: 40, costs: readMonthlyCosts() });
+      voiceUsd: 16, maxVoiceUsd: 16, maxTotalUsd: 40, costs: readMonthlyCosts(), gifts: readGiftsCounted() });
   }
   assert.equal(lovePool(voice, true, false).state, 'day');
   assert.equal(lovePool({ ...voice, dayLeft: 0 }, true, true).state, 'day');
@@ -60,7 +60,7 @@ test('a same-site GET is read-only and excludes logs, counts, transfers and know
     assert.equal(res.status, 200);
     assert.equal(res.headers.get('cache-control'), 'no-store');
     const data = await res.json();
-    assert.deepEqual(Object.keys(data).sort(), ['costs', 'maxTotalUsd', 'maxVoiceUsd', 'month', 'quarter', 'state', 'voiceUsd']);
+    assert.deepEqual(Object.keys(data).sort(), ['costs', 'gifts', 'maxTotalUsd', 'maxVoiceUsd', 'month', 'quarter', 'state', 'voiceUsd']);
     return data;
   };
   assert.equal((await exposed()).quarter, 4);
@@ -145,5 +145,19 @@ test('direct requests on a youth Host cannot read gift, wallet or pool routes', 
     for (const path of ['/api/config', '/api/dao/wallets', '/api/pip/love-pool', '/api/pip/openbank', '/api/pip/chat']) {
       assert.equal(await get(host, path), 403, host + path);
     }
+  }
+});
+
+test('gifts received are one hand-counted month in whole EUR cents, or not counted yet', () => {
+  const file = JSON.parse(readFileSync(new URL('../server/gifts-received.json', import.meta.url), 'utf8'));
+  assert.deepEqual(giftsCounted(file), readGiftsCounted(), 'an invalid public file must not ship');
+  assert.deepEqual(giftsCounted({ month: null, eurCents: null }), { month: null, eurCents: null });
+  const now = new Date(Date.UTC(2026, 11, 20));
+  assert.deepEqual(giftsCounted({ month: '2026-11', eurCents: 3550 }, now), { month: '2026-11', eurCents: 3550 });
+  assert.deepEqual(giftsCounted({ month: '2026-12', eurCents: 0 }, now), { month: '2026-12', eurCents: 0 });
+  for (const bad of [{ month: '2027-01', eurCents: 1 }, { month: '2026-13', eurCents: 1 }, { month: '2026-11', eurCents: null },
+    { month: null, eurCents: 5 }, { month: '2026-11', eurCents: 1.5 }, { month: '2026-11', eurCents: -1 }, { month: '2026-11', eurCents: '5' },
+    { month: '2026-11', eurCents: 5, donor: 'private' }, { month: '2026-11' }, null, []]) {
+    assert.throws(() => giftsCounted(bad, now), JSON.stringify(bad));
   }
 });

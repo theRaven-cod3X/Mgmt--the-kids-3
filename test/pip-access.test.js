@@ -317,3 +317,18 @@ test('the public pool and signed grants pause together without losing personal c
   assert.equal((await status(b)).canGrant, true);
   assert.equal((await status(b)).remaining, 1);
 });
+
+test('a short look-alike of one reviewed question is answered for free, anything wider still goes live', async t => {
+  let calls = 0;
+  const { base, post } = await start(t, { pipChat: async () => { calls++; return { reply: 'A new answer' }; } });
+  for (const [text, id] of [['how can i play', 'rules'], ['tell me about the dao', 'dao'], ['how does the love pool work exactly', 'pool']]) {
+    const topic = pipTopic(id);
+    assert.deepEqual(await (await post(null, 'chat', ask(text))).json(), { reply: topic.answer, topic: id, next: topic.next }, text);
+  }
+  assert.equal(calls, 0);
+  for (const text of ['how do teams work in the dao', 'help me', 'what is your favourite colour']) {
+    const s = await pipSignIn(base); // a fresh account, since other adults have one live answer a day
+    assert.equal((await (await post(s, 'chat', ask(text))).json()).reply, 'A new answer', text);
+  }
+  assert.equal(calls, 3);
+});

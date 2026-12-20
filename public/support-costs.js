@@ -29,3 +29,17 @@ export function monthlyCosts(data, now = new Date()) {
   }
   return Object.freeze({ lastVerified: date, monthlyEurCents: Object.freeze(monthlyEurCents) });
 }
+
+/** The owner's monthly total of gifts received, entered by hand after checking the
+ * bank and the public wallets. Only a month and a whole number of EUR cents.
+ * Both null until the first month has been counted.
+ * @param {unknown} data @param {Date} [now] */
+export function giftsCounted(data, now = new Date()) {
+  const invalid = new Error('Review the counted month and the EUR cents of gifts received.');
+  if (!exact(data, ['month', 'eurCents'])) throw invalid;
+  const { month, eurCents } = data;
+  if (month === null && eurCents === null) return Object.freeze({ month: null, eurCents: null });
+  if (typeof month !== 'string' || !/^\d{4}-(0[1-9]|1[0-2])$/.test(month) || month > now.toISOString().slice(0, 7) ||
+      typeof eurCents !== 'number' || !Number.isSafeInteger(eurCents) || eurCents < 0) throw invalid;
+  return Object.freeze({ month, eurCents });
+}

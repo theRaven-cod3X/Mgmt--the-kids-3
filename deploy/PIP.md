@@ -165,6 +165,26 @@ Review the diff, run `node --test test/love-pool.test.js` and load the file at t
 service start. The page shows the current voice limit separately from infrastructure prices.
 The combined limit already includes voice. Neither limit is an invoice.
 
+## Count gifts received
+
+[The gifts file](../server/gifts-received.json) holds one hand-counted month: `month` as `YYYY-MM`
+(UTC, not in the future) and `eurCents`, the whole EUR cents received that month across the bank
+account and the approved fundraiser wallets, before the 20/80 split. Leave both `null` until the
+first month is counted; the page then says "not counted yet". Count only after the money has
+arrived. Convert crypto at the rate on the day it arrived and round to the nearest cent. Never add
+a donor, a transaction ID, an address or a note: the file accepts exactly these two fields, and
+a bad file falls back to "not counted yet". Review the diff, run `node --test test/love-pool.test.js`
+and load the file at the next approved service start.
+
+## Free look-alike questions
+
+Before any paid call, the device and the server both compare a short message (at most six
+meaningful words, 120 characters) with the reviewed questions and their translations. Only a
+single clear match with at least 75% word overlap returns the prepared answer, for free and
+without sign-in. A second topic, a personal detail, a lone "help" or an unkind word sends the
+message on to the normal live path. Answers are never cached from the model: the server keeps no
+transcript, so add a frequent question to the reviewed FAQ instead.
+
 ## Adult support
 
 `/support.html` asks for a fresh adult declaration on each visit. The unlocked game has the

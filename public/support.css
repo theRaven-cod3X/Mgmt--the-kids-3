@@ -204,3 +204,6 @@
   .cup-nav .views summary { font-size: .92rem; padding-inline: .7rem; }
   .cup-nav > a { font-size: .93em; }
 }
+.cup-qr { display: block; width: min(10rem, 60vw); margin: .5rem 0; }
+.cup-qr svg { display: block; width: 100%; height: auto; border-radius: .4rem; }
+.cup-gifts-counted { margin: 0 0 .5rem; }

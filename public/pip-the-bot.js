@@ -4,7 +4,7 @@ import { api } from './api.js';
 import { isAdult, reusableSession } from './gate.js';
 import { language, t } from './i18n.js';
 import { needsCare, rudeText } from './nickname.js';
-import { pipAnswer, pipTopic, preparedQuestion, PIP_CARE, PIP_RETHINK, PIP_UNKIND } from './pip-chat.js';
+import { pipAnswer, pipTopic, preparedQuestion, similarQuestion, PIP_CARE, PIP_RETHINK, PIP_UNKIND } from './pip-chat.js';
 import { seasonWords } from './stations.js';
 import { pipWallet } from './wallet.js';
 
@@ -90,6 +90,9 @@ export function createPipClient(player, current) {
     // A reviewed whole question can contain a perfectly ordinary word that the
     // filter for free-form messages misreads in another language.
     const fixed = preparedQuestion(text, t);
+    // A short look-alike of one reviewed question stays on this device too, after the kindness check.
+    const near = !fixed && !rudeText(text) ? similarQuestion(text) : undefined;
+    if (near) return { answer: t(near.answer), next: near.next };
     if (fixed) return { answer: t(fixed.answer), next: fixed.next };
     if (rudeText(text)) return { answer: t(PIP_UNKIND), next: 'rules' };
 

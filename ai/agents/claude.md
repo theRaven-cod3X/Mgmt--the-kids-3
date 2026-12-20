@@ -207,3 +207,13 @@ looks at the public sites from outside; its GitHub schedule waits for permission
 the nightly backup to the owner's computer. SSH passwords stay on until the last release, the owner's choice: run setup
 with `HARDEN_SSH=0`, because it turns them off by itself when root has a personal key. Agents' SSH access runs one fixed
 health report; server steps are the owner's. Open: the server's own audit, branch protection on `main`, and the release.
+
+## 20 December 2026: Pip's free look-alikes, gifts counted, wallet QR
+
+Most of the owner's brief (Pip's limits, the Love Pool and the coffee page) had already landed from Codex: 1, 3 or 5
+live answers a day, a USD 40 monthly ceiling, the 18+ support room. On `claude/project-thread-np97l8` I added what was
+left. `similarQuestion()` in `public/pip-chat.js` answers a short look-alike of one reviewed question for free, on the
+device and on the server, before any paid call. `server/gifts-received.json` (one hand-counted month, EUR cents, null
+until filled) shows on the Love Pool. Approved fundraiser wallets get a QR code and a check-every-character warning.
+Model answers are deliberately not cached: the server keeps no transcript. Open: the owner fills the costs and gifts
+files, the OpenAI key and, after review, the bank and wallet settings. Nothing deployed.
