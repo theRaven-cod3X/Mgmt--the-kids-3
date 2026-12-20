@@ -53,6 +53,37 @@ test('Raven ships six fixed public editions, each with exactly three pages and l
   }
 });
 
+test('all Raven pages offer the same six direct destinations within their edition', () => {
+  for (const site of sites) {
+    let first;
+    for (const page of pages) {
+      const html = get(site, page);
+      const places = html.match(/<nav class="pip-sites [^"]+" aria-label="Pip’s places">.*?<\/nav>/g) || [];
+      assert.equal(places.length, 1, site.key + '/' + page);
+      const [menu] = places;
+      const links = hrefs(menu);
+      assert.equal(new Set(links).size, 6);
+      assert.equal(links.length, 6);
+      first ??= menu;
+      assert.equal(menu, first);
+      assert.equal((menu.match(/rel="noreferrer"/g) || []).length, links.filter(url => url.startsWith('https://')).length);
+      if (isGrown(site)) {
+        const slow = site.key === 'seniors' ? '?slow=1' : '';
+        const reading = slow && slow + '#seniors';
+        assert.deepEqual(links, [
+          'index.html' + slow + '#games', 'dao.html' + slow, 'dao.html' + slow + '#wallet',
+          'forum.html' + reading, 'wiki.html' + reading
+        ].map(path => 'https://gameoflife.digital/' + path).concat('./'));
+        assert.match(menu, /href="\.\/" aria-current="location"/);
+      } else {
+        const allowed = site.stops.map(key => stopFor(site, key).href);
+        for (const link of links) assert.ok(allowed.includes(link) && link !== site.home, link);
+        assert.ok(links.includes(stopFor(site, 'music').href));
+      }
+    }
+  }
+});
+
 test('each map completes a circle of eight different topics with eight working destinations', () => {
   for (const site of sites) {
     const html = get(site,'index.html');
@@ -95,6 +126,10 @@ test('every destination resolves to its own release file or an intentional prese
       if (url.hash.startsWith('#view-')) {
         assert.equal(url.host, 'malign.io');
         assert.equal(url.hash,'#view-' + site.view);
+      } else if (file === 'public/index.html' && url.hash === '#games') {
+        // The game handles this fragment in its route table, outside the static page.
+        assert.ok(isGrown(site));
+        assert.match(read('public/app.js'), /^\s+games\(\) \{/m);
       } else if (url.hash) assert.ok(dest.includes('id="' + url.hash.slice(1) + '"'),link);
       if (url.host.startsWith('shop.')) assert.equal(file,'playground/ideas.html');
     }
