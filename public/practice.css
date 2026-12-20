@@ -20,6 +20,10 @@
 }
 .practice-heading { grid-area: heading; justify-content: space-between; }
 .practice-heading h1 { font-size: clamp(2em, 4vw, 2.8em); }
+.practice-heading .soft {
+  font-weight: 650; color: var(--sea-deep); text-align: center; font-size: .88em;
+  padding: .36em .74em; border: 1px dashed var(--sea-deep); border-radius: 1em;
+}
 .practice .btn { padding: 6px 16px; max-width: 100%; }
 .practice-picture { grid-area: picture; justify-self: center; width: min(100%, clamp(280px, 44dvh, 380px)); }
 .practice-instruction { margin-block-end: 10px; color: var(--sea-deep); font-weight: 750; }
@@ -96,7 +100,32 @@
   text-underline-offset: .2em;
 }
 .practice-controls { grid-area: controls; align-self: center; display: grid; gap: 16px; }
-.practice-controls h2 { font-size: clamp(1.45em, 3vw, 2em); }
+.practice-controls h2 { font-size: clamp(1.35em, 3vw, 2em); line-height: 1.14; }
+:is(.practice-instruction, .practice-controls h2) { display: flex; align-items: center; gap: .5rem; text-wrap: balance; }
+.practice[data-phase="draw"] :is(.practice-instruction, .practice-controls h2)::before {
+  content: "1" / ""; display: grid; place-items: center;
+  font: 800 1rem/1 system-ui, sans-serif; background: var(--sea-deep); color: var(--paper);
+  min-height: 1.7rem; flex: 0 0 1.7rem; border-radius: 47% 53% 55% 45% / 59% 46% 54% 41%;
+}
+.practice[data-phase="draw"] .practice-controls h2::before { content: "2" / ""; background: var(--ink); }
+.practice[data-phase="watch"] .practice-play { color: white; background: #882245; border-color: #69152d; }
+.practice[data-phase="compare"] .practice-feedback {
+  grid-row: 1; background: var(--paper); padding: clamp(10px,2vw,20px);
+  border-radius: 1.2rem; border: 2px solid var(--sea-deep); box-shadow: 0 4px var(--line);
+}
+.practice[data-phase="compare"] .practice-outcome { font-size: 1.35em; line-height: 1.22; text-wrap: balance; }
+.practice-result p { text-wrap: pretty; }
+.practice-counter { font-size: .92em; }
+@media (min-width: 681px) {
+  .practice-heading { padding-block-end: 1rem; border-block-end: 2px solid var(--line); }
+  .practice-choices .btn, .practice-run .btn { min-height: 58px; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  :root:not(.slow,.calm) .practice[data-phase="compare"] .practice-result { animation: practice-ink .22s ease-out; }
+  :root:not(.slow,.calm) .practice[data-phase="draw"] .practice-cell { transition: border-radius .15s, background-color .15s; }
+  :root:not(.slow,.calm) .practice-choices .btn { transition: color .12s, background-color .12s; }
+}
+@keyframes practice-ink { from { opacity: .6; translate: 0 4px; } }
 .practice-choices { display: grid; gap: 10px; }
 .practice-choices .btn { justify-content: start; gap: 12px; text-align: start; }
 .practice-choices .btn::before {
@@ -122,13 +151,18 @@
 @media (max-width: 680px) {
   .practice { grid-template: "heading" auto "picture" auto "controls" auto "actions" auto / minmax(0, 1fr); gap: 12px; }
   .practice-heading { justify-content: center; }
-  .practice-picture { width: min(100%, 318px); }
+  .practice-picture { width: min(100%, clamp(264px, 36dvh, 336px)); }
+  :is(.practice-instruction, .practice-controls h2) { justify-content: center; }
   .practice-instruction { text-align: center; }
   .practice-controls { gap: 10px; text-align: center; }
   .practice-choices { grid-template-columns: repeat(auto-fit, minmax(min(100%, 8em), 1fr)); gap: 6px; }
   .practice-choices .btn { padding-inline: 8px; gap: 6px; }
   .practice-actions { gap: 8px; }
   .practice-actions .btn { padding-inline: 12px; flex-grow: 1; }
+  .practice { align-content: start; }
+  .practice-instruction { margin-block-end: 8px; }
+  .practice-heading { gap: 6px 10px; }
+  .practice-heading h1 { font-size: 1.85em; }
 }
 @media (forced-colors: active) {
   .practice .practice-compare .btn[aria-pressed="true"] { border-color: Highlight; }

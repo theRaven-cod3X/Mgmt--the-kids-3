@@ -207,12 +207,43 @@ a { color: var(--sea); } a:hover { color: var(--sea-deep); }
 /* ---------- under 16: Christmas ---------- */
 body.night { background: var(--night); color: #F4F1E6; }
 body.night .wave { background-image: radial-gradient(circle at 12px 14px, #F4F1E6 9px, transparent 10px); }
-.xmas { flex: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 32px 48px; }
-.xmas .words { flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 20px; }
-.xmas .words h1 { font-size: clamp(40px, 6vw, 68px); }
-.xmas .words p { font-size: clamp(19px, 2.2vw, 23px); color: #D5DBEE; max-width: 460px; }
-.xmas .words .btn { align-self: flex-start; background: var(--gold); border-color: var(--gold); color: var(--night); font-size: 20px; min-height: 60px; }
-.xmas .countdown { font-size: 16px; color: #AEB8D6; }
+body.night #soup { display: none; }
+body.night .page:has(.view-pip) { background: radial-gradient(ellipse at 32% 36%, #23346288, transparent 70%); }
+.xmas {
+  width: min(100%, 74rem); margin-inline: auto; margin-block: auto;
+  display: grid; align-items: center; align-content: center;
+  grid-template-columns: minmax(0,.92fr) minmax(0,1.08fr); gap: clamp(24px, 5vw, 64px);
+}
+.xmas .words { min-width: 0; display: grid; grid-template-columns: minmax(0,1fr); gap: clamp(12px,2.2vw,22px); overflow-wrap: anywhere; }
+.xmas .words .kicker { color: #ffdd90; font-size: .85em; font-weight: 750; }
+.xmas .words h1 { font-size: clamp(2.15rem, 5vw, 4.25rem); text-wrap: balance; letter-spacing: -.025em; }
+.xmas .words p { font-size: clamp(1.05rem, 2vw, 1.38rem); color: #dce5ff; max-width: 36ch; text-wrap: pretty; }
+.xmas .words .quiet { color: #fff; min-height: 44px; }
+.xmas .scene { border-radius: 48% 48% 24px 24px; overflow: hidden; background: #0f1b3d; box-shadow: inset 0 0 0 2px #556996; }
+.xmas .young-doors { display: grid; gap: .75rem; grid-template-columns: minmax(0,1fr); }
+.xmas .young-doors .btn {
+  display: grid; grid-template-columns: 2.2rem minmax(0,1fr) 1.3rem; gap: .75rem;
+  font-size: clamp(1.05rem,2vw,1.24rem); line-height: 1.23; text-align: start; white-space: normal;
+  padding: .68rem .9rem; min-height: 64px; background: #ffda84; border: 2px solid #fff4d9;
+  color: #0f1b3d; box-shadow: 0 4px #07122b; border-radius: 20px;
+}
+.xmas .young-doors .door-kids { background: #c1f1d8; border-color: #e8ffef; }
+.xmas .young-doors .btn span:first-child { font-size: 1.5rem; border-radius: 50%; text-align: center; background: #ffffff99; line-height: 2.2rem; }
+.xmas .young-doors small { display: block; font-size: .82em; margin-top: .18rem; font-weight: 600; }
+.xmas .young-doors .btn span:last-child { font-size: 1.45rem; }
+[dir=rtl] .young-doors .btn span:last-child { transform: scaleX(-1); }
+.xmas .young-doors .btn:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
+@media (max-width: 800px) {
+  .xmas { width: min(100%,32rem); grid-template-columns: minmax(0,1fr); gap: 1rem; text-align: center; }
+  .xmas .scene { width: min(100%, 40dvh); margin-inline: auto; grid-row: 1; }
+  .xmas .words p { margin-inline: auto; }
+}
+@media (max-width: 800px) and (max-height: 690px), (max-width: 800px) and (orientation: landscape) {
+  .xmas .scene { width: min(100%, 14rem); }
+  .xmas .words h1 { font-size: 2rem; }
+  .xmas .words { gap: .65rem; }
+}
+
 .scene { flex: 2 1 420px; min-width: 0; }
 .scene svg { width: 100%; height: auto; display: block; overflow: visible; }
 .star { animation: twinkle 2.4s ease-in-out infinite; animation-delay: var(--d); }
@@ -454,7 +485,6 @@ canvas.large { width: 100%; aspect-ratio: 1; image-rendering: pixelated; border-
 .progress { color: var(--busy) !important; font-style: italic; }
 .btn:disabled { border-color: var(--muted); color: var(--muted); }
 .intro .btn { background: transparent; }
-.xmas .words .btn { background: var(--gold); border-color: var(--gold); color: #0F1B3D; }
 
 /* ---------- the space behind the opening, the loading screen and the starfield: black by night, white by day ---------- */
 :root { --space-bg: #F4F1E6; --space-ink: #0F1B3D; --star: #5A6A93; --star-dim: #8A97BA; --space-fly: #5A6A93; }
@@ -552,7 +582,6 @@ body.night .user .avatar, body.night .theme { background: transparent; border-co
 
 /* The living background sits behind every page and stays put while the page scrolls. */
 #soup { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; z-index: 0; }
-body.night #soup { opacity: 0.12; }
 .board { background: var(--marble); box-shadow: 0 0 0 6px var(--marble); border-radius: 4px; }
 
 /* The game's status sits under the name, so the menu keeps its full width. */
@@ -1609,7 +1638,6 @@ main#view.view-friends {
 .report-flag:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 .privacy-contact { font-weight: 700; }
 .report-receipts li { font-variant-numeric: tabular-nums; }
-.young-doors { margin-top: 4px; }
 
 /* The menu: a little picture before every page's name. */
 .nav-icon { flex: none; width: 30px; margin-inline-end: 10px; font-size: 20px; line-height: 1; text-align: center; font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif; font-weight: 400; }

@@ -2168,9 +2168,17 @@ const pages = {
   // The chosen door is in memory only. On a direct visit or a refresh both youth destinations are available.
   pip() {
     const old = store.current(); // older versions created a local profile for under-18 answers
-    const doors = youngDoor === 'both'
-      ? [link(t('Pip’s garden, for kids'), SITES.kids), link(t('Pip’s workshop, for teenagers'), SITES.teens)]
-      : [link(t('Go and meet Pip'), youngDoor === 'kids' ? SITES.kids : SITES.teens, 'primary')];
+    const garden = t('Pip’s garden, for kids'), workshop = t('Pip’s workshop, for teenagers');
+    /** @param {'kids'|'teens'} place */
+    const door = (place) => {
+      const title = place === 'kids' ? garden : workshop;
+      return el('a', { class: 'btn door-' + place, href: SITES[place], rel: 'noreferrer' }, [
+        el('span', { 'aria-hidden': 'true', text: place === 'kids' ? '🌱' : '🛠️' }),
+        el('span', {}, [title, youngDoor === 'both' ? null : el('small', { text: t('Go and meet Pip') })]),
+        el('span', { 'aria-hidden': 'true', text: '→' }),
+      ]);
+    };
+    const doors = youngDoor === 'both' ? [door('kids'), door('teens')] : [door(youngDoor === 'kids' ? 'kids' : 'teens')];
     return el('div', { class: 'xmas' }, [
       el('div', { class: 'words' }, [
         kicker(t('A gift is on its way')),
