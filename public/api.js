@@ -3,6 +3,7 @@ import { API_URL } from './config.js';
 import { BADGES, isFacts } from './traits.js';
 import { MAX_LEVEL, sizes } from './life.js';
 import { RULES } from './governance.js';
+import { ballotShapes } from './ballot.js';
 import { REPORT_REF, REPORT_STATUSES } from './reports.js';
 
 // What the server sends back, as server/server.js writes it. The checking goes both ways: the server checks
@@ -118,6 +119,7 @@ function isDayReceipt(value) {
 }
 /** @type {Record<string, (answer: unknown) => boolean>} */
 export const SHAPES = {
+  ...ballotShapes,
   mosaic: isMosaic,
   gamingProfile: isCollection,
   accountWorlds: (a) => isObject(a) && Array.isArray(a.worlds) && a.worlds.length <= 5000 && a.worlds.every((w) =>
@@ -188,7 +190,7 @@ function pipRequest(action, shape, data, session) {
 
 /** Keep both the timeout and cancellation on older installed browsers.
  * @template T
- * @param {string} path @param {'gamingProfile'|'accountWorlds'|'daoMembership'} shape
+ * @param {string} path @param {'gamingProfile'|'accountWorlds'|'daoMembership'|keyof typeof ballotShapes} shape
  * @param {string} session @param {AbortSignal} [signal] @param {string} [body]
  * @returns {Promise<T>} */
 async function privateRead(path, shape, session, signal, body) {
@@ -285,6 +287,20 @@ export const api = {
   /** @type {(session: string, address: string, signal?: AbortSignal) => Promise<DaoMembership>} */
   daoMembership: (session, address, signal) => privateRead('/dao/membership', 'daoMembership', session, signal,
     JSON.stringify({ adult: true, address })),
+  /** @type {(session: string, address: string, signal?: AbortSignal) => Promise<import('./ballot.js').Status>} */
+  ballotStatus: (session, address, signal) => privateRead('/dao/v1/ballot/status', 'ballotStatus', session, signal,
+    JSON.stringify({ adult: true, address })),
+  /** @type {(session: string, address: string, vote: import('./ballot.js').Vote, signal?: AbortSignal) => Promise<import('./ballot.js').Challenge>} */
+  ballotChallenge: (session, address, { id, round, choice }, signal) => privateRead('/dao/v1/ballot/challenge', 'ballotChallenge', session, signal,
+    JSON.stringify({ adult: true, address, id, round, choice, disclosed: true })),
+  /** @type {(session: string, address: string, vote: import('./ballot.js').Vote, signed: DaoSigned, signal?: AbortSignal) => Promise<{receipt:string}>} */
+  ballotCast: (session, address, { id, round, choice }, { nonce, publicKey, signature }, signal) => privateRead('/dao/v1/ballot/cast', 'ballotCast', session, signal,
+    JSON.stringify({ adult: true, address, id, round, choice, disclosed: true, nonce, publicKey, signature })),
+  /** @type {(session: string, address: string, signal?: AbortSignal) => Promise<import('./ballot.js').Proof>} */
+  ballotProof: (session, address, signal) => privateRead('/dao/v1/ballot/proof', 'ballotProof', session, signal,
+    JSON.stringify({ adult: true, address })),
+  /** @type {() => Promise<import('./ballot.js').Results>} */
+  ballotResults: () => checked(call('/dao/v1/ballot/results', membership), 'ballotResults'),
   /** @type {() => Promise<{ players: LeaderboardRow[] }>} */
   leaderboard: () => checked(call('/leaderboard'), 'leaderboard'),
   /** @type {() => Promise<{ id: string }>} */
