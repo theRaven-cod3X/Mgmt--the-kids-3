@@ -5,6 +5,27 @@ Commit hashes and branch names in this file refer to the earlier private archive
 **19 December 2026:** the project is now *PIP the Bot LLM*, the signature *R.P.T.P*, and the public history was
 rewritten to remove author details. Read [HANDOVER-2026-12-19-RENAME-AND-PRIVACY.md](HANDOVER-2026-12-19-RENAME-AND-PRIVACY.md) first.
 
+## Waiting on the owner: Pip's live answers and support page, 20 December 2026
+
+The code for Pip's daily answer limits, the Love Pool and the "Buy Pip a Coffee" page is on `main`.
+It stays in its safe default (prepared answers only, costs and gifts "pending", bank and wallets off)
+until the owner supplies the items below. Agents: do not guess, invent or ask in chat for any secret.
+
+- [ ] **OpenAI API key.** Only in the private server environment (`/etc/game/game.env`), never in the
+      repository or a chat. Check the provider's prices and set a hard spending limit in the provider's
+      own dashboard too. See [deploy/PIP.md](../deploy/PIP.md#bound-spending-and-verify).
+- [ ] **Monthly running costs** from the Hostinger billing pages (VPS plan, five domains, forum mail,
+      backups) into `server/running-costs.json` as monthly EUR cents with the date checked.
+      See [deploy/PIP.md](../deploy/PIP.md#verify-running-costs).
+- [ ] **Gifts received each month** into `server/gifts-received.json` (month and EUR cents only, no
+      donors). See [deploy/PIP.md](../deploy/PIP.md#count-gifts-received).
+- [ ] **OpenBank details, only after the privacy review.** A bank transfer can show the account
+      holder's legal name. Needs a dedicated project account and independent review before
+      `PIP_OPENBANK_*` is set on the server. See [deploy/PIP.md](../deploy/PIP.md#adult-support).
+- [ ] **Fundraiser wallet addresses** after the wallet review, with the matching `WALLETS_SHA256` pin
+      (see [docs/WALLETS.md](../docs/WALLETS.md)). They then show with a QR code on the support page.
+- [ ] **Release.** Nothing above is deployed. Releases still need the signed DAO approval.
+
 ## Privacy follow-up, 19 December 2026
 
 Use the [publication checklist](../docs/IDENTITY.md) and [review notes](agents/codex.md). The handover
