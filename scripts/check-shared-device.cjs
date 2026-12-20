@@ -202,6 +202,11 @@ async function check(browser) {
     await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     assert.equal(await view.locator('.picks.wide').isVisible(), true, 'stale world crossed a player switch');
     await visit('gallery');
+    // A previous player's device-only filter does not follow them across a lock.
+    await tile(remote.id).waitFor();
+    await privateTo(second, first);
+    assert.equal(await view.locator('.tile-open').count(), 2);
+    await button('This device').click();
     await privateTo(second, first);
     assert.equal(await view.locator('.tile-open').count(), 1);
     assert.deepEqual(errors, []);

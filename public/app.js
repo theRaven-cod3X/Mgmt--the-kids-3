@@ -11,10 +11,11 @@ import { BOOK } from './book.js';
 import { startPlatform, installKind, install, onInstallChange } from './platform.js';
 import { checkNickname, suggestNickname } from './nickname.js';
 import { snakeRing } from './snakes.js';
-import { ageDestination, ageGroupFor, ageRoute, isAdult, setupRoute } from './gate.js';
+import { ageDestination, ageGroupFor, ageRoute, isAdult, reusableSession, setupRoute } from './gate.js';
 import { setupFlights, roadmapUrl, youthDestination } from './views.js';
 import { store } from './store.js';
 import { gameShelf } from './scene-games.js';
+import { gameGallery, gameLinks, friendControl, friendsPanel } from './game-gallery.js';
 import { mountFilm } from './film.js';
 import { HEROES, artSvg } from './hero-art.js';
 import { filmArt } from './film-art.js';
@@ -79,6 +80,7 @@ function voiceDay(day) {
  * @property {number} [generations]
  * @property {string | null} [name]
  * @property {string} [at] games kept on this device carry 'at'
+ * @property {string | null} [userId] public player number only when disclosed
  * @property {string} [createdAt] the gallery's carry 'createdAt'
  * @property {string} [small]
  * @property {string} [big]
@@ -997,8 +999,6 @@ const game = { screen: 'opponent', versus: null, lead: null, small: new Uint8Arr
   level: 0, parent: null, rival: 'beep' }; // level: 0 for a new world, 1 and up for a continued one; parent: the world it grows from; rival: the opponent last chosen
 // versus: the other player's finished game when playing against a human, otherwise null (playing Pip) // hint: what each drawing did on its own; preview: the one running now
 let boardTab = 'teams'; // which of the four leaderboards is showing
-/** @type {string[]} */
-let galleryKinds = []; // the gallery's filters: 'crypto', 'public', 'device'; none means everyone
 let firstRun = false; // true while a first-time visitor is choosing a language
 let choosing = false; // a fragment or a new tab cannot open the list of local players
 let practiceAllowed = false; // valid only while this practice page stays open
@@ -1031,7 +1031,7 @@ let answer = null; // "what matters to you most" while it is being answered: the
 let keepOpen = null; // which way of keeping a player is unfolded on the last question
 /** @type {'kids' | 'teens' | 'both' | null} */
 let youngDoor = null; // Pip's place for a player just found too young: the garden under 13, the workshop from 13 to 17. Memory only
-const stopTimers = () => { clearInterval(galleryTimer); clearInterval(tileTimer); tileStop = null; };
+const stopTimers = () => { clearInterval(galleryTimer); tileStop?.(); clearInterval(tileTimer); tileStop = null; };
 
 // ---------- mosaics ----------
 /** @param {HTMLCanvasElement} canvas @param {string | null | undefined} levels @param {boolean} right */
@@ -1686,6 +1686,7 @@ const pages = {
         el('div', { class: 'games-heading' }, [
           el('span', { class: 'games-pip', html: pipFace('', '#FFFFFF'), 'aria-hidden': 'true' }),
           el('h1', { id: 'games-title', text: t('Pip’s games') }),
+          gameLinks(unlockedPlayer(), 'games', choosePlayer, () => { keepOpen = 'google'; }),
         ]),
         shelf,
         el('nav', { class: 'games-films', 'aria-label': t('Discover') }, [
@@ -2222,6 +2223,10 @@ const pages = {
   // and, for adults, a Cosmos wallet each unfold when tapped. Nothing has to be chosen: the green arrow starts playing.
   wallet() {
     const me = /** @type {Player} */ (store.current()), making = signingUp(me);
+    if (me.session && me === unlockedPlayer() && !reusableSession(me)) {
+      me.session = null; me.sessionUntil = null; me.share = false; me.signedInWith = null;
+      store.save();
+    }
     const ready = walletReady(me);
     const found = ready && !me.wallet ? availableWallets() : [];
     const message = el('p', { class: 'error', role: 'alert', hidden: true });
@@ -2438,33 +2443,56 @@ const pages = {
     ], board);
   },
 
-  // Everyone's past games, newest first. Filters: wallet players, public profiles, this device; any mix, or none for everyone.
-  // Falls back to this device when the server cannot be reached.
+  // The list owns pagination, grouping and sorting. Only this view can start a replay.
   gallery() {
-    const grid = el('div', { class: 'gallery' }), detail = el('div', { class: 'detail', hidden: true });
-    const note = el('p', { class: 'soft', role: 'status', text: t('Loading the gallery…') });
-    const more = button(t('Show more'), () => load(more.dataset.next)); more.hidden = true;
-    const serverKinds = galleryKinds.filter((k) => k !== 'device'), deviceToo = galleryKinds.includes('device');
-    const localGames = () => { const player = unlockedPlayer(); return player ? againstPip(player) : []; };
-    /** @param {Mosaic} m */
-    const open = async (m) => {
-      let full = m;
-      const fromServer = !m.at; // games kept on this device carry 'at'; the gallery's carry 'createdAt'
-      if (fromServer) { try { full = await api.getMosaic(m.id); } catch { full = m; } }
+    const me = unlockedPlayer();
+    const detail = el('div', { class: 'detail', hidden: true, tabindex: '-1' });
+    let request = 0;
+    const reset = () => {
+      request++;
+      clearInterval(galleryTimer);
+      if (!detail.hidden) setPlayer(null);
+      detail.replaceChildren();
+      detail.hidden = true;
+    };
+    /** @param {Mosaic|string} source A public invitation is opened only on explicit request. */
+    const open = async (source) => {
+      reset();
+      const ticket = request;
+      const showing = () => ticket === request && detail.isConnected && me === unlockedPlayer();
+      const invited = typeof source === 'string';
+      const id = invited ? source : source.id;
+      const fromServer = invited || !source.at;
+      /** @type {Mosaic} */
+      let full;
+      if (fromServer) {
+        try {
+          full = await api.getMosaic(id);
+          if (!showing() || full.id !== id) return;
+          gallery.updatePublic(id, full);
+        } catch (error) {
+          if (!showing()) return;
+          const status = /** @type {import('./api.js').ApiError} */ (error).status;
+          if (status === 404 || status === 410) gallery.updatePublic(id, null);
+          gallery.unavailable();
+          return;
+        }
+      } else full = source;
+      const close = () => { reset(); gallery.refocus(id, invited); };
       const size = full.size || N, level = full.level || 0;
       const startView = worldView(size, t('The two drawings at the start')), start = startView.el;
       let startGrid = null;
       try { startGrid = await startOf(full); } catch { startGrid = null; }
-      if (!detail.isConnected) return;
+      if (!showing()) return;
       if (startGrid) startView.show(startGrid);
       const endView = worldView(size, t('Mosaic'));
-      endView.mosaic(/** @type {string} */ (full.levels || m.levels), m.right); // only games with a mosaic are in the gallery
+      endView.mosaic(/** @type {string} */ (full.levels), full.right); // only games with a mosaic are in the gallery
       galleryPlayer(startView, startGrid, size, level);
       const verdict = el('p', { class: 'soft', role: 'status' });
       // Any finished world can grow, shared or kept on this device, as long as it is not at its biggest yet.
-      const grow = full.small && level < MAX_LEVEL ? button(t('Continue this world'), async () => {
+      const grow = !full.versus && full.small && level < MAX_LEVEL ? button(t('Continue this world'), async () => {
         /** @type {HTMLButtonElement} */ (grow).disabled = true;
-        if (!(await growWorld(full, detail))) { /** @type {HTMLButtonElement} */ (grow).disabled = false; verdict.className = 'soft'; verdict.textContent = t('The check could not run right now. Try again later.'); }
+        if (!(await growWorld(full, /** @type {HTMLElement} */ (grow)))) { /** @type {HTMLButtonElement} */ (grow).disabled = false; verdict.className = 'soft'; verdict.textContent = t('The check could not run right now. Try again later.'); }
       }, 'primary') : null;
       if (grow) grow.setAttribute('data-tip', t(handbookText('world.grow')));
       const check = full.proof ? button(t('Check this game'), async () => {
@@ -2478,53 +2506,34 @@ const pages = {
         } catch { verdict.className = 'soft'; verdict.textContent = t('The check could not run right now. Try again later.'); }
         /** @type {HTMLButtonElement} */ (check).disabled = false;
       }) : null;
-      const replay = fromServer ? null : exportControls(m, () => !detail.hidden && currentRoute() === 'gallery');
+      const replay = fromServer ? null : exportControls(full, () => showing() && !detail.hidden && currentRoute() === 'gallery');
       detail.replaceChildren(
         el('div', { class: 'pair' }, [startGrid ? el('figure', {}, [start, el('figcaption', { text: t('Start') })]) : null,
           el('figure', {}, [endView.el, el('figcaption', { text: t('Mosaic') })])]),
         el('div', { class: 'stats' }, [
-          el('div', {}, [el('span', { text: t('Game ID') }), el('span', { text: m.id })]),
-          m.name ? el('div', {}, [el('span', { text: t('Player') }), el('span', { text: m.name })]) : null,
-          el('div', {}, [el('span', { text: t('Prophecy') }), el('span', { text: m.guess === 'lives' ? t('Continues') : t('Dies out') })]),
-          el('div', {}, [el('span', { text: t('Winner') }), el('span', { text: outcomeLabel(m) })]),
-          el('div', {}, [el('span', { text: t('Generations') }), el('span', { text: String(m.generations) })]),
+          el('div', {}, [el('span', { text: t('Game ID') }), el('span', { text: full.id })]),
+          full.name ? el('div', {}, [el('span', { text: t('Player') }), el('span', { text: full.name })]) : null,
+          el('div', {}, [el('span', { text: t('Prophecy') }), el('span', { text: full.guess === 'lives' ? t('Continues') : t('Dies out') })]),
+          full.versus ? el('div', {}, [el('span', { text: t('Game') }), el('span', { text: t('A human') })]) :
+            el('div', {}, [el('span', { text: t('Winner') }), el('span', { text: outcomeLabel(full) })]),
+          el('div', {}, [el('span', { text: t('Generations') }), el('span', { text: String(full.generations) })]),
           size > N ? el('div', {}, [el('span', { text: t('World') }), el('span', { text: `${size} × ${size}` })]) : null,
         ]),
+        friendControl(me, full, () => gallery.draw()) || '',
         ...(replay ? [replay] : []),
-        el('div', { class: 'actions' }, [grow, check, button(t('Close'), () => { detail.replaceChildren(); detail.hidden = true; setPlayer(null); }),
+        el('div', { class: 'actions' }, [grow, check, button(t('Close'), close),
           // Anything in the public gallery can be reported: the world, and the nickname shown with it.
-          fromServer ? el('button', { class: 'btn report', type: 'button', 'data-tip': t(handbookText('world.report')), onclick: () => openReport({ world: m.id, name: full.name || m.name || null }) },
+          fromServer ? el('button', { class: 'btn report', type: 'button', 'data-tip': t(handbookText('world.report')), onclick: () => openReport({ world: full.id, name: full.name || null }) },
             [el('span', { 'aria-hidden': 'true', text: '⚑' }), el('span', { text: t('Report') })]) : null]), verdict,
       );
-      detail.hidden = false; detail.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'nearest' });
+      detail.hidden = false;
+      detail.focus({preventScroll:true});
+      detail.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'nearest' });
     };
-    /** @type {Set<string>} */
-    const seen = new Set();
-    /** @param {Mosaic[]} list */
-    const add = (list) => list.filter((m) => m.levels && !seen.has(m.id) && seen.add(m.id)).forEach((m) => grid.append(galleryTile(m, open))); // a game without its mosaic has no picture to show
-    /** @param {string} [before] */
-    const load = async (before) => {
-      if (deviceToo && !before) add(localGames());
-      if (deviceToo && !serverKinds.length) { note.textContent = grid.children.length ? t('Games played on this device.') : t('No games on this device yet.'); return; }
-      try {
-        const page = await api.listMosaics(before, serverKinds);
-        add(page.mosaics);
-        note.textContent = !grid.children.length ? t('No games yet. Be the first.') : galleryKinds.length ? t('The games you picked, newest first.') : t('Games from all players, newest first.');
-        more.hidden = !page.next; more.dataset.next = page.next || '';
-      } catch {
-        if (!deviceToo) add(localGames());
-        note.textContent = grid.children.length ? t('The gallery server cannot be reached, so these are the games played on this device.') : t('The gallery server cannot be reached, and no games have been played on this device yet.');
-      }
-    };
-    load();
-    /** @param {string} k @param {string} label */
-    const chip = (k, label) => el('button', { class: 'person', type: 'button', 'aria-pressed': String(galleryKinds.includes(k)), text: label,
-      onclick: () => { galleryKinds = galleryKinds.includes(k) ? galleryKinds.filter((x) => x !== k) : [...galleryKinds, k]; render(); } });
-    const filters = el('div', { class: 'people tabs filters', role: 'group', 'aria-label': t('Show games from') }, [
-      chip('crypto', t('Crypto profile')), chip('public', t('Public profile')), chip('device', t('This device'))]);
-    // While the gallery has no picture yet, a drawing of a world on its way keeps the page from looking empty.
-    const empty = el('div', { class: 'gallery-empty', 'aria-hidden': 'true', html: sketch('watch') });
-    return column([kicker(t('Gallery')), el('h1', { text: t('Every mosaic tells how a game went') }), filters, note, detail, grid, empty, more]);
+    const gallery = gameGallery({ me, invite, detail, open, reset, play: newGame, choose: choosePlayer,
+      tile: m => galleryTile(m, open), stopTile: () => tileStop?.(),
+      links: gameLinks(me, 'gallery', choosePlayer, () => { keepOpen = 'google'; }) });
+    return gallery.page;
   },
 
   invite() {
@@ -2572,19 +2581,23 @@ const pages = {
       juryEntry(me, 'players'),
       el('p', { text: t('Wins against {ai}: {w} of {n} games.', { ai: AI_NAME, w: mine.wins, n: mine.games }) + ' ' + t('On the board you appear as {handle}.', { handle: boardName(me) }) }),
       el('p', { class: 'alignment align-' + alignment(mine.wins, mine.games) }, [faceEl(moodOf(mine.wins, mine.games), (n) => t('Mood: {m}', { m: t(n) })), ' ' + t('Your alignment against {ai}: {a}.', { ai: AI_NAME, a: { good: t('good'), neutral: t('neutral'), evil: t('evil') }[alignment(mine.wins, mine.games)] }) + ' ' + t('Beep is the opposite of you: {ai} is {b}.', { ai: AI_NAME, b: { good: t('evil'), neutral: t('neutral'), evil: t('good') }[alignment(mine.wins, mine.games)] })]),
-      el('div', { class: 'actions' }, [link(t('Nickname and colour'), '#you'), link(me.pin ? t('Change PIN') : t('Choose your PIN'), '#pin'), link(t('Add a friend'), '#new', 'primary'), link(t('Community board'), '#leaderboard'), link(t('Share the game'), '#invite')]),
+      el('div', { class: 'actions' }, [link(t('Nickname and colour'), '#you'), link(me.pin ? t('Change PIN') : t('Choose your PIN'), '#pin'), link(t('New player'), '#new', 'primary'), link(t('Community board'), '#leaderboard'), link(t('Share the game'), '#invite')]),
       el('p', { class: 'soft' }, [t('What matters to you most?') + ' ' + (me.value ? valueLabel(me.value) : '…') + '. ', el('a', { href: '#matters', text: t('Change my answer') })]),
       ...(me.signedInWith === 'firebase' ? [el('p', { class: 'soft', text: t('Firebase keeps the email address or phone number you use to sign in. Delete your game account first, then delete the sign-in separately in Firebase.') })] : []),
       el('h2', { class: 'section small', text: t('How you are remembered') }),
       kindPicker(kindsOf(me), (picks) => { me.profileTypes = picks; me.profileType = picks[0] || null; store.save(); }, { allowCrypto: isAdult(me) }),
       el('h2', { class: 'section small', text: t('Friends') }),
+      friendsPanel(me, choosePlayer, () => { keepOpen = 'google'; }),
       button(t('Switch player'), choosePlayer),
-      el('h2', { class: 'section small', text: t('Messages') }),
-      el('p', { class: 'progress', text: t('Messages are coming soon.') }),
       el('h2', { class: 'section small', text: t('My data') }),
       el('label', { class: 'check' }, [shareBox, el('span', { text: t('Allow sharing') + ' · ' + t('Review each result before sharing it.') })]),
       el('div', { class: 'actions' }, [link(me.wallet ? t('Wallet') + ': ' + shortAddress(me.wallet) : t('Connect a wallet'), '#wallet'), button(t('Erase this player and their games'), erase, 'clay')]), status,
-    ], el('div', { class: 'saved' }, me.games.slice(0, 12).map((g) => mosaicCanvas(g.levels, g.right, `${t('Game')} ${g.id}`))));
+    ], el('div', { class: 'saved' }, [
+      el('button', { type:'button', class:'gallery-add', onclick:newGame }, [
+        el('span', { 'aria-hidden':'true', text:'+' }), t('New game'),
+      ]),
+      ...me.games.slice(0, 12).map((g) => mosaicCanvas(g.levels, g.right, `${t('Game')} ${g.id}`)),
+    ]));
   },
 
   // The world's best random guessers. Falls back to the players on this device when the server cannot be reached.
@@ -3363,8 +3376,8 @@ function galleryTile(m, open) {
   paint();
   if (!m.small) toggle.hidden = true; // very old games kept no drawings
   return el('div', { class: 'tile tile-wrap' + (m.crypto ? ' crypto' : '') }, [
-    el('button', { class: 'tile-open', type: 'button', onclick: () => open(m), 'aria-label': `${t('Game')} ${m.id}, ${outcomeLabel(m)}${m.name ? ', ' + m.name : ''}` },
-      [canvas, el('span', { text: m.name ? `${m.name} · ${m.id}` : m.id })]),
+    el('button', { class: 'tile-open', type: 'button', onclick: () => open(m), 'aria-label': `${t('Game')} ${m.id}, ${m.versus ? t('A human') : outcomeLabel(m)}${m.name ? ', ' + m.name : ''}` },
+      [canvas, m.name ? el('span', {text:m.name}) : null, el('bdi', { dir:'ltr', text:m.id })]),
     toggle]);
 }
 // Worlds to grow, in one list: the games on this device first, then the world's gallery. The picture is the mosaic of
@@ -3386,7 +3399,11 @@ function pickWorld() {
   const add = (games, from, face) => games.filter((g) => growable(g) && !seen.has(g.id) && seen.add(g.id)).slice(0, 24).forEach((g) => grid.append(tile(g, from(g), face)));
   const p = unlockedPlayer();
   if (p) add(p.games, () => p.name || t('Player'), faceOf(p));
-  const settle = () => { note.className = 'soft'; note.textContent = grid.children.length ? '' : t('No boards here yet.'); };
+  const settle = () => {
+    note.className = 'soft'; note.textContent = grid.children.length ? '' : t('No boards here yet.');
+    if (!grid.children.length) grid.append(el('button', { type:'button', class:'gallery-add', onclick:newGame },
+      [el('span', { 'aria-hidden':'true', text:'+' }), t('New game')]));
+  };
   api.listMosaics().then(({ mosaics }) => { add(mosaics, (g) => g.name || t('The world'), 'earth'); settle(); }).catch(settle);
   setHud(arrow('prev', t('Back'), () => screen('opponent'), { where: t('Who do you play against?') }));
   return column([roundHead(stepper(0, t('A bigger world'))), el('h1', { text: t('Choose a board') }), el('p', { class: 'soft', text: t('Continue a finished world. The board becomes twice as wide.') }), note, grid]);
