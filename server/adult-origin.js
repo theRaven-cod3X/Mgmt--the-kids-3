@@ -23,6 +23,7 @@ export function adultSurface(req, parts) {
   const route = parts[1];
   const read = req.method === 'GET' || req.method === 'HEAD';
   const restricted = privateRoutes.has(route) || (route === 'dao' && parts[2] === 'challenge') ||
+    (route === 'oidc' && (parts[2] === 'preview' || parts[2] === 'authorize')) ||
     (!read && protectedWrites.has(route));
   if (!restricted) return true;
 

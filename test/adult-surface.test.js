@@ -75,8 +75,11 @@ test('protect private reads, handoffs, wallet challenges and writes without bloc
   }
   for (const path of ['account/password', 'account/password/recover', 'account/wallet/challenge', 'account/wallet',
     'account/firebase', 'app/handoff', 'app/redeem', 'human/check', 'pip/chat', 'player-ids', 'nickname/check',
-    'books/challenge', 'dao/book/challenge', 'mosaics']) {
+    'books/challenge', 'dao/book/challenge', 'mosaics', 'oidc/preview', 'oidc/authorize']) {
     assert.equal(await status('POST', path, foreign), 403, path);
+  }
+  for (const path of ['oidc/preview', 'oidc/authorize']) {
+    assert.equal(await status('POST', path, { host: 'malign.me', origin: 'https://malign.me' }), 403, path);
   }
   for (const path of ['account', 'session', 'mosaics/id', 'players', 'dao/profiles/wallet']) {
     assert.equal(await status('DELETE', path, foreign), 403, path);

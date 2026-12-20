@@ -142,8 +142,8 @@ $wgHooks['SkinAddFooterLinks'][] = static function ( $skin, string $key, array &
 };
 
 ## One account for the game, the forum and the wiki: the wiki signs in through the game (Google, MetaMask, or a
-## name and a password), with PluggableAuth and OpenID Connect. The wiki learns the player's public name and a number
-## that means them to the wiki only. Loaded only when both extensions are in extensions/ (deploy/COMMUNITY.md, "One
+## name and a password), with PluggableAuth and OpenID Connect. The wiki receives a wiki-specific alias, number
+## and placeholder email. Loaded only when both extensions are in extensions/ (deploy/COMMUNITY.md, "One
 ## account") and the game is set up on this server; until then the wiki keeps its own accounts.
 $golGameIssuer = '@@GAME_ISSUER@@';
 $golWikiSecret = '@@OIDC_WIKI_SECRET@@';
@@ -165,7 +165,7 @@ if ( $golGameIssuer !== '' && $golWikiSecret !== '' && is_dir( "$IP/extensions/P
 	$wgPluggableAuth_EnableLocalLogin = true;
 	$wgGroupPermissions['*']['createaccount'] = false;
 	$wgGroupPermissions['*']['autocreateaccount'] = true;
-	# The name is the player's public name (preferred_username), never an e-mail.
+	# Use the wiki alias (preferred_username).
 	$wgOpenIDConnect_UseRealNameAsUserName = false;
 	$wgOpenIDConnect_UseEmailNameAsUserName = false;
 	$wgOpenIDConnect_MigrateUsersByEmail = false;

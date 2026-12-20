@@ -172,9 +172,15 @@ runuser -u wiki -- php /opt/wiki/current/maintenance/rebuildrecentchanges.php
 
 ## One account
 
-Adults can sign in to the forum and wiki **through the game** using OpenID Connect. Each site receives
-its own identifier and the player's public game name. The shared name could link their records.
-Discourse requires an address, so it receives a synthetic one (`…@users.gameoflife.digital`).
+Adults can sign in to the forum and wiki **through the game** using OpenID Connect. Each site receives its
+own alias in `name` and `preferred_username`, a pairwise identifier (`sub`) and a unique placeholder address
+(`…@users.gameoflife.digital`). The game checks the requesting site and shows the alias after the player's PIN.
+Only the final confirmation issues a code. The game keeps leaderboard names and numbers out of these claims.
+
+Keep the existing client IDs, issuer and account secret. The alias change preserves account links, the
+placeholder address and the lookup for forum erasure. Some sites retain the username chosen at registration.
+Check both a new and a returning test account on each site. If an old shared name remains, arrange a local
+rename with the player. Past public posts and edit histories may retain the earlier name.
 
 What the script does by itself (it needs the game set up on the same server, with `/etc/game/game.env`; `GAME=` names it, `gameoflife.digital` by default):
 
@@ -195,9 +201,10 @@ Until then the wiki keeps its own accounts. The wiki's administrator keeps a way
 
 ## DAO members
 
-The game's yes page (`sso.html`) has one box, off unless the player ticks it: *Show that I am a DAO member*. With it,
-and while the account's wallet is in the DAO, the sign-in carries `groups: ["dao-member"]`; otherwise `groups` is empty,
-so the forum and the wiki cannot tell a member who did not tick it from anyone else. The wallet's address is never sent.
+After the PIN, `sso.html` offers *Show that I am a DAO member on this site*. The box starts off for every
+sign-in and resets on player change. Only the requesting site can receive `groups: ["dao-member"]`, and
+only when the player checks the box and their linked wallet is in the DAO. Otherwise `groups` is empty.
+The game sends no wallet details. Each site updates its group on its own sign-in schedule.
 
 - **Forum:** the script sets `openid connect groups claim` to `groups` and makes the group *DAO members*
   (`dao_members`, a flair and the title *DAO member*), linked to the sign-in's `dao-member` (Admin > Groups > DAO
@@ -205,8 +212,9 @@ so the forum and the wiki cannot tell a member who did not tick it from anyone e
 - **Wiki:** `LocalSettings.php` maps the same group with PluggableAuth's group sync into the wiki's group `dao-member`,
   whose edits count as checked (`autopatrol`). Nothing more: one member, one say.
 
-**Not yet seen working on a real forum or wiki.** After the first run, sign in once with the box ticked (with a
-wallet that is in the DAO) and look at your forum profile and at the wiki's Special:ListUsers/dao-member. If the
+**Group sync still needs verification on a real forum and wiki.** With a test account in the DAO, tick the
+box on the forum only. Check the forum profile and the wiki's Special:ListUsers/dao-member. Repeat with the
+choices reversed. Confirm that each site changes only on its own sign-in and clears the earlier badge. If the
 forum does not show the group, link it by hand in the group's Membership page; if the wiki does not, look at the
 PluggableAuth and OpenID Connect versions' notes on group sync, then fix `LocalSettings.template.php`.
 
@@ -237,8 +245,8 @@ it on, in the forum: Admin > API keys > New key, for the user `system`, allowed 
 Copy it once into `/etc/game/game.env` as `FORUM_ERASE_API_KEY=` (with `FORUM_URL=https://forum.gameoflife.digital`),
 then `sudo systemctl restart game`. Try it with a test account first: its profile should read *anon…* afterwards.
 
-Wiki edits stay under the player's public name, which says nothing about who they are (it is the leaderboard's
-made-up name). If someone asks for it to be changed, an administrator renames the account (Special:RenameUser).
+Wiki edits stay under the wiki username. If someone asks for it to be changed, an administrator renames
+the account (Special:RenameUser).
 
 ## Opening day, in order
 
