@@ -287,6 +287,30 @@ Players appear on the boards as *name_number*: a made-up name such as *GoldenHyd
 
 **A key or a sign-in, if you want one.** The game keeps no e-mail. If you want, you can sign in with Google, MetaMask, or a name and a password, which is optional and lets you share your games (section 5), or connect a Cosmos wallet (Keplr or Leap). A shared result may include a connected wallet after you have proved ownership by joining the DAO. You can also skip both and just play on your device.
 
+### Pip’s world jury
+
+Unlock an adult player with a PIN. After the optional Cosmos wallet questions,
+open **Pip’s games → Pip’s world jury → Play**. No sign-in, wallet connection
+or purchase is needed. The game also opens from **Keep your player → Cosmos
+wallet**. To play with a saved solo mosaic instead, choose **Practice with this
+world** on the result screen or under **Your player**.
+
+1. Read the story and the three counts. The small square in the picture shows
+   the mosaic. The scene around it shows what Pip imagines.
+2. Predict **True** for at least 15 yes replies, **False** for at least 15 no
+   replies or **Contested** otherwise. Choose with a tap or the arrow keys.
+   Press **Play** to reveal the verdict and **Next** to continue.
+3. Each correct prediction lights a star. The world's rank is separate. Its
+   latest generation count earns one point per generation. Each true story
+   adds ten, each contested story five and each false story zero.
+4. Open **Revision history → Check the links** to check the thumbnails on your
+   device. **Replay** starts a fresh game. **Done** takes you back.
+
+Practice uses fictional juries. It casts no vote, creates no token and adds
+nothing to the leaderboard or a wallet. Leaving the exercise discards the
+answers and stars. A saved game stays where you left it. Read the
+[DAO example](DAO.md#try-pips-world-jury) for what the check covers.
+
 ---
 
 ## 4. Who can play

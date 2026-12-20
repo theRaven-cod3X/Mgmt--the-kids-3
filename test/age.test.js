@@ -33,6 +33,18 @@ test('a fragment cannot open chat, donations or an account before the age step o
   assert.equal(ageRoute('pip', null, false), 'pip', 'refresh of the landing page');
 });
 
+test('a jury link requires the current adult, PIN and completed local wallet questions', () => {
+  const ready = { gate: 'ok', ageGroup: '65+', pin: {}, cryptoReady: true };
+  assert.equal(ageRoute('jury', null, false), 'home');
+  assert.equal(ageRoute('jury', ready, false), 'jury');
+  assert.equal(ageRoute('jury', ready, true), 'pip');
+  assert.equal(ageRoute('jury', { ...ready, ageGroup: '16-17' }, false), 'pip');
+  assert.equal(ageRoute('jury', { ...ready, ageGroup: null }, false), 'pip');
+  for (const partial of [{ pin: null }, { cryptoReady: false }, { cryptoReady: 1 }, { cryptoReady: undefined }]) {
+    assert.equal(ageRoute('jury', { ...ready, ...partial }, false), 'games');
+  }
+});
+
 test('no player, account or device tag is created from a youth answer or an unknown age', () => {
   const before = store.list().length;
   for (const [gate, band] of [['young', null], ['young', '18-24'], ['ok', null], ['ok', '16-17'], ['ok', 'adult']]) {

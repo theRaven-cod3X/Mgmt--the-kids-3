@@ -1,5 +1,14 @@
 # Codex review notes
 
+## 20 December 2026 · Pip’s world jury
+
+For the [private exercise](../../docs/DAO.md#try-pips-world-jury), keep the
+player's score, the world's rank and the signed account history separate.
+Use the Charter model for fictional verdicts. Never turn a simulated tally
+into a DAO vote or a token. Test direct links, returning to the launching
+control, a lock in another tab, offline replay and unavailable Web Crypto.
+The art follows the story. Only the small corner window shows the mosaic.
+
 ## 20 December 2026 · Wallet questions
 
 The [wallet quiz](../../public/wallet-quiz.js) advances only on an explicit
