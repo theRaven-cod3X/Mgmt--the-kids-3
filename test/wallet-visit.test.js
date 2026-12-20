@@ -27,6 +27,17 @@ test('wallet visits require a fresh action even after browser history restores a
     press({ isTrusted: true });
     assert.notEqual(visit(), first);
     assert.equal(opened, 2);
+    const second = visit();
+    visit.reset();
+    visit.reset();
+    assert.equal(second.aborted, true);
+    assert.equal(closed, 2);
+    assert.equal(visit(), undefined);
+    press({ isTrusted: false });
+    assert.equal(visit(), undefined);
+    press({ isTrusted: true });
+    assert.equal(opened, 3);
+    assert.notEqual(visit(), second);
   } finally {
     if (previous === undefined) delete globalThis.window;
     else globalThis.window = previous;

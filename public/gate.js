@@ -56,13 +56,14 @@ export function adultVisit(button, open, close) {
     visit = new AbortController();
     open(visit.signal);
   });
-  window.addEventListener('pagehide', () => {
+  const reset = () => {
     if (!visit) return;
     visit.abort();
     visit = null;
     close();
-  });
-  return () => visit?.signal;
+  };
+  window.addEventListener('pagehide', reset);
+  return Object.assign(() => visit?.signal, { reset });
 }
 
 // An interrupted setup has an adult age band, but hasn't yet protected the profile.

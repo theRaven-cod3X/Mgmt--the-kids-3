@@ -9,16 +9,56 @@
 <meta name="theme-color" content="#F4F1E6">
 <link rel="stylesheet" href="playground.css">
 <link rel="stylesheet" href="shell.css">
+<link rel="stylesheet" href="pip-riddle.css">
 <link rel="icon" href="wolf.svg" type="image/svg+xml">
 </head>
 <body class="kids">
 <main class="page">
   <header class="top">
+    <div class="pip" id="book-pip" hidden></div>
     <h1>Pip’s little books</h1>
   </header>
-  <p class="says">Pick your language. The newest book is always here: 65 pages of stories, games, songs and colouring.</p>
-  <p class="soft">Ask a grown-up before you download. Each book is a PDF of about 2 to 3 MB.</p>
-  <h2>One book in every language</h2>
+  <p class="says">Pick your language for 65 pages of stories, games, songs and colouring.</p>
+  <p class="soft">Ask a grown-up before you download a book (PDF, 2–3 MB).</p>
+  <section id="pip-riddle" aria-labelledby="riddle-title" hidden>
+    <div class="riddle-top">
+      <h2 id="riddle-title">Which sign fits?</h2>
+      <a href="#book-shelf">All books <span aria-hidden="true">↓</span></a>
+    </div>
+    <svg viewBox="0 0 320 100" dir="ltr" aria-hidden="true" focusable="false">
+      <defs>
+        <path id="little-star" d="M0 -9 2.8 -3 9 -2 4.5 2.4 5.5 9 0 5.5 -5.5 9 -4.5 2.4 -9 -2 -2.8 -3Z" fill="#FFCE43" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+        <g id="six-stars">
+          <use href="#little-star" x="30" y="23"/><use href="#little-star" x="70" y="23"/>
+          <use href="#little-star" x="30" y="46"/><use href="#little-star" x="70" y="46"/>
+          <use href="#little-star" x="30" y="69"/><use href="#little-star" x="70" y="69"/>
+        </g>
+      </defs>
+      <g stroke="currentColor" stroke-width="2.5" stroke-linejoin="round">
+        <path fill="#79D3BA" d="M3 16Q80 2 160 19Q240 2 317 16V94Q240 80 160 98Q80 80 3 94Z"/>
+        <path fill="#FFF9DF" d="M11 9Q85 -5 160 15Q235 -5 309 9V85Q235 71 160 91Q85 71 11 85Z"/>
+        <path d="M160 15V91"/>
+        <circle cx="160" cy="50" r="23" fill="white"/>
+      </g>
+      <use href="#six-stars"/>
+      <use href="#six-stars" x="220"/>
+      <use id="extra-star" href="#little-star" x="270" y="46"/>
+      <g fill="currentColor" text-anchor="middle" font-weight="800" font-size="36">
+        <text x="109" y="62">6</text><text x="160" y="62" id="riddle-sign">?</text><text x="211" y="62">7</text>
+      </g>
+    </svg>
+    <div class="riddle-choices" dir="ltr" role="group" aria-label="Which sign goes between six and seven?">
+      <button class="btn" type="button" aria-label="Greater than" data-tip="Greater than" aria-pressed="false">&gt;</button>
+      <button class="btn" type="button" aria-label="Less than" data-tip="Less than" aria-pressed="false">&lt;</button>
+      <button class="btn" type="button" aria-label="Equal to" data-tip="Equal to" aria-pressed="false">=</button>
+    </div>
+    <p id="riddle-hint" role="status" aria-atomic="true">Count the stars on each page.</p>
+    <div id="riddle-book" hidden>
+      <select aria-label="Book language" autocomplete="off"></select>
+      <a class="btn go" download>Download PDF</a>
+    </div>
+  </section>
+  <h2 id="book-shelf" tabindex="-1">One book in every language</h2>
   <ul class="books">
     <li><a class="book" href="books/Mala-knizka-o-Pipovi-SK.pdf" data-tip="Download the SK book (PDF, 65 pages)"><b>SK</b> <span lang="sk">Slovenčina</span></a></li>
     <li><a class="book" href="books/Mala-knizka-o-Pipovi-CS.pdf" data-tip="Download the CS book (PDF, 65 pages)"><b>CS</b> <span lang="cs">Čeština</span></a></li>
@@ -72,5 +112,6 @@
   <footer class="foot"><span class="sign"><img class="wolf" src="wolf.svg" width="40" height="40" alt="A wolf’s head drawn in square cells, R.P.T.P’s mark"> R.P.T.P 🙏❤️</span></footer>
 </main>
 <script type="module" src="shell.js"></script>
+<script type="module" src="pip-riddle.js"></script>
 </body>
 </html>

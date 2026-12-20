@@ -13,6 +13,7 @@ import { createServer } from '../server/server.js';
 import { createSqliteStore } from '../server/storage/sqlite.js';
 import { lineageWeight, loadBookPasses, newPass, passHash, plainPass, RECORD_FORMAT } from '../server/book-nfts.js';
 import { BOOKS } from '../public/config.js';
+import { BOOK_WORDS } from '../public/book-words.js';
 import { PIP_PUZZLE, readerAnswer } from '../server/book-shelf.js';
 
 const ROOT = path.join(import.meta.dirname, '..');
@@ -281,16 +282,25 @@ test('kids’ and teenagers’ pages never reach the book NFTs', () => {
     }
   }
   const page = readFileSync(path.join(ROOT, 'public', 'books.js'), 'utf8');
-  assert.match(page, /I am 18 or older/);
+  assert.equal(BOOK_WORDS.adult, 'I am 18 or older');
+  assert.match(page, /id: 'nft-adult'.*word\('adult'\)/);
+  assert.match(page, /for: 'reader-adult'.*word\('adult'\)/);
   const html = readFileSync(path.join(ROOT, 'public', 'books.html'), 'utf8');
   assert.match(html, /MetaMask address and book choice permanently public/);
   assert.match(html, /identical book file.*published fingerprint/);
   assert.match(page, /'aria-describedby': 'nft-privacy'/);
-  assert.match(page, /We keep minted records indefinitely/);
-  assert.match(page, /Your crypto wallet, your funds, your fun\./);
-  assert.match(page, /id: 'nft-privacy'[\s\S]*?permanently publishes your full MetaMask address[\s\S]*?\[go\]/);
+  const disclosure = page.match(/id: 'nft-privacy'([\s\S]*?)\[go\]/)?.[1];
+  assert.ok(disclosure);
+  const notice = [...disclosure.matchAll(/word\('(\w+)'\)/g)].map(([, key]) => BOOK_WORDS[key]).join(' ');
+  assert.match(notice, /Connecting shares your wallet address/);
+  assert.match(notice, /365 days unless another NFT branches from them\. We keep minted records indefinitely/);
+  assert.match(notice, /permanently publishes your full MetaMask address and book choice/);
+  assert.match(notice, /publicly links your MetaMask and Cosmos addresses/);
+  assert.match(notice, /identical book file.*published fingerprint/);
+  assert.match(page, /word\('walletMotto'\)/);
+  assert.equal(BOOK_WORDS.walletMotto, 'Your crypto wallet, your funds, your fun.');
   assert.doesNotMatch(page, /gol\.profiles|localStorage|sessionStorage/);
-  assert.match(page, /adultVisit\(confirmAge, \(signal\) => \{\s+walletBox\.replaceChildren\(nftCard\(signal\)\)/);
+  assert.match(page, /adultVisit\(confirmAge, \(signal\) => \{\s+if \(!unlocked\?\.mintable \|\| walletSection\.hidden\) return;\s+walletBox\.replaceChildren\(nftCard\(signal\)\)/);
   assert.ok(!/seed phrase|private key|mnemonic/i.test(page.replace(/never ask for your keys or seed words/i, '')), 'never asks for keys or seeds');
 });
 
@@ -326,6 +336,26 @@ function publicReaders(ctx) {
   writeFileSync(shelf.manifest, JSON.stringify({ version: 1, approved: shelf.approved, quiz: readers }));
   return shelf;
 }
+
+test('a correct public answer does not say wrong when the edition is invitation-only', async (ctx) => {
+  const { dir } = editions(ctx);
+  const ticket = newPass();
+  const passes = new Map([[passHash(ticket), { book: 'maya', uses: 1 }]]);
+  const t = await bookServer({ passes, booksDir: dir });
+  try {
+    for (const route of ['/books/unlock', '/books/read']) {
+      for (const book of readers) {
+        const held = await t.call('POST', route, { book, pass: readerAnswer(book), adult: true });
+        assert.equal(held.body.reason, 'closed');
+        assert.equal(held.status, 503);
+        assert.equal(held.body.book, undefined);
+      }
+      assert.equal((await t.call('POST', route, { pass: ticket })).status, 200);
+      assert.equal((await t.call('POST', route, { pass: newPass() })).body.reason, 'unknown');
+    }
+    assert.equal(t.office.mints.list().length, 0);
+  } finally { await t.close(); }
+});
 
 test('a different quiz answer never switches the selected title', async (ctx) => {
   const { dir } = publicReaders(ctx);

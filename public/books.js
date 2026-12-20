@@ -4,13 +4,21 @@
 // as an original or as a branch of another NFT. An NFT's QR code opens this page at #nft=<token>, which shows its record.
 import { adultVisit } from './gate.js';
 import { setupViews } from './views.js';
-import { BOOKS } from './config.js';
+import { BOOKS, bookFilename } from './config.js';
+import { numberedQuiz, quizzes, readerLanguage, readerProblem, typed, word } from './book-quiz.js';
 import { PRINT_LEVELS, SIGNED_EDITION, priceText } from './tags.js';
 import { mountHelp } from './pip-help.js';
 
 const $ = (/** @type {string} */ id) => /** @type {HTMLElement} */ (document.getElementById(id));
 /** @param {string} tag @param {Record<string, string>} [attrs] @param {(Node | string)[]} [children] */
 const el = (tag, attrs = {}, children = []) => { const n = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v); n.append(...children); return n; };
+
+const language = readerLanguage();
+for (const id of ['book-counter', 'shelf-heading', 'shelf-free', 'read-action']) Object.assign($(id), language);
+$('shelf-heading').textContent = word('heading');
+$('shelf-free').textContent = word('free');
+$('read-action').querySelector('a')?.replaceChildren(word('start'));
+$('book-list').setAttribute('aria-label', word('library'));
 
 const SHELVES = /** @type {const} */ ([['muses', 'The muses’ books'], ['children', 'Children’s books, read by a grown-up'], ['project', 'The books of the Game of Life'], ['p', 'Project P: where it all began']]);
 for (const [shelf, name] of SHELVES) {
@@ -20,17 +28,36 @@ for (const [shelf, name] of SHELVES) {
     $('book-list').append(el('section', { class: 'card book', id: b.key }, [
       el('h2', {}, [b.title]),
       b.read ? el('p', { class: 'actions' }, [el('a', { class: 'btn primary', href: b.read }, ['Read it'])])
-        : el('p', { class: 'soft' }, ['The book itself comes here soon: to read online, and to print.']),
-      el('p', { class: 'actions' }, [el('a', { class: 'btn', href: `codes.html` }, ['Make a code for a printed copy']), el('a', { class: 'btn', href: `#nft-get`, 'data-book': b.key }, ['Request an NFT'])]),
+        : el('p', { class: 'soft', ...language, 'data-edition': b.key },
+          [word(quizzes.find(([key]) => key === b.key)?.[2] || 'reading')]),
+      el('p', { class: 'actions' }, [
+        el('a', { class: 'btn', href: '#read', 'data-book': b.key, 'data-tip': word('cluesHelp'), ...language }, [word('start')]),
+        el('a', { class: 'codes-home', href: 'codes.html' }, ['Make a code for a printed copy']),
+      ]),
     ]));
   }
 }
 
+// Only check the shelf when the reader asks to browse. Offline visitors can still open the manual.
+let checkedCatalogue = false;
+async function checkCatalogue() {
+  if (checkedCatalogue) return;
+  checkedCatalogue = true;
+  try {
+    const catalogue = await call('GET', '/books');
+    if (!Array.isArray(catalogue.books)) throw new Error();
+    for (const book of catalogue.books) {
+      const line = Array.from(document.querySelectorAll('[data-edition]')).find(p => p.getAttribute('data-edition') === book.key);
+      if (line) line.textContent = word(book.readable === true ? 'file' : 'noFile');
+    }
+  } catch { checkedCatalogue = false; }
+}
+
 // ---------- the DAO book: a quick download for everyone ----------
 /** @typedef {{ edition: string, date: string, file: string, sha256: string, pages: number, changes?: string, nfts?: number }} Edition */
-/** @param {string} method @param {string} path @param {unknown} [body] @returns {Promise<Record<string, unknown>>} */
-async function call(method, path, body) {
-  const r = await fetch(`/api${path}`, { method, headers: { 'content-type': 'application/json' }, body: body === undefined ? undefined : JSON.stringify(body) });
+/** @param {string} method @param {string} path @param {unknown} [body] @param {AbortSignal} [signal] @returns {Promise<Record<string, unknown>>} */
+async function call(method, path, body, signal) {
+  const r = await fetch(`/api${path}`, { method, signal, cache: 'no-store', credentials: 'omit', headers: { 'content-type': 'application/json' }, body: body === undefined ? undefined : JSON.stringify(body) });
   const text = await r.text();
   const data = /** @type {Record<string, unknown>} */ (text ? JSON.parse(text) : {});
   if (!r.ok) throw new Error(String(data.error || `The server answered ${r.status}.`));
@@ -51,7 +78,7 @@ function daoCard() {
     el('h2', {}, ['The book of the Game of Life DAO']),
     el('p', { class: 'soft' }, ['The Charter, the dukát and the chain in one book. Free for everyone, without an account. Once every seat of the Senate is filled, the Assembly votes on each new edition.']),
     download, el('details', {}, [el('summary', {}, ['Every edition']), editions]),
-    note, el('p', { class: 'actions' }, [el('a', { class: 'btn', href: '#nft-get', 'data-book': 'dao' }, ['Request an NFT'])]),
+    note, el('p', { class: 'actions' }, [el('a', { class: 'btn', href: '#read', 'data-book': 'dao', 'data-tip': word('start'), ...language }, [word('start')])]),
   ]);
 }
 
@@ -70,53 +97,83 @@ function nftFacts(r) {
     ]),
   ]);
 }
-/** @param {AbortSignal} signal */
+/** @typedef {{book: string, pass: string, readable: boolean, mintable: boolean, adult?: true}} Selection */
+/** @type {Selection | null} */
+let unlocked = null;
+
+/** Called only by the visit's trusted 18+ action. @param {AbortSignal} signal */
 function nftCard(signal) {
-  const note = el('p', { class: 'soft', role: 'status' });
+  const selection = unlocked;
+  if (!selection?.mintable || signal.aborted) return el('p', {}, [word('missing')]);
+  const title = BOOKS.find(b => b.key === selection.book)?.title;
+  if (!title) return el('p', {}, [word('missing')]);
+  const note = el('p', { class: 'soft', role: 'status' }), result = el('div', { class: 'mint-result' });
   /** @param {string} text @param {boolean} [bad] */
   const say = (text, bad = false) => { note.textContent = text; note.classList.toggle('bad', bad); };
-  const result = el('div');
-  const choose = /** @type {HTMLSelectElement} */ (el('select', { id: 'nft-book' }, BOOKS.map((b) => el('option', { value: b.key }, [b.title]))));
-  const pass = /** @type {HTMLInputElement} */ (el('input', { id: 'nft-pass', autocomplete: 'off', spellcheck: 'false', maxlength: '40' }));
-  const parent = /** @type {HTMLInputElement} */ (el('input', { id: 'nft-parent', autocomplete: 'off', spellcheck: 'false', placeholder: 'Parent NFT ID', maxlength: '32', pattern: '[0-9a-fA-F]{32}' }));
-  const go = el('button', { class: 'btn primary', type: 'button', 'aria-describedby': 'nft-privacy' }, ['Sign NFT request']);
+  const parent = /** @type {HTMLInputElement} */ (el('input', { id: 'nft-parent', autocomplete: 'off', spellcheck: 'false',
+    dir: 'ltr', maxlength: '32', pattern: '[0-9a-fA-F]{32}' }));
+  parent.value = branchToken() || '';
+  const go = /** @type {HTMLButtonElement} */ (el('button', { type: 'button', class: 'btn primary',
+    'aria-describedby': 'nft-privacy', 'data-tip': word('cost'), id: 'nft-sign' }, [word('sign')]));
   go.addEventListener('click', async () => {
-    if (signal.aborted) return;
-    if (!pass.value.trim()) return say('Type the access code you were given.', true);
+    if (signal.aborted || go.disabled || selection !== unlocked || !parent.reportValidity()) return;
     const eth = /** @type {{ request: (a: { method: string, params?: unknown[] }) => Promise<unknown> } | undefined} */ (/** @type {Record<string, unknown>} */ (/** @type {unknown} */ (window)).ethereum);
-    if (!eth) return say('Connect MetaMask first: it was not found in this browser.', true);
+    if (!eth) return say(word('needWallet'), true);
+    go.disabled = true;
+    parent.readOnly = true;
+    let submitted = false;
     try {
-      say('MetaMask is asking which account to use…');
+      say(word('connect'));
       const [address] = /** @type {string[]} */ (await eth.request({ method: 'eth_requestAccounts' }));
       if (signal.aborted) return;
-      const ask = { pass: pass.value, adult: true };
-      const c = await call('POST', '/books/challenge', { ...ask, address, book: choose.value, parent: parent.value.trim() || undefined });
+      if (!address) return say(word('cancelled'), true);
+      const ask = { pass: selection.pass, adult: true };
+      const c = await call('POST', '/books/challenge', { ...ask, address, book: selection.book, parent: parent.value.trim() || undefined }, signal);
       if (signal.aborted) return;
-      say('Check the book and wallet in MetaMask. Sign only if you agree to a public mint.');
-      const hex = '0x' + [...new TextEncoder().encode(String(c.message))].map((b) => b.toString(16).padStart(2, '0')).join('');
-      const signature = /** @type {string} */ (await eth.request({ method: 'personal_sign', params: [hex, address] }));
+      if (typeof c.message !== 'string' || !c.message.includes(title) || typeof c.nonce !== 'string') return say(word('failed'), true);
+      say(word('signing'));
+      const hex = '0x' + [...new TextEncoder().encode(c.message)].map(b => b.toString(16).padStart(2, '0')).join('');
+      const signature = await eth.request({ method: 'personal_sign', params: [hex, address] });
       if (signal.aborted) return;
-      const out = await call('POST', '/books/generate', { ...ask, nonce: c.nonce, signature });
+      submitted = true;
+      const out = await call('POST', '/books/generate', { ...ask, nonce: c.nonce, signature }, signal);
+      if (signal.aborted) return;
       const r = /** @type {NftRecord} */ (out.nft);
-      say(out.already ? 'This wallet already has a book record. No access code was used.' : 'Request saved. The QR code opens your public record. Minting is a separate step.');
-      result.replaceChildren(nftFacts(r), el('p', { class: 'actions' }, [el('a', { class: 'btn', href: `#nft=${r.token}` }, ['Its page']), el('a', { class: 'btn', href: r.image, download: `book-nft-${r.token}.svg` }, ['Save the bookplate'])]));
-    } catch (error) { say(error instanceof Error ? error.message : 'That did not work. Try again.', true); }
+      const status = out.already ? word('existing') : word('saved');
+      say(status);
+      selection.mintable = false;
+      $('read-mint').hidden = true;
+      $('read-status').textContent = status;
+      result.replaceChildren(nftFacts(r), el('p', { class: 'actions' }, [
+        el('a', { class: 'btn', href: '#nft=' + r.token }, [word('record')]),
+        el('a', { class: 'btn', href: r.image, download: 'book-nft-' + r.token + '.svg' }, [word('plate')])]));
+    } catch (error) {
+      // Never echo a provider exception. It can contain the address or a signed payload.
+      if (!signal.aborted) say(!submitted && error && typeof error === 'object' && 'code' in error && error.code === 4001
+        ? word('cancelled') : word('checkFailed'), true);
+    } finally {
+      if (!signal.aborted) {
+        go.disabled = !selection.mintable;
+        parent.readOnly = !selection.mintable;
+      }
+    }
   });
-  const label = (/** @type {string} */ id, /** @type {string} */ text) => el('label', { for: id }, [text]);
-  return el('div', {}, [
-    el('p', { class: 'soft' }, ['You need MetaMask and an access code from R.P.T.P. A code for a specific book overrides your selection. Check the title in MetaMask before signing. Each wallet can request one book NFT, either an original or a branch of another NFT. Signing costs nothing and moves no funds. We never ask for your keys or seed words.']),
-    label('nft-book', 'Which book'), choose,
-    label('nft-pass', 'Book access code'), pass,
-    label('nft-parent', 'Branch from an NFT (optional)'), parent,
-    el('p', { id: 'nft-privacy' }, [
-      'Connecting shares your address with this site. We keep it with signed requests. We remove waiting requests after 365 days unless another NFT branches from them. We keep minted records indefinitely. ',
-      el('strong', {}, ['Minting permanently publishes your full MetaMask address and book choice. ']),
-      'Claiming links your Cosmos address.',
+  return el('div', { class: 'mint-form' }, [
+    el('h3', { id: 'nft-book', tabindex: '-1', dir: 'auto' }, [title]),
+    el('div', { id: 'nft-privacy' }, [
+      el('p', {}, [word('connectNotice'), ' ', word('server')]),
+      el('p', {}, [word('retention')]),
+      el('p', {}, [word('onchain'), ' ', word('cost')]),
+      el('p', {}, [el('strong', {}, [word('permanent')]), ' ', word('claim')]),
+      el('p', {}, [word('identical')]),
     ]),
+    el('label', { for: 'nft-parent' }, [word('parent')]), parent,
     el('p', { class: 'actions' }, [go]), note, result,
-    el('p', { class: 'soft small' }, ['Your crypto wallet, your funds, your fun.']),
+    el('p', { class: 'soft small' }, [word('walletMotto')]),
   ]);
 }
+
+
 /** The page an NFT's QR code opens: books.html#nft=<token>. @param {string} token */
 async function showNft(token) {
   const box = el('section', { class: 'card book', id: 'nft-record' }, [el('h2', {}, ['A book NFT'])]);
@@ -128,111 +185,245 @@ async function showNft(token) {
   } catch (error) { box.append(el('p', { class: 'soft bad' }, [error instanceof Error ? error.message : 'This NFT could not be found.'])); }
   box.scrollIntoView();
 }
-// ---------- reading a book with its access code ----------
-// The code opens its own book: the server hands the PDF over from a private folder and keeps nothing about the reader.
+// An invitation lives only in this document until the reader changes title, leaves, or clears it.
+const destinationKey = () => location.hash.slice(1);
+const branchToken = () => /^#branch=([0-9a-fA-F]{32})$/.exec(location.hash)?.[1].toLowerCase();
+const confirmAge = el('button', { type: 'button', class: 'btn primary', id: 'nft-adult', 'data-tip': word('adultHint') }, [word('adult')]);
+const back = el('button', { type: 'button', class: 'btn clay', id: 'nft-back', 'data-tip': word('edit') }, [word('edit')]);
+const walletBox = el('div', {}, [confirmAge]);
+const walletSection = el('section', { class: 'card book codes-form', id: 'nft-get', hidden: '', 'aria-labelledby': 'mint-title' }, [
+  el('h2', { id: 'mint-title' }, [word('review')]),
+  el('p', { class: 'soft' }, [word('adultHint'), ' ', word('limit')]),
+  el('strong', {}, [word('consent')]),
+  el('p', { class: 'soft' }, [word('signHelp')]), walletBox, back,
+]);
+const walletVisit = adultVisit(confirmAge, (signal) => {
+  if (!unlocked?.mintable || walletSection.hidden) return;
+  walletBox.replaceChildren(nftCard(signal));
+  $('nft-book').focus();
+}, () => { walletBox.replaceChildren(confirmAge); });
+function closeMint() {
+  walletVisit.reset();
+  walletSection.hidden = true;
+}
+
 function readCard() {
   const note = el('p', { id: 'read-status', class: 'soft', role: 'status' });
   /** @param {string} text @param {boolean} [bad] */
   const say = (text, bad = false) => { note.textContent = text; note.classList.toggle('bad', bad); };
-  const code = /** @type {HTMLInputElement} */ (el('input', { id: 'read-pass', 'aria-describedby': 'read-status', autocomplete: 'off', spellcheck: 'false', maxlength: '40' }));
-  const pick = /** @type {HTMLSelectElement} */ (el('select', { id: 'read-book' }, [el('option', { value: '' }, ['Use my code']), ...BOOKS.map((b) => el('option', { value: b.key }, [b.title]))]));
-  const go = el('button', { class: 'btn primary', type: 'submit' }, ['Open the book']);
-  // A real form supports Enter. The inputs have no names and never go into a URL.
-  const form = el('form', { class: 'card book codes-form', id: 'read', tabindex: '-1', 'aria-labelledby': 'read-title', autocomplete: 'off' }, [
-    el('h2', { id: 'read-title' }, ['Open a PDF']),
-    el('p', { class: 'soft' }, ['Pick a title only if your code opens several books.']),
-    el('label', { for: 'read-pass' }, ['Access code']), code,
-    el('label', { for: 'read-book' }, ['Book (optional)']), pick,
-    el('p', { class: 'actions' }, [go]), note,
-    el('a', { class: 'codes-home', href: '#book-list' }, ['Back to the books']),
+  const code = /** @type {HTMLInputElement} */ (el('input', { id: 'read-pass', 'aria-describedby': 'read-status',
+    autocomplete: 'one-time-code', type: 'password', spellcheck: 'false', maxlength: '40', dir: 'ltr', autocapitalize: 'none' }));
+  const pick = /** @type {HTMLSelectElement} */ (el('select', { id: 'read-book', dir: 'auto' }, [
+    el('option', { value: '' }, [word('auto')]), ...BOOKS.map(b => el('option', { value: b.key }, [b.title]))]));
+  const adult = /** @type {HTMLInputElement} */ (el('input', { id: 'reader-adult', type: 'checkbox', autocomplete: 'off' }));
+  const ageCheck = el('label', { class: 'reader-age', for: 'reader-adult', hidden: '' }, [adult, word('adult')]);
+  const go = el('button', { class: 'btn primary', type: 'submit', 'data-tip': word('free'), id: 'read-go' }, [word('submit')]);
+  const clue = el('p', { class: 'reader-clue', id: 'reader-clue', 'aria-live': 'polite' }, [word('cluesHelp')]);
+  const marks = el('div', { class: 'reader-signs', role: 'group', 'aria-label': word('hint'), hidden: '', dir: 'ltr' });
+  const covers = el('div', { class: 'reader-covers', role: 'group', 'aria-label': word('clues') });
+  const download = el('button', { id: 'read-download', class: 'btn primary', type: 'button', 'data-tip': word('reading') }, [word('download')]);
+  const mint = el('button', { id: 'read-mint', class: 'btn', type: 'button', 'data-tip': word('adultHint') }, [word('mint')]);
+  const reset = el('button', { class: 'reader-reset', type: 'button', id: 'read-reset', 'data-tip': word('change') }, [word('reset')]);
+  const label = el('h3', { id: 'reader-title', dir: 'auto', tabindex: '-1' });
+  const actions = el('div', { class: 'reader-open', id: 'reader-actions', hidden: '' }, [
+    label, el('div', { class: 'actions' }, [download, mint]), reset,
+  ]);
+  const prompt = el('h2', { id: 'read-title' }, [word('lead')]);
+  const inputs = el('div', { class: 'reader-inputs' }, [
+    el('label', { for: 'read-book' }, [word('book')]), pick, clue, marks,
+    el('label', { for: 'read-pass' }, [word('code')]), code, ageCheck, go,
+  ]);
+  // No input names and no GET, even if scripts are interrupted.
+  const form = el('form', { class: 'card book codes-form', id: 'read', method: 'post', tabindex: '-1', 'aria-labelledby': 'read-title', autocomplete: 'off' }, [
+    prompt, covers, inputs, actions, note,
+    el('a', { class: 'codes-home', href: '#book-list' }, [word('more')]),
   ]);
   let pending = /** @type {AbortController | null} */ (null);
-  const clear = () => { code.value = ''; pick.value = ''; };
+  /** @type {Set<string>} */
+  const blobs = new Set();
+  /** @param {string} url */
+  const revoke = (url) => { if (blobs.delete(url)) URL.revokeObjectURL(url); };
   /** @param {AbortController | null} request */
   function busy(request) {
     pending = request;
     code.readOnly = !!request;
-    pick.disabled = !!request;
-    if (request) go.setAttribute('aria-disabled', 'true');
-    else go.removeAttribute('aria-disabled');
+    pick.disabled = adult.disabled = !!request;
+    for (const action of [go, download, mint]) {
+      if (request) action.setAttribute('aria-disabled', 'true');
+      else action.removeAttribute('aria-disabled');
+    }
   }
-  window.addEventListener('pagehide', () => {
+  function age() {
+    ageCheck.hidden = !numberedQuiz(pick.value, code.value);
+    adult.required = !ageCheck.hidden;
+    if (ageCheck.hidden) adult.checked = false;
+  }
+  /** @param {string} key @param {boolean} focus */
+  function choose(key, focus) {
     pending?.abort();
     busy(null);
-    clear();
+    closeMint();
+    unlocked = null;
+    blobs.forEach(revoke);
+    code.value = '';
+    pick.value = key;
+    adult.checked = false;
+    age();
+    actions.hidden = true;
+    prompt.textContent = word('lead');
+    $('read-action').querySelector('a')?.replaceChildren(word('start'));
+    inputs.hidden = covers.hidden = false;
     say('');
+    const quiz = quizzes.find(([id]) => id === key);
+    // Personal invitations can contain letters even for books that also offer a number clue.
+    code.inputMode = 'text';
+    clue.textContent = quiz ? word(quiz[2]) : word('cluesHelp');
+    // The page reference alone would leave first-time readers unable to solve this clue.
+    if (quiz?.[0] === 'tayo') clue.append(' ', el('bdi', { dir: 'ltr' }, [quiz[1]]));
+    marks.hidden = key !== 'pip-little';
+    for (const cover of covers.querySelectorAll('button')) cover.setAttribute('aria-pressed', String(cover.dataset.quiz === key));
+    if (focus) {
+      (marks.hidden ? code : marks.querySelector('button'))?.focus({ preventScroll: true });
+      clue.scrollIntoView({ block: 'center' });
+    }
+  }
+  for (const [key, math, question] of quizzes) {
+    const title = BOOKS.find(b => b.key === key)?.title || '';
+    const button = el('button', { type: 'button', class: 'reader-cover', 'data-quiz': key, 'data-tip': word(question), 'aria-pressed': 'false' }, [
+      el('span', { class: 'reader-math', dir: 'ltr' }, [math]),
+      el('b', { dir: 'auto' }, [key === 'pip-little' ? word('puzzle') : title]),
+    ]);
+    button.addEventListener('click', () => choose(key, true));
+    covers.append(button);
+  }
+  for (const sign of ['<', '=', '>']) {
+    const b = el('button', { type: 'button', class: 'btn', 'data-tip': word('hint'), 'aria-label': '6 ' + sign + ' 7' }, [sign]);
+    b.addEventListener('click', () => {
+      if (pending) return;
+      if (sign !== '<') { code.value = ''; say(word('puzzleWrong'), true); return; }
+      code.value = '6' + sign + '7';
+      if (form instanceof HTMLFormElement) form.requestSubmit();
+    });
+    marks.append(b);
+  }
+  code.addEventListener('input', age);
+  pick.addEventListener('change', () => choose(pick.value, false));
+  reset.addEventListener('click', () => choose('', true));
+  back.addEventListener('click', () => { closeMint(); label.focus(); });
+  mint.addEventListener('click', () => {
+    if (pending || !unlocked?.mintable) return;
+    walletSection.hidden = false;
+    (walletVisit() ? $('nft-book') : confirmAge).focus();
+    walletSection.scrollIntoView({ block: 'start' });
   });
+  document.addEventListener('click', event => {
+    const a = event.target instanceof Element ? event.target.closest('a[data-book]') : null;
+    if (a instanceof HTMLAnchorElement && a.dataset.book && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
+      choose(a.dataset.book, true);
+    }
+  });
+  $('read-action').querySelector('a')?.addEventListener('click', () => { if (unlocked) choose('', true); });
+  const routeChoice = () => {
+    const key = destinationKey();
+    if (key !== 'read' && key !== 'nft-get') choose(quizzes.some(([id]) => id === key) ? key : '', false);
+  };
+  window.addEventListener('hashchange', routeChoice);
+  routeChoice();
+  window.addEventListener('pagehide', () => choose('', false));
+  window.addEventListener('pageshow', event => { if (event.persisted) choose('', false); });
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
-    if (pending) return;
-    if (!code.value.trim()) {
-      code.focus();
-      return say('Type the access code you were given.', true);
-    }
+    if (pending || unlocked) return;
+    const pass = typed(code.value);
+    if (!pass) { code.focus(); return say(word('failed'), true); }
+    const numbered = numberedQuiz(pick.value, pass);
+    if (numbered && !adult.checked) { age(); adult.focus(); return say(word('adult'), true); }
     const request = new AbortController();
     busy(request);
-    say('Opening…');
+    say(word('checking'));
+    const selected = pick.value;
+    code.value = '';
     try {
-      const r = await fetch('/api/books/read', { signal: request.signal, method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ pass: code.value, book: pick.value || undefined }) });
-      if (!r.ok) { const data = /** @type {{ error?: string }} */ (await r.json().catch(() => ({}))); throw new Error(data.error || `The server answered ${r.status}.`); }
-      const key = (/filename="([a-z0-9-]+)\.pdf"/.exec(r.headers.get('content-disposition') || '') || [])[1] || 'book';
-      const pdf = await r.blob();
+      const r = await fetch('/api/books/unlock', { signal: request.signal, method: 'POST', cache: 'no-store', credentials: 'omit',
+        headers: { 'content-type': 'application/json' }, body: JSON.stringify({ pass, book: selected || undefined, adult: numbered || undefined }) });
+      const data = /** @type {{ book?: string, readable?: boolean, mintable?: boolean, reason?: string }} */ (await r.json());
       if (request.signal.aborted) return;
+      if (!r.ok) {
+        say(readerProblem(r.status, data.reason, numbered), true);
+        // The form is still busy until finally, so finish enabling the picker before focusing it.
+        busy(null);
+        (data.reason === 'choose' ? pick : code).focus();
+        return;
+      }
+      const book = BOOKS.find(b => b.key === data.book);
+      if (!book || typeof data.readable !== 'boolean' || typeof data.mintable !== 'boolean') return say(word('failed'), true);
+      unlocked = { pass, book: book.key, adult: numbered ? true : undefined, readable: data.readable, mintable: data.mintable };
+      label.textContent = book.title;
+      pick.value = book.key;
+      adult.checked = false;
+      inputs.hidden = covers.hidden = true;
+      actions.hidden = false;
+      prompt.textContent = word(data.readable ? 'ready' : 'review');
+      $('read-action').querySelector('a')?.replaceChildren(word('change'));
+      download.hidden = !unlocked.readable;
+      mint.hidden = !unlocked.mintable;
+      say(!data.readable ? word('noFile') : data.mintable ? word('reading') : word('invitation'));
+      label.focus();
+    } catch { if (!request.signal.aborted) say(word('offline'), true); }
+    finally { if (pending === request) busy(null); }
+  });
+  download.addEventListener('click', async () => {
+    const selection = unlocked;
+    if (pending || !selection?.readable) return;
+    const { book, pass, adult } = selection;
+    const request = new AbortController();
+    busy(request);
+    say(word('delivery'));
+    try {
+      const r = await fetch('/api/books/read', { signal: request.signal, method: 'POST', cache: 'no-store', credentials: 'omit',
+        headers: { 'content-type': 'application/json' }, body: JSON.stringify({ book, pass, adult }) });
+      if (!r.ok) {
+        const problem = /** @type {{ reason?: string }} */ (await r.json());
+        if (!request.signal.aborted) say(readerProblem(r.status, problem.reason, !!adult), true);
+        return;
+      }
+      const file = bookFilename(book);
+      if (request.signal.aborted || selection !== unlocked) return;
+      if (!file || r.headers.get('content-disposition') !== 'attachment; filename="' + file + '"' ||
+          r.headers.get('content-type')?.split(';')[0] !== 'application/pdf') return say(word('missing'), true);
+      const pdf = await r.blob();
+      const header = await pdf.slice(0, 5).text();
+      if (request.signal.aborted || selection !== unlocked) return;
+      if (header !== '%PDF-') return say(word('missing'), true);
       const url = URL.createObjectURL(pdf);
-      const a = el('a', { href: url, download: `${key}.pdf` });
-      document.body.append(a); a.click(); a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 60_000);
-      clear();
-      say(`${decodeURIComponent(r.headers.get('x-book-title') || 'The book')} is downloading. Enjoy reading.`);
-    } catch (error) {
-      if (!request.signal.aborted) say(error instanceof Error ? error.message : 'That did not work. Try again.', true);
-    } finally {
-      if (pending === request) busy(null);
-    }
+      blobs.add(url);
+      const a = el('a', { href: url, download: file });
+      form.append(a);
+      a.click();
+      a.remove();
+      window.setTimeout(() => revoke(url), 60_000);
+      say(word('delivered'));
+    } catch { if (!request.signal.aborted) say(word('offline'), true); }
+    finally { if (pending === request) busy(null); }
   });
   return form;
 }
-$('book-list').append(readCard());
+$('book-counter').append(readCard());
 $('read-action').hidden = false;
-// Keep one stable target for book links and QR branches, including before the wallet form exists.
-const confirmAge = el('button', { type: 'button', class: 'btn', id: 'nft-adult' }, ['I am 18 or older']);
-const prompt = el('div', {}, [
-  el('p', { class: 'soft' }, ['You can read and download books without a wallet. Only adults can open the NFT form.']),
-  confirmAge,
-]);
-const walletBox = el('div', {}, [prompt]);
-const walletSection = el('section', { class: 'card book codes-form', id: 'nft-get' }, [
-  el('h2', {}, ['Your book as an NFT']), walletBox,
-]);
-$('book-list').append(walletSection);
-let selectedBook = '';
-const branchToken = () => /^#branch=([0-9a-fA-F]{32})$/.exec(location.hash)?.[1].toLowerCase();
-adultVisit(confirmAge, (signal) => {
-  walletBox.replaceChildren(nftCard(signal));
-  const pick = /** @type {HTMLSelectElement} */ ($('nft-book'));
-  if (selectedBook) pick.value = selectedBook;
-  /** @type {HTMLInputElement} */ ($('nft-parent')).value = branchToken() || '';
-  pick.focus();
-}, () => { walletBox.replaceChildren(prompt); selectedBook = ''; });
-document.addEventListener('click', (event) => {
-  const a = /** @type {HTMLElement | null} */ (event.target instanceof Element ? event.target.closest('[data-book]') : null);
-  if (!a?.dataset.book) return;
-  selectedBook = a.dataset.book;
-  const pick = /** @type {HTMLSelectElement | null} */ (document.getElementById('nft-book'));
-  if (pick) pick.value = selectedBook;
-});
+$('book-counter').append(walletSection);
+
+
 for (const l of PRINT_LEVELS) $('level-list').append(el('li', {}, [el('b', {}, [l.name]), ` ${priceText(l)}`]));
 $('signed-line').textContent = `Each quality costs ten times the one before. There are also ${SIGNED_EDITION.size} signed copies, numbered and signed by the maker, at ${priceText(SIGNED_EDITION)} each.`;
 // Opened at a book's address: bring that book into view.
 function destination() {
   const at = location.hash.slice(1);
+  if (at === 'book-list') void checkCatalogue();
   const nft = /^nft=([0-9a-fA-F]{32})$/.exec(at), branch = branchToken();
   if (nft) { document.getElementById('nft-record')?.remove(); showNft(nft[1].toLowerCase()); }
-  else if (branch) {
-    const parent = /** @type {HTMLInputElement | null} */ (document.getElementById('nft-parent'));
-    if (parent) parent.value = branch;
-    walletSection.scrollIntoView();
-  } else if (at === 'nft-get' || at === 'read' || BOOKS.some((b) => b.key === at)) document.getElementById(at)?.scrollIntoView();
+  else if (branch || at === 'nft-get' || at === 'read' || quizzes.some(([key]) => key === at)) {
+    $('read').scrollIntoView();
+  } else if (BOOKS.some(b => b.key === at)) document.getElementById(at)?.scrollIntoView();
 }
 destination();
 window.addEventListener('hashchange', destination);
