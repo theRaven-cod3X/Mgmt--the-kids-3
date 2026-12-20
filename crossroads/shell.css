@@ -138,6 +138,11 @@
 .vn-music .vn-symbol { color: #FFDC88; }
 .vn-hud .vn-explore { background: var(--vn-gold); border-color: var(--vn-busy); color: #1E2A44; }
 .vn-hud :is(a, button):hover { border-color: currentColor; }
+@media (prefers-reduced-motion:no-preference) and (hover:hover) {
+  body:not(.vn-larger) :is(.vn-hud .vn-symbol, .vn-stops a > span[aria-hidden]) { transition: translate .15s, rotate .15s; }
+  body:not(.vn-larger) :is(.vn-hud > :hover .vn-symbol, .vn-stops a:hover > span[aria-hidden]) { translate: 0 -2px; rotate: -5deg; }
+  body:not(.vn-larger) .vn-hud .vn-back:hover .vn-symbol { translate: -3px 0; rotate: 0deg; }
+}
 .vn-back:dir(rtl) .vn-symbol { transform: scaleX(-1); }
 .vn-larger .vn-hud > * { min-height: 54px; font-size: 1.125rem; }
 @media (max-width: 680px) {
@@ -192,6 +197,14 @@ html { scroll-padding-block: calc(var(--vn-top) + 8px) calc(var(--vn-hud) + 8px)
 .vn-view .vn-places { display: grid; gap: 16px; margin: 0; }
 .vn-view [hidden] { display: none; }
 .vn-stops { min-width: 0; }
+.vn-guide { display: block; font-size: max(.875rem,.875em); font-weight: 600; margin-top: .18em; color: var(--vn-soft); }
+[aria-current] .vn-guide { color: inherit; }
+@media (min-width: 40rem) {
+  /* Five cards use the whole row. Other groups keep the common three columns. */
+  body:not(.vn-larger) .vn-stops:has(> a:nth-child(6):last-child) { grid-template-columns: repeat(6,minmax(0,1fr)); }
+  body:not(.vn-larger) .vn-stops:has(> a:nth-child(6):last-child) > a { grid-column: span 2; }
+  body:not(.vn-larger) .vn-stops:has(> a:nth-child(6):last-child) > a:nth-last-child(-n+2) { grid-column: span 3; }
+}
 .vn-stops > a { min-width: 0; }
 .vn-view .vn-places a { box-sizing: border-box; }
 @media (width < 40rem) {
@@ -213,6 +226,7 @@ html { scroll-padding-block: calc(var(--vn-top) + 8px) calc(var(--vn-hud) + 8px)
 .vn-view .vn-places a:hover { background: var(--vn-sand); }
 .vn-view .vn-places a[aria-current] { background: var(--vn-ink); color: var(--vn-marble); }
 .vn-larger .vn-stops { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.vn-larger .vn-view .vn-stops > a:nth-child(even):last-child { grid-column: 1 / -1; }
 .vn-larger .vn-places a { font-size: 1.125rem; min-height: 56px; }
 @media (max-width: 360px) {
   .vn-stops { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -386,9 +400,20 @@ html { scroll-padding-block: calc(var(--vn-top) + 8px) calc(var(--vn-hud) + 8px)
 .vn-view { box-sizing: border-box; overscroll-behavior: contain; scroll-padding-block: 80px 12px; width: 100%; max-width: 736px; max-height: calc(100dvh - 24px); overflow-y: auto; padding: 0 clamp(14px, 4vw, 24px) max(18px, env(safe-area-inset-bottom));
   border: 3px solid var(--vn-ink); border-bottom: 0; border-radius: 20px 20px 0 0; background: var(--vn-marble); color: var(--vn-ink); font-family: 'Nunito', ui-rounded, 'Segoe UI', system-ui, sans-serif; }
 @media (prefers-reduced-motion: no-preference) { .vn-view { animation: vn-rise 0.2s ease-out both; } }
-@keyframes vn-rise { from { transform: translateY(100%); } }
+@keyframes vn-rise { from { transform: translateY(min(36px, 6dvh)); opacity: .63; } }
+.vn-you-are {
+  display: flex; align-items: center; gap: .4rem; margin: .25rem 0 0;
+  color: var(--vn-soft); font-size: .95rem; line-height: 1.2; font-weight: 750;
+}
+.vn-view-head > div { min-width: 0; overflow-wrap: anywhere; }
 .vn-view-head { position: sticky; top: 0; z-index: 1; padding-block: 12px 10px; background: var(--vn-marble); display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 5px; }
 .vn-view-title { margin: 0; font: 600 clamp(22px, 5vw, 28px)/1.15 'Fredoka', ui-rounded, 'Arial Rounded MT Bold', sans-serif; }
+@media (max-height: 490px) {
+  .vn-view-head { padding-block: 6px; }
+  .vn-you-are { margin-top: 0; font-size: .875rem; }
+  .vn-view-title { font-size: 1.15rem; }
+}
+@media (max-height: 280px) { .vn-view-head { position: static; } }
 .vn-view-list { list-style: none; margin: 0; padding: 0; }
 .vn-view-list li { min-width: 0; }
 .vn-view-age { position: relative; height: 100%; min-height: 96px; display: grid; align-content: start; gap: 2px; padding: 12px; border: 3px solid var(--vn-ink); border-radius: 16px;
