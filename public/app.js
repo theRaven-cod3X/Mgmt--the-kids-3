@@ -874,7 +874,7 @@ function runTour(route, { brief = false } = {}) {
       guide('.arrival .guides', t('Discover'), 'start.discover'),
       guide('.theme.gear', t('Menu'), 'corner.gear'),
     ],
-    games: [guide('.scene-card', t('Pip’s games'), 'scene.play'), guide('.scene-card[data-game="life"]', t('The Game of Life'), 'start.practice')],
+    games: [guide('.scene-card[data-game="stars"]', t('Pip’s games'), 'scene.play'), guide('.scene-card[data-game="life"]', t('The Game of Life'), 'start.practice')],
     friends: [guide('.hero-row', t('Unsung Heroes'), 'hero.row'), guide('.playpad', t('Show them again'), 'hero.pad')],
     who: [step('.picks', t('Who is playing?'), t('Pick your player, or make a new one. Several people can share one device.'))],
     play: game.screen === 'opponent' ? [step('.picks', t('Who do you play against?'), t('Beep, the AI, always bets against you. Or take on a board another player drew.'))]
@@ -1685,8 +1685,7 @@ const pages = {
       el('section', { class: 'games-sky', 'aria-labelledby': 'games-title' }, [
         el('div', { class: 'games-heading' }, [
           el('span', { class: 'games-pip', html: pipFace('', '#FFFFFF'), 'aria-hidden': 'true' }),
-          el('div', {}, [el('h1', { id: 'games-title', text: t('Pip’s games') }),
-            el('p', { text: t('Games') + ' \u20661–7\u2069 · ' + t('Nothing is saved.') })]),
+          el('h1', { id: 'games-title', text: t('Pip’s games') }),
         ]),
         shelf,
         el('nav', { class: 'games-films', 'aria-label': t('Discover') }, [

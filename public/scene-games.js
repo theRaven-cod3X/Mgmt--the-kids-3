@@ -1,6 +1,7 @@
 // Seven film settings, seven short games. The shelf and the film share this order,
 // so the number on a scene always finds the same game later, in any language.
 import { t } from './i18n.js';
+import { step } from './life.js';
 import { mountFlightGame } from './scene-flight.js';
 import { mountLights } from './scene-lights.js';
 import { mountQuiz } from './scene-quiz.js';
@@ -86,6 +87,11 @@ export function openSceneGame(first, { variant = 0, scene, solved } = {}) {
   heading.id = 'scene-title';
   heading.tabIndex = -1;
   const banner = element('div', 'scene-banner');
+  // Mark the current chapter only. A visit does not mean someone solved a game.
+  const trail = element('div', 'scene-trail');
+  trail.setAttribute('aria-hidden', 'true');
+  const stops = games.map(() => element('span', ''));
+  trail.append(...stops);
   const stage = element('div', 'scene-board');
   const outcome = element('span', 'scene-outcome');
   outcome.setAttribute('role', 'status');
@@ -100,7 +106,7 @@ export function openSceneGame(first, { variant = 0, scene, solved } = {}) {
   const actions = element('div', 'scene-buttons');
   header.append(back, outcome);
   actions.append(replay, next);
-  dialog.append(header, banner, stage, actions);
+  dialog.append(header, banner, trail, stage, actions);
   function close() {
     round.abort();
     if (dialog.open) dialog.close();
@@ -117,7 +123,8 @@ export function openSceneGame(first, { variant = 0, scene, solved } = {}) {
     const { n, id, title } = game;
     dialog.dataset.game = id;
     dialog.classList.remove('is-done');
-    number.textContent = t('Game {n}', { n });
+    number.textContent = t('Game {n}', { n }) + ' / ' + games.length;
+    stops.forEach((stop, index) => stop.classList.toggle('scene-current', index + 1 === n));
     heading.textContent = title;
     const labels = element('div', 'scene-labels');
     labels.append(number, heading);
@@ -147,9 +154,71 @@ export function openSceneGame(first, { variant = 0, scene, solved } = {}) {
   return close;
 }
 
+// A small glider and a blinker on a floating board. Draw the next four
+// generations once from the same rules as the full game. No animation clock.
+function lifeArt() {
+  const art = element('span', 'scene-world');
+  art.setAttribute('aria-hidden', 'true');
+  const size = 9;
+  const board = new Uint8Array(size ** 2);
+  for (const i of [12, 22, 29, 30, 31]) board[i] = 2;
+  for (const i of [52, 61, 70]) board[i] = 1;
+  const frames = Array.from({ length: 5 }, (_, frame) => {
+    if (frame) board.set(step(board, size));
+    // Back to front so a nearer block covers the base of its neighbour.
+    const cells = Array.from(board, (color, i) => {
+      if (!color) return '';
+      const x = i % size, y = Math.floor(i / size);
+      return `<g transform="translate(${178 + (x-y)*16} ${54 + (x+y)*8})">
+        <path d="M-15 0V10L0 17L15 10V0" fill="${color === 1 ? '#ef7a44' : '#16c9ae'}"/>
+        <path d="M0 7V17L15 10V0" fill="#141536" opacity=".25"/>
+        <path d="M0-7L15 0L0 7L-15 0Z" fill="${color === 1 ? '#ffe19b' : '#aeffdb'}" stroke="#fdffe5"/>
+      </g>`;
+    }).join('');
+    return `<g class="scene-frame">${cells}</g>`;
+  });
+  const grid = Array.from({ length: size - 1 }, (_, i) =>
+    `M${i+1} 0v9M0 ${i+1}h9`).join('');
+  art.innerHTML = `<svg viewBox="0 0 400 216" fill="none" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M12 167Q177 201 384 36M10 89Q127 7 367 169" stroke="#c5ebff" opacity=".45" stroke-dasharray="3 7"/>
+    <path fill="#ffdf91" d="M78 18q0 12 11 12-11 0-11 12 0-12-11-12 11 0 11-12M349 129q0 17 15 17-15 0-15 17 0-17-15-17 15 0 15-17"/>
+    <circle cx="33" cy="69" r="4" fill="#e1fff7"/><circle cx="291" cy="187" r="3" fill="#e1fff7"/>
+    <path fill="#383477" stroke="#ab98fa" stroke-width="2" d="M30 126v12l148 74 148-74v-12"/>
+    <path fill="#201e5e" d="M178 200v11l147-74v-10Z"/>
+    <path fill="#112d4a" stroke="#a4fcea" stroke-width="3" d="M30 126l148-74 148 74-148 74Z"/>
+    <path d="${grid}" transform="matrix(16 8 -16 8 178 54)" stroke="#508497" stroke-width=".08"/>
+    ${frames.join('')}
+    <g transform="translate(247 4) rotate(10 53 53)">
+      <g stroke="#101c40" stroke-width="4">
+        <path d="M55 15v20"/><circle cx="55" cy="14" r="9" fill="#ffbb40"/>
+        <rect x="3" y="52" width="104" height="28" rx="10" fill="#7486c3"/>
+        <rect x="13" y="30" width="84" height="70" rx="19" fill="#c6d9fc"/>
+      </g>
+      <path d="M21 57v-6a13 13 0 0 1 13-13h34" stroke="white" stroke-width="5"/>
+      <g fill="#13204a"><rect x="29" y="50" width="18" height="22" rx="6"/><rect x="61" y="50" width="18" height="22" rx="6"/></g>
+      <g fill="white"><circle cx="35" cy="57" r="3"/><circle cx="67" cy="57" r="3"/></g>
+      <path d="M39 85h31" stroke="#18234b" stroke-width="6"/>
+      <path d="M102 39l12-5m-18-5 8-11" stroke="#ffce72" stroke-width="4"/>
+    </g>
+  </svg>`;
+  return art;
+}
+
 /** @param {() => void} mainGame */
 export function gameShelf(mainGame) {
   const shelf = element('div', 'scene-shelf');
+  const life = control('scene-card scene-feature', '', mainGame);
+  life.dataset.game = 'life';
+  life.dataset.tip = t('The main game');
+  const story = element('span', 'scene-story');
+  story.append(element('span', 'scene-card-number', t('The main game')),
+    element('span', 'scene-card-title', t('The Game of Life')),
+    element('span', 'scene-question', t('Draw two patterns. Will life continue?')),
+    element('span', 'scene-go', t('Play')));
+  life.append(story, lifeArt());
+  const label = element('h2', 'scene-heading', t('Games') + ' \u20661–7\u2069');
+  label.append(element('span', '', t('Nothing is saved.')));
+  shelf.append(life, label);
   /** @type {Map<GameId, HTMLButtonElement>} */
   const cards = new Map();
   let dispose = () => {};
@@ -160,7 +229,7 @@ export function gameShelf(mainGame) {
     card?.querySelector('.scene-card-number')?.replaceChildren('✓ ' + t('Game {n}', { n: game.n }));
   };
   for (const game of sceneGames()) {
-    const card = control('scene-card', '', () => { dispose(); dispose = openSceneGame(game, { solved }); });
+    const card = control('scene-card scene-small', '', () => { dispose(); dispose = openSceneGame(game, { solved }); });
     card.dataset.game = game.id;
     card.setAttribute('aria-haspopup', 'dialog');
     card.dataset.tip = t('Play game {n}', { n: game.n });
@@ -169,11 +238,5 @@ export function gameShelf(mainGame) {
       element('span', 'scene-card-title', game.title));
     shelf.append(card);
   }
-  const life = control('scene-card', '', mainGame);
-  life.dataset.game = 'life';
-  life.dataset.tip = t('The main game');
-  life.append(gameBadge('life'), element('span', 'scene-card-number', t('The main game')),
-    element('span', 'scene-card-title', t('The Game of Life')));
-  shelf.append(life);
   return { shelf, dispose: () => dispose() };
 }
