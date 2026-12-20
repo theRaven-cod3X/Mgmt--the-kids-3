@@ -45,7 +45,28 @@ function guide() {
   const picker = /** @type {HTMLSelectElement} */ (node('field'));
   const seats = node('seats');
   let selected = music;
-  const nav = document.querySelectorAll('.side nav a');
+  const menu = node('sections');
+  const nav = menu.querySelectorAll('a');
+  const daoLink = document.querySelector('.pip-sites [href="#overview"]');
+  const walletLink = document.querySelector('.pip-sites [href="#wallet"]');
+  const browse = node('browse');
+  const expanded = () => browse.getAttribute('aria-expanded') === 'true';
+  const collapse = () => browse.setAttribute('aria-expanded', 'false');
+  browse.hidden = false;
+  browse.onclick = () => browse.setAttribute('aria-expanded', String(!expanded()));
+  browse.closest('header')?.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && expanded()) { collapse(); browse.focus(); }
+  });
+  menu.addEventListener('click', event => {
+    if (event.target instanceof Element && event.target.closest('a')) collapse();
+  });
+  const skip = document.querySelector('a.skip');
+  skip?.addEventListener('click', event => {
+    event.preventDefault();
+    collapse();
+    head?.focus();
+    head?.scrollIntoView({ block: 'start' });
+  });
   if (large) node('size').textContent = 'Standard text';
   SEATS.forEach((seat, i) => {
     const outer = i < 18;
@@ -77,7 +98,8 @@ function guide() {
     if (section === 'senate' && location.hash !== '#senate') selected = index;
     const seat = SEATS[selected];
     const paths = fieldPaths(seat.key, large);
-    node('sections').querySelector('[href^="#senate"]')?.setAttribute('href', '#senate-' + seat.key);
+    collapse();
+    menu.querySelector('[href^="#senate"]')?.setAttribute('href', '#senate-' + seat.key);
     node('forum').setAttribute('href', paths.forum);
     node('wiki').setAttribute('href', paths.wiki);
     node('size').setAttribute('href', (large ? '?slow=0' : '?slow=1') + (section === 'senate' ? '#senate-' + seat.key : '#' + section));
@@ -89,7 +111,23 @@ function guide() {
       }
       else a.removeAttribute('aria-current');
     }
+    if (section === 'wallet') {
+      daoLink?.removeAttribute('aria-current');
+      walletLink?.setAttribute('aria-current', 'location');
+    } else {
+      walletLink?.removeAttribute('aria-current');
+      daoLink?.setAttribute('aria-current', 'page');
+    }
     const label = node(section).getAttribute('aria-label') || 'Overview';
+    if (skip) skip.textContent = 'Skip to ' + label;
+    // Use the selected Senate field for sequential reading, just as in the section menu.
+    const current = sections.indexOf(section);
+    node('neighbors').replaceChildren(...[-1, 1].map(step => {
+      const target = sections[(current + step + sections.length) % sections.length];
+      const href = target === 'senate' ? '#senate-' + seat.key : '#' + target;
+      return el('a', { href }, [el('small', { text: step < 0 ? '← Previous' : 'Next →' }),
+        node(target).getAttribute('aria-label')]);
+    }));
     document.title = label + ' · Pip DAO';
     if (head) head.textContent = label;
     if (section === 'senate') {

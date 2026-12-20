@@ -19,7 +19,12 @@
 .council-panel > .row > button:first-child { color: #fff; background: #136657; }
 .council-panel button:hover { box-shadow: 0 0 0 2px var(--gold); }
 .council-panel :is(button, input, select, summary):focus-visible { outline: 3px solid var(--green); outline-offset: 3px; }
-.council-ballot { min-width: 0; padding: .6rem .8rem; }
+.council-ballot {
+  display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,9rem),1fr));
+  gap: .55rem; min-width: 0; padding: .8rem;
+}
+.council-ballot .council-check { border: 1px solid var(--edge); border-radius: .65rem; }
+.council-ballot .council-check:has(:checked) { background:var(--tint); border-color:var(--green); }
 .council-ballot legend { padding-inline: .35rem; max-width: 100%; }
 .council-check:not([hidden]) { display: inline-flex; align-items: center; min-height: 46px; gap: .6rem; padding: .45rem .6rem; cursor: pointer; }
 .council-check input { flex: none; width: 1.2rem; height: 1.2rem; }
@@ -28,9 +33,16 @@
 .council-note:empty, .council-runoff:empty { margin: 0; }
 .council-note p, .council-runoff p { max-width: 70ch; }
 .council-note > * + *, .council-runoff > * + * { margin-top: .55rem; }
+.charter-list { display: grid; gap: .5rem; }
+.charter-list details { border: 1px solid var(--edge); border-radius: .75rem; padding-inline: 1rem; }
 .charter-list summary { min-height: 48px; font-size: 1.04rem; color: var(--ink); }
 .charter-list summary:hover { color: var(--green); text-decoration: underline; text-underline-offset: .2em; }
-.charter-list details[open] { background: var(--paper); padding-inline: 1rem; padding-bottom: .2rem; border-inline-start: 3px solid var(--gold); }
+.charter-list details[open] { background: var(--paper); padding-bottom: .2rem; border-inline-start: 3px solid var(--gold); }
+@container main (max-width: 38rem) {
+  .council-panel .row button { flex: 1 1 10rem; }
+  .council-ballot { padding: .65rem; }
+  .charter-list details { padding-inline: .75rem; }
+}
 @media (forced-colors: active) {
   .council-panel button { border-color: ButtonText; }
   .council-panel :focus-visible { outline-color: Highlight; }
