@@ -316,6 +316,8 @@ Imagine Pip can’t find the way home. Draw a sign. Can someone beside you guess
 
 ## 🤓 For geeks: three commands
 
+**Proof of Game pilot · 18+** · [Play linked worlds](public/dao.html#validators) · [Verify the same worlds with the Cosmos SDK](tools/worldchain/README.md) · [Wallet advisory ballots](docs/PILOT-BALLOTS.md) · [80/20 treasury proposal](docs/TREASURY-PILOT.md)
+
 **Adult community** · [DAO hub](public/dao.html) · [Project READMEs](public/project-guides.html) · [Wiki setup and editing](deploy/COMMUNITY.md#editable-project-library). The local guides work before the live community opens.
 
 **Adult contributors** · You need [Node.js](https://nodejs.org) 22.13 or newer. Nothing else to install.

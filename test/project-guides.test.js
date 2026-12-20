@@ -12,7 +12,7 @@ test('all project sources, topic links and article anchors work without scripts'
   for (const [, target] of html.matchAll(/href="(?:\?slow=1)?#([^"]+)"/g)) assert.ok(ids.includes(target), target);
   const sections = [...html.matchAll(/<section aria-labelledby="([^"]+)">([\s\S]*?)<\/section>/g)];
   assert.equal(sections.length, new Set(ARTICLES.map(a => a.group)).size);
-  assert.equal(ARTICLES.length, 17);
+  assert.equal(ARTICLES.length, 18);
   assert.equal(html.match(/<article\b/g).length, ARTICLES.length);
   for (const { key, group, title, source } of ARTICLES) {
     const [, topic, section] = sections.find(([, , body]) => body.includes('id="' + key + '"'));

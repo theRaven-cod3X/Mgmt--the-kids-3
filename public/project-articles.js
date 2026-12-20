@@ -24,6 +24,8 @@ export const ARTICLES = Object.freeze([
     'A player signs for membership. Custodians independently verify the public treasury file. Learn how to check the published evidence without handling private keys.'),
   article('Governance and wallets', 'contracts', 'DAO contracts', 'contracts/README.md',
     'Trace the responsibilities of the CosmWasm contracts and their local tests. A passing rehearsal grants no authority to deploy or move funds.'),
+  article('Governance and wallets', 'worldchain', 'Proof of Game', 'tools/worldchain/README.md',
+    'Replay a game world and its continuations using the Cosmos SDK keeper. Learn what the proof can establish about a board.'),
   article('Governance and wallets', 'bridge', 'Bridge accounting', 'bridge/README.md',
     'Compare the locked supply with the amount represented on another chain. Follow the balance sheet before considering a transfer.'),
   article('Governance and wallets', 'book-nft', 'Book NFT privacy', 'contracts/book-nft/README.md',

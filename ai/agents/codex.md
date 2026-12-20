@@ -569,3 +569,9 @@ Check existing forum and wiki aliases with their administrators on upgrade.
 Use the reviewed public sources in public/project-articles.js for the editable
 wiki library. Follow deploy/COMMUNITY.md for the create-only import. Re-running
 it must preserve every community edit. Keep private repository material out.
+
+## Proof of Game and advisory DAO
+
+Start with docs/PROOF-OF-GAME.md, docs/PILOT-BALLOTS.md and docs/TREASURY-PILOT.md. The new allocation is an amendment proposal. Keep historical v1 records, book fingerprints and chain authority intact. Test both membership backends and expiry before enabling a private advisory journal. Sweep retired journals and private exports at their deadline. No test election, wallet receipt, grant illustration or compute approval can authorize a live action.
+
+Compare scripts/world-chain.mjs --fixtures with tools/worldchain. Training examples use synthetic roots only. Keep the operator lab off the game server. Review any source, rights, model, scoring or checkpoint change independently. Do not silently republish a simulation.

@@ -12,7 +12,7 @@ test('the editable library covers the public README set and stays separate from 
   const local = ARTICLES.filter(a => a.repo === 'Mgmt--the-kids-3').map(a => a.path);
   // Release copies include no Git metadata. Read only the source directories in this publication review.
   const paths = ['', 'ai/', 'ai/agents/', 'brand/dukat/', 'brand/raven/', 'brand/wolf/', 'bridge/', 'contracts/',
-    'contracts/book-nft/', 'docs/', 'meta/', 'meta/future-project-x/', 'meta/hosting/', 'tools/library/', 'tools/wallets/'];
+    'contracts/book-nft/', 'docs/', 'meta/', 'meta/future-project-x/', 'meta/hosting/', 'tools/library/', 'tools/wallets/', 'tools/worldchain/'];
   const expected = paths.flatMap(path => readdirSync(new URL(path, root))
     .filter(name => /^README(?:-AI)?\.md$/.test(name)).map(name => path + name));
   assert.deepEqual(local.sort(), expected.sort());
@@ -20,7 +20,7 @@ test('the editable library covers the public README set and stays separate from 
   assert.deepEqual(new Set(ARTICLES.map(a => a.repo)), new Set(['Mgmt--the-kids-3','The-forum']));
   const project = projectPages(), [index] = project;
   assert.equal(index.title, 'Project');
-  assert.equal(project.length, 18);
+  assert.equal(project.length, 19);
   const links = project.map(p => p.text).join('\n');
   for (const dir of ['ai', 'contracts/book-nft', 'contracts/dukat-token', 'contracts/dukat-vesting',
     'contracts/dao-members', 'contracts/dao-assembly', 'contracts/dao-timelock', 'contracts/dao-common', 'contracts/dao-tests']) {
