@@ -104,3 +104,33 @@ test('practice has no profile, persistence or network dependencies', () => {
   assert.deepEqual([...source.matchAll(/from '([^']+)'/g)].map((m) => m[1]), ['./life.js', './i18n.js', './handbook.js']);
   assert.doesNotMatch(source, /localStorage|sessionStorage|indexedDB|document\.cookie|fetch\(|sendBeacon|XMLHttpRequest|WebSocket/);
 });
+
+test('finished practice compares the same round even when the final shape is unchanged', () => {
+  for (const pattern of ['still', 'erase']) {
+    const round = new PracticeRound();
+    round.edit(pattern);
+    if (pattern === 'erase') round.edit(27);
+    const initial = round.drawing.slice();
+    round.predict(true);
+    const run = round.play();
+    run.tick();
+    round.compare(true);
+    assert.equal(round.showOriginal, false, 'a running board cannot be switched');
+    round.finish();
+    const final = run.board.slice(), generation = run.gen, alive = run.alive;
+    round.compare(true);
+    assert.equal(round.showOriginal, true);
+    assert.deepEqual(round.frame, { board: initial, gen: 0 });
+    assert.deepEqual(run.board, final);
+    assert.equal(run.alive, alive);
+    assert.equal(round.guess, true);
+    round.compare(false);
+    assert.deepEqual(round.frame, { board: final, gen: generation });
+    round.compare(true);
+    round.retry();
+    round.compare(true);
+    assert.equal(round.showOriginal, false);
+    assert.equal(round.run, null);
+    assert.deepEqual(round.drawing, initial);
+  }
+});

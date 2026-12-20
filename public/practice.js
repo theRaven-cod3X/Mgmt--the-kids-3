@@ -56,6 +56,7 @@ export class PracticeRound {
   pattern = 'pip';
   cursor = 0;
   predictAgain = false;
+  showOriginal = false;
   /** @type {boolean | null} */
   guess = null;
   /** @type {ReturnType<typeof createPreview> | null} */
@@ -90,10 +91,19 @@ export class PracticeRound {
     const run = this.run;
     if (run) while (!run.done) run.tick();
   }
+  /** @param {boolean} original */
+  compare(original) {
+    if (this.run?.done) this.showOriginal = original;
+  }
+  get frame() {
+    const preview = this.showOriginal ? null : this.run;
+    return { board: preview?.board ?? this.drawing, gen: preview?.gen ?? 0 };
+  }
   retry() {
     this.run = null;
     this.guess = null;
     this.predictAgain = false;
+    this.showOriginal = false;
   }
 }
 
@@ -151,6 +161,7 @@ export function mountPractice(host, { choose, create, home }, round = new Practi
     return { preset, pattern };
   });
   const board = element('div', 'practice-board');
+  board.id = 'practice-board';
   board.dir = 'ltr'; // The arrow keys follow the drawing, even when the words read right to left.
   board.setAttribute('role', 'group');
   const name = t('{n} by {n} drawing board', { n: SIZE });
@@ -187,8 +198,18 @@ export function mountPractice(host, { choose, create, home }, round = new Practi
   const random = button(t('Random'), () => { round.edit('random'); paint(); });
   const erase = button(t('Erase'), () => { round.edit('erase'); paint(); });
   const counter = element('p', 'practice-counter');
+  counter.setAttribute('aria-atomic', 'true');
   tools.append(random, erase);
-  picture.append(instruction, presets, hint, board, tools);
+  const compare = element('div', 'practice-compare');
+  compare.setAttribute('role', 'group');
+  compare.setAttribute('aria-label', t('The board'));
+  const before = button(t('Before'), () => { round.compare(true); paint(); });
+  const after = button(t('After'), () => { round.compare(false); paint(); });
+  before.dataset.tip = t(handbookText('practice.before'));
+  after.dataset.tip = t(handbookText('practice.after'));
+  for (const choice of [before, after]) choice.setAttribute('aria-controls', board.id);
+  compare.append(before, after);
+  picture.append(instruction, presets, hint, board, tools, compare);
 
   const controls = element('div', 'practice-controls');
   const prophecy = element('h2', '', t('Make your prophecy'));
@@ -241,9 +262,11 @@ export function mountPractice(host, { choose, create, home }, round = new Practi
   }
 
   function paint() {
-    const { run, guess, drawing } = round;
-    const shown = run?.board ?? drawing;
-    board.setAttribute('aria-label', name);
+    const { run, guess, showOriginal } = round;
+    const { board: shown, gen } = round.frame;
+    const finished = !!run?.done;
+    const label = showOriginal ? before.textContent : after.textContent;
+    board.setAttribute('aria-label', finished ? name + ' · ' + label : name);
     cells.forEach((cell, i) => {
       cell.disabled = !!run;
       cell.setAttribute('aria-pressed', String(!!shown[i]));
@@ -253,6 +276,11 @@ export function mountPractice(host, { choose, create, home }, round = new Practi
       preset.setAttribute('aria-pressed', String(round.pattern === pattern));
     }
     random.disabled = erase.disabled = lives.disabled = dies.disabled = !!run;
+    tools.hidden = finished;
+    compare.hidden = !finished;
+    prophecy.hidden = choices.hidden = finished;
+    before.setAttribute('aria-pressed', String(showOriginal));
+    after.setAttribute('aria-pressed', String(finished && !showOriginal));
     lives.setAttribute('aria-pressed', String(guess === true));
     dies.setAttribute('aria-pressed', String(guess === false));
     play.disabled = guess === null;
@@ -260,7 +288,9 @@ export function mountPractice(host, { choose, create, home }, round = new Practi
     const skipping = !!run && !run.done;
     if (!skipping && document.activeElement === skip) play.focus({ preventScroll: true });
     skip.hidden = !skipping;
-    counter.textContent = t('Generation {g}: {n} cells alive.', { g: run?.gen ?? 0, n: population(shown) });
+    counter.setAttribute('aria-live', finished ? 'polite' : 'off');
+    const count = t('Generation {g}: {n} cells alive.', { g: gen, n: population(shown) });
+    if (counter.textContent !== count) counter.textContent = count;
     const message = !run ? '' : !run.done ? t('Watching it play out')
       : run.alive ? t('Life continues') : t('Life dies out');
     const detail = run ? (run.done && run.alive === guess ? t('Yes, you’re right.') + ' ' : '') +
