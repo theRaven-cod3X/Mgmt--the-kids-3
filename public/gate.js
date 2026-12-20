@@ -35,11 +35,12 @@ export function ageDestination(year, birthday, today = new Date()) {
 export const isAdult = (p) => p?.gate === 'ok' && ['18-24', '25-44', '45-64', '65+'].includes(p.ageGroup || '');
 
 /** A fragment can open Pip's landing page, never grant access to a player.
- * @param {string} route @param {Age | null} player @param {boolean} visitingPip
+ * @param {string} route @param {(Age & { pin?: unknown, cryptoReady?: boolean }) | null} player @param {boolean} visitingPip
  */
 export function ageRoute(route, player, visitingPip) {
   if (visitingPip || (player && !isAdult(player))) return 'pip';
-  if (!player && ['play', 'wallet', 'matters', 'players', 'hero', 'you', 'human', 'pin', 'inbox', 'donate'].includes(route)) return 'home';
+  if (!player && ['play', 'wallet', 'matters', 'players', 'hero', 'you', 'human', 'pin', 'inbox', 'donate', 'jury'].includes(route)) return 'home';
+  if (route === 'jury' && (!player?.pin || player.cryptoReady !== true)) return 'games';
   return route;
 }
 

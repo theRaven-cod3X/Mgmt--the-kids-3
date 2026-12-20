@@ -158,6 +158,9 @@ Only the worlds you share go to the public gallery.
 | 🐀 | **Pip’s twelve stations** | A sticker book along Pip’s journey: one challenge for each animal of the zodiac. The worlds you make earn the stickers. They stay on this device and are worth nothing. |
 | ✦ | **World collection** | Shared games are counted here. Local games stay on this device. |
 | ◇ | **Shared world details** | One world can grow through several revisions. |
+| ✦ | **Pip’s world jury** | Predict three verdicts and preview a world NFT. No wallet needed. |
+| ✓ | **Verdict** | Choose a verdict, then press Play. |
+| 🔗 | **Check the links** | Check the fingerprints on this device. Nothing is sent. |
 | 🚪 | **Boards from the whole world** | For players who register and agree to share their games. |
 
 ## 🤝 Unsung Heroes

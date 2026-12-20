@@ -26,6 +26,8 @@ import { handleFor } from './handle.js';
 import { api } from './api.js';
 import { WALLET_WORDS, walletReady, walletQuestion, answerWalletQuestion } from './wallet-quiz.js';
 import { collection } from './collection.js';
+import { juryGame, practiceFrames } from './jury.js';
+import { juryView } from './jury-view.js';
 import { availableWallets, connectWallet, shortAddress, signMessage, WALLETS } from './wallet.js';
 import { isCosmosAddress } from './bech32.js';
 import { pipLine } from './pip-lines.js';
@@ -1568,6 +1570,7 @@ function ageQuestion(d, leave, back, adult, practice = false) {
 }
 
 function leavePlayer() {
+  juryVisit = null;
   if (store.current()) { settleRun(); resetGame(); }
   store.signOut();
   draft = null; answer = null; keepOpen = null; welcoming = null;
@@ -1576,6 +1579,32 @@ function choosePlayer() {
   if (youngDoor) return;
   shutMenus(); shutPin(); closeChat(); leavePlayer();
   choosing = true; go('who');
+}
+
+// This exercise belongs to the current visit. No IDs, answers or selected
+// worlds in history entries, URLs, local preferences or requests.
+/** @typedef {'games' | 'wallet' | 'players' | 'play'} JuryDoor */
+/** @type {{ owner: Player, backTo: JuryDoor, origin: number | null, match: ReturnType<typeof juryGame> } | null} */
+let juryVisit = null;
+
+/** @param {Player} me @param {JuryDoor} backTo @param {GameRecord} [record] */
+function juryEntry(me, backTo, record) {
+  if (!walletReady(me) || me !== unlockedPlayer() || youngDoor) return null;
+  if (backTo === 'players') record = me.games.find(g => practiceFrames(me.games, g));
+  if (record && !practiceFrames(me.games, record)) return null;
+  const control = el('button', { type: 'button', class: 'btn jury-open', 'data-tip': t(handbookText('world.jury')),
+    onclick: () => {
+      if (!control.isConnected || unlockedPlayer() !== me || !walletReady(me) || youngDoor) return;
+      const frames = record ? practiceFrames(me.games, record) : null;
+      if (record && !frames) { render(); return; }
+      juryVisit = { owner: me, backTo, origin: currentRoute() === backTo ? entryNumber() : null, match: juryGame(frames) };
+      go('jury');
+    } }, [
+    backTo === 'players' && record ? mosaicCanvas(record.levels, record.right, t('Your mosaic'), 'jury-thumb') : null,
+    backTo === 'games' ? t('Play') : record ? t('Practice with this world') : t('Pip’s world jury'),
+  ]);
+  if (backTo === 'games') return control;
+  return el('div', { class: 'jury-entry' }, [control, el('p', { class: 'soft', text: t(handbookText('world.jury')) })]);
 }
 
 // ---------- pages ----------
@@ -1676,11 +1705,64 @@ const pages = {
         // The community home, for adults only: the forum and the wiki, where the Charter lives.
         COMMUNITY_OPEN && me && isAdult(me) ? card('share', '', t('The community'), t('The forum and the wiki, for adults: talk about the game, and read the Charter of the DAO.'),
           el('div', { class: 'actions' }, [door(SITES.forum, t('Forum')), door(SITES.wiki + '/wiki/Charter', t('Wiki: the Charter'))])) : null,
-        card('crypto', '', t('The crypto quiz'), t('Four careful questions before a wallet, one a screen. For adults, in Keep your player.'),
-          me && isAdult(me) && !me.cryptoReady && !me.wallet ? el('div', { class: 'actions' }, link(t('Take the quiz'), '#wallet')) : null),
+        me && unlockedPlayer() === me ? (walletReady(me)
+          ? card('crypto', '', t('Pip’s world jury'), t(handbookText('world.jury')), el('div', { class: 'actions' }, juryEntry(me, 'games')))
+          : card('crypto', '', t('The crypto quiz'), t('Four careful questions before a wallet, one a screen. For adults, in Keep your player.'),
+            el('div', { class: 'actions' }, el('a', { class: 'btn', href: '#wallet', text: t('Take the quiz'),
+              'data-tip': plain(handbookText('wallet.quiz')), onclick: () => { keepOpen = 'wallet'; } })))) : null,
       ]),
       el('p', { class: 'season' }, seasonWords()),
     ], 'games-hub');
+  },
+
+  jury() {
+    const me = unlockedPlayer();
+    if (!me || !walletReady(me) || youngDoor) return pages.games();
+    if (!juryVisit || juryVisit.owner !== me) juryVisit = { owner: me, backTo: 'games', origin: null, match: juryGame() };
+    const visit = juryVisit, { match, backTo } = visit;
+    const scene = match.read(), games = me.games;
+    const current = () => juryVisit === visit && visit.match === match && unlockedPlayer() === me && walletReady(me) &&
+      !youngDoor && (scene.example || games === me.games);
+    const onChange = () => { if (!current() && currentRoute() === 'jury') { juryVisit = null; replacePage('games'); } };
+    window.addEventListener('storage', onChange);
+    disposePage = () => window.removeEventListener('storage', onChange);
+    let leaving = false;
+    const live = () => !leaving && current() && currentRoute() === 'jury' && page.isConnected && scene.page === match.page;
+    /** @param {1 | -1} direction */
+    function move(direction) {
+      if (!live()) return;
+      if (direction === -1 ? scene.page === 0 : scene.complete) {
+        leaving = true;
+        // Only step back when this visit pushed the entry we are looking at.
+        // A direct link must never send a player to an unrelated previous site.
+        if (visit.origin !== null && entryNumber() === visit.origin + 1) history.back();
+        else replacePage(backTo);
+        return;
+      }
+      if (!match.move(scene.page, direction)) return;
+      if (direction === 1 && !scene.revealed) {
+        const { choice, verdict } = match.read().results[scene.round];
+        sound.verdict(choice === verdict);
+      }
+      turnPage();
+    }
+    const bar = () => stepBar({
+      back: () => move(-1), next: () => move(1),
+      locked: !scene.revealed && !match.read().choice ? t(handbookText('world.verdict')) : '',
+      nextLabel: scene.complete ? t('Done') : scene.revealed ? t('Next') : t('Play'),
+      nextIcon: scene.complete ? 'check' : scene.revealed ? 'next' : 'play',
+    });
+    const page = juryView(match, scene, choice => {
+      if (!live() || !match.choose(choice)) return;
+      sound.tap(scene.round, scene.total);
+      bar(); chrome('jury');
+    }, () => {
+      if (!live()) return;
+      visit.match = juryGame(scene.example ? null : scene.frames);
+      turnPage();
+    });
+    bar();
+    return page;
   },
 
   // Pip's twelve stations: a sticker book along Pip's journey, one station for each stage of the roadmap and its animal.
@@ -2157,6 +2239,7 @@ const pages = {
         el('small', { id: 'wallet-custom-help', text: t('Use an address you already have. We only read the public address.') }),
         el('div', { class: 'actions' }, button(t('Use this address'), useCustom)), customError,
         message];
+    if (ready) walletBody.unshift(juryEntry(me, 'wallet'));
     walletBody.unshift(el('p', { class: 'hint', 'data-wallet-focus': ready, tabindex: '-1', text: plain(WALLET_WORDS.motto) }));
     // Sharing is opt-in: the box starts unticked for a new player, and an unticked player's games are never sent.
     const googleBody = [...(adult && me.pin ? accountOptions(me) : []),
@@ -2299,6 +2382,7 @@ const pages = {
         el('span', { 'aria-hidden': 'true', text: t('New stickers: {list}.', { list: last.stickers.map((id) => stationName(id).split(' ')[0]).join(' ') }) + ' ' }),
         el('span', { class: 'sr-only', text: t('New stickers: {list}.', { list: last.stickers.map(stationName).join(', ') }) + ' ' })] : []),
         el('a', { href: '#stations', 'data-tip': t(handbookText('world.stations')), text: t('Pip’s twelve stations') })]),
+      juryEntry(me_, 'play', last.record),
     ], board);
   },
 
@@ -2431,6 +2515,7 @@ const pages = {
     return twoColumns([
       kicker(t('Players')), el('h1', { text: me.name || t('Player') }),
       sharedWorlds(me),
+      juryEntry(me, 'players'),
       el('p', { text: t('Wins against {ai}: {w} of {n} games.', { ai: AI_NAME, w: mine.wins, n: mine.games }) + ' ' + t('On the board you appear as {handle}.', { handle: boardName(me) }) }),
       el('p', { class: 'alignment align-' + alignment(mine.wins, mine.games) }, [faceEl(moodOf(mine.wins, mine.games), (n) => t('Mood: {m}', { m: t(n) })), ' ' + t('Your alignment against {ai}: {a}.', { ai: AI_NAME, a: { good: t('good'), neutral: t('neutral'), evil: t('evil') }[alignment(mine.wins, mine.games)] }) + ' ' + t('Beep is the opposite of you: {ai} is {b}.', { ai: AI_NAME, b: { good: t('evil'), neutral: t('neutral'), evil: t('good') }[alignment(mine.wins, mine.games)] })]),
       el('div', { class: 'actions' }, [link(t('Nickname and colour'), '#you'), link(me.pin ? t('Change PIN') : t('Choose your PIN'), '#pin'), link(t('Add a friend'), '#new', 'primary'), link(t('Community board'), '#leaderboard'), link(t('Share the game'), '#invite')]),
@@ -3793,6 +3878,8 @@ function render() {
   const active = document.activeElement, keep = active instanceof HTMLElement && active.dataset.focus ? active.dataset.focus : null;
   const me = store.current();
   let route = setupRoute(ageRoute(currentRoute(), me, !!youngDoor), me);
+  const returning = route === juryVisit?.backTo && juryVisit.owner === me;
+  if (route !== 'jury' || juryVisit?.owner !== me) juryVisit = null;
   if (route !== 'who') choosing = false;
   if (route !== 'language') firstRun = false;
   else if (!store.language() && store.creditsSeen()) firstRun = true;
@@ -3820,6 +3907,13 @@ function render() {
   chrome(route);
   if (behindPicker && view.firstElementChild !== behindPicker) view.firstElementChild?.replaceWith(page);
   else view.replaceChildren(page);
+  if (returning) requestAnimationFrame(() => {
+    const control = page.querySelector('.jury-open');
+    if (control instanceof HTMLElement && control.isConnected && me === unlockedPlayer()) {
+      control.focus({ preventScroll: true });
+      control.scrollIntoView({ block: 'nearest' });
+    }
+  });
   if (guideOnArrival) {
     guideOnArrival = false;
     queueMicrotask(() => {

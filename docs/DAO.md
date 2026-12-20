@@ -80,6 +80,28 @@ See [Part VIII](CHARTER.md#part-viii-worlds-and-their-facts) and the
 [vote examples](../test/governance.test.js). The local model cannot seat a
 real jury, publish a fact or mint a world.
 
+### Try Pip’s world jury
+
+[Play three practice rounds](MANUAL.md#pips-world-jury) with the same threshold.
+The [exercise](../public/jury.js) assumes *Myth* is available for its three
+fictional stories. It cannot approve that vocabulary. The [world model](../public/governance.js)
+gives the last revision one point per generation. True, contested and false
+stories add 10, 5 and 0 respectively. A player who misses every prediction
+sees the same world rank as a player who earns three stars.
+
+Pip's example grows from a four-cell block to a world that runs for 132
+generations. Each of its three revisions links to the previous one. Playing
+with your own solo result studies one thumbnail and keeps one revision for
+all three stories. The practice screen never looks up a parent board.
+
+**Check the links** recomputes a SHA-256 digest on the device for each
+32 × 32 mosaic, generation count, position and preceding digest under the
+separate practice format `pip/world-jury/v1`. The [tests](../test/world-jury.test.js)
+cover a changed thumbnail and a missing link. This checks local consistency
+only. Ownership, signatures, verdicts and on-chain publication are outside
+the check. The [account collection](../public/collection.js) uses its own
+server-supplied roots. Neither preview can mint or move a token.
+
 ## The money has a separate path
 
 The contract exercise creates 11,666,667 DKT at genesis. The draft Charter still calls DUK a working symbol. The [draft motion for DKT](../meta/analysis/DAO-REVIEW.md#draft-motion-for-dkt) compares pages 10 and 17 of the book and walks through two fictional ballots. That [decision remains open](../meta/analysis/DAO-REVIEW.md#still-a-decision-for-people).
