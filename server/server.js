@@ -11,6 +11,9 @@ import { fileURLToPath } from 'node:url';
 import { createRun, createWorld, mosaic, newGameId, place, placeContinued, sizes, MAX_LEVEL, TEAMS, colorOf, endState, fromDigits, shrinkLevels } from '../public/life.js';
 import { gamingProfile } from './gaming-profile.js';
 import { membershipProgress } from './dao-membership.js';
+import { createBallots } from './ballot-api.js';
+import { openBallotJournal } from './ballot-journal.js';
+import { pilotOverview } from './pilot-overview.js';
 import { accountWorlds, downloadAccount } from './account-export.js';
 import { galleryPage } from './game-pages.js';
 import { galleryCursor } from './gallery-cursor.js';
@@ -75,6 +78,7 @@ import { daoMessage, dayLedger, dayProof, gameProof, merklePath, verifyMerklePat
  * @property {ReturnType<typeof firebaseAccess>} [firebase]
  * @property {string} [accountSecret]
  * @property {boolean} [requireAccount]
+ * @property {import('./ballot-journal.js').Journal | null} [ballotJournal] explicitly opened advisory pilot only
  * @property {Awaited<ReturnType<typeof openPipLibrary>>} [pipLibrary]
  * @property {ReturnType<typeof createPipChat>} [pipChat]
  * @property {ReturnType<typeof createPipGrant>} [pipGrant]
@@ -214,7 +218,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
   prefixes = (process.env.DAO_PREFIXES || 'cosmos').split(',').map((p) => p.trim()).filter(Boolean),
   trackedAddresses = TRACKED_ADDRESSES, gamesDailyCap = capFrom(process.env.GAMES_DAILY_CAP ?? '200'), chatVisitorCap = capFrom(process.env.PIP_CHAT_VISITOR_CAP ?? '100'),
   reportVisitorCap = 20, reportDailyCap = 5000, guardian = null, owners = [], viewers = [], officeDomain = process.env.OFFICE_DOMAIN || 'gameoflife.digital', mintsDailyCap = Number(process.env.MINTS_DAILY_CAP) || 500, bookPasses = null, bookNftContract = process.env.BOOK_NFT_CONTRACT || null, booksDir = process.env.BOOKS_DIR || null,
-  postcardDir = path.join(ROOT, 'data', 'postcards'), postcardsOpen = false, postcardVisitorCap = 5, oidc = null, forumVoice = null, forumErase = null, wallets = null, mintCheck = null } = {}) {
+  postcardDir = path.join(ROOT, 'data', 'postcards'), postcardsOpen = false, postcardVisitorCap = 5, oidc = null, forumVoice = null, forumErase = null, wallets = null, mintCheck = null, ballotJournal = null } = {}) {
   store = store || createSqliteStore({ dbPath });
   const theStore = store;
   // One Node process owns the game. Reserve a signed identity before the online lookup until
@@ -236,6 +240,8 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
   const cursor = galleryCursor(accountSecret);
   const verdicts = verdictSigner(accountSecret);
   const accounts = createAccounts({ store, secret: accountSecret, now });
+  if (ballotJournal && (!requireAccount || !lastingSecret)) throw new Error('The pilot requires registered accounts and a lasting ACCOUNT_SECRET.');
+  const ballots = ballotJournal ? createBallots({ store, journal: ballotJournal, now, changing, fromRequest: accounts.fromRequest }) : null;
   // Request limiting keeps addresses in memory for a minute. They are never written to storage or a log.
   /** @type {(req: ServerRequest) => string} */
   const visitor = (req) => {
@@ -307,6 +313,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
     pip.sweep();
     appLink.sweep();
     if (oidcApi) oidcApi.sweep();
+    try { ballots?.sweep(); } catch { console.warn('Private ballot review required.'); }
     if (eraseOnForum && now().getTime() >= forumRetryAt) { forumRetryAt = now().getTime() + 3_600_000; retryErasures().catch(() => {}); }
   }, 60_000);
   sweep.unref();
@@ -1014,6 +1021,24 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
 
     // ---------- the DAO: opt-in public profiles for wallet players ----------
     if (parts[1] === 'dao') {
+      if (parts[2] === 'v1') {
+        if (url.search) return send(res, 400, { error: 'Invalid request.' });
+        if (req.method === 'GET' && url.pathname === '/api/dao/v1/overview') return send(res, 200, pilotOverview());
+        if (req.method === 'GET' && url.pathname === '/api/dao/v1/ballot/results') {
+          const result = ballotJournal?.results();
+          return result ? send(res, 200, result) : send(res, 404, { error: 'Not found.' });
+        }
+        const action = parts[4];
+        if (req.method !== 'POST' || !['status','challenge','cast','proof'].includes(action) ||
+            url.pathname !== '/api/dao/v1/ballot/' + action) return send(res, 404, { error: 'Not found.' });
+        if (tooMany(req)) return send(res, 429, { error: 'Please try later.' });
+        const input = await adultBody(req, res);
+        if (!input) return;
+        if (input.adult !== true) return send(res, 403, { error: 'For adults only.' });
+        if (!ballots) return action === 'status' ? send(res, 200, { enabled: false }) : send(res, 503, { error: 'Pilot disabled.' });
+        const result = await ballots.request(req, action, input);
+        return send(res, result.status, result.body);
+      }
       if (tooMany(req)) return send(res, 429, { error: 'Too many requests. Try again in a minute.' });
       // Private read. The drawer address is only a consistency check, never a lookup key.
       if (parts[2] === 'membership') {
@@ -1187,7 +1212,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
   server.headersTimeout = 15_000;
   server.requestTimeout = 30_000;
   server.keepAliveTimeout = 5_000;
-  server.on('close', () => { clearInterval(sweep); if (chain) chain.stop(); store.close().catch(() => {}); office.close(); });
+  server.on('close', () => { clearInterval(sweep); if (chain) chain.stop(); store.close().catch(() => {}); office.close(); ballotJournal?.close(); });
   return server;
 }
 
@@ -1240,8 +1265,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const forumEraseKey = process.env.FORUM_ERASE_API_KEY || '';
   const forumErase = forumEraseKey && /^https:\/\/[a-z0-9.-]+$/.test(forumUrl) ? { forumUrl, key: forumEraseKey } : null;
   const pipLibrary = await openPipLibrary();
+  const ballotJournal = process.env.DAO_PILOT_DB ? openBallotJournal(process.env.DAO_PILOT_DB, () => new Date()) : null;
   createServer({ store, chain, adminToken, pipLibrary, pipGrant: createPipGrant(process.env), firebase: firebaseAccess(process.env), requireAccount: process.env.ALLOW_ANONYMOUS_GAMES !== '1', office, owners, viewers, guardian: null, postcardsOpen: false, oidc, forumVoice, forumErase, wallets, bookPasses, mintCheck, booksDir: process.env.BOOKS_DIR || '/var/lib/game/books',
-    postcardDir: process.env.POSTCARD_DIR || path.join(ROOT, 'data', 'postcards') }).listen(port, '127.0.0.1', () => {
+    ballotJournal, postcardDir: process.env.POSTCARD_DIR || path.join(ROOT, 'data', 'postcards') }).listen(port, '127.0.0.1', () => {
     console.log(`PIP the Bot LLM is running on http://localhost:${port} (storage: ${store.kind}${chain ? `, chain: ${chain.status().chainId}` : ''})`);
     if (chain) chain.start();
   });
