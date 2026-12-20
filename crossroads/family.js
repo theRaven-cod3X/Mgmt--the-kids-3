@@ -130,13 +130,30 @@ function clear(companion = round.companion) {
   round = newRound(companion);
   showRound();
 }
-button('clear-round').addEventListener('click', () => {
-  clear();
-  button('give-heart').focus();
+// A small hand can hit New group instead of the board. Only a deliberate
+// second choice clears a nonempty log. Leaving always clears it immediately.
+const reset = /** @type {HTMLDialogElement} */ (byId('new-circle'));
+const other = () => round.companion === 'pet' ? 'child' : 'pet';
+function askForNewRound(changeGroup = false) {
+  if (!round.hearts.length) { if (changeGroup) clear(other()); return; }
+  byId('fresh-question').textContent = changeGroup ? 'Start a new group?' : 'Clear the heart log?';
+  byId('fresh-note').textContent = changeGroup ? 'Changing groups clears this heart log.' :
+    'This round will go away. You can keep playing instead.';
+  button('fresh-round').textContent = changeGroup ? button('switch-group').textContent : 'Clear log';
+  button('fresh-round').onclick = () => {
+    reset.close();
+    clear(changeGroup ? other() : round.companion);
+    button(changeGroup ? 'switch-group' : 'give-heart').focus();
+  };
+  reset.showModal();
+}
+button('keep-round').addEventListener('click', () => reset.close());
+button('clear-round').addEventListener('click', () => askForNewRound());
+button('switch-group').addEventListener('click', () => askForNewRound(true));
+addEventListener('pagehide', () => {
+  if (reset.open) reset.close();
+  clear('child');
 });
-button('switch-group').addEventListener('click', () => clear(round.companion === 'pet' ? 'child' : 'pet'));
-// A page can survive in the browser's Back cache. Reset both the data and the visible log.
-addEventListener('pagehide', () => clear('child'));
 button('switch-group').hidden = false;
 byId('family-play').hidden = false;
 showRound();

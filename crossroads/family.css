@@ -148,3 +148,22 @@ body.family {
 @media (forced-colors: active) {
   .family-game .choice [aria-pressed=true] { border: 3px double Highlight; text-decoration: underline; }
 }
+
+/* Keep both choices in reach on a small phone. */
+#new-circle {
+  width: min(390px, calc(100vw - 28px)); max-height: calc(100dvh - 28px);
+  padding: clamp(16px,5vw,25px); background: #fff8eb; color: var(--ink);
+  border: 3px solid var(--ink); border-radius: 24px; box-shadow: 0 5px 0 #070f29;
+}
+#new-circle::backdrop { background: #050e2bc9; }
+#new-circle h2 { font: 600 1.65em/1.1 var(--display); }
+#new-circle p { margin-block: .8em 1.15em; }
+#new-circle div { display: flex; flex-wrap: wrap; gap: .75rem; }
+#new-circle button { flex: 1 1 7em; border: 2px solid var(--ink); padding: 8px; background: white; }
+#new-circle #keep-round { background: #196b46; color: white; }
+#new-circle #fresh-round { color: #7a1f3d; }
+#new-circle button:focus-visible { outline-color: #1f5fa8; }
+@media (prefers-reduced-motion:no-preference) and (forced-colors:none) {
+  .family:not(.vn-larger) #new-circle[open] { animation: fresh-circle .17s ease-out; }
+  @keyframes fresh-circle { from { opacity: .7; transform: translateY(6px); } }
+}
