@@ -116,3 +116,56 @@ export function ravenFlight(to) {
   if (to.pathname === '/roadmap.html') return 'Roadmap';
   return '';
 }
+
+// Labels come from the site's fixed vocabulary, never from a query string, fragment or the text of a link.
+/** @param {URL} to */
+export function destination(to) {
+  if (to.protocol !== 'https:') return '';
+  const ravenLabel = ravenFlight(to);
+  if (ravenLabel) return ravenLabel;
+  const host = to.hostname.replace(/^www\./, '');
+  if (to.port || to.username || to.password || to.search || !/^(?:malign\.(?:io|me|tech|shop)|shop\.malign\.(?:me|tech))$/.test(host)) return '';
+  if (/^\/(?:index\.html)?$/.test(to.pathname)) {
+    if (host === 'malign.io') return 'Pip on Mars';
+    if (host === 'malign.me') return 'Pip’s garden';
+    if (host === 'malign.tech') return 'Pip’s workshop';
+    return host === 'malign.shop' ? 'Pip’s shop' : 'Pip’s idea box';
+  }
+  if (/^\/hero(?:es|-[a-z-]+)\.html$/.test(to.pathname)) return 'Unsung Heroes';
+  if (/^\/muse(?:s|-[a-z-]+)\.html$/.test(to.pathname)) return 'The muses';
+  if (/^\/(?:kids|teens)-talk\.html$/.test(to.pathname)) return 'Pip’s talk corner';
+  switch (to.pathname) {
+    case '/family.html': return 'Balanced Family';
+    case '/music.html': return 'Music for SAUL';
+    case '/roadmap.html': return 'Pip’s journey';
+    case '/pip-books.html': return 'Pip’s little books';
+    case '/map.html': return 'Pip’s map';
+    case '/community.html': return 'Pip’s community';
+    default: return '';
+  }
+}
+
+// The painted stops on the flight path are a fixed legend. Keep the same symbol at both ends.
+/** @type {ReadonlyMap<string, string>} */
+const pictures = new Map([
+  ['Pip on Mars', '🪐'], ['Pip’s garden', '🌱'], ['Pip’s workshop', '🔧'],
+  ['Pip’s shop', '🛍️'], ['Pip’s idea box', '🛍️'], ['Pip’s bookshop', '📚'],
+  ['Pip’s journey', '🧭'], ['Pip’s map', '🗺️'], ['Pip’s community', '💬'],
+  ['Pip’s talk corner', '💬'], ['Unsung Heroes', '⭐'], ['The muses', '✨'],
+  ['Music for SAUL', '🎵'], ['Pip’s little books', '📚'], ['Balanced Family', '💞'],
+  ['Roadmap', '🧭'], ['Raven map', '🗺️'], ['About the author', '🪶'],
+]);
+
+/** @param {string} title */
+export function stopPicture(title) {
+  return pictures.get(title) || '✦';
+}
+
+// Walking between pages in the same book should use an ordinary, immediate link.
+// A change of book or site, or a trip to a different stop, is a flight.
+/** @param {URL} from @param {URL} to */
+export function sameBook(from, to) {
+  if (from.origin !== to.origin || from.pathname === to.pathname || to.search || to.username || to.password) return false;
+  const collections = [/^\/hero(?:es|-[a-z-]+)\.html$/, /^\/muse(?:s|-[a-z-]+)\.html$/];
+  return collections.some(book => book.test(from.pathname) && book.test(to.pathname));
+}

@@ -160,3 +160,16 @@
 }
 @keyframes h-shine { 0% { opacity: .25; } 45% { fill: var(--gold); filter: drop-shadow(0 0 3px #f5d547); } }
 @keyframes h-arrive { from { opacity: .55; transform: translateY(8px); } }
+
+/* Adjacent pages turn in the direction of their reader. Leave the bookends,
+   including the Previous and Next buttons, still under the hand. */
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .heroes.vn-read-next { --edge: 16px; }
+  .heroes.vn-read-prev { --edge: -16px; }
+  [dir=rtl] .heroes.vn-read-next { --edge: -16px; }
+  [dir=rtl] .heroes.vn-read-prev { --edge: 16px; }
+  .heroes:is(.vn-read-next,.vn-read-prev):not(.vn-larger) main > :is(.h-top,.h-profile,.h-dedication) {
+    animation: h-turn .19s cubic-bezier(.15,.55,.31,1);
+  }
+  @keyframes h-turn { from { opacity: .67; transform: translateX(var(--edge)); } }
+}

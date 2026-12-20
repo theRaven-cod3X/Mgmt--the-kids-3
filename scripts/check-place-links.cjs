@@ -53,10 +53,12 @@ async function fly(page, link, label, target) {
   await link.press('Enter');
   assert.ok(await page.locator('body.vn-warping').count());
   assert.equal(await page.locator('.vn-flight-name').textContent(), label);
-  await page.clock.runFor(360);
+  assert.equal(await page.locator('.vn-port-end').textContent(), { 'Raven map': '🗺️', 'About the author': '🪶' }[label]);
+  await page.clock.runFor(260);
   await page.waitForURL(target);
   assert.equal(page.url(), target);
   assert.equal(await page.locator('body').getAttribute('data-edition'), editions.get(new URL(target).hostname));
+  assert.equal(await page.evaluate(() => document.referrer), '', 'no flight referrer');
   await noAdultLinks(page);
 }
 
@@ -64,6 +66,42 @@ async function fly(page, link, label, target) {
 async function direct(page, link, target) {
   await Promise.all([page.waitForURL(target), link.press('Enter')]);
   assert.equal(page.url(), target);
+}
+
+async function readBook(page, book, first, second, age) {
+  const view = '#view-' + age;
+  const url = file => 'https://malign.io/' + file + '.html' + view;
+  await page.goto(url(book));
+  await direct(page, page.locator('.h-card[href*="' + first + '.html"]').first(), url(first));
+  assert.equal(await page.locator('body.vn-arriving').count(), 0);
+  // A chapter turn must complete immediately even on a paused clock.
+  await Promise.all([page.waitForURL(url(second)), page.keyboard.press('ArrowRight')]);
+  const animated = age !== 'seniors' && await page.evaluate(() => !!window.navigation?.activation?.from);
+  assert.equal(await page.locator('body.vn-read-next').count(), Number(animated));
+  assert.equal(await page.locator('body.vn-arriving').count(), 0);
+  await explore(page);
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('Escape');
+  assert.equal(page.url(), url(second), 'the drawer owns its arrow keys');
+  // Touch navigation must ignore pinching, interaction with controls and vertical scrolling.
+  const swipe = (selector, x, y, fingers) => page.locator(selector).first().evaluate((element, [x, y, fingers]) => {
+    const start = () => new Touch({ identifier: 1, target: element, clientX: 120, clientY: 120 });
+    const init = { bubbles: true, cancelable: true };
+    element.dispatchEvent(new TouchEvent('touchstart', { ...init, touches: Array.from({ length: fingers }, start) }));
+    const end = new Touch({ identifier: 1, target: element, clientX: x + 120, clientY: y + 120 });
+    element.dispatchEvent(new TouchEvent('touchend', { ...init, changedTouches: [end] }));
+  }, [x, y, fingers]);
+  await swipe('.h-prev', 110, 0, 1);
+  await swipe('main', 110, 0, 2);
+  await swipe('main', 100, -90, 1);
+  assert.equal(page.url(), url(second));
+  await Promise.all([page.waitForURL(url(first)), swipe('main', 110, 3, 1)]);
+  assert.equal(await page.locator('body.vn-read-prev').count(), Number(animated));
+  await page.goBack();
+  assert.equal(page.url(), url(second));
+  assert.equal(await page.locator('body.vn-arriving').count(), 0);
+  await page.reload();
+  assert.equal(await page.locator('body.vn-read-next,body.vn-read-prev,body.vn-arriving').count(), 0);
 }
 
 async function run() {
@@ -115,6 +153,36 @@ async function run() {
       }
     }
 
+    // A one-use origin picture must disappear. Back and refresh keep the
+    // display preference and the link to the garden without flying again.
+    await page.goto('https://malign.me/');
+    await page.clock.runFor(450);
+    await page.locator('.vn-music').press('Enter');
+    assert.equal(await page.locator('.vn-port-start').textContent(), '🌱');
+    assert.equal(await page.locator('.vn-port-end').textContent(), '🎵');
+    const landed = page.waitForURL(u => u.hostname === 'malign.io' && u.pathname === '/music.html');
+    await page.clock.runFor(260);
+    await landed;
+    await page.waitForURL('https://malign.io/music.html#view-kids');
+    assert.equal(await page.locator('.vn-flight-from').textContent(), 'From the garden');
+    assert.equal(await page.locator('.vn-port-start').textContent(), '🌱');
+    assert.equal(await page.locator('.vn-port-end').textContent(), '🎵');
+    assert.equal(await page.evaluate(() => document.referrer), '');
+    await page.keyboard.press('Tab');
+    assert.equal(await page.locator('body.vn-arriving').count(), 0);
+    await page.reload();
+    assert.equal(await page.locator('body.vn-arriving').count(), 0);
+    assert.equal(await href(page.locator('.vn-back')), 'https://malign.me/');
+    await page.goBack();
+    assert.equal(page.url(), 'https://malign.me/');
+    await page.locator('.vn-music').press('Enter');
+    await page.keyboard.press('Tab');
+    await page.clock.runFor(300);
+    assert.equal(page.url(), 'https://malign.me/', 'a second action cancels a pending flight');
+
+    await readBook(page, 'heroes', 'hero-tesla', 'hero-musk', 'kids');
+    await readBook(page, 'heroes', 'hero-tesla', 'hero-musk', 'seniors');
+    await readBook(page, 'muses', 'muse-conway', 'muse-ghost', 'teens');
     const music = 'https://malign.io/music.html';
     const common = 'https://raven.malign.io/';
     await page.goto(music);
@@ -144,7 +212,7 @@ async function run() {
       await direct(page, stop(page, 'Author'), base + 'author.html');
     }
     assert.deepEqual(errors, []);
-    console.log('Passed youth isolation, view changes, Raven destinations, preserved anchors, Escape, reduced motion and large print.');
+    console.log('Passed youth isolation, Raven destinations, page turns, swipe, history, private flights, anchors, Escape and calm reading.');
   } finally { await browser.close(); }
 }
 
