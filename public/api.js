@@ -2,6 +2,7 @@ import { pipTopic } from './pip-chat.js';
 import { API_URL } from './config.js';
 import { BADGES, isFacts } from './traits.js';
 import { MAX_LEVEL, sizes } from './life.js';
+import { RULES } from './governance.js';
 import { REPORT_REF, REPORT_STATUSES } from './reports.js';
 
 // What the server sends back, as server/server.js writes it. The checking goes both ways: the server checks
@@ -46,6 +47,7 @@ import { REPORT_REF, REPORT_STATUSES } from './reports.js';
  * @typedef {{ nonce: string, message: string, expiresAt: string }} DaoChallenge
  * @typedef {{ nonce: string, publicKey: string, signature: string }} DaoSigned
  * @typedef {{ address: string, handle: string, name: string | null, joinedAt: string }} DaoProfile
+ * @typedef {{ days: number, playDays: number | null }} DaoMembership
  * @typedef {{ id: string, facts: import('./traits.js').Facts, root: string | null, receipt?: { day: string, proof: string } }} SharedWorld
  * @typedef {{ sharedGames: number, correctPredictions: number, generations: number, badges: Record<string, number>,
  *   crypto: { linked: boolean, linkedGames: number, network: 'off-chain', minted: false } }} CollectionTotals
@@ -144,6 +146,10 @@ export const SHAPES = {
   nickname: (a) => isObject(a) && typeof a.ok === 'boolean' && textOrNull(a.name, 40) && textOrNull(a.token, 100) && textOrNull(a.suggestion, 40),
   challenge: (a) => isObject(a) && text(a.nonce, 64) && text(a.message, 800) && text(a.expiresAt, 40),
   daoChallenge: (a) => isObject(a) && typeof a.nonce === 'string' && TOKEN.test(a.nonce) && text(a.message, 800) && text(a.expiresAt, 40),
+  daoMembership: (a) => isObject(a) && Object.keys(a).length === 2 &&
+    typeof a.days === 'number' && count(a.days) && a.days <= RULES.maturityDays &&
+    (a.playDays === null || (typeof a.playDays === 'number' && count(a.playDays) && a.playDays <= RULES.maturityPlayDays &&
+      (a.days === RULES.maturityDays || a.playDays <= a.days + 2))), // A partial day can cross UTC midnight.
   profile: (a) => isObject(a) && Object.keys(a).length === 4 && text(a.address, 100) && text(a.handle, 40) &&
     (a.name === null || text(a.name, 40)) && text(a.joinedAt, 40),
   leaderboard: (a) => isObject(a) && Array.isArray(a.players) && a.players.length <= 100 && a.players.every((r) => isObject(r) && text(r.handle, 60) && count(r.wins) && count(r.games) && /** @type {number} */ (r.wins) <= /** @type {number} */ (r.games)),
@@ -182,18 +188,18 @@ function pipRequest(action, shape, data, session) {
 
 /** Keep both the timeout and cancellation on older installed browsers.
  * @template T
- * @param {'profile' | 'worlds'} part @param {string} session @param {AbortSignal} [signal]
- * @param {boolean} [receipts] @returns {Promise<T>} */
-async function collectionRead(part, session, signal, receipts = false) {
+ * @param {string} path @param {'gamingProfile'|'accountWorlds'|'daoMembership'} shape
+ * @param {string} session @param {AbortSignal} [signal] @param {string} [body]
+ * @returns {Promise<T>} */
+async function privateRead(path, shape, session, signal, body) {
   const request = new AbortController();
   const cancel = () => request.abort();
   if (signal?.aborted) cancel();
   signal?.addEventListener('abort', cancel, { once: true });
   const timer = setTimeout(cancel, 15000);
   try {
-    const path = '/account/' + part + (part === 'worlds' && receipts ? '?receipts=1' : '');
-    return await checked(call(path, { headers: bearer(session), credentials: 'omit', cache: 'no-store',
-      redirect: 'error', referrerPolicy: 'no-referrer', signal: request.signal }), part === 'profile' ? 'gamingProfile' : 'accountWorlds');
+    return await checked(call(path, { ...membership, headers: bearer(session), signal: request.signal,
+      ...(body ? { method: 'POST', body } : {}) }), shape);
   } finally {
     clearTimeout(timer);
     signal?.removeEventListener('abort', cancel);
@@ -246,9 +252,9 @@ export const api = {
   /** @type {(session: string) => Promise<Account>} */
   account: (session) => call('/account', { headers: bearer(session) }),
   /** @type {(session: string, signal?: AbortSignal) => Promise<CollectionTotals>} */
-  gamingProfile: (session, signal) => collectionRead('profile', session, signal),
+  gamingProfile: (session, signal) => privateRead('/account/profile', 'gamingProfile', session, signal),
   /** @type {(session: string, signal?: AbortSignal, receipts?: boolean) => Promise<{ worlds: SharedWorld[] }>} */
-  accountWorlds: (session, signal, receipts) => collectionRead('worlds', session, signal, receipts),
+  accountWorlds: (session, signal, receipts) => privateRead('/account/worlds' + (receipts ? '?receipts=1' : ''), 'accountWorlds', session, signal),
   // A copy of everything kept about the signed-in player, as one JSON file (GDPR Art. 15 and 20).
   /** @type {(session: string) => Promise<Record<string, unknown>>} */
   accountExport: (session) => call('/account/export', { headers: bearer(session) }),
@@ -276,6 +282,9 @@ export const api = {
   daoLeave: (address, signed, session) => call('/dao/profiles/' + encodeURIComponent(address), { ...membership, method: 'DELETE', headers: bearer(session), body: JSON.stringify(signed) }),
   /** @type {(address: string) => Promise<DaoProfile>} */
   daoProfile: (address) => checked(call('/dao/profiles/' + encodeURIComponent(address), membership), 'profile'),
+  /** @type {(session: string, address: string, signal?: AbortSignal) => Promise<DaoMembership>} */
+  daoMembership: (session, address, signal) => privateRead('/dao/membership', 'daoMembership', session, signal,
+    JSON.stringify({ adult: true, address })),
   /** @type {() => Promise<{ players: LeaderboardRow[] }>} */
   leaderboard: () => checked(call('/leaderboard'), 'leaderboard'),
   /** @type {() => Promise<{ id: string }>} */

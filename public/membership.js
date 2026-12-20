@@ -8,6 +8,9 @@ import { signMessage } from './wallet.js';
 
 // Keep consent and wallet messages legible in animal mode as well.
 export const MEMBERSHIP_WORDS = {
+  days: 'Membership days',
+  playDays: 'Days with shared wallet games (UTC)',
+  progress: 'Progress only. This does not grant a vote.',
   review: 'Review DAO membership',
   joining: 'Joining publishes your wallet address, public key, display name and join date.',
   account: 'Linking this wallet to your account is separate from sharing a game.',

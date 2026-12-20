@@ -1,8 +1,9 @@
 // The wallet drawer has a public lookup and a private, one-use review.
 // Looking up an address cannot prove ownership or link an account.
 import { el } from './elements.js';
-import { plain } from './i18n.js';
+import { baseLanguage, plain } from './i18n.js';
 import { api } from './api.js';
+import { RULES } from './governance.js';
 import { handbookText } from './handbook.js';
 import { MEMBERSHIP_WORDS as words, membershipRequest, publicationTarget } from './membership.js';
 
@@ -17,25 +18,59 @@ const control = (text, key, onclick, style = '') =>
   el('button', { type: 'button', class: 'btn ' + style, text, 'data-tip': tip(key), onclick });
 const destination = () => api.chainStatus().then(publicationTarget).catch(() => null);
 
-/** @param {{ address: string, provider: string, session?: string | null, nickname: string, nameToken: string,
+/** @param {{ address: string, provider: string, session?: string | null, sessionUntil?: string | null, nickname: string, nameToken: string,
  *   member?: Profile | null, ready: boolean, current: () => boolean, canSign: () => boolean,
  *   commit: (profile: Profile | null) => void, login: () => void, signal: AbortSignal }} options */
 export function membershipView(options) {
   const { address, provider, session, nickname, nameToken, ready, canSign, signal } = options;
   const member = el('p', { class: 'dao-member', role: 'status' });
+  const progress = el('div', { class: 'dao-progress', role: 'status', 'aria-atomic': 'true', hidden: true });
   const result = el('p', { class: 'soft dao-result', role: 'status', 'aria-atomic': 'true' });
   const check = control(plain(words.check), 'check', () => lookup(true));
   const summary = el('summary', { text: plain(words.review), 'data-tip': tip('review') });
   const body = el('div', { class: 'dao-body' });
   const review = /** @type {HTMLDetailsElement} */ (el('details', { class: 'dao-review' }, [summary, body]));
   const box = el('div', { class: 'dao' }, [
-    el('h3', { text: plain('The PIP the Bot LLM DAO') }), member,
+    el('h3', { text: plain('The PIP the Bot LLM DAO') }), member, progress,
     el('div', { class: 'actions' }, check), result, review,
   ]);
   let linked = options.member?.address === address ? options.member : null;
   let busy = false, uncertain = false, revision = 0;
   const active = () => !signal.aborted && box.isConnected && options.current();
   const open = () => active() && review.open && !box.closest('details:not([open])');
+  // Private counters live only in this open drawer. The server checks the
+  // session even for installed players without a local expiration date.
+  /** @type {AbortController | null} */
+  let reading = null;
+  const expires = options.sessionUntil ? Date.parse(options.sessionUntil) : Infinity;
+  const available = () => ready && linked && !uncertain && active() && Date.now() < expires &&
+    !box.closest('details:not([open])');
+  function clearProgress() {
+    reading?.abort();
+    reading = null;
+    progress.hidden = true;
+    progress.replaceChildren();
+  }
+  signal.addEventListener('abort', clearProgress, { once: true });
+  async function readProgress() {
+    if (!session || reading || busy || !available()) return;
+    const request = reading = new AbortController();
+    if (Number.isFinite(expires)) {
+      const timer = setTimeout(clearProgress, Math.min(2_147_483_647, expires - Date.now()));
+      request.signal.addEventListener('abort', () => clearTimeout(timer), { once: true });
+    }
+    const data = await api.daoMembership(session, address, request.signal).catch(() => null);
+    if (request.signal.aborted || !available()) return;
+    const number = new Intl.NumberFormat(baseLanguage());
+    /** @param {string} label @param {number | null} value @param {number} target */
+    const row = (label, value, target) => el('p', { class: 'small' }, [
+      plain(label) + ' ', el('bdi', { dir: 'ltr', class: 'dao-facts',
+        text: value === null ? '—' : number.format(value) + ' / ' + number.format(target) }),
+    ]);
+    progress.replaceChildren(row(words.days, data?.days ?? null, RULES.maturityDays),
+      row(words.playDays, data?.playDays ?? null, RULES.maturityPlayDays), line(plain(words.progress), 'soft small'));
+    progress.hidden = false;
+  }
   const describe = () => {
     member.textContent = linked ? plain('You are a member as {name}, since {date}.',
       { name: linked.name || linked.handle, date: linked.joinedAt.slice(0, 10) }) : '';
@@ -69,6 +104,7 @@ export function membershipView(options) {
     if (!profile || profile.joinedAt !== linked.joinedAt) linked = null;
     else if (linked.name !== profile.name || linked.handle !== profile.handle) linked = profile;
     else return;
+    if (!linked) clearProgress();
     options.commit(linked);
     describe();
   }
@@ -76,6 +112,7 @@ export function membershipView(options) {
   async function lookup(requested) {
     if (requested && (!active() || busy)) return;
     if (requested) {
+      clearProgress();
       closeReview();
       pending(true);
       result.textContent = '…';
@@ -85,6 +122,7 @@ export function membershipView(options) {
     if (turn !== revision || !active()) return;
     pending(false);
     if (profile === undefined) {
+      readProgress();
       if (requested) result.textContent = plain(uncertain ? words.unknown : words.lookupFailed);
       return;
     }
@@ -92,6 +130,7 @@ export function membershipView(options) {
     // A previous member leaving or rejoining elsewhere cancels local sharing.
     // A public read alone never attaches a wallet to this player.
     refreshLinked(profile);
+    readProgress();
     if (requested || !profile) result.textContent = profile
       ? plain(words.listed, { name: profile.name || profile.handle }) : plain(words.absent);
   }
@@ -163,6 +202,7 @@ export function membershipView(options) {
   async function perform(turn, leave, target, named, profile) {
     const shareName = !leave && !!nickname && !!nameToken && named.checked;
     const current = () => turn === revision && open() && (leave || shareName === named.checked);
+    clearProgress();
     pending(true);
     result.textContent = '…';
     if (!leave) {
@@ -196,6 +236,7 @@ export function membershipView(options) {
       result.textContent = plain(words.conflict);
     } else result.textContent = plain(uncertain ? words.unknown : words.unsigned);
     closeReview();
+    readProgress();
     (review.hidden || uncertain ? check : summary).focus();
   }
 
@@ -216,6 +257,8 @@ export function membershipView(options) {
   queueMicrotask(() => {
     const parent = box.closest('details');
     parent?.addEventListener('toggle', () => {
+      if (parent.open) readProgress();
+      else clearProgress();
       if (!parent.open && review.open) {
         if (busy) result.textContent = plain(uncertain ? words.unknown : words.unsigned);
         closeReview();

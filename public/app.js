@@ -3013,7 +3013,7 @@ function daoPanel(me) {
       me.cryptoReady === cryptoReady && me.nameToken === nameToken && publicIdentity(me).nickname === nickname;
   };
   const box = membershipView({
-    address, provider, session, member, nickname: nickname || '', nameToken: nameToken || '',
+    address, provider, session, sessionUntil: me.sessionUntil, member, nickname: nickname || '', nameToken: nameToken || '',
     ready: walletReady(me), signal: life.signal, current,
     canSign: () => !walletCustom && !!provider && availableWallets().some(w => w.id === provider),
     login: () => {
