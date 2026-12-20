@@ -139,7 +139,8 @@ export function mountPractice(host, { choose, create, home }, round = new Practi
   const header = element('header', 'practice-heading');
   header.append(element('h1', '', t('Practice')), element('p', 'soft', t('Nothing is saved.')));
   const picture = element('div', 'practice-picture');
-  const instruction = element('p', 'practice-instruction', t('Draw on the {n} by {n} square', { n: SIZE }));
+  const drawing = t('Draw on the {n} by {n} square', { n: SIZE });
+  const instruction = element('p', 'practice-instruction', drawing);
   instruction.id = 'practice-draw';
   const presets = element('div', 'practice-presets');
   presets.setAttribute('role', 'group');
@@ -266,6 +267,12 @@ export function mountPractice(host, { choose, create, home }, round = new Practi
     const { board: shown, gen } = round.frame;
     const finished = !!run?.done;
     const label = showOriginal ? before.textContent : after.textContent;
+    const phase = !run ? 'draw' : finished ? 'compare' : 'watch';
+    if (section.dataset.phase !== phase) section.dataset.phase = phase;
+    // The picture can only be edited before Play. Give the same board a new
+    // caption while it runs, without announcing each generation.
+    const caption = finished ? t('The board') + ' · ' + label : run ? t('The board') : drawing;
+    if (instruction.textContent !== caption) instruction.textContent = caption;
     board.setAttribute('aria-label', finished ? name + ' · ' + label : name);
     cells.forEach((cell, i) => {
       cell.disabled = !!run;
