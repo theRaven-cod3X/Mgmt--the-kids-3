@@ -33,9 +33,9 @@ async function check(browser, base, width) {
   const context = await browser.newContext({ viewport: { width, height: 844 }, reducedMotion: 'reduce', locale: 'en', serviceWorkers: 'block',
     hasTouch: width < 600, isMobile: width < 600 });
   const errors = [];
-  let empty = true, retry = true, detailReads = 0;
+  let empty = true, retry = true, detailReads = 0, pending;
   try {
-    await context.route('**/*', route => {
+    await context.route('**/*', async route => {
       const req = route.request(), url = new URL(req.url()), path = url.pathname;
       if (url.origin === base && req.method() === 'GET') {
         if (path === '/seed') return route.fulfill({ contentType: 'text/html', body: '<title>Fixture</title>' });
@@ -44,6 +44,7 @@ async function check(browser, base, width) {
           if (url.search !== (cursor ? '?paging=2&before=more' : '?paging=2')) errors.push('Unexpected gallery filters sent to the server');
           if (cursor && retry) { retry = false; return route.fulfill({ status: 503, json: {} }); }
           if (empty) return route.fulfill({ json: { mosaics: [], next: null } });
+          if (pending) await pending.promise;
           const rows = cursor ? online.slice(2) : online.slice(0, 2);
           return route.fulfill({ json: { mosaics: rows.map(({ end, ...row }) => row), next: cursor ? null : 'more' } });
         }
@@ -76,6 +77,21 @@ async function check(browser, base, width) {
       await view.locator('.picks.wide').waitFor();
     };
     const tile = row => view.locator('.tile-open[aria-label*="' + row.id + '"]');
+    // Keep an actual response in flight until the keyboard is on a tile. The
+    // locator resolves again after rendering, so replacing the node is fine.
+    const retainFocus = async (url, start, target, loaded) => {
+      pending = Promise.withResolvers();
+      try {
+        await Promise.all([page.waitForRequest(base + '/api/mosaics?paging=2' + url), start()]);
+        await target.focus();
+        assert.ok(await target.evaluate(node => node === document.activeElement));
+      } finally {
+        pending.resolve();
+        pending = null;
+      }
+      await loaded.waitFor();
+      assert.ok(await target.evaluate(node => node === document.activeElement), 'New gallery rows moved keyboard focus');
+    };
     const scope = key => view.locator('button[data-scope="' + key + '"]').click();
     const order = async expected => {
       const ids = await view.locator('.tile-open').evaluateAll(nodes => nodes.map(n => n.getAttribute('aria-label').match(/L-[A-Z2-9]{6}/)?.[0]));
@@ -130,9 +146,8 @@ async function check(browser, base, width) {
     await button('Make an account').waitFor();
 
     empty = false;
-    await visit('gallery');
     const [friend, sameName, anonymous, older] = online;
-    await tile(friend).waitFor();
+    await retainFocus('', () => visit('gallery'), tile(first.board), tile(friend));
     await order([friend, sameName, first.board]);
     await add.waitFor();
     assert.equal(await tile(second.board).count(), 0);
@@ -181,7 +196,10 @@ async function check(browser, base, width) {
     assert.deepEqual(await friends(), []);
     await visit('gallery');
     await tile(second.board).waitFor();
+    await tile(friend).waitFor();
     assert.equal(await tile(first.board).count(), 0);
+    const replay = view.locator('.tile-play[aria-label*="' + sameName.id + '"]');
+    await retainFocus('&before=more', () => button('Show more').press('Enter'), replay, tile(older));
     await scope('friends');
     await order([]);
     await visit('home');
@@ -193,7 +211,11 @@ async function check(browser, base, width) {
 
     // An invite cannot reveal a profile, fetch a game automatically or add a friend.
     const before = detailReads;
-    await page.goto(base + '/?invite=' + older.id + '#gallery');
+    await retainFocus('', async () => {
+      await page.goto(base + '/?invite=' + older.id + '#gallery');
+      await scope('friends');
+    }, view.locator('.gallery-hint button'), view.locator('[data-scope="all"] span', { hasText: '2' }));
+    await scope('all');
     await tile(friend).waitFor();
     const invitation = button('Game from an invitation');
     assert.equal(await invitation.count(), 0);
@@ -207,7 +229,7 @@ async function check(browser, base, width) {
     assert.equal(detailReads, before + 1);
     assert.deepEqual(await friends(), []);
     assert.deepEqual(errors, []);
-    console.log(width, 'passed. Guest practice, adult links, retry, sorting, private friends, profile handoff and invites.');
+    console.log(width, 'passed. Guest practice, adult links, keyboard focus, retry, sorting, private friends, profile handoff and invites.');
   } finally { await context.close(); }
 }
 
