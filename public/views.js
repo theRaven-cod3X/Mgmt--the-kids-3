@@ -1,6 +1,14 @@
 // Only presentation travels with a link. Never copy player IDs, invites or a fragment into another origin.
 import { SITES } from './config.js';
 
+// The books, authenticity guide and community are public adult pages. A
+// visitor following their support link may have no unlocked game profile.
+/** @param {boolean} large */
+export function adultHelpLinks(large) {
+  const view = large ? '?slow=1' : '';
+  return { life: './' + view, donate: 'support.html' + view };
+}
+
 /** @param {string} route @param {'kids' | 'teens'} age */
 export function youthDestination(route, age) {
   const home = SITES[age];
@@ -25,7 +33,7 @@ export function seniorLink(to, origin) {
   } else if (to.origin === origin) {
     // Change the reading link, never a printed code, existing query or signed destination.
     if (to.pathname === '/codes.html' && !to.search && !to.hash) to.search = '?slow=1';
-    if (/^\/(dao|office|project-guides)\.html$/.test(to.pathname) && !to.search) to.search = '?slow=1';
+    if (/^\/(dao|support|office|project-guides)\.html$/.test(to.pathname) && !to.search) to.search = '?slow=1';
     if (/^\/(forum|wiki)\.html$/.test(to.pathname)) {
       to.searchParams.set('slow', '1');
       if (!to.hash) to.hash = 'seniors';
@@ -50,7 +58,7 @@ export function flightDestination(from, to) {
   if (to.origin === from.origin && patron.test(from.pathname) && patron.test(to.pathname)) return false;
   if (to.origin === from.origin || to.origin === SITES.crypto || to.origin === 'https://www.gameoflife.digital') {
     return (from.origin !== to.origin || from.pathname !== to.pathname) &&
-      /^\/(?:(?:index|books|codes|community|dao|forum|wiki|patrons|patron-[a-z-]+|project-guides)\.html)?$/.test(to.pathname);
+      /^\/(?:(?:index|books|codes|community|dao|support|forum|wiki|patrons|patron-[a-z-]+|project-guides)\.html)?$/.test(to.pathname);
   }
   if (to.origin === SITES.wiki || to.origin === SITES.forum) return to.pathname === '/' || (to.origin === SITES.wiki && to.pathname === '/wiki/Charter');
   return flightSites.has(to.origin) && /^\/(?:[a-z0-9-]+\.html)?$/.test(to.pathname);
@@ -111,7 +119,7 @@ export function setupViews(arriving = true) {
   const mark = () => {
     for (const link of drawer.querySelectorAll('a[data-slow]')) {
       if (!(link instanceof HTMLAnchorElement)) continue;
-      link.hash = location.hash;
+      if (location.pathname !== '/support.html') link.hash = location.hash;
       if (link.dataset.slow === (slow ? '1' : '0')) link.setAttribute('aria-current', 'page');
       else link.removeAttribute('aria-current');
     }

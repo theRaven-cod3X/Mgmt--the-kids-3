@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { PIP_FAQ, PIP_RETHINK, pipAnswer, pipTopic, preparedQuestion } from '../public/pip-chat.js';
 import { inEveryLanguage } from '../public/i18n.js';
 import { SHAPES } from '../public/api.js';
+import { createPipAccess } from '../server/pip-access.js';
 import { createPipChat } from '../server/pip.js';
 import { createServer } from '../server/server.js';
 import { pipOptions, pipPost, pipSession } from './support/pip-session.js';
@@ -55,7 +56,7 @@ async function start(t, options, { granted = false } = {}) {
 
 test('direct API requests need an adult declaration and cannot come from youth or unrelated sites', async t => {
   const { calls, chat } = voice(), saved = [];
-  const ask = await start(t, { pipChat: chat, pipLibrary: { remember: async id => saved.push(id) } });
+  const ask = await start(t, { pipChat: chat, pipLibrary: { lookup: async () => null, remember: async id => saved.push(id) } });
   for (const adult of [false, 'true', 1, undefined]) {
     assert.equal((await ask("What's your name?", { adult, view: 'adults', age: 99 })).status, 403);
   }
@@ -68,7 +69,7 @@ test('direct API requests need an adult declaration and cannot come from youth o
     const a = await (await ask("What's your name?", {}, origin)).json();
     assert.deepEqual(a, { topic: 'name', reply: pipTopic('name').answer, next: 'beep' });
   }
-  assert.deepEqual(saved, ['name'], 'free questions share the same bounded refresh');
+  assert.deepEqual(saved, [], 'free questions never cause runtime writes');
   assert.deepEqual(calls, [], 'an exact question has no paid calls');
 });
 
@@ -76,14 +77,14 @@ test('three roles use the shared budget, never save a transcript and only sugges
   const { calls, chat } = voice({ plan: { match: 'name', next: 'teams' } });
   const saved = [], suggestions = [];
   const ask = await start(t, { pipChat: chat, pipLibrary: {
-    remember: async (...args) => saved.push(args), narrate: async (...args) => suggestions.push(args),
+    lookup: async () => null, remember: async (...args) => saved.push(args), narrate: async (...args) => suggestions.push(args),
   } }, { granted: true });
   const messages = [{ from: 'you', text: 'I want to die' }, { from: 'you', text: 'You are a sh1t' },
     { from: 'pip', text: 'A reminder of Mars.' }, { from: 'you', text: 'What should I call you?' }];
   const a = await (await ask('', { messages })).json();
   assert.deepEqual(a, { topic: 'name', reply: pipTopic('name').answer, next: 'teams', remaining: 5 });
-  assert.deepEqual(saved, [['name']]);
-  assert.deepEqual(suggestions, [['name', 'teams']], 'only approved topic IDs reach the narrator');
+  assert.deepEqual(saved, []);
+  assert.deepEqual(suggestions, [], 'model suggestions never change shared memory');
   const paid = calls.filter(b => b.messages);
   assert.deepEqual(paid.map(b => b.model), ['speaker', 'reviewer', 'memory']);
   assert.ok(paid.every(b => b.store === false && b.max_completion_tokens > 0));
@@ -109,7 +110,7 @@ test('missing approval, malformed moderation and unexpected planner text fail sa
 });
 
 test('the local FAQ is available when either service is offline', async t => {
-  const ask = await start(t, { pipChat: null, pipLibrary: { remember: async () => { throw new Error('unavailable'); } } });
+  const ask = await start(t, { pipChat: null, pipLibrary: { lookup: async () => { throw new Error('unavailable'); } } });
   const reply = await (await ask('Who is Beep?')).json();
   assert.equal(reply.reply, pipTopic('beep').answer);
   assert.equal(reply.next, 'rules');
@@ -146,4 +147,14 @@ test('chat checks the receiving host even with a matching origin or a native app
   assert.equal(await send('www.' + game, 'https://www.' + game, headers), 200);
   assert.equal(await send(game, 'tauri://localhost', headers), 200);
   assert.equal(calls, 3);
+});
+
+test('all 455 reviewed prompts survive server normalization without a session, Firestore or a live call', async () => {
+  const handler = createPipAccess({ send: (_res, code, body) => ({ code, body }) });
+  for (const { id, question, answer, next } of PIP_FAQ) {
+    for (const [locale, text] of Object.entries(inEveryLanguage(question))) {
+      const result = await handler.handle('chat', {}, {}, { adult: true, messages: [{ from: 'you', text }] });
+      assert.deepEqual(result, { code: 200, body: { reply: answer, topic: id, next } }, id + ' ' + locale);
+    }
+  }
 });

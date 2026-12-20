@@ -3,7 +3,7 @@
 // Every book is also an NFT (server/book-nfts.js): only for a grown-up with the book's access code and MetaMask, one per wallet,
 // as an original or as a branch of another NFT. An NFT's QR code opens this page at #nft=<token>, which shows its record.
 import { adultVisit } from './gate.js';
-import { setupViews } from './views.js';
+import { adultHelpLinks, setupViews } from './views.js';
 import { BOOKS, LANGUAGES, bookFilename } from './config.js';
 import { plain } from './i18n.js';
 import { languageLabel, matchReaderLocales, numberedQuiz, quizzes, readerLanguage, readerLanguageLink, readerLocale,
@@ -538,4 +538,4 @@ for (const link of document.querySelectorAll('a[data-slow]')) {
     link.href = url.href;
   }
 }
-mountHelp({ audience: 'adults', links: { life: document.documentElement.classList.contains('slow') ? './?slow=1' : './' } });
+mountHelp({ audience: 'adults', links: adultHelpLinks(document.documentElement.classList.contains('slow')) });

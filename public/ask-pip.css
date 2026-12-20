@@ -1,0 +1,107 @@
+/* Compact free questions for the inbox, floating chat and guest practice. */
+.ask-shelf {
+  width: 100%; min-width: 0; color: var(--ink); background: var(--paper);
+  border: 2px solid var(--sea); border-radius: 18px; text-align: start; overflow-wrap: anywhere;
+}
+.ask-title, .ask-topic {
+  display: flex; align-items: center; gap: .65rem; width: 100%; min-height: 48px;
+  list-style: none; line-height: 1.28; cursor: pointer; font-weight: 750;
+}
+.ask-title { padding: .5rem .85rem; color: var(--sea); }
+.ask-shelf summary::-webkit-details-marker { display: none; }
+.ask-no, .ask-mark, .ask-count {
+  flex: none; display: inline-grid; place-items: center;
+  font-variant-numeric: tabular-nums; background: var(--sand); color: var(--ink); border-radius: 50%;
+  font-size: .85em; font-weight: 900; inline-size: 1.9em; block-size: 1.9em;
+}
+.ask-mark {
+  color: #1e2a44; background: #ffda7c; border: 2px solid #1e2a44; transform: rotate(-9deg);
+  border-end-start-radius: 6px; font-size: .98em;
+}
+.ask-count { margin-inline-start: auto; }
+.ask-title::after, .ask-read summary::after {
+  content: ''; width: .45em; height: .45em; flex: none; border: solid currentColor; border-width: 0 2px 2px 0;
+  transform: translateY(-12%) rotate(45deg); margin-inline-end: .1rem;
+}
+.ask-read summary::after { margin-inline-start: auto; }
+.ask-shelf[open] > .ask-title::after, .ask-read[open] > summary::after { transform: translateY(12%) rotate(225deg); }
+.ask-index { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,16rem),1fr)); gap: .75rem; padding: 0 .65rem .65rem; }
+.ask-index h3 { font: inherit; font-size: .86em; font-weight: 800; color: var(--soft); margin: .25rem .4rem .4rem; }
+.ask-index section { display: grid; align-content: start; gap: 5px; min-width: 0; }
+.ask-topic {
+  color: inherit; border-radius: 12px; font: inherit; font-weight: 730; text-align: start;
+  border: 1px solid var(--line); background: var(--marble); padding: .5rem; scroll-margin-block: .4rem;
+}
+.ask-read[open] .ask-topic, .ask-topic:is(:hover,:focus-visible) { color: var(--sea); border-color: var(--sea); }
+.ask-shelf :focus-visible { outline: 3px solid var(--sea); outline-offset: 1px; border-radius: 11px; }
+.ask-read p { padding: .6rem .65rem; line-height: 1.55; margin: 0; }
+.practice-host > .ask-shelf { max-width: 58rem; margin: 0 auto 2rem; }
+.pipchat .ask-index { grid-template-columns: minmax(0, 1fr); overflow-y: auto; overscroll-behavior: contain; max-height: min(60dvh,25rem); }
+.pipchat:has(.ask-shelf[open]) > :is(.chat-list,.chat-balance,.chat-suggestion,.chat-note,.chat-form,.chat-links) { display: none; }
+.pipchat .chat-head { position: sticky; inset-block-start: -14px; background: var(--paper); z-index: 1; padding-block: 4px; }
+.pipchat .chat-note { color: var(--soft); font-size: .86rem; line-height: 1.35; }
+.pipchat .chat-all, .chat-page .chat-all, .chat-balance summary { min-height: 44px; align-content: center; }
+.pipchat .chat-all, .chat-page .chat-all { display: inline-flex; align-items: center; }
+.pipchat .chat-links { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 10px; margin: 0; }
+.pipchat .chat-form input { min-width: 0; }
+.pipchat { scroll-padding-block-start: 4.5rem; }
+.chat-page .ask-index { max-height: 48dvh; overflow-y: auto; }
+.slow .pipchat .chat-note { font-size: 1em; }
+@media (prefers-reduced-motion: no-preference) {
+  :root:not(.slow) .ask-shelf[open] > .ask-index,
+  :root:not(.slow) .ask-read[open] > p { animation: open-questions 170ms ease-out; }
+  @keyframes open-questions { from { opacity: .35; transform: translateY(-4px); } }
+}
+
+/* Keep the header and the shelf handle in one place as the book opens. */
+.pipchat { height: min(45rem, calc(100dvh - var(--hud-h, 120px) - 102px)); max-height: none; }
+.pipchat > .ask-shelf[open] { min-height: 0; flex: 1 1 0; display: flex; flex-direction: column; }
+.pipchat .ask-shelf[open]::details-content { min-height: 0; display: flex; flex-direction: column; }
+.pipchat .ask-shelf[open] .ask-index { min-height: 0; max-height: none; }
+.pipchat .ask-title { flex: none; }
+.pipchat .chat-balance { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: .35rem; }
+.pipchat .chat-balance > :is(details, p, .chat-today) { grid-column: 1 / -1; }
+.chat-balance > .chat-today {
+  display: flex; align-items: baseline; flex-wrap: wrap; gap: .15em .7em;
+  color: var(--ink); font-variant-numeric: tabular-nums;
+}
+.chat-today bdi { font-size: .88em; color: var(--soft); }
+.chat-today { line-height: 1.32; }
+.chat-balance > p { width: 100%; margin: 0; }
+@media (max-width: 480px), (max-height: 770px) {
+  .pipchat { height: min(46rem, calc(100dvh - 16px)); bottom: 8px; }
+}
+@media (max-height: 690px) {
+  .pipchat { gap: 6px; padding: 10px; }
+  .pipchat .chat-head { inset-block-start: -10px; }
+  .pipchat .chat-note { font-size: .82rem; }
+  .pipchat .chat-balance { font-size: .86rem; }
+  .pipchat .chat-links { font-size: .84rem; }
+}
+
+:root[data-theme="night"] .chat-list .msg.from-you { color: #102143; }
+@supports not selector(::details-content) {
+  .pipchat .ask-shelf[open] .ask-index { max-height: min(60dvh,25rem); }
+}
+
+.chat-list .ask-door {
+  display: inline-flex; gap: .55rem; align-items: center; min-height: 44px;
+  max-width: 100%; color: var(--sea); text-underline-offset: .2em;
+  font-weight: 780; overflow-wrap: anywhere;
+}
+[dir="rtl"] .ask-door span { transform: scaleX(-1); }
+.pipchat :is(.chat-list,.ask-index) { scroll-padding-block: .4rem; }
+.pipchat:has(.ask-shelf[open]) .chat-head { inset-block-start: 0; }
+@media (max-width: 440px), (max-height: 730px) {
+  .pipchat .chat-head { align-items: center; }
+  .pipchat .chat-form {
+    /* The privacy note comes before the input, even in large print. */
+    padding-block: 6px; border-block-start: 1px solid var(--line);
+  }
+  .pipchat { scroll-padding-block-end: .75rem; }
+  .pipchat .chat-list { min-block-size: clamp(9rem,25dvh,13.5rem); }
+}
+@media (max-height: 410px) {
+  .pipchat .chat-face, .pipchat .chat-title small { display: none; }
+  .pipchat > .ask-shelf[open] { min-height: 10rem; }
+}

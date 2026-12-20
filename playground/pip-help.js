@@ -92,7 +92,7 @@ export const ASKS = Object.freeze({
     Object.freeze({ key: 'worlds', title: 'Drawings and worlds', line: 'Play the Game of Life and share your worlds in the gallery.', to: 'life', cells: CELLS.worlds }),
     Object.freeze({ key: 'song', title: 'A song', line: 'Write me a song for the journey, and share it in the ideas corner.', to: 'talk', cells: CELLS.song }),
     Object.freeze({ key: 'code', title: 'Code', line: 'The game is open source: read it, fix something, suggest something.', to: 'repo', cells: CELLS.code }),
-    Object.freeze({ key: 'donate', title: 'A donation', line: 'Pip’s home, a coffee or a latte, on the game’s donate page.', to: 'donate', money: true, cells: CELLS.heart }),
+    Object.freeze({ key: 'donate', title: 'Buy Pip a Coffee', line: 'Share an idea, play together or explore optional gifts on the game’s donate page.', to: 'donate', money: true, cells: CELLS.heart }),
     Object.freeze({ key: 'node', title: 'Later: a node', line: 'When the DAO is ready, run a node for it. One day its nodes may train my own voice.', to: null, later: true, cells: CELLS.node }),
   ]),
 });

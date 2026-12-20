@@ -1666,7 +1666,6 @@ main#view.view-friends {
 #view.view-gallery .column > .kicker:first-child::before { content: "🖼️" / ""; }
 #view.view-leaderboard .column > .kicker:first-child::before { content: "🏆" / ""; }
 #view.view-invite .stage > .words > .kicker:first-child::before { content: "💌" / ""; }
-#view.view-donate .column > .kicker:first-child::before { content: "☕" / ""; }
 #view.view-about .column > .kicker:first-child::before { content: "🔒" / ""; }
 #view.view-language .column > .kicker:first-child::before { content: "🌍" / ""; }
 #view.view-players .stage > .words > .kicker:first-child::before { content: "🙂" / ""; }
@@ -1721,15 +1720,6 @@ html.calm *, html.calm *::before, html.calm *::after { animation-duration: 0.01m
 .unlocked .stamp { font-family: 'Fredoka', sans-serif; font-size: 20px; font-weight: 700; color: var(--sea); border: 3px solid var(--sea); border-radius: 10px; padding: 2px 12px; transform: rotate(-6deg); }
 @keyframes key-turn { from { transform: rotate(-90deg); } to { transform: rotate(0deg); } }
 @media (prefers-reduced-motion: reduce) { .unlocked .key-art svg { animation: none; } .key { transition: none; } }
-/* The Founder's fundraiser wallets on the Donate page */
-.wallet-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
-.wallet-list li { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 8px; }
-.wallet-list li .wallet-address { grid-column: 1 / -1; }
-.wallet-copy { display: grid; place-items: center; width: 44px; height: 44px; padding: 10px; border: 2px solid var(--ink); border-radius: 12px; background: var(--paper); color: var(--ink); cursor: pointer; }
-.wallet-copy svg { width: 20px; height: 20px; }
-.wallet-copy.done { border-color: var(--go); color: var(--go); }
-.wallet-copy:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
-.wallet-address { font-family: ui-monospace, Menlo, monospace; font-size: 12.5px; overflow-wrap: anywhere; background: var(--sand); padding: 2px 6px; border-radius: 6px; }
 
 /* "Or type the digits": a plain link-like button under the squares that opens the number keyboard */
 .digits-type { justify-self: start; min-height: 44px; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; font-weight: 800; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }

@@ -1,4 +1,5 @@
-import { t } from './i18n.js';
+import { plain, t } from './i18n.js';
+import { SUPPORT_WORDS } from './support-words.js';
 import { SITES } from './config.js';
 import { roadmapUrl } from './views.js';
 import { sound } from './sound.js';
@@ -36,7 +37,7 @@ export function locationLabel(route) {
     about: t('About'), hero: t('My hero'), friends: t('Unsung Heroes'), language: t('Language'), manual: t('The little book'),
     gallery: t('Gallery'), players: t('Your player'), credits: t('Credits'), finale: t('Credits'), settings: t('Settings'),
     leaderboard: t('Leaderboard'), howto: t('How to play'), games: t('Pip’s games'), invite: t('Invite'), inbox: t('Inbox'),
-    wallet: t('Wallet'), matters: t('Your answer'), stations: t('Pip’s twelve stations'), donate: t('Donate'),
+    wallet: t('Wallet'), matters: t('Your answer'), stations: t('Pip’s twelve stations'), donate: plain(SUPPORT_WORDS.pool),
     jury: t('Pip’s world jury'),
     you: t('Nickname and colour'), profiles: t('Players'), handbook: t('Help'), roadmap: t('Roadmap'),
   };
@@ -151,7 +152,9 @@ export function groupNavigation(nav, route, close) {
 export function trapTab(panel) {
   panel.onkeydown = (event) => {
     if (event.key !== 'Tab') return;
-    const visible = [...panel.querySelectorAll('a[href],summary,button:not(:disabled)')].filter(n => n.getClientRects().length);
+    const visible = [...panel.querySelectorAll('a[href],summary,button:enabled,input:enabled,select:enabled,textarea:enabled')]
+      .filter(n => n.getClientRects().length && !n.closest('[inert]') &&
+        (!n.closest('details:not([open])') || n.matches('details:not([open]) > summary')));
     const first = visible[0], last = visible.at(-1);
     const target = event.shiftKey && document.activeElement === first ? last :
       !event.shiftKey && document.activeElement === last ? first : null;

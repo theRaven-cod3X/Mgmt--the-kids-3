@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import { createServer } from '../server/server.js';
-import { seniorLink, youthDestination } from '../public/views.js';
+import { waysFor } from '../public/pip-help.js';
+import { adultHelpLinks, seniorLink, youthDestination } from '../public/views.js';
 
 const read = (file) => readFileSync(new URL('../public/' + file, import.meta.url), 'utf8');
 
@@ -22,10 +23,25 @@ test('changing audience inside the game keeps the topic without carrying player 
   assert.match(read('app.js'), /Object\.hasOwn\(pages, r\)/);
 });
 
+test('adult help opens the shareable Love Pool in the current view and every younger view stays local', () => {
+  for (const large of [true, false]) {
+    const links = adultHelpLinks(large);
+    const ways = audience => waysFor(audience, { links }).flatMap(group => group.ways);
+    const [gift] = ways('adults').filter(w => w.money);
+    assert.equal(gift.href, large ? 'support.html?slow=1' : 'support.html');
+    for (const age of ['kids', 'teens', 'everyone']) {
+      for (const way of ways(age)) {
+        assert.equal(!!way.money, false);
+        assert.doesNotMatch(String(way.href), /support\.html|#donate|gameoflife\.digital/);
+      }
+    }
+  }
+});
+
 test('larger view links preserve the destination on both game hosts and never rewrite downloads', () => {
   for (const origin of ['https://gameoflife.digital', 'https://www.gameoflife.digital']) {
     const link = (href) => seniorLink(new URL(href, origin), origin);
-    for (const path of ['/', '/community.html', '/dao.html', '/office.html', '/project-guides.html', '/books.html', '/patrons.html', '/patron-music.html']) {
+    for (const path of ['/', '/community.html', '/support.html', '/dao.html', '/office.html', '/project-guides.html', '/books.html', '/patrons.html', '/patron-music.html']) {
       assert.equal(link(path + '#part'), origin + path + '?slow=1#part');
     }
     for (const path of ['/forum.html', '/wiki.html']) {

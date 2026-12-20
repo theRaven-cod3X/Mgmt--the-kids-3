@@ -19,8 +19,11 @@ import { createPipCredits } from './pip-credits.js';
 export const PURSES = /** @type {const} */ (['voice', 'guardian']);
 // What each purse pays for. Money is counted in nano-dollars (a billionth of a US dollar), so every sum is exact.
 export const NANO = 1_000_000_000;
-export const DEFAULT_CAPS = Object.freeze({ voice: 20, guardian: 10 }); // US dollars a month: $30 in all, under €30
-export const MONTHLY_CAP_USD = 50; // Both purses together, including reservations. Settings can never lift this ceiling.
+// Provider limits are in USD. At up to €1.25 per USD including fees, these are
+// at most €20 for voice and €50 overall. Review rates and model prices separately.
+export const VOICE_CAP_USD = 16;
+export const MONTHLY_CAP_USD = 40;
+export const DEFAULT_CAPS = Object.freeze({ voice: VOICE_CAP_USD, guardian: 10 });
 // An NFT request the owner's chain has not minted within a year is erased: the wallet asks again if it still wants one.
 export const MINT_KEEP_DAYS = 365;
 // A branch of a branch of a branch…: at most this many generations from an original book NFT, the game's own 33.
@@ -179,7 +182,7 @@ export function createOffice({ dbPath, caps = {}, prices = PRICES, now = () => n
   }
   const capOf = /** @param {Purse} p */ (p) => {
     const usd = caps[p] === undefined ? DEFAULT_CAPS[p] : caps[p];
-    return Number.isFinite(usd) && usd > 0 ? Math.floor(Math.min(usd, MONTHLY_CAP_USD) * NANO) : 0;
+    return Number.isFinite(usd) && usd > 0 ? Math.floor(Math.min(usd, p === 'voice' ? VOICE_CAP_USD : MONTHLY_CAP_USD) * NANO) : 0;
   };
   const iso = () => now().toISOString();
   /** @param {string} month YYYY-MM */

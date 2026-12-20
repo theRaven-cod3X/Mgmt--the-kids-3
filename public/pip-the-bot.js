@@ -8,7 +8,7 @@ import { pipAnswer, pipTopic, preparedQuestion, PIP_CARE, PIP_RETHINK, PIP_UNKIN
 import { seasonWords } from './stations.js';
 import { pipWallet } from './wallet.js';
 
-/** @typedef {{ answer: string, next: string, resting?: string | null, suggestion?: Promise<string> }} Answer */
+/** @typedef {{ answer: string, next: string, resting?: string | null }} Answer */
 /** @param {unknown} error */
 const status = error => /** @type {import('./api.js').ApiError | null} */ (error)?.status;
 
@@ -21,7 +21,10 @@ export function createPipClient(player, current) {
   const open = () => current() && isAdult(player) && !!pin && player.pin === pin && player.session === session;
   const signed = () => open() && reusableSession(player)
     && (!player.sessionUntil || Date.parse(player.sessionUntil) > Date.now());
-  const ready = () => signed() && player.cryptoReady === true;
+  const ready = () => signed() && !expired;
+  const grantOffered = () => !!credits?.enabled && (credits.canGrant ?? !credits.active) &&
+    credits.day === new Date().toISOString().slice(0, 10);
+  const walletReady = () => ready() && player.cryptoReady === true && grantOffered();
   /** @type {import('./api.js').PipCredits | null} */
   let credits = null;
   /** @type {{ from: string, text: string }[]} */
@@ -30,17 +33,16 @@ export function createPipClient(player, current) {
 
   function state() {
     if (!signed() || expired) return 'sign-in';
-    if (!ready()) return 'quiz';
     if (checking) return 'checking';
     if (!credits?.enabled || credits.day !== new Date().toISOString().slice(0, 10)) return 'unavailable';
-    if (!credits.active) return 'verify';
+    if (!credits.active) return grantOffered() ? (player.cryptoReady ? 'verify' : 'quiz') : 'prepared';
     return credits.remaining > 0 ? 'active' : 'empty';
   }
 
   // Only an explicit click on a wallet button can start an ADR-036 proof.
   /** @param {string} [walletId] */
   async function refresh(walletId) {
-    if (!session || !ready() || checking || expired || (walletId && state() !== 'verify')) return;
+    if (!session || !ready() || checking || (walletId && (talking || !walletReady()))) return;
     checking = true;
     let waitingForWallet = false;
     notice = '';
@@ -51,15 +53,15 @@ export function createPipClient(player, current) {
         return;
       }
       waitingForWallet = true;
-      const wallet = await pipWallet(walletId, ready);
+      const wallet = await pipWallet(walletId, walletReady);
       waitingForWallet = false;
-      if (!ready() || !wallet) return;
+      if (!walletReady() || !wallet) return;
       const challenge = await api.pipChallenge(session, wallet.address);
-      if (!ready()) return;
+      if (!walletReady()) return;
       waitingForWallet = true;
       const proof = await wallet.prove(challenge);
       waitingForWallet = false;
-      if (!ready() || !proof) return;
+      if (!walletReady() || !proof) return;
       const balance = await api.pipGrant(session, proof);
       if (ready()) credits = balance;
     } catch (error) {
@@ -75,25 +77,31 @@ export function createPipClient(player, current) {
   /**
    * @param {string} text
    * @param {() => boolean} [stillHere] The player may erase the turn before the reply arrives.
+   * @param {string} [selected] Selected topic ID keeps animal-language homophones distinct.
    * @returns {Promise<Answer | null>}
    */
-  async function ask(text, stillHere = () => true) {
+  async function ask(text, stillHere = () => true, selected) {
     if (!open() || !stillHere() || talking) return null;
     text = text.replace(/\s+/gu, ' ').trim().slice(0, 500);
     if (!text) return null;
+    const button = pipTopic(selected);
+    if (button && text === t(button.question)) return { answer: t(button.answer), next: button.next };
     if (needsCare(text)) return { answer: t(PIP_CARE), next: 'rules' };
-    if (rudeText(text)) return { answer: t(PIP_UNKIND), next: 'rules' };
+    // A reviewed whole question can contain a perfectly ordinary word that the
+    // filter for free-form messages misreads in another language.
     const fixed = preparedQuestion(text, t);
-    if (fixed) {
-      // Show the published answer immediately. A narrator may later rotate just the
-      // next public button. Never send the player's spelling, history or session.
-      const suggestion = api.pipChat([{ from: 'you', text: fixed.question }], language())
-        .then(r => open() && stillHere() && r.topic === fixed.id && r.next && r.next !== fixed.id ? r.next : fixed.next)
-        .catch(() => fixed.next);
-      return { answer: t(fixed.answer), next: fixed.next, suggestion };
-    }
+    if (fixed) return { answer: t(fixed.answer), next: fixed.next };
+    if (rudeText(text)) return { answer: t(PIP_UNKIND), next: 'rules' };
 
     const local = () => ({ answer: t(pipAnswer(text), { season: seasonWords() }), next: 'rules' });
+    if (ready() && credits && credits.day < new Date().toISOString().slice(0, 10)) {
+      // Midnight may restore live access. A question composed with an empty
+      // or paused allowance must stay local until the new balance is shown.
+      const wasLive = credits.enabled && credits.active && credits.remaining > 0;
+      await refresh();
+      if (!open() || !stillHere()) return null;
+      if (!wasLive) return local();
+    }
     if (!session || state() !== 'active') return local();
     const turn = { from: 'you', text };
     talking = true;
@@ -103,6 +111,11 @@ export function createPipClient(player, current) {
       if (credits && r.remaining !== undefined) credits.remaining = r.remaining;
       else await refresh();
       if (!ready() || !stillHere()) return null;
+      // A shared pause or failed live service is different from an empty
+      // personal allowance. Keep later questions local until a fresh check.
+      if (credits && (r.voiceless || (r.reply === null && !r.moderated))) {
+        credits = { ...credits, enabled: false, canGrant: false };
+      }
       const topic = pipTopic(r.topic);
       const answer = r.moderated === 'care' ? t(PIP_CARE) : r.moderated === 'unkind' ? t(PIP_UNKIND)
         : r.fallback || r.reply === PIP_RETHINK ? t(PIP_RETHINK) : topic ? t(topic.answer) : r.reply;
@@ -115,9 +128,9 @@ export function createPipClient(player, current) {
       if (!ready() || !stillHere()) return null;
       if (status(error) === 401) expired = true;
       else await refresh();
-      return ready() && stillHere() ? local() : null;
+      return open() && stillHere() ? local() : null;
     } finally { talking = false; }
   }
 
-  return { ask, refresh, open, state, get remaining() { return credits?.remaining ?? 0; }, get notice() { return notice; } };
+  return { ask, refresh, open, state, get canGrant() { return ready() && grantOffered(); }, get remaining() { return credits?.remaining ?? 0; }, get notice() { return notice; } };
 }

@@ -12,6 +12,14 @@ export function adultOrigin(host) {
   return 'http://' + host.replace(/:80$/, '');
 }
 
+// These domains, including their shops, shortcuts and Raven editions,
+// have their own files in Caddy. None should ever fall through to the
+// adult app, even for an initial page load without an Origin header.
+/** @param {string | undefined} host */
+export function separatePipSite(host) {
+  return !!host && /(?:^|\.)malign\.(?:me|tech|io|shop)\.?(?::\d+)?$/i.test(host);
+}
+
 const privateRoutes = new Set(['account', 'app', 'human', 'session', 'players', 'player-ids', 'nickname', 'pip']);
 const protectedWrites = new Set(['mosaics', 'dao', 'books']);
 
@@ -22,7 +30,7 @@ const protectedWrites = new Set(['mosaics', 'dao', 'books']);
 export function adultSurface(req, parts) {
   const route = parts[1];
   const read = req.method === 'GET' || req.method === 'HEAD';
-  const restricted = privateRoutes.has(route) || (route === 'dao' && (parts[2] === 'challenge' || parts[2] === 'v1')) ||
+  const restricted = privateRoutes.has(route) || (route === 'dao' && (parts[2] === 'challenge' || parts[2] === 'v1' || parts[2] === 'wallets')) ||
     (route === 'oidc' && (parts[2] === 'preview' || parts[2] === 'authorize')) ||
     (!read && protectedWrites.has(route));
   if (!restricted) return true;

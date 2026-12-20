@@ -19,20 +19,23 @@ function temporaryDatabase(t) {
   return path.join(dir, 'office.db');
 }
 
-test('two servers, both purses and every role share $50 including outstanding calls, then reset at UTC midnight', async (t) => {
+test('two servers, both purses and every role share $40 including outstanding calls, then reset at UTC midnight', async (t) => {
   let day = 1;
   const settings = { dbPath: temporaryDatabase(t), now: () => new Date(Date.UTC(2026, 11, day)), prices, caps: { voice: 40, guardian: 40 } };
   const a = createOffice(settings), b = createOffice(settings);
   try {
-    for (; day <= 12; day++) {
-      for (const role of ['chat', 'chat-check', 'chat-memory', 'upload-check']) {
+    assert.equal(a.capOf('voice'), 16 * NANO);
+    assert.equal(b.capOf('guardian'), 40 * NANO);
+    let last;
+    for (; day <= 13; day++) {
+      const voiceRole = ['chat', 'chat-check', 'chat-memory'][day % 3];
+      for (const role of [voiceRole, 'upload-check', 'upload-check']) {
         const ticket = a.purse.open(role === 'upload-check' ? 'guardian' : 'voice', { ...dollar, purpose: role });
         assert.ok(ticket.ok);
         a.purse.close(ticket, paid);
+        last = ticket;
       }
     }
-    const last = a.purse.open('guardian', dollar);
-    a.purse.close(last, paid);
     a.purse.close(last, { outcome: 'error' }); // Late duplicate must not credit the month.
     assert.equal(b.purse.status('voice').left, NANO);
     const body = { model: 'fixture', max_completion_tokens: 1, messages: ['private-sentinel', ''] };
@@ -43,7 +46,7 @@ test('two servers, both purses and every role share $50 including outstanding ca
       return Response.json({ usage: paid.usage });
     } });
     const running = call(a)('chat/completions', body, 1000, purpose);
-    assert.deepEqual(b.usage.summary().combined, { cap: 50 * NANO, spent: 49 * NANO, held: NANO, left: 0 });
+    assert.deepEqual(b.usage.summary().combined, { cap: 40 * NANO, spent: 39 * NANO, held: NANO, left: 0 });
     assert.equal(b.purse.status('guardian').dayLeft, 0);
     const other = call(b);
     const refused = other('chat/completions', body, 1000, { purse: 'guardian', purpose: 'upload-check' });
@@ -51,11 +54,11 @@ test('two servers, both purses and every role share $50 including outstanding ca
     await running;
     await assert.rejects(other('moderations', { model: 'omni-moderation-latest' }, 1000, purpose), OutOfMoney);
     assert.equal(requests, 1);
-    assert.equal(b.usage.summary().combined.spent, 50 * NANO);
+    assert.equal(b.usage.summary().combined.spent, 40 * NANO);
     assert.doesNotMatch(JSON.stringify(b.usage.calls()), /private-sentinel/);
     day = 32;
-    assert.equal(b.usage.summary().combined.left, 50 * NANO);
-    assert.equal(a.purse.status('voice').left, 40 * NANO);
+    assert.equal(b.usage.summary().combined.left, 40 * NANO);
+    assert.equal(a.purse.status('voice').left, 16 * NANO);
     assert.ok(a.purse.open('guardian', dollar).ok);
   } finally { a.close(); b.close(); }
 });
@@ -68,7 +71,7 @@ test('restart charges a pending call once, and late settlement cannot free or do
   const b = createOffice({ dbPath, prices });
   try {
     a.purse.close(pending, paid);
-    assert.deepEqual(b.usage.summary().combined, { cap: 50 * NANO, spent: NANO, held: 0, left: 49 * NANO });
+    assert.deepEqual(b.usage.summary().combined, { cap: 40 * NANO, spent: NANO, held: 0, left: 39 * NANO });
     const db = new DatabaseSync(dbPath);
     try {
       db.exec('UPDATE purse_months SET held = -1');
@@ -89,7 +92,7 @@ test('malformed rates, unsafe arithmetic or invalid caps never permit a paid req
   }
   const office = createOffice({ dbPath: ':memory:', prices, caps: { guardian: NaN } });
   try {
-    assert.equal(office.capOf('voice'), 20 * NANO);
+    assert.equal(office.capOf('voice'), 16 * NANO);
     assert.equal(office.capOf('guardian'), 0);
     for (const patch of [{ bodyBytes: -1 }, { images: NaN }, { maxOutput: 0 }, { maxOutput: Number.MAX_SAFE_INTEGER }]) {
       assert.deepEqual(office.purse.open('voice', { ...dollar, ...patch }), { ok: false, why: 'price', until: null });

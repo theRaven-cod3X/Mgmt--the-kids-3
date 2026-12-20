@@ -24,7 +24,7 @@ export const HANDBOOK = [
       { key: 'nav.discover', icon: '🧭', name: 'Discover', text: 'How to play' },
       { key: 'nav.credits', icon: '🎬', name: 'Credits', text: 'Watch the film or read the credits at your own pace.' },
       { key: 'nav.invite', icon: '💌', name: 'Invite', text: 'A link to send to a friend, so they can play too.' },
-      { key: 'nav.donate', icon: '🎁', name: 'Donate', text: 'For grown-ups: ways to help the game grow.' },
+      { key: 'nav.donate', icon: '☕', name: 'Buy Pip a Coffee', text: 'For grown-ups: ways to help the game grow.' },
       { key: 'nav.about', icon: 'ℹ️', name: 'About', text: 'What the game keeps about you (very little) and the rules it follows.' },
       { key: 'nav.dao', icon: '✦', name: 'DAO', text: 'The PIP the Bot LLM DAO' },
       { key: 'nav.community', icon: '🏛️', name: 'Community', text: 'The forum and the guide, for adults: talk about the game, and read the Charter of the DAO. Until they open, a demo of both explains the project.' },

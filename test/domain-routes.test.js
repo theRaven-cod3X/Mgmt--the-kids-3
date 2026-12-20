@@ -52,8 +52,7 @@ test('age and shop links reach the right final page through real Caddy and Node'
   assert.equal(snippet.status, 0, snippet.stderr);
   assert.ok(snippet.stdout.startsWith('\n# Raven'));
   assert.ok(generated.stdout.includes(snippet.stdout));
-  const probe = listener(), edge = await port(probe);
-  await new Promise(resolve => probe.close(resolve));
+  let edge;
   // Only test the stock community redirects. No installation, PHP, Docker or live service.
   mkdirSync(join(temp,'current'));
   writeFileSync(join(temp,'current','index.html'), '<title>Wiki test</title>');
@@ -63,14 +62,12 @@ test('age and shop links reach the right final page through real Caddy and Node'
     'render_wiki_caddy wiki.gameoflife.digital "$2" "$2/no-socket" 1'
   ].join('; '), 'community', String(game.address().port), temp]);
   assert.equal(community.status,0,community.stderr);
-  const config = generated.stdout.replace('\n{\n', '\n{\n\tadmin off\n\tauto_https off\n')
+  const config = () => generated.stdout.replace('\n{\n', '\n{\n\tadmin off\n\tauto_https off\n')
     .replace('import /etc/caddy/community.d/*.caddy', community.stdout).replaceAll('/opt/game/current', root)
     .replaceAll('/var/lib/game-library/published', temp)
     .replace(/^([a-z0-9., -]+) \{$/gm, (_, names) =>
       names.split(', ').map(name => 'http://' + name + ':' + edge).join(', ') + ' {\n\tbind 127.0.0.1');
   const file = join(temp, 'Caddyfile');
-  writeFileSync(file, config);
-  proxy = spawn('caddy', ['run', '--config', file], { cwd: temp, env: { PATH: process.env.PATH, HOME: temp }, stdio: 'ignore' });
 
   // Even the second hop uses the loopback socket. Never fetch a remote Location.
   const send = (url, method = 'GET') => new Promise((resolve, reject) => {
@@ -83,9 +80,32 @@ test('age and shop links reach the right final page through real Caddy and Node'
     req.end();
   });
   const landing = new URL('https://malign.io/');
-  for (let tries = 0; ; tries++) {
-    try { await send(landing); break; }
-    catch (error) { if (tries > 100 || proxy.exitCode !== null) throw error; await pause(40); }
+  // Other test workers start servers too. Reserve our port until the config
+  // is complete. Retry only an explicit port collision in the handoff to Caddy.
+  ready: for (let attempt = 0; ; attempt++) {
+    const probe = listener();
+    edge = await port(probe);
+    try { writeFileSync(file, config()); }
+    finally { await new Promise(resolve => probe.close(resolve)); }
+    proxy = spawn('caddy', ['run', '--config', file], {
+      cwd: temp, env: { PATH: process.env.PATH, HOME: temp }, stdio: ['ignore', 'ignore', 'pipe'],
+    });
+    let busy = false;
+    proxy.stderr.setEncoding('utf8').on('data', chunk => { if (chunk.includes('address already in use')) busy = true; });
+    for (let tries = 0; ; tries++) {
+      if (proxy.exitCode !== null) {
+        if (busy && attempt < 2) continue ready;
+        assert.fail('Caddy stopped before the local routing check, exit code ' + proxy.exitCode);
+      }
+      try {
+        const response = await send(landing);
+        if (response.statusCode === 200 && response.body.equals(readFileSync(join(root, 'crossroads', 'index.html')))) break ready;
+        assert.fail('Unexpected landing page on the local Caddy port.');
+      } catch (error) {
+        if (tries > 100 || error.code !== 'ECONNREFUSED') throw error;
+        await pause(40);
+      }
+    }
   }
   let journeys = 0;
   async function check(host, page, expected, method = 'GET') {
@@ -172,11 +192,21 @@ test('age and shop links reach the right final page through real Caddy and Node'
   }
   for (const host of ['malign.me', 'www.malign.me', 'malign.tech', 'www.malign.tech', 'shop.malign.me', 'shop.malign.tech']) {
     for (const path of ['catalogue.html', 'dao.html', 'project-guides.html', 'project-guides.js', 'wallet.html',
-      'api/pip/chat', 'api/postcards', 'missing.html']) {
+      'api/pip/chat', 'api/pip/love-pool', 'api/pip/openbank', 'api/dao/wallets', 'api/config', 'support.html',
+      'support.js', 'support-gifts.js', 'firebase-access.html', 'api/postcards', 'missing.html']) {
       const result = await send(new URL('https://' + host + '/' + path + '?slow=1'));
       assert.equal(result.statusCode, 404, host + '/' + path);
       assert.equal(result.headers.location, undefined);
     }
+  }
+  for (const host of ['gameoflife.digital', 'www.gameoflife.digital']) {
+    const page = await send(new URL('https://' + host + '/support.html'));
+    assert.equal(page.statusCode, 200);
+    assert.deepEqual(page.body, readFileSync(join(root, 'public', 'support.html')));
+    const status = await send(new URL('https://' + host + '/api/pip/love-pool'));
+    assert.equal(status.statusCode, 200);
+    assert.equal(status.headers['cache-control'], 'no-store');
+    assert.equal(JSON.parse(status.body).maxVoiceUsd, 16);
   }
   for (const host of ['malign.me', 'malign.tech', 'malign.io', 'malign.shop', 'gameoflife.digital']) {
     await check(host, 'raven', 'https://raven.' + host + '/');

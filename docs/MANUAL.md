@@ -399,14 +399,24 @@ The commentary request excludes the drawings, nickname, wallet address and free 
 
 **Optional live questions for adults**
 
-- Prepared questions are free. To ask new questions, use your existing adult sign-in and prove a Neutron testnet wallet in the game. A confirmed grant of one test dukát unlocks five new handbook answers that UTC day. Unused answers expire at midnight UTC. The signature sends no funds. Refusals, failures and prepared answers use none of the five.
-- The server receives your public address and signature. After verification, the configured testnet service receives the address. Transfers are public and permanent. The server keeps keyed daily references to your account, wallet and grant with an answer count until the day ends. Deleting your account breaks the account link and leaves anti-replay references until rollover. A public transfer cannot be erased.
+- Browse 13 prepared questions in practice, the chat or the inbox. Tapping or typing a reviewed question uses the answer on this device. This is free, even without an account or a connection.
+- New questions require a signed-in adult. Each UTC day allows up to three successful live answers with a verified Firebase account or one with another registered account. Operators can lower these limits. Refusals, failures and prepared answers use none. Unused answers expire at midnight UTC.
+- Optional Neutron `pion-1` testnet verification raises the limit to **five in total**. If you have used two, you have three left. Signing sends no funds. Only this option sends your public address and signature to the game. The testnet service receives the address after verification. The public transfer is permanent.
+- The server counts answers under a different keyed account code each day. A grant adds daily wallet and transfer codes. The ledger contains no email, login ID, question or reply. Account deletion removes the account link and count. Only the grant safeguards against duplicate claims remain until rollover.
 - The game session, grant and wallet proof stay out of the model calls and Pip's shared memory. Your local inbox can be cleared in the game.
+
+**Buy Pip a Coffee and Pip’s Love Pool, adults only**
+
+- Open the support screen or visit [the standalone page](https://gameoflife.digital/support.html). The standalone page asks you to confirm you are 18 or over on each visit. It needs no account. A shared link carries no profile details.
+- The page asks for the month, availability, remaining capacity in broad bands, spending limits and public running costs. Choose **Refresh** to check again. Prices awaiting verification are marked. The shared monthly voice limit of USD 16 is included in the USD 40 limit for all AI. The EUR 20 and EUR 50 targets assume at most EUR 1.25 per USD including fees. Your answers do not depend on giving.
+- Ideas, playing together and sharing the game are welcome. Optional gifts buy no replies, dukáty, votes or game advantages. The allocation remains 20% for trees and 80% for the founder, who can pay shared costs from that share.
+- Opening the optional section checks available methods. Wallet transfers are public and permanent. A bank may show your legal name and that of the beneficiary. OpenBank stays disabled until private setup and independent privacy review. If enabled, a separate choice requests the public transfer details. The game never collects bank logins or processes payments.
+
 
 **Sent to an AI service, only when you write to Pip the Bot**
 
 - For open questions, up to twelve lines from the current chat (500 characters per line), and your language go through the game server to OpenAI. Pip’s local name stays on the device. Pip’s reply is moderated and independently reviewed. A third call can match a prepared question and suggest the next one. Your inbox stays on your device. The game server stores no conversation.
-- A prepared question uses fixed words and needs no OpenAI call. The game may save the approved English question, answer and next-question ID in a separate EU Firebase database. It receives no visitor messages, names or identifiers. Children and teens can open local questions without sending anything.
+- A prepared question uses fixed words and needs no OpenAI call. Open **Free questions** in the chat, practice or the adult support page. If a day ends while the chat shows no live turns, the first message after midnight stays local while Pip checks the new allowance. An authorized operator may seed the approved English catalogue into a separate EU Firebase database. The game reads it only at startup. It receives no visitor messages, names, identifiers or model suggestions. Children and teens can open local questions without sending anything.
 - Before anything leaves the device, a message with unkind words is answered by Pip right there, and so is one that sounds like someone needs help, with a reminder to talk to someone they trust or call 112
 
 **Sent to an AI service, to check a public nickname**
@@ -1024,7 +1034,7 @@ The game's licence is the **AI GPL**, a first draft written for this project and
 
 ## Pip's voice
 
-Pip the Bot speaks through ChatGPT for now, says so, and every reply is checked twice before anyone reads it. The defaults are $20 for voice, review and memory and $10 for the guardian. Both share a $50 UTC monthly ceiling in the game’s OpenAI ledger. Postcard uploads stay disabled. His persona, the checks, the money, the guardian and the forum's other voice are in [docs/PIP.md](PIP.md).
+Pip the Bot speaks through ChatGPT for now, says so, and every reply is checked twice before anyone reads it. Voice, review and memory share at most USD 16 and the guardian defaults to USD 10. Both share a USD 40 UTC monthly ceiling in the game’s OpenAI ledger. Postcard uploads stay disabled. His persona, the checks, the money, the guardian and the forum's other voice are in [docs/PIP.md](PIP.md).
 
 ## The back office
 

@@ -5,9 +5,14 @@ import { isDeepStrictEqual } from 'node:util';
 import { PIP_FAQ } from '../public/pip-chat.js';
 import { createFirestoreClient } from './firestore-rest.js';
 
-const ids = new Set(['name', 'beep', 'rules', 'teams', 'life']);
+const ids = new Set(['name', 'beep', 'rules', 'teams', 'life', 'practice', 'worlds', 'dao', 'privacy', 'firebase', 'books', 'pool', 'support']);
 const entries = new Map(PIP_FAQ.filter(({ id }) => ids.has(id)).map(({ id, question, answer, next }) =>
   [id, Object.freeze({ id, question, answer, next })]));
+
+if (entries.size !== ids.size || PIP_FAQ.length !== ids.size ||
+    [...entries.values()].some(entry => entry.next === entry.id || !ids.has(entry.next))) {
+  throw new Error('Review the approved Pip topics and links before use.');
+}
 
 // Only the operator's seed command uses these four additional entries. The talk corners still serve
 // their answers locally. Keep separate IDs so the next question stays within the same talk corner.
@@ -54,52 +59,8 @@ export async function createPipLibrary(client, expectedDatabase) {
     }
   }
 
-  // At most five promises, shared across simultaneous requests. Retry only after a failure.
-  /** @type {Map<string, Promise<void>>} */
-  const saved = new Map();
-  /** @param {string} id */
-  async function remember(id) {
-    const entry = entries.get(id);
-    if (!entry) return;
-    if (!saved.has(id)) {
-      const path = `faq/${entry.id}`;
-      saved.set(id, client.get(path).then(doc => {
-        // Public questions may fill a missing record, never overwrite edits or a concurrent seed.
-        if (doc === null) return client.commit([{ path, set: { schema: 1, ...entry }, exists: false }]);
-      }).catch(() => {
-        saved.delete(id);
-        throw new Error('Pip memory could not save the FAQ.');
-      }));
-    }
-    return saved.get(id);
-  }
-
-  // The narrator can rotate a single suggestion per adult topic. Only these IDs can cross
-  // the database boundary. The original answers and the separate talk corners never change.
-  /** @param {string} id */
-  async function suggest(id) {
-    if (!entries.has(id)) return null;
-    try {
-      const doc = await client.get(`suggestions/${id}`);
-      const next = doc?.data?.next;
-      if (typeof next !== 'string' || next === id || !entries.has(next)) return null;
-      return isDeepStrictEqual(doc, { id, data: { schema: 1, id, next } }) ? next : null;
-    } catch {
-      throw new Error('Pip memory could not read the suggestion.');
-    }
-  }
-
-  /** @param {string} id @param {string} next */
-  async function narrate(id, next) {
-    if (!entries.has(id) || !entries.has(next) || id === next) return;
-    if (await suggest(id) === next) return;
-    try {
-      await client.commit([{ path: `suggestions/${id}`, set: { schema: 1, id, next } }]);
-    } catch {
-      throw new Error('Pip memory could not save the suggestion.');
-    }
-  }
-
+  // No runtime write method. Only the operator command below can create reviewed
+  // documents, on the pinned database. Older suggestion documents are ignored.
   // Stop the whole seed on a mismatched record. Stage only missing entries
   // and create them atomically, guarded even when another operator wins a race after the reads.
   async function missingEntries() {
@@ -126,7 +87,7 @@ export async function createPipLibrary(client, expectedDatabase) {
     if ((await missingEntries()).length) throw new Error('FAQ verification after creation failed.');
     return { missing: 0, created: missing.length };
   }
-  return { lookup, remember, suggest, narrate, seed };
+  return { lookup, seed };
 }
 
 /** @param {string} file @param {string} projectId @param {string | undefined} gameFile */

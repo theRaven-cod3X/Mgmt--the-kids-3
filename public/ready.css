@@ -188,9 +188,5 @@
 .view-about .actions { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(150px,100%),1fr)); }
 .view-about .actions .btn { padding: 8px 10px; white-space: normal; min-width: 0; }
 .view-about .privacy-contact a { overflow-wrap: anywhere; text-underline-offset: .17em; }
-#view.view-donate .options { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 16px; }
-.view-donate .option { border-radius: 20px; padding: clamp(16px,2vw,24px); }
-.view-donate .option .btn { min-height: 48px; white-space: normal; height: auto; padding: 8px; }
-@media (max-width: 840px) { #view.view-donate .options { grid-template-columns: repeat(2,minmax(0,1fr)); } }
-@media (max-width: 540px) { #view.view-donate .options { grid-template-columns: minmax(0,1fr); } }
+
 .slow #view.view-leaderboard .tabs .person, .slow #view .station :is(.station-challenge,.station-pip,.station-world,.station-return) { font-size: 1.1rem; }

@@ -30,8 +30,8 @@ Pip is not a language model of his own yet. In the game's chat, ChatGPT speaks f
 - **He says he is an AI.** The chat panel says so before anyone writes (*Pip speaks through ChatGPT for now…*), Pip says it in his first answer, and whenever he is asked (the AI Act, Art. 50).
 - **No advice.** No medical, mental-health, legal or financial advice; never a doctor or a therapist. To someone in distress he answers gently and points to a person they trust, 112, or a local crisis line.
 - **The second check.** Every reply Pip writes, in the chat and after a game, is read once more before anyone sees it: a separate ChatGPT call, as a reviewer, answers in strict JSON (`{"safe", "correct", "reason"}`) whether it is right about the game and safe for a child to read. OpenAI's moderation still reads the player's words and Pip's. Without two yeses, or if the check fails or takes longer than 8 seconds, a fixed safe line goes out instead (`PIP_RETHINK` in `public/pip-chat.js`); after a game, the browser keeps Pip's built-in lines.
-- **Costs.** Prepared questions use no model calls. Pip’s voice, the reviewer and the optional question planner share the voice budget with other game AI calls. The default is USD 20 each month and the guardian has USD 10. All requests made through `server/openai.js` share a USD 50 UTC monthly ceiling including reservations. The ledger in `server/office.js` reserves estimated maximum cost before a call, settles reported usage and keeps the reservation as spent on timeouts. Unknown prices block calls. Verify current prices, daily limits and [operator settings](../deploy/PIP.md#bound-spending-and-verify) before use.
-- **When the money is spent,** Pip says so once, in his own words, with the day his voice comes back (`PIP_VOICELESS` in `public/pip-chat.js`): *"Please give me back my voice! I chattered so much that the money for ChatGPT to talk for me is all used up. On Earth even words cost coins, who knew?…"*. Funny, never a plea for money. Then he answers with his built-in words.
+- **Costs.** Prepared questions use no model calls. Pip’s voice, review and optional question planner share at most USD 16 per UTC month with the other voice calls. The guardian defaults to USD 10. All requests made through `server/openai.js` share a USD 40 UTC monthly ceiling, including reservations. The ledger in `server/office.js` reserves estimated maximum cost before a call, settles reported usage and keeps the reservation as spent on timeouts. Unknown prices block calls. Verify current prices, daily limits and [operator settings](../deploy/PIP.md#bound-spending-and-verify) before use.
+- **When the pool rests**, the wallet offer closes. If a live turn reaches the spending limit, Pip names the day his voice can return once per pause. He might say *“My ChatGPT voice is off duty until {date}. My prepared answers are wide awake!”* Prepared questions stay free. A retry checks the service again without submitting what the player asked during the pause.
 - **Settings.** `OPENAI_API_KEY` and `OPENAI_MODEL` switch Pip's voice on. The second check uses OpenAI's Structured Outputs, so the model must support them (`PIP_REVIEW_MODEL` can name a different model for the check). A model without them makes every chat answer the fixed safe line.
 
 ## Pip the Bot is coming
@@ -39,16 +39,18 @@ Pip is not a language model of his own yet. In the game's chat, ChatGPT speaks f
 Pip’s garden and workshop include a few questions with answers on the page itself. Opening a question
 sends nothing. Both work with scripts turned off. There is no chat input or visitor memory on youth sites.
 
-In the adult game, the chat and inbox show one optional question at a time. The visitor can choose it,
-write something else or leave. Pip never sends a follow-up on his own. “What’s your name?” always
-gets the same answer in the selected language. The [five prepared questions](../public/pip-chat.js)
-cover Pip, Beep, how to play, teams and the rules of Life. The browser recognizes each translated
-prompt. The same answers work offline. To refresh suggestions it can send the prepared English
-question and language without a session or the device name.
+Adults can browse [13 prepared questions](../public/pip-chat.js) in practice, chat and the inbox.
+The topics include Pip and Beep, rules, teams, worlds, privacy, books, Firebase sign-in, the DAO
+and the Love Pool. Tapping or typing a reviewed question uses the local answer in the chosen
+language. It sends nothing, costs nothing and offers a next question. The player decides whether
+to continue. Pip never starts a follow-up on his own.
 
-Open questions require a signed-in adult and a linked wallet with a confirmed grant of one test
-dukát. That unlocks five new handbook answers for the UTC day. Prepared answers, failures and
-refusals use none. The [operator guide](../deploy/PIP.md) explains the testnet check and privacy limits.
+New questions require an unlocked, signed-in adult. A session verified through Firebase has up to
+three successful live answers per UTC day. Other registered adults have one. An optional verified
+Neutron `pion-1` test grant raises that day’s **total** to five. A player with two used has three
+left. Prepared answers, failures and refusals use none. See the [operator guide](../deploy/PIP.md)
+for lower configuration limits, replay protection and privacy.
+
 
 For open questions the server calls the OpenAI API in three roles. They share the existing voice budget.
 
@@ -63,13 +65,23 @@ For open questions the server calls the OpenAI API in three roles. They share th
    The server accepts only catalog IDs. A failed or unaffordable third call keeps the reviewed answer
    and offers a built-in suggestion. Both optional model names default to the speaker.
 
-Only the approved English entries can be copied to the private Firebase database. On first use per
-process, the server can fill missing adult `faq/{id}` records. The operator seeds the full catalogue.
-The narrator can update one `suggestions/{id}` pointer per adult topic using approved IDs alone. No visitor text, generated drafts, identifiers, per-visitor histories or
-usage counts go to Firebase. A database edit cannot change what Pip says. New topics and translations
-need code review. [VPS setup](../deploy/HOSTINGER.md#optional-shared-memory-in-firebase) is independent
-of both the player database and the book bucket. Invalid configuration or an unverifiable EU location
-blocks startup when enabled. Leave the three database settings unset to run without Firebase.
+Only an authorized operator can seed the reviewed English records into the private EU `pip-memory`
+database. There are 17 records, including four youth reference copies. The server reads only the
+13 adult entries at startup, uses only exact editorial matches and can answer from local files.
+The planner chooses a next topic for the current response only. No chat, identifier, model choice
+or draft goes into the database. Leave the memory settings unset for local operation.
+[Setup](../deploy/HOSTINGER.md#optional-shared-memory-in-firebase) is independent of the player
+database and book bucket. Invalid configuration or an unverifiable EU location blocks startup.
+
+## Pip’s Love Pool
+
+Adults can open **Buy Pip a Coffee** in the game or [visit the standalone page](https://gameoflife.digital/support.html).
+Sharing an idea, playing together and sending a friend the game are welcome. Optional gifts follow
+the published 20% for trees and 80% for the founder. The founder may pay for hosting and live
+answers from that share. Support can keep the shared service running within the limits. It buys
+no replies, dukáty, votes, priorities or advantages. The monthly pool display shows broad
+capacity bands and verified expenses only. Refresh asks for the aggregate again without sending an account or opening gift details. [Operator checklist](../deploy/PIP.md#verify-running-costs).
+
 
 ## The guardian: kids' pictures and films
 
