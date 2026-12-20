@@ -71,8 +71,12 @@ test('Roadmap goes straight to Raven, distinct from Map, Project map, and the of
   assert.match(game, /roadmap: 'manual'/);
   assert.match(game, /roadmap: 'road'/);
   for (const area of ['setting-links', 'guides', 'games-films']) {
-    const row = game.split("class: '" + area + "'")[1].split(']),')[0];
-    assert.match(row, /roadmapLink\(/, area);
+    const source = area === 'guides' ? read('public/arrival.js') : game;
+    const row = source.split("class: '" + area + "'")[1].split(/\n\s*\]\)[,;]/)[0];
+    if (area === 'guides') {
+      assert.match(source, /const road = roadmapLink\('how'\)/);
+      assert.match(row, /\broad,/);
+    } else assert.match(row, /roadmapLink\(/, area);
   }
   assert.match(game, /roadmap\.href = roadmapUrl\(slow\)/);
 });

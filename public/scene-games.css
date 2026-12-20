@@ -14,46 +14,8 @@
 }
 .scene-badge svg { display: block; width: 76%; }
 
-/* A game is a detour. The film controls and the way past a game stay distinct. */
-.film-route {
-  margin-block: 14px 10px; display: grid; align-items: stretch;
-  grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 12px;
-}
-.film .film-game {
-  display: flex; align-items: center; justify-content: center; gap: .75em; padding: 9px;
-  background: #214f43; border-color: #9ce8ca; box-shadow: inset 0 1px 5px #fff2;
-}
-.film .film-game:hover { background: #28614e; }
-.film-game-label { display: grid; min-width: 0; gap: .16em; text-align: start; }
-.film-game-label strong { color: #fffcf4; font-weight: 850; }
-.film-game-label span { font-size: .9em; font-weight: 550; color: #c3f5e3; }
-.film-game .scene-badge { width: 2.75em; }
-.film .film-route .film-next { background: #343360; border-color: #a7a5de; color: #fff9e6; }
-.film .film-next::after, .scene-next::after { content: ' →' / ''; }
-[dir=rtl] :is(.film .film-next,.scene-next)::after { content: ' ←' / ''; }
-.film-later { color: #d3d5ee; font-size: .88em; line-height: 1.38; text-wrap: balance; }
-.cinema .film-actions { margin: 8px auto 0; justify-content: center; }
-.cinema .film-actions button { min-height: 44px; font-size: .94em; background: transparent; padding: .38em; flex: 0 1 11em; }
-.cinema .film-actions button.film-replay { order: 0; }
-@media (min-width: 780px) {
-  .cinema .film-route { margin-inline: auto; max-width: 44rem; }
-  .cinema .film-pane { margin-block: clamp(12px,2.4dvh,26px); }
-  #view .film:not(.film-paused) .film-copy { max-height: 40dvh; }
-}
-@media (max-width: 620px) {
-  #intro .film-copy { min-height: 6.4em; }
-  .film-route { gap: 7px; grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); }
-  .film .film-game { gap: .55em; justify-content: flex-start; }
-  .film-game .scene-badge { width: 2.36em; }
-  .film-route button { padding: .5em; }
-  .film .film-route .film-next::after { content: none; }
-  .cinema .film-actions button { flex: 1 1 24%; }
-  .cinema .film-actions button.film-replay { font-size: 0; flex: 0 0 50px; }
-  #view .film:not(.film-paused) .film-copy { height: max(8em,17dvh); }
-}
-@media (max-width: 350px) {
-  .film .film-game .scene-badge { display: none; }
-}
+.scene-next::after { content: ' →' / ''; }
+[dir=rtl] .scene-next::after { content: ' ←' / ''; }
 
 /* One featured world. The seven numbered games below it share their art with the film. */
 main#view.view-games { padding: 0; scrollbar-gutter: auto; }

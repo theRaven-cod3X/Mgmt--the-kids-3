@@ -6,9 +6,20 @@ const { chromium } = require('playwright');
 async function arrival(page, base) {
   await page.goto(base);
   assert.equal(await page.locator('#intro .film-sound').getAttribute('aria-pressed'), 'false');
+  assert.equal(await page.locator('.film-steps .film-step').count(), 5);
+  assert.equal(await page.locator('.film-steps .now').count(), 1);
+  assert.equal(await page.locator('.film-next').getAttribute('aria-description'), 'Pip the Bot is coming.');
   await page.locator('#intro .film-exit').click();
   await page.locator('.first-language .language-continue').click();
   await page.locator('#tour-title:focus').waitFor();
+  // In calm mode the very first measurement must use Home's padding, even
+  // if the language screen was narrower a frame earlier.
+  const play = await page.locator('.home-sky .btn.go').boundingBox();
+  const ring = await page.locator('.tour-ring').boundingBox();
+  assert.ok(play && ring && ring.x < play.x && ring.y < play.y &&
+    ring.x + ring.width > play.x + play.width && ring.y + ring.height > play.y + play.height);
+  assert.equal(await page.locator('.home-scenery .fa-city').count(), 1);
+  assert.equal(await page.locator('.guides a[href]').count(), 6);
   await page.keyboard.press('Escape');
   await page.locator('.home-tour').click();
   const { width, height } = page.viewportSize();
@@ -22,7 +33,13 @@ async function arrival(page, base) {
   assert.equal(await page.evaluate(() => localStorage.getItem('gol.toured')), null, 'drawing guide remains available');
   await page.reload();
   await page.locator('.home-again').waitFor();
+  assert.equal(await page.locator('.home-scenery .fa-window').count() > 0, true);
   assert.equal(await page.locator('.tour-card, #intro:not([hidden])').count(), 0);
+  await page.locator('.home-players button').first().click();
+  await page.locator('.empty-chooser .btn').click();
+  await page.locator('.view-practice #year').waitFor();
+  await page.goBack();
+  await page.locator('.view-home').waitFor();
 
   await page.locator('.guides a[href="#credits"]').click();
   await page.locator('.film-exit').click();

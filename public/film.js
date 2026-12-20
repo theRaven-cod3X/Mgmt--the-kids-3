@@ -3,6 +3,7 @@ import { CREDITS, PIP_FRIENDS, LANGUAGES } from './config.js';
 import { baseLanguage, inEveryLanguage, t, plain } from './i18n.js';
 import { handbookText } from './handbook.js';
 import { gameForShot, gameBadge, openSceneGame } from './scene-games.js';
+import { journey } from './journey.js';
 import { filmArt } from './film-art.js';
 import { createFilmScore } from './film-score.js';
 import { sound } from './sound.js';
@@ -105,10 +106,7 @@ export function mountFilm(host, kind, calm, leave, complete = leave) {
   narration.setAttribute('role', 'status');
   narration.setAttribute('aria-live', 'polite');
   narration.setAttribute('aria-atomic', 'false');
-  const steps = element('div', 'film-steps');
-  steps.setAttribute('aria-hidden', 'true');
-  const bars = list.map(() => element('span', 'film-step'));
-  steps.append(...bars);
+  const trail = journey('film', list.length);
   const actions = element('div', 'film-actions');
   // Keep the destination visible even if a visitor reads just one credit.
   const heroes = control('heroes', t('Unsung Heroes'), () => finish());
@@ -190,7 +188,7 @@ export function mountFilm(host, kind, calm, leave, complete = leave) {
   extra.className = 'film-script';
   extra.append(element('summary', '', t('After the credits')), element('p', '', 'Pip  ·  ' + t('There is always a next generation.')), element('p', '', 'Beep  ·  ' + t('I bet the other way.')));
   extra.addEventListener('toggle', () => { if (extra.open) freeze(); });
-  main.append(top, error, pane, steps, route,
+  main.append(top, error, pane, trail.element, route,
     element('p', 'film-later', t('Play now or find these games later in Pip’s games.')), actions);
   if (!opening) main.append(heroes);
   main.append(script, narration);
@@ -214,7 +212,7 @@ export function mountFilm(host, kind, calm, leave, complete = leave) {
     if (!running || scope.signal.aborted) return;
     if (choosing) { frame = requestAnimationFrame(tick); return; }
     const progress = (performance.now() - since + elapsed) / (list[index].seconds * 1000);
-    bars[index].style.setProperty('--played', String(Math.min(progress, 1)));
+    trail.play(progress);
     // Give each name time on screen. Touch, wheel, keyboard and reduced motion leave scrolling to the reader.
     if (!opening && copy.scrollHeight > copy.clientHeight) {
       copy.scrollTop = Math.max(0, Math.min(1, (progress - .15) / .7)) * (copy.scrollHeight - copy.clientHeight);
@@ -237,6 +235,7 @@ export function mountFilm(host, kind, calm, leave, complete = leave) {
     cancelAnimationFrame(frame);
     const announce = !advance && title.textContent;
     if (!advance) freeze();
+    main.dataset.way = at < index ? 'back' : 'forward';
     index = at; elapsed = 0;
     const chapter = list[index];
     count.textContent = (index + 1) + ' / ' + list.length;
@@ -246,8 +245,9 @@ export function mountFilm(host, kind, calm, leave, complete = leave) {
     picture.innerHTML = filmArt(chapter.shot);
     if (!calm && !media.matches && title.textContent && copy.animate) {
       copy.getAnimations().forEach(animation => animation.cancel());
-      copy.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }],
-        { duration: 330, easing: 'ease-out' });
+      const offset = main.dataset.way === 'back' ? -9 : 9;
+      copy.animate([{ opacity: .56, transform: `translateY(${offset}px)` }, { opacity: 1, transform: 'none' }],
+        { duration: 210, easing: 'ease-out' });
     }
     title.textContent = chapter.title;
     narration.textContent = announce ? [chapter.title, ...chapter.lines].join(' · ') : '';
@@ -266,7 +266,7 @@ export function mountFilm(host, kind, calm, leave, complete = leave) {
       }
       lines.append(voices);
     }
-    bars.forEach((bar, i) => bar.style.setProperty('--played', i < index || (!advance && i === index) ? '1' : '0'));
+    trail.show(index, advance);
     jumps.forEach((jump, i) => {
       if (i === index) jump.setAttribute('aria-current', 'step');
       else jump.removeAttribute('aria-current');
@@ -274,6 +274,10 @@ export function mountFilm(host, kind, calm, leave, complete = leave) {
     prev.disabled = index === 0;
     heroes.hidden = index === last;
     next.textContent = next.dataset.tip = index < last ? t('Next scene') : opening ? t('Continue') : t('Unsung Heroes');
+    if (index < last) {
+      next.dataset.tip += ' · ' + list[index + 1].title;
+      next.setAttribute('aria-description', list[index + 1].title);
+    } else next.removeAttribute('aria-description');
     paintGame();
     extra.hidden = index !== last;
     if (extra.hidden) extra.open = false;
