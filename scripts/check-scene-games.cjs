@@ -84,7 +84,15 @@ async function shelf(page, base) {
   await page.locator('.gear').click();
   await page.locator('#nav a[href="#games"]').click();
   await page.locator('.scene-card').first().waitFor();
-  assert.deepEqual(await page.locator('.scene-card').evaluateAll(cards => cards.map(c => c.dataset.game)), [...games, 'life']);
+  assert.deepEqual(await page.locator('.scene-card').evaluateAll(cards => cards.map(c => c.dataset.game)), ['life', ...games]);
+  const life = page.locator('.scene-card[data-game=life]');
+  assert.equal(await life.locator('.scene-frame').count(), 5);
+  assert.equal(await life.locator('.scene-go').textContent(), 'Play');
+  await life.hover();
+  assert.ok(await life.locator('.scene-frame').evaluateAll(frames => frames.every(f =>
+    getComputedStyle(f).animationName === 'none')), 'the reduced-motion preview stays still');
+  assert.equal(await page.locator('.scene-heading').isVisible(), true);
+  assert.ok(await page.locator('.scene-shelf').evaluate(el => el.scrollWidth <= el.clientWidth + 1), 'game shelf fits');
   const storage = () => page.evaluate(() => JSON.stringify([localStorage, sessionStorage]));
   const before = await storage();
   for (const [index, id] of games.entries()) {
@@ -93,6 +101,9 @@ async function shelf(page, base) {
     await card.click();
     await dialog.locator('.scene-board button').first().waitFor();
     assert.equal(await dialog.getAttribute('data-game'), id);
+    assert.equal(await dialog.locator('.scene-number').textContent(), 'Game ' + (index + 1) + ' / ' + games.length);
+    assert.deepEqual(await dialog.locator('.scene-trail span').evaluateAll(stops =>
+      stops.map(s => s.classList.contains('scene-current'))), games.map(game => game === id));
     assert.ok(await dialog.evaluate(el => el.scrollWidth <= el.clientWidth + 1), id + ' fits on a phone');
     await solve(dialog, id);
     await dialog.locator('.scene-replay').click();
@@ -103,16 +114,26 @@ async function shelf(page, base) {
     }
     await dialog.locator(id === 'pairs' ? '.scene-next' : '.scene-back').click();
     await dialog.waitFor({ state: 'hidden' });
+    assert.equal(await card.evaluate(node => node === document.activeElement), true, 'focus returns to the game card');
   }
   assert.equal(await page.locator('.scene-card.is-done').count(), games.length);
   assert.ok(before === await storage(), 'no answers or activity saved');
   assert.equal((await page.context().cookies()).length, 0);
-  await page.locator('.scene-card[data-game=life]').click();
+  await life.press('Enter');
   await page.locator('.view-practice #year').waitFor();
   assert.equal(await page.locator('.practice-board').count(), 0, 'side games cannot unlock the adult round');
 }
 
 async function timed(page, base) {
+  await page.goto(base + '#games');
+  const life = page.locator('.scene-card[data-game=life]');
+  await life.hover();
+  // Each hovered frame follows the previous one, with a single board visible at a time.
+  await page.waitForFunction(() => document.querySelectorAll('.scene-frame').length === 5 &&
+    [...document.querySelectorAll('.scene-frame')].map(f => getComputedStyle(f).opacity).join('') === '00001');
+  await page.mouse.move(0, 0);
+  assert.equal(await life.locator('.scene-frame').evaluateAll(frames =>
+    frames.map(f => getComputedStyle(f).opacity).join('')), '10000');
   await page.clock.install();
   await page.goto(base + '#credits');
   await page.locator('.film-game').click();
