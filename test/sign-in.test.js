@@ -2,7 +2,7 @@
 // wiki's sign-in (OpenID Connect). No outside service is called.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createHash, createPublicKey, generateKeyPairSync, randomBytes, verify } from 'node:crypto';
+import { createHash, createHmac, createPublicKey, generateKeyPairSync, randomBytes, verify } from 'node:crypto';
 import { createServer } from '../server/server.js';
 import { createSqliteStore } from '../server/storage/sqlite.js';
 import { addressOf, personalHash, publicKeyFor, signHash } from '../server/eth.js';
@@ -133,7 +133,16 @@ test('the forum and the wiki sign in through the game: a code, a signed ID token
     assert.equal((await t.call('GET', `/oidc/client?client_id=forum&redirect_uri=${encodeURIComponent(FORUM.redirects[0])}`)).body.host, 'forum.gameoflife.digital');
     const player = (await t.call('POST', '/account/password', { name: 'Kind.Owl', password: 'a long secret 42', create: true })).body;
     const ask = (client, extra = {}) => ({ client_id: client.id, redirect_uri: client.redirects[0], response_type: 'code', scope: 'openid profile email', state: 's1', nonce: 'n1', ...extra });
-    assert.equal((await t.call('POST', '/oidc/authorize', ask(FORUM))).status, 401, 'signed in to the game first');
+    for (const route of ['/oidc/preview', '/oidc/authorize']) {
+      assert.equal((await t.call('POST', route, ask(FORUM))).status, 401, 'signed in to the game first');
+      assert.equal((await t.call('POST', route, ask(FORUM, { redirect_uri: WIKI.redirects[0] }), player.session)).status, 400);
+      for (const age of [{ adult: false }, { ageGroup: '16-17' }, { under16: true, parentalConsent: true }]) {
+        assert.equal((await t.call('POST', route, ask(FORUM, age), player.session)).status, 403);
+      }
+    }
+    const preview = (await t.call('POST', '/oidc/preview', ask(FORUM, { adult: true }), player.session)).body;
+    assert.deepEqual(Object.keys(preview), ['alias'], 'preview offers no authorization, contact or membership information');
+    assert.match(preview.alias, /^Forum[0-9a-f]{15}$/);
     const verifier = randomBytes(32).toString('base64url'), challenge = createHash('sha256').update(verifier).digest('base64url');
     const a = await t.call('POST', '/oidc/authorize', ask(FORUM, { code_challenge: challenge, code_challenge_method: 'S256' }), player.session);
     const back = new URL(a.body.redirect);
@@ -158,17 +167,22 @@ test('the forum and the wiki sign in through the game: a code, a signed ID token
     assert.equal(claims.iss, 'https://gameoflife.digital');
     assert.equal(claims.aud, 'forum');
     assert.equal(claims.nonce, 'n1');
-    assert.match(claims.preferred_username, /^[A-Za-z]+_\d{1,6}_\d{6}$/);
+    assert.equal(claims.preferred_username, preview.alias);
+    assert.equal(claims.name, preview.alias);
     assert.match(claims.email, /^[0-9a-f]{20}@users\.gameoflife\.digital$/, 'an address that is not real');
     assert.equal((await token({ grant_type: 'authorization_code', code: code3, redirect_uri: FORUM.redirects[0], code_verifier: verifier }, basic(FORUM))).status, 400, 'a code works once');
     const info = await (await fetch(`${t.base}/oidc/userinfo`, { headers: { authorization: `Bearer ${ok.access_token}` } })).json();
-    assert.equal(info.sub, claims.sub);
+    assert.deepEqual(info, { sub: claims.sub, preferred_username: preview.alias, name: preview.alias, email: claims.email, email_verified: true, groups: [] });
     // The wiki, by client_secret_post and without PKCE: the same player is another number there.
     const w = await t.call('POST', '/oidc/authorize', ask(WIKI), player.session);
     const wiki = await (await token({ grant_type: 'authorization_code', code: new URL(w.body.redirect).searchParams.get('code'), redirect_uri: WIKI.redirects[0], client_id: 'wiki', client_secret: WIKI.secret })).json();
     const wikiClaims = JSON.parse(Buffer.from(wiki.id_token.split('.')[1], 'base64url'));
     assert.notEqual(wikiClaims.sub, claims.sub, 'the forum and the wiki cannot match their records by it');
-    assert.equal(wikiClaims.preferred_username, claims.preferred_username);
+    assert.notEqual(wikiClaims.email, claims.email);
+    assert.notEqual(wikiClaims.preferred_username, claims.preferred_username);
+    assert.match(wikiClaims.preferred_username, /^Wiki[0-9a-f]{15}$/);
+    assert.equal(wikiClaims.name, wikiClaims.preferred_username);
+    assert.deepEqual((await t.call('POST', '/oidc/preview', ask(WIKI), player.session)).body, { alias: wikiClaims.preferred_username });
     // A code for the forum is no good to the wiki.
     const f2 = await t.call('POST', '/oidc/authorize', ask(FORUM), player.session);
     assert.equal((await token({ grant_type: 'authorization_code', code: new URL(f2.body.redirect).searchParams.get('code'), redirect_uri: WIKI.redirects[0] }, basic(WIKI))).status, 400);
@@ -184,16 +198,17 @@ test('a DAO member is shown as one to the forum and the wiki only when they tick
   const t = await start({ store });
   try {
     const player = (await t.call('POST', '/account/password', { name: 'Dao.Owl', password: 'a long secret 42', create: true })).body;
-    const ask = (extra = {}) => ({ client_id: FORUM.id, redirect_uri: FORUM.redirects[0], response_type: 'code', scope: 'openid profile email', state: 's', nonce: 'n', ...extra });
-    const basic = 'Basic ' + Buffer.from(`${FORUM.id}:${FORUM.secret}`).toString('base64');
-    const claimsOf = async (extra) => {
-      const a = await t.call('POST', '/oidc/authorize', ask(extra), player.session);
+    const claimsOf = async (extra, client = FORUM) => {
+      const ask = { client_id: client.id, redirect_uri: client.redirects[0], response_type: 'code', scope: 'openid profile email', state: 's', nonce: 'n', ...extra };
+      const basic = 'Basic ' + Buffer.from(`${client.id}:${client.secret}`).toString('base64');
+      const a = await t.call('POST', '/oidc/authorize', ask, player.session);
       const r = await (await fetch(`${t.base}/oidc/token`, { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded', authorization: basic },
-        body: new URLSearchParams({ grant_type: 'authorization_code', code: new URL(a.body.redirect).searchParams.get('code'), redirect_uri: FORUM.redirects[0] }) })).json();
-      const info = await (await fetch(`${t.base}/oidc/userinfo`, { headers: { authorization: `Bearer ${r.access_token}` } })).json();
-      return { id: JSON.parse(Buffer.from(r.id_token.split('.')[1], 'base64url')), info };
+        body: new URLSearchParams({ grant_type: 'authorization_code', code: new URL(a.body.redirect).searchParams.get('code'), redirect_uri: client.redirects[0] }) })).json();
+      const refresh = async () => (await fetch(`${t.base}/oidc/userinfo`, { headers: { authorization: `Bearer ${r.access_token}` } })).json();
+      return { id: JSON.parse(Buffer.from(r.id_token.split('.')[1], 'base64url')), info: await refresh(), refresh };
     };
-    assert.deepEqual((await claimsOf({ show_dao: true })).id.groups, [], 'not in the DAO: nothing to show');
+    const before = await claimsOf({ show_dao: true });
+    assert.deepEqual(before.id.groups, [], 'not in the DAO: nothing to show');
     const address = 'cosmos1qypqxpq9qcrsszg2pvxq6rs0zqg3yyc5lzv7xu';
     const account = await store.getAccount(ids[ids.length - 1]);
     account.wallet = address;
@@ -202,10 +217,25 @@ test('a DAO member is shown as one to the forum and the wiki only when they tick
     assert.deepEqual((await claimsOf({})).id.groups, [], 'a member who did not tick it looks like everyone else');
     assert.deepEqual((await claimsOf({ show_dao: 'yes' })).id.groups, [], 'only a real yes');
     const shown = await claimsOf({ show_dao: true });
+    assert.equal(shown.info.name, before.info.name, 'the alias stays the same when joining the DAO');
     assert.deepEqual(shown.id.groups, ['dao-member']);
     assert.deepEqual(shown.info.groups, ['dao-member']);
     assert.ok(!JSON.stringify(shown).includes(address), 'the wallet is never sent');
+    assert.doesNotMatch(JSON.stringify(shown), /Dao\.Owl|A{44}|publicKey|userId|nickname|wallet/i);
+    const hidden = await claimsOf({}, WIKI);
+    assert.deepEqual(hidden.id.groups, [], 'the forum decision does not apply to the wiki');
+    assert.deepEqual(hidden.info.groups, []);
+    const wiki = await claimsOf({ show_dao: true }, WIKI);
+    assert.deepEqual(wiki.info.groups, ['dao-member']);
+    assert.deepEqual((await claimsOf({ show_dao: false })).info.groups, [], 'a new forum sign-in is a new choice');
+    assert.deepEqual((await wiki.refresh()).groups, ['dao-member'], 'the new forum choice leaves the wiki alone');
+    for (const [site, issued] of [['forum', shown], ['wiki', wiki]]) {
+      const oldSub = createHmac('sha256', 'a'.repeat(64)).update(`oidc:v1:${site}:${account.id}`).digest('hex').slice(0, 32);
+      assert.equal(issued.info.sub, oldSub, 'existing service account linkage survives the alias change');
+      assert.equal(issued.info.email, oldSub.slice(0, 20) + '@users.gameoflife.digital');
+    }
     await store.deleteProfile(address);
+    assert.deepEqual((await wiki.refresh()).groups, [], 'membership is checked again for the same token');
     assert.deepEqual((await claimsOf({ show_dao: true })).id.groups, [], 'out of the DAO: no longer shown');
   } finally { await t.close(); }
 });

@@ -369,7 +369,7 @@ Age is self-declared. A link or a view preference cannot prove age. The check cr
 
 Sessions last 30 days and only their hash is stored. Changing the password, or using the recovery code, signs out every other session. Nobody is fingerprinted.
 
-**The forum and the wiki** can sign a player in with this account (OpenID Connect). When the player says yes, the site learns the player's public name as the leaderboard shows it, a number that means this player to that site only, and an e-mail address that is not real (Discourse needs one). The two sites see the same public name, so they could tell it is the same player.
+**The forum and the wiki** can sign an adult in with this account (OpenID Connect). Choose your player and enter your PIN to see the alias the game will send to the requesting site. Check the site name, then sign in or go back. The forum and wiki each get a different alias, account number and placeholder email address. The game keeps your leaderboard name and number out of these sign-ins.
 
 **What happens when you confirm Share**
 
@@ -436,10 +436,10 @@ The commentary request excludes the drawings, nickname, wallet address and free 
 
 **The forum, once it opens**
 
-- The forum (Discourse) and wiki (MediaWiki) receive your public name and a different account number for each site. A reused nickname can still connect your activity across sites. The forum receives a synthetic email address. We do not pass your personal email address, wallet or Google account to either site.
-- **DAO members, only if you say so.** When you sign in, the game's yes page has a box, off unless you tick it: *Show that I am a DAO member*. With it, and while your wallet is in the DAO, the forum shows you in its group *DAO members* and the wiki puts you in its own. Your wallet's address is never sent. Leave the DAO, or sign in without the tick, and you are out of the group at the next sign-in
+- The forum (Discourse) and wiki (MediaWiki) each receive their own alias, account number and placeholder email address. Your personal email, sign-in details and wallet stay private. Older accounts may still display an earlier name. Repeating details in public posts can still connect your activity across sites.
+- **DAO members, only if you say so.** The badge starts off at each sign-in. Tick *Show that I am a DAO member on this site* to let this site show your membership publicly if your linked wallet has joined the DAO. To stop sharing, sign in again to that site with the box empty. The site updates its group when it syncs. Your choice leaves the other site unchanged.
 - The forum keeps posts and uses IP addresses to prevent abuse. Its daily cleanup clears covered security addresses once the associated activity is over 24 hours old, normally within 48 hours. Failed jobs can delay removal. Seven successful daily backups can retain earlier copies, longer if rotation fails. Staff must review separate retention for blocklists, mail, critical diagnostics and other abuse records. Wiki edits are public. Each service has its own notice.
-- Erasing your game account makes your forum account anonymous: its name becomes a number, its profile is emptied and its network addresses are overwritten; the posts stay, without your name. If the forum does not answer at that moment, the game keeps only the forum's number for you and asks again every hour for up to 30 days, then drops it. Your wiki edits stay under your public name, which says nothing about who you are; to have it changed, write to the contact above
+- When forum erasure is configured, erasing your game account asks the forum to replace your name with a number, empty your profile and overwrite network addresses. Your posts remain. If the forum does not respond, the game keeps only your forum number and retries each hour for up to 30 days, then drops it. Wiki edits remain under your wiki username. For a rename, write to the contact above.
 
 **Fingerprints**
 
@@ -1041,7 +1041,7 @@ Tags say what a wallet is to the project: *The first stone* (the Founder), *Fund
 
 ## One account everywhere
 
-A player signs in with **Google**, **MetaMask** (Sign-In with Ethereum; only a keyed hash of the address is kept) or a **name and a password** (no e-mail; a recovery code, shown once, is the only way back; ten wrong tries and the name waits a quarter of an hour). All three make the same kind of account. The forum and the wiki sign players in through the game (OpenID Connect, `server/oidc.js`): the player says yes on `sso.html`, and the site learns the public name and a number that means the player to that site only. deploy/COMMUNITY.md, "One account", sets it up.
+A player signs in with **Google**, **MetaMask** (Sign-In with Ethereum, keeping a keyed hash of the address), a **name and a password** or optional **Firebase Authentication**. The forum and wiki use OpenID Connect (`server/oidc.js`). After the player confirms on `sso.html`, each site receives its own alias, subject and placeholder email address. See [One account](../deploy/COMMUNITY.md#one-account) for setup.
 
 ## The book of the DAO
 

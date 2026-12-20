@@ -471,7 +471,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
   };
   // The forum's and the wiki's sign-in through the game: server/oidc.js.
   const oidcApi = oidc ? createOidc({ ...oidc, secret: accountSecret, fromRequest: accounts.fromRequest, getAccount: (id) => theStore.getAccount(id),
-    isDaoMember: async (a) => !!a.wallet && !!(await theStore.getProfile(a.wallet)), send, bodyOf, now }) : null;
+    isDaoMember: async (a) => !!a.wallet && !!(await theStore.getProfile(a.wallet)), send, bodyOf: adultBody, now }) : null;
   // Pip as the forum's other voice, paid from his voice purse: server/other-voice.js.
   // Erasing a game account anonymises its forum account: server/forum-erase.js. Only with the forum signing in through the game.
   const eraseOnForum = forumErase && oidcApi && oidc && oidc.clients.some((c) => c.id === 'forum') ? createForumEraser(forumErase) : null;

@@ -3,11 +3,9 @@
 // with OpenIDConnect) send the player here; the player is signed in to the game however they like (Google,
 // MetaMask, a name and a password), says yes on /sso.html, and comes back signed in.
 //
-// What the forum and the wiki learn: a number that means this player to that site only (a different one for each
-// site), the player's public name as the leaderboard shows it (the same on both sites, so the two could still tell
-// it is the same player: the name is public anyway), and an e-mail
-// address that is not real (…@users.<game>), because Discourse needs one. Nothing else: no Google account, no wallet,
-// no real e-mail, no age. Codes and access tokens live in memory for a minute and ten minutes.
+// Each site gets its own alias, subject and placeholder email address (…@users.<game>, required by Discourse).
+// The game name, leaderboard number, wallet, sign-in details and age stay private. Codes and access tokens live
+// in memory for a minute and ten minutes.
 //
 // One thing more, only when the player asks for it on /sso.html: `groups: ["dao-member"]` while the account's wallet
 // is in the DAO, so the forum and the wiki can put the player in their DAO members' group. The wallet's address is
@@ -16,7 +14,6 @@
 // Switched on by OIDC_KEY_FILE (an RSA private key, made by deploy/community-setup.sh) and OIDC_CLIENTS
 // ([{"id":"forum","secret":"…","name":"The forum","redirects":["https://forum…/auth/oidc/callback"]}, …]).
 import { createHash, createHmac, createPrivateKey, createPublicKey, randomBytes, sign, timingSafeEqual } from 'node:crypto';
-import { handleFor } from '../public/handle.js';
 
 /** @typedef {import('node:http').IncomingMessage} ServerRequest */
 /** @typedef {import('node:http').ServerResponse} ServerReply */
@@ -71,12 +68,18 @@ export function createOidc({ issuer, clients, privateKeyPem, secret, fromRequest
   const clientOf = (id) => clients.find((c) => c.id === id) || null;
   /** The number that means this player to this site only. @param {string} clientId @param {string} accountId */
   const subjectFor = (clientId, accountId) => createHmac('sha256', secret).update(`oidc:v1:${clientId}:${accountId}`).digest('hex').slice(0, 32);
+  // Keep the existing subject and placeholder email stable for sign-in and forum erasure. The public alias
+  // has its own derivation so it exposes neither of those values. Both services accept 20 ASCII characters.
+  /** @param {string} clientId @param {string} accountId */
+  const aliasFor = (clientId, accountId) => {
+    const prefix = clientId === 'forum' ? 'Forum' : clientId === 'wiki' ? 'Wiki' : 'Site';
+    return prefix + createHmac('sha256', secret).update(`oidc:alias:v1:${clientId}:${accountId}`).digest('hex').slice(0, 15);
+  };
   /** Membership is looked up when the site asks, so a player who left the DAO is no longer shown in it.
    * @param {import('./types.js').Account} account @param {string} clientId @param {boolean} showDao */
   const claimsFor = async (account, clientId, showDao) => {
     const sub = subjectFor(clientId, account.id);
-    const name = handleFor(account.tag).replace(/\s+\d+$/, '').replace(/\s+/g, '');
-    const username = account.userId ? `${name}_${account.userId}` : name;
+    const username = aliasFor(clientId, account.id);
     const groups = showDao && await isDaoMember(account) ? [DAO_GROUP] : [];
     return { sub, preferred_username: username, name: username, email: `${sub.slice(0, 20)}@users.${host}`, email_verified: true, groups };
   };
@@ -112,14 +115,15 @@ export function createOidc({ issuer, clients, privateKeyPem, secret, fromRequest
       send(res, 200, { id: c.id, name: c.name, host: new URL(String(url.searchParams.get('redirect_uri'))).host });
       return true;
     }
-    // The player said yes on /sso.html, signed in to the game: a code for the site, good once, for a minute.
-    if (parts[2] === 'authorize' && req.method === 'POST') {
+    // Both steps check the same account and registered destination. Preview never issues a code or checks membership.
+    if ((parts[2] === 'preview' || parts[2] === 'authorize') && req.method === 'POST') {
       const me = await fromRequest(req);
       if (!me) { send(res, 401, { error: 'Sign in to the game first.' }); return true; }
       const body = await bodyOf(req, res);
       if (!body) return true;
       const c = clientOf(body.client_id), redirect = String(body.redirect_uri || '');
       if (!c || !c.redirects.includes(redirect) || body.response_type !== 'code' || !String(body.scope || '').split(' ').includes('openid')) { send(res, 400, { error: 'This sign-in request is not one the game accepts.' }); return true; }
+      if (parts[2] === 'preview') { send(res, 200, { alias: aliasFor(c.id, me.account.id) }); return true; }
       const challenge = typeof body.code_challenge === 'string' && /^[A-Za-z0-9_-]{43,128}$/.test(body.code_challenge) && body.code_challenge_method === 'S256' ? body.code_challenge : null;
       if (codes.size >= 10_000) codes.delete(/** @type {string} */ (codes.keys().next().value));
       const code = randomBytes(24).toString('base64url');

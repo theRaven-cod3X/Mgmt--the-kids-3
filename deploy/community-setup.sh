@@ -960,9 +960,9 @@ We look at every report, act on it as quickly as we can, and tell you what we de
 "'''Draft.''' Questions about privacy: '''privacy@gameoflife.digital''' (R.P.T.P, who runs the game, the forum and this wiki).
 
 * Anyone may read without an account. The wiki web server writes no access log. Network addresses are processed to deliver pages and protect the service. The forum has a separate privacy notice.
-* You write with your game account (Google, MetaMask, or a name and a password). The wiki learns your public name from the game and a number that means you to this wiki only; never your e-mail, wallet or Google account.
-* If you ticked ''Show that I am a DAO member'' when signing in, and your wallet is in the DAO, you are in the group ''DAO members'' here. Without the tick, or after you leave the DAO, you are not.
-* With an account we keep: your user name and your edits (public, for good, like every wiki). Erasing your game account does not remove your edits: they stay under your public name, which says nothing about who you are. To have that name changed, write to the address above.
+* You write with your adult game account. This wiki gets its own alias, account number and placeholder email address. Your game name, real email and wallet stay private.
+* If you belong to the DAO, tick ''Show that I am a DAO member on this site'' at sign-in to share membership publicly here. Leave it empty at your next wiki sign-in to stop sharing when the group syncs. The forum has its own choice.
+* Your wiki username and edits are public. An existing account may keep an earlier name. Your edits stay under your wiki username after erasing your game account. For a rename, write to the address above.
 * The address your computer comes from is not shown next to your edits.
 * No cookies but the ones that keep you logged in. No analytics, no advertising, nothing loaded from other sites.
 * Copies of the wiki (backups) are kept for 14 days."
