@@ -1,5 +1,6 @@
 import { el } from './elements.js';
 import { preferredLanguages } from './boot.js';
+import { pageTurns } from './page-turn.js';
 import { journey } from './journey.js';
 import { languagePicker, languageMark } from './language-picker.js';
 import { checkGame } from './fair-play.js';
@@ -1152,6 +1153,13 @@ function chrome(route) {
   const me = active?.pin ? active : null;
   ringFraction = null; // the language may have changed
   status(route);
+  // A tab or an installed app may outlive this player. Only the public
+  // location belongs in the window title, never a nickname or result.
+  const site = t('PIP the Bot LLM');
+  const labelForPage = route === 'play' ? t('The Game of Life') : locationLabel(route);
+  const title = labelForPage ? labelForPage + ' · ' + site : site;
+  if (document.title !== title) document.title = title;
+  view.setAttribute('aria-label', labelForPage || site);
   paintStorage();
   const brand = document.querySelector('.top .brand');
   const label = brand?.querySelector('.name');
@@ -2027,7 +2035,7 @@ const pages = {
    */
   manual() {
     bookPage = Math.min(Math.max(0, bookPage), BOOK.length - 1);
-    const page = /** @type {BookPage} */ (BOOK[bookPage]), turn = (/** @type {number} */ to) => { if (!heading) head(to < bookPage ? 'back' : 'forward'); bookPage = to; if (location.hash !== '#manual') { try { history.replaceState(history.state, '', '#manual'); } catch { /* a frame that may not write its history */ } } turnPage(); };
+    const page = /** @type {BookPage} */ (BOOK[bookPage]), turn = (/** @type {number} */ to) => { head(to < bookPage ? 'back' : 'forward'); bookPage = to; if (location.hash !== '#manual') { try { history.replaceState(history.state, '', '#manual'); } catch { /* a frame that may not write its history */ } } turnPage(); };
     const body = page.road
       ? el('ol', { class: 'road' }, page.road.map((m) => el('li', { class: 'road-step road-' + m.key + (m.key === MILESTONE ? ' now' : '') }, [
         el('span', { class: 'road-mark', 'aria-hidden': 'true', text: m.mark }),
@@ -3923,31 +3931,17 @@ function replacePage(route) {
 // Every screen is one of two kinds. A scene is one screen: a question, a round of the game, the heroes. A long page
 // (the gallery, About, the lists) scrolls inside its own frame and remembers how far its reader was.
 const SCENES = new Set(['home', 'games', 'who', 'new', 'you', 'manual', 'profiles', 'human', 'pin', 'matters', 'pip', 'wallet', 'play', 'credits', 'finale', 'friends', 'hero']);
-// Which way the next screen lies. The bar's arrows say so (orange: back, green: forward), the menus jump, and the
-// browser's own back button goes back. A page that is simply opened lies forward.
-/** @type {{ dir: string, at: number } | null} */
-let heading = null;
-/** @param {string} dir 'back', 'forward' or 'jump' */
-const head = (dir) => { heading = { dir, at: performance.now() }; };
-document.addEventListener('click', (e) => { if (/** @type {Element} */ (e.target).closest && /** @type {Element} */ (e.target).closest('#nav a, #usermenu a, #usermenu button, a.brand')) head('jump'); }, true);
-// Draw the next screen. Where the browser can, the old screen slides or fades into the new one (see "Turning the
-// page" in styles.css); the two bars stay. Without motion (calm mode), under a full-screen scene, or in a browser
-// that cannot do it, the new screen is simply there.
-let turns = 0, drawing = false;
-/** @param {() => void} draw */
-function turn(draw) {
-  const dir = heading && performance.now() - heading.at < 800 ? heading.dir : 'forward';
-  heading = null;
-  // A turn asked for while a screen is being drawn is part of that drawing, never a second movement.
-  const now = () => { const was = drawing; drawing = true; try { draw(); } finally { drawing = was; } };
-  if (drawing || calm || !shown || !document.startViewTransition || document.visibilityState !== 'visible' || !$('intro').hidden) return now();
-  const mine = ++turns;
-  document.documentElement.dataset.turn = dir;
-  // A mistake while drawing must still be heard: it is thrown again once the picture has settled.
-  const moving = document.startViewTransition(() => { try { now(); } catch (error) { setTimeout(() => { throw error; }); } });
-  moving.ready.catch(() => {}); // a turn overtaken by the next one is not an error
-  moving.finished.catch(() => {}).then(() => { if (mine === turns) delete document.documentElement.dataset.turn; });
-}
+// Direction comes from the controls or history. Keep setup, lock and routing
+// decisions here. The presenter sees route names and a single fresh DOM tree.
+const contrast = matchMedia('(forced-colors: active)');
+const { head, turn, stop: stopTurn } = pageTurns(view, () => shown, () =>
+  !calm && !contrast.matches && document.visibilityState === 'visible' && $('intro').hidden && !guideOnArrival);
+document.addEventListener('click', event => {
+  if (event.target instanceof Element && event.target.closest('#nav a, #usermenu a, #usermenu button, a.brand')) head('jump');
+}, true);
+motion.addEventListener('change', stopTurn);
+contrast.addEventListener('change', stopTurn);
+document.addEventListener('visibilitychange', stopTurn);
 /** @param {Element | null} control */
 function focusJuryControl(control) {
   if (!(control instanceof HTMLElement) || !control.isConnected) return;
@@ -4046,7 +4040,7 @@ function render() {
 }
 // A PIN change or deletion on another tab invalidates this tab's unlocked player immediately.
 store.onLock(() => {
-  dismissScene(); shutPin(); shutMenus(); closeSettings(false); closeReport(false); closeChat();
+  stopTurn(); dismissScene(); shutPin(); shutMenus(); closeSettings(false); closeReport(false); closeChat();
   resetGame(); leavePlayer(); sound.turnOff();
   if (!youngDoor) {
     try { history.replaceState(history.state, '', '#home'); } catch { /* embedded */ }
@@ -4056,7 +4050,7 @@ store.onLock(() => {
 // The back/forward cache preserves DOM and memory. Leave a locked screen behind before it takes its snapshot.
 // A normal tab switch does not fire pagehide.
 addEventListener('pagehide', () => {
-  endTour(); dismissScene();
+  stopTurn(); endTour(); dismissScene();
   closeSettings(false); shutMenus(); shutPin(); closeReport(false); closeChat();
   disposePage(); disposePage = () => {};
   sound.turnOff();
