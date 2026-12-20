@@ -22,4 +22,8 @@ export const SUPPORT_WORDS = Object.freeze({
   online: 'Open the support page',
   choice: 'Gifts buy no answers, dukáty, votes or game advantages.',
   terms: 'These are monthly limits. Pip’s voice is included in the total.',
+  counted: 'Gifts received in {month}: {amount}',
+  uncounted: 'Gifts received: not counted yet',
+  check: 'Check every character of the address in your wallet before you send.',
+  qr: 'QR code of this address',
 });

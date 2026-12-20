@@ -56,7 +56,14 @@ function breakdown(data) {
   const pending = plain(words.pending);
   /** @type {Record<string, string>} */
   const labels = { hostingerKvm: 'Hostinger KVM · EU', forumMail: plain(words.mail), vpsBackups: plain(words.backup) };
+  const given = data?.gifts;
+  const counted = given?.month && given.eurCents !== null
+    ? plain(words.counted, {
+      month: new Intl.DateTimeFormat(baseLanguage(), { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(given.month + '-01')),
+      amount: '⁨' + money('EUR', given.eurCents / 100) + '⁩',
+    }) : plain(words.uncounted);
   return [
+    el('p', { class: 'cup-gifts-counted' }, el('strong', { text: counted })),
     ...(date ? [el('p', { class: 'cup-small', text: plain(words.checked, { date }) })] : []),
     el('dl', { class: 'cup-ledger' }, COST_KEYS.map(key => {
       const n = data?.monthly[key];

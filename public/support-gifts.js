@@ -1,6 +1,7 @@
 import { el } from './elements.js';
 import { plain } from './i18n.js';
 import { bankTransfer, fundraiserWallets } from './support-data.js';
+import { qrSvg } from './qr.js';
 import { SUPPORT_WORDS as words } from './support-words.js';
 
 /** Copy public text on request. The fallback stays selectable when clipboard permission is unavailable.
@@ -48,10 +49,14 @@ async function bankCard(box, signal) {
 async function walletCard(box, signal) {
   const rows = await fundraiserWallets(signal).catch(() => []);
   if (signal.aborted || !rows.length) return;
-  box.replaceChildren(...rows.map(({ chain, address }) => el('div', { class: 'cup-address' }, [
-    el('b', { text: chain }), el('code', { dir: 'ltr', text: address }),
-    copyPublic(plain('Copy address'), address, chain),
-  ])));
+  // The QR code and the copy button carry the same reviewed text. A wallet app
+  // shows what it read: compare it, character by character, before sending.
+  box.replaceChildren(el('p', { class: 'cup-warning', text: plain(words.check) }),
+    ...rows.map(({ chain, address }) => el('div', { class: 'cup-address' }, [
+      el('b', { text: chain }), el('code', { dir: 'ltr', text: address }),
+      el('span', { class: 'cup-qr', html: qrSvg(address, { label: plain(words.qr) + ' · ' + chain }) }),
+      copyPublic(plain('Copy address'), address, chain),
+    ])));
 }
 
 /** Nothing is fetched on opening the page. Clear details on collapse, navigation and bfcache entry.

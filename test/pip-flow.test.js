@@ -158,3 +158,15 @@ test('all 455 reviewed prompts survive server normalization without a session, F
     }
   }
 });
+
+test('the free look-alike check is strict: one clear topic, few words, no plea for help', async () => {
+  const { similarQuestion, SIMILAR_WORDS_MAX } = await import('../public/pip-chat.js');
+  for (const [text, id] of [['how can i play', 'rules'], ['can i play without an account', 'practice'], ['what is beep', 'beep'],
+    ['where are books', 'books'], ['sign in with firebase', 'firebase'], ['how do I grow my world', 'worlds']]) {
+    assert.equal(similarQuestion(text)?.id, id, text);
+  }
+  for (const text of ["What's your name? I need help", 'help', 'help me', 'how do I delete my account', 'what is the weather',
+    'who is beep and how do I beat him', 'how do teams work in the dao', 'x'.repeat(200), 'dao '.repeat(SIMILAR_WORDS_MAX + 1) + 'a b c d e f g']) {
+    assert.equal(similarQuestion(text), undefined, text);
+  }
+});

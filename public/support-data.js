@@ -1,6 +1,6 @@
 // Support pages have no player, session, analytics, wallet connection or billing client.
 import { API_URL, WALLETS_SHA256 } from './config.js';
-import { monthlyCosts } from './support-costs.js';
+import { giftsCounted, monthlyCosts } from './support-costs.js';
 
 const chains = /** @type {Record<string, string>} */ ({
   cosmos: 'Cosmos', ethereum: 'Ethereum', bnb: 'BNB Chain', solana: 'Solana', bitcoin: 'Bitcoin', tron: 'Tron',
@@ -65,7 +65,7 @@ export async function bankTransfer(signal, reveal = false) {
 export async function poolStatus(signal) {
   const data = await read('/pip/love-pool', signal);
   if (!object(data)) return null;
-  const { month, state, quarter, voiceUsd, maxVoiceUsd, maxTotalUsd, costs } = data;
+  const { month, state, quarter, voiceUsd, maxVoiceUsd, maxTotalUsd, costs, gifts } = data;
   if (typeof month !== 'string' || !/^\d{4}-(0[1-9]|1[0-2])$/.test(month) ||
       typeof state !== 'string' || !['open', 'day', 'month', 'offline'].includes(state) ||
       (quarter !== null && typeof quarter !== 'number') ||
@@ -75,7 +75,9 @@ export async function poolStatus(signal) {
       maxVoiceUsd !== 16 || voiceUsd > maxVoiceUsd || maxTotalUsd !== 40 || !object(costs)) return null;
   try {
     const { lastVerified: date, monthlyEurCents: monthly } = monthlyCosts(costs);
-    return { month, state, quarter, voiceUsd, maxTotalUsd, date, monthly };
+    // An older server sends no gifts: show them as not counted yet.
+    const given = gifts === undefined ? giftsCounted({ month: null, eurCents: null }) : giftsCounted(gifts);
+    return { month, state, quarter, voiceUsd, maxTotalUsd, date, monthly, gifts: given };
   } catch {
     return null;
   }

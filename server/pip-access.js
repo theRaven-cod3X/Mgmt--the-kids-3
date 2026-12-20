@@ -5,7 +5,7 @@ import { pipGrantMessage } from '../public/pip-proof.js';
 import { addressBytes } from '../public/bech32.js';
 import { verifyWalletSignature } from './dao.js';
 import { LANGUAGES } from '../public/config.js';
-import { pipTopic, preparedQuestion, PIP_FAQ, PIP_RETHINK, PIP_CARE, PIP_UNKIND } from '../public/pip-chat.js';
+import { pipTopic, preparedQuestion, similarQuestion, PIP_FAQ, PIP_RETHINK, PIP_CARE, PIP_UNKIND } from '../public/pip-chat.js';
 import { needsCare, rudeText } from '../public/nickname.js';
 import { CHAT_TURNS, CHAT_TEXT_MAX } from './pip.js';
 
@@ -95,7 +95,8 @@ export function createPipAccess({ accounts, credits, grant, chat, library, allow
       const last = messages.at(-1);
       if (!last || last.from !== 'you') return fail(400, 'A chat needs a message from you.');
       if (needsCare(last.text)) return send(res, 200, { moderated: 'care' });
-      const fixed = preparedQuestion(last.text);
+      // A whole reviewed question, or a short look-alike of exactly one, never reaches a paid model.
+      const fixed = preparedQuestion(last.text) || (!rudeText(last.text) ? similarQuestion(last.text) : undefined);
       if (fixed) {
         // Public questions cost nothing and work even when AI, the chain or Firestore is offline.
         const topic = catalogue.get(fixed.id) || fixed;
