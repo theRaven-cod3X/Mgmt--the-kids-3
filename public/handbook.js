@@ -61,6 +61,7 @@ export const HANDBOOK = [
       { key: 'start.practice', icon: '▶️', name: 'Play', text: 'Try a round without saving, or choose a player and enter your PIN.' },
       { key: 'start.new', icon: '➕', name: 'New player', text: 'Create a new player on this device.' },
       { key: 'start.who', icon: '🙂', name: 'Who is playing?', text: 'Every player on this device has a face: a person, a family animal, or a robot for an AI. Tap yours.' },
+      { key: 'wallet.quiz', icon: '🧭', name: 'The crypto quiz', text: 'Only Yes moves to the next question. Not sure shows help. You can skip the wallet and play.' },
       { key: 'start.pin', icon: '🔢', name: 'PIN', text: 'A PIN is four digits, one in each square. At the fourth digit the game checks it by itself.' },
       { key: 'step.cards', icon: '🖼️', name: 'Picture cards', text: 'Tap a card to choose it; a tick shows your choice. Where you may pick several, they are numbered 1, 2, 3.' },
       { key: 'step.next', icon: '🟩', name: 'Next', text: 'The green arrow goes to the next question. A padlock means this question still wants an answer: tap it and it says which.' },

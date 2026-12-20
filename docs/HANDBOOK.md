@@ -77,6 +77,7 @@ The game is for ages 18 and over.
 | ▶️ | **Play** | Try a round without saving, or choose a player and enter your PIN. |
 | ➕ | **New player** | Create a new player on this device. |
 | 🙂 | **Who is playing?** | Every player on this device has a face: a person, a family animal, or a robot for an AI. Tap yours. |
+| 🧭 | **The crypto quiz** | Only Yes moves to the next question. Not sure shows help. You can skip the wallet and play. |
 | 🔢 | **PIN** | A PIN is four digits, one in each square. At the fourth digit the game checks it by itself. |
 | 🖼️ | **Picture cards** | Tap a card to choose it; a tick shows your choice. Where you may pick several, they are numbered 1, 2, 3. |
 | 🟩 | **Next** | The green arrow goes to the next question. A padlock means this question still wants an answer: tap it and it says which. |

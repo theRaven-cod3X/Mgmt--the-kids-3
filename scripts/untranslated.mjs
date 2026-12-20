@@ -8,11 +8,13 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { inEveryLanguage } from '../public/i18n.js';
 import { HANDBOOK } from '../public/handbook.js';
 import { PIP_SENTENCES } from '../public/pip-chat.js';
+import { WALLET_QUESTIONS, WALLET_WORDS } from '../public/wallet-quiz.js';
 import { BADGES } from '../public/traits.js';
 
 const dir = new URL('../public/', import.meta.url);
 const source = readdirSync(dir).filter((f) => f.endsWith('.js') && f !== 'i18n.js').map((f) => readFileSync(new URL(f, dir), 'utf8')).join('\n');
-const sentences = new Set([...HANDBOOK.flatMap((c) => c.items.map((i) => i.text)), ...PIP_SENTENCES, ...Object.values(BADGES)]);
+const sentences = new Set([...HANDBOOK.flatMap((c) => c.items.map((i) => i.text)), ...PIP_SENTENCES,
+  ...Object.values(BADGES), ...WALLET_QUESTIONS.flat(), ...Object.values(WALLET_WORDS)]);
 const call = /\bt\(\s*(?:'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)"|`((?:[^`\\$]|\\.)*)`)/g;
 for (let m; (m = call.exec(source));) sentences.add((m[1] ?? m[2] ?? m[3]).replace(/\\(['"`])/g, '$1').replace(/\\n/g, '\n'));
 
