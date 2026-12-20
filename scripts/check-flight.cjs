@@ -61,6 +61,7 @@ async function calmWin(page) {
   assert.equal(await page.locator('#lives .lost').count(), 0);
   assert.match(await page.locator('#radio').textContent(), /thank you/i);
   assert.match(await page.locator('#mission').textContent(), /4 of 4/);
+  assert.equal(await page.locator('.journey [aria-current=step] b').textContent(), '4');
 }
 
 async function run() {
@@ -213,9 +214,16 @@ async function run() {
       await page.locator('#return').click();
       await page.goto(mars);
       await page.locator('#skip-build').click();
+      assert.equal(await path(page, 'kids').locator('.path-place').isVisible(), true);
+      assert.match(await path(page, 'kids').locator('.path-place').textContent(), /Pip’s garden/);
       await page.locator('#play').click();
+      assert.equal(await page.locator('#mode-label').textContent(), 'Fly straight there');
       await path(page, 'kids').click();
-      await page.clock.runFor(2600);
+      assert.equal(await page.locator('#countdown').evaluate(el => el.style.opacity), '0');
+      await page.locator('#cancel').click();
+      assert.equal(await page.locator('#play').getAttribute('aria-pressed'), 'false');
+      await path(page, 'kids').click();
+      await page.clock.runFor(660);
       await page.locator('body.kids.has-shell').waitFor();
       await page.goBack();
       await page.locator('#paths .path').first().waitFor();

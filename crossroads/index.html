@@ -163,8 +163,11 @@
     </svg>
   </div>
   <section class="workshop tw:relative tw:justify-self-center tw:min-w-0" id="workshop" aria-labelledby="plan" hidden>
-    <h2 class="ask" id="plan" tabindex="-1">Build the <strong>Nikolai Tesla</strong></h2>
-    <p id="built" role="status"></p>
+    <h2 class="ask" id="plan" tabindex="-1">Help Pip build the <strong>Nikolai Tesla</strong></h2>
+    <div class="work-order">
+      <span class="assembly" aria-hidden="true"><i></i><i></i><i></i></span>
+      <p id="built" role="status"></p>
+    </div>
     <div id="build" class="tw:grid tw:grid-cols-3 tw:mx-auto tw:gap-3 tw:sm:gap-4 tw:lg:gap-5" role="group" aria-label="Choose a rocket part" aria-describedby="built">
       <button class="tw:relative tw:flex tw:flex-col tw:sm:flex-row tw:items-center tw:justify-center tw:gap-1 tw:sm:gap-3 tw:min-w-0" type="button" data-part="1">
         <svg viewBox="11 40 98 116" aria-hidden="true"><use href="flight.svg#cabin"/></svg>Cabin
@@ -180,14 +183,14 @@
   </section>
   <section class="crew tw:relative tw:justify-self-center tw:min-w-0" id="crew-panel" aria-labelledby="crew-title" hidden>
     <h2 class="ask" id="crew-title" tabindex="-1">Who’s flying with Pip?</h2>
-    <nav class="paths tw:grid tw:grid-cols-2 tw:lg:grid-cols-4 tw:gap-3 tw:sm:gap-4 tw:lg:gap-5" id="paths" aria-label="Flight paths to Earth"></nav>
     <div class="tools tw:flex tw:flex-wrap tw:items-center tw:justify-center tw:gap-2 tw:sm:gap-4">
-      <button class="text-action" id="rebuild" type="button">← Build again</button>
-      <button type="button" class="play" id="play" aria-pressed="true" aria-describedby="hint">
-        <span class="switch" aria-hidden="true"></span>Play Flappy Rocket Bird
+      <button type="button" class="play" id="play" aria-pressed="true" aria-label="Play Flappy Rocket Bird or fly straight there" aria-describedby="hint">
+        <span class="switch" aria-hidden="true"></span><span id="mode-label">Play Flappy Rocket Bird</span>
       </button>
       <span class="spoken" id="hint">Turn off to go directly to your destination. Choose your age to take off.</span>
+      <button class="text-action" id="rebuild" type="button">Build again</button>
     </div>
+    <nav class="paths tw:grid tw:grid-cols-2 tw:lg:grid-cols-4 tw:gap-3 tw:sm:gap-4 tw:lg:gap-5" id="paths" aria-label="Flight paths to Earth"></nav>
   </section>
   <div id="landing" class="tw:justify-self-center tw:flex tw:flex-wrap tw:items-center tw:justify-center tw:gap-3 tw:sm:gap-4" hidden>
     <span id="message" role="status"></span>
