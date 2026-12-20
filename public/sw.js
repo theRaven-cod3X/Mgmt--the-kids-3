@@ -19,7 +19,7 @@ const SHELL = [
   'app.js', 'app-bridge.js', 'api.js', 'fair-play.js', 'bech32.js', 'book.js', 'config.js', 'faces.js', 'gate.js', 'handle.js',
   'i18n.js', 'inbox.js', 'security.js', 'life.js', 'nickname.js', 'pip-chat.js', 'pip-the-bot.js', 'pip-proof.js', 'pip-lines.js', 'platform.js',
   'scenes.js', 'snakes.js', 'sound.js', 'store.js', 'popups.js', 'handbook.js', 'wallet.js', 'wallet-quiz.js', 'zoomboard.js',
-  'invite.js', 'people.css', 'qr.js', 'tags.js', 'traits.js', 'reports.js', 'stations.js', 'season.js', 'codes.html', 'codes.css',
+  'invite.js', 'people.css', 'qr.js', 'tags.js', 'traits.js', 'reports.js', 'stations.js', 'sticker-book.js', 'season.js', 'codes.html', 'codes.css',
   'codes.js', 'books.html', 'books.js', 'book-quiz.js', 'book-words.js', 'book-shelf.css', 'pip-help.js', 'pip-help.css', 'wolf.svg', 'community.html', 'community.js',
   // A first visit may be a deep link (#seats, ?slow=0#rooms). Save both public versions
   // on install so a fragment or private URL never needs to become a cached response.

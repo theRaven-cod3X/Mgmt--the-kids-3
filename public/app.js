@@ -1,4 +1,4 @@
-import { el } from './elements.js';
+import { el, panelPicker } from './elements.js';
 import { preferredLanguages } from './boot.js';
 import { pageTurns } from './page-turn.js';
 import { journey } from './journey.js';
@@ -48,8 +48,8 @@ import { createPipClient } from './pip-the-bot.js';
 import { t, plain, setLanguage, language, baseLanguage, isAnimal } from './i18n.js';
 import { API_URL, SITE_URL, REPO_URL, STORE_URL, FUNDING, GAME_STARS, LANGUAGES, RTL_LANGUAGES, PLAYER_KINDS, VALUES, PRESET_WORLD, AI_NAME, AI_BOARDS, TEAM_COLORS, PIP_FRIENDS, HOSTING_REFERRAL, MIN_AGE, SITES, COMMUNITY_OPEN, PRIVACY_CONTACT } from './config.js';
 import { REPORT_REASONS, REPORT_NOTE_MAX } from './reports.js';
-import { STATIONS, phaseOf, stationWords, stationsMet, addToBook, seasonWords } from './stations.js';
-import { STATION } from './season.js';
+import { STATIONS, stationWords, stationsMet, addToBook, seasonWords } from './stations.js';
+import { stickerBook } from './sticker-book.js';
 import { inApp, signInThroughBrowser, resumeSignIn } from './app-bridge.js';
 // Pip's voice: when its money is spent, he says so once per pause (see PIP_VOICELESS) and names the day it comes back.
 const voiceless = { said: /** @type {string | null | undefined} */ (undefined), turn: 0 };
@@ -1804,31 +1804,11 @@ const pages = {
   // worlds they made on this device, and stay here. Nothing to keep up, nothing to lose, nothing of value.
   stations() {
     const me = store.current(), mine = me && me.gate === 'ok' ? me : null;
-    const grid = el('div', { class: 'stations' });
-    const count = el('p', { class: 'stations-count', role: 'status' });
-    /** @param {import('./stations.js').Station} st @param {string | null} world */
-    const sticker = (st, world) => {
-      const w = stationWords(st.id), here = Number(st.id) === STATION.at;
-      return el('article', { class: 'station' + (world ? ' earned' : '') + (here ? ' station-now' : '') }, [
-        el('div', { class: 'station-top' }, [el('span', { class: 'station-emoji', 'aria-hidden': 'true', text: st.emoji }),
-          el('span', { class: 'station-no', text: t('Station {n}', { n: Number(st.id) }) }), el('span', { class: 'station-phase', text: phaseOf(st) })]),
-        el('h2', { text: w.animal }),
-        el('p', { class: 'station-challenge', text: w.challenge }),
-        el('p', { class: 'station-pip' }, [el('span', { class: 'sr-only', text: t('Pip says') + ': ' }), w.pip]),
-        el('p', { class: 'station-world' + (world ? '' : ' soft'), text: world ? `✓ ${t('Sticker earned by world {id}.', { id: world })}` : t('No sticker yet.') }),
-        here ? el('p', { class: 'station-here', text: t('Pip is here') }) : null,
-      ]);
-    };
-    // The twelve stations in a row, like stamps on a card: the earned ones in colour, Pip's own station ringed.
-    const track = el('ol', { class: 'station-track', 'aria-hidden': 'true' });
-    const paint = () => {
-      const book = (mine && mine.stickers) || {};
-      count.textContent = t('{n} of 12 stickers', { n: STATIONS.filter((st) => book[st.id]).length });
-      track.replaceChildren(...STATIONS.map((st) => el('li', { class: (book[st.id] ? 'earned' : '') + (Number(st.id) === STATION.at ? ' now' : ''), text: st.emoji })));
-      grid.replaceChildren(...STATIONS.map((st) => sticker(st, book[st.id] || null)));
-    };
-    paint();
-    if (mine) fillBook(mine, () => { if (currentRoute() === 'stations' && grid.isConnected) paint(); });
+    const { grid, track, count, paint } = stickerBook();
+    paint(mine?.stickers);
+    if (mine) fillBook(mine, () => {
+      if (currentRoute() === 'stations' && grid.isConnected && mine === store.current()) paint(mine.stickers);
+    });
     return column([
       kicker(t('Pip’s games')), el('h1', { text: t('Pip’s twelve stations') }),
       el('p', { class: 'season' }, seasonWords()),
@@ -2733,9 +2713,8 @@ const pages = {
       ],
     });
     return column([
-      kicker(t('Leaderboard')),
-      el('div', { class: 'people tabs', role: 'group', 'aria-label': t('Leaderboard') }, tabs.map(([id, label]) => el('button', { class: 'person', type: 'button', 'aria-pressed': String(id === boardTab), text: label, onclick: () => { boardTab = id; render(); } }))),
-      ...panels[boardTab],
+      el('h1', { class: 'kicker', text: t('Leaderboard') }),
+      ...panelPicker('board-panel', t('Leaderboard'), tabs, panels, boardTab, key => { boardTab = key; }),
     ]);
   },
 

@@ -1043,8 +1043,10 @@ html.standalone, html.standalone body { overscroll-behavior: none; -webkit-tap-h
 }
 .hud.round.arrows .hud-main { min-width: 0; }
 .hud.round.arrows .hud-main .btn { min-width: 0; white-space: normal; line-height: 1.15; text-align: center; padding: 4px 8px; }
-/* Room under the page for the floating buttons (Pip at the end of the line, the gallery's play button at the start), so nothing hides behind them. */
-main#view::after { content: ''; flex: none; height: 104px; }
+/* Pip lives in the header. Reserve bottom space only for visible floating playback. */
+main#view::after { content: ''; flex: none; height: 18px; }
+body:has(> #fab:not([hidden])) main#view::after { height: 104px; }
+body:has(> #fab:not([hidden])) main#view { scroll-padding-bottom: 104px; }
 
 /* ---------- PIN, bot check and sign-in ---------- */
 .pin-veil { position: fixed; inset: 0; z-index: 40; display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; padding: 16px; background: rgba(15, 27, 61, 0.55); overflow-y: auto; }
@@ -1620,11 +1622,7 @@ main#view.view-friends {
 /* Pip shares his dream on the "what matters" question: a speech bubble, before the cards. */
 .pip-dream { margin: 0 0 6px; }
 .pip-dream p { font-weight: 600; font-size: 15px; }
-/* Pip's twelve stations as a row of stamps: the earned ones in colour, Pip's own station ringed in orange. */
-.station-track { list-style: none; margin: 2px 0 0; padding: 8px 10px; width: fit-content; max-width: 100%; display: flex; flex-wrap: wrap; gap: 6px; border: 2px dashed var(--line); border-radius: 18px; background: var(--paper); }
-.station-track li { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; font-size: 19px; background: var(--paper); box-shadow: inset 0 0 0 2px var(--line); filter: grayscale(1); opacity: .6; }
-.station-track li.earned { filter: none; opacity: 1; background: #FFF1C9; box-shadow: 0 0 0 2px var(--go); }
-.station-track li.now { filter: none; opacity: 1; box-shadow: 0 0 0 3px var(--busy-line); }
+
 /* An empty gallery shows a world on its way instead of a blank page. */
 .gallery-empty { width: 132px; margin: 6px auto 0; }
 .gallery-empty .sketch { width: 100%; height: auto; display: block; }
