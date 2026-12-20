@@ -124,6 +124,13 @@ const groups = [
 /** @type {Record<string, string>} */
 const pictures = { ...Object.fromEntries(PLACES.map(([, icon, name]) => [name, icon])),
   Books: '📚', 'Talk corner': '💬', Game: '🎮', 'Raven map': '🌌', Roadmap: '🛤️', Author: '✉️' };
+// The four maps answer different questions. Keep names short for speech and
+// give readers a visible description of each destination before they leave.
+/** @type {Record<string, string>} */
+const guides = {
+  Mars: 'Build & fly', Map: 'The islands', Journey: '12 stations',
+  'Raven map': 'The project', Roadmap: 'What’s next', Author: 'A letter',
+};
 for (const [heading, labels] of groups) {
   const section = el('div', { class: 'vn-stops tw:grid tw:grid-cols-2 tw:sm:grid-cols-3 tw:gap-2 tw:sm:gap-3' }, [el('h3', {}, [heading])]);
   for (const name of labels) {
@@ -133,6 +140,12 @@ for (const [heading, labels] of groups) {
     const icon = here ? ship('vn-here') : el('span', { 'aria-hidden': 'true' }, [pictures[name]]);
     const label = el('span', {}, [name]);
     if (name === 'Shop') label.className = 'vn-shop-label';
+    if (guides[name]) {
+      const id = 'vn-to-' + name.toLowerCase().replace(' ', '-');
+      a.setAttribute('aria-label', name);
+      a.setAttribute('aria-describedby', id);
+      label.append(el('small', { class: 'vn-guide', id }, [guides[name]]));
+    }
     a.replaceChildren(icon, label);
     section.append(a);
   }
@@ -178,8 +191,11 @@ const agePanel = el('div', { class: 'vn-age-panel' }, [
       el('span', { class: 'vn-view-lock', 'aria-hidden': 'true' }, ['🔒'])])]))),
   why]);
 const heading = el('h2', { class: 'vn-view-title', id: 'vn-view-title' }, ['Who’s flying?']);
-const drawer = el('section', { class: 'vn-view', id: 'vn-view', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'vn-view-title' }, [
-  el('div', { class: 'vn-view-head' }, [heading, el('button', { class: 'vn-view-close', type: 'button' }, ['Close'])]),
+const hereNow = el('p', { class: 'vn-you-are', id: 'vn-you-are' }, [
+  el('span', { 'aria-hidden': 'true' }, [where[2]]), el('span', {}, [where[0]]),
+]);
+const drawer = el('section', { class: 'vn-view', id: 'vn-view', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'vn-view-title', 'aria-describedby': 'vn-you-are' }, [
+  el('div', { class: 'vn-view-head' }, [el('div', {}, [heading, hereNow]), el('button', { class: 'vn-view-close', type: 'button' }, ['Close'])]),
   agePanel, route]);
 const scrim = el('div', { class: 'vn-view-scrim', hidden: '' }, [drawer]);
 /** @type {HTMLElement[]} Only restore elements this drawer made inert. */
@@ -200,6 +216,8 @@ const openView = (/** @type {boolean} */ open) => {
   for (const n of behind) n.inert = open;
   if (open) {
     drawer.scrollTop = 0;
+    const head = drawer.querySelector('.vn-view-head');
+    if (head) drawer.style.scrollPaddingBlockStart = (head.getBoundingClientRect().height + 8) + 'px';
     const stop = panel.querySelector('a[aria-current]') || panel.querySelector('a');
     if (stop instanceof HTMLElement) stop.focus();
   } else {
