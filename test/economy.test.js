@@ -51,13 +51,16 @@ test('the Founder’s share is released day by day over the founding term, nothi
 });
 
 test('inflation is the Assembly’s to set, never above 5% a year', () => {
-  assert.equal(yearlyIssue(GENESIS.supply), 233_333_340_000n); // 2% of 11,666,667: 233,333.34 dukáty
+  // The founding term makes no new dukáty: the treasury pays the validators (docs/REWARDS-PROPOSAL.md, option A).
+  assert.equal(yearlyIssue(GENESIS.supply), 0n);
+  assert.equal(supplyAfter(GENESIS.supply, 3), GENESIS.supply);
+  assert.equal(yearlyIssue(GENESIS.supply, { ...MONEY, inflation: 0.02 }), 233_333_340_000n); // 2% of 11,666,667: 233,333.34 dukáty
   // 11,666,667 is the supply at genesis, not a cap (audit D10): about 12.38 million after three years at 2%, at most 13.51 million at 5%
   assert.equal(supplyAfter(GENESIS.supply, 0), GENESIS.supply);
-  assert.equal(supplyAfter(GENESIS.supply, 3) / DUK, 12_380_760n);
+  assert.equal(supplyAfter(GENESIS.supply, 3, 0.02) / DUK, 12_380_760n);
   assert.equal(supplyAfter(GENESIS.supply, 3, 0.05) / DUK, 13_505_625n);
   const r = changeMoney(MONEY, { inflation: 0.05, worldMintFee: 0n });
-  assert.deepEqual([r.inflation, r.worldMintFee, MONEY.inflation], [0.05, 0n, 0.02]);
+  assert.deepEqual([r.inflation, r.worldMintFee, MONEY.inflation], [0.05, 0n, 0]);
   assert.throws(() => changeMoney(MONEY, { inflation: 0.06 }), /between/);
   assert.throws(() => changeMoney(MONEY, { inflation: -0.01 }), /between/);
   assert.throws(() => changeMoney(MONEY, { worldMintFee: 1 }), /worldMintFee/); // a number, not BigInt: refused

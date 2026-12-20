@@ -10,7 +10,7 @@
 
 ## The numbers
 
-Total supply at genesis: **11,666,667 dukáty** (11,666,667,000,000 micro-dukáty, `udukat`). It is the supply **at genesis**, not a cap: inflation adds new dukáty for those who stake, 2% a year (about 12.38 million after three years), and no vote can set more than 5% (at most about 13.51 million after three years). `supplyAfter()` in `public/economy.js` counts it. The genesis fixes `x/mint` to one number (`inflation_min` = `inflation_max` = 0.02), not the SDK's moving rate.
+Total supply at genesis: **11,666,667 dukáty** (11,666,667,000,000 micro-dukáty, `udukat`). It is the supply **at genesis**, not a cap. In the founding term no new dukáty are made: the treasury pays the validators (see *Rewards* below). From the handover the Assembly may set inflation, and no vote can set more than 5% (at most about 13.51 million after three years). `supplyAfter()` in `public/economy.js` counts it. The genesis fixes `x/mint` to one number (`inflation_min` = `inflation_max` = 0), not the SDK's moving rate; the base fee burned on every transaction can take the supply below 11,666,667.
 
 | Pool | Share of all | Dukáty | What it is for |
 |---|---:|---:|---|
@@ -32,7 +32,7 @@ The Founder's three pools are locked at genesis and released **day by day over t
 
 A gold ducat painted in the manner of Slovácko's folk ornament: a tulip from a heart, vines, rosettes and painted dots (`brand/dukat/`). Base unit `udukat`, 6 decimals, symbol **DKT**; its Cosmos chain-registry entry is `brand/dukat/assetlist.json`.
 
-**First on Neutron's testnet.** Before our own chain, the dukát and the DAO are tried on Neutron's public testnet, where testnet coins are worth nothing: the coin is made by Neutron's token factory with the same genesis split, the treasury is held by the timelock contract from the first block, and the Founder's 49% by a vesting contract that never stakes (docs/NEUTRON.md, `contracts/`). Neutron's validators stake their own coin, so the 2% inflation makes no new dukáty there until the Assembly names who receives them.
+**First on Neutron's testnet.** Before our own chain, the dukát and the DAO are tried on Neutron's public testnet, where testnet coins are worth nothing: the coin is made by Neutron's token factory with the same genesis split, the treasury is held by the timelock contract from the first block, and the Founder's 49% by a vesting contract that never stakes (docs/NEUTRON.md, `contracts/`). Neutron's validators stake their own coin, so our validators are modelled by the `dukat-rewards` contract there, and inflation makes no new dukáty until the Assembly names who receives them.
 
 ## The wallets
 
@@ -51,12 +51,22 @@ Every pool has its own address, and the community's money never shares a key wit
 - **What the chain learns.** The addresses and the statement each signed, which openly ties them to the DAO; never a name, and no extended public key, so no future address can be found from these.
 - **Genesis.** `tools/wallets/wallets.py` writes `genesis-allocations.json` with these exact amounts in udukat, from the same numbers as `public/economy.js`.
 
+## Rewards: treasury now, inflation later
+
+The Founder's choice of 20 December 2026 (docs/REWARDS-PROPOSAL.md, option A):
+
+- **Validators earn 5% a year** on every bonded dukát. During the founding term the **validators' reserve** pays it: the Assembly moves dukáty there from the treasury once a year, at most 3% of the treasury a year. At 3 million bonded, 5% costs 150,000 dukáty a year, 2.5% of the treasury. What the reserve cannot pay yet stays owed.
+- **No inflation until the handover** (25 April 2030). Then, or earlier if the reserve holds less than two years of pay, the Assembly sets one yearly rate between 0% and 5%. A fifth of the new dukáty goes to the **contributor pool**; the rest to those who stake.
+- **Fees like Ethereum's (EIP-1559).** On our own chain (Cosmos SDK with `cosmos/evm`'s `x/feemarket`), every transaction pays a base fee in DKT that rises and falls with demand, at most 12.5% a block; the base fee is **burned** and a tip goes to the validator. A busy chain can burn more than inflation makes.
+- **Training work** for Pip's model is paid per task from the contributor pool, only when at least two independent trainers reach the same result and the auditor accepts it. Never for playing.
+- On Neutron's testnet, `contracts/dukat-rewards` holds the reserve, the bonds, the 5% and the tasks.
+
 ## What does not change
 
 - **One member, one vote.** Dukáty never buy a vote, a seat, a licence or a rank.
 - **Children never receive any.** Gifts from *give* go only to adults with a wallet, and a gift asks for nothing in return, personal details included.
 - **Not a reward for playing.** Playing, winning or a world's rank never turn into dukáty.
-- **Inflation** stays as it was: 2% a year to those who stake, which the Assembly may set between 0% and 5%.
+- **Inflation** is never above 5% a year, whatever the vote.
 
 ## What it still has to clear
 

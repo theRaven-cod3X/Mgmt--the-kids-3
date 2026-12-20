@@ -291,9 +291,10 @@ def genesis(manifest, prefix="cosmos", treasury_holder=None, genesis_time=None):
         allocations.append(allocation)
     out = {"format": "violent-night-genesis/v1", "made": manifest["made"], "denom": DENOM, "supply": str(SUPPLY),
            "allocations": allocations,
-           # x/mint moves inflation between a floor and a ceiling by itself; the Charter sets one number, 2% a year,
-           # so both are fixed to it (Claude's DAO audit, D3). Only the timelock may change them, within 0% to 5%.
-           "mint": {"inflation_min": "0.020000000000000000", "inflation_max": "0.020000000000000000", "inflation_rate_change": "0.000000000000000000"}}
+           # x/mint moves inflation between a floor and a ceiling by itself; the Charter sets one number, 0% in the
+           # founding term (the treasury pays the validators), so both are fixed to it (Claude's DAO audit, D3).
+           # Only the timelock may change them, within 0% to 5%.
+           "mint": {"inflation_min": "0.000000000000000000", "inflation_max": "0.000000000000000000", "inflation_rate_change": "0.000000000000000000"}}
     if not treasury_holder:
         out["warning"] = ("A draft: the treasury (51%) sits on one key. Before launch, run genesis again with "
                           "--treasury-holder (the timelock contract or a multisig of different people).")

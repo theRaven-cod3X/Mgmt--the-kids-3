@@ -93,14 +93,15 @@ export function founderVested(genesis, at, handover, share = founderShare()) {
 // The money rules the Assembly may change by an ordinary vote, within bounds that no vote can move.
 /**
  * @typedef {object} MoneyRules
- * @property {number} inflation new dukáty a year, as a share of the supply, paid to those who stake (security)
+ * @property {number} inflation new dukáty a year, as a share of the supply: 0 in the founding term, when the treasury
+ *   pays the validators (docs/REWARDS-PROPOSAL.md); from the handover the Assembly sets it, a fifth to contributors
  * @property {number} bigSpendShare a spend above this share of the treasury needs two thirds, twice (like the Charter)
  * @property {bigint} worldMintFee what minting a world's NFT costs on the chain (the DAO can sponsor it)
  * @property {number} yearlySpendShare all spends in one year together stay under this share of the treasury
  * @property {number} spendDelayDays days between a spend being adopted and the dukáty moving
  */
 /** @type {Readonly<MoneyRules>} */
-export const MONEY = Object.freeze({ inflation: 0.02, bigSpendShare: 0.05, worldMintFee: ONE / 100n, yearlySpendShare: 0.2, spendDelayDays: 7 });
+export const MONEY = Object.freeze({ inflation: 0, bigSpendShare: 0.05, worldMintFee: ONE / 100n, yearlySpendShare: 0.2, spendDelayDays: 7 });
 export const MONEY_BOUNDS = Object.freeze({ inflation: [0, 0.05], bigSpendShare: [0.01, 0.1], worldMintFee: [0n, 10n * ONE], yearlySpendShare: [0.05, 0.25], spendDelayDays: [3, 30] });
 
 /** @param {Readonly<MoneyRules>} rules @param {Record<string, unknown>} changes @returns {Readonly<MoneyRules>} */

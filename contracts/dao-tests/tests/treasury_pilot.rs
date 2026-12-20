@@ -37,12 +37,13 @@ fn economics_are_separate_from_v1_and_inflation_stays_bounded() {
     assert_eq!(PROJECT, 9_333_333_600_000);
     assert_eq!(TEAM, 2_333_333_400_000);
     assert_eq!(PROJECT + TEAM, GENESIS_SUPPLY);
-    assert_eq!(default_inflation(), Decimal::percent(2));
+    // None in the founding term: the treasury pays the validators (docs/REWARDS-PROPOSAL.md, option A).
+    assert_eq!(default_inflation(), Decimal::zero());
     assert!(inflation_ok(Decimal::percent(5)));
     assert!(!inflation_ok(Decimal::permille(51)));
     let mut supply = Uint128::new(GENESIS_SUPPLY);
     for _ in 0..3 {
-        supply += supply.mul_floor(default_inflation());
+        supply += supply.mul_floor(Decimal::percent(2));
     }
     assert_eq!(supply.u128(), 12_380_760_353_736);
     assert_eq!(PROJECT / 20 / 27 / 4, 4_320_987_777);

@@ -1,6 +1,6 @@
 # Validator and contributor rewards · a proposal
 
-*Draft of 20 December 2026, for the Founder's decision. Nothing here is adopted: the Charter, `docs/TOKENOMICS.md` and the contracts still say what they said before. When the Founder chooses, the chosen parts move into the Charter (Part IX and X), the tokenomics and the code, with a new DAO book edition.*
+*Written 20 December 2026. **The Founder chose option A the same day.** The Charter (Parts IX and X), `docs/TOKENOMICS.md`, `public/economy.js` and the contracts now follow it; `contracts/dukat-rewards` tries it on Neutron's testnet.*
 
 ## What was asked
 
@@ -12,7 +12,7 @@ Validators that check blocks (proof of stake) and do useful work such as trainin
 - **Charter, Part X:** validators bond dukáty, hold a licence NFT, keep at most 10% commission, no validator holds a third of all stake. The treasury's own staking rewards flow back to it.
 - **Neutron's testnet** has its own validators and fee coin (NTRN). There we can only *model* our rewards in contracts; the real thing needs our own Cosmos SDK chain.
 
-## The recommended design (option A)
+## The chosen design (option A)
 
 ### 1. Validators: 5% a year, the treasury first
 
@@ -42,7 +42,7 @@ At 3 million bonded the reserve could pay for about 39 years before anything els
 There are no blocks to "finish mining": the supply is fixed at genesis (11,666,667 DKT). So the lasting source is **tail inflation**, the way Ethereum and Monero keep paying after their launch issuance.
 
 - Inflation stays **0% during the founding term** (to 25 April 2030), while the reserve pays.
-- After that, or earlier if the reserve holds less than two years of rewards, the Cosmos SDK's own `x/mint` switches on: between **0% and 5% a year** (the Charter's cap), moving toward a target of a third of all dukáty bonded.
+- After that, or earlier if the reserve holds less than two years of rewards, the Assembly sets one yearly rate in the Cosmos SDK's own `x/mint`, between **0% and 5%** (the Charter's cap). It stays one number (`inflation_min` = `inflation_max`), not the SDK's moving rate, as the DAO audit (D3) decided.
 - `x/distribution`'s community tax sends **20% of new dukáty and fees to the Contributor Pool**; 80% goes to those who stake. The Assembly spends the pool by vote on contributors: trainers, auditors, translators, developers.
 
 ### 4. Fees like Ethereum's (EIP-1559)

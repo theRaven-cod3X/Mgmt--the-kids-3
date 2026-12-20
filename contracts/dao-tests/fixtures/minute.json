@@ -221,7 +221,7 @@
           "answer": {
             "denom": "factory/neutron1c0tuvp26e6du86q5d390q3qctmpd69n7e386ylhh03cmtngjh35swzyx3d/udukat",
             "genesis": 1800000000,
-            "inflation": "0.02",
+            "inflation": "0",
             "issue_recipient": null,
             "next_issue_at": 1800021900,
             "supply": "11666667000000",
