@@ -13,10 +13,12 @@
     "android:init": "npx --yes @tauri-apps/cli@2 android init",
     "android:dev": "npx --yes @tauri-apps/cli@2 android dev",
     "android:build": "npx --yes @tauri-apps/cli@2 android build --aab --apk",
-    "typecheck": "tsc -p tsconfig.json"
+    "typecheck": "tsc -p tsconfig.json",
+    "layout": "node scripts/layout.mjs"
   },
   "devDependencies": {
-    "typescript": "^6.0.3",
-    "@types/node": "^22.0.0"
+    "@types/node": "^22.0.0",
+    "tailwindcss": "4.3.5",
+    "typescript": "^6.0.3"
   }
 }
