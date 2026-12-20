@@ -86,6 +86,8 @@ export const HANDBOOK = [
       { key: 'practice.pip', icon: '🤖', name: 'Pip the Bot', text: LOAD_PATTERN },
       { key: 'practice.still', icon: '▦', name: 'Still life', text: LOAD_PATTERN },
       { key: 'practice.glider', icon: '↘', name: 'Glider on the loose', text: LOAD_PATTERN },
+      { key: 'practice.before', icon: '↶', name: 'Before', text: 'Show the drawing you started with.' },
+      { key: 'practice.after', icon: '↷', name: 'After', text: 'Show the board at the end of the round.' },
       { key: 'bar.prev', icon: '🟧', name: 'Previous level', text: 'The orange arrow on the left goes back one level. A game has three levels: two drawings and a prophecy.' },
       { key: 'bar.pad', icon: '⏯️', name: 'The round button', text: 'Play, pause or stop. On a drawing it says “Wake it up”: your drawing runs on its own, so you see what it does.' },
       { key: 'bar.next', icon: '🟩', name: 'Next level', text: 'The green arrow on the right goes on. A padlock means “not yet”: tap it and it tells you what to do first.' },

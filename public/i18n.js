@@ -2,6 +2,10 @@
 /** @type {Record<string, Record<string, string>>} each language's sentences, keyed by the English sentence */
 const WORDS = {
  "cs": {
+  "Before": "Před",
+  "After": "Po",
+  "Show the drawing you started with.": "Zobraz původní kresbu.",
+  "Show the board at the end of the round.": "Zobraz hrací plochu na konci kola.",
   "Load this pattern in place of your drawing, then make a new prediction.": "Nahraď svou kresbu tímto vzorem a zkus znovu předpovědět výsledek.",
   "Reading language": "Jazyk čtení",
   "No matching languages.": "Žádný jazyk neodpovídá hledání.",
@@ -1213,6 +1217,10 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat s Pip Botem"
  },
  "sk": {
+  "Before": "Pred",
+  "After": "Po",
+  "Show the drawing you started with.": "Zobraz pôvodnú kresbu.",
+  "Show the board at the end of the round.": "Zobraz hraciu plochu na konci kola.",
   "Load this pattern in place of your drawing, then make a new prediction.": "Nahraď svoju kresbu týmto vzorom a skús znova predpovedať výsledok.",
   "Reading language": "Jazyk čítania",
   "No matching languages.": "Hľadaniu nezodpovedá žiadny jazyk.",
@@ -2424,6 +2432,10 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat s Pip Botom"
  },
  "pl": {
+  "Before": "Przed",
+  "After": "Po",
+  "Show the drawing you started with.": "Pokaż początkowy rysunek.",
+  "Show the board at the end of the round.": "Pokaż planszę na koniec rundy.",
   "Load this pattern in place of your drawing, then make a new prediction.": "Zastąp swój rysunek tym wzorem, a potem ponownie przewidź wynik.",
   "Reading language": "Język czytania",
   "No matching languages.": "Nie znaleziono pasujących języków.",
@@ -3635,6 +3647,10 @@ const WORDS = {
   "Chat with Pip the Bot": "Czat z Pip Botem"
  },
  "uk": {
+  "Before": "До",
+  "After": "Після",
+  "Show the drawing you started with.": "Покажи початковий малюнок.",
+  "Show the board at the end of the round.": "Покажи ігрове поле наприкінці раунду.",
   "Load this pattern in place of your drawing, then make a new prediction.": "Заміни свій малюнок цим візерунком і зроби новий прогноз.",
   "Reading language": "Мова читання",
   "No matching languages.": "За цим запитом не знайдено жодної мови.",
@@ -4846,6 +4862,10 @@ const WORDS = {
   "Chat with Pip the Bot": "Чат із Піп-ботом"
  },
  "ru": {
+  "Before": "До",
+  "After": "После",
+  "Show the drawing you started with.": "Покажи исходный рисунок.",
+  "Show the board at the end of the round.": "Покажи игровое поле в конце раунда.",
   "Load this pattern in place of your drawing, then make a new prediction.": "Замени свой рисунок этим узором и сделай новый прогноз.",
   "Reading language": "Язык чтения",
   "No matching languages.": "Подходящих языков не найдено.",
@@ -6057,6 +6077,10 @@ const WORDS = {
   "Chat with Pip the Bot": "Чат с Пип-ботом"
  },
  "de": {
+  "Before": "Vorher",
+  "After": "Nachher",
+  "Show the drawing you started with.": "Zeige deine ursprüngliche Zeichnung.",
+  "Show the board at the end of the round.": "Zeige das Spielfeld am Ende der Runde.",
   "Load this pattern in place of your drawing, then make a new prediction.": "Ersetze deine Zeichnung durch dieses Muster und gib dann einen neuen Tipp ab.",
   "Reading language": "Lesesprache",
   "No matching languages.": "Keine passenden Sprachen gefunden.",
@@ -7268,6 +7292,10 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat mit Pip dem Bot"
  },
  "nl": {
+  "Before": "Voor",
+  "After": "Na",
+  "Show the drawing you started with.": "Toon je oorspronkelijke tekening.",
+  "Show the board at the end of the round.": "Toon het bord aan het einde van de ronde.",
   "Load this pattern in place of your drawing, then make a new prediction.": "Vervang je tekening door dit patroon en doe dan een nieuwe voorspelling.",
   "Reading language": "Leestaal",
   "No matching languages.": "Geen overeenkomende talen gevonden.",
@@ -8479,6 +8507,10 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat met Pip de Bot"
  },
  "da": {
+  "Before": "Før",
+  "After": "Efter",
+  "Show the drawing you started with.": "Vis den tegning, du startede med.",
+  "Show the board at the end of the round.": "Vis brættet ved rundens slutning.",
   "Load this pattern in place of your drawing, then make a new prediction.": "Indlæs dette mønster i stedet for din tegning, og kom så med en ny forudsigelse.",
   "Reading language": "Læsesprog",
   "No matching languages.": "Ingen sprog matcher søgningen.",
@@ -9690,6 +9722,10 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat med Pip Botten"
  },
  "sv": {
+  "Before": "Före",
+  "After": "Efter",
+  "Show the drawing you started with.": "Visa teckningen du började med.",
+  "Show the board at the end of the round.": "Visa spelplanen vid rundans slut.",
   "Load this pattern in place of your drawing, then make a new prediction.": "Ladda in det här mönstret i stället för din teckning och gör sedan en ny förutsägelse.",
   "Reading language": "Lässpråk",
   "No matching languages.": "Inga språk matchar sökningen.",
@@ -10901,6 +10937,10 @@ const WORDS = {
   "Chat with Pip the Bot": "Chatta med Pip Botten"
  },
  "es": {
+  "Before": "Antes",
+  "After": "Después",
+  "Show the drawing you started with.": "Muestra el dibujo con el que empezaste.",
+  "Show the board at the end of the round.": "Muestra el tablero al final de la ronda.",
   "Load this pattern in place of your drawing, then make a new prediction.": "Carga este patrón en lugar de tu dibujo y haz una nueva predicción.",
   "Reading language": "Idioma de lectura",
   "No matching languages.": "No se encontró ningún idioma.",
@@ -12112,6 +12152,10 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat con Pip el Bot"
  },
  "fr": {
+  "Before": "Avant",
+  "After": "Après",
+  "Show the drawing you started with.": "Affiche ton dessin de départ.",
+  "Show the board at the end of the round.": "Affiche le plateau à la fin de la manche.",
   "Load this pattern in place of your drawing, then make a new prediction.": "Charge ce motif à la place de ton dessin, puis fais une nouvelle prédiction.",
   "Reading language": "Langue de lecture",
   "No matching languages.": "Aucune langue ne correspond à la recherche.",
@@ -13323,6 +13367,10 @@ const WORDS = {
   "Chat with Pip the Bot": "Discuter avec Pip le Bot"
  },
  "it": {
+  "Before": "Prima",
+  "After": "Dopo",
+  "Show the drawing you started with.": "Mostra il disegno con cui hai iniziato.",
+  "Show the board at the end of the round.": "Mostra il tabellone a fine round.",
   "Load this pattern in place of your drawing, then make a new prediction.": "Carica questo motivo al posto del tuo disegno, poi fai una nuova previsione.",
   "Reading language": "Lingua di lettura",
   "No matching languages.": "Nessuna lingua corrisponde alla ricerca.",
@@ -14534,6 +14582,10 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat con Pip il Bot"
  },
  "pt": {
+  "Before": "Antes",
+  "After": "Depois",
+  "Show the drawing you started with.": "Mostrar o desenho com que começaste.",
+  "Show the board at the end of the round.": "Mostrar o tabuleiro no fim da ronda.",
   "Load this pattern in place of your drawing, then make a new prediction.": "Carrega este padrão no lugar do teu desenho e depois faz uma nova previsão.",
   "Reading language": "Idioma de leitura",
   "No matching languages.": "Nenhum idioma corresponde à pesquisa.",
@@ -15745,6 +15797,10 @@ const WORDS = {
   "Chat with Pip the Bot": "Conversar com o Pip, o Bot"
  },
  "zh": {
+  "Before": "开始时",
+  "After": "结束时",
+  "Show the drawing you started with.": "看看你一开始画的图。",
+  "Show the board at the end of the round.": "看看这一轮结束时的棋盘。",
   "Load this pattern in place of your drawing, then make a new prediction.": "用这个图案替换你画的图，然后重新预测。",
   "Reading language": "阅读语言",
   "No matching languages.": "没有匹配的语言。",
@@ -16956,6 +17012,10 @@ const WORDS = {
   "Chat with Pip the Bot": "和机器人 Pip 聊天"
  },
  "ja": {
+  "Before": "最初",
+  "After": "最後",
+  "Show the drawing you started with.": "最初に描いた絵を表示します。",
+  "Show the board at the end of the round.": "ラウンド終了時の盤面を表示します。",
   "Load this pattern in place of your drawing, then make a new prediction.": "描いた絵の代わりにこのパターンを読み込んで、もう一度予想しよう。",
   "Reading language": "本を読む言語",
   "No matching languages.": "該当する言語がありません。",
@@ -18167,6 +18227,10 @@ const WORDS = {
   "Chat with Pip the Bot": "ボットのピップとチャット"
  },
  "ar": {
+  "Before": "قبل",
+  "After": "بعد",
+  "Show the drawing you started with.": "اعرض الرسمة التي بدأت بها.",
+  "Show the board at the end of the round.": "اعرض اللوحة كما كانت في نهاية الجولة.",
   "Load this pattern in place of your drawing, then make a new prediction.": "حمّل هذا النمط مكان رسمتك، ثم قدّم توقعًا جديدًا.",
   "Reading language": "لغة القراءة",
   "No matching languages.": "لا توجد لغات مطابقة.",
@@ -19378,6 +19442,10 @@ const WORDS = {
   "Chat with Pip the Bot": "الدردشة مع بيب الروبوت"
  },
  "he": {
+  "Before": "לפני",
+  "After": "אחרי",
+  "Show the drawing you started with.": "הציגו את הציור שאיתו התחלתם.",
+  "Show the board at the end of the round.": "הציגו את הלוח כפי שהיה בסוף הסיבוב.",
   "Load this pattern in place of your drawing, then make a new prediction.": "טענו את הדפוס הזה במקום הציור שלכם, ואז תנו תחזית חדשה.",
   "Reading language": "שפת הקריאה",
   "No matching languages.": "לא נמצאו שפות מתאימות.",
@@ -20589,6 +20657,10 @@ const WORDS = {
   "Chat with Pip the Bot": "צ׳אט עם פיפ הבוט"
  },
  "vi": {
+  "Before": "Trước",
+  "After": "Sau",
+  "Show the drawing you started with.": "Xem hình bạn vẽ lúc đầu.",
+  "Show the board at the end of the round.": "Xem bàn cờ khi lượt chơi kết thúc.",
   "Load this pattern in place of your drawing, then make a new prediction.": "Thay hình bạn vẽ bằng mẫu này rồi dự đoán lại.",
   "Reading language": "Ngôn ngữ đọc sách",
   "No matching languages.": "Không có ngôn ngữ nào phù hợp.",
@@ -21800,6 +21872,10 @@ const WORDS = {
   "Chat with Pip the Bot": "Trò chuyện với Pip Bot"
  },
  "id": {
+  "Before": "Sebelum",
+  "After": "Sesudah",
+  "Show the drawing you started with.": "Lihat gambar yang kamu buat di awal.",
+  "Show the board at the end of the round.": "Lihat papan saat ronde berakhir.",
   "Load this pattern in place of your drawing, then make a new prediction.": "Ganti gambarmu dengan pola ini, lalu buat prediksi baru.",
   "Reading language": "Bahasa bacaan",
   "No matching languages.": "Tidak ada bahasa yang cocok.",
@@ -23011,6 +23087,10 @@ const WORDS = {
   "Chat with Pip the Bot": "Ngobrol dengan Pip si Bot"
  },
  "tr": {
+  "Before": "Önce",
+  "After": "Sonra",
+  "Show the drawing you started with.": "Başlangıçtaki çizimini göster.",
+  "Show the board at the end of the round.": "Oyun tahtasının tur sonundaki hâlini göster.",
   "Load this pattern in place of your drawing, then make a new prediction.": "Çiziminin yerine bu deseni yükle, sonra yeni bir tahminde bulun.",
   "Reading language": "Okuma dili",
   "No matching languages.": "Eşleşen dil bulunamadı.",
@@ -24222,6 +24302,10 @@ const WORDS = {
   "Chat with Pip the Bot": "Pip Bot ile sohbet"
  },
  "el": {
+  "Before": "Πριν",
+  "After": "Μετά",
+  "Show the drawing you started with.": "Δείξε το σχέδιο με το οποίο ξεκίνησες.",
+  "Show the board at the end of the round.": "Δείξε το ταμπλό όπως ήταν στο τέλος του γύρου.",
   "Load this pattern in place of your drawing, then make a new prediction.": "Φόρτωσε αυτό το μοτίβο στη θέση του σχεδίου σου και μετά κάνε μια νέα πρόβλεψη.",
   "Reading language": "Γλώσσα ανάγνωσης",
   "No matching languages.": "Δεν βρέθηκαν γλώσσες που να ταιριάζουν.",
@@ -25433,6 +25517,10 @@ const WORDS = {
   "Chat with Pip the Bot": "Συνομιλία με τον Pip το Bot"
  },
  "ro": {
+  "Before": "Înainte",
+  "After": "După",
+  "Show the drawing you started with.": "Arată desenul cu care ai început.",
+  "Show the board at the end of the round.": "Arată tabla de joc la sfârșitul rundei.",
   "Load this pattern in place of your drawing, then make a new prediction.": "Încarcă acest model în locul desenului tău, apoi fă o nouă predicție.",
   "Reading language": "Limba de lectură",
   "No matching languages.": "Nicio limbă nu corespunde căutării.",
@@ -26644,6 +26732,10 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat cu Pip Botul"
  },
  "hu": {
+  "Before": "Előtte",
+  "After": "Utána",
+  "Show the drawing you started with.": "Mutasd az eredeti rajzodat.",
+  "Show the board at the end of the round.": "Mutasd a táblát a kör végén.",
   "Load this pattern in place of your drawing, then make a new prediction.": "Cseréld le a rajzodat erre a mintára, majd tippelj újra.",
   "Reading language": "Olvasás nyelve",
   "No matching languages.": "Nincs találat a keresett nyelvre.",
@@ -27855,6 +27947,10 @@ const WORDS = {
   "Chat with Pip the Bot": "Csevegés Pippel, a bottal"
  },
  "fi": {
+  "Before": "Ennen",
+  "After": "Jälkeen",
+  "Show the drawing you started with.": "Näytä piirros, jolla aloitit.",
+  "Show the board at the end of the round.": "Näytä pelilauta kierroksen lopussa.",
   "Load this pattern in place of your drawing, then make a new prediction.": "Lataa tämä kuvio piirroksesi tilalle ja tee sitten uusi ennuste.",
   "Reading language": "Lukukieli",
   "No matching languages.": "Hakua vastaavia kieliä ei löytynyt.",
@@ -29066,6 +29162,10 @@ const WORDS = {
   "Chat with Pip the Bot": "Juttele Pip-botin kanssa"
  },
  "ko": {
+  "Before": "처음",
+  "After": "마지막",
+  "Show the drawing you started with.": "처음에 그린 그림을 보여 줘요.",
+  "Show the board at the end of the round.": "라운드가 끝났을 때의 보드를 보여 줘요.",
   "Load this pattern in place of your drawing, then make a new prediction.": "그려 놓은 그림 대신 이 패턴을 불러온 다음 다시 예측해 보세요.",
   "Reading language": "책을 읽을 언어",
   "No matching languages.": "일치하는 언어가 없어요.",
@@ -30277,6 +30377,10 @@ const WORDS = {
   "Chat with Pip the Bot": "봇 핍과 채팅"
  },
  "hi": {
+  "Before": "पहले",
+  "After": "बाद में",
+  "Show the drawing you started with.": "वह चित्र दिखाएँ जिससे आपने शुरुआत की थी।",
+  "Show the board at the end of the round.": "दौर के अंत में बोर्ड जैसा था, वैसा दिखाएँ।",
   "Load this pattern in place of your drawing, then make a new prediction.": "अपने चित्र की जगह यह पैटर्न लोड करें, फिर नया अनुमान लगाएँ।",
   "Reading language": "पढ़ने की भाषा",
   "No matching languages.": "आपकी खोज से मेल खाती कोई भाषा नहीं मिली।",
@@ -31488,6 +31592,10 @@ const WORDS = {
   "Chat with Pip the Bot": "पिप बॉट से चैट"
  },
  "bn": {
+  "Before": "আগে",
+  "After": "পরে",
+  "Show the drawing you started with.": "যে ছবি দিয়ে শুরু করেছিলেন তা দেখান।",
+  "Show the board at the end of the round.": "রাউন্ড শেষে বোর্ডটি যেমন ছিল তেমন দেখান।",
   "Load this pattern in place of your drawing, then make a new prediction.": "আপনার আঁকা ছবির জায়গায় এই নকশাটি লোড করুন, তারপর নতুন করে অনুমান করুন।",
   "Reading language": "পড়ার ভাষা",
   "No matching languages.": "আপনার অনুসন্ধানের সঙ্গে মেলে এমন কোনো ভাষা পাওয়া যায়নি।",
@@ -32699,6 +32807,10 @@ const WORDS = {
   "Chat with Pip the Bot": "পিপ বটের সঙ্গে চ্যাট"
  },
  "sw": {
+  "Before": "Kabla",
+  "After": "Baada",
+  "Show the drawing you started with.": "Onyesha mchoro ulioanza nao.",
+  "Show the board at the end of the round.": "Onyesha ubao ulivyokuwa mwishoni mwa raundi.",
   "Load this pattern in place of your drawing, then make a new prediction.": "Pakia ruwaza hii badala ya mchoro wako, kisha toa utabiri mpya.",
   "Reading language": "Lugha ya kusoma",
   "No matching languages.": "Hakuna lugha inayolingana na utafutaji wako.",
@@ -33910,6 +34022,10 @@ const WORDS = {
   "Chat with Pip the Bot": "Ongea na Pip Roboti"
  },
  "no": {
+  "Before": "Før",
+  "After": "Etter",
+  "Show the drawing you started with.": "Vis tegningen du startet med.",
+  "Show the board at the end of the round.": "Vis brettet ved slutten av runden.",
   "Load this pattern in place of your drawing, then make a new prediction.": "Last inn dette mønsteret i stedet for tegningen din, og kom så med en ny spådom.",
   "Reading language": "Lesespråk",
   "No matching languages.": "Ingen språk passer til søket.",
@@ -35121,6 +35237,10 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat med Pip Boten"
  },
  "tl": {
+  "Before": "Simula",
+  "After": "Wakas",
+  "Show the drawing you started with.": "Tingnan ang iginuhit mo sa simula.",
+  "Show the board at the end of the round.": "Tingnan ang board sa dulo ng round.",
   "Load this pattern in place of your drawing, then make a new prediction.": "Ipalit ang pattern na ito sa iginuhit mo, saka hulaan ulit ang mangyayari.",
   "Reading language": "Wika sa pagbabasa",
   "No matching languages.": "Walang katugmang wika.",
@@ -36332,6 +36452,10 @@ const WORDS = {
   "Chat with Pip the Bot": "Makipag-chat kay Pip na Bot"
  },
  "th": {
+  "Before": "ก่อน",
+  "After": "หลัง",
+  "Show the drawing you started with.": "ดูภาพที่วาดไว้ตอนเริ่มเล่น",
+  "Show the board at the end of the round.": "ดูกระดานตอนจบรอบ",
   "Load this pattern in place of your drawing, then make a new prediction.": "ใช้รูปแบบนี้แทนภาพที่วาดไว้ แล้วลองทายอีกครั้ง",
   "Reading language": "ภาษาที่ใช้อ่านหนังสือ",
   "No matching languages.": "ไม่พบภาษาที่ตรงกัน",
@@ -37543,6 +37667,10 @@ const WORDS = {
   "Chat with Pip the Bot": "แชตกับ Pip บอท"
  },
  "fa": {
+  "Before": "قبل",
+  "After": "بعد",
+  "Show the drawing you started with.": "نقاشی‌ای را که با آن شروع کردی نشان بده.",
+  "Show the board at the end of the round.": "صفحهٔ بازی را همان‌طور که در پایان دور بود نشان بده.",
   "Load this pattern in place of your drawing, then make a new prediction.": "این الگو را به جای نقاشی‌ات بارگذاری کن، سپس دوباره پیش‌بینی کن.",
   "Reading language": "زبان مطالعه",
   "No matching languages.": "زبانی مطابق با جست‌وجوی شما پیدا نشد.",
@@ -38754,6 +38882,10 @@ const WORDS = {
   "Chat with Pip the Bot": "گفت‌وگو با پیپ ربات"
  },
  "ur": {
+  "Before": "پہلے",
+  "After": "بعد میں",
+  "Show the drawing you started with.": "وہ ڈرائنگ دکھائیں جس سے آپ نے آغاز کیا تھا۔",
+  "Show the board at the end of the round.": "راؤنڈ کے آخر میں بورڈ جیسا تھا، ویسا دکھائیں۔",
   "Load this pattern in place of your drawing, then make a new prediction.": "اپنی ڈرائنگ کی جگہ یہ نمونہ لوڈ کریں، پھر نیا اندازہ لگائیں۔",
   "Reading language": "پڑھنے کی زبان",
   "No matching languages.": "آپ کی تلاش سے ملتی ہوئی کوئی زبان نہیں ملی۔",
@@ -39965,6 +40097,10 @@ const WORDS = {
   "Chat with Pip the Bot": "پِپ بوٹ سے چیٹ"
  },
  "ms": {
+  "Before": "Sebelum",
+  "After": "Selepas",
+  "Show the drawing you started with.": "Lihat lukisan anda pada awal permainan.",
+  "Show the board at the end of the round.": "Lihat papan pada akhir pusingan.",
   "Load this pattern in place of your drawing, then make a new prediction.": "Gantikan lukisan anda dengan corak ini, kemudian buat ramalan baharu.",
   "Reading language": "Bahasa bacaan",
   "No matching languages.": "Tiada bahasa yang sepadan.",

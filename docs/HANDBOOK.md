@@ -107,6 +107,8 @@ Tap squares to bring them to life. On big boards, drag to draw and pinch with tw
 | 🤖 | **Pip the Bot** | Load this pattern in place of your drawing, then make a new prediction. |
 | ▦ | **Still life** | Load this pattern in place of your drawing, then make a new prediction. |
 | ↘ | **Glider on the loose** | Load this pattern in place of your drawing, then make a new prediction. |
+| ↶ | **Before** | Show the drawing you started with. |
+| ↷ | **After** | Show the board at the end of the round. |
 | 🟧 | **Previous level** | The orange arrow on the left goes back one level. A game has three levels: two drawings and a prophecy. |
 | ⏯️ | **The round button** | Play, pause or stop. On a drawing it says “Wake it up”: your drawing runs on its own, so you see what it does. |
 | 🟩 | **Next level** | The green arrow on the right goes on. A padlock means “not yet”: tap it and it tells you what to do first. |
