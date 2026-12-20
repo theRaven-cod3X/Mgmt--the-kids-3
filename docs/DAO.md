@@ -19,6 +19,14 @@
 
 ### Count the members
 
+The signature threshold is fixed when an initiative opens. With 1,001 members,
+including one who just joined, 1% rounds up to **11 signatures**. If the
+newcomer is still waiting when the vote opens and everyone else qualifies,
+the ordinary turnout threshold is **100 of 1,000 voters**. Compare the
+[Assembly exercise](../contracts/dao-tests/tests/founding_term.rs) and the
+[browser counts](../test/governance.test.js). The trial still requires
+voting eligibility to start or endorse an initiative.
+
 The exercise starts with 203 fictional members. One joined fewer than 30 days ago and one has only six qualifying play days. Another has been inactive for a year and stays asleep throughout this example. That leaves **200 eligible, awake members**. A sleeping member keeps their rights and wakes by playing or voting. The exercise assumes distinct participants. A local count cannot establish real membership or uniqueness.
 
 Count each person once. Abstentions help meet quorum. Only yes and no decide the majority. These are three alternative outcomes for the same ordinary question.

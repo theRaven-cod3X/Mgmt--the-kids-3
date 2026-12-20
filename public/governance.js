@@ -122,13 +122,17 @@ export const RULES = Object.freeze({
 const JURY_SEATS = [9, 501];
 /** @type {[number, number]} */
 const JURY_SHARE = [0.55, 0.9];
+/** @type {[number, number]} */
+const INITIATIVE_SHARE = [0.001, 0.05];
+/** @type {[number, number]} */
+const INITIATIVE_MINIMUM = [1, 10000];
 
 // Rules the Assembly may change by an ordinary vote, within these bounds. The bounds themselves are entrenched:
 // no vote can make the Senate's term other than three years, let a minority pass a law, or a pause last for ever.
 /** @type {Partial<Record<keyof Rules, [number, number]>>} */
 const BOUNDS = {
   termLimit: [1, 3], nominationsOpenDays: [60, 240], nominationsCloseDays: [30, 120], votingDays: [7, 42], runoffDays: [3, 21],
-  endorsementsToStand: [1, 1000], initiativeShare: [0.001, 0.05], initiativeMinimum: [1, 10000], opinionDays: [7, 42],
+  endorsementsToStand: [1, 1000], initiativeShare: INITIATIVE_SHARE, initiativeMinimum: INITIATIVE_MINIMUM, opinionDays: [7, 42],
   votingPeriodDays: [7, 42], charterGapDays: [30, 365], byElectionDays: [30, 365], censureElectionDays: [30, 90],
   jurySize: JURY_SEATS, juryDays: [3, 21], verdictShare: JURY_SHARE, pauseDays: [1, 7], ratifiedPauseDays: [7, 60], pauseShare: [0.6, 1],
   // newcomers can be asked to wait and play a little, never locked out: at most 90 days and 30 days of play
@@ -173,7 +177,7 @@ export function changeRules(rules, changes) {
     }
     const range = BOUNDS[/** @type {keyof Rules} */ (key)];
     if (!range) throw new Error(`"${key}" is not a rule a vote can change.`);
-    if (key === 'jurySize' && !Number.isInteger(value)) throw new Error('jurySize must be a whole number.');
+    if ((key === 'jurySize' || key === 'initiativeMinimum') && !Number.isInteger(value)) throw new Error(key + ' must be a whole number.');
     if (typeof value !== 'number' || !Number.isFinite(value) || value < range[0] || value > range[1]) throw new Error(`${key} must be between ${range[0]} and ${range[1]}.`);
     /** @type {Record<string, unknown>} */ (/** @type {unknown} */ (next))[key] = value;
   }
@@ -247,8 +251,17 @@ export function mayStand(who, rules = RULES) {
   return { ok: true };
 }
 
-/** How many signatures put a members' initiative on the ballot. @param {number} members @param {Readonly<Rules>} [rules] */
-export const initiativeThreshold = (members, rules = RULES) => Math.max(rules.initiativeMinimum, Math.ceil(members * rules.initiativeShare));
+/** Charter II measures signatures against all members when the initiative opens.
+ * The electorate for the later vote can be smaller.
+ * @param {number} members @param {Readonly<Rules>} [rules] */
+export function initiativeThreshold(members, rules = RULES) {
+  if (!Number.isSafeInteger(members) || members < 0) throw new Error('Members must be a nonnegative safe whole number.');
+  const minimum = rules.initiativeMinimum;
+  if (!Number.isInteger(minimum) || minimum < INITIATIVE_MINIMUM[0] || minimum > INITIATIVE_MINIMUM[1]) {
+    throw new Error('Invalid initiative minimum.');
+  }
+  return Math.max(minimum, ballotsNeeded(members, rules.initiativeShare, INITIATIVE_SHARE));
+}
 
 /**
  * May this member vote yet? Proof of game: a new member's vote starts once they have been a member for 30 days
@@ -319,7 +332,7 @@ export function executionAt(kind, countedAt, rules = RULES) {
 
 /**
  * How many whole ballots meet a share? The Charter's two thirds is a fraction.
- * Other approved shares are decimals between 0.05 and 0.9. Count them as written
+ * Other approved shares are decimals between 0.001 and 0.9. Count them as written
  * so, for example, 14% of 100 cannot round up to a requirement of 15.
  * @param {number} total @param {number} share @param {[number, number]} bounds @param {boolean} [strict]
  */

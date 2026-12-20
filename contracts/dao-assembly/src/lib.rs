@@ -2,7 +2,7 @@
 //!
 //! - **Who proposes.** In the founding term the Founder proposes and his proposal goes straight to deliberation. Any
 //!   member whose vote counts may start an initiative from the first day; it becomes a proposal once
-//!   max(10, 1% of the electorate) members endorse it.
+//!   max(10, 1% of all members) members endorse it.
 //! - **Deliberation, then the vote.** 21 days for the opinion (no veto: the vote opens anyway), then 14 days of
 //!   voting. A change to the Charter is voted twice, the second vote at least 30 days after the first, two thirds
 //!   each time.
@@ -176,7 +176,17 @@ pub fn execute(deps: DepsMut, env: Env, info: MessageInfo, msg: ExecuteMsg) -> S
             }
             let id = NEXT.load(deps.storage)?;
             NEXT.save(deps.storage, &(id + 1))?;
-            let needed = if by_founder { 0 } else { initiative_threshold(&cfg.rules, electorate(deps.as_ref(), &cfg, now)?) };
+            // Part II uses the entire membership for signatures. A new member
+            // counts here even while waiting to endorse or vote.
+            let needed = if by_founder {
+                0
+            } else {
+                let count: members::TotalWeightResponse = deps.querier.query_wasm_smart(
+                    &cfg.members,
+                    &members::QueryMsg::TotalWeight { at_height: None },
+                )?;
+                initiative_threshold(&cfg.rules, count.weight)
+            };
             let mut p = Proposal {
                 kind,
                 title,
