@@ -1,4 +1,4 @@
-// The skyline, the shelves and a single language group share one history entry.
+// Earth, the shelves and a single language group share one history entry.
 // A visitor who recognises the first suggestion can go straight home.
 import { el } from './elements.js';
 import { LANGUAGES, LANGUAGE_GROUPS, LANGUAGES_WANTED, REPO_URL } from './config.js';
@@ -53,8 +53,10 @@ export function languagePicker({ firstRun, calm, choose }) {
 
   /** @param {string} step @param {string} heading @param {(() => void) | null} previous */
   function headingRow(step, heading, previous) {
-    panel.dataset.step = step;
     const index = screens.indexOf(step) + 1;
+    const before = screens.indexOf(panel.dataset.step || '') + 1;
+    panel.dataset.step = step;
+    panel.dataset.direction = !initial && index < before ? 'back' : 'forward';
     const progress = el('span', { class: 'lingo-steps' }, [
       el('span', { text: t('Step {n} of {m}', { n: index, m: screens.length }) }),
       ...screens.map((_, i) => el('i', { 'aria-hidden': 'true', class: i < index ? 'passed' : '' })),
@@ -66,7 +68,9 @@ export function languagePicker({ firstRun, calm, choose }) {
       progress,
     ]);
     const title = el('h1', { id: 'language-title', tabindex: '-1', text: heading });
-    panel.replaceChildren(bar);
+    // The suggestion can be accepted immediately. Only show the progress
+    // strip if the visitor chooses to explore the full language collection.
+    panel.replaceChildren(...(previous ? [bar] : []));
     if (!initial) queueMicrotask(() => {
       if (!title.isConnected) return;
       const view = panel.closest('.language-overlay, main');
@@ -181,13 +185,14 @@ export function languagePicker({ firstRun, calm, choose }) {
     const regional = el('button', { class: 'lingo-region', type: 'button', 'aria-haspopup': 'dialog',
       text: plain('Use device region'), onclick: () => requestRegion(regional) });
     panel.append(el('div', { class: 'language-welcome' }, [
-      el('div', { class: 'language-sky' + (calm ? ' film-still' : ''), 'aria-hidden': 'true', html: filmArt('city') }),
-      title, sample(current),
-      el('button', { type: 'button', class: 'person btn primary language-continue', lang: baseLanguage(),
-        'data-tip': t(handbookText('start.language')), onclick: () => choose(current) },
-        [languageMark(current), el('span', { class: 'lingo-default' }, [
-          nativeName(current), el('span', { text: t('Continue') }),
-        ]), el('span', { class: 'lingo-forward', 'aria-hidden': 'true', text: '→' })]),
+      el('div', { class: 'language-sky' + (calm ? ' film-still' : ''), 'aria-hidden': 'true', html: filmArt('earth') }),
+      el('div', { class: 'language-choice' }, [title, sample(current),
+        el('button', { type: 'button', class: 'person btn primary language-continue', lang: baseLanguage(),
+          'data-tip': t(handbookText('start.language')), onclick: () => choose(current) },
+          [languageMark(current), el('span', { class: 'lingo-default' }, [
+            nativeName(current), el('span', { text: t('Continue') }),
+          ]), el('span', { class: 'lingo-forward', 'aria-hidden': 'true', text: '→' })]),
+      ]),
     ]));
     if (alternatives.length) panel.append(choices(alternatives));
     panel.append(browseButton());

@@ -83,3 +83,19 @@ the signature and keep all proof material away from the narrator. Free answers r
 even during a database outage. Daily keyed references and short reservations limit replay across tabs.
 The OpenAI ledger guards both budgets together. Check live prices and one persistent office database
 before activation. No live Firestore IAM, wallet network, SMS or production service was available here.
+
+## Arrivals and page turns · b1d09d6
+
+The local survey covers 80 HTML documents, both idea boxes, the two youth community views, and the game’s internal routes. The two deployable forum theme fragments belong to an external installation. The public forum and wiki examples stay read-only. The account popup and identity provider do not run in an unconfigured game. Check those screens with local fixtures.
+
+| Priority | Example in the starting version | Presentation work |
+| --- | --- | --- |
+| High | `public/app.js` around 1477, 1634 and 4148. At 390 px the first tour, language selection and Home repeat the same city. A returning visitor sees the same large panel again. The desktop title leaves LLM alone. | Give the film, language choice and Home distinct parts of Pip’s trip. Keep Play and both player actions visible, with no identity on the welcome screen. |
+| High | `public/app.js` around 1889. The empty chooser at 1440 px has one small tile and no useful explanation of what to do. | Put the choice to start a new local player and the way back to practice together. Leave PIN checks intact. |
+| Medium | `public/film.js` around 214 and `public/film.css`. Illustrations switch abruptly. Back and replay share a row that stretches on desktop. | Give chapter changes a direction and make the next destination visible. Preserve manual playback and transcripts. |
+| Medium | `public/app.js` around 3957 and `public/styles.css` around 1498. Most routes use the same turn, while unsupported browsers and manual changes within screens have no context. | Separate the presentation from the route guard and give turns, jumps and the return to a list a consistent treatment. |
+| Medium | `crossroads/shell.js` around 302 and 565. An ordinary page turn and a trip to another site use the same departure. Some pages have duplicate returns to Mars. | Distinguish the two actions, guide people toward the destination and preserve history and fragments. |
+| Medium | `crossroads/journey.js`, `playground/playground.css` and `shop-adults/catalogue.html`. The roadmap markers are small, and a book looks like an ordinary list item. | Make the existing actions easier to see and reach on phones. |
+| Test | `scripts/check-languages.cjs` around 73 still expects the retired larger-print Raven hostname. | Assert the approved crypto subdomain and retain the standard Raven check. |
+
+Exercise keyboard, normal and reduced motion, narrow and wide layouts, both colour schemes, translations and shared-device handoffs. A simulated phone does not establish hardware or screen-reader support.

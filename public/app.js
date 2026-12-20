@@ -1,5 +1,6 @@
 import { el } from './elements.js';
 import { preferredLanguages } from './boot.js';
+import { journey } from './journey.js';
 import { languagePicker, languageMark } from './language-picker.js';
 import { checkGame } from './fair-play.js';
 import { N, step, place, population, createWorld, createPreview, mosaic, newGameId, placeContinued, sizes, MAX_LEVEL, colorOf, fromDigits, endState, shrinkLevels } from './life.js';
@@ -18,7 +19,7 @@ import { gameShelf } from './scene-games.js';
 import { gameGallery, gameLinks, friendControl, friendsPanel } from './game-gallery.js';
 import { mountFilm } from './film.js';
 import { HEROES, artSvg } from './hero-art.js';
-import { filmArt } from './film-art.js';
+import { homePanel } from './arrival.js';
 import { icon, groupNavigation, roadmapLink, locationLabel, paintMusic, showPersistence, trapTab } from './stage.js';
 import { mountPractice, PracticeRound } from './practice.js';
 import { sound } from './sound.js';
@@ -356,7 +357,7 @@ function stepHead(key, leave) {
   return el('div', { class: 'step-head' }, [
     el('div', { class: 'round-head' }, [el('p', { class: 'kicker', text: t('Step {n} of {m}', { n, m: SIGNUP.length }) }),
       el('button', { class: 'quit', type: 'button', 'data-tip': t(handbookText('step.cancel')), onclick: () => { head('jump'); leave(); } }, [el('span', { 'aria-hidden': 'true', text: '✕' }), el('span', { text: t('Cancel') })])]),
-    el('div', { class: 'step-track', 'aria-hidden': 'true' }, SIGNUP.map((_, i) => el('span', { class: i + 1 < n ? 'done' : i + 1 === n ? 'now' : '' }))),
+    journey('signup', SIGNUP.length, n - 1).element,
   ]);
 }
 // A whole question. `step` names it in SIGNUP while a player is being made; without it the page stands alone
@@ -1633,52 +1634,11 @@ const pages = {
   // name is shown here. One green button starts everything; under it, the short guides.
   home() {
     leavePlayer();
-    const title = el('h1', { class: 'title', text: t('PIP the Bot LLM') });
-    const start = el('div', { class: 'start' }, [
-      invite ? el('p', { class: 'invited', text: t('A friend invited you to beat {ai}.', { ai: AI_NAME }) }) : null,
-      el('button', { class: 'btn go big', type: 'button', 'data-tip': t(handbookText('start.practice')), 'aria-describedby': 'home-practice-hint', onclick: newGame }, [el('span', { 'aria-hidden': 'true', html: ARROW_ICON.play }), el('span', { text: t('Play') })]),
-      el('small', { class: 'practice-hint', id: 'home-practice-hint', text: t('Practice') + ' · ' + t('Nothing is saved.') + ' ' + t('The game is for ages 18 and over.') }),
-      el('div', { class: 'home-players' }, [
-        el('button', { type: 'button', class: 'btn', 'data-tip': t('Choose player'), onclick: choosePlayer }, [el('span', { html: sketch('human'), 'aria-hidden': 'true' }), t('Choose player')]),
-        el('button', { type: 'button', class: 'btn', 'data-tip': t(handbookText('start.new')), onclick: () => go('new') }, [el('span', { html: sketch('plus'), 'aria-hidden': 'true' }), t('New player')]),
-      ]),
-      el('small', { class: 'storage-hint', text: t('Players are kept on this device only.') }),
-    ]);
-    // How a game goes, in four pictures, for someone who has never played: the whole of "How to play" at a glance.
-    // The little book opens at its own "How to play" page for more; every button is explained there too.
-    const steps = /** @type {[string, string][]} */ ([['draw', t('Draw on the small square')], ['wake', t('Wake it up')], ['prophecy', t('Make your prophecy')], ['watch', t('Watching it play out')]]);
-    const howto = el('section', { class: 'howto', 'aria-labelledby': 'howto-title' }, [
-      el('nav', { class: 'guides', 'aria-label': t('Discover') }, [
-        el('a', { class: 'how', href: SITES.crossroads + '/music.html#view-' + (store.slow() ? 'seniors' : 'adults'), text: t('Pip’s music') }),
-        el('a', { class: 'how', href: '#credits', text: t('Credits') }),
-        el('a', { class: 'how', href: '#friends', text: t('Unsung Heroes') }),
-        el('a', { class: 'how', href: '#games', text: t('Pip’s games') }),
-        roadmapLink('how'),
-        installKind() === 'prompt' ? el('button', { class: 'how install', type: 'button', text: t('Install the game'), onclick: async () => { await install(); render(); } }) : null,
-      ]),
-      el('h2', { id: 'howto-title' }, el('a', { href: '#howto', text: t('How to play') })),
-      el('ol', { class: 'howto-steps' }, steps.map(([art, words], i) => el('li', {}, [el('span', { class: 'howto-no', 'aria-hidden': 'true', text: String(i + 1) }), el('span', { class: 'howto-art', html: sketch(art) }), el('span', { class: 'howto-words', text: words })]))),
-    ]);
-    const tour = el('button', { type: 'button', class: 'home-tour', 'data-tip': t(handbookText('start.tour')), onclick: () => runTour('home') },
-      [el('span', { html: icon('compass'), 'aria-hidden': 'true' }), t('Take a tour')]);
-    const film = el('button', { type: 'button', class: 'home-replay', 'data-tip': t(handbookText('start.film')), onclick: () => openFilm(false) },
-      [el('span', { html: icon('film'), 'aria-hidden': 'true' }), t('Opening film')]);
-    return el('div', { class: 'arrival' + (returning ? ' again' : '') }, [
-      el('div', { class: 'home-sky' }, [
-        el('div', { class: 'home-scenery film-still', 'aria-hidden': 'true', html: filmArt('city') }),
-        el('div', { class: 'home-words' }, [
-          el('p', { class: returning ? 'home-again' : 'home-kicker', text: returning ? t('Welcome back') : t('Pip the Bot is coming.') }),
-          title,
-          el('p', { class: 'tagline', text: t('The Game of Life') }),
-          start,
-        ]),
-        el('div', { class: 'home-caption' }, [
-          returning ? el('span', { text: t('Pip the Bot is coming.') }) : null, tour, film,
-        ]),
-      ]),
-      howto,
-      el('p', { class: 'season' }, seasonWords()),
-    ]);
+    return homePanel({
+      returning, invited: !!invite, large: store.slow(), play: newGame, choose: choosePlayer,
+      create: () => go('new'), replay: () => openFilm(false), tour: () => runTour('home'),
+      install: installKind() === 'prompt' ? async () => { await install(); if (currentRoute() === 'home') render(); } : null,
+    });
   },
 
   // The same numbered activities as the film, plus the age-gated game and
@@ -1897,9 +1857,15 @@ const pages = {
     const add = pickCard({ value: 'new', art: 'plus', title: t('New player') });
     add.classList.add('add');
     add.addEventListener('click', () => go('new'));
+    const tiles = store.list().map(tile);
     stepBar({ back: () => go('home') });
     return question({ kicker: t('Players'), title: t('Who is playing?'), body: [
-      el('div', { class: 'picks tiles faces', role: 'group', 'aria-label': t('Who is playing?') }, [...store.list().map(tile), add]),
+      el('div', { class: 'picks tiles faces', role: 'group', 'aria-label': t('Who is playing?') }, [...tiles, add]),
+      tiles.length ? null : el('div', { class: 'empty-chooser tw:grid tw:gap-2' }, [
+        el('p', { text: t('Practice') + ' · ' + t('Nothing is saved.') }),
+        el('button', { class: 'btn', type: 'button', 'data-tip': t(handbookText('start.practice')), onclick: newGame },
+          [el('span', { html: icon('play'), 'aria-hidden': 'true' }), t('Practice')]),
+      ]),
       el('small', { class: 'storage-hint', text: t('Players are kept on this device only.') }),
     ] });
   },

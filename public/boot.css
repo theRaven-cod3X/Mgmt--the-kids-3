@@ -3,11 +3,20 @@
   position: fixed; inset: 0; z-index: 210; display: flex; flex-direction: column;
   align-items: center; justify-content: safe center; gap: .75rem; overflow: auto;
   padding: 20px; text-align: center; color: #fff3da; color-scheme: dark;
-  background: radial-gradient(ellipse at 50% 40%, #3b2d72, #191837 62%, #0c1027);
+  background:
+    radial-gradient(circle at 19% 23%, #ffe497 1.6px, transparent 2px),
+    radial-gradient(circle at 76% 18%, #d2e6ff 1px, transparent 2px),
+    radial-gradient(circle at 86% 68%, #ffcddc 1.4px, transparent 2px),
+    radial-gradient(circle at 24% 83%, #fff6cf 1px, transparent 2px),
+    radial-gradient(ellipse at 50% 40%, #3b2d72, #191837 62%, #0c1027);
   font: 1.125rem/1.45 ui-rounded, 'Segoe UI', system-ui, sans-serif;
 }
 #boot svg { width: min(216px, 74vw); height: auto; flex: none; }
-#boot strong { font-size: clamp(2rem, 6vw, 3.25rem); line-height: 1.15; }
+#boot strong { font: 500 clamp(2.35rem, 8vw, 4rem)/1.08 Georgia,serif; text-wrap: balance; }
+@media (prefers-reduced-motion:no-preference) {
+  #boot svg { animation: boot-float 2.2s ease-in-out 2; }
+}
+@keyframes boot-float { 50% { transform: translateY(-5px) rotate(2deg); } }
 #boot p { color: #e0e1fc; max-width: 29em; margin: 0; overflow-wrap: anywhere; }
 #boot a {
   display: inline-flex; align-items: center; justify-content: center; min-height: 48px;

@@ -6,6 +6,10 @@ import { store } from './store.js';
 import { handbookText } from './handbook.js';
 
 const paths = {
+  play: 'M7 4 20 12 7 20Z',
+  book: 'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',
+  games: 'M6 6h12l2 3 2 9-3 1-4-4H9l-4 4-3-1 2-9z M6 11h4m-2-2v4m7-3h.1m2 2h.1',
+  heart: 'M12 21 3.8 12C-2 4.5 8 0 12 6.8 16 0 26 4.5 20.2 12Z',
   menu: 'M3 6h18M3 12h18M3 18h18',
   external: 'M15 4h5v5M20 4l-9 9M9 5H5v14h14v-4',
   letter: 'M3 5h18v14H3z M3 6l9 7 9-7',

@@ -71,7 +71,7 @@ async function visit(browser, base, locale, width, height, slow = false) {
       assert.equal(await locate('#settings-title').innerText(), title);
       assert.equal(await locate('.settings-roadmap').innerText(), road);
       assert.equal(await locate('.settings-roadmap').getAttribute('href'),
-        'https://raven.' + (slow ? 'seniors.' : '') + 'gameoflife.digital/roadmap.html');
+        'https://' + (slow ? 'crypto.' : 'raven.') + 'gameoflife.digital/roadmap.html');
     }
     await locate('.gear').click();
     const close = locate('#nav .drawer-close');

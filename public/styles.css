@@ -39,6 +39,9 @@
 .tw\:grid-cols-3 {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
+.tw\:flex-col {
+  flex-direction: column;
+}
 .tw\:flex-wrap {
   flex-wrap: wrap;
 }
@@ -189,7 +192,6 @@ a { color: var(--sea); } a:hover { color: var(--sea-deep); }
 /* ---------- intro ---------- */
 .page > * { position: relative; }
 #soup { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0.5; pointer-events: none; }
-.hero { position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; text-align: center; }
 .ring { width: clamp(150px, 26vw, 230px); aspect-ratio: 1; animation: ring-in 1.4s cubic-bezier(.2,.9,.3,1.2) both, spin 9s linear 1.4s infinite; }
 .ring svg { width: 100%; height: 100%; display: block; }
 @keyframes ring-in { from { transform: scale(0) rotate(-300deg); opacity: 0; } to { transform: scale(1) rotate(0); opacity: 1; } }
@@ -818,8 +820,6 @@ body.night .page > .top { background: var(--night); }
 .detail .actions { margin-top: 4px; }
 
 /* Coming back home: no long wait for the chooser. */
-.hero.again .rise { animation-delay: 0s; animation-duration: 0.3s; }
-.hero.again .title span { animation-delay: calc(var(--i) * 0.02s); animation-duration: 0.3s; }
 /* Picks in order: readable colours and a 1, 2, 3 badge, so the order is clear without colour too. */
 .person.pick-1, .person.pick-2, .person.pick-3 { background: var(--paper); position: relative; }
 .person.pick-1::before, .person.pick-2::before, .person.pick-3::before { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; font-size: 13px; font-style: normal; color: #fff; }
@@ -896,7 +896,6 @@ body.night .page > .top { background: var(--night); }
 .road-step h2 { font-size: 22px; } .road-step .when { font-size: 14px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
 .road-step p { font-size: 17px; }
 .here { display: inline-block; margin-top: 6px; padding: 2px 10px; border-radius: 999px; background: var(--go); color: #fff; font-size: 14px; font-weight: 800; }
-.hero .how { font-weight: 800; color: var(--sea); text-decoration: underline; text-underline-offset: 3px; }
 details.more { margin-top: 4px; } details.more summary { cursor: pointer; font-weight: 800; }
 
 /* ---------- Tour, tips, toast ---------- */
@@ -972,7 +971,6 @@ html.slow .tour-card h2 { font-size: 1.5rem; }
 .hud { padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
 .btn, button, .cell, .person, a { touch-action: manipulation; }
 html.standalone, html.standalone body { overscroll-behavior: none; -webkit-tap-highlight-color: transparent; }
-.hero .how.install { background: none; border: 0; font: inherit; font-weight: 800; color: var(--sea); cursor: pointer; text-decoration: underline; padding: 6px 0; }
 .install-row { flex-direction: column; align-items: flex-start; gap: 6px; }
 .install-row[hidden] { display: none; }
 
@@ -1248,13 +1246,6 @@ main#view::after { content: ''; flex: none; height: 104px; }
   .top .brand { gap: 10px; align-items: center; }
 }
 /* The first screen opens with the welcome picture; the two-snake logo is in the top bar. */
-.home-figure { margin: 0; width: 100%; display: flex; flex-direction: column; align-items: center; gap: 8px; --d: .1s; }
-.home-figure > div { width: 100%; }
-.home-figure figcaption { max-width: 28em; font-size: 16px; line-height: 1.4; }
-.hero { gap: 16px; justify-content: flex-start; padding-top: 6px; }
-.hero .title { margin: 0; }
-.hero .card { --d: .6s; }
-@media (max-width: 480px) { .hero .title { font-size: clamp(34px, 11vw, 44px); } .hero .tagline { margin: 0; } }
 /* The language list opens upwards from the menu's own tools row. */
 .nav-tools .lang-menu { position: static; }
 .nav-tools { position: relative; }
@@ -1352,8 +1343,6 @@ main#view::after { content: ''; flex: none; height: 104px; }
 .btn.go.big svg { width: 30px; height: 30px; flex: none; }
 .btn.go.big:active { transform: translateY(3px); box-shadow: 0 3px 0 rgba(30, 42, 68, 0.2); }
 [dir="rtl"] .btn.go.big svg { transform: scaleX(-1); }
-.hero .card.start { align-items: stretch; text-align: center; gap: 12px; }
-.hero .card.start .guides { display: flex; flex-direction: column; gap: 6px; align-items: center; margin-top: 4px; }
 
 /* ---------- Who is playing? The players kept on this device, each with a drawing of what they are ---------- */
 .picks.tiles.faces { grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); }
@@ -1437,9 +1426,6 @@ main#view::after { content: ''; flex: none; height: 104px; }
 .pick.soon, .pick.soon:hover { opacity: 1; border: 2px dashed var(--busy-line); }
 .pick.soon .pick-art { opacity: 0.55; }
 /* The first screen shows its green button early: the picture, the name, the button, then the words. */
-.hero .title span { animation-delay: calc(0.3s + var(--i) * 0.04s); }
-.hero .card.start { --d: 0.5s; }
-.hero .tagline { --d: 0.9s; }
 .pick-note, .pick-text { overflow-wrap: anywhere; }
 .picks.tiles .pick-note { font-size: 12px; line-height: 1.2; hyphens: auto; }
 .picks.tiles .pick-words { max-width: 100%; }
@@ -1630,7 +1616,6 @@ main#view.view-friends {
 
 /* ---------- The season: one small, quiet line (stations.js, seasonWords) ---------- */
 .season { font-size: 14px; color: var(--muted); max-width: 36em; }
-.hero .season { text-align: center; margin: 4px auto 0; }
 
 /* ---------- Drawing with the keyboard: the square the keyboard is on wears a ring that stands out of the board ---------- */
 .board .cell:focus-visible { position: relative; z-index: 1; outline-offset: 1px; box-shadow: 0 0 0 5px var(--marble); }
@@ -1679,35 +1664,6 @@ main#view.view-friends {
 .report-receipts li { font-variant-numeric: tabular-nums; }
 .young-doors { margin-top: 4px; }
 
-/* ---------- Going public (15 Dec 2026): the polish round ----------
-   The first screen says what the game is, shows how a game goes in four pictures, and has one green button.
-   One green thing on a screen at a time; a picture before every page in the menu; Pip's dream on the "what matters"
-   question; the twelve stations as a row of stamps; a drawing where the gallery is still empty. */
-.home-words { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 16px; }
-.howto { width: 100%; max-width: 520px; display: flex; flex-direction: column; align-items: center; gap: 12px; --d: .8s; }
-.howto h2 { margin: 4px 0 0; font-size: 21px; }
-.howto h2 a { color: var(--sea); text-decoration: underline; text-underline-offset: 3px; }
-.howto-steps { list-style: none; margin: 0; padding: 0; width: 100%; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
-.howto-steps li { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 4px 10px; border: 2px solid var(--ink); border-radius: 16px; background: var(--paper); box-shadow: 0 3px 0 var(--line); }
-.howto-steps li + li::before { content: ''; position: absolute; inset-inline-start: -12px; top: 36px; width: 12px; border-top: 3px dotted var(--busy-line); }
-.howto-steps li:nth-child(2) { rotate: 1.2deg; } .howto-steps li:nth-child(3) { rotate: -1deg; } .howto-steps li:nth-child(4) { rotate: .8deg; } /* stickers, a little crooked */
-.howto-no { position: absolute; top: -10px; inset-inline-start: -7px; width: 25px; height: 25px; border-radius: 50%; display: grid; place-items: center; background: var(--ink); color: var(--marble); font-size: 13px; font-weight: 800; }
-.howto-art { width: 50px; height: 50px; }
-.howto-art .sketch { width: 100%; height: 100%; display: block; }
-.howto-words { font-size: 13px; line-height: 1.2; font-weight: 800; color: var(--ink); overflow-wrap: anywhere; hyphens: auto; }
-.howto .guides { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 22px; }
-/* A phone: a smaller picture, so the button and the first of the four steps are in view without scrolling. */
-@media (max-width: 600px) { .view-home .home-scene { width: min(100%, 300px); } .view-home .home-figure figcaption { font-size: 14.5px; } .view-home .hero { gap: 12px; padding-bottom: 80px; } .view-home .home-words { gap: 12px; } }
-@media (max-width: 359px) { .howto-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 16px; } .howto-steps li + li::before { display: none; } }
-/* A wide screen: the picture on one side, the name, the button and the four steps on the other, all above the fold. */
-@media (min-width: 900px) and (min-height: 560px) {
-  .view-home .hero { flex-direction: row; align-items: center; justify-content: center; gap: clamp(28px, 4vw, 72px); width: 100%; max-width: 1180px; margin-inline: auto; padding-top: 0; }
-  .view-home .home-figure { flex: 1 1 44%; max-width: 520px; }
-  .view-home .home-scene { width: 100%; }
-  .view-home .home-words { flex: 1 1 56%; max-width: 580px; gap: 14px; }
-  .view-home .hero .title { font-size: clamp(52px, 6vw, 86px); line-height: 1; }
-  .view-home .hero .card.start { padding: 18px 24px; }
-}
 /* The menu: a little picture before every page's name. */
 .nav-icon { flex: none; width: 30px; margin-inline-end: 10px; font-size: 20px; line-height: 1; text-align: center; font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif; font-weight: 400; }
 /* One green thing at a time. A long page has New game in its bar, so a button inside the page is drawn plain. */
@@ -1761,7 +1717,7 @@ html.slow .tip { font-size: 18px; }
 html.slow #nav a { min-height: 52px; font-size: 19px; }
 html.slow .settings small, html.slow .card small, html.slow .column small { font-size: 17px; }
 /* Calm mode: the system's wish for less motion, or Bigger and slower. Nothing moves on its own. */
-html.calm *, html.calm *::before, html.calm *::after { animation-duration: 0.01ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+html.calm *, html.calm *::before, html.calm *::after { animation-duration: 0.01ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition: none !important; scroll-behavior: auto !important; }
 
 /* ---------- The owner's colours for the two kinds of button (14 Dec): ----------
    continuing is bold green; cancelling, ending and leaving are a wine-coloured button with a dark red border and
