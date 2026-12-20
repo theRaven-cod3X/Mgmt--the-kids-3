@@ -1,7 +1,7 @@
 // Pip's workshop: the Game of Life for teenagers. A 16 by 16 board, the three rules, patterns, the prophecy that
 // the adults' game is built on, and twelve stations with a puzzle each (stations.js), one for every stage of Pip's
 // journey. The score and the stamps live in this page only. Nothing is kept and nothing is sent.
-import { createBoard, living, settle, SHAPES, PIP } from './life-toy.js';
+import { createBoard, living, settle, SHAPES, PIP, shapeButton, toyStops, visitToy } from './life-toy.js';
 import { STATIONS } from './stations.js';
 import { seasonLine, STATION } from './season.js';
 import { mountHelp } from './pip-help.js';
@@ -69,11 +69,11 @@ $('surprise').addEventListener('click', () => board.surprise(0.3));
 $('clear').addEventListener('click', () => board.clear());
 speed.addEventListener('input', () => board.setPace(PACE[Number(speed.value) - 1] || PACE[2]));
 for (const [key, shape] of Object.entries(SHAPES)) {
-  const b = document.createElement('button');
-  b.type = 'button'; b.className = 'btn shape';
-  b.append(shape.name, Object.assign(document.createElement('small'), { textContent: shape.about }));
+  const b = shapeButton(shape);
   b.addEventListener('click', () => {
     board.stamp(key);
+    visitToy('board');
+    // A keyboard return can focus a corner. Zoom should still find the new pattern.
     centreX = centreY = 0.5;
     if (frame.classList.contains('zoomed')) centreView();
   });
@@ -138,9 +138,16 @@ function choose(s, focus = true) {
   $('goal-hint').textContent = s.hint;
   /** @type {HTMLDetailsElement} */ (goal.querySelector('details')).open = false;
   said.textContent = solved.has(s.id) ? 'Solved already. Try another way, or another station.' : 'Make it on the board above, then check it.';
-  if (focus) $('goal-title').focus();
+  said.classList.toggle('is-solved', solved.has(s.id));
+  if (focus) {
+    $('station-now').hidden = false;
+    $('station-active').textContent = `${s.emoji} ${s.id} · ${s.animal}`;
+    $('station-task').textContent = s.task;
+    visitToy('goal-title');
+  }
 }
 choose(STATIONS[0], false);
+toyStops();
 
 $('check').addEventListener('click', () => {
   if (!chosen) return;

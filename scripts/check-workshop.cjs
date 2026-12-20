@@ -4,7 +4,7 @@ const { existsSync } = require('node:fs');
 const { join } = require('node:path');
 const { chromium } = require('playwright');
 
-async function check(browser, width, height) {
+async function openLocal(browser, width, height, origin, home) {
   const phone = width < 860, errors = [];
   const page = await browser.newPage({ viewport: { width, height }, hasTouch: phone, isMobile: phone,
     locale: 'en', reducedMotion: 'reduce', serviceWorkers: 'block' });
@@ -12,14 +12,127 @@ async function check(browser, width, height) {
   page.on('pageerror', e => errors.push(e.message));
   await page.route('**/*', route => {
     const request = route.request(), url = new URL(request.url());
-    if (url.origin === 'https://malign.tech' && request.method() === 'GET' && /^\/(?:[\w.-]+\.(?:html|css|js|woff2|svg))?$/.test(url.pathname)) {
-      const file = join(__dirname, '..', 'playground', url.pathname.slice(1) || 'teens.html');
+    if (url.origin === origin && request.method() === 'GET' && /^\/(?:[\w.-]+\.(?:html|css|js|woff2|svg))?$/.test(url.pathname)) {
+      const file = join(__dirname, '..', 'playground', url.pathname.slice(1) || home);
       if (existsSync(file)) return route.fulfill({ path: file });
     }
     errors.push('Unexpected request to ' + url.origin + url.pathname);
     return route.abort();
   });
-  await page.goto('https://malign.tech/');
+  await page.goto(origin + '/');
+  return { page, phone, errors };
+}
+
+async function checkPostcard(browser, width, height, origin) {
+  const { page, errors } = await openLocal(browser, width, height, origin, 'ideas.html');
+  await page.locator('#make-card').waitFor();
+  assert.equal(await page.locator('#sketch [role=gridcell]').count(), 64);
+  assert.equal(await page.locator('#sticker-pick input').count(), 12);
+  await page.locator('#sketch [role=gridcell]').first().press('Space');
+  await page.evaluate(() => {
+    const ctx = document.querySelector('#postcard').getContext('2d');
+    const draw = ctx.fillText.bind(ctx);
+    window.testLines = [];
+    ctx.fillText = (...args) => {
+      const [text, x, y] = args;
+      if (x === 430 && y > 200 && y < 510) window.testLines.push(text);
+      return draw(...args);
+    };
+  });
+  const sentence = 'X'.repeat(137) + '✨🪐';
+  await page.locator('#idea-words').fill(sentence);
+  assert.equal(await page.locator('#word-count').textContent(), '140 / 140');
+  await page.locator('#make-card').press('Enter');
+  await page.locator('#save-card:focus').waitFor();
+  assert.equal(await page.evaluate(() => window.testLines.join('')), sentence);
+  assert.equal(await page.locator('#save-card').evaluate(link => link.href.startsWith('blob:')), true);
+  await page.locator('#idea-words').fill('A new shape');
+  assert.equal(await page.locator('#save-card').getAttribute('href'), null);
+  await page.locator('#new-idea').press('Enter');
+  assert.equal(await page.locator('#idea-kinds :checked:focus').count(), 1);
+  assert.equal(await page.locator('#word-count').textContent(), '0 / 140');
+  assert.equal(await page.locator('a[href*="support.html"],a[href*="#donate"],a[href*="gameoflife.digital"]').count(), 0);
+  assert.deepEqual(await page.context().storageState(), { cookies: [], origins: [] });
+  assert.equal(await page.evaluate(() => sessionStorage.length), 0);
+  assert.deepEqual(errors, []);
+  await page.close();
+}
+
+async function openToy(browser, width, height, kids = false) {
+  const { page, phone, errors } = await openLocal(browser, width, height,
+    kids ? 'https://malign.me' : 'https://malign.tech', kids ? 'kids.html' : 'teens.html');
+  await page.locator('.toy-stops').waitFor();
+  if (width <= height) {
+    const bottom = await page.locator('.vn-hud').boundingBox();
+    const play = await page.locator('#play').boundingBox();
+    assert.ok(play.y + play.height < bottom.y, `Wake it up on ${width}×${height} at ${page.url()} (${play.y + play.height} vs ${bottom.y})`);
+  }
+  assert.equal(await page.locator('a[href*="support.html"],a[href*="#donate"],a[href*="/api/"]').count(), 0);
+  const guide = kids ? '#garden-guide' : '#workshop-guide';
+  assert.equal(await page.locator(guide).evaluate(el => el.open), false);
+  await page.locator('.toy-stops [data-jump$="-guide"]').press('Enter');
+  assert.equal(await page.locator(guide + '[open] summary:focus').count(), 1);
+  await page.locator(guide + ' [data-jump="board"]').press('Enter');
+  assert.equal(await page.locator('#board:focus, #board :focus').count(), 1);
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+  return { page, phone, errors };
+}
+
+async function checkGarden(browser, width, height) {
+  const { page, errors } = await openToy(browser, width, height, true);
+  await page.locator('[data-jump="seeds-title"]').press('Enter');
+  assert.equal(await page.locator('#seeds-title:focus').count(), 1);
+  await page.locator('#seeds .seed').first().press('Enter');
+  assert.equal(await page.locator('#seeds .is-planted:focus').count(), 1);
+  await page.locator('.toy-tools [data-jump="board"]').press('Enter');
+  assert.equal(await page.locator('#board:focus').count(), 1);
+  await page.locator('#clear').press('Enter');
+  await page.locator('.player-add').press('Enter');
+  assert.equal(await page.locator('.player[aria-pressed=true]:focus').count(), 1);
+  // The Block is still after one tick. A Blinker reaches all three steps.
+  await page.locator('.shape').filter({ hasText: 'Blinker' }).press('Enter');
+  assert.equal(await page.locator('#board:focus').count(), 1);
+  for (let step = 0; step < 3; step++) {
+    assert.equal(await page.locator('#step').isEnabled(), true);
+    await page.locator('#step').press('Enter');
+  }
+  assert.equal(await page.locator('#grow:focus').count(), 1);
+  await page.keyboard.press('Enter');
+  assert.equal(await page.locator('#board:focus').count(), 1);
+  assert.match(await page.locator('#progress').innerText(), /Step 2\/5/);
+  assert.deepEqual(await page.context().storageState(), { cookies: [], origins: [] });
+  assert.equal(await page.evaluate(() => sessionStorage.length), 0);
+  await page.locator('[data-jump="kept-title"]').press('Enter');
+  await page.locator('#keep').press('Enter');
+  await page.reload();
+  await page.locator('#kept .btn.go').press('Enter');
+  assert.equal(await page.locator('#board:focus').count(), 1);
+  assert.match(await page.locator('#progress').innerText(), /Step 2\/5/);
+  const ask = page.locator('.kept-action summary');
+  await ask.press('Enter');
+  await page.locator('.kept-action button').first().press('Enter');
+  assert.equal(await page.locator('.kept-action summary:focus').count(), 1);
+  await ask.press('Enter');
+  await page.locator('.kept-action .cancel').press('Enter');
+  assert.equal(await page.locator('#keep:focus').count(), 1);
+  assert.equal(await page.evaluate(() => localStorage.length), 0);
+  assert.deepEqual(errors, []);
+  await page.close();
+}
+
+async function check(browser, width, height) {
+  const { page, phone, errors } = await openToy(browser, width, height);
+  await page.locator('[data-jump="stations-title"]').press('Enter');
+  assert.equal(await page.locator('#stations-title:focus').count(), 1);
+  await page.locator('#stations .station').nth(1).press('Enter');
+  assert.equal(await page.locator('#goal-title:focus').count(), 1);
+  assert.equal(await page.locator('#station-task').textContent(), await page.locator('#goal-task').textContent());
+  await page.locator('#goal [data-jump="board"]').press('Enter');
+  assert.equal(await page.locator('#board :focus').count(), 1);
+  await page.locator('#station-now').press('Enter');
+  assert.equal(await page.locator('#goal-title:focus').count(), 1);
+  await page.locator('[data-jump="patterns-title"]').press('Enter');
+  assert.equal(await page.locator('#patterns-title:focus').count(), 1);
   const frame = page.locator('#board-window'), zoom = page.locator('#board-zoom');
   const map = page.locator('#board-map');
   const squares = page.getByRole('gridcell');
@@ -97,8 +210,13 @@ async function run() {
     args: ['--disable-background-networking', '--no-proxy-server', '--host-resolver-rules=MAP * ~NOTFOUND'],
   });
   try {
-    for (const [width, height] of [[320, 568], [390, 844], [728, 390], [1200, 900]]) await check(browser, width, height);
-    console.log('Workshop passed at four sizes, including touch pan and keyboard wrap.');
+    for (const [width, height] of [[320, 568], [390, 844], [728, 390], [1200, 900]]) {
+      await checkGarden(browser, width, height);
+      await check(browser, width, height);
+    }
+    await checkPostcard(browser, 320, 568, 'https://shop.malign.me');
+    await checkPostcard(browser, 1280, 900, 'https://shop.malign.tech');
+    console.log('Garden and workshop passed at four sizes, plus local postcards on both youth shops.');
   } finally { await browser.close(); }
 }
 run().catch(error => { console.error(error); process.exitCode = 1; });

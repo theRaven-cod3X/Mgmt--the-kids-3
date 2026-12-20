@@ -3,7 +3,7 @@
 // the garden in the middle, and 6 generations; then 9, 18 and 36 (STAGES in world.js). Friends take turns on the
 // same device, each an animal with a colour. A world is kept on this device only when the child asks
 // (garden-saves.js), or saved as a file to open on a friend's device. Nothing is sent.
-import { SHAPES, PIP } from './life-toy.js';
+import { SHAPES, PIP, shapeButton, toyStops, visitToy } from './life-toy.js';
 import { ANIMALS, cellsOf, fromYear, animalSvg, drawSticker } from './animals.js';
 import { seasonLine, yearOf } from './season.js';
 import { mountHelp } from './pip-help.js';
@@ -40,20 +40,27 @@ const board = createGardenBoard({ canvas: /** @type {HTMLCanvasElement} */ ($('b
 } });
 
 const sizeWords = (/** @type {number} */ n) => `${n} by ${n} squares`;
+const seedHint = $('seed-hint').textContent, keepHint = $('kept-note').textContent;
 const generationsWord = (/** @type {number} */ n) => `${n} ${n === 1 ? 'generation' : 'generations'}`;
 
 function show() {
   const { generations } = STAGES[world.stage];
   board.show(world.size, world.cells, mosaic(world), `The garden: ${sizeWords(world.size)}, step ${world.stage + 1} of ${STAGES.length}`);
-  progress.textContent = `Step ${world.stage + 1} of ${STAGES.length} · ${sizeWords(world.size)} · generation ${world.gen} of ${generations}`;
+  progress.textContent = `Step ${world.stage + 1}/${STAGES.length} · ${world.size}×${world.size} · Generation ${world.gen}/${generations}`;
   play.textContent = timer ? 'Pause' : 'Wake it up';
   play.classList.toggle('is-playing', !!timer);
+  const finishHere = world.done && (document.activeElement === play || document.activeElement === $('step'));
   play.hidden = world.done;
   /** @type {HTMLButtonElement} */ ($('step')).disabled = world.done;
   /** @type {HTMLButtonElement} */ ($('surprise')).disabled = world.done;
   growButton.hidden = !world.done || world.stage >= LAST;
+  if (finishHere) (growButton.hidden ? $('board') : growButton).focus({ preventScroll: true });
   paintPlayers();
   paintStickers();
+  if (!plantedNow.size) {
+    $('seed-hint').textContent = world.done ? (world.stage < LAST ? 'Grow the world to plant more!' : 'Start a new world to plant again!') : seedHint;
+    for (const seed of document.querySelectorAll('.seed.is-planted')) seed.classList.remove('is-planted');
+  }
 }
 
 function pause() { clearInterval(timer); timer = 0; show(); }
@@ -109,6 +116,7 @@ $('surprise').addEventListener('click', () => {
 $('clear').addEventListener('click', () => {
   if (timer) pause();
   world = newWorld(world.players); planter = 0; plantedNow = new Set(); keptId = null;
+  $('kept-note').textContent = keepHint;
   says.textContent = 'A new world! Tap the squares to plant seeds. Then wake it up.';
   paintKept(); show();
 });
@@ -116,21 +124,29 @@ $('clear').addEventListener('click', () => {
 /** Plants a drawing for the friend whose turn it is. @param {[number, number][]} shape */
 function plantShape(shape) {
   if (timer) pause();
-  if (!plant(world, shape, planter + 1)) { says.textContent = 'This step is over. Grow the world to plant more!'; return false; }
+  if (!plant(world, shape, planter + 1)) {
+    says.textContent = world.stage < LAST ? 'Grow the world to plant more!' : 'Start a new world to plant again!';
+    visitToy('board');
+    return false;
+  }
   world.gen = 0;
   return true;
 }
 for (const key of ['block', 'blinker', 'glider', 'toad']) {
-  const b = document.createElement('button');
-  b.type = 'button'; b.className = 'btn shape';
-  b.append(SHAPES[key].name, Object.assign(document.createElement('small'), { textContent: SHAPES[key].about }));
-  b.addEventListener('click', () => { if (plantShape(SHAPES[key].cells)) { says.textContent = `A ${SHAPES[key].name.toLowerCase()} is planted. Wake it up!`; show(); } });
+  const b = shapeButton(SHAPES[key]);
+  b.addEventListener('click', () => { if (plantShape(SHAPES[key].cells)) { says.textContent = `A ${SHAPES[key].name.toLowerCase()} is planted. Wake it up!`; show(); visitToy('board'); } });
   $('shapes').append(b);
 }
 
 // ---------- the friends: each an animal with a colour, taking turns on this device ----------
 const playersBox = $('players');
+let lastPlayers = '';
 function paintPlayers() {
+  // A tick should never remove the focused animal from under the keyboard.
+  const key = world.players.join(',') + '/' + planter;
+  if (lastPlayers === key) return;
+  lastPlayers = key;
+  const restore = playersBox.contains(document.activeElement);
   playersBox.replaceChildren(...world.players.map((key, i) => {
     const animal = byKey(key), b = document.createElement('button');
     b.type = 'button'; b.className = 'player';
@@ -156,6 +172,8 @@ function paintPlayers() {
     });
     playersBox.append(add);
   }
+  const pressed = playersBox.querySelector('[aria-pressed=true]');
+  if (restore && pressed instanceof HTMLButtonElement) pressed.focus({ preventScroll: true });
 }
 
 // ---------- the animal seeds ----------
@@ -168,6 +186,8 @@ seeds.forEach((animal, i) => {
   b.addEventListener('click', () => {
     if (!plantShape(cellsOf(animal.rows))) return;
     plantedNow.add(animal.key);
+    b.classList.add('is-planted');
+    $('seed-hint').textContent = `${animal.name} planted! Go back to the garden to wake it up.`;
     says.textContent = i === 0 && year ? `The ${animal.name} is this year’s animal! Wake it up to see it grow.` : `A ${animal.name} seed! Wake it up to see it grow.`;
     show();
   });
@@ -198,13 +218,17 @@ function paintStickers() {
 $('steps').replaceChildren(...STAGES.map((s) => Object.assign(document.createElement('li'), { textContent: `${sizeWords(s.size)}, ${generationsWord(s.generations)}` })));
 
 // ---------- worlds kept on this device, only when the child asks ----------
-function autoKeep() { if (keptId) { keptId = keepWorld(keptId, toPaper(world)); paintKept(); } }
+function autoKeep() { if (keptId) {
+  keptId = keepWorld(keptId, toPaper(world));
+  if (!keptId) $('kept-note').textContent = 'This device could not keep the new step. Save a world file instead!';
+  paintKept();
+} }
 $('keep').addEventListener('click', () => {
   if (timer) pause();
   const id = keepWorld(keptId, toPaper(world));
-  if (!id) { says.textContent = 'This device would not keep the world. Save a world file instead!'; return; }
+  if (!id) { $('kept-note').textContent = 'This device would not keep the world. Save a world file instead!'; return; }
   keptId = id;
-  says.textContent = 'Your world is kept on this device. Come back and play on, with friends too!';
+  $('kept-note').textContent = 'Your world is kept on this device. Come back and play on, with friends too!';
   paintKept();
 });
 /** A small picture of a world's mosaic. @param {World} w */
@@ -227,18 +251,38 @@ function paintKept() {
     const who = kw.players.map((k) => byKey(k).emoji).join(' ');
     const words = Object.assign(document.createElement('span'), { className: 'kept-words', textContent: `${who} Step ${kw.stage + 1} of ${STAGES.length} · ${sizeWords(kw.size)}${kw.done && kw.stage >= LAST ? ' · finished' : ''}${id === keptId ? ' · playing now' : ''}` });
     const open = Object.assign(document.createElement('button'), { type: 'button', className: 'btn go', textContent: 'Play' });
-    open.addEventListener('click', () => { if (timer) pause(); load(kw, id); says.textContent = `Here is your world again: step ${kw.stage + 1}. Play on!`; });
+    open.addEventListener('click', () => { if (timer) pause(); load(kw, id); says.textContent = `Here is your world again: step ${kw.stage + 1}. Play on!`; visitToy('board'); });
+    // A second, separate choice keeps an accidental tap from erasing a saved garden.
+    const action = document.createElement('details');
+    action.className = 'kept-action';
+    const ask = Object.assign(document.createElement('summary'), { className: 'btn', textContent: 'Forget…' });
+    const check = Object.assign(document.createElement('p'), { textContent: 'Forget this world on this device?' });
+    const cancel = Object.assign(document.createElement('button'), { type: 'button', className: 'btn', textContent: 'Keep it' });
     const forget = Object.assign(document.createElement('button'), { type: 'button', className: 'btn cancel', textContent: 'Forget' });
-    forget.addEventListener('click', () => { forgetWorld(id); if (id === keptId) keptId = null; says.textContent = 'That world is gone from this device.'; paintKept(); });
-    li.append(miniature(kw), words, open, forget);
+    cancel.addEventListener('click', () => { action.open = false; ask.focus(); });
+    forget.addEventListener('click', () => {
+      forgetWorld(id);
+      if (keptWorlds().some((k) => k.id === id)) {
+        $('kept-note').textContent = 'This device could not forget that world. Ask a grown-up for help.';
+      } else {
+        if (id === keptId) keptId = null;
+        $('kept-note').textContent = 'That world is gone from this device.';
+      }
+      paintKept();
+      $('keep').focus();
+    });
+    action.append(ask, check, cancel, forget);
+    li.append(miniature(kw), words, open, action);
     return li;
   }));
 }
 /** @param {World} w @param {string | null} id */
 function load(w, id) {
   world = w; keptId = id; planter = 0; plantedNow = new Set();
+  $('kept-note').textContent = keepHint;
   if (!world.players.length) world.players.push(seeds[0].key);
   paintKept(); show();
+  visitToy('board');
 }
 
 // ---------- a world file for a friend's device: made here, saved where the child saves it, opened here ----------
@@ -295,6 +339,7 @@ $('save-picture').addEventListener('click', () => {
   });
 });
 
+toyStops();
 paintKept();
 show();
 if (population(world.cells) === 0 && keptWorlds().length) says.textContent = 'Plant a new world, or play on with one you kept below.';

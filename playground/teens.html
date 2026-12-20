@@ -21,13 +21,20 @@
     </header>
     <div class="tw:min-w-0">
       <p class="vn-note">Pip the Bot is coming.</p>
-      <p class="season" id="season"></p>
     </div>
   </div>
-  <p class="lead">The Game of Life has three rules and no players. You choose how it starts. The rules do the rest.</p>
   <noscript><p class="verdict">The workshop needs JavaScript to run the rules.</p></noscript>
   <div class="play-pair tw:grid tw:grid-cols-1 tw:lg:grid-cols-2 tw:items-start tw:gap-6 tw:lg:gap-8">
-    <section aria-label="The board">
+    <section class="toy-desk" aria-label="The board">
+      <div class="toy-stops tw:grid tw:grid-cols-3 tw:gap-2" role="group" aria-label="Around the workshop" hidden>
+        <button type="button" class="toy-stop" data-jump="patterns-title"><span aria-hidden="true">▦</span> Patterns</button>
+        <button type="button" class="toy-stop" data-jump="stations-title"><span aria-hidden="true">🧩</span> Stations</button>
+        <button type="button" class="toy-stop" data-jump="workshop-guide"><span aria-hidden="true">📖</span> Help</button>
+      </div>
+      <button type="button" id="station-now" class="toy-stop" data-jump="goal-title" hidden>
+        <b id="station-active"></b> <span id="station-task"></span>
+        <span class="station-back">Check this puzzle ↓</span>
+      </button>
       <div class="board-tools">
         <button class="btn" type="button" id="board-zoom" aria-controls="board-window" aria-describedby="zoom-hint" hidden>
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
@@ -59,12 +66,16 @@
         <button class="btn" id="dies" type="button">It dies out</button>
       </div>
       <p class="verdict" id="verdict" role="status">No prophecy yet.</p>
-      <h2>Patterns to try</h2>
+      <div class="toy-row">
+        <h2 id="patterns-title">Patterns to try</h2>
+        <button type="button" class="toy-stop" data-jump="board" hidden>↑ Board</button>
+      </div>
       <div class="shapes tw:grid tw:grid-cols-2 tw:gap-3" id="shapes"></div>
     </section>
     <section aria-labelledby="stations-title">
       <!-- The puzzles come right under the board: pick a station, read its riddle, make the shape, check it. -->
       <h2 id="stations-title"><span aria-hidden="true">🧩</span> Twelve stations</h2>
+      <p class="season" id="season"></p>
       <p>Twelve stations on Pip’s way from Mars to Earth, one for each animal of the zodiac, and a puzzle waits at each. Pick a station, make its shape on the board, and check it. The rules decide, and every puzzle you solve helps him land.</p>
       <ol class="stations tw:grid tw:grid-cols-2 tw:sm:grid-cols-3 tw:gap-2" id="stations" aria-labelledby="stations-title"></ol>
       <p class="soft">Your stamps stay only until you close the page. Nothing is kept.</p>
@@ -73,27 +84,35 @@
         <p class="goal-myth" id="goal-myth"></p>
         <p class="goal-task" id="goal-task"></p>
         <details class="goal-hint"><summary>A hint</summary><p id="goal-hint"></p></details>
-        <div class="controls tw:grid"><button class="btn check" id="check" type="button">Check my board</button></div>
+        <div class="controls tw:grid tw:grid-cols-2 tw:gap-3">
+          <button type="button" class="btn go" data-jump="board" hidden>Try on board</button>
+          <button class="btn check" id="check" type="button">Check my board</button>
+        </div>
         <p class="verdict" id="goal-said" role="status"></p>
       </div>
     </section>
     <section>
-      <h2>The three rules</h2>
-      <ol class="rules">
-        <li>A living square with two or three living neighbours stays alive.</li>
-        <li>An empty square with exactly three living neighbours comes alive.</li>
-        <li>Every other square is empty in the next generation.</li>
-      </ol>
-      <p>Each square has eight neighbours. This board wraps: what leaves on one side comes back on the other.</p>
-      <h2>Why it matters</h2>
-      <p>John Conway invented the game in 1970. Nobody steers it, yet people have built clocks, spaceships and even working computers inside it. Simple rules can make very complicated worlds.</p>
-      <section class="turn-18" aria-labelledby="turn-18-title">
-        <h2 id="turn-18-title">When you turn 18</h2>
-        <p>The Game of Life against Beep, the game Pip plays with adults, opens to you on your 18th birthday: draw two patterns, make your prophecy, and let the rules decide. What you practise here is the real thing.</p>
-        <p>Until then, this workshop is yours. There is no account, and nothing you do here is kept or carried over.</p>
-      </section>
-      <h2>Look inside</h2>
-      <p>The workshop is open source. <a href="life-toy.js">Read the code</a> that makes the squares come alive.</p>
+      <details class="toy-guide" id="workshop-guide">
+        <summary>How it works</summary>
+        <p class="lead">The Game of Life has three rules and no players. You choose how it starts. The rules do the rest.</p>
+        <h2>The three rules</h2>
+        <ol class="rules">
+          <li>A living square with two or three living neighbours stays alive.</li>
+          <li>An empty square with exactly three living neighbours comes alive.</li>
+          <li>Every other square is empty in the next generation.</li>
+        </ol>
+        <p>Each square has eight neighbours. This board wraps: what leaves on one side comes back on the other.</p>
+        <h2>Why it matters</h2>
+        <p>John Conway invented the game in 1970. Nobody steers it, yet people have built clocks, spaceships and even working computers inside it. Simple rules can make very complicated worlds.</p>
+        <section class="turn-18" aria-labelledby="turn-18-title">
+          <h2 id="turn-18-title">When you turn 18</h2>
+          <p>The Game of Life against Beep, the game Pip plays with adults, opens to you on your 18th birthday: draw two patterns, make your prophecy, and let the rules decide. What you practise here is the real thing.</p>
+          <p>Until then, this workshop is yours. There is no account, and nothing you do here is kept or carried over.</p>
+        </section>
+        <h2>Look inside</h2>
+        <p>The workshop is open source. <a href="life-toy.js">Read the code</a> that makes the squares come alive.</p>
+        <button type="button" class="toy-stop" data-jump="board" hidden>↑ Back to the board</button>
+      </details>
     </section>
   </div>
   <p class="grown">This page keeps nothing and sends nothing. Your score lives only until you close the page.</p>
