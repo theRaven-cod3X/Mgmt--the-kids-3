@@ -1,5 +1,14 @@
 # Codex review notes
 
+## 20 December 2026 · A picture from the jury
+
+The [practice card](../../public/jury-card.js) draws the final mosaic,
+score and rank on this device. Each cover has the same six input fields.
+Keep the preview and download identical. Closing the panel discards the
+preview. A downloaded picture remains visible to anyone with that file.
+Test all three covers offline and check long labels, right-to-left layouts
+and reduced motion. A picture carries no membership, vote or ownership.
+
 ## 20 December 2026 · DAO membership review
 
 Keep the public lookup separate from signing. A returning wallet can already
