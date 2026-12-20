@@ -104,6 +104,94 @@ async function readBook(page, book, first, second, age) {
   assert.equal(await page.locator('body.vn-read-next,body.vn-read-prev,body.vn-arriving').count(), 0);
 }
 
+async function checkJourney(page) {
+  const way = 'https://malign.io/roadmap.html';
+  for (const [width, height] of [[320, 568], [1280, 960]]) {
+    await page.setViewportSize({ width, height });
+    await page.goto(way);
+    const marks = page.locator('#map .station');
+    assert.equal(await marks.count(), 12);
+    const areas = await marks.locator('.hit').evaluateAll(nodes => nodes.map(n => n.getBoundingClientRect()));
+    for (const [i, a] of areas.entries()) {
+      assert.ok(a.width >= 44 && a.height >= 44, `station ${i + 1} has a usable target at ${width}`);
+      for (const b of areas.slice(i + 1)) {
+        assert.ok(Math.hypot(a.x - b.x, a.y - b.y) >= a.width - 0.1, 'neighbouring targets remain distinct');
+      }
+    }
+    const ids = await marks.evaluateAll(links => links.map(link => link.id.slice('stop-'.length)));
+    for (const id of ids) {
+      await page.locator('#stop-' + id).press('Enter');
+      const active = page.locator('#stage-' + id + ' details[open] > summary:focus');
+      await active.waitFor();
+      assert.equal(page.url(), way + '#stage-' + id);
+      assert.ok(await active.evaluate(node => {
+        const { top, bottom } = node.getBoundingClientRect();
+        return top >= document.querySelector('.vn-top').getBoundingClientRect().bottom &&
+          bottom <= document.querySelector('.vn-hud').getBoundingClientRect().top;
+      }), id + ' behind a bar');
+      await page.locator('#stage-' + id + ' .st-return').press('Enter');
+      await page.locator('#stop-' + id + ':focus').waitFor();
+      assert.equal(page.url(), way + '#stop-' + id);
+    }
+    await page.goBack();
+    await page.locator('#stage-12 summary:focus').waitFor();
+    await page.reload();
+    await page.locator('#stage-12 details[open] > summary').waitFor();
+
+    // On a rapid return the browser can focus the SVG link, then receive
+    // the next keyboard focus move before its queued hashchange is delivered.
+    await page.evaluate(() => {
+      const stop = document.getElementById('stop-12');
+      stop.addEventListener('focus', () => {
+        queueMicrotask(() => document.getElementById('stop-11').focus());
+      }, { once: true });
+    });
+    await page.evaluate(() => {
+      addEventListener('hashchange', () => { window.returnedTo = document.activeElement.id; }, { once: true });
+    });
+    await page.locator('#stage-12 .st-return').press('Enter');
+    await page.waitForFunction(() => window.returnedTo !== undefined, null, { polling: 16 });
+    assert.equal(await page.evaluate(() => window.returnedTo), 'stop-11', 'a delayed return must leave the next station focused');
+  }
+}
+
+async function checkRaven(page) {
+  // The return action must bring the selected link back into view even on a
+  // large-print trail taller than the viewport. No choice is stored.
+  await page.setViewportSize({ width: 320, height: 480 });
+  for (const host of editions.keys()) {
+    const base = 'https://' + host + '/';
+    await page.goto(base + 'roadmap.html');
+    const last = page.locator('.stations a').last();
+    await last.press('Enter');
+    await page.locator('.story article:last-of-type h2:focus').waitFor();
+    await page.locator('.jump').press('Enter');
+    assert.ok(await last.evaluate(a => {
+      const r = a.getBoundingClientRect();
+      return a === document.activeElement && r.top >= 0 && r.bottom <= innerHeight;
+    }));
+    await last.press('ArrowRight');
+    assert.ok(page.url().endsWith('#stage-01'));
+    await page.goBack();
+    await page.locator('.stations a:last-child[aria-current=step]').waitFor();
+    await page.goto(base + 'author.html');
+    for (const id of ['letter', 'listen', 'dedications', 'last-line']) {
+      await page.locator('.bookmark a[href="#' + id + '"]').press('Enter');
+      await page.locator('#' + id + ':focus').waitFor();
+      assert.equal(page.url(), base + 'author.html#' + id);
+      // The browser moves focus before it dispatches the native hashchange event.
+      await page.locator('a[data-sibling]:not([href$="#' + id + '"])').first().waitFor({ state: 'detached' });
+      assert.equal(await page.locator('a[data-sibling]').evaluateAll(links => links.every(a => a.hash === location.hash)), true);
+      assert.equal(await page.locator('.sound[aria-pressed=true]').count(), 0);
+    }
+    await page.locator('.to-chapters').press('Enter');
+    await page.locator('#chapters:focus').waitFor();
+    await page.goBack();
+    assert.equal(page.url(), base + 'author.html#last-line');
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+  }
+}
+
 async function run() {
   const browser = await chromium.launch({
     executablePath: process.env.CHROMIUM_PATH || (existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : undefined),
@@ -211,8 +299,10 @@ async function run() {
       await checkDrawer(page, base, '');
       await direct(page, stop(page, 'Author'), base + 'author.html');
     }
+    await checkJourney(page);
+    await checkRaven(page);
     assert.deepEqual(errors, []);
-    console.log('Passed youth isolation, Raven destinations, page turns, swipe, history, private flights, anchors, Escape and calm reading.');
+    console.log('Passed twelve station return trips, youth isolation, Raven destinations, page turns, swipe, history, private flights, anchors, Escape and calm reading.');
   } finally { await browser.close(); }
 }
 

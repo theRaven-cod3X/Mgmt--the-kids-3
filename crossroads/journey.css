@@ -31,9 +31,9 @@ p { margin: 10px 0 0; }
 
 /* the page: on a phone the map comes first; on a wide screen it stays beside the reading */
 .j-page { max-width: 1180px; margin: 0 auto; padding: calc(14px + env(safe-area-inset-top)) clamp(14px, 4vw, 32px) 24px; }
-.j-mapside { display: grid; justify-items: center; }
+.j-mapside { display: grid; justify-items: center; align-content: start; min-width: 0; gap: .4rem; }
 .j-back { justify-self: start; display: inline-flex; align-items: center; min-height: 44px; font-weight: 800; }
-.j-map { display: block; width: 100%; max-width: 440px; height: auto; margin-top: 6px; }
+.j-map { display: block; width: 100%; max-width: 420px; height: auto; }
 .j-ask { display: grid; justify-items: center; gap: 10px; margin-top: 4px; }
 .j-bubble { margin: 0; max-width: 22em; padding: 10px 16px; border: 2px solid #1E2A44; border-radius: 16px 16px 16px 4px; background: #FFFFFF; color: #0F1B3D; font-weight: 800; text-align: center; }
 .j-help { min-height: 54px; padding: 10px 26px; border: 3px solid var(--go-edge); border-radius: 16px; background: var(--go); color: #FFFFFF; font: inherit; font-size: 19px; font-weight: 800; cursor: pointer; }
@@ -42,9 +42,11 @@ p { margin: 10px 0 0; }
 .j-top { margin-top: 26px; }
 @media (min-width: 960px) {
   .j-page { display: grid; grid-template-columns: minmax(340px, 420px) minmax(0, 1fr); gap: 48px; align-items: start; }
-  .j-mapside { position: sticky; top: 0; height: 100vh; height: 100dvh; padding: 14px 0 18px; grid-template-rows: auto minmax(0, 1fr) auto; }
-  .j-map { height: 100%; width: auto; max-width: 100%; }
-  .j-top { margin-top: 44px; }
+  .j-map { max-width: 100%; width: clamp(296px, calc((100svh - var(--vn-top) - var(--vn-hud) - 224px) * .55), 420px); }
+  .j-top { margin-top: 16px; }
+}
+@media (min-width: 960px) and (min-height: 57rem) {
+  .has-shell:not(.vn-larger) .j-mapside { position: sticky; top: calc(var(--vn-top) + 10px); }
 }
 
 /* the map */
@@ -57,6 +59,8 @@ p { margin: 10px 0 0; }
 .way { fill: none; stroke-width: 3; stroke-linecap: round; }
 .way.ahead { stroke: var(--soft); opacity: 0.45; stroke-dasharray: 1 9; }
 .way.flown { stroke: var(--gold); stroke-dasharray: 1 7; }
+.station .hit { fill: transparent; pointer-events: all; }
+.j-map :is(.lantern, .lantern-day, .pip) { pointer-events: none; }
 .station .ring { fill: var(--sky); stroke: var(--soft); stroke-width: 2; }
 .station.is-verified .ring { stroke: var(--gold); stroke-width: 3; fill: #2A2160; }
 .station.is-in-progress .ring { stroke: var(--orange); stroke-width: 4; fill: #3A2A6E; }
@@ -204,7 +208,7 @@ a.wiki:hover { text-decoration-style: solid; }
 
 /* ---------- Going public (15 Dec 2026): a long page says where everything is ---------- */
 .j-contents { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
-.j-contents a { min-height: 40px; display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border: 2px solid var(--line); border-radius: 999px; background: rgba(15, 27, 61, 0.6); color: var(--ink); font-size: 15px; font-weight: 800; text-decoration: none; }
+.j-contents a { min-height: 44px; display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border: 2px solid var(--line); border-radius: 999px; background: rgba(15, 27, 61, 0.6); color: var(--ink); font-size: 15px; font-weight: 800; text-decoration: none; }
 .j-contents a:hover, .j-contents a:focus-visible { border-color: var(--ink); background: var(--sky-mid); outline: none; }
 .j-contents span { font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif; }
 .j-see-kids { margin-top: 10px; }
@@ -215,4 +219,46 @@ h2[id], h3[id] { scroll-margin-top: 16px; }
 .j-more summary:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; border-radius: 12px; }
 .j-more[open] { padding-bottom: 12px; }
 .j-more h4:first-of-type { margin-top: 4px; }
-@media (max-width: 520px) { .j-contents { gap: 6px; } .j-contents a { min-height: 36px; padding: 3px 10px; font-size: 14px; } }
+@media (max-width: 520px) { .j-contents { gap: 6px; } .j-contents a { min-height: 44px; padding: 3px 10px; font-size: 14px; } }
+
+/* Station shortcuts are part of the map, so both a flight and its return
+   have a place for a keyboard, a fingertip and a visible focus marker. */
+.j-shortcuts { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; }
+.j-shortcuts a, .st-return {
+  display: inline-flex; gap: .45em; align-items: center; justify-content: center; padding: 6px 16px;
+  min-height: 46px; border: 2px solid #718abe; border-radius: 17px; font-size: 1rem;
+  font-weight: 820; line-height: 1.25; text-decoration: none; background: #192b57; color: var(--ink);
+}
+.j-shortcuts a:first-child { color: #0f1b3d; background: var(--gold); border-color: #f9cc65; box-shadow: 0 3px 0 #af6b0d; }
+.st-return { margin-top: 1rem; }
+.j-stations li, .j-stations .station-card, .station { scroll-margin-block: .9rem; }
+.j-stations li:target .station-card, .station-card:focus-within { border-color: #8eb6ff; }
+.station:target .ring, .station:focus-visible .ring { stroke: #fff; stroke-width: 5; fill: #483275; }
+.station:target .name, .station:focus-visible .name { fill: #fff; text-decoration: underline; }
+.j-main .vn-crumbs ~ .j-top { margin-block-start: 0; }
+.j-top .vn-note .season { margin: 0; }
+.j-top .vn-note .pip-help-ship { flex: none; }
+.j-single h2 { font-size: clamp(1.38rem,4vw,1.8rem); margin-block-start: 1.5rem; }
+.j-talk { margin-block-start: 14px; display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,17rem),1fr)); gap: 10px; }
+.j-talk a {
+  display: grid; grid-template-columns: auto minmax(0,1fr); align-items: center; gap: .2em .75em; text-decoration: none;
+  background: #1d3354; border: 2px solid #82cba6; color: #fff; font-weight: 800; border-radius: 17px;
+  padding: .8rem 1rem; line-height: 1.28; box-shadow: 0 3px 0 #070f26;
+}
+.j-talk a + a { background: #22305c; border-color: #8faef1; }
+.j-talk small { color: #d3ddf8; font-weight: 600; }
+.j-talk span { grid-row: span 2; font-size: 1.7rem; }
+.j-talk a:hover, .j-shortcuts a:hover, .st-return:hover { border-color: #fff; }
+.j-talk a:focus-visible, .j-shortcuts a:focus-visible, .st-return:focus-visible, .station-card summary:focus-visible {
+  outline: 3px solid #fff; outline-offset: 3px; border-radius: 14px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .has-shell:not(.vn-larger) .station-card[open] .st-body { animation: j-arrive .18s ease-out; }
+  .has-shell:not(.vn-larger) .j-talk a { transition: transform .16s ease; }
+  .has-shell:not(.vn-larger) .j-talk a:active { transform: translateY(3px); }
+  @keyframes j-arrive { from { opacity: .76; transform: translateY(-4px); } }
+}
+@media (forced-colors: active) {
+  .station:focus-visible .ring, .station:target .ring { stroke: Highlight; }
+  .station .name { fill: LinkText; }
+}

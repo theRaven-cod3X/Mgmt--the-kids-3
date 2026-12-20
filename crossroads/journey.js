@@ -35,7 +35,7 @@ const PIP = `<g stroke="#1E2A44" stroke-width="5" stroke-linejoin="round">
 const map = /** @type {SVGSVGElement} */ (/** @type {unknown} */ ($('map')));
 const W = 440, MID = 220, MARS = { x: 106, y: 76, r: 58 }, EARTH = { x: 312, y: 708, r: 66 };
 // The stations wind down from Mars to Earth, two curves to the left and two to the right.
-const points = stations.map((_, i) => ({ x: Math.round(MID + 100 * Math.sin((i + 0.5) * Math.PI / 3)), y: 178 + i * 38 }));
+const points = stations.map((_, i) => ({ x: Math.round(MID + 100 * Math.sin((i + 0.5) * Math.PI / 3)), y: 163 + i * 41 }));
 const route = [{ x: MARS.x + 30, y: MARS.y + 48 }, ...points, { x: EARTH.x - 18, y: EARTH.y - EARTH.r + 4 }];
 /** A smooth line through points, up to point `upto`. @param {{ x: number, y: number }[]} p @param {number} upto */
 function smooth(p, upto) {
@@ -68,6 +68,11 @@ const marks = new Map();
 stations.forEach(({ stage, label }, i) => {
   const { x, y } = points[i], right = x >= MID;
   const link = /** @type {SVGAElement} */ (svgEl('a', { href: `#stage-${stage.id}`, class: `station is-${stage.status.replace(' ', '-')}` }));
+  // A named destination for the trip back. Hit areas follow the path
+  // without overlapping the next stop, even on the tightest curve.
+  link.id = 'stop-' + stage.id;
+  link.setAttribute('aria-label', `Station ${stage.id}, ${label.name}. ${stage.status}`);
+  link.append(svgEl('circle', { class: 'hit', cx: x, cy: y, r: 32 }));
   link.append(Object.assign(svgEl('title'), { textContent: `${stage.id} ${label.name}: ${stage.status}. ${stage.role}` }));
   if (stage.id === current.id) link.append(svgEl('circle', { class: 'halo', cx: x, cy: y, r: 27 }));
   link.append(svgEl('circle', { class: 'ring', cx: x, cy: y, r: 20 }));
@@ -94,7 +99,7 @@ stations.forEach(({ stage, label }, i) => {
 }
 
 // ---------- Pip asks ----------
-$('bubble').textContent = `I flew from Mars, my home, in my little spaceship. I’m at station ${STATION.at} of ${STATION.of}, and I can’t land on my own. Help me land!`;
+$('bubble').textContent = `I’m at station ${STATION.at} of ${STATION.of} on my way from Mars to Earth!`;
 $('help').addEventListener('click', () => openHelp('everyone'));
 mountHelp({ audience: 'everyone', hideWhileSeen: $('ask') });
 
@@ -188,8 +193,6 @@ $('legend').textContent = Object.entries(STATUS_MEANS).map(([k, v]) => `${STAMP[
 /** a, b and c @param {readonly string[]} list */
 const words = (list) => (list.length > 1 ? `${list.slice(0, -1).join(', ')} and ${list[list.length - 1]}` : list.join(''));
 const nameOf = (/** @type {string} */ id) => { const s = stations.find((x) => x.stage.id === id); return s ? `${id} ${s.label.name}` : id; };
-/** @type {HTMLDetailsElement[]} */
-const cards = [];
 for (const { stage, label } of stations) {
   /** @param {string} term @param {(Node | string | null)[]} what */
   const row = (term, what) => [el('dt', {}, [term]), el('dd', {}, what)];
@@ -213,6 +216,7 @@ for (const { stage, label } of stations) {
         `${closesCycle(stage) ? `To the next cycle’s station ${c.to}` : `To station ${nameOf(c.to)}`}, not done: ${c.what} ${c.owner}.`])) : []),
     ]),
   ]);
+  body.append(el('a', { class: 'st-return', href: `#stop-${stage.id}` }, ['↑ Back to the map']));
   const summary = el('summary', {}, [
     el('span', { class: 'badge', 'aria-hidden': 'true' }, [label.emoji]),
     el('span', { class: 'st-head' }, [el('span', { class: 'st-id' }, [`${stage.id} ${label.name}`]), el('span', { class: 'st-role' }, [stage.role.replace(/\.$/, '')])]),
@@ -220,18 +224,41 @@ for (const { stage, label } of stations) {
   ]);
   const card = /** @type {HTMLDetailsElement} */ (el('details', { class: `station-card is-${stage.status.replace(' ', '-')}` }, [summary, body]));
   if (stage.id === current.id) card.open = true;
-  cards.push(card);
   $('station-list').append(el('li', { id: `stage-${stage.id}` }, [card]));
 }
-// A station opened from the map, or from an address like roadmap.html#stage-08, opens its card.
+// Native fragments keep deep links, new tabs and browser history working.
+// Browsers can focus an SVG fragment before delivering hashchange. If the
+// reader has since moved on, leave both their focus and their scroll alone.
+let nativeStop = '';
+map.addEventListener('focus', event => {
+  if (event.target instanceof SVGAElement && location.hash === '#' + event.target.id) nativeStop = location.hash;
+}, true);
 const openFromHash = () => {
-  const m = location.hash.match(/^#stage-(\d\d)$/);
-  const card = m ? /** @type {HTMLDetailsElement | null} */ (document.querySelector(`#stage-${m[1]} details`)) : null;
-  if (card) card.open = true;
+  const reached = nativeStop === location.hash;
+  nativeStop = '';
+  const match = /^#(stage|stop)-(\d\d)$/.exec(location.hash);
+  if (!match) return;
+  const [, place, id] = match;
+  const link = marks.get(id);
+  const card = document.querySelector(`#stage-${id} details`);
+  if (!link || !(card instanceof HTMLDetailsElement)) return;
+  if (place === 'stage') {
+    card.open = true;
+    card.querySelector('summary')?.focus({ preventScroll: true });
+    card.scrollIntoView({ block: 'start' });
+  } else {
+    if (reached && document.activeElement !== link) return;
+    if (!reached) link.focus({ preventScroll: true });
+    link.scrollIntoView({ block: 'center' });
+  }
 };
 addEventListener('hashchange', openFromHash);
 openFromHash();
-for (const [id, link] of marks) link.addEventListener('click', () => { const card = document.querySelector(`#stage-${id} details`); if (card instanceof HTMLDetailsElement) card.open = true; });
+for (const [id, link] of marks) link.addEventListener('click', event => {
+  if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey || event.defaultPrevented) return;
+  // A second visit to the same fragment does not fire hashchange.
+  if (location.hash === `#stage-${id}`) openFromHash();
+});
 // While the cards go by, the map lights the station being read.
 if ('IntersectionObserver' in window) {
   const watch = new IntersectionObserver((entries) => {

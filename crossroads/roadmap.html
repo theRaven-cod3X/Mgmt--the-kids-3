@@ -18,8 +18,11 @@
 <noscript><main class="plain"><h1>Pip’s journey</h1><p>This page draws the roadmap with JavaScript. The same roadmap, as text: <a href="https://github.com/theRaven-cod3X/mgmt--the-kids-3/blob/main/docs/roadmap/ROADMAP.md">the roadmap on GitHub</a>.</p></main></noscript>
 <div class="j-page">
   <aside class="j-mapside" aria-label="The map of the journey">
-    <a class="j-back" href="./">Back to Mars</a>
-    <svg class="j-map" id="map" viewBox="0 0 440 760" role="group" aria-label="The map: Mars at the top, Earth at the bottom, and twelve stations between them"></svg>
+    <nav class="j-shortcuts" aria-label="Explore the journey">
+      <a href="#next-title"><span aria-hidden="true">🐾</span> Play</a>
+      <a href="#stations-title">12 stations <span aria-hidden="true">↓</span></a>
+    </nav>
+    <svg class="j-map" id="map" viewBox="10 0 420 760" role="group" aria-label="The map: Mars at the top, Earth at the bottom, and twelve stations between them"></svg>
     <div class="j-ask" id="ask">
       <p class="j-bubble" id="bubble"></p>
       <button class="j-help" id="help" type="button">Help Pip land</button>
@@ -28,7 +31,7 @@
   <main class="j-main" id="main">
     <header class="j-top">
       <h1>Pip’s journey</h1>
-      <p class="season" id="season"></p>
+      <div class="vn-note"><p class="season" id="season"></p></div>
       <!-- A long page: where everything is, at a glance. -->
       <nav class="j-contents" aria-label="On this page">
         <a href="#kids-title"><span aria-hidden="true">🧒</span> For kids</a>
