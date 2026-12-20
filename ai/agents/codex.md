@@ -575,3 +575,9 @@ it must preserve every community edit. Keep private repository material out.
 Start with docs/PROOF-OF-GAME.md, docs/PILOT-BALLOTS.md and docs/TREASURY-PILOT.md. The new allocation is an amendment proposal. Keep historical v1 records, book fingerprints and chain authority intact. Test both membership backends and expiry before enabling a private advisory journal. Sweep retired journals and private exports at their deadline. No test election, wallet receipt, grant illustration or compute approval can authorize a live action.
 
 Compare scripts/world-chain.mjs --fixtures with tools/worldchain. Training examples use synthetic roots only. Keep the operator lab off the game server. Review any source, rights, model, scoring or checkpoint change independently. Do not silently republish a simulation.
+
+## Mars and Pip’s games
+
+Run the workshop and four age routes with scripts/check-flight.cjs. The normal adult arrival is #games. Larger text retains ?slow=1. A route selects a view only. Keep the local age check for practice and the PIN for existing profiles. The Games room is the script-free forum preview until the separate service is available.
+
+The gallery sorts the loaded pages together with the unlocked player's local games. The friends list is a private selection of public numbers on that profile, with no reciprocal relationship, lookup endpoint or notification. Never infer a friendship from a name, invite or someone else sharing the device. Run scripts/check-game-gallery.cjs and scripts/check-shared-device.cjs with local Chromium when changing gallery filters, account entry or game detail navigation.

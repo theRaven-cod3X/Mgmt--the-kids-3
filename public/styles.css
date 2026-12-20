@@ -1730,3 +1730,103 @@ html.calm *, html.calm *::before, html.calm *::after { animation-duration: 0.01m
   24%, 54% { opacity: .95; }
   to { opacity: 0; transform: translate(35%, -15%) rotate(55deg); }
 }
+
+/* Pip's game shelf and the adult mosaic gallery share the same destinations. */
+#view .games-sky .games-heading, .gallery-head {
+  display:flex; flex-wrap:wrap; align-items:center; gap:12px;
+}
+#view .games-heading h1 { flex: 1 1 min-content; min-width:min(63%,12rem); }
+.game-links {
+  display:flex; align-items:stretch; gap:.4rem; flex-wrap:wrap;
+  overflow-wrap:anywhere; max-width:100%;
+}
+.game-links a, .game-links button {
+  display:inline-flex; align-items:center; justify-content:center; gap:.38rem;
+  color:var(--ink); background:var(--paper); border:1px solid var(--line); text-decoration:none;
+  font:800 .91rem/1.2 Nunito,system-ui,sans-serif; text-align:center;
+  min-height:44px; cursor:pointer; padding:.48rem .7rem; border-radius:14px; min-width:0;
+}
+.game-links span:first-child { width:1.15rem; flex:none; color:var(--sea); }
+.game-links svg, .gallery-add svg { display:block; width:100%; }
+.games-sky .game-links :is(a,button) { color:#f3f5ff; background:#151c3d8c; border-color:#737a99; }
+.games-sky .game-links span:first-child { color:#93e5e8; }
+.game-links :is(a,button):hover, .game-links :is(a,button):focus-visible { border-color:currentColor; text-decoration:underline; text-underline-offset:.2em; }
+#view .game-gallery { max-width:1140px; margin-inline:auto; gap:1rem; overflow-wrap:anywhere; }
+.gallery-head { justify-content:space-between; }
+#view .gallery-head h1 { font-size:clamp(2rem,4vw,3rem); margin:0; }
+.gallery-head .kicker { letter-spacing:.12em; font-size:.8rem; }
+.game-gallery .gallery-tools { margin:0; border-radius:22px; background:var(--paper); border:1px solid var(--line); }
+.gallery-tabs { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); padding:6px; gap:5px; }
+.gallery-tools button, .gallery-sort {
+  font:800 1rem/1.24 Nunito,system-ui,sans-serif; color:var(--ink); cursor:pointer;
+  border:1px solid transparent; border-radius:15px; background:transparent; min-height:44px;
+  min-width:0; padding:.55em .72em; overflow-wrap:anywhere;
+}
+.gallery-tools button:hover { border-color:var(--sea); }
+.gallery-tabs button { display:flex; gap:.55rem; justify-content:center; align-items:center; }
+.gallery-tabs span { display:inline-grid; place-items:center; min-width:1.65rem; height:1.65rem; border-radius:1em; background:var(--sand); font-size:.86em; padding-inline:.32rem; }
+.gallery-tabs button[aria-pressed=true] { color:#fff; background:#253660; }
+.gallery-tabs button[aria-pressed=true] span { color:#192a48; background:#93e5e8; }
+.gallery-sources {
+  display:flex; gap:.4rem; flex-wrap:wrap; align-items:center; padding:10px 12px;
+  border-top:1px solid var(--line);
+}
+.gallery-sources button, .gallery-sort { background:var(--paper); font-size:.91rem; border:1px solid var(--line); border-radius:12px; }
+.gallery-sources button[aria-pressed=true] { background:var(--sand); border-color:var(--ink); }
+.gallery-sources button[aria-pressed=true]::before { content:'✓ '; }
+.gallery-sources label { display:flex; align-items:center; gap:.6rem; margin-inline-start:auto; color:var(--soft); font-size:.88rem; font-weight:700; min-width:0; }
+.gallery-sort { max-width:100%; color:var(--ink); }
+.gallery-status { color:var(--soft); font-size:.93rem; font-weight:800; }
+.game-gallery .gallery { grid-template-columns:repeat(auto-fill,minmax(min(158px,100%),1fr)); gap:14px; }
+.game-gallery .tile { border-radius:18px; min-width:0; overflow-wrap:anywhere; background:var(--paper); gap:0; }
+.game-gallery .tile-open { padding:9px; gap:9px; border-radius:18px; font-size:1rem; font-weight:800; }
+.game-gallery .tile canvas { border-radius:10px; }
+#view .game-gallery .gallery-by { color:var(--soft); padding:0 .7rem .65rem; font-size:.88rem; }
+.game-gallery [data-group=friends] { border-color:#318579; }
+.gallery-add {
+  cursor:pointer; display:grid; place-content:center; justify-items:center; gap:.76rem; min-width:0;
+  min-height:clamp(142px,17vw,195px); background:var(--paper); color:var(--sea); font:inherit;
+  border:2px dashed currentColor; border-radius:18px; padding:.85rem; overflow-wrap:anywhere;
+}
+.gallery-add span { color:#132b4e; width:3.15em; padding:.7em; background:#98e6dc; border-radius:38%; }
+.gallery-add:only-child {
+  grid-column:1/-1; display:flex; align-items:center; justify-content:center;
+  color:#fff3d4; background: radial-gradient(ellipse at 75% 180%,#257680,transparent 65%),#19264d;
+  border:1px solid #618eb5; font-size:1.25rem;
+}
+.gallery-add:hover span, .gallery-add:focus-visible span { background:#ffdf97; }
+.gallery-hint, .friend-control, .friend-panel li { display:flex; flex-wrap:wrap; gap:.65em; align-items:center; }
+.gallery-hint { justify-content:center; text-align:center; }
+.friend-panel { display:grid; min-width:0; gap:.6em; }
+.friend-control { justify-content:space-between; background:var(--marble); border-radius:15px; padding:.8rem; }
+.friend-control div { flex:1 1 15rem; }
+.friend-panel ul { padding:0; margin:0; }
+.friend-panel li { justify-content:space-between; padding-block:.42rem; border-block-end:1px solid var(--line); }
+.friend-panel .btn, .friend-control .btn { font-size:.96em; min-height:44px; padding:.5em .9em; }
+.friend-panel [role=status]:empty { display:none; }
+.game-gallery button:focus-visible, .game-links :focus-visible, .gallery-sort:focus-visible { outline:3px solid var(--gold); outline-offset:2px; }
+html.slow :is(.game-links a,.game-links button,.gallery-tools button,.gallery-sort,.gallery-status) { font-size:1.14rem; }
+@media (max-width:780px) {
+  #view .games-heading .game-links { flex-basis:100%; }
+  .game-links a,.game-links button { flex:1 1 20%; flex-direction:column; padding:.42rem .15rem; gap:.18rem; font-size:.83rem; }
+  .gallery-tabs { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .gallery-sources label { width:100%; justify-content:space-between; }
+  .gallery-sources button { flex:1 1 28%; padding:.33em .15em; font-size:.85rem; }
+  .gallery-sources { padding:8px; }
+  .gallery-tabs button { font-size:.91rem; padding:.36rem; gap:.36rem; }
+  .game-gallery .gallery { grid-template-columns:repeat(auto-fill,minmax(min(123px,100%),1fr)); gap:10px; }
+  .gallery-head .game-links { width:100%; }
+}
+@media (max-width:440px) {
+  .game-links a,.game-links button { flex-basis:29%; }
+  .game-links:has(> :nth-child(4):last-child) :is(a,button) { flex-basis:42%; flex-direction:row; gap:.4rem; }
+  .gallery-sources label { flex-wrap:wrap; gap:4px; }
+}
+@media (max-width:600px) {
+  html.slow .game-links :is(a,button) { flex-basis:42%; flex-direction:row; gap:.4rem; }
+}
+.game-gallery .tile-open bdi { font-size:.88rem; font-variant-numeric:tabular-nums; color:var(--soft); }
+.saved .gallery-add { padding: .4rem; min-height:84px; border-radius:12px; gap:.3em; font-weight:800; }
+.saved .gallery-add:not(:only-child) { width:84px; font-size:.84rem; }
+.saved .gallery-add:only-child { min-width:min(100%,230px); }
+.saved .gallery-add span { padding:.32em; line-height:1; width:1.75em; font-weight:900; }
