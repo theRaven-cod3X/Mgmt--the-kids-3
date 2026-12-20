@@ -38,7 +38,7 @@ async function check(browser, scenario) {
     viewport: named ? { width: 390, height: 844 } : { width: 1280, height: 900 },
   });
   const errors = [], sent = [], approvals = [];
-  let requests = 0;
+  let summaries = 0, requests = 0;
   const pin = String(randomInt(1000, 10000)), session = random(24), approval = random(16);
   const gate = Promise.withResolvers();
   const { createRun, fromDigits, colorOf, mosaic, newGameId } = await import('../public/life.js');
@@ -49,6 +49,16 @@ async function check(browser, scenario) {
       if (url.origin === origin) {
         if (path === '/seed') return route.fulfill({ contentType: 'text/html', body: '<title>Local fixture</title>' });
         if (scenario === 'worlds' && path === '/api/chain') return route.fulfill({ json: { enabled: false, milestone: 'alpha' } });
+        if (scenario === 'worlds' && path === '/api/account/profile') {
+          if (request.headers().authorization !== 'Bearer ' + session) errors.push('wrong session');
+          summaries++;
+          return route.fulfill({ json: {
+            format: 'violet-night-gaming-profile/v1', game: 'violet-night', sharedGames: 2, originals: 2,
+            continuations: 0, generations: 2, correctPredictions: 1, badges: { 'still-life': 2 },
+            endings: { empty: 0, still: 2, loop: 0, restless: 0 },
+            crypto: { linked: true, linkedGames: 1, network: 'off-chain', minted: false },
+          } });
+        }
         if (scenario === 'worlds' && path === '/api/account/worlds') {
           if (request.headers().authorization !== 'Bearer ' + session) errors.push('wrong session');
           requests++;
@@ -83,18 +93,18 @@ async function check(browser, scenario) {
     page.setDefaultTimeout(15000);
     page.on('pageerror', error => errors.push(error.message));
     await page.goto(origin + '/seed');
-    await page.evaluate(async ({ pin, session, name, privateWallet, sharing, named }) => {
+    await page.evaluate(async ({ pin, session, name, privateWallet, sharing, named, cryptoReady }) => {
       const { store } = await import('./store.js'), { makePin } = await import('./security.js');
       store.setLanguage('en'); store.markCreditsSeen(); localStorage.setItem('gol.toured', '1');
       const player = store.create(name, 'ok', 'human', '25-44');
       Object.assign(player, {
-        pin: await makePin(pin), session, team: 'green', wallet: privateWallet, walletCustom: true,
+        pin: await makePin(pin), session, team: 'green', wallet: privateWallet, walletCustom: true, cryptoReady,
         humanCheck: { verdict: 'unchecked', proof: null, at: new Date().toISOString() },
         valueAsked: true, value: 'family', shareValue: named, ...(sharing ? { share: true } : {}),
         profileTypes: [named ? 'public' : 'anonymous'],
       });
       store.save(); store.signOut();
-    }, { pin, session, name, privateWallet, sharing, named });
+    }, { pin, session, name, privateWallet, sharing, named, cryptoReady: scenario === 'worlds' });
 
     await page.goto(origin);
     await page.locator('#view').getByRole('button', { name: 'Choose player', exact: true }).click();
@@ -106,15 +116,22 @@ async function check(browser, scenario) {
       const folder = page.locator('details.keep').filter({ has: page.locator('.shared-worlds') });
       await folder.locator(':scope > summary').click();
       const pane = page.locator('.shared-worlds');
+      const collection = pane.locator(':scope > summary');
+      assert.equal(summaries, 0);
       assert.equal(requests, 0);
-      await pane.locator('summary').click();
+      await collection.click();
+      await pane.locator('.collection-totals').waitFor();
+      assert.equal(summaries, 1);
+      assert.equal(requests, 0);
+      await pane.locator('.collection-details > summary').click();
       await pane.getByText('Nothing was minted.', { exact: false }).waitFor();
       assert.equal(requests, 1);
       assert.ok(!(await pane.innerText()).includes(privateWallet));
       await pane.getByRole('button', { name: 'Next' }).click();
       assert.match(await pane.innerText(), /L-XYZ999/);
       assert.doesNotMatch(await pane.innerText(), /minted/);
-      await pane.locator('summary').click();
+      await collection.click();
+      await pane.locator('.collection-totals').waitFor({ state: 'detached' });
       await pane.locator('.world-facts').waitFor({ state: 'detached' });
       assert.deepEqual(errors, []);
       console.log('Passed private shared worlds');

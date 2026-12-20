@@ -30,6 +30,9 @@
 .tw\:flex-1 {
   flex: 1;
 }
+.tw\:grid-cols-1 {
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+}
 .tw\:grid-cols-2 {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
@@ -47,6 +50,9 @@
 }
 .tw\:items-center {
   align-items: center;
+}
+.tw\:items-start {
+  align-items: flex-start;
 }
 .tw\:items-stretch {
   align-items: stretch;
@@ -75,8 +81,14 @@
 .tw\:gap-3 {
   gap: calc(var(--tw-spacing) * 3);
 }
+.tw\:gap-4 {
+  gap: calc(var(--tw-spacing) * 4);
+}
 .tw\:gap-x-4 {
   column-gap: calc(var(--tw-spacing) * 4);
+}
+.tw\:gap-x-8 {
+  column-gap: calc(var(--tw-spacing) * 8);
 }
 .tw\:gap-y-1 {
   row-gap: var(--tw-spacing);
@@ -85,8 +97,14 @@
   row-gap: calc(var(--tw-spacing) * 1.5);
 }
 @media (width >= 40rem) {
+  .tw\:sm\:grid-cols-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
   .tw\:sm\:grid-cols-4 {
     grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .tw\:sm\:grid-cols-6 {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
   }
   .tw\:sm\:gap-3 {
     gap: calc(var(--tw-spacing) * 3);
@@ -102,6 +120,9 @@
   .tw\:md\:col-span-4 {
     grid-column: span 4 / span 4;
   }
+  .tw\:md\:grid-cols-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
   .tw\:md\:grid-cols-4 {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
@@ -113,6 +134,20 @@
   }
   .tw\:md\:grid-cols-12 {
     grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+}
+@media (width >= 64rem) {
+  .tw\:lg\:grid-cols-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .tw\:lg\:grid-cols-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .tw\:lg\:grid-cols-4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .tw\:lg\:gap-6 {
+    gap: calc(var(--tw-spacing) * 6);
   }
 }
 @media (width >= 80rem) {
@@ -1977,3 +2012,80 @@ html.slow :is(.game-links a,.game-links button,.gallery-tools button,.gallery-so
 .saved .gallery-add:not(:only-child) { width:84px; font-size:.84rem; }
 .saved .gallery-add:only-child { min-width:min(100%,230px); }
 .saved .gallery-add span { padding:.32em; line-height:1; width:1.75em; font-weight:900; }
+
+/* Adult player, profile help and wallet. The first setup keeps its own step bar. */
+.player-hub, .view-wallet .column.step, .view-profiles .column.step {
+  width: 100%; max-width: 46rem; margin-inline: auto; overflow-wrap: anywhere;
+}
+.player-hub { padding-top: .25rem; }
+.player-face {
+  flex:none; width:clamp(3.35rem,6vw,4.75rem); aspect-ratio:1; padding:4px;
+  background:var(--team,var(--line)); border-radius:50%;
+}
+.player-face .sketch { border-radius:inherit; }
+.player-hub h1 { font-size: clamp(2rem,4vw,3rem); margin-block: .16em 0; }
+.player-hub h2 { font-size: clamp(1.3rem,2.4vw,1.58rem); }
+.profile-paths .btn, .profile-controls .btn, .player-card .btn, .wallet-layout .btn {
+  min-width: 0; padding: .6em .75em; line-height: 1.24; text-align:center;
+  text-wrap:balance; overflow-wrap:anywhere; hyphens:auto;
+}
+.profile-controls .btn { flex: 1 1 auto; }
+.profile-paths .btn {
+  min-height: 46px; background:var(--paper); border:2px solid var(--line); font-size:1rem;
+}
+.profile-paths .btn:hover, .profile-paths .btn:focus-visible, .wallet-layout .keep:has(> summary:hover) { border-color:var(--sea); }
+.player-card, .wallet-layout .level-track {
+  min-width: 0; background:var(--paper); border:2px solid var(--line); border-radius:20px;
+  padding:clamp(.85rem,2vw,1.35rem);
+}
+.player-card > *, .profile-options > *, .wallet-layout .keep { min-width:0; }
+.player-card .saved {
+  display:grid; grid-template-columns: repeat(auto-fill,minmax(min(100%,5.5rem),1fr));
+  gap:.6rem; align-items:center;
+}
+.player-card .saved .gallery-add:not(:only-child), .player-card .saved canvas { width:100%; height:auto; aspect-ratio:1; border-radius:12px; }
+.player-card .saved canvas { border:1px solid var(--line); }
+.player-card .people { display:grid; gap:.5rem; }
+.player-card .person { padding:.5em .9em; text-align:start; min-width:0; }
+.player-card .person::before, .player-card .check input, .wallet-layout .check input { flex:none; }
+.player-card .profile-help { min-height:44px; }
+.player-card .soft > a, .wallet-layout .keep-body p > a { display:inline-flex; min-height:44px; align-items:center; }
+.player-erase { border-block-start:1px solid var(--line); margin-block-start:.45rem; padding-block-start:1.2rem; }
+.player-erase [role=status]:empty { display:none; }
+.wallet-layout .level-track { grid-template-columns:repeat(3,minmax(0,1fr)); margin:0; padding:1.1rem .5rem .7rem; }
+.wallet-layout .level-track::before { top:calc(1.1rem + 30px); }
+.wallet-layout .level-name { hyphens:auto; }
+.wallet-layout .keep-body { container-type:inline-size; }
+.wallet-layout .key-ring { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.wallet-layout .actions .btn { flex:1 1 auto; }
+.wallet-layout .account-password summary { padding-block:.7rem; min-height:44px; }
+.wallet-layout .keep-body input { min-width:0; }
+@container (width < 18.5rem) {
+  .wallet-layout .key-ring, .wallet-layout .wallet-choices { grid-template-columns:minmax(0,1fr); }
+  .wallet-layout .key { flex-direction:row; min-height:50px; gap:.75rem; }
+  .wallet-layout .key[aria-pressed=true] { transform:none; box-shadow:inset 4px 0 var(--ink); }
+}
+@media (width < 25rem) {
+  .player-hub header .profile-controls { flex:1 1 100%; }
+  .wallet-layout .keep > :is(summary,.keep-head), .profile-options .option.with-art { gap:.6rem; padding:.7rem; }
+  .wallet-layout .keep .pick-art, .profile-options .option.with-art .pick-art { width:46px; height:46px; }
+  .wallet-layout .pick-title { font-size:1.17rem; }
+  .wallet-layout .level-art { width:50px; height:50px; }
+  .wallet-layout .level-art svg { width:32px; height:32px; }
+  .wallet-layout .level-track::before { top:calc(1.1rem + 25px); }
+}
+@media (width >= 64rem) {
+  .player-hub, .view-profiles .column.step { max-width:69rem; }
+  .view-wallet .column.step { max-width:62rem; }
+  .profile-options .option.with-art { flex-direction:column; }
+  .profile-options .option.with-art .pick-art { width:76px; height:76px; }
+  .wallet-layout { grid-template-columns:minmax(0,1fr) minmax(0,2fr); }
+  .wallet-layout .level-track { grid-template-columns:1fr; gap:1rem; padding:1rem 1.5rem; }
+  .wallet-layout .level-track::before {
+    inset:auto; inset-inline-start:calc(1.5rem + 29px); inset-block:3rem 6rem;
+    border:0; border-inline-start:3px dotted var(--line);
+  }
+  .wallet-layout .level { flex-direction:row; gap:1rem; text-align:start; font-size:1.08rem; }
+  .wallet-layout .level-art { flex:none; }
+  .wallet-layout .level-count { border-block-start:1px solid var(--line); padding-block-start:.65rem; }
+}

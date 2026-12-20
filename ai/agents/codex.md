@@ -587,3 +587,9 @@ The gallery sorts the loaded pages together with the unlocked player's local gam
 Use the prefixed Tailwind utilities for structure. Colours, type, art and motion remain in each site's CSS. See CONTRIBUTING.md for refreshing the checked-in stylesheets. The shell and navigation files must match between crossroads and playground.
 
 Run scripts/check-place-links.cjs with local Chromium when changing Explore, view switching or flight transitions. Keep Raven links on the selected public edition. Leave section anchors intact. Adult shortcuts come from the unlocked view. The forum and wiki still use local previews. Test the drawer, the gallery and the game shelf at 320px, in landscape and with longer labels.
+
+## Connected community pages
+
+Keep Games, DAO, Wallet, Forum, Wiki and Raven in the same order across adult pages. The public Wallet shortcut opens the DAO guide. Entering a player profile or using a wallet still needs the existing local checks and a deliberate action. Keep player shortcuts out of locked and registration views. Do not copy the adult menu into a youth edition.
+
+See CONTRIBUTING.md for the three refresh commands. Leave the utility rules out of views.css, which loads after styles.css on some pages. Check mobile section navigation, Escape, history, large print and keyboard focus with the fixed help controls present. The forum and wiki remain read-only examples until the live services open.

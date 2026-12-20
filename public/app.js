@@ -958,6 +958,19 @@ function kindPicker(initial, onChange, { allowCrypto = true } = {}) {
   return group;
 }
 
+// Keep the first setup focused. These shortcuts only exist inside an unlocked adult profile.
+/** @param {Player} me @param {boolean} [inWallet] */
+function profilePaths(me, inWallet = false) {
+  if (youngDoor || unlockedPlayer() !== me || signingUp(me)) return null;
+  const suffix = store.slow() ? '?slow=1' : '';
+  return el('nav', { class: 'profile-paths tw:grid tw:grid-cols-2 tw:md:grid-cols-4 tw:gap-2', 'aria-label': t('Discover') }, [
+    inWallet ? link(t('Your player'), '#players') : link(t('Wallet'), '#wallet'),
+    link(t('Pip’s games'), '#games'),
+    link(t('The community'), 'community.html' + suffix),
+    el('a', { class: 'btn', href: 'dao.html' + suffix, 'data-tip': t(handbookText('nav.dao')), text: 'DAO' }),
+  ]);
+}
+
 // How a player appears on the leaderboard: their public nickname or made-up name, then their player number.
 /** @param {Player} me */
 const boardName = (me) => publicIdentity(me).handle;
@@ -2074,7 +2087,7 @@ const pages = {
     const option = (art, title, body) => el('div', { class: 'option with-art' }, [el('span', { class: 'pick-art', html: sketch(art) }), el('div', {}, [el('h2', { text: t(title) }), el('p', { class: 'soft', text: t(body) })])]);
     stepBar({ back: () => go(draft ? 'new' : store.current() ? 'players' : 'home') });
     return question({ kicker: t('Help'), title: t('Three ways to be remembered'), help: t('You choose this for each player. You can change it later.') + ' ' + t('You can pick more than one.'), body: [
-      el('div', { class: 'options' }, [
+      el('div', { class: 'profile-options tw:grid tw:gap-3 tw:lg:grid-cols-3' }, [
         option('anonymous', 'Anonymous profile', 'Only a random number on this device. No name, no wallet, no account. If you share your games, they carry no name.'),
         option('public', 'Public profile', 'Your nickname is shown with your shared games. You choose it, and you can change it.'),
         option('crypto', 'Crypto profile', 'Connect a Cosmos wallet. Your wallet address is public, so your games can be linked to it. We never ask for your secret words.'),
@@ -2319,13 +2332,16 @@ const pages = {
         el('div', { class: 'level' + (levels[i] ? ' done' : '') + (i === level ? ' next' : '') }, [el('span', { class: 'level-art', html: sketch(art) }), el('span', { class: 'level-name', text: label })])),
       el('p', { class: 'level-count', text: t('Level {n} of 3', { n: level }) })]);
     return question({ step: making ? 'keep' : null, kicker: t('Your player'), title: t('Keep your player'), body: [
-      track,
-      el('div', { class: 'keeps' }, [
-        way('device', 'device', t('This device'), t('Your player lives only here, under a random number: {id}.', { id: me.id.slice(0, 8) }), null, true),
-        way('google', 'cloud', t('An account'), (serverFacts?.firebaseAuth ? 'Firebase · ' : '') + (COMMUNITY_OPEN ? t('Google, MetaMask, or a name and a password. The same account opens the forum and the wiki.') : t('Google, MetaMask, or a name and a password.')), googleBody, !!me.session),
-        adult ? way('wallet', 'crypto', t('Cosmos wallet'), me.wallet ? shortAddress(me.wallet) : '', walletBody, !!me.wallet)
-          : way('wallet', 'crypto', t('Cosmos wallet'), t('Crypto is for players of 18 and over.'), null, false),
+      el('div', { class: 'wallet-layout tw:grid tw:min-w-0 tw:items-start tw:gap-4 tw:lg:gap-6' }, [
+        track,
+        el('div', { class: 'keeps tw:min-w-0' }, [
+          way('device', 'device', t('This device'), t('Your player lives only here, under a random number: {id}.', { id: me.id.slice(0, 8) }), null, true),
+          way('google', 'cloud', t('An account'), (serverFacts?.firebaseAuth ? 'Firebase · ' : '') + (COMMUNITY_OPEN ? t('Google, MetaMask, or a name and a password. The same account opens the forum and the wiki.') : t('Google, MetaMask, or a name and a password.')), googleBody, !!me.session),
+          adult ? way('wallet', 'crypto', t('Cosmos wallet'), me.wallet ? shortAddress(me.wallet) : '', walletBody, !!me.wallet)
+            : way('wallet', 'crypto', t('Cosmos wallet'), t('Crypto is for players of 18 and over.'), null, false),
+        ]),
       ]),
+      profilePaths(me, true),
     ] });
   },
 
@@ -2575,29 +2591,63 @@ const pages = {
     };
     const shareBox = /** @type {HTMLInputElement} */ (el('input', { id: 'share', type: 'checkbox', checked: me.share, onchange: (e) => { me.share = /** @type {HTMLInputElement} */ (e.target).checked; store.save(); } }));
     const mine = score(me);
-    return twoColumns([
-      kicker(t('Players')), el('h1', { text: me.name || t('Player') }),
-      sharedWorlds(me),
-      juryEntry(me, 'players'),
-      el('p', { text: t('Wins against {ai}: {w} of {n} games.', { ai: AI_NAME, w: mine.wins, n: mine.games }) + ' ' + t('On the board you appear as {handle}.', { handle: boardName(me) }) }),
-      el('p', { class: 'alignment align-' + alignment(mine.wins, mine.games) }, [faceEl(moodOf(mine.wins, mine.games), (n) => t('Mood: {m}', { m: t(n) })), ' ' + t('Your alignment against {ai}: {a}.', { ai: AI_NAME, a: { good: t('good'), neutral: t('neutral'), evil: t('evil') }[alignment(mine.wins, mine.games)] }) + ' ' + t('Beep is the opposite of you: {ai} is {b}.', { ai: AI_NAME, b: { good: t('evil'), neutral: t('neutral'), evil: t('good') }[alignment(mine.wins, mine.games)] })]),
-      el('div', { class: 'actions' }, [link(t('Nickname and colour'), '#you'), link(me.pin ? t('Change PIN') : t('Choose your PIN'), '#pin'), link(t('New player'), '#new', 'primary'), link(t('Community board'), '#leaderboard'), link(t('Share the game'), '#invite')]),
-      el('p', { class: 'soft' }, [t('What matters to you most?') + ' ' + (me.value ? valueLabel(me.value) : '…') + '. ', el('a', { href: '#matters', text: t('Change my answer') })]),
-      ...(me.signedInWith === 'firebase' ? [el('p', { class: 'soft', text: t('Firebase keeps the email address or phone number you use to sign in. Delete your game account first, then delete the sign-in separately in Firebase.') })] : []),
-      el('h2', { class: 'section small', text: t('How you are remembered') }),
-      kindPicker(kindsOf(me), (picks) => { me.profileTypes = picks; me.profileType = picks[0] || null; store.save(); }, { allowCrypto: isAdult(me) }),
-      el('h2', { class: 'section small', text: t('Friends') }),
-      friendsPanel(me, choosePlayer, () => { keepOpen = 'google'; }),
-      button(t('Switch player'), choosePlayer),
-      el('h2', { class: 'section small', text: t('My data') }),
-      el('label', { class: 'check' }, [shareBox, el('span', { text: t('Allow sharing') + ' · ' + t('Review each result before sharing it.') })]),
-      el('div', { class: 'actions' }, [link(me.wallet ? t('Wallet') + ': ' + shortAddress(me.wallet) : t('Connect a wallet'), '#wallet'), button(t('Erase this player and their games'), erase, 'clay')]), status,
-    ], el('div', { class: 'saved' }, [
-      el('button', { type:'button', class:'gallery-add', onclick:newGame }, [
-        el('span', { 'aria-hidden':'true', text:'+' }), t('New game'),
+    return el('div', { class: 'player-hub tw:grid tw:gap-4 tw:min-w-0' }, [
+      el('header', { class: 'tw:flex tw:flex-wrap tw:items-center tw:justify-between tw:gap-3' }, [
+        el('div', { class: 'tw:flex tw:min-w-0 tw:gap-3 tw:items-center' }, [
+          el('span', { class: 'player-face', html: sketch(faceOf(me)), 'aria-hidden': 'true',
+            style: typeof me.color === 'string' && /^#[0-9a-f]{6}$/i.test(me.color) ? '--team:' + me.color : null }),
+          el('div', { class: 'tw:min-w-0' }, [kicker(t('Players')), el('h1', { text: me.name || t('Player') })]),
+        ]),
+        el('div', { class: 'profile-controls tw:flex tw:flex-wrap tw:gap-2' }, [
+          button(t('Switch player'), choosePlayer), link(t('New player'), '#new', 'primary'),
+        ]),
       ]),
-      ...me.games.slice(0, 12).map((g) => mosaicCanvas(g.levels, g.right, `${t('Game')} ${g.id}`)),
-    ]));
+      profilePaths(me),
+      el('div', { class: 'tw:grid tw:lg:grid-cols-2 tw:gap-4 tw:items-start' }, [
+        el('div', { class: 'tw:grid tw:min-w-0 tw:gap-4' }, [
+          el('section', { class: 'player-card tw:grid tw:gap-3' }, [
+            el('h2', { text: t('My own games') }),
+            el('p', { text: t('Wins against {ai}: {w} of {n} games.', { ai: AI_NAME, w: mine.wins, n: mine.games }) + ' ' + t('On the board you appear as {handle}.', { handle: boardName(me) }) }),
+            el('p', { class: 'alignment align-' + alignment(mine.wins, mine.games) }, [faceEl(moodOf(mine.wins, mine.games), (n) => t('Mood: {m}', { m: t(n) })), ' ' + t('Your alignment against {ai}: {a}.', { ai: AI_NAME, a: { good: t('good'), neutral: t('neutral'), evil: t('evil') }[alignment(mine.wins, mine.games)] }) + ' ' + t('Beep is the opposite of you: {ai} is {b}.', { ai: AI_NAME, b: { good: t('evil'), neutral: t('neutral'), evil: t('good') }[alignment(mine.wins, mine.games)] })]),
+            el('div', { class: 'saved' }, [
+              el('button', { type:'button', class:'gallery-add', onclick:newGame }, [
+                el('span', { 'aria-hidden':'true', text:'+' }), t('New game'),
+              ]),
+              ...me.games.slice(0, 12).map((g) => mosaicCanvas(g.levels, g.right, `${t('Game')} ${g.id}`)),
+            ]),
+            el('div', { class: 'profile-controls tw:grid tw:grid-cols-2 tw:gap-2' }, [
+              link(t('Community board'), '#leaderboard'), link(t('Share the game'), '#invite'),
+            ]),
+            juryEntry(me, 'players'),
+          ]),
+          sharedWorlds(me),
+          el('section', { class: 'player-card tw:grid tw:gap-3' }, [
+            el('h2', { text: t('Friends') }),
+            friendsPanel(me, choosePlayer, () => { keepOpen = 'google'; }),
+          ]),
+        ]),
+        el('div', { class: 'tw:grid tw:min-w-0 tw:gap-4' }, [
+          el('section', { class: 'player-card tw:grid tw:gap-3' }, [
+            el('h2', { text: t('How you are remembered') }),
+            el('div', { class: 'profile-controls tw:grid tw:grid-cols-2 tw:gap-2' }, [
+              link(t('Nickname and colour'), '#you'), link(me.pin ? t('Change PIN') : t('Choose your PIN'), '#pin'),
+            ]),
+            kindPicker(kindsOf(me), (picks) => { me.profileTypes = picks; me.profileType = picks[0] || null; store.save(); }, { allowCrypto: isAdult(me) }),
+            el('a', { class: 'profile-help tw:flex tw:items-center', href: '#profiles', text: t('Three ways to be remembered') }),
+            el('p', { class: 'soft' }, [t('What matters to you most?') + ' ' + (me.value ? valueLabel(me.value) : '…') + '. ', el('a', { href: '#matters', text: t('Change my answer') })]),
+          ]),
+          el('section', { class: 'player-card tw:grid tw:gap-3' }, [
+            el('h2', { text: t('My data') }),
+            el('label', { class: 'check' }, [shareBox, el('span', { text: t('Allow sharing') + ' · ' + t('Review each result before sharing it.') })]),
+            link(me.wallet ? t('Wallet') + ': ' + shortAddress(me.wallet) : t('Connect a wallet'), '#wallet'),
+            el('div', { class: 'player-erase tw:grid tw:gap-2' }, [
+              ...(me.signedInWith === 'firebase' ? [el('p', { class: 'soft', text: t('Firebase keeps the email address or phone number you use to sign in. Delete your game account first, then delete the sign-in separately in Firebase.') })] : []),
+              button(t('Erase this player and their games'), erase, 'clay'), status,
+            ]),
+          ]),
+        ]),
+      ]),
+    ]);
   },
 
   // The world's best random guessers. Falls back to the players on this device when the server cannot be reached.
