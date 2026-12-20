@@ -65,6 +65,25 @@ Verify the current chain ID, independent HTTPS RPC and REST endpoints, gas polic
 
 For an authorized read-only check, the operator can use `neutrond query tokenfactory params` and `neutrond query wasm params` against their approved source. Record missing replies as unknown.
 
+#### Collect one observer's block evidence
+
+Each observer can collect their block and transport fields from an operator-reviewed
+RPC and REST pair. Pick the same two recent UTC-day heights for both observers,
+with at least one whole second between the recorded block times. Use public HTTPS
+endpoints without credentials. Set `SLOT` to a new private file outside Git.
+
+```sh
+(umask 077 && set -C && node scripts/dao-network-observe.mjs \
+  --rpc "$RPC" --rest "$REST" --first "$FIRST_HEIGHT" --second "$SECOND_HEIGHT" > "$SLOT")
+```
+
+The helper reads a fixed-height RPC commit and REST block at each height. It
+checks the returned chain, heights, block IDs and times and emits one slot.
+Endpoint URLs and raw replies stay out of the slot. The helper leaves source
+independence, release, genesis, builds, permissions and fees for the operators.
+Keep a slot only after exit 0. Check the underlying sources before copying the
+observations into the comparison.
+
 #### Compare two observations offline
 
 Two independent observers should record their findings separately. Once both have reviewed the local builds in step 2, transcribe the public facts into slots `A` and `B`. Use a new private file outside Git for `REPORT`. Keep source references separately. Leave out names, addresses, URLs, credentials and raw replies.
@@ -159,12 +178,22 @@ A second reviewer should start from the independently reviewed code list, build 
 node scripts/dao-deploy.mjs verify-plan --chain-id pion-1 --codes "$CODES" \
   --creator "$CREATOR" --grab "$GRAB" --take "$TAKE" --give "$GIVE" \
   --gas "$GAS" --gas-price "$GAS_PRICE" --creation-fee "$CREATION_FEE" \
-  --initial "$VOTERS" --rehearsal --out "$PLAN" --wasm-dir "$WASM_DIR"
+  --initial "$VOTERS" --rehearsal --out "$PLAN" --wasm-dir "$WASM_DIR" \
+  --network-review "$REPORT"
 ```
 
 This reads the SHA-256 of each named `.wasm` file and rebuilds both unsigned files in memory for a byte-for-byte comparison, including the final newline. Supply regular files for verification. Use plain decimal integers and exactly `code_id` and `checksum` per code. No files are repaired or written. Exit 0 means the supplied inputs agree, 1 means a difference, and 2 means the review could not run with these inputs. Stop on either failure. Check the original decision and artifact, then prepare a fresh pair in a new directory if appropriate.
 
-Both commands share the planner. Agreement cannot establish correct operator choices, valid Wasm, a live code ID, a deployed contract or permission to sign. Keep the independent payload review, `cosmwasm-check` and [the two-clock comparison](TESTNET.md#what-the-two-clocks-tell-you).
+With `--network-review`, the observations must match the same local builds and the exact
+denomination, gas, decimal gas price and creation fee supplied to the verifier. For gas, the
+unsigned files store the gas limit and rounded fee. Two prices can produce the same fee, so the
+review checks the supplied price itself. If creation is explicitly reviewed as free,
+record `"0"` in both observations and omit `--creation-fee`. For an unsigned local rehearsal without
+current network observations, omit `--network-review`. That run checks only the plan and the files.
+
+Both commands share the planner. Check operator choices, Wasm compatibility, code IDs and authority
+to sign independently. Keep the independent payload review, `cosmwasm-check` and
+[the two-clock comparison](TESTNET.md#what-the-two-clocks-tell-you).
 
 ### 5. Compare the initial state
 

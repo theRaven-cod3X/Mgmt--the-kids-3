@@ -1,5 +1,19 @@
 # Codex review notes
 
+## Neutron trial evidence
+
+Collect the two fixed-height block records with the
+[operator guide](../../docs/NEUTRON.md#collect-one-observers-block-evidence).
+Keep independent sources and provider identities in the operator's own notes.
+An observer slot includes public block and transport facts. Permissions,
+software support, genesis and fees still require independent checks.
+
+Use the report with `verify-plan --network-review` to compare exact gas,
+price, denomination and creation costs against the unsigned pair and its
+five local builds. Check prices that yield the same rounded transaction fee.
+An explicit zero creation fee corresponds to an empty creation amount.
+This review is evidence of agreement. A concrete trial requires approval.
+
 ## Reader languages
 
 The bookshelf uses the game's 35 human locales. Language links carry only

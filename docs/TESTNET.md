@@ -10,9 +10,11 @@
 
 ## What to do next
 
-For the Neutron trial, [compare two independent observations](NEUTRON.md#compare-two-observations-offline)
-and the five local builds. The historical network instructions include a retracted
-software release. Keep the exercise offline until the current configuration,
+For the Neutron trial, [collect block evidence](NEUTRON.md#collect-one-observers-block-evidence)
+and [compare two independent observations](NEUTRON.md#compare-two-observations-offline).
+Use the [unsigned plan review](NEUTRON.md#verify-the-unsigned-files-offline) to check
+the same five builds and exact fees. The historical network instructions include a
+retracted release. Keep the trial unsigned until the current network configuration,
 permissions and fees are independently confirmed.
 
 - **Governance.** After the local rehearsal, run the [Rust contract tests](../contracts/README.md) independently. The [network checks](NEUTRON.md#0-confirm-the-network) for `pion-1` are open. Compare [all five messages in order](NEUTRON.md#read-the-five-messages-in-order) before considering any authorized trial.

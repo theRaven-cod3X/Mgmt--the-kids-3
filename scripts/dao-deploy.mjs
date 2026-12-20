@@ -13,6 +13,7 @@
 //     Writes dao-deploy/addresses.json and dao-deploy/genesis-tx.json (unsigned).
 //
 //   node scripts/dao-deploy.mjs verify-plan <same independently reviewed inputs> --out <existing plan> --wasm-dir <build>
+//       [--network-review <two-observer report>]
 //     Read-only, offline. Compare both exact files and all five named Wasm artifacts before any signing.
 //
 //   node scripts/dao-deploy.mjs check --rest https://<a Neutron REST address> --addresses dao-deploy/addresses.json
@@ -28,12 +29,11 @@ import { fileURLToPath } from 'node:url';
 import { addressBytes, convertBits, encode } from '../public/bech32.js';
 import { isDeepStrictEqual } from 'node:util';
 import { checkInitialState, restClient, endpoint } from './dao-state.mjs';
-export { restClient };
+import { readNetworkReport, reviewPlanNetwork } from './dao-network-review.mjs';
+import { CONTRACTS, TRIAL_CHAIN, feeFor } from './dao-trial.mjs';
+export { restClient, CONTRACTS, TRIAL_CHAIN, feeFor };
 import { genesisPools, COIN } from '../public/economy.js';
 
-/** In the order they are made: the timelock first, so the coins minted last land in contracts that exist. */
-export const CONTRACTS = Object.freeze(/** @type {const} */ (['dao_timelock', 'dao_members', 'dao_assembly', 'dukat_vesting', 'dukat_token']));
-export const TRIAL_CHAIN = 'pion-1';
 const SALT_VERSION = 'v1';
 
 const sha256 = (/** @type {Uint8Array} */ b) => createHash('sha256').update(b).digest();
@@ -190,18 +190,6 @@ export async function checkDao(client, a) {
   }
 }
 
-/** Gas price is decimal text. Round up once, using integer arithmetic only.
- * @param {string} gas @param {string} price */
-export function feeFor(gas, price) {
-  if (!/^[1-9]\d{0,15}$/.test(gas) || !Number.isSafeInteger(Number(gas)) ||
-      !/^(?:0|[1-9]\d{0,15})(?:\.\d{1,18})?$/.test(price)) throw Error('Invalid gas or price.');
-  const [whole, fraction = ''] = price.split('.');
-  const unit = 10n ** BigInt(fraction.length);
-  const cost = BigInt(gas) * BigInt(whole + fraction);
-  if (!cost) throw Error('No fee specified.');
-  return String((cost + unit - 1n) / unit);
-}
-
 /** @param {string[]} argv @param {string[]} allowed */
 function options(argv, allowed) {
   /** @type {Record<string, string>} */
@@ -229,15 +217,17 @@ function readEvidence(file) {
 /** genesisPlan already validates the five names, roles, IDs and checksum values.
  * No valid code entry contains spaces in a string. Comparing its compact JSON
  * catches duplicate keys or rounded numbers that JSON.parse would otherwise hide.
- * @param {string} source @param {Record<string, Code>} codes @param {string} wasmDir
- * @param {{file:string, bytes:Buffer}[]} files */
-function verifyPlan(source, codes, wasmDir, files) {
+ * @param {string} source @param {Record<string, Code>} codes
+ * @param {{file:string, bytes:Buffer}[]} files @param {string} [wasmDir] */
+function verifyPlan(source, codes, files, wasmDir) {
   if (source.replace(/[ \t\r\n]/g, '') !== JSON.stringify(codes) ||
       CONTRACTS.some(name => Object.keys(codes[name]).length !== 2)) throw Error();
   const issues = [];
-  for (const name of CONTRACTS) {
-    const bytes = readEvidence(path.join(wasmDir, name + '.wasm'));
-    if (sha256(bytes).toString('hex') !== codes[name].checksum) issues.push(name + ': Wasm checksum differs.');
+  if (wasmDir) {
+    for (const name of CONTRACTS) {
+      const bytes = readEvidence(path.join(wasmDir, name + '.wasm'));
+      if (sha256(bytes).toString('hex') !== codes[name].checksum) issues.push(name + ': Wasm checksum differs.');
+    }
   }
   for (const { file, bytes } of files) {
     if (!readEvidence(file).equals(bytes)) issues.push(path.basename(file) + ' differs from the reviewed inputs.');
@@ -251,7 +241,7 @@ async function run() {
   if (command === 'plan' || verify) {
     const o = options(argv, ['creator', 'chain-id', 'codes', 'grab', 'take', 'give', 'initial', 'registrar', 'daily-cap',
       'symbol', 'uri', 'rehearsal', 'founding-until', 'creation-fee', 'fee-denom', 'gas', 'gas-price', 'out',
-      ...(verify ? ['wasm-dir'] : [])]);
+      ...(verify ? ['wasm-dir', 'network-review'] : [])]);
     if (verify && (!o.out || !o['wasm-dir'])) throw Error();
     const fee = o['creation-fee'] ? /^([1-9]\d{0,38})(untrn)$/.exec(o['creation-fee']) : null;
     if (o['creation-fee'] && !fee) throw Error();
@@ -267,18 +257,27 @@ async function run() {
     });
     const gas = o.gas ?? '8000000', denom = o['fee-denom'] ?? 'untrn';
     if (denom !== 'untrn') throw Error();
-    const tx = unsignedTx(plan.messages, { gas: Number(gas), fee: feeFor(gas, o['gas-price'] ?? '0.01'), denom });
+    const price = o['gas-price'] ?? '0.01';
+    const tx = unsignedTx(plan.messages, { gas: Number(gas), fee: feeFor(gas, price), denom });
     const out = o.out ?? 'dao-deploy';
     const files = Object.entries({ 'addresses.json': plan.addresses, 'genesis-tx.json': tx }).map(([name, value]) => ({
       file: path.join(out, name), bytes: Buffer.from(JSON.stringify(value, null, 2) + '\n'),
     }));
     if (verify) {
-      const issues = verifyPlan(source, codes, o['wasm-dir'], files);
+      // When binding network evidence, one bounded build read serves both checks.
+      const issues = verifyPlan(source, codes, files, o['network-review'] ? undefined : o['wasm-dir']);
+      if (o['network-review']) {
+        const fees = { denomination: denom, gas, price, creation: fee?.[1] ?? '0' };
+        const networkIssues = reviewPlanNetwork(readNetworkReport(o['network-review']),
+          { checksums: plan.addresses.checksums, fees }, new Date(), o['wasm-dir']);
+        issues.push(...networkIssues.map(issue => 'Network review: ' + issue + '.'));
+      }
       if (issues.length) {
         for (const issue of issues) console.error(issue);
         process.exitCode = 1;
       } else {
         console.log('Offline match for five Wasm checksums and both unsigned files. No signing, network check or approval.');
+        if (o['network-review']) console.log('The two recorded observations also agree with the exact builds and fee terms.');
       }
       return;
     }

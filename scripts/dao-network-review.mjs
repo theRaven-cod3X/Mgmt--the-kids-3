@@ -2,15 +2,15 @@
 import { pathToFileURL } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
 import { createHash } from 'node:crypto';
-import { lstatSync, readFileSync } from 'node:fs';
+import { closeSync, constants, fstatSync, lstatSync, openSync, readSync } from 'node:fs';
 import { join } from 'node:path';
-import { CONTRACTS, TRIAL_CHAIN, feeFor } from './dao-deploy.mjs';
+import { CONTRACTS, TRIAL_CHAIN, feeFor, isTrialHeight } from './dao-trial.mjs';
 
 // Historical with-CCV archive, normalized as documented in docs/NEUTRON.md.
 // A reset requires a fresh review even if both observers agree about a different file.
 const genesis = '2cbb264125915270e5f2fccf3c8ef9578f432c4a5ba7c9b0c536ba80922678be';
-const genesisHeight = 1_912_979n;
 const limit = 8192;
+const wasmLimit = 16 * 1024 * 1024;
 const unknown = 'unknown';
 const block = () => ({
   rpcHeight: unknown, rpcId: unknown, rpcTime: unknown, restHeight: unknown, restId: unknown,
@@ -54,7 +54,7 @@ function today(time, now) {
 function pinned(record, now) {
   const { first, second, observedAt } = record;
   return today(observedAt, now) && [first, second].every(b =>
-    /^[1-9]\d{0,18}$/.test(b.rpcHeight) && BigInt(b.rpcHeight) > genesisHeight && BigInt(b.rpcHeight) < 1n << 63n &&
+    isTrialHeight(b.rpcHeight) &&
     b.restHeight === b.rpcHeight && hash(b.rpcId) && b.restId === b.rpcId && today(b.rpcTime, now)) &&
     BigInt(first.rpcHeight) < BigInt(second.rpcHeight) && first.rpcId !== second.rpcId &&
     first.rpcTime < second.rpcTime && second.rpcTime <= observedAt;
@@ -66,16 +66,26 @@ function priced({ denomination, gas, price, creation }) {
   try { feeFor(gas, price); return true; } catch { return false; }
 }
 
+/** @param {string} file @param {number} max */
+function readBoundedFile(file, max) {
+  if (!lstatSync(file).isFile()) return null;
+  const fd = openSync(file, constants.O_RDONLY | constants.O_NONBLOCK | constants.O_NOFOLLOW);
+  try {
+    const stat = fstatSync(fd);
+    if (!stat.isFile() || stat.size < 1 || stat.size > max) return null;
+    const bytes = Buffer.alloc(stat.size + 1);
+    if (readSync(fd, bytes, 0, bytes.length, 0) !== stat.size) return null;
+    return bytes.subarray(0, stat.size);
+  } finally { closeSync(fd); }
+}
+
 /** Only the five fixed build names in a directory selected on this machine.
  * The observation file cannot supply a path. Compatibility checks stay separate.
  * @param {string} dir @param {ReturnType<typeof observer>['builds']} builds */
 function matchesBuilds(dir, builds) {
   return CONTRACTS.every(name => {
-    const file = join(dir, name + '.wasm');
-    const info = lstatSync(file);
-    if (!info.isFile() || info.size < 8 || info.size > 16 * 1024 * 1024) return false;
-    const content = readFileSync(file);
-    return content.subarray(0, 8).toString('hex') === '0061736d01000000' &&
+    const content = readBoundedFile(join(dir, name + '.wasm'), wasmLimit);
+    return content !== null && content.subarray(0, 8).toString('hex') === '0061736d01000000' &&
       createHash('sha256').update(content).digest('hex') === builds[name];
   });
 }
@@ -111,6 +121,27 @@ export function reviewNetwork(source, now = new Date(), wasmDir) {
     issues.push('Wasm, token factory or account permissions');
   }
   if (!priced(A.fees) || !isDeepStrictEqual(A.fees, B.fees)) issues.push('transaction or creation fees');
+  return issues;
+}
+
+/** Read a bounded regular file. A FIFO cannot block the open.
+ * @param {string} file */
+export function readNetworkReport(file) {
+  const bytes = readBoundedFile(file, limit);
+  if (!bytes) throw Error();
+  return bytes.toString('utf8');
+}
+
+/** Check the exact input fee terms, including values that produce the same rounded fee.
+ * @param {string} source
+ * @param {{checksums: Record<string, string>, fees: ReturnType<typeof observer>['fees']}} plan
+ * @param {Date} [now] @param {string} [wasmDir] */
+export function reviewPlanNetwork(source, plan, now = new Date(), wasmDir) {
+  const issues = reviewNetwork(source, now, wasmDir);
+  if (issues.length) return issues;
+  const { A } = /** @type {ReturnType<typeof template>} */ (JSON.parse(source));
+  if (CONTRACTS.some(name => A.builds[name] !== plan.checksums[name])) issues.push('plan and reviewed build checksums');
+  if (!isDeepStrictEqual(A.fees, plan.fees)) issues.push('plan and reviewed fee terms');
   return issues;
 }
 
