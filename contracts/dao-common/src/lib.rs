@@ -174,9 +174,9 @@ pub fn passed(rules: &VoteRules, kind: Kind, yes: u64, no: u64, abstain: u64, el
     }
 }
 
-/// Endorsers an initiative needs: max(minimum, ceil(electorate × share)).
-pub fn initiative_threshold(rules: &VoteRules, electorate: u64) -> u64 {
-    let need = Decimal::from_ratio(electorate, 1u64) * rules.initiative_share;
+/// Charter II counts all members when an initiative opens.
+pub fn initiative_threshold(rules: &VoteRules, members: u64) -> u64 {
+    let need = Decimal::from_ratio(members, 1u64) * rules.initiative_share;
     let whole = need.to_uint_ceil().u128() as u64;
     whole.max(rules.initiative_minimum)
 }
@@ -315,9 +315,14 @@ mod tests {
 
     #[test]
     fn initiatives_need_ten_or_one_percent() {
-        let r = VoteRules::charter();
+        let mut r = VoteRules::charter();
         assert_eq!(initiative_threshold(&r, 50), 10);
+        assert_eq!(initiative_threshold(&r, 1_000), 10);
+        assert_eq!(initiative_threshold(&r, 1_001), 11);
         assert_eq!(initiative_threshold(&r, 2_001), 21);
+        r.initiative_share = Decimal::permille(35);
+        assert_eq!(initiative_threshold(&r, 400), 14);
+        assert_eq!(initiative_threshold(&r, 401), 15);
     }
 
     #[test]

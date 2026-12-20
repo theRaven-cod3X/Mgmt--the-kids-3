@@ -1,5 +1,15 @@
 # Codex review notes
 
+## 20 December 2026 · Initiative signatures
+
+[Charter II](../../docs/CHARTER.md#part-ii-the-assembly) counts the whole
+membership when an initiative opens. The [Assembly trial](../../contracts/dao-assembly/src/lib.rs)
+reads the member count from the equal-weight list. Use the electorate for
+turnout. Keep the two checks separate. Test 1,001 members with one newcomer
+and 3.5% of 400 under a changed rule. Both runtimes must require 14 in the
+second case. This source revision leaves earlier proposals and their recorded
+thresholds intact. Review a new Wasm build before considering any trial.
+
 ## 20 December 2026 · A picture from the jury
 
 The [practice card](../../public/jury-card.js) draws the final mosaic,

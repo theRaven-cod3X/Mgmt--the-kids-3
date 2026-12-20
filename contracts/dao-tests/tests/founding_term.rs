@@ -27,6 +27,10 @@ fn a(s: &str) -> Addr {
 
 impl Dao {
     fn new() -> Self {
+        Self::with_members(vec!["founder".into(), "alice".into(), "bob".into()])
+    }
+
+    fn with_members(initial: Vec<String>) -> Self {
         let mut app = AppBuilder::default().with_stargate(StargateAccepting).build(|_, _, _| {});
         app.update_block(|b| b.time = Timestamp::from_seconds(FOUNDING_START + DAY));
         macro_rules! store {
@@ -47,7 +51,7 @@ impl Dao {
             &members::InstantiateMsg {
                 timelock: TIMELOCK.into(),
                 founder: "founder".into(),
-                initial: vec!["founder".into(), "alice".into(), "bob".into()],
+                initial,
                 registrar: Some("server".into()),
                 daily_cap: 50,
                 maturity_days: None,
@@ -227,6 +231,32 @@ fn new_members_wait_and_initiatives_need_endorsers() {
     assert_eq!(p.endorsements_needed, 10, "never fewer than ten");
     d.app.execute_contract(a("alice"), a(ASSEMBLY), &assembly::ExecuteMsg::Endorse { id: init }, &[]).unwrap();
     assert!(d.app.execute_contract(a("alice"), a(ASSEMBLY), &assembly::ExecuteMsg::Endorse { id: init }, &[]).is_err());
+}
+
+#[test]
+fn initiatives_count_every_member_but_turnout_counts_only_voters() {
+    let mut members = vec!["founder".into()];
+    members.extend((1..1000).map(|i| format!("voter{i}")));
+    let mut d = Dao::with_members(members);
+    let first = d.propose("voter1", Kind::Ordinary, vec![]).unwrap();
+    let join = members::ExecuteMsg::Register { addrs: vec!["newcomer".into()] };
+    d.app.execute_contract(a("server"), a(MEMBERS), &join, &[]).unwrap();
+
+    let id = d.propose("voter1", Kind::Ordinary, vec![]).unwrap();
+    assert_eq!(d.proposal(first).endorsements_needed, 10, "the opening count stays fixed");
+    assert_eq!(d.proposal(id).endorsements_needed, 11, "1% of all 1,001 members");
+    let endorse = assembly::ExecuteMsg::Endorse { id };
+    assert!(d.app.execute_contract(a("newcomer"), a(ASSEMBLY), &endorse, &[]).is_err());
+    for i in 2..=10 {
+        d.app.execute_contract(a(&format!("voter{i}")), a(ASSEMBLY), &endorse, &[]).unwrap();
+    }
+    assert_eq!(d.proposal(id).status, Status::Initiative);
+    d.app.execute_contract(a("voter11"), a(ASSEMBLY), &endorse, &[]).unwrap();
+    assert_eq!(d.proposal(id).status, Status::Deliberation);
+    d.wait(21);
+    d.vote("voter1", id, Choice::Yes).unwrap();
+    assert_eq!(d.proposal(id).rounds[0].electorate, Some(1_000));
+    assert!(d.vote("newcomer", id, Choice::Yes).is_err());
 }
 
 #[test]

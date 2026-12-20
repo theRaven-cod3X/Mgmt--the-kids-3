@@ -65,6 +65,26 @@ test('members can always put a question on the ballot themselves: 1% of members,
   assert.equal(initiativeThreshold(123456), 1235);
 });
 
+test('initiatives count the full membership and round the approved share up exactly once', () => {
+  assert.equal(initiativeThreshold(1000), 10);
+  assert.equal(initiativeThreshold(1001), 11);
+  const rules = changeRules(RULES, { initiativeShare: 0.035 });
+  assert.equal(initiativeThreshold(400, rules), 14);
+  assert.equal(initiativeThreshold(401, rules), 15);
+  assert.equal(initiativeThreshold(400, changeRules(rules, { initiativeShare: 0.03500000000000001 })), 15);
+  assert.equal(initiativeThreshold(0, rules), 10);
+  for (const n of [-1, 0.5, NaN, Infinity, Number.MAX_SAFE_INTEGER + 1]) {
+    assert.throws(() => initiativeThreshold(n), /members/i);
+  }
+  assert.throws(() => changeRules(RULES, { initiativeMinimum: 3.5 }), /whole/);
+  for (const initiativeMinimum of [0, 3.5, NaN, 10001]) {
+    assert.throws(() => initiativeThreshold(400, { ...rules, initiativeMinimum }), /minimum/i);
+  }
+  for (const initiativeShare of [0, 0.1, NaN]) {
+    assert.throws(() => initiativeThreshold(400, { ...rules, initiativeShare }), /share/i);
+  }
+});
+
 test('no veto in time: when the Senate’s deliberation ends, the vote opens, with or without its opinion', () => {
   const p = { kind: /** @type {const} */ ('ordinary'), submitted: GENESIS };
   assert.equal(proposalStage(p, GENESIS + DAY).stage, 'deliberation');
