@@ -1,6 +1,7 @@
 /* A stand-alone, scrollable sheet, including in the phone's browser. */
 main {
   max-width: 33rem; margin: auto; display: grid; gap: 1.15rem; overflow-wrap: anywhere;
+  grid-template-columns: minmax(0,1fr);
   padding: calc(24px + env(safe-area-inset-top)) clamp(14px, 4vw, 28px) calc(24px + env(safe-area-inset-bottom));
 }
 header { display: flex; align-items: center; gap: .85rem; }
@@ -17,7 +18,17 @@ input { width: 100%; min-width: 0; padding: 10px 12px; min-height: 50px; border:
 .btn.quiet { color: var(--sea); padding-inline: 0; border: 0; text-decoration: underline; text-underline-offset: .2em; }
 #cancel { justify-self: center; }
 #status { color: var(--sea-deep); font-weight: 700; }
-#status:empty { margin-top: -.85rem; }
+#status:empty { display: none; }
+#controls a.btn { color: var(--sea-deep); text-align: center; min-height: 48px; }
+#step { border-radius: .25em; scroll-margin-block: .8rem; }
+#step:focus-visible { outline-width: 2px; }
+@media (min-height: 820px) and (min-width: 660px) {
+  main { padding-top: clamp(32px,9vh,115px); }
+}
+@media (prefers-reduced-motion:no-preference) and (forced-colors:none) {
+  html:not(.slow,.calm) #controls > button:first-of-type { animation: access-ready .16s ease-out; }
+  @keyframes access-ready { from { opacity: .8; transform: translateY(3px); } }
+}
 #status.problem { color: #8A281B; }
 :disabled .btn { opacity: .7; cursor: progress; }
 :focus-visible { outline: 3px solid var(--sea-deep); outline-offset: 3px; }
