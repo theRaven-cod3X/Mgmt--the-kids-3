@@ -53,12 +53,43 @@ async function arrival(page, base) {
   await page.goBack();
   await page.locator('.view-home').waitFor();
 
+  await page.locator('.guides a[href="#howto"]').click();
+  await page.locator('[data-chapter=play]').waitFor();
+  await chapters(page);
   await page.goto(base + '?slow=1#finale');
   await page.locator('.film-heroes').click();
   await page.locator('.hero-row').first().click();
   const link = await page.locator('dialog[open] .hero-site').getAttribute('href');
   assert.match(link, /#view-seniors$/);
   await page.locator('.hero-all').click();
+}
+
+async function chapters(page) {
+  const { BOOK } = await import('../public/book.js');
+  const menu = page.locator('.book-index summary'), items = page.locator('.book-chapter');
+  await menu.focus();
+  await page.keyboard.press('Enter');
+  assert.equal(await items.count(), BOOK.length);
+  await items.first().focus();
+  await page.keyboard.press('Escape');
+  await page.locator('.book-index:not([open]) summary:focus').waitFor();
+  for (const [i, chapter] of BOOK.entries()) {
+    await menu.click();
+    assert.ok((await items.nth(i).boundingBox()).height >= 44);
+    await items.nth(i).click();
+    await page.locator('#chapter-title:focus').waitFor();
+    assert.equal(await page.locator('.book-page').getAttribute('data-chapter'), chapter.id);
+    assert.equal(await page.locator('.book-chapter[aria-current] .book-number').textContent(), String(i + 1));
+    assert.ok(await page.locator('#view').evaluate(view => view.scrollWidth <= view.clientWidth + 1));
+    if (chapter.id === 'road') {
+      assert.equal(await page.locator('.road-journey a').first().getAttribute('href'),
+        'https://raven.gameoflife.digital/roadmap.html');
+    }
+  }
+  await page.locator('#hud .arrow.prev').click();
+  await page.locator('[data-chapter=friends]').waitFor();
+  await page.locator('#hud .arrow.next').click();
+  await page.locator('[data-chapter=thanks]').waitFor();
 }
 
 async function timed(page, base) {
@@ -133,7 +164,7 @@ async function run() {
       assert.deepEqual(errors, []);
       await page.close();
     }
-    console.log('Passed first arrival, guide replay, manual and timed credits, history and seven dedications.');
+    console.log('Passed first arrival, guide replay, book chapters, manual and timed credits, history and seven dedications.');
   } finally { await browser.close(); game.close(); }
 }
 run().catch(error => { console.error(error); process.exitCode = 1; });

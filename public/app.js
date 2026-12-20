@@ -10,6 +10,7 @@ import { MOODS, moodOf, faceEl } from './faces.js';
 import { startTour, endTour, installTips, say, unsay, setAside, touring } from './popups.js';
 import { handbookText } from './handbook.js';
 import { BOOK } from './book.js';
+import { reader } from './reader.js';
 import { startPlatform, installKind, install, onInstallChange } from './platform.js';
 import { checkNickname, suggestNickname } from './nickname.js';
 import { snakeRing } from './snakes.js';
@@ -45,7 +46,7 @@ import { makePin, turnstile, googleButton, firebaseCredential } from './security
 import { pipTopic, PIP_FAQ, PIP_VOICELESS } from './pip-chat.js';
 import { createPipClient } from './pip-the-bot.js';
 import { t, plain, setLanguage, language, baseLanguage, isAnimal } from './i18n.js';
-import { API_URL, SITE_URL, REPO_URL, STORE_URL, FUNDING, GAME_STARS, LANGUAGES, RTL_LANGUAGES, PLAYER_KINDS, VALUES, PRESET_WORLD, AI_NAME, AI_BOARDS, TEAM_COLORS, MILESTONE, PIP_FRIENDS, HOSTING_REFERRAL, MIN_AGE, SITES, COMMUNITY_OPEN, PRIVACY_CONTACT } from './config.js';
+import { API_URL, SITE_URL, REPO_URL, STORE_URL, FUNDING, GAME_STARS, LANGUAGES, RTL_LANGUAGES, PLAYER_KINDS, VALUES, PRESET_WORLD, AI_NAME, AI_BOARDS, TEAM_COLORS, PIP_FRIENDS, HOSTING_REFERRAL, MIN_AGE, SITES, COMMUNITY_OPEN, PRIVACY_CONTACT } from './config.js';
 import { REPORT_REASONS, REPORT_NOTE_MAX } from './reports.js';
 import { STATIONS, phaseOf, stationWords, stationsMet, addToBook, seasonWords } from './stations.js';
 import { STATION } from './season.js';
@@ -2028,31 +2029,28 @@ const pages = {
     ], 'narrow');
   },
 
-  /**
-   * One page of the little book: lines, a list, a guide to the buttons, or the road ahead.
-   * @typedef {{ id: string, art: string, title: string, lines?: string[], list?: string[], intro?: string,
-   *   guide?: { icon: string, name: string, text: string }[], road?: { key: string, mark: string, name: string, when: string, text: string }[] }} BookPage
-   */
   manual() {
     bookPage = Math.min(Math.max(0, bookPage), BOOK.length - 1);
-    const page = /** @type {BookPage} */ (BOOK[bookPage]), turn = (/** @type {number} */ to) => { head(to < bookPage ? 'back' : 'forward'); bookPage = to; if (location.hash !== '#manual') { try { history.replaceState(history.state, '', '#manual'); } catch { /* a frame that may not write its history */ } } turnPage(); };
-    const body = page.road
-      ? el('ol', { class: 'road' }, page.road.map((m) => el('li', { class: 'road-step road-' + m.key + (m.key === MILESTONE ? ' now' : '') }, [
-        el('span', { class: 'road-mark', 'aria-hidden': 'true', text: m.mark }),
-        el('div', {}, [el('h2', { text: plain(m.name) }), el('p', { class: 'when', text: plain(m.when) }), el('p', { text: plain(m.text) }), m.key === MILESTONE ? el('span', { class: 'here', text: plain('You are here') }) : null]),
-      ])).concat(el('li', { class: 'road-journey' }, [roadmapLink(), ' · ', el('a', { href: SITES.crossroads + '/roadmap.html#view-' + (store.slow() ? 'seniors' : 'adults'), text: plain('Pip’s journey: the twelve stations of the roadmap, one for each animal of the zodiac') })])))
-      : page.guide ? el('div', { class: 'book-guide' }, [el('p', { class: 'book-intro', text: plain(/** @type {string} */ (page.intro)) }),
-        el('dl', {}, page.guide.map((x) => el('div', { class: 'guide-item' }, [el('dt', {}, [el('span', { class: 'guide-icon', 'aria-hidden': 'true', text: x.icon }), el('span', { text: plain(x.name) })]), el('dd', { text: plain(x.text) })])))])
-      : page.list ? el('ol', { class: 'book-list' }, page.list.map((x) => el('li', { text: plain(x) })))
-        : el('div', { class: 'book-lines' }, /** @type {string[]} */ (page.lines).map((x) => el('p', { text: plain(x) })));
-    setHud([arrow('prev', t('Previous page'), () => turn(bookPage - 1), { disabled: bookPage === 0, where: bookPage > 0 ? plain(BOOK[bookPage - 1].title) : '' }),
-      bookPage === BOOK.length - 1 ? link(t('Play'), '#play', 'primary') : null,
-      arrow('next', t('Next page'), () => turn(bookPage + 1), { disabled: bookPage === BOOK.length - 1, where: bookPage < BOOK.length - 1 ? plain(BOOK[bookPage + 1].title) : '' })]);
-    return column([
-      kicker(t('The little book')),
-      el('article', { class: 'book-page', 'aria-live': 'polite' }, [el('div', { class: 'book-art', 'aria-hidden': 'true', text: page.art }), el('h1', { text: plain(page.title) }), body]),
-      el('div', { class: 'book-dots', role: 'group', 'aria-label': t('Pages') }, BOOK.map((p, i) => el('button', { type: 'button', class: 'book-dot', 'aria-current': i === bookPage ? 'page' : null, 'aria-label': plain(p.title), title: plain(p.title), onclick: () => turn(i) }))),
-    ], 'narrow');
+    /** @param {number} to */
+    function move(to) {
+      head(to < bookPage ? 'back' : 'forward');
+      bookPage = to;
+      if (location.hash !== '#manual') {
+        try { history.replaceState(history.state, '', '#manual'); } catch { /* a read-only frame */ }
+      }
+      turnPage();
+    }
+    const last = BOOK.length - 1;
+    setHud([
+      arrow('prev', t('Previous page'), () => move(bookPage - 1), {
+        disabled: bookPage === 0, where: bookPage > 0 ? plain(BOOK[bookPage - 1].title) : '',
+      }),
+      bookPage === last ? link(t('Play'), '#play', 'primary') : null,
+      arrow('next', t('Next page'), () => move(bookPage + 1), {
+        disabled: bookPage === last, where: bookPage < last ? plain(BOOK[bookPage + 1].title) : '',
+      }),
+    ]);
+    return reader(bookPage, move, store.slow());
   },
 
   // The three ways a player can be remembered, in plain words, for anyone who is not sure. Opened by the ?*! button.
