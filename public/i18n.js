@@ -2,6 +2,8 @@
 /** @type {Record<string, Record<string, string>>} each language's sentences, keyed by the English sentence */
 const WORDS = {
  "cs": {
+  "Export world replay": "Exportovat záznam světa",
+  "This file keeps the drawings and team colours of every world in this history. It contains no profile ID or wallet. Nothing is sent to a blockchain or used for training.": "Soubor uchová kresby a týmové barvy všech světů v této historii. Neobsahuje ID profilu ani peněženku. Nic se neodesílá na blockchain ani nepoužívá k trénování.",
   "Before": "Před",
   "After": "Po",
   "Show the drawing you started with.": "Zobraz původní kresbu.",
@@ -1220,6 +1222,8 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat s Pip Botem"
  },
  "sk": {
+  "Export world replay": "Exportovať záznam sveta",
+  "This file keeps the drawings and team colours of every world in this history. It contains no profile ID or wallet. Nothing is sent to a blockchain or used for training.": "Súbor uchová kresby a tímové farby všetkých svetov v tejto histórii. Neobsahuje ID profilu ani peňaženku. Nič sa neposiela na blockchain ani nepoužíva na trénovanie.",
   "Before": "Pred",
   "After": "Po",
   "Show the drawing you started with.": "Zobraz pôvodnú kresbu.",
@@ -2438,6 +2442,8 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat s Pip Botom"
  },
  "pl": {
+  "Export world replay": "Eksportuj powtórkę świata",
+  "This file keeps the drawings and team colours of every world in this history. It contains no profile ID or wallet. Nothing is sent to a blockchain or used for training.": "Plik zachowuje rysunki i kolory drużyn wszystkich światów w tej historii. Nie zawiera ID profilu ani portfela. Nic nie trafia do łańcucha bloków ani nie służy do trenowania.",
   "Before": "Przed",
   "After": "Po",
   "Show the drawing you started with.": "Pokaż początkowy rysunek.",
@@ -3656,6 +3662,8 @@ const WORDS = {
   "Chat with Pip the Bot": "Czat z Pip Botem"
  },
  "uk": {
+  "Export world replay": "Експортувати повтор світу",
+  "This file keeps the drawings and team colours of every world in this history. It contains no profile ID or wallet. Nothing is sent to a blockchain or used for training.": "Файл зберігає малюнки й кольори команд для всіх світів цієї історії. Він не містить ID профілю чи гаманця. Нічого не надсилається до блокчейну й не використовується для навчання.",
   "Before": "До",
   "After": "Після",
   "Show the drawing you started with.": "Покажи початковий малюнок.",
@@ -4874,6 +4882,8 @@ const WORDS = {
   "Chat with Pip the Bot": "Чат із Піп-ботом"
  },
  "ru": {
+  "Export world replay": "Экспортировать повтор мира",
+  "This file keeps the drawings and team colours of every world in this history. It contains no profile ID or wallet. Nothing is sent to a blockchain or used for training.": "Файл сохраняет рисунки и цвета команд всех миров в этой истории. В нём нет ID профиля или кошелька. Ничего не отправляется в блокчейн и не используется для обучения.",
   "Before": "До",
   "After": "После",
   "Show the drawing you started with.": "Покажи исходный рисунок.",
@@ -6092,6 +6102,8 @@ const WORDS = {
   "Chat with Pip the Bot": "Чат с Пип-ботом"
  },
  "de": {
+  "Export world replay": "Weltwiedergabe exportieren",
+  "This file keeps the drawings and team colours of every world in this history. It contains no profile ID or wallet. Nothing is sent to a blockchain or used for training.": "Die Datei enthält die Zeichnungen und Teamfarben aller Welten dieses Verlaufs. Sie enthält weder Profil-ID noch Wallet. Nichts wird an eine Blockchain gesendet oder zum Training genutzt.",
   "Before": "Vorher",
   "After": "Nachher",
   "Show the drawing you started with.": "Zeige deine ursprüngliche Zeichnung.",
@@ -7310,6 +7322,8 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat mit Pip dem Bot"
  },
  "nl": {
+  "Export world replay": "Herhaling van de wereld exporteren",
+  "This file keeps the drawings and team colours of every world in this history. It contains no profile ID or wallet. Nothing is sent to a blockchain or used for training.": "Het bestand bewaart de tekeningen en teamkleuren van elke wereld in deze geschiedenis. Het bevat geen profiel-ID of wallet. Er gaat niets naar een blockchain of naar een trainingsproces.",
   "Before": "Voor",
   "After": "Na",
   "Show the drawing you started with.": "Toon je oorspronkelijke tekening.",
@@ -8528,6 +8542,8 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat met Pip de Bot"
  },
  "da": {
+  "Export world replay": "Eksportér gengivelse af verdenen",
+  "This file keeps the drawings and team colours of every world in this history. It contains no profile ID or wallet. Nothing is sent to a blockchain or used for training.": "Filen gemmer tegninger og holdfarver for alle verdener i dette forløb. Den indeholder hverken profil-id eller wallet. Intet sendes til en blockchain eller bruges til træning.",
   "Before": "Før",
   "After": "Efter",
   "Show the drawing you started with.": "Vis den tegning, du startede med.",
@@ -9746,6 +9762,8 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat med Pip Botten"
  },
  "sv": {
+  "Export world replay": "Exportera världens repris",
+  "This file keeps the drawings and team colours of every world in this history. It contains no profile ID or wallet. Nothing is sent to a blockchain or used for training.": "Filen sparar teckningarna och lagfärgerna för alla världar i historiken. Den innehåller varken profil-id eller plånbok. Inget skickas till en blockkedja eller används för träning.",
   "Before": "Före",
   "After": "Efter",
   "Show the drawing you started with.": "Visa teckningen du började med.",
@@ -10964,6 +10982,8 @@ const WORDS = {
   "Chat with Pip the Bot": "Chatta med Pip Botten"
  },
  "es": {
+  "Export world replay": "Exportar repetición del mundo",
+  "This file keeps the drawings and team colours of every world in this history. It contains no profile ID or wallet. Nothing is sent to a blockchain or used for training.": "El archivo conserva los dibujos y colores de equipo de cada mundo de este historial. No incluye el ID del perfil ni la cartera. No se envía nada a una cadena de bloques ni se usa para entrenamiento.",
   "Before": "Antes",
   "After": "Después",
   "Show the drawing you started with.": "Muestra el dibujo con el que empezaste.",
@@ -12182,6 +12202,8 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat con Pip el Bot"
  },
  "fr": {
+  "Export world replay": "Exporter la rediffusion du monde",
+  "This file keeps the drawings and team colours of every world in this history. It contains no profile ID or wallet. Nothing is sent to a blockchain or used for training.": "Le fichier conserve les dessins et les couleurs d’équipe de chaque monde de cet historique. Il ne contient ni identifiant de profil ni portefeuille. Rien n’est envoyé à une blockchain ou utilisé pour l’entraînement.",
   "Before": "Avant",
   "After": "Après",
   "Show the drawing you started with.": "Affiche ton dessin de départ.",
@@ -13400,6 +13422,8 @@ const WORDS = {
   "Chat with Pip the Bot": "Discuter avec Pip le Bot"
  },
  "it": {
+  "Export world replay": "Esporta la replica del mondo",
+  "This file keeps the drawings and team colours of every world in this history. It contains no profile ID or wallet. Nothing is sent to a blockchain or used for training.": "Il file conserva i disegni e i colori delle squadre di ogni mondo della cronologia. Non contiene ID del profilo né portafoglio. Nulla viene inviato a una blockchain o usato per l’addestramento.",
   "Before": "Prima",
   "After": "Dopo",
   "Show the drawing you started with.": "Mostra il disegno con cui hai iniziato.",
@@ -14618,6 +14642,8 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat con Pip il Bot"
  },
  "pt": {
+  "Export world replay": "Exportar a reprodução do mundo",
+  "This file keeps the drawings and team colours of every world in this history. It contains no profile ID or wallet. Nothing is sent to a blockchain or used for training.": "O arquivo mantém os desenhos e as cores das equipes de cada mundo deste histórico. Não inclui o ID do perfil nem a carteira. Nada é enviado a uma blockchain ou usado para treinamento.",
   "Before": "Antes",
   "After": "Depois",
   "Show the drawing you started with.": "Mostrar o desenho com que começaste.",
@@ -15836,6 +15862,8 @@ const WORDS = {
   "Chat with Pip the Bot": "Conversar com o Pip, o Bot"
  },
  "zh": {
+  "Export world replay": "导出世界回放",
+  "This file keeps the drawings and team colours of every world in this history. It contains no profile ID or wallet. Nothing is sent to a blockchain or used for training.": "文件会保留这段历史中每个世界的图画和队伍颜色，不含个人资料 ID 或钱包。不会向区块链发送任何内容，也不会用于训练。",
   "Before": "开始时",
   "After": "结束时",
   "Show the drawing you started with.": "看看你一开始画的图。",
@@ -17054,6 +17082,8 @@ const WORDS = {
   "Chat with Pip the Bot": "和机器人 Pip 聊天"
  },
  "ja": {
+  "Export world replay": "世界のリプレイを書き出す",
+  "This file keeps the drawings and team colours of every world in this history. It contains no profile ID or wallet. Nothing is sent to a blockchain or used for training.": "この履歴に含まれるすべての世界の絵とチームカラーをファイルに保存します。プロフィールIDやウォレットは含みません。ブロックチェーンへの送信や学習への使用はありません。",
   "Before": "最初",
   "After": "最後",
   "Show the drawing you started with.": "最初に描いた絵を表示します。",
@@ -18272,6 +18302,8 @@ const WORDS = {
   "Chat with Pip the Bot": "ボットのピップとチャット"
  },
  "ar": {
+  "Export world replay": "تصدير إعادة عرض العالم",
+  "This file keeps the drawings and team colours of every world in this history. It contains no profile ID or wallet. Nothing is sent to a blockchain or used for training.": "يحتفظ الملف بالرسومات وألوان الفرق لكل عالم في هذا السجل. لا يتضمن معرّف الملف الشخصي أو المحفظة. لا يُرسل أي شيء إلى سلسلة الكتل ولا يُستخدم في التدريب.",
   "Before": "قبل",
   "After": "بعد",
   "Show the drawing you started with.": "اعرض الرسمة التي بدأت بها.",
@@ -19490,6 +19522,8 @@ const WORDS = {
   "Chat with Pip the Bot": "الدردشة مع بيب الروبوت"
  },
  "he": {
+  "Export world replay": "ייצוא ההילוך החוזר של העולם",
+  "This file keeps the drawings and team colours of every world in this history. It contains no profile ID or wallet. Nothing is sent to a blockchain or used for training.": "הקובץ שומר את הציורים וצבעי הקבוצות של כל עולם בהיסטוריה זו. אין בו מזהה פרופיל או ארנק. דבר לא נשלח לבלוקצ׳יין או משמש לאימון.",
   "Before": "לפני",
   "After": "אחרי",
   "Show the drawing you started with.": "הציגו את הציור שאיתו התחלתם.",
@@ -20708,6 +20742,8 @@ const WORDS = {
   "Chat with Pip the Bot": "צ׳אט עם פיפ הבוט"
  },
  "vi": {
+  "Export world replay": "Xuất bản phát lại thế giới",
+  "This file keeps the drawings and team colours of every world in this history. It contains no profile ID or wallet. Nothing is sent to a blockchain or used for training.": "Tệp giữ các hình vẽ và màu đội của mọi thế giới trong lịch sử này. Tệp không chứa ID hồ sơ hoặc ví. Không có gì được gửi lên chuỗi khối hay dùng để huấn luyện.",
   "Before": "Trước",
   "After": "Sau",
   "Show the drawing you started with.": "Xem hình bạn vẽ lúc đầu.",
@@ -21926,6 +21962,8 @@ const WORDS = {
   "Chat with Pip the Bot": "Trò chuyện với Pip Bot"
  },
  "id": {
+  "Export world replay": "Ekspor tayangan ulang dunia",
+  "This file keeps the drawings and team colours of every world in this history. It contains no profile ID or wallet. Nothing is sent to a blockchain or used for training.": "File menyimpan gambar dan warna tim setiap dunia dalam riwayat ini. Tidak ada ID profil atau dompet. Tidak ada yang dikirim ke blockchain atau dipakai untuk pelatihan.",
   "Before": "Sebelum",
   "After": "Sesudah",
   "Show the drawing you started with.": "Lihat gambar yang kamu buat di awal.",
@@ -23144,6 +23182,8 @@ const WORDS = {
   "Chat with Pip the Bot": "Ngobrol dengan Pip si Bot"
  },
  "tr": {
+  "Export world replay": "Dünya tekrarını dışa aktar",
+  "This file keeps the drawings and team colours of every world in this history. It contains no profile ID or wallet. Nothing is sent to a blockchain or used for training.": "Dosya bu geçmişteki tüm dünyaların çizimlerini ve takım renklerini saklar. Profil kimliği veya cüzdan içermez. Hiçbir şey blok zincirine gönderilmez veya eğitimde kullanılmaz.",
   "Before": "Önce",
   "After": "Sonra",
   "Show the drawing you started with.": "Başlangıçtaki çizimini göster.",
@@ -24362,6 +24402,8 @@ const WORDS = {
   "Chat with Pip the Bot": "Pip Bot ile sohbet"
  },
  "el": {
+  "Export world replay": "Εξαγωγή επανάληψης κόσμου",
+  "This file keeps the drawings and team colours of every world in this history. It contains no profile ID or wallet. Nothing is sent to a blockchain or used for training.": "Το αρχείο διατηρεί τα σχέδια και τα χρώματα των ομάδων κάθε κόσμου αυτού του ιστορικού. Δεν περιέχει αναγνωριστικό προφίλ ή πορτοφόλι. Τίποτα δεν αποστέλλεται σε blockchain ούτε χρησιμοποιείται για εκπαίδευση.",
   "Before": "Πριν",
   "After": "Μετά",
   "Show the drawing you started with.": "Δείξε το σχέδιο με το οποίο ξεκίνησες.",
@@ -25580,6 +25622,8 @@ const WORDS = {
   "Chat with Pip the Bot": "Συνομιλία με τον Pip το Bot"
  },
  "ro": {
+  "Export world replay": "Exportă reluarea lumii",
+  "This file keeps the drawings and team colours of every world in this history. It contains no profile ID or wallet. Nothing is sent to a blockchain or used for training.": "Fișierul păstrează desenele și culorile echipelor din fiecare lume din acest istoric. Nu conține ID-ul profilului sau portofelul. Nimic nu este trimis pe un blockchain sau folosit pentru antrenare.",
   "Before": "Înainte",
   "After": "După",
   "Show the drawing you started with.": "Arată desenul cu care ai început.",
@@ -26798,6 +26842,8 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat cu Pip Botul"
  },
  "hu": {
+  "Export world replay": "A világ visszajátszásának exportálása",
+  "This file keeps the drawings and team colours of every world in this history. It contains no profile ID or wallet. Nothing is sent to a blockchain or used for training.": "A fájl megőrzi az előzményekben szereplő világok rajzait és csapatszíneit. Nem tartalmaz profilazonosítót vagy tárcát. Semmi sem kerül blokkláncra vagy tanításra.",
   "Before": "Előtte",
   "After": "Utána",
   "Show the drawing you started with.": "Mutasd az eredeti rajzodat.",
@@ -28016,6 +28062,8 @@ const WORDS = {
   "Chat with Pip the Bot": "Csevegés Pippel, a bottal"
  },
  "fi": {
+  "Export world replay": "Vie maailman uusinta",
+  "This file keeps the drawings and team colours of every world in this history. It contains no profile ID or wallet. Nothing is sent to a blockchain or used for training.": "Tiedosto säilyttää tämän historian kaikkien maailmojen piirrokset ja joukkuevärit. Se ei sisällä profiilitunnusta eikä lompakkoa. Mitään ei lähetetä lohkoketjuun tai käytetä koulutukseen.",
   "Before": "Ennen",
   "After": "Jälkeen",
   "Show the drawing you started with.": "Näytä piirros, jolla aloitit.",
@@ -29234,6 +29282,8 @@ const WORDS = {
   "Chat with Pip the Bot": "Juttele Pip-botin kanssa"
  },
  "ko": {
+  "Export world replay": "세계 다시 보기 내보내기",
+  "This file keeps the drawings and team colours of every world in this history. It contains no profile ID or wallet. Nothing is sent to a blockchain or used for training.": "이 파일은 이 기록에 있는 모든 세계의 그림과 팀 색상을 담아요. 프로필 ID나 지갑은 포함하지 않아요. 블록체인에 전송하거나 학습에 사용하지 않아요.",
   "Before": "처음",
   "After": "마지막",
   "Show the drawing you started with.": "처음에 그린 그림을 보여 줘요.",
@@ -30452,6 +30502,8 @@ const WORDS = {
   "Chat with Pip the Bot": "봇 핍과 채팅"
  },
  "hi": {
+  "Export world replay": "दुनिया का रीप्ले निर्यात करें",
+  "This file keeps the drawings and team colours of every world in this history. It contains no profile ID or wallet. Nothing is sent to a blockchain or used for training.": "फ़ाइल में इस इतिहास की हर दुनिया के चित्र और टीम के रंग रहते हैं। इसमें प्रोफ़ाइल आईडी या वॉलेट नहीं है। कुछ भी ब्लॉकचेन पर नहीं भेजा जाता और न ही प्रशिक्षण में इस्तेमाल होता है।",
   "Before": "पहले",
   "After": "बाद में",
   "Show the drawing you started with.": "वह चित्र दिखाएँ जिससे आपने शुरुआत की थी।",
@@ -31670,6 +31722,8 @@ const WORDS = {
   "Chat with Pip the Bot": "पिप बॉट से चैट"
  },
  "bn": {
+  "Export world replay": "বিশ্বের রিপ্লে রপ্তানি করুন",
+  "This file keeps the drawings and team colours of every world in this history. It contains no profile ID or wallet. Nothing is sent to a blockchain or used for training.": "ফাইলটি এই ইতিহাসের প্রতিটি বিশ্বের আঁকা ছবি ও দলের রং রাখে। এতে প্রোফাইল আইডি বা ওয়ালেট নেই। কিছুই ব্লকচেইনে পাঠানো হয় না বা প্রশিক্ষণে ব্যবহার করা হয় না।",
   "Before": "আগে",
   "After": "পরে",
   "Show the drawing you started with.": "যে ছবি দিয়ে শুরু করেছিলেন তা দেখান।",
@@ -32888,6 +32942,8 @@ const WORDS = {
   "Chat with Pip the Bot": "পিপ বটের সঙ্গে চ্যাট"
  },
  "sw": {
+  "Export world replay": "Hamisha marudio ya ulimwengu",
+  "This file keeps the drawings and team colours of every world in this history. It contains no profile ID or wallet. Nothing is sent to a blockchain or used for training.": "Faili huhifadhi michoro na rangi za timu za kila ulimwengu katika historia hii. Haina kitambulisho cha wasifu wala pochi. Hakuna kinachotumwa kwenye mnyororo wa vitalu au kutumiwa kwa mafunzo.",
   "Before": "Kabla",
   "After": "Baada",
   "Show the drawing you started with.": "Onyesha mchoro ulioanza nao.",
@@ -34106,6 +34162,8 @@ const WORDS = {
   "Chat with Pip the Bot": "Ongea na Pip Roboti"
  },
  "no": {
+  "Export world replay": "Eksporter verdensreprise",
+  "This file keeps the drawings and team colours of every world in this history. It contains no profile ID or wallet. Nothing is sent to a blockchain or used for training.": "Filen tar vare på tegningene og lagfargene til alle verdenene i denne historikken. Den inneholder verken profil-ID eller lommebok. Ingenting sendes til en blokkjede eller brukes til trening.",
   "Before": "Før",
   "After": "Etter",
   "Show the drawing you started with.": "Vis tegningen du startet med.",
@@ -35324,6 +35382,8 @@ const WORDS = {
   "Chat with Pip the Bot": "Chat med Pip Boten"
  },
  "tl": {
+  "Export world replay": "I-export ang replay ng mundo",
+  "This file keeps the drawings and team colours of every world in this history. It contains no profile ID or wallet. Nothing is sent to a blockchain or used for training.": "Nasa file ang mga guhit at kulay ng koponan ng bawat mundo sa kasaysayang ito. Wala itong profile ID o wallet. Walang ipinapadala sa blockchain o ginagamit sa pagsasanay.",
   "Before": "Simula",
   "After": "Wakas",
   "Show the drawing you started with.": "Tingnan ang iginuhit mo sa simula.",
@@ -36542,6 +36602,8 @@ const WORDS = {
   "Chat with Pip the Bot": "Makipag-chat kay Pip na Bot"
  },
  "th": {
+  "Export world replay": "ส่งออกการเล่นซ้ำของโลก",
+  "This file keeps the drawings and team colours of every world in this history. It contains no profile ID or wallet. Nothing is sent to a blockchain or used for training.": "ไฟล์จะเก็บภาพวาดและสีทีมของทุกโลกในประวัตินี้ ไม่มีรหัสโปรไฟล์หรือกระเป๋าเงิน ไม่มีการส่งข้อมูลไปยังบล็อกเชนหรือนำไปใช้ฝึกโมเดล",
   "Before": "ก่อน",
   "After": "หลัง",
   "Show the drawing you started with.": "ดูภาพที่วาดไว้ตอนเริ่มเล่น",
@@ -37760,6 +37822,8 @@ const WORDS = {
   "Chat with Pip the Bot": "แชตกับ Pip บอท"
  },
  "fa": {
+  "Export world replay": "خروجی بازپخش جهان",
+  "This file keeps the drawings and team colours of every world in this history. It contains no profile ID or wallet. Nothing is sent to a blockchain or used for training.": "فایل، نقاشی‌ها و رنگ تیم‌های همهٔ جهان‌های این سابقه را نگه می‌دارد. شناسهٔ نمایه یا کیف پول در آن نیست. چیزی به بلاک‌چین فرستاده نمی‌شود و برای آموزش به کار نمی‌رود.",
   "Before": "قبل",
   "After": "بعد",
   "Show the drawing you started with.": "نقاشی‌ای را که با آن شروع کردی نشان بده.",
@@ -38978,6 +39042,8 @@ const WORDS = {
   "Chat with Pip the Bot": "گفت‌وگو با پیپ ربات"
  },
  "ur": {
+  "Export world replay": "دنیا کا ری پلے برآمد کریں",
+  "This file keeps the drawings and team colours of every world in this history. It contains no profile ID or wallet. Nothing is sent to a blockchain or used for training.": "فائل میں اس تاریخ کی ہر دنیا کی تصویریں اور ٹیم کے رنگ محفوظ رہتے ہیں۔ اس میں پروفائل آئی ڈی یا والیٹ نہیں ہوتا۔ کچھ بھی بلاک چین پر نہیں بھیجا جاتا اور نہ ہی تربیت کے لیے استعمال ہوتا ہے۔",
   "Before": "پہلے",
   "After": "بعد میں",
   "Show the drawing you started with.": "وہ ڈرائنگ دکھائیں جس سے آپ نے آغاز کیا تھا۔",
@@ -40196,6 +40262,8 @@ const WORDS = {
   "Chat with Pip the Bot": "پِپ بوٹ سے چیٹ"
  },
  "ms": {
+  "Export world replay": "Eksport ulang tayang dunia",
+  "This file keeps the drawings and team colours of every world in this history. It contains no profile ID or wallet. Nothing is sent to a blockchain or used for training.": "Fail menyimpan lukisan dan warna pasukan setiap dunia dalam sejarah ini. Fail tidak mengandungi ID profil atau dompet. Tiada apa-apa dihantar ke rantaian blok atau digunakan untuk latihan.",
   "Before": "Sebelum",
   "After": "Selepas",
   "Show the drawing you started with.": "Lihat lukisan anda pada awal permainan.",

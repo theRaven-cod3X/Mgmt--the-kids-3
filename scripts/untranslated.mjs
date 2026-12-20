@@ -14,11 +14,13 @@ import { CARD_WORDS } from '../public/jury-card.js';
 import { BOOK_WORDS } from '../public/book-words.js';
 import { APPEAL_WORDS } from '../public/jury-appeal.js';
 import { REPLAY_WORDS } from '../public/world-replay.js';
+import { WORLD_EXPORT_WORDS } from '../public/world-export.js';
 import { BADGES } from '../public/traits.js';
 
 const dir = new URL('../public/', import.meta.url);
 const source = readdirSync(dir).filter((f) => f.endsWith('.js') && f !== 'i18n.js').map((f) => readFileSync(new URL(f, dir), 'utf8')).join('\n');
 const sentences = new Set([...HANDBOOK.flatMap((c) => c.items.map((i) => i.text)), ...PIP_SENTENCES,
+  ...Object.values(WORLD_EXPORT_WORDS),
   ...Object.values(BADGES), ...WALLET_QUESTIONS.flat(), ...Object.values(WALLET_WORDS),
   ...Object.values(MEMBERSHIP_WORDS), ...Object.values(CARD_WORDS), ...Object.values(REPLAY_WORDS), ...Object.values(APPEAL_WORDS),
   ...Object.values(BOOK_WORDS)]);
