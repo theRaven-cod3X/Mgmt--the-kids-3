@@ -155,6 +155,8 @@ Only the worlds you share go to the public gallery.
 | ✅ | **Check this game** | Your device replays the game and checks the daily record. |
 | ⚑ | **Report** | A world in the gallery, or a nickname shown to others, that breaks the law or the rules: tell us why. Reports from three different people hide it until we have looked. You get a number to ask what was decided. |
 | 🐀 | **Pip’s twelve stations** | A sticker book along Pip’s journey: one challenge for each animal of the zodiac. The worlds you make earn the stickers. They stay on this device and are worth nothing. |
+| ✦ | **World collection** | Shared games are counted here. Local games stay on this device. |
+| ◇ | **Shared world details** | One world can grow through several revisions. |
 | 🚪 | **Boards from the whole world** | For players who register and agree to share their games. |
 
 ## 🤝 Unsung Heroes

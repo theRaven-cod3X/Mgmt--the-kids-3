@@ -1,0 +1,84 @@
+/* A player's collection folds away with the account. No graphics from the network. */
+.collection {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  container-type: inline-size;
+  text-align: start;
+}
+.collection summary:focus-visible, .collection button:focus-visible {
+  outline: 3px solid var(--sea);
+  outline-offset: 3px;
+  border-radius: .55rem;
+}
+.collection-summary { display: grid; gap: .75rem; min-width: 0; }
+.collection-summary h3 { margin: 0; font-size: 1.08em; }
+.collection-stations { display: flex; align-items: center; min-height: 44px; font-weight: 800; }
+.collection-summary h3 bdi { color: var(--soft); margin-inline-start: .4em; font-size: .9em; }
+.collection-totals, .collection-stamps, .collection-path {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  list-style: none; gap: .5rem; padding: 0; margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+.collection-totals {
+  border-radius: 1rem; padding: 1rem;
+  background: radial-gradient(ellipse at top right, #395589, transparent 62%), #17264f;
+  color: #fff;
+}
+.collection-totals div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: .25rem; }
+.collection-totals dd { margin: 0; font: 800 1.55em/1.1 'Fredoka', system-ui, sans-serif; color: #ffdf97; }
+.collection-totals dt, .collection-stamps { font-size: .91em; font-weight: 700; }
+.collection-stamps { grid-template-columns: repeat(auto-fit, minmax(min(100%, 12.5rem), 1fr)); }
+.collection-stamps { align-items: start; }
+.collection-stamps li {
+  border: 1px dashed var(--muted); border-radius: .85em;
+  color: var(--soft); line-height: 1.25;
+}
+.collection-stamps summary {
+  display: grid; grid-template-columns: 2.25em minmax(0, 1fr) auto .8em; gap: .4em; align-items: center;
+  padding: .45em .6em; list-style: none;
+}
+.collection-stamps summary::-webkit-details-marker { display: none; }
+.collection-stamps summary::after { content: '+' / ''; text-align: center; }
+.collection-stamps details[open] summary::after { content: '−' / ''; }
+.collection-stamps details p { padding: .1em .7em .8em; }
+.collection-stamps summary:hover { background: var(--sand); border-radius: .85em; }
+.collection-stamp {
+  display: grid; place-items: center; aspect-ratio: 1; background: var(--sand); color: var(--ink);
+  border-radius: 36% 45% 39% 48%;
+}
+.collection .collection-stamp svg { width: 61%; height: auto; shape-rendering: crispEdges; }
+.collection-stamps .collected { background: var(--marble); border: 1px solid var(--line); color: var(--ink); }
+.collected .collection-stamp { background: #233961; color: #93ebd1; box-shadow: inset 0 0 0 2px #43618a; }
+.collected:nth-child(3n+1) .collection-stamp { color: #ffda80; }
+.collected:nth-child(3n+2) .collection-stamp { color: #ffc0ad; }
+.collection-details { margin-top: 1rem; border-top: 2px solid var(--line); }
+.collection-game { display: grid; gap: .8rem; }
+.collection-game .progress { direction: ltr; text-align: start; }
+.collection-path-box {
+  padding: .85rem; display: grid; gap: .65rem; background: var(--marble);
+  border-radius: .85em; border: 1px solid var(--line);
+}
+.collection-path-box strong { font-size: 1.08em; }
+.collection-path button {
+  display: grid; align-content: center; gap: .35em; height: 100%; width: 100%; padding: .7em .5em;
+  border: 2px solid var(--line); border-radius: .85em; font: inherit; font-size: .92em;
+  color: var(--ink); background: var(--paper); cursor: pointer; min-height: 48px;
+}
+.collection-path button:hover { border-color: var(--sea); }
+.collection-path button bdi { font-weight: 800; }
+.collection-path button[aria-current] { border-color: var(--ink); color: #17264f; background: #ffe2a1; }
+.collection-path button[aria-current] bdi::before { content: '◆ ' / ''; }
+.collection-details .actions { margin-block-start: 1rem; }
+.collection-details .btn[aria-disabled=true] { border-color: var(--line); color: var(--soft); cursor: default; }
+@container (max-width: 32rem) {
+  .collection-totals { grid-template-columns: repeat(2, minmax(0,1fr)); }
+}
+@container (max-width: 15rem) {
+  .collection-totals { grid-template-columns: 1fr; }
+  .collection .btn { max-width: 100%; padding-inline: .5rem; }
+}
+@media (forced-colors: active) {
+  .collection-path button[aria-current] { border: 3px double Highlight; }
+  .collection-stamp { color: CanvasText; }
+}

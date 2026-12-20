@@ -1,6 +1,7 @@
 import { pipTopic } from './pip-chat.js';
 import { API_URL } from './config.js';
-import { isFacts } from './traits.js';
+import { BADGES, isFacts } from './traits.js';
+import { MAX_LEVEL, sizes } from './life.js';
 import { REPORT_REF, REPORT_STATUSES } from './reports.js';
 
 // What the server sends back, as server/server.js writes it. The checking goes both ways: the server checks
@@ -45,6 +46,9 @@ import { REPORT_REF, REPORT_STATUSES } from './reports.js';
  * @typedef {{ nonce: string, message: string, expiresAt: string }} DaoChallenge
  * @typedef {{ nonce: string, publicKey: string, signature: string }} DaoSigned
  * @typedef {{ address: string, handle: string, name: string | null, joinedAt: string }} DaoProfile
+ * @typedef {{ id: string, facts: import('./traits.js').Facts, root: string | null }} SharedWorld
+ * @typedef {{ sharedGames: number, correctPredictions: number, generations: number, badges: Record<string, number>,
+ *   crypto: { linked: boolean, linkedGames: number, network: 'off-chain', minted: false } }} CollectionTotals
  * @typedef {{ handle: string, named: boolean, wins: number, games: number }} LeaderboardRow
  * @typedef {{ ok: boolean, name?: string, token?: string, reason?: string, suggestion?: string | null, checkedBy?: 'ai' | 'rules' }} NicknameCheck
  * @typedef {{ milestone: string } & ({ enabled: false } | { enabled: true, network: string, chainId: string, prefix: string, operator: string, contract: string | null, admin: string | null, members: unknown, lastAnchor: object | null, lastSync: string | null, error: string | null })} ChainStatus
@@ -77,6 +81,24 @@ const text = (v, max = 400) => typeof v === 'string' && v.length <= max;
 const textOrNull = (v, max = 400) => v === null || v === undefined || text(v, max);
 /** @param {unknown} v */
 const count = (v) => Number.isInteger(v) && /** @type {number} */ (v) >= 0;
+/** A private summary contains only the agreed counters. A new format needs a new reader.
+ * @param {unknown} a */
+function isCollection(a) {
+  if (!isObject(a) || a.format !== 'violet-night-gaming-profile/v1' || a.game !== 'violet-night' ||
+      Object.keys(a).length !== 10 || !isObject(a.badges) || !isObject(a.crypto) || !isObject(a.endings)) return false;
+  const { sharedGames, originals, continuations, generations, correctPredictions, crypto, endings } = a;
+  /** @param {unknown} n @returns {n is number} */
+  const whole = n => typeof n === 'number' && Number.isSafeInteger(n) && n >= 0;
+  if (!whole(sharedGames) || !whole(originals) || !whole(continuations) || !whole(generations) ||
+      originals + continuations !== sharedGames || generations > sharedGames * sizes(MAX_LEVEL).cap) return false;
+  const within = (/** @type {unknown} */ n) => whole(n) && n <= sharedGames;
+  const { empty, still, loop, restless } = endings;
+  return within(correctPredictions) && Object.keys(endings).length === 4 && whole(empty) && whole(still) && whole(loop) && whole(restless) &&
+    empty + still + loop + restless === sharedGames &&
+    Object.entries(a.badges).every(([id, n]) => Object.hasOwn(BADGES, id) && within(n) && n !== 0) &&
+    Object.keys(crypto).length === 4 && crypto.network === 'off-chain' && crypto.minted === false &&
+    typeof crypto.linked === 'boolean' && within(crypto.linkedGames) && (crypto.linked || crypto.linkedGames === 0);
+}
 /** @param {unknown} v */
 const pipCount = (v) => typeof v === 'number' && count(v) && v <= 5;
 /** @param {unknown} v */
@@ -88,6 +110,7 @@ const isMosaic = (m) => isObject(m) && (m.legacyProof === undefined || m.legacyP
 /** @type {Record<string, (answer: unknown) => boolean>} */
 export const SHAPES = {
   mosaic: isMosaic,
+  gamingProfile: isCollection,
   accountWorlds: (a) => isObject(a) && Array.isArray(a.worlds) && a.worlds.length <= 5000 && a.worlds.every((w) =>
     isObject(w) && typeof w.id === 'string' && GAME_ID.test(w.id) && isFacts(w.facts) && isObject(w.facts) && w.facts.schema === 1 &&
     (w.root === null || (typeof w.root === 'string' && GAME_ID.test(w.root)))),
@@ -147,6 +170,24 @@ function pipRequest(action, shape, data, session) {
   }), shape);
 }
 
+/** Keep both the timeout and cancellation on older installed browsers.
+ * @template T
+ * @param {'profile' | 'worlds'} part @param {string} session @param {AbortSignal} [signal] @returns {Promise<T>} */
+async function collectionRead(part, session, signal) {
+  const request = new AbortController();
+  const cancel = () => request.abort();
+  if (signal?.aborted) cancel();
+  signal?.addEventListener('abort', cancel, { once: true });
+  const timer = setTimeout(cancel, 15000);
+  try {
+    return await checked(call('/account/' + part, { headers: bearer(session), credentials: 'omit', cache: 'no-store',
+      redirect: 'error', referrerPolicy: 'no-referrer', signal: request.signal }), part === 'profile' ? 'gamingProfile' : 'accountWorlds');
+  } finally {
+    clearTimeout(timer);
+    signal?.removeEventListener('abort', cancel);
+  }
+}
+
 // Each function throws when the server cannot be reached; callers fall back to this device.
 export const api = {
   /** @type {(messages: { from: string, text: string }[], language: string, session?: string) => Promise<PipReply>} */
@@ -189,8 +230,10 @@ export const api = {
   appRedeem: (code, verifier) => checked(call('/app/redeem', { method: 'POST', body: JSON.stringify({ code, verifier }) }), 'signIn'),
   /** @type {(session: string) => Promise<Account>} */
   account: (session) => call('/account', { headers: bearer(session) }),
-  /** @type {(session: string) => Promise<{ worlds: { id: string, facts: import('./traits.js').Facts, root: string | null }[] }>} */
-  accountWorlds: (session) => checked(call('/account/worlds', { headers: bearer(session) }), 'accountWorlds'),
+  /** @type {(session: string, signal?: AbortSignal) => Promise<CollectionTotals>} */
+  gamingProfile: (session, signal) => collectionRead('profile', session, signal),
+  /** @type {(session: string, signal?: AbortSignal) => Promise<{ worlds: SharedWorld[] }>} */
+  accountWorlds: (session, signal) => collectionRead('worlds', session, signal),
   // A copy of everything kept about the signed-in player, as one JSON file (GDPR Art. 15 and 20).
   /** @type {(session: string) => Promise<Record<string, unknown>>} */
   accountExport: (session) => call('/account/export', { headers: bearer(session) }),

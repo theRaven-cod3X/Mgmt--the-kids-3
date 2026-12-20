@@ -117,6 +117,8 @@ export const HANDBOOK = [
       { key: 'world.check', icon: '✅', name: 'Check this game', text: 'Your device replays the game and checks the daily record.' },
       { key: 'world.report', icon: '⚑', name: 'Report', text: 'A world in the gallery, or a nickname shown to others, that breaks the law or the rules: tell us why. Reports from three different people hide it until we have looked. You get a number to ask what was decided.' },
       { key: 'world.stations', icon: '🐀', name: 'Pip’s twelve stations', text: 'A sticker book along Pip’s journey: one challenge for each animal of the zodiac. The worlds you make earn the stickers. They stay on this device and are worth nothing.' },
+      { key: 'world.collection', icon: '✦', name: 'World collection', text: 'Shared games are counted here. Local games stay on this device.' },
+      { key: 'world.revision', icon: '◇', name: 'Shared world details', text: 'One world can grow through several revisions.' },
       { key: 'world.door', icon: '🚪', name: 'Boards from the whole world', text: 'For players who register and agree to share their games.' },
     ] },
   { id: 'heroes', art: '🤝', title: 'Unsung Heroes', pictures: ['screen-friends.png', 'screen-hero.png'],

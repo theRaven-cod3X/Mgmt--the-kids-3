@@ -19,8 +19,12 @@ function inspect(game, preview) {
 /** A bounded badge list for the player screen, without private answers.
  * @param {Store} store @param {string} tag @param {string | null} wallet */
 export async function accountWorlds(store, tag, wallet) {
-  const preview = wallet ? previewIndex(wallet) : null;
-  const rows = (await store.gamesOf(tag, 5000)).filter(g => g.tag === tag && inspect(g, preview));
+  // An older row outside the display window could change the history. Leave
+  // ancestry to the paginated export in that case, while still showing badges.
+  const limit = 5000;
+  const games = await store.gamesOf(tag, wallet ? limit + 1 : limit);
+  const preview = wallet && games.length <= limit ? previewIndex(wallet) : null;
+  const rows = games.slice(0, limit).filter(g => g.tag === tag && inspect(g, preview));
   const roots = new Map(preview?.finish().worlds.flatMap(w => w.metadata.history.map(proof => [proof, w.id])));
   return { worlds: rows.map(g => ({ id: g.id, facts: g.worldFacts, root: roots.get(g.proof) ?? null })) };
 }

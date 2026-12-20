@@ -1,5 +1,13 @@
 # Codex review notes
 
+## 20 December 2026 · Private world collection
+
+The [collection](../../public/collection.js) reads existing account totals and
+individual games on separate taps. Never infer ownership from a profile or
+group games by wallet text. Only a current signed DAO link can give a game a
+root. [Account reads](../../server/account-export.js) suppress ancestry when a
+history exceeds the display window. Keep the full paginated export independent.
+
 ## 19 December 2026 · Jury thresholds
 
 [Part VIII](../../docs/CHARTER.md#part-viii-worlds-and-their-facts) requires a
