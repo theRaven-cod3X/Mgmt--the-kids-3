@@ -1,0 +1,85 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { BOOKS, bookFilename } from '../public/config.js';
+import { inEveryLanguage, setLanguage } from '../public/i18n.js';
+import { BOOK_WORDS } from '../public/book-words.js';
+import { numberedQuiz, quizzes, readerProblem, typed, word } from '../public/book-quiz.js';
+import { PIP_PUZZLE, readerAnswer } from '../server/book-shelf.js';
+
+test('the numbered collection follows the attachment order and each clue fits its edition', () => {
+  const keys = quizzes.map(([key]) => key);
+  assert.deepEqual(keys, ['pip-little', 'maya', 'maya-2', 'tayo']);
+  assert.deepEqual(keys.map(bookFilename), [
+    'pip-little.pdf',
+    '1. Maya - Book III - Crypto and Covenant.pdf',
+    '2. Maya - TPoL Technical Companion.pdf',
+    '3. Tayo - Book III Handbook.pdf',
+  ]);
+  assert.equal(bookFilename('../maya'), '');
+  for (const [i, key] of keys.slice(1).entries()) {
+    const book = BOOKS.find(b => b.key === key);
+    assert.equal(book.title, bookFilename(key).slice(0, -4));
+    assert.equal(book.sha256, undefined);
+    assert.equal(readerAnswer(key), String([37 * 37, 252 / 6, 512 / 8][i]));
+    assert.equal(numberedQuiz(key, readerAnswer(key)), true);
+  }
+  assert.equal(PIP_PUZZLE, '6<7');
+  assert.equal(numberedQuiz('pip-little', PIP_PUZZLE), false);
+  assert.equal(readerAnswer('gaia'), '');
+});
+
+test('local phone keyboards can type the number clues without changing the invitation alphabet', () => {
+  for (const digits of ['٠١٢٣٤٥٦٧٨٩', '۰۱۲۳۴۵۶۷۸۹', '०१२३४५६७८९', '০১২৩৪৫৬৭৮৯', '๐๑๒๓๔๕๖๗๘๙', '０１２３４５６７８９']) {
+    assert.equal(typed(' ' + digits + ' '), '0123456789');
+    assert.equal(numberedQuiz('', digits[4] + digits[2]), true);
+  }
+  assert.equal(typed('  ABCft-Å  '), 'ABCft-Å');
+  assert.equal(numberedQuiz('maya', '12-34'), false);
+  assert.equal(numberedQuiz('maya', '12345678901234567890'), false);
+});
+
+test('each translated clue, download and wallet disclosure keeps its placeholders', () => {
+  const languages = Object.keys(inEveryLanguage('Play')).sort();
+  assert.ok(languages.length >= 35);
+  const fields = text => Array.from(text.matchAll(/\{\w+\}/g), m => m[0]).sort();
+  for (const line of Object.values(BOOK_WORDS)) {
+    const lines = inEveryLanguage(line);
+    assert.deepEqual(Object.keys(lines).sort(), languages, line);
+    for (const [lang, text] of Object.entries(lines)) {
+      assert.ok(text.trim().length, lang);
+      assert.deepEqual(fields(text), fields(line), lang + ' ' + line);
+    }
+  }
+});
+
+test('readers get actionable failures without raw server text, SQL or a wallet message', () => {
+  for (const lang of ['en', 'sk', 'ur']) {
+    setLanguage(lang);
+    assert.equal(readerProblem(429, 'unknown', true), word('wait'));
+    assert.equal(readerProblem(403, 'other-book', true), word('wrong'));
+    assert.equal(readerProblem(404, 'missing', true), word('unavailable'));
+    assert.equal(readerProblem(503, 'fingerprint', false), word('missing'));
+    assert.equal(readerProblem(403, 'adult-only', false), word('adult'));
+    assert.equal(readerProblem(500, '<script>', false), word('failed'));
+    assert.notEqual(word('saved'), word('existing'));
+  }
+  setLanguage('en');
+});
+
+test('an unlock stays in the visit and every PDF is requested separately in a POST body', () => {
+  const text = readFileSync(new URL('../public/books.js', import.meta.url), 'utf8');
+  for (const path of ['unlock', 'read']) {
+    const start = text.indexOf("fetch('/api/books/" + path + "',");
+    assert.ok(start >= 0);
+    const options = text.slice(start, text.indexOf('});', start));
+    assert.match(options, /method: 'POST'/);
+    assert.match(options, /cache: 'no-store'/);
+    assert.match(options, /credentials: 'omit'/);
+    assert.match(options, /body: JSON\.stringify\(\{[^}]*\bpass\b/);
+  }
+  assert.doesNotMatch(text, /localStorage|sessionStorage|document\.cookie|pushState|replaceState|location\.hash\s*=[^=]/);
+  assert.match(text, /window\.addEventListener\('pagehide', \(\) => choose\('', false\)\)/);
+  assert.match(text, /URL\.revokeObjectURL/);
+  assert.match(text, /walletVisit\.reset\(\)/);
+});

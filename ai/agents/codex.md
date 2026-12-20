@@ -1,5 +1,15 @@
 # Codex review notes
 
+## 20 December 2026 · Reader choices
+
+[The bookshelf](../../public/books.js) offers a separate download and
+optional adult NFT request. Verify the three numbered filenames, invite
+withdrawal and the reading-only state after the last mint request. Change
+books during a request and leave during wallet approval. On return, expect
+a fresh visit, empty input and no active signature. Keep the public puzzle
+[on Pip's page](../../playground/pip-books.html) playable with a keyboard.
+All public links work without JavaScript. No youth login, storage or wallet.
+
 ## 20 December 2026 · Numbered reader editions
 
 Keep [public quizzes and private invitations](../../tools/library/READERS.md)

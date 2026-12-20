@@ -217,6 +217,9 @@ export function createBookNftApi({ office, send, bodyOf, tooMany, domain, site, 
     if (!passes?.size) return { error: 'closed' };
     const known = passes.get(hash);
     const quiz = quizKeys.has(hash);
+    // A public answer is still correct when only personal invitations have been installed.
+    // Reveal nothing about private passes, the file, the operator list or its remaining uses.
+    if (!known && !forMint && quiz && code.trim() === readerAnswer(quizKeys.get(hash) || '')) return { error: 'closed' };
     if (!known || (quiz && (!quizScope(hash, known.book, known.uses) ||
         !(puzzle || code.trim() === readerAnswer(known.book || ''))))) return { error: 'unknown' };
     if (!quiz && known.book && needsEdition(known.book) && !/^[0-9A-HJKMNP-TV-Z]{20}$/.test(plainPass(code))) {

@@ -456,7 +456,7 @@ EOF
     case "$page" in
       kids)
         names="${5:-}"; file=kids; shop_target="${8:-}"
-        extra="/kids-talk.html /pip-books.html /animals.js /world.js /garden-board.js /garden-saves.js" ;;
+        extra="/kids-talk.html /pip-books.html /pip-riddle.js /pip-riddle.css /animals.js /world.js /garden-board.js /garden-saves.js" ;;
       teens)
         names="${6:-}"; file=teens; shop_target="${9:-}"
         extra="/teens-talk.html /stations.js" ;;

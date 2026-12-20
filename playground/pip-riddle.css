@@ -1,0 +1,30 @@
+/* The catalogue stays a plain list of links, with or without the puzzle. */
+#pip-riddle {
+  margin-block-start: 1rem;
+  padding: .3rem clamp(.6rem, 3vw, 1.1rem) .8rem;
+  border: 2px solid var(--line);
+  border-radius: 20px;
+  background: var(--card);
+  box-shadow: 0 3px 0 var(--line);
+}
+.riddle-top { display: flex; align-items: center; justify-content: space-between; gap: .25rem; flex-wrap: wrap; }
+.riddle-top h2 { font-size: 1.25rem; margin: 0; }
+.riddle-top a { display: inline-flex; gap: .25em; align-items: center; min-height: 44px; font-size: 1rem; font-weight: 700; color: var(--sea); }
+#pip-riddle svg { display: block; width: min(100%, 340px); margin-inline: auto; }
+.riddle-choices { margin-block-start: .7rem; display: flex; gap: .8rem; justify-content: center; }
+.riddle-choices .btn { flex: 0 1 4.5rem; min-width: 44px; padding: 0; font-size: 2rem; line-height: 1; box-shadow: 0 3px 0 var(--line); }
+.riddle-choices [aria-pressed="true"] { background: #FFE6AD; color: var(--ink); transform: translateY(3px); box-shadow: none; }
+#pip-riddle.solved [aria-pressed="true"] { background: var(--go); border-color: var(--go-edge); color: white; }
+#riddle-hint { margin-top: .75rem; text-align: center; font-size: 1.05rem; font-weight: 700; }
+#riddle-book:not([hidden]) { display: flex; flex-wrap: wrap; gap: .65rem; margin-top: .75rem; }
+#riddle-book select { flex: 1 1 10rem; min-height: 50px; min-width: 0; max-width: 100%; font: inherit; background: var(--paper); color: var(--ink); padding: .35rem; border: 2px solid; border-radius: 14px; }
+#riddle-book a { flex: 1 1 auto; justify-content: center; }
+#pip-riddle :focus-visible, #book-shelf:focus-visible { outline: 3px solid var(--sea); outline-offset: 3px; }
+@media (prefers-reduced-motion: no-preference) {
+  .solved #extra-star { transform-box: fill-box; transform-origin: center; animation: pip-star .48s ease-out; }
+  @keyframes pip-star { 50% { transform: scale(1.45) rotate(12deg); } }
+}
+@media (forced-colors: active) {
+  #pip-riddle [aria-pressed="true"] { outline: 2px solid Highlight; outline-offset: -6px; }
+  #pip-riddle svg { color: #1E2A44; forced-color-adjust: none; }
+}

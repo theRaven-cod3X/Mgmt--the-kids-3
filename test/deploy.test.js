@@ -711,7 +711,7 @@ describe('the deploy scripts themselves', { skip: noBash }, () => {
     }
     const shared = ['playground.css', 'shell.js', 'shell.css', 'navigation.js', 'pip-help.js', 'pip-help.css', 'ring.svg', 'wolf.svg', 'flight.svg', 'season.js', 'life-toy.js'];
     const hosts = {
-      'malign.me, www.malign.me': ['kids', 'kids-talk.html', 'pip-books.html', 'animals.js', 'world.js', 'garden-board.js', 'garden-saves.js'],
+      'malign.me, www.malign.me': ['kids', 'kids-talk.html', 'pip-books.html', 'pip-riddle.js', 'pip-riddle.css', 'animals.js', 'world.js', 'garden-board.js', 'garden-saves.js'],
       'malign.tech, www.malign.tech': ['teens', 'teens-talk.html', 'stations.js'],
       'malign.shop, www.malign.shop': ['shop'],
       'shop.malign.me': ['ideas', 'animals.js'],
