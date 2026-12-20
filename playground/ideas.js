@@ -67,17 +67,31 @@ for (const name of ['idea-kind', 'sticker']) for (const input of document.queryS
 const SIZE = 8;
 const sketch = createBoard({ mount: $('sketch'), size: SIZE, label: 'Draw your idea: eight rows of eight squares', onChange: stale });
 
-/** Long words wrapped into lines that fit. @param {CanvasRenderingContext2D} g @param {string} text @param {number} width */
-function lines(g, text, width) {
-  /** @type {string[]} */
-  const out = [];
-  let line = '';
-  for (const word of text.split(/\s+/).filter(Boolean)) {
-    const next = line ? `${line} ${word}` : word;
-    if (g.measureText(next).width > width && line) { out.push(line); line = word; } else line = next;
+// Never trim the end off a child's idea. Keep words together where possible,
+// and wrap long words by grapheme, so a mark or emoji stays with its partner.
+/** @param {CanvasRenderingContext2D} g @param {string} text */
+function drawWords(g, text) {
+  const width = 428;
+  const segmenter = typeof Intl.Segmenter === 'function' && new Intl.Segmenter(undefined, { granularity: 'grapheme' });
+  for (let size = 36; size >= 16; size -= 2) {
+    g.font = `700 ${size}px Nunito, ui-rounded, sans-serif`;
+    const lines = [];
+    let line = '';
+    for (const word of text.split(' ')) {
+      if (line && g.measureText(line + ' ' + word).width > width) { lines.push(line); line = ''; }
+      const letters = segmenter ? [...segmenter.segment(word)].map(s => s.segment) : [...word];
+      if (line) line += ' ';
+      for (const letter of letters) {
+        if (line && g.measureText(line + letter).width > width) { lines.push(line); line = ''; }
+        line += letter;
+      }
+    }
+    if (line) lines.push(line);
+    if (size > 16 && lines.length * size * 1.3 > 240) continue;
+    const pitch = Math.min(size * 1.3, 240 / lines.length);
+    lines.forEach((value, i) => g.fillText(value, 430, 222 + size + i * pitch, width));
+    return;
   }
-  if (line) out.push(line);
-  return out.slice(0, 4);
 }
 
 function makeCard() {
@@ -96,10 +110,10 @@ function makeCard() {
   });
   // the words, on the right
   g.fillStyle = '#0F1B3D'; g.font = '600 54px Fredoka, ui-rounded, sans-serif'; g.fillText('An idea for Pip', 50, 100);
-  g.font = '800 38px Nunito, ui-rounded, sans-serif'; g.fillStyle = '#1F7A45'; g.fillText(kind.label, 430, 195);
-  g.font = '700 36px Nunito, ui-rounded, sans-serif'; g.fillStyle = '#0F1B3D';
+  g.font = '800 38px Nunito, ui-rounded, sans-serif'; g.fillStyle = '#1F7A45'; g.fillText(kind.label, 430, 195, 428);
+  g.fillStyle = '#0F1B3D';
   const said = words.value.replace(/\s+/g, ' ').trim() || 'My drawing says it all.';
-  lines(g, said, 430).forEach((l, i) => g.fillText(l, 430, 262 + i * 50));
+  drawWords(g, said);
   g.font = '600 26px Nunito, ui-rounded, sans-serif'; g.fillStyle = '#44507A'; g.fillText('Made in Pip’s idea box', 430, 515);
   // the sticker, in the top right corner, a little crooked like a real one
   g.save(); g.translate(790, 104); g.rotate(0.12); drawSticker(g, sticker(), 0, 0, 70); g.restore();
@@ -117,6 +131,18 @@ function makeCard() {
   place.scrollIntoView({ block: 'nearest' });
 }
 make.addEventListener('click', makeCard);
-words.addEventListener('input', stale);
-$('new-idea').addEventListener('click', () => { sketch.clear(); words.value = ''; stale(); says.textContent = 'A new idea! Pick what it is about and draw it.'; });
+function countCharacters() {
+  $('word-count').textContent = `${words.value.length} / ${words.maxLength}`;
+}
+words.addEventListener('input', () => { stale(); countCharacters(); });
+countCharacters();
+$('new-idea').addEventListener('click', () => {
+  sketch.clear();
+  words.value = '';
+  countCharacters();
+  stale();
+  says.textContent = 'A new idea! Pick what it is about and draw it.';
+  const first = kinds.querySelector('input:checked');
+  if (first instanceof HTMLInputElement) first.focus();
+});
 $('kids-shelf').hidden = false;

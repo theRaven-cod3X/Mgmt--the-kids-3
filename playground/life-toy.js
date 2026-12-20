@@ -146,3 +146,65 @@ export function createBoard({ mount, size, label, speed = 450, onChange = () => 
     setPace(ms) { pace = ms; if (timer) { clearInterval(timer); timer = window.setInterval(tick, pace); } },
   };
 }
+
+// Short paths on the same page. Nothing enters history, the address or storage.
+// Work with the real canvas or the currently selected square in the workshop.
+/** @param {string} id */
+export function visitToy(id) {
+  const part = document.getElementById(id);
+  if (!part) return;
+  let focus = part;
+  if (part instanceof HTMLDetailsElement) {
+    part.open = true;
+    focus = part.querySelector('summary') || part;
+  } else if (id === 'board') {
+    focus = part.querySelector('[role=gridcell][tabindex="0"]') || part;
+  } else {
+    part.tabIndex = -1;
+  }
+  focus.focus({ preventScroll: true });
+  const target = id === 'board' ? part.closest('.toy-desk') || part : part;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  target.scrollIntoView({ block: 'start', behavior: calm ? 'instant' : 'smooth' });
+  if (!calm && id !== 'board' && typeof part.animate === 'function') {
+    part.animate([{ opacity: .7, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }], { duration: 200 });
+  }
+}
+
+export function toyStops() {
+  for (const button of document.querySelectorAll('button[data-jump]')) {
+    if (!(button instanceof HTMLButtonElement)) continue;
+    const id = button.dataset.jump;
+    if (!id || !document.getElementById(id)) continue;
+    button.setAttribute('aria-controls', id);
+    button.addEventListener('click', () => visitToy(id));
+    if (button.id !== 'station-now') button.hidden = false;
+  }
+  for (const row of document.querySelectorAll('.toy-stops')) row.removeAttribute('hidden');
+}
+
+// Draw the actual squares that the button plants. No second catalogue of patterns.
+/** @param {(typeof SHAPES)[string]} shape */
+export function shapeButton(shape) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'btn shape';
+  const ns = 'http://www.w3.org/2000/svg';
+  const art = document.createElementNS(ns, 'svg');
+  const w = Math.max(...shape.cells.map(([x]) => x)) + 1;
+  const h = Math.max(...shape.cells.map(([, y]) => y)) + 1;
+  const size = Math.max(4, w, h);
+  art.setAttribute('viewBox', `${(w - size) / 2} ${(h - size) / 2} ${size} ${size}`);
+  art.setAttribute('aria-hidden', 'true');
+  art.setAttribute('focusable', 'false');
+  for (const [x, y] of shape.cells) {
+    const pixel = document.createElementNS(ns, 'rect');
+    for (const [attr, value] of Object.entries({ x: x + .06, y: y + .06, width: .88, height: .88, rx: .14 })) {
+      pixel.setAttribute(attr, String(value));
+    }
+    art.append(pixel);
+  }
+  b.append(art, Object.assign(document.createElement('b'), { textContent: shape.name }),
+    Object.assign(document.createElement('small'), { textContent: shape.about }));
+  return b;
+}
