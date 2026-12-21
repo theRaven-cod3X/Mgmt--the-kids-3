@@ -272,6 +272,12 @@ body.vn-cream .a-songs { color: #7A4B1E; }
 body.vn-cream .a-date { color: #6B5A3E; }
 body.vn-cream .a-entry a { color: #205898; }
 body.vn-cream .a-sign { color: #8A5A00; }
+body.vn-cream .a-shelves-intro { color: #1E2A44; }
+body.vn-cream .a-shelf { background: linear-gradient(90deg, #E8D8B8 0 8px, #F8EFDC 8px); color: #2E2416; box-shadow: 0 5px 0 #1E2A44E6, inset 0 0 0 1px #6E582B; }
+body.vn-cream .a-shelf h3 { color: #7A4B1E; }
+body.vn-cream .a-names li { background: #FFFFFF; color: #1E2A44; }
+body.vn-cream .a-listen-way a { border: 2px solid #1E2A44; color: #1E2A44; }
+body.vn-cream .a-listen-way a:hover { border-color: #FFAF00; }
 
 /* from pip-help.css */
 body.vn-cream .pip-help-ship:focus-visible { outline: 3px solid #2E73C9; }
