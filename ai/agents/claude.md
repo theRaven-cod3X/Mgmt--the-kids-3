@@ -283,6 +283,9 @@ in calm mode. Tests: `test/five-domains.test.js`. Open: the owner's artist and s
 Later the same day the owner asked for the opening in this order: build the rocket, choose an age, fly Flappy Rocket
 Bird, go on to the place. malign.io without a fragment (or `#build`) now starts at the rocket; `#crew`, an age or a topic
 still starts at the ages. *Skip build* and the flight switch stay, and nobody is sent on without a tap.
+New sentences there go into every file in `scripts/page-words/`, then `node scripts/page-words.mjs`. Scripts never read
+English back from the page: the shell may have translated it already. After a force-push the push run of *Publication
+privacy* fails, because the old tip is gone from the checkout; the next ordinary push clears it.
 
 ## Offline wallet kit and public release checks (16 to 19 Dec 2026)
 
