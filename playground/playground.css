@@ -282,7 +282,11 @@ h1 { font-size: clamp(28px, 7vw, 40px); }
 .kept-world { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 10px; border: 2px solid var(--line); border-radius: 16px; background: var(--card); }
 .kept-world.is-here { background: #E3F1E8; }
 .kept-picture { width: 64px; height: 64px; border-radius: 8px; border: 2px solid var(--line); image-rendering: pixelated; }
-.kept-words { flex: 1 1 180px; font-weight: 700; }
+.kept-about { flex: 1 1 180px; min-width: 0; }
+.kept-words { display: block; font-weight: 700; }
+.kept-facts { display: block; font-size: .9rem; font-weight: 700; color: var(--soft); font-variant-numeric: tabular-nums; }
+.sticker-count { margin-top: 8px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.keep-here { grid-column: 1 / -1; }
 .file-pick { position: relative; }
 .file-pick:focus-within { outline: 3px solid var(--sea); outline-offset: 2px; }
 @media (forced-colors: active) { .player { border-color: CanvasText; } .player .seed-cells { fill: CanvasText; } }
@@ -535,6 +539,12 @@ h1 { font-size: clamp(28px, 7vw, 40px); }
 .welcome-demo figure { margin: 0; display: grid; justify-items: center; gap: 4px; }
 .welcome-demo figcaption { font-size: .85rem; font-weight: 800; color: var(--soft); }
 .welcome-arrow { color: var(--go); font-weight: 900; }
+.welcome[hidden], .welcome-demo[hidden] { display: none; }
+.welcome-demo[hidden] + .welcome-words { grid-column: 1 / -1; }
+/* The world last played, offered first: its picture, what it has done, and Play. */
+.welcome-back { grid-template-columns: auto minmax(0, 1fr) auto; }
+.welcome-back .kept-picture { width: 88px; height: 88px; }
+@media (max-width: 30rem) { .welcome-back .kept-picture { width: 72px; height: 72px; } .welcome-back { grid-template-columns: auto minmax(0, 1fr); } .welcome-back .btn { grid-column: 1 / -1; } }
 .mini-board { --n: 5; display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 2px; width: calc(var(--n) * 13px); padding: 3px; border-radius: 8px; background: var(--sand); }
 .mini-board span { aspect-ratio: 1; border-radius: 2px; background: #FFFFFF; }
 .mini-board span.on { background: var(--go); }

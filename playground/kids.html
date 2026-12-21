@@ -17,7 +17,8 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://malign.me/og-kids.jpg">
 <meta name="author" content="R.P.T.P">
-<meta name="theme-color" content="#F4F1E6">
+<meta name="theme-color" content="#0F1B3D">
+<link rel="canonical" href="https://malign.me">
 <link rel="stylesheet" href="playground.css">
 <link rel="stylesheet" href="shell.css">
 <link rel="stylesheet" href="pip-help.css">
@@ -36,8 +37,17 @@
       <p class="vn-note">Pip the Bot is here to help.</p>
     </div>
   </div>
+  <section class="welcome welcome-back" id="welcome-back" aria-labelledby="back-title" hidden>
+    <canvas class="kept-picture" id="back-picture" width="96" height="96" aria-hidden="true"></canvas>
+    <div class="welcome-words">
+      <h2 id="back-title">Play on with your world</h2>
+      <p id="back-words"></p>
+      <p class="kept-facts" id="back-facts"></p>
+    </div>
+    <button class="btn go" id="play-on" type="button" aria-describedby="back-title">Play</button>
+  </section>
   <section class="welcome garden-welcome" aria-labelledby="welcome-title">
-    <div class="welcome-demo" aria-hidden="true">
+    <div class="welcome-demo" id="welcome-demo" aria-hidden="true">
       <figure><span id="demo-plant"></span><figcaption>1 · Plant</figcaption></figure>
       <span class="welcome-arrow">→</span>
       <figure><span id="demo-wake"></span><figcaption>2 · Wake</figcaption></figure>
@@ -69,6 +79,7 @@
         <button class="btn has-icon" id="step" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 5 L15 12 L5 19 Z"/><rect x="16" y="5" width="3" height="14" rx="1"/></svg>One step</button>
         <button class="btn has-icon" id="surprise" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2 L14.2 9.8 L22 12 L14.2 14.2 L12 22 L9.8 14.2 L2 12 L9.8 9.8 Z"/></svg>Surprise me</button>
         <button class="btn cancel has-icon" id="clear" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4 A8 8 0 1 1 4.5 9.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M2 4 L9 5 L4 11 Z"/></svg>Start a new world</button>
+        <button class="btn has-icon keep-here" id="keep-here" type="button" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 3 H20 V21 L12 16 L4 21 Z"/></svg>Keep this world on this device</button>
       </div>
     </section>
     <div class="toy-tools tw:min-w-0">
@@ -84,6 +95,7 @@
       <div class="seeds tw:grid tw:grid-cols-4 tw:sm:grid-cols-6 tw:gap-3" id="seeds" role="group" aria-labelledby="seeds-title"></div>
       <h2 id="stickers-title">The garden’s stickers</h2>
       <p class="soft">Every animal that grows here puts its sticker on the sheet. The stickers belong to this world.</p>
+      <p class="sticker-count" id="sticker-count"></p>
       <ul class="stickers tw:grid tw:grid-cols-4 tw:sm:grid-cols-6 tw:gap-3" id="stickers" aria-labelledby="stickers-title"></ul>
     </div>
   </div>

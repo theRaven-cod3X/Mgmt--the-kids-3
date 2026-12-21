@@ -73,7 +73,7 @@ async function openToy(browser, width, height, kids = false) {
       assert.ok(box.right <= width, `Pip's first step fits ${width} wide`);
     }
     assert.equal(await first.evaluateAll(list => list.every(b => b.scrollWidth <= b.clientWidth + 1 && b.scrollHeight <= b.clientHeight + 1)), true, 'no cut-off words');
-    assert.equal(await page.locator('.welcome').evaluate(w => [...w.querySelectorAll('*')].every(e => e.getBoundingClientRect().right <= w.getBoundingClientRect().right + 1)), true, 'the welcome fits its card');
+    assert.equal(await page.locator('.welcome:not([hidden])').evaluate(w => [...w.querySelectorAll('*')].every(e => e.getBoundingClientRect().right <= w.getBoundingClientRect().right + 1)), true, 'the welcome fits its card');
     if (kids) {
       // A quick seed brings the board and Wake it up into view together.
       await first.first().click();
