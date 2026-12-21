@@ -1636,5 +1636,10 @@
  "Go to the next puzzle you have not solved": "Siirry seuraavaan pulmaan, jota et ole ratkaissut",
  "Try Pip’s puzzle": "Kokeile Pipin pulmaa",
  "Open the puzzle at Pip’s station": "Avaa Pipin aseman pulma",
- "That is all twelve: the whole journey, from the Rat to the Pig.": "Siinä kaikki kaksitoista: koko matka Rotasta Sikaan."
+ "That is all twelve: the whole journey, from the Rat to the Pig.": "Siinä kaikki kaksitoista: koko matka Rotasta Sikaan.",
+ "Good morning, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": "Hyvää huomenta, Maa! Olen Pip. Rakenna rakettini, valitse ikäsi ja lennä kanssani Maahan.",
+ "Good afternoon, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": "Hyvää iltapäivää, Maa! Olen Pip. Rakenna rakettini, valitse ikäsi ja lennä kanssani Maahan.",
+ "Good evening, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": "Hyvää iltaa, Maa! Olen Pip. Rakenna rakettini, valitse ikäsi ja lennä kanssani Maahan.",
+ "On my shelves": "Hyllyilläni",
+ "Electronic": "Elektroninen"
 }

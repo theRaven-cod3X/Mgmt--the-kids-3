@@ -14,14 +14,14 @@ body.vn-xmas .words h1 { text-shadow: 0 4px 0 #112F1D, 0 0 35px #EBDBFF30; }
 body.vn-xmas .journey li+li::before { border-top: 2px dashed #8CAD99; }
 body.vn-xmas .journey b { border: 1.5px solid #95BAA4; background: #183423; }
 body.vn-xmas .journey .completed { color: #8BF1C7; }
-body.vn-xmas .journey [aria-current] b { color: #20422E; border-color: #FFEAB0; box-shadow: 0 0 16px #FFC54966; }
+body.vn-xmas .journey [aria-current] b { color: #20422E; background: #FFCE63; border-color: #FFEAB0; box-shadow: 0 0 16px #FFC54966; }
 body.vn-xmas .journey .completed b { background: #10514D; }
 body.vn-xmas .space { mask-image: linear-gradient(#000000 86%,transparent); }
 body.vn-xmas #stars { fill: #FFFDEC; }
 body.vn-xmas #board rect { fill: #4D755D; }
 body.vn-xmas #board rect.on { fill: #FCD459; }
 body.vn-xmas .assembly i { background: #426F54; border: 1px solid #90AF9C; }
-body.vn-xmas .assembly i.ready { border-color: #fff1b7; box-shadow: 0 0 7px #ffc75677; }
+body.vn-xmas .assembly i.ready { background: #FFCE63; border-color: #fff1b7; box-shadow: 0 0 7px #ffc75677; }
 body.vn-xmas .assembly i.fitted { background: #85f5c2; border-color: #cbffdd; }
 body.vn-xmas #build button { border: 2px solid #A9D9BC; box-shadow: 0 4px #548D6B, inset 0 3px #FFFFFF1F; background: linear-gradient(125deg,#407856,#2D573E); }
 body.vn-xmas #build button.hint, body.vn-xmas #build button:enabled:hover { background: #FFE18A; border-color: #FFF1BB; box-shadow: 0 4px #C58D39; }
@@ -46,9 +46,14 @@ body.vn-xmas .foot { color: #C7DFD1; }
 body.vn-xmas .foot a { color: #E8F6EE; }
 body.vn-xmas .foot .family-link { color: #FFE299; }
 body.vn-xmas .words .hello { color: #FFE9B0; }
+body.vn-xmas .now-strip { border: 1.5px solid #3C6A4E; background: #1E402C; color: #E8F6EE; }
+body.vn-xmas .now-cells i { border: 1px solid #85AF96; }
+body.vn-xmas .now-cells .is-verified { background: #FFCE63; border-color: #FFCE63; }
+body.vn-xmas .now-cells .is-in-progress { background: #F08C4B; border-color: #F08C4B; }
 body.vn-xmas .universe section { border: 1.5px solid #3C6A4E; background: #1E402C; }
 body.vn-xmas .universe a { color: #E8F6EE; }
 body.vn-xmas .universe .family-link { color: #FFB3C1; }
+body.vn-xmas .universe a::after { color: #DAEFE2; }
 
 /* from journey.css */
 body.vn-xmas { --sky: #183423; --sky-mid: #1D3F2B; --sky-low: #21432F; --ink: #F4F1E6; --soft: #D1E2D8; --line: #CCDDD347; --gold: #F5D547; --orange: #F2A33A; --blocked: #FF8FA3; --mars: #C8553D; --earth: #4BAC72; --leaf: #3E9B5F; --lantern: #D7263D; --go: #1F7A45; --go-edge: #14532F; }

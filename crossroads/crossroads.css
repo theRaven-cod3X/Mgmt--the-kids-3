@@ -42,7 +42,7 @@ button { cursor: pointer; font: inherit; }
 .journey b { display:grid; border-radius:50%; width:1.75em; aspect-ratio:1; place-items:center; border:1.5px solid #839FCC; background:#0F1B3D; }
 .journey [aria-current] { color:var(--gold); }
 .journey .completed { color:#8BF1C7; }
-.journey [aria-current] b { color:#16204C; background:var(--gold); border-color:#FFEAB0; box-shadow:0 0 16px #FFC54966; }
+.journey [aria-current] b { color:#16204C; background:#FFCE63; border-color:#FFEAB0; box-shadow:0 0 16px #FFC54966; }
 .journey .completed b { border-color:currentColor; background:#10514D; }
 /* Keep controls outside the illustration. The flight geometry is measured only in this row. */
 .stage { max-width: 1600px; }
@@ -71,7 +71,7 @@ button { cursor: pointer; font: inherit; }
   display:block; width:clamp(22px,6vw,34px); height:6px; border-radius:12px;
   background:#35517c; border:1px solid #8094be;
 }
-.assembly i.ready { background:var(--gold); border-color:#fff1b7; box-shadow:0 0 7px #ffc75677; }
+.assembly i.ready { background:#FFCE63; border-color:#fff1b7; box-shadow:0 0 7px #ffc75677; }
 .assembly i.fitted { background:#85f5c2; border-color:#cbffdd; }
 #built { margin:0 auto; color:var(--soft); font-size:clamp(.94rem,1.4vw,1.14rem); text-wrap:balance; }
 #build { max-width:45rem; margin-block:clamp(.8rem,2dvh,1.5rem) .6rem; }
@@ -133,9 +133,8 @@ button { cursor: pointer; font: inherit; }
 .foot a { display: inline-flex; align-items: center; min-height: 44px; color: #E1E9FD; text-underline-offset: 3px; }
 .foot .sign { display: inline-flex; align-items: center; gap: 7px; }
 .foot img { width: 26px; height: 26px; }
-.season { flex:1 1 17rem; margin:0; text-wrap:balance; text-align:center; }
 .sky:has(.plain) { display: block; padding: 5vw; }
-.sky:has(.plain) :is(.stage,.journey,.season) { display: none; }
+.sky:has(.plain) :is(.stage,.journey,.now-strip) { display: none; }
 .plain { margin-top: 30px; }
 .plain a, .plain summary { padding: 16px; cursor: pointer; }
 .plain a { display: block; }
@@ -147,7 +146,6 @@ button { cursor: pointer; font: inherit; }
   .path-who { font-size:.95rem; }
   .path .picture { width:42px; }
   .foot { max-width:44rem; }
-  .season { order:1; flex-basis:100%; font-size:.8rem; }
 }
 @media (width < 40rem) {
   .words h1 { font-size:clamp(1.82rem,8.2vw,2.6rem); }
@@ -168,8 +166,7 @@ button { cursor: pointer; font: inherit; }
 @media (max-width:30rem) {
   .foot { display:grid; grid-template-columns:repeat(3,auto); gap:.35rem .5rem; justify-content:space-between; }
   .foot a { justify-content:center; font-size:clamp(.75rem,3.4vw,.86rem); text-align:center; }
-  .foot .sign, .season { grid-column:1 / -1; justify-self:center; }
-  .season { font-size:.76rem; }
+  .foot .sign { grid-column:1 / -1; justify-self:center; }
 }
 @media (max-width:27rem) {
   .path .arrow { display:none; }
@@ -253,7 +250,8 @@ button { cursor: pointer; font: inherit; }
     .path { min-height:46px; padding-block:3px; }
   }
   .tools button { font-size:.78rem; padding-inline:5px; gap:4px; }
-  .foot { grid-column:1/-1; justify-content:space-evenly; }
+  .foot, .now-strip, .universe { grid-column:1/-1; }
+  .foot { justify-content:space-evenly; }
 }
 
 /* A small change of scene. Keep the sky and flight track in place as the
@@ -298,11 +296,24 @@ button { cursor: pointer; font: inherit; }
 @media (min-width:540px) and (max-height:485px) {
   .words :is(.kicker,.hello) { display:none; }
 }
+/* Where Pip is now: his station, a cell for each of the twelve, and the next date. The whole strip opens the journey. */
+.now-strip { width:min(72rem,100% - var(--side)*2); justify-self:center; margin:clamp(14px,3dvh,36px) 0 0; padding:12px 16px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 20px; min-height:44px; border:1.5px solid #2E4478; border-radius:18px; background:#14204A; color:#E1E9FD; font-size:.95rem; text-decoration:none; }
+.now-strip:hover { border-color:var(--gold); }
+.now-strip p { margin:0; }
+.now-next b { color:var(--gold); }
+.now-cells { display:inline-grid; grid-template-columns:repeat(12,12px); gap:3px; }
+.now-cells i { height:12px; border:1px solid #7088C4; border-radius:3px; }
+.now-cells .is-verified { background:#FFCE63; border-color:#FFCE63; }
+.now-cells .is-in-progress { background:#F08C4B; border-color:#F08C4B; }
+.now-strip + .universe { margin-top:12px; }
 .universe { width:min(72rem,100% - var(--side)*2); justify-self:center; margin:clamp(14px,3dvh,36px) 0 0; grid-template-columns:1fr; gap:12px; }
 @media (min-width:640px) { .universe { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media (min-width:1024px) { .universe { grid-template-columns:repeat(5,minmax(0,1fr)); } }
 .universe section { display:flex; flex-direction:column; gap:2px; padding:12px 14px; border:1.5px solid #2E4478; border-radius:18px; background:#14204A; }
 .universe h2 { margin:0 0 4px; color:var(--gold); font:600 1.08rem/1.2 var(--display); }
-.universe a { display:flex; align-items:center; min-height:44px; color:#E1E9FD; text-underline-offset:3px; font-size:.95rem; }
+.universe a { display:block; min-height:44px; padding-block:5px; color:#E1E9FD; text-underline-offset:3px; font-size:.95rem; }
 .universe a:hover, .universe a:focus-visible { color:var(--gold); }
 .universe .family-link { color:#FFB3C1; }
+/* What each place is, from the link's own description (translated with the page). Speech keeps the link's short name. */
+.universe a::after { content:attr(data-tip); display:inline-block; width:100%; color:#CFDAFA; font-size:.82rem; font-weight:600; line-height:1.3; }
+@supports (content: "a" / "b") { .universe a::after { content:attr(data-tip) / ""; } }

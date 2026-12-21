@@ -211,6 +211,10 @@
     <button type="button" id="cancel">Change age</button>
     <a id="skip">Skip flight</a>
   </div>
+  <a class="now-strip" id="now" href="roadmap.html">
+    <p class="season" id="season"></p>
+    <p class="now-next" id="now-next" hidden></p>
+  </a>
   <nav class="universe tw:grid" id="universe" aria-label="Pip’s Universe">
     <section aria-labelledby="u-discover"><h2 id="u-discover"><span aria-hidden="true">🔴</span> Discover</h2>
       <a href="#crew" data-tip="Choose where Pip lands on Earth">Choose a destination</a>
@@ -219,7 +223,7 @@
     </section>
     <section aria-labelledby="u-play"><h2 id="u-play"><span aria-hidden="true">🚀</span> Play</h2>
       <a href="#build" data-tip="Build the rocket, then fly with Flappy Rocket Bird">Rocket building and Flappy Rocket Bird</a>
-      <a class="family-link" href="family.html" data-tip="Play Balanced Family">♥ Balanced Family</a>
+      <a class="family-link" href="family.html" data-tip="Share hearts in Pip’s 2 + 1 game on one screen">♥ Balanced Family</a>
       <a href="roadmap.html#next-title" data-tip="Guess which zodiac animal comes next">Which animal comes next?</a>
     </section>
     <section aria-labelledby="u-heart"><h2 id="u-heart"><span aria-hidden="true">❤</span> Heart and Soul</h2>
@@ -240,7 +244,6 @@
     </section>
   </nav>
   <footer class="foot">
-    <p class="season" id="season"></p>
     <span class="sign"><img class="wolf" src="wolf.svg" width="28" height="28" alt="A wolf’s head drawn in square cells, R.P.T.P’s mark"> R.P.T.P 🙏❤️</span>
   </footer>
 </main>
@@ -352,5 +355,6 @@
 </dialog>
 <script type="module" src="shell.js"></script>
 <script type="module" src="crossroads.js"></script>
+<script type="module" src="journey-now.js"></script>
 </body>
 </html>

@@ -10,14 +10,24 @@ import { MUSES } from '../crossroads/muses.js';
 
 /** @param {string} s */
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-/** @param {{ title: string, description: string, collection: 'heroes' | 'muses', gallery?: boolean, body: string }} page */
-const page = ({ title, description, collection, gallery, body }) => `<!doctype html>
+/** @param {{ name: string, title: string, description: string, collection: 'heroes' | 'muses', gallery?: boolean, body: string }} page */
+const page = ({ name, title, description, collection, gallery, body }) => `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${esc(title)} · PIP THE BOT LLM</title>
 <meta name="description" content="${esc(description)}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PIP the Bot LLM">
+<meta property="og:title" content="${esc(title)} · PIP THE BOT LLM">
+<meta property="og:description" content="${esc(description)}">
+<meta property="og:url" content="https://malign.io/${name}">
+<meta property="og:image" content="https://malign.io/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Pip on Mars with his rocket, choosing where to land on Earth">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="author" content="R.P.T.P">
 <meta name="theme-color" content="#0F1B3D">
 <link rel="icon" href="wolf.svg" type="image/svg+xml">
@@ -60,6 +70,7 @@ const living = HEROES.filter((h) => !h.memory), reached = living.filter((h) => h
 /** @type {Record<string, string>} */
 export const PAGES = {};
 PAGES['heroes.html'] = page({
+  name: 'heroes.html',
   collection: 'heroes', gallery: true, title: 'Unsung Heroes',
   description: 'Seven dedications from the maker of PIP THE BOT LLM. Nobody named here takes part in the game or stands behind it.',
   body: `    <header class="j-top">
@@ -77,6 +88,7 @@ ${HEROES.map((h, i) => `      <li><a class="h-card ${stateOf(h)}" href="hero-${h
 HEROES.forEach((h, i) => {
   const prev = HEROES[(i + HEROES.length - 1) % HEROES.length], next = HEROES[(i + 1) % HEROES.length];
   PAGES[`hero-${h.key}.html`] = page({
+    name: `hero-${h.key}.html`,
     collection: 'heroes', title: `${h.who} · Unsung Heroes`,
     description: `Pip’s dedication to ${h.who}, ${h.title}. ${NOTE}`,
     body: `    <header class="j-top h-top">
@@ -109,6 +121,7 @@ const own = MUSES.filter((m) => !m.page);
 /** @param {(typeof MUSES)[number]} m */
 const museHref = (m) => m.page || `muse-${m.key}.html`;
 PAGES['muses.html'] = page({
+  name: 'muses.html',
   collection: 'muses', title: 'The muses',
   description: 'Meet the muses who inspired PIP THE BOT LLM. Each has a dedication and a symbol drawn in cells.',
   body: `    <header class="j-top">
@@ -124,6 +137,7 @@ ${MUSES.map((m, i) => `      <li><a class="h-card${m.mythic ? ' mythic' : ''}" h
 own.forEach((m) => {
   const i = own.indexOf(m), prev = own[(i + own.length - 1) % own.length], next = own[(i + 1) % own.length];
   PAGES[`muse-${m.key}.html`] = page({
+    name: `muse-${m.key}.html`,
     collection: 'muses', title: `${m.who} · The muses`,
     description: `${m.who}, a muse of PIP THE BOT LLM. ${m.why}`,
     body: `    <header class="j-top h-top">

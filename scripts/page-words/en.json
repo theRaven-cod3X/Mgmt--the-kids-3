@@ -1805,7 +1805,8 @@
   "crossroads/map.html"
  ],
  "Share hearts in Pip’s 2 + 1 game on one screen": [
-  "crossroads/map.html"
+  "crossroads/map.html",
+  "crossroads/index.html"
  ],
  "The forum and the guide, behind a grown-up’s question": [
   "crossroads/map.html"
@@ -6672,5 +6673,20 @@
  ],
  "That is all twelve: the whole journey, from the Rat to the Pig.": [
   "playground/teens.js"
+ ],
+ "Good morning, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": [
+  "crossroads/crossroads.js"
+ ],
+ "Good afternoon, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": [
+  "crossroads/crossroads.js"
+ ],
+ "Good evening, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": [
+  "crossroads/crossroads.js"
+ ],
+ "On my shelves": [
+  "crossroads/artists.js"
+ ],
+ "Electronic": [
+  "crossroads/artists.js"
  ]
 }

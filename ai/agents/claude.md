@@ -314,3 +314,7 @@ privacy* fails, because the old tip is gone from the checkout; the next ordinary
 - `#welcome-back` in kids.html offers the world last played (keepWorld puts it first in the list). It shows only until a world is opened and never comes back by itself, so the board does not move under a finger. No new storage key.
 - Six worlds is the most a device keeps; a seventh is refused with a sentence. Before, the oldest was dropped without a word.
 - Each translated part is a text node of its own (`worldWords`): a template with neighbouring parts ({3}{4}{5}) splits in the wrong place.
+## Quick wins on malign.io (22 Dec 2026)
+- Nothing new is kept or asked. Pip greets by the visitor's own clock (`HELLOS` in crossroads.js), `journey-now.js` shows the station and the days to the roadmap's next date, an adult or senior view puts the grown-ups' shortcuts first on the roadmap, and each link in Pip's Universe shows its `data-tip` as a second line (nothing displayed `data-tip` on malign.io before).
+- Every page carries link preview tags, checked by test/crossroads-wins.test.js. No canonical links: tests read any outside `href="..."` as a link that leaves the page.
+- `scripts/themes.mjs` copies only literal colours. A `background:var(--gold)` that must beat a literal one is lost in cream and Christmas: write the colour out.

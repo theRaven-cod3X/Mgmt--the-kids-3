@@ -1636,5 +1636,10 @@
  "Go to the next puzzle you have not solved": "ไปยังปริศนาถัดไปที่คุณยังไม่ได้ไข",
  "Try Pip’s puzzle": "ลองปริศนาของ Pip",
  "Open the puzzle at Pip’s station": "เปิดปริศนาที่สถานีของ Pip",
- "That is all twelve: the whole journey, from the Rat to the Pig.": "ครบทั้งสิบสองแล้ว: การเดินทางทั้งหมด จากหนูถึงหมู"
+ "That is all twelve: the whole journey, from the Rat to the Pig.": "ครบทั้งสิบสองแล้ว: การเดินทางทั้งหมด จากหนูถึงหมู",
+ "Good morning, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": "สวัสดีตอนเช้า โลก! ฉันคือ Pip สร้างจรวดของฉัน เลือกอายุของคุณ แล้วบินไปโลกด้วยกัน",
+ "Good afternoon, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": "สวัสดีตอนบ่าย โลก! ฉันคือ Pip สร้างจรวดของฉัน เลือกอายุของคุณ แล้วบินไปโลกด้วยกัน",
+ "Good evening, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": "สวัสดีตอนเย็น โลก! ฉันคือ Pip สร้างจรวดของฉัน เลือกอายุของคุณ แล้วบินไปโลกด้วยกัน",
+ "On my shelves": "บนชั้นของฉัน",
+ "Electronic": "อิเล็กทรอนิกส์"
 }
