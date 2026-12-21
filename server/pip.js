@@ -148,9 +148,9 @@ export function readReview(content) {
 /** @typedef {(path: string, body: Record<string, unknown>, ms: number) => Promise<unknown>} OpenAiPost */
 /**
  * One call to OpenAI, paid from Pip's voice purse. @param {import('./openai.js').OpenAiCall} call @param {string} purpose
- * @param {string | null} [audience] @returns {OpenAiPost}
+ * @param {string | null} [audience] @param {AbortSignal} [signal] @returns {OpenAiPost}
  */
-const voice = (call, purpose, audience = null) => (path, body, ms) => call(path, body, ms, { purse: 'voice', purpose, audience });
+const voice = (call, purpose, audience = null, signal) => (path, body, ms) => call(path, body, ms, { purse: 'voice', purpose, audience }, signal);
 /** The text of a chat completion, on one line. @param {unknown} data */
 function replyText(data) {
   const choice = /** @type {OpenAiChat} */ (data)?.choices?.[0];
@@ -273,31 +273,33 @@ async function planNext(post, model, question, answer) {
   return { topic, next: topic && plan.next === topic.id ? topic.next : String(plan.next) };
 }
 
+/** @typedef {{ messages: ChatMessage[], language: string, pipName: string, budget?: Budget }} ChatTurn */
 /**
  * @param {OpenAiOptions} [options]
- * @returns {((chat: { messages: ChatMessage[], language: string, pipName: string, budget?: Budget }) => Promise<ChatAnswer>) | null}
+ * @returns {((chat: ChatTurn, signal?: AbortSignal) => Promise<ChatAnswer>) | null}
  */
 export function createPipChat({ apiKey = process.env.OPENAI_API_KEY, model = process.env.OPENAI_MODEL, reviewModel = process.env.PIP_REVIEW_MODEL || model,
   memoryModel = process.env.PIP_MEMORY_MODEL || model, reviewMs = REVIEW_MS, fetchImpl = fetch, purse = null } = {}) {
   if (!apiKey || !model) return null;
   const call = createOpenAiCall({ apiKey, fetchImpl, purse });
-  const post = voice(call, 'chat', 'adults'), check = voice(call, 'chat-check', 'adults');
   const speaker = model, checker = reviewModel || model, planner = memoryModel || model; // known to be set from here on, also inside talk()
   // { reply } when both checks of Pip's reply say yes; { reply: PIP_RETHINK, fallback: true } when they do not;
   // { moderated: 'care' | 'unkind' } when the moderation check stops the player's message; { reply: null } when
   // nothing could be written (the browser then answers with Pip's built-in words).
-  /** @param {{ messages: ChatMessage[], language: string, pipName: string, budget?: Budget }} chat @returns {Promise<ChatAnswer>} */
-  return async function chat({ messages, language, pipName, budget }) {
-    try { return await talk({ messages, language, pipName, budget }); } catch (error) {
+  /** @param {ChatTurn} turn @param {AbortSignal} [signal] @returns {Promise<ChatAnswer>} */
+  return async function chat(turn, signal) {
+    try { return await talk(turn, signal); } catch (error) {
       // Pip's voice money for the month (or the day's share) is spent: the browser tells it in Pip's own funny words.
       if (error instanceof OutOfMoney) return { reply: null, voiceless: { until: error.until } };
       throw error;
     }
   };
-  /** @param {{ messages: ChatMessage[], language: string, pipName: string, budget?: Budget }} chat @returns {Promise<ChatAnswer>} */
-  async function talk({ messages, language, pipName, budget }) {
+  /** @param {ChatTurn} turn @param {AbortSignal} [signal] @returns {Promise<ChatAnswer>} */
+  async function talk({ messages, language, pipName, budget }, signal) {
+    const post = voice(call, 'chat', 'adults', signal), check = voice(call, 'chat-check', 'adults', signal);
     const last = messages.filter((m) => m.from === 'you').at(-1);
     const moderation = /** @type {{ results?: { flagged?: boolean, categories?: Record<string, boolean> }[] }} */ (await post('moderations', { model: 'omni-moderation-latest', input: last ? last.text : '' }, 6000));
+    signal?.throwIfAborted();
     const result = moderation.results?.[0];
     if (typeof result?.flagged !== 'boolean') return rethink();
     if (result.flagged) {
@@ -321,6 +323,7 @@ export function createPipChat({ apiKey = process.env.OPENAI_API_KEY, model = pro
         { role: 'user', content: JSON.stringify({ earlier_lines_from_the_device: earlier, the_player_says_now: last ? last.text : '' }) }],
       max_completion_tokens: 800, // room for models that think before they answer; the reply itself is kept short by the prompt
     }, 12000);
+    signal?.throwIfAborted();
     const text = replyText(data);
     if (!text || text.length > 600) return { reply: null };
     // Pip's own words are checked twice before a player sees them, side by side: by OpenAI's moderation, and by the
@@ -330,14 +333,19 @@ export function createPipChat({ apiKey = process.env.OPENAI_API_KEY, model = pro
         .then((own) => { const r = /** @type {{ results?: { flagged?: boolean }[] }} */ (own).results?.[0]; return r?.flagged === false; }, () => false),
       secondCheck(check, checker, { facts, said: last ? last.text : '', draft: text }, reviewMs),
     ]);
+    signal?.throwIfAborted();
     if (!kind || !sound) return rethink();
     // Only a checked turn is eligible. A missing third call must never cost us a safe reply.
     if (!budget || budget()) {
       try {
-        const plan = await planNext(voice(call, 'chat-memory', 'adults'), planner, last?.text || '', text);
+        const plan = await planNext(voice(call, 'chat-memory', 'adults', signal), planner, last?.text || '', text);
+        signal?.throwIfAborted();
         if (plan?.topic) return { reply: plan.topic.answer, topic: plan.topic.id, next: plan.next };
         if (plan) return { reply: text, next: plan.next };
-      } catch { /* Network, budget or schema failure: the device offers a prepared question. */ }
+      } catch {
+        signal?.throwIfAborted();
+        // Network, budget or schema failure. The device offers a prepared question.
+      }
     }
     return { reply: text };
   }

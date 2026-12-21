@@ -19,6 +19,7 @@ Hold your finger on a button, or rest the mouse on it, and a little note says wh
 | ☰ | **Menu** | The menu opens at the bottom. Choose a page or close it with ×. |
 | ✕ | **Close** | Close menu |
 | ⌂ | **Home** | Back to Home |
+| ⇥ | **First Tab key** | Skip to content |
 | 🤖 | **Player** | Pick or make a player |
 | 🔁 | **Switch player** | Leave this player, so someone else can play. |
 | ▶️ | **Play** | Start a game, or go back to the one you are playing. |

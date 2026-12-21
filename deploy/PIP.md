@@ -116,6 +116,12 @@ Signing links the wallet for that day and moves no funds. The receipt raises the
 per wallet and account per UTC day. An adult who already used two answers has three left. There is no separate token burn or transfer.
 Prepared answers, refusals, moderation and errors cost no answers. The server counts a reviewed
 answer when it commits the result. Losing the connection after that point can hide a counted reply.
+Signing links the wallet for that day and moves no funds. The receipt unlocks five new handbook
+answers once per wallet and account per UTC day. There is no separate token burn or transfer.
+Prepared answers, refusals, moderation and errors cost no answers. Closing chat or leaving the Inbox
+cancels a pending question. When the server sees a disconnect before it commits the answer, it
+releases the player's reservation. Losing the connection after that point can hide a counted reply.
+An upstream request already sent can still incur provider costs and remains in the spending ledger.
 
 SQLite keeps a keyed account reference and count for that day. A grant adds keyed references
 for the wallet and receipt. There is no email, Firebase UID, prompt or answer in this ledger.

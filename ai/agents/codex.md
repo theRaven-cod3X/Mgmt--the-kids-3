@@ -623,6 +623,14 @@ counts and crypto flags. Verify wallet indexes on the actual database before cut
 Use a disposable local Firestore emulator for the REST transaction checks. Keep the
 game, private account summary and public world proofs separate.
 
+## Account history, erasure and Pip cancellation
+
+- Keep the time and game ID together in gallery and private history cursors. Check the signed-in tag on every private page. Only visible games may supply a public cursor.
+- The account download streams one JSON file in batches of 128. Wallet previews keep a compact history across batches so older roots and competing continuations count. The player view requests older pages through `next` only when the player reaches the current page’s end.
+- Each Firestore erasure batch updates public summaries, world counts and private totals together. The local emulator passed interruption and retry after 100 of 101 games. Keep the historical ledger intact.
+- A disconnect before Pip commits an answer releases that pending turn. Keep the provider cost reservation for requests already sent. Verify disconnect behavior through Caddy during an approved staging run.
+- No production changes. The signed release approval, private book restore and VPS checks remain separate.
+
 ## Adult access and private receipts
 
 Keep local youth activities anonymous. No device identification or guardian contact store.
@@ -709,3 +717,15 @@ Check the sample tally against `public/governance.js` and all 27 fields against 
 The Assembly must confirm the draft Charter. The suggested four-year Imperátor office is a proposal
 separate from the draft’s three-year founding period. The text files in the static site include
 the font licences and a GitHub-readable explanation. Neither version changes DAO rules.
+## Navigation across Pip’s sites
+
+Keep the two copies of shell.js and shell.css identical. Family has no breadcrumb
+row, so its return link must follow the selected view on its own. Age fragments
+only choose a presentation. Game tab titles follow the screen after routing,
+without player information. The Books to Codes shortcut uses a fixed catalogue
+key and leaves scanned signatures on their existing verification path.
+
+Run scripts/check-flight.cjs, scripts/check-arrival.cjs and scripts/check-offline.cjs
+with Chromium to cover those paths. Small phones can still require scrolling for
+secondary controls. Check the drawer with a real screen reader and confirm live
+host routing separately. The forum and guide in the app remain local previews.

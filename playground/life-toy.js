@@ -76,6 +76,7 @@ export function createBoard({ mount, size, label, speed = 450, onChange = () => 
   let cells = Array(size * size).fill(0), generation = 0, timer = 0, pace = speed, at = 0;
   mount.classList.add('board');
   mount.setAttribute('role', 'grid');
+  mount.setAttribute('aria-multiselectable', 'true');
   mount.setAttribute('aria-label', label);
   mount.style.setProperty('--n', String(size));
   /** @type {HTMLButtonElement[]} */
@@ -97,7 +98,7 @@ export function createBoard({ mount, size, label, speed = 450, onChange = () => 
   const paint = () => {
     squares.forEach((b, i) => {
       b.classList.toggle('on', !!cells[i]);
-      b.setAttribute('aria-pressed', String(!!cells[i]));
+      b.setAttribute('aria-selected', String(!!cells[i]));
       b.setAttribute('aria-label', `Row ${Math.floor(i / size) + 1}, square ${(i % size) + 1}: ${cells[i] ? 'alive' : 'empty'}`);
     });
     onChange({ cells: [...cells], generation, playing: !!timer });

@@ -151,27 +151,44 @@ export function createPipAccess({ accounts, credits, grant, chat, library, allow
       return status();
     }
 
+    if (res.destroyed) return;
     const balance = credits.balance(who, base);
     if (!balance.active) return fail(403, 'No live allowance.');
     if (!balance.remaining) return fail(429, 'No new answers left today.');
     const settle = credits.reserve(who, base, today);
     if (!settle) return fail(409, 'Please wait for the previous answer.');
+    // A disconnected phone can retry immediately, even when the previous
+    // transport ignores cancellation. The reservation belongs to this turn.
+    const turn = new AbortController();
     let finished = false;
+    const release = () => {
+      if (finished) return;
+      finished = true;
+      try { settle(false); } catch { /* The lease expires without charge if the ledger is unavailable. */ }
+    };
+    const cancel = () => { turn.abort(); release(); };
+    res.once('close', cancel);
     try {
       if (!allow(req) || !budget()) return send(res, 200, { reply: null, remaining: balance.remaining });
       const language = typeof body.language === 'string' && Object.hasOwn(LANGUAGES, body.language) ? body.language : 'en';
       const safe = messages.filter(m => !needsCare(m.text) && !rudeText(m.text));
-      const result = await chat({ messages: safe, language, pipName: 'Pip', budget });
+      const result = await chat({ messages: safe, language, pipName: 'Pip', budget }, turn.signal);
+      if (turn.signal.aborted) return;
       if (!await current()) return fail(401, 'Sign in again.');
-      const turn = reviewedTurn(result);
-      const remaining = settle('reply' in turn && !!turn.reply && !turn.topic && !turn.fallback);
+      if (turn.signal.aborted || res.destroyed) return;
+      const reviewed = reviewedTurn(result);
+      const remaining = settle('reply' in reviewed && !!reviewed.reply && !reviewed.topic && !reviewed.fallback);
       finished = true;
       if (remaining === null) return fail(409, 'Please check the current allowance.');
       // A reviewed follow-up is confined to this reply. In particular, a model
       // cannot write to pip-memory or change someone else's next question.
-      return send(res, 200, { ...turn, remaining });
-    } catch { return send(res, 200, { reply: null, remaining: balance.remaining }); }
-    finally { if (!finished) settle(false); }
+      return send(res, 200, { ...reviewed, remaining });
+    } catch {
+      if (!res.destroyed) return send(res, 200, { reply: null, remaining: balance.remaining });
+    } finally {
+      res.off('close', cancel);
+      release();
+    }
   }
   return { handle, sweep, erase: (/** @type {string} */ id) => credits.erase(owner(id)),
     balance: (/** @type {string} */ id, /** @type {string | undefined} */ method) => credits.balance(owner(id), allowance(method)) };
