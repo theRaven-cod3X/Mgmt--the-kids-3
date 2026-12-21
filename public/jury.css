@@ -28,6 +28,7 @@
 }
 .jury-grid { display: grid; grid-template-columns: minmax(0, .97fr) minmax(0, 1fr); align-items: center; gap: clamp(1rem, 4vw, 3rem); }
 .jury .jury-card {
+  container-type: inline-size;
   gap: 0;
   max-width: none;
   background: linear-gradient(130deg, #253866, #121c41);
@@ -49,7 +50,15 @@
 .jury-rank dt { color: white; font-size: .94rem; font-weight: 650; }
 .jury-rank dd { font-weight: 850; font-size: 1.8rem; }
 .jury-rank div:last-child dd { color: #8dffdd; }
+/* The card can be narrow even in landscape. Keep each number together. */
+@container (max-width: 20rem) {
+  .jury .jury-rank { grid-template-columns: minmax(0, 1fr); padding: .3rem .8rem; }
+  .jury-rank > div { flex-direction: row; align-items: center; justify-content: space-between; gap: .45rem; text-align: start; }
+  .jury-rank > div + div { border-inline-start: 0; border-block-start: 1px solid #596a92; }
+  .jury-rank dd { flex: none; font-size: 1.4rem; font-variant-numeric: tabular-nums; }
+}
 .jury :is(.jury-question,.jury-feedback,.jury-end) { display: grid; gap: .95rem; }
+.jury-end :is(summary,button,a,input) { scroll-margin-block: 1.75rem; }
 .jury legend, .jury-end h2 { font-size: clamp(1.24rem, 2.2vw, 1.64rem); font-weight: 800; line-height: 1.2; }
 .jury legend { margin-block-end: .95rem; max-width: 100%; }
 .jury-tally {
@@ -191,7 +200,6 @@
   .appeal .jury-choices { padding-bottom: .3rem; }
   #view > .jury { width: min(100%, 28rem); gap: .58rem; }
   .jury-grid { grid-template-columns: minmax(0, 1fr); gap: .93rem; }
-  .jury-name { display: none; }
   .jury-stars { gap: .23rem; padding: .27rem .54rem; }
   .jury-stars svg { width: 1.22rem; height: 1.22rem; }
   .jury-step { font-size: 1.07rem; }
@@ -217,6 +225,84 @@
 }
 .slow .jury :is(.jury-rule,.jury-private,.jury-step,dt,.jury-choices label,.jury-history p,.jury-history ol,figcaption span,.jury-results span,.jury-results b) { font-size: 1.16rem; }
 .slow .jury-choices { grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); }
+/* Compact screens show the outcome above the picture. The illustration,
+   tally and explanatory text are still available in the same scroll view. */
+@media (max-width: 760px), (max-height: 600px) {
+  .jury.revealed .jury-end h2 { color: var(--sea-deep); text-align: center; }
+  .jury.revealed :is(.jury-end h2,.jury-score,figcaption span,.jury-answer dt,.jury-answer dd) { text-wrap: balance; }
+  .jury.revealed .jury-answer { display: flex; flex-wrap: wrap; }
+  .jury.revealed .jury-answer > div {
+    flex: 1 1 min-content; overflow-wrap: break-word;
+    display: flex; flex-wrap: wrap; justify-content: center; align-content: center; align-items: baseline;
+    gap: .1rem .5rem; padding: .3rem .38rem; line-height: 1.18;
+  }
+}
+@media (max-width: 760px) {
+  .page:has(> .view-jury) > #hud.arrows { justify-content: space-between; }
+  .jury.revealed .jury-grid { gap: .58rem; }
+  .jury.revealed .jury-grid > :is(.jury-feedback,.jury-end) { display: contents; }
+  .jury.revealed :is(.jury-answer,.jury-score,.appeal-effect,.jury-end h2) { order: -1; }
+}
+@media (max-height: 600px) {
+  #view > .jury.revealed { width: min(100%, 1032px); gap: .35rem; }
+  .jury.revealed :is(.jury-grid,.jury-feedback,.jury-end) { align-items: start; gap: .4rem; }
+  .jury.revealed h1 { font-size: 1.2rem; gap: .1rem .7rem; }
+  .jury.revealed .jury-private { border: 0; padding-block: 0; line-height: 1.18; }
+  .jury.revealed .jury-score { line-height: 1.18; }
+}
+@media (max-height: 525px) {
+  .page:has(> .view-jury) > #hud { padding-block: 6px max(6px, env(safe-area-inset-bottom)); gap: .4rem; }
+  .page:has(> .view-jury) > #hud .btn.arrow { min-height: 48px; flex-direction: row; padding-block: 5px; }
+  .page:has(> .view-jury) > #hud .arrow-icon svg { width: 24px; height: 24px; }
+}
+/* In landscape the verdict and score start alongside the practice warning. */
+@media (min-width: 450px) and (max-height: 525px) {
+  #view.view-jury:has(> .revealed) {
+    padding-top: .25rem; padding-inline: max(10px, env(safe-area-inset-left), env(safe-area-inset-right));
+  }
+  #view > .jury.revealed {
+    grid-template-columns: minmax(0, .96fr) minmax(0, 1.04fr); grid-template-rows: auto auto 1fr;
+    column-gap: .65rem; align-items: start;
+  }
+  .jury.revealed .jury-grid { display: contents; }
+  .jury.revealed .jury-grid > :is(.jury-feedback,.jury-end) { display: grid; grid-row: 1 / span 3; grid-column: 2; }
+  .jury.revealed .jury-answer { row-gap: .25rem; }
+  .jury.revealed .jury-answer > div {
+    flex-basis: 4rem; min-inline-size: min-content; padding: .14rem .25rem; gap: 0 .36rem;
+  }
+  .jury.revealed .jury-answer .jury-decision { flex-grow: 2; }
+}
+@media (max-width: 760px), (max-height: 360px) {
+  /* The top bar already names the jury. Keep the step and the appeal question. */
+  .jury-name { display: none; }
+}
+/* The title wraps in the top bar. Keep strokes that extend beyond its line box. */
+.page:has(> .view-jury) .top :is(.brand,.brand .status) { overflow: visible; }
+@media (min-width: 761px) and (max-height: 360px) {
+  /* Leave room for long translated names alongside the labelled controls. */
+  .page:has(> .view-jury) .top .brand { font-size: 1.2rem; }
+  .page:has(> .view-jury) #user > .theme { padding-inline: .5rem; }
+}
+/* A short portrait view needs space for a second line in the written score. */
+@media (max-width: 449px) and (max-height: 525px) {
+  .page:has(> .view-jury) > .top {
+    padding-inline: max(6px, env(safe-area-inset-left), env(safe-area-inset-right)); column-gap: .35rem;
+  }
+  #view.view-jury:has(> .revealed) {
+    padding-top: .25rem; padding-inline: max(6px, env(safe-area-inset-left), env(safe-area-inset-right));
+  }
+  #view > .jury.revealed, .jury.revealed :is(.jury-grid,.jury-answer) { gap: .25rem; }
+  .jury.revealed .jury-answer > div { padding: .12rem .25rem; gap: 0 .36rem; }
+}
+@media (min-width: 450px) and (max-width: 560px) and (max-height: 360px) {
+  #view.view-jury:has(> .revealed) { padding-inline: max(6px, env(safe-area-inset-left), env(safe-area-inset-right)); }
+  #view > .jury.revealed { gap: .25rem .4rem; }
+  .jury.revealed .jury-private { line-height: 1.14; font-size: 1.12rem; }
+  .jury.revealed .jury-answer { gap: .25rem; }
+  .jury.revealed .jury-answer > div { padding: .09rem .18rem; gap: 0 .25rem; }
+  .jury.revealed .jury-score { text-wrap: pretty; font-size: 1.15rem; }
+  .jury.revealed .jury-answer :is(dd,dt), .jury.revealed.appeal h1 span { font-size: 1.12rem; }
+}
 @media (prefers-reduced-motion: no-preference) {
   :root:not(.slow) body:not(.slow) .jury-myth { animation: jury-appear .24s ease-out; transform-origin: 50% 70%; }
   :root:not(.slow) body:not(.slow) .jury.revealed .jury-pip { animation: jury-hop .24s ease-out; }
