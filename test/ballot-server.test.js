@@ -355,3 +355,83 @@ test('a late or duplicate roster cannot open or reset the round', () => {
   assert.throws(() => open([first,{ ...second, accountId: first.accountId }]));
   assert.throws(() => open([{ ...first, extra: true }]));
 });
+
+for (const backend of ['sqlite', 'firestore']) {
+  test(backend + ' lost replies, threshold, changed rounds, withdrawal/rejoin and exact review expiry agree with shared helpers', async t => {
+    const { countEvidence, reviewEndsAt } = await import('../public/pilot-data.js');
+    // 4-vote round remains unpublished at close and after review expiry.
+    const small = await fixture(t, { backend, count: 4 });
+    small.at(start - 1);
+    assert.equal((await (await small.voters[0].post('status')).json()).phase, 'upcoming');
+    small.at(start);
+    for (const v of small.voters) {
+      const cast = await v.post('cast', await v.prepare('yes'));
+      assert.equal(cast.status, 200);
+      await cast.body.cancel();
+    }
+    small.at(close);
+    assert.equal((await small.results()).status, 404);
+    assert.equal((await (await small.voters[0].post('status')).json()).totals, null);
+    small.at(Date.parse(reviewEndsAt(proposal.closesAt)));
+    const smallSession = (await small.accounts.startSession(small.voters[0].owner.id)).token;
+    assert.equal((await small.voters[0].post('proof', {}, smallSession)).status, 404);
+    assert.equal((await small.results()).status, 404);
+
+    // 5-vote round: undelivered cast, lost reply recovery, changed round, withdrawal/rejoin, exact expiry, retained aggregate.
+    const { voters, at, results, store, accounts } = await fixture(t, { backend, count: 5 });
+    at(start);
+    // Undelivered request: challenge issued, cast never sent; status still reports eligible with no receipt.
+    const unsent = await voters[0].prepare('abstain');
+    const beforeCast = await (await voters[0].post('status')).json();
+    assert.equal(beforeCast.eligible, true);
+    assert.equal(beforeCast.receipt, null);
+    // Changed round id/number rejected with 409.
+    assert.equal((await voters[0].post('challenge', { ...voters[0].input, id: 'other' })).status, 409);
+    assert.equal((await voters[0].post('cast', { ...unsent, round: 2 })).status, 409);
+    // Accepted cast whose reply is dropped: recovered via status read only; repeat cast & new challenge refused (one final vote).
+    const dropped = await voters[0].post('cast', unsent);
+    assert.equal(dropped.status, 200);
+    await dropped.body.cancel();
+    const recovered = await (await voters[0].post('status')).json();
+    assert.equal(recovered.eligible, false);
+    assert.match(recovered.receipt, /^[a-f0-9]{64}$/);
+    assert.equal((await voters[0].post('cast', unsent)).status, 409);
+    assert.equal((await voters[0].post('challenge', voters[0].input)).status, 409);
+
+    for (const [i, choice] of ['yes', 'yes', 'no', 'abstain'].entries()) {
+      assert.equal((await voters[i + 1].post('cast', await voters[i + 1].prepare(choice))).status, 200);
+    }
+    // Withdrawal and rejoining end retrieval rights for voters[1] while preserving their vote in the aggregate.
+    at(start + DAY);
+    await store.deleteProfile(voters[1].w.address);
+    assert.equal((await voters[1].post('proof')).status, 403);
+    assert.equal((await voters[1].post('status')).status, 403);
+    await store.saveProfile({ address: voters[1].w.address, publicKey: voters[1].w.publicKey, handle: 'Sky', name: null, joinedAt: iso(start + DAY) });
+    assert.equal((await voters[1].post('proof')).status, 403);
+    assert.equal((await voters[1].post('status')).status, 403);
+
+    // 14-day boundary: unpublished 1 ms before closing, published at exact closing instant.
+    at(close - 1);
+    assert.equal((await results()).status, 404);
+    at(close);
+    const pubResp = await results();
+    assert.equal(pubResp.status, 200);
+    const pub = await pubResp.json();
+    const closedStatus = await (await voters[0].post('status')).json();
+    assert.equal(countEvidence(pub, { proposal: closedStatus.proposal, totals: closedStatus.totals, receipt: closedStatus.receipt }, close), 'included');
+    assert.equal(countEvidence(pub, { proposal: { ...closedStatus.proposal, round: 2 }, totals: closedStatus.totals, receipt: closedStatus.receipt }, close), 'different-round');
+
+    // Exact 30-day expiry boundary matches reviewEndsAt(proposal.closesAt).
+    const deadlineMs = Date.parse(reviewEndsAt(proposal.closesAt));
+    assert.equal(deadlineMs, close + KEEP_MS);
+    at(deadlineMs - 1);
+    const reviewSession = (await accounts.startSession(voters[0].owner.id)).token;
+    assert.equal((await voters[0].post('proof', {}, reviewSession)).status, 200);
+    at(deadlineMs);
+    assert.equal((await voters[0].post('proof', {}, reviewSession)).status, 404);
+    const afterExpiry = await (await voters[0].post('status', {}, reviewSession)).json();
+    assert.equal(afterExpiry.receipt, null);
+    assert.deepEqual(afterExpiry.totals, pub.totals);
+    assert.deepEqual(await (await results()).json(), pub);
+  });
+}

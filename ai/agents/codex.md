@@ -1,5 +1,33 @@
 # Codex review notes
 
+## 21 December 2026 · DAO section navigation
+
+A repeated fragment does not fire hashchange. Check the first Tab after choosing
+the current section, including a named Senate seat. It should reach the reading
+size link. Test crossing the sidebar breakpoint in both directions. Preserve
+native history, modified clicks, the Senate arrow keys and the selected field.
+
+Run `node scripts/check-dao-results.cjs` for the public guide. The spending
+and milestone examples keep native selects and use the selected option as the
+only source for the wrapping display. Check each option at 320 px with larger
+text, without changing its accessible name, the budget rules or ledger output.
+
+## 20 December 2026 · Public DAO guide
+
+The Assembly reads only a published aggregate. Check the closing instant and the current
+voting period before displaying it. The journal decides what can be published. Keep the
+receipt search on the device and separate from any private wallet status or proof.
+Recheck absent, invalid, unavailable and out-of-order replies with
+`node scripts/check-dao-results.cjs` and the existing pilot and offline browser checks.
+
+The Charter draft and the proposed allocation use the same starting supply. Show
+the current founding rate from MONEY and the separate pilot rate from PILOT. The
+three-year illustrations exclude fee burns. The 5% validator pay rate is based on
+bonded stake. A training snapshot is a reviewed example and never authorizes payment.
+Coordinate any shared data helpers with the wallet and journal reviewers. Retain the newest
+offline shell version if another change updates it during review. The cached chamber
+uses the same static HTML for each language. Never cache a language choice or API read.
+
 ## Neutron trial evidence
 
 Collect the two fixed-height block records with the
@@ -13,6 +41,19 @@ price, denomination and creation costs against the unsigned pair and its
 five local builds. Check prices that yield the same rounded transaction fee.
 An explicit zero creation fee corresponds to an empty creation amount.
 This review is evidence of agreement. A concrete trial requires approval.
+
+## 20 December 2026 · Senate navigation
+
+PR 83 added the chamber and 27 seats. Check the visible language, text size and
+destination together. Changing the language rebuilds the previous and next links.
+Keyboard and touch navigation need the current links, including in right-to-left
+languages. Keep static English and carry a language choice only to Senate pages.
+
+Use the circular chamber when each seat fits a 44px target and a grid below that
+size. Verify all 27 direct links in both directions. Run `node scripts/check-senate.cjs`,
+`node --test test/dao-hub.test.js test/senate.test.js test/offline-game.test.js`
+and the existing reader checks. Check the cold offline route with the matching
+DAO guide and cache update. Keep the existing forum and wiki links available.
 
 ## Reader languages
 

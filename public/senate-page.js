@@ -17,6 +17,28 @@ function toDom(part) {
   return node;
 }
 
+/** English text of each menu label, read once from the static page so that every change starts from English. */
+const english = new WeakMap();
+/** Draw the shared header and the reading-size menu in the chosen language. Emoji and the brand stay as they are;
+ * a label without a translation keeps its English. Links, focus and the open state of each menu are untouched. */
+function translateMenus() {
+  for (const root of document.querySelectorAll('.demo-top .demo-more, .views')) {
+    const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    for (let node = /** @type {Text | null} */ (walk.nextNode()); node; node = /** @type {Text | null} */ (walk.nextNode())) {
+      if (!english.has(node)) english.set(node, node.data);
+      const source = english.get(node);
+      // Keep a leading emoji or mark and the spacing as they are; translate only the words.
+      const [, lead, words, tail] = /^([^\p{L}\p{N}]*)([\s\S]*?)(\s*)$/u.exec(source || '') || [];
+      if (!words) continue;
+      node.data = lead + plain(words) + tail;
+    }
+    for (const labelled of root.querySelectorAll('[aria-label]')) {
+      if (!english.has(labelled)) english.set(labelled, labelled.getAttribute('aria-label'));
+      labelled.setAttribute('aria-label', plain(english.get(labelled)));
+    }
+  }
+}
+
 const main = document.getElementById('senate-main');
 const picker = document.getElementById('senate-language');
 const seat = document.body.dataset.seat || null;
@@ -44,13 +66,16 @@ if (main && picker instanceof HTMLSelectElement) {
       const foot = document.getElementById('senate-foot');
       if (foot) foot.textContent = plain(SENATE_WORDS.footer);
     }
-    // The next Senate page opens in the same language; every other link stays as the page wrote it.
-    for (const link of main.querySelectorAll('a[href]')) {
+    // Keep an explicit choice, including English, on seat links, the header and the text-size switch.
+    // Start from each link's own URL so no other query parameters travel to another page.
+    for (const link of document.querySelectorAll('a[href]')) {
       if (!(link instanceof HTMLAnchorElement) || link.origin !== location.origin || !/^\/(senate|senator-[a-z]+)\.html$/.test(link.pathname)) continue;
+      if (lang === 'en' && !redraw && asked !== 'en') continue;
       const to = new URL(link.href);
-      if (lang === 'en') to.searchParams.delete('lang'); else to.searchParams.set('lang', lang);
+      to.searchParams.set('lang', lang);
       link.href = to.href;
     }
+    translateMenus();
     applyReadingView();
   };
   setLanguage(first);
@@ -58,7 +83,7 @@ if (main && picker instanceof HTMLSelectElement) {
   picker.addEventListener('change', () => {
     show(picker.value, true);
     const here = new URL(location.href);
-    if (baseLanguage() === 'en') here.searchParams.delete('lang'); else here.searchParams.set('lang', baseLanguage());
+    here.searchParams.set('lang', baseLanguage());
     history.replaceState(history.state, '', here);
   });
 }

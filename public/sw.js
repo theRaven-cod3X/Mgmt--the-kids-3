@@ -2,7 +2,7 @@
 // reports, API calls and unfamiliar URLs never use this worker's Cache Storage.
 /// <reference path="./types.d.ts" />
 const scope = /** @type {ServiceWorkerGlobalScope} */ (/** @type {unknown} */ (self));
-const CACHE = 'violet-night-v50';
+const CACHE = 'violet-night-v51';
 const SHELL = [
   './', 'index.html', 'boot.css', 'boot.js', 'arrival.js', 'ask-pip.js', 'ask-pip.css',
   'support.html', 'support-page.js', 'support.js', 'support-words.js', 'support-costs.js', 'support-data.js', 'support-gifts.js', 'support.css', 'coffee.svg',
@@ -26,6 +26,15 @@ const SHELL = [
   // A first visit may be a deep link (#seats, ?slow=0#rooms). Save both public versions
   // on install so a fragment or private URL never needs to become a cached response.
   'forum.html', 'forum.html?slow=1', 'wiki.html', 'wiki.html?slow=1',
+  // The chamber and all seats share static English HTML across languages and reading sizes.
+  'senate.html', 'senate-page.js', 'senate.js', 'turn.js',
+  'senator-mathematics.html', 'senator-physics.html', 'senator-chemistry.html', 'senator-life.html',
+  'senator-earth.html', 'senator-medicine.html', 'senator-computing.html', 'senator-engineering.html',
+  'senator-economics.html', 'senator-law.html', 'senator-politics.html', 'senator-mind.html',
+  'senator-society.html', 'senator-education.html', 'senator-philosophy.html', 'senator-history.html',
+  'senator-languages.html', 'senator-beliefs.html', 'senator-literature.html', 'senator-visual.html',
+  'senator-music.html', 'senator-stage.html', 'senator-architecture.html', 'senator-games.html',
+  'senator-food.html', 'senator-media.html', 'senator-future.html',
   'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-192.png',
   'icons/maskable-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-32.png',
 ];

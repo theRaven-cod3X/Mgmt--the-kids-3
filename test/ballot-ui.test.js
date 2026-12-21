@@ -6,6 +6,7 @@ import { api } from '../public/api.js';
 import { ballotShapes, voteRequest, proofMatches } from '../public/ballot.js';
 import { ballotMessage, ballotReceipt, BALLOT_MS } from '../public/ballot-words.js';
 import { BALLOT_WORDS } from '../public/ballot-view.js';
+import { countEvidence, reviewEndsAt } from '../public/pilot-data.js';
 import { inEveryLanguage } from '../public/i18n.js';
 import { signBallot } from '../public/wallet.js';
 
@@ -108,4 +109,25 @@ test('all supported reading languages cover advisory decisions and private recei
   for (const text of Object.values(BALLOT_WORDS)) {
     assert.equal(Object.values(inEveryLanguage(text)).filter(Boolean).length,35,text);
   }
+});
+
+test('the wallet view judges the public count with the shared helper, in the contract order', () => {
+  const closed = {...proposal, opensAt:iso(now-2000000), closesAt:iso(now-1000)};
+  const receipts = ['1','2','3','4','5'].map(x=>x.repeat(64));
+  const totals = {yes:2,no:1,abstain:2};
+  const count = {proposal:closed, totals, receipts};
+  const mine = {proposal:closed, totals, receipt:receipts[2]};
+  assert.equal(countEvidence({...count, receipts:receipts.slice(1)}, mine, now), 'invalid');
+  assert.equal(countEvidence(count, mine, Date.parse(closed.closesAt) - 1), 'early');
+  assert.equal(countEvidence({...count, proposal:{...closed, round:3}}, mine, now), 'different-round');
+  assert.equal(countEvidence({...count, totals:{yes:1,no:2,abstain:2}}, mine, now), 'different-totals');
+  assert.equal(countEvidence(count, {...mine, receipt:'f'.repeat(64)}, now), 'missing');
+  assert.equal(countEvidence(count, mine, now), 'included');
+  assert.equal(countEvidence(count, {proposal:closed, totals}, now), 'published');
+  assert.equal(countEvidence(count, mine, NaN), 'invalid');
+});
+
+test('the private review ends exactly 30 days after closing, in UTC', () => {
+  assert.equal(reviewEndsAt('2026-12-09T12:00:00.000Z'), '2027-01-08T12:00:00.000Z');
+  assert.equal(reviewEndsAt('not a date'), null);
 });
