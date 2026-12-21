@@ -5,7 +5,7 @@ html .page > #dock { grid-row: 4; }
 @media (max-width: 720px) {
   .dock:not([hidden]) {
     --dock-bg: var(--paper);
-    position: relative; z-index: 6; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+    position: relative; z-index: 6; display: grid; grid-template-columns: repeat(5, minmax(44px, auto));
     padding: 4px 6px calc(4px + env(safe-area-inset-bottom)); background: var(--paper); border-top: 2px solid var(--ink);
   }
   /* A bar that would only say New game gives way to the menu, whose Play does the same. */
@@ -16,12 +16,12 @@ html .page > #dock { grid-row: 4; }
   display: grid; place-items: center; min-height: 56px; padding: 4px 2px; border: 0; border-radius: 14px; background: none;
   color: var(--soft); font: inherit; text-decoration: none; cursor: pointer; -webkit-tap-highlight-color: transparent;
 }
-.dock-face { display: grid; justify-items: center; gap: 2px; }
+.dock-face { display: grid; justify-items: center; gap: 2px; min-inline-size: 0; max-inline-size: 100%; }
 .dock-item svg { inline-size: 26px; block-size: 26px; }
-.dock-label { font-size: 12px; font-weight: 800; line-height: 1.1; max-inline-size: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dock-label { font-size: 12px; font-weight: 800; line-height: 1.15; text-align: center; overflow-wrap: anywhere; }
 .dock-item[aria-current="page"] { color: var(--sea); background: color-mix(in srgb, var(--sea) 10%, transparent); }
 .dock-item:hover { color: var(--ink); }
-.dock-item:focus-visible { outline: 3px solid var(--gold); outline-offset: -3px; }
+.dock-item:focus-visible { outline: 3px solid var(--sea-deep); outline-offset: -3px; }
 @media (prefers-reduced-motion: no-preference) {
   html:not(.calm) .dock-item:active .dock-face { scale: .92; transition: scale .08s; }
 }
@@ -32,20 +32,28 @@ html .page > #dock { grid-row: 4; }
   inline-size: min(560px, calc(100vw - 24px)); max-block-size: min(86dvh, 760px); overscroll-behavior: contain;
 }
 .games-sheet::backdrop { background: rgb(15 27 61 / .45); }
-.gs-inner { display: grid; gap: 8px; padding: 10px 14px calc(14px + env(safe-area-inset-bottom)); }
-.gs-head { position: sticky; top: 0; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 10px; padding-block: 4px 8px; background: var(--marble); }
+/* Give the list its own scroll area so the translated heading never covers the focused row. */
+.gs-inner {
+  display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 8px;
+  max-block-size: calc(min(86dvh, 760px) - 4px); padding: 10px 14px calc(14px + env(safe-area-inset-bottom));
+}
+.gs-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 10px; padding-block: 4px 8px; }
 .gs-grip { grid-column: 1 / -1; justify-self: center; inline-size: 44px; block-size: 5px; border-radius: 3px; background: var(--line); }
 .gs-head h2 { font-size: 24px; outline: none; }
 .gs-close { inline-size: 48px; block-size: 48px; border-radius: 50%; border: 2px solid var(--ink); background: var(--paper); color: var(--ink); cursor: pointer; display: grid; place-items: center; }
 .gs-close svg { inline-size: 20px; block-size: 20px; }
-.gs-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.gs-list {
+  list-style: none; display: grid; gap: 8px; margin: -6px; padding: 6px;
+  overflow: auto; overscroll-behavior: contain; scroll-padding-block: 6px;
+}
 .gs-row {
   inline-size: 100%; display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 12px; align-items: center; text-align: start;
   min-height: 64px; padding: 8px 12px; border: 2px solid var(--ink); border-radius: 16px; background: var(--paper);
   color: var(--ink); font: inherit; text-decoration: none; cursor: pointer; box-shadow: 0 3px 0 var(--ink);
 }
 .gs-row:hover { background: var(--sand); color: var(--ink); }
-.gs-row:focus-visible, .gs-close:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.gs-row:focus-visible, .gs-close:focus-visible { outline: 3px solid var(--sea-deep); outline-offset: 2px; }
+.gs-words, .gs-head h2 { overflow-wrap: anywhere; }
 .gs-row .scene-badge { inline-size: 52px; block-size: 52px; border-radius: 14px; background: #23264b; padding: 6px; display: grid; place-items: center; }
 .gs-emoji { font-size: 28px; line-height: 1; }
 .gs-words { display: grid; gap: 1px; min-width: 0; }

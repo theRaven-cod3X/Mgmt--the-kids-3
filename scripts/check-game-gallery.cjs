@@ -142,6 +142,9 @@ async function check(browser, base, width) {
     await order([]);
     await snapshot('empty');
     await add.click();
+    await page.locator('.view-practice .pp-howto[open]').waitFor();
+    assert.equal(await page.locator('.practice-board, #year').count(), 0);
+    await page.locator('.pp-gate button').click();
     await page.locator('#view.view-practice #year').waitFor();
     await visit('home');
     await unlock(first);

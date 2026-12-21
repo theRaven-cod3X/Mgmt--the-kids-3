@@ -26,7 +26,7 @@ function part(tag, cls, text) {
 /**
  * Draws the bottom menu into its bar.
  * @param {HTMLElement} dock
- * @param {{ route: string, playRoute: string, openMenu: () => void, tip: (key: string) => string, adults: string }} o
+ * @param {{ route: string, playRoute: string, openMenu: (event: Event) => void, tip: (key: string) => string, adults: string }} o
  */
 export function drawDock(dock, { route, playRoute, openMenu, tip, adults }) {
   dock.setAttribute('aria-label', t('Quick menu'));
@@ -47,7 +47,7 @@ export function drawDock(dock, { route, playRoute, openMenu, tip, adults }) {
     a.append(face(name, label, name));
     return a;
   };
-  /** @param {keyof typeof ICONS} name @param {string} label @param {() => void} click */
+  /** @param {keyof typeof ICONS} name @param {string} label @param {(event: Event) => void} click */
   const action = (name, label, click) => {
     const b = /** @type {HTMLButtonElement} */ (part('button', 'dock-item'));
     b.type = 'button';
@@ -57,13 +57,17 @@ export function drawDock(dock, { route, playRoute, openMenu, tip, adults }) {
     return b;
   };
   const games = action('games', t('Games'), () => openGamesSheet({ tip, playRoute, adults, opener: games }));
+  games.setAttribute('aria-haspopup', 'dialog');
   if (route === 'games') games.setAttribute('aria-current', 'page');
+  const menu = action('menu', t('Menu'), openMenu);
+  menu.setAttribute('aria-controls', 'nav');
+  menu.setAttribute('aria-expanded', 'false');
   dock.replaceChildren(
     link('#home', 'home', t('Home'), ['home']),
     link('#' + playRoute, 'play', t('Play'), ['play', 'practice']),
     games,
     link('#gallery', 'gallery', t('Gallery'), ['gallery']),
-    action('menu', t('Menu'), openMenu),
+    menu,
   );
 }
 
@@ -89,6 +93,14 @@ export function openGamesSheet({ tip, playRoute, adults, opener }) {
   head.firstElementChild?.setAttribute('aria-hidden', 'true');
 
   const list = part('ul', 'gs-list');
+  // Every row is already a tab stop. In Firefox the scroll area would add another before the first game.
+  list.tabIndex = -1;
+  list.addEventListener('focusin', (event) => {
+    const row = event.target;
+    if (row instanceof HTMLElement && row.matches('.gs-row:focus-visible')) {
+      row.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+    }
+  });
   /** @param {Node} art @param {string} name @param {string} line @param {string} key @param {string | (() => void)} go @param {boolean} [away] */
   const row = (art, name, line, key, go, away = false) => {
     const item = part('li', '');

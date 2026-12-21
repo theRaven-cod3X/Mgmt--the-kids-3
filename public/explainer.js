@@ -193,7 +193,9 @@ export function mountExplainer(host, { calm, tip = (key) => key }) {
   const number = part('span', 'explainer-number');
   number.dir = 'ltr';
   const title = part('strong', 'explainer-title'), line = part('span', 'explainer-line');
-  caption.append(number, title, line);
+  caption.setAttribute('aria-live', still ? 'polite' : 'off');
+  caption.setAttribute('aria-atomic', 'true');
+  caption.append(title, line);
   const bar = part('div', 'explainer-bar');
   const play = button('play', t('Play'), () => (playing ? pause() : start(true)));
   const replay = button('replay', t('Replay'), () => { at = 0; shownIndex = -1; if (still) paint(); else start(true); });
@@ -203,13 +205,14 @@ export function mountExplainer(host, { calm, tip = (key) => key }) {
   dots.setAttribute('role', 'group');
   dots.setAttribute('aria-label', t('Scenes'));
   const dotButtons = scenes.map((scene, i) => {
-    const dot = button('dot', (i + 1) + '. ' + scene.title, () => { at = sceneStart(scenes, i) + 0.01; shownIndex = -1; paint(); });
-    dot.append(part('span', 'explainer-fill'));
+    const dot = button('dot', (i + 1) + '. ' + scene.title, () => { seen = true; at = sceneStart(scenes, i) + 0.01; shownIndex = -1; paint(); });
+    dot.append(part('span', 'explainer-fill'), String(i + 1));
     dots.append(dot);
     return dot;
   });
-  bar.append(play, dots, sound, replay);
-  film.append(screen, caption, bar);
+  // Longer translations and later captions must not move the controls under the player's finger.
+  bar.append(number, play, sound, replay, dots);
+  film.append(screen, bar, caption);
   host.replaceChildren(film);
 
   let colourSet = colours();
@@ -250,6 +253,7 @@ export function mountExplainer(host, { calm, tip = (key) => key }) {
   }
   /** @param {boolean} [asked] */
   function start(asked = false) {
+    seen = true;
     if (still) {
       // Still pictures: Play turns to the next one.
       const { index } = sceneAt(scenes, at);
@@ -267,7 +271,7 @@ export function mountExplainer(host, { calm, tip = (key) => key }) {
   function pause() {
     playing = false; cancelAnimationFrame(raf);
     film.classList.remove('is-playing');
-    play.setAttribute('aria-label', t('Play'));
+    play.setAttribute('aria-label', t(still ? 'Next' : 'Play'));
   }
   function toggleMusic() {
     music = !music;
@@ -279,14 +283,22 @@ export function mountExplainer(host, { calm, tip = (key) => key }) {
     play.setAttribute('aria-label', t('Next'));
     film.classList.add('is-still');
   }
-  reduce.addEventListener('change', () => { if (reduce.matches) { still = true; pause(); film.classList.add('is-still'); paint(); } }, { signal });
+  reduce.addEventListener('change', () => {
+    still = reduce.matches || document.documentElement.classList.contains('slow');
+    seen = true;
+    pause();
+    film.classList.toggle('is-still', still);
+    caption.setAttribute('aria-live', still ? 'polite' : 'off');
+    paint();
+  }, { signal });
   // Start silently once at least half of the film can be seen; rest while it is scrolled away or the tab is hidden.
-  const watch = 'IntersectionObserver' in window ? new IntersectionObserver(([entry]) => {
-    if (entry.isIntersecting && !document.hidden) { if (!seen) { seen = true; start(); } }
-    else if (playing) pause();
-  }, { threshold: 0.5 }) : null;
+  const watch = 'IntersectionObserver' in window ? new IntersectionObserver((entries) => {
+    const entry = entries[entries.length - 1];
+    if (!entry.isIntersecting || document.hidden) { if (playing) pause(); }
+    else if (!seen && !still && entry.intersectionRatio >= 0.5) start();
+  }, { threshold: [0, 0.5] }) : null;
   watch?.observe(film);
-  if (!watch && !still) start();
+  if (!watch && !still && !document.hidden) start();
   document.addEventListener('visibilitychange', () => { if (document.hidden) { pause(); score.stop(); music = false; sound.setAttribute('aria-pressed', 'false'); } }, { signal });
   const resize = 'ResizeObserver' in window ? new ResizeObserver(() => paint()) : null;
   resize?.observe(screen);

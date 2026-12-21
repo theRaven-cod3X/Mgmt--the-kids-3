@@ -37,6 +37,9 @@ async function arrival(page, base) {
   assert.equal(await page.locator('.tour-card, #intro:not([hidden])').count(), 0);
   await page.locator('.home-players button').first().click();
   await page.locator('.empty-chooser .btn').click();
+  await page.locator('.view-practice .pp-howto[open]').waitFor();
+  assert.equal(await page.locator('.practice-board, #year').count(), 0);
+  await page.locator('.pp-gate button').click();
   await page.locator('.view-practice #year').waitFor();
   await page.goBack();
   await page.locator('.view-home').waitFor();

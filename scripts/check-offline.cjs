@@ -107,6 +107,9 @@ async function run() {
       await context.setOffline(true);
       await page.locator('html.device-offline').waitFor({ state: 'attached' });
       await page.reload();
+      await page.locator('.view-practice .pp-howto[open]').waitFor();
+      assert.equal(await page.locator('.practice-board, #year').count(), 0);
+      await page.locator('.pp-gate button').click();
       await page.locator('#year').fill('1990');
       await page.locator('.arrow.next').click();
       await page.locator('.practice-board').waitFor();
