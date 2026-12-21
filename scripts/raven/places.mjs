@@ -1,19 +1,25 @@
 // Public copy only. None of the private vault, reader or training kit is an input.
 // Every site gets a fixed set of destinations before it is served. Never dispatch by URL fragments.
-/** @typedef {{key: string, host: string, name: string, home: string, view: string, stops: string[]}} Site */
+/** @typedef {{key: string, host: string, name: string, home: string, view: string, stops: string[], welcome: [string, string, string]}} Site */
 const grown = ['wallets', 'testnet', 'bridge', 'dao', 'review', 'community', 'pip', 'guide'];
 /** @type {Site[]} */
 export const sites = [
   { key: 'crossroads', host: 'raven.malign.io', name: 'Mars', home: 'https://malign.io/', view: '',
-    stops: ['music', 'garden', 'workshop', 'books', 'family', 'heroes', 'ideas', 'journey'] },
+    stops: ['music', 'garden', 'workshop', 'books', 'family', 'heroes', 'ideas', 'journey'],
+    welcome: ['Follow Raven to music, stories and places to play.', 'Choose a stop', 'music'] },
   { key: 'garden', host: 'raven.malign.me', name: 'Garden', home: 'https://malign.me/', view: 'kids',
-    stops: ['garden', 'animals', 'music', 'books', 'family', 'talk', 'ideas', 'journey'] },
+    stops: ['garden', 'animals', 'music', 'books', 'family', 'talk', 'ideas', 'journey'],
+    welcome: ['Visit an animal, find a little book or listen to a tune.', 'Meet the animals', 'animals'] },
   { key: 'workshop', host: 'raven.malign.tech', name: 'Workshop', home: 'https://malign.tech/', view: 'teens',
-    stops: ['workshop', 'puzzles', 'music', 'family', 'talk', 'heroes', 'ideas', 'journey'] },
+    stops: ['workshop', 'puzzles', 'music', 'family', 'talk', 'heroes', 'ideas', 'journey'],
+    welcome: ['Find a puzzle, try an experiment or explore patterns in music.', 'Find a puzzle', 'puzzles'] },
   { key: 'ideas', host: 'raven.malign.shop', name: 'Idea box', home: 'https://malign.shop/', view: '',
-    stops: ['ideas', 'garden', 'workshop', 'books', 'music', 'heroes', 'family', 'journey'] },
-  { key: 'adults', host: 'raven.gameoflife.digital', name: 'Game', home: 'https://gameoflife.digital/', view: 'adults', stops: grown },
-  { key: 'seniors', host: 'crypto.gameoflife.digital', name: 'Large print', home: 'https://gameoflife.digital/?slow=1', view: 'seniors', stops: grown }
+    stops: ['ideas', 'garden', 'workshop', 'books', 'music', 'heroes', 'family', 'journey'],
+    welcome: ['Find an idea for something to draw, read or share together.', 'Open the idea box', 'ideas'] },
+  { key: 'adults', host: 'raven.gameoflife.digital', name: 'Game', home: 'https://gameoflife.digital/', view: 'adults', stops: grown,
+    welcome: ['Explore how the game, its community and the DAO fit together.', 'Explore the project', 'wallets'] },
+  { key: 'seniors', host: 'crypto.gameoflife.digital', name: 'Large print', home: 'https://gameoflife.digital/?slow=1', view: 'seniors', stops: grown,
+    welcome: ['Read the same guide in larger type, one stop at a time.', 'Choose a stop', 'wallets'] }
 ];
 
 /** @param {Site} site @param {string} page */

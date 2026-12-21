@@ -27,7 +27,7 @@ test('each domain opens with Pip’s welcome and something to do at once', () =>
   for (const part of ['Experiment', 'Predict', 'Twelve challenges', 'Learn how it works']) assert.ok(workshop.includes(part), part);
   assert.match(workshop, /Patterns and music/);
   const shop = read('playground/shop.html');
-  assert.match(shop, /A place for imagination, postcards and books\./);
+  assert.match(shop, /Make a postcard to keep on your device, or choose the adult bookshop to explore the shelves\./);
   assert.equal((shop.match(/class="place-card activity-card"/g) || []).length, 4);
   const home = read('public/arrival.js');
   assert.match(home, /Draw a world and predict what happens next\. Start with a practice round or choose a mini-game\./);

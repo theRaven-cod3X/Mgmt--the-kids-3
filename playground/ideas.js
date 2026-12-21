@@ -16,6 +16,18 @@ $('pip').innerHTML = PIP;
 $('season').textContent = seasonLine();
 mountHelp({ audience: location.hostname === 'shop.malign.tech' ? 'teens' : 'kids', here: 'ideas' });
 const says = $('says');
+// The entrance: one sentence and one first step for each host. Teens design a pixel postcard; kids start with an animal.
+const teens = location.hostname === 'shop.malign.tech';
+if (teens) says.textContent = 'Make a pixel postcard. Add a message if you like, then save it here.';
+const firstStep = /** @type {HTMLButtonElement} */ ($('first-step'));
+firstStep.textContent = teens ? 'Start a design' : 'Pick an animal';
+firstStep.hidden = false;
+firstStep.addEventListener('click', () => {
+  const target = $(teens ? 'sketch' : 'sticker-pick');
+  const control = target.querySelector('input:checked, input, button');
+  target.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  if (control instanceof HTMLElement) control.focus({ preventScroll: true });
+});
 
 const kinds = $('idea-kinds');
 IDEA_KINDS.forEach((k, i) => {

@@ -110,6 +110,9 @@ body.demo-body { height: auto; min-height: 100%; overflow: visible; }
 .w-article h2 { font-size: 26px; margin: 26px 0 6px; padding-bottom: 4px; border-bottom: 1px solid var(--line); }
 .w-article h3 { font-size: 20px; margin: 18px 0 4px; }
 .w-from { color: var(--soft); font-size: 14px; margin: 0 0 10px; }
+/* The entrance: one sentence and one first step (the navigation handover, 21 Dec 2026). */
+.entrance { margin: 6px 0 12px; font-weight: 700; text-wrap: pretty; }
+.entrance-go { display: inline-flex; align-items: center; min-height: 44px; margin-inline-start: .3em; font-weight: 800; }
 .w-box { margin: 0 0 16px; border: 2px solid var(--line); border-radius: 12px; background: var(--marble); }
 .w-box summary { padding-inline: 12px; color: var(--sea); }
 .w-box dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 10px; margin: 0; padding: 10px 12px; }
