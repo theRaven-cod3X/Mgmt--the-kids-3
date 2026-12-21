@@ -268,6 +268,8 @@ body.vn-night :is(.btn[aria-pressed="true"], .map a[aria-current="page"], .stati
 body.vn-night .station[aria-pressed="true"] .station-pip { color: #0F1B3D; }
 body.vn-night .book b { color: #1E2A44; }
 body.vn-night .welcome-arrow { color: #6FD49A; }
+body.vn-night :is(.seed .seed-cells, .sticker-slot.is-grown .sticker-cells) { fill: #6FD49A; }
+body.vn-night .kept-action summary { color: #F1B5C9; }
 body.vn-night .book-list .book-entry .book-ways a.book-read { color: #0F1B3D; }
 body.vn-night :is(.window-read a, .feature-words)::after { color: #0F1B3D; }
 `;
@@ -318,6 +320,8 @@ body.vn-xmas .station[aria-pressed="true"] .station-pip { color: #0E2A1D; }
 body.vn-xmas .book-list .book-entry .book-ways a.book-read { color: #0F1B3D; }
 body.vn-xmas :is(.window-read a, .feature-words)::after { color: #0F1B3D; }
 body.vn-xmas .book b { color: #1E2A44; }
+body.vn-xmas :is(.seed .seed-cells, .sticker-slot.is-grown .sticker-cells) { fill: #6FD49A; }
+body.vn-xmas .kept-action summary { color: #F1B5C9; }
 body.vn-xmas .four-stops > :nth-child(4) { color: #E5D6FA; }
 body.vn-xmas .five-stops > :nth-child(5) { color: #F4B8CC; }
 ${PINE_SHELL}`;

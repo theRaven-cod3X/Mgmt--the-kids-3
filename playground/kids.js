@@ -8,7 +8,7 @@ import { ANIMALS, cellsOf, fromYear, animalSvg, drawSticker } from './animals.js
 import { seasonLine, yearOf } from './season.js';
 import { mountHelp } from './pip-help.js';
 import { STAGES, LAST, MAX_PLAYERS, newWorld, tick, grow, mosaic, plant, scatter, canRun, population, toPaper, fromPaper } from './world.js';
-import { keptWorlds, keepWorld, forgetWorld } from './garden-saves.js';
+import { keptWorlds, keepWorld, forgetWorld, MAX_KEPT } from './garden-saves.js';
 import { GARDEN_DEMO, cellsFrom, nextGeneration, miniBoard } from './welcome.js';
 /** @typedef {ReturnType<typeof newWorld>} World a world, as world.js makes it */
 import { createGardenBoard, COLOURS, COLOUR_NAMES } from './garden-board.js';
@@ -57,6 +57,7 @@ function show() {
   /** @type {HTMLButtonElement} */ ($('step')).disabled = world.done;
   /** @type {HTMLButtonElement} */ ($('surprise')).disabled = world.done;
   growButton.hidden = !world.done || world.stage >= LAST;
+  $('keep-here').hidden = !world.done || !!keptId; // a step is over: keeping it is one tap away, beside the board
   if (finishHere) (growButton.hidden ? $('board') : growButton).focus({ preventScroll: true });
   paintPlayers();
   paintStickers();
@@ -240,6 +241,7 @@ function paintStickers() {
     li.classList.toggle('is-grown', has);
     /** @type {HTMLElement} */ (li.querySelector('.sr')).textContent = has ? `${animal.name}: grew in this world` : `${animal.name}: not yet`;
   }
+  $('sticker-count').textContent = `Stickers: ${world.stickers.length} of ${ANIMALS.length}`;
 }
 
 // ---------- the steps, from world.js ----------
@@ -251,17 +253,28 @@ function autoKeep() { if (keptId) {
   if (!keptId) $('kept-note').textContent = 'This device could not keep the new step. Save a world file instead!';
   paintKept();
 } }
-$('keep').addEventListener('click', () => {
+/** Keeps the world the child sees, and says how it went. @returns {boolean} */
+function keepNow() {
   if (timer) pause();
-  const id = keepWorld(keptId, toPaper(world));
-  if (!id) { $('kept-note').textContent = 'This device would not keep the world. Save a world file instead!'; return; }
-  keptId = id;
-  $('kept-note').textContent = 'Your world is kept on this device. Come back and play on, with friends too!';
-  paintKept();
+  const full = !keptId && keptWorlds().length >= MAX_KEPT;
+  const id = full ? null : keepWorld(keptId, toPaper(world));
+  if (id) keptId = id;
+  $('kept-note').textContent = id ? 'Your world is kept on this device. Come back and play on, with friends too!'
+    : full ? 'Six worlds fit on this device. Forget one first, then keep this one.'
+      : 'This device would not keep the world. Save a world file instead!';
+  if (id) paintKept();
+  return !!id;
+}
+$('keep').addEventListener('click', () => { keepNow(); show(); });
+$('keep-here').addEventListener('click', () => {
+  const kept = keepNow();
+  says.textContent = $('kept-note').textContent;
+  show();
+  if (kept) (growButton.hidden ? $('board') : growButton).focus({ preventScroll: true });
+  else visitToy('kept-title'); // the worlds to choose from, and the world file, are there
 });
-/** A small picture of a world's mosaic. @param {World} w */
-function miniature(w) {
-  const canvas = Object.assign(document.createElement('canvas'), { width: 96, height: 96, className: 'kept-picture' });
+/** A small picture of a world's mosaic. @param {World} w @param {HTMLCanvasElement} [canvas] */
+function miniature(w, canvas = Object.assign(document.createElement('canvas'), { width: 96, height: 96, className: 'kept-picture' })) {
   const g = /** @type {CanvasRenderingContext2D} */ (canvas.getContext('2d')), levels = mosaic(w), cell = 96 / w.size;
   const shades = ['#EFE6D2', '#E2EBD3', '#C8DFBC', '#A5CF9E'];
   for (let i = 0; i < w.cells.length; i++) {
@@ -271,15 +284,47 @@ function miniature(w) {
   canvas.setAttribute('aria-hidden', 'true');
   return canvas;
 }
+/** What a kept world is like: its friends, its step and its size. Each part is a text of its own, so each is translated.
+ * @param {World} w @param {boolean} [here] the child is playing it now @returns {string[]} */
+const worldWords = (w, here = false) => [`${w.players.map((k) => byKey(k).emoji).join(' ')} Step ${w.stage + 1} of ${STAGES.length} · ${sizeWords(w.size)}`,
+  ...[w.done && w.stage >= LAST ? 'finished' : '', here ? 'playing now' : ''].filter(Boolean).flatMap((word) => [' · ', word])];
+/** What it has done so far, measured from the world itself. @param {World} w */
+const worldFacts = (w) => `Stickers: ${w.stickers.length} of ${ANIMALS.length} · Generations: ${w.lived}`;
+/** @param {World} w @param {string} id */
+function playOn(w, id) {
+  if (timer) pause();
+  load(w, id);
+  says.textContent = `Here is your world again: step ${w.stage + 1}. Play on!`;
+}
+// The opening offers the world last played, until the child opens a world. It never comes back by itself, so the
+// board does not move under a finger.
+let greeting = true;
+/** @param {{ id: string, w: World | null }[]} list */
+function paintBack(list) {
+  const last = greeting ? list.find((k) => k.id !== keptId) : undefined;
+  greeting = !!last;
+  $('welcome-back').hidden = !last;
+  $('welcome-demo').hidden = !!last; // a child with a world knows how it goes
+  if (!last?.w) return;
+  const { id, w } = last;
+  miniature(w, /** @type {HTMLCanvasElement} */ ($('back-picture')));
+  $('back-words').replaceChildren(...worldWords(w));
+  $('back-facts').textContent = worldFacts(w);
+  $('play-on').onclick = () => playOn(w, id);
+}
 function paintKept() {
   const list = keptWorlds().map((k) => ({ id: k.id, w: fromPaper(k.paper, KEYS) })).filter((k) => k.w);
+  paintBack(list);
   $('kept').replaceChildren(...list.map(({ id, w }) => {
     const kw = /** @type {World} */ (w), li = document.createElement('li');
     li.className = 'kept-world' + (id === keptId ? ' is-here' : '');
-    const who = kw.players.map((k) => byKey(k).emoji).join(' ');
-    const words = Object.assign(document.createElement('span'), { className: 'kept-words', textContent: `${who} Step ${kw.stage + 1} of ${STAGES.length} · ${sizeWords(kw.size)}${kw.done && kw.stage >= LAST ? ' · finished' : ''}${id === keptId ? ' · playing now' : ''}` });
+    const words = Object.assign(document.createElement('span'), { className: 'kept-words' });
+    words.append(...worldWords(kw, id === keptId));
+    const facts = Object.assign(document.createElement('small'), { className: 'kept-facts', textContent: worldFacts(kw) });
+    const about = Object.assign(document.createElement('div'), { className: 'kept-about' });
+    about.append(words, facts);
     const open = Object.assign(document.createElement('button'), { type: 'button', className: 'btn go', textContent: 'Play' });
-    open.addEventListener('click', () => { if (timer) pause(); load(kw, id); says.textContent = `Here is your world again: step ${kw.stage + 1}. Play on!`; visitToy('board'); });
+    open.addEventListener('click', () => playOn(kw, id));
     // A second, separate choice keeps an accidental tap from erasing a saved garden.
     const action = document.createElement('details');
     action.className = 'kept-action';
@@ -300,12 +345,13 @@ function paintKept() {
       $('keep').focus();
     });
     action.append(ask, check, cancel, forget);
-    li.append(miniature(kw), words, open, action);
+    li.append(miniature(kw), about, open, action);
     return li;
   }));
 }
 /** @param {World} w @param {string | null} id */
 function load(w, id) {
+  greeting = false;
   world = w; keptId = id; planter = 0; plantedNow = new Set();
   $('kept-note').textContent = keepHint;
   if (!world.players.length) world.players.push(seeds[0].key);
@@ -368,6 +414,14 @@ $('save-picture').addEventListener('click', () => {
     says.textContent = 'Here is a picture of your garden. Show it to a grown-up!';
   });
 });
+
+// The browser's own bar takes the page's colour: night, cream or Christmas green.
+const barColour = () => {
+  const look = document.body.classList;
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', look.contains('vn-xmas') ? '#0E2A1D' : look.contains('vn-night') ? '#0F1B3D' : '#FBF6EA');
+};
+new MutationObserver(barColour).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+barColour();
 
 toyStops();
 paintKept();

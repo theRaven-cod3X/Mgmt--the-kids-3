@@ -5190,7 +5190,25 @@
  "Your world is kept on this device. Come back and play on, with friends too!": [
   "playground/kids.js"
  ],
- "{0} Step {1} of {2} · {3}{4}{5}": [
+ "{0} Step {1} of {2} · {3}": [
+  "playground/kids.js"
+ ],
+ "finished": [
+  "playground/kids.js"
+ ],
+ "playing now": [
+  "playground/kids.js"
+ ],
+ "Play on with your world": [
+  "playground/kids.html"
+ ],
+ "Stickers: {0} of {1} · Generations: {2}": [
+  "playground/kids.js"
+ ],
+ "Stickers: {0} of {1}": [
+  "playground/kids.js"
+ ],
+ "Six worlds fit on this device. Forget one first, then keep this one.": [
   "playground/kids.js"
  ],
  "Here is your world again: step {0}. Play on!": [
@@ -5203,6 +5221,11 @@
   "playground/kids.js"
  ],
  "Forget": [
+  "playground/garden-saves.js",
+  "playground/kids.html",
+  "playground/kids.js"
+ ],
+ "Forget…": [
   "playground/garden-saves.js",
   "playground/kids.html",
   "playground/kids.js"

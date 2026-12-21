@@ -127,3 +127,27 @@ test('a world is kept on the device only when the child asks, and never sent', (
   // a world file is opened on the device and checked before it is played
   assert.match(kids, /fromPaper\(JSON\.parse\(await file\.text\(\)\), KEYS\)/);
 });
+
+test('a kept world is never dropped to make room, and the list starts with the one last played', async () => {
+  const held = new Map();
+  const before = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+  Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: {
+    getItem: (key) => held.get(key) ?? null, setItem: (key, value) => held.set(key, value), removeItem: (key) => held.delete(key) } });
+  try {
+    const { keepWorld, keptWorlds, forgetWorld, MAX_KEPT } = await import('../playground/garden-saves.js');
+    const ids = Array.from({ length: MAX_KEPT }, (_, n) => keepWorld(null, { n }));
+    assert.equal(new Set(ids).size, MAX_KEPT);
+    assert.equal(keepWorld(null, { n: 'one more' }), null, 'no room: the child forgets one first');
+    assert.deepEqual(keptWorlds().map((k) => k.id), [...ids].reverse(), 'and all the others are still there');
+    assert.equal(keepWorld(ids[0], { n: 'played on' }), ids[0], 'a kept world can always be kept up to date');
+    assert.deepEqual(keptWorlds()[0], { id: ids[0], paper: { n: 'played on' } });
+    assert.equal(keptWorlds().length, MAX_KEPT);
+    forgetWorld(ids[0]);
+    assert.ok(keepWorld(null, { n: 'one more' }));
+    // the page says the same number in words
+    assert.equal(MAX_KEPT, 6);
+    assert.match(readFileSync(path.join(ROOT, 'playground', 'kids.js'), 'utf8'), /Six worlds fit on this device/);
+  } finally {
+    if (before) Object.defineProperty(globalThis, 'localStorage', before); else delete (/** @type {any} */ (globalThis)).localStorage;
+  }
+});

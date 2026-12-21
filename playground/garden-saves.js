@@ -4,7 +4,7 @@
 // "Forget" takes a world away; clearing the browser's data takes them all.
 
 const KEY = 'pip.garden.worlds';
-/** At most this many worlds on one device: the oldest kept goes first. */
+/** At most this many worlds on one device. When they are all taken, the garden asks the child to forget one first. */
 export const MAX_KEPT = 6;
 
 /** @typedef {{ id: string, paper: unknown }} Kept */
@@ -23,16 +23,21 @@ function write(list) {
 }
 
 /**
- * Keeps a world: a new one (no id) goes first in the list, a kept one is updated where it is.
+ * Keeps a world, first in the list: the list starts with the world last played.
  * @param {string | null} id @param {unknown} paper @returns {string | null} the world's id, or null when the device would not keep it
  */
 export function keepWorld(id, paper) {
   const list = keptWorlds();
   const at = id ? list.findIndex((k) => k.id === id) : -1;
-  if (at >= 0) { list[at] = { id: list[at].id, paper }; return write(list) ? list[at].id : null; }
+  if (at >= 0) {
+    const kept = { id: list[at].id, paper };
+    list.splice(at, 1);
+    return write([kept, ...list]) ? kept.id : null;
+  }
+  if (list.length >= MAX_KEPT) return null; // never drop a world the child kept
   const bytes = crypto.getRandomValues(new Uint8Array(8));
   const fresh = Array.from(bytes, (b) => 'abcdefghijkmnpqrstuvwxyz23456789'[b % 32]).join('');
-  return write([{ id: fresh, paper }, ...list].slice(0, MAX_KEPT)) ? fresh : null;
+  return write([{ id: fresh, paper }, ...list]) ? fresh : null;
 }
 
 /** @param {string} id */
