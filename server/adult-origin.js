@@ -20,7 +20,7 @@ export function separatePipSite(host) {
   return !!host && /(?:^|\.)malign\.(?:me|tech|io|shop)\.?(?::\d+)?$/i.test(host);
 }
 
-const privateRoutes = new Set(['account', 'app', 'human', 'session', 'players', 'player-ids', 'nickname', 'pip']);
+const privateRoutes = new Set(['account', 'app', 'human', 'session', 'players', 'player-ids', 'nickname', 'pip', 'chamber', 'scores']);
 const protectedWrites = new Set(['mosaics', 'dao', 'books']);
 
 // Keep foreign pages and misrouted youth hosts out before parsing data or

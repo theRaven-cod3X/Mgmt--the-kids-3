@@ -198,8 +198,11 @@ export function createFirestoreClient({ projectId, database = '(default)', appId
         throw Error('Invalid Firestore count response.');
       }
       const totals = rows.filter(row => row.result);
-      const n = totals[0]?.result?.aggregateFields?.total?.integerValue;
-      if (totals.length !== 1 || typeof n !== 'string' || !/^(?:0|[1-9]\d*)$/.test(n) || !Number.isSafeInteger(Number(n))) {
+      const fields = totals[0]?.result?.aggregateFields, total = fields?.total;
+      const n = total?.integerValue;
+      // A quorum must never use a partial, rounded or guessed total.
+      if (totals.length !== 1 || 'error' in totals[0] || !fields || Object.keys(fields).length !== 1 ||
+          !total || Object.keys(total).length !== 1 || typeof n !== 'string' || !/^(?:0|[1-9]\d*)$/.test(n) || !Number.isSafeInteger(Number(n))) {
         throw Error('Invalid Firestore profile count.');
       }
       return Number(n);
