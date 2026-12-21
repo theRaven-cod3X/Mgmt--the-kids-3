@@ -13,7 +13,9 @@ async function openLocal(browser, width, height, origin, home) {
   await page.route('**/*', route => {
     const request = route.request(), url = new URL(request.url());
     if (url.origin === origin && request.method() === 'GET' && /^\/(?:[\w.-]+\.(?:html|css|js|woff2|svg))?$/.test(url.pathname)) {
-      const file = join(__dirname, '..', 'playground', url.pathname.slice(1) || home);
+      // Games 8 to 12 come from the game's folder, as the garden and workshop hosts serve them (deploy/vps-setup.sh @arcade).
+      const name = url.pathname.slice(1) || home;
+      const file = join(__dirname, '..', /^arcade-(?:falling|beat|mail|comet|seed)\.(?:js|css)$/.test(name) ? 'public' : 'playground', name);
       if (existsSync(file)) return route.fulfill({ path: file });
     }
     errors.push('Unexpected request to ' + url.origin + url.pathname);

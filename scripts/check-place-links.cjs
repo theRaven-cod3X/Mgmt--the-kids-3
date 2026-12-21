@@ -22,6 +22,8 @@ function fixture(url) {
   const file = url.pathname.slice(1) || roots.get(host) || 'index.html';
   if (editions.has(host)) return join(__dirname, '../raven', file.endsWith('.html') ? editions.get(host) : 'common', file);
   if (!roots.has(host)) return;
+  // Games 8 to 12 come from the game's folder on the garden and workshop hosts (deploy/vps-setup.sh @arcade).
+  if (/^(?:www\.)?malign\.(?:me|tech)$/.test(host) && /^arcade-(?:falling|beat|mail|comet|seed)\.(?:js|css)$/.test(file)) return join(__dirname, '..', 'public', file);
   const dir = host === 'malign.io' ? 'crossroads'
     : host === 'shop.gameoflife.digital' && /^(?:catalogue\.(?:html|js)|dao-cover\.jpg)$/.test(file) ? 'shop-adults' : 'playground';
   return join(__dirname, '..', dir, file);
