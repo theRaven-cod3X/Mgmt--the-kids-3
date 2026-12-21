@@ -2,7 +2,7 @@
 // reports, API calls and unfamiliar URLs never use this worker's Cache Storage.
 /// <reference path="./types.d.ts" />
 const scope = /** @type {ServiceWorkerGlobalScope} */ (/** @type {unknown} */ (self));
-const CACHE = 'violet-night-v63';
+const CACHE = 'violet-night-v64';
 const SHELL = [
   './', 'index.html', 'boot.css', 'boot.js', 'arrival.js', 'ask-pip.js', 'ask-pip.css',
   'support.html', 'support-page.js', 'support.js', 'support-words.js', 'support-costs.js', 'support-data.js', 'support-gifts.js', 'support.css', 'coffee.svg',

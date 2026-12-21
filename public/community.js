@@ -3,6 +3,7 @@
 // and the proposal example. Once deploy/community-setup.sh has run and both answer, the same switch shows their doors here and in the
 // game. Pip asks for help here too.
 import { mountHelp } from './pip-help.js';
+import { api } from './api.js';
 import { COMMUNITY_OPEN, SITES } from './config.js';
 import { adultHelpLinks, setupViews } from './views.js';
 
@@ -26,9 +27,42 @@ export function communityDoors(box, open = COMMUNITY_OPEN) {
   );
 }
 
+// Shared game scores come from the game server, independently of the forum and wiki
+// switch, and only on the visitor's request. No session or player lookup.
+/** @param {HTMLButtonElement} button @param {HTMLElement} output */
+export function communityTotals(button, output) {
+  button.hidden = false;
+  button.addEventListener('click', async () => {
+    // Keep focus on the same button while waiting for the server.
+    if (button.getAttribute('aria-disabled') === 'true') return;
+    button.setAttribute('aria-disabled', 'true');
+    output.textContent = 'Loading shared games…';
+    try {
+      const { games, worldWins, pipWins } = await api.world();
+      if (!games) output.textContent = 'No shared scores yet.';
+      else {
+        const number = new Intl.NumberFormat('en');
+        const scores = make('dl', { className: 'community-tally' });
+        for (const [label, value] of Object.entries({ Games: games, 'Player wins': worldWins, 'Beep wins': pipWins })) {
+          scores.append(make('div', {}, [make('dt', { textContent: label }), make('dd', { textContent: number.format(value) })]));
+        }
+        output.replaceChildren(scores);
+      }
+      button.textContent = 'Refresh totals';
+    } catch {
+      output.textContent = 'Scores are unavailable. Check your connection and try again.';
+      button.textContent = 'Try again';
+    } finally {
+      button.removeAttribute('aria-disabled');
+    }
+  });
+}
+
 if (typeof document !== 'undefined') {
   const box = document.getElementById('doors');
   if (box) communityDoors(box);
+  const refresh = document.getElementById('community-refresh'), totals = document.getElementById('community-totals');
+  if (refresh instanceof HTMLButtonElement && totals) communityTotals(refresh, totals);
   setupViews();
   mountHelp({ audience: 'adults', links: adultHelpLinks(document.documentElement.classList.contains('slow')) });
 }

@@ -183,3 +183,13 @@ body.codes-body:has(#community) { padding-bottom: max(1.5rem, env(safe-area-inse
   html:not(.slow) #codes :is(#made:not([hidden]),.tag-shelf[open] fieldset) { animation: code-reveal .18s ease-out; }
   @keyframes code-reveal { from { opacity: .7; transform: translateY(4px); } }
 }
+
+/* Players vs Beep: the shared totals, read only when asked. */
+#community .community-score > div { display: grid; gap: .6rem; min-width: 0; justify-items: start; }
+#community .community-score h2, #community .community-score p { margin: 0; }
+#community #community-totals { justify-self: stretch; }
+#community .community-score .btn { min-height: 44px; }
+.community-tally { display: grid; grid-template-columns: repeat(auto-fit, minmax(5.5rem, 1fr)); gap: .5rem; margin: 0; width: 100%; }
+.community-tally div { background: var(--sand); border-radius: .8rem; padding: .5rem .7rem; min-width: 0; }
+.community-tally dt { font-size: .85rem; color: var(--soft); }
+.community-tally dd { margin: 0; font: 800 clamp(1.1rem, 4vw, 1.35rem)/1.2 Nunito, system-ui, sans-serif; font-variant-numeric: tabular-nums; white-space: nowrap; }
