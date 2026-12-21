@@ -77,7 +77,7 @@ body.vn-xmas .five-stops > :nth-child(5) { background: #2D513B; color: #E58AA8; 
   body.vn-xmas .yg-card:hover { background: #2D513B; }
 }
 body.vn-xmas .cover { background: #A4CDB4 url("book-covers.webp") no-repeat calc(var(--c) * 20%) calc(var(--r) * 20%) / 600% 600%; }
-body.vn-xmas .window-read a::after { background: #FFCC73; color: #CDE6D7; }
+body.vn-xmas .window-read .book-open { background: #FFCC73; color: #CDE6D7; }
 body.vn-xmas .window-read a:is(:hover, :focus-visible) { background: #2D513B; }
 body.vn-xmas .window-card .activity-art { background: #2D513B; }
 @media (min-width: 56rem) {
@@ -88,8 +88,10 @@ body.vn-xmas .book-cover.typeset span { border-bottom: 2px solid #9B742788; }
 body.vn-xmas .book-kind { background: #2D513B; color: #EBCCA3; }
 body.vn-xmas .book-kind.kind-free { background: #2A4A37; color: #A6E8BF; }
 body.vn-xmas .book-kind.kind-inside { background: #2B5B3E; color: #A3CCB3; }
-body.vn-xmas .feature-words::after { background: #FFCC73; color: #CDE6D7; }
+body.vn-xmas .feature-words .book-open { background: #FFCC73; color: #CDE6D7; }
 body.vn-xmas .shop-feature:is(:hover, :focus-visible) { background: #2D513B; }
+body.vn-xmas .book-tongue { background: #2A4A37; color: #A6E8BF; }
+body.vn-xmas .shelf-jumps a:is(:hover, :focus-visible) { background: #2D513B; }
 
 /* from pip-riddle.css */
 body.vn-xmas .riddle-choices [aria-pressed="true"] { background: #2D513B; }
@@ -137,7 +139,12 @@ body.vn-xmas .board { background: #2E6146; }
 body.vn-xmas :is(.btn[aria-pressed="true"], .map a[aria-current="page"], .station[aria-pressed="true"]) { background: #9AD9B4; color: #0E2A1D; }
 body.vn-xmas .station[aria-pressed="true"] .station-pip { color: #0E2A1D; }
 body.vn-xmas .book-list .book-entry .book-ways a.book-read { color: #0F1B3D; }
-body.vn-xmas :is(.window-read a, .feature-words)::after { color: #0F1B3D; }
+body.vn-xmas :is(.window-read, .feature-words) .book-open { color: #0F1B3D; }
+/* A book's cover is the same picture in every look. */
+body.vn-xmas .book-cover { background: linear-gradient(90deg, #0003 0 6px, transparent 6px), var(--cover); }
+body.vn-xmas .book-cover.wide { background: none; }
+body.vn-xmas .free-list .book-cover:has(img) { background: #0F1B3D; }
+body.vn-xmas .book-cover.typeset span { border-bottom-color: #FFF8EA88; }
 body.vn-xmas .book b { color: #1E2A44; }
 body.vn-xmas .four-stops > :nth-child(4) { color: #E5D6FA; }
 body.vn-xmas .five-stops > :nth-child(5) { color: #F4B8CC; }

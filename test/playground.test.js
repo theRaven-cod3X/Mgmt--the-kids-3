@@ -171,6 +171,15 @@ test('a checkout under the previous unrestricted playground root cannot publish 
   }
 });
 
+test('the Little Book is offered in exactly the languages the books page has, each with a cover', async () => {
+  const { BOOK_LANGUAGES } = await import('../playground/life-toy.js');
+  const books = readFileSync(path.join(ROOT, 'playground', 'pip-books.html'), 'utf8');
+  const listed = [...books.matchAll(/<span class="cover cover-([A-Z]{2})" aria-hidden="true"><\/span><b>[A-Z]{2}<\/b> <span lang="([a-z]{2})"/g)];
+  assert.deepEqual(listed.map((m) => m[2]), [...BOOK_LANGUAGES]);
+  const css = readFileSync(path.join(ROOT, 'playground', 'playground.css'), 'utf8');
+  for (const [, cover, code] of listed) { assert.equal(cover, code.toUpperCase()); assert.ok(css.includes(`.cover-${cover} {`), cover); }
+});
+
 test('the adult shop’s catalogue and print costs match the game', async () => {
   const source = readFileSync(path.join(ROOT, 'shop-adults', 'catalogue.js'), 'utf8');
   const { BOOKS } = await import('../public/config.js');

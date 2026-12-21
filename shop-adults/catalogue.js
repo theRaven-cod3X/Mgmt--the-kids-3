@@ -51,8 +51,8 @@ const WAYS = {
   'pip-little': { kind: 'free', label: 'Free PDF · 32 languages', href: LITTLE_BOOKS + '#book-shelf', note: 'Free for everyone, 2 to 3 MB a language. No account, no wallet.' },
   dao: { kind: 'free', label: 'Free PDF', href: 'https://gameoflife.digital/dao/the-dao-book.pdf', note: 'Free for everyone. No account, no wallet.' },
   little: { kind: 'free', label: 'Read inside the game', href: 'https://gameoflife.digital/#manual', note: 'Opens the manual in the game. Nothing to download.' },
-  'pip-christmas': { kind: 'inside', label: 'Read it in The Little Book of Pip', href: LITTLE_BOOKS, note: 'The Little Book of Pip gathers Pip’s Christmas book. Free, in 32 languages.' },
-  'pip-omega': { kind: 'inside', label: 'Read it in The Little Book of Pip', href: LITTLE_BOOKS, note: 'The Little Book of Pip gathers Pip Omega. Free, in 32 languages.' },
+  'pip-christmas': { kind: 'inside', label: 'Read it in The Little Book of Pip', href: LITTLE_BOOKS, note: 'The Little Book of Pip includes this one. Free, in 32 languages.' },
+  'pip-omega': { kind: 'inside', label: 'Read it in The Little Book of Pip', href: LITTLE_BOOKS, note: 'The Little Book of Pip includes this one. Free, in 32 languages.' },
 };
 /** @param {string} key */
 const wayOf = key => WAYS[key] || { kind: /** @type {const} */ ('code'), label: 'Open with an access code', href: `https://gameoflife.digital/books.html#${key}`,
@@ -110,12 +110,17 @@ for (const [key, shelf] of Object.entries(SHELVES)) {
   const item = Object.assign(document.createElement('li'), { className: 'shelf-group' });
   const list = Object.assign(document.createElement('ul'), { className: 'book-shelf-list' });
   for (const b of titles) list.append(entry(b, false));
-  const heading = Object.assign(document.createElement('h3'), { className: 'book-shelf' });
+  const heading = Object.assign(document.createElement('h3'), { className: 'book-shelf', id: `shelf-${key}`, tabIndex: -1 });
   const mark = Object.assign(document.createElement('span'), { textContent: shelf.mark + ' ' });
   mark.setAttribute('aria-hidden', 'true');
   heading.append(mark, shelf.label);
   item.append(heading, list);
   $('book-list').append(item);
+  // A way straight to this shelf, with how many titles stand on it.
+  const jump = Object.assign(document.createElement('a'), { href: `#shelf-${key}` });
+  jump.append(mark.cloneNode(true), Object.assign(document.createElement('span'), { textContent: shelf.label }), ' ',
+    Object.assign(document.createElement('span'), { className: 'shelf-count', textContent: `(${titles.length})` }));
+  $('shelf-jumps').append(jump);
 }
 // The larger layout stays with the reader when opening a title or returning to the game.
 const larger = new URLSearchParams(location.search).get('slow') === '1';

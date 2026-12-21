@@ -4725,6 +4725,134 @@
  "My drawing says it all.": [
   "playground/ideas.js"
  ],
+ "Free for everyone: Pip’s little books": [
+  "playground/shop.html"
+ ],
+ "Stories, games, songs and colouring, in 32 languages, and a joke book for cats and dogs. Read them out loud, together.": [
+  "playground/shop.html"
+ ],
+ "Open the books": [
+  "playground/shop.html",
+  "playground/ideas.html"
+ ],
+ "Draw an idea for Pip": [
+  "playground/ideas.html"
+ ],
+ "Pick an animal sticker, draw your idea and save the card. It stays on this device.": [
+  "playground/ideas.html"
+ ],
+ "Read Pip’s little book": [
+  "playground/ideas.html"
+ ],
+ "Stories, games, songs and colouring. Free, in 32 languages. Ask a grown-up before you download it.": [
+  "playground/ideas.html"
+ ],
+ "Design a postcard": [
+  "playground/ideas.js"
+ ],
+ "Draw a pixel design, add a short message and save the card. It stays on this device.": [
+  "playground/ideas.js"
+ ],
+ "Stories, games and songs, with a chapter of big questions for teens. Free, in 32 languages.": [
+  "playground/ideas.js"
+ ],
+ "Pip’s little books in 32 languages": [
+  "crossroads/shell.js",
+  "playground/shell.js"
+ ],
+ "Every title, with a cover, a few words and one clear way to read it. A reading room for adults, 18 and over.": [
+  "shop-adults/catalogue.html"
+ ],
+ "Free to read now": [
+  "shop-adults/catalogue.html"
+ ],
+ "All the books": [
+  "shop-adults/catalogue.html"
+ ],
+ "No account and no wallet. Open one and start reading.": [
+  "shop-adults/catalogue.html"
+ ],
+ "The game’s own manual: how to play Conway’s Game of Life the way this game does, and the idea behind it.": [
+  "shop-adults/catalogue.js"
+ ],
+ "Free to read": [
+  "shop-adults/catalogue.js"
+ ],
+ "Opens the manual in the game. Nothing to download.": [
+  "shop-adults/catalogue.js"
+ ],
+ "The Charter, the dukát and the chain in one book. Once every seat of the Senate is filled, the Assembly votes on each new edition.": [
+  "shop-adults/catalogue.js"
+ ],
+ "Free PDF": [
+  "shop-adults/catalogue.js"
+ ],
+ "Free for everyone. No account, no wallet.": [
+  "shop-adults/catalogue.js"
+ ],
+ "All of Pip’s little books in one: playing, being brave, and the big things: growing, changing, saying goodbye. Read it out loud, together.": [
+  "shop-adults/catalogue.js"
+ ],
+ "Free PDF · 32 languages": [
+  "shop-adults/catalogue.js"
+ ],
+ "Free for everyone, 2 to 3 MB a language. No account, no wallet.": [
+  "shop-adults/catalogue.js"
+ ],
+ "Shelf by shelf. Each title also has its own page in": [
+  "shop-adults/catalogue.html"
+ ],
+ "the book collection": [
+  "shop-adults/catalogue.html"
+ ],
+ "The first of the muses’ books carries Gaia’s name. In the DAO’s Charter she is the patron of the Senate’s seat for Earth, climate and environment.": [
+  "shop-adults/catalogue.js"
+ ],
+ "Open with an access code": [
+  "shop-adults/catalogue.js"
+ ],
+ "Each title has its own access code. The books page says whether a copy is ready.": [
+  "shop-adults/catalogue.js"
+ ],
+ "The second book that carries Gaia’s name, the muse of Earth.": [
+  "shop-adults/catalogue.js"
+ ],
+ "Its own code, or the answer to its puzzle on the books page.": [
+  "shop-adults/catalogue.js"
+ ],
+ "The handbook to Book III. It carries the name of Tayo, the author’s childhood friend.": [
+  "shop-adults/catalogue.js"
+ ],
+ "Pip’s Christmas picture book, which shows children that an AI is nothing to be afraid of.": [
+  "shop-adults/catalogue.js"
+ ],
+ "Free inside another book": [
+  "shop-adults/catalogue.js"
+ ],
+ "Read it in The Little Book of Pip": [
+  "shop-adults/catalogue.js"
+ ],
+ "The Little Book of Pip includes this one. Free, in 32 languages.": [
+  "shop-adults/catalogue.js"
+ ],
+ "A short book from project P.": [
+  "shop-adults/catalogue.js"
+ ],
+ "One thank-you, said in many of the world’s languages. From project P.": [
+  "shop-adults/catalogue.js"
+ ],
+ "Maya’s third book: crypto, and the promises people keep to each other.": [
+  "shop-adults/catalogue.js"
+ ],
+ "The technical companion to Maya’s Book III, for readers who want every detail.": [
+  "shop-adults/catalogue.js"
+ ],
+ "Kniha kníh is Slovak for “the book of books”: a short book from project P.": [
+  "shop-adults/catalogue.js"
+ ],
+ "A short book from project P, with a recipe for peace.": [
+  "shop-adults/catalogue.js"
+ ],
  "Made in Pip’s idea box": [
   "playground/ideas.js"
  ],

@@ -269,7 +269,12 @@ body.vn-night .station[aria-pressed="true"] .station-pip { color: #0F1B3D; }
 body.vn-night .book b { color: #1E2A44; }
 body.vn-night .welcome-arrow { color: #6FD49A; }
 body.vn-night .book-list .book-entry .book-ways a.book-read { color: #0F1B3D; }
-body.vn-night :is(.window-read a, .feature-words)::after { color: #0F1B3D; }
+body.vn-night :is(.window-read, .feature-words) .book-open { color: #0F1B3D; }
+/* A book's cover is the same picture in every look. */
+body.vn-night .book-cover { background: linear-gradient(90deg, #0003 0 6px, transparent 6px), var(--cover); }
+body.vn-night .book-cover.wide { background: none; }
+body.vn-night .free-list .book-cover:has(img) { background: #0F1B3D; }
+body.vn-night .book-cover.typeset span { border-bottom-color: #FFF8EA88; }
 `;
 
 // Christmas: the shell's top bar and the snow, the same on every site.
@@ -316,7 +321,12 @@ body.vn-xmas .board { background: #2E6146; }
 body.vn-xmas :is(.btn[aria-pressed="true"], .map a[aria-current="page"], .station[aria-pressed="true"]) { background: #9AD9B4; color: #0E2A1D; }
 body.vn-xmas .station[aria-pressed="true"] .station-pip { color: #0E2A1D; }
 body.vn-xmas .book-list .book-entry .book-ways a.book-read { color: #0F1B3D; }
-body.vn-xmas :is(.window-read a, .feature-words)::after { color: #0F1B3D; }
+body.vn-xmas :is(.window-read, .feature-words) .book-open { color: #0F1B3D; }
+/* A book's cover is the same picture in every look. */
+body.vn-xmas .book-cover { background: linear-gradient(90deg, #0003 0 6px, transparent 6px), var(--cover); }
+body.vn-xmas .book-cover.wide { background: none; }
+body.vn-xmas .free-list .book-cover:has(img) { background: #0F1B3D; }
+body.vn-xmas .book-cover.typeset span { border-bottom-color: #FFF8EA88; }
 body.vn-xmas .book b { color: #1E2A44; }
 body.vn-xmas .four-stops > :nth-child(4) { color: #E5D6FA; }
 body.vn-xmas .five-stops > :nth-child(5) { color: #F4B8CC; }
@@ -368,6 +378,8 @@ export function build(site) {
   // (class="..." in a page or script) is written both ways, unless the site styles it as an element of its own
   // (the home page's .journey list), which keeps it a descendant only.
   const files = readdirSync(root + dir).filter((f) => /\.(html|js)$/.test(f)).map((f) => read(`${dir}/${f}`));
+  // The adults' bookshop is a page of its own folder but wears the playground's stylesheets.
+  if (dir === 'playground') files.push(read('shop-adults/catalogue.html'));
   const css = site.files.map((f) => read(`${dir}/${f}`)).join('\n');
   const onBody = new Set(files.flatMap((t) => (t.match(/<body class="([^"]*)"/)?.[1] ?? '').split(/\s+/).filter(Boolean)));
   const elsewhere = files.map((t) => t.replace(/<body class="[^"]*"/, '')).join('\n');

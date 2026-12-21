@@ -77,7 +77,7 @@ body.vn-night .five-stops > :nth-child(5) { background: #22305C; color: #E58AA8;
   body.vn-night .yg-card:hover { background: #22305C; }
 }
 body.vn-night .cover { background: #8FA3E2 url("book-covers.webp") no-repeat calc(var(--c) * 20%) calc(var(--r) * 20%) / 600% 600%; }
-body.vn-night .window-read a::after { background: #FFCC73; color: #C1CDF2; }
+body.vn-night .window-read .book-open { background: #FFCC73; color: #C1CDF2; }
 body.vn-night .window-read a:is(:hover, :focus-visible) { background: #22305C; }
 body.vn-night .window-card .activity-art { background: #22305C; }
 @media (min-width: 56rem) {
@@ -88,8 +88,10 @@ body.vn-night .book-cover.typeset span { border-bottom: 2px solid #9B742788; }
 body.vn-night .book-kind { background: #22305C; color: #EBCCA3; }
 body.vn-night .book-kind.kind-free { background: #204754; color: #A6E8BF; }
 body.vn-night .book-kind.kind-inside { background: #1D3569; color: #8FAEE0; }
-body.vn-night .feature-words::after { background: #FFCC73; color: #C1CDF2; }
+body.vn-night .feature-words .book-open { background: #FFCC73; color: #C1CDF2; }
 body.vn-night .shop-feature:is(:hover, :focus-visible) { background: #22305C; }
+body.vn-night .book-tongue { background: #204754; color: #A6E8BF; }
+body.vn-night .shelf-jumps a:is(:hover, :focus-visible) { background: #22305C; }
 
 /* from pip-riddle.css */
 body.vn-night .riddle-choices [aria-pressed="true"] { background: #22305C; }
@@ -139,4 +141,9 @@ body.vn-night .station[aria-pressed="true"] .station-pip { color: #0F1B3D; }
 body.vn-night .book b { color: #1E2A44; }
 body.vn-night .welcome-arrow { color: #6FD49A; }
 body.vn-night .book-list .book-entry .book-ways a.book-read { color: #0F1B3D; }
-body.vn-night :is(.window-read a, .feature-words)::after { color: #0F1B3D; }
+body.vn-night :is(.window-read, .feature-words) .book-open { color: #0F1B3D; }
+/* A book's cover is the same picture in every look. */
+body.vn-night .book-cover { background: linear-gradient(90deg, #0003 0 6px, transparent 6px), var(--cover); }
+body.vn-night .book-cover.wide { background: none; }
+body.vn-night .free-list .book-cover:has(img) { background: #0F1B3D; }
+body.vn-night .book-cover.typeset span { border-bottom-color: #FFF8EA88; }
