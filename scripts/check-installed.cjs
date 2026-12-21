@@ -53,7 +53,7 @@ async function run() {
       await offline.locator('.scene-back').click();
     }
     await offline.locator('.brand').click();
-    await offline.locator('.guides a[href="#credits"]').click();
+    await offline.locator('.guides-more a[href="#credits"]').click();
     await offline.locator('.film-game').click();
     await offline.locator('.lm-star').first().click();
     await offline.locator('.scene-back').click();
