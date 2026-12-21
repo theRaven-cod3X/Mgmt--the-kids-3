@@ -250,3 +250,8 @@ an invalid or mismatched count withholds totals. A failed file reads only `proof
 cast reply offers only "Check vote status". Errors are `role=alert` next to their own retry, which is never moved, so
 focus stays; focus the player moved elsewhere is left alone. `countEvidence` and `reviewEnds` are view-local stand-ins
 for the shared helpers Antigravity owns: replace them when `public/pilot-data.js` exports them. No push or deploy.
+Follow-up (same day): the consent review groups the wallet (full, wrapping, never cropped), the exact answer and the
+whole statement (`.ballot-review`, role=group); it always starts unchecked with signing disabled, Cancel returns to the
+advisory heading. `fit()` shows the whole group when it fits, pairs wallet and answer on one row only if that makes it
+fit, and otherwise scrolls so the answer, checkbox and statement are in view. New lines: "Advisory only…" and, only for a
+receipt found in a verified count, "Your receipt appears in this round…".

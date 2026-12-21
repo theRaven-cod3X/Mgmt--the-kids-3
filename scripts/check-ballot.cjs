@@ -76,9 +76,17 @@ async function check(browser,width) {
     const review=async()=>{
       await summary.click();
       await button('Abstain').click();
+      // Choosing only opens the review: unchecked, signing disabled, focus on the consent box,
+      // with the wallet, the exact answer and the whole statement in one group.
       assert.equal(await button('Sign and submit').isDisabled(),true);
+      const group=box.getByRole('group');
+      assert.equal(await box.getByRole('checkbox').isChecked(),false);
+      assert.equal(await box.getByRole('checkbox').evaluate(e=>e===document.activeElement),true);
+      const text=await group.innerText();
+      for (const part of [member.address,'Review vote · Abstain','until 30 days after closing']) assert.ok(text.includes(part),part);
+      assert.ok((await box.innerText()).includes('cannot move funds, release software or change the Charter'));
       await box.getByRole('checkbox').check();
-      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+      assert.deepEqual(await page.evaluate(()=>{const w=innerWidth;return document.documentElement.scrollWidth<=w?[]:[...document.querySelectorAll("*")].filter(e=>e.getBoundingClientRect().right>w+0.5).map(e=>e.tagName+"."+e.className+" "+Math.round(e.getBoundingClientRect().right)).slice(0,6);}),[]);
     };
     await summary.click();
     await box.getByText('Voting has not started.').waitFor();
@@ -91,6 +99,7 @@ async function check(browser,width) {
     await button('Sign and submit').click();
     await page.waitForFunction(()=>!!window.release);
     await button('Cancel').click();
+    assert.equal(await summary.evaluate(e=>e===document.activeElement),true);
     await page.evaluate(()=>{window.released=true;window.release();});
     await review();
     assert.equal(casts,0);
@@ -139,6 +148,7 @@ async function check(browser,width) {
     await count.click();
     await box.locator('.ballot-counts').waitFor();
     assert.deepEqual([reads.status-mark.status,reads.results-mark.results],[0,1]);
+    assert.ok((await box.innerText()).includes('Your receipt appears in this round.'));
     assert.equal(await button('Sign and submit').count(),0);
     // A2: the private file fails. Totals and the recorded vote stay; only the proof is read again.
     proofDown=true;

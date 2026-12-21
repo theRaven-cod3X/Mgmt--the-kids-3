@@ -28,6 +28,8 @@ export const BALLOT_WORDS = {
   countCheck: 'Check public count',
   fileFailed: 'The receipt file pip-ballot.json could not be downloaded. Your recorded vote is not affected.',
   fileAgain: 'Retry download',
+  advisory: 'Advisory only. The result is advice to the DAO: it cannot move funds, release software or change the Charter.',
+  included: 'Your receipt appears in this round. Inclusion alone does not authorize any action or certify the election.',
 };
 // The private review ends 30 days after closing. The journal's clock decides; this date grants no access.
 const REVIEW_MS = 30 * 24 * 3600_000;
@@ -82,6 +84,32 @@ const hadFocus = element => {
 };
 /** Keep the focused control and its message fully between the game's bars. @param {Element} area */
 const reveal = area => area.scrollIntoView({block:'nearest', inline:'nearest'});
+/** @param {Element} element @returns {Element | null} the nearest ancestor that scrolls vertically */
+function scroller(element) {
+  for (let node = element.parentElement; node; node = node.parentElement) {
+    const {overflowY} = getComputedStyle(node);
+    if ((overflowY === 'auto' || overflowY === 'scroll') && node.scrollHeight > node.clientHeight) return node;
+  }
+  return null;
+}
+/** Show the whole group when it fits. Otherwise start at the anchor, so the answer, the checkbox and the full
+ * statement are in view; the wallet stays one scroll up and the buttons one scroll down.
+ * @param {Element} group @param {Element} anchor */
+function fit(group, anchor) {
+  const box = scroller(group);
+  const area = box?.getBoundingClientRect() ?? {top:0, bottom:innerHeight};
+  const room = area.bottom - area.top;
+  // Pair the wallet with the answer only if that makes everything fit; otherwise keep them stacked.
+  if (group.getBoundingClientRect().height > room) {
+    group.classList.add('paired');
+    if (group.getBoundingClientRect().height > room) group.classList.remove('paired');
+  }
+  const g = group.getBoundingClientRect();
+  const edge = Math.max(0, Math.min(6, (room - g.height) / 2));
+  const delta = g.height > room ? anchor.getBoundingClientRect().top - area.top - 2 :
+    g.top < area.top + edge ? g.top - area.top - edge : g.bottom > area.bottom - edge ? g.bottom - area.bottom + edge : 0;
+  if (delta) (box || document.scrollingElement)?.scrollBy({top:delta});
+}
 
 /** @param {{ address:string, session:string, provider:string, expires:number, signal:AbortSignal,
  * active:()=>boolean, login:()=>void }} options */
@@ -184,11 +212,13 @@ export function ballotView({ address, session, provider, expires, signal, active
     expire(Date.parse(p.closesAt), visit);
     const choose = el('div', {class:'actions'});
     const action = el('div', {class:'ballot-action'});
-    main.append(line(plain(w.terms), 'hint'), choose, action);
+    main.append(line(plain(w.advisory), 'dao-facts ballot-advisory'), line(plain(w.terms), 'hint'), choose, action);
     for (const choice of choices) choose.append(button(label(choice), () => {
       if (!current(visit)) return;
-      choose.replaceChildren(line(plain(w.review) + ' · ' + label(choice), 'dao-facts'));
+      // Choosing only opens the review. A fresh review always starts unchecked, with signing disabled.
+      choose.replaceChildren();
       const consent = /** @type {HTMLInputElement} */ (el('input', {type:'checkbox', autocomplete:'off'}));
+      consent.checked = false;
       const submit = button(plain(w.submit), async () => {
         if (!consent.checked || consent.disabled || !current(visit)) return;
         consent.disabled = true;
@@ -213,10 +243,18 @@ export function ballotView({ address, session, provider, expires, signal, active
       }, 'primary');
       submit.setAttribute('disabled', '');
       consent.addEventListener('change', () => submit.toggleAttribute('disabled', !consent.checked));
-      action.replaceChildren(el('bdi', {dir:'ltr', class:'dao-address', text:address}),
-        el('label', {class:'ballot-consent'}, [consent, plain(w.consent)]),
-        el('div', {class:'actions'}, [submit, button(plain('Cancel'), cancel)]));
-      consent.focus();
+      const answer = line(plain(w.review) + ' · ' + label(choice), 'dao-facts ballot-answer');
+      // The wallet, the exact answer and the whole disclosure stay together, in reading order.
+      const review = el('div', {class:'ballot-review', role:'group', 'aria-label':plain(w.review)}, [
+        el('div', {class:'ballot-pick'}, [
+          el('p', {class:'ballot-wallet'}, [el('span', {class:'small soft', text:plain('Wallet') + ' '}),
+            el('bdi', {dir:'ltr', class:'dao-address', text:address})]),
+          answer]),
+        el('label', {class:'ballot-consent'}, [consent, el('span', {text:plain(w.consent)})]),
+      ]);
+      action.replaceChildren(review, el('div', {class:'actions'}, [submit, button(plain('Cancel'), cancel)]));
+      consent.focus({preventScroll:true});
+      fit(review, answer);
     }));
   }
 
@@ -234,11 +272,11 @@ export function ballotView({ address, session, provider, expires, signal, active
       if (busy || !current(visit)) return;
       busy = true;
       trigger?.setAttribute('aria-disabled', 'true');
-      /** @type {'failed'|'absent'|'mismatch'|'published'} */
+      /** @type {'failed'|'absent'|'mismatch'|'published'|'included'} */
       let outcome = 'failed';
       try {
         const evidence = countEvidence(await api.ballotResults(), {proposal:p, totals, receipt}, Date.now());
-        outcome = evidence === 'published' || evidence === 'included' ? 'published' : evidence === 'early' ? 'absent' : 'mismatch';
+        outcome = evidence === 'published' || evidence === 'included' ? evidence : evidence === 'early' ? 'absent' : 'mismatch';
       } catch (error) {
         outcome = /** @type {import('./api.js').ApiError} */ (error)?.status === 404 ? 'absent' : 'failed';
       } finally {
@@ -255,11 +293,12 @@ export function ballotView({ address, session, provider, expires, signal, active
         return;
       }
       const number = new Intl.NumberFormat(baseLanguage());
-      const shown = outcome === 'published' ?
+      const shown = outcome === 'published' || outcome === 'included' ?
         el('div', {class:'ballot-counts', tabindex:'-1'}, choices.map(k => el('span', {text:label(k) + ' · ' + number.format(totals[k])}))) :
         el('p', {role:'status', class:'ballot-note', tabindex:'-1',
           text:plain(outcome === 'absent' ? w.countAbsent : w.countMismatch)});
-      slot.replaceChildren(shown);
+      // Only a matching receipt in a verified count says so. It certifies nothing beyond that.
+      slot.replaceChildren(shown, ...(outcome === 'included' ? [line(plain(w.included), 'soft small ballot-included')] : []));
       if (focused) { shown.focus(); reveal(shown); }
     }
     if (now) check();
