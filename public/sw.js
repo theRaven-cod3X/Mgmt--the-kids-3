@@ -2,7 +2,7 @@
 // reports, API calls and unfamiliar URLs never use this worker's Cache Storage.
 /// <reference path="./types.d.ts" />
 const scope = /** @type {ServiceWorkerGlobalScope} */ (/** @type {unknown} */ (self));
-const CACHE = 'violet-night-v74';
+const CACHE = 'violet-night-v75';
 const SHELL = [
   // The real first screen of each game on the shelf cards.
   'game-stars.webp', 'game-rocket.webp', 'game-flight.webp', 'game-ai.webp', 'game-music.webp', 'game-family.webp', 'game-pairs.webp', 'game-falling.webp', 'game-beat.webp', 'game-mail.webp', 'game-comet.webp', 'game-seed.webp', 'game-flappy.webp', 'game-zodiac.webp',
@@ -27,7 +27,7 @@ const SHELL = [
   'app.js', 'app-bridge.js', 'api.js', 'fair-play.js', 'bech32.js', 'book.js', 'config.js', 'faces.js', 'gate.js', 'handle.js',
   'i18n.js', 'inbox.js', 'security.js', 'life.js', 'nickname.js', 'pip-chat.js', 'pip-the-bot.js', 'pip-proof.js', 'pip-lines.js', 'platform.js',
   'scenes.js', 'snakes.js', 'sound.js', 'store.js', 'popups.js', 'handbook.js', 'wallet.js', 'wallet-quiz.js', 'zoomboard.js',
-  'invite.js', 'invite-code.js', 'invite-qr.js', 'invite-words.js', 'people.css', 'qr.js', 'tags.js', 'traits.js', 'reports.js', 'stations.js', 'sticker-book.js', 'season.js', 'codes.html', 'codes.css',
+  'invite.js', 'invite-code.js', 'invite-qr.js', 'invite-words.js', 'duel.js', 'duel-words.js', 'people.css', 'qr.js', 'tags.js', 'traits.js', 'reports.js', 'stations.js', 'sticker-book.js', 'season.js', 'codes.html', 'codes.css',
   'codes.js', 'books.html', 'books.js', 'book-quiz.js', 'dao-book.js', 'book-words.js', 'book-shelf.css', 'pip-help.js', 'pip-help.css', 'wolf.svg', 'community.html', 'community.js',
   // A first visit may be a deep link (#seats, ?slow=0#rooms). Save both public versions
   // on install so a fragment or private URL never needs to become a cached response.

@@ -3,6 +3,7 @@
 import { el } from './elements.js';
 import { t } from './i18n.js';
 import { AI_NAME, SITES } from './config.js';
+import { PIP_NAME } from './duel.js';
 import { filmArt } from './film-art.js';
 import { sketch } from './scenes.js';
 import { handbookText } from './handbook.js';
@@ -37,7 +38,7 @@ export function homePanel(actions) {
       el('p', { class: returning ? 'home-again' : 'home-kicker', text: returning ? t('Welcome back') : t('Pip the Bot is coming.') }),
       el('h1', { class: 'title', text: t('PIP the Bot LLM') }),
       el('p', { class: 'tagline', text: t('The Game of Life') }),
-      el('p', { class: 'home-hello', text: t('Draw a world. Predict its future. Can you outsmart {ai}?', { ai: AI_NAME }) }),
+      el('p', { class: 'home-hello', text: t('Draw a world. Predict its future. Can you outsmart {ai}?', { ai: PIP_NAME }) }),
       start,
     ]),
     el('div', { class: 'home-caption tw:flex tw:flex-wrap tw:items-center' }, [

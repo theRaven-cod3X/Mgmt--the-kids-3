@@ -324,3 +324,7 @@ privacy* fails, because the old tip is gone from the checkout; the next ordinary
 - Only the signed-in player's own facts are shown, on their own screens. The front door and *Who is playing?* stay without
   scores, because several people can share a device. No streaks and no reminders: *Daily challenge* only names the shared board.
 - Pages people share have a canonical address and a link preview in their head; `scripts/site.mjs` moves those too.
+## The match against Pip (21 Dec 2026)
+- The owner asked for Pip as an antagonist who draws on the board. `public/duel.js` holds his moves, prophecy and points (pure, tested); `game.foe` in app.js is his side while playing; `duel-words.js` has the sentences. Colour 4 is Pip.
+- A record carries `versus: true` (so share, jury, export, stations and scores leave it alone, as for games against a human) and `foe` (his squares, prophecy, the block style, who won). Making these matches shareable needs the server, ledger and replay checks to know his squares first.
+- Beep is still there as the second card, for games that can be shared.
