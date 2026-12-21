@@ -12,6 +12,8 @@ import { keptWorlds, keepWorld, forgetWorld } from './garden-saves.js';
 import { GARDEN_DEMO, cellsFrom, nextGeneration, miniBoard } from './welcome.js';
 /** @typedef {ReturnType<typeof newWorld>} World a world, as world.js makes it */
 import { createGardenBoard, COLOURS, COLOUR_NAMES } from './garden-board.js';
+// The picture's words in the page's language, when the shell has them (shell.js pipSay); English otherwise.
+const say = (/** @type {string} */ text) => /** @type {{ pipSay?: (t: string) => string }} */ (globalThis).pipSay?.(text) ?? text;
 
 const $ = (/** @type {string} */ id) => /** @type {HTMLElement} */ (document.getElementById(id));
 $('pip').innerHTML = PIP;
@@ -339,9 +341,11 @@ opener.addEventListener('change', async () => {
 $('save-picture').addEventListener('click', () => {
   const canvas = Object.assign(document.createElement('canvas'), { width: 1000, height: 640 });
   const g = /** @type {CanvasRenderingContext2D} */ (canvas.getContext('2d'));
+  // The picture keeps its left-to-right layout when the page is in Arabic, Hebrew, Persian or Urdu.
+  g.direction = 'ltr';
   g.fillStyle = '#F4F1E6'; g.fillRect(0, 0, canvas.width, canvas.height);
   g.strokeStyle = '#1E2A44'; g.lineWidth = 10; g.strokeRect(5, 5, canvas.width - 10, canvas.height - 10);
-  g.fillStyle = '#0F1B3D'; g.font = '600 56px Fredoka, ui-rounded, sans-serif'; g.fillText('My garden', 50, 96);
+  g.fillStyle = '#0F1B3D'; g.font = '600 56px Fredoka, ui-rounded, sans-serif'; g.fillText(say('My garden'), 50, 96);
   // the world, on the left
   const box = 420, x0 = 50, y0 = 150;
   g.fillStyle = '#1E2A44'; g.fillRect(x0 - 8, y0 - 8, box + 16, box + 16);
@@ -354,7 +358,7 @@ $('save-picture').addEventListener('click', () => {
     else { g.beginPath(); g.arc(cx, cy, 46, 0, Math.PI * 2); g.setLineDash([8, 8]); g.lineWidth = 3; g.strokeStyle = '#9AA0B8'; g.stroke(); g.setLineDash([]); }
   });
   g.font = '700 26px Nunito, ui-rounded, sans-serif'; g.fillStyle = '#44507A';
-  g.fillText(`Pip’s garden · malign.me · step ${world.stage + 1}, ${world.size} by ${world.size}${year ? ` · the Year of the ${year.sign}` : ''}`, 50, 610);
+  g.fillText(say(`Pip’s garden · malign.me · step ${world.stage + 1}, ${world.size} by ${world.size}${year ? ` · the Year of the ${year.sign}` : ''}`), 50, 610);
   canvas.toBlob((blob) => {
     if (!blob) return;
     const url = URL.createObjectURL(blob);

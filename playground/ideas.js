@@ -3,6 +3,8 @@ import { createBoard, PIP } from './life-toy.js';
 import { fromYear, animalSvg, drawSticker } from './animals.js';
 import { seasonLine, yearOf } from './season.js';
 import { mountHelp } from './pip-help.js';
+// The picture's words in the page's language, when the shell has them (shell.js pipSay); English otherwise.
+const say = (/** @type {string} */ text) => /** @type {{ pipSay?: (t: string) => string }} */ (globalThis).pipSay?.(text) ?? text;
 
 export const IDEA_KINDS = [
   { key: 'game', label: 'A new game' },
@@ -117,6 +119,8 @@ function makeCard() {
   stale();
   const drawing = ++revision;
   const g = /** @type {CanvasRenderingContext2D} */ (canvas.getContext('2d'));
+  // The picture keeps its left-to-right layout when the page is in Arabic, Hebrew, Persian or Urdu.
+  g.direction = 'ltr';
   const kind = IDEA_KINDS.find((k) => k.key === /** @type {HTMLInputElement | null} */ (document.querySelector('input[name="idea-kind"]:checked'))?.value) || IDEA_KINDS[0];
   g.fillStyle = '#F4F1E6'; g.fillRect(0, 0, canvas.width, canvas.height);
   g.strokeStyle = '#1E2A44'; g.lineWidth = 10; g.strokeRect(5, 5, canvas.width - 10, canvas.height - 10);
@@ -128,12 +132,12 @@ function makeCard() {
     g.fillRect(x0 + (i % SIZE) * cell + 2, y0 + Math.floor(i / SIZE) * cell + 2, cell - 4, cell - 4);
   });
   // the words, on the right
-  g.fillStyle = '#0F1B3D'; g.font = '600 54px Fredoka, ui-rounded, sans-serif'; g.fillText('An idea for Pip', 50, 100);
-  g.font = '800 38px Nunito, ui-rounded, sans-serif'; g.fillStyle = '#1F7A45'; g.fillText(kind.label, 430, 195, 428);
+  g.fillStyle = '#0F1B3D'; g.font = '600 54px Fredoka, ui-rounded, sans-serif'; g.fillText(say('An idea for Pip'), 50, 100);
+  g.font = '800 38px Nunito, ui-rounded, sans-serif'; g.fillStyle = '#1F7A45'; g.fillText(say(kind.label), 430, 195, 428);
   g.fillStyle = '#0F1B3D';
   const said = words.value.replace(/\s+/g, ' ').trim() || 'My drawing says it all.';
   drawWords(g, said);
-  g.font = '600 26px Nunito, ui-rounded, sans-serif'; g.fillStyle = '#44507A'; g.fillText('Made in Pip’s idea box', 430, 515);
+  g.font = '600 26px Nunito, ui-rounded, sans-serif'; g.fillStyle = '#44507A'; g.fillText(say('Made in Pip’s idea box'), 430, 515);
   // the sticker, in the top right corner, a little crooked like a real one
   g.save(); g.translate(790, 104); g.rotate(0.12); drawSticker(g, sticker(), 0, 0, 70); g.restore();
   place.hidden = false;

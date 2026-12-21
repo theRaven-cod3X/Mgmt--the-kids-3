@@ -527,7 +527,7 @@ EOF
   fi
   # Only the listed files are public on each host. A path or fragment never chooses an age.
   local page site file extra home shop_target permitted age school key
-  local shared="/playground.css /night.css /christmas.css /shell.js /shell.css /navigation.js /pip-help.js /pip-help.css /ring.svg /wolf.svg /flight.svg /season.js /life-toy.js /site-words.js /fredoka.woff2 /nunito.woff2 /book-covers.webp"
+  local shared="/playground.css /night.css /christmas.css /shell.js /shell.css /navigation.js /pip-help.js /pip-help.css /ring.svg /wolf.svg /flight.svg /season.js /life-toy.js /site-words.js /fredoka.woff2 /nunito.woff2 /book-covers.webp /words-*.js"
   local community="/community.html /community.js /community-page.js"
   for page in kids teens shop shop-kids shop-teens shop-adults; do
     home="/ /index.html"
@@ -591,9 +591,10 @@ EOF
       for key in community books forum wiki; do
         render_stop "$key" "https://$game/$key.html" "https://$game/$key.html?slow=1"
       done
-      permitted="/shop.js $shared"
+      # Its page text in other languages comes from its own folder too (scripts/page-words.mjs).
+      permitted="/shop.js ${shared% /words-\*.js}"
       cat << 'EOF'
-	@catalogue path /catalogue.html /catalogue.js /dao-cover.jpg
+	@catalogue path /catalogue.html /catalogue.js /dao-cover.jpg /words-*.js
 	handle @catalogue {
 		root * /opt/game/current/shop-adults
 		file_server

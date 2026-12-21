@@ -529,3 +529,6 @@ main:focus { outline: none; }
   .vn-note .pip-help-bubble { margin: 0; position: static; animation: none; box-shadow: none; border: 0; border-radius: 8px; }
 }
 @media (max-width: 480px) { .vn-note .pip-help-bubble { display: none; } }
+
+/* Page text in another language (shell.js sets the page language): long words break at syllables where the browser can. */
+:root:not([lang="en"]) body { -webkit-hyphens: auto; hyphens: auto; }

@@ -747,7 +747,7 @@ describe('the deploy scripts themselves', { skip: noBash }, () => {
     for (const entrance of ['malign.io', 'malign.shop, www.malign.shop']) {
       assert.match(blocks.get(entrance), /redir @go_books "https:\/\/malign\.io\/#books" 302/);
     }
-    const shared = ['playground.css', 'night.css', 'christmas.css', 'shell.js', 'shell.css', 'navigation.js', 'pip-help.js', 'pip-help.css', 'ring.svg', 'wolf.svg', 'flight.svg', 'season.js', 'life-toy.js', 'site-words.js', 'fredoka.woff2', 'nunito.woff2', 'book-covers.webp'];
+    const shared = ['playground.css', 'night.css', 'christmas.css', 'shell.js', 'shell.css', 'navigation.js', 'pip-help.js', 'pip-help.css', 'ring.svg', 'wolf.svg', 'flight.svg', 'season.js', 'life-toy.js', 'site-words.js', 'fredoka.woff2', 'nunito.woff2', 'book-covers.webp', 'words-*.js'];
     const hosts = {
       'malign.me, www.malign.me': ['kids', 'og-kids.jpg', 'kids-talk.html', 'pip-books.html', 'pip-riddle.js', 'pip-riddle.css', 'animals.js', 'world.js', 'garden-board.js', 'garden-saves.js', 'welcome.js', 'youth-arcade.js', 'youth-arcade.css'],
       'malign.tech, www.malign.tech': ['teens', 'og-teens.jpg', 'teens-talk.html', 'stations.js', 'welcome.js', 'youth-arcade.js', 'youth-arcade.css'],
@@ -767,7 +767,8 @@ describe('the deploy scripts themselves', { skip: noBash }, () => {
       assert.match(block, /handle \{\s+respond 404\s+\}/, host);
       const allowed = block.match(/@permitted path (.+)/)[1].split(' ');
       const pages = page === 'catalogue' ? ['shop.js'] : [page + '.html', page + '.js', 'community.html', 'community.js', 'community-page.js'];
-      assert.deepEqual(allowed.sort(), [...pages, ...shared, ...assets].map((s) => '/' + s).sort(), host);
+      const served = page === 'catalogue' ? shared.filter((name) => name !== 'words-*.js') : shared;
+      assert.deepEqual(allowed.sort(), [...pages, ...served, ...assets].map((s) => '/' + s).sort(), host);
       if (host.includes('malign.me') || host.includes('malign.tech')) {
         const age = host.includes('malign.me') ? 'kids' : 'teens';
         const home = age === 'kids' ? 'malign.me' : 'malign.tech';
@@ -777,7 +778,7 @@ describe('the deploy scripts themselves', { skip: noBash }, () => {
         assert.doesNotMatch(block, /gameoflife\.digital|#(?:view-)?(?:adults|seniors)|\{(?:uri|query)\}/);
       }
       if (page === 'catalogue') {
-        assert.match(block, /@catalogue path \/catalogue\.html \/catalogue\.js \/dao-cover\.jpg\s+handle @catalogue \{\s+root \* \/opt\/game\/current\/shop-adults\s+file_server\s+\}/);
+        assert.match(block, /@catalogue path \/catalogue\.html \/catalogue\.js \/dao-cover\.jpg \/words-\*\.js\s+handle @catalogue \{\s+root \* \/opt\/game\/current\/shop-adults\s+file_server\s+\}/);
       } else assert.doesNotMatch(block, /catalogue|shop-adults/);
       if (page === 'kids') {
         assert.match(block, /handle @library \{\s+root \* \/var\/lib\/game-library\/published\s+file_server/);
