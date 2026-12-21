@@ -9,9 +9,8 @@ This is the public contribution guide for adults. Children and teenagers get loc
 A forum reaction or poll helps decide what to work on. Maintainers can schedule and review changes. Publishing code to the server requires the separate approval and waiting period for that exact commit. An office role does not grant a vote.
 
 The steps below describe a suggested adult workflow where Discussions is available. Preview pages cannot accept submissions. The community can use **questions**, **polls** and **issues**. As the project grows up, more of the deciding moves to the community and, at Omega, to the DAO.
-[Read the illustrated VIOLET NIGHT DAO guide](https://theraven-cod3x.github.io/Mgmt--the-kids-3/) to follow a sample vote, explore the 27 seats and learn what joining would make public.
 
-The community shapes the game in three ways: **questions**, **polls** and **issues**. As the project grows up, more of the deciding moves to the community and, at Omega, to the DAO.
+[Read the illustrated VIOLET NIGHT DAO guide](https://theraven-cod3x.github.io/Mgmt--the-kids-3/) to follow a sample vote, explore the 27 seats and learn what joining would make public.
 
 ## 1. Questions (Discussions → Q&A)
 Anyone can ask anything about the game: how it works, why something is the way it is, how to help. A good answer is marked as *the answer*, so the next person finds it.
