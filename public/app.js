@@ -139,6 +139,8 @@ const invite = new URLSearchParams(location.search).get('invite');
 /** @param {string} id @returns {HTMLElement} */
 const $ = (id) => /** @type {HTMLElement} */ (document.getElementById(id));
 const view = $('view');
+// The first Tab stop jumps past the header to the current screen.
+$('skip-view').onclick = () => view.focus({ preventScroll: true });
 /** @param {string} label @param {Listener} onclick @param {string} [kind] */
 const button = (label, onclick, kind = '') => el('button', { class: `btn ${kind}`, type: 'button', text: label, onclick });
 /** @param {string} label @param {string} href @param {string} [kind] */
@@ -1225,6 +1227,9 @@ function chrome(route) {
   const title = labelForPage ? labelForPage + ' · ' + site : site;
   if (document.title !== title) document.title = title;
   view.setAttribute('aria-label', labelForPage || site);
+  const skip = $('skip-view');
+  skip.hidden = route === 'pip';
+  skip.textContent = skip.dataset.tip = t(handbookText('nav.skip'));
   paintStorage();
   const brand = document.querySelector('.top .brand');
   const label = brand?.querySelector('.name');

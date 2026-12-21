@@ -222,3 +222,11 @@
   :root:not(.calm,.slow) .page #nav .drawer-section a:hover .nav-icon { rotate: -8deg; }
 }
 @keyframes menu-unfold { from { opacity: .8; translate: 0 -6px; } }
+
+/* Skip to content: visible only when the keyboard reaches it first. */
+#skip-view {
+  position: absolute; z-index: 16; inset-inline-start: var(--edge); top: 8px;
+  padding: .7em 1em; max-width: 90%; border: 0; border-radius: 12px;
+  background: var(--ink); color: var(--marble); font: inherit; font-weight: 800;
+}
+#skip-view:not(:focus) { clip-path: inset(50%); pointer-events: none; }
