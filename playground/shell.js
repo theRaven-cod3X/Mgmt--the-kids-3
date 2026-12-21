@@ -630,8 +630,8 @@ function skyline() {
     </defs>
     <rect width="560" height="244" fill="url(#vn-dusk)"/>
     <path d="M19 54h1m17 73h1m25-103h1m63 10h1m14 65h1m31-37h1m9 80h1m35-115h1m23 67h1m56-54h1m39-17h1m54 45h1m20 45h1m36-87h1m26 36h1m49 35h1m-2-75h1" fill="none" stroke="#FFF8CA" stroke-width="2.5" stroke-linecap="round"/>
-    <use href="#vn-star" x="30" y="95"/><use href="#vn-star" x="161" y="32"/><use href="#vn-star" x="269" y="121"/>
-    <use href="#vn-star" x="402" y="41"/><use href="#vn-star" x="505" y="71"/>
+    <g class="vn-twinkles"><use href="#vn-star" x="30" y="95"/><use href="#vn-star" x="161" y="32"/><use href="#vn-star" x="269" y="121"/>
+    <use href="#vn-star" x="402" y="41"/><use href="#vn-star" x="505" y="71"/></g>
     <circle cx="87" cy="79" r="52" fill="#FFB990" opacity=".12"/>
     <circle cx="87" cy="79" r="44" fill="url(#vn-mars)"/>
     <path d="M45 77q16 13 42 4t41-12M59 96q19 5 41-4" stroke="#B74748" stroke-width="8" opacity=".48" fill="none" stroke-linecap="round"/>
@@ -643,10 +643,10 @@ function skyline() {
     <path d="M401 147v-31h17v18" fill="#201C42"/>
     <path d="M378 174l91-78 91 78" stroke="#151B40" stroke-width="14" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
     <path d="M379 168l90-77 90 77" stroke="#BAA7EE" stroke-width="4" fill="none" stroke-linejoin="round"/>
-    <rect x="427" y="143" width="84" height="91" fill="#FFB463" opacity=".22" rx="14"/>
+    <rect class="vn-window-glow" x="427" y="143" width="84" height="91" fill="#FFB463" opacity=".22" rx="14"/>
     <rect x="437" y="153" width="64" height="71" fill="#FFDC88" rx="5"/>
     <path d="M469 152v73m-33-36h66m-73 37h80" stroke="#7D454E" stroke-width="6"/>
-    <path d="M138 77Q244 13 343 109" stroke="#FFF0CF" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 10" fill="none"/>
+    <path class="vn-route" d="M138 77Q244 13 343 109" stroke="#FFF0CF" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 10" fill="none"/>
     <g class="vn-pilot">${saucer()}</g>
     <path class="vn-heart" d="M387 142c-34-23-8-36 0-22 8-14 34-1 0 22" fill="#FF7584" stroke="#FFE5B2" stroke-width="2"/>`, 'vn-skyline');
 }
@@ -715,7 +715,9 @@ const ROLL = [
 creditsButton.addEventListener('click', () => {
   const roll = el('div', { class: 'vn-roll' }, [...ROLL.map(([role, lines]) => el('div', { class: 'vn-roll-block' }, [
     ...(role ? [el('h3', { class: 'vn-roll-role' }, [role])] : []), ...lines.map((line) => el('p', { class: role ? 'vn-roll-name' : 'vn-roll-big' }, [line]))])),
-    el('div', { class: 'vn-roll-block vn-roll-end' }, [ship('vn-roll-ship'), el('p', { class: 'vn-roll-big' }, ['The end… nearly.']), el('p', { class: 'vn-roll-name' }, ['Pip still can’t land on his own.'])]),
+    // Pip floats at the end of the roll and sends up three little hearts: thank you for reading.
+    el('div', { class: 'vn-roll-block vn-roll-end' }, [el('span', { class: 'vn-roll-thanks', 'aria-hidden': 'true' }, [ship('vn-roll-ship'),
+      ...['♥', '♥', '♥'].map((heart, i) => el('span', { class: 'vn-roll-heart', style: `--i:${i}` }, [heart]))]), el('p', { class: 'vn-roll-big' }, ['The end… nearly.']), el('p', { class: 'vn-roll-name' }, ['Pip still can’t land on his own.'])]),
     el('div', { class: 'vn-roll-block vn-roll-after' }, [el('h3', { class: 'vn-roll-role' }, ['After the credits']),
       el('p', { class: 'vn-roll-line' }, ['🤖 Beep: I bet there is no next part.']), el('p', { class: 'vn-roll-line' }, ['👻 Pip: There is always a next generation.']),
       el('p', { class: 'vn-roll-line' }, ['🤖 Beep: …I bet the other way.'])])]);

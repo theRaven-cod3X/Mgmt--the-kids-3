@@ -284,6 +284,11 @@ html { scroll-padding-block: calc(var(--vn-top) + 8px) calc(var(--vn-hud) + 8px)
 .vn-roll-role { margin: 0 0 6px; font-size: .83em; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #FFCC73; }
 .vn-roll-big { font: 600 1.55em/1.2 'Fredoka', ui-rounded, system-ui, sans-serif; }
 .vn-roll-ship { width: 96px; height: 72px; display: block; margin: 0 auto 10px; overflow: visible; }
+.vn-roll-thanks { position: relative; display: block; width: 96px; margin: 0 auto; }
+.vn-roll-thanks::before { content: ''; position: absolute; inset: -18px -26px; border-radius: 50%; background: radial-gradient(#FFCC7340, transparent 68%); }
+.vn-roll-heart { position: absolute; top: 0; left: calc(50% + (var(--i) - 1) * 22px); color: #FF7584; font-size: 15px; line-height: 1; opacity: 0; }
+/* The roll fades in and out at its edges, like credits on a screen. */
+.vn-roll-window { mask-image: linear-gradient(transparent, #000 22px, #000 calc(100% - 22px), transparent); }
 .vn-roll-after { border-top: 1px solid #7872A1; padding-top: 20px; }
 .vn-roll-after .vn-roll-line { margin-top: 10px; }
 .vn-roll-heroes {
@@ -299,7 +304,15 @@ html { scroll-padding-block: calc(var(--vn-top) + 8px) calc(var(--vn-hud) + 8px)
   body:not(.vn-larger) .vn-lit .vn-roll-stars span { animation: vn-spark .52s ease-out calc(var(--i) * .09s) both; }
   /* Let the existing departure pass over the modal while its real link stays connected. */
   .vn-warping .vn-credits { opacity: 0; transition: opacity .12s; }
+  body:not(.vn-larger) .vn-roll-thanks .vn-roll-ship { animation: vn-float 2.6s ease-in-out infinite; }
+  body:not(.vn-larger) .vn-roll-heart { animation: vn-thanks 2.4s calc(var(--i) * .7s) ease-out infinite; }
   .vn-warping .vn-credits::backdrop { background: transparent; }
+}
+@keyframes vn-float { 50% { transform: translateY(-7px) rotate(-3deg); } }
+@keyframes vn-thanks {
+  from { opacity: 0; transform: translateY(10px) scale(.5); }
+  25% { opacity: 1; }
+  to { opacity: 0; transform: translateY(-34px) scale(1.15); }
 }
 @keyframes vn-spark {
   from { opacity: .3; transform: translateY(6px) scale(.5); }
@@ -352,6 +365,28 @@ html { scroll-padding-block: calc(var(--vn-top) + 8px) calc(var(--vn-hud) + 8px)
   82% { transform: translate(327px, 107px) rotate(11deg); }
 }
 @keyframes vn-light { from { opacity: 0; transform: translateY(14px); } }
+/* The opening, a little more like a film: the words rise in turn, stars twinkle, the route draws on and
+   the window brightens when Pip arrives. Bigger and slower and reduced motion keep the still picture. */
+.vn-skyline :is(.vn-twinkles use, .vn-window-glow) { transform-box: fill-box; transform-origin: center; }
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.vn-larger) .vn-intro[open] :is(.vn-intro-kicker, .vn-intro-title, .vn-intro-line, .vn-intro-place) {
+    animation: vn-word .6s cubic-bezier(.2,.7,.2,1) backwards;
+  }
+  body:not(.vn-larger) .vn-intro[open] .vn-intro-title { animation-delay: .08s; }
+  body:not(.vn-larger) .vn-intro[open] .vn-intro-line { animation-delay: 1.25s; }
+  body:not(.vn-larger) .vn-intro[open] .vn-intro-place { animation-delay: 1.4s; }
+  body:not(.vn-larger) .vn-intro[open] .vn-skyline { animation: vn-frame .7s ease-out backwards; }
+  body:not(.vn-larger) .vn-twinkles use { animation: vn-twinkle 1.6s ease-in-out infinite alternate; }
+  body:not(.vn-larger) .vn-twinkles use:nth-child(2n) { animation-delay: -.8s; }
+  body:not(.vn-larger) .vn-twinkles use:nth-child(3n) { animation-delay: -1.2s; }
+  body:not(.vn-larger) .vn-route { animation: vn-route 1.85s linear both; }
+  body:not(.vn-larger) .vn-window-glow { animation: vn-window 1.2s 1.15s ease-out both; }
+}
+@keyframes vn-word { from { opacity: 0; transform: translateY(12px); filter: blur(3px); } }
+@keyframes vn-frame { from { opacity: 0; transform: scale(.97); } }
+@keyframes vn-twinkle { from { opacity: .35; transform: scale(.65); } to { opacity: 1; transform: scale(1.12); } }
+@keyframes vn-route { from { stroke-dashoffset: 120; opacity: 0; } 20% { opacity: 1; } }
+@keyframes vn-window { 40% { opacity: .75; transform: scale(1.35); } to { opacity: .4; transform: scale(1.12); } }
 
 /* A short pass through Pip’s sky. Everything underneath is immediately interactive. */
 .vn-warp {
@@ -387,6 +422,8 @@ html { scroll-padding-block: calc(var(--vn-top) + 8px) calc(var(--vn-hud) + 8px)
   .vn-arriving .vn-warp { visibility: visible; animation: vn-arrive .38s ease-in-out both; }
   .vn-arriving .vn-warp-ship { animation: vn-glide .38s cubic-bezier(.5,0,.7,.52) both; }
   :is(.vn-warping, .vn-arriving) .vn-warp::before { animation: vn-streak .38s linear both; }
+  :is(.vn-warping, .vn-arriving) .vn-port-end { animation: vn-beacon .38s ease-out both; }
+  .vn-arriving .vn-flight-label { animation: vn-word .3s ease-out both; }
 }
 @keyframes vn-depart { from { opacity: 0; } 55%, to { opacity: 1; } }
 @keyframes vn-arrive { from { opacity: 1; } 28% { opacity: .9; } to { opacity: 0; } }
@@ -401,6 +438,7 @@ html { scroll-padding-block: calc(var(--vn-top) + 8px) calc(var(--vn-hud) + 8px)
   to { transform: translate(125%, -23%) rotate(82deg) scale(.28); opacity: .15; }
 }
 @keyframes vn-streak { to { transform: translate(-10%, 3%) rotate(-12deg); } }
+@keyframes vn-beacon { 50% { box-shadow: inset 0 -4px 0 #f4cd8259, 0 0 0 12px #ffe2a14d, 0 0 34px #ffd892; } }
 @media (prefers-reduced-motion: reduce) { .vn-warp { display: none; } .vn-age, .vn-places a { transition: none; } }
 
 /* The view drawer: the age switch at the bottom of every page. A button in the bar says whose view it is; the drawer
