@@ -240,8 +240,11 @@ function lifeArt() {
   return art;
 }
 
-/** @param {() => void} mainGame @param {OnScore} [onScore] @param {(flaps: number[]) => void} [onFlight] */
-export function gameShelf(mainGame, onScore, onFlight) {
+/**
+ * @param {() => void} mainGame @param {OnScore} [onScore] @param {(flaps: number[]) => void} [onFlight]
+ * @param {Record<string, string>} [rules] one short line for each game, shown under its title
+ */
+export function gameShelf(mainGame, onScore, onFlight, rules = {}) {
   const shelf = element('div', 'scene-shelf tw:grid tw:grid-cols-2 tw:md:grid-cols-12 tw:gap-2.5 tw:sm:gap-3 tw:my-4');
   const life = control('scene-card scene-feature tw:col-span-full tw:grid tw:items-center tw:min-w-0', '', mainGame);
   life.dataset.game = 'life';
@@ -268,15 +271,21 @@ export function gameShelf(mainGame, onScore, onFlight) {
   // Two columns on a phone, four on a tablet, six on a wide screen: twelve fill every row,
   // and games 13 and 14 share a last row of their own.
   for (const game of allGames()) {
-    const card = control('scene-card scene-small tw:grid tw:min-w-0 tw:gap-y-1.5 ' +
+    const card = control('scene-card scene-small tw:grid tw:min-w-0 tw:gap-y-1.5 ' + (game.n > 12 ? 'scene-wide ' : '') +
       (game.n > 12 ? 'tw:md:col-span-6' : 'tw:md:col-span-3 tw:xl:col-span-2'),
       '', () => { dispose(); dispose = openSceneGame(game, { solved, onScore, onFlight }); });
     card.dataset.game = game.id;
     card.setAttribute('aria-haspopup', 'dialog');
     card.dataset.tip = t('Play game {n}', { n: game.n });
     cards.set(game.id, card);
-    card.append(gameBadge(game.id), element('span', 'scene-card-number tw:flex tw:items-center tw:justify-between tw:gap-1', t('Game {n}', { n: game.n })),
+    // A real picture of the game's first screen (public/game-<id>.webp, taken from the game itself), with its badge.
+    const shot = element('span', 'scene-shot');
+    const picture = document.createElement('img');
+    Object.assign(picture, { src: 'game-' + game.id + '.webp', alt: '', width: 480, height: 300, loading: 'lazy', decoding: 'async' });
+    shot.append(picture, gameBadge(game.id));
+    card.append(shot, element('span', 'scene-card-number tw:flex tw:items-center tw:justify-between tw:gap-1', t('Game {n}', { n: game.n })),
       element('span', 'scene-card-title', game.title));
+    if (rules[game.id]) card.append(element('span', 'scene-rule', rules[game.id]));
     shelf.append(card);
   }
   return { shelf, dispose: () => dispose() };
