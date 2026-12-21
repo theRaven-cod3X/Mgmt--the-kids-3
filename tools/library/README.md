@@ -102,6 +102,22 @@ python3 -I tools/library/library.py restore "$RESTORED_BOOKS" --project "$PROJEC
 PIP_DOWNLOADS="$RESTORED_BOOKS" node --test test/library.test.js
 ```
 
+## Test the book routes locally
+
+Use a development checkout with Node, Caddy, Python and Bash. Set the directory to a
+verified copy of the 33 approved PDFs. The check copies only the verified books into
+a temporary site, renders the project Caddy configuration (with the Raven editions and
+the DAO shortcut switched on, so every planned host answers) and uses loopback HTTP.
+
+```sh
+PIP_DOWNLOADS="$RESTORED_BOOKS" node --test scripts/check-library-routes.mjs
+```
+
+Expect 66 matching downloads across the two garden hosts. Every other planned host must
+return a missing page or a redirect. The check does not follow redirects or cover
+separate forum and wiki installations. Verify public TLS, the private restore and
+the real site configuration separately before switching production.
+
 ## Cutover and rollback
 
 Keep the previous site available until upload, restore and local verification pass. After approval, install
