@@ -711,9 +711,9 @@ describe('the deploy scripts themselves', { skip: noBash }, () => {
     }
     const shared = ['playground.css', 'night.css', 'christmas.css', 'shell.js', 'shell.css', 'navigation.js', 'pip-help.js', 'pip-help.css', 'ring.svg', 'wolf.svg', 'flight.svg', 'season.js', 'life-toy.js'];
     const hosts = {
-      'malign.me, www.malign.me': ['kids', 'kids-talk.html', 'pip-books.html', 'pip-riddle.js', 'pip-riddle.css', 'animals.js', 'world.js', 'garden-board.js', 'garden-saves.js', 'fredoka.woff2', 'nunito.woff2', 'youth-arcade.js', 'youth-arcade.css'],
-      'malign.tech, www.malign.tech': ['teens', 'teens-talk.html', 'stations.js', 'fredoka.woff2', 'nunito.woff2', 'youth-arcade.js', 'youth-arcade.css'],
-      'malign.shop, www.malign.shop': ['shop'],
+      'malign.me, www.malign.me': ['kids', 'og-kids.jpg', 'kids-talk.html', 'pip-books.html', 'pip-riddle.js', 'pip-riddle.css', 'animals.js', 'world.js', 'garden-board.js', 'garden-saves.js', 'fredoka.woff2', 'nunito.woff2', 'youth-arcade.js', 'youth-arcade.css'],
+      'malign.tech, www.malign.tech': ['teens', 'og-teens.jpg', 'teens-talk.html', 'stations.js', 'fredoka.woff2', 'nunito.woff2', 'youth-arcade.js', 'youth-arcade.css'],
+      'malign.shop, www.malign.shop': ['shop', 'og-shop.jpg'],
       'shop.malign.me': ['ideas', 'animals.js'],
       'shop.malign.tech': ['ideas', 'animals.js'],
       'shop.gameoflife.digital': ['catalogue'],

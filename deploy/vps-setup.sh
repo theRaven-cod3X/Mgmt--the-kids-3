@@ -535,11 +535,11 @@ EOF
     case "$page" in
       kids)
         names="${5:-}"; file=kids; shop_target="${8:-}"
-        extra="/kids-talk.html /pip-books.html /pip-riddle.js /pip-riddle.css /animals.js /world.js /garden-board.js /garden-saves.js /fredoka.woff2 /nunito.woff2 /youth-arcade.js /youth-arcade.css" ;;
+        extra="/og-kids.jpg /kids-talk.html /pip-books.html /pip-riddle.js /pip-riddle.css /animals.js /world.js /garden-board.js /garden-saves.js /fredoka.woff2 /nunito.woff2 /youth-arcade.js /youth-arcade.css" ;;
       teens)
         names="${6:-}"; file=teens; shop_target="${9:-}"
-        extra="/teens-talk.html /stations.js /fredoka.woff2 /nunito.woff2 /youth-arcade.js /youth-arcade.css" ;;
-      shop) names="${7:-}"; file=shop; extra="" ;;
+        extra="/og-teens.jpg /teens-talk.html /stations.js /fredoka.woff2 /nunito.woff2 /youth-arcade.js /youth-arcade.css" ;;
+      shop) names="${7:-}"; file=shop; extra="/og-shop.jpg" ;;
       shop-kids|shop-teens)
         if [ "$page" = shop-kids ]; then names="${8:-}"; else names="${9:-}"; fi
         file=ideas; extra="/animals.js"; home+=" /shop.html" ;;
