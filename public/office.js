@@ -2,7 +2,7 @@
 // /api/office, which checks the role again on every request; this page only shows what the server sends.
 import { applyReadingView, setupFlights } from './views.js';
 import { adultVisit } from './gate.js';
-import { officeView, officeCounts, dkt } from './office-view.js';
+import { officeView, officeCounts, dkt, reserveCoverage, endorsementCount } from './office-view.js';
 import { connectWallet, signMessage, availableWallets } from './wallet.js';
 
 /** @typedef {{ request: (args: { method: string, params?: unknown[] }) => Promise<unknown> }} EthereumProvider */
@@ -370,52 +370,79 @@ const when = (s) => (s === null ? '—' : new Date(s * 1000).toISOString().slice
  *   addresses: Record<string, string>, contracts: Record<string, { admin: string | null, codeId: string | null }>,
  *   token: { symbol: string | null, supply: string | null, inflation: string | null, issueRecipient: string | null, nextIssueAt: number | null },
  *   treasury: { balance: string, year: number | null, spent: string | null, ceiling: string | null },
- *   timelock: { queued: { id: number | null, proposalId: number | null, kind: string | null, actions: (string | null)[], readyAt: number | null, done: boolean, ready: boolean }[] },
+ *   timelock: { more: boolean, queued: { id: number | null, proposalId: number | null, kind: string | null, actions: (string | null)[], readyAt: number | null, done: boolean, ready: boolean }[] },
  *   members: { count: number | null, pausedUntil: number | null, dailyCap: number | null },
- *   assembly: { founding: boolean, foundingUntil: number | null, proposals: { id: number | null, title: string | null, kind: string | null, status: string | null, endorsements: number | null, endorsementsNeeded: number | null }[] },
+ *   assembly: { more: boolean, founding: boolean, foundingUntil: number | null, proposals: { id: number | null, title: string | null, kind: string | null, status: string | null, endorsements: number | null, endorsementsNeeded: number | null }[] },
  *   rewards: { apr: string | null, yearlyBudget: string | null, reserve: string | null, contributors: string | null, promised: string | null, totalBonded: string | null, activeOperators: number | null, paidThisYear: string | null, yearlyNeed: string | null, runwayYears: number | null } | null,
  *   vesting: { locked: string, pools: { name: string | null, total: string | null, vested: string | null, claimed: string | null }[] } }} Contracts */
 async function paintContracts() {
   const c = /** @type {Contracts} */ (/** @type {unknown} */ (await call('GET', '/office/contracts')));
   const head = h('h2', { text: 'The DAO’s contracts' });
   if (!c.configured) {
-    return [head, h('p', { text: 'No contracts are configured. After the deploy, set DAO_ADDRESSES_FILE (the addresses.json from scripts/dao-deploy.mjs) and DAO_REST_URL on the server. docs/NEUTRON.md has the steps.' })];
+    return [head, h('p', { text: 'No contract snapshot is configured for this office.' }),
+      h('details', {}, [h('summary', { text: 'Setup notes for operators' }),
+        h('p', { text: 'See docs/NEUTRON.md for the deployment steps and the server settings DAO_ADDRESSES_FILE and DAO_REST_URL.' })])];
   }
   /** @param {[string, string][]} rows */
-  const facts = (rows) => h('dl', { class: 'facts' }, rows.flatMap(([k, v]) => [h('dt', { text: k }), h('dd', { text: v })]));
-  /** @param {string[]} heads @param {string[][]} rows */
-  const table = (heads, rows) => h('div', { class: 'table-wrap' }, [h('table', {}, [
-    h('thead', {}, [h('tr', {}, heads.map((t) => h('th', { text: t })))]),
-    h('tbody', {}, rows.map((r) => h('tr', {}, r.map((v) => h('td', { text: v }))))),
-  ])]);
-  const inflation = c.token.inflation === null ? '—' : `${(Number(c.token.inflation) * 100).toFixed(2)}% a year`;
+  const facts = (rows) => h('dl', { class: 'facts' }, rows.map(([k, v]) =>
+    h('div', {}, [h('dt', { text: k }), h('dd', { text: v })])));
+  // Keep the table relationships when rows stack. Only sighted readers need the repeated labels.
+  /** @param {string} title @param {string[]} heads @param {string[][]} rows */
+  const table = (title, heads, rows) => h('div', { class: 'table-wrap' }, [
+    h('table', { role: 'table', 'aria-label': title }, [
+      h('thead', { role: 'rowgroup' }, [h('tr', { role: 'row' },
+        heads.map((text) => h('th', { role: 'columnheader', scope: 'col', text })))]),
+      h('tbody', { role: 'rowgroup' }, rows.map((row) => h('tr', { role: 'row' },
+        row.map((text, i) => h('td', { role: 'cell' }, [
+          h('span', { class: 'contract-label', 'aria-hidden': 'true', text: heads[i] }), h('span', { text }),
+        ]))))),
+    ]),
+  ]);
+  /** @param {string | null} value */
+  const rate = (value) => !value?.trim() || !Number.isFinite(Number(value)) ? '—' : (Number(value) * 100).toFixed(2) + '% a year';
+  const pause = c.members.pausedUntil;
+  const joining = pause === null ? 'Not paused' :
+    (pause * 1000 <= Date.parse(c.at) ? 'Pause expired ' : 'Paused until ') + when(pause);
+  const network = c.testnet ? 'Testnet' : 'Outside the approved testnet';
   return [head,
-    h('p', { class: 'soft', text: `${c.chainId}, block ${c.height}, ${c.at.slice(0, 16).replace('T', ' ')} UTC. Read-only: the server holds no key for these contracts. Every change goes through an Assembly vote and the timelock, signed by members in their own wallets.` }),
-    c.warnings.length ? h('ul', { class: 'office-note bad', role: 'status' }, c.warnings.map((w) => h('li', { text: w }))) : h('p', { class: 'office-note', text: 'Every check passed: each contract’s admin is the timelock, the wiring matches the plan, inflation and spending are inside the Charter.' }),
+    h('div', { class: 'contract-snapshot' }, [
+      h('strong', { text: network + ' · Read-only' }),
+      h('p', { text: c.chainId + ' · Block ' + c.height }),
+      h('time', { datetime: c.at, text: c.at.slice(0, 16).replace('T', ' ') + ' UTC' }),
+    ]),
+    h('p', { class: 'soft', text: 'The server holds no contract keys. Members sign in their own wallets. Governance changes require an Assembly vote and a wait in the timelock.' }),
+    c.warnings.length ? h('div', { class: 'office-note bad', role: 'status' }, [
+      h('strong', { text: c.warnings.length === 1 ? 'One warning' : c.warnings.length + ' warnings' }),
+      h('ul', {}, c.warnings.map((w) => h('li', { text: w }))),
+    ]) : h('p', { class: 'office-note', text: 'No warnings reported by the checks in this snapshot.' }),
     h('h3', { text: 'Coin and treasury' }),
-    facts([['Supply', dkt(c.token.supply)], ['Inflation', inflation], ['New coins go to', c.token.issueRecipient || 'nobody yet (the Assembly names them)'],
-      ['Next issue', when(c.token.nextIssueAt)], ['Treasury', dkt(c.treasury.balance)],
-      ['Spent this year', `${dkt(c.treasury.spent)} of at most ${dkt(c.treasury.ceiling)}`], ['Locked for the Founder', dkt(c.vesting.locked)]]),
-    table(['Pool', 'Total', 'Released', 'Taken'], c.vesting.pools.map((p) => [p.name || '', dkt(p.total), dkt(p.vested), dkt(p.claimed)])),
+    facts([['Supply', dkt(c.token.supply)], ['Inflation', rate(c.token.inflation)], ['New coins go to', c.token.issueRecipient || 'No recipient named yet'],
+      ['Next issuance check', when(c.token.nextIssueAt)], ['Treasury', dkt(c.treasury.balance)],
+      ['Spent this year', dkt(c.treasury.spent) + ' of at most ' + dkt(c.treasury.ceiling)], ['Locked for the Founder', dkt(c.vesting.locked)]]),
+    table('Founder pools', ['Pool', 'Total', 'Released', 'Taken'], c.vesting.pools.map((p) => [p.name || '—', dkt(p.total), dkt(p.vested), dkt(p.claimed)])),
     h('h3', { text: 'Validators and contributors' }),
-    c.rewards ? facts([['Validators earn', c.rewards.apr === null ? '—' : `${(Number(c.rewards.apr) * 100).toFixed(2)}% a year`],
+    ...(c.testnet && c.rewards ? [h('p', { class: 'soft', text: 'This contract models validator pay and training work. Neutron’s own validators secure the testnet.' })] : []),
+    c.rewards ? facts([['Annual rate on bonded stake', rate(c.rewards.apr)],
       ['Bonded', dkt(c.rewards.totalBonded)], ['Active operators', String(c.rewards.activeOperators ?? '—')],
       ['Reserve', dkt(c.rewards.reserve)], ['A year at today’s stake', dkt(c.rewards.yearlyNeed)],
-      ['Reserve lasts', c.rewards.runwayYears === null ? 'nothing bonded yet' : `${c.rewards.runwayYears} years`],
-      ['Paid this year', `${dkt(c.rewards.paidThisYear)} of at most ${dkt(c.rewards.yearlyBudget)}`],
-      ['Contributor pool', `${dkt(c.rewards.contributors)}, ${dkt(c.rewards.promised)} promised to open tasks`]])
-      : h('p', { text: 'The rewards contract is not made yet. docs/NEUTRON.md, “The rewards contract”, has the step.' }),
+      ['Reserve coverage', reserveCoverage(c.rewards)],
+      ['Paid this year', dkt(c.rewards.paidThisYear) + ' of at most ' + dkt(c.rewards.yearlyBudget)],
+      ['Contributor pool', dkt(c.rewards.contributors) + ', ' + dkt(c.rewards.promised) + ' promised to open tasks']])
+      : h('p', { text: 'This snapshot has no rewards contract. See “The rewards contract” in docs/NEUTRON.md.' }),
     h('h3', { text: 'Members and Assembly' }),
     facts([['Members', String(c.members.count ?? '—')], ['New members a day', String(c.members.dailyCap ?? '—')],
-      ['Joining paused until', c.members.pausedUntil === null ? 'not paused' : when(c.members.pausedUntil)],
-      ['Founding term', c.assembly.founding ? `until ${when(c.assembly.foundingUntil)}` : 'over']]),
-    c.assembly.proposals.length ? table(['#', 'Title', 'Kind', 'Status', 'Endorsed'], c.assembly.proposals.map((p) =>
-      [String(p.id ?? ''), p.title || '', p.kind || '', p.status || '', `${p.endorsements ?? 0} / ${p.endorsementsNeeded ?? 0}`])) : h('p', { text: 'No proposals yet.' }),
-    h('h3', { text: 'Waiting in the timelock' }),
-    c.timelock.queued.length ? table(['#', 'Proposal', 'Kind', 'Actions', 'Ready at', 'State'], c.timelock.queued.map((q) =>
-      [String(q.id ?? ''), String(q.proposalId ?? ''), q.kind || '', q.actions.filter(Boolean).join(', '), when(q.readyAt), q.done ? 'done' : q.ready ? 'ready: any member may execute it' : 'waiting'])) : h('p', { text: 'Nothing is waiting.' }),
-    h('details', {}, [h('summary', { text: 'Addresses and admins' }), table(['Contract', 'Address', 'Code', 'Admin'],
-      Object.entries(c.addresses).map(([n, addr]) => [n, addr, c.contracts[n]?.codeId || '', c.contracts[n]?.admin || 'none']))]),
+      ['Joining', joining], ['Founding term', c.assembly.founding ? 'Until ' + when(c.assembly.foundingUntil) : 'Over']]),
+    ...(c.assembly.more ? [h('p', { class: 'office-note', text: 'Partial list. More proposals may exist.' })] : []),
+    c.assembly.proposals.length ? table('Assembly proposals, up to 10', ['ID', 'Title', 'Kind', 'Status', 'Endorsed'], c.assembly.proposals.map((p) =>
+      [String(p.id ?? '—'), p.title || '—', p.kind || '—', p.status || '—', endorsementCount(p)])) : h('p', { text: 'No proposals in this snapshot.' }),
+    h('h3', { text: 'Timelock activity' }),
+    ...(c.timelock.more ? [h('p', { class: 'office-note', text: 'Partial list. More timelock entries may exist.' })] : []),
+    c.timelock.queued.length ? table('Timelock entries, up to 10', ['ID', 'Proposal', 'Kind', 'Actions', 'Ready at', 'State'], c.timelock.queued.map((q) =>
+      [String(q.id ?? '—'), String(q.proposalId ?? '—'), q.kind || '—', q.actions.filter(Boolean).join(', ') || '—',
+        when(q.readyAt), q.done ? 'Done' : q.ready ? 'Ready' : 'Waiting'])) : h('p', { text: 'No timelock entries in this snapshot.' }),
+    h('p', { class: 'soft', text: 'This view shows up to 10 proposals and 10 timelock entries.' }),
+    h('details', {}, [h('summary', { text: 'Core addresses and admins' }), table('Core contracts', ['Contract', 'Address', 'Code', 'Admin'],
+      Object.entries(c.addresses).map(([n, addr]) => [n, addr, c.contracts[n]?.codeId || '—', c.contracts[n]?.admin || 'None listed']))]),
   ];
 }
 async function download() {

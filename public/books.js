@@ -2,6 +2,8 @@
 // address (books.html#gaia), and the print qualities with the prices they set. Reading a book needs no wallet.
 // Every book is also an NFT (server/book-nfts.js): only for a grown-up with the book's access code and MetaMask, one per wallet,
 // as an original or as a branch of another NFT. An NFT's QR code opens this page at #nft=<token>, which shows its record.
+import { bookEditions } from './dao-book.js';
+import { handbookText } from './handbook.js';
 import { adultVisit } from './gate.js';
 import { adultHelpLinks, setupViews } from './views.js';
 import { BOOKS, LANGUAGES, bookFilename } from './config.js';
@@ -85,7 +87,7 @@ for (const [shelf, name] of SHELVES) {
           [word(quizzes.find(([key]) => key === b.key)?.[2] || 'reading')]),
       el('p', { class: 'actions' }, [
         el('a', { class: 'btn', href: '#read', 'data-book': b.key, 'data-tip': word('cluesHelp'), ...language }, [word('start')]),
-        el('a', { class: 'codes-home', href: 'codes.html' }, ['Make a code for a printed copy']),
+        el('a', { class: 'codes-home', href: 'codes.html' }, [word('codesHome')]),
       ]),
     ]));
   }
@@ -107,7 +109,6 @@ async function checkCatalogue() {
 }
 
 // ---------- the DAO book: a quick download for everyone ----------
-/** @typedef {{ edition: string, date: string, file: string, sha256: string, pages: number, changes?: string, nfts?: number }} Edition */
 /** @param {string} method @param {string} path @param {unknown} [body] @param {AbortSignal} [signal] @returns {Promise<Record<string, unknown>>} */
 async function call(method, path, body, signal) {
   const r = await fetch(`/api${path}`, { method, signal, cache: 'no-store', credentials: 'omit', headers: { 'content-type': 'application/json' }, body: body === undefined ? undefined : JSON.stringify(body) });
@@ -117,22 +118,93 @@ async function call(method, path, body, signal) {
   return data;
 }
 function daoCard() {
-  const note = el('p', { class: 'soft', role: 'status' }), editions = el('ul', { class: 'editions' }), download = el('p', { class: 'actions' });
-  /** @param {string} text @param {boolean} [bad] */
-  const say = (text, bad = false) => { note.textContent = text; note.classList.toggle('bad', bad); };
-  // The editions come from the same list the game reads; the PDF works without any wallet.
-  fetch('dao/editions.json').then((r) => r.json()).then((/** @type {{ latest: string, editions: Edition[] }} */ list) => {
-    const now = list.editions.find((e) => e.edition === list.latest) || list.editions[0];
-    download.replaceChildren(el('a', { class: 'btn primary', href: `dao/${now.file}`, download: `the-dao-book-${now.edition}.pdf` }, [`Download the PDF (${now.pages} pages)`]),
-      el('a', { class: 'btn', href: `dao/${now.file}`, target: '_blank', rel: 'noopener' }, ['Read it here']));
-    editions.replaceChildren(...list.editions.map((e) => el('li', {}, [el('a', { href: `dao/${e.file}`, download: `the-dao-book-${e.edition}.pdf` }, [`Edition ${e.edition}`]), ` · ${e.date} · ${e.pages} pages`, ...(e.changes ? [el('br'), el('small', { class: 'soft' }, [e.changes])] : [])])));
-  }).catch(() => say('The editions could not be loaded. Try again later.', true));
-  return el('section', { class: 'card book', id: 'dao' }, [
-    el('h2', {}, ['The book of the Game of Life DAO']),
-    el('p', { class: 'soft' }, ['The Charter, the dukát and the chain in one book. Free for everyone, without an account. Once every seat of the Senate is filled, the Assembly votes on each new edition.']),
-    download, el('details', {}, [el('summary', {}, ['Every edition']), editions]),
-    note, el('p', { class: 'actions' }, [el('a', { class: 'btn', href: '#read', 'data-book': 'dao', 'data-tip': word('start'), ...language }, [word('start')])]),
+  // Put the permanent free links first. A late reply must not replace a focused link.
+  const title = el('h2', { id: 'dao-title' }, [plain('The book of the Game of Life DAO')]);
+  const format = el('p', { class: 'dao-format', id: 'dao-format' }, [
+    el('span', {}, [el('bdi', { dir: 'ltr' }, ['PDF']), ' · ', languageLabel('en', language.lang)]),
   ]);
+  const number = new Intl.NumberFormat(language.lang);
+  const date = new Intl.DateTimeFormat(language.lang, { dateStyle: 'medium', calendar: 'gregory', timeZone: 'UTC' });
+  /** @param {import('./dao-book.js').Edition} row */
+  const issued = row => el('time', { datetime: row.date }, [date.format(new Date(row.date))]);
+  /** @param {number} total */
+  const pages = total => el('span', {}, [plain('Pages'), ' · ', number.format(total)]);
+  const pdf = { href: 'dao/the-dao-book.pdf', 'aria-describedby': format.id, 'data-tip': word('reading') };
+  const download = el('a', { ...pdf, class: 'btn primary', download: 'the-dao-book.pdf' }, [word('download')]);
+  const read = el('a', { ...pdf, class: 'btn', target: '_blank', rel: 'noopener' }, [word('openPdf')]);
+  const note = el('p', { class: 'soft', id: 'dao-book-status', role: 'status' });
+  const retry = el('button', { type: 'button', class: 'btn', hidden: '', 'aria-describedby': note.id,
+    'data-tip': plain(handbookText('book.editions')) }, [word('reloadEditions')]);
+  const editions = el('ol', { class: 'editions' });
+  const summary = el('summary', {}, [word('editions')]);
+  const archive = el('details', { hidden: '' }, [summary, editions]);
+  const card = el('section', { class: 'card book', id: 'dao', 'aria-labelledby': title.id, ...language }, [
+    title, el('p', { class: 'soft' }, [word('free')]),
+    el('div', { class: 'actions dao-pdf' }, [download, read]), format,
+    note, retry, archive,
+    el('p', { class: 'soft dao-notice' }, [plain('The Charter, the dukát and the chain in one book. It will change: once every seat of the Senate is filled, one for each field of work and art, the Assembly votes on each new edition, and it is announced here.')]),
+    el('div', { class: 'dao-invitation' }, [
+      el('a', { class: 'codes-home', href: '#read', 'data-book': 'dao', 'data-tip': word('start') }, [word('useInvitation')]),
+      el('p', { class: 'soft' }, [word('adultHint')]),
+    ]),
+  ]);
+
+  // Some browsers leave most of a tall edition link behind the view switch after Tab.
+  card.addEventListener('focusin', ({ target }) => {
+    if (!(target instanceof HTMLElement) || !target.matches('a,summary,button')) return;
+    requestAnimationFrame(() => {
+      if (target !== document.activeElement || !target.matches(':focus-visible')) return;
+      const rect = target.getBoundingClientRect();
+      const bottom = Math.min(innerHeight, $('books').getBoundingClientRect().bottom);
+      if (rect.top < bottom && rect.bottom > 0 && (rect.top < 7 || rect.bottom > bottom - 7)) {
+        target.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+      }
+    });
+  });
+
+  async function check() {
+    if (retry.getAttribute('aria-disabled') === 'true') return;
+    retry.setAttribute('aria-disabled', 'true');
+    note.textContent = word('checking');
+    note.classList.remove('bad');
+    const rows = await fetch('dao/editions.json', { cache: 'no-cache', credentials: 'omit' })
+      .then(async r => r.ok ? bookEditions(await r.json()) : []).catch(() => []);
+    const focused = document.activeElement;
+    const keepVisible = focused instanceof HTMLElement && card.contains(focused) && focused.getClientRects().length > 0 &&
+      focused.getBoundingClientRect().top < Math.min(innerHeight, $('books').getBoundingClientRect().bottom) &&
+      focused.getBoundingClientRect().bottom > 0;
+    if (rows.length) {
+      const current = rows[0];
+      download.setAttribute('download', current.file);
+      for (const link of [download, read]) link.setAttribute('href', 'dao/' + current.file);
+      format.append(pages(current.pages), issued(current));
+      summary.append(' · ' + number.format(rows.length));
+      editions.replaceChildren(...rows.map(e => el('li', {}, [
+        el('a', { href: 'dao/' + e.file, download: e.file, 'data-tip': word('download') }, [
+          issued(e), pages(e.pages),
+          el('span', {}, [word('edition'), ' ', el('bdi', { dir: 'ltr' }, [e.edition])]),
+          el('strong', {}, [word('download')]),
+        ]),
+        el('p', { class: 'soft', lang: 'en', dir: 'ltr' }, [e.changes]),
+      ])));
+      archive.hidden = false;
+      retry.hidden = true;
+      note.textContent = '';
+      if (focused === retry) summary.focus({ preventScroll: true });
+    } else {
+      note.classList.add('bad');
+      note.textContent = navigator.onLine ? word('editionFailure') : word('offline');
+      retry.hidden = false;
+    }
+    retry.removeAttribute('aria-disabled');
+    const next = document.activeElement;
+    if (keepVisible && next instanceof HTMLElement && (next === focused || (focused === retry && next === summary))) {
+      next.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+    }
+  }
+  retry.addEventListener('click', check);
+  void check();
+  return card;
 }
 
 // ---------- the book NFTs: a pass code, MetaMask, one per wallet ----------

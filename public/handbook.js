@@ -64,6 +64,7 @@ export const HANDBOOK = [
       { key: 'start.new', icon: '➕', name: 'New player', text: 'Create a new player on this device.' },
       { key: 'start.who', icon: '🙂', name: 'Who is playing?', text: 'Every player on this device has a face: a person, a family animal, or a robot for an AI. Tap yours.' },
       { key: 'wallet.quiz', icon: '🧭', name: 'The crypto quiz', text: 'Only Yes moves to the next question. Not sure shows help. You can skip the wallet and play.' },
+      { key: 'book.editions', icon: '📖', name: 'Reload editions', text: 'Reload editions' },
       { key: 'member.review', icon: '📖', name: 'Review DAO membership', text: 'Joining publishes your wallet address, public key, display name and join date.' },
       { key: 'member.check', icon: '🔎', name: 'Check the public listing', text: 'View membership without linking a wallet to this player.' },
       { key: 'member.name', icon: '🎭', name: 'Use my public nickname', text: 'Joining publishes your wallet address, public key, display name and join date.' },
