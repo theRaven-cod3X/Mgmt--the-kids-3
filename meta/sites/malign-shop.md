@@ -21,6 +21,13 @@ The youth shops offer idea boxes only. Children and teenagers never see payment 
 | **Pip needs help** | `playground/pip-help.js` | Links youth visitors to their own idea box. |
 | **Community** | `playground/community.html` | Local discussion prompts. Adult services remain closed. |
 
+## Covers and reading (21 December)
+
+- `playground/book-covers.webp` holds the real first page of all 33 free books (the 32 languages of *The Little Book of Pip* and *Pip for Cats and Dogs*), rendered from the published PDFs that match `tools/library/published.json`. It is one shared file on every playground host. `.cover-EN`, `.cover-SK`, … and `.cover-PETS` in `playground.css` pick a cover.
+- The youth idea boxes open with two cards: draw an idea (this year's animal sticker) and read Pip's little book (free, on malign.me). No prices, no adult links.
+- The door (`shop.html`) shows the free little books first, then the four paths.
+- The adult catalogue starts with *Free to read now*, then every title shelf by shelf. Each title has one way to read it: a free PDF, inside *The Little Book of Pip*, inside the game, or with its access code on the books page. Only the Little Book of Pip and the DAO book have their real covers in the repository; the other 13 titles show a plain typeset cover until the owner supplies cover art.
+
 ## The user journey
 
 Children and teenagers can go straight from their own site to their idea box. They can show a saved postcard to a grown-up.

@@ -25,7 +25,21 @@
     </div>
   </div>
   <p class="says" id="says" role="status">Draw an animal card. Your picture stays on this device.</p>
-  <p class="first-step"><button class="btn go" id="first-step" type="button" hidden>Pick an animal</button></p>
+  <ul class="shop-window" aria-label="In Pip’s shop">
+    <li class="window-card window-make">
+      <span class="activity-art art-card" id="window-art" aria-hidden="true"><span>💌</span><span>✏️</span></span>
+      <b id="make-title">Draw an idea for Pip</b>
+      <small id="make-line">Pick an animal sticker, draw your idea and save the card. It stays on this device.</small>
+      <p class="first-step"><button class="btn go" id="first-step" type="button" hidden>Pick an animal</button></p>
+    </li>
+    <li class="window-card window-read">
+      <a href="https://malign.me/pip-books.html" data-tip="Pip’s little books: free to read">
+        <span class="cover cover-EN" aria-hidden="true"></span>
+        <b>Read Pip’s little book</b>
+        <small id="read-line">Stories, games, songs and colouring. Free, in 32 languages. Ask a grown-up before you download it.</small>
+      </a>
+    </li>
+  </ul>
   <noscript><p>Try it on paper. Draw your idea for Pip and add your favourite animal. You can show it to a grown-up.</p></noscript>
   <section id="kids-shelf" hidden aria-labelledby="kids-title">
     <h2 id="kids-title">Make a postcard</h2>

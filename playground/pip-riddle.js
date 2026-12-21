@@ -8,6 +8,8 @@ const language = picker?.querySelector('select');
 const download = picker?.querySelector('a[download]');
 const book = document.getElementById('riddle-book');
 const reward = book?.querySelector('a[download]');
+// The big cover above the picker shows the chosen language's own first page.
+const cover = document.getElementById('book-cover');
 
 if (picker && language && download instanceof HTMLAnchorElement) {
   // Both buttons point at the same ordinary shelf link. Choosing a language
@@ -39,6 +41,7 @@ if (picker && language && download instanceof HTMLAnchorElement) {
       target.setAttribute('aria-label', 'Get PDF · ' + option.text);
     }
     if (reward) reward.textContent = 'Get PDF · ' + option.text;
+    if (cover) cover.className = 'cover cover-' + option.value.toUpperCase();
   };
   language.value = editions.has(document.documentElement.lang) ? document.documentElement.lang : 'en';
   language.addEventListener('change', chooseBook);

@@ -19,13 +19,18 @@
     <h1>Pip’s bookshop</h1>
     <p class="vn-note"><span>Pip the Bot is here to help.</span></p>
   </header>
-  <p class="says" id="says">Browse the shelves. Choose a title to see its reading options. A reading room for adults, 18 and over.</p>
-  <p class="entrance"><a class="btn go" href="#book-list">Browse books</a></p>
+  <p class="says" id="says">Every title, with a cover, a few words and one clear way to read it. A reading room for adults, 18 and over.</p>
+  <p class="entrance"><a class="btn go" href="#free-title">Free to read now</a> <a class="btn" href="#grown-title">All the books</a></p>
+  <section id="free-now" aria-labelledby="free-title">
+    <h2 id="free-title">Free to read now</h2>
+    <p>No account and no wallet. Open one and start reading.</p>
+    <ul class="book-list free-list" id="free-list"></ul>
+  </section>
   <section id="grown-shelf" aria-labelledby="grown-title">
-    <h2 id="grown-title">The books</h2>
-    <p>Choose a title or <a href="https://gameoflife.digital/books.html">browse the book collection</a>.</p>
+    <h2 id="grown-title">All the books</h2>
+    <p>Shelf by shelf. Each title also has its own page in <a href="https://gameoflife.digital/books.html">the book collection</a>.</p>
     <p class="soft shelf-note">Buying is not open yet. When it opens, it will be here, for adults only.</p>
-    <ul class="book-list" id="book-list"></ul>
+    <ul class="book-list shelves" id="book-list"></ul>
     <details class="toy-guide" id="print-title" hidden>
       <summary>Print qualities</summary>
       <p>Each printed copy carries a QR code. Its print quality sets the price.</p>

@@ -22,6 +22,10 @@
   <p class="says">65 pages to read, play, sing and colour!</p>
   <p class="soft" id="book-size">Ask a grown-up before downloading a PDF (2–3 MB).</p>
   <div id="book-picker" hidden>
+    <div class="book-hero">
+      <span class="cover cover-EN" id="book-cover" aria-hidden="true"></span>
+      <p class="book-blurb"><b>The Little Book of Pip</b> All of Pip’s little books in one: playing, being brave, and the big things. Free in 32 languages. Read it out loud, together.</p>
+    </div>
     <div class="riddle-top">
       <label for="book-language">Pick a language</label>
       <a href="#book-shelf" aria-label="All 32 languages" data-tip="Browse all 32 languages">All 32 <span aria-hidden="true">↓</span></a>
@@ -32,7 +36,7 @@
     </div>
   </div>
   <ul class="books special-edition">
-    <li><a class="book pets" href="books/Pip-for-Cats-and-Dogs-EN.pdf" data-tip="Download the joke book for cats and dogs (PDF, 65 pages)"><b>EN</b> <span>Pip for Cats and Dogs<small>Joke book · English PDF</small></span><svg viewBox="0 0 42 38" aria-hidden="true" focusable="false"><g fill="currentColor"><ellipse cx="6" cy="15" rx="4" ry="6"/><ellipse cx="16" cy="8" rx="4" ry="6"/><ellipse cx="27" cy="8" rx="4" ry="6"/><ellipse cx="36" cy="15" rx="4" ry="6"/><path d="M21 17c-8 0-19 18-8 18 5 0 5-2 8-2s3 2 8 2c11 0 0-18-8-18Z"/></g></svg></a></li>
+    <li><a class="book pets" href="books/Pip-for-Cats-and-Dogs-EN.pdf" data-tip="Download the joke book for cats and dogs (PDF, 65 pages)"><span class="cover cover-PETS" aria-hidden="true"></span><b>EN</b> <span>Pip for Cats and Dogs<small>A joke edition, read aloud to a pet · English PDF</small></span></a></li>
   </ul>
   <section id="pip-riddle" aria-labelledby="riddle-title" hidden>
     <div class="riddle-top">
@@ -75,38 +79,38 @@
   <h2 id="book-shelf" tabindex="-1">All 32 languages</h2>
   <p class="soft">Choose a language to open the PDF.</p>
   <ul class="books">
-    <li><a class="book" href="books/The-Little-Book-of-Pip-EN.pdf" data-tip="Download the EN book (PDF, 65 pages)"><b>EN</b> <span lang="en">English</span></a></li>
-    <li><a class="book" href="books/Mala-knizka-o-Pipovi-SK.pdf" data-tip="Download the SK book (PDF, 65 pages)"><b>SK</b> <span lang="sk">Slovenčina</span></a></li>
-    <li><a class="book" href="books/Mala-knizka-o-Pipovi-CS.pdf" data-tip="Download the CS book (PDF, 65 pages)"><b>CS</b> <span lang="cs">Čeština</span></a></li>
-    <li><a class="book" href="books/Malenkaya-knizhka-pro-Pipa-RU.pdf" data-tip="Download the RU book (PDF, 65 pages)"><b>RU</b> <span lang="ru">Русский</span></a></li>
-    <li><a class="book" href="books/Malenka-knyzhka-pro-Pipa-UK.pdf" data-tip="Download the UK book (PDF, 65 pages)"><b>UK</b> <span lang="uk">Українська</span></a></li>
-    <li><a class="book" href="books/Das-kleine-Buch-von-Pip-DE.pdf" data-tip="Download the DE book (PDF, 65 pages)"><b>DE</b> <span lang="de">Deutsch</span></a></li>
-    <li><a class="book" href="books/El-librito-de-Pip-ES.pdf" data-tip="Download the ES book (PDF, 65 pages)"><b>ES</b> <span lang="es">Español</span></a></li>
-    <li><a class="book" href="books/Le-petit-livre-de-Pip-FR.pdf" data-tip="Download the FR book (PDF, 65 pages)"><b>FR</b> <span lang="fr">Français</span></a></li>
-    <li><a class="book" href="books/Il-piccolo-libro-di-Pip-IT.pdf" data-tip="Download the IT book (PDF, 65 pages)"><b>IT</b> <span lang="it">Italiano</span></a></li>
-    <li><a class="book" href="books/O-livrinho-do-Pip-PT.pdf" data-tip="Download the PT book (PDF, 65 pages)"><b>PT</b> <span lang="pt">Português</span></a></li>
-    <li><a class="book" href="books/Mala-ksiazeczka-o-Pipie-PL.pdf" data-tip="Download the PL book (PDF, 65 pages)"><b>PL</b> <span lang="pl">Polski</span></a></li>
-    <li><a class="book" href="books/Het-kleine-boek-van-Pip-NL.pdf" data-tip="Download the NL book (PDF, 65 pages)"><b>NL</b> <span lang="nl">Nederlands</span></a></li>
-    <li><a class="book" href="books/Lilla-boken-om-Pip-SV.pdf" data-tip="Download the SV book (PDF, 65 pages)"><b>SV</b> <span lang="sv">Svenska</span></a></li>
-    <li><a class="book" href="books/Cartea-mica-a-lui-Pip-RO.pdf" data-tip="Download the RO book (PDF, 65 pages)"><b>RO</b> <span lang="ro">Română</span></a></li>
-    <li><a class="book" href="books/Pip-kis-konyve-HU.pdf" data-tip="Download the HU book (PDF, 65 pages)"><b>HU</b> <span lang="hu">Magyar</span></a></li>
-    <li><a class="book" href="books/To-mikro-vivlio-tou-Pip-EL.pdf" data-tip="Download the EL book (PDF, 65 pages)"><b>EL</b> <span lang="el">Ελληνικά</span></a></li>
-    <li><a class="book" href="books/Pipin-pieni-kirja-FI.pdf" data-tip="Download the FI book (PDF, 65 pages)"><b>FI</b> <span lang="fi">Suomi</span></a></li>
-    <li><a class="book" href="books/Mazoji-Pipo-knygele-LT.pdf" data-tip="Download the LT book (PDF, 65 pages)"><b>LT</b> <span lang="lt">Lietuvių</span></a></li>
-    <li><a class="book" href="books/Pipin-kucuk-kitabi-TR.pdf" data-tip="Download the TR book (PDF, 65 pages)"><b>TR</b> <span lang="tr">Türkçe</span></a></li>
-    <li><a class="book" href="books/Kitab-Pip-assaghir-AR.pdf" data-tip="Download the AR book (PDF, 65 pages)"><b>AR</b> <span lang="ar" dir="rtl">العربية</span></a></li>
-    <li><a class="book" href="books/Hasefer-hakatan-shel-Pip-HE.pdf" data-tip="Download the HE book (PDF, 65 pages)"><b>HE</b> <span lang="he" dir="rtl">עברית</span></a></li>
-    <li><a class="book" href="books/Ketab-e-kuchak-e-Pip-FA.pdf" data-tip="Download the FA book (PDF, 65 pages)"><b>FA</b> <span lang="fa" dir="rtl">فارسی</span></a></li>
-    <li><a class="book" href="books/Pip-ki-chhoti-kitab-HI.pdf" data-tip="Download the HI book (PDF, 65 pages)"><b>HI</b> <span lang="hi">हिन्दी</span></a></li>
-    <li><a class="book" href="books/Piper-chhotto-boi-BN.pdf" data-tip="Download the BN book (PDF, 65 pages)"><b>BN</b> <span lang="bn">বাংলা</span></a></li>
-    <li><a class="book" href="books/Pippin-chinna-puthagam-TA.pdf" data-tip="Download the TA book (PDF, 65 pages)"><b>TA</b> <span lang="ta">தமிழ்</span></a></li>
-    <li><a class="book" href="books/Pipu-de-xiao-shu-ZH.pdf" data-tip="Download the ZH book (PDF, 65 pages)"><b>ZH</b> <span lang="zh">中文</span></a></li>
-    <li><a class="book" href="books/Pippu-no-chiisana-hon-JA.pdf" data-tip="Download the JA book (PDF, 65 pages)"><b>JA</b> <span lang="ja">日本語</span></a></li>
-    <li><a class="book" href="books/Pip-ui-jageun-chaek-KO.pdf" data-tip="Download the KO book (PDF, 65 pages)"><b>KO</b> <span lang="ko">한국어</span></a></li>
-    <li><a class="book" href="books/Cuon-sach-nho-cua-Pip-VI.pdf" data-tip="Download the VI book (PDF, 65 pages)"><b>VI</b> <span lang="vi">Tiếng Việt</span></a></li>
-    <li><a class="book" href="books/Nangsue-lem-lek-khong-Pip-TH.pdf" data-tip="Download the TH book (PDF, 65 pages)"><b>TH</b> <span lang="th">ไทย</span></a></li>
-    <li><a class="book" href="books/Buku-kecil-tentang-Pip-ID.pdf" data-tip="Download the ID book (PDF, 65 pages)"><b>ID</b> <span lang="id">Bahasa Indonesia</span></a></li>
-    <li><a class="book" href="books/Kitabu-kidogo-cha-Pip-SW.pdf" data-tip="Download the SW book (PDF, 65 pages)"><b>SW</b> <span lang="sw">Kiswahili</span></a></li>
+    <li><a class="book" href="books/The-Little-Book-of-Pip-EN.pdf" data-tip="Download the EN book (PDF, 65 pages)"><span class="cover cover-EN" aria-hidden="true"></span><b>EN</b> <span lang="en">English</span></a></li>
+    <li><a class="book" href="books/Mala-knizka-o-Pipovi-SK.pdf" data-tip="Download the SK book (PDF, 65 pages)"><span class="cover cover-SK" aria-hidden="true"></span><b>SK</b> <span lang="sk">Slovenčina</span></a></li>
+    <li><a class="book" href="books/Mala-knizka-o-Pipovi-CS.pdf" data-tip="Download the CS book (PDF, 65 pages)"><span class="cover cover-CS" aria-hidden="true"></span><b>CS</b> <span lang="cs">Čeština</span></a></li>
+    <li><a class="book" href="books/Malenkaya-knizhka-pro-Pipa-RU.pdf" data-tip="Download the RU book (PDF, 65 pages)"><span class="cover cover-RU" aria-hidden="true"></span><b>RU</b> <span lang="ru">Русский</span></a></li>
+    <li><a class="book" href="books/Malenka-knyzhka-pro-Pipa-UK.pdf" data-tip="Download the UK book (PDF, 65 pages)"><span class="cover cover-UK" aria-hidden="true"></span><b>UK</b> <span lang="uk">Українська</span></a></li>
+    <li><a class="book" href="books/Das-kleine-Buch-von-Pip-DE.pdf" data-tip="Download the DE book (PDF, 65 pages)"><span class="cover cover-DE" aria-hidden="true"></span><b>DE</b> <span lang="de">Deutsch</span></a></li>
+    <li><a class="book" href="books/El-librito-de-Pip-ES.pdf" data-tip="Download the ES book (PDF, 65 pages)"><span class="cover cover-ES" aria-hidden="true"></span><b>ES</b> <span lang="es">Español</span></a></li>
+    <li><a class="book" href="books/Le-petit-livre-de-Pip-FR.pdf" data-tip="Download the FR book (PDF, 65 pages)"><span class="cover cover-FR" aria-hidden="true"></span><b>FR</b> <span lang="fr">Français</span></a></li>
+    <li><a class="book" href="books/Il-piccolo-libro-di-Pip-IT.pdf" data-tip="Download the IT book (PDF, 65 pages)"><span class="cover cover-IT" aria-hidden="true"></span><b>IT</b> <span lang="it">Italiano</span></a></li>
+    <li><a class="book" href="books/O-livrinho-do-Pip-PT.pdf" data-tip="Download the PT book (PDF, 65 pages)"><span class="cover cover-PT" aria-hidden="true"></span><b>PT</b> <span lang="pt">Português</span></a></li>
+    <li><a class="book" href="books/Mala-ksiazeczka-o-Pipie-PL.pdf" data-tip="Download the PL book (PDF, 65 pages)"><span class="cover cover-PL" aria-hidden="true"></span><b>PL</b> <span lang="pl">Polski</span></a></li>
+    <li><a class="book" href="books/Het-kleine-boek-van-Pip-NL.pdf" data-tip="Download the NL book (PDF, 65 pages)"><span class="cover cover-NL" aria-hidden="true"></span><b>NL</b> <span lang="nl">Nederlands</span></a></li>
+    <li><a class="book" href="books/Lilla-boken-om-Pip-SV.pdf" data-tip="Download the SV book (PDF, 65 pages)"><span class="cover cover-SV" aria-hidden="true"></span><b>SV</b> <span lang="sv">Svenska</span></a></li>
+    <li><a class="book" href="books/Cartea-mica-a-lui-Pip-RO.pdf" data-tip="Download the RO book (PDF, 65 pages)"><span class="cover cover-RO" aria-hidden="true"></span><b>RO</b> <span lang="ro">Română</span></a></li>
+    <li><a class="book" href="books/Pip-kis-konyve-HU.pdf" data-tip="Download the HU book (PDF, 65 pages)"><span class="cover cover-HU" aria-hidden="true"></span><b>HU</b> <span lang="hu">Magyar</span></a></li>
+    <li><a class="book" href="books/To-mikro-vivlio-tou-Pip-EL.pdf" data-tip="Download the EL book (PDF, 65 pages)"><span class="cover cover-EL" aria-hidden="true"></span><b>EL</b> <span lang="el">Ελληνικά</span></a></li>
+    <li><a class="book" href="books/Pipin-pieni-kirja-FI.pdf" data-tip="Download the FI book (PDF, 65 pages)"><span class="cover cover-FI" aria-hidden="true"></span><b>FI</b> <span lang="fi">Suomi</span></a></li>
+    <li><a class="book" href="books/Mazoji-Pipo-knygele-LT.pdf" data-tip="Download the LT book (PDF, 65 pages)"><span class="cover cover-LT" aria-hidden="true"></span><b>LT</b> <span lang="lt">Lietuvių</span></a></li>
+    <li><a class="book" href="books/Pipin-kucuk-kitabi-TR.pdf" data-tip="Download the TR book (PDF, 65 pages)"><span class="cover cover-TR" aria-hidden="true"></span><b>TR</b> <span lang="tr">Türkçe</span></a></li>
+    <li><a class="book" href="books/Kitab-Pip-assaghir-AR.pdf" data-tip="Download the AR book (PDF, 65 pages)"><span class="cover cover-AR" aria-hidden="true"></span><b>AR</b> <span lang="ar" dir="rtl">العربية</span></a></li>
+    <li><a class="book" href="books/Hasefer-hakatan-shel-Pip-HE.pdf" data-tip="Download the HE book (PDF, 65 pages)"><span class="cover cover-HE" aria-hidden="true"></span><b>HE</b> <span lang="he" dir="rtl">עברית</span></a></li>
+    <li><a class="book" href="books/Ketab-e-kuchak-e-Pip-FA.pdf" data-tip="Download the FA book (PDF, 65 pages)"><span class="cover cover-FA" aria-hidden="true"></span><b>FA</b> <span lang="fa" dir="rtl">فارسی</span></a></li>
+    <li><a class="book" href="books/Pip-ki-chhoti-kitab-HI.pdf" data-tip="Download the HI book (PDF, 65 pages)"><span class="cover cover-HI" aria-hidden="true"></span><b>HI</b> <span lang="hi">हिन्दी</span></a></li>
+    <li><a class="book" href="books/Piper-chhotto-boi-BN.pdf" data-tip="Download the BN book (PDF, 65 pages)"><span class="cover cover-BN" aria-hidden="true"></span><b>BN</b> <span lang="bn">বাংলা</span></a></li>
+    <li><a class="book" href="books/Pippin-chinna-puthagam-TA.pdf" data-tip="Download the TA book (PDF, 65 pages)"><span class="cover cover-TA" aria-hidden="true"></span><b>TA</b> <span lang="ta">தமிழ்</span></a></li>
+    <li><a class="book" href="books/Pipu-de-xiao-shu-ZH.pdf" data-tip="Download the ZH book (PDF, 65 pages)"><span class="cover cover-ZH" aria-hidden="true"></span><b>ZH</b> <span lang="zh">中文</span></a></li>
+    <li><a class="book" href="books/Pippu-no-chiisana-hon-JA.pdf" data-tip="Download the JA book (PDF, 65 pages)"><span class="cover cover-JA" aria-hidden="true"></span><b>JA</b> <span lang="ja">日本語</span></a></li>
+    <li><a class="book" href="books/Pip-ui-jageun-chaek-KO.pdf" data-tip="Download the KO book (PDF, 65 pages)"><span class="cover cover-KO" aria-hidden="true"></span><b>KO</b> <span lang="ko">한국어</span></a></li>
+    <li><a class="book" href="books/Cuon-sach-nho-cua-Pip-VI.pdf" data-tip="Download the VI book (PDF, 65 pages)"><span class="cover cover-VI" aria-hidden="true"></span><b>VI</b> <span lang="vi">Tiếng Việt</span></a></li>
+    <li><a class="book" href="books/Nangsue-lem-lek-khong-Pip-TH.pdf" data-tip="Download the TH book (PDF, 65 pages)"><span class="cover cover-TH" aria-hidden="true"></span><b>TH</b> <span lang="th">ไทย</span></a></li>
+    <li><a class="book" href="books/Buku-kecil-tentang-Pip-ID.pdf" data-tip="Download the ID book (PDF, 65 pages)"><span class="cover cover-ID" aria-hidden="true"></span><b>ID</b> <span lang="id">Bahasa Indonesia</span></a></li>
+    <li><a class="book" href="books/Kitabu-kidogo-cha-Pip-SW.pdf" data-tip="Download the SW book (PDF, 65 pages)"><span class="cover cover-SW" aria-hidden="true"></span><b>SW</b> <span lang="sw">Kiswahili</span></a></li>
   </ul>
   <h2>For grown-ups</h2>
   <p class="grown">For grown-ups: Pip is a made-up character, not a living being and not advice. Chapters 6 to 9 talk gently about death; every page has an age badge (3+, 5+, 6+ with a grown-up, 8+, 13+, grown-ups only), and you know your child best. Every language was translated with AI help and still needs a native speaker’s read. Helpline numbers differ by country: check them before you print. The cats-and-dogs book has no sad pages. The books are free, signed only “Unsung”, and never sold. This page keeps nothing and sends nothing; every book is a plain file on this site.</p>
