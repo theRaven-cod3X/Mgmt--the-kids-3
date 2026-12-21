@@ -700,3 +700,11 @@ Tab handling on the persistent card. The running and paused views share the same
 Scope the secondary Skip treatment to a paused scored round, including replay. See the
 [local review](codex-ui-review.md#settings-and-paused-play-on-6d65ad6)
 for the keyboard and short-screen checks. No change to game state or saved results.
+## DAO explainer for GitHub Pages
+
+The independent static guide is in `pages/`. Only that tree belongs at the root of `gh-pages`, with
+`.nojekyll`. Keep the rest of the repository, the game deploy and its signed approvals separate.
+Check the sample tally against `public/governance.js` and all 27 fields against `SEATS` on edits.
+The Assembly must confirm the draft Charter. The suggested four-year Imperátor office is a proposal
+separate from the draft’s three-year founding period. The text files in the static site include
+the font licences and a GitHub-readable explanation. Neither version changes DAO rules.
