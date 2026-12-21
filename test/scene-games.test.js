@@ -23,7 +23,7 @@ test('one stable game number per setting across the opening, credits, finale and
 
 test('each menu title and scene action has a translation in every human language', () => {
   const labels = ['Play game {n}', 'Game {n}', 'Next scene', 'Back to scene', 'The main game', 'The Game of Life',
-    'Draw two patterns. Will life continue?', 'Play', 'Games', 'Nothing is saved.', ...sceneGames().map(g => g.title)];
+    'Draw two patterns. Will life continue?', 'Play', 'Games', 'Nothing is saved.', 'Scores stay on this device until you share one.', 'Your best', 'Daily challenge', ...sceneGames().map(g => g.title)];
   for (const label of labels) {
     const words = inEveryLanguage(label);
     for (const lang of Object.keys(LANGUAGES)) {

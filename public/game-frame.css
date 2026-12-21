@@ -252,3 +252,5 @@
 :root[data-theme="day"] .games-sky .scene-rule { color: #4A3F6B; }
 :root[data-theme="day"] .games-sky .scene-shot { border-color: #E6D6B8; }
 :root[data-theme="day"] .games-sky .scene-wide .scene-shot { border-color: #E6D6B8; }
+:root[data-theme="day"] .games-sky .scene-daily { color: #8A4B00; border-color: #8A4B0080; }
+:root[data-theme="day"] .games-sky .scene-best { color: #fff; background: #17704F; }

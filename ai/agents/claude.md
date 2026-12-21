@@ -318,3 +318,9 @@ privacy* fails, because the old tip is gone from the checkout; the next ordinary
 - Nothing new is kept or asked. Pip greets by the visitor's own clock (`HELLOS` in crossroads.js), `journey-now.js` shows the station and the days to the roadmap's next date, an adult or senior view puts the grown-ups' shortcuts first on the roadmap, and each link in Pip's Universe shows its `data-tip` as a second line (nothing displayed `data-tip` on malign.io before).
 - Every page carries link preview tags, checked by test/crossroads-wins.test.js. No canonical links: tests read any outside `href="..."` as a link that leaves the page.
 - `scripts/themes.mjs` copies only literal colours. A `background:var(--gold)` that must beat a literal one is lost in cream and Christmas: write the colour out.
+## What the game knows, shown where it helps (21 Dec 2026)
+- `gameSeat()` in `public/app.js` is the score book of whoever is playing. The shelf and the phone's Games sheet read the
+  best scores from it and write new ones to it; before, games opened from the sheet never reached the passport.
+- Only the signed-in player's own facts are shown, on their own screens. The front door and *Who is playing?* stay without
+  scores, because several people can share a device. No streaks and no reminders: *Daily challenge* only names the shared board.
+- Pages people share have a canonical address and a link preview in their head; `scripts/site.mjs` moves those too.

@@ -3,8 +3,11 @@
 import { t } from './i18n.js';
 import { SITES } from './config.js';
 import { allGames, gameBadge, openSceneGame } from './scene-games.js';
-import { arcadeRules } from './scene-arcade.js';
+import { arcadeRules, isArcade } from './scene-arcade.js';
 import { gameRules } from './practice-page.js';
+
+/** Where a game's score goes, and the best one so far. @typedef {{ onScore: import('./scene-games.js').OnScore,
+ * onFlight: (flaps: number[]) => void, best: import('./scene-games.js').Best }} GameSeat */
 
 const ICONS = {
   home: '<path d="M4 11 12 4l8 7v9h-5v-6H9v6H4Z"/>',
@@ -27,9 +30,9 @@ function part(tag, cls, text) {
 /**
  * Draws the bottom menu into its bar.
  * @param {HTMLElement} dock
- * @param {{ route: string, playRoute: string, openMenu: (event: Event) => void, tip: (key: string) => string, adults: string }} o
+ * @param {{ route: string, playRoute: string, openMenu: (event: Event) => void, tip: (key: string) => string, adults: string, seat?: () => GameSeat }} o
  */
-export function drawDock(dock, { route, playRoute, openMenu, tip, adults }) {
+export function drawDock(dock, { route, playRoute, openMenu, tip, adults, seat }) {
   dock.setAttribute('aria-label', t('Quick menu'));
   /** @param {keyof typeof ICONS} name @param {string} label @param {string} key */
   const face = (name, label, key) => {
@@ -57,7 +60,7 @@ export function drawDock(dock, { route, playRoute, openMenu, tip, adults }) {
     b.append(face(name, label, name));
     return b;
   };
-  const games = action('games', t('Games'), () => openGamesSheet({ tip, playRoute, adults, opener: games }));
+  const games = action('games', t('Games'), () => openGamesSheet({ tip, playRoute, adults, seat, opener: games }));
   games.setAttribute('aria-haspopup', 'dialog');
   if (route === 'games') games.setAttribute('aria-current', 'page');
   const menu = action('menu', t('Menu'), openMenu);
@@ -74,9 +77,10 @@ export function drawDock(dock, { route, playRoute, openMenu, tip, adults }) {
 
 /**
  * Every game in one sheet that rises from the bottom. Esc, the back gesture or a tap outside closes it.
- * @param {{ tip: (key: string) => string, playRoute: string, adults: string, opener?: HTMLElement }} o
+ * @param {{ tip: (key: string) => string, playRoute: string, adults: string, seat?: () => GameSeat, opener?: HTMLElement }} o
  */
-export function openGamesSheet({ tip, playRoute, adults, opener }) {
+export function openGamesSheet({ tip, playRoute, adults, seat, opener }) {
+  const scoring = seat?.(); // whoever is playing now: their best scores, and where a new one goes
   document.querySelector('dialog.games-sheet')?.remove();
   const sheet = /** @type {HTMLDialogElement} */ (part('dialog', 'games-sheet'));
   sheet.setAttribute('closedby', 'any');
@@ -102,8 +106,8 @@ export function openGamesSheet({ tip, playRoute, adults, opener }) {
       row.scrollIntoView({ block: 'nearest', behavior: 'instant' });
     }
   });
-  /** @param {Node} art @param {string} name @param {string} line @param {string} key @param {string | (() => void)} go @param {boolean} [away] */
-  const row = (art, name, line, key, go, away = false) => {
+  /** @param {Node} art @param {string} name @param {string} line @param {string} key @param {string | (() => void)} go @param {boolean} [away] @param {string} [mark] */
+  const row = (art, name, line, key, go, away = false, mark = '') => {
     const item = part('li', '');
     const target = typeof go === 'string' ? /** @type {HTMLAnchorElement} */ (part('a', 'gs-row')) : /** @type {HTMLButtonElement} */ (part('button', 'gs-row'));
     if (target instanceof HTMLAnchorElement) {
@@ -117,16 +121,21 @@ export function openGamesSheet({ tip, playRoute, adults, opener }) {
     target.dataset.tip = tip(key);
     const words = part('span', 'gs-words');
     words.append(part('strong', '', name), part('span', '', line));
+    if (mark) words.append(part('span', 'gs-mark', mark));
     target.append(art, words);
     item.append(target);
     list.append(item);
+    return target;
   };
   const lifeArt = gameBadge('life');
   row(lifeArt, t('The Game of Life'), t('Draw two patterns. Will life continue?'), 'dock.play', '#' + playRoute);
   /** @type {Record<string, string>} */
   const rules = { ...gameRules(), ...arcadeRules() };
   for (const game of allGames()) {
-    row(gameBadge(game.id), t('Game {n}', { n: game.n }) + ' · ' + game.title, rules[game.id], 'practice.game', () => { openSceneGame(game); });
+    const top = scoring?.best(game.id);
+    const target = row(gameBadge(game.id), t('Game {n}', { n: game.n }) + ' · ' + game.title, rules[game.id], 'practice.game', () => { openSceneGame(game, scoring); },
+      false, [isArcade(game.id) ? t('Daily challenge') : '', top === undefined ? '' : t('Your best') + ' ' + top].filter(Boolean).join(' · '));
+    target.dataset.tip = t('Play game {n}', { n: game.n }); // a player's score is kept, so not the visitor's "Nothing is saved"
   }
   const earth = part('span', 'scene-badge gs-emoji', '🌍');
   row(earth, t('Help Pip land on Earth'), t('Fly with Pip to Earth and answer his last questions on the way.'), 'practice.land', SITES.crossroads + '/#' + adults, true);

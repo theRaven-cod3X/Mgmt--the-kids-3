@@ -597,7 +597,7 @@ Other settings, such as the minimum age, the children's site address and the lis
 
 ### Moving the game to another address
 
-The game's address is written in four files: the setting itself (`SITE_URL` in `public/config.js`), the header of `public/index.html`, and `public/robots.txt` and `public/sitemap.xml`. One command moves all four together, and `test/site.test.js` fails if they ever disagree:
+The game's address is written in ten files: the setting itself (`SITE_URL` in `public/config.js`), the headers of `public/index.html` and six other pages people share, and `public/robots.txt` and `public/sitemap.xml`. One command moves them all together, and `test/site.test.js` fails if they ever disagree:
 
 ```bash
 node scripts/site.mjs https://the.new.address        # add --dry to see what would change

@@ -62,6 +62,7 @@ import { createPipClient } from './pip-the-bot.js';
 import { t, plain, setLanguage, language, baseLanguage, isAnimal } from './i18n.js';
 import { SITE_URL, REPO_URL, GAME_STARS, LANGUAGES, RTL_LANGUAGES, PLAYER_KINDS, VALUES, PRESET_WORLD, AI_NAME, AI_BOARDS, TEAM_COLORS, PIP_FRIENDS, MIN_AGE, SITES, COMMUNITY_OPEN, PRIVACY_CONTACT } from './config.js';
 import { REPORT_REASONS, REPORT_NOTE_MAX } from './reports.js';
+import { SCORE_GAMES } from './game-scores.js';
 import { STATIONS, stationWords, stationsMet, addToBook, seasonWords } from './stations.js';
 import { stickerBook } from './sticker-book.js';
 import { inApp, signInThroughBrowser, resumeSignIn } from './app-bridge.js';
@@ -1292,6 +1293,12 @@ function mosaicCanvas(levels, right, label, cls = '') {
   paintLevels(canvas, levels, right);
   return canvas;
 }
+/** The day a world on this device was made, in the player's language. Public worlds carry no date. @param {string | undefined} at */
+function dayMade(at) {
+  const day = new Date(at ?? NaN);
+  if (Number.isNaN(day.getTime())) return '';
+  try { return new Intl.DateTimeFormat(baseLanguage(), { day: 'numeric', month: 'short', year: 'numeric' }).format(day); } catch { return ''; }
+}
 /** @param {{ right: boolean }} m */
 const outcomeLabel = (m) => (m.right ? t('The player won') : t('{ai} won', { ai: AI_NAME }));
 
@@ -1563,7 +1570,7 @@ function chrome(route) {
   dock.hidden = !docked;
   $('hud').classList.toggle('with-dock', docked);
   if (docked) drawDock(dock, { route, playRoute, adults: slowNow ? 'seniors' : 'adults', tip: (key) => t(handbookText(key)),
-    openMenu: toggleMenu });
+    openMenu: toggleMenu, seat: dockSeat });
   tipHud(); drawFab();
   document.documentElement.lang = baseLanguage();
   document.documentElement.dir = RTL_LANGUAGES.includes(baseLanguage()) ? 'rtl' : 'ltr';
@@ -1692,6 +1699,9 @@ function closeSettings(returnFocus) {
 /** @param {string} name @param {boolean} [remember] */
 function setTheme(name, remember = false) {
   document.documentElement.dataset.theme = name;
+  // The browser's own bar and an installed app's title bar take the colour of the top bar (--marble in styles.css).
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content',
+    document.documentElement.hasAttribute('data-xmas') ? '#0E2A1D' : name === 'night' ? '#0F1B3D' : '#FBF6EA');
   if (remember) store.setTheme(name);
 }
 
@@ -1940,6 +1950,30 @@ function juryEntry(me, backTo, record) {
   return el('div', { class: 'jury-entry' }, [control, el('p', { class: 'soft', text: t(handbookText('world.jury')) })]);
 }
 
+// The score book of whoever is playing now: their best scores, and where a finished game's score goes.
+const gameSeat = () => {
+  const seat = scores.bind();
+  return { best: (/** @type {import('./game-scores.js').ScoreGame} */ id) => seat.read(id).scores[0],
+    onScore: seat.onScore, onFlight: seat.finishFlight };
+};
+// A game opened from the phone's Games sheet can finish while a page that shows the same scores is behind it.
+let scoresChanged = () => {};
+// The dock is drawn again only with a new page, so it asks for the seat when the sheet opens.
+const dockSeat = () => {
+  const seat = gameSeat();
+  return { ...seat,
+    onScore: (/** @type {Parameters<typeof seat.onScore>} */ ...round) => { seat.onScore(...round); scoresChanged(); },
+    onFlight: (/** @type {number[]} */ flaps) => { seat.onFlight(flaps); scoresChanged(); } };
+};
+// Every one of Pip's games with its rule and this player's own best score.
+function playerShelf() {
+  const seat = gameSeat();
+  const { shelf, refresh, dispose } = gameShelf(newGame, seat.onScore, seat.onFlight,
+    { ...gameRules(), ...arcadeRules(), ...extraRules() }, { best: seat.best, kept: !!store.current() });
+  scoresChanged = refresh;
+  return { shelf, dispose };
+}
+
 // ---------- pages ----------
 const pages = {
   // The first screen. Nobody is signed in when the page opens, so friends can share one device, and no player's
@@ -1947,8 +1981,7 @@ const pages = {
   home() {
     leavePlayer();
     // Every game on the front door, under the sky: the shelf of the games page, without its main-game card.
-    const seat = scores.bind();
-    const { shelf, dispose } = gameShelf(newGame, seat.onScore, seat.finishFlight, { ...gameRules(), ...arcadeRules(), ...extraRules() });
+    const { shelf, dispose } = playerShelf();
     disposePage = dispose;
     return homePanel({
       returning, invited: !!invite, large: store.slow(), play: newGame, choose: choosePlayer, shelf,
@@ -1958,7 +1991,7 @@ const pages = {
   },
 
   // The same numbered activities as the film, plus the age-gated game and
-  // the existing doors to Pip's other sites. No unlocks or remembered scores.
+  // the existing doors to Pip's other sites. No unlocks; a player sees only their own best scores.
   games() {
     const me = store.current();
     /** @param {string} art @param {string} tag @param {string} title @param {string} text @param {Child} [more] */
@@ -1967,8 +2000,7 @@ const pages = {
     /** A door to one of Pip's other sites. @param {string} href @param {string} label */
     const door = (href, label) => el('a', { class: 'btn', href, rel: 'noreferrer', text: label });
     stepBar({ back: () => go(me ? 'play' : 'home'), next: newGame, nextLabel: t('New game'), nextIcon: 'play' });
-    const seat = scores.bind();
-    const { shelf, dispose } = gameShelf(newGame, seat.onScore, seat.finishFlight, { ...gameRules(), ...arcadeRules(), ...extraRules() });
+    const { shelf, dispose } = playerShelf();
     disposePage = dispose;
     const mode = store.slow() ? 'seniors' : 'adults';
     return column([
@@ -2677,8 +2709,10 @@ const pages = {
       if (!ways[game.rival]) game.rival = 'beep';
       const bar = () => setHud([arrow('prev', t('Back'), () => {}, { disabled: true }),
         arrow('next', t('Next'), () => ways[game.rival](), { ready: true, where: game.rival === 'beep' ? t('Draw on the small square') : t('Choose a board') })]);
+      const tally = score(/** @type {Player} */ (store.current()));
       const rivals = pickGroup({ label: t('Who do you play against?'), value: game.rival, options: [
-        { value: 'beep', art: 'beep', tag: t('The main game'), title: t('{ai}, the AI', { ai: AI_NAME }), text: t('{ai} always takes the other side.', { ai: AI_NAME }) },
+        { value: 'beep', art: 'beep', tag: t('The main game'), title: t('{ai}, the AI', { ai: AI_NAME }), text: t('{ai} always takes the other side.', { ai: AI_NAME }),
+          note: tally.games ? t('Wins against {ai}: {w} of {n} games.', { ai: AI_NAME, w: tally.wins, n: tally.games }) : '' },
         { value: 'human', art: 'versus', title: t('A human'), text: t('Take on a board another player drew. They made a prophecy; now you make yours.') },
         { value: 'world', art: 'grow', title: t('A bigger world'), text: t('Continue a finished world. The board becomes twice as wide.') },
       ], onChange: (v) => { game.rival = v; bar(); chrome(shown); } });
@@ -2909,7 +2943,18 @@ const pages = {
       (inbox.clear(me.id), store.remove(me.id)); go('home');
     };
     const shareBox = /** @type {HTMLInputElement} */ (el('input', { id: 'share', type: 'checkbox', checked: me.share, onchange: (e) => { me.share = /** @type {HTMLInputElement} */ (e.target).checked; store.save(); } }));
-    const mine = score(me);
+    const mine = score(me), book = scores.bind();
+    const stamps = SCORE_GAMES.filter((id) => book.read(id).scores.length).length;
+    /** How much of one of the two albums is filled. @param {string} href @param {string} sign @param {string} name @param {number} have @param {number} all */
+    const progress = (href, sign, name, have, all) => el('a', { href }, [el('span', { 'aria-hidden': 'true', text: sign }),
+      el('span', { text: name }), el('bdi', { dir: 'ltr', text: have + ' / ' + all })]);
+    const stickers = () => STATIONS.filter((st) => me.stickers?.[st.id]).length;
+    const stationsLink = progress('#stations', '🐀', t('Pip’s twelve stations'), stickers(), STATIONS.length);
+    // Worlds from before the sticker book are measured now, as on the stations page, so both pages say the same.
+    fillBook(me, () => {
+      const count = stationsLink.querySelector('bdi');
+      if (count && stationsLink.isConnected && me === store.current()) count.textContent = stickers() + ' / ' + STATIONS.length;
+    });
     return el('div', { class: 'player-hub tw:grid tw:gap-4 tw:min-w-0' }, [
       el('header', { class: 'tw:flex tw:flex-wrap tw:items-center tw:justify-between tw:gap-3' }, [
         el('div', { class: 'tw:flex tw:min-w-0 tw:gap-3 tw:items-center' }, [
@@ -2932,7 +2977,17 @@ const pages = {
               el('button', { type:'button', class:'gallery-add', onclick:newGame }, [
                 el('span', { 'aria-hidden':'true', text:'+' }), t('New game'),
               ]),
-              ...me.games.slice(0, 12).map((g) => mosaicCanvas(g.levels, g.right, `${t('Game')} ${g.id}`)),
+              ...me.games.slice(0, 12).map((g) => {
+                // The world's own facts: how it ended, how long it ran and the day it was made.
+                const facts = [t('Game') + ' ' + g.id, g.versus ? t('A human') : outcomeLabel(g), t('Generations') + ' ' + g.generations, dayMade(g.at)].filter(Boolean).join(' · ');
+                const picture = mosaicCanvas(g.levels, g.right, facts);
+                picture.dataset.tip = facts;
+                return picture;
+              }),
+            ]),
+            el('nav', { class: 'profile-progress', 'aria-label': t('Passport') }, [
+              progress('#leaderboard', '🏆', t('Passport'), stamps, SCORE_GAMES.length),
+              stationsLink,
             ]),
             el('div', { class: 'profile-controls tw:grid tw:grid-cols-2 tw:gap-2' }, [
               link(t('Community board'), '#leaderboard'), link(t('Share the game'), '#invite'),
@@ -2980,6 +3035,7 @@ const pages = {
         zodiac: complete => zodiacLauncher((game, value) => { book.onScore(game, value); complete(); }),
         report: handle => openReport({ handle }) });
       disposePage = board.dispose;
+      scoresChanged = board.refresh;
       return column([
         el('h1', { class: 'kicker', text: t('Leaderboard') }),
         ...panelPicker('board-panel', t('Leaderboard'), tabs, { arcade: [board.host] }, boardTab, key => { boardTab = key; if (key !== 'arcade') render(); }),
@@ -3713,7 +3769,7 @@ function paintWorld(canvas, board, size) {
 }
 /** @param {Mosaic} m @param {(m: Mosaic) => unknown} open */
 function galleryTile(m, open) {
-  const canvas = mosaicCanvas(m.levels, m.right, ''), level = levelOf(m), size = sizes(level).board, cap = replayCap(level, m.generations);
+  const canvas = mosaicCanvas(m.levels, m.right, ''), made = dayMade(m.at), level = levelOf(m), size = sizes(level).board, cap = replayCap(level, m.generations);
   /** @type {World | null} */
   let run = null, playing = false;
   const toggle = /** @type {HTMLButtonElement} */ (el('button', { class: 'tile-play', type: 'button', 'data-tip': t(handbookText('tile.play')) }));
@@ -3738,7 +3794,7 @@ function galleryTile(m, open) {
   if (!m.small) toggle.hidden = true; // very old games kept no drawings
   return el('div', { class: 'tile tile-wrap' + (m.crypto ? ' crypto' : '') }, [
     el('button', { class: 'tile-open', type: 'button', onclick: () => open(m), 'aria-label': `${t('Game')} ${m.id}, ${m.versus ? t('A human') : outcomeLabel(m)}${m.name ? ', ' + m.name : ''}` },
-      [canvas, m.name ? el('span', {text:m.name}) : null, el('bdi', { dir:'ltr', text:m.id })]),
+      [canvas, m.name ? el('span', {text:m.name}) : null, el('bdi', { dir:'ltr', text:m.id }), made ? el('small', { class: 'tile-day', text: made }) : null]),
     toggle]);
 }
 // Worlds to grow, in one list: the games on this device first, then the world's gallery. The picture is the mosaic of
@@ -4407,7 +4463,7 @@ let here = entryNumber() ?? 0;
 if (entryNumber() === null) markEntry(here);
 function render() {
   endTour();
-  disposePage(); disposePage = () => {};
+  disposePage(); disposePage = () => {}; scoresChanged = () => {};
   stopTimers();
   hudActions = []; player = null;
   unsay();

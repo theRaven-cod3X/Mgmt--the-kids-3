@@ -75,5 +75,5 @@ All in `../docs/MANUAL.md` → Settings and `deploy/game.env.example`: storage (
 
 ## Testing
 - `npm test`: rules, server API, storage on SQLite / in-memory Firestore / Firestore over HTTP, DAO, chain client (BIP32 vectors, protobuf bytes), nicknames, worlds, security limits, chat.
-- `test/qr.test.js` reads every QR version and level back with its own strict reader; `test/site.test.js` holds the four files that carry the game's address together.
+- `test/qr.test.js` reads every QR version and level back with its own strict reader; `test/site.test.js` holds the ten files that carry the game's address together.
 - UI: check in a phone-sized Chromium (Playwright is available in cloud sessions): day and night, an RTL language (ar), Czech. A page turn can be photographed by slowing animations through the DevTools protocol (`Animation.setPlaybackRate`); scripts that tap quickly must wait about 0.4 s after a tap that changes the screen, because taps wait for the turn. Earlier sessions used scripts that seeded `localStorage` (`gol.profiles`, `gol.credits`, `gol.lang`, `gol.toured`) and hid the `#intro` overlay before clicking.

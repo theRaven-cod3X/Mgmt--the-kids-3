@@ -15,6 +15,7 @@ import { replayFlight } from './game-scores.js';
 /** @typedef {{id: GameId, shot: Shot, title: string, n: number}} FilmGame */
 /** @typedef {{id: GameId|import('./scene-arcade.js').ArcadeId|import('./scene-extra.js').ExtraId, shot?: Shot, title: string, n: number}} SceneGame */
 /** @typedef {(game: string, score: number, actions?: number[]) => void} OnScore */
+/** The best score of whoever is playing now, or undefined. @typedef {(id: SceneGame['id']) => number | undefined} Best */
 /** A finished game: mistakes made in games 1-7, a zodiac score or a flight's taps. Games 8-12 report nothing.
  * @typedef {number | {score: number, actions?: number[]} | {flaps: number[]}} Result */
 /** @returns {FilmGame[]} */
@@ -98,9 +99,9 @@ export function gameBadge(id) {
  * Games have no account, saved answers, URL changes or requests. A film owns its
  * continuation. A shelf launch, by contrast, can play all seven in order.
  * @param {SceneGame} first
- * @param {{variant?: number, seed?: number, scene?: {label: string, advance: () => void}, solved?: (game: SceneGame) => void, onScore?: OnScore, onFlight?: (flaps: number[]) => void}} [options]
+ * @param {{variant?: number, seed?: number, scene?: {label: string, advance: () => void}, solved?: (game: SceneGame) => void, onScore?: OnScore, onFlight?: (flaps: number[]) => void, best?: Best}} [options]
  */
-export function openSceneGame(first, { variant = 0, seed, scene, solved, onScore, onFlight } = {}) {
+export function openSceneGame(first, { variant = 0, seed, scene, solved, onScore, onFlight, best } = {}) {
   const dialog = document.createElement('dialog');
   dialog.className = 'scene-game';
   dialog.setAttribute('aria-labelledby', 'scene-title');
@@ -168,7 +169,9 @@ export function openSceneGame(first, { variant = 0, seed, scene, solved, onScore
       const score = typeof result === 'number' ? Math.max(10, 100 - result * 10)
         : flaps ? replayFlight(flaps)?.score : typeof result === 'object' && 'score' in result ? result.score : undefined;
       dialog.classList.add('is-done');
-      outcome.textContent = '✓ ' + t('Done') + (score === undefined ? '' : ' · ' + t('Score') + ' ' + score);
+      const top = best?.(id); // read before this round is added, so only an earlier and better round is named
+      outcome.textContent = '✓ ' + t('Done') + (score === undefined ? '' : ' · ' + t('Score') + ' ' + score +
+        (top !== undefined && top > score ? ' · ' + t('Your best') + ' ' + top : ''));
       solved?.(game);
       // A solved puzzle may have disabled its last key. Keep keyboard focus
       // in the dialog, while respecting quizzes that focus their feedback.
@@ -243,8 +246,9 @@ function lifeArt() {
 /**
  * @param {() => void} mainGame @param {OnScore} [onScore] @param {(flaps: number[]) => void} [onFlight]
  * @param {Record<string, string>} [rules] one short line for each game, shown under its title
+ * @param {{best?: Best, kept?: boolean}} [seat] the best score of whoever is playing, and whether this device keeps it
  */
-export function gameShelf(mainGame, onScore, onFlight, rules = {}) {
+export function gameShelf(mainGame, onScore, onFlight, rules = {}, { best, kept = false } = {}) {
   const shelf = element('div', 'scene-shelf tw:grid tw:grid-cols-2 tw:md:grid-cols-12 tw:gap-2.5 tw:sm:gap-3 tw:my-4');
   const life = control('scene-card scene-feature tw:col-span-full tw:grid tw:items-center tw:min-w-0', '', mainGame);
   life.dataset.game = 'life';
@@ -257,10 +261,22 @@ export function gameShelf(mainGame, onScore, onFlight, rules = {}) {
   life.append(story, lifeArt());
   const label = element('h2', 'scene-heading tw:col-span-full tw:flex tw:flex-wrap tw:items-baseline tw:gap-x-4 tw:gap-y-1',
     t('Games') + ' \u20661–14\u2069');
-  label.append(element('span', '', t('Nothing is saved.')));
+  // A player's scores are kept in their own passport; a visitor's are gone when they leave.
+  label.append(element('span', '', kept ? t('Scores stay on this device until you share one.') : t('Nothing is saved.')));
   shelf.append(life, label);
   /** @type {Map<SceneGame['id'], HTMLButtonElement>} */
   const cards = new Map();
+  /** @type {Map<SceneGame['id'], HTMLElement>} */
+  const marks = new Map();
+  // Only this player's own best, never anyone else's. The daily challenge is the same board for everyone today.
+  const refresh = () => {
+    for (const [id, mark] of marks) {
+      const top = best?.(id);
+      mark.replaceChildren(...(isArcade(id) ? [element('span', 'scene-daily', t('Daily challenge'))] : []),
+        ...(top === undefined ? [] : [element('span', 'scene-best', t('Your best') + ' ' + top)]));
+      mark.hidden = !mark.childElementCount;
+    }
+  };
   let dispose = () => {};
   /** @param {SceneGame} game */
   const solved = game => {
@@ -273,7 +289,9 @@ export function gameShelf(mainGame, onScore, onFlight, rules = {}) {
   for (const game of allGames()) {
     const card = control('scene-card scene-small tw:grid tw:min-w-0 tw:gap-y-1.5 ' + (game.n > 12 ? 'scene-wide ' : '') +
       (game.n > 12 ? 'tw:md:col-span-6' : 'tw:md:col-span-3 tw:xl:col-span-2'),
-      '', () => { dispose(); dispose = openSceneGame(game, { solved, onScore, onFlight }); });
+      '', () => { dispose(); dispose = openSceneGame(game, { solved, best,
+        onScore: (id, score, actions) => { onScore?.(id, score, actions); refresh(); },
+        onFlight: flaps => { onFlight?.(flaps); refresh(); } }); });
     card.dataset.game = game.id;
     card.setAttribute('aria-haspopup', 'dialog');
     card.dataset.tip = t('Play game {n}', { n: game.n });
@@ -286,7 +304,11 @@ export function gameShelf(mainGame, onScore, onFlight, rules = {}) {
     card.append(shot, element('span', 'scene-card-number tw:flex tw:items-center tw:justify-between tw:gap-1', t('Game {n}', { n: game.n })),
       element('span', 'scene-card-title', game.title));
     if (rules[game.id]) card.append(element('span', 'scene-rule', rules[game.id]));
+    const mark = element('span', 'scene-marks');
+    marks.set(game.id, mark);
+    card.append(mark);
     shelf.append(card);
   }
-  return { shelf, dispose: () => dispose() };
+  refresh();
+  return { shelf, refresh, dispose: () => dispose() };
 }

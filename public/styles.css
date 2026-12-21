@@ -2067,3 +2067,11 @@ html.slow :is(.game-links a,.game-links button,.gallery-tools button,.gallery-so
 @media (max-width: 600px) { #user .theme.listen { display: none; } }
 /* In the top bar the language shows as its short code until there is room for its whole name. */
 @media (max-width: 1100px) { #user .lang-menu .full, #user .theme.listen > span { display: none; } #user .lang-menu .short { display: inline; } }
+
+/* The two albums on the player's page: how much of each is filled. */
+.profile-progress { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: .5rem; }
+.profile-progress a { display: flex; align-items: center; gap: .55rem; min-height: 48px; padding: .4rem .8rem; border: 1px solid var(--line); border-radius: 14px; color: var(--ink); text-decoration: none; font-weight: 700; }
+.profile-progress a:hover { border-color: var(--sea); }
+.profile-progress a:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.profile-progress bdi { margin-inline-start: auto; font-variant-numeric: tabular-nums; color: var(--soft); white-space: nowrap; }
+.game-gallery .tile-day { color: var(--soft); font-size: .88rem; font-weight: 400; }
