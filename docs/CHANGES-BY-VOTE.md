@@ -56,6 +56,9 @@ Both roles are required. Run `game-deploy --check-trust` to validate the two sep
   That is why the Hostinger account and root's SSH keys are protected separately (deploy/HOSTINGER.md).
 - **A thief of the approver key** can approve a change, but not hide it: it waits in public for days. Members who see
   an approval with no vote behind it ask for an emergency pause and a review.
+- **Before the DAO is live.** With `OWNER_RELEASES=1` in the server's `deploy.conf`, a signed commit that still says
+  `DAO_LIVE = false` goes live without a vote or a wait (deploy/HOSTINGER.md, "Owner releases"). It ends by itself
+  with the first commit that sets `DAO_LIVE = true`.
 - **Emergencies.** There is no way to skip the vote for a fix. What exists: `game-deploy --rollback` (back to the
   release before, which was approved), and the Charter's emergency pause of the game's writes to the chain.
 - **The analytics** (`GET /api/office/analytics`) read only; nothing in them changes code, contracts or data.

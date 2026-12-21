@@ -33,7 +33,7 @@ GAME_ROOT="${GAME_ROOT:-/opt/game}"                 # the mirror, the releases a
 STATE_DIR="${STATE_DIR:-/var/lib/game-deploy}"      # what happened last time, and database copies
 DATA_DIR="${DATA_DIR:-/var/lib/game}"               # where the game keeps its database
 ENV_FILE="${ENV_FILE:-/etc/game/game.env}"          # the game's settings (read here only for PORT, STORAGE, SQLITE_PATH)
-CONF_FILE="${CONF_FILE:-/etc/game/deploy.conf}"     # REPO_URL, BRANCH, KEEP_RELEASES, RUN_TESTS
+CONF_FILE="${CONF_FILE:-/etc/game/deploy.conf}"     # REPO_URL, BRANCH, KEEP_RELEASES, RUN_TESTS, OWNER_RELEASES
 readonly TRUST_DIR=/etc/game
 readonly SIGNERS_FILE="$TRUST_DIR/allowed_signers"
 readonly APPROVERS_FILE="$TRUST_DIR/dao_approvers"
@@ -165,6 +165,17 @@ verify_ssh() {
 # Only these two kinds can change the code: an ordinary decision, or a change to the Charter.
 delay_days_for() { case "$1" in ordinary) printf '3' ;; charter) printf '14' ;; *) return 1 ;; esac; }
 epoch_now() { /usr/bin/date -u +%s; }
+# Before the DAO exists there is nobody to vote, so the owner's own signature is the approval. That holds only when
+# both say so: the administrator wrote OWNER_RELEASES=1 in $CONF_FILE (read from that file only, never from the
+# environment), and the commit itself still declares "export const DAO_LIVE = false;" in public/config.js. The first
+# commit that sets DAO_LIVE to true needs a DAO approval and the Charter's wait again, with no change on the server.
+# The commit must still be signed by a key in $SIGNERS_FILE: that check comes first and is not skipped.
+owner_release() {
+  local sha="$1"
+  [ "$OWNER_RELEASES" = 1 ] || return 1
+  "$GIT" --git-dir="$REPO_DIR" cat-file blob "$sha:public/config.js" 2>/dev/null | grep -qx 'export const DAO_LIVE = false;'
+}
+
 # The approval of a commit: "<ready> <tag> <kind>", where ready is the moment (seconds) it may go live, or nothing
 # when no valid approval names it. Of several, the one that is ready first counts.
 # The wait counts from the later of two moments: when the vote was counted (the tag says), and when this server first
@@ -396,7 +407,11 @@ show_status() {
     say "Last look at GitHub: $when ($result)"
   fi
   say "Signatures:  required. Commit keys in $SIGNERS_FILE."
-  say "DAO votes:   required. Approval keys in $APPROVERS_FILE, then the Charter's wait."
+  if [ "$OWNER_RELEASES" = 1 ]; then
+    say "DAO votes:   not required while a commit says DAO_LIVE = false (OWNER_RELEASES=1 in $CONF_FILE). Otherwise required."
+  else
+    say "DAO votes:   required. Approval keys in $APPROVERS_FILE, then the Charter's wait."
+  fi
   if ! trust_ready; then say "BLOCKED:     check the ownership, permissions and distinct keys of both trust files."; fi
   if [ -r "$STATE_DIR/waiting" ]; then say "             $(cat "$STATE_DIR/waiting")"; fi
   if "$SYSTEMCTL" is-enabled "$TIMER" >/dev/null 2>&1 && "$SYSTEMCTL" is-active "$TIMER" >/dev/null 2>&1; then
@@ -430,9 +445,11 @@ rollback() {
   local approval ready
   [[ "$prev" =~ ^[0-9a-f]{40}$ ]] && verify_ssh "$SIGNERS_FILE" verify-commit "$prev" \
     || fail "Rollback blocked: previous release lacks an allowed signature."
-  approval="$(approval_for "$prev")" || fail "Rollback blocked: previous release lacks a verified DAO approval."
-  ready="${approval%% *}"
-  [ "$(epoch_now)" -ge "$ready" ] || fail "Rollback blocked: the Charter's wait has not passed."
+  if ! owner_release "$prev"; then
+    approval="$(approval_for "$prev")" || fail "Rollback blocked: previous release lacks a verified DAO approval."
+    ready="${approval%% *}"
+    [ "$(epoch_now)" -ge "$ready" ] || fail "Rollback blocked: the Charter's wait has not passed."
+  fi
   say "Going back from $(short "${live:-nothing}") to $(short "$prev")."
   if ! snapshot_db "$prev"; then
     fail "Could not save a copy of the database first, so nothing was changed. Try again in a minute."
@@ -519,26 +536,32 @@ deploy() {
     fail "Commit $(short "$NEW") is not signed by a key in $SIGNERS_FILE, so it was NOT made live. The game is untouched. Sign it (git commit -S, or a signed merge commit) and push again."
   fi
 
+  # An owner release before the DAO is live (owner_release above), or else:
   # Approved by the DAO, and the wait after the vote is over, or not made live. Not put on hold: the approval, or
   # the end of the wait, may come later, and then the next run goes on by itself. --force does not change this.
-  local approval ready tag kind
-  if ! approval="$(approval_for "$NEW")"; then
-    record_last "$NEW" "waiting: no DAO approval names it"
-    say_waiting "Commit $(short "$NEW") waits for a DAO approval (a tag dao/<proposal> signed by a key in $APPROVERS_FILE). The game is untouched."
-    return 0
+  local approval ready tag kind current_epoch
+  if owner_release "$NEW"; then
+    rm -f -- "$STATE_DIR/waiting"
+    say "Commit $(short "$NEW") is signed by an allowed key."
+    say "Commit $(short "$NEW") is an owner release: the DAO is not live yet (DAO_LIVE is false), and OWNER_RELEASES=1 is set."
+  else
+    if ! approval="$(approval_for "$NEW")"; then
+      record_last "$NEW" "waiting: no DAO approval names it"
+      say_waiting "Commit $(short "$NEW") waits for a DAO approval (a tag dao/<proposal> signed by a key in $APPROVERS_FILE). The game is untouched."
+      return 0
+    fi
+    read -r ready tag kind <<< "$approval"
+    current_epoch="$(epoch_now)" || fail "Could not check the Charter's wait."
+    [[ "$current_epoch" =~ ^[1-9][0-9]{0,11}$ ]] || fail "Could not check the Charter's wait."
+    if [ "$current_epoch" -lt "$ready" ]; then
+      record_last "$NEW" "waiting: approved by $tag, live after the Charter's wait"
+      say_waiting "Commit $(short "$NEW") is approved by $tag ($kind). It goes live after the Charter's wait, at $(date -u -d "@$ready" '+%Y-%m-%d %H:%M UTC'). The game is untouched."
+      return 0
+    fi
+    rm -f -- "$STATE_DIR/waiting"
+    say "Commit $(short "$NEW") is signed by an allowed key."
+    say "Commit $(short "$NEW") is approved by $tag ($kind), and the wait after the vote is over."
   fi
-  read -r ready tag kind <<< "$approval"
-  local current_epoch
-  current_epoch="$(epoch_now)" || fail "Could not check the Charter's wait."
-  [[ "$current_epoch" =~ ^[1-9][0-9]{0,11}$ ]] || fail "Could not check the Charter's wait."
-  if [ "$current_epoch" -lt "$ready" ]; then
-    record_last "$NEW" "waiting: approved by $tag, live after the Charter's wait"
-    say_waiting "Commit $(short "$NEW") is approved by $tag ($kind). It goes live after the Charter's wait, at $(date -u -d "@$ready" '+%Y-%m-%d %H:%M UTC'). The game is untouched."
-    return 0
-  fi
-  rm -f -- "$STATE_DIR/waiting"
-  say "Commit $(short "$NEW") is signed by an allowed key."
-  say "Commit $(short "$NEW") is approved by $tag ($kind), and the wait after the vote is over."
 
   say "New commit $(short "$NEW") on '$BRANCH'. Unpacking it."
   mkdir -p "$RELEASES_DIR"
@@ -660,6 +683,7 @@ BRANCH="${BRANCH:-main}"
 KEEP_RELEASES="${KEEP_RELEASES:-$(read_setting "$CONF_FILE" KEEP_RELEASES)}"
 RUN_TESTS="${RUN_TESTS:-$(read_setting "$CONF_FILE" RUN_TESTS)}"
 RUN_TESTS="${RUN_TESTS:-1}"
+OWNER_RELEASES="$(read_setting "$CONF_FILE" OWNER_RELEASES)"
 [[ "$KEEP_RELEASES" =~ ^[0-9]+$ ]] || KEEP_RELEASES=5
 [[ "$BRANCH" =~ ^[A-Za-z0-9][A-Za-z0-9._/-]*$ ]] || fail "BRANCH '$BRANCH' is not a branch name. Check $CONF_FILE."
 

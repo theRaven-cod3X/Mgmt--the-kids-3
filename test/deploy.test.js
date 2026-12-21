@@ -519,6 +519,44 @@ test('the fake game is fine', () => {
     assert.match(rollback.out, /Rollback blocked/);
     assert.equal(await serving(), twelve);
   });
+
+  test('before the DAO is live, the owner may release without a vote, only when the server and the commit both say so', async () => {
+    const conf = path.join(dir, 'deploy.conf');
+    const kept = readFileSync(conf, 'utf8');
+    const config = path.join(origin, 'public', 'config.js');
+    mkdirSync(path.dirname(config), { recursive: true });
+    const live = await serving();
+    try {
+      // The commit says DAO_LIVE is false, but the server has not opted in: the vote is still needed.
+      writeFileSync(config, 'export const DAO_LIVE = false;\n');
+      const quiet = commit('owner-off', { approved: false });
+      assert.match(deploy([]).out, /waits for a DAO approval/);
+      assert.equal(await serving(), live);
+      // The administrator opts in. The environment cannot do it for them.
+      assert.match(deploy([], { OWNER_RELEASES: '1' }).out, /waits for a DAO approval|^$/);
+      assert.equal(await serving(), live, 'OWNER_RELEASES from the environment is ignored');
+      writeFileSync(conf, kept + 'OWNER_RELEASES=1\n');
+      assert.match(deploy(['--status']).out, /DAO votes:\s+not required while a commit says DAO_LIVE = false/);
+      const went = deploy([]);
+      assert.equal(went.code, 0, went.out);
+      assert.match(went.out, /is an owner release/);
+      assert.equal(await serving(), quiet);
+      // An unsigned commit is refused all the same.
+      const unsigned = commit('owner-unsigned', { approved: false, key: null });
+      assert.equal(deploy([]).code, 1);
+      assert.equal(await serving(), quiet);
+      assert.ok(held().includes(unsigned));
+      // The commit that turns the DAO on needs a vote and the wait again, with no change on the server.
+      writeFileSync(config, 'export const DAO_LIVE = true;\n');
+      commit('dao-on', { approved: false });
+      const waits = deploy(['--force', '--expect=' + commits['dao-on']]);
+      assert.equal(waits.code, 0, waits.out);
+      assert.match(waits.out, /waits for a DAO approval/);
+      assert.equal(await serving(), quiet);
+    } finally {
+      writeFileSync(conf, kept);
+    }
+  });
 });
 
 describe('game-backup.sh', { skip: noBash }, () => {

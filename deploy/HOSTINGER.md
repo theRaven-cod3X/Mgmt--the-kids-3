@@ -930,6 +930,21 @@ Use the approved proposal ID and the exact reviewed commit ID for `proposal` and
 ordinary or 14-day Charter wait starts at the later of the UTC vote count and the server's first sight
 of that signed tag. Keep the vote and tag available. `game-deploy --status` reports pending votes.
 
+#### Before the DAO is live: owner releases
+
+While there is no Assembly to vote, the server can accept the owner's signed commit as the approval, with no
+tag and no wait. Two things must both be true. The administrator adds this line to `/etc/game/deploy.conf`
+(it is read only from that file, never from the environment):
+
+```
+OWNER_RELEASES=1
+```
+
+The commit itself must also still contain `export const DAO_LIVE = false;` in `public/config.js`. The commit must
+still be signed by a key in `/etc/game/allowed_signers`, and the tests still run. The first commit that sets
+`DAO_LIVE = true` needs a DAO approval and the Charter's wait again, with no change on the server. To end owner
+releases sooner, delete the line. `game-deploy --status` says which rule applies.
+
 ### The Hostinger account
 
 The Hostinger account can reset the root password, open a terminal, and delete the server. Protect it at
