@@ -1,0 +1,179 @@
+/* The practice page: one long page in the game's own look (marble, ink edges, Fredoka headings). */
+.pp {
+  display: grid; gap: clamp(22px, 4vw, 40px);
+  width: min(100%, 980px); margin-inline: auto; padding-block: 8px 32px;
+  overflow-wrap: anywhere;
+}
+.pp-kicker { font-family: 'Fredoka', sans-serif; font-size: 14px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.pp-chip {
+  justify-self: start; width: fit-content; font-weight: 700; font-size: .85em; color: var(--sea-deep);
+  padding: .3em .8em; border: 1px dashed currentColor; border-radius: 1em; background: var(--paper);
+}
+.pp-section, .pp-hero, .drawer {
+  position: relative; display: grid; gap: 14px;
+  padding: clamp(16px, 3vw, 28px); border: 2px solid var(--ink); border-radius: 22px;
+  background: color-mix(in srgb, var(--paper) 92%, transparent);
+  box-shadow: 0 4px 0 var(--ink);
+}
+.pp-title { font-size: clamp(26px, 4.4vw, 38px); }
+.pp-lead { color: var(--soft); max-width: 60ch; }
+
+/* 1. The film */
+.pp-hero { grid-template-columns: minmax(0, 1fr); background: var(--paper); }
+.pp-hero-words { display: grid; gap: 8px; }
+.pp-hero h1 { font-size: clamp(30px, 5.4vw, 50px); }
+.explainer { margin: 0; display: grid; gap: 10px; }
+.explainer-screen {
+  position: relative; aspect-ratio: 16 / 10; border-radius: 16px; overflow: hidden;
+  border: 2px solid var(--ink); background: var(--marble);
+}
+.explainer-screen canvas { display: block; width: 100%; height: 100%; }
+.explainer-gen {
+  position: absolute; inset-block-end: 8px; inset-inline-start: 8px; padding: 2px 10px; border-radius: 10px;
+  font-size: .8em; font-weight: 700; background: var(--paper); border: 1px solid var(--line);
+}
+.explainer-caption { display: grid; gap: 2px; min-height: 5.2em; align-content: start; }
+.explainer-number { font-size: .8em; font-weight: 800; color: var(--muted); font-variant-numeric: tabular-nums; }
+.explainer-title { font-family: 'Fredoka', sans-serif; font-weight: 600; font-size: clamp(20px, 3vw, 26px); line-height: 1.15; }
+.explainer-line { color: var(--soft); }
+@media (prefers-reduced-motion: no-preference) {
+  .explainer-caption.is-new > * { animation: pp-caption .32s ease-out both; }
+  .explainer-caption.is-new > :nth-child(3) { animation-delay: .06s; }
+}
+@keyframes pp-caption { from { opacity: 0; translate: 0 6px; } }
+.explainer-bar { display: flex; align-items: center; gap: 8px; }
+.explainer-bar > button {
+  flex: none; inline-size: 48px; block-size: 48px; border-radius: 50%; border: 2px solid var(--ink);
+  background: var(--paper) center / 22px no-repeat; color: var(--ink); cursor: pointer; font: inherit;
+}
+.explainer-bar > .explainer-play { background-color: var(--ink); border-color: var(--ink);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 4v16l13-8z' fill='%23fff'/%3E%3C/svg%3E") !important; }
+.is-playing .explainer-bar > .explainer-play { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 4h4v16H6zM14 4h4v16h-4z' fill='%23fff'/%3E%3C/svg%3E") !important; }
+.is-still .explainer-bar > .explainer-play { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8 4l9 8-9 8' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important; }
+.explainer-bar > .explainer-sound { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 18V5l11-2v13' fill='none' stroke='%231E2A44' stroke-width='2'/%3E%3Ccircle cx='6.5' cy='18' r='2.5' fill='%231E2A44'/%3E%3Ccircle cx='17.5' cy='16' r='2.5' fill='%231E2A44'/%3E%3C/svg%3E"); }
+.explainer-bar > .explainer-sound[aria-pressed="true"] { background-color: var(--sand); box-shadow: inset 0 0 0 2px var(--busy-line); }
+.explainer-bar > .explainer-replay { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 12a8 8 0 1 0 3-6.2M4 4v5h5' fill='none' stroke='%231E2A44' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+:root[data-theme="night"] .explainer-bar > .explainer-sound, :root[data-theme="night"] .explainer-bar > .explainer-replay { filter: invert(1) hue-rotate(180deg); }
+.explainer-dots { flex: 1; min-width: 0; display: flex; gap: 4px; align-items: center; }
+.explainer-dots > button {
+  flex: 1; min-width: 0; block-size: 44px; padding: 0; border: 0; background: none; cursor: pointer; position: relative;
+}
+.explainer-dots > button::before {
+  content: ''; position: absolute; inset-inline: 0; inset-block-start: 50%; block-size: 6px; translate: 0 -50%;
+  border-radius: 3px; background: var(--line);
+}
+.explainer-fill {
+  position: absolute; inset-inline-start: 0; inset-block-start: 50%; block-size: 6px; translate: 0 -50%;
+  border-radius: 3px; background: var(--sea); inline-size: 0;
+}
+.explainer-dots > button[aria-current="true"]::before { background: color-mix(in srgb, var(--sea) 25%, var(--line)); }
+.explainer-bar button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+@media (min-width: 860px) {
+  .pp-hero { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); align-items: center; }
+}
+
+/* 2. Drawers: How to play, and one per game. They slide open where the browser can. */
+.drawer { padding: 0; gap: 0; overflow: clip; }
+.drawer-summary {
+  display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 10px clamp(16px, 3vw, 24px);
+  cursor: pointer; list-style: none; font-family: 'Fredoka', sans-serif; font-weight: 600; font-size: clamp(19px, 2.6vw, 24px);
+}
+.drawer-summary::-webkit-details-marker { display: none; }
+.drawer-summary:focus-visible { outline: 3px solid var(--gold); outline-offset: -3px; border-radius: 20px; }
+.drawer-label { flex: 1; min-width: 0; }
+.drawer-mark {
+  flex: none; inline-size: 34px; block-size: 34px; border-radius: 50%; border: 2px solid var(--ink);
+  background: center / 16px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 6l5 5 5-5' fill='none' stroke='%231E2A44' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+:root[data-theme="night"] .drawer-mark { filter: invert(1) hue-rotate(180deg); }
+.drawer[open] > .drawer-summary .drawer-mark { rotate: 180deg; }
+.drawer-body { display: grid; gap: 14px; padding: 0 clamp(16px, 3vw, 24px) clamp(16px, 3vw, 24px); }
+.drawer::details-content { interpolate-size: allow-keywords; overflow: clip; contain: layout; }
+.drawer:not([open])::details-content { block-size: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .drawer::details-content { transition: block-size .24s ease-in-out, content-visibility .24s allow-discrete, display .24s allow-discrete; }
+  .drawer-mark { transition: rotate .2s ease; }
+}
+html.calm .drawer::details-content, html.slow .drawer::details-content, html.calm .drawer-mark { transition: none; }
+
+.pp-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; counter-reset: pp; }
+.pp-step { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 12px; align-items: start; counter-increment: pp; }
+.pp-step-art { position: relative; inline-size: 56px; block-size: 56px; }
+.pp-step-art svg { inline-size: 100%; block-size: 100%; }
+.pp-step-art::after {
+  content: counter(pp); position: absolute; inset-block-start: -6px; inset-inline-start: -6px; inline-size: 24px; block-size: 24px;
+  border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 800; color: #fff; background: var(--ink);
+}
+.pp-step strong { font-size: 1.05em; }
+.pp-step p { color: var(--soft); }
+.pp-note { padding: 10px 14px; border-radius: 14px; background: var(--sand); font-size: .95em; }
+@media (min-width: 860px) { .pp-steps { grid-template-columns: 1fr 1fr; gap: 16px 28px; } }
+
+/* 3. Try it now */
+.pp .practice { min-height: 0; padding-bottom: 0; align-content: start; }
+.pp .practice-embedded { grid-template: "picture controls" auto / minmax(0, 1fr) minmax(0, 1fr); }
+@media (max-width: 720px) { .pp .practice-embedded { grid-template: "picture" auto "controls" auto / minmax(0, 1fr); } }
+.pp-gate { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 8px 14px; align-items: center; }
+.pp-gate-art svg { inline-size: 64px; block-size: 64px; }
+.pp-gate .btn { grid-column: 1 / -1; justify-self: start; }
+
+/* 4. Play for real */
+.pp-real { background: color-mix(in srgb, var(--go) 7%, var(--paper)); }
+.pp-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+/* The page's one green button: the way to a real game. */
+#view.long .pp .btn.primary.pp-big { background: var(--go-fill, var(--go)); border: 3px solid var(--go-edge, var(--go)); color: #fff; }
+.pp-big { min-height: 60px; font-size: 1.1em; padding-inline: 32px; }
+
+/* 5. Scared of AI, or aligned? */
+.pp-aligned {
+  color: #FFF8E8; border-color: #0c0c28; box-shadow: 0 4px 0 #0c0c28;
+  background: radial-gradient(ellipse at 85% 120%, #237585, transparent 60%), radial-gradient(circle at 10% 0, #404292, transparent 45%), #18234a;
+}
+.pp-aligned .pp-kicker, .pp-aligned .pp-lead { color: #d8dcf5; }
+.pp-featured { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
+.pp-feature {
+  display: grid; gap: 10px; align-content: start; padding: 16px; border-radius: 18px; color: inherit; text-decoration: none;
+  border: 1px solid #8383b8; background: #23264b; box-shadow: inset 0 1px 0 #ffffff17, 0 4px 0 #0c0c289e;
+}
+.pp-feature-top { display: flex; align-items: center; gap: 12px; }
+.pp-feature-top .scene-badge, .pp-door-art { flex: none; inline-size: 56px; block-size: 56px; }
+.pp-door-art svg { inline-size: 100%; block-size: 100%; }
+.pp-feature h3 { margin: 0; font-family: 'Fredoka', sans-serif; font-weight: 600; font-size: 1.25em; line-height: 1.1; }
+.pp-number { color: #ffdf97; font-size: .85em; font-weight: 750; }
+.pp-feature .btn { justify-self: start; }
+.pp-door .btn { border-color: #FFF8E8; color: #FFF8E8; background: transparent; }
+.pp-door:hover .btn { background: #ffffff1a; }
+.pp-feature:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+/* 6. All of Pip's games */
+.pp-list { display: grid; gap: 10px; }
+.pp-game { box-shadow: 0 3px 0 var(--ink); border-radius: 18px; }
+.pp-game .drawer-summary { font-size: clamp(17px, 2.2vw, 21px); }
+.pp-game .scene-badge { flex: none; inline-size: 44px; block-size: 44px; border-radius: 12px; background: #23264b; padding: 4px; }
+.pp-game .pp-number { color: var(--muted); display: block; font-family: 'Nunito', sans-serif; }
+.pp-game .drawer-body .btn { justify-self: start; }
+.pp-places { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* Sections arrive softly while scrolling, where the browser can tie motion to the scroll. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    html:not(.calm):not(.slow) .pp > .pp-section, html:not(.calm):not(.slow) .pp > .drawer {
+      animation: pp-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 35%;
+    }
+  }
+}
+@keyframes pp-rise { from { opacity: .35; translate: 0 18px; } }
+:root[data-theme="night"] .explainer-bar > .explainer-play { background-color: var(--sea); border-color: var(--sea); }
+
+/* The living background shows on the practice page too, and a little clearer on plain pages. */
+.page > #soup { opacity: .2; }
+.page:has(.view-practice) > #soup { visibility: visible; }
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not(.calm,.slow) .pp-feature, :root:not(.calm,.slow) .gs-row, :root:not(.calm,.slow) .pp-game { transition: translate .18s ease, box-shadow .18s ease; }
+  :root:not(.calm,.slow) :is(.pp-feature, .gs-row):hover { translate: 0 -2px; }
+  :root:not(.calm,.slow) .scene-game[open]::backdrop { animation: pp-fade .22s ease-out; }
+}
+@keyframes pp-fade { from { opacity: 0; } }

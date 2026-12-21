@@ -5,6 +5,16 @@ Commit hashes and branch names in this file refer to the earlier private archive
 **19 December 2026:** the project is now *PIP the Bot LLM*, the signature *R.P.T.P*, and the public history was
 rewritten to remove author details. Read [HANDOVER-2026-12-19-RENAME-AND-PRIVACY.md](HANDOVER-2026-12-19-RENAME-AND-PRIVACY.md) first.
 
+## Practice page and games, 20 December 2026
+
+`#practice` now opens with a short animated film of the real rules (`public/explainer.js`, captions in all
+34 languages, music only on request, stills in calm mode), then How to play as an open accordion, the
+try-board (age check first), "Play for real" (on-device player), "Scared of AI, or aligned?" (games 4 and 6
+plus Pip's flight) and every one of Pip's games as accordions (`public/practice-page.js`). Phones get a
+bottom menu with a games sheet (`public/dock.js`). The AI quiz asks grown-ups about jobs and can switch to
+the kids' set about games (`questions()` in `public/scene-quiz.js`). The Game of Life background now
+cross-fades and scrolls under pages. Not done: a kids' version of the quiz on the garden site.
+
 ## Waiting on the owner: Pip's live answers and support page, 20 December 2026
 
 The code for Pip's daily answer limits, the Love Pool and the "Buy Pip a Coffee" page is on `main`.

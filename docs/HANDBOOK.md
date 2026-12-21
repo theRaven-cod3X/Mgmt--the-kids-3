@@ -118,6 +118,22 @@ Tap squares to bring them to life. On big boards, drag to draw and pinch with tw
 | 🏁 | **Mosaic saved on this device** | Only on this device until you share it. |
 | ✖️ | **End game** | The small red button at the top of a level leaves the game and goes home. |
 | 🎲 | **Random and Erase** | Under the board: Random fills the square by chance, Erase clears it. |
+| ⏯️ | **Play the film** | Plays or pauses the short film. In calm mode it turns to the next picture. |
+| • | **Scenes** | Jump to one scene of the film. |
+| 🎵 | **Music** | A lullaby made from Pip’s boards. It only starts when you press it. |
+| ↺ | **Replay the film** | Start the film again. |
+| 🎂 | **Try the board** | One question first: the year you were born. Then the small board is yours. Nothing is saved. |
+| ➕ | **Make your player** | Make a player on this device: a nickname, a colour and a PIN. Then play against Beep. |
+| 👤 | **Choose player** | Pick a player already on this device and enter its PIN. |
+| 🎮 | **Play a small game** | Opens one of Pip’s small games. Nothing is saved. |
+| 🌍 | **Help Pip land on Earth** | Opens Pip’s flight on the crossroads site. It keeps nothing and sends nothing. |
+| 🏠 | **Home** | On a phone, the menu at the bottom: back to the start. |
+| ▶️ | **Play, in the bottom menu** | Play the Game of Life: your player’s next game, or the practice page when no player is chosen. |
+| 🎮 | **Games** | Opens a list of every one of Pip’s games. Tap one to play it. |
+| 🖼️ | **Gallery** | Everyone’s mosaics. |
+| ☰ | **Menu** | Every page, the language, music, day and night, and help. |
+| 🎬 | **Practice** | The short film, How to play and the board to try. |
+| 🐀 | **Pip’s twelve stations** | The sticker book: worlds you make earn the stickers. |
 
 ## 🔒 Share this result?
 
