@@ -279,3 +279,16 @@ list), official listening only via `./#adults-music`. Signal from Mars: round on
 verdict; round two (`crossroads/beat.js`) taps the heart on beats 1, 5, 9, 13 within 40% of a beat, sound opt-in,
 slower practice, no score kept. Window melody: Watch / Your turn / Complete, kept notes, keys 1 to 4, written tune
 in calm mode. Tests: `test/five-domains.test.js`. Open: the owner's artist and song list.
+## Offline wallet kit and public release checks (16 to 19 Dec 2026)
+
+- Owner asked for handover scripts to make wallets offline and to prepare the public release. Rules kept: scripts run
+  air-gapped, never print, store or send words or keys, no network calls; Claude made no keys.
+- `tools/offline/`: `make-kit.sh` (online: kit, SHA256SUMS and one line for paper; optional neutrond checked against
+  Neutron's published checksum), `ceremony.sh` (offline: kit, network, swap and server checks, then tools/wallets
+  make, restore, verify; `addresses` gives neutron1 forms from the public manifest), `neutron-sign.sh` (offline: RAM
+  keyring or Ledger, a plain summary of each transaction, `tx sign --offline`, the sequence counts up per file).
+  `scripts/neutron-account.mjs` fetches the account number and sequence online.
+- Tried in a network-less namespace (`unshare -nm`, then a fresh sysfs on /sys): the ceremony's check with the
+  self-test, and signing with a stand-in neutrond.
+- `scripts/release-check.mjs` with the shared `scripts/secret-patterns.mjs` (test/no-secrets uses it too),
+  `docs/RELEASE.md`, `deploy/vacuum.sh`. With `--history` it also runs `scripts/publication-check.mjs`.
