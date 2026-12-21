@@ -26,7 +26,7 @@ let visitBadge = null;
 /**
  * @param {HTMLElement} stage
  * @param {ExtraId} id
- * @param {() => void} done
+ * @param {(result?: import('./scene-games.js').Result) => void} done
  * @param {AbortSignal} signal
  */
 export function mountExtra(stage, id, done, signal) {
@@ -40,7 +40,7 @@ export function mountExtra(stage, id, done, signal) {
     const play = Object.assign(document.createElement('button'), { type: 'button', className: 'extra-play' });
     play.textContent = play.dataset.tip = t('Play');
     play.setAttribute('aria-haspopup', 'dialog');
-    play.addEventListener('click', () => { cancel(); cancel = openFlappy(() => done()); }, { signal });
+    play.addEventListener('click', () => { cancel(); cancel = openFlappy(flaps => done({ flaps })); }, { signal });
     const sky = document.createElement('span');
     sky.className = 'extra-sky';
     sky.setAttribute('aria-hidden', 'true');
@@ -50,9 +50,17 @@ export function mountExtra(stage, id, done, signal) {
   } else {
     const animals = STATIONS.map(st => ({ emoji: st.emoji, name: stationWords(st.id).animal }));
     const card = zodiacCard({ animals, pip: pipFace(''), t, locale: baseLanguage(), current: visitBadge, persistent: false,
-      wear(badge) { visitBadge = badge; }, onScore() { done(); } });
+      wear(badge) { visitBadge = badge; }, onScore(_game, score) { done({ score }); } });
     wrap.append(card);
     signal.addEventListener('abort', () => closeZodiac(), { once: true });
   }
   stage.append(wrap);
+}
+
+// The zodiac card for the leaderboard: it plays once and reports its score.
+/** @param {(game: string, score: number) => void} onScore */
+export function zodiacLauncher(onScore) {
+  const animals = STATIONS.map(st => ({ emoji: st.emoji, name: stationWords(st.id).animal }));
+  return zodiacCard({ animals, pip: pipFace(''), t, locale: baseLanguage(), current: visitBadge, persistent: false,
+    wear(badge) { visitBadge = badge; }, onScore });
 }

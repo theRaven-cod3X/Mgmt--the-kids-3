@@ -38,7 +38,7 @@ export function seniorLink(to, origin) {
       to.searchParams.set('slow', '1');
       if (!to.hash) to.hash = 'seniors';
     }
-    if (/^\/(?:index\.html|books\.html|community\.html|patrons?(-[a-z]+)?\.html|senate\.html|senator-[a-z]+\.html)?$/.test(to.pathname)) to.searchParams.set('slow', '1');
+    if (/^\/(?:index\.html|books\.html|community\.html|chamber\.html|patrons?(-[a-z]+)?\.html|senate\.html|senator-[a-z]+\.html)?$/.test(to.pathname)) to.searchParams.set('slow', '1');
   }
   return to.href;
 }

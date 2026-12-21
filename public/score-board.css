@@ -1,0 +1,115 @@
+/* One selector for every game. The scoreboard keeps its own surface in both themes. */
+#view .column.rank-page { max-width: 860px; gap: 16px; }
+.rank-page .tabs { gap: 7px; }
+.rank-page .tabs .person { padding-inline: 14px; min-height: 46px; }
+.games-heading { flex-wrap: wrap; }
+.games-heading > div { flex: 1 1 180px; }
+.games-ranks, .launch-flappy, .rank-hub :is(.rank-cycle,.rank-play,.rank-picker,.rank-scopes button) {
+  font: inherit; font-weight: 750; cursor: pointer; min-width: 0; min-height: 46px;
+  padding: .56em .8em; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.games-ranks { display: flex; align-items: center; justify-content: center; gap: .5em; border-color: #9c8ac5; background: #332951; color: #ffe3a2; }
+.games-ranks:hover, .launch-flappy:hover { border-color: #ffeaad; }
+.games-special { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 14px; margin-block: 20px; }
+.games-special .z-card { margin: 0; }
+.launch-flappy, .rank-hero {
+  display: flex; gap: 16px; align-items: center; text-align: start;
+  background: radial-gradient(ellipse at 86% 220%,#15516a 45%,#32617e 46%,transparent 47%),
+    radial-gradient(ellipse at 15% 120%,#3b527d,transparent 65%), #1a2049;
+  color: #fff9ef; border: 1px solid #6b81ac; border-radius: 20px;
+}
+.launch-flappy { padding: 12px 18px; box-shadow: inset 0 1px #ffffff18,0 4px 0 #101330; }
+.launch-flappy strong, .launch-flappy small { display: block; }
+.launch-flappy strong { font-size: 1.1em; color: #ffe3a2; }
+.launch-flappy small { margin-top: 3px; color: #d3dcff; font-size: .88em; font-weight: 500; }
+.launch-arrow { margin-inline-start: auto; display: flex; justify-content: center; color: #a4f3d9; }
+.launch-arrow svg { width: 1.1em; }
+.rank-jet { width: 68px; height: 74px; position: relative; flex: none; display: grid; place-items: center; }
+.rank-jet svg { height: 100%; width: 100%; position: absolute; transform: rotate(38deg); filter: drop-shadow(0 3px 4px #0e132c); }
+.rank-jet::before { content: '✦'; position: absolute; top: 4px; left: 3px; color: #fff2ae; font-size: .8em; text-shadow: 45px 43px #ffcf91,-6px 21px #bbeaf5; }
+.rank-hub { display: grid; min-width: 0; gap: 12px; grid-template-columns: minmax(0,1fr); overflow-wrap: anywhere; }
+.rank-head { display: grid; grid-template-columns: 48px minmax(0,1fr) 48px; gap: 8px; }
+.rank-hub button.rank-cycle { font: bold 32px/1 system-ui,sans-serif; padding: 3px; }
+.rank-hub select.rank-picker { width: 100%; padding-inline: .35em; text-overflow: ellipsis; text-align: center; text-align-last: center; font-size: max(1em,16px); }
+.rank-scopes { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); border-radius: 18px; padding: 4px; background: var(--sand); }
+.rank-hub .rank-scopes button[aria-pressed=true] { border: 2px solid currentColor; background: var(--paper); color: var(--sea-deep); }
+.rank-hub .rank-scopes button[aria-pressed=false] { background: transparent; border-color: transparent; }
+.rank-body { min-width: 0; }
+.rank-hero { padding: 18px; }
+.rank-hero .rank-title { flex: 1; min-width: 0; }
+#view .rank-hero h2 { font: 700 clamp(1.38em,3.8vw,2em)/1.15 Georgia,serif; color: #ffe2a3; margin: 0; }
+#view .rank-hero p { color: #e0e6ff; font-size: .96em; line-height: 1.38; margin: 5px 0 0; }
+.rank-zodiac { font-size: 2em; }
+.rank-hub button.rank-play { background: #99f0d4; color: #14284a; border-color: #dffff4; padding-inline: 1.4em; }
+.rank-hub :is(button,select):hover { filter: brightness(1.07); }
+.rank-hub :is(button,select):focus-visible, .games-ranks:focus-visible, .launch-flappy:focus-visible {
+  outline: 3px solid #ffbd52; outline-offset: 3px; box-shadow: 0 0 0 6px #151e40;
+}
+.rank-notice:empty, .rank-actions:empty, .rank-detail:empty { display: none; }
+.rank-notice { margin: 0; color: var(--sea-deep); font-weight: bold; }
+.rank-best { padding: .8em .2em; display: flex; align-items: center; gap: .4em 1em; justify-content: space-between; flex-wrap: wrap; }
+.rank-best strong { color: var(--busy); }
+.rank-best .rank-share { min-height: 46px; padding: 6px 12px; font-size: .94em; }
+.rank-best span { font-weight: 700; font-variant-numeric: tabular-nums; }
+.rank-list { min-width: 0; }
+.rank-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 16px; }
+.rank-hub[data-scope=global] .rank-scroll { margin-top: 12px; }
+.rank-table { border-collapse: collapse; width: 100%; background: var(--paper); color: var(--ink); text-align: start; font-variant-numeric: tabular-nums; }
+.rank-table :is(td,th) { text-align: end; padding: .8em .72em; line-height: 1.3; }
+.rank-table th { color: var(--soft); background: var(--sand); font-size: .88em; }
+.rank-table tr + tr td { border-top: 1px solid var(--line); }
+.rank-table :is(td,th):nth-child(2) { text-align: start; }
+.rank-table :is(td,th):first-child { text-align: center; width: 4em; }
+.rank-table td:last-child, .rank-table td:first-child { font-weight: 800; }
+.rank-table tr:first-child td { color: var(--sea-deep); }
+.rank-latest { color: var(--go); display: block; font-size: .87em; }
+.rank-empty { text-align: center; padding: 1.3em 1em; background: var(--paper); border-radius: 14px; border: 1px dashed var(--line); }
+.rank-detail { margin: 12px 0 0; font-size: .92em; }
+.rank-actions { margin-top: 12px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.rank-actions .btn { flex: 1 1 auto; min-width: 0; padding: .6em .9em; white-space: normal; }
+.rank-actions .linklike { display: inline-flex; align-items: center; min-height: 44px; }
+.rank-confirm { width: min(94vw,480px); max-height: 90dvh; border: 2px solid var(--line); border-radius: 24px; padding: clamp(14px,4vw,25px); background: var(--paper); color: var(--ink); }
+.rank-confirm h2 { margin: 0 0 12px; }
+.rank-confirm::backdrop { background: #060c25c9; }
+[dir=rtl] :is(.rank-cycle,.launch-arrow) { transform: scaleX(-1); }
+@media (max-width: 690px) {
+  #view .column.rank-page { gap: 8px; }
+  .rank-page .tabs { flex-wrap: nowrap; overflow-x: auto; margin: -4px; padding: 4px; scrollbar-width: thin; }
+  .rank-page .tabs .person { flex: none; }
+  .rank-hub { gap: 8px; }
+  .games-special { grid-template-columns: minmax(0,1fr); margin: 14px 0; gap: 12px; }
+  .games-ranks { font-size: .94em; padding-inline: .7em; }
+  .games-heading > div { flex-basis: 145px; }
+  .rank-jet { width: 48px; height: 58px; }
+  .launch-flappy { gap: 12px; padding: 9px 14px; }
+  .rank-hero { gap: 12px; padding: 14px; }
+  .rank-page .tabs .person { font-size: .94em; padding: 5px 10px; }
+  .rank-table :is(td,th) { padding: .72em .35em; }
+}
+@media (max-width: 505px) {
+  .games-ranks { width: 100%; }
+  .rank-hero { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 6px 12px; }
+  .rank-hero .rank-title { display: contents; }
+  .rank-hero .rank-title p { grid-column: 1/-1; }
+  .rank-hero button.rank-play { max-width: 7em; padding-inline: .72em; grid-row: 1; grid-column: 2; }
+  .rank-hero :is(.rank-jet,.scene-badge,.rank-zodiac) { display: none; }
+  .rank-head { grid-template-columns: 44px minmax(0,1fr) 44px; gap: 5px; }
+  /* Keep each value with its own label. A five-column grid would split a score over two lines. */
+  .rank-table { display: block; font-size: max(15px,.93em); }
+  .rank-table thead { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
+  .rank-table tbody { display: block; }
+  .rank-table tbody tr { display: grid; grid-template-columns: auto minmax(0,1fr) minmax(0,1fr) auto; gap: .28em .55em; align-items: center; padding: .76em .6em; }
+  .rank-table tbody tr + tr { border-top: 1px solid var(--line); }
+  .rank-table tbody tr td { padding: 0; border-top: 0; text-align: start; }
+  .rank-table tr td:first-child { width: auto; min-width: 1.65em; color: var(--soft); text-align: center; grid-row: 1 / 3; }
+  .rank-table tr td:nth-child(2) { grid-column: 2 / 4; font-weight: 720; }
+  .rank-table tr td:last-child { grid-row: 1 / 3; grid-column: 4; text-align: end; white-space: nowrap; }
+  .rank-table tr td:last-child::before { content: attr(data-label); display: block; font-size: .84em; color: var(--soft); white-space: normal; max-width: 6.5em; }
+  .rank-table tr td:nth-child(n+3):not(:last-child) { font-size: .88em; color: var(--soft); }
+  .rank-table tr td:nth-last-child(2):not(:nth-child(2))::before { content: attr(data-label) ' '; }
+  .rank-table tr td:nth-last-child(2):nth-child(3) { grid-column: 2 / 4; }
+}
+@media (forced-colors:active) {
+  .rank-hub .rank-scopes button[aria-pressed=true] { outline: 2px solid Highlight; outline-offset: -4px; }
+}

@@ -19,6 +19,9 @@ import { ageDestination, ageGroupFor, ageRoute, isAdult, reusableSession, setupR
 import { setupFlights, roadmapUrl, youthDestination } from './views.js';
 import { store } from './store.js';
 import { gameShelf } from './scene-games.js';
+import { zodiacLauncher } from './scene-extra.js';
+import { createScoreBook } from './score-book.js';
+import { scoreBoard } from './score-board.js';
 import { gameGallery, gameLinks, friendControl, friendsPanel } from './game-gallery.js';
 import { mountFilm } from './film.js';
 import { HEROES, artSvg } from './hero-art.js';
@@ -1053,7 +1056,9 @@ const game = { screen: 'opponent', versus: null, lead: null, small: new Uint8Arr
   hint: { draw8: null, draw16: null }, preview: null, played: 0, replaying: false, paused: false,
   level: 0, parent: null, rival: 'beep' }; // level: 0 for a new world, 1 and up for a continued one; parent: the world it grows from; rival: the opponent last chosen
 // versus: the other player's finished game when playing against a human, otherwise null (playing Pip) // hint: what each drawing did on its own; preview: the one running now
-let boardTab = 'teams'; // which of the four leaderboards is showing
+let boardTab = 'arcade'; // which leaderboard is showing: Pip's games first, then the four Life boards
+// Scores from Pip's games: on this device for a player, only for this visit for a guest, shared only by choice.
+const scores = createScoreBook(unlockedPlayer, () => store.save());
 let firstRun = false; // true while a first-time visitor is choosing a language
 let choosing = false; // a fragment or a new tab cannot open the list of local players
 let practiceAllowed = false; // valid only while this practice page stays open
@@ -1622,7 +1627,7 @@ function openFilm(first = false) {
   // Avoid running a second soundtrack or presentation behind a replay.
   if (shown === 'credits' || shown === 'finale') disposePage();
   if (player?.playing()) player.pause();
-  present(t('Opening film'), (host, close) => mountFilm(host, 'opening', calm, close), () => {
+  present(t('Opening film'), (host, close) => mountFilm(host, 'opening', calm, close, close, scores.bind()), () => {
     if (!first) {
       if (shown === 'credits' || shown === 'finale') render();
       return;
@@ -1674,7 +1679,7 @@ function cinemaPage(kind) {
   const page = el('div', { class: 'cinema' });
   disposePage = mountFilm(page, kind, calm,
     () => { head('back'); replacePage(store.current() ? 'play' : 'home'); },
-    () => { if (currentRoute() === kind && page.isConnected) replacePage('friends'); });
+    () => { if (currentRoute() === kind && page.isConnected) replacePage('friends'); }, scores.bind());
   return page;
 }
 
@@ -1735,6 +1740,8 @@ function leavePlayer() {
   juryVisit = null;
   if (store.current()) { settleRun(); resetGame(); }
   store.signOut();
+  scores.reset();
+  boardTab = 'arcade';
   draft = null; answer = null; keepOpen = null; welcoming = null;
 }
 function choosePlayer() {
@@ -1793,7 +1800,8 @@ const pages = {
     /** A door to one of Pip's other sites. @param {string} href @param {string} label */
     const door = (href, label) => el('a', { class: 'btn', href, rel: 'noreferrer', text: label });
     stepBar({ back: () => go(me ? 'play' : 'home'), next: newGame, nextLabel: t('New game'), nextIcon: 'play' });
-    const { shelf, dispose } = gameShelf(newGame);
+    const seat = scores.bind();
+    const { shelf, dispose } = gameShelf(newGame, seat.onScore, seat.finishFlight);
     disposePage = dispose;
     const mode = store.slow() ? 'seniors' : 'adults';
     return column([
@@ -2794,6 +2802,18 @@ const pages = {
 
   // The world's best random guessers. Falls back to the players on this device when the server cannot be reached.
   leaderboard() {
+    const tabs = [['arcade', t('Pip’s games')], ['teams', t('Teams')], ['humans', t('Humans')], ['ai', t('The AI')], ['game', t('The game')]];
+    if (boardTab === 'arcade') {
+      const owner = unlockedPlayer(), book = scores.bind();
+      const board = scoreBoard({ book, me: owner, life: owner ? score(owner) : { wins: 0, games: 0 }, playLife: newGame,
+        zodiac: complete => zodiacLauncher((game, value) => { book.onScore(game, value); complete(); }),
+        report: handle => openReport({ handle }) });
+      disposePage = board.dispose;
+      return column([
+        el('h1', { class: 'kicker', text: t('Leaderboard') }),
+        ...panelPicker('board-panel', t('Leaderboard'), tabs, { arcade: [board.host] }, boardTab, key => { boardTab = key; if (key !== 'arcade') render(); }),
+      ]);
+    }
     const me = store.current(), myHandle = me ? boardName(me) : null;
     const note = el('p', { class: 'soft', role: 'status', text: t('Loading the gallery…') });
     const table = el('table', { class: 'board-table' });
@@ -2886,7 +2906,6 @@ const pages = {
 
     const stars = el('div', { class: 'stars', role: 'img', 'aria-label': t('{n} of 5 stars', { n: GAME_STARS }) },
       [1, 2, 3, 4, 5].map((i) => el('span', { class: i <= GAME_STARS ? 'star-on' : 'star-off', html: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.2 6.6.8-4.9 4.6 1.3 6.6L12 17.4l-5.9 3.3 1.3-6.6L2.5 9.5l6.6-.8Z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>' })));
-    const tabs = [['teams', t('Teams')], ['humans', t('Humans')], ['ai', t('The AI')], ['game', t('The game')]];
     const panels = /** @type {Record<string, Child[]>} */ ({
       teams: [
         el('h2', { class: 'section', text: t('Which colour is the best colour?') }),
@@ -2914,7 +2933,7 @@ const pages = {
     });
     return column([
       el('h1', { class: 'kicker', text: t('Leaderboard') }),
-      ...panelPicker('board-panel', t('Leaderboard'), tabs, panels, boardTab, key => { boardTab = key; }),
+      ...panelPicker('board-panel', t('Leaderboard'), tabs, { arcade: [], ...panels }, boardTab, key => { boardTab = key; if (key === 'arcade') render(); }),
     ]);
   },
 
@@ -4203,9 +4222,10 @@ addEventListener('pagehide', () => {
   stopTurn(); endTour(); dismissScene();
   closeSettings(false); shutMenus(); shutPin(); closeReport(false); closeChat();
   disposePage(); disposePage = () => {};
+  scores.reset();
   sound.turnOff();
   if (youngDoor) return;
-  if (store.current() || choosing || draft || shown === 'practice') {
+  if (store.current() || choosing || draft || shown === 'practice' || shown === 'leaderboard') {
     resetGame(); store.signOut(); draft = null; answer = null; welcoming = null;
     choosing = false; practiceAllowed = false;
     try { history.replaceState(history.state, '', '#home'); } catch { /* embedded */ }

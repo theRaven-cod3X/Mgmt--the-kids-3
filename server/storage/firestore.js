@@ -5,6 +5,7 @@
 //   ledger/{gameId}          the game's fingerprint and day; kept when a game is erased, so a published day never changes
 //   ledger_anchors/{day}     where a closed day's root was written on a chain
 //   players/{tag}            one player's running totals, latest shared answer and player number, for the leaderboard
+//   arcade_scores/{tag}      optional personal bests, one integer field per allowed mini-game
 //   player_ids/{0_123456}    player numbers, created once (never overwritten) and tied to one tag
 //   world/totals, world/values, world/stats, world/ids   counters
 //   dao_profiles/{address}   wallet players who joined the DAO with a signature
@@ -20,7 +21,9 @@ import { storedFacts } from '../world-measurements.js';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { createHash, randomInt } from 'node:crypto';
 import { AGE_GROUPS, VALUES } from '../../public/config.js';
-import { SERIES_SIZE } from './sqlite.js';
+import { isScoreGame, validScore } from '../../public/game-scores.js';
+import { isCosmosAddress } from '../../public/bech32.js';
+import { memberHistory, SERIES_SIZE } from './sqlite.js';
 
 /** @typedef {import('../types.js').Game} Game */
 /** @typedef {import('../types.js').GameDoc} GameDoc */
@@ -105,6 +108,18 @@ export function createFirestoreStore({ client }) {
         throw error;
       }
     }
+  }
+
+  // Resolve the private tag again on every retry. A concurrent account deletion
+  // invalidates the read, so a delayed score cannot recreate an erased record.
+  /** @param {string} accountId @param {string} tx */
+  async function readArcade(accountId, tx) {
+    if (typeof accountId !== 'string' || !/^[\w-]{1,128}$/.test(accountId)) return null;
+    const account = await client.get(`accounts/${accountId}`, { tx });
+    if (!account || account.data.id !== accountId || typeof account.data.tag !== 'string' || !/^[\w-]{1,128}$/.test(account.data.tag)) return null;
+    const path = /** @type {const} */ (`arcade_scores/${account.data.tag}`);
+    const doc = await client.get(path, { tx });
+    return { path, scores: doc?.data ?? {} };
   }
 
   // One owner per transaction. Read the current counters again on a Firestore retry.
@@ -207,7 +222,7 @@ export function createFirestoreStore({ client }) {
 
     // Each batch removes its public and private contributions in the same commit.
     // Keep the tag-only scan so even a restored game missing created_at can be erased.
-    async erasePlayer(tag) {
+    async erasePlayer(tag, eraseArcade = true) {
       const batch = 100;
       let erased = 0;
       for (;;) {
@@ -248,6 +263,7 @@ export function createFirestoreStore({ client }) {
               out.push({ path: `accounts/${owner.id}`, set: { gaming_profile: null }, merge: true, exists: true });
             }
             for (const number of numbers.slice(0, batch)) out.push({ path: `player_ids/${number.id}`, delete: true });
+            if (eraseArcade && await client.get(`arcade_scores/${tag}`, { tx })) out.push({ path: `arcade_scores/${tag}`, delete: true });
             more = owners.length > batch || numbers.length > batch;
           }
           return { count: docs.length, more };
@@ -288,6 +304,39 @@ export function createFirestoreStore({ client }) {
       return docs.map((d) => ({ tag: d.id, wins: d.data.wins || 0, games: d.data.games || 0, publicName: d.data.public_name || null, userId: d.data.user_id || null }));
     },
 
+    async saveArcadeScore(accountId, game, score) {
+      if (!validScore(game, score)) return false;
+      return transaction(async (tx, out) => {
+        const current = await readArcade(accountId, tx);
+        if (!current || (current.scores[game] ?? 0) >= score) return false;
+        out.push({ path: current.path, set: { [game]: score }, merge: true });
+        return true;
+      });
+    },
+    async arcadeLeaders(game, limit = 20) {
+      if (!isScoreGame(game) || !Number.isSafeInteger(limit) || limit < 1) return [];
+      // orderBy omits absent fields. The automatic descending index already
+      // orders equal scores by document name (the private tag), descending.
+      const docs = await client.query({ collection: 'arcade_scores', orderBy: [[game, 'desc']], limit: Math.min(20, limit) });
+      return docs.filter(d => validScore(game, d.data[game])).map(d => ({ tag: d.id, score: d.data[game] }));
+    },
+    async arcadeScoresOf(accountId) {
+      return transaction(async tx => {
+        const current = await readArcade(accountId, tx);
+        return Object.fromEntries(Object.entries(current?.scores ?? {}).filter(([game, score]) => validScore(game, score)));
+      });
+    },
+    async removeArcadeScore(accountId, game) {
+      if (!isScoreGame(game)) return;
+      await transaction(async (tx, out) => {
+        const current = await readArcade(accountId, tx);
+        if (!current || !Object.hasOwn(current.scores, game)) return;
+        const scores = { ...current.scores };
+        delete scores[game];
+        out.push(Object.keys(scores).length ? { path: current.path, set: scores } : { path: current.path, delete: true });
+      });
+    },
+
     async world() {
       const [totals, values] = await Promise.all([client.get('world/totals'), client.get('world/values')]);
       const t = (totals && totals.data) || {}, v = (values && values.data) || {};
@@ -325,6 +374,36 @@ export function createFirestoreStore({ client }) {
     async getAnchor(day) { const d = await client.get(`ledger_anchors/${day}`); return d ? toAnchor(d.data) : null; },
     async listAnchors(limit = 30) { return (await client.query({ collection: 'ledger_anchors', orderBy: [['day', 'desc']], limit })).map((d) => toAnchor(d.data)); },
 
+    async memberStanding(accountId, at = Date.now()) {
+      if (typeof accountId !== 'string' || !/^[\w-]{1,128}$/.test(accountId)) return null;
+      return transaction(async tx => {
+        const owner = await client.get(`accounts/${accountId}`, { tx });
+        const address = owner?.data.wallet;
+        if (!owner || owner.data.id !== accountId || !address || !isCosmosAddress(address)) return null;
+        // A wallet shared by two login providers cannot vote through either.
+        // Read membership, uniqueness and proof from one transaction snapshot.
+        const links = await client.query({ collection: 'accounts', where: [['wallet', '==', address]], limit: 2, tx });
+        if (links.length !== 1 || links[0].id !== accountId) return null;
+        const profile = await client.get(`dao_profiles/${address}`, { tx });
+        const history = memberHistory(owner.data, profile && toProfile(profile.data), at);
+        if (!history) return null;
+        // Reuse the player_tag/created_at index. Skip a whole day once proved,
+        // even if it has thousands of results. Bound reads on untrusted history.
+        let before = history.through;
+        for (let page = 0; page < 14; page++) {
+          const batch = await client.query({ collection: 'mosaics', tx,
+            where: [['player_tag', '==', owner.data.tag], ['created_at', '>', history.joinedAt], ['created_at', page ? '<' : '<=', before]],
+            orderBy: [['created_at', 'desc']], limit: 7 });
+          for (const { data } of batch) history.count(data);
+          if (batch.length < 7 || history.days.size === 7) return history.result();
+          const last = batch[batch.length - 1].data.created_at;
+          const day = last.slice(0, 10);
+          before = history.days.has(day) ? day : last;
+          if (before <= history.joinedAt) return history.result();
+        }
+        return null; // too many unverified rows to establish standing safely
+      });
+    },
     async saveProfile(p) {
       await client.commit([
         { path: `dao_profiles/${p.address}`, set: { address: p.address, handle: p.handle, name: p.name, public_key: p.publicKey, joined_at: p.joinedAt } },
@@ -337,6 +416,7 @@ export function createFirestoreStore({ client }) {
       await client.commit([{ path: `dao_profiles/${address}`, delete: true }, ...(remember ? [{ path: `dao_leavers/${address}`, set: { address, left_at: at } }] : [])]);
       return true;
     },
+    async countProfiles() { return client.countProfiles(); },
     async listProfiles() {
       return (await client.query({ collection: 'dao_profiles', orderBy: [['joined_at', 'asc'], ['__name__', 'asc']], limit: 10_000 })).map((d) => toProfile(d.data));
     },
@@ -366,7 +446,8 @@ export function createFirestoreStore({ client }) {
       if (!a) return false;
       // Every session first, in batches (an account may have more than one commit can hold), then the account.
       await this.deleteSessionsOf(id, null);
-      await client.commit([{ path: `account_subs/${a.subHash}`, delete: true }, { path: `accounts/${id}`, delete: true }]);
+      await client.commit([{ path: `account_subs/${a.subHash}`, delete: true }, { path: `accounts/${id}`, delete: true },
+        { path: `arcade_scores/${a.tag}`, delete: true }]);
       return true;
     },
     async saveSession(x) { await client.commit([{ path: `sessions/${x.hash}`, set: { account_id: x.accountId, expires_at: x.expiresAt }, exists: false }]); },

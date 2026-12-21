@@ -1,0 +1,76 @@
+/* Scale to the chamber panel, not the whole window. The compact layout is
+   also the fallback in browsers without container queries. */
+.chamber-map {
+  container: senate-map / inline-size;
+  inline-size: 100%; max-inline-size: 760px; min-inline-size: 0;
+  margin-inline: auto; color: #ffe1a3;
+}
+.chamber-floor {
+  position: relative; display: grid; justify-items: center;
+  grid-template-columns: repeat(auto-fit, minmax(min(44px,100%),1fr));
+  gap: 6px; padding: 6px; isolation: isolate;
+  background: radial-gradient(ellipse at 50% 88%, #8e73d51a, transparent 70%);
+}
+.chamber-floor > svg { display: none; pointer-events: none; }
+.chamber-map button.chamber-seat {
+  box-sizing: border-box; position: relative; appearance: none;
+  display: grid; place-items: center; padding: 0; margin: 0;
+  inline-size: 44px; inline-size: clamp(44px, 8cqi, 54px); max-inline-size: 100%;
+  aspect-ratio: 1; min-block-size: 44px;
+  font: 800 1rem/1 ui-rounded, 'Nunito', system-ui, sans-serif;
+  font-variant-numeric: tabular-nums; letter-spacing: .025em;
+  color: #eeeaff; border: 1.5px solid #9896cb; border-radius: 50%;
+  background: linear-gradient(160deg, #494670, #353357 78%);
+  box-shadow: inset 0 2px 0 #ffffff17, 0 3px 4px #0e0b235c;
+  cursor: pointer; touch-action: manipulation;
+}
+.chamber-map button.chamber-seat.is-occupied {
+  background: linear-gradient(155deg, #b3ffe2, #70d7b6);
+  border-color: #b6ffe9; color: #123036;
+}
+/* A pip distinguishes a held seat even when selected, or without colour. */
+.chamber-seat.is-occupied::after {
+  content: ''; position: absolute; inset-block-end: 10%;
+  width: 5px; height: 5px; border-radius: 50%; background: currentColor;
+}
+.chamber-map button.chamber-seat[aria-pressed=true] {
+  color: #341f19; background: linear-gradient(145deg, #ffedb5, #ffbf5b);
+  border-color: #fff3cc;
+  box-shadow: 0 0 0 2px #ffc66070, 0 0 19px #ffbd4955, inset 0 -3px 0 #99572726;
+}
+.chamber-map button.chamber-seat:focus-visible {
+  z-index: 1; outline: 3px solid #fff; outline-offset: 3px;
+}
+@media (hover: hover) {
+  .chamber-map button.chamber-seat:hover { border-color: #fff; filter: brightness(1.16); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .chamber-map button.chamber-seat { transition: box-shadow .18s, filter .16s; }
+}
+@media (forced-colors: active) {
+  .chamber-map button.chamber-seat[aria-pressed=true] { border: 5px double Highlight; }
+  .chamber-map button.chamber-seat:focus-visible { outline-color: Highlight; }
+  .chamber-seat.is-occupied::after { background: ButtonText; }
+}
+@container senate-map (min-width: 306px) and (max-width: 455px) {
+  /* The last three seats sit in the middle of the six-column layout. */
+  .chamber-floor { grid-template-columns: repeat(12,minmax(0,1fr)); }
+  .chamber-floor .chamber-seat { grid-column: span 2; }
+  .chamber-floor .chamber-seat:nth-of-type(25) { grid-column: 4 / span 2; }
+}
+@container senate-map (min-width: 456px) {
+  .chamber-floor { grid-template-columns: repeat(9,minmax(0,1fr)); }
+}
+@container senate-map (min-width: 560px) {
+  .chamber-floor {
+    display: block; padding: 0; aspect-ratio: 680 / 336;
+    background: radial-gradient(ellipse 29% 56% at 50% 90%, #9773ed2e, transparent),
+      radial-gradient(ellipse 51% 95% at 50% 95%, #6953b51f, transparent);
+  }
+  .chamber-floor > svg { display: block; width: 100%; height: 100%; position: absolute; inset: 0; }
+  .chamber-map button.chamber-seat {
+    position: absolute; inset-inline-start: var(--seat-x); top: var(--seat-y);
+    transform: translate(-50%, -50%); font-size: 1.1rem;
+  }
+  [dir=rtl] .chamber-map button.chamber-seat { transform: translate(50%, -50%); }
+}
