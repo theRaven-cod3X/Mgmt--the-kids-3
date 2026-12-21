@@ -170,7 +170,7 @@ if (page === '/music.html') {
     document.getElementById('play')?.focus();
   });
 }
-const explore = el('button', { class: 'vn-explore', type: 'button', 'aria-haspopup': 'dialog', 'aria-expanded': 'false', 'aria-controls': 'vn-view' }, [
+const explore = el('button', { class: 'vn-explore', id: 'vn-explore', type: 'button', 'aria-haspopup': 'dialog', 'aria-expanded': 'false', 'aria-controls': 'vn-view' }, [
   symbol('M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z'), 'Explore']);
 const creditsButton = el('button', { class: 'vn-credits-open', type: 'button', 'aria-haspopup': 'dialog', title: 'Credits' }, [
   symbol('M3 8h18v13H3z M3 12h18 M3 8l-1-4 18-3 1 4z M7 4l3 2 M13 3l3 2 M8 8l3 4 M14 8l3 4'), 'Credits']);
@@ -246,8 +246,9 @@ addEventListener('keydown', (e) => {
   else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
 });
 const actions = [music, explore, viewButton, creditsButton];
+const backName = el('span', {}, ['Mars']);
 if (!home) actions.unshift(el('a', { class: 'vn-back', href: 'https://malign.io', 'aria-label': 'Back to Mars, the crossroads' }, [
-  symbol('M11 4 3 12l8 8 M3 12h18'), 'Back']));
+  symbol('M11 4 3 12l8 8 M3 12h18'), backName]));
 const hud = el('footer', { class: 'vn-hud' }, actions);
 document.body.prepend(top); document.body.append(hud, scrim);
 // Keep the tributes independently accessible from the crossroads.
@@ -290,13 +291,24 @@ if (trail.length && main) main.prepend(el('nav', { class: 'vn-crumbs', 'aria-lab
 // Back goes one step up the trail (a hero back to all the heroes, a talk corner back to the garden), else to Mars.
 const back = /** @type {HTMLAnchorElement | null} */ (hud.querySelector('.vn-back'));
 const up = trail.length > 1 ? trail[trail.length - 2] : null;
-if (back && up && up[1] !== 'https://malign.io') { back.href = up[1]; back.setAttribute('aria-label', `Back to ${up[0].replace(/^\S+ /, '')}`); }
-// A first stop for the keyboard: straight past both bars to the page itself.
+/** Use the same short name as Explore, with the full destination for assistive technology.
+ * @param {string} label @param {string} href */
+function pointBack(label, href) {
+  if (!back) return;
+  back.href = href;
+  backName.textContent = PLACES.find(([, icon]) => label.startsWith(icon))?.[2] || 'Back';
+  back.title = `Back to ${label.replace(/^\S+ /, '')}`;
+  back.setAttribute('aria-label', back.title);
+}
+if (up && up[1] !== 'https://malign.io') pointBack(...up);
+// Keyboard shortcuts to the page and the footer. Don't replace a view fragment or a pending flight.
 if (main) {
   if (!main.id) main.id = 'main';
   const skip = el('a', { class: 'vn-skip', href: `#${main.id}` }, ['Skip to the page']);
   skip.addEventListener('click', (e) => { e.preventDefault(); main.setAttribute('tabindex', '-1'); main.focus(); });
-  document.body.prepend(skip);
+  const places = el('a', { class: 'vn-skip', href: '#vn-explore' }, ['Skip to Explore']);
+  places.addEventListener('click', (e) => { e.preventDefault(); explore.focus({ preventScroll: true }); });
+  document.body.prepend(skip, places);
 }
 
 // ---------- turning the page ----------
@@ -504,14 +516,12 @@ function showView() {
     if (target !== a.href) a.href = target;
   }
   // The first crumb and Back stay in sync after a change of view, refresh or browser history.
-  if (!native && trail[0]?.[1] === 'https://malign.io') {
+  if (!native && (family || trail[0]?.[1] === 'https://malign.io')) {
     const [label, href] = returnStop(age);
     const first = document.querySelector('.vn-crumbs a');
     if (first instanceof HTMLAnchorElement) { first.href = href; first.textContent = label; }
-    if (back && up === trail[0]) {
-      back.href = href;
-      back.setAttribute('aria-label', `Back to ${label.replace(/^\S+ /, '')}`);
-    }
+    // The full-screen family board has no breadcrumb row, but still needs the same way home.
+    if (family || up === trail[0]) pointBack(label, href);
   }
 }
 addEventListener('hashchange', showView);

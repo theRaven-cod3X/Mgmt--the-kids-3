@@ -14,6 +14,7 @@ export const HANDBOOK = [
       { key: 'corner.gear', icon: '☰', name: 'Menu', text: 'The menu opens at the bottom. Choose a page or close it with ×.' },
       { key: 'corner.close', icon: '✕', name: 'Close', text: 'Close menu' },
       { key: 'nav.home', icon: '⌂', name: 'Home', text: 'Back to Home' },
+      { key: 'nav.skip', icon: '⇥', name: 'First Tab key', text: 'Skip to content' },
       { key: 'corner.beep', icon: '🤖', name: 'Player', text: 'Pick or make a player' },
       { key: 'corner.switch', icon: '🔁', name: 'Switch player', text: 'Leave this player, so someone else can play.' },
       { key: 'nav.play', icon: '▶️', name: 'Play', text: 'Start a game, or go back to the one you are playing.' },

@@ -717,3 +717,15 @@ Check the sample tally against `public/governance.js` and all 27 fields against 
 The Assembly must confirm the draft Charter. The suggested four-year Imperátor office is a proposal
 separate from the draft’s three-year founding period. The text files in the static site include
 the font licences and a GitHub-readable explanation. Neither version changes DAO rules.
+## Navigation across Pip’s sites
+
+Keep the two copies of shell.js and shell.css identical. Family has no breadcrumb
+row, so its return link must follow the selected view on its own. Age fragments
+only choose a presentation. Game tab titles follow the screen after routing,
+without player information. The Books to Codes shortcut uses a fixed catalogue
+key and leaves scanned signatures on their existing verification path.
+
+Run scripts/check-flight.cjs, scripts/check-arrival.cjs and scripts/check-offline.cjs
+with Chromium to cover those paths. Small phones can still require scrolling for
+secondary controls. Check the drawer with a real screen reader and confirm live
+host routing separately. The forum and guide in the app remain local previews.
