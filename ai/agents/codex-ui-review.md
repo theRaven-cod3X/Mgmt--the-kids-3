@@ -1,4 +1,18 @@
-# Navigation and privacy review on bdc1186
+# Navigation and privacy reviews
+
+## 20 December 2026 · Senate and DAO · ee62fd1
+
+Local browser review after PR 83. Source locations refer to the unmodified revision.
+
+| Severity | Location at review | Reproduction and finding | Local correction |
+| --- | --- | --- | --- |
+| High | public/senate-page.js 47–62, public/turn.js 35–38 | Choose English in a German browser and open a seat or reload. The choice is lost. With Arabic selected, use both arrow keys. The old links can reopen a different language and reverse the return. | Carry the explicit language to Senate links, including text size and menu links. Read the current bar for each turn. |
+| Medium | public/demo.css 19, 275 and public/senate.js 100, 163 | Tab to Language. Its focus outline measured 2.17 to 1. On a seat, scroll to the forum and Next. Both are green. | Use the blue focus outline. Keep Next green and the forum outlined on a seat. |
+| Medium | public/dao.css 246–250 and public/dao.js 86, 145–147 | At 320px with large text the seats measure under 30px and a selected field has no direct route to its seat. Eight long choices scroll the page horizontally in WebKit. | Use a grid when the circle would make targets too small. Wrap the field name. Provide a direct seat link alongside the wiki. |
+| Medium | public/sw.js 24–29 | Disconnect after a fresh game installation. The DAO opens but its new Senate link fails before the first visit. | Include the 28 public pages and three scripts in the closed list with the guide update. Keep request and cache rules unchanged. |
+| Medium | public/pilot.js 137 and public/dao.html 165 | Compare the treasury with Charter IX after the rewards update. The 2% illustration is easy to read as the founding rate. | Label 0% at launch and 2% for the pilot, show both three-year examples and distinguish validator pay. |
+
+## Navigation and privacy review on bdc1186
 
 Local source and Chromium review, 16 December 2026. No production verification.
 

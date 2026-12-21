@@ -44,11 +44,13 @@ if (main && picker instanceof HTMLSelectElement) {
       const foot = document.getElementById('senate-foot');
       if (foot) foot.textContent = plain(SENATE_WORDS.footer);
     }
-    // The next Senate page opens in the same language; every other link stays as the page wrote it.
-    for (const link of main.querySelectorAll('a[href]')) {
+    // Keep an explicit choice, including English, on seat links, the header and the text-size switch.
+    // Start from each link's own URL so no other query parameters travel to another page.
+    for (const link of document.querySelectorAll('a[href]')) {
       if (!(link instanceof HTMLAnchorElement) || link.origin !== location.origin || !/^\/(senate|senator-[a-z]+)\.html$/.test(link.pathname)) continue;
+      if (lang === 'en' && !redraw && asked !== 'en') continue;
       const to = new URL(link.href);
-      if (lang === 'en') to.searchParams.delete('lang'); else to.searchParams.set('lang', lang);
+      to.searchParams.set('lang', lang);
       link.href = to.href;
     }
     applyReadingView();
@@ -58,7 +60,7 @@ if (main && picker instanceof HTMLSelectElement) {
   picker.addEventListener('change', () => {
     show(picker.value, true);
     const here = new URL(location.href);
-    if (baseLanguage() === 'en') here.searchParams.delete('lang'); else here.searchParams.set('lang', baseLanguage());
+    here.searchParams.set('lang', baseLanguage());
     history.replaceState(history.state, '', here);
   });
 }

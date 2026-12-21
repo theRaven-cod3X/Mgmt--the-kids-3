@@ -34,7 +34,8 @@ if (bar) {
   const reading = () => !document.querySelector('dialog[open], details[open]');
   /** @param {boolean} forward */
   const go = forward => {
-    const link = bar.querySelector(forward !== (document.dir === 'rtl') ? '.p-next' : '.p-prev');
+    // Changing the Senate language replaces the bar. Follow the links the reader sees now.
+    const link = document.querySelector(forward !== (document.dir === 'rtl') ? '.p-bar .p-next' : '.p-bar .p-prev');
     if (link instanceof HTMLAnchorElement) link.click();
   };
   addEventListener('keydown', e => {
