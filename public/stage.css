@@ -192,7 +192,11 @@
   max-height: min(81dvh,calc(100dvh - 82px - env(safe-area-inset-bottom)));
   overflow: auto; overscroll-behavior: contain; scroll-padding-block: 12px;
 }
-.page .settings { inset-inline: auto max(16px,var(--gutter),calc((100vw - 1100px) / 2)); border-radius: 22px; background: var(--paper); }
+/* The card sits inside a dark header even in the day theme. Use the card’s own text colour. */
+.page .settings {
+  inset-inline: auto max(16px,var(--gutter),calc((100vw - 1100px) / 2));
+  border-radius: 22px; background: var(--paper); color: var(--ink);
+}
 .page .settings .setting-links { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(7em,100%),1fr)); gap: .45em; }
 .page .settings .setting-links :is(button,a) {
   font: inherit; font-weight: 720; font-size: .94em; line-height: 1.26; color: var(--sea-deep);
