@@ -1,0 +1,40 @@
+/* Pip's games 8 to 12 on the garden and the workshop (youth-arcade.js). The game window is a night sky
+   in every theme, like the games' own artwork, so this file is not turned by scripts/themes.mjs. */
+.yg-badge { flex: none; display: grid; place-items: center; width: 54px; height: 54px; border-radius: 16px; background: #1d2449; }
+.yg-badge svg { width: 42px; height: 42px; }
+.youth-game {
+  --pa-ink: #131d40; --pa-paper: #fff8e9; --pa-mint: #8eead3; --pa-gold: #ffda7c;
+  width: min(96vw, 560px); max-height: calc(100dvh - 16px); overflow: auto; padding: 14px clamp(12px, 3vw, 20px) 16px;
+  border: 2px solid #8db9e6; border-radius: 24px; color: #fff8e9;
+  background: radial-gradient(circle at 80% 0, #3b3f86, transparent 55%), #17254d;
+}
+.youth-game::backdrop { background: rgba(10, 14, 36, .72); }
+.youth-game[data-game="falling"] { background-color: #173f45; }
+.youth-game[data-game="beat"] { background-color: #3c2246; }
+.youth-game[data-game="mail"] { background-color: #1b2a55; }
+.youth-game[data-game="comet"] { background-color: #2f2152; }
+.youth-game[data-game="seed"] { background-color: #18382c; }
+.yg-head { display: flex; align-items: center; gap: 10px; }
+.yg-art .yg-badge { width: 48px; height: 48px; background: rgba(255, 255, 255, .08); }
+.yg-titles { flex: 1; min-width: 0; }
+.yg-number { margin: 0; color: #ffda7c; font-size: .9rem; font-weight: 800; }
+.yg-title { margin: 0; color: #fff8e9; font-family: Fredoka, Nunito, system-ui, sans-serif; font-size: clamp(1.3rem, 5vw, 1.7rem); line-height: 1.1; }
+.youth-game button { font-family: inherit; font-size: inherit; line-height: inherit; cursor: pointer; }
+.yg-close, .yg-sound {
+  min-height: 44px; padding: 6px 14px; border-radius: 14px; border: 2px solid #8db9e6; background: transparent; color: #fff8e9; font-weight: 800;
+}
+.yg-sound[aria-pressed="true"] { background: #8eead3; border-color: #c9fff0; color: #131d40; }
+.yg-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-block: 10px; }
+.yg-score { padding: .2em .9em; border-radius: 2em; background: #ffda7c; color: #131d40; font-weight: 850; font-variant-numeric: tabular-nums; box-shadow: 0 3px 0 #945133; }
+.yg-board { display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; min-width: 0; }
+.yg-board > * { width: 100%; }
+.yg-status { margin: 10px 0 0; color: #e2e8fc; text-align: center; font-weight: 700; }
+.yg-status:empty { display: none; }
+.yg-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(7.5em, 1fr)); gap: 8px; margin: 10px 0 0; }
+.yg-summary[hidden], .yg-again[hidden] { display: none; }
+.yg-summary > div { padding: 8px 12px 10px; border-radius: 14px; background: rgba(255, 255, 255, .07); border: 1px solid #565689; }
+.yg-summary dt { font-size: .86em; color: #dadcf5; }
+.yg-summary dd { margin: 0; font: 600 1.5rem/1.1 Fredoka, Nunito, system-ui, sans-serif; color: #fff3d4; }
+.yg-again { display: block; width: 100%; min-height: 50px; margin-top: 12px; border: 0; border-radius: 2em; background: #ffcc73; color: #131d40; font-weight: 850; box-shadow: 0 3px 0 #945133; }
+.yg-note { margin: 10px 0 0; font-size: .86rem; color: #c9d3f2; text-align: center; }
+.youth-game :focus-visible { outline: 3px solid #ffcc73; outline-offset: 2px; }

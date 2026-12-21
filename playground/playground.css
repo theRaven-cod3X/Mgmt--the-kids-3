@@ -588,3 +588,21 @@ h1 { font-size: clamp(28px, 7vw, 40px); }
   .quick-seeds .quick-seed { width: auto; min-height: 56px; }
   .blinker-choices .btn { padding-inline: 4px; font-size: .95rem; }
 }
+
+/* Pip's games 8 to 12 (youth-arcade.js): five cards on the page, each game in its own night-sky window. */
+.pip-games { margin-block: 28px 8px; }
+.pip-games-note { margin: 6px 0 12px; color: var(--soft); }
+.five-stops > :nth-child(5) { background: #ffe6ee; color: #7a1f3d; }
+@media (max-width: 639px) { .five-stops > :nth-child(5) { grid-column: 1 / -1; } }
+.yg-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15.5rem), 1fr)); }
+.yg-card {
+  width: 100%; min-height: 76px; display: flex; align-items: center; gap: 12px; padding: 10px 14px 10px 10px;
+  border: 2px solid var(--ink); border-radius: 18px; background: var(--card); color: var(--ink);
+  box-shadow: 0 3px 0 var(--ink); font: inherit; text-align: start; cursor: pointer;
+}
+.yg-card:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
+.yg-card:focus-visible { outline: 3px solid var(--sea); outline-offset: 3px; }
+.yg-words { display: grid; gap: 2px; min-width: 0; }
+.yg-words strong { font-family: Fredoka, Nunito, system-ui, sans-serif; font-size: 1.12rem; font-weight: 650; }
+.yg-words span { font-size: .93rem; color: var(--soft); }
+@media (hover: hover) { .yg-card:hover { background: #fff3cc; } }

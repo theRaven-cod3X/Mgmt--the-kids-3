@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="playground.css">
 <link rel="stylesheet" href="shell.css">
 <link rel="stylesheet" href="pip-help.css">
+<link rel="stylesheet" href="youth-arcade.css">
 <link rel="stylesheet" href="night.css">
 <link rel="icon" href="wolf.svg" type="image/svg+xml">
 </head>
@@ -46,11 +47,12 @@
   <noscript><p class="verdict">The workshop needs JavaScript to run the rules.</p></noscript>
   <div class="play-pair tw:grid tw:grid-cols-1 tw:lg:grid-cols-2 tw:items-start tw:gap-6 tw:lg:gap-8">
     <section class="toy-desk" aria-label="The board">
-      <div class="toy-stops four-stops tw:grid tw:grid-cols-2 tw:sm:grid-cols-4 tw:gap-2" role="group" aria-label="Around the workshop" hidden>
+      <div class="toy-stops four-stops five-stops tw:grid tw:grid-cols-2 tw:sm:grid-cols-5 tw:gap-2" role="group" aria-label="Around the workshop" hidden>
         <button type="button" class="toy-stop" data-jump="patterns-title" data-tip="Try patterns on the board"><span aria-hidden="true">▦</span> Experiment</button>
         <button type="button" class="toy-stop" data-jump="predict-title" data-tip="Say how a pattern ends"><span aria-hidden="true">🔮</span> Predict</button>
         <button type="button" class="toy-stop" data-jump="stations-title" data-tip="Twelve puzzles on Pip’s way"><span aria-hidden="true">🧩</span> Twelve challenges</button>
         <button type="button" class="toy-stop" data-jump="workshop-guide" data-tip="The rules, and how patterns make music"><span aria-hidden="true">📖</span> Learn how it works</button>
+        <button type="button" class="toy-stop" data-jump="games-title" data-tip="Five quick games from Pip’s trip"><span aria-hidden="true">🎮</span> Pip’s games</button>
       </div>
       <button type="button" id="station-now" class="toy-stop" data-jump="goal-title" hidden>
         <b id="station-active"></b> <span id="station-task"></span>
@@ -138,6 +140,14 @@
       </details>
     </section>
   </div>
+  <section class="pip-games" aria-labelledby="games-title">
+    <div class="toy-row">
+      <h2 id="games-title">Pip’s games</h2>
+      <button type="button" class="toy-stop" data-jump="board" hidden>↑ Board</button>
+    </div>
+    <p class="pip-games-note">Games 8 to 12 from Pip’s trip to Earth. A new board every round; nothing is kept.</p>
+    <div id="pip-games"><noscript><p>These games need JavaScript.</p></noscript></div>
+  </section>
   <p class="grown">This page keeps nothing and sends nothing. Your score lives only until you close the page.</p>
   <nav class="map" aria-label="Pip's places">
     <a href="https://malign.io">Mars</a>
@@ -152,5 +162,6 @@
 </main>
 <script type="module" src="shell.js"></script>
 <script type="module" src="teens.js"></script>
+<script type="module" src="youth-arcade.js"></script>
 </body>
 </html>

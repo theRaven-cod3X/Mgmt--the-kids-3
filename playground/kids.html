@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="playground.css">
 <link rel="stylesheet" href="shell.css">
 <link rel="stylesheet" href="pip-help.css">
+<link rel="stylesheet" href="youth-arcade.css">
 <link rel="stylesheet" href="night.css">
 <link rel="icon" href="wolf.svg" type="image/svg+xml">
 </head>
@@ -40,10 +41,11 @@
   </section>
   <div class="play-pair tw:grid tw:grid-cols-1 tw:lg:grid-cols-2 tw:items-start tw:gap-6 tw:lg:gap-8">
     <section class="toy-desk tw:min-w-0" aria-label="Plant and grow">
-      <div class="toy-stops tw:grid tw:grid-cols-3 tw:gap-2" role="group" aria-label="Around the garden" hidden>
+      <div class="toy-stops four-stops tw:grid tw:grid-cols-2 tw:sm:grid-cols-4 tw:gap-2" role="group" aria-label="Around the garden" hidden>
         <button type="button" class="toy-stop" data-jump="seeds-title"><span aria-hidden="true">🌱</span> Seeds</button>
         <button type="button" class="toy-stop" data-jump="kept-title"><span aria-hidden="true">🌍</span> Worlds</button>
         <button type="button" class="toy-stop" data-jump="garden-guide"><span aria-hidden="true">📖</span> Help</button>
+        <button type="button" class="toy-stop" data-jump="games-title"><span aria-hidden="true">🎮</span> Games</button>
       </div>
       <p class="says" id="says" role="status">Tap squares to plant seeds.</p>
       <noscript><p class="says">Pip's garden needs JavaScript to grow. Ask a grown-up to switch it on.</p></noscript>
@@ -118,6 +120,14 @@
       </details>
     </div>
   </div>
+  <section class="pip-games" aria-labelledby="games-title">
+    <div class="toy-row">
+      <h2 id="games-title">Pip’s games</h2>
+      <button type="button" class="toy-stop" data-jump="board" hidden>↑ Garden</button>
+    </div>
+    <p class="pip-games-note">Five little games from Pip’s trip to Earth. Each one opens in its own window and keeps nothing.</p>
+    <div id="pip-games"><noscript><p>These games need JavaScript.</p></noscript></div>
+  </section>
   <p class="grown">For grown-ups: this page sends nothing. There is nothing to sign up for and nothing to buy. A world is kept only when your child taps “Keep this world”, and then only in this browser, on this device: the board, the friends’ animals and the stickers, never a name. “Forget” takes it away. Pictures and world files are made on this device and saved only where your child saves them.</p>
   <nav class="map" aria-label="Pip's places">
     <a href="https://malign.io">Mars</a>
@@ -133,5 +143,6 @@
 </main>
 <script type="module" src="shell.js"></script>
 <script type="module" src="kids.js"></script>
+<script type="module" src="youth-arcade.js"></script>
 </body>
 </html>
