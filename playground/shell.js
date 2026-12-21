@@ -1,5 +1,6 @@
 // The shell: builds the game's top bar, wave and bottom bar on every one of Pip's sites (shell.css).
-// One file, copied as it is into crossroads/ and playground/. It keeps nothing and sends nothing.
+// One file, copied as it is into crossroads/ and playground/. It sends nothing and keeps one word on the device:
+// night or cream (key pip.theme), so the look chosen with the moon and sun button follows you from page to page.
 // Explore reuses each site's map and adds shared music and wayfinding. Pages without a map get Pip's own places.
 // On top of that, the same for every site: the age switch (who's flying?), a short flight
 // between places, a flight map with Pip's ship where you are, and the credits.
@@ -68,8 +69,11 @@ const ages = el('nav', { class: 'vn-ages', 'aria-label': 'Who’s flying? Choose
 const compact = el('button', { type: 'button', class: 'vn-choose', 'data-tip': 'Change the age view', 'aria-haspopup': 'dialog', 'aria-expanded': 'false', 'aria-controls': 'vn-view' });
 
 // ---------- night and cream ----------
-// Night is every site's default; the moon and sun button turns the page cream (crossroads/cream.css,
-// playground/night.css hold each site's other theme). The choice lasts for this page only: the shell keeps nothing.
+// Night is every site's default; the moon and sun button turns the pages cream (crossroads/cream.css,
+// playground/night.css hold each site's other theme). The choice is the one thing the shell keeps, on this device.
+const THEME = 'pip.theme';
+const saved = () => { try { return globalThis.localStorage?.getItem(THEME); } catch { return null; } };
+const keep = (/** @type {string} */ v) => { try { globalThis.localStorage?.setItem(THEME, v); } catch { /* private mode keeps it for the page */ } };
 const themeButton = el('button', { type: 'button', class: 'vn-theme', 'aria-pressed': 'false', 'aria-label': 'Cream pages', 'data-tip': 'Cream pages' }, [el('span', { 'aria-hidden': 'true' }, ['☀️'])]);
 /** @param {boolean} cream */
 function paint(cream) {
@@ -79,8 +83,8 @@ function paint(cream) {
   themeButton.setAttribute('aria-label', name); themeButton.dataset.tip = name;
   /** @type {HTMLElement} */ (themeButton.firstChild).textContent = cream ? '🌙' : '☀️';
 }
-paint(cls.contains('vn-cream'));
-themeButton.addEventListener('click', () => paint(!cls.contains('vn-cream')));
+paint(saved() === 'cream');
+themeButton.addEventListener('click', () => { const cream = !cls.contains('vn-cream'); paint(cream); keep(cream ? 'cream' : 'night'); });
 cls.add('has-shell');
 const names = el('span', { class: 'vn-names' }, [el('span', { class: 'vn-name' }, ['PIP the Bot LLM']), ' ', el('span', { class: 'vn-status' }, [where[0]])]);
 const top = el('header', { class: 'vn-top' }, [el('div', { class: 'vn-bar tw:flex tw:items-center tw:justify-between tw:gap-3 tw:mx-auto' }, [
