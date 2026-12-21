@@ -875,7 +875,11 @@ const translatePage = (code, menu) => {
         break;
       }
     }
-    if (depth === 0) known.set(text, said);
+    if (depth === 0) {
+      known.set(text, said);
+      // Text a page copies from one translated place to another is already in the visitor's language.
+      if (said !== undefined) known.set(said, said);
+    }
     return said;
   };
   // A part put into a sentence keeps its spaces, and an emoji or number in front of it: "🐎 The Year of the Fire Horse. ".
