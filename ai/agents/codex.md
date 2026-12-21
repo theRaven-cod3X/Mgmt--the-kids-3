@@ -1,5 +1,17 @@
 # Codex review notes
 
+## 21 December 2026 · DAO section navigation
+
+A repeated fragment does not fire hashchange. Check the first Tab after choosing
+the current section, including a named Senate seat. It should reach the reading
+size link. Test crossing the sidebar breakpoint in both directions. Preserve
+native history, modified clicks, the Senate arrow keys and the selected field.
+
+Run `node scripts/check-dao-results.cjs` for the public guide. The spending
+and milestone examples keep native selects and use the selected option as the
+only source for the wrapping display. Check each option at 320 px with larger
+text, without changing its accessible name, the budget rules or ledger output.
+
 ## 20 December 2026 · Public DAO guide
 
 The Assembly reads only a published aggregate. Check the closing instant and the current

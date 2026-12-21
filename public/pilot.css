@@ -60,8 +60,13 @@
 .lab-grid .panel + .panel {margin:0}
 .lab-grid > *,.entry {min-width:0}
 .lab .entry,#count-view label {display:grid;gap:.35rem;font-weight:780}
-.entry input,.lab select {width:100%;min-width:0;color:var(--ink);font:inherit;font-weight:600;min-height:2.86rem;
+.entry input,.lab select,.lab .choice > span {width:100%;min-width:0;color:var(--ink);font:inherit;font-weight:600;min-height:2.86rem;
   background:var(--paper);border:1px solid var(--muted);padding:.52rem .7rem;border-radius:.65rem}
+.lab .choice {position:relative;min-width:0}
+.lab .choice select {position:absolute;inset:0;height:100%;white-space:normal;overflow-wrap:anywhere}
+.lab .choice > span {position:relative;display:flex;align-items:center;justify-content:space-between;gap:.65rem;pointer-events:none}
+.lab .choice > span::after {content:"";flex:none;width:.43em;height:.43em;transform:translateY(-.1em) rotate(45deg);
+  border:solid currentColor;border-width:0 2px 2px 0}
 .entry input[type=range],#world-action input {width:100%;height:2.75rem;padding:0;cursor:pointer}
 .figures {font-variant-numeric:tabular-nums;margin-block:.6rem}
 .figures div {display:flex;align-items:baseline;flex-wrap:wrap;gap:.12rem .65rem;justify-content:space-between;

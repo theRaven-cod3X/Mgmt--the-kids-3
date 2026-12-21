@@ -151,7 +151,7 @@ h3 { font-size: 1.35rem; }
 .side { padding: 0 1rem; color: #e6ecf5; background: linear-gradient(160deg,#102641,#112944 66%,#0b2039);
   position: sticky; top: 0; height: 100vh; height: 100dvh; overflow-y: auto; scrollbar-width: thin; }
 .side a { display: flex; align-items: center; gap: .72rem; color: inherit; text-decoration: none; padding: .47rem .85rem;
-  font-weight: 640; min-height: 2.5rem; border-radius: .6rem; font-size: .94rem; }
+  font-weight: 640; min-height: max(44px, 2.5rem); border-radius: .6rem; font-size: .94rem; }
 .side a:hover { background: #ffffff12; }
 .side .brand { min-height: 4.65rem; font: 500 1.7rem var(--serif); color: #ffeac1; padding-inline: .33rem; gap: .25rem;
   border-bottom: 1px solid #ffffff24; border-radius: 0; margin-bottom: .55rem; }
@@ -219,7 +219,8 @@ small { display: block; font: 670 .83rem/1.5 Nunito,sans-serif; color:var(--mute
 #sites details[open] summary { color: var(--green); }
 #sites a + a { border-top: 1px solid var(--edge); }
 footer { border-top: 1px solid var(--edge); padding: 1rem 0 calc(1.5rem + env(safe-area-inset-bottom)); }
-.panel > a:not(.story), #sites a, output { display: block; }
+.panel > a:not(.story) { display: flex; align-items: center; min-height: 44px; }
+#sites a, output { display: block; }
 .panel > a.action { width: fit-content; }
 #sites a { min-height: 44px; padding: .6rem 0; }
 summary { cursor: pointer; font-weight: 800; padding-block:.8rem; }
