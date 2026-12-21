@@ -316,7 +316,7 @@ test('shared views keep each return path, including the senior catalogue and pat
 
 test('one visible Pip announcement per entrance and useful local options on the youth community page', () => {
   for (const page of ['crossroads/index.html', 'playground/kids.html', 'playground/teens.html', 'playground/shop.html', 'playground/ideas.html', 'playground/community.html', 'shop-adults/catalogue.html']) {
-    assert.equal(read(page).split('Pip the Bot is coming.').length, 2, page);
+    assert.equal(read(page).split('Pip the Bot is here to help.').length, 2, page);
   }
   const community = read('playground/community.html');
   assert.doesNotMatch(community, /guardian|forum|wiki|gameoflife\.digital|<input|<form|<textarea/);
@@ -337,10 +337,13 @@ test('the script-free crossroads starts with youth links and a closed adult disc
 
 test('Pip is coming to each age group and the youth answers work without a chat service', async () => {
   const { pipTopic } = await import('../public/pip-chat.js');
-  const message = 'Pip the Bot is coming.';
+  // The entrances greet with Pip's help; the game and the sites' opening keep the announcement.
   for (const page of ['crossroads/index.html', 'playground/kids.html', 'playground/teens.html',
-    'playground/shop.html', 'playground/ideas.html', 'shop-adults/catalogue.html', 'public/app.js']) {
-    assert.ok(read(page).includes(message), page);
+    'playground/shop.html', 'playground/ideas.html', 'shop-adults/catalogue.html']) {
+    assert.ok(read(page).includes('Pip the Bot is here to help.'), page);
+  }
+  for (const page of ['public/app.js', 'crossroads/shell.js', 'playground/shell.js']) {
+    assert.ok(read(page).includes('Pip the Bot is coming.'), page);
   }
   for (const age of ['kids', 'teens']) {
     const page = read('playground/' + age + '-talk.html');
