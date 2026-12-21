@@ -2,6 +2,8 @@
 /** @type {Record<string, Record<string, string>>} each language's sentences, keyed by the English sentence */
 const WORDS = {
  "cs": {
+  "Advisory only. The result is advice to the DAO: it cannot move funds, release software or change the Charter.": "Jen poradní. Výsledek je rada pro DAO: nemůže přesunout peníze, vydat software ani změnit Chartu.",
+  "Your receipt appears in this round. Inclusion alone does not authorize any action or certify the election.": "Tvoje potvrzení je v tomto kole. Samotné zahrnutí neschvaluje žádnou akci ani nepotvrzuje celé hlasování.",
   "Check vote status": "Zkontrolovat stav hlasu",
   "The private review ends {date} UTC. Withdrawing ends your access sooner.": "Soukromá kontrola končí {date} UTC. Když vystoupíš, tvůj přístup skončí dřív.",
   "We couldn’t check the public count. Your recorded vote is not affected.": "Veřejné sčítání se nepodařilo zkontrolovat. Tvého zaznamenaného hlasu se to netýká.",
@@ -1427,6 +1429,8 @@ const WORDS = {
   "Children and future generations": "Děti a budoucí generace"
  },
  "sk": {
+  "Advisory only. The result is advice to the DAO: it cannot move funds, release software or change the Charter.": "Len poradné. Výsledok je rada pre DAO: nemôže presunúť peniaze, vydať softvér ani zmeniť Chartu.",
+  "Your receipt appears in this round. Inclusion alone does not authorize any action or certify the election.": "Tvoje potvrdenie je v tomto kole. Samotné zahrnutie neschvaľuje žiadnu akciu ani nepotvrdzuje celé hlasovanie.",
   "Check vote status": "Skontrolovať stav hlasu",
   "The private review ends {date} UTC. Withdrawing ends your access sooner.": "Súkromná kontrola končí {date} UTC. Ak vystúpiš, tvoj prístup skončí skôr.",
   "We couldn’t check the public count. Your recorded vote is not affected.": "Verejné sčítanie sa nepodarilo skontrolovať. Tvojho zaznamenaného hlasu sa to netýka.",
@@ -2852,6 +2856,8 @@ const WORDS = {
   "Children and future generations": "Deti a budúce generácie"
  },
  "pl": {
+  "Advisory only. The result is advice to the DAO: it cannot move funds, release software or change the Charter.": "Tylko doradczo. Wynik to rada dla DAO: nie może przenieść środków, wydać oprogramowania ani zmienić Karty.",
+  "Your receipt appears in this round. Inclusion alone does not authorize any action or certify the election.": "Twoje potwierdzenie jest w tej rundzie. Samo uwzględnienie nie zatwierdza żadnego działania ani nie poświadcza całego głosowania.",
   "Check vote status": "Sprawdź stan głosu",
   "The private review ends {date} UTC. Withdrawing ends your access sooner.": "Prywatny przegląd kończy się {date} UTC. Wystąpienie wcześniej kończy Twój dostęp.",
   "We couldn’t check the public count. Your recorded vote is not affected.": "Nie udało się sprawdzić publicznego liczenia. Nie wpływa to na Twój zapisany głos.",
@@ -4277,6 +4283,8 @@ const WORDS = {
   "Children and future generations": "Dzieci i przyszłe pokolenia"
  },
  "uk": {
+  "Advisory only. The result is advice to the DAO: it cannot move funds, release software or change the Charter.": "Лише дорадче. Результат — порада для DAO: він не може переказати кошти, випустити програму чи змінити Хартію.",
+  "Your receipt appears in this round. Inclusion alone does not authorize any action or certify the election.": "Твоя квитанція є в цьому раунді. Саме включення не дозволяє жодної дії і не засвідчує все голосування.",
   "Check vote status": "Перевірити стан голосу",
   "The private review ends {date} UTC. Withdrawing ends your access sooner.": "Приватна перевірка закінчується {date} UTC. Якщо ти вийдеш, доступ закінчиться раніше.",
   "We couldn’t check the public count. Your recorded vote is not affected.": "Не вдалося перевірити публічний підрахунок. Твого записаного голосу це не стосується.",
@@ -5702,6 +5710,8 @@ const WORDS = {
   "Children and future generations": "Діти й майбутні покоління"
  },
  "ru": {
+  "Advisory only. The result is advice to the DAO: it cannot move funds, release software or change the Charter.": "Только совещательно. Результат — совет для DAO: он не может перевести средства, выпустить программу или изменить Хартию.",
+  "Your receipt appears in this round. Inclusion alone does not authorize any action or certify the election.": "Твоя квитанция есть в этом раунде. Само включение не разрешает никаких действий и не удостоверяет всё голосование.",
   "Check vote status": "Проверить статус голоса",
   "The private review ends {date} UTC. Withdrawing ends your access sooner.": "Частная проверка заканчивается {date} UTC. Если ты выйдешь, доступ закончится раньше.",
   "We couldn’t check the public count. Your recorded vote is not affected.": "Не удалось проверить публичный подсчёт. Твой записанный голос это не затрагивает.",
@@ -7127,6 +7137,8 @@ const WORDS = {
   "Children and future generations": "Дети и будущие поколения"
  },
  "de": {
+  "Advisory only. The result is advice to the DAO: it cannot move funds, release software or change the Charter.": "Nur beratend. Das Ergebnis ist ein Rat an die DAO: Es kann kein Geld bewegen, keine Software freigeben und die Charta nicht ändern.",
+  "Your receipt appears in this round. Inclusion alone does not authorize any action or certify the election.": "Dein Beleg ist in dieser Runde enthalten. Das allein genehmigt keine Handlung und bestätigt nicht die ganze Abstimmung.",
   "Check vote status": "Stimmstatus prüfen",
   "The private review ends {date} UTC. Withdrawing ends your access sooner.": "Die private Prüfung endet am {date} UTC. Wenn du austrittst, endet dein Zugang früher.",
   "We couldn’t check the public count. Your recorded vote is not affected.": "Die öffentliche Zählung konnte nicht geprüft werden. Deine erfasste Stimme ist davon nicht betroffen.",
@@ -8552,6 +8564,8 @@ const WORDS = {
   "Children and future generations": "Kinder und künftige Generationen"
  },
  "nl": {
+  "Advisory only. The result is advice to the DAO: it cannot move funds, release software or change the Charter.": "Alleen adviserend. De uitslag is advies aan de DAO: die kan geen geld verplaatsen, geen software uitbrengen en het Handvest niet wijzigen.",
+  "Your receipt appears in this round. Inclusion alone does not authorize any action or certify the election.": "Je bewijs staat in deze ronde. Opname alleen keurt geen actie goed en bevestigt niet de hele stemming.",
   "Check vote status": "Stemstatus controleren",
   "The private review ends {date} UTC. Withdrawing ends your access sooner.": "De privébeoordeling eindigt op {date} UTC. Als je je terugtrekt, eindigt je toegang eerder.",
   "We couldn’t check the public count. Your recorded vote is not affected.": "We konden de openbare telling niet controleren. Je geregistreerde stem verandert daardoor niet.",
@@ -9977,6 +9991,8 @@ const WORDS = {
   "Children and future generations": "Kinderen en toekomstige generaties"
  },
  "da": {
+  "Advisory only. The result is advice to the DAO: it cannot move funds, release software or change the Charter.": "Kun rådgivende. Resultatet er et råd til DAO'en: det kan ikke flytte penge, udgive software eller ændre chartret.",
+  "Your receipt appears in this round. Inclusion alone does not authorize any action or certify the election.": "Din kvittering findes i denne runde. Optagelse alene godkender ingen handling og bekræfter ikke hele afstemningen.",
   "Check vote status": "Tjek stemmestatus",
   "The private review ends {date} UTC. Withdrawing ends your access sooner.": "Den private gennemgang slutter {date} UTC. Hvis du melder dig ud, slutter din adgang før.",
   "We couldn’t check the public count. Your recorded vote is not affected.": "Vi kunne ikke tjekke den offentlige optælling. Din registrerede stemme er ikke påvirket.",
@@ -11402,6 +11418,8 @@ const WORDS = {
   "Children and future generations": "Børn og fremtidige generationer"
  },
  "sv": {
+  "Advisory only. The result is advice to the DAO: it cannot move funds, release software or change the Charter.": "Endast rådgivande. Resultatet är ett råd till DAO:n: det kan inte flytta pengar, släppa programvara eller ändra stadgan.",
+  "Your receipt appears in this round. Inclusion alone does not authorize any action or certify the election.": "Ditt kvitto finns i den här omgången. Att det finns med godkänner ingen åtgärd och intygar inte hela omröstningen.",
   "Check vote status": "Kontrollera röststatus",
   "The private review ends {date} UTC. Withdrawing ends your access sooner.": "Den privata granskningen slutar {date} UTC. Om du går ur slutar din åtkomst tidigare.",
   "We couldn’t check the public count. Your recorded vote is not affected.": "Vi kunde inte kontrollera den offentliga räkningen. Din registrerade röst påverkas inte.",
@@ -12827,6 +12845,8 @@ const WORDS = {
   "Children and future generations": "Barn och kommande generationer"
  },
  "es": {
+  "Advisory only. The result is advice to the DAO: it cannot move funds, release software or change the Charter.": "Solo consultivo. El resultado es un consejo para la DAO: no puede mover fondos, publicar software ni cambiar la Carta.",
+  "Your receipt appears in this round. Inclusion alone does not authorize any action or certify the election.": "Tu comprobante aparece en esta ronda. Estar incluido no autoriza ninguna acción ni certifica la votación.",
   "Check vote status": "Comprobar el estado del voto",
   "The private review ends {date} UTC. Withdrawing ends your access sooner.": "La revisión privada termina el {date} UTC. Si te retiras, tu acceso termina antes.",
   "We couldn’t check the public count. Your recorded vote is not affected.": "No pudimos comprobar el recuento público. Tu voto registrado no se ve afectado.",
@@ -14252,6 +14272,8 @@ const WORDS = {
   "Children and future generations": "Infancia y generaciones futuras"
  },
  "fr": {
+  "Advisory only. The result is advice to the DAO: it cannot move funds, release software or change the Charter.": "Consultatif uniquement. Le résultat est un avis pour la DAO : il ne peut ni déplacer des fonds, ni publier un logiciel, ni modifier la Charte.",
+  "Your receipt appears in this round. Inclusion alone does not authorize any action or certify the election.": "Ton reçu figure dans ce tour. Cette inclusion seule n’autorise aucune action et ne certifie pas le scrutin.",
   "Check vote status": "Vérifier l’état du vote",
   "The private review ends {date} UTC. Withdrawing ends your access sooner.": "L’examen privé se termine le {date} UTC. Si tu te retires, ton accès se termine plus tôt.",
   "We couldn’t check the public count. Your recorded vote is not affected.": "Nous n’avons pas pu vérifier le décompte public. Ton vote enregistré n’est pas concerné.",
@@ -15677,6 +15699,8 @@ const WORDS = {
   "Children and future generations": "Enfants et générations futures"
  },
  "it": {
+  "Advisory only. The result is advice to the DAO: it cannot move funds, release software or change the Charter.": "Solo consultivo. Il risultato è un consiglio alla DAO: non può spostare fondi, rilasciare software o modificare la Carta.",
+  "Your receipt appears in this round. Inclusion alone does not authorize any action or certify the election.": "La tua ricevuta compare in questo turno. L’inclusione da sola non autorizza alcuna azione e non certifica la votazione.",
   "Check vote status": "Controlla lo stato del voto",
   "The private review ends {date} UTC. Withdrawing ends your access sooner.": "La revisione privata termina il {date} UTC. Se ti ritiri, il tuo accesso finisce prima.",
   "We couldn’t check the public count. Your recorded vote is not affected.": "Non siamo riusciti a controllare il conteggio pubblico. Il tuo voto registrato non cambia.",
@@ -17102,6 +17126,8 @@ const WORDS = {
   "Children and future generations": "Infanzia e generazioni future"
  },
  "pt": {
+  "Advisory only. The result is advice to the DAO: it cannot move funds, release software or change the Charter.": "Apenas consultivo. O resultado é um conselho para a DAO: não pode mover fundos, lançar software nem mudar a Carta.",
+  "Your receipt appears in this round. Inclusion alone does not authorize any action or certify the election.": "Seu comprovante aparece nesta rodada. A inclusão sozinha não autoriza nenhuma ação nem certifica a votação.",
   "Check vote status": "Verificar o status do voto",
   "The private review ends {date} UTC. Withdrawing ends your access sooner.": "A revisão privada termina em {date} UTC. Se você se desligar, seu acesso termina antes.",
   "We couldn’t check the public count. Your recorded vote is not affected.": "Não conseguimos verificar a contagem pública. Seu voto registrado não é afetado.",
@@ -18527,6 +18553,8 @@ const WORDS = {
   "Children and future generations": "Crianças e gerações futuras"
  },
  "zh": {
+  "Advisory only. The result is advice to the DAO: it cannot move funds, release software or change the Charter.": "仅供参考。结果只是给 DAO 的建议：它不能转移资金、发布软件或修改章程。",
+  "Your receipt appears in this round. Inclusion alone does not authorize any action or certify the election.": "你的回执出现在本轮中。仅凭被纳入，并不授权任何行动，也不能证明整个投票有效。",
   "Check vote status": "查看投票状态",
   "The private review ends {date} UTC. Withdrawing ends your access sooner.": "私密审核于 {date} UTC 结束。如果你退出，访问会更早结束。",
   "We couldn’t check the public count. Your recorded vote is not affected.": "无法核对公开计票。你已记录的投票不受影响。",
@@ -19952,6 +19980,8 @@ const WORDS = {
   "Children and future generations": "儿童与未来世代"
  },
  "ja": {
+  "Advisory only. The result is advice to the DAO: it cannot move funds, release software or change the Charter.": "助言のみ。結果は DAO への助言で、資金の移動、ソフトウェアの公開、憲章の変更はできません。",
+  "Your receipt appears in this round. Inclusion alone does not authorize any action or certify the election.": "あなたの受領証はこの回に含まれています。含まれているだけでは、どんな行動も承認されず、投票全体の証明にもなりません。",
   "Check vote status": "投票の状況を確認",
   "The private review ends {date} UTC. Withdrawing ends your access sooner.": "非公開の確認期間は {date} UTC に終わります。退会すると、アクセスはそれより早く終わります。",
   "We couldn’t check the public count. Your recorded vote is not affected.": "公開集計を確認できませんでした。記録済みの投票には影響しません。",
@@ -21377,6 +21407,8 @@ const WORDS = {
   "Children and future generations": "子どもと未来の世代"
  },
  "ar": {
+  "Advisory only. The result is advice to the DAO: it cannot move funds, release software or change the Charter.": "استشاري فقط. النتيجة نصيحة للـ DAO: لا يمكنها نقل الأموال أو إصدار برامج أو تغيير الميثاق.",
+  "Your receipt appears in this round. Inclusion alone does not authorize any action or certify the election.": "يظهر إيصالك في هذه الجولة. التضمين وحده لا يجيز أي إجراء ولا يصادق على التصويت.",
   "Check vote status": "تحقق من حالة التصويت",
   "The private review ends {date} UTC. Withdrawing ends your access sooner.": "تنتهي المراجعة الخاصة في {date} UTC. إذا انسحبت، ينتهي وصولك قبل ذلك.",
   "We couldn’t check the public count. Your recorded vote is not affected.": "تعذّر علينا التحقق من العدّ العلني. لا يتأثر صوتك المسجَّل.",
@@ -22802,6 +22834,8 @@ const WORDS = {
   "Children and future generations": "الأطفال والأجيال القادمة"
  },
  "he": {
+  "Advisory only. The result is advice to the DAO: it cannot move funds, release software or change the Charter.": "מייעץ בלבד. התוצאה היא עצה ל־DAO: היא לא יכולה להעביר כספים, לשחרר תוכנה או לשנות את האמנה.",
+  "Your receipt appears in this round. Inclusion alone does not authorize any action or certify the election.": "הקבלה שלך מופיעה בסבב הזה. ההכללה לבדה לא מאשרת שום פעולה ולא מאמתת את ההצבעה.",
   "Check vote status": "בדיקת מצב ההצבעה",
   "The private review ends {date} UTC. Withdrawing ends your access sooner.": "הבדיקה הפרטית מסתיימת ב־{date} UTC. פרישה מסיימת את הגישה מוקדם יותר.",
   "We couldn’t check the public count. Your recorded vote is not affected.": "לא הצלחנו לבדוק את הספירה הציבורית. ההצבעה שנרשמה לא מושפעת.",
@@ -24227,6 +24261,8 @@ const WORDS = {
   "Children and future generations": "ילדים והדורות הבאים"
  },
  "vi": {
+  "Advisory only. The result is advice to the DAO: it cannot move funds, release software or change the Charter.": "Chỉ mang tính tư vấn. Kết quả là lời khuyên cho DAO: không thể chuyển tiền, phát hành phần mềm hay thay đổi Hiến chương.",
+  "Your receipt appears in this round. Inclusion alone does not authorize any action or certify the election.": "Biên nhận của bạn có trong vòng này. Việc có mặt không cho phép hành động nào và không chứng nhận cuộc bỏ phiếu.",
   "Check vote status": "Kiểm tra trạng thái phiếu",
   "The private review ends {date} UTC. Withdrawing ends your access sooner.": "Thời gian xem xét riêng kết thúc vào {date} UTC. Nếu bạn rút lui, quyền truy cập sẽ kết thúc sớm hơn.",
   "We couldn’t check the public count. Your recorded vote is not affected.": "Chúng tôi không kiểm tra được kết quả đếm công khai. Phiếu đã ghi nhận của bạn không bị ảnh hưởng.",
@@ -25652,6 +25688,8 @@ const WORDS = {
   "Children and future generations": "Trẻ em và các thế hệ tương lai"
  },
  "id": {
+  "Advisory only. The result is advice to the DAO: it cannot move funds, release software or change the Charter.": "Hanya bersifat nasihat. Hasilnya adalah saran untuk DAO: tidak dapat memindahkan dana, merilis perangkat lunak, atau mengubah Piagam.",
+  "Your receipt appears in this round. Inclusion alone does not authorize any action or certify the election.": "Tanda terimamu ada di putaran ini. Tercantum saja tidak mengizinkan tindakan apa pun dan tidak mengesahkan pemungutan suara.",
   "Check vote status": "Periksa status suara",
   "The private review ends {date} UTC. Withdrawing ends your access sooner.": "Peninjauan pribadi berakhir pada {date} UTC. Jika kamu mundur, aksesmu berakhir lebih cepat.",
   "We couldn’t check the public count. Your recorded vote is not affected.": "Kami tidak dapat memeriksa penghitungan publik. Suaramu yang tercatat tidak terpengaruh.",
@@ -27077,6 +27115,8 @@ const WORDS = {
   "Children and future generations": "Anak-anak dan generasi mendatang"
  },
  "tr": {
+  "Advisory only. The result is advice to the DAO: it cannot move funds, release software or change the Charter.": "Yalnızca danışma amaçlı. Sonuç DAO'ya bir tavsiyedir: para aktaramaz, yazılım yayımlayamaz ve Şartı değiştiremez.",
+  "Your receipt appears in this round. Inclusion alone does not authorize any action or certify the election.": "Makbuzun bu turda yer alıyor. Bu tek başına hiçbir işlemi onaylamaz ve oylamayı doğrulamaz.",
   "Check vote status": "Oy durumunu kontrol et",
   "The private review ends {date} UTC. Withdrawing ends your access sooner.": "Özel inceleme {date} UTC tarihinde biter. Ayrılırsan erişimin daha erken biter.",
   "We couldn’t check the public count. Your recorded vote is not affected.": "Herkese açık sayımı kontrol edemedik. Kaydedilen oyun bundan etkilenmez.",
@@ -28502,6 +28542,8 @@ const WORDS = {
   "Children and future generations": "Çocuklar ve gelecek kuşaklar"
  },
  "el": {
+  "Advisory only. The result is advice to the DAO: it cannot move funds, release software or change the Charter.": "Μόνο συμβουλευτική. Το αποτέλεσμα είναι συμβουλή προς το DAO: δεν μπορεί να μετακινήσει χρήματα, να κυκλοφορήσει λογισμικό ή να αλλάξει τον Χάρτη.",
+  "Your receipt appears in this round. Inclusion alone does not authorize any action or certify the election.": "Η απόδειξή σου εμφανίζεται σε αυτόν τον γύρο. Η συμπερίληψη μόνη της δεν εγκρίνει καμία ενέργεια ούτε πιστοποιεί την ψηφοφορία.",
   "Check vote status": "Έλεγχος κατάστασης ψήφου",
   "The private review ends {date} UTC. Withdrawing ends your access sooner.": "Ο ιδιωτικός έλεγχος λήγει στις {date} UTC. Αν αποχωρήσεις, η πρόσβασή σου λήγει νωρίτερα.",
   "We couldn’t check the public count. Your recorded vote is not affected.": "Δεν μπορέσαμε να ελέγξουμε τη δημόσια καταμέτρηση. Η καταγεγραμμένη ψήφος σου δεν επηρεάζεται.",
@@ -29927,6 +29969,8 @@ const WORDS = {
   "Children and future generations": "Παιδιά και μελλοντικές γενιές"
  },
  "ro": {
+  "Advisory only. The result is advice to the DAO: it cannot move funds, release software or change the Charter.": "Doar consultativ. Rezultatul este un sfat pentru DAO: nu poate muta fonduri, lansa software sau schimba Carta.",
+  "Your receipt appears in this round. Inclusion alone does not authorize any action or certify the election.": "Chitanța ta apare în această rundă. Doar includerea nu autorizează nicio acțiune și nu certifică votul.",
   "Check vote status": "Verifică starea votului",
   "The private review ends {date} UTC. Withdrawing ends your access sooner.": "Verificarea privată se încheie pe {date} UTC. Dacă te retragi, accesul tău se încheie mai devreme.",
   "We couldn’t check the public count. Your recorded vote is not affected.": "Nu am putut verifica numărătoarea publică. Votul tău înregistrat nu este afectat.",
@@ -31352,6 +31396,8 @@ const WORDS = {
   "Children and future generations": "Copii și generațiile viitoare"
  },
  "hu": {
+  "Advisory only. The result is advice to the DAO: it cannot move funds, release software or change the Charter.": "Csak tanácsadó. Az eredmény tanács a DAO-nak: nem mozgathat pénzt, nem adhat ki szoftvert és nem módosíthatja a chartát.",
+  "Your receipt appears in this round. Inclusion alone does not authorize any action or certify the election.": "A bizonylatod szerepel ebben a fordulóban. Ez önmagában nem engedélyez semmilyen lépést, és nem hitelesíti a szavazást.",
   "Check vote status": "Szavazat állapotának ellenőrzése",
   "The private review ends {date} UTC. Withdrawing ends your access sooner.": "A privát ellenőrzés {date} UTC-kor ér véget. Ha kilépsz, a hozzáférésed hamarabb megszűnik.",
   "We couldn’t check the public count. Your recorded vote is not affected.": "Nem sikerült ellenőrizni a nyilvános számlálást. A rögzített szavazatodat ez nem érinti.",
@@ -32777,6 +32823,8 @@ const WORDS = {
   "Children and future generations": "Gyermekek és jövő nemzedékek"
  },
  "fi": {
+  "Advisory only. The result is advice to the DAO: it cannot move funds, release software or change the Charter.": "Vain neuvoa-antava. Tulos on neuvo DAO:lle: se ei voi siirtää varoja, julkaista ohjelmistoa eikä muuttaa peruskirjaa.",
+  "Your receipt appears in this round. Inclusion alone does not authorize any action or certify the election.": "Kuittisi on tällä kierroksella. Pelkkä mukanaolo ei hyväksy mitään toimea eikä vahvista äänestystä.",
   "Check vote status": "Tarkista äänen tila",
   "The private review ends {date} UTC. Withdrawing ends your access sooner.": "Yksityinen tarkastelu päättyy {date} UTC. Jos eroat, pääsysi päättyy aiemmin.",
   "We couldn’t check the public count. Your recorded vote is not affected.": "Julkista laskentaa ei voitu tarkistaa. Tallennettu äänesi ei muutu.",
@@ -34202,6 +34250,8 @@ const WORDS = {
   "Children and future generations": "Lapset ja tulevat sukupolvet"
  },
  "ko": {
+  "Advisory only. The result is advice to the DAO: it cannot move funds, release software or change the Charter.": "자문용일 뿐이에요. 결과는 DAO에 대한 조언이며, 자금을 옮기거나 소프트웨어를 출시하거나 헌장을 바꿀 수 없어요.",
+  "Your receipt appears in this round. Inclusion alone does not authorize any action or certify the election.": "내 영수증이 이번 회차에 있어요. 포함되었다는 것만으로는 어떤 조치도 승인되지 않고 투표 전체가 인증되지도 않아요.",
   "Check vote status": "투표 상태 확인",
   "The private review ends {date} UTC. Withdrawing ends your access sooner.": "비공개 검토는 {date} UTC에 끝나요. 탈퇴하면 접근 권한이 더 일찍 끝나요.",
   "We couldn’t check the public count. Your recorded vote is not affected.": "공개 집계를 확인하지 못했어요. 기록된 투표에는 영향이 없어요.",
@@ -35627,6 +35677,8 @@ const WORDS = {
   "Children and future generations": "아이들과 미래 세대"
  },
  "hi": {
+  "Advisory only. The result is advice to the DAO: it cannot move funds, release software or change the Charter.": "केवल सलाह के लिए। नतीजा DAO के लिए सलाह है: यह पैसे नहीं भेज सकता, सॉफ़्टवेयर जारी नहीं कर सकता और चार्टर नहीं बदल सकता।",
+  "Your receipt appears in this round. Inclusion alone does not authorize any action or certify the election.": "आपकी रसीद इस दौर में शामिल है। केवल शामिल होना किसी कार्रवाई की अनुमति नहीं देता और मतदान को प्रमाणित नहीं करता।",
   "Check vote status": "वोट की स्थिति जाँचें",
   "The private review ends {date} UTC. Withdrawing ends your access sooner.": "निजी समीक्षा {date} UTC को समाप्त होती है। अगर आप हट जाते हैं, तो आपकी पहुँच पहले समाप्त हो जाती है।",
   "We couldn’t check the public count. Your recorded vote is not affected.": "हम सार्वजनिक गिनती की जाँच नहीं कर सके। आपका दर्ज वोट इससे प्रभावित नहीं होता।",
@@ -37052,6 +37104,8 @@ const WORDS = {
   "Children and future generations": "बच्चे और भावी पीढ़ियाँ"
  },
  "bn": {
+  "Advisory only. The result is advice to the DAO: it cannot move funds, release software or change the Charter.": "শুধু পরামর্শমূলক। ফলাফল DAO-র জন্য একটি পরামর্শ: এটি অর্থ সরাতে, সফটওয়্যার প্রকাশ করতে বা সনদ বদলাতে পারে না।",
+  "Your receipt appears in this round. Inclusion alone does not authorize any action or certify the election.": "আপনার রসিদ এই পর্বে আছে। শুধু অন্তর্ভুক্ত থাকা কোনো পদক্ষেপের অনুমতি দেয় না এবং ভোটকে প্রত্যয়ন করে না।",
   "Check vote status": "ভোটের অবস্থা দেখুন",
   "The private review ends {date} UTC. Withdrawing ends your access sooner.": "ব্যক্তিগত পর্যালোচনা {date} UTC-তে শেষ হয়। আপনি সরে গেলে আপনার প্রবেশাধিকার আগেই শেষ হয়।",
   "We couldn’t check the public count. Your recorded vote is not affected.": "আমরা প্রকাশ্য গণনা যাচাই করতে পারিনি। আপনার নথিভুক্ত ভোটে এর কোনো প্রভাব নেই।",
@@ -38477,6 +38531,8 @@ const WORDS = {
   "Children and future generations": "শিশু ও ভবিষ্যৎ প্রজন্ম"
  },
  "sw": {
+  "Advisory only. The result is advice to the DAO: it cannot move funds, release software or change the Charter.": "Ushauri tu. Matokeo ni ushauri kwa DAO: hayawezi kuhamisha fedha, kutoa programu au kubadilisha Mkataba.",
+  "Your receipt appears in this round. Inclusion alone does not authorize any action or certify the election.": "Risiti yako iko katika raundi hii. Kujumuishwa peke yake hakuidhinishi hatua yoyote wala kuthibitisha upigaji kura.",
   "Check vote status": "Angalia hali ya kura",
   "The private review ends {date} UTC. Withdrawing ends your access sooner.": "Ukaguzi wa faragha unaisha {date} UTC. Ukijiondoa, ufikiaji wako unaisha mapema.",
   "We couldn’t check the public count. Your recorded vote is not affected.": "Hatukuweza kuangalia hesabu ya umma. Kura yako iliyorekodiwa haiathiriki.",
@@ -39902,6 +39958,8 @@ const WORDS = {
   "Children and future generations": "Watoto na vizazi vijavyo"
  },
  "no": {
+  "Advisory only. The result is advice to the DAO: it cannot move funds, release software or change the Charter.": "Kun rådgivende. Resultatet er et råd til DAO-en: det kan ikke flytte penger, gi ut programvare eller endre charteret.",
+  "Your receipt appears in this round. Inclusion alone does not authorize any action or certify the election.": "Kvitteringen din finnes i denne runden. Det alene godkjenner ingen handling og bekrefter ikke hele avstemningen.",
   "Check vote status": "Sjekk stemmestatus",
   "The private review ends {date} UTC. Withdrawing ends your access sooner.": "Den private gjennomgangen slutter {date} UTC. Hvis du melder deg ut, slutter tilgangen din tidligere.",
   "We couldn’t check the public count. Your recorded vote is not affected.": "Vi kunne ikke sjekke den offentlige tellingen. Den registrerte stemmen din påvirkes ikke.",
@@ -41327,6 +41385,8 @@ const WORDS = {
   "Children and future generations": "Barn og fremtidige generasjoner"
  },
  "tl": {
+  "Advisory only. The result is advice to the DAO: it cannot move funds, release software or change the Charter.": "Payo lamang. Ang resulta ay payo sa DAO: hindi nito kayang maglipat ng pondo, maglabas ng software o baguhin ang Karta.",
+  "Your receipt appears in this round. Inclusion alone does not authorize any action or certify the election.": "Nasa round na ito ang resibo mo. Ang pagkakasama lang ay hindi nagpapahintulot ng anumang aksyon at hindi nagpapatunay sa botohan.",
   "Check vote status": "Tingnan ang status ng boto",
   "The private review ends {date} UTC. Withdrawing ends your access sooner.": "Matatapos ang pribadong pagsusuri sa {date} UTC. Kung aalis ka, mas maagang matatapos ang access mo.",
   "We couldn’t check the public count. Your recorded vote is not affected.": "Hindi namin ma-check ang pampublikong bilang. Hindi apektado ang naitala mong boto.",
@@ -42752,6 +42812,8 @@ const WORDS = {
   "Children and future generations": "Mga bata at susunod na henerasyon"
  },
  "th": {
+  "Advisory only. The result is advice to the DAO: it cannot move funds, release software or change the Charter.": "เป็นเพียงคำแนะนำ ผลลัพธ์คือคำแนะนำต่อ DAO: ไม่สามารถโอนเงิน ปล่อยซอฟต์แวร์ หรือแก้ไขกฎบัตรได้",
+  "Your receipt appears in this round. Inclusion alone does not authorize any action or certify the election.": "ใบรับรองของคุณอยู่ในรอบนี้ การมีชื่ออยู่เพียงอย่างเดียวไม่ได้อนุมัติการกระทำใด และไม่ได้รับรองการลงคะแนนทั้งหมด",
   "Check vote status": "ตรวจสอบสถานะการลงคะแนน",
   "The private review ends {date} UTC. Withdrawing ends your access sooner.": "การตรวจสอบแบบส่วนตัวสิ้นสุด {date} UTC หากคุณถอนตัว สิทธิ์เข้าถึงจะสิ้นสุดเร็วกว่านั้น",
   "We couldn’t check the public count. Your recorded vote is not affected.": "เราตรวจสอบผลนับคะแนนสาธารณะไม่ได้ คะแนนที่บันทึกไว้ของคุณไม่ได้รับผลกระทบ",
@@ -44177,6 +44239,8 @@ const WORDS = {
   "Children and future generations": "เด็กและคนรุ่นต่อไป"
  },
  "fa": {
+  "Advisory only. The result is advice to the DAO: it cannot move funds, release software or change the Charter.": "فقط مشورتی. نتیجه توصیه‌ای برای DAO است: نمی‌تواند پولی جابه‌جا کند، نرم‌افزاری منتشر کند یا منشور را تغییر دهد.",
+  "Your receipt appears in this round. Inclusion alone does not authorize any action or certify the election.": "رسید شما در این دور آمده است. صرفِ آمدن در فهرست هیچ اقدامی را مجاز نمی‌کند و رأی‌گیری را تأیید نمی‌کند.",
   "Check vote status": "بررسی وضعیت رأی",
   "The private review ends {date} UTC. Withdrawing ends your access sooner.": "بازبینی خصوصی در {date} UTC تمام می‌شود. اگر کناره‌گیری کنید، دسترسی شما زودتر تمام می‌شود.",
   "We couldn’t check the public count. Your recorded vote is not affected.": "نتوانستیم شمارش عمومی را بررسی کنیم. رأی ثبت‌شده شما تحت تأثیر قرار نمی‌گیرد.",
@@ -45602,6 +45666,8 @@ const WORDS = {
   "Children and future generations": "کودکان و نسل‌های آینده"
  },
  "ur": {
+  "Advisory only. The result is advice to the DAO: it cannot move funds, release software or change the Charter.": "صرف مشاورتی۔ نتیجہ DAO کے لیے مشورہ ہے: یہ رقم منتقل نہیں کر سکتا، سافٹ ویئر جاری نہیں کر سکتا اور چارٹر نہیں بدل سکتا۔",
+  "Your receipt appears in this round. Inclusion alone does not authorize any action or certify the election.": "آپ کی رسید اس مرحلے میں موجود ہے۔ صرف شامل ہونا کسی کارروائی کی اجازت نہیں دیتا اور ووٹنگ کی تصدیق نہیں کرتا۔",
   "Check vote status": "ووٹ کی حالت دیکھیں",
   "The private review ends {date} UTC. Withdrawing ends your access sooner.": "نجی جائزہ {date} UTC کو ختم ہوتا ہے۔ اگر آپ الگ ہو جائیں تو آپ کی رسائی پہلے ختم ہو جاتی ہے۔",
   "We couldn’t check the public count. Your recorded vote is not affected.": "ہم عوامی گنتی کی جانچ نہیں کر سکے۔ آپ کے درج شدہ ووٹ پر کوئی اثر نہیں پڑتا۔",
@@ -47027,6 +47093,8 @@ const WORDS = {
   "Children and future generations": "بچے اور آنے والی نسلیں"
  },
  "ms": {
+  "Advisory only. The result is advice to the DAO: it cannot move funds, release software or change the Charter.": "Nasihat sahaja. Keputusan ialah nasihat kepada DAO: ia tidak boleh memindahkan dana, mengeluarkan perisian atau mengubah Piagam.",
+  "Your receipt appears in this round. Inclusion alone does not authorize any action or certify the election.": "Resit anda ada dalam pusingan ini. Kemasukan semata-mata tidak membenarkan apa-apa tindakan dan tidak mengesahkan undian.",
   "Check vote status": "Semak status undi",
   "The private review ends {date} UTC. Withdrawing ends your access sooner.": "Semakan peribadi tamat pada {date} UTC. Jika anda menarik diri, akses anda tamat lebih awal.",
   "We couldn’t check the public count. Your recorded vote is not affected.": "Kami tidak dapat menyemak kiraan awam. Undi anda yang direkodkan tidak terjejas.",
