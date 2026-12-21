@@ -5,6 +5,7 @@
 //   ledger/{gameId}          the game's fingerprint and day; kept when a game is erased, so a published day never changes
 //   ledger_anchors/{day}     where a closed day's root was written on a chain
 //   players/{tag}            one player's running totals, latest shared answer and player number, for the leaderboard
+//   arcade_scores/{tag}      optional personal bests, one integer field per allowed mini-game
 //   player_ids/{0_123456}    player numbers, created once (never overwritten) and tied to one tag
 //   world/totals, world/values, world/stats, world/ids   counters
 //   dao_profiles/{address}   wallet players who joined the DAO with a signature
@@ -20,6 +21,7 @@ import { storedFacts } from '../world-measurements.js';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { createHash, randomInt } from 'node:crypto';
 import { AGE_GROUPS, VALUES } from '../../public/config.js';
+import { isScoreGame, validScore } from '../../public/game-scores.js';
 import { isCosmosAddress } from '../../public/bech32.js';
 import { memberHistory, SERIES_SIZE } from './sqlite.js';
 
@@ -106,6 +108,18 @@ export function createFirestoreStore({ client }) {
         throw error;
       }
     }
+  }
+
+  // Resolve the private tag again on every retry. A concurrent account deletion
+  // invalidates the read, so a delayed score cannot recreate an erased record.
+  /** @param {string} accountId @param {string} tx */
+  async function readArcade(accountId, tx) {
+    if (typeof accountId !== 'string' || !/^[\w-]{1,128}$/.test(accountId)) return null;
+    const account = await client.get(`accounts/${accountId}`, { tx });
+    if (!account || account.data.id !== accountId || typeof account.data.tag !== 'string' || !/^[\w-]{1,128}$/.test(account.data.tag)) return null;
+    const path = /** @type {const} */ (`arcade_scores/${account.data.tag}`);
+    const doc = await client.get(path, { tx });
+    return { path, scores: doc?.data ?? {} };
   }
 
   // One owner per transaction. Read the current counters again on a Firestore retry.
@@ -208,7 +222,7 @@ export function createFirestoreStore({ client }) {
 
     // Each batch removes its public and private contributions in the same commit.
     // Keep the tag-only scan so even a restored game missing created_at can be erased.
-    async erasePlayer(tag) {
+    async erasePlayer(tag, eraseArcade = true) {
       const batch = 100;
       let erased = 0;
       for (;;) {
@@ -249,6 +263,7 @@ export function createFirestoreStore({ client }) {
               out.push({ path: `accounts/${owner.id}`, set: { gaming_profile: null }, merge: true, exists: true });
             }
             for (const number of numbers.slice(0, batch)) out.push({ path: `player_ids/${number.id}`, delete: true });
+            if (eraseArcade && await client.get(`arcade_scores/${tag}`, { tx })) out.push({ path: `arcade_scores/${tag}`, delete: true });
             more = owners.length > batch || numbers.length > batch;
           }
           return { count: docs.length, more };
@@ -287,6 +302,39 @@ export function createFirestoreStore({ client }) {
     async leaderboard(limit = 20) {
       const docs = await client.query({ collection: 'players', orderBy: [['wins', 'desc'], ['games', 'asc'], ['__name__', 'asc']], limit });
       return docs.map((d) => ({ tag: d.id, wins: d.data.wins || 0, games: d.data.games || 0, publicName: d.data.public_name || null, userId: d.data.user_id || null }));
+    },
+
+    async saveArcadeScore(accountId, game, score) {
+      if (!validScore(game, score)) return false;
+      return transaction(async (tx, out) => {
+        const current = await readArcade(accountId, tx);
+        if (!current || (current.scores[game] ?? 0) >= score) return false;
+        out.push({ path: current.path, set: { [game]: score }, merge: true });
+        return true;
+      });
+    },
+    async arcadeLeaders(game, limit = 20) {
+      if (!isScoreGame(game) || !Number.isSafeInteger(limit) || limit < 1) return [];
+      // orderBy omits absent fields. The automatic descending index already
+      // orders equal scores by document name (the private tag), descending.
+      const docs = await client.query({ collection: 'arcade_scores', orderBy: [[game, 'desc']], limit: Math.min(20, limit) });
+      return docs.filter(d => validScore(game, d.data[game])).map(d => ({ tag: d.id, score: d.data[game] }));
+    },
+    async arcadeScoresOf(accountId) {
+      return transaction(async tx => {
+        const current = await readArcade(accountId, tx);
+        return Object.fromEntries(Object.entries(current?.scores ?? {}).filter(([game, score]) => validScore(game, score)));
+      });
+    },
+    async removeArcadeScore(accountId, game) {
+      if (!isScoreGame(game)) return;
+      await transaction(async (tx, out) => {
+        const current = await readArcade(accountId, tx);
+        if (!current || !Object.hasOwn(current.scores, game)) return;
+        const scores = { ...current.scores };
+        delete scores[game];
+        out.push(Object.keys(scores).length ? { path: current.path, set: scores } : { path: current.path, delete: true });
+      });
     },
 
     async world() {
@@ -398,7 +446,8 @@ export function createFirestoreStore({ client }) {
       if (!a) return false;
       // Every session first, in batches (an account may have more than one commit can hold), then the account.
       await this.deleteSessionsOf(id, null);
-      await client.commit([{ path: `account_subs/${a.subHash}`, delete: true }, { path: `accounts/${id}`, delete: true }]);
+      await client.commit([{ path: `account_subs/${a.subHash}`, delete: true }, { path: `accounts/${id}`, delete: true },
+        { path: `arcade_scores/${a.tag}`, delete: true }]);
       return true;
     },
     async saveSession(x) { await client.commit([{ path: `sessions/${x.hash}`, set: { account_id: x.accountId, expires_at: x.expiresAt }, exists: false }]); },

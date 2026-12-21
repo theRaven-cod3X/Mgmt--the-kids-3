@@ -44,8 +44,9 @@ export function chapters(kind) {
   ];
 }
 
-/** @param {HTMLElement} host @param {Film} kind @param {boolean} calm @param {() => void} leave @param {() => void} [complete] */
-export function mountFilm(host, kind, calm, leave, complete = leave) {
+/** @param {HTMLElement} host @param {Film} kind @param {boolean} calm @param {() => void} leave @param {() => void} [complete]
+ * @param {{ onScore?: (game: string, score: number) => void }} [options] */
+export function mountFilm(host, kind, calm, leave, complete = leave, { onScore } = {}) {
   const opening = kind === 'opening', list = chapters(kind), last = list.length - 1;
   const media = matchMedia('(prefers-reduced-motion: reduce)');
   const scope = new AbortController(), audio = createFilmScore();
@@ -130,6 +131,7 @@ export function mountFilm(host, kind, calm, leave, complete = leave) {
     const variant = list.slice(0, chapter).filter(c => c.shot === game.shot).length;
     closeGame = openSceneGame(game, {
       variant,
+      onScore,
       scene: {
         label: next.textContent || t('Next scene'),
         advance: () => {

@@ -8,11 +8,15 @@ import { mountLights } from './scene-lights.js';
 import { mountQuiz } from './scene-quiz.js';
 import { arcadeTitles, ARCADE_IDS, isArcade, mountArcade } from './scene-arcade.js';
 import { extraTitles, EXTRA_IDS, isExtra, mountExtra } from './scene-extra.js';
+import { replayFlight } from './game-scores.js';
 
 /** @typedef {'stars'|'rocket'|'flight'|'ai'|'music'|'family'|'pairs'} GameId */
 /** @typedef {Parameters<typeof import('./film-art.js').filmArt>[0]} Shot */
 /** @typedef {{id: GameId, shot: Shot, title: string, n: number}} FilmGame */
 /** @typedef {{id: GameId|import('./scene-arcade.js').ArcadeId|import('./scene-extra.js').ExtraId, shot?: Shot, title: string, n: number}} SceneGame */
+/** @typedef {(game: string, score: number) => void} OnScore */
+/** A finished game: mistakes made in games 1-7, a zodiac score or a flight's taps. Games 8-12 report nothing.
+ * @typedef {number | {score: number} | {flaps: number[]}} Result */
 /** @returns {FilmGame[]} */
 export function sceneGames() {
   return [
@@ -94,9 +98,9 @@ export function gameBadge(id) {
  * Games have no account, saved answers, URL changes or requests. A film owns its
  * continuation. A shelf launch, by contrast, can play all seven in order.
  * @param {SceneGame} first
- * @param {{variant?: number, scene?: {label: string, advance: () => void}, solved?: (game: SceneGame) => void}} [options]
+ * @param {{variant?: number, scene?: {label: string, advance: () => void}, solved?: (game: SceneGame) => void, onScore?: OnScore, onFlight?: (flaps: number[]) => void}} [options]
  */
-export function openSceneGame(first, { variant = 0, scene, solved } = {}) {
+export function openSceneGame(first, { variant = 0, scene, solved, onScore, onFlight } = {}) {
   const dialog = document.createElement('dialog');
   dialog.className = 'scene-game';
   dialog.setAttribute('aria-labelledby', 'scene-title');
@@ -157,14 +161,20 @@ export function openSceneGame(first, { variant = 0, scene, solved } = {}) {
     outcome.textContent = '';
     next.textContent = next.dataset.tip = scene ? scene.label :
       n === games.length ? t('Pip’s games') : t('Play game {n}', { n: n + 1 });
-    const done = () => {
-      if (signal.aborted || dialog.classList.contains('is-done')) return;
+    /** @param {Result} [result] */
+    const done = result => {
+      if (signal.aborted || !dialog.open || dialog.classList.contains('is-done')) return;
+      const flaps = typeof result === 'object' && 'flaps' in result ? result.flaps : null;
+      const score = typeof result === 'number' ? Math.max(10, 100 - result * 10)
+        : flaps ? replayFlight(flaps)?.score : typeof result === 'object' && 'score' in result ? result.score : undefined;
       dialog.classList.add('is-done');
-      outcome.textContent = '✓ ' + t('Done');
+      outcome.textContent = '✓ ' + t('Done') + (score === undefined ? '' : ' · ' + t('Score') + ' ' + score);
       solved?.(game);
       // A solved puzzle may have disabled its last key. Keep keyboard focus
       // in the dialog, while respecting quizzes that focus their feedback.
       if (document.activeElement === document.body || document.activeElement?.matches(':disabled')) next.focus();
+      if (flaps) onFlight?.(flaps);
+      else if (score !== undefined) onScore?.(id, score);
     };
     if (id === 'ai' || id === 'family') mountQuiz(stage, id, variant, done, signal);
     else if (id === 'rocket' || id === 'flight') mountFlightGame(stage, id, variant, done, signal);
@@ -230,8 +240,8 @@ function lifeArt() {
   return art;
 }
 
-/** @param {() => void} mainGame */
-export function gameShelf(mainGame) {
+/** @param {() => void} mainGame @param {OnScore} [onScore] @param {(flaps: number[]) => void} [onFlight] */
+export function gameShelf(mainGame, onScore, onFlight) {
   const shelf = element('div', 'scene-shelf tw:grid tw:grid-cols-2 tw:md:grid-cols-12 tw:gap-2.5 tw:sm:gap-3 tw:my-4');
   const life = control('scene-card scene-feature tw:col-span-full tw:grid tw:items-center tw:min-w-0', '', mainGame);
   life.dataset.game = 'life';
@@ -260,7 +270,7 @@ export function gameShelf(mainGame) {
   for (const game of allGames()) {
     const card = control('scene-card scene-small tw:grid tw:min-w-0 tw:gap-y-1.5 ' +
       (game.n > 12 ? 'tw:md:col-span-6' : 'tw:md:col-span-3 tw:xl:col-span-2'),
-      '', () => { dispose(); dispose = openSceneGame(game, { solved }); });
+      '', () => { dispose(); dispose = openSceneGame(game, { solved, onScore, onFlight }); });
     card.dataset.game = game.id;
     card.setAttribute('aria-haspopup', 'dialog');
     card.dataset.tip = t('Play game {n}', { n: game.n });

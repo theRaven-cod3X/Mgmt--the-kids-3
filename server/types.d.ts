@@ -111,10 +111,16 @@ export interface Store {
   /** One player's own games, newest first: for their copy of what is kept (GDPR Art. 15 and 20). */
   gamesOf(tag: string, limit?: number, after?: GameCursor): Promise<Game[]>;
   deleteGame(id: string): Promise<boolean>;
-  erasePlayer(tag: string): Promise<number>;
+  /** Legacy anonymous erasure cannot withdraw a registered player's arcade scores. */
+  erasePlayer(tag: string, eraseArcade?: boolean): Promise<number>;
   reserveUserId(at: string): Promise<string>;
   bindUserId(id: string, tag: string): Promise<boolean>;
   leaderboard(limit?: number): Promise<LeaderRow[]>;
+  /** Opt-in personal bests, separate from Life. Tags stay inside the server. */
+  saveArcadeScore(accountId: string, game: string, score: number): Promise<boolean>;
+  arcadeLeaders(game: string, limit?: number): Promise<Array<{ tag: string; score: number }>>;
+  arcadeScoresOf(accountId: string): Promise<Record<string, number>>;
+  removeArcadeScore(accountId: string, game: string): Promise<void>;
   world(): Promise<World>;
   /** Only aggregate fields reach the office summary. Suppress small membership counts in the API. */
   officeCounts(): Promise<{ games: number; members: number }>;
@@ -210,6 +216,7 @@ export type ReportDoc = {
 export type ModerationDoc = { kind: string; target: string; state: string; since: string; statement?: string | null };
 
 export interface Collections {
+  arcade_scores: Record<string, number>;
   mosaics: GameDoc; players: PlayerDoc; player_ids: PlayerIdDoc; ledger: LedgerDoc; ledger_anchors: AnchorDoc; world: CounterDoc;
   dao_profiles: ProfileDoc; dao_leavers: LeaverDoc; accounts: AccountDoc; account_subs: AccountSubDoc; sessions: SessionDoc;
   reports: ReportDoc; moderation: ModerationDoc;

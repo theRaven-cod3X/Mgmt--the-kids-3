@@ -227,13 +227,15 @@ function balanceHearts(panel, variant, done, signal) {
 
 /**
  * @param {HTMLElement} host @param {'ai'|'family'} id @param {number} variant
- * @param {() => void} done @param {AbortSignal} signal
+ * @param {(mistakes: number) => void} done @param {AbortSignal} signal
  */
 export function mountQuiz(host, id, variant, done, signal) {
   if (signal.aborted) return;
   const panel = part('div', 'scene-quiz');
   host.replaceChildren(panel);
   signal.addEventListener('abort', () => panel.remove(), { once: true });
-  if (id === 'ai') askPip(panel, variant, done, signal);
-  else balanceHearts(panel, variant, done, signal);
+  // Both quizzes award full credit for finishing, whatever the choices or retries.
+  const complete = () => done(0);
+  if (id === 'ai') askPip(panel, variant, complete, signal);
+  else balanceHearts(panel, variant, complete, signal);
 }
