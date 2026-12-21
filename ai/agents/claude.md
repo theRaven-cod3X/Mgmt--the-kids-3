@@ -297,4 +297,8 @@ in calm mode. Tests: `test/five-domains.test.js`. Open: the owner's artist and s
 - Night is the default everywhere. The shell's moon/sun button (`.vn-theme`) swaps `vn-night` for `vn-cream` on `<body>`; it keeps only the word night or cream on the device (key `pip.theme`; the owner chose this 21 Dec), so the look follows you between pages.
 - `node scripts/themes.mjs` writes crossroads/cream.css (under `body.vn-cream`) and playground/night.css (under `body.vn-night`) from each site's own stylesheets; hand fixes live in that script. test/themes.test.js fails when they are stale.
 - playground pages carry `vn-night` on `<body>` so there is no cream flash; night.css is on the deploy whitelist.
+
+## Christmas look (21 Dec 2026)
+- From 24 December to 1 January (visitor's local date) the shell adds `vn-xmas` (on top of `vn-night`), loads `christmas.css` next to shell.js and scatters a few CSS snowflakes (`.vn-snow`, still when motion is reduced or for seniors). The tree button (`.vn-xmas-toggle`) turns it on or off any time; key `pip.christmas` = `<year>:on|off` for that season only. Choosing cream turns Christmas off.
+- `node scripts/themes.mjs` also writes crossroads/christmas.css and playground/christmas.css (night colours, blues turned pine). playground/christmas.css is on the deploy whitelist.
 - The DAO (public/dao.css) is night by default and the brief's cream when the device asks for light, with Fredoka titles.
