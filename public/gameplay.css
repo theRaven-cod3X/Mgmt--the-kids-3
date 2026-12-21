@@ -42,6 +42,8 @@
 /* Changing scale is instant, including when calm mode shortens global transitions. */
 #view.view-play .edit-window .board { max-width: none; transition-property: none; background: transparent; box-shadow: none; }
 .view-play .edit-window.magnified .board { width: max(130%, var(--enlarged)); }
+/* A finger draws on the board (drag to paint) and two fingers pinch to zoom: the page doesn't scroll under them. */
+.view-play .edit-window .board, .view-play .edit-window .cell { touch-action: none; }
 .view-play .edit-window .cell { border-radius: 22%; position: relative; scroll-margin: 4px; }
 .view-play .edit-window .cell.on { border-radius: 48%; }
 .view-play .edit-window .cell.on::after {

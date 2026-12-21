@@ -1071,7 +1071,7 @@ function runTour(route, { brief = false } = {}) {
   const round = route === 'play' && !['opponent', 'pick', 'worlds'].includes(game.screen); // a round explains its own bar, button by button
   const page = /** @type {Record<string, TourStep[]>} */ ({
     home: [
-      guide('.home-sky .btn.go', t('Play') + ' · ' + t('Practice'), 'start.practice'),
+      guide('.home-sky .btn.go', t('Play'), 'start.practice'),
       step('.home-players', t('Choose player'), t('Pick your player, or make a new one. Several people can share one device.')),
       guide('.arrival .guides', t('Discover'), 'start.discover'),
       guide('.theme.gear', t('Menu'), 'corner.gear'),
@@ -1417,7 +1417,7 @@ function chrome(route) {
   // A little picture before every page's name, so the menu reads at a glance.
   /** @type {Record<string, string>} */
   const NAV_ICON = { play: '🎲', games: '🎮', inbox: '💬', gallery: '🖼️', leaderboard: '🏆', invite: '💌', donate: '☕', about: '🔒' };
-  const playRoute = me ? 'play' : 'practice';
+  const playRoute = me ? 'play' : 'who'; // no practice round: Play asks who is playing
   $('nav').replaceChildren(...items.filter(([r]) => isAdult(me) || !['inbox', 'donate'].includes(r)).map(([r, label]) => el('a', { href: '#' + (r === 'play' ? playRoute : r), 'aria-current': r === route ? 'page' : null, 'data-tip': t(handbookText('nav.' + r)) }, [el('span', { class: 'nav-icon', 'aria-hidden': 'true', text: NAV_ICON[r] }), label,
     r === 'inbox' ? el('span', { class: 'inbox-badge', hidden: true, 'aria-label': t('new messages') }) : null])),
     // The community: the forum and the guide, on their own page for adults (community.html), with their demos until they run.
@@ -1944,8 +1944,12 @@ const pages = {
   // name is shown here. One green button starts everything; under it, the short guides.
   home() {
     leavePlayer();
+    // Every game on the front door, under the sky: the shelf of the games page, without its main-game card.
+    const seat = scores.bind();
+    const { shelf, dispose } = gameShelf(newGame, seat.onScore, seat.finishFlight);
+    disposePage = dispose;
     return homePanel({
-      returning, invited: !!invite, large: store.slow(), play: newGame, choose: choosePlayer,
+      returning, invited: !!invite, large: store.slow(), play: newGame, choose: choosePlayer, shelf,
       create: () => go('new'), replay: () => openFilm(false), tour: () => runTour('home'),
       install: installKind() === 'prompt' ? async () => { await install(); if (currentRoute() === 'home') render(); } : null,
     });
@@ -2183,11 +2187,6 @@ const pages = {
     stepBar({ back: () => go('home') });
     return question({ kicker: t('Players'), title: t('Who is playing?'), body: [
       el('div', { class: 'picks tiles faces', role: 'group', 'aria-label': t('Who is playing?') }, [...tiles, add]),
-      tiles.length ? null : el('div', { class: 'empty-chooser tw:grid tw:gap-2' }, [
-        el('p', { text: t('Practice') + ' · ' + t('Nothing is saved.') }),
-        el('button', { class: 'btn', type: 'button', 'data-tip': t(handbookText('start.practice')), onclick: newGame },
-          [el('span', { html: icon('play'), 'aria-hidden': 'true' }), t('Practice')]),
-      ]),
       el('small', { class: 'storage-hint', text: t('Players are kept on this device only.') }),
     ] });
   },
@@ -3981,7 +3980,8 @@ const cellName = (row, column, on) => `${t('Row {r}, column {c}', { r: row, c: c
 const boardCursor = new WeakMap();
 /** @type {WeakSet<Uint8Array>} */
 const magnified = new WeakSet();
-// A drawing board. Touch and mouse: tap a square to switch it. Keyboard: the board is one stop for Tab; the arrows move
+// A drawing board. Touch and mouse: tap a square to switch it, or drag across squares to paint them all the same way.
+// Two fingers pinch to zoom and move the zoomed board. Keyboard: the board is one stop for Tab; the arrows move
 // from square to square (Home and End: the start and end of the row), Space or Enter switches the square. Every
 // square says its row, its column and whether it is alive.
 /** @param {Uint8Array} cells @param {number} size @param {() => void} [onChange] */
@@ -4005,6 +4005,7 @@ function drawingBoard(cells, size, onChange = () => {}) {
   function magnify(large) {
     if (large) magnified.add(cells); else magnified.delete(cells);
     frame.classList.toggle('magnified', large);
+    board.style.width = '';
     const label = large ? t('Fit board') : t('Zoom in');
     zoom.replaceChildren(el('span', { 'aria-hidden': 'true', text: large ? '▢' : '+' }), label);
     zoom.dataset.tip = label;
@@ -4020,20 +4021,91 @@ function drawingBoard(cells, size, onChange = () => {}) {
     squares[at].tabIndex = -1; at = i; boardCursor.set(cells, i); squares[i].tabIndex = 0;
     if (focus) squares[i].focus();
   };
+  /** Switch one square to alive (1) or empty (0). @param {number} i @param {number} value */
+  const setSquare = (i, value) => {
+    if (cells[i] === value) return;
+    const row = Math.floor(i / size) + 1, column = (i % size) + 1;
+    cells[i] = value; buzz(6); sound.tap(row - 1, size);
+    const square = squares[i];
+    square.classList.toggle('on', !!value); square.setAttribute('aria-pressed', String(!!value)); square.setAttribute('aria-label', cellName(row, column, !!value));
+    if (at !== i) moveTo(i, false);
+    onChange();
+  };
+  let dragged = false; // a drag already painted: the click that ends it must not switch a square back
   cells.forEach((on, i) => {
     const row = Math.floor(i / size) + 1, column = (i % size) + 1;
     const cell = el('button', { class: 'cell' + (on ? ' on' : ''), type: 'button', tabindex: i === at ? 0 : -1, 'data-focus': `cell-${size}-${i}`, 'aria-pressed': String(!!on), 'aria-label': cellName(row, column, !!on),
       onfocus: () => { if (at !== i) moveTo(i, false); },
-      onclick: (e) => {
-        cells[i] ^= 1; buzz(6); sound.tap(row - 1, size);
-        const square = /** @type {HTMLElement} */ (e.currentTarget);
-        square.classList.toggle('on', !!cells[i]); square.setAttribute('aria-pressed', String(!!cells[i])); square.setAttribute('aria-label', cellName(row, column, !!cells[i]));
-        if (at !== i) moveTo(i, false);
-        onChange();
-      } });
+      onclick: () => { if (dragged) { dragged = false; return; } setSquare(i, cells[i] ^ 1); } });
     squares.push(cell);
     board.append(cell);
   });
+  // Fingers and the mouse. One pointer drags paint; two pinch to zoom (between the fitted board and big squares)
+  // and move together to pan. The squares stay buttons, so keyboards and screen readers work as before.
+  /** @type {Map<number, {x: number, y: number}>} */
+  const pointers = new Map();
+  /** @type {{ value: number, start: number, last: number, moved: boolean } | null} */
+  let paint = null;
+  /** @type {{ d: number, w: number, x: number, y: number } | null} */
+  let pinch = null;
+  /** @param {number} x @param {number} y */
+  const squareAt = (x, y) => squares.indexOf(/** @type {HTMLElement} */ (document.elementFromPoint(x, y)?.closest('.cell')));
+  const middle = () => { const [a, b] = [...pointers.values()]; return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, d: Math.hypot(a.x - b.x, a.y - b.y) || 1 }; };
+  /** Scale the board to `width` pixels, keeping the point (x, y) of the screen where it is. @param {number} width @param {number} x @param {number} y */
+  const zoomTo = (width, x, y) => {
+    const fit = frame.clientWidth, most = Math.max(fit * 1.6, size * 72);
+    width = Math.min(most, Math.max(fit, width));
+    const box = frame.getBoundingClientRect(), before = board.getBoundingClientRect().width || fit;
+    const fx = x - box.left, fy = y - box.top, ratio = width / before;
+    const large = width > fit * 1.02;
+    if (large) magnified.add(cells); else magnified.delete(cells);
+    frame.classList.toggle('magnified', large);
+    board.style.width = large ? width + 'px' : '';
+    zoom.replaceChildren(el('span', { 'aria-hidden': 'true', text: large ? '▢' : '+' }), large ? t('Fit board') : t('Zoom in'));
+    frame.scrollTo((frame.scrollLeft + fx) * ratio - fx, (frame.scrollTop + fy) * ratio - fy);
+  };
+  board.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    dragged = false;
+    if (pointers.size === 2) {
+      if (paint?.moved) dragged = true;
+      paint = null;
+      const m = middle();
+      pinch = { d: m.d, w: board.getBoundingClientRect().width, x: m.x, y: m.y };
+      return;
+    }
+    if (pointers.size > 2) return;
+    const i = squareAt(e.clientX, e.clientY);
+    paint = i < 0 ? null : { value: cells[i] ^ 1, start: i, last: i, moved: false };
+  });
+  board.addEventListener('pointermove', (e) => {
+    if (!pointers.has(e.pointerId)) return;
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pinch && pointers.size === 2) {
+      const m = middle();
+      frame.scrollBy(pinch.x - m.x, pinch.y - m.y);
+      pinch.x = m.x; pinch.y = m.y;
+      zoomTo(pinch.w * m.d / pinch.d, m.x, m.y);
+      return;
+    }
+    if (!paint) return;
+    const i = squareAt(e.clientX, e.clientY);
+    if (i < 0 || i === paint.last) return;
+    if (!paint.moved) { paint.moved = true; setSquare(paint.start, paint.value); }
+    setSquare(i, paint.value);
+    paint.last = i;
+  });
+  /** @param {PointerEvent} e */
+  const lift = (e) => {
+    pointers.delete(e.pointerId);
+    if (paint?.moved) dragged = true;
+    paint = null;
+    if (pointers.size < 2) pinch = null;
+    if (pinch === null && pointers.size === 1) dragged = true; // the finger left after a pinch: no tap
+  };
+  board.addEventListener('pointerup', lift);
+  board.addEventListener('pointercancel', lift);
   board.addEventListener('keydown', (e) => {
     const next = nextSquare(at, size, e.key, e.ctrlKey);
     if (next !== null) { e.preventDefault(); moveTo(next); }
@@ -4236,7 +4308,7 @@ function settleRun() { // a game left half-way is finished quietly so it still c
 }
 function newGame() {
   const me = store.current();
-  if (!me) return go('practice');
+  if (!me) return store.list().length ? choosePlayer() : go('new');
   if (!isAdult(me)) return go('pip');
   settleRun();
   freshWorld(); game.hint = { draw8: null, draw16: null }; game.run = null; game.last = null; game.versus = null; game.screen = 'opponent';

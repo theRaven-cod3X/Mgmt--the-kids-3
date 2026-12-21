@@ -31,8 +31,11 @@ test('each domain opens with Pip’s welcome and something to do at once', () =>
   assert.doesNotMatch(shop.split('<ul')[0], /adult/i, 'the shop opens with what a child can do');
   assert.equal((shop.match(/class="place-card activity-card"/g) || []).length, 4);
   const home = read('public/arrival.js');
-  assert.match(home, /Draw a world and predict what happens next\. Start with a practice round or choose a mini-game\./);
-  for (const place of ['Play', 'Practice', 'Mini-games', 'My worlds', 'Community', 'Learn']) assert.ok(home.includes(`t('${place}')`), place);
+  assert.match(home, /Draw a world\. Predict its future\. Can you outsmart \{ai\}\?/);
+  for (const place of ['Play', 'Pip’s games', 'My worlds', 'Community', 'Learn']) assert.ok(home.includes(`t('${place}')`), place);
+  // No practice round on the front door: Play asks who is playing, and the games sit on the home itself.
+  assert.doesNotMatch(home, /#practice|t\('Practice'\)/);
+  assert.match(home, /class: 'games-sky home-games'/);
   // The game home groups its controls under five headings, in this order.
   const groups = [...home.matchAll(/group\('home-[a-z]+', (?:t\('([^']+)'\)|'([^']+)')/g)].map(m => m[1] || m[2]);
   assert.deepEqual(groups, ['Play', 'My worlds', 'Community', 'DAO', 'Learn']);

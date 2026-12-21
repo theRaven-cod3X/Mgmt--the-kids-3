@@ -13,16 +13,18 @@ import { seasonWords } from './stations.js';
 const mark = picture => el('span', { 'aria-hidden': 'true', html: picture });
 
 /** @param {{returning: boolean, invited: boolean, large: boolean, play: () => void,
- * choose: () => void, create: () => void, replay: () => void, tour: () => void,
+ * choose: () => void, create: () => void, shelf: HTMLElement, replay: () => void, tour: () => void,
  * install: (() => void) | null}} actions */
 export function homePanel(actions) {
-  const { returning, invited, large, play, choose, create, replay, tour, install } = actions;
+  const { returning, invited, large, play, choose, create, shelf, replay, tour, install } = actions;
   const start = el('div', { class: 'start tw:flex tw:flex-col' }, [
     invited ? el('p', { class: 'invited', text: t('A friend invited you to beat {ai}.', { ai: AI_NAME }) }) : null,
     el('button', { class: 'btn go big', type: 'button', 'data-tip': t(handbookText('start.practice')),
       'aria-describedby': 'home-practice-hint', onclick: play }, [mark(icon('play')), el('span', { text: t('Play') })]),
-    el('small', { class: 'practice-hint', id: 'home-practice-hint',
-      text: t('Practice') + ' · ' + t('Nothing is saved.') + ' ' + t('The game is for ages 18 and over.') }),
+    el('small', { class: 'practice-hint', id: 'home-practice-hint', text: t('The game is for ages 18 and over.') }),
+    el('a', { class: 'btn big games-go', href: '#home-games-title', 'data-tip': t('Pip’s games'),
+      onclick: (/** @type {Event} */ e) => { e.preventDefault(); document.getElementById('home-games')?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); } },
+      [el('span', { 'aria-hidden': 'true', text: '🎮' }), el('span', { text: t('Pip’s games') })]),
     el('div', { class: 'home-players tw:grid tw:grid-cols-2 tw:gap-3' }, [
       el('button', { type: 'button', class: 'btn', 'data-tip': t('Choose player'), onclick: choose }, [mark(sketch('human')), t('Choose player')]),
       el('button', { type: 'button', class: 'btn', 'data-tip': t(handbookText('start.new')), onclick: create }, [mark(sketch('plus')), t('New player')]),
@@ -35,7 +37,7 @@ export function homePanel(actions) {
       el('p', { class: returning ? 'home-again' : 'home-kicker', text: returning ? t('Welcome back') : t('Pip the Bot is coming.') }),
       el('h1', { class: 'title', text: t('PIP the Bot LLM') }),
       el('p', { class: 'tagline', text: t('The Game of Life') }),
-      el('p', { class: 'home-hello', text: t('Draw a world and predict what happens next. Start with a practice round or choose a mini-game.') }),
+      el('p', { class: 'home-hello', text: t('Draw a world. Predict its future. Can you outsmart {ai}?', { ai: AI_NAME }) }),
       start,
     ]),
     el('div', { class: 'home-caption tw:flex tw:flex-wrap tw:items-center' }, [
@@ -60,8 +62,7 @@ export function homePanel(actions) {
   const guides = el('nav', { class: 'guides', 'aria-label': t('Discover') }, [
     group('home-play', t('Play'), [
       el('button', { class: 'how go', type: 'button', 'data-tip': t(handbookText('start.practice')), onclick: play }, [mark(icon('play')), t('Play')]),
-      link('#practice', 'compass', t('Practice')),
-      link('#games', 'games', t('Mini-games')),
+      link('#games', 'games', t('Pip’s games')),
     ]),
     group('home-worlds', t('My worlds'), [
       link('#gallery', 'home', t('Gallery')),
@@ -95,8 +96,10 @@ export function homePanel(actions) {
       el('span', { class: 'howto-art', html: sketch(art), 'aria-hidden': 'true' }), el('span', { class: 'howto-words', text: words }),
     ]))),
   ]);
+  const games = el('section', { class: 'games-sky home-games', id: 'home-games', 'aria-labelledby': 'home-games-title' }, [
+    el('h2', { class: 'home-games-title', id: 'home-games-title', text: t('Pip’s games') }), shelf]);
   return el('div', { class: 'arrival' + (returning ? ' again' : '') }, [
-    sky, howto,
+    sky, games, howto,
     install ? el('button', { class: 'how install', type: 'button', text: t('Install the game'), onclick: install }) : null,
     el('p', { class: 'season' }, seasonWords()),
   ]);

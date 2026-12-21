@@ -181,3 +181,16 @@ main#view.view-home { padding: 0; scrollbar-gutter: auto; }
 .slow #view .home-sky .start small, .slow #view .home-sky :is(.home-again,.home-kicker),
 .slow .howto-words, .slow .arrival .guides .how { font-size: 1.1rem; }
 .slow #view .home-sky .btn { font-size: 1.2rem; }
+
+/* Pip's games, straight under the sky (arrival.js): the games page's shelf without its main-game card,
+   which the green Play above already starts. A second big button in the sky leads down to it. */
+.home-games { text-align: start; }
+#view .home-games .home-games-title { margin: 0; font-size: clamp(1.5rem, 2.6vw, 2.1rem); color: inherit; }
+.home-games .scene-shelf { margin-top: 10px; }
+.home-games .scene-feature { display: none; }
+#view .home-sky .btn.games-go {
+  margin: 0; width: 100%; min-height: 56px; gap: .45em; justify-content: center; border-radius: 18px; font-size: 1.24rem;
+  color: #2B2052; background: #ffd77e; border: 1px solid #fff0c2; box-shadow: 0 4px 0 #8a5a12; text-decoration: none;
+}
+#view .home-sky .btn.games-go:hover { background: #ffe3a3; }
+#view .home-sky .btn.games-go:focus-visible { outline: 3px solid #ffe39b; outline-offset: 3px; }
