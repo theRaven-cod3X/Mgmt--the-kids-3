@@ -69,3 +69,4 @@ html .page > #dock { grid-row: 4; }
     html:not(.calm) .games-sheet[open]::backdrop { opacity: 0; }
   }
 }
+.gs-words .gs-mark { color: var(--ink); font-size: .85em; font-weight: 750; }

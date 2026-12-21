@@ -1,4 +1,4 @@
-// The game's address is written in four files. They must always agree, and one script moves them together.
+// The game's address is written in ten files. They must always agree, and one script moves them together.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -17,10 +17,10 @@ test('the page, the sitemap and the robots file all carry the address in the set
   assert.match(read('public/robots.txt'), new RegExp(`^Sitemap: ${SITE_URL}/sitemap\\.xml$`, 'm'));
 });
 
-test('one move changes all four files, and nothing else in them', () => {
+test('one move changes every file, and nothing else in them', () => {
   const moved = moveSite('https://example.org');
   assert.deepEqual(moved.map((f) => f.file), SITE_FILES);
-  assert.deepEqual(moved.map((f) => f.changes), [1, 6, 1, 1]); // the page: canonical, og:url, og:image, twitter:image, the JSON-LD url and its licence
+  assert.deepEqual(moved.map((f) => f.changes), [1, 6, 1, 6, 3, 3, 3, 3, 3, 3]); // the page: canonical, og:url, og:image, twitter:image, the JSON-LD url and its licence; each other page: canonical, og:url, og:image
   for (const f of moved) {
     if (f.file !== 'public/config.js') assert.equal(f.after.includes(SITE_URL), false, f.file + ' still names the old address');
     assert.equal(f.after.split('https://example.org').join(SITE_URL), f.before, f.file + ' changed only where the address was');
@@ -29,6 +29,18 @@ test('one move changes all four files, and nothing else in them', () => {
   const config = moved[0].after;
   assert.match(config, /export const SITE_URL = 'https:\/\/example\.org';/);
   for (const other of Object.values(SITES)) assert.ok(config.includes(`'${other}'`), other + ' is still in the settings');
+});
+
+test('every page people share has its own link preview, the same words as its title and description', () => {
+  for (const file of SITE_FILES.filter((f) => f.endsWith('.html') && f !== 'public/index.html')) {
+    const page = read(file), url = SITE_URL + '/' + file.slice('public/'.length);
+    const get = (/** @type {RegExp} */ find) => page.match(find)?.[1];
+    assert.equal(get(/<link rel="canonical" href="([^"]+)">/), url, file);
+    assert.equal(get(/<meta property="og:url" content="([^"]+)">/), url, file);
+    assert.equal(get(/<meta property="og:title" content="([^"]+)">/), get(/<title>([^<]+)<\/title>/), file);
+    assert.equal(get(/<meta property="og:description" content="([^"]+)">/), get(/<meta name="description" content="([^"]+)">/), file);
+    assert.equal(get(/<meta property="og:image" content="([^"]+)">/), SITE_URL + '/og.jpg', file);
+  }
 });
 
 test('only a plain https address is taken', () => {

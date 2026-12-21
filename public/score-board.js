@@ -319,7 +319,7 @@ export function scoreBoard({ book, me, life, playLife, zodiac, report }) {
     });
   }
   draw();
-  return { host, dispose() {
+  return { host, refresh: refreshLocal, dispose() {
     closed = true;
     if (confirm.open) confirm.close();
     closeRound();

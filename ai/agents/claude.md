@@ -309,3 +309,10 @@ privacy* fails, because the old tip is gone from the checkout; the next ordinary
 ## Christmas look (21 Dec 2026)
 - 24 to 31 December (visitor's local date; the owner chose 31 Dec as the end) every site is in Christmas dress: pine green, a string of lights under the top bar, a Santa hat on Pip's ring and snow (still when motion is reduced, for seniors or in calm mode). A 🎄 button turns it on or off any time; the choice is kept as `<year>:on|off` (`pip.christmas` in the shell, `gol.christmas` in public/christmas.js). Choosing cream or day turns Christmas off.
 - `node scripts/themes.mjs` writes crossroads/, playground/ and public/christmas.css (night colours, blues turned pine; public/ copies only its night rules under `[data-xmas]`). The shell and public/christmas.js load the file only when needed. playground/christmas.css is on the deploy whitelist; public/sw.js caches both public files.
+
+## What the game knows, shown where it helps (21 Dec 2026)
+- `gameSeat()` in `public/app.js` is the score book of whoever is playing. The shelf and the phone's Games sheet read the
+  best scores from it and write new ones to it; before, games opened from the sheet never reached the passport.
+- Only the signed-in player's own facts are shown, on their own screens. The front door and *Who is playing?* stay without
+  scores, because several people can share a device. No streaks and no reminders: *Daily challenge* only names the shared board.
+- Pages people share have a canonical address and a link preview in their head; `scripts/site.mjs` moves those too.
