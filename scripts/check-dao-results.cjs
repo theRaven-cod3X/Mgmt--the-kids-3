@@ -81,6 +81,13 @@ async function check(browser, width, base, report) {
   assert.deepEqual(await models.locator('.split-label span').allTextContents(),
     ['5,950,000.17 DKT','5,716,666.83 DKT','9,333,333.6 DKT','2,333,333.4 DKT']);
   assert.match(await el('.allocation-change').textContent(), /\+29 percentage points.*3,383,333\.43 DKT/);
+  // A current draft rule and an unadopted scenario are labelled as such, with what would need an amendment.
+  assert.deepEqual(await models.locator('.model-status').allTextContents(), ['Draft rule','Scenario · Not adopted']);
+  assert.match(await el('.allocation-needs').innerText(), /^Needs a Charter amendment: the 80\/20 split and the final symbol, DUK or DKT\. Neither has been adopted/);
+  // Test Beeps, hypothetical DKT and real money are three separate things.
+  assert.deepEqual(await el('.allocation .units dt').allTextContents(), ['Test Beeps','DKT','Real money']);
+  assert.match(await el('.allocation .units').innerText(), /No cash value[\s\S]*not a balance[\s\S]*held, paid or exchanged/);
+  assert.match(await el('#treasury-work').innerText(), /SIMULATOR · ONE BUDGET YEAR · STAYS ON THIS DEVICE/i);
   const [a,b] = await models.evaluateAll(items => items.map(e => e.getBoundingClientRect()));
   assert(width === 1440 ? a.y === b.y && a.right <= b.left : a.bottom <= b.top && b.top-a.bottom < 24);
   assert(b.bottom <= (await el('#treasury-work').boundingBox()).y);
@@ -134,6 +141,7 @@ async function check(browser, width, base, report) {
   for (const [response, heading, retry] of [
     [{status:404}, /No published count/, false], [{status:503}, /couldn’t check/, true],
     [{body:'{'}, /couldn’t verify/, true], [{json:{...count,receipts:receipts.slice(1)}}, /couldn’t verify/, true],
+    [{json:{...count,debug:true}}, /couldn’t verify/, true],
     [{json:{...count,proposal:{...proposal,opensAt:'2026-12-01T12:00:00.000Z'}}}, /couldn’t verify/, true],
   ]) {
     await read('count', response, heading, retry);
@@ -144,6 +152,7 @@ async function check(browser, width, base, report) {
   await visit('validators');
   await read('round', {json:snapshot}, /Reviewed operator/);
   assert.match(await el('#round-view').innerText(), /3108/);
+  assert.equal(await el('#round-view .model-status').innerText(), 'Operator summary · Not your device');
   await el('#round-view summary').press('Enter');
   assert.equal(await el('#round-view code').innerText(), report.round);
   await fits();
@@ -152,6 +161,8 @@ async function check(browser, width, base, report) {
     [{json:base}, /No reviewed round/, false], [{status:429}, /unavailable/, true],
     [{body:'{'}, /couldn’t verify/, true],
     [{json:{...snapshot,executable:true}}, /couldn’t verify/, true],
+    [{json:{...snapshot,debug:true}}, /couldn’t verify/, true],
+    [{json:{...snapshot,treasury:{...base.treasury,inflationBps:0}}}, /couldn’t verify/, true],
     [{json:{...snapshot,treasury:{...base.treasury,team:'0'}}}, /couldn’t verify/, true],
     [{json:{...snapshot,validators:{...snapshot.validators,transferable:true}}}, /couldn’t verify/, true],
     [{json:{...snapshot,validators:{...snapshot.validators,lastApprovedReport:{...report,live:true}}}}, /couldn’t verify/, true],
