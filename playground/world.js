@@ -5,18 +5,11 @@
 // Pure: no page, no storage, no network. garden-saves.js keeps a world on the device when the child asks.
 
 /**
- * The steps, in one place: how many generations each step runs and how wide its board is. The board doubles every
- * step. The generations go 3, 6, 9 (the owner's first three), then double: 18, 36. To add a step, add a line
- * (the next would be { generations: 72, size: 256 }).
+ * Begin with six generations on an 8 by 8 board. Both the width and the generation limit double at each step.
  * @type {readonly Readonly<{ generations: number, size: number }>[]}
  */
-export const STAGES = Object.freeze([
-  { generations: 3, size: 8 },
-  { generations: 6, size: 16 },
-  { generations: 9, size: 32 },
-  { generations: 18, size: 64 },
-  { generations: 36, size: 128 },
-].map((s) => Object.freeze(s)));
+export const STAGES = Object.freeze(Array.from({ length: 5 }, (_, stage) =>
+  Object.freeze({ generations: 6 * 2 ** stage, size: 8 * 2 ** stage })));
 export const LAST = STAGES.length - 1;
 /** How many friends can play on one device, each with an animal and a colour. */
 export const MAX_PLAYERS = 4;
@@ -208,7 +201,8 @@ export function fromPaper(paper, animals) {
   const total = STAGES.reduce((sum, s) => sum + s.generations, 0) * 4; // empty steps start over, so a world can live a little longer
   if (p.pipWorld !== 1 || !whole(p.stage, LAST) || !whole(p.lived, 9999) || typeof p.done !== 'boolean') return null;
   const stage = /** @type {number} */ (p.stage), { size, generations } = STAGES[stage];
-  if (!whole(p.gen, generations)) return null;
+  // Keep the saved finish flag. A shorter step completed under the old limits stays complete.
+  if (!whole(p.gen, generations) || (p.gen === generations && !p.done)) return null;
   const keys = (/** @type {unknown} */ v, /** @type {number} */ max) => Array.isArray(v) && v.length <= max && v.every((k) => typeof k === 'string' && animals.includes(k)) && new Set(v).size === v.length;
   if (!keys(p.players, MAX_PLAYERS) || !keys(p.stickers, animals.length)) return null;
   const cells = unruns(/** @type {string} */ (p.cells), size * size, MAX_PLAYERS), counts = unruns(/** @type {string} */ (p.counts), size * size, Math.max(total, /** @type {number} */ (p.lived)));

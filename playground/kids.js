@@ -1,6 +1,6 @@
 // Pip's garden: the Game of Life for small hands, in steps that grow. Plant seeds (the twelve animals of the zodiac,
-// this year's first, or squares tapped one by one), wake the world for 3 generations, then grow it: twice as wide,
-// the garden in the middle, and 6 generations; then 9, 18 and 36 (STAGES in world.js). Friends take turns on the
+// this year's first, or squares tapped one by one), wake the world for up to 6 generations, then grow it:
+// twice as wide, with twice as many generations (STAGES in world.js). Friends take turns on the
 // same device, each an animal with a colour. A world is kept on this device only when the child asks
 // (garden-saves.js), or saved as a file to open on a friend's device. Nothing is sent.
 import { SHAPES, PIP, shapeButton, toyStops, visitToy } from './life-toy.js';
@@ -91,7 +91,7 @@ function wake() {
   if (timer) return pause();
   if (!canRun(world)) { says.textContent = 'Plant some seeds first!'; return; }
   timer = window.setInterval(advance, Math.max(90, Math.round(550 / (world.stage + 1)))); // bigger worlds run a little faster
-  if (world.gen === 0) says.textContent = `Watch them grow, for ${generationsWord(STAGES[world.stage].generations)}!`;
+  if (world.gen === 0) says.textContent = `Watch them grow for up to ${generationsWord(STAGES[world.stage].generations)}!`;
   show();
 }
 
@@ -241,7 +241,7 @@ function paintStickers() {
 }
 
 // ---------- the steps, from world.js ----------
-$('steps').replaceChildren(...STAGES.map((s) => Object.assign(document.createElement('li'), { textContent: `${sizeWords(s.size)}, ${generationsWord(s.generations)}` })));
+$('steps').replaceChildren(...STAGES.map((s) => Object.assign(document.createElement('li'), { textContent: `${sizeWords(s.size)}, up to ${generationsWord(s.generations)}` })));
 
 // ---------- worlds kept on this device, only when the child asks ----------
 function autoKeep() { if (keptId) {
