@@ -138,6 +138,9 @@ body.vn-xmas :is(.btn[aria-pressed="true"], .map a[aria-current="page"], .statio
 body.vn-xmas .station[aria-pressed="true"] .station-pip { color: #0E2A1D; }
 body.vn-xmas .book-list .book-entry .book-ways a.book-read { color: #0F1B3D; }
 body.vn-xmas :is(.window-read a, .feature-words)::after { color: #0F1B3D; }
+body.vn-xmas .book b { color: #1E2A44; }
+body.vn-xmas .four-stops > :nth-child(4) { color: #E5D6FA; }
+body.vn-xmas .five-stops > :nth-child(5) { color: #F4B8CC; }
 
 /* By hand: the top bar in pine. */
 body.vn-xmas { --vn-marble: #0E2A1D; --vn-sand: #1C4430; --vn-paper: #143524; --vn-ink: #F4F1E6; --vn-soft: #CFE3D6; --vn-sea: #9AD9B4; --vn-gold: #F3B552; --vn-busy: #F3B552; }

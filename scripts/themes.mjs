@@ -307,6 +307,7 @@ ${festive({ root: 'body.vn-xmas', wave: '.vn-wave', brand: '.vn-brand', calm: 'b
 const PINE_HAND_IO = `
 /* By hand: the page's pine sky. */
 body.vn-xmas { --deep: #0E2A1D; color-scheme: dark; background-color: #0E2A1D; }
+body.vn-xmas .j-shortcuts a:first-child { background: var(--gold); }
 ${PINE_SHELL}`;
 const PINE_HAND_ME = `
 /* By hand: the brief's Night tokens, in pine. */
@@ -316,6 +317,9 @@ body.vn-xmas :is(.btn[aria-pressed="true"], .map a[aria-current="page"], .statio
 body.vn-xmas .station[aria-pressed="true"] .station-pip { color: #0E2A1D; }
 body.vn-xmas .book-list .book-entry .book-ways a.book-read { color: #0F1B3D; }
 body.vn-xmas :is(.window-read a, .feature-words)::after { color: #0F1B3D; }
+body.vn-xmas .book b { color: #1E2A44; }
+body.vn-xmas .four-stops > :nth-child(4) { color: #E5D6FA; }
+body.vn-xmas .five-stops > :nth-child(5) { color: #F4B8CC; }
 ${PINE_SHELL}`;
 /** Christmas on playground/ starts from its night theme. @param {string} c @param {Kind} k */
 const toPineNight = (c, k) => toPine(toNight(c, k), k);

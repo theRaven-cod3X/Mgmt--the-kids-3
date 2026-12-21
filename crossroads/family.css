@@ -142,7 +142,10 @@ body.family {
   .family-game { align-content: start; }
   #family-play { max-width: 500px; }
   .family-table { grid-template-columns: minmax(0, 1fr); gap: 8px; }
-  #family-board { margin: auto; max-width: 360px; height: clamp(174px, 24dvh, 270px); max-height: none; }
+  /* The names and scores sit below each drawing. With large text, the board grows so they stay above the card. */
+  #family-board { margin: auto; max-width: 360px; height: clamp(174px, 24dvh, 270px); max-height: none;
+    min-height: calc(2 * clamp(42px, calc(12dvh - 45px), 84px) + 5.6em); }
+  .member p { white-space: normal; }
   .member svg { width: clamp(42px, calc(12dvh - 45px), 84px); }
   .gift { width: 11%; left: 44.5%; }
   .family-game summary { padding-inline: 8px; font-size: .94em; }

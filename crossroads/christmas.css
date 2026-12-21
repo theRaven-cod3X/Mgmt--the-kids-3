@@ -280,6 +280,7 @@ body.vn-xmas .pip-help-close:focus-visible { outline: 3px solid #4BAC72; }
 
 /* By hand: the page's pine sky. */
 body.vn-xmas { --deep: #0E2A1D; color-scheme: dark; background-color: #0E2A1D; }
+body.vn-xmas .j-shortcuts a:first-child { background: var(--gold); }
 
 /* By hand: the top bar in pine. */
 body.vn-xmas { --vn-marble: #0E2A1D; --vn-sand: #1C4430; --vn-paper: #143524; --vn-ink: #F4F1E6; --vn-soft: #CFE3D6; --vn-sea: #9AD9B4; --vn-gold: #F3B552; --vn-busy: #F3B552; }

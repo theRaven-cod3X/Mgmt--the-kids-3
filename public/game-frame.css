@@ -63,7 +63,7 @@
 :root[data-theme="day"] .scene-game {
   --gf-bg: #FFF6E6; --gf-panel: #FFFFFF; --gf-raise: #FBEFD9; --gf-line: #E6D6B8;
   --gf-ink: #2B2052; --gf-soft: #5D5480; --gf-gold: #FFCC73; --gf-gold-edge: #D99A2B;
-  --gf-mint: #1F8F66; --gf-kicker: #8A4B00; --gf-sky: linear-gradient(#CFE3FF, #F6DDF2);
+  --gf-mint: #17704F; --gf-kicker: #8A4B00; --gf-sky: linear-gradient(#CFE3FF, #F6DDF2);
   color-scheme: light;
   background: radial-gradient(ellipse at 10% -38%, color-mix(in srgb, var(--game-wash) 22%, transparent), transparent 68%), var(--gf-bg);
   box-shadow: 0 8px 0 var(--gf-line), 0 16px 60px #2b205233;
@@ -86,7 +86,7 @@
 :root[data-theme="day"] .scene-game .lm-star[aria-pressed=true]::after { background: #FFB930; }
 :root[data-theme="day"] .scene-game .light-mini .lm-key { color: var(--gf-ink); background: var(--gf-panel); border: 2px solid var(--gf-line); }
 :root[data-theme="day"] .scene-game .light-mini .lm-listen { background: var(--gf-gold); border-color: var(--gf-gold); color: var(--gf-gold-ink); }
-:root[data-theme="day"] .scene-game .light-mini .lm-audio[aria-pressed=true] { background: #DDF5EC; border-color: #1F8F66; }
+:root[data-theme="day"] .scene-game .light-mini .lm-audio[aria-pressed=true] { background: #DDF5EC; border-color: #17704F; }
 :root[data-theme="day"] .scene-game .lm-music::after {
   background: radial-gradient(circle at 50% 21%, #fff6b8 5px, #e6a864 6px, transparent 8px),
     linear-gradient(#E88AA6 24%, #C9607A 33%, #B9A6E8 34% 39%, #E4D9FA 40% 90%, #CDBDF2 90%);
@@ -97,13 +97,13 @@
 :root[data-theme="day"] .scene-game .light-mini .lm-window:is(.lit,:active:enabled) { color: #40203d; background: #ffdb75; border-color: #F3B552; box-shadow: 0 0 20px #ffbc58; }
 :root[data-theme="day"] .scene-game .lm-phases li { border: 2px solid var(--gf-line); color: var(--gf-soft); }
 :root[data-theme="day"] .scene-game .lm-phases li[aria-current] { background: var(--gf-gold); border-color: var(--gf-gold); color: var(--gf-gold-ink); }
-:root[data-theme="day"] .scene-game .lm-phases li.done { border-color: #1F8F66; color: #1F8F66; }
+:root[data-theme="day"] .scene-game .lm-phases li.done { border-color: #17704F; color: #17704F; }
 :root[data-theme="day"] .scene-game .lm-progress span { border-color: #B7A6E8; }
-:root[data-theme="day"] .scene-game .lm-progress span.kept { border-color: #1F8F66; background: #DDF5EC; color: #13573E; }
+:root[data-theme="day"] .scene-game .lm-progress span.kept { border-color: #17704F; background: #DDF5EC; color: #13573E; }
 :root[data-theme="day"] .scene-game .lm-keys { color: var(--gf-soft); }
 :root[data-theme="day"] .scene-game .light-mini .lm-tile { background: linear-gradient(140deg, #FFFFFF, #EEE6FF); border: 2px solid #CDBDF2; box-shadow: 0 3px 0 #CDBDF2; color: #6A3FB5; }
 :root[data-theme="day"] .scene-game .light-mini .lm-tile[aria-pressed=true] { background: #FFF6DC; border-color: #F3B552; }
-:root[data-theme="day"] .scene-game .light-mini .lm-tile[aria-disabled=true] { background: #DDF5EC; border-color: #1F8F66; box-shadow: 0 3px 0 #9CDCC4; }
+:root[data-theme="day"] .scene-game .light-mini .lm-tile[aria-disabled=true] { background: #DDF5EC; border-color: #17704F; box-shadow: 0 3px 0 #9CDCC4; }
 
 /* Games 2 and 3: Mars and the flight to Earth keep their skies, lightened */
 :root[data-theme="day"] .scene-game .sf-panel .sf-result { color: #8A4B00; }
@@ -114,7 +114,7 @@
 :root[data-theme="day"] .scene-game .sf-hearts { color: #D64565; }
 :root[data-theme="day"] .scene-game .sf-panel .sf-controls button { color: var(--gf-ink); background: var(--gf-panel); border: 2px solid var(--gf-line); }
 :root[data-theme="day"] .scene-game .sf-panel .sf-orbit button { background: #ffffff8c; border-color: #B7A6E880; }
-:root[data-theme="day"] .scene-game .sf-panel .sf-controls button[aria-disabled=true] { background: #DDF5EC; border-color: #1F8F66; color: #13573E; }
+:root[data-theme="day"] .scene-game .sf-panel .sf-controls button[aria-disabled=true] { background: #DDF5EC; border-color: #17704F; color: #13573E; }
 :root[data-theme="day"] .scene-game .sf-panel .sf-controls button.sf-hint { background: #FFF1D6; border-color: #F3B552; }
 :root[data-theme="day"] .scene-game .sf-panel .sf-controls button:hover:not([aria-disabled]) { background: #FFF8EA; border-color: #F3B552; }
 
@@ -129,7 +129,7 @@
 :root[data-theme="day"] .scene-game .scene-quiz .sq-choices button.sq-seat:disabled { background: #FFF1D6; border-color: #F3B552; color: #8A4B00; }
 :root[data-theme="day"] .scene-game .sq-guardians .sq-plus, :root[data-theme="day"] .scene-game .scene-quiz .sq-notice { color: #8A4B00; }
 :root[data-theme="day"] .scene-game .sq-gift { background: var(--gf-raise); }
-:root[data-theme="day"] .scene-game .scene-quiz .sq-goal.sq-balanced { color: #1F8F66; }
+:root[data-theme="day"] .scene-game .scene-quiz .sq-goal.sq-balanced { color: #17704F; }
 :root[data-theme="day"] .scene-game .sq-audience { background: var(--gf-raise); border: 2px solid var(--gf-line); }
 :root[data-theme="day"] .scene-game .sq-for { color: var(--gf-ink); }
 :root[data-theme="day"] .scene-game .sq-for[aria-pressed="true"] { background: #2B2052; color: #FFF6E6; }
@@ -138,8 +138,8 @@
 :root[data-theme="day"] .scene-game:is([data-game="falling"],[data-game="beat"],[data-game="mail"],[data-game="comet"],[data-game="seed"]) {
   --pa-paper: #2B2052; --pa-mint: #3DBE8B;
 }
-:root[data-theme="day"] .scene-game .arcade-sound { color: #1F8F66; border-color: var(--gf-line); }
-:root[data-theme="day"] .scene-game .arcade-sound[aria-pressed="true"] { color: #fff; background: #1F8F66; border-color: #1F8F66; }
+:root[data-theme="day"] .scene-game .arcade-sound { color: #17704F; border-color: var(--gf-line); }
+:root[data-theme="day"] .scene-game .arcade-sound[aria-pressed="true"] { color: #fff; background: #17704F; border-color: #17704F; }
 :root[data-theme="day"] .scene-game .pa-beat .beat-cast { background: radial-gradient(ellipse at 50% 140%, #F6C6D6, transparent 80%), var(--gf-sky); }
 :root[data-theme="day"] .scene-game .pa-beat .beat-steps i { background: #E6D6B8; }
 :root[data-theme="day"] .scene-game .pa-beat .beat-pads button { background: var(--gf-panel); border-color: var(--gf-line); box-shadow: 0 5px #E6D6B8; }
@@ -149,22 +149,22 @@
 :root[data-theme="day"] .scene-game .pa-comet .comet-count span { background: var(--gf-raise); color: var(--gf-soft); }
 :root[data-theme="day"] .scene-game .pa-comet .comet-count span[aria-current] { background: #3DBE8B; color: #0E2A20; }
 :root[data-theme="day"] .scene-game .pa-comet small { color: var(--gf-soft); }
-:root[data-theme="day"] .scene-game .pa-comet .comet-field { color: #1F8F66; }
+:root[data-theme="day"] .scene-game .pa-comet .comet-field { color: #17704F; }
 :root[data-theme="day"] .scene-game .fg-next { color: var(--gf-ink); }
 :root[data-theme="day"] .scene-game .fg-recipe, :root[data-theme="day"] .scene-game .fg-stats b { color: #8A4B00; }
 :root[data-theme="day"] .scene-game .fg-field { border-color: #B7A6E8; box-shadow: 0 3px #CDBDF2;
   background: radial-gradient(ellipse at 30% 110%, #9CDCC4 0 20%, transparent 20.5%), radial-gradient(ellipse at 105% 112%, #B9E7D2 0 27%, transparent 27.5%), var(--gf-sky); }
-:root[data-theme="day"] .scene-game .fg-game .fg-lane { background: #ffffff9e; color: #1F8F66; }
+:root[data-theme="day"] .scene-game .fg-game .fg-lane { background: #ffffff9e; color: #17704F; }
 :root[data-theme="day"] .scene-game .fg-game .fg-lane[aria-disabled=true] { background: #F3E9D6c0; }
 :root[data-theme="day"] .scene-game .fg-cell:is(:empty, .fg-ghost)::before { background: #B7A6E8; }
 :root[data-theme="day"] .scene-game .pa-mail li { background: var(--gf-panel); border-color: var(--gf-line); }
 :root[data-theme="day"] .scene-game .pa-mail li[aria-current] { background: #FFF1D6; }
 :root[data-theme="day"] .scene-game .pa-mail .pam-board { background: #EEE6FF; border-color: #B7A6E8; box-shadow: 0 4px #CDBDF2; }
 :root[data-theme="day"] .scene-game .pa-mail [role="gridcell"] { background: var(--gf-panel); box-shadow: inset 0 0 0 1.5px #E6D6B8; color: #8C7BE0; }
-:root[data-theme="day"] .scene-game .pa-mail .pam-lit { background: #DDF5EC; color: #1F8F66; }
+:root[data-theme="day"] .scene-game .pa-mail .pam-lit { background: #DDF5EC; color: #17704F; }
 :root[data-theme="day"] .scene-game .pa-mail .pam-planet { background: #F3E9D6; }
 :root[data-theme="day"] .scene-game .pa-mail .pam-rock { background: #E4D9FA; }
-:root[data-theme="day"] .scene-game .pa-seed li { background: var(--gf-raise); color: #1F8F66; }
+:root[data-theme="day"] .scene-game .pa-seed li { background: var(--gf-raise); color: #17704F; }
 :root[data-theme="day"] .scene-game .pa-seed li[aria-current] { color: #8A4B00; }
 :root[data-theme="day"] .scene-game .pa-seed .pas-lost { color: #B5462F; }
 :root[data-theme="day"] .scene-game .pa-seed .pas-board { background: #EEE6FF; border-color: #B7A6E8; box-shadow: 0 3px 0 #CDBDF2; }
@@ -196,14 +196,14 @@
 }
 :root[data-theme="day"] #view .games-heading h1 { color: #2B2052; }
 :root[data-theme="day"] .games-sky .game-links :is(a,button) { color: #2B2052; background: #FFFFFF; border: 2px solid #E6D6B8; }
-:root[data-theme="day"] .games-sky .game-links span:first-child { color: #1F8F66; }
+:root[data-theme="day"] .games-sky .game-links span:first-child { color: #17704F; }
 :root[data-theme="day"] .games-sky .scene-card {
   color: #2B2052; background-color: #FFFFFF; border-color: #E6D6B8; box-shadow: 0 4px 0 #E6D6B8;
 }
 :root[data-theme="day"] .games-sky .scene-card-number { color: #8A4B00; }
 :root[data-theme="day"] .games-sky .scene-card:is(:hover,:focus-visible) { border-color: #F3B552; background-color: #FFF8EA; }
 :root[data-theme="day"] .games-sky .scene-card.is-done { border-color: #3DBE8B; }
-:root[data-theme="day"] .games-sky .scene-card.is-done .scene-card-number { color: #1F8F66; }
+:root[data-theme="day"] .games-sky .scene-card.is-done .scene-card-number { color: #17704F; }
 :root[data-theme="day"] .games-sky .scene-small .scene-badge::after { background: #ffffff59; box-shadow: 0 -3px 0 #ffffff80; }
 :root[data-theme="day"] .games-sky .scene-feature {
   background: radial-gradient(ellipse at var(--board-x, 78%) 130%, #B9E7D2, transparent 62%),
