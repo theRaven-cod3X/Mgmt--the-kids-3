@@ -44,10 +44,10 @@ async function arrival(page, base) {
   await page.goBack();
   await page.locator('.view-home').waitFor();
 
-  await page.locator('.guides a[href="#credits"]').click();
+  await page.locator('.guides-more a[href="#credits"]').click();
   await page.locator('.film-exit').click();
   await page.locator('.view-home').waitFor();
-  await page.locator('.guides a[href="#credits"]').click();
+  await page.locator('.guides-more a[href="#credits"]').click();
   await page.locator('.film-script summary').first().click();
   await page.locator('.film-jump').last().click();
   assert.equal(await page.locator('.film-next').textContent(), 'Unsung Heroes');
