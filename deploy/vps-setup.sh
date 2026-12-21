@@ -336,6 +336,47 @@ EOF_RAVEN
 		query slow=1
 	}
 	redir @large https://crypto.gameoflife.digital{path} 302
+	# Candidate home of the large-print edition (the navigation handover, 21 Dec 2026): the same three
+	# static pages and shared art under /large/. crypto.gameoflife.digital keeps serving them, and
+	# no link points here until a release is verified and approved.
+	@large-home {
+		method GET HEAD
+		path /large
+	}
+	redir @large-home /large/ 302
+	@large-author {
+		method GET HEAD
+		path /large/author /large/author/ /large/about /large/about/ /large/about.html /large/about-the-author /large/about-the-author/
+	}
+	redir @large-author /large/author.html 302
+	@large-roadmap {
+		method GET HEAD
+		path /large/roadmap /large/roadmap/
+	}
+	redir @large-roadmap /large/roadmap.html 302
+	@large-map {
+		method GET HEAD
+		path /large/map /large/map/ /large/map.html /large/project-map /large/project-map/
+	}
+	redir @large-map /large/ 302
+	@large-pages {
+		method GET HEAD
+		path /large/ /large/index.html /large/author.html /large/roadmap.html
+	}
+	handle @large-pages {
+		uri strip_prefix /large
+		root * /opt/game/current/raven/seniors
+		file_server
+	}
+	@large-art {
+		method GET HEAD
+		path /large/raven.css /large/index.css /large/author.css /large/roadmap.css /large/raven.js /large/raven.svg /large/pip.svg /large/orbit.svg /large/winter.svg
+	}
+	handle @large-art {
+		uri strip_prefix /large
+		root * /opt/game/current/raven/common
+		file_server
+	}
 EOF_SENIORS
     fi
     cat << EOF_RAVEN

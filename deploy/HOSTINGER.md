@@ -394,6 +394,16 @@ shortcuts in the game, shop and any installed community services. Check that `?s
 `crypto.gameoflife.digital` and that the forum and wiki keep their community and guide sections.
 On the game shortcut, `seniors.gameoflife.digital/` still leads to `gameoflife.digital/?slow=1`.
 
+**Large print under `raven.gameoflife.digital/large/` (candidate, 21 Dec 2026).** The adult Raven block
+also serves the large-print edition's three pages (`/large/`, `/large/author.html`, `/large/roadmap.html`)
+and the nine common files under `/large/`. Short forms such as `/large/about`, `/large/roadmap` and
+`/large/map` redirect to the matching page. It needs no new DNS name. Nothing links there yet, and
+`crypto.gameoflife.digital` keeps serving the same files. Switch the links only after the candidate has been
+checked on the live host and the release has its own approval. Then `crypto.gameoflife.digital` becomes
+a fixed GET and HEAD 302 for the recognised reader paths only, keeping its name and TLS. Never send a
+large-print bookmark to a wallet, a sign-in or anything financial. To roll back, restore the earlier links
+and the static host mapping. Removing the `/large/` handlers also undoes this candidate.
+
 For an existing site, the operator can also merge just the output of `bash deploy/handover.sh raven`
 into a private copy of the current Caddyfile. Do this once, preserving other hosts, global options and
 imports. This route adds the six sites only. The app’s links use the full addresses and work without
