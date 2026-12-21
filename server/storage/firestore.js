@@ -17,6 +17,7 @@
 //   moderation/{kind-hash}   what happened to a reported item: hidden by reports, or kept or removed by the owner
 // Counters change with atomic increments inside the same commit as the game, so totals never need a full scan.
 import { changeTotals, readTotals } from '../gaming-profile.js';
+import { readDeviceSummary } from '../device-summary.js';
 import { storedFacts } from '../world-measurements.js';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { createHash, randomInt } from 'node:crypto';
@@ -42,7 +43,7 @@ const TEAMS = ['red', 'green', 'blue'];
 const toDoc = (g) => ({
   id: g.id, small: g.small, big: g.big, guess: g.guess, alive: g.alive, right: g.right, generations: g.generations, levels: g.levels,
   age_group: g.ageGroup, wallet: g.wallet, delete_hash: g.deleteHash, created_at: g.createdAt, day: g.createdAt.slice(0, 10),
-  player_tag: g.tag, value: g.value, is_crypto: g.crypto, is_public: g.isPublic, public_name: g.publicName, proof: g.proof,
+  player_tag: g.tag, value: g.value, is_crypto: g.crypto, is_public: g.isPublic === true, public_name: g.isPublic === true ? g.publicName : null, proof: g.proof,
   parent_id: g.parentId ?? null, level: g.level ?? 0, size: g.size ?? 32, team: g.team ?? null, user_id: g.userId ?? null, end_state: g.end ?? null,
   ...(storedFacts(g.worldFacts) ? { world_facts: g.worldFacts } : {}), ...(g.profileVersion === 1 ? { profile_version: 1 } : {}),
 });
@@ -50,13 +51,21 @@ const toDoc = (g) => ({
 const toGame = (d) => d && ({
   id: d.id, small: d.small, big: d.big, guess: d.guess, alive: !!d.alive, right: !!d.right, generations: d.generations, levels: d.levels,
   ageGroup: d.age_group ?? null, wallet: d.wallet ?? null, deleteHash: d.delete_hash, createdAt: d.created_at, tag: d.player_tag ?? null, value: d.value ?? null,
-  crypto: !!d.is_crypto, isPublic: !!d.is_public, publicName: d.public_name ?? null, proof: d.proof,
+  crypto: d.is_crypto === true, isPublic: d.is_public === true, publicName: d.is_public === true ? d.public_name ?? null : null, proof: d.proof,
   parentId: d.parent_id ?? null, level: d.level ?? 0, size: d.size ?? 32, team: d.team ?? null, userId: d.user_id ?? null, end: d.end_state ?? null,
   ...(d.profile_version === 1 ? { profileVersion: 1 } : {}),
   ...(storedFacts(d.world_facts) ? { worldFacts: d.world_facts } : {}),
 });
 /** @type {(d: ProfileDoc) => import('../types.js').Profile} */
 const toProfile = (d) => d && ({ address: d.address, handle: d.handle, name: d.name ?? null, publicKey: d.public_key, joinedAt: d.joined_at });
+/** @param {import('../types.js').Profile} p @returns {FirestoreWrite[]} */
+const profileWrites = p => [
+  { path: `dao_profiles/${p.address}`, set: { address: p.address, handle: p.handle, name: p.name, public_key: p.publicKey, joined_at: p.joinedAt } },
+  { path: `dao_leavers/${p.address}`, delete: true },
+];
+/** @param {Game} g */
+const latestDetails = g => ({ value: g.value, is_public: g.isPublic === true,
+  public_name: g.isPublic === true ? g.publicName : null, last_at: g.createdAt });
 /** @type {(d: AnchorDoc) => import('../types.js').Anchor} */
 const toAnchor = (d) => d && ({ day: d.day, root: d.root, games: d.games, chainId: d.chain_id, txHash: d.tx_hash, height: d.height ?? null, at: d.at });
 /** @typedef {import('../types.js').Report} Report */
@@ -162,6 +171,24 @@ export function createFirestoreStore({ client }) {
     });
   }
 
+  /** One indexed equality query also catches pre-migration duplicate links.
+   * @param {string} accountId @param {string} address @param {string} [tx] */
+  async function otherOwner(accountId, address, tx) {
+    const linked = await client.query({ collection: 'accounts', where: [['wallet', '==', address]], limit: 2, tx });
+    return linked.some(d => d.id !== accountId);
+  }
+
+  /** A partially restored tag must never allow cross-account reads or erasure.
+   * @param {string} accountId @param {string} tag @param {string} [tx] */
+  async function uniqueOwner(accountId, tag, tx) {
+    if (typeof tag !== 'string' || !/^[\w-]+$/.test(tag)) throw new Error('Invalid player reference.');
+    const owners = await client.query({ collection: 'accounts', where: [['tag', '==', tag]], limit: 2, tx });
+    if (owners.length !== 1 || owners[0].id !== accountId || owners[0].data.id !== accountId || owners[0].data.tag !== tag) {
+      throw new Error('The sharing account is unavailable.');
+    }
+    return owners[0].data;
+  }
+
   return {
     kind: 'firestore',
     async saveGame(g, accountId) {
@@ -177,9 +204,18 @@ export function createFirestoreStore({ client }) {
       await transaction(async (tx, out) => {
         await countGames(tx, out, [g], 1, accountId);
         const player = await client.get(`players/${g.tag}`, { tx });
+        // A slow Share can commit after a newer game. Match the gallery's stable tie-break.
+        let latest = g;
+        if (player && (!player.data.last_at || player.data.last_at >= g.createdAt)) {
+          const [prior] = await client.query({ collection: 'mosaics', where: [['player_tag', '==', g.tag]],
+            orderBy: [['created_at', 'desc'], ['__name__', 'desc']], limit: 1, tx });
+          if (prior && (prior.data.created_at > g.createdAt || (prior.data.created_at === g.createdAt && prior.id > g.id))) {
+            latest = toGame(prior.data);
+          }
+        }
         out.push(...writes, counters('world/totals', totals),
-          { path: `players/${g.tag}`, set: { value: g.value, public_name: g.publicName, last_at: g.createdAt, ...(g.userId ? { user_id: g.userId } : {}) }, merge: true, increment: { games: 1, wins: g.right ? 1 : 0 } });
-        const shift = valueShift(player ? player.data.value ?? null : null, g.value);
+          { path: `players/${g.tag}`, set: { ...latestDetails(latest), ...(g.userId ? { user_id: g.userId } : {}) }, merge: true, increment: { games: 1, wins: g.right ? 1 : 0 } });
+        const shift = valueShift(player ? player.data.value ?? null : null, latest.value);
         if (shift) out.push(counters('world/values', shift));
       });
     },
@@ -213,7 +249,7 @@ export function createFirestoreStore({ client }) {
         const was = player ? player.data.value ?? null : null;
         out.push(counters('world/totals', totals));
         if (!latest) out.push({ path: `players/${g.tag}`, delete: true });
-        else out.push({ path: `players/${g.tag}`, set: { value: latest.value, public_name: latest.publicName, last_at: latest.createdAt }, merge: true, increment: { games: -1, wins: g.right ? -1 : 0 } });
+        else out.push({ path: `players/${g.tag}`, set: latestDetails(latest), merge: true, increment: { games: -1, wins: g.right ? -1 : 0 } });
         const shift = valueShift(was, latest ? latest.value : null);
         if (shift) out.push(counters('world/values', shift));
         return true;
@@ -222,7 +258,7 @@ export function createFirestoreStore({ client }) {
 
     // Each batch removes its public and private contributions in the same commit.
     // Keep the tag-only scan so even a restored game missing created_at can be erased.
-    async erasePlayer(tag, eraseArcade = true) {
+    async erasePlayer(tag, { keepNumber = false, keepArcade = false } = {}) {
       const batch = 100;
       let erased = 0;
       for (;;) {
@@ -249,7 +285,7 @@ export function createFirestoreStore({ client }) {
             if (shift) out.push(counters('world/values', shift));
             if (!latest) out.push({ path: `players/${tag}`, delete: true });
             else out.push({ path: `players/${tag}`, merge: true, exists: true,
-              set: { value: latest.value ?? null, public_name: latest.public_name ?? null, last_at: latest.created_at },
+              set: latestDetails(toGame(latest)),
               increment: { games: totals.games, wins: totals.wins } });
           }
           if (more) await countGames(tx, out, games, -1);
@@ -257,19 +293,83 @@ export function createFirestoreStore({ client }) {
             // Clear orphaned totals and player numbers even after a partial restore.
             // Bound these writes too, in case the tag has duplicate bindings.
             const owners = (await client.query({ collection: 'accounts', where: [['tag', '==', tag]], tx }))
-              .filter(d => d.data.gaming_profile != null);
-            const numbers = await client.query({ collection: 'player_ids', where: [['tag', '==', tag]], limit: batch + 1, tx });
+              .filter(d => d.data.gaming_profile != null || d.data.device_summary != null);
+            const numbers = keepNumber ? [] : await client.query({ collection: 'player_ids', where: [['tag', '==', tag]], limit: batch + 1, tx });
             for (const owner of owners.slice(0, batch)) {
-              out.push({ path: `accounts/${owner.id}`, set: { gaming_profile: null }, merge: true, exists: true });
+              out.push({ path: `accounts/${owner.id}`, set: { gaming_profile: null, device_summary: null }, merge: true, exists: true });
             }
             for (const number of numbers.slice(0, batch)) out.push({ path: `player_ids/${number.id}`, delete: true });
-            if (eraseArcade && await client.get(`arcade_scores/${tag}`, { tx })) out.push({ path: `arcade_scores/${tag}`, delete: true });
+            if (!keepArcade && await client.get(`arcade_scores/${tag}`, { tx })) out.push({ path: `arcade_scores/${tag}`, delete: true });
             more = owners.length > batch || numbers.length > batch;
           }
           return { count: docs.length, more };
         });
         erased += count;
         if (!more) return erased;
+      }
+    },
+
+    async saveDeviceSummary(accountId, tag, summary) {
+      const clean = readDeviceSummary(summary);
+      if (summary !== null && !clean) throw new Error('Invalid device summary.');
+      await transaction(async (tx, out) => {
+        const owner = await client.get(`accounts/${accountId}`, { tx });
+        if (!owner || owner.data.tag !== tag) throw new Error('The sharing account is unavailable.');
+        out.push({ path: `accounts/${accountId}`, set: { device_summary: clean }, merge: true, exists: true });
+      });
+    },
+
+    // The API holds the account's change lock for this whole operation. Recheck
+    // ownership inside every batch. Each commit changes the corresponding totals
+    // exactly once, so an interrupted request can safely restart at the beginning.
+    async withdrawGameDetails(accountId, tag) {
+      const batch = 100;
+      let changed = 0;
+      /** @type {string | null} */
+      let after = null;
+      for (;;) {
+        const page = await transaction(async (tx, out) => {
+          const owner = await uniqueOwner(accountId, tag, tx);
+          // A document ID cursor includes older rows that predate timestamp ordering.
+          const found = await client.query({ collection: 'mosaics', where: [['player_tag', '==', tag]],
+            orderBy: [['__name__', 'asc']], startAfter: after ? [after] : undefined, limit: batch + 1, tx });
+          const player = await client.get(`players/${tag}`, { tx });
+          /** @type {Record<string, number>} */
+          const stats = {};
+          let links = 0, count = 0;
+          for (const { id, data: g } of found.slice(0, batch)) {
+            if (!g.is_public && g.public_name == null && g.age_group == null && g.value == null &&
+                !g.is_crypto && g.wallet == null && g.gender == null && g.country == null) continue;
+            out.push({ path: `mosaics/${id}`, exists: true, merge: true,
+              set: { public_name: null, is_public: false, value: null, age_group: null, wallet: null, is_crypto: false,
+                ...(g.gender != null ? { gender: null } : {}), ...(g.country != null ? { country: null } : {}) } });
+            count++;
+            if (g.profile_version === 1 && g.is_crypto && g.wallet) links++;
+            for (const [field, value] of [['age', g.age_group], ['value', g.value]]) {
+              if (!field || value == null) continue;
+              const from = key(field, value), to = key(field, null);
+              stats[from] = (stats[from] || 0) - 1;
+              stats[to] = (stats[to] || 0) + 1;
+            }
+          }
+          if (Object.keys(stats).length) out.push(counters('world/stats', stats));
+          if (player && (player.data.public_name != null || player.data.is_public || player.data.value != null)) {
+            const shift = valueShift(player.data.value ?? null, null);
+            if (shift) out.push(counters('world/values', shift));
+            out.push({ path: `players/${tag}`, merge: true, exists: true,
+              set: { public_name: null, is_public: false, value: null } });
+          }
+          const totals = readTotals(owner.gaming_profile);
+          const next = found.length > batch ? found[batch - 1].id : null;
+          if (totals?.linkedGames && (links || !next)) {
+            const linkedGames = next ? Math.max(0, totals.linkedGames - links) : 0;
+            out.push({ path: `accounts/${accountId}`, exists: true, merge: true, set: { gaming_profile: { ...totals, linkedGames } } });
+          }
+          return { count, next };
+        });
+        changed += page.count;
+        if (!page.next) return changed;
+        after = page.next;
       }
     },
 
@@ -301,7 +401,8 @@ export function createFirestoreStore({ client }) {
 
     async leaderboard(limit = 20) {
       const docs = await client.query({ collection: 'players', orderBy: [['wins', 'desc'], ['games', 'asc'], ['__name__', 'asc']], limit });
-      return docs.map((d) => ({ tag: d.id, wins: d.data.wins || 0, games: d.data.games || 0, publicName: d.data.public_name || null, userId: d.data.user_id || null }));
+      return docs.map((d) => ({ tag: d.id, wins: d.data.wins || 0, games: d.data.games || 0,
+        publicName: d.data.is_public === true ? d.data.public_name || null : null, userId: d.data.user_id || null }));
     },
 
     async saveArcadeScore(accountId, game, score) {
@@ -404,11 +505,19 @@ export function createFirestoreStore({ client }) {
         return null; // too many unverified rows to establish standing safely
       });
     },
-    async saveProfile(p) {
-      await client.commit([
-        { path: `dao_profiles/${p.address}`, set: { address: p.address, handle: p.handle, name: p.name, public_key: p.publicKey, joined_at: p.joinedAt } },
-        { path: `dao_leavers/${p.address}`, delete: true },
-      ]);
+    async saveProfile(p) { await client.commit(profileWrites(p)); },
+    async hasOtherWalletOwner(accountId, address) { return otherOwner(accountId, address); },
+    async saveLinkedProfile(accountId, p) {
+      return transaction(async (tx, out) => {
+        const owner = await client.get(`accounts/${accountId}`, { tx });
+        if (!owner || (owner.data.wallet != null && owner.data.wallet !== p.address)) return false;
+        // Reading the public row also serializes two first joins with the same wallet.
+        const existing = await client.get(`dao_profiles/${p.address}`, { tx });
+        if (await otherOwner(accountId, p.address, tx)) return false;
+        out.push(...profileWrites({ ...p, joinedAt: existing?.data.joined_at ?? p.joinedAt }),
+          { path: `accounts/${accountId}`, set: { wallet: p.address }, exists: true, merge: true });
+        return true;
+      });
     },
     async getProfile(address) { const d = await client.get(`dao_profiles/${address}`); return d ? toProfile(d.data) : null; },
     async deleteProfile(address, { at = new Date().toISOString(), remember = false } = {}) {
@@ -431,23 +540,51 @@ export function createFirestoreStore({ client }) {
         return client.commit([{ path: `accounts/${a.id}`, set, merge: true, exists: true }]);
       }
       const doc = { id: a.id, sub_hash: a.subHash, tag: a.tag, user_id: a.userId ?? null, human: a.human, human_at: a.humanAt ?? null, mfa: a.mfa, created_at: a.createdAt, last_at: a.lastAt, team: a.team ?? null, wallet: a.wallet ?? null };
-      // Do not write a stale copy of gaming_profile back during a login, team selection or DAO join.
-      if (await client.get(`accounts/${a.id}`)) return client.commit([{ path: `accounts/${a.id}`, set: doc, merge: true, exists: true }]);
-      await client.commit([{ path: `account_subs/${a.subHash}`, set: { account_id: a.id }, exists: false }, { path: `accounts/${a.id}`, set: doc, exists: false }]);
+      // Match SQLite's unique player tag and immutable sign-in binding. Distinct
+      // accounts must never share the key used for history, erasure and export.
+      await transaction(async (tx, out) => {
+        const existing = await client.get(`accounts/${a.id}`, { tx });
+        if (existing) {
+          if (existing.data.sub_hash !== a.subHash || existing.data.tag !== a.tag) throw new Error('Account identity changed.');
+          out.push({ path: `accounts/${a.id}`, set: doc, merge: true, exists: true });
+          return;
+        }
+        const assigned = await client.query({ collection: 'accounts', where: [['tag', '==', a.tag]], limit: 1, tx });
+        if (assigned.length) throw new Error('Player already registered.');
+        out.push({ path: `account_subs/${a.subHash}`, set: { account_id: a.id }, exists: false },
+          { path: `accounts/${a.id}`, set: doc, exists: false });
+      });
     },
-    async accountBySub(subHash) { const link = await client.get(`account_subs/${subHash}`); return link ? this.getAccount(link.data.account_id) : null; },
+    async accountBySub(subHash) {
+      const link = await client.get(`account_subs/${subHash}`);
+      if (!link) return null;
+      const owner = await this.getAccount(link.data.account_id);
+      if (!owner || owner.subHash !== subHash) throw new Error('Inconsistent account binding.');
+      return owner;
+    },
     async getAccount(id) {
+      if (typeof id !== 'string' || !/^[\w-]+$/.test(id)) throw new Error('Invalid account reference.');
       const d = await client.get(`accounts/${id}`);
-      const totals = readTotals(d?.data.gaming_profile);
-      return d ? { ...(totals ? { gamingTotals: totals } : {}), id: d.data.id, subHash: d.data.sub_hash, tag: d.data.tag, userId: d.data.user_id ?? null, human: d.data.human, humanAt: d.data.human_at ?? null, mfa: d.data.mfa, createdAt: d.data.created_at, lastAt: d.data.last_at, team: d.data.team ?? null, wallet: d.data.wallet ?? null } : null;
+      if (!d) return null;
+      if (d.id !== id || d.data.id !== id) throw new Error('Inconsistent account reference.');
+      const owner = await uniqueOwner(id, d.data.tag);
+      const totals = readTotals(owner.gaming_profile);
+      const deviceSummary = readDeviceSummary(owner.device_summary);
+      return { ...(totals ? { gamingTotals: totals } : {}), ...(deviceSummary ? { deviceSummary } : {}),
+        id: owner.id, subHash: owner.sub_hash, tag: owner.tag, userId: owner.user_id ?? null, human: owner.human,
+        humanAt: owner.human_at ?? null, mfa: owner.mfa, createdAt: owner.created_at, lastAt: owner.last_at,
+        team: owner.team ?? null, wallet: owner.wallet ?? null };
     },
     async deleteAccount(id) {
       const a = await this.getAccount(id);
       if (!a) return false;
       // Every session first, in batches (an account may have more than one commit can hold), then the account.
       await this.deleteSessionsOf(id, null);
-      await client.commit([{ path: `account_subs/${a.subHash}`, delete: true }, { path: `accounts/${id}`, delete: true },
-        { path: `arcade_scores/${a.tag}`, delete: true }]);
+      await transaction(async (tx, out) => {
+        const link = await client.get(`account_subs/${a.subHash}`, { tx });
+        if (link?.data.account_id === id) out.push({ path: `account_subs/${a.subHash}`, delete: true });
+        out.push({ path: `accounts/${id}`, delete: true }, { path: `arcade_scores/${a.tag}`, delete: true });
+      });
       return true;
     },
     async saveSession(x) { await client.commit([{ path: `sessions/${x.hash}`, set: { account_id: x.accountId, expires_at: x.expiresAt }, exists: false }]); },

@@ -66,7 +66,7 @@ for (const kind of ['sqlite', 'firestore']) {
     await store.removeArcadeScore(a.id, 'stars');
     await store.removeArcadeScore(a.id, 'stars');
     assert.deepEqual(await store.arcadeLeaders('stars'), [{ tag: b.tag, score: 40 }]);
-    assert.equal(await store.erasePlayer(a.tag, false), 0);
+    assert.equal(await store.erasePlayer(a.tag, { keepArcade: true }), 0);
     assert.deepEqual(await store.arcadeScoresOf(a.id), extra, 'anonymous tag-only erase cannot withdraw registered scores');
     assert.equal(await store.erasePlayer(a.tag), 0, 'arcade shares never count as Life games');
     assert.deepEqual(await store.arcadeScoresOf(a.id), {});

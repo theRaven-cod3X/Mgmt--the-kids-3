@@ -758,7 +758,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
       const tag = String(req.headers['x-player-tag'] || '');
       if (!TAG.test(tag)) return send(res, 400, { error: 'Not a player tag.' });
       // The legacy tag-only request may erase Life games, never an account's arcade scores.
-      return send(res, 200, { erased: await store.erasePlayer(tag, false) });
+      return send(res, 200, { erased: await store.erasePlayer(tag, { keepArcade: true }) });
     }
 
     // A player number, handed out before the player is made: 0_123456. Never the same twice.

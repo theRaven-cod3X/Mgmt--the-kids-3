@@ -8,6 +8,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { changeTotals, readTotals } from '../gaming-profile.js';
 import { addressFromPublicKey, dayProof, gameProof } from '../dao.js';
 import { isScoreGame, validScore } from '../../public/game-scores.js';
+import { readDeviceSummary } from '../device-summary.js';
 
 /** @typedef {import('../types.js').Game} Game */
 /** @typedef {import('../types.js').Profile} Profile */
@@ -24,7 +25,7 @@ import { isScoreGame, validScore } from '../../public/game-scores.js';
 /** @typedef {{ address: string, handle: string, name: string | null, public_key: string, joined_at: string }} ProfileRow */
 /**
  * @typedef {{ id: string, sub_hash: string, tag: string, user_id: string | null, human: string, human_at: string | null, mfa: string,
- *   created_at: string, last_at: string, team?: string | null, wallet?: string | null, gaming_profile?: string | null }} AccountRow
+ *   created_at: string, last_at: string, team?: string | null, wallet?: string | null, gaming_profile?: string | null, device_summary?: string | null }} AccountRow
  */
 /** @typedef {{ day: string, root: string, games: number, chain_id: string, tx_hash: string, height: number | null, at: string }} AnchorRow */
 /** @typedef {{ n: number }} CountRow */
@@ -91,7 +92,7 @@ function readWorldFacts(value) {
 const toGame = (r) => (!r ? null : {
   id: r.id, small: r.small, big: r.big, guess: r.guess, alive: !!r.alive, right: !!r.right, generations: r.generations, levels: r.levels,
   ageGroup: r.age_group, wallet: r.wallet, deleteHash: r.delete_hash, createdAt: r.created_at, tag: r.player_tag, value: r.value,
-  crypto: !!r.is_crypto, isPublic: !!r.is_public, publicName: r.public_name, proof: r.proof,
+  crypto: r.is_crypto === 1, isPublic: r.is_public === 1, publicName: r.is_public === 1 ? r.public_name : null, proof: r.proof,
   parentId: r.parent_id ?? null, level: r.level ?? 0, size: r.size ?? 32, team: r.team ?? null, userId: r.user_id ?? null, end: r.end_state ?? null,
   ...readWorldFacts(r.world_facts), ...(r.profile_version === 1 ? { profileVersion: 1 } : {}),
 });
@@ -101,8 +102,13 @@ const toProfile = (r) => (r ? { address: r.address, handle: r.handle, name: r.na
 const toAccount = (r) => {
   if (!r) return null;
   const totals = readTotals(r.gaming_profile);
+  let deviceSummary = null;
+  if (r.device_summary) {
+    try { deviceSummary = readDeviceSummary(JSON.parse(r.device_summary)); }
+    catch { /* A damaged optional snapshot must not block account recovery or erasure. */ }
+  }
   return { id: r.id, subHash: r.sub_hash, tag: r.tag, userId: r.user_id, human: r.human, humanAt: r.human_at, mfa: r.mfa, createdAt: r.created_at, lastAt: r.last_at, team: r.team ?? null, wallet: r.wallet ?? null,
-    ...(totals ? { gamingTotals: totals } : {}) };
+    ...(totals ? { gamingTotals: totals } : {}), ...(deviceSummary ? { deviceSummary } : {}) };
 };
 /** @type {(r: AnchorRow | undefined) => Anchor | null} */
 const toAnchor = (r) => (r ? { day: r.day, root: r.root, games: r.games, chainId: r.chain_id, txHash: r.tx_hash, height: r.height, at: r.at } : null);
@@ -177,7 +183,8 @@ export function createSqliteStore({ dbPath }) {
       PRIMARY KEY (kind, target));`);
   // An account's team and proven wallet came later too.
   const accountColumns = db.prepare('PRAGMA table_info(accounts)').all().map((c) => c.name);
-  for (const name of ['team', 'wallet', 'gaming_profile']) if (!accountColumns.includes(name)) db.exec(`ALTER TABLE accounts ADD COLUMN ${name} TEXT`);
+  for (const name of ['team', 'wallet', 'gaming_profile', 'device_summary']) if (!accountColumns.includes(name)) db.exec(`ALTER TABLE accounts ADD COLUMN ${name} TEXT`);
+  db.exec('CREATE INDEX IF NOT EXISTS accounts_wallet ON accounts (wallet) WHERE wallet IS NOT NULL');
   // Games saved before fingerprints existed get theirs now, once.
   for (const r of /** @type {GameRow[]} */ (db.prepare('SELECT * FROM mosaics WHERE proof IS NULL').all())) {
     const game = /** @type {Game} */ (toGame(r));
@@ -219,12 +226,22 @@ export function createSqliteStore({ dbPath }) {
     db.prepare('UPDATE accounts SET gaming_profile = ? WHERE id = ?').run(next ? JSON.stringify(next) : null, owner.id);
   }
 
+  /** @param {string} accountId @param {string} address */
+  const otherOwner = (accountId, address) => !!db.prepare('SELECT 1 FROM accounts WHERE wallet = ? AND id <> ?').get(address, accountId);
+
+  /** @param {Profile} p */
+  function writeProfile(p) {
+    db.prepare(`INSERT INTO dao_profiles (address, handle, name, public_key, joined_at) VALUES (?, ?, ?, ?, ?)
+      ON CONFLICT (address) DO UPDATE SET handle = excluded.handle, name = excluded.name, public_key = excluded.public_key`).run(p.address, p.handle, p.name, p.publicKey, p.joinedAt);
+    db.prepare('DELETE FROM dao_leavers WHERE address = ?').run(p.address);
+  }
+
   return {
     kind: 'sqlite',
     async saveGame(g, accountId) {
       tx(() => {
         insert.run(g.id, g.small, g.big, g.guess, g.alive ? 1 : 0, g.right ? 1 : 0, g.generations, g.levels, g.ageGroup, g.wallet, g.deleteHash, g.createdAt,
-          g.tag, g.value, g.crypto ? 1 : 0, g.isPublic ? 1 : 0, g.publicName, g.proof, g.parentId ?? null, g.level ?? 0, g.size ?? 32, g.team ?? null, g.userId ?? null, g.end ?? null,
+          g.tag, g.value, g.crypto ? 1 : 0, g.isPublic === true ? 1 : 0, g.isPublic === true ? g.publicName : null, g.proof, g.parentId ?? null, g.level ?? 0, g.size ?? 32, g.team ?? null, g.userId ?? null, g.end ?? null,
           storedFacts(g.worldFacts) ? JSON.stringify(g.worldFacts) : null, g.profileVersion ?? null);
         countGame(g, 1, accountId);
         db.prepare('INSERT INTO ledger (id, day, proof) VALUES (?, ?, ?)').run(g.id, g.createdAt.slice(0, 10), g.proof);
@@ -251,14 +268,37 @@ export function createSqliteStore({ dbPath }) {
         return true;
       });
     },
-    // A player's games, their place on the board, and their player number all go.
-    async erasePlayer(tag, eraseArcade = true) {
+    // A player's games, their place on the board, and their player number all go. Erasing results alone
+    // keeps a registered account's reserved player number; the legacy tag-only request keeps its arcade scores.
+    async erasePlayer(tag, { keepNumber = false, keepArcade = false } = {}) {
       return tx(() => {
         const erased = Number(db.prepare('DELETE FROM mosaics WHERE player_tag = ?').run(tag).changes);
-        if (eraseArcade) db.prepare('DELETE FROM arcade_scores WHERE tag = ?').run(tag);
-        db.prepare('DELETE FROM player_ids WHERE tag = ?').run(tag);
-        db.prepare('UPDATE accounts SET gaming_profile = NULL WHERE tag = ?').run(tag);
+        if (!keepArcade) db.prepare('DELETE FROM arcade_scores WHERE tag = ?').run(tag);
+        if (!keepNumber) db.prepare('DELETE FROM player_ids WHERE tag = ?').run(tag);
+        db.prepare('UPDATE accounts SET gaming_profile = NULL, device_summary = NULL WHERE tag = ?').run(tag);
         return erased;
+      });
+    },
+
+    async saveDeviceSummary(accountId, tag, summary) {
+      const clean = readDeviceSummary(summary);
+      if (summary !== null && !clean) throw new Error('Invalid device summary.');
+      const result = db.prepare('UPDATE accounts SET device_summary = ? WHERE id = ? AND tag = ?')
+        .run(clean ? JSON.stringify(clean) : null, accountId, tag);
+      if (!result.changes) throw new Error('The sharing account is unavailable.');
+    },
+    async withdrawGameDetails(accountId, tag) {
+      return tx(() => {
+        const owner = toAccount(/** @type {AccountRow | undefined} */ (db.prepare('SELECT * FROM accounts WHERE id = ? AND tag = ?').get(accountId, tag)));
+        if (!owner) throw new Error('The sharing account is unavailable.');
+        // The leaderboard and survey totals are computed from these rows. Leave the ledger intact.
+        const changed = db.prepare(`UPDATE mosaics SET public_name = NULL, is_public = 0, age_group = NULL,
+            gender = NULL, country = NULL, value = NULL, wallet = NULL, is_crypto = 0
+          WHERE player_tag = ? AND (public_name IS NOT NULL OR is_public <> 0 OR age_group IS NOT NULL
+            OR gender IS NOT NULL OR country IS NOT NULL OR value IS NOT NULL OR wallet IS NOT NULL OR is_crypto <> 0)`).run(tag);
+        if (owner.gamingTotals?.linkedGames) db.prepare('UPDATE accounts SET gaming_profile = ? WHERE id = ?')
+          .run(JSON.stringify({ ...owner.gamingTotals, linkedGames: 0 }), accountId);
+        return Number(changed.changes);
       });
     },
 
@@ -286,7 +326,7 @@ export function createSqliteStore({ dbPath }) {
     // Most wins first, then fewest games. A player's public name is the one on their latest game, if that game was public.
     async leaderboard(limit = 20) {
       const rows = /** @type {{ tag: string, wins: number, games: number, publicName: string | null, userId: string | null }[]} */ (db.prepare(`SELECT player_tag AS tag, SUM(right) AS wins, COUNT(*) AS games,
-          (SELECT public_name FROM mosaics x WHERE x.player_tag = m.player_tag ORDER BY created_at DESC, rowid DESC LIMIT 1) AS publicName,
+          (SELECT CASE WHEN x.is_public = 1 THEN x.public_name END FROM mosaics x WHERE x.player_tag = m.player_tag ORDER BY created_at DESC, id DESC LIMIT 1) AS publicName,
           (SELECT id FROM player_ids p WHERE p.tag = m.player_tag) AS userId
         FROM mosaics m WHERE player_tag IS NOT NULL GROUP BY player_tag ORDER BY wins DESC, games ASC, player_tag ASC LIMIT ?`).all(limit));
       return rows.map((r) => ({ tag: r.tag, wins: r.wins, games: r.games, publicName: r.publicName || null, userId: r.userId || null }));
@@ -323,7 +363,7 @@ export function createSqliteStore({ dbPath }) {
       for (const s of /** @type {{ guess: string, games: number, lost: number }[]} */ (db.prepare('SELECT guess, COUNT(*) AS games, COALESCE(SUM(right), 0) AS lost FROM mosaics WHERE player_tag IS NOT NULL GROUP BY guess').all())) sides[s.guess] = { games: s.games, lost: s.lost };
       const values = /** @type {{ value: string, players: number }[]} */ (db.prepare(`SELECT value, COUNT(*) AS players FROM mosaics m
         WHERE player_tag IS NOT NULL AND value IS NOT NULL
-          AND m.rowid = (SELECT rowid FROM mosaics WHERE player_tag = m.player_tag ORDER BY created_at DESC, rowid DESC LIMIT 1)
+          AND m.rowid = (SELECT rowid FROM mosaics WHERE player_tag = m.player_tag ORDER BY created_at DESC, id DESC LIMIT 1)
         GROUP BY value`).all()).map((r) => ({ value: r.value, players: r.players }));
       /** @type {Record<string, import('../types.js').TeamTally>} */
       const teams = { red: { games: 0, wins: 0 }, green: { games: 0, wins: 0 }, blue: { games: 0, wins: 0 } };
@@ -371,11 +411,16 @@ export function createSqliteStore({ dbPath }) {
         return history.result();
       });
     },
-    async saveProfile(p) {
-      tx(() => {
-        db.prepare(`INSERT INTO dao_profiles (address, handle, name, public_key, joined_at) VALUES (?, ?, ?, ?, ?)
-          ON CONFLICT (address) DO UPDATE SET handle = excluded.handle, name = excluded.name, public_key = excluded.public_key`).run(p.address, p.handle, p.name, p.publicKey, p.joinedAt);
-        db.prepare('DELETE FROM dao_leavers WHERE address = ?').run(p.address);
+    async saveProfile(p) { tx(() => writeProfile(p)); },
+    async hasOtherWalletOwner(accountId, address) { return otherOwner(accountId, address); },
+    async saveLinkedProfile(accountId, p) {
+      return tx(() => {
+        if (otherOwner(accountId, p.address)) return false;
+        const bound = db.prepare('UPDATE accounts SET wallet = ? WHERE id = ? AND (wallet IS NULL OR wallet = ?)')
+          .run(p.address, accountId, p.address);
+        if (!bound.changes) return false;
+        writeProfile(p);
+        return true;
       });
     },
     async getProfile(address) { return toProfile(/** @type {ProfileRow | undefined} */ (db.prepare('SELECT * FROM dao_profiles WHERE address = ?').get(address))); },
@@ -400,9 +445,11 @@ export function createSqliteStore({ dbPath }) {
         if (!result.changes) throw new Error('Account no longer exists.');
         return;
       }
-      db.prepare(`INSERT INTO accounts (id, sub_hash, tag, user_id, human, human_at, mfa, created_at, last_at, team, wallet) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-        ON CONFLICT(id) DO UPDATE SET user_id = excluded.user_id, human = excluded.human, human_at = excluded.human_at, last_at = excluded.last_at, team = excluded.team, wallet = excluded.wallet`)
+      const saved = db.prepare(`INSERT INTO accounts (id, sub_hash, tag, user_id, human, human_at, mfa, created_at, last_at, team, wallet) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ON CONFLICT(id) DO UPDATE SET user_id = excluded.user_id, human = excluded.human, human_at = excluded.human_at, last_at = excluded.last_at, team = excluded.team, wallet = excluded.wallet
+        WHERE accounts.sub_hash = excluded.sub_hash AND accounts.tag = excluded.tag`)
         .run(a.id, a.subHash, a.tag, a.userId ?? null, a.human, a.humanAt ?? null, a.mfa, a.createdAt, a.lastAt, a.team ?? null, a.wallet ?? null);
+      if (!saved.changes) throw new Error('Account identity changed.');
     },
     async accountBySub(subHash) { return toAccount(/** @type {AccountRow | undefined} */ (db.prepare('SELECT * FROM accounts WHERE sub_hash = ?').get(subHash))); },
     async getAccount(id) { return toAccount(/** @type {AccountRow | undefined} */ (db.prepare('SELECT * FROM accounts WHERE id = ?').get(id))); },
