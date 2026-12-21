@@ -19,6 +19,8 @@ const SHELL = [
   'scene-quiz.js', 'scene-quiz.css', 'family-round.js', 'scene-arcade.js', 'scene-arcade.css', 'game-frame.css', 'fredoka.woff2', 'arcade-types.js', 'arcade-words.js',
   'arcade-falling.js', 'arcade-falling.css', 'arcade-beat.js', 'arcade-beat.css', 'arcade-mail.js', 'arcade-mail.css',
   'arcade-comet.js', 'arcade-comet.css', 'arcade-seed.js', 'arcade-seed.css',
+  'scene-extra.js', 'extra-words.js', 'flappy.js', 'flappy.css', 'meteor-run.js', 'flight-result.js',
+  'zodiac-game.js', 'zodiac-calendar.js', 'zodiac.css',
   'film.js', 'hero-art.js', 'film-art.js', 'film-art.css', 'film.css', 'film-score.js', 'views.js', 'views.css', 'demo.css', 'demo-topics.css', 'flight.svg',
   'app.js', 'app-bridge.js', 'api.js', 'fair-play.js', 'bech32.js', 'book.js', 'config.js', 'faces.js', 'gate.js', 'handle.js',
   'i18n.js', 'inbox.js', 'security.js', 'life.js', 'nickname.js', 'pip-chat.js', 'pip-the-bot.js', 'pip-proof.js', 'pip-lines.js', 'platform.js',

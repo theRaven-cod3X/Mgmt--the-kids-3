@@ -1,5 +1,6 @@
 // Translations. English text is the key; a missing entry falls back to English.
 import { arcadeWords } from './arcade-words.js';
+import { extraWords } from './extra-words.js';
 /** @type {Record<string, Record<string, string>>} each language's sentences, keyed by the English sentence */
 const WORDS = {
  "cs": {
@@ -49711,9 +49712,9 @@ const WORDS = {
   "Children and future generations": "Kanak-kanak dan generasi akan datang"
  }
 };
-// Games 8 to 12 bring their own labels. They only fill gaps, so a sentence
+// Games 8 to 14 bring their own labels. They only fill gaps, so a sentence
 // this file already translates keeps its reviewed wording.
-for (const [code, labels] of Object.entries(arcadeWords)) {
+for (const [code, labels] of [...Object.entries(arcadeWords), ...Object.entries(extraWords)]) {
   const words = (WORDS[code] ??= {});
   for (const [key, value] of Object.entries(labels)) if (!(key in words)) words[key] = value;
 }
