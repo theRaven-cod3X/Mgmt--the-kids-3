@@ -9,9 +9,39 @@ export const SIGNED = { size: 99, price: '5,000,000 USD' };
 
 const $ = (/** @type {string} */ id) => /** @type {HTMLElement} */ (document.getElementById(id));
 
+// Each title as an illustrated catalogue entry: a drawn cover, its shelf, its editions and how to read it.
+// Pages come from the game's catalogue (BOOKS in public/config.js); a test keeps the two the same.
+/** @type {Record<string, { label: string, cover: string, mark: string }>} */
+const SHELVES = {
+  muses: { label: 'The muses’ shelf · long reads for grown-ups', cover: '#2F3E73', mark: '✒️' },
+  children: { label: 'For children, read with a grown-up', cover: '#E7A33B', mark: '🌱' },
+  project: { label: 'About the game and its DAO', cover: '#1F7A45', mark: '🧩' },
+  p: { label: 'Pip’s own shelf', cover: '#7A1F3D', mark: '✨' },
+};
+/** @type {Record<string, { shelf: string, pages?: number, read?: string }>} */
+export const DETAILS = { gaia: { shelf: 'muses' }, 'gaia-2': { shelf: 'muses' }, maya: { shelf: 'muses' }, 'maya-2': { shelf: 'muses' }, tayo: { shelf: 'muses' }, 'pip-christmas': { shelf: 'children', pages: 19 }, 'draw-pip': { shelf: 'children', pages: 15 }, little: { shelf: 'project', read: 'https://gameoflife.digital/#manual' }, dao: { shelf: 'project' }, 'pip-omega': { shelf: 'p', pages: 31 }, 'book-of-books': { shelf: 'p', pages: 15 }, 'last-sentence': { shelf: 'p', pages: 19 }, 'thank-you': { shelf: 'p', pages: 13 }, 'recipe-for-peace': { shelf: 'p', pages: 17 }, 'pip-little': { shelf: 'children', pages: 65 } };
+
 for (const b of BOOKS) {
+  const detail = DETAILS[b.key], shelf = SHELVES[detail.shelf];
   const li = document.createElement('li');
-  li.append(Object.assign(document.createElement('a'), { href: `https://gameoflife.digital/books.html#${b.key}`, textContent: b.title }));
+  li.className = 'book-entry';
+  const cover = Object.assign(document.createElement('span'), { className: 'book-cover', textContent: shelf.mark });
+  cover.setAttribute('aria-hidden', 'true');
+  cover.style.setProperty('--cover', shelf.cover);
+  const words = document.createElement('div');
+  const title = Object.assign(document.createElement('a'), { href: `https://gameoflife.digital/books.html#${b.key}`, textContent: b.title });
+  title.dataset.tip = `Open ${b.title} in the books’ home`;
+  const heading = document.createElement('h3');
+  heading.append(title);
+  const edition = detail.pages ? `PDF edition, ${detail.pages} pages. Printed copies in three qualities.` : 'Printed copies in three qualities. Ask in the books’ home for the reading edition.';
+  words.append(heading,
+    Object.assign(document.createElement('p'), { className: 'book-shelf', textContent: shelf.label }),
+    Object.assign(document.createElement('p'), { className: 'book-edition', textContent: edition }));
+  const ways = Object.assign(document.createElement('p'), { className: 'book-ways' });
+  ways.append(Object.assign(document.createElement('a'), { href: `https://gameoflife.digital/books.html#${b.key}`, textContent: 'Read or download' }));
+  if (detail.read) ways.append(' · ', Object.assign(document.createElement('a'), { href: detail.read, textContent: 'Read inside the game' }));
+  words.append(ways);
+  li.append(cover, words);
   $('book-list').append(li);
 }
 // The larger layout stays with the reader when opening a title or returning to the game.
