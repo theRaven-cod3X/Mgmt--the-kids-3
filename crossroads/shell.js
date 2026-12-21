@@ -134,10 +134,13 @@ const links = [...route.querySelectorAll('a')];
 // The credits may offer a destination already on this site's map. Youth hosts never get the invitation.
 const heroStop = !native && links.find(a => a.href === GALLERY);
 /** @type {[string, string[]][]} */
+// The same five headings as Pip’s Universe on malign.io, so the drawer reads like the home page on every site.
 const groups = [
-  ['Play & create', ['Garden', 'Workshop', 'Game', 'Family', 'Shop', 'Books']],
-  ['Meet & listen', ['Music', 'Heroes', 'Muses', 'Talk corner', 'Community']],
-  ['Find your way', ['Mars', 'Map', 'Journey', 'Raven map', 'Roadmap', 'Author']],
+  ['Discover', ['Mars', 'Map', 'Garden', 'Workshop', 'Shop']],
+  ['Play', ['Game', 'Family', 'Books']],
+  ['Heart and Soul', ['Music']],
+  ['Meet Pip', ['Heroes', 'Muses', 'Community', 'Talk corner', 'Author']],
+  ['Our journey', ['Journey', 'Raven map', 'Roadmap']],
 ];
 /** @type {Record<string, string>} */
 const pictures = { ...Object.fromEntries(PLACES.map(([, icon, name]) => [name, icon])),
@@ -146,8 +149,8 @@ const pictures = { ...Object.fromEntries(PLACES.map(([, icon, name]) => [name, i
 // give readers a visible description of each destination before they leave.
 /** @type {Record<string, string>} */
 const guides = {
-  Mars: 'Build & fly', Map: 'The islands', Journey: '12 stations',
-  'Raven map': 'The project', Roadmap: 'What’s next', Author: 'A letter',
+  Mars: 'Choose a destination', Map: 'Find a place', Journey: 'Full project timeline',
+  'Raven map': 'The illustrated guide', Roadmap: 'The 12-stage story', Author: 'The author’s letter',
 };
 for (const [heading, labels] of groups) {
   const section = el('div', { class: 'vn-stops tw:grid tw:grid-cols-2 tw:sm:grid-cols-3 tw:gap-2 tw:sm:gap-3' }, [el('h3', {}, [heading])]);
@@ -308,6 +311,28 @@ if (trail.length && main) main.prepend(el('nav', { class: 'vn-crumbs', 'aria-lab
 const back = /** @type {HTMLAnchorElement | null} */ (hud.querySelector('.vn-back'));
 const up = trail.length > 1 ? trail[trail.length - 2] : null;
 if (back && up && up[1] !== 'https://malign.io') { back.href = up[1]; back.setAttribute('aria-label', `Back to ${up[0].replace(/^\S+ /, '')}`); }
+// When the visitor came straight from the page Back leads to, step back in the history instead, so the browser
+// restores that screen where they left it: its scroll position and the link they followed. A deep link, a new tab or
+// a page reached from elsewhere keeps the ordinary link. Nothing about the visit is kept.
+back?.addEventListener('click', (e) => {
+  if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button !== 0) return;
+  const from = window.navigation?.activation?.from?.url;
+  if (!from || !window.navigation?.canGoBack) return;
+  const was = new URL(from), to = new URL(back.href);
+  if (was.origin !== to.origin || was.pathname.replace(/\/index\.html$/, '/') !== to.pathname.replace(/\/index\.html$/, '/')) return;
+  e.preventDefault();
+  history.back();
+});
+// Coming back that way, put the keyboard on the link the visitor followed, without moving the restored scroll.
+const returned = () => {
+  const activation = window.navigation?.activation;
+  const from = activation?.navigationType === 'traverse' && activation.from?.url;
+  if (!from || !main) return;
+  const was = new URL(from);
+  const link = [...main.querySelectorAll('a[href]')].find((a) => a instanceof HTMLAnchorElement && a.origin === was.origin && a.pathname === was.pathname);
+  if (link instanceof HTMLElement && !main.contains(document.activeElement)) link.focus({ preventScroll: true });
+};
+addEventListener('pageshow', returned);
 // A first stop for the keyboard: straight past both bars to the page itself.
 if (main) {
   if (!main.id) main.id = 'main';
@@ -482,6 +507,10 @@ function showView() {
   }
   for (const link of document.querySelectorAll('a[data-raven-letter]')) {
     if (link instanceof HTMLAnchorElement) link.href = new URL('author.html' + link.hash, mapURL).href;
+  }
+  // A page's own link to the illustrated guide follows the same edition as the drawer's Raven map.
+  for (const link of document.querySelectorAll('a[data-raven-map]')) {
+    if (link instanceof HTMLAnchorElement) link.href = mapURL;
   }
   cls.toggle('vn-larger', age === 'seniors');
   const young = age === 'kids' || age === 'teens';
