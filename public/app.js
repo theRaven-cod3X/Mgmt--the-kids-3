@@ -28,7 +28,9 @@ import { HEROES, artSvg } from './hero-art.js';
 import { homePanel } from './arrival.js';
 import { icon, groupNavigation, roadmapLink, locationLabel, paintMusic, showPersistence, trapTab } from './stage.js';
 import { mountPractice, PracticeRound } from './practice.js';
-import { practicePage } from './practice-page.js';
+import { practicePage, gameRules } from './practice-page.js';
+import { arcadeRules } from './scene-arcade.js';
+import { extraRules } from './scene-extra.js';
 import { drawDock } from './dock.js';
 import { sound } from './sound.js';
 import { publicIdentity, eligible, publication, shareMessage, reviewDialog } from './share.js';
@@ -1946,7 +1948,7 @@ const pages = {
     leavePlayer();
     // Every game on the front door, under the sky: the shelf of the games page, without its main-game card.
     const seat = scores.bind();
-    const { shelf, dispose } = gameShelf(newGame, seat.onScore, seat.finishFlight);
+    const { shelf, dispose } = gameShelf(newGame, seat.onScore, seat.finishFlight, { ...gameRules(), ...arcadeRules(), ...extraRules() });
     disposePage = dispose;
     return homePanel({
       returning, invited: !!invite, large: store.slow(), play: newGame, choose: choosePlayer, shelf,
@@ -1966,7 +1968,7 @@ const pages = {
     const door = (href, label) => el('a', { class: 'btn', href, rel: 'noreferrer', text: label });
     stepBar({ back: () => go(me ? 'play' : 'home'), next: newGame, nextLabel: t('New game'), nextIcon: 'play' });
     const seat = scores.bind();
-    const { shelf, dispose } = gameShelf(newGame, seat.onScore, seat.finishFlight);
+    const { shelf, dispose } = gameShelf(newGame, seat.onScore, seat.finishFlight, { ...gameRules(), ...arcadeRules(), ...extraRules() });
     disposePage = dispose;
     const mode = store.slow() ? 'seniors' : 'adults';
     return column([
