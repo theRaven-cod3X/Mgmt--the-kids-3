@@ -1,17 +1,18 @@
 // Seven film settings, seven short games. The shelf and the film share this order,
 // so the number on a scene always finds the same game later, in any language.
-// Games 8 to 12 have no film setting. They follow the seven on the shelf and in the dialog.
+// Games 8 to 14 have no film setting. They follow the seven on the shelf and in the dialog.
 import { t } from './i18n.js';
 import { step } from './life.js';
 import { mountFlightGame } from './scene-flight.js';
 import { mountLights } from './scene-lights.js';
 import { mountQuiz } from './scene-quiz.js';
 import { arcadeTitles, ARCADE_IDS, isArcade, mountArcade } from './scene-arcade.js';
+import { extraTitles, EXTRA_IDS, isExtra, mountExtra } from './scene-extra.js';
 
 /** @typedef {'stars'|'rocket'|'flight'|'ai'|'music'|'family'|'pairs'} GameId */
 /** @typedef {Parameters<typeof import('./film-art.js').filmArt>[0]} Shot */
 /** @typedef {{id: GameId, shot: Shot, title: string, n: number}} FilmGame */
-/** @typedef {{id: GameId|import('./scene-arcade.js').ArcadeId, shot?: Shot, title: string, n: number}} SceneGame */
+/** @typedef {{id: GameId|import('./scene-arcade.js').ArcadeId|import('./scene-extra.js').ExtraId, shot?: Shot, title: string, n: number}} SceneGame */
 /** @returns {FilmGame[]} */
 export function sceneGames() {
   return [
@@ -25,10 +26,11 @@ export function sceneGames() {
   ];
 }
 
-/** All twelve, in shelf order: the seven film games, then 8 to 12. @returns {SceneGame[]} */
+/** All fourteen, in shelf order: the seven film games, then 8 to 12, then 13 and 14. @returns {SceneGame[]} */
 export function allGames() {
-  const titles = arcadeTitles();
-  return [...sceneGames(), ...ARCADE_IDS.map((id, i) => ({ n: 8 + i, id, title: titles[id] }))];
+  const titles = arcadeTitles(), extra = extraTitles();
+  return [...sceneGames(), ...ARCADE_IDS.map((id, i) => ({ n: 8 + i, id, title: titles[id] })),
+    ...EXTRA_IDS.map((id, i) => ({ n: 13 + i, id, title: extra[id] }))];
 }
 
 /** @param {Shot} shot */
@@ -76,6 +78,10 @@ export function gameBadge(id) {
     mail: '<circle cx="9" cy="39" r="7.5" fill="#f8856c"/><circle cx="40" cy="8" r="5.5" fill="#7adeff"/><path d="M11 30Q13 12 33 10" stroke="#ffda7c" stroke-dasharray="2 3"/><g transform="rotate(-12 26 27)"><rect x="13" y="18" width="27" height="19" rx="3" fill="#fff2cb" stroke="#273455"/><path d="m14 20 12.5 9 12.5-9" stroke="#273455"/><path d="M26.5 27c-3-4-7 1 0 5 7-4 3-9 0-5Z" fill="#ff6279"/></g>',
     comet: '<ellipse cx="33" cy="38" rx="13" ry="6" fill="#673b79" stroke="#ffacbe" stroke-width="2.5"/><ellipse cx="33" cy="38" rx="6" ry="2.6" fill="#fc6594" stroke="#fff"/><path d="M2 5q18 2 23 15l-6 6Q13 13 3 9Z" fill="#ff905d"/><path d="M9 9q10 3 13 10" stroke="#ffdc68" stroke-width="2.5"/><circle cx="23" cy="24" r="8" fill="#fff0b0" stroke="#f48940" stroke-width="2.5"/>',
     seed: seeds + '<path d="M24 34v11" stroke="#aaf18e" stroke-width="3"/><path d="M24 40q-9 0-10-7 9-1 10 7m0-2q8 0 10-7-9-1-10 7" fill="#aaf18e" stroke="#154e39"/>',
+    flappy: '<circle cx="36" cy="12" r="7" fill="#fa9a63" stroke="#ffe0a2"/><circle cx="34" cy="10" r="2.5" fill="#803651"/><circle cx="12" cy="38" r="5" fill="#ca5f53"/><g transform="rotate(50 22 26)"><path d="M17 33q-3-19 6-27 9 8 6 27Z" fill="#fff5da"/><path d="m17 25-5 5v6l6-3m11-8 5 5v6l-6-3" fill="#ff8466"/><circle cx="23" cy="19" r="3.4" fill="#5ed5ed" stroke="#342e57"/><path d="M20 35 23 42 26 35" fill="#ffdb72"/></g><path d="M3 30q5-4 9-1m-6 7q3-3 6-1" stroke="#9bf1f1"/>',
+    zodiac: '<circle cx="24" cy="24" r="19" fill="#2c2b63" stroke="#ffdf91" stroke-width="2.5"/><g fill="#ffdf91">' +
+      Array.from({ length: 12 }, (_, i) => `<circle cx="${(24 + 14 * Math.sin(i * Math.PI / 6)).toFixed(1)}" cy="${(24 - 14 * Math.cos(i * Math.PI / 6)).toFixed(1)}" r="${i ? 1.8 : 3}"/>`).join('') +
+      '</g><path d="m24 14 2.6 6.5L33 22l-6.4 2.6L24 31l-2.6-6.4L15 22l6.4-1.5Z" fill="#ff91b3" stroke="#52235a" stroke-width="1.5"/>',
     life: '<path d="M17 5h10v10H17zM30 18h10v10H30zM4 31h10v10H4zM17 31h10v10H17zM30 31h10v10H30z" fill="#adffdf"/>',
   };
   const badge = element('span', 'scene-badge');
@@ -163,6 +169,7 @@ export function openSceneGame(first, { variant = 0, scene, solved } = {}) {
     if (id === 'ai' || id === 'family') mountQuiz(stage, id, variant, done, signal);
     else if (id === 'rocket' || id === 'flight') mountFlightGame(stage, id, variant, done, signal);
     else if (isArcade(id)) mountArcade(stage, id, variant, done, signal);
+    else if (isExtra(id)) mountExtra(stage, id, done, signal);
     else mountLights(stage, id, variant, done, signal);
     if (!dialog.open) dialog.showModal();
     heading.focus({ preventScroll: true });
@@ -236,7 +243,7 @@ export function gameShelf(mainGame) {
     element('span', 'scene-go tw:flex tw:items-center tw:justify-center tw:max-w-full', t('Play')));
   life.append(story, lifeArt());
   const label = element('h2', 'scene-heading tw:col-span-full tw:flex tw:flex-wrap tw:items-baseline tw:gap-x-4 tw:gap-y-1',
-    t('Games') + ' \u20661–12\u2069');
+    t('Games') + ' \u20661–14\u2069');
   label.append(element('span', '', t('Nothing is saved.')));
   shelf.append(life, label);
   /** @type {Map<SceneGame['id'], HTMLButtonElement>} */
@@ -248,9 +255,11 @@ export function gameShelf(mainGame) {
     card?.classList.add('is-done');
     card?.querySelector('.scene-card-number')?.replaceChildren('✓ ' + t('Game {n}', { n: game.n }));
   };
-  // Two columns on a phone, four on a tablet, six on a wide screen: twelve fills every row.
+  // Two columns on a phone, four on a tablet, six on a wide screen: twelve fill every row,
+  // and games 13 and 14 share a last row of their own.
   for (const game of allGames()) {
-    const card = control('scene-card scene-small tw:grid tw:min-w-0 tw:gap-y-1.5 tw:md:col-span-3 tw:xl:col-span-2',
+    const card = control('scene-card scene-small tw:grid tw:min-w-0 tw:gap-y-1.5 ' +
+      (game.n > 12 ? 'tw:md:col-span-6' : 'tw:md:col-span-3 tw:xl:col-span-2'),
       '', () => { dispose(); dispose = openSceneGame(game, { solved }); });
     card.dataset.game = game.id;
     card.setAttribute('aria-haspopup', 'dialog');
