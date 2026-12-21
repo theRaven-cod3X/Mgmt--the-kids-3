@@ -1,4 +1,6 @@
 /* Pip's garden (kids), Pip's workshop (teenagers) and Pip's shop: Pip is nearly on Earth, so it is daytime. One file for all. */
+@font-face { font-family: Fredoka; src: url(fredoka.woff2) format('woff2'); font-weight: 300 700; font-display: swap; }
+@font-face { font-family: Nunito; src: url(nunito.woff2) format('woff2'); font-weight: 200 1000; font-display: swap; }
 :root { --paper: #FBF6EA; --ink: #1E2A44; --soft: #46506A; --line: #1E2A44; --go: #1F7A45; --go-edge: #14532F; --wine: #7A1F3D; --wine-edge: #4A0E22; --sea: #1F5FA8; --card: #FFFFFF; --gold: #E39B1C; --sand: #EFE6D2; color-scheme: light; } /* the game's own colours (public/styles.css) */
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
