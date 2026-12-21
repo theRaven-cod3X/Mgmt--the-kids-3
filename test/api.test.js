@@ -49,6 +49,26 @@ test('sign-in, the bot check, chat and the rest are checked the same way', () =>
   assert.equal(SHAPES.ledgerProof({ id: 'L-ABC234', day: '2026-12-14', proof: 'a'.repeat(64), root: 'b'.repeat(64), closed: true, path: [{ side: 'up', hash: 'c'.repeat(64) }], anchor: null }), false);
 });
 
+test('score views reject malformed rankings, missing teams and contradictory totals', () => {
+  const game = { games: 1, wins: 1 }, none = { games: 0, wins: 0 };
+  const valid = { games: 2, worldWins: 1, pipWins: 1,
+    teams: { red: game, green: none, blue: none },
+    pip: { betContinues: game, betDiesOut: { games: 1, wins: 0 } },
+    values: [{ value: 'health', players: 1 }],
+  };
+  assert.equal(SHAPES.world(valid), true, 'untagged teams and suppressed answers need not add up');
+  for (const patch of [
+    { games: 3 }, { games: Number.MAX_SAFE_INTEGER + 1 }, { worldWins: 2 },
+    { teams: {} }, { teams: { ...valid.teams, green: game } }, { teams: { ...valid.teams, blue: null } },
+    { pip: {} }, { pip: { ...valid.pip, betDiesOut: game } },
+    { values: [null] }, { values: [...valid.values, ...valid.values] },
+    { values: [{ value: 'unknown', players: 1 }] }, { values: [{ value: 'love', players: -1 }] },
+  ]) assert.equal(SHAPES.world({ ...valid, ...patch }), false);
+  for (const patch of [{ handle: ' ' }, { games: Number.MAX_SAFE_INTEGER + 1 }]) {
+    assert.equal(SHAPES.leaderboard({ players: [{ handle: 'Fern', named: false, ...game, ...patch }] }), false);
+  }
+});
+
 test('every answer the real server gives passes the browser’s checks, and a wrong one is refused like a failed request', async () => {
   const server = createServer({ dbPath: ':memory:', pipWriter: null });
   await new Promise((resolve) => server.listen(0, resolve));
