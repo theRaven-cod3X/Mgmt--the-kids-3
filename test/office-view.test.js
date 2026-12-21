@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { officeView, officeCounts } from '../public/office-view.js';
+import { officeView, officeCounts, reserveCoverage, endorsementCount } from '../public/office-view.js';
 
 test('the adult desk only loads the panels appropriate to the current role', () => {
   for (const [title, summary, spending, directory, contracts] of [
@@ -23,4 +23,22 @@ test('the two-count display distinguishes a hidden group from zero and rejects a
     { games: 12, members: Number.MAX_SAFE_INTEGER + 1 }, { games: 0, members: 'private' }]) {
     assert.throws(() => officeCounts(data), /Could not confirm/);
   }
+});
+
+test('reserve coverage distinguishes a partial year, an empty reserve and an unknown estimate', () => {
+  const sample = { reserve:'100000000000', yearlyNeed:'150000000000', runwayYears:0 };
+  assert.equal(reserveCoverage(sample), 'Less than one year');
+  assert.equal(reserveCoverage({ ...sample, reserve:'0' }), 'Reserve empty');
+  assert.equal(reserveCoverage({ ...sample, runwayYears:null }), 'Unknown');
+  assert.equal(reserveCoverage({ ...sample, reserve:null }), 'Unknown');
+  assert.equal(reserveCoverage({ ...sample, yearlyNeed:null }), 'Unknown');
+  assert.equal(reserveCoverage({ ...sample, yearlyNeed:'0', runwayYears:null }), 'No annual pay due at the current rate');
+  assert.equal(reserveCoverage({ ...sample, reserve:'150000000000', runwayYears:1 }), '1 full year');
+  assert.equal(reserveCoverage({ ...sample, reserve:'410000000000', runwayYears:2 }), '2 full years');
+});
+
+test('missing endorsements stay distinct from a measured zero', () => {
+  for (const [endorsements, endorsementsNeeded, text] of [
+    [null,null,'Unknown'], [0,10,'0 / 10'], [0,0,'0 / 0'], [null,10,'— / 10'], [4,null,'4 / —'], [12,10,'12 / 10'],
+  ]) assert.equal(endorsementCount({ endorsements, endorsementsNeeded }), text);
 });

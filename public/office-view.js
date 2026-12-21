@@ -35,3 +35,19 @@ export function dkt(micro) {
   const frac = micro.padStart(7, '0').slice(-6).replace(/0+$/, '');
   return BigInt(whole).toLocaleString('en') + (frac ? '.' + frac : '') + ' DKT';
 }
+
+/** The trial reports whole years, rounded down. Unknown data does not establish a zero balance.
+ * @param {{ reserve: string | null, yearlyNeed: string | null, runwayYears: number | null }} rewards */
+export function reserveCoverage({ reserve, yearlyNeed, runwayYears }) {
+  if (yearlyNeed === '0') return 'No annual pay due at the current rate';
+  if (yearlyNeed === null || reserve === null || runwayYears === null) return 'Unknown';
+  if (reserve === '0') return 'Reserve empty';
+  if (runwayYears === 0) return 'Less than one year';
+  return runwayYears === 1 ? '1 full year' : runwayYears.toLocaleString('en') + ' full years';
+}
+
+/** @param {{ endorsements: number | null, endorsementsNeeded: number | null }} proposal */
+export function endorsementCount({ endorsements, endorsementsNeeded }) {
+  if (endorsements === null && endorsementsNeeded === null) return 'Unknown';
+  return (endorsements ?? '—') + ' / ' + (endorsementsNeeded ?? '—');
+}
