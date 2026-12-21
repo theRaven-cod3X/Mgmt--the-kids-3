@@ -30,6 +30,19 @@ five local builds. Check prices that yield the same rounded transaction fee.
 An explicit zero creation fee corresponds to an empty creation amount.
 This review is evidence of agreement. A concrete trial requires approval.
 
+## 20 December 2026 · Senate navigation
+
+PR 83 added the chamber and 27 seats. Check the visible language, text size and
+destination together. Changing the language rebuilds the previous and next links.
+Keyboard and touch navigation need the current links, including in right-to-left
+languages. Keep static English and carry a language choice only to Senate pages.
+
+Use the circular chamber when each seat fits a 44px target and a grid below that
+size. Verify all 27 direct links in both directions. Run `node scripts/check-senate.cjs`,
+`node --test test/dao-hub.test.js test/senate.test.js test/offline-game.test.js`
+and the existing reader checks. Check the cold offline route with the matching
+DAO guide and cache update. Keep the existing forum and wiki links available.
+
 ## Reader languages
 
 The bookshelf uses the game's 35 human locales. Language links carry only

@@ -28,7 +28,8 @@ export function practiceCount(choice) {
 export function fieldPaths(key, large) {
   const field = SEATS.some(s => s.key === key) ? key : 'music';
   const query = large ? '?slow=1' : '';
-  return { forum: 'forum.html' + query + '#room-' + field, wiki: 'wiki.html' + query + '#field-' + field };
+  return { forum: 'forum.html' + query + '#room-' + field, wiki: 'wiki.html' + query + '#field-' + field,
+    seat: 'senator-' + field + '.html' + query };
 }
 
 /** @param {string} id */
@@ -83,12 +84,18 @@ function guide() {
   picker.closest('label')?.removeAttribute('hidden');
   picker.onchange = () => { location.hash = 'senate-' + picker.value; };
   seats.addEventListener('keydown', event => {
-    const moves = new Map([['ArrowLeft', -1], ['ArrowUp', -1], ['ArrowRight', 1], ['ArrowDown', 1],
+    // On the compact grid, Up and Down stay in the same column.
+    const columns = getComputedStyle(desks[0]).position === 'absolute' ? 1 :
+      getComputedStyle(seats).gridTemplateColumns.split(' ').length;
+    const moves = new Map([['ArrowLeft', -1], ['ArrowUp', -columns], ['ArrowRight', 1], ['ArrowDown', columns],
       ['Home', -selected], ['End', desks.length - 1 - selected]]);
     const step = moves.get(event.key);
     if (step === undefined || event.altKey || event.ctrlKey || event.metaKey) return;
     event.preventDefault();
-    desks[(desks.length + selected + step) % desks.length].click();
+    const target = selected + step;
+    if (columns > 1 && (event.key === 'ArrowUp' || event.key === 'ArrowDown')) {
+      if (target >= 0 && target < desks.length) desks[target].click();
+    } else desks[(desks.length + target) % desks.length].click();
   });
 
   function show() {
@@ -143,10 +150,16 @@ function guide() {
         el('p', { text: seat.patron ? 'Mythological patron · ' + seat.patron : 'A field represented by one adult.' }),
         el('blockquote', { text: seat.key === 'music' ? 'Pip asks · Could Replay bring back the same words without moving the board?' : 'Pip asks · ' + ROOMS[seat.key].ask }),
         el('div', { class: 'row' }, [el('a', { href: paths.forum, text: 'Field room', class: 'action' }),
-          el('a', { href: paths.wiki, text: 'Seat guide' }),
+          el('a', { href: paths.seat, text: 'Seat details' }),
+          el('a', { href: paths.wiki, text: 'Field wiki' }),
           seat.key === 'music' ? el('a', { href: '#assembly', text: 'Practice vote' }) : null]));
     }
-    if (inside) { if (focused !== picker) desks[selected].focus({ preventScroll: true }); }
+    if (inside) {
+      if (focused !== picker) {
+        desks[selected].focus({ preventScroll: true });
+        desks[selected].scrollIntoView({ block: 'nearest' });
+      }
+    }
     else { head?.focus({ preventScroll: true }); window.scrollTo(0, 0); }
   }
   window.addEventListener('hashchange', show);
