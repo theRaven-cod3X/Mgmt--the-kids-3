@@ -2,9 +2,9 @@
 import { el } from './elements.js';
 import { API_URL } from './config.js';
 import { RULES } from './governance.js';
-import { GENESIS, MONEY, genesisPools, supplyAfter, formatDukat as dkt } from './economy.js';
+import { MONEY, supplyAfter, formatDukat as dkt } from './economy.js';
 import { PILOT, pilotSnapshot, pilotLedger } from './treasury-pilot.js';
-import { DAY, EXAMPLE, budget, isReport, isCount, workPreview, BEEP_CAP, WORKER_CAP, REVIEW_CAP } from './pilot-data.js';
+import { DAY, EXAMPLE, budget, isCount, isReport, workPreview, WORKER_CAP, REVIEW_CAP, countEvidence, reportEvidence, treasuryComparison } from './pilot-data.js';
 import { worldLab } from './world-lab.js';
 
 /** @param {string} id */
@@ -60,7 +60,7 @@ function schedule() {
 }
 
 function simulate() {
-  const panel=card('Can the treasury afford it?','Spending simulator · One budget year');
+  const panel=card('Can the treasury afford it?','Simulator · One budget year · Stays on this device');
   const kind=/** @type {HTMLSelectElement} */(el('select',{}, [
     el('option',{value:'member',text:'Field grant · adult member'}),el('option',{value:'author',text:'Author milestone'}),
     el('option',{value:'senator',text:'Field grant · sitting senator'}),el('option',{value:'project',text:'General project expense'}),
@@ -130,26 +130,26 @@ function grants() {
   return panel;
 }
 
-// Compare two allocations of one supply. Keep the amounts in whole udukat until display.
+// Compare two allocations of one supply with the shared helper. Amounts stay in whole udukat until display.
 /** @param {bigint} pilotTotal */
 function showAllocations(pilotTotal) {
-  const { treasury, grab, take, give } = genesisPools();
-  const founder = grab + take + give;
-  if (GENESIS.supply !== PILOT.supply || treasury + founder !== PILOT.supply || PILOT.project + PILOT.team !== PILOT.supply) {
+  const { supply, draftTreasury, draftFounder, pilotProject, pilotTeam, projectDelta } = treasuryComparison();
+  if (supply !== PILOT.supply || draftTreasury + draftFounder !== supply || pilotProject + pilotTeam !== supply) {
     node('allocations').textContent = 'The two allocations could not be compared.';
     return;
   }
   /** @param {bigint} portion */
-  const percent = portion => Number(portion * 10000n / PILOT.supply) / 100;
+  const percent = portion => Number(portion * 10000n / supply) / 100;
   const rate = new Intl.NumberFormat('en', {style:'percent', maximumFractionDigits:2});
   const founding = rate.format(MONEY.inflation);
   const example = rate.format(PILOT.inflationBps / 10_000);
-  /** @param {string} title @param {string} first @param {bigint} amount @param {string} second @param {bigint} rest @param {string} inflation */
-  function split(title, first, amount, second, rest, inflation) {
+  /** @param {string} title @param {string} status @param {string} first @param {bigint} amount @param {string} second
+   * @param {bigint} rest @param {string} inflation */
+  function split(title, status, first, amount, second, rest, inflation) {
     const bar = el('div', {class:'ratio', 'aria-hidden':'true'});
     bar.style.setProperty('--share', percent(amount) + '%');
     return el('div', {class:'allocation-model'}, [
-      el('h3', {text:title}), bar,
+      el('h3', {}, [title, ' ', el('span', {class:'model-status', text:status})]), bar,
       el('div', {class:'split-label tw:flex tw:flex-wrap tw:justify-between'}, [
         el('div', {}, [el('b', {text:percent(amount)+'% · '+first}), el('span', {text:dkt(amount)})]),
         el('div', {}, [el('b', {text:percent(rest)+'% · '+second}), el('span', {text:dkt(rest)})]),
@@ -157,16 +157,17 @@ function showAllocations(pilotTotal) {
       el('div', {class:'allocation-rate', text:inflation}),
     ]);
   }
-  const extra = PILOT.project - treasury;
   node('allocations').replaceChildren(
-    split('Current Charter draft', 'Treasury', treasury, 'Founder', founder, founding+' yearly inflation at launch'),
-    split('Proposed amendment', 'Project', PILOT.project, 'Team', PILOT.team, example+' yearly inflation in the pilot'),
+    split('Current Charter draft', 'Draft rule', 'Treasury', draftTreasury, 'Founder', draftFounder, founding+' yearly inflation at launch'),
+    split('Proposed amendment', 'Scenario · Not adopted', 'Project', pilotProject, 'Team', pilotTeam, example+' yearly inflation in the pilot'),
     el('p', {class:'allocation-change tw:flex tw:flex-wrap'}, [
-      el('strong', {text:'+' + percent(extra) + ' percentage points'}),
-      el('span', {text:dkt(extra) + ' more for the project'}),
-    ]));
+      el('strong', {text:'+' + percent(projectDelta) + ' percentage points'}),
+      el('span', {text:dkt(projectDelta) + ' more for the project'}),
+    ]),
+    el('p', {class:'allocation-needs'}, [el('b', {text:'Needs a Charter amendment: '}),
+      'the 80/20 split and the final symbol, DUK or DKT. Neither has been adopted, and the total supply is the same in both.']));
   node('supply-totals').replaceChildren(
-    el('div', {}, [el('dt', {text:'Charter at '+founding}), el('dd', {text:dkt(supplyAfter(GENESIS.supply,3))})]),
+    el('div', {}, [el('dt', {text:'Charter at '+founding}), el('dd', {text:dkt(supplyAfter(supply,3))})]),
     el('div', {}, [el('dt', {text:'Pilot at '+example}), el('dd', {text:dkt(pilotTotal)})]));
 }
 
@@ -191,7 +192,7 @@ function work() {
     ].map(text=>el('li',{text}))),
     el('details',{},[el('summary',{text:'What is the AI learning?'}),p('One experiment learns the next cells of generated worlds. A separate language exercise learns public answers and follow-up questions. Game resolution uses the exact Life rules, even if training stops.')]),
     el('details',{},[el('summary',{text:'Who secures the chain?'}),p('The chain design requires a licence, a personal bond of 1,000 DKT and an eligible adult member outside the Senate. Stake secures consensus. Work earns no extra vote. A training receipt cannot prove physical GPU use.')]));
-  const panel=card('Estimate a contribution','Test Beeps · No cash value');
+  const panel=card('Estimate a contribution','Simulator · Test Beeps · No cash value');
   const batches=range(1,Math.min(Math.floor(WORKER_CAP/2664),Math.floor(REVIEW_CAP/444)));
   const amount=money('100'), out=el('div',{role:'status'});
   function change() {
@@ -216,12 +217,14 @@ function notice(title, detail, retry = false) {
 
 /** @param {unknown} result */
 function showCount(result) {
-  if (!isCount(result) || Date.parse(result.proposal.closesAt) - Date.parse(result.proposal.opensAt) !== RULES.votingPeriodDays * DAY) {
+  const evidence = countEvidence(result, {}, Date.now());
+  if (evidence === 'invalid' || !isCount(result) ||
+      Date.parse(result.proposal.closesAt) - Date.parse(result.proposal.opensAt) !== RULES.votingPeriodDays * DAY) {
     return notice('We couldn’t verify this count.', 'The published data is incomplete or inconsistent. Check again later.', true);
   }
   const { proposal, totals, receipts } = result;
   const closes = Date.parse(proposal.closesAt);
-  if (Date.now() < closes) {
+  if (evidence === 'early') {
     return notice('This round hasn’t closed yet.', 'Check after closing to see whether a public count is available.');
   }
   const time = new Intl.DateTimeFormat('en-GB', {dateStyle:'medium', timeStyle:closes % 60000 ? 'medium' : 'short', timeZone:'UTC'});
@@ -234,7 +237,7 @@ function showCount(result) {
     const valid = /^[0-9a-f]{64}$/.test(hash);
     input.setAttribute('aria-invalid', String(!!hash && !valid));
     const message = !hash ? '' : !valid ? 'Enter all 64 characters of the hash using 0–9 and A–F.' :
-      receipts.includes(hash) ? 'Your receipt is in this round. This confirms inclusion only.' :
+      countEvidence(result, {receipt:hash}, Date.now()) === 'included' ? 'Your receipt is in this round. This confirms inclusion only.' :
       'No match in this round. Check the proposal and round on your saved receipt. Keep it private.';
     // Keep a live region quiet while the reader is still entering the same kind of input.
     if (match.textContent !== message) match.textContent = message;
@@ -270,18 +273,13 @@ const object = value => !!value && typeof value === 'object' && !Array.isArray(v
 function showRound(overview) {
   const invalid = () => notice('We couldn’t verify this report.',
     'The response doesn’t match the training proposal. You can still use the local exercises.', true);
-  if (!object(overview) || overview.version !== 1 || overview.status !== 'proposal' || overview.executable !== false) return invalid();
-  const { validators, treasury, grants } = overview;
-  if (!object(validators) || validators.transferable !== false || validators.pointsPerMonth !== BEEP_CAP ||
-      validators.workerLimit !== WORKER_CAP || validators.reviewLimit !== REVIEW_CAP ||
-      !object(treasury) || treasury.unit !== 'udukat' || treasury.supply !== String(PILOT.supply) ||
-      treasury.project !== String(PILOT.project) || treasury.team !== String(PILOT.team) ||
-      !object(grants) || grants.exampleOnly !== true) return invalid();
-  const report = validators.lastApprovedReport;
-  if (report === null) return notice('No reviewed round is available.', 'You can try the local training example at any time.');
+  const evidence = reportEvidence(overview);
+  if (evidence === 'invalid' || !object(overview) || !object(overview.validators)) return invalid();
+  if (evidence === 'absent') return notice('No reviewed round is available.', 'You can try the local training example at any time.');
+  const report = overview.validators.lastApprovedReport;
   if (!isReport(report)) return invalid();
   return {
-    heading:el('h3', {text:'Reviewed operator snapshot'}), retry:false,
+    heading:el('h3', {}, ['Reviewed operator snapshot ', el('span', {class:'model-status', text:'Operator summary · Not your device'})]), retry:false,
     content:[
       p('This snapshot covers one completed round. It cannot confirm live capacity, a model release or a payment.'),
       el('details', {}, [el('summary', {text:'Training round ID'}), el('code', {dir:'ltr', text:report.round})]),

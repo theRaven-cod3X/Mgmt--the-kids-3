@@ -32,6 +32,17 @@
 .allocation-change {gap:.25rem .9rem;align-items:baseline}
 .allocation-change strong {color:#8bf2d8;font-size:1.12rem}
 .allocation-note,.world-stage small {color:#d1dfed;font-size:.94rem}
+.model-status {display:inline-block;margin-inline-start:.15rem;padding:.12em .6em;border:1px solid currentColor;border-radius:1rem;
+  font:750 .6em/1.35 Nunito,sans-serif;letter-spacing:.02em;vertical-align:.22em}
+.allocation .model-status {color:var(--sand)}
+.allocation-needs {margin:0;max-width:70ch}
+.units {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem 1rem;margin:0;color:#d1dfed;font-size:.94rem}
+.units div {border-inline-start:3px solid #58758b;padding-inline-start:.7rem}
+.units dt,.units dd {display:inline}
+.units dt {color:#fff7e2;font-weight:800}
+.units dt::after {content:' · '}
+.units dd {margin:0}
+@container main (max-width: 46rem) {.units {grid-template-columns:minmax(0,1fr)}}
 .allocation details {margin-top:1rem;border-color:#58758b}
 .allocation summary,.allocation a {color:var(--sand)}
 .allocation summary {padding-bottom:0;min-height:44px}
