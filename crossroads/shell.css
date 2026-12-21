@@ -138,8 +138,10 @@
   display: flex; align-items: center; justify-content: center; gap: 8px; padding: 4px 2px;
   color: inherit; background: transparent; border: 2px solid transparent; border-radius: 14px;
   font: 800 1rem/1.2 'Nunito', ui-rounded, 'Segoe UI', system-ui, sans-serif;
-  text-decoration: none; text-align: center; overflow-wrap: anywhere; cursor: pointer;
+  text-decoration: none; text-align: center; overflow-wrap: anywhere; hyphens: auto; cursor: pointer;
 }
+/* With the phone's text size turned up, a long word breaks where a hyphen fits, not wherever it runs out of room. */
+.has-shell :is(h1, h2, h3) { overflow-wrap: break-word; hyphens: auto; }
 .vn-symbol { flex: none; display: block; width: 23px; height: 23px; }
 .vn-hud .vn-music { background: #593582; color: #FFF; border-color: #3B245C; }
 .vn-night .vn-music { background: #493375; border-color: #BCACE3; }
