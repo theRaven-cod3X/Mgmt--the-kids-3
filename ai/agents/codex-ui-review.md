@@ -1,5 +1,17 @@
 # Navigation and privacy reviews
 
+## 21 December 2026 · Adult wallet entry after six local UI patches on 3154af8
+
+Locations refer to the reviewed local copy before this follow-up.
+
+| Severity | Location at review | Reproduction and finding | Local correction |
+| --- | --- | --- | --- |
+| Medium | public/app.js 459–463, 1799, 2410 and 4015–4022 | At 390 px, open Cosmos wallet or choose Take the quiz from Games. The prompt can be under Start playing. Tab from Games reaches the account summary. | Show the current question and progress on shortcut entry. Keep native summary focus when the open card fits. Preserve a regular visit from the top. |
+| Medium | public/app.js 2359–2376 and public/styles.css 1379–1392 | Choose Not sure near the lower edge. The explanation appears below the panel. At larger sizes an extra row can separate the button and explanation. | Keep the help with its button. Use a single row where it fits and a full column in narrow space. Tie the progress and help to their controls. |
+| Medium | public/app.js 2344–2352 and 2394–2396 | Leave the address field empty. At the bottom of the view submit the form. The warning can be hidden behind the controls and stays after typing. | Show the warning beside the field. Return focus, associate it with the error and clear the error on input. Keep the public address left to right in either page direction. |
+| Low | public/styles.css 1993 | At 1440 px the general 38rem limit overrides the desktop wallet layout. The final letter of account wraps onto a third line. | Restore the existing wallet limit at the desktop breakpoint. Leave the other setup screens and control bar alone. |
+| Medium | public/styles.css 1389–1392 and 1977 | With large text at 320 px a vertical stack can show Yes while No is still under the play controls. | Show the choices on the same row at supported widths. Keep their order, wrap the middle label and retain a column for very narrow containers. |
+
 ## 21 December 2026 · DAO guide after the five local UI patches on 3154af8
 
 Locations refer to the reviewed local copy before this follow-up.
