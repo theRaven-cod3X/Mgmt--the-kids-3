@@ -11,7 +11,7 @@ async function check(page, width, height) {
   assert.equal(await links.count(), 12);
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'no page overflow');
   const sizes = await links.evaluateAll(nodes => nodes.map(link => {
-    const target = link.querySelector('circle.station-hit').getBoundingClientRect();
+    const target = link.querySelector('circle.hit').getBoundingClientRect();
     const art = link.querySelector('.ring').getBoundingClientRect();
     return { size: Math.min(target.width, target.height), centred:
       Math.hypot(target.x + target.width / 2 - art.x - art.width / 2, target.y + target.height / 2 - art.y - art.height / 2) < 0.1 };
@@ -19,10 +19,9 @@ async function check(page, width, height) {
   for (const { size, centred } of sizes) assert.ok(centred && size >= 44, '44px hit circle centred on its animal');
   for (let n = 0; n < 12; n++) {
     const link = links.nth(n), id = String(n + 1).padStart(2, '0');
-    assert.match(await link.getAttribute('aria-label'), new RegExp('^' + id + ' .+'));
-    const hit = link.locator('circle.station-hit');
+    assert.match(await link.getAttribute('aria-label'), new RegExp('^Station ' + id + ', .+'));
+    const hit = link.locator('circle.hit');
     await hit.evaluate(node => node.scrollIntoView({ block: 'center', behavior: 'instant' }));
-    await page.locator('.pip-help-ship').first().waitFor({ state: 'hidden' });
     // Sample all around the outside of the visible mark. Adjacent links and decorations must not steal taps.
     const point = await hit.evaluate(node => {
       const box = node.getBoundingClientRect(), x = box.x + box.width / 2, y = box.y + box.height / 2;
@@ -37,7 +36,8 @@ async function check(page, width, height) {
     await page.touchscreen.tap(point.x, point.y);
     await page.waitForURL('**/roadmap.html#stage-' + id);
     assert.equal(new URL(page.url()).hash, '#stage-' + id);
-    assert.ok(await page.locator('#stage-' + id + ' details').evaluate(el => el.open));
+    // hashchange runs just after the URL changes.
+    await page.waitForFunction(stage => document.querySelector('#stage-' + stage + ' details')?.open, id);
   }
   await links.first().focus();
   for (let n = 1; n < 12; n++) {

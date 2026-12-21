@@ -69,7 +69,8 @@ p { margin: 10px 0 0; }
 .station .halo { fill: none; stroke: var(--orange); stroke-width: 2; opacity: 0.6; }
 .station .emoji { font-size: 21px; text-anchor: middle; dominant-baseline: central; }
 .station.is-proposed .emoji { opacity: 0.75; }
-.station .name { fill: var(--soft); font: 700 13px 'Nunito', ui-rounded, system-ui, sans-serif; }
+.station .name { fill: var(--soft); font: 700 13px 'Nunito', ui-rounded, system-ui, sans-serif; pointer-events: none; }
+/* The name never steals a tap from the next station's 64px circle on a narrow map. */
 .station.is-verified .name, .station.is-in-progress .name { fill: var(--ink); }
 .station:hover .ring, .station.is-read .ring { fill: #4A3A8E; }
 .station:focus-visible { outline: none; }
