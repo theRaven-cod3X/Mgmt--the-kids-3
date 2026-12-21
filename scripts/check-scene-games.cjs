@@ -4,9 +4,10 @@ const { existsSync } = require('node:fs');
 const { chromium } = require('playwright');
 
 const games = ['stars', 'rocket', 'flight', 'ai', 'music', 'family', 'pairs'];
-// Games 8 to 12 have no film setting. They follow the seven on the shelf.
+// Games 8 to 14 have no film setting. They follow the seven on the shelf.
 const arcade = ['falling', 'beat', 'mail', 'comet', 'seed'];
-const shelfGames = [...games, ...arcade];
+const extra = ['flappy', 'zodiac'];
+const shelfGames = [...games, ...arcade, ...extra];
 const modal = 'dialog.scene-game[open]';
 
 async function films(page, base) {
@@ -133,9 +134,25 @@ async function shelf(page, base) {
     assert.equal(await dialog.locator('.scene-number').textContent(), 'Game ' + (8 + offset) + ' / ' + shelfGames.length);
     assert.match(await dialog.locator('.arcade-score').textContent(), /^Score \d+$/);
     assert.ok(await dialog.evaluate(el => el.scrollWidth <= el.clientWidth + 1), id + ' fits on a phone');
-    await dialog.locator(id === 'seed' ? '.scene-next' : '.scene-back').click();
+    await dialog.locator('.scene-back').click();
     await dialog.waitFor({ state: 'hidden' });
     assert.equal(await card.evaluate(node => node === document.activeElement), true, 'focus returns to the game card');
+  }
+  for (const [offset, id] of extra.entries()) {
+    const card = page.locator('.scene-card[data-game=' + id + ']');
+    const dialog = page.locator(modal);
+    await card.click();
+    await dialog.locator('.extra-stage button').first().waitFor();
+    assert.equal(await dialog.locator('.scene-number').textContent(), 'Game ' + (13 + offset) + ' / ' + shelfGames.length);
+    // Each opens its own window over the game dialog, and Escape returns to it.
+    await dialog.locator('.extra-stage button').first().click();
+    const own = page.locator(id === 'flappy' ? 'dialog.flappy[open]' : 'dialog.z-game[open]');
+    await own.waitFor();
+    await page.keyboard.press('Escape');
+    await own.waitFor({ state: 'detached' });
+    assert.ok(await dialog.evaluate(el => el.scrollWidth <= el.clientWidth + 1), id + ' fits on a phone');
+    await dialog.locator(id === 'zodiac' ? '.scene-next' : '.scene-back').click();
+    await dialog.waitFor({ state: 'hidden' });
   }
   assert.equal(await page.locator('.scene-card.is-done').count(), games.length);
   assert.ok(before === await storage(), 'no answers or activity saved');
@@ -201,7 +218,7 @@ async function run() {
       assert.deepEqual(errors, []);
       await page.close();
     }
-    console.log('Passed scene navigation, pause, replay, all seven games, games 8 to 12 on the shelf, both quizzes and local privacy checks.');
+    console.log('Passed scene navigation, pause, replay, all seven games, games 8 to 14 on the shelf, both quizzes and local privacy checks.');
   } finally { await browser.close(); game.close(); }
 }
 run().catch(error => { console.error(error); process.exitCode = 1; });

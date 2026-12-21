@@ -44,14 +44,15 @@ test('the offline games share the original family rules and include every scene 
   }
 });
 
-test('games 8 to 12 follow the seven on the shelf, translated and cached offline', async () => {
+test('games 8 to 14 follow the seven on the shelf, translated and cached offline', async () => {
   const { allGames } = await import('../public/scene-games.js');
   const { arcadeRules } = await import('../public/scene-arcade.js');
+  const { extraRules } = await import('../public/scene-extra.js');
   const games = allGames();
-  assert.deepEqual(games.map(game => game.n), Array.from({ length: 12 }, (_, i) => i + 1));
-  assert.deepEqual(games.slice(7).map(game => game.id), ['falling', 'beat', 'mail', 'comet', 'seed']);
+  assert.deepEqual(games.map(game => game.n), Array.from({ length: 14 }, (_, i) => i + 1));
+  assert.deepEqual(games.slice(7).map(game => game.id), ['falling', 'beat', 'mail', 'comet', 'seed', 'flappy', 'zodiac']);
   const rules = arcadeRules();
-  for (const label of [...games.slice(7).map(g => g.title), ...Object.values(rules), 'Game sound', 'Score']) {
+  for (const label of [...games.slice(7).map(g => g.title), ...Object.values(rules), ...Object.values(extraRules()), 'Game sound', 'Score', 'Which zodiac animal are you?']) {
     const words = inEveryLanguage(label);
     for (const lang of Object.keys(LANGUAGES)) {
       if (['cat', 'dog', 'snake', 'mouse'].includes(lang)) continue;
@@ -64,4 +65,8 @@ test('games 8 to 12 follow the seven on the shelf, translated and cached offline
     for (const file of ['arcade-' + id + '.js', 'arcade-' + id + '.css']) assert.ok(worker.includes("'" + file + "'"), file);
     assert.ok(page.includes('href="arcade-' + id + '.css"'), id);
   }
+  for (const file of ['scene-extra.js', 'flappy.js', 'flappy.css', 'meteor-run.js', 'flight-result.js', 'zodiac-game.js', 'zodiac-calendar.js', 'zodiac.css', 'extra-words.js']) {
+    assert.ok(worker.includes("'" + file + "'"), file);
+  }
+  for (const sheet of ['flappy.css', 'zodiac.css']) assert.ok(page.includes('href="' + sheet + '"'), sheet);
 });

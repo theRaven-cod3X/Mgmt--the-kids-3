@@ -120,6 +120,9 @@
   .tw\:md\:col-span-3 {
     grid-column: span 3 / span 3;
   }
+  .tw\:md\:col-span-6 {
+    grid-column: span 6 / span 6;
+  }
   .tw\:md\:grid-cols-3 {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
