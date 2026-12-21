@@ -2017,6 +2017,13 @@ html.slow :is(.game-links a,.game-links button,.gallery-tools button,.gallery-so
 .player-card .soft > a, .wallet-layout .keep-body p > a { display:inline-flex; min-height:44px; align-items:center; }
 .player-erase { border-block-start:1px solid var(--line); margin-block-start:.45rem; padding-block-start:1.2rem; }
 .player-erase [role=status]:empty { display:none; }
+.private-profiles .shared-worlds { margin:0; border:1px solid var(--line); border-radius:14px; padding:.15rem .8rem; }
+.private-profiles .shared-worlds > summary { min-height:44px; display:flex; align-items:center; font-weight:800; cursor:pointer; }
+.private-profiles .shared-worlds[open] { padding-block-end:.8rem; }
+.private-profiles .profile-stats { display:flex; flex-wrap:wrap; gap:.35rem; margin-block:.5rem; }
+.private-profiles .profile-stats p { flex:1 1 100%; margin:0; }
+.private-profiles .profile-stats > span { background:var(--sand); color:var(--ink); border-radius:1rem; padding:.2rem .7rem; font-weight:700; }
+.private-profiles .actions .btn { flex:1 1 auto; }
 .wallet-layout .level-track { grid-template-columns:repeat(3,minmax(0,1fr)); margin:0; padding:1.1rem .5rem .7rem; }
 .wallet-layout .level-track::before { top:calc(1.1rem + 30px); }
 .wallet-layout .level-name { hyphens:auto; }

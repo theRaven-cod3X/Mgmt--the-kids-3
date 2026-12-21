@@ -46,7 +46,8 @@ import { isCosmosAddress } from './bech32.js';
 import { pipLine } from './pip-lines.js';
 import { christmasScene, pipFace, planetScene, sketch, paintBlob } from './scenes.js';
 import { invitation, invitationFor } from './invite.js';
-import { worldFacts, BADGES } from './traits.js';
+import { worldFacts, BADGES, isFacts } from './traits.js';
+import { deviceTotals } from './device-totals.js';
 import { inbox, pipName } from './inbox.js';
 import { makePin, turnstile, googleButton, firebaseCredential } from './security.js';
 import { pipTopic, PIP_FAQ, PIP_VOICELESS, PIP_ANSWERS_LEFT, PIP_GRANT_NOTE, PIP_COUNT_NOTE, PIP_MEMORY_NOTE, PIP_SUPPORT_NOTE, PIP_LIVE_NOTE } from './pip-chat.js';
@@ -737,6 +738,158 @@ function sharedWorlds(me) {
     if (session !== me.session && unlockedPlayer() === me) render();
   }, { signal: life.signal });
   return collection(session, snapshot, factsView, life.signal);
+}
+
+/** A failed private request may belong to a closed panel or an earlier login.
+ * @param {Player} me @param {Player['session']} session @param {unknown} error */
+function expiredLogin(me, session, error) {
+  if (/** @type {import('./api.js').ApiError} */ (error).status !== 401 || !session ||
+      me.session !== session || unlockedPlayer() !== me || youngDoor) return false;
+  me.session = null; me.share = false; me.signedInWith = null;
+  store.save(); render();
+  return true;
+}
+
+/** @param {import('./device-totals.js').Totals} totals */
+const totalsView = ({ games, wins, generations, badges }) => el('div', { class: 'profile-stats' }, [
+  el('p', { text: t('Wins against {ai}: {w} of {n} games.', { ai: AI_NAME, w: wins, n: games }) }),
+  el('p', { text: t('Generations') + ' · ' + generations }),
+  ...Object.entries(badges).map(([id, n]) => el('span', { text: t(BADGES[/** @type {import('./traits.js').Badge} */ (id)]) + ' × ' + n })),
+]);
+
+/** This device, the private backup and the wallet draft, kept apart. Each remote
+ * panel is read only when opened and discarded on close, navigation or handover.
+ * @param {Player} me */
+function privateProfiles(me) {
+  const local = deviceTotals(me.games, isFacts);
+  const box = el('section', { class: 'player-card private-profiles tw:grid tw:gap-3', 'aria-labelledby': 'gaming-title' }, [
+    el('h2', { id: 'gaming-title', text: plain('Private gaming profile') }),
+    el('details', { class: 'shared-worlds' }, [el('summary', { text: plain('This device') }),
+      el('p', { class: 'soft', text: t('Games played on this device.') }), totalsView(local)]),
+  ]);
+  const session = me.session;
+  if (!session || !reusableSession(me)) return box;
+  /** @param {string} label @param {(session: string, signal: AbortSignal, active: () => boolean) => Promise<HTMLElement>} read */
+  function panel(label, read) {
+    const details = el('details', { class: 'shared-worlds' }, el('summary', { text: label }));
+    const body = el('div', { role: 'status' });
+    details.append(body); box.append(details);
+    let reading = new AbortController();
+    const previous = disposePage;
+    disposePage = () => { reading.abort(); previous(); };
+    const load = async () => {
+      reading.abort();
+      reading = new AbortController();
+      const { signal } = reading;
+      const active = () => !signal.aborted && details.isConnected && details.hasAttribute('open') &&
+        unlockedPlayer() === me && me.session === session && !youngDoor && reusableSession(me);
+      body.replaceChildren();
+      if (!active()) return;
+      body.textContent = t('Loading the gallery…');
+      try {
+        const content = await read(/** @type {string} */ (session), signal, active);
+        if (active()) body.replaceChildren(content);
+      } catch (error) { if (active() && !expiredLogin(me, session, error)) body.replaceChildren(button(t('Try again'), load)); }
+    };
+    details.addEventListener('toggle', load);
+  }
+  panel(plain('Private backup'), async (session, signal, active) => {
+    const { summary } = await api.deviceSummary(session, signal);
+    const saved = el('div', {});
+    const message = el('p', { role: 'status' });
+    const save = /** @type {HTMLButtonElement} */ (button(plain('Save'), () => change(true), 'primary'));
+    const erase = /** @type {HTMLButtonElement} */ (button(plain('Erase'), () => change(false), 'clay'));
+    const ask = { save: plain('Replace the private backup with the totals and badges shown here? Only you can see them.'),
+      erase: plain('Delete the private backup? Your games stay on this device.') };
+    save.dataset.tip = ask.save; erase.dataset.tip = ask.erase;
+    /** @param {import('./device-totals.js').Totals | null} summary */
+    const paint = summary => {
+      erase.hidden = !summary;
+      save.hidden = !local.games;
+      saved.replaceChildren(el('strong', { text: plain('An account') }),
+        summary ? totalsView(summary) : el('p', { text: plain('No saved world details yet.') }));
+    };
+    async function change(/** @type {boolean} */ replace) {
+      if (!active() || save.disabled || !window.confirm(replace ? ask.save : ask.erase) || !active()) return;
+      save.disabled = erase.disabled = true;
+      message.textContent = '';
+      try {
+        const updated = replace ? await api.saveDeviceSummary(session, local) : await api.deleteDeviceSummary(session);
+        if (!active()) return;
+        paint(updated.summary);
+        message.textContent = plain('Done');
+      } catch (error) {
+        if (active() && !expiredLogin(me, session, error)) message.textContent = plain('That did not work. Try again.');
+      } finally { save.disabled = erase.disabled = false; }
+    }
+    paint(summary);
+    return el('div', { class: 'tw:grid tw:gap-2' }, [
+      el('p', { class: 'soft', text: plain('A private backup saves only your totals and badges on your account. You can replace or delete it at any time.') }),
+      saved, el('strong', { text: plain('This device') }), totalsView(local), el('div', { class: 'actions' }, [save, erase]), message]);
+  });
+  panel(plain('Crypto profile') + ' · NFT', async (session, signal) => {
+    const { worlds } = await api.nftProfile(session, signal);
+    const result = el('div', {}, el('p', { class: 'soft', text: plain('Wallet preview only. Nothing was minted.') }));
+    if (!worlds.length) { result.append(el('p', { text: plain('No saved world details yet.') })); return result; }
+    // One world at a time, even for a long play history.
+    let at = 0;
+    const card = el('div', { class: 'profile-stats', 'aria-live': 'polite' });
+    const back = /** @type {HTMLButtonElement} */ (button(t('Back'), () => show(at - 1))), next = /** @type {HTMLButtonElement} */ (button(t('Next'), () => show(at + 1)));
+    function show(/** @type {number} */ n) {
+      if (n < 0 || n >= worlds.length) return;
+      at = n;
+      const { id, metadata, measurements } = worlds[at];
+      const [generations, , rank] = metadata.attributes;
+      card.replaceChildren(el('strong', { text: id + ' · ' + (at + 1) + ' / ' + worlds.length }),
+        el('p', { text: measurements.size + ' × ' + measurements.size + ' · ' + t('Generations') + ' ' + generations.value + ' · ' + t('Rank') + ' ' + rank.value }),
+        ...measurements.badges.map(b => el('span', { text: t(BADGES[b]) })));
+      back.disabled = at === 0;
+      next.disabled = at + 1 === worlds.length;
+    }
+    result.append(card);
+    if (worlds.length > 1) result.append(el('div', { class: 'actions' }, [back, next]));
+    show(0);
+    return result;
+  });
+  return box;
+}
+
+/** Strip nicknames, private answers and wallet links from every shared game.
+ * Drawings, scores and DAO membership stay. @param {Player} me */
+function removeSharedDetails(me) {
+  const session = me.session;
+  if (!session || !reusableSession(me)) return null;
+  const label = plain('Remove details from shared games');
+  const status = el('p', { class: 'soft', role: 'status' });
+  const active = () => status.isConnected && unlockedPlayer() === me && me.session === session && !youngDoor;
+  const remove = /** @type {HTMLButtonElement} */ (button(label, () => {
+    if (!active()) return;
+    const dialog = /** @type {HTMLDialogElement} */ (el('dialog', { class: 'share-review', 'aria-labelledby': 'remove-title', 'aria-describedby': 'remove-description' }));
+    const cancel = button(plain('Cancel'), () => dialog.close());
+    cancel.autofocus = true;
+    const confirm = button(label, async () => {
+      if (!active() || !dialog.open) return;
+      dialog.close();
+      remove.disabled = true;
+      // Stop offering these details on this device even if the server is unreachable.
+      me.share = false; store.save();
+      status.textContent = plain('Erasing…');
+      try {
+        const { changed } = await api.removeGameDetails(session);
+        if (!active()) return;
+        document.querySelectorAll('.private-profiles details[open]').forEach(d => d.removeAttribute('open'));
+        status.textContent = plain('Details removed.') + ' · ' + changed;
+      } catch (error) {
+        if (active() && !expiredLogin(me, session, error)) status.textContent = plain('That did not work. Try again.');
+      } finally { remove.disabled = false; }
+    }, 'clay');
+    dialog.append(el('h2', { id: 'remove-title', text: label }),
+      el('p', { id: 'remove-description', text: plain('Remove nicknames, private answers and wallet links from all shared games? Drawings, scores and DAO membership stay.') }),
+      el('div', { class: 'share-actions' }, [cancel, confirm]));
+    dialog.onclose = () => dialog.remove();
+    status.after(dialog); dialog.showModal();
+  }));
+  return el('div', { class: 'tw:grid tw:gap-2' }, [remove, status]);
 }
 
 /** @param {Player} me */
@@ -2775,6 +2928,7 @@ const pages = {
             el('h2', { text: t('Friends') }),
             friendsPanel(me, choosePlayer, () => { keepOpen = 'google'; }),
           ]),
+          privateProfiles(me),
         ]),
         el('div', { class: 'tw:grid tw:min-w-0 tw:gap-4' }, [
           el('section', { class: 'player-card tw:grid tw:gap-3' }, [
@@ -2790,6 +2944,7 @@ const pages = {
             el('h2', { text: t('My data') }),
             el('label', { class: 'check' }, [shareBox, el('span', { text: t('Allow sharing') + ' · ' + t('Review each result before sharing it.') })]),
             link(me.wallet ? t('Wallet') + ': ' + shortAddress(me.wallet) : t('Connect a wallet'), '#wallet'),
+            removeSharedDetails(me),
             el('div', { class: 'player-erase tw:grid tw:gap-2' }, [
               ...(me.signedInWith === 'firebase' ? [el('p', { class: 'soft', text: t('Firebase keeps the email address or phone number you use to sign in. Delete your game account first, then delete the sign-in separately in Firebase.') })] : []),
               button(t('Erase this player and their games'), erase, 'clay'), status,
