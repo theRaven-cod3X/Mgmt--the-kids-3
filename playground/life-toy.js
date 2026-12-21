@@ -209,3 +209,19 @@ export function shapeButton(shape) {
     Object.assign(document.createElement('small'), { textContent: shape.about }));
   return b;
 }
+
+// The languages the Little Book of Pip is printed in (pip-books.html lists the same 32; a test compares them).
+export const BOOK_LANGUAGES = Object.freeze(['en', 'sk', 'cs', 'ru', 'uk', 'de', 'es', 'fr', 'it', 'pt', 'pl', 'nl', 'sv', 'ro', 'hu', 'el', 'fi', 'lt', 'tr', 'ar', 'he', 'fa', 'hi', 'bn', 'ta', 'zh', 'ja', 'ko', 'vi', 'th', 'id', 'sw']);
+
+/** Show the Little Book's cover in the language the page already speaks, and name that language in its own words.
+ * The books page picks the same edition. Nothing is asked, kept or sent.
+ * @param {Element} card @param {string} heading the card's title, which the language name follows */
+export function bookInPageLanguage(card, heading) {
+  const code = document.documentElement.lang;
+  if (code === 'en' || !BOOK_LANGUAGES.includes(code)) return;
+  card.querySelector('.cover')?.classList.replace('cover-EN', `cover-${code.toUpperCase()}`);
+  const own = new Intl.DisplayNames([code], { type: 'language' }).of(code);
+  if (!own || own === code) return;
+  const name = Object.assign(document.createElement('span'), { className: 'book-tongue', lang: code, textContent: own });
+  card.querySelector(heading)?.append(' ', name);
+}

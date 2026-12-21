@@ -656,7 +656,7 @@ h1 { font-size: clamp(28px, 7vw, 40px); }
 .window-card .first-step { margin: 4px 0 0; }
 .window-read { display: block; padding: 0; }
 .window-read a { display: grid; grid-template-columns: var(--art) minmax(0, 1fr); align-content: start; gap: 6px 14px; height: 100%; padding: 14px; border-radius: 16px; color: var(--ink); text-decoration: none; }
-.window-read a::after { content: "Open the books →" / ""; grid-column: 2; justify-self: start; margin-top: 4px; padding: 10px 16px; border-radius: 999px; background: #FFCC73; color: #0F1B3D; font-weight: 800; }
+.window-read .book-open { grid-column: 2; justify-self: start; margin-top: 4px; padding: 10px 16px; border-radius: 999px; background: #FFCC73; color: #0F1B3D; font-weight: 800; }
 .window-read a:is(:hover, :focus-visible) { background: #fff3c4; }
 .window-read a:focus-visible { outline: 3px solid var(--sea); outline-offset: 3px; }
 .window-card .activity-art { height: auto; aspect-ratio: 24 / 17; margin: 0; font-size: 40px; background: #FDE7E2; }
@@ -692,7 +692,7 @@ h1 { font-size: clamp(28px, 7vw, 40px); }
 .feature-words { display: grid; gap: 4px; }
 .feature-words b { font-size: 1.2rem; line-height: 1.2; }
 .feature-words small { font-size: 1rem; line-height: 1.4; color: var(--soft); }
-.feature-words::after { content: "Open the books →" / ""; justify-self: start; margin-top: 4px; padding: 8px 14px; border-radius: 999px; background: #FFCC73; color: #0F1B3D; font-weight: 800; }
+.feature-words .book-open { justify-self: start; margin-top: 4px; padding: 8px 14px; border-radius: 999px; background: #FFCC73; color: #0F1B3D; font-weight: 800; }
 .shop-feature:is(:hover, :focus-visible) { background: #fff3c4; }
 .shop-feature:focus-visible { outline: 3px solid var(--sea); outline-offset: 3px; }
 
@@ -703,3 +703,12 @@ h1 { font-size: clamp(28px, 7vw, 40px); }
 .world-fact:empty { display: none; }
 .pip-puzzle { margin: 8px 0 0; }
 #next-puzzle:not([hidden]) { width: 100%; margin-top: 10px; }
+/* The Little Book's edition in the visitor's language, named beside its title, and the bookshop's way to each shelf. */
+.book-tongue { display: inline-block; padding: 1px 10px; border-radius: 999px; background: #D8F1E1; color: #1A5631; font-family: Nunito, ui-rounded, sans-serif; font-size: .85rem; font-weight: 800; vertical-align: middle; }
+.book-tongue::first-letter { text-transform: uppercase; }
+.shelf-jumps { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 4px; }
+.shelf-jumps a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 4px 14px; border: 2px solid var(--line); border-radius: 14px; background: var(--card); color: var(--ink); font-weight: 700; text-decoration: none; }
+.shelf-jumps a:is(:hover, :focus-visible) { background: #fff3c4; }
+.shelf-jumps a:focus-visible { outline: 3px solid var(--sea); outline-offset: 3px; }
+.book-open::after { content: " →" / ""; }
+[dir="rtl"] .book-open::after { content: " ←" / ""; }
