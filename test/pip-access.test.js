@@ -30,6 +30,21 @@ async function start(t, changes = {}) {
   return { base, post, proof, status: async s => (await post(s, 'credits')).json() };
 }
 
+test('reviewed FAQ aliases cost no chat grant and never trigger a live call', async t => {
+  let calls = 0;
+  const { post } = await start(t, { pipChat: async () => { calls++; return { reply: null }; } });
+  const alias = 'How can my team score?';
+  const response = await post(null, 'chat', ask(alias));
+  assert.equal(response.status, 200);
+  const { answer: reply, next } = pipTopic('teams');
+  assert.deepEqual(await response.json(), { topic: 'teams', reply, next });
+  const name = await post(null, 'chat', ask('What should I call you?'));
+  assert.equal((await name.json()).topic, 'name');
+  assert.equal((await post(null, 'chat', ask(alias + ' And what else?'))).status, 401);
+  assert.equal((await post(null, 'chat', ask(alias), 'https://malign.me')).status, 403);
+  assert.equal(calls, 0);
+});
+
 test('only signed-in adults on game origins can start a live turn', async t => {
   const { base, post } = await start(t);
   const a = await pipSignIn(base);
