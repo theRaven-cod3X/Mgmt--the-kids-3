@@ -2,11 +2,11 @@
 // reports, API calls and unfamiliar URLs never use this worker's Cache Storage.
 /// <reference path="./types.d.ts" />
 const scope = /** @type {ServiceWorkerGlobalScope} */ (/** @type {unknown} */ (self));
-const CACHE = 'violet-night-v49';
+const CACHE = 'violet-night-v50';
 const SHELL = [
   './', 'index.html', 'boot.css', 'boot.js', 'arrival.js', 'ask-pip.js', 'ask-pip.css',
   'support.html', 'support-page.js', 'support.js', 'support-words.js', 'support-costs.js', 'support-data.js', 'support-gifts.js', 'support.css', 'coffee.svg',
-  'journey.js', 'page-turn.js', 'reader.js', 'reader.css', 'elements.js', 'language-options.js', 'language-icons.js', 'language-picker.js', 'languages.css', 'styles.css', 'welcome.css', 'practice.css', 'practice.js',
+  'journey.js', 'page-turn.js', 'reader.js', 'reader.css', 'elements.js', 'language-options.js', 'language-icons.js', 'language-picker.js', 'languages.css', 'styles.css', 'welcome.css', 'practice.css', 'practice.js', 'practice-page.css', 'practice-page.js', 'explainer.js', 'dock.js', 'dock.css',
   'stage.css', 'stage.js', 'ready.css', 'gameplay.css', 'share.js', 'share.css',
   'gallery-order.js', 'game-gallery.js', 'collection.js', 'collection.css', 'world-replay.js',
   'governance.js', 'jury.js', 'jury-view.js', 'jury-art.js', 'jury-card.js', 'jury-appeal.js', 'jury.css',

@@ -56,13 +56,23 @@ function prompt(step, words) {
   return heading;
 }
 
-/** @param {number} variant */
-function questions(variant) {
+/** @typedef {'grown' | 'kids'} Audience */
+// Grown-ups are asked about work and AI; kids about games and playing fair. A grown-up can open the kids' questions
+// too. The answers are never kept: each reply is Pip's, and every choice is a fair one.
+/** @param {number} variant @param {Audience} [audience] */
+export function questions(variant, audience = 'grown') {
   const roles = {
     question: t('How should I help a child who loves rockets?'),
     replies: [
       [t('Choose their job'), 'human', t('Dreams change. Let the child choose.')],
       [t('Offer roles to try'), 'versus', t('Pilot or artist? Let’s try both!')],
+    ],
+  };
+  const work = {
+    question: t('Will an AI like me take your job?'),
+    replies: [
+      [t('It will replace me'), 'beep', t('Some tasks will change. People still choose what matters, and new jobs grow too.')],
+      [t('It can make my job better'), 'versus', t('That’s the plan: I do the dull parts, you do the human parts.')],
     ],
   };
   const fair = {
@@ -72,17 +82,39 @@ function questions(variant) {
       [t('My drawing'), 'draw', t('A peek would give Beep a head start.')],
     ],
   };
+  const friend = {
+    question: t('Your friend lost a game and feels sad. What do you do?'),
+    replies: [
+      [t('Play again together'), 'versus', t('Kind! Playing together matters more than winning.')],
+      [t('Let them win next time'), 'cake', t('Sweet! Even better: play fair and cheer for them.')],
+    ],
+  };
   const dream = {
     question: t('And you? What do you dream of?'),
     replies: [[t('Peace'), 'earth'], [t('Family'), 'family'], [t('Health'), 'pulse']],
   };
-  if (variant % 2) { roles.replies.reverse(); fair.replies.reverse(); }
-  return variant % 2 ? [fair, roles, dream] : [roles, fair, dream];
+  const [first, second] = audience === 'kids' ? [fair, friend] : [work, roles];
+  if (variant % 2) { first.replies.reverse(); second.replies.reverse(); }
+  return variant % 2 ? [second, first, dream] : [first, second, dream];
 }
 
 /** @param {HTMLElement} panel @param {number} variant @param {() => void} done @param {AbortSignal} signal */
-function askPip(panel, variant, done, signal) {
-  const steps = questions(variant);
+function askPip(panel, variant, done, signal, audience = /** @type {Audience} */ ('grown')) {
+  const steps = questions(variant, audience);
+  // Who the questions are for. Switching starts the three questions again; nothing is kept.
+  const forWhom = part('div', 'sq-audience');
+  forWhom.setAttribute('role', 'group');
+  forWhom.setAttribute('aria-label', t('Questions for'));
+  for (const [value, label] of /** @type {[Audience, string][]} */ ([['grown', t('Grown-ups')], ['kids', t('Kids')]])) {
+    const pick = document.createElement('button');
+    pick.type = 'button';
+    pick.className = 'sq-for';
+    pick.textContent = label;
+    pick.dataset.tip = value === 'kids' ? t('The questions kids get: about games and playing fair.') : t('The questions grown-ups get: about work and AI.');
+    pick.setAttribute('aria-pressed', String(value === audience));
+    pick.addEventListener('click', () => { if (value !== audience) askPip(panel, variant, done, signal, value); }, { signal });
+    forWhom.append(pick);
+  }
   /** @param {number} index */
   function show(index) {
     const { question, replies } = steps[index];
@@ -119,7 +151,7 @@ function askPip(panel, variant, done, signal) {
       }, { signal });
       answers.append(pick);
     }
-    panel.replaceChildren(heading, chat, answers);
+    panel.replaceChildren(...(index ? [] : [forWhom]), heading, chat, answers);
     if (index) heading.focus({ preventScroll: true });
   }
   show(0);

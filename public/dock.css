@@ -1,0 +1,63 @@
+/* The bottom menu on phones (dock.js). Larger screens keep the top menu only. */
+html .page { grid-template-rows: auto minmax(0, 1fr) auto auto; }
+html .page > #dock { grid-row: 4; }
+.dock { display: none; }
+@media (max-width: 720px) {
+  .dock:not([hidden]) {
+    --dock-bg: var(--paper);
+    position: relative; z-index: 6; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+    padding: 4px 6px calc(4px + env(safe-area-inset-bottom)); background: var(--paper); border-top: 2px solid var(--ink);
+  }
+  /* A bar that would only say New game gives way to the menu, whose Play does the same. */
+  .hud.with-dock.solo { display: none; }
+  .hud.with-dock { padding-block: 8px; }
+}
+.dock-item {
+  display: grid; place-items: center; min-height: 56px; padding: 4px 2px; border: 0; border-radius: 14px; background: none;
+  color: var(--soft); font: inherit; text-decoration: none; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.dock-face { display: grid; justify-items: center; gap: 2px; }
+.dock-item svg { inline-size: 26px; block-size: 26px; }
+.dock-label { font-size: 12px; font-weight: 800; line-height: 1.1; max-inline-size: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dock-item[aria-current="page"] { color: var(--sea); background: color-mix(in srgb, var(--sea) 10%, transparent); }
+.dock-item:hover { color: var(--ink); }
+.dock-item:focus-visible { outline: 3px solid var(--gold); outline-offset: -3px; }
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.calm) .dock-item:active .dock-face { scale: .92; transition: scale .08s; }
+}
+
+/* The sheet with every game. It rises from the bottom on a phone and sits in the middle on a bigger screen. */
+.games-sheet {
+  padding: 0; border: 2px solid var(--ink); border-radius: 24px; color: var(--ink); background: var(--marble);
+  inline-size: min(560px, calc(100vw - 24px)); max-block-size: min(86dvh, 760px); overscroll-behavior: contain;
+}
+.games-sheet::backdrop { background: rgb(15 27 61 / .45); }
+.gs-inner { display: grid; gap: 8px; padding: 10px 14px calc(14px + env(safe-area-inset-bottom)); }
+.gs-head { position: sticky; top: 0; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 10px; padding-block: 4px 8px; background: var(--marble); }
+.gs-grip { grid-column: 1 / -1; justify-self: center; inline-size: 44px; block-size: 5px; border-radius: 3px; background: var(--line); }
+.gs-head h2 { font-size: 24px; outline: none; }
+.gs-close { inline-size: 48px; block-size: 48px; border-radius: 50%; border: 2px solid var(--ink); background: var(--paper); color: var(--ink); cursor: pointer; display: grid; place-items: center; }
+.gs-close svg { inline-size: 20px; block-size: 20px; }
+.gs-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.gs-row {
+  inline-size: 100%; display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 12px; align-items: center; text-align: start;
+  min-height: 64px; padding: 8px 12px; border: 2px solid var(--ink); border-radius: 16px; background: var(--paper);
+  color: var(--ink); font: inherit; text-decoration: none; cursor: pointer; box-shadow: 0 3px 0 var(--ink);
+}
+.gs-row:hover { background: var(--sand); color: var(--ink); }
+.gs-row:focus-visible, .gs-close:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.gs-row .scene-badge { inline-size: 52px; block-size: 52px; border-radius: 14px; background: #23264b; padding: 6px; display: grid; place-items: center; }
+.gs-emoji { font-size: 28px; line-height: 1; }
+.gs-words { display: grid; gap: 1px; min-width: 0; }
+.gs-words span { color: var(--soft); font-size: .9em; }
+@media (max-width: 720px) {
+  .games-sheet { margin: auto auto 0; inline-size: 100%; max-inline-size: 100%; border-radius: 24px 24px 0 0; border-bottom: 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.calm) .games-sheet { transition: translate .24s cubic-bezier(.2,.72,.24,1), opacity .2s, overlay .24s allow-discrete, display .24s allow-discrete; }
+  html:not(.calm) .games-sheet::backdrop { transition: opacity .2s, overlay .24s allow-discrete, display .24s allow-discrete; }
+  @starting-style {
+    html:not(.calm) .games-sheet[open] { translate: 0 40px; opacity: 0; }
+    html:not(.calm) .games-sheet[open]::backdrop { opacity: 0; }
+  }
+}

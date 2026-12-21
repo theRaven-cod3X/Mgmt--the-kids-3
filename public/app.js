@@ -24,6 +24,8 @@ import { HEROES, artSvg } from './hero-art.js';
 import { homePanel } from './arrival.js';
 import { icon, groupNavigation, roadmapLink, locationLabel, paintMusic, showPersistence, trapTab } from './stage.js';
 import { mountPractice, PracticeRound } from './practice.js';
+import { practicePage } from './practice-page.js';
+import { drawDock } from './dock.js';
 import { sound } from './sound.js';
 import { publicIdentity, eligible, publication, shareMessage, reviewDialog } from './share.js';
 import { handleFor } from './handle.js';
@@ -1048,6 +1050,8 @@ let boardTab = 'teams'; // which of the four leaderboards is showing
 let firstRun = false; // true while a first-time visitor is choosing a language
 let choosing = false; // a fragment or a new tab cannot open the list of local players
 let practiceAllowed = false; // valid only while this practice page stays open
+let askingAge = false; // the practice page is showing its one age question before the board
+let practiceAt = ''; // a section of the practice page to open at (after the age question)
 /** @type {PracticeRound | null} Retain the drawing during presentation changes on the same page. */
 let practiceRound = null;
 let disposePage = () => {};
@@ -1205,6 +1209,7 @@ function chrome(route) {
     document.querySelector('.top .brand')?.removeAttribute('href');
     $('nav').replaceChildren(); $('user').replaceChildren(); $('usermenu')?.remove();
     $('hud').replaceChildren(); $('hud').hidden = true;
+    $('dock').hidden = true;
     drawPipBot(); drawFab();
     document.documentElement.lang = baseLanguage();
     document.documentElement.dir = RTL_LANGUAGES.includes(baseLanguage()) ? 'rtl' : 'ltr';
@@ -1323,6 +1328,7 @@ function chrome(route) {
     // The prediction has a separate Play button in place of a next arrow.
     $('hud').replaceChildren(...(prev || next ? /** @type {HTMLElement[]} */ ([slot(prev), el('div', { class: 'hud-centre' }, centre), next || (prev && route === 'play' && main.length ? null : slot(next))].filter(Boolean)) : centre));
     $('hud').hidden = false;
+    $('dock').hidden = true; // a question or a round: its own arrows, nothing else under the thumb
     tipHud(); drawFab();
     document.documentElement.lang = baseLanguage();
     document.documentElement.dir = RTL_LANGUAGES.includes(baseLanguage()) ? 'rtl' : 'ltr';
@@ -1337,6 +1343,12 @@ function chrome(route) {
   $('hud').className = 'hud' + (solo ? ' solo' : '');
   $('hud').replaceChildren(el('div', { class: 'hud-left' }, left), el('div', { class: 'hud-actions' }, middle), el('div', { class: 'hud-right' }, right));
   $('hud').hidden = ['home', 'credits', 'finale', 'practice'].includes(route) || (route === 'language' && firstRun);
+  // On a phone the bottom menu takes the place of a bar that only says New game (Play is in the menu).
+  const dock = $('dock'), docked = !['credits', 'finale'].includes(route) && !(route === 'language' && firstRun);
+  dock.hidden = !docked;
+  $('hud').classList.toggle('with-dock', docked);
+  if (docked) drawDock(dock, { route, playRoute, adults: slowNow ? 'seniors' : 'adults', tip: (key) => t(handbookText(key)),
+    openMenu: () => { gear.click(); } });
   tipHud(); drawFab();
   document.documentElement.lang = baseLanguage();
   document.documentElement.dir = RTL_LANGUAGES.includes(baseLanguage()) ? 'rtl' : 'ltr';
@@ -1456,33 +1468,64 @@ function setTheme(name, remember = false) {
 }
 
 // ---------- the living background: a game of Life running quietly behind every page ----------
+// Cells fade in as they are born and out as they die, and the board drifts up more slowly than the page when it
+// scrolls, so long pages move over a living world. Calm mode keeps it still; a hidden tab stops it.
 let repaintSoup = () => {};
 function startSoup() {
   const canvas = /** @type {HTMLCanvasElement} */ ($('soup')), ctx = /** @type {CanvasRenderingContext2D} */ (canvas.getContext('2d')), size = 22;
   /** @type {number} */ let cols;
   /** @type {number} */ let rows;
   /** @type {{ n: number, cells: Uint8Array }} */ let grid;
-  let age = 0;
+  /** @type {Uint8Array} */ let before;
+  let age = 0, fade = 1, raf = 0, shift = 0;
   const seed = () => {
-    cols = Math.ceil(canvas.clientWidth / size); rows = Math.ceil(canvas.clientHeight / size);
+    cols = Math.ceil(canvas.clientWidth / size); rows = Math.ceil(canvas.clientHeight / size) + 1;
     const n = Math.max(cols, rows, 1);
     canvas.width = cols * size; canvas.height = rows * size;
     grid = { n, cells: Uint8Array.from({ length: n * n }, () => (Math.random() < 0.28 ? 1 : 0)) };
+    before = grid.cells;
   };
   const draw = () => {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--line').trim() || '#E3D8BF';
-    for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) if (grid.cells[y * grid.n + x]) ctx.fillRect(x * size + 2, y * size + 2, size - 4, size - 4);
+    // The scroll moves whole rows through the wrapping board, and the last part of a row as a smooth offset.
+    const drift = Math.floor(shift / size), offset = shift % size, n = grid.n;
+    for (let y = 0; y < rows; y++) {
+      const row = ((y + drift) % n) * n;
+      for (let x = 0; x < cols; x++) {
+        const now = grid.cells[row + x], was = before[row + x];
+        if (!now && !was) continue;
+        ctx.globalAlpha = now && was ? 1 : now ? fade : 1 - fade;
+        if (ctx.globalAlpha > 0.02) ctx.fillRect(x * size + 2, y * size + 2 - offset, size - 4, size - 4);
+      }
+    }
+    ctx.globalAlpha = 1;
   };
   seed(); draw();
   repaintSoup = draw;
-  addEventListener('resize', () => { if (Math.ceil(canvas.clientWidth / size) !== cols || Math.ceil(canvas.clientHeight / size) !== rows) { seed(); draw(); } });
+  addEventListener('resize', () => { if (Math.ceil(canvas.clientWidth / size) !== cols || Math.ceil(canvas.clientHeight / size) + 1 !== rows) { seed(); draw(); } });
+  view.addEventListener('scroll', () => {
+    if (calm) return;
+    const next = Math.round(view.scrollTop * 0.3);
+    if (next !== shift) { shift = next; draw(); }
+  }, { passive: true });
+  /** @param {number} at */
+  const blend = (at) => {
+    const t0 = at;
+    const frame = (/** @type {number} */ now) => {
+      fade = Math.min(1, (now - t0) / 200);
+      draw();
+      if (fade < 1) raf = requestAnimationFrame(frame);
+    };
+    cancelAnimationFrame(raf); raf = requestAnimationFrame(frame);
+  };
   setInterval(() => {
-    if (calm || document.hidden || !$('intro').hidden || ['home','credits','finale','play','practice'].includes(shown)) return;
+    if (calm || document.hidden || !$('intro').hidden || ['home','credits','finale','play'].includes(shown)) return;
+    before = grid.cells;
     grid.cells = step(grid.cells, grid.n);
     if (++age > 240) { seed(); age = 0; }
-    draw();
-  }, 220);
+    fade = 0; blend(performance.now());
+  }, 700);
 }
 
 // One curtain for an opening or a new player's welcome. Leaving never runs a stale continuation.
@@ -1851,17 +1894,35 @@ const pages = {
     ]);
   },
 
+  // One long page: the short film, How to play, the board to try, the way to a real player, the balance games
+  // and every one of Pip's games. Only the board waits for the age question; the rest is open to read and play.
   practice() {
     leavePlayer();
-    const home = () => go('home');
-    if (!practiceAllowed) return ageQuestion({ year: '', birthday: null }, home, home, () => {
-      practiceAllowed = true; turnPage();
+    const back = () => { askingAge = false; practiceAt = 'try'; head('back'); turnPage(); };
+    if (askingAge && !practiceAllowed) return ageQuestion({ year: '', birthday: null }, back, back, () => {
+      practiceAllowed = true; askingAge = false; practiceAt = 'try'; head('forward'); turnPage();
     }, true);
-    const host = el('div', { class: 'practice-host' });
-    practiceRound ??= new PracticeRound();
-    disposePage = mountPractice(host, { choose: choosePlayer, create: () => go('new'), home }, practiceRound);
-    host.append(freeQuestions().shelf);
-    return host;
+    const tryArea = el('div', { class: 'practice-host' });
+    let stopBoard = () => {};
+    if (practiceAllowed) {
+      practiceRound ??= new PracticeRound();
+      stopBoard = mountPractice(tryArea, null, practiceRound);
+    } else {
+      tryArea.append(el('div', { class: 'pp-gate' }, [
+        el('span', { class: 'pp-gate-art', html: sketch('cake') }),
+        el('p', { text: t('The board is for players 18 and over. One question first: the year you were born. Nothing is saved.') }),
+        el('button', { class: 'btn', type: 'button', 'data-tip': t(handbookText('practice.try')), text: t('Try the board'),
+          onclick: () => { askingAge = true; head('forward'); turnPage(); } }),
+      ]));
+    }
+    const { page, dispose } = practicePage({ calm, tip: (key) => t(handbookText(key)), tryArea, create: () => go('new'), choose: choosePlayer,
+      hasPlayers: store.list().length > 0, adults: store.slow() ? 'seniors' : 'adults' });
+    disposePage = () => { stopBoard(); dispose(); };
+    page.append(freeQuestions().shelf);
+    const at = practiceAt;
+    practiceAt = '';
+    if (at) requestAnimationFrame(() => page.querySelector('#pp-' + at)?.scrollIntoView({ block: 'start' }));
+    return page;
   },
 
   // Who is playing? Every player kept on this device, drawn as what they are: a person, a family animal, or a robot
@@ -3959,7 +4020,7 @@ function render() {
   if (route !== 'who') choosing = false;
   if (route !== 'language') firstRun = false;
   else if (!store.language() && store.creditsSeen()) firstRun = true;
-  if (route !== 'practice') { practiceAllowed = false; practiceRound = null; }
+  if (route !== 'practice') { practiceAllowed = false; practiceRound = null; askingAge = false; }
   if (route === 'pip') {
     youngDoor ||= 'both';
     draft = null; answer = null; welcoming = null;

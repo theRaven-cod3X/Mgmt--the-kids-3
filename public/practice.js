@@ -120,10 +120,11 @@ function element(tag, style, text = '') {
 
 /**
  * @param {HTMLElement} host
- * @param {{choose: () => void, create: () => void, home: () => void}} exits
+ * @param {{choose: () => void, create: () => void, home: () => void} | null} exits null when the board sits
+ *   inside a longer page that has its own heading and ways on (the practice page)
  * @param {PracticeRound} [round] Only reused for a redraw of this same practice page.
  */
-export function mountPractice(host, { choose, create, home }, round = new PracticeRound()) {
+export function mountPractice(host, exits, round = new PracticeRound()) {
   const events = new AbortController();
   const { signal } = events;
   let timer = 0;
@@ -251,7 +252,7 @@ export function mountPractice(host, { choose, create, home }, round = new Practi
   feedback.append(result, counter);
   controls.append(prophecy, choices, runControls, feedback);
   const actions = element('div', 'practice-actions');
-  actions.append(button(t('Choose player'), choose), button(t('New player'), create), button(t('Home'), home));
+  if (exits) actions.append(button(t('Choose player'), exits.choose), button(t('New player'), exits.create), button(t('Home'), exits.home));
 
   function advance() {
     const run = round.run;
@@ -308,7 +309,8 @@ export function mountPractice(host, { choose, create, home }, round = new Practi
   }
 
   advance();
-  section.append(header, picture, controls, actions);
+  if (exits) section.append(header, picture, controls, actions);
+  else { section.classList.add('practice-embedded'); section.append(picture, controls); }
   host.replaceChildren(section);
   return () => {
     window.clearTimeout(timer);

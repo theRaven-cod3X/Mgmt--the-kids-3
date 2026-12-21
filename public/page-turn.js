@@ -54,8 +54,8 @@ export function pageTurns(view, route, allowed) {
     // Opacity alone for a returned scroll position, a form field or a floating control.
     const stationary = view.scrollTop > 0 || page.querySelector('input:focus, textarea:focus, dialog[open]') ||
       (!motion.x && !motion.y);
-    const start = stationary ? { opacity: .76 } :
-      { opacity: .66, transform: `translate(${motion.x}px,${motion.y}px)` };
+    const start = stationary ? { opacity: .5 } :
+      { opacity: .38, transform: `translate(${motion.x * 1.6}px,${motion.y * 1.6}px) scale(.995)` };
     const end = stationary ? { opacity: 1 } : { opacity: 1, transform: 'none' };
     const animation = page.animate([start, end], {
       duration: motion.duration, easing: 'cubic-bezier(.2,.72,.24,1)', id: 'pip-arrival',

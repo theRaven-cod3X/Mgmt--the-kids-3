@@ -95,3 +95,8 @@
 @keyframes sq-appear { from { opacity: 0; transform: translateY(5px); } }
 @keyframes sq-bob { to { transform: translateY(-4px) rotate(4deg); } }
 @keyframes sq-pass { from { transform: scale(.5); } 55% { transform: scale(1.35); } }
+/* Who the questions are for: grown-ups (work and AI) or kids (games and playing fair). */
+.sq-audience { display: flex; justify-content: center; gap: 6px; padding: 4px; margin-inline: auto; border-radius: 999px; background: #0c0c2899; border: 1px solid #8383b8; width: fit-content; }
+.sq-for { font: inherit; font-weight: 750; font-size: .9em; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 0; background: transparent; color: #fff3d3; cursor: pointer; }
+.sq-for[aria-pressed="true"] { background: #fff3d3; color: #18234a; }
+.sq-for:focus-visible { outline: 3px solid #ffd27a; outline-offset: 2px; }
