@@ -1,5 +1,6 @@
 // Labels for Flappy Rocket and the zodiac game (games 13 and 14), copied from Codex's
-// translations on codex/dao-chamber. i18n.js adds them only where it has no wording yet.
+// translations on codex/dao-chamber, and the grouped game home's words (homeWords, at the end).
+// i18n.js adds them only where it has no wording yet.
 /** @type {Record<string, Record<string, string>>} */
 export const extraWords = {
  "cs": {
@@ -1293,5 +1294,146 @@ export const extraWords = {
   "Which animal comes next?": "Haiwan apa pula selepas ini?",
   "Which zodiac animal are you?": "Apakah haiwan zodiak Cina kamu?",
   "Your badge": "Lencana kamu"
+ }
+};
+
+// Words for the grouped game home (21 Dec 2026, the navigation handover). They fill gaps only, like extraWords.
+/** @type {Record<string, Record<string, string>>} */
+export const homeWords = {
+ "cs": {
+  "Draw a world and predict what happens next. Start with a practice round or choose a mini-game.": "Nakresli svět a předpověz, co se stane dál. Začni tréninkovým kolem, nebo si vyber minihru.",
+  "Game home": "Hlavní stránka hry"
+ },
+ "sk": {
+  "Draw a world and predict what happens next. Start with a practice round or choose a mini-game.": "Nakresli svet a predpovedz, čo sa stane ďalej. Začni tréningovým kolom alebo si vyber minihru.",
+  "Game home": "Hlavná stránka hry"
+ },
+ "pl": {
+  "Draw a world and predict what happens next. Start with a practice round or choose a mini-game.": "Narysuj świat i przewidź, co stanie się dalej. Zacznij od rundy treningowej albo wybierz minigrę.",
+  "Game home": "Strona główna gry"
+ },
+ "uk": {
+  "Draw a world and predict what happens next. Start with a practice round or choose a mini-game.": "Намалюй світ і передбач, що станеться далі. Почни з тренувального раунду або обери мінігру.",
+  "Game home": "Головна гри"
+ },
+ "ru": {
+  "Draw a world and predict what happens next. Start with a practice round or choose a mini-game.": "Нарисуй мир и предскажи, что будет дальше. Начни с тренировочного раунда или выбери мини-игру.",
+  "Game home": "Главная игры"
+ },
+ "de": {
+  "Draw a world and predict what happens next. Start with a practice round or choose a mini-game.": "Zeichne eine Welt und sag voraus, was als Nächstes passiert. Beginne mit einer Übungsrunde oder wähle ein Minispiel.",
+  "Game home": "Zur Spielstartseite"
+ },
+ "nl": {
+  "Draw a world and predict what happens next. Start with a practice round or choose a mini-game.": "Teken een wereld en voorspel wat er daarna gebeurt. Begin met een oefenronde of kies een minispel.",
+  "Game home": "Startpagina van het spel"
+ },
+ "da": {
+  "Draw a world and predict what happens next. Start with a practice round or choose a mini-game.": "Tegn en verden, og forudsig, hvad der sker bagefter. Start med en øverunde, eller vælg et minispil.",
+  "Game home": "Spillets forside"
+ },
+ "sv": {
+  "Draw a world and predict what happens next. Start with a practice round or choose a mini-game.": "Rita en värld och förutsäg vad som händer sedan. Börja med en övningsrunda eller välj ett minispel.",
+  "Game home": "Spelets startsida"
+ },
+ "es": {
+  "Draw a world and predict what happens next. Start with a practice round or choose a mini-game.": "Dibuja un mundo y predice qué pasará después. Empieza con una ronda de práctica o elige un minijuego.",
+  "Game home": "Inicio del juego"
+ },
+ "fr": {
+  "Draw a world and predict what happens next. Start with a practice round or choose a mini-game.": "Dessine un monde et prédis ce qui va se passer. Commence par une manche d’entraînement ou choisis un mini-jeu.",
+  "Game home": "Accueil du jeu"
+ },
+ "it": {
+  "Draw a world and predict what happens next. Start with a practice round or choose a mini-game.": "Disegna un mondo e prevedi cosa succederà. Inizia con un round di allenamento o scegli un minigioco.",
+  "Game home": "Pagina iniziale del gioco"
+ },
+ "pt": {
+  "Draw a world and predict what happens next. Start with a practice round or choose a mini-game.": "Desenhe um mundo e preveja o que acontece a seguir. Comece com uma rodada de treino ou escolha um minijogo.",
+  "Game home": "Início do jogo"
+ },
+ "zh": {
+  "Draw a world and predict what happens next. Start with a practice round or choose a mini-game.": "画一个世界，预测接下来会发生什么。先玩一局练习，或者选一个小游戏。",
+  "Game home": "游戏首页"
+ },
+ "ja": {
+  "Draw a world and predict what happens next. Start with a practice round or choose a mini-game.": "世界を描いて、次に何が起こるか予言しよう。練習ラウンドから始めるか、ミニゲームを選ぼう。",
+  "Game home": "ゲームのホーム"
+ },
+ "ar": {
+  "Draw a world and predict what happens next. Start with a practice round or choose a mini-game.": "ارسم عالمًا وتنبّأ بما سيحدث بعد ذلك. ابدأ بجولة تدريب أو اختر لعبة صغيرة.",
+  "Game home": "رئيسية اللعبة"
+ },
+ "he": {
+  "Draw a world and predict what happens next. Start with a practice round or choose a mini-game.": "צייר עולם וחזה מה יקרה אחר כך. התחל בסבב אימון או בחר משחקון.",
+  "Game home": "דף הבית של המשחק"
+ },
+ "vi": {
+  "Draw a world and predict what happens next. Start with a practice round or choose a mini-game.": "Vẽ một thế giới và đoán xem điều gì xảy ra tiếp theo. Bắt đầu bằng một vòng luyện tập hoặc chọn một trò chơi nhỏ.",
+  "Game home": "Trang chủ trò chơi"
+ },
+ "id": {
+  "Draw a world and predict what happens next. Start with a practice round or choose a mini-game.": "Gambarlah sebuah dunia dan ramalkan apa yang terjadi selanjutnya. Mulai dengan babak latihan atau pilih gim mini.",
+  "Game home": "Beranda permainan"
+ },
+ "tr": {
+  "Draw a world and predict what happens next. Start with a practice round or choose a mini-game.": "Bir dünya çiz ve sonra ne olacağını tahmin et. Bir alıştırma turuyla başla ya da bir mini oyun seç.",
+  "Game home": "Oyunun ana sayfası"
+ },
+ "el": {
+  "Draw a world and predict what happens next. Start with a practice round or choose a mini-game.": "Ζωγράφισε έναν κόσμο και πρόβλεψε τι θα γίνει μετά. Ξεκίνα με έναν γύρο εξάσκησης ή διάλεξε ένα μίνι παιχνίδι.",
+  "Game home": "Αρχική του παιχνιδιού"
+ },
+ "ro": {
+  "Draw a world and predict what happens next. Start with a practice round or choose a mini-game.": "Desenează o lume și prezice ce se întâmplă mai departe. Începe cu o rundă de antrenament sau alege un minijoc.",
+  "Game home": "Pagina principală a jocului"
+ },
+ "hu": {
+  "Draw a world and predict what happens next. Start with a practice round or choose a mini-game.": "Rajzolj egy világot, és jósold meg, mi történik ezután. Kezdj egy gyakorlókörrel, vagy válassz egy minijátékot.",
+  "Game home": "A játék kezdőlapja"
+ },
+ "fi": {
+  "Draw a world and predict what happens next. Start with a practice round or choose a mini-game.": "Piirrä maailma ja ennusta, mitä seuraavaksi tapahtuu. Aloita harjoituskierroksella tai valitse minipeli.",
+  "Game home": "Pelin etusivu"
+ },
+ "ko": {
+  "Draw a world and predict what happens next. Start with a practice round or choose a mini-game.": "세상을 그리고 다음에 무슨 일이 일어날지 예측해 보세요. 연습 라운드로 시작하거나 미니게임을 골라 보세요.",
+  "Game home": "게임 홈"
+ },
+ "hi": {
+  "Draw a world and predict what happens next. Start with a practice round or choose a mini-game.": "एक दुनिया बनाओ और बताओ कि आगे क्या होगा। अभ्यास राउंड से शुरू करो या कोई छोटा खेल चुनो।",
+  "Game home": "गेम होम"
+ },
+ "bn": {
+  "Draw a world and predict what happens next. Start with a practice round or choose a mini-game.": "একটি পৃথিবী আঁকুন এবং এরপর কী হবে তা বলুন। একটি অনুশীলন রাউন্ড দিয়ে শুরু করুন বা একটি ছোট খেলা বেছে নিন।",
+  "Game home": "গেমের হোম"
+ },
+ "sw": {
+  "Draw a world and predict what happens next. Start with a practice round or choose a mini-game.": "Chora ulimwengu na utabiri kitakachofuata. Anza na raundi ya mazoezi au chagua mchezo mdogo.",
+  "Game home": "Mwanzo wa mchezo"
+ },
+ "no": {
+  "Draw a world and predict what happens next. Start with a practice round or choose a mini-game.": "Tegn en verden og spå hva som skjer videre. Start med en øvingsrunde eller velg et minispill.",
+  "Game home": "Spillets startside"
+ },
+ "tl": {
+  "Draw a world and predict what happens next. Start with a practice round or choose a mini-game.": "Gumuhit ng mundo at hulaan kung ano ang susunod na mangyayari. Magsimula sa isang practice round o pumili ng mini-game.",
+  "Game home": "Unang pahina ng laro"
+ },
+ "th": {
+  "Draw a world and predict what happens next. Start with a practice round or choose a mini-game.": "วาดโลกหนึ่งใบแล้วทำนายว่าจะเกิดอะไรขึ้นต่อไป เริ่มด้วยรอบฝึกเล่นหรือเลือกมินิเกม",
+  "Game home": "หน้าหลักของเกม"
+ },
+ "fa": {
+  "Draw a world and predict what happens next. Start with a practice round or choose a mini-game.": "یک دنیا بکش و پیش‌بینی کن بعد چه می‌شود. با یک دور تمرینی شروع کن یا یک بازی کوچک انتخاب کن.",
+  "Game home": "خانهٔ بازی"
+ },
+ "ur": {
+  "Draw a world and predict what happens next. Start with a practice round or choose a mini-game.": "ایک دنیا بناؤ اور بتاؤ کہ آگے کیا ہوگا۔ مشق کے راؤنڈ سے شروع کرو یا کوئی چھوٹا کھیل چنو۔",
+  "Game home": "گیم کا مرکزی صفحہ"
+ },
+ "ms": {
+  "Draw a world and predict what happens next. Start with a practice round or choose a mini-game.": "Lukis sebuah dunia dan ramalkan apa yang berlaku seterusnya. Mulakan dengan pusingan latihan atau pilih permainan mini.",
+  "Game home": "Laman utama permainan"
  }
 };

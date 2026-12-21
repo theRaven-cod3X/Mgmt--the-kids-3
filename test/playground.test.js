@@ -61,7 +61,7 @@ const gardenRoad = 'https://raven.malign.me/roadmap.html';
 const workshopRoad = 'https://raven.malign.tech/roadmap.html';
 const mapLinks = {
   ...Object.fromEntries(Object.keys(dedications).map(name => ['crossroads/' + name, [sharedRoad]])),
-  'crossroads/index.html': [sharedRoad, 'https://raven.malign.io/author.html'],
+  'crossroads/index.html': [sharedRoad, 'https://raven.malign.io/author.html', 'https://raven.malign.io/'],
   'crossroads/community.html': [sharedRoad],
   'crossroads/family.html': [sharedRoad],
   'playground/index.html': [sharedRoad],

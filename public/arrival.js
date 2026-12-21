@@ -35,7 +35,7 @@ export function homePanel(actions) {
       el('p', { class: returning ? 'home-again' : 'home-kicker', text: returning ? t('Welcome back') : t('Pip the Bot is coming.') }),
       el('h1', { class: 'title', text: t('PIP the Bot LLM') }),
       el('p', { class: 'tagline', text: t('The Game of Life') }),
-      el('p', { class: 'home-hello', text: t('Draw a world. Predict its future. Can you outsmart {ai}?', { ai: AI_NAME }) }),
+      el('p', { class: 'home-hello', text: t('Draw a world and predict what happens next. Start with a practice round or choose a mini-game.') }),
       start,
     ]),
     el('div', { class: 'home-caption tw:flex tw:flex-wrap tw:items-center' }, [
@@ -49,26 +49,46 @@ export function homePanel(actions) {
   const road = roadmapLink('how');
   road.prepend(mark(icon('route')));
   const slow = large ? '?slow=1' : '';
-  // The seven places of the adults' game, in the order a player meets them. Play starts the same round as the big button.
+  /** @param {string} href @param {Parameters<typeof icon>[0]} picture @param {string} words */
+  const link = (href, picture, words) => el('a', { class: 'how', href }, [mark(icon(picture)), words]);
+  /** One group of the game home: a short heading and its links, in the order a player meets them.
+   * @param {string} id @param {string} heading @param {(HTMLElement | null)[]} items */
+  const group = (id, heading, items) => el('section', { class: 'guide-group', 'aria-labelledby': id }, [
+    el('h2', { class: 'guide-head', id, text: heading }), el('div', { class: 'guide-links' }, items)]);
+  // The adults' game home in five groups (the navigation handover, 21 Dec 2026): Play, My worlds, Community, DAO
+  // and Learn. Play starts the same round as the big button. Profiles and preferences stay in the player menu.
   const guides = el('nav', { class: 'guides', 'aria-label': t('Discover') }, [
-    el('button', { class: 'how', type: 'button', 'data-tip': t(handbookText('start.practice')), onclick: play }, [mark(icon('play')), t('Play')]),
-    el('a', { class: 'how', href: '#practice' }, [mark(icon('compass')), t('Practice')]),
-    el('a', { class: 'how', href: '#games' }, [mark(icon('games')), t('Mini-games')]),
-    el('a', { class: 'how', href: '#gallery' }, [mark(icon('home')), t('My worlds')]),
-    el('a', { class: 'how', href: 'community.html' + slow }, [mark(icon('heart')), t('Community')]),
-    el('a', { class: 'how', href: 'dao.html' + slow }, [mark(icon('letter')), 'DAO']),
-    el('a', { class: 'how', href: '#howto' }, [mark(icon('book')), t('Learn')]),
-  ]);
-  const more = el('nav', { class: 'guides-more', 'aria-label': t('Pip the Bot') }, [
-    el('a', { class: 'how', href: SITES.crossroads + '/music.html#view-' + (large ? 'seniors' : 'adults'), rel: 'noreferrer' }, [mark(icon('note')), t('Music')]),
-    el('a', { class: 'how', href: '#credits' }, [mark(icon('film')), t('Credits')]),
-    el('a', { class: 'how', href: '#friends' }, [mark(icon('heart')), t('Unsung Heroes')]),
-    road,
+    group('home-play', t('Play'), [
+      el('button', { class: 'how go', type: 'button', 'data-tip': t(handbookText('start.practice')), onclick: play }, [mark(icon('play')), t('Play')]),
+      link('#practice', 'compass', t('Practice')),
+      link('#games', 'games', t('Mini-games')),
+    ]),
+    group('home-worlds', t('My worlds'), [
+      link('#gallery', 'home', t('Gallery')),
+      link('#stations', 'route', t('Pip’s twelve stations')),
+    ]),
+    group('home-community', t('Community'), [
+      link('community.html' + slow, 'heart', t('The community')),
+      link('forum.html' + slow, 'letter', t('Forum')),
+      link('wiki.html' + slow, 'book', 'Wiki'),
+    ]),
+    group('home-dao', 'DAO', [
+      link('dao.html' + slow, 'compass', t('Guide')),
+      link('dao.html' + slow + '#senate', 'heart', t('Senate')),
+      link('dao.html' + slow + '#wallet', 'letter', t('Wallet')),
+    ]),
+    group('home-learn', t('Learn'), [
+      link('#howto', 'book', t('How to play')),
+      el('a', { class: 'how', href: SITES.crossroads + '/music.html#view-' + (large ? 'seniors' : 'adults'), rel: 'noreferrer' }, [mark(icon('note')), t('Music')]),
+      link('#credits', 'film', t('Credits')),
+      link('#friends', 'heart', t('Unsung Heroes')),
+      road,
+    ]),
   ]);
   const steps = [['draw', t('Draw on the small square')], ['wake', t('Wake it up')],
     ['prophecy', t('Make your prophecy')], ['watch', t('Watching it play out')]];
   const howto = el('section', { class: 'howto', 'aria-labelledby': 'howto-title' }, [
-    guides, more,
+    guides,
     el('h2', { id: 'howto-title' }, el('a', { href: '#howto', text: t('How to play') })),
     el('ol', { class: 'howto-steps' }, steps.map(([art, words], i) => el('li', {}, [
       el('span', { class: 'howto-no', 'aria-hidden': 'true', text: String(i + 1) }),
