@@ -48,13 +48,37 @@ export function createGardenBoard({ canvas, status, onTap }) {
   };
   const say = () => { status.textContent = `Row ${Math.floor(at / size) + 1}, square ${(at % size) + 1}: ${cells[at] ? `alive, ${COLOUR_NAMES[cells[at] - 1]}` : 'empty'}`; };
 
-  canvas.addEventListener('pointerdown', (event) => {
+  /** The square under a pointer, or -1. @param {PointerEvent} event */
+  const squareAt = (event) => {
     const box = canvas.getBoundingClientRect();
     const x = Math.floor(((event.clientX - box.left) / box.width) * size), y = Math.floor(((event.clientY - box.top) / box.height) * size);
-    if (x < 0 || y < 0 || x >= size || y >= size) return;
-    at = y * size + x;
+    return x < 0 || y < 0 || x >= size || y >= size ? -1 : y * size + x;
+  };
+  // Tap a square to plant or clear it; keep the finger down and drag to do the same to every square it crosses.
+  // A second finger stops drawing, so two fingers can still zoom the page.
+  /** @type {{ id: number, alive: boolean, last: number } | null} */
+  let stroke = null;
+  canvas.addEventListener('pointerdown', (event) => {
+    const i = squareAt(event);
+    if (i < 0) return;
+    if (stroke) { stroke = null; return; }
+    at = i;
+    stroke = { id: event.pointerId, alive: !!cells[i], last: i };
     onTap(at);
   });
+  canvas.addEventListener('pointermove', (event) => {
+    if (!stroke || event.pointerId !== stroke.id) return;
+    const i = squareAt(event);
+    if (i < 0 || i === stroke.last) return;
+    stroke.last = i;
+    if (!!cells[i] !== stroke.alive) return; // already the way this stroke makes it
+    at = i;
+    onTap(at);
+  });
+  const lift = () => { stroke = null; };
+  canvas.addEventListener('pointerup', lift);
+  canvas.addEventListener('pointercancel', lift);
+  canvas.addEventListener('pointerleave', (event) => { if (event.pointerType === 'mouse') lift(); });
   canvas.addEventListener('keydown', (event) => {
     const move = /** @type {Record<string, [number, number]>} */ ({ ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowDown: [0, 1], ArrowUp: [0, -1] })[event.key];
     if (move) {

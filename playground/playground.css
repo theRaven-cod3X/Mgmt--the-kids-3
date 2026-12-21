@@ -266,6 +266,8 @@ h1 { font-size: clamp(28px, 7vw, 40px); }
 .talk-other { margin-top: 10px; color: var(--soft); }
 /* Pip's growing world (kids.html, world.js): one canvas that doubles each step, the friends taking turns, the worlds kept on this device */
 .world { display: block; width: 100%; max-width: 520px; aspect-ratio: 1; height: auto; margin-top: 12px; border: 3px solid var(--line); border-radius: 10px; background: var(--paper); touch-action: manipulation; cursor: pointer; }
+/* The garden: one finger draws (drag to plant a line), two fingers still zoom the page (garden-board.js). */
+.kids canvas#board { touch-action: pinch-zoom; }
 .world:focus-visible { outline: 3px solid var(--sea); outline-offset: 3px; }
 .progress { margin-top: 8px; font-weight: 800; color: var(--soft); font-variant-numeric: tabular-nums; }
 .btn[hidden] { display: none; }

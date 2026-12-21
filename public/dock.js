@@ -65,7 +65,7 @@ export function drawDock(dock, { route, playRoute, openMenu, tip, adults }) {
   menu.setAttribute('aria-expanded', 'false');
   dock.replaceChildren(
     link('#home', 'home', t('Home'), ['home']),
-    link('#' + playRoute, 'play', t('Play'), ['play', 'practice']),
+    link('#' + playRoute, 'play', t('Play'), ['play', 'who']),
     games,
     link('#gallery', 'gallery', t('Gallery'), ['gallery']),
     menu,
@@ -123,7 +123,6 @@ export function openGamesSheet({ tip, playRoute, adults, opener }) {
   };
   const lifeArt = gameBadge('life');
   row(lifeArt, t('The Game of Life'), t('Draw two patterns. Will life continue?'), 'dock.play', '#' + playRoute);
-  row(gameBadge('life'), t('Practice') + ' · ' + t('How to play'), t('A short film, then try the board. Nothing is saved.'), 'dock.practice', '#practice');
   /** @type {Record<string, string>} */
   const rules = { ...gameRules(), ...arcadeRules() };
   for (const game of allGames()) {
