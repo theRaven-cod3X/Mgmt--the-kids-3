@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Pip’s shop</title>
-<meta name="description" content="Pick your place in Pip’s shop. Draw an idea or explore the books.">
+<meta name="description" content="Pip’s Shop: a place for imagination, postcards and books. Draw an idea, make a postcard, or explore the books.">
 <meta name="author" content="R.P.T.P">
 <meta name="theme-color" content="#F4F1E6">
 <link rel="stylesheet" href="playground.css">
@@ -16,16 +16,17 @@
 <main class="page">
   <header class="top">
     <div class="pip" id="pip"></div>
-    <h1>Pip’s shop</h1>
+    <h1>Pip’s Shop</h1>
   </header>
   <p class="vn-note">Pip the Bot is coming.</p>
   <p class="season" id="season"></p>
-  <p class="says" id="says">Who’s visiting today?</p>
-  <ul class="place-cards">
-    <li><a class="place-card" href="https://shop.malign.me/ideas.html" data-tip="Draw an idea in the kids’ shop."><span class="place-emoji" aria-hidden="true">🌱</span><b>Kids · under 13</b><small>Draw an idea and add a sticker.</small></a></li>
-    <li><a class="place-card" href="https://shop.malign.tech/ideas.html" data-tip="Make a postcard in the teens’ shop."><span class="place-emoji" aria-hidden="true">🔧</span><b>Teens · 13 to 17</b><small>Make a postcard on this device.</small></a></li>
-    <li><a class="place-card" href="https://malign.io/#adults-shop" data-tip="Choose the adults’ path on Mars to reach the books."><span class="place-emoji" aria-hidden="true">📚</span><b>Adults · 18 and over</b><small>Visit the bookshop through Mars.</small></a></li>
-    <li><a class="place-card" href="https://malign.io/#seniors-shop" data-tip="Choose the seniors’ path on Mars to reach the books."><span class="place-emoji" aria-hidden="true">🫖</span><b>Seniors</b><small>Visit the bookshop through Mars.</small></a></li>
+  <p class="lead shop-lead">A place for imagination, postcards and books.</p>
+  <p class="says" id="says">Choose your activity.</p>
+  <ul class="place-cards activity-cards">
+    <li><a class="place-card activity-card" href="https://shop.malign.me/ideas.html" data-tip="Draw an idea in the kids’ shop."><span class="activity-art art-idea" aria-hidden="true"><span>✏️</span><span>⭐</span></span><b>Draw an idea</b><small>Draw what Pip should know, and add a sticker. It stays on this device.</small><span class="activity-who">Kids · under 13</span></a></li>
+    <li><a class="place-card activity-card" href="https://shop.malign.tech/ideas.html" data-tip="Make a postcard in the teens’ shop."><span class="activity-art art-card" aria-hidden="true"><span>💌</span><span>🔧</span></span><b>Make a postcard</b><small>Design a postcard for Pip on this device. Nothing is sent.</small><span class="activity-who">Teens · 13 to 17</span></a></li>
+    <li><a class="place-card activity-card" href="https://malign.io/#adults-shop" data-tip="Choose the adults’ path on Mars to reach the books."><span class="activity-art art-books" aria-hidden="true"><span>📚</span><span>🔴</span></span><b>Explore the books</b><small>The bookshop: editions, descriptions and how to read them. Reached through Mars.</small><span class="activity-who">Adults · 18 and over</span></a></li>
+    <li><a class="place-card activity-card" href="https://malign.io/#seniors-shop" data-tip="Choose the seniors’ path on Mars to reach the books."><span class="activity-art art-tea" aria-hidden="true"><span>📖</span><span>🫖</span></span><b>Read at your pace</b><small>The same books, bigger and slower. Reached through Mars.</small><span class="activity-who">Seniors</span></a></li>
   </ul>
   <nav class="map" aria-label="Pip's places">
     <a href="https://malign.io">Mars</a>

@@ -9,6 +9,7 @@ import { seasonLine, yearOf } from './season.js';
 import { mountHelp } from './pip-help.js';
 import { STAGES, LAST, MAX_PLAYERS, newWorld, tick, grow, mosaic, plant, scatter, canRun, population, toPaper, fromPaper } from './world.js';
 import { keptWorlds, keepWorld, forgetWorld } from './garden-saves.js';
+import { GARDEN_DEMO, cellsFrom, nextGeneration, miniBoard } from './welcome.js';
 /** @typedef {ReturnType<typeof newWorld>} World a world, as world.js makes it */
 import { createGardenBoard, COLOURS, COLOUR_NAMES } from './garden-board.js';
 
@@ -192,7 +193,31 @@ seeds.forEach((animal, i) => {
     show();
   });
   $('seeds').append(b);
+  // The opening offers the first four seeds (this year's animal first). Each is the same seed as on the sheet.
+  if (i < 4) {
+    const quick = document.createElement('button');
+    quick.type = 'button'; quick.className = 'seed quick-seed';
+    quick.dataset.tip = `Plant the ${animal.name}`;
+    quick.setAttribute('aria-label', b.getAttribute('aria-label') || animal.name);
+    quick.innerHTML = animalSvg(animal.rows, 'seed-cells');
+    quick.append(Object.assign(document.createElement('span'), { className: 'seed-emoji', textContent: animal.emoji }));
+    quick.addEventListener('click', () => {
+      b.click();
+      $('board').scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    });
+    $('quick-seeds').append(quick);
+  }
 });
+
+// The little demonstration in the opening: three seeds, then a square of four that stays, then a wider world.
+{
+  const planted = cellsFrom(GARDEN_DEMO), woke = nextGeneration(planted, 5);
+  const wide = new Uint8Array(49);
+  woke.forEach((alive, i) => { if (alive) wide[(Math.floor(i / 5) + 1) * 7 + (i % 5) + 1] = 1; });
+  $('demo-plant').replaceWith(miniBoard(planted, 5, 'demo-plant'));
+  $('demo-wake').replaceWith(miniBoard(woke, 5, 'demo-wake'));
+  $('demo-grow').replaceWith(miniBoard(wide, 7, 'demo-grow'));
+}
 
 // ---------- the garden's sticker sheet: it belongs to the world ----------
 const sheet = $('stickers');

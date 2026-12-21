@@ -286,3 +286,15 @@ button { cursor: pointer; font: inherit; }
   #crew-panel .path { padding-block:4px; }
   .work-order { gap:.3rem; }
 }
+
+/* Pip's Universe: the welcome, then five groups of places (Discover, Play, Heart and Soul, Meet Pip, Our journey). */
+.words .kicker { margin:0 0 .2rem; color:var(--soft); font-size:clamp(.84rem,1.2vw,1rem); letter-spacing:.02em; }
+.words .hello { max-width:36rem; margin:.45rem auto 0; color:#FFE9B0; font:500 clamp(1.05rem,1.7vw,1.35rem)/1.25 var(--display); text-wrap:balance; }
+.universe { width:min(72rem,100% - var(--side)*2); justify-self:center; margin:clamp(14px,3dvh,36px) 0 0; grid-template-columns:1fr; gap:12px; }
+@media (min-width:640px) { .universe { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (min-width:1024px) { .universe { grid-template-columns:repeat(5,minmax(0,1fr)); } }
+.universe section { display:flex; flex-direction:column; gap:2px; padding:12px 14px; border:1.5px solid #2E4478; border-radius:18px; background:#14204A; }
+.universe h2 { margin:0 0 4px; color:var(--gold); font:600 1.08rem/1.2 var(--display); }
+.universe a { display:flex; align-items:center; min-height:44px; color:#E1E9FD; text-underline-offset:3px; font-size:.95rem; }
+.universe a:hover, .universe a:focus-visible { color:var(--gold); }
+.universe .family-link { color:#FFB3C1; }

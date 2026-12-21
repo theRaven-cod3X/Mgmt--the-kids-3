@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Pip on Mars · PIP the Bot LLM</title>
-<meta name="description" content="Help Pip the Bot build a rocket on Mars. Pick a flight to Earth for kids, teenagers, adults or seniors.">
+<title>Pip’s Universe · PIP the Bot LLM</title>
+<meta name="description" content="Hello, Earth! I’m Pip. Choose where we land: a garden for kids, a workshop for teenagers, games for adults and seniors. Or help Pip build his rocket on Mars and fly there.">
 <meta name="author" content="R.P.T.P">
 <meta name="theme-color" content="#0F1B3D">
 <meta name="referrer" content="no-referrer">
@@ -17,7 +17,9 @@
 <body>
 <main class="sky tw:relative tw:grid tw:grid-cols-1" id="sky">
   <header class="words" id="words">
-    <h1>Pip the Bot is coming.</h1>
+    <p class="kicker">Pip the Bot is coming.</p>
+    <h1>Pip’s Universe</h1>
+    <p class="hello" id="hello">Hello, Earth! I’m Pip. Choose where we land, or help me fly there.</p>
     <ol class="journey tw:flex tw:items-center tw:justify-center" aria-label="Mars to Earth">
       <li aria-current="step"><b>1</b> Build</li>
       <li><b>2</b> Crew</li>
@@ -182,13 +184,13 @@
     <button class="text-action" type="button" id="skip-build">Skip build and choose an age →</button>
   </section>
   <section class="crew tw:relative tw:justify-self-center tw:min-w-0" id="crew-panel" aria-labelledby="crew-title" hidden>
-    <h2 class="ask" id="crew-title" tabindex="-1">Who’s flying with Pip?</h2>
+    <h2 class="ask" id="crew-title" tabindex="-1">Where shall we land?</h2>
     <div class="tools tw:flex tw:flex-wrap tw:items-center tw:justify-center tw:gap-2 tw:sm:gap-4">
       <button type="button" class="play" id="play" aria-pressed="true" aria-label="Play Flappy Rocket Bird or fly straight there" aria-describedby="hint">
         <span class="switch" aria-hidden="true"></span><span id="mode-label">Play Flappy Rocket Bird</span>
       </button>
       <span class="spoken" id="hint">Turn off to go directly to your destination. Choose your age to take off.</span>
-      <button class="text-action" id="rebuild" type="button">Build again</button>
+      <button class="text-action" id="rebuild" type="button" data-tip="Build Pip’s rocket on Mars first. The flight stays optional.">Help Pip build his rocket</button>
     </div>
     <nav class="paths tw:grid tw:grid-cols-2 tw:lg:grid-cols-4 tw:gap-3 tw:sm:gap-4 tw:lg:gap-5" id="paths" aria-label="Flight paths to Earth"></nav>
   </section>
@@ -197,14 +199,35 @@
     <button type="button" id="cancel">Change crew</button>
     <a id="skip">Skip flight</a>
   </div>
+  <nav class="universe tw:grid" id="universe" aria-label="Pip’s Universe">
+    <section aria-labelledby="u-discover"><h2 id="u-discover"><span aria-hidden="true">🔴</span> Discover</h2>
+      <a href="#crew" data-tip="Choose where Pip lands on Earth">Choose your destination</a>
+      <a href="map.html" data-tip="Every one of Pip’s places on one map">Pip’s map</a>
+      <a href="#build" data-tip="Mars, the launch pad and the Nikolai Tesla">Mars and the launch pad</a>
+    </section>
+    <section aria-labelledby="u-play"><h2 id="u-play"><span aria-hidden="true">🚀</span> Play</h2>
+      <a href="#build" data-tip="Build the rocket, then fly with Flappy Rocket Bird">Rocket building and Flappy Rocket Bird</a>
+      <a class="family-link" href="family.html" data-tip="Play Balanced Family">♥ Balanced Family</a>
+      <a href="roadmap.html#next-title" data-tip="Guess which zodiac animal comes next">Which animal comes next?</a>
+    </section>
+    <section aria-labelledby="u-heart"><h2 id="u-heart"><span aria-hidden="true">❤</span> Heart and Soul</h2>
+      <a href="music.html" data-tip="Music, Pip’s tunes and the rhythm game">Music</a>
+      <a href="music.html#signal" data-tip="Predict the pattern, then tap the heart">Pip’s signal from Mars</a>
+      <a href="artists.html" data-tip="Dedications to the artists the maker listens to">To the artists</a>
+    </section>
+    <section aria-labelledby="u-meet"><h2 id="u-meet"><span aria-hidden="true">👋</span> Meet Pip</h2>
+      <a href="heroes.html" data-tip="The heroes Pip’s journey is dedicated to">Unsung Heroes</a>
+      <a href="muses.html" data-tip="Why each muse inspires the game">The muses</a>
+      <a href="https://raven.malign.io/author.html" data-raven-letter rel="noreferrer" data-tip="A letter from the Raven, the author">The Raven’s letter</a>
+    </section>
+    <section aria-labelledby="u-journey"><h2 id="u-journey"><span aria-hidden="true">✨</span> Our journey</h2>
+      <a href="roadmap.html" data-tip="Pip’s twelve stations, drawn">Pip’s journey</a>
+      <a href="https://raven.malign.io/roadmap.html" data-raven-roadmap rel="noreferrer" data-tip="The roadmap in detail">Roadmap</a>
+      <a href="community.html" data-tip="How the community shapes Pip">Community</a>
+      <a href="https://malign.shop" data-tip="Postcards, ideas and books">Pip's shop</a>
+    </section>
+  </nav>
   <footer class="foot">
-    <a href="roadmap.html">Pip’s journey</a>
-    <a href="https://raven.malign.io/roadmap.html" data-raven-roadmap rel="noreferrer">Roadmap</a>
-    <a href="community.html">Community</a>
-    <a href="https://malign.shop">Pip's shop</a>
-    <a href="music.html">Music</a>
-    <a href="heroes.html">Unsung Heroes</a>
-    <a class="family-link" href="family.html">♥ Balanced Family</a>
     <p class="season" id="season"></p>
     <span class="sign"><img class="wolf" src="wolf.svg" width="28" height="28" alt="A wolf’s head drawn in square cells, R.P.T.P’s mark"> R.P.T.P 🙏❤️</span>
   </footer>
