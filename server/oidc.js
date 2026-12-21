@@ -124,7 +124,13 @@ export function createOidc({ issuer, clients, privateKeyPem, secret, fromRequest
       const c = clientOf(body.client_id), redirect = String(body.redirect_uri || '');
       if (!c || !c.redirects.includes(redirect) || body.response_type !== 'code' || !String(body.scope || '').split(' ').includes('openid')) { send(res, 400, { error: 'This sign-in request is not one the game accepts.' }); return true; }
       if (parts[2] === 'preview') { send(res, 200, { alias: aliasFor(c.id, me.account.id) }); return true; }
-      const challenge = typeof body.code_challenge === 'string' && /^[A-Za-z0-9_-]{43,128}$/.test(body.code_challenge) && body.code_challenge_method === 'S256' ? body.code_challenge : null;
+      // An S256 challenge is always 43 characters. A half-sent or unsupported challenge is refused, never dropped.
+      const challenge = typeof body.code_challenge === 'string' && /^[A-Za-z0-9_-]{43}$/.test(body.code_challenge) &&
+        body.code_challenge_method === 'S256' ? body.code_challenge : null;
+      if (!challenge && (Object.hasOwn(body, 'code_challenge') || Object.hasOwn(body, 'code_challenge_method'))) {
+        send(res, 400, { error: 'Invalid authorization challenge.' });
+        return true;
+      }
       if (codes.size >= 10_000) codes.delete(/** @type {string} */ (codes.keys().next().value));
       const code = randomBytes(24).toString('base64url');
       codes.set(code, { accountId: me.account.id, clientId: c.id, redirectUri: redirect, nonce: typeof body.nonce === 'string' ? body.nonce.slice(0, 200) : null, challenge, showDao: body.show_dao === true, expires: now().getTime() + CODE_MS,
@@ -153,7 +159,7 @@ export function createOidc({ issuer, clients, privateKeyPem, secret, fromRequest
       const entry = codes.get(String(form.get('code') || ''));
       codes.delete(String(form.get('code') || ''));
       const verifier = form.get('code_verifier');
-      const pkce = !entry || !entry.challenge || (!!verifier && createHash('sha256').update(verifier).digest('base64url') === entry.challenge);
+      const pkce = !entry || !entry.challenge || (!!verifier && /^[A-Za-z0-9._~-]{43,128}$/.test(verifier) && createHash('sha256').update(verifier).digest('base64url') === entry.challenge);
       if (form.get('grant_type') !== 'authorization_code' || !entry || entry.expires < now().getTime() || entry.clientId !== c.id || entry.redirectUri !== form.get('redirect_uri') || !pkce) {
         send(res, 400, { error: 'invalid_grant' });
         return true;

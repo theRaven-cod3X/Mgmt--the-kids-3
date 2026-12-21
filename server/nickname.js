@@ -2,7 +2,7 @@
 // Only nicknames that will be shown to others (a public profile, a DAO name) are sent here. Nothing is stored:
 // a passing name gets a signed approval that the browser sends back with the games it shares.
 import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
-import { checkNickname, cleanNickname, suggestNickname } from '../public/nickname.js';
+import { checkNickname, safeNickname, suggestNickname } from '../public/nickname.js';
 import { createOpenAiCall } from './openai.js';
 
 /** @typedef {{ ok: boolean, suggestion: string | null }} AiVerdict */
@@ -15,7 +15,7 @@ export function nicknamePrompt(name) {
       'You check player nicknames for PIP the Bot LLM, a friendly online game for players aged 18 and over.',
       'A nickname is not OK if, in any language or spelling, even disguised with numbers, symbols, spaces or accents, it is rude, insulting,',
       'sexual, hateful, a slur, violent, about drugs or self-harm, or pretends to be the game, its characters or its staff (Beep, Pip, admin, moderator, support).',
-      'Made-up words, random letters and numbers, and ordinary names are OK.',
+      'Reject contact details and apparent real full names. Accept friendly invented aliases and random letters and numbers.',
       'Reply with JSON only: {"ok": true}, or {"ok": false, "suggestion": "<one friendly nickname of at most 20 characters, in the same language and spirit>"}.',
     ].join(' ') },
     { role: 'user', content: JSON.stringify({ nickname: name }) },
@@ -80,8 +80,8 @@ export function createNicknameGate({ ai = null, secret = process.env.NICKNAME_SE
     // The approved name, or null.
     /** @param {unknown} text @param {unknown} token @returns {string | null} */
     approved(text, token) {
-      const name = cleanNickname(text);
-      if (!name || typeof token !== 'string' || !checkNickname(name).ok) return null;
+      const name = safeNickname(text);
+      if (!name || typeof token !== 'string') return null;
       const expected = Buffer.from(sign(name)), given = Buffer.from(token);
       return given.length === expected.length && timingSafeEqual(given, expected) ? name : null;
     },

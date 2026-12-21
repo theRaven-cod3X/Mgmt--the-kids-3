@@ -144,6 +144,11 @@ test('the forum and the wiki sign in through the game: a code, a signed ID token
     assert.deepEqual(Object.keys(preview), ['alias'], 'preview offers no authorization, contact or membership information');
     assert.match(preview.alias, /^Forum[0-9a-f]{15}$/);
     const verifier = randomBytes(32).toString('base64url'), challenge = createHash('sha256').update(verifier).digest('base64url');
+    assert.equal((await t.call('POST', '/oidc/authorize', ask(FORUM, { ageGroup: '16-17' }), player.session)).status, 403);
+    for (const change of [{ code_challenge: challenge }, { code_challenge_method: 'S256' },
+      { code_challenge: challenge, code_challenge_method: 'plain' }, { code_challenge: challenge + '0', code_challenge_method: 'S256' }]) {
+      assert.equal((await t.call('POST', '/oidc/authorize', ask(FORUM, change), player.session)).status, 400);
+    }
     const a = await t.call('POST', '/oidc/authorize', ask(FORUM, { code_challenge: challenge, code_challenge_method: 'S256' }), player.session);
     const back = new URL(a.body.redirect);
     assert.equal(back.origin + back.pathname, FORUM.redirects[0]);

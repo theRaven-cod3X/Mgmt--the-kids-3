@@ -3,6 +3,8 @@
 // a password (MetaMask is not on phones). Then the game hands out a code that works once, for two minutes, and only for
 // the app that opened this page (it holds the secret behind the challenge in the address). The green button takes the
 // player back into the app with it. A session made here is ended as soon as the code is out.
+import { safeNickname } from './nickname.js';
+import { handleFor } from './handle.js';
 import { api } from './api.js';
 import { googleButton, firebaseCredential } from './security.js';
 import { store } from './store.js';
@@ -66,7 +68,7 @@ function signInOptions() {
     const row = h('div', { class: 'office-row' });
     row.append(h('button', { class: 'btn', type: 'button', text: 'Choose player', onclick: () => {
       row.replaceChildren(...store.list().filter(reusableSession).map((p) =>
-        h('button', { class: 'btn', type: 'button', text: p.name || 'Player', onclick: () => choose(p) })));
+        h('button', { class: 'btn', type: 'button', text: safeNickname(p.name) || handleFor(p.tag), onclick: () => choose(p) })));
       row.querySelector('button')?.focus();
     } }));
     parts.push(row);
@@ -130,7 +132,7 @@ function passwordForm() {
     await finish(r, true);
   };
   return h('details', { class: 'account-password' }, [h('summary', { text: 'A name and a password, with no e-mail' }),
-    h('label', { for: 'app-name', text: 'Name' }), name, h('label', { for: 'app-password', text: 'Password' }), password,
+    h('label', { for: 'app-name', text: 'Username' }), name, h('label', { for: 'app-password', text: 'Password' }), password,
     h('div', { class: 'office-row' }, [
       h('button', { class: 'btn primary', type: 'button', text: 'Sign in', onclick: () => run(() => api.signInWithPassword(typed(), password.value, false, human)) }),
       h('button', { class: 'btn', type: 'button', text: 'Make an account', onclick: () => run(() => api.signInWithPassword(typed(), password.value, true, human)) })]),
@@ -145,7 +147,7 @@ function choose(p) {
   if (!store.list().includes(p) || !reusableSession(p)) return main();
   const input = /** @type {HTMLInputElement} */ (h('input', { type: 'password', inputmode: 'numeric', maxlength: '4', autocomplete: 'off', 'aria-label': 'PIN' }));
   const note = h('p', { class: 'office-note', role: 'status' });
-  card.replaceChildren(h('h2', { text: `Hi ${p.name || 'Player'}, your PIN` }), input, note,
+  card.replaceChildren(h('h2', { text: `Hi ${safeNickname(p.name) || handleFor(p.tag)}, your PIN` }), input, note,
     h('p', { class: 'office-row' }, [h('button', { class: 'btn primary', type: 'button', text: 'Continue', onclick: async () => {
       const r = await store.checkPin(p, input.value);
       if (!input.isConnected || !reusableSession(p)) return;
