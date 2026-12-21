@@ -271,6 +271,12 @@
     flex-basis: 4rem; min-inline-size: min-content; padding: .14rem .25rem; gap: 0 .36rem;
   }
   .jury.revealed .jury-answer .jury-decision { flex-grow: 2; }
+  /* Long titles (Greek) must not break inside a word beside the stars: let the stars wrap instead. */
+  /* The title gets the full column so long words (Greek) stay whole. The stars repeat
+     the written score, so they follow the practice warning instead of pushing it below the bar. */
+  .jury.revealed header { display: contents; }
+  .jury.revealed .jury-stars { order: 1; justify-self: start; }
+  .jury.revealed .jury-grid > figure { order: 1; }
 }
 @media (max-width: 760px), (max-height: 360px) {
   /* The top bar already names the jury. Keep the step and the appeal question. */
