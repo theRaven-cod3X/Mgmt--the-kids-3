@@ -25,13 +25,13 @@ async function run() {
     const page = context.pages()[0], browser = await context.browser().newBrowserCDPSession();
     const inspector = await context.newCDPSession(page);
     await page.goto(manifestId);
-    await page.locator('.film-top').waitFor();
+    // The game comes first: Home with its short guide, no film or language screen.
+    await page.locator('#tour-title:focus').waitFor();
     await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
     assert.deepEqual((await inspector.send('Page.getAppManifest')).errors, []);
     assert.deepEqual((await inspector.send('Page.getInstallabilityErrors')).installabilityErrors, []);
-    await page.locator('.film-exit').click();
-    await page.locator('#view .person[lang="en"]').first().click();
-    await page.locator('.home-replay').waitFor();
+    await page.keyboard.press('Escape');
+    await page.locator('.view-home').waitFor();
     await browser.send('PWA.install', { manifestId, installUrlOrBundleUrl: manifestId });
     // Chromium's automation API can install in browser mode. Choose a separate app window explicitly.
     await browser.send('PWA.changeAppUserSettings', { manifestId, displayMode: 'standalone' });

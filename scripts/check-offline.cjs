@@ -119,17 +119,15 @@ async function run() {
       await firstCell.click();
       await page.locator('.practice-choices button').first().click();
       const selected = await firstCell.getAttribute('aria-pressed');
-      await page.locator('.gear').click();
-      await page.locator('#nav .lang-menu summary').click();
-      await page.locator('#nav .lang-list a[href="#language"]').click();
+      await page.locator('.top .user .lang-menu summary').click();
+      await page.locator('.top .user .lang-list a[href="#language"]').click();
       await page.locator('.language-overlay [data-group="Slavic"]').click();
       await page.locator('.language-overlay [data-language="sk"]').click();
       assert.equal(new URL(page.url()).hash, '#practice');
       assert.equal(await firstCell.getAttribute('aria-pressed'), selected);
       assert.equal(await page.locator('.practice-choices button').first().getAttribute('aria-pressed'), 'true');
-      await page.locator('.gear').click();
-      await page.locator('#nav .lang-menu summary').click();
-      await page.locator('#nav .lang-list button[lang="en"]').click();
+      await page.locator('.top .user .lang-menu summary').click();
+      await page.locator('.top .user .lang-list button[lang="en"]').click();
       assert.equal(await page.locator('.practice-play').isEnabled(), true);
       await page.evaluate(() => localStorage.removeItem('gol.lang'));
       const refused = await page.evaluate(async () => {
@@ -156,8 +154,6 @@ async function run() {
       await page.goto(base + '/forum.html?slow=1#seniors');
       await page.locator('html.slow.calm').waitFor({ state: 'attached' });
       await page.goto(base + '/?slow=1#home');
-      await page.locator('.film-exit').click();
-      await page.locator('#view .person[lang="en"]').first().click();
       await page.locator('.view-home').waitFor();
       await page.locator('html.slow.device-offline').waitFor({ state: 'attached' });
       await page.locator('.tour-row .quiet').click();

@@ -4,14 +4,10 @@ const { existsSync } = require('node:fs');
 const { chromium } = require('playwright');
 
 async function arrival(page, base) {
+  // The game comes first: Home's guide points at Play, with no film and no language screen in front of it.
   await page.goto(base);
-  assert.equal(await page.locator('#intro .film-sound').getAttribute('aria-pressed'), 'false');
-  assert.equal(await page.locator('.film-steps .film-step').count(), 5);
-  assert.equal(await page.locator('.film-steps .now').count(), 1);
-  assert.equal(await page.locator('.film-next').getAttribute('aria-description'), 'Pip the Bot is coming.');
-  await page.locator('#intro .film-exit').click();
-  await page.locator('.first-language .language-continue').click();
   await page.locator('#tour-title:focus').waitFor();
+  assert.equal(await page.locator('#intro:not([hidden]), .first-language').count(), 0);
   // In calm mode the very first measurement must use Home's padding, even
   // if the language screen was narrower a frame earlier.
   const play = await page.locator('.home-sky .btn.go').boundingBox();
@@ -22,6 +18,14 @@ async function arrival(page, base) {
   assert.equal(await page.locator('.guides a[href]').count(), 15);
   assert.deepEqual(await page.locator('.guides .guide-head').allTextContents(), ['Play', 'My worlds', 'Community', 'DAO', 'Learn']);
   await page.keyboard.press('Escape');
+  // The opening film waits one press away on Home.
+  await page.getByRole('button', { name: 'Opening film', exact: true }).click();
+  assert.equal(await page.locator('#intro .film-sound').getAttribute('aria-pressed'), 'false');
+  assert.equal(await page.locator('.film-steps .film-step').count(), 5);
+  assert.equal(await page.locator('.film-steps .now').count(), 1);
+  assert.equal(await page.locator('.film-next').getAttribute('aria-description'), 'Pip the Bot is coming.');
+  await page.locator('#intro .film-exit').click();
+  await page.locator('#intro').waitFor({ state: 'hidden' });
   await page.locator('.home-tour').click();
   const { width, height } = page.viewportSize();
   for (let i = 1; i <= 4; i++) {

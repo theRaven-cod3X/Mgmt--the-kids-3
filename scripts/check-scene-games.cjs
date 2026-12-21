@@ -13,6 +13,12 @@ const modal = 'dialog.scene-game[open]';
 async function films(page, base) {
   for (const kind of ['opening', 'credits', 'finale']) {
     await page.goto(base + (kind === 'opening' ? '' : '#' + kind));
+    if (kind === 'opening') {
+      // The game comes first; the opening film is one press away on Home.
+      await page.locator('#tour-title:focus').waitFor();
+      await page.keyboard.press('Escape');
+      await page.getByRole('button', { name: 'Opening film', exact: true }).click();
+    }
     const play = page.locator('.film-game'), next = page.locator('.film-next');
     await play.waitFor();
     const chapters = await page.evaluate(async kind => (await import('./film.js')).chapters(kind), kind);
@@ -43,7 +49,8 @@ async function films(page, base) {
         await next.click();
       }
     }
-    await page.locator(kind === 'opening' ? '.first-language' : '.view-friends').waitFor();
+    await page.locator(kind === 'opening' ? '.view-home' : '.view-friends').waitFor();
+    if (kind === 'opening') assert.equal(await page.locator('#intro:not([hidden]), .first-language').count(), 0);
   }
 }
 

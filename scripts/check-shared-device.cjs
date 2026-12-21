@@ -133,33 +133,30 @@ async function check(browser) {
     });
     await view.getByText('Paused', { exact: true }).waitFor();
     const before = await page.evaluate(async () => (await import('./store.js')).store.current().games.length);
-    await page.locator('.gear').click();
-    await page.locator('#nav .lang-menu summary').click();
-    await page.locator('#nav .lang-list a[href="#language"]').click();
+    await page.locator('.top .user .lang-menu summary').click();
+    await page.locator('.top .user .lang-list a[href="#language"]').click();
     await view.locator('dialog[open] [data-group="Slavic"]').click();
     await view.locator('dialog[open] [data-language="sk"]').click();
     assert.equal(new URL(page.url()).hash, '#play');
     assert.equal(await page.locator('html').getAttribute('lang'), 'sk');
     assert.equal(await view.locator('.run-stats').count(), 1);
-    await page.locator('.gear').click();
-    await page.locator('#nav .lang-menu summary').click();
-    await page.locator('#nav .lang-list button[lang="en"]').click();
+    await page.locator('.top .user .lang-menu summary').click();
+    await page.locator('.top .user .lang-list button[lang="en"]').click();
     await view.getByText('Paused', { exact: true }).waitFor();
     assert.equal(await page.evaluate(async () => (await import('./store.js')).store.current().games.length), before);
     // Resume and open a language group before the next timer tick. The world may
     // finish normally behind the dialog, without dismissing or refocusing it.
     await page.evaluate(() => {
       document.querySelector('#hud .playpad').click();
-      document.querySelector('.gear').click();
-      document.querySelector('#nav .lang-menu summary').click();
-      document.querySelector('#nav .lang-list a[href="#language"]').click();
+      document.querySelector('.top .user .lang-menu summary').click();
+      document.querySelector('.top .user .lang-list a[href="#language"]').click();
       document.querySelector('.language-overlay [data-group="Slavic"]').click();
     });
     await view.locator('.round-outcome').waitFor();
     await view.locator('.language-overlay[open] #language-title:focus').waitFor();
     assert.equal(await view.locator('.language-overlay [data-language="sk"]').count(), 1);
     await page.keyboard.press('Escape');
-    await page.locator('.gear:focus').waitFor();
+    await page.locator('.top .lang-menu summary:focus').waitFor();
     assert.equal(await view.locator('.share-open').count(), 0);
     const result = await page.evaluate(async () => {
       const { store } = await import('./store.js'), { eligible, publication } = await import('./share.js');

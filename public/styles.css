@@ -2062,3 +2062,8 @@ html.slow :is(.game-links a,.game-links button,.gallery-tools button,.gallery-so
   .wallet-layout .level-art { flex:none; }
   .wallet-layout .level-count { border-block-start:1px solid var(--line); padding-block-start:.65rem; }
 }
+/* The language joined the top bar. On the narrowest phones the music key steps back into the menu, where the same
+   switch is, so the title keeps its two lines. */
+@media (max-width: 600px) { #user .theme.listen { display: none; } }
+/* In the top bar the language shows as its short code until there is room for its whole name. */
+@media (max-width: 1100px) { #user .lang-menu .full, #user .theme.listen > span { display: none; } #user .lang-menu .short { display: inline; } }

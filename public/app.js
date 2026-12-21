@@ -1353,7 +1353,7 @@ function reopenLanguages(event) {
     dialog.setAttribute('aria-labelledby', 'language-title');
     dialog.addEventListener('close', () => {
       dialog.remove();
-      gearButton()?.focus({ preventScroll: true });
+      languageButton()?.focus({ preventScroll: true });
     }, { once: true });
     const picker = languagePicker({ firstRun: false, calm, choose: code => {
       dialog.close();
@@ -1481,7 +1481,7 @@ function chrome(route) {
     el('button', { class: 'nav-age', type: 'button', 'aria-pressed': String(!slowNow), onclick: () => setAge(false) }, ageFace('🎮', t('Adults'))),
     el('button', { class: 'nav-age', type: 'button', 'aria-pressed': String(slowNow), onclick: () => setAge(true) }, ageFace('🫖', t('Seniors'))),
   ]);
-  nav.append(ages, el('div', { class: 'nav-tools' }, [languageMenu, soundButton, treeButton, themeButton, help, tune]));
+  nav.append(ages, el('div', { class: 'nav-tools' }, [soundButton, treeButton, themeButton, help, tune]));
   // Both Menu buttons open the same drawer. Stop the original click before the outside-click listener.
   /** @param {Event} event */
   const toggleMenu = (event) => {
@@ -1520,7 +1520,8 @@ function chrome(route) {
   const musicKey = el('button', { type: 'button', class: 'theme listen', onclick: toggleMusic });
   paintMusic(musicKey);
   const pip = $('pipbot');
-  $('user').replaceChildren(...(pip ? [pip] : []), ...(['credits','finale'].includes(route) ? [] : [musicKey]), avatar, gear);
+  // The language stays in the top bar on every page and screen size, beside the music and the player.
+  $('user').replaceChildren(...(pip ? [pip] : []), languageMenu, ...(['credits','finale'].includes(route) ? [] : [musicKey]), avatar, gear);
 
   // The bar at the bottom is the game's own: new game on the left, this step's buttons in the middle, the way out on the right.
   /** @param {HTMLElement} node @param {string} cls */
@@ -1649,6 +1650,7 @@ function installOffer(kind) {
   return [];
 }
 const gearButton = () => /** @type {HTMLElement | null} */ (document.querySelector('.theme.gear'));
+const languageButton = () => /** @type {HTMLElement | null} */ (document.querySelector('.top .lang-menu summary'));
 /** @type {HTMLElement | null} */
 let navOpener = null;
 function closeMenu() {
@@ -1661,7 +1663,7 @@ function closeMenu() {
 // Closes the two corner menus: the navigation under the gear and the player's menu under Beep.
 function shutMenus() {
   navOpener = null;
-  document.querySelectorAll('#nav details[open]').forEach((el) => el.removeAttribute('open'));
+  document.querySelectorAll('#nav details[open], .top .lang-menu[open]').forEach((el) => el.removeAttribute('open'));
   for (const id of ['nav', 'usermenu']) $(id)?.classList.remove('open');
   document.querySelectorAll('[aria-controls="nav"], .theme.beep').forEach(button => button.setAttribute('aria-expanded', 'false'));
 }
@@ -1811,7 +1813,7 @@ function chooseLanguage(code) {
     // A standalone language bookmark has no underlying screen to reveal.
     if (shown === 'language') { replacePage('home'); return; }
     render();
-    gearButton()?.focus({ preventScroll: true });
+    languageButton()?.focus({ preventScroll: true });
     return;
   }
   firstRun = false; guideOnArrival = true;
@@ -4430,6 +4432,8 @@ addEventListener('hashchange', () => {
   else { here += 1; markEntry(here); for (const k of [...places.keys()]) if (k >= here) places.delete(k); }
   turnPage(SCENES.has(currentRoute()) ? 0 : at); });
 // A click anywhere else closes the settings card.
+// The top bar's language list closes on a press anywhere else.
+document.addEventListener('pointerdown', (e) => { if (!/** @type {Element} */ (e.target).closest?.('.lang-menu')) document.querySelector('.top .lang-menu[open]')?.removeAttribute('open'); });
 document.addEventListener('pointerdown', (e) => { if (settings && !settings.hidden && !settings.contains(/** @type {Node} */ (e.target)) && !/** @type {Element} */ (e.target).closest('.tune')) closeSettings(false); });
 
 startPlatform();
@@ -4437,7 +4441,7 @@ startPlatform();
 setupFlights(!youngDoor && !location.hash && !location.search && store.creditsSeen());
 inbox.onChange(drawPipBot);
 onInstallChange(() => { paintSettings(); if (currentRoute() === 'home' && !touring() && $('intro').hidden) render(); });
-// Only a first home visit starts the film. Settings can replay it without changing the saved language.
+// Settings and Credits replay the film without changing the saved language.
 installTips();
 document.addEventListener('click', (e) => { if (!/** @type {Element} */ (e.target).closest('#nav, #usermenu')) shutMenus(); });
 // A deliberate handoff on a shared device must leave a safe page behind for the browser's Back
@@ -4465,4 +4469,10 @@ sound.setVolume(store.musicVolume());
 startSoup();
 render();
 // Skip deep links (including the youth landing and Android returns). Preferences describe the browser only.
-if (!youngDoor && (!location.hash || location.hash === '#home') && !invite && !store.creditsSeen()) openFilm(true);
+// A first home visit starts with the game: the browser's language is kept (the language menu stays in the top bar),
+// Home's short guide points at Play, and the opening film waits under Credits and the menu.
+if (!youngDoor && (!location.hash || location.hash === '#home') && !invite && !store.creditsSeen()) {
+  store.markCreditsSeen();
+  if (!store.language()) store.setLanguage(language());
+  runTour('home');
+}
