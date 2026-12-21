@@ -1,26 +1,43 @@
 // Public copy only. None of the private vault, reader or training kit is an input.
 // Every site gets a fixed set of destinations before it is served. Never dispatch by URL fragments.
-/** @typedef {{key: string, host: string, name: string, home: string, view: string, stops: string[], welcome: [string, string, string]}} Site */
+/** @typedef {{key: string, host: string, name: string, home: string, view: string, stops: string[], welcome: {title: string, text: string, first: string}}} Site */
 const grown = ['wallets', 'testnet', 'bridge', 'dao', 'review', 'community', 'pip', 'guide'];
 /** @type {Site[]} */
 export const sites = [
   { key: 'crossroads', host: 'raven.malign.io', name: 'Mars', home: 'https://malign.io/', view: '',
     stops: ['music', 'garden', 'workshop', 'books', 'family', 'heroes', 'ideas', 'journey'],
-    welcome: ['Follow Raven to music, stories and places to play.', 'Choose a stop', 'music'] },
+    welcome: { title: 'Where shall we go first?', text: 'Follow Raven to music, stories and places to play.', first: 'music' } },
   { key: 'garden', host: 'raven.malign.me', name: 'Garden', home: 'https://malign.me/', view: 'kids',
     stops: ['garden', 'animals', 'music', 'books', 'family', 'talk', 'ideas', 'journey'],
-    welcome: ['Visit an animal, find a little book or listen to a tune.', 'Meet the animals', 'animals'] },
+    welcome: { title: 'Who shall we visit first?', text: 'Visit an animal, find a little book or listen to a tune.', first: 'animals' } },
   { key: 'workshop', host: 'raven.malign.tech', name: 'Workshop', home: 'https://malign.tech/', view: 'teens',
     stops: ['workshop', 'puzzles', 'music', 'family', 'talk', 'heroes', 'ideas', 'journey'],
-    welcome: ['Find a puzzle, try an experiment or explore patterns in music.', 'Find a puzzle', 'puzzles'] },
+    welcome: { title: 'What shall we try first?', text: 'Find a puzzle, try an experiment or explore patterns in music.', first: 'puzzles' } },
   { key: 'ideas', host: 'raven.malign.shop', name: 'Idea box', home: 'https://malign.shop/', view: '',
     stops: ['ideas', 'garden', 'workshop', 'books', 'music', 'heroes', 'family', 'journey'],
-    welcome: ['Find an idea for something to draw, read or share together.', 'Open the idea box', 'ideas'] },
+    welcome: { title: 'What shall we make first?', text: 'Find an idea for something to draw, read or share together.', first: 'ideas' } },
   { key: 'adults', host: 'raven.gameoflife.digital', name: 'Game', home: 'https://gameoflife.digital/', view: 'adults', stops: grown,
-    welcome: ['Explore how the game, its community and the DAO fit together.', 'Explore the project', 'wallets'] },
+    welcome: { title: 'How it all fits together', text: 'Explore how the game, its community and the DAO fit together.', first: 'guide' } },
   { key: 'seniors', host: 'crypto.gameoflife.digital', name: 'Large print', home: 'https://gameoflife.digital/?slow=1', view: 'seniors', stops: grown,
-    welcome: ['Read the same guide in larger type, one stop at a time.', 'Choose a stop', 'wallets'] }
+    welcome: { title: 'One stop at a time', text: 'Read the same guide in larger type, one stop at a time.', first: 'guide' } }
 ];
+
+// The same eight stops, sorted by what a visitor came to do.
+const shelves = [
+  { name: 'Play', stops: ['garden', 'workshop', 'puzzles', 'animals'] },
+  { name: 'Listen, read and make', stops: ['music', 'books', 'ideas'] },
+  { name: 'Together', stops: ['family', 'talk', 'heroes', 'journey'] },
+  { name: 'Learn the game', stops: ['guide', 'pip'] },
+  { name: 'Decide together', stops: ['dao', 'review', 'community'] },
+  { name: 'Wallets and the chain', stops: ['wallets', 'testnet', 'bridge'] }
+];
+/** @param {Site} site */
+export function shelvesFor(site) {
+  const own = shelves.map(({ name, stops }) => ({ name, stops: stops.filter(key => site.stops.includes(key)) }))
+    .filter(shelf => shelf.stops.length);
+  if (own.flatMap(shelf => shelf.stops).length !== site.stops.length) throw Error('Give every Raven stop one shelf.');
+  return own;
+}
 
 /** @param {Site} site @param {string} page */
 export const mars = (site, page) => 'https://malign.io/' + page + '.html' + (site.view ? '#view-' + site.view : '');

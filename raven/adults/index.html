@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#090d1d">
+<meta name="theme-color" content="#1b1748">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="Eight stops around Pip. Pick any point, follow the circle or find a way home.">
 <title>Project map · Game · Raven · PIP the Bot LLM</title>
@@ -24,19 +24,16 @@
 </header>
 <div class="frame"><nav class="pip-sites tw:grid tw:grid-cols-3 tw:sm:grid-cols-6 tw:gap-1" aria-label="Pip’s places"><a href="https://gameoflife.digital/index.html#games" rel="noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h12l2 3 2 9-3 1-4-4H9l-4 4-3-1 2-9z M6 11h4m-2-2v4m7-3h.1m2 2h.1"/></svg><span>Games</span></a><a href="https://gameoflife.digital/dao.html" rel="noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l9-6 9 6H3zm3 3v6m6-6v6m6-6v6M3 21h18"/></svg><span>DAO</span></a><a href="https://gameoflife.digital/dao.html#wallet" rel="noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7l13-4v4M5 7h15v13H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2m15 5h-5a2.5 2.5 0 0 0 0 5h5"/></svg><span>Wallet</span></a><a href="https://gameoflife.digital/forum.html" rel="noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v13H9l-5 4zm4 5h8m-8 4h5"/></svg><span>Forum</span></a><a href="https://gameoflife.digital/wiki.html" rel="noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg><span>Wiki</span></a><a href="./" aria-current="location"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M16 8l-2.5 5.5L8 16l2.5-5.5z"/></svg><span>Raven</span></a></nav></div>
 <main id="content" tabindex="-1">
-  <div class="frame welcome tw:flex tw:flex-wrap tw:items-center tw:gap-3">
-    <p>Explore how the game, its community and the DAO fit together.</p>
-    <a class="start" href="#wallets">Explore the project <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
-  </div>
   <div class="frame disk">
+    <header class="welcome">
+      <p class="eyebrow">Raven’s project map</p>
+      <h1>How it all fits together</h1>
+      <p class="intro">Explore how the game, its community and the DAO fit together.</p>
+    </header>
     <nav class="orbit" aria-label="Eight stops around Pip">
       <img class="space" src="orbit.svg" alt="" width="640" height="640">
       <svg class="pointer" viewBox="0 0 640 640" aria-hidden="true"><path d="M229 84a241 241 0 0 1 182 0m-8-9 9 9-12 1"/></svg>
-      <div class="planet">
-        <img src="pip.svg" alt="" width="216" height="160">
-        <h1>Project map</h1>
-        <a href="author.html">A letter for you <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5h18v14H3ZM3 6l9 7 9-7"/></svg></a>
-      </div>
+      <img class="planet" src="pip.svg" alt="" width="216" height="160">
       <a class="stop" href="#wallets"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m5 7 11-4q2-.7 2 2v2M5 7h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Zm16 5h-5a2 2 0 0 0 0 4h5"/><path d="M17 14h.1"/></svg><span>Wallets</span></a>
       <a class="stop" href="#testnet"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="2.5" y="3" width="6" height="6" rx="1.5"/><rect x="15.5" y="3" width="6" height="6" rx="1.5"/><rect x="9" y="15" width="6" height="6" rx="1.5"/><path d="M5.5 9v3h13V9M12 12v3"/></svg><span>Testnet</span></a>
       <a class="stop" href="#bridge"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 14h20M6 4v15m12-15v15M2 10l4-5q6 10 12 0l4 5m-12 0v4m4-4v4M2 20q2.5 2 5 0t5 0 5 0 5 0"/></svg><span>Bridge</span></a>
@@ -44,72 +41,103 @@
       <a class="stop" href="#review"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M7 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-3M16 3h2a2 2 0 0 1 2 2v4"/><rect x="8" y="2" width="7" height="4" rx="1.3"/><path d="m8 13 3 3 9-9"/></svg><span>DAO review</span></a>
       <a class="stop" href="#community"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M7 4h11a4 4 0 0 1 4 4v5a4 4 0 0 1-4 4h-5l-6 4v-4a5 5 0 0 1-5-5V9a5 5 0 0 1 5-5Z"/><path d="M7 11h.1M12 11h.1M17 11h.1" stroke-width="2.7"/></svg><span>Community</span></a>
       <a class="stop" href="#pip"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 7V4m-9 9H1m22 0h-2M3 17v-6a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4v6a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3Z"/><circle cx="12" cy="3" r="1.4"/><path d="M8 12v2m8-2v2m-6 2q2 2 4 0"/></svg><span>Pip’s lab</span></a>
-      <a class="stop" href="#guide"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 4v15q5-1 10 2 5-3 10-2V4q-5-1-10 2v15"/></svg><span>Guide</span></a>
+      <a class="stop" href="#guide" aria-current="step"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 4v15q5-1 10 2 5-3 10-2V4q-5-1-10 2v15"/></svg><span>Guide</span></a>
     </nav>
     <div class="story">
       <article id="wallets" aria-labelledby="heading-wallets">
-        <p class="eyebrow">01 / 08 <span>·</span> Wallets</p>
+        <p class="eyebrow"><span class="badge"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m5 7 11-4q2-.7 2 2v2M5 7h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Zm16 5h-5a2 2 0 0 0 0 4h5"/><path d="M17 14h.1"/></svg></span>Wallets</p>
         <h2 tabindex="-1" id="heading-wallets">Who holds the key?</h2>
         <p class="intro">You can play locally without connecting anything. A public wallet address can be visible forever. A sign-in request and a transfer are different actions.</p>
         <div class="exercise"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m12 2 2.7 7.3L22 12l-7.3 2.7L12 22l-2.7-7.3L2 12l7.3-2.7Z"/></svg><p>Keep recovery words offline. Pip will never ask you for them.</p></div>
         <a class="open" href="https://gameoflife.digital/wiki.html#privacy" rel="noreferrer">Read about privacy <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
       </article>
       <article id="testnet" aria-labelledby="heading-testnet">
-        <p class="eyebrow">02 / 08 <span>·</span> Testnet</p>
+        <p class="eyebrow"><span class="badge"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="2.5" y="3" width="6" height="6" rx="1.5"/><rect x="15.5" y="3" width="6" height="6" rx="1.5"/><rect x="9" y="15" width="6" height="6" rx="1.5"/><path d="M5.5 9v3h13V9M12 12v3"/></svg></span>Testnet</p>
         <h2 tabindex="-1" id="heading-testnet">What can we rehearse?</h2>
         <p class="intro">A test network lets people try the rules with practice units. The first rehearsals use invented records on a local computer.</p>
         <div class="exercise"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m12 2 2.7 7.3L22 12l-7.3 2.7L12 22l-2.7-7.3L2 12l7.3-2.7Z"/></svg><p>Can two readers looking at the same block agree on who may vote?</p></div>
         <a class="open" href="https://gameoflife.digital/dao.html#validators" rel="noreferrer">Meet the validators <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
       </article>
       <article id="bridge" aria-labelledby="heading-bridge">
-        <p class="eyebrow">03 / 08 <span>·</span> Bridge</p>
+        <p class="eyebrow"><span class="badge"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 14h20M6 4v15m12-15v15M2 10l4-5q6 10 12 0l4 5m-12 0v4m4-4v4M2 20q2.5 2 5 0t5 0 5 0 5 0"/></svg></span>Bridge</p>
         <h2 tabindex="-1" id="heading-bridge">Where is the last dukát?</h2>
         <p class="intro">Imagine ten units set aside at home. Nine appear elsewhere. A quarter is waiting to go out and three quarters are waiting to return.</p>
         <div class="exercise"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m12 2 2.7 7.3L22 12l-7.3 2.7L12 22l-2.7-7.3L2 12l7.3-2.7Z"/></svg><p>Nine plus a quarter plus three quarters makes ten. This is a paper exercise. No bridge is open.</p></div>
         <a class="open" href="https://gameoflife.digital/wiki.html#dukat" rel="noreferrer">Read about the dukát <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
       </article>
       <article id="dao" aria-labelledby="heading-dao">
-        <p class="eyebrow">04 / 08 <span>·</span> DAO</p>
+        <p class="eyebrow"><span class="badge"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m2 8 10-5 10 5v1H2ZM5 12v6m4.5-6v6m5-6v6m4.5-6v6M3 21h18"/></svg></span>DAO</p>
         <h2 tabindex="-1" id="heading-dao">Who decides?</h2>
         <p class="intro">The draft Charter gives each eligible adult member one vote. A bigger wallet or a higher game score brings no extra voice.</p>
         <div class="exercise"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m12 2 2.7 7.3L22 12l-7.3 2.7L12 22l-2.7-7.3L2 12l7.3-2.7Z"/></svg><p>A proposal asks for larger captions. Who could bring it forward? Who decides the result?</p></div>
         <a class="open" href="https://gameoflife.digital/dao.html#constitution" rel="noreferrer">Explore the Charter <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
       </article>
       <article id="review" aria-labelledby="heading-review">
-        <p class="eyebrow">05 / 08 <span>·</span> DAO review</p>
+        <p class="eyebrow"><span class="badge"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M7 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-3M16 3h2a2 2 0 0 1 2 2v4"/><rect x="8" y="2" width="7" height="4" rx="1.3"/><path d="m8 13 3 3 9-9"/></svg></span>DAO review</p>
         <h2 tabindex="-1" id="heading-review">When is a vote enough?</h2>
         <p class="intro">Imagine 200 eligible members. Twelve say yes, eight say no and two abstain. That is 11% turnout, with 12 of 20 decisive votes in favour.</p>
         <div class="exercise"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m12 2 2.7 7.3L22 12l-7.3 2.7L12 22l-2.7-7.3L2 12l7.3-2.7Z"/></svg><p>A vote is one step. The approved text, waiting period and exact release still need separate checks.</p></div>
         <a class="open" href="https://gameoflife.digital/dao.html#senate" rel="noreferrer">Explore the Senate <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
       </article>
       <article id="community" aria-labelledby="heading-community">
-        <p class="eyebrow">06 / 08 <span>·</span> Community</p>
+        <p class="eyebrow"><span class="badge"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M7 4h11a4 4 0 0 1 4 4v5a4 4 0 0 1-4 4h-5l-6 4v-4a5 5 0 0 1-5-5V9a5 5 0 0 1 5-5Z"/><path d="M7 11h.1M12 11h.1M17 11h.1" stroke-width="2.7"/></svg></span>Community</p>
         <h2 tabindex="-1" id="heading-community">How can a small idea help?</h2>
         <p class="intro">Think of one moment when a screen was hard to use. Describe what you expected and how you would know the change worked.</p>
         <div class="exercise"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m12 2 2.7 7.3L22 12l-7.3 2.7L12 22l-2.7-7.3L2 12l7.3-2.7Z"/></svg><p>Start with the example conversations. Keep names and contact details private.</p></div>
         <a class="open" href="https://gameoflife.digital/community.html" rel="noreferrer">See the community preview <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
       </article>
       <article id="pip" aria-labelledby="heading-pip">
-        <p class="eyebrow">07 / 08 <span>·</span> Pip’s lab</p>
+        <p class="eyebrow"><span class="badge"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 7V4m-9 9H1m22 0h-2M3 17v-6a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4v6a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3Z"/><circle cx="12" cy="3" r="1.4"/><path d="M8 12v2m8-2v2m-6 2q2 2 4 0"/></svg></span>Pip’s lab</p>
         <h2 tabindex="-1" id="heading-pip">Can Pip remember a question?</h2>
         <p class="intro">Pip’s first five questions form a circle. A small offline experiment learns the reviewed words and which question to suggest next.</p>
         <div class="exercise"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m12 2 2.7 7.3L22 12l-7.3 2.7L12 22l-2.7-7.3L2 12l7.3-2.7Z"/></svg><p>Start with “What’s your name?” and imagine the next four questions. The experiment uses no visitor conversations.</p></div>
         <a class="open" href="https://gameoflife.digital/wiki.html#faq" rel="noreferrer">Read common questions <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
       </article>
       <article id="guide" aria-labelledby="heading-guide">
-        <p class="eyebrow">08 / 08 <span>·</span> Guide</p>
+        <p class="eyebrow"><span class="badge"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 4v15q5-1 10 2 5-3 10-2V4q-5-1-10 2v15"/></svg></span>Guide</p>
         <h2 tabindex="-1" id="heading-guide">Where do I begin?</h2>
         <p class="intro">Start with three rules, a handful of cells and a guess. Each generation grows from the one before it. What will your world do next?</p>
         <div class="exercise"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m12 2 2.7 7.3L22 12l-7.3 2.7L12 22l-2.7-7.3L2 12l7.3-2.7Z"/></svg><p>Read about a round, then try it at your own pace. The map will be here when you return.</p></div>
         <a class="open" href="https://gameoflife.digital/wiki.html#game" rel="noreferrer">Read the game guide <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
       </article>
-      <nav class="steps tw:flex tw:flex-wrap tw:items-center tw:gap-3" aria-label="Move around the project map" hidden>
+      <nav class="steps" aria-label="Move around the project map" hidden>
         <a class="back" href="#guide"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg> Back</a>
         <a class="next" href="#testnet"><span>Next</span> <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
       </nav>
     </div>
     <button class="jump" type="button" hidden>↑ &nbsp; Back to map</button>
   </div>
+  <section class="frame atlas" aria-labelledby="atlas-title">
+    <header>
+      <h2 id="atlas-title">Go straight there</h2>
+      <a class="letter-link" href="author.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5h18v14H3ZM3 6l9 7 9-7"/></svg> A letter for you</a>
+    </header>
+    <div class="shelves">
+      <section class="shelf" aria-labelledby="shelf-1">
+        <h3 id="shelf-1">Learn the game</h3>
+        <ul>
+          <li><a href="https://gameoflife.digital/wiki.html#game" rel="noreferrer"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 4v15q5-1 10 2 5-3 10-2V4q-5-1-10 2v15"/></svg><span><b>Guide</b> <small>Where do I begin?</small></span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></li>
+          <li><a href="https://gameoflife.digital/wiki.html#faq" rel="noreferrer"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 7V4m-9 9H1m22 0h-2M3 17v-6a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4v6a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3Z"/><circle cx="12" cy="3" r="1.4"/><path d="M8 12v2m8-2v2m-6 2q2 2 4 0"/></svg><span><b>Pip’s lab</b> <small>Can Pip remember a question?</small></span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></li>
+        </ul>
+      </section>
+      <section class="shelf" aria-labelledby="shelf-2">
+        <h3 id="shelf-2">Decide together</h3>
+        <ul>
+          <li><a href="https://gameoflife.digital/dao.html#constitution" rel="noreferrer"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m2 8 10-5 10 5v1H2ZM5 12v6m4.5-6v6m5-6v6m4.5-6v6M3 21h18"/></svg><span><b>DAO</b> <small>Who decides?</small></span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></li>
+          <li><a href="https://gameoflife.digital/dao.html#senate" rel="noreferrer"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M7 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-3M16 3h2a2 2 0 0 1 2 2v4"/><rect x="8" y="2" width="7" height="4" rx="1.3"/><path d="m8 13 3 3 9-9"/></svg><span><b>DAO review</b> <small>When is a vote enough?</small></span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></li>
+          <li><a href="https://gameoflife.digital/community.html" rel="noreferrer"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M7 4h11a4 4 0 0 1 4 4v5a4 4 0 0 1-4 4h-5l-6 4v-4a5 5 0 0 1-5-5V9a5 5 0 0 1 5-5Z"/><path d="M7 11h.1M12 11h.1M17 11h.1" stroke-width="2.7"/></svg><span><b>Community</b> <small>How can a small idea help?</small></span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></li>
+        </ul>
+      </section>
+      <section class="shelf" aria-labelledby="shelf-3">
+        <h3 id="shelf-3">Wallets and the chain</h3>
+        <ul>
+          <li><a href="https://gameoflife.digital/wiki.html#privacy" rel="noreferrer"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m5 7 11-4q2-.7 2 2v2M5 7h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Zm16 5h-5a2 2 0 0 0 0 4h5"/><path d="M17 14h.1"/></svg><span><b>Wallets</b> <small>Who holds the key?</small></span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></li>
+          <li><a href="https://gameoflife.digital/dao.html#validators" rel="noreferrer"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="2.5" y="3" width="6" height="6" rx="1.5"/><rect x="15.5" y="3" width="6" height="6" rx="1.5"/><rect x="9" y="15" width="6" height="6" rx="1.5"/><path d="M5.5 9v3h13V9M12 12v3"/></svg><span><b>Testnet</b> <small>What can we rehearse?</small></span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></li>
+          <li><a href="https://gameoflife.digital/wiki.html#dukat" rel="noreferrer"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 14h20M6 4v15m12-15v15M2 10l4-5q6 10 12 0l4 5m-12 0v4m4-4v4M2 20q2.5 2 5 0t5 0 5 0 5 0"/></svg><span><b>Bridge</b> <small>Where is the last dukát?</small></span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></li>
+        </ul>
+      </section>
+    </div>
+  </section>
 </main>
 <footer class="frame tw:flex tw:flex-wrap tw:items-center tw:justify-between">
   <p>R.P.T.P 🙏❤️ <span>Everything is a gift.</span></p>
