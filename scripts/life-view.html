@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-%%SCRIPT_HASH%%'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#11142f">
+<title>Proof of Game of Life · Violet Night</title>
+<style>
+*{box-sizing:border-box} :root{color-scheme:dark; --bg:#11142f;--cream:#fff8e6;--mint:#8cedcf;--gold:#ffda8b;--sub:#c0c6e7;--lav:#cab7ff;--line:#b3bffc38}
+body{margin:0;color:var(--cream);background:radial-gradient(ellipse at 2% 5%,#38285e 0,transparent 55%),radial-gradient(ellipse at 95% 55%,#1d224b,transparent 56%),var(--bg);font:16px/1.48 system-ui,sans-serif;font-variant-numeric:tabular-nums;min-height:100vh}
+main{width:min(1060px,93%);margin:auto;padding-bottom:24px}
+header,.flex,.unit,.actions{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{height:74px;border-bottom:1px solid var(--line);font-size:13px;font-weight:750;color:var(--mint)}
+.brand{display:flex;align-items:center;gap:10px;font-size:13px;letter-spacing:.14em;color:var(--cream)}
+.brand svg{height:44px;width:50px}
+.hero{padding:27px 0 23px}
+.hero p {color:#dcdef8; margin-top:10px;font-size:1.04rem}
+h1,p,h2,h3,figure,dl,dd{margin:0}h1{font:500 clamp(42px,5.3vw,72px)/1.07 Georgia,serif;letter-spacing:-.05em}
+em{color:var(--gold);font-weight:400}
+.deck{display:grid;grid-template-columns:minmax(0, .94fr) minmax(0, 1fr);align-items:start;gap:clamp(24px,4vw,64px)}
+.board{padding:18px 22px 22px;border-radius:26px;background:#1a1d3e;border:1px solid #8389ca60;box-shadow:0 12px 40px #05061930}
+.board h2{color:var(--cream);font-size:1.15rem;letter-spacing:-.02em}
+.small,small,dt,footer{font-size:.84rem;color:var(--sub)}
+.flex{flex-wrap:wrap}
+select,button{cursor:pointer;min-height:44px;border:1px solid #666d9a;border-radius:13px;background:#2c3057;color:inherit;font:inherit;font-weight:700}
+select{font-size:.87rem;padding:6px 9px;min-width:90px;max-width:100%}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+button:disabled{opacity:.42;cursor:default}
+button:hover:enabled,select:hover{border-color:var(--cream)}
+.scene{background:#090c23;padding:8px;border-radius:15px;margin-top:12px}
+canvas{display:block;width:100%;height:auto;aspect-ratio:1;border-radius:9px}
+figcaption{padding:10px 0 0}
+.active{color:var(--gold);font-weight:700}
+input[type=range]{width:100%;height:39px;margin:0;cursor:pointer;display:block;accent-color:var(--mint)}
+.actions{gap:9px}button{flex:1;padding:8px;font-size:.95rem;display:flex;align-items:center;justify-content:center;gap:7px;min-height:48px}
+button svg{width:18px;height:18px;flex-shrink:0}
+#play{background:var(--mint);color:#082720;border-color:#a5ffe9;flex:1.55}
+#play:hover{background:#b6ffe9}
+.side{padding-top:8px}
+.side h2{font-size:1.5rem;letter-spacing:-.027em}
+.row{padding:22px 0 21px;border-bottom:1px solid var(--line)}
+.row h3{display:flex;align-items:center;gap:10px;text-transform:uppercase;letter-spacing:.09em;font-size:.78rem;color:var(--accent)}
+.row h3 svg{height:22px;width:23px}
+.row p{margin-top:7px;color:var(--sub);font-size:.92rem;line-height:1.55}
+.metric{font-size:1.55rem;font-weight:700;letter-spacing:-.035em;margin-top:9px;overflow-wrap:anywhere;line-height:1.24}
+.metric b{color:var(--accent)}
+.unit{flex-wrap:wrap;gap:6px}
+.label{color:var(--accent);font-weight:650;font-size:.9rem}
+details{border-bottom:1px solid var(--line);padding:10px 0}summary{cursor:pointer;color:var(--lav);font-weight:650;min-height:44px;padding:10px 0}
+dt{margin-top:12px}dd{overflow-wrap:anywhere;font:13px/1.5 ui-monospace,monospace;color:#e0e5ff}
+.note{font-size:.85rem;color:var(--sub);margin-top:12px}
+footer{padding-top:20px;line-height:1.6}
+@media(min-width:850px) and (max-height:900px){main{width:min(980px,94%)}
+.deck{grid-template-columns:minmax(0,.84fr) minmax(0,1fr)}header{height:58px}
+.hero{padding:18px 0}
+.hero p{margin-top:5px;font-size:.99rem}h1{font-size:clamp(40px,4.7vw,56px)}
+.row{padding:15px 0}
+.metric{font-size:1.36rem}
+.board{padding:12px 18px 18px}}
+@media(max-width:849px){main{max-width:560px}
+.deck{grid-template-columns:1fr;gap:25px}header{height:60px}
+.hero{padding:20px 2px 17px}
+.hero p{font-size:.97rem}
+.row{padding:15px 0 17px}
+.side{padding:0 5px}h1{font-size:clamp(32px,8.35vw,48px)}
+.board{padding:12px 14px 15px;border-radius:20px}
+.scene{margin-top:9px}
+.brand{font-size:11px;gap:6px}
+.brand svg{width:36px}
+.metric{font-size:1.32rem}button{font-size:.9rem}}
+@media(max-width:389px){.hero p{font-size:.9rem}
+.small{font-size:.77rem}header{font-size:11px}
+.actions{gap:4px}button{padding:6px;font-size:.83rem;gap:3px;min-height:45px}button svg{width:13px}
+.board{padding:10px}
+.brand{letter-spacing:.08em}
+.board h2{font-size:1rem}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="brand"><svg viewBox="0 0 56 50" fill="none" aria-hidden="true"><g stroke="#ffdf91" stroke-width="2.6"><path d="M17 16 11 8 M39 16 45 8"/><circle cx="10" cy="7" r="3" fill="#ffdf91"/><circle cx="46" cy="7" r="3" fill="#ffdf91"/></g><path fill="#fff9e8" d="M7 34C4 21 15 11 28 11s24 10 21 23l-2 9-7-4-6 5-6-4-6 4-6-5-7 4Z"/><rect x="11" y="17" width="34" height="19" rx="9" fill="#171838"/><path d="M20 24v4m16-4v4" stroke="#90eed5" stroke-width="4" stroke-linecap="round"/><path d="M25 29q3 4 6 0" stroke="#90eed5" stroke-width="1.7" stroke-linecap="round"/></svg>VIOLET NIGHT</div><span>✦ &nbsp; Offline simulation</span>
+</header>
+<div class="hero">
+<h1>Proof of <em>Game of Life</em>
+</h1>
+<p>Each block records one new generation. Validators replay the same rules before signing it.</p>
+</div>
+<noscript>Open this file in a browser with JavaScript enabled to step through the recorded blocks.</noscript>
+<section class="deck">
+<figure class="board">
+<div class="flex">
+<h2>Block <span id="height"></span> <small id="count"></small>
+</h2>
+<select aria-label="Jump to a board size" id="size" disabled>
+</select>
+</div>
+<div class="scene"><canvas width="1024" height="1024" id="world" role="img"></canvas>
+</div>
+<figcaption class="flex small"><span id="gen"></span><span class="active" id="pop"></span></figcaption>
+<input type="range" min="1" value="1" id="scrub" disabled aria-label="Select block">
+<div class="actions">
+<button type="button" id="prev" disabled aria-label="Previous block"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4l-7 6 7 6M3 4v12"/></svg>Back</button>
+<button type="button" id="play" disabled><svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path id="mark" d="M5 2l13 8L5 18Z"/></svg><span id="label">Still</span></button>
+<button type="button" id="next" disabled aria-label="Next block">Next<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4l7 6-7 6M17 4v12"/></svg></button>
+</div>
+</figure>
+<section class="side" aria-label="Snapshot">
+<h2>Inside block <span id="block"></span>
+</h2>
+<section class="row" style="--accent:var(--gold)">
+<h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="2" width="8" height="8" rx="2"/><rect x="14" y="2" width="8" height="8" rx="2"/><rect x="14" y="14" width="8" height="8" rx="2"/></svg>World</h3>
+<div class="metric" id="change">
+</div>
+<p id="life">
+</p>
+</section>
+<section class="row" style="--accent:var(--mint)">
+<h3><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l9 4v6q0 6-9 10Q3 18 3 12V6Z"/><path d="m8 12 3 3 5-6"/></svg>Stake</h3>
+<div class="unit">
+<div class="metric" id="votes">
+</div><span class="label" id="action"></span>
+</div>
+<p>A block becomes final when signers hold more than two thirds of the stake bonded at the previous block.</p>
+<p id="bond">
+</p>
+</section>
+<section class="row" style="--accent:var(--lav)">
+<h3><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="3"/><path d="M9 2v3m6-3v3m0 14v3m-6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3M9 9h6v6H9Z"/></svg>AI work</h3>
+<div class="unit">
+<div class="metric" id="task">
+</div><span class="label" id="reward"></span>
+</div>
+<p id="work">
+</p>
+</section>
+<details>
+<summary>Inspect the block and its parent</summary>
+<p class="note">Each block includes the previous block’s hash. The first points to the genesis record. This replay displays the recorded hashes.</p>
+<dl>
+<dt>Parent hash</dt><dd id="parent"></dd>
+<dt>Block hash</dt><dd id="hash"></dd>
+<dt>World hash</dt><dd id="digest"></dd>
+<dt>Simulation time (UTC)</dt><dd id="time"></dd>
+</dl>
+</details>
+</section>
+</section>
+<footer>Workshop replay using synthetic worlds. The balances are test figures with no monetary value. This offline file never mines, signs or connects to a network.</footer>
+</main>
+<script type="application/json" id="frames">%%FRAMES%%</script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const show = (id, text) => { $(id).textContent = text; };
+const frames = JSON.parse($('frames').textContent);
+const nf = new Intl.NumberFormat('en-US');
+const ctx = $('world').getContext('2d');
+const stages = [];
+let current = 0, timer;
+
+function money(value) {
+  const digits = value.padStart(7, '0');
+  return nf.format(BigInt(digits.slice(0, -6))) + '.' + digits.slice(-6);
+}
+
+for (const [index, frame] of frames.entries()) {
+  if (frame.world.generation !== 1) continue;
+  stages.push(index);
+  const size = frame.world.side;
+  $('size').add(new Option(size + ' × ' + size + '  ·  #' + frame.height, index));
+}
+$('size').disabled = stages.length < 2;
+$('scrub').max = frames.length;
+$('scrub').disabled = $('play').disabled = frames.length < 2;
+show('count', '/ ' + frames.length);
+
+function unpack(encoded) {
+  const bytes = atob(encoded), cells = new Uint8Array(bytes.length * 4);
+  for (let i = 0; i < bytes.length; i++) {
+    const byte = bytes.charCodeAt(i);
+    for (let j = 0; j < 4; j++) cells[i * 4 + j] = (byte >> (j * 2)) & 3;
+  }
+  return cells;
+}
+
+function draw(cells, side) {
+  const step = ctx.canvas.width / side;
+  const pad = step >= 32 ? step * .065 : step >= 12 ? 1 : .5;
+  const palette = ['#1b2041', '#ffdb83', '#85eed1', '#c4abff'];
+  ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+  let live = 0;
+  for (let i = 0; i < cells.length; i++) {
+    const x = i % side * step + pad, y = Math.floor(i / side) * step + pad, width = step - pad * 2;
+    ctx.fillStyle = palette[cells[i]];
+    if (step >= 32 && ctx.roundRect) {
+      ctx.beginPath();
+      ctx.roundRect(x, y, width, width, width * .19);
+      ctx.fill();
+    } else ctx.fillRect(x, y, width, width);
+    if (cells[i]) live++;
+  }
+  return live;
+}
+
+const endings = {
+  empty: 'All cells have faded.', still: 'The board has settled.',
+  loop: 'A previous pattern has returned.', restless: 'The board reached its generation limit.',
+};
+const actions = { bond: 'Stake added', unbond: 'Unbonding started', withdraw: 'Withdrawal' };
+
+function renderWorld(world, previous) {
+  const { side, generation, limit } = world;
+  const cells = unpack(world.cells);
+  const live = draw(cells, side);
+  show('pop', nf.format(live) + ' live ' + (live === 1 ? 'cell' : 'cells'));
+  show('gen', 'Generation ' + generation + ' of up to ' + limit);
+  $('world').setAttribute('aria-label', side + ' by ' + side + ' board, ' + live + ' live cells on generation ' + generation);
+
+  let story;
+  if (generation === 1) {
+    show('change', side + ' × ' + side + (side < 32 ? ' preview' : side === 32 ? ' world' : ' continuation'));
+    story = side < 32 ? 'This preview starts with a synthetic drawing.' :
+      side === 32 ? 'The two original drawings form a new world.' :
+        'The earlier world expands. Each colour marks a lineage and follows the same rules.';
+  } else {
+    const old = unpack(previous.cells);
+    let born = 0, lost = 0;
+    for (let i = 0; i < old.length; i++) {
+      if (!old[i] && cells[i]) born++;
+      if (old[i] && !cells[i]) lost++;
+    }
+    show('change', nf.format(born) + ' born · ' + nf.format(lost) + ' faded');
+    story = 'Cells survive with two or three neighbours. Exactly three bring an empty square to life.';
+  }
+  show('life', endings[world.ending] || story);
+}
+
+function render(index) {
+  current = index;
+  const frame = frames[index], previous = frames[index - 1];
+  renderWorld(frame.world, previous?.world);
+  show('height', frame.height);
+  show('block', frame.height);
+  $('scrub').value = index + 1;
+  $('scrub').setAttribute('aria-valuetext', 'Block ' + frame.height + ' of ' + frames.length);
+  $('size').value = stages.filter(i => i <= index).at(-1);
+  $('prev').disabled = index === 0;
+  $('next').disabled = index === frames.length - 1;
+
+  const days = previous ? Math.floor((frame.at - previous.at) / 86_400_000) : 0;
+  show('votes', frame.votes + ' of ' + frame.participants + ' signed');
+  show('action', actions[frame.action] || (days ? days + ' days later' : ''));
+  show('bond', 'Node 02 · ' + money(frame.bonded) + ' test DKT bonded · ' + money(frame.earned) + ' earned so far.');
+  const earned = frame.beeps - (previous?.beeps || 0);
+  show('task', frame.work === null ? 'No AI job' : frame.work === 0 ? 'FAQ training' : 'FAQ classification');
+  show('reward', earned ? '+' + nf.format(earned) + ' Beeps' : '0 Beeps');
+  show('work', nf.format(frame.beeps) + ' test Beeps earned across all nodes. Only verified work earns points. The board keeps moving between jobs.');
+  show('parent', frame.parent);
+  show('hash', frame.tip);
+  show('digest', frame.world.digest);
+  show('time', new Date(frame.at).toISOString().replace('T', ' ').slice(0, 19));
+  if (index === frames.length - 1) pause();
+}
+
+function pause() {
+  clearInterval(timer);
+  timer = null;
+  show('label', frames.length === 1 ? 'Still' : current === frames.length - 1 ? 'Replay' : 'Play');
+  $('mark').setAttribute('d', 'M5 2l13 8L5 18Z');
+}
+
+function seek(index) {
+  render(index);
+  pause();
+}
+
+$('scrub').oninput = e => seek(Number(e.target.value) - 1);
+$('size').onchange = e => seek(Number(e.target.value));
+$('prev').onclick = () => seek(current - 1);
+$('next').onclick = () => seek(current + 1);
+$('play').onclick = () => {
+  if (timer) return pause();
+  if (current === frames.length - 1) render(0);
+  show('label', 'Pause');
+  $('mark').setAttribute('d', 'M5 2h4v16H5ZM13 2h4v16h-4Z');
+  timer = setInterval(() => render(current + 1), matchMedia('(prefers-reduced-motion: reduce)').matches ? 1200 : 500);
+};
+document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+seek(0);
+</script>
+</body>
+</html>

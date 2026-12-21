@@ -53,6 +53,14 @@ test('young, locked and detached players have no chat or grant requests', async 
   assert.deepEqual(ops, []);
 });
 
+test('a reviewed variant uses the prepared answer and sends nothing', async t => {
+  const calls = mock(t, () => { throw new Error('offline'); });
+  const client = createPipClient(adult(), () => true);
+  const beep = PIP_FAQ.find(q => q.id === 'beep');
+  assert.deepEqual(await client.ask('How does Beep choose a bet?'), { answer: beep.answer, next: beep.next });
+  assert.deepEqual(calls, []);
+});
+
 test('every prepared answer stays offline for guests and players with an active session', async t => {
   const calls = mock(t, () => { throw new Error('offline'); });
   for (const changes of [{ session: null }, { sessionUntil: 'malformed' }, { sessionUntil: '2020-01-01T00:00:00Z' }, { cryptoReady: false }, {}]) {

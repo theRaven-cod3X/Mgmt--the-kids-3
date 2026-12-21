@@ -51,6 +51,10 @@ Neutron `pion-1` test grant raises that day’s **total** to five. A player with
 left. Prepared answers, failures and refusals use none. See the [operator guide](../deploy/PIP.md)
 for lower configuration limits, replay protection and privacy.
 
+The [compute lab](COMPUTE.md) checks fifteen additional English ways of asking about Pip, Beep, how to play, teams and the rules of Life.
+The game keeps them in its reviewed question list beside the existing translations. A whole match uses
+no generation, review or planning calls. The game never sends a conversation to validators.
+The separate operator tools process only fixed public examples and have no access to the voice purse.
 
 For open questions the server calls the OpenAI API in three roles. They share the existing voice budget.
 

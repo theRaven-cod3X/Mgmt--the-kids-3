@@ -729,3 +729,97 @@ Run scripts/check-flight.cjs, scripts/check-arrival.cjs and scripts/check-offlin
 with Chromium to cover those paths. Small phones can still require scrolling for
 secondary controls. Check the drawer with a real screen reader and confirm live
 host routing separately. The forum and guide in the app remain local previews.
+## Wake it up and the prediction
+
+The three screens in a new game use 6, 12 and 24 generations on the 8, 16 and 32 cell boards.
+The 64 and 128 cell worlds use 48 and 96. Practice uses six. The garden follows the same sequence
+on its own host. It still saves only on request. Extinction and the existing repeat checks can end a
+run early. The separate teen workshop remains a free-running sandbox.
+
+Use the current limits for new scores and server validation. Only saved worlds and rematches use
+`replayCap`. A historical run that went past today's limit needs its old 33, 66 or 132 cap to
+reconstruct its final cells. Earlier endings replay identically. Do not rewrite game digests, ledger
+entries or previous DAO book editions. The new DAO book edition updates the chain's replay budget.
+
+## Adult profile privacy and game history
+
+Keep the unlocked local player, private device snapshot, verified Share totals and wallet
+draft distinct. Local play never starts an upload. Only an explicit backup saves the latest
+solo counts and world badges, with no drawings, identifiers or play history in its payload.
+No score, receipt, DAO state or NFT preview can consume this self-reported snapshot.
+
+The server resolves ownership through the game session. SQLite and Firestore reject
+conflicting account bindings. Use a single account erase request. Removing optional details
+keeps published worlds and proofs, clears nicknames, private answers, wallet links and game
+activity, and leaves separately signed DAO membership intact. The website requests a
+generated DAO handle. A confirmed game only links to a verified wallet with explicit consent.
+The forum and wiki use separate generated aliases with unchanged per-client subjects.
+
+Keep the new private maps out of Firestore indexes. Test restores on disposable data, including
+historic duplicate wallet links, erasure retries, long histories and interrupted DAO departures.
+Use scripts/check-profile.cjs alongside the sharing, offline and shared-device browser checks.
+Live provider access, index activation, native-language review and the approved release are
+separate from local checks. The NFT profile is an off-chain preview only.
+
+## Home, map and shared results
+
+Home groups illustrated instructions, games and discovery links. Keep the senior reading
+preference on the way to Community. The map shows one island at a time and keeps youth
+activities on the appropriate hosts. The forum and guide stay behind COMMUNITY_OPEN.
+
+The gallery and standings share a source selector for the visit. Locking clears it. Device
+views use only the unlocked player's games. A failed public request must never substitute
+device data. Public standings reuse /api/world and read /api/leaderboard only for Humans.
+Community reads shared totals on request. Check a public thumbnail again before continuing it.
+
+Run scripts/check-gallery.cjs, scripts/check-standings.cjs and scripts/check-community.cjs
+with the shared-device, offline and installed checks. Review found two regressions now covered
+by browser checks. Guest Play starts age-checked practice, and Back restores the controls
+after a cached page returns. Standings were tested against disposable SQLite. Live provider,
+real device and assistive technology verification remain separate release checks.
+
+## Pip compute workshop
+
+See docs/COMPUTE.md. Keep the existing chain proofs, genesis and entrenched no-sale,
+no-pay-for-play rules. The 666/777 share applies to one million monthly test Beeps only.
+There is one requester journal. Signed reviews and a reproducible output do not establish
+physical GPU use. Never turn public exercises into automatic claims on real funds.
+
+Check node scripts/pip-compute.mjs demo, test/compute-*.test.js and the optional WebGPU
+smoke test. The browser and game API recognize fifteen additional whole English questions
+without paid calls. Do not send private text to workers. The Qwen trial misclassified one
+of the fifteen. The exact local table is the cheaper, reliable path for these questions.
+Before a larger trial verify actual independent machines, energy costs, key provisioning,
+membership provenance, model licensing and the economics with DAO and legal review.
+
+## Proof of Game of Life workshop
+
+Follow docs/LIFE-CHAIN.md. Each synthetic world generation is independently
+checked with the game engine. Licensed operators vote with the previous
+block's stake. Life and voter count never earn Beeps. One scoped compute
+certificate may credit a new public catalogue item. The separate lab journal
+and this chain cannot exchange credit. A closed-month grant is a preview only.
+
+Run node scripts/life-chain.mjs demo 186 > demo.json, verify-demo on the
+same file and node scripts/life-view.mjs --from demo.json > replay.html
+in a private scratch directory using absolute script paths when needed.
+The JSON contains signed public simulation blocks. Never share validator
+homes or roll back vote locks. Real consensus, chain provenance, key rotation,
+recovery, independent operators and DAO review remain separate launch work.
+No change to the live chain design, player data, game rewards or wallets.
+
+## Validator rehearsal follow-up
+
+Read docs/VALIDATOR-REHEARSAL.md. tools/life-consensus is an optional,
+test-only Go module. It runs four CometBFT peers on one machine with Node
+applications over pipes. Voting power changes at H+2 there and H+1 in
+the workshop. Align these with SDK staking before any real integration.
+The work certificates are precomputed, so the outage test covers consensus
+and replay only. Never reuse the mock validator or load private data.
+
+The presence check identifies responding keys at a checkpoint. Physical
+devices and independent control need separate confirmation. The benchmark
+checks arithmetic and timings only. The ledger simulation shows extreme
+issuance relative to low bonded stake. Model alternative funding, get
+independent economic and legal review and a distinct Assembly decision.
+No chain launch is authorized by the game's deployment tag.

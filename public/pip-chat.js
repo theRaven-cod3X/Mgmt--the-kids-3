@@ -28,9 +28,12 @@ const clean = line => line.normalize('NFKC').replace(/\p{C}/gu, ' ').toLowerCase
 // Match a whole reviewed question, including a translated question pasted into
 // another language. Never interpret a keyword in a longer message as consent.
 const aliases = {
-  name: ['what is your name', 'who are you', 'what are you called'],
-  rules: ['how to play', 'what are the rules', 'how do I play the game'],
-  teams: ['what are the teams'], life: ['what are the rules of life'],
+  // The last three of name, beep, rules, teams and life were checked by the compute lab (docs/COMPUTE.md).
+  name: ['what is your name', 'who are you', 'what are you called', 'Can you introduce yourself?', 'Pip, what is your name?', 'What should I call you?'],
+  beep: ['Is Beep my opponent?', 'How does Beep choose a bet?', 'What is Beep’s role?'],
+  rules: ['how to play', 'what are the rules', 'how do I play the game', 'How can I play a game?', 'How do I start to play?', 'How do I draw and make a prophecy?'],
+  teams: ['what are the teams', 'What are the team colours?', 'How can my team score?', 'Which colours do teams use?'],
+  life: ['what are the rules of life', 'How many neighbours does a cell need?', 'When can a cell survive?', 'How is a new cell born?'],
   dao: ['what is a DAO', 'how do I join the DAO'], books: ['where can I find the books', 'where can I read the books'],
   firebase: ['how do I log in with Firebase'], privacy: ['what data do you store', 'what do you save'],
   support: ['how can I support Pip', 'how can I help', 'how do I support the project'],
