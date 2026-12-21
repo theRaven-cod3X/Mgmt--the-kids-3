@@ -172,6 +172,9 @@
 /* Who's flying? The age switch: four ages in one row, like the crossroads' four flight paths. The age you are in is
    filled; adults and seniors wear a padlock on a kids' or teenagers' page, because a grown-up chooses them on Mars. */
 .vn-choose { display: none; }
+.vn-theme { flex: none; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 2px solid var(--vn-ink); border-radius: 14px; background: var(--vn-sand); color: var(--vn-ink); box-shadow: 0 3px 0 var(--vn-ink); font: inherit; font-size: 20px; line-height: 1; cursor: pointer; }
+.vn-theme:focus-visible { outline: 3px solid var(--vn-sea); outline-offset: 2px; }
+.vn-theme:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--vn-ink); }
 .vn-ages { flex: none; display: flex; align-items: center; gap: 4px; padding: 3px; border: 2px solid var(--vn-ink); border-radius: 16px; background: var(--vn-sand); }
 .vn-ages-ask { padding: 0 6px 0 8px; font-weight: 800; font-size: 13px; color: var(--vn-soft); white-space: nowrap; }
 .vn-age { position: relative; min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 4px 10px; border: 2px solid transparent; border-radius: 12px;
@@ -455,6 +458,7 @@ main:focus { outline: none; }
 .vn-larger .vn-view-age b, .vn-larger .vn-view-title { font-size: 1.25rem; }
 .vn-larger :is(.vn-places a, .vn-age, .vn-choose, .vn-view-age small, .vn-view-to, .vn-crumbs) { font-size: 1.0625rem; }
 .vn-larger :is(.vn-places a, .vn-age, .vn-choose, .vn-view-open) { min-height: 48px; }
+.vn-larger .vn-theme { width: 48px; height: 48px; }
 .vn-larger :is(.vn-wave, .vn-warp, .vn-here, .vn-view) { animation: none; }
 .vn-larger :is(.j-main, .page) { font-size: 1.3rem; line-height: 1.6; }
 .vn-larger :is(.book-list a, .m-stops a, .m-also a) { min-height: 48px; }

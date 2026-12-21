@@ -292,3 +292,9 @@ in calm mode. Tests: `test/five-domains.test.js`. Open: the owner's artist and s
   self-test, and signing with a stand-in neutrond.
 - `scripts/release-check.mjs` with the shared `scripts/secret-patterns.mjs` (test/no-secrets uses it too),
   `docs/RELEASE.md`, `deploy/vacuum.sh`. With `--history` it also runs `scripts/publication-check.mjs`.
+
+## Night and cream on every site (21 Dec 2026)
+- Night is the default everywhere. The shell's moon/sun button (`.vn-theme`) swaps `vn-night` for `vn-cream` on `<body>`; it keeps nothing, so the choice lasts for the page.
+- `node scripts/themes.mjs` writes crossroads/cream.css (under `body.vn-cream`) and playground/night.css (under `body.vn-night`) from each site's own stylesheets; hand fixes live in that script. test/themes.test.js fails when they are stale.
+- playground pages carry `vn-night` on `<body>` so there is no cream flash; night.css is on the deploy whitelist.
+- The DAO (public/dao.css) is night by default and the brief's cream when the device asks for light, with Fredoka titles.

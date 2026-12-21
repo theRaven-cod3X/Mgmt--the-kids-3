@@ -8,6 +8,9 @@ export const COLOURS = ['#2E9D5B', '#1F5FA8', '#C9661A', '#7D3C98'];
 export const COLOUR_NAMES = ['green', 'blue', 'orange', 'purple'];
 // The mosaic under the living squares: sand where life never came, then deeper greens where it stayed longer.
 const MOSAIC = ['#EFE6D2', '#E2EBD3', '#C8DFBC', '#A5CF9E'];
+// At night (the shell's vn-night) the soil is the night sky's navy, greening the same way.
+const NIGHT_MOSAIC = ['#22305C', '#24414F', '#2C5446', '#386B4C'];
+const night = () => document.body.classList.contains('vn-night');
 
 /**
  * @param {{ canvas: HTMLCanvasElement, status: HTMLElement, onTap: (i: number) => void }} options
@@ -26,16 +29,17 @@ export function createGardenBoard({ canvas, status, onTap }) {
     const css = canvas.clientWidth || 320, ratio = Math.min(3, window.devicePixelRatio || 1), px = Math.round(css * ratio);
     if (canvas.width !== px) { canvas.width = px; canvas.height = px; }
     const cell = px / size, gap = cell >= 10 ? Math.max(1, Math.round(cell * 0.1)) : 0;
-    g.fillStyle = '#FBF6EA'; g.fillRect(0, 0, px, px);
+    const dark = night(), ground = dark ? '#0F1B3D' : '#FBF6EA', soil = dark ? NIGHT_MOSAIC : MOSAIC;
+    g.fillStyle = ground; g.fillRect(0, 0, px, px);
     for (let i = 0; i < size * size; i++) {
       const x = (i % size) * cell, y = Math.floor(i / size) * cell, s = cell - gap;
-      g.fillStyle = cells[i] ? COLOURS[cells[i] - 1] : MOSAIC[Math.min(3, levels[i] || 0)];
+      g.fillStyle = cells[i] ? COLOURS[cells[i] - 1] : soil[Math.min(3, levels[i] || 0)];
       g.fillRect(x + gap / 2, y + gap / 2, s, s);
       if (cells[i] && cell >= 14) { g.fillStyle = '#FBF6EA'; g.beginPath(); g.arc(x + cell / 2, y + cell / 2, cell * 0.14, 0, Math.PI * 2); g.fill(); }
     }
     if (focused) {
       const x = (at % size) * cell, y = Math.floor(at / size) * cell, line = Math.max(2, ratio * 2);
-      g.lineWidth = line; g.strokeStyle = '#1F5FA8';
+      g.lineWidth = line; g.strokeStyle = dark ? '#8DB9E6' : '#1F5FA8';
       g.strokeRect(x + line / 2, y + line / 2, Math.max(cell, 4 * ratio) - line, Math.max(cell, 4 * ratio) - line);
     }
   };
@@ -57,6 +61,7 @@ export function createGardenBoard({ canvas, status, onTap }) {
     } else if (event.key === ' ' || event.key === 'Enter') { event.preventDefault(); onTap(at); say(); }
   });
   canvas.addEventListener('focus', () => { focused = true; draw(); say(); });
+  new MutationObserver(draw).observe(document.body, { attributes: true, attributeFilter: ['class'] });
   canvas.addEventListener('blur', () => { focused = false; draw(); });
   new ResizeObserver(() => draw()).observe(canvas);
 
