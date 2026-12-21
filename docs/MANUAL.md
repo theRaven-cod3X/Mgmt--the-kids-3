@@ -281,6 +281,14 @@ Look for *Mosaic saved to the gallery*. If the connection breaks after sending, 
 
 **Inviting a friend.** The Invite page gives you a link to send, along with your score against Beep, and the same link as a QR code a friend can scan straight from your screen. The code is drawn on your device; nothing is sent to make it. Your friend gets their own player on their own device.
 
+**Inviting a friend to one board.** On the same ticket, choose *Public online*, *Private offline* or *Private online* and pick one of the twelve games. For games 8 to 12 your friend starts on the same board as you; each of you plays your own round, and there is no live multiplayer. An invitation never carries your profile, moves, score or chat.
+
+- **Public online.** Copy the link, share it or show its QR code. Anyone with the link can use it, again and again. It holds only the game and, for games 8 to 12, the number that sets the starting board.
+- **Private offline.** A short code such as `PIP-1C-1TP1-ZD9M` for a friend nearby, typed into the game on their own device. No account and no internet needed; anyone with the code can play that board.
+- **Private online.** Both adults sign in on the website. Type your friend's player number and press *Create invite*. The link holds only a random code: only that player can open it, once, within 24 hours. *Cancel invite* takes it back; a new private invite replaces the old one. The server keeps a digest of the code, never the code itself.
+
+**Joining a game.** Follow the link, or open *Invite → Join a game*, paste the link or type the code and press *Open invite*. Where the browser can, *Choose a QR image* reads a saved QR code; the camera is never used. Rounds played from an invitation are not saved.
+
 **The leaderboards.** There are four, and you switch between them at the top of the page. *Teams* is this round's race: red, green and blue, each with its wins and losses against Beep and a face for how it is going. *Humans* ranks the world's best random guessers by wins, each with a face, and shows what matters most to players. *The AI* is Beep's record: the world against Beep, and how Beep fared when betting that life continues and when betting that it dies out. *The game* is the game's own standing: the makers' own rating in stars (three out of five for now), whether the world or Beep is ahead or the two are in balance, and the prize, a medal that starts as bronze; when enough of the world has played it turns gold and the winners are announced. That part is coming soon. Below it come the answers to what matters most.
 
 Players appear on the boards as *name_number*: a made-up name such as *GoldenHydra*, or their own nickname if they chose a public profile, joined to their player number, as in `GoldenHydra_0_043617`.
@@ -713,7 +721,8 @@ The site is one page. The part of the address after `#` chooses the view. The ba
 | `#wallet` | Question 10, local player, optional account, sharing preference and Cosmos wallet |
 | `#play` | Scored rounds for an unlocked adult player. Choose a prediction, then press Play. |
 | `#gallery` | Shared results and a separate *This device* filter for the unlocked adult player’s own boards |
-| `#invite` | The invite link, and the same link as a QR code |
+| `#invite` | The invite link and its QR code; one board as a public link, an offline code or a one-use private invite; Join a game |
+| `#join-…` | Opens the invite page with a friend's board ready to play |
 | `#players` | The unlocked player’s settings, data and sign-in choices |
 | `#leaderboard` | Four boards: teams, humans, the AI, and the game itself |
 | `#language` | Every language, grouped by family, and the ones still waiting for a translator |

@@ -30,6 +30,10 @@ Hold your finger on a button, or rest the mouse on it, and a little note says wh
 | 🧭 | **Discover** | How to play |
 | 🎬 | **Credits** | Watch the film or read the credits at your own pace. |
 | 💌 | **Invite** | A link to send to a friend, so they can play too. |
+| 🌍 | **Public online** | Anyone with the link can play. No profile or score is included. |
+| 🔢 | **Private offline** | Play nearby without an account. Anyone with the code can play this board. |
+| 🔒 | **Private online** | One signed-in friend. One use. Expires in 24 hours. |
+| ▶️ | **Join a game** | Paste a link or enter a code |
 | ☕ | **Buy Pip a Coffee** | For grown-ups: ways to help the game grow. |
 | ℹ️ | **About** | What the game keeps about you (very little) and the rules it follows. |
 | ✦ | **DAO** | The PIP the Bot LLM DAO |
