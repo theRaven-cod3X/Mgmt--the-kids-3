@@ -3,9 +3,10 @@ import { t } from './i18n.js';
 import { handleFor } from './handle.js';
 import { api } from './api.js';
 import { reusableSession } from './gate.js';
-import { gameBadge, sceneGames, openSceneGame } from './scene-games.js';
+import { gameBadge, allGames, openSceneGame } from './scene-games.js';
 import { openFlappy } from './flappy.js';
-import { SCORE_GAMES } from './game-scores.js';
+import { arcadeRules } from './scene-arcade.js';
+import { SCORE_GAMES, isDailyGame, replayDaily } from './game-scores.js';
 
 /** @typedef {import('./game-scores.js').ScoreGame} ScoreGame */
 /** @typedef {import('./game-scores.js').ScoreGame|'life'} Game */
@@ -51,7 +52,7 @@ function resultLabel(game, score) {
  * playLife:()=>void, zodiac:(complete:()=>void)=>HTMLButtonElement, report:(handle:string)=>void}} options */
 export function scoreBoard({ book, me, life, playLife, zodiac, report }) {
   const host = el('section', 'rank-hub');
-  const games = sceneGames();
+  const games = allGames();
   /** @type {Game[]} */
   const ids = [...SCORE_GAMES, 'life'];
   /** @param {Game} id */
@@ -84,7 +85,29 @@ export function scoreBoard({ book, me, life, playLife, zodiac, report }) {
   const zodiacLauncher = zodiac(refreshLocal);
   const notice = el('p', 'rank-notice');
   notice.setAttribute('role', 'status');
-  host.append(head, scopes, notice, body);
+  // The passport: one stamp per game, inked once this seat has a score for it.
+  const passport = el('nav', 'rank-passport');
+  passport.setAttribute('aria-label', t('Passport'));
+  const stamps = ids.filter(id => id !== 'life').map(id => {
+    const stamp = button('', 'rank-stamp', () => { game = id; draw(); });
+    stamp.dataset.game = id;
+    stamp.append(id === 'flappy' ? jet() : id === 'zodiac' ? el('span', 'rank-zodiac', '🐉') : gameBadge(id), el('small', 'rank-stamp-score'));
+    return stamp;
+  });
+  passport.append(...stamps);
+  function ink() {
+    for (const stamp of stamps) {
+      const id = /** @type {ScoreGame} */ (stamp.dataset.game);
+      const best = book.active() ? book.read(id).scores[0] : undefined;
+      stamp.classList.toggle('is-stamped', best !== undefined);
+      stamp.setAttribute('aria-pressed', String(id === game));
+      /** @type {HTMLElement} */ (stamp.lastElementChild).textContent = best === undefined ? '' : String(best);
+      stamp.setAttribute('aria-label', title(id) + ' · ' + (best === undefined ? t('No scores yet. Play a round to get started.') : t('Your best') + ' ' + best));
+      stamp.dataset.tip = /** @type {string} */ (stamp.getAttribute('aria-label'));
+      stamp.disabled = busy;
+    }
+  }
+  host.append(passport, head, scopes, notice, body);
   /** @param {number} offset */
   function select(offset) {
     game = ids[(ids.indexOf(game) + offset + ids.length) % ids.length];
@@ -166,7 +189,7 @@ export function scoreBoard({ book, me, life, playLife, zodiac, report }) {
 
   const confirm = el('dialog', 'rank-confirm');
   host.append(confirm);
-  /** @param {boolean} remove @param {ScoreGame} id @param {{score:number}|{flaps:number[]}|null} entry @param {number} score */
+  /** @param {boolean} remove @param {ScoreGame} id @param {{score:number}|{flaps:number[]}|{actions:number[]}|null} entry @param {number} score */
   function review(remove, id, entry, score) {
     if (busy || !me?.session || !book.active() || !reusableSession(me) || (!remove && (!entry || !me.share))) return;
     const session = me.session, before = revision;
@@ -223,12 +246,14 @@ export function scoreBoard({ book, me, life, playLife, zodiac, report }) {
     next.setAttribute('aria-label', t('Next') + ' · ' + title(ids[(ids.indexOf(id) + 1) % ids.length]));
     for (const key of [previous, next, pick, localButton, globalButton]) key.disabled = busy;
     notice.textContent = busy ? '…' : message;
+    ink();
     const hero = el('div', 'rank-hero');
     const header = el('div', 'rank-title');
     const titleText = el('h2', '', title(id));
     const rule = id === 'flappy' ? t('Every 100 km starts a new level. Hearts break ties.') :
       id === 'life' ? t('Only shared games count on the public leaderboard.') :
       id === 'ai' || id === 'family' ? t('Completed rounds earn 100 points. Your answers stay private.') :
+      isDailyGame(id) ? t('Daily challenge') + ' · ' + arcadeRules()[id] :
       t('100 points minus 10 per mistake, with a minimum of 10.');
     header.append(titleText, el('p', '', rule));
     hero.append(id === 'flappy' ? jet() : id === 'zodiac' ? el('span', 'rank-zodiac', '🐉') : gameBadge(id), header);
@@ -253,9 +278,12 @@ export function scoreBoard({ book, me, life, playLife, zodiac, report }) {
       } else scores.append(el('p', 'rank-empty', t('No scores yet. Play a round to get started.')));
       description.textContent = me ? t('Scores stay on this device until you share one.') : t('Only for this visit');
       if (id !== 'life' && result?.scores.length) {
-        const submitted = id === 'flappy' ? result.last : result.scores[0];
+        // Games 8 to 12 share only today's challenge board, replayed from its moves.
+        const submitted = id === 'flappy' ? result.last
+          : isDailyGame(id) ? (result.entry && 'actions' in result.entry ? replayDaily(id, result.entry.actions) ?? undefined : undefined)
+          : result.scores[0];
         if (me && me.share && reusableSession(me) && result.entry && submitted !== undefined) {
-          const which = id === 'flappy' ? t('Last run') : t('Your best');
+          const which = id === 'flappy' ? t('Last run') : isDailyGame(id) ? t('Daily challenge') : t('Your best');
           scores.querySelector('.rank-best')?.append(button(t('Share') + ' · ' + which + ' ' + submitted, 'btn rank-share',
             () => review(false, id, result.entry, submitted)));
         } else if (me && (!me.share || !reusableSession(me))) {
@@ -263,6 +291,7 @@ export function scoreBoard({ book, me, life, playLife, zodiac, report }) {
           settings.href = '#players';
           actions.append(el('span', 'soft', t('Sign in and allow sharing to publish a score.')), settings);
         }
+        if (isDailyGame(id)) description.textContent += ' · ' + t('Only today’s first board counts for the shared board.');
         if (id === 'flappy' && me && me.share && reusableSession(me)) {
           description.textContent += ' · ' + t('The latest flight can be shared until you leave the game.');
         }

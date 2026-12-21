@@ -323,7 +323,7 @@ export const api = {
       return { handle: row.handle, score: row.score };
     });
   },
-  /** @param {string} game @param {string} session @param {{flaps:number[]}|{score:number}} entry */
+  /** @param {string} game @param {string} session @param {{flaps:number[]}|{score:number}|{actions:number[]}} entry */
   async shareScore(game, session, entry) {
     const data = await scoreRequest(game, session, entry);
     if (!isObject(data) || typeof data.improved !== 'boolean') throw new Error('Invalid score receipt');

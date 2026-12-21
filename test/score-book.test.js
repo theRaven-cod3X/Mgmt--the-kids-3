@@ -1,13 +1,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRun } from '../public/meteor-run.js';
-import { SCORE_GAMES, flightResult, scoreFromEntry, replayFlight } from '../public/game-scores.js';
+import { SCORE_GAMES, flightResult, scoreFromEntry, replayFlight, replayDaily, dailyRound, challengeDay, validScore } from '../public/game-scores.js';
+import * as falling from '../public/arcade-falling.js';
 import { createScoreBook, cleanResults } from '../public/score-book.js';
 import { sceneGames } from '../public/scene-games.js';
 
 test('one set of flight rules, and a board for every scene', () => {
-  assert.deepEqual(SCORE_GAMES, ['flappy', ...sceneGames().map(g => g.id), 'zodiac']);
-  for (const game of SCORE_GAMES.slice(1)) {
+  assert.deepEqual(SCORE_GAMES, ['flappy', ...sceneGames().map(g => g.id), 'zodiac', 'falling', 'beat', 'mail', 'comet', 'seed']);
+  for (const game of SCORE_GAMES.slice(1, -5)) {
     assert.equal(scoreFromEntry(game, { score: 100 }), 100);
     assert.equal(scoreFromEntry(game, { score: 100, answers: [] }), null);
   }
@@ -72,4 +73,26 @@ test('per-seat top ten, no move history on disk and no handoff to a different pl
   assert.equal(book.bind().read('flappy').entry, null);
   assert.deepEqual(book.bind().read('flappy').scores, [2620]);
   assert.deepEqual(cleanResults({stars:[10,90,900,'100'],other:[100],family:[90,80]}),{stars:[90,10]});
+});
+
+test('games 8 to 12 share only a replay of the day’s board, never a typed score', () => {
+  const day = Date.UTC(2026, 11, 21, 15), seed = dailyRound(challengeDay(day));
+  const actions = [];
+  let state = falling.simulate(seed, actions, false);
+  while (state && !state.done) {
+    let next = null;
+    for (let a = 0; a < 256 && !next; a++) if ((next = falling.simulate(seed, [...actions, a], false))) actions.push(a);
+    state = next;
+  }
+  assert.ok(state?.done && state.score > 0);
+  assert.equal(replayDaily('falling', actions, day), state.score);
+  assert.equal(replayDaily('falling', actions.slice(0, -1), day), null, 'an unfinished board');
+  assert.equal(replayDaily('falling', [...actions, 999999], day), null);
+  assert.equal(replayDaily('stars', actions, day), null);
+  assert.equal(scoreFromEntry('falling', { score: state.score }), null);
+  assert.equal(scoreFromEntry('falling', { actions, score: 1 }), null);
+  assert.equal(validScore('falling', 0), false);
+  assert.equal(validScore('falling', state.score), true);
+  // The next day deals another board, so yesterday's moves no longer replay to the same result.
+  assert.notEqual(replayDaily('falling', actions, day + 86400000), state.score);
 });

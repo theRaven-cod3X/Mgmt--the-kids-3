@@ -1,4 +1,4 @@
-import { isScoreGame, replayFlight, validScore, SCORE_GAMES } from './game-scores.js';
+import { isDailyGame, isScoreGame, replayDaily, replayFlight, validScore, SCORE_GAMES } from './game-scores.js';
 
 /** @typedef {import('./game-scores.js').ScoreGame} ScoreGame */
 /** @typedef {Partial<Record<ScoreGame, number[]>>} Results */
@@ -27,6 +27,9 @@ export function createScoreBook(current, save) {
   let latest = {};
   /** @type {number[]|null} */
   let moves = null;
+  // Today's verified board moves for games 8 to 12, kept only for a voluntary share.
+  /** @type {Partial<Record<ScoreGame, number[]>>} */
+  let daily = {};
   let generation = 0;
   /** @type {Player|null} */
   let owner = null;
@@ -36,6 +39,7 @@ export function createScoreBook(current, save) {
     guest = {};
     latest = {};
     moves = null;
+    daily = {};
     recent = 'flappy';
     owner = current();
     generation++;
@@ -60,7 +64,17 @@ export function createScoreBook(current, save) {
       active,
       get recent() { return recent; },
       /** @param {string} game @param {number} score */
-      onScore(game, score) { if (game !== 'flappy') record(game, score); },
+      /** @param {string} game @param {number} score @param {number[]} [actions] */
+      onScore(game, score, actions) {
+        if (game === 'flappy' || !active()) return;
+        if (isDailyGame(game) && actions) {
+          // Keep the best of today's verified boards. Other boards stay local.
+          const replayed = replayDaily(game, actions);
+          const kept = daily[game] && replayDaily(game, daily[game]);
+          if (replayed === score && (!kept || score > kept)) daily[game] = actions.slice();
+        }
+        record(game, score);
+      },
       /** @param {number[]} flaps */
       finishFlight(flaps) {
         if (!active()) return;
@@ -73,7 +87,9 @@ export function createScoreBook(current, save) {
       read(game) {
         const scores = active() ? cleanResults(owner ? owner.arcade : guest)[game] || [] : [];
         const last = active() ? latest[game] : undefined;
+        const today = active() && isDailyGame(game) ? daily[game] : undefined;
         const entry = game === 'flappy' ? (active() && moves ? { flaps: moves.slice() } : null)
+          : isDailyGame(game) ? (today && replayDaily(game, today) !== null ? { actions: today.slice() } : null)
           : scores.length ? { score: scores[0] } : null;
         return { scores, last, entry };
       },

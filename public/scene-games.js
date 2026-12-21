@@ -14,9 +14,9 @@ import { replayFlight } from './game-scores.js';
 /** @typedef {Parameters<typeof import('./film-art.js').filmArt>[0]} Shot */
 /** @typedef {{id: GameId, shot: Shot, title: string, n: number}} FilmGame */
 /** @typedef {{id: GameId|import('./scene-arcade.js').ArcadeId|import('./scene-extra.js').ExtraId, shot?: Shot, title: string, n: number}} SceneGame */
-/** @typedef {(game: string, score: number) => void} OnScore */
+/** @typedef {(game: string, score: number, actions?: number[]) => void} OnScore */
 /** A finished game: mistakes made in games 1-7, a zodiac score or a flight's taps. Games 8-12 report nothing.
- * @typedef {number | {score: number} | {flaps: number[]}} Result */
+ * @typedef {number | {score: number, actions?: number[]} | {flaps: number[]}} Result */
 /** @returns {FilmGame[]} */
 export function sceneGames() {
   return [
@@ -174,7 +174,7 @@ export function openSceneGame(first, { variant = 0, scene, solved, onScore, onFl
       // in the dialog, while respecting quizzes that focus their feedback.
       if (document.activeElement === document.body || document.activeElement?.matches(':disabled')) next.focus();
       if (flaps) onFlight?.(flaps);
-      else if (score !== undefined) onScore?.(id, score);
+      else if (score !== undefined) onScore?.(id, score, typeof result === 'object' && 'actions' in result ? result.actions : undefined);
     };
     if (id === 'ai' || id === 'family') mountQuiz(stage, id, variant, done, signal);
     else if (id === 'rocket' || id === 'flight') mountFlightGame(stage, id, variant, done, signal);

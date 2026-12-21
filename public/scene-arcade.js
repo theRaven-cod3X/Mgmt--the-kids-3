@@ -4,6 +4,7 @@
 // with the same promise: no account, no saved answers, no requests.
 import { t } from './i18n.js';
 import { sound } from './sound.js';
+import { challengeDay, dailyRound } from './game-scores.js';
 import * as falling from './arcade-falling.js';
 import * as beat from './arcade-beat.js';
 import * as mail from './arcade-mail.js';
@@ -50,18 +51,18 @@ const MEASURES = { flowers: 'Flowers', chains: 'Chains', accuracy: 'Accuracy', s
 
 // A new board each day, and Replay deals the next one. The same seed always
 // gives the same round, so two people on the same day play the same garden.
-const today = () => Math.floor(Date.now() / 86400000);
+// Only the first board of the day is the daily challenge that can be shared.
 
 /**
  * @param {HTMLElement} stage
  * @param {ArcadeId} id
  * @param {number} variant
- * @param {() => void} done
+ * @param {(result: {score: number, actions?: number[]}) => void} done
  * @param {AbortSignal} signal
  */
 export function mountArcade(stage, id, variant, done, signal) {
   const game = GAMES[id];
-  const round = (today() * 7 + variant * 131) >>> 0;
+  const day = challengeDay(), round = dailyRound(day, variant);
   /** @type {number[]} */
   const actions = [];
   let state = game.simulate(round, actions, false);
@@ -136,7 +137,9 @@ export function mountArcade(stage, id, variant, done, signal) {
       summary.append(pair);
     }
     summary.hidden = !summary.childElementCount;
-    done();
+    // The moves count for the daily challenge only on the day they were played.
+    const daily = variant === 0 && challengeDay() === day;
+    done({ score: state.score, ...(daily ? { actions: actions.slice() } : {}) });
   }
 
   const unmount = game.mount(board, { seed: round, relaxed: false, actions, act, note, t });

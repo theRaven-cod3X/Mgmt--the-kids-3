@@ -21,7 +21,8 @@ export const scoreWords = {
   "Every 100 km starts a new level. Hearts break ties.": "Každých 100 km začíná nová úroveň. Při shodě rozhoduje počet srdíček.",
   "100 points minus 10 per mistake, with a minimum of 10.": "Začínáš se 100 body. Za každou chybu ztratíš 10, ale vždy ti zbude aspoň 10.",
   "The latest flight can be shared until you leave the game.": "Poslední let můžeš sdílet, dokud hru neopustíš.",
-  "Sign in and allow sharing to publish a score.": "Chceš-li zveřejnit skóre, přihlas se a povol sdílení."
+  "Sign in and allow sharing to publish a score.": "Chceš-li zveřejnit skóre, přihlas se a povol sdílení.",
+  "Only today’s first board counts for the shared board.": "Do sdíleného žebříčku se počítá jen dnešní první hrací plocha."
  },
  "sk": {
   "Local": "Miestne",
@@ -42,7 +43,8 @@ export const scoreWords = {
   "Every 100 km starts a new level. Hearts break ties.": "Každých 100 km sa začína nová úroveň. Pri zhode rozhoduje počet srdiečok.",
   "100 points minus 10 per mistake, with a minimum of 10.": "Začínaš so 100 bodmi. Za každú chybu stratíš 10, no vždy ti zostane aspoň 10.",
   "The latest flight can be shared until you leave the game.": "Posledný let môžeš zdieľať, kým neopustíš hru.",
-  "Sign in and allow sharing to publish a score.": "Ak chceš zverejniť skóre, prihlás sa a povoľ zdieľanie."
+  "Sign in and allow sharing to publish a score.": "Ak chceš zverejniť skóre, prihlás sa a povoľ zdieľanie.",
+  "Only today’s first board counts for the shared board.": "Do zdieľaného rebríčka sa počíta len dnešná prvá hracia plocha."
  },
  "pl": {
   "Local": "Lokalnie",
@@ -63,7 +65,8 @@ export const scoreWords = {
   "Every 100 km starts a new level. Hearts break ties.": "Co 100 km zaczyna się nowy poziom. Przy remisie decyduje liczba serc.",
   "100 points minus 10 per mistake, with a minimum of 10.": "Zaczynasz ze 100 punktami. Za każdy błąd tracisz 10, ale zawsze zostaje ci co najmniej 10.",
   "The latest flight can be shared until you leave the game.": "Ostatni lot możesz udostępnić do chwili wyjścia z gry.",
-  "Sign in and allow sharing to publish a score.": "Zaloguj się i włącz udostępnianie, żeby opublikować wynik."
+  "Sign in and allow sharing to publish a score.": "Zaloguj się i włącz udostępnianie, żeby opublikować wynik.",
+  "Only today’s first board counts for the shared board.": "Do wspólnej tablicy liczy się tylko dzisiejsza pierwsza plansza."
  },
  "uk": {
   "Local": "На пристрої",
@@ -84,7 +87,8 @@ export const scoreWords = {
   "Every 100 km starts a new level. Hearts break ties.": "Кожні 100 км починається новий рівень. За однакової кількості очок вирішує кількість сердечок.",
   "100 points minus 10 per mistake, with a minimum of 10.": "На старті в тебе 100 очок. За кожну помилку втрачаєш 10, але завжди залишається хоча б 10.",
   "The latest flight can be shared until you leave the game.": "Останнім польотом можна поділитися до виходу з гри.",
-  "Sign in and allow sharing to publish a score.": "Щоб опублікувати результат, увійди й дозволь поширення."
+  "Sign in and allow sharing to publish a score.": "Щоб опублікувати результат, увійди й дозволь поширення.",
+  "Only today’s first board counts for the shared board.": "До спільної таблиці зараховується лише перше сьогоднішнє поле."
  },
  "ru": {
   "Local": "На устройстве",
@@ -105,7 +109,8 @@ export const scoreWords = {
   "Every 100 km starts a new level. Hearts break ties.": "Каждые 100 км начинается новый уровень. При равном счёте решает число сердечек.",
   "100 points minus 10 per mistake, with a minimum of 10.": "На старте у тебя 100 очков. За каждую ошибку теряешь 10, но всегда остаётся хотя бы 10.",
   "The latest flight can be shared until you leave the game.": "Последним полётом можно поделиться до выхода из игры.",
-  "Sign in and allow sharing to publish a score.": "Чтобы опубликовать результат, войди в аккаунт и разреши публикацию."
+  "Sign in and allow sharing to publish a score.": "Чтобы опубликовать результат, войди в аккаунт и разреши публикацию.",
+  "Only today’s first board counts for the shared board.": "В общую таблицу засчитывается только первое сегодняшнее поле."
  },
  "de": {
   "Local": "Lokal",
@@ -126,7 +131,8 @@ export const scoreWords = {
   "Every 100 km starts a new level. Hearts break ties.": "Alle 100 km beginnt ein neues Level. Bei Gleichstand entscheiden die Herzen.",
   "100 points minus 10 per mistake, with a minimum of 10.": "Du startest mit 100 Punkten. Jeder Fehler kostet 10 Punkte. Mindestens 10 bleiben dir.",
   "The latest flight can be shared until you leave the game.": "Du kannst deinen letzten Flug teilen, bis du das Spiel verlässt.",
-  "Sign in and allow sharing to publish a score.": "Melde dich an und erlaube das Teilen, um ein Ergebnis zu veröffentlichen."
+  "Sign in and allow sharing to publish a score.": "Melde dich an und erlaube das Teilen, um ein Ergebnis zu veröffentlichen.",
+  "Only today’s first board counts for the shared board.": "Für die gemeinsame Bestenliste zählt nur das erste Spielfeld von heute."
  },
  "nl": {
   "Local": "Lokaal",
@@ -147,7 +153,8 @@ export const scoreWords = {
   "Every 100 km starts a new level. Hearts break ties.": "Elke 100 km begint een nieuw niveau. Bij gelijkspel geven de hartjes de doorslag.",
   "100 points minus 10 per mistake, with a minimum of 10.": "Je begint met 100 punten. Elke fout kost 10 punten. Je houdt altijd minstens 10 punten over.",
   "The latest flight can be shared until you leave the game.": "Je kunt je laatste vlucht delen totdat je het spel verlaat.",
-  "Sign in and allow sharing to publish a score.": "Meld je aan en sta delen toe om een score te publiceren."
+  "Sign in and allow sharing to publish a score.": "Meld je aan en sta delen toe om een score te publiceren.",
+  "Only today’s first board counts for the shared board.": "Alleen het eerste bord van vandaag telt voor het gedeelde scorebord."
  },
  "da": {
   "Local": "Lokalt",
@@ -168,7 +175,8 @@ export const scoreWords = {
   "Every 100 km starts a new level. Hearts break ties.": "For hver 100 km begynder et nyt niveau. Ved pointlighed afgør antallet af hjerter, hvem der vinder.",
   "100 points minus 10 per mistake, with a minimum of 10.": "Du starter med 100 point. Hver fejl koster 10 point. Du beholder altid mindst 10 point.",
   "The latest flight can be shared until you leave the game.": "Du kan dele din seneste flyvetur, indtil du forlader spillet.",
-  "Sign in and allow sharing to publish a score.": "Log ind, og tillad deling for at offentliggøre et resultat."
+  "Sign in and allow sharing to publish a score.": "Log ind, og tillad deling for at offentliggøre et resultat.",
+  "Only today’s first board counts for the shared board.": "Kun dagens første bræt tæller på den fælles tavle."
  },
  "sv": {
   "Local": "Lokalt",
@@ -189,7 +197,8 @@ export const scoreWords = {
   "Every 100 km starts a new level. Hearts break ties.": "Efter varje sträcka på 100 km börjar en ny nivå. Vid lika poäng avgör antalet hjärtan.",
   "100 points minus 10 per mistake, with a minimum of 10.": "Du börjar med 100 poäng. Varje misstag kostar 10 poäng. Du får alltid minst 10 poäng.",
   "The latest flight can be shared until you leave the game.": "Du kan dela din senaste flygtur tills du lämnar spelet.",
-  "Sign in and allow sharing to publish a score.": "Logga in och tillåt delning för att publicera ett resultat."
+  "Sign in and allow sharing to publish a score.": "Logga in och tillåt delning för att publicera ett resultat.",
+  "Only today’s first board counts for the shared board.": "Bara dagens första bräde räknas på den delade topplistan."
  },
  "es": {
   "Local": "Local",
@@ -210,7 +219,8 @@ export const scoreWords = {
   "Every 100 km starts a new level. Hearts break ties.": "Cada 100 km empieza un nuevo nivel. Los corazones deshacen los empates.",
   "100 points minus 10 per mistake, with a minimum of 10.": "Empiezas con 100 puntos y pierdes 10 por error, con un mínimo de 10.",
   "The latest flight can be shared until you leave the game.": "Puedes compartir tu último vuelo hasta que salgas del juego.",
-  "Sign in and allow sharing to publish a score.": "Inicia sesión y permite compartir para publicar una puntuación."
+  "Sign in and allow sharing to publish a score.": "Inicia sesión y permite compartir para publicar una puntuación.",
+  "Only today’s first board counts for the shared board.": "Solo el primer tablero de hoy cuenta para la clasificación compartida."
  },
  "fr": {
   "Local": "Local",
@@ -231,7 +241,8 @@ export const scoreWords = {
   "Every 100 km starts a new level. Hearts break ties.": "Un nouveau niveau commence tous les 100 km. Les cœurs départagent les ex æquo.",
   "100 points minus 10 per mistake, with a minimum of 10.": "Tu pars de 100 points et perds 10 points par erreur, sans descendre sous 10.",
   "The latest flight can be shared until you leave the game.": "Tu peux partager ton dernier vol jusqu’à ce que tu quittes le jeu.",
-  "Sign in and allow sharing to publish a score.": "Connecte-toi et autorise le partage pour publier un score."
+  "Sign in and allow sharing to publish a score.": "Connecte-toi et autorise le partage pour publier un score.",
+  "Only today’s first board counts for the shared board.": "Seul le premier plateau du jour compte pour le classement partagé."
  },
  "it": {
   "Local": "Locale",
@@ -252,7 +263,8 @@ export const scoreWords = {
   "Every 100 km starts a new level. Hearts break ties.": "Ogni 100 km inizia un nuovo livello. In caso di parità contano i cuori.",
   "100 points minus 10 per mistake, with a minimum of 10.": "Parti da 100 punti e ne perdi 10 per errore, senza scendere sotto i 10.",
   "The latest flight can be shared until you leave the game.": "Puoi condividere il tuo ultimo volo finché non esci dal gioco.",
-  "Sign in and allow sharing to publish a score.": "Accedi e consenti la condivisione per pubblicare un punteggio."
+  "Sign in and allow sharing to publish a score.": "Accedi e consenti la condivisione per pubblicare un punteggio.",
+  "Only today’s first board counts for the shared board.": "Per la classifica condivisa conta solo il primo tabellone di oggi."
  },
  "pt": {
   "Local": "Local",
@@ -273,7 +285,8 @@ export const scoreWords = {
   "Every 100 km starts a new level. Hearts break ties.": "A cada 100 km começa um novo nível. Os corações servem de desempate.",
   "100 points minus 10 per mistake, with a minimum of 10.": "Começas com 100 pontos e perdes 10 por erro, até um mínimo de 10.",
   "The latest flight can be shared until you leave the game.": "Podes partilhar o teu último voo até saíres do jogo.",
-  "Sign in and allow sharing to publish a score.": "Inicia sessão e permite a partilha para publicares uma pontuação."
+  "Sign in and allow sharing to publish a score.": "Inicia sessão e permite a partilha para publicares uma pontuação.",
+  "Only today’s first board counts for the shared board.": "Só o primeiro tabuleiro de hoje conta para a classificação partilhada."
  },
  "zh": {
   "Local": "本机",
@@ -294,7 +307,8 @@ export const scoreWords = {
   "Every 100 km starts a new level. Hearts break ties.": "每飞 100 公里进入下一级。得分相同时，爱心多的排在前面。",
   "100 points minus 10 per mistake, with a minimum of 10.": "起始 100 分，每错一次扣 10 分，最低 10 分。",
   "The latest flight can be shared until you leave the game.": "离开游戏前，可以分享最近一次飞行的得分。",
-  "Sign in and allow sharing to publish a score.": "登录并允许分享，就能发布得分。"
+  "Sign in and allow sharing to publish a score.": "登录并允许分享，就能发布得分。",
+  "Only today’s first board counts for the shared board.": "只有今天的第一局会计入共享排行榜。"
  },
  "ja": {
   "Local": "この端末",
@@ -315,7 +329,8 @@ export const scoreWords = {
   "Every 100 km starts a new level. Hearts break ties.": "100 km飛ぶごとにレベルアップ。同点ならハートが多いほうが上だよ。",
   "100 points minus 10 per mistake, with a minimum of 10.": "100点から、まちがえるたびに10点引くよ。最低でも10点もらえるよ。",
   "The latest flight can be shared until you leave the game.": "ゲームを離れるまでは、直近のフライトのスコアを共有できるよ。",
-  "Sign in and allow sharing to publish a score.": "スコアを公開するには、ログインして共有を許可してね。"
+  "Sign in and allow sharing to publish a score.": "スコアを公開するには、ログインして共有を許可してね。",
+  "Only today’s first board counts for the shared board.": "共有ランキングに入るのは今日の最初の盤面だけです。"
  },
  "ar": {
   "Local": "هذا الجهاز",
@@ -336,7 +351,8 @@ export const scoreWords = {
   "Every 100 km starts a new level. Hearts break ties.": "يبدأ مستوى جديد كل 100 كم. عند التعادل يتقدّم من لديه قلوب أكثر.",
   "100 points minus 10 per mistake, with a minimum of 10.": "تبدأ بـ100 نقطة وتخسر 10 نقاط عن كل خطأ، ولا تقلّ النتيجة عن 10 نقاط.",
   "The latest flight can be shared until you leave the game.": "يمكنك مشاركة نتيجة رحلتك الأخيرة قبل مغادرة اللعبة.",
-  "Sign in and allow sharing to publish a score.": "سجّل الدخول واسمح بالمشاركة لنشر نتيجتك."
+  "Sign in and allow sharing to publish a score.": "سجّل الدخول واسمح بالمشاركة لنشر نتيجتك.",
+  "Only today’s first board counts for the shared board.": "لا تُحتسب في اللوحة المشتركة إلا أول لوحة لعب اليوم."
  },
  "he": {
   "Local": "במכשיר",
@@ -357,7 +373,8 @@ export const scoreWords = {
   "Every 100 km starts a new level. Hearts break ties.": "כל 100 ק״מ מתחיל שלב חדש. במקרה של תיקו, מי שיש לו יותר לבבות מוביל.",
   "100 points minus 10 per mistake, with a minimum of 10.": "מתחילים ב־100 נקודות ומפסידים 10 על כל טעות, עד למינימום של 10 נקודות.",
   "The latest flight can be shared until you leave the game.": "אפשר לשתף את תוצאת הטיסה האחרונה עד היציאה מהמשחק.",
-  "Sign in and allow sharing to publish a score.": "כדי לפרסם תוצאה, צריך להיכנס לחשבון ולאפשר שיתוף."
+  "Sign in and allow sharing to publish a score.": "כדי לפרסם תוצאה, צריך להיכנס לחשבון ולאפשר שיתוף.",
+  "Only today’s first board counts for the shared board.": "רק הלוח הראשון של היום נספר בטבלה המשותפת."
  },
  "vi": {
   "Local": "Máy này",
@@ -378,7 +395,8 @@ export const scoreWords = {
   "Every 100 km starts a new level. Hearts break ties.": "Cứ bay được 100 km là lên một cấp. Nếu bằng điểm, ai có nhiều tim hơn sẽ xếp trên.",
   "100 points minus 10 per mistake, with a minimum of 10.": "Bắt đầu với 100 điểm, mỗi lỗi trừ 10 điểm, thấp nhất là 10 điểm.",
   "The latest flight can be shared until you leave the game.": "Bạn có thể chia sẻ điểm của chuyến bay gần nhất trước khi rời trò chơi.",
-  "Sign in and allow sharing to publish a score.": "Đăng nhập và cho phép chia sẻ để đăng điểm."
+  "Sign in and allow sharing to publish a score.": "Đăng nhập và cho phép chia sẻ để đăng điểm.",
+  "Only today’s first board counts for the shared board.": "Chỉ bàn chơi đầu tiên của hôm nay được tính vào bảng chung."
  },
  "id": {
   "Local": "Lokal",
@@ -399,7 +417,8 @@ export const scoreWords = {
   "Every 100 km starts a new level. Hearts break ties.": "Setiap 100 km, kamu naik satu level. Jika skor sama, yang punya lebih banyak hati berada di atas.",
   "100 points minus 10 per mistake, with a minimum of 10.": "Mulai dengan 100 poin. Setiap kesalahan mengurangi 10 poin, paling rendah 10 poin.",
   "The latest flight can be shared until you leave the game.": "Skor penerbangan terakhir bisa kamu bagikan sebelum keluar dari permainan.",
-  "Sign in and allow sharing to publish a score.": "Masuk dan izinkan berbagi untuk menampilkan skormu di papan peringkat."
+  "Sign in and allow sharing to publish a score.": "Masuk dan izinkan berbagi untuk menampilkan skormu di papan peringkat.",
+  "Only today’s first board counts for the shared board.": "Hanya papan pertama hari ini yang dihitung untuk papan skor bersama."
  },
  "tr": {
   "Local": "Bu cihaz",
@@ -420,7 +439,8 @@ export const scoreWords = {
   "Every 100 km starts a new level. Hearts break ties.": "Her 100 km'de yeni bir seviye başlar. Puanlar eşitse daha çok kalbi olan öne geçer.",
   "100 points minus 10 per mistake, with a minimum of 10.": "100 puanla başlarsın. Her hatada 10 puan kaybedersin ama puanın 10'un altına düşmez.",
   "The latest flight can be shared until you leave the game.": "Son uçuşunun puanını oyundan çıkana kadar paylaşabilirsin.",
-  "Sign in and allow sharing to publish a score.": "Puanını yayımlamak için giriş yap ve paylaşıma izin ver."
+  "Sign in and allow sharing to publish a score.": "Puanını yayımlamak için giriş yap ve paylaşıma izin ver.",
+  "Only today’s first board counts for the shared board.": "Ortak tabloda yalnızca bugünün ilk tahtası sayılır."
  },
  "el": {
   "Local": "Τοπικά",
@@ -441,7 +461,8 @@ export const scoreWords = {
   "Every 100 km starts a new level. Hearts break ties.": "Κάθε 100 χλμ. ξεκινά νέο επίπεδο. Σε ισοβαθμία μετρούν οι καρδιές.",
   "100 points minus 10 per mistake, with a minimum of 10.": "Ξεκινάς με 100 πόντους και χάνεις 10 για κάθε λάθος, μέχρι το ελάχιστο των 10.",
   "The latest flight can be shared until you leave the game.": "Μπορείς να μοιραστείς την τελευταία πτήση σου μέχρι να βγεις από το παιχνίδι.",
-  "Sign in and allow sharing to publish a score.": "Συνδέσου και επίτρεψε την κοινοποίηση για να δημοσιεύσεις ένα σκορ."
+  "Sign in and allow sharing to publish a score.": "Συνδέσου και επίτρεψε την κοινοποίηση για να δημοσιεύσεις ένα σκορ.",
+  "Only today’s first board counts for the shared board.": "Στον κοινό πίνακα μετράει μόνο το πρώτο ταμπλό της ημέρας."
  },
  "ro": {
   "Local": "Local",
@@ -462,7 +483,8 @@ export const scoreWords = {
   "Every 100 km starts a new level. Hearts break ties.": "La fiecare 100 km începe un nivel nou. La egalitate, contează inimile.",
   "100 points minus 10 per mistake, with a minimum of 10.": "Începi cu 100 de puncte și pierzi 10 la fiecare greșeală, fără să cobori sub 10.",
   "The latest flight can be shared until you leave the game.": "Poți partaja ultimul zbor până când ieși din joc.",
-  "Sign in and allow sharing to publish a score.": "Autentifică-te și permite partajarea pentru a publica un scor."
+  "Sign in and allow sharing to publish a score.": "Autentifică-te și permite partajarea pentru a publica un scor.",
+  "Only today’s first board counts for the shared board.": "În clasamentul comun contează doar prima tablă de azi."
  },
  "hu": {
   "Local": "Helyi",
@@ -483,7 +505,8 @@ export const scoreWords = {
   "Every 100 km starts a new level. Hearts break ties.": "Minden 100 km után új szint kezdődik. Döntetlennél a szívek száma dönt.",
   "100 points minus 10 per mistake, with a minimum of 10.": "100 pontról indulsz, hibánként 10 pontot veszítesz, de legalább 10 pontod marad.",
   "The latest flight can be shared until you leave the game.": "A legutóbbi repülésedet addig oszthatod meg, amíg ki nem lépsz a játékból.",
-  "Sign in and allow sharing to publish a score.": "Pontszám közzétételéhez jelentkezz be, és engedélyezd a megosztást."
+  "Sign in and allow sharing to publish a score.": "Pontszám közzétételéhez jelentkezz be, és engedélyezd a megosztást.",
+  "Only today’s first board counts for the shared board.": "A közös táblán csak a mai első pálya számít."
  },
  "fi": {
   "Local": "Paikallinen",
@@ -504,7 +527,8 @@ export const scoreWords = {
   "Every 100 km starts a new level. Hearts break ties.": "Uusi taso alkaa 100 km:n välein. Tasapelin ratkaisee sydänten määrä.",
   "100 points minus 10 per mistake, with a minimum of 10.": "Aloitat 100 pisteestä. Jokainen virhe vähentää 10 pistettä, mutta saat vähintään 10 pistettä.",
   "The latest flight can be shared until you leave the game.": "Voit jakaa viimeisimmän lentosi, kunnes poistut pelistä.",
-  "Sign in and allow sharing to publish a score.": "Julkaise tulos kirjautumalla sisään ja sallimalla jakaminen."
+  "Sign in and allow sharing to publish a score.": "Julkaise tulos kirjautumalla sisään ja sallimalla jakaminen.",
+  "Only today’s first board counts for the shared board.": "Yhteiselle listalle lasketaan vain tämän päivän ensimmäinen pelilauta."
  },
  "ko": {
   "Local": "이 기기",
@@ -525,7 +549,8 @@ export const scoreWords = {
   "Every 100 km starts a new level. Hearts break ties.": "100km마다 새 레벨이 시작돼. 동점이면 하트가 더 많을수록 순위가 높아.",
   "100 points minus 10 per mistake, with a minimum of 10.": "100점에서 실수할 때마다 10점씩 깎여. 최저 점수는 10점이야.",
   "The latest flight can be shared until you leave the game.": "게임을 나가기 전까지 마지막 비행 점수를 공유할 수 있어.",
-  "Sign in and allow sharing to publish a score.": "점수를 공개하려면 로그인하고 공유를 허용해 줘."
+  "Sign in and allow sharing to publish a score.": "점수를 공개하려면 로그인하고 공유를 허용해 줘.",
+  "Only today’s first board counts for the shared board.": "공유 순위표에는 오늘의 첫 판만 반영됩니다."
  },
  "hi": {
   "Local": "इस डिवाइस पर",
@@ -546,7 +571,8 @@ export const scoreWords = {
   "Every 100 km starts a new level. Hearts break ties.": "हर 100 किमी पर नया स्तर शुरू होता है। अंक बराबर हों तो ज़्यादा दिल वाला खिलाड़ी आगे रहता है।",
   "100 points minus 10 per mistake, with a minimum of 10.": "शुरुआत में 100 अंक मिलते हैं। हर गलती पर 10 अंक कटते हैं, पर कम से कम 10 अंक बचते हैं।",
   "The latest flight can be shared until you leave the game.": "खेल छोड़ने से पहले तुम अपनी पिछली उड़ान का स्कोर साझा कर सकते हो।",
-  "Sign in and allow sharing to publish a score.": "स्कोर सबको दिखाने के लिए साइन इन करो और साझा करने की अनुमति दो।"
+  "Sign in and allow sharing to publish a score.": "स्कोर सबको दिखाने के लिए साइन इन करो और साझा करने की अनुमति दो।",
+  "Only today’s first board counts for the shared board.": "साझा बोर्ड में सिर्फ़ आज का पहला बोर्ड गिना जाता है।"
  },
  "bn": {
   "Local": "এই ডিভাইসে",
@@ -567,7 +593,8 @@ export const scoreWords = {
   "Every 100 km starts a new level. Hearts break ties.": "প্রতি ১০০ কিমিতে নতুন স্তর শুরু হয়। স্কোর সমান হলে যার হৃদয় বেশি, সে এগিয়ে থাকে।",
   "100 points minus 10 per mistake, with a minimum of 10.": "শুরুতে ১০০ পয়েন্ট। প্রতি ভুলে ১০ পয়েন্ট কাটা যায়, তবে অন্তত ১০ পয়েন্ট থাকে।",
   "The latest flight can be shared until you leave the game.": "খেলা ছাড়ার আগে তোমার শেষ উড়ানের স্কোর শেয়ার করতে পারো।",
-  "Sign in and allow sharing to publish a score.": "স্কোর সবার কাছে প্রকাশ করতে সাইন ইন করো আর শেয়ার করার অনুমতি দাও।"
+  "Sign in and allow sharing to publish a score.": "স্কোর সবার কাছে প্রকাশ করতে সাইন ইন করো আর শেয়ার করার অনুমতি দাও।",
+  "Only today’s first board counts for the shared board.": "শেয়ার করা বোর্ডে শুধু আজকের প্রথম বোর্ডটিই গোনা হয়।"
  },
  "sw": {
   "Local": "Kifaa hiki",
@@ -588,7 +615,8 @@ export const scoreWords = {
   "Every 100 km starts a new level. Hearts break ties.": "Kiwango kipya huanza kila baada ya kilomita 100. Alama zikilingana, mwenye mioyo mingi zaidi hutangulia.",
   "100 points minus 10 per mistake, with a minimum of 10.": "Unaanza na alama 100. Unapoteza alama 10 kwa kila kosa, lakini unabaki na angalau alama 10.",
   "The latest flight can be shared until you leave the game.": "Unaweza kushiriki alama za safari yako ya mwisho kabla ya kuondoka kwenye mchezo.",
-  "Sign in and allow sharing to publish a score.": "Ingia na uruhusu kushiriki ili kuchapisha alama zako."
+  "Sign in and allow sharing to publish a score.": "Ingia na uruhusu kushiriki ili kuchapisha alama zako.",
+  "Only today’s first board counts for the shared board.": "Ubao wa kwanza wa leo pekee ndio unahesabiwa kwenye ubao wa pamoja."
  },
  "no": {
   "Local": "Lokalt",
@@ -609,7 +637,8 @@ export const scoreWords = {
   "Every 100 km starts a new level. Hearts break ties.": "Et nytt nivå starter hver 100. km. Ved poenglikhet avgjør antall hjerter.",
   "100 points minus 10 per mistake, with a minimum of 10.": "Du starter med 100 poeng og mister 10 per feil, men får minst 10 poeng.",
   "The latest flight can be shared until you leave the game.": "Du kan dele den siste flyturen din helt til du går ut av spillet.",
-  "Sign in and allow sharing to publish a score.": "Logg inn og tillat deling for å publisere et resultat."
+  "Sign in and allow sharing to publish a score.": "Logg inn og tillat deling for å publisere et resultat.",
+  "Only today’s first board counts for the shared board.": "Bare dagens første brett teller på den felles tavla."
  },
  "tl": {
   "Local": "Lokal",
@@ -630,7 +659,8 @@ export const scoreWords = {
   "Every 100 km starts a new level. Hearts break ties.": "Bawat 100 km, bagong antas na. Kapag tabla, mas mataas ang ranggo ng may mas maraming puso.",
   "100 points minus 10 per mistake, with a minimum of 10.": "Magsimula sa 100 puntos. Bawas 10 sa bawat mali, pero hindi bababa sa 10 ang iskor.",
   "The latest flight can be shared until you leave the game.": "Puwede mong ibahagi ang iskor ng huling lipad bago ka umalis sa laro.",
-  "Sign in and allow sharing to publish a score.": "Mag-sign in at payagan ang pagbabahagi para maipakita sa lahat ang iskor mo."
+  "Sign in and allow sharing to publish a score.": "Mag-sign in at payagan ang pagbabahagi para maipakita sa lahat ang iskor mo.",
+  "Only today’s first board counts for the shared board.": "Ang unang board lang ngayong araw ang binibilang sa pinagsasaluhang board."
  },
  "th": {
   "Local": "เครื่องนี้",
@@ -651,7 +681,8 @@ export const scoreWords = {
   "Every 100 km starts a new level. Hearts break ties.": "ทุก 100 กม. จะขึ้นระดับใหม่ ถ้าคะแนนเท่ากัน ใครมีหัวใจมากกว่าจะได้อันดับสูงกว่า",
   "100 points minus 10 per mistake, with a minimum of 10.": "เริ่มที่ 100 คะแนน พลาดแต่ละครั้งหัก 10 คะแนน เหลืออย่างน้อย 10 คะแนน",
   "The latest flight can be shared until you leave the game.": "เธอแชร์คะแนนเที่ยวบินล่าสุดได้จนกว่าจะออกจากเกม",
-  "Sign in and allow sharing to publish a score.": "ลงชื่อเข้าใช้และอนุญาตให้แชร์เพื่อเผยแพร่คะแนน"
+  "Sign in and allow sharing to publish a score.": "ลงชื่อเข้าใช้และอนุญาตให้แชร์เพื่อเผยแพร่คะแนน",
+  "Only today’s first board counts for the shared board.": "เฉพาะกระดานแรกของวันนี้เท่านั้นที่นับในกระดานคะแนนร่วม"
  },
  "fa": {
   "Local": "این دستگاه",
@@ -672,7 +703,8 @@ export const scoreWords = {
   "Every 100 km starts a new level. Hearts break ties.": "هر ۱۰۰ کیلومتر یک مرحلهٔ تازه شروع می‌شود. در امتیاز برابر، کسی که قلب بیشتری دارد جلو می‌افتد.",
   "100 points minus 10 per mistake, with a minimum of 10.": "با ۱۰۰ امتیاز شروع می‌کنی. هر اشتباه ۱۰ امتیاز کم می‌کند، ولی امتیازت از ۱۰ کمتر نمی‌شود.",
   "The latest flight can be shared until you leave the game.": "تا وقتی از بازی بیرون نرفته‌ای، می‌توانی امتیاز آخرین پروازت را به اشتراک بگذاری.",
-  "Sign in and allow sharing to publish a score.": "برای انتشار امتیازت وارد حساب شو و اجازهٔ اشتراک‌گذاری بده."
+  "Sign in and allow sharing to publish a score.": "برای انتشار امتیازت وارد حساب شو و اجازهٔ اشتراک‌گذاری بده.",
+  "Only today’s first board counts for the shared board.": "فقط نخستین صفحهٔ بازی امروز در جدول مشترک حساب می‌شود."
  },
  "ur": {
   "Local": "اس آلے پر",
@@ -693,7 +725,8 @@ export const scoreWords = {
   "Every 100 km starts a new level. Hearts break ties.": "ہر 100 کلومیٹر پر نئی سطح شروع ہوتی ہے۔ اسکور برابر ہو تو زیادہ دلوں والا کھلاڑی آگے رہتا ہے۔",
   "100 points minus 10 per mistake, with a minimum of 10.": "شروع میں 100 پوائنٹس ملتے ہیں۔ ہر غلطی پر 10 پوائنٹس کٹتے ہیں، لیکن کم از کم 10 پوائنٹس باقی رہتے ہیں۔",
   "The latest flight can be shared until you leave the game.": "کھیل چھوڑنے سے پہلے تم اپنی پچھلی پرواز کا اسکور شیئر کر سکتے ہو۔",
-  "Sign in and allow sharing to publish a score.": "اسکور سب کو دکھانے کے لیے سائن اِن کرو اور شیئر کرنے کی اجازت دو۔"
+  "Sign in and allow sharing to publish a score.": "اسکور سب کو دکھانے کے لیے سائن اِن کرو اور شیئر کرنے کی اجازت دو۔",
+  "Only today’s first board counts for the shared board.": "مشترکہ بورڈ میں صرف آج کا پہلا بورڈ گنا جاتا ہے۔"
  },
  "ms": {
   "Local": "Peranti ini",
@@ -714,6 +747,7 @@ export const scoreWords = {
   "Every 100 km starts a new level. Hearts break ties.": "Tahap baharu bermula setiap 100 km. Jika seri, pemain dengan lebih banyak hati mendapat kedudukan lebih tinggi.",
   "100 points minus 10 per mistake, with a minimum of 10.": "Bermula dengan 100 mata. Setiap kesilapan menolak 10 mata, dengan minimum 10 mata.",
   "The latest flight can be shared until you leave the game.": "Kamu boleh berkongsi skor penerbangan terakhir sebelum keluar daripada permainan.",
-  "Sign in and allow sharing to publish a score.": "Log masuk dan benarkan perkongsian untuk memaparkan skor kamu kepada umum."
+  "Sign in and allow sharing to publish a score.": "Log masuk dan benarkan perkongsian untuk memaparkan skor kamu kepada umum.",
+  "Only today’s first board counts for the shared board.": "Hanya papan pertama hari ini dikira untuk papan skor bersama."
  }
 };

@@ -113,3 +113,26 @@
 @media (forced-colors:active) {
   .rank-hub .rank-scopes button[aria-pressed=true] { outline: 2px solid Highlight; outline-offset: -4px; }
 }
+
+/* Passport: every game as a stamp. Inked stamps carry the best score on this seat. */
+.rank-passport {
+  display: flex; gap: 8px; overflow-x: auto; padding: 8px 6px 6px; scroll-snap-type: x proximity; scrollbar-width: thin;
+}
+.rank-stamp {
+  position: relative; flex: 0 0 52px; display: grid; justify-items: center; align-content: center; gap: 1px;
+  min-height: 60px; padding: 5px 2px 3px; scroll-snap-align: start;
+  border: 2px dashed #6b81ac; border-radius: 16px; background: #1a2049; color: #fff9ef; cursor: pointer; font: inherit;
+}
+.rank-stamp > :first-child { width: 32px; height: 32px; max-width: 32px; max-height: 32px; filter: grayscale(1) opacity(.45); }
+.rank-stamp .rank-jet { width: 32px; height: 32px; }
+.rank-stamp .rank-zodiac { font-size: 22px; line-height: 32px; }
+@media (min-width: 900px) { .rank-passport { flex-wrap: wrap; overflow: visible; } }
+.rank-stamp.is-stamped { border-style: solid; border-color: #ffe3a2; background: radial-gradient(circle at 50% 30%, #3b527d, #1a2049 70%); }
+.rank-stamp.is-stamped > :first-child { filter: none; }
+.rank-stamp.is-stamped::after {
+  content: '✓'; position: absolute; inset-block-start: -7px; inset-inline-end: -5px; width: 20px; height: 20px;
+  display: grid; place-items: center; border-radius: 50%; background: #79e8be; color: #13243f; font-size: 12px; font-weight: 900;
+}
+.rank-stamp[aria-pressed=true] { outline: 3px solid #79e8be; outline-offset: 2px; }
+.rank-stamp-score { min-height: 1.2em; font-size: .78rem; font-weight: 800; font-variant-numeric: tabular-nums; color: #ffe3a2; }
+.rank-stamp:focus-visible { outline: 3px solid var(--gold, #ffcc73); outline-offset: 3px; }
