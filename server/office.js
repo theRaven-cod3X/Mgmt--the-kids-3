@@ -350,25 +350,31 @@ export function createOffice({ dbPath, caps = {}, prices = PRICES, now = () => n
   const forgottenWallet = (address) => `forgotten:${createHash('sha256').update(address).digest('hex')}`;
   /** @param {string} address */
   const ensureWallet = (address) => db.prepare('INSERT OR IGNORE INTO wallets (address, added_at) VALUES (?, ?)').run(address, iso());
+  /** @param {string} address @param {boolean} leaving */
+  function clearActivity(address, leaving) {
+    tx(() => {
+      db.prepare('UPDATE wallets SET last_seen = NULL WHERE address = ?').run(address);
+      if (leaving) {
+        // A linked wallet also showed badges derived from this membership. Require
+        // a fresh sign-in and consent, preserving independent admin links and tags.
+        db.prepare(`DELETE FROM office_sessions WHERE address = ? OR
+          address IN (SELECT address FROM wallets WHERE linked = ?)`).run(address, address);
+        db.prepare('UPDATE wallets SET badges_public = 0, badges_public_at = NULL WHERE address = ? OR linked = ?').run(address, address);
+      }
+      db.prepare('DELETE FROM wallets WHERE address = ? AND linked IS NULL AND badges_public = 0 AND NOT EXISTS (SELECT 1 FROM wallet_tags WHERE wallet_tags.address = wallets.address)').run(address);
+      // A wallet with no place left in the back office leaves only a hash in the tag log.
+      if (!db.prepare('SELECT 1 FROM wallets WHERE address = ?').get(address)) {
+        db.prepare('UPDATE tag_log SET address = ? WHERE address = ?').run(forgottenWallet(address), address);
+      }
+    });
+  }
   const wallets = {
     /** A game was shared with this wallet: the last time is all that is kept. @param {string} address */
     seen(address) { if (!WALLET.test(address)) return; ensureWallet(address); db.prepare('UPDATE wallets SET last_seen = ? WHERE address = ?').run(iso(), address); },
-    /**
-     * The wallet left the DAO, or its player was erased: its last game time goes, and so does the wallet's row unless
-     * the owner gave it a tag, linked it, or its holder chose to show badges (then only the time goes).
-     * @param {string} address
-     */
-    forget(address) {
-      tx(() => {
-        db.prepare('UPDATE wallets SET last_seen = NULL WHERE address = ?').run(address);
-        db.prepare('DELETE FROM wallets WHERE address = ? AND linked IS NULL AND badges_public = 0 AND NOT EXISTS (SELECT 1 FROM wallet_tags WHERE wallet_tags.address = wallets.address)').run(address);
-        // A wallet with no place left in the back office leaves only a hash in the tag log: every decision stays
-        // checkable (whoever holds the address can match it), but the log no longer lists the address.
-        if (!db.prepare('SELECT 1 FROM wallets WHERE address = ?').get(address)) {
-          db.prepare('UPDATE tag_log SET address = ? WHERE address = ?').run(forgottenWallet(address), address);
-        }
-      });
-    },
+    /** Withdrawing game details keeps independently chosen DAO badges. @param {string} address */
+    forgetActivity(address) { clearActivity(address, false); },
+    /** Erasing the player or leaving the DAO withdraws public badges too. @param {string} address */
+    forget(address) { clearActivity(address, true); },
     /** @param {string} address @param {Tag} tag @param {string} by @param {string | null} [note] */
     grant(address, tag, by, note = null) {
       tx(() => {
@@ -389,14 +395,14 @@ export function createOffice({ dbPath, caps = {}, prices = PRICES, now = () => n
     /** The Cosmos member address an Ethereum wallet belongs to, as the owner recorded it. @param {string} address @param {string | null} linked */
     link(address, linked) { ensureWallet(address); db.prepare('UPDATE wallets SET linked = ? WHERE address = ?').run(linked, address); },
     /** The member's own choice to show their badges on the chain. @param {string} address @param {boolean} on */
-    showBadges(address, on) { ensureWallet(address); db.prepare('UPDATE wallets SET badges_public = ?, badges_public_at = ? WHERE address = ?').run(on ? 1 : 0, iso(), address); },
+    showBadges(address, on) { ensureWallet(address); db.prepare('UPDATE wallets SET badges_public = ?, badges_public_at = ? WHERE address = ?').run(on === true ? 1 : 0, on === true ? iso() : null, address); },
     /** @param {string} address */
     get(address) {
       const w = /** @type {{ address: string, linked: string | null, added_at: string, last_seen: string | null, badges_public: number, badges_public_at: string | null } | undefined} */ (
         /** @type {unknown} */ (db.prepare('SELECT * FROM wallets WHERE address = ?').get(address)));
       const tags = /** @type {{ tag: Tag, since: string, by_whom: string, note: string | null }[]} */ (/** @type {unknown} */ (
         db.prepare('SELECT tag, since, by_whom, note FROM wallet_tags WHERE address = ? ORDER BY since').all(address)));
-      return { address, linked: w ? w.linked : null, addedAt: w ? w.added_at : null, lastSeen: w ? w.last_seen : null, badgesPublic: !!(w && w.badges_public),
+      return { address, linked: w ? w.linked : null, addedAt: w ? w.added_at : null, lastSeen: w ? w.last_seen : null, badgesPublic: w?.badges_public === 1 && !!w.badges_public_at,
         tags: tags.map((t) => ({ tag: t.tag, since: t.since, by: t.by_whom, note: t.note })) };
     },
     list() {

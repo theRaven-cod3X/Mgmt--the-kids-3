@@ -41,7 +41,7 @@ let token = '';
 async function call(method, path, body) {
   const signal = currentVisit();
   if (!signal) throw new Error('Confirm your age to continue.');
-  const r = await fetch(`/api${path}`, { signal, method, headers: { 'content-type': 'application/json', ...(token ? { authorization: `Bearer ${token}` } : {}) }, body: body === undefined ? undefined : JSON.stringify(body) });
+  const r = await fetch(`/api${path}`, { signal, credentials: 'omit', redirect: 'error', referrerPolicy: 'no-referrer', cache: 'no-store', method, headers: { 'content-type': 'application/json', ...(token ? { authorization: `Bearer ${token}` } : {}) }, body: body === undefined ? undefined : JSON.stringify(body) });
   const text = await r.text();
   signal.throwIfAborted();
   const data = /** @type {Record<string, unknown>} */ (text ? JSON.parse(text) : {});
@@ -317,7 +317,7 @@ async function paintPostcards() {
   const counts = /** @type {{ status: string, reason: string | null, count: number }[]} */ (r.counts);
   const refused = counts.filter((c) => c.status === 'refused');
   const cards = await Promise.all(list.map(async (p) => {
-    const blob = await (await fetch(`/api/office/postcards/${p.id}/file`, { signal, headers: { authorization: `Bearer ${token}` } })).blob();
+    const blob = await (await fetch(`/api/office/postcards/${p.id}/file`, { signal, credentials: 'omit', redirect: 'error', referrerPolicy: 'no-referrer', cache: 'no-store', headers: { authorization: `Bearer ${token}` } })).blob();
     signal.throwIfAborted();
     const url = URL.createObjectURL(blob);
     signal.addEventListener('abort', () => URL.revokeObjectURL(url), { once: true });

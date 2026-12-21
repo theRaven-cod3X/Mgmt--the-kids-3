@@ -266,6 +266,54 @@ test('the back office: the owner’s MetaMask signs in; funders see money only; 
   } finally { await t.close(); }
 });
 
+test('a DAO exit withdraws public badges and stale sessions without changing independent admin annotations', async () => {
+  const office = createOffice({ dbPath: ':memory:' });
+  const t = await officeServer({ office });
+  try {
+    const member = cosmosWallet(), linked = ethWallet().address.toLowerCase(), unrelated = cosmosWallet().address;
+    const { address, publicKey } = member;
+    await t.store.saveProfile({ address, handle: 'Kind Owl', name: null, publicKey, joinedAt: '2027-05-01T00:00:00.000Z' });
+    office.wallets.grant(address, 'funder', 'owner', 'private note');
+    office.wallets.link(linked, address);
+    const { token } = (await t.signIn(member)).body;
+    const linkedSession = office.sessions.start(linked, 'member', 60000);
+    const otherSession = office.sessions.start(unrelated, 'member', 60000);
+    const badges = who => t.call('GET', '/dao/badges/' + who);
+    office.wallets.seen(address);
+    for (const who of [address, linked, unrelated]) office.wallets.showBadges(who, true);
+    office.wallets.forgetActivity(address);
+    assert.equal(office.wallets.get(address).lastSeen, null);
+    assert.equal((await badges(address)).status, 200);
+    assert.equal((await badges(linked)).status, 200);
+    assert.equal((await t.call('GET', '/office/me', undefined, token)).status, 200);
+    const c = (await t.call('POST', '/dao/challenge', { address, action: 'leave' })).body;
+    const result = await t.call('DELETE', '/dao/profiles/' + address, { nonce: c.nonce, publicKey, signature: member.sign(c.message) });
+    assert.equal(result.status, 204);
+    assert.equal((await badges(address)).status, 404);
+    assert.equal((await badges(linked)).status, 404);
+    assert.equal((await badges(unrelated)).status, 200);
+    assert.ok(office.sessions.get(otherSession.token));
+    assert.equal(office.sessions.get(linkedSession.token), null);
+    assert.equal((await t.call('PUT', '/office/badges', { show: true }, token)).status, 401);
+    assert.equal(office.wallets.get(address).tags[0].note, 'private note');
+    assert.equal(office.wallets.get(linked).linked, address);
+  } finally { await t.close(); }
+});
+
+test('public badge reads respect withdrawal while the membership lookup is pending', async () => {
+  const office = createOffice({ dbPath: ':memory:' });
+  const t = await officeServer({ office });
+  try {
+    const { address } = cosmosWallet();
+    office.wallets.showBadges(address, true);
+    t.store.getProfile = async () => {
+      office.wallets.showBadges(address, false);
+      return null;
+    };
+    assert.equal((await t.call('GET', '/dao/badges/' + address)).status, 404);
+  } finally { await t.close(); }
+});
+
 // ---------- kids' postcards and the guardian ----------
 const hasFfmpeg = (await run('ffmpeg', ['-version'], 10_000)).code === 0 && (await run('ffprobe', ['-version'], 10_000)).code === 0;
 

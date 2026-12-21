@@ -86,6 +86,9 @@ export function createOfficeApi({ office, store, guardian, send, bodyOf, tooMany
   };
   /** @param {string} address @returns {Promise<Tag[]>} */
   const tagsOf = async (address) => office.tagsOf(address, { owners, member: await memberOf(address) });
+  /** Recheck after asynchronous lookups so a withdrawal while reading takes effect.
+   * @param {string} address */
+  const showsBadges = address => office.wallets.get(address).badgesPublic;
   /** @param {string} address @returns {Promise<Role | null>} */
   const roleOf = async (address) => {
     if (owners.includes(address)) return 'owner';
@@ -199,8 +202,9 @@ export function createOfficeApi({ office, store, guardian, send, bodyOf, tooMany
     // A wallet's badges as NFT metadata, only when its holder chose to show them.
     if (parts[1] === 'dao' && parts[2] === 'badges' && parts.length === 4 && req.method === 'GET') {
       const w = wallet(parts[3]);
-      if (!w || !office.wallets.get(w.address).badgesPublic) { send(res, 404, { error: 'No badges shown for this wallet.' }); return true; }
-      send(res, 200, badgeMetadata(w.address, await tagsOf(w.address)));
+      const tags = w && showsBadges(w.address) ? await tagsOf(w.address) : null;
+      if (!w || !tags || !showsBadges(w.address)) { send(res, 404, { error: 'No badges shown for this wallet.' }); return true; }
+      send(res, 200, badgeMetadata(w.address, tags));
       return true;
     }
     // ---------- the DAO book: a free download for everyone, and an NFT for a connected wallet ----------
@@ -256,6 +260,7 @@ export function createOfficeApi({ office, store, guardian, send, bodyOf, tooMany
       const body = await bodyOf(req, res);
       if (!body) return true;
       if (typeof body.show !== 'boolean') { send(res, 400, { error: 'show is true or false.' }); return true; }
+      if (!office.sessions.get(me.token)) { send(res, 401, { error: 'Sign in with your wallet.' }); return true; }
       office.wallets.showBadges(me.address, body.show);
       send(res, 200, { badgesPublic: body.show });
       return true;
@@ -272,7 +277,9 @@ export function createOfficeApi({ office, store, guardian, send, bodyOf, tooMany
         return true;
       }
       const shownBadges = office.wallets.list().filter((w) => w.badgesPublic).map((w) => w.address);
-      send(res, 200, await buildAnalytics({ store, office, chain, wallets, bookEditions, tagCounts, shownBadges, minGroup, now: now(), days: Number(url.searchParams.get('days')) || 30 }));
+      const report = await buildAnalytics({ store, office, chain, wallets, bookEditions, tagCounts, shownBadges, minGroup, now: now(), days: Number(url.searchParams.get('days')) || 30 });
+      report.dao.badgesShown = report.dao.badgesShown.filter(showsBadges);
+      send(res, 200, report);
       return true;
     }
     // The DAO's contracts as one block shows them. Public chain data, read-only: no key, nothing sent.
@@ -394,8 +401,10 @@ export function createOfficeApi({ office, store, guardian, send, bodyOf, tooMany
     // Everything the DAO may take over: the counts, and the badges of wallets whose holders chose to show them.
     if (parts[2] === 'export' && parts.length === 3 && req.method === 'GET') {
       const shown = office.wallets.list().filter((w) => w.badgesPublic);
-      send(res, 200, { format: 'violent-night-meta/v1', exportedAt: now().toISOString(), tags: await tagCounts(), tagInfo: TAGS,
-        badges: await Promise.all(shown.map(async (w) => badgeMetadata(w.address, await tagsOf(w.address)))) });
+      const tags = await tagCounts();
+      const badges = await Promise.all(shown.map(async (w) => badgeMetadata(w.address, await tagsOf(w.address))));
+      send(res, 200, { format: 'violent-night-meta/v1', exportedAt: now().toISOString(), tags, tagInfo: TAGS,
+        badges: badges.filter(b => showsBadges(b.wallet)) });
       return true;
     }
     send(res, 404, { error: 'Not found.' });
