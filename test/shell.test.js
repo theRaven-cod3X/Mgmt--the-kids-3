@@ -26,7 +26,8 @@ test('the shell uses the game’s colours and name, and leads only to Pip’s ow
   assert.match(js, /PIP the Bot LLM/);
   assert.doesNotMatch(js, /Violet Night|Violent Night/, 'the old names stay retired');
   assert.doesNotMatch(js, /gameoflife\.digital/, 'no link to the adults’ game from the shell');
-  assert.doesNotMatch(js, /fetch\(|localStorage|sessionStorage|cookie/, 'the shell keeps nothing and sends nothing');
+  assert.doesNotMatch(js, /fetch\(|sessionStorage|cookie/, 'the shell sends nothing');
+  assert.deepEqual(js.match(/localStorage\??\.\w+\([^)]*/g), ['localStorage?.getItem(THEME', 'localStorage?.setItem(THEME, v'], 'the shell keeps only the night or cream choice');
   assert.match(read('playground/playground.css'), /--paper: #FBF6EA; --ink: #1E2A44/);
 });
 
@@ -125,7 +126,7 @@ test('the shell: a stop for the heroes, muses and music, a landing that says whe
   assert.match(js, /: `landed-\$\{Math\.max\(0, FROM\.indexOf\(where\[2\]\)\)\}/, 'a flight carries only the picture of where it started, and the view, in the address');
   assert.match(js, /const flight = \/\^#landed\(\?:-\(\\d\+\)\)\?\(\?:-\(\?:kids\|teens\|adults\|seniors\)\)\?\$\//, 'the plain #landed still lands');
   assert.match(js, /After the credits/);
-  assert.doesNotMatch(js, /sessionStorage|localStorage|document\.cookie/, 'nothing is kept');
+  assert.doesNotMatch(js, /sessionStorage|document\.cookie/, 'nothing else is kept');
 });
 
 test('the view drawer: the four ages at the bottom of every page, each leading to the matching page, grown-ups only through Mars', () => {

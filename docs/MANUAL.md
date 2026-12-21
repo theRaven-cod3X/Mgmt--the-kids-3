@@ -357,6 +357,7 @@ Age is self-declared. A link or a view preference cannot prove age. The check cr
 - A local copy of your past scored games. The game shows your private results only while your profile is unlocked. The PIN guards access inside the game. Use separate operating system profiles for stronger protection of data on a shared device.
 - Your messages with Pip the Bot (the inbox), and Pip's made-up name for this device
 - Your answer to "who is your hero, and why?"
+- On Pip's sites (malign.io, .me, .tech, .shop): only the word *night* or *cream*, after a tap on the moon and sun button, so the look follows you from page to page
 - Your settings (language, music, day or night, *Bigger and slower*), whether the opening was seen, your sticker book and the numbers of reports you sent
 - In Pip's garden (malign.me), and only after a tap on *Keep this world*: the garden's worlds (the board, its mosaic, the step, the friends' animals and the stickers; never a name). *Forget* removes one
 

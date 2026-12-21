@@ -123,16 +123,18 @@ nav.pip-sites > a:focus-visible { outline: 3px solid #fff; outline-offset: 1px; 
 /* End Tailwind layout */
 
 @font-face { font-family: Nunito; src: url(nunito.woff2) format("woff2"); font-weight: 200 1000; font-display: swap; }
+@font-face { font-family: 'Pip Display'; src: url(fredoka.woff2) format("woff2"); font-weight: 300 700; font-display: swap; }
+/* Pip's Violet Night by default, the UI brief's cream when the device asks for light. Titles in Pip's rounded type. */
 :root {
-  --ink: #172e47; --muted: #566578; --panel: #fffefa; --paper: #f7f5ef; --edge: #dedad1;
-  --gold: #84561a; --green: #136657; --tint: #e4f2ec; --sand: #ffdb97;
-  --serif: Georgia, 'Times New Roman', serif;
+  color-scheme: dark; --ink: #f4f1e6; --muted: #c9d1e6; --panel: #17254d; --paper: #0f1b3d; --edge: #34477e;
+  --gold: #f3b552; --green: #6fd49a; --tint: #1d3a55; --sand: #ffdb97;
+  --serif: 'Pip Display', Fredoka, ui-rounded, system-ui, sans-serif;
   font: 520 100%/1.55 Nunito, system-ui, sans-serif;
   background: var(--paper); color: var(--ink); scroll-padding-block: 1rem;
 }
-@media (prefers-color-scheme: dark) {
-  :root { color-scheme: dark; --ink: #faf2df; --muted: #bdcbe0; --panel: #172c44; --paper: #0e1e33;
-    --edge: #384d68; --gold: #f4cb83; --green: #9de8d7; --tint: #1c3e45; }
+@media (prefers-color-scheme: light) {
+  :root { color-scheme: light; --ink: #1e2a44; --muted: #46506a; --panel: #ffffff; --paper: #fbf6ea; --edge: #e3d8bf;
+    --gold: #8a5a00; --green: #1f7a45; --tint: #e4f0db; }
 }
 :root.slow { font-size: 122%; }
 * { box-sizing: border-box; }
@@ -344,3 +346,14 @@ select { width:100%; min-width:0; font:inherit; border:1px solid var(--muted);bo
 @media (forced-colors:active) { #seats a[aria-current], .side nav a[aria-current] { border:3px solid Highlight; } }
 
 .side nav svg { fill:none;stroke:currentColor;stroke-width:1.75;stroke-linejoin:round;stroke-linecap:round;flex:none;width:1.23rem;height:1.23rem; }
+/* Cream: the side rail turns to sand paper like the game's day menu; the coast picture stays at night. */
+@media (prefers-color-scheme: light) {
+  .side { color: #1e2a44; background: linear-gradient(160deg, #efe6d2, #f6efdf 66%, #efe6d2); border-inline-end: 2px solid #e3d8bf; }
+  .side a:hover { background: #1e2a4412; }
+  .side .brand { color: #1e2a44; border-bottom-color: #1e2a4424; }
+  .side span { color: #46506a; }
+  .side nav a[aria-current] { color: #1e2a44; background: #ffdb97; box-shadow: inset 3px 0 #e39b1c; }
+  .side .return { color: #8a5a00; }
+  #browse:not([hidden]) { color: #1e2a44; background: #ffffff; border-color: #1e2a4450; }
+  #sections span { border-top-color: #1e2a442e; }
+}

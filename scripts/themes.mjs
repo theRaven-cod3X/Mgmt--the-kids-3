@@ -1,0 +1,295 @@
+// Night and cream for every one of Pip's sites, written out as plain stylesheets.
+// crossroads/ (malign.io) is written dark-first, playground/ (malign.me, .tech, .shop) cream-first. This script reads
+// each site's own stylesheets and writes the other theme next to them, in the UI brief's Day and Night colours:
+//   crossroads/cream.css  rules under body.vn-cream  (the shell's theme button adds that class)
+//   playground/night.css  rules under body.vn-night  (night is the default: the pages carry that class)
+// Only declarations that name a colour are copied, so layout stays in the site's own files.
+// Run `node scripts/themes.mjs` after a colour change; `--check` fails when a written file is out of date.
+import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
+/** @typedef {[number, number, number, number]} RGBA */
+/** @typedef {'text' | 'line' | 'shadow' | 'var' | 'bg'} Kind */
+
+/** @param {string} h @returns {RGBA} */
+const hexRgb = (h) => {
+  h = h.replace('#', '');
+  if (h.length === 3 || h.length === 4) h = h.split('').map((c) => c + c).join('');
+  const a = h.length === 8 ? parseInt(h.slice(6, 8), 16) / 255 : 1;
+  return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16), a];
+};
+/** @param {RGBA} c @returns {[number, number, number]} */
+const hsl = ([r, g, b]) => {
+  r /= 255; g /= 255; b /= 255;
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2;
+  let h = 0, s = 0;
+  if (mx !== mn) {
+    const d = mx - mn;
+    s = l > 0.5 ? d / (2 - mx - mn) : d / (mx + mn);
+    h = mx === r ? (g - b) / d + (g < b ? 6 : 0) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+    h /= 6;
+  }
+  return [h, s, l];
+};
+/** @param {[number, number, number]} c @param {number} [a] */
+const hex = ([h, s, l], a = 1) => {
+  /** @param {number} n */
+  const f = (n) => {
+    const k = (n + h * 12) % 12, aa = s * Math.min(l, 1 - l);
+    return Math.round((l - aa * Math.max(-1, Math.min(k - 3, 9 - k, 1))) * 255).toString(16).padStart(2, '0').toUpperCase();
+  };
+  return '#' + f(0) + f(8) + f(4) + (a < 1 ? Math.round(a * 255).toString(16).padStart(2, '0').toUpperCase() : '');
+};
+/** @param {string} h @param {number} a */
+const alpha = (h, a) => (a < 1 ? hex(hsl(hexRgb(h)), a) : h);
+/** @param {number} a @param {number} b @param {number} t */
+const mix = (a, b, t) => a + (b - a) * t;
+
+// The UI brief's Day column, and its Night column with Mars' sky panels.
+const CREAM = { page: '#FBF6EA', panel: '#FFFFFF', ink: '#1E2A44', soft: '#46506A', line: '#1E2A44' };
+const NIGHT = { page: '#0F1B3D', panel: '#17254D', raised: '#22305C', ink: '#F4F1E6', soft: '#C9D2EA', line: '#8DB9E6', shadow: '#081230' };
+
+/** @param {string} prop @returns {Kind} */
+const kind = (prop) => {
+  if (/^(color|fill|stroke|caret-color|-webkit-text-fill-color|text-decoration-color|accent-color)$/.test(prop)) return 'text';
+  if (/border|outline|column-rule/.test(prop)) return 'line';
+  if (/shadow/.test(prop)) return 'shadow';
+  if (/^--.*(ink|text|soft|faint|muted)/.test(prop)) return 'text'; // a variable named for words is a word colour
+  if (/^--/.test(prop)) return 'var';
+  return 'bg';
+};
+
+/** Night to cream, for crossroads/. @param {string} c @param {Kind} k */
+function toCream(c, k) {
+  const [r, g, b, a] = hexRgb(c);
+  const [h, s, l] = hsl([r, g, b, a]);
+  const vivid = s > 0.45 && l > 0.38 && l < 0.82;
+  if (k === 'shadow') return l < 0.3 ? alpha(CREAM.ink, Math.min(a, 0.9)) : hex([h, s, Math.max(0.3, 1 - l)], a);
+  if (k === 'text') {
+    if (l < 0.35) return c; // dark words already sit on a light paper card
+    if (l > 0.84) return alpha(CREAM.ink, a);
+    if (vivid || (s > 0.3 && l > 0.6)) return hex([h, Math.min(1, s * 0.95), Math.min(0.36, 1 - l)], a); // gold words turn amber
+    if (l > 0.6) return CREAM.soft;
+    return hex([h, s * 0.5, 1 - l], a);
+  }
+  if (k === 'line') return vivid ? hex([h, s, Math.min(l, 0.5)], a) : alpha(CREAM.line, a);
+  if (vivid && a > 0.6) return c; // gold, mint and violet buttons keep their colour
+  if (a < 0.6 && l < 0.45) return hex([0.1, 0.5, 0.97], Math.min(0.9, a + 0.35)); // dark glass becomes light glass
+  if (l > 0.84 && k !== 'var') return c; // paper cards stay paper
+  if (l < 0.18) return alpha(CREAM.page, a);
+  if (l < 0.26) return alpha(CREAM.panel, a);
+  if (l < 0.42) return hex([mix(0.11, h, 0.25), mix(0.45, s, 0.3), 0.9], a);
+  if (l > 0.84) return alpha(CREAM.ink, a); // light ink kept in a variable
+  return hex([h, s, 1 - l * 0.55], a);
+}
+
+/** Cream to night, for playground/. @param {string} c @param {Kind} k */
+function toNight(c, k) {
+  const [r, g, b, a] = hexRgb(c);
+  const [h, s, l] = hsl([r, g, b, a]);
+  const vivid = s > 0.4 && l > 0.3 && l < 0.75;
+  const ink = l < 0.3 && s < 0.5;
+  if (k === 'shadow') return ink ? alpha(NIGHT.shadow, a) : hex([h, s, Math.min(0.2, l)], a);
+  if (k === 'text') {
+    if (ink) return alpha(NIGHT.ink, a);
+    if (l < 0.5 && s < 0.25) return NIGHT.soft;
+    if (l > 0.9) return c; // white words on a coloured button stay white
+    return hex([h, Math.min(1, s * 0.9 + 0.1), Math.max(0.72, 1 - l)], a);
+  }
+  if (k === 'line') {
+    if (ink) return alpha(NIGHT.line, a);
+    return vivid ? hex([h, s, Math.max(l, 0.55)], a) : hex([h, s * 0.6, 0.38], a);
+  }
+  if (k === 'var' && ink) return NIGHT.ink;
+  if (vivid && a > 0.6) return c; // green, wine, gold and violet buttons keep their colour
+  if (ink) return NIGHT.line; // ink used as a fill (pressed chips, the board's grout) becomes the sky line
+  if (l > 0.965) return alpha(NIGHT.panel, a); // white cards
+  if (l > 0.9 && s < 0.6) return alpha(s < 0.35 ? NIGHT.page : NIGHT.raised, a); // marble
+  if (l > 0.8 && (h < 0.17 || h > 0.9)) return alpha(NIGHT.raised, a); // warm paper tints become the raised panel
+  if (l > 0.8) { // cool pastel tints become navy with a touch of their hue
+    const base = hexRgb(NIGHT.panel), tint = hexRgb(hex([h, Math.max(0.5, s), 0.5]));
+    /** @param {number} i */
+    const at = (i) => Math.round(base[i] + (tint[i] - base[i]) * 0.22);
+    return hex(hsl([at(0), at(1), at(2), 1]), a);
+  }
+  return hex([h, s, 1 - l], a);
+}
+
+const HEX = /#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})\b/g;
+const RGB = /rgba?\(\s*(\d+)[ ,]+(\d+)[ ,]+(\d+)(?:\s*[,/]\s*([\d.]+%?))?\s*\)/g;
+const NAMED = /(^|[\s,(])(white|black)(?=$|[\s,)])/g;
+/** @param {string} r @param {string} g @param {string} b @param {string} [a] */
+const rgbHex = (r, g, b, a) => {
+  const al = a === undefined ? 1 : a.endsWith('%') ? parseFloat(a) / 100 : parseFloat(a);
+  return '#' + [r, g, b].map((v) => (+v).toString(16).padStart(2, '0')).join('').toUpperCase() + (al < 1 ? Math.round(al * 255).toString(16).padStart(2, '0').toUpperCase() : '');
+};
+
+// Gold is a fill and a word colour at once: as a fill it keeps the brief's gold, as words on cream it darkens to amber.
+const WORD_VARS = { 'vn-cream': { 'var(--gold)': '#9A5A00' }, 'vn-night': {} };
+/** @param {string} prop @param {string} value @param {(c: string, k: Kind) => string} turn @param {Record<string, string>} [words] */
+function recolour(prop, value, turn, words = {}) {
+  const k0 = kind(prop.toLowerCase());
+  if (k0 === 'text' && !prop.startsWith('--') && words[value.trim()]) return words[value.trim()];
+  const v = value.replace(RGB, (_, r, g, b, a) => rgbHex(r, g, b, a)).replace(NAMED, (_, pre, name) => pre + (name === 'white' ? '#FFFFFF' : '#000000'));
+  if (!/#[0-9a-fA-F]{3}/.test(v) || /^url\(/.test(v.trim())) return null;
+  const k = kind(prop.toLowerCase());
+  return v.replace(HEX, (c) => turn(c, k));
+}
+
+/** Split at a character outside brackets and strings. @param {string} s @param {string} at */
+function split(s, at) {
+  const out = []; let depth = 0, quote = '', from = 0;
+  for (let i = 0; i < s.length; i++) {
+    const ch = s[i];
+    if (quote) { if (ch === quote && s[i - 1] !== '\\') quote = ''; continue; }
+    if (ch === '"' || ch === "'") quote = ch;
+    else if (ch === '(' || ch === '[') depth++;
+    else if (ch === ')' || ch === ']') depth--;
+    else if (ch === at && depth === 0) { out.push(s.slice(from, i)); from = i + 1; }
+  }
+  out.push(s.slice(from));
+  return out;
+}
+
+/** The selector under the theme class. A leading class the site puts on <body> (kids, journey) joins it.
+ * @param {string} sel @param {string} theme @param {Map<string, 'body' | 'both'>} bodies */
+function scope(sel, theme, bodies) {
+  return split(sel, ',').map((one) => {
+    const s = one.trim();
+    const lead = s.match(/^((?:\.[\w-]+)+)(?=[\s>+~]|$)/);
+    const how = lead ? lead[1].split('.').filter(Boolean).map((c) => bodies.get(c)) : [];
+    if (how.length && how.every(Boolean)) return how.includes('both') ? `body.${theme}${s}, body.${theme} ${s}` : `body.${theme}${s}`;
+    if (/^(:root|html)\b/.test(s)) return s.replace(/^(:root|html)/, `body.${theme}`).replace(new RegExp(`^body\\.${theme}\\s+body\\b`), `body.${theme}`);
+    if (/^body\b/.test(s)) return s.replace(/^body/, `body.${theme}`);
+    return `body.${theme} ${s}`;
+  }).join(', ');
+}
+
+/**
+ * Walks one stylesheet: rules inside @media, @supports and @container are kept in their block, @font-face and
+ * @keyframes are left out. Returns the recoloured rules as text.
+ * @param {string} css @param {string} theme @param {(c: string, k: Kind) => string} turn @param {Map<string, 'body' | 'both'>} bodies
+ */
+function themed(css, theme, turn, bodies) {
+  css = css.replace(/\/\*[\s\S]*?\*\//g, '');
+  let i = 0;
+  /** @param {string} pad @returns {string[]} */
+  const block = (pad) => {
+    const out = [];
+    while (i < css.length) {
+      while (i < css.length && /\s/.test(css[i])) i++;
+      if (css[i] === '}') { i++; break; }
+      if (i >= css.length) break;
+      let j = i, quote = '', depth = 0;
+      for (; j < css.length; j++) {
+        const ch = css[j];
+        if (quote) { if (ch === quote) quote = ''; continue; }
+        if (ch === '"' || ch === "'") quote = ch;
+        else if (ch === '(') depth++;
+        else if (ch === ')') depth--;
+        else if (depth === 0 && (ch === '{' || ch === ';')) break;
+      }
+      const prelude = css.slice(i, j).trim();
+      i = j + 1;
+      if (css[j] === ';') continue; // @import, @charset
+      if (/^@(media|supports|container|layer)\b/.test(prelude)) {
+        const inner = block(pad + '  ');
+        if (inner.length) out.push(`${pad}${prelude} {\n${inner.join('\n')}\n${pad}}`);
+        continue;
+      }
+      let k = i, d = 1; quote = '';
+      for (; k < css.length && d; k++) {
+        const ch = css[k];
+        if (quote) { if (ch === quote) quote = ''; continue; }
+        if (ch === '"' || ch === "'") quote = ch;
+        else if (ch === '{') d++;
+        else if (ch === '}') d--;
+      }
+      const body = css.slice(i, k - 1);
+      i = k;
+      if (prelude.startsWith('@') || /(^|,)\s*(from|to|\d+%)\s*($|,)/.test(prelude)) continue;
+      const decls = [];
+      for (const decl of split(body, ';')) {
+        const at = decl.indexOf(':');
+        if (at < 0) continue;
+        const prop = decl.slice(0, at).trim(), value = decl.slice(at + 1).trim();
+        const important = /!important\s*$/.test(value);
+        const turned = recolour(prop, value.replace(/\s*!important\s*$/, ''), turn, theme === 'vn-cream' ? WORD_VARS['vn-cream'] : WORD_VARS['vn-night']);
+        if (turned !== null) decls.push(`${prop}: ${turned}${important ? ' !important' : ''}`);
+      }
+      if (decls.length) out.push(`${pad}${scope(prelude, theme, bodies)} { ${decls.join('; ')}; }`);
+    }
+    return out;
+  };
+  return block('').join('\n');
+}
+
+const root = fileURLToPath(new URL('..', import.meta.url));
+const read = (/** @type {string} */ path) => readFileSync(root + path, 'utf8');
+
+// What the colour rules can't guess: the tokens straight from the brief, and drawings that need an outline.
+const CREAM_HAND = `
+/* By hand: the brief's Day tokens, and white drawings that need an ink outline on paper. */
+body.vn-cream { --ink: #1E2A44; --soft: #46506A; --gold: #E39B1C; --deep: #FBF6EA; color-scheme: light; background: #FBF6EA; color: #1E2A44; }
+body.vn-cream :is(.h-art, .m-pixel-heart, .pip-help-earth) rect { stroke: #1E2A44; stroke-width: 0.8px; paint-order: stroke; }
+body.vn-cream :is(.h-kicker, .m-kicker, .h-from, .stamp.is-verified, .stamp.is-in-progress, .next-animal.is-ask) { color: #9A5A00; }
+body.vn-cream .stamp.is-blocked { color: #7A1F3D; }
+body.vn-cream :is(.pip-help-note, .pip-help-group-title, .gift-note) { color: #46506A; }
+body.vn-cream .h-start { color: #1E2A44; }
+body.vn-cream :focus-visible { outline-color: #1F5FA8; }
+body.vn-cream :is([href="#everyone"], #everyone) { --c: #A86F00; }
+body.vn-cream :is([href="#kids"], #kids) { --c: #B5530F; }
+body.vn-cream :is([href="#teens"], #teens) { --c: #12795A; }
+body.vn-cream :is([href="#adults"], #adults) { --c: #1F5FA8; }
+body.vn-cream :is([href="#seniors"], #seniors) { --c: #6A4FB0; }
+body.vn-cream .m-pick [aria-current="true"] .m-label { color: #FFFFFF; }
+body.vn-cream .m-label { color: #1E2A44; }
+`;
+const NIGHT_HAND = `
+/* By hand: the brief's Night tokens on Mars' sky. */
+body.vn-night { --paper: #0F1B3D; --card: #17254D; --ink: #F4F1E6; --soft: #C9D2EA; --line: #8DB9E6; --sand: #22305C; --sea: #8DB9E6; --gold: #F3B552; --go: #1F7A45; --wine: #7A1F3D; color-scheme: dark; background: radial-gradient(900px 520px at 50% 0%, #2B3F86 0%, #17254D 45%, #0F1B3D 100%) fixed; color: #F4F1E6; }
+body.vn-night .board { background: #3A4E8C; }
+body.vn-night :is(.btn[aria-pressed="true"], .map a[aria-current="page"], .station[aria-pressed="true"]) { background: #8DB9E6; color: #0F1B3D; }
+body.vn-night .station[aria-pressed="true"] .station-pip { color: #0F1B3D; }
+body.vn-night .book b { color: #1E2A44; }
+body.vn-night .welcome-arrow { color: #6FD49A; }
+`;
+
+const SITES = [
+  { out: 'crossroads/cream.css', theme: 'vn-cream', turn: toCream, hand: CREAM_HAND, name: 'Cream',
+    files: ['crossroads.css', 'journey.css', 'music.css', 'heroes.css', 'family.css', 'map.css', 'arcade.css', 'artists.css', 'pip-help.css'] },
+  { out: 'playground/night.css', theme: 'vn-night', turn: toNight, hand: NIGHT_HAND, name: 'Night',
+    files: ['playground.css', 'pip-riddle.css', 'pip-help.css'] },
+];
+
+/** @param {typeof SITES[number]} site */
+export function build(site) {
+  const dir = site.out.split('/')[0];
+  // A class the pages put on <body> joins the theme class (body.vn-night.kids). One that also marks an element
+  // (class="..." in a page or script) is written both ways, unless the site styles it as an element of its own
+  // (the home page's .journey list), which keeps it a descendant only.
+  const files = readdirSync(root + dir).filter((f) => /\.(html|js)$/.test(f)).map((f) => read(`${dir}/${f}`));
+  const css = site.files.map((f) => read(`${dir}/${f}`)).join('\n');
+  const onBody = new Set(files.flatMap((t) => (t.match(/<body class="([^"]*)"/)?.[1] ?? '').split(/\s+/).filter(Boolean)));
+  const elsewhere = files.map((t) => t.replace(/<body class="[^"]*"/, '')).join('\n');
+  /** @type {Map<string, 'body' | 'both'>} */
+  const bodies = new Map();
+  for (const c of onBody) {
+    if (new RegExp(`(^|[,}]\\s*)\\.${c}\\s*\\{`, 'm').test(css)) continue;
+    const marks = new RegExp(`class(?:Name)?\\s*[=:]\\s*['"\`][^'"\`]*\\b${c}\\b|classList\\.(?:add|toggle)\\('${c}'`).test(elsewhere);
+    bodies.set(c, marks ? 'both' : 'body');
+  }
+  const parts = site.files.map((f) => `/* from ${f} */\n${themed(read(`${dir}/${f}`), site.theme, site.turn, bodies)}`);
+  return `/* ${site.name} for ${dir}/, written by scripts/themes.mjs from the site's own stylesheets: edit those, then run it again. */\n${parts.join('\n\n')}\n${site.hand}`;
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const check = process.argv.includes('--check');
+  let stale = 0;
+  for (const site of SITES) {
+    const text = build(site);
+    if (check) { if (read(site.out) !== text) { stale++; console.error(`${site.out} is out of date: run node scripts/themes.mjs`); } }
+    else { writeFileSync(root + site.out, text); console.log(`wrote ${site.out} (${text.length} bytes)`); }
+  }
+  process.exit(stale ? 1 : 0);
+}

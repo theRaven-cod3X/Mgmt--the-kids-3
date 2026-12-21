@@ -24,6 +24,7 @@ const page = ({ title, description, collection, gallery, body }) => `<!doctype h
 <link rel="stylesheet" href="journey.css">
 <link rel="stylesheet" href="heroes.css">
 <link rel="stylesheet" href="shell.css">
+<link rel="stylesheet" href="cream.css">
 </head>
 <!-- Written by node scripts/heroes.mjs from heroes.js: do not edit by hand. -->
 <body class="journey heroes${collection === 'heroes' ? (gallery ? ' h-gallery' : ' h-reader') : ''}">

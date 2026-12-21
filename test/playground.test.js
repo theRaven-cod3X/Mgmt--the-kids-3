@@ -95,8 +95,9 @@ test('the playground and static catalogues have a single safe roadmap before any
 
 test('these pages keep nothing and send nothing', () => {
   for (const [name, text] of [...files('playground'), ...files('shop-adults'), ...files('crossroads')]) {
-    // one exception: the garden keeps a world in this browser when the child taps "Keep this world" (garden-saves.js)
-    const words = name === 'playground/garden-saves.js' ? [] : ['localStorage'];
+    // two exceptions, both in this browser only: the garden keeps a world when the child taps "Keep this world"
+    // (garden-saves.js), and the shell keeps the word night or cream after a tap on its moon and sun button
+    const words = name === 'playground/garden-saves.js' || /^(crossroads|playground)\/shell\.js$/.test(name) ? [] : ['localStorage'];
     for (const word of [...words, 'sessionStorage', 'indexedDB', 'document.cookie', 'fetch(', 'XMLHttpRequest', 'sendBeacon', 'WebSocket', 'EventSource', 'serviceWorker', 'navigator.geolocation', 'getUserMedia', 'import(']) {
       assert.equal(text.includes(word), false, `${name} uses ${word}`);
     }
