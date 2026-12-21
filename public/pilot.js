@@ -1,9 +1,10 @@
 // Public, local exercises. Network reads are explicit and use no account credentials.
 import { el } from './elements.js';
 import { API_URL } from './config.js';
-import { formatDukat as dkt } from './economy.js';
+import { RULES } from './governance.js';
+import { GENESIS, MONEY, genesisPools, supplyAfter, formatDukat as dkt } from './economy.js';
 import { PILOT, pilotSnapshot, pilotLedger } from './treasury-pilot.js';
-import { DAY, EXAMPLE, budget, isReport, isCount, workPreview, WORKER_CAP, REVIEW_CAP } from './pilot-data.js';
+import { DAY, EXAMPLE, budget, isReport, isCount, workPreview, BEEP_CAP, WORKER_CAP, REVIEW_CAP } from './pilot-data.js';
 import { worldLab } from './world-lab.js';
 
 /** @param {string} id */
@@ -129,12 +130,52 @@ function grants() {
   return panel;
 }
 
+// Compare two allocations of one supply. Keep the amounts in whole udukat until display.
+/** @param {bigint} pilotTotal */
+function showAllocations(pilotTotal) {
+  const { treasury, grab, take, give } = genesisPools();
+  const founder = grab + take + give;
+  if (GENESIS.supply !== PILOT.supply || treasury + founder !== PILOT.supply || PILOT.project + PILOT.team !== PILOT.supply) {
+    node('allocations').textContent = 'The two allocations could not be compared.';
+    return;
+  }
+  /** @param {bigint} portion */
+  const percent = portion => Number(portion * 10000n / PILOT.supply) / 100;
+  const rate = new Intl.NumberFormat('en', {style:'percent', maximumFractionDigits:2});
+  const founding = rate.format(MONEY.inflation);
+  const example = rate.format(PILOT.inflationBps / 10_000);
+  /** @param {string} title @param {string} first @param {bigint} amount @param {string} second @param {bigint} rest @param {string} inflation */
+  function split(title, first, amount, second, rest, inflation) {
+    const bar = el('div', {class:'ratio', 'aria-hidden':'true'});
+    bar.style.setProperty('--share', percent(amount) + '%');
+    return el('div', {class:'allocation-model'}, [
+      el('h3', {text:title}), bar,
+      el('div', {class:'split-label tw:flex tw:flex-wrap tw:justify-between'}, [
+        el('div', {}, [el('b', {text:percent(amount)+'% · '+first}), el('span', {text:dkt(amount)})]),
+        el('div', {}, [el('b', {text:percent(rest)+'% · '+second}), el('span', {text:dkt(rest)})]),
+      ]),
+      el('div', {class:'allocation-rate', text:inflation}),
+    ]);
+  }
+  const extra = PILOT.project - treasury;
+  node('allocations').replaceChildren(
+    split('Current Charter draft', 'Treasury', treasury, 'Founder', founder, founding+' yearly inflation at launch'),
+    split('Proposed amendment', 'Project', PILOT.project, 'Team', PILOT.team, example+' yearly inflation in the pilot'),
+    el('p', {class:'allocation-change tw:flex tw:flex-wrap'}, [
+      el('strong', {text:'+' + percent(extra) + ' percentage points'}),
+      el('span', {text:dkt(extra) + ' more for the project'}),
+    ]));
+  node('supply-totals').replaceChildren(
+    el('div', {}, [el('dt', {text:'Charter at '+founding}), el('dd', {text:dkt(supplyAfter(GENESIS.supply,3))})]),
+    el('div', {}, [el('dt', {text:'Pilot at '+example}), el('dd', {text:dkt(pilotTotal)})]));
+}
+
 function treasury() {
   const s=pilotSnapshot(EXAMPLE,EXAMPLE);
+  showAllocations(s.supplyAfterThreeYears);
   const fields=card('The yearly envelope','Proposed limits · 27 equal fields');
   fields.append(facts([['Yearly ceiling · 20%',dkt(s.annualLimit)],['All field grants · 5%',dkt(s.grantPool)],['One field',dkt(s.perField)],
     ['Largest field grant',dkt(s.perGrant)]]),p('Field grants count toward the yearly ceiling. Unallocated fractions stay in the treasury.'),
-    el('details',{},[el('summary',{text:'Supply and staking'}),p('The model starts at 2% annual inflation with a 5% maximum. The three-year projection at 2% is '+dkt(s.supplyAfterThreeYears)+'. Neither balances nor computing power buy votes.')]),
     el('a',{href:'#constitution',text:'Review the amendment process →'}));
   node('treasury-work').append(el('div',{class:'lab-grid'},[fields,schedule(),simulate(),grants()]));
 }
@@ -168,54 +209,163 @@ function work() {
   node('validator-work').append(el('div',{class:'lab-grid'},[pilot,panel]));
 }
 
-async function loadCount() {
-  const out=node('count-view');
-  out.textContent='Checking for a completed pilot…';
-  try {
-    const result = await read('ballot/results');
-    if (!isCount(result)) throw Error();
-    const {proposal,totals,receipts}=result;
-    const fieldText=money('');
-    fieldText.maxLength=64;
-    fieldText.inputMode='text';
-    fieldText.spellcheck=false;
-    const status=el('p',{role:'status'});
-    fieldText.oninput=()=>{
-      const hash=fieldText.value.trim().toLowerCase();
-      status.textContent=!hash?'':!/^[a-f0-9]{64}$/.test(hash)?'Enter a 64-character receipt hash.':
-        receipts.includes(hash)?'Your receipt is in this round.':'No match in this round. Check the proposal and round.';
-    };
-    out.replaceChildren(el('h3',{text:proposal.title+' · round '+proposal.round}),
-      facts([['Yes',String(totals.yes)],['No',String(totals.no)],['Abstain',String(totals.abstain)]]),
-      field('Check a receipt hash on this device',fieldText),status,
-      press('Download public count',()=>save('pip-advisory-count',result)));
-  } catch { out.textContent='No published count is available here. A round must close with five or more ballots.'; }
+/** @param {string} title @param {string} detail @param {boolean} [retry] */
+function notice(title, detail, retry = false) {
+  return { heading:el('h3', {text:title}), retry, content:[p(detail)] };
 }
 
-/** @param {string} path @returns {Promise<unknown>} */
-async function read(path) {
-  const response=await fetch(API_URL + '/dao/v1/'+path,{cache:'no-store',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(10000)});
-  if (!response.ok) throw Error();
-  return response.json();
+/** @param {unknown} result */
+function showCount(result) {
+  if (!isCount(result) || Date.parse(result.proposal.closesAt) - Date.parse(result.proposal.opensAt) !== RULES.votingPeriodDays * DAY) {
+    return notice('We couldn’t verify this count.', 'The published data is incomplete or inconsistent. Check again later.', true);
+  }
+  const { proposal, totals, receipts } = result;
+  const closes = Date.parse(proposal.closesAt);
+  if (Date.now() < closes) {
+    return notice('This round hasn’t closed yet.', 'Check after closing to see whether a public count is available.');
+  }
+  const time = new Intl.DateTimeFormat('en-GB', {dateStyle:'medium', timeStyle:closes % 60000 ? 'medium' : 'short', timeZone:'UTC'});
+  const input = /** @type {HTMLInputElement} */ (el('input', {id:'receipt-hash', type:'text', dir:'ltr', inputmode:'text', autocomplete:'off',
+    spellcheck:'false', autocapitalize:'none', autocorrect:'off', 'aria-describedby':'receipt-help receipt-match'}));
+  const match = el('p', {role:'status', id:'receipt-match'});
+  // Only the hash belongs here. It never becomes a request, a link or part of the download.
+  function check() {
+    const hash = input.value.trim().toLowerCase();
+    const valid = /^[0-9a-f]{64}$/.test(hash);
+    input.setAttribute('aria-invalid', String(!!hash && !valid));
+    const message = !hash ? '' : !valid ? 'Enter all 64 characters of the hash using 0–9 and A–F.' :
+      receipts.includes(hash) ? 'Your receipt is in this round. This confirms inclusion only.' :
+      'No match in this round. Check the proposal and round on your saved receipt. Keep it private.';
+    // Keep a live region quiet while the reader is still entering the same kind of input.
+    if (match.textContent !== message) match.textContent = message;
+  }
+  input.addEventListener('input', check);
+  const clear = press('Clear', () => { input.value = ''; check(); input.focus(); });
+  clear.setAttribute('aria-label', 'Clear receipt hash');
+  return {
+    heading:el('p', {class:'eyebrow', text:'Advisory result · Round ' + proposal.round + ' · ' + receipts.length + ' votes'}), retry:false,
+    content:[
+      el('h3', {dir:'auto', text:proposal.title}),
+      el('p', {dir:'auto', text:proposal.summary}),
+      el('p', {class:'result-meta tw:flex tw:flex-wrap'}, [
+        el('span', {}, ['Proposal ', el('bdi', {dir:'ltr', text:proposal.id})]),
+        el('span', {}, ['Closed ', el('time', {datetime:proposal.closesAt, text:time.format(closes)+'\u00a0UTC'})]),
+      ]),
+      el('dl', {class:'result-totals tw:grid tw:gap-2'}, (/** @type {const} */ (['yes','no','abstain'])).map(key =>
+        el('div', {}, [el('dt', {text:key[0].toUpperCase()+key.slice(1)}),
+          el('dd', {text:String(totals[key])})]))),
+      el('label', {for:'receipt-hash', text:'Check a receipt hash on this device'}),
+      el('p', {id:'receipt-help', text:'Paste only the 64-character hash. Keep your private receipt file to yourself.'}),
+      el('div', {class:'hash-entry tw:flex tw:items-center'}, [input, clear]), match,
+      press('Download public count', () => save('pip-advisory-count', result)),
+    ],
+  };
 }
-async function loadRound() {
-  const out=node('round-view');
-  out.textContent='Checking the operator report…';
-  try {
-    const response=/** @type {{version?:number,validators?:{lastApprovedReport?:unknown}}} */(await read('overview'));
-    const r=response?.validators?.lastApprovedReport;
-    if (response.version!==1 || !isReport(r)) { out.textContent='No reviewed round has been published.';return; }
-    out.replaceChildren(facts([['Nodes',String(r.operators)],['World generation',String(r.generation)],['Training',r.mode],
-      ['Evaluation tokens',String(r.evaluation.tokens)],['Loss before',r.evaluation.baseLoss.toFixed(4)],
-      ['Loss after',r.evaluation.candidateLoss.toFixed(4)],['Test Beeps',String(r.beeps.earned)]]),
-      press('Download public report',()=>save('pip-reviewed-round',r)));
-  } catch { out.textContent='The report is offline. The local exercises still work.'; }
+
+/** @param {unknown} value @returns {value is Record<string,unknown>} */
+const object = value => !!value && typeof value === 'object' && !Array.isArray(value);
+
+/** Only display a reviewed summary in the context of this offline proposal.
+ * @param {unknown} overview */
+function showRound(overview) {
+  const invalid = () => notice('We couldn’t verify this report.',
+    'The response doesn’t match the training proposal. You can still use the local exercises.', true);
+  if (!object(overview) || overview.version !== 1 || overview.status !== 'proposal' || overview.executable !== false) return invalid();
+  const { validators, treasury, grants } = overview;
+  if (!object(validators) || validators.transferable !== false || validators.pointsPerMonth !== BEEP_CAP ||
+      validators.workerLimit !== WORKER_CAP || validators.reviewLimit !== REVIEW_CAP ||
+      !object(treasury) || treasury.unit !== 'udukat' || treasury.supply !== String(PILOT.supply) ||
+      treasury.project !== String(PILOT.project) || treasury.team !== String(PILOT.team) ||
+      !object(grants) || grants.exampleOnly !== true) return invalid();
+  const report = validators.lastApprovedReport;
+  if (report === null) return notice('No reviewed round is available.', 'You can try the local training example at any time.');
+  if (!isReport(report)) return invalid();
+  return {
+    heading:el('h3', {text:'Reviewed operator snapshot'}), retry:false,
+    content:[
+      p('This snapshot covers one completed round. It cannot confirm live capacity, a model release or a payment.'),
+      el('details', {}, [el('summary', {text:'Training round ID'}), el('code', {dir:'ltr', text:report.round})]),
+      facts([['Nodes',String(report.operators)],['World generation',String(report.generation)],['Training',report.mode],
+        ['Evaluation tokens',String(report.evaluation.tokens)],['Loss before',report.evaluation.baseLoss.toFixed(4)],
+        ['Loss after',report.evaluation.candidateLoss.toFixed(4)],['Test Beeps',String(report.beeps.earned)]]),
+      press('Download public report', () => save('pip-reviewed-round',report)),
+    ],
+  };
+}
+
+/** Each explicit read belongs to the current section. Replacing a read also clears an older success.
+ * @param {'count'|'round'} kind */
+function setupRead(kind) {
+  const count = kind === 'count';
+  const button = node('load-'+kind), out = node(kind+'-view'), status = node(kind+'-status');
+  const detail = node(kind+'-detail');
+  const section = node(count ? 'assembly' : 'validators');
+  const label = button.textContent;
+  /** @type {AbortController | null} */
+  let active = null;
+  function reset() {
+    active?.abort();
+    active = null;
+    button.textContent = label;
+    button.removeAttribute('aria-busy');
+    detail.replaceChildren();
+    out.removeAttribute('data-state');
+    status.textContent = '';
+  }
+  /** @param {{heading:HTMLElement, retry:boolean, content:HTMLElement[]}} view */
+  function display(view) {
+    out.dataset.state = view.retry ? 'retry' : 'ready';
+    status.replaceChildren(view.heading);
+    detail.replaceChildren(...view.content);
+    button.textContent = view.retry ? (count ? 'Retry public check' : 'Retry report check') : label;
+  }
+  const unavailable = () => count
+    ? notice('We couldn’t check the public count.', 'Retrying checks the result only. It won’t submit a vote.', true)
+    : notice('The report is unavailable.', 'You can retry the check or keep using the local exercises.', true);
+  button.hidden = false;
+  button.onclick = async () => {
+    reset();
+    if (section.hidden) return;
+    const current = active = new AbortController();
+    const timer = setTimeout(() => current.abort(), 10000);
+    button.setAttribute('aria-busy','true');
+    out.dataset.state = 'loading';
+    status.textContent = count ? 'Checking closed results…' : 'Checking for a reviewed report…';
+    // Leave room for the reply on activation. Never move a reader when a late reply arrives.
+    if (out.getBoundingClientRect().top > innerHeight * .6) button.scrollIntoView({block:'start', behavior:'instant'});
+    try {
+      const path = count ? 'ballot/results' : 'overview';
+      const response = await fetch(API_URL + '/dao/v1/' + path, {cache:'no-store', credentials:'omit',
+        redirect:'error', referrerPolicy:'no-referrer', signal:current.signal});
+      if (active !== current || section.hidden) return;
+      if (count && response.status === 404) {
+        display(notice('No published count is available.', 'To check your own vote, open your wallet while you still have access to your receipt.'));
+      } else if (!response.ok) display(unavailable());
+      else {
+        const value = await response.json();
+        if (active === current && !section.hidden) display(count ? showCount(value) : showRound(value));
+      }
+    } catch (error) {
+      if (active !== current || section.hidden) return;
+      // WebKit can report invalid JSON as a DOMException with the same name.
+      const malformed = error instanceof SyntaxError || (error instanceof DOMException && error.name === 'SyntaxError');
+      display(malformed ? (count ? showCount(null) : showRound(null)) : unavailable());
+    } finally {
+      clearTimeout(timer);
+      if (active === current) {
+        active = null;
+        button.removeAttribute('aria-busy');
+      }
+    }
+  };
+  window.addEventListener('hashchange', () => { if (section.hidden) reset(); });
+  window.addEventListener('pagehide', reset);
 }
 
 export function setupPilot() {
   treasury();
   work();
   worldLab();
-  node('load-count').onclick=loadCount;
-  node('load-round').onclick=loadRound;
+  setupRead('count');
+  setupRead('round');
 }
