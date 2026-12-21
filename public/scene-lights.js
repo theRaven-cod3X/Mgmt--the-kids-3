@@ -115,17 +115,42 @@ export function mountLights(host, id, variant, done, signal) {
     return;
   }
 
+  // Window melody: three clear phases (Watch, Your turn, Complete), a light for each note already right, and
+  // keys 1 to 4. A wrong window never takes away the notes already played right. Sound stays off until asked for.
   task.textContent = t('Watch the windows, then repeat the tune.');
   const tunes = [[1,3,2,4],[4,2,3,1],[1,2,4,3],[2,3,1,4]];
   const tune = tunes[variant % tunes.length];
   const notes = [261.63, 329.63, 392, 523.25];
+  const calm = () => document.documentElement.classList.contains('calm') || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const phases = document.createElement('ol');
+  phases.className = 'lm-phases';
+  const phaseNames = [t('Watch'), t('Your turn'), t('Complete')];
+  for (const name of phaseNames) phases.append(Object.assign(document.createElement('li'), { textContent: name }));
+  /** @param {number} at 0 watch, 1 your turn, 2 complete */
+  const phase = (at) => [...phases.children].forEach((li, i) => {
+    li.classList.toggle('done', i < at);
+    if (i === at) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current');
+  });
+  const dots = document.createElement('div');
+  dots.className = 'lm-progress';
+  dots.setAttribute('aria-hidden', 'true');
+  const marks = tune.map(() => dots.appendChild(document.createElement('span')));
+  // In calm mode, and for anyone who wants it, the whole tune is written out: no timing to follow.
+  const written = document.createElement('p');
+  written.className = 'lm-sequence';
+  written.hidden = true;
+  written.append(...tune.map((n) => Object.assign(document.createElement('b'), { textContent: String(n) })));
   const demo = key('lm-listen', t('Show the tune'), show, signal);
-  const music = key('lm-audio', t('Music'), toggle, signal);
+  const music = key('lm-audio', t('Game sound'), toggle, signal);
   music.setAttribute('aria-pressed', 'false');
   const controls = document.createElement('div');
   controls.className = 'lm-controls';
   controls.append(demo, music);
-  board.before(controls);
+  const keysHint = Object.assign(document.createElement('p'), { className: 'lm-keys', textContent: t('Keys 1 to 4 play the windows.') });
+  task.after(phases);
+  board.before(controls, written);
+  board.after(dots);
+  status.after(keysHint);
   let progress = 0, timer = 0;
   /** @type {AudioContext | null} */
   let audio = null;
@@ -158,38 +183,53 @@ export function mountLights(host, id, variant, done, signal) {
   function play(number) {
     if (audio && voice && !document.hidden) voice.beep(notes[number - 1], audio.currentTime, { length: .6, loud: .26 });
   }
+  const paintProgress = () => marks.forEach((m, i) => { m.className = i < progress ? 'kept' : ''; m.textContent = i < progress ? String(tune[i]) : ''; });
+  /** @param {number} number */
+  function press(number) {
+    if (progress >= tune.length) return;
+    stop();
+    play(number);
+    phase(1);
+    written.hidden = !calm();
+    const right = tune[progress] === number;
+    if (right) progress++;
+    paintProgress();
+    const part = tune.slice(0, progress).join(' · ');
+    if (progress === tune.length) phase(2);
+    update(progress, tune.length, right ? part : t('Try again') + (progress ? ' · ' + t('Your right notes are kept.') : ''));
+    if (!right) demo.textContent = demo.dataset.tip = t('Show me again');
+  }
   const windows = notes.map((_, i) => {
     const number = i + 1;
-    const pane = key('lm-window', t('Window') + ' ' + number, () => {
-      stop();
-      play(number);
-      const right = tune[progress] === number;
-      if (right) progress++;
-      const part = tune.slice(0, progress).join(' · ');
-      update(progress, tune.length, right ? part : t('Try again'));
-    }, signal);
+    const pane = key('lm-window', t('Window') + ' ' + number, () => press(number), signal);
     pane.setAttribute('aria-label', pane.dataset.tip || '');
     pane.textContent = String(number);
     board.append(pane);
     return pane;
   });
+  game.addEventListener('keydown', (event) => {
+    const n = Number(event.key);
+    if (n >= 1 && n <= 4 && !event.ctrlKey && !event.metaKey && !event.altKey) { event.preventDefault(); windows[n - 1].focus(); press(n); }
+  }, { signal });
   const sequence = t('Window') + ' ' + tune.join(' · ');
   function stop() {
     window.clearTimeout(timer);
     timer = 0;
     windows.forEach(pane => pane.classList.remove('lit'));
   }
+  // Another demonstration never clears the notes already right: the player goes on from where they were.
   function show() {
     stop();
-    progress = 0;
+    phase(0);
     let index = 0;
-    // In calm mode the whole phrase stays visible until the first tap.
-    const calm = document.documentElement.classList.contains('calm') || matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const still = calm();
+    written.hidden = !still;
     const cue = () => {
       stop();
       if (index === tune.length) {
-        if (!calm) {
-          update(0, tune.length);
+        phase(progress === tune.length ? 2 : 1);
+        if (!still) {
+          update(progress, tune.length);
           const hint = document.createElement('span');
           hint.className = 'sr-only'; hint.textContent = sequence;
           status.append(hint);
@@ -197,13 +237,17 @@ export function mountLights(host, id, variant, done, signal) {
         return;
       }
       const note = tune[index++];
-      if (!calm) windows[note - 1].classList.add('lit');
+      if (!still) windows[note - 1].classList.add('lit');
       play(note);
-      status.textContent = calm ? sequence : tune.slice(0, index).join(' · ');
-      if (!calm || voice) timer = window.setTimeout(cue, calm ? 825 : 650);
+      status.textContent = still ? sequence : tune.slice(0, index).join(' · ');
+      if (!still || voice) timer = window.setTimeout(cue, still ? 825 : 650);
+      else phase(1);
     };
     cue();
   }
+  phase(0);
+  paintProgress();
+  written.hidden = !calm();
   update(0, tune.length);
   const clear = () => { stop(); mute(); };
   signal.addEventListener('abort', clear, { once: true });

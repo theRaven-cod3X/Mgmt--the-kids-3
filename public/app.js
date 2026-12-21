@@ -1383,7 +1383,7 @@ function settingsCard() {
   const card = el('section', { class: 'card settings', id: 'settings-card', role: 'dialog', 'aria-labelledby': 'settings-title', hidden: true,
     onkeydown: (e) => { if (/** @type {KeyboardEvent} */ (e).key === 'Escape') closeSettings(true); } }, [
     el('h2', { id: 'settings-title', text: t('Settings') }),
-    el('div', { class: 'setting' }, [el('span', { class: 'label', text: t('Music') }), el('button', { class: 'btn', type: 'button', id: 'music-toggle', 'aria-pressed': 'false', onclick: toggleMusic })]),
+    el('div', { class: 'setting' }, [el('span', { class: 'label', text: t('Game sound') }), el('button', { class: 'btn', type: 'button', id: 'music-toggle', 'aria-pressed': 'false', onclick: toggleMusic })]),
     el('div', { class: 'setting' }, [
       el('label', { for: 'music-volume', text: t('Music volume') }),
       el('div', { class: 'volume-row' }, [

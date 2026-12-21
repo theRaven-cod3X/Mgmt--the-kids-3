@@ -5,7 +5,7 @@ import { createBoard, living, settle, SHAPES, PIP, shapeButton, toyStops, visitT
 import { STATIONS } from './stations.js';
 import { seasonLine, STATION } from './season.js';
 import { mountHelp } from './pip-help.js';
-import { BLINKER, blinkerAnswer, nextGeneration, miniBoard, paint } from './welcome.js';
+import { blinkerAnswer, nextGeneration, miniBoard, paint } from './welcome.js';
 
 const $ = (/** @type {string} */ id) => /** @type {HTMLElement} */ (document.getElementById(id));
 const SIZE = 16, CAP = 400, PACE = [800, 500, 300, 160, 80];

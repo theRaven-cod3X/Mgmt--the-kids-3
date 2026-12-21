@@ -166,8 +166,8 @@ export function trapTab(panel) {
 export function paintMusic(button) {
   const on = sound.isOn();
   button.innerHTML = icon('note');
-  button.append(label(t('Music')));
-  button.setAttribute('aria-label', t('Pip’s music'));
+  button.append(label(t('Game sound')));
+  button.setAttribute('aria-label', t('Game sound'));
   button.setAttribute('aria-pressed', String(on));
   button.dataset.tip = on ? t('Turn music off') : t('Turn music on');
 }

@@ -59,9 +59,9 @@ main#view.view-home { padding: 0; scrollbar-gutter: auto; }
   width: min(90%, 1200px); margin: auto; padding-block: 20px 30px; text-align: start;
   display: grid; gap: 16px; grid-template-columns: minmax(0,1fr);
 }
-.arrival .guides { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: 10px; }
+.arrival .guides { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: 10px; }
 .arrival .guides .how {
-  display: flex; flex-direction: column; align-items: center; gap: .38em; text-align: center;
+  font-family: inherit; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: .38em; text-align: center;
   font-weight: 720; font-size: 1rem; line-height: 1.24; text-decoration: none; text-wrap: balance;
   color: var(--sea-deep); border: 1px solid var(--line); background: var(--paper); border-radius: 18px;
   padding: .8em .4em; box-shadow: 0 3px var(--line); hyphens: auto;
@@ -70,14 +70,21 @@ main#view.view-home { padding: 0; scrollbar-gutter: auto; }
   width: 2.45em; height: 2.45em; display: grid; place-items: center; border-radius: 50% 46% 52% 43%;
   background: #e2defc; color: #3c336b; rotate: -5deg;
 }
-.arrival .guides a:nth-child(even) span { rotate: 5deg; }
-.arrival .guides a:nth-child(2) span { background: #d3f0e2; color: #17684d; }
-.arrival .guides a:nth-child(3) span { background: #ffe2b7; color: #814814; }
-.arrival .guides a:nth-child(4) span { background: #cfe7ff; color: #1d4879; }
-.arrival .guides a:nth-child(5) span { background: #ffd6e5; color: #89294a; }
-.arrival .guides a:nth-child(6) span { background: #f9eba7; color: #764300; }
+.arrival .guides .how:nth-child(even) span { rotate: 5deg; }
+.arrival .guides .how:nth-child(2) span { background: #d3f0e2; color: #17684d; }
+.arrival .guides .how:nth-child(3) span { background: #ffe2b7; color: #814814; }
+.arrival .guides .how:nth-child(4) span { background: #cfe7ff; color: #1d4879; }
+.arrival .guides .how:nth-child(5) span { background: #ffd6e5; color: #89294a; }
+.arrival .guides .how:nth-child(6) span { background: #f9eba7; color: #764300; }
 .arrival .guides svg { display: block; width: 1.4em; height: 1.4em; }
+.arrival .guides .how:nth-child(7) span { background: #e3f4c9; color: #3f5f12; }
+.arrival .guides .how:first-child { color: #fff; background: var(--go, #1F7A45); border-color: #14532F; box-shadow: 0 3px #14532F; }
+.arrival .guides .how:first-child span { background: #ffffff33; color: #fff; }
 .arrival .guides .how:is(:hover,:focus-visible) { border-color: var(--sea); box-shadow: 0 3px var(--sea); }
+.arrival .guides-more { display: flex; flex-wrap: wrap; gap: 8px 18px; justify-content: center; }
+.arrival .guides-more .how { display: inline-flex; align-items: center; gap: .4em; min-height: 44px; color: var(--sea-deep); font-weight: 720; text-underline-offset: .2em; }
+.arrival .guides-more svg { width: 1.2em; height: 1.2em; }
+#view .home-sky .home-hello { color: #ffe7a8; text-align: start; margin: .5em 0 0; font-weight: 750; font-size: 1.08rem; text-wrap: balance; }
 .arrival .howto h2 { margin: 0; font-size: 1.35rem; }
 .arrival .howto h2 a {
   color: var(--ink); display: inline-flex; gap: .5em; align-items: center; min-height: 44px;
@@ -124,7 +131,9 @@ main#view.view-home { padding: 0; scrollbar-gutter: auto; }
   .home-sky { grid-template-columns: minmax(0,48fr) minmax(0,52fr); }
   .home-caption { flex-direction: column; align-items: end; }
   .howto-steps { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .arrival .guides { grid-template-columns: repeat(4,minmax(0,1fr)); }
   .arrival .guides .how { font-size: .96rem; }
+  .arrival .guides .how:first-child { grid-column: 1 / -1; flex-direction: row; justify-content: center; }
 }
 @media (max-width: 760px) {
   .arrival .home-sky {
@@ -140,6 +149,7 @@ main#view.view-home { padding: 0; scrollbar-gutter: auto; }
     text-align: center; align-items: center; margin: calc(var(--sky) - 24px) auto 0; gap: 7px;
   }
   #view .home-sky .tagline { font-size: 1.06rem; text-align: center; }
+  #view .home-sky .home-hello { text-align: center; font-size: 1rem; }
   #view .home-sky h1.title { font-size: clamp(2.4rem, 11vw, 3.8rem); text-align: center; }
   #view .home-sky .start { margin-top: 8px; gap: 9px; }
   #view .home-sky .btn.go { min-height: 54px; font-size: 1.36rem; }
@@ -153,6 +163,8 @@ main#view.view-home { padding: 0; scrollbar-gutter: auto; }
   .home-caption :is(.home-replay,.home-tour) { padding: 6px 12px; font-size: .92rem; }
   .arrival .howto { width: calc(100% - 32px); padding-top: 15px; gap: 10px; }
   .arrival .guides { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 9px; }
+  .arrival .guides .how:first-child { display: none; } /* the big Play button is just above */
+  .arrival .guides .how { hyphens: manual; overflow-wrap: normal; }
   .arrival .guides .how { font-size: .91rem; padding: .65em .24em; border-radius: 15px; }
   .howto-steps li { flex-direction: column; padding: 10px; text-align: center; gap: 6px; }
   .howto-no { position: absolute; inset-block-start: 8px; inset-inline-start: 8px; }
