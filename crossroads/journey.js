@@ -207,7 +207,7 @@ for (const { stage, label } of stations) {
     el('p', { class: 'myth' }, [el('i', {}, [wikiLink(stage.myth.wiki, stage.myth.name), '.']), ` ${stage.myth.line}`]),
     el('p', { class: 'symbol' }, [el('b', {}, ['Why the ', wikiLink(label.wiki, label.name), ': ']), stage.symbol]),
     el('dl', {}, [
-      ...row('Phase', [stage.phase === 'A0' ? 'A0, the preparation' : `${stage.phase}, version${stage.versions.length > 1 ? 's' : ''} ${words(stage.versions)}`]),
+      ...row('Phase', [stage.phase === 'A0' ? 'A0, the preparation' : stage.versions.length > 1 ? `${stage.phase}, versions ${words(stage.versions)}` : `${stage.phase}, version ${words(stage.versions)}`]),
       ...row('Goal', [stage.goal]),
       ...row('Deliverable', [stage.deliverable]),
       ...row('Owner', [stage.owner, prov(stage.ownerProvisional)]),
