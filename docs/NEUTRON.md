@@ -214,7 +214,7 @@ to sign independently. Keep the independent payload review, `cosmwasm-check` and
 
 ### 5. Compare the initial state
 
-An authorized operator separately reviews, signs and broadcasts the exact trial transaction with the correct account, sequence and chain. Do not rely on the addresses file to authenticate the transaction or the network. The five instantiations form one transaction. Check the execution result through a second operator before proceeding.
+An authorized operator separately reviews, signs and broadcasts the exact trial transaction with the correct account, sequence and chain. To sign on an air-gapped machine, use `tools/offline/neutron-sign.sh` with `node scripts/neutron-account.mjs` for the account and sequence ([tools/offline/README.md](../tools/offline/README.md), step 4). Do not rely on the addresses file to authenticate the transaction or the network. The five instantiations form one transaction. Check the execution result through a second operator before proceeding.
 
 Use the read-only check immediately after successful creation and **before** grants, claims, membership changes, migrations or votes change state.
 
