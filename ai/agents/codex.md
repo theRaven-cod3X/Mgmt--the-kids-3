@@ -114,6 +114,20 @@ Test a missing parent, corrected guess, cancelled read, player switch,
 lost wallet eligibility and a reply that arrives after closing the card.
 Verify that Replay makes no request and stores no information.
 
+## 21 December 2026 · Reading a contract snapshot
+
+The office shows role-authorized data for one block. The testnet models pay
+and training work. Keep supply inflation separate from the rate on bonded
+stake. The reserve duration counts full years. A positive remainder can cover
+part of a year. A zero yearly cost can coexist with bonded stake. Use the block
+time when comparing a pause, even if the device clock is different.
+
+Lists hold up to ten entries each. The server may discard earlier rows even
+when it finishes paging. Check the partial indicator and keep missing counts
+distinct from zero. Test the narrow table labels and the desktop headings
+with fictional snapshots. Run the office, office-view, dao-contracts and
+wallet-visit tests together. Preserve the existing role and request boundaries.
+
 ## 20 December 2026 · Reviewing the five Neutron builds
 
 The [source comparison](../../docs/NEUTRON.md#0-confirm-the-network) leaves

@@ -64,6 +64,16 @@ to the unlocked player, track the source of a parent and suppress public lookup 
 publication for private continuations. A profile PIN limits the UI on a shared device.
 It cannot protect local browser data against someone with device or developer access.
 
+## 21 December 2026 · Read-only contracts at ee62fd1
+
+Local panel fixtures only. No account or network service.
+
+| Severity | Location at review | Finding | Correction |
+| --- | --- | --- | --- |
+| High | public/office.js 400–414 | A positive reserve short of one year reads as zero years. Null coverage implies no stake. Missing endorsements read as 0 / 0. | Keep unknown amounts distinct from zero, label partial coverage and compare pauses with block time. |
+| Medium | public/office.js 393–394 and 412–418 | Testnet status and partial lists are unclear. A status role on the warnings list removes list semantics. | Name the snapshot, network status and list limits. Put the list inside a status message. |
+| Medium | public/office.css 29–35, public/office.js 386–390 | At 390px proposal 24 splits across lines and the address summary measures 26px high. | Stack labeled cells where space is tight. Preserve headers and increase the summary target. |
+
 ## Domain navigation review at 9749475
 
 - The direct VPS installer accepts saved age aliases without checking that the destination
