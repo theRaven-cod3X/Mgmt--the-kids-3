@@ -364,6 +364,7 @@ Age is self-declared. A link or a view preference cannot prove age. The check cr
 - Your messages with Pip the Bot (the inbox), and Pip's made-up name for this device
 - Your answer to "who is your hero, and why?"
 - On Pip's sites (malign.io, .me, .tech, .shop): only the word *night* or *cream*, after a tap on the moon and sun button, so the look follows you from page to page
+- On Pip's sites, after a tap on the Christmas tree button: the year of the holidays and *on* or *off* (for example `2026:off`), so your Christmas choice lasts until 1 January. A tap outside the holidays that turns it off keeps nothing
 - Your settings (language, music, day or night, *Bigger and slower*), whether the opening was seen, your sticker book and the numbers of reports you sent
 - In Pip's garden (malign.me), and only after a tap on *Keep this world*: the garden's worlds (the board, its mosaic, the step, the friends' animals and the stickers; never a name). *Forget* removes one
 
