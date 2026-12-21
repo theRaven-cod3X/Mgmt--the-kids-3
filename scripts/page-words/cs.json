@@ -1506,7 +1506,7 @@
  "Generation {0}": "Generace {0}",
  "Yes! The row turns into a column. The middle square keeps two neighbours, the ends die, and two new squares are born. Step again and it turns back.": "Ano! Řada se promění ve sloupec. Prostřední čtvereček má pořád dva sousedy, krajní zaniknou a narodí se dva nové. Udělej další krok a otočí se zpátky.",
  "You said it {0}. Look: the row turns into a column. The middle square keeps two neighbours, the ends die, and two new squares are born.": "Řekl jsi: {0}. Podívej: řada se promění ve sloupec. Prostřední čtvereček má pořád dva sousedy, krajní zaniknou a narodí se dva nové.",
- "Solved! {0}{1}": "Vyřešeno! {0}{1}",
+ "Solved!": "Vyřešeno!",
  "Not yet. {0}": "Ještě ne. {0}",
  "Flowers": "Květiny",
  "Chains": "Řetězy",
@@ -1619,5 +1619,15 @@
  "a pet": "zvířátko",
  "{0} of 3 · {1}": "{0} ze 3 · {1}",
  "fifty-six": "padesát šest",
- "sixty-four": "šedesát čtyři"
+ "sixty-four": "šedesát čtyři",
+ "Back to my start": "Zpět na můj začátek",
+ "Go back to the board as you made it": "Vrátit plochu do podoby před spuštěním",
+ "Everything died out.": "Všechno vymřelo.",
+ "A still life: it will not change again.": "Zátiší: už se nezmění.",
+ "A loop: it repeats. Generations in one round: {0}.": "Smyčka: opakuje se. Počet generací v jednom kole: {0}.",
+ "Next puzzle": "Další hádanka",
+ "Go to the next puzzle you have not solved": "Přejít na další nevyřešenou hádanku",
+ "Try Pip’s puzzle": "Zkusit Pipovu hádanku",
+ "Open the puzzle at Pip’s station": "Otevřít hádanku na Pipově zastávce",
+ "That is all twelve: the whole journey, from the Rat to the Pig.": "To je všech dvanáct: celá cesta, od Krysy po Prase."
 }

@@ -1506,7 +1506,7 @@
  "Generation {0}": "{0}세대",
  "Yes! The row turns into a column. The middle square keeps two neighbours, the ends die, and two new squares are born. Step again and it turns back.": "맞아! 가로줄이 세로줄로 바뀌어. 가운데 칸은 이웃 둘을 지키고, 양 끝은 사라지고, 새 칸 둘이 태어나. 한 걸음 더 가면 다시 돌아와.",
  "You said it {0}. Look: the row turns into a column. The middle square keeps two neighbours, the ends die, and two new squares are born.": "네 답: {0}. 봐: 가로줄이 세로줄로 바뀌어. 가운데 칸은 이웃 둘을 지키고, 양 끝은 사라지고, 새 칸 둘이 태어나.",
- "Solved! {0}{1}": "풀었어! {0}{1}",
+ "Solved!": "풀었어!",
  "Not yet. {0}": "아직이야. {0}",
  "Flowers": "꽃",
  "Chains": "연쇄",
@@ -1619,5 +1619,15 @@
  "a pet": "반려동물 한 마리",
  "{0} of 3 · {1}": "{0} / 3 · {1}",
  "fifty-six": "오십육",
- "sixty-four": "육십사"
+ "sixty-four": "육십사",
+ "Back to my start": "내 시작으로 돌아가기",
+ "Go back to the board as you made it": "네가 만든 그대로의 판으로 돌아가기",
+ "Everything died out.": "모두 사라졌어.",
+ "A still life: it will not change again.": "정물이야: 이제 더는 변하지 않아.",
+ "A loop: it repeats. Generations in one round: {0}.": "고리야: 계속 되풀이돼. 한 바퀴의 세대 수: {0}.",
+ "Next puzzle": "다음 퍼즐",
+ "Go to the next puzzle you have not solved": "아직 풀지 않은 다음 퍼즐로 가기",
+ "Try Pip’s puzzle": "Pip의 퍼즐 해 보기",
+ "Open the puzzle at Pip’s station": "Pip이 있는 정거장의 퍼즐 열기",
+ "That is all twelve: the whole journey, from the Rat to the Pig.": "열두 개를 모두 풀었어: 쥐에서 돼지까지, 여행 전체야."
 }

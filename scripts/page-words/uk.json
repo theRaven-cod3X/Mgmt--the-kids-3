@@ -1506,7 +1506,7 @@
  "Generation {0}": "Покоління {0}",
  "Yes! The row turns into a column. The middle square keeps two neighbours, the ends die, and two new squares are born. Step again and it turns back.": "Так! Рядок перетворюється на стовпчик. Середня клітинка зберігає двох сусідів, краї гинуть, і народжуються дві нові клітинки. Зроби ще крок, і він повернеться.",
  "You said it {0}. Look: the row turns into a column. The middle square keeps two neighbours, the ends die, and two new squares are born.": "Ти сказав: {0}. Дивись: рядок перетворюється на стовпчик. Середня клітинка зберігає двох сусідів, краї гинуть, і народжуються дві нові клітинки.",
- "Solved! {0}{1}": "Розгадано! {0}{1}",
+ "Solved!": "Розгадано!",
  "Not yet. {0}": "Ще ні. {0}",
  "Flowers": "Квіти",
  "Chains": "Ланцюжки",
@@ -1619,5 +1619,15 @@
  "a pet": "улюбленець",
  "{0} of 3 · {1}": "{0} з 3 · {1}",
  "fifty-six": "п’ятдесят шість",
- "sixty-four": "шістдесят чотири"
+ "sixty-four": "шістдесят чотири",
+ "Back to my start": "Назад до мого початку",
+ "Go back to the board as you made it": "Повернути поле до вигляду перед запуском",
+ "Everything died out.": "Усе вимерло.",
+ "A still life: it will not change again.": "Натюрморт: більше не зміниться.",
+ "A loop: it repeats. Generations in one round: {0}.": "Петля: усе повторюється. Кількість поколінь в одному колі: {0}.",
+ "Next puzzle": "Наступна загадка",
+ "Go to the next puzzle you have not solved": "Перейти до наступної нерозгаданої загадки",
+ "Try Pip’s puzzle": "Спробувати загадку Піпа",
+ "Open the puzzle at Pip’s station": "Відкрити загадку на станції Піпа",
+ "That is all twelve: the whole journey, from the Rat to the Pig.": "Це всі дванадцять: уся подорож, від Щура до Свині."
 }

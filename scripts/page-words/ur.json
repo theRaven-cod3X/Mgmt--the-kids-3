@@ -1506,7 +1506,7 @@
  "Generation {0}": "نسل {0}",
  "Yes! The row turns into a column. The middle square keeps two neighbours, the ends die, and two new squares are born. Step again and it turns back.": "ہاں! قطار کالم بن جاتی ہے۔ بیچ والے خانے کے دو پڑوسی رہتے ہیں، کنارے والے ختم ہو جاتے ہیں، اور دو نئے خانے پیدا ہوتے ہیں۔ پھر ایک قدم چلو اور یہ واپس گھوم جاتی ہے۔",
  "You said it {0}. Look: the row turns into a column. The middle square keeps two neighbours, the ends die, and two new squares are born.": "تم نے کہا یہ {0}۔ دیکھو: قطار کالم بن جاتی ہے۔ بیچ والے خانے کے دو پڑوسی رہتے ہیں، کنارے والے ختم ہو جاتے ہیں، اور دو نئے خانے پیدا ہوتے ہیں۔",
- "Solved! {0}{1}": "حل ہو گئی! {0}{1}",
+ "Solved!": "حل ہو گئی!",
  "Not yet. {0}": "ابھی نہیں۔ {0}",
  "Flowers": "پھول",
  "Chains": "زنجیریں",
@@ -1619,5 +1619,15 @@
  "a pet": "ایک پالتو جانور",
  "{0} of 3 · {1}": "{0} / 3 · {1}",
  "fifty-six": "چھپن",
- "sixty-four": "چونسٹھ"
+ "sixty-four": "چونسٹھ",
+ "Back to my start": "میرے آغاز پر واپس",
+ "Go back to the board as you made it": "بورڈ پر ویسے ہی واپس جاؤ جیسا تم نے بنایا تھا",
+ "Everything died out.": "سب کچھ مٹ گیا۔",
+ "A still life: it will not change again.": "ایک ساکن شکل: یہ اب نہیں بدلے گی۔",
+ "A loop: it repeats. Generations in one round: {0}.": "ایک چکر: یہ دہراتا رہتا ہے۔ ایک چکر میں نسلوں کی تعداد: {0}۔",
+ "Next puzzle": "اگلی پہیلی",
+ "Go to the next puzzle you have not solved": "اس اگلی پہیلی پر جاؤ جو تم نے ابھی حل نہیں کی",
+ "Try Pip’s puzzle": "Pip کی پہیلی آزماؤ",
+ "Open the puzzle at Pip’s station": "Pip کے اسٹیشن کی پہیلی کھولو",
+ "That is all twelve: the whole journey, from the Rat to the Pig.": "یہ پورے بارہ ہو گئے: چوہے سے سؤر تک کا پورا سفر۔"
 }

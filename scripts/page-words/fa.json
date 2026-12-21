@@ -1506,7 +1506,7 @@
  "Generation {0}": "نسل {0}",
  "Yes! The row turns into a column. The middle square keeps two neighbours, the ends die, and two new squares are born. Step again and it turns back.": "آره! ردیف به ستون تبدیل می‌شود. خانهٔ وسط دو همسایه را نگه می‌دارد، دو سر می‌میرند و دو خانهٔ تازه زاده می‌شوند. یک قدم دیگر برو تا برگردد.",
  "You said it {0}. Look: the row turns into a column. The middle square keeps two neighbours, the ends die, and two new squares are born.": "گفتی {0}. نگاه کن: ردیف به ستون تبدیل می‌شود. خانهٔ وسط دو همسایه را نگه می‌دارد، دو سر می‌میرند و دو خانهٔ تازه زاده می‌شوند.",
- "Solved! {0}{1}": "حل شد! {0}{1}",
+ "Solved!": "حل شد!",
  "Not yet. {0}": "هنوز نه. {0}",
  "Flowers": "گل‌ها",
  "Chains": "زنجیره‌ها",
@@ -1619,5 +1619,15 @@
  "a pet": "یک حیوان خانگی",
  "{0} of 3 · {1}": "{0} از ۳ · {1}",
  "fifty-six": "پنجاه و شش",
- "sixty-four": "شصت و چهار"
+ "sixty-four": "شصت و چهار",
+ "Back to my start": "بازگشت به شروع من",
+ "Go back to the board as you made it": "بازگشت به صفحه، همان‌طور که ساختی",
+ "Everything died out.": "همه‌چیز از بین رفت.",
+ "A still life: it will not change again.": "یک طبیعت بی‌جان: دیگر تغییر نمی‌کند.",
+ "A loop: it repeats. Generations in one round: {0}.": "یک حلقه: تکرار می‌شود. تعداد نسل‌ها در هر دور: {0}.",
+ "Next puzzle": "معمای بعدی",
+ "Go to the next puzzle you have not solved": "رفتن به معمای بعدی که هنوز حل نکرده‌ای",
+ "Try Pip’s puzzle": "معمای Pip را امتحان کن",
+ "Open the puzzle at Pip’s station": "باز کردن معمای ایستگاه Pip",
+ "That is all twelve: the whole journey, from the Rat to the Pig.": "این هم هر دوازده تا: تمام سفر، از موش تا خوک."
 }

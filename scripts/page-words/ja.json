@@ -1506,7 +1506,7 @@
  "Generation {0}": "世代 {0}",
  "Yes! The row turns into a column. The middle square keeps two neighbours, the ends die, and two new squares are born. Step again and it turns back.": "正解！列が縦に変わったね。まん中のマスはとなりが 2 つのまま、両はしは消えて、新しいマスが 2 つ生まれる。もう 1 ステップ進めると、もとにもどるよ。",
  "You said it {0}. Look: the row turns into a column. The middle square keeps two neighbours, the ends die, and two new squares are born.": "きみの予想は「{0}」。見て：列が縦に変わったね。まん中のマスはとなりが 2 つのまま、両はしは消えて、新しいマスが 2 つ生まれる。",
- "Solved! {0}{1}": "解けた！{0}{1}",
+ "Solved!": "解けた！",
  "Not yet. {0}": "まだだよ。{0}",
  "Flowers": "花",
  "Chains": "チェーン",
@@ -1619,5 +1619,15 @@
  "a pet": "ペット1匹",
  "{0} of 3 · {1}": "{0} / 3 · {1}",
  "fifty-six": "五十六",
- "sixty-four": "六十四"
+ "sixty-four": "六十四",
+ "Back to my start": "自分のスタートにもどる",
+ "Go back to the board as you made it": "きみが作った盤にもどる",
+ "Everything died out.": "ぜんぶ消えた。",
+ "A still life: it will not change again.": "静物：もう変わらない。",
+ "A loop: it repeats. Generations in one round: {0}.": "ループ：くり返している。ひとまわりの世代数：{0}。",
+ "Next puzzle": "次のパズル",
+ "Go to the next puzzle you have not solved": "まだ解いていない次のパズルへ",
+ "Try Pip’s puzzle": "Pip のパズルをためす",
+ "Open the puzzle at Pip’s station": "Pip がいる駅のパズルをひらく",
+ "That is all twelve: the whole journey, from the Rat to the Pig.": "これで十二ぜんぶ：ネズミからイノシシまでの旅のすべて。"
 }

@@ -1506,7 +1506,7 @@
  "Generation {0}": "รุ่นที่ {0}",
  "Yes! The row turns into a column. The middle square keeps two neighbours, the ends die, and two new squares are born. Step again and it turns back.": "ใช่แล้ว! แถวกลายเป็นคอลัมน์ ช่องตรงกลางยังมีเพื่อนบ้านสองช่อง ช่องปลายทั้งสองตาย และมีช่องใหม่สองช่องเกิดขึ้น ก้าวอีกครั้งแล้วมันจะหมุนกลับ",
  "You said it {0}. Look: the row turns into a column. The middle square keeps two neighbours, the ends die, and two new squares are born.": "เธอบอกว่ามันจะ{0} ดูสิ: แถวกลายเป็นคอลัมน์ ช่องตรงกลางยังมีเพื่อนบ้านสองช่อง ช่องปลายทั้งสองตาย และมีช่องใหม่สองช่องเกิดขึ้น",
- "Solved! {0}{1}": "ไขได้แล้ว! {0}{1}",
+ "Solved!": "ไขได้แล้ว!",
  "Not yet. {0}": "ยังไม่ใช่ {0}",
  "Flowers": "ดอกไม้",
  "Chains": "สายโซ่",
@@ -1619,5 +1619,15 @@
  "a pet": "สัตว์เลี้ยงหนึ่งตัว",
  "{0} of 3 · {1}": "{0} จาก 3 · {1}",
  "fifty-six": "ห้าสิบหก",
- "sixty-four": "หกสิบสี่"
+ "sixty-four": "หกสิบสี่",
+ "Back to my start": "กลับไปจุดเริ่มของฉัน",
+ "Go back to the board as you made it": "กลับไปที่กระดานแบบที่คุณสร้างไว้",
+ "Everything died out.": "ทุกอย่างตายหมด",
+ "A still life: it will not change again.": "ภาพนิ่ง: มันจะไม่เปลี่ยนอีกแล้ว",
+ "A loop: it repeats. Generations in one round: {0}.": "วงวน: มันวนซ้ำ จำนวนรุ่นในหนึ่งรอบ: {0}",
+ "Next puzzle": "ปริศนาถัดไป",
+ "Go to the next puzzle you have not solved": "ไปยังปริศนาถัดไปที่คุณยังไม่ได้ไข",
+ "Try Pip’s puzzle": "ลองปริศนาของ Pip",
+ "Open the puzzle at Pip’s station": "เปิดปริศนาที่สถานีของ Pip",
+ "That is all twelve: the whole journey, from the Rat to the Pig.": "ครบทั้งสิบสองแล้ว: การเดินทางทั้งหมด จากหนูถึงหมู"
 }

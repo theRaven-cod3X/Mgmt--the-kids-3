@@ -1506,7 +1506,7 @@
  "Generation {0}": "Generasi {0}",
  "Yes! The row turns into a column. The middle square keeps two neighbours, the ends die, and two new squares are born. Step again and it turns back.": "Ya! Baris itu bertukar menjadi lajur. Petak tengah kekal dengan dua jiran, kedua-dua hujung mati, dan dua petak baharu lahir. Langkah sekali lagi dan ia berpusing semula.",
  "You said it {0}. Look: the row turns into a column. The middle square keeps two neighbours, the ends die, and two new squares are born.": "Kamu kata {0}. Lihat: baris itu bertukar menjadi lajur. Petak tengah kekal dengan dua jiran, kedua-dua hujung mati, dan dua petak baharu lahir.",
- "Solved! {0}{1}": "Selesai! {0}{1}",
+ "Solved!": "Selesai!",
  "Not yet. {0}": "Belum lagi. {0}",
  "Flowers": "Bunga",
  "Chains": "Rantai",
@@ -1619,5 +1619,15 @@
  "a pet": "seekor haiwan peliharaan",
  "{0} of 3 · {1}": "{0} daripada 3 · {1}",
  "fifty-six": "lima puluh enam",
- "sixty-four": "enam puluh empat"
+ "sixty-four": "enam puluh empat",
+ "Back to my start": "Kembali ke permulaan saya",
+ "Go back to the board as you made it": "Kembali ke papan seperti yang kamu buat",
+ "Everything died out.": "Semuanya mati.",
+ "A still life: it will not change again.": "Hidupan pegun: ia tidak akan berubah lagi.",
+ "A loop: it repeats. Generations in one round: {0}.": "Satu gelung: ia berulang. Bilangan generasi setiap pusingan: {0}.",
+ "Next puzzle": "Teka-teki seterusnya",
+ "Go to the next puzzle you have not solved": "Pergi ke teka-teki seterusnya yang belum kamu selesaikan",
+ "Try Pip’s puzzle": "Cuba teka-teki Pip",
+ "Open the puzzle at Pip’s station": "Buka teka-teki di stesen Pip",
+ "That is all twelve: the whole journey, from the Rat to the Pig.": "Itulah kesemua dua belas: seluruh perjalanan, dari Tikus hingga Babi."
 }

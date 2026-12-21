@@ -1506,7 +1506,7 @@
  "Generation {0}": "Поколение {0}",
  "Yes! The row turns into a column. The middle square keeps two neighbours, the ends die, and two new squares are born. Step again and it turns back.": "Да! Ряд превращается в столбец. У средней клетки остаются два соседа, крайние умирают, и рождаются две новые клетки. Сделай ещё шаг, и он повернётся обратно.",
  "You said it {0}. Look: the row turns into a column. The middle square keeps two neighbours, the ends die, and two new squares are born.": "Ты сказал: {0}. Смотри: ряд превращается в столбец. У средней клетки остаются два соседа, крайние умирают, и рождаются две новые клетки.",
- "Solved! {0}{1}": "Решено! {0}{1}",
+ "Solved!": "Решено!",
  "Not yet. {0}": "Пока нет. {0}",
  "Flowers": "Цветы",
  "Chains": "Цепочки",
@@ -1619,5 +1619,15 @@
  "a pet": "питомец",
  "{0} of 3 · {1}": "{0} из 3 · {1}",
  "fifty-six": "пятьдесят шесть",
- "sixty-four": "шестьдесят четыре"
+ "sixty-four": "шестьдесят четыре",
+ "Back to my start": "Назад к моему началу",
+ "Go back to the board as you made it": "Вернуть поле к виду до запуска",
+ "Everything died out.": "Всё вымерло.",
+ "A still life: it will not change again.": "Натюрморт: больше не изменится.",
+ "A loop: it repeats. Generations in one round: {0}.": "Петля: всё повторяется. Число поколений в одном круге: {0}.",
+ "Next puzzle": "Следующая головоломка",
+ "Go to the next puzzle you have not solved": "Перейти к следующей нерешённой головоломке",
+ "Try Pip’s puzzle": "Попробовать головоломку Пипа",
+ "Open the puzzle at Pip’s station": "Открыть головоломку на станции Пипа",
+ "That is all twelve: the whole journey, from the Rat to the Pig.": "Это все двенадцать: весь путь, от Крысы до Свиньи."
 }

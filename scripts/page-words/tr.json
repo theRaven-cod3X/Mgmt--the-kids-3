@@ -1506,7 +1506,7 @@
  "Generation {0}": "Nesil {0}",
  "Yes! The row turns into a column. The middle square keeps two neighbours, the ends die, and two new squares are born. Step again and it turns back.": "Evet! Sıra bir sütuna dönüşüyor. Ortadaki karenin iki komşusu kalıyor, uçlar ölüyor ve iki yeni kare doğuyor. Bir adım daha at, geri dönsün.",
  "You said it {0}. Look: the row turns into a column. The middle square keeps two neighbours, the ends die, and two new squares are born.": "Senin tahminin: {0}. Bak: sıra bir sütuna dönüşüyor. Ortadaki karenin iki komşusu kalıyor, uçlar ölüyor ve iki yeni kare doğuyor.",
- "Solved! {0}{1}": "Çözüldü! {0}{1}",
+ "Solved!": "Çözüldü!",
  "Not yet. {0}": "Henüz değil. {0}",
  "Flowers": "Çiçekler",
  "Chains": "Zincirler",
@@ -1619,5 +1619,15 @@
  "a pet": "bir evcil hayvan",
  "{0} of 3 · {1}": "{0} / 3 · {1}",
  "fifty-six": "elli altı",
- "sixty-four": "altmış dört"
+ "sixty-four": "altmış dört",
+ "Back to my start": "Başlangıcıma dön",
+ "Go back to the board as you made it": "Tahtanın senin yaptığın hâline dön",
+ "Everything died out.": "Her şey öldü.",
+ "A still life: it will not change again.": "Durağan bir şekil: artık değişmeyecek.",
+ "A loop: it repeats. Generations in one round: {0}.": "Bir döngü: tekrarlanıyor. Bir turdaki nesil sayısı: {0}.",
+ "Next puzzle": "Sonraki bulmaca",
+ "Go to the next puzzle you have not solved": "Henüz çözmediğin sonraki bulmacaya git",
+ "Try Pip’s puzzle": "Pip’in bulmacasını dene",
+ "Open the puzzle at Pip’s station": "Pip’in durağındaki bulmacayı aç",
+ "That is all twelve: the whole journey, from the Rat to the Pig.": "On ikisi de tamam: Fare’den Domuz’a bütün yolculuk."
 }

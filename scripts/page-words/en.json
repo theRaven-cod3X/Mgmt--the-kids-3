@@ -6078,7 +6078,7 @@
  "You said it {0}. Look: the row turns into a column. The middle square keeps two neighbours, the ends die, and two new squares are born.": [
   "playground/teens.js"
  ],
- "Solved! {0}{1}": [
+ "Solved!": [
   "playground/teens.js"
  ],
  "Not yet. {0}": [
@@ -6619,5 +6619,35 @@
   "crossroads/community.html",
   "crossroads/community.js",
   "playground/community.js"
+ ],
+ "Back to my start": [
+  "playground/teens.html"
+ ],
+ "Go back to the board as you made it": [
+  "playground/teens.html"
+ ],
+ "Everything died out.": [
+  "playground/stations.js"
+ ],
+ "A still life: it will not change again.": [
+  "playground/stations.js"
+ ],
+ "A loop: it repeats. Generations in one round: {0}.": [
+  "playground/stations.js"
+ ],
+ "Next puzzle": [
+  "playground/teens.html"
+ ],
+ "Go to the next puzzle you have not solved": [
+  "playground/teens.html"
+ ],
+ "Try Pip’s puzzle": [
+  "playground/teens.html"
+ ],
+ "Open the puzzle at Pip’s station": [
+  "playground/teens.html"
+ ],
+ "That is all twelve: the whole journey, from the Rat to the Pig.": [
+  "playground/teens.js"
  ]
 }

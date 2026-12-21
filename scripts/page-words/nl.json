@@ -1506,7 +1506,7 @@
  "Generation {0}": "Generatie {0}",
  "Yes! The row turns into a column. The middle square keeps two neighbours, the ends die, and two new squares are born. Step again and it turns back.": "Ja! De rij wordt een kolom. Het middelste vakje houdt twee buren, de uiteinden sterven, en er worden twee nieuwe vakjes geboren. Doe nog een stap en hij draait terug.",
  "You said it {0}. Look: the row turns into a column. The middle square keeps two neighbours, the ends die, and two new squares are born.": "Jij zei dat het {0}. Kijk: de rij wordt een kolom. Het middelste vakje houdt twee buren, de uiteinden sterven, en er worden twee nieuwe vakjes geboren.",
- "Solved! {0}{1}": "Opgelost! {0}{1}",
+ "Solved!": "Opgelost!",
  "Not yet. {0}": "Nog niet. {0}",
  "Flowers": "Bloemen",
  "Chains": "Kettingen",
@@ -1619,5 +1619,15 @@
  "a pet": "een huisdier",
  "{0} of 3 · {1}": "{0} van 3 · {1}",
  "fifty-six": "zesenvijftig",
- "sixty-four": "vierenzestig"
+ "sixty-four": "vierenzestig",
+ "Back to my start": "Terug naar mijn start",
+ "Go back to the board as you made it": "Terug naar het bord zoals jij het maakte",
+ "Everything died out.": "Alles is uitgestorven.",
+ "A still life: it will not change again.": "Een stilleven: het verandert niet meer.",
+ "A loop: it repeats. Generations in one round: {0}.": "Een lus: het herhaalt zich. Generaties per ronde: {0}.",
+ "Next puzzle": "Volgende puzzel",
+ "Go to the next puzzle you have not solved": "Ga naar de volgende puzzel die je nog niet hebt opgelost",
+ "Try Pip’s puzzle": "Probeer Pips puzzel",
+ "Open the puzzle at Pip’s station": "Open de puzzel bij Pips station",
+ "That is all twelve: the whole journey, from the Rat to the Pig.": "Dat zijn ze alle twaalf: de hele reis, van de Rat tot het Varken."
 }

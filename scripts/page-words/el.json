@@ -1506,7 +1506,7 @@
  "Generation {0}": "Γενιά {0}",
  "Yes! The row turns into a column. The middle square keeps two neighbours, the ends die, and two new squares are born. Step again and it turns back.": "Ναι! Η σειρά γίνεται στήλη. Το μεσαίο τετράγωνο κρατά δύο γείτονες, οι άκρες σβήνουν και γεννιούνται δύο νέα τετράγωνα. Κάνε άλλο ένα βήμα και γυρίζει πίσω.",
  "You said it {0}. Look: the row turns into a column. The middle square keeps two neighbours, the ends die, and two new squares are born.": "Είπες: {0}. Κοίτα: η σειρά γίνεται στήλη. Το μεσαίο τετράγωνο κρατά δύο γείτονες, οι άκρες σβήνουν και γεννιούνται δύο νέα τετράγωνα.",
- "Solved! {0}{1}": "Λύθηκε! {0}{1}",
+ "Solved!": "Λύθηκε!",
  "Not yet. {0}": "Όχι ακόμα. {0}",
  "Flowers": "Λουλούδια",
  "Chains": "Αλυσίδες",
@@ -1619,5 +1619,15 @@
  "a pet": "ένα κατοικίδιο",
  "{0} of 3 · {1}": "{0} από 3 · {1}",
  "fifty-six": "πενήντα έξι",
- "sixty-four": "εξήντα τέσσερα"
+ "sixty-four": "εξήντα τέσσερα",
+ "Back to my start": "Πίσω στην αρχή μου",
+ "Go back to the board as you made it": "Γύρνα στον πίνακα όπως τον έφτιαξες",
+ "Everything died out.": "Όλα έσβησαν.",
+ "A still life: it will not change again.": "Ένα σταθερό σχήμα: δεν θα αλλάξει ξανά.",
+ "A loop: it repeats. Generations in one round: {0}.": "Ένας βρόχος: επαναλαμβάνεται. Γενιές σε κάθε γύρο: {0}.",
+ "Next puzzle": "Επόμενος γρίφος",
+ "Go to the next puzzle you have not solved": "Πήγαινε στον επόμενο γρίφο που δεν έχεις λύσει",
+ "Try Pip’s puzzle": "Δοκίμασε τον γρίφο του Pip",
+ "Open the puzzle at Pip’s station": "Άνοιξε τον γρίφο στον σταθμό του Pip",
+ "That is all twelve: the whole journey, from the Rat to the Pig.": "Αυτοί είναι και οι δώδεκα: όλο το ταξίδι, από τον Αρουραίο ως το Γουρούνι."
 }

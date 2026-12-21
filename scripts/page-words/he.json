@@ -1506,7 +1506,7 @@
  "Generation {0}": "דור {0}",
  "Yes! The row turns into a column. The middle square keeps two neighbours, the ends die, and two new squares are born. Step again and it turns back.": "כן! השורה הופכת לעמודה. למשבצת האמצעית נשארים שני שכנים, הקצוות מתים, ושתי משבצות חדשות נולדות. עוד צעד והיא חוזרת.",
  "You said it {0}. Look: the row turns into a column. The middle square keeps two neighbours, the ends die, and two new squares are born.": "אמרתם שזה {0}. תסתכלו: השורה הופכת לעמודה. למשבצת האמצעית נשארים שני שכנים, הקצוות מתים, ושתי משבצות חדשות נולדות.",
- "Solved! {0}{1}": "נפתר! {0}{1}",
+ "Solved!": "נפתר!",
  "Not yet. {0}": "עוד לא. {0}",
  "Flowers": "פרחים",
  "Chains": "שרשראות",
@@ -1619,5 +1619,15 @@
  "a pet": "חיית מחמד",
  "{0} of 3 · {1}": "{0} מתוך 3 · {1}",
  "fifty-six": "חמישים ושש",
- "sixty-four": "שישים וארבע"
+ "sixty-four": "שישים וארבע",
+ "Back to my start": "חזרה להתחלה שלי",
+ "Go back to the board as you made it": "חזרה ללוח כמו שיצרתם אותו",
+ "Everything died out.": "הכול נכחד.",
+ "A still life: it will not change again.": "טבע דומם: זה כבר לא ישתנה.",
+ "A loop: it repeats. Generations in one round: {0}.": "לולאה: זה חוזר על עצמו. מספר הדורות בכל סיבוב: {0}.",
+ "Next puzzle": "החידה הבאה",
+ "Go to the next puzzle you have not solved": "מעבר לחידה הבאה שעוד לא פתרתם",
+ "Try Pip’s puzzle": "לנסות את החידה של Pip",
+ "Open the puzzle at Pip’s station": "פתיחת החידה בתחנה של Pip",
+ "That is all twelve: the whole journey, from the Rat to the Pig.": "אלה כל השתים עשרה: המסע כולו, מהעכברוש ועד החזיר."
 }

@@ -1506,7 +1506,7 @@
  "Generation {0}": "Sukupolvi {0}",
  "Yes! The row turns into a column. The middle square keeps two neighbours, the ends die, and two new squares are born. Step again and it turns back.": "Kyllä! Rivi muuttuu sarakkeeksi. Keskimmäinen ruutu säilyttää kaksi naapuria, päät kuolevat ja kaksi uutta ruutua syntyy. Ota uusi askel, niin se kääntyy takaisin.",
  "You said it {0}. Look: the row turns into a column. The middle square keeps two neighbours, the ends die, and two new squares are born.": "Sanoit: {0}. Katso: rivi muuttuu sarakkeeksi. Keskimmäinen ruutu säilyttää kaksi naapuria, päät kuolevat ja kaksi uutta ruutua syntyy.",
- "Solved! {0}{1}": "Ratkaistu! {0}{1}",
+ "Solved!": "Ratkaistu!",
  "Not yet. {0}": "Ei vielä. {0}",
  "Flowers": "Kukat",
  "Chains": "Ketjut",
@@ -1619,5 +1619,15 @@
  "a pet": "lemmikki",
  "{0} of 3 · {1}": "{0} / 3 · {1}",
  "fifty-six": "viisikymmentäkuusi",
- "sixty-four": "kuusikymmentäneljä"
+ "sixty-four": "kuusikymmentäneljä",
+ "Back to my start": "Takaisin alkuuni",
+ "Go back to the board as you made it": "Palaa lautaan sellaisena kuin sen teit",
+ "Everything died out.": "Kaikki kuoli pois.",
+ "A still life: it will not change again.": "Asetelma: se ei enää muutu.",
+ "A loop: it repeats. Generations in one round: {0}.": "Silmukka: se toistuu. Sukupolvia yhdellä kierroksella: {0}.",
+ "Next puzzle": "Seuraava pulma",
+ "Go to the next puzzle you have not solved": "Siirry seuraavaan pulmaan, jota et ole ratkaissut",
+ "Try Pip’s puzzle": "Kokeile Pipin pulmaa",
+ "Open the puzzle at Pip’s station": "Avaa Pipin aseman pulma",
+ "That is all twelve: the whole journey, from the Rat to the Pig.": "Siinä kaikki kaksitoista: koko matka Rotasta Sikaan."
 }

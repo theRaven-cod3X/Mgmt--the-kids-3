@@ -1506,7 +1506,7 @@
  "Generation {0}": "第 {0} 代",
  "Yes! The row turns into a column. The middle square keeps two neighbours, the ends die, and two new squares are born. Step again and it turns back.": "对了！这一排变成了一列。中间的方格保留两个邻居，两端的死去，又诞生了两个新方格。再走一步，它又会转回来。",
  "You said it {0}. Look: the row turns into a column. The middle square keeps two neighbours, the ends die, and two new squares are born.": "你说它{0}。看：这一排变成了一列。中间的方格保留两个邻居，两端的死去，又诞生了两个新方格。",
- "Solved! {0}{1}": "解开了！{0}{1}",
+ "Solved!": "解开了！",
  "Not yet. {0}": "还没有。{0}",
  "Flowers": "花朵",
  "Chains": "连锁",
@@ -1619,5 +1619,15 @@
  "a pet": "一只宠物",
  "{0} of 3 · {1}": "{0} / 3 · {1}",
  "fifty-six": "五十六",
- "sixty-four": "六十四"
+ "sixty-four": "六十四",
+ "Back to my start": "回到我的开局",
+ "Go back to the board as you made it": "回到你画好的棋盘",
+ "Everything died out.": "一切都消亡了。",
+ "A still life: it will not change again.": "一个静物：它不会再改变。",
+ "A loop: it repeats. Generations in one round: {0}.": "一个循环：它在重复。每一轮的代数：{0}。",
+ "Next puzzle": "下一个谜题",
+ "Go to the next puzzle you have not solved": "前往下一个你还没解开的谜题",
+ "Try Pip’s puzzle": "试试 Pip 的谜题",
+ "Open the puzzle at Pip’s station": "打开 Pip 所在站点的谜题",
+ "That is all twelve: the whole journey, from the Rat to the Pig.": "十二个全部完成：从鼠到猪的整段旅程。"
 }
