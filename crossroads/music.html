@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Music for SAUL · PIP THE BOT LLM</title>
-<meta name="description" content="A shrine to SAUL, the maker’s favourite Slovak artist. Choose a tune and hear Pip the Bot play a tiny Game of Life on your device.">
+<title>Heart and Soul · PIP THE BOT LLM</title>
+<meta name="description" content="Heart and Soul: every living square can become a note. Hear Pip’s five tunes, made by a tiny Game of Life on your device, play the beat, and visit Music for SAUL.">
 <meta name="author" content="R.P.T.P">
 <meta name="theme-color" content="#0F1B3D">
 <link rel="icon" href="wolf.svg" type="image/svg+xml">
@@ -15,14 +15,20 @@
 <body class="journey music">
 <div class="j-page j-single">
   <main class="j-main">
-    <header class="m-muse">
-      <figure class="m-shrine" id="shrine"><span aria-hidden="true">🎵</span></figure>
+    <header class="m-heart" aria-labelledby="heart-title">
+      <svg class="m-pixel-heart" viewBox="0 0 13 12" width="96" height="88" aria-hidden="true" focusable="false">
+        <g fill="#E0546B"><rect x="1" y="1" width="4" height="1"/><rect x="7" y="1" width="4" height="1"/><rect x="0" y="2" width="12" height="3"/><rect x="1" y="5" width="10" height="1"/><rect x="2" y="6" width="8" height="1"/><rect x="3" y="7" width="6" height="1"/><rect x="4" y="8" width="4" height="1"/><rect x="5" y="9" width="2" height="1"/></g>
+        <g fill="#FFCE63"><rect x="7" y="2" width="1" height="4"/><rect x="8" y="2" width="2" height="1"/><rect x="5" y="5" width="3" height="2"/></g>
+        <rect x="1" y="2" width="1" height="1" fill="#FFD3DA"/>
+      </svg>
       <div>
-        <h1>Music for SAUL</h1>
-        <p>Every tune here is played for my favourite Slovak artist. <span class="sign">R.P.T.P 🙏❤️</span></p>
+        <p class="m-kicker">Music</p>
+        <h1 id="heart-title">Heart and Soul</h1>
+        <p class="m-hello">Every living square can become a note. Every changing world can become a song. Come and listen to Pip’s little universe.</p>
       </div>
     </header>
-    <section class="m-player" id="player" aria-labelledby="playlist-title" hidden>
+    <h2 class="m-step" id="listen-title"><span aria-hidden="true">1</span> Listen</h2>
+    <section class="m-player" id="player" aria-labelledby="listen-title" hidden>
       <div class="m-console">
         <p class="m-kicker" id="number"></p>
         <h2 id="now"></h2>
@@ -37,11 +43,17 @@
         <p id="said" role="status">Choose a tune, then press Play.</p>
       </div>
       <div class="m-library">
-        <h2 id="playlist-title">Pip the Bot’s tunes</h2>
+        <h2 id="playlist-title">Pip’s original tunes</h2>
+        <p class="m-made">Five tunes made by Pip’s Game of Life: the rules choose every note.</p>
         <ol class="m-list" id="playlist" aria-labelledby="playlist-title"></ol>
       </div>
     </section>
     <noscript><p>These tunes need JavaScript to play on your device.</p></noscript>
+    <a class="m-invite" href="#signal" id="beat-invite" data-tip="Open Pip’s signal from Mars: predict the pattern, then tap the heart">
+      <span class="m-invite-heart" aria-hidden="true">♥</span>
+      <span><b>Play the beat</b><small>Predict Pip’s signal from Mars, then tap the heart in time. No score, no timer to beat.</small></span>
+      <span class="m-invite-go" aria-hidden="true">→</span>
+    </a>
     <p class="m-how">Pip the Bot plays a tiny Game of Life on your device. Each column is a beat. The bright cells pick the notes. After sixteen beats the cells change, and so does the tune.</p>
     <details class="m-signal" id="signal">
       <summary>
@@ -56,6 +68,7 @@
         <span>Pip’s signal from Mars<small>Can you predict the next pattern?</small></span>
       </summary>
       <div class="m-experiment" id="experiment" hidden>
+        <h3 class="m-round"><span>Round one</span> Predict</h3>
         <label class="m-track">Tune <select id="signal-tune" aria-label="Tune for the signal"></select></label>
         <div class="m-pair">
           <figure>
@@ -76,24 +89,54 @@
           </div>
         </fieldset>
         <div class="m-actions">
+          <button type="button" id="watch" data-tip="Watch the pattern change over 16 beats, without sound">Watch 16 beats</button>
           <button type="button" id="reveal" data-tip="Compare the two patterns without sound">Reveal</button>
           <button type="button" id="hear" data-tip="Play the two patterns once" hidden>Hear both</button>
         </div>
         <p id="result" role="status" aria-atomic="true"></p>
         <p id="signal-sound" class="soft" aria-hidden="true"></p>
+        <section class="m-tap" id="tap" aria-labelledby="tap-title">
+          <h3 class="m-round" id="tap-title"><span>Round two</span> Tap the heart</h3>
+          <p class="soft">Pip counts in four beats. Then the heart lights up on beats 1, 5, 9 and 13. Tap it, click it or press Space when it glows.</p>
+          <div class="m-tap-stage">
+            <button type="button" class="m-tap-heart" id="tap-heart" aria-describedby="tap-said" data-tip="Tap on the beat when the heart glows">
+              <svg viewBox="0 0 13 11" aria-hidden="true" focusable="false"><path fill="currentColor" d="M1 1h4v1H1zM7 1h4v1H7zM0 2h12v3H0zM1 5h10v1H1zM2 6h8v1H2zM3 7h6v1H3zM4 8h4v1H4zM5 9h2v1H5z"/></svg>
+              <span class="m-tap-count" id="tap-count" aria-hidden="true"></span>
+            </button>
+            <ol class="m-tap-beats" id="tap-beats" aria-label="The four heart beats"><li>Beat 1</li><li>Beat 5</li><li>Beat 9</li><li>Beat 13</li></ol>
+          </div>
+          <p class="m-tap-said" id="tap-said" role="status" aria-live="polite">Press Start when you are ready.</p>
+          <div class="m-actions">
+            <button type="button" id="tap-start" data-tip="Count in four beats, then play the round">Start</button>
+            <button type="button" id="tap-slow" aria-pressed="false" data-tip="Play the round at half speed">Slower practice</button>
+            <button type="button" id="tap-sound" aria-pressed="false" data-tip="Hear a soft click on each beat. Off until you turn it on.">Sound off</button>
+            <button type="button" id="tap-next" data-tip="Choose the next tune for both rounds">Another tune</button>
+          </div>
+        </section>
       </div>
       <p id="signal-example">In Pip’s lullaby, three little rows of three bright cells turn into three columns. Nine cells still shine. Can you tap three notes in a row, then clap once for all three together?</p>
     </details>
-    <section class="m-dedication" aria-labelledby="muse-title">
-      <h2 id="muse-title">SAUL’s shrine</h2>
-      <p>SAUL is the muse of the music. The maker’s playlist of SAUL’s songs is still to come.</p>
-      <p class="soft">A dedication from the maker of the game. Nobody named here takes part in it or stands behind it.</p>
+    <section class="m-dedication" id="saul" aria-labelledby="muse-title">
+      <figure class="m-shrine" id="shrine"><span aria-hidden="true">🎵</span></figure>
+      <div>
+        <h2 id="muse-title">Music for SAUL</h2>
+        <p>Every tune here is played for my favourite Slovak artist. <span class="sign">R.P.T.P 🙏❤️</span></p>
+        <p>SAUL is the muse of the music. The maker’s playlist of SAUL’s songs is still to come.</p>
+        <p class="soft">A dedication from the maker of the game. Nobody named here takes part in it or stands behind it.</p>
+      </div>
     </section>
-    <nav class="m-also" aria-label="More from Pip">
+    <section class="m-recent" aria-labelledby="recent-title">
+      <h2 id="recent-title">Recently listening</h2>
+      <p class="soft">The maker’s newest dedications to the artists he listens to will appear here first. The first ones are on their way.</p>
+      <a class="m-recent-card" href="artists.html#saul" data-tip="Read the dedication to SAUL in the artists’ journal"><span aria-hidden="true">🎵</span><span><b>SAUL</b><small>Music for SAUL · the first dedication</small></span></a>
+    </section>
+    <h2 class="m-explore-title" id="explore-title">Explore further</h2>
+    <nav class="m-also" aria-labelledby="explore-title">
+      <a href="artists.html" data-tip="A journal of dedications to the artists the maker listens to">♫ To the artists</a>
       <a href="https://raven.malign.io/roadmap.html" data-raven-roadmap rel="noreferrer">Roadmap</a>
       <a href="https://raven.malign.io/author.html#listen" data-raven-letter rel="noreferrer">A letter about the music</a>
-      <a href="heroes.html">⭐ Unsung Heroes</a>
       <a href="muses.html">✨ The muses</a>
+      <a href="heroes.html">⭐ Unsung Heroes</a>
       <a href="./#adults-music">Euterpe, the DAO’s patron of music · 18+ via Mars</a>
     </nav>
     <section class="m-memes" aria-labelledby="memes-title">
@@ -110,5 +153,6 @@
 </div>
 <script type="module" src="shell.js"></script>
 <script type="module" src="music.js"></script>
+<script type="module" src="beat.js"></script>
 </body>
 </html>

@@ -239,7 +239,7 @@ EOF_STOP
 render_shared_stops() {
   local cross="$1" age="$2" key tag large
   [ -n "$cross" ] || return 0
-  for key in map music roadmap heroes muses; do
+  for key in map music artists roadmap heroes muses; do
     tag=""; large=""
     if [ -n "$age" ]; then
       if [ "$key" = map ]; then tag="#$age"; else tag="#view-$age"; fi

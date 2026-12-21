@@ -77,6 +77,7 @@ const mapLinks = {
   'crossroads/map.html': [sharedRoad, gardenRoad, workshopRoad, 'https://raven.malign.io/', 'https://raven.malign.io/author.html', 'https://raven.malign.me/', 'https://raven.malign.tech/'],
   'crossroads/heroes.html': [sharedRoad, 'https://raven.malign.io/author.html#dedications'],
   'crossroads/music.html': [sharedRoad, 'https://raven.malign.io/author.html#listen'],
+  'crossroads/artists.html': [sharedRoad, 'https://raven.malign.io/author.html#listen'],
   'crossroads/roadmap.html': [sharedRoad, 'https://raven.malign.io/author.html']
 };
 

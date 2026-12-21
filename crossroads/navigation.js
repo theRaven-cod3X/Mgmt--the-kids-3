@@ -136,7 +136,8 @@ export function destination(to) {
   if (/^\/(?:kids|teens)-talk\.html$/.test(to.pathname)) return 'Pip’s talk corner';
   switch (to.pathname) {
     case '/family.html': return 'Balanced Family';
-    case '/music.html': return 'Music for SAUL';
+    case '/music.html': return 'Heart and Soul';
+    case '/artists.html': return 'To the artists';
     case '/roadmap.html': return 'Pip’s journey';
     case '/pip-books.html': return 'Pip’s little books';
     case '/map.html': return 'Pip’s map';
@@ -152,7 +153,7 @@ const pictures = new Map([
   ['Pip’s shop', '🛍️'], ['Pip’s idea box', '🛍️'], ['Pip’s bookshop', '📚'],
   ['Pip’s journey', '🧭'], ['Pip’s map', '🗺️'], ['Pip’s community', '💬'],
   ['Pip’s talk corner', '💬'], ['Unsung Heroes', '⭐'], ['The muses', '✨'],
-  ['Music for SAUL', '🎵'], ['Pip’s little books', '📚'], ['Balanced Family', '💞'],
+  ['Heart and Soul', '🎵'], ['To the artists', '🎵'], ['Music for SAUL', '🎵'], ['Pip’s little books', '📚'], ['Balanced Family', '💞'],
   ['Roadmap', '🧭'], ['Raven map', '🗺️'], ['About the author', '🪶'],
 ]);
 
