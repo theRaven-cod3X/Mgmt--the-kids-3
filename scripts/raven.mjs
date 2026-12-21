@@ -83,7 +83,11 @@ ${content}
 /** @param {Site} site */
 export function projectPage(site) {
   const stops = site.stops.map(key => ({ key, ...stopFor(site, key) }));
-  return page(site, 'index', 'Project map', 'Eight stops around Pip. Pick any point, follow the circle or find a way home.', `  <div class="frame disk">
+  return page(site, 'index', 'Project map', 'Eight stops around Pip. Pick any point, follow the circle or find a way home.', `  <div class="frame welcome tw:flex tw:flex-wrap tw:items-center tw:gap-3">
+    <p>${esc(site.welcome[0])}</p>
+    <a class="start" href="#${site.welcome[2]}">${esc(site.welcome[1])} ${icon('go')}</a>
+  </div>
+  <div class="frame disk">
     <nav class="orbit" aria-label="Eight stops around Pip">
       <img class="space" src="orbit.svg" alt="" width="640" height="640">
       <svg class="pointer" viewBox="0 0 640 640" aria-hidden="true"><path d="M229 84a241 241 0 0 1 182 0m-8-9 9 9-12 1"/></svg>

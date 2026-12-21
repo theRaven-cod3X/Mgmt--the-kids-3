@@ -161,6 +161,7 @@ h3 { font-size: 1.35rem; }
 .side span { display: block; color: #b7c9dc; margin: .7rem .85rem .28rem; }
 .side nav a[aria-current] { color: var(--sand); background: #2c4660; font-weight: 820; box-shadow: inset 3px 0 #f4cb83; }
 #browse { display: none; }
+#overview > .entrance { margin: 0 0 1rem; font-size: 1.05rem; font-weight: 700; }
 .side .return { margin-block: auto .6rem; padding-top: .65rem; color: #ffe5b6; }
 main { max-width: 83rem; padding: 0 clamp(1.45rem,3.35vw,3.5rem); container: main / inline-size; }
 .row, .story, .action, .outline, #pools div { display: flex; align-items: center; gap: 1rem; }

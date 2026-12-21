@@ -38,6 +38,7 @@ a { color: var(--ink); }
 .top .pip { flex: none; width: 66px; }
 .top .pip svg { display: block; width: 100%; height: auto; }
 .says { margin-top: 12px; padding: 12px 16px; background: var(--card); border: 3px solid var(--line); border-radius: 18px 18px 18px 4px; font-weight: 700; min-height: 3.2em; }
+.first-step { margin: 10px 0 0; }
 .lead { color: var(--soft); max-width: 34em; }
 
 /* the board */
