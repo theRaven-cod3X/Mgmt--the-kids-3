@@ -13,12 +13,12 @@ const read = (file) => readFileSync(new URL('../' + file, import.meta.url), 'utf
 test('each domain opens with Pip’s welcome and something to do at once', () => {
   const io = read('crossroads/index.html');
   assert.match(io, /<h1>Pip’s Universe<\/h1>/);
-  assert.match(io, /Hello, Earth! I’m Pip\. Choose a place to visit, build a rocket or play a tune\./);
+  assert.match(io, /Hello, Earth! I’m Pip\. Build my rocket, choose your age and fly to Earth with me\./);
   for (const [label, href] of [['Choose a destination', '#crew'], ['Find a place', 'map.html'], ['Full project timeline', 'roadmap.html'], ['Artist dedications', 'artists.html'], ['Pip’s music', 'music.html']]) {
     assert.match(io, new RegExp(`<a href="${href}"[^>]*>${label}</a>`), label);
   }
   for (const group of ['Discover', 'Play', 'Heart and Soul', 'Meet Pip', 'Our journey']) assert.ok(io.includes('</span> ' + group + '</h2>'), group);
-  assert.match(read('crossroads/crossroads.js'), /const build=!key && !topic && location\.hash==='#build';/, 'the destination comes first; building the rocket is optional');
+  assert.match(read('crossroads/crossroads.js'), /const build=!key && !topic && \(!location\.hash \|\| location\.hash==='#build'\);/, 'the rocket comes first; a link that names an age or a topic starts at the ages');
   const garden = read('playground/kids.html');
   assert.match(garden, /Plant a little animal\./);
   assert.match(garden, /id="quick-seeds"/);

@@ -279,6 +279,11 @@ list), official listening only via `./#adults-music`. Signal from Mars: round on
 verdict; round two (`crossroads/beat.js`) taps the heart on beats 1, 5, 9, 13 within 40% of a beat, sound opt-in,
 slower practice, no score kept. Window melody: Watch / Your turn / Complete, kept notes, keys 1 to 4, written tune
 in calm mode. Tests: `test/five-domains.test.js`. Open: the owner's artist and song list.
+
+Later the same day the owner asked for the opening in this order: build the rocket, choose an age, fly Flappy Rocket
+Bird, go on to the place. malign.io without a fragment (or `#build`) now starts at the rocket; `#crew`, an age or a topic
+still starts at the ages. *Skip build* and the flight switch stay, and nobody is sent on without a tap.
+
 ## Offline wallet kit and public release checks (16 to 19 Dec 2026)
 
 - Owner asked for handover scripts to make wallets offline and to prepare the public release. Rules kept: scripts run

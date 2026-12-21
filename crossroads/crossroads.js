@@ -29,7 +29,7 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce), (forced-colors: ac
 const NEAR = 0.91; // Pip hovers just off Earth until a visitor helps him.
 const paths=$('paths'), landing=$('landing'), ask=$('crew-title');
 const play=$('play'), skip=/** @type {HTMLAnchorElement} */ ($('skip'));
-const pad=launchpad(PATHS,chooseCrew);
+const pad=launchpad(PATHS,()=>{ built=true; chooseCrew(); });
 const calm=() => reduced.matches || document.body.classList.contains('vn-larger');
 $('season').textContent = seasonLine();
 
@@ -40,7 +40,7 @@ const icons = [
   '<path d="M22 15Q8 10 5 35Q0 60 22 43H38Q60 60 55 35Q52 10 38 15Z" fill="#F9F4DB"/><path d="M13 29H25M19 23V35" stroke-width="4"/><circle cx="38" cy="32" r="3.8" fill="#FD976A"/><circle cx="46" cy="25" r="3.8" fill="#75DEAD"/>',
   '<path d="M8 23H44Q44 48 30 48H23Q8 46 8 23Z" fill="#FFF6E5"/><path d="M44 25Q59 21 54 33Q51 38 41 37M7 51H49" fill="none"/><path d="M20 17Q12 11 21 5M32 17Q24 11 33 5" stroke="#FFF1DA"/><path fill="#EC7A72" stroke="none" d="M26 40Q13 30 22 29L26 31 30 29Q39 30 26 40Z"/>',
 ];
-let current=-1, waiting=-1, playing=true, frame=0, timer=0, generation=0;
+let current=-1, waiting=-1, playing=true, built=false, frame=0, timer=0, generation=0;
 // A presentation choice lasts through Change crew, until a fresh arrival or another topic.
 function flightMode(/** @type {boolean} */ withGame) {
   playing = withGame;
@@ -53,10 +53,11 @@ function flightMode(/** @type {boolean} */ withGame) {
 let stopRound;
 const question = ask.textContent;
 function prompt() {
+  $('rebuild').textContent=built ? 'Build it again' : 'Build the rocket';
   const i=waiting, age=PATHS[i];
   const matched=marsTopic(location.hash) && age && aim[age.key];
   ask.textContent = matched ? `Choose ${PATHS[i].name} for ${matched[1]}.`
-    : age ? `Ready for ${aim[age.key][1]}?` : location.hash==='#books' ? 'Which path to the books?' : question;
+    : age ? `Ready for ${aim[age.key][1]}?` : location.hash==='#books' ? 'Which path to the books?' : (built ? 'Rocket ready! ' : '')+question;
 }
 
 // The workshop and crew picker are real steps. Only a presentation marker goes in history.
@@ -69,6 +70,7 @@ function markStage(/** @type {number} */ n) {
   });
 }
 function stage(/** @type {number} */ n) {
+  if (n===1) built=false;
   $('workshop').hidden=n!==1;
   $('crew-panel').hidden=n!==2;
   landing.hidden=n!==3;
@@ -79,7 +81,7 @@ function chooseCrew() {
   else { reset(); ask.focus(); }
 }
 $('skip-build').addEventListener('click',chooseCrew);
-// Building the rocket is the optional adventure. Choosing a destination comes first.
+// Building comes first. Anyone past it, or arriving with an age or a topic, can still go back to it.
 $('rebuild').addEventListener('click',()=>{
   if (location.hash!=='#build' && !marsTopic(location.hash) && !viewFor('',location.pathname,location.hash)) { location.hash='build'; return; }
   stage(1);
@@ -198,10 +200,11 @@ PATHS.forEach((p,i)=>{
   paths.append(a);
 });
 // A view switch lights a route. It never gives permission to travel.
-function waitOn() {
+function waitOn(/** @type {Event | undefined} */ change=undefined) {
   const key=viewFor('',location.pathname,location.hash);
   const topic=marsTopic(location.hash);
-  const build=!key && !topic && location.hash==='#build';
+  // Build the rocket, choose an age, fly, land. A link that names an age, a topic or #crew starts at the ages.
+  const build=!key && !topic && (!location.hash || location.hash==='#build');
   reset(build);
   const stops=topic ? {...MATCH[topic],...AIMS[topic]} : null;
   waiting=PATHS.findIndex(p=>p.key===key);
@@ -226,6 +229,7 @@ function waitOn() {
   const a=paths.children[waiting];
   if(a instanceof HTMLElement) a.focus();
   else if (!build) ask.focus();
+  else if (change) $('plan').focus();
 }
 addEventListener('hashchange', waitOn);
 waitOn();

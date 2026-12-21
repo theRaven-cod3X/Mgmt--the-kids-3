@@ -114,11 +114,9 @@ async function run() {
     await check({}, async page => {
       assert.deepEqual(await page.locator('#paths a').evaluateAll(links => links.map(a => a.href)), stops);
       await page.clock.runFor(2600);
-      // Choosing a destination comes first; building the rocket is the optional adventure.
-      assert.equal(await page.locator('#paths').isVisible(), true, 'destinations first');
-      await page.locator('#rebuild').tap();
-      await page.locator('#workshop').waitFor(); // the hash change, not a timer
-      await page.clock.runFor(2600);
+      // Build, choose an age, fly, land: the rocket comes first and no timer moves on without the builder.
+      assert.equal(await page.locator('#workshop').isVisible(), true, 'the rocket first');
+      assert.equal(await page.locator('.journey [aria-current=step] b').textContent(), '1');
       assert.equal(await page.locator('#paths').isVisible(), false, 'wait for the builder');
       assert.equal(await page.locator('#build button:disabled').count(), 0);
       await page.locator('[data-part="2"]').tap();
@@ -128,6 +126,9 @@ async function run() {
         await page.clock.runFor(550);
         assert.equal(await page.locator('#build button:disabled').count(), part+1);
       }
+      await page.locator('#crew-title:focus').waitFor();
+      assert.equal(await page.locator('#crew-title').textContent(), 'Rocket ready! How old are you?');
+      assert.equal(await page.locator('.journey [aria-current=step] b').textContent(), '2');
       await play(page, 'kids', stops[0] + '#landed-0');
       await page.locator('#flap').tap();
       await page.clock.runFor(240);
@@ -173,12 +174,11 @@ async function run() {
       await page.waitForURL(stops[3]);
     });
     await check({ reducedMotion: 'reduce' }, async page => {
-      await page.locator('#rebuild').press('Enter');
       await page.locator('#workshop').waitFor();
       for (const part of [0,1,2]) await page.locator('[data-part="'+part+'"]').press('Enter');
       await page.locator('#paths').waitFor();
       await page.locator('#rebuild').press('Enter');
-      await page.locator('#build button:disabled').first().waitFor({ state: 'detached' });
+      await page.locator('#plan:focus').waitFor();
       assert.equal(await page.locator('#build button:disabled').count(), 0);
       await page.locator('#skip-build').press('Enter');
       await play(page, 'teens', stops[1] + '#landed-0');
@@ -197,11 +197,13 @@ async function run() {
       await page.waitForURL(stops[2]);
     });
     await check({}, async page => {
-      await page.locator('#paths').waitFor(); // destinations come first
+      await page.locator('#skip-build').click();
+      await page.locator('#paths').waitFor();
+      assert.equal(await page.locator('#crew-title').textContent(), 'How old are you?');
       await path(page, 'kids').click();
       await page.locator('#cancel').click();
       await page.clock.runFor(3000);
-      assert.equal(page.url(), mars, 'changing the crew adds no history');
+      assert.equal(page.url(), mars + '#crew', 'changing the age adds no history');
       assert.equal(await page.locator('#paths').isVisible(), true);
       await path(page, 'teens').click();
       assert.equal(await href(page.locator('#skip')), stops[1] + '#landed-0');
@@ -226,6 +228,7 @@ async function run() {
       await play(page, 'kids', 'https://shop.malign.me/#landed-0');
       await page.locator('#return').click();
       await page.goto(mars);
+      await page.locator('#skip-build').click();
       await page.locator('#paths').waitFor();
       assert.equal(await path(page, 'kids').locator('.path-place').isVisible(), true);
       assert.match(await path(page, 'kids').locator('.path-place').textContent(), /Pip’s garden/);
@@ -242,7 +245,7 @@ async function run() {
       await page.locator('#paths .path').first().waitFor();
       assert.equal(await page.locator('#landing').isVisible(), false);
       assert.equal(await page.locator('#play').getAttribute('aria-pressed'), 'true');
-      assert.equal(await page.locator('#crew-panel').isVisible(), true, 'back from a landing returns to the destinations');
+      assert.equal(await page.locator('#crew-panel').isVisible(), true, 'back from a landing returns to the ages');
     });
     await check({ reducedMotion: 'reduce' }, async page => {
       await page.goto(mars + '#kids');
