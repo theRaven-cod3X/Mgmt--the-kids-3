@@ -59,31 +59,31 @@ main#view.view-home { padding: 0; scrollbar-gutter: auto; }
   width: min(90%, 1200px); margin: auto; padding-block: 20px 30px; text-align: start;
   display: grid; gap: 16px; grid-template-columns: minmax(0,1fr);
 }
-.arrival .guides { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: 10px; }
+/* Five groups: Play, My worlds, Community, DAO and Learn. Each is a card with a heading and its links. */
+.arrival .guides { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 12px; align-items: start; }
+.arrival .guide-group {
+  display: flex; flex-direction: column; gap: 6px; padding: 12px 10px 10px; min-width: 0;
+  border: 1px solid var(--line); background: var(--paper); border-radius: 18px; box-shadow: 0 3px var(--line);
+}
+.arrival .guide-head { margin: 0 6px 2px; font-size: 1.05rem; line-height: 1.2; color: var(--ink); }
+.arrival .guide-links { display: flex; flex-direction: column; gap: 2px; }
 .arrival .guides .how {
-  font-family: inherit; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: .38em; text-align: center;
-  font-weight: 720; font-size: 1rem; line-height: 1.24; text-decoration: none; text-wrap: balance;
-  color: var(--sea-deep); border: 1px solid var(--line); background: var(--paper); border-radius: 18px;
-  padding: .8em .4em; box-shadow: 0 3px var(--line); hyphens: auto;
+  font: inherit; cursor: pointer; display: flex; align-items: center; gap: .55em; min-height: 44px; padding: .25em .4em;
+  font-weight: 720; font-size: .98rem; line-height: 1.22; text-align: start; text-decoration: none;
+  color: var(--sea-deep); background: transparent; border: 0; border-radius: 12px; overflow-wrap: anywhere;
 }
-.arrival .guides span {
-  width: 2.45em; height: 2.45em; display: grid; place-items: center; border-radius: 50% 46% 52% 43%;
-  background: #e2defc; color: #3c336b; rotate: -5deg;
+.arrival .guides .how:is(:hover,:focus-visible) { background: color-mix(in srgb, var(--sea) 14%, transparent); }
+.arrival .guides .how span {
+  flex: none; width: 2em; height: 2em; display: grid; place-items: center; border-radius: 50% 46% 52% 43%;
+  background: #e2defc; color: #3c336b;
 }
-.arrival .guides .how:nth-child(even) span { rotate: 5deg; }
-.arrival .guides .how:nth-child(2) span { background: #d3f0e2; color: #17684d; }
-.arrival .guides .how:nth-child(3) span { background: #ffe2b7; color: #814814; }
-.arrival .guides .how:nth-child(4) span { background: #cfe7ff; color: #1d4879; }
-.arrival .guides .how:nth-child(5) span { background: #ffd6e5; color: #89294a; }
-.arrival .guides .how:nth-child(6) span { background: #f9eba7; color: #764300; }
-.arrival .guides svg { display: block; width: 1.4em; height: 1.4em; }
-.arrival .guides .how:nth-child(7) span { background: #e3f4c9; color: #3f5f12; }
-.arrival .guides .how:first-child { color: #fff; background: var(--go, #1F7A45); border-color: #14532F; box-shadow: 0 3px #14532F; }
-.arrival .guides .how:first-child span { background: #ffffff33; color: #fff; }
-.arrival .guides .how:is(:hover,:focus-visible) { border-color: var(--sea); box-shadow: 0 3px var(--sea); }
-.arrival .guides-more { display: flex; flex-wrap: wrap; gap: 8px 18px; justify-content: center; }
-.arrival .guides-more .how { display: inline-flex; align-items: center; gap: .4em; min-height: 44px; color: var(--sea-deep); font-weight: 720; text-underline-offset: .2em; }
-.arrival .guides-more svg { width: 1.2em; height: 1.2em; }
+.arrival .guides svg { display: block; width: 1.15em; height: 1.15em; }
+.arrival .guide-group:nth-child(2) .how span { background: #cfe7ff; color: #1d4879; }
+.arrival .guide-group:nth-child(3) .how span { background: #ffd6e5; color: #89294a; }
+.arrival .guide-group:nth-child(4) .how span { background: #f9eba7; color: #764300; }
+.arrival .guide-group:nth-child(5) .how span { background: #e3f4c9; color: #3f5f12; }
+.arrival .guides .how.go { color: #fff; background: var(--go, #1F7A45); box-shadow: 0 3px #14532F; margin-bottom: 3px; }
+.arrival .guides .how.go span { background: #ffffff33; color: #fff; }
 #view .home-sky .home-hello { color: #ffe7a8; text-align: start; margin: .5em 0 0; font-weight: 750; font-size: 1.08rem; text-wrap: balance; }
 .arrival .howto h2 { margin: 0; font-size: 1.35rem; }
 .arrival .howto h2 a {
@@ -124,16 +124,14 @@ main#view.view-home { padding: 0; scrollbar-gutter: auto; }
 @media (prefers-reduced-motion:no-preference) {
   :root:not(.calm,.slow) .home-scenery :is(.fa-glide,.fa-arrive) { animation: fa-hover 2.4s ease-in-out 2 !important; }
   :root:not(.calm,.slow) .home-scenery .fa-twinkle { animation: fa-spark 1.6s ease-in-out 2 alternate !important; }
-  :root:not(.calm,.slow) .guides span { transition: rotate .18s, translate .18s; }
-  :root:not(.calm,.slow) .guides a:is(:hover,:focus-visible) span { rotate: 0deg; translate: 0 -3px; }
+  :root:not(.calm,.slow) .guides .how span { transition: translate .18s; }
+  :root:not(.calm,.slow) .guides .how:is(:hover,:focus-visible) span { translate: 0 -2px; }
 }
 @media (max-width: 1040px) {
   .home-sky { grid-template-columns: minmax(0,48fr) minmax(0,52fr); }
   .home-caption { flex-direction: column; align-items: end; }
   .howto-steps { grid-template-columns: repeat(2, minmax(0,1fr)); }
-  .arrival .guides { grid-template-columns: repeat(4,minmax(0,1fr)); }
-  .arrival .guides .how { font-size: .96rem; }
-  .arrival .guides .how:first-child { grid-column: 1 / -1; flex-direction: row; justify-content: center; }
+  .arrival .guides { grid-template-columns: repeat(3,minmax(0,1fr)); }
 }
 @media (max-width: 760px) {
   .arrival .home-sky {
@@ -162,16 +160,19 @@ main#view.view-home { padding: 0; scrollbar-gutter: auto; }
   }
   .home-caption :is(.home-replay,.home-tour) { padding: 6px 12px; font-size: .92rem; }
   .arrival .howto { width: calc(100% - 32px); padding-top: 15px; gap: 10px; }
-  .arrival .guides { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 9px; }
-  .arrival .guides .how:first-child { display: none; } /* the big Play button is just above */
-  .arrival .guides .how { hyphens: manual; overflow-wrap: normal; }
-  .arrival .guides .how { font-size: .91rem; padding: .65em .24em; border-radius: 15px; }
+  .arrival .guides { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px; }
+  .arrival .guides .how.go { display: none; } /* the big Play button is just above */
+  .arrival .guides .how { font-size: .93rem; padding-inline: .2em; }
+  .arrival .guide-group { padding: 10px 8px 8px; border-radius: 15px; }
+  .arrival .guide-group:last-child { grid-column: 1 / -1; }
+  .arrival .guide-group:last-child .guide-links { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 2px 8px; }
   .howto-steps li { flex-direction: column; padding: 10px; text-align: center; gap: 6px; }
   .howto-no { position: absolute; inset-block-start: 8px; inset-inline-start: 8px; }
 }
 @media (max-width: 360px) {
   .home-caption :is(.home-replay,.home-tour) { padding-inline: 9px; gap: .3em; }
-  .arrival .guides { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .arrival .guides { grid-template-columns: minmax(0,1fr); }
+  .arrival .guide-group:last-child .guide-links { grid-template-columns: minmax(0,1fr); }
 }
 .slow #view .home-sky .start small, .slow #view .home-sky :is(.home-again,.home-kicker),
 .slow .howto-words, .slow .arrival .guides .how { font-size: 1.1rem; }

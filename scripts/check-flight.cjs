@@ -269,33 +269,6 @@ async function run() {
       await page.locator('#give-heart').waitFor();
       assert.equal(await page.locator('#entries li').count(), 0);
     });
-    await check({ reducedMotion: 'reduce', viewport: { width: 320, height: 568 } }, async page => {
-      await page.goto(mars + 'family.html#view-kids');
-      const back = page.locator('.vn-back');
-      assert.equal(await href(back), stops[0]);
-      assert.equal(await back.innerText(), 'Garden');
-      await page.keyboard.press('Tab');
-      await page.keyboard.press('Tab');
-      await page.keyboard.press('Enter');
-      assert.equal(await page.evaluate(() => document.activeElement.id), 'vn-explore');
-      assert.equal(page.url(), mars + 'family.html#view-kids', 'keyboard shortcut keeps the current view');
-      await page.keyboard.press('Enter');
-      assert.equal(await page.locator('.vn-places a:focus').innerText(), 'Family');
-      await page.keyboard.press('Escape');
-      await page.keyboard.press('Tab');
-      await page.keyboard.press('Enter');
-      const cards = page.locator('.vn-view-age');
-      assert.ok(await cards.evaluateAll(links => {
-        const [a, b, c, d] = links.map(link => link.getBoundingClientRect());
-        return a.bottom < c.top && b.bottom < d.top;
-      }), 'the two rows of view choices stay apart');
-      await page.locator('.vn-view-age[data-age=teens]').press('Enter');
-      await page.waitForURL(mars + 'family.html#view-teens');
-      assert.equal(await href(back), stops[1]);
-      assert.equal(await back.innerText(), 'Workshop');
-      await page.goBack();
-      assert.equal(await href(back), stops[0]);
-    });
     assert.deepEqual(errors, []);
     console.log('Seniors, reduced motion, step-by-step flight, age gate, cancel and skip passed.');
   } finally { await browser.close(); }

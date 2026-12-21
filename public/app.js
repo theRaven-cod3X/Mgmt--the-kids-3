@@ -1805,6 +1805,8 @@ const pages = {
         ]),
         shelf,
         el('nav', { class: 'games-films', 'aria-label': t('Discover') }, [
+          // Mars sends adults here (malign.io's "Pip’s games" card): a visible way to the game home, as well as the bar's arrow.
+          el('a', { href: '#home', text: t('Game home') }),
           el('button', { type: 'button', text: t('Opening film'), 'data-tip': t(handbookText('start.film')), onclick: () => openFilm(false) }),
           el('a', { href: '#credits', text: t('Credits') }),
           el('a', { href: '#friends', text: t('Unsung Heroes') }),

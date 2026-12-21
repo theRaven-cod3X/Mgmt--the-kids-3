@@ -19,7 +19,8 @@ async function arrival(page, base) {
   assert.ok(play && ring && ring.x < play.x && ring.y < play.y &&
     ring.x + ring.width > play.x + play.width && ring.y + ring.height > play.y + play.height);
   assert.equal(await page.locator('.home-scenery .fa-city').count(), 1);
-  assert.equal(await page.locator('.guides a[href]').count(), 6);
+  assert.equal(await page.locator('.guides a[href]').count(), 15);
+  assert.deepEqual(await page.locator('.guides .guide-head').allTextContents(), ['Play', 'My worlds', 'Community', 'DAO', 'Learn']);
   await page.keyboard.press('Escape');
   await page.locator('.home-tour').click();
   const { width, height } = page.viewportSize();
@@ -44,10 +45,10 @@ async function arrival(page, base) {
   await page.goBack();
   await page.locator('.view-home').waitFor();
 
-  await page.locator('.guides-more a[href="#credits"]').click();
+  await page.locator('.guides a[href="#credits"]').click();
   await page.locator('.film-exit').click();
   await page.locator('.view-home').waitFor();
-  await page.locator('.guides-more a[href="#credits"]').click();
+  await page.locator('.guides a[href="#credits"]').click();
   await page.locator('.film-script summary').first().click();
   await page.locator('.film-jump').last().click();
   assert.equal(await page.locator('.film-next').textContent(), 'Unsung Heroes');

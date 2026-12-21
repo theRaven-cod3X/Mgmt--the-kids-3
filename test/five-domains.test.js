@@ -13,7 +13,10 @@ const read = (file) => readFileSync(new URL('../' + file, import.meta.url), 'utf
 test('each domain opens with Pip’s welcome and something to do at once', () => {
   const io = read('crossroads/index.html');
   assert.match(io, /<h1>Pip’s Universe<\/h1>/);
-  assert.match(io, /Hello, Earth! I’m Pip\. Choose where we land, or help me fly there\./);
+  assert.match(io, /Hello, Earth! I’m Pip\. Choose a place to visit, build a rocket or play a tune\./);
+  for (const [label, href] of [['Choose a destination', '#crew'], ['Find a place', 'map.html'], ['Full project timeline', 'roadmap.html'], ['Artist dedications', 'artists.html'], ['Pip’s music', 'music.html']]) {
+    assert.match(io, new RegExp(`<a href="${href}"[^>]*>${label}</a>`), label);
+  }
   for (const group of ['Discover', 'Play', 'Heart and Soul', 'Meet Pip', 'Our journey']) assert.ok(io.includes('</span> ' + group + '</h2>'), group);
   assert.match(read('crossroads/crossroads.js'), /const build=!key && !topic && location\.hash==='#build';/, 'the destination comes first; building the rocket is optional');
   const garden = read('playground/kids.html');
@@ -27,8 +30,11 @@ test('each domain opens with Pip’s welcome and something to do at once', () =>
   assert.match(shop, /A place for imagination, postcards and books\./);
   assert.equal((shop.match(/class="place-card activity-card"/g) || []).length, 4);
   const home = read('public/arrival.js');
-  assert.match(home, /Draw a world\. Predict its future\. Can you outsmart \{ai\}\?/);
+  assert.match(home, /Draw a world and predict what happens next\. Start with a practice round or choose a mini-game\./);
   for (const place of ['Play', 'Practice', 'Mini-games', 'My worlds', 'Community', 'Learn']) assert.ok(home.includes(`t('${place}')`), place);
+  // The game home groups its controls under five headings, in this order.
+  const groups = [...home.matchAll(/group\('home-[a-z]+', (?:t\('([^']+)'\)|'([^']+)')/g)].map(m => m[1] || m[2]);
+  assert.deepEqual(groups, ['Play', 'My worlds', 'Community', 'DAO', 'Learn']);
 });
 
 test('the garden demo grows three seeds into a square that stays, and the Blinker turns', () => {
