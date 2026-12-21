@@ -680,3 +680,11 @@ A verified grant raises the daily total to five. Keep one daily counter across a
 Review voice and total provider limits together. Costs stay pending until checked. Keep OpenBank
 off until the project recipient, public name, privacy and allocation have independent approval.
 No live database, payment, model, provider or production changes were made in this review.
+
+## 20 December 2026 · Settings and paused play
+
+Settings lives under the header. Pair its paper with its own ink and reuse the menu's
+Tab handling on the persistent card. The running and paused views share the same controls.
+Scope the secondary Skip treatment to a paused scored round, including replay. See the
+[local review](codex-ui-review.md#settings-and-paused-play-on-6d65ad6)
+for the keyboard and short-screen checks. No change to game state or saved results.

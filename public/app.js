@@ -1432,6 +1432,7 @@ function settingsCard() {
     el('div', { class: 'actions' }, button(t('Close'), () => closeSettings(true))),
   ]);
   /** @type {Element} */ (document.querySelector('header.top')).append(card);
+  trapTab(card);
   settings = card;
   return card;
 }

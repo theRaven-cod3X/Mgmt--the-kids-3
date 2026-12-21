@@ -127,6 +127,14 @@
   box-shadow: none;
 }
 [dir=rtl] #hud .forecast-play .arrow-icon svg { transform: none; }
+/* During a pause, Play is the primary action. Keep Skip available on both the run and its replay. */
+.view-play:has(.run-stats) ~ #hud:has(.playpad.go) > .arrow.next {
+  color: var(--ink);
+  background: var(--paper);
+  border-color: var(--ink);
+  box-shadow: none;
+}
+.view-play:has(.run-stats) ~ #hud:has(.playpad.go) > .arrow.next:hover { background: var(--sand); }
 .view-play .stage .words .round-outcome {
   font-size: 1.15em;
   font-weight: 800;

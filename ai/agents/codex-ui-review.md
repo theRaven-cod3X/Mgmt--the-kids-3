@@ -154,3 +154,17 @@ had never been published. Its Copy link action also included the player's
 score. The new ticket uses the URL alone for the clipboard and QR, with a
 separate score disclosure. Only a published, non-versus mosaic is eligible
 for the optional preview. No change to publication, game IDs or the server.
+
+## Settings and paused play on 6d65ad6
+
+Local Chromium review, 20 December 2026. Scrolling the existing Settings card already exposes
+Close on a short screen. Keep that layout.
+
+| Area | Observed on the base | Check after the change |
+| --- | --- | --- |
+| Day theme · High · `public/stage.css` L195 | The card inherits the header text colour. Five labels have 1.03 to 1 contrast. | Open Settings in both themes. Check the title, Music, Music volume, percentage and Bigger and slower against the card. |
+| Keyboard · High · `public/app.js` L1369–1401 | Shift+Tab from Music focuses the menu. Tab from Close reaches Home behind the card. Escape then leaves Settings open. | Cycle forward and backward inside Settings. Check volume, the reading switch and links. Escape and Close return to Menu. |
+| Scored round · Medium · `public/styles.css` L994 and L1111, `public/app.js` L2408 | During a pause Play and Skip to the end are both green. | Pause and resume. Keep Play green while paused, outline Skip and retain its label. Skip works in both states. Replay leaves one saved round. |
+
+Use a local sample player. Check narrow, landscape, larger text, right-to-left and desktop
+views. Keep the offline shell version in sync when integrating other UI changes.
