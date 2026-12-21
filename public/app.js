@@ -34,6 +34,7 @@ import { sound } from './sound.js';
 import { publicIdentity, eligible, publication, shareMessage, reviewDialog } from './share.js';
 import { handleFor } from './handle.js';
 import { api } from './api.js';
+import { christmasWanted, chooseChristmas, paintChristmas } from './christmas.js';
 import { WALLET_WORDS, walletReady, walletQuestion, answerWalletQuestion } from './wallet-quiz.js';
 import { collection } from './collection.js';
 import { juryGame, practiceFrames } from './jury.js';
@@ -1424,7 +1425,11 @@ function chrome(route) {
   const night = document.documentElement.dataset.theme === 'night';
   const themeButton = el('button', { class: 'theme', type: 'button', 'aria-label': night ? t('Switch to day') : t('Switch to night'), title: night ? t('Switch to day') : t('Switch to night'),
     html: night ? '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z" fill="currentColor"/></svg>',
-    onclick: () => { setTheme(night ? 'day' : 'night', true); chrome(shown); gearButton()?.focus({ preventScroll: true }); } });
+    onclick: () => { if (night && christmas) { chooseChristmas(false); paintChristmas(false); } setTheme(night ? 'day' : 'night', true); chrome(shown); gearButton()?.focus({ preventScroll: true }); } });
+  // Christmas: pine green with lights and snow, on by itself from 24 to 31 December (christmas.js).
+  const christmas = document.documentElement.hasAttribute('data-xmas');
+  const treeButton = el('button', { class: 'theme xmas', type: 'button', 'aria-pressed': String(christmas), 'aria-label': t('Christmas'), 'data-tip': christmas ? t('Turn Christmas off') : t('Turn Christmas on'), text: '🎄',
+    onclick: () => { chooseChristmas(!christmas); paintChristmas(!christmas); setTheme(!christmas ? 'night' : store.theme() || (matchMedia('(prefers-color-scheme: dark)').matches ? 'night' : 'day')); chrome(shown); gearButton()?.focus({ preventScroll: true }); } });
   const playing_ = sound.isOn();
   const soundButton = el('button', { class: 'theme', type: 'button', 'aria-label': playing_ ? t('Turn music off') : t('Turn music on'), title: playing_ ? t('Turn music off') : t('Turn music on'),
     html: playing_ ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'
@@ -1475,7 +1480,7 @@ function chrome(route) {
     el('button', { class: 'nav-age', type: 'button', 'aria-pressed': String(!slowNow), onclick: () => setAge(false) }, ageFace('🎮', t('Adults'))),
     el('button', { class: 'nav-age', type: 'button', 'aria-pressed': String(slowNow), onclick: () => setAge(true) }, ageFace('🫖', t('Seniors'))),
   ]);
-  nav.append(ages, el('div', { class: 'nav-tools' }, [languageMenu, soundButton, themeButton, help, tune]));
+  nav.append(ages, el('div', { class: 'nav-tools' }, [languageMenu, soundButton, treeButton, themeButton, help, tune]));
   // Both Menu buttons open the same drawer. Stop the original click before the outside-click listener.
   /** @param {Event} event */
   const toggleMenu = (event) => {
@@ -4435,6 +4440,7 @@ document.addEventListener('keydown', (e) => {
 new ResizeObserver(() => document.documentElement.style.setProperty('--hud-h', `${$('hud').offsetHeight}px`)).observe($('hud'));
 setLanguage(store.language() || preferredLanguages(navigator.languages, navigator.language)[0]);
 setTheme(store.theme() || (matchMedia('(prefers-color-scheme: dark)').matches ? 'night' : 'day'));
+if (christmasWanted()) { paintChristmas(true); setTheme('night'); }
 sound.setVolume(store.musicVolume());
 startSoup();
 render();

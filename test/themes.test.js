@@ -31,19 +31,23 @@ test('the shell’s theme button keeps one word on the device: night or cream', 
   assert.doesNotMatch(shell, /sessionStorage|cookie/);
 });
 
-test('Christmas comes on by itself from 24 December to 1 January, and the tree button turns it on or off', () => {
+test('Christmas comes on by itself from 24 to 31 December, and the tree button turns it on or off', async () => {
   const shell = read('crossroads/shell.js');
   assert.equal(shell, read('playground/shell.js'));
   assert.match(shell, /class: 'vn-theme vn-xmas-toggle'/);
   assert.match(shell, /const XMAS = 'pip\.christmas'/);
   const source = shell.match(/const christmasTime = (\(d\) => [^;]+);/)?.[1];
   assert.ok(source);
-  const christmasTime = new Function(`return ${source}`)();
-  const on = (/** @type {string} */ day) => christmasTime(new Date(`${day}T12:00:00`));
-  assert.equal(on('2026-12-23'), false);
-  assert.equal(on('2026-12-24'), true);
-  assert.equal(on('2026-12-31'), true);
-  assert.equal(on('2027-01-01'), true);
-  assert.equal(on('2027-01-02'), false);
+  const { christmasTime } = await import('../public/christmas.js');
+  for (const when of [new Function(`return ${source}`)(), christmasTime]) {
+    const on = (/** @type {string} */ day) => when(new Date(`${day}T12:00:00`));
+    assert.equal(on('2026-12-23'), false);
+    assert.equal(on('2026-12-24'), true);
+    assert.equal(on('2026-12-31'), true);
+    assert.equal(on('2027-01-01'), false);
+  }
   for (const dir of ['crossroads', 'playground']) assert.match(read(`${dir}/christmas.css`), /body\.vn-xmas \{ --vn-marble: #0E2A1D/);
+  assert.match(read('public/christmas.css'), /:root\[data-theme="night"\]\[data-xmas\] \{ --marble: #0E2A1D/);
+  assert.match(read('public/app.js'), /class: 'theme xmas'/);
+  assert.match(read('public/sw.js'), /'christmas\.js', 'christmas\.css'/);
 });

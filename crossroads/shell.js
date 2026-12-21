@@ -71,16 +71,15 @@ const compact = el('button', { type: 'button', class: 'vn-choose', 'data-tip': '
 // ---------- night, cream and Christmas ----------
 // Night is every site's default; the moon and sun button turns the pages cream (crossroads/cream.css,
 // playground/night.css hold each site's other theme). The choice is the one thing the shell keeps, on this device.
-// Christmas (christmas.css, pine green with a little snow) comes on by itself from 24 December to 1 January,
-// and the tree button turns it on or off at any time. A choice made in the holidays lasts until they end.
+// Christmas (christmas.css: pine green, lights, a Santa hat and snow) comes on by itself from 24 to 31 December,
+// and the tree button turns it on or off at any time. A choice lasts until the year ends.
 const THEME = 'pip.theme';
 const XMAS = 'pip.christmas';
 const saved = (/** @type {string} */ k = THEME) => { try { return globalThis.localStorage?.getItem(k); } catch { return null; } };
 const keep = (/** @type {string} */ v, /** @type {string} */ k = THEME) => { try { if (v) globalThis.localStorage?.setItem(k, v); else globalThis.localStorage?.removeItem(k); } catch { /* private mode keeps it for the page */ } };
-/** The holidays, in the visitor's own calendar: 24 to 31 December and 1 January. @param {Date} d */
-const christmasTime = (d) => (d.getMonth() === 11 && d.getDate() >= 24) || (d.getMonth() === 0 && d.getDate() === 1);
-/** Which holidays a date belongs to: 1 January to the December before, any other day to the coming one. @param {Date} d */
-const holidays = (d) => String(d.getMonth() === 0 && d.getDate() === 1 ? d.getFullYear() - 1 : d.getFullYear());
+/** The holidays, in the visitor's own calendar: 24 to 31 December. @param {Date} d */
+const christmasTime = (d) => d.getMonth() === 11 && d.getDate() >= 24;
+const holidays = (/** @type {Date} */ d) => String(d.getFullYear());
 const now = new Date();
 const xmasChoice = (saved(XMAS) ?? '').split(':');
 let xmas = xmasChoice[0] === holidays(now) ? xmasChoice[1] === 'on' : christmasTime(now);
@@ -93,11 +92,11 @@ function snowfall() {
     document.head.append(el('link', { rel: 'stylesheet', href: new URL('christmas.css', import.meta.url).href, 'data-christmas': '' }));
   }
   if (snow) return;
-  // A little snow here and there: a few flakes, slow, and still when motion is turned down.
-  const count = innerWidth < 700 ? 14 : 24;
-  snow = el('div', { class: 'vn-snow', 'aria-hidden': 'true' }, Array.from({ length: count }, (_, n) => {
-    const big = n % 4 === 0;
-    const flake = el('span', { class: 'vn-flake' }, [big ? '❄' : '•']);
+  // Snow here and there: slow flakes, still when motion is turned down.
+  const count = innerWidth < 700 ? 22 : 40;
+  snow = el('div', { class: 'xmas-snow', 'aria-hidden': 'true' }, Array.from({ length: count }, (_, n) => {
+    const big = n % 3 === 0;
+    const flake = el('span', { class: 'xmas-flake' }, [big ? '❄' : '•']);
     const r = Math.random;
     flake.style.cssText = `--x:${(r() * 100).toFixed(1)}%;--y:${(8 + r() * 86).toFixed(1)}%;--s:${big ? 12 + r() * 8 : 7 + r() * 6}px;--o:${(0.45 + r() * 0.4).toFixed(2)};`
       + `--d:${(11 + r() * 13).toFixed(1)}s;--w:-${(r() * 24).toFixed(1)}s;--drift:${(r() * 80 - 40).toFixed(0)}px`;

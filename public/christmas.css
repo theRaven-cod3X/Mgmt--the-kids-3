@@ -1,0 +1,85 @@
+/* Christmas for public/, written by scripts/themes.mjs from the site's own stylesheets: edit those, then run it again. */
+/* from ask-pip.css */
+:root[data-theme="night"][data-xmas] .chat-list .msg.from-you { color: #1A3926; }
+
+/* from practice-page.css */
+:root[data-theme="night"][data-xmas] .explainer-bar > .explainer-sound[aria-pressed="true"] { background-color: #FFD98A; }
+:root[data-theme="night"][data-xmas] .explainer-bar > .explainer-play { background-color: #398E5B; }
+
+/* from styles.css */
+:root[data-xmas] body.night { color: #F4F1E6; }
+:root[data-xmas] body.night .wave { background-image: radial-gradient(circle at 12px 14px, #F4F1E6 9px, transparent 10px); }
+:root[data-xmas] body.night .page:has(.view-pip) { background: radial-gradient(ellipse at 32% 36%, #2F563F88, transparent 70%); }
+:root[data-xmas] body.night #nav a, :root[data-xmas] body.night .brand, :root[data-xmas] body.night .foot a { color: #F4F1E6; }
+:root[data-xmas] body.night #nav a:hover { background: #2D513B; }
+:root[data-xmas] body.night .status { color: #B8CCC0; }
+:root[data-theme="night"][data-xmas] .intro-rule { color: #FFD98A; }
+:root[data-theme="night"][data-xmas] .credit.roar { color: #FFD98A; }
+:root[data-theme="night"][data-xmas] .signature { color: #FFD98A; }
+:root[data-theme="night"][data-xmas] .splash .mantra.second { color: #fff; }
+:root[data-theme="night"][data-xmas] .splash .mantra.third { color: #FFD98A; }
+:root[data-theme="night"][data-xmas] { --marble: #183423; --sand: #2D513B; --line: #3C664D; --paper: #21432F; --ink: #F4F1E6; --soft: #D0DFD6; --muted: #A8BEB1; --sea: #A3D0B5; --sea-deep: #D0E7D9; --go: #6FD49A; --busy: #F3B552; --busy-line: #F3B552; --stop: #F08A72; --clay: #F08A72; }
+:root[data-theme="night"][data-xmas] .intro, :root[data-theme="night"][data-xmas] body.night { --marble: #183423; }
+:root[data-theme="night"][data-xmas] #nav a[aria-current], :root[data-theme="night"][data-xmas] .person[aria-pressed="true"] { color: #183423; }
+:root[data-theme="night"][data-xmas] { --space-bg: #070B09; --space-ink: #F4F1E6; --star: #fff; --star-dim: #D5E0D9; --space-fly: #B8CCC0; }
+:root[data-xmas] body.night .user .avatar, :root[data-xmas] body.night .theme { border-color: #F4F1E6; color: #F4F1E6; }
+:root[data-theme="night"][data-xmas] .roll-title { color: #FFD98A; }
+:root[data-xmas] body.night .lang-menu summary { border-color: #F4F1E6; color: #F4F1E6; }
+:root[data-theme="night"][data-xmas] .person.pick-1::before, :root[data-theme="night"][data-xmas] .person.pick-2::before, :root[data-theme="night"][data-xmas] .person.pick-3::before { color: #183423; }
+:root[data-theme="night"][data-xmas] .zoombox { --cell-empty: #2B4636; --zoom-bg: #1D3727; --cell-line: #F4F1E61A; }
+:root[data-theme="night"][data-xmas] .btn.arrow.next { color: #183423; }
+:root[data-theme="night"][data-xmas] .playpad.go .pad-icon { color: #183423; }
+:root[data-theme="night"][data-xmas] .picks.many .picked .pick-mark { color: #183423; }
+:root[data-theme="night"][data-xmas] .btn.go, :root[data-theme="night"][data-xmas] .btn.go:hover { color: #183423; }
+:root[data-theme="night"][data-xmas] .keep.chosen .keep-mark { color: #183423; }
+:root[data-theme="night"][data-xmas] .btn.go, :root[data-theme="night"][data-xmas] .btn.go:hover, :root[data-theme="night"][data-xmas] .btn.arrow.next:not(.locked), :root[data-theme="night"][data-xmas] .playpad.go .pad-icon { background: #1F7A45; border-color: #145A32; color: #fff; }
+:root[data-theme="night"][data-xmas] .btn.go, :root[data-theme="night"][data-xmas] .btn.arrow.next:not(.locked) { box-shadow: 0 0 0 1px #F4F1E659; }
+:root[data-theme="night"][data-xmas] .btn.primary, :root[data-theme="night"][data-xmas] .btn.clay, :root[data-theme="night"][data-xmas] .quit, :root[data-theme="night"][data-xmas] .usermenu-out { box-shadow: 0 0 0 1px #F4F1E659; }
+:root[data-theme="night"][data-xmas] #nav .nav-age[aria-pressed="true"] { color: #183423; }
+
+/* from support.css */
+:root[data-theme="night"][data-xmas] .cup-cover :focus-visible { outline-color: #253D2F; }
+
+/* from welcome.css */
+:root[data-theme="night"][data-xmas] .arrival .guides .how.go, :root[data-theme="night"][data-xmas] .arrival .guides .how.go span { color: #183423; }
+:root[data-theme="night"][data-xmas] .arrival .guides .how.go span { background: #1834231F; }
+:root[data-theme="night"][data-xmas] .arrival .guides .how.go { box-shadow: 0 3px #2E7A52; }
+
+/* By hand: the night tokens in pine, and the Christmas tree button. */
+:root[data-theme="night"][data-xmas] { --marble: #0E2A1D; --sand: #1C4430; --line: #2C5A40; --paper: #143524; --ink: #F4F1E6; --soft: #CFE3D6; --muted: #A3C4B0;
+  --sea: #9AD9B4; --sea-deep: #CDEBD8; --space-bg: #04120B; --star-dim: #D6E8DC; --space-fly: #A8CDB6; }
+:root[data-theme="night"][data-xmas] :is(.intro, body.night) { --marble: #0E2A1D; }
+:root[data-theme="night"][data-xmas] :is(#nav a[aria-current], .person[aria-pressed="true"]) { color: #0E2A1D; }
+.theme.xmas { font-size: 20px; line-height: 1; }
+:root[data-xmas] body .theme.xmas { background: #B3261E; border-color: #F4F1E6; color: #FFFFFF; }
+/* The home page's own dark top bar, in pine, with the lights hanging under it. */
+:root[data-theme="night"][data-xmas] .page > .top { background-color: #0E2A1D; border-bottom-color: #9AD9B430; }
+:root[data-theme="night"][data-xmas] .page > .top::after { content: ""; position: absolute; z-index: 2; inset-inline: 0; bottom: -12px; height: 18px; pointer-events: none; background:
+  radial-gradient(ellipse 4px 6px at 12px 11px, #FF5A52 92%, transparent) 0 0 / 96px 18px repeat-x,
+  radial-gradient(ellipse 4px 6px at 36px 11px, #FFD54A 92%, transparent) 0 0 / 96px 18px repeat-x,
+  radial-gradient(ellipse 4px 6px at 60px 11px, #63E38F 92%, transparent) 0 0 / 96px 18px repeat-x,
+  radial-gradient(ellipse 4px 6px at 84px 11px, #8FD0FF 92%, transparent) 0 0 / 96px 18px repeat-x,
+  linear-gradient(#3C6B4E, #3C6B4E) 0 4px / 100% 2px no-repeat;
+  animation: xmas-twinkle 1.6s ease-in-out infinite alternate; }
+:root.calm[data-xmas] .page > .top::after { animation: none; }
+@media (prefers-reduced-motion: reduce) { :root[data-xmas] .page > .top::after { animation: none; } }
+
+/* By hand: lights, a hat and snow. */
+:root[data-theme="night"][data-xmas] body .wave:not(.bottom) { height: 18px; margin-top: -4px; background:
+  radial-gradient(ellipse 4px 6px at 12px 11px, #FF5A52 92%, transparent) 0 0 / 96px 18px repeat-x,
+  radial-gradient(ellipse 4px 6px at 36px 11px, #FFD54A 92%, transparent) 0 0 / 96px 18px repeat-x,
+  radial-gradient(ellipse 4px 6px at 60px 11px, #63E38F 92%, transparent) 0 0 / 96px 18px repeat-x,
+  radial-gradient(ellipse 4px 6px at 84px 11px, #8FD0FF 92%, transparent) 0 0 / 96px 18px repeat-x,
+  linear-gradient(#3C6B4E, #3C6B4E) 0 4px / 100% 2px no-repeat;
+  animation: xmas-twinkle 1.6s ease-in-out infinite alternate; }
+@keyframes xmas-twinkle { from { filter: drop-shadow(0 0 2px rgba(255, 214, 120, 0.5)) brightness(0.85); } to { filter: drop-shadow(0 0 6px rgba(255, 214, 120, 0.95)) brightness(1.15); } }
+:root[data-theme="night"][data-xmas] .top .brand { position: relative; }
+:root[data-theme="night"][data-xmas] .top .brand::before { content: ""; position: absolute; z-index: 1; inset-inline-start: -7px; top: -11px; width: 32px; height: 26px; pointer-events: none; transform: rotate(-16deg);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 32'%3E%3Cpath d='M5 23C10 7 22 1 33 8l-3 14z' fill='%23D7263D'/%3E%3Crect x='2' y='20' width='31' height='8' rx='4' fill='%23FFFFFF'/%3E%3Ccircle cx='34' cy='9' r='5' fill='%23FFFFFF'/%3E%3C/svg%3E") center / contain no-repeat; }
+.xmas-snow { position: fixed; z-index: 30; inset: 0; overflow: hidden; pointer-events: none; user-select: none; }
+.xmas-flake { position: absolute; top: -24px; left: var(--x); color: #FFFFFF; opacity: var(--o); font-size: var(--s); line-height: 1; text-shadow: 0 0 6px rgba(255, 255, 255, 0.6);
+  animation: xmas-snowfall var(--d) linear var(--w) infinite; will-change: transform; }
+@keyframes xmas-snowfall { to { transform: translate3d(var(--drift), calc(100vh + 48px), 0) rotate(240deg); } }
+@media (prefers-reduced-motion: reduce) { .xmas-flake { top: var(--y); animation: none; } :root[data-theme="night"][data-xmas] body .wave:not(.bottom) { animation: none; } }
+:root.calm .xmas-flake { top: var(--y); animation: none; }
+:root.calm body .wave:not(.bottom) { animation: none; }

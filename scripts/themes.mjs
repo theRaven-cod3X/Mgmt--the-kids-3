@@ -180,8 +180,9 @@ function scope(sel, theme, bodies) {
  * Walks one stylesheet: rules inside @media, @supports and @container are kept in their block, @font-face and
  * @keyframes are left out. Returns the recoloured rules as text.
  * @param {string} css @param {string} theme @param {(c: string, k: Kind) => string} turn @param {Map<string, 'body' | 'both'>} bodies
+ * @param {(sel: string, theme: string, bodies: Map<string, 'body' | 'both'>) => string} [scoper] an empty answer leaves the rule out
  */
-function themed(css, theme, turn, bodies) {
+function themed(css, theme, turn, bodies, scoper = scope) {
   css = css.replace(/\/\*[\s\S]*?\*\//g, '');
   let i = 0;
   /** @param {string} pad @returns {string[]} */
@@ -228,7 +229,8 @@ function themed(css, theme, turn, bodies) {
         const turned = recolour(prop, value.replace(/\s*!important\s*$/, ''), turn, theme === 'vn-cream' ? WORD_VARS['vn-cream'] : WORD_VARS['vn-night']);
         if (turned !== null) decls.push(`${prop}: ${turned}${important ? ' !important' : ''}`);
       }
-      if (decls.length) out.push(`${pad}${scope(prelude, theme, bodies)} { ${decls.join('; ')}; }`);
+      const where = scoper(prelude, theme, bodies);
+      if (decls.length && where) out.push(`${pad}${where} { ${decls.join('; ')}; }`);
     }
     return out;
   };
@@ -269,18 +271,37 @@ body.vn-night .welcome-arrow { color: #6FD49A; }
 `;
 
 // Christmas: the shell's top bar and the snow, the same on every site.
-const PINE_SHELL = `
-/* By hand: the top bar in pine, and a little snow here and there (the shell scatters the flakes). */
-body.vn-xmas { --vn-marble: #0E2A1D; --vn-sand: #1C4430; --vn-paper: #143524; --vn-ink: #F4F1E6; --vn-soft: #CFE3D6; --vn-sea: #9AD9B4; --vn-gold: #F3B552; --vn-busy: #F3B552; }
-body.vn-xmas .vn-wave { filter: hue-rotate(-75deg) saturate(0.8); }
-body.vn-xmas .vn-xmas-toggle { background: #B3261E; border-color: #F4F1E6; box-shadow: 0 3px 0 #F4F1E6; }
-.vn-snow { position: fixed; z-index: 30; inset: 0; overflow: hidden; pointer-events: none; user-select: none; }
-.vn-flake { position: absolute; top: -24px; left: var(--x); color: #FFFFFF; opacity: var(--o); font-size: var(--s); line-height: 1; text-shadow: 0 0 6px rgba(255, 255, 255, 0.6);
-  animation: vn-snowfall var(--d) linear var(--w) infinite; will-change: transform; }
-@keyframes vn-snowfall { to { transform: translate3d(var(--drift), calc(100vh + 48px), 0) rotate(240deg); } }
-@media (prefers-reduced-motion: reduce) { .vn-flake { top: var(--y); animation: none; } }
-body.vn-larger .vn-flake { top: var(--y); animation: none; }
+// A string of lights: red, gold, green and ice-blue bulbs on a dark green wire, 18px tall.
+const LIGHTS = `
+  radial-gradient(ellipse 4px 6px at 12px 11px, #FF5A52 92%, transparent) 0 0 / 96px 18px repeat-x,
+  radial-gradient(ellipse 4px 6px at 36px 11px, #FFD54A 92%, transparent) 0 0 / 96px 18px repeat-x,
+  radial-gradient(ellipse 4px 6px at 60px 11px, #63E38F 92%, transparent) 0 0 / 96px 18px repeat-x,
+  radial-gradient(ellipse 4px 6px at 84px 11px, #8FD0FF 92%, transparent) 0 0 / 96px 18px repeat-x,
+  linear-gradient(#3C6B4E, #3C6B4E) 0 4px / 100% 2px no-repeat`;
+/** Christmas trimmings, the same on every site: a string of lights where the top bar's dots were, a Santa hat on
+ * Pip's ring, and snow (the page scatters the flakes as .xmas-flake in .xmas-snow).
+ * @param {{ root: string, wave: string, brand: string, calm: string }} at */
+const festive = (at) => `
+/* By hand: lights, a hat and snow. */
+${at.root} ${at.wave} { height: 18px; margin-top: -4px; background:${LIGHTS};
+  animation: xmas-twinkle 1.6s ease-in-out infinite alternate; }
+@keyframes xmas-twinkle { from { filter: drop-shadow(0 0 2px rgba(255, 214, 120, 0.5)) brightness(0.85); } to { filter: drop-shadow(0 0 6px rgba(255, 214, 120, 0.95)) brightness(1.15); } }
+${at.root} ${at.brand} { position: relative; }
+${at.root} ${at.brand}::before { content: ""; position: absolute; z-index: 1; inset-inline-start: -7px; top: -11px; width: 32px; height: 26px; pointer-events: none; transform: rotate(-16deg);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 32'%3E%3Cpath d='M5 23C10 7 22 1 33 8l-3 14z' fill='%23D7263D'/%3E%3Crect x='2' y='20' width='31' height='8' rx='4' fill='%23FFFFFF'/%3E%3Ccircle cx='34' cy='9' r='5' fill='%23FFFFFF'/%3E%3C/svg%3E") center / contain no-repeat; }
+.xmas-snow { position: fixed; z-index: 30; inset: 0; overflow: hidden; pointer-events: none; user-select: none; }
+.xmas-flake { position: absolute; top: -24px; left: var(--x); color: #FFFFFF; opacity: var(--o); font-size: var(--s); line-height: 1; text-shadow: 0 0 6px rgba(255, 255, 255, 0.6);
+  animation: xmas-snowfall var(--d) linear var(--w) infinite; will-change: transform; }
+@keyframes xmas-snowfall { to { transform: translate3d(var(--drift), calc(100vh + 48px), 0) rotate(240deg); } }
+@media (prefers-reduced-motion: reduce) { .xmas-flake { top: var(--y); animation: none; } ${at.root} ${at.wave} { animation: none; } }
+${at.calm} .xmas-flake { top: var(--y); animation: none; }
+${at.calm} ${at.wave} { animation: none; }
 `;
+const PINE_SHELL = `
+/* By hand: the top bar in pine. */
+body.vn-xmas { --vn-marble: #0E2A1D; --vn-sand: #1C4430; --vn-paper: #143524; --vn-ink: #F4F1E6; --vn-soft: #CFE3D6; --vn-sea: #9AD9B4; --vn-gold: #F3B552; --vn-busy: #F3B552; }
+body.vn-xmas .vn-xmas-toggle { background: #B3261E; border-color: #F4F1E6; box-shadow: 0 3px 0 #F4F1E6; }
+${festive({ root: 'body.vn-xmas', wave: '.vn-wave', brand: '.vn-brand', calm: 'body.vn-larger' })}`;
 const PINE_HAND_IO = `
 /* By hand: the page's pine sky. */
 body.vn-xmas { --deep: #0E2A1D; color-scheme: dark; background-color: #0E2A1D; }
@@ -295,8 +316,33 @@ ${PINE_SHELL}`;
 /** Christmas on playground/ starts from its night theme. @param {string} c @param {Kind} k */
 const toPineNight = (c, k) => toPine(toNight(c, k), k);
 
+// gameoflife.digital: its night rules (under :root[data-theme="night"] or body.night) again under [data-xmas], in pine.
+/** @param {string} sel */
+const publicScope = (sel) => split(sel, ',').map((one) => one.trim()).flatMap((s) => {
+  if (s.includes(':root[data-theme="night"]')) return [s.replace(':root[data-theme="night"]', ':root[data-theme="night"][data-xmas]')];
+  if (/\bbody\.night\b/.test(s)) return [/^:root\b/.test(s) ? s.replace(/^:root/, ':root[data-xmas]') : `:root[data-xmas] ${s}`];
+  return [];
+}).join(', ');
+const PINE_HAND_GOL = `
+/* By hand: the night tokens in pine, and the Christmas tree button. */
+:root[data-theme="night"][data-xmas] { --marble: #0E2A1D; --sand: #1C4430; --line: #2C5A40; --paper: #143524; --ink: #F4F1E6; --soft: #CFE3D6; --muted: #A3C4B0;
+  --sea: #9AD9B4; --sea-deep: #CDEBD8; --space-bg: #04120B; --star-dim: #D6E8DC; --space-fly: #A8CDB6; }
+:root[data-theme="night"][data-xmas] :is(.intro, body.night) { --marble: #0E2A1D; }
+:root[data-theme="night"][data-xmas] :is(#nav a[aria-current], .person[aria-pressed="true"]) { color: #0E2A1D; }
+.theme.xmas { font-size: 20px; line-height: 1; }
+:root[data-xmas] body .theme.xmas { background: #B3261E; border-color: #F4F1E6; color: #FFFFFF; }
+/* The home page's own dark top bar, in pine, with the lights hanging under it. */
+:root[data-theme="night"][data-xmas] .page > .top { background-color: #0E2A1D; border-bottom-color: #9AD9B430; }
+:root[data-theme="night"][data-xmas] .page > .top::after { content: ""; position: absolute; z-index: 2; inset-inline: 0; bottom: -12px; height: 18px; pointer-events: none; background:${LIGHTS};
+  animation: xmas-twinkle 1.6s ease-in-out infinite alternate; }
+:root.calm[data-xmas] .page > .top::after { animation: none; }
+@media (prefers-reduced-motion: reduce) { :root[data-xmas] .page > .top::after { animation: none; } }
+${festive({ root: ':root[data-theme="night"][data-xmas]', wave: 'body .wave:not(.bottom)', brand: '.top .brand', calm: ':root.calm' })}`;
+const GOL = readdirSync(fileURLToPath(new URL('../public', import.meta.url))).filter((f) => f.endsWith('.css') && f !== 'christmas.css').sort();
+
 const CROSSROADS = ['crossroads.css', 'journey.css', 'music.css', 'heroes.css', 'family.css', 'map.css', 'arcade.css', 'artists.css', 'pip-help.css'];
 const PLAYGROUND = ['playground.css', 'pip-riddle.css', 'pip-help.css'];
+/** @type {{ out: string, theme: string, turn: (c: string, k: Kind) => string, hand: string, name: string, files: string[], scoper?: (sel: string) => string }[]} */
 const SITES = [
   { out: 'crossroads/cream.css', theme: 'vn-cream', turn: toCream, hand: CREAM_HAND, name: 'Cream',
     files: CROSSROADS },
@@ -304,6 +350,7 @@ const SITES = [
     files: PLAYGROUND },
   { out: 'crossroads/christmas.css', theme: 'vn-xmas', turn: toPine, hand: PINE_HAND_IO, name: 'Christmas', files: CROSSROADS },
   { out: 'playground/christmas.css', theme: 'vn-xmas', turn: toPineNight, hand: PINE_HAND_ME, name: 'Christmas', files: PLAYGROUND },
+  { out: 'public/christmas.css', theme: 'vn-xmas', turn: toPine, hand: PINE_HAND_GOL, name: 'Christmas', files: GOL, scoper: publicScope },
 ];
 
 /** @param {typeof SITES[number]} site */
@@ -323,7 +370,7 @@ export function build(site) {
     const marks = new RegExp(`class(?:Name)?\\s*[=:]\\s*['"\`][^'"\`]*\\b${c}\\b|classList\\.(?:add|toggle)\\('${c}'`).test(elsewhere);
     bodies.set(c, marks ? 'both' : 'body');
   }
-  const parts = site.files.map((f) => `/* from ${f} */\n${themed(read(`${dir}/${f}`), site.theme, site.turn, bodies)}`);
+  const parts = site.files.map((f) => `/* from ${f} */\n${themed(read(`${dir}/${f}`), site.theme, site.turn, bodies, site.scoper)}`).filter((part) => !part.endsWith('*/\n'));
   return `/* ${site.name} for ${dir}/, written by scripts/themes.mjs from the site's own stylesheets: edit those, then run it again. */\n${parts.join('\n\n')}\n${site.hand}`;
 }
 

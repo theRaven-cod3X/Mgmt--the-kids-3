@@ -299,6 +299,5 @@ in calm mode. Tests: `test/five-domains.test.js`. Open: the owner's artist and s
 - playground pages carry `vn-night` on `<body>` so there is no cream flash; night.css is on the deploy whitelist.
 
 ## Christmas look (21 Dec 2026)
-- From 24 December to 1 January (visitor's local date) the shell adds `vn-xmas` (on top of `vn-night`), loads `christmas.css` next to shell.js and scatters a few CSS snowflakes (`.vn-snow`, still when motion is reduced or for seniors). The tree button (`.vn-xmas-toggle`) turns it on or off any time; key `pip.christmas` = `<year>:on|off` for that season only. Choosing cream turns Christmas off.
-- `node scripts/themes.mjs` also writes crossroads/christmas.css and playground/christmas.css (night colours, blues turned pine). playground/christmas.css is on the deploy whitelist.
-- The DAO (public/dao.css) is night by default and the brief's cream when the device asks for light, with Fredoka titles.
+- 24 to 31 December (visitor's local date; the owner chose 31 Dec as the end) every site is in Christmas dress: pine green, a string of lights under the top bar, a Santa hat on Pip's ring and snow (still when motion is reduced, for seniors or in calm mode). A 🎄 button turns it on or off any time; the choice is kept as `<year>:on|off` (`pip.christmas` in the shell, `gol.christmas` in public/christmas.js). Choosing cream or day turns Christmas off.
+- `node scripts/themes.mjs` writes crossroads/, playground/ and public/christmas.css (night colours, blues turned pine; public/ copies only its night rules under `[data-xmas]`). The shell and public/christmas.js load the file only when needed. playground/christmas.css is on the deploy whitelist; public/sw.js caches both public files.

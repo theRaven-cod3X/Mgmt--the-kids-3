@@ -118,13 +118,26 @@ body.vn-xmas .board { background: #2E6146; }
 body.vn-xmas :is(.btn[aria-pressed="true"], .map a[aria-current="page"], .station[aria-pressed="true"]) { background: #9AD9B4; color: #0E2A1D; }
 body.vn-xmas .station[aria-pressed="true"] .station-pip { color: #0E2A1D; }
 
-/* By hand: the top bar in pine, and a little snow here and there (the shell scatters the flakes). */
+/* By hand: the top bar in pine. */
 body.vn-xmas { --vn-marble: #0E2A1D; --vn-sand: #1C4430; --vn-paper: #143524; --vn-ink: #F4F1E6; --vn-soft: #CFE3D6; --vn-sea: #9AD9B4; --vn-gold: #F3B552; --vn-busy: #F3B552; }
-body.vn-xmas .vn-wave { filter: hue-rotate(-75deg) saturate(0.8); }
 body.vn-xmas .vn-xmas-toggle { background: #B3261E; border-color: #F4F1E6; box-shadow: 0 3px 0 #F4F1E6; }
-.vn-snow { position: fixed; z-index: 30; inset: 0; overflow: hidden; pointer-events: none; user-select: none; }
-.vn-flake { position: absolute; top: -24px; left: var(--x); color: #FFFFFF; opacity: var(--o); font-size: var(--s); line-height: 1; text-shadow: 0 0 6px rgba(255, 255, 255, 0.6);
-  animation: vn-snowfall var(--d) linear var(--w) infinite; will-change: transform; }
-@keyframes vn-snowfall { to { transform: translate3d(var(--drift), calc(100vh + 48px), 0) rotate(240deg); } }
-@media (prefers-reduced-motion: reduce) { .vn-flake { top: var(--y); animation: none; } }
-body.vn-larger .vn-flake { top: var(--y); animation: none; }
+
+/* By hand: lights, a hat and snow. */
+body.vn-xmas .vn-wave { height: 18px; margin-top: -4px; background:
+  radial-gradient(ellipse 4px 6px at 12px 11px, #FF5A52 92%, transparent) 0 0 / 96px 18px repeat-x,
+  radial-gradient(ellipse 4px 6px at 36px 11px, #FFD54A 92%, transparent) 0 0 / 96px 18px repeat-x,
+  radial-gradient(ellipse 4px 6px at 60px 11px, #63E38F 92%, transparent) 0 0 / 96px 18px repeat-x,
+  radial-gradient(ellipse 4px 6px at 84px 11px, #8FD0FF 92%, transparent) 0 0 / 96px 18px repeat-x,
+  linear-gradient(#3C6B4E, #3C6B4E) 0 4px / 100% 2px no-repeat;
+  animation: xmas-twinkle 1.6s ease-in-out infinite alternate; }
+@keyframes xmas-twinkle { from { filter: drop-shadow(0 0 2px rgba(255, 214, 120, 0.5)) brightness(0.85); } to { filter: drop-shadow(0 0 6px rgba(255, 214, 120, 0.95)) brightness(1.15); } }
+body.vn-xmas .vn-brand { position: relative; }
+body.vn-xmas .vn-brand::before { content: ""; position: absolute; z-index: 1; inset-inline-start: -7px; top: -11px; width: 32px; height: 26px; pointer-events: none; transform: rotate(-16deg);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 32'%3E%3Cpath d='M5 23C10 7 22 1 33 8l-3 14z' fill='%23D7263D'/%3E%3Crect x='2' y='20' width='31' height='8' rx='4' fill='%23FFFFFF'/%3E%3Ccircle cx='34' cy='9' r='5' fill='%23FFFFFF'/%3E%3C/svg%3E") center / contain no-repeat; }
+.xmas-snow { position: fixed; z-index: 30; inset: 0; overflow: hidden; pointer-events: none; user-select: none; }
+.xmas-flake { position: absolute; top: -24px; left: var(--x); color: #FFFFFF; opacity: var(--o); font-size: var(--s); line-height: 1; text-shadow: 0 0 6px rgba(255, 255, 255, 0.6);
+  animation: xmas-snowfall var(--d) linear var(--w) infinite; will-change: transform; }
+@keyframes xmas-snowfall { to { transform: translate3d(var(--drift), calc(100vh + 48px), 0) rotate(240deg); } }
+@media (prefers-reduced-motion: reduce) { .xmas-flake { top: var(--y); animation: none; } body.vn-xmas .vn-wave { animation: none; } }
+body.vn-larger .xmas-flake { top: var(--y); animation: none; }
+body.vn-larger .vn-wave { animation: none; }
