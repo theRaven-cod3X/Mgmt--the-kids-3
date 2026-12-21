@@ -9,6 +9,7 @@ import { nextSquare, zoomBoard } from './zoomboard.js';
 import { MOODS, moodOf, faceEl } from './faces.js';
 import { startTour, endTour, installTips, say, unsay, setAside, touring } from './popups.js';
 import { handbookText } from './handbook.js';
+import { bookEditions } from './dao-book.js';
 import { BOOK } from './book.js';
 import { reader } from './reader.js';
 import { startPlatform, installKind, install, onInstallChange } from './platform.js';
@@ -3133,19 +3134,41 @@ function daoPanel(me) {
 // The book of the DAO (scripts/dao-book.mjs): the Charter, the dukát and the chain in one PDF, for every member.
 // public/dao/editions.json lists every edition, newest first. A device that saw an older edition says a new one is out.
 function daoBook() {
-  const box = el('div', { class: 'dao-book' });
-  fetch('dao/editions.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).then((/** @type {unknown} */ list) => {
-    const editions = list && typeof list === 'object' && Array.isArray(/** @type {{ editions?: unknown }} */ (list).editions) ? /** @type {{ editions: unknown[] }} */ (list).editions : [];
-    const latest = /** @type {{ edition?: unknown, file?: unknown } | undefined} */ (editions[0]);
-    if (!latest || typeof latest.edition !== 'string' || !/^[0-9a-f]{12}$/.test(latest.edition) || typeof latest.file !== 'string' || !/^the-dao-book-[0-9a-f]{12}\.pdf$/.test(latest.file)) return;
-    const edition = latest.edition, seen = store.bookEdition();
-    if (!seen) store.setBookEdition(edition); // the first time: this is the edition the device knows
-    const badge = seen && seen !== edition ? el('span', { class: 'pick-tag', text: t('New edition') }) : null;
-    box.replaceChildren(el('h4', { text: t('The book of the Game of Life DAO') }),
-      el('p', { class: 'soft', text: t('The Charter, the dukát and the chain in one book. It will change: once every seat of the Senate is filled, one for each field of work and art, the Assembly votes on each new edition, and it is announced here.') }),
-      el('div', { class: 'actions' }, [el('a', { class: 'btn', href: `dao/${latest.file}`, target: '_blank', rel: 'noopener', onclick: () => { store.setBookEdition(edition); if (badge) badge.remove(); },
-        text: t('Read the book (PDF, edition {edition})', { edition }) }), el('a', { class: 'btn', href: store.slow() ? 'books.html?slow=1#dao' : 'books.html#dao', text: t('Get it as an NFT') }), badge]));
-  }).catch(() => {});
+  const box = el('div', { class: 'dao-book tw:grid tw:grid-cols-1 tw:gap-2' });
+  const read = el('a', { class: 'btn', href: 'dao/the-dao-book.pdf', target: '_blank', rel: 'noopener',
+    text: plain('Open PDF'), 'aria-describedby': 'book-edition', 'data-tip': plain('Open the PDF without connecting a wallet.') });
+  const note = el('p', { class: 'soft', role: 'status', id: 'book-edition', text: plain('Checking the edition…') });
+  box.append(el('h4', { class: 'display', text: t('The book of the Game of Life DAO') }),
+    el('p', { class: 'soft', text: plain('Reading needs no account or wallet.') }),
+    el('div', { class: 'actions' }, [read, el('a', { class: 'btn', href: store.slow() ? 'books.html?slow=1#dao' : 'books.html#dao',
+      text: t('Pip’s bookshelf'), 'data-tip': plain('All editions') })]), note,
+    el('p', { class: 'soft', text: t('The Charter, the dukát and the chain in one book. It will change: once every seat of the Senate is filled, one for each field of work and art, the Assembly votes on each new edition, and it is announced here.') }));
+  fetch('dao/editions.json', { cache: 'no-cache', credentials: 'omit' })
+    .then(async r => r.ok ? bookEditions(await r.json()) : []).catch(() => []).then(([latest]) => {
+      if (!box.isConnected) return;
+      if (!latest) {
+        note.textContent = navigator.onLine ? plain('The edition list is unavailable.') : plain('Connect to the internet to open this book.');
+        return;
+      }
+      const edition = latest.edition, seen = store.bookEdition();
+      const badge = el('span', { class: 'pick-tag', text: t('New edition') });
+      note.replaceChildren(plain('Edition') + ' ', el('bdi', { dir: 'ltr', text: edition }));
+      if (seen && seen !== edition) note.append(' ', badge);
+      read.setAttribute('href', 'dao/' + latest.file);
+      read.dataset.tip = t('Read the book (PDF, edition {edition})', { edition });
+      read.addEventListener('click', () => { store.setBookEdition(edition); badge.remove(); });
+      // A late reply cannot mark the first edition as seen in a closed drawer.
+      const drawer = box.closest('details');
+      if (!seen && drawer instanceof HTMLDetailsElement) {
+        const firstLook = () => {
+          if (!drawer.open || !box.isConnected) return;
+          drawer.removeEventListener('toggle', firstLook);
+          if (!store.bookEdition()) store.setBookEdition(edition);
+        };
+        drawer.addEventListener('toggle', firstLook);
+        firstLook();
+      }
+    });
   return box;
 }
 
