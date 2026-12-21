@@ -105,6 +105,18 @@ Test mismatched titles, a second wallet after the allowance, stale approval
 after signing, a private sibling edition and the exact attachment names.
 Publishing, the library restore and the release vote remain separate.
 
+## 21 December 2026 · Practice and the phone menu
+
+Reviewed the new film, drawers and bottom navigation at `3154af8`. The two Menu buttons now share their
+handler and restore focus to the visible opener. A still film waits at frame one. Scene controls stay in
+place as captions change. The games list scrolls below its heading. Returning from the age step puts focus
+on the relevant control. Both copies of a completed game show the same temporary status.
+
+The optional `scripts/check-practice-guide.cjs` exercises Dutch at 320 px with bigger text, English on a phone
+and desktop, and Arabic at night. Five older flows now open the same guide before requesting the board.
+No new storage, translation, dependency, access rule, account flow, game result or economic change.
+Coordinate the service worker revision with the other UI work before release.
+
 ## 20 December 2026 · Assembly appeal rehearsal
 
 The [appeal](../../public/jury-appeal.js) uses the existing Assembly

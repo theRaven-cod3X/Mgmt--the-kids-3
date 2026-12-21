@@ -22,7 +22,7 @@
 .pp-hero { grid-template-columns: minmax(0, 1fr); background: var(--paper); }
 .pp-hero-words { display: grid; gap: 8px; }
 .pp-hero h1 { font-size: clamp(30px, 5.4vw, 50px); }
-.explainer { margin: 0; display: grid; gap: 10px; }
+.explainer { margin: 0 auto; max-width: 560px; display: grid; gap: 10px; container-type: inline-size; }
 .explainer-screen {
   position: relative; aspect-ratio: 16 / 10; border-radius: 16px; overflow: hidden;
   border: 2px solid var(--ink); background: var(--marble);
@@ -32,16 +32,16 @@
   position: absolute; inset-block-end: 8px; inset-inline-start: 8px; padding: 2px 10px; border-radius: 10px;
   font-size: .8em; font-weight: 700; background: var(--paper); border: 1px solid var(--line);
 }
-.explainer-caption { display: grid; gap: 2px; min-height: 5.2em; align-content: start; }
-.explainer-number { font-size: .8em; font-weight: 800; color: var(--muted); font-variant-numeric: tabular-nums; }
+.explainer-caption { display: grid; gap: 4px; min-height: 4.5em; align-content: start; font-size: inherit; color: var(--ink); }
+.explainer-number { font-weight: 800; color: var(--soft); font-variant-numeric: tabular-nums; }
 .explainer-title { font-family: 'Fredoka', sans-serif; font-weight: 600; font-size: clamp(20px, 3vw, 26px); line-height: 1.15; }
 .explainer-line { color: var(--soft); }
 @media (prefers-reduced-motion: no-preference) {
-  .explainer-caption.is-new > * { animation: pp-caption .32s ease-out both; }
-  .explainer-caption.is-new > :nth-child(3) { animation-delay: .06s; }
+  .explainer:not(.is-still) .explainer-caption.is-new > * { animation: pp-caption .32s ease-out both; }
+  .explainer-caption.is-new > :nth-child(2) { animation-delay: .06s; }
 }
 @keyframes pp-caption { from { opacity: 0; translate: 0 6px; } }
-.explainer-bar { display: flex; align-items: center; gap: 8px; }
+.explainer-bar { display: grid; grid-template-columns: minmax(0, 1fr) repeat(3, 48px); align-items: center; gap: 10px; }
 .explainer-bar > button {
   flex: none; inline-size: 48px; block-size: 48px; border-radius: 50%; border: 2px solid var(--ink);
   background: var(--paper) center / 22px no-repeat; color: var(--ink); cursor: pointer; font: inherit;
@@ -53,23 +53,27 @@
 .explainer-bar > .explainer-sound { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 18V5l11-2v13' fill='none' stroke='%231E2A44' stroke-width='2'/%3E%3Ccircle cx='6.5' cy='18' r='2.5' fill='%231E2A44'/%3E%3Ccircle cx='17.5' cy='16' r='2.5' fill='%231E2A44'/%3E%3C/svg%3E"); }
 .explainer-bar > .explainer-sound[aria-pressed="true"] { background-color: var(--sand); box-shadow: inset 0 0 0 2px var(--busy-line); }
 .explainer-bar > .explainer-replay { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 12a8 8 0 1 0 3-6.2M4 4v5h5' fill='none' stroke='%231E2A44' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
-:root[data-theme="night"] .explainer-bar > .explainer-sound, :root[data-theme="night"] .explainer-bar > .explainer-replay { filter: invert(1) hue-rotate(180deg); }
-.explainer-dots { flex: 1; min-width: 0; display: flex; gap: 4px; align-items: center; }
+:root[data-theme="night"] .explainer-bar > :is(.explainer-sound, .explainer-replay) { background-color: var(--ink); }
+:root[data-theme="night"] .explainer-bar > .explainer-sound[aria-pressed="true"] { background-color: #FFD98A; }
+.explainer-dots { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+/* Eight 44px targets plus seven gaps. Use the actual film width, including on a split desktop. */
+@container (min-width: 394px) { .explainer-dots { grid-template-columns: repeat(8, minmax(0, 1fr)); } }
 .explainer-dots > button {
-  flex: 1; min-width: 0; block-size: 44px; padding: 0; border: 0; background: none; cursor: pointer; position: relative;
+  min-block-size: 44px; padding: 0 0 6px; border: 0; border-radius: 10px; background: var(--paper); color: var(--ink);
+  font: inherit; font-weight: 800; cursor: pointer; position: relative; font-variant-numeric: tabular-nums;
 }
-.explainer-dots > button::before {
-  content: ''; position: absolute; inset-inline: 0; inset-block-start: 50%; block-size: 6px; translate: 0 -50%;
-  border-radius: 3px; background: var(--line);
+.explainer-dots > button::before, .explainer-fill {
+  content: ''; position: absolute; inset-inline-start: 0; inset-block-end: 0; block-size: 5px;
+  border-radius: 3px; background: var(--line); inline-size: 100%;
 }
-.explainer-fill {
-  position: absolute; inset-inline-start: 0; inset-block-start: 50%; block-size: 6px; translate: 0 -50%;
-  border-radius: 3px; background: var(--sea); inline-size: 0;
-}
-.explainer-dots > button[aria-current="true"]::before { background: color-mix(in srgb, var(--sea) 25%, var(--line)); }
-.explainer-bar button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.explainer-fill { background: var(--sea); inline-size: 0; }
+.explainer-dots > button:hover { background-color: var(--sand); }
+.explainer-dots > button[aria-current="true"] { background-color: var(--ink); color: var(--paper); }
+.explainer-bar button:focus-visible { outline: 3px solid var(--sea-deep); outline-offset: 1px; }
 @media (min-width: 860px) {
-  .pp-hero { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); align-items: center; }
+  .pp-hero { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); align-items: start; }
+  /* Centre the introduction beside the screen and controls, independently of caption height. */
+  .pp-hero-words { min-block-size: min(44vw, 480px); align-content: center; }
 }
 
 /* 2. Drawers: How to play, and one per game. They slide open where the browser can. */
@@ -79,7 +83,7 @@
   cursor: pointer; list-style: none; font-family: 'Fredoka', sans-serif; font-weight: 600; font-size: clamp(19px, 2.6vw, 24px);
 }
 .drawer-summary::-webkit-details-marker { display: none; }
-.drawer-summary:focus-visible { outline: 3px solid var(--gold); outline-offset: -3px; border-radius: 20px; }
+.drawer-summary:focus-visible { outline: 3px solid var(--sea-deep); outline-offset: -3px; border-radius: 20px; }
 .drawer-label { flex: 1; min-width: 0; }
 .drawer-mark {
   flex: none; inline-size: 34px; block-size: 34px; border-radius: 50%; border: 2px solid var(--ink);
@@ -102,7 +106,7 @@ html.calm .drawer::details-content, html.slow .drawer::details-content, html.cal
 .pp-step-art svg { inline-size: 100%; block-size: 100%; }
 .pp-step-art::after {
   content: counter(pp); position: absolute; inset-block-start: -6px; inset-inline-start: -6px; inline-size: 24px; block-size: 24px;
-  border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 800; color: #fff; background: var(--ink);
+  border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 800; color: var(--paper); background: var(--ink);
 }
 .pp-step strong { font-size: 1.05em; }
 .pp-step p { color: var(--soft); }
@@ -165,7 +169,8 @@ html.calm .drawer::details-content, html.slow .drawer::details-content, html.cal
   }
 }
 @keyframes pp-rise { from { opacity: .35; translate: 0 18px; } }
-:root[data-theme="night"] .explainer-bar > .explainer-play { background-color: var(--sea); border-color: var(--sea); }
+:root[data-theme="night"] .explainer-bar > .explainer-play { background-color: #1F5FA8; border-color: var(--sea); }
+:root[dir="rtl"] .is-still .explainer-play { transform: scaleX(-1); }
 
 /* The living background shows on the practice page too, and a little clearer on plain pages. */
 .page > #soup { opacity: .2; }

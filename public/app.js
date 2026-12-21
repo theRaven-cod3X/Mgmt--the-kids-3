@@ -1279,6 +1279,7 @@ function chrome(route) {
   // The main drawer groups destinations and preferences. Player actions stay in their own menu.
   const nav = $('nav');
   nav.classList.remove('open');
+  navOpener = null;
   nav.setAttribute('aria-label', t('Menu'));
   // Who is playing? The same four ages as the switch on Pip's other sites. Kids and teenagers have their own sites
   // (the game never links the other way); adults and seniors are both here, and Seniors is Bigger and slower.
@@ -1306,9 +1307,21 @@ function chrome(route) {
     el('button', { class: 'nav-age', type: 'button', 'aria-pressed': String(slowNow), onclick: () => setAge(true) }, ageFace('🫖', t('Seniors'))),
   ]);
   nav.append(ages, el('div', { class: 'nav-tools' }, [languageMenu, soundButton, themeButton, help, tune]));
-  const gear = el('button', { class: 'theme gear', type: 'button', 'data-tip': t(handbookText('corner.gear')), 'aria-label': t('Menu'), 'aria-expanded': 'false', 'aria-controls': 'nav', html: icon('menu'),
-    onclick: (e) => { e.stopPropagation(); const open = !nav.classList.contains('open'); shutMenus(); nav.classList.toggle('open', open); gear.setAttribute('aria-expanded', String(open)); if (open) { nav.scrollTop = 0; nav.querySelector('button')?.focus({ preventScroll: true }); } } });
-  groupNavigation(nav, route, () => { shutMenus(); gear.focus({ preventScroll: true }); });
+  // Both Menu buttons open the same drawer. Stop the original click before the outside-click listener.
+  /** @param {Event} event */
+  const toggleMenu = (event) => {
+    event.stopPropagation();
+    const wasOpen = nav.classList.contains('open');
+    shutMenus();
+    if (wasOpen) return;
+    navOpener = event.currentTarget instanceof HTMLElement ? event.currentTarget : gear;
+    nav.classList.add('open');
+    document.querySelectorAll('[aria-controls="nav"]').forEach(button => button.setAttribute('aria-expanded', 'true'));
+    nav.scrollTop = 0;
+    nav.querySelector('button')?.focus({ preventScroll: true });
+  };
+  const gear = el('button', { class: 'theme gear', type: 'button', 'data-tip': t(handbookText('corner.gear')), 'aria-label': t('Menu'), 'aria-expanded': 'false', 'aria-controls': 'nav', html: icon('menu'), onclick: toggleMenu });
+  groupNavigation(nav, route, closeMenu);
   const caption = el('span', { class: 'control-label', text: t('Menu') });
   gear.append(caption);
   let userMenu = $('usermenu');
@@ -1372,7 +1385,7 @@ function chrome(route) {
   dock.hidden = !docked;
   $('hud').classList.toggle('with-dock', docked);
   if (docked) drawDock(dock, { route, playRoute, adults: slowNow ? 'seniors' : 'adults', tip: (key) => t(handbookText(key)),
-    openMenu: () => { gear.click(); } });
+    openMenu: toggleMenu });
   tipHud(); drawFab();
   document.documentElement.lang = baseLanguage();
   document.documentElement.dir = RTL_LANGUAGES.includes(baseLanguage()) ? 'rtl' : 'ltr';
@@ -1461,10 +1474,21 @@ function installOffer(kind) {
   return [];
 }
 const gearButton = () => /** @type {HTMLElement | null} */ (document.querySelector('.theme.gear'));
+/** @type {HTMLElement | null} */
+let navOpener = null;
+function closeMenu() {
+  // If the phone has been rotated and the dock disappeared, use the visible top button.
+  const opener = navOpener?.offsetWidth ? navOpener :
+    /** @type {HTMLElement | null} */ (document.querySelector('.gear[aria-expanded="true"], .beep[aria-expanded="true"]'));
+  shutMenus();
+  opener?.focus({ preventScroll: true });
+}
 // Closes the two corner menus: the navigation under the gear and the player's menu under Beep.
 function shutMenus() {
+  navOpener = null;
   document.querySelectorAll('#nav details[open]').forEach((el) => el.removeAttribute('open'));
-  for (const [id, sel] of [['nav', '.theme.gear'], ['usermenu', '.theme.beep']]) { const m = $(id), b = document.querySelector(sel); if (m) m.classList.remove('open'); if (b) b.setAttribute('aria-expanded', 'false'); }
+  for (const id of ['nav', 'usermenu']) $(id)?.classList.remove('open');
+  document.querySelectorAll('[aria-controls="nav"], .theme.beep').forEach(button => button.setAttribute('aria-expanded', 'false'));
 }
 // Beep, the game's AI: a small square robot face. The antenna light wears the player's colour.
 /** @param {string} light */
@@ -1946,7 +1970,17 @@ const pages = {
     page.append(freeQuestions().shelf);
     const at = practiceAt;
     practiceAt = '';
-    if (at) requestAnimationFrame(() => page.querySelector('#pp-' + at)?.scrollIntoView({ block: 'start' }));
+    if (at) {
+      // Match turnPage's keyboard destination to the section reached from the age question.
+      const section = page.querySelector('#pp-' + at);
+      const control = section?.querySelector('.pp-gate button, .practice-preset[aria-pressed="true"], .practice-cell[tabindex="0"]');
+      control?.setAttribute('data-first', '');
+      requestAnimationFrame(() => {
+        if (!section?.isConnected) return;
+        section.scrollIntoView({ block: 'start' });
+        if (control === document.activeElement) control?.scrollIntoView({ block: 'nearest' });
+      });
+    }
     return page;
   },
 
@@ -4206,9 +4240,7 @@ document.addEventListener('click', (e) => {
 });
 document.addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;
-  const opener = /** @type {HTMLElement | null} */ (document.querySelector('.gear[aria-expanded="true"], .beep[aria-expanded="true"]'));
-  shutMenus();
-  opener?.focus({ preventScroll: true });
+  closeMenu();
 });
 // The play button floats just above the bottom bar, whatever its height.
 new ResizeObserver(() => document.documentElement.style.setProperty('--hud-h', `${$('hud').offsetHeight}px`)).observe($('hud'));

@@ -102,6 +102,25 @@ Local panel fixtures only. No account or network service.
   create a new query or fragment in a shortcut's Location header. Validate the decoded
   path against the published filename characters before forwarding it across hosts.
 
+## Practice and phone navigation · 3154af8
+
+Local review with a fresh guest, fictional adult input and no live service. Locations refer to the unmodified files.
+
+| Severity | Location at review | What failed | Local correction |
+| --- | --- | --- | --- |
+| High | public/app.js 1285–1287, 1350–1351, 4117 and public/dock.js 59–66 | At 390 px, tap Menu or press Enter. The gear opens the drawer, then the original click closes it. | Handle both triggers directly, expose the same expanded state and return focus to the visible opener. |
+| High | public/explainer.js 252–285 | With reduced motion or bigger text, entering the viewport advances to 2/8. A change of motion preference can label Next as Play. | Start only an animated film automatically, once at least half is visible. Keep still frames user controlled and give their captions a polite announcement. |
+| High | public/practice-page.css 44–72 and public/explainer.js 187–212 | At 320 px each scene is 5.9 px wide. In larger text a new caption moves the main control by up to 65 px. | Number the eight controls, use four or eight columns at 44 px minimum and put captions below the controls. |
+| Medium | public/dock.css 8–24 | At 320 px, the Dutch, Polish and nine other translations have one or more clipped labels. | Allocate space by label width, with a 44 px floor and wrapping. |
+| High | public/dock.css 35–48 | Shift+Tab in Games at 390 px leaves only 24 of 72 px of a focused choice below the sticky title. | Scroll the list separately, keep one tab stop per row and bring keyboard focus into view. |
+| Medium | public/app.js 1922–1924 | Back from the year question scrolls to Try it now, but Tab jumps to the film. Continuing to the board also leaves focus on the page. | Use the existing first-control handoff for Try the board or the board preset. |
+| Medium | public/practice-page.js 101–103, 150 and 177 | Finish the AI quiz. Only the featured card shows Done. | Mark both copies with the game number and Done for this visit only. |
+| Medium | public/practice-page.css 54–72, 82 and 103–105 | The night step numbers are white on ivory (1.13 to 1). The old night film icons and daytime keyboard outlines are also hard to see. | Use opposing paper and ink colours, clear icon backgrounds and high-contrast focus outlines. |
+| Medium | scripts/check-arrival.cjs 40, check-game-gallery.cjs 145, check-installed.cjs 68, check-offline.cjs 110 and check-scene-games.cjs 123 | The old flows wait for the year immediately after opening Practice. | Require the guide and no board or year field, then activate Try the board before the original checks. |
+
+Run `node scripts/check-practice-guide.cjs` with local Playwright for the guide, game sheet, completion display,
+menu, keyboard return and age gate. Manual screen reader and physical touch checks remain useful.
+
 ## Adult Firebase sign-in
 
 Reported before the fixes. A login could be removed while a game account remained, and the last

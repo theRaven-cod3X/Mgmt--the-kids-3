@@ -97,10 +97,12 @@ export function practicePage({ calm, tip, tryArea, create, choose, hasPlayers, a
   const games = sceneGames(), rules = gameRules();
   /** @param {SceneGame} game */
   const playGame = (game) => { closeGame(); closeGame = openSceneGame(game, { solved: markSolved }); };
-  /** @type {Map<GameId, HTMLElement>} */
-  const marks = new Map();
   /** @param {SceneGame} game */
-  function markSolved(game) { marks.get(game.id)?.replaceChildren('✓ ' + t('Done')); }
+  function markSolved(game) {
+    // The featured card and its row show the same result, only until this page is left.
+    const done = t('Game {n}', { n: game.n }) + ' · ✓ ' + t('Done');
+    page.querySelectorAll('[data-game="' + game.id + '"] .pp-number').forEach(label => label.replaceChildren(done));
+  }
 
   // 1. The film.
   const hero = part('header', 'pp-hero');
@@ -147,7 +149,6 @@ export function practicePage({ calm, tip, tryArea, create, choose, hasPlayers, a
     card.dataset.game = id;
     const top = part('div', 'pp-feature-top');
     const label = part('span', 'pp-number', t('Game {n}', { n: game.n }));
-    marks.set(id, label);
     const heading = part('div', '');
     heading.append(label, part('h3', '', game.title));
     top.append(gameBadge(id), heading);
@@ -174,7 +175,6 @@ export function practicePage({ calm, tip, tryArea, create, choose, hasPlayers, a
   const list = part('div', 'pp-list');
   for (const game of games) {
     const label = part('span', 'pp-number', t('Game {n}', { n: game.n }));
-    if (!marks.has(game.id)) marks.set(game.id, label);
     const row = drawer(game.title, [
       part('p', '', rules[game.id]),
       button(t('Play game {n}', { n: game.n }), () => playGame(game), 'btn', tip('practice.game')),
