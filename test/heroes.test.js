@@ -61,8 +61,10 @@ test('Pip’s five tunes each start from a living 8 by 16 board', () => {
 
 test('SAUL has a shrine on the music page and his songs remain separate from Pip’s tunes', () => {
   const html = read('crossroads/music.html');
-  assert.match(html, /<h1>Music for SAUL<\/h1>/);
-  assert.match(html, /<h2 id="muse-title">SAUL’s shrine<\/h2>/);
+  assert.match(html, /<h1 id="heart-title">Heart and Soul<\/h1>/, 'the page is Heart and Soul, at the same address');
+  assert.match(html, /<h2 id="muse-title">Music for SAUL<\/h2>/, 'the featured dedication keeps its name');
+  assert.match(html, /<figure class="m-shrine" id="shrine">/);
+  assert.match(html, /R\.P\.T\.P 🙏❤️/);
   assert.match(html, /playlist of SAUL’s songs is still to come/);
   assert.ok(html.includes(MUSES[0].letter));
   assert.equal(SAUL.who, 'SAUL');

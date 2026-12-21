@@ -261,3 +261,21 @@ Follow-up 2 (same day, after Antigravity's review on AI-coding #2): the view use
 403 and 404 end access with a note and no retry (totals stay), and an open view that crosses the review deadline drops
 the file it kept. A failed "Check vote status" keeps its alert and button in place. Programmatic focus on a note is
 visible after keyboard use. `error.code === 'invalid-shape'` reads as a mismatch once `api.js` adds that marker.
+
+## 21 December 2026: five domain welcomes, Heart and Soul, the artists' journal, two music games
+
+The owner's five-domain plan (Claude's share of its work table). malign.io opens on **Pip's Universe**: the
+destination picker comes first (`#build` is the optional rocket adventure, `#crew` the picker), with five groups
+under it (Discover, Play, Heart and Soul, Meet Pip, Our journey). The garden opens with *Plant a little animal*, a
+three-step planting picture and four quick seeds (`playground/welcome.js`, shared with the workshop). The workshop
+opens with the Blinker (guess, then step it yourself) and its stops are Experiment, Predict, Twelve challenges,
+Learn how it works (with a *Patterns and music* paragraph). The shop shows four illustrated activity cards; the
+adults' bookshop shows each title as a catalogue entry (`DETAILS` in `shop-adults/catalogue.js`, pages from
+`BOOKS`), buying still closed. gameoflife.digital's home says *Draw a world. Predict its future. Can you outsmart
+Beep?* and its guides are Play, Practice, Mini-games, My worlds, Community, DAO, Learn. The sound switch is
+*Game sound*. `music.html` is **Heart and Soul** (same address), in seven parts; *Music for SAUL* is its dedication.
+`artists.html` + `artists.js`: the journal, only `published: true` entries (SAUL only until the owner gives his
+list), official listening only via `./#adults-music`. Signal from Mars: round one adds *Watch 16 beats* and a kind
+verdict; round two (`crossroads/beat.js`) taps the heart on beats 1, 5, 9, 13 within 40% of a beat, sound opt-in,
+slower practice, no score kept. Window melody: Watch / Your turn / Complete, kept notes, keys 1 to 4, written tune
+in calm mode. Tests: `test/five-domains.test.js`. Open: the owner's artist and song list.

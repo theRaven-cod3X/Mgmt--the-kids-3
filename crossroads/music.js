@@ -1,4 +1,4 @@
-// Music for SAUL (malign.io/music.html): Pip the Bot’s own tunes, each played live by a tiny Game of Life, the
+// Heart and Soul (malign.io/music.html, with Music for SAUL inside): Pip the Bot’s own tunes, each played live by a tiny Game of Life, the
 // way the game's own music is made (public/sound.js): every column of an 8 by 16 board is a beat, every living cell in
 // it a note. When the board has been played through, the rules of Life make the next one. No audio files, nothing
 // fetched, nothing kept: nothing sounds until a visitor presses play.
@@ -35,7 +35,7 @@ export const TRACKS = [
 ];
 
 /** @param {string} seed */
-const board = (seed) => Uint8Array.from(seed.split('|').join(''), (c) => (c === '#' ? 1 : 0));
+export const board = (seed) => Uint8Array.from(seed.split('|').join(''), (c) => (c === '#' ? 1 : 0));
 /** One step of Life on the wrapping 8 by 16 board. @param {Uint8Array} cells */
 export function lifeStep(cells) {
   const out = new Uint8Array(ROWS * COLS);
@@ -53,7 +53,14 @@ export function signalFor(track) {
   const before = board(track.seed), after = lifeStep(before);
   const start = before.filter(Boolean).length, end = after.filter(Boolean).length;
   const change = end === start ? 'The same number of' : end > start ? 'More' : 'Fewer';
-  return { before, after, start, end, result: `${change} bright cells. ${start} at the start, ${end} after 16 beats. ${track.clue}` };
+  const answer = end === start ? 'same' : end > start ? 'more' : 'fewer';
+  return { before, after, start, end, answer, result: `${change} bright cells. ${start} at the start, ${end} after 16 beats. ${track.clue}` };
+}
+
+/** What Pip says about a prediction: right or not, kindly, never a score. @param {string} guess @param {string} answer */
+export function verdictFor(guess, answer) {
+  if (!guess) return '';
+  return guess === answer ? 'You predicted it! ' : 'Not this time, and that’s how we learn. ';
 }
 
 if (typeof document !== 'undefined') {
@@ -71,7 +78,8 @@ if (typeof document !== 'undefined') {
   const signal = /** @type {HTMLDetailsElement} */ ($('signal'));
   const tune = /** @type {HTMLSelectElement} */ ($('signal-tune'));
   const prediction = /** @type {HTMLFieldSetElement} */ ($('prediction'));
-  const reveal = $('reveal'), hear = $('hear');
+  const reveal = $('reveal'), hear = $('hear'), watch = $('watch');
+  let watching = 0, inWatch = false;
   /** @type {AudioContext | null} */
   let ctx = null;
   /** @type {GainNode | null} */
@@ -95,7 +103,9 @@ if (typeof document !== 'undefined') {
     reveal.textContent = shown ? 'Reset' : 'Reveal';
     reveal.dataset.tip = shown ? 'Clear the prediction' : 'Compare the two patterns without sound';
     hear.hidden = !shown;
-    $('result').textContent = shown ? pair.result : '';
+    watch.hidden = shown;
+    const guess = [...prediction.querySelectorAll('input')].find((r) => /** @type {HTMLInputElement} */ (r).checked);
+    $('result').textContent = shown ? verdictFor(guess ? /** @type {HTMLInputElement} */ (guess).value : '', pair.answer) + pair.result : '';
     $('signal-sound').textContent = '';
   }
 
@@ -159,6 +169,7 @@ if (typeof document !== 'undefined') {
   }
   /** @param {number} i */
   function choose(i) {
+    clearTimeout(watching); inWatch = false;
     at = i;
     stop(`${TRACKS[i].name} selected. Press Play.`, false);
     showSignal(false);
@@ -198,16 +209,45 @@ if (typeof document !== 'undefined') {
     b.dataset.tip = `Select ${track.name}`;
     const name = document.createElement('b'), line = document.createElement('small');
     name.textContent = track.name; line.textContent = track.line;
-    b.append(name, line);
+    // Each tune is drawn as its first pattern: the picture is the music.
+    const art = document.createElement('span');
+    art.className = 'm-tune-art';
+    art.setAttribute('aria-hidden', 'true');
+    for (const c of board(track.seed)) { const cell = document.createElement('i'); if (c) cell.className = 'on'; art.append(cell); }
+    b.append(name, line, art);
     b.addEventListener('click', () => choose(i));
     li.append(b); list.append(li);
   });
   tune.addEventListener('change', () => choose(tune.selectedIndex));
   reveal.addEventListener('click', () => {
+    clearTimeout(watching);
+    if (inWatch) { inWatch = false; showSignal(true); return; }
     if (comparing) stop();
     showSignal(!prediction.disabled);
   });
   hear.addEventListener('click', () => void toggle(true));
+  // Round one, slowly: the new pattern appears column by column, one column a beat, without sound.
+  // In calm mode, and with Reveal, it appears at once.
+  watch.addEventListener('click', () => {
+    clearTimeout(watching);
+    if (comparing) stop();
+    const pair = signalFor(TRACKS[at]);
+    if (calm.matches || document.body.classList.contains('vn-larger')) { showSignal(true); return; }
+    prediction.disabled = true;
+    let col = 0;
+    const step = () => {
+      after.forEach((s, i) => s.classList.toggle('on', i % COLS < col && !!pair.after[i]));
+      $('after-count').textContent = `Beat ${col} of ${COLS}`;
+      if (col++ < COLS) watching = window.setTimeout(step, TRACKS[at].beat * 1000);
+      else { inWatch = false; showSignal(true); }
+    };
+    $('after').classList.toggle('unknown', false);
+    inWatch = true;
+    step();
+  });
+  const openSignal = () => { signal.open = true; };
+  $('beat-invite').addEventListener('click', openSignal);
+  if (typeof location !== 'undefined' && location.hash === '#signal') openSignal();
   signal.addEventListener('toggle', () => { if (!signal.open && comparing) stop(); });
   play.addEventListener('click', () => void toggle());
   $('prev').addEventListener('click', () => choose((at + TRACKS.length - 1) % TRACKS.length));

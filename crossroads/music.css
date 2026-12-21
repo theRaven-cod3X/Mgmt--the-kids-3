@@ -117,3 +117,65 @@
   body:not(.vn-larger) .m-grid span { transition: background 0.12s ease; }
 }
 @keyframes m-cell { from { opacity: 0; transform: scale(0.5); } }
+
+/* Heart and Soul: the pixel heart opens the page; then Listen, Play the beat, the tunes, SAUL, recent, explore. */
+.m-heart { display: flex; align-items: center; gap: clamp(12px, 3vw, 24px); margin-block: 12px 18px; }
+.m-pixel-heart { flex: none; width: clamp(64px, 16vw, 104px); height: auto; image-rendering: pixelated; filter: drop-shadow(0 4px 0 #070D21); }
+.m-heart h1 { margin: 2px 0 0; font-size: clamp(30px, 8vw, 54px); }
+.m-hello { margin: 6px 0 0; max-width: 52ch; color: #FFE3EA; font-size: clamp(1rem, 2.2vw, 1.2rem); line-height: 1.4; }
+.m-step { display: flex; align-items: center; gap: 10px; margin: 6px 0 12px; font-size: 22px; }
+.m-step span { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--gold); color: #16204C; font-size: 16px; }
+.m-made { margin: 4px 0 0; color: var(--soft); font-size: 15px; }
+.m-list button { grid-template-columns: auto 1fr auto; }
+.m-list button::before { grid-row: span 2; }
+.m-tune-art { grid-row: 1 / span 2; grid-column: 3; align-self: center; display: grid; grid-template-columns: repeat(16, 4px); gap: 1px; padding: 3px; border-radius: 6px; background: #0A1430; }
+.m-tune-art i { width: 4px; height: 4px; background: #23315B; }
+.m-tune-art i.on { background: #FF8FA2; }
+.m-invite { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 14px; margin-top: 20px; padding: 14px 18px; border: 3px solid #E0546B; border-radius: 20px; background: linear-gradient(120deg, #4A2346, #22305C); color: var(--ink); text-decoration: none; box-shadow: 0 5px 0 #070D21; }
+.m-invite b { display: block; font-size: 1.3rem; color: #FFE3EA; }
+.m-invite small { display: block; color: var(--soft); font-size: .95rem; }
+.m-invite-heart { font-size: 40px; color: #FF6F86; line-height: 1; }
+.m-invite-go { font-size: 26px; color: var(--gold); }
+.m-invite:hover { border-color: var(--gold); }
+.m-round { display: flex; align-items: baseline; gap: 10px; margin: 0 0 12px; font-size: 1.2rem; }
+.m-round span { padding: 2px 10px; border-radius: 999px; background: #483D61; color: var(--gold); font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; }
+.m-tap { margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--line); }
+.m-tap-stage { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 18px; margin-top: 12px; }
+.m-tap-heart { position: relative; width: clamp(110px, 30vw, 150px); aspect-ratio: 1; display: grid; place-items: center; border-radius: 50%; border: 3px solid #7586B3; background: #17254D; color: #5C3550; cursor: pointer; touch-action: manipulation; }
+.m-tap-heart svg { width: 64%; height: auto; image-rendering: pixelated; }
+.m-tap-heart.glow { color: #FF6F86; border-color: var(--gold); background: #3A2346; box-shadow: 0 0 24px #FF6F86AA; }
+.m-tap-heart.counting { border-color: var(--gold); }
+.m-tap-count { position: absolute; inset: 0; display: grid; place-items: center; color: var(--gold); font-size: 2.6rem; font-weight: 800; pointer-events: none; }
+.m-tap-beats { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.m-tap-beats li { padding: 8px 10px; border: 2px dashed #7586B3; border-radius: 12px; color: var(--soft); font-weight: 700; text-align: center; }
+.m-tap-beats li.hit { border-style: solid; border-color: #8BF1C7; background: #10514D; color: #E5FFF3; }
+.m-tap-beats li.hit::before { content: '♥ ' / ''; color: #FF8FA2; }
+.m-tap-said { min-height: 1.5em; margin: 12px 0 0; font-weight: 700; color: #FFE3EA; }
+.m-tap .m-actions button[aria-pressed="true"] { background: #E39B1C; border-color: #FFD27A; color: #1E2A44; }
+#tap-start { background: var(--go); }
+#tap-start.busy { background: #7A1F3D; border-color: #DB8BA4; }
+.m-dedication { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 16px; align-items: start; }
+.m-dedication .m-shrine { width: clamp(62px, 15vw, 96px); }
+.m-dedication p { margin: 8px 0 0; }
+.m-dedication .sign { color: var(--gold); white-space: nowrap; }
+.m-recent { margin-top: 22px; }
+.m-recent h2, .m-explore-title { margin: 0 0 6px; font-size: 22px; }
+.m-explore-title { margin-top: 24px; }
+.m-recent-card { display: inline-flex; align-items: center; gap: 12px; margin-top: 8px; padding: 10px 16px; border: 2px solid #7586B3; border-radius: 16px; color: var(--ink); text-decoration: none; }
+.m-recent-card span:first-child { font-size: 28px; }
+.m-recent-card b, .m-recent-card small { display: block; }
+.m-recent-card small { color: var(--soft); }
+.m-recent-card:hover { border-color: var(--gold); }
+@media (max-width: 520px) {
+  .m-tap-stage { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+  .m-tap-beats { width: 100%; }
+  .m-tune-art { display: none; }
+  .m-dedication { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.vn-larger) .m-tap-heart { transition: background .1s ease, box-shadow .1s ease, color .1s ease; }
+}
+/* Neutral choices in the tap round are orange outlines; only Start is green, Stop is wine. */
+.m-tap .m-actions button:not(#tap-start) { background: var(--sky); border-color: #E39B1C; color: var(--ink); }
+.m-tap .m-actions button:not(#tap-start)[aria-pressed="true"] { background: #E39B1C; border-color: #FFD27A; color: #1E2A44; }
+.music .j-foot p.soft { grid-column: 1 / -1; }

@@ -39,7 +39,8 @@ function currentStop() {
   if (page === '/map.html') return ['Pip’s map', 'https://malign.io/map.html', '🗺️'];
   if (/^\/muse/.test(page)) return ['The muses', 'https://malign.io/muses.html', '✨'];
   if (/^\/hero/.test(page)) return ['Unsung Heroes', GALLERY, '⭐'];
-  if (page === '/music.html') return ['Music for SAUL', MUSIC, '🎵'];
+  if (page === '/music.html') return ['Heart and Soul', MUSIC, '🎵'];
+  if (page === '/artists.html') return ['To the artists', 'https://malign.io/artists.html', '🎵'];
   if (page === '/community.html') return ['Pip’s community', 'https://malign.io/community.html', '💬'];
   return ['Pip’s journey', 'https://malign.io/roadmap.html', '🧭'];
 }
@@ -158,7 +159,7 @@ const talkGroup = extraTalk?.parentElement;
 // any click so a new tab carries the right view. On the music page it focuses Play without playing.
 /** @param {string} path */
 const symbol = (path) => drawing('0 0 24 24', '<path d="' + path + '" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>', 'vn-symbol');
-const music = el('a', { class: 'vn-music', href: MUSIC, title: 'Music for SAUL' }, [
+const music = el('a', { class: 'vn-music', href: MUSIC, title: 'Heart and Soul' }, [
   symbol('M9 17V6L20 3V14M9 10L20 7M9 17a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0M20 14a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0'), SHORT['🎵']]);
 if (page === '/music.html') {
   music.setAttribute('aria-current', 'page');
@@ -276,6 +277,7 @@ const title = (document.querySelector('main h1')?.textContent || '').trim();
 /** @type {[string, string][]} each step: its words and where it leads ('' for this page) */
 const trail = /\/hero-[\w-]+\.html$/.test(page) ? [['🪐 Mars', 'https://malign.io'], ['⭐ Unsung Heroes', GALLERY], [title, '']]
   : /\/muse-[\w-]+\.html$/.test(page) ? [['🪐 Mars', 'https://malign.io'], ['✨ The muses', 'https://malign.io/muses.html'], [title, '']]
+  : page === '/artists.html' ? [['🪐 Mars', 'https://malign.io'], ['🎵 Heart and Soul', MUSIC], [title, '']]
   : !native && /\/(heroes|muses|music|map|roadmap|community)\.html$/.test(page) ? [['🪐 Mars', 'https://malign.io'], [`${where[2]} ${where[0]}`, '']]
   : bookshop ? [['🪐 Mars', 'https://malign.io'], ['📚 Bookshop', '']]
   : native && (cls.contains('shop') || cls.contains('community')) ? [native === 'kids' ? ['🌱 Pip’s garden', 'https://malign.me'] : ['🔧 Pip’s workshop', 'https://malign.tech'], [where[0], '']]
