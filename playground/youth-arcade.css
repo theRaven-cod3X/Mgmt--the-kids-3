@@ -38,3 +38,14 @@
 .yg-again { display: block; width: 100%; min-height: 50px; margin-top: 12px; border: 0; border-radius: 2em; background: #ffcc73; color: #131d40; font-weight: 850; box-shadow: 0 3px 0 #945133; }
 .yg-note { margin: 10px 0 0; font-size: .86rem; color: #c9d3f2; text-align: center; }
 .youth-game :focus-visible { outline: 3px solid #ffcc73; outline-offset: 2px; }
+
+/* The five cards on the page (playground.css). Kept here so that no theme turns the night colours. */
+/* Each picture sits on its game’s own night colour, the same as the window it opens. */
+.yg-card .yg-badge { width: 62px; height: 62px; border-radius: 18px; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .14); }
+.yg-card .yg-badge svg { width: 46px; height: 46px; }
+.yg-card[data-game="falling"] .yg-badge { background: #173f45; }
+.yg-card[data-game="beat"] .yg-badge { background: #3c2246; }
+.yg-card[data-game="mail"] .yg-badge { background: #1b2a55; }
+.yg-card[data-game="comet"] .yg-badge { background: #2f2152; }
+.yg-card[data-game="seed"] .yg-badge { background: #18382c; }
+.yg-play::before { content: ''; margin-inline-start: 4px; border-block: 8px solid transparent; border-inline-start: 13px solid #FFFFFF; }

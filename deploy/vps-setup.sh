@@ -527,7 +527,7 @@ EOF
   fi
   # Only the listed files are public on each host. A path or fragment never chooses an age.
   local page site file extra home shop_target permitted age school key
-  local shared="/playground.css /night.css /christmas.css /shell.js /shell.css /navigation.js /pip-help.js /pip-help.css /ring.svg /wolf.svg /flight.svg /season.js /life-toy.js /site-words.js"
+  local shared="/playground.css /night.css /christmas.css /shell.js /shell.css /navigation.js /pip-help.js /pip-help.css /ring.svg /wolf.svg /flight.svg /season.js /life-toy.js /site-words.js /fredoka.woff2 /nunito.woff2"
   local community="/community.html /community.js /community-page.js"
   for page in kids teens shop shop-kids shop-teens shop-adults; do
     home="/ /index.html"
@@ -535,10 +535,10 @@ EOF
     case "$page" in
       kids)
         names="${5:-}"; file=kids; shop_target="${8:-}"
-        extra="/og-kids.jpg /kids-talk.html /pip-books.html /pip-riddle.js /pip-riddle.css /animals.js /world.js /garden-board.js /garden-saves.js /fredoka.woff2 /nunito.woff2 /youth-arcade.js /youth-arcade.css" ;;
+        extra="/og-kids.jpg /kids-talk.html /pip-books.html /pip-riddle.js /pip-riddle.css /animals.js /world.js /garden-board.js /garden-saves.js /welcome.js /youth-arcade.js /youth-arcade.css" ;;
       teens)
         names="${6:-}"; file=teens; shop_target="${9:-}"
-        extra="/og-teens.jpg /teens-talk.html /stations.js /fredoka.woff2 /nunito.woff2 /youth-arcade.js /youth-arcade.css" ;;
+        extra="/og-teens.jpg /teens-talk.html /stations.js /welcome.js /youth-arcade.js /youth-arcade.css" ;;
       shop) names="${7:-}"; file=shop; extra="/og-shop.jpg" ;;
       shop-kids|shop-teens)
         if [ "$page" = shop-kids ]; then names="${8:-}"; else names="${9:-}"; fi

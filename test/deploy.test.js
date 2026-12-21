@@ -747,10 +747,10 @@ describe('the deploy scripts themselves', { skip: noBash }, () => {
     for (const entrance of ['malign.io', 'malign.shop, www.malign.shop']) {
       assert.match(blocks.get(entrance), /redir @go_books "https:\/\/malign\.io\/#books" 302/);
     }
-    const shared = ['playground.css', 'night.css', 'christmas.css', 'shell.js', 'shell.css', 'navigation.js', 'pip-help.js', 'pip-help.css', 'ring.svg', 'wolf.svg', 'flight.svg', 'season.js', 'life-toy.js', 'site-words.js'];
+    const shared = ['playground.css', 'night.css', 'christmas.css', 'shell.js', 'shell.css', 'navigation.js', 'pip-help.js', 'pip-help.css', 'ring.svg', 'wolf.svg', 'flight.svg', 'season.js', 'life-toy.js', 'site-words.js', 'fredoka.woff2', 'nunito.woff2'];
     const hosts = {
-      'malign.me, www.malign.me': ['kids', 'og-kids.jpg', 'kids-talk.html', 'pip-books.html', 'pip-riddle.js', 'pip-riddle.css', 'animals.js', 'world.js', 'garden-board.js', 'garden-saves.js', 'fredoka.woff2', 'nunito.woff2', 'youth-arcade.js', 'youth-arcade.css'],
-      'malign.tech, www.malign.tech': ['teens', 'og-teens.jpg', 'teens-talk.html', 'stations.js', 'fredoka.woff2', 'nunito.woff2', 'youth-arcade.js', 'youth-arcade.css'],
+      'malign.me, www.malign.me': ['kids', 'og-kids.jpg', 'kids-talk.html', 'pip-books.html', 'pip-riddle.js', 'pip-riddle.css', 'animals.js', 'world.js', 'garden-board.js', 'garden-saves.js', 'welcome.js', 'youth-arcade.js', 'youth-arcade.css'],
+      'malign.tech, www.malign.tech': ['teens', 'og-teens.jpg', 'teens-talk.html', 'stations.js', 'welcome.js', 'youth-arcade.js', 'youth-arcade.css'],
       'malign.shop, www.malign.shop': ['shop', 'og-shop.jpg'],
       'shop.malign.me': ['ideas', 'animals.js'],
       'shop.malign.tech': ['ideas', 'animals.js'],
@@ -811,6 +811,42 @@ describe('the deploy scripts themselves', { skip: noBash }, () => {
     }
     assert.match(blocks.get('kids.malign.io'), /redir @visit https:\/\/malign\.me\{path\} 302/);
     assert.match(blocks.get('seniors.gameoflife.digital'), /redir @visit https:\/\/gameoflife\.digital\{path\}\?slow=1 302/);
+  });
+
+  test('every file a playground page loads is served on its host', () => {
+    // A page whose script imports a file the host does not list loads with an empty board (21 Dec 2026: welcome.js).
+    const rendered = helper('render_caddyfile "gameoflife.digital" 8080 "malign.io" "" "malign.me www.malign.me" "malign.tech www.malign.tech" "malign.shop www.malign.shop" "shop.malign.me" "shop.malign.tech" "shop.gameoflife.digital"');
+    assert.equal(rendered.status, 0, rendered.stderr);
+    const blocks = new Map([...rendered.stdout.matchAll(/^([\w., -]+) \{\n([\s\S]*?)^\}$/gm)].map(([, host, block]) => [host, block]));
+    const pages = { 'malign.me, www.malign.me': 'kids', 'malign.tech, www.malign.tech': 'teens', 'malign.shop, www.malign.shop': 'shop', 'shop.malign.me': 'ideas', 'shop.malign.tech': 'ideas', 'shop.gameoflife.digital': 'catalogue' };
+    const loads = (file) => {
+      // Type comments such as import('./arcade-types.js') load nothing, so comments are left out.
+      const text = readFileSync(file, 'utf8').replace(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm, '');
+      const found = file.endsWith('.html')
+        ? [...text.matchAll(/<(?:script|img|source)\b[^>]*\bsrc="([^"]+)"|<link\b[^>]*\bhref="([^"]+)"/g)].map((m) => m[1] || m[2])
+        : file.endsWith('.css') ? [...text.matchAll(/url\(\s*['"]?([^'")]+)/g)].map((m) => m[1])
+        : [...text.matchAll(/(?:\bfrom|\bimport)\s*\(?\s*['"](\.{1,2}\/[^'"]+)['"]/g)].map((m) => m[1]);
+      return found.filter((ref) => !/^(?:[a-z]+:|\/\/|#|\/$)/.test(ref)).map((ref) => '/' + path.posix.normalize(ref.replace(/^\.\//, '').replace(/^\//, '')).split(/[?#]/)[0]);
+    };
+    for (const [host, page] of Object.entries(pages)) {
+      const block = blocks.get(host);
+      const served = new Map();
+      for (const [, list, root] of block.matchAll(/@\w+ path ([^\n]+)\n\thandle @\w+ \{\s+root \* \/opt\/game\/current\/([\w-]+)/g)) {
+        for (const file of list.split(' ')) served.set(file, root);
+      }
+      const start = '/' + page + '.html';
+      const queue = [start], seen = new Set();
+      while (queue.length) {
+        const file = queue.shift();
+        if (seen.has(file)) continue;
+        seen.add(file);
+        assert.ok(served.has(file), `${host} loads ${file} but does not serve it`);
+        const local = path.join(REPO, served.get(file), file);
+        assert.ok(existsSync(local), local);
+        if (/\.(?:html|js|css)$/.test(file)) queue.push(...loads(local));
+      }
+      assert.ok(seen.size > 3, host);
+    }
   });
 
   test('the handover lists every configured host once and rejects conflicting roles', { skip: !has('python3') && 'needs python3' }, () => {

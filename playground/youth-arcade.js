@@ -207,7 +207,9 @@ export function mountYouthArcade(host, { relaxed }) {
     open.dataset.game = info.id;
     const words = node('span', 'yg-words');
     words.append(node('strong', '', info.title), node('span', '', info.rule));
-    open.append(badge(info.id), words);
+    const play = node('span', 'yg-play');
+    play.setAttribute('aria-hidden', 'true');
+    open.append(badge(info.id), words, play);
     open.addEventListener('click', () => {
       opener = open;
       current = info.id;
