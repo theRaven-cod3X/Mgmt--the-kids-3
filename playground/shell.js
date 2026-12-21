@@ -25,7 +25,6 @@ const home = !!document.querySelector('.sky');
 const bookshop = !native && cls.contains('bookshop');
 const shopView = bookshop ? (new URLSearchParams(location.search).get('slow') === '1' ? 'seniors' : 'adults') : '';
 const family = page === '/family.html';
-const night = home || family || cls.contains('journey');
 function currentStop() {
   if (home) return ['Pip on Mars', 'https://malign.io', '🪐'];
   if (page === '/pip-books.html') return ['Pip’s little books', '', '📚'];
@@ -68,11 +67,25 @@ const ages = el('nav', { class: 'vn-ages', 'aria-label': 'Who’s flying? Choose
     el('span', { class: 'vn-age-name' }, [a.name])]))]);
 const compact = el('button', { type: 'button', class: 'vn-choose', 'data-tip': 'Change the age view', 'aria-haspopup': 'dialog', 'aria-expanded': 'false', 'aria-controls': 'vn-view' });
 
-cls.add('has-shell'); if (night) cls.add('vn-night');
+// ---------- night and cream ----------
+// Night is every site's default; the moon and sun button turns the page cream (crossroads/cream.css,
+// playground/night.css hold each site's other theme). The choice lasts for this page only: the shell keeps nothing.
+const themeButton = el('button', { type: 'button', class: 'vn-theme', 'aria-pressed': 'false', 'aria-label': 'Cream pages', 'data-tip': 'Cream pages' }, [el('span', { 'aria-hidden': 'true' }, ['☀️'])]);
+/** @param {boolean} cream */
+function paint(cream) {
+  cls.toggle('vn-night', !cream); cls.toggle('vn-cream', cream);
+  themeButton.setAttribute('aria-pressed', String(cream));
+  const name = cream ? 'Night pages' : 'Cream pages';
+  themeButton.setAttribute('aria-label', name); themeButton.dataset.tip = name;
+  /** @type {HTMLElement} */ (themeButton.firstChild).textContent = cream ? '🌙' : '☀️';
+}
+paint(cls.contains('vn-cream'));
+themeButton.addEventListener('click', () => paint(!cls.contains('vn-cream')));
+cls.add('has-shell');
 const names = el('span', { class: 'vn-names' }, [el('span', { class: 'vn-name' }, ['PIP the Bot LLM']), ' ', el('span', { class: 'vn-status' }, [where[0]])]);
 const top = el('header', { class: 'vn-top' }, [el('div', { class: 'vn-bar tw:flex tw:items-center tw:justify-between tw:gap-3 tw:mx-auto' }, [
   el('a', { class: 'vn-brand', href: 'https://malign.io', title: 'To the crossroads' }, [el('img', { src: 'ring.svg', alt: '', width: '48', height: '48' }), names]),
-  ages, compact]),
+  ages, compact, themeButton]),
   el('div', { class: 'vn-wave', 'aria-hidden': 'true' })]);
 
 const ownMap = document.querySelector('nav.map');
