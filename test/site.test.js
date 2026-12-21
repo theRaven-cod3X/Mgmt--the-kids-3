@@ -20,7 +20,7 @@ test('the page, the sitemap and the robots file all carry the address in the set
 test('one move changes all four files, and nothing else in them', () => {
   const moved = moveSite('https://example.org');
   assert.deepEqual(moved.map((f) => f.file), SITE_FILES);
-  assert.deepEqual(moved.map((f) => f.changes), [1, 4, 1, 1]);
+  assert.deepEqual(moved.map((f) => f.changes), [1, 6, 1, 1]); // the page: canonical, og:url, og:image, twitter:image, the JSON-LD url and its licence
   for (const f of moved) {
     if (f.file !== 'public/config.js') assert.equal(f.after.includes(SITE_URL), false, f.file + ' still names the old address');
     assert.equal(f.after.split('https://example.org').join(SITE_URL), f.before, f.file + ' changed only where the address was');
