@@ -2372,7 +2372,9 @@ const pages = {
     const way = (key, art, title, line, body, chosen) => {
       const head = [el('span', { class: 'pick-art', html: sketch(art) }), el('span', { class: 'pick-words' }, [el('span', { class: 'pick-title', text: title }), line ? el('span', { class: 'pick-text', text: line }) : null]), el('span', { class: 'keep-mark', 'aria-hidden': 'true' })];
       if (!body) return el('div', { class: 'keep' + (chosen ? ' chosen' : '') + (key === 'wallet' ? ' shut' : '') }, el('div', { class: 'keep-head' }, head));
-      const box = /** @type {HTMLDetailsElement} */ (el('details', { class: 'keep' + (chosen ? ' chosen' : ''), name: 'keep', open: keepOpen === key }, [el('summary', {}, head), el('div', { class: 'keep-body' }, body)]));
+      // Heading navigation reaches the expanded section before its account or DAO subheadings.
+      const content = el('div', { class: 'keep-body' }, [el('h2', { class: 'sr-only', text: title }), ...body]);
+      const box = /** @type {HTMLDetailsElement} */ (el('details', { class: 'keep' + (chosen ? ' chosen' : ''), name: 'keep', open: keepOpen === key }, [el('summary', {}, head), content]));
       box.addEventListener('toggle', () => { if (box.open) keepOpen = key; else if (keepOpen === key) keepOpen = null; });
       return box;
     };
@@ -3125,7 +3127,7 @@ function daoPanel(me) {
   });
   window.addEventListener('storage', () => { if (box.isConnected && !current()) render(); }, { signal: life.signal });
   box.append(el('a', { class: 'btn', href: store.slow() ? 'dao.html?slow=1#membership' : 'dao.html#membership',
-    text: t('Review DAO membership'), 'data-tip': t(handbookText('nav.dao')) }));
+    hreflang: 'en', text: plain('DAO membership guide'), 'data-tip': plain(handbookText('member.guide')) }));
   box.append(daoBook());
   return box;
 }

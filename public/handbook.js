@@ -71,6 +71,7 @@ export const HANDBOOK = [
       { key: 'member.sign', icon: '✍️', name: 'Join the DAO', text: 'Review the public details before you sign. Signing moves no funds.' },
       { key: 'member.update', icon: '🪪', name: 'Use this membership', text: 'Signing replaces the public display name with your choice below.' },
       { key: 'member.leave', icon: '🚪', name: 'Leave the DAO', text: 'Leaving removes the listing and the wallet links to accounts and shared games. Blockchain history remains public.' },
+      { key: 'member.guide', icon: '📘', name: 'DAO membership guide', text: 'This guide opens without a wallet check or signature.' },
       { key: 'start.pin', icon: '🔢', name: 'PIN', text: 'A PIN is four digits, one in each square. At the fourth digit the game checks it by itself.' },
       { key: 'step.cards', icon: '🖼️', name: 'Picture cards', text: 'Tap a card to choose it; a tick shows your choice. Where you may pick several, they are numbered 1, 2, 3.' },
       { key: 'step.next', icon: '🟩', name: 'Next', text: 'The green arrow goes to the next question. A padlock means this question still wants an answer: tap it and it says which.' },

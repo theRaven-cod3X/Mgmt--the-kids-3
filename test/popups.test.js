@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { placeNear } from '../public/popups.js';
 import { HANDBOOK, handbookText } from '../public/handbook.js';
+import { inEveryLanguage } from '../public/i18n.js';
 import { BOOK } from '../public/book.js';
 import { render } from '../scripts/handbook.mjs';
 
@@ -55,6 +56,18 @@ test('the handbook names every button once, and lends its words to the tips', ()
   for (const key of ['nav.play', 'nav.inbox', 'nav.gallery', 'nav.leaderboard', 'nav.invite', 'nav.donate', 'nav.about', 'corner.language', 'corner.music', 'corner.theme', 'corner.player', 'corner.help', 'corner.settings',
     'bar.prev', 'bar.next', 'bar.skip', 'bar.after', 'bar.end', 'pip.talk', 'pop.hold', 'tile.play', 'tile.open', 'world.grow']) assert.ok(handbookText(key), `the app asks for ${key}`);
   assert.equal(handbookText('no.such.button'), '');
+});
+
+test('the public DAO guide, listing and wallet review have distinct names in each language', () => {
+  const items = HANDBOOK.flatMap((chapter) => chapter.items);
+  const controls = ['member.guide', 'member.check', 'member.review'].map((key) => items.find((item) => item.key === key));
+  const names = controls.map((item) => inEveryLanguage(item.name));
+  const help = inEveryLanguage(handbookText('member.guide'));
+  for (const language of Object.keys(inEveryLanguage('Play'))) {
+    const labels = names.map((words) => words[language]?.trim());
+    assert.ok(labels.every(Boolean) && help[language]?.trim(), language);
+    assert.equal(new Set(labels).size, labels.length, language);
+  }
 });
 
 test('the little book carries the handbook right after "How to play"', () => {
