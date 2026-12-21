@@ -1,6 +1,19 @@
 {
-  "latest": "ee59ba6bcae8",
+  "latest": "4481f2f4d128",
   "editions": [
+    {
+      "edition": "4481f2f4d128",
+      "date": "2026-12-21",
+      "file": "the-dao-book-4481f2f4d128.pdf",
+      "sha256": "9e8db976378ca13a397df14d26afb4885b7d0896de5c84d29cf54c9ce1e1310c",
+      "pages": 25,
+      "sources": [
+        "docs/CHARTER.md",
+        "docs/TOKENOMICS.md",
+        "docs/CHAIN.md"
+      ],
+      "changes": "The replay budget follows the new doubling rule (21 December 2026): the two previews run for up to 6 and 12 generations, the board for up to 24, then 48 and 96 on larger boards. A classic game costs 24,576 cell-steps. Existing game proofs and past editions stay unchanged."
+    },
     {
       "edition": "ee59ba6bcae8",
       "date": "2026-12-20",
