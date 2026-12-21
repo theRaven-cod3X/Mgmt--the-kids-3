@@ -280,3 +280,9 @@ html:has(.patrons) { scroll-padding-bottom: calc(86px + env(safe-area-inset-bott
 /* The next seat is the green action on a seat page. The chamber keeps its forum button. */
 [data-seat] .senate .actions .btn.primary { background: var(--paper); color: var(--sea); border: 2px solid var(--ink); }
 .senate .p-box ul { margin: 6px 0 0; padding-inline-start: 1.2em; line-height: 1.55; max-width: 68ch; }
+/* Euterpe's shelves: plain official links, one line per artist, wrapping on small phones. */
+.patrons #listening h3 { margin: 16px 0 4px; font-size: 18px; }
+.patrons .p-listen { margin: 0; padding-inline-start: 1.1em; line-height: 1.6; max-width: 68ch; }
+.patrons .p-listen li { margin-block: 6px; overflow-wrap: anywhere; }
+.patrons .p-listen a { display: inline-block; min-height: 24px; }
+.patrons #listening-links:focus { outline: none; }

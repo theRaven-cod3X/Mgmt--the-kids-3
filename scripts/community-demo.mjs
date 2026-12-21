@@ -17,6 +17,8 @@ import { SENATE_WORDS, senateParts, senatorParts, senatorFile, toHtml } from '..
 import { STAGES, labelsFor } from '../crossroads/roadmap.js';
 import { HEROES } from '../crossroads/heroes.js';
 import { MUSES } from '../crossroads/muses.js';
+import { SHELVES } from '../crossroads/artists.js';
+import { LISTENING } from '../public/listening.js';
 
 /** @param {string} s */
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -126,7 +128,7 @@ ${topics ? '</nav>' : '</details>'}`;
 
 // The patrons' pages: one for each seat that has a patron, and one page with all of them.
 const withPatron = SEATS.filter((seat) => seat.patron);
-/** @param {{ title: string, description: string, body: string, crumbs?: string }} p */
+/** @param {{ title: string, description: string, body: string, crumbs?: string, script?: string }} p */
 const patronPage = (p) => `<!doctype html>
 <html lang="en">
 <head>
@@ -167,7 +169,8 @@ ${p.body}
   </footer>
 </main>
 ${views('guide')}
-<script type="module" src="turn.js"></script>
+<script type="module" src="turn.js"></script>${p.script ? `
+<script type="module" src="${p.script}"></script>` : ''}
 </body>
 </html>
 `;
@@ -182,12 +185,42 @@ ${withPatron.map((seat) => `    <li><a class="p-card" href="patron-${seat.key}.h
   </ol>
   <p class="actions"><a class="btn" href="wiki.html#seats">All 27 seats in the guide</a> <a class="btn" href="forum.html#rooms">The field rooms</a></p>`,
 });
+/** A plain YouTube link, checked here so a typo never reaches the page. @param {string} href */
+const youtube = (href) => {
+  const url = new URL(href);
+  if (url.protocol !== 'https:' || url.hostname !== 'www.youtube.com' || url.username || url.password) throw new Error(`not an official YouTube link: ${href}`);
+  return esc(url.href);
+};
+// Euterpe's shelves: the maker's artists by genre (crossroads/artists.js) with their official YouTube links
+// (public/listening.js). The links sit in a <template> until a grown-up confirms their age for this visit
+// (listening-gate.js); nothing is embedded, played or remembered.
+const listening = () => {
+  for (const shelf of SHELVES) for (const a of shelf.artists) if (!LISTENING[a.key]) throw new Error(`no listening links for ${a.key}`);
+  const shelves = SHELVES.map((shelf) => `      <h3>${esc(shelf.genre)}</h3>
+      <ul class="p-listen">
+${shelf.artists.map((a) => { const l = LISTENING[a.key]; return `        <li><b>${esc(a.name)}</b> <a href="${youtube(l.channel)}" rel="noreferrer noopener">Official channel</a>${l.songs.map((song) => ` · <a href="${youtube(song.url)}" rel="noreferrer noopener">${esc(song.title)}</a>`).join('')}</li>`; }).join('\n')}
+      </ul>`).join('\n');
+  return `
+  <section class="p-box" id="listening" aria-labelledby="listening-title">
+    <h2 id="listening-title">The maker’s shelves: official listening</h2>
+    <p>The artists the maker keeps coming back to, by genre, with a song from each one’s own YouTube channel. These are plain links: they open YouTube, where YouTube’s own privacy policy applies. Nothing plays on this page.</p>
+    <p class="soft">A dedication from the maker of the game. Nobody named here takes part in it or stands behind it.</p>
+    <p class="actions"><button class="btn" id="listening-adult" type="button" aria-controls="listening-links" aria-expanded="false" hidden>I’m 18 or older · Show the links</button></p>
+    <noscript><p>Turn on JavaScript to confirm your age and show the links for this visit.</p></noscript>
+    <template id="listening-shelves">
+${shelves}
+    </template>
+    <div id="listening-links" tabindex="-1"></div>
+  </section>`;
+};
+
 /** @param {(typeof SEATS)[number]} seat @param {number} i */
 const onePatron = (seat, i) => {
   const who = seat.patron || '', pat = PATRONS[seat.key], room = ROOMS[seat.key];
   const prev = withPatron[(i + withPatron.length - 1) % withPatron.length], next = withPatron[(i + 1) % withPatron.length];
   return patronPage({
     crumbs: who,
+    ...(seat.key === 'music' ? { script: 'listening-gate.js' } : {}),
     title: `${who}, patron of ${seat.name} · PIP the Bot LLM`,
     description: `${who}, ${pat.title.toLowerCase()}, the patron of the Senate's seat for ${seat.name}: ${pat.why}`,
     body: `  <p class="p-kicker">The patrons · ${i + 1} of ${withPatron.length} · seat ${SEATS.indexOf(seat) + 1} of ${SEATS.length}</p>
@@ -204,7 +237,7 @@ const onePatron = (seat, i) => {
     <h2 id="letter-title">A letter, from one myth to another</h2>
     <p>${esc(pat.letter)}</p>
     <p class="p-from">— the Raven, R.P.T.P 🙏❤️</p>
-  </section>
+  </section>${seat.key === 'music' ? listening() : ''}
   <section class="p-box" aria-labelledby="room-title">
     <h2 id="room-title">${room.icon} The room</h2>
     <p><b>Pip asks:</b> ${esc(room.ask)}</p>
