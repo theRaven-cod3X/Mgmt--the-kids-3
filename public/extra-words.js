@@ -1,9 +1,11 @@
-// Labels for Flappy Rocket and the zodiac game (games 13 and 14), copied from Codex's
-// translations on codex/dao-chamber, and the grouped game home's words (homeWords, at the end).
+// Labels brought back from unmerged branches: Flappy Rocket and the zodiac game (games 13
+// and 14, codex/dao-chamber), the skip link (codex/site-navigation-polish) and the grouped
+// game home's words (homeWords, at the end).
 // i18n.js adds them only where it has no wording yet.
 /** @type {Record<string, Record<string, string>>} */
 export const extraWords = {
  "cs": {
+  "Skip to content": "Přejít k obsahu",
   "Aquarius": "Vodnář",
   "Aries": "Beran",
   "Before {date}": "Před {date}",
@@ -42,6 +44,7 @@ export const extraWords = {
   "Your badge": "Tvůj odznak"
  },
  "sk": {
+  "Skip to content": "Prejsť na obsah",
   "Aquarius": "Vodnár",
   "Aries": "Baran",
   "Before {date}": "Pred {date}",
@@ -80,6 +83,7 @@ export const extraWords = {
   "Your badge": "Tvoj odznak"
  },
  "pl": {
+  "Skip to content": "Przejdź do treści",
   "Aquarius": "Wodnik",
   "Aries": "Baran",
   "Before {date}": "Przed {date}",
@@ -118,6 +122,7 @@ export const extraWords = {
   "Your badge": "Twoja odznaka"
  },
  "uk": {
+  "Skip to content": "Перейти до вмісту",
   "Aquarius": "Водолій",
   "Aries": "Овен",
   "Before {date}": "Раніше ніж {date}",
@@ -156,6 +161,7 @@ export const extraWords = {
   "Your badge": "Твій значок"
  },
  "ru": {
+  "Skip to content": "Перейти к содержимому",
   "Aquarius": "Водолей",
   "Aries": "Овен",
   "Before {date}": "Раньше {date}",
@@ -194,6 +200,7 @@ export const extraWords = {
   "Your badge": "Твой значок"
  },
  "de": {
+  "Skip to content": "Zum Inhalt springen",
   "Aquarius": "Wassermann",
   "Aries": "Widder",
   "Before {date}": "Vor dem {date}",
@@ -232,6 +239,7 @@ export const extraWords = {
   "Your badge": "Dein Abzeichen"
  },
  "nl": {
+  "Skip to content": "Ga naar de inhoud",
   "Aquarius": "Waterman",
   "Aries": "Ram",
   "Before {date}": "Vóór {date}",
@@ -270,6 +278,7 @@ export const extraWords = {
   "Your badge": "Jouw badge"
  },
  "da": {
+  "Skip to content": "Gå til indhold",
   "Aquarius": "Vandmanden",
   "Aries": "Vædderen",
   "Before {date}": "Før {date}",
@@ -308,6 +317,7 @@ export const extraWords = {
   "Your badge": "Dit mærke"
  },
  "sv": {
+  "Skip to content": "Hoppa till innehållet",
   "Aquarius": "Vattumannen",
   "Aries": "Väduren",
   "Before {date}": "Före {date}",
@@ -346,6 +356,7 @@ export const extraWords = {
   "Your badge": "Ditt märke"
  },
  "es": {
+  "Skip to content": "Saltar al contenido",
   "Aquarius": "Acuario",
   "Aries": "Aries",
   "Before {date}": "Antes del {date}",
@@ -384,6 +395,7 @@ export const extraWords = {
   "Your badge": "Tu insignia"
  },
  "fr": {
+  "Skip to content": "Aller au contenu",
   "Aquarius": "Verseau",
   "Aries": "Bélier",
   "Before {date}": "Avant le {date}",
@@ -422,6 +434,7 @@ export const extraWords = {
   "Your badge": "Ton badge"
  },
  "it": {
+  "Skip to content": "Vai al contenuto",
   "Aquarius": "Acquario",
   "Aries": "Ariete",
   "Before {date}": "Prima del giorno {date}",
@@ -460,6 +473,7 @@ export const extraWords = {
   "Your badge": "Il tuo distintivo"
  },
  "pt": {
+  "Skip to content": "Saltar para o conteúdo",
   "Aquarius": "Aquário",
   "Aries": "Carneiro",
   "Before {date}": "Antes de {date}",
@@ -498,6 +512,7 @@ export const extraWords = {
   "Your badge": "O teu emblema"
  },
  "zh": {
+  "Skip to content": "跳到正文",
   "Aquarius": "水瓶座",
   "Aries": "白羊座",
   "Before {date}": "{date}之前",
@@ -536,6 +551,7 @@ export const extraWords = {
   "Your badge": "你的徽章"
  },
  "ja": {
+  "Skip to content": "本文へ移動",
   "Aquarius": "みずがめ座",
   "Aries": "おひつじ座",
   "Before {date}": "{date}より前",
@@ -574,6 +590,7 @@ export const extraWords = {
   "Your badge": "きみのバッジ"
  },
  "ar": {
+  "Skip to content": "تخطّ إلى المحتوى",
   "Aquarius": "الدلو",
   "Aries": "الحمل",
   "Before {date}": "قبل {date}",
@@ -612,6 +629,7 @@ export const extraWords = {
   "Your badge": "شارتك"
  },
  "he": {
+  "Skip to content": "דילוג לתוכן",
   "Aquarius": "דלי",
   "Aries": "טלה",
   "Before {date}": "לפני {date}",
@@ -650,6 +668,7 @@ export const extraWords = {
   "Your badge": "התג שלך"
  },
  "vi": {
+  "Skip to content": "Chuyển đến nội dung",
   "Aquarius": "Bảo Bình",
   "Aries": "Bạch Dương",
   "Before {date}": "Trước ngày {date}",
@@ -688,6 +707,7 @@ export const extraWords = {
   "Your badge": "Huy hiệu của bạn"
  },
  "id": {
+  "Skip to content": "Langsung ke konten",
   "Aquarius": "Aquarius",
   "Aries": "Aries",
   "Before {date}": "Sebelum {date}",
@@ -726,6 +746,7 @@ export const extraWords = {
   "Your badge": "Lencanamu"
  },
  "tr": {
+  "Skip to content": "İçeriğe geç",
   "Aquarius": "Kova",
   "Aries": "Koç",
   "Before {date}": "{date} öncesi",
@@ -764,6 +785,7 @@ export const extraWords = {
   "Your badge": "Rozetin"
  },
  "el": {
+  "Skip to content": "Μετάβαση στο περιεχόμενο",
   "Aquarius": "Υδροχόος",
   "Aries": "Κριός",
   "Before {date}": "Πριν από τις {date}",
@@ -802,6 +824,7 @@ export const extraWords = {
   "Your badge": "Το σήμα σου"
  },
  "ro": {
+  "Skip to content": "Sari la conținut",
   "Aquarius": "Vărsător",
   "Aries": "Berbec",
   "Before {date}": "Înainte de {date}",
@@ -840,6 +863,7 @@ export const extraWords = {
   "Your badge": "Insigna ta"
  },
  "hu": {
+  "Skip to content": "Ugrás a tartalomra",
   "Aquarius": "Vízöntő",
   "Aries": "Kos",
   "Before {date}": "{date} előtt",
@@ -878,6 +902,7 @@ export const extraWords = {
   "Your badge": "A jelvényed"
  },
  "fi": {
+  "Skip to content": "Siirry sisältöön",
   "Aquarius": "Vesimies",
   "Aries": "Oinas",
   "Before {date}": "Ennen päivää {date}",
@@ -916,6 +941,7 @@ export const extraWords = {
   "Your badge": "Sinun merkkisi"
  },
  "ko": {
+  "Skip to content": "본문 바로가기",
   "Aquarius": "물병자리",
   "Aries": "양자리",
   "Before {date}": "{date} 전",
@@ -954,6 +980,7 @@ export const extraWords = {
   "Your badge": "내 배지"
  },
  "hi": {
+  "Skip to content": "सीधे सामग्री पर जाएँ",
   "Aquarius": "कुंभ",
   "Aries": "मेष",
   "Before {date}": "{date} से पहले",
@@ -992,6 +1019,7 @@ export const extraWords = {
   "Your badge": "तुम्हारा बैज"
  },
  "bn": {
+  "Skip to content": "সরাসরি মূল বিষয়বস্তুতে যান",
   "Aquarius": "কুম্ভ",
   "Aries": "মেষ",
   "Before {date}": "{date} এর আগে",
@@ -1030,6 +1058,7 @@ export const extraWords = {
   "Your badge": "তোমার ব্যাজ"
  },
  "sw": {
+  "Skip to content": "Nenda kwenye maudhui",
   "Aquarius": "Mbeba maji",
   "Aries": "Kondoo dume",
   "Before {date}": "Kabla ya {date}",
@@ -1068,6 +1097,7 @@ export const extraWords = {
   "Your badge": "Beji yako"
  },
  "no": {
+  "Skip to content": "Gå til innholdet",
   "Aquarius": "Vannmannen",
   "Aries": "Væren",
   "Before {date}": "Før {date}",
@@ -1106,6 +1136,7 @@ export const extraWords = {
   "Your badge": "Merket ditt"
  },
  "tl": {
+  "Skip to content": "Lumaktaw sa nilalaman",
   "Aquarius": "Aquarius",
   "Aries": "Aries",
   "Before {date}": "Bago ang {date}",
@@ -1144,6 +1175,7 @@ export const extraWords = {
   "Your badge": "Ang tsapa mo"
  },
  "th": {
+  "Skip to content": "ข้ามไปที่เนื้อหา",
   "Aquarius": "ราศีกุมภ์",
   "Aries": "ราศีเมษ",
   "Before {date}": "ก่อนวันที่ {date}",
@@ -1182,6 +1214,7 @@ export const extraWords = {
   "Your badge": "เข็มกลัดของเธอ"
  },
  "fa": {
+  "Skip to content": "رفتن به محتوا",
   "Aquarius": "دلو",
   "Aries": "حمل",
   "Before {date}": "قبل از {date}",
@@ -1220,6 +1253,7 @@ export const extraWords = {
   "Your badge": "نشان تو"
  },
  "ur": {
+  "Skip to content": "براہ راست مواد پر جائیں",
   "Aquarius": "دلو",
   "Aries": "حمل",
   "Before {date}": "{date} سے پہلے",
@@ -1258,6 +1292,7 @@ export const extraWords = {
   "Your badge": "تمہارا بیج"
  },
  "ms": {
+  "Skip to content": "Langkau ke kandungan",
   "Aquarius": "Aquarius",
   "Aries": "Aries",
   "Before {date}": "Sebelum {date}",

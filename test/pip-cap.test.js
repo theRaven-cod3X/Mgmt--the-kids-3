@@ -105,6 +105,25 @@ test('malformed rates, unsafe arithmetic or invalid caps never permit a paid req
   } finally { office.close(); }
 });
 
+test('cancelling an active call keeps its worst cost and prevents any further reservation', async () => {
+  const office = createOffice({ dbPath: ':memory:', prices });
+  try {
+    const turn = new AbortController();
+    const call = createOpenAiCall({ apiKey: '', purse: office.purse, fetchImpl: (_, { signal }) =>
+      new Promise((_, reject) => signal.addEventListener('abort', () => reject(signal.reason), { once: true })) });
+    const run = () => call('chat/completions', { model: 'fixture', max_completion_tokens: 1 }, 1000, purpose, turn.signal);
+    const sent = run();
+    turn.abort();
+    await assert.rejects(sent, { name: 'AbortError' });
+    await assert.rejects(run(), { name: 'AbortError' });
+    const rows = office.usage.calls();
+    assert.equal(rows.length, 1);
+    assert.ok(rows[0].cost > 0);
+    assert.equal(rows[0].cost, rows[0].reserved);
+    assert.equal(office.usage.summary().combined.held, 0);
+  } finally { office.close(); }
+});
+
 test('malformed usage and uncertain network failures retain the reservation, and an overrun halts further calls', async () => {
   const office = createOffice({ dbPath: ':memory:', prices });
   try {

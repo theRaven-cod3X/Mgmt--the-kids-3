@@ -73,6 +73,9 @@
   .tw\:sm\:grid-cols-3 {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
+  .tw\:sm\:grid-cols-4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
   .tw\:sm\:grid-cols-6 {
     grid-template-columns: repeat(6, minmax(0, 1fr));
   }
@@ -109,6 +112,8 @@
 :root { --vn-marble: #FBF6EA; --vn-sand: #EFE6D2; --vn-paper: #FFFFFF; --vn-ink: #1E2A44; --vn-soft: #46506A; --vn-sea: #1F5FA8; --vn-gold: #E39B1C; --vn-busy: #A35400; --vn-top: 92px; --vn-hud: 78px; }
 .vn-night { --vn-marble: #0F1B3D; --vn-sand: #22305C; --vn-paper: #17254D; --vn-ink: #F4F1E6; --vn-soft: #C9D2EA; --vn-sea: #8DB9E6; --vn-gold: #F3B552; --vn-busy: #F3B552; }
 .has-shell { padding-top: var(--vn-top); padding-bottom: var(--vn-hud); }
+/* The surrounding page can use content-box. Keep the two rows of age cards from overlapping. */
+.vn-age, .vn-view-age, .vn-places a { box-sizing: border-box; }
 .vn-top { position: fixed; z-index: 31; top: 0; inset-inline: 0; background: var(--vn-marble); color: var(--vn-ink); padding-top: env(safe-area-inset-top); }
 .vn-bar { padding: 8px max(14px, 4vw, env(safe-area-inset-right)) 4px max(14px, 4vw, env(safe-area-inset-left)); box-sizing:border-box; max-width:calc(1100px + 8vw); }
 .vn-brand { flex: 1 1 auto; display: flex; align-items: center; gap: 12px; min-width: 0; min-height: 44px; color: inherit; text-decoration: none; font-family: 'Fredoka', ui-rounded, 'Arial Rounded MT Bold', 'Segoe UI', system-ui, sans-serif; font-weight: 600; font-size: 24px; line-height: 1.05; white-space: nowrap; }
@@ -144,6 +149,7 @@
   body:not(.vn-larger) .vn-hud .vn-back:hover .vn-symbol { translate: -3px 0; rotate: 0deg; }
 }
 .vn-back:dir(rtl) .vn-symbol { transform: scaleX(-1); }
+.vn-hud .vn-back { min-width: min-content; max-width: min(30vw, 150px); overflow-wrap: break-word; }
 .vn-larger .vn-hud > * { min-height: 54px; font-size: 1.125rem; }
 @media (max-width: 680px) {
   .vn-hud { padding-block: 5px calc(5px + env(safe-area-inset-bottom)); }
