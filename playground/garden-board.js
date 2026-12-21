@@ -10,7 +10,10 @@ export const COLOUR_NAMES = ['green', 'blue', 'orange', 'purple'];
 const MOSAIC = ['#EFE6D2', '#E2EBD3', '#C8DFBC', '#A5CF9E'];
 // At night (the shell's vn-night) the soil is the night sky's navy, greening the same way.
 const NIGHT_MOSAIC = ['#22305C', '#24414F', '#2C5446', '#386B4C'];
+// At Christmas (vn-xmas) it is the pine sky's green, lighter where life stayed.
+const PINE_MOSAIC = ['#1C4430', '#25523A', '#316446', '#3F7853'];
 const night = () => document.body.classList.contains('vn-night');
+const pine = () => document.body.classList.contains('vn-xmas');
 
 /**
  * @param {{ canvas: HTMLCanvasElement, status: HTMLElement, onTap: (i: number) => void }} options
@@ -29,7 +32,7 @@ export function createGardenBoard({ canvas, status, onTap }) {
     const css = canvas.clientWidth || 320, ratio = Math.min(3, window.devicePixelRatio || 1), px = Math.round(css * ratio);
     if (canvas.width !== px) { canvas.width = px; canvas.height = px; }
     const cell = px / size, gap = cell >= 10 ? Math.max(1, Math.round(cell * 0.1)) : 0;
-    const dark = night(), ground = dark ? '#0F1B3D' : '#FBF6EA', soil = dark ? NIGHT_MOSAIC : MOSAIC;
+    const dark = night(), xmas = pine(), ground = xmas ? '#0E2A1D' : dark ? '#0F1B3D' : '#FBF6EA', soil = xmas ? PINE_MOSAIC : dark ? NIGHT_MOSAIC : MOSAIC;
     g.fillStyle = ground; g.fillRect(0, 0, px, px);
     for (let i = 0; i < size * size; i++) {
       const x = (i % size) * cell, y = Math.floor(i / size) * cell, s = cell - gap;
@@ -39,7 +42,7 @@ export function createGardenBoard({ canvas, status, onTap }) {
     }
     if (focused) {
       const x = (at % size) * cell, y = Math.floor(at / size) * cell, line = Math.max(2, ratio * 2);
-      g.lineWidth = line; g.strokeStyle = dark ? '#8DB9E6' : '#1F5FA8';
+      g.lineWidth = line; g.strokeStyle = xmas ? '#9AD9B4' : dark ? '#8DB9E6' : '#1F5FA8';
       g.strokeRect(x + line / 2, y + line / 2, Math.max(cell, 4 * ratio) - line, Math.max(cell, 4 * ratio) - line);
     }
   };

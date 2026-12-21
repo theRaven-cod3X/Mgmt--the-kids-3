@@ -6,7 +6,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 
 const read = (/** @type {string} */ path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 
-test('crossroads/cream.css and playground/night.css match the sites’ own stylesheets (node scripts/themes.mjs)', () => {
+test('cream, night and christmas stylesheets match the sites’ own stylesheets (node scripts/themes.mjs)', () => {
   execFileSync(process.execPath, [new URL('../scripts/themes.mjs', import.meta.url).pathname, '--check'], { stdio: 'pipe' });
 });
 
@@ -29,4 +29,21 @@ test('the shell’s theme button keeps one word on the device: night or cream', 
   assert.match(shell, /const THEME = 'pip\.theme'/);
   assert.match(shell, /keep\(cream \? 'cream' : 'night'\)/);
   assert.doesNotMatch(shell, /sessionStorage|cookie/);
+});
+
+test('Christmas comes on by itself from 24 December to 1 January, and the tree button turns it on or off', () => {
+  const shell = read('crossroads/shell.js');
+  assert.equal(shell, read('playground/shell.js'));
+  assert.match(shell, /class: 'vn-theme vn-xmas-toggle'/);
+  assert.match(shell, /const XMAS = 'pip\.christmas'/);
+  const source = shell.match(/const christmasTime = (\(d\) => [^;]+);/)?.[1];
+  assert.ok(source);
+  const christmasTime = new Function(`return ${source}`)();
+  const on = (/** @type {string} */ day) => christmasTime(new Date(`${day}T12:00:00`));
+  assert.equal(on('2026-12-23'), false);
+  assert.equal(on('2026-12-24'), true);
+  assert.equal(on('2026-12-31'), true);
+  assert.equal(on('2027-01-01'), true);
+  assert.equal(on('2027-01-02'), false);
+  for (const dir of ['crossroads', 'playground']) assert.match(read(`${dir}/christmas.css`), /body\.vn-xmas \{ --vn-marble: #0E2A1D/);
 });
