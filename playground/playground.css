@@ -580,10 +580,10 @@ h1 { font-size: clamp(28px, 7vw, 40px); }
 #blinker-said:empty { min-height: 0; margin: 0; padding: 0; border-color: transparent; background: none; }
 
 /* The adults' bookshop: each title as an illustrated catalogue entry (shop-adults/catalogue.js). */
-.book-list .book-entry { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 14px; align-items: start; padding: 14px; border: 2px solid #8A5A2B; border-radius: 18px; background: #FFF8EA; }
-.book-cover { --cover: #2F3E73; display: grid; place-items: center; width: 64px; aspect-ratio: 3 / 4; border-radius: 4px 10px 10px 4px; background: linear-gradient(90deg, #0003 0 6px, transparent 6px), var(--cover); box-shadow: 3px 3px 0 #E6D3B0; font-size: 28px; }
-.book-entry h3 { margin: 0; font-size: 1.1rem; line-height: 1.2; }
-.book-list .book-entry h3 a { display: inline; padding: 0; border: 0; background: none; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.book-list .book-entry { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 14px; align-items: start; padding: 14px; border: 2px solid #8A5A2B; border-radius: 18px; background: #FFF8EA; }
+.book-cover { --cover: #2F3E73; display: grid; place-items: center; width: 84px; aspect-ratio: 3 / 4; border-radius: 4px 10px 10px 4px; background: linear-gradient(90deg, #0003 0 6px, transparent 6px), var(--cover); box-shadow: 3px 3px 0 #E6D3B0; font-size: 28px; }
+.book-entry :is(h3, h4) { margin: 0; font-size: 1.1rem; line-height: 1.2; }
+.book-list .book-entry :is(h3, h4) a { display: inline; padding: 0; border: 0; background: none; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
 .book-list .book-entry a::before, .book-list .book-entry a::after { content: none; }
 .book-entry p { margin: 4px 0 0; font-size: .95rem; }
 .book-shelf { color: #6B4A1E; font-weight: 800; }
@@ -630,3 +630,58 @@ h1 { font-size: clamp(28px, 7vw, 40px); }
   .yg-play { align-self: flex-end; }
 }
 @media (hover: hover) { .yg-card:hover { background: #fff3cc; } }
+
+/* Real book covers. book-covers.webp holds the first page of each of the 33 free books (tools/library/published.json),
+   six to a row, 240 × 170 each: the cats-and-dogs book, then the Little Book of Pip in the order of pip-books.html. */
+.cover { --c: 1; --r: 0; display: block; flex: none; width: 100%; aspect-ratio: 24 / 17; border-radius: 6px; background: #1D3170 url("book-covers.webp") no-repeat calc(var(--c) * 20%) calc(var(--r) * 20%) / 600% 600%; box-shadow: 0 3px 0 var(--line); }
+.cover-PETS { --c: 0; --r: 0; } .cover-EN { --c: 1; --r: 0; } .cover-SK { --c: 2; --r: 0; } .cover-CS { --c: 3; --r: 0; } .cover-RU { --c: 4; --r: 0; } .cover-UK { --c: 5; --r: 0; } .cover-DE { --c: 0; --r: 1; } .cover-ES { --c: 1; --r: 1; } .cover-FR { --c: 2; --r: 1; } .cover-IT { --c: 3; --r: 1; } .cover-PT { --c: 4; --r: 1; } .cover-PL { --c: 5; --r: 1; } .cover-NL { --c: 0; --r: 2; } .cover-SV { --c: 1; --r: 2; } .cover-RO { --c: 2; --r: 2; } .cover-HU { --c: 3; --r: 2; } .cover-EL { --c: 4; --r: 2; } .cover-FI { --c: 5; --r: 2; } .cover-LT { --c: 0; --r: 3; } .cover-TR { --c: 1; --r: 3; } .cover-AR { --c: 2; --r: 3; } .cover-HE { --c: 3; --r: 3; } .cover-FA { --c: 4; --r: 3; } .cover-HI { --c: 5; --r: 3; } .cover-BN { --c: 0; --r: 4; } .cover-TA { --c: 1; --r: 4; } .cover-ZH { --c: 2; --r: 4; } .cover-JA { --c: 3; --r: 4; } .cover-KO { --c: 4; --r: 4; } .cover-VI { --c: 5; --r: 4; } .cover-TH { --c: 0; --r: 5; } .cover-ID { --c: 1; --r: 5; } .cover-SW { --c: 2; --r: 5; }
+/* The youth idea box's first screen (ideas.html): two things to do, a picture beside each. */
+.shop-window { list-style: none; margin: 12px 0 18px; padding: 0; display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 48rem) { .shop-window { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.window-card { --art: clamp(6.5rem, 30%, 11rem); display: grid; grid-template-columns: var(--art) minmax(0, 1fr); align-content: start; gap: 6px 14px; padding: 14px; border: 2px solid var(--ink); border-radius: 18px; background: var(--card); box-shadow: 0 4px 0 var(--ink); }
+.window-card > :not(.activity-art), .window-read a > :not(.cover) { grid-column: 2; }
+.window-card > .activity-art, .window-read a > .cover { grid-column: 1; grid-row: 1 / span 3; align-self: start; }
+.window-card b { font-size: 1.25rem; line-height: 1.2; }
+.window-card small { font-size: 1rem; line-height: 1.4; color: var(--soft); }
+.window-card .first-step { margin: 4px 0 0; }
+.window-read { display: block; padding: 0; }
+.window-read a { display: grid; grid-template-columns: var(--art) minmax(0, 1fr); align-content: start; gap: 6px 14px; height: 100%; padding: 14px; border-radius: 16px; color: var(--ink); text-decoration: none; }
+.window-read a::after { content: "Open the books →" / ""; grid-column: 2; justify-self: start; margin-top: 4px; padding: 10px 16px; border-radius: 999px; background: #FFCC73; color: #0F1B3D; font-weight: 800; }
+.window-read a:is(:hover, :focus-visible) { background: #fff3c4; }
+.window-read a:focus-visible { outline: 3px solid var(--sea); outline-offset: 3px; }
+.window-card .activity-art { height: auto; aspect-ratio: 24 / 17; margin: 0; font-size: 40px; background: #FDE7E2; }
+.window-card .activity-art .seed-cells { width: 52%; }
+.window-card .activity-art span:last-child { position: absolute; right: 8px; bottom: 4px; font-size: 24px; }
+/* The adults' bookshop: free books first, then every title shelf by shelf, each with one way to read it. */
+.book-list.shelves { grid-template-columns: minmax(0, 1fr); }
+.shelf-group { list-style: none; }
+.shelf-group > .book-shelf { margin: 18px 0 8px; font-size: 1.15rem; }
+.book-shelf-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 56rem) {
+  .book-shelf-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+  .book-list.free-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .free-list .book-entry { grid-template-columns: minmax(0, 1fr); }
+  .free-list .book-cover, .free-list .book-cover.wide { width: 100%; max-width: none; }
+  .free-list .book-cover:not(.wide) { aspect-ratio: 24 / 17; }
+  .free-list .book-cover:has(img) { position: relative; overflow: hidden; background: #0F1B3D; }
+  .free-list .book-cover img { position: absolute; inset: 0; object-fit: contain; }
+}
+.book-cover.wide { aspect-ratio: 24 / 17; background: none; box-shadow: none; align-self: start; }
+.book-cover.wide .cover { border-radius: 6px; }
+.book-cover.typeset { place-items: start; padding: 10px 6px 8px 13px; color: #FFF8EA; font-size: .72rem; font-weight: 800; line-height: 1.15; overflow-wrap: anywhere; overflow: hidden; }
+.book-cover.typeset span { display: block; border-bottom: 2px solid #FFF8EA88; padding-bottom: 5px; }
+.free-list .book-cover.typeset { font-size: 1.05rem; padding: 16px 14px 12px 22px; }
+.book-entry .book-ways { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 8px; }
+.book-kind { padding: 2px 10px; border-radius: 999px; font-size: .8rem; font-weight: 800; background: #F2E3C6; color: #5A3D16; }
+.book-kind.kind-free { background: #D8F1E1; color: #1A5631; }
+.book-kind.kind-inside { background: #E7EEF9; color: #23406F; }
+.book-entry .book-note { color: var(--soft); font-size: .9rem; }
+.bookshop .entrance { display: flex; flex-wrap: wrap; gap: 10px; }
+/* The shop's door (shop.html): the free books, with their real cover, before the four paths. */
+.shop-feature { display: grid; grid-template-columns: clamp(6.5rem, 28%, 12rem) minmax(0, 1fr); gap: 14px; align-items: center; margin: 12px 0 4px; padding: 12px; border: 2px solid var(--ink); border-radius: 18px; background: var(--card); box-shadow: 0 4px 0 var(--ink); color: var(--ink); text-decoration: none; }
+.feature-words { display: grid; gap: 4px; }
+.feature-words b { font-size: 1.2rem; line-height: 1.2; }
+.feature-words small { font-size: 1rem; line-height: 1.4; color: var(--soft); }
+.feature-words::after { content: "Open the books →" / ""; justify-self: start; margin-top: 4px; padding: 8px 14px; border-radius: 999px; background: #FFCC73; color: #0F1B3D; font-weight: 800; }
+.shop-feature:is(:hover, :focus-visible) { background: #fff3c4; }
+.shop-feature:focus-visible { outline: 3px solid var(--sea); outline-offset: 3px; }

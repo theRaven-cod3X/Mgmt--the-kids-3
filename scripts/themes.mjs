@@ -269,6 +269,7 @@ body.vn-night .station[aria-pressed="true"] .station-pip { color: #0F1B3D; }
 body.vn-night .book b { color: #1E2A44; }
 body.vn-night .welcome-arrow { color: #6FD49A; }
 body.vn-night .book-list .book-entry .book-ways a.book-read { color: #0F1B3D; }
+body.vn-night :is(.window-read a, .feature-words)::after { color: #0F1B3D; }
 `;
 
 // Christmas: the shell's top bar and the snow, the same on every site.
@@ -314,6 +315,7 @@ body.vn-xmas .board { background: #2E6146; }
 body.vn-xmas :is(.btn[aria-pressed="true"], .map a[aria-current="page"], .station[aria-pressed="true"]) { background: #9AD9B4; color: #0E2A1D; }
 body.vn-xmas .station[aria-pressed="true"] .station-pip { color: #0E2A1D; }
 body.vn-xmas .book-list .book-entry .book-ways a.book-read { color: #0F1B3D; }
+body.vn-xmas :is(.window-read a, .feature-words)::after { color: #0F1B3D; }
 ${PINE_SHELL}`;
 /** Christmas on playground/ starts from its night theme. @param {string} c @param {Kind} k */
 const toPineNight = (c, k) => toPine(toNight(c, k), k);

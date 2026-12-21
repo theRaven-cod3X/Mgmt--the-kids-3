@@ -18,7 +18,12 @@ mountHelp({ audience: location.hostname === 'shop.malign.tech' ? 'teens' : 'kids
 const says = $('says');
 // The entrance: one sentence and one first step for each host. Teens design a pixel postcard; kids start with an animal.
 const teens = location.hostname === 'shop.malign.tech';
-if (teens) says.textContent = 'Make a pixel postcard. Add a message if you like, then save it here.';
+if (teens) {
+  says.textContent = 'Make a pixel postcard. Add a message if you like, then save it here.';
+  $('make-title').textContent = 'Design a postcard';
+  $('make-line').textContent = 'Draw a pixel design, add a short message and save the card. It stays on this device.';
+  $('read-line').textContent = 'Stories, games and songs, with a chapter of big questions for teens. Free, in 32 languages.';
+}
 const firstStep = /** @type {HTMLButtonElement} */ ($('first-step'));
 firstStep.textContent = teens ? 'Start a design' : 'Pick an animal';
 firstStep.hidden = false;
@@ -40,6 +45,8 @@ IDEA_KINDS.forEach((k, i) => {
 // The sticker: one of the twelve animals, this year's first. Picking one is the small game of the idea box.
 const year = yearOf();
 const STICKERS = fromYear(year?.animal);
+// The first screen's card shows this year's sticker, drawn in cells like on the postcard.
+$('window-art').innerHTML = animalSvg(STICKERS[0].rows, 'seed-cells') + '<span>✏️</span>';
 const pick = $('sticker-pick');
 STICKERS.forEach((animal, i) => {
   const label = document.createElement('label');
