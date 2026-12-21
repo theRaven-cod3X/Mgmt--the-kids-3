@@ -18,6 +18,8 @@ import { APPEAL_WORDS } from '../public/jury-appeal.js';
 import { REPLAY_WORDS } from '../public/world-replay.js';
 import { WORLD_EXPORT_WORDS } from '../public/world-export.js';
 import { BADGES } from '../public/traits.js';
+import { SENATE_WORDS } from '../public/senate.js';
+import { SEATS } from '../public/governance.js';
 
 const dir = new URL('../public/', import.meta.url);
 const source = readdirSync(dir).filter((f) => f.endsWith('.js') && f !== 'i18n.js').map((f) => readFileSync(new URL(f, dir), 'utf8')).join('\n');
@@ -25,7 +27,7 @@ const sentences = new Set([...HANDBOOK.flatMap((c) => c.items.map((i) => i.text)
   ...Object.values(WORLD_EXPORT_WORDS),
   ...Object.values(BADGES), ...WALLET_QUESTIONS.flat(), ...Object.values(WALLET_WORDS), ...Object.values(BALLOT_WORDS),
   ...Object.values(MEMBERSHIP_WORDS), ...Object.values(CARD_WORDS), ...Object.values(REPLAY_WORDS), ...Object.values(APPEAL_WORDS),
-  ...Object.values(BOOK_WORDS)]);
+  ...Object.values(BOOK_WORDS), ...Object.values(SENATE_WORDS), ...SEATS.map((seat) => seat.name)]);
 const call = /\bt\(\s*(?:'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)"|`((?:[^`\\$]|\\.)*)`)/g;
 for (let m; (m = call.exec(source));) sentences.add((m[1] ?? m[2] ?? m[3]).replace(/\\(['"`])/g, '$1').replace(/\\n/g, '\n'));
 

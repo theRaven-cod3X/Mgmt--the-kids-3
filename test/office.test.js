@@ -466,3 +466,24 @@ test('the back office forgets a wallet that left, and NFT requests that were nev
   office.close();
 });
 
+
+test('the back office: the DAO contracts panel is read-only, for the owner and viewers', async () => {
+  const owner = ethWallet(), viewer = ethWallet();
+  let fail = false;
+  const daoContracts = { snapshot: async () => { if (fail) throw new Error('secret upstream detail'); return { chainId: 'pion-1', warnings: [] }; } };
+  const t = await officeServer({ owners: [owner.address], viewers: [viewer.address], daoContracts });
+  const bare = await officeServer({ owners: [owner.address] });
+  try {
+    const o = (await t.signIn(owner)).body.token, v = (await t.signIn(viewer)).body.token;
+    assert.deepEqual((await t.call('GET', '/office/contracts', undefined, o)).body, { configured: true, chainId: 'pion-1', warnings: [] });
+    assert.equal((await t.call('GET', '/office/contracts', undefined, v)).status, 200);
+    assert.equal((await t.call('GET', '/office/contracts')).status, 401);
+    assert.equal((await t.call('POST', '/office/contracts', {}, o)).status, 404, 'nothing to send: the server holds no key');
+    fail = true;
+    const r = await t.call('GET', '/office/contracts', undefined, o);
+    assert.equal(r.status, 502);
+    assert.doesNotMatch(JSON.stringify(r.body), /secret upstream/);
+    const b = (await bare.signIn(owner)).body.token;
+    assert.deepEqual((await bare.call('GET', '/office/contracts', undefined, b)).body, { configured: false });
+  } finally { await t.close(); await bare.close(); }
+});
