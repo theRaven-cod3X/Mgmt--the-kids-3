@@ -2,7 +2,8 @@
 import { el } from './elements.js';
 import { baseLanguage, plain } from './i18n.js';
 import { api } from './api.js';
-import { ballotShapes, choices, proofMatches, voteRequest } from './ballot.js';
+import { choices, proofMatches, voteRequest } from './ballot.js';
+import { countEvidence, reviewEndsAt } from './pilot-data.js';
 
 export const BALLOT_WORDS = {
   title: 'Advisory vote',
@@ -30,9 +31,10 @@ export const BALLOT_WORDS = {
   fileAgain: 'Retry download',
   advisory: 'Advisory only. The result is advice to the DAO: it cannot move funds, release software or change the Charter.',
   included: 'Your receipt appears in this round. Inclusion alone does not authorize any action or certify the election.',
+  fileEnded: 'The private review has ended, so pip-ballot.json is no longer available. Your recorded vote is not affected.',
+  fileRevoked: 'This wallet no longer has access to pip-ballot.json. Your recorded vote is not affected.',
 };
-// The private review ends 30 days after closing. The journal's clock decides; this date grants no access.
-const REVIEW_MS = 30 * 24 * 3600_000;
+// The private review ends 30 days after closing (reviewEndsAt). The journal's clock decides; this date grants no access.
 const w = BALLOT_WORDS;
 /** @param {string} text @param {string} [style] */
 const line = (text, style = 'soft') => el('p', {class:style, text});
@@ -41,25 +43,6 @@ const button = (text, onclick, style = '') => el('button', { type:'button', clas
 /** @param {import('./ballot.js').Choice} choice */
 const label = choice => plain(choice === 'yes' ? 'Yes' : choice === 'no' ? 'No' : w.abstain);
 
-/** @param {string} closesAt @returns {Date | null} */
-export const reviewEnds = closesAt => {
-  const end = Date.parse(closesAt) + REVIEW_MS;
-  return Number.isFinite(end) ? new Date(end) : null;
-};
-/** View-local stand-in for the shared countEvidence helper (#1), in the contract's order. Replace it when the helper lands.
- * @param {unknown} count @param {{proposal:import('./ballot.js').Proposal, totals:import('./ballot.js').Totals, receipt:string|null}} expected
- * @param {number} now @returns {'invalid'|'early'|'different-round'|'different-totals'|'missing'|'included'|'published'} */
-export function countEvidence(count, { proposal, totals, receipt }, now) {
-  if (!ballotShapes.ballotResults(count) || !Number.isSafeInteger(now)) return 'invalid';
-  const c = /** @type {import('./ballot.js').Results} */ (count);
-  if (now < Date.parse(c.proposal.closesAt)) return 'early';
-  if (Object.keys(proposal).some(k => proposal[/** @type {keyof typeof proposal} */(k)] !== c.proposal[/** @type {keyof typeof proposal} */(k)])) {
-    return 'different-round';
-  }
-  if (choices.some(k => totals[k] !== c.totals[k])) return 'different-totals';
-  if (receipt) return c.receipts.includes(receipt) ? 'included' : 'missing';
-  return 'published';
-}
 /** A problem and its own retry stay together. The button is never moved, so a focused retry keeps its focus.
  * @param {HTMLElement | null} retry */
 function problem(retry) {
@@ -154,7 +137,8 @@ export function ballotView({ address, session, provider, expires, signal, active
   function uncertain() {
     const had = box.contains(document.activeElement) || hadFocus(main);
     clear();
-    const note = problem(button(plain(w.status), () => read({count:false})));
+    const again = button(plain(w.status), () => read({count:false, pending:{note, again}}));
+    const note = problem(again);
     note.say(plain(w.unknown));
     main.append(note.box);
     settle(had);
@@ -175,18 +159,29 @@ export function ballotView({ address, session, provider, expires, signal, active
     }, Math.min(2147483647, Math.max(0, until - Date.now())));
     visit.addEventListener('abort', () => clearTimeout(timer), {once:true});
   }
-  /** Reads the private status, then the public count unless only the status was asked for. @param {{count?:boolean}} [only] */
-  async function read({count = true} = {}) {
+  /** Reads the private status, then the public count unless only the status was asked for. While a vote is unconfirmed,
+   * the status check runs in place: its message and button stay, and a failure is announced again beside them.
+   * @param {{count?:boolean, pending?:{note:ReturnType<typeof problem>, again:HTMLElement}}} [only] */
+  async function read({count = true, pending} = {}) {
     const had = box.contains(document.activeElement);
-    clear();
+    const keep = !!pending?.again.isConnected;
+    if (keep && pending?.again.hasAttribute('aria-disabled')) return;
+    if (keep) { request?.abort(); request = null; } else clear();
     if (Date.now() >= expires) return loginAgain();
     if (!enabled()) return reset();
     const visit = (request = new AbortController()).signal;
     expire(expires, visit);
-    main.append(line('…'));
+    if (keep) pending?.again.setAttribute('aria-disabled', 'true'); else main.append(line('…'));
     const status = await api.ballotStatus(session, address, visit).catch(error => error?.status === 401 ? 'login' : null);
+    pending?.again.removeAttribute('aria-disabled');
     if (!current(visit)) return;
     if (status === 'login') return loginAgain();
+    if (!status && keep && pending) {
+      const focused = hadFocus(pending.again);
+      pending.note.say(plain(w.unknown));
+      if (focused) { pending.again.focus(); reveal(pending.note.box); }
+      return;
+    }
     if (!status || !status.enabled) {
       if (status) head.replaceChildren();
       return retry(status ? w.none : 'That did not work. Try again.');
@@ -275,10 +270,13 @@ export function ballotView({ address, session, provider, expires, signal, active
       /** @type {'failed'|'absent'|'mismatch'|'published'|'included'} */
       let outcome = 'failed';
       try {
-        const evidence = countEvidence(await api.ballotResults(), {proposal:p, totals, receipt}, Date.now());
+        // Missing optional fields are left out, as the shared contract asks.
+        const evidence = countEvidence(await api.ballotResults(), {proposal:p, totals, ...(receipt ? {receipt} : {})}, Date.now());
         outcome = evidence === 'published' || evidence === 'included' ? evidence : evidence === 'early' ? 'absent' : 'mismatch';
       } catch (error) {
-        outcome = /** @type {import('./api.js').ApiError} */ (error)?.status === 404 ? 'absent' : 'failed';
+        const failure = /** @type {import('./api.js').ApiError & {code?:string}} */ (error);
+        // A reply the game cannot read is evidence that does not match, not an outage (marker proposed for api.js).
+        outcome = failure?.code === 'invalid-shape' ? 'mismatch' : failure?.status === 404 ? 'absent' : 'failed';
       } finally {
         busy = false;
         trigger?.removeAttribute('aria-disabled');
@@ -313,31 +311,49 @@ export function ballotView({ address, session, provider, expires, signal, active
     const download = button(plain(w.download), () => save(download));
     const again = button(plain(w.fileAgain), () => save(again));
     const note = problem(again);
+    const end = reviewEndsAt(proposal.closesAt);
+    const ends = end ? Date.parse(end) : Infinity;
+    /** @type {import('./ballot.js').Proof | undefined} */
+    let kept = local;
     let busy = false;
+    /** Access to the file has ended for good: no retry is offered, and the vote itself is untouched.
+     * @param {string} text @param {boolean} focused */
+    function ended(text, focused) {
+      kept = undefined;
+      const status = el('p', {role:'status', class:'ballot-note', tabindex:'-1', text:plain(text)});
+      slot.replaceChildren(status);
+      if (focused) { status.focus(); reveal(status); }
+    }
     // Only the authorized proof for this wallet and round is read again. A file is never a reason to sign or vote again.
     /** @param {HTMLElement} trigger */
     async function save(trigger) {
       if (busy || !current(visit) || !trigger.isConnected) return;
+      if (Date.now() >= ends) return ended(w.fileEnded, hadFocus(trigger));
       busy = true;
       trigger.setAttribute('aria-disabled', 'true');
-      let ok = false;
+      /** @type {'ok'|'failed'|'login'|'ended'|'revoked'} */
+      let outcome = 'failed';
       try {
-        const proof = local || await api.ballotProof(session, address, visit);
+        const proof = kept || await api.ballotProof(session, address, visit);
         if (!await proofMatches(proof, address, proposal, receipt)) throw new Error('Unconfirmed ballot');
         if (!current(visit)) return;
         const url = URL.createObjectURL(new Blob([JSON.stringify(proof, null, 2)], {type:'application/json'}));
         try { el('a', {href:url, download:'pip-ballot.json'}).click(); }
         finally { setTimeout(() => URL.revokeObjectURL(url), 1000); }
-        ok = true;
-      } catch {
-        ok = false;
+        outcome = 'ok';
+      } catch (error) {
+        // 401: signed out. 404: the review ended and the proof was erased. 403: withdrawn, rejoined or no longer eligible.
+        const code = /** @type {import('./api.js').ApiError} */ (error)?.status;
+        outcome = code === 401 ? 'login' : code === 404 ? 'ended' : code === 403 ? 'revoked' : 'failed';
       } finally {
         busy = false;
         trigger.removeAttribute('aria-disabled');
       }
       if (!current(visit) || !slot.isConnected) return;
+      if (outcome === 'login') return loginAgain();
       const focused = hadFocus(trigger);
-      if (ok) {
+      if (outcome === 'ended' || outcome === 'revoked') return ended(outcome === 'ended' ? w.fileEnded : w.fileRevoked, focused);
+      if (outcome === 'ok') {
         if (note.box.isConnected) {
           slot.replaceChildren(download);
           if (focused) download.focus();
@@ -348,13 +364,23 @@ export function ballotView({ address, session, provider, expires, signal, active
       if (!note.box.isConnected) slot.replaceChildren(note.box);
       if (focused) { again.focus(); reveal(note.box); }
     }
-    const end = reviewEnds(proposal.closesAt);
+    // An open wallet that crosses the review deadline drops the file it kept and stops offering it.
+    /** @param {number} until */
+    function deadline(until) {
+      if (!Number.isFinite(until) || visit.aborted) return;
+      const timer = setTimeout(() => {
+        if (Date.now() < until) return deadline(until);
+        if (!busy && slot.isConnected && current(visit)) ended(w.fileEnded, slot.contains(document.activeElement));
+        else kept = undefined;
+      }, Math.min(2147483647, Math.max(0, until - Date.now())));
+      visit.addEventListener('abort', () => clearTimeout(timer), {once:true});
+    }
     const date = new Intl.DateTimeFormat(baseLanguage(), {dateStyle:'long', timeStyle:'short', timeZone:'UTC', hourCycle:'h23'});
-    slot.append(download);
+    if (Date.now() >= ends) ended(w.fileEnded, false); else { slot.append(download); deadline(ends); }
     main.append(line(plain(w.recorded), 'dao-member'), el('bdi', {dir:'ltr', class:'dao-address', text:receipt}),
       line(plain(w.private), 'soft small'),
-      ...(end ? [el('p', {class:'soft small ballot-deadline'}, [el('time', {dateTime:end.toISOString(), dir:'auto',
-        text:plain(w.deadline, {date:date.format(end)})})])] : []),
+      ...(end ? [el('p', {class:'soft small ballot-deadline'}, [el('time', {dateTime:end, dir:'auto',
+        text:plain(w.deadline, {date:date.format(new Date(end))})})])] : []),
       slot);
   }
 

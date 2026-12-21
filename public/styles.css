@@ -876,7 +876,8 @@ body.night .page > .top { background: var(--night); }
   .advisory .ballot-problem > .btn { padding-block: .35em; line-height: 1.2; }
 }
 .advisory [aria-disabled="true"] { opacity: .6; cursor: progress; }
-.advisory [tabindex="-1"]:focus { outline: none; }
+.advisory [tabindex="-1"]:focus:not(:focus-visible) { outline: none; }
+.advisory [tabindex="-1"]:focus-visible { outline: 3px solid var(--sea); outline-offset: 2px; border-radius: 6px; }
 .dao-address { font: 700 .88em/1.5 ui-monospace, monospace; background: var(--sand); padding: .55em .75em; border-radius: 10px; text-align: left; }
 .dao-facts, .dao-names legend { font-weight: 800; }
 .dao-names { border: 0; padding: 0; margin: 0; min-inline-size: 0; }

@@ -255,3 +255,9 @@ whole statement (`.ballot-review`, role=group); it always starts unchecked with 
 advisory heading. `fit()` shows the whole group when it fits, pairs wallet and answer on one row only if that makes it
 fit, and otherwise scrolls so the answer, checkbox and statement are in view. New lines: "Advisory only…" and, only for a
 receipt found in a verified count, "Your receipt appears in this round…".
+
+Follow-up 2 (same day, after Antigravity's review on AI-coding #2): the view uses the shared `reviewEndsAt` and
+`countEvidence` from `public/pilot-data.js` (omitting a missing receipt). The private file: 401 asks to sign in again,
+403 and 404 end access with a note and no retry (totals stay), and an open view that crosses the review deadline drops
+the file it kept. A failed "Check vote status" keeps its alert and button in place. Programmatic focus on a note is
+visible after keyboard use. `error.code === 'invalid-shape'` reads as a mismatch once `api.js` adds that marker.

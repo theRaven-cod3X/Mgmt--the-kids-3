@@ -2,6 +2,8 @@
 /** @type {Record<string, Record<string, string>>} each language's sentences, keyed by the English sentence */
 const WORDS = {
  "cs": {
+  "The private review has ended, so pip-ballot.json is no longer available. Your recorded vote is not affected.": "Soukromá kontrola skončila, takže pip-ballot.json už není k dispozici. Tvého zaznamenaného hlasu se to netýká.",
+  "This wallet no longer has access to pip-ballot.json. Your recorded vote is not affected.": "Tato peněženka už nemá přístup k pip-ballot.json. Tvého zaznamenaného hlasu se to netýká.",
   "Advisory only. The result is advice to the DAO: it cannot move funds, release software or change the Charter.": "Jen poradní. Výsledek je rada pro DAO: nemůže přesunout peníze, vydat software ani změnit Chartu.",
   "Your receipt appears in this round. Inclusion alone does not authorize any action or certify the election.": "Tvoje potvrzení je v tomto kole. Samotné zahrnutí neschvaluje žádnou akci ani nepotvrzuje celé hlasování.",
   "Check vote status": "Zkontrolovat stav hlasu",
@@ -1429,6 +1431,8 @@ const WORDS = {
   "Children and future generations": "Děti a budoucí generace"
  },
  "sk": {
+  "The private review has ended, so pip-ballot.json is no longer available. Your recorded vote is not affected.": "Súkromná kontrola sa skončila, takže pip-ballot.json už nie je k dispozícii. Tvojho zaznamenaného hlasu sa to netýka.",
+  "This wallet no longer has access to pip-ballot.json. Your recorded vote is not affected.": "Táto peňaženka už nemá prístup k pip-ballot.json. Tvojho zaznamenaného hlasu sa to netýka.",
   "Advisory only. The result is advice to the DAO: it cannot move funds, release software or change the Charter.": "Len poradné. Výsledok je rada pre DAO: nemôže presunúť peniaze, vydať softvér ani zmeniť Chartu.",
   "Your receipt appears in this round. Inclusion alone does not authorize any action or certify the election.": "Tvoje potvrdenie je v tomto kole. Samotné zahrnutie neschvaľuje žiadnu akciu ani nepotvrdzuje celé hlasovanie.",
   "Check vote status": "Skontrolovať stav hlasu",
@@ -2856,6 +2860,8 @@ const WORDS = {
   "Children and future generations": "Deti a budúce generácie"
  },
  "pl": {
+  "The private review has ended, so pip-ballot.json is no longer available. Your recorded vote is not affected.": "Prywatny przegląd się zakończył, więc plik pip-ballot.json nie jest już dostępny. Nie wpływa to na Twój zapisany głos.",
+  "This wallet no longer has access to pip-ballot.json. Your recorded vote is not affected.": "Ten portfel nie ma już dostępu do pliku pip-ballot.json. Nie wpływa to na Twój zapisany głos.",
   "Advisory only. The result is advice to the DAO: it cannot move funds, release software or change the Charter.": "Tylko doradczo. Wynik to rada dla DAO: nie może przenieść środków, wydać oprogramowania ani zmienić Karty.",
   "Your receipt appears in this round. Inclusion alone does not authorize any action or certify the election.": "Twoje potwierdzenie jest w tej rundzie. Samo uwzględnienie nie zatwierdza żadnego działania ani nie poświadcza całego głosowania.",
   "Check vote status": "Sprawdź stan głosu",
@@ -4283,6 +4289,8 @@ const WORDS = {
   "Children and future generations": "Dzieci i przyszłe pokolenia"
  },
  "uk": {
+  "The private review has ended, so pip-ballot.json is no longer available. Your recorded vote is not affected.": "Приватна перевірка закінчилася, тому pip-ballot.json більше недоступний. Твого записаного голосу це не стосується.",
+  "This wallet no longer has access to pip-ballot.json. Your recorded vote is not affected.": "Цей гаманець більше не має доступу до pip-ballot.json. Твого записаного голосу це не стосується.",
   "Advisory only. The result is advice to the DAO: it cannot move funds, release software or change the Charter.": "Лише дорадче. Результат — порада для DAO: він не може переказати кошти, випустити програму чи змінити Хартію.",
   "Your receipt appears in this round. Inclusion alone does not authorize any action or certify the election.": "Твоя квитанція є в цьому раунді. Саме включення не дозволяє жодної дії і не засвідчує все голосування.",
   "Check vote status": "Перевірити стан голосу",
@@ -5710,6 +5718,8 @@ const WORDS = {
   "Children and future generations": "Діти й майбутні покоління"
  },
  "ru": {
+  "The private review has ended, so pip-ballot.json is no longer available. Your recorded vote is not affected.": "Частная проверка закончилась, поэтому pip-ballot.json больше недоступен. Твой записанный голос это не затрагивает.",
+  "This wallet no longer has access to pip-ballot.json. Your recorded vote is not affected.": "У этого кошелька больше нет доступа к pip-ballot.json. Твой записанный голос это не затрагивает.",
   "Advisory only. The result is advice to the DAO: it cannot move funds, release software or change the Charter.": "Только совещательно. Результат — совет для DAO: он не может перевести средства, выпустить программу или изменить Хартию.",
   "Your receipt appears in this round. Inclusion alone does not authorize any action or certify the election.": "Твоя квитанция есть в этом раунде. Само включение не разрешает никаких действий и не удостоверяет всё голосование.",
   "Check vote status": "Проверить статус голоса",
@@ -7137,6 +7147,8 @@ const WORDS = {
   "Children and future generations": "Дети и будущие поколения"
  },
  "de": {
+  "The private review has ended, so pip-ballot.json is no longer available. Your recorded vote is not affected.": "Die private Prüfung ist beendet, daher ist pip-ballot.json nicht mehr verfügbar. Deine erfasste Stimme ist davon nicht betroffen.",
+  "This wallet no longer has access to pip-ballot.json. Your recorded vote is not affected.": "Diese Wallet hat keinen Zugriff mehr auf pip-ballot.json. Deine erfasste Stimme ist davon nicht betroffen.",
   "Advisory only. The result is advice to the DAO: it cannot move funds, release software or change the Charter.": "Nur beratend. Das Ergebnis ist ein Rat an die DAO: Es kann kein Geld bewegen, keine Software freigeben und die Charta nicht ändern.",
   "Your receipt appears in this round. Inclusion alone does not authorize any action or certify the election.": "Dein Beleg ist in dieser Runde enthalten. Das allein genehmigt keine Handlung und bestätigt nicht die ganze Abstimmung.",
   "Check vote status": "Stimmstatus prüfen",
@@ -8564,6 +8576,8 @@ const WORDS = {
   "Children and future generations": "Kinder und künftige Generationen"
  },
  "nl": {
+  "The private review has ended, so pip-ballot.json is no longer available. Your recorded vote is not affected.": "De privébeoordeling is afgelopen, dus pip-ballot.json is niet meer beschikbaar. Je geregistreerde stem verandert daardoor niet.",
+  "This wallet no longer has access to pip-ballot.json. Your recorded vote is not affected.": "Deze wallet heeft geen toegang meer tot pip-ballot.json. Je geregistreerde stem verandert daardoor niet.",
   "Advisory only. The result is advice to the DAO: it cannot move funds, release software or change the Charter.": "Alleen adviserend. De uitslag is advies aan de DAO: die kan geen geld verplaatsen, geen software uitbrengen en het Handvest niet wijzigen.",
   "Your receipt appears in this round. Inclusion alone does not authorize any action or certify the election.": "Je bewijs staat in deze ronde. Opname alleen keurt geen actie goed en bevestigt niet de hele stemming.",
   "Check vote status": "Stemstatus controleren",
@@ -9991,6 +10005,8 @@ const WORDS = {
   "Children and future generations": "Kinderen en toekomstige generaties"
  },
  "da": {
+  "The private review has ended, so pip-ballot.json is no longer available. Your recorded vote is not affected.": "Den private gennemgang er slut, så pip-ballot.json er ikke længere tilgængelig. Din registrerede stemme er ikke påvirket.",
+  "This wallet no longer has access to pip-ballot.json. Your recorded vote is not affected.": "Denne tegnebog har ikke længere adgang til pip-ballot.json. Din registrerede stemme er ikke påvirket.",
   "Advisory only. The result is advice to the DAO: it cannot move funds, release software or change the Charter.": "Kun rådgivende. Resultatet er et råd til DAO'en: det kan ikke flytte penge, udgive software eller ændre chartret.",
   "Your receipt appears in this round. Inclusion alone does not authorize any action or certify the election.": "Din kvittering findes i denne runde. Optagelse alene godkender ingen handling og bekræfter ikke hele afstemningen.",
   "Check vote status": "Tjek stemmestatus",
@@ -11418,6 +11434,8 @@ const WORDS = {
   "Children and future generations": "Børn og fremtidige generationer"
  },
  "sv": {
+  "The private review has ended, so pip-ballot.json is no longer available. Your recorded vote is not affected.": "Den privata granskningen har avslutats, så pip-ballot.json är inte längre tillgänglig. Din registrerade röst påverkas inte.",
+  "This wallet no longer has access to pip-ballot.json. Your recorded vote is not affected.": "Den här plånboken har inte längre åtkomst till pip-ballot.json. Din registrerade röst påverkas inte.",
   "Advisory only. The result is advice to the DAO: it cannot move funds, release software or change the Charter.": "Endast rådgivande. Resultatet är ett råd till DAO:n: det kan inte flytta pengar, släppa programvara eller ändra stadgan.",
   "Your receipt appears in this round. Inclusion alone does not authorize any action or certify the election.": "Ditt kvitto finns i den här omgången. Att det finns med godkänner ingen åtgärd och intygar inte hela omröstningen.",
   "Check vote status": "Kontrollera röststatus",
@@ -12845,6 +12863,8 @@ const WORDS = {
   "Children and future generations": "Barn och kommande generationer"
  },
  "es": {
+  "The private review has ended, so pip-ballot.json is no longer available. Your recorded vote is not affected.": "La revisión privada ha terminado, así que pip-ballot.json ya no está disponible. Tu voto registrado no se ve afectado.",
+  "This wallet no longer has access to pip-ballot.json. Your recorded vote is not affected.": "Esta cartera ya no tiene acceso a pip-ballot.json. Tu voto registrado no se ve afectado.",
   "Advisory only. The result is advice to the DAO: it cannot move funds, release software or change the Charter.": "Solo consultivo. El resultado es un consejo para la DAO: no puede mover fondos, publicar software ni cambiar la Carta.",
   "Your receipt appears in this round. Inclusion alone does not authorize any action or certify the election.": "Tu comprobante aparece en esta ronda. Estar incluido no autoriza ninguna acción ni certifica la votación.",
   "Check vote status": "Comprobar el estado del voto",
@@ -14272,6 +14292,8 @@ const WORDS = {
   "Children and future generations": "Infancia y generaciones futuras"
  },
  "fr": {
+  "The private review has ended, so pip-ballot.json is no longer available. Your recorded vote is not affected.": "L’examen privé est terminé, donc pip-ballot.json n’est plus disponible. Ton vote enregistré n’est pas concerné.",
+  "This wallet no longer has access to pip-ballot.json. Your recorded vote is not affected.": "Ce portefeuille n’a plus accès à pip-ballot.json. Ton vote enregistré n’est pas concerné.",
   "Advisory only. The result is advice to the DAO: it cannot move funds, release software or change the Charter.": "Consultatif uniquement. Le résultat est un avis pour la DAO : il ne peut ni déplacer des fonds, ni publier un logiciel, ni modifier la Charte.",
   "Your receipt appears in this round. Inclusion alone does not authorize any action or certify the election.": "Ton reçu figure dans ce tour. Cette inclusion seule n’autorise aucune action et ne certifie pas le scrutin.",
   "Check vote status": "Vérifier l’état du vote",
@@ -15699,6 +15721,8 @@ const WORDS = {
   "Children and future generations": "Enfants et générations futures"
  },
  "it": {
+  "The private review has ended, so pip-ballot.json is no longer available. Your recorded vote is not affected.": "La revisione privata è terminata, quindi pip-ballot.json non è più disponibile. Il tuo voto registrato non cambia.",
+  "This wallet no longer has access to pip-ballot.json. Your recorded vote is not affected.": "Questo portafoglio non ha più accesso a pip-ballot.json. Il tuo voto registrato non cambia.",
   "Advisory only. The result is advice to the DAO: it cannot move funds, release software or change the Charter.": "Solo consultivo. Il risultato è un consiglio alla DAO: non può spostare fondi, rilasciare software o modificare la Carta.",
   "Your receipt appears in this round. Inclusion alone does not authorize any action or certify the election.": "La tua ricevuta compare in questo turno. L’inclusione da sola non autorizza alcuna azione e non certifica la votazione.",
   "Check vote status": "Controlla lo stato del voto",
@@ -17126,6 +17150,8 @@ const WORDS = {
   "Children and future generations": "Infanzia e generazioni future"
  },
  "pt": {
+  "The private review has ended, so pip-ballot.json is no longer available. Your recorded vote is not affected.": "A revisão privada terminou, então pip-ballot.json não está mais disponível. Seu voto registrado não é afetado.",
+  "This wallet no longer has access to pip-ballot.json. Your recorded vote is not affected.": "Esta carteira não tem mais acesso a pip-ballot.json. Seu voto registrado não é afetado.",
   "Advisory only. The result is advice to the DAO: it cannot move funds, release software or change the Charter.": "Apenas consultivo. O resultado é um conselho para a DAO: não pode mover fundos, lançar software nem mudar a Carta.",
   "Your receipt appears in this round. Inclusion alone does not authorize any action or certify the election.": "Seu comprovante aparece nesta rodada. A inclusão sozinha não autoriza nenhuma ação nem certifica a votação.",
   "Check vote status": "Verificar o status do voto",
@@ -18553,6 +18579,8 @@ const WORDS = {
   "Children and future generations": "Crianças e gerações futuras"
  },
  "zh": {
+  "The private review has ended, so pip-ballot.json is no longer available. Your recorded vote is not affected.": "私密审核已结束，pip-ballot.json 已不再可用。你已记录的投票不受影响。",
+  "This wallet no longer has access to pip-ballot.json. Your recorded vote is not affected.": "此钱包已无法访问 pip-ballot.json。你已记录的投票不受影响。",
   "Advisory only. The result is advice to the DAO: it cannot move funds, release software or change the Charter.": "仅供参考。结果只是给 DAO 的建议：它不能转移资金、发布软件或修改章程。",
   "Your receipt appears in this round. Inclusion alone does not authorize any action or certify the election.": "你的回执出现在本轮中。仅凭被纳入，并不授权任何行动，也不能证明整个投票有效。",
   "Check vote status": "查看投票状态",
@@ -19980,6 +20008,8 @@ const WORDS = {
   "Children and future generations": "儿童与未来世代"
  },
  "ja": {
+  "The private review has ended, so pip-ballot.json is no longer available. Your recorded vote is not affected.": "非公開の確認期間が終わったため、pip-ballot.json はもう利用できません。記録済みの投票には影響しません。",
+  "This wallet no longer has access to pip-ballot.json. Your recorded vote is not affected.": "このウォレットは pip-ballot.json にアクセスできなくなりました。記録済みの投票には影響しません。",
   "Advisory only. The result is advice to the DAO: it cannot move funds, release software or change the Charter.": "助言のみ。結果は DAO への助言で、資金の移動、ソフトウェアの公開、憲章の変更はできません。",
   "Your receipt appears in this round. Inclusion alone does not authorize any action or certify the election.": "あなたの受領証はこの回に含まれています。含まれているだけでは、どんな行動も承認されず、投票全体の証明にもなりません。",
   "Check vote status": "投票の状況を確認",
@@ -21407,6 +21437,8 @@ const WORDS = {
   "Children and future generations": "子どもと未来の世代"
  },
  "ar": {
+  "The private review has ended, so pip-ballot.json is no longer available. Your recorded vote is not affected.": "انتهت المراجعة الخاصة، لذا لم يعد pip-ballot.json متاحًا. لا يتأثر صوتك المسجَّل.",
+  "This wallet no longer has access to pip-ballot.json. Your recorded vote is not affected.": "لم تعد لهذه المحفظة صلاحية الوصول إلى pip-ballot.json. لا يتأثر صوتك المسجَّل.",
   "Advisory only. The result is advice to the DAO: it cannot move funds, release software or change the Charter.": "استشاري فقط. النتيجة نصيحة للـ DAO: لا يمكنها نقل الأموال أو إصدار برامج أو تغيير الميثاق.",
   "Your receipt appears in this round. Inclusion alone does not authorize any action or certify the election.": "يظهر إيصالك في هذه الجولة. التضمين وحده لا يجيز أي إجراء ولا يصادق على التصويت.",
   "Check vote status": "تحقق من حالة التصويت",
@@ -22834,6 +22866,8 @@ const WORDS = {
   "Children and future generations": "الأطفال والأجيال القادمة"
  },
  "he": {
+  "The private review has ended, so pip-ballot.json is no longer available. Your recorded vote is not affected.": "הבדיקה הפרטית הסתיימה, ולכן pip-ballot.json כבר לא זמין. ההצבעה שנרשמה לא מושפעת.",
+  "This wallet no longer has access to pip-ballot.json. Your recorded vote is not affected.": "לארנק הזה כבר אין גישה ל־pip-ballot.json. ההצבעה שנרשמה לא מושפעת.",
   "Advisory only. The result is advice to the DAO: it cannot move funds, release software or change the Charter.": "מייעץ בלבד. התוצאה היא עצה ל־DAO: היא לא יכולה להעביר כספים, לשחרר תוכנה או לשנות את האמנה.",
   "Your receipt appears in this round. Inclusion alone does not authorize any action or certify the election.": "הקבלה שלך מופיעה בסבב הזה. ההכללה לבדה לא מאשרת שום פעולה ולא מאמתת את ההצבעה.",
   "Check vote status": "בדיקת מצב ההצבעה",
@@ -24261,6 +24295,8 @@ const WORDS = {
   "Children and future generations": "ילדים והדורות הבאים"
  },
  "vi": {
+  "The private review has ended, so pip-ballot.json is no longer available. Your recorded vote is not affected.": "Thời gian xem xét riêng đã kết thúc nên pip-ballot.json không còn khả dụng. Phiếu đã ghi nhận của bạn không bị ảnh hưởng.",
+  "This wallet no longer has access to pip-ballot.json. Your recorded vote is not affected.": "Ví này không còn quyền truy cập pip-ballot.json. Phiếu đã ghi nhận của bạn không bị ảnh hưởng.",
   "Advisory only. The result is advice to the DAO: it cannot move funds, release software or change the Charter.": "Chỉ mang tính tư vấn. Kết quả là lời khuyên cho DAO: không thể chuyển tiền, phát hành phần mềm hay thay đổi Hiến chương.",
   "Your receipt appears in this round. Inclusion alone does not authorize any action or certify the election.": "Biên nhận của bạn có trong vòng này. Việc có mặt không cho phép hành động nào và không chứng nhận cuộc bỏ phiếu.",
   "Check vote status": "Kiểm tra trạng thái phiếu",
@@ -25688,6 +25724,8 @@ const WORDS = {
   "Children and future generations": "Trẻ em và các thế hệ tương lai"
  },
  "id": {
+  "The private review has ended, so pip-ballot.json is no longer available. Your recorded vote is not affected.": "Peninjauan pribadi sudah berakhir, jadi pip-ballot.json tidak tersedia lagi. Suaramu yang tercatat tidak terpengaruh.",
+  "This wallet no longer has access to pip-ballot.json. Your recorded vote is not affected.": "Dompet ini tidak lagi punya akses ke pip-ballot.json. Suaramu yang tercatat tidak terpengaruh.",
   "Advisory only. The result is advice to the DAO: it cannot move funds, release software or change the Charter.": "Hanya bersifat nasihat. Hasilnya adalah saran untuk DAO: tidak dapat memindahkan dana, merilis perangkat lunak, atau mengubah Piagam.",
   "Your receipt appears in this round. Inclusion alone does not authorize any action or certify the election.": "Tanda terimamu ada di putaran ini. Tercantum saja tidak mengizinkan tindakan apa pun dan tidak mengesahkan pemungutan suara.",
   "Check vote status": "Periksa status suara",
@@ -27115,6 +27153,8 @@ const WORDS = {
   "Children and future generations": "Anak-anak dan generasi mendatang"
  },
  "tr": {
+  "The private review has ended, so pip-ballot.json is no longer available. Your recorded vote is not affected.": "Özel inceleme sona erdi, bu yüzden pip-ballot.json artık mevcut değil. Kaydedilen oyun bundan etkilenmez.",
+  "This wallet no longer has access to pip-ballot.json. Your recorded vote is not affected.": "Bu cüzdanın artık pip-ballot.json dosyasına erişimi yok. Kaydedilen oyun bundan etkilenmez.",
   "Advisory only. The result is advice to the DAO: it cannot move funds, release software or change the Charter.": "Yalnızca danışma amaçlı. Sonuç DAO'ya bir tavsiyedir: para aktaramaz, yazılım yayımlayamaz ve Şartı değiştiremez.",
   "Your receipt appears in this round. Inclusion alone does not authorize any action or certify the election.": "Makbuzun bu turda yer alıyor. Bu tek başına hiçbir işlemi onaylamaz ve oylamayı doğrulamaz.",
   "Check vote status": "Oy durumunu kontrol et",
@@ -28542,6 +28582,8 @@ const WORDS = {
   "Children and future generations": "Çocuklar ve gelecek kuşaklar"
  },
  "el": {
+  "The private review has ended, so pip-ballot.json is no longer available. Your recorded vote is not affected.": "Ο ιδιωτικός έλεγχος έληξε, οπότε το pip-ballot.json δεν είναι πλέον διαθέσιμο. Η καταγεγραμμένη ψήφος σου δεν επηρεάζεται.",
+  "This wallet no longer has access to pip-ballot.json. Your recorded vote is not affected.": "Αυτό το πορτοφόλι δεν έχει πλέον πρόσβαση στο pip-ballot.json. Η καταγεγραμμένη ψήφος σου δεν επηρεάζεται.",
   "Advisory only. The result is advice to the DAO: it cannot move funds, release software or change the Charter.": "Μόνο συμβουλευτική. Το αποτέλεσμα είναι συμβουλή προς το DAO: δεν μπορεί να μετακινήσει χρήματα, να κυκλοφορήσει λογισμικό ή να αλλάξει τον Χάρτη.",
   "Your receipt appears in this round. Inclusion alone does not authorize any action or certify the election.": "Η απόδειξή σου εμφανίζεται σε αυτόν τον γύρο. Η συμπερίληψη μόνη της δεν εγκρίνει καμία ενέργεια ούτε πιστοποιεί την ψηφοφορία.",
   "Check vote status": "Έλεγχος κατάστασης ψήφου",
@@ -29969,6 +30011,8 @@ const WORDS = {
   "Children and future generations": "Παιδιά και μελλοντικές γενιές"
  },
  "ro": {
+  "The private review has ended, so pip-ballot.json is no longer available. Your recorded vote is not affected.": "Verificarea privată s-a încheiat, așa că pip-ballot.json nu mai este disponibil. Votul tău înregistrat nu este afectat.",
+  "This wallet no longer has access to pip-ballot.json. Your recorded vote is not affected.": "Acest portofel nu mai are acces la pip-ballot.json. Votul tău înregistrat nu este afectat.",
   "Advisory only. The result is advice to the DAO: it cannot move funds, release software or change the Charter.": "Doar consultativ. Rezultatul este un sfat pentru DAO: nu poate muta fonduri, lansa software sau schimba Carta.",
   "Your receipt appears in this round. Inclusion alone does not authorize any action or certify the election.": "Chitanța ta apare în această rundă. Doar includerea nu autorizează nicio acțiune și nu certifică votul.",
   "Check vote status": "Verifică starea votului",
@@ -31396,6 +31440,8 @@ const WORDS = {
   "Children and future generations": "Copii și generațiile viitoare"
  },
  "hu": {
+  "The private review has ended, so pip-ballot.json is no longer available. Your recorded vote is not affected.": "A privát ellenőrzés véget ért, ezért a pip-ballot.json már nem érhető el. A rögzített szavazatodat ez nem érinti.",
+  "This wallet no longer has access to pip-ballot.json. Your recorded vote is not affected.": "Ennek a tárcának már nincs hozzáférése a pip-ballot.json fájlhoz. A rögzített szavazatodat ez nem érinti.",
   "Advisory only. The result is advice to the DAO: it cannot move funds, release software or change the Charter.": "Csak tanácsadó. Az eredmény tanács a DAO-nak: nem mozgathat pénzt, nem adhat ki szoftvert és nem módosíthatja a chartát.",
   "Your receipt appears in this round. Inclusion alone does not authorize any action or certify the election.": "A bizonylatod szerepel ebben a fordulóban. Ez önmagában nem engedélyez semmilyen lépést, és nem hitelesíti a szavazást.",
   "Check vote status": "Szavazat állapotának ellenőrzése",
@@ -32823,6 +32869,8 @@ const WORDS = {
   "Children and future generations": "Gyermekek és jövő nemzedékek"
  },
  "fi": {
+  "The private review has ended, so pip-ballot.json is no longer available. Your recorded vote is not affected.": "Yksityinen tarkastelu on päättynyt, joten pip-ballot.json ei ole enää saatavilla. Tallennettu äänesi ei muutu.",
+  "This wallet no longer has access to pip-ballot.json. Your recorded vote is not affected.": "Tällä lompakolla ei ole enää pääsyä tiedostoon pip-ballot.json. Tallennettu äänesi ei muutu.",
   "Advisory only. The result is advice to the DAO: it cannot move funds, release software or change the Charter.": "Vain neuvoa-antava. Tulos on neuvo DAO:lle: se ei voi siirtää varoja, julkaista ohjelmistoa eikä muuttaa peruskirjaa.",
   "Your receipt appears in this round. Inclusion alone does not authorize any action or certify the election.": "Kuittisi on tällä kierroksella. Pelkkä mukanaolo ei hyväksy mitään toimea eikä vahvista äänestystä.",
   "Check vote status": "Tarkista äänen tila",
@@ -34250,6 +34298,8 @@ const WORDS = {
   "Children and future generations": "Lapset ja tulevat sukupolvet"
  },
  "ko": {
+  "The private review has ended, so pip-ballot.json is no longer available. Your recorded vote is not affected.": "비공개 검토가 끝나서 pip-ballot.json을 더 이상 받을 수 없어요. 기록된 투표에는 영향이 없어요.",
+  "This wallet no longer has access to pip-ballot.json. Your recorded vote is not affected.": "이 지갑은 더 이상 pip-ballot.json에 접근할 수 없어요. 기록된 투표에는 영향이 없어요.",
   "Advisory only. The result is advice to the DAO: it cannot move funds, release software or change the Charter.": "자문용일 뿐이에요. 결과는 DAO에 대한 조언이며, 자금을 옮기거나 소프트웨어를 출시하거나 헌장을 바꿀 수 없어요.",
   "Your receipt appears in this round. Inclusion alone does not authorize any action or certify the election.": "내 영수증이 이번 회차에 있어요. 포함되었다는 것만으로는 어떤 조치도 승인되지 않고 투표 전체가 인증되지도 않아요.",
   "Check vote status": "투표 상태 확인",
@@ -35677,6 +35727,8 @@ const WORDS = {
   "Children and future generations": "아이들과 미래 세대"
  },
  "hi": {
+  "The private review has ended, so pip-ballot.json is no longer available. Your recorded vote is not affected.": "निजी समीक्षा समाप्त हो गई है, इसलिए pip-ballot.json अब उपलब्ध नहीं है। आपका दर्ज वोट इससे प्रभावित नहीं होता।",
+  "This wallet no longer has access to pip-ballot.json. Your recorded vote is not affected.": "इस वॉलेट की अब pip-ballot.json तक पहुँच नहीं है। आपका दर्ज वोट इससे प्रभावित नहीं होता।",
   "Advisory only. The result is advice to the DAO: it cannot move funds, release software or change the Charter.": "केवल सलाह के लिए। नतीजा DAO के लिए सलाह है: यह पैसे नहीं भेज सकता, सॉफ़्टवेयर जारी नहीं कर सकता और चार्टर नहीं बदल सकता।",
   "Your receipt appears in this round. Inclusion alone does not authorize any action or certify the election.": "आपकी रसीद इस दौर में शामिल है। केवल शामिल होना किसी कार्रवाई की अनुमति नहीं देता और मतदान को प्रमाणित नहीं करता।",
   "Check vote status": "वोट की स्थिति जाँचें",
@@ -37104,6 +37156,8 @@ const WORDS = {
   "Children and future generations": "बच्चे और भावी पीढ़ियाँ"
  },
  "bn": {
+  "The private review has ended, so pip-ballot.json is no longer available. Your recorded vote is not affected.": "ব্যক্তিগত পর্যালোচনা শেষ হয়েছে, তাই pip-ballot.json আর পাওয়া যাবে না। আপনার নথিভুক্ত ভোটে এর কোনো প্রভাব নেই।",
+  "This wallet no longer has access to pip-ballot.json. Your recorded vote is not affected.": "এই ওয়ালেটের আর pip-ballot.json-এ প্রবেশাধিকার নেই। আপনার নথিভুক্ত ভোটে এর কোনো প্রভাব নেই।",
   "Advisory only. The result is advice to the DAO: it cannot move funds, release software or change the Charter.": "শুধু পরামর্শমূলক। ফলাফল DAO-র জন্য একটি পরামর্শ: এটি অর্থ সরাতে, সফটওয়্যার প্রকাশ করতে বা সনদ বদলাতে পারে না।",
   "Your receipt appears in this round. Inclusion alone does not authorize any action or certify the election.": "আপনার রসিদ এই পর্বে আছে। শুধু অন্তর্ভুক্ত থাকা কোনো পদক্ষেপের অনুমতি দেয় না এবং ভোটকে প্রত্যয়ন করে না।",
   "Check vote status": "ভোটের অবস্থা দেখুন",
@@ -38531,6 +38585,8 @@ const WORDS = {
   "Children and future generations": "শিশু ও ভবিষ্যৎ প্রজন্ম"
  },
  "sw": {
+  "The private review has ended, so pip-ballot.json is no longer available. Your recorded vote is not affected.": "Ukaguzi wa faragha umeisha, kwa hivyo pip-ballot.json haipatikani tena. Kura yako iliyorekodiwa haiathiriki.",
+  "This wallet no longer has access to pip-ballot.json. Your recorded vote is not affected.": "Pochi hii haina tena ufikiaji wa pip-ballot.json. Kura yako iliyorekodiwa haiathiriki.",
   "Advisory only. The result is advice to the DAO: it cannot move funds, release software or change the Charter.": "Ushauri tu. Matokeo ni ushauri kwa DAO: hayawezi kuhamisha fedha, kutoa programu au kubadilisha Mkataba.",
   "Your receipt appears in this round. Inclusion alone does not authorize any action or certify the election.": "Risiti yako iko katika raundi hii. Kujumuishwa peke yake hakuidhinishi hatua yoyote wala kuthibitisha upigaji kura.",
   "Check vote status": "Angalia hali ya kura",
@@ -39958,6 +40014,8 @@ const WORDS = {
   "Children and future generations": "Watoto na vizazi vijavyo"
  },
  "no": {
+  "The private review has ended, so pip-ballot.json is no longer available. Your recorded vote is not affected.": "Den private gjennomgangen er over, så pip-ballot.json er ikke lenger tilgjengelig. Den registrerte stemmen din påvirkes ikke.",
+  "This wallet no longer has access to pip-ballot.json. Your recorded vote is not affected.": "Denne lommeboken har ikke lenger tilgang til pip-ballot.json. Den registrerte stemmen din påvirkes ikke.",
   "Advisory only. The result is advice to the DAO: it cannot move funds, release software or change the Charter.": "Kun rådgivende. Resultatet er et råd til DAO-en: det kan ikke flytte penger, gi ut programvare eller endre charteret.",
   "Your receipt appears in this round. Inclusion alone does not authorize any action or certify the election.": "Kvitteringen din finnes i denne runden. Det alene godkjenner ingen handling og bekrefter ikke hele avstemningen.",
   "Check vote status": "Sjekk stemmestatus",
@@ -41385,6 +41443,8 @@ const WORDS = {
   "Children and future generations": "Barn og fremtidige generasjoner"
  },
  "tl": {
+  "The private review has ended, so pip-ballot.json is no longer available. Your recorded vote is not affected.": "Tapos na ang pribadong pagsusuri, kaya hindi na available ang pip-ballot.json. Hindi apektado ang naitala mong boto.",
+  "This wallet no longer has access to pip-ballot.json. Your recorded vote is not affected.": "Wala nang access ang wallet na ito sa pip-ballot.json. Hindi apektado ang naitala mong boto.",
   "Advisory only. The result is advice to the DAO: it cannot move funds, release software or change the Charter.": "Payo lamang. Ang resulta ay payo sa DAO: hindi nito kayang maglipat ng pondo, maglabas ng software o baguhin ang Karta.",
   "Your receipt appears in this round. Inclusion alone does not authorize any action or certify the election.": "Nasa round na ito ang resibo mo. Ang pagkakasama lang ay hindi nagpapahintulot ng anumang aksyon at hindi nagpapatunay sa botohan.",
   "Check vote status": "Tingnan ang status ng boto",
@@ -42812,6 +42872,8 @@ const WORDS = {
   "Children and future generations": "Mga bata at susunod na henerasyon"
  },
  "th": {
+  "The private review has ended, so pip-ballot.json is no longer available. Your recorded vote is not affected.": "การตรวจสอบแบบส่วนตัวสิ้นสุดแล้ว จึงไม่มี pip-ballot.json ให้ดาวน์โหลดอีก คะแนนที่บันทึกไว้ของคุณไม่ได้รับผลกระทบ",
+  "This wallet no longer has access to pip-ballot.json. Your recorded vote is not affected.": "กระเป๋าเงินนี้ไม่มีสิทธิ์เข้าถึง pip-ballot.json อีกต่อไป คะแนนที่บันทึกไว้ของคุณไม่ได้รับผลกระทบ",
   "Advisory only. The result is advice to the DAO: it cannot move funds, release software or change the Charter.": "เป็นเพียงคำแนะนำ ผลลัพธ์คือคำแนะนำต่อ DAO: ไม่สามารถโอนเงิน ปล่อยซอฟต์แวร์ หรือแก้ไขกฎบัตรได้",
   "Your receipt appears in this round. Inclusion alone does not authorize any action or certify the election.": "ใบรับรองของคุณอยู่ในรอบนี้ การมีชื่ออยู่เพียงอย่างเดียวไม่ได้อนุมัติการกระทำใด และไม่ได้รับรองการลงคะแนนทั้งหมด",
   "Check vote status": "ตรวจสอบสถานะการลงคะแนน",
@@ -44239,6 +44301,8 @@ const WORDS = {
   "Children and future generations": "เด็กและคนรุ่นต่อไป"
  },
  "fa": {
+  "The private review has ended, so pip-ballot.json is no longer available. Your recorded vote is not affected.": "بازبینی خصوصی تمام شده است، بنابراین pip-ballot.json دیگر در دسترس نیست. رأی ثبت‌شده شما تحت تأثیر قرار نمی‌گیرد.",
+  "This wallet no longer has access to pip-ballot.json. Your recorded vote is not affected.": "این کیف پول دیگر به pip-ballot.json دسترسی ندارد. رأی ثبت‌شده شما تحت تأثیر قرار نمی‌گیرد.",
   "Advisory only. The result is advice to the DAO: it cannot move funds, release software or change the Charter.": "فقط مشورتی. نتیجه توصیه‌ای برای DAO است: نمی‌تواند پولی جابه‌جا کند، نرم‌افزاری منتشر کند یا منشور را تغییر دهد.",
   "Your receipt appears in this round. Inclusion alone does not authorize any action or certify the election.": "رسید شما در این دور آمده است. صرفِ آمدن در فهرست هیچ اقدامی را مجاز نمی‌کند و رأی‌گیری را تأیید نمی‌کند.",
   "Check vote status": "بررسی وضعیت رأی",
@@ -45666,6 +45730,8 @@ const WORDS = {
   "Children and future generations": "کودکان و نسل‌های آینده"
  },
  "ur": {
+  "The private review has ended, so pip-ballot.json is no longer available. Your recorded vote is not affected.": "نجی جائزہ ختم ہو چکا ہے، اس لیے pip-ballot.json اب دستیاب نہیں ہے۔ آپ کے درج شدہ ووٹ پر کوئی اثر نہیں پڑتا۔",
+  "This wallet no longer has access to pip-ballot.json. Your recorded vote is not affected.": "اس والیٹ کو اب pip-ballot.json تک رسائی حاصل نہیں ہے۔ آپ کے درج شدہ ووٹ پر کوئی اثر نہیں پڑتا۔",
   "Advisory only. The result is advice to the DAO: it cannot move funds, release software or change the Charter.": "صرف مشاورتی۔ نتیجہ DAO کے لیے مشورہ ہے: یہ رقم منتقل نہیں کر سکتا، سافٹ ویئر جاری نہیں کر سکتا اور چارٹر نہیں بدل سکتا۔",
   "Your receipt appears in this round. Inclusion alone does not authorize any action or certify the election.": "آپ کی رسید اس مرحلے میں موجود ہے۔ صرف شامل ہونا کسی کارروائی کی اجازت نہیں دیتا اور ووٹنگ کی تصدیق نہیں کرتا۔",
   "Check vote status": "ووٹ کی حالت دیکھیں",
@@ -47093,6 +47159,8 @@ const WORDS = {
   "Children and future generations": "بچے اور آنے والی نسلیں"
  },
  "ms": {
+  "The private review has ended, so pip-ballot.json is no longer available. Your recorded vote is not affected.": "Semakan peribadi telah tamat, jadi pip-ballot.json tidak lagi tersedia. Undi anda yang direkodkan tidak terjejas.",
+  "This wallet no longer has access to pip-ballot.json. Your recorded vote is not affected.": "Dompet ini tidak lagi mempunyai akses kepada pip-ballot.json. Undi anda yang direkodkan tidak terjejas.",
   "Advisory only. The result is advice to the DAO: it cannot move funds, release software or change the Charter.": "Nasihat sahaja. Keputusan ialah nasihat kepada DAO: ia tidak boleh memindahkan dana, mengeluarkan perisian atau mengubah Piagam.",
   "Your receipt appears in this round. Inclusion alone does not authorize any action or certify the election.": "Resit anda ada dalam pusingan ini. Kemasukan semata-mata tidak membenarkan apa-apa tindakan dan tidak mengesahkan undian.",
   "Check vote status": "Semak status undi",

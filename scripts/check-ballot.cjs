@@ -15,7 +15,7 @@ async function check(browser,width) {
   let unavailable = false, upcoming = true;
   const member = {address,handle:'Fixture',name:null,joinedAt:'2026-01-01'};
   const context = await browser.newContext({offline:true,serviceWorkers:'block',viewport:{width,height:810}});
-  let proof = null, closed = false, challenges = 0, casts = 0, last, lostReply = false, proofDown = false;
+  let proof = null, closed = false, challenges = 0, casts = 0, last, lostReply = false, proofDown = false, statusDown = false, proofStatus = 0;
   const reads = {status:0, results:0, proof:0};
   const errors = [], totals = {yes:2,no:1,abstain:2};
   try {
@@ -30,6 +30,7 @@ async function check(browser,width) {
         const root = '/api/dao/v1/ballot/';
         const op = path.slice(root.length);
         if (op in reads) reads[op]++;
+        if(path===root+'status' && statusDown) return route.fulfill({status:503,json:{}});
         if(path===root+'status') return reply({enabled:true,proposal,phase:upcoming?'upcoming':closed?'closed':'open',
           eligible:!proof && !closed && !upcoming,receipt:proof?.receipt||null,totals:closed?totals:null});
         if(path===root+'challenge'){
@@ -50,6 +51,7 @@ async function check(browser,width) {
         if(path===root+'results' && unavailable) return route.fulfill({status:503,json:{}});
         if(path===root+'results') return reply({proposal,totals,receipts:[proof.receipt,...['1','2','3','4'].map(n=>n.repeat(64))].sort()});
         if(path===root+'proof' && proofDown) return route.fulfill({status:503,json:{}});
+        if(path===root+'proof' && proofStatus) return route.fulfill({status:proofStatus,json:{error:'fixture'}});
         if(path===root+'proof') return reply(proof);
       }
       const file = resolve(assets,'.'+path);
@@ -73,6 +75,13 @@ async function check(browser,width) {
     },{member,signed});
     const box=page.locator('.advisory'), summary=box.locator('summary');
     const button=name=>box.getByRole('button',{name,exact:true});
+    // Wait for the request itself, then two frames, instead of a fixed delay.
+    const frames=()=>page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+    const press=async(locator,op)=>{
+      await Promise.all([page.waitForResponse(r=>r.url().endsWith('/api/dao/v1/ballot/'+op)),locator.press('Enter')]);
+      await frames();
+    };
+    const focused=locator=>locator.evaluate(e=>e===document.activeElement);
     const review=async()=>{
       await summary.click();
       await button('Abstain').click();
@@ -108,6 +117,18 @@ async function check(browser,width) {
     await button('Sign and submit').click();
     await button('Check vote status').waitFor();
     assert.equal(casts,1);
+    // A failed status check keeps its announced message and its own button, and still reads only the status.
+    statusDown=true;
+    const status=button('Check vote status');
+    let mark={...reads};
+    const first=await box.getByRole('alert').elementHandle();
+    await status.focus();
+    await press(status,'status');
+    await box.getByRole('alert').filter({hasText:'could not confirm your vote'}).waitFor();
+    assert.equal(await first.evaluate(e=>e.isConnected),false);
+    assert.equal(await focused(status),true);
+    assert.deepEqual([reads.status-mark.status,reads.results-mark.results,reads.proof-mark.proof,challenges,casts],[1,0,0,2,1]);
+    statusDown=false;
     lostReply=false;
     const before={...reads};
     await button('Check vote status').click();
@@ -127,7 +148,7 @@ async function check(browser,width) {
     closed=true;
     unavailable=true;
     // The round has now closed: move the page's clock past the closing time.
-    await page.evaluate(()=>{const now=Date.now;Date.now=()=>now()+700000;});
+    await page.evaluate(()=>{const now=Date.now;window.shift=700000;Date.now=()=>now()+window.shift;});
     await summary.click();
     // A1: the public count fails. The vote stays recorded, totals stay hidden and only results are read again.
     const count=button('Check public count again');
@@ -135,11 +156,10 @@ async function check(browser,width) {
     await box.getByRole('alert').filter({hasText:'public count'}).waitFor();
     assert.equal(await box.locator('.ballot-counts').count(),0);
     assert.ok((await box.innerText()).includes('Vote recorded'));
-    let mark={...reads};
+    mark={...reads};
     await count.focus();
-    await count.press('Enter');
-    await page.waitForFunction(n=>document.querySelectorAll('.advisory [role=alert]').length===1 && n,true);
-    await page.waitForTimeout(100);
+    await press(count,'results');
+    await box.getByRole('alert').filter({hasText:'public count'}).waitFor();
     assert.deepEqual([reads.status-mark.status,reads.results-mark.results,reads.proof-mark.proof],[0,1,0]);
     assert.equal(await count.evaluate(e=>e===document.activeElement),true);
     await save();
@@ -159,13 +179,53 @@ async function check(browser,width) {
     assert.equal(await again.evaluate(e=>e===document.activeElement),true);
     assert.equal(await box.locator('.ballot-counts').count(),1);
     mark={...reads};
-    await again.click();
-    await page.waitForTimeout(150);
+    await again.focus();
+    await press(again,'proof');
+    await box.getByRole('alert').filter({hasText:'pip-ballot.json'}).waitFor();
     assert.deepEqual([reads.status-mark.status,reads.results-mark.results,reads.proof-mark.proof],[0,0,1]);
     assert.equal(await again.evaluate(e=>e===document.activeElement),true);
     proofDown=false;
     await save('Retry download');
     await button('Download private receipt').waitFor();
+    const reopen=async()=>{
+      await summary.click();
+      await summary.click();
+      await box.locator('.ballot-counts').waitFor();
+    };
+    // Access to the file ends for good: 404 (erased after the review) and 403 (withdrawn or rejoined) offer no retry,
+    // keep the verified totals and move keyboard focus to a visible note.
+    for (const [code,text] of [[404,'no longer available'],[403,'no longer has access']]) {
+      proofStatus=code;
+      mark={...reads};
+      const file=button('Download private receipt');
+      await file.focus();
+      await press(file,'proof');
+      const note=box.getByRole('status').filter({hasText:text});
+      await note.waitFor();
+      assert.deepEqual([await button('Retry download').count(),await button('Download private receipt').count()],[0,0]);
+      assert.equal(await box.locator('.ballot-counts').count(),1);
+      assert.equal(await focused(note),true);
+      assert.notEqual(await note.evaluate(e=>getComputedStyle(e).outlineStyle),'none');
+      assert.deepEqual([reads.status-mark.status,reads.results-mark.results,reads.proof-mark.proof,challenges,casts],[0,0,1,2,1]);
+      await reopen();
+    }
+    // 401: signed out on the server. The private view clears and asks to sign in again.
+    proofStatus=401;
+    await button('Download private receipt').click();
+    await button('Sign in').waitFor();
+    assert.equal(await box.locator('.dao-address').count(),0);
+    proofStatus=0;
+    // The open view crosses the review deadline: the file is no longer offered, and nothing is requested.
+    await summary.click();
+    const ends=Date.parse(proposal.closesAt)+30*86400000;
+    await page.evaluate(end=>{window.shift=0;window.shift=end-3000-Date.now();},ends);
+    await summary.click();
+    await button('Download private receipt').waitFor();
+    mark={...reads};
+    await box.getByRole('status').filter({hasText:'no longer available'}).waitFor({timeout:6000});
+    assert.equal(await button('Download private receipt').count(),0);
+    assert.equal(reads.proof-mark.proof,0);
+    assert.ok((await box.innerText()).includes('Vote recorded'));
     await page.locator('body > details > summary').click();
     await box.locator('.dao-address').waitFor({state:'detached'});
     assert.deepEqual(await page.evaluate(()=>[localStorage.length,sessionStorage.length]),[0,0]);
@@ -176,6 +236,6 @@ async function main(){
   const executablePath=process.env.CHROMIUM_PATH || (process.env.PATH || '').split(delimiter).map(dir=>join(dir,'chromium')).find(existsSync);
   const browser=await chromium.launch({executablePath,args:['--disable-background-networking','--no-proxy-server','--host-resolver-rules=MAP * ~NOTFOUND']});
   try {for(const width of [360,1280]) await check(browser,width);} finally {await browser.close();}
-  console.log('Passed offline wallet consent, cancellation, lost reply, private download, count and file retries, inclusion and closing at both widths');
+  console.log('Passed offline wallet consent, cancellation, lost reply and failed status check, private download, count and file retries, inclusion, ended file access, sign-out, review deadline and closing at both widths');
 }
 main().catch(e=>{console.error(e);process.exitCode=1;});
