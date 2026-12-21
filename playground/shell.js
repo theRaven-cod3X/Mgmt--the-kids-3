@@ -57,6 +57,8 @@ const ship = (/** @type {string} */ className) => drawing('-52 -42 104 78', sauc
 // adults' and seniors' game is never linked from here: those two lead to Mars, where Pip waits on that flight path
 // and a grown-up taps it. On a kids' or a teenagers' page they wear a padlock and say so.
 const pageTopic = topicFor(page, cls.contains('shop'));
+// Mars itself asks who is flying with its four flight cards, so the top bar shows only the answer there.
+if (document.getElementById('sky') && !native) document.body.classList.add('vn-mars-home');
 const reading = family || cls.contains('journey') && pageTopic === 'home';
 let age = viewFor(native || shopView, page, location.hash);
 const calm = () => reduced.matches || age === 'seniors';
@@ -242,7 +244,7 @@ const creditsButton = el('button', { class: 'vn-credits-open', type: 'button', '
 // The age switch again, at the bottom of every page, always in reach: a button that says whose view this is, and a
 // drawer with the four ages, each saying where it leads from here.
 const viewButton = el('button', { class: 'vn-view-open', type: 'button', 'data-tip': 'Change the age view', 'aria-haspopup': 'dialog', 'aria-expanded': 'false', 'aria-controls': 'vn-view', title: 'Switch the view: kids, teens, adults or seniors' }, [
-  symbol('M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M4 21v-1a8 6 0 0 1 16 0v1z'), el('span', { class: 'vn-view-word' }, ['View'])]);
+  symbol('M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M4 21v-1a8 6 0 0 1 16 0v1z'), el('span', { class: 'vn-view-word' }, ['Age'])]);
 // The drawer is Lovable's design (its port file public/port/view-drawer.html, 16 Dec 2026): a sheet that rises from
 // the bottom over a dimmed page, a modal dialog (the page behind is inert, Tab stays inside, Escape, Close or a tap
 // outside closes it and the focus goes back to the button), four cards that each say where they lead, and on a kids'
@@ -562,12 +564,12 @@ function showView() {
   if (shop) shop.textContent = young ? 'Idea box' : 'Shop';
   const now = AGES.find((a) => a.key === age);
   why.hidden = !young || topic === 'map' || reading;
-  compact.textContent = `${now?.name || 'View'} ▾`;
+  compact.textContent = `${now?.name || 'Age'} ▾`;
   for (const button of [compact, viewButton]) button.setAttribute('aria-label', now ? `Switch view, currently ${now.name}` : 'Switch view');
   for (const link of [music, ...links]) {
     if (link.getAttribute('aria-current') === 'page') link.setAttribute('href', location.href);
   }
-  /** @type {HTMLElement} */ (viewButton.querySelector('.vn-view-word')).textContent = now?.name || 'View';
+  /** @type {HTMLElement} */ (viewButton.querySelector('.vn-view-word')).textContent = now?.name || 'Age';
   for (const a of AGES) {
     const mine = a.key === age && !(pageTopic === 'shop' && !native && !bookshop);
     const resizeShop = bookshop && (a.key === 'adults' || a.key === 'seniors');

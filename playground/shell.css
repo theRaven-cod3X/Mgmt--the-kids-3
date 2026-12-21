@@ -196,6 +196,10 @@
 .vn-lock { position: absolute; inset-inline-end: -3px; top: -5px; font-size: 13px; line-height: 1; }
 .vn-age.locked .vn-age-name { text-decoration: underline dotted; text-underline-offset: 3px; }
 @media (max-width: 860px) { .vn-ages-ask { display: none; } }
+/* On Mars the four flight cards ask who is flying, so the top bar only shows the answer. */
+.vn-mars-home .vn-ages { display: none; }
+.vn-mars-home .vn-choose { display: block; flex: none; min-height: 44px; padding: 6px 12px; border: 2px solid currentColor; border-radius: 14px; color: var(--vn-ink); background: var(--vn-sand); font: inherit; font-size: 15px; font-weight: 800; cursor: pointer; }
+.vn-mars-home .vn-choose:focus-visible { outline: 3px solid var(--vn-sea); outline-offset: 2px; }
 /* A labelled button opens the same drawer as the footer. The title still fits at 320px. */
 @media (max-width: 720px) {
   .vn-ages { display: none; }
