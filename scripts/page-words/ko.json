@@ -258,6 +258,9 @@
  "Pip the Bot is here to help.": "Pip the Bot이 도와주러 왔어요.",
  "Pip’s Universe": "Pip의 우주",
  "Hello, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": "안녕, 지구! 나는 Pip이야. 내 로켓을 만들고, 나이를 고르고, 나와 함께 지구로 날아가자.",
+ "Good morning, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": "좋은 아침, 지구! 나는 Pip이야. 내 로켓을 만들고, 나이를 고르고, 나와 함께 지구로 날아가자.",
+ "Good afternoon, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": "좋은 오후, 지구! 나는 Pip이야. 내 로켓을 만들고, 나이를 고르고, 나와 함께 지구로 날아가자.",
+ "Good evening, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": "좋은 저녁, 지구! 나는 Pip이야. 내 로켓을 만들고, 나이를 고르고, 나와 함께 지구로 날아가자.",
  "Build": "만들기",
  "Fly": "날기",
  "Land": "착륙",
@@ -1619,5 +1622,7 @@
  "a pet": "반려동물 한 마리",
  "{0} of 3 · {1}": "{0} / 3 · {1}",
  "fifty-six": "오십육",
- "sixty-four": "육십사"
+ "sixty-four": "육십사",
+ "On my shelves": "내 선반에서",
+ "Electronic": "일렉트로닉"
 }

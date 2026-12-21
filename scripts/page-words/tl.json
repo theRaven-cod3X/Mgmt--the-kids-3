@@ -258,6 +258,9 @@
  "Pip the Bot is here to help.": "Narito si Pip the Bot para tumulong.",
  "Pip’s Universe": "Ang Uniberso ni Pip",
  "Hello, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": "Kumusta, Mundo! Ako si Pip. Gawin ang rocket ko, piliin ang edad mo at lumipad kasama ko papunta sa Mundo.",
+ "Good morning, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": "Magandang umaga, Mundo! Ako si Pip. Gawin ang rocket ko, piliin ang edad mo at lumipad kasama ko papunta sa Mundo.",
+ "Good afternoon, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": "Magandang hapon, Mundo! Ako si Pip. Gawin ang rocket ko, piliin ang edad mo at lumipad kasama ko papunta sa Mundo.",
+ "Good evening, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": "Magandang gabi, Mundo! Ako si Pip. Gawin ang rocket ko, piliin ang edad mo at lumipad kasama ko papunta sa Mundo.",
  "Build": "Gumawa",
  "Fly": "Lumipad",
  "Land": "Lumapag",
@@ -1619,5 +1622,7 @@
  "a pet": "isang alaga",
  "{0} of 3 · {1}": "{0} sa 3 · {1}",
  "fifty-six": "limampu't anim",
- "sixty-four": "animnapu't apat"
+ "sixty-four": "animnapu't apat",
+ "On my shelves": "Sa mga istante ko",
+ "Electronic": "Electronic"
 }

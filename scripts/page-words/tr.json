@@ -258,6 +258,9 @@
  "Pip the Bot is here to help.": "Pip the Bot yardım etmek için burada.",
  "Pip’s Universe": "Pip’in Evreni",
  "Hello, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": "Merhaba Dünya! Ben Pip. Roketimi yap, yaşını seç ve benimle Dünya’ya uç.",
+ "Good morning, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": "Günaydın Dünya! Ben Pip. Roketimi yap, yaşını seç ve benimle Dünya’ya uç.",
+ "Good afternoon, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": "Tünaydın Dünya! Ben Pip. Roketimi yap, yaşını seç ve benimle Dünya’ya uç.",
+ "Good evening, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": "İyi akşamlar Dünya! Ben Pip. Roketimi yap, yaşını seç ve benimle Dünya’ya uç.",
  "Build": "Yap",
  "Fly": "Uç",
  "Land": "İn",
@@ -1619,5 +1622,7 @@
  "a pet": "bir evcil hayvan",
  "{0} of 3 · {1}": "{0} / 3 · {1}",
  "fifty-six": "elli altı",
- "sixty-four": "altmış dört"
+ "sixty-four": "altmış dört",
+ "On my shelves": "Raflarımda",
+ "Electronic": "Elektronik"
 }

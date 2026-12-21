@@ -258,6 +258,9 @@
  "Pip the Bot is here to help.": "Pip the Bot がお手伝いします。",
  "Pip’s Universe": "Pip の宇宙",
  "Hello, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": "こんにちは、地球！ぼくは Pip。ぼくのロケットを作って、年齢を選んで、いっしょに地球へ飛ぼう。",
+ "Good morning, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": "おはよう、地球！ぼくは Pip。ぼくのロケットを作って、年齢を選んで、いっしょに地球へ飛ぼう。",
+ "Good afternoon, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": "こんにちは、地球！ぼくは Pip。ぼくのロケットを作って、年齢を選んで、いっしょに地球へ飛ぼう。",
+ "Good evening, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": "こんばんは、地球！ぼくは Pip。ぼくのロケットを作って、年齢を選んで、いっしょに地球へ飛ぼう。",
  "Build": "作る",
  "Fly": "飛ぶ",
  "Land": "着陸",
@@ -1619,5 +1622,7 @@
  "a pet": "ペット1匹",
  "{0} of 3 · {1}": "{0} / 3 · {1}",
  "fifty-six": "五十六",
- "sixty-four": "六十四"
+ "sixty-four": "六十四",
+ "On my shelves": "ぼくの棚から",
+ "Electronic": "エレクトロニック"
 }

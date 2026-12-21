@@ -258,6 +258,9 @@
  "Pip the Bot is here to help.": "Pip the Bot yuko hapa kusaidia.",
  "Pip’s Universe": "Ulimwengu wa Pip",
  "Hello, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": "Habari, Dunia! Mimi ni Pip. Jenga roketi yangu, chagua umri wako na uruke nami hadi Duniani.",
+ "Good morning, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": "Habari za asubuhi, Dunia! Mimi ni Pip. Jenga roketi yangu, chagua umri wako na uruke nami hadi Duniani.",
+ "Good afternoon, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": "Habari za mchana, Dunia! Mimi ni Pip. Jenga roketi yangu, chagua umri wako na uruke nami hadi Duniani.",
+ "Good evening, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": "Habari za jioni, Dunia! Mimi ni Pip. Jenga roketi yangu, chagua umri wako na uruke nami hadi Duniani.",
  "Build": "Jenga",
  "Fly": "Ruka",
  "Land": "Tua",
@@ -1619,5 +1622,7 @@
  "a pet": "mnyama kipenzi",
  "{0} of 3 · {1}": "{0} kati ya 3 · {1}",
  "fifty-six": "hamsini na sita",
- "sixty-four": "sitini na nne"
+ "sixty-four": "sitini na nne",
+ "On my shelves": "Kwenye rafu zangu",
+ "Electronic": "Elektroniki"
 }

@@ -258,6 +258,9 @@
  "Pip the Bot is here to help.": "Pip the Bot er her for at hjælpe.",
  "Pip’s Universe": "Pips univers",
  "Hello, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": "Hej, Jorden! Jeg er Pip. Byg min raket, vælg din alder, og flyv med mig til Jorden.",
+ "Good morning, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": "Godmorgen, Jorden! Jeg er Pip. Byg min raket, vælg din alder, og flyv med mig til Jorden.",
+ "Good afternoon, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": "God eftermiddag, Jorden! Jeg er Pip. Byg min raket, vælg din alder, og flyv med mig til Jorden.",
+ "Good evening, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": "Godaften, Jorden! Jeg er Pip. Byg min raket, vælg din alder, og flyv med mig til Jorden.",
  "Build": "Byg",
  "Fly": "Flyv",
  "Land": "Land",
@@ -1619,5 +1622,7 @@
  "a pet": "et kæledyr",
  "{0} of 3 · {1}": "{0} af 3 · {1}",
  "fifty-six": "seksoghalvtreds",
- "sixty-four": "fireogtres"
+ "sixty-four": "fireogtres",
+ "On my shelves": "På mine hylder",
+ "Electronic": "Elektronisk"
 }

@@ -258,6 +258,9 @@
  "Pip the Bot is here to help.": "Pip the Bot هنا ليساعد.",
  "Pip’s Universe": "كون Pip",
  "Hello, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": "مرحبًا يا أرض! أنا Pip. ابنِ صاروخي، واختر عمرك، وطِر معي إلى الأرض.",
+ "Good morning, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": "صباح الخير يا أرض! أنا Pip. ابنِ صاروخي، واختر عمرك، وطِر معي إلى الأرض.",
+ "Good afternoon, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": "نهارك سعيد يا أرض! أنا Pip. ابنِ صاروخي، واختر عمرك، وطِر معي إلى الأرض.",
+ "Good evening, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": "مساء الخير يا أرض! أنا Pip. ابنِ صاروخي، واختر عمرك، وطِر معي إلى الأرض.",
  "Build": "ابنِ",
  "Fly": "طِر",
  "Land": "اهبط",
@@ -1619,5 +1622,7 @@
  "a pet": "حيوان أليف",
  "{0} of 3 · {1}": "{0} من 3 · {1}",
  "fifty-six": "ستة وخمسون",
- "sixty-four": "أربعة وستون"
+ "sixty-four": "أربعة وستون",
+ "On my shelves": "على رفوفي",
+ "Electronic": "إلكترونية"
 }

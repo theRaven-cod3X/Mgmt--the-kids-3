@@ -258,6 +258,9 @@
  "Pip the Bot is here to help.": "Pip the Bot готов помочь.",
  "Pip’s Universe": "Вселенная Пипа",
  "Hello, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": "Привет, Земля! Я Пип. Построй мою ракету, выбери свой возраст и лети со мной на Землю.",
+ "Good morning, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": "Доброе утро, Земля! Я Пип. Построй мою ракету, выбери свой возраст и лети со мной на Землю.",
+ "Good afternoon, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": "Добрый день, Земля! Я Пип. Построй мою ракету, выбери свой возраст и лети со мной на Землю.",
+ "Good evening, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": "Добрый вечер, Земля! Я Пип. Построй мою ракету, выбери свой возраст и лети со мной на Землю.",
  "Build": "Строить",
  "Fly": "Лететь",
  "Land": "Посадка",
@@ -1619,5 +1622,7 @@
  "a pet": "питомец",
  "{0} of 3 · {1}": "{0} из 3 · {1}",
  "fifty-six": "пятьдесят шесть",
- "sixty-four": "шестьдесят четыре"
+ "sixty-four": "шестьдесят четыре",
+ "On my shelves": "На моих полках",
+ "Electronic": "Электроника"
 }

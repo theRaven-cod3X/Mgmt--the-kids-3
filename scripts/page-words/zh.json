@@ -258,6 +258,9 @@
  "Pip the Bot is here to help.": "Pip the Bot 在这里帮忙。",
  "Pip’s Universe": "Pip 的宇宙",
  "Hello, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": "你好，地球！我是 Pip。帮我造好火箭，选择你的年龄，然后和我一起飞向地球吧。",
+ "Good morning, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": "早上好，地球！我是 Pip。帮我造好火箭，选择你的年龄，然后和我一起飞向地球吧。",
+ "Good afternoon, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": "下午好，地球！我是 Pip。帮我造好火箭，选择你的年龄，然后和我一起飞向地球吧。",
+ "Good evening, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": "晚上好，地球！我是 Pip。帮我造好火箭，选择你的年龄，然后和我一起飞向地球吧。",
  "Build": "建造",
  "Fly": "飞行",
  "Land": "着陆",
@@ -1619,5 +1622,7 @@
  "a pet": "一只宠物",
  "{0} of 3 · {1}": "{0} / 3 · {1}",
  "fifty-six": "五十六",
- "sixty-four": "六十四"
+ "sixty-four": "六十四",
+ "On my shelves": "我的架子上",
+ "Electronic": "电子乐"
 }

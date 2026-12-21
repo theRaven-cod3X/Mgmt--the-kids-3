@@ -258,6 +258,9 @@
  "Pip the Bot is here to help.": "Pip the Bot ở đây để giúp bạn.",
  "Pip’s Universe": "Vũ trụ của Pip",
  "Hello, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": "Xin chào, Trái Đất! Mình là Pip. Hãy đóng tên lửa cho mình, chọn tuổi của bạn và bay cùng mình đến Trái Đất.",
+ "Good morning, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": "Chào buổi sáng, Trái Đất! Mình là Pip. Hãy đóng tên lửa cho mình, chọn tuổi của bạn và bay cùng mình đến Trái Đất.",
+ "Good afternoon, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": "Chào buổi chiều, Trái Đất! Mình là Pip. Hãy đóng tên lửa cho mình, chọn tuổi của bạn và bay cùng mình đến Trái Đất.",
+ "Good evening, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": "Chào buổi tối, Trái Đất! Mình là Pip. Hãy đóng tên lửa cho mình, chọn tuổi của bạn và bay cùng mình đến Trái Đất.",
  "Build": "Đóng tàu",
  "Fly": "Bay",
  "Land": "Hạ cánh",
@@ -1619,5 +1622,7 @@
  "a pet": "một thú cưng",
  "{0} of 3 · {1}": "{0} /3 · {1}",
  "fifty-six": "năm mươi sáu",
- "sixty-four": "sáu mươi tư"
+ "sixty-four": "sáu mươi tư",
+ "On my shelves": "Trên kệ của tôi",
+ "Electronic": "Nhạc điện tử"
 }

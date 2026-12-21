@@ -258,6 +258,9 @@
  "Pip the Bot is here to help.": "Ο Pip the Bot είναι εδώ για να βοηθήσει.",
  "Pip’s Universe": "Το Σύμπαν του Pip",
  "Hello, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": "Γεια σου, Γη! Είμαι ο Pip. Φτιάξε τον πύραυλό μου, διάλεξε την ηλικία σου και πέτα μαζί μου στη Γη.",
+ "Good morning, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": "Καλημέρα, Γη! Είμαι ο Pip. Φτιάξε τον πύραυλό μου, διάλεξε την ηλικία σου και πέτα μαζί μου στη Γη.",
+ "Good afternoon, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": "Καλό απόγευμα, Γη! Είμαι ο Pip. Φτιάξε τον πύραυλό μου, διάλεξε την ηλικία σου και πέτα μαζί μου στη Γη.",
+ "Good evening, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": "Καλησπέρα, Γη! Είμαι ο Pip. Φτιάξε τον πύραυλό μου, διάλεξε την ηλικία σου και πέτα μαζί μου στη Γη.",
  "Build": "Φτιάξε",
  "Fly": "Πέτα",
  "Land": "Προσγείωση",
@@ -1619,5 +1622,7 @@
  "a pet": "ένα κατοικίδιο",
  "{0} of 3 · {1}": "{0} από 3 · {1}",
  "fifty-six": "πενήντα έξι",
- "sixty-four": "εξήντα τέσσερα"
+ "sixty-four": "εξήντα τέσσερα",
+ "On my shelves": "Στα ράφια μου",
+ "Electronic": "Ηλεκτρονική"
 }

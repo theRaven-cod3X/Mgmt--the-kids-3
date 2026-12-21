@@ -258,6 +258,9 @@
  "Pip the Bot is here to help.": "Pip the Bot siap membantu.",
  "Pip’s Universe": "Semesta Pip",
  "Hello, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": "Halo, Bumi! Aku Pip. Bangun roketku, pilih usiamu, dan terbanglah ke Bumi bersamaku.",
+ "Good morning, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": "Selamat pagi, Bumi! Aku Pip. Bangun roketku, pilih usiamu, dan terbanglah ke Bumi bersamaku.",
+ "Good afternoon, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": "Selamat siang, Bumi! Aku Pip. Bangun roketku, pilih usiamu, dan terbanglah ke Bumi bersamaku.",
+ "Good evening, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": "Selamat malam, Bumi! Aku Pip. Bangun roketku, pilih usiamu, dan terbanglah ke Bumi bersamaku.",
  "Build": "Bangun",
  "Fly": "Terbang",
  "Land": "Mendarat",
@@ -1619,5 +1622,7 @@
  "a pet": "seekor hewan peliharaan",
  "{0} of 3 · {1}": "{0} dari 3 · {1}",
  "fifty-six": "lima puluh enam",
- "sixty-four": "enam puluh empat"
+ "sixty-four": "enam puluh empat",
+ "On my shelves": "Di rak saya",
+ "Electronic": "Elektronik"
 }

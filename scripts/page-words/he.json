@@ -258,6 +258,9 @@
  "Pip the Bot is here to help.": "Pip the Bot כאן כדי לעזור.",
  "Pip’s Universe": "היקום של Pip",
  "Hello, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": "שלום, כדור הארץ! אני Pip. בנו את הטיל שלי, בחרו את הגיל שלכם וטוסו איתי לכדור הארץ.",
+ "Good morning, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": "בוקר טוב, כדור הארץ! אני Pip. בנו את הטיל שלי, בחרו את הגיל שלכם וטוסו איתי לכדור הארץ.",
+ "Good afternoon, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": "צהריים טובים, כדור הארץ! אני Pip. בנו את הטיל שלי, בחרו את הגיל שלכם וטוסו איתי לכדור הארץ.",
+ "Good evening, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": "ערב טוב, כדור הארץ! אני Pip. בנו את הטיל שלי, בחרו את הגיל שלכם וטוסו איתי לכדור הארץ.",
  "Build": "לבנות",
  "Fly": "לטוס",
  "Land": "לנחות",
@@ -1619,5 +1622,7 @@
  "a pet": "חיית מחמד",
  "{0} of 3 · {1}": "{0} מתוך 3 · {1}",
  "fifty-six": "חמישים ושש",
- "sixty-four": "שישים וארבע"
+ "sixty-four": "שישים וארבע",
+ "On my shelves": "על המדפים שלי",
+ "Electronic": "אלקטרונית"
 }

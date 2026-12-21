@@ -258,6 +258,9 @@
  "Pip the Bot is here to help.": "Pip the Bot está aquí para ayudar.",
  "Pip’s Universe": "El universo de Pip",
  "Hello, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": "¡Hola, Tierra! Soy Pip. Construye mi cohete, elige tu edad y vuela conmigo a la Tierra.",
+ "Good morning, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": "¡Buenos días, Tierra! Soy Pip. Construye mi cohete, elige tu edad y vuela conmigo a la Tierra.",
+ "Good afternoon, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": "¡Buenas tardes, Tierra! Soy Pip. Construye mi cohete, elige tu edad y vuela conmigo a la Tierra.",
+ "Good evening, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": "¡Buenas noches, Tierra! Soy Pip. Construye mi cohete, elige tu edad y vuela conmigo a la Tierra.",
  "Build": "Construir",
  "Fly": "Volar",
  "Land": "Aterrizar",
@@ -1619,5 +1622,7 @@
  "a pet": "una mascota",
  "{0} of 3 · {1}": "{0} de 3 · {1}",
  "fifty-six": "cincuenta y seis",
- "sixty-four": "sesenta y cuatro"
+ "sixty-four": "sesenta y cuatro",
+ "On my shelves": "En mis estantes",
+ "Electronic": "Electrónica"
 }

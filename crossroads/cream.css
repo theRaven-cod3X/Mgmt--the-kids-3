@@ -15,7 +15,7 @@ body.vn-cream .journey li+li::before { border-top: 2px dashed #1E2A44; }
 body.vn-cream .journey b { border: 1.5px solid #1E2A44; background: #FBF6EA; }
 body.vn-cream .journey [aria-current] { color: #9A5A00; }
 body.vn-cream .journey .completed { color: #11714A; }
-body.vn-cream .journey [aria-current] b { color: #16204C; border-color: #1E2A44; box-shadow: 0 0 16px #B67C0066; }
+body.vn-cream .journey [aria-current] b { color: #16204C; background: #FFCE63; border-color: #1E2A44; box-shadow: 0 0 16px #B67C0066; }
 body.vn-cream .journey .completed b { background: #FFFFFF; }
 body.vn-cream .space { mask-image: linear-gradient(#FBF6EA 86%,transparent); }
 body.vn-cream #stars { fill: #1E2A44; }
@@ -23,7 +23,7 @@ body.vn-cream #board rect { fill: #8E99AF; }
 body.vn-cream #board rect.on { fill: #A27C07; }
 body.vn-cream .ask strong { color: #9A5A00; }
 body.vn-cream .assembly i { background: #E8F1DA; border: 1px solid #1E2A44; }
-body.vn-cream .assembly i.ready { border-color: #1E2A44; box-shadow: 0 0 7px #A9710077; }
+body.vn-cream .assembly i.ready { background: #FFCE63; border-color: #1E2A44; box-shadow: 0 0 7px #A9710077; }
 body.vn-cream .assembly i.fitted { background: #85f5c2; border-color: #1E2A44; }
 body.vn-cream #build button { border: 2px solid #1D77E2; box-shadow: 0 4px #6083BD, inset 0 3px #4D4D4D1F; background: linear-gradient(125deg,#E8F1DA,#FFFFFF); }
 body.vn-cream #build button.hint, body.vn-cream #build button:enabled:hover { background: #FFE18A; border-color: #1E2A44; box-shadow: 0 4px #C68E3A; }
@@ -49,11 +49,17 @@ body.vn-cream .foot { color: #152443; }
 body.vn-cream .foot a { color: #1E2A44; }
 body.vn-cream .foot .family-link { color: #634803; }
 body.vn-cream .words .hello { color: #1E2A44; }
+body.vn-cream .now-strip { border: 1.5px solid #1E2A44; background: #FFFFFF; color: #1E2A44; }
+body.vn-cream .now-next b { color: #9A5A00; }
+body.vn-cream .now-cells i { border: 1px solid #1E2A44; }
+body.vn-cream .now-cells .is-verified { background: #FFCE63; border-color: #FFAF00; }
+body.vn-cream .now-cells .is-in-progress { background: #F08C4B; border-color: #EB6914; }
 body.vn-cream .universe section { border: 1.5px solid #1E2A44; background: #FFFFFF; }
 body.vn-cream .universe h2 { color: #9A5A00; }
 body.vn-cream .universe a { color: #1E2A44; }
 body.vn-cream .universe a:hover, body.vn-cream .universe a:focus-visible { color: #9A5A00; }
 body.vn-cream .universe .family-link { color: #1E2A44; }
+body.vn-cream .universe a::after { color: #1E2A44; }
 
 /* from journey.css */
 body.vn-cream { --sky: #FBF6EA; --sky-mid: #FFFFFF; --sky-low: #FFFFFF; --ink: #1E2A44; --soft: #1E2A44; --line: #6B5ABA47; --gold: #F5D547; --orange: #F2A33A; --blocked: #FF8FA3; --mars: #C8553D; --earth: #2E73C9; --leaf: #AADDBC; --lantern: #D7263D; --go: #F0F2D9; --go-edge: #FFFFFF; }

@@ -258,6 +258,9 @@
  "Pip the Bot is here to help.": "Pip the Bot e aici ca să ajute.",
  "Pip’s Universe": "Universul lui Pip",
  "Hello, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": "Salut, Pământule! Eu sunt Pip. Construiește-mi racheta, alege-ți vârsta și zboară cu mine spre Pământ.",
+ "Good morning, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": "Bună dimineața, Pământule! Eu sunt Pip. Construiește-mi racheta, alege-ți vârsta și zboară cu mine spre Pământ.",
+ "Good afternoon, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": "Bună ziua, Pământule! Eu sunt Pip. Construiește-mi racheta, alege-ți vârsta și zboară cu mine spre Pământ.",
+ "Good evening, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": "Bună seara, Pământule! Eu sunt Pip. Construiește-mi racheta, alege-ți vârsta și zboară cu mine spre Pământ.",
  "Build": "Construiește",
  "Fly": "Zboară",
  "Land": "Aterizează",
@@ -1619,5 +1622,7 @@
  "a pet": "un animal de companie",
  "{0} of 3 · {1}": "{0} din 3 · {1}",
  "fifty-six": "cincizeci și șase",
- "sixty-four": "șaizeci și patru"
+ "sixty-four": "șaizeci și patru",
+ "On my shelves": "Pe rafturile mele",
+ "Electronic": "Electronică"
 }

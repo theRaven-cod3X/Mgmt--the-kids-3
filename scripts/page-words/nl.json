@@ -258,6 +258,9 @@
  "Pip the Bot is here to help.": "Pip the Bot is er om te helpen.",
  "Pip’s Universe": "Pips universum",
  "Hello, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": "Hallo, aarde! Ik ben Pip. Bouw mijn raket, kies je leeftijd en vlieg met me mee naar de aarde.",
+ "Good morning, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": "Goedemorgen, aarde! Ik ben Pip. Bouw mijn raket, kies je leeftijd en vlieg met me mee naar de aarde.",
+ "Good afternoon, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": "Goedemiddag, aarde! Ik ben Pip. Bouw mijn raket, kies je leeftijd en vlieg met me mee naar de aarde.",
+ "Good evening, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": "Goedenavond, aarde! Ik ben Pip. Bouw mijn raket, kies je leeftijd en vlieg met me mee naar de aarde.",
  "Build": "Bouwen",
  "Fly": "Vliegen",
  "Land": "Landen",
@@ -1619,5 +1622,7 @@
  "a pet": "een huisdier",
  "{0} of 3 · {1}": "{0} van 3 · {1}",
  "fifty-six": "zesenvijftig",
- "sixty-four": "vierenzestig"
+ "sixty-four": "vierenzestig",
+ "On my shelves": "Op mijn planken",
+ "Electronic": "Elektronisch"
 }

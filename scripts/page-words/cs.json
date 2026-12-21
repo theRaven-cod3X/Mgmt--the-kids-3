@@ -258,6 +258,9 @@
  "Pip the Bot is here to help.": "Pip the Bot je tu, aby pomohl.",
  "Pip’s Universe": "Pipův vesmír",
  "Hello, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": "Ahoj, Země! Já jsem Pip. Postav mi raketu, vyber svůj věk a leť se mnou na Zemi.",
+ "Good morning, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": "Dobré ráno, Země! Já jsem Pip. Postav mi raketu, vyber svůj věk a leť se mnou na Zemi.",
+ "Good afternoon, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": "Dobré odpoledne, Země! Já jsem Pip. Postav mi raketu, vyber svůj věk a leť se mnou na Zemi.",
+ "Good evening, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": "Dobrý večer, Země! Já jsem Pip. Postav mi raketu, vyber svůj věk a leť se mnou na Zemi.",
  "Build": "Stavět",
  "Fly": "Letět",
  "Land": "Přistát",
@@ -1619,5 +1622,7 @@
  "a pet": "zvířátko",
  "{0} of 3 · {1}": "{0} ze 3 · {1}",
  "fifty-six": "padesát šest",
- "sixty-four": "šedesát čtyři"
+ "sixty-four": "šedesát čtyři",
+ "On my shelves": "V mých poličkách",
+ "Electronic": "Elektronika"
 }

@@ -6,6 +6,7 @@
 import { STAGES, STATUS_MEANS, VERSIONS, NOW, NEXT_ACTIONS, BLOCKERS, DECISIONS, NO_DECISIONS, CALENDAR, FOUNDING_TERM, WIKI, labelled, progress, dateWords, daysBetween, closesCycle } from './roadmap.js';
 import { STATION, openHelp, mountHelp, saucer, waysList } from './pip-help.js';
 import { seasonLine } from './season.js';
+import { viewFor } from './navigation.js';
 import { nextQuestion } from './next-animal.js';
 import { zodiacCard } from './zodiac-game.js';
 
@@ -104,6 +105,22 @@ $('bubble').textContent = `I’m at station ${STATION.at} of ${STATION.of} on my
 $('help').addEventListener('click', () => openHelp('everyone'));
 // Keep the corner shortcut off the station links, even before the map's own Help button scrolls into view.
 mountHelp({ audience: 'everyone', hideWhileSeen: /** @type {HTMLElement} */ (map.closest('.j-mapside') ?? $('ask')) });
+
+// ---------- the shortcuts ----------
+// An adult or senior view, carried in the address, puts the grown-ups' shortcuts first. The page itself keeps its order.
+const contents = /** @type {HTMLElement} */ (document.querySelector('.j-contents'));
+const shortcuts = [...contents.children];
+const forKids = shortcuts.filter((a) => /^#(kids-title|zodiac|next-title)$/.test(a.getAttribute('href') || ''));
+function orderShortcuts() {
+  const view = viewFor('', '/roadmap.html', location.hash);
+  // Following a shortcut changes the address too. That is not a change of view, so the order stays.
+  if (!view && location.hash) return;
+  const grown = view === 'adults' || view === 'seniors';
+  const order = grown ? [...shortcuts.filter((a) => !forKids.includes(a)), ...forKids] : shortcuts;
+  if (order.some((a, i) => a !== contents.children[i])) contents.append(...order);
+}
+addEventListener('hashchange', orderShortcuts);
+orderShortcuts();
 
 // ---------- the season ----------
 $('season').textContent = seasonLine();

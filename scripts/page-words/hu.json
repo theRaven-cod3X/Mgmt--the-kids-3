@@ -258,6 +258,9 @@
  "Pip the Bot is here to help.": "Pip the Bot itt van, hogy segítsen.",
  "Pip’s Universe": "Pip univerzuma",
  "Hello, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": "Helló, Föld! Pip vagyok. Építsd meg a rakétámat, válaszd ki az életkorodat, és repülj velem a Földre.",
+ "Good morning, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": "Jó reggelt, Föld! Pip vagyok. Építsd meg a rakétámat, válaszd ki az életkorodat, és repülj velem a Földre.",
+ "Good afternoon, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": "Jó napot, Föld! Pip vagyok. Építsd meg a rakétámat, válaszd ki az életkorodat, és repülj velem a Földre.",
+ "Good evening, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": "Jó estét, Föld! Pip vagyok. Építsd meg a rakétámat, válaszd ki az életkorodat, és repülj velem a Földre.",
  "Build": "Építés",
  "Fly": "Repülés",
  "Land": "Landolás",
@@ -1619,5 +1622,7 @@
  "a pet": "egy háziállat",
  "{0} of 3 · {1}": "{0} / 3 · {1}",
  "fifty-six": "ötvenhat",
- "sixty-four": "hatvannégy"
+ "sixty-four": "hatvannégy",
+ "On my shelves": "A polcaimon",
+ "Electronic": "Elektronikus"
 }

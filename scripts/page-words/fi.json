@@ -258,6 +258,9 @@
  "Pip the Bot is here to help.": "Pip the Bot on täällä auttamassa.",
  "Pip’s Universe": "Pipin maailmankaikkeus",
  "Hello, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": "Hei, Maa! Olen Pip. Rakenna rakettini, valitse ikäsi ja lennä kanssani Maahan.",
+ "Good morning, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": "Hyvää huomenta, Maa! Olen Pip. Rakenna rakettini, valitse ikäsi ja lennä kanssani Maahan.",
+ "Good afternoon, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": "Hyvää iltapäivää, Maa! Olen Pip. Rakenna rakettini, valitse ikäsi ja lennä kanssani Maahan.",
+ "Good evening, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": "Hyvää iltaa, Maa! Olen Pip. Rakenna rakettini, valitse ikäsi ja lennä kanssani Maahan.",
  "Build": "Rakenna",
  "Fly": "Lennä",
  "Land": "Laskeudu",
@@ -1619,5 +1622,7 @@
  "a pet": "lemmikki",
  "{0} of 3 · {1}": "{0} / 3 · {1}",
  "fifty-six": "viisikymmentäkuusi",
- "sixty-four": "kuusikymmentäneljä"
+ "sixty-four": "kuusikymmentäneljä",
+ "On my shelves": "Hyllyilläni",
+ "Electronic": "Elektroninen"
 }

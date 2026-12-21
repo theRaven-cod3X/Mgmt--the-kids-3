@@ -258,6 +258,9 @@
  "Pip the Bot is here to help.": "Pip the Bot พร้อมช่วยแล้ว",
  "Pip’s Universe": "จักรวาลของ Pip",
  "Hello, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": "สวัสดี โลก! ฉันคือ Pip สร้างจรวดของฉัน เลือกอายุของคุณ แล้วบินไปโลกด้วยกัน",
+ "Good morning, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": "สวัสดีตอนเช้า โลก! ฉันคือ Pip สร้างจรวดของฉัน เลือกอายุของคุณ แล้วบินไปโลกด้วยกัน",
+ "Good afternoon, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": "สวัสดีตอนบ่าย โลก! ฉันคือ Pip สร้างจรวดของฉัน เลือกอายุของคุณ แล้วบินไปโลกด้วยกัน",
+ "Good evening, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": "สวัสดีตอนเย็น โลก! ฉันคือ Pip สร้างจรวดของฉัน เลือกอายุของคุณ แล้วบินไปโลกด้วยกัน",
  "Build": "สร้าง",
  "Fly": "บิน",
  "Land": "ลงจอด",
@@ -1619,5 +1622,7 @@
  "a pet": "สัตว์เลี้ยงหนึ่งตัว",
  "{0} of 3 · {1}": "{0} จาก 3 · {1}",
  "fifty-six": "ห้าสิบหก",
- "sixty-four": "หกสิบสี่"
+ "sixty-four": "หกสิบสี่",
+ "On my shelves": "บนชั้นของฉัน",
+ "Electronic": "อิเล็กทรอนิกส์"
 }

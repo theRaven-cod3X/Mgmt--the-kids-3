@@ -258,6 +258,9 @@
  "Pip the Bot is here to help.": "Pip the Bot সাহায্য করতে এখানে আছে।",
  "Pip’s Universe": "Pip-এর মহাবিশ্ব",
  "Hello, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": "হ্যালো, পৃথিবী! আমি Pip। আমার রকেট বানাও, তোমার বয়স বেছে নাও আর আমার সঙ্গে পৃথিবীতে উড়ে চলো।",
+ "Good morning, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": "সুপ্রভাত, পৃথিবী! আমি Pip। আমার রকেট বানাও, তোমার বয়স বেছে নাও আর আমার সঙ্গে পৃথিবীতে উড়ে চলো।",
+ "Good afternoon, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": "শুভ অপরাহ্ন, পৃথিবী! আমি Pip। আমার রকেট বানাও, তোমার বয়স বেছে নাও আর আমার সঙ্গে পৃথিবীতে উড়ে চলো।",
+ "Good evening, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": "শুভ সন্ধ্যা, পৃথিবী! আমি Pip। আমার রকেট বানাও, তোমার বয়স বেছে নাও আর আমার সঙ্গে পৃথিবীতে উড়ে চলো।",
  "Build": "বানাও",
  "Fly": "ওড়ো",
  "Land": "নামো",
@@ -1619,5 +1622,7 @@
  "a pet": "একটি পোষা প্রাণী",
  "{0} of 3 · {1}": "{0} / ৩ · {1}",
  "fifty-six": "ছাপ্পান্ন",
- "sixty-four": "চৌষট্টি"
+ "sixty-four": "চৌষট্টি",
+ "On my shelves": "আমার তাকে",
+ "Electronic": "ইলেকট্রনিক"
 }

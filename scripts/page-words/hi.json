@@ -258,6 +258,9 @@
  "Pip the Bot is here to help.": "Pip the Bot मदद के लिए यहाँ है।",
  "Pip’s Universe": "Pip का ब्रह्मांड",
  "Hello, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": "नमस्ते, पृथ्वी! मैं Pip हूँ। मेरा रॉकेट बनाओ, अपनी उम्र चुनो और मेरे साथ पृथ्वी तक उड़ो।",
+ "Good morning, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": "सुप्रभात, पृथ्वी! मैं Pip हूँ। मेरा रॉकेट बनाओ, अपनी उम्र चुनो और मेरे साथ पृथ्वी तक उड़ो।",
+ "Good afternoon, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": "शुभ दोपहर, पृथ्वी! मैं Pip हूँ। मेरा रॉकेट बनाओ, अपनी उम्र चुनो और मेरे साथ पृथ्वी तक उड़ो।",
+ "Good evening, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": "शुभ संध्या, पृथ्वी! मैं Pip हूँ। मेरा रॉकेट बनाओ, अपनी उम्र चुनो और मेरे साथ पृथ्वी तक उड़ो।",
  "Build": "बनाओ",
  "Fly": "उड़ो",
  "Land": "उतरो",
@@ -1619,5 +1622,7 @@
  "a pet": "एक पालतू",
  "{0} of 3 · {1}": "{0} / 3 · {1}",
  "fifty-six": "छप्पन",
- "sixty-four": "चौंसठ"
+ "sixty-four": "चौंसठ",
+ "On my shelves": "मेरी शेल्फ़ पर",
+ "Electronic": "इलेक्ट्रॉनिक"
 }

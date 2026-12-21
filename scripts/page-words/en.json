@@ -1337,6 +1337,15 @@
  "Hello, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": [
   "crossroads/index.html"
  ],
+ "Good morning, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": [
+  "crossroads/crossroads.js"
+ ],
+ "Good afternoon, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": [
+  "crossroads/crossroads.js"
+ ],
+ "Good evening, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": [
+  "crossroads/crossroads.js"
+ ],
  "Build": [
   "crossroads/crossroads.js",
   "crossroads/hero-musk.html",
@@ -1805,7 +1814,8 @@
   "crossroads/map.html"
  ],
  "Share hearts in Pip’s 2 + 1 game on one screen": [
-  "crossroads/map.html"
+  "crossroads/map.html",
+  "crossroads/index.html"
  ],
  "The forum and the guide, behind a grown-up’s question": [
   "crossroads/map.html"
@@ -6619,5 +6629,11 @@
   "crossroads/community.html",
   "crossroads/community.js",
   "playground/community.js"
+ ],
+ "On my shelves": [
+  "crossroads/artists.js"
+ ],
+ "Electronic": [
+  "crossroads/artists.js"
  ]
 }

@@ -309,3 +309,8 @@ privacy* fails, because the old tip is gone from the checkout; the next ordinary
 ## Christmas look (21 Dec 2026)
 - 24 to 31 December (visitor's local date; the owner chose 31 Dec as the end) every site is in Christmas dress: pine green, a string of lights under the top bar, a Santa hat on Pip's ring and snow (still when motion is reduced, for seniors or in calm mode). A 🎄 button turns it on or off any time; the choice is kept as `<year>:on|off` (`pip.christmas` in the shell, `gol.christmas` in public/christmas.js). Choosing cream or day turns Christmas off.
 - `node scripts/themes.mjs` writes crossroads/, playground/ and public/christmas.css (night colours, blues turned pine; public/ copies only its night rules under `[data-xmas]`). The shell and public/christmas.js load the file only when needed. playground/christmas.css is on the deploy whitelist; public/sw.js caches both public files.
+
+## Quick wins on malign.io (22 Dec 2026)
+- Nothing new is kept or asked. Pip greets by the visitor's own clock (`HELLOS` in crossroads.js), `journey-now.js` shows the station and the days to the roadmap's next date, an adult or senior view puts the grown-ups' shortcuts first on the roadmap, and each link in Pip's Universe shows its `data-tip` as a second line (nothing displayed `data-tip` on malign.io before).
+- Every page carries link preview tags, checked by test/crossroads-wins.test.js. No canonical links: tests read any outside `href="..."` as a link that leaves the page.
+- `scripts/themes.mjs` copies only literal colours. A `background:var(--gold)` that must beat a literal one is lost in cream and Christmas: write the colour out.

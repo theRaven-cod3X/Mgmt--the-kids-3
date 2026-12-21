@@ -32,6 +32,13 @@ const play=$('play'), skip=/** @type {HTMLAnchorElement} */ ($('skip'));
 const pad=launchpad(PATHS,()=>{ built=true; chooseCrew(); });
 const calm=() => reduced.matches || document.body.classList.contains('vn-larger');
 $('season').textContent = seasonLine();
+// Pip greets by the visitor's own clock. The page's Hello stays from late evening until morning, and without scripts.
+const HELLOS = { morning: 'Good morning, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.',
+  afternoon: 'Good afternoon, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.',
+  evening: 'Good evening, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.' };
+const hour = new Date().getHours();
+const hello = hour >= 5 && hour < 12 ? HELLOS.morning : hour >= 12 && hour < 18 ? HELLOS.afternoon : hour >= 18 && hour < 22 ? HELLOS.evening : '';
+if (hello) $('hello').textContent = hello;
 
 // The same colour and motif follow each passenger from the ticket to their path.
 const icons = [

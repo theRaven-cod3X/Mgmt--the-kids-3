@@ -258,6 +258,9 @@
  "Pip the Bot is here to help.": "Pip the Bot är här för att hjälpa till.",
  "Pip’s Universe": "Pips universum",
  "Hello, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": "Hej, jorden! Jag är Pip. Bygg min raket, välj din ålder och flyg med mig till jorden.",
+ "Good morning, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": "God morgon, jorden! Jag är Pip. Bygg min raket, välj din ålder och flyg med mig till jorden.",
+ "Good afternoon, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": "God eftermiddag, jorden! Jag är Pip. Bygg min raket, välj din ålder och flyg med mig till jorden.",
+ "Good evening, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": "God kväll, jorden! Jag är Pip. Bygg min raket, välj din ålder och flyg med mig till jorden.",
  "Build": "Bygg",
  "Fly": "Flyg",
  "Land": "Landa",
@@ -1619,5 +1622,7 @@
  "a pet": "ett husdjur",
  "{0} of 3 · {1}": "{0} av 3 · {1}",
  "fifty-six": "femtiosex",
- "sixty-four": "sextiofyra"
+ "sixty-four": "sextiofyra",
+ "On my shelves": "På mina hyllor",
+ "Electronic": "Elektroniskt"
 }

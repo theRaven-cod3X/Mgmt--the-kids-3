@@ -258,6 +258,9 @@
  "Pip the Bot is here to help.": "Pip the Bot اینجاست تا کمک کند.",
  "Pip’s Universe": "جهان Pip",
  "Hello, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": "سلام، زمین! من Pip هستم. موشکم را بساز، سنت را انتخاب کن و با من به زمین پرواز کن.",
+ "Good morning, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": "صبح بخیر، زمین! من Pip هستم. موشکم را بساز، سنت را انتخاب کن و با من به زمین پرواز کن.",
+ "Good afternoon, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": "بعدازظهر بخیر، زمین! من Pip هستم. موشکم را بساز، سنت را انتخاب کن و با من به زمین پرواز کن.",
+ "Good evening, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": "عصر بخیر، زمین! من Pip هستم. موشکم را بساز، سنت را انتخاب کن و با من به زمین پرواز کن.",
  "Build": "ساختن",
  "Fly": "پرواز",
  "Land": "فرود",
@@ -1619,5 +1622,7 @@
  "a pet": "یک حیوان خانگی",
  "{0} of 3 · {1}": "{0} از ۳ · {1}",
  "fifty-six": "پنجاه و شش",
- "sixty-four": "شصت و چهار"
+ "sixty-four": "شصت و چهار",
+ "On my shelves": "در قفسه‌های من",
+ "Electronic": "الکترونیک"
 }
