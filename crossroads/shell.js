@@ -5,6 +5,7 @@
 // On top of that, the same for every site: the age switch (who's flying?), a short flight
 // between places, a flight map with Pip's ship where you are, and the credits.
 import { saucer } from './pip-help.js';
+import { WORDS } from './site-words.js';
 import { AGES, MATCH, marsTopic, siteView, topicFor, viewFor, viewLink, returnStop, ravenMap, ravenFlight, destination, stopPicture, sameBook } from './navigation.js';
 
 const FAMILY = 'https://malign.io/family.html';
@@ -132,7 +133,7 @@ themeButton.addEventListener('click', () => {
 });
 xmasButton.addEventListener('click', () => { keepXmas(!xmas); paint(saved() === 'cream'); });
 cls.add('has-shell');
-const names = el('span', { class: 'vn-names' }, [el('span', { class: 'vn-name' }, ['PIP the Bot LLM']), ' ', el('span', { class: 'vn-status' }, [where[0]])]);
+const names = el('span', { class: 'vn-names' }, [el('span', { class: 'vn-name', dir: 'ltr' }, ['PIP the Bot LLM']), ' ', el('span', { class: 'vn-status' }, [where[0]])]);
 const top = el('header', { class: 'vn-top' }, [el('div', { class: 'vn-bar tw:flex tw:items-center tw:justify-between tw:gap-3 tw:mx-auto' }, [
   el('a', { class: 'vn-brand', href: 'https://malign.io', title: 'To the crossroads' }, [el('img', { src: 'ring.svg', alt: '', width: '48', height: '48' }), names]),
   ages, compact, xmasButton, themeButton]),
@@ -801,3 +802,66 @@ creditsButton.addEventListener('click', () => {
   syncMotion();
   play();
 });
+
+// ---------- the visitor's language ----------
+// The shared menus (top bar, dock, age choice and the Explore drawer) follow the browser's language when the game
+// speaks it. Nothing is asked, kept or sent: the words come with the page, from site-words.js on this same site. Page text stays
+// in English. Composed labels are put together from translated parts, so a label the file lacks stays English.
+const SITE_LANGUAGES = ['de', 'nl', 'da', 'sv', 'cs', 'sk', 'pl', 'uk', 'ru', 'es', 'fr', 'it', 'pt', 'zh', 'ja', 'ar', 'he', 'vi', 'id', 'tr', 'el', 'ro', 'hu', 'fi', 'ko', 'hi', 'bn', 'sw', 'no', 'tl', 'th', 'fa', 'ur', 'ms'];
+const ALIASES = /** @type {Record<string, string>} */ ({ nb: 'no', nn: 'no', fil: 'tl', iw: 'he', in: 'id' });
+const visitorLanguage = (/** @type {readonly string[]} */ asked) => {
+  for (const tag of asked) {
+    const base = String(tag || '').toLowerCase().split('-')[0];
+    const code = ALIASES[base] || base;
+    if (code === 'en') return '';
+    if (SITE_LANGUAGES.includes(code)) return code;
+  }
+  return '';
+};
+const siteLanguage = visitorLanguage(navigator.languages?.length ? navigator.languages : [navigator.language]);
+/** @param {Record<string, string>} words @param {string} text @returns {string | undefined} */
+const sayIn = (words, text) => {
+  const key = text.replace(/'/g, '’');
+  if (words[key]) return words[key];
+  let m;
+  if ((m = /^(.+) ▾$/.exec(key))) { const name = sayIn(words, m[1]); return name && `${name} ▾`; }
+  if ((m = /^Switch view, currently (.+)$/.exec(key))) { const name = sayIn(words, m[1]); return name && `${words['Switch view']}: ${name}`; }
+  if ((m = /^Back to (.+)$/.exec(key))) { const name = sayIn(words, m[1]) || sayIn(words, m[1][0].toUpperCase() + m[1].slice(1)); return name && `${words.Back}: ${name}`; }
+  if ((m = /^([^,.]+), ([^.]+)\. (.+)$/.exec(key))) {
+    const parts = [m[1], m[2], m[3]].map((part) => sayIn(words, part));
+    return parts.every(Boolean) ? `${parts[0]}, ${parts[1]}. ${parts[2]}` : undefined;
+  }
+  if ((m = /^(\P{L}+) (\p{L}.*)$/u.exec(key))) { const name = sayIn(words, m[2]); return name && `${m[1]} ${name}`; }
+  return undefined;
+};
+/** @param {Record<string, string>} words @param {string} code */
+const translateShell = (words, code) => {
+  const roots = () => /** @type {HTMLElement[]} */ ([...document.querySelectorAll('.vn-skip, .vn-top, .vn-hud, .vn-view-scrim, .vn-crumbs')]);
+  const rtl = ['ar', 'he', 'fa', 'ur'].includes(code);
+  const pass = () => {
+    for (const root of roots()) {
+      if (root.lang !== code) { root.lang = code; root.dir = rtl ? 'rtl' : 'ltr'; }
+      const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+        const text = n.nodeValue || '', trimmed = text.trim();
+        const said = trimmed && /\p{L}/u.test(trimmed) ? sayIn(words, trimmed) : undefined;
+        if (said && said !== trimmed) n.nodeValue = text.replace(trimmed, said);
+      }
+      for (const node of [root, ...root.querySelectorAll('[aria-label], [title], [data-tip]')]) {
+        for (const name of ['aria-label', 'title', 'data-tip']) {
+          const value = node.getAttribute(name), said = value && sayIn(words, value);
+          if (said && said !== value) node.setAttribute(name, said);
+        }
+      }
+    }
+  };
+  pass();
+  // The shell changes some labels later (the age, the theme, the drawer's title): translate those as they change.
+  let queued = false;
+  new MutationObserver(() => {
+    if (queued) return;
+    queued = true;
+    queueMicrotask(() => { queued = false; pass(); });
+  }).observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['aria-label', 'title', 'data-tip'] });
+};
+if (siteLanguage && WORDS[siteLanguage]) translateShell(WORDS[siteLanguage], siteLanguage);
