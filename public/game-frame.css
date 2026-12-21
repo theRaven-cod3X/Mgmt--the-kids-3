@@ -180,3 +180,41 @@
 .scene-game .lm-phases { flex-wrap: wrap; }
 .scene-game .lm-phases li { overflow-wrap: normal; hyphens: none; }
 @media (max-width: 380px) { .scene-game .lm-phases li { padding-inline: .55em; } }
+
+/* ---------- The games shelf: the same names, faces and cards as the frame ---------- */
+#view .games-heading h1, .scene-feature .scene-card-title {
+  font-family: 'Pip Display', 'Fredoka', ui-rounded, sans-serif; font-weight: 600; letter-spacing: 0;
+}
+.scene-small .scene-card-title { font-family: 'Pip Round', Nunito, ui-rounded, sans-serif; font-weight: 800; }
+.scene-card { border-width: 2px; }
+
+/* Day: a cream shelf under the dark top bar, like the design canvas */
+:root[data-theme="day"] .games-sky {
+  color: #2B2052;
+  background: radial-gradient(ellipse at 38% 0, #EADFFB, transparent 65%), #FFF6E6;
+  border-bottom: 2px solid #E6D6B8;
+}
+:root[data-theme="day"] #view .games-heading h1 { color: #2B2052; }
+:root[data-theme="day"] .games-sky .game-links :is(a,button) { color: #2B2052; background: #FFFFFF; border: 2px solid #E6D6B8; }
+:root[data-theme="day"] .games-sky .game-links span:first-child { color: #1F8F66; }
+:root[data-theme="day"] .games-sky .scene-card {
+  color: #2B2052; background-color: #FFFFFF; border-color: #E6D6B8; box-shadow: 0 4px 0 #E6D6B8;
+}
+:root[data-theme="day"] .games-sky .scene-card-number { color: #8A4B00; }
+:root[data-theme="day"] .games-sky .scene-card:is(:hover,:focus-visible) { border-color: #F3B552; background-color: #FFF8EA; }
+:root[data-theme="day"] .games-sky .scene-card.is-done { border-color: #3DBE8B; }
+:root[data-theme="day"] .games-sky .scene-card.is-done .scene-card-number { color: #1F8F66; }
+:root[data-theme="day"] .games-sky .scene-small .scene-badge::after { background: #ffffff59; box-shadow: 0 -3px 0 #ffffff80; }
+:root[data-theme="day"] .games-sky .scene-feature {
+  background: radial-gradient(ellipse at var(--board-x, 78%) 130%, #B9E7D2, transparent 62%),
+              radial-gradient(circle at var(--board-x, 78%) 0, #E4D9FA, transparent 41%), linear-gradient(#DCEAFF, #F6E3F2);
+  border-color: #B7A6E8;
+}
+:root[data-theme="day"] .games-sky .scene-feature::before { opacity: .35; }
+:root[data-theme="day"] .games-sky .scene-feature .scene-card-title { color: #2B2052; }
+:root[data-theme="day"] .games-sky .scene-question { color: #4A4170; }
+:root[data-theme="day"] .games-sky .scene-go { box-shadow: 0 4px 0 #D99A2B; background: #FFCC73; color: #2B1600; }
+:root[data-theme="day"] #view .games-sky .scene-heading { color: #2B2052; }
+:root[data-theme="day"] .games-sky .scene-heading span { color: #5D5480; }
+:root[data-theme="day"] .games-sky .games-films :is(button,a) { color: #6A3FB5; }
+:root[data-theme="day"] .games-sky :is(button,a):focus-visible { outline-color: #6A3FB5; }
