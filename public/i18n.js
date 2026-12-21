@@ -2,6 +2,7 @@
 /** @type {Record<string, Record<string, string>>} each language's sentences, keyed by the English sentence */
 const WORDS = {
  "cs": {
+  "Make a code for a printed copy": "Vytvořit kód pro tištěný výtisk",
   "More links": "Další odkazy",
   "Guide": "Průvodce",
   "Senate": "Senát",
@@ -211,6 +212,11 @@ const WORDS = {
   "Book code": "Kód knihy",
   "Unlock book": "Odemknout knihu",
   "Checking the edition…": "Ověřuji vydání…",
+  "Open PDF": "Otevřít PDF",
+  "All editions": "Všechna vydání",
+  "Edition": "Vydání",
+  "Reload editions": "Znovu načíst vydání",
+  "The edition list is unavailable.": "Seznam vydání není dostupný.",
   "Download book": "Stáhnout knihu",
   "Request NFT mint": "Požádat o vytvoření NFT",
   "Use another code": "Použít jiný kód",
@@ -1445,6 +1451,7 @@ const WORDS = {
   "Children and future generations": "Děti a budoucí generace"
  },
  "sk": {
+  "Make a code for a printed copy": "Vytvoriť kód pre tlačený výtlačok",
   "More links": "Ďalšie odkazy",
   "Guide": "Sprievodca",
   "Senate": "Senát",
@@ -1654,6 +1661,11 @@ const WORDS = {
   "Book code": "Kód knihy",
   "Unlock book": "Odomknúť knihu",
   "Checking the edition…": "Overujem vydanie…",
+  "Open PDF": "Otvoriť PDF",
+  "All editions": "Všetky vydania",
+  "Edition": "Vydanie",
+  "Reload editions": "Znova načítať vydania",
+  "The edition list is unavailable.": "Zoznam vydaní nie je dostupný.",
   "Download book": "Stiahnuť knihu",
   "Request NFT mint": "Požiadať o vytvorenie NFT",
   "Use another code": "Použiť iný kód",
@@ -2888,6 +2900,7 @@ const WORDS = {
   "Children and future generations": "Deti a budúce generácie"
  },
  "pl": {
+  "Make a code for a printed copy": "Utwórz kod do egzemplarza drukowanego",
   "More links": "Więcej linków",
   "Guide": "Przewodnik",
   "Senate": "Senat",
@@ -3097,6 +3110,11 @@ const WORDS = {
   "Book code": "Kod książki",
   "Unlock book": "Odblokuj książkę",
   "Checking the edition…": "Trwa sprawdzanie wydania…",
+  "Open PDF": "Otwórz PDF",
+  "All editions": "Wszystkie wydania",
+  "Edition": "Wydanie",
+  "Reload editions": "Odśwież listę wydań",
+  "The edition list is unavailable.": "Lista wydań jest niedostępna.",
   "Download book": "Pobierz książkę",
   "Request NFT mint": "Poproś o utworzenie NFT",
   "Use another code": "Użyj innego kodu",
@@ -4331,6 +4349,7 @@ const WORDS = {
   "Children and future generations": "Dzieci i przyszłe pokolenia"
  },
  "uk": {
+  "Make a code for a printed copy": "Створити код для друкованого примірника",
   "More links": "Більше посилань",
   "Guide": "Путівник",
   "Senate": "Сенат",
@@ -4540,6 +4559,11 @@ const WORDS = {
   "Book code": "Код книжки",
   "Unlock book": "Відкрити доступ до книжки",
   "Checking the edition…": "Перевіряю видання…",
+  "Open PDF": "Відкрити PDF",
+  "All editions": "Усі видання",
+  "Edition": "Видання",
+  "Reload editions": "Оновити список видань",
+  "The edition list is unavailable.": "Список видань недоступний.",
   "Download book": "Завантажити книжку",
   "Request NFT mint": "Подати запит на створення NFT",
   "Use another code": "Ввести інший код",
@@ -5774,6 +5798,7 @@ const WORDS = {
   "Children and future generations": "Діти й майбутні покоління"
  },
  "ru": {
+  "Make a code for a printed copy": "Создать код для печатного экземпляра",
   "More links": "Ещё ссылки",
   "Guide": "Путеводитель",
   "Senate": "Сенат",
@@ -5983,6 +6008,11 @@ const WORDS = {
   "Book code": "Код книги",
   "Unlock book": "Открыть доступ к книге",
   "Checking the edition…": "Проверяю издание…",
+  "Open PDF": "Открыть PDF",
+  "All editions": "Все издания",
+  "Edition": "Издание",
+  "Reload editions": "Обновить список изданий",
+  "The edition list is unavailable.": "Список изданий недоступен.",
   "Download book": "Скачать книгу",
   "Request NFT mint": "Запросить выпуск NFT",
   "Use another code": "Ввести другой код",
@@ -7217,6 +7247,7 @@ const WORDS = {
   "Children and future generations": "Дети и будущие поколения"
  },
  "de": {
+  "Make a code for a printed copy": "Code für ein gedrucktes Exemplar erstellen",
   "More links": "Weitere Links",
   "Guide": "Leitfaden",
   "Senate": "Senat",
@@ -7426,6 +7457,11 @@ const WORDS = {
   "Book code": "Buchcode",
   "Unlock book": "Buch freischalten",
   "Checking the edition…": "Ausgabe wird geprüft…",
+  "Open PDF": "PDF öffnen",
+  "All editions": "Alle Ausgaben",
+  "Edition": "Ausgabe",
+  "Reload editions": "Ausgaben neu laden",
+  "The edition list is unavailable.": "Die Liste der Ausgaben ist nicht verfügbar.",
   "Download book": "Buch herunterladen",
   "Request NFT mint": "NFT-Prägung beantragen",
   "Use another code": "Anderen Code verwenden",
@@ -8660,6 +8696,7 @@ const WORDS = {
   "Children and future generations": "Kinder und künftige Generationen"
  },
  "nl": {
+  "Make a code for a printed copy": "Maak een code voor een gedrukt exemplaar",
   "More links": "Meer links",
   "Guide": "Gids",
   "Senate": "Senaat",
@@ -8869,6 +8906,11 @@ const WORDS = {
   "Book code": "Boekcode",
   "Unlock book": "Boek ontgrendelen",
   "Checking the edition…": "Editie wordt gecontroleerd…",
+  "Open PDF": "PDF openen",
+  "All editions": "Alle edities",
+  "Edition": "Editie",
+  "Reload editions": "Edities opnieuw laden",
+  "The edition list is unavailable.": "De lijst met edities is niet beschikbaar.",
   "Download book": "Boek downloaden",
   "Request NFT mint": "Vraag een nieuwe NFT aan",
   "Use another code": "Andere code gebruiken",
@@ -10103,6 +10145,7 @@ const WORDS = {
   "Children and future generations": "Kinderen en toekomstige generaties"
  },
  "da": {
+  "Make a code for a printed copy": "Lav en kode til et trykt eksemplar",
   "More links": "Flere links",
   "Guide": "Guide",
   "Senate": "Senat",
@@ -10312,6 +10355,11 @@ const WORDS = {
   "Book code": "Bogkode",
   "Unlock book": "Lås bogen op",
   "Checking the edition…": "Tjekker udgaven…",
+  "Open PDF": "Åbn PDF",
+  "All editions": "Alle udgaver",
+  "Edition": "Udgave",
+  "Reload editions": "Indlæs udgaver igen",
+  "The edition list is unavailable.": "Listen over udgaver er ikke tilgængelig.",
   "Download book": "Hent bogen",
   "Request NFT mint": "Anmod om at få udstedt en NFT",
   "Use another code": "Brug en anden kode",
@@ -11546,6 +11594,7 @@ const WORDS = {
   "Children and future generations": "Børn og fremtidige generationer"
  },
  "sv": {
+  "Make a code for a printed copy": "Skapa en kod för ett tryckt exemplar",
   "More links": "Fler länkar",
   "Guide": "Guide",
   "Senate": "Senat",
@@ -11755,6 +11804,11 @@ const WORDS = {
   "Book code": "Bokkod",
   "Unlock book": "Lås upp boken",
   "Checking the edition…": "Kontrollerar utgåvan…",
+  "Open PDF": "Öppna PDF",
+  "All editions": "Alla utgåvor",
+  "Edition": "Utgåva",
+  "Reload editions": "Ladda om utgåvorna",
+  "The edition list is unavailable.": "Listan över utgåvor är inte tillgänglig.",
   "Download book": "Ladda ner boken",
   "Request NFT mint": "Begär att en NFT skapas",
   "Use another code": "Använd en annan kod",
@@ -12989,6 +13043,7 @@ const WORDS = {
   "Children and future generations": "Barn och kommande generationer"
  },
  "es": {
+  "Make a code for a printed copy": "Crear un código para un ejemplar impreso",
   "More links": "Más enlaces",
   "Guide": "Guía",
   "Senate": "Senado",
@@ -13198,6 +13253,11 @@ const WORDS = {
   "Book code": "Código del libro",
   "Unlock book": "Desbloquear el libro",
   "Checking the edition…": "Comprobando la edición…",
+  "Open PDF": "Abrir PDF",
+  "All editions": "Todas las ediciones",
+  "Edition": "Edición",
+  "Reload editions": "Volver a cargar las ediciones",
+  "The edition list is unavailable.": "La lista de ediciones no está disponible.",
   "Download book": "Descargar el libro",
   "Request NFT mint": "Solicitar la acuñación de un NFT",
   "Use another code": "Usar otro código",
@@ -14432,6 +14492,7 @@ const WORDS = {
   "Children and future generations": "Infancia y generaciones futuras"
  },
  "fr": {
+  "Make a code for a printed copy": "Créer un code pour un exemplaire imprimé",
   "More links": "Plus de liens",
   "Guide": "Guide",
   "Senate": "Sénat",
@@ -14641,6 +14702,11 @@ const WORDS = {
   "Book code": "Code du livre",
   "Unlock book": "Débloquer le livre",
   "Checking the edition…": "Vérification de l’édition…",
+  "Open PDF": "Ouvrir le PDF",
+  "All editions": "Toutes les éditions",
+  "Edition": "Édition",
+  "Reload editions": "Recharger les éditions",
+  "The edition list is unavailable.": "La liste des éditions est indisponible.",
   "Download book": "Télécharger le livre",
   "Request NFT mint": "Demander la création d’un NFT",
   "Use another code": "Utiliser un autre code",
@@ -15875,6 +15941,7 @@ const WORDS = {
   "Children and future generations": "Enfants et générations futures"
  },
  "it": {
+  "Make a code for a printed copy": "Crea un codice per una copia stampata",
   "More links": "Altri link",
   "Guide": "Guida",
   "Senate": "Senato",
@@ -16084,6 +16151,11 @@ const WORDS = {
   "Book code": "Codice del libro",
   "Unlock book": "Sblocca il libro",
   "Checking the edition…": "Verifica dell’edizione…",
+  "Open PDF": "Apri PDF",
+  "All editions": "Tutte le edizioni",
+  "Edition": "Edizione",
+  "Reload editions": "Ricarica le edizioni",
+  "The edition list is unavailable.": "L’elenco delle edizioni non è disponibile.",
   "Download book": "Scarica il libro",
   "Request NFT mint": "Richiedi la creazione di un NFT",
   "Use another code": "Usa un altro codice",
@@ -17318,6 +17390,7 @@ const WORDS = {
   "Children and future generations": "Infanzia e generazioni future"
  },
  "pt": {
+  "Make a code for a printed copy": "Criar um código para um exemplar impresso",
   "More links": "Mais links",
   "Guide": "Guia",
   "Senate": "Senado",
@@ -17527,6 +17600,11 @@ const WORDS = {
   "Book code": "Código do livro",
   "Unlock book": "Desbloquear o livro",
   "Checking the edition…": "Verificando a edição…",
+  "Open PDF": "Abrir PDF",
+  "All editions": "Todas as edições",
+  "Edition": "Edição",
+  "Reload editions": "Recarregar edições",
+  "The edition list is unavailable.": "A lista de edições não está disponível.",
   "Download book": "Baixar o livro",
   "Request NFT mint": "Solicitar a criação de um NFT",
   "Use another code": "Usar outro código",
@@ -18761,6 +18839,7 @@ const WORDS = {
   "Children and future generations": "Crianças e gerações futuras"
  },
  "zh": {
+  "Make a code for a printed copy": "为印刷本生成代码",
   "More links": "更多链接",
   "Guide": "指南",
   "Senate": "参议院",
@@ -18970,6 +19049,11 @@ const WORDS = {
   "Book code": "图书代码",
   "Unlock book": "解锁图书",
   "Checking the edition…": "正在核对版本…",
+  "Open PDF": "打开 PDF",
+  "All editions": "所有版本",
+  "Edition": "版本",
+  "Reload editions": "重新加载版本列表",
+  "The edition list is unavailable.": "版本列表暂时不可用。",
   "Download book": "下载图书",
   "Request NFT mint": "申请铸造 NFT",
   "Use another code": "使用其他代码",
@@ -20204,6 +20288,7 @@ const WORDS = {
   "Children and future generations": "儿童与未来世代"
  },
  "ja": {
+  "Make a code for a printed copy": "印刷版のコードを作る",
   "More links": "その他のリンク",
   "Guide": "ガイド",
   "Senate": "上院",
@@ -20413,6 +20498,11 @@ const WORDS = {
   "Book code": "本のコード",
   "Unlock book": "本のロックを解除",
   "Checking the edition…": "版を確認中…",
+  "Open PDF": "PDFを開く",
+  "All editions": "すべての版",
+  "Edition": "版",
+  "Reload editions": "版の一覧を再読み込み",
+  "The edition list is unavailable.": "版の一覧を表示できません。",
   "Download book": "本をダウンロード",
   "Request NFT mint": "NFTの発行を申請",
   "Use another code": "別のコードを使う",
@@ -21647,6 +21737,7 @@ const WORDS = {
   "Children and future generations": "子どもと未来の世代"
  },
  "ar": {
+  "Make a code for a printed copy": "أنشئ رمزًا لنسخة مطبوعة",
   "More links": "روابط أخرى",
   "Guide": "الدليل",
   "Senate": "مجلس الشيوخ",
@@ -21856,6 +21947,11 @@ const WORDS = {
   "Book code": "رمز الكتاب",
   "Unlock book": "فتح الكتاب",
   "Checking the edition…": "جارٍ التحقّق من الطبعة…",
+  "Open PDF": "فتح ملف PDF",
+  "All editions": "جميع الطبعات",
+  "Edition": "الطبعة",
+  "Reload editions": "إعادة تحميل الطبعات",
+  "The edition list is unavailable.": "قائمة الطبعات غير متاحة.",
   "Download book": "تنزيل الكتاب",
   "Request NFT mint": "طلب سكّ رمز NFT",
   "Use another code": "استخدام رمز آخر",
@@ -23090,6 +23186,7 @@ const WORDS = {
   "Children and future generations": "الأطفال والأجيال القادمة"
  },
  "he": {
+  "Make a code for a printed copy": "צור קוד לעותק מודפס",
   "More links": "קישורים נוספים",
   "Guide": "מדריך",
   "Senate": "סנאט",
@@ -23299,6 +23396,11 @@ const WORDS = {
   "Book code": "קוד הספר",
   "Unlock book": "פתיחת הספר",
   "Checking the edition…": "בדיקת המהדורה…",
+  "Open PDF": "פתיחת PDF",
+  "All editions": "כל המהדורות",
+  "Edition": "מהדורה",
+  "Reload editions": "טעינה מחדש של המהדורות",
+  "The edition list is unavailable.": "רשימת המהדורות אינה זמינה.",
   "Download book": "הורדת הספר",
   "Request NFT mint": "בקשה להנפקת NFT",
   "Use another code": "שימוש בקוד אחר",
@@ -24533,6 +24635,7 @@ const WORDS = {
   "Children and future generations": "ילדים והדורות הבאים"
  },
  "vi": {
+  "Make a code for a printed copy": "Tạo mã cho bản in",
   "More links": "Thêm liên kết",
   "Guide": "Hướng dẫn",
   "Senate": "Thượng viện",
@@ -24742,6 +24845,11 @@ const WORDS = {
   "Book code": "Mã sách",
   "Unlock book": "Mở khóa sách",
   "Checking the edition…": "Đang kiểm tra ấn bản…",
+  "Open PDF": "Mở PDF",
+  "All editions": "Tất cả ấn bản",
+  "Edition": "Ấn bản",
+  "Reload editions": "Tải lại danh sách ấn bản",
+  "The edition list is unavailable.": "Danh sách ấn bản hiện không khả dụng.",
   "Download book": "Tải sách xuống",
   "Request NFT mint": "Yêu cầu đúc NFT",
   "Use another code": "Dùng mã khác",
@@ -25976,6 +26084,7 @@ const WORDS = {
   "Children and future generations": "Trẻ em và các thế hệ tương lai"
  },
  "id": {
+  "Make a code for a printed copy": "Buat kode untuk salinan cetak",
   "More links": "Tautan lain",
   "Guide": "Panduan",
   "Senate": "Senat",
@@ -26185,6 +26294,11 @@ const WORDS = {
   "Book code": "Kode buku",
   "Unlock book": "Buka kunci buku",
   "Checking the edition…": "Memeriksa edisi…",
+  "Open PDF": "Buka PDF",
+  "All editions": "Semua edisi",
+  "Edition": "Edisi",
+  "Reload editions": "Muat ulang edisi",
+  "The edition list is unavailable.": "Daftar edisi tidak tersedia.",
   "Download book": "Unduh buku",
   "Request NFT mint": "Ajukan pencetakan NFT",
   "Use another code": "Gunakan kode lain",
@@ -27419,6 +27533,7 @@ const WORDS = {
   "Children and future generations": "Anak-anak dan generasi mendatang"
  },
  "tr": {
+  "Make a code for a printed copy": "Basılı kopya için kod oluştur",
   "More links": "Diğer bağlantılar",
   "Guide": "Rehber",
   "Senate": "Senato",
@@ -27628,6 +27743,11 @@ const WORDS = {
   "Book code": "Kitap kodu",
   "Unlock book": "Kitabın kilidini aç",
   "Checking the edition…": "Baskı kontrol ediliyor…",
+  "Open PDF": "PDF’yi aç",
+  "All editions": "Tüm baskılar",
+  "Edition": "Baskı",
+  "Reload editions": "Baskıları yeniden yükle",
+  "The edition list is unavailable.": "Baskı listesine ulaşılamıyor.",
   "Download book": "Kitabı indir",
   "Request NFT mint": "NFT basımı talep et",
   "Use another code": "Başka bir kod kullan",
@@ -28862,6 +28982,7 @@ const WORDS = {
   "Children and future generations": "Çocuklar ve gelecek kuşaklar"
  },
  "el": {
+  "Make a code for a printed copy": "Δημιουργία κωδικού για έντυπο αντίτυπο",
   "More links": "Περισσότεροι σύνδεσμοι",
   "Guide": "Οδηγός",
   "Senate": "Γερουσία",
@@ -29071,6 +29192,11 @@ const WORDS = {
   "Book code": "Κωδικός βιβλίου",
   "Unlock book": "Ξεκλείδωμα βιβλίου",
   "Checking the edition…": "Έλεγχος έκδοσης…",
+  "Open PDF": "Άνοιγμα PDF",
+  "All editions": "Όλες οι εκδόσεις",
+  "Edition": "Έκδοση",
+  "Reload editions": "Επαναφόρτωση εκδόσεων",
+  "The edition list is unavailable.": "Η λίστα εκδόσεων δεν είναι διαθέσιμη.",
   "Download book": "Λήψη βιβλίου",
   "Request NFT mint": "Αίτημα δημιουργίας NFT",
   "Use another code": "Χρήση άλλου κωδικού",
@@ -30305,6 +30431,7 @@ const WORDS = {
   "Children and future generations": "Παιδιά και μελλοντικές γενιές"
  },
  "ro": {
+  "Make a code for a printed copy": "Creează un cod pentru un exemplar tipărit",
   "More links": "Mai multe linkuri",
   "Guide": "Ghid",
   "Senate": "Senat",
@@ -30514,6 +30641,11 @@ const WORDS = {
   "Book code": "Codul cărții",
   "Unlock book": "Deblochează cartea",
   "Checking the edition…": "Se verifică ediția…",
+  "Open PDF": "Deschide PDF-ul",
+  "All editions": "Toate edițiile",
+  "Edition": "Ediție",
+  "Reload editions": "Reîncarcă edițiile",
+  "The edition list is unavailable.": "Lista edițiilor nu este disponibilă.",
   "Download book": "Descarcă cartea",
   "Request NFT mint": "Solicită emiterea unui NFT",
   "Use another code": "Folosește alt cod",
@@ -31748,6 +31880,7 @@ const WORDS = {
   "Children and future generations": "Copii și generațiile viitoare"
  },
  "hu": {
+  "Make a code for a printed copy": "Kód készítése nyomtatott példányhoz",
   "More links": "További linkek",
   "Guide": "Útmutató",
   "Senate": "Szenátus",
@@ -31957,6 +32090,11 @@ const WORDS = {
   "Book code": "A könyv kódja",
   "Unlock book": "Könyv feloldása",
   "Checking the edition…": "A kiadás ellenőrzése…",
+  "Open PDF": "PDF megnyitása",
+  "All editions": "Összes kiadás",
+  "Edition": "Kiadás",
+  "Reload editions": "Kiadások újratöltése",
+  "The edition list is unavailable.": "A kiadások listája nem érhető el.",
   "Download book": "Könyv letöltése",
   "Request NFT mint": "NFT létrehozásának kérése",
   "Use another code": "Másik kód használata",
@@ -33191,6 +33329,7 @@ const WORDS = {
   "Children and future generations": "Gyermekek és jövő nemzedékek"
  },
  "fi": {
+  "Make a code for a printed copy": "Luo koodi painetulle kappaleelle",
   "More links": "Lisää linkkejä",
   "Guide": "Opas",
   "Senate": "Senaatti",
@@ -33400,6 +33539,11 @@ const WORDS = {
   "Book code": "Kirjan koodi",
   "Unlock book": "Avaa kirjan lukitus",
   "Checking the edition…": "Tarkistetaan painosta…",
+  "Open PDF": "Avaa PDF",
+  "All editions": "Kaikki painokset",
+  "Edition": "Painos",
+  "Reload editions": "Lataa painokset uudelleen",
+  "The edition list is unavailable.": "Painosluettelo ei ole saatavilla.",
   "Download book": "Lataa kirja",
   "Request NFT mint": "Pyydä NFT-tunnisteen luomista",
   "Use another code": "Käytä toista koodia",
@@ -34634,6 +34778,7 @@ const WORDS = {
   "Children and future generations": "Lapset ja tulevat sukupolvet"
  },
  "ko": {
+  "Make a code for a printed copy": "인쇄본용 코드 만들기",
   "More links": "더 많은 링크",
   "Guide": "안내서",
   "Senate": "상원",
@@ -34843,6 +34988,11 @@ const WORDS = {
   "Book code": "책 코드",
   "Unlock book": "책 잠금 해제",
   "Checking the edition…": "판본 확인 중…",
+  "Open PDF": "PDF 열기",
+  "All editions": "모든 판본",
+  "Edition": "판본",
+  "Reload editions": "판본 목록 새로고침",
+  "The edition list is unavailable.": "판본 목록을 불러올 수 없습니다.",
   "Download book": "책 다운로드",
   "Request NFT mint": "NFT 발행 신청",
   "Use another code": "다른 코드 사용",
@@ -36077,6 +36227,7 @@ const WORDS = {
   "Children and future generations": "아이들과 미래 세대"
  },
  "hi": {
+  "Make a code for a printed copy": "छपी हुई प्रति के लिए कोड बनाएँ",
   "More links": "और लिंक",
   "Guide": "मार्गदर्शिका",
   "Senate": "सीनेट",
@@ -36286,6 +36437,11 @@ const WORDS = {
   "Book code": "किताब का कोड",
   "Unlock book": "किताब खोलें",
   "Checking the edition…": "संस्करण जाँचा जा रहा है…",
+  "Open PDF": "PDF खोलें",
+  "All editions": "सभी संस्करण",
+  "Edition": "संस्करण",
+  "Reload editions": "संस्करणों की सूची फिर लोड करें",
+  "The edition list is unavailable.": "संस्करणों की सूची उपलब्ध नहीं है।",
   "Download book": "किताब डाउनलोड करें",
   "Request NFT mint": "NFT मिंट करने का अनुरोध करें",
   "Use another code": "दूसरा कोड इस्तेमाल करें",
@@ -37520,6 +37676,7 @@ const WORDS = {
   "Children and future generations": "बच्चे और भावी पीढ़ियाँ"
  },
  "bn": {
+  "Make a code for a printed copy": "ছাপা কপির জন্য কোড তৈরি করুন",
   "More links": "আরও লিংক",
   "Guide": "নির্দেশিকা",
   "Senate": "সিনেট",
@@ -37729,6 +37886,11 @@ const WORDS = {
   "Book code": "বইয়ের কোড",
   "Unlock book": "বই খুলুন",
   "Checking the edition…": "সংস্করণ যাচাই করা হচ্ছে…",
+  "Open PDF": "PDF খুলুন",
+  "All editions": "সব সংস্করণ",
+  "Edition": "সংস্করণ",
+  "Reload editions": "সংস্করণগুলো আবার লোড করুন",
+  "The edition list is unavailable.": "সংস্করণের তালিকা পাওয়া যাচ্ছে না।",
   "Download book": "বই ডাউনলোড করুন",
   "Request NFT mint": "NFT মিন্ট করার অনুরোধ করুন",
   "Use another code": "অন্য কোড ব্যবহার করুন",
@@ -38963,6 +39125,7 @@ const WORDS = {
   "Children and future generations": "শিশু ও ভবিষ্যৎ প্রজন্ম"
  },
  "sw": {
+  "Make a code for a printed copy": "Tengeneza msimbo kwa nakala iliyochapishwa",
   "More links": "Viungo zaidi",
   "Guide": "Mwongozo",
   "Senate": "Seneti",
@@ -39172,6 +39335,11 @@ const WORDS = {
   "Book code": "Msimbo wa kitabu",
   "Unlock book": "Fungua kitabu",
   "Checking the edition…": "Toleo linakaguliwa…",
+  "Open PDF": "Fungua PDF",
+  "All editions": "Matoleo yote",
+  "Edition": "Toleo",
+  "Reload editions": "Pakia matoleo tena",
+  "The edition list is unavailable.": "Orodha ya matoleo haipatikani.",
   "Download book": "Pakua kitabu",
   "Request NFT mint": "Omba NFT itengenezwe",
   "Use another code": "Tumia msimbo mwingine",
@@ -40406,6 +40574,7 @@ const WORDS = {
   "Children and future generations": "Watoto na vizazi vijavyo"
  },
  "no": {
+  "Make a code for a printed copy": "Lag en kode for et trykt eksemplar",
   "More links": "Flere lenker",
   "Guide": "Guide",
   "Senate": "Senat",
@@ -40615,6 +40784,11 @@ const WORDS = {
   "Book code": "Bokkode",
   "Unlock book": "Lås opp boken",
   "Checking the edition…": "Sjekker utgaven…",
+  "Open PDF": "Åpne PDF",
+  "All editions": "Alle utgaver",
+  "Edition": "Utgave",
+  "Reload editions": "Last inn utgavene på nytt",
+  "The edition list is unavailable.": "Listen over utgaver er ikke tilgjengelig.",
   "Download book": "Last ned boken",
   "Request NFT mint": "Be om å få utstedt en NFT",
   "Use another code": "Bruk en annen kode",
@@ -41849,6 +42023,7 @@ const WORDS = {
   "Children and future generations": "Barn og fremtidige generasjoner"
  },
  "tl": {
+  "Make a code for a printed copy": "Gumawa ng code para sa nakalimbag na kopya",
   "More links": "Iba pang link",
   "Guide": "Gabay",
   "Senate": "Senado",
@@ -42058,6 +42233,11 @@ const WORDS = {
   "Book code": "Code ng aklat",
   "Unlock book": "I-unlock ang aklat",
   "Checking the edition…": "Sinusuri ang edisyon…",
+  "Open PDF": "Buksan ang PDF",
+  "All editions": "Lahat ng edisyon",
+  "Edition": "Edisyon",
+  "Reload editions": "I-load muli ang mga edisyon",
+  "The edition list is unavailable.": "Hindi available ang listahan ng mga edisyon.",
   "Download book": "I-download ang aklat",
   "Request NFT mint": "Humiling ng pag-mint ng NFT",
   "Use another code": "Gumamit ng ibang code",
@@ -43292,6 +43472,7 @@ const WORDS = {
   "Children and future generations": "Mga bata at susunod na henerasyon"
  },
  "th": {
+  "Make a code for a printed copy": "สร้างรหัสสำหรับฉบับพิมพ์",
   "More links": "ลิงก์เพิ่มเติม",
   "Guide": "คู่มือ",
   "Senate": "วุฒิสภา",
@@ -43501,6 +43682,11 @@ const WORDS = {
   "Book code": "รหัสหนังสือ",
   "Unlock book": "ปลดล็อกหนังสือ",
   "Checking the edition…": "กำลังตรวจสอบฉบับ…",
+  "Open PDF": "เปิด PDF",
+  "All editions": "ทุกฉบับ",
+  "Edition": "ฉบับ",
+  "Reload editions": "โหลดรายการฉบับอีกครั้ง",
+  "The edition list is unavailable.": "ไม่สามารถแสดงรายการฉบับได้",
   "Download book": "ดาวน์โหลดหนังสือ",
   "Request NFT mint": "ขอสร้าง NFT",
   "Use another code": "ใช้รหัสอื่น",
@@ -44735,6 +44921,7 @@ const WORDS = {
   "Children and future generations": "เด็กและคนรุ่นต่อไป"
  },
  "fa": {
+  "Make a code for a printed copy": "ساخت کد برای نسخهٔ چاپی",
   "More links": "پیوندهای بیشتر",
   "Guide": "راهنما",
   "Senate": "مجلس سنا",
@@ -44944,6 +45131,11 @@ const WORDS = {
   "Book code": "کد کتاب",
   "Unlock book": "باز کردن قفل کتاب",
   "Checking the edition…": "در حال بررسی نسخه…",
+  "Open PDF": "باز کردن PDF",
+  "All editions": "همهٔ ویرایش‌ها",
+  "Edition": "ویرایش",
+  "Reload editions": "بارگیری دوبارهٔ ویرایش‌ها",
+  "The edition list is unavailable.": "فهرست ویرایش‌ها در دسترس نیست.",
   "Download book": "دانلود کتاب",
   "Request NFT mint": "درخواست ضرب NFT",
   "Use another code": "استفاده از کدی دیگر",
@@ -46178,6 +46370,7 @@ const WORDS = {
   "Children and future generations": "کودکان و نسل‌های آینده"
  },
  "ur": {
+  "Make a code for a printed copy": "چھپی ہوئی کاپی کے لیے کوڈ بنائیں",
   "More links": "مزید روابط",
   "Guide": "رہنما",
   "Senate": "سینیٹ",
@@ -46387,6 +46580,11 @@ const WORDS = {
   "Book code": "کتاب کا کوڈ",
   "Unlock book": "کتاب کھولیں",
   "Checking the edition…": "ایڈیشن کی جانچ ہو رہی ہے…",
+  "Open PDF": "PDF کھولیں",
+  "All editions": "تمام ایڈیشن",
+  "Edition": "ایڈیشن",
+  "Reload editions": "ایڈیشن دوبارہ لوڈ کریں",
+  "The edition list is unavailable.": "ایڈیشن کی فہرست دستیاب نہیں ہے۔",
   "Download book": "کتاب ڈاؤن لوڈ کریں",
   "Request NFT mint": "NFT کے اجرا کی درخواست کریں",
   "Use another code": "دوسرا کوڈ استعمال کریں",
@@ -47621,6 +47819,7 @@ const WORDS = {
   "Children and future generations": "بچے اور آنے والی نسلیں"
  },
  "ms": {
+  "Make a code for a printed copy": "Buat kod untuk naskhah bercetak",
   "More links": "Lagi pautan",
   "Guide": "Panduan",
   "Senate": "Senat",
@@ -47830,6 +48029,11 @@ const WORDS = {
   "Book code": "Kod buku",
   "Unlock book": "Buka kunci buku",
   "Checking the edition…": "Menyemak edisi…",
+  "Open PDF": "Buka PDF",
+  "All editions": "Semua edisi",
+  "Edition": "Edisi",
+  "Reload editions": "Muat semula senarai edisi",
+  "The edition list is unavailable.": "Senarai edisi tidak tersedia.",
   "Download book": "Muat turun buku",
   "Request NFT mint": "Mohon penempaan NFT",
   "Use another code": "Gunakan kod lain",

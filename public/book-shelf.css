@@ -60,7 +60,8 @@
 #books .reader-inputs { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 6px 18px; align-items: center; }
 .reader-inputs label { font-weight: 800; }
 #read-book, #read-pass { width: 100%; min-width: 0; }
-#books #read-book { text-overflow: ellipsis; }
+/* WebKit can count a long option as overflow across the whole shelf. */
+#books #read-book { text-overflow: ellipsis; contain: layout; }
 .reader-clue { grid-column: 1/-1; margin-block: 5px 8px; padding: 12px 16px; border-inline-start: 4px solid var(--sea); background: var(--marble); border-radius: 4px 12px 12px 4px; }
 .reader-signs { display: flex; flex-wrap: wrap; gap: 14px; grid-column: 1/-1; justify-content: center; padding: 2px 0 10px; }
 #books .reader-signs button { flex: 1 1 45px; font-size: 1.7rem; max-width: 95px; }
@@ -132,4 +133,31 @@
 @media (forced-colors:active) {
   #books .reader-cover[aria-pressed=true] { border: 4px double Highlight; }
   #books .reader-math { color: ButtonText; }
+}
+
+/* Keep the free DAO book links ahead of the optional invitation and edition history. */
+#books #dao { align-items: stretch; }
+#books #dao .dao-pdf { gap: 8px; }
+#books #dao .dao-pdf .btn { flex: 1 1 175px; min-height: 48px; }
+#books #dao .dao-format { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; font-size: .92em; font-weight: 700; color: var(--sea-deep); }
+#books #dao :is(.dao-format,.editions a) > * { min-width: 0; max-width: 100%; }
+#books #dao time { font-variant-numeric: tabular-nums; }
+#books #dao :is(summary, a, button) { scroll-margin-block: 12px; }
+#books #dao #dao-book-status:empty { display: none; }
+#books #dao #dao-book-status.bad { color: var(--ink); border-inline-start: 4px solid var(--gold); padding-inline-start: 10px; }
+#books #dao details { border-block: 2px solid var(--line); }
+#books #dao summary { min-height: 48px; padding-block: 12px; }
+#books #dao summary:focus-visible { outline: 3px solid var(--sea); outline-offset: 3px; }
+#books #dao .editions { padding: 0; list-style: none; margin-block: 0 16px; gap: 18px; }
+#books #dao .editions a { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; min-height: 48px; padding: 8px 10px; background: var(--sand); border-radius: 10px; color: var(--sea-deep); font-weight: 800; text-decoration: none; }
+#books #dao .editions a strong { color: var(--sea); text-decoration: underline; text-underline-offset: .16em; margin-inline-start: auto; }
+#books #dao .editions p { margin-block-start: 8px; }
+#books #dao .dao-notice { text-wrap: pretty; }
+#books #dao .dao-invitation { border-block-start: 2px solid var(--line); padding-block-start: 4px; }
+#books #dao .dao-invitation p { font-size: .95em; }
+@media (max-width: 540px) {
+  #books #dao .editions a strong { flex-basis: 100%; }
+}
+@media (min-width: 720px) {
+  #books #dao .dao-pdf .btn { flex: 0 1 auto; }
 }
