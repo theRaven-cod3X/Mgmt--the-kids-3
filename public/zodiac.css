@@ -128,3 +128,29 @@
 @media (forced-colors: active) {
   .z-game, .z-card, .z-mark, .z-game :is(button,input,select) { border: 2px solid ButtonText; }
 }
+/* Short landscape phones: the illustration and the result on one side, the question, the three
+   answers and the feedback on the other, so the answers come before decoration. Close stays in its
+   corner; larger text keeps the dialog's own scroll as a fallback. */
+@media (orientation: landscape) and (min-width: 520px) and (max-height: 500px) {
+  .z-game {
+    width: min(96vw, 780px); max-height: 96dvh; padding: 10px 16px 12px; display: grid; grid-auto-flow: row dense;
+    grid-template-columns: minmax(0,.8fr) minmax(0,1.2fr); column-gap: 18px; align-items: center; align-content: safe center;
+  }
+  .z-game > :is(.z-sky, .z-title) { grid-column: 1; }
+  .z-game > .z-sky { width: min(100% - 40px, 210px); height: 92px; }
+  .z-game > .z-sky > .z-icon { font-size: 16px; }
+  .z-game .z-pip { width: 42px; }
+  .z-game > .z-title { font-size: 1.3em; margin: 4px auto; }
+  .z-game > .z-panel { grid-column: 2; grid-row: 1 / span 2; }
+  .z-game :is(.z-intro, .z-prompt, .z-question) { margin-block: 4px 6px; }
+  .z-fields { margin: 8px 0; }
+  .z-choices { margin-block: 6px; }
+  .z-revealed > .z-panel { display: contents; }
+  .z-revealed :is(.z-result, .z-wear, .z-private, .z-restart, .z-done) { grid-column: 1; }
+  .z-revealed .z-wear { width: 100%; }
+  .z-revealed .z-result { margin: 4px 0; gap: 2px; }
+  .z-revealed .z-result .z-mark { font-size: 28px; padding: 2px 12px; }
+  .z-revealed .z-name { font-size: 1.15em; }
+  .z-revealed .z-challenge { grid-column: 2; grid-row: 1 / span 8; margin: 0; border-block: 0; padding: 0; align-self: center; }
+  .z-revealed :is(.z-restart, .z-done) { justify-self: center; }
+}
