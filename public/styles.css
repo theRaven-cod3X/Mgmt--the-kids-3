@@ -837,6 +837,23 @@ body.night .page > .top { background: var(--night); }
 .advisory .ballot-counts { display: flex; gap: .5em; flex-wrap: wrap; }
 .advisory .ballot-counts span { padding: .45em .7em; border-radius: 12px; background: var(--sand); font-weight: 800; }
 .advisory .btn:disabled { opacity: .6; cursor: default; }
+.advisory :is(.ballot-head, .ballot-main) { display: flex; flex-direction: column; align-items: stretch; gap: .75em; }
+.advisory .ballot-problem { display: flex; flex-wrap: wrap; align-items: center; gap: .4em .9em; }
+.advisory .ballot-problem > .ballot-note { flex: 1 1 15em; }
+.advisory :is(.ballot-head, .ballot-main):empty { display: none; }
+.advisory :is(.ballot-file, .ballot-count) > .btn { align-self: flex-start; }
+.advisory .ballot-problem { padding: .45em .75em; border: 2px solid var(--line); border-inline-start: 5px solid var(--red); border-radius: 12px; background: var(--paper); }
+.advisory .ballot-note { font-weight: 700; line-height: 1.45; }
+.advisory .ballot-deadline time { font-weight: 700; }
+.advisory :is(.btn, .ballot-counts, .ballot-note) { scroll-margin-block: 10px; }
+.advisory .ballot-problem { scroll-margin-block: 0; }
+@media (max-height: 480px) {
+  .advisory .ballot-problem { padding-block: .3em; row-gap: .3em; }
+  .advisory .ballot-problem > .ballot-note { line-height: 1.2; }
+  .advisory .ballot-problem > .btn { padding-block: .35em; line-height: 1.2; }
+}
+.advisory [aria-disabled="true"] { opacity: .6; cursor: progress; }
+.advisory [tabindex="-1"]:focus { outline: none; }
 .dao-address { font: 700 .88em/1.5 ui-monospace, monospace; background: var(--sand); padding: .55em .75em; border-radius: 10px; text-align: left; }
 .dao-facts, .dao-names legend { font-weight: 800; }
 .dao-names { border: 0; padding: 0; margin: 0; min-inline-size: 0; }

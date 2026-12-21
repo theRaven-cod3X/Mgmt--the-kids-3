@@ -240,3 +240,13 @@ Contracts panel read one block of the contracts, read-only, and warn when the Ch
 MetaMask Cosmos Snap (0.1.21) signs Amino and Direct but overwrites `chain_id` in ADR-036 documents, so it cannot sign
 our plain-message proofs. Open: MetaMask for transactions (the Snap, or `cosmos/evm` on our own chain), the senators'
 pages (another thread), Firebase, and an outside audit before anything is worth money.
+
+## 21 December 2026: advisory ballot recovery (A1, A2)
+
+Private coordination tickets #1/#2 (Antigravity backend, Codex review). `public/ballot-view.js` now keeps the question,
+round, "Vote recorded", privacy line and the review deadline (closing + 30 days, UTC) in place on every failure. A failed
+public count reads only `results` again ("Check public count again"); 404 and early counts say no count is published;
+an invalid or mismatched count withholds totals. A failed file reads only `proof` again ("Retry download"). A lost
+cast reply offers only "Check vote status". Errors are `role=alert` next to their own retry, which is never moved, so
+focus stays; focus the player moved elsewhere is left alone. `countEvidence` and `reviewEnds` are view-local stand-ins
+for the shared helpers Antigravity owns: replace them when `public/pilot-data.js` exports them. No push or deploy.
