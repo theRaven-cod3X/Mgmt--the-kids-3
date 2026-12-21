@@ -30,11 +30,12 @@ test('all translated prompts lead to prepared answers and another question', () 
   assert.equal(SHAPES.chat({ reply: 'Hi', next: 'https://example.invalid' }), false);
 });
 
-function voice({ plan = { match: 'other', next: 'life' }, safe = true, moderation = { flagged: false } } = {}) {
+function voice({ plan = { match: 'other', next: 'life' }, safe = true, moderation = { flagged: false }, onCall } = {}) {
   const calls = [];
   const fetchImpl = async (url, init) => {
     const body = JSON.parse(init.body);
     calls.push(body);
+    onCall?.(calls.length, init.signal);
     if (url.endsWith('moderations')) return Response.json({ results: [moderation] });
     const output = body.model === 'reviewer' ? JSON.stringify({ safe, correct: true, reason: 'checked' })
       : body.model === 'memory' ? JSON.stringify(plan) : 'I am on my way to Earth!';
@@ -71,6 +72,23 @@ test('direct API requests need an adult declaration and cannot come from youth o
   }
   assert.deepEqual(saved, [], 'free questions never cause runtime writes');
   assert.deepEqual(calls, [], 'an exact question has no paid calls');
+});
+
+test('Pip stops after cancellation, even when a provider returns a late success', async () => {
+  const messages = [{ from: 'you', text: 'How do I draw a board?' }];
+  for (const stage of [1, 2, 4, 5]) {
+    const turn = new AbortController();
+    let allowances = 0;
+    const active = [];
+    const { chat, calls } = voice({ onCall(n, signal) {
+      active.push(signal);
+      if (n === stage) turn.abort();
+    } });
+    await assert.rejects(chat({ messages, language: 'en', pipName: 'Pip', budget: () => { allowances++; return true; } }, turn.signal), { name: 'AbortError' });
+    assert.equal(calls.length, stage);
+    assert.ok(active.every(signal => signal.aborted));
+    assert.equal(allowances, stage === 1 ? 0 : stage === 5 ? 2 : 1);
+  }
 });
 
 test('three roles use the shared budget, never save a transcript and only suggest public questions', async t => {

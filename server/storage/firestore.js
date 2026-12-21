@@ -205,40 +205,56 @@ export function createFirestoreStore({ client }) {
       });
     },
 
-    // Erase in small transactions so a retry or interrupted erase leaves consistent profile counts.
+    // Each batch removes its public and private contributions in the same commit.
+    // Keep the tag-only scan so even a restored game missing created_at can be erased.
     async erasePlayer(tag) {
+      const batch = 100;
       let erased = 0;
       for (;;) {
-        const count = await transaction(async (tx, out) => {
-          const docs = await client.query({ collection: 'mosaics', where: [['player_tag', '==', tag]], limit: 100, tx });
-          if (!docs.length) {
-            // Clear even an orphaned total after a partial restore. No game can be
-            // committed into this empty set between the check and the reset.
-            const owners = await client.query({ collection: 'accounts', where: [['tag', '==', tag]], tx });
-            for (const owner of owners) if (owner.data.gaming_profile != null) {
-              out.push({ path: `accounts/${owner.id}`, set: { gaming_profile: null }, merge: true, exists: true });
-            }
-            return 0;
-          }
+        const { count, more } = await transaction(async (tx, out) => {
+          const found = await client.query({ collection: 'mosaics', where: [['player_tag', '==', tag]], limit: batch + 1, tx });
+          const docs = found.slice(0, batch);
           const games = docs.map(d => toGame(d.data));
-          await countGames(tx, out, games, -1);
           /** @type {Record<string, number>} */
           const stats = {}, totals = /** @type {Record<string, number>} */ ({});
           /** @type {(into: Record<string, number>, from: Record<string, number>) => void} */
           const add = (into, from) => { for (const [k, n] of Object.entries(from)) into[k] = (into[k] || 0) + n; };
           for (const game of games) { const c = gameCounters(game, -1); add(stats, c.stats); add(totals, c.totals); }
-          out.push(...docs.map(d => ({ path: `mosaics/${d.id}`, delete: true })), counters('world/stats', stats), counters('world/totals', totals));
-          return docs.length;
+          if (docs.length) out.push(...docs.map(d => ({ path: `mosaics/${d.id}`, delete: true })), counters('world/stats', stats), counters('world/totals', totals));
+
+          const player = await client.get(`players/${tag}`, { tx });
+          let more = found.length > batch;
+          if (player) {
+            // Among the newest batch + 1 games at least one must survive a partial sweep.
+            const removed = new Set(docs.map(d => d.id));
+            const recent = more ? await client.query({ collection: 'mosaics', where: [['player_tag', '==', tag]],
+              orderBy: [['created_at', 'desc'], ['__name__', 'desc']], limit: batch + 1, tx }) : [];
+            const latest = recent.find(d => !removed.has(d.id))?.data;
+            const shift = valueShift(player.data.value ?? null, latest?.value ?? null);
+            if (shift) out.push(counters('world/values', shift));
+            if (!latest) out.push({ path: `players/${tag}`, delete: true });
+            else out.push({ path: `players/${tag}`, merge: true, exists: true,
+              set: { value: latest.value ?? null, public_name: latest.public_name ?? null, last_at: latest.created_at },
+              increment: { games: totals.games, wins: totals.wins } });
+          }
+          if (more) await countGames(tx, out, games, -1);
+          else {
+            // Clear orphaned totals and player numbers even after a partial restore.
+            // Bound these writes too, in case the tag has duplicate bindings.
+            const owners = (await client.query({ collection: 'accounts', where: [['tag', '==', tag]], tx }))
+              .filter(d => d.data.gaming_profile != null);
+            const numbers = await client.query({ collection: 'player_ids', where: [['tag', '==', tag]], limit: batch + 1, tx });
+            for (const owner of owners.slice(0, batch)) {
+              out.push({ path: `accounts/${owner.id}`, set: { gaming_profile: null }, merge: true, exists: true });
+            }
+            for (const number of numbers.slice(0, batch)) out.push({ path: `player_ids/${number.id}`, delete: true });
+            more = owners.length > batch || numbers.length > batch;
+          }
+          return { count: docs.length, more };
         });
-        if (!count) break;
         erased += count;
+        if (!more) return erased;
       }
-      const player = await client.get(`players/${tag}`);
-      const numbers = await client.query({ collection: 'player_ids', where: [['tag', '==', tag]] });
-      const shift = player ? valueShift(player.data.value ?? null, null) : null;
-      await client.commit([...(player ? [{ path: `players/${tag}`, delete: true }] : []), ...(shift ? [counters('world/values', shift)] : []),
-        ...numbers.map((d) => ({ path: `player_ids/${d.id}`, delete: true }))]);
-      return erased;
     },
 
     // Player numbers: random within the current series; a number is created only if nobody has it (exists: false).

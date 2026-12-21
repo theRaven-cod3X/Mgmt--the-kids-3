@@ -152,6 +152,40 @@ test('concurrent submissions do not spend twice, signing out cancels a pending a
   assert.equal((await status(await pipSignIn(base, 'pending'))).remaining, 5);
 });
 
+test('disconnecting releases an answer immediately and a late reply cannot touch its replacement', { timeout: 10000 }, async t => {
+  const first = Promise.withResolvers(), second = Promise.withResolvers(), closed = Promise.withResolvers();
+  const late = Promise.withResolvers(), answer = Promise.withResolvers();
+  let turns = 0;
+  const { base, post, status } = await start(t, { pipChat: async (_, signal) => {
+    if (++turns === 1) {
+      signal.addEventListener('abort', () => closed.resolve(), { once: true });
+      first.resolve();
+      return late.promise; // A transport that ignores cancellation.
+    }
+    second.resolve();
+    return answer.promise;
+  } });
+  const session = await pipSession(base);
+  const controller = new AbortController();
+  const pending = fetch(base + '/pip/chat', {
+    method: 'POST', headers: { ...bearer(session), origin: new URL(base).origin, 'content-type': 'application/json' },
+    body: JSON.stringify(ask()), signal: controller.signal,
+  });
+  await first.promise;
+  controller.abort();
+  await assert.rejects(pending, { name: 'AbortError' });
+  await closed.promise;
+  const replacement = post(session, 'chat', ask());
+  await second.promise;
+  late.resolve({ reply: 'Abandoned answer' });
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal((await status(session)).remaining, 5);
+  assert.equal((await post(session, 'chat', ask())).status, 409);
+  answer.resolve({ reply: 'Replacement' });
+  assert.deepEqual(await (await replacement).json(), { reply: 'Replacement', remaining: 4 });
+  assert.equal(turns, 2);
+});
+
 test('daily grant survives a server restart, ignores late settlement and forgets old receipts', t => {
   const dir = mkdtempSync(join(tmpdir(), 'daily-test-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
