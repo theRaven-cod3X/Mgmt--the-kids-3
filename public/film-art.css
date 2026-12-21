@@ -1,6 +1,8 @@
 /* Each shot is a little stage. Motion belongs to its characters, never to the controls. */
 .film-picture svg.film-art, svg.film-art { display: block; width: 100%; height: auto; overflow: hidden; aspect-ratio: 16 / 9; background: #101636; }
 .film-art .fa-cell, .film-art .fa-twinkle { transform-box: fill-box; transform-origin: center; }
+.film-art .fa-bow { transform-origin: 0 34px; }
+.film-art .fa-wave { transform-origin: 31px 6px; }
 @media (prefers-reduced-motion: no-preference) {
   .film-art .fa-cell { animation: fa-light .65s ease-out backwards; }
   .film-art .fa-orbit { animation: fa-orbit 10s linear infinite; }
@@ -47,6 +49,12 @@
   .film-art .fa-trail { animation: fa-trail 4s linear both; }
   .film-art .fa-constellation { stroke-dasharray: 1; animation: fa-draw 2.45s 1.65s linear backwards; }
   .film-art .fa-dedication { animation: fa-light .7s ease-out backwards; }
+  .film-art .fa-float-in { animation: fa-float-in 1.7s cubic-bezier(.2,.7,.3,1) backwards; }
+  .film-art .fa-bow { animation: fa-bow 1.3s 1.6s ease-in-out; }
+  .film-art.fa-farewell .fa-bow .fa-eyes { animation: fa-blink 3.8s ease-in-out infinite, fa-shut 1.3s 1.6s; }
+  .film-art .fa-bow-eyes { animation: fa-happy 1.3s 1.6s; }
+  .film-art .fa-wave { animation: fa-wave .42s 3s ease-in-out 8 alternate backwards; }
+  .film-art .fa-rise { animation: fa-rise 2.6s ease-out infinite backwards; }
   .film-paused .film-art * { animation-play-state: paused !important; }
   .film-still .film-art * { animation: none !important; }
 }
@@ -163,4 +171,20 @@
   to { transform: translate(184px, -106px) rotate(-20deg) scale(.46); }
 }
 @keyframes fa-trail { from { opacity: 0; } 38% { opacity: .85; } to { opacity: .3; stroke-dashoffset: -160; } }
+@keyframes fa-float-in {
+  from { opacity: 0; transform: translate(-70px, 170px) scale(.55) rotate(-12deg); }
+  35% { opacity: 1; }
+  80% { transform: translate(4px, -6px) scale(1.03) rotate(2deg); }
+}
+/* A small bow, eyes closed: the thank-you. */
+@keyframes fa-bow { 35%, 62% { transform: rotate(16deg) translateY(6px); } }
+@keyframes fa-shut { 0%, 25% { opacity: 1; } 30%, 68% { opacity: 0; } 74% { opacity: 1; } }
+@keyframes fa-happy { 0%, 25% { opacity: 0; } 30%, 68% { opacity: 1; } 74%, to { opacity: 0; } }
+@keyframes fa-wave { from { transform: rotate(-26deg); } to { transform: rotate(18deg); } }
+@keyframes fa-rise {
+  from { opacity: 0; transform: translate(0, 80px) scale(.3); }
+  25% { opacity: 1; }
+  70% { opacity: .9; }
+  to { opacity: 0; transform: translate(14px, -40px) scale(1.1); }
+}
 @keyframes fa-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }

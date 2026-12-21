@@ -13,10 +13,32 @@
 }
 #boot svg { width: min(216px, 74vw); height: auto; flex: none; }
 #boot strong { font: 500 clamp(2.35rem, 8vw, 4rem)/1.08 Georgia,serif; text-wrap: balance; }
+/* Pip hovers while the game arrives: stars twinkle, the shadow breathes and three lights travel. */
+#boot .boot-dots { display: flex; gap: 9px; height: 10px; }
+#boot .boot-dots i { width: 9px; height: 9px; border-radius: 50%; background: #ffd286; opacity: .35; }
+#boot :is(.boot-twinkle, .boot-shadow) { transform-box: fill-box; transform-origin: center; }
 @media (prefers-reduced-motion:no-preference) {
-  #boot svg { animation: boot-float 2.2s ease-in-out 2; }
+  #boot .boot-pip { animation: boot-float 2.6s ease-in-out infinite; }
+  #boot .boot-shadow { animation: boot-shadow 2.6s ease-in-out infinite; }
+  #boot .boot-twinkle { animation: boot-twinkle 1.8s ease-in-out infinite alternate; }
+  #boot .boot-twinkle:nth-child(2n) { animation-delay: -.9s; }
+  #boot .boot-twinkle:nth-child(3n) { animation-delay: -1.4s; }
+  #boot strong, #boot p { animation: boot-rise .7s cubic-bezier(.2,.7,.2,1) backwards; }
+  #boot p { animation-delay: .12s; }
+  #boot .boot-dots i { animation: boot-dot 1.2s ease-in-out infinite; }
+  #boot .boot-dots i:nth-child(2) { animation-delay: .2s; }
+  #boot .boot-dots i:nth-child(3) { animation-delay: .4s; }
+  #boot.boot-leaving { animation: boot-leave .32s ease-in forwards; pointer-events: none; }
 }
-@keyframes boot-float { 50% { transform: translateY(-5px) rotate(2deg); } }
+#boot.boot-leaving ~ .page { visibility: visible; }
+#boot.boot-calm, #boot.boot-calm * { animation: none !important; }
+#boot a:not([hidden]) ~ .boot-dots { display: none; }
+@keyframes boot-float { 50% { transform: translateY(-9px) rotate(2deg); } }
+@keyframes boot-shadow { 50% { transform: scaleX(.78); opacity: .7; } }
+@keyframes boot-twinkle { from { opacity: .35; transform: scale(.7); } to { opacity: 1; transform: scale(1.1); } }
+@keyframes boot-rise { from { opacity: 0; transform: translateY(8px); } }
+@keyframes boot-dot { 0%, 100% { opacity: .3; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-5px); } }
+@keyframes boot-leave { to { opacity: 0; transform: scale(1.02); } }
 #boot p { color: #e0e1fc; max-width: 29em; margin: 0; overflow-wrap: anywhere; }
 #boot a {
   display: inline-flex; align-items: center; justify-content: center; min-height: 48px;

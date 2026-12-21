@@ -45,7 +45,8 @@ const pip = `<g stroke="#191e4c" stroke-width="4" stroke-linecap="round" stroke-
   <path d="M-25 9h6m38 0h6" stroke="#ffafa8" stroke-width="5"/>
 </g>`;
 
-const ship = `<g class="fa-hover">
+/** @param {string} crew */
+const hull = crew => `<g class="fa-hover">
   <ellipse rx="146" ry="115" fill="url(#fa-ice)" opacity=".32"/>
   <g stroke="#111943" stroke-width="4">
     <ellipse cy="28" rx="62" ry="25" fill="#3c4194"/>
@@ -56,12 +57,36 @@ const ship = `<g class="fa-hover">
     <path d="M-62 0a62 62 0 0 1 124 0q-57 18-124 0Z" fill="#67b6da" stroke="#212965"/>
     <path d="M-55-1a55 55 0 0 1 110 0q-58 13-110 0Z" fill="#2f589a" stroke="none"/>
   </g>
-  <g transform="translate(0 -14) scale(.8)">${pip}</g>
+  ${crew}
   <path d="M-64 0Q0 21 64 0v10Q0 29-64 10Z" fill="#cbc5e8" stroke="#1b2451" stroke-width="3"/>
   <path d="M-51-15q4-18 17-26" stroke="#d9ffff" fill="none" stroke-width="6" stroke-linecap="round"/>
   <g fill="#ffef93">${draw(5, i => `<circle class="fa-port" cx="${(i - 2) * 34}" cy="${[21,27,30,27,21][i]}" r="4.8" style="animation-delay:${i * 160}ms"/>`)}</g>
   <ellipse cy="56" rx="88" ry="18" fill="url(#fa-ice)" opacity=".8"/>
 </g>`;
+const ship = hull(`<g transform="translate(0 -14) scale(.8)">${pip}</g>`);
+
+// Pip steps out of the saucer to say thank you: little mittens, a bow, a wave and hearts that rise.
+// The resting pose (arm up, hearts above) reads as a thank-you even without animation.
+const thankful = `<g class="fa-float-in"><g class="fa-hover">
+  <circle r="92" fill="url(#fa-gold)" opacity=".55"/>
+  <g class="fa-bow">
+    <g stroke="#191e4c" stroke-width="4" stroke-linecap="round">
+      <path d="M-31 12q-15 6-19 18" fill="none" stroke="#fff" stroke-width="9"/>
+      <circle cx="-50" cy="31" r="8" fill="#fff"/>
+      <g class="fa-wave">
+        <path d="M31 6q18-6 24-26" fill="none" stroke="#fff" stroke-width="9"/>
+        <circle cx="56" cy="-24" r="8" fill="#fff"/>
+      </g>
+    </g>
+    ${pip}
+    <g class="fa-bow-eyes" fill="none" stroke="#191e4c" stroke-width="3.5" stroke-linecap="round" opacity="0">
+      <path d="M-17 0q5-6 10 0M7 0q5-6 10 0"/>
+    </g>
+  </g>
+  ${[[-24,-76,.46],[22,-100,.58],[-4,-136,.38]].map(([x, y, size], i) => `<g transform="translate(${x} ${y}) scale(${size})">
+    <g class="fa-rise" style="animation-delay:${2300 + i * 700}ms"><use href="#fa-heart"/></g>
+  </g>`).join('')}
+</g></g>`;
 
 // Life cells light up from the edges of a heart.
 function title() {
@@ -236,6 +261,7 @@ function windowLight() {
 }
 
 // The opening heart returns as seven lights, one for each of the dedications.
+// The saucer drifts off to wait while Pip floats in front of the city, bows and waves thank you.
 function farewell() {
   const lights = [[-79,28], [-108,-40], [-53,-86], [53,-86], [108,-40], [79,28], [0,97]];
   return `${town()}
@@ -247,8 +273,9 @@ function farewell() {
         <g class="fa-dedication" style="animation-delay:${1950 + 300 * i}ms"><use href="#fa-beacon"/></g>
       </g>`).join('')}
     </g>
-    <g transform="translate(674 117) scale(.5)"><g class="fa-depart">${ship}</g></g>
-    <g class="fa-twinkle" fill="#ffffdd"><use href="#fa-star" x="620" y="172"/><use href="#fa-star" x="410" y="291"/></g>`;
+    <g transform="translate(674 117) scale(.5)"><g class="fa-depart">${hull('')}</g></g>
+    <g class="fa-twinkle" fill="#ffffdd"><use href="#fa-star" x="620" y="172"/><use href="#fa-star" x="410" y="291"/></g>
+    <g transform="translate(236 222) scale(1.45)">${thankful}</g>`;
 }
 
 // A pair of toy-like figures sitting shoulder to shoulder, with room on the rug for Bonnie.

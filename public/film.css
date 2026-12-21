@@ -45,11 +45,21 @@ main#view:is(.view-credits, .view-finale) { background: #0c1027; padding: 0; scr
 .film-error { display: block; color: var(--moon); }
 .film-pane { margin-block: clamp(10px, 2dvh, 20px); }
 .film-picture {
+  position: relative; isolation: isolate;
   width: min(100%, 90vh); width: min(100%, 90dvh);
   margin: auto; border-radius: clamp(14px, 2vw, 24px); overflow: hidden;
   box-shadow: 0 0 0 1px #9993cf5c, 0 10px 24px #08042540;
 }
 #view .film-picture { width: min(100%, 63vh); width: min(100%, 63dvh); }
+/* A soft vignette frames every shot. The outgoing shot lies over the incoming one while it fades. */
+.film-picture::after {
+  content: ''; position: absolute; inset: 0; z-index: 3; pointer-events: none; border-radius: inherit;
+  box-shadow: inset 0 0 70px 6px #0a0b2266, inset 0 0 0 1px #ffffff12;
+}
+.film-picture > svg.film-leaving { position: absolute; inset: 0; z-index: 1; height: 100%; pointer-events: none; }
+.film-leak { position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: 0; }
+.film-thanks { font-size: 1.08em; font-weight: 700; }
+.film-thanks span + span::before { content: '♥' / ''; margin-inline-end: 1.1em; color: #ff8ea0; font-size: .8em; }
 .film-copy { padding: 0 .4em; margin-top: 1.2em; min-height: 6.4em; }
 .film-title { color: #fff3d3; font-family: Georgia, serif; font-weight: 500; text-wrap: balance; font-size: clamp(1.55em, 3vw, 2.15em); line-height: 1.1; }
 .film-lines { margin-top: .55em; color: #dedff9; text-wrap: pretty; }
@@ -182,7 +192,20 @@ main#view:is(.view-credits, .view-finale) { background: #0c1027; padding: 0; scr
   .film { --glide: 10px; }
   .film[data-way=back], [dir=rtl] .film[data-way=forward] { --glide: -10px; }
   [dir=rtl] .film[data-way=back] { --glide: 10px; }
-  .film:not(.film-still) .film-picture > svg { animation: film-dissolve .5s cubic-bezier(.2,.72,.24,1); }
+  .film:not(.film-still) .film-picture > svg { animation: film-dissolve .75s cubic-bezier(.2,.72,.24,1); }
+  .film:not(.film-still) .film-picture > svg.film-leaving { animation: film-leave .74s ease-in both; }
+  .film:not(.film-still) .film-leak.film-sweep {
+    background: linear-gradient(105deg, transparent 30%, #ffe2a133 44%, #fff6d855 50%, #ff9fbf2e 56%, transparent 70%) 0 0 / 300% 100% no-repeat;
+    animation: film-sweep .9s ease-out;
+  }
+  /* The opening starts like a cinema: the black bars open over the first picture. */
+  .film:not(.film-still) .film-curtain::before {
+    content: ''; position: absolute; inset: 0; z-index: 4; pointer-events: none;
+    background: linear-gradient(#05061a, #05061a) top / 100% var(--bar) no-repeat,
+      linear-gradient(#05061a, #05061a) bottom / 100% var(--bar) no-repeat;
+    --bar: 0%; animation: film-curtain 1.6s cubic-bezier(.6,0,.2,1) backwards;
+  }
+  .film-paused .film-curtain::before { animation-play-state: paused; }
   .film:not(.film-still) .film-voices span { animation: film-voices 5s linear both; }
   .film-paused .film-voices span { animation-play-state: paused !important; }
   :root:not(.calm,.slow) .player-welcome .welcome-face { animation: welcome-drop .42s cubic-bezier(.16,.78,.28,1.32); }
@@ -192,6 +215,11 @@ main#view:is(.view-credits, .view-finale) { background: #0c1027; padding: 0; scr
 }
 @keyframes film-dissolve { from { opacity: .2; transform: translateX(var(--glide)) scale(1.045); } }
 @keyframes film-voices { to { translate: -300px; } }
+@keyframes film-leave { to { opacity: 0; transform: scale(1.03); filter: blur(2px); } }
+@keyframes film-sweep { from { opacity: 1; background-position: 100% 0; } 70% { opacity: 1; } to { opacity: 0; background-position: 0 0; } }
+@property --bar { syntax: '<percentage>'; inherits: false; initial-value: 0%; }
+@keyframes film-curtain { from { --bar: 50%; } 45% { --bar: 13%; } 75% { --bar: 13%; } }
+.film:not(.film-still) .film-thanks span { animation-duration: 7s; }
 @keyframes welcome-drop { from { opacity: .55; transform: translateY(-18%) scale(.75); } }
 @keyframes welcome-word { from { opacity: .7; transform: translateY(5px); } }
 @keyframes welcome-star { from { opacity: 0; transform: scale(.2) rotate(25deg); } }

@@ -26,7 +26,7 @@ export function chapters(kind) {
     { shot: 'city', title: t('For my dad'), lines: [t('Daddy, I\'m not afraid of ghosts anymore. You helped me through that. Thanks a lot.')], seconds: 6 },
     { shot: 'window', title: t('And dedicated to'), lines: [t('Moms, dads, sisters and brothers'), t('But mostly, best friends')], seconds: 5 },
     { shot: 'family', title: t('Our 2+1 family'), lines: [t('For my one and only, my most beautiful wife-to-be'), t('For our dog Bonnie'), t('For my dad'), t('We have made a beautiful family. The rest is not as important.')], seconds: 10 },
-    { shot: 'farewell', title: t('The end'), lines: [t('Thank you, you won the game.'), love], seconds: 5 },
+    { shot: 'farewell', title: t('The end'), lines: [t('Thank you, you won the game.'), love], seconds: 7 },
   ];
   if (kind === 'finale') return ending;
   return [
@@ -96,7 +96,10 @@ export function mountFilm(host, kind, calm, leave, complete = leave, { onScore }
   error.setAttribute('role', 'status');
   top.append(element('strong', 'film-name', name), count, soundButton, stop);
   const pane = element('div', 'film-pane');
-  const picture = element('div', 'film-picture'), copy = element('div', 'film-copy');
+  const picture = element('div', 'film-picture' + (opening && running ? ' film-curtain' : '')), copy = element('div', 'film-copy');
+  const leak = element('span', 'film-leak');
+  leak.setAttribute('aria-hidden', 'true');
+  picture.append(leak);
   const title = element('h2', 'film-title'), lines = element('div', 'film-lines');
   if (!opening) {
     title.tabIndex = -1;
@@ -243,25 +246,45 @@ export function mountFilm(host, kind, calm, leave, complete = leave, { onScore }
     count.textContent = (index + 1) + ' / ' + list.length;
     copy.scrollTop = 0;
     picture.classList.toggle('film-still', !advance);
-    // Never clone a shot: two copies would share SVG gradient and mask IDs.
-    picture.innerHTML = filmArt(chapter.shot);
-    if (!calm && !media.matches && title.textContent && copy.animate) {
-      copy.getAnimations().forEach(animation => animation.cancel());
-      const offset = main.dataset.way === 'back' ? -9 : 9;
-      copy.animate([{ opacity: .56, transform: `translateY(${offset}px)` }, { opacity: 1, transform: 'none' }],
-        { duration: 210, easing: 'ease-out' });
+    const moving = !calm && !media.matches && Boolean(title.textContent);
+    // Never clone a shot: two copies would share SVG gradient and mask IDs. Each render has its own.
+    // The previous shot stays on top for a moment and fades out, so one scene dissolves into the next.
+    for (const gone of picture.querySelectorAll('.film-leaving')) gone.remove();
+    const before = picture.querySelector('svg');
+    if (before && moving) {
+      before.classList.add('film-leaving');
+      setTimeout(() => before.remove(), 760);
+    } else before?.remove();
+    picture.insertAdjacentHTML('afterbegin', filmArt(chapter.shot));
+    if (moving) {
+      // A warm light sweeps across the frame on every cut.
+      leak.classList.remove('film-sweep');
+      void leak.offsetWidth;
+      leak.classList.add('film-sweep');
+      picture.classList.remove('film-curtain');
     }
     title.textContent = chapter.title;
     narration.textContent = announce ? [chapter.title, ...chapter.lines].join(' · ') : '';
     lines.replaceChildren(...chapter.lines.map((text) => element('p', '', text)));
+    if (moving) {
+      copy.getAnimations({ subtree: true }).forEach(animation => animation.cancel());
+      const offset = main.dataset.way === 'back' ? -12 : 12;
+      title.animate([{ opacity: 0, filter: 'blur(6px)', transform: `translateY(${offset}px)`, letterSpacing: '.04em' },
+        { opacity: 1, filter: 'none', transform: 'none' }], { duration: 520, easing: 'cubic-bezier(.2,.7,.2,1)' });
+      // Long credit lists keep their reading time: only the first few lines are staggered.
+      [...lines.children].slice(0, 6).forEach((line, i) => line.animate(
+        [{ opacity: 0, transform: `translateY(${offset / 2}px)` }, { opacity: 1, transform: 'none' }],
+        { duration: 420, delay: 160 + i * 110, easing: 'ease-out', fill: 'backwards' }));
+    }
     if (chapter.shot === 'family') {
       picture.setAttribute('role', 'img');
       picture.setAttribute('aria-label', t('A family at home in the evening: Dad, Mom and their dog Bonnie, each with a heart above them, and Pip the little ghost with them.'));
     } else { picture.removeAttribute('role'); picture.removeAttribute('aria-label'); }
-    if (opening && index === last) {
-      const voices = element('div', 'film-voices');
+    if (index === last) {
+      // The opening asks every language to play. The ending thanks every language.
+      const voices = element('div', 'film-voices' + (opening ? '' : ' film-thanks'));
       voices.setAttribute('aria-hidden', 'true');
-      for (const [lang, text] of Object.entries(inEveryLanguage('Do you want to play with me?'))) {
+      for (const [lang, text] of Object.entries(inEveryLanguage(opening ? 'Do you want to play with me?' : 'Thank you'))) {
         if (lang === baseLanguage()) continue;
         const voice = element('span', '', text);
         voice.lang = lang; voice.dir = 'auto'; voices.append(voice);

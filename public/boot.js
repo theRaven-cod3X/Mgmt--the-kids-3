@@ -67,6 +67,8 @@ function start() {
       if (typeof language === 'string') code = language;
     } catch { /* storage unavailable */ }
   }
+  // Bigger and slower keeps the first frame still, just like the rest of the game.
+  try { if (localStorage.getItem('gol.slow') === 'true') panel.classList.add('boot-calm'); } catch { /* storage unavailable */ }
   if (!Object.hasOwn(startup, code)) code = 'en';
   panel.lang = code;
   panel.dir = ['ar', 'he', 'fa', 'ur'].includes(code) ? 'rtl' : 'ltr';
@@ -80,8 +82,14 @@ function start() {
   import('./app.js').then(() => {
     clearTimeout(timeout);
     const focused = document.activeElement === retry;
-    panel.remove();
-    if (focused && document.getElementById('intro')?.hidden) document.getElementById('view')?.focus();
+    const gone = () => {
+      panel.remove();
+      if (focused && document.getElementById('intro')?.hidden) document.getElementById('view')?.focus();
+    };
+    // A short fade into the game, unless the visitor asked for less motion.
+    if (focused || panel.classList.contains('boot-calm') || matchMedia('(prefers-reduced-motion: reduce)').matches) return gone();
+    panel.classList.add('boot-leaving');
+    setTimeout(gone, 340);
   }, () => {
     clearTimeout(timeout);
     message.textContent = failed;
