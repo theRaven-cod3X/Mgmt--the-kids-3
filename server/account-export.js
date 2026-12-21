@@ -2,7 +2,7 @@
 // JSON shape while limiting both database reads and buffered response data.
 import { pipeline } from 'node:stream/promises';
 import { gamePages } from './game-pages.js';
-import { previewIndex } from './world-preview.js';
+import { nftHistory, previewIndex } from './world-preview.js';
 import { measureWorld } from './world-measurements.js';
 import { dayProof } from './dao.js';
 
@@ -66,4 +66,18 @@ export async function downloadAccount(res, store, tag, wallet, account) {
   // Backpressure and cancellation propagate to the reader. A failed page
   // aborts the response rather than returning valid but incomplete JSON.
   await pipeline(json(), res);
+}
+
+// A dedicated projection: only this account's counted, measured Shares, never the
+// drawings themselves. Retain only the compact history as each page passes through.
+/** @param {Store} store @param {string} tag @param {string | null} wallet @param {() => boolean} stopped */
+export async function accountNftProfile(store, tag, wallet, stopped) {
+  const size = 128;
+  const history = nftHistory(wallet, tag);
+  if (wallet) {
+    for await (const batch of gamePages(after => store.gamesOf(tag, size, after), size, stopped)) {
+      for (const game of batch) if (game.tag === tag) history.add(game);
+    }
+  }
+  return history.preview();
 }

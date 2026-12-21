@@ -13,6 +13,8 @@ import { validScore, isScoreGame, scoreFromEntry } from './game-scores.js';
 /**
  * @typedef {Error & { status?: number }} ApiError An error from call(): status is the server's answer, when there was one.
  * @typedef {{ chainId: string, txHash: string, height: number, url: string | null }} Anchor
+ * @typedef {{ games: number, wins: number, generations: number, badges: Record<string, number> }} DeviceSummary Private totals from one device.
+ * @typedef {{ id: string, metadata: { attributes: { value: number }[] }, measurements: { size: number, badges: import('./traits.js').Badge[] } }} NftWorld
  * @typedef {object} Mosaic One game as anyone may see it.
  * @property {string} id
  * @property {'lives' | 'dies'} guess
@@ -111,6 +113,37 @@ const pipDay = (v) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && 
 const isMosaic = (m) => isObject(m) && (m.legacyProof === undefined || m.legacyProof === true) && text(m.id) && GAME_ID.test(/** @type {string} */ (m.id)) && (m.guess === 'lives' || m.guess === 'dies') && typeof m.alive === 'boolean'
   && m.right === ((m.guess === 'lives') === m.alive) && count(m.generations) && text(m.levels, 20_000) && LEVELS.test(/** @type {string} */ (m.levels))
   && text(m.proof) && HEX64.test(/** @type {string} */ (m.proof)) && typeof m.crypto === 'boolean' && textOrNull(m.name, 40) && textOrNull(m.userId, 20) && textOrNull(m.team, 10) && textOrNull(m.parent, 20);
+/** @param {unknown} v @returns {v is number} */
+const counter = v => typeof v === 'number' && Number.isSafeInteger(v) && v >= 0;
+/** A private device snapshot: totals only, never a player number or a game.
+ * @param {unknown} answer */
+function validDeviceSummary(answer) {
+  if (!isObject(answer) || Object.keys(answer).length !== 1 || !isObject(answer.summary)) return false;
+  const { games, generations, wins, badges } = answer.summary;
+  return Object.keys(answer.summary).length === 4 && counter(games) && games > 0 && games <= 50 &&
+    counter(generations) && generations <= games * 132 && counter(wins) && wins <= games && isObject(badges) &&
+    Object.entries(badges).every(([key, n]) => Object.hasOwn(BADGES, key) && counter(n) && n > 0 && n <= games);
+}
+/** Display only checked numbers, world IDs and translated badge labels.
+ * @param {unknown} world */
+function validNftWorld(world) {
+  if (!isObject(world) || Object.keys(world).length !== 3 || typeof world.id !== 'string' || !GAME_ID.test(world.id) ||
+      !isObject(world.metadata) || !isObject(world.measurements)) return false;
+  const { attributes, history } = world.metadata;
+  const { size, badges, ending, startCells, peakCells, endCells, territory } = world.measurements;
+  return Object.keys(world.measurements).length === 7 &&
+    Object.keys(world.metadata).every(key => ['name', 'description', 'attributes', 'history'].includes(key)) &&
+    (world.metadata.name === undefined || world.metadata.name === 'World ' + world.id) &&
+    (world.metadata.description === undefined || text(world.metadata.description, 250)) &&
+    Array.isArray(attributes) && attributes.length === 3 &&
+    attributes.every((item, index) => isObject(item) && Object.keys(item).length === 2 && item.trait_type === ['Generations', 'Revisions', 'Rank'][index] && counter(item.value)) &&
+    Array.isArray(history) && history.length > 0 && history.length <= 3 && attributes[1].value === history.length &&
+    history.every(proof => typeof proof === 'string' && HEX64.test(proof)) &&
+    counter(size) && [32, 64, 128].includes(size) && [startCells, peakCells, endCells, territory].every(n => counter(n) && n <= size * size) &&
+    typeof ending === 'string' && ['empty', 'still', 'loop', 'restless'].includes(ending) &&
+    Array.isArray(badges) && badges.length <= 10 && badges.every(id => typeof id === 'string' && Object.hasOwn(BADGES, id));
+}
+
 /** @param {unknown} value */
 function isDayReceipt(value) {
   if (!isObject(value) || Object.keys(value).length !== 2 || typeof value.day !== 'string' ||
@@ -123,6 +156,12 @@ export const SHAPES = {
   ...ballotShapes,
   mosaic: isMosaic,
   gamingProfile: isCollection,
+  deviceSummary: a => validDeviceSummary(a) || SHAPES.deletedSummary(a),
+  savedSummary: validDeviceSummary,
+  deletedSummary: a => isObject(a) && Object.keys(a).length === 1 && a.summary === null,
+  nftProfile: a => isObject(a) && Object.keys(a).length === 4 && a.format === 'violet-night-nft-profile/v1' && a.network === 'off-chain' &&
+    a.minted === false && Array.isArray(a.worlds) && a.worlds.every(validNftWorld),
+  gameDetails: a => isObject(a) && Object.keys(a).length === 1 && counter(a.changed),
   accountWorlds: (a) => isObject(a) && Array.isArray(a.worlds) && a.worlds.length <= 5000 && a.worlds.every((w) =>
     isObject(w) && typeof w.id === 'string' && GAME_ID.test(w.id) && isFacts(w.facts) && isObject(w.facts) && w.facts.schema === 1 &&
     (w.root === null || (typeof w.root === 'string' && GAME_ID.test(w.root))) &&
@@ -218,15 +257,15 @@ async function pipRequest(action, shape, data, session, view) {
 
 /** Keep both the timeout and cancellation on older installed browsers.
  * @template T
- * @param {string} path @param {'gamingProfile'|'accountWorlds'|'daoMembership'|keyof typeof ballotShapes} shape
- * @param {string} session @param {AbortSignal} [signal] @param {string} [body]
+ * @param {string} path @param {'gamingProfile'|'accountWorlds'|'daoMembership'|'deviceSummary'|'nftProfile'|keyof typeof ballotShapes} shape
+ * @param {string} session @param {AbortSignal} [signal] @param {string} [body] @param {number} [ms]
  * @returns {Promise<T>} */
-async function privateRead(path, shape, session, signal, body) {
+async function privateRead(path, shape, session, signal, body, ms = 15000) {
   const request = new AbortController();
   const cancel = () => request.abort();
   if (signal?.aborted) cancel();
   signal?.addEventListener('abort', cancel, { once: true });
-  const timer = setTimeout(cancel, 15000);
+  const timer = setTimeout(cancel, ms);
   try {
     return await checked(call(path, { ...membership, headers: bearer(session), signal: request.signal,
       ...(body ? { method: 'POST', body } : {}) }), shape);
@@ -305,6 +344,22 @@ export const api = {
   account: (session) => call('/account', { headers: bearer(session) }),
   /** @type {(session: string, signal?: AbortSignal) => Promise<CollectionTotals>} */
   gamingProfile: (session, signal) => privateRead('/account/profile', 'gamingProfile', session, signal),
+  /** @type {(session: string, signal?: AbortSignal) => Promise<{ summary: DeviceSummary | null }>} */
+  deviceSummary: (session, signal) => privateRead('/account/device-summary', 'deviceSummary', session, signal),
+  /** @type {(session: string, summary: DeviceSummary) => Promise<{ summary: DeviceSummary }>} */
+  saveDeviceSummary: async (session, { games, wins, generations, badges }) => {
+    const summary = { games, wins, generations, badges };
+    if (!validDeviceSummary({ summary })) throw new Error('Invalid totals.');
+    return checked(call('/account/device-summary', { ...membership, method: 'PUT', headers: bearer(session), body: JSON.stringify(summary) }), 'savedSummary');
+  },
+  /** @type {(session: string) => Promise<{ summary: null }>} */
+  deleteDeviceSummary: session => checked(call('/account/device-summary', { ...membership, method: 'DELETE', headers: bearer(session) }), 'deletedSummary'),
+  /** @type {(session: string, signal?: AbortSignal) => Promise<{ worlds: NftWorld[] }>} */
+  nftProfile: (session, signal) => privateRead('/account/nft-profile', 'nftProfile', session, signal, undefined, 60000),
+  /** @type {(session: string) => Promise<{ changed: number }>} */
+  removeGameDetails: session => checked(call('/account/game-details', {
+    ...membership, method: 'DELETE', signal: AbortSignal.timeout(60000), headers: bearer(session),
+  }), 'gameDetails'),
   /** @type {(session: string, signal?: AbortSignal, receipts?: boolean) => Promise<{ worlds: SharedWorld[] }>} */
   accountWorlds: (session, signal, receipts) => privateRead('/account/worlds' + (receipts ? '?receipts=1' : ''), 'accountWorlds', session, signal),
   // A copy of everything kept about the signed-in player, as one JSON file (GDPR Art. 15 and 20).
