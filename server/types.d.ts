@@ -47,6 +47,7 @@ export interface Anchor { day: string; root: string; games: number; chainId: str
 
 // ---------- the DAO ----------
 export interface Profile { address: string; handle: string; name: string | null; publicKey: string; joinedAt: string }
+export interface MemberStanding { address: string; handle: string; joinedAt: string; playDays: number }
 export interface Leaver { address: string; leftAt: string }
 
 // ---------- registered players ----------
@@ -124,9 +125,12 @@ export interface Store {
   getAnchor(day: string): Promise<Anchor | null>;
   listAnchors(limit?: number): Promise<Anchor[]>;
   saveProfile(p: Profile): Promise<void>;
+  /** Current unambiguous signed membership, with up to seven distinct UTC play days. */
+  memberStanding(accountId: string, at?: number): Promise<MemberStanding | null>;
   getProfile(address: string): Promise<Profile | null>;
   deleteProfile(address: string, options?: { at?: string; remember?: boolean }): Promise<boolean>;
   listProfiles(): Promise<Profile[]>;
+  countProfiles(): Promise<number>;
   listLeavers(): Promise<Leaver[]>;
   clearLeaver(address: string): Promise<void>;
   saveAccount(a: Account, update?: 'login' | 'wallet'): Promise<void>;

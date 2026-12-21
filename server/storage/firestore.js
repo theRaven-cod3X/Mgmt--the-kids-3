@@ -20,7 +20,8 @@ import { storedFacts } from '../world-measurements.js';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { createHash, randomInt } from 'node:crypto';
 import { AGE_GROUPS, VALUES } from '../../public/config.js';
-import { SERIES_SIZE } from './sqlite.js';
+import { isCosmosAddress } from '../../public/bech32.js';
+import { memberHistory, SERIES_SIZE } from './sqlite.js';
 
 /** @typedef {import('../types.js').Game} Game */
 /** @typedef {import('../types.js').GameDoc} GameDoc */
@@ -325,6 +326,36 @@ export function createFirestoreStore({ client }) {
     async getAnchor(day) { const d = await client.get(`ledger_anchors/${day}`); return d ? toAnchor(d.data) : null; },
     async listAnchors(limit = 30) { return (await client.query({ collection: 'ledger_anchors', orderBy: [['day', 'desc']], limit })).map((d) => toAnchor(d.data)); },
 
+    async memberStanding(accountId, at = Date.now()) {
+      if (typeof accountId !== 'string' || !/^[\w-]{1,128}$/.test(accountId)) return null;
+      return transaction(async tx => {
+        const owner = await client.get(`accounts/${accountId}`, { tx });
+        const address = owner?.data.wallet;
+        if (!owner || owner.data.id !== accountId || !address || !isCosmosAddress(address)) return null;
+        // A wallet shared by two login providers cannot vote through either.
+        // Read membership, uniqueness and proof from one transaction snapshot.
+        const links = await client.query({ collection: 'accounts', where: [['wallet', '==', address]], limit: 2, tx });
+        if (links.length !== 1 || links[0].id !== accountId) return null;
+        const profile = await client.get(`dao_profiles/${address}`, { tx });
+        const history = memberHistory(owner.data, profile && toProfile(profile.data), at);
+        if (!history) return null;
+        // Reuse the player_tag/created_at index. Skip a whole day once proved,
+        // even if it has thousands of results. Bound reads on untrusted history.
+        let before = history.through;
+        for (let page = 0; page < 14; page++) {
+          const batch = await client.query({ collection: 'mosaics', tx,
+            where: [['player_tag', '==', owner.data.tag], ['created_at', '>', history.joinedAt], ['created_at', page ? '<' : '<=', before]],
+            orderBy: [['created_at', 'desc']], limit: 7 });
+          for (const { data } of batch) history.count(data);
+          if (batch.length < 7 || history.days.size === 7) return history.result();
+          const last = batch[batch.length - 1].data.created_at;
+          const day = last.slice(0, 10);
+          before = history.days.has(day) ? day : last;
+          if (before <= history.joinedAt) return history.result();
+        }
+        return null; // too many unverified rows to establish standing safely
+      });
+    },
     async saveProfile(p) {
       await client.commit([
         { path: `dao_profiles/${p.address}`, set: { address: p.address, handle: p.handle, name: p.name, public_key: p.publicKey, joined_at: p.joinedAt } },
@@ -337,6 +368,7 @@ export function createFirestoreStore({ client }) {
       await client.commit([{ path: `dao_profiles/${address}`, delete: true }, ...(remember ? [{ path: `dao_leavers/${address}`, set: { address, left_at: at } }] : [])]);
       return true;
     },
+    async countProfiles() { return client.countProfiles(); },
     async listProfiles() {
       return (await client.query({ collection: 'dao_profiles', orderBy: [['joined_at', 'asc'], ['__name__', 'asc']], limit: 10_000 })).map((d) => toProfile(d.data));
     },

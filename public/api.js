@@ -278,7 +278,7 @@ export const api = {
   /** @type {(session: string) => Promise<Erased>} */
   deleteAccount: (session) => checked(call('/account', { method: 'DELETE', headers: bearer(session) }), 'erased'),
   /** @type {(session: string) => Promise<null>} */
-  signOut: (session) => call('/session', { method: 'DELETE', headers: bearer(session) }),
+  signOut: (session) => call('/session', { method: 'DELETE', keepalive: true, redirect: 'error', headers: bearer(session) }),
   // kinds: 'crypto' and/or 'public' to see only games from wallet players or public profiles.
   /** @type {(before?: string | null, kinds?: string[]) => Promise<MosaicPage>} */
   listMosaics: (before, kinds = []) => {
