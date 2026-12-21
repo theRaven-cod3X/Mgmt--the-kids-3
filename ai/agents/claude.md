@@ -309,3 +309,8 @@ privacy* fails, because the old tip is gone from the checkout; the next ordinary
 ## Christmas look (21 Dec 2026)
 - 24 to 31 December (visitor's local date; the owner chose 31 Dec as the end) every site is in Christmas dress: pine green, a string of lights under the top bar, a Santa hat on Pip's ring and snow (still when motion is reduced, for seniors or in calm mode). A 🎄 button turns it on or off any time; the choice is kept as `<year>:on|off` (`pip.christmas` in the shell, `gol.christmas` in public/christmas.js). Choosing cream or day turns Christmas off.
 - `node scripts/themes.mjs` writes crossroads/, playground/ and public/christmas.css (night colours, blues turned pine; public/ copies only its night rules under `[data-xmas]`). The shell and public/christmas.js load the file only when needed. playground/christmas.css is on the deploy whitelist; public/sw.js caches both public files.
+
+## The match against Pip (21 Dec 2026)
+- The owner asked for Pip as an antagonist who draws on the board. `public/duel.js` holds his moves, prophecy and points (pure, tested); `game.foe` in app.js is his side while playing; `duel-words.js` has the sentences. Colour 4 is Pip.
+- A record carries `versus: true` (so share, jury, export, stations and scores leave it alone, as for games against a human) and `foe` (his squares, prophecy, the block style, who won). Making these matches shareable needs the server, ledger and replay checks to know his squares first.
+- Beep is still there as the second card, for games that can be shared.

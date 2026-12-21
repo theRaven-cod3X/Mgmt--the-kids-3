@@ -38,7 +38,7 @@ On your first visit to Home, Pip flies from Mars past Earth and over the city to
 
 Home and Settings both have *Opening film* for a replay. With reduced motion or *Bigger and slower*, use *Next* to turn the still pictures at your own pace. When a new adult player finishes setting up, Pip gives them a short personal welcome. *Play* takes them straight to the game.
 
-0. **Choose your opponent.** Play against Beep or choose *A human* to predict the outcome of an existing board. In the second mode, you skip drawing. Choose a built-in board, one of your own earlier games or, when eligible, a public board from the gallery. You see the starting position before making your prediction.
+0. **Choose your opponent.** Play against Pip, who draws on your board too, play the classic game against Beep, or choose *A human* to predict the outcome of an existing board. In the second mode, you skip drawing. Choose a built-in board, one of your own earlier games or, when eligible, a public board from the gallery. You see the starting position before making your prediction.
 1. **Draw on the small square.** The board has 8 rows and 8 columns. Tap a cell to bring it to life and tap again to switch it off. Use *Zoom in* for larger squares and *Fit board* to see the whole drawing.
 2. **Wake it up.** Watch the small drawing run on its own for up to **6 generations**. Each generation is one step on the board. Seeing whether the drawing survives gives you your first hint. Stopping it early gives no hint.
 3. **Draw on the bigger square, and wake that one up too.** Watch the 16 by 16 drawing for up to **12 generations**. That is your second hint.
@@ -152,6 +152,17 @@ Pip gave you a game, and the *Donate* page asks, the way a child would, whether 
 
 Nobody under 18 is asked for money. Of everything given, **20% plants trees and 80% goes to the founder**, so a tree can grow.
 
+### You against Pip
+Pip is the opponent of the main game, and he draws on the same grid as you.
+
+- **Your squares** keep your favourite colour. Their block style (a dot, ring, diamond, cross, stripe or bars) changes with every match. Pip's squares are always orange ghosts.
+- **Each drawing round:** when you press *Wake it up*, Pip adds his squares to the empty ones. He never uses more than you did. Then both colours run together. Change your drawing and he answers again.
+- **The prophecies:** Pip makes his before you make yours, and shows it when the board starts. You may both say the same.
+- **The points:** one for a right prophecy, one for holding more squares when the board stops. Equal points are a draw.
+- **How he thinks:** he compares six ideas and looks four generations ahead. He learns nothing about you. Colour never changes which squares live or die.
+
+Matches against Pip stay on this device. They cannot be shared and do not count on the leaderboard.
+
 ### You against Beep
 
 Your opponent is Beep, the game's AI. Beep's strategy is simple: whatever you say, Beep says the opposite. If you prophesy that life continues, Beep bets that it dies out.
@@ -162,7 +173,7 @@ Pip has built-in lines for local results. If you choose to publish a result, a s
 
 ### One main game
 
-Everything here is built around one game: **the Game of Life, against Beep**. That is the main game. Every player can play it, it needs no account, and it stays on the device. On the screen *Who do you play against?* Beep's card carries a small name tag, *The main game*.
+Everything here is built around one game: **the Game of Life, against Pip**. That is the main game. Every player can play it, it needs no account, and it stays on the device. On the screen *Who do you play against?* Pip's card carries a small name tag, *The main game*.
 
 To play **online** against boards drawn by other players, sign in under *Keep your player* and select *Allow sharing*. This makes individual results eligible for review. You still decide which games to publish. Your own earlier boards remain available to you after you unlock your profile. Browsing the public gallery and replaying its worlds require no publication.
 

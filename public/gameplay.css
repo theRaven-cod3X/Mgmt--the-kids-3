@@ -183,3 +183,40 @@
   .view-play .cell { border: 1px solid ButtonText; }
   .view-play .cell.on { background: Highlight; forced-color-adjust: none; }
 }
+
+/* The match against Pip. The player keeps their favourite colour and gets another block style in every match (m0 to
+   m5); Pip's squares are always the same orange ghosts, so the two sides never differ by colour alone. */
+.board .cell.on.c4, #view.view-play .duel .cell.on.c4 {
+  background: #F2A33A; border-radius: 50% 50% 22% 22%;
+  background-image: radial-gradient(circle at 32% 45%, #1E2A44 0 13%, transparent 15%), radial-gradient(circle at 68% 45%, #1E2A44 0 13%, transparent 15%);
+  box-shadow: inset 0 0 0 1px #1E2A44;
+}
+/* The favourite colour stays the same on every board of a match, by day and (a little lighter) by night. */
+.duel { --mine-red: var(--red); --mine-green: var(--green); --mine-blue: var(--blue); }
+:root[data-theme="night"] .duel { --mine-red: #E05A5A; --mine-green: #2FA562; --mine-blue: #4A90E0; }
+#view.view-play .duel .cell.on.c1 { background-color: var(--mine-red); }
+#view.view-play .duel .cell.on.c2 { background-color: var(--mine-green); }
+#view.view-play .duel .cell.on.c3 { background-color: var(--mine-blue); }
+/* A square that just died fades in grey: the usual gold would look like one of Pip's. */
+#view.view-play .duel .cell.ghost { animation: none; background: color-mix(in srgb, var(--soft) 45%, var(--sand)); }
+#view.view-play .duel:is(.s8, .s16) .cell.on.c4 { box-shadow: inset 0 0 0 2px #1E2A44; }
+#view.view-play .duel .cell.on { position: relative; }
+#view.view-play .duel .cell.on:not(.c4) { border-radius: 18%; }
+#view.view-play .duel .cell.on.c4::after { content: none; }
+#view.view-play .duel .cell.on:not(.c4)::after { content: ""; position: absolute; inset: 24%; border-radius: 0; background: #fff; }
+#view.view-play .duel.m0 .cell.on:not(.c4)::after { border-radius: 50%; }
+#view.view-play .duel.m1 .cell.on:not(.c4)::after { inset: 18%; border-radius: 50%; background: radial-gradient(circle, transparent 0 38%, #fff 42%); }
+#view.view-play .duel.m2 .cell.on:not(.c4)::after { inset: 14%; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+#view.view-play .duel.m3 .cell.on:not(.c4)::after { inset: 16%; clip-path: polygon(36% 0, 64% 0, 64% 36%, 100% 36%, 100% 64%, 64% 64%, 64% 100%, 36% 100%, 36% 64%, 0 64%, 0 36%, 36% 36%); }
+#view.view-play .duel.m4 .cell.on:not(.c4)::after { inset: 12%; clip-path: polygon(68% 0, 100% 0, 100% 32%, 32% 100%, 0 100%, 0 68%); }
+#view.view-play .duel.m5 .cell.on:not(.c4)::after { inset: 20%; clip-path: polygon(0 0, 100% 0, 100% 36%, 0 36%, 0 64%, 100% 64%, 100% 100%, 0 100%); }
+.match-sides { display: flex; flex-wrap: wrap; gap: 8px 22px; }
+.match-sides .side { display: flex; align-items: center; gap: 8px; }
+.match-sides strong { font-family: 'Fredoka', sans-serif; font-size: 22px; font-variant-numeric: tabular-nums; min-width: 2ch; }
+/* The sample beside each count: one square, not a board. */
+#view.view-play .match-sides .side-key { display: block; flex: none; width: 26px; height: 26px; padding: 0; border: 0; background: none; box-shadow: none; }
+.match-sides .side-key .cell { display: block; width: 100%; height: 100%; }
+@media (forced-colors: active) { #view.view-play .duel .cell.on.c4 { background-color: Mark; forced-color-adjust: none; } }
+/* Four opponents on a wide screen: one row, or two by two. */
+@media (min-width: 720px) { .view-play .picks.wide { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1000px) { .view-play .picks.wide { grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 1120px; } }

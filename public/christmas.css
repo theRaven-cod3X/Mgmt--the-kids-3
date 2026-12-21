@@ -2,6 +2,9 @@
 /* from ask-pip.css */
 :root[data-theme="night"][data-xmas] .chat-list .msg.from-you { color: #1A3926; }
 
+/* from gameplay.css */
+:root[data-theme="night"][data-xmas] .duel { --mine-red: #E05A5A; --mine-green: #2FA562; --mine-blue: #70BB8E; }
+
 /* from practice-page.css */
 :root[data-theme="night"][data-xmas] .explainer-bar > .explainer-sound[aria-pressed="true"] { background-color: #FFD98A; }
 :root[data-theme="night"][data-xmas] .explainer-bar > .explainer-play { background-color: #398E5B; }
