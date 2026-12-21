@@ -28,7 +28,8 @@ export function practiceCount(choice) {
 export function fieldPaths(key, large) {
   const field = SEATS.some(s => s.key === key) ? key : 'music';
   const query = large ? '?slow=1' : '';
-  return { forum: 'forum.html' + query + '#room-' + field, wiki: 'wiki.html' + query + '#field-' + field };
+  return { forum: 'forum.html' + query + '#room-' + field, wiki: 'wiki.html' + query + '#field-' + field,
+    seat: 'senator-' + field + '.html' + query };
 }
 
 /** @param {string} id */
@@ -52,13 +53,41 @@ function guide() {
   const browse = node('browse');
   const expanded = () => browse.getAttribute('aria-expanded') === 'true';
   const collapse = () => browse.setAttribute('aria-expanded', 'false');
+  const focusHeading = () => { head?.focus({ preventScroll: true }); window.scrollTo(0, 0); };
   browse.hidden = false;
   browse.onclick = () => browse.setAttribute('aria-expanded', String(!expanded()));
+  // Keep the keyboard in the navigation when zoom or rotation hides the focused control.
+  // Chromium can drop focus to the body before the media query reports the change,
+  // so remember the last focused control as well.
+  /** @type {EventTarget | null} */
+  let lastFocus = null;
+  document.addEventListener('focusin', event => { lastFocus = event.target; });
+  // A click on plain text leaves focus on the body on purpose: forget the old control then.
+  document.addEventListener('pointerdown', () => { lastFocus = null; }, true);
+  /** @param {(target: Node) => boolean} test */
+  const focusWas = test => {
+    const now = document.activeElement;
+    if (now && now !== document.body) return test(now);
+    return lastFocus instanceof Node && test(lastFocus);
+  };
+  matchMedia('(max-width: 64rem)').addEventListener('change', event => {
+    collapse();
+    if (event.matches && focusWas(target => menu.contains(target))) browse.focus();
+    if (!event.matches && focusWas(target => target === browse)) Array.from(nav).find(a => a.hasAttribute('aria-current'))?.focus();
+  });
   browse.closest('header')?.addEventListener('keydown', event => {
     if (event.key === 'Escape' && expanded()) { collapse(); browse.focus(); }
   });
-  menu.addEventListener('click', event => {
-    if (event.target instanceof Element && event.target.closest('a')) collapse();
+  document.addEventListener('click', event => {
+    if (event.defaultPrevented || event.button || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    const link = event.target instanceof Element && event.target.closest('a');
+    if (!link || !link.closest('header, .pip-sites, footer')) return;
+    collapse();
+    // Reselecting the current fragment skips hashchange and would jump below the heading.
+    if (link.getAttribute('href') === location.hash) {
+      event.preventDefault();
+      focusHeading();
+    }
   });
   const skip = document.querySelector('a.skip');
   skip?.addEventListener('click', event => {
@@ -83,12 +112,18 @@ function guide() {
   picker.closest('label')?.removeAttribute('hidden');
   picker.onchange = () => { location.hash = 'senate-' + picker.value; };
   seats.addEventListener('keydown', event => {
-    const moves = new Map([['ArrowLeft', -1], ['ArrowUp', -1], ['ArrowRight', 1], ['ArrowDown', 1],
+    // On the compact grid, Up and Down stay in the same column.
+    const columns = getComputedStyle(desks[0]).position === 'absolute' ? 1 :
+      getComputedStyle(seats).gridTemplateColumns.split(' ').length;
+    const moves = new Map([['ArrowLeft', -1], ['ArrowUp', -columns], ['ArrowRight', 1], ['ArrowDown', columns],
       ['Home', -selected], ['End', desks.length - 1 - selected]]);
     const step = moves.get(event.key);
     if (step === undefined || event.altKey || event.ctrlKey || event.metaKey) return;
     event.preventDefault();
-    desks[(desks.length + selected + step) % desks.length].click();
+    const target = selected + step;
+    if (columns > 1 && (event.key === 'ArrowUp' || event.key === 'ArrowDown')) {
+      if (target >= 0 && target < desks.length) desks[target].click();
+    } else desks[(desks.length + target) % desks.length].click();
   });
 
   function show() {
@@ -143,11 +178,17 @@ function guide() {
         el('p', { text: seat.patron ? 'Mythological patron · ' + seat.patron : 'A field represented by one adult.' }),
         el('blockquote', { text: seat.key === 'music' ? 'Pip asks · Could Replay bring back the same words without moving the board?' : 'Pip asks · ' + ROOMS[seat.key].ask }),
         el('div', { class: 'row' }, [el('a', { href: paths.forum, text: 'Field room', class: 'action' }),
-          el('a', { href: paths.wiki, text: 'Seat guide' }),
+          el('a', { href: paths.seat, text: 'Seat details' }),
+          el('a', { href: paths.wiki, text: 'Field wiki' }),
           seat.key === 'music' ? el('a', { href: '#assembly', text: 'Practice vote' }) : null]));
     }
-    if (inside) { if (focused !== picker) desks[selected].focus({ preventScroll: true }); }
-    else { head?.focus({ preventScroll: true }); window.scrollTo(0, 0); }
+    if (inside) {
+      if (focused !== picker) {
+        desks[selected].focus({ preventScroll: true });
+        desks[selected].scrollIntoView({ block: 'nearest' });
+      }
+    }
+    else focusHeading();
   }
   window.addEventListener('hashchange', show);
   show();

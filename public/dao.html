@@ -85,11 +85,17 @@
     </section>
     <section id="assembly" aria-label="Assembly">
       <article class="panel pilot-lead">
-        <p class="eyebrow">Members · Signed advisory pilot</p><h2>One member, one vote</h2>
-        <p>Unlock an adult player to see the question, deadline and your eligibility in the game wallet. Keplr and Leap can sign one final advisory vote. Signing costs nothing and moves no funds.</p>
-        <p>Reviewers can see the signed choice until 30 days after closing. Only totals and receipt hashes can be published, with at least five ballots. Save your receipt privately.</p>
-        <div class="row"><a class="action" href="./#wallet">Review in my wallet →</a><button type="button" class="outline" id="load-count">Check closed results</button></div>
-        <div id="count-view" role="status"></div>
+        <p class="eyebrow">Members · Advisory pilot</p><h2>One member, one vote</h2>
+        <p>Open your adult game wallet to check the question, dates and eligibility. Signing with Keplr or Leap costs nothing and moves no funds. Once recorded, your vote is final.</p>
+        <details><summary>Who can see my vote?</summary>
+          <p>The service and authorized reviewers can link your wallet, choice and signature until 30 days after closing. Anyone with your private receipt can see your choice.</p>
+          <p>Save the receipt privately before that deadline and before leaving the DAO. Leaving ends access to the receipt. Your recorded vote still counts.</p>
+        </details>
+        <div class="row"><a class="action" href="./#wallet">Review in my wallet →</a>
+          <button type="button" class="outline" id="load-count" aria-controls="count-view" hidden>Check closed results</button>
+        </div>
+        <p class="check-hint">Totals and receipt hashes can be published after closing if at least five people voted. No wallet is needed to read a public count.</p>
+        <div id="count-view" class="public-readout"><div id="count-status" role="status"></div><div id="count-detail"></div></div>
       </article>
       <div class="columns tw:grid tw:gap-4 tw:lg:gap-6">
         <article class="panel">
@@ -120,7 +126,7 @@
     <section id="senate" aria-label="Senate">
       <article class="panel chamber tw:grid tw:grid-cols-1 tw:md:grid-cols-2 tw:gap-4 tw:lg:gap-6 tw:items-center">
         <div>
-          <nav id="seats" aria-label="Senate fields"><strong aria-hidden="true">✦<br>27</strong></nav>
+          <nav id="seats" aria-label="Senate fields"><strong aria-hidden="true">✦<br><span>27<span> seats</span></span></strong></nav>
           <label class="picker" hidden>Find a field <select id="field"></select></label>
         </div>
         <div id="seat" aria-live="polite">
@@ -151,22 +157,47 @@
       <div id="founder-work"></div>
     </section>
     <section id="treasury" aria-label="Treasury">
-      <article class="allocation tw:grid tw:items-center">
-        <div class="coin-frame tw:w-full tw:justify-self-center"><img src="dao-dukat.png" width="172" height="172" alt="The dukát with its red tulip and heart"></div>
-        <div><p class="eyebrow">Proposed genesis · Awaiting a Charter vote</p>
-          <h2>11,666,667 <span>DKT</span></h2>
-          <div class="ratio" aria-hidden="true"></div>
-          <div class="split-label tw:flex tw:flex-wrap tw:justify-between tw:gap-2"><div><b>80% · Project</b><span>9,333,333.60 DKT</span></div><div><b>20% · Team</b><span>2,333,333.40 DKT</span></div></div>
-          <p>Explore a proposed budget. No funds are held or transferred here.</p>
+      <article class="allocation" aria-labelledby="allocation-title">
+        <div class="supply tw:flex tw:items-center">
+          <img src="dao-dukat.png" width="100" height="100" alt="">
+          <div><p class="eyebrow">One supply · Two proposals</p>
+            <h2 id="allocation-title">11,666,667 <span>DKT</span></h2>
+          </div>
         </div>
+        <div id="allocations" class="tw:grid tw:gap-4">
+          <p>The Charter draft reserves 51% for the treasury and 49% for the Founder. Inflation starts at 0%. The proposed amendment reserves 80% for the project and 20% for the team. Its pilot models 2% yearly inflation.</p>
+        </div>
+        <dl class="units" aria-label="Three different units">
+          <div><dt>Test Beeps</dt><dd>Practice points. No cash value, never exchanged automatically.</dd></div>
+          <div><dt>DKT</dt><dd>The proposed dukát’s trial symbol. Every DKT figure here is hypothetical, not a balance.</dd></div>
+          <div><dt>Real money</dt><dd>None is held, paid or exchanged here.</dd></div>
+        </dl>
+        <details id="supply-rules"><summary>How would supply change in three years?</summary>
+          <p>These examples keep each yearly rate fixed and leave out fees burned on the chain.</p>
+          <dl id="supply-totals" class="amendment-rules tw:grid tw:gap-4"></dl>
+          <p>Under the Charter draft, the Assembly can vote on a yearly rate from 0% to 5% at handover on 25 April 2030, or sooner if the validator reserve covers less than two years of pay.</p>
+          <p>The draft’s 5% validator pay is based on bonded stake. During the founding term it comes from a treasury reserve. Unpaid amounts stay owed. Playing earns nothing and a larger stake gives no extra vote.</p>
+          <p>These figures describe the supply. Nobody is promised a return.</p>
+        </details>
+        <details id="amendment"><summary>How would the amendment pass?</summary>
+          <p>Only the Assembly can approve the split and the final symbol, DUK or DKT. The advisory pilot cannot decide either question.</p>
+          <dl class="amendment-rules tw:grid tw:gap-4">
+            <div><dt>Two votes</dt><dd>Hold the votes at least 30 days apart. Between votes, 99 members drawn by lot publish a recommendation.</dd></div>
+            <div><dt>20% turnout</dt><dd>At least 20% of eligible, awake members must vote each time. Abstentions count toward turnout only.</dd></div>
+            <div><dt>Two thirds in favour</dt><dd>In both votes, at least two thirds of those choosing Yes or No must choose Yes.</dd></div>
+            <div><dt>14-day wait</dt><dd>The change takes effect 14 days after adoption. Team recipients need a separate Assembly vote.</dd></div>
+          </dl>
+          <p>A grant or a larger share gives no extra vote.</p>
+          <a href="#constitution">Read the Charter →</a>
+        </details>
       </article>
       <div id="treasury-work"></div>
       <div class="columns tw:grid tw:gap-4 tw:lg:gap-6">
-        <article class="panel"><p class="eyebrow">Earlier draft · 51 / 49</p>
+        <article class="panel"><p class="eyebrow">Current Charter draft · 51 / 49</p>
           <h2>11,666,667 dukáty</h2>
           <div id="pools"></div>
           <p>In the current draft the Assembly would control 51%. The Founder’s 49% would vest daily through the founding term. It cannot be staked and carries no extra votes.</p>
-          <p>Amounts use the trial symbol DKT. The Charter says DUK. The final choice needs a vote.</p>
+          <p>Amounts use the trial symbol DKT. The Charter says DUK. An amendment would settle the final symbol.</p>
           <a href="wiki.html#dukat">Read about the dukát →</a>
         </article>
         <article class="panel"><h2>Spending rules</h2>
@@ -192,9 +223,9 @@
       <div id="validator-work"></div>
       <article class="panel">
         <p class="eyebrow">Operator publication · Optional</p><h2>Last reviewed training round</h2>
-        <p>Only a hand-approved summary can appear here. No keys, chat messages, private books or player histories are part of the task.</p>
-        <button class="outline" type="button" id="load-round">Check for a published report</button>
-        <div id="round-view" role="status"></div>
+        <p>Check for an operator’s reviewed snapshot. Your local world and budget stay on this device. Test Beeps have no cash value.</p>
+        <button class="outline" type="button" id="load-round" aria-controls="round-view" hidden>Check for a published report</button>
+        <div id="round-view" class="public-readout"><div id="round-status" role="status"></div><div id="round-detail"></div></div>
         <div class="row"><a href="project-guides.html#worldchain">Replay guide</a><a href="#treasury">Treasury</a><a href="#constitution">Charter</a><a href="https://crypto.gameoflife.digital/#wallets" rel="noreferrer">Crypto map ↗</a></div>
       </article>
     </section>

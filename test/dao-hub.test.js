@@ -15,6 +15,8 @@ test('DAO guide follows all 27 fields to and from the adult guide and forum in b
       const paths = fieldPaths(seat.key,large);
       assert.equal(paths.forum, 'forum.html' + (large ? '?slow=1' : '') + '#room-' + seat.key);
       assert.equal(paths.wiki, 'wiki.html' + (large ? '?slow=1' : '') + '#field-' + seat.key);
+      assert.equal(paths.seat, 'senator-' + seat.key + '.html' + (large ? '?slow=1' : ''));
+      assert.ok(read(paths.seat.split('?')[0]).includes('dao.html' + fragment));
       for (const [html,target] of [[wiki, paths.wiki],[forum,paths.forum]]) {
         assert.ok(html.includes('id="' + target.split('#')[1] + '"'));
         assert.ok(html.includes('dao.html' + fragment));
@@ -25,6 +27,7 @@ test('DAO guide follows all 27 fields to and from the adult guide and forum in b
     assert.equal(pageFor(input).section, 'overview');
   }
   assert.equal(fieldPaths('../', true).wiki,'wiki.html?slow=1#field-music');
+  assert.equal(fieldPaths('../', true).seat,'senator-music.html?slow=1');
 });
 
 test('the practice ballot uses Charter turnout and replaces the previous choice', () => {

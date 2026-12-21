@@ -1,4 +1,29 @@
-# Navigation and privacy review on bdc1186
+# Navigation and privacy reviews
+
+## 21 December 2026 · DAO guide after the five local UI patches on 3154af8
+
+Locations refer to the reviewed local copy before this follow-up.
+
+| Severity | Location at review | Reproduction and finding | Local correction |
+| --- | --- | --- | --- |
+| Medium | public/dao.js 53–63 and 166–167 | At 390 px, choose Treasury while already on Treasury. The page jumps down 281 px in Chromium. Tab goes to the supply question. On Membership it goes to the wallet. | When a navigation link repeats the current fragment, close the menu and focus the heading at the top. Leave modified clicks and seat controls alone. |
+| Medium | public/dao.js 53–60, public/dao.css 270–287 | Focus a link in the sidebar and resize from 1025 to 1024 px, or expand the screen with focus on Sections. Focus drops to the document. | Move focus between the visible menu button and current section only when the focused control disappears. |
+| Medium | public/pilot.js 63–67 and 99–103, public/pilot.css 51–53 | In larger text at 320 px, the selected grant type and delivery stage lose their last words. | Keep the native picker and its label. Wrap the visible selection once and hide that extra text from assistive technology. |
+| Low | public/dao.css 153–154 and 222 | At standard size the desktop navigation links are 40 px high and six standalone guide links are about 25 px. | Give those links at least 44 px of height while leaving links within prose inline. |
+
+## 20 December 2026 · Senate and DAO · ee62fd1
+
+Local browser review after PR 83. Source locations refer to the unmodified revision.
+
+| Severity | Location at review | Reproduction and finding | Local correction |
+| --- | --- | --- | --- |
+| High | public/senate-page.js 47–62, public/turn.js 35–38 | Choose English in a German browser and open a seat or reload. The choice is lost. With Arabic selected, use both arrow keys. The old links can reopen a different language and reverse the return. | Carry the explicit language to Senate links, including text size and menu links. Read the current bar for each turn. |
+| Medium | public/demo.css 19, 275 and public/senate.js 100, 163 | Tab to Language. Its focus outline measured 2.17 to 1. On a seat, scroll to the forum and Next. Both are green. | Use the blue focus outline. Keep Next green and the forum outlined on a seat. |
+| Medium | public/dao.css 246–250 and public/dao.js 86, 145–147 | At 320px with large text the seats measure under 30px and a selected field has no direct route to its seat. Eight long choices scroll the page horizontally in WebKit. | Use a grid when the circle would make targets too small. Wrap the field name. Provide a direct seat link alongside the wiki. |
+| Medium | public/sw.js 24–29 | Disconnect after a fresh game installation. The DAO opens but its new Senate link fails before the first visit. | Include the 28 public pages and three scripts in the closed list with the guide update. Keep request and cache rules unchanged. |
+| Medium | public/pilot.js 137 and public/dao.html 165 | Compare the treasury with Charter IX after the rewards update. The 2% illustration is easy to read as the founding rate. | Label 0% at launch and 2% for the pilot, show both three-year examples and distinguish validator pay. |
+
+## Navigation and privacy review on bdc1186
 
 Local source and Chromium review, 16 December 2026. No production verification.
 

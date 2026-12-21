@@ -12,6 +12,21 @@ import { ROOMS } from './rooms.js';
 
 // Every sentence the pages show. scripts/untranslated.mjs lists them for every language, with the seats' names.
 export const SENATE_WORDS = Object.freeze({
+  // The shared header and reading-size menu of the static pages (scripts/community-demo.mjs), drawn again by senate-page.js.
+  more: 'More links',
+  guide: 'Guide',
+  senateLink: 'Senate',
+  patronsLink: 'Patrons',
+  map: 'Pip’s map',
+  looking: 'Who’s looking?',
+  adultsOnly: 'These pages are for adults, 18 and over. Switch the view, and Pip takes you to the matching page:',
+  under13: 'under 13',
+  teens: '13 to 17',
+  over18: '18 and over',
+  slower: 'bigger and slower',
+  larger: 'Larger text',
+  standard: 'Standard text',
+  island: 'To their island of Pip’s map',
   senate: 'The Senate',
   here: 'You are here',
   count: '{n} seats, one for each field of human life',

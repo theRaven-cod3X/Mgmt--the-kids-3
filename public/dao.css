@@ -151,7 +151,7 @@ h3 { font-size: 1.35rem; }
 .side { padding: 0 1rem; color: #e6ecf5; background: linear-gradient(160deg,#102641,#112944 66%,#0b2039);
   position: sticky; top: 0; height: 100vh; height: 100dvh; overflow-y: auto; scrollbar-width: thin; }
 .side a { display: flex; align-items: center; gap: .72rem; color: inherit; text-decoration: none; padding: .47rem .85rem;
-  font-weight: 640; min-height: 2.5rem; border-radius: .6rem; font-size: .94rem; }
+  font-weight: 640; min-height: max(44px, 2.5rem); border-radius: .6rem; font-size: .94rem; }
 .side a:hover { background: #ffffff12; }
 .side .brand { min-height: 4.65rem; font: 500 1.7rem var(--serif); color: #ffeac1; padding-inline: .33rem; gap: .25rem;
   border-bottom: 1px solid #ffffff24; border-radius: 0; margin-bottom: .55rem; }
@@ -219,7 +219,8 @@ small { display: block; font: 670 .83rem/1.5 Nunito,sans-serif; color:var(--mute
 #sites details[open] summary { color: var(--green); }
 #sites a + a { border-top: 1px solid var(--edge); }
 footer { border-top: 1px solid var(--edge); padding: 1rem 0 calc(1.5rem + env(safe-area-inset-bottom)); }
-.panel > a:not(.story), #sites a, output { display: block; }
+.panel > a:not(.story) { display: flex; align-items: center; min-height: 44px; }
+#sites a, output { display: block; }
 .panel > a.action { width: fit-content; }
 #sites a { min-height: 44px; padding: .6rem 0; }
 summary { cursor: pointer; font-weight: 800; padding-block:.8rem; }
@@ -239,14 +240,32 @@ blockquote, output:not(:empty) { padding:1rem; border-left:3px solid var(--gold)
 blockquote h3 { margin-bottom:.6rem; }
 #pools div { justify-content: space-between; padding-block:.85rem; border-bottom:1px solid var(--edge); text-transform:capitalize; font-variant-numeric:tabular-nums;gap:.2rem; }
 .chamber > div { min-width:0; }
+.chamber > div:first-child { container: chamber / inline-size; }
 #seats { width:min(100%,27rem); margin:auto; aspect-ratio:1; position:relative; border:4px double var(--edge); border-radius:50%; display:grid;place-items:center;
   background:repeating-radial-gradient(circle,var(--paper) 0%,var(--paper) 46%,var(--edge) 46.5%,var(--paper) 47%,var(--paper) 100%); }
 #seats strong { border-radius:50%;color:var(--sand);background:#102641;border:4px double #dfbd7d;display:grid;place-content:center;
   width:29%;aspect-ratio:1;text-align:center;font:500 clamp(1rem,2.7cqi,1.8rem)/1.07 var(--serif); }
+#seats strong span span { display:none; }
 #seats a { position:absolute; translate:-50% -50%; border-radius:50%; border:1px solid var(--edge); color:var(--ink); background:var(--panel);
   display:grid;place-content:center; width:12.3%; aspect-ratio:1; text-decoration:none;font-size:clamp(.81rem,1.6cqi,.98rem); }
 #seats a[aria-current], #seats a:hover { color:var(--panel);background:var(--ink);box-shadow:0 0 0 2px var(--gold); }
+#seats a:focus-visible { outline:3px solid var(--green); outline-offset:2px; z-index:1; }
+/* The circular seats are 12.3% wide. Keep every seat at least 44px across. */
+@container chamber (width < 366px) {
+  #seats { width:min(100%,348px); grid-template-columns:repeat(auto-fit,minmax(44px,1fr)); gap:8px;
+    aspect-ratio:auto; border:0; border-radius:0; background:none; }
+  #seats a { position:static; translate:none; width:min(100%,3rem); min-width:44px; font-size:1rem; }
+  #seats strong { grid-column:span 3; width:100%; height:100%; aspect-ratio:auto; border-radius:1rem;
+    background:var(--tint); color:var(--green); border:0; display:flex; align-items:center; gap:.4rem; font-size:1.15rem; }
+  #seats strong br { display:none; }
+  #seats strong span span { display:inline; }
+}
+@container chamber (width < 252px) {
+  #seats strong { grid-column:span 1; background:none; color:var(--gold); font-size:1.7rem; }
+  #seats strong span { display:none; }
+}
 .picker:not([hidden]) { display:grid;gap:.36rem;margin-top:1rem;font-weight:780; }
+.picker select { white-space:normal; overflow-wrap:anywhere; text-overflow:ellipsis; }
 select { width:100%; min-width:0; font:inherit; border:1px solid var(--muted);border-radius:.7rem; padding:.7rem;background:var(--panel);color:var(--ink); }
 /* A single section index, always available if scripting is disabled. */
 @media (max-width: 64rem) {
