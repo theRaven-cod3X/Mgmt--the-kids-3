@@ -151,3 +151,20 @@ test('above five percent and control need two passing ballots, a 30-day gap, a f
     assert.equal(pilotLedger(opening, [event]).committed, event.amount ?? 0n);
   }
 });
+
+test('treasuryComparison preserves the 51/49 launch draft alongside the 80/20 pilot and keeps rates distinct', async () => {
+  const { MONEY, GENESIS } = await import('../public/economy.js');
+  const { treasuryComparison } = await import('../public/pilot-data.js');
+  const cmp = treasuryComparison();
+  assert.equal(cmp.supply, GENESIS.supply);
+  assert.equal(cmp.draftTreasury, parseDukat('5950000.17'));
+  assert.equal(cmp.draftFounder, parseDukat('5716666.83'));
+  assert.equal(cmp.pilotProject, parseDukat('9333333.60'));
+  assert.equal(cmp.pilotTeam, parseDukat('2333333.40'));
+  assert.equal(cmp.projectDelta, parseDukat('3383333.43'));
+  assert.equal(cmp.supply * 29n, cmp.projectDelta * 100n);
+  // Launch draft inflation is 0%, illustrative pilot is 2%, validator pay cap on bonded stake is 5%.
+  assert.equal(MONEY.inflation, 0);
+  assert.equal(PILOT.inflationBps, 200);
+  assert.equal(PILOT.maxInflationBps, 500);
+});
