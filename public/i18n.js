@@ -1,4 +1,5 @@
 // Translations. English text is the key; a missing entry falls back to English.
+import { arcadeWords } from './arcade-words.js';
 /** @type {Record<string, Record<string, string>>} each language's sentences, keyed by the English sentence */
 const WORDS = {
  "cs": {
@@ -49710,6 +49711,12 @@ const WORDS = {
   "Children and future generations": "Kanak-kanak dan generasi akan datang"
  }
 };
+// Games 8 to 12 bring their own labels. They only fill gaps, so a sentence
+// this file already translates keeps its reviewed wording.
+for (const [code, labels] of Object.entries(arcadeWords)) {
+  const words = (WORDS[code] ??= {});
+  for (const [key, value] of Object.entries(labels)) if (!(key in words)) words[key] = value;
+}
 
 // Cat and Dog are English with a wag in it: a few swapped words, a sound now and then,
 // and some hand-written lines. Everything stays readable to the human holding the phone.

@@ -2,7 +2,8 @@
 // every one of Pip's games. Inside a question or a round the bar's own arrows take its place (styles: dock.css).
 import { t } from './i18n.js';
 import { SITES } from './config.js';
-import { sceneGames, gameBadge, openSceneGame } from './scene-games.js';
+import { allGames, gameBadge, openSceneGame } from './scene-games.js';
+import { arcadeRules } from './scene-arcade.js';
 import { gameRules } from './practice-page.js';
 
 const ICONS = {
@@ -123,8 +124,9 @@ export function openGamesSheet({ tip, playRoute, adults, opener }) {
   const lifeArt = gameBadge('life');
   row(lifeArt, t('The Game of Life'), t('Draw two patterns. Will life continue?'), 'dock.play', '#' + playRoute);
   row(gameBadge('life'), t('Practice') + ' · ' + t('How to play'), t('A short film, then try the board. Nothing is saved.'), 'dock.practice', '#practice');
-  const rules = gameRules();
-  for (const game of sceneGames()) {
+  /** @type {Record<string, string>} */
+  const rules = { ...gameRules(), ...arcadeRules() };
+  for (const game of allGames()) {
     row(gameBadge(game.id), t('Game {n}', { n: game.n }) + ' · ' + game.title, rules[game.id], 'practice.game', () => { openSceneGame(game); });
   }
   const earth = part('span', 'scene-badge gs-emoji', '🌍');

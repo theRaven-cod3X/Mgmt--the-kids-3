@@ -1,0 +1,61 @@
+/* Mars Mail. Paths run all the way to their neighbouring tile, without a gap. */
+.pa-mail {
+  width: min(100%, 356px, max(212px, 100svh - 356px)); display: grid; margin: auto;
+  gap: 8px; color: var(--pa-paper); text-align: center;
+}
+.pa-mail p { margin: 0; font-size: 1rem; line-height: 1.25; text-wrap: balance; font-weight: 750; }
+.pa-mail .pam-strip { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.pa-mail ol { display: flex; gap: 5px; list-style: none; padding: 0; margin: 0; }
+.pa-mail li {
+  width: clamp(30px, 8.5vw, 39px); height: auto; aspect-ratio: 1; position: relative; border-radius: 50%;
+  border: 2px solid #485686; background: #313b69; display: grid; place-items: center; opacity: .7;
+}
+.pa-mail li[aria-current] { border-color: var(--pa-gold); opacity: 1; background: #56486a; }
+.pa-mail li.pam-delivered { border-color: var(--pa-mint); opacity: 1; }
+.pa-mail :is(.pam-delivered, .pam-missed)::after {
+  content: "✓"; position: absolute; bottom: -3px; right: -3px; line-height: 1; border-radius: 50%;
+  background: var(--pa-mint); color: var(--pa-ink); padding: 1px 3px; font-size: .8rem; font-weight: 950;
+}
+.pa-mail .pam-missed::after { content: "×"; background: #ffbaba; }
+.pa-mail .pam-moves { font-weight: 850; font-size: .94rem; line-height: 1.16; font-variant-numeric: tabular-nums; }
+.pa-mail .pam-board {
+  background: #182044; border: 2px solid #94a4d5; border-radius: 20px; box-shadow: 0 4px #070d29;
+  padding: 4px; display: grid; aspect-ratio: 1; grid-template-rows: repeat(var(--pam-side), 1fr); direction: ltr;
+}
+.pa-mail [role="row"] { display: grid; grid-template-columns: repeat(var(--pam-side), minmax(0, 1fr)); }
+.pa-mail button { appearance: none; margin: 0; padding: 0; font: inherit; border: 0; cursor: pointer; touch-action: manipulation; }
+.pa-mail [role="gridcell"] {
+  background: #33416e; box-shadow: inset 0 0 0 1.5px #182044; color: #b7c8fa;
+  position: relative; border-radius: 19%; min-width: 0; min-height: 0;
+}
+.pa-mail [aria-disabled=true] { cursor: default; }
+.pa-mail .pam-lit { background: #235567; color: var(--pa-mint); }
+.pa-mail .pam-planet { background: #202c53; }
+.pa-mail .pam-rock { background: #141d3f; }
+.pa-mail svg { display: block; position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.pa-mail .pam-lit:not(.pam-planet)::after {
+  content: ""; display: block; position: absolute; width: 10%; aspect-ratio: 1; top: 10%; left: 10%; border-radius: 50%; background: var(--pa-gold);
+}
+.pa-mail .pam-planet svg + svg { inset: 40% -4% -4% 40%; width: 64%; height: 64%; }
+.pa-mail .pam-next {
+  border-radius: 16px; background: var(--pa-mint); color: var(--pa-ink); padding: 8px; min-height: 44px;
+  font-size: 1.125rem; line-height: 1.2; font-weight: 900; box-shadow: 0 3px #439f94; margin: 3px 0;
+}
+.pa-mail .pam-next[hidden] { display: none; }
+.pa-mail button:focus-visible { outline: 3px solid white; outline-offset: 0; z-index: 1; }
+.pa-mail .pam-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media (hover: hover) {
+  .pa-mail [aria-disabled=false]:hover, .pa-mail .pam-next:hover { filter: brightness(1.25); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pa-mail [role="gridcell"] { transition: background-color .15s, color .15s; }
+  .pa-mail .pam-twist { animation: pam-turn .16s ease-out; }
+  @keyframes pam-turn { from { transform: rotate(-90deg); } }
+  .pa-mail .pam-planet svg + svg { animation: pam-gift .3s ease-out; }
+  @keyframes pam-gift { from { transform: scale(.2) rotate(-20deg); } 70% { transform: scale(1.15); } }
+}
+@media (forced-colors: active) {
+  .pa-mail [role="gridcell"] { outline: 1px solid ButtonText; }
+  .pa-mail .pam-lit { outline: 3px solid Highlight; }
+  .pa-mail svg { forced-color-adjust: none; }
+}
