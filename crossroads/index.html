@@ -31,10 +31,10 @@
   <header class="words" id="words">
     <p class="kicker">Pip the Bot is here to help.</p>
     <h1>Pip’s Universe</h1>
-    <p class="hello" id="hello">Hello, Earth! I’m Pip. Choose a place to visit, build a rocket or play a tune.</p>
+    <p class="hello" id="hello">Hello, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.</p>
     <ol class="journey tw:flex tw:items-center tw:justify-center" aria-label="Mars to Earth">
       <li aria-current="step"><b>1</b> Build</li>
-      <li><b>2</b> Crew</li>
+      <li><b>2</b> Age</li>
       <li><b>3</b> Fly</li>
       <li><b>4</b> Land</li>
     </ol>
@@ -196,19 +196,19 @@
     <button class="text-action" type="button" id="skip-build">Skip build and choose an age →</button>
   </section>
   <section class="crew tw:relative tw:justify-self-center tw:min-w-0" id="crew-panel" aria-labelledby="crew-title" hidden>
-    <h2 class="ask" id="crew-title" tabindex="-1">Where shall we land?</h2>
+    <h2 class="ask" id="crew-title" tabindex="-1">How old are you?</h2>
     <div class="tools tw:flex tw:flex-wrap tw:items-center tw:justify-center tw:gap-2 tw:sm:gap-4">
       <button type="button" class="play" id="play" aria-pressed="true" aria-label="Play Flappy Rocket Bird or fly straight there" aria-describedby="hint">
         <span class="switch" aria-hidden="true"></span><span id="mode-label">Play Flappy Rocket Bird</span>
       </button>
       <span class="spoken" id="hint">Turn off to go directly to your destination. Choose your age to take off.</span>
-      <button class="text-action" id="rebuild" type="button" data-tip="Build Pip’s rocket on Mars first. The flight stays optional.">Help Pip build his rocket</button>
+      <button class="text-action" id="rebuild" type="button" data-tip="Go back and put Pip’s rocket together. The flight stays optional.">Build the rocket</button>
     </div>
     <nav class="paths tw:grid tw:grid-cols-2 tw:lg:grid-cols-4 tw:gap-3 tw:sm:gap-4 tw:lg:gap-5" id="paths" aria-label="Flight paths to Earth"></nav>
   </section>
   <div id="landing" class="tw:justify-self-center tw:flex tw:flex-wrap tw:items-center tw:justify-center tw:gap-3 tw:sm:gap-4" hidden>
     <span id="message" role="status"></span>
-    <button type="button" id="cancel">Change crew</button>
+    <button type="button" id="cancel">Change age</button>
     <a id="skip">Skip flight</a>
   </div>
   <nav class="universe tw:grid" id="universe" aria-label="Pip’s Universe">
