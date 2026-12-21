@@ -207,11 +207,11 @@ body.vn-cream .choice [data-seat="1"] { --tone: #1E2A44; }
 body.vn-cream .choice [data-seat="2"] { --tone: #8CEFDA; }
 body.vn-cream #give-heart { background: #EFF2D9; color: #1E2A44; border: 2px solid #1E2A44; box-shadow: 0 3px #1E2A44E6; }
 body.vn-cream .gift-note { color: #999EAC; }
-body.vn-cream .family-log { border: 2px solid #1E2A44; background: #FFFFFF; }
-body.vn-cream .family-game summary::marker { color: #9A5A00; }
+body.vn-cream .family-log details { border: 2px solid #1E2A44; background: #FFFFFF; }
+body.vn-cream .family-game summary::marker, body.vn-cream .family-log li::marker { color: #9A5A00; }
+body.vn-cream #family-help strong { color: #9A5A00; }
 body.vn-cream #heart-count { color: #101C3F; }
-body.vn-cream #entries li::marker { color: #9A5A00; }
-body.vn-cream .family-game #clear-round { color: #1E2A44; }
+body.vn-cream .family-game #clear-round { color: #1E2A44; border-color: #1E2A44; }
 body.vn-cream .family-footer a { color: #9A5A00; }
 body.vn-cream #new-circle { background: #fff8eb; box-shadow: 0 5px 0 #1E2A44E6; }
 body.vn-cream #new-circle::backdrop { background: #FBF6EAC9; }

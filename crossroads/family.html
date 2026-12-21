@@ -17,10 +17,6 @@
 <main class="family-game">
   <header class="family-title">
     <h1><span>2 + 1</span> Balanced Family</h1>
-    <div class="group-choice">
-      <span>Two guardians and <span id="companion">a child</span></span>
-      <button type="button" id="switch-group" aria-describedby="forget" hidden>New pet group</button>
-    </div>
   </header>
 
   <noscript>Turn on JavaScript to play together on one screen. <a href="/">Back to Mars</a> · <a href="https://raven.malign.io/roadmap.html" rel="noreferrer">Roadmap</a></noscript>
@@ -126,15 +122,28 @@
     </div>
 
     <div class="family-log">
-      <details id="heart-log">
-        <summary>Heart log <span id="heart-count">0</span><span id="last-gift"></span></summary>
-        <ol id="entries" reversed></ol>
+      <div class="group-choice">
+        <span>Two guardians and <span id="companion">a child</span></span>
+        <button type="button" id="switch-group" aria-describedby="forget" hidden>New pet group</button>
+      </div>
+      <details id="family-help" name="family-notes">
+        <summary>How to play</summary>
+        <ol>
+          <li>Think of a kind moment. Who helped? Who felt it?</li>
+          <li>Choose <strong>From</strong> and <strong>To</strong>, or try Pip’s pair. Tap <strong>Give a heart</strong>.</li>
+          <li>When everyone has given and received the same number of hearts, the circle glows.</li>
+        </ol>
+        <p>Play together on one screen. Nothing is saved. A new group starts with an empty log.</p>
       </details>
-      <button type="button" id="clear-round" disabled>Clear log</button>
+      <details id="heart-log" name="family-notes">
+        <summary>Heart log <span id="heart-count">0</span><span id="last-gift"></span></summary>
+        <ol id="entries" reversed aria-label="Newest hearts first"></ol>
+        <button type="button" id="clear-round" disabled>Clear log</button>
+      </details>
     </div>
     <div class="family-footer">
       <a href="/" id="back-mars">← Back to Mars</a>
-      <p id="forget">Nothing is saved. Leaving or changing groups clears the log.</p>
+      <p id="forget">Leaving or switching groups clears the log.</p>
     </div>
   </div>
   <dialog id="new-circle" aria-labelledby="fresh-question" aria-describedby="fresh-note">

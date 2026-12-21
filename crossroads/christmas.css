@@ -179,9 +179,9 @@ body.vn-xmas .choice [data-seat="1"] { --tone: #D4F1E0; }
 body.vn-xmas .choice [data-seat="2"] { --tone: #8CEFDA; }
 body.vn-xmas #give-heart { background: #23734D; color: #FFFFFF; border: 2px solid #125036; box-shadow: 0 3px #0F4934; }
 body.vn-xmas .gift-note { color: #50695A; }
-body.vn-xmas .family-log { border: 2px solid #649176; background: #21432F; }
+body.vn-xmas .family-log details { border: 2px solid #649176; background: #21432F; }
 body.vn-xmas #heart-count { color: #193625; }
-body.vn-xmas .family-game #clear-round { color: #FFD5DC; }
+body.vn-xmas .family-game #clear-round { color: #FFD5DC; border-color: #9B536E; }
 body.vn-xmas #new-circle { background: #fff8eb; box-shadow: 0 5px 0 #0D2316; }
 body.vn-xmas #new-circle::backdrop { background: #0C2416C9; }
 body.vn-xmas #new-circle button { background: #FFFFFF; }

@@ -6,6 +6,12 @@ const board = byId('family-board'), members = [...board.querySelectorAll('.membe
 const path = /** @type {SVGPathElement} */ (board.querySelector('#heart-path'));
 const arrow = /** @type {SVGPathElement} */ (board.querySelector('#heart-arrow'));
 const log = /** @type {HTMLDetailsElement} */ (byId('heart-log'));
+// The fixed music and navigation bar leaves little room for an expanded guide on phones.
+for (const panel of document.querySelectorAll('.family-log details')) {
+  panel.addEventListener('toggle', () => {
+    if (panel.hasAttribute('open')) panel.scrollIntoView({ block: 'nearest' });
+  });
+}
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 const seats = [[74, 208], [326, 208], [200, 49]];
 // Each arc is identified by the seat opposite it, so it is the same in either direction.
@@ -26,6 +32,20 @@ function choices(id, end) {
       if (pair[other] === i) pair[other] = pair[end];
       pair[end] = i;
       showPair();
+    });
+    pick.addEventListener('keydown', event => {
+      if (event.altKey || event.metaKey || event.ctrlKey) return;
+      const row = end === 'from' ? giving : getting;
+      let target;
+      switch (event.key) {
+        case 'ArrowLeft': target = (i + row.length - 1) % row.length; break;
+        case 'ArrowRight': target = (i + 1) % row.length; break;
+        case 'Home': target = 0; break;
+        case 'End': target = row.length - 1; break;
+        default: return;
+      }
+      event.preventDefault();
+      row[target].focus();
     });
     byId(id).append(pick);
     return pick;
@@ -100,16 +120,17 @@ function showRound() {
     return li;
   });
   byId('entries').replaceChildren(...lines);
+  byId('entries').tabIndex = total > 5 ? 0 : -1;
   if (!last) log.open = false;
 
   byId('turn-title').textContent = balanced ? 'A circle of hearts!' : 'Share a heart';
-  const hints = ['A shared song counts, too.', 'A little help can be a gift.', 'Think of a quiet moment together.'];
+  const hints = ['A song counts.', 'A wave counts.', 'A smile counts.'];
   const little = pet ? 'pet' : 'child';
-  const hint = next.from === 2 ? (pet ? 'Even a happy tail wag counts.' : 'Even a smile counts.') : hints[total % hints.length];
+  const hint = pet && next.from === 2 ? 'A tail wag counts!' : hints[total % hints.length];
   byId('turn-note').textContent = balanced
-    ? `Everyone gave and received ${given[0] === 1 ? 'one heart' : given[0] + ' hearts'}. Thank you for noticing each other.`
-    : last ? `${last.from === 2 ? 'The ' + little : names[last.from]} gave a heart to ${last.to === 2 ? 'the ' + little : names[last.to]}. ${hint}`
-    : 'Pick a kind moment. A circle forms when everyone gives and gets equally.';
+    ? `Everyone gave and received ${given[0] === 1 ? 'one heart' : given[0] + ' hearts'}. Thank you!`
+    : last ? `${last.from === 2 ? 'The ' + little : names[last.from]} gave ${last.to === 2 ? 'the ' + little : names[last.to]} a heart. ${hint}`
+    : 'Who was kind? Pick a pair or try mine.';
   showPair();
 }
 
