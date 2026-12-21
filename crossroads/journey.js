@@ -102,7 +102,8 @@ stations.forEach(({ stage, label }, i) => {
 // ---------- Pip asks ----------
 $('bubble').textContent = `I’m at station ${STATION.at} of ${STATION.of} on my way from Mars to Earth!`;
 $('help').addEventListener('click', () => openHelp('everyone'));
-mountHelp({ audience: 'everyone', hideWhileSeen: $('ask') });
+// Keep the corner shortcut off the station links, even before the map's own Help button scrolls into view.
+mountHelp({ audience: 'everyone', hideWhileSeen: /** @type {HTMLElement} */ (map.closest('.j-mapside') ?? $('ask')) });
 
 // ---------- the season ----------
 $('season').textContent = seasonLine();
