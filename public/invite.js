@@ -94,6 +94,7 @@ export function invitation({ url, mosaic, score, boards }) {
   }
   const copyButton = el('button', { type: 'button', class: 'btn', id: 'invite-copy', text: t('Copy link'), onclick: copy });
   const shareButton = share(t('Can you beat {ai}?', { ai: AI_NAME }), t('Share…'));
+  const actions = el('div', { class: 'ticket-actions tw:flex tw:flex-wrap tw:gap-2' });
   const saveButton = el('button', { type: 'button', class: 'btn', id: 'invite-save', text: t('Save QR code'),
     onclick: () => void saveInviteQr(field.value).catch(() => { done.textContent = t('That did not work. Try again.'); }) });
 
@@ -140,15 +141,16 @@ export function invitation({ url, mosaic, score, boards }) {
     label.textContent = offline ? t('Offline code') : t('Invite link');
     copyButton.textContent = offline ? t('Copy code') : t('Copy link');
     linkBox.hidden = !value;
-    copyButton.hidden = !value;
-    if (shareButton) shareButton.hidden = !value || offline;
-    saveButton.hidden = !value || friend;
+    // Only the actions this invitation has are on the ticket, in this order.
+    actions.replaceChildren(...[
+      value ? copyButton : null, value && !offline ? shareButton : null, value && !friend ? saveButton : null,
+      mode === 'private' && secret ? cancel : null,
+    ].filter(button => button !== null));
     qr.innerHTML = value ? qrSvg(value, { level: friend ? 'M' : 'Q', label: label.textContent + ' (QR)' }) : '';
     scan.hidden = !value;
     caption.textContent = friend ? t('PIP the Bot LLM') : boardTitle(board.game);
     expires.hidden = !secret;
     if (secret) expires.textContent = new Date(secret.expiresAt).toLocaleString();
-    cancel.hidden = !(mode === 'private' && secret);
     privateForm.hidden = mode !== 'private' || !!secret;
     privateForm.replaceChildren(...(privateForm.hidden ? [] : api ? [
       el('label', { for: 'invite-recipient', text: t('Enter your friend’s player number.') }), recipient,
@@ -167,7 +169,7 @@ export function invitation({ url, mosaic, score, boards }) {
       el('h1', { id: 'invite-title', text: t('Bring a friend to play {ai}', { ai: AI_NAME }) }),
       ...(boards ? [el('div', { class: 'ticket-modes', role: 'group', 'aria-label': t('Invite') }, chips), gameRow] : []),
       note, privateForm, linkBox, expires,
-      el('div', { class: 'ticket-actions tw:flex tw:flex-wrap tw:gap-2' }, [copyButton, shareButton, saveButton, cancel]),
+      actions,
       done,
     ]),
     scan,

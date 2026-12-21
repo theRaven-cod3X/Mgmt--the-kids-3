@@ -84,6 +84,10 @@ async function run() {
         const file = join(__dirname, '..', main ? 'crossroads' : 'playground', url.pathname.slice(1) || home);
         if (existsSync(file)) return route.fulfill({ path: file });
       }
+      // As Caddy does on the garden and workshop: games 8 to 12 are the game's own ten files.
+      if (youth && request.method() === 'GET' && /^\/arcade-(?:falling|beat|mail|comet|seed)\.(?:js|css)$/.test(url.pathname)) {
+        return route.fulfill({ path: join(__dirname, '..', 'public', url.pathname.slice(1)) });
+      }
       if (request.isNavigationRequest() && stops.slice(2).includes(url.href+'#games')) {
         return route.fulfill({ contentType: 'text/html', body: '<title>Adult destination</title>' });
       }
@@ -251,6 +255,9 @@ async function run() {
       assert.equal(await page.locator('#entries li').count(), 3);
       await page.locator('#undo-heart').tap();
       assert.equal(await page.locator('#entries li').count(), 2);
+      // The heart log is folded away under the heart card; open it to reach Clear log.
+      const openLog = async () => { if (!await page.locator('#heart-log').evaluate(log => log.open)) await page.locator('#heart-log > summary').tap(); };
+      await openLog();
       await page.locator('#clear-round').tap();
       await page.locator('#keep-round:focus').waitFor();
       await page.keyboard.press('Escape');
@@ -263,6 +270,7 @@ async function run() {
       assert.equal(await page.locator('#entries li').count(), 0);
       assert.equal(await page.locator('#family-board.has-pet').count(), 1);
       await page.locator('#give-heart').tap();
+      await openLog();
       await page.locator('#clear-round').tap();
       await page.locator('#fresh-round').tap();
       await page.locator('#give-heart:focus').waitFor();
