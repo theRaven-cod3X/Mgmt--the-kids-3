@@ -4,6 +4,8 @@ import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import { startup } from '../public/boot.js';
 import { inEveryLanguage } from '../public/i18n.js';
+import { SEATS } from '../public/governance.js';
+import { senatorFile } from '../public/senate.js';
 
 const read = file => readFileSync(new URL('../public/' + file, import.meta.url), 'utf8');
 const origin = 'https://gameoflife.digital';
@@ -18,7 +20,7 @@ test('loading and retry are available in every language even when the main catal
 });
 
 // A fresh browser with another application on the same origin. No network or browser dependency.
-const previous = ['violent-night-v10', 'violet-night-v14', 'violet-night-v24', 'violet-night-v25', 'violet-night-v26', 'violet-night-v27', 'violet-night-v28', 'violet-night-v29', 'violet-night-v30', 'violet-night-v31', 'violet-night-v32', 'violet-night-v33', 'violet-night-v34', 'violet-night-v35', 'violet-night-v36', 'violet-night-v37', 'violet-night-v38', 'violet-night-v39', 'violet-night-v40', 'violet-night-v41', 'violet-night-v42', 'violet-night-v43', 'violet-night-v44', 'violet-night-v45', 'violet-night-v46', 'violet-night-v47', 'violet-night-v48'];
+const previous = ['violent-night-v10', 'violet-night-v14', 'violet-night-v24', 'violet-night-v25', 'violet-night-v26', 'violet-night-v27', 'violet-night-v28', 'violet-night-v29', 'violet-night-v30', 'violet-night-v31', 'violet-night-v32', 'violet-night-v33', 'violet-night-v34', 'violet-night-v35', 'violet-night-v36', 'violet-night-v37', 'violet-night-v38', 'violet-night-v39', 'violet-night-v40', 'violet-night-v41', 'violet-night-v42', 'violet-night-v43', 'violet-night-v44', 'violet-night-v45', 'violet-night-v46', 'violet-night-v47', 'violet-night-v48', 'violet-night-v49', 'violet-night-v50'];
 function worker() {
   const handlers = {}, entries = new Map(), removed = [];
   let active = false;
@@ -81,6 +83,22 @@ test('the offline installation covers the complete game module graph and stylesh
   assert.match(state.installed, /^violet-night-v[0-9]+$/);
   assert.ok(!previous.includes(state.installed));
   assert.deepEqual(removed, previous);
+});
+
+test('all Senate pages open offline in either reading size without caching language choices', async () => {
+  const { entries, trigger, visit, state } = worker();
+  await trigger('install');
+  await trigger('activate');
+  const before = [...entries];
+  const pages = ['/senate.html', ...SEATS.map(seat => '/' + senatorFile(seat.key))];
+  state.offline = true;
+  for (const file of pages) {
+    assert.equal(await visit(file + '?lang=ar&slow=1'), origin + file);
+    assert.equal(await visit(file + '?slow=0&lang=en'), origin + file);
+  }
+  state.offline = false;
+  for (const file of pages) await visit(file + '?lang=fr&extra=sample');
+  assert.deepEqual([...entries], before);
 });
 
 test('a fresh installation can open and resize either discussion at a section while offline', async () => {

@@ -1,5 +1,21 @@
 # Codex review notes
 
+## 20 December 2026 · Public DAO guide
+
+The Assembly reads only a published aggregate. Check the closing instant and the current
+voting period before displaying it. The journal decides what can be published. Keep the
+receipt search on the device and separate from any private wallet status or proof.
+Recheck absent, invalid, unavailable and out-of-order replies with
+`node scripts/check-dao-results.cjs` and the existing pilot and offline browser checks.
+
+The Charter draft and the proposed allocation use the same starting supply. Show
+the current founding rate from MONEY and the separate pilot rate from PILOT. The
+three-year illustrations exclude fee burns. The 5% validator pay rate is based on
+bonded stake. A training snapshot is a reviewed example and never authorizes payment.
+Coordinate any shared data helpers with the wallet and journal reviewers. Retain the newest
+offline shell version if another change updates it during review. The cached chamber
+uses the same static HTML for each language. Never cache a language choice or API read.
+
 ## Neutron trial evidence
 
 Collect the two fixed-height block records with the
