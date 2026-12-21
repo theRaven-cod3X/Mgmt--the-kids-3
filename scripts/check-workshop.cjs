@@ -104,10 +104,10 @@ async function checkGarden(browser, width, height) {
   await page.locator('#clear').press('Enter');
   await page.locator('.player-add').press('Enter');
   assert.equal(await page.locator('.player[aria-pressed=true]:focus').count(), 1);
-  // The Block is still after one tick. A Blinker reaches all three steps.
+  // The Block is still after one tick. A Blinker runs the first step's six generations.
   await page.locator('.shape').filter({ hasText: 'Blinker' }).press('Enter');
   assert.equal(await page.locator('#board:focus').count(), 1);
-  for (let step = 0; step < 3; step++) {
+  for (let step = 0; step < 6; step++) {
     assert.equal(await page.locator('#step').isEnabled(), true);
     await page.locator('#step').press('Enter');
   }

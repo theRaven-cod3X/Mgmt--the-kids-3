@@ -180,7 +180,9 @@ async function check(browser, base, width) {
     await sort.selectOption('oldest');
     await order([older, anonymous, first.board, sameName, friend]);
     await sort.selectOption('generations');
-    await order([sameName, older, first.board, anonymous, friend]);
+    // With 24-generation boards, D, A, E and F all run the full 24 and fall back to newest
+    // first; the newest game, C, stops at 21 and so comes last.
+    await order([sameName, first.board, anonymous, older, friend]);
     await sort.selectOption('newest');
     await scope('mine');
     await order([first.board]);

@@ -54,7 +54,7 @@ const { join } = require('node:path');
         assert.equal(await page.locator('#world-action code').count(),i+1);
         if(i!==2)await page.getByText('Grow this world',{exact:false}).click();
       }
-      assert.equal(await page.locator('#world-action code').last().textContent(),'cae13449a37b71a2478639fe3fe9a312616dbbcef748cfca3b9c453b1da85290');
+      assert.equal(await page.locator('#world-action code').last().textContent(),'9f4204dd1f92c805f7166cdf3ca7aafaf6cbb52be06822f0959cd6cdaabb4f1d');
       await page.getByText('Start over',{exact:true}).click();
       await page.getByText('Edit your drawing').click();
       const cell=page.getByRole('button',{name:'Row 1, column 1',exact:true});
