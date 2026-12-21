@@ -17,13 +17,13 @@ const editions = new Map([
 
 function fixture(url) {
   if (url.protocol !== 'https:' || url.port || url.username || url.password ||
-      !/^\/(?:[\w-]+\.(?:html|css|js|woff2|svg))?$/.test(url.pathname)) return;
+      !/^\/(?:[\w-]+\.(?:html|css|js|woff2|svg|jpg))?$/.test(url.pathname)) return;
   const host = url.hostname;
   const file = url.pathname.slice(1) || roots.get(host) || 'index.html';
   if (editions.has(host)) return join(__dirname, '../raven', file.endsWith('.html') ? editions.get(host) : 'common', file);
   if (!roots.has(host)) return;
   const dir = host === 'malign.io' ? 'crossroads'
-    : host === 'shop.gameoflife.digital' && /^catalogue\.(html|js)$/.test(file) ? 'shop-adults' : 'playground';
+    : host === 'shop.gameoflife.digital' && /^(?:catalogue\.(?:html|js)|dao-cover\.jpg)$/.test(file) ? 'shop-adults' : 'playground';
   return join(__dirname, '..', dir, file);
 }
 
