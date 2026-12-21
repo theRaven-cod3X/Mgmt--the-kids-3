@@ -57,3 +57,22 @@
 }
 .scene-game .extra-play:hover { background: #fff2ce; }
 .extra-stage .z-card { width: 100%; }
+/* Short landscape phones (812 × 375, 568 × 320): games 13 and 14 open with their start card in view.
+   The banner tightens and Flappy Rocket's sky sits beside Pip's rule and Play, so Play needs no scroll.
+   Larger text can still scroll inside the dialog. */
+@media (orientation: landscape) and (min-width: 520px) and (max-height: 500px) {
+  .scene-game:has(.extra-stage) { width: min(96vw, 760px); padding: 10px 14px 12px; }
+  .scene-game:has(.extra-stage) .scene-banner { margin-block: 4px 6px; }
+  .scene-game:has(.extra-stage) .scene-banner .scene-badge { width: 2.4em; }
+  .scene-game:has(.extra-stage) .scene-title { font-size: 1.45rem; }
+  .scene-game:has(.extra-stage) .scene-trail { margin-bottom: 8px; }
+  .scene-game:has(.extra-stage) .scene-buttons { margin-top: 8px; }
+  .extra-stage[data-extra="flappy"] {
+    grid-template-columns: minmax(0,1fr) minmax(0,1fr); grid-template-areas: "sky rule" "sky play";
+    align-items: center; gap: 8px 14px;
+  }
+  .extra-stage[data-extra="flappy"] .arcade-rule { grid-area: rule; }
+  .extra-stage[data-extra="flappy"] .extra-sky { grid-area: sky; min-height: 6em; height: 100%; }
+  .extra-stage[data-extra="flappy"] .extra-play { grid-area: play; }
+  .extra-stage[data-extra="zodiac"] .z-card { margin-block: 4px; padding-block: 8px; }
+}
