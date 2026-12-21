@@ -4443,7 +4443,8 @@ inbox.onChange(drawPipBot);
 onInstallChange(() => { paintSettings(); if (currentRoute() === 'home' && !touring() && $('intro').hidden) render(); });
 // Settings and Credits replay the film without changing the saved language.
 installTips();
-document.addEventListener('click', (e) => { if (!/** @type {Element} */ (e.target).closest('#nav, #usermenu')) shutMenus(); });
+// The language list opens and closes itself; its own pointerdown handler shuts it on a press outside.
+document.addEventListener('click', (e) => { if (!/** @type {Element} */ (e.target).closest('#nav, #usermenu, .top .lang-menu')) shutMenus(); });
 // A deliberate handoff on a shared device must leave a safe page behind for the browser's Back
 // button. Use the actual link for a new tab as well. Never put the player's identity in it.
 document.addEventListener('click', (e) => {

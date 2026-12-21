@@ -124,3 +124,4 @@ body.vn-night :is(.btn[aria-pressed="true"], .map a[aria-current="page"], .stati
 body.vn-night .station[aria-pressed="true"] .station-pip { color: #0F1B3D; }
 body.vn-night .book b { color: #1E2A44; }
 body.vn-night .welcome-arrow { color: #6FD49A; }
+body.vn-night .book-list .book-entry .book-ways a.book-read { color: #0F1B3D; }
