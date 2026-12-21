@@ -45,7 +45,7 @@ function itinerary() {
     back.setAttribute('href', links[previous].hash);
     next.setAttribute('href', links[following].hash);
     back.setAttribute('aria-label', 'Back to ' + name(previous));
-    forward.textContent = (following === 0 ? 'Return to ' : 'Next · ') + name(following);
+    forward.textContent = (following === (orbit ? start : 0) ? 'Return to ' : 'Next · ') + name(following);
     document.title = name(i) + ' · ' + title;
     for (const other of document.querySelectorAll('a[data-sibling]')) {
       if (!(other instanceof HTMLAnchorElement)) continue;

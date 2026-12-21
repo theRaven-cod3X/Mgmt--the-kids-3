@@ -59,6 +59,8 @@ test('all Raven pages offer the same six direct destinations within their editio
     for (const page of pages) {
       const html = get(site, page);
       const places = html.match(/<nav class="pip-sites [^"]+" aria-label="Pip’s places">.*?<\/nav>/g) || [];
+      // A young edition's map already lists every place on its shelves, so it needs no second menu.
+      if (page === 'index.html' && !isGrown(site)) { assert.equal(places.length, 0); continue; }
       assert.equal(places.length, 1, site.key + '/' + page);
       const [menu] = places;
       const links = hrefs(menu);
@@ -91,6 +93,8 @@ test('each map completes a circle of eight different topics with eight working d
     assert.deepEqual([...html.matchAll(/class="stop" href="#([a-z]+)"/g)].map(m=>m[1]),site.stops);
     assert.deepEqual([...html.matchAll(/<article id="([^"]+)"/g)].map(m=>m[1]),site.stops);
     assert.deepEqual([...html.matchAll(/class="open" href="([^"]+)"/g)].map(m=>m[1]),site.stops.map(key=>stopFor(site,key).href));
+    const shelves = html.slice(html.indexOf('<div class="shelves">'), html.indexOf('</main>'));
+    assert.deepEqual(hrefs(shelves).sort(),site.stops.map(key=>stopFor(site,key).href).sort());
     assert.throws(() => stopFor(site,'constructor'));
     if (!isGrown(site)) assert.throws(() => stopFor(site,'wallets'));
     if (isGrown(site)) assert.deepEqual(site.stops,['wallets','testnet','bridge','dao','review','community','pip','guide']);

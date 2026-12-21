@@ -5,7 +5,7 @@ import { pathToFileURL } from 'node:url';
 import { HEROES, NOTE } from '../crossroads/heroes.js';
 import { STAGES, labelsFor, progress } from '../crossroads/roadmap.js';
 import { TRACKS, signalFor } from '../crossroads/music.js';
-import { mars, otherMaps, sites, stopFor } from './raven/places.mjs';
+import { mars, otherMaps, shelvesFor, sites, stopFor } from './raven/places.mjs';
 import { siteMenu } from './site-menu.mjs';
 
 /** @typedef {import('./raven/places.mjs').Site} Site */
@@ -24,10 +24,14 @@ const pages = [
   ['index', 'Project map', './'], ['roadmap', 'Roadmap', 'roadmap.html'], ['author', 'About the author', 'author.html']
 ];
 
+/** @param {Site} site */
+const isGrown = site => site.key === 'adults' || site.key === 'seniors';
+
 /** Navigation is fixed at publication time, independently of any URL fragment.
+ * The grown-ups' menu is the one from the game, so it stays at the top of every page.
  * @param {Site} site */
 function places(site) {
-  if (site.key === 'adults' || site.key === 'seniors') return siteMenu('raven', site.key === 'seniors');
+  if (isGrown(site)) return siteMenu('raven', site.key === 'seniors');
   // Home and the journey already have dedicated links in the header.
   const links = site.stops.filter(key => key !== site.key && key !== 'journey').slice(0, 6).map(key => {
     const stop = stopFor(site, key);
@@ -48,7 +52,7 @@ function page(site, key, title, description, content) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#090d1d">
+<meta name="theme-color" content="#1b1748">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="${esc(description)}">
 <title>${esc(title)} · ${site.name} · Raven · PIP the Bot LLM</title>
@@ -67,11 +71,12 @@ function page(site, key, title, description, content) {
     <a class="home tw:flex tw:items-center" href="${site.home}" rel="noreferrer">${icon('home')}${site.name}</a>
   </div>
 </header>
-<div class="frame">${places(site)}</div>
-<main id="content" tabindex="-1">
+${isGrown(site) ? `<div class="frame">${places(site)}</div>
+` : ''}<main id="content" tabindex="-1">
 ${content}
 </main>
-<footer class="frame tw:flex tw:flex-wrap tw:items-center tw:justify-between">
+${isGrown(site) || key === 'index' ? '' : `<div class="frame onward"><h2>Where next?</h2>${places(site)}</div>
+`}<footer class="frame tw:flex tw:flex-wrap tw:items-center tw:justify-between">
   <p>${signature} <span>Everything is a gift.</span></p>
   <div class="neighbours tw:flex tw:flex-wrap tw:items-center" role="navigation" aria-label="Other Raven editions">${links.join('')}</div>
 </footer>
@@ -83,36 +88,53 @@ ${content}
 /** @param {Site} site */
 export function projectPage(site) {
   const stops = site.stops.map(key => ({ key, ...stopFor(site, key) }));
-  return page(site, 'index', 'Project map', 'Eight stops around Pip. Pick any point, follow the circle or find a way home.', `  <div class="frame welcome tw:flex tw:flex-wrap tw:items-center tw:gap-3">
-    <p>${esc(site.welcome[0])}</p>
-    <a class="start" href="#${site.welcome[2]}">${esc(site.welcome[1])} ${icon('go')}</a>
-  </div>
-  <div class="frame disk">
+  const { title, text, first } = site.welcome;
+  if (!site.stops.includes(first)) throw Error('Start the map at one of its own stops.');
+  const shelves = shelvesFor(site).map((shelf, i) => `      <section class="shelf" aria-labelledby="shelf-${i + 1}">
+        <h3 id="shelf-${i + 1}">${esc(shelf.name)}</h3>
+        <ul>
+${shelf.stops.map(key => {
+    const s = stopFor(site, key);
+    return `          <li><a href="${s.href}"${s.href.startsWith('https://') ? ' rel="noreferrer"' : ''}>${icon(s.icon || key)}<span><b>${esc(s.name)}</b> <small>${esc(s.question)}</small></span>${icon('go')}</a></li>`;
+  }).join('\n')}
+        </ul>
+      </section>`);
+  return page(site, 'index', 'Project map', 'Eight stops around Pip. Pick any point, follow the circle or find a way home.', `  <div class="frame disk">
+    <header class="welcome">
+      <p class="eyebrow">Raven’s project map</p>
+      <h1>${esc(title)}</h1>
+      <p class="intro">${esc(text)}</p>
+    </header>
     <nav class="orbit" aria-label="Eight stops around Pip">
       <img class="space" src="orbit.svg" alt="" width="640" height="640">
       <svg class="pointer" viewBox="0 0 640 640" aria-hidden="true"><path d="M229 84a241 241 0 0 1 182 0m-8-9 9 9-12 1"/></svg>
-      <div class="planet">
-        <img src="pip.svg" alt="" width="216" height="160">
-        <h1>Project map</h1>
-        <a href="author.html">A letter for you ${icon('letter')}</a>
-      </div>
-${stops.map(s => `      <a class="stop" href="#${s.key}">${icon(s.icon || s.key)}<span>${esc(s.name)}</span></a>`).join('\n')}
+      <img class="planet" src="pip.svg" alt="" width="216" height="160">
+${stops.map(s => `      <a class="stop" href="#${s.key}"${s.key === first ? ' aria-current="step"' : ''}>${icon(s.icon || s.key)}<span>${esc(s.name)}</span></a>`).join('\n')}
     </nav>
     <div class="story">
-${stops.map((s, i) => `      <article id="${s.key}" aria-labelledby="heading-${s.key}">
-        <p class="eyebrow">0${i + 1} / 08 <span>·</span> ${esc(s.name)}</p>
+${stops.map(s => `      <article id="${s.key}" aria-labelledby="heading-${s.key}">
+        <p class="eyebrow"><span class="badge">${icon(s.icon || s.key)}</span>${esc(s.name)}</p>
         <h2 tabindex="-1" id="heading-${s.key}">${esc(s.question)}</h2>
         <p class="intro">${esc(s.line)}</p>
         <div class="exercise">${icon('focus')}<p>${esc(s.activity)}</p></div>
         <a class="open" href="${s.href}" rel="noreferrer">${esc(s.action)} ${icon('go')}</a>
       </article>`).join('\n')}
-      <nav class="steps tw:flex tw:flex-wrap tw:items-center tw:gap-3" aria-label="Move around the project map" hidden>
+      <nav class="steps" aria-label="Move around the project map" hidden>
         <a class="back" href="#${stops.at(-1)?.key}">${icon('prev')} Back</a>
         <a class="next" href="#${stops[1].key}"><span>Next</span> ${icon('go')}</a>
       </nav>
     </div>
     <button class="jump" type="button" hidden>↑ &nbsp; Back to map</button>
-  </div>`);
+  </div>
+  <section class="frame atlas" aria-labelledby="atlas-title">
+    <header>
+      <h2 id="atlas-title">Go straight there</h2>
+      <a class="letter-link" href="author.html">${icon('letter')} A letter for you</a>
+    </header>
+    <div class="shelves">
+${shelves.join('\n')}
+    </div>
+  </section>`);
 }
 
 /** @param {Site} site */
@@ -236,42 +258,74 @@ const story = [
   ['Look after each other.', 'Before landing, Pip checks that even the quietest traveller can follow the signs.'],
   ['Share the last turn.', 'A little light comes on in the cabin. Inside, two chairs wait beside a board with one green square.']
 ];
+// On the shared sites a status is said in everyday words. The grown-ups' editions keep the roadmap's own.
+const plain = new Map([['verified', 'Done'], ['in progress', 'Happening now'], ['blocked', 'Waiting'], ['proposed', 'Coming up']]);
+
+/** Mars, twelve points of light and Earth. Pip hovers over the current one.
+ * @param {string[]} states @param {number} here */
+function flightPath(states, here) {
+  const spot = (/** @type {number} */ i) => {
+    const t = (i + 1) / (states.length + 1);
+    return { x: Math.round(56 + 488 * t), y: Math.round(128 - 260 * t * (1 - t)) };
+  };
+  const dots = states.map((state, i) => {
+    const { x, y } = spot(i);
+    return `<circle class="${state === 'verified' ? 'lit' : i === here ? 'now' : 'dim'}" cx="${x}" cy="${y}" r="${i === here ? 9 : 7}"/>`;
+  });
+  const pip = spot(Math.min(here, states.length));
+  return `<svg class="flight" viewBox="0 0 600 170" aria-hidden="true"><path d="M56 128Q300-2 544 128"/><circle class="mars" cx="42" cy="134" r="27"/><circle class="earth" cx="558" cy="134" r="27"/><path class="land" d="M541 126q8-12 20-9 5 9-5 12-2 9-9 8-7-3-6-11m24 14q9-6 15 0-4 11-12 11-6-5-3-11"/>${dots.join('')}<image href="pip.svg" x="${pip.x - 43}" y="${pip.y - 72}" width="86" height="64"/></svg>`;
+}
+
 /** @param {Site} site */
 export function journeyPage(site) {
   const { done, total, at, landed } = progress();
   const labels = labelsFor();
   const name = (/** @type {number} */ i) => labels[STAGES[i].id].name;
-  const simple = !['adults', 'seniors'].includes(site.key);
+  const simple = !isGrown(site);
   if (total !== prompts.length || total !== story.length) throw Error('Update the public journey with the project stages.');
-  const numbers = STAGES.map((s, i) => `      <a href="#stage-${s.id}" data-state="${esc(s.status)}"${i + 1 === at && !landed ? ' aria-current="step"' : ''}>
-        <span aria-hidden="true">${esc(labels[s.id].emoji)}</span><b>${s.id} · ${esc(name(i))}</b><small>${esc(s.status)}</small></a>`);
-  const notes = STAGES.map((s, i) => `      <article id="stage-${s.id}" aria-labelledby="name-${s.id}">
-        <p class="eyebrow">${s.id} / ${total} &nbsp; · &nbsp; ${simple ? '' : esc(s.phase) + ' &nbsp; · &nbsp; '}${esc(s.status)}</p>
+  const says = (/** @type {string} */ status) => simple && plain.get(status) || status[0].toUpperCase() + status.slice(1);
+  const here = landed ? total : at - 1;
+  const tile = (/** @type {typeof STAGES[number]} */ s, /** @type {number} */ i) => `        <a href="#stage-${s.id}" data-state="${esc(s.status)}"${i === here ? ' aria-current="step" data-here' : ''}>
+          <span aria-hidden="true">${esc(labels[s.id].emoji)}</span><b>${s.id} · ${esc(name(i))}</b><small>${esc(says(s.status))}</small></a>`;
+  // Three parts of one journey. The stage order never changes and every tile keeps its own status.
+  const parts = [
+    { key: 'behind', title: landed ? 'The whole way' : 'The way so far', from: 0, to: here },
+    { key: 'now', title: 'Pip is here', from: here, to: here + 1 },
+    { key: 'ahead', title: 'Still ahead', from: here + 1, to: total }
+  ].filter(part => part.from < Math.min(part.to, total));
+  const groups = parts.map(part => `      <div class="leg ${part.key}" role="group" aria-labelledby="leg-${part.key}">
+        <h2 id="leg-${part.key}">${part.title}</h2>
+${STAGES.slice(part.from, part.to).map((s, i) => tile(s, part.from + i)).join('\n')}
+      </div>`);
+  const notes = STAGES.map((s, i) => `      <article id="stage-${s.id}" data-state="${esc(s.status)}" aria-labelledby="name-${s.id}">
+        <p class="eyebrow"><span class="badge" aria-hidden="true">${esc(labels[s.id].emoji)}</span><span>Stage ${s.id} of ${total}${simple ? '' : ' · ' + esc(s.phase)}<br><b class="state">${esc(says(s.status))}</b></span></p>
         <h2 id="name-${s.id}" tabindex="-1">${esc(name(i))}</h2>
         <p class="intro">${esc(simple ? story[i][0] : s.role)}</p>
         <p class="story-note">${esc(simple ? story[i][1] : s.symbol)}</p>
         <div class="exercise">${icon('focus')}<p>${esc(prompts[i])}</p></div>
       </article>`);
-  const here = landed ? 0 : at - 1;
   return page(site, 'roadmap', 'Pip’s roadmap', 'Follow the twelve animals on Pip’s way from Mars to Earth.', `  <div class="frame trail">
-    <header class="trail-start tw:flex tw:items-center tw:justify-between">
-      <div><p class="eyebrow">Mars &nbsp; → &nbsp; Earth</p><h1>Pip’s roadmap</h1>
+    <header class="trail-start">
+      <div class="trail-title"><p class="eyebrow">Mars → Earth</p><h1>Pip’s roadmap</h1>
       <p class="intro">${simple ? 'Pip the Bot is coming. Pick an animal to follow the story.' : 'Every station has an animal, a job and a question for you.'}</p></div>
-      <div class="progress"><b>${done} / ${total} verified</b><progress max="${total}" value="${done}" aria-label="Verified stages"></progress>
-        <a href="#stage-${STAGES[here].id}">${landed ? 'Begin again' : 'Find Pip at ' + esc(name(here))} ${icon('go')}</a></div>
+      <div class="progress">
+        ${flightPath(STAGES.map(s => s.status), here)}
+        <progress max="${total}" value="${done}" aria-label="Verified stages"></progress>
+        <p><b>${done} of ${total} ${simple ? 'done' : 'verified'}</b> <a href="#stage-${STAGES[landed ? 0 : here].id}">${landed ? 'Begin again' : 'Find Pip at ' + esc(name(here))} ${icon('go')}</a></p>
+      </div>
     </header>
     <nav class="stations" aria-label="Twelve stations">
-${numbers.join('\n')}
+${groups.join('\n')}
     </nav>
     <div class="story">
 ${notes.join('\n')}
-      <nav class="steps tw:flex tw:flex-wrap tw:items-center tw:gap-3" aria-label="Follow the twelve animals" hidden>
+      <nav class="steps" aria-label="Follow the twelve animals" hidden>
         <a class="back" href="#stage-12">${icon('prev')} Back</a>
         <a class="next" href="#stage-02"><span>Next</span> ${icon('go')}</a>
       </nav>
     </div>
     <button class="jump" type="button" hidden>↑ &nbsp; All stations</button>
-    <div class="more tw:flex tw:flex-wrap tw:items-center tw:justify-between tw:gap-2"><a href="${mars(site, 'roadmap')}" rel="noreferrer">Full journey on Mars ${icon('go')}</a><a href="author.html">Meet the author ${icon('go')}</a></div>
+    <div class="more"><a href="${mars(site, 'roadmap')}" rel="noreferrer">Full journey on Mars ${icon('go')}</a><a href="author.html">Meet the author ${icon('go')}</a></div>
   </div>`);
 }
 
