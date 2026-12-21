@@ -124,6 +124,12 @@ export function installTips({ holdMs = 450, lingerMs = 2600 } = {}) {
   // The keyboard reaches it. (A tap also gives focus, but then the button is being used, not asked about.)
   document.addEventListener('focusin', (e) => { const t = tipped(e.target); if (t && /** @type {Element} */ (e.target).matches(':focus-visible')) show(t); });
   document.addEventListener('focusout', () => { if (!byHold) hide(); }); // a held tip stays a moment after the finger lifts
+  // Dismiss help without moving focus or taking Escape away from an open menu or dialog.
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') return;
+    clearTimeout(hover);
+    hide();
+  });
   document.addEventListener('scroll', hide, true);
   // A finger holds it down. Links are left alone: holding a link belongs to the browser's own menu.
   const letGo = () => { clearTimeout(/** @type {ReturnType<typeof setTimeout>} */ (holdTimer)); holdTimer = null; if (held) { clearTimeout(hideTimer); hideTimer = setTimeout(hide, lingerMs); } };
