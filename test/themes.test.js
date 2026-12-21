@@ -22,9 +22,11 @@ test('every page with the shell links its other theme last, and playground pages
   }
 });
 
-test('the shell’s theme button keeps nothing: the choice lasts for the page', () => {
+test('the shell’s theme button keeps one word on the device: night or cream', () => {
   const shell = read('crossroads/shell.js');
   assert.match(shell, /class: 'vn-theme'/);
   assert.match(shell, /'aria-pressed'/);
-  assert.doesNotMatch(shell, /localStorage|sessionStorage|cookie/);
+  assert.match(shell, /const THEME = 'pip\.theme'/);
+  assert.match(shell, /keep\(cream \? 'cream' : 'night'\)/);
+  assert.doesNotMatch(shell, /sessionStorage|cookie/);
 });
