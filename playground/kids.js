@@ -203,7 +203,8 @@ seeds.forEach((animal, i) => {
     quick.append(Object.assign(document.createElement('span'), { className: 'seed-emoji', textContent: animal.emoji }));
     quick.addEventListener('click', () => {
       b.click();
-      $('board').scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      // Bring the board and Wake it up into view together, above the bottom bar.
+      $('play').scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     });
     $('quick-seeds').append(quick);
   }
